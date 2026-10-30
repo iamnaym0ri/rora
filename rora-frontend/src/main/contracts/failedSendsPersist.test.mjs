@@ -845,7 +845,7 @@ test("a stopped message is deleted by one action: nothing is sent, and one the j
   assert.match(section, /deleteLabel=\{message\.failed \? \(message\.failUnknown \? "Remove from this phone" : "Delete message"\) : "Unsend for everyone"\}/);
   assert.match(section, /onConfirmDelete=\{\(\) => \(message\.failed \? void deleteFailedMainMessage\(message\) : void unsendMainMessage\(message\)\)\}/);
   assert.match(remove, /if \(!job\?\.recovering \|\| typeof job\.actions\?\.remove !== "function"\) \{\s*forget\(\);\s*dropRow\(\);\s*return;\s*\}/);
-  assert.match(remove, /try \{\s*outcome = await job\.actions\.remove\(\);\s*\} catch \(error\)/);
+  assert.match(remove, /try \{\s*outcome = await job\.actions\.remove\(\{ validateResult: result => \{\s*heldOutcome = mainMessageHeldReceipt\([\s\S]+?\}\s*\}\);\s*\} catch \(error\)/);
   assert.match(remove, /unsentSends\.drop\(user\?\.id, job\?\.threadId \?\? message\.threadId, id\);/);
   assert.doesNotMatch(remove, /submit|retry\(|axios/, "deleting never sends");
   // There is no second action for the same thing.

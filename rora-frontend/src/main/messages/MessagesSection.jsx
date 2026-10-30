@@ -4,6 +4,9 @@ import NativeVerseTitle from '../feed/NativeVerseTitle.jsx';
 import { verseDisplayPacket } from '../utils/verseDisplay.js';
 import { reorderAttachments } from './lib/reorderAttachments.js';
 import CommentDelivery from '../../components/discussion/CommentDelivery.jsx';
+import useHeldText from '../../platform/useHeldText.js';
+import { mainMessageHeldTarget, mainMessageHeldReceipt } from './lib/heldMainMessage.js';
+import HeldMessages from './components/HeldMessages.jsx';
 import { confirmRora } from '../../platform/confirmRora.js';
 import { MESSAGE_ATTACHMENT_RELEASE } from './lib/attachmentRelease.js';
 import { NATIVE_STAGED_ENDPOINT } from './lib/nativeAttachmentActions.js';
@@ -519,6 +522,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const sending = false;
   const [editingMessageId, setEditingMessageId] = useState(null);
   const [messageEditDraft, setMessageEditDraft] = useState("");
+  const messageEditRef = useRef(null);
+  messageEditRef.current = { id: editingMessageId, text: messageEditDraft };
   const [deleteConfirmMessageId, setDeleteConfirmMessageId] = useState(null);
   const [mutatingMessageId, setMutatingMessageId] = useState(null);
   const [selectedActionMessageId, setSelectedActionMessageId] = useState(null);
@@ -1066,6 +1071,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       }
     }
   }, []);
+
+  const heldMessages = useHeldText(user?.id, mainMessageHeldTarget(selectedThreadId),
+    activeMode === 'main' && selectedThreadId != null && loadedThreadKey === String(selectedThreadId) && !threadError,
+    () => loadThread(selectedThreadId, { before: null, appendOlder: false, since: null, silent: true }), 'messages');
+  const heldMessagesRef = useRef(heldMessages);
+  heldMessagesRef.current = heldMessages;
 
   // The list poll fires on a fixed interval whether or not the previous
   // request has answered, so a slow answer stacked identical requests behind
@@ -2801,13 +2812,25 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
   const saveMainMessageEdit = useCallback(async (message) => {
     const body = String(messageEditDraft || "").trim();
-    if (!message?.id || !selectedThreadId || !body) return;
+    if (!message?.id || !selectedThreadId || !body || mutatingMessageId) return;
+    const generation = nativeSessionBoundary.capture();
+    const current = () => nativeSessionBoundary.current(generation) && String(selectedThreadIdRef.current) === String(selectedThreadId);
     setMutatingMessageId(String(message.id));
     try {
       const res = await axios.patch(`/rora/main/messages/${message.id}`, {
         threadId: selectedThreadId,
         body,
       });
+      if (!current()) return;
+      const held = mainMessageHeldReceipt(res, { threadId: selectedThreadId, payload: { text: body } }, { kind: 'edit' });
+      if (held) {
+        heldMessagesRef.current.accept(held);
+        if (String(messageEditRef.current.id) === String(message.id) && messageEditRef.current.text.trim() === body) {
+          setEditingMessageId(null);
+          setMessageEditDraft('');
+        }
+        return;
+      }
       const updated = toMainMessage(res.data?.payload || {});
       setMessages((prev) => prev.map((row) => (
         String(row.id) === String(message.id) ? { ...row, ...updated } : row
@@ -2817,14 +2840,16 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
           ? { ...row, lastMessage: { ...row.lastMessage, body: updated.body, editedAt: updated.editedAt } }
           : row
       )));
-      setEditingMessageId(null);
-      setMessageEditDraft("");
+      if (String(messageEditRef.current.id) === String(message.id) && messageEditRef.current.text.trim() === body) {
+        setEditingMessageId(null);
+        setMessageEditDraft("");
+      }
     } catch (error) {
-      toast.error(error?.response?.data?.message || "Could not edit this message.");
+      if (current()) toast.error(error?.response?.data?.message || error?.message || "Could not edit this message.");
     } finally {
-      setMutatingMessageId(null);
+      if (current()) setMutatingMessageId(null);
     }
-  }, [messageEditDraft, selectedThreadId]);
+  }, [messageEditDraft, selectedThreadId, mutatingMessageId]);
 
   const unsendMainMessage = useCallback(async (message) => {
     if (!message?.id || !selectedThreadId) return;
@@ -2956,12 +2981,23 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (!Number.isInteger(job.attempt)) job.attempt = 0;
     let result = null;
     let stopped = null;
+    let held = null;
     for (;;) {
       if (!job.owned()) return undefined;
       // Its first POST: a later try of the same operation keeps that mark.
       if (!job.recovering && job.attempt === 0) markPosted();
       try {
-        result = await job.actions.retry(job.files.map((draft) => draft.file));
+        result = job.actions.get?.()?.state === 'confirmed'
+          ? await job.actions.check()
+          : await job.actions.retry(job.files.map((draft) => draft.file));
+        if (!job.owned()) return undefined;
+        if (!result) stopped = { outcome: 'unknown', reason: 'The submission receipt is unavailable. Your saved text is kept.' };
+        try { held = mainMessageHeldReceipt(result, job); }
+        catch (error) {
+          // Keep the original journal. A malformed 202 cannot prove delivery,
+          // refusal or a safe new send. The next explicit try checks its ID.
+          stopped = { outcome: 'unknown', reason: error.message };
+        }
         break;
       } catch (error) {
         if (!job.owned()) return undefined;
@@ -3011,6 +3047,18 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       if (stopped) job.actions.clear();
       failedSendsRef.current.delete(String(job.optimisticId));
       setMessages((prev) => prev.filter((row) => String(row.id) !== String(job.optimisticId)));
+      return undefined;
+    }
+    if (held) {
+      if (sameThread()) {
+        try { heldMessagesRef.current.accept(held); }
+        catch { /* The next authorized view reads the acknowledged hold. */ }
+      }
+      job.actions.clear();
+      failedSendsRef.current.delete(String(job.optimisticId));
+      unsentSends.drop(user?.id, job.threadId, job.optimisticId);
+      job.files.forEach(revokeComposerDraft);
+      setMessages(prev => prev.filter(row => String(row.id) !== String(job.optimisticId)));
       return undefined;
     }
     // The journal's row for this message, read before it may be released.
@@ -3086,9 +3134,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       job.peeking = true;
       job.arrivalSeen = false;
       void job.actions.peek().then((committed) => {
+        if (job.owned && !job.owned()) return;
+        const held = mainMessageHeldReceipt(committed, job);
         const payload = toMainMessage(committed?.data?.payload || {});
-        if (!payload?.id || (job.owned && !job.owned())) return;
-        settleSentMessage(job.optimisticId, payload);
+        if (!held && !payload?.id) return;
+        if (!held) settleSentMessage(job.optimisticId, payload);
         if (failedSendsRef.current.get(String(job.optimisticId)) === job) {
           // Stopped unconfirmed: its own try finds it now and frees the journal.
           // Its row is the server's copy now, and it is kept "Not sent" no more.
@@ -3313,14 +3363,24 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       return;
     }
     let outcome;
+    let heldOutcome = null;
     try {
-      outcome = await job.actions.remove();
+      outcome = await job.actions.remove({ validateResult: result => {
+        heldOutcome = mainMessageHeldReceipt({ data: result, reconciled: true }, { ...job, row: message });
+      } });
     } catch (error) {
       if (!owned()) return;
       const feedback = error?.message || "Could not finish removing this message. Its saved information is still available here.";
       if (error?.removalState === "committed" && error?.result) {
-        const payload = toMainMessage(error.result?.payload || error.result || {});
-        if (payload?.id) { forget(); settleSentMessage(id, payload); }
+        if (error.result.code === 'content_held') {
+          retainRemoval(feedback);
+          if (heldOutcome && String(job.threadId) === String(selectedThreadIdRef.current)) {
+            try { heldMessagesRef.current.accept(heldOutcome); } catch { /* retired view; journal kept */ }
+          }
+        } else {
+          const payload = toMainMessage(error.result?.payload || error.result || {});
+          if (payload?.id) { forget(); settleSentMessage(id, payload); }
+        }
       } else {
         // Keep the same action and snapshot, with removal still available.
         // A failed cleanup must never turn its row into a Send retry.
@@ -3338,10 +3398,18 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     }
     forget();
     if (outcome?.state === "committed") {
-      const payload = toMainMessage(outcome.result?.payload || outcome.result || {});
-      if (payload?.id) settleSentMessage(id, payload);
-      else dropRow();
-      toast("This message had already been sent.");
+      if (heldOutcome) {
+        if (String(job.threadId) === String(selectedThreadIdRef.current)) {
+          try { heldMessagesRef.current.accept(heldOutcome); } catch { /* later authorized read restores it */ }
+        }
+        dropRow();
+        toast('This message is waiting for review. Removing its local copy did not cancel the review.');
+      } else {
+        const payload = toMainMessage(outcome.result?.payload || outcome.result || {});
+        if (payload?.id) settleSentMessage(id, payload);
+        else dropRow();
+        toast("This message had already been sent.");
+      }
     } else {
       dropRow();
       if (outcome?.state === "cancelled") restoreRemovedText(job, outcome.snapshot);
@@ -3407,10 +3475,6 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       const owned = (job) => job.actions?.scope === scope;
       if (keptOps.has(String(row.id)) || preparingScopesRef.current.has(scope) || sendQueuesRef.current.has(owned) || [...failedSendsRef.current.values()].some(owned)) continue;
       const actions = mainSubmissions.forScope(scope);
-      if (row.state === "confirmed" && !row.removal) {
-        actions.clear();
-        continue;
-      }
       const fields = Array.isArray(row.snapshot?.fields)
         ? Object.fromEntries(row.snapshot.fields)
         : row.snapshot?.fields || {};
@@ -3420,15 +3484,6 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         { reason: row.message || null },
       );
       if (row.removal || row.state === "remove_pending") {
-        if (row.removal === "committed") {
-          // The server already accepted it. Recover cleanup without creating
-          // another failed-message copy or enabling Send on this operation.
-          const owned = recoveryOwner(user.id);
-          void actions.remove().then(() => {
-            if (owned()) void loadThread(selectedThreadId, { before: null, appendOlder: false, since: null, silent: true });
-          }).catch(error => { if (owned()) toast.error(error?.message || "Could not finish local cleanup."); });
-          continue;
-        }
         const shown = { id: optimisticId, threadId: selectedThreadId, senderId: user.id,
           body: entry.text.trim() || "[attachment]", createdAt: new Date(row.at || Date.now()).toISOString(),
           pending: false, failed: true, failUnknown: true, failRetry: false,
@@ -3450,7 +3505,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         if (kept) setMessages((prev) => (prev.some((shown) => String(shown.id) === optimisticId) ? prev : [...prev, kept]));
         continue;
       }
-      const needsFiles = entry.files.length > 0;
+      const needsFiles = entry.files.length > 0 && row.state !== 'confirmed';
       const shown = {
         id: optimisticId,
         threadId: selectedThreadId,
@@ -5279,6 +5334,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                         });
                       })()
                   )}
+                  {activeMode === 'main' ? <HeldMessages model={heldMessages} /> : null}
                   {activeMode === 'lookInto' ? <NativeSubmissionRows entries={nativeSubmissions.saved}
                     live={Object.fromEntries(Object.entries(nativeLocal).filter(([, local]) => String(local.row.snapshot?.fields?.threadId) === String(lookIntoThread?.threadId)))}
                     onRetry={entry => recoverNativeSubmission(entry, true)} onCheck={entry => recoverNativeSubmission(entry)} /> : null}

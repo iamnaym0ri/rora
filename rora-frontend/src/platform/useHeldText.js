@@ -5,7 +5,7 @@ import useBackgroundRefresh from '../components/discussion/useBackgroundRefresh.
 import { HELD_TEXT_PATH, heldTextItems } from './heldText.js';
 
 // Memory only. A new visit reads the caller's own held records from the server.
-export default function useHeldText(accountId, scope, enabled, onRemoved) {
+export default function useHeldText(accountId, scope, enabled, onRemoved, noun = 'comments') {
   const key = JSON.stringify([accountId, scope]);
   const [state, setState] = useState({ key, items: [], error: '', loading: false });
   const currentKey = useRef(key); currentKey.current = key;
@@ -30,13 +30,13 @@ export default function useHeldText(accountId, scope, enabled, onRemoved) {
     } catch (failure) {
       if (!current() || revision.current !== run.revision) return;
       setState(previous => ({ key, items: [401, 403].includes(failure?.response?.status) ? [] : previous.key === key ? previous.items : [],
-        error: 'Couldn’t check your comments waiting for review. Try again.', loading: false }));
+        error: `Couldn’t check your ${noun} waiting for review. Try again.`, loading: false }));
     } finally {
       if (flight.current === run) { flight.current = null; if (currentKey.current === key) setState(previous => ({ ...previous, loading: false })); }
     }
   // Scope is represented by key; avoid restarting for equivalent object values.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, enabled]);
+  }, [key, enabled, noun]);
   useEffect(() => {
     setState({ key, items: [], error: '', loading: false });
     const retire = () => { revision.current++; flight.current?.abort.abort(); flight.current = null; };
@@ -47,7 +47,8 @@ export default function useHeldText(accountId, scope, enabled, onRemoved) {
   }, [key, enabled, refresh]);
   useBackgroundRefresh(refresh, enabled && Boolean(scope));
   const accept = item => {
-    if (!enabled || !scope || String(nativeSessionBoundary.account()) !== String(accountId)) throw Error('The active account changed.');
+    if (!enabled || !scope || currentKey.current !== key || String(nativeSessionBoundary.account()) !== String(accountId)) throw Error('The active account or review target changed.');
+    heldTextItems({ ok: true, items: [item] }, scope);
     revision.current++;
     setState(previous => ({ key, loading: false, error: '', items: [item, ...(previous.key === key ? previous.items : []).filter(row => row.heldId !== item.heldId)].slice(0, 50) }));
   };

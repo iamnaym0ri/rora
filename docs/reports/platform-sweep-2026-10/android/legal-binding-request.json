@@ -1,0 +1,44 @@
+{
+  "base": "6207a371a07bf741a6a1ef45bdbcbcd637cfd9bb",
+  "mergedServer": "35a36bb9b3fb7e21618c02456b04a4e56d2aa4c5",
+  "activationAllowed": false,
+  "files": {
+    "rora-frontend/src/Auth.jsx": {
+      "current": "da2e25b65852ca72b2168d2862b20040a3b59c5826596fc9bb3b6e2fcaa0435e",
+      "required": "3b1e24e2ef8ac01e236bc6683b2061cdbe0291869772b40ca277c7cfe62589c6"
+    },
+    "rora-frontend/src/axios.jsx": {
+      "current": "08f2371f006ddb80a9cdce590221e587527128298c25e2079e96bfaed2eed2a1",
+      "required": "312fc983464e1ccb23195055d0e886092b6c2f444e448e66f8f3a364d3b369df"
+    },
+    "rora-frontend/src/main.jsx": {
+      "current": "d8b29063778fda2e38eff312a3b6d1d2ea1bfe53f94b4ebaad128083c5bfa24c",
+      "required": "5c280eaefd2e335ca90815c3b4f9bfeb04a72667a22d303b926a550518214bd3"
+    },
+    "rora-frontend/src/main/utils/oauthErrorCopy.js": {
+      "current": "23634acdda0c664940446b2b025746ef46fc55cfdeaae52cbecf0ae3e63ea50c",
+      "required": "9fa03bd0f6075655db1a30ea1695f1fcf44412833d6ac46a5511fa09e2021645"
+    },
+    "rora-frontend/src/pages/Login.jsx": {
+      "current": "e47f5f23bf2d3ddbfd81e35b1073bade0720ff373542adceb18e200f0953066a",
+      "required": "c0374ede60c93ca44ea88885b4b8bd37263db01ad6d2a1aa06388b279845a1e9"
+    },
+    "rora-frontend/src/pages/Register.jsx": {
+      "current": "f676116c6e4f6000f1f06af90c752b3b2b2edb9ff8389172f60480f0ddc36364",
+      "required": "2f1e197abd2f9d3f68d7f8c7365b3bc20ce750adb5d0570b95d6f6a85082d7c8"
+    },
+    "rora-frontend/src/pages/RegisterComplete.jsx": {
+      "current": "2b4e99bcd41466bb44e6c4b2ce51ca6153937fdbfcad2fb196dbadef63870663",
+      "required": "1a73bd2eea07d6010f192c2897dc9457ab4ba0fadfcd930faca2258180303f8e"
+    },
+    "rora-frontend/src/pages/auth/BirthdayCompletion.jsx": {
+      "current": "a33d1ba5668c27f62d3a6806488147ae62d1d9d1b101419f229b1a8989f67bf8",
+      "required": "c306647a0a7ed892a5e42181216b6e9a0f0aa3d4b29162ee7af52d1022c33749"
+    },
+    "rora-frontend/src/pages/auth/signup-layout.css": {
+      "current": "9f38d74f7326f7311d7790a7c04b3dbca0b0f4655427ec81fbdaafdfd6750c15",
+      "required": "ca785859a6953ce085d366d52a55fb39ea77223c45b30689301f175dbdc71efc"
+    }
+  },
+  "instruction": "Cumulative tracking only. Per coordinator cadence, submit with the client-source candidate, not intermediate client-work. Server owns the refresh. Nine required hashes unchanged from #1267. No legal text changed."
+}

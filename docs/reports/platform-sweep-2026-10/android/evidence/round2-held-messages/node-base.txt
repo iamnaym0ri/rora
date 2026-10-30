@@ -1,0 +1,600 @@
+✔ the A16 case: a text refused with 413 stays through another conversation, Messages left and a restart, and is never posted by itself (103.3883ms)
+✔ the owner's case: a refused video does not hold back the text after it, and both stay where they were sent (11.5693ms)
+✔ a refusal the journal keeps (409) says Not sent after a restart, is never posted by itself, holds nothing back, and a delete cancels it (8.282ms)
+✔ a stopped message whose outcome is unknown, removed from this phone: committed shows as sent, never "recalled" (10.4057ms)
+✔ a kept refusal retried by its tap goes under its own operation, so it can never arrive twice (4.2764ms)
+✔ an unknown outcome stays visible, and after a restart it is checked and resumed once under the same operation (7.5174ms)
+✔ an answer lost after the server stored it: the resume finds it by its operation and posts nothing (1.7813ms)
+✔ rows of sends still on their way or stopped come back whenever their conversation's rows are replaced (7.8402ms)
+✔ another run of the same operation settled it (Messages left mid-send): this run's row stands for nothing, and the kept row shows once (7.0505ms)
+✔ account boundaries: another account never reads a kept message, and a switch forgets it (7.3399ms)
+✔ a conversation keeps its latest stopped messages, one per operation (4.3866ms)
+✔ what is kept: words, reply, GIF and file names, and a GIF or text message is sent again as it was (8.7342ms)
+✔ a text sent by a real tap is one row while it is saved: the recovery effect leaves this screen's own new submission alone (1.8138ms)
+✔ a kept refusal retried by a real tap is one row while its new submission is saved (9.7036ms)
+✔ a full load and a conversation coming back from memory both give back its sends' rows (0.7501ms)
+✖ a stop reads the journal before releasing it, and keeps a Not sent message past the screen (2.5204ms)
+✖ a Not sent message is never posted by itself: there is no slot to free, and the recovery leaves it alone (0.9318ms)
+✔ a run whose operation another run settled says nothing of its own (0.2673ms)
+✖ a tap retries and forgets the kept copy; a row without its files has no tap (1.8991ms)
+✔ a stopped message is deleted by one action: nothing is sent, and one the journal holds is cancelled on the server first (0.8544ms)
+✖ a submission being saved is this screen's own: marked before its journal row, unmarked once queued or refused (0.8377ms)
+✔ closed release gate preserves current transport and makes no journal or network change (7.4208ms)
+✔ server capacity refusal at staging stops commit without legacy fallback or lost journal (83.535ms)
+✔ three sequential stages commit one message with the original name, order, payload and ID (9.3725ms)
+✔ five mixed attachments retain their order and ID after a definite first refusal (30.1995ms)
+✔ all current size/count/type/name checks precede file hashing (1.9421ms)
+✔ hashes an immutable local File once, canonicalizes jpg and supports numeric Main IDs (5.0102ms)
+✔ durable checkpoint failure prevents uploads and preserves the original snapshot (2.4846ms)
+✔ lost upload response recovers stored status without the file bytes or another upload (2.7608ms)
+✔ lost commit resolves through operation receipt before expired stages, absent files or rollback gate (2.5874ms)
+✔ absent/reserved stages require the exact original bytes and filename, never a new operation (9.185ms)
+✔ published stage and committed-race response reconcile; a missing receipt remains unknown (43.7403ms)
+✔ 404/503 on dedicated commit never falls back; later refusal cannot erase an uncertain send (9.3423ms)
+✔ account reset during a status read stops the upload and cannot recreate the former journal (2.6399ms)
+✔ local stop during upload keeps uncertain operation and prevents commit even after late success (1.9062ms)
+✔ invalid stage response, wrong source or expiry cannot authorize a commit (2.243ms)
+✔ explicit cancellation remains available after release rollback (2.6445ms)
+✔ Main adapter refuses legacy, Look Into and native-comment operation rows (0.5631ms)
+✔ existing composer form preserves ordered attachments/reply/GIF and rejects duplicate or unexpected fields (0.7529ms)
+✔ rollback with no operation receipt keeps saved identity and stops rather than retrying a closed release (4.4522ms)
+✔ saved slot gaps preserve array order and do not choose files by slot number (3.2446ms)
+✔ an unrelated pending snapshot cannot be overwritten or trigger another file read (1.3364ms)
+✔ native three-file sequential staging binds Verse/thread/operation/source and commits one exact JSON (176.3467ms)
+✔ native five-file order survives restart and an uncertain commit without a second send (14.854ms)
+✔ closed gate and persistence failures prevent dispatch and keep the saved text (7.1378ms)
+✔ lost commit is recovered with the exact body before stages/files, even after rollback (4.4685ms)
+✔ lost upload recovery checks operation then stored stage without reuploading bytes (4.5264ms)
+✔ status absence is read-only and keeps uncertainty; explicit retry cannot replace original file or text (6.3438ms)
+✔ 404/503/403/409/410 never fallback or erase native evidence (7.0983ms)
+✔ server capacity refusal at native staging keeps the original journal and never commits (2.07ms)
+✔ network 404 is never converted into absence or permission to retry (3.5236ms)
+✔ published stage requires the native committed receipt and cannot trigger another send (4.1055ms)
+✔ wrong target and malformed acknowledgment fail closed (5.4654ms)
+✔ account reset during stage read prevents upload/commit; attempted local remove keeps evidence and never calls cancel (2.4924ms)
+✔ expired or foreign stored stages cannot authorize commit (3.8418ms)
+✔ size, count and MIME rejection precede hashing all files (1.2588ms)
+✔ only the shared comment endpoints map to the published held target kinds (5.2187ms)
+✔ held acknowledgement is scoped, typed and uses submitted text and a fixed link (3.0017ms)
+✔ an operation receipt can restore a hold without inventing a second POST (1.786ms)
+✔ own held reads reject mixed scopes, decided rows, duplicate IDs and malformed bodies (1.0376ms)
+✔ prepare saves durably before any request; the first send makes no status check (8.2178ms)
+✔ two submissions of one conversation are independent; a text is never "operation_pending" behind a media send (1.5903ms)
+✔ the C5 one-slot row of a conversation is listed for recovery (4.7582ms)
+✔ a typed refusal after the receipt check is final on a later attempt; without it a later 400 stays unknown (7.2609ms)
+✔ a prepared submission refused on its first POST is released (C6 integration); a refused check after a lost answer never is (6.6797ms)
+✔ Remove from this phone on an API without the cancel route drops the row locally, as C6's delete did (2.7577ms)
+✔ a status check that finds the operation cancelled releases it and hands back its words (0.9387ms)
+✔ Remove from this phone: cancelled, committed (never "recalled") and no answer (2.0291ms)
+✖ typed server answers map to honest decisions (2.1305ms)
+✔ per-conversation queues: a failing media send waits off the queue; texts here and elsewhere go on (37.1053ms)
+✔ a waiting send can be woken early (a load showed it committed) (23.3639ms)
+✔ sender labels come from the server fields; a short check reads as ordinary sending (0.9175ms)
+✔ the build declares the media-admission capability without breaking recipe declarations (0.9077ms)
+✖ Verse design images: pending states and an honest upload notice (2.5784ms)
+✔ paired native comment JSON/header survives restart and explicit retry with one identity (13.0871ms)
+✔ removing a submission during its initial checkpoint prevents dispatch and late resurrection (10.6696ms)
+✔ a failed deletion is never acknowledged as a saved cancellation (1.1752ms)
+✔ draft reload, bounded eviction, quota/corruption/future format, expiry and account reset (1.5475ms)
+✔ real journal survives committed/lost response; retry after restart resolves without another POST (1.4768ms)
+✔ cancel, current account, durable-before-dispatch, explicit retry and attempt/age bounds (3.3624ms)
+✔ receipt access refusal after a lost response never makes the uncertain send clearable (2.9602ms)
+✔ peek asks the server by operation ID without the lock, a POST or a journal change (14.8933ms)
+✔ call leave/background closes tracks; late permission completion cannot reopen the old room (2.0378ms)
+✔ Channel Hub deadline releases a hung send without automatic retry (27.0841ms)
+✔ no answer is an unknown outcome, retried under the same operation until the budget runs out (10.2124ms)
+✔ a server that cannot say is unknown, not a refusal (0.6782ms)
+✔ a refusal is never retried automatically, on the first attempt or a later one (3.2706ms)
+✔ the journal and the queue agree: every status the journal releases is a refusal, and only 409/410 are refusals it keeps (1.057ms)
+✔ a 413 says why: the server's words, or the status's when a proxy answers without them (0.8688ms)
+✔ known refusal codes are worded for people (0.4585ms)
+✔ a committed answer settles, whatever its status (0.3068ms)
+✔ 401 stops: retrying cannot help until the person signs in (0.278ms)
+✔ 429 waits longer, a bounded number of times, then stops saying why (0.54ms)
+✔ journal states: another account drops the job, a held slot is resolved first, an exhausted operation is not called unsent (0.8657ms)
+✔ the row never claims an unknown message was not sent (0.5945ms)
+✔ a row that cannot be sent as it stands offers no tap (0.3058ms)
+ℹ tests 96
+ℹ suites 0
+ℹ pass 90
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 637.7369
+
+✖ failing tests:
+
+test at output\platform-sweep-held-messages-base\rora-frontend\src\main\contracts\failedSendsPersist.test.mjs:811:1
+✖ a stop reads the journal before releasing it, and keeps a Not sent message past the screen (2.5204ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /const saved = stopped \? job\.actions\.get\?\.\(\) : null;\s*\/\/[^\n]*\n\s*\/\/[^\n]*\n\s*const released = job\.actions\.clear\(\);/. Input:
+
+  'const deliverQueuedMessage = useCallback(async (job) => {\n' +
+    '    const sameThread = () => String(job.threadId) === String(selectedThreadIdRef.current);\n' +
+    '    // A new submission about to be posted: nothing its conversation shows now\n' +
+    '    // can be its server copy, so its row may stand for a newer one until it\n' +
+    '    // settles (sendCopies.js). Not while that conversation has not loaded here.\n' +
+    '    const markPosted = () => {\n' +
+    '      if (loadedThreadRef.current !== String(job.threadId)) return;\n' +
+    '      setMessages((prev) => (prev.some((row) => String(row.id) === String(job.optimisticId))\n' +
+    '        ? prev.map((row) => (String(row.id) === String(job.optimisticId) ? { ...row, postedAfter: newestShown(prev, job.threadId) } : row))\n' +
+    '        : prev));\n' +
+    '    };\n' +
+    '    // From here a load showing one of ours may be this message (reconcileSends);\n' +
+    '    // nothing carries over from an earlier run of a retried message.\n' +
+    '    if (!job.started) Object.assign(job, { started: true, peeking: false, arrivalSeen: false, confirmed: false });\n' +
+    '    if (!Number.isInteger(job.attempt)) job.attempt = 0;\n' +
+    '    let result = null;\n' +
+    '    let stopped = null;\n' +
+    '    for (;;) {\n' +
+    '      if (!job.owned()) return undefined;\n' +
+    '      // Its first POST: a later try of the same operation keeps that mark.\n' +
+    '      if (!job.recovering && job.attempt === 0) markPosted();\n' +
+    '      try {\n' +
+    '        result = await job.actions.retry(job.files.map((draft) => draft.file));\n' +
+    '        break;\n' +
+    '      } catch (error) {\n' +
+    '        if (!job.owned()) return undefined;\n' +
+    '        // A rejected replacement still needs the original files. Keep Retry\n' +
+    '        // opening the picker instead of retrying the same rejected bytes.\n' +
+    '        if (error?.code === "attachment_reselect") job.needsFiles = true;\n' +
+    '        const decision = sendFailureDecision(error, job.attempt, { operationState: job.actions.get?.()?.state });\n' +
+    '        job.attempt += 1;\n' +
+    '        if (decision.action === "abandon") return undefined;\n' +
+    '        if (decision.action === "gone") {\n' +
+    '          // Another run of this operation (Messages left mid-send) settled or\n' +
+    `          // released it: the server's copy, or that run's kept "Not sent" row,\n` +
+    '          // shows what happened. This row stood for nothing more.\n' +
+    '          setMessages((prev) => prev.filter((row) => String(row.id) !== String(job.optimisticId)));\n' +
+    '          if (sameThread()) {\n' +
+    '            adoptUnsentSendsRef.current?.(job.threadId);\n' +
+    '            void loadThread(job.threadId, { before: null, appendOlder: false, since: null, silent: true });\n' +
+    '          }\n' +
+    '          return undefined;\n' +
+    '        }\n' +
+    '        if (decision.action === "committed") {\n' +
+    '          // It went through but is no longer visible to its sender: the\n' +
+    '          // thread reload shows what is.\n' +
+    '          result = { data: {} };\n' +
+    '          break;\n' +
+    '        }\n' +
+    '        // A submission has its own journal entry, so no earlier message holds\n' +
+    "        // it back; a slot still taken is this one's own request in flight.\n" +
+    '        if (decision.action === "stop" || decision.action === "slot-taken") {\n' +
+    '          stopped = decision.action === "stop" ? decision : { outcome: "unknown", reason: null };\n' +
+    '          break;\n' +
+    '        }\n' +
+    '        // Found committed while this try waited for its answer: try again at\n' +
+    '        // once (the try checks first and finds it). Otherwise, if a load showed\n' +
+    '        // one of ours meanwhile, ask now rather than after the wait.\n' +
+    '        if (job.confirmed) {\n' +
+    '          job.confirmed = false;\n' +
+    '          continue;\n' +
+    '        }\n' +
+    '        if (job.arrivalSeen) reconcileSendsRef.current?.(job.threadId);\n' +
+    '        return { retryInMs: decision.delayMs };\n' +
+    '      }\n' +
+    '    }\n' +
+    '    if (result?.cancelled || stopped?.outcome === "cancelled") {\n' +
+    '      // Cancelled on the server before it was ever committed (removed from\n' +
+    '      // this or another phone): it can never arrive, and is never sent again.\n' +
+    '      if (stopped) job.actions.clear();\n' +
+    '      failedSendsRef.current.delete(String(job.optimisticId));\n' +
+    '      setMessages((prev) => prev.filter((row) => String(row.id) !== String(job.optimisticId)));\n' +
+    '      return undefined;\n' +
+    '    }\n' +
+    "    // The journal's row for this message, read before it may be released.\n" +
+    '    const saved = stopped ? job.actions.get?.() : null;\n' +
+    '    // Failed submissions retain the operation even after an explicit refusal.\n' +
+    '    const released = stopped ? false : job.actions.clear();\n' +
+    '    if (stopped) {\n' +
+    '      // Released, the server holds nothing of it: it stands for no copy.\n' +
+    '      const stop = {\n' +
+    '        // "Not confirmed": the menu offers "Remove from this phone" (the server is asked to cancel it).\n' +
+    '        pending: false, failed: true, failUnknown: stopped.outcome === "unknown",\n' +
+    '        failLabel: stoppedSendLabel(stopped.outcome, stopped.reason),\n' +
+    '        ...(stopped.retry === false ? { failRetry: false } : {}),\n' +
+    '        ...(released ? { postedAfter: null } : {}),\n' +
+    '      };\n' +
+    '      // "Not sent": never posted again by itself, and kept past this screen\n' +
+    '      // and a restart until its sender retries or deletes it (owner, 6 Oct;\n' +
+    '      // unsentSends.js).\n' +
+    '      const refused = stopped.outcome === "refused";\n' +
+    '      const op = released ? null : saved?.id || null;\n' +
+    '      // Every later try reuses the original operation and exact snapshot.\n' +
+    '      const failed = { ...job, started: false, recovering: !released, refused, op, outcome: stopped.outcome, row: job.row && { ...job.row, ...stop } };\n' +
+    '      failedSendsRef.current.set(String(job.optimisticId), failed);\n' +
+    '      if (refused && job.owned()) unsentSends.keep(user?.id, job.threadId, unsentEntry(failed, { outcome: stopped.outcome, reason: stopped.reason, op }));\n' +
+    '      setMessages((prev) => prev.map((row) => (\n' +
+    '        String(row.id) === String(job.optimisticId)\n' +
+    '          ? { ...row, ...stop }\n' +
+    '          : row\n' +
+    '      )));\n' +
+    '      // The reason is on the row itself; the website also says it in a toast.\n' +
+    '      if (stopped.outcome === "refused" && stopped.reason && !isNativeTrial()) toast.error(stopped.reason);\n' +
+    '      return undefined;\n' +
+    '    }\n' +
+    '    unsentSends.drop(user?.id, job.threadId, job.optimisticId);\n' +
+    '    job.files.forEach(revokeComposerDraft);\n' +
+    '    const payload = toMainMessage(result?.data?.payload || {});\n' +
+    '    if (payload?.id) {\n' +
+    '      // The since cursor stays where the last load left it: jumping it to our\n' +
+    '      // own message skipped a message stamped earlier but stored later (8B\n' +
+    '      // round 3). The next since load brings ours again, deduplicated.\n' +
+    '      settleSentMessage(job.optimisticId, payload);\n' +
+    '    } else {\n' +
+    '      // Confirmed by a later check, which answers with the stored result\n' +
+    '      // rather than the message: the thread itself shows it.\n' +
+    '      setMessages((prev) => prev.filter((row) => String(row.id) !== String(job.optimisticId)));\n' +
+    '      if (sameThread()) void loadThread(job.threadId, { before: null, appendOlder: false, since: null, silent: true });\n' +
+    '    }\n' +
+    '    void refreshThreads({ silent: true });\n' +
+    '    return undefined;\n' +
+    '  }, [loadThread, refreshThreads, settleSentMessage, user?.id]);\n' +
+    '  '
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/output/platform-sweep-held-messages-base/rora-frontend/src/main/contracts/failedSendsPersist.test.mjs:812:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `const deliverQueuedMessage = useCallback(async (job) => {\n    const sameThread = () => String(job.threadId) === String(selectedThreadIdRef.current);\n    // A new submission about to be posted: nothing its conversation shows now\n    // can be its server copy, so its row may stand for a newer one until it\n    // settles (sendCopies.js). Not while that conversation has not loaded here.\n    const markPosted = () => {\n      if (loadedThreadRef.current !== String(job.threadId)) return;\n      setMessages((prev) => (prev.some((row) => String(row.id) === String(job.optimisticId))\n        ? prev.map((row) => (String(row.id) === String(job.optimisticId) ? { ...row, postedAfter: newestShown(prev, job.threadId) } : row))\n        : prev));\n    };\n    // From here a load showing one of ours may be this message (reconcileSends);\n    // nothing carries over from an earlier run of a retried message.\n    if (!job.started) Object.assign(job, { started: true, peeking: false, arrivalSeen: false, confirmed: false });\n    if (!Number.isInteger(job.attempt)) job.attempt = 0;\n    let result = null;\n    let stopped = null;\n    for (;;) {\n      if (!job.owned()) return undefined;\n      // Its first POST: a later try of the same operation keeps that mark.\n      if (!job.recovering && job.attempt === 0) markPosted();\n      try {\n        result = await job.actions.retry(job.files.map((draft) => draft.file));\n        break;\n      } catch (error) {\n        if (!job.owned()) return undefined;\n        // A rejected replacement still needs the original files. Keep Retry\n        // opening the picker instead of retrying the same rejected bytes.\n        if (error?.code === "attachment_reselect") job.needsFiles = true;\n        const decision = sendFailureDecision(error, job.attempt, { operationState: job.actions.get?.()?.state });\n        job.attempt += 1;\n        if (decision.action === "abandon") return undefined;\n        if (decision.action === "gone") {\n          // Another run of this operation (Messages left mid-send) settled or\n          // released it: the server's copy, or that run's kept "Not sent" row,\n          // shows what happened. This row stood for nothing more.\n          setMessages((prev) => prev.filter((row) => String(row.id) !== String(job.optimisticId)));\n          if (sameThread()) {\n            adoptUnsentSendsRef.current?.(job.threadId);\n            void loadThread(job.threadId, { before: null, appendOlder: false, since: null, silent: true });\n          }\n          return undefined;\n        }\n        if (decision.action === "committed") {\n          // It went through but is no longer visible to its sender: the\n          // thread reload shows what is.\n          result = { data: {} };\n          break;\n        }\n        // A submission has its own journal entry, so no earlier message holds\n        // it back; a slot still taken is this one's own request in flight.\n        if (decision.action === "stop" || decision.action === "slot-taken") {\n          stopped = decision.action === "stop" ? decision : { outcome: "unknown", reason: null };\n          break;\n        }\n        // Found committed while this try waited for its answer: try again at\n        // once (the try checks first and finds it). Otherwise, if a load showed\n        // one of ours meanwhile, ask now rather than after the wait.\n        if (job.confirmed) {\n          job.confirmed = false;\n          continue;\n        }\n        if (job.arrivalSeen) reconcileSendsRef.current?.(job.threadId);\n        return { retryInMs: decision.delayMs };\n      }\n    }\n    if (result?.cancelled || stopped?.outcome === "cancelled") {\n      // Cancelled on the server before it was ever committed (removed from\n      // this or another phone): it can never arrive, and is never sent again.\n      if (stopped) job.actions.clear();\n      failedSendsRef.current.delete(String(job.optimisticId));\n      setMessages((prev) => prev.filter((row) => String(row.id) !== String(job.optimisticId)));\n      return undefined;\n    }\n    // The journal's row for this message, read before it may be released.\n    const saved = stopped ? job.actions.get?.() : null;\n    // Failed submissions retain the operation even after an explicit refusal.\n    const released = stopped ? false : job.actions.clear();\n    if (stopped) {\n      // Released, the server holds nothing of it: it stands for no copy.\n      const stop = {\n        // "Not confirmed": the menu offers "Remove from this phone" (the server is asked to cancel it).\n        pending: false, failed: true, failUnknown: stopped.outcome === "unknown",\n        failLabel: stoppedSendLabel(stopped.outcome, stopped.reason),\n        ...(stopped.retry === false ? { failRetry: false } : {}),\n        ...(released ? { postedAfter: null } : {}),\n      };\n      // "Not sent": never posted again by itself, and kept past this screen\n      // and a restart until its sender retries or deletes it (owner, 6 Oct;\n      // unsentSends.js).\n      const refused = stopped.outcome === "refused";\n      const op = released ? null : saved?.id || null;\n      // Every later try reuses the original operation and exact snapshot.\n      const failed = { ...job, started: false, recovering: !released, refused, op, outcome: stopped.outcome, row: job.row && { ...job.row, ...stop } };\n      failedSendsRef.current.set(String(job.optimisticId), failed);\n      if (refused && job.owned()) unsentSends.keep(user?.id, job.threadId, unsentEntry(failed, { outcome: stopped.outcome, reason: stopped.reason, op }));\n      setMessages((prev) => prev.map((row) => (\n        String(row.id) === String(job.optimisticId)\n          ? { ...row, ...stop }\n          : row\n      )));\n      // The reason is on the row itself; the website also says it in a toast.\n      if (stopped.outcome === "refused" && stopped.reason && !isNativeTrial()) toast.error(stopped.reason);\n      return undefined;\n    }\n    unsentSends.drop(user?.id, job.threadId, job.optimisticId);\n    job.files.forEach(revokeComposerDraft);\n    const payload = toMainMessage(result?.data?.payload || {});\n    if (payload?.id) {\n      // The since cursor stays where the last load left it: jumping it to our\n      // own message skipped a message stamped earlier but stored later (8B\n      // round 3). The next since load brings ours again, deduplicated.\n      settleSentMessage(job.optimisticId, payload);\n    } else {\n      // Confirmed by a later check, which answers with the stored result\n      // rather than the message: the thread itself shows it.\n      setMessages((prev) => prev.filter((row) => String(row.id) !== String(job.optimisticId)));\n      if (sameThread()) void loadThread(job.threadId, { before: null, appendOlder: false, since: null, silent: true });\n    }\n    void refreshThreads({ silent: true });\n    return undefined;\n  }, [loadThread, refreshThreads, settleSentMessage, user?.id]);\n  `,
+    expected: /const saved = stopped \? job\.actions\.get\?\.\(\) : null;\s*\/\/[^\n]*\n\s*\/\/[^\n]*\n\s*const released = job\.actions\.clear\(\);/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at output\platform-sweep-held-messages-base\rora-frontend\src\main\contracts\failedSendsPersist.test.mjs:819:1
+✖ a Not sent message is never posted by itself: there is no slot to free, and the recovery leaves it alone (0.9318ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /recovering, refused: true, op: entry\.op, final: Boolean\(removing\) \|\| gone \|\| entry\.files\.length > 0,/. Input:
+
+  'adoptUnsentSendsRef.current = (threadId) => {\n' +
+    '    if (!user?.id || threadId == null || String(threadId) !== String(selectedThreadId)) return;\n' +
+    '    const live = liveSendJobs();\n' +
+    "    // This conversation's saved submissions, by operation.\n" +
+    '    const savedScopes = new Map(mainSubmissions.saved.map(({ scope, row }) => [String(row.id), scope]));\n' +
+    '    for (const entry of unsentSends.list(user.id, threadId)) {\n' +
+    '      if (live.some((job) => String(job.optimisticId) === entry.id || (entry.op && job.op === entry.op))) continue;\n' +
+    '      const scope = entry.op ? savedScopes.get(String(entry.op)) : null;\n' +
+    '      const recovering = Boolean(scope);\n' +
+    '      const actions = recovering ? mainSubmissions.forScope(scope) : null;\n' +
+    '      const saved = actions?.get();\n' +
+    '      const removing = saved?.removal || saved?.state === "remove_pending";\n' +
+    '      const shown = unsentRow(entry, user.id, { retry: recovering && !removing });\n' +
+    "      if (recovering && !removing && entry.files.length && entry.reason !== UNUSABLE_FILE_MESSAGE) Object.assign(shown, { failRetry: true, failLabel: 'Reselect the same files to retry. The original message is kept.' });\n" +
+    '      if (removing) Object.assign(shown, { failRetry: false, failUnknown: true, failLabel: saved.message || "Removal is pending. Sending stays stopped." });\n' +
+    '      failedSendsRef.current.set(entry.id, {\n' +
+    '        optimisticId: entry.id, threadId, payload: unsentPayload(entry), files: [],\n' +
+    '        recovering, refused: true, op: entry.op, final: Boolean(removing) || !recovering,\n' +
+    '        needsFiles: recovering && entry.files.length > 0,\n' +
+    '        owned: recoveryOwner(user.id),\n' +
+    '        actions,\n' +
+    '        row: shown,\n' +
+    '      });\n' +
+    '    }\n' +
+    '  };\n' +
+    '\n' +
+    "  // Submissions left in this conversation's journal by an earlier session (the\n" +
+    "  // app closed mid-send, or Messages was left), including C5's one slot per\n" +
+    '  // conversation: shown pending and finished in the background, kept "Not\n' +
+    '  // sent" if the server had refused them, or asking for their files again when\n' +
+    '  // they had any. A message kept "Not sent" is never posted by itself.\n' +
+    '  '
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/output/platform-sweep-held-messages-base/rora-frontend/src/main/contracts/failedSendsPersist.test.mjs:827:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `adoptUnsentSendsRef.current = (threadId) => {\n    if (!user?.id || threadId == null || String(threadId) !== String(selectedThreadId)) return;\n    const live = liveSendJobs();\n    // This conversation's saved submissions, by operation.\n    const savedScopes = new Map(mainSubmissions.saved.map(({ scope, row }) => [String(row.id), scope]));\n    for (const entry of unsentSends.list(user.id, threadId)) {\n      if (live.some((job) => String(job.optimisticId) === entry.id || (entry.op && job.op === entry.op))) continue;\n      const scope = entry.op ? savedScopes.get(String(entry.op)) : null;\n      const recovering = Boolean(scope);\n      const actions = recovering ? mainSubmissions.forScope(scope) : null;\n      const saved = actions?.get();\n      const removing = saved?.removal || saved?.state === "remove_pending";\n      const shown = unsentRow(entry, user.id, { retry: recovering && !removing });\n      if (recovering && !removing && entry.files.length && entry.reason !== UNUSABLE_FILE_MESSAGE) Object.assign(shown, { failRetry: true, failLabel: 'Reselect the same files to retry. The original message is kept.' });\n      if (removing) Object.assign(shown, { failRetry: false, failUnknown: true, failLabel: saved.message || "Removal is pending. Sending stays stopped." });\n      failedSendsRef.current.set(entry.id, {\n        optimisticId: entry.id, threadId, payload: unsentPayload(entry), files: [],\n        recovering, refused: true, op: entry.op, final: Boolean(removing) || !recovering,\n        needsFiles: recovering && entry.files.length > 0,\n        owned: recoveryOwner(user.id),\n        actions,\n        row: shown,\n      });\n    }\n  };\n\n  // Submissions left in this conversation's journal by an earlier session (the\n  // app closed mid-send, or Messages was left), including C5's one slot per\n  // conversation: shown pending and finished in the background, kept "Not\n  // sent" if the server had refused them, or asking for their files again when\n  // they had any. A message kept "Not sent" is never posted by itself.\n  `,
+    expected: /recovering, refused: true, op: entry\.op, final: Boolean\(removing\) \|\| gone \|\| entry\.files\.length > 0,/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at output\platform-sweep-held-messages-base\rora-frontend\src\main\contracts\failedSendsPersist.test.mjs:836:1
+✖ a tap retries and forgets the kept copy; a row without its files has no tap (1.8991ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /\{message\.failed && message\.failRetry === false \? \(\s*(\/\/[^\n]*\n\s*)*<span className="main-chat-row-failed is-final">\{message\.failLabel\}<\/span>/. Input:
+
+  "import { UNUSABLE_FILE_MESSAGE } from '../../platform/mediaRefusal.js';\n" +
+    "import { openSharedVersePost } from '../components/SharedVersePostDialog.jsx';\n" +
+    "import NativeVerseTitle from '../feed/NativeVerseTitle.jsx';\n" +
+    "import { verseDisplayPacket } from '../utils/verseDisplay.js';\n" +
+    "import { reorderAttachments } from './lib/reorderAttachments.js';\n" +
+    "import CommentDelivery from '../../components/discussion/CommentDelivery.jsx';\n" +
+    "import { confirmRora } from '../../platform/confirmRora.js';\n" +
+    "import { MESSAGE_ATTACHMENT_RELEASE } from './lib/attachmentRelease.js';\n" +
+    "import { NATIVE_STAGED_ENDPOINT } from './lib/nativeAttachmentActions.js';\n" +
+    "import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';\n" +
+    "import { isMediaActive, observeMediaActivity } from '../../platform/mediaLifecycle.js';\n" +
+    "import { useDurableDraft } from '../../platform/useDurableDraft.js';\n" +
+    "import { useReliableSubmissions } from '../../platform/useReliableAction.js';\n" +
+    "import { createSendQueues } from './lib/sendQueues.js';\n" +
+    "import { admissionLabel, admissionLabelRefreshMs, admissionOf } from './lib/admissionState.js';\n" +
+    "import { useDismissLayer } from '../../platform/useDismissLayer.js';\n" +
+    "import { recoveryOwner, recoveryStore } from '../../platform/browserRecovery.js';\n" +
+    'import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";\n' +
+    'import { ArrowUpRight, Ban, ChevronDown, ChevronLeft, ChevronRight, FileText, Flag, Info, MessageSquareOff, Phone, PhoneOff, Settings, Settings2, Users, Video } from "lucide-react";\n' +
+    'import toast from "react-hot-toast";\n' +
+    'import { useLocation, useNavigate } from "react-router";\n' +
+    'import axios from "../../axios.jsx";\n' +
+    'import { getVerseMeta, mergeVerseMetadata, resolveHeroAsset } from "../utils/verseVisuals.js";\n' +
+    'import { isComingSoonVerse } from "../utils/verseAvailability.js";\n' +
+    'import { useAuth } from "../../useAuth.js";\n' +
+    'import { useMain } from "../useMain.js";\n' +
+    'import { emitVerseEnter } from "../verses/verseEvents.js";\n' +
+    'import usePollingLoop from "./hooks/usePollingLoop.js";\n' +
+    'import { useSwipeBack } from "../mobile/swipeGestures.js";\n' +
+    'import useMessageScroll from "./hooks/useMessageScroll.js";\n' +
+    'import usePhoneListNavigation from "./hooks/usePhoneListNavigation.js";\n' +
+    'import { realtimeStatus, subscribeToMessageSignals, subscribeToThreadInserts } from "../lib/roraRealtimeAdapter.js";\n' +
+    'import { isNativeTrial } from "../../platform/native.js";\n' +
+    'import { sendFailureDecision, stoppedSendLabel, uploadRequestFailureReason } from "../../platform/reliableSendPolicy.js";\n' +
+    'import { createCoalescedRuns } from "../../platform/coalescedRuns.js";\n' +
+    'import { classifyThreadEvent, createOwnReadEchoFold } from "../../platform/ownReadEcho.js";\n' +
+    'import { createThreadLoadOrder } from "../../platform/threadLoadOrder.js";\n' +
+    'import { conversationRead, setActiveThread } from "../../platform/notificationBridge.js";\n' +
+    'import { dateKeyFromIso, dedupeById, formatDateHeading, formatMessageTime } from "./lib/cursorUtils.js";\n' +
+    'import { fullLoadLimit, olderBeyondReread, olderCursorAfter, PAGE_SIZE, pagingAfter } from "./lib/threadPaging.js";\n' +
+    'import { ATTACHMENT_RULES, attachmentAccept, attachmentNotice, checkAttachment } from "./lib/attachmentTypes.js";\n' +
+    'import { fetchGifTrending, mapGifProviderError } from "./lib/gifProviderClient.js";\n' +
+    'import {\n' +
+    '  buildLookIntoRows,\n' +
+    '  lookIntoVerseFontClass,\n' +
+    '  isImageMime,\n' +
+    '  isImageUrl,\n' +
+    '  isVideoMime,\n' +
+    '  isVideoUrl,\n' +
+    '  makeComposerDraft,\n' +
+    '  messageMedia,\n' +
+    '  normalizeMessageMeta,\n' +
+    '  revokeComposerDraft,\n' +
+    '  threadAvatar,\n' +
+    '  toLookIntoMessage,\n' +
+    '  toMainMessage,\n' +
+    '  userLabel,\n' +
+    '} from "./lib/messageNormalize.js";\n' +
+    'import ThreadList from "./components/ThreadList.jsx";\n' +
+    'import LookIntoRail from "./components/LookIntoRail.jsx";\n' +
+    'import LookIntoNativeConversation from "./components/LookIntoNativeConversation.jsx";\n' +
+    'import LookIntoWorkDiscussion from "./components/LookIntoWorkDiscussion.jsx";\n' +
+    'import MessageComposer from "./components/MessageComposer.jsx";\n' +
+    'import GifPickerModal from "./components/GifPickerModal.jsx";\n' +
+    'import CallBanner from "./components/CallBanner.jsx";\n' +
+    'import VcRoomOverlay from "./vc/VcRoomOverlay.jsx";\n' +
+    'import useLiveKitRoom from "./vc/hooks/useLiveKitRoom.js";\n' +
+    'import { normalizeCallFailure, noticeFromTokenStatus } from "./vc/lib/vcFormat.js";\n' +
+    'import {\n' +
+    '  isNativeLookIntoTarget,\n' +
+    '  editLookIntoMessage,\n' +
+    '  deleteLookIntoMessage,\n' +
+    '  loadNativeLookIntoConversation,\n' +
+    '  LOOK_INTO_MEDIUM,\n' +
+    '  markNativeLookIntoRead,\n' +
+    '  sendNativeLookIntoReply,\n' +
+    '} from "./lib/lookIntoCommunication.js";\n' +
+    'import { useAttachmentAccess } from "../../blocks/features/channel-hub/runtime/send/useAttachmentAccess.js";\n' +
+    'import LoadingState from "../../components/LoadingState.jsx";\n' +
+    'import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";\n' +
+    'import SharedPostCard from "./components/SharedPostCard.jsx";\n' +
+    'import SharedBoardCard from "./components/SharedBoardCard.jsx";\n' +
+    'import SharedPostDeepLinkPrompt from "./components/SharedPostDeepLinkPrompt.jsx";\n' +
+    'import JoinVerseModal from "./components/JoinVerseModal.jsx";\n' +
+    'import MessageRow from "../../components/threadActions/MessageRow.jsx";\n' +
+    'import ConversationMenu, { CloseDmConfirm } from "./components/ConversationMenu.jsx";\n' +
+    'import GroupCreateModal from "./components/GroupCreateModal.jsx";\n' +
+    'import GroupManageModal from "./components/GroupManageModal.jsx";\n' +
+    'import { useUserModeration } from "../moderation/userModerationContext.js";\n' +
+    'import { REPORT_SUBJECT_TYPES } from "../moderation/reportCatalog.js";\n' +
+    'import ShareSheetModal from "../components/ShareSheetModal.jsx";\n' +
+    'import { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";\n' +
+    'import useMobileViewport from "../mobile/useMobileViewport.js";\n' +
+    'import { buildVersePreviewPath } from "../utils/versePreviewRoute.js";\n' +
+    'import { buildDeepLinkOrigin, deepLinkDestinationState, rememberDeepLinkOrigin } from "../utils/deepLinkReturn.js";\n' +
+    'import useBodyScrollLock from "../mobile/useBodyScrollLock.js";\n' +
+    'import { MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";\n' +
+    'import { resolveSharedVerseContentPath } from "./lib/sharedContentNavigation.js";\n' +
+    'import { conversationMemory } from "./lib/conversationMemory.js";\n' +
+    'import { readReadingAnchor } from "./lib/readingAnchor.js";\n' +
+    'import { newestShown, withoutSendCopies } from "./lib/sendCopies.js";\n' +
+    'import { createUnsentSends, liveSendRows, unsentEntry, unsentMeta, unsentPayload, unsentRow } from "./lib/unsentSends.js";\n' +
+    'import { announceMessagesRead } from "./useMessagesUnread.js";\n' +
+    "// DM pictures are server-minted media: the phone apps' origin is not same-site with the API, whose\n" +
+    '// media answer `Cross-Origin-Resource-Policy: same-site`, so a plain <img> was refused there ("Image\n' +
+    '// unavailable", W-A on the A16). ProtectedImage is the same <img> on the web and the credentialed fetch in the app.\n' +
+    'import ProtectedImage from "../../components/media/ProtectedImage.jsx";\n' +
+    'import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";\n' +
+    '\n' +
+    'const COMPOSER_MIN_HEIGHT = 40;\n' +
+    'const COMPOSER_MAX_HEIGHT = 176;\n' +
+    'const ACTIVE_POLL_MS = 4500;\n' +
+    'const LIST_POLL_MS = 15000;\n' +
+    'const BG_POLL_MS = 60000;\n' +
+    '// While the gateway stream is open, the open thread arrives on its topic, the\n' +
+    '// list on the `messages.unread` doorbell, and every reconnect resyncs both. The\n' +
+    '// polls remain only as a floor against a silently dropped stream (PERF-2).\n' +
+    'const REALTIME_FLOOR_POLL_MS = 60000;\n' +
+    '// DMs that stopped "Not sent", kept per account and conversation past this\n' +
+    '// screen and a restart until retried or deleted (unsentSends.js).\n' +
+    'const unsentSends = createUnsentSends(recoveryStore);\n' +
+    '\n' +
+    'function isGifAttachment(item) {\n' +
+    '  return String(item?.type || "").toLowerCase() === "gif";\n' +
+    '}\n' +
+    '\n' +
+    '// A conversation named in the URL (a notification tap or a link) is the first\n' +
+    '// thing painted: the panel starts open and the thread starts loading on mount,\n' +
+    '// rather than the list showing until the thread list arrives (8B device test).\n' +
+    'function threadIdFromUrl() {\n' +
+    '  try {\n' +
+    '    const raw = new URLSearchParams(window.location.search).get("threadId");\n' +
+    '    return raw && /^\\d+$/.test(raw) ? Number(raw) : null;\n' +
+    '  } catch {\n' +
+    '    return null;\n' +
+    '  }\n' +
+    '}\n' +
+    '\n' +
+    '// Things in an open DM a swipe back must not start on: carousels that move\n' +
+    '// sideways themselves, and the composer. A message itself does not count: on\n' +
+    '// a phone its reply is a swipe LEFT (PHONE_REPLY_SWIPE), so a swipe right is\n' +
+    '// back from anywhere, as on every other screen. Both used to be a swipe right,\n' +
+    '// and one gesture ran both (a swipe back also armed a reply).\n' +
+    'const PHONE_THREAD_SWIPE_IGNORE = [\n' +
+    `  "[data-message-carousel='true']",\n` +
+    '  ".shared-post-card-media",\n' +
+    '  ".shared-post-overlay-media",\n' +
+    '  ".shared-post-carousel-btn",\n' +
+    '  ".main-message-composer",\n' +
+    '  ".main-chat-compose",\n' +
+    '].join(", ");\n' +
+    'const PHONE_REPLY_SWIPE = "left";\n' +
+    '\n' +
+    '// Discord-style runs on a phone (owner, 8B): a message from the same sender as\n' +
+    '// the one before it, on the same day and within this window, with no reply\n' +
+    "// quote and not opening the unread part, continues that message's group. It\n" +
+    '// shows only its text, aligned under the first message; tapping it shows its\n' +
+    '// time where the picture would be.\n' +
+    'const MESSAGE_GROUP_WINDOW_MS = 7 * 60 * 1000;\n' +
+    'function continuesMessageGroup(previous, message, { sender, replyTo, startsUnread = false }) {\n' +
+    '  if (!previous || startsUnread || replyTo(message)) return false;\n' +
+    '  if (String(sender(previous)) !== String(sender(message))) return false;\n' +
+    '  if (dateKeyFromIso(previous.createdAt) !== dateKeyFromIso(message.createdAt)) return false;\n' +
+    '  const gap = new Date(message.createdAt).getTime() - new Date(previous.createdAt).getTime();\n' +
+    '  return Number.isFinite(gap) && gap >= 0 && gap <= MESSAGE_GROUP_WINDOW_MS;\n' +
+    '}\n' +
+    '\n' +
+    'function normalizeGifPayload(gif) {\n' +
+    '  if (!gif || typeof gif !== "object") return null;\n' +
+    '  const providerId = String(gif.providerId || gif.id || "").trim();\n' +
+    '  const url = String(gif.url || "").trim();\n' +
+    '  if (!providerId || !url) return null;\n' +
+    '  const width = Number(gif.width);\n' +
+    '  const height = Number(gif.height);\n' +
+    '  return {\n' +
+    '    type: "gif",\n' +
+    '    provider: "giphy",\n' +
+    '    providerId,\n' +
+    '    url,\n' +
+    '    previewUrl: gif.previewUrl || null,\n' +
+    '    width: Number.isFinite(width) &'... 265621 more characters
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/output/platform-sweep-held-messages-base/rora-frontend/src/main/contracts/failedSendsPersist.test.mjs:839:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'import { UNUSABLE_FILE_MESSAGE } from \'../../platform/mediaRefusal.js\';\nimport { openSharedVersePost } from \'../components/SharedVersePostDialog.jsx\';\nimport NativeVerseTitle from \'../feed/NativeVerseTitle.jsx\';\nimport { verseDisplayPacket } from \'../utils/verseDisplay.js\';\nimport { reorderAttachments } from \'./lib/reorderAttachments.js\';\nimport CommentDelivery from \'../../components/discussion/CommentDelivery.jsx\';\nimport { confirmRora } from \'../../platform/confirmRora.js\';\nimport { MESSAGE_ATTACHMENT_RELEASE } from \'./lib/attachmentRelease.js\';\nimport { NATIVE_STAGED_ENDPOINT } from \'./lib/nativeAttachmentActions.js\';\nimport { nativeSessionBoundary } from \'../../platform/sessionBoundary.js\';\nimport { isMediaActive, observeMediaActivity } from \'../../platform/mediaLifecycle.js\';\nimport { useDurableDraft } from \'../../platform/useDurableDraft.js\';\nimport { useReliableSubmissions } from \'../../platform/useReliableAction.js\';\nimport { createSendQueues } from \'./lib/sendQueues.js\';\nimport { admissionLabel, admissionLabelRefreshMs, admissionOf } from \'./lib/admissionState.js\';\nimport { useDismissLayer } from \'../../platform/useDismissLayer.js\';\nimport { recoveryOwner, recoveryStore } from \'../../platform/browserRecovery.js\';\nimport { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";\nimport { ArrowUpRight, Ban, ChevronDown, ChevronLeft, ChevronRight, FileText, Flag, Info, MessageSquareOff, Phone, PhoneOff, Settings, Settings2, Users, Video } from "lucide-react";\nimport toast from "react-hot-toast";\nimport { useLocation, useNavigate } from "react-router";\nimport axios from "../../axios.jsx";\nimport { getVerseMeta, mergeVerseMetadata, resolveHeroAsset } from "../utils/verseVisuals.js";\nimport { isComingSoonVerse } from "../utils/verseAvailability.js";\nimport { useAuth } from "../../useAuth.js";\nimport { useMain } from "../useMain.js";\nimport { emitVerseEnter } from "../verses/verseEvents.js";\nimport usePollingLoop from "./hooks/usePollingLoop.js";\nimport { useSwipeBack } from "../mobile/swipeGestures.js";\nimport useMessageScroll from "./hooks/useMessageScroll.js";\nimport usePhoneListNavigation from "./hooks/usePhoneListNavigation.js";\nimport { realtimeStatus, subscribeToMessageSignals, subscribeToThreadInserts } from "../lib/roraRealtimeAdapter.js";\nimport { isNativeTrial } from "../../platform/native.js";\nimport { sendFailureDecision, stoppedSendLabel, uploadRequestFailureReason } from "../../platform/reliableSendPolicy.js";\nimport { createCoalescedRuns } from "../../platform/coalescedRuns.js";\nimport { classifyThreadEvent, createOwnReadEchoFold } from "../../platform/ownReadEcho.js";\nimport { createThreadLoadOrder } from "../../platform/threadLoadOrder.js";\nimport { conversationRead, setActiveThread } from "../../platform/notificationBridge.js";\nimport { dateKeyFromIso, dedupeById, formatDateHeading, formatMessageTime } from "./lib/cursorUtils.js";\nimport { fullLoadLimit, olderBeyondReread, olderCursorAfter, PAGE_SIZE, pagingAfter } from "./lib/threadPaging.js";\nimport { ATTACHMENT_RULES, attachmentAccept, attachmentNotice, checkAttachment } from "./lib/attachmentTypes.js";\nimport { fetchGifTrending, mapGifProviderError } from "./lib/gifProviderClient.js";\nimport {\n  buildLookIntoRows,\n  lookIntoVerseFontClass,\n  isImageMime,\n  isImageUrl,\n  isVideoMime,\n  isVideoUrl,\n  makeComposerDraft,\n  messageMedia,\n  normalizeMessageMeta,\n  revokeComposerDraft,\n  threadAvatar,\n  toLookIntoMessage,\n  toMainMessage,\n  userLabel,\n} from "./lib/messageNormalize.js";\nimport ThreadList from "./components/ThreadList.jsx";\nimport LookIntoRail from "./components/LookIntoRail.jsx";\nimport LookIntoNativeConversation from "./components/LookIntoNativeConversation.jsx";\nimport LookIntoWorkDiscussion from "./components/LookIntoWorkDiscussion.jsx";\nimport MessageComposer from "./components/MessageComposer.jsx";\nimport GifPickerModal from "./components/GifPickerModal.jsx";\nimport CallBanner from "./components/CallBanner.jsx";\nimport VcRoomOverlay from "./vc/VcRoomOverlay.jsx";\nimport useLiveKitRoom from "./vc/hooks/useLiveKitRoom.js";\nimport { normalizeCallFailure, noticeFromTokenStatus } from "./vc/lib/vcFormat.js";\nimport {\n  isNativeLookIntoTarget,\n  editLookIntoMessage,\n  deleteLookIntoMessage,\n  loadNativeLookIntoConversation,\n  LOOK_INTO_MEDIUM,\n  markNativeLookIntoRead,\n  sendNativeLookIntoReply,\n} from "./lib/lookIntoCommunication.js";\nimport { useAttachmentAccess } from "../../blocks/features/channel-hub/runtime/send/useAttachmentAccess.js";\nimport LoadingState from "../../components/LoadingState.jsx";\nimport SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";\nimport SharedPostCard from "./components/SharedPostCard.jsx";\nimport SharedBoardCard from "./components/SharedBoardCard.jsx";\nimport SharedPostDeepLinkPrompt from "./components/SharedPostDeepLinkPrompt.jsx";\nimport JoinVerseModal from "./components/JoinVerseModal.jsx";\nimport MessageRow from "../../components/threadActions/MessageRow.jsx";\nimport ConversationMenu, { CloseDmConfirm } from "./components/ConversationMenu.jsx";\nimport GroupCreateModal from "./components/GroupCreateModal.jsx";\nimport GroupManageModal from "./components/GroupManageModal.jsx";\nimport { useUserModeration } from "../moderation/userModerationContext.js";\nimport { REPORT_SUBJECT_TYPES } from "../moderation/reportCatalog.js";\nimport ShareSheetModal from "../components/ShareSheetModal.jsx";\nimport { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";\nimport useMobileViewport from "../mobile/useMobileViewport.js";\nimport { buildVersePreviewPath } from "../utils/versePreviewRoute.js";\nimport { buildDeepLinkOrigin, deepLinkDestinationState, rememberDeepLinkOrigin } from "../utils/deepLinkReturn.js";\nimport useBodyScrollLock from "../mobile/useBodyScrollLock.js";\nimport { MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";\nimport { resolveSharedVerseContentPath } from "./lib/sharedContentNavigation.js";\nimport { conversationMemory } from "./lib/conversationMemory.js";\nimport { readReadingAnchor } from "./lib/readingAnchor.js";\nimport { newestShown, withoutSendCopies } from "./lib/sendCopies.js";\nimport { createUnsentSends, liveSendRows, unsentEntry, unsentMeta, unsentPayload, unsentRow } from "./lib/unsentSends.js";\nimport { announceMessagesRead } from "./useMessagesUnread.js";\n// DM pictures are server-minted media: the phone apps\' origin is not same-site with the API, whose\n// media answer `Cross-Origin-Resource-Policy: same-site`, so a plain <img> was refused there ("Image\n// unavailable", W-A on the A16). ProtectedImage is the same <img> on the web and the credentialed fetch in the app.\nimport ProtectedImage from "../../components/media/ProtectedImage.jsx";\nimport ProtectedVideo from "../../components/media/ProtectedVideo.jsx";\n\nconst COMPOSER_MIN_HEIGHT = 40;\nconst COMPOSER_MAX_HEIGHT = 176;\nconst ACTIVE_POLL_MS = 4500;\nconst LIST_POLL_MS = 15000;\nconst BG_POLL_MS = 60000;\n// While the gateway stream is open, the open thread arrives on its topic, the\n// list on the `messages.unread` doorbell, and every reconnect resyncs both. The\n// polls remain only as a floor against a silently dropped stream (PERF-2).\nconst REALTIME_FLOOR_POLL_MS = 60000;\n// DMs that stopped "Not sent", kept per account and conversation past this\n// screen and a restart until retried or deleted (unsentSends.js).\nconst unsentSends = createUnsentSends(recoveryStore);\n\nfunction isGifAttachment(item) {\n  return String(item?.type || "").toLowerCase() === "gif";\n}\n\n// A conversation named in the URL (a notification tap or a link) is the first\n// thing painted: the panel starts open and the thread starts loading on mount,\n// rather than the list showing until the thread list arrives (8B device test).\nfunction threadIdFromUrl() {\n  try {\n    const raw = new URLSearchParams(window.location.search).get("threadId");\n    return raw && /^\\d+$/.test(raw) ? Number(raw) : null;\n  } catch {\n    return null;\n  }\n}\n\n// Things in an open DM a swipe back must not start on: carousels that move\n// sideways themselves, and the composer. A message itself does not count: on\n// a phone its reply is a swipe LEFT (PHONE_REPLY_SWIPE), so a swipe right is\n// back from anywhere, as on every other screen. Both used to be a swipe right,\n// and one gesture ran both (a swipe back also armed a reply).\nconst PHONE_THREAD_SWIPE_IGNORE = [\n  "[data-message-carousel=\'true\']",\n  ".shared-post-card-media",\n  ".shared-post-overlay-media",\n  ".shared-post-carousel-btn",\n  ".main-message-composer",\n  ".main-chat-compose",\n].join(", ");\nconst PHONE_REPLY_SWIPE = "left";\n\n// Discord-style runs on a phone (owner, 8B): a message from the same sender as\n// the one before it, on the same day and within this window, with no reply\n// quote and not opening the unread part, continues that message\'s group. It\n// shows only its text, aligned under the first message; tapping it shows its\n// time where the picture would be.\nconst MESSAGE_GROUP_WINDOW_MS = 7 * 60 * 1000;\nfunction continuesMessageGroup(previous, message, { sender, replyTo, startsUnread = false }) {\n  if (!previous || startsUnread || replyTo(message)) return false;\n  if (String(sender(previous)) !== String(sender(message))) return false;\n  if (dateKeyFromIso(previous.createdAt) !== dateKeyFromIso(message.createdAt)) return false;\n  const gap = new Date(message.createdAt).getTime() - new Date(previous.createdAt).getTime();\n  return Number.isFinite(gap) && gap >= 0 && gap <= MESSAGE_GROUP_WINDOW_MS;\n}\n\nfunction normalizeGifPayload(gif) {\n  if (!gif || typeof gif !== "object") return null;\n  const providerId = String(gif.providerId || gif.id || "").trim();\n  const url = String(gif.url || "").trim();\n  if (!providerId || !url) return null;\n  const width = Number(gif.width);\n  const height = Number(gif.height);\n  return {\n    type: "gif",\n    provider: "giphy",\n    providerId,\n    url,\n    previewUrl: gif.previewUrl || null,\n    width: Number.isFinite(width) &'... 265621 more characters,
+    expected: /\{message\.failed && message\.failRetry === false \? \(\s*(\/\/[^\n]*\n\s*)*<span className="main-chat-row-failed is-final">\{message\.failLabel\}<\/span>/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at output\platform-sweep-held-messages-base\rora-frontend\src\main\contracts\failedSendsPersist.test.mjs:855:1
+✖ a submission being saved is this screen's own: marked before its journal row, unmarked once queued or refused (0.8377ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /preparingScopesRef\.current\.add\(fresh\.scope\);\s*try \{\s*await fresh\.prepare\(job\.payload\);\s*\} catch \(error\) \{\s*toast\.error\([^\n]*\n\s*preparingScopesRef\.current\.delete\(fresh\.scope\);\s*return;/. Input:
+
+  'const retryFailedMainMessage = useCallback(async (message) => {\n' +
+    '    if (message.failRetry === false) return;\n' +
+    '    const job = failedSendsRef.current.get(String(message.id));\n' +
+    '    if (!job || job.final) return;\n' +
+    '    if (job.actions?.get()?.removal || job.actions?.get()?.state === "remove_pending") {\n' +
+    '      toast.error("Removal is pending. Use Remove from this phone to finish cleanup.");\n' +
+    '      return;\n' +
+    '    }\n' +
+    '    if (job.needsFiles) {\n' +
+    '      repickFilesFor(job, message.id);\n' +
+    '      return;\n' +
+    '    }\n' +
+    '    const actions = job.actions;\n' +
+    '    if (!actions?.get()) {\n' +
+    "      toast.error('The original delivery record is unavailable. This message cannot be retried safely.');\n" +
+    '      return;\n' +
+    '    }\n' +
+    '    failedSendsRef.current.delete(String(message.id));\n' +
+    '    if (job.refused) unsentSends.drop(user?.id, job.threadId, message.id);\n' +
+    '    const retried = { pending: true, failed: false, failUnknown: false, failLabel: null, createdAt: new Date().toISOString() };\n' +
+    '    setMessages((prev) => prev.map((row) => (\n' +
+    '      String(row.id) === String(message.id) ? { ...row, ...retried } : row\n' +
+    '    )));\n' +
+    '    sendQueuesRef.current.enqueue({\n' +
+    '      ...job, actions, recovering: true, started: false, attempt: 0,\n' +
+    '      owned: recoveryOwner(user?.id), row: job.row && { ...job.row, ...retried },\n' +
+    '    });\n' +
+    '    preparingScopesRef.current.delete(actions.scope);\n' +
+    '  }, [repickFilesFor, user?.id]);\n' +
+    '\n' +
+    '  // Deleting a stopped message: the one action for a message that did not go\n' +
+    '  // (owner, 6 Oct: it stays until its sender retries or deletes it; the\n' +
+    '  // media-safety "Remove from this phone"). One the server refused, or one\n' +
+    '  // never posted, is dropped and nothing is sent. One whose operation the\n' +
+    '  // journal still holds (its outcome unknown) is cancelled on the server\n' +
+    '  // first, so it can never arrive later: cancelled, its words go back to an\n' +
+    '  // empty composer; already committed, its row becomes the real message (never\n' +
+    '  // "recalled"); no answer or failed local cleanup, it stays removable with\n' +
+    '  // its original snapshot and Send disabled until cleanup can be resolved.\n' +
+    '  '
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/output/platform-sweep-held-messages-base/rora-frontend/src/main/contracts/failedSendsPersist.test.mjs:859:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `const retryFailedMainMessage = useCallback(async (message) => {\n    if (message.failRetry === false) return;\n    const job = failedSendsRef.current.get(String(message.id));\n    if (!job || job.final) return;\n    if (job.actions?.get()?.removal || job.actions?.get()?.state === "remove_pending") {\n      toast.error("Removal is pending. Use Remove from this phone to finish cleanup.");\n      return;\n    }\n    if (job.needsFiles) {\n      repickFilesFor(job, message.id);\n      return;\n    }\n    const actions = job.actions;\n    if (!actions?.get()) {\n      toast.error('The original delivery record is unavailable. This message cannot be retried safely.');\n      return;\n    }\n    failedSendsRef.current.delete(String(message.id));\n    if (job.refused) unsentSends.drop(user?.id, job.threadId, message.id);\n    const retried = { pending: true, failed: false, failUnknown: false, failLabel: null, createdAt: new Date().toISOString() };\n    setMessages((prev) => prev.map((row) => (\n      String(row.id) === String(message.id) ? { ...row, ...retried } : row\n    )));\n    sendQueuesRef.current.enqueue({\n      ...job, actions, recovering: true, started: false, attempt: 0,\n      owned: recoveryOwner(user?.id), row: job.row && { ...job.row, ...retried },\n    });\n    preparingScopesRef.current.delete(actions.scope);\n  }, [repickFilesFor, user?.id]);\n\n  // Deleting a stopped message: the one action for a message that did not go\n  // (owner, 6 Oct: it stays until its sender retries or deletes it; the\n  // media-safety "Remove from this phone"). One the server refused, or one\n  // never posted, is dropped and nothing is sent. One whose operation the\n  // journal still holds (its outcome unknown) is cancelled on the server\n  // first, so it can never arrive later: cancelled, its words go back to an\n  // empty composer; already committed, its row becomes the real message (never\n  // "recalled"); no answer or failed local cleanup, it stays removable with\n  // its original snapshot and Send disabled until cleanup can be resolved.\n  `,
+    expected: /preparingScopesRef\.current\.add\(fresh\.scope\);\s*try \{\s*await fresh\.prepare\(job\.payload\);\s*\} catch \(error\) \{\s*toast\.error\([^\n]*\n\s*preparingScopesRef\.current\.delete\(fresh\.scope\);\s*return;/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at output\platform-sweep-held-messages-base\rora-frontend\src\platform\mediaAdmissionClient.test.mjs:166:1
+✖ typed server answers map to honest decisions (2.1305ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /can’t be sent/. Input:
+
+  "this file can't be used"
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/output/platform-sweep-held-messages-base/rora-frontend/src/platform/mediaAdmissionClient.test.mjs:168:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "this file can't be used",
+    expected: /can’t be sent/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at output\platform-sweep-held-messages-base\rora-frontend\src\platform\mediaAdmissionClient.test.mjs:239:1
+✖ Verse design images: pending states and an honest upload notice (2.5784ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /appears once it has been checked/. Input:
+
+  'Hero image uploaded. Awaiting review. The current image stays until the replacement is approved.'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/output/platform-sweep-held-messages-base/rora-frontend/src/platform/mediaAdmissionClient.test.mjs:246:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Hero image uploaded. Awaiting review. The current image stays until the replacement is approved.',
+    expected: /appears once it has been checked/,
+    operator: 'match',
+    diff: 'simple'
+  }

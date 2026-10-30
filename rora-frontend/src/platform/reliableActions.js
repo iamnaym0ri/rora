@@ -159,12 +159,12 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
   // with Send disabled. Only an acknowledged deletion releases it.
   const removalProblem = (row, result) => {
     const detail = row.removal === 'cancelled' ? 'Rora cancelled this message, but this device could not save its removal. It will not be sent again.'
-      : row.removal === 'committed' ? 'This message was already sent, but this device could not save its local cleanup.'
+      : row.removal === 'committed' ? 'Rora already received this submission, but this device could not save its local cleanup.'
       : row.removal === 'unattempted' ? 'This message was not sent, but this device could not save its removal.'
       : 'Could not finish removing this message. Sending stays stopped.';
     return Object.assign(problem(`${detail} Its saved information is still available here. Reopen Rora to finish cleanup.`, 'operation_storage_unavailable'), { removalState: row.removal, result });
   };
-  async function performRemoval(account, scope) {
+  async function performRemoval(account, scope, validateResult) {
     const version = boundary.capture(), row = get(account, scope);
     if (!current(account, version) || !row || row.v !== 1) return { state: 'none' };
     flights.get(`${account}:${scope}`)?.abort();
@@ -192,7 +192,7 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
           outcome = error?.response?.status === 404 && error?.response?.data?.code !== 'operation_not_found' ? 'discarded' : 'unknown';
         }
         removing = { ...removing, removal: outcome, state: outcome === 'committed' ? 'confirmed' : 'remove_pending',
-          message: outcome === 'committed' ? 'This message was already sent. Local cleanup is pending.'
+          message: outcome === 'committed' ? 'Rora already received this submission. Local cleanup is pending.'
             : outcome === 'cancelled' ? 'Rora cancelled this message. Local cleanup is pending.'
             : 'Removal is pending. Sending stays stopped.' };
         if (result) removalResults.set(`${account}:${scope}`, { id: row.id, result });
@@ -200,6 +200,12 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
         await persist(account, version);
       }
       if (removing.removal === 'unknown') return { state: 'remove_pending' };
+      // A surface can require a usable receipt before releasing its evidence.
+      // Failed validation keeps this no-send journal; a later attempt re-reads.
+      if (removing.removal === 'committed') {
+        try { validateResult?.(result); }
+        catch (error) { removalResults.delete(`${account}:${scope}`); throw error; }
+      }
       await removeSaved(account, scope, version);
       removalResults.delete(`${account}:${scope}`);
       if (removing.removal === 'committed') return { state: 'committed', result };
@@ -211,10 +217,10 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
       throw removalProblem(removing, result);
     }
   }
-  function cancelOperation(account, scope) {
+  function cancelOperation(account, scope, { validateResult } = {}) {
     const key = `${account}:${scope}`;
     if (removals.has(key)) return removals.get(key);
-    const pending = performRemoval(account, scope).finally(() => { if (removals.get(key) === pending) removals.delete(key); });
+    const pending = performRemoval(account, scope, validateResult).finally(() => { if (removals.get(key) === pending) removals.delete(key); });
     removals.set(key, pending);
     return pending;
   }
