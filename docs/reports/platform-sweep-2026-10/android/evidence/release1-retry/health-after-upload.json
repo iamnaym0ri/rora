@@ -1,0 +1,40 @@
+{
+  "at": "2026-10-29T23:59:53.194Z",
+  "evidence": "passive live GET /health",
+  "httpStatus": 200,
+  "status": "ok",
+  "deployedSha": "662e3cf2f48468b657189c424bf9c95a12ab5f41",
+  "knownContent": {
+    "state": "ready",
+    "matchers": [
+      {
+        "provider": "arachnid_shield",
+        "enabled": true
+      },
+      {
+        "provider": "photodna",
+        "enabled": false,
+        "slot": "not_configured"
+      }
+    ],
+    "window": {
+      "scans": 1,
+      "successRate": 1,
+      "p50Ms": 204,
+      "p95Ms": 204
+    },
+    "holds": {
+      "not_ready": 0,
+      "matcher_error": 0
+    },
+    "lastSuccessAt": "2026-10-29T23:59:43.804Z",
+    "lastErrorAt": null,
+    "lastErrorReason": null,
+    "configuration": {
+      "enabledMatchers": 1,
+      "evidenceKey": "present",
+      "evidenceStore": "ready",
+      "alertRoute": "present"
+    }
+  }
+}

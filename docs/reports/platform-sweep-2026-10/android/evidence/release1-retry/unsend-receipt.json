@@ -1,0 +1,36 @@
+{
+  "at": "2026-10-30T00:01:02.818Z",
+  "evidence": "native-js-located + passive network observation",
+  "requests": [
+    {
+      "at": "2026-10-30T00:01:03.630Z",
+      "method": "DELETE",
+      "path": "/rora/main/messages/339",
+      "httpStatus": 200,
+      "response": {
+        "messageId": 339
+      },
+      "completedAt": "2026-10-30T00:01:04.197Z"
+    }
+  ],
+  "target": {
+    "caption": "",
+    "images": [],
+    "disabled": false,
+    "onTop": true,
+    "x": 743,
+    "y": 1606
+  },
+  "tap": {
+    "evidence": "native",
+    "at": [
+      743,
+      1606
+    ],
+    "ok": true,
+    "action": "tap",
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  "finishedAt": "2026-10-30T00:01:04.230Z",
+  "minimisation": "Owned test only; no request headers, credentials, media URLs or unrelated response metadata"
+}

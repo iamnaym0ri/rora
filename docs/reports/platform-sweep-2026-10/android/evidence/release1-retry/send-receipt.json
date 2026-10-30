@@ -1,0 +1,86 @@
+{
+  "at": "2026-10-29T23:59:39.725Z",
+  "evidence": "native-js-located + passive network observation",
+  "requests": [
+    {
+      "at": "2026-10-29T23:59:40.621Z",
+      "method": "POST",
+      "path": "/rora/main/messages/threads/2/uploads/733c1dce-9e70-41d1-9c82-0f06b7bd287d/0/status",
+      "httpStatus": 200,
+      "response": {
+        "state": "absent"
+      },
+      "completedAt": "2026-10-29T23:59:41.791Z"
+    },
+    {
+      "at": "2026-10-29T23:59:41.918Z",
+      "method": "POST",
+      "path": "/rora/main/messages/threads/2/uploads/733c1dce-9e70-41d1-9c82-0f06b7bd287d/0",
+      "httpStatus": 201,
+      "response": {
+        "state": "stored",
+        "attachment": {
+          "slot": 0,
+          "source": {}
+        },
+        "expiresAt": "2026-10-30T23:59:43.938772+00:00"
+      },
+      "completedAt": "2026-10-29T23:59:43.533Z"
+    },
+    {
+      "at": "2026-10-29T23:59:43.527Z",
+      "method": "POST",
+      "path": "/rora/main/messages/send-staged",
+      "httpStatus": 201,
+      "response": {
+        "threadId": "2",
+        "payload": {
+          "id": 339,
+          "threadId": 2,
+          "senderId": 30,
+          "meta": {
+            "attachments": [
+              {}
+            ]
+          },
+          "attachments": [
+            {}
+          ],
+          "createdAt": "2026-10-29T23:59:44.902+00:00",
+          "_moderation": {
+            "moderationState": "soft_hidden",
+            "viewerVisibility": "under_review_notice",
+            "admission": {
+              "state": "checking",
+              "since": "2026-10-29T23:59:44.940759+00:00"
+            },
+            "review": {}
+          }
+        }
+      },
+      "completedAt": "2026-10-29T23:59:44.555Z"
+    }
+  ],
+  "target": {
+    "caption": "[sweep-test] Android release 1 retry benign shapes 20261029.",
+    "images": [
+      "Preview of sweep-release1-retry-android-20261029.png"
+    ],
+    "disabled": false,
+    "onTop": true,
+    "x": 984,
+    "y": 2130
+  },
+  "tap": {
+    "evidence": "native",
+    "at": [
+      984,
+      2130
+    ],
+    "ok": true,
+    "action": "tap",
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  "finishedAt": "2026-10-29T23:59:44.595Z",
+  "minimisation": "Owned test only; no request headers, credentials, media URLs or unrelated response metadata"
+}

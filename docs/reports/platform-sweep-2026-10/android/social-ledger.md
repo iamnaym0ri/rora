@@ -1,5 +1,13 @@
 # Android SWEEP-SOCIAL ledger
 
+## Release1 retry a2 — one benign upload published and unsent
+
+Execution android-mvu1ji44-5ubvz.a2, R662e3cf2, #1188/#1226/#1145 and owner retry. Account30→28 only, existing DMthread2. **One native Send**29October23:59:39–40Z: `[sweep-test] Android release 1 retry benign shapes 20261029.` plus reviewed generated shapes/text PNG. New upload/operation `733c1dce-9e70-41d1-9c82-0f06b7bd287d`, slot0: statusabsent, exactly one upload201/stored, send-staged201, **message339**. Initial asynchronous review checking; image subsequently loaded and persisted after native Back/reopen00:00:23Z30October. Known-content health0→1successful scan, ready, holds0; final2successful global scans, neither attributed wholly to Android.
+
+**Reversal complete:** native Unsend for everyone→Confirm on339 only; DELETE339 returned200 at00:01:04.197Z. Back/reopen00:01:24.085Z: test absent,0failed rows,empty composer,0attachments. Exact generated Download file hash checked before removal; absence proven. Prior cancelled operation5d6d1532 was never replayed; its server temporary-storage reconciliation stays separate.
+
+Own lock23:57:36.102Z–00:02:01.741Z. Account30,4original full rows/session+push+CSRF hashes/push storage and APK46caa42f unchanged;5drafts/0actions/0mutations final. Only existing empty411 envelope refreshed; journal/mirror324e4d1d3315b157f006efafc5e7cd0dfa10f05f857464a910254de59bed7e89. Launcher/no keyboard/lock/forwards. No account/network/settings/build/install/store action. Ordinary activity, audit and notification history remains. Report release1-upload-verified.md; evidence/release1-retry/verification.json. Successful Android delta supersedes the prior upload blocker below; not a batch-completion or owner-acceptance claim.
+
 ## Release1 — one benign upload refused, cancellation complete
 
 Execution android-mvu1ji44-5ubvz; R662e3cf2, #1188/#1226/#1145. 29October2026UTC: account30→28, existing DMthread2. ONE native Send21:31:15–16 with `[sweep-test] Android release 1 benign shapes 20261029.` and the generated shapes/text PNG. Operation/upload5d6d1532-5d68-4f86-bc34-35f5664b096d,slot0. No published message ID: six automatic same-operation stage attempts returned503media_upload_transient; statusabsent/action404. No manual Retry/secondSend. Global health0→7scans,0successful,7matcher_error,http_401 (global count is not attributed wholly to Android).
