@@ -11,6 +11,9 @@
  */
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, test, vi } from "vitest";
+import { generateKeyMaterial } from "../shared/protectedData.js";
+process.env.RORA_VERIFIER_KEY_ACTIVE = "k1";
+process.env.RORA_VERIFIER_KEY_K1 ||= generateKeyMaterial();
 
 const h = vi.hoisted(() => ({ memory: null }));
 vi.mock("../shared/db.js", () => ({ supabase: { from: (...a) => h.memory.client.from(...a), rpc: (...a) => h.memory.client.rpc(...a) } }));
@@ -21,7 +24,7 @@ h.memory = createMemoryTables({});
 const { default: mainController } = await import("../roraArch/mainController.js");
 const { default: verseController } = await import("../verseArch/verseController.js");
 const { gatedRoutes, dispatchHeldRelease, RELEASE_MOUNTS } = await import("../moderationArch/textSafety/heldTextRelease.js");
-const { textDigest } = await import("../moderationArch/textSafety/heldTextService.js");
+const { textDigest, HELD_ROUTES } = await import("../moderationArch/textSafety/heldTextService.js");
 
 const read = (rel) => readFileSync(new URL(`../${rel}`, import.meta.url), "utf8");
 const SOURCES = ["roraArch/mainController.js", "verseArch/verseController.js", "verseArch/recipes/readerRoutes.js", "verseArch/recipes/showcaseRoutes.js", "verseArch/channelHub/send/reliableSendRoutes.js"];
@@ -46,6 +49,11 @@ describe("every gated route is releasable", () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
+  test("the held route table (targets, context, holdability) covers every gated route and nothing else (H3)", () => {
+    const keys = all.map((r) => `${r.surface} ${r.method} ${r.path}`);
+    expect([...new Set(keys)].sort()).toEqual(Object.keys(HELD_ROUTES).sort());
+  });
+
   test("every contract surface has a releasable route", () => {
     const surfaces = new Set(all.map((r) => r.surface));
     for (const surface of CONTRACT.surfaces) expect(surfaces.has(surface), surface).toBe(true);
@@ -57,7 +65,7 @@ describe("a release through the real routers", () => {
     h.memory = createMemoryTables({ rora: [], held_texts: [], platform_emergency_state: [{ id: 1, state: "normal", message: null }], moderation_subject_state: [] });
   });
   const TEXT = "[sweep-test] zqxv-canary-hold";
-  const row = (over) => ({ id: "88888888-8888-4888-8888-888888888888", user_id: 960001, route_method: "POST", text_digest: textDigest([TEXT]), ...over });
+  const row = (over) => ({ id: "88888888-8888-4888-8888-888888888888", user_id: 960001, route_method: "POST", text_digest: textDigest([TEXT], { userId: 960001, surface: over.surface }), ...over });
 
   test.each([
     ["main comment (mainController, reliable)", row({ surface: "main_comment", request: { url: "/rora/main/content/77/interaction", baseUrl: "/rora/main", routePath: "/content/:postId/interaction", body: { text: TEXT }, headers: { "idempotency-key": "11111111-2222-4333-8444-555555555555" } } })],

@@ -1472,3 +1472,55 @@ Published as **server-work** (task `server-fix-continue`, exec `server-mvu9rlaz-
 - An in-doubt item keeps its text until a moderator retries the release. It is listed in the queue as "release did not finish".
 - A real-handler replay per surface is proven at device/install level in release 2. Here: every route found on the real routers, real router-level middleware and real `requireAuth` reached, and the full mechanics on a production-shaped router.
 - **Next (Round 2):** the 904 shape (owner decision on parent verification), 025 (`check_go`), 034, 048, 055/021 and 036.
+
+## 29. Review fixes for the iMac's #1278 (changes-required on `fc6c3cf7`): PS-SAFE-API-011 H1-H4
+
+Published as **server-source** (task `server-address-review`, exec `server-mvuaw257-0j8sn`). The delta from `fc6c3cf7` also carries server-work §28 (`91676c46`, hold path part 2: decision, release, notices, expiry, retention), which the iMac has not reviewed yet. **Accepted and carried:**
+- 901 S and 054 A (#1278);
+- 011 term-list mechanics;
+- 903 D, 717 U, 031 A/C/B, 902, the origin/country/version mechanisms, hardening, migration 10.
+
+**Migration 11 amended again** (still unapplied live; release 2).
+
+### 29.1 The corrections
+
+| Finding | Correction |
+|---|---|
+| **H1** a held operation was not resolved before screening or delivery | **Status-first, in the operation's own namespace.** The gate now resolves, in order:<br>1. the committed normal receipt (unchanged, 011-B);<br>2. a **held record of the same operation**, before any screening, whatever this request's text now is (ordinary, empty, or allowed by a newer list);<br>3. only then screens.<br>**Namespace (`operation_scope`):** the namespace of the write it stands for, i.e. `client_operation:<kind>` for the Idempotency-Key kinds (main_message, main_comment, main_comment_edit, profile_verse_comment(_edit)), `verse_dm_operation` for the staged Look Into `:operationId`, `channel_hub:<verseId>` for the actionKey per Verse, else the route. Unique per (user, scope, key).<br>**Binding:** a keyed fingerprint (`request_hash`, the reliable layer's verifier) over the canonical surface, method, route, params, body and allowed query.<br>**Answers:**<br>- the same request: held or releasing → 202, the same held id; released → 200 `held_text_released` (`committed:true`); refused, release_failed or expired → 422 `content_refused` with `state`;<br>- a different request → **409 `idempotency_conflict`** (the reliable layer's code and copy) with the held id.<br>**Concurrent attempts:** concurrent holds of one request share one record. A normal write that commits while the hold is being stored is detected by a second receipt probe after the insert: the held copy is closed (`release_failed`/`operation_committed`, both timestamps, no notice) and the request is answered from the receipt.<br>The held record is read through the same database handle as the route's receipt probe. |
+| **H2** staged images accepted into a text-only hold | `holdBlocker`: media in **any** supported form is never held. That covers uploaded files, `stagedAttachments` (send-staged and the staged Look Into operation, which declares its slots in the body), `attachments` (Main DM, Channel Hub), `gif`, `mediaUrl` and `media`, checked on both the validated and the as-sent body. Such a request is refused 422 `content_refused` with **`reason: hold_with_attachments`**; nothing is stored, and the draft keeps its media and staged uploads (their own expiry and cleanup apply). |
+| **H3** lost target and context | **A route table** (`HELD_ROUTES`), keyed by surface, method and router path, covers exactly the 32 gated routes; the real routers are walked and compared as sets. Each entry gives:<br>- **target**, the identity the write acts on: an edit names its message or comment (`verse_chat_message:77`, `verse_comment:88`, `main_comment`, `verse_card_comment`, `reader_comment`, `showcase_comment`, `main_message`, `verse_dm_message`); a create names its thread, post, work, channel or profile; a Verse profile is its id or `predefined:<verseType>`;<br>- **context**: the Verse id/type picked as `verseRuntimeContext` does (params, query, body, meta), plus thread, post, work, comment, message, lane and reply identities.<br>The stored request keeps **only the runtime's query fields** (`verseType`, `verseId`), and the release replays them. No other query value, header (beyond `Idempotency-Key` and `X-Rora-Client`), cookie or credential is stored. The submit answer and the sender's read carry `target` and `context`.<br>Route-specific rules: a profile save holds **only the bio**, since the form always resends the image URLs and a release must never restore older images; a full settings replacement (`PUT /verses/settings`) is refused (`hold_full_replace`); a settings patch with anything besides profile text is refused (`hold_with_other_changes`); an unmapped gated route is never held. |
+| **H4** half-populated decision records | `held_texts_decided_shape` states both cases explicitly: undecided ⇔ both timestamps NULL; decided ⇔ both present. All four NULL combinations were proved per state class.<br>Also: `created_at` and `expires_at` now take **one** clock reading (`now()`, `now() + interval '14 days'`), so the reviewer's expiry check gives drift **0** in a daylight-saving zone (America/Chicago across 1 November). |
+| Also (same root as H1) | `text_digest` is now a **keyed** verifier (`held-text`, per account and surface), like `request_hash`. A plain hash of short private text kept for a year in the decision record could be reversed by a dictionary, the reason the reliable layer keys its fingerprints. The release admission compares the keyed digest. The CHECKs require the verifier format. |
+
+**Release-2 entry (replaces §28's migration 11 line):**
+
+| Migration | sha256 | Rollback sha256 | Sensitivity |
+|---|---|---|---|
+| 11 `PLATFORM_SWEEP_2026-10-30_11_held_texts.sql` | `79a5a4252e04c3772447718d4f93ea65fa178763031713aa1f1a8afca08109d6` | `24cf33f1c2aac9e3cd2c0d1e99b0fd9b0ac0345db284209f758cd8b93240ed2c` (unchanged) | **SENSITIVE (listed separately):** users' undelivered text for moderator review, plus its decision records (1 year) |
+
+The keyed digests use the existing `RORA_VERIFIER_KEY_*` keyring that the reliable layer already requires live. There is no new variable; without the key, a hold fails closed (503).
+
+### 29.2 Proof
+
+| Evidence | Result |
+|---|---|
+| `npx vitest run tests/heldTextIdentity.test.mjs` (new) | **25/25**. The REAL gate, term lists, receipt probes and store; the receipt-first unique index modelled.<br>**H1:**<br>- changed text and thread → 409 with the original held id, one row;<br>- the exact request after a list change → 202, the same id, no write;<br>- ordinary or empty text → 409, and a new operation id writes;<br>- namespaces: create vs edit kinds, Channel Hub per Verse (a different body in the same Verse → 409), different accounts;<br>- concurrent holds → one row, one id;<br>- a committed receipt still answers first;<br>- a normal commit racing the hold → the held copy closed (`operation_committed`, both timestamps, notified) and the receipt answers;<br>- decided outcomes (refused, release_failed, expired → 422; released → 200);<br>- an unreadable held record → 503.<br>**H2:** staged attachments, message attachments, a GIF, the staged Look Into, Channel Hub attachments and a chat media URL → 422 `hold_with_attachments`, nothing stored; the reviewer's unit form; profile save bio-only; settings rules; unmapped route.<br>**H3:** the chat edit target and context; the comment edit's query context in the row and the read; only runtime query fields kept (a query token and an Authorization header are not stored); predefined vs self-created profile targets. |
+| `heldTextHold` / `heldTextRelease` / `heldTextPortal` / `heldTextRoutes` | **7/7, 25/25, 11/11, 7/7**. The release now also proves the stored query is replayed (`verseType`, `verseId` only). `heldTextRoutes` adds the set equality of `HELD_ROUTES` with the 32 gated routes on the real routers. |
+| `node tests/heldTexts.pgproof.mjs` (docker postgres:17, runtime session America/Chicago; receipt `evidence/r2-011-hold/heldTexts.pgproof.json`) | **13/13**:<br>- receipt-first in real SQL: the same request resolves to the same id; a different one gets 409 `idempotency_conflict`; one row; scope `route:main_dm POST /messages/send`;<br>- **H4:** decided rows accept only both timestamps, held rows only neither (4 combinations each);<br>- **the reviewer's expiry check:** drift exactly 0;<br>- the rest as §28 (the decision path through service_role, the job in real SQL, CHECKs, grants, cascade, rollback). |
+| `tests/mainBatch4StagedLookIntoMessage.test.mjs` | **20/20** (17 had failed closed with 503) after its database double answers the gate's new held-record read (no held record) through the same handle. Its MAIN-B4 assertions are unchanged. |
+| **Every iMac reviewer fixture on this tree** (`evidence/r2-review-fc6c3cf7/reviewer-fixtures-on-new-tree.txt`) | **e5a5b03b:**<br>- `reviewerHeldBoundaries` **7/7 defect assertions now fail, each for the behavioural reason** (409, 202 held receipt, 409, holdable false, `verse_chat_message:77`, query stored, `predefined:aesthetic`);<br>- `reviewerHeldSql` is harness-level (its raw INSERT omits the new NOT NULL `operation_scope`); the **adapted copy** (only the new columns added) shows **both H4 inserts refused by `held_texts_decided_shape`** and the store/read accepted with drift 0;<br>- `reviewerAuditOutcomes` **13/13** and `reviewerStateFallback` **3/3** pass (acceptance).<br>**f1d6e81c, 62b9597a, b1546f84:** as in §27 (defects absent, acceptances pass, the same two harness-level files). |
+| Whole vitest suite | **3390 pass**, the same 7 inherited failures. |
+
+**Bindings:** no bound file changed. android's cumulative request at `7edbe7bc` (`android/legal-binding-request.json`, 9 files) already matches every entry. Combined view (this backend + android `7edbe7bc`): **349/349**. `activationAllowed=false`.
+
+### 29.3 For android (held-text contract `.3`)
+
+- **Retries** of a held operation answer status-first:
+  - 202 `content_held` (the same held id) for the same request;
+  - 409 `idempotency_conflict` (with `heldId`) for any changed request: recover the held item, then send under a NEW operation id;
+  - 200 `held_text_released` (`committed:true`);
+  - 422 `content_refused` with `state` once decided.
+- **Media:** a hold-tier draft with media (files, staged attachments, GIF, attachments) gets 422 `content_refused` with `reason: hold_with_attachments`. Keep the draft and its media; do not treat it as held.
+- **Where to render:** the submit answer and `GET /held-text` carry `target` and `context`.
+- **Profile save:** holds only the bio.
+- **Verse settings:** PUT is refused (`hold_full_replace`); a PATCH with non-profile changes is refused (`hold_with_other_changes`).

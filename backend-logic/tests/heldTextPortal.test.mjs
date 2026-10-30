@@ -11,7 +11,10 @@
 import express from "express";
 import cookieParser from "cookie-parser";
 import request from "supertest";
+import { generateKeyMaterial } from "../shared/protectedData.js";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+process.env.RORA_VERIFIER_KEY_ACTIVE = "k1";
+process.env.RORA_VERIFIER_KEY_K1 ||= generateKeyMaterial();
 
 const h = vi.hoisted(() => ({ memory: null, actor: null, audits: [], outcome: null, auditFails: null, notices: [] }));
 vi.mock("../shared/db.js", () => ({ supabase: { from: (...a) => h.memory.client.from(...a), rpc: (...a) => h.memory.client.rpc(...a) } }));

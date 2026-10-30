@@ -2,7 +2,8 @@
  * PS-SAFE-API-011: release a held write as the ORIGINAL write.
  *
  * The stored request (method, the path it was sent to, the body as sent, the
- * Idempotency-Key and X-Rora-Client headers) is dispatched AS THE SENDER into
+ * allowed query context, the Idempotency-Key and X-Rora-Client headers) is
+ * dispatched AS THE SENDER into
  * the router that served it (mainController at /rora/main, verseController at
  * /verses), after the one app-level gate with authority meaning
  * (emergencyMiddleware: writes disabled, lockdown). Express itself matches
@@ -116,7 +117,8 @@ function syntheticExchange({ row, request, mount, sessionUser, timeoutMs }) {
   Object.assign(req, {
     method: String(row.route_method).toUpperCase(),
     url: url.slice(mount.path.length) || "/", originalUrl: url, baseUrl: mount.path,
-    headers, body: structuredClone(request.body ?? {}), query: {}, params: {},
+    // The query context the route's runtime reads (verseType, verseId), as sent.
+    headers, body: structuredClone(request.body ?? {}), query: { ...(request.query || {}) }, params: {},
     session, sessionID: `held-text-release:${row.id}`,
     ip: "127.0.0.1", ips: [], protocol: "https", secure: true, hostname: "held-text-release", complete: true, httpVersion: "1.1",
     socket: { remoteAddress: "127.0.0.1", encrypted: true }, connection: { remoteAddress: "127.0.0.1", encrypted: true },

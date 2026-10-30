@@ -11,7 +11,10 @@
 import express from "express";
 import request from "supertest";
 import { z } from "zod";
+import { generateKeyMaterial } from "../shared/protectedData.js";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+process.env.RORA_VERIFIER_KEY_ACTIVE = "k1";
+process.env.RORA_VERIFIER_KEY_K1 ||= generateKeyMaterial();
 
 const mocks = vi.hoisted(() => ({ memory: null, legalOk: true, lifecycle: null, contained: false, limited: false, handler: "ok", calls: [], noticeFails: false }));
 vi.mock("../shared/db.js", () => ({ supabase: { from: (...a) => mocks.memory.client.from(...a), rpc: (...a) => mocks.memory.client.rpc(...a) } }));
@@ -31,6 +34,7 @@ const HOLD = "zqxv-canary-hold";
 const OP = "11111111-2222-4333-8444-555555555555";
 const ACTOR = { id: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee", tier: "admin" };
 const notices = [];
+const queries = [];
 
 function productionShapedRouter() {
   const r = express.Router();
@@ -42,6 +46,7 @@ function productionShapedRouter() {
   const editSchema = z.object({ body: z.string().trim().min(1) });
   const record = (kind) => async (req, res) => {
     mocks.calls.push({ kind, userId: req.user?.id, username: req.session?.user?.username, body: req.body, params: { ...req.params }, key: req.get("Idempotency-Key"), baseUrl: req.baseUrl });
+    queries.push({ ...req.query });
     if (mocks.handler === "throw") throw new Error("handler raised");
     if (mocks.handler === "hang") return undefined;
     if (mocks.handler === "forbidden") return res.status(403).json({ code: "thread_access_denied" });
@@ -110,6 +115,14 @@ describe("release performs the original write as the sender", () => {
     // Nothing else is unlocked: the same text from the client is held again.
     expect((await request(app()).post("/rora/main/messages/send").set("Idempotency-Key", "22222222-2222-4333-8444-555555555555").send({ threadId: 2, text: HOLD })).status).toBe(202);
     await expect(release(heldId)).rejects.toMatchObject({ code: "held_text_already_decided", status: 409 });
+  });
+
+  test("the release replays the stored query context (verseType, verseId) and nothing else from the query (H3)", async () => {
+    const res = await request(app()).patch("/rora/main/messages/339?verseType=custom&verseId=61&cursor=9").send({ body: `[sweep-test] ${HOLD}` });
+    expect(res.status).toBe(202);
+    queries.length = 0;
+    expect((await release(res.body.heldId)).state).toBe("released");
+    expect(queries).toEqual([{ verseType: "custom", verseId: "61" }]);
   });
 
   test("an edit is released with its route params", async () => {

@@ -11,8 +11,8 @@
  * with a moderation_notice in the inbox. The text exists only while undecided;
  * the decision record is kept 1 year.
  */
-import { createHash } from "node:crypto";
 import { supabase } from "../../shared/db.js";
+import { verifierDigest, parseVerifier, constantTimeEqual } from "../../shared/protectedData.js";
 import { normalizeText } from "./textScreening.js";
 import { logger } from "../../shared/logger.js";
 import { RAW_BODY } from "../../middlewares/validate.js";
@@ -32,27 +32,174 @@ const DECIDED = ["released", "refused", "release_failed", "expired"];
 const TABLE = "held_texts";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TARGET_ID = (value) => (value == null || value === "" ? null : String(value).slice(0, 120));
+const ID = TARGET_ID;
 
-/** The place a held write belongs to, from the surface and the request (contract target types). */
-export function heldTarget(surface, req) {
-  const p = req.params || {}; const b = req.body || {};
-  const edit = req.method !== "POST";
-  switch (surface) {
-    case "main_dm": return edit ? { type: "main_message", id: TARGET_ID(p.messageId) } : { type: "main_thread", id: TARGET_ID(b.threadId ?? b.thread_id) };
-    case "verse_dm": return edit ? { type: "verse_dm_message", id: TARGET_ID(p.messageId) } : { type: "verse_dm_thread", id: TARGET_ID(b.threadId ?? b.conversationId ?? b.recipientUserId ?? p.operationId) };
-    case "verse_chat": return { type: "verse_channel", id: TARGET_ID(b.channelId ?? b.channel_id ?? b.target?.channelId ?? b.target?.verseId) };
-    case "main_comment": return { type: "post", id: TARGET_ID(p.postId) };
-    case "verse_card_comment": return { type: "verse_card", id: TARGET_ID(p.verseId) };
-    case "verse_comment": return { type: "verse_post", id: TARGET_ID(p.postId ?? p.id) };
-    case "reader_comment": return { type: "reader_work", id: TARGET_ID(p.workId ?? p.postId ?? p.id) };
-    case "showcase_comment": return { type: "showcase_work", id: TARGET_ID(p.workId ?? p.postId ?? p.id) };
-    case "main_profile": return { type: "profile", id: TARGET_ID(req.user?.id) };
-    case "verse_profile": return { type: "verse_profile", id: TARGET_ID(p.verseId ?? p.id ?? b.verseId) };
-    default: return { type: null, id: null };
-  }
+// ── The route table (the iMac's review of fc6c3cf7, H2/H3) ────────────────
+//
+// Every gated route, by its own surface, method and router path (32 on the
+// real routers; heldTextRoutes.test.mjs proves the table covers them all):
+//   target  — the place the held write belongs to, with the identity the
+//             write acts on (an edit names the edited message or comment, a
+//             create names the thread, post, work, channel or profile);
+//   context — the identities a client needs to put the pending text back on
+//             the right screen and a release needs to rebuild the request
+//             (Verse id or predefined type, thread, post, work, comment, ...);
+//   holdable — null, or why this request cannot be held (it is then refused);
+//   stored  — the body the held write keeps (default: the body as sent).
+// A gated route missing from the table is never held (refused instead).
+
+/** The Verse a request addresses, picked as verseRuntimeContext does (params, query, body, meta). */
+export function verseContextOf(req) {
+  const p = req.params || {}, q = req.query || {}, b = req.body || {};
+  const m = b.meta && typeof b.meta === "object" ? b.meta : {};
+  const pick = (...values) => values.find((v) => v != null && v !== "");
+  const verseType = pick(p.verseType, q.verseType, b.verseType, m.verseType);
+  return { verseType: verseType == null ? null : String(verseType).trim().toLowerCase().slice(0, 50) || null, verseId: ID(pick(p.verseId, p.id, q.verseId, b.verseId, m.verseId)) };
+}
+/** A Verse profile is the Verse's own id, or its predefined type for a predefined Verse. */
+const verseProfileId = (req) => { const c = verseContextOf(req); return c.verseId ?? (c.verseType ? `predefined:${c.verseType}` : null); };
+const compact = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v !== ""));
+const p_ = (req) => req.params || {};
+const b_ = (req) => req.body || {};
+
+const mainCommentCreate = { target: (r) => ({ type: "post", id: ID(p_(r).postId) }), context: (r) => compact({ postId: ID(p_(r).postId), parentCommentId: ID(b_(r).parentCommentId ?? b_(r).parent_comment_id) }) };
+const mainCommentEdit = { target: (r) => ({ type: "main_comment", id: ID(p_(r).commentId) }), context: (r) => compact({ postId: ID(p_(r).postId), commentId: ID(p_(r).commentId) }) };
+const cardCreate = { target: (r) => ({ type: "verse_card", id: ID(p_(r).verseId) }), context: (r) => compact({ verseId: ID(p_(r).verseId), parentCommentId: ID(b_(r).parentCommentId) }) };
+const cardEdit = { target: (r) => ({ type: "verse_card_comment", id: ID(p_(r).commentId) }), context: (r) => compact({ verseId: ID(p_(r).verseId), commentId: ID(p_(r).commentId) }) };
+const mainDmSend = { target: (r) => ({ type: "main_thread", id: ID(b_(r).threadId) }), context: (r) => compact({ threadId: ID(b_(r).threadId), replyToMessageId: ID(b_(r).replyToMessageId) }) };
+const lookInto = (staged) => ({ target: (r) => ({ type: "verse_dm_thread", id: ID(b_(r).threadId) }),
+  context: (r) => compact({ verseKey: ID(b_(r).verseKey), verseId: ID(b_(r).verseId), threadId: ID(b_(r).threadId), replyToMessageId: ID(b_(r).replyToMessageId), operationId: staged ? ID(p_(r).operationId) : null }) });
+const workCreate = (type) => ({ target: (r) => ({ type, id: ID(p_(r).workId) }), context: (r) => compact({ verseId: ID(p_(r).id), workId: ID(p_(r).workId), parentCommentId: ID(b_(r).parentCommentId) }) });
+const workEdit = (type) => ({ target: (r) => ({ type, id: ID(p_(r).commentId) }), context: (r) => compact({ verseId: ID(p_(r).id), workId: ID(p_(r).workId), commentId: ID(p_(r).commentId) }) });
+const verseCtx = (r) => compact(verseContextOf(r));
+const chatLane = (r) => compact({ channelKey: ID(b_(r).channelKey), roomId: ID(b_(r).room_id), channelId: ID(b_(r).channel_id) });
+const verseProfile = { target: (r) => ({ type: "verse_profile", id: verseProfileId(r) }), context: verseCtx };
+const PROFILE_TEXT_KEYS = ["displayName", "username", "bio", "links"];
+
+export const HELD_ROUTES = Object.freeze({
+  "main_profile POST /updateProfile": { target: (r) => ({ type: "profile", id: ID(r.user?.id) }), context: () => ({}),
+    // The profile form always resends the image URLs; a held save keeps only
+    // the bio (and the user block the handler needs), so a later release can
+    // never put back older images. An uploaded file is never held.
+    stored: (body) => compact({ user: body?.user, bio: body?.bio }) },
+  "main_comment POST /content/:postId/interaction": mainCommentCreate,
+  "main_comment POST /posts/:postId/interaction": mainCommentCreate,
+  "main_comment POST /feed/posts/:postId/interaction": mainCommentCreate,
+  "main_comment PATCH /content/:postId/interactions/:commentId": mainCommentEdit,
+  "main_comment PATCH /posts/:postId/interactions/:commentId": mainCommentEdit,
+  "main_comment PATCH /feed/posts/:postId/interactions/:commentId": mainCommentEdit,
+  "verse_card_comment POST /profile/verses/:verseId/comments": cardCreate,
+  "verse_card_comment PATCH /profile/verses/:verseId/comments/:commentId": cardEdit,
+  "verse_card_comment POST /verses/:verseId/comments": cardCreate,
+  "verse_card_comment PATCH /verses/:verseId/comments/:commentId": cardEdit,
+  "main_dm POST /messages/send-staged": mainDmSend,
+  "main_dm POST /messages/send": mainDmSend,
+  "main_dm PATCH /messages/:messageId": { target: (r) => ({ type: "main_message", id: ID(p_(r).messageId) }), context: (r) => compact({ messageId: ID(p_(r).messageId) }) },
+  "verse_dm POST /messages/look-into/operations/:operationId/send": lookInto(true),
+  "verse_dm POST /messages/look-into/send": lookInto(false),
+  "verse_dm POST /messages/verse-reply": { target: (r) => ({ type: "verse_dm_thread", id: ID(b_(r).threadId) }), context: (r) => compact({ verseKey: ID(b_(r).verseKey), threadId: ID(b_(r).threadId) }) },
+  "reader_comment POST /:id/reader/works/:workId/discussion": workCreate("reader_work"),
+  "reader_comment PATCH /:id/reader/works/:workId/discussion/:commentId": workEdit("reader_comment"),
+  "verse_profile PATCH /:id/reader/profiles/me": { target: (r) => ({ type: "verse_profile", id: ID(p_(r).id) }), context: (r) => compact({ verseId: ID(p_(r).id) }) },
+  "showcase_comment POST /:id/showcase/works/:workId/discussion": workCreate("showcase_work"),
+  "showcase_comment PATCH /:id/showcase/works/:workId/discussion/:commentId": workEdit("showcase_comment"),
+  "verse_chat POST /:id/channel-hub/messages/send": { target: (r) => ({ type: "verse_channel", id: ID(b_(r).target?.channelId) }),
+    context: (r) => compact({ verseId: ID(b_(r).target?.verseId ?? p_(r).id), roomId: ID(b_(r).target?.roomId), channelId: ID(b_(r).target?.channelId), replyToMessageId: ID(b_(r).replyToMessageId) }) },
+  "verse_dm POST /dm/message": { target: (r) => ({ type: "verse_dm_thread", id: ID(b_(r).threadId) }), context: (r) => compact({ ...verseCtx(r), threadId: ID(b_(r).threadId), replyToMessageId: ID(b_(r).replyToMessageId) }) },
+  "verse_dm PATCH /dm/messages/:messageId": { target: (r) => ({ type: "verse_dm_message", id: ID(p_(r).messageId) }), context: (r) => compact({ ...verseCtx(r), threadId: ID(b_(r).threadId), messageId: ID(p_(r).messageId) }) },
+  "verse_chat POST /chat/send": { target: (r) => ({ type: "verse_channel", id: ID(b_(r).channel_id ?? b_(r).channelKey) }), context: (r) => compact({ ...verseCtx(r), ...chatLane(r), replyToId: ID(b_(r).replyToId) }) },
+  "verse_chat PATCH /chat/messages/:messageId": { target: (r) => ({ type: "verse_chat_message", id: ID(p_(r).messageId) }), context: (r) => compact({ ...verseCtx(r), ...chatLane(r), messageId: ID(p_(r).messageId) }) },
+  "verse_comment POST /posts/:postId/comments": { target: (r) => ({ type: "verse_post", id: ID(p_(r).postId) }), context: (r) => compact({ ...verseCtx(r), postId: ID(p_(r).postId), parentCommentId: ID(b_(r).parent_comment_id) }) },
+  "verse_comment PATCH /posts/:postId/comments/:commentId": { target: (r) => ({ type: "verse_comment", id: ID(p_(r).commentId) }), context: (r) => compact({ ...verseCtx(r), postId: ID(p_(r).postId), commentId: ID(p_(r).commentId) }) },
+  // A settings patch is held only when it changes nothing but profile text:
+  // deferring other settings would apply them late, over newer ones.
+  "verse_profile PATCH /settings": { ...verseProfile,
+    holdable: (r) => { const patch = b_(r).patch; const keys = patch && typeof patch === "object" ? Object.keys(patch) : [];
+      const profile = patch?.profile;
+      return keys.length === 1 && keys[0] === "profile" && profile && typeof profile === "object" && Object.keys(profile).every((k) => PROFILE_TEXT_KEYS.includes(k)) ? null : "hold_with_other_changes"; } },
+  // A full replacement cannot be deferred safely: it is refused, never held.
+  "verse_profile PUT /settings": { ...verseProfile, holdable: () => "hold_full_replace" },
+  "verse_profile POST /settings/path": { ...verseProfile, context: (r) => compact({ ...verseCtx(r), path: ID(b_(r).path) }) },
+});
+
+/** The table entry for this request, or null (never held). */
+export function heldRoute(surface, req) {
+  return HELD_ROUTES[`${surface} ${String(req.method || "POST").toUpperCase()} ${String(req.route?.path || "")}`] || null;
 }
 
-/** The request's own operation key (Idempotency-Key header, route :operationId, or a body actionKey). */
+/** The place a held write belongs to. */
+export function heldTarget(surface, req) {
+  const route = heldRoute(surface, req);
+  if (route) { const t = route.target(req); return { type: t.type, id: t.id ?? null }; }
+  // Outside a mounted route (direct callers): the surface's place.
+  if (surface === "verse_profile") return { type: "verse_profile", id: verseProfileId(req) };
+  if (surface === "main_profile") return { type: "profile", id: ID(req.user?.id) };
+  return { type: null, id: null };
+}
+
+/** The identities a client and a release need (see HELD_ROUTES). */
+export function heldContext(surface, req) {
+  const route = heldRoute(surface, req);
+  return route ? route.context(req) : {};
+}
+
+/** Body fields that carry media: a held write keeps text only, so these are never held. */
+export const MEDIA_BODY_FIELDS = Object.freeze(["stagedAttachments", "attachments", "gif", "mediaUrl", "media"]);
+const present = (v) => (Array.isArray(v) ? v.length > 0 : v != null && v !== "" && !(typeof v === "object" && !Object.keys(v).length));
+
+/**
+ * Why this request cannot be held (null when it can). Media in any supported
+ * form (uploaded files, staged uploads declared in the body, attachments, a
+ * GIF, a media URL) is never held: the hold keeps text only and the draft must
+ * keep its media, so the request is refused instead and nothing is stored.
+ */
+export function holdBlocker(surface, req) {
+  if (req.file) return "hold_with_attachments";
+  if (Array.isArray(req.files) ? req.files.length : (req.files && typeof req.files === "object" && Object.values(req.files).some((v) => Array.isArray(v) ? v.length : v))) return "hold_with_attachments";
+  for (const body of [req.body, RAW_BODY in req ? req[RAW_BODY] : null]) {
+    if (body && typeof body === "object" && MEDIA_BODY_FIELDS.some((f) => present(body[f]))) return "hold_with_attachments";
+  }
+  const route = heldRoute(surface, req);
+  if (!route) return "hold_route_unmapped";
+  return route.holdable ? route.holdable(req) : null;
+}
+/** Back-compatible boolean. */
+export function holdable(req, surface = null) {
+  return surface ? holdBlocker(surface, req) === null : holdBlocker("__any__", req) === "hold_route_unmapped";
+}
+
+// ── Operation identity (H1) ────────────────────────────────────────────────
+//
+// A held write belongs to the SAME operation namespace as the write it stands
+// for, so one operation id has one outcome:
+//   client_operation:<kind>  — the Idempotency-Key routes (client_operation_receipts kinds);
+//   verse_dm_operation       — the staged Look Into send (:operationId);
+//   channel_hub:<verseId>    — the Channel Hub reliable send (body actionKey, per Verse);
+//   route:<surface> <METHOD> <path> — a route without a receipt that still sent an Idempotency-Key.
+// The request is bound by a keyed fingerprint (the reliable layer's verifier,
+// so private draft text is not exposed to a dictionary attack) over the
+// canonical surface, method, route, params, body and allowed query context.
+
+/** The query fields a gated route's runtime context reads (verseRuntimeContext); nothing else is kept. */
+export const HELD_QUERY_FIELDS = Object.freeze(["verseType", "verseId"]);
+export function heldQuery(req) {
+  const q = req.query || {};
+  return compact(Object.fromEntries(HELD_QUERY_FIELDS.map((k) => [k, typeof q[k] === "string" ? q[k].slice(0, 80) : null])));
+}
+
+export function heldOperation(req, surface, receiptName = null) {
+  const header = String(req.get?.("Idempotency-Key") || req.headers?.["idempotency-key"] || "").trim();
+  const name = String(receiptName || "");
+  if (name.startsWith("client_operation_receipts:")) return UUID.test(header) ? { scope: `client_operation:${name.slice(26)}`, key: header.toLowerCase() } : null;
+  if (name === "verse_dm_operation_receipts") { const k = String(req.params?.operationId || ""); return UUID.test(k) ? { scope: "verse_dm_operation", key: k.toLowerCase() } : null; }
+  if (name === "channel_hub_send_receipts") {
+    const k = String(req.body?.actionKey || ""), verseId = ID(req.body?.target?.verseId);
+    return UUID.test(k) && verseId ? { scope: `channel_hub:${verseId}`, key: k.toLowerCase() } : null;
+  }
+  return UUID.test(header) ? { scope: `route:${surface} ${String(req.method || "POST").toUpperCase()} ${String(req.route?.path || req.path || "")}`.slice(0, 160), key: header.toLowerCase() } : null;
+}
+
+/** Back-compatible: the request's own operation key. */
 export function operationKey(req) {
   const header = String(req.get?.("Idempotency-Key") || req.headers?.["idempotency-key"] || "").trim();
   if (UUID.test(header)) return header.toLowerCase();
@@ -61,31 +208,82 @@ export function operationKey(req) {
   return null;
 }
 
-/** A write can be held only when the request carries no uploaded file (attachments are not kept for review). */
-export function holdable(req) {
-  if (req.file) return false;
-  if (Array.isArray(req.files)) return req.files.length === 0;
-  if (req.files && typeof req.files === "object") return Object.values(req.files).every((v) => !v || (Array.isArray(v) && v.length === 0));
-  return true;
+function canonical(value) {
+  if (Array.isArray(value)) return value.map(canonical);
+  if (value && typeof value === "object") return Object.fromEntries(Object.keys(value).sort().map((k) => [k, canonical(value[k])]));
+  return value;
+}
+const fingerprintContext = (userId, op) => `${Number(userId)}:${op ? `${op.scope}:${op.key}` : "unkeyed"}`.slice(0, 256);
+function fingerprintSecret(req, surface, op) {
+  return JSON.stringify(canonical({ scope: op?.scope ?? null, surface, method: String(req.method || "POST").toUpperCase(), route: String(req.route?.path || ""),
+    params: req.params || {}, body: req.body ?? null, query: heldQuery(req) }));
+}
+/** The keyed request fingerprint (held_texts.request_hash). */
+export function requestFingerprint(req, surface, op, { kid = null } = {}) {
+  return verifierDigest({ purpose: "held-operation", context: fingerprintContext(req.user?.id, op), secret: fingerprintSecret(req, surface, op), kid });
+}
+function sameFingerprint(stored, req, surface, op) {
+  const kid = parseVerifier(stored)?.kid;
+  if (!kid) return false;
+  return constantTimeEqual(stored, requestFingerprint(req, surface, op, { kid }));
 }
 
-export function textDigest(texts) {
-  return createHash("sha256").update(JSON.stringify(texts.map((t) => normalizeText(t))), "utf8").digest("hex");
+/** The keyed digest of the held text (held_texts.text_digest): the release admits exactly this text. */
+export function textDigest(texts, { userId, surface, kid = null } = {}) {
+  return verifierDigest({ purpose: "held-text", context: `${Number(userId)}:${surface}`, secret: JSON.stringify(texts.map((t) => normalizeText(t))), kid });
+}
+export function textDigestMatches(stored, texts, { userId, surface }) {
+  const kid = parseVerifier(stored)?.kid;
+  return Boolean(kid) && constantTimeEqual(stored, textDigest(texts, { userId, surface, kid }));
+}
+
+const HELD_ID_COLUMNS = "id, state, request_hash, target_type, target_id, surface, request";
+function heldBody(surface, row) {
+  return { heldId: row.id, target: { type: row.target_type, id: row.target_id }, context: row.request?.context || {} };
 }
 
 /**
- * Keep the write for review and answer with its held id. Receipt-first: a
- * retry with the same operation key returns the SAME held item. Throws on any
+ * Status-first resolution of an operation that was held (H1). Runs BEFORE any
+ * screening or write, after the normal receipt check. Returns the response to
+ * send, or null when this operation was never held:
+ *   a different request under the same operation → 409 idempotency_conflict;
+ *   held, or a release running             → 202 content_held (the same held id);
+ *   released                                → 200 held_text_released (committed);
+ *   refused, release failed, expired        → 422 content_refused (final).
+ * Throws when the record cannot be read (the gate then refuses with 503).
+ */
+export async function resolveHeldOperation({ req, surface, op }, { db = supabase } = {}) {
+  if (!op) return null;
+  const { data: row, error } = await db.from(TABLE).select(HELD_ID_COLUMNS)
+    .eq("user_id", Number(req.user?.id)).eq("operation_scope", op.scope).eq("operation_key", op.key).maybeSingle();
+  if (error) throw Object.assign(new Error("held_text_unavailable"), { code: "held_text_unavailable", cause: error });
+  if (!row) return null;
+  if (!sameFingerprint(row.request_hash, req, surface, op)) {
+    return { status: 409, body: { ok: false, code: "idempotency_conflict", heldId: row.id,
+      message: "This retry differs from the original submission. Recover the original before sending again." } };
+  }
+  if (UNDECIDED.includes(row.state)) return { status: 202, body: heldResponse(surface, heldBody(surface, row)) };
+  if (row.state === "released") return { status: 200, body: { ok: true, code: "held_text_released", surface, held: false, committed: true, state: "released", ...heldBody(surface, row) } };
+  return { status: 422, body: { ok: false, code: "content_refused", surface, held: false, state: row.state, ...heldBody(surface, row), error: "This message can't be sent", guidelinesPath: GUIDELINES_PATH } };
+}
+
+/**
+ * Keep the write for review. Receipt-first in the operation's namespace: a
+ * concurrent hold of the same operation resolves to that record (the same
+ * held id for the same request, a conflict for a different one). Throws on any
  * storage failure (the gate then refuses with 503: nothing is written).
  */
-export async function holdRequest({ req, surface, texts, matched, versions }, { db = supabase } = {}) {
+export async function holdRequest({ req, surface, texts, matched, versions, receiptName = null }, { db = supabase } = {}) {
   const userId = Number(req.user?.id);
   if (!Number.isSafeInteger(userId) || userId <= 0) throw Object.assign(new Error("held_text_owner_required"), { code: "held_text_owner_required" });
+  const route = heldRoute(surface, req);
   const target = heldTarget(surface, req);
-  const key = operationKey(req);
+  const context = heldContext(surface, req);
+  const op = heldOperation(req, surface, receiptName);
   // Kept as sent, so the release replays the original request: the body
-  // before validation replaced it (validate.js RAW_BODY), the path it was sent
-  // to, and only the two headers a route reads for its own semantics.
+  // before validation replaced it (validate.js RAW_BODY), reduced by the route
+  // when only its text is held; the path it was sent to; the query context the
+  // runtime reads; and only the two headers a route reads for its own semantics.
   const routePath = String(req.route?.path || "");
   const baseUrl = String(req.baseUrl || "");
   const url = String(req.originalUrl || req.url || "").split("?")[0];
@@ -94,27 +292,44 @@ export async function holdRequest({ req, surface, texts, matched, versions }, { 
   if (UUID.test(idempotency)) headers["idempotency-key"] = idempotency;
   const client = String(req.get?.("X-Rora-Client") || req.headers?.["x-rora-client"] || "").trim();
   if (client && client.length <= 200) headers["x-rora-client"] = client;
+  const sent = (RAW_BODY in req ? req[RAW_BODY] : req.body) ?? null;
   const row = {
     user_id: userId, surface, route_method: String(req.method || "POST").toUpperCase(),
     route_path: `${baseUrl}${routePath}`.slice(0, 200) || String(req.path || "/").slice(0, 200) || "/",
     kind: req.method === "POST" ? "create" : "edit",
-    target_type: target.type, target_id: target.id, operation_key: key,
-    request: { params: { ...(req.params || {}) }, body: (RAW_BODY in req ? req[RAW_BODY] : req.body) ?? null, text: texts.join("\n"),
-      url, baseUrl, routePath, headers },
-    text_digest: textDigest(texts), term_ids: [...matched], list_versions: [...versions], state: "held",
+    target_type: target.type, target_id: target.id,
+    operation_scope: op?.scope ?? `route:${surface} ${String(req.method || "POST").toUpperCase()} ${routePath}`.slice(0, 160),
+    operation_key: op?.key ?? null,
+    request_hash: requestFingerprint(req, surface, op),
+    request: { params: { ...(req.params || {}) }, body: route?.stored ? route.stored(sent) : sent, query: heldQuery(req), context,
+      text: texts.join("\n"), url, baseUrl, routePath, headers },
+    text_digest: textDigest(texts, { userId, surface }), term_ids: [...matched], list_versions: [...versions], state: "held",
   };
   const { data, error } = await db.from(TABLE).insert(row).select("id, target_type, target_id").single();
-  if (!error) return { heldId: data.id, target: { type: data.target_type, id: data.target_id } };
-  if (String(error.code) === "23505" && key) {
-    const { data: existing, error: readError } = await db.from(TABLE).select("id, target_type, target_id")
-      .eq("user_id", userId).eq("surface", surface).eq("operation_key", key).maybeSingle();
-    if (!readError && existing) return { heldId: existing.id, target: { type: existing.target_type, id: existing.target_id } };
+  if (!error) return { heldId: data.id, target: { type: data.target_type, id: data.target_id }, context, created: true };
+  if (String(error.code) === "23505" && op) {
+    const resolved = await resolveHeldOperation({ req, surface, op }, { db });
+    if (resolved) return { resolved };
   }
   throw Object.assign(new Error("held_text_unavailable"), { code: "held_text_unavailable", cause: error });
 }
 
+/**
+ * A normal write of the same operation committed while this request was being
+ * held (the reliable route's receipt now exists): the held copy can never be
+ * sent. It is closed as release_failed / operation_committed, with no notice
+ * (the sender's request is answered from the committed receipt instead).
+ */
+export async function supersedeHeld({ heldId }, { db = supabase, now = Date.now() } = {}) {
+  const at = new Date(now).toISOString();
+  const { error } = await db.from(TABLE).update({ state: "release_failed", request: null, decided_at: at, decided_by: null,
+    decision_detail: "operation_committed", retain_until: new Date(now + DECISION_RETENTION_MS).toISOString(),
+    release_claimed_at: null, release_claimed_by: null, notified_at: at }).eq("id", heldId).eq("state", "held");
+  if (error) throw Object.assign(new Error("held_text_unavailable"), { code: "held_text_unavailable", cause: error });
+}
+
 export function heldResponse(surface, held) {
-  return { ok: true, code: "content_held", surface, held: true, heldId: held.heldId, target: held.target, message: HELD_MESSAGE, guidelinesPath: GUIDELINES_PATH };
+  return { ok: true, code: "content_held", surface, held: true, heldId: held.heldId, target: held.target, context: held.context || {}, message: HELD_MESSAGE, guidelinesPath: GUIDELINES_PATH };
 }
 
 /**
@@ -129,7 +344,7 @@ export async function listOwnHeldTexts({ userId, surface = null, targetType = nu
   if (targetId) query = query.eq("target_id", String(targetId));
   const { data, error } = await query.order("created_at", { ascending: false }).limit(50);
   if (error) throw Object.assign(new Error("held_text_unavailable"), { code: "held_text_unavailable", cause: error });
-  return (data || []).map((r) => ({ heldId: r.id, surface: r.surface, target: { type: r.target_type, id: r.target_id }, kind: r.kind,
+  return (data || []).map((r) => ({ heldId: r.id, surface: r.surface, target: { type: r.target_type, id: r.target_id }, context: r.request?.context || {}, kind: r.kind,
     text: typeof r.request?.text === "string" ? r.request.text : "", state: "held", createdAt: r.created_at }));
 }
 

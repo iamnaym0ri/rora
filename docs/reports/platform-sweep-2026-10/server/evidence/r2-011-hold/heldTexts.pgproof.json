@@ -1,8 +1,8 @@
 {
  "proof": "heldTexts.pgproof",
  "image": "postgres:17",
- "at": "2026-10-30T01:41:34.000Z",
- "passed": 11,
+ "at": "2026-10-30T02:03:21.255Z",
+ "passed": 13,
  "failed": 0,
  "checks": [
   {
@@ -18,7 +18,7 @@
    "ok": true
   },
   {
-   "name": "receipt-first in real SQL: the same operation key returns the same held id (unique index), one row",
+   "name": "receipt-first in real SQL (H1): the same request under the operation resolves to the same held id; a different request is a conflict; one row",
    "ok": true
   },
   {
@@ -27,6 +27,14 @@
   },
   {
    "name": "CHECKs: no text once decided; held always has text; decided rows carry decision time and retention; bad shapes refused",
+   "ok": true
+  },
+  {
+   "name": "H4: a decided row needs BOTH decision timestamps; an undecided row neither (all four NULL combinations, per state class)",
+   "ok": true
+  },
+  {
+   "name": "the reviewer's expiry check: expires_at - (created_at + 14 days) drift is exactly 0 in a daylight-saving zone",
    "ok": true
   },
   {
