@@ -59,6 +59,10 @@ import axios from "../../axios.jsx";
 import MessageRow from "../../components/threadActions/MessageRow.jsx";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import AestheticBottomSheet from "./AestheticBottomSheet.jsx";
+import useHeldText from "../../platform/useHeldText.js";
+import { verseHeldScope, verseHeldItems, verseHeldReceipt } from "../../platform/verseHeldMessages.js";
+import { nativeSessionBoundary } from "../../platform/sessionBoundary.js";
+import HeldMessages from "../../main/messages/components/HeldMessages.jsx";
 
 const ROOM_POLL_MS = 2500;
 const DM_POLL_MS = 2500;
@@ -829,7 +833,7 @@ function AestheticPhoneMessagesInbox({
  * CHAT DETAIL — shared full-screen surface for both rooms and DMs.
  * ──────────────────────────────────────────────────────────────── */
 
-function AestheticPhoneChatDetail({
+export function AestheticPhoneChatDetail({
   kind, // "room" | "dm"
   verseType,
   verseId,
@@ -885,12 +889,17 @@ function AestheticPhoneChatDetail({
   const threadId = thread?.threadId || thread?.id || null;
   const isGroup = !!(threadMeta?.isGroup ?? threadMeta?.is_group ?? thread?.isGroup);
   const conversationKey = [
+    runtime?.userId || "",
     kind,
     verseType || "",
     verseId || "",
     kind === "dm" ? (threadId || "") : (roomId ?? channelKey),
   ].join(":");
   const conversationKeyRef = useRef(conversationKey);
+  const heldScope = verseHeldScope({ kind, verseId, verseType, threadId, channelKey, roomId });
+  const activeSubmissionKey = JSON.stringify([runtime?.userId, heldScope]);
+  const activeSubmissionRef = useRef(activeSubmissionKey); activeSubmissionRef.current = activeSubmissionKey;
+  const latestDraft = useRef(null); latestDraft.current = { draft, files, replyTarget, editingMessageId, editDraft };
 
   const dmPeer = useMemo(() => {
     if (kind !== "dm") return null;
@@ -996,6 +1005,7 @@ function AestheticPhoneChatDetail({
     setFiles([]);
     setSendError("");
     setActiveSheet(null);
+    setSending(false);
     setLoading(true);
     setLoadError("");
     setPollFailures(0);
@@ -1104,6 +1114,9 @@ function AestheticPhoneChatDetail({
       if (isCurrentRequest()) setLoading(false);
     }
   }, [kind, channelKey, roomId, threadId, verseType, verseId, conversationKey]);
+
+  const heldMessages = useHeldText(runtime?.userId, heldScope, !loading && !loadError,
+    loadMessages, 'messages', { query: { surface: heldScope?.surface }, read: verseHeldItems });
 
   // One sequential visibility-aware poller. Failures back off instead of
   // feeding state back into this effect and causing an immediate retry storm.
@@ -1382,25 +1395,38 @@ function AestheticPhoneChatDetail({
     if (!messageId || !content || messageMutationId) return;
     setMessageMutationId(String(messageId));
     setMessageMutationError("");
+    const generation = nativeSessionBoundary.capture();
+    const current = () => mountedRef.current && activeSubmissionRef.current === activeSubmissionKey
+      && String(nativeSessionBoundary.account()) === String(runtime?.userId) && nativeSessionBoundary.current(generation);
     try {
       const path = kind === "dm" ? "/verses/dm/messages" : "/verses/chat/messages";
       const response = await axios.patch(`${path}/${encodeURIComponent(String(messageId))}`, {
         ...messageMutationTarget(),
         content,
       });
+      if (!current()) return;
+      const held = verseHeldReceipt(response, heldScope, { text: content, messageId });
+      if (held) {
+        heldMessages.accept(held);
+        if (latestDraft.current.editingMessageId === String(messageId) && latestDraft.current.editDraft === editDraft) {
+          setEditingMessageId(null); setEditDraft("");
+        }
+        return;
+      }
       const editedAt = response.data?.message?.edited_at || response.data?.message?.editedAt || new Date().toISOString();
       setMessages((current) => current.map((message) => String(message.id) === String(messageId)
         ? { ...message, content, editedAt }
         : message));
-      setEditingMessageId(null);
-      setEditDraft("");
+      if (latestDraft.current.editingMessageId === String(messageId) && latestDraft.current.editDraft === editDraft) {
+        setEditingMessageId(null); setEditDraft("");
+      }
       await loadMessages();
     } catch (error) {
-      setMessageMutationError(error?.response?.data?.error || "Could not edit this message.");
+      if (current()) setMessageMutationError(error?.response?.data?.error || error?.message || "Could not edit this message.");
     } finally {
-      setMessageMutationId(null);
+      if (current()) setMessageMutationId(null);
     }
-  }, [editDraft, kind, loadMessages, messageMutationId, messageMutationTarget]);
+  }, [editDraft, kind, loadMessages, messageMutationId, messageMutationTarget, activeSubmissionKey, heldScope, heldMessages, runtime?.userId]);
 
   const removeMessage = useCallback(async (messageId) => {
     if (!messageId || messageMutationId) return;
@@ -1434,8 +1460,12 @@ function AestheticPhoneChatDetail({
     setSending(true);
     setSendError("");
     setMessages((prev) => [...prev, optimistic]);
+    const generation = nativeSessionBoundary.capture();
+    const current = () => mountedRef.current && activeSubmissionRef.current === activeSubmissionKey
+      && String(nativeSessionBoundary.account()) === String(runtime?.userId) && nativeSessionBoundary.current(generation);
 
     try {
+      let response;
       if (kind === "dm") {
         if (!threadId || !verseType) throw new Error("missing thread");
         if (files.length > 0) {
@@ -1446,9 +1476,9 @@ function AestheticPhoneChatDetail({
           if (content) form.append("content", content);
           if (replyToId) form.append("replyToMessageId", String(replyToId));
           files.forEach((f) => form.append("attachments", f.file, f.name));
-          await axios.post("/verses/dm/message", form);
+          response = await axios.post("/verses/dm/message", form);
         } else {
-          await axios.post("/verses/dm/message", {
+          response = await axios.post("/verses/dm/message", {
             verseType,
             verseId,
             threadId,
@@ -1469,9 +1499,9 @@ function AestheticPhoneChatDetail({
           if (content) form.append("content", content);
           if (replyToId) form.append("replyToId", String(replyToId));
           files.forEach((f) => form.append("attachments", f.file, f.name));
-          await axios.post("/verses/chat/send", form);
+          response = await axios.post("/verses/chat/send", form);
         } else {
-          await axios.post("/verses/chat/send", {
+          response = await axios.post("/verses/chat/send", {
             verseType,
             verseId,
             channelKey,
@@ -1481,19 +1511,22 @@ function AestheticPhoneChatDetail({
           });
         }
       }
-      if (!mountedRef.current) return;
+      if (!current()) return;
+      const held = verseHeldReceipt(response, heldScope, { text: content, hasAttachments: files.length > 0 });
+      if (held) heldMessages.accept(held);
+      setMessages((prev) => prev.filter((m) => m.id !== tempId));
       // Clear draft + previews on success, refetch.
       files.forEach((f) => {
         if (f.previewUrl) {
           try { URL.revokeObjectURL(f.previewUrl); } catch { /* ignore */ }
         }
       });
-      setFiles([]);
-      setDraft("");
-      setReplyTarget(null);
-      await loadMessages();
+      setFiles((latest) => latest.filter(file => !files.includes(file)));
+      if (latestDraft.current.draft === draft) setDraft("");
+      if (latestDraft.current.replyTarget === replyTarget) setReplyTarget(null);
+      if (!held) await loadMessages();
     } catch (err) {
-      if (!mountedRef.current) return;
+      if (!current()) return;
       const message =
         err?.response?.data?.error ||
         err?.message ||
@@ -1502,7 +1535,7 @@ function AestheticPhoneChatDetail({
       setMessages((prev) => prev.filter((m) => m.id !== tempId));
       setSendError(String(message));
     } finally {
-      if (mountedRef.current) setSending(false);
+      if (current()) setSending(false);
     }
   }, [
     draft,
@@ -1517,6 +1550,9 @@ function AestheticPhoneChatDetail({
     roomId,
     loadMessages,
     replyTarget,
+    activeSubmissionKey,
+    heldScope,
+    heldMessages,
   ]);
 
   const handleRetry = useCallback(() => {
@@ -1714,6 +1750,8 @@ function AestheticPhoneChatDetail({
             <span>Loading…</span>
           </div>
         ) : null}
+
+        <HeldMessages model={heldMessages} />
 
         {!loading && loadError ? (
           <div

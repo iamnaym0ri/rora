@@ -5,11 +5,11 @@ import useBackgroundRefresh from '../components/discussion/useBackgroundRefresh.
 import { HELD_TEXT_PATH, heldTextItems } from './heldText.js';
 
 // Memory only. A new visit reads the caller's own held records from the server.
-export default function useHeldText(accountId, scope, enabled, onRemoved, noun = 'comments') {
+export default function useHeldText(accountId, scope, enabled, onRemoved, noun = 'comments', projection = null) {
   const key = JSON.stringify([accountId, scope]);
   const [state, setState] = useState({ key, items: [], error: '', loading: false });
   const currentKey = useRef(key); currentKey.current = key;
-  const latest = useRef({ state, onRemoved }); latest.current = { state, onRemoved };
+  const latest = useRef({ state, onRemoved, projection }); latest.current = { state, onRemoved, projection };
   const flight = useRef(null), revision = useRef(0);
   const refresh = useCallback(async () => {
     if (!enabled || !scope || accountId == null || String(nativeSessionBoundary.account()) !== String(accountId) || flight.current) return;
@@ -18,9 +18,9 @@ export default function useHeldText(accountId, scope, enabled, onRemoved, noun =
     const current = () => flight.current === run && currentKey.current === key && nativeSessionBoundary.current(run.generation);
     setState(previous => ({ ...(previous.key === key ? previous : { key, items: [] }), error: '', loading: true }));
     try {
-      const response = await axios.get(HELD_TEXT_PATH, { params: { surface: scope.surface, targetType: scope.target.type, targetId: scope.target.id }, signal: run.abort.signal });
+      const response = await axios.get(HELD_TEXT_PATH, { params: latest.current.projection?.query || { surface: scope.surface, targetType: scope.target.type, targetId: scope.target.id }, signal: run.abort.signal });
       if (!current() || revision.current !== run.revision) return;
-      const items = heldTextItems(response.data, scope);
+      const items = (latest.current.projection?.read || heldTextItems)(response.data, scope);
       const previous = latest.current.state;
       const removed = previous.key === key && previous.items.some(item => !items.some(next => next.heldId === item.heldId));
       setState({ key, items, error: '', loading: false });
@@ -48,7 +48,8 @@ export default function useHeldText(accountId, scope, enabled, onRemoved, noun =
   useBackgroundRefresh(refresh, enabled && Boolean(scope));
   const accept = item => {
     if (!enabled || !scope || currentKey.current !== key || String(nativeSessionBoundary.account()) !== String(accountId)) throw Error('The active account or review target changed.');
-    heldTextItems({ ok: true, items: [item] }, scope);
+    const accepted = (latest.current.projection?.read || heldTextItems)({ ok: true, items: [item] }, scope);
+    if (accepted.length !== 1) throw Error('The active account or review target changed.');
     revision.current++;
     setState(previous => ({ key, loading: false, error: '', items: [item, ...(previous.key === key ? previous.items : []).filter(row => row.heldId !== item.heldId)].slice(0, 50) }));
   };
