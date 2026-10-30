@@ -3,7 +3,7 @@ import { executeReviewedErasure } from "./reviewedErasureService.js";
 import * as deletionReview from "./accountDeletionReviewService.js";
 import * as takedownRequests from "../../roraArch/services/takedownRequestService.js";
 import { findIdenticalCopies, parseNamedSubjects, removeTakedownContent, resolveTakedownSubjectOwner,
-  TAKEDOWN_REASON_CODES, parseManualResolved } from "./takedownCopyRemoval.js";
+  TAKEDOWN_REASON_CODES, parseManualResolved, parseWithdrawals } from "./takedownCopyRemoval.js";
 import * as heldTexts from "../textSafety/heldTextService.js";
 import { dispatchHeldRelease } from "../textSafety/heldTextRelease.js";
 import { auditedChange } from "./auditedChange.js";
@@ -2494,14 +2494,16 @@ router.post("/takedown-requests/:reference/decision", async (req, res) => {
     // attempt row before the change, then the decided row only when the
     // decision was recorded, else a failed row with its code and failed step.
     //
-    // PS-SAFE-API-012 copy removal: `removed` runs one removal RUN: the named
-    // Rora items and the next batch of live items showing the same image, each
-    // through the ordinary removal (remove_content), plus the operator's
-    // attestations for copies only a person can remove. Every run is recorded
-    // (append-only, migration 06); the notice closes only with a complete run.
-    // Otherwise it stays open with its original deadline: 409
-    // takedown_removal_incomplete with what was done, and the next decision
-    // continues past what is already removed (iMac #1377 R3).
+    // PS-SAFE-API-012 copy removal: `removed` runs one removal RUN over the
+    // notice's DURABLE work (iMac #1377 R3, #1387 R3): the copy lookup by the
+    // named items and every hash the notice recorded; the work recorded before
+    // anything is removed (plan); every outstanding named item and the next
+    // batch of copies through the ordinary removal (remove_content), each
+    // checked first; the operator's hand-removal attestations and explicit
+    // withdrawals (with reasons). The run is recorded append-only; the notice
+    // closes only when the database counts nothing outstanding. Otherwise it
+    // stays open with its original deadline: 409 takedown_removal_incomplete
+    // with what was done and what is left.
     const result = await auditedChange({
       actor, reqContext: { ipAddress: req.ip, sessionId: req.privilegedSession.id },
       actionType: "takedown_request_decided", targetType: "platform", targetId: reference, payload: { decision },
@@ -2511,18 +2513,21 @@ router.post("/takedown-requests/:reference/decision", async (req, res) => {
         assertCan(actor, "remove_content", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
         const named = parseNamedSubjects(req.body?.subjects);
         const attested = parseManualResolved(req.body?.manualResolved);
+        const withdrawals = parseWithdrawals(req.body?.withdraw);
         const notice = await takedownRequests.getTakedownRequest(reference);
         if (!["received", "in_review"].includes(notice.status)) {
           throw Object.assign(new Error("This request is already closed"), { status: 409, code: "takedown_request_closed" });
         }
-        const priorAttested = (notice.removal_runs || []).flatMap((r) => (Array.isArray(r.record?.manualResolved) ? r.record.manualResolved : []));
+        const knownHashes = await takedownRequests.loadRemovalHashes(reference);
         removal = await step("remove_takedown_content", () => removeTakedownContent({
-          reference, named, attested, priorAttested, note: String(req.body?.note ?? "").trim(),
-          findCopies: (subjects) => findIdenticalCopies(subjects),
+          reference, named, knownHashes, attested, withdrawals, note: String(req.body?.note ?? "").trim(),
+          findCopies: (subjects, hashes) => findIdenticalCopies(subjects, { knownHashes: hashes }),
+          plan: ({ hashes, items }) => takedownRequests.planTakedownRemoval({ reference, hashes, items }),
           removeSubject: (subject) => removeTakedownSubject(req, reference, subject),
         }));
         ran = await step("record_takedown_removal", () => takedownRequests.recordTakedownRemoval({
-          reference, actor, complete: removal.complete, record: removal.record, note: req.body?.note }));
+          reference, actor, record: removal.record, settle: removal.settle, note: req.body?.note }));
+        removal.record = { ...removal.record, namedOutstanding: ran.namedOutstanding, copiesOutstanding: ran.copiesOutstanding, complete: ran.closed };
         if (!ran.closed) {
           throw Object.assign(new Error("Removal is not complete. The notice stays open with its deadline; check the outstanding items and decide again."),
             { status: 409, code: "takedown_removal_incomplete" });

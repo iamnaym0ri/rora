@@ -150,8 +150,10 @@ export function nextControls(current, body) {
  * 16-17 default, and records the operation (iMac #1377 R1). Ending the link, a
  * newer revision and an account purge take the same lock, so a loosened
  * setting never outlives its restoration record, and the stored settings are
- * always the ones the controls name. A failure writes nothing (503); a retry
- * with the SAME Idempotency-Key answers the recorded result.
+ * always the ones the controls name. The answer is separate from the commit:
+ * a 503 (e.g. the settings read that shapes the answer) or a lost answer is
+ * uncertain; the caller checks the operation, and a retry with the SAME
+ * Idempotency-Key answers the recorded result (contract .5, iMac #1387 R2).
  */
 export async function writeControls(req, { db = supabase, notify = notifyParties } = {}) {
   const userId = Number(req.user?.id);
@@ -279,10 +281,12 @@ const SCOPES = Object.freeze(["profile_text", "avatar", "usage"]);
  * only. One database transaction (parent_link_delete_data_v1, #1377 R2): the
  * same-key replay and fingerprint check, the active-link check under the
  * link's row lock, the child-safety legal hold check, the erasure of exactly
- * the named scopes and the operation record. So an interrupted request erased
- * nothing, an ended link or another request under the same id erases nothing,
- * and a recorded operation is never repeated over newer data. Never deletes
- * the account or child-safety evidence (a separate store under its own hold).
+ * the named scopes and the operation record. So a transaction that did not
+ * commit erased nothing, an ended link or another request under the same id
+ * erases nothing, and a recorded operation is never repeated over newer data.
+ * A 503 or a lost answer is uncertain: check the operation first. Never
+ * deletes the account or child-safety evidence (a separate store under its
+ * own hold).
  */
 export async function deleteData(req, { db = supabase, notify = notifyParties } = {}) {
   const userId = Number(req.user?.id);

@@ -8,7 +8,6 @@ import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
 
 const oneRow = (data) => (data && typeof data === "object" && !Array.isArray(data) ? data : null);
-const missingTable = (error) => ["42P01", "PGRST205"].includes(String(error?.code || ""));
 const unavailable = (cause) => Object.assign(new Error("parent_link_unavailable"), { status: 503, code: "parent_link_unavailable", cause });
 
 export function validZone(zone) {
@@ -50,13 +49,17 @@ export async function limitStatus(db, teenId, { now = new Date() } = {}) {
 // last set and is logged. Exempt: the exits below, decided from the request
 // alone before anything is read, so they stay open whatever fails.
 //
-// Fail-safe (iMac #1377 R4): when the limit can't be established for an
-// account that may be supervised, its non-exempt request is refused with a
+// Fail-safe (iMac #1377 R4, #1387 R4): when the limit can't be established for
+// an account that may be supervised, its non-exempt request is refused with a
 // stable 503 parent_time_limit_unavailable, never let through:
-//   - the supervised set was never read (cold start, read failing): an account
-//     that is not a known adult may be a supervised teen (a link ends when its
-//     teen turns 18), so it is refused until the set is read; a known adult
-//     account is never supervised and passes;
+//   - the supervised set is FRESH only after a successful read, for 60 s. When
+//     it was never read, or its refresh fails (any error, a missing table
+//     included: migration 13 is applied before the backend that reads it), it
+//     is stale: an account it doesn't list that is not a known adult may be a
+//     supervised teen (a link ends when its teen turns 18), so it is refused
+//     until a refresh succeeds (retried every 5 s); a known adult passes. A stale
+//     set never turns into "nobody is supervised";
+//   - an account the set lists keeps its limit while the set is stale;
 //   - a supervised teen's usage can't be refreshed: a limit already known to be
 //     reached today stays reached until its local reset; otherwise refused.
 const EXEMPT = [
@@ -65,9 +68,9 @@ const EXEMPT = [
   (r) => r === "/logout", (r) => r === "/report", (r) => r === "/csrf", (r) => r === "/app/version-policy", (r) => r.startsWith("/takedown"),
 ];
 const SUPERVISED_TTL_MS = 60_000, SUPERVISED_RETRY_MS = 5_000, USAGE_TTL_MS = 15_000;
-let supervised = { at: 0, loaded: false, limits: new Map() };
+let supervised = { at: 0, fresh: false, limits: new Map() };
 const usageCache = new Map();
-export function resetTimeLimitCache() { supervised = { at: 0, loaded: false, limits: new Map() }; usageCache.clear(); }
+export function resetTimeLimitCache() { supervised = { at: 0, fresh: false, limits: new Map() }; usageCache.clear(); }
 const note = (fields, message) => { try { (logger?.warn || logger?.error)?.call(logger, fields, message); } catch { /* logging never decides */ } };
 const reached = (value) => ({ ok: false, code: "parent_time_limit_reached", resetsAt: value.resetsAt, message: "You've reached today's time limit set by your linked parent." });
 const unavailableLimit = () => ({ ok: false, code: "parent_time_limit_unavailable", message: "Rora couldn't check the time limit set by your linked parent. Try again shortly." });
@@ -97,18 +100,13 @@ async function check(req, userId, { db = supabase, now = new Date() } = {}) {
     try {
       const { data, error } = await db.from("parent_link_controls").select("teen_user_id, daily_limit_minutes").gte("daily_limit_minutes", 15);
       if (error) throw error;
-      supervised = { at, loaded: true, limits: new Map((data || []).map((r) => [Number(r.teen_user_id), Number(r.daily_limit_minutes)])) };
+      supervised = { at, fresh: true, limits: new Map((data || []).map((r) => [Number(r.teen_user_id), Number(r.daily_limit_minutes)])) };
     } catch (err) {
-      // Before migration 13 nobody can be supervised.
-      if (missingTable(err)) supervised = { at, loaded: true, limits: new Map() };
-      else {
-        note({ code: err?.code, context: "parentTimeLimit.refresh" }, supervised.loaded ? "Supervised time limits not refreshed; the last set applies" : "Supervised time limits unreadable");
-        supervised = { ...supervised, at: at - SUPERVISED_TTL_MS + SUPERVISED_RETRY_MS };
-      }
+      note({ code: err?.code, context: "parentTimeLimit.refresh" }, "Supervised time limits not refreshed; listed accounts keep their limit, others that may be supervised are refused until a refresh succeeds");
+      supervised = { ...supervised, fresh: false, at: at - SUPERVISED_TTL_MS + SUPERVISED_RETRY_MS };
     }
   }
-  if (!supervised.loaded) return maybeSupervised(req) ? unavailableLimit() : null;
-  if (!supervised.limits.has(id)) return null;
+  if (!supervised.limits.has(id)) return supervised.fresh || !maybeSupervised(req) ? null : unavailableLimit();
   let status = usageCache.get(id);
   if (!status || at - status.at > USAGE_TTL_MS) {
     try { status = { at, value: await limitStatus(db, id, { now }) }; }

@@ -95,13 +95,37 @@ describe("a limit that can't be established", () => {
     expect(s.reads).toContain("parent_link_controls");
   });
 
-  test("after the set was read, a failed refresh keeps the last set (logged): the teen stays supervised, others pass", async () => {
+  test("after the set was read, a failed refresh keeps every LISTED teen's limit; an unlisted account that may be supervised is refused 503 while the set is stale; a known adult passes", async () => {
     const s = store({ days: [today] });
     expect(await gate.timeLimitRefusal(req("/feed"), ADULT, { db: s.db, now: T0 })).toBe(null);
     expect(await gate.timeLimitRefusal(req("/feed"), TEEN, { db: s.db, now: T0 })).toMatchObject({ code: "parent_time_limit_reached" });
+    expect(await gate.timeLimitRefusal(req("/feed"), 3, { db: s.db, now: T0 })).toBe(null); // a fresh negative within 60 s
     s.down.add("parent_link_controls");
     expect(await gate.timeLimitRefusal(req("/feed"), TEEN, { db: s.db, now: at(61_000) })).toMatchObject({ code: "parent_time_limit_reached" });
-    expect(await gate.timeLimitRefusal(req("/feed"), 3, { db: s.db, now: at(61_000) })).toBe(null);
+    expect(await gate.timeLimitRefusal(req("/feed"), 3, { db: s.db, now: at(61_000) })).toMatchObject({ code: "parent_time_limit_unavailable" });
+    expect(await gate.timeLimitRefusal(req("/feed", { adult: true }), ADULT, { db: s.db, now: at(61_000) })).toBe(null);
+  });
+
+  test("iMac #1387 R4 case 1: a fresh EMPTY set, then a parent adds a reached limit and the refresh fails: the teen is refused 503 at +61 s and at +1 h (never allowed), and the limit applies once a refresh succeeds", async () => {
+    const s = store({ controls: [], days: [today] });
+    expect(await gate.timeLimitRefusal(req("/feed"), TEEN, { db: s.db, now: T0 })).toBe(null);
+    s.controls = [{ teen_user_id: TEEN, daily_limit_minutes: 15 }];
+    s.down.add("parent_link_controls");
+    for (const ms of [61_000, 3_600_000]) {
+      expect(await gate.timeLimitRefusal(req("/feed"), TEEN, { db: s.db, now: at(ms) })).toMatchObject({ code: "parent_time_limit_unavailable" });
+    }
+    expect(s.reads.filter((r) => r.startsWith("account_usage_days"))).toEqual([]);
+    s.down.clear();
+    expect(await gate.timeLimitRefusal(req("/feed"), TEEN, { db: s.db, now: at(3_610_000) })).toMatchObject({ code: "parent_time_limit_reached" });
+  });
+
+  test("iMac #1387 R4 case 2: a missing-table answer (PGRST205) after a limit was seen reached never clears it; with the table missing everywhere an unlisted potential teen is refused", async () => {
+    const s = store({ days: [today] });
+    expect(await gate.timeLimitRefusal(req("/feed"), TEEN, { db: s.db, now: T0 })).toMatchObject({ code: "parent_time_limit_reached" });
+    const missing = { from() { const q = { select: () => q, gte: () => q, eq: () => q, order: () => q, limit: () => q,
+      maybeSingle: async () => ({ data: null, error: { code: "PGRST205" } }), then: (r) => r({ data: null, error: { code: "PGRST205" } }) }; return q; } };
+    expect(await gate.timeLimitRefusal(req("/feed"), TEEN, { db: missing, now: at(61_000) })).toMatchObject({ code: "parent_time_limit_reached" });
+    expect(await gate.timeLimitRefusal(req("/feed"), 3, { db: missing, now: at(61_000) })).toMatchObject({ code: "parent_time_limit_unavailable" });
   });
 
   test("an ended link (controls gone) removes the limit at the next usage read; an unexpected failure is caught and refuses only an account that may be supervised", async () => {
@@ -115,8 +139,18 @@ describe("a limit that can't be established", () => {
     expect(await gate.timeLimitRefusal(req("/feed", { adult: true }), ADULT, { db: broken, now: T0 })).toBe(null);
   });
 
-  test("before migration 13 (the table is missing) nobody is supervised", async () => {
+  test("a missing table on a cold start is not 'nobody is supervised': a potential teen is refused, a known adult passes (migration 13 is applied before the backend)", async () => {
     const db = { from() { const q = { select: () => q, gte: () => q, then: (r) => r({ data: null, error: { code: "42P01" } }) }; return q; } };
-    expect(await gate.timeLimitRefusal(req("/feed"), TEEN, { db, now: T0 })).toBe(null);
+    expect(await gate.timeLimitRefusal(req("/feed"), TEEN, { db, now: T0 })).toMatchObject({ code: "parent_time_limit_unavailable" });
+    expect(await gate.timeLimitRefusal(req("/feed", { adult: true }), ADULT, { db, now: T0 })).toBe(null);
+  });
+
+  test("end and day boundaries together: a reached limit ends at the local midnight on a successful read; an ended link clears it", async () => {
+    const s = store({ days: [today] });
+    expect(await gate.timeLimitRefusal(req("/feed"), TEEN, { db: s.db, now: T0 })).toMatchObject({ code: "parent_time_limit_reached" });
+    // Next local day: the latest usage row is yesterday's, so today's use is 0.
+    expect(await gate.timeLimitRefusal(req("/feed"), TEEN, { db: s.db, now: new Date("2026-10-31T05:01:30Z") })).toBe(null);
+    s.controls = [];
+    expect(await gate.timeLimitRefusal(req("/feed"), TEEN, { db: s.db, now: new Date("2026-10-31T05:03:00Z") })).toBe(null);
   });
 });

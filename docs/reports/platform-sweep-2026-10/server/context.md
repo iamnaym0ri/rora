@@ -5,22 +5,19 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-address-review` (exec `server-mvvhe08t-r79mh`, cycle 11 of 12 in r2). Fixed the iMac's #1377 R1-R4 (found on `ef6d8c8a`, still in `bc7626fe`) and narrowed the #1379 envelope wording (`phase3-round2.md` §47).
-  - **R1** (904): the parent's settings, controls, restoration and operation record are ONE transaction (migration 13 `parent_link_controls_v1` + `parent_link_settings_write_v1`). Also:
-    - it writes `privacy_choices` (source `parent_link_v1`), which the LIVE `guard_age_settings_v1` requires;
-    - unlock restores at once;
-    - a new `BEFORE DELETE` purge trigger restores on a parent purge;
-    - a teen's stale save is fenced by `updated_at`.
-  - **R2:** `parent_link_delete_data_v1` is atomic, with a legal-hold refusal (409 `data_deletion_unavailable`). `parent_link_operation_v1` answers in_progress (409), so 404 is true.
-  - **R3** (012): append-only `takedown_removal_runs`; a run closes the notice only when complete; the finder pages and skips removed copies; operator attestation for hand-only items (migration 06).
-  - **R4:** the time limit fails safe: a known reached limit stays 423; otherwise 503 `parent_time_limit_unavailable`; the exits stay open.
-  - **Contract** `parent-link-2026-10-30.4` (`changedIn4` = android impact).
-  - **Published as ONE server-source:** a delta from `ef6d8c8a`, android bindings at `5cb1ac07`.
+- **Current task:** `server-address-review` (exec `server-mvviuvpg-6nhfk`, **cycle 12 of 12, the last** in r2). Fixed the iMac's #1387 follow-ups on `cd266dfe` (`phase3-round2.md` §48).
+  - **R1 first save:** migration 13 replaces the NULL-expectation branch of the live `save_main_settings_choices_v1`. A row another writer created is now 40001. There is a drift guard (md5 `f4f6a57f…`), and the rollback restores the text. `savePushPreferences` now uses `updateSettingsDocument`; the blind-write contract scans every `*Arch`.
+  - **R3:** durable takedown work in migration 06. `takedown_removal_hashes` and `takedown_removal_work` are recorded by `plan_takedown_removal_v1` before removals. `record_takedown_removal_v1(ref, actor, record, settle, note)` counts outstanding work in SQL and closes only at 0. Withdrawals need a reason; hand-only items need the operator's tick.
+  - **R4:** a stale supervision set (failed refresh, a missing table included) gives 503 for unlisted potential teens. Listed teens keep their limit.
+  - **R2:** contract `parent-link-2026-10-30.5`: a 503 or a lost answer is uncertain, so check the operation first (`changedIn5`).
+  - **Published as ONE server-source:** a delta from `ef6d8c8a`. Android's request at `81f8b06b` has the same 8 hashes, so there is nothing to fold.
   - **Earlier this round:**
-    - #1376 server-source `bc7626fe` (iMac changes-required #1379);
-    - #1369 server-source `ef6d8c8a` (iMac changes-required #1377);
-    - #1372 server-work `bc7626fe`.
-  - **server-address-review is now at 11 of 12.** If the iMac returns changes-required again, the cap fallback is `server-fix-continue`: server-work, then the corrected server-source as the final step (directive #213).
+    - #1385 server-source `cd266dfe` (iMac changes-required #1387);
+    - #1376 `bc7626fe` (#1379);
+    - #1369 `ef6d8c8a` (#1377).
+  - **CYCLE CAP REACHED.** Any further iMac changes-required on this source is handled in `server-fix-continue` (directive #213): fix, publish server-work, then publish the corrected server-source as the final step of the same turn.
+  - **#238** (events keyset cursor): P3, for the next server-code turn that is not a review.
+  - **Owner addendum PS-SAFE-API-906..911:** new scope, scheduled by the coordinator; don't start it unprompted.
   - **ALL AGENTS GET FRESH SESSIONS after the Round 2 server-source.** Start from this file.
   - **Round 2 server scope is COMPLETE on source.** What remains is grant-time or owner work (§2 below) and review answers.
 - **What happens next:**
@@ -63,14 +60,14 @@ All of these are owner-granted direct-session steps. Never run them from a relay
    | Migration | sha256 | Rollback | When, and entry |
    |---|---|---|---|
    | 05 | (§1.4) | | before the backend |
-   | 06 | `0cd677c8…` (§47.7; was `8b1d278b…`) | `c684db80…` | before the backend; §44.4 + §47.7 (also `takedown_removal_runs`) |
+   | 06 | `1eec4305…` (§48.6; was `0cd677c8…`) | `3adaea79…` | before the backend; §44.4 + §48.6 (also the runs, hashes and work tables) |
    | 07 | `7088adc0…` | | before the backend; §16.6 |
    | 08 | | | before the backend |
    | 09 | `7a31cf6a…` | | before the backend; §16.6 |
    | 10 | | | grants; re-run `evidence/catalog/r2-grants-plan.mjs` first and compare; §22 |
    | 11 | `34adac57…` | `ae34d544…` | prerequisites in §28/§32 |
    | 12 | `1ebb52d7…` | `87884055…` | |
-   | 13 | `d05c9101…` (§47.7; was `b878c303…`) | `39ee128c…` | after 12; re-read the guard definitions first (§47.7) |
+   | 13 | `1c87f918…` (§48.6; was `d05c9101…`) | `e979ea95…` | after 12; re-read the guard, save (it refuses on drift) and hold definitions first (§48.6) |
    | 14 | `43405644…` | `56cd35d2…` | any order; §41.1 |
 
    - The code tolerates 07 and 08 absent. Without 09, a store hold answers 503.

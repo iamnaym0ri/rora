@@ -19,21 +19,24 @@
 // event, audit; the media gateway withholds a removed subject's bytes and the
 // state change invalidates the CDN). Every outcome is recorded truthfully.
 //
-// Continuation (iMac #1377 R3): one decision removes at most MAX_COPIES copies,
-// and some copies need a person. Each decision is one RUN, recorded
-// append-only (migration 06, takedown_removal_runs). A run is COMPLETE only
-// when every named item and every copy is removed (or already was), every
-// copy only a person can remove has been attested by the operator (in this
-// run or an earlier one), and nothing was left beyond the batch or the scan;
-// only a complete run closes the notice. Otherwise it stays open with its
-// original deadline, and the next decision continues: the copy lookup skips
-// items already removed, so each run moves past the last one, and each item is
-// checked before it is removed (never removed twice blindly).
+// Continuation (iMac #1377 R3, #1387 R3): the work is DURABLE. Before anything
+// is removed, every image hash found and every item (named, copy, copy a person
+// must remove) is recorded with the notice (migration 06:
+// plan_takedown_removal_v1). Later runs search by EVERY recorded hash, so a
+// cleared or edited seed or a different named list loses nothing, and work
+// through every outstanding item, at most MAX_COPIES copies per run, each
+// checked before it is removed (never removed twice blindly). An item settles
+// only as removed, gone (a copy that no longer exists), attested (removed by a
+// person, on the operator's word) or withdrawn (the operator's explicit scope
+// decision, with its reason). record_takedown_removal_v1 counts what is still
+// outstanding from the durable work and closes the notice only when nothing is
+// and the scan was not cut short. An interrupted run or a lost answer leaves
+// its items outstanding for the next run.
 import { supabase } from "../../shared/db.js";
 import { resolveReportSubjectOwner } from "../moderation/reportContext.js";
 import { subjectReviewObjects } from "./subjectMediaReviewService.js";
 
-export const TAKEDOWN_REMOVAL_VERSION = "takedown-removal-2026-10-30.2";
+export const TAKEDOWN_REMOVAL_VERSION = "takedown-removal-2026-10-30.3";
 // Non-consensual intimate imagery is unlawful to publish (TAKE IT DOWN Act).
 export const TAKEDOWN_REASON_CODES = Object.freeze(["illegal_content"]);
 export const MAX_NAMED_SUBJECTS = 20;
@@ -117,27 +120,45 @@ export function parseManualResolved(input) {
   return [...out.values()];
 }
 
+const ITEM_KEY = /^([a-z_]{1,40}:[A-Za-z0-9_-]{1,64}|manual:[a-z_]{1,64}:[A-Za-z0-9_-]{1,64})$/;
+/** The operator's explicit scope decisions: items withdrawn from the notice, each with its reason (optional). */
+export function parseWithdrawals(input) {
+  if (input == null) return [];
+  if (!Array.isArray(input) || input.length > MAX_MANUAL_RESOLVED) throw fail(400, "takedown_withdrawal_invalid", "List at most 200 withdrawn items");
+  const out = new Map();
+  for (const item of input) {
+    const itemKey = String(item?.itemKey || "");
+    const reason = String(item?.reason ?? "").trim();
+    if (!ITEM_KEY.test(itemKey) || reason.length < 1 || reason.length > 500) throw fail(400, "takedown_withdrawal_invalid", "A withdrawn item needs its key and a reason (up to 500 characters)");
+    out.set(itemKey, { itemKey, reason });
+  }
+  return [...out.values()];
+}
+export const subjectKey = (s) => `${s.subjectType}:${String(s.subjectId)}`;
+export const manualItemKey = (m) => `manual:${m.sourceTable}:${m.sourceId}`;
+
 /**
- * Every live item that shows the same image as a named item. Read-only.
- * Returns { namedObjects, hashes, unhashedObjects, copies: [{subjectType, subjectId}],
- * alreadyRemoved, remaining, manual: [{sourceTable, sourceId, reason}], truncated,
- * scanLimited }. `copies` is the next batch (at most MAX_COPIES) of copies not yet
- * removed; `remaining` counts those left beyond it. Never returns a key or hash.
+ * Every live item that shows the same image as a named item, or as any hash an
+ * earlier run of the notice recorded (`knownHashes`). Read-only.
+ * Returns { namedObjects, hashes, hashValues, unhashedObjects, copies, removedCopies,
+ * alreadyRemoved, manual: [{sourceTable, sourceId, reason}], scanLimited }: `copies`
+ * are the copies not yet removed, `removedCopies` those whose moderation state is
+ * already removed. `hashValues` goes only to the notice's durable record (never
+ * into a response or the run record); nothing else carries a key or hash.
  */
-export async function findIdenticalCopies(named, { db = supabase, objectsOf = subjectReviewObjects } = {}) {
+export async function findIdenticalCopies(named, { db = supabase, objectsOf = subjectReviewObjects, knownHashes = [] } = {}) {
   const objects = [];
   for (const s of named) {
     const { items } = await objectsOf(s.subjectType, s.subjectId, { db });
     for (const it of items || []) objects.push({ bucket: it.bucket, objectKey: it.objectKey });
   }
-  const result = { namedObjects: objects.length, hashes: 0, unhashedObjects: 0, copies: [], alreadyRemoved: 0, remaining: 0, manual: [], truncated: false, scanLimited: false };
-  if (!objects.length) return result;
+  const result = { namedObjects: objects.length, hashes: 0, hashValues: [], unhashedObjects: 0, copies: [], removedCopies: [], alreadyRemoved: 0, manual: [], scanLimited: false };
+  const hashes = new Set((knownHashes || []).filter((h) => HEX.test(String(h || ""))));
 
   const stages = [];
   for (const keys of chunks([...new Set(objects.map((o) => o.objectKey))])) {
     stages.push(...await rows(db.from("media_upload_stages").select("bucket, object_key, sha256").in("object_key", keys)));
   }
-  const hashes = new Set();
   for (const o of objects) {
     const stage = stages.find((x) => x.bucket === o.bucket && x.object_key === o.objectKey && HEX.test(String(x.sha256 || "")));
     if (stage) hashes.add(stage.sha256);
@@ -146,6 +167,7 @@ export async function findIdenticalCopies(named, { db = supabase, objectsOf = su
   result.hashes = hashes.size;
   if (!hashes.size) return result;
   const hashList = [...hashes];
+  result.hashValues = hashList;
 
   // Every staged upload with that hash, then the live ones in the registry.
   const matched = await paged(() => db.from("media_upload_stages").select("object_id, bucket, object_key").in("sha256", hashList).order("object_key", { ascending: true }));
@@ -192,11 +214,9 @@ export async function findIdenticalCopies(named, { db = supabase, objectsOf = su
     }
   }
   for (const c of candidates) {
-    if (removed.has(`${c.subjectType}:${c.subjectId.toLowerCase()}`)) { result.alreadyRemoved += 1; continue; }
-    if (result.copies.length < MAX_COPIES) result.copies.push(c);
-    else result.remaining += 1;
+    if (removed.has(`${c.subjectType}:${c.subjectId.toLowerCase()}`)) { result.removedCopies.push(c); result.alreadyRemoved += 1; continue; }
+    result.copies.push(c);
   }
-  result.truncated = result.remaining > 0;
   // Channel Hub attachments are staged separately and carry their own hash.
   const hub = await paged(() => db.from("channel_hub_message_attachments").select("id, message_id").in("sha256", hashList).order("id", { ascending: true }));
   result.scanLimited ||= hub.limited;
@@ -242,7 +262,7 @@ export async function resolveTakedownSubjectOwner(subjectType, subjectId, { db =
 }
 
 const OUTCOMES = new Set(["removed", "already_removed", "not_found", "failed"]);
-async function settle(promise) {
+async function settle_(promise) {
   try {
     const r = await promise;
     return OUTCOMES.has(r?.outcome) ? { outcome: r.outcome, ...(r.code ? { code: r.code } : {}) } : { outcome: "failed", code: "unknown_outcome" };
@@ -253,38 +273,67 @@ async function settle(promise) {
 }
 
 /**
- * One removal RUN. Find the copies first (a removal can change what is live),
- * then remove each named item and each copy of this batch through
- * `removeSubject` (which checks the item's state first). `complete` is true
- * only when nothing is outstanding: every named item and every copy removed or
- * already removed, every copy only a person can remove attested (`attested` in
- * this run, `priorAttested` from earlier runs of the notice), no copy left
- * beyond the batch, the scan not cut short. Only a complete run may close the
- * notice; any other run is recorded and the notice stays open.
+ * One removal RUN over the notice's DURABLE work (#1387 R3):
+ *   1. find the copies (by the named items and every hash the notice recorded);
+ *   2. `plan` records the hashes and items BEFORE anything is removed and answers
+ *      every item of the notice with its state;
+ *   3. withdrawals (explicit, with reasons) and the operator's hand-removal
+ *      attestations settle their outstanding items; copies the lookup sees as
+ *      already removed settle as removed;
+ *   4. every outstanding named item and up to MAX_COPIES outstanding copies go
+ *      through `removeSubject` (which checks the item first): removed or already
+ *      removed settle as removed; a copy that no longer exists as gone; a named
+ *      item not found, or any failure, stays outstanding.
+ * Returns { settle, record }. The database counts what is still outstanding and
+ * decides completeness when the run is recorded (record_takedown_removal_v1).
  */
-export async function removeTakedownContent({ reference, named, findCopies, removeSubject, attested = [], priorAttested = [], note = null, now = () => new Date() }) {
-  const found = await findCopies(named);
+export async function removeTakedownContent({ reference, named, findCopies, plan, removeSubject, knownHashes = [], attested = [], withdrawals = [], note = null, now = () => new Date() }) {
+  const found = await findCopies(named, knownHashes);
+  const items = [
+    ...named.map((s) => ({ itemKey: subjectKey(s), kind: "named", detail: { subjectType: s.subjectType, subjectId: String(s.subjectId) } })),
+    ...[...found.copies, ...found.removedCopies].map((c) => ({ itemKey: subjectKey(c), kind: "copy", detail: { subjectType: c.subjectType, subjectId: String(c.subjectId) } })),
+    ...found.manual.map((m) => ({ itemKey: manualItemKey(m), kind: "manual", detail: { sourceTable: m.sourceTable, sourceId: m.sourceId, reason: m.reason } })),
+  ];
+  const work = await plan({ hashes: found.hashValues || [], items });
+  const open = new Map(work.filter((w) => w.state === "outstanding").map((w) => [w.itemKey, w]));
+  const settle = [];
+  const settleItem = (itemKey, state, extra = {}) => { if (open.has(itemKey)) { settle.push({ itemKey, state, ...extra }); open.delete(itemKey); } };
+  const withdrawn = withdrawals.filter((w) => open.has(w.itemKey));
+  for (const w of withdrawn) settleItem(w.itemKey, "withdrawn", { note: w.reason });
+  const manualResolved = attested.filter((m) => open.get(manualItemKey(m))?.kind === "manual");
+  for (const m of manualResolved) settleItem(manualItemKey(m), "attested", { note: "removed by hand (operator)" });
+  let copiesAlreadyRemoved = 0;
+  for (const c of found.removedCopies) if (open.has(subjectKey(c))) { settleItem(subjectKey(c), "removed", { note: "already removed" }); copiesAlreadyRemoved += 1; }
+  const namedOpen = [...open.values()].filter((w) => w.kind === "named");
+  const copyOpen = [...open.values()].filter((w) => w.kind === "copy");
+  const batch = [...namedOpen, ...copyOpen.slice(0, MAX_COPIES)];
   const subjects = [];
-  for (const s of named) subjects.push({ ...s, via: "named", ...(await settle(removeSubject(s))) });
-  for (const c of found.copies) subjects.push({ ...c, via: "copy", ...(await settle(removeSubject(c))) });
+  for (const w of batch) {
+    const subject = { subjectType: w.detail.subjectType, subjectId: String(w.detail.subjectId) };
+    const outcome = await settle_(removeSubject(subject));
+    subjects.push({ ...subject, via: w.kind === "named" ? "named" : "copy", ...outcome });
+    if (outcome.outcome === "removed" || outcome.outcome === "already_removed") settleItem(w.itemKey, "removed");
+    else if (outcome.outcome === "not_found" && w.kind === "copy") settleItem(w.itemKey, "gone", { note: "no longer exists" });
+  }
   const done = (s) => s.outcome === "removed" || s.outcome === "already_removed";
   const copies = subjects.filter((s) => s.via === "copy");
-  // An attestation counts only for an item this lookup lists as needing a person.
-  const listed = new Set(found.manual.map(manualKey));
-  const thisRun = attested.filter((m) => listed.has(manualKey(m)));
-  const resolved = new Set([...priorAttested, ...thisRun].map(manualKey));
-  const manual = found.manual.map((m) => ({ ...m, resolved: resolved.has(manualKey(m)) }));
-  const namedOutstanding = subjects.filter((s) => s.via === "named" && !done(s)).length;
-  const copiesOutstanding = copies.filter((s) => !done(s)).length + manual.filter((m) => !m.resolved).length + found.remaining;
-  const complete = namedOutstanding === 0 && copiesOutstanding === 0 && !found.truncated && !found.scanLimited;
+  const remaining = [...open.values()];
+  const namedOutstanding = remaining.filter((w) => w.kind === "named").length;
+  const copiesOutstanding = remaining.length - namedOutstanding;
+  const copiesRemaining = Math.max(copyOpen.length - MAX_COPIES, 0);
   return {
-    complete,
+    settle,
     record: {
       version: TAKEDOWN_REMOVAL_VERSION, reference, decidedAt: now().toISOString(), ...(note ? { note } : {}),
-      namedObjects: found.namedObjects, imageHashes: found.hashes, unhashedObjects: found.unhashedObjects,
-      subjects, manual, manualResolved: thisRun, copiesTruncated: found.truncated, scanLimited: found.scanLimited,
-      copiesRemoved: copies.filter(done).length, copiesAlreadyRemoved: found.alreadyRemoved, copiesRemaining: found.remaining,
-      namedOutstanding, copiesOutstanding, complete,
+      namedObjects: found.namedObjects, imageHashes: found.hashes, knownHashes: (knownHashes || []).length, unhashedObjects: found.unhashedObjects,
+      workItems: work.length, subjects,
+      manual: remaining.filter((w) => w.kind === "manual").map((w) => ({ sourceTable: w.detail.sourceTable, sourceId: w.detail.sourceId, reason: w.detail.reason || "no_moderation_subject", itemKey: w.itemKey })),
+      outstanding: remaining.slice(0, 200).map((w) => ({ itemKey: w.itemKey, kind: w.kind })),
+      manualResolved, withdrawn: withdrawn.map((w) => ({ itemKey: w.itemKey, reason: w.reason })),
+      copiesTruncated: copiesRemaining > 0, scanLimited: Boolean(found.scanLimited),
+      copiesRemoved: copies.filter(done).length, copiesAlreadyRemoved, copiesRemaining,
+      // The database recounts these from the durable work when the run is recorded.
+      namedOutstanding, copiesOutstanding, complete: namedOutstanding === 0 && copiesOutstanding === 0 && !found.scanLimited,
     },
   };
 }

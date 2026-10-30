@@ -60,7 +60,7 @@ describe("handler mapping", () => {
       await h(req({ params: { invitationId: "11111111-2222-4333-8444-555555555555", linkId: "11111111-2222-4333-8444-555555555555" } }), r);
       expect([r.statusCode, r.body.code]).toEqual([400, "operation_id_required"]);
       // #1366: every answer, refusals included, names the published contract version.
-      expect(r.body.version).toBe("parent-link-2026-10-30.4");
+      expect(r.body.version).toBe("parent-link-2026-10-30.5");
     }
     expect(mocks.reads).toBe(0);
   });
@@ -69,7 +69,7 @@ describe("handler mapping", () => {
     const r = res();
     await svc.operationHandler(req({ params: { operationId: "11111111-2222-4333-8444-555555555555" } }), r);
     expect([r.statusCode, r.body.code, r.headers["Retry-After"]]).toEqual([503, "parent_link_unavailable", "3"]);
-    expect(r.body.version).toBe("parent-link-2026-10-30.4");
+    expect(r.body.version).toBe("parent-link-2026-10-30.5");
     mocks.fail = false;
   });
   test("an unknown operation is 404 parent_link_operation_not_found (nothing was changed by it); a malformed id is 400", async () => {
@@ -84,7 +84,7 @@ describe("handler mapping", () => {
     mocks.opState = "in_progress";
     const r = res();
     await svc.operationHandler(req({ params: { operationId: "11111111-2222-4333-8444-555555555555" } }), r);
-    expect([r.statusCode, r.body.code, r.body.version]).toEqual([409, "parent_link_operation_in_progress", "parent-link-2026-10-30.4"]);
+    expect([r.statusCode, r.body.code, r.body.version]).toEqual([409, "parent_link_operation_in_progress", "parent-link-2026-10-30.5"]);
     mocks.opState = "absent";
   });
 });

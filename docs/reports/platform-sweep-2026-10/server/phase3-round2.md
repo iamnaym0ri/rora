@@ -2598,3 +2598,113 @@ The dist is rebuilt under `check_go admin-portal-build` (`index-DN5D5aj_.js`).
 - **The takedown scan stops at 20,000 rows per lookup** (`scanLimited` keeps the notice open: engineering then).
 - **Attestation records the operator's word** for hand-only items, audited with the run.
 - **Not live:** everything here is source, fixtures and disposable databases.
+
+## 48. iMac #1387 (server-address-review 12 of 12): the first-save fence, durable takedown work, the stale supervision set, and the uncertain 503
+
+**State:** a new Round 2 server-source, a delta from `ef6d8c8a` (it includes `bc7626fe` and `cd266dfe`). Register items:
+- **PS-AGE-API-904:** fixed-unverified on source (R1, R2 wording, R4).
+- **PS-SAFE-API-012:** fixed-unverified on source (R3).
+
+**MAIN UI TOUCHED: none.** The portal screen changes (admin only); its dist rebuild is a grant step.
+
+**Contract:** `parent-link-2026-10-30.5` (`changedIn5`).
+
+**#238** (the timestamp-only events cursor) is not in this source: a review turn, tracked P3, per the coordinator.
+
+### 48.1 R1: the first settings save, and every other blind writer
+
+- **The gap.** The live `save_main_settings_choices_v1` treated `p_expected IS NULL` ("I read no row") as "accept whatever row exists now". So a teen's first save could overwrite the row a parent's controls had just created.
+- **Read-only catalog check** (`evidence/catalog/r904-settings-fence-prereq.mjs` and its results):
+  - 43 settings rows, **0 without a timestamp**, so NULL can only mean "no row read";
+  - the save function's text has no CR; its md5 is `f4f6a57f…`;
+  - only three functions write `rora_main_settings`: this save, `reapply_age_privacy_v1` (protective, so tighter only) and `set_verse_favourite_v1` (favourites only);
+  - EXECUTE on the save is granted to `service_role` only.
+- **Fix: migration 13** now replaces that one branch:
+  - **NULL inserts the row if none exists. A row someone else created is refused `40001 settings_changed_reload`, like any stale timestamp.** A row without a timestamp (none live) is still accepted.
+  - Everything else is the live text.
+  - **Drift guard:** the migration replaces the function only if its current text is exactly the reviewed one (md5 after removing CRs) or already this version (marker `#1387 R1`); otherwise it stops.
+  - Grants are kept (`CREATE OR REPLACE`).
+  - The rollback restores the reviewed live text, proven by md5.
+- **Every writer.** The repo's blind-write contract (`settingsDocumentUpdate.contract.mjs`) scanned a fixed list of directories and missed `pushArch`. Its `savePushPreferences` read the document and wrote it whole with `upsertSettingsRow`, so it could put back a value a parent changed in between.
+  - It now uses `updateSettingsDocument` (compare-and-set, retried on 40001).
+  - The contract now scans every `*Arch` directory and `shared`.
+  - The only blind upsert left is the signup bootstrap, which runs before any link can exist.
+
+### 48.2 R3: the removal work is durable (migration 06)
+
+- **New tables:**
+  - `takedown_removal_hashes`: the notice's image hashes, append-only;
+  - `takedown_removal_work`: one row per named item, copy and hand-only copy; outstanding until it settles as `removed`, `gone`, `attested` or `withdrawn` (a withdrawal needs its reason); a settled row never changes and no row is deleted (trigger).
+- **`plan_takedown_removal_v1`** records the hashes and the items found **before anything is removed**, under the notice's lock. An item already recorded keeps its state. It answers every item of the notice.
+- **`record_takedown_removal_v1(reference, actor, record, settle, note)`:**
+  1. settles only planned, outstanding items;
+  2. counts what is still outstanding **from the durable work**;
+  3. writes those counts and `complete` into the run record (so the completeness CHECK holds by construction);
+  4. appends the run;
+  5. closes the notice only when nothing is outstanding and the scan was not cut short.
+
+  A run that claims zero outstanding is not believed. The old `(…, p_complete boolean, …)` overload is dropped.
+- **Grants:** runs, hashes and work are written only by the two functions; the API role has SELECT only, so it can no longer INSERT a run.
+- **Route and finder:**
+  - the lookup searches by the named items **and every hash the notice recorded**;
+  - the run works through every outstanding item (all named items, at most 200 copies), each checked before it is removed;
+  - a copy that no longer exists is `gone`;
+  - a named item not found stays outstanding until the operator withdraws it (`withdraw: [{itemKey, reason}]`);
+  - hand-only copies settle on the operator's tick.
+- **Failure cases:**
+  - an interrupted run, or a record that fails after removals, leaves its items outstanding, and the next run checks them first;
+  - a cleared seed, or a different named list, erases no obligation.
+- **Portal (source):** the outstanding work, hand-removal ticks from it, and a withdrawal box. The detail read answers `removal_work`: counts plus the first 500 outstanding items. Hashes are never answered.
+
+### 48.3 R4: a stale supervision set fails safe
+
+- **The set of supervised teens is *fresh* only for 60 s after a successful read.**
+- **When it is stale** (never read, or a failed refresh, a missing table included):
+  - an account it lists keeps its limit;
+  - an account it doesn't list that is not a known adult answers `503 parent_time_limit_unavailable` until a refresh succeeds (every 5 s);
+  - known adults and the exits pass.
+- **The pre-migration "missing table = nobody supervised" exception is removed.** Migration 13 is applied before the backend that reads it (the release order).
+
+### 48.4 R2: an uncertain 503
+
+- **The fact:** a change and its record commit together, but the answer can still fail after the commit. In `writeControls` the settings read that shapes the answer can fail.
+- **Contract `.5`:**
+  - `operations.atomicity`, `controls.partial`, `data.delete.atomic`, fixture 8 and `changedIn4` now say a 503 or a lost answer is **uncertain**: check the operation with the same id first; retry only with the same key and body; never start a new operation because of a 503;
+  - `changedIn5` gives android the list.
+- **No behaviour change.** The proof shows the recovery: after a post-commit 503, the status read answers the recorded 200, and a same-key retry answers it without a second change.
+
+### 48.5 Proof
+
+| Check | Result |
+|---|---|
+| D `parentControls.pgproof` | **30/30** (`evidence/r2-1387/parentControls-pgproof.json`). New since cd266dfe:<br>- **R1 first save:** no row → a parent creates it → the teen's null-expectation save gets 40001 and the parent's value stands; a re-read saves; a genuine first save inserts; a second null save gets 40001; the marker is present; grants stay `service_role` only.<br>- **R2 outcome:** a post-commit 503 → the status read gives the recorded 200 → a same-key retry makes no second change.<br>- **Rollback:** restores the save function's md5 `f4f6a57f…`. |
+| D `parentLinks.pgproof` | **18/18** (13's new prerequisite installed from the live text) |
+| D `takedownRequests.pgproof` | **12/12**. Covered:<br>- work recorded before removals; run-by-run settlement;<br>- **the iMac's closure reproduction:** a run claiming zero outstanding is not believed;<br>- a replanned or different list keeps its obligations;<br>- gone, withdrawn and attested; a cut-short scan stays open; a note is needed to close;<br>- settlement rules: never-planned, unknown state and withdrawal-without-reason refused; settle once; append-only for the owner; a bad hash or key refused;<br>- writes only through the functions, for the API role; D-066 reads of all three tables;<br>- the rollback refuses while work exists. |
+| I `takedownCopyRemoval` | **15/15**, including both iMac schedules (cleared seed; a different named item), an undiscoverable copy retried from the work, an interrupted run (nothing removed twice), and 201 copies. |
+| I `takedownRequests` (route) | **15/15** |
+| I `parentTimeLimit` | **10/10**, including both iMac R4 cases, recovery, a cold missing table, and end and day boundaries |
+| I `parentLinkRoutes` + `parentLockSettings` + `minorMode014` | pass (version `.5`) |
+| I `settingsDocumentUpdate.contract` | **7/7** (it now scans every `*Arch` directory) |
+| I push registration (node:test) | **49/49** |
+| Whole vitest (after the last code and contract edit) | **240 files, 3550/3550**, 0 failed (`evidence/r2-1387/whole-vitest-summary.txt`) |
+| node:test touching requireAuth or the routers | `appleOAuthFlow` + `chatAttachmentLimits` + `realtimeSessionRevocation` + `privPortalMount` **66/66** |
+| Legal | `checkLegalRelease` on the server tree: the 4 inherited issues, plus 21 `source_mismatch`, all `rora-frontend/` (android's bytes). Combined with android `81f8b06b`: **349/349**, `activationAllowed=false` |
+| iMac #1387 fixtures on this tree (`evidence/r2-1387/`) | - **R1 first-save REPRO:** no longer reproduces (refused `settings_changed_reload`).<br>- **R2 REPRO:** still shows the 503 with a committed change, which contract `.5` now documents (as asked; no redesign).<br>- **R4 REPROs** (stale empty set, missing table): no longer reproduce.<br>- **Copy REPROs:** their interface changed (`plan` is required), so they were adapted with the durable model, the real `subjectReviewObjects` and a truthful status-first removal. Both no longer reproduce, and a check shows post 20 removed before completion.<br>- **Takedown SQL REPRO:** calls the removed `p_complete` overload. Its adapted equivalent is in `takedownRequests.pgproof`.<br>- Two old candidate time-limit checks fail by design (the behaviour they asserted is what changed). |
+
+### 48.6 Release 2 entry (replaces §47.7's hashes)
+
+- **Migration 06:** `1eec430597dece2b…` (was `0cd677c8…`); rollback `3adaea7980839804…`.
+  - Before applying: the names `takedown_requests`, `takedown_removal_runs`, `takedown_removal_hashes` and `takedown_removal_work` are free, and the two index names are free.
+  - After: D-066 reads of the three removal tables as `service_role`.
+- **Migration 13:** `1c87f91847eab4d4…` (was `d05c9101…`); rollback `e979ea958b324bd4…`.
+  - Before applying: re-read the guard (`1a77f191…`), the save function (md5 `f4f6a57f…`, CR-free; 13 refuses on drift) and the hold function.
+  - **SENSITIVE:** it also replaces one branch of the live settings save that every settings write goes through. The rollback restores the text.
+- **Legal bindings refreshed:** `privilegeRouter.js`. Android `81f8b06b`'s request lists the same 8 files with the same hashes as `5cb1ac07`, so there is nothing new to fold.
+- **Portal dist:** a grant step.
+
+### 48.7 Limits
+
+- **`reapply_age_privacy_v1`** (a support birthday correction for a protective age) resets the privacy settings to protective and deletes every `privacy_choices` row, including the parent's. That is tighter, never looser. The controls still name the parent's value until the parent's next change.
+- **`upsertSettingsRow`** stays only in the signup bootstrap, before any link can exist.
+- **The takedown work list** is answered up to 500 items, and the scan stops at 20,000 rows per lookup (`scanLimited` keeps the notice open).
+- **Not live:** everything is source, fixtures and disposable databases.

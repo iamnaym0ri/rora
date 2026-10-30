@@ -169,26 +169,63 @@ export async function getTakedownRequest(reference, { db = supabase } = {}) {
   const { data: runs, error: runError } = await db.from("takedown_removal_runs").select("run_number,created_at,complete,record")
     .eq("request_id", data.id).order("run_number", { ascending: true });
   if (runError) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "Takedown request unavailable");
+  // #1387 R3: the notice's durable removal work: every item still outstanding (the first 500) and the counts.
+  const { data: work, error: workError } = await db.from("takedown_removal_work").select("item_key,kind,detail,state")
+    .eq("request_id", data.id).order("first_seen_at", { ascending: true }).order("item_key", { ascending: true }).range(0, 4999);
+  if (workError) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "Takedown request unavailable");
+  const items = work || [];
+  const outstanding = items.filter((w) => w.state === "outstanding");
+  const counts = { total: items.length, outstanding: 0 };
+  for (const w of items) counts[w.state] = (counts[w.state] || 0) + 1;
   const { id: _id, ...request } = data;
-  return { ...request, removal_runs: (runs || []).map((r) => ({ run: r.run_number, at: r.created_at, complete: r.complete, record: r.record })) };
+  return { ...request, removal_runs: (runs || []).map((r) => ({ run: r.run_number, at: r.created_at, complete: r.complete, record: r.record })),
+    removal_work: { counts, outstanding: outstanding.slice(0, 500).map((w) => ({ itemKey: w.item_key, kind: w.kind, detail: w.detail })) } };
+}
+
+/** The image hashes the notice's earlier runs recorded (#1387 R3): only for the copy lookup, never answered to anyone. */
+export async function loadRemovalHashes(reference, { db = supabase } = {}) {
+  const { data: notice, error } = await db.from("takedown_requests").select("id").eq("reference", reference).maybeSingle();
+  if (error) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "Takedown request unavailable");
+  if (!notice) throw fail(404, TAKEDOWN_ERRORS.NOT_FOUND, "Takedown request not found");
+  const { data, error: hashError } = await db.from("takedown_removal_hashes").select("sha256").eq("request_id", notice.id).range(0, 9999);
+  if (hashError) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "Takedown request unavailable");
+  return (data || []).map((r) => r.sha256);
 }
 
 /**
- * Record one removal run (#1377 R3): appended to takedown_removal_runs and,
- * only when the run is complete, the notice closed as `removed` with it, in one
- * transaction under the notice's lock (record_takedown_removal_v1). An
- * incomplete run leaves the notice open (in_review) with its original deadline.
- * Returns { closed, run, status, decidedAt }.
+ * Record a run's work BEFORE anything is removed (#1387 R3): the hashes and the
+ * items found, in one transaction under the notice's lock
+ * (plan_takedown_removal_v1). Answers EVERY item of the notice with its state.
  */
-export async function recordTakedownRemoval({ reference, actor, complete, record, note, db = supabase }) {
-  const { data, error } = await db.rpc("record_takedown_removal_v1", { p_reference: reference, p_actor: actor.id, p_complete: complete === true,
-    p_record: record, p_note: complete === true ? String(note ?? "").trim() : null });
+export async function planTakedownRemoval({ reference, hashes, items, db = supabase }) {
+  const { data, error } = await db.rpc("plan_takedown_removal_v1", { p_reference: reference, p_hashes: hashes, p_items: items });
+  if (error) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "The removal could not be planned");
+  const out = Array.isArray(data) ? data[0] : data;
+  if (out?.outcome === "not_found") throw fail(404, TAKEDOWN_ERRORS.NOT_FOUND, "Takedown request not found");
+  if (out?.outcome === "closed") throw fail(409, "takedown_request_closed", "This request is already closed or does not exist");
+  if (out?.outcome !== "planned" || !Array.isArray(out.work)) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "The removal could not be planned");
+  return out.work;
+}
+
+/**
+ * Record one removal run (#1377 R3, #1387 R3): its settlements applied to the
+ * durable work, the run appended to takedown_removal_runs and, only when NO
+ * item of the notice is outstanding and the scan was not cut short (counted by
+ * the database), the notice closed as `removed`, in one transaction under the
+ * notice's lock (record_takedown_removal_v1). Otherwise the notice stays open
+ * (in_review) with its original deadline.
+ * Returns { closed, run, status, decidedAt, namedOutstanding, copiesOutstanding }.
+ */
+export async function recordTakedownRemoval({ reference, actor, record, settle = [], note, db = supabase }) {
+  const { data, error } = await db.rpc("record_takedown_removal_v1", { p_reference: reference, p_actor: actor.id,
+    p_record: record, p_settle: settle, p_note: String(note ?? "").trim() || null });
   if (error) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "The removal could not be recorded");
   const out = Array.isArray(data) ? data[0] : data;
   if (out?.outcome === "not_found") throw fail(404, TAKEDOWN_ERRORS.NOT_FOUND, "Takedown request not found");
   if (out?.outcome === "closed") throw fail(409, "takedown_request_closed", "This request is already closed or does not exist");
   if (out?.outcome !== "removed" && out?.outcome !== "open") throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "The removal could not be recorded");
-  return { closed: out.outcome === "removed", run: out.run_number, status: out.status, decidedAt: out.decided_at ?? null };
+  return { closed: out.outcome === "removed", run: out.run_number, status: out.status, decidedAt: out.decided_at ?? null,
+    namedOutstanding: out.named_outstanding, copiesOutstanding: out.copies_outstanding };
 }
 
 /** The checks a decision must pass before anything is changed (also run before a removal starts). */

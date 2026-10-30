@@ -23,7 +23,7 @@ import { signupRegions, visitorUsState } from "../contracts/signupRegions.js";
 // answer a parent-link handler produces carries it, success or refusal (android
 // #1366); the shared middleware refusals before the handlers (authentication,
 // CSRF, rate limit) keep their own shapes (iMac #1379).
-export const PARENT_LINK_VERSION = "parent-link-2026-10-30.4";
+export const PARENT_LINK_VERSION = "parent-link-2026-10-30.5";
 export const MAX_ACTIVE_LINKS_PER_PARENT = 5;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const USERNAME = /^[^\s]{1,40}$/;

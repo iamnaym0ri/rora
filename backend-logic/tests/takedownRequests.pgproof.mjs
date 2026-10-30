@@ -95,57 +95,91 @@ try {
     const [t3, p3] = insert({ reference: "TD-ABCDEFGH24" });
     await refused(t3, p3, /duplicate key|unique/);
   });
-  const run = (ref, complete, record, note = "[sweep-test] removed") => one(`SELECT * FROM record_takedown_removal_v1($1, $2, $3, $4::jsonb, $5)`, [ref, ACTOR, complete, JSON.stringify(record), note]);
-  const done = { namedOutstanding: 0, copiesOutstanding: 0, copiesTruncated: false, scanLimited: false, subjects: [{ via: "named" }] };
-  await check("#1377 R3: `removed` only through a complete removal run; an incomplete run is kept and the notice stays open (in_review) with its deadline", async () => {
+  const H2 = "b".repeat(64);
+  const plan = (ref, hashes, items) => one(`SELECT * FROM plan_takedown_removal_v1($1, $2::text[], $3::jsonb)`, [ref, hashes, JSON.stringify(items)]);
+  const record = (ref, settle, rec = { scanLimited: false, copiesTruncated: false }, note = "[sweep-test] removed") =>
+    one(`SELECT * FROM record_takedown_removal_v1($1, $2, $3::jsonb, $4::jsonb, $5)`, [ref, ACTOR, JSON.stringify(rec), JSON.stringify(settle), note]);
+  const items = [{ itemKey: "post:1", kind: "named", detail: { subjectType: "post", subjectId: "1" } }, { itemKey: "post:2", kind: "copy", detail: { subjectType: "post", subjectId: "2" } },
+    { itemKey: "manual:verse_resources:r9", kind: "manual", detail: { sourceTable: "verse_resources", sourceId: "r9" } }];
+  await check("#1377/#1387 R3: the work is recorded before removals; each run settles its items; `removed` only when the DATABASE counts nothing outstanding (a run claiming zero is not believed); the notice stays open (in_review) with its deadline until then", async () => {
     const [t, p] = insert({ reference: "TD-ABCDEFGH32" });
     const r = await one(t, p);
     await refused("UPDATE takedown_requests SET removal_record='{\"subjects\":[]}' WHERE id=$1", [r.id], /takedown_removal_record_requires_removed/);
     await refused("UPDATE takedown_requests SET status='removed', decided_at=now(), decision_note='done', removal_record='{\"subjects\":[]}' WHERE id=$1", [r.id], /takedown_removed_requires_complete_run/);
-    const first = await run("TD-ABCDEFGH32", false, { ...done, copiesOutstanding: 4 });
-    assert.deepEqual([first.outcome, first.run_number, first.status, first.decided_at], ["open", 1, "in_review", null]);
+    const planned = await plan("TD-ABCDEFGH32", [H], items);
+    assert.equal(planned.outcome, "planned");
+    assert.deepEqual(planned.work.map((w) => [w.itemKey, w.state]), [["post:1", "outstanding"], ["post:2", "outstanding"], ["manual:verse_resources:r9", "outstanding"]]);
+    const first = await record("TD-ABCDEFGH32", [{ itemKey: "post:1", state: "removed" }]);
+    assert.deepEqual([first.outcome, first.run_number, first.status, first.named_outstanding, first.copies_outstanding], ["open", 1, "in_review", 0, 2]);
+    // iMac #1387 closure reproduction: a later run that names nothing outstanding and claims zero is NOT complete: the durable work still owes post 2 and r9.
+    const claim = await record("TD-ABCDEFGH32", [], { scanLimited: false, copiesTruncated: false, namedOutstanding: 0, copiesOutstanding: 0, complete: true });
+    assert.deepEqual([claim.outcome, claim.copies_outstanding], ["open", 2]);
+    assert.equal((await one("SELECT record->>'copiesOutstanding' c, complete FROM takedown_removal_runs WHERE request_id=$1 AND run_number=2", [r.id])).c, "2");
+    // A replanned or different named list keeps every obligation (an item already recorded keeps its state).
+    const again = await plan("TD-ABCDEFGH32", [H, H2], [{ itemKey: "post:7", kind: "named", detail: { subjectType: "post", subjectId: "7" } }, items[0]]);
+    assert.deepEqual(again.work.map((w) => [w.itemKey, w.state]), [["post:1", "removed"], ["post:2", "outstanding"], ["manual:verse_resources:r9", "outstanding"], ["post:7", "outstanding"]]);
+    assert.equal((await one("SELECT count(*)::int n FROM takedown_removal_hashes WHERE request_id=$1", [r.id])).n, 2);
+    const three = await record("TD-ABCDEFGH32", [{ itemKey: "post:2", state: "gone", note: "no longer exists" }, { itemKey: "post:7", state: "withdrawn", note: "[sweep-test] not part of this notice" }]);
+    assert.deepEqual([three.outcome, three.named_outstanding, three.copies_outstanding], ["open", 0, 1]);
     const open = await one("SELECT status, decided_at, removal_record, due_at FROM takedown_requests WHERE id=$1", [r.id]);
     assert.deepEqual([open.status, open.decided_at, open.removal_record, String(open.due_at)], ["in_review", null, null, String(r.due_at)]);
-    const second = await run("TD-ABCDEFGH32", false, { ...done, copiesTruncated: true });
-    assert.deepEqual([second.outcome, second.run_number], ["open", 2]);
-    const third = await run("TD-ABCDEFGH32", true, done);
-    assert.deepEqual([third.outcome, third.run_number, third.status], ["removed", 3, "removed"]);
+    // The cut-short scan: nothing outstanding after this settlement, but the scan didn't finish: still open.
+    const cut = await record("TD-ABCDEFGH32", [{ itemKey: "manual:verse_resources:r9", state: "attested", note: "removed by hand (operator)" }], { scanLimited: true, copiesTruncated: false });
+    assert.deepEqual([cut.outcome, cut.named_outstanding, cut.copies_outstanding], ["open", 0, 0]);
+    await refused(`SELECT * FROM record_takedown_removal_v1($1, $2, '{"scanLimited": false}'::jsonb, '[]'::jsonb, ' ')`, ["TD-ABCDEFGH32", ACTOR], /a note is required/);
+    const last = await record("TD-ABCDEFGH32", []);
+    assert.deepEqual([last.outcome, last.run_number, last.status], ["removed", 5, "removed"]);
     const closed = await one("SELECT status, decided_by_account_id, decision_note, removal_record, due_at FROM takedown_requests WHERE id=$1", [r.id]);
-    assert.deepEqual([closed.status, closed.decided_by_account_id, closed.decision_note, closed.removal_record.run, String(closed.due_at)], ["removed", ACTOR, "[sweep-test] removed", 3, String(r.due_at)]);
-    assert.deepEqual((await db.query("SELECT run_number, complete FROM takedown_removal_runs WHERE request_id=$1 ORDER BY run_number", [r.id])).rows,
-      [{ run_number: 1, complete: false }, { run_number: 2, complete: false }, { run_number: 3, complete: true }]);
-    assert.equal((await run("TD-ABCDEFGH32", true, done)).outcome, "closed");
-    assert.equal((await one("SELECT count(*)::int n FROM takedown_removal_runs WHERE request_id=$1", [r.id])).n, 3, "a closed notice records no further run");
+    assert.deepEqual([closed.status, closed.decided_by_account_id, closed.decision_note, closed.removal_record.run, closed.removal_record.complete, String(closed.due_at)], ["removed", ACTOR, "[sweep-test] removed", 5, true, String(r.due_at)]);
+    assert.deepEqual((await db.query("SELECT run_number, complete FROM takedown_removal_runs WHERE request_id=$1 ORDER BY run_number", [r.id])).rows.map((x) => [x.run_number, x.complete]),
+      [[1, false], [2, false], [3, false], [4, false], [5, true]]);
+    assert.equal((await record("TD-ABCDEFGH32", [])).outcome, "closed");
+    assert.equal((await plan("TD-ABCDEFGH32", [], [])).outcome, "closed");
+    assert.equal((await one("SELECT count(*)::int n FROM takedown_removal_runs WHERE request_id=$1", [r.id])).n, 5, "a closed notice records no further run");
     await refused("UPDATE takedown_requests SET removal_record='{\"subjects\":[]}' WHERE id=$1", [r.id], /takedown_request_record_immutable/);
-    await refused("UPDATE takedown_requests SET removal_record=NULL WHERE id=$1", [r.id], /takedown_request_record_immutable/);
-    assert.equal((await run("TD-NOTHERE222", false, done)).outcome, "not_found");
+    assert.equal((await record("TD-NOTHERE222", [])).outcome, "not_found");
   });
-  await check("#1377 R3: a run's `complete` must agree with its record: anything outstanding, truncated, cut short or missing can't be complete; a run with nothing outstanding can't be filed incomplete; closing needs a note", async () => {
-    const [t, p] = insert({ reference: "TD-ABCDEFGH33" }); await one(t, p);
-    for (const record of [{ ...done, copiesOutstanding: 1 }, { ...done, namedOutstanding: 1 }, { ...done, copiesTruncated: true }, { ...done, scanLimited: true },
-      { subjects: [] }, { ...done, copiesOutstanding: "0" }, { ...done, scanLimited: null }]) {
-      await refused(`SELECT * FROM record_takedown_removal_v1($1, $2, true, $3::jsonb, 'x')`, ["TD-ABCDEFGH33", ACTOR, JSON.stringify(record)], /takedown_removal_runs_complete/);
+  await check("#1387 R3: settlement rules: only planned items; a known state; a withdrawal carries its reason; a settled item never changes; an interrupted run (planned, never recorded) leaves its items outstanding", async () => {
+    const [t, p] = insert({ reference: "TD-ABCDEFGH33" }); const r = await one(t, p);
+    await plan("TD-ABCDEFGH33", [H], items);
+    await refused(`SELECT * FROM record_takedown_removal_v1('TD-ABCDEFGH33', $1, '{"scanLimited": false}'::jsonb, '[{"itemKey": "post:99", "state": "removed"}]'::jsonb, 'x')`, [ACTOR], /never planned/);
+    await refused(`SELECT * FROM record_takedown_removal_v1('TD-ABCDEFGH33', $1, '{"scanLimited": false}'::jsonb, '[{"itemKey": "post:1"}]'::jsonb, 'x')`, [ACTOR], /unknown settlement/);
+    await refused(`SELECT * FROM record_takedown_removal_v1('TD-ABCDEFGH33', $1, '{"scanLimited": false}'::jsonb, '[{"itemKey": "post:1", "state": "withdrawn"}]'::jsonb, 'x')`, [ACTOR], /takedown_removal_work_withdrawn/);
+    await refused(`SELECT * FROM plan_takedown_removal_v1('TD-ABCDEFGH33', ARRAY['not-a-hash'], '[]'::jsonb)`, [], /sha256_check|check constraint/);
+    await refused(`SELECT * FROM plan_takedown_removal_v1('TD-ABCDEFGH33', '{}', '[{"itemKey": "post 1", "kind": "named", "detail": {}}]'::jsonb)`, [], /item_key_check|check constraint/);
+    assert.equal((await one("SELECT count(*)::int n FROM takedown_removal_runs WHERE request_id=$1", [r.id])).n, 0, "refusals record nothing");
+    assert.deepEqual((await db.query("SELECT state FROM takedown_removal_work WHERE request_id=$1 ORDER BY item_key", [r.id])).rows.map((x) => x.state), ["outstanding", "outstanding", "outstanding"]);
+    await record("TD-ABCDEFGH33", [{ itemKey: "post:1", state: "removed" }, { itemKey: "post:1", state: "gone" }]);
+    assert.equal((await one("SELECT state FROM takedown_removal_work WHERE request_id=$1 AND item_key='post:1'", [r.id])).state, "removed", "the first settlement stands");
+    await db.query("RESET ROLE");
+    await refused(`UPDATE takedown_removal_work SET state='outstanding', settled_run=NULL, settled_at=NULL, settled_by=NULL WHERE item_key='post:1'`, [], /takedown_removal_work_settles_once/);
+    await refused(`DELETE FROM takedown_removal_work WHERE item_key='post:2'`, [], /takedown_removal_work_append_only/);
+    await refused(`DELETE FROM takedown_removal_hashes`, [], /takedown_removal_work_append_only/);
+    await refused(`INSERT INTO takedown_removal_runs (request_id, run_number, actor_account_id, complete, record) VALUES ($1, 9, $2, true, '{"namedOutstanding": 1}')`, [r.id, ACTOR], /takedown_removal_runs_complete/);
+    await db.query("SET LOCAL ROLE service_role");
+  });
+  await check("#1387 R3: runs, hashes and work are written only by the functions: the API role reads them (D-066) but can't insert, update or delete; anon and authenticated get nothing", async () => {
+    const [t, p] = insert({ reference: "TD-ABCDEFGH34" }); const r = await one(t, p);
+    await plan("TD-ABCDEFGH34", [H], items);
+    await record("TD-ABCDEFGH34", [{ itemKey: "post:1", state: "removed" }]);
+    for (const table of ["takedown_removal_runs", "takedown_removal_hashes", "takedown_removal_work"]) {
+      assert.ok(Number((await one(`SELECT count(*) n FROM ${table} WHERE request_id=$1`, [r.id])).n) >= 1, `D-066 read ${table}`);
+      await refused(`DELETE FROM ${table}`, [], /permission denied/);
+      await refused(`UPDATE ${table} SET request_id = request_id`, [], /permission denied/);
     }
-    await refused(`SELECT * FROM record_takedown_removal_v1($1, $2, false, $3::jsonb, 'x')`, ["TD-ABCDEFGH33", ACTOR, JSON.stringify(done)], /takedown_removal_runs_complete/);
-    await refused(`SELECT * FROM record_takedown_removal_v1($1, $2, true, $3::jsonb, ' ')`, ["TD-ABCDEFGH33", ACTOR, JSON.stringify(done)], /a note is required/);
-    assert.equal((await one(`SELECT status FROM takedown_requests WHERE reference='TD-ABCDEFGH33'`)).status, "received");
-  });
-  await check("#1377 R3: removal runs are append-only: the API role can't update or delete them (no grant), and even the owner is refused by the trigger", async () => {
-    const [t, p] = insert({ reference: "TD-ABCDEFGH34" }); await one(t, p);
-    await run("TD-ABCDEFGH34", false, { ...done, copiesOutstanding: 2 });
-    await refused(`UPDATE takedown_removal_runs SET complete = false`, [], /permission denied/);
-    await refused(`DELETE FROM takedown_removal_runs`, [], /permission denied/);
+    await refused(`INSERT INTO takedown_removal_runs (request_id, run_number, actor_account_id, complete, record) VALUES ($1, 9, $2, false, '{}')`, [r.id, ACTOR], /permission denied/);
+    await refused(`INSERT INTO takedown_removal_work (request_id, item_key, kind, detail) VALUES ($1, 'post:5', 'copy', '{}')`, [r.id], /permission denied/);
     await db.query("RESET ROLE");
     await refused(`UPDATE takedown_removal_runs SET record = '{}'`, [], /takedown_removal_runs_append_only/);
     await refused(`DELETE FROM takedown_removal_runs`, [], /takedown_removal_runs_append_only/);
     for (const role of ["anon", "authenticated"]) {
       await db.query(`SET LOCAL ROLE ${role}`);
-      await refused(`SELECT count(*) FROM takedown_removal_runs`, [], /permission denied/);
-      await refused(`SELECT * FROM record_takedown_removal_v1('TD-ABCDEFGH34', '${ACTOR}', false, '{}'::jsonb, NULL)`, [], /permission denied/);
+      for (const table of ["takedown_removal_runs", "takedown_removal_hashes", "takedown_removal_work"]) await refused(`SELECT count(*) FROM ${table}`, [], /permission denied/);
+      await refused(`SELECT * FROM plan_takedown_removal_v1('TD-ABCDEFGH34', '{}', '[]'::jsonb)`, [], /permission denied/);
+      await refused(`SELECT * FROM record_takedown_removal_v1('TD-ABCDEFGH34', '${ACTOR}', '{}'::jsonb, '[]'::jsonb, NULL)`, [], /permission denied/);
       await db.query("RESET ROLE");
     }
     await db.query("SET LOCAL ROLE service_role");
-    assert.equal((await one(`SELECT count(*)::int n FROM takedown_removal_runs r JOIN takedown_requests t ON t.id = r.request_id WHERE t.reference = 'TD-ABCDEFGH34'`)).n, 1, "D-066: the API role reads its runs");
   });
 
   await check("the copy-lookup indexes exist on the admission-hash columns", async () => {
@@ -177,20 +211,23 @@ try {
   const stillThere = (await one(`SELECT to_regclass('public.takedown_requests') t`)).t;
   if (refusedRollback && stillThere) { checks.push({ name: "rollback refuses while a notice exists", ok: true }); process.stdout.write("PASS rollback refuses while a notice exists\n"); }
   else { failures += 1; checks.push({ name: "rollback refuses while a notice exists", ok: false }); process.stdout.write("FAIL rollback refusal\n"); }
-  // A recorded removal run alone also keeps the tables (#1377 R3).
+  // Recorded removal work alone also keeps the tables (#1377/#1387 R3). Fixture only: remove the notice under it
+  // (the work's and hashes' keys dropped), so the rollback's work check is what refuses.
   await db.query("ALTER TABLE takedown_requests DISABLE TRIGGER takedown_requests_clock");
-  await db.query(`SELECT * FROM record_takedown_removal_v1('TD-ABCDEFGH27', $1, false, '{"copiesOutstanding": 1}'::jsonb, NULL)`, [ACTOR]);
-  // Fixture only: remove the notice under the run (its key dropped), so the rollback's run check is what refuses.
-  let refusedRuns = false;
-  await db.query("ALTER TABLE takedown_removal_runs DISABLE TRIGGER takedown_removal_runs_append_only");
-  await db.query("ALTER TABLE takedown_removal_runs DROP CONSTRAINT takedown_removal_runs_request_id_fkey");
+  await db.query(`SELECT * FROM plan_takedown_removal_v1('TD-ABCDEFGH27', ARRAY[$1], '[{"itemKey": "post:1", "kind": "named", "detail": {}}]'::jsonb)`, [H]);
+  let refusedWork = false;
+  for (const fk of ["takedown_removal_work_request_id_fkey", "takedown_removal_hashes_request_id_fkey", "takedown_removal_runs_request_id_fkey"]) {
+    await db.query(`ALTER TABLE ${fk.replace(/_request_id_fkey$/, "")} DROP CONSTRAINT ${fk}`);
+  }
   await db.query("TRUNCATE takedown_requests");
-  try { await db.query(ROLLBACK); } catch (e) { refusedRuns = /takedown_removal_runs_not_empty/.test(e.message); await db.query("ROLLBACK").catch(() => {}); }
-  if (refusedRuns && (await one(`SELECT to_regclass('public.takedown_removal_runs') t`)).t) { checks.push({ name: "rollback refuses while a removal run exists", ok: true }); process.stdout.write("PASS rollback refuses while a removal run exists\n"); }
-  else { failures += 1; checks.push({ name: "rollback refuses while a removal run exists", ok: false }); process.stdout.write("FAIL rollback refusal (runs)\n"); }
-  await db.query("TRUNCATE takedown_removal_runs");
+  try { await db.query(ROLLBACK); } catch (e) { refusedWork = /takedown_removal_work_not_empty/.test(e.message); await db.query("ROLLBACK").catch(() => {}); }
+  if (refusedWork && (await one(`SELECT to_regclass('public.takedown_removal_work') t`)).t) { checks.push({ name: "rollback refuses while removal work exists", ok: true }); process.stdout.write("PASS rollback refuses while removal work exists\n"); }
+  else { failures += 1; checks.push({ name: "rollback refuses while removal work exists", ok: false }); process.stdout.write("FAIL rollback refusal (work)\n"); }
+  await db.query("ALTER TABLE takedown_removal_work DISABLE TRIGGER takedown_removal_work_guard; ALTER TABLE takedown_removal_hashes DISABLE TRIGGER takedown_removal_hashes_append_only");
+  await db.query("TRUNCATE takedown_removal_work, takedown_removal_hashes");
   await db.query(ROLLBACK);
-  const gone = (await one(`SELECT to_regclass('public.takedown_requests') t, (SELECT count(*) FROM pg_proc WHERE proname IN ('takedown_requests_clock_v1', 'record_takedown_removal_v1', 'takedown_removal_runs_append_only_v1')) + (CASE WHEN to_regclass('public.takedown_removal_runs') IS NULL THEN 0 ELSE 1 END) f,
+  const gone = (await one(`SELECT to_regclass('public.takedown_requests') t, (SELECT count(*) FROM pg_proc WHERE proname IN ('takedown_requests_clock_v1', 'record_takedown_removal_v1', 'plan_takedown_removal_v1', 'takedown_removal_runs_append_only_v1', 'takedown_removal_work_guard_v1'))
+    + (CASE WHEN to_regclass('public.takedown_removal_runs') IS NULL AND to_regclass('public.takedown_removal_work') IS NULL AND to_regclass('public.takedown_removal_hashes') IS NULL THEN 0 ELSE 1 END) f,
     (SELECT count(*) FROM pg_indexes WHERE indexname IN ('media_upload_stages_sha256_object_idx','channel_hub_message_attachments_sha256_idx')) i,
     to_regclass('public.media_upload_stages') s`));
   if (!gone.t && Number(gone.f) === 0 && Number(gone.i) === 0 && gone.s) { checks.push({ name: "rollback drops the empty tables, their functions and the two indexes (the indexed tables stay)", ok: true }); process.stdout.write("PASS rollback drops the empty tables, their functions and the two indexes (the indexed tables stay)\n"); }

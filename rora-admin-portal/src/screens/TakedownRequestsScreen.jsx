@@ -14,13 +14,18 @@ import { CLOCK_TICK_MS, LIST_REFRESH_MS, remainingFor, remainingLabel } from "..
 //
 // Copy removal (30 Oct): a "Removed" decision names the Rora items the notice
 // points to. The server removes them and every live item showing the same image
-// (the hash recorded at upload), through the ordinary removal. Each decision is
-// one removal run, kept append-only; the notice closes only when a run is
-// complete: every named item and copy removed, every copy a person must remove
-// ticked as removed by hand, nothing left beyond the batch (#1377 R3). Until
-// then it stays open with its original deadline; deciding again continues past
-// what is already removed.
+// (the hash recorded at upload), through the ordinary removal. The notice keeps
+// its removal work: every item found (named, copy, or one a person must remove)
+// stays outstanding until it is removed, gone, ticked as removed by hand, or
+// withdrawn with a reason (#1377 R3, #1387 R3). Each decision is one run, kept
+// append-only; the notice closes only when nothing is outstanding. Until then
+// it stays open with its original deadline; deciding again continues the work.
 const ITEM_TYPES = ["post", "comment", "main_dm_message", "verse_dm_message", "verse_chat_message", "user_profile", "verse_profile"];
+
+export function parseWithdrawals(text) {
+  return String(text || "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
+    .map((line) => { const [itemKey, ...rest] = line.split(/\s+/); return { itemKey, reason: rest.join(" ") }; });
+}
 
 export function parseRemovalItems(text) {
   return String(text || "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
@@ -36,12 +41,13 @@ function RemovalRecord({ record, open = false, run = null }) {
     <div className="detail-card">
       <h4>{open ? "Removal incomplete: the notice stays open" : "Removal record"}{run ? ` (run ${run})` : ""}</h4>
       <p>Named items: {named.map(label).join("; ") || "none"}.</p>
-      <p>Identical copies removed: {record.copiesRemoved}{record.copiesAlreadyRemoved ? `; already removed earlier: ${record.copiesAlreadyRemoved}` : ""}. Outstanding: {record.copiesOutstanding}.{record.unhashedObjects ? ` ${record.unhashedObjects} named image(s) have no upload hash, so their copies can't be matched.` : ""}{record.copiesTruncated ? ` ${record.copiesRemaining} more copies remain after this batch: decide again to continue.` : ""}{record.scanLimited ? " The copy lookup reached its scan limit: more copies may exist, so the notice can't close here." : ""}</p>
+      <p>Identical copies removed: {record.copiesRemoved}{record.copiesAlreadyRemoved ? `; already removed earlier: ${record.copiesAlreadyRemoved}` : ""}. Still outstanding: {record.namedOutstanding ?? 0} named, {record.copiesOutstanding} copies.{record.unhashedObjects ? ` ${record.unhashedObjects} named image(s) have no upload hash, so their copies can't be matched.` : ""}{record.copiesTruncated ? ` ${record.copiesRemaining} more copies remain after this batch: decide again to continue.` : ""}{record.scanLimited ? " The copy lookup reached its scan limit: more copies may exist, so the notice can't close here." : ""}</p>
       {copies.length ? <ul>{copies.map((s) => <li key={`${s.subjectType}:${s.subjectId}`}>{label(s)}</li>)}</ul> : null}
       {record.manual.length ? (<>
         <p><strong>Remove these by hand</strong> (not moderation items), then tick them when you decide again:</p>
         <ul>{record.manual.map((m) => <li key={`${m.sourceTable}:${m.sourceId}`} className="mono">{m.sourceTable} {m.sourceId}{m.resolved ? " (removed by hand)" : ""}</li>)}</ul>
       </>) : null}
+      {record.withdrawn?.length ? <p>Withdrawn: {record.withdrawn.map((w) => `${w.itemKey} (${w.reason})`).join("; ")}.</p> : null}
     </div>
   );
 }
@@ -56,6 +62,7 @@ export default function TakedownRequestsScreen() {
   const [items, setItems] = useState("");
   const [removal, setRemoval] = useState(null);
   const [handRemoved, setHandRemoved] = useState({});
+  const [withdrawText, setWithdrawText] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [now, setNow] = useState(() => Date.now());
@@ -83,24 +90,25 @@ export default function TakedownRequestsScreen() {
     catch (loadError) { setError(loadError?.message || "Unable to open the request."); }
   }
 
-  // The copies a person must remove that the latest run still lists as open.
-  const lastRun = selected?.removal_runs?.length ? selected.removal_runs[selected.removal_runs.length - 1] : null;
-  const pendingManual = (lastRun?.record?.manual || []).filter((m) => !m.resolved);
+  // The notice's outstanding removal work (kept by the server across decisions).
+  const outstanding = selected?.removal_work?.outstanding || [];
+  const pendingManual = outstanding.filter((w) => w.kind === "manual").map((w) => ({ sourceTable: w.detail.sourceTable, sourceId: w.detail.sourceId }));
 
   async function decide() {
     setError(""); setRemoval(null);
     try {
       const manualResolved = pendingManual.filter((m) => handRemoved[`${m.sourceTable}:${m.sourceId}`]).map((m) => ({ sourceTable: m.sourceTable, sourceId: m.sourceId }));
-      const body = decision === "removed" ? { decision, note, subjects: parseRemovalItems(items), manualResolved } : { decision, note };
+      const withdraw = parseWithdrawals(withdrawText);
+      const body = decision === "removed" ? { decision, note, subjects: parseRemovalItems(items), manualResolved, ...(withdraw.length ? { withdraw } : {}) } : { decision, note };
       const result = await api.post(`/takedown-requests/${selected.reference}/decision`, body);
       setRemoval(result?.removal ? { ...result.removal, run: result.run } : null);
-      setNotice(`Recorded: ${decision}.`); setNote(""); setItems(""); setHandRemoved({}); setSelected(null); await load();
+      setNotice(`Recorded: ${decision}.`); setNote(""); setItems(""); setHandRemoved({}); setWithdrawText(""); setSelected(null); await load();
     } catch (actionError) {
       const payload = errorPayload(actionError);
       if (payload?.removal) setRemoval({ ...payload.removal, open: true, run: payload.run });
       setError(actionError?.message || "Unable to record the decision.");
       // An incomplete run is recorded: reopen the notice to show it and what is left.
-      if (payload?.run && selected) { setHandRemoved({}); await open(selected.reference); await load(); }
+      if (payload?.run && selected) { setHandRemoved({}); setWithdrawText(""); await open(selected.reference); await load(); }
     }
   }
 
@@ -157,8 +165,12 @@ export default function TakedownRequestsScreen() {
                 </select>
               </label>
               {selected.removal_runs?.length ? (
-                <p className="muted">Removal runs so far: {selected.removal_runs.map((r) => `${r.run} (${r.complete ? "complete" : `${r.record?.copiesOutstanding ?? "?"} outstanding`}, ${formatDateTime(r.at)})`).join("; ")}.</p>
+                <p className="muted">Removal runs so far: {selected.removal_runs.map((r) => `${r.run} (${r.complete ? "complete" : `${(r.record?.namedOutstanding ?? 0) + (r.record?.copiesOutstanding ?? 0)} outstanding`}, ${formatDateTime(r.at)})`).join("; ")}.</p>
               ) : null}
+              {outstanding.length ? (<>
+                <p><strong>Still outstanding ({selected.removal_work.counts.outstanding}):</strong> deciding "Removed" again works through these.</p>
+                <ul>{outstanding.slice(0, 50).map((w) => <li key={w.itemKey} className="mono">{w.itemKey} ({w.kind})</li>)}</ul>
+              </>) : null}
               {decision === "removed" ? (<>
                 <label className="field"><span>Rora items to remove, one per line: type and id (types: {ITEM_TYPES.join(", ")})</span>
                   <textarea rows={3} value={items} onChange={(e) => setItems(e.target.value)} placeholder="post 101" /></label>
@@ -169,6 +181,10 @@ export default function TakedownRequestsScreen() {
                         onChange={(e) => setHandRemoved((prev) => ({ ...prev, [key]: e.target.checked }))} /> <span className="mono">{m.sourceTable} {m.sourceId}</span></label>
                     ); })}
                   </fieldset>
+                ) : null}
+                {outstanding.length ? (
+                  <label className="field"><span>Withdraw items from this notice (not part of it), one per line: the item key and the reason</span>
+                    <textarea rows={2} value={withdrawText} onChange={(e) => setWithdrawText(e.target.value)} placeholder="post:102 not the reported image" /></label>
                 ) : null}
               </>) : null}
               <label className="field"><span>What was done (required to close)</span><textarea rows={3} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} /></label>

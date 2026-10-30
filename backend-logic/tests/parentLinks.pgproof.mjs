@@ -66,6 +66,9 @@ try {
     CREATE TABLE public.privacy_choices (user_id bigint, path text, value jsonb NOT NULL, chosen_at timestamptz NOT NULL DEFAULT clock_timestamp(), source text NOT NULL, PRIMARY KEY (user_id, path));
     CREATE FUNCTION public.account_child_safety_hold_v1(p_user_id bigint) RETURNS timestamptz LANGUAGE sql STABLE AS $f$ SELECT NULL::timestamptz $f$;
     GRANT SELECT ON public.rora, public.account_age_signals, public.moderation_subject_state, public.account_deletion_requests, public.user_blocks TO service_role;`);
+  // Migration 13 amends the live settings save (#1387 R1): install its reviewed live text first.
+  { const live = JSON.parse(readFileSync(new URL("../../docs/reports/platform-sweep-2026-10/server/evidence/catalog/r904-settings-guard-prereq-results.json", import.meta.url), "utf8"));
+    await admin.query(live.result.filter((r) => /^guard_functions/.test(r.label)).flatMap((r) => r.rows).find((r) => r.proname === "save_main_settings_choices_v1").def.replace(/\r/g, "")); }
   for (const [id, username, age] of ACCOUNTS) await admin.query(`INSERT INTO rora (id, username, name, birth_date) VALUES ($1, $2, $3, $4)`, [id, username, `Sweep ${id}`, birthday(age)]);
   // Account 3: an adult birthday but a store signal of 13-15... under 18 → not an adult (lowest age wins).
   await admin.query(`INSERT INTO account_age_signals (user_id, platform, source, status, lower_bound, upper_bound, provenance, observed_at) VALUES (3, 'ios', 'apple_declared_age_range', 'shared', 16, 17, 'self_declared', now())`);

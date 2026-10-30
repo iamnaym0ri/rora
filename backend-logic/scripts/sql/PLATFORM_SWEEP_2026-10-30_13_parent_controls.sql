@@ -439,6 +439,63 @@ BEGIN
   IF NOT FOUND THEN RETURN QUERY SELECT 'absent'::text, NULL::text, NULL::integer, NULL::jsonb, NULL::timestamptz; END IF;
 END $$;
 
+-- The settings save every compare-and-set writer uses (save_main_settings_choices_v1, live, not created
+-- by a repo migration). #1387 R1: its "no row read" expectation (NULL) accepted any row another writer
+-- had created since, so a teen's first save could overwrite a parent's values written by the controls
+-- transaction above. Only that branch changes; the rest is the live text. Replaced only when the live
+-- definition is exactly the reviewed one (md5 f4f6a57fe07e9f20b8e0bfd521b455f0, read 30 Oct) or already
+-- this version; otherwise the migration stops (re-read and re-prove). Grants are kept (service_role only).
+-- SENSITIVE: it changes an existing function every settings save goes through. Rollback restores the text.
+DO $$
+DECLARE cur text;
+BEGIN
+  IF to_regprocedure('public.save_main_settings_choices_v1(bigint, jsonb, timestamptz, text[])') IS NULL THEN
+    RAISE EXCEPTION 'parent_controls prerequisite missing: save_main_settings_choices_v1';
+  END IF;
+  cur := pg_get_functiondef('public.save_main_settings_choices_v1(bigint, jsonb, timestamptz, text[])'::regprocedure);
+  IF md5(replace(cur, chr(13), '')) <> 'f4f6a57fe07e9f20b8e0bfd521b455f0' AND position('#1387 R1' IN cur) = 0 THEN
+    RAISE EXCEPTION 'save_main_settings_choices_v1 differs from the reviewed definition: re-read it and re-prove before applying 13';
+  END IF;
+END $$;
+CREATE OR REPLACE FUNCTION public.save_main_settings_choices_v1(p_user bigint, p_settings jsonb, p_expected timestamp with time zone, p_choices text[] DEFAULT '{}'::text[])
+ RETURNS rora_main_settings
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'pg_catalog', 'public'
+AS $function$
+DECLARE r public.rora_main_settings; p text; parts text[];
+BEGIN
+ IF p_expected IS NULL THEN
+  -- #1387 R1: NULL means "the caller read no row". A row another writer created since (a linked
+  -- parent's controls, a concurrent first save) is a stale read, refused like any stale timestamp,
+  -- so the caller re-reads and re-applies. (A row without a timestamp, of which there are none live,
+  -- is still accepted.)
+  INSERT INTO public.rora_main_settings(user_id,settings,updated_at) VALUES(p_user,'{}',clock_timestamp()) ON CONFLICT DO NOTHING RETURNING * INTO r;
+  IF NOT FOUND THEN
+   SELECT * INTO r FROM public.rora_main_settings WHERE user_id=p_user FOR UPDATE;
+   IF r.updated_at IS NOT NULL THEN RAISE EXCEPTION 'settings_changed_reload' USING ERRCODE='40001'; END IF;
+  END IF;
+  p_expected:=r.updated_at;
+ END IF;
+ SELECT * INTO r FROM public.rora_main_settings WHERE user_id=p_user FOR UPDATE;
+ IF NOT FOUND OR r.updated_at IS DISTINCT FROM p_expected THEN RAISE EXCEPTION 'settings_changed_reload' USING ERRCODE='40001'; END IF;
+ FOREACH p IN ARRAY p_choices LOOP
+  IF p NOT IN ('privacy.profileVisibility','privacy.linkedAccountsVisibility','privacy.directMessagePolicy','privacy.friendRequestPolicy',
+   'verseSystem.data.allowPersonalization','verseSystem.data.allowTasteLearning','verseSystem.data.allowCooccurrenceLearning') THEN CONTINUE; END IF;
+  parts:=string_to_array(p,'.');
+  IF p_settings #> parts IS NOT NULL THEN
+   INSERT INTO public.privacy_choices(user_id,path,value,source) VALUES(p_user,p,p_settings #> parts,'settings_explicit_v1')
+    ON CONFLICT(user_id,path) DO UPDATE SET value=EXCLUDED.value,chosen_at=clock_timestamp(),source=EXCLUDED.source;
+  END IF;
+ END LOOP;
+ IF 'privacy.linkedAccountsVisibility'=ANY(p_choices) THEN
+  UPDATE public.user_connectors SET metadata=jsonb_set(coalesce(metadata,'{}'),'{importAudience}',p_settings #> '{privacy,linkedAccountsVisibility}')
+   WHERE user_id=p_user AND connector_type='social' AND connector_key='discord';
+ END IF;
+ UPDATE public.rora_main_settings SET settings=p_settings,updated_at=clock_timestamp() WHERE user_id=p_user RETURNING * INTO r;
+ RETURN r;
+END $function$;
+
 REVOKE ALL ON FUNCTION public.parent_link_settings_write_v1(bigint, jsonb, jsonb, text[], boolean) FROM PUBLIC, anon, authenticated, service_role;
 REVOKE ALL ON FUNCTION public.parent_link_release_v1(uuid, bigint, boolean) FROM PUBLIC, anon, authenticated, service_role;
 REVOKE ALL ON FUNCTION public.parent_link_controls_v1(bigint, uuid, text, uuid, integer, jsonb, integer, jsonb, jsonb) FROM PUBLIC, anon, authenticated;

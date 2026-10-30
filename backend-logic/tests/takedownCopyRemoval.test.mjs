@@ -13,7 +13,7 @@ vi.mock("../shared/logger.js", () => ({ logger: { info() {}, warn() {}, error() 
 
 const { createMemoryTables } = await import("./helpers/memoryTables.mjs");
 const copies = await import("../moderationArch/privilege/takedownCopyRemoval.js");
-const { decideTakedownRequest, recordTakedownRemoval } = await import("../roraArch/services/takedownRequestService.js");
+const { decideTakedownRequest, recordTakedownRemoval, planTakedownRemoval } = await import("../roraArch/services/takedownRequestService.js");
 
 const H = "a".repeat(64), OTHER = "b".repeat(64);
 const B = "rora-media";
@@ -63,19 +63,21 @@ const objectsOf = (map) => async (type, id) => ({ items: (map[`${type}:${id}`] |
 describe("finding identical copies (read-only)", () => {
   test("every live item showing the same image, mapped to its moderation subject; others listed for a person", async () => {
     const found = await copies.findIdenticalCopies([{ subjectType: "post", subjectId: "101" }], { objectsOf: objectsOf({ "post:101": ["u/1.jpg"] }) });
-    expect(found).toMatchObject({ namedObjects: 1, hashes: 1, unhashedObjects: 0, truncated: false });
+    expect(found).toMatchObject({ namedObjects: 1, hashes: 1, unhashedObjects: 0, scanLimited: false, removedCopies: [], alreadyRemoved: 0 });
+    expect(found.hashValues).toEqual([H]); // only for the notice's durable record
     expect(found.copies).toEqual([{ subjectType: "post", subjectId: "102" }, { subjectType: "verse_profile", subjectId: "501" }]);
     expect(found.manual).toEqual([
       { sourceTable: "verse_resources", sourceId: "r9", reason: "no_moderation_subject" },
       { sourceTable: "channel_hub_messages", sourceId: "77", reason: "no_moderation_subject" },
     ]);
     // Not copies: the named post itself, an inactive reference (103), a deleted object (104), another hash (105, message 78).
-    expect(JSON.stringify(found)).not.toMatch(/"10[345]"|"78"|u\/|aaaa/);
+    const { hashValues: _h, ...shown } = found;
+    expect(JSON.stringify(shown)).not.toMatch(/"10[345]"|"78"|u\/|aaaa/);
   });
 
   test("an object without an admission hash (historical) is counted, never guessed; no hash means no copies", async () => {
     const found = await copies.findIdenticalCopies([{ subjectType: "post", subjectId: "200" }], { objectsOf: objectsOf({ "post:200": ["h/5.jpg"] }) });
-    const none = { copies: [], alreadyRemoved: 0, remaining: 0, manual: [], truncated: false, scanLimited: false };
+    const none = { hashValues: [], copies: [], removedCopies: [], alreadyRemoved: 0, manual: [], scanLimited: false };
     expect(found).toEqual({ namedObjects: 1, hashes: 0, unhashedObjects: 1, ...none });
     expect(await copies.findIdenticalCopies([{ subjectType: "comment", subjectId: "9" }], { objectsOf: objectsOf({}) }))
       .toEqual({ namedObjects: 0, hashes: 0, unhashedObjects: 0, ...none });
@@ -114,123 +116,193 @@ describe("the named items", () => {
   });
 });
 
+// The durable work of one notice, modelled as migration 06 keeps it: plan records hashes and items (an
+// item already recorded keeps its state) and answers every item; record settles outstanding items only.
+function durable() {
+  const work = new Map(), hashes = new Set();
+  return {
+    work, hashes,
+    plan: async ({ hashes: hs, items }) => {
+      for (const h0 of hs) hashes.add(h0);
+      for (const i of items) if (!work.has(i.itemKey)) work.set(i.itemKey, { ...i, state: "outstanding" });
+      return [...work.values()].map((w) => ({ ...w }));
+    },
+    record(settle) {
+      for (const x of settle) { const w = work.get(x.itemKey); if (!w) throw new Error(`${x.itemKey} was never planned`); if (w.state === "outstanding") w.state = x.state; }
+      const out = [...work.values()].filter((w) => w.state === "outstanding");
+      return { named: out.filter((w) => w.kind === "named").length, copies: out.filter((w) => w.kind !== "named").length };
+    },
+  };
+}
+const removeVia = (failing = new Set()) => async (s) => {
+  const rows = h.store.tables.moderation_subject_state;
+  if (rows.some((r) => r.subject_type === s.subjectType && r.subject_id === String(s.subjectId) && r.visibility_state === "removed")) return { outcome: "already_removed" };
+  if (failing.has(String(s.subjectId))) return { outcome: "failed", code: "fixture_outage" };
+  rows.push({ subject_type: s.subjectType, subject_id: String(s.subjectId), visibility_state: "removed" });
+  return { outcome: "removed" };
+};
+
 describe("the removal and its record", () => {
   const named = [{ subjectType: "post", subjectId: "101" }];
-  const findCopies = async () => ({ namedObjects: 1, hashes: 1, unhashedObjects: 0, truncated: false, scanLimited: false, alreadyRemoved: 0, remaining: 0,
-    copies: [{ subjectType: "post", subjectId: "102" }, { subjectType: "verse_profile", subjectId: "501" }],
-    manual: [{ sourceTable: "verse_resources", sourceId: "r9", reason: "no_moderation_subject" }] });
   const now = () => new Date("2026-10-30T12:00:00Z");
-  const r9 = { sourceTable: "verse_resources", sourceId: "r9" };
+  const find = (n, known) => copies.findIdenticalCopies(n, { objectsOf: objectsOf({ "post:101": ["u/1.jpg"] }), knownHashes: known });
 
-  test("copies are found BEFORE anything is removed, then named items and copies are removed in that order; a copy a person must remove keeps the run incomplete until attested", async () => {
+  test("copies are found and the work recorded BEFORE anything is removed; named items first, then copies; a copy a person must remove stays outstanding until attested", async () => {
+    const d = durable();
     const order = [];
     const out = await copies.removeTakedownContent({ reference: "TD-ABCDEFGH23", named, now,
-      findCopies: async (n) => { order.push("find"); return findCopies(n); },
-      removeSubject: async (s) => { order.push(`${s.subjectType}:${s.subjectId}`); return { outcome: "removed" }; } });
-    expect(order).toEqual(["find", "post:101", "post:102", "verse_profile:501"]);
-    expect(out.complete).toBe(false);
-    expect(out.record).toEqual({ version: "takedown-removal-2026-10-30.2", reference: "TD-ABCDEFGH23", decidedAt: "2026-10-30T12:00:00.000Z",
-      namedObjects: 1, imageHashes: 1, unhashedObjects: 0, copiesTruncated: false, scanLimited: false, copiesRemoved: 2, copiesAlreadyRemoved: 0,
-      copiesRemaining: 0, namedOutstanding: 0, copiesOutstanding: 1, complete: false, manualResolved: [],
-      subjects: [{ subjectType: "post", subjectId: "101", via: "named", outcome: "removed" },
-        { subjectType: "post", subjectId: "102", via: "copy", outcome: "removed" },
-        { subjectType: "verse_profile", subjectId: "501", via: "copy", outcome: "removed" }],
-      manual: [{ sourceTable: "verse_resources", sourceId: "r9", reason: "no_moderation_subject", resolved: false }] });
-    // The operator attests the hand removal: this run, or an earlier run of the notice, counts.
-    const attested = await copies.removeTakedownContent({ reference: "TD-ABCDEFGH23", named, now, findCopies, attested: [r9], removeSubject: async () => ({ outcome: "already_removed" }) });
-    expect(attested).toMatchObject({ complete: true, record: { copiesOutstanding: 0, manualResolved: [r9], manual: [{ ...r9, resolved: true }] } });
-    expect((await copies.removeTakedownContent({ reference: "TD-ABCDEFGH23", named, now, findCopies, priorAttested: [r9], removeSubject: async () => ({ outcome: "already_removed" }) })).complete).toBe(true);
-    // An attestation for an item the lookup does not list counts for nothing.
-    expect((await copies.removeTakedownContent({ reference: "TD-ABCDEFGH23", named, now, findCopies, attested: [{ sourceTable: "verse_resources", sourceId: "r8" }],
-      removeSubject: async () => ({ outcome: "removed" }) })).record).toMatchObject({ manualResolved: [], copiesOutstanding: 1, complete: false });
+      findCopies: async (n, k) => { order.push("find"); return find(n, k); },
+      plan: async (x) => { order.push("plan"); return d.plan(x); },
+      removeSubject: async (s) => { order.push(`${s.subjectType}:${s.subjectId}`); return removeVia()(s); } });
+    expect(order).toEqual(["find", "plan", "post:101", "post:102", "verse_profile:501"]);
+    expect([...d.hashes]).toEqual([H]);
+    expect([...d.work.keys()]).toEqual(["post:101", "post:102", "verse_profile:501", "manual:verse_resources:r9", "manual:channel_hub_messages:77"]);
+    expect(out.settle).toEqual([{ itemKey: "post:101", state: "removed" }, { itemKey: "post:102", state: "removed" }, { itemKey: "verse_profile:501", state: "removed" }]);
+    expect(out.record).toMatchObject({ version: "takedown-removal-2026-10-30.3", copiesRemoved: 2, namedOutstanding: 0, copiesOutstanding: 2, complete: false, copiesTruncated: false, scanLimited: false,
+      manual: [{ sourceTable: "verse_resources", sourceId: "r9" }, { sourceTable: "channel_hub_messages", sourceId: "77" }] });
+    expect(JSON.stringify(out.record)).not.toMatch(/aaaa|u\//);
+    expect(d.record(out.settle)).toEqual({ named: 0, copies: 2 });
+    // The operator attests both hand removals in the next decision: nothing is removed twice, and the work settles.
+    const next = await copies.removeTakedownContent({ reference: "TD-ABCDEFGH23", named, now, findCopies: find, plan: d.plan, knownHashes: [...d.hashes], removeSubject: removeVia(),
+      attested: [{ sourceTable: "verse_resources", sourceId: "r9" }, { sourceTable: "channel_hub_messages", sourceId: "77" }, { sourceTable: "verse_resources", sourceId: "r8" }] });
+    expect(next.record.manualResolved).toEqual([{ sourceTable: "verse_resources", sourceId: "r9" }, { sourceTable: "channel_hub_messages", sourceId: "77" }]);
+    expect(next.record.subjects).toEqual([]);
+    expect(d.record(next.settle)).toEqual({ named: 0, copies: 0 });
+    expect(next.record.complete).toBe(true);
   });
 
-  test("a named item not removed, or a failed copy, keeps the run incomplete; failures are recorded and counted outstanding, never hidden", async () => {
-    const failNamed = await copies.removeTakedownContent({ reference: "TD-ABCDEFGH23", named, now, findCopies, attested: [r9],
-      removeSubject: async (s) => (s.subjectId === "101" ? { outcome: "not_found" } : { outcome: "removed" }) });
-    expect(failNamed).toMatchObject({ complete: false, record: { namedOutstanding: 1, copiesOutstanding: 0 } });
-    const failCopy = await copies.removeTakedownContent({ reference: "TD-ABCDEFGH23", named, now, findCopies, attested: [r9],
-      removeSubject: async (s) => { if (s.subjectId === "102") throw Object.assign(new Error("db 'detail'"), { code: "moderation_state_unavailable" }); return { outcome: s.subjectId === "501" ? "already_removed" : "removed" }; } });
-    expect(failCopy.complete).toBe(false);
-    expect(failCopy.record.subjects[1]).toEqual({ subjectType: "post", subjectId: "102", via: "copy", outcome: "failed", code: "moderation_state_unavailable" });
-    expect(failCopy.record).toMatchObject({ copiesRemoved: 1, copiesOutstanding: 1, namedOutstanding: 0, complete: false });
-    const odd = await copies.removeTakedownContent({ reference: "TD-ABCDEFGH23", named, now, findCopies: async () => ({ namedObjects: 0, hashes: 0, unhashedObjects: 0, truncated: false, scanLimited: false, alreadyRemoved: 0, remaining: 0, copies: [], manual: [] }),
-      removeSubject: async () => { throw new Error("raw text with \"quotes\""); } });
-    expect(odd.record.subjects[0]).toEqual({ subjectType: "post", subjectId: "101", via: "named", outcome: "failed", code: "removal_failed" });
-    expect(odd.complete).toBe(false);
-    // A cut-short scan never completes, even with nothing else outstanding.
-    expect((await copies.removeTakedownContent({ reference: "TD-ABCDEFGH23", named, now, findCopies: async () => ({ ...(await findCopies()), manual: [], scanLimited: true }),
-      removeSubject: async () => ({ outcome: "removed" }) })).complete).toBe(false);
+  test("a named item not found stays outstanding until the operator withdraws it with a reason; a copy that no longer exists settles as gone; a failure stays outstanding and is recorded, never hidden", async () => {
+    const d = durable();
+    const named2 = [{ subjectType: "post", subjectId: "101" }, { subjectType: "post", subjectId: "999" }];
+    const out = await copies.removeTakedownContent({ reference: "TD-ABCDEFGH23", named: named2, now, findCopies: find, plan: d.plan,
+      attested: [{ sourceTable: "verse_resources", sourceId: "r9" }, { sourceTable: "channel_hub_messages", sourceId: "77" }],
+      removeSubject: async (s) => (s.subjectId === "999" ? { outcome: "not_found" } : s.subjectId === "102" ? { outcome: "not_found" }
+        : s.subjectId === "501" ? (() => { throw Object.assign(new Error("db 'detail'"), { code: "moderation_state_unavailable" }); })() : removeVia()(s)) });
+    expect(out.record.subjects.find((x) => x.subjectId === "501")).toEqual({ subjectType: "verse_profile", subjectId: "501", via: "copy", outcome: "failed", code: "moderation_state_unavailable" });
+    expect(out.settle.find((x) => x.itemKey === "post:102")).toEqual({ itemKey: "post:102", state: "gone", note: "no longer exists" });
+    expect(d.record(out.settle)).toEqual({ named: 1, copies: 1 });
+    expect(JSON.stringify(out.record)).not.toMatch(/db 'detail'/);
+    const next = await copies.removeTakedownContent({ reference: "TD-ABCDEFGH23", named, now, findCopies: find, plan: d.plan, knownHashes: [...d.hashes], removeSubject: removeVia(),
+      withdrawals: [{ itemKey: "post:999", reason: "[sweep-test] wrong id typed; the notice points to post 101" }] });
+    expect(next.record.withdrawn).toEqual([{ itemKey: "post:999", reason: "[sweep-test] wrong id typed; the notice points to post 101" }]);
+    expect(d.record(next.settle)).toEqual({ named: 0, copies: 0 });
+    // A cut-short scan never completes, even with nothing outstanding.
+    const cut = await copies.removeTakedownContent({ reference: "TD-ABCDEFGH23", named, now, plan: d.plan, removeSubject: removeVia(),
+      findCopies: async (n, k) => ({ ...(await find(n, k)), scanLimited: true }) });
+    expect(cut.record).toMatchObject({ scanLimited: true, complete: false });
   });
 
-  test("a `removed` decision never closes a notice directly: only a complete removal run does (record_takedown_removal_v1)", async () => {
+  test("a `removed` decision never closes a notice directly; the plan and the run go through the database functions", async () => {
     h.store.tables.takedown_requests.push({ reference: "TD-ABCDEFGH23", status: "received" });
     const actor = { id: "44444444-4444-4444-8444-444444444444" };
-    await expect(decideTakedownRequest({ reference: "TD-ABCDEFGH23", decision: "removed", note: "done", actor, removalRecord: { subjects: [] } }))
+    await expect(decideTakedownRequest({ reference: "TD-ABCDEFGH23", decision: "removed", note: "done", actor }))
       .rejects.toMatchObject({ status: 400, code: "takedown_removal_required" });
     expect(h.store.tables.takedown_requests[0].status).toBe("received");
     const calls = [];
-    const db = (outcome) => ({ rpc: async (name, args) => { calls.push({ name, args }); return { data: [{ outcome, run_number: 2, status: outcome === "removed" ? "removed" : "in_review", decided_at: outcome === "removed" ? "t" : null }], error: null }; } });
-    expect(await recordTakedownRemoval({ reference: "TD-ABCDEFGH23", actor, complete: true, record: { a: 1 }, note: " done ", db: db("removed") }))
-      .toEqual({ closed: true, run: 2, status: "removed", decidedAt: "t" });
-    expect(calls[0]).toEqual({ name: "record_takedown_removal_v1", args: { p_reference: "TD-ABCDEFGH23", p_actor: actor.id, p_complete: true, p_record: { a: 1 }, p_note: "done" } });
-    expect(await recordTakedownRemoval({ reference: "TD-ABCDEFGH23", actor, complete: false, record: { a: 1 }, note: "x", db: db("open") }))
-      .toEqual({ closed: false, run: 2, status: "in_review", decidedAt: null });
-    await expect(recordTakedownRemoval({ reference: "TD-ABCDEFGH23", actor, complete: false, record: {}, db: db("closed") })).rejects.toMatchObject({ status: 409, code: "takedown_request_closed" });
-    await expect(recordTakedownRemoval({ reference: "TD-ABCDEFGH23", actor, complete: false, record: {}, db: { rpc: async () => ({ data: null, error: { code: "08006" } }) } }))
-      .rejects.toMatchObject({ status: 503 });
+    const db = (row) => ({ rpc: async (name, args) => { calls.push({ name, args }); return { data: [row], error: null }; } });
+    expect(await planTakedownRemoval({ reference: "TD-ABCDEFGH23", hashes: [H], items: [{ itemKey: "post:1", kind: "named", detail: {} }], db: db({ outcome: "planned", work: [{ itemKey: "post:1", state: "outstanding" }] }) }))
+      .toEqual([{ itemKey: "post:1", state: "outstanding" }]);
+    expect(calls[0]).toEqual({ name: "plan_takedown_removal_v1", args: { p_reference: "TD-ABCDEFGH23", p_hashes: [H], p_items: [{ itemKey: "post:1", kind: "named", detail: {} }] } });
+    await expect(planTakedownRemoval({ reference: "TD-ABCDEFGH23", hashes: [], items: [], db: db({ outcome: "closed" }) })).rejects.toMatchObject({ status: 409, code: "takedown_request_closed" });
+    expect(await recordTakedownRemoval({ reference: "TD-ABCDEFGH23", actor, record: { a: 1 }, settle: [{ itemKey: "post:1", state: "removed" }], note: " done ",
+      db: db({ outcome: "removed", run_number: 2, status: "removed", decided_at: "t", named_outstanding: 0, copies_outstanding: 0 }) }))
+      .toEqual({ closed: true, run: 2, status: "removed", decidedAt: "t", namedOutstanding: 0, copiesOutstanding: 0 });
+    expect(calls.at(-1)).toEqual({ name: "record_takedown_removal_v1", args: { p_reference: "TD-ABCDEFGH23", p_actor: actor.id, p_record: { a: 1 }, p_settle: [{ itemKey: "post:1", state: "removed" }], p_note: "done" } });
+    expect(await recordTakedownRemoval({ reference: "TD-ABCDEFGH23", actor, record: {}, db: db({ outcome: "open", run_number: 3, status: "in_review", decided_at: null, named_outstanding: 0, copies_outstanding: 2 }) }))
+      .toMatchObject({ closed: false, run: 3, copiesOutstanding: 2 });
+    await expect(recordTakedownRemoval({ reference: "TD-ABCDEFGH23", actor, record: {}, db: { rpc: async () => ({ data: null, error: { code: "08006" } }) } })).rejects.toMatchObject({ status: 503 });
   });
 });
 
-describe("continuation (iMac #1377 R3)", () => {
-  const named = [{ subjectType: "post", subjectId: "101" }];
+describe("continuation over the durable work (iMac #1377 R3, #1387 R3)", () => {
   const reference = "TD-ABCDEFGH23";
-  const find = (n) => copies.findIdenticalCopies(n, { objectsOf: objectsOf({ "post:101": ["u/1.jpg"] }) });
-  // The ordinary removal, modelled on the moderation state: status first, then removed.
-  const removeSubject = (failing = new Set()) => async (s) => {
-    const rows = h.store.tables.moderation_subject_state;
-    if (rows.some((r) => r.subject_type === s.subjectType && r.subject_id === String(s.subjectId) && r.visibility_state === "removed")) return { outcome: "already_removed" };
-    if (failing.has(s.subjectId)) return { outcome: "failed", code: "fixture_outage" };
-    rows.push({ subject_type: s.subjectType, subject_id: String(s.subjectId), visibility_state: "removed" });
-    return { outcome: "removed" };
+  // The named profile 30 shows u/1.jpg (hash H); post 20 shows u/2.jpg (the same image).
+  const seedProfile = () => {
+    h.store.tables.media_storage_references = [{ bucket: B, object_key: "u/1.jpg", source_table: "user_profiles", source_id: "30", active: true },
+      { bucket: B, object_key: "u/2.jpg", source_table: "rora_posts", source_id: "20", active: true }];
+    h.store.tables.channel_hub_message_attachments = [];
   };
+  const run = (d, named, objects, opts = {}) => copies.removeTakedownContent({ reference, named, plan: d.plan, knownHashes: [...d.hashes], removeSubject: removeVia(opts.failing),
+    findCopies: (n, k) => copies.findIdenticalCopies(n, { objectsOf: objectsOf(objects), knownHashes: k }), ...opts.extra });
 
-  test("the iMac's schedule 1: named removed, two automatic copies fail, two items need a person: incomplete with 4 outstanding, and the next run finishes it", async () => {
-    const first = await copies.removeTakedownContent({ reference, named, findCopies: find, removeSubject: removeSubject(new Set(["102", "501"])) });
-    expect(first.complete).toBe(false);
-    expect(first.record).toMatchObject({ namedOutstanding: 0, copiesOutstanding: 4, copiesRemoved: 0 });
-    // Next decision: the named post is already removed (checked, not removed again), the copies succeed, the operator attests the two.
-    const second = await copies.removeTakedownContent({ reference, named, findCopies: find, removeSubject: removeSubject(),
-      attested: [{ sourceTable: "verse_resources", sourceId: "r9" }, { sourceTable: "channel_hub_messages", sourceId: "77" }] });
-    expect(second.record.subjects).toEqual([{ subjectType: "post", subjectId: "101", via: "named", outcome: "already_removed" },
-      { subjectType: "post", subjectId: "102", via: "copy", outcome: "removed" }, { subjectType: "verse_profile", subjectId: "501", via: "copy", outcome: "removed" }]);
-    expect(second).toMatchObject({ complete: true, record: { copiesOutstanding: 0, namedOutstanding: 0 } });
+  test("iMac #1387 schedule 1: run 1 removes the named profile but post 20 fails; the profile's image is then cleared; run 2 still finds post 20 by the recorded hash, removes it, and only then is nothing outstanding", async () => {
+    seedProfile();
+    const d = durable();
+    const named = [{ subjectType: "user_profile", subjectId: "30" }];
+    const first = await run(d, named, { "user_profile:30": ["u/1.jpg"] }, { failing: new Set(["20"]) });
+    expect(d.record(first.settle)).toEqual({ named: 0, copies: 1 });
+    h.store.tables.media_storage_references = h.store.tables.media_storage_references.filter((r) => r.source_table !== "user_profiles"); // the seed is cleared
+    const second = await run(d, named, {});
+    expect(second.record).toMatchObject({ namedObjects: 0, knownHashes: 1, imageHashes: 1 });
+    expect(second.record.subjects).toEqual([{ subjectType: "post", subjectId: "20", via: "copy", outcome: "removed" }]);
+    expect(d.record(second.settle)).toEqual({ named: 0, copies: 0 });
   });
 
-  test("the iMac's schedule 2: 201 copies: the first run removes 200 and stays incomplete (1 remaining); the next run moves past the removed ones and completes", async () => {
+  test("iMac #1387 schedule 2: a second decision naming a DIFFERENT item keeps the first notice's work: post 20 is still outstanding and is removed", async () => {
+    seedProfile();
+    const d = durable();
+    const first = await run(d, [{ subjectType: "user_profile", subjectId: "30" }], { "user_profile:30": ["u/1.jpg"] }, { failing: new Set(["20"]) });
+    d.record(first.settle);
+    const second = await run(d, [{ subjectType: "post", subjectId: "777" }], {});
+    expect(second.record.subjects.map((x) => `${x.subjectType}:${x.subjectId}:${x.outcome}`)).toEqual(["post:777:removed", "post:20:removed"]);
+    expect(d.record(second.settle)).toEqual({ named: 0, copies: 0 });
+  });
+
+  test("even with the copy undiscoverable (its upload stage gone too), the outstanding item is retried from the durable work (settled items are never redone)", async () => {
+    seedProfile();
+    const d = durable();
+    const first = await run(d, [{ subjectType: "user_profile", subjectId: "30" }], { "user_profile:30": ["u/1.jpg"] }, { failing: new Set(["20"]) });
+    d.record(first.settle);
+    h.store.tables.media_upload_stages = [];
+    const second = await run(d, [{ subjectType: "user_profile", subjectId: "30" }], {});
+    expect(second.record.subjects.map((x) => `${x.subjectId}:${x.outcome}`)).toEqual(["20:removed"]);
+    expect(d.record(second.settle)).toEqual({ named: 0, copies: 0 });
+  });
+
+  test("an interrupted run (its record never written after removals) leaves the work outstanding; the next run checks each item first and removes nothing twice", async () => {
+    seedProfile();
+    const d = durable();
+    await run(d, [{ subjectType: "user_profile", subjectId: "30" }], { "user_profile:30": ["u/1.jpg"] }); // removals happen; d.record is never called
+    expect([...d.work.values()].every((w) => w.state === "outstanding")).toBe(true);
+    const removedBefore = h.store.tables.moderation_subject_state.length;
+    const second = await run(d, [{ subjectType: "user_profile", subjectId: "30" }], { "user_profile:30": ["u/1.jpg"] });
+    expect(h.store.tables.moderation_subject_state.length).toBe(removedBefore);
+    expect(second.record).toMatchObject({ copiesAlreadyRemoved: 1 });
+    expect(d.record(second.settle)).toEqual({ named: 0, copies: 0 });
+  });
+
+  test("201 copies: run 1 removes 200 and leaves 1 outstanding; run 2 moves past the removed ones and finishes", async () => {
     h.store.tables.media_storage_references = [{ bucket: B, object_key: "u/1.jpg", source_table: "rora_posts", source_id: "101", active: true },
       ...Array.from({ length: 201 }, (_, i) => ({ bucket: B, object_key: "u/2.jpg", source_table: "rora_posts", source_id: String(1000 + i), active: true }))];
     h.store.tables.channel_hub_message_attachments = [];
-    const first = await copies.removeTakedownContent({ reference, named, findCopies: find, removeSubject: removeSubject() });
-    expect(first).toMatchObject({ complete: false, record: { copiesTruncated: true, copiesRemoved: 200, copiesRemaining: 1, copiesOutstanding: 1 } });
-    const second = await copies.removeTakedownContent({ reference, named, findCopies: find, removeSubject: removeSubject() });
-    expect(second.record).toMatchObject({ copiesTruncated: false, copiesRemoved: 1, copiesAlreadyRemoved: 200, copiesRemaining: 0, copiesOutstanding: 0, complete: true });
-    expect(second.record.subjects.filter((s) => s.via === "copy")).toEqual([{ subjectType: "post", subjectId: "1200", via: "copy", outcome: "removed" }]);
+    const d = durable();
+    const named = [{ subjectType: "post", subjectId: "101" }];
+    const first = await run(d, named, { "post:101": ["u/1.jpg"] });
+    expect(first.record).toMatchObject({ copiesTruncated: true, copiesRemoved: 200, copiesRemaining: 1 });
+    expect(d.record(first.settle)).toEqual({ named: 0, copies: 1 });
+    const second = await run(d, named, { "post:101": ["u/1.jpg"] });
+    expect(second.record).toMatchObject({ copiesTruncated: false, copiesRemoved: 1, copiesRemaining: 0, workItems: 202 });
+    expect(second.record.subjects.filter((x) => x.via === "copy")).toEqual([{ subjectType: "post", subjectId: "1200", via: "copy", outcome: "removed" }]);
+    expect(d.record(second.settle)).toEqual({ named: 0, copies: 0 });
   });
 
   test("the lookup reads every page (more references than one page), never only the first", async () => {
     h.store.tables.media_storage_references = Array.from({ length: 650 }, (_, i) => ({ bucket: B, object_key: "u/2.jpg", source_table: "rora_posts", source_id: String(5000 + i), active: true }));
     h.store.tables.channel_hub_message_attachments = [];
-    const found = await find(named);
-    expect(found).toMatchObject({ alreadyRemoved: 0, remaining: 450, truncated: true, scanLimited: false });
-    expect(found.copies).toHaveLength(200);
+    const found = await copies.findIdenticalCopies([{ subjectType: "post", subjectId: "101" }], { objectsOf: objectsOf({ "post:101": ["u/1.jpg"] }) });
+    expect(found).toMatchObject({ alreadyRemoved: 0, scanLimited: false });
+    expect(found.copies).toHaveLength(650);
   });
 
-  test("the operator's hand-removal list: at most 200 known-shaped items, folded", () => {
+  test("the operator's lists: hand removals and withdrawals, bounded and shaped", () => {
     expect(copies.parseManualResolved(undefined)).toEqual([]);
     expect(copies.parseManualResolved([{ sourceTable: "verse_resources", sourceId: "r9" }, { sourceTable: "verse_resources", sourceId: "r9" }])).toEqual([{ sourceTable: "verse_resources", sourceId: "r9" }]);
     for (const bad of ["x", [{ sourceTable: "Bad Table", sourceId: "1" }], [{ sourceTable: "t", sourceId: "1 OR 1" }], Array.from({ length: 201 }, (_, i) => ({ sourceTable: "t", sourceId: String(i) }))]) {
       expect(() => copies.parseManualResolved(bad)).toThrow(expect.objectContaining({ code: "takedown_manual_invalid" }));
+    }
+    expect(copies.parseWithdrawals([{ itemKey: "post:102", reason: " not the image " }])).toEqual([{ itemKey: "post:102", reason: "not the image" }]);
+    for (const bad of ["x", [{ itemKey: "post:102" }], [{ itemKey: "post 102", reason: "r" }], [{ itemKey: "post:1", reason: "x".repeat(501) }]]) {
+      expect(() => copies.parseWithdrawals(bad)).toThrow(expect.objectContaining({ code: "takedown_withdrawal_invalid" }));
     }
   });
 });

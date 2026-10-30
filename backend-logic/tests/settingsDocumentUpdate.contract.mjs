@@ -109,7 +109,8 @@ check("no settings writer overwrites the document blind", () => {
     "backend-logic/roraArch/models/settingsModel.js",
     "backend-logic/roraArch/services/authOnboardingService.js",
   ]);
-  const roots = ["roraArch", "verseArch", "shareArch", "mediaArch", "moderationArch", "controlPlaneArch", "realtimeArch", "intelligenceArch", "shared"];
+  // Every *Arch directory (pushArch was missed until #1387 R1) and shared.
+  const roots = [...fs.readdirSync(path.join(ROOT, "backend-logic"), { withFileTypes: true }).filter((e) => e.isDirectory() && /Arch$/.test(e.name)).map((e) => e.name), "shared"];
   const offenders = [];
   const walk = (dir) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

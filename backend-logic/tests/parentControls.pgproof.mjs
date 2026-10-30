@@ -88,8 +88,9 @@ try {
   for (const fn of ["protective_age_v1", "protective_age_v2", "protective_settings_v1", "guard_age_settings_v1", "queue_learning_cleanup_v1", "save_main_settings_choices_v1"]) await admin.query(liveDef(fn));
   await admin.query(`CREATE TRIGGER age_privacy_settings BEFORE INSERT OR UPDATE ON public.rora_main_settings FOR EACH ROW EXECUTE FUNCTION public.guard_age_settings_v1();
     CREATE TRIGGER durable_learning_withdrawal AFTER INSERT OR UPDATE ON public.rora_main_settings FOR EACH ROW EXECUTE FUNCTION public.queue_learning_cleanup_v1();
-    GRANT EXECUTE ON FUNCTION public.save_main_settings_choices_v1(bigint, jsonb, timestamptz, text[]) TO service_role;`);
-  for (const [id, username, age] of [[1, "sweep_teen", 16], [2, "sweep_parent", 40], [3, "outsider", 30], [4, "sweep_teen_b", 17], [5, "sweep_parent_b", 45], [6, "sweep_teen_c", 16], [7, "sweep_parent_c", 50]]) {
+    REVOKE ALL ON FUNCTION public.save_main_settings_choices_v1(bigint, jsonb, timestamptz, text[]) FROM PUBLIC, anon, authenticated;
+    GRANT EXECUTE ON FUNCTION public.save_main_settings_choices_v1(bigint, jsonb, timestamptz, text[]) TO service_role;`);  // the live grants (catalog read: service_role only)
+  for (const [id, username, age] of [[1, "sweep_teen", 16], [2, "sweep_parent", 40], [3, "outsider", 30], [4, "sweep_teen_b", 17], [5, "sweep_parent_b", 45], [6, "sweep_teen_c", 16], [7, "sweep_parent_c", 50], [8, "sweep_teen_d", 17], [9, "sweep_parent_d", 41], [10, "sweep_adult_e", 33]]) {
     await admin.query(`INSERT INTO rora (id, username, name, email, birth_date) VALUES ($1, $2, $3, $4, $5)`, [id, username, `Sweep ${id}`, `${username}@example.test`, birthday(age)]);
     await admin.query(`INSERT INTO user_profiles (user_id, bio, profile_picture) VALUES ($1, '[sweep-test] bio', 'https://example.test/a.png')`, [id]);
   }
@@ -496,11 +497,52 @@ try {
     await endAs(1, id);
     gate.resetTimeLimitCache();
   });
+  await step("R1 first save (iMac #1387): a teen with NO settings row reads nothing; the parent's controls then create it (private); the teen's delayed first save with its null expectation is refused 40001 by the amended save function; after a re-read it saves the parent's value; a genuine first save still inserts; a second null-expectation save is refused", async () => {
+    assert.equal(await settingsOf(8), null, "fixture: no settings row");
+    const id = await fresh(8, "sweep_parent_d", 9);
+    const teenRead = await settingsOf(8); // the teen's save reads: no row
+    assert.equal(teenRead, null);
+    await write(9, id, 0, { "privacy.profileVisibility": "private" });
+    assert.equal((await settingsOf(8)).settings.privacy.profileVisibility, "private");
+    const stale = { privacy: { profileVisibility: "friends", showOnlineStatus: false } };
+    await assert.rejects(runtime.query(`SELECT * FROM save_main_settings_choices_v1(8, $1::jsonb, NULL, '{}')`, [stale]), (e) => e.code === "40001");
+    assert.equal((await settingsOf(8)).settings.privacy.profileVisibility, "private", "the parent's value stands");
+    const reread = await settingsOf(8);
+    const fixed = locksRead.imposeLocks({ ...reread.settings, privacy: { ...reread.settings.privacy, showOnlineStatus: false } }, await locksRead.settingsLocksFor(8, { db }));
+    await runtime.query(`SELECT * FROM save_main_settings_choices_v1(8, $1::jsonb, $2::timestamptz, '{}')`, [fixed, reread.updated_at]);
+    assert.deepEqual([(await settingsOf(8)).settings.privacy.profileVisibility, (await settingsOf(8)).settings.privacy.showOnlineStatus], ["private", false]);
+    // An adult's genuine first save inserts; a second save that also read no row is stale.
+    await runtime.query(`SELECT * FROM save_main_settings_choices_v1(10, '{"privacy": {"showOnlineStatus": false}}'::jsonb, NULL, '{}')`);
+    await assert.rejects(runtime.query(`SELECT * FROM save_main_settings_choices_v1(10, '{"privacy": {"showOnlineStatus": true}}'::jsonb, NULL, '{}')`), (e) => e.code === "40001");
+    assert.equal((await settingsOf(10)).settings.privacy.showOnlineStatus, false);
+    assert.match((await admin.query(`SELECT pg_get_functiondef('public.save_main_settings_choices_v1(bigint, jsonb, timestamptz, text[])'::regprocedure) d`)).rows[0].d, /#1387 R1/);
+    for (const [role, can] of [["service_role", true], ["anon", false], ["authenticated", false]]) {
+      assert.equal((await admin.query(`SELECT has_function_privilege($1, 'public.save_main_settings_choices_v1(bigint, jsonb, timestamptz, text[])', 'EXECUTE') h`, [role])).rows[0].h, can, role);
+    }
+    await endAs(8, id);
+  });
+  await step("R2 outcome (iMac #1387): a failure AFTER the controls transaction committed (the response's settings read) answers 503, yet the change and its record are committed: the status read answers the recorded 200, and a same-key retry answers it without a second change", async () => {
+    const id = await fresh(1, "sweep_parent", 2);
+    const key = op();
+    let reads = 0;
+    const lateFail = { ...db, from(table) { if (table === "rora_main_settings" && ++reads === 1) { const q = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: null, error: { code: "08006", message: "fixture outage" } }) }; return q; } return db.from(table); } };
+    await rejects(ctl.writeControls(req(2, { key, params: { linkId: id }, body: { revision: 0, confirm: true, controls: { "privacy.profileVisibility": "private" } } }), { db: lateFail, notify }), "parent_link_unavailable", 503);
+    assert.equal((await settingsOf(1)).settings.privacy.profileVisibility, "private", "committed despite the 503");
+    const status = await link.readOperation({ userId: 2, operationId: key }, { db });
+    assert.deepEqual([status.status, status.result.controls.revision], [200, 1]);
+    const again = await ctl.writeControls(req(2, { key, params: { linkId: id }, body: { revision: 0, confirm: true, controls: { "privacy.profileVisibility": "private" } } }), { db, notify });
+    assert.deepEqual([again.status, again.body.controls.revision, await eventsFor(key)], [200, 1, 1]);
+    await endAs(1, id);
+    await admin.query(`UPDATE rora_main_settings SET settings = jsonb_set(settings, '{privacy,profileVisibility}', '"friends"') WHERE user_id = 1`);
+  });
   await step("retention and rollback: usage older than 30 days is deleted by the retention function; rollback 13 then drops its trigger, functions and tables and leaves 12", async () => {
     await runtime.query(`SELECT parent_link_usage_retention_v1()`);
     await admin.query(R13);
     assert.equal((await admin.query(`SELECT to_regclass('public.parent_link_controls') c, to_regclass('public.account_usage_days') d, to_regclass('public.parent_links') l`)).rows[0].l, "parent_links");
     assert.equal((await admin.query(`SELECT count(*)::int n FROM pg_trigger WHERE tgname IN ('parent_link_closed_cleanup', 'parent_link_purged_cleanup')`)).rows[0].n, 0);
+    // The settings save returns to its reviewed live text (#1387 R1 rollback); grants kept.
+    assert.equal((await admin.query(`SELECT md5(replace(pg_get_functiondef('public.save_main_settings_choices_v1(bigint, jsonb, timestamptz, text[])'::regprocedure), chr(13), '')) m`)).rows[0].m, "f4f6a57fe07e9f20b8e0bfd521b455f0");
+    assert.equal((await admin.query(`SELECT has_function_privilege('service_role', 'public.save_main_settings_choices_v1(bigint, jsonb, timestamptz, text[])', 'EXECUTE') h`)).rows[0].h, true);
   });
 } finally {
   for (const c of [admin, runtime, runtime2, holder]) await c.end().catch(() => {});
