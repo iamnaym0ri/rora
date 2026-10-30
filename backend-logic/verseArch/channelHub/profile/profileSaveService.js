@@ -277,7 +277,9 @@ export async function saveChannelHubMemberProfile(
     if (verdict) {
       return fail(verdict.status, verdict.body.error, {
         errorCode: verdict.body.code,
-        textScreening: { surface: verdict.body.surface, ...(verdict.body.guidelinesPath ? { guidelinesPath: verdict.body.guidelinesPath } : {}) },
+        // A refuse-only surface (android #1326): hold-tier text is refused here, never held.
+        textScreening: { surface: verdict.body.surface, ...(verdict.body.guidelinesPath ? { guidelinesPath: verdict.body.guidelinesPath } : {}),
+          ...(verdict.decision === "hold" ? { reason: "hold_refuse_only_surface" } : {}) },
       });
     }
 

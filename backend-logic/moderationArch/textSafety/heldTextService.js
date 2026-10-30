@@ -106,6 +106,10 @@ export const HELD_ROUTES = Object.freeze({
   // The Reader profile save keeps its text fields only (clears included): an
   // avatar change is never held, so a later release can never put back an
   // older avatar (it is reported in notApplied, as the Main profile images are).
+  // The Reader curator profile (android #1326): screened before the write, refuse-only. Its
+  // durable owner is the Verse owner's curator identity, which no held release replays.
+  "verse_profile PATCH /:id/reader/curator/me": { target: (r) => ({ type: "verse_curator", id: ID(p_(r).id) }), context: (r) => compact({ verseId: ID(p_(r).id) }),
+    holdable: () => "hold_refuse_only_surface" },
   "verse_profile PATCH /:id/reader/profiles/me": { target: (r) => ({ type: "verse_profile", id: ID(p_(r).id) }), context: (r) => compact({ verseId: ID(p_(r).id) }),
     stored: (body) => keep(body, ["displayName", "bio", "links"]) },
   "showcase_comment POST /:id/showcase/works/:workId/discussion": workCreate("showcase_work"),

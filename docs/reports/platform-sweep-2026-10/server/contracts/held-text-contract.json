@@ -1,7 +1,7 @@
 {
   "contract": "PS-SAFE-API-011 held text (hold tier): the shape the clients build against. Owner Part 4 (29 Oct): slurs and threats are refused, borderline text is held; coordinator decision (29 Oct): build the hold path now. Server: phase3-round2.md section 17.1.",
-  "version": "held-text-2026-10-30.6",
-  "status": "IMPLEMENTED on source (server-source; phase3-round2.md sections 26, 28-32): submit, the sender's reads, status-first retries in the operation's own namespace, the moderator's decision, release as the original write, refusal, the sender's notice, the 14-day expiry and the 1-year retention. Version .5 (the iMac's reviews #1289 on cdfc2419 and #1293 on f8835044, R1-R4; android #1291): a release outcome is typed (a 503 outcome_unknown is in doubt, never 'nothing written'); an attempt that may have written is reconciled from the write's durable receipt or the operation's tombstone fence before any replay or final refusal, and never replayed without a receipt (it closes 'unresolved'); ONE cancellation outcome across receipt, fence and held record (a committed fence answer is committed); the exact operation lookup GET /rora/main/held-text/operation?scope=&operationId= (any state); context filters and cursor pagination on GET /rora/main/held-text; the same field receipt (heldFields/notApplied, deliberate clears included) in every answer; the place (target and context) kept with the decision record and named in every notice. Version .6 (the iMac's review #1301 on de0dae8a, R2/R3): every terminal outcome of a keyed held write (first release, moderator refusal, expiry, cancellation) is decided by the DATABASE against the sender's own write of the same operation, under one lock per operation (migration 11's write fence): a receipt committed before or while the decision waits makes it released / operation_committed (no notice); once recorded as not written (refused, release_failed, expired, cancelled), every later write of that operation is refused by the database (RMS11 operation_decided). A first release reads the durable record before any write, exactly as a takeover does. A superseded copy reads COMMITTED on every path (state released, reason operation_committed, committed: true); every answer and item carries committed (true / false / null). See terminalOutcomes. Version .4 added android's #1275/#1281 answers; .3 the iMac's H1-H4. Backed by public.held_texts (migration 11, amended again before any application).",
+  "version": "held-text-2026-10-30.7",
+  "status": "IMPLEMENTED on source (server-source; phase3-round2.md sections 26, 28-32): submit, the sender's reads, status-first retries in the operation's own namespace, the moderator's decision, release as the original write, refusal, the sender's notice, the 14-day expiry and the 1-year retention. Version .5 (the iMac's reviews #1289 on cdfc2419 and #1293 on f8835044, R1-R4; android #1291): a release outcome is typed (a 503 outcome_unknown is in doubt, never 'nothing written'); an attempt that may have written is reconciled from the write's durable receipt or the operation's tombstone fence before any replay or final refusal, and never replayed without a receipt (it closes 'unresolved'); ONE cancellation outcome across receipt, fence and held record (a committed fence answer is committed); the exact operation lookup GET /rora/main/held-text/operation?scope=&operationId= (any state); context filters and cursor pagination on GET /rora/main/held-text; the same field receipt (heldFields/notApplied, deliberate clears included) in every answer; the place (target and context) kept with the decision record and named in every notice. Version .7 (android #1326): the Reader curator profile is screened before its write, and the curator and Channel Hub member profiles are refuse-only (refuseOnlySurfaces, reason hold_refuse_only_surface). Version .6 (the iMac's review #1301 on de0dae8a, R2/R3): every terminal outcome of a keyed held write (first release, moderator refusal, expiry, cancellation) is decided by the DATABASE against the sender's own write of the same operation, under one lock per operation (migration 11's write fence): a receipt committed before or while the decision waits makes it released / operation_committed (no notice); once recorded as not written (refused, release_failed, expired, cancelled), every later write of that operation is refused by the database (RMS11 operation_decided). A first release reads the durable record before any write, exactly as a takeover does. A superseded copy reads COMMITTED on every path (state released, reason operation_committed, committed: true); every answer and item carries committed (true / false / null). See terminalOutcomes. Version .4 added android's #1275/#1281 answers; .3 the iMac's H1-H4. Backed by public.held_texts (migration 11, amended again before any application).",
   "tiers": {
     "refuse": "slurs at dsojevic severity 3-4 and the curated per-language slur and threat entries, plus the canary zqxv-canary-refuse: 422 content_refused (text-screening-fixtures.json, unchanged).",
     "hold": "ambiguous or reclaimed identity terms (dsojevic severity 1-2, or entries flagged ambiguous), plus the canary zqxv-canary-hold: 202 content_held (below)."
@@ -221,7 +221,8 @@
       "hold_with_attachments": "any media: an uploaded file, staged attachments (send-staged, the staged Look Into operation), message attachments, a GIF, a media URL, Channel Hub attachments.",
       "hold_full_replace": "PUT /verses/settings (a full replacement cannot be deferred).",
       "hold_with_other_changes": "PATCH /verses/settings that changes anything other than profile displayName, username, bio or links.",
-      "hold_route_unmapped": "a gated route without a held mapping (none today; proved by test)."
+      "hold_route_unmapped": "a gated route without a held mapping (none today; proved by test).",
+      "hold_refuse_only_surface": "a refuse-only surface: hold-tier text is refused (422 content_refused with this reason), never held, so the surface has no held operation and no held namespace. The Reader curator profile (PATCH /verses/:id/reader/curator/me) and the Channel Hub member profile (PATCH /verses/:verseId/channel-hub/profile/me; its answer carries textScreening.reason)."
     },
     "profileSave": "POST /rora/main/updateProfile holds only the bio (the form's image URL fields are not part of the held write, so a release never restores older images); a save carrying an uploaded image is refused with hold_with_attachments."
   },
@@ -328,38 +329,39 @@
   "operationScopes": {
     "rule": "every gated route binds a held write to one operation namespace. A route with a receipt uses the receipt's namespace; otherwise 'route:<surface> <METHOD> <route path>' with the Idempotency-Key header as the id. An unkeyed request has no operation (operation.id null) and can be found only by heldId or by target/context listing.",
     "table": {
-      "main_profile POST /rora/main/updateProfile": "route:main_profile POST /updateProfile",
-      "main_comment POST /rora/main/content/:postId/interaction": "client_operation:main_comment",
       "main_comment PATCH /rora/main/content/:postId/interactions/:commentId": "client_operation:main_comment_edit",
-      "main_comment POST /rora/main/posts/:postId/interaction": "client_operation:main_comment",
-      "main_comment PATCH /rora/main/posts/:postId/interactions/:commentId": "client_operation:main_comment_edit",
-      "main_comment POST /rora/main/feed/posts/:postId/interaction": "client_operation:main_comment",
       "main_comment PATCH /rora/main/feed/posts/:postId/interactions/:commentId": "client_operation:main_comment_edit",
-      "verse_card_comment POST /rora/main/profile/verses/:verseId/comments": "client_operation:profile_verse_comment",
-      "verse_card_comment PATCH /rora/main/profile/verses/:verseId/comments/:commentId": "client_operation:profile_verse_comment_edit",
-      "verse_card_comment POST /rora/main/verses/:verseId/comments": "client_operation:profile_verse_comment",
-      "verse_card_comment PATCH /rora/main/verses/:verseId/comments/:commentId": "client_operation:profile_verse_comment_edit",
-      "main_dm POST /rora/main/messages/send-staged": "client_operation:main_message",
-      "main_dm POST /rora/main/messages/send": "client_operation:main_message",
+      "main_comment PATCH /rora/main/posts/:postId/interactions/:commentId": "client_operation:main_comment_edit",
+      "main_comment POST /rora/main/content/:postId/interaction": "client_operation:main_comment",
+      "main_comment POST /rora/main/feed/posts/:postId/interaction": "client_operation:main_comment",
+      "main_comment POST /rora/main/posts/:postId/interaction": "client_operation:main_comment",
       "main_dm PATCH /rora/main/messages/:messageId": "route:main_dm PATCH /messages/:messageId",
+      "main_dm POST /rora/main/messages/send": "client_operation:main_message",
+      "main_dm POST /rora/main/messages/send-staged": "client_operation:main_message",
+      "main_profile POST /rora/main/updateProfile": "route:main_profile POST /updateProfile",
+      "reader_comment PATCH /verses/:id/reader/works/:workId/discussion/:commentId": "route:reader_comment PATCH /:id/reader/works/:workId/discussion/:commentId",
+      "reader_comment POST /verses/:id/reader/works/:workId/discussion": "client_operation:main_comment",
+      "showcase_comment PATCH /verses/:id/showcase/works/:workId/discussion/:commentId": "route:showcase_comment PATCH /:id/showcase/works/:workId/discussion/:commentId",
+      "showcase_comment POST /verses/:id/showcase/works/:workId/discussion": "client_operation:main_comment",
+      "verse_card_comment PATCH /rora/main/profile/verses/:verseId/comments/:commentId": "client_operation:profile_verse_comment_edit",
+      "verse_card_comment PATCH /rora/main/verses/:verseId/comments/:commentId": "client_operation:profile_verse_comment_edit",
+      "verse_card_comment POST /rora/main/profile/verses/:verseId/comments": "client_operation:profile_verse_comment",
+      "verse_card_comment POST /rora/main/verses/:verseId/comments": "client_operation:profile_verse_comment",
+      "verse_chat PATCH /verses/chat/messages/:messageId": "route:verse_chat PATCH /chat/messages/:messageId",
+      "verse_chat POST /verses/:id/channel-hub/messages/send": "channel_hub:<verseId>",
+      "verse_chat POST /verses/chat/send": "route:verse_chat POST /chat/send",
+      "verse_comment PATCH /verses/posts/:postId/comments/:commentId": "route:verse_comment PATCH /posts/:postId/comments/:commentId",
+      "verse_comment POST /verses/posts/:postId/comments": "route:verse_comment POST /posts/:postId/comments",
+      "verse_dm PATCH /verses/dm/messages/:messageId": "route:verse_dm PATCH /dm/messages/:messageId",
       "verse_dm POST /rora/main/messages/look-into/operations/:operationId/send": "verse_dm_operation",
       "verse_dm POST /rora/main/messages/look-into/send": "route:verse_dm POST /messages/look-into/send",
       "verse_dm POST /rora/main/messages/verse-reply": "route:verse_dm POST /messages/verse-reply",
-      "reader_comment POST /verses/:id/reader/works/:workId/discussion": "client_operation:main_comment",
-      "reader_comment PATCH /verses/:id/reader/works/:workId/discussion/:commentId": "route:reader_comment PATCH /:id/reader/works/:workId/discussion/:commentId",
-      "verse_profile PATCH /verses/:id/reader/profiles/me": "route:verse_profile PATCH /:id/reader/profiles/me",
-      "showcase_comment POST /verses/:id/showcase/works/:workId/discussion": "client_operation:main_comment",
-      "showcase_comment PATCH /verses/:id/showcase/works/:workId/discussion/:commentId": "route:showcase_comment PATCH /:id/showcase/works/:workId/discussion/:commentId",
-      "verse_chat POST /verses/:id/channel-hub/messages/send": "channel_hub:<verseId>",
       "verse_dm POST /verses/dm/message": "route:verse_dm POST /dm/message",
-      "verse_dm PATCH /verses/dm/messages/:messageId": "route:verse_dm PATCH /dm/messages/:messageId",
-      "verse_chat POST /verses/chat/send": "route:verse_chat POST /chat/send",
-      "verse_chat PATCH /verses/chat/messages/:messageId": "route:verse_chat PATCH /chat/messages/:messageId",
-      "verse_comment POST /verses/posts/:postId/comments": "route:verse_comment POST /posts/:postId/comments",
-      "verse_comment PATCH /verses/posts/:postId/comments/:commentId": "route:verse_comment PATCH /posts/:postId/comments/:commentId",
+      "verse_profile PATCH /verses/:id/reader/curator/me": "route:verse_profile PATCH /:id/reader/curator/me",
+      "verse_profile PATCH /verses/:id/reader/profiles/me": "route:verse_profile PATCH /:id/reader/profiles/me",
       "verse_profile PATCH /verses/settings": "route:verse_profile PATCH /settings",
-      "verse_profile PUT /verses/settings": "route:verse_profile PUT /settings",
-      "verse_profile POST /verses/settings/path": "route:verse_profile POST /settings/path"
+      "verse_profile POST /verses/settings/path": "route:verse_profile POST /settings/path",
+      "verse_profile PUT /verses/settings": "route:verse_profile PUT /settings"
     },
     "durability": {
       "fenced (main_message, main_comment: Main DMs and send-staged, Main comments, native Reader/Showcase discussion creates)": "a receipt written in the same transaction as the write, and the tombstone fence (cancel_client_operation_v1) that answers committed or makes the operation impossible to write",
@@ -387,5 +389,34 @@
       "stuck release at expiry": "receipt namespace: through the fence (release_failed or released); otherwise unresolved"
     },
     "order": "commit before the decision → committed; commit while the decision waits for the lock → committed; decision first → the later write is refused (RMS11) and rolls back."
+  },
+  "refuseOnlySurfaces": {
+    "why": "android #1326: these two profile saves had no held-operation contract. Decision: they are refuse-only, so no client invents a namespace. Both are screened before anything is written and fail closed (503 text_screening_unavailable) when the screen is unavailable.",
+    "PATCH /verses/:id/reader/curator/me": {
+      "screened": [
+        "displayName",
+        "bio",
+        "links[].label",
+        "links[].url"
+      ],
+      "refused": "422 {ok:false, code:'content_refused', surface:'verse_profile', error, guidelinesPath} (refuse tier); the same with reason:'hold_refuse_only_surface' (hold tier)",
+      "unavailable": "503 {ok:false, code:'text_screening_unavailable', surface:'verse_profile'}",
+      "nothingWritten": true,
+      "operation": "none: an unkeyed profile save, as before"
+    },
+    "PATCH /verses/:verseId/channel-hub/profile/me": {
+      "screened": [
+        "identity.displayName",
+        "content.bio",
+        "content.music.note",
+        "content.music.favoriteArtists[]",
+        "content.music.favoriteGenres[]"
+      ],
+      "refused": "422 with errorCode 'content_refused' and textScreening {surface:'verse_profile', guidelinesPath, reason:'hold_refuse_only_surface' when hold-tier} (the Channel Hub profile answer envelope, unchanged)",
+      "unavailable": "503 text_screening_unavailable (as before)",
+      "nothingWritten": true,
+      "operation": "the save's own Idempotency-Key receipt, unchanged: a retained key is answered by the database authority, unscreened (replay)"
+    },
+    "client": "show the refusal with the guidelines link and keep the draft; never treat a 202 from these routes as possible (they never hold)."
   }
 }

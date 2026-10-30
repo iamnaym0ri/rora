@@ -255,7 +255,10 @@ router.put("/:id/reader/curator/favourites", requireAuth, rateLimit("reader-writ
 // any actor who is not the exact Verse owner. This authority is deliberately
 // separate from "Edit archive identity": archive display identity and curator
 // profile content have different durable owners.
-router.patch("/:id/reader/curator/me", requireAuth, rateLimit("reader-write", 60, 10), async (req, res) => {
+// PS-SAFE-API-011 (android #1326): the curator's name, bio and each link's label
+// and URL are screened BEFORE the write (fail closed on an outage). A refuse-only
+// surface: hold-tier text is refused, never held (heldTextService HELD_ROUTES).
+router.patch("/:id/reader/curator/me", requireAuth, rateLimit("reader-write", 60, 10), screenTextBeforeWrite("verse_profile", ["displayName", "bio", "links"]), async (req, res) => {
   try {
     const result = await updateReaderCuratorProfile({
       verseId: req.params.id,

@@ -1830,3 +1830,28 @@ Published as **server-work** (task `server-fix-continue`, exec `server-mvv6jgjr-
 | Bindings | No bound file changed (tests, a test helper and the vitest config only). |
 
 **Result:** every backend test runner is green, with no known red or flaky test, ahead of the Round 3 release-source (#1309, #217).
+
+## 37. PS-SAFE-API-011 follow-up from android #1326: the Reader curator profile screened before its write; two refuse-only profile surfaces (held-text contract `.7`)
+
+Published as **server-work** (task `server-fix-continue`, exec `server-mvv74lsy-3uqp2`, input #1328 `03cd2ccd`; android's `profile-screening-followup.json` at `c668d287`, coordinator directive).
+
+| Request | Correction (implemented) |
+|---|---|
+| (1) **The Reader curator profile write had no pre-write gate.** `readerRoutes.js` curator PATCH → `updateReaderCuratorProfile` → `verseModel` wrote, then fire-and-forget moderation ran. | `PATCH /verses/:id/reader/curator/me` now runs `screenTextBeforeWrite("verse_profile", ["displayName", "bio", "links"])` **before** the handler: the name, the bio, and each link's label and URL. It fails closed: an unusable screen → 503 `text_screening_unavailable`. Refused → 422 `content_refused`. The service is never called. |
+| (2) **Curator and Channel Hub member profile: no held-operation contract.** | **Decision: both are refuse-only**, so no client invents a namespace. Hold-tier text is refused, never held, with reason `hold_refuse_only_surface`:<br>- the curator route's `HELD_ROUTES` entry (target `verse_curator:<verseId>`, context `verseId`) is never holdable;<br>- the Channel Hub save (already screened before its write inside `profileSaveService`) now names the same reason in its `textScreening` for a hold-tier verdict.<br>Contract `.7`: `refuseOnlySurfaces` gives both routes their screened fields, refusal and outage answers, "nothing written", and operation identity (the curator save: none, unkeyed as before; Channel Hub: its own receipt, unchanged). `notHeld.reasons` gains `hold_refuse_only_surface`, and the `operationScopes` table gains the curator route, pinned against the real routers. |
+
+### 37.1 Proof
+
+| Evidence | Result |
+|---|---|
+| `npx vitest run tests/curatorProfileScreening.test.mjs` (the REAL reader router; the curator service a spy) | **7/7.** The refuse canary in the name, bio, link label and link URL → 422 and **0** service calls; the hold canary → 422 `hold_refuse_only_surface`, 0 calls; an unusable screen → 503, 0 calls; ordinary text → 200, one call with the exact patch. |
+| Negative control (`evidence/r2-1326-negative-control-03cd2ccd.txt`) | The same file on exact `03cd2ccd`: **6 fail, 1 pass** (only the ordinary save). |
+| `node tests/channelHubProfileSave.mjs` | **33/33**, with a new check: hold-tier text → 422 with `reason: hold_refuse_only_surface`, nothing written. The earlier refuse, outage, replay and authority checks carry. |
+| `npx vitest run tests/heldTextRoutes.test.mjs` | **8/8.** The route table covers every gated route (now including the curator route), and the contract's `operationScopes` equals the real namespaces. |
+| Whole vitest suite (after the last edit) | **3463/3463, 0 failed files** (717 files). |
+| Bindings | No bound file changed (`readerRoutes.js`, `heldTextService.js` and `profileSaveService.js` are not in `release.json`). |
+
+### 37.2 Limits
+
+- The curator save stays unkeyed, as before. A lost answer of a refused or allowed save is recovered by reading the profile; no operation lookup applies.
+- No phone, production, build or install action. MAIN UI TOUCHED: none.
