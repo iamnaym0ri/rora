@@ -87,9 +87,9 @@ function api() {
         const cancel = url.match(/\/rora\/main\/actions\/[^/]+\/([^/]+)\/cancel$/);
         if (cancel) {
           cancels.push(cancel[1]);
-          if (stored.has(cancel[1])) return { data: { state: "committed", committed: true, result: { payload: stored.get(cancel[1]) } } };
+          if (stored.has(cancel[1])) return { status: 200, data: { state: "committed", committed: true, result: { payload: stored.get(cancel[1]) } } };
           tombstones.add(cancel[1]);
-          return { data: { state: "cancelled" } };
+          return { status: 200, data: { state: "cancelled" } };
         }
         const key = headers["Idempotency-Key"];
         if (tombstones.has(key)) throw answered(409, { code: "operation_cancelled", definite: true, operation: { state: "cancelled" } });

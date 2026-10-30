@@ -4,6 +4,7 @@ import { ACTION_MAX_AGE, ACTION_MAX_ATTEMPTS } from '../../platform/reliableActi
 // exact-body, same-operation-ID retry; this must never mint an alternate send.
 export function commentDeliveryState(row, { canSend = true, now = Date.now() } = {}) {
   if (!row) return null;
+  if (row.failureCode === 'held_text_outcome_unknown') return { retry: false, recover: true, label: 'Delivery could not be confirmed. Check the discussion before sending again.' };
   if (row.noReceipt) return { retry: false, recover: row.state === 'confirmed', label: row.state === 'confirmed'
     ? 'Submission received. Its outcome is being restored.' : row.state === 'failed'
       ? row.message || 'This submission was refused. Your draft is kept.'

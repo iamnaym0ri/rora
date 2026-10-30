@@ -55,6 +55,7 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
     }
     if (!row || row.v !== 1) throw problem('No compatible saved submission was found.', 'operation_format');
     if (row.stopped && !checkOnly) throw problem('Further attempts were cancelled on this device. The original outcome can still be checked.', 'operation_stopped');
+    if (row.failureCode === 'held_text_outcome_unknown' && !checkOnly) throw problem('Delivery could not be confirmed. Check the conversation before sending again.', 'held_text_outcome_unknown');
     if (row.removal || row.state === 'remove_pending') throw problem('Removal is pending. Finish removing this saved submission before sending anything under it.', 'operation_removal_pending');
     const controller = new AbortController();
     flights.set(flightKey, controller);
@@ -128,11 +129,13 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
         // receipt check serializes against the commit (media-safety contract).
         const serverDefinite = error?.response?.data?.definite === true
           && (error?.response?.data?.operation?.state === 'not_committed' || error?.response?.data?.code === 'operation_cancelled');
-        const definite = serverDefinite || (allowFirstRefusal && firstPost
-          && (DEFINITE_REFUSALS.includes(error?.response?.status) || Boolean(textScreeningOutcome(error))));
+        const heldUncertain = error?.response?.data?.code === 'held_text_outcome_unknown' || error?.response?.data?.reason === 'operation_committed';
+        const definite = !heldUncertain && (serverDefinite || (allowFirstRefusal && firstPost
+          && (DEFINITE_REFUSALS.includes(error?.response?.status) || Boolean(textScreeningOutcome(error)))));
         const message = committed ? 'This submission committed, but its content is no longer accessible.'
           : error?.code === 'attachment_reselect' ? error.message
           : definite ? (error?.response?.data?.message || error?.response?.data?.error || 'The server refused this submission. Your draft is preserved.')
+          : heldUncertain ? 'Delivery could not be confirmed. Check the conversation before sending again.'
           : 'The outcome is unknown. Check or retry this saved submission; a new send could duplicate it.';
         save(account, scope, { ...row, state: committed ? 'confirmed' : definite ? 'failed' : 'unknown', message,
           failureStatus: Number(error?.response?.status || 0), failureCode: error?.response?.data?.code || error?.code || '', committedUnavailable: committed }, version);
@@ -185,13 +188,15 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
         try {
           const response = await http.post(`/rora/main/actions/${row.kind}/${row.id}/cancel`, {});
           if (!current(account, version)) throw problem('The active account changed.', 'account_changed');
-          outcome = response?.data?.state === 'committed' ? 'committed' : 'cancelled';
+          if (response?.status !== 200 || !['committed', 'cancelled'].includes(response?.data?.state)
+            || response.data.operationId != null && response.data.operationId !== row.id) throw problem('The cancellation outcome is unconfirmed.', 'held_text_outcome_unknown');
+          outcome = response.data.state;
           result = response?.data?.result;
         } catch (error) {
           if (!current(account, version)) throw error;
           // A lost lookup cannot undo an already established acceptance.
           if (removing.removal === 'committed') throw error;
-          outcome = error?.response?.status === 404 && error?.response?.data?.code !== 'operation_not_found' ? 'discarded' : 'unknown';
+          outcome = error?.response?.status === 404 && error?.response?.data?.code === 'operation_cancelled' ? 'cancelled' : 'unknown';
         }
         removing = { ...removing, removal: outcome, state: outcome === 'committed' ? 'confirmed' : 'remove_pending',
           message: outcome === 'committed' ? 'Rora already received this submission. Local cleanup is pending.'

@@ -100,9 +100,13 @@ export async function operationTombstoned(operation, db = supabase) {
 /**
  * Cancel an operation: `{state:'cancelled'}` or `{state:'committed', resultId}`.
  * Throws `operation_cancel_unavailable` when the database cannot cancel.
+ * `reason` (optional) is recorded on the tombstone; the client's cancel keeps
+ * the function's default ('client_cancelled').
  */
-export async function cancelOperation({ userId, kind, id }, db = supabase) {
-  const { data, error } = await db.rpc('cancel_client_operation_v1', { p_user: Number(userId), p_kind: kind, p_operation: id });
+export async function cancelOperation({ userId, kind, id, reason = null }, db = supabase) {
+  const args = { p_user: Number(userId), p_kind: kind, p_operation: id };
+  if (reason) args.p_reason = String(reason).slice(0, 80);
+  const { data, error } = await db.rpc('cancel_client_operation_v1', args);
   if (error) {
     throw Object.assign(new Error('operation_cancel_unavailable'), {
       code: 'operation_cancel_unavailable', status: 503, schemaMissing: missingSchema(error), cause: error,

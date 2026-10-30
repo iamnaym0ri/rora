@@ -13,7 +13,7 @@ import {discordScopes,mayShowDiscordImport} from "./contracts/discordImport.js";
 import { assertSignupEligibility, screenSignupBirthday } from "./services/signupEligibilityService.js";
 import { COUNTRY_NOT_AVAILABLE, countryGateDecision } from "./contracts/signupRegions.js";
 import { versionPolicyProbe } from "./contracts/appVersion.js";
-import { heldTextReadHandler, heldTextItemHandler, heldTextWithdrawHandler } from "../moderationArch/textSafety/heldTextService.js";
+import { heldTextReadHandler, heldTextItemHandler, heldTextWithdrawHandler, heldTextOperationHandler } from "../moderationArch/textSafety/heldTextService.js";
 import { confirmSignInRegion } from "./services/regionGateService.js";
 import express from "express";
 import { upload, uploadProfileImages, uploadGroupAvatar } from "../middlewares/multer.js";
@@ -1489,6 +1489,8 @@ router.get("/legal/catalog", legalConsent.getPublicLegalCatalog);
 
 // PS-SAFE-API-011 hold tier: the caller's OWN held texts (contract held-text-contract.json, "read").
 router.get("/held-text", requireAuth, rateLimit("held-text-read", 60, 60), heldTextReadHandler);
+// The exact lookup by operation (scope + id) when the first answer was lost; before /:heldId.
+router.get("/held-text/operation", requireAuth, rateLimit("held-text-read", 60, 60), heldTextOperationHandler);
 router.get("/held-text/:heldId", requireAuth, rateLimit("held-text-read", 60, 60), heldTextItemHandler);
 router.post("/held-text/:heldId/withdraw", requireAuth, rateLimit("held-text-withdraw", 60, 30), heldTextWithdrawHandler);
 router.get("/legal/consent-status", requireAuth, legalConsent.getConsentStatus);

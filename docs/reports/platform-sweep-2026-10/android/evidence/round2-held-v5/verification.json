@@ -1,0 +1,131 @@
+{
+  "base": "e1a114d9bac77bbc926010eb903ede6406a18533",
+  "mergedServer": "de0dae8a0e5e246c455c953cc41ed3e87edc679c",
+  "contract": {
+    "version": "held-text-2026-10-30.5",
+    "sha256": "e3ebce18813c8847b039a5ad51c03d49e13d71ff3ebc175b8b79bec6a67f0fb3",
+    "status": "source/fixture only; #1301 R2 findings remain"
+  },
+  "sourceHashes": {
+    "rora-frontend/src/components/discussion/CommentDelivery.jsx": "07b7ed298384d487cee1f528b4c8b8cce80b388874f951a9c3ebcc0f10090750",
+    "rora-frontend/src/components/discussion/HeldComments.jsx": "c39f70987be15646d9b88d253bf1a431d9d4910ba6ca69259056328a5cdb2ec2",
+    "rora-frontend/src/components/discussion/NativeWorkDiscussion.jsx": "f5f617c29751c53c62dd0514bbaf9c31ad7d786bcb02d04a1a4d2439b80e2cfc",
+    "rora-frontend/src/components/discussion/useCommentController.js": "eedc980c6b0b5e720e2ecc02dc923ab9cbc7c7ad0d8efac2bb1f2b04cf953c2f",
+    "rora-frontend/src/main/components/ProfileSaveReview.jsx": "4148e4c0d1c99c18a4d704ae0a41f97d92a9d0a58f1027bf5daa09b45aa69540",
+    "rora-frontend/src/main/contracts/failedSendsPersist.test.mjs": "b9b75f63dbd2160a662939a226b99741a6e29ecdb0df7b99fe4f8afd3733e2f0",
+    "rora-frontend/src/main/feed/MainCommentsSheet.jsx": "9cb16cb77503d1d1bf029a9e2f25f9a7f34691acad4625e1a8780dc74422b519",
+    "rora-frontend/src/main/feed/commentDelivery.js": "7a13f72d66c6e2c6c2a83c5658b91ff1af90323eb6cb490039515f7e49cfa2a5",
+    "rora-frontend/src/main/messages/MessagesSection.jsx": "a030202f3172b37cff1e4d86adbaeb24f5fc073d6c8fb3d1ad4a736d7ba93e8d",
+    "rora-frontend/src/main/messages/components/HeldMessages.jsx": "93666f82616617a3d9b2cbd06c5db6908c9abf96721e1974c4400d6346b95706",
+    "rora-frontend/src/main/messages/lib/heldMainMessage.js": "d6a4865960eaa01cc72e044a13a9bea8f90a7665ef683b88d61cde0d52f26600",
+    "rora-frontend/src/main/messages/lib/heldMainMessage.test.mjs": "cd93d96688ee3a6c78b03a435a7c615d7b4b815bc24863aa06a6c552f97111bd",
+    "rora-frontend/src/platform/heldText.js": "9c78d99c4266fdfecae40490fbc17dd4c912180db7dbc4e4f90888c686b929f8",
+    "rora-frontend/src/platform/heldTextV5.test.mjs": "3035f5021b42004bacad90628cf080ec77b78954357945b79acab7db83fdaae2",
+    "rora-frontend/src/platform/profileHeldSave.js": "515baa3480c5d8ffbffdefdae7f3446b0229d25755ad9e0c9afe54d417702394",
+    "rora-frontend/src/platform/profileHeldSave.test.mjs": "a01c3e4bb43c92cedff2626996fa24eabe3447a9f7b6ecde8adbb5a5c5a66d1f",
+    "rora-frontend/src/platform/reliableActions.js": "038a3115585ef306ce73e71b249f95d6d09f6d963feb8bad1a0fc32217f1aceb",
+    "rora-frontend/src/platform/reliableSendPolicy.js": "b5264a14b94d4f8e6a7c4ae5c1146eaa49c973f2d2e6ef68875c4a4f647eb438",
+    "rora-frontend/src/platform/textScreeningOutcome.js": "eb1380c54e4de65c845e83c971bb40b0cec186dcd9396059051ee9a0ce76c1ae",
+    "rora-frontend/src/platform/useHeldText.js": "6b6a60d9d79b2281a317d639abd5f5ddb2bfe5c56eb3e9b3591330d45bf2f3d2",
+    "rora-frontend/src/platform/verseHeldMessages.js": "397b5c740462e371f9a514736fbed8a661745049f085a106d0ce8b236acae976",
+    "rora-frontend/tests/fixtures/platform-sweep-held-chatblock.jsx": "4c66e9e9e3ecf32e05c588031233d494bac67c881c8eafb05d5cddd058641d8d",
+    "rora-frontend/tests/fixtures/platform-sweep-held-comments.browser.mjs": "955f0a8dec568ad50cacc194acc2f91a01b505c702f240aa9212618f76c18100",
+    "rora-frontend/tests/fixtures/platform-sweep-held-comments.jsx": "a7968b598c4078159012cbb669a889108148b9ddfd58cd5973c708a295d6948b",
+    "rora-frontend/tests/fixtures/platform-sweep-held-messages.browser.mjs": "6e0bfe19bedafc7340dcf782888fb194f1020b28b2c371560c4a7ac328202e7c",
+    "rora-frontend/tests/fixtures/platform-sweep-held-messages.jsx": "ae27e070677e70e58ea2f1a921761dd51cd38f3d3c61721d53c69786835245e0",
+    "rora-frontend/tests/fixtures/platform-sweep-held-profile.browser.mjs": "c245a467a0963b02af379146701a1fe194bd2177281aceef7173b5da8f1776ee",
+    "rora-frontend/tests/fixtures/platform-sweep-held-profile.jsx": "32299537b967161f55b42b6c1edd1be78b4b33eb5072ffb398136c4161cb1b6b",
+    "rora-frontend/tests/fixtures/platform-sweep-held-v5.browser.mjs": "662de35fcb94ce4a11dc8109a884c1deb6b0b8790ba7f310a29cd3086199f5df",
+    "rora-frontend/tests/fixtures/platform-sweep-held-verse.jsx": "08f90725f913fc25839e874d2581296d2a767db79b7dd9f5c876052261ae0774"
+  },
+  "browsers": {
+    "v5": {
+      "checks": 45,
+      "external": 0,
+      "realApi": 0
+    },
+    "comments": {
+      "checks": 131,
+      "external": 0,
+      "realApi": 0,
+      "surfaces": [
+        "main",
+        "profile",
+        "card",
+        "reader",
+        "showcase_wall"
+      ]
+    },
+    "profile": {
+      "checks": 54,
+      "external": 0,
+      "realApi": 0,
+      "scope": "actual Main profile save/list/item-status/metadata/session boundaries"
+    },
+    "messages": {
+      "checks": 67,
+      "external": 0,
+      "realApi": 0,
+      "scope": "Main DM send/edit/reload/receipt/removal"
+    }
+  },
+  "node": {
+    "pass": 62,
+    "fail": 0
+  },
+  "persistence": {
+    "pass": 17,
+    "fail": 4,
+    "inheritedSourceAssertions": [
+      "✖ a stop reads the journal before releasing it, and keeps a Not sent message past the screen",
+      "✖ a Not sent message is never posted by itself: there is no slot to free, and the recovery leaves it alone",
+      "✖ a tap retries and forgets the kept copy; a row without its files has no tap",
+      "✖ a submission being saved is this screen's own: marked before its journal row, unmarked once queued or refused"
+    ],
+    "baseline": "e1a114d9bac77bbc926010eb903ede6406a18533"
+  },
+  "lint": {
+    "files": 30,
+    "errors": 0,
+    "warnings": 0
+  },
+  "legalMismatches": [
+    "rora-frontend/src/Auth.jsx",
+    "rora-frontend/src/main/utils/oauthErrorCopy.js",
+    "rora-frontend/src/pages/Login.jsx"
+  ],
+  "guards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "activationAllowed": false,
+  "originalUntracked": [
+    "docs/reports/self-verse-variant-layer/",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-actions.jsonl",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-identity-single-ring.png",
+    "docs/reports/verse-batch6/stage2/android/cp09-targets-evidence/ordinary-before.png",
+    "output/",
+    "rora-frontend/.playwright-cli/",
+    "rora-frontend/tests/fixtures/.b6-device-generator.mjs",
+    "rora-frontend/tests/fixtures/verse-b6-de-data.json",
+    "rora-frontend/tests/fixtures/verse-b6-device-data.json",
+    "rora-frontend/tests/visual/.b6-de-channel-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-showcase-generator.mjs"
+  ],
+  "sourceState": "PS-SAFE-API-011 remains open P0; .5 client foundation and native work discussion recovery implemented, fixture-verified",
+  "screenshot": {
+    "path": "native-discussion.png",
+    "sha256": "f3c74a3152f20d24cabd6d8cfea4cacac6618cd331b3bed605ec4b42e352a74e",
+    "limitation": "Partial fixture styles; no phone/full-shell visual certification"
+  },
+  "phone": "untouched; no fresh preservation claim",
+  "socialLedgerUnchanged": true,
+  "limits": [
+    "server terminal correction and delta review pending",
+    "remaining 011 clients and unkeyed edit paths",
+    "candidate legal refresh, ordinary build and physical A16/iPhone proofs pending",
+    "page chains above 100 pages fail atomically and retain the old view"
+  ]
+}

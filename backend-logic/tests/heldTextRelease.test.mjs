@@ -195,25 +195,22 @@ describe("retry and in doubt are never recorded as decided", () => {
   });
 
   test.each([["the handler raises", "throw", {}], ["a 500 after the handler ran", "server_error", {}], ["no answer (timeout)", "hang", { timeoutMs: 50 }]])(
-    "%s: IN DOUBT (409), the item stays releasing with its text, never refused; only a release with the same operation id may follow, after the stale window",
+    "%s: IN DOUBT (409), the item stays releasing with its text, never refused; Release again reconciles first, then replays the SAME operation id (#1289 R1/R2)",
     async (_label, mode, opts) => {
       const heldId = await holdOne();
       mocks.handler = mode;
       const t0 = Date.now();
-      await expect(release(heldId, opts, t0)).rejects.toMatchObject({ code: "held_text_release_in_doubt", status: 409 });
+      await expect(release(heldId, opts, t0)).rejects.toMatchObject({ code: "held_text_release_in_doubt", status: 409, replayable: true });
       expect(rowOf(heldId)).toMatchObject({ state: "releasing" });
+      expect(rowOf(heldId).release_in_doubt_at).toBeTruthy();
       expect(rowOf(heldId).request.text).toBe(`[sweep-test] ${HOLD}`);
-      // A second moderator cannot release a running release, and nobody can refuse it.
-      await expect(release(heldId, {}, t0 + 1000)).rejects.toMatchObject({ code: "held_text_release_in_progress", status: 409 });
+      // Nobody can refuse it: the write may have happened.
       await expect(held.refuseHeldText({ heldId, actor: ACTOR }, { notify })).rejects.toMatchObject({ code: "held_text_release_in_progress" });
-      const queue = await held.listHeldQueue({ now: t0 + held.RELEASE_CLAIM_STALE_MS + 1000 });
-      expect(queue[0]).toMatchObject({ heldId, releaseInDoubt: true, releaseRunning: false });
-      // The expiry job never decides it.
-      await held.runHeldTextMaintenance({ now: t0 + 30 * 24 * 3600 * 1000 }, { notify });
-      expect(rowOf(heldId).state).toBe("releasing");
-      // After the stale window a release takes over with the SAME operation id.
+      const queue = await held.listHeldQueue({ now: t0 + 1000 });
+      expect(queue[0]).toMatchObject({ heldId, releaseInDoubt: true, releaseRunning: false, replayable: true, durability: "fenced" });
+      // Release again: no receipt and no tombstone yet, so the SAME operation id is replayed (its receipt makes it at most one write).
       mocks.handler = "ok";
-      const out = await release(heldId, {}, t0 + held.RELEASE_CLAIM_STALE_MS + 1000);
+      const out = await release(heldId, {}, t0 + 1000);
       expect(out.state).toBe("released");
       expect(mocks.calls.at(-1).key).toBe(OP);
     });

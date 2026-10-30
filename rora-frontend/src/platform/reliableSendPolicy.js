@@ -89,6 +89,9 @@ export function sendFailureDecision(error, attempt, { operationState } = {}) {
   const code = String(error?.code || error?.response?.data?.code || "").trim();
   const serverCode = String(error?.response?.data?.code || "").trim().toLowerCase();
   if (error?.response?.data?.committed === true) return { action: "committed" };
+  if (serverCode === 'held_text_outcome_unknown' || code === 'held_text_outcome_unknown' || error?.response?.data?.reason === 'operation_committed') {
+    return { action: 'stop', outcome: 'unknown', reason: 'Delivery could not be confirmed. Check the conversation before sending again.', retry: false };
+  }
   const screening = textScreeningOutcome(error);
   if (screening) return { action: 'stop', outcome: operationState === 'unknown' ? 'unknown' : 'refused', reason: screening.message };
   if (serverCode === "operation_cancelled") return { action: "stop", outcome: "cancelled", reason: REASONS.operation_cancelled };

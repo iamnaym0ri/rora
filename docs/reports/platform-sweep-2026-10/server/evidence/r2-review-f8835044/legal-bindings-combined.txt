@@ -1,0 +1,5 @@
+combined view: server working tree + android 22dafa0d client files: 346/349 bindings match
+MISMATCH rora-frontend/src/Auth.jsx a96ed64691cc
+MISMATCH rora-frontend/src/main/utils/oauthErrorCopy.js 4c50eff6d85f
+MISMATCH rora-frontend/src/pages/Login.jsx 1106d845e269
+activationAllowed False

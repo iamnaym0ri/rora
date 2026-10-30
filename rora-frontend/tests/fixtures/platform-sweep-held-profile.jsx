@@ -24,7 +24,7 @@ const state = JSON.parse(sessionStorage.getItem('fixture-profile') || 'null') ||
 const persist = () => sessionStorage.setItem('fixture-profile', JSON.stringify(state));
 window.fixtureState = state; window.fixtureCalls = []; window.fixtureMode = 'held'; window.fixtureRefreshes = 0;
 window.fixtureDecide = status => {
-  for (const held of state.held) state.items[held.heldId] = { ...held, state: status, text: undefined, heldFields: [], notApplied: [] };
+  for (const held of state.held) state.items[held.heldId] = { ...held, state: status, text: undefined };
   if (status === 'released') state.profile.core.bio = 'Reviewed fixture biography';
   state.held = []; persist();
 };
@@ -42,7 +42,7 @@ axios.defaults.adapter = async config => {
     if (config.url === '/rora/main/settings/blocks') return answer({ blocks: [] });
     if (config.url === '/rora/main/held-text') {
       if (window.fixtureReadFailure) return fail(window.fixtureReadFailure, 'unavailable');
-      const result = answer({ ok: true, items: structuredClone(state.held) });
+      const result = answer({ ok: true, nextCursor: null, items: structuredClone(state.held) });
       return window.fixtureDelayRead ? new Promise(resolve => { window.fixtureFinishRead = () => resolve(result); }) : result;
     }
     if (config.url.startsWith('/rora/main/held-text/')) {
@@ -58,7 +58,7 @@ axios.defaults.adapter = async config => {
       if (['refused', 'unavailable'].includes(window.fixtureMode)) return fail(window.fixtureMode === 'refused' ? 422 : 503, window.fixtureMode === 'refused' ? 'content_refused' : 'text_screening_unavailable');
       if (window.fixtureMode === 'success') { state.profile.core.profilePicture = body.pfpUrl; persist(); return answer({ ok: true }); }
       const held = { heldId: crypto.randomUUID(), surface: 'main_profile', target: { type: 'profile', id: '999' }, kind: 'create', text: body.bio,
-        state: 'held', heldFields: ['bio'], notApplied: ['pfpUrl', 'bannerUrl', 'backgroundUrl'].filter(field => Boolean(body[field])), createdAt: new Date().toISOString() };
+        state: 'held', heldFields: ['bio'], notApplied: ['pfpUrl', 'bannerUrl', 'backgroundUrl', 'user'].filter(field => Object.hasOwn(body, field)), createdAt: new Date().toISOString() };
       state.held.push(held); state.items[held.heldId] = held; persist();
       const receipt = { ...held, ok: true, code: 'content_held', held: true, message: 'UNTRUSTED COPY', guidelinesPath: 'https://untrusted.invalid' };
       if (window.fixtureMode === 'malformed') receipt.heldFields = [];

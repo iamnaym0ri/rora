@@ -2538,7 +2538,12 @@ async function decideHeldText(req, res, decision) {
       return { result: outcome, auditPayload: { outcome: outcome.state, detail: outcome.detail, notice: outcome.notice } };
     });
     return res.json({ ok: true, ...result });
-  } catch (err) { return res.status(err.status || 500).json({ error: err.message, code: err.code, detail: err.detail }); }
+  } catch (err) {
+    // An in-doubt release says whether Release may try again (a receipt makes
+    // a repeat write at most one) or it closes unresolved at expiry.
+    return res.status(err.status || 500).json({ error: err.message, code: err.code, detail: err.detail,
+      ...(typeof err.replayable === "boolean" ? { replayable: err.replayable } : {}) });
+  }
 }
 router.post("/held-texts/:heldId/release", (req, res) => decideHeldText(req, res, "release"));
 router.post("/held-texts/:heldId/refuse", (req, res) => decideHeldText(req, res, "refuse"));

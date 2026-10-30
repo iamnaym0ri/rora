@@ -293,3 +293,8 @@ Exact server f8835044 (#1288, contract .4) merged onto client426e65d0. Main prof
 ## Phase 3 — ChatBlock held DM and room submissions
 
 PS-SAFE-API-011 remains open P0. Visible ChatBlock DM, named-room and numeric-channel held acknowledgement/read facet is implemented on exact base7aba1f5fea. The headless edit guard no longer projects a held edit as saved; full Channel Hub review UX remains.19Node/185browser assertions pass, zero external/realAPI requests, four-file lint clean. New server de0dae8a/.5 fetched as context only; not merged. Same3legal mismatches; cumulative request unchanged. MAIN UI TOUCHED:none. Phone/social delta0. See [round2-held-chatblock.md](round2-held-chatblock.md) and [verification](evidence/round2-held-chatblock/verification.json). Remaining recovery/renderers, independent and physical/release proof stay open.
+
+
+## Phase 3 held-text .5 incorporation
+
+See [round2-held-v5.md](round2-held-v5.md), exact server de0dae8a merged into the containing client commit. Client metadata/context/cursor handling and native discussion read-only recovery implemented; 62 focused Node and 297 browser assertions pass. Wider persistence: 17 pass, 4 source-pattern failures reproduced at e1a114d9. Canonical011 remains openP0 for server#1301, remaining clients, independent review and physical/release proof. No phone/social action; same3legal mismatches, candidate-only refresh.

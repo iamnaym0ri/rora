@@ -8,6 +8,7 @@ import { MainContext } from '../../src/main/MainContext.jsx';
 import UserModerationProvider from '../../src/main/moderation/UserModerationProvider.jsx';
 import AppNoticeHost from '../../src/platform/AppNoticeHost.jsx';
 import { nativeSessionBoundary } from '../../src/platform/sessionBoundary.js';
+import NativeWorkDiscussion from '../../src/components/discussion/NativeWorkDiscussion.jsx';
 import useCommentController from '../../src/components/discussion/useCommentController.js';
 import { profileVerseCommentResource } from '../../src/main/profileLibrary/profileVerseCommentResource.js';
 import { CommentsBody, CommentsComposer } from '../../src/main/feed/MainCommentsSheet.jsx';
@@ -52,9 +53,14 @@ axios.defaults.adapter = async config => {
   if (config.method === 'get') {
     if (config.url === '/rora/main/held-text') {
       if (window.fixtureReadFailure) return fail(window.fixtureReadFailure, 'unavailable');
-      const result = answer({ ok: true, items: structuredClone(window.fixtureHeld) });
+      const page = window.fixturePages?.[config.params?.cursor || 'first'];
+      const result = answer(page || { ok: true, nextCursor: null, items: structuredClone(window.fixtureHeld.filter(item => item.state === 'held')) });
       if (window.fixtureDelayRead) return new Promise(resolve => { window.fixtureFinishRead = () => resolve(result); });
       return result;
+    }
+    if (config.url === '/rora/main/held-text/operation') {
+      const item = window.fixtureHeld.find(row => row.operation?.scope === config.params.scope && row.operation?.id === config.params.operationId);
+      return item ? answer({ ok: true, item }) : fail(404, 'held_operation_not_found');
     }
     if (config.url.startsWith('/rora/main/actions/')) return window.fixtureReceiptFailure ? fail(503, 'unavailable') : window.fixtureReceipt
       ? answer({ ...window.fixtureReceipt, ok: undefined, state: 'held', operationId: config.url.split('/').at(-1) }, 202) : fail(404, 'operation_not_found');
@@ -67,16 +73,21 @@ axios.defaults.adapter = async config => {
     const finish = () => {
       if (window.fixtureMode === 'refused') return fail(422, 'content_refused');
       if (window.fixtureMode === 'unavailable') return fail(503, 'text_screening_unavailable');
-      if (window.fixtureMode === 'success') {
+      if (['success', 'lost-normal'].includes(window.fixtureMode)) {
         const row = { ...window.fixtureRows[0], id: config.method === 'patch' ? '9997' : '9996', text: body.body || body.text, body: body.body || body.text,
           parentId: body.parentId || body.parentCommentId || null, ...(config.method === 'patch' ? { editedAt: '2026-10-29T13:00:00Z' } : {}) };
         if (config.method === 'patch') window.fixtureRows[0] = row; else window.fixtureRows.push(row);
+        if (window.fixtureMode === 'lost-normal') throw new axios.AxiosError('Fixture lost normal edit', 'ERR_NETWORK', config);
         return answer({ comment: row, interaction: row }, config.method === 'patch' ? 200 : 201);
       }
       const identity = config.method === 'patch' ? { ...target, target: { type: target.surface, id: '9997' }, context: { ...target.context, commentId: '9997' } } : target;
-      const held = { heldId: crypto.randomUUID(), ...identity, kind: config.method === 'patch' ? 'edit' : 'create', text: body.body || body.text, state: 'held', createdAt: new Date().toISOString() };
-      const receipt = { ok: true, held: true, code: 'content_held', heldId: held.heldId, ...identity, kind: held.kind, guidelinesPath: 'https://untrusted.invalid', message: 'UNTRUSTED COPY' };
+      const operation = { id: call.operationId || null, scope: config.method === 'patch' && ['reader', 'showcase_wall'].includes(kind)
+        ? `route:${target.surface} PATCH /:id/${kind === 'reader' ? 'reader' : 'showcase'}/works/:workId/discussion/:commentId`
+        : `client_operation:${target.surface === 'verse_card_comment' ? 'profile_verse_comment' : 'main_comment'}${config.method === 'patch' ? '_edit' : ''}` };
+      const held = { operation, operationId: operation.id, heldFields: ['text'], notApplied: [], deliveryUnconfirmed: false, heldId: crypto.randomUUID(), ...identity, kind: config.method === 'patch' ? 'edit' : 'create', text: body.body || body.text, state: 'held', createdAt: new Date().toISOString() };
+      const receipt = { ...held, ok: true, held: true, code: 'content_held', heldId: held.heldId, ...identity, kind: held.kind, guidelinesPath: 'https://untrusted.invalid', message: 'UNTRUSTED COPY' };
       window.fixtureHeld.push(held); saveHeld(); window.fixtureReceipt = receipt;
+      if (window.fixtureMode === 'lost-unresolved') { Object.assign(held, { state: 'unresolved', text: undefined, reason: 'outcome_unknown' }); saveHeld(); throw new axios.AxiosError('Fixture lost unresolved', 'ERR_NETWORK', config); }
       if (window.fixtureMode === 'lost') throw new axios.AxiosError('Fixture lost response', 'ERR_NETWORK', config);
       if (window.fixtureMode === 'malformed') return answer({ ...receipt, target: { type: 'post', id: 'wrong' } }, 202);
       return answer(receipt, 202);
@@ -97,5 +108,9 @@ function Content() {
     {open && <><CommentsBody {...{ model, resource, packet }} /><CommentsComposer {...{ model, resource }} /></>}
   </main>;
 }
+function NativeContent() {
+  return <main style={{ padding: 16, background: '#000', color: 'white', minHeight: '100dvh' }}><NativeWorkDiscussion coordinate={{ verseId: 9999, workId: 9998, recipeKey: kind }} renderComment={(row, props) => <article data-comment-id={row.id}><p>{row.text}</p><button type="button" onClick={() => props.onBeginEdit?.(row)}>Edit</button></article>} /></main>;
+}
+const ContentView = new URLSearchParams(location.search).get('presentation') === 'native' ? NativeContent : Content;
 const user = { id: 999 };
-createRoot(document.getElementById('root')).render(<BrowserRouter><AuthContext.Provider value={{ user }}><MainContext.Provider value={{ user }}><UserModerationProvider><Content /><AppNoticeHost /></UserModerationProvider></MainContext.Provider></AuthContext.Provider></BrowserRouter>);
+createRoot(document.getElementById('root')).render(<BrowserRouter><AuthContext.Provider value={{ user }}><MainContext.Provider value={{ user }}><UserModerationProvider><ContentView /><AppNoticeHost /></UserModerationProvider></MainContext.Provider></AuthContext.Provider></BrowserRouter>);

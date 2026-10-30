@@ -24,7 +24,7 @@ h.memory = createMemoryTables({});
 const { default: mainController } = await import("../roraArch/mainController.js");
 const { default: verseController } = await import("../verseArch/verseController.js");
 const { gatedRoutes, dispatchHeldRelease, RELEASE_MOUNTS } = await import("../moderationArch/textSafety/heldTextRelease.js");
-const { textDigest, HELD_ROUTES } = await import("../moderationArch/textSafety/heldTextService.js");
+const { textDigest, HELD_ROUTES, heldOperation, releaseDurability } = await import("../moderationArch/textSafety/heldTextService.js");
 
 const read = (rel) => readFileSync(new URL(`../${rel}`, import.meta.url), "utf8");
 const SOURCES = ["roraArch/mainController.js", "verseArch/verseController.js", "verseArch/recipes/readerRoutes.js", "verseArch/recipes/showcaseRoutes.js", "verseArch/channelHub/send/reliableSendRoutes.js"];
@@ -52,6 +52,18 @@ describe("every gated route is releasable", () => {
   test("the held route table (targets, context, holdability) covers every gated route and nothing else (H3)", () => {
     const keys = all.map((r) => `${r.surface} ${r.method} ${r.path}`);
     expect([...new Set(keys)].sort()).toEqual(Object.keys(HELD_ROUTES).sort());
+  });
+
+  test("contract .5 operationScopes is exactly the namespace each real gated route binds (#1293 R3: the exact lookup key)", () => {
+    const key = "11111111-2222-4333-8444-555555555555";
+    const actual = Object.fromEntries(all.map((g) => {
+      const req = { method: g.method, route: { path: g.path }, params: { operationId: key }, body: { actionKey: key, target: { verseId: "61" } }, headers: { "idempotency-key": key }, get(n) { return this.headers[n.toLowerCase()]; } };
+      return [`${g.surface} ${g.method} ${g.mount}${g.path === "/" ? "" : g.path}`, heldOperation(req, g.surface, g.receipt).scope.replace(":61", ":<verseId>")];
+    }));
+    expect(actual).toEqual(CONTRACT.operationScopes.table);
+    // The durability classes the contract names follow from the scope.
+    const fenced = Object.entries(actual).filter(([, scope]) => releaseDurability({ operation_scope: scope.replace("<verseId>", "61"), operation_key: key }).fence).map(([, s]) => s);
+    expect([...new Set(fenced)].sort()).toEqual(["client_operation:main_comment", "client_operation:main_message"]);
   });
 
   test("every contract surface has a releasable route", () => {

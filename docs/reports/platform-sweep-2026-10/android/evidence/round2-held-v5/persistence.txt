@@ -1,0 +1,31 @@
+✔ the A16 case: a text refused with 413 stays through another conversation, Messages left and a restart, and is never posted by itself (61.9353ms)
+✔ the owner's case: a refused video does not hold back the text after it, and both stay where they were sent (7.5724ms)
+✔ a refusal the journal keeps (409) says Not sent after a restart, is never posted by itself, holds nothing back, and a delete cancels it (5.8401ms)
+✔ a stopped message whose outcome is unknown, removed from this phone: committed shows as sent, never "recalled" (3.4556ms)
+✔ a kept refusal retried by its tap goes under its own operation, so it can never arrive twice (7.4513ms)
+✔ an unknown outcome stays visible, and after a restart it is checked and resumed once under the same operation (4.4465ms)
+✔ an answer lost after the server stored it: the resume finds it by its operation and posts nothing (1.5206ms)
+✔ rows of sends still on their way or stopped come back whenever their conversation's rows are replaced (4.557ms)
+✔ another run of the same operation settled it (Messages left mid-send): this run's row stands for nothing, and the kept row shows once (3.9881ms)
+✔ account boundaries: another account never reads a kept message, and a switch forgets it (1.6304ms)
+✔ a conversation keeps its latest stopped messages, one per operation (4.4988ms)
+✔ what is kept: words, reply, GIF and file names, and a GIF or text message is sent again as it was (0.7874ms)
+✔ a text sent by a real tap is one row while it is saved: the recovery effect leaves this screen's own new submission alone (1.3747ms)
+✔ a kept refusal retried by a real tap is one row while its new submission is saved (2.0682ms)
+✔ a full load and a conversation coming back from memory both give back its sends' rows (0.848ms)
+✖ a stop reads the journal before releasing it, and keeps a Not sent message past the screen (2.4788ms)
+✖ a Not sent message is never posted by itself: there is no slot to free, and the recovery leaves it alone (0.8881ms)
+✔ a run whose operation another run settled says nothing of its own (0.2846ms)
+✖ a tap retries and forgets the kept copy; a row without its files has no tap (1.8153ms)
+✔ a stopped message is deleted by one action: nothing is sent, and one the journal holds is cancelled on the server first (1.4282ms)
+✖ a submission being saved is this screen's own: marked before its journal row, unmarked once queued or refused (0.964ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 17
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 313.5674
+
+Four source-text assertions reproduced at baseline e1a114d9 and current source; behavioral results above. Full local stdout: C:/rw/main-b4/output/sweep-v5-persistence-full.txt

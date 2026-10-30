@@ -71,7 +71,7 @@ async page => {
   await page.evaluate(() => window.fixtureFinishSave()); await review().waitFor();
   check(await dialog().getByRole('textbox', { name: 'Profile picture URL', exact: true }).inputValue() === '/fixture-later.png', 'late hold preserves newer typing');
   // .4 metadata defects fail conservatively, including a deliberate URL clear.
-  for (const mode of ['malformed', 'wrong-profile', 'clear']) {
+  for (const mode of ['malformed', 'wrong-profile']) {
     await open(); await page.evaluate(mode => { window.fixtureMode = mode; }, mode);
     await save(mode === 'clear' ? '' : '/fixture-new.png');
     await review().getByRole('alert').waitFor(); await dismiss();
@@ -79,6 +79,14 @@ async page => {
     check(await page.evaluate(() => window.fixtureRefreshes) === 0, `${mode}: no false success`);
     check((await writes()).length === 1, `${mode}: no automatic resend`);
   }
+  await open(); await save(''); await review().getByText('Your profile change is waiting for review', { exact: true }).waitFor();
+  check(await dialog().getByRole('textbox', { name: 'Profile picture URL', exact: true }).inputValue() === '', '.5 deliberate clear remains in editor');
+  check(await review().getByText(/Not applied by this review:.*Profile picture/).count() === 1, '.5 every unkept field including empty clear is named');
+  await page.evaluate(() => window.fixtureDecide('unresolved'));
+  await click(review().getByRole('button', { name: 'Check review status' }));
+  await review().getByRole('alert').waitFor();
+  check(await review().getByText('This profile change could not be confirmed. Check your profile before saving again.', { exact: true }).count() === 1, 'unresolved profile is not refused or saved');
+  check((await writes()).length === 1, 'unresolved profile never resends');
   await open(); await save(); await review().waitFor();
   await page.evaluate(() => { window.fixtureWrongItem = true; }); await click(review().getByRole('button'));
   await review().getByRole('alert').waitFor();

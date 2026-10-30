@@ -28,7 +28,7 @@ axios.defaults.adapter = async config => {
   const fail = (status, code) => Promise.reject(new axios.AxiosError('Fixture unavailable', 'ERR_BAD_RESPONSE', config, null, { status, data: { code }, config, headers: {} }));
   if (config.url === '/rora/main/held-text') {
     if (window.fixtureReadFailure) return fail(window.fixtureReadFailure, 'unavailable');
-    const result = answer({ ok: true, items: structuredClone(window.fixtureHeld.filter(item => item.fixtureOwner === requestAccount)) });
+    const result = answer({ ok: true, nextCursor: null, items: structuredClone(window.fixtureHeld.filter(item => item.fixtureOwner === requestAccount)) });
     if (window.fixtureDelayRead) return new Promise(resolve => { window.fixtureFinishRead = () => resolve(result); });
     return result;
   }

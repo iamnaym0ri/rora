@@ -45,7 +45,7 @@ async page => {
     await page.reload(); await ready();
     await held().getByText('Your comment is waiting for review', { exact: true }).waitFor();
     check((await writes()).length === 0, `${kind}: reload reads own holds without replay`);
-    check(await page.evaluate(() => window.fixtureCalls.filter(c => c.url === '/rora/main/held-text').every(c => c.params.surface && Object.keys(c.params).length === 1)), `${kind}: surface read includes create and edit targets`);
+    check(await page.evaluate(() => window.fixtureCalls.filter(c => c.url === '/rora/main/held-text').every(c => c.params.surface && c.params.limit === 50 && (c.params.postId || c.params.verseId))), `${kind}: surface read includes create and edit targets`);
     await click(page.locator('[data-comment-id="9997"]').getByRole('button', { name: 'Edit', exact: true }));
     await page.getByRole('textbox').fill('zqxv-canary-hold edit');
     await click(page.getByRole('button', { name: 'Update comment', exact: true }));

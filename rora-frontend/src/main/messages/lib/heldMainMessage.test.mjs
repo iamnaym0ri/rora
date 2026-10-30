@@ -89,7 +89,7 @@ test('malformed cancellation receipt keeps original no-send journal; corrected r
   const store = makeStore(), boundary = createSessionBoundary(); boundary.reset(999);
   let result = { ...receipt, target: { type: 'main_thread', id: 'wrong' } }, sends = 0, cancels = 0;
   const actions = createReliableActions({ store, boundary, http: {
-    post: async url => { if (url.endsWith('/cancel')) { cancels++; return { data: { state: 'committed', result } }; } sends++; throw Error('lost'); },
+    post: async url => { if (url.endsWith('/cancel')) { cancels++; return { status: 200, data: { state: 'committed', result } }; } sends++; throw Error('lost'); },
   } });
   await assert.rejects(actions.run(999, 'thread', { endpoint: '/send', kind: 'main_message', snapshot: { fields: { text: 'zqxv-canary-hold' } } }));
   const original = actions.get(999, 'thread');

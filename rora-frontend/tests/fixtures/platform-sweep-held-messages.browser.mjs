@@ -50,7 +50,7 @@ async page => {
     const target = await held().getByRole('button').boundingBox(); check(target.height >= 48, 'review check target at least 48 CSS pixels');
     await page.reload(); await ready(); await held().getByText('zqxv-canary-hold', { exact: true }).waitFor();
     check((await writes()).length === 0, 'reload reads hold without a new submission');
-    check(await page.evaluate(() => window.fixtureCalls.filter(c => c.url === '/rora/main/held-text').every(c => c.params.surface === 'main_dm' && Object.keys(c.params).length === 1)), 'own surface read includes canonical edit targets');
+    check(await page.evaluate(() => window.fixtureCalls.filter(c => c.url === '/rora/main/held-text').every(c => c.params.surface === 'main_dm' && c.params.threadId === '991' && c.params.limit === 50)), 'own surface read includes canonical edit targets');
   }
   await page.setViewportSize({ width: 1280, height: 915 }); await open();
   await page.evaluate(() => { window.fixtureDelaySend = true; });

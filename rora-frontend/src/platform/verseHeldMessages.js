@@ -22,9 +22,8 @@ const targetMatches = (item, scope) => item.kind === 'edit'
   : item.target?.type === scope.target.type && item.target.id === scope.target.id;
 
 export function verseHeldItems(data, scope) {
-  if (!scope || data?.ok !== true || !Array.isArray(data.items) || data.items.length > 50) throw Error('Review status is unavailable.');
-  // The server currently supports surface/target filters, not a conversation
-  // context filter. Read the caller's own surface, then fence every item here.
+  if (!scope || data?.ok !== true || !Array.isArray(data.items)) throw Error('Review status is unavailable.');
+  // Context-filtered pages still require a local identity fence.
   const items = data.items.filter(item => item?.surface === scope.surface && exactContext(item, scope) && targetMatches(item, scope));
   if (new Set(items.map(item => item.heldId)).size !== items.length) throw Error('Review status is unavailable.');
   return items.flatMap(item => heldTextItems({ ok: true, items: [item] }, { surface: scope.surface, target: item.target })

@@ -3071,7 +3071,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       const stop = {
         // "Not confirmed": the menu offers "Remove from this phone" (the server is asked to cancel it).
         pending: false, failed: true, failUnknown: stopped.outcome === "unknown",
-        failLabel: stoppedSendLabel(stopped.outcome, stopped.reason),
+        failLabel: stoppedSendLabel(stopped.outcome, stopped.reason, { retry: stopped.retry !== false }),
         ...(stopped.retry === false ? { failRetry: false } : {}),
         ...(released ? { postedAfter: null } : {}),
       };

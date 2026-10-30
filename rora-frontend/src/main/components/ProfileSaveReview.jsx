@@ -24,7 +24,10 @@ export default function ProfileSaveReview({ accountId, model, saveError }) {
       if (!current()) return;
       const held = mainProfileHeldStatus(response.data, mainProfileHeldScope(accountId), item.heldId);
       if (held) model.accept(held);
-      else await model.refresh();
+      else {
+        await model.refresh();
+        if (current() && response.data.item.state === 'unresolved') setError('This profile change could not be confirmed. Check your profile before saving again.');
+      }
     } catch {
       if (current()) setError('Couldn’t confirm the review status. Your changes are kept.');
     } finally {
@@ -37,7 +40,7 @@ export default function ProfileSaveReview({ accountId, model, saveError }) {
     {model.error ? <><p role="status">{model.error}</p><button type="button" onClick={model.refresh} disabled={model.loading}>Check review status</button></> : null}
     {model.items.map(item => <div key={item.heldId} data-held-id={item.heldId}>
       <strong>Your profile change is waiting for review</strong>
-      <p>Your profile has not been confirmed as updated.</p>
+      <p>{item.deliveryUnconfirmed ? 'This profile change could not be confirmed. Check your profile before saving again.' : 'Your profile has not been confirmed as updated.'}</p>
       <p>Waiting for review: {item.heldFields.map(field => PROFILE_FIELD_LABELS[field]).join(', ')}.</p>
       <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{item.text}</p>
       {item.notApplied.length ? <p>Not applied by this review: {item.notApplied.map(field => PROFILE_FIELD_LABELS[field]).join(', ')}. These need a separate save after review.</p> : null}

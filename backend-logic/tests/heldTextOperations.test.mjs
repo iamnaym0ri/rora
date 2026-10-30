@@ -94,14 +94,18 @@ describe("the held operation through the existing reliable endpoints (#1281)", (
     expect(calls).toHaveLength(0);
   });
 
-  test("a held comment (a kind without a database cancel) is withdrawable too; a release in progress is not (409)", async () => {
+  test("a held Main comment is cancelled through its fence first (main_comment has a tombstone fence: the receipt trigger refuses a fenced insert)", async () => {
     await request(app()).post("/content/77/interaction").set("Idempotency-Key", OP).send({ text: HOLD });
     rows()[0].state = "releasing"; rows()[0].release_claimed_at = new Date().toISOString();
-    expect((await request(app()).post(`/actions/main_comment/${OP}/cancel`)).body.code).toBe("held_text_release_in_progress");
+    // A release is running: the fence still decides (no write can commit after it); the running release records the withdrawal itself.
+    const running = await request(app()).post(`/actions/main_comment/${OP}/cancel`);
+    expect(running.body).toMatchObject({ state: "cancelled", heldId: rows()[0].id });
+    expect(mocks.cancels).toEqual([{ p_user: 30, p_kind: "main_comment", p_operation: OP }]);
+    expect(rows()[0].state).toBe("releasing");
     rows()[0].state = "held"; rows()[0].release_claimed_at = null;
     const res = await request(app()).post(`/actions/main_comment/${OP}/cancel`);
     expect(res.body.state).toBe("cancelled");
-    expect(mocks.cancels).toEqual([]);
+    expect(rows()[0].state).toBe("withdrawn");
     expect((await request(app()).post(`/actions/main_comment/${EDIT_OP}/cancel`)).body.code).toBe("operation_cancel_unsupported");
   });
 });
@@ -121,7 +125,7 @@ describe("the sender's own record and withdrawal, by held id", () => {
     const first = await holdDm();
     expect((await request(app(31)).post(`/held-text/${first.body.heldId}/withdraw`)).status).toBe(404);
     const res = await request(app()).post(`/held-text/${first.body.heldId}/withdraw`);
-    expect(res.body).toEqual({ ok: true, state: "cancelled", heldId: first.body.heldId, operationId: OP });
+    expect(res.body).toEqual({ ok: true, state: "cancelled", held: false, heldId: first.body.heldId, operationId: OP });
     expect(mocks.cancels).toHaveLength(1);
     const again = await request(app()).post(`/held-text/${first.body.heldId}/withdraw`);
     expect([again.status, again.body.code, again.body.state]).toEqual([409, "held_text_already_decided", "cancelled"]);
@@ -157,7 +161,8 @@ describe("mixed profile saves: which fields are held, which are never applied", 
   test("a Main profile save holds the bio; the image URL fields it carried are reported as not applied", async () => {
     const res = await request(app()).post("/updateProfile").send({ user: { id: 30 }, bio: HOLD, pfpUrl: "https://example.test/p.png", bannerUrl: "", backgroundUrl: "" });
     expect(res.status).toBe(202);
-    expect(res.body).toMatchObject({ target: { type: "profile", id: "30" }, heldFields: ["bio"], notApplied: ["pfpUrl"] });
+    // Every field the save carried that the release never applies, whatever its value (#1293 R3).
+    expect(res.body).toMatchObject({ target: { type: "profile", id: "30" }, heldFields: ["bio"], notApplied: ["pfpUrl", "bannerUrl", "backgroundUrl"] });
     expect(rows()[0].request.body).toEqual({ user: { id: 30 }, bio: HOLD });
   });
 

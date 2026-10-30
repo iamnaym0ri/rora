@@ -59,7 +59,7 @@ axios.defaults.adapter = async config => {
   if (config.method === 'get') {
     if (config.url === '/rora/main/held-text') {
       if (window.fixtureReadFailure) return fail(window.fixtureReadFailure, 'unavailable');
-      const result = answer({ ok: true, items: structuredClone(state.held.filter(r => r.surface === config.params.surface)) });
+      const result = answer({ ok: true, nextCursor: null, items: structuredClone(state.held.filter(r => r.surface === config.params.surface)) });
       if (window.fixtureDelayRead) return new Promise(resolve => { window.fixtureFinishRead = () => resolve(result); });
       return result;
     }

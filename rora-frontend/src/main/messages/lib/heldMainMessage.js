@@ -4,13 +4,13 @@ export const mainMessageHeldTarget = threadId => ({ surface: 'main_dm', target: 
 const editTarget = messageId => ({ surface: 'main_dm', target: { type: 'main_message', id: String(messageId) }, context: { messageId: String(messageId) } });
 
 export function mainMessageHeldItems(data, scope, messages) {
-  if (!scope || data?.ok !== true || !Array.isArray(data.items) || data.items.length > 50) throw Error('Review status is unavailable.');
-  // The edit contract omits threadId. Require a canonical loaded message from
-  // this thread; pending copies and equal text never establish that identity.
+  if (!scope || data?.ok !== true || !Array.isArray(data.items)) throw Error('Review status is unavailable.');
+  // .5 keeps threadId even for unloaded edits. Older records still require a
+  // canonical loaded message; equal text never establishes identity.
   const ids = new Set(messages.filter(row => row?.id != null && !row.pending && !row.failed
     && String(row.threadId) === scope.target.id).map(row => String(row.id)));
   const items = data.items.filter(item => item?.surface === scope.surface && (item.kind === 'edit'
-    ? item.target?.type === 'main_message' && ids.has(item.target.id) && item.context?.messageId === item.target.id
+    ? item.target?.type === 'main_message' && (item.context?.threadId === scope.target.id || item.context?.threadId == null && ids.has(item.target.id)) && item.context?.messageId === item.target.id
     : item.target?.type === scope.target.type && item.target.id === scope.target.id && item.context?.threadId === scope.target.id));
   if (new Set(items.map(item => item.heldId)).size !== items.length) throw Error('Review status is unavailable.');
   return items.flatMap(item => heldTextItems({ ok: true, items: [item] }, item.kind === 'edit' ? editTarget(item.target.id) : scope));
