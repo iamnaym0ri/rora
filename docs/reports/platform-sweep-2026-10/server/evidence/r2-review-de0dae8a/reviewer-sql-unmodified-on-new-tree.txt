@@ -1,0 +1,2 @@
+          Error.captureStackTrace(err)
+error: held_texts prerequisite missing: the receipt tables and client_operation_tombstones must exist

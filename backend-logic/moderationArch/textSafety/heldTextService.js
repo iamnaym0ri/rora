@@ -200,7 +200,10 @@ export function heldOperation(req, surface, receiptName = null) {
   if (name.startsWith("client_operation_receipts:")) return UUID.test(header) ? { scope: `client_operation:${name.slice(26)}`, key: header.toLowerCase() } : null;
   if (name === "verse_dm_operation_receipts") { const k = String(req.params?.operationId || ""); return UUID.test(k) ? { scope: "verse_dm_operation", key: k.toLowerCase() } : null; }
   if (name === "channel_hub_send_receipts") {
-    const k = String(req.body?.actionKey || ""), verseId = ID(req.body?.target?.verseId);
+    // The Verse id in its canonical integer form (the receipt's verse_id), so the
+    // held row and the receipt name one operation in the database's write fence.
+    const k = String(req.body?.actionKey || ""), raw = req.body?.target?.verseId, n = Number(raw);
+    const verseId = Number.isSafeInteger(n) && n > 0 && /^\s*\d+\s*$/.test(String(raw)) ? String(n) : ID(raw);
     return UUID.test(k) && verseId ? { scope: `channel_hub:${verseId}`, key: k.toLowerCase() } : null;
   }
   return UUID.test(header) ? { scope: `route:${surface} ${String(req.method || "POST").toUpperCase()} ${String(req.route?.path || req.path || "")}`.slice(0, 160), key: header.toLowerCase() } : null;
@@ -309,6 +312,16 @@ export function heldResponse(surface, held) {
 /** The sender-visible state: a release in progress is still held; a withdrawal reads cancelled. */
 const senderState = (state) => (state === "releasing" ? "held" : state === "withdrawn" ? "cancelled" : state);
 const REFUSED_STATES = ["refused", "release_failed", "expired"];
+/**
+ * Whether the operation's write exists, as every projection answers it (the
+ * iMac's review #1301): true once released (by the release, or by the sender's
+ * own write of the same operation: reason operation_committed); false once
+ * decided as not written (refused, release_failed, expired, cancelled: the
+ * database's write fence keeps it so); null while undecided or unresolved.
+ */
+const committedOf = (state) => (state === "released" ? true : REFUSED_STATES.includes(state) || state === "withdrawn" ? false : null);
+/** The reason a sender sees: the route's code for release_failed, outcome_unknown for unresolved, operation_committed for a superseded copy. */
+const reasonOf = (r) => (r.state === "release_failed" || r.state === "unresolved" || (r.state === "released" && r.decision_detail === "operation_committed") ? (r.decision_detail ?? null) : null);
 
 /**
  * One answer for one record's outcome, used by a retry of the same request
@@ -317,22 +330,26 @@ const REFUSED_STATES = ["refused", "release_failed", "expired"];
  *                                attempt's outcome is unknown);
  *   released                   → 200 held_text_released (a retry), 410
  *                                operation_committed_unavailable (a read with no receipt);
+ *                                reason operation_committed when the sender's own
+ *                                write of the operation went through instead;
  *   withdrawn                  → 404 operation_cancelled;
  *   unresolved                 → 409 held_text_outcome_unknown (do NOT resend: read the place);
  *   refused, release_failed, expired → 422 content_refused.
+ * Every answer carries `committed` (committedOf) and `reason` (reasonOf), the
+ * same values the item, operation and list reads give.
  */
 function outcomeAnswer(surface, row, { retry }) {
   const body = heldBody(row);
   const times = { kind: row.kind ?? null, createdAt: row.created_at ?? null, expiresAt: row.expires_at ?? null, decidedAt: row.decided_at ?? null };
-  const base = { surface, state: senderState(row.state), ...body, operationId: row.operation_key ?? null, ...times };
-  if (UNDECIDED.includes(row.state)) return { status: 202, body: { ...heldResponse(surface, { ...body, deliveryUnconfirmed: Boolean(row.release_in_doubt_at) }), operationId: row.operation_key ?? null, ...times } };
+  const base = { surface, state: senderState(row.state), ...body, operationId: row.operation_key ?? null, ...times, committed: committedOf(row.state), reason: reasonOf(row) };
+  if (UNDECIDED.includes(row.state)) return { status: 202, body: { ...heldResponse(surface, { ...body, deliveryUnconfirmed: Boolean(row.release_in_doubt_at) }), operationId: row.operation_key ?? null, ...times, committed: null } };
   if (row.state === "released") {
-    return retry ? { status: 200, body: { ok: true, code: "held_text_released", held: false, committed: true, ...base } }
-      : { status: 410, body: { code: "operation_committed_unavailable", committed: true, held: false, ...base } };
+    return retry ? { status: 200, body: { ok: true, code: "held_text_released", held: false, ...base } }
+      : { status: 410, body: { code: "operation_committed_unavailable", held: false, ...base } };
   }
   if (row.state === "withdrawn") return { status: 404, body: { ok: false, code: "operation_cancelled", held: false, ...base } };
   if (row.state === "unresolved") {
-    return { status: 409, body: { ok: false, code: "held_text_outcome_unknown", held: false, committed: null, ...base,
+    return { status: 409, body: { ok: false, code: "held_text_outcome_unknown", held: false, ...base,
       message: "We couldn't confirm whether this was sent. Check before sending it again." } };
   }
   return { status: 422, body: { ok: false, code: "content_refused", held: false, ...base, error: "This message can't be sent", guidelinesPath: GUIDELINES_PATH } };
@@ -413,13 +430,14 @@ export async function holdRequest({ req, surface, texts, matched, versions, rece
 
 /**
  * A normal write of the same operation committed while this request was being
- * held (the reliable route's receipt now exists): the held copy can never be
- * sent. It is closed as release_failed / operation_committed, with no notice
- * (the sender's request is answered from the committed receipt instead).
+ * held (the reliable route's receipt now exists, so this is proven): the held
+ * copy is never sent, and the operation reads COMMITTED everywhere (the iMac's
+ * review #1301): released / operation_committed, with no notice (the sender's
+ * own write is in place, and their request is answered from its receipt).
  */
 export async function supersedeHeld({ heldId }, { db = supabase, now = Date.now() } = {}) {
   const at = new Date(now).toISOString();
-  const { error } = await db.from(TABLE).update({ state: "release_failed", request: null, decided_at: at, decided_by: null,
+  const { error } = await db.from(TABLE).update({ state: "released", request: null, decided_at: at, decided_by: null,
     decision_detail: "operation_committed", retain_until: new Date(now + DECISION_RETENTION_MS).toISOString(),
     release_claimed_at: null, release_claimed_by: null, notified_at: at }).eq("id", heldId).eq("state", "held");
   if (error) throw Object.assign(new Error("held_text_unavailable"), { code: "held_text_unavailable", cause: error });
@@ -433,10 +451,10 @@ function ownItem(r) {
   return { heldId: r.id, surface: r.surface, kind: r.kind, operationId: r.operation_key ?? null,
     operation: { scope: r.operation_scope ?? null, id: r.operation_key ?? null },
     target: { type: r.target_type ?? null, id: r.target_id ?? null }, context: objectOr(r.target_context), ...fieldsOf(r),
-    state: senderState(r.state), deliveryUnconfirmed: undecided && Boolean(r.release_in_doubt_at),
+    state: senderState(r.state), committed: committedOf(r.state), deliveryUnconfirmed: undecided && Boolean(r.release_in_doubt_at),
     text: undecided && typeof r.request?.text === "string" ? r.request.text : null,
     createdAt: r.created_at, expiresAt: r.expires_at ?? null, decidedAt: r.decided_at ?? null,
-    reason: r.state === "release_failed" || r.state === "unresolved" ? (r.decision_detail ?? null) : null };
+    reason: reasonOf(r) };
 }
 const OWN_COLUMNS = `${ROW_COLUMNS}, request`;
 const oops = (cause) => Object.assign(new Error("held_text_unavailable"), { code: "held_text_unavailable", status: 503, cause });
@@ -532,22 +550,32 @@ export async function getOwnHeldOperation({ userId, scope, operationId }, { db =
 
 // ── Durable proof of a write ───────────────────────────────────────────────
 //
-// What can establish the outcome of the original write of a held row:
+// What establishes the outcome of the original write of a held row:
 //   receipt — the operation's receipt is written in the SAME transaction as
 //             the write: client_operation_receipts (receipt triggers and the
 //             comment mutation functions), verse_dm_operation_receipts
 //             (commit_staged_verse_dm_v1), channel_hub_send_receipts (the
 //             reliable send function). Present = the write committed; and a
 //             replay with the same key answers from it (at most one write);
-//   fence   — cancel_client_operation_v1 serializes with the insert of the
-//             operation under one advisory lock and answers `committed` (the
-//             write exists) or writes a tombstone that refuses every later
-//             insert (main_message: the insert guard; main_comment: the
-//             receipt trigger): no write, ever;
+//   the write fence (migration 11, the iMac's review #1301) — every terminal
+//             decision of a row in a receipt namespace (refused,
+//             release_failed, expired, withdrawn, unresolved) is taken by the
+//             database under the operation's lock: a receipt committed before
+//             or while it waited turns it into released / operation_committed;
+//             once recorded as not written, any later receipt (and so its
+//             write) is refused (RMS11 operation_decided). So no code path
+//             decides "not written" from a read: the decision's own UPDATE
+//             returns what the database decided, and the callers act on that;
+//   tombstone — for the kinds the reliable layer can cancel (main_message,
+//             main_comment), cancel_client_operation_v1 is the SENDER's
+//             cancellation (reason client_cancelled): the fence turns any
+//             later decision into withdrawn;
 //   neither — an unkeyed request or a route-keyed one (native edits, Verse
 //             DM/chat, Verse comments, profiles): nothing durable records the
-//             write, so an attempt whose outcome is unknown is never replayed
-//             and never declared unwritten (it closes unresolved).
+//             write and no second writer shares the operation, so the held
+//             row's own transitions decide; an attempt whose outcome is
+//             unknown is never replayed and never declared unwritten (it
+//             closes unresolved).
 export const FENCED_KINDS = Object.freeze(new Set(["main_message", "main_comment"]));
 export function releaseDurability(row) {
   const key = row?.operation_key, scope = String(row?.operation_scope || "");
@@ -557,7 +585,8 @@ export function releaseDurability(row) {
     if (OPERATION_TABLES[kind]) return { receipt: { table: "client_operation_receipts", kind }, fence: FENCED_KINDS.has(kind) ? kind : null };
   }
   if (scope === "verse_dm_operation") return { receipt: { table: "verse_dm_operation_receipts" }, fence: null };
-  if (scope.startsWith("channel_hub:")) {
+  // The canonical integer form only, exactly as the database's fence reads it.
+  if (/^channel_hub:[1-9]\d{0,17}$/.test(scope)) {
     const verseId = Number(scope.slice("channel_hub:".length));
     if (Number.isSafeInteger(verseId)) return { receipt: { table: "channel_hub_send_receipts", verseId }, fence: null };
   }
@@ -596,21 +625,24 @@ async function defaultFence({ userId, kind, id, reason = null }) {
 
 // ── The sender cancels ─────────────────────────────────────────────────────
 
+/** held → withdrawn, as the database's write fence decides it: the recorded row (withdrawn, or released when the operation committed), or null when it was not held. */
 async function withdrawIfHeld(db, row, now) {
   const at = new Date(now).toISOString();
   const { data, error } = await db.from(TABLE).update({ state: "withdrawn", request: null, decided_at: at, decided_by: null,
     decision_detail: "sender_withdrawn", retain_until: new Date(now + DECISION_RETENTION_MS).toISOString(),
     release_claimed_at: null, release_claimed_by: null, notified_at: at })
-    .eq("id", row.id).eq("user_id", Number(row.user_id)).eq("state", "held").select("id").maybeSingle();
+    .eq("id", row.id).eq("user_id", Number(row.user_id)).eq("state", "held").select("id, state, decision_detail").maybeSingle();
   if (error) throw oops(error);
-  return Boolean(oneRow(data));
+  return oneRow(data);
 }
 
 /**
  * One truthful cancellation for a held write, across its receipt, its fence
  * and the held record (POST /rora/main/held-text/:heldId/withdraw and POST
- * /rora/main/actions/:kind/:operationId/cancel; the iMac's review #1293, R1):
- *   fenced kinds (main_message, main_comment): the fence runs FIRST.
+ * /rora/main/actions/:kind/:operationId/cancel; the iMac's reviews #1293 R1
+ * and #1301 R2):
+ *   fenced kinds (main_message, main_comment): the reliable layer's fence runs
+ *     FIRST.
  *     committed → the operation committed: { outcome: 'committed' } (a still
  *                 held copy is closed as operation_committed, no notice);
  *     cancelled → no write can ever commit: the held record is withdrawn (or,
@@ -618,17 +650,25 @@ async function withdrawIfHeld(db, row, now) {
  *                 as the sender's withdrawal): { outcome: 'cancelled' };
  *     no answer → nothing is changed: throws 503 (retry the cancel; the fence
  *                 is idempotent).
- *   every other record: the held record's own transition is the fence (a
- *     release must claim held → releasing first, and a held record never had
- *     an attempt that may have written: migration 11 CHECK). A committed
- *     receipt answers committed first. A release running or in doubt cannot
- *     be cancelled: { outcome: 'in_progress' }.
+ *   every other record: held → withdrawn through the database's write fence
+ *     (migration 11): it answers committed when the operation's receipt exists
+ *     or lands while it waits, and otherwise records withdrawn and refuses any
+ *     later write of that operation. Nothing is inferred from a read. A
+ *     release running or in doubt cannot be cancelled: { outcome: 'in_progress' }.
  *   decided: { outcome: 'decided', row }.
  */
 export async function cancelHeldWrite({ row, now = Date.now() }, { db = supabase, fence = defaultFence } = {}) {
   if (!UNDECIDED.includes(row.state)) return { outcome: "decided", row };
   const durability = releaseDurability(row);
   const close = async () => { if (row.state === "held") await supersedeHeld({ heldId: row.id }, { db, now }).catch((err) => { throw oops(err); }); };
+  const afterWithdraw = async (recorded) => {
+    if (recorded?.state === "withdrawn") return { outcome: "cancelled" };
+    if (recorded?.state === "released") return { outcome: "committed", resultId: null };
+    const current = await ownRow({ userId: row.user_id, heldId: row.id }, { db });
+    if (!current) return { outcome: "decided", row: { ...row, state: "withdrawn" } };
+    if (current.state === "released") return { outcome: "committed", resultId: null };
+    return UNDECIDED.includes(current.state) ? { outcome: "in_progress" } : { outcome: "decided", row: current };
+  };
   if (durability.fence) {
     let answer;
     try { answer = await fence({ userId: Number(row.user_id), kind: durability.fence, id: String(row.operation_key).toLowerCase() }); }
@@ -638,14 +678,15 @@ export async function cancelHeldWrite({ row, now = Date.now() }, { db = supabase
     }
     if (answer?.state === "committed") { await close(); return { outcome: "committed", resultId: answer.resultId ?? null }; }
     if (answer?.state !== "cancelled") throw oops(new Error("fence answer unknown"));
-    if (row.state === "held" && !(await withdrawIfHeld(db, row, now))) {
-      const current = await ownRow({ userId: row.user_id, heldId: row.id }, { db });
-      if (current && !UNDECIDED.includes(current.state)) return { outcome: "decided", row: current };
+    if (row.state === "held") {
+      const out = await afterWithdraw(await withdrawIfHeld(db, row, now));
+      // A release claimed it meanwhile: the release sees the tombstone and records the withdrawal.
+      return out.outcome === "in_progress" ? { outcome: "cancelled" } : out;
     }
     // A release that is not running now (in doubt, or a stale claim) is closed
     // as the sender's withdrawal at once: the fence proves nothing was or can be
     // written. A running release records the same itself (its write is refused).
-    if (row.state === "releasing" && (idleInDoubt(row) || staleClaim(row, now))) {
+    if (idleInDoubt(row) || staleClaim(row, now)) {
       const at = iso(now);
       const { error } = await db.from(TABLE).update({ ...decidedPatch("withdrawn", { detail: "sender_withdrawn", now }), notified_at: at })
         .eq("id", row.id).eq("state", "releasing").eq("release_claimed_at", row.release_claimed_at).select("id").maybeSingle();
@@ -654,13 +695,7 @@ export async function cancelHeldWrite({ row, now = Date.now() }, { db = supabase
     return { outcome: "cancelled" };
   }
   if (row.state === "releasing") return { outcome: "in_progress" };
-  if (durability.receipt && (await readReleaseReceipt(row, durability, { db }).catch((err) => { throw oops(err); }))) {
-    await close(); return { outcome: "committed", resultId: null };
-  }
-  if (await withdrawIfHeld(db, row, now)) return { outcome: "cancelled" };
-  const current = await ownRow({ userId: row.user_id, heldId: row.id }, { db });
-  if (!current) return { outcome: "decided", row: { ...row, state: "withdrawn" } };
-  return UNDECIDED.includes(current.state) ? { outcome: "in_progress" } : { outcome: "decided", row: current };
+  return afterWithdraw(await withdrawIfHeld(db, row, now));
 }
 
 /** Back-compatible: withdraw the caller's own held record by id. */
@@ -794,7 +829,7 @@ const detailCode = (value, fallback) => {
 };
 const failure = (code, status, extra = {}) => Object.assign(new Error(code), { code, status, ...extra });
 const unavailable = (cause) => failure("held_text_unavailable", 503, { cause });
-const DECIDED_COLUMNS = "id, user_id, surface, target_type, target_id, target_context, held_fields, state, decision_detail, decided_at";
+const DECIDED_COLUMNS = "id, user_id, surface, target_type, target_id, target_context, held_fields, state, decision_detail, decided_at, notified_at";
 const CLAIM_COLUMNS = "id, user_id, surface, route_method, route_path, kind, target_type, target_id, target_context, operation_scope, operation_key, request, text_digest, state, release_claimed_at, release_in_doubt_at";
 
 function decidedPatch(state, { actorId = null, detail, now }) {
@@ -817,7 +852,7 @@ const staleClaim = (r, now) => Date.parse(r.release_claimed_at) <= now - RELEASE
  * The portal queue: every undecided item, oldest first, with its text (the
  * moderator decides on the text; the privacy text says so). An item whose
  * release did not finish reads `releaseInDoubt` (the write may have happened:
- * only a durable receipt or fence can decide it, never a refusal);
+ * only the write's receipt or the database's write fence can decide it, never a refusal);
  * `replayable` says whether Release may try again (a receipt makes a repeat
  * write at most one); otherwise it closes unresolved at its expiry.
  */
@@ -835,24 +870,11 @@ export async function listHeldQueue({ limit = 50, now = Date.now() } = {}, { db 
       text: typeof r.request?.text === "string" ? r.request.text : "", termIds: r.term_ids || [], listVersions: r.list_versions || [],
       state: r.state, createdAt: r.created_at, expiresAt: r.expires_at,
       releaseRunning: releasing && !inDoubt, releaseInDoubt: inDoubt,
-      durability: durability.fence ? "fenced" : durability.receipt ? "receipt" : "none",
+      // fenced: a receipt namespace, so the database's write fence decides every outcome (migration 11).
+      durability: durability.receipt ? "fenced" : "none",
       replayable: Boolean(durability.receipt),
     };
   });
-}
-
-/**
- * A held (never attempted) row whose operation committed by the sender's own
- * normal write (the race the gate supersedes): reconciled before any final
- * refusal or expiry, so the sender is never told "can't be sent" for a write
- * that exists. Closed as operation_committed (no notice); true when closed.
- */
-async function supersedeIfCommitted(db, row, now) {
-  const durability = releaseDurability(row);
-  if (row.state !== "held" || !durability.receipt) return false;
-  if (!(await readReleaseReceipt(row, durability, { db }))) return false;
-  await supersedeHeld({ heldId: row.id }, { db, now }).catch((err) => { throw unavailable(err); });
-  return true;
 }
 
 /** The held row of a client operation that has committed: closed (no notice). Errors are logged; the committed answer stands. */
@@ -865,18 +887,24 @@ export async function supersedeHeldOperation({ userId, kind, operationId, now = 
 
 /**
  * Refuse: nothing is written, the text is cleared, the sender is told. Only an
- * item still held, and only when its operation has no committed receipt.
+ * item still held. The database's write fence (migration 11) decides with the
+ * update itself, under the operation's lock (the iMac's review #1301, R2):
+ * when the sender's own write of the operation committed (before, or while
+ * the refusal waited), the row is recorded released / operation_committed and
+ * this answers 409 held_text_operation_committed (no notice); when the sender
+ * had cancelled it, withdrawn (no notice); otherwise refused, and any later
+ * write of the operation is refused by the database.
  */
 export async function refuseHeldText({ heldId, actor, now = Date.now() }, { db = supabase, notify = notifySender } = {}) {
   if (!UUID.test(String(heldId || ""))) throw failure("held_text_not_found", 404);
-  const { data: found, error: readError } = await db.from(TABLE).select(CLAIM_COLUMNS).eq("id", heldId).maybeSingle();
-  if (readError) throw unavailable(readError);
-  if (oneRow(found) && (await supersedeIfCommitted(db, oneRow(found), now))) throw failure("held_text_operation_committed", 409);
   const { data, error } = await db.from(TABLE).update(decidedPatch("refused", { actorId: actor?.id ?? null, detail: "moderator_refused", now }))
     .eq("id", heldId).eq("state", "held").select(DECIDED_COLUMNS).maybeSingle();
   if (error) throw unavailable(error);
-  if (!data) throw await currentState(db, heldId);
-  return { heldId: data.id, state: data.state, detail: data.decision_detail, notice: await notify(data, { db }) };
+  const row = oneRow(data);
+  if (!row) throw await currentState(db, heldId);
+  if (row.state === "released") throw failure("held_text_operation_committed", 409, { state: "released", detail: row.decision_detail });
+  if (row.state !== "refused") return { heldId: row.id, state: row.state, detail: row.decision_detail, notice: "none" };
+  return { heldId: row.id, state: row.state, detail: row.decision_detail, notice: await notify(row, { db }) };
 }
 
 /**
@@ -905,25 +933,33 @@ async function claimForRelease(db, heldId, claim, now) {
 }
 
 /**
- * Release (the iMac's reviews #1289/#1293, R1/R2). Claim the item, then:
- *   a FIRST attempt performs the original write as the sender (`dispatch`,
- *   heldTextRelease.dispatchHeldRelease) and records its typed outcome:
- *     released → released; refused → release_failed (the route's own refusal
- *     of this attempt); retry (an answer typed as pre-write) → back to held;
- *     in doubt → stays releasing, marked release_in_doubt_at (never held again).
- *   a RECONCILIATION (an earlier attempt may have written) first asks the
- *   durable record, and never infers "nothing written" from a later refusal:
- *     the sender's tombstone (fenced kinds) → withdrawn (no notice);
- *     a receipt → released, with no second write;
- *     no receipt namespace → stays in doubt, no replay (409; it closes
- *       unresolved at expiry);
- *     a receipt namespace without the receipt → replays with the SAME key (the
- *       receipt makes it at most one write); not released → the receipt is read
- *       again, then a fenced kind is fenced (committed → released, cancelled →
- *       release_failed), anything else stays in doubt.
- * Every record after the claim is fenced on this claim.
+ * Release (the iMac's reviews #1289/#1293/#1301, R1/R2). Claim the item, then
+ * ask the durable record FIRST, for a first claim exactly as for a takeover: a
+ * held copy shares its operation with the sender's own write, which may
+ * already have committed, and a later denial never negates an earlier commit.
+ *   the sender's tombstone (fenced kinds) → withdrawn (no notice);
+ *   a receipt → released with no write: operation_committed for a first claim
+ *     (the sender's own write; no notice), released for a takeover (the
+ *     earlier attempt wrote it; the sender is told);
+ *   a takeover with no receipt namespace → stays in doubt, no replay (409; it
+ *     closes unresolved at expiry);
+ *   a read that fails → nothing is attempted: a first claim goes back to held
+ *     (503 retry), a takeover stays in doubt.
+ * Then the original write as the sender (`dispatch`,
+ * heldTextRelease.dispatchHeldRelease), with its typed outcome:
+ *   released → released;
+ *   refused (the route refused this attempt) → release_failed, recorded
+ *     through the database's write fence (migration 11): in a receipt
+ *     namespace the fence records released / operation_committed when the
+ *     operation committed before or while it waited, and otherwise refuses
+ *     every later write of it, so "not written" stays true. A first claim with
+ *     no receipt namespace has no earlier attempt and no second writer;
+ *   retry (typed pre-write) → back to held (a first claim; a takeover stays in doubt);
+ *   in doubt → stays releasing, marked release_in_doubt_at (never held again).
+ * Every record after the claim is fenced on this claim and reports the state
+ * the database recorded (and a notice only when that state has one).
  */
-export async function releaseHeldText({ heldId, actor, now = Date.now() }, { db = supabase, dispatch, notify = notifySender, fence = defaultFence } = {}) {
+export async function releaseHeldText({ heldId, actor, now = Date.now() }, { db = supabase, dispatch, notify = notifySender } = {}) {
   if (!UUID.test(String(heldId || ""))) throw failure("held_text_not_found", 404);
   if (typeof dispatch !== "function") throw unavailable(new Error("release dispatcher missing"));
   const claimedAt = iso(now);
@@ -935,30 +971,38 @@ export async function releaseHeldText({ heldId, actor, now = Date.now() }, { db 
   const record = async (state, detail, { notice = true, status = undefined } = {}) => {
     const patch = { ...decidedPatch(state, { actorId: actor?.id ?? null, detail, now: Date.now() }), ...(notice ? {} : { notified_at: iso(Date.now()) }) };
     const { data, error: recordError } = await fenced(db.from(TABLE).update(patch)).select(DECIDED_COLUMNS).maybeSingle();
-    if (recordError || !oneRow(data)) {
+    const recorded = oneRow(data);
+    if (recordError || !recorded) {
       // Known but not recorded: the claim stays, and the next takeover
       // reconciles from the durable record (or closes unresolved without one).
       logger.error({ code: recordError?.code, heldId, state, context: "heldText.release" }, "Held-text release outcome could not be recorded");
       throw failure("held_text_outcome_unrecorded", 503, { outcome: state, detail });
     }
-    return { heldId, state, detail, ...(status ? { status } : {}), notice: notice ? await notify(oneRow(data), { db }) : "none" };
+    return { heldId, state: recorded.state, detail: recorded.decision_detail, ...(status && recorded.state === state ? { status } : {}),
+      notice: recorded.notified_at ? "none" : await notify(recorded, { db }) };
   };
   const inDoubt = async (detail) => {
     const { error: markError } = await fenced(db.from(TABLE).update({ release_in_doubt_at: iso(Math.max(Date.now(), now)), decision_detail: detail })).select("id").maybeSingle();
     if (markError) logger.error({ code: markError.code, heldId, context: "heldText.release" }, "Held-text in-doubt mark not written; the claim goes stale and is reconciled");
     throw failure("held_text_release_in_doubt", 409, { detail, replayable: Boolean(durability.receipt) });
   };
+  const backToHeld = async (detail) => {
+    const { error: backError } = await fenced(db.from(TABLE).update({ state: "held", release_claimed_at: null, release_claimed_by: null })).select("id").maybeSingle();
+    if (backError) logger.error({ code: backError.code, heldId, context: "heldText.release" }, "Held-text claim not returned; it is taken over after its stale window");
+    throw failure("held_text_release_retry", 503, { detail });
+  };
   const senderCancelled = async () => (durability.fence ? (await tombstoneReason(row, durability.fence, { db })) === SENDER_CANCEL : false);
   const receiptCommitted = () => readReleaseReceipt(row, durability, { db });
 
-  if (reconcile) {
-    let committed, cancelled;
-    try { cancelled = await senderCancelled(); committed = !cancelled && (await receiptCommitted()); }
-    catch (err) { logger.error({ code: err?.code, heldId, context: "heldText.release" }, "Held-text reconciliation read failed"); return inDoubt("reconcile_unreadable"); }
-    if (cancelled) return record("withdrawn", "sender_withdrawn", { notice: false });
-    if (committed) return record("released", "released");
-    if (!durability.receipt) return inDoubt("no_durable_receipt");
+  let cancelled, committed;
+  try { cancelled = await senderCancelled(); committed = !cancelled && (await receiptCommitted()); }
+  catch (err) {
+    logger.error({ code: err?.code, heldId, context: "heldText.release" }, "Held-text durable record unreadable before the release");
+    return reconcile ? inDoubt("reconcile_unreadable") : backToHeld("reconcile_unreadable");
   }
+  if (cancelled) return record("withdrawn", "sender_withdrawn", { notice: false });
+  if (committed) return reconcile ? record("released", "released") : record("released", "operation_committed", { notice: false });
+  if (reconcile && !durability.receipt) return inDoubt("no_durable_receipt");
 
   let outcome;
   try { outcome = await dispatch(row); }
@@ -970,28 +1014,10 @@ export async function releaseHeldText({ heldId, actor, now = Date.now() }, { db 
   const code = detailCode(outcome.code, outcome.status ? `http_${outcome.status}` : "release_in_doubt");
   try { if (await senderCancelled()) return record("withdrawn", "sender_withdrawn", { notice: false }); }
   catch { return inDoubt("reconcile_unreadable"); }
-
-  if (!reconcile) {
-    if (outcome.kind === "refused") return record("release_failed", code, { status: outcome.status });
-    if (outcome.kind === "retry") {
-      const { error: backError } = await fenced(db.from(TABLE).update({ state: "held", release_claimed_at: null, release_claimed_by: null })).select("id").maybeSingle();
-      if (backError) logger.error({ code: backError.code, heldId, context: "heldText.release" }, "Held-text claim not returned; it is taken over after its stale window");
-      throw failure("held_text_release_retry", 503, { detail: code });
-    }
-    return inDoubt(code);
-  }
-  // A reconciliation: an earlier attempt may have written. Only durable proof decides.
-  try { if (await receiptCommitted()) return record("released", "released"); }
-  catch { return inDoubt("reconcile_unreadable"); }
-  if (outcome.kind === "refused" && durability.fence) {
-    let answer;
-    try { answer = await fence({ userId: Number(row.user_id), kind: durability.fence, id: String(row.operation_key).toLowerCase(), reason: "held_release_failed" }); }
-    catch (err) { logger.error({ code: err?.code, heldId, context: "heldText.release" }, "Held-text fence did not answer"); return inDoubt("fence_unavailable"); }
-    if (answer?.state === "committed") return record("released", "released");
-    if (answer?.state === "cancelled") return record("release_failed", code);
-    return inDoubt("fence_unavailable");
-  }
-  return inDoubt(outcome.kind === "refused" ? "no_write_proof" : code);
+  // The route refused this attempt: release_failed, as the write fence decides it.
+  if (outcome.kind === "refused") return record("release_failed", code, { status: outcome.status });
+  if (outcome.kind === "retry" && !reconcile) return backToHeld(code);
+  return inDoubt(code);
 }
 
 const NOTICE_RELEASED = "Your message was reviewed and sent.";
@@ -1043,11 +1069,14 @@ export async function notifySender(row, { db = supabase, createEvent = null } = 
 /**
  * At expiry, an item whose release is in doubt (or whose claim went stale) is
  * closed from the durable record, without a write: the sender's tombstone →
- * withdrawn; a receipt → released; a fenced kind → fenced (committed →
- * released, cancelled → release_failed); otherwise unresolved. Returns the
- * notice result, or null when another worker holds it.
+ * withdrawn; a receipt → released (the sender is told it was sent); otherwise,
+ * in a receipt namespace, release_failed through the database's write fence
+ * (released / operation_committed if the write commits before or while it
+ * waits; otherwise no write of the operation can ever commit), and with no
+ * receipt namespace, unresolved. Returns the notice result, or null when
+ * another worker holds it.
  */
-async function closeReleasing(db, current, now, { notify, fence }) {
+async function closeReleasing(db, current, now, { notify }) {
   if (!idleInDoubt(current) && !staleClaim(current, now)) return null;
   const claimedAt = iso(now);
   const { data: taken, error } = await db.from(TABLE)
@@ -1057,50 +1086,48 @@ async function closeReleasing(db, current, now, { notify, fence }) {
   const row = oneRow(taken);
   if (!row) return null;
   const durability = releaseDurability(row);
-  let state = "unresolved", detail = "outcome_unknown";
+  let state = durability.receipt ? "release_failed" : "unresolved", detail = durability.receipt ? "release_not_completed" : "outcome_unknown";
   if (durability.fence && (await tombstoneReason(row, durability.fence, { db })) === SENDER_CANCEL) { state = "withdrawn"; detail = "sender_withdrawn"; }
   else if (await readReleaseReceipt(row, durability, { db })) { state = "released"; detail = "released"; }
-  else if (durability.fence) {
-    const answer = await fence({ userId: Number(row.user_id), kind: durability.fence, id: String(row.operation_key).toLowerCase(), reason: "held_release_expired" });
-    if (answer?.state === "committed") { state = "released"; detail = "released"; }
-    else if (answer?.state === "cancelled") { state = "release_failed"; detail = "release_not_completed"; }
-    else throw unavailable(new Error("fence answer unknown"));
-  }
   const patch = { ...decidedPatch(state, { detail, now }), ...(state === "withdrawn" ? { notified_at: iso(now) } : {}) };
   const { data, error: recordError } = await db.from(TABLE).update(patch)
     .eq("id", row.id).eq("state", "releasing").eq("release_claimed_at", claimedAt).select(DECIDED_COLUMNS).maybeSingle();
   if (recordError) throw unavailable(recordError);
-  if (!oneRow(data) || state === "withdrawn") return "sent";
-  return notify(oneRow(data), { db });
+  const recorded = oneRow(data);
+  if (!recorded || recorded.notified_at) return "sent";
+  return notify(recorded, { db });
 }
 
 /**
  * essential.held_texts: (1) an item undecided past its 14 days expires
- * (treated as refused; the text is cleared; the sender is told); (2) an item
+ * (treated as refused; the text is cleared; the sender is told), through the
+ * database's write fence; (2) an item
  * whose release is in doubt past its 14 days is closed from the durable record
  * (closeReleasing; never refused, never replayed); (3) a notice that failed is
  * sent again; (4) decision records past their year are deleted. No counts out;
  * any failure fails the run (after trying the rest).
  */
-export async function runHeldTextMaintenance({ now = Date.now(), batch = 100 } = {}, { db = supabase, notify = notifySender, fence = defaultFence } = {}) {
+export async function runHeldTextMaintenance({ now = Date.now(), batch = 100 } = {}, { db = supabase, notify = notifySender } = {}) {
   let pending = false;
   const { data: due, error } = await db.from(TABLE).select(CLAIM_COLUMNS).eq("state", "held").lt("expires_at", iso(now))
     .order("expires_at", { ascending: true }).limit(batch);
   if (error) throw failure("held_text_maintenance_unreadable", 503);
   for (const current of due || []) {
-    const id = current.id;
-    try { if (await supersedeIfCommitted(db, current, now)) continue; }
-    catch { pending = true; continue; }
+    // held → expired through the database's write fence: released /
+    // operation_committed (no notice) when the sender's own write of the
+    // operation committed before or while it waited, withdrawn when they had
+    // cancelled it; otherwise expired, and no later write of it can commit.
     const { data, error: expireError } = await db.from(TABLE).update(decidedPatch("expired", { detail: "expired_after_14_days", now }))
-      .eq("id", id).eq("state", "held").select(DECIDED_COLUMNS).maybeSingle();
+      .eq("id", current.id).eq("state", "held").select(DECIDED_COLUMNS).maybeSingle();
     if (expireError) { pending = true; continue; }
-    if (data && (await notify(data, { db })) !== "sent") pending = true;
+    const recorded = oneRow(data);
+    if (recorded && !recorded.notified_at && (await notify(recorded, { db })) !== "sent") pending = true;
   }
   const { data: stuck, error: stuckError } = await db.from(TABLE).select(CLAIM_COLUMNS).eq("state", "releasing").lt("expires_at", iso(now))
     .order("expires_at", { ascending: true }).limit(batch);
   if (stuckError) pending = true;
   for (const current of stuck || []) {
-    try { const sent = await closeReleasing(db, current, now, { notify, fence }); if (sent && sent !== "sent") pending = true; }
+    try { const sent = await closeReleasing(db, current, now, { notify }); if (sent && sent !== "sent") pending = true; }
     catch (err) { logger.error({ code: err?.code, heldId: current.id, context: "heldText.maintenance" }, "In-doubt held text not closed now"); pending = true; }
   }
   const { data: unsent, error: unsentError } = await db.from(TABLE).select(DECIDED_COLUMNS).is("notified_at", null).in("state", DECIDED)

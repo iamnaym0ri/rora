@@ -1,0 +1,19 @@
+   × DEFECT H1: same operation with different held text/target receives old success instead of conflict
+   × DEFECT H1: retry of the exact held request bypasses its receipt when screening later allows it
+   × DEFECT H1: changed ordinary text under held operation runs the write handler and leaves the held copy
+   × DEFECT H2: schema-valid staged attachment is accepted into a text-only hold
+   × DEFECT H3: real chat-edit schema and route lose the held target
+   × DEFECT H3: a Verse comment edit loses query-only runtime context from its stored request
+   × DEFECT H3: predefined profile settings have no Verse target
+   × R3 fields: identical held profile retry loses heldFields and notApplied
+   × R3 native recovery: operation lookup loses a decision when the initial heldId response was lost
+   × R3 fields: clearing a clean profile field will apply but is omitted from heldFields
+   × R1 cancellation: reliable cancel discards a database committed result and reports cancelled
+   × R1 cancellation: direct withdrawal discards a committed tombstone result too
+   × R1: a commit with 503 outcome_unknown goes back to held and may be refused as if nothing was written
+   × R2: stale takeover replays an unkeyed edit and overwrites a newer edit after an in-doubt commit
+   × R3: authoritative operation GET reports not-found while the same Main DM operation is held
+   × R4: decision erases Verse context; the final retry and inbox notice cannot locate the edited message
+⎯⎯⎯⎯⎯⎯ Failed Tests 16 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  3 failed (3)
+      Tests  16 failed | 1 passed (17)

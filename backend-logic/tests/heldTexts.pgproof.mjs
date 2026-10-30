@@ -46,7 +46,28 @@ try {
     CREATE TABLE public.main_messages (id bigserial PRIMARY KEY, sender_id bigint NOT NULL, body text, client_operation_id uuid, client_request_hash text);`);
   await admin.query(SQL("MEDIA_SAFETY_2026-10-06_10_operation_cancellation.sql"));
   await admin.query(`CREATE TRIGGER record_client_operation AFTER INSERT ON public.main_messages FOR EACH ROW EXECUTE FUNCTION public.record_client_operation_v1('main_message', 'sender_id')`);
+  await step("#1301: migration 11 refuses without its prerequisites (the three receipt tables and the tombstones), changing nothing", async () => {
+    await assert.rejects(admin.query(MIGRATION), /held_texts prerequisite missing/);
+    await admin.query("ROLLBACK").catch(() => {});
+    assert.equal((await admin.query(`SELECT to_regclass('public.held_texts') t`)).rows[0].t, null);
+  });
+  // The other two receipt namespaces, with the key columns of their live definitions (the fence reads only those).
+  await admin.query(`CREATE TABLE public.verse_dm_operation_receipts (user_id bigint NOT NULL REFERENCES public.rora(id) ON DELETE CASCADE, operation_id uuid NOT NULL,
+      created_at timestamptz NOT NULL DEFAULT clock_timestamp(), result_id uuid, PRIMARY KEY (user_id, operation_id));
+    CREATE TABLE public.channel_hub_send_receipts (actor_user_id bigint NOT NULL, verse_id bigint NOT NULL, action_id uuid NOT NULL, message_id uuid,
+      created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (actor_user_id, verse_id, action_id));
+    GRANT SELECT ON public.verse_dm_operation_receipts, public.channel_hub_send_receipts TO service_role;`);
   await step("migration 11 applies, and applies again (idempotent)", async () => { await admin.query(MIGRATION); await admin.query(MIGRATION); });
+  await step("#1301 catalog: the decision fence on held_texts and the receipt fence on all three receipt tables; neither function is executable by PUBLIC, anon or authenticated", async () => {
+    const triggers = (await admin.query(`SELECT c.relname, t.tgname FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid WHERE t.tgname IN ('held_text_decision_fence','held_text_receipt_fence') ORDER BY 1`)).rows;
+    assert.deepEqual(triggers.map((r) => `${r.relname}.${r.tgname}`), ["channel_hub_send_receipts.held_text_receipt_fence", "client_operation_receipts.held_text_receipt_fence",
+      "held_texts.held_text_decision_fence", "verse_dm_operation_receipts.held_text_receipt_fence"]);
+    for (const fn of ["public.held_text_decision_fence_v1()", "public.held_text_receipt_fence_v1()"]) {
+      for (const role of ["anon", "authenticated"]) assert.equal((await admin.query(`SELECT has_function_privilege($1, $2, 'EXECUTE') h`, [role, fn])).rows[0].h, false, `${role} ${fn}`);
+      const acl = (await admin.query(`SELECT proacl::text a FROM pg_proc WHERE oid = $1::regprocedure`, [fn])).rows[0].a;
+      assert.ok(acl && !/(^|[{,])=X/.test(acl), `PUBLIC execute on ${fn}: ${acl}`);
+    }
+  });
   await step("catalog: RLS on, no policy; service_role SELECT/INSERT/UPDATE/DELETE only; anon and authenticated have nothing", async () => {
     const r = (await admin.query(`SELECT relrowsecurity FROM pg_class WHERE oid='public.held_texts'::regclass`)).rows[0];
     assert.equal(r.relrowsecurity, true);
@@ -224,13 +245,14 @@ try {
     assert.equal((await held.releaseHeldText({ heldId: a, actor }, { db, fence, notify, dispatch: async () => { dispatched++; return { kind: "released", status: 201 }; } })).state, "released");
     assert.equal(dispatched, 0);
     assert.equal((await admin.query(`SELECT count(*)::int n FROM main_messages WHERE client_operation_id = $1`, [A])).rows[0].n, 1);
-    // (b) no write, in doubt; the replay is refused: release_failed only after the real fence wrote its tombstone
+    // (b) no write, in doubt; the replay is refused: release_failed through the database's write fence (#1301), which then refuses the write for good
     const B = "71111111-2222-4333-8444-555555555555";
     const b = await holdKeyed(B);
     await assert.rejects(held.releaseHeldText({ heldId: b, actor }, { db, fence, notify, dispatch: async () => ({ kind: "in_doubt", status: 500, code: "message_send_failed" }) }), (e) => e.code === "held_text_release_in_doubt");
     assert.equal((await held.releaseHeldText({ heldId: b, actor }, { db, fence, notify, dispatch: async () => ({ kind: "refused", status: 403, code: "thread_access_denied" }) })).state, "release_failed");
-    assert.equal((await admin.query(`SELECT reason FROM client_operation_tombstones WHERE operation_id = $1`, [B])).rows[0].reason, "held_release_failed");
-    assert.equal(await denied(admin, `INSERT INTO main_messages (sender_id, body, client_operation_id, client_request_hash) VALUES (960002, 'x', '${B}', '${HASH}')`), "RMS10");
+    assert.equal((await admin.query(`SELECT count(*)::int n FROM client_operation_tombstones WHERE operation_id = $1`, [B])).rows[0].n, 0);
+    assert.equal(await denied(admin, `INSERT INTO main_messages (sender_id, body, client_operation_id, client_request_hash) VALUES (960002, 'x', '${B}', '${HASH}')`), "RMS11");
+    assert.equal((await admin.query(`SELECT count(*)::int n FROM main_messages WHERE client_operation_id = $1`, [B])).rows[0].n, 0);
     // (c) the sender cancels a held write: fence first, then the held record; a later insert of the operation is refused
     const C = "81111111-2222-4333-8444-555555555555";
     const c = await holdKeyed(C);
@@ -239,6 +261,123 @@ try {
     assert.equal((await admin.query(`SELECT state FROM held_texts WHERE id = $1`, [c])).rows[0].state, "withdrawn");
     assert.equal(await denied(admin, `INSERT INTO main_messages (sender_id, body, client_operation_id, client_request_hash) VALUES (960002, 'x', '${C}', '${HASH}')`), "RMS10");
     assert.deepEqual(notices.map((n) => n.actionPayload.kind), ["held_text_released", "held_text_refused"]);
+  });
+  await step("#1301 R2 in real SQL, one terminal-outcome class: first release, refusal, expiry and cancellation against a normal writer on ANOTHER connection that commits before, DURING (holding the lock while the decision waits) or after", async () => {
+    const writer = new pg.Client({ connectionString: box.connectionString }), watcher = new pg.Client({ connectionString: box.connectionString });
+    await writer.connect(); await watcher.connect();
+    try {
+      const notices = [];
+      // The real notice path (it marks notified_at); the inbox event itself is captured.
+      const notify = async (row, o) => { const sent = await held.notifySender(row, { ...o, createEvent: async (e) => e }); notices.push({ state: row.state, detail: row.decision_detail }); return sent; };
+      const actor = { id: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee" };
+      const holdKeyed = async (op, over = {}) => (await held.holdRequest({ req: fakeReq({ user: { id: 960002 }, headers: { "idempotency-key": op }, ...over.req }), surface: over.surface || "main_dm",
+        texts: ["[sweep-test] zqxv-canary-hold"], matched: ["canary.hold"], versions: ["v"], receiptName: over.receiptName || "client_operation_receipts:main_message", fields: ["text"] }, { db })).heldId;
+      const insertMessage = (client, op) => client.query(`INSERT INTO main_messages (sender_id, body, client_operation_id, client_request_hash) VALUES (960002, '[sweep-test] normal writer', $1, $2)`, [op, HASH]);
+      const messages = async (op) => (await admin.query(`SELECT count(*)::int n FROM main_messages WHERE client_operation_id = $1`, [op])).rows[0].n;
+      const stateOf = async (id) => (await admin.query(`SELECT state, decision_detail, notified_at IS NOT NULL notified, request IS NULL cleared FROM held_texts WHERE id = $1`, [id])).rows[0];
+      // Until some backend waits on an advisory lock (the decision behind the writer, or the writer behind the decision).
+      const waitForLockWait = async () => {
+        for (let i = 0; i < 200; i++) {
+          if ((await watcher.query(`SELECT count(*)::int n FROM pg_locks WHERE locktype = 'advisory' AND NOT granted`)).rows[0].n > 0) return;
+          await new Promise((r) => setTimeout(r, 25));
+        }
+        throw new Error("no backend ever waited on the operation lock");
+      };
+      // During: the writer's transaction holds the operation's locks (its receipt is written, not committed) while the decision runs.
+      const during = async (op, decide, insert = insertMessage) => {
+        await writer.query("BEGIN"); await insert(writer, op);
+        const pending = decide().then((v) => ({ v }), (e) => ({ e }));
+        await waitForLockWait();
+        await writer.query("COMMIT");
+        return pending;
+      };
+
+      // First release (the reviewer's fixture): committed BEFORE, authorization denied now → released / operation_committed, nothing dispatched, no notice.
+      const F1 = "a1111111-2222-4333-8444-555555555555", f1 = await holdKeyed(F1);
+      await insertMessage(writer, F1);
+      let dispatched = 0;
+      const deny = async () => { dispatched++; return { kind: "refused", status: 403, code: "legal_acceptance_required" }; };
+      assert.deepEqual(await held.releaseHeldText({ heldId: f1, actor }, { db, notify, dispatch: deny }).then((r) => [r.state, r.detail, r.notice]), ["released", "operation_committed", "none"]);
+      assert.equal(dispatched, 0);
+      // First release, the writer commits DURING: the attempt is refused (403), release_failed waits for the lock, the fence finds the receipt.
+      const F2 = "a2111111-2222-4333-8444-555555555555", f2 = await holdKeyed(F2);
+      const r2 = await during(F2, () => held.releaseHeldText({ heldId: f2, actor }, { db, notify, dispatch: deny }));
+      assert.deepEqual([r2.v?.state, r2.v?.detail, r2.v?.notice], ["released", "operation_committed", "none"]);
+      assert.equal(await messages(F2), 1);
+
+      // Refusal: BEFORE and DURING → 409 held_text_operation_committed (released / operation_committed, no notice); one message each.
+      const R1 = "b1111111-2222-4333-8444-555555555555", r1 = await holdKeyed(R1);
+      await insertMessage(writer, R1);
+      await assert.rejects(held.refuseHeldText({ heldId: r1, actor }, { db, notify }), (e) => e.code === "held_text_operation_committed" && e.status === 409);
+      const R2 = "b2111111-2222-4333-8444-555555555555", rr2 = await holdKeyed(R2);
+      const out2 = await during(R2, () => held.refuseHeldText({ heldId: rr2, actor }, { db, notify }));
+      assert.equal(out2.e?.code, "held_text_operation_committed");
+      for (const [id, op] of [[r1, R1], [rr2, R2]]) {
+        assert.deepEqual(await stateOf(id), { state: "released", decision_detail: "operation_committed", notified: true, cleared: true });
+        assert.equal(await messages(op), 1);
+      }
+      // Refusal AFTER-then-write: the decision holds the lock in its open transaction; the writer waits, then is refused (RMS11) and rolls back.
+      const R3 = "b3111111-2222-4333-8444-555555555555", r3 = await holdKeyed(R3);
+      await runtime.query("BEGIN");
+      const refused = await held.refuseHeldText({ heldId: r3, actor }, { db, notify });
+      assert.equal(refused.state, "refused");
+      const blocked = insertMessage(writer, R3).then(() => null, (e) => e.code);
+      await waitForLockWait();
+      await runtime.query("COMMIT");
+      assert.equal(await blocked, "RMS11");
+      assert.equal(await messages(R3), 0);
+      assert.deepEqual(await stateOf(r3), { state: "refused", decision_detail: "moderator_refused", notified: true, cleared: true });
+
+      // Expiry: BEFORE and DURING → released / operation_committed (no notice); nothing written → expired (notice) and a later write refused.
+      const E1 = "c1111111-2222-4333-8444-555555555555", e1 = await holdKeyed(E1);
+      const E2 = "c2111111-2222-4333-8444-555555555555", e2 = await holdKeyed(E2);
+      const E3 = "c3111111-2222-4333-8444-555555555555", e3 = await holdKeyed(E3);
+      await admin.query(`UPDATE held_texts SET expires_at = now() - interval '1 minute' WHERE id = ANY($1::uuid[])`, [[e1, e2, e3]]);
+      await insertMessage(writer, E1);
+      const before = notices.length;
+      const maint = await during(E2, () => held.runHeldTextMaintenance({}, { db, notify }));
+      assert.ok(!maint.e, maint.e?.message);
+      assert.deepEqual([(await stateOf(e1)).state, (await stateOf(e2)).state, (await stateOf(e3)).state], ["released", "released", "expired"]);
+      assert.deepEqual(notices.slice(before), [{ state: "expired", detail: "expired_after_14_days" }]);
+      assert.equal(await denied(writer, `INSERT INTO main_messages (sender_id, body, client_operation_id, client_request_hash) VALUES (960002, 'x', '${E3}', '${HASH}')`), "RMS11");
+
+      // Cancellation in a receipt namespace with no reliable-layer tombstone (the staged Look Into send, verse_dm_operation_receipts).
+      const lookInto = (op) => ({ receiptName: "verse_dm_operation_receipts", surface: "verse_dm",
+        req: { route: { path: "/messages/look-into/operations/:operationId/send" }, params: { operationId: op }, body: { threadId: "t-1", text: "[sweep-test] zqxv-canary-hold" }, headers: {} } });
+      const insertDm = (client, op) => client.query(`INSERT INTO verse_dm_operation_receipts (user_id, operation_id) VALUES (960002, $1)`, [op]);
+      const V1 = "d1111111-2222-4333-8444-555555555555", v1 = await holdKeyed(V1, lookInto(V1));
+      assert.equal((await admin.query(`SELECT operation_scope FROM held_texts WHERE id = $1`, [v1])).rows[0].operation_scope, "verse_dm_operation");
+      const c1 = await during(V1, () => held.withdrawHeldText({ userId: 960002, heldId: v1 }, { db }), insertDm);
+      assert.equal(c1.v?.state, "committed");
+      assert.equal((await stateOf(v1)).state, "released");
+      const V2 = "d2111111-2222-4333-8444-555555555555", v2 = await holdKeyed(V2, lookInto(V2));
+      assert.equal((await held.withdrawHeldText({ userId: 960002, heldId: v2 }, { db })).state, "cancelled");
+      assert.equal(await denied(writer, `INSERT INTO verse_dm_operation_receipts (user_id, operation_id) VALUES (960002, '${V2}')`), "RMS11");
+      // The Channel Hub namespace (per Verse; the canonical integer id): refused, then the send's receipt is refused.
+      const H1 = "e1111111-2222-4333-8444-555555555555";
+      const h1 = await holdKeyed(H1, { receiptName: "channel_hub_send_receipts", surface: "verse_chat",
+        req: { route: { path: "/:id/channel-hub/messages/send" }, params: { id: "61" }, body: { actionKey: H1, target: { verseId: 61, channelId: "9" }, body: "[sweep-test] zqxv-canary-hold" }, headers: {} } });
+      assert.equal((await admin.query(`SELECT operation_scope FROM held_texts WHERE id = $1`, [h1])).rows[0].operation_scope, "channel_hub:61");
+      assert.equal((await held.refuseHeldText({ heldId: h1, actor }, { db, notify })).state, "refused");
+      assert.equal(await denied(writer, `INSERT INTO channel_hub_send_receipts (actor_user_id, verse_id, action_id) VALUES (960002, 61, '${H1}')`), "RMS11");
+      // An unrelated operation and another person's operation are never fenced by these decisions.
+      await writer.query(`INSERT INTO channel_hub_send_receipts (actor_user_id, verse_id, action_id) VALUES (960003, 61, '${H1}')`);
+      await insertMessage(writer, "f1111111-2222-4333-8444-555555555555");
+
+      // #1301 R2/R3: a superseded copy reads COMMITTED on the exact lookup, the item, the list and the operation status.
+      const exact = await held.getOwnHeldOperation({ userId: 960002, scope: "client_operation:main_message", operationId: R1 }, { db });
+      assert.deepEqual([exact.state, exact.committed, exact.reason], ["released", true, "operation_committed"]);
+      const status = await held.heldOperationStatus({ userId: 960002, kind: "main_message", operationId: R1 }, { db });
+      assert.deepEqual([status.status, status.body.code, status.body.committed, status.body.reason], [410, "operation_committed_unavailable", true, "operation_committed"]);
+      const refusedItem = await held.getOwnHeldText({ userId: 960002, heldId: r3 }, { db });
+      assert.deepEqual([refusedItem.state, refusedItem.committed], ["refused", false]);
+      // Notices: only the decisions recorded as not written (R3 and the Channel Hub refusal; E3's expiry above). None for a committed operation.
+      assert.deepEqual(notices.filter((n) => n.state !== "expired").map((n) => n.state), ["refused", "refused"]);
+    } finally {
+      await writer.query("ROLLBACK").catch(() => {});
+      await runtime.query("ROLLBACK").catch(() => {});
+      await writer.end().catch(() => {}); await watcher.end().catch(() => {});
+    }
   });
   await step("R3/R4 in real SQL: the place and field receipt survive the decision; the exact operation lookup and the context-filtered, cursor-complete list read decided rows through service_role", async () => {
     const actor = { id: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee" };
@@ -268,13 +407,18 @@ try {
     assert.equal((await admin.query(`SELECT count(*)::int n FROM held_texts`)).rows[0].n, 0);
     await admin.query(`INSERT INTO rora VALUES (960003)`);
   });
-  await step("rollback refuses while any row exists, then drops the table when empty", async () => {
+  await step("rollback refuses while any row exists (the fence stays with every decision), then drops the fence and the table when empty", async () => {
     await held.holdRequest({ req: fakeReq({ user: { id: 960003 } }), surface: "main_dm", texts: ["x"], matched: ["canary.hold"], versions: ["v"] }, { db });
     await assert.rejects(admin.query(ROLLBACK), /held_texts has rows/);
     await admin.query("ROLLBACK").catch(() => {});
+    assert.equal((await admin.query(`SELECT count(*)::int n FROM pg_trigger WHERE tgname = 'held_text_receipt_fence'`)).rows[0].n, 3);
     await admin.query(`DELETE FROM held_texts`);
     await admin.query(ROLLBACK);
     assert.equal((await admin.query(`SELECT to_regclass('public.held_texts') t`)).rows[0].t, null);
+    assert.equal((await admin.query(`SELECT count(*)::int n FROM pg_trigger WHERE tgname IN ('held_text_receipt_fence','held_text_decision_fence')`)).rows[0].n, 0);
+    assert.equal((await admin.query(`SELECT count(*)::int n FROM pg_proc WHERE proname IN ('held_text_receipt_fence_v1','held_text_decision_fence_v1')`)).rows[0].n, 0);
+    // The receipt tables work as before once the fence is gone.
+    await admin.query(`INSERT INTO verse_dm_operation_receipts (user_id, operation_id) VALUES (960003, '99111111-2222-4333-8444-555555555555')`);
   });
 } finally {
   for (const c of [admin, runtime]) await c.end().catch(() => {});

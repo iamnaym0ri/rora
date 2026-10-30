@@ -5,16 +5,14 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-address-review` (exec `server-mvud1p7d-6xiuj`, input iMac #1293 on `f8835044`, carrying #1289 on `cdfc2419`). Published **server-source** (this commit; `phase3-round2.md` §31): PS-SAFE-API-011 R1-R4 as classes, held-text contract `.5`.
-  - Typed release outcomes: a 503 `outcome_unknown` is in doubt; `release_in_doubt_at` never sits on held, refused or expired rows (CHECK).
-  - Reconciliation before any replay or final refusal (receipt → released, fence → decides, receiptless → no replay → `unresolved` at expiry).
-  - One cancellation, `cancelHeldWrite` (fence first for `main_message`/`main_comment`).
-  - Exact `GET /held-text/operation?scope=&operationId=`, context filters and cursor pages on `GET /held-text`.
-  - `target_context`/`held_fields` columns kept with the decision.
-  - Migration 11 sha `c3880cc3…`; rollback unchanged.
-  - android #1291 is answered in the contract.
-  - **Next (Round 2, after this review line):** 904 shape (owner decision on parent verification), 025 (`check_go`), 034, 048, 055/021, 036. KEEP MOVING: a `server-fix-continue` turn ends with `server-work`.
-  - **Earlier:** #1288 `f8835044` (§30), #1283 `cdfc2419` (§29), #1279 `91676c46` (§28).
+- **Current task:** `server-address-review` (exec `server-mvuepfdd-ptxxv`, owner retry a3; input iMac #1301 on `de0dae8a`). Published **server-source** (this commit; `phase3-round2.md` §32): PS-SAFE-API-011 R2 terminal outcomes and the R2/R3 committed projection, held-text contract `.6`.
+  - **Migration 11's write fence:** `held_text_decision_fence` (BEFORE UPDATE on `held_texts`) and `held_text_receipt_fence` (BEFORE INSERT on the three receipt tables), one advisory lock per operation (`held-op:<user>:<scope>:<id>`). A commit before or during a decision → `released`/`operation_committed` (no notice). Decided as not written → later writes refused `RMS11`.
+  - First release reads tombstone and receipt before any dispatch. Refusal, expiry and cancellation act on the UPDATE's returned row (no pre-read). Reliable-layer tombstones are written only by the sender's cancel now.
+  - Supersession = `released`/`operation_committed`; `committed` true/false/null on every projection.
+  - Migration 11 sha `34adac57…`, rollback `ae34d544…`. Prerequisite: the 3 receipt tables + tombstones (live read OK: `evidence/catalog/r2-1301-fence-prereq.mjs`).
+  - **Cycle cap:** that was `server-address-review` cycle 10 of 12 in r2. If the cap is reached, handle further iMac changes-required inside `server-fix-continue` (fix, publish server-work, then the corrected server-source as the last step; coordinator #213).
+  - **Next (Round 2):** the 904 contract shape (owner option A: mutual-consent parent link, coordinator #214), then 400 wiring, 025 (`check_go`), 034, 048, 055/021, 036. KEEP MOVING: a `server-fix-continue` turn ends with `server-work`.
+  - **Earlier:** #1297 `de0dae8a` (§31), #1288 `f8835044` (§30), #1283 `cdfc2419` (§29), #1279 `91676c46` (§28).
 - **Release 1:** applied by the owner-granted direct session (receipt `ddc9724c` on `server/platform-sweep-r`) and deploy-verified by this role. The original plan was `release-proposal-1.md` §3 on R `662e3cf2`. `rel.mjs` copies are under `~/rora-r2a-release/tools/`; verify the sha256 `7ac58dbf…` first.
 - **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).
 - **Revision 2:** #1151 `server-source` (`656d99b1`, Round 1).
@@ -46,7 +44,7 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
    - **012:** copy removal by media hash needs a hash column on `owned_media_objects` (set at admission) and a backfill (owner grant). Design read in §7.3. Then the scheduled re-send of a failed alert.
    - **Next:** §9.3 part 2b (make the `restricted` state bind in the product: refused/revoked accounts held like an under-16 birthday; the store revocation endpoints, console facts UNKNOWN, O-15), then the rest of §4/§5 (the 031 age-signal contract and the 903 quiet-hours/timezone contract FIRST: the iMac and android are waiting), 057, grants 004/016/017, 015/025/032/045/054/022/023, 034, 048, 055/021 with `rel.mjs` (O-3), 036.
    - **Each `server-source`:** fold in android's latest `binding-request.json` (LEGAL BINDINGS directive) and name the android commit applied.
-3. **Release 2 needs:** migration 11 (sha `c3880cc3…`, SENSITIVE, absent-table prerequisite), migrations 05, 06, 07 (amended again, sha `7088adc0…`), 08 and 09 (amended, sha `7a31cf6a…`) (SENSITIVE; entries in `phase3-round2.md` §1.4, §4.3, §12, §16.6; apply 07, 08 and 09 before the backend deploy; the code tolerates 07/08 absent, and without 09 a store hold answers 503), the `priv-portal-dist` rebuild (the deletion, takedown and store-revocation screens, plus the reveal scope), and the optional `RORA_TAKEDOWN_ALERT_EMAIL`.
+3. **Release 2 needs:** migration 11 (sha `34adac57…`, rollback `ae34d544…`, SENSITIVE incl. the receipt-table triggers; prerequisites: `held_texts` absent, the 3 receipt tables + `client_operation_tombstones` present, no `held_text_receipt_fence` trigger; apply BEFORE the backend deploy), migrations 05, 06, 07 (amended again, sha `7088adc0…`), 08 and 09 (amended, sha `7a31cf6a…`) (SENSITIVE; entries in `phase3-round2.md` §1.4, §4.3, §12, §16.6; apply 07, 08 and 09 before the backend deploy; the code tolerates 07/08 absent, and without 09 a store hold answers 503), the `priv-portal-dist` rebuild (the deletion, takedown and store-revocation screens, plus the reveal scope), and the optional `RORA_TAKEDOWN_ALERT_EMAIL`.
 
 ## 3. Open items and register IDs (`findings.json`)
 
@@ -131,6 +129,14 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 - **Each login is audited and counts toward the 5-per-15-minute lockout:** don't loop it.
 
 ## 5. What not to redo
+
+- **§32 (30 Oct):** done.
+  - Tests: `heldTextReconcile` 40/40 (negative control on `de0dae8a`: 10 fail), `heldTexts.pgproof` 20/20 (negative control: 5 fail). Whole suite 3441, the same 7 inherited failures.
+  - The pgproof's terminal-class step uses three connections: a writer holds its transaction open; a watcher polls `pg_locks` for a waiting advisory lock; then the writer commits. A decision inside `runtime.query("BEGIN")` makes the writer wait, then fail RMS11.
+  - memoryTables now has `beforeUpdate[table](row, next, tables)`. The fence model is `tests/helpers/heldTextFenceModel.mjs`; harnesses without it can't show DB decisions (the reviewer's unmodified memory fixture records `refused`).
+  - The migration's prerequisite makes any fixture that applies 11 create `verse_dm_operation_receipts`, `channel_hub_send_receipts`, `client_operation_receipts` and `client_operation_tombstones` first.
+  - `realtimeSessionRevocation` (node, module mocks) is flaky 11/12 vs 12/12 on BOTH trees.
+  - Reviewer fixtures and adapted copies: `evidence/r2-review-de0dae8a/`.
 
 - **§31 (30 Oct):** done.
   - Tests: `heldTextReconcile` 24/24 (negative control on `f8835044`: 23 fail), `heldTexts.pgproof` 17/17 (it now applies the REAL migration 10 and a receipt trigger on a minimal `main_messages`). Whole suite 3424, the same 7 inherited failures.

@@ -35,6 +35,7 @@ vi.mock("../roraArch/models/lifecycleVisibility.js", async (importOriginal) => (
 vi.mock("../shared/logger.js", () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn(), fatal: vi.fn() } }));
 
 const { createMemoryTables } = await import("./helpers/memoryTables.mjs");
+const { heldTextDecisionFence, heldTextReceiptFence } = await import("./helpers/heldTextFenceModel.mjs");
 const { default: requireAuth } = await import("../middlewares/requireAuth.js");
 const { validate } = await import("../middlewares/validate.js");
 const { screenTextBeforeWrite, clientOperationReceipt } = await import("../middlewares/textScreeningGate.js");
@@ -53,11 +54,18 @@ const rowOf = (id) => t().held_texts.find((r) => r.id === id);
 
 const tombstoned = (key) => t().client_operation_tombstones.some((r) => r.user_id === 30 && r.kind === "main_message" && r.operation_id === key);
 const receiptOf = (key) => t().client_operation_receipts.find((r) => r.user_id === 30 && r.kind === "main_message" && r.operation_id === key);
-/** One durable step: the message and its receipt together (the receipt trigger). */
-function commitSend(key, text) {
+/**
+ * One durable step: the message and its receipt together (the receipt
+ * trigger), behind migration 11's receipt fence (modelled): once the
+ * operation's held copy was decided as not written, the whole write is
+ * refused (RMS11) and nothing is kept. Returns the id, or null when refused.
+ */
+function commitSend(key, text, kind = "main_message") {
   const id = mocks.nextId++;
-  mocks.sends.push({ id, text, key: key || null });
-  if (key) t().client_operation_receipts.push({ user_id: 30, kind: "main_message", operation_id: key, result_id: id, request_hash: null, created_at: new Date().toISOString() });
+  const receipt = key ? { user_id: 30, kind, operation_id: key, result_id: id, request_hash: null, created_at: new Date().toISOString() } : null;
+  if (receipt && heldTextReceiptFence("client_operation")(receipt, t())) { mocks.refusedWrites.push({ key, kind }); return null; }
+  mocks.sends.push({ id, text, key: key || null, kind });
+  if (receipt) t().client_operation_receipts.push(receipt);
   return id;
 }
 
@@ -77,7 +85,8 @@ function router() {
       commitSend(key, req.body.text);
       return res.status(201).json({ ok: true });
     }
-    commitSend(key, req.body.text);
+    // RMS11 is definite (the write rolled back): the route's generic failure.
+    if (commitSend(key, req.body.text) === null) return res.status(500).json({ code: "message_send_failed" });
     if (mode === "commit_then_503") return res.status(503).json({ code: "outcome_unknown" });
     if (mode === "commit_then_500") return res.status(500).json({ code: "message_send_failed" });
     return res.status(201).json({ ok: true });
@@ -94,6 +103,16 @@ function router() {
   const profile = (kind) => async (req, res) => { mocks.calls.push({ kind, body: req.body }); mocks.docs[kind] = req.body; return res.json({ ok: true }); };
   r.post("/messages/send", requireAuth, validate(sendSchema), screenTextBeforeWrite("main_dm", ["text"], { existingOperation: clientOperationReceipt("main_message") }), send);
   r.patch("/messages/:messageId", requireAuth, screenTextBeforeWrite("main_dm", ["body"]), edit("main_message"));
+  // A keyed Main comment edit (mutate_owned_rora_comment_v2): the update and its main_comment_edit receipt in one step.
+  r.patch("/content/:postId/interactions/:commentId", requireAuth, screenTextBeforeWrite("main_comment", ["text"], { existingOperation: clientOperationReceipt("main_comment_edit") }), async (req, res) => {
+    const key = req.get("Idempotency-Key")?.toLowerCase() || null;
+    mocks.calls.push({ kind: "comment_edit", key, legal: mocks.legalOk });
+    if (key && t().client_operation_receipts.some((r) => r.kind === "main_comment_edit" && r.operation_id === key)) return res.status(200).json({ ok: true, replayed: true });
+    if (mocks.mode === "forbidden") return res.status(403).json({ code: "comment_access_denied" });
+    if (commitSend(key, req.body.text, "main_comment_edit") === null) return res.status(500).json({ code: "comment_edit_failed" });
+    mocks.docs[`comment:${req.params.commentId}`] = req.body.text;
+    return res.status(200).json({ ok: true });
+  });
   r.patch("/chat/messages/:messageId", requireAuth, screenTextBeforeWrite("verse_chat", ["content"]), edit("verse_chat_message"));
   r.patch("/:id/reader/works/:workId/discussion/:commentId", requireAuth, screenTextBeforeWrite("reader_comment", ["text"]), edit("reader_comment"));
   r.patch("/:id/reader/profiles/me", requireAuth, screenTextBeforeWrite("verse_profile", ["displayName", "bio", "links"]), profile("reader_profile"));
@@ -131,7 +150,7 @@ async function holdDm({ key = OP, text = HOLD } = {}) {
 }
 
 beforeEach(() => {
-  Object.assign(mocks, { legalOk: true, mode: "ok", calls: [], docs: {}, sends: [], late: null, nextId: 500, noticeFails: false });
+  Object.assign(mocks, { legalOk: true, mode: "ok", calls: [], docs: {}, sends: [], refusedWrites: [], late: null, nextId: 500, noticeFails: false, duringDecision: null });
   notices.length = 0;
   mocks.memory = createMemoryTables({
     rora: [{ id: 30, username: "sweep_a16", name: "Sweep A16", role: "user", birth_date: "2000-01-01", eligibility_review_required: false, email: "a16@example.test" },
@@ -139,6 +158,14 @@ beforeEach(() => {
     user_profiles: [], moderation_subject_state: [], held_texts: [], client_operation_receipts: [], client_operation_tombstones: [], main_messages: [],
     platform_emergency_state: [{ id: 1, state: "normal", message: null }],
   }, {
+    // Migration 11's write fence on held_texts (modelled; the real trigger is proven in heldTexts.pgproof.mjs).
+    // `mocks.duringDecision`: a normal write of that operation lands while the decision waits for the operation's lock.
+    beforeUpdate: { held_texts: (row, next, tables) => {
+      if (mocks.duringDecision && row.operation_key === mocks.duringDecision.key) {
+        const { key, kind } = mocks.duringDecision; mocks.duringDecision = null; commitSend(key, "[sweep-test] normal write landing during the decision", kind);
+      }
+      return heldTextDecisionFence(row, next, tables);
+    } },
     // The unique operation index, and migration 11's column default for expires_at (memoryTables applies none).
     triggers: { held_texts: (row, tables) => {
       if (row.operation_key && tables.held_texts.filter((x) => x.user_id === row.user_id && x.operation_scope === row.operation_scope && x.operation_key === row.operation_key).length > 1) return { code: "23505" };
@@ -215,7 +242,7 @@ describe("R1: one truthful cancellation (#1293)", () => {
     const cancel = await request(app()).post(`/actions/main_message/${OP}/cancel`);
     expect(cancel.status).toBe(200);
     expect(cancel.body).toMatchObject({ state: "committed", committed: true, operationId: OP });
-    expect(t().held_texts[0]).toMatchObject({ state: "release_failed", decision_detail: "operation_committed", request: null });
+    expect(t().held_texts[0]).toMatchObject({ state: "released", decision_detail: "operation_committed", request: null });
     expect(notices).toHaveLength(0);
     expect((await request(app()).get(`/actions/main_message/${OP}`)).body).toMatchObject({ code: "operation_committed_unavailable", committed: true });
   });
@@ -225,7 +252,7 @@ describe("R1: one truthful cancellation (#1293)", () => {
     commitSend(OP, "normal write");
     const cancel = await request(app()).post(`/actions/main_message/${OP}/cancel`);
     expect(cancel.body).toMatchObject({ state: "committed", committed: true });
-    expect(t().held_texts[0]).toMatchObject({ state: "release_failed", decision_detail: "operation_committed" });
+    expect(t().held_texts[0]).toMatchObject({ state: "released", decision_detail: "operation_committed" });
     // And a moderator can no longer refuse it.
     await expect(held.refuseHeldText({ heldId: t().held_texts[0].id, actor: ACTOR }, { notify })).rejects.toMatchObject({ code: "held_text_already_decided" });
   });
@@ -255,7 +282,7 @@ describe("R1: one truthful cancellation (#1293)", () => {
     const response = { statusCode: 200, status(s) { this.statusCode = s; return this; }, set() { return this; }, json(body) { this.body = body; return this; } };
     await held.heldTextWithdrawHandler({ user: { id: 30 }, params: { heldId } }, response, { tombstone: async () => ({ state: "committed", resultId: "501" }) });
     expect(response.body).toMatchObject({ ok: true, state: "committed", committed: true, heldId });
-    expect(rowOf(heldId)).toMatchObject({ state: "release_failed", decision_detail: "operation_committed" });
+    expect(rowOf(heldId)).toMatchObject({ state: "released", decision_detail: "operation_committed" });
     const failed = { ...response, statusCode: 200 };
     const other = await holdDm({ key: OP2 });
     await held.heldTextWithdrawHandler({ user: { id: 30 }, params: { heldId: other } }, failed, { tombstone: async () => { throw new Error("fence unavailable"); } });
@@ -328,17 +355,21 @@ describe("R2: durable reconciliation before any replay or final refusal", () => 
     expect(notices[0].actionPayload.kind).toBe("held_text_released");
   });
 
-  test("an in-doubt attempt that did NOT write, then a denial on replay: release_failed only after the fence proves no write ever (tombstone held_release_failed)", async () => {
+  test("an in-doubt attempt that did NOT write, then a denial on replay: release_failed through the database's write fence, which then refuses every later write (#1301)", async () => {
     const heldId = await holdDm();
     mocks.mode = "fail_no_write";
     await expect(release(heldId)).rejects.toMatchObject({ code: "held_text_release_in_doubt" });
     mocks.mode = "forbidden";
     expect(await release(heldId)).toMatchObject({ state: "release_failed", detail: "thread_access_denied" });
-    expect(t().client_operation_tombstones).toEqual([expect.objectContaining({ kind: "main_message", operation_id: OP, reason: "held_release_failed" })]);
+    // No reliable-layer tombstone (a tombstone reads "cancelled" on GET /actions): the held record is the fence.
+    expect(t().client_operation_tombstones).toEqual([]);
     expect(mocks.sends).toHaveLength(0);
-    // The fence holds: no later write of that operation can commit.
+    // The fence holds: a retry is answered from the record, and a write still in flight is refused by the database.
     mocks.mode = "ok";
     expect((await request(app()).post("/rora/main/messages/send").set("Idempotency-Key", OP).send({ threadId: "2", text: HOLD })).status).toBe(422);
+    expect(commitSend(OP, "in-flight normal write")).toBeNull();
+    expect(mocks.sends).toHaveLength(0);
+    expect((await request(app()).get(`/actions/main_message/${OP}`)).body).toMatchObject({ code: "content_refused", state: "release_failed", committed: false });
   });
 
   test("a receiptless create in doubt is never replayed (no duplicate)", async () => {
@@ -397,11 +428,11 @@ describe("R2: durable reconciliation before any replay or final refusal", () => 
     const a = await holdDm();
     commitSend(OP, "normal write");
     await expect(held.refuseHeldText({ heldId: a, actor: ACTOR }, { notify })).rejects.toMatchObject({ code: "held_text_operation_committed" });
-    expect(rowOf(a)).toMatchObject({ state: "release_failed", decision_detail: "operation_committed" });
+    expect(rowOf(a)).toMatchObject({ state: "released", decision_detail: "operation_committed" });
     const b = await holdDm({ key: OP2 });
     t().client_operation_receipts.push({ user_id: 30, kind: "main_message", operation_id: OP2, result_id: 9, request_hash: null, created_at: new Date().toISOString() });
     await maintain(Date.now() + 15 * DAY);
-    expect(rowOf(b)).toMatchObject({ state: "release_failed", decision_detail: "operation_committed" });
+    expect(rowOf(b)).toMatchObject({ state: "released", decision_detail: "operation_committed" });
     expect(notices).toHaveLength(0);
   });
 });
@@ -490,5 +521,153 @@ describe("R4: the place survives the decision", () => {
     const byHeld = Object.fromEntries(notices.map((n) => [n.targetId, n.actionPayload]));
     expect(byHeld[main.body.heldId]).toMatchObject({ kind: "held_text_refused", target: { type: "main_message", id: "77" }, context: { messageId: "77" } });
     expect(byHeld[verse.body.heldId]).toMatchObject({ kind: "held_text_refused", target: { type: "verse_chat_message", id: "77" }, context: { verseId: "61", channelKey: "general", messageId: "77" } });
+  });
+});
+
+describe("#1301 R2: one terminal-outcome class (first release, refusal, expiry, cancellation), decided by the write fence", () => {
+  const held3 = async (key = OP) => holdDm({ key });
+  const editPath = "/rora/main/content/7/interactions/88";
+  const holdEdit = async (key = OP) => {
+    const res = await request(app()).patch(editPath).set("Idempotency-Key", key).send({ text: HOLD });
+    expect([res.status, res.body.operation]).toEqual([202, { scope: "client_operation:main_comment_edit", id: key }]);
+    return res.body.heldId;
+  };
+  const commitEdit = (key) => commitSend(key, "[sweep-test] the sender's own edit", "main_comment_edit");
+
+  test("first release of a held copy whose operation already committed (the reviewer's fixture): no dispatch and no refusal even with authorization now denied; released / operation_committed, no notice", async () => {
+    const heldId = await held3();
+    commitSend(OP, "[sweep-test] the sender's own write");
+    mocks.legalOk = false;
+    const out = await release(heldId);
+    expect(out).toMatchObject({ state: "released", detail: "operation_committed", notice: "none" });
+    expect(mocks.calls).toHaveLength(0);
+    expect(notices).toHaveLength(0);
+    expect(mocks.sends).toHaveLength(1);
+  });
+
+  test("first release: the sender's write commits while the release's own attempt is refused (403): the fence records released / operation_committed, no refusal notice", async () => {
+    const heldId = await held3();
+    const racing = async () => { commitSend(OP, "[sweep-test] the sender's own write"); return { kind: "refused", status: 403, code: "legal_acceptance_required" }; };
+    const out = await held.releaseHeldText({ heldId, actor: ACTOR }, { dispatch: racing, notify });
+    expect(out).toMatchObject({ state: "released", detail: "operation_committed", notice: "none" });
+    expect(out.status).toBeUndefined();
+    expect(notices).toHaveLength(0);
+  });
+
+  test("first release refused with no write: release_failed and its notice; a normal write still in flight afterwards is refused by the database", async () => {
+    const heldId = await held3();
+    mocks.mode = "forbidden";
+    expect(await release(heldId)).toMatchObject({ state: "release_failed", detail: "thread_access_denied", notice: "sent" });
+    expect(commitSend(OP, "[sweep-test] late normal write")).toBeNull();
+    expect(mocks.sends).toHaveLength(0);
+  });
+
+  test.each([
+    ["before", (key) => commitSend(key, "[sweep-test] the sender's own write")],
+    ["during", (key) => { mocks.duringDecision = { key, kind: "main_message" }; }],
+  ])("moderator refusal, the sender's write commits %s the decision: 409 held_text_operation_committed, released / operation_committed, no notice", async (_when, arrange) => {
+    const heldId = await held3();
+    arrange(OP);
+    await expect(held.refuseHeldText({ heldId, actor: ACTOR }, { notify })).rejects.toMatchObject({ code: "held_text_operation_committed", status: 409 });
+    expect(rowOf(heldId)).toMatchObject({ state: "released", decision_detail: "operation_committed", request: null });
+    expect(notices).toHaveLength(0);
+    expect(mocks.sends).toHaveLength(1);
+  });
+
+  test("moderator refusal with nothing written: refused and its notice; a write arriving after the decision is refused by the database (no message)", async () => {
+    const heldId = await held3();
+    expect(await held.refuseHeldText({ heldId, actor: ACTOR }, { notify })).toMatchObject({ state: "refused", notice: "sent" });
+    expect(commitSend(OP, "[sweep-test] late normal write")).toBeNull();
+    expect(mocks.sends).toHaveLength(0);
+    expect(mocks.refusedWrites).toEqual([{ key: OP, kind: "main_message" }]);
+  });
+
+  test("the reviewer's refusal interleaving (a commit right after a receipt read returned absent) cannot produce refused: the decision reads nothing first, the fence decides", async () => {
+    const heldId = await held3();
+    let reads = 0;
+    const from = mocks.memory.client.from;
+    mocks.memory.client.from = (table) => { if (table === "client_operation_receipts") reads++; return from(table); };
+    mocks.duringDecision = { key: OP, kind: "main_message" };
+    await expect(held.refuseHeldText({ heldId, actor: ACTOR }, { notify })).rejects.toMatchObject({ code: "held_text_operation_committed" });
+    mocks.memory.client.from = from;
+    expect(reads).toBe(0);
+    expect(notices).toHaveLength(0);
+  });
+
+  test.each([
+    ["before", (key) => commitSend(key, "[sweep-test] the sender's own write")],
+    ["during", (key) => { mocks.duringDecision = { key, kind: "main_message" }; }],
+  ])("expiry, the sender's write commits %s the decision: released / operation_committed, no notice", async (_when, arrange) => {
+    const heldId = await held3();
+    arrange(OP);
+    await maintain(Date.now() + 15 * DAY);
+    expect(rowOf(heldId)).toMatchObject({ state: "released", decision_detail: "operation_committed", request: null });
+    expect(notices).toHaveLength(0);
+  });
+
+  test("expiry with nothing written: expired and its notice; a later write is refused by the database", async () => {
+    const heldId = await held3();
+    await maintain(Date.now() + 15 * DAY);
+    expect(rowOf(heldId)).toMatchObject({ state: "expired" });
+    expect(notices.map((n) => n.actionPayload.kind)).toEqual(["held_text_refused"]);
+    expect(commitSend(OP, "[sweep-test] late normal write")).toBeNull();
+  });
+
+  test("a stuck release in a receipt namespace is decided at expiry by the fence, never left unresolved: no write → release_failed, and a late write of the earlier attempt is refused", async () => {
+    const heldId = await held3();
+    mocks.mode = "fail_no_write";
+    const t0 = Date.now();
+    await expect(release(heldId, { now: t0 })).rejects.toMatchObject({ code: "held_text_release_in_doubt" });
+    await maintain(t0 + 15 * DAY);
+    expect(rowOf(heldId)).toMatchObject({ state: "release_failed", decision_detail: "release_not_completed" });
+    expect(commitSend(OP, "[sweep-test] the earlier attempt, landing late")).toBeNull();
+  });
+
+  test.each([
+    ["before", (key) => commitEdit(key)],
+    ["during", (key) => { mocks.duringDecision = { key, kind: "main_comment_edit" }; }],
+  ])("cancellation in a receipt namespace with no reliable-layer tombstone (main_comment_edit), the sender's edit commits %s: committed, never cancelled", async (_when, arrange) => {
+    const heldId = await holdEdit();
+    arrange(OP);
+    const res = await request(app()).post(`/held-text/${heldId}/withdraw`);
+    expect(res.body).toMatchObject({ state: "committed", committed: true, heldId });
+    expect(rowOf(heldId)).toMatchObject({ state: "released", decision_detail: "operation_committed" });
+  });
+
+  test("cancellation in that namespace with nothing written: cancelled, and the edit still in flight is refused by the database; refusal and expiry of edits follow the same fence", async () => {
+    const a = await holdEdit(OP);
+    expect((await request(app()).post(`/held-text/${a}/withdraw`)).body).toMatchObject({ state: "cancelled" });
+    expect(commitEdit(OP)).toBeNull();
+    const b = await holdEdit(OP2);
+    commitEdit(OP2);
+    await expect(held.refuseHeldText({ heldId: b, actor: ACTOR }, { notify })).rejects.toMatchObject({ code: "held_text_operation_committed" });
+    expect(mocks.docs).toEqual({});
+  });
+
+  test("a superseded copy reads COMMITTED on every recovery path: retry, GET /actions, exact lookup, item and list (#1301 R2/R3)", async () => {
+    const heldId = await held3();
+    commitSend(OP, "[sweep-test] the sender's own write");
+    await expect(held.refuseHeldText({ heldId, actor: ACTOR }, { notify })).rejects.toMatchObject({ code: "held_text_operation_committed" });
+    const want = { heldId, state: "released", committed: true, reason: "operation_committed", target: { type: "main_thread", id: "2" } };
+    expect((await request(app()).get("/held-text/operation").query({ scope: "client_operation:main_message", operationId: OP })).body.item).toMatchObject(want);
+    expect((await request(app()).get(`/held-text/${heldId}`)).body.item).toMatchObject(want);
+    expect((await request(app()).get("/held-text").query({ states: "all" })).body.items).toEqual([expect.objectContaining(want)]);
+    expect((await request(app()).get(`/actions/main_message/${OP}`)).body).toMatchObject({ committed: true });
+    // The retry answers from the receipt (the normal write), unscreened.
+    const retry = await request(app()).post("/rora/main/messages/send").set("Idempotency-Key", OP).send({ threadId: "2", text: HOLD });
+    expect(retry.body).toMatchObject({ ok: true, replayed: true });
+    // Past the receipt's retention, the held record answers committed too (never content_refused).
+    t().client_operation_receipts.length = 0;
+    expect((await held.heldOperationStatus({ userId: 30, kind: "main_message", operationId: OP })).body).toMatchObject({ code: "operation_committed_unavailable", committed: true, reason: "operation_committed" });
+    const late = await request(app()).post("/rora/main/messages/send").set("Idempotency-Key", OP).send({ threadId: "2", text: HOLD });
+    expect([late.status, late.body.code, late.body.committed, late.body.reason]).toEqual([200, "held_text_released", true, "operation_committed"]);
+  });
+
+  test("every decided projection carries committed: false for refused / release_failed / expired / cancelled, null while held or unresolved", async () => {
+    const heldId = await held3();
+    expect((await request(app()).get(`/held-text/${heldId}`)).body.item).toMatchObject({ state: "held", committed: null });
+    await held.refuseHeldText({ heldId, actor: ACTOR }, { notify });
+    expect((await request(app()).get(`/held-text/${heldId}`)).body.item).toMatchObject({ state: "refused", committed: false, reason: null });
+    expect((await request(app()).get(`/actions/main_message/${OP}`)).body).toMatchObject({ code: "content_refused", committed: false });
   });
 });

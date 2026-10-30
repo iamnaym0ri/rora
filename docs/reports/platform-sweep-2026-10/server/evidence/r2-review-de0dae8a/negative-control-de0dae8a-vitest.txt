@@ -1,0 +1,12 @@
+     × the direct withdrawal honours a committed fence answer too
+     × an in-doubt attempt that did NOT write, then a denial on replay: release_failed through the database's write fence, which then refuses every later write (#1301)
+     × first release of a held copy whose operation already committed (the reviewer's fixture): no dispatch and no refusal even with authorization now denied; released / operation_committed, no notice
+     × first release: the sender's write commits while the release's own attempt is refused (403): the fence records released / operation_committed, no refusal notice
+     × moderator refusal, the sender's write commits during the decision: 409 held_text_operation_committed, released / operation_committed, no notice
+     × the reviewer's refusal interleaving (a commit right after a receipt read returned absent) cannot produce refused: the decision reads nothing first, the fence decides
+     × expiry, the sender's write commits during the decision: released / operation_committed, no notice
+     × cancellation in a receipt namespace with no reliable-layer tombstone (main_comment_edit), the sender's edit commits during: committed, never cancelled
+     × a superseded copy reads COMMITTED on every recovery path: retry, GET /actions, exact lookup, item and list (#1301 R2/R3)
+     × every decided projection carries committed: false for refused / release_failed / expired / cancelled, null while held or unresolved
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  10 failed | 30 passed (40)
