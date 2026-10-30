@@ -2,6 +2,8 @@
 
 ## Current Phase 3 candidate (revision 2)
 
+Latest parity response: [client-parity-1352-response.md](client-parity-1352-response.md). Review #1352 independently confirms the existing six binding mismatches; the fetched server-work still has the old hashes. Documentation-only progress; existing request unchanged, consumable refresh pending, no new build or device action.
+
 The cumulative source review entry point is [round2-client-candidate.md](round2-client-candidate.md), with [current verification](evidence/round2-client-candidate/verification.json) and [the six-file binding request](legal-binding-request.json). The coordinator requested this candidate before 904/014's later delta. Current 130-file Node suite: 1,003 pass, 0 fail, four macOS-only skips; 24 stale fixture/source assertions corrected without product changes. Ordinary prebuild passes including 9,813 freeze checks, then the legal guard refuses exactly six known bindings. No current artifact, installed parity, live verification or owner acceptance is claimed. Historical checkpoint dependencies below are superseded only where the candidate report explicitly says so.
 
 ## Phase 3 revision 2 — upload-status recovery checkpoint
