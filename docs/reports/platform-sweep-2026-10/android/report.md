@@ -298,3 +298,8 @@ PS-SAFE-API-011 remains open P0. Visible ChatBlock DM, named-room and numeric-ch
 ## Phase 3 held-text .5 incorporation
 
 See [round2-held-v5.md](round2-held-v5.md), exact server de0dae8a merged into the containing client commit. Client metadata/context/cursor handling and native discussion read-only recovery implemented; 62 focused Node and 297 browser assertions pass. Wider persistence: 17 pass, 4 source-pattern failures reproduced at e1a114d9. Canonical011 remains openP0 for server#1301, remaining clients, independent review and physical/release proof. No phone/social action; same3legal mismatches, candidate-only refresh.
+
+
+## Phase 3 Reader member-profile checkpoint
+
+Source/fixture-only client-work on base d24e9f24 (#1307). See round2-reader-profile.md and evidence/round2-reader-profile/verification.json: durable keyed save/review recovery, 26 Node tests and 131 browser assertions; canonical PS-SAFE-API-011 remains open P0, PS-3.04 in_progress. MAIN UI TOUCHED: none. Server #1301 correction and remaining 011 clients/physical review remain. Findings and social ledger unchanged; same three legal-binding mismatches, candidate-only refresh.

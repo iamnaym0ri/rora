@@ -1,0 +1,34 @@
+✔ long publication retains exact draft/payload once and outlives draft expiry (9.0134ms)
+✔ legacy drafts and nonmatching captions are retained without conversion (0.4104ms)
+✔ only pinned pre-write validation/rate refusal allows an explicit corrected save (3.2004ms)
+✔ Reader holds every sent text field, including clears, and excludes even an avatar clear (8.1669ms)
+✔ wrong namespace, place, operation, missing clears or unsupported fields cannot clear the draft (7.9542ms)
+✔ Reader list isolates settings holds and retains legacy unkeyed Reader metadata (0.8938ms)
+✔ canonical proof needs the requested persona; recovery stores only author input and stable media IDs (0.9016ms)
+✔ only the shared comment endpoints map to the published held target kinds (12.6153ms)
+✔ comment edit holds use canonical edited ID and exact parent context, including Verse (10.2325ms)
+✔ root 202 action status is bound to the original operation; decided/malformed statuses cannot confirm it (1.6614ms)
+✔ held acknowledgement is scoped, typed and uses submitted text and a fixed link (0.8676ms)
+✔ an operation receipt can restore a hold without inventing a second POST (0.5257ms)
+✔ own held reads reject mixed scopes, decided rows, duplicate IDs and malformed bodies (1.4034ms)
+✔ v5 metadata and exact namespace survive ACK and own reads (11.5606ms)
+✔ complete contextual pages, including ties beyond limit, retain all identities (3.9554ms)
+✔ incomplete, looping, duplicate, denied and retired pages never produce a partial success (2.0391ms)
+✔ exact read-only recovery binds namespace, operation and parent context for every state (2.1141ms)
+✔ Main edits with kept thread context render without loading the older canonical message (0.9394ms)
+✔ unresolved outcome persists without automatic or explicit resend; read-only check remains possible (5.74ms)
+✔ cancellation accepts only explicit cancelled/committed outcomes and preserves uncertainty (7.3125ms)
+✔ exact refusal copy and local guidelines link, with no automatic send retry (11.3565ms)
+✔ first screening-unavailable preserves the payload as failed, later refusal cannot erase an uncertain commit (3.4748ms)
+✔ existing committed receipt wins after restart without sending or re-screening (2.3458ms)
+✔ receipt 409/idempotency_conflict preserves the uncertain operation and never posts (1.6874ms)
+✔ receipt 410/operation_expired preserves the uncertain operation and never posts (0.9905ms)
+✔ receipt 503/text_screening_unavailable preserves the uncertain operation and never posts (3.2957ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 334.6908

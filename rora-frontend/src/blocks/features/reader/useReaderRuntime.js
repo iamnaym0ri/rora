@@ -1,6 +1,7 @@
 import { useVerse } from '../../../verseContext.js';
 import useRecipePanelReturn from '../../../commands/useRecipePanelReturn.js';
 import useDismissLayer from '../../../platform/useDismissLayer.js';
+import useReaderProfileReview from './useReaderProfileReview.js';
 import { useContext } from 'react';
 import { readerCreateFailure } from './readerCreateFailure.js';
 import { createReaderWork } from './readerCreateRequest.js';
@@ -1227,25 +1228,15 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     }
   }, [raiseNotice, showToast, verseId]);
 
-  const openProfile = useCallback(async (subaccountId) => {
-    if (!subaccountId) return;
-    setProfileOverlay({ loading: true, error: "", profile: null, canEdit: false, editing: false, draft: null, busy: false });
-    try {
-      const response = await axios.get(`/verses/${encodeURIComponent(verseId)}/reader/profiles/${encodeURIComponent(subaccountId)}`);
-      const profile = response.data?.profile || null;
-      if (mounted.current) setProfileOverlay({
-        loading: false, error: "", profile, canEdit: response.data?.canEdit === true,
-        editing: false, draft: null, busy: false,
-      });
-    } catch (err) {
-      if (mounted.current) setProfileOverlay((value) => ({ ...value, loading: false, error: errorMessage(err, "That profile is unavailable.") }));
-    }
-  }, [verseId]);
+  const profileReview = useReaderProfileReview({ accountId, verseId, overlay: profileOverlay,
+    setOverlay: setProfileOverlay, setRuntime, showToast });
+  const openProfile = profileReview.open;
+  const saveOpenProfile = profileReview.save;
 
   const editOpenProfile = useCallback(() => {
     setProfileOverlay((value) => value?.canEdit ? {
       ...value, editing: true,
-      draft: {
+      draft: profileReview.pending?.draft || {
         displayName: value.profile?.displayName || "",
         avatar: value.profile?.avatar || null,
         avatarChanged: false,
@@ -1255,10 +1246,10 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
         links: (value.profile?.links || []).map((link) => ({ ...link })),
       },
     } : value);
-  }, []);
+  }, [profileReview.pending]);
 
   const selectOpenProfileAvatar = useCallback(async (file) => {
-    if (!profileOverlay?.editing || profileOverlay?.draft?.avatarBusy || profileOverlay.busy) return;
+    if (!profileOverlay?.editing || profileOverlay?.draft?.avatarBusy || profileOverlay.busy || profileReview.hasPending()) return;
     const priorStaged = profileOverlay.draft?.stagedAvatarResourceId;
     setProfileOverlay((value) => value?.editing ? {
       ...value,
@@ -1285,9 +1276,10 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
         draft: { ...value.draft, avatarBusy: false },
       } : value);
     }
-  }, [discardReaderAvatar, profileOverlay, uploadReaderAvatar]);
+  }, [discardReaderAvatar, profileOverlay, uploadReaderAvatar, profileReview]);
 
   const removeOpenProfileAvatar = useCallback(() => {
+    if (profileOverlay?.busy || profileReview.hasPending()) return;
     const staged = profileOverlay?.draft?.stagedAvatarResourceId;
     setProfileOverlay((value) => value?.editing ? {
       ...value,
@@ -1300,68 +1292,22 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       },
     } : value);
     if (staged) void discardReaderAvatar(staged);
-  }, [discardReaderAvatar, profileOverlay?.draft?.stagedAvatarResourceId]);
+  }, [discardReaderAvatar, profileOverlay, profileReview]);
 
-  const cancelOpenProfileEdit = useCallback(() => {
+  const cancelOpenProfileEdit = () => {
+    if (profileOverlay?.busy || profileOverlay?.draft?.avatarBusy) return;
     const staged = profileOverlay?.draft?.stagedAvatarResourceId;
-    setProfileOverlay((value) => value ? { ...value, editing: false, draft: null, error: "" } : value);
-    if (staged) void discardReaderAvatar(staged);
-  }, [discardReaderAvatar, profileOverlay?.draft?.stagedAvatarResourceId]);
+    setProfileOverlay(value => value ? { ...value, editing: false, draft: null, error: '' } : value);
+    if (staged && !profileReview.hasPending()) void discardReaderAvatar(staged);
+  };
 
-  const closeProfile = useCallback(() => {
+  const closeProfile = () => {
+    if (profileOverlay?.busy || profileOverlay?.draft?.avatarBusy) return;
     const staged = profileOverlay?.draft?.stagedAvatarResourceId;
+    profileReview.retire();
     setProfileOverlay(null);
-    if (staged) void discardReaderAvatar(staged);
-  }, [discardReaderAvatar, profileOverlay?.draft?.stagedAvatarResourceId]);
-
-  const saveOpenProfile = useCallback(async () => {
-    if (!profileOverlay?.editing || profileOverlay.busy) return;
-    const displayName = String(profileOverlay.draft?.displayName || "").trim();
-    if (!displayName || displayName.length > 80) {
-      setProfileOverlay((value) => ({ ...value, error: "A shorter display name is required." }));
-      return;
-    }
-    setProfileOverlay((value) => ({ ...value, busy: true, error: "" }));
-    try {
-      const payload = {
-        displayName,
-        bio: String(profileOverlay.draft.bio || ""),
-        links: (profileOverlay.draft.links || []).filter((link) => String(link.url || "").trim()).map((link) => ({
-          label: String(link.label || "").trim(), url: String(link.url || "").trim(),
-        })),
-        ...(profileOverlay.draft.avatarChanged
-          ? { avatar: managedReaderAvatar(profileOverlay.draft.avatar) }
-          : {}),
-      };
-      const response = await axios.patch(`/verses/${encodeURIComponent(verseId)}/reader/profiles/me`, payload);
-      const profile = response.data?.profile;
-      setProfileOverlay((value) => ({
-        ...value,
-        busy: false,
-        editing: false,
-        draft: null,
-        profile: { ...profile, savedWorks: value.profile?.savedWorks || [] },
-      }));
-      setRuntime((value) => {
-        if (!value) return value;
-        const sameCurator = String(value.identity?.curator?.subaccountId || "") === String(profile?.subaccountId || "");
-        return {
-          ...value,
-          viewer: profile,
-          ...(sameCurator ? { identity: { ...value.identity, curator: {
-              ...value.identity.curator,
-              displayName: profile.displayName,
-              avatar: profile.avatar,
-              bio: profile.bio,
-              links: profile.links,
-            } } } : {}),
-        };
-      });
-      showToast("Profile saved");
-    } catch (err) {
-      setProfileOverlay((value) => ({ ...value, busy: false, error: errorMessage(err, "Profile could not be saved.") }));
-    }
-  }, [profileOverlay, showToast, verseId]);
+    if (staged && !profileReview.hasPending()) void discardReaderAvatar(staged);
+  };
 
   const openProfileSavedWork = useCallback(async (workId) => {
     const id = String(workId || "");
@@ -1485,7 +1431,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     semantic: { capabilities, topicPresets, setupTasks },
     presentation: {
       nav, panelOrigin, workListRequest, activeWork, compose, draft, dirty, draftError, pending, discard, confirmAction,
-      identityEditor, curatorEditor, profileOverlay, discussion, setupVisible, textNote, toast, notice,
+      identityEditor, curatorEditor, profileOverlay, profileReview, discussion, setupVisible, textNote, toast, notice,
     },
     actions: {
       returnToPanel,
@@ -1499,7 +1445,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       loadSavedWorks, toggleSave,
       openProfile, closeProfile, setProfileOverlay,
       editOpenProfile, selectOpenProfileAvatar, removeOpenProfileAvatar, cancelOpenProfileEdit,
-      saveOpenProfile, openProfileSavedWork,
+      saveOpenProfile, checkProfileSave: profileReview.check, openProfileSavedWork,
       setSetupVisible, activateSetupTask, refreshResources, openAddReference, shareArchive, shareWork,
       openResource, closeTextNote: () => setTextNote(null), showToast,
       raiseNotice, clearNotice, clearError: () => setError(""),
