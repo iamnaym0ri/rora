@@ -61,9 +61,14 @@ async page => {
     await open('held'); await submit();
     await page.evaluate(state => window.fixtureDecide(state), terminal);
     await click(page.getByRole('button', { name: 'Check profile status' })); await ready();
-    check(await page.getByRole('button', { name: 'Save profile', exact: true }).isDisabled(), `${terminal}: conservative until server correction`);
+    check(await page.getByRole('button', { name: 'Save profile', exact: true }).isDisabled() === (terminal === 'unresolved'), `${terminal}: only unresolved prevents a deliberate new save`);
     check(await patches() === 1, `${terminal}: no repeat write`);
-    check(await page.evaluate(() => Boolean(window.fixtureModel.presentation.profileReview.pending)), `${terminal}: operation retained`);
+    check(await page.evaluate(() => Boolean(window.fixtureModel.presentation.profileReview.pending)) === (terminal === 'unresolved'), `${terminal}: final non-write releases old operation`);
+    check(await page.getByLabel('Biography', { exact: true }).inputValue() === 'zqxv-canary-hold Reader', `${terminal}: draft retained`);
+    if (terminal !== 'unresolved') {
+      await submit();
+      check(await page.evaluate(() => { const ids = window.fixtureCalls.filter(call => call.method === 'patch').map(call => call.operationId); return ids.length === 2 && ids[0] !== ids[1]; }), `${terminal}: deliberate new save uses a NEW id`);
+    }
   }
   for (const mode of ['refused', 'unavailable', 'invalid', 'limited']) {
     await open(mode); await submit();

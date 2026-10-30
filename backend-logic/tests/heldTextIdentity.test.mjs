@@ -110,12 +110,12 @@ describe("H1: a held operation answers status-first, bound to its exact request"
     expect(rows()).toHaveLength(0);
   });
 
-  test("a normal write of the same operation that commits while it is held: the held copy is closed (operation_committed, no notice) and the receipt answers", async () => {
+  test("a normal write of the same operation that commits while it is held: the held copy is closed as COMMITTED (released / operation_committed, no notice; #1301) and the receipt answers", async () => {
     let n = 0;
     const racing = Object.assign(async () => (n++ > 0), { receiptName: "client_operation_receipts:main_message" });
     const res = await send(app(30, { probe: racing }), { threadId: 2, text: HOLD });
     expect(res.status).toBe(201);
-    expect(rows()[0]).toMatchObject({ state: "release_failed", request: null, decision_detail: "operation_committed" });
+    expect(rows()[0]).toMatchObject({ state: "released", request: null, decision_detail: "operation_committed" });
     expect(rows()[0].decided_at && rows()[0].retain_until && rows()[0].notified_at).toBeTruthy();
   });
 

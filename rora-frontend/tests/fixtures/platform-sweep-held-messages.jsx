@@ -55,7 +55,7 @@ axios.defaults.adapter = async config => {
   const id = config.headers?.get?.('Idempotency-Key');
   window.fixtureCalls.push({ method: config.method, url: config.url, body, params: config.params, id });
   const answer = (data, status = 200) => ({ status, data, config, headers: {} });
-  const fail = (status, code) => Promise.reject(new axios.AxiosError('Fixture unavailable', 'ERR_BAD_RESPONSE', config, null, { status, data: { code }, config, headers: {} }));
+  const fail = (status, code, details = {}) => Promise.reject(new axios.AxiosError('Fixture unavailable', 'ERR_BAD_RESPONSE', config, null, { status, data: { code, ...details }, config, headers: {} }));
   if (config.method === 'get') {
     if (config.url === '/rora/main/held-text') {
       if (window.fixtureReadFailure) return fail(window.fixtureReadFailure, 'unavailable');
@@ -66,6 +66,8 @@ axios.defaults.adapter = async config => {
     if (config.url.startsWith('/rora/main/actions/')) {
       if (window.fixtureReceiptFailure) return fail(503, 'unavailable');
       const receipt = state.receipts[config.url.split('/').at(-1)];
+      if (receipt?.committed === false) return fail(422, 'content_refused', receipt);
+      if (receipt?.committed === true) return fail(410, 'operation_committed_unavailable', receipt);
       return receipt ? answer({ ...receipt, ok: undefined, state: 'held', operationId: config.url.split('/').at(-1) }, 202) : fail(404, 'operation_not_found');
     }
     if (config.url === '/rora/main/messages/threads') return answer({ threads: ['991', '992'].map(threadId => ({ id: threadId,
@@ -83,6 +85,12 @@ axios.defaults.adapter = async config => {
   if (/\/actions\/main_message\/[^/]+\/cancel$/.test(config.url)) return answer({ state: 'committed', result: state.receipts[config.url.split('/').at(-2)] });
   if (config.url === '/rora/main/messages/send' || config.method === 'patch' && config.url === '/rora/main/messages/900') {
     const finish = () => {
+      if (window.fixtureMode.startsWith('fenced-')) {
+        const sent = window.fixtureMode === 'fenced-sent';
+        state.receipts[id] = { heldId: crypto.randomUUID(), state: sent ? 'released' : 'refused', committed: sent, reason: sent ? 'operation_committed' : null };
+        if (sent) state.rows.push({ id: crypto.randomUUID(), threadId: String(body.threadId), senderId: 999, body: body.text, meta: {}, createdAt: new Date().toISOString() });
+        persist(); return fail(500, 'INTERNAL_ERROR'); // Ordinary RMS11/ambiguous route failure; only GET decides it.
+      }
       if (window.fixtureMode === 'refused') return fail(422, 'content_refused');
       if (window.fixtureMode === 'unavailable') return fail(503, 'text_screening_unavailable');
       const isEdit = config.method === 'patch', text = body.body || body.text;

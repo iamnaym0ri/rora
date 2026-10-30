@@ -60,6 +60,7 @@ axios.defaults.adapter = async config => {
     }
     if (config.url === '/rora/main/held-text/operation') {
       const item = window.fixtureHeld.find(row => row.operation?.scope === config.params.scope && row.operation?.id === config.params.operationId);
+      if (item && window.fixtureDelayStatus) { const result = answer({ ok: true, item: structuredClone(item) }); return new Promise(resolve => { window.fixtureFinishStatus = () => resolve(result); }); }
       return item ? answer({ ok: true, item }) : fail(404, 'held_operation_not_found');
     }
     if (config.url.startsWith('/rora/main/actions/')) return window.fixtureReceiptFailure ? fail(503, 'unavailable') : window.fixtureReceipt

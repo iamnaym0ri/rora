@@ -1,0 +1,16 @@
+{
+  "base": "278693dcf4da1b18b9cc85977f4f69e335235ee0",
+  "old": {
+    "stateAfterDecision": "unknown",
+    "operationDecided": false,
+    "sends": 2,
+    "reads": 2
+  },
+  "current": {
+    "stateAfterDecision": "failed",
+    "operationDecided": true,
+    "sends": 1,
+    "reads": 1
+  },
+  "scope": "Synthetic local HTTP and storage only; no production or database behavior claimed."
+}

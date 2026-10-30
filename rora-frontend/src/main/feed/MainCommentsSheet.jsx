@@ -132,8 +132,8 @@ export function CommentsBody({ model, resource, packet, resetKey, renderComment,
       {delivery ? <CommentDelivery pending={pending}
         report={() => reportCommentFailure(mutation ? { ...mutation, id: mutation.operationId } : action.pending, resource.recipeKey === "profile_verse" ? "profile.comments" : "joined_feed.comments")}
         message={mutation ? mutation.message || 'This change is not confirmed. Retry checks its status.' : deliveryError || disposition?.label}
-        retry={mutation ? !readRetryBlocked && !loading ? () => model.retryMutation(row.id) : undefined : disposition?.retry ? retry : undefined}
-        retryLabel={mutation?.operationScope ? 'Check status' : 'Retry'}
+        retry={mutation ? !readRetryBlocked && !loading ? () => mutation.notWritten ? beginEdit(row) : model.retryMutation(row.id) : undefined : disposition?.retry ? retry : undefined}
+        retryLabel={mutation?.notWritten ? 'Edit saved text' : mutation?.operationScope ? 'Check status' : 'Retry'}
         cancel={row.pending && !action.pending?.stopped ? cancel : undefined} /> : null}
     </div>;
   };

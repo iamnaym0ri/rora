@@ -10,15 +10,21 @@ import { usePortal } from "../portal/PortalContext.jsx";
 // account and the place are checked again; Refuse writes nothing. Undecided
 // items expire after 14 days. A release whose outcome is unknown (the write
 // may have happened) can never be refused: only the write's durable receipt
-// or the operation's fence decides it, otherwise it closes "unresolved" at
-// expiry. The screen says exactly what the server answered, including whether
-// the sender's notice is sent or still pending.
+// or the database's write fence decides it, otherwise it closes "unresolved"
+// at expiry. Every decision is taken by the database against the sender's own
+// write of the same operation, so a decision can come back as "already sent"
+// (operation_committed) or "the sender cancelled it". The screen says exactly
+// what the server answered, including whether the sender's notice is sent or
+// still pending.
 const OUTCOME_COPY = {
   released: "Released: the write was performed as the sender.",
   release_failed: "Not released: the place or the sender's account refused it now. Nothing was written.",
   refused: "Refused: nothing was written.",
   withdrawn: "The sender cancelled it: nothing was written. No notice is sent.",
 };
+// The sender's own write of the same operation went through (before or while
+// this decision was taken): the held copy was closed, never sent again.
+const COMMITTED_COPY = "Not sent again: the sender's own write of this message already went through, so the held copy was closed. No notice is sent.";
 const NOTICE_COPY = {
   sent: "The sender was told.",
   pending: "The sender's notice is pending; it is sent automatically.",
@@ -62,7 +68,8 @@ export default function HeldTextsScreen() {
     setError(""); setNotice(""); setBusy(item.heldId);
     try {
       const result = await api.post(`/held-texts/${item.heldId}/${decision}`, {});
-      const outcome = OUTCOME_COPY[result?.state] || `Recorded: ${result?.state || decision}.`;
+      const outcome = result?.state === "released" && result?.detail === "operation_committed" ? COMMITTED_COPY
+        : OUTCOME_COPY[result?.state] || `Recorded: ${result?.state || decision}.`;
       setNotice([outcome, NOTICE_COPY[result?.notice] ?? ""].filter(Boolean).join(" "));
     } catch (actionError) {
       setError(errorCopy(actionError));

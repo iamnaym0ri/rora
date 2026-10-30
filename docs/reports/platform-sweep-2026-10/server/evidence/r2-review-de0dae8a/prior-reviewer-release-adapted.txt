@@ -1,0 +1,7 @@
+ × tests/zzreviewerHeldReleaseA.test.mjs > R1: a commit with 503 outcome_unknown goes back to held and may be refused as if nothing was written
+ × tests/zzreviewerHeldReleaseA.test.mjs > R2: stale takeover replays an unkeyed edit and overwrites a newer edit after an in-doubt commit
+ × tests/zzreviewerHeldReleaseA.test.mjs > R2: a later auth denial declares release_failed although the earlier in-doubt release wrote
+ × tests/zzreviewerHeldReleaseA.test.mjs > R3: authoritative operation GET reports not-found while the same Main DM operation is held
+ × tests/zzreviewerHeldReleaseA.test.mjs > R4: decision erases Verse context; the final retry and inbox notice cannot locate the edited message
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  5 failed (5)

@@ -20,7 +20,7 @@ const state = JSON.parse(sessionStorage.getItem('reader-profile-fixture') || 'nu
 const persist = () => sessionStorage.setItem('reader-profile-fixture', JSON.stringify(state));
 window.fixtureState = state; window.fixtureCalls = []; window.fixtureMode = 'held'; window.fixtureStorage = recoveryStore;
 window.fixtureDecide = (status, reason) => {
-  state.held.forEach(item => { state.operations[item.operation.id] = { ...item, state: status, reason, text: undefined }; });
+  state.held.forEach(item => { state.operations[item.operation.id] = { ...item, state: status, reason, committed: status === 'released' ? true : status === 'unresolved' ? null : false, text: undefined }; });
   if (status === 'released' || reason === 'operation_committed') state.profile.bio = 'Canonical reviewed biography';
   state.held = []; persist();
 };
@@ -61,7 +61,7 @@ axios.defaults.adapter = async config => {
       if (window.fixtureMode === 'malformed-normal') return answer({ profile: { subaccountId: '9996' } });
       const operation = { scope: READER_PROFILE_OPERATION, id: config.headers.get('Idempotency-Key') };
       const item = { heldId: crypto.randomUUID(), surface: 'verse_profile', target: { type: 'verse_profile', id: '9999' }, context: { verseId: '9999' },
-        kind: 'edit', state: 'held', operation, heldFields: ['displayName', 'bio', 'links'], notApplied: Object.hasOwn(body, 'avatar') ? ['avatar'] : [],
+        kind: 'edit', state: 'held', committed: null, operation, heldFields: ['displayName', 'bio', 'links'], notApplied: Object.hasOwn(body, 'avatar') ? ['avatar'] : [],
         text: [body.displayName, body.bio].join('\n'), createdAt: new Date().toISOString(), deliveryUnconfirmed: window.fixtureMode === 'uncertain' };
       state.held.push(item); state.operations[operation.id] = item; persist();
       if (window.fixtureMode === 'lost') throw Error('Lost held ACK');

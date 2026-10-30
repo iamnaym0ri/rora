@@ -1,7 +1,7 @@
 {
   "contract": "PS-SAFE-API-011 held text (hold tier): the shape the clients build against. Owner Part 4 (29 Oct): slurs and threats are refused, borderline text is held; coordinator decision (29 Oct): build the hold path now. Server: phase3-round2.md section 17.1.",
-  "version": "held-text-2026-10-30.5",
-  "status": "IMPLEMENTED on source (server-source; phase3-round2.md sections 26, 28-31): submit, the sender's reads, status-first retries in the operation's own namespace, the moderator's decision, release as the original write, refusal, the sender's notice, the 14-day expiry and the 1-year retention. Version .5 (the iMac's reviews #1289 on cdfc2419 and #1293 on f8835044, R1-R4; android #1291): a release outcome is typed (a 503 outcome_unknown is in doubt, never 'nothing written'); an attempt that may have written is reconciled from the write's durable receipt or the operation's tombstone fence before any replay or final refusal, and never replayed without a receipt (it closes 'unresolved'); ONE cancellation outcome across receipt, fence and held record (a committed fence answer is committed); the exact operation lookup GET /rora/main/held-text/operation?scope=&operationId= (any state); context filters and cursor pagination on GET /rora/main/held-text; the same field receipt (heldFields/notApplied, deliberate clears included) in every answer; the place (target and context) kept with the decision record and named in every notice. Version .4 added android's #1275/#1281 answers; .3 the iMac's H1-H4. Backed by public.held_texts (migration 11, amended again before any application).",
+  "version": "held-text-2026-10-30.6",
+  "status": "IMPLEMENTED on source (server-source; phase3-round2.md sections 26, 28-32): submit, the sender's reads, status-first retries in the operation's own namespace, the moderator's decision, release as the original write, refusal, the sender's notice, the 14-day expiry and the 1-year retention. Version .5 (the iMac's reviews #1289 on cdfc2419 and #1293 on f8835044, R1-R4; android #1291): a release outcome is typed (a 503 outcome_unknown is in doubt, never 'nothing written'); an attempt that may have written is reconciled from the write's durable receipt or the operation's tombstone fence before any replay or final refusal, and never replayed without a receipt (it closes 'unresolved'); ONE cancellation outcome across receipt, fence and held record (a committed fence answer is committed); the exact operation lookup GET /rora/main/held-text/operation?scope=&operationId= (any state); context filters and cursor pagination on GET /rora/main/held-text; the same field receipt (heldFields/notApplied, deliberate clears included) in every answer; the place (target and context) kept with the decision record and named in every notice. Version .6 (the iMac's review #1301 on de0dae8a, R2/R3): every terminal outcome of a keyed held write (first release, moderator refusal, expiry, cancellation) is decided by the DATABASE against the sender's own write of the same operation, under one lock per operation (migration 11's write fence): a receipt committed before or while the decision waits makes it released / operation_committed (no notice); once recorded as not written (refused, release_failed, expired, cancelled), every later write of that operation is refused by the database (RMS11 operation_decided). A first release reads the durable record before any write, exactly as a takeover does. A superseded copy reads COMMITTED on every path (state released, reason operation_committed, committed: true); every answer and item carries committed (true / false / null). See terminalOutcomes. Version .4 added android's #1275/#1281 answers; .3 the iMac's H1-H4. Backed by public.held_texts (migration 11, amended again before any application).",
   "tiers": {
     "refuse": "slurs at dsojevic severity 3-4 and the curated per-language slur and threat entries, plus the canary zqxv-canary-refuse: 422 content_refused (text-screening-fixtures.json, unchanged).",
     "hold": "ambiguous or reclaimed identity terms (dsojevic severity 1-2, or entries flagged ambiguous), plus the canary zqxv-canary-hold: 202 content_held (below)."
@@ -106,14 +106,14 @@
   "decision": {
     "by": "a moderator in the portal (root or admin: view_held_texts / decide_held_text), audited as a correlated attempt and outcome. A held item is never released or refused automatically.",
     "released": "the server performs the ORIGINAL write as the sender: the stored request (method, path, the body as sent, the Idempotency-Key / :operationId / actionKey operation id) runs through the emergency gate, the router-level gates and the route's own middleware again, with requireAuth deciding from the sender's CURRENT account (missing, banned, suspended, pending deletion, legal, age) and the handler's own membership, block, thread and target checks. The normal delivery follows (realtime, push, notification). A reliable route answers a repeat from its receipt.",
-    "refused": "nothing is written.",
-    "releaseFailed": "the route refuses now (the sender left, was blocked or banned, the target is gone, the route no longer exists): nothing is written; treated as refused for the sender.",
+    "refused": "nothing is written, and in a receipt namespace the database's write fence keeps it so. If the sender's own write of the operation committed before or while the refusal was recorded, the moderator is told 409 held_text_operation_committed and the item is released / operation_committed (no notice).",
+    "releaseFailed": "the route refuses now (the sender left, was blocked or banned, the target is gone, the route no longer exists): nothing is written, and in a receipt namespace the database's write fence keeps it so (a later write of the operation is refused); treated as refused for the sender. If the sender's own write of the operation committed before or while it was recorded, it is released / operation_committed instead (no notice).",
     "retry": "only an answer TYPED as given before any write (the rate limiter's 429; 503 account_status_unavailable, internal_auth_unavailable, platform_lockdown, writes_disabled, database_unavailable, text_screening_unavailable, reliable_operation_unavailable): nothing written, the item stays held. Any other 5xx (a 503 outcome_unknown included), an error or no answer is in doubt.",
-    "inDoubt": "the write may have happened: the item stays held for the sender (deliveryUnconfirmed: true) and can never be refused, withdrawn as unwritten or expired. The next release (at once) or the expiry job reconciles it from the durable record ONLY: the sender's tombstone → cancelled; a receipt → released (no second write); a fenced kind whose replay is refused → the fence decides (committed → released, tombstone → release_failed); otherwise it stays in doubt. A route without a receipt is never replayed.",
-    "expired": "undecided after 14 days: treated as refused.",
+    "inDoubt": "the write may have happened: the item stays held for the sender (deliveryUnconfirmed: true) and can never be refused, withdrawn as unwritten or expired. The next release (at once) or the expiry job reconciles it from the durable record ONLY: the sender's tombstone → cancelled; a receipt → released (no second write); in a receipt namespace a replay refused by the route → release_failed through the database's write fence (released / operation_committed if the operation committed before or while it waited; otherwise no write of it can ever commit), and at expiry the same fence decides it (never unresolved); a route without a receipt is never replayed and closes unresolved.",
+    "expired": "undecided after 14 days: treated as refused (the same write fence).",
     "withdrawn": "the sender withdrew it before review (GET answers cancelled): nothing is written; no notice.",
-    "unresolved": "an in-doubt item with no receipt and no fence, at its 14-day expiry: closed without a write, the text cleared; the sender is told to check (notice held_text_unresolved).",
-    "operationCommitted": "a held keyed item whose operation committed by the sender's own normal write is closed (release_failed / operation_committed, no notice) before any refusal or expiry, never told 'can't be sent'."
+    "unresolved": "an in-doubt item with no receipt namespace (unkeyed, or a route without a receipt), at its 14-day expiry: closed without a write, the text cleared; the sender is told to check (notice held_text_unresolved).",
+    "operationCommitted": "a held keyed item whose operation committed by the sender's own normal write (before or during any decision, the first release included) is closed as released / operation_committed: committed: true on every read, never told 'can't be sent', no notice (their own write is in place)."
   },
   "retention": "The held text is kept only while undecided. It is cleared at release (it then lives in the surface as normal), refusal, a failed release or expiry. The decision record (surface, target, context ids, field receipt, term ids, list versions, decision, its detail code, times, moderator, when the sender was told) is kept 1 year, then deleted by essential.held_texts. Account deletion purges both (purge manifest PURGE).",
   "privacy": "A held DM or chat text is visible to the reviewing moderator. The privacy text must say so (D8 / coordinator).",
@@ -206,14 +206,14 @@
     "rule": "status-first in the operation's own namespace (the same namespace as the write it stands for: Idempotency-Key kinds such as main_message, main_comment, main_comment_edit, profile_verse_comment(_edit); the staged Look Into :operationId; the Channel Hub actionKey per Verse; otherwise the route). A committed normal receipt answers first, exactly as before. The request is bound to its exact canonical surface, method, route, params, body and query context by a keyed fingerprint.",
     "sameRequest": {
       "held or a release running": "202 content_held (the same heldId, target, context, operation, heldFields, notApplied; deliveryUnconfirmed when a release's outcome is unknown)",
-      "released": "200 {ok:true, code:'held_text_released', held:false, committed:true, state:'released', heldId, target, context, operation, heldFields, notApplied}",
-      "refused, release_failed or expired": "422 {ok:false, code:'content_refused', held:false, state, heldId, target, context, heldFields, notApplied, error:\"This message can't be sent\", guidelinesPath}",
+      "released": "200 {ok:true, code:'held_text_released', held:false, committed:true, state:'released', reason (operation_committed when the sender's own write went through instead; else null), heldId, target, context, operation, heldFields, notApplied}",
+      "refused, release_failed or expired": "422 {ok:false, code:'content_refused', held:false, committed:false, state, reason, heldId, target, context, heldFields, notApplied, error:\"This message can't be sent\", guidelinesPath}",
       "cancelled": "404 {ok:false, code:'operation_cancelled', state:'cancelled', heldId, ...}",
       "unresolved": "409 {ok:false, code:'held_text_outcome_unknown', state:'unresolved', committed:null, heldId, target, context, message}: the server cannot tell whether it was written. Do NOT resend under any id: read the place (target/context) and let the person decide."
     },
     "differentRequest": "409 {ok:false, code:'idempotency_conflict', heldId, message} - any change of text (including ordinary or empty text), thread, target or other field under a held operation id. Recover the original (GET /rora/main/held-text) before sending again under a NEW operation id.",
     "listChanges": "a retry of the exact held request answers from the held record even if the term lists would now allow it; it never reaches the normal write.",
-    "concurrent": "concurrent holds of one request share one held record. If a normal write of the same operation commits while it is being held, the held copy is closed (never sent, no notice) and the request is answered from the committed receipt."
+    "concurrent": "concurrent holds of one request share one held record. If a normal write of the same operation commits while it is held (or while any decision is being taken), the held copy is closed as released / operation_committed (never sent, no notice) and the request is answered from the committed receipt."
   },
   "notHeld": {
     "rule": "a hold-tier request that cannot be held is refused, never held: 422 content_refused (the same body) plus reason. Nothing is stored; the client keeps the draft and its media.",
@@ -267,7 +267,7 @@
           "notApplied": [],
           "state": "held | released | refused | release_failed | expired | cancelled | unresolved",
           "text": "<only while held>",
-          "reason": "<the route's code for release_failed; outcome_unknown for unresolved>",
+          "reason": "the route's code for release_failed; outcome_unknown for unresolved; operation_committed for a released item whose operation the sender's own write committed; otherwise null",
           "createdAt": "<iso>",
           "expiresAt": "<iso>",
           "decidedAt": "<iso or null>",
@@ -275,14 +275,15 @@
             "scope": "...",
             "id": "<uuid or null>"
           },
-          "deliveryUnconfirmed": "true while undecided when a release attempt's outcome is unknown (the text may already be delivered): keep it marked pending, never offer resend"
+          "deliveryUnconfirmed": "true while undecided when a release attempt's outcome is unknown (the text may already be delivered): keep it marked pending, never offer resend",
+          "committed": "true when released (reason operation_committed: the sender's own write went through instead of the held copy); false when refused, release_failed, expired or cancelled (nothing was written and the database refuses any later write of a keyed operation); null while held or unresolved"
         }
       }
     }
   },
   "withdraw": {
     "request": "POST /rora/main/held-text/:heldId/withdraw (signed in, CSRF as every write). POST /rora/main/actions/:kind/:operationId/cancel answers the same for a held client operation.",
-    "rule": "ONE outcome across the write's receipt, the operation's fence and the held record. Fenced kinds (main_message, main_comment): the fence runs FIRST and its answer is the answer. Every other kind: a committed receipt answers first; then the held record's own transition (a release must claim held → releasing first, and a held record never had an attempt that may have written).",
+    "rule": "ONE outcome across the write's receipt, the operation's fence and the held record. Fenced kinds (main_message, main_comment): the reliable layer's fence runs FIRST and its answer is the answer. Every other receipt namespace (main_comment_edit, profile_verse_comment(_edit), the staged Look Into, the Channel Hub): the withdrawal is decided by the database's write fence (.6): committed when the operation's receipt exists or lands while it waits, otherwise cancelled and no later write of it can commit. A route without a receipt: the held record's own transition. A release running or in doubt without a reliable-layer fence cannot be cancelled (409).",
     "responses": {
       "200 cancelled": "{ok:true, state:'cancelled', held:false, heldId, operationId}: nothing was written and nothing can be; no notice. For a fenced kind this holds even while a release runs (its write is refused and recorded as the sender's withdrawal).",
       "200 committed": "{ok:true, state:'committed', committed:true, held:false, heldId, operationId} (the reliable cancel adds result): the operation's write exists. Show it as sent; delete it through the ordinary delete if wanted.",
@@ -315,6 +316,13 @@
       "unkeyed send/edit status": "an unkeyed request has no operation identity, so no status read can be exact for it. Find it by GET /rora/main/held-text?targetType=&targetId= (or a context key such as threadId) and match kind, createdAt and the sender's own text; or send an Idempotency-Key on every gated route (all accept one) to get the exact lookup.",
       "cancel correlation": "cancel by heldId (POST /rora/main/held-text/:heldId/withdraw) or, for client operations, POST /rora/main/actions/:kind/:operationId/cancel: one outcome (cancelled | committed | in progress | decided | unavailable).",
       "context-filtered paginated reads": "GET /rora/main/held-text?threadId=<id>&limit=50&cursor=<nextCursor> (or any context key, with surface/targetType) until nextCursor is null; states=all includes decided records."
+    },
+    "#1301 one terminal outcome per operation (.6)": {
+      "rule": "For a keyed held write, the operation has exactly one outcome on every path: GET /rora/main/actions/:kind/:operationId, POST .../cancel, the retry of the same request, GET /rora/main/held-text/operation, GET /rora/main/held-text/:heldId, GET /rora/main/held-text (list) and the inbox notice. committed is true / false / null on each.",
+      "committed": "released (reason released or operation_committed): show the message or edit as sent; never offer resend. GET /actions answers 200 committed with the result while its receipt exists, then 410 operation_committed_unavailable (committed:true, reason) after the receipt's 30-day retention; a retry answers 200 held_text_released (committed:true, reason).",
+      "notWritten": "refused, release_failed, expired (422 content_refused, committed:false) or cancelled (404 operation_cancelled, committed:false): nothing was written and nothing can be. Keep the draft as the person's text; a new send needs a NEW operation id.",
+      "writeInFlight": "a request of the same operation that was already past the gate when the copy was decided as not written is refused by the database (SQLSTATE RMS11 operation_decided): the route answers its ordinary definite failure (a 5xx that says nothing was written, never 'sent'). Recover status-first (the reads above); do not resend under the same id.",
+      "unknown": "only unresolved (409 held_text_outcome_unknown, committed:null): no receipt namespace records the write. Read the place; never resend blindly."
     }
   },
   "operationScopes": {
@@ -367,5 +375,17 @@
       "400": "invalid_held_text_query"
     },
     "use": "the exact, namespace-bound recovery when the first answer (and its heldId) was lost: native Reader/Showcase edits, Verse DM/chat/comment and profile writes that sent an Idempotency-Key. No resubmission is needed to learn a final outcome."
+  },
+  "terminalOutcomes": {
+    "where": "migration 11 (PLATFORM_SWEEP_2026-10-30_11_held_texts.sql): held_text_decision_fence (BEFORE UPDATE on held_texts) and held_text_receipt_fence (BEFORE INSERT on client_operation_receipts, verse_dm_operation_receipts, channel_hub_send_receipts), one lock per operation: pg_advisory_xact_lock(hashtextextended('held-op:<user>:<scope>:<operation id>', 0)).",
+    "namespaces": "client_operation:<kind> (every Idempotency-Key kind), verse_dm_operation (the staged Look Into :operationId), channel_hub:<verseId> (the Channel Hub actionKey, canonical integer Verse id). Unkeyed and route-keyed requests have no second writer of the same operation: the held record decides alone.",
+    "decisions": {
+      "first release": "the durable record first (tombstone → cancelled; receipt → released / operation_committed, nothing dispatched), then the original write; a refusal of that attempt is recorded through the fence",
+      "moderator refusal": "through the fence (no read first)",
+      "expiry": "through the fence (no read first)",
+      "cancellation": "main_message / main_comment: the reliable layer's fence first, then the held record; every other receipt namespace: through the write fence",
+      "stuck release at expiry": "receipt namespace: through the fence (release_failed or released); otherwise unresolved"
+    },
+    "order": "commit before the decision → committed; commit while the decision waits for the lock → committed; decision first → the later write is refused (RMS11) and rolls back."
   }
 }

@@ -1,0 +1,22 @@
+{
+  "proof": "reviewerHeldSql (adapted)",
+  "actualEngine": "17.11 (Debian 17.11-1.pgdg13+2)",
+  "timeZone": "America/Chicago",
+  "checks": [
+    {
+      "name": "H4 (was DEFECT): decided_at present, retain_until NULL",
+      "refusedBy": "held_texts_decided_shape",
+      "reproduced": false
+    },
+    {
+      "name": "H4 (was DEFECT): retain_until present, decided_at NULL",
+      "refusedBy": "held_texts_decided_shape",
+      "reproduced": false
+    },
+    {
+      "name": "D-066: real store write/read through service_role; expiry 14 calendar days (America/Chicago session)",
+      "accepted": true,
+      "expiryDriftSeconds": 0
+    }
+  ]
+}

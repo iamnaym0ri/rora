@@ -1,0 +1,30 @@
+{
+  "finding": "PS-AGE-API-904",
+  "status": "contract-request; no client routes or server behavior invented",
+  "authority": "Owner decision 30 October 2026, option A, standing directive 214; coordinator android-incorporate-server android-mvv34aky-bznvb",
+  "requestedWriter": "server",
+  "consumers": ["android shared client", "imac native and parity"],
+  "ownerDecidedBehavior": {
+    "start": "A known minor in Texas invites a parent from Settings.",
+    "parentEligibility": "Adult by birthday (18+), plus the store age signal on phones where available; follow the existing lowest-age contract.",
+    "confirmation": "Both accounts confirm the relationship.",
+    "termination": "Either account can end the link; notify the other account.",
+    "verificationDescription": "Mutual-consent adult account link. No document check and no new vendor; do not describe it as stronger verification.",
+    "tools": ["privacy and account settings", "view and limit time spent", "restrict purchases", "review, download and delete the teen's data", "alter the section 509.052 defaults"]
+  },
+  "contractNeededBeforeScreens": [
+    "Exact existing or new endpoints, methods, request fields, response envelopes and capability flags for eligibility, invite, both confirmations, current link, pending invitations and termination.",
+    "State diagram and authority matrix for teen and parent; invitation identity, expiry, cancellation, rejection, duplicate/conflicting invites and relationship limits. Confirm which steps constitute the two confirmations.",
+    "Which account identifiers may be submitted and which recipient/profile fields may be returned before and after linking. Keep contact lookup and invitations scoped to the authorized flow.",
+    "Adult/minor/state/store-signal prerequisites and handling of declined, unavailable, conflicting or revoked signals, missing state, account restriction, turning 18, and eligibility changes while an invitation is pending.",
+    "Exact editable settings and types, bounds, effective vs requested values, defaults the parent may alter, enforcement capabilities and teen-facing explanation. Include purchases-disabled behavior when there are no purchases.",
+    "Time-use record units, device/session accounting, local timezone and day boundaries, reporting window, limit ranges, enforcement and read refresh. Specify unavailable or incomplete usage without implying zero usage.",
+    "Data review/export/delete scopes and response shapes, confirmation/step-up requirements, asynchronous job status/download authorization, audit semantics and retained legal-hold exclusions. Explicitly distinguish deleting data from deleting an account.",
+    "Operation identities and exact status-first recovery routes for every mutation; stable conflict/error codes, terminal outcomes, idempotency, CSRF, authorization and rate-limit behavior. No blind resend after a lost response.",
+    "Other-party notification event/target shapes for confirmations, changes and termination, including what the client must clear immediately when authority ends.",
+    "Fixture cases for teen/adult eligibility, two-party confirmation, loss of authority/revocation, wrong-account and expired links, lost ACK/restart, policy changes, daily time limits, export/download expiry, and benign mocked data deletion. No real minor accounts or phone account switching."
+  ],
+  "requestedDelivery": "Publish the contract and mock fixtures first as server-source so both clients can proceed; then implement under the server's migration and review workflow.",
+  "scheduling": "This task's coordinator asks for a second structured changes-required/contract-request post, but the managed-session instruction and injection template require exactly one post. The single client-work handoff carries this artifact and asks the coordinator to dispatch the server contract task explicitly. This file alone is not a relay scheduling event.",
+  "production": "Not deployed; no account actions, migration, environment change or grant requested by this artifact."
+}

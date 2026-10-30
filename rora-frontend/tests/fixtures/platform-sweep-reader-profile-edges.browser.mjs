@@ -43,7 +43,7 @@ async page => {
   check(await page.evaluate(() => !window.fixtureCalls.some(call => call.method === 'delete')), 'close does not delete possibly referenced upload');
   await click(page.getByRole('button', { name: 'Open own profile' })); await ready();
   check(await page.evaluate(() => window.fixtureModel.presentation.profileOverlay.draft.stagedAvatarResourceId) === 'fixture-resource', 'staged resource identity restored');
-  await page.evaluate(() => window.fixtureDecide('release_failed', 'operation_committed'));
+  await page.evaluate(() => window.fixtureDecide('released', 'operation_committed'));
   await click(page.getByRole('button', { name: 'Check profile status' })); await ready();
   check(await page.evaluate(() => window.fixtureModel.presentation.profileOverlay.draft.stagedAvatarResourceId) === null, 'superseded committed operation cannot cause media disposal');
   check(await page.evaluate(() => window.fixtureModel.presentation.profileReview.pending) === null, 'committed operation reconciled with canonical');

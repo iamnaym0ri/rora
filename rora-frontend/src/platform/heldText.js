@@ -1,4 +1,4 @@
-// held-text-2026-10-30.5. A review receipt is not a published comment.
+// held-text-2026-10-30.6. A review receipt is not a published comment.
 export const HELD_TEXT_PATH = '/rora/main/held-text';
 export const HELD_TEXT_COPY = "This message can't be sent until it's reviewed.";
 export const HELD_TEXT_UNKNOWN_COPY = 'Delivery could not be confirmed. Check the conversation before sending again.';
@@ -38,11 +38,29 @@ function metadata(data) {
     result.operation = { scope, id };
     result.operationId = id;
   }
+  if (Object.hasOwn(data, 'committed')) {
+    if (![true, false, null].includes(data.committed)) throw Error('Review outcome is unavailable.');
+    const expected = data.state === 'released' ? true : ['refused', 'release_failed', 'expired', 'cancelled'].includes(data.state) ? false : null;
+    if (data.committed !== expected) throw Error('Review outcome could not be matched.');
+    result.committed = data.committed;
+  }
+  if (data.reason != null) {
+    if (typeof data.reason !== 'string') throw Error('Review outcome is unavailable.');
+    result.reason = data.reason;
+  }
   if (data.deliveryUnconfirmed != null) {
     if (typeof data.deliveryUnconfirmed !== 'boolean') throw Error('Review outcome is unavailable.');
     result.deliveryUnconfirmed = data.deliveryUnconfirmed;
   }
   return result;
+}
+// .6 final decisions fence every later write. Older ambiguous projections
+// remain unknown; a missing record or matching canonical text proves nothing.
+export function heldTextDisposition(item) {
+  if (item?.committed === true || item?.state === 'released') return 'sent';
+  if (item?.reason === 'operation_committed') return 'unknown';
+  if (item?.committed === false && ['refused', 'release_failed', 'expired', 'cancelled'].includes(item.state)) return 'unsent';
+  return 'unknown';
 }
 export function heldTextReceipt(response, scope, { recovered = false, text = '', kind = 'create', now = () => new Date() } = {}) {
   const data = response?.data;
@@ -119,7 +137,7 @@ export async function readHeldOperation(http, operation, scope, options = {}) {
     || !['held', 'released', 'refused', 'release_failed', 'expired', 'cancelled', 'unresolved'].includes(item.state)) throw Error('Review operation could not be matched.');
   const detail = metadata(item);
   if (item.state === 'held') return heldTextItems({ ok: true, items: [item] }, scope)[0];
-  // #1301: release_failed/operation_committed is NOT evidence of refusal.
-  // Terminal states cause a canonical read; none authorizes replay here.
+  // Keep the database decision with the exact identity. It never authorizes
+  // replay under this operation; a deliberate new submission needs a new ID.
   return { heldId: item.heldId, ...scope, ...detail, kind: item.kind, state: item.state, reason: item.reason };
 }

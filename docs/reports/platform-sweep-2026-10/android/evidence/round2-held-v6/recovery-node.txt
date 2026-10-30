@@ -1,0 +1,27 @@
+✔ rapid resumes coalesce; background cancels late completion; next foreground recovers (25.151ms)
+✔ a hung task releases the flight slot; account reset prevents stale resources (31.5586ms)
+✔ offline and invalid session never resume; a successful reconnect does (1.9235ms)
+✔ session refresh shares requests, rejects stale results, and aborts a hung transport (16.5657ms)
+✔ paired native comment JSON/header survives restart and explicit retry with one identity (10.1648ms)
+✔ removing a submission during its initial checkpoint prevents dispatch and late resurrection (11.488ms)
+✔ a failed deletion is never acknowledged as a saved cancellation (4.3509ms)
+✔ draft reload, bounded eviction, quota/corruption/future format, expiry and account reset (4.1807ms)
+✔ real journal survives committed/lost response; retry after restart resolves without another POST (1.886ms)
+✔ cancel, current account, durable-before-dispatch, explicit retry and attempt/age bounds (1.5336ms)
+✔ receipt access refusal after a lost response never makes the uncertain send clearable (1.8874ms)
+✔ peek asks the server by operation ID without the lock, a POST or a journal change (18.6065ms)
+✔ call leave/background closes tracks; late permission completion cannot reopen the old room (0.963ms)
+✔ Channel Hub deadline releases a hung send without automatic retry (31.0043ms)
+✔ a first POST answered 413 or 415 is released: the server stored nothing, and no later run posts it (12.9619ms)
+✔ the conversation slot is free after a released refusal: the next message goes at once (4.59ms)
+✔ 409 and 410 on a first POST are kept: those answers come with a receipt under the operation (3.0713ms)
+✔ a 413 after an unanswered try is kept: the earlier try may have been stored (5.9798ms)
+✔ discard drops a kept operation without a request, never while one of it is in flight (10.9335ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 315.6928

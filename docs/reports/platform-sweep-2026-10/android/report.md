@@ -303,3 +303,8 @@ See [round2-held-v5.md](round2-held-v5.md), exact server de0dae8a merged into th
 ## Phase 3 Reader member-profile checkpoint
 
 Source/fixture-only client-work on base d24e9f24 (#1307). See round2-reader-profile.md and evidence/round2-reader-profile/verification.json: durable keyed save/review recovery, 26 Node tests and 131 browser assertions; canonical PS-SAFE-API-011 remains open P0, PS-3.04 in_progress. MAIN UI TOUCHED: none. Server #1301 correction and remaining 011 clients/physical review remain. Findings and social ledger unchanged; same three legal-binding mismatches, candidate-only refresh.
+
+
+## Round 2 held-text .6 terminal recovery
+
+See round2-held-v6.md and evidence/round2-held-v6/verification.json. Exact server eeb15315 merged. PS-3.04 remains in_progress: .6 recovery implemented/fixture-verified, remaining 011 clients and release proof open. Four inherited source snapshots retired with reasons; 73 Node tests pass. Parent-link-contract-request.json records 904 option A for coordinator dispatch. MAIN UI TOUCHED: approved 011 Main DM and Main-facing native discussion terminal recovery. Ledger unchanged; no phone/build/install/production claim.

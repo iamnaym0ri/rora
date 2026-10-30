@@ -1,3 +1,4 @@
+import { heldTextDisposition } from './heldText.js';
 import { unusableFileError, UNUSABLE_FILE_MESSAGE } from './mediaRefusal.js';
 import { textScreeningOutcome } from './textScreeningOutcome.js';
 /**
@@ -88,7 +89,10 @@ export function sendFailureDecision(error, attempt, { operationState } = {}) {
   const status = Number(error?.response?.status || 0);
   const code = String(error?.code || error?.response?.data?.code || "").trim();
   const serverCode = String(error?.response?.data?.code || "").trim().toLowerCase();
-  if (error?.response?.data?.committed === true) return { action: "committed" };
+  const disposition = heldTextDisposition(error?.response?.data);
+  if (disposition === 'sent') return { action: "committed" };
+  if (disposition === 'unsent' || code === 'operation_decided') return { action: 'stop', outcome: 'refused',
+    reason: "This message can't be sent. Your saved text is kept.", retry: false };
   if (serverCode === 'held_text_outcome_unknown' || code === 'held_text_outcome_unknown' || error?.response?.data?.reason === 'operation_committed') {
     return { action: 'stop', outcome: 'unknown', reason: 'Delivery could not be confirmed. Check the conversation before sending again.', retry: false };
   }

@@ -17,7 +17,7 @@ const fixtureError = (status, data) => Object.assign(Error('fixture'), { respons
 
 test('v5 metadata and exact namespace survive ACK and own reads', () => {
   const contract = JSON.parse(readFileSync(new URL('../../../docs/reports/platform-sweep-2026-10/server/contracts/held-text-contract.json', import.meta.url)));
-  assert.equal(contract.version, 'held-text-2026-10-30.5');
+  assert.equal(contract.version, 'held-text-2026-10-30.6');
   assert.equal(contract.operationScopes.table['reader_comment PATCH /verses/:id/reader/works/:workId/discussion/:commentId'], operation.scope);
   const ack = heldTextReceipt({ status: 202, data: { ...item, ok: true, code: 'content_held', held: true } }, scope, { kind: 'edit', text: item.text });
   const read = heldTextItems({ ok: true, items: [ack] }, scope)[0];

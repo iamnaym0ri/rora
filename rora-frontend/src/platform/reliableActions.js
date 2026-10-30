@@ -1,5 +1,5 @@
 import { textScreeningOutcome } from './textScreeningOutcome.js';
-import { heldOperationResult } from './heldText.js';
+import { heldOperationResult, heldTextDisposition } from './heldText.js';
 export const ACTION_MAX_AGE = 86400_000;
 export const ACTION_MAX_ATTEMPTS = 6;
 // Answers to the very first POST of an operation that prove the server stored
@@ -54,6 +54,7 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
       save(account, scope, row, version); // Intent must be durable before POST.
     }
     if (!row || row.v !== 1) throw problem('No compatible saved submission was found.', 'operation_format');
+    if (row.operationDecided && !checkOnly) throw problem('This submission was not sent. Its saved text is kept; use a new submission to send again.', 'operation_decided');
     if (row.stopped && !checkOnly) throw problem('Further attempts were cancelled on this device. The original outcome can still be checked.', 'operation_stopped');
     if (row.failureCode === 'held_text_outcome_unknown' && !checkOnly) throw problem('Delivery could not be confirmed. Check the conversation before sending again.', 'held_text_outcome_unknown');
     if (row.removal || row.state === 'remove_pending') throw problem('Removal is pending. Finish removing this saved submission before sending anything under it.', 'operation_removal_pending');
@@ -113,6 +114,12 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
       firstPost = row.attempts === 1;
       const response = await http[row.method === 'patch' ? 'patch' : 'post'](row.endpoint, body, { signal: controller.signal, headers: { 'Idempotency-Key': row.id } });
       guard();
+      // The original write exists, but this answer is a decision, not a domain
+      // payload. Reuse the existing committed-unavailable path and reread it.
+      if (response?.data?.code === 'held_text_released' && heldTextDisposition(response.data) === 'sent') {
+        throw Object.assign(Error('Submission committed.'), { response: { status: 410,
+          data: { ...response.data, code: 'operation_committed_unavailable', committed: true } } });
+      }
       save(account, scope, { ...row, state: 'confirmed', message: 'Submission confirmed.' }, version);
       await persist(account, version);
       return response;
@@ -121,7 +128,9 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
       // not recreate its deleted row (or overwrite a server cancellation).
       const liveRow = store.get(account, keyFor(scope));
       if (current(account, version) && liveRow?.id === row.id && !liveRow.stopped && !liveRow.removal && !['confirmed', 'remove_pending'].includes(liveRow.state)) {
-        const committed = error?.response?.data?.committed === true;
+        const disposition = heldTextDisposition(error?.response?.data);
+        const committed = disposition === 'sent';
+        const decided = disposition === 'unsent';
         // A later receipt/access refusal cannot disprove an earlier commit.
         // Only an explicit rejection of this first POST is safely clearable.
         // A typed refusal the server made after checking this operation's
@@ -129,8 +138,8 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
         // receipt check serializes against the commit (media-safety contract).
         const serverDefinite = error?.response?.data?.definite === true
           && (error?.response?.data?.operation?.state === 'not_committed' || error?.response?.data?.code === 'operation_cancelled');
-        const heldUncertain = error?.response?.data?.code === 'held_text_outcome_unknown' || error?.response?.data?.reason === 'operation_committed';
-        const definite = !heldUncertain && (serverDefinite || (allowFirstRefusal && firstPost
+        const heldUncertain = !committed && (error?.response?.data?.code === 'held_text_outcome_unknown' || error?.response?.data?.reason === 'operation_committed');
+        const definite = !heldUncertain && (decided || serverDefinite || (allowFirstRefusal && firstPost
           && (DEFINITE_REFUSALS.includes(error?.response?.status) || Boolean(textScreeningOutcome(error)))));
         const message = committed ? 'This submission committed, but its content is no longer accessible.'
           : error?.code === 'attachment_reselect' ? error.message
@@ -138,7 +147,7 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
           : heldUncertain ? 'Delivery could not be confirmed. Check the conversation before sending again.'
           : 'The outcome is unknown. Check or retry this saved submission; a new send could duplicate it.';
         save(account, scope, { ...row, state: committed ? 'confirmed' : definite ? 'failed' : 'unknown', message,
-          failureStatus: Number(error?.response?.status || 0), failureCode: error?.response?.data?.code || error?.code || '', committedUnavailable: committed }, version);
+          failureStatus: Number(error?.response?.status || 0), failureCode: error?.response?.data?.code || error?.code || '', committedUnavailable: committed, operationDecided: row.operationDecided || decided }, version);
         await persist(account, version);
       }
       throw error;

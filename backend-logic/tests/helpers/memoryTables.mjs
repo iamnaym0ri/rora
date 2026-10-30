@@ -78,7 +78,11 @@ function condition(term) {
 // `triggers[table](row, tables)` runs after each inserted row; returning an
 // error object undoes that insert and answers with the error (an AFTER INSERT
 // trigger that raises).
-export function createMemoryTables(seed = {}, { rpc = {}, failures = {}, triggers = {} } = {}) {
+// `beforeUpdate[table](row, next, tables)` runs for each matched row before an
+// update is applied, with `next` = the row as the update would leave it; it
+// may change `next` (a BEFORE UPDATE trigger assigning NEW.*) or return an
+// error object, which applies nothing and answers with the error.
+export function createMemoryTables(seed = {}, { rpc = {}, failures = {}, triggers = {}, beforeUpdate = {} } = {}) {
   const tables = {};
   for (const [name, rows] of Object.entries(seed)) tables[name] = rows.map((row) => ({ ...row }));
   let nextId = 1000;
@@ -157,7 +161,17 @@ export function createMemoryTables(seed = {}, { rpc = {}, failures = {}, trigger
       }
       if (op === "update") {
         const rows = matches();
-        for (const row of rows) Object.assign(row, payload);
+        const hook = beforeUpdate[name];
+        if (hook) {
+          const nexts = [];
+          for (const row of rows) {
+            const next = { ...row, ...payload };
+            const raised = hook(row, next, tables);
+            if (raised) return { data: null, error: raised };
+            nexts.push(next);
+          }
+          rows.forEach((row, i) => Object.assign(row, nexts[i]));
+        } else for (const row of rows) Object.assign(row, payload);
         writes.push({ table: name, op, rows: rows.map((row) => ({ ...row })) });
         return { data: returning ? rows : null, error: null };
       }

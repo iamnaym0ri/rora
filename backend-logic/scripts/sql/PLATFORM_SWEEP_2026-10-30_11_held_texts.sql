@@ -17,8 +17,8 @@
 --   - release_in_doubt_at: a release attempt whose outcome is unknown (the
 --     write may have happened). A row carrying it can never be 'held' again
 --     (CHECK), so it can never be refused, withdrawn or expired as if nothing
---     was written (the iMac's reviews #1289/#1293, R1/R2): only a durable
---     receipt or the operation's tombstone fence decides it, else it closes
+--     was written (the iMac's reviews #1289/#1293, R1/R2): only the write
+--     fence below decides it (a receipt namespace), else it closes
 --     'unresolved' (outcome unknown, the sender is told to check).
 --   - target_context / held_fields: the place (non-text identities: Verse,
 --     thread, post, work, comment, channel ids) and the field receipt (which
@@ -36,12 +36,50 @@
 --   - text_digest and request_hash are keyed verifier digests (never a plain
 --     hash of private draft text, which a dictionary could reverse);
 --   - RLS on, no policy; only service_role (the backend) reads or writes.
--- No existing row is read or written.
+--
+-- THE WRITE FENCE (the iMac's review #1301, R2: one terminal-outcome class).
+-- A keyed held write shares its operation id with the ordinary write it stands
+-- for, and an ordinary request of the same operation can already be past the
+-- gate when the copy is held. Its commit can therefore land at any time before,
+-- during or after a decision. A read of the receipt before the decision cannot
+-- rule that out, so the database decides, under ONE lock per operation
+-- (pg_advisory_xact_lock(hashtextextended('held-op:<user>:<scope>:<id>', 0))):
+--   - held_text_decision_fence (BEFORE UPDATE on held_texts): a held or
+--     releasing row that is being decided as refused, release_failed, expired,
+--     withdrawn or unresolved takes the lock, then reads the operation's
+--     receipt in a fresh statement (it sees a commit that was in flight when it
+--     waited). A receipt → the row is recorded released / operation_committed
+--     instead (no notice: the sender's own write is in place). The sender's
+--     tombstone (client_cancelled, migration 10) → withdrawn (no notice).
+--     Otherwise the decision stands.
+--   - held_text_receipt_fence (BEFORE INSERT on client_operation_receipts,
+--     verse_dm_operation_receipts, channel_hub_send_receipts): every receipt is
+--     written in the same transaction as its write. It takes the same lock and
+--     refuses (SQLSTATE RMS11, operation_decided) when that operation's held
+--     row was decided as not written (refused, release_failed, expired,
+--     withdrawn), which rolls the whole write back. So a decision recorded as
+--     not written stays true for good.
+--   Rows with no receipt namespace (unkeyed, or a route without a receipt)
+--   have no second writer of the same operation: the held row is the only
+--   record, and its compare-and-set transitions decide alone.
+--   SENSITIVE (listed separately): the receipt fence is a new trigger on three
+--   EXISTING tables. It refuses only a write whose operation's held copy was
+--   already decided as not written; no row is read or rewritten by applying it.
+-- Prerequisite (checked, the migration refuses otherwise): the three receipt
+-- tables and client_operation_tombstones exist.
 --
 -- Rollback (data-preserving): ..._11_held_texts.rollback.sql refuses while any
--- row exists (held text or a decision record), otherwise drops the table.
+-- row exists (held text or a decision record: the fence must stay while a
+-- decision exists), otherwise drops the fence and the table.
 BEGIN;
 SET LOCAL lock_timeout = '5s';
+DO $$
+BEGIN
+  IF to_regclass('public.client_operation_receipts') IS NULL OR to_regclass('public.verse_dm_operation_receipts') IS NULL
+     OR to_regclass('public.channel_hub_send_receipts') IS NULL OR to_regclass('public.client_operation_tombstones') IS NULL THEN
+    RAISE EXCEPTION 'held_texts prerequisite missing: the receipt tables and client_operation_tombstones must exist';
+  END IF;
+END $$;
 CREATE TABLE IF NOT EXISTS public.held_texts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id bigint NOT NULL REFERENCES public.rora(id) ON DELETE CASCADE,
@@ -104,4 +142,100 @@ CREATE INDEX IF NOT EXISTS held_texts_retention ON public.held_texts (retain_unt
 ALTER TABLE public.held_texts ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.held_texts FROM PUBLIC, anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.held_texts TO service_role;
+
+-- The decision side of the fence (see THE WRITE FENCE above).
+CREATE OR REPLACE FUNCTION public.held_text_decision_fence_v1()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'pg_catalog', 'public'
+AS $$
+DECLARE
+  op uuid; op_kind text; verse bigint; committed boolean := false; cancelled boolean := false;
+BEGIN
+  IF OLD.operation_key IS NULL OR OLD.operation_key !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+    RETURN NEW;
+  END IF;
+  op := OLD.operation_key::uuid;
+  IF OLD.operation_scope LIKE 'client_operation:%' THEN
+    op_kind := substr(OLD.operation_scope, 18);
+  ELSIF OLD.operation_scope ~ '^channel_hub:[1-9][0-9]{0,17}$' THEN
+    verse := substr(OLD.operation_scope, 13)::bigint;
+  ELSIF OLD.operation_scope <> 'verse_dm_operation' THEN
+    RETURN NEW;  -- no receipt namespace: the held row is the only record of this write
+  END IF;
+  -- Waits for a write of this operation that is still in flight (its receipt fence holds the lock).
+  PERFORM pg_advisory_xact_lock(hashtextextended('held-op:' || OLD.user_id::text || ':' || OLD.operation_scope || ':' || op::text, 0));
+  -- Fresh statements after the wait: they see that write's receipt if it committed.
+  IF op_kind IS NOT NULL THEN
+    committed := EXISTS (SELECT 1 FROM public.client_operation_receipts r
+                          WHERE r.user_id = OLD.user_id AND r.kind = op_kind AND r.operation_id = op);
+    cancelled := NOT committed AND EXISTS (SELECT 1 FROM public.client_operation_tombstones t
+                          WHERE t.user_id = OLD.user_id AND t.kind = op_kind AND t.operation_id = op
+                            AND coalesce(t.reason, 'client_cancelled') = 'client_cancelled');
+  ELSIF verse IS NOT NULL THEN
+    committed := EXISTS (SELECT 1 FROM public.channel_hub_send_receipts r
+                          WHERE r.actor_user_id = OLD.user_id AND r.verse_id = verse AND r.action_id = op);
+  ELSE
+    committed := EXISTS (SELECT 1 FROM public.verse_dm_operation_receipts r
+                          WHERE r.user_id = OLD.user_id AND r.operation_id = op);
+  END IF;
+  IF committed THEN
+    NEW.state := 'released';
+    NEW.decision_detail := 'operation_committed';
+    NEW.notified_at := coalesce(NEW.notified_at, clock_timestamp());
+  ELSIF cancelled THEN
+    NEW.state := 'withdrawn';
+    NEW.decision_detail := 'sender_withdrawn';
+    NEW.notified_at := coalesce(NEW.notified_at, clock_timestamp());
+  END IF;
+  RETURN NEW;
+END $$;
+
+-- The write side: refuses a receipt (and so its write) once the operation's held copy was decided as not written.
+CREATE OR REPLACE FUNCTION public.held_text_receipt_fence_v1()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'pg_catalog', 'public'
+AS $$
+DECLARE
+  row_value jsonb := to_jsonb(NEW); uid bigint; scope text; op uuid;
+BEGIN
+  IF TG_ARGV[0] = 'client_operation' THEN
+    uid := (row_value ->> 'user_id')::bigint; scope := 'client_operation:' || (row_value ->> 'kind'); op := (row_value ->> 'operation_id')::uuid;
+  ELSIF TG_ARGV[0] = 'verse_dm_operation' THEN
+    uid := (row_value ->> 'user_id')::bigint; scope := 'verse_dm_operation'; op := (row_value ->> 'operation_id')::uuid;
+  ELSIF TG_ARGV[0] = 'channel_hub' THEN
+    uid := (row_value ->> 'actor_user_id')::bigint; scope := 'channel_hub:' || ((row_value ->> 'verse_id')::bigint)::text; op := (row_value ->> 'action_id')::uuid;
+  ELSE
+    RAISE EXCEPTION 'held_text_receipt_fence_v1: unknown namespace %', TG_ARGV[0];
+  END IF;
+  IF uid IS NULL OR op IS NULL OR scope IS NULL THEN RETURN NEW; END IF;
+  PERFORM pg_advisory_xact_lock(hashtextextended('held-op:' || uid::text || ':' || scope || ':' || op::text, 0));
+  IF EXISTS (SELECT 1 FROM public.held_texts h
+              WHERE h.user_id = uid AND h.operation_scope = scope AND h.operation_key = op::text
+                AND h.state IN ('refused', 'release_failed', 'expired', 'withdrawn')) THEN
+    RAISE EXCEPTION USING ERRCODE = 'RMS11', MESSAGE = 'operation_decided';
+  END IF;
+  RETURN NEW;
+END $$;
+
+REVOKE ALL ON FUNCTION public.held_text_decision_fence_v1() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.held_text_receipt_fence_v1() FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS held_text_decision_fence ON public.held_texts;
+CREATE TRIGGER held_text_decision_fence BEFORE UPDATE ON public.held_texts
+  FOR EACH ROW
+  WHEN (OLD.state IN ('held', 'releasing') AND NEW.state IN ('refused', 'release_failed', 'expired', 'withdrawn', 'unresolved'))
+  EXECUTE FUNCTION public.held_text_decision_fence_v1();
+DROP TRIGGER IF EXISTS held_text_receipt_fence ON public.client_operation_receipts;
+CREATE TRIGGER held_text_receipt_fence BEFORE INSERT ON public.client_operation_receipts
+  FOR EACH ROW EXECUTE FUNCTION public.held_text_receipt_fence_v1('client_operation');
+DROP TRIGGER IF EXISTS held_text_receipt_fence ON public.verse_dm_operation_receipts;
+CREATE TRIGGER held_text_receipt_fence BEFORE INSERT ON public.verse_dm_operation_receipts
+  FOR EACH ROW EXECUTE FUNCTION public.held_text_receipt_fence_v1('verse_dm_operation');
+DROP TRIGGER IF EXISTS held_text_receipt_fence ON public.channel_hub_send_receipts;
+CREATE TRIGGER held_text_receipt_fence BEFORE INSERT ON public.channel_hub_send_receipts
+  FOR EACH ROW EXECUTE FUNCTION public.held_text_receipt_fence_v1('channel_hub');
 COMMIT;

@@ -3,7 +3,7 @@ import axios from '../../../axios.jsx';
 import { recoveryReady, recoveryStore } from '../../../platform/browserRecovery.js';
 import { nativeSessionBoundary as boundary } from '../../../platform/sessionBoundary.js';
 import useHeldText from '../../../platform/useHeldText.js';
-import { readHeldOperation } from '../../../platform/heldText.js';
+import { readHeldOperation, heldTextDisposition } from '../../../platform/heldText.js';
 import { textScreeningOutcome } from '../../../platform/textScreeningOutcome.js';
 import { READER_PROFILE_OPERATION, readerProfileScope, readerProfileRecoveryKey, readerProfileHeldItems,
   readerProfileHeldReceipt, readerProfileCanonical, readerProfileKeptDraft, readerProfileUnsentFailure } from './readerProfileReview.js';
@@ -102,12 +102,16 @@ export default function useReaderProfileReview({ accountId, verseId, overlay, se
     const data = await readProfile(kept.subaccountId, run);
     if (!data || !run.current()) return;
     if (!acceptRead(data)) return;
-    // #1301: terminal refusal/expiry is not yet a reliable non-write proof.
-    // A missing exact receipt likewise never licenses another PATCH.
-    if (item.state === 'released' || item.reason === 'operation_committed') {
+    // A .6 non-write decision fences the old ID. Keep the author draft;
+    // another deliberate Save creates a fresh operation, never a replay.
+    const disposition = heldTextDisposition(item);
+    if (disposition === 'sent') {
       if (item.reason === 'operation_committed') setOverlay(value => value?.draft ? { ...value, draft: { ...value.draft, stagedAvatarResourceId: null } } : value);
       await clearPending(run);
       if (run.current()) patch({ error: 'The saved profile was refreshed. Your draft is kept; compare it before saving again.' });
+    } else if (disposition === 'unsent') {
+      await clearPending(run);
+      if (run.current()) patch({ error: "This profile change wasn't saved. Your draft is kept; edit it before saving again." });
     } else patch({ error: UNKNOWN });
   };
   const check = async () => {
