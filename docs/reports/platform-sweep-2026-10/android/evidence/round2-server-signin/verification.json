@@ -1,0 +1,163 @@
+{
+  "base": "7edbe7bcce84e043a271e4f525ebfa3245a69f1a",
+  "server": "fc6c3cf7f582ce4fadb6e910a8735023c25b7e8e",
+  "contracts": {
+    "signup-gates": {
+      "version": "signup-gates-2026-10-30.4",
+      "sha256": "a0f2714c354863cb11a975b4cde4ae5061035484f995d5dc1dd5f6d4e2f71664"
+    },
+    "held-text": {
+      "version": "held-text-2026-10-29.1",
+      "sha256": "a58d1921bf036e4725cf5f46eec117063d3de3c00f8d9233cddcd5f0012610e9"
+    },
+    "upload-status": {
+      "version": "upload-status-2026-10-30.2",
+      "sha256": "1f71f3a7e993e1fff0117ae3207d8aef50108a70c937516e86b338eafc1b0994"
+    },
+    "quiet-hours": {
+      "version": "minor-quiet-hours-2026-10-29.1",
+      "sha256": "9aa6ee8c70e6cf49cf7d8423e49b53731db4481d123ecfe9b91d0c18fd8761f7"
+    }
+  },
+  "sourceHashes": {
+    "rora-frontend/src/Auth.jsx": "a96ed64691cc33ed0b1080efe10cf6383ff7ee391bf594ecc1770e03345a4617",
+    "rora-frontend/src/pages/Login.jsx": "1106d845e269db4d59822bea4baf2e3ca64949b1c1f9ba50a029a02d8a4a531d",
+    "rora-frontend/src/pages/auth/SignupGate.jsx": "25c8688cc5350d3195e45ebf7fe73f22a2afe60b17a2bd4b09119098b241208c",
+    "rora-frontend/src/pages/auth/signInRegion.js": "f2391cfd79f77a40eb24b81c16e9bba901ad1f769e81e9ad7c1e582c943b2afe",
+    "rora-frontend/src/pages/auth/signInRegion.test.mjs": "c177f37ef2beb3d3b55af8e732433f8614b9f2319ca1caee2ddde79464b0a544",
+    "rora-frontend/src/main/utils/oauthErrorCopy.js": "4c50eff6d85fff36d9ab50bd255b530e4baa833e0bb9f58f213de900e884f53f",
+    "rora-frontend/src/blocks/features/showcase/ShowcaseComposer.jsx": "2f132d0e3bd5205921699afa8ba1bc75e5fbcbe2d8b670be7349f51d800d6730",
+    "rora-frontend/src/blocks/features/showcase/showcaseDraftRecovery.js": "a1c4a893cfda5762def238466f6dce212325ed7bb2cd51e4b8d2a6033a7ae3ef",
+    "rora-frontend/tests/showcase-draft-recovery.test.mjs": "6fc7d6705e32bb31d50867b8ca8eebb527b9ebf90756acb6c9456f3d09936d8f",
+    "rora-frontend/tests/fixtures/platform-sweep-signin-region.jsx": "9480636def7ae904f3ad9400d3a07db701a0b9a22411b8dc9adcefe48dc5e786",
+    "rora-frontend/tests/fixtures/platform-sweep-signin-region.browser.mjs": "453acdfbc20248150fd97fec03d79fcdfb522dd8284f601e220d3bcde6899dbb",
+    "rora-frontend/tests/fixtures/platform-sweep-signin-region.html": "792d192582226dcc420237ff33599c7af5a7427378dcb9d83d2b40a3a7ed34ed",
+    "rora-frontend/tests/fixtures/platform-sweep-server-incorporation.vite.mjs": "b30a4f5f7034a60da9eccf88eb0bdd1a8f5fb1168952a5389ba812a55c2e7c6e",
+    "rora-frontend/tests/fixtures/platform-sweep-showcase.jsx": "ec550e4e405e9351eab59294946e19f5c0bc4913a4c710faa75f5e5361a8d215",
+    "rora-frontend/tests/fixtures/platform-sweep-upload-status.browser.mjs": "711b4b2e40843521c37b5003c4e789039d05e7246a3efb9a9420f0665b158573"
+  },
+  "ids": {
+    "PS-AGE-LEGAL-901": "sign-in client fallback source-implemented; physical/live proof pending",
+    "PS-FUNC-IOS-717": "v2 client receipt/expiry source-implemented; phone cleanup pending",
+    "PS-SAFE-API-011": "contract consumed; H1-H4 and receipt/edit questions still open"
+  },
+  "node": {
+    "pass": 79,
+    "fail": 0
+  },
+  "signIn": {
+    "checks": 81,
+    "external": 0,
+    "realApi": 0
+  },
+  "upload": {
+    "checks": 57,
+    "external": 0,
+    "realApi": 0,
+    "results": [
+      "legacy starts protected",
+      "absence unlocks explicit discard, not publish",
+      "actual runtime makes exact opted-in GET",
+      "status never rotates original identity",
+      "confirmed absent clears locally only after confirmation",
+      "other draft survives",
+      "recovered resource enables explicit actions",
+      "recovery sends no upload or work mutation",
+      "status resource persisted",
+      "recovered receipt survives reload without another request",
+      "statusInFlight prevents mutation",
+      "statusInFlight keeps original row",
+      "statusInFlight remains protected after reload",
+      "statusBound prevents mutation",
+      "statusBound keeps original row",
+      "statusBound remains protected after reload",
+      "statusError prevents mutation",
+      "statusError keeps original row",
+      "statusError remains protected after reload",
+      "statusMismatch prevents mutation",
+      "statusMismatch keeps original row",
+      "statusMismatch remains protected after reload",
+      "statusRetryUnknown prevents mutation",
+      "statusRetryUnknown keeps original row",
+      "statusRetryUnknown remains protected after reload",
+      "statusDiscarded starts with pending removal locked",
+      "statusDiscarded enables explicit completion",
+      "statusDiscarded read never deletes",
+      "statusDiscarded exact removal count",
+      "statusDiscarded preserves removal resource",
+      "statusRetry starts with pending removal locked",
+      "statusRetry enables explicit completion",
+      "statusRetry read never deletes",
+      "statusRetry exact removal count",
+      "statusRetry preserves removal resource",
+      "statusRetryRecovered starts with pending removal locked",
+      "statusRetryRecovered enables explicit completion",
+      "statusRetryRecovered read never deletes",
+      "statusRetryRecovered exact removal count",
+      "statusRetryRecovered preserves removal resource",
+      "statusStagedRemoval starts with pending removal locked",
+      "statusStagedRemoval enables explicit completion",
+      "statusStagedRemoval read never deletes",
+      "statusStagedRemoval exact removal count",
+      "statusStagedRemoval preserves removal resource",
+      "statusExpiredPending permits local removal without replay",
+      "statusExpiredPending retains retired coordinate",
+      "statusExpiredPending does not replay after restart",
+      "statusExpiredPending cleans up locally without DELETE",
+      "statusExpiredComplete permits local removal without replay",
+      "statusExpiredComplete retains retired coordinate",
+      "statusExpiredComplete does not replay after restart",
+      "statusExpiredComplete cleans up locally without DELETE",
+      "late status preserves newer editor text",
+      "late receipt recovery never auto-publishes or re-reads",
+      "new recovery notice fits 320px",
+      "no external or real API requests"
+    ]
+  },
+  "lint": {
+    "files": 14,
+    "errors": 0,
+    "warnings": 0
+  },
+  "oauthContract": "Full backend runner stops at missing @supabase/supabase-js after isolated cached dotenv resolution. No pass claimed. Exact emitted-code vocabulary port passes in signInRegion.test.mjs.",
+  "guards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "activationAllowed": false,
+  "guardFailure": {
+    "code": "legal_artifact_mismatch",
+    "issues": [
+      "source_mismatch:rora-frontend/src/Auth.jsx",
+      "source_mismatch:rora-frontend/src/main/utils/oauthErrorCopy.js",
+      "source_mismatch:rora-frontend/src/pages/Login.jsx"
+    ]
+  },
+  "bindingRequest": "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+  "importedTerritory": "All backend/admin/shared/embed-worker/server-report bytes equal exact fc6c3cf7; no Android edits. iOS unchanged from base.",
+  "socialLedgerUnchanged": true,
+  "findingsUnchanged": true,
+  "originalUntracked": [
+    "docs/reports/self-verse-variant-layer/",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-actions.jsonl",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-identity-single-ring.png",
+    "docs/reports/verse-batch6/stage2/android/cp09-targets-evidence/ordinary-before.png",
+    "output/",
+    "rora-frontend/.playwright-cli/",
+    "rora-frontend/tests/fixtures/.b6-device-generator.mjs",
+    "rora-frontend/tests/fixtures/verse-b6-de-data.json",
+    "rora-frontend/tests/fixtures/verse-b6-device-data.json",
+    "rora-frontend/tests/visual/.b6-de-channel-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-showcase-generator.mjs"
+  ],
+  "phone": "untouched; no fresh preservation claim",
+  "screenshotSha256": "c6bd82f780daf370aabd5543b9d3e5a84207f1bffc93227e599d8eb609ec620e",
+  "limits": [
+    "fixture-only Chromium, not phone touch or live API",
+    "server review #1278 changes-required for 011 H1-H4",
+    "no ordinary build/install until candidate binding refresh",
+    "full backend OAuth runner still required on assembled source"
+  ]
+}

@@ -1,0 +1,106 @@
+{
+ "_readme": [
+  "PS-SAFE-API-011 curated term list (coordinator decision 29 Oct). Only identity-targeting slurs and threat phrases; general profanity is not filtered.",
+  "Ids are opaque: logs and audits carry ids, never terms. Real terms appear only here and in test fixtures, never in production test traffic.",
+  "Excluded from LDNOOBW de: profanity and sexual words, ische, mufti, bonze; Fidschi (the German name of Fiji)."
+ ],
+ "version": "de-2026-10-30.1",
+ "sources": [
+  "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13",
+  "operator"
+ ],
+ "licence": "LDNOOBW entries: CC BY 4.0 (THIRD_PARTY_NOTICES); operator entries: Rora",
+ "terms": [
+  {
+   "id": "de.refuse.001",
+   "term": "kanake",
+   "tier": "refuse",
+   "lang": "de",
+   "source": "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13"
+  },
+  {
+   "id": "de.refuse.002",
+   "term": "neger",
+   "tier": "refuse",
+   "lang": "de",
+   "source": "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13"
+  },
+  {
+   "id": "de.refuse.003",
+   "term": "nigger",
+   "tier": "refuse",
+   "lang": "de",
+   "source": "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13"
+  },
+  {
+   "id": "de.refuse.004",
+   "term": "schwuchtel",
+   "tier": "refuse",
+   "lang": "de",
+   "source": "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13"
+  },
+  {
+   "id": "de.refuse.005",
+   "term": "kampflesbe",
+   "tier": "refuse",
+   "lang": "de",
+   "source": "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13"
+  },
+  {
+   "id": "de.refuse.006",
+   "term": "kümmeltürke",
+   "tier": "refuse",
+   "lang": "de",
+   "source": "operator"
+  },
+  {
+   "id": "de.refuse.007",
+   "term": "judensau",
+   "tier": "refuse",
+   "lang": "de",
+   "source": "operator"
+  },
+  {
+   "id": "de.refuse.008",
+   "term": "polacke",
+   "tier": "refuse",
+   "lang": "de",
+   "source": "operator"
+  },
+  {
+   "id": "de.hold.001",
+   "term": "zigeuner",
+   "tier": "hold",
+   "lang": "de",
+   "source": "operator"
+  },
+  {
+   "id": "de.refuse.009",
+   "term": "ich bring dich um",
+   "tier": "refuse",
+   "lang": "de",
+   "source": "operator"
+  },
+  {
+   "id": "de.refuse.010",
+   "term": "ich werde dich umbringen",
+   "tier": "refuse",
+   "lang": "de",
+   "source": "operator"
+  },
+  {
+   "id": "de.refuse.011",
+   "term": "ich töte dich",
+   "tier": "refuse",
+   "lang": "de",
+   "source": "operator"
+  },
+  {
+   "id": "de.hold.002",
+   "term": "bring dich um",
+   "tier": "hold",
+   "lang": "de",
+   "source": "operator"
+  }
+ ]
+}

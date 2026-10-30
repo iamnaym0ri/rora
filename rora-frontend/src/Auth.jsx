@@ -25,6 +25,7 @@ import { nativeSessionBoundary, accountDocumentDestination } from './platform/se
 import { recoveryStore } from './platform/browserRecovery.js';
 import { cancelMobileOAuth } from './platform/mobileOAuth.js';
 import { ACCOUNT_STATUS, classifyAuthFailure, resolveAccountState } from './main/contracts/accountState.js';
+import { confirmSignInRegion, signInRegionRequired } from './pages/auth/signInRegion.js';
 
 function wait(ms) {
   return new Promise((resolve) => {
@@ -283,7 +284,6 @@ export default function AuthProvider({ children }) {
 
     //login
     const login = async (identifier, password, source = "manual", options = {}) => {
-        try {
             const res = await axios.post("/rora/main/login", {
                 identifier, password,
                 ...(options.oauthLinkToken ? { oauthLinkToken: options.oauthLinkToken } : {}),
@@ -298,19 +298,27 @@ export default function AuthProvider({ children }) {
             setTwoFactorPending(false);
             setAuthedUser(res.data.user, source);
             return res.data;
-        } catch (err) {
-            if (!isNativeTrial()) console.error("Error inside login:", err);
-            throw err; 
-        }
     };
 
     // Second step of a 2FA login. The pending challenge lives in the session
     // cookie, so only the code travels.
     const verifyTwoFactor = async (code, source = "manual") => {
-        const res = await axios.post("/rora/main/auth/2fa/verify", { code }, { withCredentials: true });
+        let res;
+        try { res = await axios.post("/rora/main/auth/2fa/verify", { code }, { withCredentials: true }); }
+        catch (error) { if (signInRegionRequired(error)) setTwoFactorPending(false); throw error; }
         setTwoFactorPending(false);
         setAuthedUser(res.data.user, source);
         return res.data;
+    };
+
+    const confirmRegionLogin = async (region, { signal } = {}) => {
+        const generation = nativeSessionBoundary.capture();
+        const result = await confirmSignInRegion(axios, region, {
+            signal, current: () => nativeSessionBoundary.current(generation),
+        });
+        setTwoFactorPending(false);
+        setAuthedUser(result.user, 'login-region');
+        return result;
     };
 
 
@@ -479,6 +487,7 @@ export default function AuthProvider({ children }) {
             user,
             login,
             verifyTwoFactor,
+            confirmRegionLogin,
             logout,
             refreshUser,
             setAuthedUser,

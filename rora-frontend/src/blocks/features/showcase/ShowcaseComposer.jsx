@@ -174,7 +174,7 @@ export default function ShowcaseComposer({
         readUpload: actions.readUpload, live: owned, mayRead: () => owned() && mounted.current });
       if (!owned() || !mounted.current) return;
       const checked = syncSavedImage();
-      if (checked?.uploadState === 'selected' && !checked.missingFile) setFile(null);
+      if (['selected', 'retired'].includes(checked?.uploadState) && !checked.missingFile) setFile(null);
       setError(result.notice);
     } catch (err) {
       if (owned() && mounted.current) setError(err?.message || 'Image status is unavailable. Your draft is kept.');

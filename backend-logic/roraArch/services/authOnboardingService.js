@@ -1,4 +1,6 @@
 import { assertSignupEligibility, eligibilityKey, sendEligibilityError } from "./signupEligibilityService.js";
+import { COUNTRY_NOT_AVAILABLE } from "../contracts/signupRegions.js";
+import { beginRegionConfirmation, signInRegionDecision, signupRegionRefusal } from "./regionGateService.js";
 import * as eligibilityModel from "../models/signupEligibilityModel.js";
 import { validateShownLegal } from "../contracts/legalCatalog.js";
 /**
@@ -679,6 +681,9 @@ export async function signupCompleteProfile(req, res) {
   catch (error) { return res.status(error.status || 400).json({ code: error.code, message: error.message }); }
   const birthday = validateBirthDate(birthDate);
   if (!birthday.valid) return res.status(400).json({ code: birthday.code, message: birthday.message });
+  // PS-AGE-LEGAL-901: a 16-17 sign-up from a gated US state (or 428 to ask the state).
+  const regionRefusal = signupRegionRefusal(req, { birthDate, ageSignal: req.body.ageSignal });
+  if (regionRefusal) return res.status(regionRefusal.status).json(regionRefusal.body);
 
   if (!signupToken || !username) {
     return res.status(400).json({ message: "Token and username are required.", code: "missing_fields" });
@@ -963,7 +968,18 @@ export async function handleOAuthCallback(req, res, profile) {
           if (!migrationMissing) throw lifecycleError;
           logger.warn({ err: lifecycleError, userId: userRow.id, context: "authOnboarding.deactivation" }, "Could not check OAuth account deactivation");
         }
+        // PS-AGE-LEGAL-901: a 16-17 account signing in from a gated US state gets
+        // no session; with no known state it declares one first (the second
+        // factor decides again when 2FA is on).
+        const regionDecision = await signInRegionDecision(req, userRow.id);
+        if (regionDecision.outcome === "refused" || regionDecision.outcome === "unavailable") {
+          return redirectWithSession(req, res, appendQueryParams(errorUrl, { error: regionDecision.body.code }), regionDecision.body.code);
+        }
         const settingsRow = await settingsModel.getSettingsRow(userRow.id);
+        if (regionDecision.outcome === "region_required" && !isTwoFactorEnabled(settingsRow?.settings)) {
+          await beginRegionConfirmation(req, userRow.id, "oauth");
+          return redirectWithSession(req, res, appendQueryParams(errorUrl, { error: "region_required" }), "region_required");
+        }
         if (isTwoFactorEnabled(settingsRow?.settings)) {
           const { beginTwoFactorChallenge } = await import("./accountSecurityService.js");
           await beginTwoFactorChallenge(req, { userId: userRow.id, email: resolveEmail({ row: userRow }) });
@@ -1123,8 +1139,13 @@ export async function handleOAuthCallback(req, res, profile) {
       }), "waitlist_only_blocked");
     }
 
-    // Never retain new provider-profile records without a completed age screen.
-    await assertSignupEligibility(req);
+    // Never retain new provider-profile records without a completed age screen
+    // (and, PS-GEO-API-905, never from outside the approved countries).
+    try { await assertSignupEligibility(req); }
+    catch (error) {
+      if (error?.code !== COUNTRY_NOT_AVAILABLE) throw error;
+      return redirectWithSession(req, res, appendQueryParams(errorUrl, { error: COUNTRY_NOT_AVAILABLE }), COUNTRY_NOT_AVAILABLE);
+    }
     const pending = await authModel.createPendingSignup({
       flow: "oauth",
       email: email || `${providerUserId}@${provider}.oauth`,
@@ -1187,6 +1208,9 @@ export async function oauthCompleteProfile(req, res) {
   catch (error) { return res.status(error.status || 400).json({ code: error.code, message: error.message }); }
   const birthday = validateBirthDate(birthDate);
   if (!birthday.valid) return res.status(400).json({ code: birthday.code, message: birthday.message });
+  // PS-AGE-LEGAL-901: a 16-17 sign-up from a gated US state (or 428 to ask the state).
+  const regionRefusal = signupRegionRefusal(req, { birthDate, ageSignal: req.body.ageSignal });
+  if (regionRefusal) return res.status(regionRefusal.status).json(regionRefusal.body);
 
   if (!signupToken || !username) {
     return res.status(400).json({ message: "Token and username are required.", code: "missing_fields" });

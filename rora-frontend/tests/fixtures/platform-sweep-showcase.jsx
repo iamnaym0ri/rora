@@ -30,7 +30,7 @@ const cases = {
   saveUnknown: { ...initial, stagedMedia: { resourceId: 'fixture-resource' }, attempt: {
     kind: 'create', request: { idempotencyKey: 'fixture-save', showcase: { title: initial.draft.title } } } },
 };
-for (const name of ['statusAbsent','statusInFlight','statusStaged','statusBound','statusError','statusMismatch','statusRetryUnknown','statusLate']) cases[name] = initial;
+for (const name of ['statusAbsent','statusInFlight','statusStaged','statusBound','statusError','statusMismatch','statusRetryUnknown','statusLate','statusExpiredPending','statusExpiredComplete','statusRetryRecovered']) cases[name] = initial;
 for (const name of ['statusDiscarded','statusRetry','statusStagedRemoval']) cases[name] = { ...initial, uploadState: 'staged', stagedMedia: { resourceId: 'fixture-resource' }, discardAttempt: { resourceId: 'fixture-resource', state: 'pending', intent: 'discard' } };
 if (cases[mode] && !recoveryStore.get(account, key)) recoveryStore.put(account, key, cases[mode]);
 recoveryStore.put(account, 'unrelated', { text: 'preserve' });
@@ -45,7 +45,10 @@ const statusByCase = {
   statusStaged: { state: 'staged', review: 'pending', media: { resourceId: 'fixture-resource', renditionKey: 'work.main' } },
   statusBound: { state: 'bound' }, statusMismatch: { state: 'absent', uploadId: 'different-upload' },
   statusDiscarded: { state: 'discarded', cleanupStatus: 'complete' },
-  statusRetry: { state: 'discarded', cleanupStatus: 'retry_required' },
+  statusRetry: { state: 'discarded', cleanupStatus: 'retry_required', media: { resourceId: 'fixture-resource' } },
+  statusRetryRecovered: { state: 'discarded', cleanupStatus: 'retry_required', media: { resourceId: 'fixture-resource' } },
+  statusExpiredPending: { state: 'expired', cleanupStatus: 'pending' },
+  statusExpiredComplete: { state: 'expired', cleanupStatus: 'complete' },
   statusRetryUnknown: { state: 'discarded', cleanupStatus: 'retry_required' },
   statusStagedRemoval: { state: 'staged', review: 'clear', media: { resourceId: 'fixture-resource', renditionKey: 'work.main' } },
   statusLate: { state: 'staged', review: 'clear', media: { resourceId: 'fixture-resource', renditionKey: 'work.main' } },

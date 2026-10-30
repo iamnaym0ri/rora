@@ -1,5 +1,5 @@
 async page => {
-  const origin = 'http://127.0.0.1:4218', base = origin + '/tests/fixtures/platform-sweep-showcase.html';
+  const origin = 'http://127.0.0.1:4230', base = origin + '/tests/fixtures/platform-sweep-showcase.html';
   const results = []; let external = 0, realApi = 0;
   const check = (ok, label) => { if (!ok) throw Error(label); results.push(label); };
   await page.route('**/*', route => {
@@ -55,7 +55,7 @@ async page => {
     ['statusBound', 'This image belongs to a saved work. Close this draft and check the gallery. Nothing was published again.'],
     ['statusError', 'Fixture status unavailable'],
     ['statusMismatch', 'The image status could not be confirmed. Your draft and original request are kept.'],
-    ['statusRetryUnknown', 'Image cleanup is unfinished and its removal receipt is missing. Keep this draft and contact support.'],
+    ['statusRetryUnknown', 'The image status could not be confirmed. Your draft and original request are kept.'],
   ]) {
     await open(mode); await checkImage(notice);
     check(await discard().isDisabled() && await publish().isDisabled() && await page.locator('#sw-compose-file').isDisabled(), mode + ' prevents mutation');
@@ -68,6 +68,7 @@ async page => {
   for (const [mode, notice, mutations] of [
     ['statusDiscarded', 'Image removal confirmed. Discard draft to finish the saved removal.', 0],
     ['statusRetry', 'Image cleanup is unfinished. Retry Discard draft to finish removal.', 1],
+    ['statusRetryRecovered', 'Image cleanup is unfinished. Retry Discard draft to finish removal.', 1],
     ['statusStagedRemoval', 'The image is still staged. Retry Discard draft to finish removal.', 1],
   ]) {
     await open(mode); check(await discard().isDisabled(), mode + ' starts with pending removal locked');
@@ -76,6 +77,18 @@ async page => {
     await removeDraft();
     check(await draft() === null && (await calls()).filter(c => c.action === 'discard').length === mutations, mode + ' exact removal count');
     check((await calls()).filter(c => c.action === 'discard').every(c => c.id === 'fixture-resource'), mode + ' preserves removal resource');
+  }
+
+  for (const mode of ['statusExpiredPending', 'statusExpiredComplete']) {
+    await open(mode);
+    await checkImage(mode === 'statusExpiredPending'
+      ? 'This image upload expired. Rora is removing its temporary copy. Choose the image again to start a new upload, or discard this draft.'
+      : 'This image upload expired and its temporary copy was removed. Choose the image again to start a new upload, or discard this draft.');
+    check(await discard().isEnabled() && await publish().isDisabled(), mode + ' permits local removal without replay');
+    check((await draft()).uploadState === 'retired' && (await draft()).uploadId === 'fixture-upload', mode + ' retains retired coordinate');
+    await page.reload(); await page.getByRole('heading', { name: 'Hang a new work' }).waitFor();
+    check(await discard().isEnabled() && (await calls()).length === 0, mode + ' does not replay after restart');
+    await removeDraft(); check(await draft() === null && (await calls()).length === 0, mode + ' cleans up locally without DELETE');
   }
 
   await open('statusLate'); await snap(); await page.getByRole('button', { name: 'Check image', exact: true }).click();

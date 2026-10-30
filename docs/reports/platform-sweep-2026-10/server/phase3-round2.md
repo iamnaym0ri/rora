@@ -992,3 +992,424 @@ Published as **server-source** (task `server-address-review`, exec `server-mvu15
 - Generations are unique within one server process; two API processes stamping the same installation in the same microsecond could share one. The service runs one process today.
 - A sign-up whose protective signal is never stored, followed only by adult answers, stays held until the operator's review (deliberately protective).
 - Carried unchanged: the operator reset has no portal action; Apple revocation facts UNKNOWN (O-15); the SB 976 school window UNVERIFIED; minor-mode consumers other than push (014) not built.
+
+## 19. Round 2: Shield credential trim (#1235), G-0 origin lock, G-1 country gate (905)
+
+Published as **server-work** (task `server-fix-continue`, exec `server-mvu1cuhe-hj8en`). Base `35a36bb9` (the #1220 server-source, still under the iMac's review). Receipts: `evidence/r2-g0-g1/README.md`.
+
+### 19.1 Arachnid Shield credentials are trimmed (#1235, CHILD-SAFETY-L1)
+
+| Part | What |
+|---|---|
+| Defect | android's release-1 check (#1235) met `http_401` on every scan. `createArachnidShieldMatcher` built the Basic header from the raw `ARACHNID_SHIELD_USERNAME` / `ARACHNID_SHIELD_PASSWORD` values; `configured()` already trimmed for the enabled check, so a value pasted with a trailing space or newline counted as configured but authenticated with the padding. |
+| Fix | `mediaArch/knownContent/matchers/arachnidShield.js`: both values are trimmed before the header is built. Never logged. Whitespace-only stays not configured (the stage holds). |
+| Proof | `childSafetyL1Stage` +1 (padded credentials give the exact Basic header of the clean ones; whitespace-only is not enabled); the four L1 vitest suites 44/44. Negative control: the new test fails on `35a36bb9`. |
+| Release | Not in release 1 (`662e3cf2`). The owner is re-entering the credentials, which alone clears #1235 if the padding was the cause. This fix ships with the next release. |
+
+### 19.2 G-0: the API origin locked behind Cloudflare (PS-SEC-INFRA-047)
+
+| Part | What |
+|---|---|
+| Design (coordinator, 29 Oct) | A Cloudflare Transform Rule adds a secret request header; the API refuses any request without it. Enforced only when its Railway variable is set; the Railway healthcheck is exempt; ships inert. |
+| Code | `backend-logic/shared/originLock.js`, mounted in `server.js` right after request-ID and request logging, before helmet, CORS, the media boundary, body parsing, every router and `/health`. Header `x-rora-origin-auth`; variable `RORA_ORIGIN_LOCK_SECRET` (at least 32 random characters; shorter is enforced with a warning that names no value). Compared as SHA-256 digests with `crypto.timingSafeEqual` (constant time, any length). The header is deleted from the request in every case, so no handler or log sees it. Refusal: `403 {ok:false, code:"origin_not_allowed", message:"Forbidden."}`, logged by request logging (method and status only). |
+| Exempt | `GET`/`HEAD /health` (Railway's healthcheck reaches the container directly; `/health` is aggregate-only). `/internal/*`: the bearer-authenticated non-browser interfaces (the in-process observer on loopback, the connector poller, the audience service). Some call over Railway's private network, and none reads location. |
+| Proof | `tests/originLock.test.mjs` **6/6** (real middleware, real Express): inert without a secret (header still stripped); correct value passes (trimmed) and never reaches the handler; missing, wrong, prefix, longer and case-changed values get 403 and nothing echoed; exemptions exact (`POST /health` and `/healthz` refused); short-secret warning; `server.js` mount order. |
+| Embed worker | Coordinator's question: one passive `GET /moderation/capabilities` without credentials on `adorable-analysis-production.up.railway.app` gives **401**. The production worker refuses unauthenticated work, so it is not added to G-0. Its unauthenticated `/debug/*` routes stay under PS-SEC-INFRA-045. Also recorded there: `_check_auth` fails **open** if the token variable is ever unset. |
+| Owner steps (Round 3 grant, in this order) | 1. Generate a random secret (at least 32 characters) and keep it in the password manager.<br>2. Set `RORA_ORIGIN_LOCK_SECRET` in Railway. Never press the dashboard Deploy: the guarded SHA deploy picks it up.<br>3. In Cloudflare, add a Transform Rule (Modify Request Header, Set static) `x-rora-origin-auth` = the secret, for every request to `api.rorasocial.com`.<br>4. Confirm Railway's healthcheck path is `/health`.<br>5. Confirm `RORA_PUBLIC_MEDIA_ORIGIN` (names only through the relay) is a Cloudflare-proxied host.<br>Order: the Cloudflare rule before or together with the variable, so proxied traffic is never refused.<br>Verification: a direct `--resolve api.rorasocial.com:443:<Railway edge IP>` request gets 403, the normal URL 200, `/health` 200. |
+
+### 19.3 G-1: sign-up only from the 12 approved countries (PS-GEO-API-905)
+
+| Part | What |
+|---|---|
+| Data | `backend-logic/roraArch/contracts/signupRegions.json` (data only; a re-check changes no code): `countries` US, CA, AR, CL, CR, TT, JP, KR, HK, SG, NZ, CH; `gatedUsStates` MS, TN with their basis; `enforceCountryGate: true`. |
+| Rule | `roraArch/contracts/signupRegions.js`: `CF-IPCountry`, trimmed and upper-cased. While enforced, absent, `XX`, `T1` or malformed counts as not approved (fail closed). Enforced only when `NODE_ENV=production` and the data switch is on: a development or test server has no Cloudflare in front. The country is never stored, logged or echoed. |
+| Where | `assertSignupEligibility` is the single gate every new-account path already passes: the birthday screen, email start, email verify, the OAuth new-account branch and both completions. The country check runs first, so a refused visitor leaves no eligibility decision, pending profile or account. Sign-in of an existing account never passes here. |
+| Answers | `403 {ok:false, code:"country_not_available", message:"Rora isn't available in your country yet."}`. The OAuth new-account branch redirects to the error URL with `?error=country_not_available`. Probe: `GET /auth/signup/mode` adds `available` (and `code` when false). |
+| Proof | `tests/signupCountryGate.test.mjs` **11/11**:<br>- the data;<br>- the header rules (the 12 pass; GB, DE, FR, BR, IN, AU, ID, VN, CN, RU, XX, T1, malformed and absent do not);<br>- not enforced outside production or with the switch off;<br>- the four handler paths refuse with nothing read, recorded or created, and no country echoed;<br>- absent header refused;<br>- an approved country completes (201);<br>- the REAL OAuth callback redirects with `country_not_available` and creates no pending profile. |
+| Prerequisite | Cloudflare IP Geolocation must be ON for the zone, or every new sign-up is refused. **UNKNOWN (owner supplies):** the O-7 token cannot read zone settings (error 10000). It is a release-2 checklist item. |
+| Depends on | G-0 being active. Until then a direct request can forge `CF-IPCountry`. |
+
+### 19.4 Common
+
+- **Bindings:** refreshed `server.js`, `mainController.js`, `authOnboardingService.js`, `signupEligibilityService.js`. Android has no commit after `ad5b1884` (its `05eba9b2` request was applied in §18). Combined view: all 349 match. Server branch alone: the 4 inherited issues plus the 14 android-only client files. `activationAllowed=false`.
+- **Whole vitest suite:** 3208 pass, the same 7 inherited failures. Related node:test files: 48 pass, 0 fail.
+- **Contract:** `contracts/signup-gates-contract.json` is now version `.2`: 905 implemented, the list set, the IP Geolocation prerequisite.
+- **Not yet (next):**
+  - **901** state gates: sign-up 403 and 428 fallback, sign-in 403 for 16-17 in MS/TN. The data is already in `signupRegions.json`. Needs Cloudflare's visitor-location managed transform: UNKNOWN (owner supplies).
+  - **904**, built because the coordinator treats it as in force.
+  - Then, per the KEEP MOVING order: 057 implementation, grants 004/016/017, 015/025/032/045/054/022/023, 034, 048, 055/021, 036; and 011's term lists and hold path.
+
+## 20. Round 2: PS-AGE-LEGAL-901 US state gates (owner 16-11)
+
+Published as **server-work** (task `server-fix-continue`, exec `server-mvu7pmu6-aeiqb`). Base `c68a7c29` (§19). The contract is `contracts/signup-gates-contract.json`, now version `.3`.
+
+| Part | What |
+|---|---|
+| Data | `signupRegions.json`: `gatedUsStates` MS and TN, each with its basis (the coordinator's 16-16 check of 29 Oct), and a new switch `enforceStateGates: true`. Data only; enforced in production only. |
+| Rule | `signupRegions.js` `stateGateOutcome`.<br>- Only a 16-17 person (the effective band under the lowest-age rule) can be gated. Adults are never asked.<br>- Only US visitors (`CF-IPCountry` US) are checked.<br>- The state comes from `cf-region-code`. Without that header, a self-declared `region` (two letters) is the fallback.<br>- Without either: `region_required` where asking is possible (sign-up), otherwise allowed (sign-in). |
+| Sign-up | `regionGateService.signupRegionRefusal`, in both completion handlers right after the birthday is validated, before the pending signup is read or any account is created.<br>- The band is computed from the submitted birthday and store signal: an adult birthday with a 16-17 signal counts as 16-17.<br>- Answers: `403 {ok:false, code:"region_requires_adult", message:"Rora isn't available to people under 18 in your state yet."}`, or `428 {ok:false, code:"region_required", message:"Choose your state to continue."}`. The client resends the same body with `region`.<br>- Schema: `region` is optional, two letters, upper-cased. |
+| Sign-in | `regionGateService.signInRegionRefusal`:<br>- Only a visitor whose header names a gated state costs an age read (`readEffectiveAgeStatus`).<br>- A 16-17 account gets no session: password sign-in answers 403 before any second-factor challenge; the second-factor step re-checks (403); OAuth sign-in of an existing identity redirects with `?error=region_requires_adult`.<br>- A failed age read for a gated-state visitor answers `503 age_status_unavailable` (retry), never a session.<br>- Existing sessions are not re-checked per request (contract: at each sign-in). |
+| Privacy | The state is never stored, logged or echoed (asserted on the sign-up answers). |
+| Dependency | Cloudflare's "Add visitor location headers" managed transform: **UNKNOWN (owner supplies)**. Without it, every 16-17 US sign-up gets the 428 and self-declares, and sign-in is not gated. G-0 must be active, or the headers can be forged. |
+
+**Proof:** `tests/signupStateGate.test.mjs` **13/13**:
+- **The rule:**
+  - MS and TN refused; CA, NY, FL, NE, UT, LA and TX allowed;
+  - adults and non-US visitors allowed;
+  - 428 only when asking is possible; the declared fallback works and the header wins;
+  - not enforced outside production or with the switch off;
+  - the lowest-age band;
+  - schema.
+- **Both REAL completion handlers:** MS gives 403 with no account; no header gives 428; declared TN gives 403; declared NY gives 201; no state echoed; an adult in MS gives 201.
+- **Sign-in:**
+  - only a gated-state visitor is read, and a failed read gives 503;
+  - **REAL password `login`**: 403 and no session user for a 16-17 account in MS, while an adult in MS signs in;
+  - **REAL OAuth callback**: an existing identity in TN is redirected with `region_requires_adult` and gets no session;
+  - the second-factor re-check comes before session establishment (source order).
+- **Negative control:** on `c68a7c29` the test file fails at import (`regionGateService.js` is new).
+- **Whole vitest suite:** 3221 pass, the same 7 inherited failures.
+- **Related node:test files** (sessionlessRoutes, mobileArch signupHandoff, handoff and twoFactorHandoff, appleOAuthFlow, oauthStateStore, installedClient, privPortalMount): 48 pass, 0 fail.
+
+**Bindings:** refreshed `signupCompleteProfileSchema.js`, `accountSecurityService.js`, `authOnboardingService.js` and `identityService.js`. Android's head `e1c5351a` is docs only, and the combined view is 349/349. `activationAllowed=false`.
+
+**Next:**
+- 904 (Texas SCOPE verified-parent tools; the coordinator treats them as in force);
+- then the KEEP MOVING order: 057 implementation, grants 004/016/017, 015/025/032/045/054/022/023, 034, 048, 055/021 and 036;
+- the 011 lists and hold path.
+
+## 21. Round 2: PS-OPS-API-057 minimum app version (owner C4)
+
+Published as **server-work** (task `server-fix-continue`, exec `server-mvu7x1qu-co3cd`). Base `1b9ad148` (§20). Contract: `contracts/app-version-contract.json`, now version `.2`. android's `PS-STORE-ANDROID-409` update screen builds on it.
+
+| Part | What |
+|---|---|
+| Policy | `backend-logic/roraArch/contracts/appVersionPolicy.json` (reviewed source, no environment variable): `{ios, android}: {minimumVersion, storeUrl}`. **Shipped with no floor (both null).** The final release sets both to its own store version (owner C4); `storeUrl` follows the store records (Round 3). |
+| Rule | `roraArch/contracts/appVersion.js`:<br>- Compares major, minor and patch from the EXISTING `X-Rora-Client` (`installedClient.js`). The build is compared only when the minimum names one (`1.2.0+40`), and then a non-numeric client build counts as below.<br>- Only a declared `ios` or `android` client is gated. The web app (no header) and an unknown platform never are.<br>- A declared mobile client with a missing or unreadable `app=` counts as below once a floor exists (fail closed).<br>- A malformed minimum means no floor. |
+| Gate | `createAppVersionGate()`, mounted in `server.js` right after `installedClientMiddleware`, before cookies, sessions, CSRF and every route. On `/rora/main/*` and `/verses/*` a below-minimum client gets `426 {ok:false, code:"update_required", platform, minimumVersion, storeUrl, message:"Update Rora to keep using it."}` with `Cache-Control: no-store`, and nothing is processed.<br>Exempt: `GET /rora/main/app/version-policy`, `GET /rora/main/legal/catalog`, `POST /rora/main/logout` (HEAD counts as GET). `/health` and media are outside the gate. |
+| Probe | `GET /rora/main/app/version-policy?platform=ios\|android` → `{ok, platform, minimumVersion, storeUrl, updateRequired}`. `updateRequired` is computed from the request's own header, so the response is `Cache-Control: private, max-age=300` with `Vary: X-Rora-Client`. Without `?platform` the declared platform is used; with neither, `400 invalid_platform`. |
+| Release note | Both apps' release builds must send their store version in `VITE_MOBILE_APP_VERSION` and `VITE_MOBILE_APP_BUILD` (android and the iMac). The final release proposal sets `minimumVersion` to that same version in reviewed source. |
+
+**Proof:**
+- `tests/appVersionGate.test.mjs` **8/8**, with the REAL header parser, the REAL gate and probe in Express, and an injected policy:
+  - the shipped policy has no floor;
+  - version and build comparison, including a malformed minimum;
+  - only declared iOS/Android clients are gated, and a missing app= fails closed;
+  - 426 on `/rora/main` and `/verses`, uncached;
+  - the exemptions, `/health` and media;
+  - current builds, the web app and no-floor all pass;
+  - the probe, including its cache headers and the 400;
+  - the `server.js` mount order (before cookies, passport, CSRF and `attachRoutes`) and the controller route.
+- **Negative control:** on `1b9ad148` the test file fails at import (`appVersion.js` is new).
+- **Whole vitest suite:** 3229 pass, the same 7 inherited failures.
+- **node:test:** `installedClient`, `sessionlessRoutes`, `privPortalMount`, `privPortalProductionBoundary` and mobileArch `transport`: 41 pass, 0 fail.
+
+**Bindings:**
+- Refreshed `server.js` and `mainController.js`.
+- **Applied android's request at `d43b904f`** (`round2-signup-gates/legal-binding-request.json`): `oauthErrorCopy.js`, `Login.jsx`, `Register.jsx`, `RegisterComplete.jsx`, `BirthdayCompletion.jsx` and `signup-layout.css`. Each now equals android's bytes; `SettingsPage.jsx`, `Contact.jsx` and `BirthdayFields.jsx` already did.
+- Combined view (this backend + android `d43b904f`): **349/349**. `activationAllowed=false`.
+
+**Next:**
+- 904 (Texas SCOPE verified-parent tools). It needs a parent-verification method (an owner decision) and new tables (a migration); its contract shape is published first.
+- Grants 004/016/017; 015, 025, 032, 045, 054, 022 and 023; 034; 048; 055/021; 036.
+- The 011 lists and hold path.
+
+## 22. Round 2: one least-privilege grant migration (PS-SEC-DB-004, 016, 017)
+
+Published as **server-work** (task `server-fix-continue`, exec `server-mvu8257v-mzmyi`). Base `d87aef96`. The owner's decision: "revoke anon/authenticated writes and the anon EXECUTE no client path needs, in one reviewed grant migration".
+
+### 22.1 Why it is behaviour-preserving
+
+- The backend's only runtime role is `service_role` (BYPASSRLS). `shared/db.js` refuses to start without its key; the anon key is a development fallback only.
+- No client uses the data plane: the realtime contract gives clients no anon key and no Supabase JWT. Rora signs people in with its own sessions, so the `authenticated` role is never assumed in production.
+- **Live read, 30 Oct** (`evidence/catalog/r2-grants-plan.mjs` and `r2-grants-anon-policies.mjs`, with results; READ ONLY, rolled back; names and privilege names only):
+  - 1014 direct write-class grants to anon/authenticated, on 89 tables, **all with RLS on**; 0 to PUBLIC;
+  - 164 policies;
+  - the six membership helpers: five take ids and are EXECUTE for anon (direct grant, not PUBLIC);
+  - of the 15 permissive policies that could let anon write, all are identity-bound (`auth.uid()` and the like) except the anon waitlist insert, which is intentional.
+- With RLS on, an INSERT, UPDATE or DELETE that no permissive policy backs is already refused. Revoking those grants changes no allowed operation.
+- TRUNCATE is not subject to RLS, so it is revoked everywhere. REFERENCES and TRIGGER are not needed by any path.
+
+### 22.2 Migration 10
+
+`backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-30_10_least_privilege_grants.sql` is generated by `evidence/catalog/r2-grants-generate.py` from the live plan, as an explicit sorted statement list.
+
+| Part | What |
+|---|---|
+| Revoke | **852 table privileges on 84 tables** from anon and authenticated:<br>- every TRUNCATE, REFERENCES and TRIGGER;<br>- every INSERT, UPDATE and DELETE that no permissive policy for that role (or public) and command (or ALL) backs.<br>Plus **EXECUTE from anon** on `has_active_subaccount_for_versetype`, `is_active_chat_room_member`, `is_active_verse_member`, `owns_verse_of_chat_room` and `shares_active_user_created_verse`. |
+| Keep | The 162 policy-backed writes (identity-bound, plus the anon waitlist insert). service_role and PUBLIC are untouched. `get_app_user_id` is unchanged. Function EXECUTE for authenticated is kept, because the authenticated-role policies call those helpers. |
+| Drift guard | Refuses if a listed table is missing, or if a permissive policy now backs one of the 350 listed writes (re-plan instead). |
+| 004 | All 36 write-class grants on `moderation_subject_state`, `moderation_policy_versions` and `verse_owner_audit_events` are revoked. |
+| Rollback (data-preserving) | `…_10_least_privilege_grants.rollback.sql` re-grants exactly the list. No row is read or written either way. |
+
+**Release-2 entry:**
+
+| Migration | sha256 | Rollback sha256 | Sensitivity |
+|---|---|---|---|
+| 10 `PLATFORM_SWEEP_2026-10-30_10_least_privilege_grants.sql` | `a267c25dbcc5670b6948d2a11192c9a3bd563e70a6ffcf9acb23561c13af6286` | `3f0c812c9ade531597c0d92b3e659ebc46be30ebdc6198eb6409c6c97cc2ad68` | **SENSITIVE (listed separately):** grants on existing tables; pre-approved (A3) |
+
+- **Before:** re-run `r2-grants-plan.mjs` read-only. The grant and policy sets must equal the 30 Oct plan; any difference means re-generating, never editing by hand. The drift guard enforces the policy half itself.
+- **After:**
+  - the same read shows the 162 kept rows only, and none of TRUNCATE, REFERENCES or TRIGGER for anon or authenticated;
+  - the five helpers lose anon EXECUTE;
+  - service_role privileges are unchanged.
+- **D-066:** no new table. The runtime check is a service_role read and write on one touched table inside a rolled-back transaction, plus `/health`.
+- **Order:** independent of 05 to 09. Apply it before or after the backend deploy; no code depends on it.
+
+### 22.3 Proof
+
+`node backend-logic/tests/leastPrivilegeGrants.pgproof.mjs` gives **10/10** (docker postgres:17; receipt in `evidence/r2-grants/leastPrivilegeGrants.pgproof.json`). The disposable database is rebuilt from the live plan: every granted table with RLS on and its exact ACL, every live policy's table, roles, command and permissive flag (expressions replaced by `false`, since the guard reads only those four), and the helpers with their live grantees.
+
+- Counts match live (1014 grants, 89 tables, 852 listed).
+- The migration applies: every listed privilege is gone, every kept one remains, and service_role is untouched.
+- 004: no write-class privilege remains on the three tables.
+- No TRUNCATE, REFERENCES or TRIGGER remains for anon or authenticated.
+- 016: the helper grants are as described above.
+- **Behaviour:**
+  - as anon, TRUNCATE, an unbacked INSERT and a helper call are each refused with 42501;
+  - service_role still writes.
+- Idempotent on a second run.
+- **The rollback restores the exact original ACLs** (tables and functions).
+- **Drift guards:** a new policy backing a listed write refuses the migration with nothing changed; a missing listed table refuses it too.
+
+### 22.4 Limits and next
+
+- **Not changed:**
+  - anon EXECUTE on the other functions (188 live), which needs a per-function review: some back RLS for policies, others are Supabase internals;
+  - sequence grants;
+  - Supabase default privileges, so a new table still receives the default grants. Every sweep migration revokes explicitly. Changing the defaults is a separate owner decision.
+- **Data-plane HTTP exposure** (016): UNKNOWN (owner supplies the VPS firewall fact).
+- **Bindings:** no bound file changed. Combined view with android `d43b904f`: 349/349. `checkLegalRelease` on the server branch alone: the 4 inherited issues plus the 17 android-only client files. `activationAllowed=false`.
+- **Next:**
+  - 904 contract shape (an owner decision on parent verification);
+  - 015, 025, 032, 045, 054, 022 and 023;
+  - 034, 048, 055/021 and 036;
+  - the 011 lists and hold path.
+
+## 23. Round 2: small hardening (PS-SEC-API-015, 022, 023, 032; PS-SEC-INFRA-045; PS-ADMIN-API-054)
+
+Published as **server-work** (task `server-fix-continue`, exec `server-mvu8gmst-ojoan`). Base `d9032bc2`. Receipts: `evidence/r2-hardening/README.md`.
+
+| ID | Fix | Proof |
+|---|---|---|
+| **015** CORS dev origins (P2) | `server.js`: `http://localhost:5173` and `http://100.70.158.44:5173` are allowed only when `NODE_ENV` is not production (`DEV_ORIGINS`). The app origins come from the environment list and are unchanged. | `sweepHardening` (the origins appear only in the non-production branch). Passive production CORS check: the web, `capacitor://localhost` and `https://localhost` origins are echoed from the environment list, so removing the pair is safe. |
+| **022** test codes (P3) | `backend-logic/test-codes.csv` (two redeemed backer codes) removed from the tree. History is unchanged: no purge (owner: no history rewrite). | `sweepHardening`. |
+| **023** legacy session reads (P3) | `RORA_SESSION_LEGACY_READS` defaults to **off**; only an explicit `true` enables plaintext session reads. Live 28 Oct: 0 plaintext rows, so no session is affected. | `sweepHardening`: the source default, and the real `decodeSessionRow` refusing a plaintext row with legacy reads off. |
+| **032** legacy upload limit (P2) | `POST /rora/main/upload` gets `rateLimit("create", 60, 10)` before the multipart parser: the same bucket as `/content/create`, so post creation stays 10 per minute whichever route is used. | `sweepHardening` (the route line and its order). |
+| **045** embed worker (P2) | `embed-worker/rora_embed_worker.py`:<br>- `_check_auth` fails **closed**: no configured token gives 503 on every protected route, instead of serving everyone;<br>- the token is compared with `hmac.compare_digest`;<br>- `/debug/imports` and `/debug/sys` sit behind the same bearer check.<br>`/health` stays public. | `evidence/r2-hardening/embed_worker_auth_contract.py`: 8/8 cases; every route except `/health` guarded. Negative control on the base: fails (fail-open). Live: the work routes already answer 401 (token set), so the deployed worker keeps working. |
+| **054** privileged audit (P2) | `privilegeManagementService.js` (create, suspend, revoke, reactivate, demote, reset credentials, IP allowlist) and `emergencyService.js` (writes disabled, full lockdown, deactivate, mass session revoke, force suspend): each audit row is now a **required** write (`recordAuditEventRequired`) made **before** the change. If it cannot be persisted, the action does not happen: 503 `privilege_audit_unavailable`.<br>Account creation records the intent before the account exists (`targetId` null; the payload names the username and tier).<br>`resetCredentials` validates the new password before the audit, so a refused password leaves no audit row. | `tests/privilegedAuditRequired.test.mjs` **25/25**: for all 12 actions, the required audit comes first and no best-effort audit remains; a failed audit gives 503 with nothing changed; a weak password is refused before any audit or change. |
+
+**Whole vitest suite:** 3259 pass, the same 7 inherited failures. node:test: `privPortalMount`, `privPortalProductionBoundary` and `sessionlessRoutes` 22/22. `realtimeSessionRevocation` 11/12, identical on `1b9ad148` (inherited).
+
+**Bindings:**
+- Refreshed `server.js`, `mainController.js` and `embed-worker/rora_embed_worker.py`.
+- **Applied android's request at `32f7c44b`** (`round2-app-update/legal-binding-request.json`): `Auth.jsx`, `axios.jsx` and `main.jsx`. Its nine other files already matched.
+- Combined view (this backend + android `32f7c44b`): **349/349**. `activationAllowed=false`.
+
+**Release:**
+- No migration and no environment variable.
+- The embed worker is a separate Railway service, so its redeploy is part of the release-2 deploy list.
+- `RORA_SESSION_LEGACY_READS`: if it is set to `true` in Railway (name check only), the owner may remove it. Leaving it set keeps the old behaviour.
+
+**Next:**
+- 904 contract shape (an owner decision on parent verification);
+- 025 (the dependency round needs package installs: `check_go`);
+- 034, 048, 055/021 and 036;
+- the 011 lists and hold path.
+
+## 24. Review fixes for the iMac's #1258 (changes-required on `35a36bb9`): 903 request D, 717 request U
+
+Published as **server-source** (task `server-address-review`, exec `server-mvu8hsib-ea42d`). The delta from `35a36bb9` also carries server-work §19–§23 (`c68a7c29`, `1b9ad148`, `454708c5`, `d9032bc2`, `3c49ebf5`) and the release-1 receipt `d87aef96`, none of which the iMac has reviewed yet. **Accepted and carried:**
+- 031 A and C;
+- #1209 B;
+- the 903 delayed-zone subset;
+- 902;
+- the 717 authority;
+- the 011, 901, 905 and 057 shape limits.
+
+**No migration changed.** Coordinator loop control (#1258): fix the class, list every ordering, run every reviewer fixture (§24.3).
+
+### 24.1 D (PS-AGE-API-903): one generation rule for every registration write
+
+| Part | What |
+|---|---|
+| Defect (iMac `reviewerPushRenewal`) | `touchAttachment` allocated its generation before its update and fenced only on account, revision and label. A same-session renewal that allocated first but landed after a newer renewal put its older generation back, and its delayed zone then matched. |
+| Rule | Every registration write (create, renew `touchAttachment`, replace token, attach/transfer):<br>- gets a fresh generation **strictly above the `last_seen_at` it read** (`registrationStamp(now, after)`, microsecond, monotonic in the process, never below the row even if this process's clock is behind);<br>- is **fenced in the database write itself**: `.lt("last_seen_at", generation)`. No caller can move a row's generation back, whatever it passes.<br>A zone write applies only while the row still carries its own generation (§18). Dispatch trusts a zone only while its stamp is the current generation. |
+| Superseded renewal | When a same-binding renewal or rotation is fenced out, the service re-reads the row. Still this account's, same revision, same session label, refreshed since the read: the renewal is **superseded**. It answers 200, writes nothing, and carries **no generation**, so no zone is recorded and `timeZoneRecorded` is false. Anything else (a transfer, a relabel, a detach) remains `conflict` and is decided again from a fresh read, as before. |
+| Every ordering (A older, B newer, one installation) | 1. W_A W_B Z_A Z_B → Z_A matches nothing; B's zone stands (accepted subset).<br>2. W_A W_B, Z_B fails, Z_A → Z_A matches nothing; zone unknown, quiet (accepted subset).<br>3. A allocates, W_B Z_B, W_A lands → **W_A fenced** (superseded); B's zone stands (the reviewer's case).<br>4. Case 3 with Z_B failing → W_A fenced; zone unknown, quiet.<br>5. Replace token: A's older rotation lands after B's renewal → fenced; neither the token nor the generation regresses.<br>6. Attach/transfer allocated before B's renewal landed → fenced → conflict → decided again.<br>7. Logout (detach) between W_A and Z_A → Z_A matches nothing (`user_id` cleared); the next registration needs its own zone.<br>8. Create, Z, renew, late Z(old) → the old zone matches nothing; unknown until the renewal's own Z.<br>9. Two creates of one token → the unique index answers 23505 → decided again (unchanged). |
+
+### 24.2 U (PS-FUNC-IOS-717): truthful states and a cleanup handle
+
+| Part | What |
+|---|---|
+| Defects (iMac `reviewerUploadStatus`) | Expired, `cleanup` and `cleaned` stages answered `absent`, although expiry is not deletion: a failed removal leaves the stage in `cleanup` with its bytes, and the registry refuses reuse of those keys (`media_upload_expired`). A discarded upload answered `retry_required` without the Resource id the documented retry needs. |
+| States (`uploadStageState`, following the stage SQL) | - **absent:** only with no Resource AND no stage row (never received, or cleaned and purged 30 days later); the same uploadId may be retried.<br>- **in_flight:** reserved or stored and unexpired, or published.<br>- **expired:** `cleanupStatus` is `pending` for reserved/stored past expiry or `cleanup` (the cleanup job holds or is removing the bytes and retries on its own), or `complete` for `cleaned`. The same uploadId is refused; pick again under a new one.<br>- **Unknown stage status:** 503, never absent. |
+| Cleanup handle | `discarded` now carries `media.resourceId` (the owner's own deterministic id; the status read is owner-only). The idempotent `DELETE /verses/:id/showcase/media/:resourceId` retry works from the uploadId alone after a restart or a lost receipt. Another account cannot use it (404). |
+| The upload's own answer | An expired uploadId at `POST /verses/:id/showcase/media` is now **410 `SHOWCASE_MEDIA_UPLOAD_EXPIRED`** (definite), not a generic 502 `UPLOAD_FAILED`. |
+| Contract | `contracts/upload-status-contract.json` version `.2`: `absent` (proven), `expired`, the discarded handle, the 410. `contracts/quiet-hours-contract.json` version `.2`: the generation fence and the superseded renewal. |
+
+### 24.3 Proof
+
+| Evidence | Result |
+|---|---|
+| `node --test tests/pushDispatch.test.mjs` | **44/44**. 8 new (real model over memoryTables, delays injected at the database boundary, a recording provider):<br>- orderings 3 (the reviewer's) and 4 (newer zone failing) through dispatch: LA quiet hours suppress the minor; an adult is unaffected;<br>- replace token (a synthetic fixture key for `sealToken`), attach/transfer, logout, create/renew;<br>- the clock floor;<br>- **the REAL `attachInstallation`**: a superseded same-binding renewal answers 200 without a generation. |
+| `node --test tests/pushNotificationsV2.pgproof.mjs` (postgres:17 + PostgREST v14, the real models) | **17/17**, with a new overlap step: two REAL registrations of the same binding, the older paused after allocating. It is fenced out **through real PostgREST** (the microsecond `lt` round-trips), answers 200 with no generation, the generation never moves back, LA stands, and the minor is suppressed. |
+| `pushAccountReplacement.pgproof` and `pushLogoutRegistrationRace.pgproof` (real PostgREST, `--experimental-test-module-mocks`) | **20/20** and **19/19**: transfer, replacement and logout races are unchanged under the fence. |
+| Other push node suites | `pushRegistration`, `pushNotificationsV2.test`, `pushAccountBoundaries`, `pushRecoveryContract`, `pushCurrentEligibility`, `pushContract`: **126/126**. |
+| `npx vitest run tests/showcaseUploadStatus.test.mjs` | **12/12**, 4 new:<br>- `expired`/pending and complete for every stage state, unknown → 503;<br>- **the real cleanup worker with a failed removal** reads expired/pending, a later success reads complete, and only after the purge does it read absent;<br>- the upload's 410;<br>- **the lost receipt:** discarded/retry_required carries `media.resourceId`, the DELETE retry by that id completes, and another account is refused. |
+| **Every iMac reviewer fixture on this tree** (`evidence/r2-review-35a36bb9/reviewer-fixtures-on-new-tree.txt`) | - `b1546f84` age races: 0/2 defect assertions hold.<br>- `62b9597a` age races (protection assertions): **2/2 pass**.<br>- `62b9597a` push renewal: the older renewal is fenced and returns null, so the defect precondition cannot be reached (behavioural).<br>- `62b9597a` upload status: both defect assertions fail (expired/pending; the handle is present).<br>- `b1546f84` push race and sign-up recovery: harness-level since `35a36bb9` (old signatures, a `save_user`-only double); their adapted sequences pass. |
+| **Negative control** (the new tests on `3c49ebf5`) | The 6 new 903 tests and the 5 upload tests fail there. Orderings 7 and 8 (logout, sequential renew) pass on the base too: they were already safe. |
+| Whole vitest suite | **3263 pass**, the same 7 inherited failures. |
+
+**Bindings:** refreshed `verseResourceService.js`. android's latest request (`32f7c44b`, `round2-app-update`) was already applied in §23, and android has no newer commit. Combined view (this backend + android `32f7c44b`): **349/349**. `activationAllowed=false`.
+
+### 24.4 For the clients
+
+- **Showcase upload recovery:** handle `expired` (new uploadId; never retry the same one) and the 410 `SHOWCASE_MEDIA_UPLOAD_EXPIRED`. For `discarded`/`retry_required`, retry `DELETE` with `media.resourceId` from the status.
+- **Push registration:** `timeZoneRecorded` may be false when a newer registration of the same device superseded this one. Re-registering at the next launch is enough.
+
+## 25. Round 2: PS-SAFE-API-011 curated term lists (refuse and hold tiers, seven languages)
+
+Published as **server-work** (task `server-fix-continue`, exec `server-mvu8ofof-fsz18`). Base `2c34e54a` (the #1258 server-source, under the iMac's review). Coordinator decision of 29 Oct under the owner's Part 4 decision: option A (open-source lists), curated seed, the hold tier, one canary per tier. Provenance and reproduction: `evidence/r2-011-terms/README.md` and `build_terms.py`.
+
+| Part | What |
+|---|---|
+| Files | `backend-logic/moderationArch/textSafety/terms/`: `en.json` (321), `es.json` (13), `fr.json` (14), `de.json` (13), `ja.json` (9), `ko.json` (10), `zh-Hant.json` (10), plus `operator.json` (the canaries `zqxv-canary-refuse` and **`zqxv-canary-hold`**). All are loaded by `textScreening.js` (`TERM_FILE_NAMES`). A file that fails to load still fails closed. |
+| Sources | English from `dsojevic/profanity-list` (MIT, pinned commit). es/fr/de/ja/ko seeded from LDNOOBW (CC BY 4.0, pinned commit). Entries written by Rora are marked `operator`. zh-Hant: Traditional forms written explicitly; LDNOOBW zh holds no identity slur, so nothing is seeded from it. **OpenCC was not run:** it needs a package install through `check_go`, and the selected Chinese terms are either identical in both scripts or written in Traditional form. Attributions: `terms/THIRD_PARTY_NOTICES.md`. |
+| Curation | Only identity-targeting slurs and threat phrases. General profanity and sexual vocabulary are **not** filtered.<br>**refuse:** dsojevic slurs at severity 3-4, unambiguous slurs in each language, and direct threats ("I will kill you" and equivalents).<br>**hold:** reclaimed, ambiguous or severity 1-2 identity terms, and self-harm incitement phrases ("kill yourself"), where context decides.<br>**Excluded entirely:** words with an everyday meaning, because matching is language-agnostic and the hold tier is refused until the hold path ships. Examples: Spanish/Portuguese *negro*, *pansy*, *sissy*, *dyke* (a dike; Dyke Road), *hajji* (an honorific and a name), the French *pédale* and *tapette*, German *Fidschi* (Fiji), Japanese ホモ (ホモ・サピエンス) and 支那 alone (支那そば), and religious words such as *hell*, *damn* and *Jesus*. dsojevic's identity and community terms are dropped too (*enby*, *cishet*, *twink*…). Every exclusion is recorded in `build_terms.py`. |
+| Ids | Opaque: `<lang>.<tier>.<NNN>`; never the term (011-C). Logs and audits carry ids only, as before. |
+| Matching | Unchanged for Latin scripts (whole words, NFKC, case-folded) and for Japanese/Chinese (whole term). **New for Korean:** a Hangul term needs a word START but may be followed by an attached particle (짱깨가, 짱깨는), which the owner's whole-word rule would otherwise miss. Inside a longer word it still does not match. |
+| Hold tier | The terms are in place. Until the per-surface hold path ships (the `held-text` contract shape is fixed; the implementation is next), a hold-tier term, including `zqxv-canary-hold`, is **refused** with 422 (stricter), as the contract states. |
+
+**Proof:**
+- `tests/textScreeningTermLists.test.mjs` **26/26**. The REAL loader and matcher over the REAL files; the test reads terms from the data and never spells one out.
+  - The 8 files load, with their versions.
+  - Per language: both tiers, opaque ids, the language, a pinned source and the licence.
+  - Both canaries.
+  - **Every listed term is caught at its tier or stricter**, bare and inside a sentence (upper-cased, or in Japanese brackets).
+  - **A benign corpus in all seven languages is allowed:** the everyday words near the exclusions, identity self-descriptions ("I'm gay", "trans rights", "ich bin schwul") and "white power cable".
+  - The Korean particle rule, with no match inside a longer word.
+  - Latin whole-word behaviour.
+  - Recorded limit: a hyphenated compound starting with a listed word is caught ("Neger-Debatte").
+- The existing text-screening suites (`textScreeningGate`, `textScreeningReplay`, `textScreeningProfiles`) pass: **94/94** with the term-list test. One assertion was updated: the loaded versions are now operator plus seven languages.
+
+**Correction to `2c34e54a`:** that server-source bumped `contracts/quiet-hours-contract.json` `version` to `…10-30.2`. `minorSignalsContracts` pins that field to the policy object's version (`minor-quiet-hours-2026-10-29.1`; the windows did not change), so **1 test fails at `2c34e54a`**. This commit restores the version string; the freshness text stays. `minorSignalsContracts` passes 22/22 again.
+
+**Whole vitest suite:** 3288 pass. The failures were the same 7 inherited, plus that one contract test, which passes after the correction.
+
+**Bindings:** no bound file changed. Combined view with android `32f7c44b`: 349/349. `activationAllowed=false`.
+
+**Not yet (next):**
+- the per-surface **hold path**: the held queue (a migration), 202 `content_held` on the 11 gated routes, the sender's read, the portal decision, release via the original write, the 14-day expiry and the inbox events;
+- a native-speaker review of the six non-English files;
+- OpenCC for zh-Hant if more Chinese terms are added.
+
+## 26. Round 2: PS-SAFE-API-011 hold path, part 1 (holding and the sender's read)
+
+Published as **server-work** (task `server-fix-continue`, exec `server-mvu9h6ah-1sbxd`). Base `7da87e96` (§25). Contract: `contracts/held-text-contract.json` (status updated: part 1 implemented).
+
+| Part | What |
+|---|---|
+| Migration 11 | `PLATFORM_SWEEP_2026-10-30_11_held_texts.sql`: the table `public.held_texts`.<br>- One row per held write: surface, route method and path, kind (create/edit), target, the operation key, the request (params, body, the screened text), the text digest, term ids and list versions, state, and created/expires (14 days)/decided/retain_until.<br>- **The text exists only while held** (`CHECK ((state='held') = (request IS NOT NULL))`, both sides never NULL), and a decided row carries its decision time and retention end.<br>- Receipt-first unique index on (user, surface, operation key).<br>- RLS on, no policy, service_role only.<br>- `user_id → rora` ON DELETE CASCADE, **and classified PURGE in the deletion manifest** (`accountDeletion.js`), so the purge guard keeps passing.<br>- Rollback (data-preserving): refuses while any row exists, then drops. |
+| The gate | `screenTextBeforeWrite`, the one middleware on every gated route (no handler changed): when a text's strictest match is **hold** and the request carries no uploaded file, the request is stored (`heldTextService.holdRequest`) and the answer is **202** `{ok, code:"content_held", surface, held:true, heldId, target, message:"This message can't be sent until it's reviewed.", guidelinesPath}`. The handler never runs, so nothing is delivered, pushed or indexed.<br>- A refuse-tier term still wins (422).<br>- A request with an uploaded file stays refused (422, stricter): attachments are not kept for review.<br>- A storage failure fails closed (503 `text_screening_unavailable`).<br>- The receipt check still runs first, as before. |
+| Receipt-first | The operation key is the `Idempotency-Key` header, the route's `:operationId`, or the body's `actionKey`. A retry with the same key returns the **same** `heldId`, one row. |
+| Read | `GET /rora/main/held-text?surface=&targetType=&targetId=` (requireAuth, rate-limited, no-store): the caller's **own** items still held, newest first, at most 50, with their text. Decided items and other accounts' items are never listed. A malformed query gets 400; an unavailable store gets 503. |
+| Targets | Per surface, as in the contract: `main_thread` / `main_message` (edit), `verse_dm_thread` / `verse_dm_message`, `verse_channel`, `post`, `verse_card`, `verse_post`, `reader_work`, `showcase_work`, `profile`, `verse_profile`. |
+
+**Release-2 entry:**
+
+| Migration | sha256 | Rollback sha256 | Sensitivity |
+|---|---|---|---|
+| 11 `PLATFORM_SWEEP_2026-10-30_11_held_texts.sql` | `1bd65dfd21e86c449a63a1e3fe07a0b11d2ff18026022e0a4674b58d52a0077e` | `24cf33f1c2aac9e3cd2c0d1e99b0fd9b0ac0345db284209f758cd8b93240ed2c` | **SENSITIVE (listed separately):** a new table holding users' undelivered text for moderator review |
+
+- **Before:** `to_regclass('public.held_texts')` is NULL.
+- **After:** RLS on, 0 policies, the grants above, the named CHECKs and indexes, and the FK with CASCADE. The live purge guard reports 0 unclassified foreign keys.
+- **D-066:** `SELECT count(*) FROM held_texts` as service_role.
+- **Order:** apply before the backend deploy. Without the table, a hold-tier text answers 503 (fail closed).
+
+**Proof:**
+- `tests/heldTextHold.test.mjs` **7/7**: the REAL gate and term lists in Express, with the REAL store over in-memory tables. Only the canaries are used.
+  - 202 with the held id and target; the handler never runs; the text is kept only in the row.
+  - Receipt-first: the same id, one row.
+  - Refuse wins (422); ordinary text passes; an edit is recorded as kind edit with its target.
+  - A request with a file gets 422 and nothing is stored; a store failure gets 503.
+  - The read returns the caller's own held items only, with filters; decided rows and the other account's are excluded; a bad query gets 400.
+  - The target mapping for every surface.
+- `node tests/heldTexts.pgproof.mjs` **8/8** (docker postgres:17; receipt `evidence/r2-011-hold/heldTexts.pgproof.json`):
+  - applies twice (idempotent);
+  - catalog: RLS, no policy, exact grants;
+  - **D-066: the REAL store holds and reads back through service_role** (`pgRestSubset`, not PostgREST), with the 14-day expiry;
+  - receipt-first in real SQL;
+  - anon and authenticated refused 42501;
+  - every CHECK (no text once decided, held always has text, decision shape, surface, method, size);
+  - account deletion cascades;
+  - the rollback refuses with rows, then drops.
+- **Whole vitest suite:** 3296 pass, the same 7 inherited failures.
+
+**Bindings:**
+- Refreshed `mainController.js` and `accountDeletion.js`.
+- **Applied android's request at `ec57baee`** (`round2-server-age-recovery/legal-binding-request.json`): `Auth.jsx`, `Register.jsx`, `RegisterComplete.jsx` and `BirthdayCompletion.jsx`. Its five other files already matched.
+- Combined view (this backend + android `ec57baee`): **349/349**. `activationAllowed=false`.
+
+**Part 2 (next):**
+- the portal decision: root, or admin with the review capability; required audit; the held text visible to the moderator;
+- **release as the original write:** the stored request replayed through the route's own middleware stack as the sender, after re-checking the sender's current account state, with requireAuth replaced by that check;
+- the inbox events `held_text_released` and `held_text_refused` (the `event_type` CHECK needs a migration);
+- the 14-day expiry job and the 1-year retention purge.
+
+## 27. Review fixes for the iMac's #1270 (changes-required on `2c34e54a`): 901 request S, 054 request A
+
+Published as **server-source** (task `server-address-review`, exec `server-mvu9kbhk-3vj3o`). The delta from `2c34e54a` also carries server-work §25 (`7da87e96`, the 011 term lists) and §26 (`0f38d6b1`, the 011 hold path part 1, migration 11), which the iMac has not reviewed yet. **Accepted and carried:**
+- 903 D and 717 U (#1270);
+- 031 A and C, #1209 B, the 903 delayed-zone subset, 902, the 717 authority, and the 011, 901, 905 and 057 shape limits.
+
+**No migration changed.** Coordinator directive: fix both as classes, fold in every ready Round 2 item, run every iMac reviewer fixture (§27.3).
+
+### 27.1 S (PS-AGE-LEGAL-901): a 16-17 account with no known US state declares one before any session
+
+| Part | What |
+|---|---|
+| Defect (iMac `reviewerStateFallback`) | With neither the Cloudflare region header nor a declared state, a 16-17 US visitor's sign-in by password, OAuth or second factor created a session: the gate refused only a KNOWN gated state, so a missing state passed. |
+| Rule (`regionGateService.signInRegionDecision`) | One decision for every sign-in path, after every factor succeeds and before any session:<br>- not a US visitor, or an adult: **allowed**;<br>- a known non-gated state (header, else the login body's `region`): **allowed without an age read**;<br>- a known gated state (MS, TN) with a 16-17 band: **refused** 403 `region_requires_adult`;<br>- **no known state** with a 16-17 band: **region_required** 428 `{ok:false, code:'region_required', message, confirmPath:'/rora/main/auth/region'}`;<br>- the age read fails for a visitor who needs one: **unavailable** 503 `age_status_unavailable`.<br>Never a session in the last three. |
+| Pending sign-in | `beginRegionConfirmation(req, userId, via)` holds the sign-in in THIS session for 10 minutes (`pendingRegionSignIn {userId, via, at}`), removes any `session.user` and saves. The user id is taken only from the session, never from the request. |
+| `POST /rora/main/auth/region` `{region}` | `mainController.js`: CSRF as for login, rate limit `auth-region` 10 per 15 minutes. No pending sign-in, or one older than 10 minutes: 401 `region_confirmation_expired`. A malformed state: 400 `invalid_region`. A gated state: 403 and the pending sign-in ends. Any other state: `establishSessionForUserId` (which regenerates the session, clearing the marker) and 200 `{message, user, successful:true}`, as a login. A failed age read: 503, and the pending sign-in stays. |
+| Every path | **Password** (`identityService.login`): refused or unavailable answers before any second-factor challenge; region_required holds `via:'password'`.<br>**Second factor** (`accountSecurityService.verifyTwoFactorLogin`): decides again after the code is consumed; holds `via:'two_factor'`.<br>**OAuth, existing identity** (`authOnboardingService`): refused or unavailable redirects `?error=<code>`; region_required without 2FA holds `via:'oauth'` and redirects `?error=region_required`; with 2FA the challenge runs first and the second-factor step decides. |
+| Login body | `loginSchema`: optional `region`, two letters, used only when the header is absent. |
+| Contract | `contracts/signup-gates-contract.json` version `.4`: `stateGates_901.signIn` (the 428 fallback) and the new `signInClientWork` (§27.4). |
+
+### 27.2 A (PS-ADMIN-API-054): truthful, correlated audit outcomes
+
+| Part | What |
+|---|---|
+| Defect (iMac `reviewerAuditOutcomes`) | §23 wrote the required row BEFORE the change, under the completed action's name. A change that then failed, or failed part-way, left a record saying it happened, and a created account's record had no id, so the account was not findable by it. |
+| Rule (`moderationArch/privilege/auditedChange.js`) | 1. A **required** `privileged_change_attempted` row (`payload.action` names the change). If it cannot be written, nothing changes: 503 `privilege_audit_unavailable`, as before.<br>2. The change runs as named steps.<br>3. **Success:** the completed row under the ORIGINAL action name, so every existing reader that filters by e.g. `account_suspended` now sees only completed changes. It carries the final target id (creation: the **new account's id**) and `completedSteps`.<br>4. **Failure:** a `privileged_change_failed` row with `completedSteps`, `failedStep` and the error code; the original error is rethrown.<br>All rows of one invocation share a `correlation_id` (the existing column; no migration, and `action_type` has no CHECK). |
+| Result-recording failure | If the completed or failed row cannot be written, the error is logged, and the attempt stays **unresolved**, never completed: `unresolvedPrivilegedAttempts(events)` lists attempts with no correlated outcome. A change that succeeded still answers success and carries `auditCompletion:'unrecorded'`. Best-effort auditing is not restored anywhere. |
+| Scope | All 12 actions: create, suspend, revoke, reactivate, demote, reset credentials and IP allowlist (`privilegeManagementService.js`); writes disabled, full lockdown, deactivate, mass session revoke and force suspend (`emergencyService.js`). Two-step actions name both steps, e.g. `suspend_account` then `invalidate_sessions`. A weak new password is still refused before any row. |
+
+### 27.3 Proof
+
+| Evidence | Result |
+|---|---|
+| `npx vitest run tests/privilegedAuditRequired.test.mjs` | **45/45**. For every action:<br>- success: attempt, steps, completed row, one `correlation_id`;<br>- the first step fails: attempted + failed, no completed row;<br>- a partial failure: `completedSteps` and `failedStep` recorded;<br>- the attempt cannot be written: 503, nothing changed.<br>Plus: the result row fails after success (`auditCompletion:'unrecorded'`; the attempt reads unresolved); the failure row cannot be written (the original error still rethrown, attempt unresolved); creation's completed row carries `new-1`; a weak password is refused before any row. |
+| `npx vitest run tests/signupStateGate.test.mjs` | **19/19**, 6 new:<br>- the decision rule;<br>- the REAL password login: 428, a pending sign-in and no `session.user`; then TN gives 403 and ends it, and NY completes it (200);<br>- the login body's `region`;<br>- the REAL OAuth callback: `?error=region_required`, then CA completes it;<br>- the REAL second-factor step: 428, then MS gives 403;<br>- authority: a `userId` in the body is ignored; expired gives 401, malformed 400.<br>Two §20 tests were updated for the new decision (two reads; the source order checks `signInRegionDecision`). |
+| **Negative control** (both new files on `0f38d6b1`) | `signupStateGate`: **8 fail** (the 6 new and the 2 updated). `privilegedAuditRequired` cannot load (`auditedChange.js` does not exist there). On this tree: 64/64. |
+| **Every iMac reviewer fixture on this tree** (`evidence/r2-review-2c34e54a/reviewer-fixtures-on-new-tree.txt`) | **f1d6e81c (this review):**<br>- `reviewerStateFallback`: 3/3 defect assertions now fail (no session for missing state, declared TN, existing OAuth);<br>- `reviewerAuditOutcomes`: 13/13 defect assertions now fail;<br>- `reviewerUploadStatus` 2/2 and `reviewerPushRenewal` 1/1 **pass** (acceptance of U and D);<br>- `reviewerPushSql.pgproof` (docker postgres:17) **2/2 pass**.<br>**62b9597a:** age races 2/2 pass (protection); upload status: 2 defect assertions fail; push renewal: the older renewal is fenced (null), so the defect precondition cannot be reached.<br>**b1546f84:** age races 0/2 defect assertions hold; sign-up recovery and push race: harness-level (old signatures), their adapted sequences pass. |
+| Whole vitest suite | **3322 pass**, the same 7 inherited failures. |
+| node:test for the changed services | 17 files, 75 tests. **Inherited** (identical on `0f38d6b1`): `confidence`, `mediaMechanicalMigration.contract`, `realtimeMechanicalFrontend.contract`, `realtimeSessionRevocation`, `settingsContract.contract`, `verseContainmentCoverage.contract`.<br>**Expected cross-territory:** `authOAuthContract` reports **1 of 88** checks failing on this tree alone: the new OAuth code `region_required` has no entry in `rora-frontend/src/main/utils/oauthErrorCopy.js`, which android owns. It passes on `0f38d6b1`. It clears when android ships the entry (§27.4), and the combined R must pass it. |
+
+**Also:** `contracts/upload-status-contract.json`: the `discarded` example no longer shows a `renditionKey` that the response never carries (`verseResourceService.js` returns `media:{resourceId}` only). The example is documentation only, so the version is unchanged.
+
+**Bindings:** refreshed `mainController.js`, `loginSchema.js`, `identityService.js`, `accountSecurityService.js` and `authOnboardingService.js`. android has no commit after `ec57baee` (applied in §26), so there is no new cumulative request. Combined view (this backend + android `ec57baee`): **349/349**. `activationAllowed=false`.
+
+### 27.4 For the clients (android: the login fallback contract)
+
+- **Password and second factor:** on 428 `region_required`, show a US-state picker and send `POST confirmPath {region}` with the same session cookie and CSRF token as the login. Then:
+  - 200: a completed sign-in;
+  - 403 `region_requires_adult`: the existing refusal copy;
+  - 401 `region_confirmation_expired`: back to sign-in;
+  - 400 `invalid_region`: fix the input;
+  - 503: retry.
+- **OAuth:** the landing `?error=region_required` needs an `oauthErrorCopy.js` entry whose action opens the same picker. The pending sign-in lives in the session cookie, so no token travels in the URL.
+- A login body may carry `region` when the app already knows the state.
+- Adults and non-US visitors never see this. Enforcement is production-only (`stateGatesEnforced`).
+
+**Release:** no migration and no environment variable from this section. Release-2 entries are unchanged (migrations 05-11 as listed in §1.4, §4.3, §12, §16.6, §22 and §26).

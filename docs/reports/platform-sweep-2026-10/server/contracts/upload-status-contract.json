@@ -1,21 +1,80 @@
 {
   "contract": "PS-FUNC-IOS-717 (server half): Showcase Work-image upload identity, read-only status and removal status. Server: phase3-round2.md section 17.2.",
-  "version": "upload-status-2026-10-29.1",
-  "status": "IMPLEMENTED on source (server-work): the status read below. Upload and discard are unchanged.",
+  "version": "upload-status-2026-10-30.2",
+  "status": "IMPLEMENTED on source (server-source): the status read below, corrected after the iMac's review of 35a36bb9 (U): absent only when proven; expired states; the discarded cleanup handle; an expired upload id is 410. Upload and discard are otherwise unchanged.",
   "identity": "uploadId = the idempotencyKey the client sends with POST /verses/:id/showcase/media ([A-Za-z0-9_-]{8,64}). One uploadId is one file: the same uploadId with the same bytes is a safe retry (the same Resource comes back, replayed: true); with different bytes it is 409 SHOWCASE_MEDIA_IDEMPOTENCY_KEY_REUSED. A new file always gets a new uploadId.",
   "statusRead": {
     "request": "GET /verses/:id/showcase/media/uploads/:uploadId (signed in; the Verse owner, as for the upload). Read-only; Cache-Control: no-store.",
     "states": {
-      "absent": { "body": { "ok": true, "uploadId": "<id>", "state": "absent" }, "means": "the server holds nothing for this upload: never received, or its storage stage expired before any Resource existed. Nothing to remove on the server.", "client": "retry with the SAME uploadId and the same bytes, or drop the local image and pick again (a new uploadId)." },
-      "in_flight": { "body": { "ok": true, "uploadId": "<id>", "state": "in_flight" }, "means": "a live storage stage without a Resource yet (a request still running, or one cut off after reserving storage).", "client": "retry the SAME upload (same uploadId, same bytes): the stage replays. Never pick a new file under this uploadId." },
-      "staged": { "body": { "ok": true, "uploadId": "<id>", "state": "staged", "review": "pending | clear", "media": { "resourceId": "<uuid>", "renditionKey": "work.main" } }, "means": "stored and not yet part of a saved Work. review pending: the automatic media review is still holding it (every new upload starts pending); a Work that uses it stays held until the review clears.", "client": "use media.resourceId for the Work, or DELETE it (below) before choosing another file." },
-      "bound": { "body": { "ok": true, "uploadId": "<id>", "state": "bound" }, "means": "it already belongs to saved state (a Work). The draft that holds this uploadId was published or saved elsewhere.", "client": "reconcile the draft with the works list; do not publish it again and do not delete it." },
-      "discarded": { "body": { "ok": true, "uploadId": "<id>", "state": "discarded", "cleanupStatus": "complete | retry_required" }, "means": "removed by its owner. retry_required: the row is gone from use but the bytes' removal must be retried.", "client": "pick again (a new uploadId). For retry_required, DELETE again is safe." }
+      "absent": {
+        "body": {
+          "ok": true,
+          "uploadId": "<id>",
+          "state": "absent"
+        },
+        "means": "proven: no Resource AND no storage-stage row for this upload. Never received, or cleaned and its stage record purged (30 days after cleaning). The server holds nothing.",
+        "client": "retry with the SAME uploadId and the same bytes, or drop the local image and pick again (a new uploadId)."
+      },
+      "in_flight": {
+        "body": {
+          "ok": true,
+          "uploadId": "<id>",
+          "state": "in_flight"
+        },
+        "means": "a live (unexpired) or published storage stage without a Resource yet (a request still running, or one cut off after reserving storage).",
+        "client": "retry the SAME upload (same uploadId, same bytes): the stage replays. Never pick a new file under this uploadId."
+      },
+      "staged": {
+        "body": {
+          "ok": true,
+          "uploadId": "<id>",
+          "state": "staged",
+          "review": "pending | clear",
+          "media": {
+            "resourceId": "<uuid>",
+            "renditionKey": "work.main"
+          }
+        },
+        "means": "stored and not yet part of a saved Work. review pending: the automatic media review is still holding it (every new upload starts pending); a Work that uses it stays held until the review clears.",
+        "client": "use media.resourceId for the Work, or DELETE it (below) before choosing another file."
+      },
+      "bound": {
+        "body": {
+          "ok": true,
+          "uploadId": "<id>",
+          "state": "bound"
+        },
+        "means": "it already belongs to saved state (a Work). The draft that holds this uploadId was published or saved elsewhere.",
+        "client": "reconcile the draft with the works list; do not publish it again and do not delete it."
+      },
+      "discarded": {
+        "body": {
+          "ok": true,
+          "uploadId": "<id>",
+          "state": "discarded",
+          "cleanupStatus": "complete | retry_required",
+          "media": {
+            "resourceId": "<uuid>"
+          }
+        },
+        "means": "removed by its owner. retry_required: the image is out of use but the removal of its bytes must be retried. media.resourceId is the handle for that retry, so a client that lost its earlier receipt can retry from the uploadId alone.",
+        "client": "pick again (a new uploadId). For retry_required, DELETE /verses/:id/showcase/media/<media.resourceId> again (idempotent; only the owner's own upload)."
+      },
+      "expired": {
+        "body": {
+          "ok": true,
+          "uploadId": "<id>",
+          "state": "expired",
+          "cleanupStatus": "pending | complete"
+        },
+        "means": "the storage stage expired before any Resource existed. This uploadId can never be stored again (the upload answers 410 SHOWCASE_MEDIA_UPLOAD_EXPIRED). pending: the server still holds or is removing the bytes; its cleanup job retries on its own until they are gone (nothing for the client to call). complete: the bytes are removed.",
+        "client": "drop the local image or pick it again under a NEW uploadId. Never retry the same uploadId."
+      }
     },
     "errors": {
       "400": "SHOWCASE_MEDIA_INVALID_IDEMPOTENCY_KEY: malformed uploadId",
       "403": "SHOWCASE_PUBLICATION_FORBIDDEN: not the Verse owner",
-      "503": "SHOWCASE_MEDIA_UPLOAD_STATUS_UNAVAILABLE: the status could not be read. NEVER treat it as absent; keep the draft and its intent, retry later."
+      "503": "SHOWCASE_MEDIA_UPLOAD_STATUS_UNAVAILABLE: the status could not be read, or the stage is in a state the server does not recognise. NEVER treat it as absent; keep the draft and its intent, retry later."
     },
     "privacy": "Only the uploader's own uploads: the ids are namespaced by the account and its Verse persona, so another account's read of the same uploadId is absent."
   },
@@ -31,5 +90,12 @@
     "upload": "ca58256e-0edb-4d0f-9c3c-009accc9efe6 (account 28, owner test Verse 215, iMac PS-FUNC-IOS-717)",
     "result": "absent, read-only, live 29 Oct (evidence/catalog/r717-upload-reconcile.mjs and -results.json): no storage stage (stage rows are kept 30 days after cleanup, so none was ever reserved), no Resource, no Work referencing it, and the account has 0 staged Work images in that Verse. The server holds nothing for it; the only residue is the iPhone's local draft row draft:showcase:1:215:new.",
     "client": "the draft may be discarded locally with no server call (a DELETE would 404); or the same image re-uploaded under the same uploadId."
+  },
+  "upload": {
+    "expired": {
+      "status": 410,
+      "code": "SHOWCASE_MEDIA_UPLOAD_EXPIRED",
+      "means": "the uploadId's storage stage expired or was cleaned (the registry refuses media_upload_expired). Definite: pick the file again under a new uploadId; never retry the same one."
+    }
   }
 }

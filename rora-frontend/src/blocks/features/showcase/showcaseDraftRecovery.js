@@ -47,7 +47,7 @@ async function stageImage({ store, account, key, file, uploadId, stageMedia, liv
   requireLive(maySend);
   const current = store.get(account, key);
   if (!current || current.uploadId !== uploadId || current.attempt || current.discardAttempt
-    || current.stagedMedia || showcaseImageUnresolved(current)) {
+    || current.uploadState === 'retired' || current.stagedMedia || showcaseImageUnresolved(current)) {
     throw new Error('The image upload is unconfirmed. Your original request is kept; nothing was resent.');
   }
   const uploadAttempt = { idempotencyKey: uploadId,
@@ -159,7 +159,7 @@ export async function reconcileShowcaseDraftImage({ store, account, key, readUpl
       : reply.review === 'pending' ? 'Image recovered and awaiting review. Review your draft before publishing.'
         : 'Image upload recovered. Review your draft before publishing.';
   } else if (reply.state === 'absent' || (reply.state === 'discarded' && reply.cleanupStatus === 'complete')) {
-    next = { ...next, uploadAttempt: null, stagedMedia: null, missingFile: '', uploadState: 'selected' };
+    next = { ...next, uploadAttempt: null, stagedMedia: null, missingFile: '', uploadState: reply.state === 'absent' ? 'selected' : 'retired' };
     if (current.discardAttempt) next.discardAttempt = { ...current.discardAttempt, state: 'acknowledged', cleanupStatus: 'complete' };
     notice = current.discardAttempt ? 'Image removal confirmed. Discard draft to finish the saved removal.'
       : 'No uploaded image remains. You can discard this draft or choose another image.';
@@ -168,13 +168,20 @@ export async function reconcileShowcaseDraftImage({ store, account, key, readUpl
     notice = reply.state === 'bound' ? 'This image belongs to a saved work. Close this draft and check the gallery. Nothing was published again.'
       : 'The image upload is still processing. Keep this draft and check again.';
   } else if (reply.state === 'discarded' && reply.cleanupStatus === 'retry_required') {
-    const resourceId = current.discardAttempt?.resourceId || current.stagedMedia?.resourceId;
+    const resourceId = reply.media?.resourceId;
+    const known = current.discardAttempt?.resourceId || current.stagedMedia?.resourceId;
+    if (typeof resourceId !== 'string' || !resourceId.trim() || (known && known !== resourceId)) invalid();
     next.uploadState = 'cleanup_pending';
     next.discardAttempt = { intent: 'discard', ...current.discardAttempt, resourceId,
-      state: resourceId ? 'retry_ready' : 'pending', cleanupStatus: 'retry_required' };
-    if (resourceId) next.stagedMedia = { resourceId };
-    notice = resourceId ? 'Image cleanup is unfinished. Retry Discard draft to finish removal.'
-      : 'Image cleanup is unfinished and its removal receipt is missing. Keep this draft and contact support.';
+      state: 'retry_ready', cleanupStatus: 'retry_required' };
+    next.stagedMedia = { resourceId };
+    notice = 'Image cleanup is unfinished. Retry Discard draft to finish removal.';
+  } else if (reply.state === 'expired') {
+    if (!['pending', 'complete'].includes(reply.cleanupStatus) || current.stagedMedia?.resourceId || current.discardAttempt?.resourceId) invalid();
+    next = { ...next, uploadAttempt: null, stagedMedia: null, missingFile: '', uploadState: 'retired' };
+    notice = reply.cleanupStatus === 'pending'
+      ? 'This image upload expired. Rora is removing its temporary copy. Choose the image again to start a new upload, or discard this draft.'
+      : 'This image upload expired and its temporary copy was removed. Choose the image again to start a new upload, or discard this draft.';
   } else invalid();
   await preserve(store, account, key, next, live);
   return { state: reply.state, notice };

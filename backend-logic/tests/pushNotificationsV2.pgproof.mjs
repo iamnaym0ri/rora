@@ -626,5 +626,41 @@ test("903 review D: a failed or superseded zone write reads as unknown at dispat
   assert.deepEqual(await zone(installationId, third.registrationGeneration, "America/Los_Angeles"), { zone: "America/Los_Angeles", recorded: true });
   row = await m.installations.findByInstallationId(installationId);
   assert.deepEqual(await m.dispatch.evaluateEligibility({ delivery, installation: row, event }, minor()), { suppress: true, reason: "minor_quiet_hours" });
+
+  // The iMac's review of 35a36bb9 (D), through real PostgREST: two REAL
+  // registrations of the same binding overlap. The older one is paused after
+  // it allocated its generation and before its update lands; the newer one
+  // completes and records Los Angeles. The older update is fenced out by the
+  // database write itself (last_seen_at < its generation), answers 200 as
+  // superseded WITHOUT a generation, and Los Angeles stands.
+  const realFrom = m.db.from.bind(m.db);
+  let fired = false, newer;
+  m.db.from = (name) => {
+    const qb = realFrom(name);
+    if (name !== "push_installations" || fired) return qb;
+    const update = qb.update.bind(qb);
+    qb.update = (patch) => {
+      const u = update(patch); const finish = u.maybeSingle.bind(u);
+      u.maybeSingle = async () => {
+        if (!fired && patch.last_seen_at) {
+          fired = true; m.db.from = realFrom;
+          newer = await register(installationId);
+          assert.deepEqual(await zone(installationId, newer.registrationGeneration, "America/Los_Angeles"), { zone: "America/Los_Angeles", recorded: true });
+        }
+        return finish();
+      };
+      return u;
+    };
+    return qb;
+  };
+  const older = await m.registration.attachInstallation({ userId: user, platform: "android", token, installationId }, registrationDeps());
+  m.db.from = realFrom;
+  assert.equal(fired, true, "the overlap really happened");
+  assert.equal(older.status, 200);
+  assert.equal(older.registrationGeneration, undefined, "superseded: no generation, so no zone is recorded");
+  row = await m.installations.findByInstallationId(installationId);
+  assert.equal(m.installations.stampMicros(row.last_seen_at), m.installations.stampMicros(newer.registrationGeneration), "the generation never moved back");
+  assert.equal(m.installations.currentInstallationTimeZone(row), "America/Los_Angeles");
+  assert.deepEqual(await m.dispatch.evaluateEligibility({ delivery, installation: row, event }, minor()), { suppress: true, reason: "minor_quiet_hours" });
   await m.installations.purgeForUser(user);
 });

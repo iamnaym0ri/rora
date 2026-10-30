@@ -44,6 +44,7 @@ export function providerLabel(provider) {
  *              show the message.
  */
 const CODES = {
+  region_required: () => ({ title: "Choose your state to continue", message: "One more detail is needed to finish signing in. Choose the U.S. state or territory where you are now.", variant: "is-neutral", action: "confirm_region" }),
   country_not_available: () => ({ title: "Account availability", message: "Rora isn't available in your country yet.", variant: "is-warning", action: "password_login" }),
   region_requires_adult: () => ({ title: "Account availability", message: "Rora isn't available to people under 18 in your state yet.", variant: "is-warning", action: "contact" }),
   eligibility_review_required: () => ({ title: "Birthday review needed", message: "We cannot continue this registration. Contact rora-contact@rorasocial.com if the birthday was entered incorrectly.", variant: "is-warning", action: "contact" }),

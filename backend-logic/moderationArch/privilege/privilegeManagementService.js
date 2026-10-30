@@ -11,14 +11,13 @@
  */
 
 import * as accountModel from "./privilegeAccountModel.js";
-import * as auditService from "./privilegeAuditService.js";
+import { auditedChange } from "./auditedChange.js";
 import { assertCan, requiresStepUp } from "./privilegePolicyGate.js";
 import {
   assertNoSelfTarget,
   assertTargetTierAsymmetry,
   invalidatePrivilegedSessionsFor,
 } from "./privilegeSafetyGuard.js";
-import { logger } from "../../shared/logger.js";
 import { isSafetySystemActor } from "./privilegeAuthService.js";
 import {
   PRIVILEGE_TIERS,
@@ -87,30 +86,23 @@ export async function createAccount(actor, params, reqContext = {}) {
     }
   }
 
-  // ── Create account ──
-  const { account, totpSecretPlain } = await accountModel.createAccount({
-    username,
-    password,
-    tier,
-    promotedBy: actor.id,
-    linkedUserId,
-    ipAllowlist,
-  });
-
-  // ── Audit log ──
-  auditService.recordAuditEvent({
-    actorAccountId: actor.id,
-    actorTier: actor.tier,
+  // PS-ADMIN-API-054 (the iMac's review of 2c34e54a, A): a required, correlated
+  // attempt record before the change, then the completed or failed record
+  // (auditedChange.js). Nothing changes if the attempt cannot be recorded.
+  return auditedChange({
+    actor, reqContext,
     actionType: PRIV_AUDIT_ACTIONS.ACCOUNT_CREATED,
     targetType: PRIV_AUDIT_TARGETS.PRIVILEGED_ACCOUNT,
-    targetId: account.id,
+    targetId: null,
     payload: { username, tier, linkedUserId },
-    ipAddress: reqContext.ipAddress,
-    sessionId: reqContext.sessionId,
     stepUpVerified: reqContext.stepUpVerified || false,
-  }).catch((err) => logger.error({ err, context: 'privilegeManagement' }, 'Audit event write failed'));
-
-  return { account, totpSecretPlain };
+  }, async (step) => {
+    const { account, totpSecretPlain } = await step("create_account", () => accountModel.createAccount({
+      username, password, tier, promotedBy: actor.id, linkedUserId, ipAllowlist,
+    }));
+    // The completed record names the created account.
+    return { result: { account, totpSecretPlain }, targetId: account?.id ?? null };
+  });
 }
 
 /**
@@ -128,27 +120,22 @@ export async function suspendAccount(actor, targetAccountId, reqContext = {}) {
 
   assertNoSelfTarget({ actor, targetAccountId, action: "force_account_suspend" });
 
-  await accountModel.suspendAccount(targetAccountId);
-  await invalidatePrivilegedSessionsFor({
-    targetAccountId,
-    reason: "privileged_account_suspended",
-    actor,
-    session: { id: reqContext.sessionId },
-    ipAddress: reqContext.ipAddress,
-  });
-
-  auditService.recordAuditEvent({
-    actorAccountId: actor.id,
-    actorTier: actor.tier,
+  // PS-ADMIN-API-054 (the iMac's review of 2c34e54a, A): a required, correlated
+  // attempt record before the change, then the completed or failed record
+  // (auditedChange.js). Nothing changes if the attempt cannot be recorded.
+  return auditedChange({
+    actor, reqContext,
     actionType: PRIV_AUDIT_ACTIONS.ACCOUNT_SUSPENDED,
     targetType: PRIV_AUDIT_TARGETS.PRIVILEGED_ACCOUNT,
     targetId: targetAccountId,
     payload: { targetUsername: target.username, targetTier: target.tier },
-    ipAddress: reqContext.ipAddress,
-    sessionId: reqContext.sessionId,
-  }).catch((err) => logger.error({ err, context: 'privilegeManagement' }, 'Audit event write failed'));
-
-  return { suspended: true };
+  }, async (step) => {
+    await step("suspend_account", () => accountModel.suspendAccount(targetAccountId));
+    await step("invalidate_sessions", () => invalidatePrivilegedSessionsFor({
+      targetAccountId, reason: "privileged_account_suspended", actor, session: { id: reqContext.sessionId }, ipAddress: reqContext.ipAddress,
+    }));
+    return { suspended: true };
+  });
 }
 
 /**
@@ -170,28 +157,23 @@ export async function revokeAccount(actor, targetAccountId, reqContext = {}) {
 
   assertNoSelfTarget({ actor, targetAccountId, action });
 
-  await accountModel.revokeAccount(targetAccountId, actor.id);
-  await invalidatePrivilegedSessionsFor({
-    targetAccountId,
-    reason: "privileged_account_revoked",
-    actor,
-    session: { id: reqContext.sessionId },
-    ipAddress: reqContext.ipAddress,
-  });
-
-  auditService.recordAuditEvent({
-    actorAccountId: actor.id,
-    actorTier: actor.tier,
+  // PS-ADMIN-API-054 (the iMac's review of 2c34e54a, A): a required, correlated
+  // attempt record before the change, then the completed or failed record
+  // (auditedChange.js). Nothing changes if the attempt cannot be recorded.
+  return auditedChange({
+    actor, reqContext,
     actionType: PRIV_AUDIT_ACTIONS.ACCOUNT_REVOKED,
     targetType: PRIV_AUDIT_TARGETS.PRIVILEGED_ACCOUNT,
     targetId: targetAccountId,
     payload: { targetUsername: target.username, targetTier: target.tier },
-    ipAddress: reqContext.ipAddress,
-    sessionId: reqContext.sessionId,
     stepUpVerified: reqContext.stepUpVerified || false,
-  }).catch((err) => logger.error({ err, context: 'privilegeManagement' }, 'Audit event write failed'));
-
-  return { revoked: true };
+  }, async (step) => {
+    await step("revoke_account", () => accountModel.revokeAccount(targetAccountId, actor.id));
+    await step("invalidate_sessions", () => invalidatePrivilegedSessionsFor({
+      targetAccountId, reason: "privileged_account_revoked", actor, session: { id: reqContext.sessionId }, ipAddress: reqContext.ipAddress,
+    }));
+    return { revoked: true };
+  });
 }
 
 /**
@@ -212,20 +194,19 @@ export async function reactivateAccount(actor, targetAccountId, reqContext = {})
     sessionId: reqContext.sessionId,
   });
 
-  await accountModel.reactivateAccount(targetAccountId);
-
-  auditService.recordAuditEvent({
-    actorAccountId: actor.id,
-    actorTier: actor.tier,
+  // PS-ADMIN-API-054 (the iMac's review of 2c34e54a, A): a required, correlated
+  // attempt record before the change, then the completed or failed record
+  // (auditedChange.js). Nothing changes if the attempt cannot be recorded.
+  return auditedChange({
+    actor, reqContext,
     actionType: "account_reactivated",
     targetType: PRIV_AUDIT_TARGETS.PRIVILEGED_ACCOUNT,
     targetId: targetAccountId,
     payload: { targetUsername: target.username, targetTier: target.tier },
-    ipAddress: reqContext.ipAddress,
-    sessionId: reqContext.sessionId,
-  }).catch((err) => logger.error({ err, context: 'privilegeManagement' }, 'Audit event write failed'));
-
-  return { reactivated: true };
+  }, async (step) => {
+    await step("reactivate_account", () => accountModel.reactivateAccount(targetAccountId));
+    return { reactivated: true };
+  });
 }
 
 /**
@@ -248,18 +229,11 @@ export async function demoteAccount(actor, targetAccountId, newTier, reqContext 
   assertNoSelfTarget({ actor, targetAccountId, action });
   assertTargetTierAsymmetry({ actor, target, action });
 
-  await accountModel.updateAccount(targetAccountId, { tier: newTier });
-  await invalidatePrivilegedSessionsFor({
-    targetAccountId,
-    reason: "privileged_account_demoted",
-    actor,
-    session: { id: reqContext.sessionId },
-    ipAddress: reqContext.ipAddress,
-  });
-
-  auditService.recordAuditEvent({
-    actorAccountId: actor.id,
-    actorTier: actor.tier,
+  // PS-ADMIN-API-054 (the iMac's review of 2c34e54a, A): a required, correlated
+  // attempt record before the change, then the completed or failed record
+  // (auditedChange.js). Nothing changes if the attempt cannot be recorded.
+  return auditedChange({
+    actor, reqContext,
     actionType: PRIV_AUDIT_ACTIONS.ACCOUNT_DEMOTED,
     targetType: PRIV_AUDIT_TARGETS.PRIVILEGED_ACCOUNT,
     targetId: targetAccountId,
@@ -268,12 +242,14 @@ export async function demoteAccount(actor, targetAccountId, newTier, reqContext 
       previousTier: target.tier,
       newTier,
     },
-    ipAddress: reqContext.ipAddress,
-    sessionId: reqContext.sessionId,
     stepUpVerified: reqContext.stepUpVerified || false,
-  }).catch((err) => logger.error({ err, context: 'privilegeManagement' }, 'Audit event write failed'));
-
-  return { demoted: true, newTier };
+  }, async (step) => {
+    await step("update_tier", () => accountModel.updateAccount(targetAccountId, { tier: newTier }));
+    await step("invalidate_sessions", () => invalidatePrivilegedSessionsFor({
+      targetAccountId, reason: "privileged_account_demoted", actor, session: { id: reqContext.sessionId }, ipAddress: reqContext.ipAddress,
+    }));
+    return { demoted: true, newTier };
+  });
 }
 
 /**
@@ -313,32 +289,18 @@ export async function resetCredentials(actor, targetAccountId, { newPassword = n
   });
   assertNoSelfTarget({ actor, targetAccountId, action: "reset_privileged_credentials" });
   assertTargetTierAsymmetry({ actor, target, action: "reset_privileged_credentials" });
-
-  let newTotpSecret = null;
-
   if (newPassword) {
     const pwResult = validatePasswordPolicy(newPassword);
     if (!pwResult.valid) {
       throw Object.assign(new Error(pwResult.errors.join("; ")), { status: 400 });
     }
-    await accountModel.resetPassword(targetAccountId, newPassword);
   }
 
-  if (resetTotp) {
-    newTotpSecret = await accountModel.resetTotpSecret(targetAccountId);
-  }
-
-  await invalidatePrivilegedSessionsFor({
-    targetAccountId,
-    reason: "privileged_credentials_reset",
-    actor,
-    session: { id: reqContext.sessionId },
-    ipAddress: reqContext.ipAddress,
-  });
-
-  auditService.recordAuditEvent({
-    actorAccountId: actor.id,
-    actorTier: actor.tier,
+  // PS-ADMIN-API-054 (the iMac's review of 2c34e54a, A): a required, correlated
+  // attempt record before the change, then the completed or failed record
+  // (auditedChange.js). Nothing changes if the attempt cannot be recorded.
+  return auditedChange({
+    actor, reqContext,
     actionType: "credential_reset",
     targetType: PRIV_AUDIT_TARGETS.PRIVILEGED_ACCOUNT,
     targetId: targetAccountId,
@@ -347,11 +309,15 @@ export async function resetCredentials(actor, targetAccountId, { newPassword = n
       totpReset: resetTotp,
       targetUsername: target.username,
     },
-    ipAddress: reqContext.ipAddress,
-    sessionId: reqContext.sessionId,
-  }).catch((err) => logger.error({ err, context: 'privilegeManagement' }, 'Audit event write failed'));
-
-  return { reset: true, newTotpSecret };
+  }, async (step) => {
+    let newTotpSecret = null;
+    if (newPassword) await step("reset_password", () => accountModel.resetPassword(targetAccountId, newPassword));
+    if (resetTotp) newTotpSecret = await step("reset_totp", () => accountModel.resetTotpSecret(targetAccountId));
+    await step("invalidate_sessions", () => invalidatePrivilegedSessionsFor({
+      targetAccountId, reason: "privileged_credentials_reset", actor, session: { id: reqContext.sessionId }, ipAddress: reqContext.ipAddress,
+    }));
+    return { reset: true, newTotpSecret };
+  });
 }
 
 /**
@@ -375,11 +341,11 @@ export async function updateIpAllowlist(actor, targetAccountId, ipAllowlist, req
     ? ipAllowlist.map((entry) => String(entry || "").trim()).filter(Boolean)
     : [];
 
-  const updated = await accountModel.updateAccount(targetAccountId, { ip_allowlist: cleaned });
-
-  auditService.recordAuditEvent({
-    actorAccountId: actor.id,
-    actorTier: actor.tier,
+  // PS-ADMIN-API-054 (the iMac's review of 2c34e54a, A): a required, correlated
+  // attempt record before the change, then the completed or failed record
+  // (auditedChange.js). Nothing changes if the attempt cannot be recorded.
+  return auditedChange({
+    actor, reqContext,
     actionType: "ip_allowlist_updated",
     targetType: PRIV_AUDIT_TARGETS.PRIVILEGED_ACCOUNT,
     targetId: targetAccountId,
@@ -388,9 +354,8 @@ export async function updateIpAllowlist(actor, targetAccountId, ipAllowlist, req
       previous: target.ip_allowlist || [],
       next: cleaned,
     },
-    ipAddress: reqContext.ipAddress,
-    sessionId: reqContext.sessionId,
-  }).catch((err) => logger.error({ err, context: 'privilegeManagement' }, 'Audit event write failed'));
-
-  return { account: updated };
+  }, async (step) => {
+    const updated = await step("update_ip_allowlist", () => accountModel.updateAccount(targetAccountId, { ip_allowlist: cleaned }));
+    return { account: updated };
+  });
 }

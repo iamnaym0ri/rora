@@ -11,6 +11,7 @@ import sys
 import time
 import json
 import hashlib
+import hmac
 import logging
 import uuid
 import traceback
@@ -167,12 +168,15 @@ _device = None  # computed lazily
 
 
 def _check_auth(auth_header: Optional[str]):
+    # PS-SEC-INFRA-045: fail CLOSED. A worker without its bearer token refuses
+    # every protected route instead of serving it to anyone; the token is
+    # compared in constant time and never logged.
     if not AUTH_TOKEN:
-        return
+        raise HTTPException(status_code=503, detail="Worker authentication is not configured")
     if not auth_header:
         raise HTTPException(status_code=401, detail="Missing Authorization header")
     token = auth_header[len("Bearer "):].strip() if auth_header.startswith("Bearer ") else auth_header.strip()
-    if token != AUTH_TOKEN:
+    if not hmac.compare_digest(token.encode("utf-8"), AUTH_TOKEN.encode("utf-8")):
         raise HTTPException(status_code=403, detail="Invalid token")
 
 
@@ -314,7 +318,9 @@ def health():
 
 
 @app.get("/debug/imports")
-def debug_imports():
+def debug_imports(authorization: Optional[str] = Header(default=None)):
+    # PS-SEC-INFRA-045: diagnostics only behind the worker's bearer check.
+    _check_auth(authorization)
     out = {}
 
     def check(name: str, hint: str):
@@ -335,7 +341,8 @@ def debug_imports():
 
 
 @app.get("/debug/sys")
-def debug_sys():
+def debug_sys(authorization: Optional[str] = Header(default=None)):
+    _check_auth(authorization)
     import sys as _sys
     return {
         "ok": True,

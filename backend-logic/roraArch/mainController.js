@@ -11,6 +11,10 @@ import { pendingProfileView, profileSlotState } from "./services/profileMediaAdm
 import { mainPostAudience, restrictMainPostQuery } from "./contracts/mainPostAudience.js";
 import {discordScopes,mayShowDiscordImport} from "./contracts/discordImport.js";
 import { assertSignupEligibility, screenSignupBirthday } from "./services/signupEligibilityService.js";
+import { COUNTRY_NOT_AVAILABLE, countryGateDecision } from "./contracts/signupRegions.js";
+import { versionPolicyProbe } from "./contracts/appVersion.js";
+import { heldTextReadHandler } from "../moderationArch/textSafety/heldTextService.js";
+import { confirmSignInRegion } from "./services/regionGateService.js";
 import express from "express";
 import { upload, uploadProfileImages, uploadGroupAvatar } from "../middlewares/multer.js";
 import { messageUploadTransport } from "../middlewares/messageUploadTransport.js";
@@ -729,6 +733,8 @@ router.post("/register", async (req, res, next) => {
   next();
 }, validate(registerSchema), identity.register);
 router.post("/login", validate(loginSchema), identity.login);
+// PS-AGE-LEGAL-901: the declared US state for a sign-in left pending in this session (contract signup-gates, stateGates_901.signIn).
+router.post("/auth/region", rateLimit("auth-region", 15 * 60, 10), (req, res) => confirmSignInRegion(req, res, { establish: identity.establishSessionForUserId }));
 router.get("/auth/oauth/link-context", getOAuthLinkContext);
 router.delete("/auth/oauth/link-context", cancelOAuthAccountLink);
 router.post("/createSubaccount", checkHeaders, validate(createSubaccountSchema), identity.createSubaccount);
@@ -1046,14 +1052,20 @@ router.post("/appeal/submit", async (req, res) => {
 
 // Public config — lets the frontend decide whether to show the waitlist modal
 // before any signup form is rendered. Unauthenticated; returns only safe values.
-router.get("/auth/signup/mode", async (_req, res) => {
+router.get("/auth/signup/mode", async (req, res) => {
   res.set("Cache-Control", "no-store, max-age=0");
   const [mode, waitlistUrl] = await Promise.all([
     resolveSignupMode(),
     resolveWaitlistUrl(),
   ]);
-  return res.status(200).json({ mode, waitlistUrl });
+  // PS-GEO-API-905: additive; the visitor's country is never echoed.
+  const available = countryGateDecision(req).allowed;
+  return res.status(200).json({ mode, waitlistUrl, available, ...(available ? {} : { code: COUNTRY_NOT_AVAILABLE }) });
 });
+
+// PS-OPS-API-057: the minimum app version per platform (public; contract
+// app-version-contract.json). The 426 on any request is the authoritative signal.
+router.get("/app/version-policy", (req, res) => versionPolicyProbe(req, res));
 
 /**
  * GET /auth/providers — which sign-in providers the SIGNED-OUT screens may
@@ -1373,7 +1385,7 @@ router.get("/content/:postId/likes", requireAuth, mainContent.getLikeActors);
 // They now delegate to mainContentService internally for like/interaction/likes.
 // Target removal: next major pass after all consumers migrate.
 
-router.post("/upload", requireAuth, upload.array("media"), validate(legacyUploadSchema), feed.post);
+router.post("/upload", requireAuth, rateLimit("create", 60, 10), upload.array("media"), validate(legacyUploadSchema), feed.post); // PS-SEC-API-032: same bucket as /content/create
 router.get("/posts", requireAuth, feed.fetchPosts);
 router.get("/posts/:postId/interactions", requireAuth, mainContent.getInteractions);
 router.get("/posts/:postId/likes", requireAuth, mainContent.getLikeActors);
@@ -1474,6 +1486,9 @@ router.get("/settings", requireAuth, settings.getSettings);
 router.patch("/settings", requireAuth, validate(updateSettingsSchema), settings.updateSettings);
 router.post("/settings", requireAuth, validate(updateSettingsSchema), settings.updateSettings);
 router.get("/legal/catalog", legalConsent.getPublicLegalCatalog);
+
+// PS-SAFE-API-011 hold tier: the caller's OWN held texts (contract held-text-contract.json, "read").
+router.get("/held-text", requireAuth, rateLimit("held-text-read", 60, 60), heldTextReadHandler);
 router.get("/legal/consent-status", requireAuth, legalConsent.getConsentStatus);
 router.post("/legal/accept", requireAuth, legalConsent.acceptLegalDocuments);
 

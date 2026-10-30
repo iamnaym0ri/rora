@@ -40,6 +40,7 @@ import crypto from "crypto";
 import * as authModel from "../models/authOnboardingModel.js";
 import { sendVerificationEmail } from "./emailSender.js";
 import { ensureStarterVerseMemberships } from "./starterVerseService.js";
+import { beginRegionConfirmation, signInRegionDecision } from "./regionGateService.js";
 import {
   normalizeUsernameSearchLimit,
   normalizeUsernameSearchQuery,
@@ -344,6 +345,14 @@ export async function login(req, res) {
         });
       }
     }
+    // PS-AGE-LEGAL-901: a 16-17 account signing in from a gated US state gets
+    // no session (nor a second-factor challenge). With no known state it must
+    // declare one before a session exists (below, and at the second factor).
+    const regionDecision = await signInRegionDecision(req, foundUser.id);
+    if (regionDecision.outcome === "refused" || regionDecision.outcome === "unavailable") {
+      return res.status(regionDecision.status).json(regionDecision.body);
+    }
+
     confirmOAuthAccountLink(req, foundUser, req.body?.oauthLinkToken);
 
     // ── Second factor ──
@@ -371,6 +380,13 @@ export async function login(req, res) {
         twoFactorRequired: true,
         successful: false,
       });
+    }
+
+    if (regionDecision.outcome === "region_required") {
+      // Every factor succeeded; the session user waits for the declared state
+      // (POST /rora/main/auth/region, the iMac's review of 2c34e54a, S).
+      await beginRegionConfirmation(req, foundUser.id, "password");
+      return res.status(428).json(regionDecision.body);
     }
 
     const sessionUser = await establishSession(req, { userRow: foundUser, profileRow: profile });

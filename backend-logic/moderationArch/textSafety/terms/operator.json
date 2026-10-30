@@ -2,10 +2,21 @@
   "_readme": [
     "PS-SAFE-API-011 operator term file. Each entry: term, tier (refuse | hold), lang (BCP 47 or 'any').",
     "refuse: slurs and threats; the text is never written. hold: borderline; the text is kept from delivery for review.",
-    "The canary is a nonsense term for on-device proofs (owner decision 29 Oct: real slurs appear only in test fixtures, never in production traffic)."
+    "The canaries are nonsense terms for on-device proofs, one per tier (owner decision 29 Oct: real slurs appear only in term data and test fixtures, never in production traffic). Until the hold path ships, a hold-tier term is refused (422), as the held-text contract says."
   ],
-  "version": "operator-2026-10-29.1",
+  "version": "operator-2026-10-30.2",
   "terms": [
-    { "term": "zqxv-canary-refuse", "tier": "refuse", "lang": "any", "id": "canary.refuse" }
+    {
+      "term": "zqxv-canary-refuse",
+      "tier": "refuse",
+      "lang": "any",
+      "id": "canary.refuse"
+    },
+    {
+      "term": "zqxv-canary-hold",
+      "tier": "hold",
+      "lang": "any",
+      "id": "canary.hold"
+    }
   ]
 }

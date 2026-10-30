@@ -1,27 +1,71 @@
 {
   "contract": "Sign-up and account gates the clients render: PS-GEO-API-905 country gate (owner §5 G-1), PS-AGE-LEGAL-901 state gates (owner §4 16-11), PS-AGE-API-902 birthday lock (owner §4 16-5). Server: phase3-round2.md section 17.3.",
-  "version": "signup-gates-2026-10-29.1",
-  "status": "902 IMPLEMENTED on source (server-work). 905 and 901: SHAPE FIXED, implementation follows. Both depend on G-0 (the API origin locked behind Cloudflare, O-8): until then the location headers can be forged.",
+  "version": "signup-gates-2026-10-30.4",
+  "status": "902, 905 and 901 IMPLEMENTED on source (server-work; phase3-round2.md sections 17, 19 and 20). Both gates depend on G-0 (shared/originLock.js, inert until the owner sets RORA_ORIGIN_LOCK_SECRET and the Cloudflare rule): until then the location headers can be forged.",
   "countryGate_905": {
     "signal": "Cloudflare's visitor-country header (CF-IPCountry, ISO 3166-1 alpha-2). XX (unknown), T1 (Tor) or an absent header count as NOT approved while the gate is enforced (fail closed).",
-    "list": "backend-logic/roraArch/contracts/signupRegions.json, countries: the 12 approved countries (countries.md). UNKNOWN here: the coordinator supplies the list; the gate ships with enforce=true only once it is set (release checklist).",
+    "list": "backend-logic/roraArch/contracts/signupRegions.json countries: US, CA, AR, CL, CR, TT, JP, KR, HK, SG, NZ, CH (coordinator 16-16 data, 29 Oct). enforceCountryGate true; enforced in production only (NODE_ENV=production). Prerequisite: Cloudflare IP Geolocation ON for the zone, UNKNOWN (owner supplies; the sweep token cannot read it): without it every new sign-up is refused.",
     "where": "new accounts only: POST /rora/main/auth/signup/eligibility (the birthday screen) and /auth/signup/start (email), the OAuth new-account branch (Google, Discord, Apple), and authoritatively both complete-profile routes. Sign-in of an existing account is never affected.",
-    "refused": { "status": 403, "body": { "ok": false, "code": "country_not_available", "message": "Rora isn't available in your country yet." }, "oauthRedirect": "?error=country_not_available" },
-    "probe": { "request": "GET /rora/main/auth/signup/mode (existing, public, no-store); additive fields", "response": { "mode": "unchanged", "waitlistUrl": "unchanged", "available": "boolean (false only when the country gate refuses this visitor)", "code": "country_not_available (only when not available)" }, "privacy": "the visitor's country is never echoed or stored" },
+    "refused": {
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "country_not_available",
+        "message": "Rora isn't available in your country yet."
+      },
+      "oauthRedirect": "?error=country_not_available"
+    },
+    "probe": {
+      "request": "GET /rora/main/auth/signup/mode (existing, public, no-store); additive fields",
+      "response": {
+        "mode": "unchanged",
+        "waitlistUrl": "unchanged",
+        "available": "boolean (false only when the country gate refuses this visitor)",
+        "code": "country_not_available (only when not available)"
+      },
+      "privacy": "the visitor's country is never echoed or stored"
+    },
     "client": "Show \"Rora isn't available in your country yet\" instead of the sign-up form when the probe says unavailable; handle the 403/redirect the same way at any step. Sign-in stays available."
   },
   "stateGates_901": {
     "signal": "Cloudflare's visitor location header cf-region-code (ISO 3166-2 subdivision code, e.g. MS) with CF-IPCountry US. Needs Cloudflare's 'Add visitor location headers' managed transform: UNKNOWN whether enabled (owner, O-7/O-8).",
-    "list": "signupRegions.json gatedUsStates: MS and TN (owner 29 Oct: Mississippi HB 1126, Tennessee Public Chapter 899). NE and FL pending the coordinator's 16-16 check; the list is configurable and re-checked before every release that touches sign-up or minor mode.",
+    "list": "signupRegions.json gatedUsStates: MS and TN (coordinator 16-16 check, 29 Oct: Mississippi HB 1126; Tennessee Code 47-18-5701). FL, NE, UT, LA, AR, GA, OH, VA not gated. enforceStateGates true; enforced in production only. Data only: re-checked before every release that touches sign-up or minor mode.",
     "rule": "only a 16-17 account (effective band 16_17 under the lowest-age rule: birthday and store signal). Adults are never asked or gated.",
-    "signUp": { "status": 403, "body": { "ok": false, "code": "region_requires_adult", "message": "Rora isn't available to people under 18 in your state yet." } },
-    "signIn": "an existing 16-17 account signing in from a gated state: 403 region_requires_adult, no session (restricted while there; re-checked at each sign-in).",
-    "fallback": { "when": "country US, no region header, and the sign-up is 16-17", "response": { "status": 428, "body": { "ok": false, "code": "region_required", "message": "Choose your state to continue." } }, "client": "ask for the US state and resend the same complete-profile body with region: '<two letters>'. The header wins when present; the self-declared value is used only without it." },
+    "signUp": {
+      "status": 403,
+      "body": {
+        "ok": false,
+        "code": "region_requires_adult",
+        "message": "Rora isn't available to people under 18 in your state yet."
+      }
+    },
+    "signIn": "an existing 16-17 account signing in as a US visitor (version .4, the iMac's review of 2c34e54a, S). The state is Cloudflare's region header, else a declared region. (1) A known gated state: password sign-in 403 region_requires_adult before any second-factor challenge; the second-factor step decides again (403); OAuth redirects with ?error=region_requires_adult. (2) NO known state: after every factor succeeds (password; second factor when 2FA is on; OAuth), no session is created. The answer is 428 {ok:false, code:'region_required', message:'Choose your state to continue.', confirmPath:'/rora/main/auth/region'} (OAuth: redirect ?error=region_required). The sign-in is held in THIS session for 10 minutes. The client asks for the US state and sends POST /rora/main/auth/region {region:'<two letters>'} (same session cookie and CSRF token as login). A gated state gives 403 region_requires_adult and ends the pending sign-in; any other state completes it: 200 {message, user, successful:true}, exactly like a login. Expired or no pending sign-in gives 401 region_confirmation_expired (sign in again); a malformed state gives 400 invalid_region. A password login may also carry region in its body, which is used when the header is absent. (3) A failed age read for a visitor who needs one: 503 age_status_unavailable (retry), never a session. Adults and non-US visitors are never asked. Existing sessions are re-checked at the next sign-in only.",
+    "signInClientWork": "android (shared client): (a) password and second-factor sign-in: on 428 region_required show a US-state picker and POST confirmPath with {region}; a 200 is a completed sign-in, 403 region_requires_adult shows the existing refusal copy, 401 region_confirmation_expired returns to sign-in, 503 offers retry. (b) OAuth: the landing ?error=region_required needs an entry in rora-frontend/src/main/utils/oauthErrorCopy.js whose action opens the same picker (the pending sign-in is in the session cookie, so no token travels in the URL). backend-logic/tests/authOAuthContract.mjs enforces (b): on the server tree alone it reports 1 of 88 checks failing (region_required has no copy) until this entry lands; the combined R must pass it.",
+    "fallback": {
+      "when": "country US, no region header, and the sign-up is 16-17",
+      "response": {
+        "status": 428,
+        "body": {
+          "ok": false,
+          "code": "region_required",
+          "message": "Choose your state to continue."
+        }
+      },
+      "client": "ask for the US state and resend the same complete-profile body with region: '<two letters>'. The header wins when present; the self-declared value is used only without it."
+    },
     "storage": "none: the region decides at that request and is not stored."
   },
   "birthdayLock_902": {
     "rule": "a birthday can't be changed after it is set. POST /rora/main/auth/complete-birthday only fills a MISSING birthday (unchanged).",
-    "locked": { "status": 409, "body": { "code": "birthday_locked", "birthdayRequired": false, "contact": "rora-contact@rorasocial.com", "message": "Your birthday can't be changed. Contact rora-contact@rorasocial.com if it's wrong." } },
+    "locked": {
+      "status": 409,
+      "body": {
+        "code": "birthday_locked",
+        "birthdayRequired": false,
+        "contact": "rora-contact@rorasocial.com",
+        "message": "Your birthday can't be changed. Contact rora-contact@rorasocial.com if it's wrong."
+      }
+    },
     "notes": [
       "A repeat of a completion that already succeeded also gets 409 with birthdayRequired false: treat it as done.",
       "An under-16 date submitted there still holds the account for review first (unchanged: a self-declaration is taken seriously).",

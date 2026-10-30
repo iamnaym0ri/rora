@@ -60,6 +60,8 @@ import { startRealtimeBus, stopRealtimeBus } from "./realtimeArch/realtimeBus.js
 import { drainAll as drainRealtime } from "./realtimeArch/realtimeHub.js";
 import { webViewAllowedOrigins } from "./mobileArch/webViewOrigins.js";
 import { installedClientMiddleware } from "./roraArch/contracts/installedClient.js";
+import { createOriginLock } from "./shared/originLock.js";
+import { createAppVersionGate } from "./roraArch/contracts/appVersion.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -113,6 +115,11 @@ app.use((req, _res, next) => {
   next();
 });
 
+// G-0 (PS-SEC-INFRA-047): only requests that came through Cloudflare carry the
+// origin-lock header. Inert until RORA_ORIGIN_LOCK_SECRET is set; before every
+// other middleware so a direct request reaches nothing (the refusal is logged).
+app.use(createOriginLock());
+
 app.set("trust proxy", 1);
 
 app.use(helmet({
@@ -133,9 +140,12 @@ if (isProduction) {
   }));
 }
 
+// PS-SEC-API-015: the local Vite dev origins are never allowed in production
+// (credentialed CORS with SameSite=None cookies would let a page served there
+// read the CSRF token). Development tiers keep them.
+const DEV_ORIGINS = isProduction ? [] : ["http://localhost:5173", "http://100.70.158.44:5173"];
 const allowedOrigins = [
-  normalizeOrigin("http://localhost:5173"),
-  normalizeOrigin("http://100.70.158.44:5173"),
+  ...DEV_ORIGINS.map((origin) => normalizeOrigin(origin)),
   normalizeOrigin(process.env.FRONTEND_URL),
   normalizeOrigin(process.env.FRONTEND_ORIGIN),
   ...parseOriginList(process.env.FRONTEND_ALLOWED_ORIGINS),
@@ -212,6 +222,9 @@ app.use("/internal/audience", audienceRouter);
 // for this to describe there. Both sit before `cookieParser()`, which is what
 // each of them needs.
 app.use(installedClientMiddleware);
+// PS-OPS-API-057: a declared iOS/Android build below the minimum gets 426
+// update_required on /rora/main and /verses, before any session work.
+app.use(createAppVersionGate());
 
 app.use(cookieParser());
 // Historical local message attachments are not public static assets. They
@@ -316,7 +329,9 @@ if (isProduction) {
 // `SESSION_DATABASE_URL` lets the store connect as the narrow
 // `rora_session_store` role instead of the general DATABASE_URL identity.
 const sessionDatabaseUrl = String(process.env.SESSION_DATABASE_URL || "").trim() || databaseUrl;
-const sessionLegacyReads = String(process.env.RORA_SESSION_LEGACY_READS || "true").trim().toLowerCase() !== "false";
+// PS-SEC-API-023: legacy plaintext session reads are off unless explicitly
+// enabled (live 28 Oct: 0 plaintext session rows remain, all sealed).
+const sessionLegacyReads = String(process.env.RORA_SESSION_LEGACY_READS || "false").trim().toLowerCase() === "true";
 if (hasPgSessionConfig && protectedDataReady([PROTECTED_FAMILIES.DATA])) {
   const store = new ProtectedSessionStore({
     connectionString: sessionDatabaseUrl,

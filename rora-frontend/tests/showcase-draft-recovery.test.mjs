@@ -234,7 +234,7 @@ test('cleanup retry keeps intent, requires a read, and retries exactly the known
   const remove = async id => { deletes++; assert.equal(id, '91'); return { discarded: true, cleanupStatus: deletes === 1 ? 'retry_required' : 'complete' }; };
   await assert.rejects(discardShowcaseDraft({ ...f.args, discardMedia: remove }), /cleanup is unfinished/);
   await assert.rejects(discardShowcaseDraft({ ...f.args, discardMedia: never }));
-  await reconcileShowcaseDraftImage({ ...f.args, readUpload: async () => reply('discarded', { cleanupStatus: 'retry_required' }) });
+  await reconcileShowcaseDraftImage({ ...f.args, readUpload: async () => reply('discarded', { cleanupStatus: 'retry_required', media: { resourceId: '91' } }) });
   assert.equal(deletes, 1); assert.equal(f.read().discardAttempt.state, 'retry_ready');
   await discardShowcaseDraft({ ...f.args, discardMedia: remove });
   assert.equal(deletes, 2); assert.equal(f.read(), null);
@@ -242,10 +242,42 @@ test('cleanup retry keeps intent, requires a read, and retries exactly the known
 
 test('cleanup retry without a resource receipt cannot guess a deletion path or forget the draft', async () => {
   const f = fixture(legacy);
-  await reconcileShowcaseDraftImage({ ...f.args, readUpload: async () => reply('discarded', { cleanupStatus: 'retry_required' }) });
+  await assert.rejects(reconcileShowcaseDraftImage({ ...f.args, readUpload: async () => reply('discarded', { cleanupStatus: 'retry_required' }) }));
   assert.equal(showcaseImageUnresolved(f.read()), true);
   await assert.rejects(discardShowcaseDraft({ ...f.args, discardMedia: never }));
   assert.notEqual(f.read(), null);
+});
+
+test('v2 cleanup read restores its resource from the original upload ID; changed handles fail closed', async () => {
+  const f = fixture(legacy);
+  await reconcileShowcaseDraftImage({ ...f.args, readUpload: async id => {
+    assert.equal(id, legacy.uploadId); return reply('discarded', { cleanupStatus: 'retry_required', media: { resourceId: '91' } });
+  } });
+  assert.equal(f.read().discardAttempt.resourceId, '91'); assert.equal(f.read().discardAttempt.state, 'retry_ready');
+  let deletes = 0;
+  await discardShowcaseDraft({ ...f.args, discardMedia: async id => { deletes++; assert.equal(id, '91'); return { discarded: true, cleanupStatus: 'complete' }; } });
+  assert.equal(deletes, 1); assert.equal(f.read(), null);
+  const g = fixture({ ...legacy, stagedMedia: { resourceId: 'original' } });
+  await assert.rejects(reconcileShowcaseDraftImage({ ...g.args, readUpload: async () => reply('discarded', { cleanupStatus: 'retry_required', media: { resourceId: 'other' } }) }));
+  assert.equal(g.read().stagedMedia.resourceId, 'original');
+});
+
+test('expired and discarded upload IDs retire without replay; explicit removal is local after expiry', async () => {
+  for (const response of [reply('expired', { cleanupStatus: 'pending' }), reply('expired', { cleanupStatus: 'complete' }), reply('discarded', { cleanupStatus: 'complete' })]) {
+    const f = fixture(legacy);
+    await reconcileShowcaseDraftImage({ ...f.args, readUpload: async () => response });
+    assert.equal(f.read().uploadState, 'retired'); assert.equal(f.read().uploadId, legacy.uploadId);
+    assert.deepEqual(f.read().draft, legacy.draft); assert.equal(showcaseImageUnresolved(f.read()), false);
+    await assert.rejects(stageShowcaseDraftImage({ ...f.args, file, uploadId: legacy.uploadId, stageMedia: never }));
+    await discardShowcaseDraft({ ...f.args, discardMedia: never }); assert.equal(f.read(), null);
+  }
+  for (const value of [reply('expired'), reply('expired', { cleanupStatus: 'unknown' })]) {
+    const f = fixture(legacy);
+    await assert.rejects(reconcileShowcaseDraftImage({ ...f.args, readUpload: async () => value })); assert.deepEqual(f.read(), legacy);
+  }
+  const f = fixture({ ...legacy, stagedMedia: { resourceId: '91' } });
+  await assert.rejects(reconcileShowcaseDraftImage({ ...f.args, readUpload: async () => reply('expired', { cleanupStatus: 'complete' }) }));
+  assert.equal(f.read().stagedMedia.resourceId, '91');
 });
 
 test('staged after lost DELETE permits one explicit retry; bound-after-check refusal keeps the removal intent', async () => {

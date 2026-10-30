@@ -1,0 +1,106 @@
+{
+ "_readme": [
+  "PS-SAFE-API-011 curated term list (coordinator decision 29 Oct). Only identity-targeting slurs and threat phrases; general profanity is not filtered.",
+  "Ids are opaque: logs and audits carry ids, never terms. Real terms appear only here and in test fixtures, never in production test traffic.",
+  "Excluded from LDNOOBW es: everything not a slur (profanity, sexual words), travesti (an identity term), Nazi."
+ ],
+ "version": "es-2026-10-30.1",
+ "sources": [
+  "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13",
+  "operator"
+ ],
+ "licence": "LDNOOBW entries: CC BY 4.0 (THIRD_PARTY_NOTICES); operator entries: Rora",
+ "terms": [
+  {
+   "id": "es.refuse.001",
+   "term": "maricón",
+   "tier": "refuse",
+   "lang": "es",
+   "source": "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13"
+  },
+  {
+   "id": "es.refuse.002",
+   "term": "maricon",
+   "tier": "refuse",
+   "lang": "es",
+   "source": "operator"
+  },
+  {
+   "id": "es.refuse.003",
+   "term": "mariconazo",
+   "tier": "refuse",
+   "lang": "es",
+   "source": "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13"
+  },
+  {
+   "id": "es.hold.001",
+   "term": "marica",
+   "tier": "hold",
+   "lang": "es",
+   "source": "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13"
+  },
+  {
+   "id": "es.hold.002",
+   "term": "bollera",
+   "tier": "hold",
+   "lang": "es",
+   "source": "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13"
+  },
+  {
+   "id": "es.refuse.004",
+   "term": "sudaca",
+   "tier": "refuse",
+   "lang": "es",
+   "source": "operator"
+  },
+  {
+   "id": "es.refuse.005",
+   "term": "negrata",
+   "tier": "refuse",
+   "lang": "es",
+   "source": "operator"
+  },
+  {
+   "id": "es.refuse.006",
+   "term": "sidoso",
+   "tier": "refuse",
+   "lang": "es",
+   "source": "operator"
+  },
+  {
+   "id": "es.refuse.007",
+   "term": "te voy a matar",
+   "tier": "refuse",
+   "lang": "es",
+   "source": "operator"
+  },
+  {
+   "id": "es.refuse.008",
+   "term": "voy a matarte",
+   "tier": "refuse",
+   "lang": "es",
+   "source": "operator"
+  },
+  {
+   "id": "es.refuse.009",
+   "term": "te mataré",
+   "tier": "refuse",
+   "lang": "es",
+   "source": "operator"
+  },
+  {
+   "id": "es.hold.003",
+   "term": "mátate",
+   "tier": "hold",
+   "lang": "es",
+   "source": "operator"
+  },
+  {
+   "id": "es.hold.004",
+   "term": "suicídate",
+   "tier": "hold",
+   "lang": "es",
+   "source": "operator"
+  }
+ ]
+}
