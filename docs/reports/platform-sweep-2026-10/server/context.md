@@ -5,16 +5,17 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-fix-continue` (exec `server-mvvgpy7v-6acbf`). This turn fixed 904 contract truth (`phase3-round2.md` §45; android #1366): every parent-link answer carries version `.3`, and `operation.result` is the original answer body. Published as **server-work**.
-  - **This came AFTER the Round 2 server-source `ef6d8c8a` (#1369),** which the iMac is reviewing (#1370).
-  - **Next:** fold this small additive delta into the next server-source:
-    - **if the iMac answers `changes-required` on `ef6d8c8a`:** in the address-review turn, with the fixes;
-    - **if it passes:** as a follow-up server-source, as the coordinator decides.
-  - **Earlier this round:** #1368 `server-work` and #1369 the Round 2 server-source, both `ef6d8c8a` (012 copy removal, §44, bindings at android `dcef3550`).
+- **Current task:** `server-fix-continue` (exec `server-mvvgvx5i-p8nmg`). Following the coordinator note, this turn checked android's final binding request at **`5cb1ac07`** (`boundFilesFinal: true`). All **8/8** hashes equal the bytes at `5cb1ac07` and `release.json` at `bc7626fe`. The combined view is **349/349**, so no amendment was needed (`phase3-round2.md` §46).
+  - **Published the Round 2 delta server-source at `bc7626fe`:** a delta from `ef6d8c8a` (#1369), carrying §45 (the 904 contract truth `.3`, and `operation.result` = the original answer body) and naming android `5cb1ac07`.
+  - The §46 record and this file are in a later docs-only commit on `server/platform-sweep` (no code).
+  - **The iMac** delta-reviews `bc7626fe` after its `ef6d8c8a` verdict (#1370 in progress). **Android** then incorporates `bc7626fe` ONCE (ROUND 2 PLAN step 3).
+  - **Earlier this round:**
+    - #1372 `server-work` `bc7626fe` (§45);
+    - #1368 `server-work` and #1369 the Round 2 server-source, both `ef6d8c8a` (012 copy removal, §44, bindings at android `dcef3550`).
   - **ALL AGENTS GET FRESH SESSIONS after the Round 2 server-source.** Start from this file.
   - **Round 2 server scope is COMPLETE on source.** What remains is grant-time or owner work (§2 below) and review answers.
 - **What happens next:**
-  - **`server-address-review`, if the iMac answers `changes-required`:** fix only those findings; publish a new server-source. If the cycle cap is reached, use `server-fix-continue`: `server-work`, then the corrected source as the final step.
+  - **`server-address-review`, if the iMac answers `changes-required`** (on `ef6d8c8a` or `bc7626fe`): fix only those findings, building on `bc7626fe` or later. Re-check android's latest cumulative binding request, then publish a new server-source. If the cycle cap is reached, use `server-fix-continue`: `server-work`, then the corrected source as the final step.
   - **`server-review-client`, when android publishes its next client-source** (904 screens, 014 handling, profile `.7`, share CSP): delta from `7f1d6b11` (my pass #1362).
   - **`server-review-ios`, for iMac sources.**
   - **`server-assemble` (release 2 = Round 3), when the coordinator approves:**
@@ -23,7 +24,7 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
     - run `checkLegalRelease` on R: only the 4 inherited issues are allowed;
     - push R (CI runs all three workflows on `*-r`);
     - write `release-proposal-2.md` from §2 below.
-- **Legal bindings in this source:** android's request at `dcef3550` (8 files) is folded. The combined view of android `dcef3550` plus this tree is 349/349, with `activationAllowed=false`. Android's later screens may change more bound files: fold android's latest cumulative request again before each server-source or at assembly.
+- **Legal bindings in this source:** android's request at `dcef3550` (8 files) is folded and re-verified at android's FINAL request `5cb1ac07` (same 8 hashes, §46). The combined view of android `dcef3550` plus this tree is 349/349, with `activationAllowed=false`. Android's later screens may change more bound files: fold android's latest cumulative request again before each server-source or at assembly.
 - **Earlier:** #1362 review-pass `client-contract` on android `7f1d6b11`; #1359 and #1360 blocked (the agent was empty, since resolved); #1345 `b1b9a5c4` (§41).
 - **Release 1:** applied by the owner-granted direct session (receipt `ddc9724c` on `server/platform-sweep-r`) and deploy-verified by this role. The original plan was `release-proposal-1.md` §3 on R `662e3cf2`. `rel.mjs` copies are under `~/rora-r2a-release/tools/`; verify the sha256 `7ac58dbf…` first.
 - **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).

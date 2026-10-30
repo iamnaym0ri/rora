@@ -2452,3 +2452,16 @@ The dist is rebuilt under `check_go admin-portal-build` (`index-DN5D5aj_.js`).
 - `node tests/parentLinks.pgproof.mjs` **18/18**: `readOperation(...).result` deep-equals the same-key retry body.
 - `node tests/parentControls.pgproof.mjs` **15/15**.
 - Neither changed service file is legally bound.
+
+## 46. Binding check against android's final request (`5cb1ac07`, BOUND FILES FINAL: yes) and the Round 2 delta server-source
+
+**State:** no change needed. The Round 2 delta server-source is **`bc7626fe`** exactly (coordinator note for exec `server-mvvgvx5i-p8nmg`). It is a delta from `ef6d8c8a` (#1369): §45 (the 904 contract truth) plus this check. **MAIN UI TOUCHED: none.**
+
+**The check:**
+- android's cumulative request `docs/reports/platform-sweep-2026-10/android/legal-binding-request.json` at **`5cb1ac07`** (`boundFilesFinal: true`, base `dcef3550`) lists **8** files. Its `required` hashes are unchanged from the request at `dcef3550` that `ef6d8c8a` folded.
+- **8/8** `required` hashes equal the sha256 of the file bytes at `5cb1ac07`.
+- **8/8** equal `shared/legal/release.json` `sourceBindings` at `bc7626fe`. So `release.json` is not amended.
+- **Combined view** (the `rora-frontend/**` bindings read at android `5cb1ac07`, every other binding read at `bc7626fe`): **349/349**, with 69 frontend bindings taken from android. `activationAllowed=false`.
+- `node scripts/checkLegalRelease.mjs` on the server tree alone: the 4 inherited issues (`release_prerequisites_unresolved`, `terms_selection_mismatch`, `privacy_selection_mismatch`, `release_evidence_incomplete`), plus 21 `source_mismatch` entries, every one under `rora-frontend/`. Those frontend files are android's bytes, and they resolve in the combined view and at assembly.
+
+**For android:** incorporate `bc7626fe` (not `ef6d8c8a`) once. Your bound files need no further refresh unless incorporation changes one.
