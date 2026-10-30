@@ -1,0 +1,36 @@
+✔ flat .3 controls shape, typed values and role; missing/extra controls fail closed (3.6792ms)
+✔ patch sends changed fields, keeps false/null distinct and binds exact revision/account/link (1.5906ms)
+✔ normal save requires confirmation, flushes before one PUT, rereads current state (7.7156ms)
+✔ 503 after record is not called saved: explicit same-key retry reapplies before success (5.4285ms)
+✔ absent status waits for explicit original request retry; never sends during recovery mount (2.3562ms)
+✔ stale revision refreshes saved values and preserves the draft for a new explicit review (1.0412ms)
+✔ pristine refresh follows saved controls; dirty refresh preserves user edits (1.0257ms)
+✔ read failure hides private snapshots without erasing an unsent draft on retry (0.7627ms)
+✔ operation envelope must match raw event kind, link, teen, revision and submitted values (1.7168ms)
+✔ unavailable or malformed status never enables replay; unknown pending is kept (1.6361ms)
+✔ durability failure forbids dispatch; lifecycle pending blocks a controls write (1.3684ms)
+✔ teen is read-only and inaccessible link clears controls and usage immediately (1.0243ms)
+✔ account fence ignores a late read; no private snapshot remains after stop (0.4448ms)
+✔ usage unknown differs from zero; usage failure does not invent statistics or block valid controls (0.6893ms)
+✔ typed source .1 response is accepted for .3 lifecycle; authority and malformed reads fail closed (2.2897ms)
+✔ operations allow only exact lifecycle paths, explicit payload, account and UUID (1.1025ms)
+✔ all five success receipts require matching account, operation, target, state and HTTP status (0.9913ms)
+✔ normal invitation is durably saved before exactly one write; no local confirmation means no write (3.7938ms)
+✔ known refusal is generic, rereads state and retires the operation; conflicts remain unknown (1.6968ms)
+✔ lost committed answer recovers by GET, never resends and displays latest state, not historical receipt (1.8215ms)
+✔ missing operation checks root and unlocks only explicit same-request retry; reload never sends (5.5833ms)
+✔ no status, mismatched receipt, unavailable snapshot or changed state cannot enable retry (2.437ms)
+✔ storage flush failure never dispatches; invalid saved operation is not replayed or discarded (0.9365ms)
+✔ checkpoint retirement failure blocks a second action and recovers the same receipt later (1.363ms)
+✔ account boundary or unmount aborts reads and ignores late mutation replies without removing recovery (12.9155ms)
+✔ read failure clears previously visible private relationships (0.6498ms)
+✔ region fallback is server checked and exact declared value follows the invite (1.025ms)
+✔ capacity and role guard prevent wrong-side actions without calling the API (0.4094ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 192.9144

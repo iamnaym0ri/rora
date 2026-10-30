@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components -- Local synthetic-account fixture. */
 import React, { useState } from 'react';
+import { parentControlsData, parentUsageData } from './parent-controls-data.mjs';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
 import { Toaster } from 'react-hot-toast';
@@ -32,6 +33,8 @@ if (query.has('active')) {
   else { state.asParent.invitations = []; state.asParent.links = [link('active')]; state.asParent.capacity.active = 1; }
 }
 if (query.has('ineligible')) { state.asTeen = null; state.asParent = null; }
+const controls = parentControlsData(role), usage = parentUsageData();
+window.fixtureControls = controls; window.fixtureUsage = usage;
 window.fixtureState = state; window.fixtureCalls = []; window.fixtureRecovery = recoveryStore;
 let operation = null;
 axios.defaults.baseURL = location.origin;
@@ -40,12 +43,40 @@ axios.defaults.adapter = async config => {
   const operationId = config.headers?.get?.('Idempotency-Key');
   window.fixtureCalls.push({ method: config.method, url: config.url, body, operationId, params: config.params,
     csrfPresent: Boolean(config.headers?.get?.('X-CSRF-Token')), credentials: config.withCredentials,
-    pendingBeforeSend: config.method === 'post' ? recoveryStore.get(user.id, 'mutation:parent-link:lifecycle') : null });
+    pendingBeforeSend: config.method === 'post' ? recoveryStore.get(user.id, 'mutation:parent-link:lifecycle') : config.method === 'put' ? recoveryStore.get(user.id, `mutation:parent-link:controls:${linkId}`) : null });
   const answer = (data, status = 200) => ({ data: structuredClone(data), status, config, headers: {} });
   const fail = (status, data) => Promise.reject(new axios.AxiosError('Fixture refusal', 'ERR_BAD_RESPONSE', config, null, { data, status, config, headers: {} }));
   if (config.url.includes('/parent-link/operations/')) {
     if (window.fixtureStatusFail) return fail(503, { code: 'parent_link_unavailable' });
     return operation ? answer({ ok: true, operation }) : fail(404, { code: 'parent_link_operation_not_found' });
+  }
+  if (config.url.endsWith('/controls') || config.url.endsWith('/usage')) {
+    if (window.fixtureControlsGone) return fail(409, { code: 'parent_link_not_active' });
+    if (config.method === 'get') {
+      if (window.fixtureControlsReadFail) return fail(503, { code: 'parent_link_unavailable' });
+      if (window.fixtureControlsDelayRead) await new Promise(resolve => { window.fixtureControlsResolveRead = resolve; });
+      return answer(config.url.endsWith('/usage') ? usage : controls);
+    }
+    if (config.method !== 'put') throw Error('Unexpected controls request');
+    if (window.fixtureControlsRefusal) return fail(window.fixtureControlsRefusal.status, { code: window.fixtureControlsRefusal.code });
+    if (window.fixtureControlsLoseBefore) throw new axios.AxiosError('Fixture transport lost', 'ECONNABORTED', config);
+    const replay = operation?.operationId === operationId;
+    if (!replay) {
+      if (body.revision !== controls.controls.revision) return fail(409, { code: 'parent_controls_changed', controls: controls.controls });
+      for (const [path, value] of Object.entries(body.controls)) controls.controls.controls[path].lockedTo = value;
+      if (Object.hasOwn(body, 'dailyLimitMinutes')) controls.controls.dailyLimitMinutes = body.dailyLimitMinutes;
+      controls.controls.revision++;
+      operation = { operationId, kind: 'controls_changed', status: 200, result: { controls: { link_id: linkId, teen_user_id: 999,
+        revision: controls.controls.revision, daily_limit_minutes: controls.controls.dailyLimitMinutes,
+        settings_locks: Object.fromEntries(Object.entries(controls.controls.controls).filter(([, row]) => row.lockedTo !== null).map(([path, row]) => [path, row.lockedTo])) } } };
+    }
+    if (window.fixtureControlsLoseAfterRecord) return fail(503, { code: 'parent_link_unavailable' });
+    for (const [path, row] of Object.entries(controls.controls.controls)) {
+      if (row.lockedTo !== null) row.effective = row.lockedTo;
+      row.loosened = path === 'privacy.profileVisibility' && row.lockedTo === 'public';
+    }
+    usage.limit.dailyLimitMinutes = controls.controls.dailyLimitMinutes;
+    return answer({ ok: true, operationId, controls: controls.controls });
   }
   if (config.url === '/rora/main/parent-link') {
     if (window.fixtureReadFail) return fail(503, { code: 'parent_link_unavailable' });

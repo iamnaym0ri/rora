@@ -1,0 +1,114 @@
+{
+  "execution": "android-mvvgflqd-z3z9k.a1",
+  "task": "android-fix-continue",
+  "source": "containing client-work commit",
+  "base": "dcef355086aa84f4c830f3c55e61d3a92f11d4a2",
+  "inputHashes": {
+    "round2-parent-link.md": "32034f93d6dc939ad7170def50a2105bba6176318f401e8e7b8347bb2a021a5c",
+    "evidence/round2-parent-link/verification.json": "0b7d20d1401dfb76e6b62ec98444a15cf82ffc626b70d16efec6eed2d8785fb1",
+    "context.md": "e621a1ac895b86ed2c2883c3a684e607f27571c00f9489f0fbed553beb85532c"
+  },
+  "consumedInboxThrough": 1367,
+  "contract": {
+    "commit": "c6ec95a57d9ede111ed78eb080e7f5b8e0423c09",
+    "sha256": "0ce75c9d96e9dc7425ccdc00867a9c410740b5364d4c97263ea1bfb44b9e0b60"
+  },
+  "incorporatedServer": "eeb1531515f5dc205f9dce9e617fa4d8968caf42",
+  "priorClientContractPass": {
+    "seq": 1362,
+    "source": "7f1d6b11372b9754d3654a72270c2ae6a95df90b",
+    "evidenceCommit": "e331b26c982c52a6def02e1a09d807e565bef904",
+    "appliesToThisDelta": false
+  },
+  "facets": {
+    "PS-AGE-API-904": "controls/time-use client source/fixture implemented; heartbeat/423/data/events/invalidation and live proof remain"
+  },
+  "tests": {
+    "node": {
+      "pass": 28,
+      "fail": 0
+    },
+    "browser": {
+      "checks": 47,
+      "external": 0,
+      "realApi": 0,
+      "pageErrors": []
+    },
+    "lifecycleBrowser": {
+      "checks": 53,
+      "external": 0,
+      "realApi": 0,
+      "pageErrors": [],
+      "scenarios": "teen invite/cancel/end; parent accept/decline/end; capacity; region; refusal; durable lost replies; same-key retry; private state clearing; Settings entry"
+    },
+    "lint": {
+      "files": 10,
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "sourceHashes": {
+    "rora-frontend/src/main/settings/components/ParentControlsPanel.jsx": "28bb3d2ad893ae3f7ac8a35b35779d12247b66a901ab9812a5450f2114b39409",
+    "rora-frontend/src/main/settings/components/SettingsParentLink.jsx": "c08ec53b7c7fefecb8ebd4f3cc2d46af2810095b30453171aedf0469a264caba",
+    "rora-frontend/src/main/settings/hooks/useParentControls.js": "067de56b56d1c8fae6a9858ea32a5fff26be7f9f0e14a8ba143904bb8e8099bc",
+    "rora-frontend/src/main/settings/parentControls.js": "7507d4776ae27cba06abd61e39a477c6f4740b076e7e6d212d645cdf2c3b4d9f",
+    "rora-frontend/src/main/settings/parentControlsController.js": "1ae47718c14c710a332a70ba886f28cd182c746af42681c7249d1841a67351b0",
+    "rora-frontend/src/main/settings/parentLinkController.js": "70681fc360f4e3df623ab929a77fd1db6443754dc2cc97ddf0858368e5446a7b"
+  },
+  "boundFilesFinal": true,
+  "boundSourceEdits": [],
+  "bindingsChecked": 349,
+  "mismatches": [
+    "rora-frontend/src/Auth.jsx",
+    "rora-frontend/src/blocks/features/settingsBlock.jsx",
+    "rora-frontend/src/main/MainShell.jsx",
+    "rora-frontend/src/main/settings/SettingsPage.jsx",
+    "rora-frontend/src/main/utils/oauthErrorCopy.js",
+    "rora-frontend/src/pages/Login.jsx",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx"
+  ],
+  "originalSixUnchangedAndPresentInServer": true,
+  "guards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "activationAllowed": false,
+  "evidenceHashes": {
+    "browser.txt": "a4adf15a2067449c75220dbcca40eaccd56ba60ae2a4d25b6bc11c642ac943b4",
+    "lifecycle-browser.txt": "54c44e6f287ae64255e61fa8d0bc3d0c716225d37609b5db4928081d2f72e56e",
+    "node.txt": "4c0b8cdd2aadb958dba956384fc1dcc73842478255cc466e5530d721a1c914ed",
+    "lint.txt": "3330244ffdec9f4c6b143b64a23ad715f8ed6efd5d4a687bfe91735a7d99556c",
+    "platform-sweep-parent-controls.png": "c722ae786b39b51d19423606c18cc4075712afeecf76c5fd56a3de056cfb3344"
+  },
+  "originalUntracked": [
+    "docs/reports/self-verse-variant-layer/",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-actions.jsonl",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-identity-single-ring.png",
+    "docs/reports/verse-batch6/stage2/android/cp09-targets-evidence/ordinary-before.png",
+    "output/",
+    "rora-frontend/.playwright-cli/",
+    "rora-frontend/tests/fixtures/.b6-device-generator.mjs",
+    "rora-frontend/tests/fixtures/verse-b6-de-data.json",
+    "rora-frontend/tests/fixtures/verse-b6-device-data.json",
+    "rora-frontend/tests/visual/.b6-de-channel-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-showcase-generator.mjs"
+  ],
+  "socialLedgerDelta": 0,
+  "findingsUnchanged": true,
+  "skillsUsed": [
+    "playwright"
+  ],
+  "buildAttempted": false,
+  "installAttempted": false,
+  "phoneAccess": false,
+  "proof": {
+    "I": "28 Node + 47 controls/53 lifecycle isolated actual-component/page assertions",
+    "C": "exact contract, source, guards and binding checks",
+    "P2": "none",
+    "D": "none",
+    "O": "none"
+  }
+}

@@ -1,5 +1,10 @@
 # PLATFORM-SWEEP Android - Phase 1 findings and Phase 3 progress
 
+## Current Phase 3 progress: 904 controls and time use
+
+[round2-parent-controls.md](round2-parent-controls.md) adds parent-approved controls/daily limits, read-only teen view, usage unknown/zero distinctions and durable explicit recovery that distinguishes a recorded change from applied settings. 28 protocol tests and 100 browser assertions pass; focused lint clean. Heartbeat/423, data/events and cross-screen invalidation remain. BOUND FILES FINAL: yes for planned client work; the same eight cumulative hashes must be folded by server immediately before Round 2 server-source. No build, phone, social delta or canonical closure. MAIN UI TOUCHED: authorized 904 controls/time-use and end-link fences.
+
+
 ## Current Phase 3 progress: 904 parent-link lifecycle
 
 [round2-parent-link.md](round2-parent-link.md) implements the Settings invitation/link lifecycle and durable status-first recovery against the published .3 fixture contract. Fourteen Node and 53 actual-component/page browser assertions pass; focused lint clean. Parent controls/time/data/events and coordinated teen-settings invalidation remain. Eight cumulative binding mismatches are retained for the eventual delta candidate; no intermediate refresh, build or installation. Prior candidate #1348 now has client-contract pass #1362. MAIN UI TOUCHED: authorized Parent links Settings journey and notice destination. No social delta or canonical closure.

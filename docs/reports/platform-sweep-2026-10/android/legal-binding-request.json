@@ -1,5 +1,5 @@
 {
-  "base": "205fe73832a4ac7b53de43302dd46e59bc8e299c",
+  "base": "dcef355086aa84f4c830f3c55e61d3a92f11d4a2",
   "mergedServer": "eeb1531515f5dc205f9dce9e617fa4d8968caf42",
   "activationAllowed": false,
   "files": {
@@ -36,7 +36,8 @@
       "required": "79f41a1a43a4342cfb6b23289b9b4386c3cbec5e163542cc4ca73f55574d48d2"
     }
   },
-  "instruction": "Cumulative checkpoint for the next delta client-source. The six hashes already submitted with #1348 are unchanged; do not request another intermediate refresh. Fold any additional hashes once with the next reviewable delta after Round 2 server-source incorporation. Preserve unrelated bindings, document selections and activationAllowed=false.",
-  "candidate": "containing client-source commit",
-  "reviewBase": "b5c927f4e56ee2451500688119f70fa7439c4abb"
+  "instruction": "Server: fold this latest cumulative request immediately before publishing Round 2 server-source, per coordinator directive. Eight required hashes are unchanged from #1366; the original six from #1348 remain unchanged. No separate intermediate refresh requested. Bound-file edits for the currently planned client work are final; remaining 904 modules can use the existing Settings seams and unbound runtime/hooks. During incorporation, avoid bound-file edits unless required by server-source and list any necessary changes. Preserve unrelated bindings, document selections and activationAllowed=false.",
+  "candidate": "containing client-work commit; latest cumulative request before Round 2 server-source",
+  "reviewBase": "b5c927f4e56ee2451500688119f70fa7439c4abb",
+  "boundFilesFinal": true
 }
