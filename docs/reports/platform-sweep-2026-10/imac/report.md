@@ -344,3 +344,17 @@ calendar-relative expiry pass. Engine18.4,pgRestSubset,not PostgREST.
 activationAllowed=false. No phone,production,build/install or social action.
 Skills:none;MAIN UI TOUCHED:none. Release1#1254 carries.
 Read [server-review-fc6c3cf7.md](server-review-fc6c3cf7.md), its evidence and context.md.
+
+## Phase3 delta review — cdfc2419 (#1283)
+
+Changes required on exact cdfc2419ab393505a918ea17f179452c9b986179. Earlier
+011 H1/H2/H3/H4 corrections accepted at admission/schema; new release path
+needs R1 unknown-outcome classification, R2 durable reconciliation before
+replay/refusal, R3 operation-status recovery, R4 decided context retention.
+PS-SAFE-API-011 stays openP0; no duplicate ID. 054 TAKE IT DOWN audit extension
+accepted. 110focused tests,13disposableSQL checks pass;5reviewer defect cases
+reproduce. No phone/live/build proof. Prior accepted subsets/release1 carry.
+Full report:server-review-cdfc2419.md; receipts:evidence/server-review-cdfc2419/.
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-cdfc2419.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-cdfc2419/

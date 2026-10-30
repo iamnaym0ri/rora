@@ -2,36 +2,36 @@
 
 ## 1. RESUME HERE
 
-**Phase3 revision2, imac-review-server, imac-mvuad68p-ga0xl complete.**
+**Phase3 revision2, imac-review-server, imac-mvuc59sg-r25ho complete.**
 Prepared verdict: **changes-required / server-review** on exact
-**fc6c3cf7f582ce4fadb6e910a8735023c25b7e8e**, #1273/message
-6b155360-71fc-4740-85a4-7e656e65e6c0. Read **server-review-fc6c3cf7.md** and
-**evidence/server-review-fc6c3cf7/verification.json** at this context commit.
+**cdfc2419ab393505a918ea17f179452c9b986179**, #1283/message
+b1fe3fa8-9686-4a4a-be86-4eebc5f06cf9. Read **server-review-cdfc2419.md** and
+**evidence/server-review-cdfc2419/verification.json** at this context commit.
 On retry first check whether this execution already posted; do not rerun.
-Last published own verdict before this turn: **#1270**, docs
-f1d6e81c3e7a297a7b3c5900e556471f6ebac4b6, changes-required source2c34e54a.
-This verdict accepts its two remaining corrections and reviews the added
-server-work7da87e96/0f38d6b1 (011 lists, hold part1, migration11).
+Last published own verdict before this turn: **#1278**, docs
+**e5a5b03bcc29a61c22adcadeefc74b6feccd254a**, changes-required on fc6c3cf7.
+This review covers its H1–H4 corrections plus server-work91676c46 (hold part2).
 
-**Accepted:** 901 S missing-state sign-in fallback;054 A truthful correlated
-privileged outcomes. Prior903 D,717 U,031 A/C/B,902 and other accepted subsets
-carry unchanged. Term-list mechanics pass; linguistic completeness not certified.
+**Accepted:** H1 admission fingerprint/retry/namespace corrections; H2 media
+refusal; H3 canonical targets and query context while held/replaying; H4 both
+SQL timestamps and zero clock drift. 054 class now covers TAKE IT DOWN.
+Prior901S/054A,903D,717U,031A/C/B,902 and other accepted subsets carry.
 **Corrections required, existing PS-SAFE-API-011, still openP0:**
-H1 held receipts must resolve before new screening/delivery and bind exact payload;
-H2 staged media wrongly receives text-only202 instead of422;
-H3 some targets null, query-only Verse context lost;
-H4 migration11 permits either decision timestamp missing.
-Seven isolated gate/store/schema reproductions plus two disposable SQL defects.
-No new register IDs or severity changes. No owner step needed.
+R1 unknown503 must remain in doubt, never enable refusal/expiry; accurate portal
+uncertainty/errors/notice state. R2 durable result reconciliation before stale
+replay or final refusal (receiptless creates, unkeyed edits, intervening edits,
+commit then auth changes). R3 lost202 recovery by exact operation identity;
+normal authoritative GET currently returns404 while held. R4 retain minimal
+non-text context through decisions and notices. Five independent defect checks.
+No new IDs or severity changes. No owner step needed.
 
-Verification:164candidate Vitest,16independent acceptance checks;7held defects;
-exact migration proof7/8 (runtime write/read succeeds, final exact14-day timing
-assertion fails across localDST/separate clocks). Independent runtime store/read
-and calendar-relative expiry pass on PostgreSQL18.4, pgRestSubset not PostgREST.
-2500extracted tracked files unchanged;349bindings match exact Androidec57baee;
-activationAllowed=false. Source migration application remains owner-granted
-release work, not live schema. No phone,production,build/install,store or social
-activity. Skills:none. MAIN UI TOUCHED:none. Reports/evidence only.
+Verification:110candidate Vitest;5independent defect assertions;exact migration
+13/13 on local PostgreSQL18.4 America/Chicago (pgRestSubset,notPostgREST), real
+service_role store/read/decision, ACL/RLS, H4 and expiry drift0.2469tracked
+backend/shared/portal blobs unchanged;349bindings match exact Android7edbe7bc;
+activationAllowed=false;threeVercel guardsfalse. Migration remains release work,
+not live schema. No phone,production,build/install,store or social activity.
+Skills:none. MAIN UI TOUCHED:none. Own reports/evidence only.
 
 **Release1 COMPLETE:** own ios-installed#1247/docs86fcb07a boundR662e3cf2;
 server reconciliation#1254/d87aef96. PS-3.12 andPS-U.04 verified. Never repeat
@@ -39,12 +39,11 @@ its upload,removal,installation or reconciliation. Release2/store remain open.
 
 ## 2. Next step
 
-Publish prepared verdict once, then stop. Server corrects011 H1–H4 together,
-retains accepted901/054 and prior subsets, aligns held-text contract and
-publishes one exact source. Android owns the428 region picker,POST/auth/region,
-and OAuthregion_required copy/action. Author's single authOAuthContract failure
-on server alone is a combined-release dependency.011 decision/release, inbox
-notifications and expiry remain declared work in progress; don't claim complete.
+Publish prepared verdict once, then stop. Server corrects011 R1–R4 together,
+retains accepted subsets, aligns the held-text contract and publishes one exact
+source. Prove commit uncertainty on fixtures/disposable data before any phone
+proof. Android owns recovery/cancellation and final target+context integration.
+Its latest context-only work is7edbe7bc; no client-parity verdict is implied.
 
 Native continuation uses corrected031/903 contracts.703 E2E needsO-15 and
 isolated owner-createdO-16,never28. Xcode26.3/SDK26.2 only. App Store validation

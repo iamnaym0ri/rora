@@ -1,0 +1,52 @@
+{
+  "execution": "imac-mvuc59sg-r25ho",
+  "task": "imac-review-server",
+  "source": "cdfc2419ab393505a918ea17f179452c9b986179",
+  "previousVerdictSource": "fc6c3cf7f582ce4fadb6e910a8735023c25b7e8e",
+  "verdict": "changes-required",
+  "canonicalFinding": "PS-SAFE-API-011",
+  "proposedState": "open",
+  "accepted": [
+    "H1 admission fingerprints/retries",
+    "H2 attachments",
+    "H3 admission/replay context",
+    "H4 SQL decision shape and clock",
+    "054 TAKE IT DOWN audit extension"
+  ],
+  "required": [
+    "R1 typed unknown outcomes",
+    "R2 durable release reconciliation",
+    "R3 operation status lookup",
+    "R4 durable decided context"
+  ],
+  "candidateVitestPassed": 110,
+  "reviewerDefectAssertionsPassed": 5,
+  "disposableSql": {
+    "passed": 13,
+    "failed": 0,
+    "actualEngine": "PostgreSQL 18.4",
+    "timeZone": "America/Chicago",
+    "runtimeIdentity": "service_role",
+    "adapter": "pgRestSubset (not PostgREST)",
+    "candidateReceiptImageLabel": "postgres:17 (requested label; engine substituted locally)"
+  },
+  "migrationHashes": {
+    "PLATFORM_SWEEP_2026-10-30_11_held_texts.rollback.sql": "24cf33f1c2aac9e3cd2c0d1e99b0fd9b0ac0345db284209f758cd8b93240ed2c",
+    "PLATFORM_SWEEP_2026-10-30_11_held_texts.sql": "79a5a4252e04c3772447718d4f93ea65fa178763031713aa1f1a8afca08109d6"
+  },
+  "physicalEvidence": false,
+  "productionAccess": false,
+  "buildInstall": false,
+  "mainUiTouched": "none",
+  "skillsUsed": [],
+  "files": {
+    "README.md": "46c9607d50f7c814ad13ece5019fdce011947b8f2f10ee77c221908ecb47a633",
+    "candidate-held-sql.json": "d6caa536de67ad92d61f5eb3fd1ee1ee576275bde76d6d32261ea578326347e3",
+    "candidate-held-sql.txt": "1dd13270ec183c140ae6ee0e66b58005e89bf2c446a03ceb5e028ca7a4d93430",
+    "candidate-vitest.txt": "29a6b1791b3aae1651b95a306b0cf4ce50ca4821b260f35c71d0cd763221b9d7",
+    "legal-binding-check.json": "e182de6c444eb4d5b0086b2cf41f8745e5adbe7291d0fee4a3500ab1dbbf279d",
+    "reviewer-held-release.txt": "a2b4b99e502edc00b07660e08474f9f2d24435ada0a6a9814bf297d7c3b3474f",
+    "reviewerHeldRelease.test.mjs": "aa9e3b0a9d108c7949404f04e193993c1628736c56700d903a8f35e4ec50c87f",
+    "snapshot-integrity.json": "33bbafd2df3a0ee4574c6b894f8d81ea42da6aee032b76bc5d97f4f44414fb09"
+  }
+}

@@ -1,0 +1,8 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-cdfc2419/source/backend-logic
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  21:18:17
+   Duration  3.14s (transform 1.38s, setup 0ms, import 1.94s, tests 993ms, environment 0ms)
