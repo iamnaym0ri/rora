@@ -5,14 +5,24 @@
 // asynchronous nudity check (pipeline L2 / D2-L1, Vision via
 // moderation_media_jobs), a thumbnailer, the Media Gateway or any cache.
 //
-//   image / animated image / video  → every enabled matcher, in parallel
-//     any match   → match handling (matchHandling.js), then the generic
-//                   refusal `invalid_media_bytes` (the same answer as any byte
-//                   refusal: nothing tells the uploader which check fired)
+//   Only types on the explicit scan list (parts/scanPlan.js) are admitted;
+//   anything else is refused (`unsupported_media_type`). CS-1 (PS-SAFE-API-906):
+//     image          the file itself
+//     video          the file itself AND every cover picture the container carries
+//     pdf            every embedded image (drawn or not) AND every rendered page
+//     audio          every embedded picture (the sound itself carries no image)
+//     text           no image; one that embeds a data: image is refused
+//   Parts are extracted in an isolated worker (parts/extractParts.js) with
+//   time, memory, page and image limits; over a limit → `file_too_large_to_check`.
+//   Every image (the file and each part) goes to every enabled matcher:
+//     any match   → match handling (matchHandling.js) on the WHOLE ORIGINAL
+//                   upload (the PDF, audio or video bytes are what is sealed),
+//                   then the generic refusal `invalid_media_bytes` (the same
+//                   answer as any byte refusal: nothing tells the uploader
+//                   which check fired)
 //     any error   → hold: `media_upload_transient` (503, Retry-After), the
 //                   bytes are dropped, nothing is staged; a retry rescans
 //     all no_match → continue to staging
-//   other classes (audio, pdf, text) → not sent (Shield scans images and videos)
 //
 // Readiness (fail closed): at least one enabled matcher AND a valid evidence
 // public key (a match must be preservable) AND the private evidence bucket.
@@ -24,7 +34,9 @@
 import { logger } from "../../shared/logger.js";
 import { mediaError } from "../../shared/mediaErrors.js";
 import { supabaseAdmin } from "../../shared/supabaseAdmin.js";
-import { KNOWN_CONTENT_ENV, MATCH_STATUS, SCANNED_CLASSES, aggregateMatchResults, assertMatchResult } from "./contract.js";
+import { MATCH_STATUS, aggregateMatchResults, assertMatchResult } from "./contract.js";
+import { PART_SCAN_CONCURRENCY, scanPlanFor, textEmbedsImage } from "./parts/scanPlan.js";
+import { extractParts as defaultExtractParts } from "./parts/extractParts.js";
 import { createMatcherRegistry } from "./matchers/index.js";
 import { activeReporter } from "./reporters/index.js";
 import { loadEvidencePublicKey } from "./evidenceSeal.js";
@@ -41,6 +53,14 @@ export function knownContentHeld() {
   return mediaError("media_upload_transient", { knownContent: "held" });
 }
 
+// CS-1 refusals of the file itself (before or instead of any scan). None says
+// which layer looked; `knownContent: "refused"` marks them for callers that map errors.
+const PART_REFUSALS = Object.freeze({
+  too_large_to_check: () => mediaError("file_too_large_to_check", { knownContent: "refused" }),
+  unsupported: () => mediaError("unsupported_media_type", { knownContent: "refused" }),
+  invalid: () => mediaError("invalid_media_bytes", { knownContent: "refused" }),
+});
+
 export function createKnownContentStage({
   env = process.env,
   registry = createMatcherRegistry({ env }),
@@ -50,6 +70,7 @@ export function createKnownContentStage({
   health = createKnownContentHealth({ env }),
   log = logger,
   now = () => Date.now(),
+  extractParts = defaultExtractParts,
 } = {}) {
   const onMatch = handleMatch || createMatchHandler({ env, db, reporter, log });
   let bucketCheckedAt = 0;
@@ -82,9 +103,25 @@ export function createKnownContentStage({
     return { ready: true, reason: null };
   }
 
+  // Every enabled matcher on one image; a malformed answer counts as an error.
+  async function scanImage(imageBytes, imageMime, imageClass) {
+    return Promise.all(registry.enabled.map(async (matcher) => {
+      try {
+        return assertMatchResult(await matcher.match(imageBytes, { mime: imageMime, mediaClass: imageClass }), matcher.id);
+      } catch {
+        return { status: MATCH_STATUS.ERROR, provider: matcher.id, reason: "matcher_contract_violation", matchRef: null };
+      }
+    }));
+  }
+
   async function admit({ bytes, mime, mediaClass, uploaderUserId, context = {} }) {
-    if (!SCANNED_CLASSES.has(String(mediaClass || ""))) return { scanned: false, reason: "class_not_scanned" };
+    const plan = scanPlanFor(mime);
+    if (!plan) throw PART_REFUSALS.unsupported();
     if (!Buffer.isBuffer(bytes) || !bytes.length) throw knownContentHeld();
+    if (plan === "text") {
+      if (textEmbedsImage(bytes)) throw PART_REFUSALS.unsupported();
+      return { scanned: false, reason: "no_image_content" };
+    }
 
     const ready = await readiness();
     health.setReadiness(ready);
@@ -94,33 +131,55 @@ export function createKnownContentStage({
       throw knownContentHeld();
     }
 
-    const started = now();
-    const results = await Promise.all(registry.enabled.map(async (matcher) => {
-      try {
-        return assertMatchResult(await matcher.match(bytes, { mime, mediaClass }), matcher.id);
-      } catch {
-        return { status: MATCH_STATUS.ERROR, provider: matcher.id, reason: "matcher_contract_violation", matchRef: null };
+    // What is sent: the file itself (images, video frames) and its parts.
+    const items = [];
+    if (plan === "direct" || plan === "video") items.push({ bytes, mime, mediaClass: String(mediaClass || (plan === "video" ? "video" : "image")), part: null });
+    if (plan === "video" || plan === "pdf" || plan === "audio") {
+      const extracted = await extractParts({ bytes, kind: plan, mime });
+      if (extracted.outcome !== "parts") {
+        if (extracted.outcome === "unavailable") {
+          log.warn({ context: "knownContent.admission", plan }, "Parts worker unavailable; upload held");
+          throw knownContentHeld();
+        }
+        log.info({ context: "knownContent.admission", plan, outcome: extracted.outcome }, "Upload refused before scanning");
+        throw (PART_REFUSALS[extracted.outcome] || PART_REFUSALS.invalid)();
       }
-    }));
-    const outcome = aggregateMatchResults(results);
-    const latencyMs = now() - started;
-    const firstError = results.find((r) => r.status === MATCH_STATUS.ERROR);
-    health.recordScan({ ok: outcome.status !== MATCH_STATUS.ERROR, latencyMs, reason: firstError?.reason || outcome.reason || null });
+      for (const part of extracted.parts) items.push({ bytes: part.bytes, mime: part.mime, mediaClass: "image", part: { kind: part.kind, index: part.index } });
+    }
+    if (!items.length) return { scanned: true, providers: [], parts: 0, latencyMs: 0 };
 
-    if (outcome.status === MATCH_STATUS.MATCH) {
+    const started = now();
+    const scans = [];
+    for (let i = 0; i < items.length; i += PART_SCAN_CONCURRENCY) {
+      const batch = items.slice(i, i + PART_SCAN_CONCURRENCY);
+      const answers = await Promise.all(batch.map((item) => scanImage(item.bytes, item.mime, item.mediaClass)));
+      batch.forEach((item, k) => scans.push({ item, results: answers[k] }));
+      // A match anywhere decides the upload; nothing further is sent.
+      if (answers.some((results) => results.some((r) => r.status === MATCH_STATUS.MATCH))) break;
+    }
+    const latencyMs = now() - started;
+    const outcomes = scans.map(({ item, results }) => ({ item, results, outcome: aggregateMatchResults(results) }));
+    const firstError = outcomes.flatMap((o) => o.results).find((r) => r.status === MATCH_STATUS.ERROR);
+    const matched = outcomes.find((o) => o.outcome.status === MATCH_STATUS.MATCH);
+    const failed = outcomes.find((o) => o.outcome.status !== MATCH_STATUS.NO_MATCH && o.outcome.status !== MATCH_STATUS.MATCH);
+    health.recordScan({ ok: !failed || Boolean(matched), latencyMs, reason: firstError?.reason || failed?.outcome.reason || null });
+
+    if (matched) {
+      // The WHOLE ORIGINAL upload goes through match handling (sealed as evidence), whichever part matched.
       try {
-        await onMatch({ bytes, mime, mediaClass, uploaderUserId, context, matches: outcome.matches });
+        await onMatch({ bytes, mime, mediaClass, uploaderUserId,
+          context: matched.item.part ? { ...context, part: matched.item.part } : context, matches: matched.outcome.matches });
       } catch {
         log.error({ context: "knownContent.admission" }, "Known-content match handler failed; upload stays blocked");
       }
       throw knownContentBlocked();
     }
-    if (outcome.status !== MATCH_STATUS.NO_MATCH) {
-      log.warn({ context: "knownContent.admission", reason: firstError?.reason || outcome.reason, providers: results.map((r) => r.provider) },
+    if (failed) {
+      log.warn({ context: "knownContent.admission", reason: firstError?.reason || failed.outcome.reason, providers: failed.results.map((r) => r.provider), parts: items.length - 1 },
         "Known-content check failed; upload held");
       throw knownContentHeld();
     }
-    return { scanned: true, providers: results.map((r) => r.provider), latencyMs };
+    return { scanned: true, providers: registry.enabled.map((m) => m.id), parts: items.filter((i) => i.part).length, latencyMs };
   }
 
   function healthSnapshot() {
@@ -167,7 +226,7 @@ export function __setKnownContentStageForTests(replacement) {
 /** A stage that clears every upload, for tests of OTHER behaviour (never used by production code). */
 export function __passThroughKnownContentStageForTests() {
   return Object.freeze({
-    admit: async ({ mediaClass } = {}) => ({ scanned: SCANNED_CLASSES.has(String(mediaClass || "")), providers: ["test-pass-through"], latencyMs: 0 }),
+    admit: async ({ mime } = {}) => ({ scanned: ["direct", "video", "pdf", "audio"].includes(scanPlanFor(mime)), providers: ["test-pass-through"], latencyMs: 0 }),
     healthSnapshot: () => ({ state: "test" }),
   });
 }

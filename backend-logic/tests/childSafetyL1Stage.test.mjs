@@ -207,13 +207,13 @@ test("stage outcomes: no_match continues, error holds, match runs match handling
   await assert.rejects(stage.admit({ bytes: png, mime: "image/png", mediaClass: "image", uploaderUserId: 7 }), isBlocked, "a failing handler still blocks");
 });
 
-test("stage scope: images, animated images and videos are scanned; audio, PDF and text are not sent", async () => {
+test("stage scope: images and animated images as uploaded; a video as uploaded plus its covers; text is not sent (CS-1: PDF and audio are scanned as parts, tests/childSafetyCs1Parts.test.mjs)", async () => {
+  const { mp4Plain } = await import("./helpers/benignMediaFiles.mjs");
   const { stage, calls } = stageWith();
-  for (const mediaClass of ["image", "animated_image", "video"]) await stage.admit({ bytes: png, mime: mediaClass === "video" ? "video/mp4" : "image/png", mediaClass, uploaderUserId: 7 });
+  for (const mediaClass of ["image", "animated_image"]) await stage.admit({ bytes: png, mime: "image/png", mediaClass, uploaderUserId: 7 });
+  await stage.admit({ bytes: await mp4Plain(), mime: "video/mp4", mediaClass: "video", uploaderUserId: 7 });
   assert.equal(calls.length, 3); assert.equal(calls[2].init.headers["Content-Type"], "video/mp4");
-  for (const mediaClass of ["audio", "pdf", "text", "document"]) {
-    assert.deepEqual(await stage.admit({ bytes: png, mime: "application/pdf", mediaClass, uploaderUserId: 7 }), { scanned: false, reason: "class_not_scanned" });
-  }
+  assert.deepEqual(await stage.admit({ bytes: Buffer.from("[sweep-test] notes"), mime: "text/plain", mediaClass: "text", uploaderUserId: 7 }), { scanned: false, reason: "no_image_content" });
   assert.equal(calls.length, 3);
 });
 

@@ -5,15 +5,24 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-fix` (exec `server-mvvkwtyj-2zgv7`, the first r3 turn). It closes Round 2 (`phase3-round2.md` §50):
-  - **#1392 re-checked:** `34f267ff` (§49) is complete for its class. One more read of that class was fixed: the portal's open-notice list (a 200-row prefix) now lists every open notice; the all view says `truncated`.
-  - **#238:** `readEvents` pages on an opaque keyset cursor over (created_at, id). Contract shape unchanged; version stays `.5`; `fixedWithoutVersionChange` in the contract.
-  - **Published as ONE server-source:** the Round 2 carry, a delta from `69f930c6` (cumulative from `ef6d8c8a`; the last full iMac pass was `eeb15315` #1311).
-  - **Android:** its cumulative request at `be9a22ce` has the same 8 hashes, already folded.
-  - **Earlier:** #1394 `34f267ff` (r2, unreviewed; its content is in this source); #1390 `69f930c6` (iMac changes-required #1392); #1385 `cd266dfe`; #1376 `bc7626fe`; #1369 `ef6d8c8a`.
-  - **Round 2 server scope is COMPLETE on source.** What remains is grant-time or owner work (§2 below) and review answers.
+- **Current task:** `server-owner-input` (exec `server-mvvkwz8l-ppctb`), the r3 child-safety build. **CS-1 chunk 1 is done** (`phase3-round3.md` §1), published as server-work on top of the Round 2 carry `1bc24f8a` (#1401, which awaits the iMac's review).
+  - **The explicit scan list:** `mediaArch/knownContent/parts/scanPlan.js`.
+  - **The isolated parts worker:** `partsWorker.mjs`, run by `extractParts.js`, with time, RSS, output and input limits.
+  - **PDF:** PDFium WASM (`@hyzyla/pdfium` 3.0.0). Drawn, form, annotation and thumbnail images plus every page rendered. Undrawn image streams are found by `pdfImageStreams.mjs` and decoded or refused. Embedded files are refused.
+  - **Audio:** `music-metadata` 12.3.2 reads the artwork; GEOB is refused.
+  - **Video:** cover pictures come from Rora's own box walks (`containerImages.mjs`); stray still-image boxes and non-image attachments are refused.
+  - **Text:** `data:image` is refused.
+  - **Matches:** any part match sends the WHOLE original upload to match handling.
+  - **New typed refusal:** `file_too_large_to_check` (400, "This file is too large to check."). Contract: `contracts/cs1-scan-contract.json` (`cs1-scan-2026-10-30.1`).
+  - **Bindings refreshed (4):** `package.json`, `package-lock.json` (`881f954b…`), `attachmentService.js`, `verseResourceService.js`.
+  - **Earlier r3:** #1401 server-source `1bc24f8a` (Round 2 carry).
 - **What happens next (r3 order, brief Part 5 coordinator note):**
-  - **The owner's r3 `server-input` starts the CS build,** then the fix-continue chain on server-work.
+  - **NEXT (`server-fix-continue`): CS-1 chunk 2 = L2 (Vision) on the parts** (`phase3-round3.md` §1.5).
+    - Store the scanned part JPEGs as private derived objects after L1 clears, and list them in the admission.
+    - The worker screens them; a migration makes a PDF, audio or video releasable when all its parts clear, and blocked when one is positive.
+    - Then the verdict cache (CS-6 item 3).
+    - **UNRESOLVED:** the Discord connector avatar is hotlinked from `cdn.discordapp.com` (never fetched or stored by Rora). Options: (a) keep, (b) import it through admission (recommended), (c) stop showing it. This is a coordinator or owner decision.
+  - **The owner's r3 `server-input` started the CS build** (#1397); the chain continues on server-work.
     - **CS-1 / PS-SAFE-API-906 (P0) first:** scan PDFs (embedded images and rendered pages), audio artwork and video cover art through L1 and L2, with an explicit scannable type list.
       - Libraries must have a permissive licence (no AGPL).
       - Render untrusted PDFs isolated (a worker or process) with time, memory, page and image limits; propose the limits.
@@ -182,6 +191,11 @@ All of these are owner-granted direct-session steps. Never run them from a relay
 - **Each login is audited and counts toward the 5-per-15-minute lockout:** don't loop it.
 
 ## 5. What not to redo
+
+- **r3 CS-1 chunk 1 (30 Oct):** done.
+  - Tests: `childSafetyCs1Parts` 17/17; the child-safety vitest files 61/61; whole vitest 242 files 3581/3581; node:test upload suites 28/28.
+  - Smoke script for the worker: `/tmp/smoke-parts.mjs`. The benign files live in `tests/helpers/benignMediaFiles.mjs`.
+  - There is no ffmpeg on rora-Server: test media are hand-built.
 
 - **§50 (30 Oct, r3 carry):** done.
   - Tests: `parentLinkEventsCursor` 4/4 (all 4 fail on the old code); `parentLinks.pgproof` 19/19; `takedownRequests` 18/18; `takedownRequests.pgproof` 14/14; whole vitest 241 files 3564/3564; `privPortalMount` node:test 10/10.

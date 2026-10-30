@@ -149,6 +149,9 @@ export function createChannelHubAttachmentService({
         if (error?.knownContent === "blocked") {
           throw new AttachmentInspectionError("CHANNEL_HUB_ATTACHMENT_CONTENT_MISMATCH", "Attachment content does not match its declared type");
         }
+        // CS-1 (PS-SAFE-API-906): a file the pipeline can't check (over a limit,
+        // carrying an embedded file, unparseable) is a permanent refusal.
+        if (error?.knownContent === "refused") throw new ChannelHubAttachmentError(error.code, error.status || 400, error.message);
         throw new ChannelHubAttachmentError("CHANNEL_HUB_ATTACHMENT_TEMPORARY_FAILURE", 503, "Attachment service temporarily unavailable", { retryable: true });
       }
       try { await prepareMessageAttachmentBytes(file,{surface:'channelHub'}); inspected=inspectAttachmentBytes({buffer:file.buffer,claimedMimeType:file.mimetype,displayName:file.originalname}); } catch(error) { throw new ChannelHubAttachmentError(error.code||"INVALID_ATTACHMENT",error.status||400,error.message); }

@@ -1888,6 +1888,9 @@ export async function createResource(ctxInput, rawPayload = {}, file = null, db 
           503
         );
       }
+      // CS-1 (PS-SAFE-API-906): a file the pipeline can't check (over a scanning
+      // limit, carrying an embedded file, unparseable) is a permanent, typed refusal.
+      if (err?.knownContent === "refused" && Number(err.status) === 400) return fail(err.code, err.message, 400);
       logger.error({ err, verseId: loaded.verseId, context: "createResource.upload" }, "resource upload failed");
       return fail("UPLOAD_FAILED", "could not store the uploaded file", 502);
     }

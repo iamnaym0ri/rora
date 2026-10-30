@@ -48,7 +48,11 @@ export const KNOWN_CONTENT_ENV = Object.freeze({
   ALERT_EMAIL: "RORA_CHILD_SAFETY_ALERT_EMAIL",
 });
 
-/** Media classes sent to known-content matchers (Shield accepts image/* and video/*). */
+/**
+ * Media classes a matcher accepts AS UPLOADED (Shield accepts image/* and
+ * video/*). Since CS-1 every other scannable type reaches the matchers as
+ * extracted images (parts/scanPlan.js decides which types exist).
+ */
 export const SCANNED_CLASSES = Object.freeze(new Set(["image", "animated_image", "video"]));
 
 export class KnownContentContractError extends Error {

@@ -1,0 +1,32 @@
+{
+  "version": "cs1-scan-2026-10-30.1",
+  "register": "PS-SAFE-API-906 (CS-1, P0)",
+  "scope": "Every upload route that stages bytes: Main posts, Main DMs, Look Into, Verse DM and chat, Channel Hub attachments, Verse resources, profile and Verse slot images, group avatars, operator imports. No route, field or success shape changes. The surfaces' allowed types (shared/mediaClasses.js SURFACE_MIME) are unchanged: PDFs are accepted on Verse resources and Channel Hub only, and audio on no surface today.",
+  "scanList": {
+    "rule": "A type is admitted only if it is on this list. Anything else is refused before any scan: 400 unsupported_media_type, \"This file type can't be sent.\"",
+    "types": {
+      "image/jpeg, image/png, image/webp, image/gif": "the file as uploaded",
+      "video/mp4, video/quicktime, video/webm": "the file (its frames) plus every still picture the container carries",
+      "application/pdf": "every embedded image (drawn, in forms, in annotations, page thumbnails, never drawn) plus every page rendered",
+      "audio/mpeg, audio/wav, audio/ogg": "every embedded picture (the sound is not scanned)",
+      "text/plain, text/markdown, text/csv, application/json": "no picture; a data:image URI inside is refused"
+    }
+  },
+  "answers": {
+    "cleared": "unchanged: the upload continues (an L2 nudity hold, where the surface has one, is unchanged)",
+    "400 file_too_large_to_check": { "message": "This file is too large to check.", "definite": true, "when": "a PDF over 20 MB, over 30 pages, over 200 image streams or 300 drawn images, an image over 40 megapixels, over 120 distinct images, or a check that runs past its time or memory limit. Show the message; the same file will be refused again." },
+    "400 unsupported_media_type": { "message": "This file type can't be sent.", "definite": true, "when": "off the scan list; a PDF carrying an embedded file or an image this pipeline can't decode; audio with an ID3 encapsulated object; a video storing still images outside its cover art; a WebM attachment that isn't an image; text embedding a data:image" },
+    "400 invalid_media_bytes": { "message": "This file could not be safely processed. Use a supported image or attachment.", "definite": true, "when": "unchanged meaning (the bytes are not what they claim, or a known-content match: the two are deliberately the same answer). Also: a PDF that is corrupt or password-protected, or a container that can't be parsed." },
+    "503 media_upload_transient": { "Retry-After": "3", "when": "unchanged meaning (the check is not ready, a provider failed on any part, or the scanning worker is busy or can't start): retry the same upload id" }
+  },
+  "surfaces": {
+    "Channel Hub POST stage": "the refusals keep their media codes (file_too_large_to_check, unsupported_media_type, invalid_media_bytes) at 400; they are no longer a retryable 503",
+    "Verse resource create": "the three refusals answer 400 with their media code; other upload failures still answer 502 UPLOAD_FAILED as before"
+  },
+  "forAndroid": [
+    "Add file_too_large_to_check to the definite media refusals: show \"This file is too large to check.\" in place, keep the draft text, don't retry.",
+    "On the Channel Hub attachment stage, a 400 with unsupported_media_type, invalid_media_bytes or file_too_large_to_check is definite (it was a 503 for a file the scanner refused).",
+    "Nothing changes for images and videos that pass."
+  ],
+  "imac": "no native change."
+}
