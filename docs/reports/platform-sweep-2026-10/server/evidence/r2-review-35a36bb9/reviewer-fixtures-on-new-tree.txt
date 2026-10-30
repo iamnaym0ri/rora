@@ -1,0 +1,39 @@
+Every iMac reviewer fixture from b1546f84 (review of 7d5d944b) and 62b9597a (review of 35a36bb9), copied unchanged into backend-logic/tests/, run on this tree, then removed. Fixture-only: no provider, account or production.
+
+== imac-b1546f84-reviewerAgeRaces (node, docker postgres:17)
+FAIL reviewer: a routine report overwrites a concurrent successful Play revocation (revision is unchanged by the importer)
+     BUG: successfully imported revoked consent was erased
+FAIL reviewer: if the import's hold fails, the same race erases revoked consent and leaves unrestricted access
+     BUG: restriction lost after routine report
+0 passed, 2 failed
+
+== imac-62b9597a-reviewerAgeRaces (node, docker postgres:17)
+PASS reviewer: routine report preserves concurrent successful Play revocation
+PASS reviewer: failed importer hold is recovered by racing routine report
+2 passed, 0 failed
+
+== imac-b1546f84-reviewerPushRace (node --test)
+ℹ pass 0
+ℹ fail 1
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+(harness-level since 35a36bb9: its zone writes name no generation; the equivalent sequence with generations passes in pushDispatch '903 review D (reviewer sequence)')
+
+== imac-62b9597a-reviewerPushRenewal (node --test)
+ℹ pass 0
+ℹ fail 1
+  TypeError: Cannot read properties of null (reading 'last_seen_at')
+(behavioural: the older renewal is now fenced out by the database write and returns null, so the fixture's 'older.last_seen_at < newer' precondition cannot be reached; the defect does not reproduce. Same sequence asserted as fixed: pushDispatch '903 D ordering 1' and the PostgREST pgproof overlap step)
+
+== imac-b1546f84-reviewerSignupRecovery (vitest)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected "vi.fn()" to be called with arguments: [ 503 ]
+(harness-level since 35a36bb9: its double models only save_user; adapted sequence passes in signupAgeHoldLegalRecovery.test.mjs 2/2)
+
+== imac-62b9597a-reviewerUploadStatus (vitest)
+   × 717: failed removal leaves bytes and cleanup stage, but status asserts absent 12ms
+   × 717: discarded retry_required receipt omits resource needed by documented retry 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected { ok: true, state: 'expired', …(1) } to deeply equal { ok: true, state: 'absent' }
+AssertionError: expected { Object (resourceId) } to be undefined
+      Tests  2 failed (2)
+(behavioural: both BUG assertions now fail: the failed-cleanup stage reads expired/pending, not absent; the discarded receipt carries media.resourceId)

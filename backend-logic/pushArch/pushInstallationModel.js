@@ -57,8 +57,13 @@ export function sealToken({ installationId, token }) {
  * millisecond still get distinct generations.
  */
 let lastRegistrationStampMicros = 0n;
-export function registrationStamp(nowMs = Date.now()) {
+export function registrationStamp(nowMs = Date.now(), after = null) {
   let micros = BigInt(nowMs) * 1000n;
+  // Strictly after the generation the writer read (the iMac's review of
+  // 35a36bb9, D), so another process's clock never makes a fresh registration
+  // look older than the row it renews.
+  const floor = after == null ? NaN : stampMicros(after);
+  if (Number.isFinite(floor) && micros <= BigInt(floor)) micros = BigInt(floor) + 1n;
   if (micros <= lastRegistrationStampMicros) micros = lastRegistrationStampMicros + 1n;
   lastRegistrationStampMicros = micros;
   const seconds = new Date(Number(micros / 1000000n) * 1000).toISOString().slice(0, 19);
@@ -161,7 +166,7 @@ export async function createAttachedInstallation({
  * the binding it decided about is the one it moves.
  */
 export async function attachAccount({ installation, userId, token = null, sessionRef = null, from = null, unconfirmed = false }, db = supabase) {
-  const now = registrationStamp();
+  const now = registrationStamp(Date.now(), installation.last_seen_at);
   const patch = {
     user_id: userId,
     attached_at: now,
@@ -187,7 +192,9 @@ export async function attachAccount({ installation, userId, token = null, sessio
     let query = db
       .from("push_installations").update(values)
       .eq("installation_id", installation.installation_id)
-      .eq("attachment_revision", installation.attachment_revision);
+      .eq("attachment_revision", installation.attachment_revision)
+      // Generation fence (903): a registration never moves last_seen_at back.
+      .lt("last_seen_at", now);
     if (from) {
       query = query.eq("user_id", from.userId).is("disabled_at", null);
       // Undefined: the row was read without the column (an older schema);
@@ -209,7 +216,7 @@ export async function attachAccount({ installation, userId, token = null, sessio
  * The revision is untouched, so queued work for this installation survives.
  */
 export async function replaceToken({ installation, token, sessionRef = null, unconfirmed = false }, db = supabase) {
-  const now = registrationStamp();
+  const now = registrationStamp(Date.now(), installation.last_seen_at);
   const { data, error } = await withSessionRef({
     token_hash: hashToken(token),
     token_sealed: sealToken({ installationId: installation.installation_id, token }),
@@ -221,7 +228,8 @@ export async function replaceToken({ installation, token, sessionRef = null, unc
     ...(unconfirmed ? { binding_confirmed_at: null } : {}),
   }, sessionRef, (values) => scopedToRead(db
     .from("push_installations").update(values)
-    .eq("installation_id", installation.installation_id), {
+    .eq("installation_id", installation.installation_id)
+    .lt("last_seen_at", now), {
     expectedRevision: installation.attachment_revision,
     // The label as read, too: a rotation written late must not re-label a
     // binding a newer sign-in has since written.
@@ -347,16 +355,20 @@ export async function setDevicePreference({ installationId, userId, notification
  * that stops eventually stops being notified.
  */
 export async function touchAttachment({
-  installationId, userId, sessionRef = null, unconfirmed = false, expectedRevision = undefined, expectedLabel = undefined,
+  installationId, userId, sessionRef = null, unconfirmed = false, expectedRevision = undefined, expectedLabel = undefined, expectedSeen = null,
 }, db = supabase) {
+  const stamp = registrationStamp(Date.now(), expectedSeen);
   const { data, error } = await withSessionRef({
-    last_seen_at: registrationStamp(),
+    last_seen_at: stamp,
     expires_at: attachmentExpiry(),
     ...(unconfirmed ? { binding_confirmed_at: null } : {}),
   }, sessionRef, (values) => scopedToRead(db
     .from("push_installations").update(values)
     .eq("installation_id", installationId)
-    .eq("user_id", userId), { expectedRevision, expectedLabel })
+    .eq("user_id", userId)
+    // Generation fence (903): an older renewal that completes after a newer
+    // registration matches nothing instead of putting its generation back.
+    .lt("last_seen_at", stamp), { expectedRevision, expectedLabel })
     .select(SAFE_COLUMNS).maybeSingle());
   if (error) throw error;
   return data || null;

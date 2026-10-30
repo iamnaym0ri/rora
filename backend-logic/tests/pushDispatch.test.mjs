@@ -562,3 +562,140 @@ test("903 review D (reviewer sequence): the older registration's delayed write m
   assert.deepEqual(await sendOne(delivery(), h.deps), { outcome: "suppressed", reason: "minor_quiet_hours" });
   assert.equal(h.calls.sent.length, 0);
 });
+
+// ─── PS-AGE-API-903, the iMac's review of 35a36bb9 (D): every ordering of a
+// zone write against registration create, renew, replace, attach and logout,
+// under ONE rule: each registration write sets a fresh generation strictly
+// above the one it read, and the database write itself is fenced on
+// last_seen_at < that generation (it can never move back); a zone write
+// applies only while the row still carries its own generation; dispatch trusts
+// a zone only while its stamp is the current generation. Real model over
+// memoryTables; delays are injected at the database boundary; the provider is
+// a recorder. ───────────────────────────────────────────────────────────────
+import * as realModel from "../pushArch/pushInstallationModel.js";
+import { attachInstallation } from "../pushArch/pushRegistrationService.js";
+const G0 = "2026-09-23T10:00:00.000000Z";
+const binding = (over = {}) => installation({ session_ref: null, last_seen_at: G0, time_zone: null, time_zone_reported_at: null, binding_confirmed_at: "2026-09-23T09:00:00Z", ...over });
+const zone = (db, generation, timeZone) => realModel.recordInstallationTimeZone({ installationId: INSTALLATION, userId: 11, timeZone, generation }, db);
+const renewArgs = { installationId: INSTALLATION, userId: 11, expectedRevision: 4, expectedLabel: null };
+/** A client whose next update on push_installations runs `during()` after the writer allocated its generation and before the write lands. */
+function pausedUpdate(mem, during) {
+  let fired = false;
+  return { from(name) {
+    const q = mem.client.from(name);
+    if (name !== "push_installations") return q;
+    const update = q.update.bind(q);
+    q.update = (patch) => { const u = update(patch); const finish = u.maybeSingle.bind(u);
+      u.maybeSingle = async () => { if (!fired) { fired = true; await during(); } return finish(); }; return u; };
+    return q;
+  } };
+}
+async function dispatchAs(row, ageStatus = { minorMode: true }) {
+  const h = harness({ ageStatus, installationRow: row });
+  return { outcome: await sendOne(delivery(), h.deps), sent: h.calls.sent.length };
+}
+
+test("903 D ordering 1 (the reviewer's): an older renewal that allocated first and lands after a newer renewal + zone matches nothing; LA stands", async () => {
+  const mem = createMemoryTables({ push_installations: [binding()] });
+  let newer;
+  const older = await realModel.touchAttachment({ ...renewArgs, expectedSeen: G0 }, pausedUpdate(mem, async () => {
+    newer = String((await realModel.touchAttachment({ ...renewArgs, expectedSeen: G0 }, mem.client)).last_seen_at);
+    assert.equal((await zone(mem.client, newer, "America/Los_Angeles")).recorded, true);
+  }));
+  assert.equal(older, null, "the older renewal is fenced out");
+  const row = mem.tables.push_installations[0];
+  assert.equal(row.last_seen_at, newer, "the generation never moved back");
+  assert.equal(currentInstallationTimeZone(row), "America/Los_Angeles");
+  assert.deepEqual(await dispatchAs(row), { outcome: { outcome: "suppressed", reason: "minor_quiet_hours" }, sent: 0 });
+});
+
+test("903 D ordering 2: the same overlap with the newer zone write FAILING leaves the zone unknown (quiet), never the older one", async () => {
+  const mem = createMemoryTables({ push_installations: [binding({ time_zone: "Asia/Tokyo", time_zone_reported_at: G0 })] });
+  const older = await realModel.touchAttachment({ ...renewArgs, expectedSeen: G0 }, pausedUpdate(mem, async () => {
+    await realModel.touchAttachment({ ...renewArgs, expectedSeen: G0 }, mem.client); // its zone write then fails: nothing recorded
+  }));
+  assert.equal(older, null);
+  const row = mem.tables.push_installations[0];
+  assert.equal(currentInstallationTimeZone(row), null, "the Tokyo zone belongs to G0, which is no longer current");
+  assert.deepEqual(await dispatchAs(row), { outcome: { outcome: "suppressed", reason: "minor_quiet_hours" }, sent: 0 });
+  assert.equal((await dispatchAs(row, { minorMode: false })).outcome.outcome, "accepted", "an adult is unaffected");
+});
+
+test("903 D ordering 3: replace token — an older rotation landing after a newer renewal changes nothing (neither generation nor token)", async () => {
+  // sealToken needs a protected-data key: a synthetic fixture key for this test only.
+  const saved = { a: process.env.RORA_DATA_KEY_ACTIVE, k: process.env.RORA_DATA_KEY_T1 };
+  process.env.RORA_DATA_KEY_ACTIVE = "t1"; process.env.RORA_DATA_KEY_T1 = Buffer.alloc(32, 7).toString("base64");
+  try {
+    const mem = createMemoryTables({ push_installations: [binding({ token_hash: "h:old" })] });
+    const read = { ...mem.tables.push_installations[0] };
+    let renewedAt;
+    const older = await realModel.replaceToken({ installation: read, token: "x".repeat(150) }, pausedUpdate(mem, async () => {
+      renewedAt = String((await realModel.touchAttachment({ ...renewArgs, expectedSeen: G0 }, mem.client)).last_seen_at);
+    }));
+    const row = mem.tables.push_installations[0];
+    assert.equal(older, null, "the older rotation is fenced out");
+    assert.equal(row.token_hash, "h:old", "the token did not regress");
+    assert.equal(row.last_seen_at, renewedAt, "the generation did not regress");
+  } finally {
+    if (saved.a === undefined) delete process.env.RORA_DATA_KEY_ACTIVE; else process.env.RORA_DATA_KEY_ACTIVE = saved.a;
+    if (saved.k === undefined) delete process.env.RORA_DATA_KEY_T1; else process.env.RORA_DATA_KEY_T1 = saved.k;
+  }
+});
+
+test("903 D ordering 4: attach/transfer — a write that allocated before a newer renewal landed is fenced out", async () => {
+  const mem = createMemoryTables({ push_installations: [binding()] });
+  const read = { ...mem.tables.push_installations[0] };
+  const older = await realModel.attachAccount({ installation: read, userId: 22, from: { userId: 11, sessionRef: null } }, pausedUpdate(mem, async () => {
+    await realModel.touchAttachment({ ...renewArgs, expectedSeen: G0 }, mem.client);
+  }));
+  assert.equal(older, null, "decided again from a fresh read by the service (conflict)");
+  assert.equal(Number(mem.tables.push_installations[0].user_id), 11);
+});
+
+test("903 D ordering 5: logout — a zone write delayed past a detach matches nothing; a later registration needs its own zone", async () => {
+  const mem = createMemoryTables({ push_installations: [binding()] });
+  const a = await realModel.touchAttachment({ ...renewArgs, expectedSeen: G0 }, mem.client);
+  assert.ok(await realModel.detachAccount({ installationId: INSTALLATION, expectedRevision: 4, reason: "logout" }, mem.client));
+  assert.equal((await zone(mem.client, a.last_seen_at, "Asia/Tokyo")).recorded, false, "a detached row takes no zone");
+  assert.equal(mem.tables.push_installations[0].time_zone, null);
+});
+
+test("903 D ordering 6: create, then renew — the create's zone is current only until the renewal; the renewal's own zone restores it", async () => {
+  const mem = createMemoryTables({ push_installations: [binding()] });
+  // Generations are copied as strings: the in-memory double returns its stored row object.
+  const g1 = String((await realModel.touchAttachment({ ...renewArgs, expectedSeen: G0 }, mem.client)).last_seen_at);
+  assert.equal((await zone(mem.client, g1, "Asia/Tokyo")).recorded, true);
+  assert.equal(currentInstallationTimeZone(mem.tables.push_installations[0]), "Asia/Tokyo");
+  const g2 = String((await realModel.touchAttachment({ ...renewArgs, expectedSeen: g1 }, mem.client)).last_seen_at);
+  assert.equal(currentInstallationTimeZone(mem.tables.push_installations[0]), null, "unknown until the renewal records its own");
+  assert.equal((await zone(mem.client, g1, "Asia/Tokyo")).recorded, false, "the old generation's late write matches nothing");
+  assert.equal((await zone(mem.client, g2, "America/Los_Angeles")).recorded, true);
+  assert.equal(currentInstallationTimeZone(mem.tables.push_installations[0]), "America/Los_Angeles");
+});
+
+test("903 D: a fresh generation is strictly above the one read, even when this process's clock is behind it", () => {
+  const ahead = "2099-01-01T00:00:00.000001Z";
+  assert.ok(realModel.stampMicros(realModel.registrationStamp(Date.parse("2026-01-01T00:00:00Z"), ahead)) > realModel.stampMicros(ahead));
+});
+
+test("903 D (service): the REAL attachInstallation answers a superseded same-binding renewal 200 WITHOUT a generation, so no zone is recorded", async () => {
+  const mem = createMemoryTables({ push_installations: [binding({ token_hash: "h:" + "z".repeat(150), platform: "android", provider: "fcm" })] });
+  const bound = (db) => ({ ...realModel, hashToken: (t) => `h:${t}`, isPushStoreMissing: () => false,
+    findByInstallationId: (id) => realModel.findByInstallationId(id, db), findLiveByTokenHash: (a) => realModel.findLiveByTokenHash(a, db),
+    touchAttachment: (a) => realModel.touchAttachment(a, db), replaceToken: (a) => realModel.replaceToken(a, db),
+    attachAccount: (a) => realModel.attachAccount(a, db), createAttachedInstallation: (a) => realModel.createAttachedInstallation(a, db),
+    confirmBinding: (a) => realModel.confirmBinding(a, db), detachAccount: (a) => realModel.detachAccount(a, db) });
+  const deps = (db) => ({ installationModel: bound(db), now: () => Date.now(),
+    providerStatus: () => ({ enabled: true, environment: "development", fcm: { ready: true, appNamespace: "com.rorasocial.trial", projectId: "p" }, apns: { ready: true, appNamespace: "com.rorasocial.trial", topic: "t" } }) });
+  const args = { userId: 11, platform: "android", token: "z".repeat(150), installationId: INSTALLATION };
+  let newer;
+  const older = await attachInstallation(args, deps(pausedUpdate(mem, async () => {
+    newer = await attachInstallation(args, deps(mem.client));
+    assert.equal((await zone(mem.client, newer.registrationGeneration, "America/Los_Angeles")).recorded, true);
+  })));
+  assert.equal(newer.status, 200);
+  assert.ok(newer.registrationGeneration, "the newer registration has its generation");
+  assert.equal(older.status, 200, "the superseded renewal still answers (the binding is live)");
+  assert.equal(older.registrationGeneration, undefined, "no generation: registerInstallation records no zone (timeZoneRecorded false)");
+  assert.equal(currentInstallationTimeZone(mem.tables.push_installations[0]), "America/Los_Angeles");
+});

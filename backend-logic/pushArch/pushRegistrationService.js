@@ -40,6 +40,7 @@ import * as settingsModelDefault from "../roraArch/models/settingsModel.js";
 import { validatePatch } from "../roraArch/contracts/mainSettingsSchema.js";
 import { resolveTapDestination } from "./pushContract.js";
 import * as installationModelDefault from "./pushInstallationModel.js";
+import { stampMicros } from "./pushInstallationModel.js";
 import * as deliveryModelDefault from "./pushDeliveryModel.js";
 import { attachmentTag } from "./pushIdentity.js";
 import { pushProviderStatus } from "./providers/providerConfig.js";
@@ -271,6 +272,8 @@ export async function attachInstallation({
         return withGeneration(await negotiateProtocol({ status: outcome.status, installation: outcome.written, userId, capabilities }, deps), outcome.written);
       }
       if (outcome.renewed) return withGeneration(await negotiateProtocol({ status: 200, installation: outcome.renewed, userId, capabilities }, deps), outcome.renewed);
+      // No generation: a superseded renewal records no zone (timeZoneRecorded false).
+      if (outcome.superseded) return await negotiateProtocol({ status: 200, installation: outcome.superseded, userId, capabilities }, deps);
       if (outcome.conflict && attempt < 2) continue;
       return { status: 409, body: { code: "registration_conflict", message: "Registration changed while updating; register again." } };
     }
@@ -281,6 +284,16 @@ export async function attachInstallation({
     logger.error({ err: error, code: error?.code || error?.name || null, context: "push.register", userId }, "Push registration failed");
     return { status: 500, body: { code: "push_registration_failed" } };
   }
+}
+
+/** The binding as read is still this account's, under the same revision and session, and was refreshed since the read. */
+function supersededBy(current, read, userId) {
+  return Boolean(current && read)
+    && Number(current.user_id) === Number(userId)
+    && String(current.attachment_revision) === String(read.attachment_revision)
+    && (current.session_ref ?? null) === (read.session_ref ?? null)
+    && !current.disabled_at
+    && stampMicros(current.last_seen_at) > stampMicros(read.last_seen_at);
 }
 
 /**
@@ -507,9 +520,18 @@ async function bindOnce({ userId, platform, token, installationId, provider, con
         // sign-out and a newer sign-in rewrote it matches nothing (decided
         // again), instead of putting this session's label back on it.
         expectedRevision: installation.attachment_revision, expectedLabel: installation.session_ref,
+        expectedSeen: installation.last_seen_at,
       })
       : await installationModel.replaceToken({ installation, token, sessionRef, unconfirmed: relabels });
-    if (!renewed) return { conflict: true };
+    if (!renewed) {
+      // PS-AGE-API-903 (the iMac's review of 35a36bb9, D): a newer registration
+      // of this same binding (same account, revision and session) committed
+      // after this one read it. This renewal is superseded: it writes nothing
+      // and records no zone; the newer registration's state stands.
+      const current = await installationModel.findByInstallationId(installation.installation_id);
+      if (supersededBy(current, installation, userId)) return { superseded: current };
+      return { conflict: true };
+    }
     return relabels || unconfirmed ? { status: 200, written: renewed } : { renewed };
   }
 

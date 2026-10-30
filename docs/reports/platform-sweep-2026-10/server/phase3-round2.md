@@ -1215,3 +1215,54 @@ Published as **server-work** (task `server-fix-continue`, exec `server-mvu8gmst-
 - 025 (the dependency round needs package installs: `check_go`);
 - 034, 048, 055/021 and 036;
 - the 011 lists and hold path.
+
+## 24. Review fixes for the iMac's #1258 (changes-required on `35a36bb9`): 903 request D, 717 request U
+
+Published as **server-source** (task `server-address-review`, exec `server-mvu8hsib-ea42d`). The delta from `35a36bb9` also carries server-work §19–§23 (`c68a7c29`, `1b9ad148`, `454708c5`, `d9032bc2`, `3c49ebf5`) and the release-1 receipt `d87aef96`, none of which the iMac has reviewed yet. **Accepted and carried:**
+- 031 A and C;
+- #1209 B;
+- the 903 delayed-zone subset;
+- 902;
+- the 717 authority;
+- the 011, 901, 905 and 057 shape limits.
+
+**No migration changed.** Coordinator loop control (#1258): fix the class, list every ordering, run every reviewer fixture (§24.3).
+
+### 24.1 D (PS-AGE-API-903): one generation rule for every registration write
+
+| Part | What |
+|---|---|
+| Defect (iMac `reviewerPushRenewal`) | `touchAttachment` allocated its generation before its update and fenced only on account, revision and label. A same-session renewal that allocated first but landed after a newer renewal put its older generation back, and its delayed zone then matched. |
+| Rule | Every registration write (create, renew `touchAttachment`, replace token, attach/transfer):<br>- gets a fresh generation **strictly above the `last_seen_at` it read** (`registrationStamp(now, after)`, microsecond, monotonic in the process, never below the row even if this process's clock is behind);<br>- is **fenced in the database write itself**: `.lt("last_seen_at", generation)`. No caller can move a row's generation back, whatever it passes.<br>A zone write applies only while the row still carries its own generation (§18). Dispatch trusts a zone only while its stamp is the current generation. |
+| Superseded renewal | When a same-binding renewal or rotation is fenced out, the service re-reads the row. Still this account's, same revision, same session label, refreshed since the read: the renewal is **superseded**. It answers 200, writes nothing, and carries **no generation**, so no zone is recorded and `timeZoneRecorded` is false. Anything else (a transfer, a relabel, a detach) remains `conflict` and is decided again from a fresh read, as before. |
+| Every ordering (A older, B newer, one installation) | 1. W_A W_B Z_A Z_B → Z_A matches nothing; B's zone stands (accepted subset).<br>2. W_A W_B, Z_B fails, Z_A → Z_A matches nothing; zone unknown, quiet (accepted subset).<br>3. A allocates, W_B Z_B, W_A lands → **W_A fenced** (superseded); B's zone stands (the reviewer's case).<br>4. Case 3 with Z_B failing → W_A fenced; zone unknown, quiet.<br>5. Replace token: A's older rotation lands after B's renewal → fenced; neither the token nor the generation regresses.<br>6. Attach/transfer allocated before B's renewal landed → fenced → conflict → decided again.<br>7. Logout (detach) between W_A and Z_A → Z_A matches nothing (`user_id` cleared); the next registration needs its own zone.<br>8. Create, Z, renew, late Z(old) → the old zone matches nothing; unknown until the renewal's own Z.<br>9. Two creates of one token → the unique index answers 23505 → decided again (unchanged). |
+
+### 24.2 U (PS-FUNC-IOS-717): truthful states and a cleanup handle
+
+| Part | What |
+|---|---|
+| Defects (iMac `reviewerUploadStatus`) | Expired, `cleanup` and `cleaned` stages answered `absent`, although expiry is not deletion: a failed removal leaves the stage in `cleanup` with its bytes, and the registry refuses reuse of those keys (`media_upload_expired`). A discarded upload answered `retry_required` without the Resource id the documented retry needs. |
+| States (`uploadStageState`, following the stage SQL) | - **absent:** only with no Resource AND no stage row (never received, or cleaned and purged 30 days later); the same uploadId may be retried.<br>- **in_flight:** reserved or stored and unexpired, or published.<br>- **expired:** `cleanupStatus` is `pending` for reserved/stored past expiry or `cleanup` (the cleanup job holds or is removing the bytes and retries on its own), or `complete` for `cleaned`. The same uploadId is refused; pick again under a new one.<br>- **Unknown stage status:** 503, never absent. |
+| Cleanup handle | `discarded` now carries `media.resourceId` (the owner's own deterministic id; the status read is owner-only). The idempotent `DELETE /verses/:id/showcase/media/:resourceId` retry works from the uploadId alone after a restart or a lost receipt. Another account cannot use it (404). |
+| The upload's own answer | An expired uploadId at `POST /verses/:id/showcase/media` is now **410 `SHOWCASE_MEDIA_UPLOAD_EXPIRED`** (definite), not a generic 502 `UPLOAD_FAILED`. |
+| Contract | `contracts/upload-status-contract.json` version `.2`: `absent` (proven), `expired`, the discarded handle, the 410. `contracts/quiet-hours-contract.json` version `.2`: the generation fence and the superseded renewal. |
+
+### 24.3 Proof
+
+| Evidence | Result |
+|---|---|
+| `node --test tests/pushDispatch.test.mjs` | **44/44**. 8 new (real model over memoryTables, delays injected at the database boundary, a recording provider):<br>- orderings 3 (the reviewer's) and 4 (newer zone failing) through dispatch: LA quiet hours suppress the minor; an adult is unaffected;<br>- replace token (a synthetic fixture key for `sealToken`), attach/transfer, logout, create/renew;<br>- the clock floor;<br>- **the REAL `attachInstallation`**: a superseded same-binding renewal answers 200 without a generation. |
+| `node --test tests/pushNotificationsV2.pgproof.mjs` (postgres:17 + PostgREST v14, the real models) | **17/17**, with a new overlap step: two REAL registrations of the same binding, the older paused after allocating. It is fenced out **through real PostgREST** (the microsecond `lt` round-trips), answers 200 with no generation, the generation never moves back, LA stands, and the minor is suppressed. |
+| `pushAccountReplacement.pgproof` and `pushLogoutRegistrationRace.pgproof` (real PostgREST, `--experimental-test-module-mocks`) | **20/20** and **19/19**: transfer, replacement and logout races are unchanged under the fence. |
+| Other push node suites | `pushRegistration`, `pushNotificationsV2.test`, `pushAccountBoundaries`, `pushRecoveryContract`, `pushCurrentEligibility`, `pushContract`: **126/126**. |
+| `npx vitest run tests/showcaseUploadStatus.test.mjs` | **12/12**, 4 new:<br>- `expired`/pending and complete for every stage state, unknown → 503;<br>- **the real cleanup worker with a failed removal** reads expired/pending, a later success reads complete, and only after the purge does it read absent;<br>- the upload's 410;<br>- **the lost receipt:** discarded/retry_required carries `media.resourceId`, the DELETE retry by that id completes, and another account is refused. |
+| **Every iMac reviewer fixture on this tree** (`evidence/r2-review-35a36bb9/reviewer-fixtures-on-new-tree.txt`) | - `b1546f84` age races: 0/2 defect assertions hold.<br>- `62b9597a` age races (protection assertions): **2/2 pass**.<br>- `62b9597a` push renewal: the older renewal is fenced and returns null, so the defect precondition cannot be reached (behavioural).<br>- `62b9597a` upload status: both defect assertions fail (expired/pending; the handle is present).<br>- `b1546f84` push race and sign-up recovery: harness-level since `35a36bb9` (old signatures, a `save_user`-only double); their adapted sequences pass. |
+| **Negative control** (the new tests on `3c49ebf5`) | The 6 new 903 tests and the 5 upload tests fail there. Orderings 7 and 8 (logout, sequential renew) pass on the base too: they were already safe. |
+| Whole vitest suite | **3263 pass**, the same 7 inherited failures. |
+
+**Bindings:** refreshed `verseResourceService.js`. android's latest request (`32f7c44b`, `round2-app-update`) was already applied in §23, and android has no newer commit. Combined view (this backend + android `32f7c44b`): **349/349**. `activationAllowed=false`.
+
+### 24.4 For the clients
+
+- **Showcase upload recovery:** handle `expired` (new uploadId; never retry the same one) and the 410 `SHOWCASE_MEDIA_UPLOAD_EXPIRED`. For `discarded`/`retry_required`, retry `DELETE` with `media.resourceId` from the status.
+- **Push registration:** `timeZoneRecorded` may be false when a newer registration of the same device superseded this one. Re-registering at the next launch is enough.

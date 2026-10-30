@@ -24,7 +24,7 @@ vi.mock("../shared/db.js", () => ({
 }));
 
 const service = await import("../verseArch/resources/verseResourceService.js");
-const { uploadRegistryKey } = await import("../shared/stagedMediaUpload.js");
+const { uploadRegistryKey, cleanupStagedMediaUploads } = await import("../shared/stagedMediaUpload.js");
 const { default: showcaseRoutes } = await import("../verseArch/recipes/showcaseRoutes.js");
 
 const VERSE = 61, OWNER = 7, OTHER = 9;
@@ -62,15 +62,65 @@ describe("717: upload status by upload id", () => {
   test("absent: no stage and no Resource (nothing to remove on the server)", async () => {
     expect(await status("upload-absent-0001")).toEqual({ ok: true, state: "absent" });
   });
-  test("in_flight: a live stage without a Resource; an expired or cleaned stage is absent", async () => {
+  test("in_flight: a live or published stage without a Resource", async () => {
     stages.set(stageKey("upload-flight-0001"), { status: "reserved", expires_at: "2999-01-01T00:00:00Z" });
     expect(await status("upload-flight-0001")).toEqual({ ok: true, state: "in_flight" });
     stages.set(stageKey("upload-flight-0001"), { status: "stored", expires_at: "2999-01-01T00:00:00Z" });
     expect((await status("upload-flight-0001")).state).toBe("in_flight");
-    for (const stage of [{ status: "reserved", expires_at: "2000-01-01T00:00:00Z" }, { status: "cleanup", expires_at: "2999-01-01T00:00:00Z" }, { status: "cleaned", expires_at: "2000-01-01T00:00:00Z" }]) {
-      stages.set(stageKey("upload-flight-0001"), stage);
-      expect((await status("upload-flight-0001")).state, JSON.stringify(stage)).toBe("absent");
+    stages.set(stageKey("upload-flight-0001"), { status: "published", expires_at: "2000-01-01T00:00:00Z" });
+    expect((await status("upload-flight-0001")).state).toBe("in_flight");
+  });
+  // The iMac's review of 35a36bb9 (U): expiry is not proof of deletion, and an
+  // expired, cleanup or cleaned key can never be stored again (410).
+  test("expired, never absent, while a stage row exists: pending until the bytes are removed, complete once cleaned", async () => {
+    for (const [stage, cleanupStatus] of [
+      [{ status: "reserved", expires_at: "2000-01-01T00:00:00Z" }, "pending"],
+      [{ status: "stored", expires_at: "2000-01-01T00:00:00Z" }, "pending"],
+      [{ status: "cleanup", expires_at: "2999-01-01T00:00:00Z" }, "pending"],
+      [{ status: "cleanup", expires_at: "2000-01-01T00:00:00Z" }, "pending"],
+      [{ status: "cleaned", expires_at: "2000-01-01T00:00:00Z" }, "complete"],
+    ]) {
+      stages.set(stageKey("upload-expired-01"), stage);
+      expect(await status("upload-expired-01"), JSON.stringify(stage)).toEqual({ ok: true, state: "expired", cleanupStatus });
     }
+    stages.set(stageKey("upload-expired-01"), { status: "mystery", expires_at: "2999-01-01T00:00:00Z" });
+    expect(await status("upload-expired-01")).toMatchObject({ ok: false, httpStatus: 503 });
+  });
+  test("the real cleanup worker with a FAILED removal: the stage stays in cleanup and the status says expired/pending, not absent; a later successful run says complete", async () => {
+    const key = "upload-cleanup-01";
+    const stage = { id: 1, bucket: "fixture-private", object_key: "fixture.png", status: "stored", expires_at: "2000-01-01T00:00:00Z" };
+    stages.set(stageKey(key), stage);
+    const db = { rpc: async (name) => {
+      if (name === "claim_expired_media_uploads_v1") { stage.status = "cleanup"; stage.expires_at = "2999-01-01T00:00:00Z"; return { data: [stage], error: null }; }
+      if (name === "complete_expired_media_upload_v1") { stage.status = "cleaned"; return { error: null }; }
+      throw new Error("unexpected rpc");
+    } };
+    expect(await cleanupStagedMediaUploads({ db, remove: async () => ({ ok: false, disposition: "retry_required" }) })).toEqual({ claimed: 1, completed: 0 });
+    expect(await status(key)).toEqual({ ok: true, state: "expired", cleanupStatus: "pending" });
+    expect(await cleanupStagedMediaUploads({ db, remove: async () => ({ ok: true }) })).toEqual({ claimed: 1, completed: 1 });
+    expect(await status(key)).toEqual({ ok: true, state: "expired", cleanupStatus: "complete" });
+    // Purged 30 days after cleaning: only then, with no row and no Resource, is it absent.
+    stages.delete(stageKey(key));
+    expect(await status(key)).toEqual({ ok: true, state: "absent" });
+  });
+  test("an expired upload id is refused 410 UPLOAD_EXPIRED by the upload itself (never a generic 502)", async () => {
+    service.__deps.uploadResourceObject = async () => { throw Object.assign(new Error("This upload expired. Pick the file again."), { code: "media_upload_expired", status: 410 }); };
+    const refused = await service.createProfileImageResource(ctx(), { slot: "main", file: file(), idempotencyKey: "upload-expired-02", authority: AUTH });
+    expect(refused).toMatchObject({ ok: false, code: "UPLOAD_EXPIRED", httpStatus: 410 });
+  });
+  test("lost receipt: a discard whose removal failed reports retry_required WITH its resourceId, and the DELETE retry by that id completes", async () => {
+    const key = "upload-retry-0001";
+    const staged = await service.createProfileImageResource(ctx(), { slot: "main", file: file(), idempotencyKey: key, authority: AUTH });
+    service.__deps.deleteResourceObject = async () => ({ ok: false, disposition: "retry_required" });
+    expect(await service.discardProfileImageResource(ctx(), staged.descriptor.resourceId, undefined, { authority: AUTH })).toMatchObject({ ok: true, cleanupStatus: "retry_required" });
+    // A client that kept only the upload id (restart, lost receipt):
+    const receipt = await status(key);
+    expect(receipt).toEqual({ ok: true, state: "discarded", cleanupStatus: "retry_required", media: { resourceId: staged.descriptor.resourceId } });
+    service.__deps.deleteResourceObject = async () => ({ ok: true, disposition: "removed" });
+    expect(await service.discardProfileImageResource(ctx(), receipt.media.resourceId, undefined, { authority: AUTH })).toMatchObject({ ok: true, cleanupStatus: "complete" });
+    expect(await status(key)).toEqual({ ok: true, state: "discarded", cleanupStatus: "complete", media: { resourceId: staged.descriptor.resourceId } });
+    // Another account cannot use the handle.
+    expect((await service.discardProfileImageResource(ctx(OTHER), receipt.media.resourceId, undefined, { authority: AUTH })).ok).toBe(false);
   });
   test("staged after intake (with the media descriptor): review pending while the automatic review holds it, clear after", async () => {
     const staged = await service.createProfileImageResource(ctx(), { slot: "main", file: file(), idempotencyKey: "upload-staged-0001", authority: AUTH });
@@ -89,7 +139,7 @@ describe("717: upload status by upload id", () => {
     expect(await status("upload-bound-0001")).toEqual({ ok: true, state: "bound" });
     const other = await service.createProfileImageResource(ctx(), { slot: "main", file: file(), idempotencyKey: "upload-gone-00001", authority: AUTH });
     expect((await service.discardProfileImageResource(ctx(), other.descriptor.resourceId, undefined, { authority: AUTH })).ok).toBe(true);
-    expect(await status("upload-gone-00001")).toEqual({ ok: true, state: "discarded", cleanupStatus: "complete" });
+    expect(await status("upload-gone-00001")).toEqual({ ok: true, state: "discarded", cleanupStatus: "complete", media: { resourceId: other.descriptor.resourceId } });
   });
   test("another account's read of the same upload id never sees the owner's upload", async () => {
     await service.createProfileImageResource(ctx(), { slot: "main", file: file(), idempotencyKey: "upload-mine-00001", authority: AUTH });
