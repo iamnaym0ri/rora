@@ -5,10 +5,15 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-fix-continue` (exec `server-mvv8hc15-gvrfk`, input #1340). Published **server-work** (this commit; `phase3-round2.md` §41): **048** (migration 14, read-only audit role), **055/021** (CI on every role-branch push, history secret scan, `infra/release/rel.mjs` with the CI gate; 037 rel.mjs in repo), **036** (off-host copy step + `infra/vps/recovery-runbook.md`; destination O-4 and the restore proof at the grant).
-  - **Coordinator rule:** one post per turn, ending with `server-work`. Publish server-source ONCE, at the end of the Round 2 scope.
-  - **Next (the Round 2 server-source turn):** start-of-turn check; if android's client-source candidate with its cumulative `legal-binding-request.json` exists, fold it (refresh only those entries); confirm the whole suite and `checkLegalRelease`; publish the ONE Round 2 server-source (delta from the iMac's last pass `eeb15315` #1311) listing every Round 2 item and the release 2 grant steps. The `priv-portal-dist` rebuild stays a release-assembly step (`check_go admin-portal-build` only at assembly).
-  - **Earlier:** #1340 `8fedf215` (§40, 014), #1336 `51be25f4` (§39, 034), #1334 `ea100253` (§38), #1331 `bfc406cb` (§37).
+- **Current task:** `server-fix-continue` retry (exec `server-mvv9mnuv-j69pt` a2, input #1345). Work in `phase3-round2.md` §42 is **COMMITTED LOCALLY, NOT PUSHED**: the SSH agent holds no key (fetch and push give `Permission denied (publickey)`). Published `blocked` for the owner's agent reload.
+  - **§42 contents:** #1340 unknown-age count and exit path (test 3/3); 707 log correlation (new P3 PS-MON-API-061); 041 code side (maintenance alert, legal-watch config, origin_and_cdn passive); 048 correction (the legal timers on rora-Server need the privileged `.env`); 056 link URLs; CI minutes #225; the portal dist rebuild (`index-CN5x1g36.js`); android's six bindings applied from `7249896a`; register reconciliation.
+  - **RETRY PLAN (on the owner's reload):**
+    1. `git fetch`; check `git show 7f1d6b11:<file> | sha256sum` for the six bound client files equals `release.json`; amend if not.
+    2. Push `server/platform-sweep`.
+    3. Publish the Round 2 server-source (delta from the iMac's pass `eeb15315` #1311), naming 012 copy removal as the one open Round 2 server item.
+    4. **Also owed:** the client-contract review of android `7f1d6b11` (exec `server-mvvaymmb-h09qw`; it started twice, #1349 and #1351, with no verdict). It needs the fetch.
+  - **Next Round 2 item after that:** PS-SAFE-API-012 copy removal by media hash (hash on `owned_media_objects` at admission, migration 15, removal of identical copies at the portal decision; no backfill per the owner's 30 Oct decision).
+  - **Earlier:** #1345 `b1b9a5c4` (§41), #1340 `8fedf215` (§40, 014), #1336 `51be25f4` (§39, 034).
 - **Release 1:** applied by the owner-granted direct session (receipt `ddc9724c` on `server/platform-sweep-r`) and deploy-verified by this role. The original plan was `release-proposal-1.md` §3 on R `662e3cf2`. `rel.mjs` copies are under `~/rora-r2a-release/tools/`; verify the sha256 `7ac58dbf…` first.
 - **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).
 - **Revision 2:** #1151 `server-source` (`656d99b1`, Round 1).
@@ -125,6 +130,15 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 - **Each login is audited and counts toward the 5-per-15-minute lockout:** don't loop it.
 
 ## 5. What not to redo
+
+- **§42 (30 Oct):** done, committed locally.
+  - Tests: `minorModeUnknownAgeExit` 3/3, `maintenanceOperatorAlert` + `essentialScheduler` + `legalCompletion` 13/13, `resourceLinkUrl056` 4/4, `ciGate` 11/11, `privPortalMount` + `childSafetyL1Stage` 16/16.
+  - The Railway CLI token may need a `railway whoami` to refresh before a GraphQL log read (first read: Not Authorized).
+  - Railway log lines put pino fields in `attributes`; the request logs have NO route.
+  - The O-7 Cloudflare token reads only the zone id: rulesets, Workers routes and settings answer 403.
+  - `check_go admin-portal-build` is GO in `server-fix-continue`. `npm ci` + `npm run build` in `rora-admin-portal` writes `backend-logic/priv-portal-dist` (not bound).
+  - The legal timers on rora-Server run from `~/projects/rora/backend-logic` and need its `.env`.
+  - The resource contract scripts and `verify:production-layout` fail identically on the base.
 
 - **§41 (30 Oct):** done.
   - `auditReaderRole.pgproof` 19/19 (non-superuser CREATEROLE runner, like live). `ciGate.test` 10/10. The 9 CI pgproofs pass locally. `test_recovery_retention.py` 17/17 (`unshare -r`). Whole vitest 3510/3510.

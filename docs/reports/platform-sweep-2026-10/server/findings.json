@@ -141,10 +141,14 @@
       "arachnid-shield-sdk-ts @ 37c633fb, arachnid-shield-sdk-python @ 3dc3b198"
     ],
     "proof": "source (vendor documents)",
-    "status": "open",
+    "status": "verified",
     "supersedes": [],
     "proposed_fix": "UNKNOWN (owner supplies): the limits on the account from the Arachnid portal; a vendor test input if Arachnid provides one. Until then the match path is proven with mocks only.",
-    "owner_decision_needed": true
+    "owner_decision_needed": true,
+    "phase3": {
+      "state": "proposed closed by evidence (owner 30 Oct, O-11): the Arachnid portal exposes no rate-limit control or published account limit; the safeguard is the bounded 429 Retry-After handling proved in the L1 fixtures; no official test input is published, so matcher proofs stay mock-only",
+      "report": "phase3-round2.md §42"
+    }
   },
   {
     "id": "PS-DEL-API-008",
@@ -249,7 +253,7 @@
       "iMac #1301 (de0dae8a) R2/R3 corrected @ server-source after de0dae8a (phase3-round2.md §32): every terminal outcome of a keyed held write (first release, moderator refusal, expiry, cancellation, a stuck release at expiry) is decided by the database under one lock per operation (migration 11 write fence: held_text_decision_fence BEFORE UPDATE on held_texts; held_text_receipt_fence BEFORE INSERT on client_operation_receipts, verse_dm_operation_receipts, channel_hub_send_receipts): a commit before or during the decision → released/operation_committed (no notice); decided as not written → every later write refused (RMS11). A first release reads the durable record before dispatching. Supersession reads committed on every projection (state released, reason operation_committed, committed true). heldTextReconcile 40/40 (negative control on de0dae8a: 10 fail), heldTexts.pgproof 20/20 with a second and third connection (negative control: 5 fail); iMac reviewerHeldTerminal 2/2 and 2/2 SQL defect assertions no longer hold (adapted for the fence model / the new prerequisite tables); held-text contract .6"
     ],
     "proof": "live (read-only counts) + source + fixture",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "R-015"
     ],
@@ -267,7 +271,9 @@
       "review_bd51af75": "iMac #1194 bypasses fixed in source (§12): one settings-path parser shared by writer and gate, noncanonical paths refused 400; username screened on the three settings routes; the canonical Channel Hub profile save screens display name, bio and music text for new mutations (retained receipts replay unscreened). Stays open P0 for the term lists and hold path.",
       "decision_requested": "§15.2: no maintained list is tiered AND covers the 7 languages; options A (dsojevic EN tiers + curated per-language slur files seeded from LDNOOBW, OpenCC for zh-Hant; refuse-only, hold tier empty) or B (hosted classifier); hold path needs a pre-delivery per-surface held state. Coordinator/owner decision.",
       "held_shape_2026_10_29": "Coordinator decision 29 Oct (option A, curated seeds, hold path now). Held-state shape fixed in contracts/held-text-contract.json (phase3-round2.md §17.1): 202 content_held with heldId and target, the sender's own held-items read, moderator release (original write as the sender after an authority re-check) or refusal, inbox events, 14-day expiry, retention. Implementation and term lists follow; hold-tier terms stay refused (422) until then.",
-      "review_f8835044": "R1-R4 corrected on source (§31); stays open P0 until the iMac's review passes, the release applies migration 11 under the owner's grant and the phones prove the canary"
+      "review_f8835044": "R1-R4 corrected on source (§31); stays open P0 until the iMac's review passes, the release applies migration 11 under the owner's grant and the phones prove the canary",
+      "state": "fixed-unverified on source: screening before delivery on every surface, curated tiered term lists (7 languages), refuse and hold paths, held-text contract .7; iMac pass #1311 on eeb15315 (plus §37 curator profile, after that pass)",
+      "report": "phase3-round2.md §3, §6, §12, §25-§32, §37"
     }
   },
   {
@@ -295,7 +301,9 @@
       ],
       "proof": "source + fixture + disposable-DB",
       "note": "open P0 until the remaining implementation lands (iMac #1168 register correction)",
-      "alert_retry": "§15.1: failed alerts re-sent by essential.takedown_alerts until accepted (fixture 15/15). Remaining: hash column + backfill for copy removal (owner grant)."
+      "alert_retry": "§15.1: failed alerts re-sent by essential.takedown_alerts until accepted (fixture 15/15). Remaining: hash column + backfill for copy removal (owner grant).",
+      "state": "partially fixed on source: intake, database 48-hour clock, alert with re-send, portal record (§4, §15.1). OPEN: copy removal by media hash (needs a hash on owned_media_objects set at admission; §7.3). Owner 30 Oct: no backfill of existing (stock) media, so only new uploads would be matched.",
+      "report": "phase3-round2.md §4, §15.1, §42"
     }
   },
   {
@@ -667,11 +675,15 @@
       "source + fixture + disposable-DB @ server-source after 4b36f01d (phase3-round2.md §18, the iMac's #1220 A/C): importer under the revision check, sign-up held in the account insert; vitest ageSignalService 46/46, signupBirthday 23/23, signupAgeHoldRecovery 5/5, signupAgeHoldLegalRecovery 2/2; pgproof ageSignalSequences 11/11; the iMac's reviewerAgeRaces 0/2 reproduce on the new tree"
     ],
     "proof": "source",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Phase 3 build (server + android + imac): read the store signal at sign-up, take the lower of signal and birthday, refuse under 16, minor defaults for 16-17, restrict on revocation, notify the stores before significant changes",
     "owner_decision_needed": true,
-    "phase3": "Round 2 (server source, phase3-round2.md §9-§11): contract, migration 07 (account_age_signals), POST /account/age-signal (lowest-age rule), ageSignal at both sign-up completions (under 16 rejected like an under-16 birthday, sticky). With it, 903 (owner 16-8, quiet hours): push_installations.time_zone, timeZone on registration, dispatch suppresses minor_quiet_hours for non-adult accounts (unknown zone quiet; unreadable age retries). Remaining: the restricted state across the product, store revocation endpoints (O-15), both clients; SB 976 school window UNVERIFIED. Stays open. iMac #1194 (bd51af75): provider correlation + Play 0.0.4 mapping added in source (§12): installId stored android-only for revocation correlation only; verification_required, ageRangeSource tier, significant change status/date; migration 07 amended before any application. Part 2b (§13): restricted binds through the legal eligibility hold (migration 09 store reasons, SENSITIVE; postgres:17 8/8); applyPlayRevocations marks and holds (counts only). Part 2c (§14): root-only, intent-bound revocation import route + portal screen (counts only). Remaining: both clients, O-15 (Play Console access), Apple UNKNOWN. iMac #1209 (65d3093d) requests A-D addressed in source (§16): A reports merged into a retained record under a revision check (no-evidence keeps evidence, revocation sticky, stale/concurrent cannot weaken; newer 18+ is the only permitted transition; never out of under 16; operator reset_account_age_signal_v1); B installIds in account_age_install_ids per account and installation (kept across transient reports and devices; retired beyond 20; purge manifest PURGE); C a protective sign-up signal that cannot be stored holds the account (store_signal_unrecorded, migration 09 amended; released by the next stored store answer) or, if the hold fails too, no session and no legal acceptance (503); D (903) zone freshness (time_zone_reported_at vs last_seen_at), malformed = unknown, timeZoneRecorded, restricted/held accounts get no push. Migrations 07 and 09 amended before any application. Stays open: both clients, O-15, Apple UNKNOWN, SB 976 window."
+    "phase3": {
+      "earlier": "Round 2 (server source, phase3-round2.md §9-§11): contract, migration 07 (account_age_signals), POST /account/age-signal (lowest-age rule), ageSignal at both sign-up completions (under 16 rejected like an under-16 birthday, sticky). With it, 903 (owner 16-8, quiet hours): push_installations.time_zone, timeZone on registration, dispatch suppresses minor_quiet_hours for non-adult accounts (unknown zone quiet; unreadable age retries). Remaining: the restricted state across the product, store revocation endpoints (O-15), both clients; SB 976 school window UNVERIFIED. Stays open. iMac #1194 (bd51af75): provider correlation + Play 0.0.4 mapping added in source (§12): installId stored android-only for revocation correlation only; verification_required, ageRangeSource tier, significant change status/date; migration 07 amended before any application. Part 2b (§13): restricted binds through the legal eligibility hold (migration 09 store reasons, SENSITIVE; postgres:17 8/8); applyPlayRevocations marks and holds (counts only). Part 2c (§14): root-only, intent-bound revocation import route + portal screen (counts only). Remaining: both clients, O-15 (Play Console access), Apple UNKNOWN. iMac #1209 (65d3093d) requests A-D addressed in source (§16): A reports merged into a retained record under a revision check (no-evidence keeps evidence, revocation sticky, stale/concurrent cannot weaken; newer 18+ is the only permitted transition; never out of under 16; operator reset_account_age_signal_v1); B installIds in account_age_install_ids per account and installation (kept across transient reports and devices; retired beyond 20; purge manifest PURGE); C a protective sign-up signal that cannot be stored holds the account (store_signal_unrecorded, migration 09 amended; released by the next stored store answer) or, if the hold fails too, no session and no legal acceptance (503); D (903) zone freshness (time_zone_reported_at vs last_seen_at), malformed = unknown, timeZoneRecorded, restricted/held accounts get no push. Migrations 07 and 09 amended before any application. Stays open: both clients, O-15, Apple UNKNOWN, SB 976 window.",
+      "state": "fixed-unverified on source (§9-§18; iMac review line closed A-D)",
+      "report": "phase3-round2.md §9-§18"
+    }
   },
   {
     "id": "PS-SEC-API-032",
@@ -874,7 +886,11 @@
     "status": "open",
     "supersedes": [],
     "proposed_fix": "Per requirement, report.md §7 table (concrete setting or flow, who supplies it)",
-    "owner_decision_needed": true
+    "owner_decision_needed": true,
+    "phase3": {
+      "code_side": "§42.3: deployed_scheduling - an essential maintenance job (the account-deletion purge among them) failing 3 claimed runs over 10 minutes emails the operator inbox (RORA_MAINTENANCE_ALERT_EMAIL, falling back to the live RORA_MEDIA_ALERT_EMAIL), reminder every 6 hours, constant codes only; absence_and_removal - the legal case watch already supports email but RORA_LEGAL_ALERT_SEND=false on rora-Server (owner sets true; its sender also needs the privileged .env, see 048); origin_and_cdn - the O-7 token cannot read cache, transform, Workers or zone settings (403 10000/9109); passive HTTP shows the default bypass and the media rule in effect. The owner-supplied facts (O-6, O-9, O-10, advance notice) remain.",
+      "report": "phase3-round2.md §42"
+    }
   },
   {
     "id": "PS-LEGAL-API-042",
@@ -985,12 +1001,16 @@
       "source + fixture @ server-work after 35a36bb9 (phase3-round2.md §19): shared/originLock.js mounted in server.js before every route; inert until RORA_ORIGIN_LOCK_SECRET; exempt GET/HEAD /health and /internal/*; vitest originLock 6/6; enforcement needs the owner's Cloudflare Transform Rule + Railway variable (Round 3 grant)"
     ],
     "proof": "live (passive) partial",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "R-011"
     ],
     "proposed_fix": "G-0 (owner Part 4 §5): a Cloudflare Transform Rule adds x-rora-origin-auth with a secret; the API refuses requests without it (constant time), exempting the Railway healthcheck and bearer /internal routes. Built inert (shared/originLock.js); the owner sets the rule and RORA_ORIGIN_LOCK_SECRET at the Round 3 grant.",
-    "owner_decision_needed": true
+    "owner_decision_needed": true,
+    "phase3": {
+      "state": "fixed-unverified on source: G-0 origin lock, inert until its Railway variable and the Cloudflare transform rule are set at the grant (owner steps)",
+      "report": "phase3-round2.md §19.2"
+    }
   },
   {
     "id": "PS-OPS-INFRA-048",
@@ -1014,7 +1034,8 @@
       "implemented": "migration 14 (PLATFORM_SWEEP_2026-10-30_14_audit_reader_role.sql): login role rora_audit_ro (no superuser, createdb, createrole, replication or bypassrls; NOINHERIT; 3 connections; default_transaction_read_only on; 30 s statement timeout; NO password in git) and schema sweep_audit with two SECURITY DEFINER count functions: row_count (any user relation, optional time window) and value_counts (enum, boolean, or a listed text status column; refuses >100 distinct values or a value >64 chars). No SELECT on any application table. The sweep read client (evidence/catalog/ro-client.mjs) uses the role whenever ~/.config/rora-sweep/audit-db.env exists and records which identity read every result.",
       "proof": "disposable-DB: node backend-logic/tests/auditReaderRole.pgproof.mjs 19/19 (applied as a NON-superuser CREATEROLE/BYPASSRLS runner like live; login refused before a password; row reads, writes and object creation refused even with read-only turned off; counts correct under forced RLS; system relations, unlisted and mislisted columns and crafted names refused; anon/authenticated/service_role have no access, the audit role has (D-066 shape); rollback refuses with an outside grant, then removes only the role and schema; re-apply). Live prerequisites read-only: r048-audit-role-prereq-results.json (PG 17.6, runner postgres CREATEROLE not superuser, owns the database, names free).",
       "owner_steps": "release 2 grant: apply migration 14; set the role password (\\password rora_audit_ro) and write ~/.config/rora-sweep/audit-db.env (AUDIT_DATABASE_URL, mode 600); allow it in pg_hba if needed (pg_hba not readable: UNKNOWN); run evidence/catalog/r048-audit-role-verify.mjs (D-066 read as rora_audit_ro); then remove ~/projects/rora/backend-logic/.env from rora-Server (laptop copies in R-027: UNKNOWN, owner supplies).",
-      "report": "phase3-round2.md §41"
+      "report": "phase3-round2.md §41",
+      "correction": "30 Oct (§42.4): removing ~/projects/rora/backend-logic/.env from rora-Server would stop the legal case watch and privacy-delivery expiry timers that run there (shared/db.js loads that .env from their working directory and refuses to start without the service key). The removal step therefore waits until those two timers are moved or given their own scoped environment (owner decision). The sweep reads move to rora_audit_ro regardless."
     }
   },
   {
@@ -1174,12 +1195,17 @@
       "android PS-SEC-WEB-402 @ bdf97cd4: client passes the value to window.open; a mocked browser did not execute the payload. Proof: source (server); no exploit claimed",
       "supersedes R-033's 'links are guarded' positive scope only (Verse resource links); R-033's HTML-sink positive stands. android PS-SEC-WEB-400 supersedes its CSP limitation"
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "R-033"
     ],
     "proposed_fix": "Accept only http(s) links (URL-parsed, no credentials) at create and update, and filter legacy rows at projection. Agree the contract with android's client URL policy; no data rewrite without an owner decision.",
-    "owner_decision_needed": false
+    "owner_decision_needed": false,
+    "phase3": {
+      "implemented": "link resources accept only an absolute http(s) address without credentials (the Channel Hub account-link policy, verseArch/schemas/channelHubAccountUrlPolicy.js) at the one content check both create paths call before any insert (422 URL_INVALID); the update schema carries no url; legacy rows with another scheme project url null",
+      "proof": "fixture: tests/resourceLinkUrl056.test.mjs 4/4; existing resource contract scripts show identical failure sets with and without the change (inherited)",
+      "report": "phase3-round2.md §42"
+    }
   },
   {
     "id": "PS-COMPAT-API-057",
@@ -1193,13 +1219,17 @@
       "source search 29 Oct: no minimum-version configuration or update-required response outside recipe compatibility (roraArch, shared, middlewares)",
       "android PS-COMPAT-ANDROID-409 @ bdf97cd4 records the client half. Proof: source"
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "R-022"
     ],
     "proposed_fix": "Owner sets a minimum supported version per platform. The server answers a stable update_required contract below it (never revoking sessions); android and iOS show the update state.",
     "owner_decision_needed": true,
-    "phase3": "Round 2 (phase3-round2.md §17.4): shape fixed in contracts/app-version-contract.json on the EXISTING X-Rora-Client header: appVersionPolicy.json per platform, 426 update_required for a declared mobile client below the minimum, GET /rora/main/app/version-policy. Implementation follows; the final release sets the minimums."
+    "phase3": {
+      "earlier": "Round 2 (phase3-round2.md §17.4): shape fixed in contracts/app-version-contract.json on the EXISTING X-Rora-Client header: appVersionPolicy.json per platform, 426 update_required for a declared mobile client below the minimum, GET /rora/main/app/version-policy. Implementation follows; the final release sets the minimums.",
+      "state": "fixed-unverified on source: 426 update_required below the per-platform minimum, version-policy endpoint (§21)",
+      "report": "phase3-round2.md §21"
+    }
   },
   {
     "id": "PS-OPS-API-058",
@@ -1254,6 +1284,23 @@
     "status": "accepted-risk",
     "supersedes": [],
     "proposed_fix": "Post-launch: a self-service export of the account's own data (the brief's named remedy)",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-MON-API-061",
+    "workstream": "D",
+    "surface": "api",
+    "title": "Request logs carry no route: pino-http's request serializer records only method and status (req.route is not set where it serializes), so a client failure (iMac 707) can't be matched to a route or request in the server logs",
+    "criterion": "PLATFORM-SWEEP Part 2 §6 D5 (monitoring); OWASP ASVS 5.0.0 L2 V16.2 (log content sufficient for investigation)",
+    "severity": "P3",
+    "evidence": [
+      "live read-only Railway logs, deployment 8bb1a0cd, 2026-10-29T00:00-01:10Z: 1,835 'request completed' lines, every one with no route (evidence/r707/r707-log-correlation-results.json)",
+      "backend-logic/shared/logPrivacy.js serializeRequest keeps req.route?.path only"
+    ],
+    "proof": "live (aggregates only) + source",
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Record the matched Express route pattern (req.baseUrl + req.route.path, captured at the route, never the raw URL) and accept a client-supplied X-Request-ID in the iOS/Android shells so a failure can be correlated; post-launch backlog",
     "owner_decision_needed": false
   }
 ]

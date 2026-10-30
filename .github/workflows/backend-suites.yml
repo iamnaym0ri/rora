@@ -1,19 +1,21 @@
 name: Rora Backend Suites
 
 # PLATFORM-SWEEP PS-SEC-CI-055 / PS-SEC-CI-021 (owner decision C6, 29 Oct 2026):
-# the whole backend vitest suite and the security proofs run on every push to a
-# role branch. infra/release/rel.mjs deploys a commit only when this workflow,
-# Rora Baseline Checks and Secret Scan all passed on that exact commit
-# (infra/release/ciGate.mjs lists the required jobs).
+# the whole backend vitest suite and the security proofs. They run on the
+# combined release branches (*-r), main, pull requests and by hand, not on every
+# role-branch push: the repository has 2,000 Actions minutes a month (GitHub
+# Free, coordinator #225), and role-branch pushes keep Rora Baseline Checks and
+# Secret Scan. infra/release/rel.mjs deploys a commit only when this workflow,
+# Rora Baseline Checks and Secret Scan all passed in push runs on that exact
+# commit (infra/release/ciGate.mjs lists the required jobs).
 on:
   pull_request:
+  workflow_dispatch:
   push:
     branches:
       - main
       - master
-      - 'server/**'
-      - 'android/**'
-      - 'ios/**'
+      - '**-r'
 
 permissions:
   contents: read
@@ -32,7 +34,7 @@ jobs:
   vitest:
     name: Backend Vitest (whole suite)
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -61,7 +63,7 @@ jobs:
   security-node:
     name: Security Node Suites
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -109,6 +111,7 @@ jobs:
     # requests. The release gate requires it, so a skipped run never deploys.
     if: github.event_name == 'pull_request' || github.ref_name == 'main' || github.ref_name == 'master' || endsWith(github.ref_name, '-r')
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4

@@ -8,6 +8,8 @@
 // URL layer in v1, so their bytes are world-readable by public URL. Visibility
 // gates listing/discovery, never the raw bytes. (R1 report §9 Storage Stance.)
 
+import { normalizeChannelHubAccountUrl } from "../schemas/channelHubAccountUrlPolicy.js";
+
 export const RESOURCE_TYPES = Object.freeze(["link", "text", "file", "image", "pdf"]);
 
 export const RESOURCE_VISIBILITIES = Object.freeze(["owner_only", "members", "public"]);
@@ -149,6 +151,12 @@ export function validateResourceTypeContent(type, { url = null, hasText = false,
   if (def.requiresUrl && !(typeof url === "string" && url.trim().length > 0)) {
     return { ok: false, code: "URL_REQUIRED", error: "link resources require a url" };
   }
+  // PS-SEC-API-056 (server half of android PS-SEC-WEB-402): a link opens
+  // outside Rora, so only an absolute http(s) address without credentials is
+  // stored. javascript:, data:, file:, scheme-relative and malformed values fail.
+  if (def.requiresUrl && !safeResourceUrl(url)) {
+    return { ok: false, code: "URL_INVALID", error: "link resources need an http or https address without credentials" };
+  }
   if (def.requiresText && !hasText) {
     return { ok: false, code: "TEXT_REQUIRED", error: "text resources require a body (description or metadata.body)" };
   }
@@ -156,4 +164,15 @@ export function validateResourceTypeContent(type, { url = null, hasText = false,
     return { ok: false, code: "STORAGE_REQUIRED", error: `${type} resources require an uploaded file` };
   }
   return { ok: true };
+}
+
+/**
+ * PS-SEC-API-056: the link address a resource may carry or project, or null.
+ * The Channel Hub account-link policy (absolute http/https, no credentials, no
+ * control or unsafe characters), so every Verse link follows one rule.
+ */
+export function safeResourceUrl(url) {
+  if (typeof url !== "string") return null;
+  const normalized = normalizeChannelHubAccountUrl(url, { allowRelative: false });
+  return normalized || null;
 }

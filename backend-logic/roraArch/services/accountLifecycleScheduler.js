@@ -6,6 +6,7 @@ import { cleanupReliableActionReceipts, cleanupPushRetention } from './mobileRet
 import { runModerationMediaMaintenance } from '../../moderationArch/moderation/mediaReviewRecovery.js';
 import { logger } from '../../shared/logger.js';
 import { recordWorkerStarted, recordWorkerSucceeded, recordWorkerFailed } from '../../verseArch/configCore/workerObservability.js';
+import { createMaintenanceOperatorAlert } from './maintenanceOperatorAlert.js';
 
 const RETENTION = ['prune_legal_expired_records_v1', 'prune_signup_eligibility_v1',
  'prune_reviewed_admin_records_v1', 'prune_closed_rights_records_v1', 'prune_audience_snapshots_v1', 'prune_safety_media_holds_v1'];
@@ -41,7 +42,7 @@ export function essentialJobs(sweep=runDeletionSweep) {
 // each job's schema/storage/claim gates. Failure of one job never disables the
 // independent expiry jobs. Future-document/optional-processing gates are separate.
 export function startAccountLifecycleScheduler({enabled=process.env.RORA_ACCOUNT_LIFECYCLE_SCHEDULER!=='false',
- sweep=runDeletionSweep, jobs=essentialJobs(sweep), lease=rpc, intervalMs=60_000, log=logger}={}) {
+ sweep=runDeletionSweep, jobs=essentialJobs(sweep), lease=rpc, intervalMs=60_000, log=logger, attention=createMaintenanceOperatorAlert({log})}={}) {
  if(!enabled) return {enabled:false,stop(){}};
  let running=false, stopped=false;
  const tick=async()=>{
@@ -60,12 +61,15 @@ export function startAccountLifecycleScheduler({enabled=process.env.RORA_ACCOUNT
     const summary=Object.fromEntries(Object.entries(result||{}).filter(([key,value])=>/^[a-zA-Z]+$/.test(key)&&typeof value==='number'));
     await lease('essential_worker_v1',{p_name:name,p_action:'succeeded',p_token:claim.token,p_summary:summary});
     recordWorkerSucceeded(name,{processed:summary.purged??summary.completed??0});
+    attention.succeeded(name);
     log.info({worker:name,summary},'Essential maintenance completed');
    } catch(error) {
     const code=/^[a-zA-Z0-9_]{1,80}$/.test(error?.code||'')?error.code:'essential_job_failed';
     recordWorkerFailed(name,{error:new Error(code)});
     if(claim) await lease('essential_worker_v1',{p_name:name,p_action:'failed',p_token:claim.token,p_summary:{code}}).catch(()=>{});
     log.error({worker:name,code},'Essential maintenance needs retry; inspect essential_worker_state and cleanup steps');
+    // PS-LEGAL-API-041: a job that keeps failing reaches the operator inbox (never awaited here).
+    void attention.failed(name,code);
    } finally {clearInterval(renewal);}
   }}finally{running=false;}
  };

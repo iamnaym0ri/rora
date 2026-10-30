@@ -2154,3 +2154,150 @@ The runbook states what it does **not** prove: promotion to production, and PITR
 - 048's PUBLIC-held privileges are those every role has.
 - The temp-table refusal comes from the read-only default, not a revoke: a temp table is session-local.
 - The history scan doesn't inspect merge-conflict resolutions (`git log -p` shows no diff for merge commits). Their content comes from scanned commits, except for hand-edited conflict text.
+
+## 42. Round 2: unknown-age accounts and the way out of minor mode (#1340); 707 log correlation; 041 code side; 056; CI minutes (#225); portal dist; android's six bindings
+
+**State:** server-side work for the Round 2 server-source, **committed locally only**. The SSH agent on rora-Server holds no key this turn (`Permission denied (publickey)`), so nothing could be fetched or pushed (§42.10). **MAIN UI TOUCHED: none.**
+
+### 42.1 Unknown-age accounts and minor mode (PS-SAFE-API-014 follow-up, coordinator from #1340)
+
+**Live count** (read-only, `evidence/catalog/r014-unknown-age-counts.mjs` with results; counts only):
+
+| What | Count |
+|---|---|
+| Accounts | 43 |
+| Age known (a birthday in either representation) | 12 |
+| **Age unknown** (no birthday at all) | **31** |
+| 16-17 by a plain birthday / minor by the sealed flag | 0 / 1 |
+| Store age signals | none yet: `account_age_signals` is created by migration 07 at release 2 |
+| Unknown-age accounts by role | 31 `user` (no system or seed accounts) |
+| Signed in within 90 days / created within 60 days | 0 / 0 (28 have no recorded sign-in) |
+| Own Verses / authored posts / Verse memberships | 1 owner of 1 Verse (of 85) / 8 authors of 12 posts / 19 members |
+| Held for eligibility review | 0 (the column is NOT NULL, default false) |
+| Pending deletion | 0 |
+| **Owner-controlled accounts 28 and 30** | both present, **both with a known age** |
+
+**The way out of minor mode already exists, and nothing silent happens to an active adult:**
+- `requireAuth` answers `403 birthday_required` on every non-recovery route for an account with no known age (`middlewares/requireAuth.js`, unchanged since before the sweep). Such an account can't use Rora until it adds a birthday.
+- The client shows the birthday step. `POST /auth/complete-birthday` saves it once (`birthdayService.js`, 902 lock): a second date answers `409 birthday_locked`, and an under-16 date is held for review, never saved.
+- Minor mode is read fresh on every decision (`minorModeRules.js`: no cache). An adult birthday gives adult rules on the very next request. A 16-17 birthday keeps minor mode, correctly.
+
+**What the 31 dormant accounts see at release 2, until they sign in and add a birthday:**
+- they are hidden from adults in people search, profile-share recipients and Verse recommendations;
+- strangers can't start a DM with them;
+- the 1 Verse one of them owns leaves adult Verse recommendations.
+
+Nothing changes for any account with a known age.
+
+**Proof:** `tests/minorModeUnknownAgeExit.test.mjs` **3/3**, with the REAL rules, completion handler and save model on memory tables:
+- before: minor mode, hidden from an adult, `birthday_required`;
+- an adult date once: adult rules and visible again on the next read, then `birthday_locked` for a second date;
+- a 16-17 date keeps minor mode;
+- an under-16 date answers `eligibility_review_required` and saves nothing.
+
+**Release 2 entry:** re-run `r014-unknown-age-counts.mjs` before the deploy and record it. The owner confirms that the account they use day to day has a birthday (28 and 30 do).
+
+### 42.2 PS-UX-IOS-707: one read-only log correlation
+
+`evidence/r707/r707-log-correlation.mjs` (Railway's read-only log query, CLI login; aggregates only) covers deployment `8bb1a0cd` (`76f721a6`, live then), 2026-10-29 00:00-01:10Z:
+- 1,835 completed requests: 200 ×1,383, 204 ×303, 206 ×91, 404 ×32, 304 ×10, 201 ×7, 409 ×6, 401 ×2, 202 ×1. **No 5xx, none over 5 s** (max 1.96 s).
+- **Around the iPhone's failed preview and retry** (00:10:42.871Z), from 00:09:30 to 00:12:00: 87 completions (62 ×200, 19 ×204, 6 ×404), max 1.8 s. Two aborted GETs at 00:11:35 and 00:11:57, open for 670 s and 200 s, so long-lived connections closing, not a page load.
+
+**Result:** no server-side failure or slow request is visible near the iPhone's timeout. The request most likely failed before reaching the API, or was abandoned by the client.
+
+A definitive match isn't possible: **the request logs carry no route**. The serializer keeps `req.route`, which isn't set where pino-http serializes. That is new finding **PS-MON-API-061** (P3, backlog): record the route pattern and accept a client request id. 707 stays deferred per the owner's triage.
+
+### 42.3 PS-LEGAL-API-041: the code-side settings
+
+- **`deployed_scheduling`:** new `roraArch/services/maintenanceOperatorAlert.js`, wired into the essential scheduler.
+  - When a maintenance job fails three claimed runs in a row over at least ten minutes, it emails the operator inbox. This covers `essential.account_deletion` (the purge; a request waiting for the root review is named as a likely cause), takedown alerts, known-content recovery and the rest.
+  - Reminders come every six hours while it keeps failing, and a success resets the count.
+  - The route is `RORA_MAINTENANCE_ALERT_EMAIL`, falling back to the live `RORA_MEDIA_ALERT_EMAIL`. That is the takedown precedent, so no new variable is needed at release 2.
+  - The message carries the job name and a constant code only. It never throws into the scheduler, and a missing route is logged once.
+  - The binding for `accountLifecycleScheduler.js` is refreshed.
+- **`absence_and_removal`:** the legal case watch already emails (`shared/legalCaseAlerts.js`). On rora-Server, `~/.config/rora/legal-case-watch.env` has `RORA_LEGAL_ALERT_SEND=false` (read: names and the send flag only), so its alerts reach only the local journal. **Owner step:** set it to `true`, with the address set to the platform mailbox. The sender also needs the privileged `.env` (§42.4).
+- **`origin_and_cdn`:**
+  - The O-7 token can't read cache rules, transform rules, Workers routes or zone settings: 403, codes 10000 and 9109 (`evidence/r041/r041-origin-cdn.mjs` with results).
+  - **Passive HTTP** (`evidence/r041/r041-passive-cache.txt`): an arbitrary `.jpg` path on the API host answers `cf-cache-status: DYNAMIC` twice, so the default-bypass rule is in effect (Cloudflare's extension caching would have cached it). `/media/v1/o/…` answers `BYPASS` under the origin's `no-store`, so the media rule respects the origin.
+  - The rule configuration itself needs a token with Cache Rules, Transform Rules, Workers Routes and Zone Settings read (**owner, O-7 re-scope**), or the owner's screenshots.
+
+The other 041 facts stay with the owner and coordinator: O-6, O-9, O-10, the advance notice and the texts.
+
+### 42.4 Correction to PS-OPS-INFRA-048 (§41.1)
+
+The legal case watch and the privacy-delivery expiry timers run on rora-Server from `~/projects/rora/backend-logic` (user timers, read 30 Oct). They import `shared/db.js`, which loads that checkout's `.env` and refuses to start without the service key.
+
+So **removing the privileged `.env` copy would stop the legal deadline watch.** That release step now waits until those two timers move (to the data VPS or Railway) or get their own scoped environment. **Owner decision.**
+
+The sweep's own reads still move to `rora_audit_ro` (migration 14).
+
+### 42.5 PS-SEC-API-056: Verse link resources are http(s) only (server half of android PS-SEC-WEB-402)
+
+- **At create:** the one content check both create paths call before any insert (`validateResourceTypeContent`) now refuses anything but an absolute http(s) address without credentials, with `422 URL_INVALID`. It reuses the Channel Hub account-link policy, so every Verse link follows one rule. The update schema carries no `url`.
+- **At projection:** `shapeResource` projects `url: null` for a legacy row with another scheme. No data is rewritten.
+- **Proof:** `tests/resourceLinkUrl056.test.mjs` **4/4**: `javascript:`, `data:`, `file:`, `vbscript:`, scheme-relative, relative, credentials, spaces and malformed values are all refused; http(s) passes unchanged; other types are unaffected; the projection filters.
+- The resource contract scripts `verseResourcesContract` (2 ✗), `hybridClubResourceAdaptersContract` (11 ✗), `verseResourcesEndToEndContract` and `verseResourceModerationContract` show **identical** results with and without the change. They are inherited and not in CI.
+- The `verseResourceService.js` binding is refreshed.
+
+### 42.6 CI minutes (coordinator #225; owner fact: GitHub Free, Actions enabled, 2,000 minutes a month)
+
+- `Rora Backend Suites` (whole vitest, security proofs, legal integrity) now runs only on `**-r`, main, pull requests and `workflow_dispatch`.
+- Role-branch pushes keep Baseline Checks and Secret Scan.
+- Every job has a tight `timeout-minutes`: 10-20 on role branches, 30 for the whole vitest on `*-r`. Superseded role-branch runs are cancelled.
+- `ciGate.test.mjs` **11/11** pins the rule.
+- The release gate is unchanged: R's push on `server/platform-sweep-r` runs all three workflows.
+
+### 42.7 The admin-portal dist (Round 2 screens)
+
+`check_go admin-portal-build` answered GO, with the verified state recorded. Then `npm ci` (from the unchanged lockfile) and `npm run build` in `rora-admin-portal`.
+- **Output:** `backend-logic/priv-portal-dist`, `index-CN5x1g36.js` and `index-CcOtrPp8.css`, replacing the 76f721a6 build. That build carries the deletion review, takedown, store-revocation, held-text and reveal-scope screens.
+- `privPortalMount` and `childSafetyL1Stage` pass **16/16**.
+- `verify:production-layout` needs the protected-data keys and fails identically on the base.
+- The dist isn't legally bound. A secret scan of the three files is clean.
+
+### 42.8 Legal bindings
+
+- **Android's cumulative request** (`legal-binding-request.json`, the six files the iMac's #1352 names: `Auth.jsx`, `pages/Login.jsx`, `main/utils/oauthErrorCopy.js`, `blocks/features/settingsBlock.jsx`, `AestheticPhoneSettings.jsx`, `AestheticPhonePostFocus.jsx`) is applied from **android `7249896a`**. Every `required` equals the file there, and every `current` equals this branch's value.
+  - Android's candidate `7f1d6b11` couldn't be fetched (§42.10). Android reports its delta from `7249896a` as tests and docs only, and the iMac reports all six hashes equal at `7f1d6b11`.
+  - **Before pushing, the next turn re-checks the six against `7f1d6b11` and amends if any differs.**
+- **Server refreshes:** `accountLifecycleScheduler.js` and `verseResourceService.js`.
+- **Combined view** (android `7249896a` client plus this server tree): **349/349 bindings match.** `activationAllowed=false`.
+
+### 42.9 Owner decisions recorded
+
+- **PS-U.05:** no backfill of existing media. The owner states the stored images are stock imagery with no user uploads. Closed by owner decision; nothing is scanned. The pinboard item is the coordinator's to close.
+- **PS-SAFE-INFRA-007** (O-11): the Arachnid portal exposes no rate-limit control or published limit. The safeguard is the bounded 429 Retry-After handling, already proved. Proposed **closed by evidence** (register: verified).
+
+### 42.10 Register reconciliation, and what is still open
+
+- **Register brought in line with the work already done:**
+  - 011: fixed-unverified (iMac pass #1311, plus §37);
+  - 031: fixed-unverified;
+  - 047: fixed-unverified (inert until the owner's grant steps);
+  - 057: fixed-unverified;
+  - 056: fixed-unverified (§42.5);
+  - 012: stays **open**, partially fixed;
+  - 041: stays open; code side in §42.3;
+  - 048: correction in §42.4.
+- **Still open: PS-SAFE-API-012 copy removal by media hash.** It is part of the owner's P0 decision. It needs a hash on `owned_media_objects`, set at admission (a migration), and removal of identical copies at the portal decision (§7.3).
+  - Under the owner's no-backfill decision, only uploads after release 2 would carry the hash.
+  - This is the next server item; the coordinator decides whether release 2 waits for it.
+- **Not done this turn:**
+  - the client-contract review of android `7f1d6b11`, because the commit can't be fetched;
+  - the push of this work. The SSH agent holds no key.
+
+  Both need the owner's agent reload.
+
+### 42.11 Proof summary
+
+| Check | Result |
+|---|---|
+| `minorModeUnknownAgeExit` | 3/3 |
+| `maintenanceOperatorAlert` (rule, fallback, never throws, scheduler wiring) + `essentialScheduler` (embedded Postgres) + `legalCompletion` | 13/13 |
+| `resourceLinkUrl056` | 4/4 |
+| `ciGate.test` | 11/11 |
+| `privPortalMount` + `childSafetyL1Stage` | 16/16 |
+| `accountLifecycleWorker.pgproof`, `deletionWorkerRun.pgproof` | not run: they need an isolated stack from a recovery point (`--state`); identical at the base |
+| Live, read-only | `r014-unknown-age-counts` (counts), `r707-log-correlation` (aggregates), `r041-origin-cdn` (403s), passive cache headers |
+| Legal | `checkLegalRelease` on this tree: the 4 inherited issues plus client files that now match android's tree; combined view 349/349 |
+| Whole vitest | **3522/3522, 0 failed files** |

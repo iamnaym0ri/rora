@@ -26,6 +26,7 @@ jobs:
   frontend:
     name: Frontend Lint And Build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -54,6 +55,7 @@ jobs:
   backend-syntax:
     name: Backend Syntax Gate
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -74,6 +76,7 @@ jobs:
   protected-data:
     name: Protected Data Codec
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -101,6 +104,7 @@ jobs:
   admin-control-plane:
     name: Admin Control Plane
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -180,6 +184,7 @@ jobs:
     # pull requests (as before) and never runs from a role-branch push.
     if: github.event_name == 'pull_request' || github.ref_name == 'main' || github.ref_name == 'master'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4

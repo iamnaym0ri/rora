@@ -108,3 +108,20 @@ test('every required workflow and job name exists in the workflow files', async 
     for (const job of need.jobs) assert.match(file, new RegExp(`^    name: ${job.replace(/[()]/g, '\\$&')}$`, 'm'), `job "${job}" exists in ${need.workflow}`);
   }
 });
+
+test('Actions minutes (coordinator #225): the heavy suites run only on *-r, main, PRs and by hand; every job has a timeout', async () => {
+  const fs = await import('node:fs');
+  const dir = new URL('../../.github/workflows/', import.meta.url);
+  const suites = fs.readFileSync(new URL('backend-suites.yml', dir), 'utf8');
+  const push = suites.slice(suites.indexOf('  push:'), suites.indexOf('permissions:'));
+  assert.match(push, /- '\*\*-r'/);
+  assert.doesNotMatch(push, /server\/\*\*|android\/\*\*|ios\/\*\*/);
+  assert.match(suites, /^  workflow_dispatch:$/m);
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.yml'))) {
+    const text = fs.readFileSync(new URL(f, dir), 'utf8');
+    const jobs = (text.match(/^    runs-on: /gm) || []).length;
+    const limits = [...text.matchAll(/^    timeout-minutes: (\d+)$/gm)].map((m) => Number(m[1]));
+    assert.equal(limits.length, jobs, `${f}: every job has timeout-minutes`);
+    assert.ok(limits.every((m) => m <= 30), `${f}: timeouts are tight`);
+  }
+});

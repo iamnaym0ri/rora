@@ -1,0 +1,190 @@
+{
+ "startedAt": "2026-10-30T17:50:35.118Z",
+ "readOnly": "on",
+ "identity": "privileged-fallback",
+ "sessionRole": "postgres",
+ "result": [
+  {
+   "label": "signals_table",
+   "ok": true,
+   "rows": [
+    {
+     "present": false
+    }
+   ],
+   "rowCount": 1
+  },
+  {
+   "label": "columns",
+   "ok": true,
+   "rows": [
+    {
+     "attname": "age_band"
+    },
+    {
+     "attname": "birth_date"
+    },
+    {
+     "attname": "birth_date_enc"
+    },
+    {
+     "attname": "eligibility_review_required"
+    },
+    {
+     "attname": "is_minor"
+    }
+   ],
+   "rowCount": 5
+  },
+  {
+   "label": "accounts",
+   "ok": true,
+   "rows": [
+    {
+     "total": "43",
+     "age_known": "12",
+     "age_unknown": "31",
+     "sixteen_seventeen_by_plain_birthday": "0",
+     "minor_by_sealed_flag": "1"
+    }
+   ],
+   "rowCount": 1
+  },
+  {
+   "label": "unknown_with_signal",
+   "ok": false,
+   "code": "42P01",
+   "message": "relation \"public.account_age_signals\" does not exist"
+  },
+  {
+   "label": "unknown_pending_deletion",
+   "ok": true,
+   "rows": [
+    {
+     "n": "0"
+    }
+   ],
+   "rowCount": 1
+  },
+  {
+   "label": "unknown_by_role",
+   "ok": true,
+   "rows": [
+    {
+     "role": "user",
+     "n": "31"
+    }
+   ],
+   "rowCount": 1
+  },
+  {
+   "label": "unknown_by_created_via",
+   "ok": true,
+   "rows": [
+    {
+     "created_via": "(none)",
+     "n": "2"
+    },
+    {
+     "created_via": "discord",
+     "n": "7"
+    },
+    {
+     "created_via": "password",
+     "n": "22"
+    }
+   ],
+   "rowCount": 3
+  },
+  {
+   "label": "unknown_last_login",
+   "ok": true,
+   "rows": [
+    {
+     "never": "28",
+     "last_30d": "0",
+     "last_90d": "0",
+     "created_last_60d": "0"
+    }
+   ],
+   "rowCount": 1
+  },
+  {
+   "label": "unknown_owning_verses",
+   "ok": true,
+   "rows": [
+    {
+     "owners": "1",
+     "verses": "1"
+    }
+   ],
+   "rowCount": 1
+  },
+  {
+   "label": "all_verses",
+   "ok": true,
+   "rows": [
+    {
+     "verses": "85",
+     "owners": "6"
+    }
+   ],
+   "rowCount": 1
+  },
+  {
+   "label": "unknown_with_posts",
+   "ok": true,
+   "rows": [
+    {
+     "authors": "8",
+     "posts": "12"
+    }
+   ],
+   "rowCount": 1
+  },
+  {
+   "label": "unknown_memberships",
+   "ok": true,
+   "rows": [
+    {
+     "members": "19"
+    }
+   ],
+   "rowCount": 1
+  },
+  {
+   "label": "review_column",
+   "ok": true,
+   "rows": [
+    {
+     "attnotnull": true,
+     "default_expr": "false"
+    }
+   ],
+   "rowCount": 1
+  },
+  {
+   "label": "unknown_review_state",
+   "ok": true,
+   "rows": [
+    {
+     "held": "0",
+     "not_held": "31",
+     "null_flag": "0"
+    }
+   ],
+   "rowCount": 1
+  },
+  {
+   "label": "owner_controlled_unknown",
+   "ok": true,
+   "rows": [
+    {
+     "unknown_of_28_30": "0",
+     "present_of_28_30": "2"
+    }
+   ],
+   "rowCount": 1
+  }
+ ]
+}
