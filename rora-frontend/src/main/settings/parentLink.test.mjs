@@ -44,6 +44,17 @@ function harness({ role = 'teen', store: suppliedStore, owns, emit, post } = {})
 }
 const invite = controller => controller.submit('invite', null, { confirm: true, parentUsername: parent.username });
 
+test('a durable controls or deletion request fences ending the same link before any write', async () => {
+  for (const kind of ['controls', 'data']) {
+    const h = harness({ role: 'parent' }); h.state.data.asParent.links = [link('parent')]; h.state.data.asParent.invitations = [];
+    h.state.data.asParent.capacity.active = 1; await h.controller.start();
+    h.store.put(998, `mutation:parent-link:${kind}:${linkId}`, { id }, 'mutation');
+    await h.controller.submit('end', linkId, { confirm: true });
+    assert.equal(h.state.writes, 0); assert(h.store.get(998, `mutation:parent-link:${kind}:${linkId}`));
+    assert.equal(h.store.get(998, key), null);
+  }
+});
+
 test('typed source .1 response is accepted for .3 lifecycle; authority and malformed reads fail closed', () => {
   assert.equal(parentLinkSnapshot(snapshot(), 999).asTeen.eligibility.canInvite, true);
   for (const body of [{}, { ok: true }, { ...snapshot(), asTeen: undefined }]) assert.throws(() => parentLinkSnapshot(body, 999));

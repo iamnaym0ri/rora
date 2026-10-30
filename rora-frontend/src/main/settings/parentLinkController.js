@@ -87,8 +87,8 @@ export function createParentLinkController({ account, api, store, ready = Promis
     submit(kind, target, body) {
       if (body?.confirm !== true || state.loading || state.busy || state.pending || state.error || !canParentLinkAction(state.snapshot, kind, target)) return Promise.resolve();
       return run(async signal => {
-        if (kind === 'end' && store.get(account, `mutation:parent-link:controls:${target}`)) {
-          set({ error: 'A controls save is still unconfirmed. Check its status before ending the link.' }); return;
+        if (kind === 'end' && (store.get(account, `mutation:parent-link:controls:${target}`) || store.get(account, `mutation:parent-link:data:${target}`))) {
+          set({ error: 'A parent request is still unconfirmed. Check its status before ending the link.' }); return;
         }
         if (store.get(account, PARENT_LINK_RECOVERY)) { await recover(signal); return; }
         const saved = parentLinkOperation(kind, target, { ...body, ...(kind === 'invite' && region ? { region } : {}) }, account, newId());

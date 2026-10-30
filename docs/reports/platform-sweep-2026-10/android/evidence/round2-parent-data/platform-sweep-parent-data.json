@@ -1,0 +1,70 @@
+{
+  "ok": true,
+  "linkId": "22222222-2222-4222-8222-222222222222",
+  "teenUserId": 999,
+  "generatedAt": "2026-10-30T12:00:00Z",
+  "categories": [
+    {
+      "category": "account",
+      "fields": {
+        "username": "fixture-teen",
+        "email": "fixture@example.invalid",
+        "createdAt": "2026-10-30T00:00:00Z",
+        "birthday": "stored sealed (age band minor)"
+      }
+    },
+    {
+      "category": "profile",
+      "fields": {
+        "displayName": "Fixture teen",
+        "bio": "<img src=\"https://example.invalid/never-fetch\" onerror=\"alert(1)\">",
+        "avatar": "https://example.invalid/never-fetch",
+        "banner": null,
+        "background": null
+      }
+    },
+    {
+      "category": "settings",
+      "fields": {
+        "privacy": {
+          "profileVisibility": "friends"
+        }
+      }
+    },
+    {
+      "category": "age records",
+      "fields": {
+        "signals": [
+          {
+            "platform": "android",
+            "source": "sandbox",
+            "status": "supervised",
+            "lowerBound": 16,
+            "upperBound": 17,
+            "observedAt": "2026-10-30T00:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "category": "usage days",
+      "fields": {
+        "days": [
+          {
+            "day": "2026-10-30",
+            "seconds": 120
+          }
+        ]
+      }
+    },
+    {
+      "category": "content counts",
+      "fields": {
+        "posts": 0,
+        "comments": 0,
+        "messagesSent": 0,
+        "note": "Counts only."
+      }
+    }
+  ]
+}

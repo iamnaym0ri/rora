@@ -136,6 +136,15 @@ test('durability failure forbids dispatch; lifecycle pending blocks a controls w
   const b = harness(); await b.controller.start(); edit(b.controller); b.store.put(998, 'mutation:parent-link:lifecycle', { id }, 'mutation');
   await b.controller.save(true); assert.equal(b.state.writes, 0);
 });
+test('unconfirmed deletion prevents controls save and same-key retry without losing either request', async () => {
+  const h = harness(); await h.controller.start(); edit(h.controller);
+  const key = `mutation:parent-link:data:${link.linkId}`;
+  h.store.put(998, key, { id }, 'mutation'); await h.controller.save(true); assert.equal(h.state.writes, 0);
+  assert(h.store.get(998, key));
+  const b = harness(); await b.controller.start(); edit(b.controller); b.state.lost = 'before'; await b.controller.save(true);
+  b.store.put(998, key, { id }, 'mutation'); b.state.lost = ''; await b.controller.retry();
+  assert.equal(b.state.writes, 1); assert(b.store.get(998, controlsKey(link.linkId))); assert(b.store.get(998, key));
+});
 test('teen is read-only and inaccessible link clears controls and usage immediately', async () => {
   const h = harness({ role: 'teen' }); await h.controller.start(); edit(h.controller); await h.controller.save(true); assert.equal(h.state.writes, 0);
   h.state.readError = error(409, 'parent_link_not_active'); await h.controller.refresh();

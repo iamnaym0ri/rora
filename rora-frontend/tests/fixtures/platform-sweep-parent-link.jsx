@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components -- Local synthetic-account fixture. */
 import React, { useState } from 'react';
 import { parentControlsData, parentUsageData } from './parent-controls-data.mjs';
+import { parentData, dataEvent } from './parent-data.mjs';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
 import { Toaster } from 'react-hot-toast';
@@ -36,19 +37,37 @@ if (query.has('ineligible')) { state.asTeen = null; state.asParent = null; }
 const controls = parentControlsData(role), usage = parentUsageData();
 window.fixtureControls = controls; window.fixtureUsage = usage;
 window.fixtureState = state; window.fixtureCalls = []; window.fixtureRecovery = recoveryStore;
+window.fixtureData = parentData();
+window.fixtureEvents = [{ ok: true, events: [dataEvent()], nextCursor: 'older' }, { ok: true, events: [dataEvent(2, 'data_deleted')], nextCursor: null }];
 let operation = null;
+window.fixtureDataReceipt = () => { const saved = recoveryStore.get(user.id, `mutation:parent-link:data:${linkId}`); operation = { operationId: saved.id, kind: 'data_deleted', status: 200, result: { ok: true, operationId: saved.id, deleted: saved.body.scopes, notDeleted: [] } }; };
 axios.defaults.baseURL = location.origin;
 axios.defaults.adapter = async config => {
   const body = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
   const operationId = config.headers?.get?.('Idempotency-Key');
   window.fixtureCalls.push({ method: config.method, url: config.url, body, operationId, params: config.params,
     csrfPresent: Boolean(config.headers?.get?.('X-CSRF-Token')), credentials: config.withCredentials,
-    pendingBeforeSend: config.method === 'post' ? recoveryStore.get(user.id, 'mutation:parent-link:lifecycle') : config.method === 'put' ? recoveryStore.get(user.id, `mutation:parent-link:controls:${linkId}`) : null });
+    pendingBeforeSend: config.method === 'post' ? recoveryStore.get(user.id, config.url.endsWith('/data/delete') ? `mutation:parent-link:data:${linkId}` : 'mutation:parent-link:lifecycle') : config.method === 'put' ? recoveryStore.get(user.id, `mutation:parent-link:controls:${linkId}`) : null });
   const answer = (data, status = 200) => ({ data: structuredClone(data), status, config, headers: {} });
   const fail = (status, data) => Promise.reject(new axios.AxiosError('Fixture refusal', 'ERR_BAD_RESPONSE', config, null, { data, status, config, headers: {} }));
   if (config.url.includes('/parent-link/operations/')) {
     if (window.fixtureStatusFail) return fail(503, { code: 'parent_link_unavailable' });
     return operation ? answer({ ok: true, operation }) : fail(404, { code: 'parent_link_operation_not_found' });
+  }
+  if (/\/(data|data\/download|data\/delete|events)$/.test(config.url)) {
+    if (window.fixtureDataGone) return fail(404, { code: 'parent_link_not_found' });
+    if (window.fixtureDataReadFail) return fail(503, { code: 'parent_link_unavailable' });
+    if (config.url.endsWith('/events')) return answer(window.fixtureEvents.shift());
+    if (config.method === 'get') {
+      if (window.fixtureDataDelay) await new Promise(resolve => { window.fixtureDataResolve = resolve; });
+      return answer(window.fixtureData);
+    }
+    if (config.method !== 'post' || !config.url.endsWith('/data/delete')) throw Error('Unexpected data request');
+    if (window.fixtureDataUnknown) throw new axios.AxiosError('Fixture unknown deletion', 'ECONNABORTED', config);
+    const result = { ok: true, operationId, deleted: body.scopes.filter(scope => scope !== 'usage'), notDeleted: body.scopes.includes('usage') ? [{ scope: 'usage', reason: 'legal_hold' }] : [] };
+    operation = { operationId, kind: 'data_deleted', status: 200, result };
+    if (window.fixtureDataLost) throw new axios.AxiosError('Fixture lost receipt', 'ECONNABORTED', config);
+    return answer(result);
   }
   if (config.url.endsWith('/controls') || config.url.endsWith('/usage')) {
     if (window.fixtureControlsGone) return fail(409, { code: 'parent_link_not_active' });

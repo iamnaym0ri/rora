@@ -357,3 +357,8 @@ PS-SAFE-API-011 legacy create/reply/edit hold handling implemented on source/fix
 ## Round 2 parent time-limit checkpoint
 
 See [round2-parent-time.md](round2-parent-time.md) and [verification](evidence/round2-parent-time/verification.json). PS-AGE-API-904 foreground heartbeat and423screen implemented on source/fixtures; canonical904partial andPS-3.14in_progress.14Node/34actual-runtime browser checks pass;4-filelintclean. Same8bindings,BOUND FILES FINALyes. MAIN UI TOUCHED:approved904global limit/exits and preserving open safety dialogs. No phone/social/build/production action. Data/events/invalidation and coordinated server incorporation remain.
+
+
+## Round 2 parent data and activity checkpoint
+
+See [round2-parent-data.md](round2-parent-data.md) and [verification](evidence/round2-parent-data/verification.json). PS-AGE-API-904 data review/download, scoped deletion and recent recorded activity implemented on source/fixtures. An absent deletion receipt remains unknown; the exact request is retained and never blindly resent. Canonical 904 remains partial and PS-3.14 in_progress. 50 Node tests and 140 browser assertions pass; 15-file lint clean. Same eight bindings; BOUND FILES FINAL yes. MAIN UI TOUCHED: authorized 904 Settings data/activity and pending-operation fences. No phone, social, build or production action. Cross-screen invalidation and the single corrected, reviewed server incorporation remain; #1377/#1379 are changes-required. Details include the source-only event pagination observation.

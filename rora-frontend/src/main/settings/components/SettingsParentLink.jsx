@@ -10,6 +10,8 @@ import { US_REGIONS } from '../../../pages/auth/signupGates.js';
 import ParentControlsPanel from './ParentControlsPanel.jsx';
 import { controlsKey } from '../parentControls.js';
 import { recoveryStore } from '../../../platform/browserRecovery.js';
+import ParentDataPanel from './ParentDataPanel.jsx';
+import { dataKey } from '../parentData.js';
 
 const permissionCopy = "A linked parent can manage the teen's privacy and account settings, see and limit time spent, restrict purchases, and review, download or request deletion of the teen's data. They can also change the usual minor privacy and recommendation defaults. Either person can end the link; the other will be notified.";
 const actionNames = { invite: 'Send invitation', cancel: 'Cancel invitation', accept: 'Accept invitation', decline: 'Decline invitation', end: 'End parent link' };
@@ -31,6 +33,9 @@ export default function SettingsParentLink({ accountId, innerRef }) {
   const [choice, setChoice] = useState(null), [confirmed, setConfirmed] = useState(false);
   const [working, setWorking] = useState({});
   const onWorking = useCallback((id, value) => setWorking(previous => previous[id] === value ? previous : { ...previous, [id]: value }), []);
+  const controlsWorking = useCallback((id, value) => onWorking(`${id}:controls`, value), [onWorking]);
+  const dataWorking = useCallback((id, value) => onWorking(`${id}:data`, value), [onWorking]);
+  const linkWorking = id => working[`${id}:controls`] || working[`${id}:data`];
   const heading = useRef(null);
   const snapshot = model.snapshot;
   const locked = model.loading || model.busy || Boolean(model.pending || model.error);
@@ -41,7 +46,7 @@ export default function SettingsParentLink({ accountId, innerRef }) {
     setConfirmed(false);
     setChoice({ kind, target: row?.invitationId || row?.linkId || null, row, snapshot, username: username.trim() });
   };
-  const currentChoice = choice?.snapshot === snapshot && !locked && !working[choice?.target] ? choice : null;
+  const currentChoice = choice?.snapshot === snapshot && !locked && !linkWorking(choice?.target) ? choice : null;
   const submit = async event => {
     event.preventDefault();
     if (!confirmed || !currentChoice) return;
@@ -50,9 +55,10 @@ export default function SettingsParentLink({ accountId, innerRef }) {
   };
   const linkRow = row => <div key={row.linkId}>
     <SettingsRow label={`Linked ${row.role === 'teen' ? 'parent' : 'teen'}: ${parentLinkName(row.role === 'teen' ? row.parent : row.teen)}`} description="This parent link is active.">
-      <button type="button" className="main-settings-connected-btn" disabled={locked || working[row.linkId] || Boolean(recoveryStore.get(accountId, controlsKey(row.linkId)))} onClick={() => choose('end', row)}>End parent link</button>
+      <button type="button" className="main-settings-connected-btn" disabled={locked || linkWorking(row.linkId) || Boolean(recoveryStore.get(accountId, controlsKey(row.linkId)) || recoveryStore.get(accountId, dataKey(row.linkId)))} onClick={() => choose('end', row)}>End parent link</button>
     </SettingsRow>
-    <ParentControlsPanel accountId={accountId} link={row} onWorking={onWorking} onInvalidated={() => model.refresh()} />
+    <ParentControlsPanel accountId={accountId} link={row} onWorking={controlsWorking} onInvalidated={() => model.refresh()} />
+    <ParentDataPanel accountId={accountId} link={row} onWorking={dataWorking} onInvalidated={() => model.refresh()} />
   </div>;
   return <SettingsSectionCard sectionKey="parentLink" id="settings-parentLink" title="Parent links" innerRef={innerRef}
     description="An eligible teen invites a parent's adult Rora account. Both confirm the link. Rora uses birthday and available store age information to check account eligibility; it does not check identity documents.">

@@ -1,4 +1,5 @@
 import { PARENT_LINK_ROOT, PARENT_LINK_RECOVERY } from './parentLink.js';
+import { dataKey } from './parentData.js';
 import { controlsKey, controlsPath, controlsSnapshot, controlsDraft, controlsPatch, controlsDirty,
   controlsOperation, validControlsOperation, recordedControls, controlsWriteReceipt, controlsRefusal, inactiveParentLink, usageSnapshot } from './parentControls.js';
 
@@ -76,7 +77,7 @@ export function createParentControlsController({ account, link, api, store, read
   };
   const dispatch = async (saved, signal) => {
     if (!await store.flush()) throw Error('Recovery not durable');
-    if (!current() || store.get(account, PARENT_LINK_RECOVERY)) throw Error('Another change is pending');
+    if (!current() || store.get(account, PARENT_LINK_RECOVERY) || store.get(account, dataKey(link.linkId))) throw Error('Another change is pending');
     let response;
     try { response = await api.put(path, saved.body, { signal, timeout: 15000, headers: { 'Idempotency-Key': saved.id } }); }
     catch (error) {
@@ -111,7 +112,7 @@ export function createParentControlsController({ account, link, api, store, read
       if (confirmed !== true || !current() || flight || state.pending || state.error || link.role !== 'parent' || !controlsDirty(state.snapshot, state.draft)) return Promise.resolve();
       return run(async signal => {
         if (store.get(account, key)) { await recover(signal); return; }
-        if (store.get(account, PARENT_LINK_RECOVERY)) throw Error('Link change pending');
+        if (store.get(account, PARENT_LINK_RECOVERY) || store.get(account, dataKey(link.linkId))) throw Error('Link change pending');
         const saved = controlsOperation(link, account, controlsPatch(state.snapshot, state.draft), newId());
         if (!store.put(account, key, saved, 'mutation')) throw Error('Recovery save failed');
         set({ pending: saved, notice: '' }); await dispatch(saved, signal);

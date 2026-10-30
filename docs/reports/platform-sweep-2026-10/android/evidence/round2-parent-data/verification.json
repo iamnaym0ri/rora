@@ -1,0 +1,123 @@
+{
+  "execution": "android-mvvhll2k-ihpd5.a1",
+  "task": "android-fix-continue",
+  "source": "containing client-work commit",
+  "base": "0056326de6c8a477e1b2565e75bdd830f49c834f",
+  "inputHashes": {
+    "round2-parent-time.md": "7d34e0493dc9c4fadd10bdd8aa3559e63558eeb03ab071932a78e55665d71636",
+    "evidence/round2-parent-time/verification.json": "77694b025a4b574c40c3336e36f8e4b31742d3775ecf8f43387b24e754cbb371",
+    "legal-binding-request.json": "1db4c5ab6575093d8719d94ba73fc19e6e693ad7eb7fa57d53d5f1c535e1993d",
+    "context.md": "d84f6f4b34d019fec9219be4d5256748b07f21ecd07462a29e67b3d173802d16"
+  },
+  "consumedInboxThrough": 1382,
+  "contract": {
+    "commit": "c6ec95a57d9ede111ed78eb080e7f5b8e0423c09",
+    "version": "parent-link-2026-10-30.3",
+    "sha256": "0ce75c9d96e9dc7425ccdc00867a9c410740b5364d4c97263ea1bfb44b9e0b60"
+  },
+  "contextOnlyServer": "bc7626fee7bf8ebbf9ad60d6c39b3f65cf8497f8",
+  "fetchedServerHead": "225926fdd40c2f2f38e46ccab588ea1b4c6e36b1",
+  "incorporatedServer": "eeb1531515f5dc205f9dce9e617fa4d8968caf42",
+  "facets": {
+    "PS-AGE-API-904": "data review/download/scoped erasure/activity implemented on source-fixtures; whole finding partial",
+    "PS-3.14": "in_progress"
+  },
+  "tests": {
+    "node": {
+      "command": "node --test src/main/settings/parentData.test.mjs src/platform/parentDataExport.test.mjs src/main/settings/parentLink.test.mjs src/main/settings/parentControls.test.mjs",
+      "pass": 50,
+      "fail": 0
+    },
+    "browser": {
+      "runner": "Playwright CLI run-code; actual Settings components",
+      "dataChecks": 40,
+      "controlsChecks": 47,
+      "lifecycleChecks": 53,
+      "port": 4245,
+      "existingScriptPortSubstitution": "4243 -> 4245 only",
+      "external": 0,
+      "realApi": 0,
+      "pageErrors": []
+    },
+    "lint": {
+      "command": "node node_modules/eslint/bin/eslint.js <15 changed JavaScript/JSX/fixture files listed in sourceHashes>",
+      "files": 15,
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "sourceHashes": {
+    "rora-frontend/src/main/settings/parentData.js": "330638b56e2e0db2e068069dd0713c13ccedfd8b04c8a1ebdfce7d6d0d7276c5",
+    "rora-frontend/src/main/settings/parentDataController.js": "f091a8da74d92f79b0326df6832618d943eeb79af300a7fc195b34a9e7bb601e",
+    "rora-frontend/src/main/settings/parentData.test.mjs": "bac25b057fc08f35597e847323c5cb30bd3a02a0a0ee07d28d857725fd8b6dcc",
+    "rora-frontend/src/main/settings/hooks/useParentData.js": "b78103c5d7762428832a00c9151f2ae9d4db2d1c4a9808673dfe03a5116ae527",
+    "rora-frontend/src/main/settings/components/ParentDataPanel.jsx": "b0054b6e9cb1390b1f2e03833f4307bcf0bdae68884ea4c38e8b2b80764da6a5",
+    "rora-frontend/src/main/settings/components/parentData.css": "7b2679cbef1c7fa88e8604d1dea6540ab1b7314db5e8e769fbcdf47cf5bff872",
+    "rora-frontend/src/main/settings/components/SettingsParentLink.jsx": "46163dba7039961fda585d16aa743de831687cc663b3dd7fde49138f36264beb",
+    "rora-frontend/src/main/settings/parentLinkController.js": "0cc80c812c66af9733e723ed5d02f699f143c981abaaa81fc711844550906370",
+    "rora-frontend/src/main/settings/parentLink.test.mjs": "69157af199e7bbefc731259ca7f269cfd15dfe9246723fde8ffe88ff02bb7d3d",
+    "rora-frontend/src/main/settings/parentControlsController.js": "e02bff3366609ae7a97f419c879c7dfc6366f5e152e4600d6bc3c17cad251761",
+    "rora-frontend/src/main/settings/parentControls.test.mjs": "dbc1dbd666d36ee1c1cb4298888a68b18a5ac32b0424f6fb61286dcb9c911c35",
+    "rora-frontend/src/platform/parentDataExport.js": "6bb3ff25f840d01c6f19fe2f6af77f6607545c96ba51171d6237d8e6e3492fdc",
+    "rora-frontend/src/platform/parentDataExport.test.mjs": "3e988614091fd0ae629f5ba323a43a194e11c786a3510a20d1d7402633ee1783",
+    "rora-frontend/tests/fixtures/parent-data.mjs": "1382f0bdd833f91f3cc227b25e5230e490233f11bdc59a938e2f9e8516f9f7ab",
+    "rora-frontend/tests/fixtures/platform-sweep-parent-link.jsx": "6dde25a4cd93bf72a9930073172a8340aa6151f9968ab398ccec5757401e1d9d",
+    "rora-frontend/tests/fixtures/platform-sweep-parent-data.browser.mjs": "52dacfa432059986abc1d717b448ff0e6567ee8fb1b71522e388d85351c9dd35"
+  },
+  "evidenceHashes": {
+    "platform-sweep-parent-data.png": "dd0cb0c064219cc7a93dd56d20a064410517f612ab527f547ec978f0011c469c",
+    "platform-sweep-parent-data.json": "101b19948d48136cb2a2c8a75f8b8104e23ebff301774fa7d9815c388d8c4011"
+  },
+  "bindingsChecked": 349,
+  "bindingMismatches": [
+    "rora-frontend/src/Auth.jsx",
+    "rora-frontend/src/blocks/features/settingsBlock.jsx",
+    "rora-frontend/src/main/MainShell.jsx",
+    "rora-frontend/src/main/settings/SettingsPage.jsx",
+    "rora-frontend/src/main/utils/oauthErrorCopy.js",
+    "rora-frontend/src/pages/Login.jsx",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx"
+  ],
+  "boundSourceEdits": [],
+  "boundFilesFinal": true,
+  "guards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "activationAllowed": false,
+  "originalUntracked": [
+    "docs/reports/self-verse-variant-layer/",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-actions.jsonl",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-identity-single-ring.png",
+    "docs/reports/verse-batch6/stage2/android/cp09-targets-evidence/ordinary-before.png",
+    "output/",
+    "rora-frontend/.playwright-cli/",
+    "rora-frontend/tests/fixtures/.b6-device-generator.mjs",
+    "rora-frontend/tests/fixtures/verse-b6-de-data.json",
+    "rora-frontend/tests/fixtures/verse-b6-device-data.json",
+    "rora-frontend/tests/visual/.b6-de-channel-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-showcase-generator.mjs"
+  ],
+  "socialLedgerDelta": 0,
+  "findingsUnchanged": true,
+  "skillsUsed": [
+    "playwright"
+  ],
+  "buildAttempted": false,
+  "installAttempted": false,
+  "phoneAccess": false,
+  "ownedResourcesStopped": [
+    "sweep-parent-data",
+    "Vite4245"
+  ],
+  "proof": {
+    "I": "50 Node; 40 data +47 controls +53 lifecycle browser checks; native export mocks only",
+    "C": "source/input/evidence hashes and guards",
+    "P2": "none",
+    "D": "none",
+    "O": "none"
+  }
+}
