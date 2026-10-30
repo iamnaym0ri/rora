@@ -13,6 +13,7 @@ import {
   sanitizeFieldValue,
   validateFieldValue,
 } from "../settingsRegistry.js";
+import { rememberSettingRefusal, restoreSettingValue, settingRefusal, settingRestriction, settingsPolicyMeta } from "../settingRestrictions.js";
 import { applyThemeChoice, getThemeState } from "../../../theme/themeController.js";
 
 const DEFAULT_META = {
@@ -319,6 +320,7 @@ export default function useMainSettings({ user } = {}) {
       setErrors([]);
 
       const nextMeta = {
+        ...settingsPolicyMeta(settingsResult.value?.data?.meta),
         source: settingsResult.value?.data?.meta?.source || DEFAULT_META.source,
         updatedAt: settingsResult.value?.data?.meta?.updatedAt || null,
         version:
@@ -353,10 +355,11 @@ export default function useMainSettings({ user } = {}) {
 
   const setFieldValue = useCallback((sectionKey, fieldKey, nextValue) => {
     const field = getFieldDefinition(sectionKey, fieldKey);
-    if (!field) return;
+    if (!field || loading || saving) return;
 
     const keyPath = `${sectionKey}.${fieldKey}`;
     const normalizedValue = sanitizeFieldValue(field, nextValue);
+    if (!settingRestriction(meta, keyPath).permits(normalizedValue)) return;
     const message = validateFieldValue(field, normalizedValue);
 
     setErrors((prev) => {
@@ -377,7 +380,7 @@ export default function useMainSettings({ user } = {}) {
       setDirtySections(computeDirtySections(nextDraft, serverSettings));
       return nextDraft;
     });
-  }, [serverSettings]);
+  }, [serverSettings, meta, loading, saving]);
 
   /**
    * Write a verse setting's BOTH coordinates from one control.
@@ -438,6 +441,7 @@ export default function useMainSettings({ user } = {}) {
   }, [draftTheme]);
 
   const saveChanges = useCallback(async () => {
+    if (saving || loading) return false;
     if (!draftSettings || dirtySections.size === 0) {
       return true;
     }
@@ -457,6 +461,7 @@ export default function useMainSettings({ user } = {}) {
     setErrors((prev) => prev.filter((entry) => entry.source === "local"));
 
     let nextServer = deepClone(serverSettings);
+    let nextDraft = deepClone(draftSettings);
     let nextMeta = { ...meta };
     const apiErrors = [];
 
@@ -471,12 +476,20 @@ export default function useMainSettings({ user } = {}) {
           nextServer = normalizeSettings(responseSettings, user);
 
           nextMeta = {
+            ...settingsPolicyMeta(response?.data?.meta, nextMeta),
             source: response?.data?.meta?.source || nextMeta.source,
             updatedAt: response?.data?.meta?.updatedAt || nextMeta.updatedAt,
             version: response?.data?.meta?.version || nextServer?.settings_version || nextMeta.version,
           };
         } catch (error) {
-          apiErrors.push(...parseApiErrors(error, sectionKey));
+          const refusal = settingRefusal(error, { [sectionKey]: sectionPatch });
+          if (refusal) {
+            nextDraft = restoreSettingValue(nextDraft, nextServer, refusal.keyPath);
+            nextMeta = rememberSettingRefusal(nextMeta, refusal);
+            apiErrors.push(refusal);
+          } else {
+            apiErrors.push(...parseApiErrors(error, sectionKey));
+          }
         }
       }
 
@@ -486,14 +499,15 @@ export default function useMainSettings({ user } = {}) {
         setLastSavedAt(nextMeta.updatedAt);
       }
 
-      setDirtySections(computeDirtySections(draftSettings, nextServer));
+      setDraftSettings(nextDraft);
+      setDirtySections(computeDirtySections(nextDraft, nextServer));
 
       if (apiErrors.length > 0) {
         setErrors((prev) => {
           const local = prev.filter((entry) => entry.source === "local");
           return dedupeErrors([...local, ...apiErrors]);
         });
-        const genericServerError = apiErrors.find((entry) => !entry?.keyPath && entry?.message);
+        const genericServerError = apiErrors.find((entry) => entry.code || (!entry?.keyPath && entry?.message));
         toast.error(genericServerError?.message || "Some settings were rejected.");
         return false;
       }
@@ -504,7 +518,7 @@ export default function useMainSettings({ user } = {}) {
     } finally {
       setSaving(false);
     }
-  }, [dirtySections, draftSettings, meta, serverSettings, user]);
+  }, [dirtySections, draftSettings, meta, serverSettings, user, saving, loading]);
 
   const hasDirty = useMemo(() => dirtySections.size > 0, [dirtySections]);
 

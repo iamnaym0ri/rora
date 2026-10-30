@@ -1,11 +1,19 @@
 {
-  "base": "7249896a150e8c71e2ac1cfa8e5671db00a185c6",
+  "base": "86e0e009c5146044f3880556efdd11f15138ebb7",
   "mergedServer": "eeb1531515f5dc205f9dce9e617fa4d8968caf42",
   "activationAllowed": false,
   "files": {
     "rora-frontend/src/Auth.jsx": {
       "current": "3b1e24e2ef8ac01e236bc6683b2061cdbe0291869772b40ca277c7cfe62589c6",
       "required": "a96ed64691cc33ed0b1080efe10cf6383ff7ee391bf594ecc1770e03345a4617"
+    },
+    "rora-frontend/src/blocks/features/settingsBlock.jsx": {
+      "current": "5a805543bd92e74a765d1657b7c3d9eab2d146b545f1239189e5f92aa6f212f1",
+      "required": "21d9ddb28316e35f3d0b059a54f7132161fd288c48ed727ee2eb1d0f0d60aaca"
+    },
+    "rora-frontend/src/main/settings/SettingsPage.jsx": {
+      "current": "f51290fb9422034d38f8e989fca97e9f18b995fdb2d3ad64e4765b608899e664",
+      "required": "c813940765ebe089347c2947397dbd2e973475b3ddcc5bb88d2cce4911fe5c1c"
     },
     "rora-frontend/src/main/utils/oauthErrorCopy.js": {
       "current": "9fa03bd0f6075655db1a30ea1695f1fcf44412833d6ac46a5511fa09e2021645",
@@ -15,20 +23,16 @@
       "current": "c0374ede60c93ca44ea88885b4b8bd37263db01ad6d2a1aa06388b279845a1e9",
       "required": "1106d845e269db4d59822bea4baf2e3ca64949b1c1f9ba50a029a02d8a4a531d"
     },
-    "rora-frontend/src/blocks/features/settingsBlock.jsx": {
-      "current": "5a805543bd92e74a765d1657b7c3d9eab2d146b545f1239189e5f92aa6f212f1",
-      "required": "21d9ddb28316e35f3d0b059a54f7132161fd288c48ed727ee2eb1d0f0d60aaca"
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx": {
+      "current": "b3ae07ee90f157b25b0119b5b9b44844ecdddb78eb5ab684139e76658c19d8d3",
+      "required": "76faafc442f582d8e36c84f9fa2a6774799ec8ea14e07cae2f9c300b0a2582a1"
     },
     "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx": {
       "current": "c3b90f9d3b4b41704e2c0db1e7d1215467aa994c7167ad7b1f54831b69a89ea8",
       "required": "79f41a1a43a4342cfb6b23289b9b4386c3cbec5e163542cc4ca73f55574d48d2"
-    },
-    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx": {
-      "current": "b3ae07ee90f157b25b0119b5b9b44844ecdddb78eb5ab684139e76658c19d8d3",
-      "required": "76faafc442f582d8e36c84f9fa2a6774799ec8ea14e07cae2f9c300b0a2582a1"
     }
   },
-  "instruction": "Submit with this client-source now per coordinator directive after #1342. Server applies these six exact source hashes once while preserving all unrelated bindings, document selections and activationAllowed=false. Return a consumable source before ordinary build/install. 904/014 follow as a later delta candidate.",
+  "instruction": "Cumulative checkpoint for the next delta client-source. The six hashes already submitted with #1348 are unchanged; do not request another intermediate refresh. Fold any additional hashes once with the next reviewable delta after Round 2 server-source incorporation. Preserve unrelated bindings, document selections and activationAllowed=false.",
   "candidate": "containing client-source commit",
   "reviewBase": "b5c927f4e56ee2451500688119f70fa7439c4abb"
 }

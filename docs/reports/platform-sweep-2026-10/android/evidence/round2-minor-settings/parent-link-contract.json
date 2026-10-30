@@ -1,0 +1,644 @@
+{
+  "contract": "PS-AGE-API-904 Texas SCOPE Act (Tex. Bus. & Com. Code ch. 509) verified-parent tools: the mutual-consent parent link (owner option A, 30 Oct 2026, directive #214). Answers android's parent-link-contract-request.json at ee970269 (#1314). Server: phase3-round2.md section 33.",
+  "version": "parent-link-2026-10-30.3",
+  "status": "IMPLEMENTED on source (server-work, phase3-round2.md sections 33-34): every part. Built against fixtures and disposable databases only; no real minor accounts. Not reviewed or live yet.",
+  "implemented": {
+    "link lifecycle (eligibility, invite, cancel, accept, decline, end, read, operation lookup, notices, migration 12)": "source + fixture + disposable DB (server-work 7b988a02)",
+    "controls (settings locks, enforcement on the teen's settings save, purchases, §509.052 items)": "source + disposable DB (migration 13; this server-work)",
+    "time use (heartbeat, usage read, daily limit enforced at requireAuth)": "source + disposable DB (migration 13; this server-work)",
+    "data review, download and deletion": "source + disposable DB (this server-work)"
+  },
+  "method": {
+    "name": "mutual-consent adult account link",
+    "describeAs": "A teen links a parent's adult Rora account; both accounts confirm. Rora checks that the parent account is an adult account (18+ by its birthday and, where a phone store reports one, by the store age signal under the lowest-age rule). Rora does NOT check identity documents and uses no verification vendor. Never describe it as identity or document verification.",
+    "confirmations": {
+      "1": "the teen's invitation (POST /invitations, an explicit confirm: true naming one parent account)",
+      "2": "the parent's acceptance (POST /invitations/:id/accept, confirm: true). The link is active only after both."
+    },
+    "basis": "SCOPE §509.054 tools for a verified parent; §509.103 review/download/delete; §509.052 defaults (see controls.defaults)."
+  },
+  "eligibility": {
+    "teen": {
+      "knownMinor": "effective age band 16_17 (accountAgeSignalService.readEffectiveAgeStatus: birthday and every store signal, lowest age wins). under_16 accounts never exist past sign-up; adult accounts are not teens.",
+      "region": "the invitation is offered where SCOPE applies: the visitor's US state from Cloudflare (cf-region-code with CF-IPCountry US) is in parentLinkRegions (data: ['US-TX']); when the header is absent, the self-declared region in the request body is used (the 901 fallback). The region gates STARTING a link only; an active link survives travel.",
+      "account": "active (not pending deletion, not suspended or banned, not held for eligibility review).",
+      "limits": "one open link (invited or active) per teen."
+    },
+    "parent": {
+      "adult": "effective age band adult (birthday 18+ AND no store signal below 18; a declined or unavailable store signal does not block; a revoked or under-18 signal blocks).",
+      "account": "active, not held, not the teen, no block in either direction.",
+      "limits": "at most 5 active links per parent; pending invitations do not count until accepted."
+    },
+    "unknownOrConflicting": {
+      "store signal declined/unavailable": "the birthday decides (as everywhere: lowest-age rule over the evidence that exists).",
+      "signals conflict": "the lower age wins: a parent with any under-18 evidence is not an adult; a teen with adult store evidence and a 16-17 birthday stays a known minor.",
+      "missing region": "422 region_required: ask for the state (the 901 picker), then retry with body.region.",
+      "eligibility lost while invited": "acceptance re-checks both sides; a lost condition answers 409 invitation_unavailable and closes the invitation (expired, reason eligibility_changed).",
+      "teen turns 18 or stops being a known minor": "the link ends (closed_by system, reason teen_adult); both are notified; controls stop at once.",
+      "parent stops being an adult (a new under-18 signal) or is held, suspended, banned or deleted": "the link ends (system, parent_ineligible / account_deleted); the teen is notified."
+    }
+  },
+  "privacy": {
+    "lookup": "the teen submits the parent's exact username only (no search, no suggestions, no contact upload). Every parent-side reason a link can't start (no such account, not an adult, blocked, at capacity, held) answers the SAME 422 parent_unavailable, so the invitation can't be used to learn another account's age or status.",
+    "beforeLinking": {
+      "teen sees": "the username they typed and the invitation's state and times",
+      "parent sees (invited)": "the teen's username, display name and avatar (as the teen's public profile already shows them)"
+    },
+    "afterLinking": {
+      "each sees": "the other's userId, username, display name and avatar; the teen always sees what the parent can see and change (controls, usage, the event log)."
+    },
+    "eventLog": "every link event, control change, data review, download and deletion is recorded (parent_link_events) and readable by BOTH accounts while the link is active."
+  },
+  "states": {
+    "invitation": {
+      "invited": "confirmation 1 given; expires exactly 168 hours (7 days) after it was sent",
+      "active": "confirmation 2 given (accepted)",
+      "declined": "the parent declined (the teen is notified)",
+      "cancelled": "the teen cancelled before acceptance",
+      "expired": "not accepted within 7 days, or eligibility changed before acceptance"
+    },
+    "link": {
+      "active": "controls apply",
+      "ended": "either side ended it, or the system did (teen_adult, parent_ineligible, account_deleted); the other side is notified; controls, locks and usage records are removed at once"
+    },
+    "diagram": "invited --accept--> active --end--> ended; invited --decline--> declined; invited --cancel--> cancelled; invited --7 days or eligibility lost--> expired. Final states never change. A teen may invite again after any final state.",
+    "authority": {
+      "teen": [
+        "read own link and invitations",
+        "invite",
+        "cancel own invitation",
+        "end the link",
+        "read controls, usage and the event log"
+      ],
+      "parent (invited)": [
+        "read the invitation",
+        "accept",
+        "decline"
+      ],
+      "parent (active)": [
+        "read the link",
+        "end the link",
+        "read and change controls",
+        "read usage",
+        "review, download and delete the teen's data (scopes below)",
+        "read the event log"
+      ],
+      "anyone else": [
+        "nothing: 404 parent_link_not_found for every id"
+      ]
+    }
+  },
+  "endpoints": {
+    "base": "/rora/main/parent-link (signed in; every write: CSRF as every write, Idempotency-Key header (UUID) REQUIRED, rate limit parent-link-write 20/min/account; reads 60/min)",
+    "GET /rora/main/parent-link": {
+      "200": {
+        "ok": true,
+        "version": "parent-link-2026-10-30.1",
+        "asTeen": {
+          "eligibility": {
+            "canInvite": "boolean",
+            "reasons": [
+              "not_known_minor | region_not_supported | region_required | account_restricted | link_open"
+            ],
+            "region": "US-TX | null (the state used)"
+          },
+          "invitation": "Invitation | null (the open one)",
+          "link": "Link | null (the active one)"
+        },
+        "asParent": {
+          "invitations": [
+            "Invitation (invited, addressed to me)"
+          ],
+          "links": [
+            "Link (active)"
+          ],
+          "capacity": {
+            "max": 5,
+            "active": "number"
+          }
+        }
+      },
+      "notes": "asTeen is null for an adult; asParent is null for a non-adult. Final (closed) items are not listed; the event log keeps them."
+    },
+    "POST /rora/main/parent-link/invitations": {
+      "body": {
+        "parentUsername": "string 1..40, exact",
+        "confirm": true,
+        "region": "optional two letters (only when the header is absent)"
+      },
+      "201": {
+        "ok": true,
+        "operationId": "<uuid>",
+        "invitation": "Invitation"
+      },
+      "errors": {
+        "400 invalid_parent_link_request": "shape",
+        "403 not_known_minor": "the caller is not a 16-17 account",
+        "422 region_not_supported": "the state is not in parentLinkRegions",
+        "422 region_required": "no header and no body.region",
+        "422 parent_unavailable": "any parent-side reason (see privacy.lookup)",
+        "409 invitation_open": "the teen already has an open invitation (body.invitation) or link (body.link)",
+        "409 idempotency_conflict": "same Idempotency-Key, different body"
+      }
+    },
+    "POST /rora/main/parent-link/invitations/:invitationId/cancel": {
+      "by": "teen",
+      "body": {
+        "confirm": true
+      },
+      "200": {
+        "ok": true,
+        "invitation": "Invitation (cancelled)"
+      }
+    },
+    "POST /rora/main/parent-link/invitations/:invitationId/accept": {
+      "by": "the invited parent",
+      "body": {
+        "confirm": true
+      },
+      "200": {
+        "ok": true,
+        "link": "Link (active)"
+      },
+      "errors": {
+        "409 invitation_unavailable": "no longer open (state in body), or eligibility changed (the invitation is closed expired / eligibility_changed)",
+        "409 parent_link_capacity": "5 active links already",
+        "403 parent_not_eligible": "the caller is not an adult account (only the caller learns this about themselves)"
+      }
+    },
+    "POST /rora/main/parent-link/invitations/:invitationId/decline": {
+      "by": "the invited parent",
+      "body": {
+        "confirm": true
+      },
+      "200": {
+        "ok": true,
+        "invitation": "Invitation (declined)"
+      }
+    },
+    "POST /rora/main/parent-link/links/:linkId/end": {
+      "by": "teen or parent",
+      "body": {
+        "confirm": true
+      },
+      "200": {
+        "ok": true,
+        "link": "Link (ended)"
+      }
+    },
+    "GET /rora/main/parent-link/operations/:operationId": {
+      "200": {
+        "ok": true,
+        "operation": {
+          "operationId": "<uuid>",
+          "kind": "invite | cancel | accept | decline | end | controls | data_delete",
+          "status": "the HTTP status of the original answer",
+          "result": "the original answer body",
+          "at": "<iso>"
+        }
+      },
+      "404": {
+        "code": "parent_link_operation_not_found",
+        "meaning": "this account has no completed operation with that id: nothing was changed by it. Read GET /rora/main/parent-link before deciding; never resend blindly under a NEW id."
+      }
+    },
+    "GET /rora/main/parent-link/links/:linkId/events?cursor=": {
+      "200": {
+        "ok": true,
+        "events": [
+          {
+            "id": "<uuid>",
+            "kind": "invited | accepted | declined | cancelled | expired | ended | controls_changed | data_reviewed | data_downloaded | data_deleted",
+            "by": "teen | parent | system",
+            "at": "<iso>",
+            "detail": "object (codes and field names only, never values of the teen's data)"
+          }
+        ],
+        "nextCursor": "string | null"
+      }
+    }
+  },
+  "shapes": {
+    "Invitation": {
+      "invitationId": "<uuid> (the link id)",
+      "state": "invited | declined | cancelled | expired | active",
+      "teen": {
+        "userId": "number",
+        "username": "string",
+        "displayName": "string|null",
+        "pfp": "url|null"
+      },
+      "parent": {
+        "username": "string (as typed; userId/displayName/pfp only after acceptance)"
+      },
+      "sentAt": "<iso>",
+      "expiresAt": "<iso>",
+      "closedAt": "<iso|null>",
+      "closeReason": "string|null",
+      "revision": "number"
+    },
+    "Link": {
+      "linkId": "<uuid>",
+      "state": "active | ended",
+      "teen": {
+        "userId": "number",
+        "username": "string",
+        "displayName": "string|null",
+        "pfp": "url|null"
+      },
+      "parent": {
+        "userId": "number",
+        "username": "string",
+        "displayName": "string|null",
+        "pfp": "url|null"
+      },
+      "role": "teen | parent (the caller's side)",
+      "teenConfirmedAt": "<iso>",
+      "parentConfirmedAt": "<iso>",
+      "endedAt": "<iso|null>",
+      "endedBy": "teen | parent | system | null",
+      "endReason": "teen_ended | parent_ended | teen_adult | parent_ineligible | account_deleted | null",
+      "revision": "number"
+    }
+  },
+  "operations": {
+    "identity": "every write carries Idempotency-Key (a UUID). The server records (account, operation id) with the request's keyed fingerprint and the answer, in the SAME transaction as the change (parent_link_apply_v1).",
+    "retry": "the same key and the same body answer the recorded result (never a second change); the same key with a different body is 409 idempotency_conflict.",
+    "lostAnswer": "GET /rora/main/parent-link/operations/:operationId first. 404 = no change was made by that operation id; then read GET /rora/main/parent-link and decide. Never resend blindly.",
+    "conflicts": "a write against a stale state answers 409 with the current item (invitation_unavailable, parent_link_not_active) so the client can redraw."
+  },
+  "notices": {
+    "event": "inbox platform_notice (existing type; no new type), one per event and recipient (idempotency key parent_link_<linkId>_<event>_<recipientId>), navTarget {route: 'parent_link', id: <linkId>}.",
+    "actionPayload": {
+      "kind": "parent_link_invited (to the parent) | parent_link_accepted (to the teen) | parent_link_declined (to the teen) | parent_link_cancelled (to the parent) | parent_link_expired (to the teen) | parent_link_ended (to the other side; both for system) | parent_link_controls_changed (to the teen) | parent_link_data_deleted (to the teen)",
+      "linkId": "<uuid>",
+      "by": "teen | parent | system",
+      "reason": "string|null"
+    },
+    "clientMustClear": "on parent_link_ended (or a read showing the link ended): drop every cached control, usage and teen data view for that link at once; the server has already removed the controls, locks and usage records."
+  },
+  "controls": {
+    "status": "implemented on source (migration 13: parent_link_controls with restore_on_end, parent_link_controls_v1, the close trigger)",
+    "GET /rora/main/parent-link/links/:linkId/controls": {
+      "by": "teen or parent",
+      "200": {
+        "ok": true,
+        "controls": {
+          "revision": "number",
+          "settings": {
+            "privacy": {
+              "<key>": {
+                "effective": "the teen's current value",
+                "lockedTo": "value | null (the parent's lock)",
+                "allowed": [
+                  "values the parent may lock to: equal or MORE private than the minor-mode default"
+                ]
+              }
+            }
+          },
+          "dailyLimitMinutes": "null | 15..1440 step 15",
+          "purchases": {
+            "offered": false,
+            "restricted": true,
+            "explanation": "Rora has no purchases or payments."
+          },
+          "defaults": "see defaults"
+        }
+      }
+    },
+    "PUT /rora/main/parent-link/links/:linkId/controls": {
+      "by": "parent",
+      "body": {
+        "revision": "number (the one read)",
+        "controls": {
+          "<path>": "value | null (null removes the parent's value)"
+        },
+        "dailyLimitMinutes": "null | 15..1440 step 15",
+        "confirm": true
+      },
+      "200": "the GET body",
+      "409 parent_controls_changed": "stale revision (body: current controls)",
+      "422 control_not_allowed": "an unknown path, or a value no adult account can choose (e.g. verseActivityVisibility 'specific', which needs an allow-list)",
+      "partial": "paths not sent keep the parent's value; null removes it; dailyLimitMinutes not sent keeps the limit, null removes it. The controls, restore_on_end and the operation record are written FIRST, together; then the values are applied to the teen's settings document. A failed apply answers 503: retry with the SAME Idempotency-Key, which answers the record and applies again. So a loosened setting never exists without the record that restores it."
+    },
+    "enforcement": "a value the parent set is applied to the teen's settings at once; the teen's own PATCH /settings that would change it answers 409 setting_locked_by_parent {key: <path>, lockedTo}; every saved document carries the parent's values. minorMode.* are read by the minor-mode rules (PS-SAFE-API-014), never written to the settings document.",
+    "defaults": {
+      "rule": "SCOPE §509.052 duties hold for every known minor unless a verified parent alters them. On Rora none of them is a switch: Rora offers no purchases or payments, shows no advertising, collects no precise location, and sells or shares no personal data with anyone but its named processors, for anyone. So there is nothing for a parent to turn on, and the contract lists each with alterable: false and the reason.",
+      "items": [
+        {
+          "duty": "limit collection and use of personal data",
+          "rora": "always",
+          "alterable": false
+        },
+        {
+          "duty": "no purchases or financial transactions",
+          "rora": "none offered",
+          "alterable": false
+        },
+        {
+          "duty": "no sharing, disclosure or sale",
+          "rora": "never (named processors only)",
+          "alterable": false
+        },
+        {
+          "duty": "no precise geolocation",
+          "rora": "not collected",
+          "alterable": false
+        },
+        {
+          "duty": "no targeted advertising",
+          "rora": "no advertising",
+          "alterable": false
+        }
+      ],
+      "minorMode": "Owner decision 30 Oct: a verified parent may loosen Rora's own 16-17 protections (paths above, up to what an adult can choose) as well as tighten them; lockedByLaw stays. Loosened values return to the 16-17 default when the link ends."
+    },
+    "notices": "the teen gets parent_link_controls_changed when a value actually changed.",
+    "paths": {
+      "privacy.profileVisibility": [
+        "public",
+        "friends",
+        "private"
+      ],
+      "privacy.friendRequestPolicy": [
+        "everyone",
+        "friends_of_friends",
+        "none"
+      ],
+      "privacy.directMessagePolicy": [
+        "everyone",
+        "friends",
+        "none"
+      ],
+      "privacy.showOnlineStatus": [
+        true,
+        false
+      ],
+      "privacy.verseActivityVisibility": [
+        "public",
+        "friends",
+        "self"
+      ],
+      "privacy.friendsActivityVisibility": [
+        "public",
+        "friends",
+        "self"
+      ],
+      "verseSystem.data.allowPersonalization": [
+        true,
+        false
+      ],
+      "verseSystem.data.allowTasteLearning": [
+        true,
+        false
+      ],
+      "verseSystem.data.allowCooccurrenceLearning": [
+        true,
+        false
+      ],
+      "minorMode.dmsFromFollowedOnly": [
+        true,
+        false
+      ],
+      "minorMode.adultDiscovery": [
+        true,
+        false
+      ]
+    },
+    "minorDefaults": {
+      "privacy.profileVisibility": "friends",
+      "privacy.friendRequestPolicy": "friends_of_friends",
+      "privacy.directMessagePolicy": "friends",
+      "privacy.showOnlineStatus": true,
+      "privacy.verseActivityVisibility": "friends",
+      "privacy.friendsActivityVisibility": "self",
+      "verseSystem.data.allowPersonalization": false,
+      "verseSystem.data.allowTasteLearning": false,
+      "verseSystem.data.allowCooccurrenceLearning": false,
+      "minorMode.dmsFromFollowedOnly": true,
+      "minorMode.adultDiscovery": false
+    },
+    "lockedByLaw": [
+      {
+        "item": "push quiet hours (overnight and school hours)",
+        "reason": "California SB 976 and New York SAFE for Kids: kept for every 16-17 account"
+      },
+      {
+        "item": "no purchases or payments",
+        "reason": "Rora offers none (SCOPE §509.052)"
+      },
+      {
+        "item": "no advertising",
+        "reason": "Rora shows none (SCOPE §509.052)"
+      },
+      {
+        "item": "no precise location",
+        "reason": "Rora collects none (SCOPE §509.052)"
+      },
+      {
+        "item": "no sale or sharing of personal data",
+        "reason": "never, beyond the named processors (SCOPE §509.052)"
+      }
+    ],
+    "onEnd": "when the link ends for ANY reason (teen, parent, system: teen_adult, parent_ineligible, account_deleted), in the same transaction: every loosened setting returns to its 16-17 default (restore_on_end), tightened ones keep their value (now changeable by the teen), the minor-mode rules return to their defaults, and the controls and usage records are deleted."
+  },
+  "timeUse": {
+    "status": "implemented on source (migration 13: account_usage_days, account_usage_sessions, record_usage_beat_v1; the 423 check in requireAuth via parentTimeLimit.js)",
+    "recording": "only while a link is active, only for the teen. POST /rora/main/usage/heartbeat {sessionId: <uuid per app foreground session>, timeZone: IANA, foreground: true} every 60 s while the app is in the foreground (and once when it goes to the background). The server credits at most the time since that session's previous heartbeat, capped at 60 s, so a repeat or a burst never adds time.",
+    "day": "the calendar day in the time zone of the latest heartbeat (IANA); an invalid or missing zone is recorded as UTC and reported timeZone: 'UTC', timeZoneKnown: false.",
+    "GET /rora/main/parent-link/links/:linkId/usage?days=1..30": {
+      "200": {
+        "ok": true,
+        "timeZone": "string",
+        "timeZoneKnown": "boolean",
+        "days": [
+          {
+            "day": "YYYY-MM-DD",
+            "seconds": "number | null (null = no record: unknown, NOT zero)",
+            "complete": "boolean (false for today, and for a day with a gap in heartbeats beyond 5 minutes while in the foreground)"
+          }
+        ],
+        "limit": {
+          "dailyLimitMinutes": "number|null",
+          "usedTodaySeconds": "number",
+          "reached": "boolean",
+          "resetsAt": "<iso, the next local midnight>"
+        }
+      }
+    },
+    "heartbeatAnswer": {
+      "200": {
+        "ok": true,
+        "recorded": "boolean (false when the account has no active link)",
+        "limit": "as above, or null"
+      }
+    },
+    "enforcement": "server-side: when reached, every authenticated request of the teen answers 423 {code: 'parent_time_limit_reached', resetsAt} EXCEPT: auth/session/logout, GET /settings and /parent-link/**, legal documents, account lifecycle (deletion, export requests), safety (report, block, takedown), the heartbeat and the app-version check. The app shows a time's-up screen with those exits.",
+    "retention": "usage days are kept 30 days and deleted when the link ends.",
+    "heartbeat": "POST /rora/main/usage/heartbeat {sessionId: uuid (one per app foreground session), timeZone: IANA}; requireAuth; rate limit 10/min. The first heartbeat of a session credits 0 (its start time is unknown); later ones credit min(60 s, time since that session's previous heartbeat); over 300 s marks the day incomplete. Only recorded while the caller is a linked teen.",
+    "enforcementDetail": "the supervised set (teens with a limit) is read at most every 60 s and each teen's usage at most every 15 s, so the 423 can start up to that long after the limit is reached; a refresh that fails keeps the last set and is logged. Exempt routes: /parent-link/**, /usage/heartbeat, GET /settings, /settings/blocks/**, /legal/**, /auth/**, /account/**, /logout, /report, /csrf, /app/version-policy, /takedown/**. Also every route requireAuth already lets a pending-deletion account reach."
+  },
+  "data": {
+    "status": "implemented on source (parent_link_record_v1, parent_link_delete_usage_v1)",
+    "GET /rora/main/parent-link/links/:linkId/data": {
+      "by": "parent",
+      "200": {
+        "ok": true,
+        "categories": [
+          {
+            "category": "account (username, email, birthday, created date)",
+            "fields": "values"
+          },
+          {
+            "category": "profile (display name, bio, links, avatar)"
+          },
+          {
+            "category": "settings"
+          },
+          {
+            "category": "age and region records (bands and sources, never raw store payloads)"
+          },
+          {
+            "category": "usage days"
+          },
+          {
+            "category": "content counts (posts, comments, messages: counts only; contents are not shown to the parent)"
+          }
+        ],
+        "generatedAt": "<iso>"
+      },
+      "audit": "event data_reviewed"
+    },
+    "GET /rora/main/parent-link/links/:linkId/data/download": {
+      "by": "parent",
+      "answer": "200 application/json attachment rora-teen-data-<date>.json, the same categories; synchronous; no stored export file",
+      "audit": "event data_downloaded"
+    },
+    "POST /rora/main/parent-link/links/:linkId/data/delete": {
+      "by": "parent",
+      "body": {
+        "scopes": [
+          "profile_text (the display name reset to the username, and the bio)",
+          "avatar (the profile picture reference)",
+          "usage"
+        ],
+        "confirm": true
+      },
+      "200": {
+        "ok": true,
+        "deleted": [
+          "scopes done"
+        ],
+        "notDeleted": [
+          {
+            "scope": "...",
+            "reason": "legal_hold | not_present"
+          }
+        ]
+      },
+      "audit": "event data_deleted (scopes only)",
+      "notAccountDeletion": "deleting data never deletes the account. Account deletion stays the teen's own flow (Settings > Delete account) and the operator's reviewed deletion path; data under a child-safety legal hold is never deleted by this request.",
+      "limits": "profile links are not a separate stored field (none to delete); the avatar's media object is removed from the profile, and storage follows the ordinary media cleanup. Idempotent: deleting what is already gone is not an error."
+    },
+    "notices": "the teen gets parent_link_data_deleted."
+  },
+  "fixtures": [
+    {
+      "case": "adult teen? no: an adult account reads asTeen null and POST /invitations answers 403 not_known_minor"
+    },
+    {
+      "case": "16-17 in US-TX invites an adult by exact username",
+      "expect": "201 invitation invited; the parent gets parent_link_invited"
+    },
+    {
+      "case": "16-17 outside parentLinkRegions",
+      "expect": "422 region_not_supported; nothing stored"
+    },
+    {
+      "case": "no region header, no body.region (US visitor)",
+      "expect": "422 region_required"
+    },
+    {
+      "case": "parent username unknown / under 18 by store signal / blocked / at capacity",
+      "expect": "the same 422 parent_unavailable for all four"
+    },
+    {
+      "case": "second invitation while one is open",
+      "expect": "409 invitation_open with the open invitation"
+    },
+    {
+      "case": "lost 201, retry same key and body",
+      "expect": "the same 201 body, one invitation"
+    },
+    {
+      "case": "same key, different parentUsername",
+      "expect": "409 idempotency_conflict"
+    },
+    {
+      "case": "lost answer, GET operation",
+      "expect": "200 with the recorded answer; an unknown id is 404 (nothing changed)"
+    },
+    {
+      "case": "parent accepts within 7 days",
+      "expect": "200 link active; the teen gets parent_link_accepted; both confirmations recorded"
+    },
+    {
+      "case": "parent accepts after 7 days",
+      "expect": "409 invitation_unavailable state expired"
+    },
+    {
+      "case": "the teen turned 18 before acceptance",
+      "expect": "409 invitation_unavailable; the invitation is expired with reason eligibility_changed"
+    },
+    {
+      "case": "a wrong account opens /invitations/:id/accept",
+      "expect": "404 parent_link_not_found"
+    },
+    {
+      "case": "parent declines",
+      "expect": "declined; the teen gets parent_link_declined"
+    },
+    {
+      "case": "teen cancels",
+      "expect": "cancelled; the parent gets parent_link_cancelled"
+    },
+    {
+      "case": "either side ends",
+      "expect": "ended; the other side gets parent_link_ended; controls and usage removed"
+    },
+    {
+      "case": "the teen turns 18 while linked",
+      "expect": "maintenance ends it (system, teen_adult); both notified"
+    },
+    {
+      "case": "the parent gets an under-18 store signal",
+      "expect": "maintenance ends it (system, parent_ineligible); the teen notified"
+    },
+    {
+      "case": "time limit 60 minutes reached (contract-only)",
+      "expect": "heartbeat limit.reached true; other requests 423 parent_time_limit_reached; settings and parent-link reads still work"
+    },
+    {
+      "case": "no heartbeats on a day (contract-only)",
+      "expect": "seconds null, complete false (unknown, never 0)"
+    },
+    {
+      "case": "data delete profile_text + usage (contract-only, mocked data)",
+      "expect": "deleted both; the account remains; event data_deleted"
+    }
+  ],
+  "data_files": {
+    "parentLinkRegions": "roraArch/contracts/signupRegions.json parentLinkRegions (data only, like the state gates)"
+  },
+  "legalText": "Describe exactly: a teen in Texas can link a parent's adult Rora account; both accounts confirm; Rora checks the parent account is an adult account by its birthday and, where available, the app store's age signal; Rora does not verify identity documents. Then list the tools as built (and only as built). Say that a linked parent can turn on settings an adult can choose for the teen, including messages from anyone, the personalised feed and appearing in suggestions to adults, and that those return to the teen defaults when the link ends.",
+  "changedIn3": {
+    "why": "Owner decision 30 Oct (904): a linked, verified parent MAY LOOSEN Rora's own 16-17 defaults, not only tighten them. Rails: never anything SCOPE §509.052 or another law requires (lockedByLaw, with reasons); never beyond what an adult account can choose; every change recorded and the teen notified; when the link ends for ANY reason, every loosened setting returns to the 16-17 default. The owner accepted the fake-parent risk (parent adulthood = birthday + store signal).",
+    "forAndroid": [
+      "PUT body: `controls` (flat paths → value; null removes) REPLACES `settings.privacy`. Example: {revision, confirm: true, controls: {\"privacy.directMessagePolicy\": \"everyone\", \"verseSystem.data.allowPersonalization\": true, \"minorMode.adultDiscovery\": true}, dailyLimitMinutes}.",
+      "GET/PUT answer: `controls.controls` is keyed by path, each {effective, lockedTo, allowed (EVERY value an adult can choose), minorDefault, loosened (true when looser than the 16-17 default), kind: 'setting' | 'minor_mode_rule'}. `lockedByLaw` lists what no parent can change, with the reason. `restoreOnEnd` lists the paths that will return to their default when the link ends.",
+      "New paths: privacy.* (six, full adult range), verseSystem.data.allowPersonalization / allowTasteLearning / allowCooccurrenceLearning (the personalised feed and learning), minorMode.dmsFromFollowedOnly and minorMode.adultDiscovery (Rora's server-side 16-17 rules; not settings).",
+      "Teen side: the 409 setting_locked_by_parent key is now the full path (e.g. privacy.directMessagePolicy, verseSystem.data.allowPersonalization). Show the teen what is loosened as well as what is locked.",
+      "When the link ends, the server has already put every loosened setting back: reload the teen's settings after parent_link_ended."
+    ]
+  }
+}

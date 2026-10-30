@@ -122,7 +122,7 @@ const SECTION_DEFINITIONS = [
           { value: "none", label: "Nobody" },
         ],
         enforced: true,
-        description: "Who can start a new conversation with you. People you already talk to are unaffected.",
+        description: "Who can send you direct messages.",
       },
       {
         key: "showOnlineStatus",

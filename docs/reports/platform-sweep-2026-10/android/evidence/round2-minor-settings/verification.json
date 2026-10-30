@@ -1,0 +1,113 @@
+{
+  "execution": "android-mvvbfhyg-jh60y.a2",
+  "task": "android-fix-continue",
+  "source": "containing client-work commit",
+  "base": "86e0e009c5146044f3880556efdd11f15138ebb7",
+  "inputHashes": {
+    "client-parity-1352-response.md": "266ae8ff42fc4b9591f15d11d128ef1f64e9064c6a82f72e66dbcc3fabe66ac1",
+    "evidence/client-parity-1352/verification.json": "56438a981c2fb2c47c100979287c83bc16663458690c0b22f3c24a49188cd675",
+    "context.md": "7664a7e0b91854e5bc1f860fc20c1a9db9f429e6136c288c952b39f7410dd84d"
+  },
+  "priorAttemptHandoffVerified": 1356,
+  "consumedInboxThrough": 1358,
+  "incorporatedServer": "eeb1531515f5dc205f9dce9e617fa4d8968caf42",
+  "contracts": {
+    "parent-link-contract.json": {
+      "commit": "c6ec95a57d9ede111ed78eb080e7f5b8e0423c09",
+      "sha256": "0ce75c9d96e9dc7425ccdc00867a9c410740b5364d4c97263ea1bfb44b9e0b60"
+    },
+    "minor-mode-contract.json": {
+      "commit": "8fedf215096827b3fe31c9ce4c220c582bb26534",
+      "sha256": "5a6bf45025e6cf12da50e14cb81e1b92e3a90f40da2eec9b0c52a6f76e900983"
+    }
+  },
+  "facets": {
+    "PS-SAFE-API-014": "settings client source/fixture implemented",
+    "PS-AGE-API-904": "teen-side lock consumer source/fixture implemented; parent-link screens remain"
+  },
+  "tests": {
+    "node": {
+      "tests": 7,
+      "pass": 7,
+      "fail": 0
+    },
+    "browser": {
+      "checks": 99,
+      "external": 0,
+      "realApi": 0,
+      "evidence": "isolated Chromium actual hooks/pages; no physical/live proof",
+      "baseline": "86e0e009c5146044f3880556efdd11f15138ebb7"
+    },
+    "lint": {
+      "files": 10,
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "bindingsChecked": 349,
+  "mismatches": [
+    "rora-frontend/src/Auth.jsx",
+    "rora-frontend/src/blocks/features/settingsBlock.jsx",
+    "rora-frontend/src/main/settings/SettingsPage.jsx",
+    "rora-frontend/src/main/utils/oauthErrorCopy.js",
+    "rora-frontend/src/pages/Login.jsx",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx"
+  ],
+  "originalSixRequestsUnchanged": true,
+  "guards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "activationAllowed": false,
+  "sourceHashes": {
+    "rora-frontend/src/main/settings/SettingsPage.jsx": "c813940765ebe089347c2947397dbd2e973475b3ddcc5bb88d2cce4911fe5c1c",
+    "rora-frontend/src/main/settings/components/SettingsPolicyNotice.jsx": "c03ea058ce0d6910c578ab1516fb104f2596076d77edee63e9114ad968e8664d",
+    "rora-frontend/src/main/settings/components/SettingsSelect.jsx": "4a2b1cf7990e1a158ab3eff3dd34a6b340a1ca128750dc896d22650df4f11f7e",
+    "rora-frontend/src/main/settings/hooks/useMainSettings.js": "b52a3c0ccccb0e704ed071a85acb80e0fae253234341dcccc3bfd1376a183510",
+    "rora-frontend/src/main/settings/settingRestrictions.js": "7e25a3b2d1bd000f5658f7979f59ca48d361c3858272727d84005e187bcab9cc",
+    "rora-frontend/src/main/settings/settingRestrictions.test.mjs": "263f745d72edf1109be42c25468c7814adc822508e945b78152bbb61ad179952",
+    "rora-frontend/src/main/settings/settingsRegistry.js": "09a2386bde492c3832fc551897b1236b5891d5f665f259fe0bd12a1f0c66ef17",
+    "rora-frontend/src/main/verseSettings/VerseSettingsPage.jsx": "d6da7795ddbda55a0db2b1b686cc4a898a5eb810b67c1d2f4f82ef6d3969d8f5",
+    "rora-frontend/src/main/verseSettings/components/VerseSystemSection.jsx": "2f7e86814f3007c23c7cff99b39e45970086271d2e60963f5399f9596460d5dc",
+    "rora-frontend/src/main/verseSettings/hooks/useVerseRootSettings.js": "34a4e90452d6e224ee9570e69a6f503079d2b71fcf8e3ce6c41c61aa5e91ae39"
+  },
+  "evidenceHashes": {
+    "browser.txt": "d857a9e6ffaf24eb8f3d92c29e74e872f51cc43e467c8544ae9a97d07c8e7a9f",
+    "node.txt": "dea51e7e869a72d0e1e2a62e1f7dd766e347263622952edd0849af751d009691",
+    "lint.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "preservation.json": "519abae13e588e4f64212e9db4ef701b9aa8db786ea3a50df9ebbb982c062d03",
+    "main-privacy-390.png": "2c44e5155a98dd0cca7a936d5e925dffe5ff97c84d8b491ecd2dc03fb90f09c3"
+  },
+  "originalUntracked": [
+    "docs/reports/self-verse-variant-layer/",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-actions.jsonl",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-identity-single-ring.png",
+    "docs/reports/verse-batch6/stage2/android/cp09-targets-evidence/ordinary-before.png",
+    "output/",
+    "rora-frontend/.playwright-cli/",
+    "rora-frontend/tests/fixtures/.b6-device-generator.mjs",
+    "rora-frontend/tests/fixtures/verse-b6-de-data.json",
+    "rora-frontend/tests/fixtures/verse-b6-device-data.json",
+    "rora-frontend/tests/visual/.b6-de-channel-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-showcase-generator.mjs"
+  ],
+  "socialLedgerDelta": 0,
+  "findingsUnchanged": true,
+  "skillsUsed": [
+    "rora-android-phone",
+    "playwright"
+  ],
+  "buildAttempted": false,
+  "installAttempted": false,
+  "phoneReadOnly": true,
+  "proof": {
+    "I": "7 Node + 99 isolated actual-hook/page checks",
+    "C": "exact fixtures, source, bindings and preservation checks",
+    "P2": "no interaction proof",
+    "D": "none",
+    "O": "none"
+  }
+}

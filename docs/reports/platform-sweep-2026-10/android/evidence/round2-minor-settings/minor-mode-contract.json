@@ -1,0 +1,130 @@
+{
+  "contract": "minor-mode",
+  "version": "minor-mode-2026-10-30.1",
+  "register": "PS-SAFE-API-014 (owner 16-6, 16-7, 16-9; 16-10 unchanged and recorded)",
+  "status": "IMPLEMENTED on source (server-work; phase3-round2.md section 40). Fixture and source proofs only; no real minor accounts. Not reviewed or live yet.",
+  "who": "Every account the server treats as minor mode: 16-17 by birthday or by a store signal (lowest-age rule, age-signal contract), an unknown age, or a restricted account (effectiveAgeStatus). An adult account has no rule; its own settings decide.",
+  "rules": {
+    "dmsFromFollowedOnly": {
+      "default": true,
+      "meaning": "direct messages only from the account's friends (Rora's mutual connection, i.e. accounts it accepted). Its own directMessagePolicy 'everyone' reads as 'friends'; 'none' stays 'none'.",
+      "parentControl": "minorMode.dmsFromFollowedOnly (parent-link contract .3)"
+    },
+    "personalization": {
+      "default": false,
+      "meaning": "no personalised feed or recommendations: the Verse 'for you' feed serves latest; Verse Hub recommendations are not personalised; the Aesthetic discovery suggestions and explore taste row are not ranked by taste.",
+      "parentControl": "verseSystem.data.allowPersonalization"
+    },
+    "tasteLearning": {
+      "default": false,
+      "meaning": "no taste learning (Verse Hub events, Verse feed events, interactions and searches). Needs personalization too.",
+      "parentControl": "verseSystem.data.allowTasteLearning"
+    },
+    "cooccurrenceLearning": {
+      "default": false,
+      "meaning": "no co-occurrence learning. Needs personalization too.",
+      "parentControl": "verseSystem.data.allowCooccurrenceLearning"
+    },
+    "adultDiscovery": {
+      "default": false,
+      "meaning": "not shown to any viewer whose age is not known to be 16-17 (adults, unknown, store verification pending) in people search, the profile-share recipient search, or Verse recommendations (a Verse the account owns), unless the viewer is its friend.",
+      "parentControl": "minorMode.adultDiscovery"
+    }
+  },
+  "failClosed": "A consumer that cannot read the rules refuses (DMs: 403 dm_policy_blocked, policy 'unavailable'; settings save: 500), hides (people search: empty list; share recipients: 503; Verse recommendations: no user-owned Verses), or serves the non-personalised answer (feeds, learning). Never the adult answer.",
+  "wire": {
+    "GET /rora/main/settings": {
+      "change": "settings show the ENFORCED values (everyone → friends; personalisation and learning → false). New meta.minorMode.",
+      "meta.minorMode": {
+        "active": "true | false | null (null with state 'unavailable': the rules could not be read; the values are the stored ones)",
+        "limits": {
+          "<path>": [
+            "the values this account may choose"
+          ]
+        },
+        "adultDiscovery": "boolean"
+      },
+      "example16_17": {
+        "active": true,
+        "adultDiscovery": false,
+        "limits": {
+          "privacy.directMessagePolicy": [
+            "friends",
+            "none"
+          ],
+          "verseSystem.data.allowPersonalization": [
+            false
+          ],
+          "verseSystem.data.allowTasteLearning": [
+            false
+          ],
+          "verseSystem.data.allowCooccurrenceLearning": [
+            false
+          ]
+        }
+      },
+      "exampleAdult": {
+        "active": false,
+        "adultDiscovery": true,
+        "limits": {}
+      }
+    },
+    "PATCH /rora/main/settings": {
+      "409 setting_limited_by_minor_mode": {
+        "ok": false,
+        "code": "setting_limited_by_minor_mode",
+        "key": "<path>",
+        "allowed": [
+          "values"
+        ],
+        "message": "This setting stays limited on accounts under 18."
+      },
+      "when": "a minor-mode account's own patch sets a limited path to a value outside meta.minorMode.limits. A path the linked parent set answers 409 setting_locked_by_parent first (unchanged). Nothing is saved."
+    },
+    "GET /rora/main/verses/settings-root": {
+      "change": "verseSystem.data shows the enforced values; meta.minorMode {active, limits} (or {active: null, state: 'unavailable'})."
+    },
+    "PATCH /rora/main/verses/settings-root": {
+      "change": "NEW: the same 409 setting_locked_by_parent (a parent-set verseSystem.data path; previously this endpoint skipped the parent's locks, a 904 gap now closed) and 409 setting_limited_by_minor_mode. The saved document carries the parent's values."
+    },
+    "direct messages": {
+      "new conversation (POST /messages/thread, POST /messages/send with a target, profile share, Verse DM create)": "unchanged shape: 403 dm_policy_blocked, policy 'friends', reason 'This person only accepts messages from friends.' The sender is never told the recipient's age.",
+      "existing direct thread (POST /messages/send with threadId; Verse DM sends already re-check)": "NEW refusal toward a minor-mode account from a non-friend: the same 403 dm_policy_blocked body. Checked after the operation receipt, so a committed send still answers 201 on retry. The teen writing to anyone is not limited by this rule.",
+      "groups": "unchanged (members are friends of the inviter)."
+    },
+    "people search (GET /rora/main/users/search), profile-share recipients": "hidden accounts are simply absent (no placeholder, no count).",
+    "Verse feed (GET feed, sort unset or for_you)": "for a minor-mode viewer without the parent's personalisation: meta.ranking.mode 'latest', meta.ranking.personalization 'off_minor_mode', meta.querySource 'none', meta.clipApplied false. A search, a chosen aesthetic and 'more like this' are the viewer's own request and are unchanged.",
+    "Aesthetic discovery and explore": "the same shapes; the order and the taste row are the defaults for a minor-mode viewer.",
+    "learning": "POST feed events still answer {ok: true, tasteUpdated: false}; nothing about the teen's taste is learned."
+  },
+  "forAndroid": [
+    "Handle 409 setting_limited_by_minor_mode exactly like setting_locked_by_parent (same shape plus `allowed`): show the message, keep the previous value.",
+    "Optional: use GET /settings meta.minorMode.limits to show the limited choices disabled with the line 'Limited on accounts under 18' (or 'Your linked parent can change this' when a parent link is active). No Main UI change is required by this contract: the server answer alone is correct.",
+    "Nothing else changes on the wire for a client: refusals reuse dm_policy_blocked; hidden accounts are absent; the feed keeps its shape."
+  ],
+  "forImac": [
+    "Review: the rules module (roraArch/services/minorModeRules.js), the consumers listed in `consumers`, and the fail-closed answers."
+  ],
+  "consumers": {
+    "roraArch/contracts/directMessagePolicy.js": "checkDirectMessagePolicy (everyone → friends for minor mode) and checkMinorDirectThread (existing threads)",
+    "roraArch/services/messagingService.js": "existing direct-thread send, after the receipt",
+    "roraArch/services/identityService.js": "people search",
+    "roraArch/services/profileShareRecipientsService.js": "profile-share recipient search",
+    "roraArch/services/recommendationService.js": "Verse Hub recommendations read clamped settings",
+    "roraArch/services/recommendationV2Service.js": "Verses owned by hidden accounts left out",
+    "roraArch/services/verseEventService.js": "Verse Hub learning",
+    "verseArch/verseService.js": "Verse feed for_you, feed-event and interaction learning, search learning, Aesthetic discovery and explore taste row",
+    "roraArch/services/settingsService.js, roraArch/services/verseRootSettingsService.js": "reads show enforced values; saves refuse"
+  },
+  "notChanged": {
+    "Main feed": "already following-first or chronological (social.prioritizeFriendsInFeed); not personalised.",
+    "exact profile lookup (POST /users/search-user by handle or id)": "not a list; profile visibility rules apply (16-17 default 'friends').",
+    "16-10": "no precise location, no ads, no purchases, no sale of data: all already true (SECTION_509_052 in the parent-link contract)."
+  },
+  "limits": [
+    "Verse member search and the public Verse Library are not filtered by the owner's age in this version (only Verse Hub recommendations).",
+    "The adult setting verseSystem.data.allowPersonalization does not switch off the Verse 'for you' feed for adults (an existing gap, not changed here; backlog).",
+    "Groups: an adult friend can add a teen to a group with members the teen doesn't know (members must be the inviter's friends)."
+  ],
+  "fixtures": "backend-logic/tests/minorMode014.test.mjs (rules, DMs, discovery, share search, wiring) and tests/parentLockSettings.test.mjs (settings reads and saves)."
+}

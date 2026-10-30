@@ -1,6 +1,10 @@
 # PLATFORM-SWEEP Android — Phase 1 findings report
 
-## Current Phase 3 candidate (revision 2)
+## Current Phase 3 progress: minor-mode settings
+
+[round2-minor-settings.md](round2-minor-settings.md) implements the 014 settings client and 904 teen-side refusal consumer against exact server-work fixture contracts. Seven Node and 99 browser checks pass; focused lint clean. Parent-link screens are next. Current cumulative request has seven binding mismatches (the six submitted with #1348 unchanged, plus SettingsPage.jsx); no intermediate refresh request or build. MAIN UI TOUCHED: authorized settings restrictions/recovery and DM-policy description. No social delta, installed observation or finding closure.
+
+## Previous Phase 3 candidate (revision 2)
 
 Latest parity response: [client-parity-1352-response.md](client-parity-1352-response.md). Review #1352 independently confirms the existing six binding mismatches; the fetched server-work still has the old hashes. Documentation-only progress; existing request unchanged, consumable refresh pending, no new build or device action.
 

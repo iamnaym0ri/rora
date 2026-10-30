@@ -7,6 +7,7 @@ import { useAuth } from "../../useAuth.js";
 import axios from "../../axios.jsx";
 import SettingsChipsInput from "./components/SettingsChipsInput.jsx";
 import SettingsErrorBanner from "./components/SettingsErrorBanner.jsx";
+import SettingsPolicyNotice from "./components/SettingsPolicyNotice.jsx";
 import SettingsFooterBar from "./components/SettingsFooterBar.jsx";
 import SettingsLayout from "./components/SettingsLayout.jsx";
 import SettingsRail from "./components/SettingsRail.jsx";
@@ -25,6 +26,7 @@ import SettingsEmailInput from "./components/SettingsEmailInput.jsx";
 import SettingsUsernameInput from "./components/SettingsUsernameInput.jsx";
 import SettingsVerseInstanceSelect from "./components/SettingsVerseInstanceSelect.jsx";
 import SettingsUserAllowlist from "./components/SettingsUserAllowlist.jsx";
+import { settingRestriction } from "./settingRestrictions.js";
 import useMainSettings from "./hooks/useMainSettings.js";
 import { describeOAuthError, describeConnectSuccess } from "../utils/oauthErrorCopy.js";
 import { isNativeTrial } from "../../platform/native.js";
@@ -640,13 +642,14 @@ export default function SettingsPage() {
   }, [dirtySections, saveChanges, handleAccountSnapshotRefresh]);
 
   const renderFieldControl = useCallback((section, field, value) => {
-    const disabled = saving;
+    const restriction = settingRestriction(meta, `${section.key}.${field.key}`);
+    const disabled = saving || restriction.allowed?.length === 0;
 
     if (field.control === "toggle") {
       return (
         <SettingsToggle
           checked={Boolean(value)}
-          disabled={disabled || field.readOnly}
+          disabled={disabled || field.readOnly || !restriction.permits(!value)}
           ariaLabel={field.label}
           onChange={(next) => setFieldValue(section.key, field.key, next)}
         />
@@ -679,7 +682,7 @@ export default function SettingsPage() {
           value={value ?? ""}
           disabled={disabled || field.readOnly}
           ariaLabel={field.label}
-          options={field.options || []}
+          options={(field.options || []).map((option) => ({ ...option, disabled: !restriction.permits(option.value) }))}
           onChange={(next) => setFieldValue(section.key, field.key, next)}
         />
       );
@@ -767,7 +770,7 @@ export default function SettingsPage() {
         onChange={(next) => setFieldValue(section.key, field.key, next)}
       />
     );
-  }, [saving, setFieldValue, verseOptions, handleAccountSnapshotRefresh, user?.id]);
+  }, [saving, meta, setFieldValue, verseOptions, draftSettings, setVerseSelection, handleAccountSnapshotRefresh, user?.id]);
 
   useEffect(() => {
     setBackerAdsDisabled(Boolean(user?.backerAdsDisabled));
@@ -935,6 +938,7 @@ export default function SettingsPage() {
       ) : (
         <>
           <SettingsErrorBanner errors={errors} />
+          <SettingsPolicyNotice meta={meta} hasDirty={hasDirty} saving={saving} onReload={reload} />
 
           {renderableSections.filter((section) => shouldRenderSection(section.key)).map((section) => (
             <SettingsSectionCard
@@ -968,7 +972,7 @@ export default function SettingsPage() {
                     key={keyPath}
                     label={field.label}
                     description={field.description}
-                    helper={helper}
+                    helper={[helper, settingRestriction(meta, keyPath).message].filter(Boolean).join(" ")}
                     badges={badges}
                     error={fieldError}
                   >

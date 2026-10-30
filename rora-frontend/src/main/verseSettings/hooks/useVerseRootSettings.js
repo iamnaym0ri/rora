@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
+import { rememberSettingRefusal, restoreSettingValue, settingRefusal, settingRestriction, settingsPolicyMeta } from "../../settings/settingRestrictions.js";
 import axios from "../../../axios.jsx";
 import {
   buildVerseSystemDefaults,
@@ -200,6 +201,7 @@ export default function useVerseRootSettings() {
       setJoinedVerses(fallbackJoined);
       setErrors([]);
       setMeta({
+        ...settingsPolicyMeta(payload?.meta),
         version: payload?.meta?.version || payload?.version || null,
         updatedAt: payload?.meta?.updatedAt || null,
       });
@@ -221,6 +223,7 @@ export default function useVerseRootSettings() {
   }, [loadSettings]);
 
   const setVerseSystemField = useCallback((groupKey, fieldKey, nextValue) => {
+    if (loading || saving || !settingRestriction(meta, `verseSystem.${groupKey}.${fieldKey}`).permits(Boolean(nextValue))) return;
     setErrors((prev) => prev.filter((entry) => entry.keyPath !== `verseSystem.${groupKey}.${fieldKey}`));
     setDraftVerseSystem((prev) => ({
       ...(prev || {}),
@@ -229,7 +232,7 @@ export default function useVerseRootSettings() {
         [fieldKey]: Boolean(nextValue),
       },
     }));
-  }, []);
+  }, [meta, loading, saving]);
 
   const discardChanges = useCallback(() => {
     setDraftVerseSystem(deepClone(serverVerseSystem));
@@ -252,12 +255,14 @@ export default function useVerseRootSettings() {
   const hasDirty = dirtyVerseSystemGroups.length > 0;
 
   const saveChanges = useCallback(async () => {
+    if (saving || loading) return false;
     if (!hasDirty) return true;
 
     setSaving(true);
     setErrors([]);
 
     let nextServerSystem = deepClone(serverVerseSystem);
+    let nextDraft = deepClone(draftVerseSystem);
     let nextMeta = { ...meta };
     const apiErrors = [];
 
@@ -276,6 +281,7 @@ export default function useVerseRootSettings() {
             ? normalizeVerseSystem(responseSystem)
             : mergePatchIntoVerseSystem(nextServerSystem, payload.verseSystem);
           nextMeta = {
+            ...settingsPolicyMeta(response?.data?.meta, nextMeta),
             version: response?.data?.meta?.version || nextMeta.version,
             updatedAt: response?.data?.meta?.updatedAt || nextMeta.updatedAt,
           };
@@ -283,15 +289,24 @@ export default function useVerseRootSettings() {
           const groupLabel = VERSE_SYSTEM_GROUPS.find((group) => group.key === groupKey)?.label || groupKey;
           toast.success(`Saved ${groupLabel}`);
         } catch (error) {
-          apiErrors.push(...parseApiErrors(error, `verseSystem.${groupKey}`));
+          const refusal = settingRefusal(error, payload);
+          if (refusal) {
+            nextDraft = restoreSettingValue({ verseSystem: nextDraft }, { verseSystem: nextServerSystem }, refusal.keyPath).verseSystem;
+            nextMeta = rememberSettingRefusal(nextMeta, refusal);
+            apiErrors.push(refusal);
+          } else {
+            apiErrors.push(...parseApiErrors(error, `verseSystem.${groupKey}`));
+          }
         }
       }
 
       setMeta(nextMeta);
+      setServerVerseSystem(nextServerSystem);
+      setDraftVerseSystem(nextDraft);
 
       if (apiErrors.length > 0) {
         setErrors(dedupeErrors(apiErrors));
-        const genericError = apiErrors.find((entry) => !entry.keyPath && entry.message);
+        const genericError = apiErrors.find((entry) => entry.code || (!entry.keyPath && entry.message));
         toast.error(genericError?.message || "Some verse settings were rejected.");
         return false;
       }
@@ -307,6 +322,8 @@ export default function useVerseRootSettings() {
     hasDirty,
     meta,
     serverVerseSystem,
+    saving,
+    loading,
   ]);
 
   return {

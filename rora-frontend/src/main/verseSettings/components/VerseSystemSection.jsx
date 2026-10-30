@@ -1,9 +1,11 @@
+import { settingRestriction } from "../../settings/settingRestrictions.js";
 import SettingsToggle from "../../settings/components/SettingsToggle.jsx";
 import VerseSettingsSectionCard from "./VerseSettingsSectionCard.jsx";
 
 export default function VerseSystemSection({
   groups = [],
   draftVerseSystem,
+  meta,
   errorByKeyPath,
   saving = false,
   onFieldChange,
@@ -43,6 +45,8 @@ export default function VerseSystemSection({
 
           {group.fields.map((field) => {
             const keyPath = `verseSystem.${group.key}.${field.key}`;
+            const restriction = settingRestriction(meta, keyPath);
+            const helperId = `setting-limit-${group.key}-${field.key}`;
             const value = Boolean(draftVerseSystem?.[group.key]?.[field.key]);
             const disabledByParent = group.key === "recommendations"
               && field.key !== "enabled"
@@ -52,6 +56,7 @@ export default function VerseSystemSection({
                 <div className="main-verse-root-row-copy">
                   <p>{field.label}</p>
                   {field.description ? <small>{field.description}</small> : null}
+                  {restriction.message ? <small id={helperId}>{restriction.message}</small> : null}
                   {errorByKeyPath.get(keyPath) ? (
                     <span className="main-verse-root-row-error">{errorByKeyPath.get(keyPath)}</span>
                   ) : null}
@@ -59,8 +64,9 @@ export default function VerseSystemSection({
                 <div className="main-settings-row-control">
                   <SettingsToggle
                     checked={value}
-                    disabled={saving || disabledByParent}
+                    disabled={saving || disabledByParent || !restriction.permits(!value)}
                     ariaLabel={field.label}
+                    ariaDescribedBy={restriction.message ? helperId : undefined}
                     onChange={(next) => {
                       if (typeof onFieldChange === "function") {
                         onFieldChange(group.key, field.key, next);

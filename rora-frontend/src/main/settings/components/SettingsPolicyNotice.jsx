@@ -1,0 +1,14 @@
+export default function SettingsPolicyNotice({ meta, hasDirty, saving, onReload }) {
+  const unavailable = meta?.minorMode?.state === "unavailable";
+  const refused = Object.keys(meta?.settingRestrictions || {}).length > 0;
+  if (!unavailable && !refused) return null;
+  return (
+    <div className="main-settings-connected-note" role="status">
+      <p>{unavailable ? "Account limits could not be checked." : "An account limit prevented that change. Your other edits are still here."}</p>
+      {hasDirty ? <p>Save or discard your changes before reloading account limits.</p> : null}
+      <button type="button" className="main-settings-retry-btn" disabled={saving || hasDirty} onClick={onReload}>
+        Reload account limits
+      </button>
+    </div>
+  );
+}

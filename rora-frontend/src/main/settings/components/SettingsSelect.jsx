@@ -14,7 +14,7 @@ export default function SettingsSelect({ value, options, disabled = false, onCha
       onChange={(event) => onChange(event.target.value)}
     >
       {options.map((option) => (
-        <option key={String(option.value)} value={option.value}>
+        <option key={String(option.value)} value={option.value} disabled={option.disabled === true}>
           {option.label}
         </option>
       ))}

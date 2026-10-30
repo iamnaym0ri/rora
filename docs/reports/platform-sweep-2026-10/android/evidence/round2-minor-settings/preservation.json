@@ -1,0 +1,20 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-30T20:22:43.573Z",
+  "pid": "31377",
+  "route": "/main/messages",
+  "accounts": [
+    30
+  ],
+  "viewportScale": 1,
+  "focus": "BODY",
+  "drafts": 5,
+  "actions": 0,
+  "mutations": 0,
+  "journalHash": "324e4d1d3315b157f006efafc5e7cd0dfa10f05f857464a910254de59bed7e89",
+  "workingHash": "324e4d1d3315b157f006efafc5e7cd0dfa10f05f857464a910254de59bed7e89",
+  "installedApkSha256": "46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b",
+  "version": "1.0.0+2",
+  "phoneInteraction": "Read-only status and durable journal; no touch, network change, install or activity launch. Own lock released.",
+  "sameJournalAsRelease1": true
+}
