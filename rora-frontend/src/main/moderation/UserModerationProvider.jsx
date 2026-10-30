@@ -4,6 +4,7 @@ import { UserModerationContext } from "./userModerationContext.js";
 import BlockUserModal from "./BlockUserModal.jsx";
 import ReportUserModal from "./ReportUserModal.jsx";
 import { REPORT_SUBJECT_TYPES } from "./reportCatalog.js";
+import ParentTimeRuntime from '../../platform/ParentTimeRuntime.jsx';
 import "./moderation.css";
 
 /**
@@ -77,6 +78,7 @@ export default function UserModerationProvider({ children }) {
 
   return (
     <UserModerationContext.Provider value={value}>
+      <ParentTimeRuntime safetyOpen={Boolean(blockTarget || reportSubject)} />
       {children}
       {blockTarget ? (
         <BlockUserModal

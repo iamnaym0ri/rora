@@ -352,3 +352,8 @@ PS-SAFE-API-011: direct and ChannelHub sends/edits now show exact own held revie
 ## Round2 legacy comments (android-mvv82x1b-i5cug)
 
 PS-SAFE-API-011 legacy create/reply/edit hold handling implemented on source/fixtures; overall remains unverified.42Node/114Chromium pass;lint0errors/17unchanged baseline warnings. No Main/phone/social/production action. Exact base2c4060f15. Full report:round2-held-legacy-comments.md; evidence/round2-held-legacy-comments/verification.json. Next904 on exact dispatched server-source; six bindings (new AestheticPhonePostFocus) remain candidate-only.
+
+
+## Round 2 parent time-limit checkpoint
+
+See [round2-parent-time.md](round2-parent-time.md) and [verification](evidence/round2-parent-time/verification.json). PS-AGE-API-904 foreground heartbeat and423screen implemented on source/fixtures; canonical904partial andPS-3.14in_progress.14Node/34actual-runtime browser checks pass;4-filelintclean. Same8bindings,BOUND FILES FINALyes. MAIN UI TOUCHED:approved904global limit/exits and preserving open safety dialogs. No phone/social/build/production action. Data/events/invalidation and coordinated server incorporation remain.

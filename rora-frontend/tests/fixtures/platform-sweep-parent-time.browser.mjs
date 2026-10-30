@@ -1,0 +1,94 @@
+async page => {
+  const origin = 'http://127.0.0.1:4244';
+  let checks = 0, external = 0, realApi = 0;
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  const check = (value, label) => { if (!value) throw Error(label); checks++; };
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== origin) { external++; return route.abort(); }
+    if (/^\/(rora|verses|api|uploads)\//.test(url.pathname)) { realApi++; return route.abort(); }
+    if (url.pathname === '/favicon.ico') return route.fulfill({ status: 204, body: '' });
+    return route.continue();
+  });
+  const click = async locator => { await page.locator('body').ariaSnapshot(); await locator.click(); };
+  const button = name => page.getByRole('button', { name, exact: true });
+  const gate = () => page.getByRole('dialog', { name: 'Time for a break' });
+  const samples = () => page.evaluate(() => window.fixtureCalls.filter(c => c.path.endsWith('/heartbeat')));
+  const clear = async () => {
+    await page.evaluate(() => { window.fixtureOffline = false; window.fixtureLimit = { ok: true, recorded: false, limit: null }; window.fixtureTick(); });
+    await gate().waitFor({ state: 'detached' });
+  };
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${origin}/tests/fixtures/platform-sweep-parent-time.html`);
+  await page.getByRole('textbox', { name: 'Warm draft' }).fill('retained unsent text');
+  await page.waitForFunction(() => window.fixtureCalls.length > 0);
+  let sent = await samples();
+  check(sent.length === 1 && sent[0].csrf && sent[0].credentials, 'heartbeat uses existing CSRF/session transport');
+  check(Object.keys(sent[0].body).sort().join() === 'sessionId,timeZone', 'no identity, message content or local time total uploaded');
+  await page.evaluate(() => { window.fixtureAdvance(60000); window.fixtureTick(); });
+  await page.waitForFunction(() => window.fixtureCalls.filter(c => c.path.endsWith('/heartbeat')).length === 2);
+  sent = await samples(); check(sent[0].body.sessionId === sent[1].body.sessionId, 'foreground UUID stable');
+  await page.evaluate(() => { window.fixtureAdvance(8000); window.fixtureVisibility(true); });
+  await page.waitForFunction(() => window.fixtureCalls.filter(c => c.path.endsWith('/heartbeat')).length === 3);
+  check(await page.evaluate(() => window.fixtureIntervals.size) === 0, 'hidden document stops timer');
+  await page.evaluate(() => window.fixtureTick()); check((await samples()).length === 3, 'no hidden heartbeat');
+  await page.evaluate(() => window.fixtureVisibility(false));
+  await page.waitForFunction(() => window.fixtureCalls.filter(c => c.path.endsWith('/heartbeat')).length === 4);
+  sent = await samples(); check(sent[3].body.sessionId !== sent[0].body.sessionId, 'resume new UUID');
+  await page.evaluate(() => window.fixtureRefuse()); await gate().waitFor();
+  check(await gate().evaluate(el => el.matches(':modal')), 'native dialog top layer');
+  check(await page.getByLabel('Warm draft').inputValue() === 'retained unsent text', 'warm draft preserved');
+  check(await page.getByLabel('Warm draft').evaluate(el => Boolean(el.closest('[inert]'))), 'background inert');
+  check(await gate().evaluate(el => el.contains(document.activeElement)), 'focus moves into gate');
+  await page.keyboard.press('Escape'); check(await gate().isVisible(), 'Escape cannot discard limit');
+  await page.evaluate(() => window.fixtureBack()); check(await gate().isVisible(), 'native back handler keeps gate');
+  const lastLink = page.getByRole('link', { name: 'Privacy and legal information' });
+  await lastLink.focus(); await page.keyboard.press('Tab');
+  check(await gate().evaluate(el => el.contains(document.activeElement)), 'focus remains trapped');
+  check(await gate().evaluate(el => el.scrollWidth <= el.clientWidth), 'no horizontal overflow at 390px');
+  check(await gate().locator('button,a').evaluateAll(els => els.every(el => el.getBoundingClientRect().height >= 48)), 'every gate action at least 48px');
+  await page.evaluate(() => { window.fixtureOffline = true; window.fixtureAdvance(10000); });
+  await click(button('Check time limit')); await page.getByText("Couldn't check the time limit. Try again.", { exact: true }).waitFor();
+  check(await gate().isVisible(), 'failed check retains limit');
+  check(await page.evaluate(() => window.fixtureCalls.filter(c => c.path.endsWith('/feed')).length) === 1, 'no replay of refused original request');
+  await click(page.getByRole('link', { name: 'Contact and safety help' }));
+  await gate().waitFor({ state: 'detached' });
+  check(new URL(page.url()).pathname === '/contact', 'contact exit remains reachable');
+  check(await page.getByLabel('Warm draft').inputValue() === 'retained unsent text', 'InfoLink keeps original draft mounted');
+  await page.goBack(); await gate().waitFor();
+  check(await page.getByLabel('Warm draft').inputValue() === 'retained unsent text', 'return from legal exit keeps draft');
+  await click(button('Settings and parent links')); await page.getByRole('heading', { name: 'Fixture settings exit' }).waitFor();
+  check(await gate().count() === 0, 'settings exit uncovered'); check(new URL(page.url()).search === '?section=parentLink', 'parent tools selected');
+  await click(button('Return from settings')); await gate().waitFor();
+  await clear(); check(await page.getByLabel('Warm draft').evaluate(el => !el.closest('[inert]')), 'fresh server clear restores page access');
+
+  // Use the actual existing safety dialogs; no report or block is submitted.
+  await page.evaluate(() => { window.fixtureReport(); }); await button('Close report').waitFor();
+  await page.evaluate(() => window.fixtureRefuse()); check(await gate().count() === 0, 'already open report remains available at limit');
+  check(await button('Close report').isVisible(), 'existing report retains its controls');
+  await click(button('Close report')); await gate().waitFor(); check(await gate().isVisible(), 'closing report restores limit');
+  await clear();
+  await page.evaluate(() => { window.fixtureBlock(); });
+  await page.getByRole('dialog').waitFor(); await page.evaluate(() => window.fixtureRefuse());
+  check(await gate().count() === 0, 'already open block remains available at limit');
+  await page.keyboard.press('Escape'); await gate().waitFor(); check(await gate().isVisible(), 'closing block restores limit');
+  await page.evaluate(() => window.fixtureBoundary.reset(null)); await gate().waitFor({ state: 'detached' });
+  check(await page.evaluate(() => window.fixtureIntervals.size) === 0, 'logout/reset retires timer');
+  const before = (await samples()).length; await page.evaluate(() => window.fixtureTick()); check((await samples()).length === before, 'no signed-out sampling');
+  await page.evaluate(() => { window.fixtureBoundary.reset(999); });
+  await page.waitForFunction(() => window.fixtureIntervals.size === 1);
+  await page.evaluate(() => window.fixtureRefuse()); await gate().waitFor();
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = '32px'; });
+  check(await gate().evaluate(el => el.scrollWidth <= el.clientWidth), 'large text 320px wraps');
+  await page.getByRole('link', { name: 'Privacy and legal information' }).scrollIntoViewIfNeeded();
+  check(await page.getByRole('link', { name: 'Privacy and legal information' }).isVisible(), 'last exit reachable by scrolling');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
+  await gate().evaluate(el => { el.scrollTop = 0; });
+  await page.screenshot({ path: '../output/playwright/platform-sweep-parent-time.png' });
+  check(pageErrors.length === 0, `runtime errors: ${pageErrors.join(',')}`);
+  check(external === 0 && realApi === 0, 'all requests stayed local and mocked');
+  return { checks, external, realApi, pageErrors, calls: await page.evaluate(() => window.fixtureCalls.length) };
+}
