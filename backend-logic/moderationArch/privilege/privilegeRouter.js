@@ -2462,7 +2462,8 @@ router.get("/takedown-requests", async (req, res) => {
   try {
     assertCan(req.privilegedActor, "view_takedown_requests", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
     const status = req.query.status === "all" ? "all" : "open";
-    return res.json({ requests: await takedownRequests.listTakedownRequests({ status }) });
+    // Every open notice (#1392 class); the all-notices view says when it stopped (truncated).
+    return res.json(await takedownRequests.listTakedownRequests({ status }));
   } catch (err) { return res.status(err.status || 500).json({ error: err.message, code: err.code }); }
 });
 

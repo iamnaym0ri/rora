@@ -176,26 +176,47 @@ export async function readOperation({ userId, operationId }, { db = supabase } =
 }
 const OPERATION_KIND = { invited: "invite", cancelled: "cancel", accepted: "accept", declined: "decline", ended: "end" };
 
+// #238 (android #1383): the event log pages on a keyset cursor over (created_at, id),
+// newest first. Events written in one transaction share now(), so a timestamp-only
+// cursor skipped the rest of a tie group at a page boundary. The cursor is opaque
+// (base64url of {v:1,t,i}): the last event's instant and id. Each read advances by
+// the rows it actually returned (a row cap below the page never ends it early), and
+// nextCursor is set only when a probe finds an older event.
+const EVENT_TIME = /^\d{4}-\d{2}-\d{2}[T ][\d:.]+([Zz]|[+-]\d{2}(:?\d{2})?)?$/;
+const encodeEventCursor = (e) => Buffer.from(JSON.stringify({ v: 1, t: String(e.created_at), i: String(e.id) }), "utf8").toString("base64url");
+function decodeEventCursor(cursor) {
+  let c = null;
+  try { c = JSON.parse(Buffer.from(String(cursor), "base64url").toString("utf8")); } catch { c = null; }
+  if (!c || c.v !== 1 || !EVENT_TIME.test(String(c.t ?? "")) || !UUID.test(String(c.i ?? ""))) throw fail(400, "invalid_parent_link_request");
+  return { t: String(c.t), i: String(c.i) };
+}
+
 /** GET /rora/main/parent-link/links/:linkId/events — both sides of an active link; codes only. */
 export async function readEvents({ userId, linkId, cursor = null, limit = 50 }, { db = supabase } = {}) {
   const row = await linkFor(db, linkId, userId);
   if (!row || row.state !== "active") throw fail(404, "parent_link_not_found");
-  let query = db.from("parent_link_events").select("id, kind, actor_role, detail, created_at").eq("link_id", row.id);
-  if (cursor) {
-    const before = Buffer.from(String(cursor), "base64url").toString("utf8");
-    if (!/^\d{4}-\d{2}-\d{2}[T ][\d:.]+([Zz]|[+-]\d{2}(:?\d{2})?)?$/.test(before)) throw fail(400, "invalid_parent_link_request");
-    query = query.lt("created_at", before);
-  }
+  let at = cursor ? decodeEventCursor(cursor) : null;
   const size = Math.min(Math.max(Number(limit) || 50, 1), 100);
-  const { data, error } = await query.order("created_at", { ascending: false }).order("id", { ascending: false }).limit(size + 1);
-  if (error) throw unavailable(error);
-  const rows = data || [];
-  const page = rows.slice(0, size);
-  // Strictly-older cursor: records sharing the boundary instant are all on this page.
-  const edge = rows.length > size ? page[page.length - 1].created_at : null;
-  const all = edge ? page.concat(rows.slice(size).filter((r) => r.created_at === edge)) : page;
-  return { events: all.map((e) => ({ id: e.id, kind: e.kind, by: e.actor_role, at: e.created_at, detail: e.detail || {} })),
-    nextCursor: edge ? Buffer.from(String(edge), "utf8").toString("base64url") : null };
+  const base = () => db.from("parent_link_events").select("id, kind, actor_role, detail, created_at").eq("link_id", row.id);
+  const read = async (query) => { const { data, error } = await query; if (error) throw unavailable(error); return data || []; };
+  // Up to n events strictly after `at` in (created_at desc, id desc): the rest of its instant, then older instants.
+  const after = async (n) => {
+    if (!at) return read(base().order("created_at", { ascending: false }).order("id", { ascending: false }).limit(n));
+    const ties = await read(base().eq("created_at", at.t).lt("id", at.i).order("id", { ascending: false }).limit(n));
+    if (ties.length) return ties;
+    return read(base().lt("created_at", at.t).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(n));
+  };
+  const page = [];
+  while (page.length < size) {
+    const got = await after(size - page.length);
+    if (!got.length) break;
+    page.push(...got);
+    const last = got[got.length - 1];
+    at = { t: String(last.created_at), i: String(last.id) };
+  }
+  const more = page.length === size && (await after(1)).length > 0;
+  return { events: page.map((e) => ({ id: e.id, kind: e.kind, by: e.actor_role, at: e.created_at, detail: e.detail || {} })),
+    nextCursor: more ? encodeEventCursor(page[page.length - 1]) : null };
 }
 
 /** The link if the caller is one of its two accounts; null otherwise (nobody else learns it exists). */

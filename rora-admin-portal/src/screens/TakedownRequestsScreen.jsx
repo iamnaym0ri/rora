@@ -55,6 +55,7 @@ function RemovalRecord({ record, open = false, run = null }) {
 export default function TakedownRequestsScreen() {
   const { can } = usePortal();
   const [requests, setRequests] = useState([]);
+  const [truncated, setTruncated] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [selected, setSelected] = useState(null);
   const [decision, setDecision] = useState("removed");
@@ -73,6 +74,7 @@ export default function TakedownRequestsScreen() {
     try {
       const payload = await api.get("/takedown-requests", { query: showAll ? { status: "all" } : {} });
       setRequests(Array.isArray(payload?.requests) ? payload.requests : []);
+      setTruncated(Boolean(payload?.truncated));
       setLoadedAt(Date.now());
     } catch (loadError) { setError(loadError?.message || "Unable to load takedown requests."); }
   }, [showAll]);
@@ -125,6 +127,7 @@ export default function TakedownRequestsScreen() {
         <button type="button" className="button button--ghost" onClick={() => { setNow(Date.now()); load(); }}>Refresh</button>
         <span className="muted">{loadedAt ? `Updated ${formatDateTime(new Date(loadedAt).toISOString())}` : ""}</span>
       </div>
+      {truncated ? <p className="muted">Showing the first {requests.length} notices by deadline. Every open notice is always listed when closed notices are not included.</p> : null}
       {!requests.length ? <div className="empty-state">No {showAll ? "" : "open "}notices.</div> : (
         <table className="data-table">
           <thead><tr><th>Reference</th><th>Status</th><th>Received</th><th>Deadline</th><th>Clock</th><th>Locations</th><th>Alerted</th><th /></tr></thead>

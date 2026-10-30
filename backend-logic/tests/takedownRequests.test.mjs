@@ -361,6 +361,24 @@ describe("portal", () => {
     expect((await portal("get", `/takedown-requests/${filed.body.reference}?after=${encodeURIComponent("post 1")}`)).body.code).toBe("takedown_work_cursor_invalid");
   });
 
+  test("#1392 class: the open list is EVERY open notice (each has a running clock), by deadline, under a 333-row cap; the all view stops at 1,000 and says so", async () => {
+    const ref = (i) => `TD-${"ABCDEFGHJK".split("").map((c, k) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[(i >> (k * 3)) % 32]).join("")}`;
+    const at = (i) => new Date(Date.UTC(2026, 9, 30) + i * 1000).toISOString();
+    h.state.rows = Array.from({ length: 1405 }, (_, i) => ({ id: `id-${i}`, reference: ref(i), status: i % 7 === 0 ? "invalid" : i % 2 ? "in_review" : "received",
+      requester_role: "depicted_person", received_at: at(i), due_at: at(i + 48 * 3600), alerted_at: at(i), decided_at: i % 7 === 0 ? at(i) : null, content_locations: ["x"] }));
+    expect(new Set(h.state.rows.map((r) => r.reference)).size).toBe(1405);
+    h.state.maxRows = 333;
+    h.state.actor = ADMIN;
+    const open = (await portal("get", "/takedown-requests")).body;
+    const expected = h.state.rows.filter((r) => r.status !== "invalid").map((r) => r.reference);
+    expect([open.truncated, open.requests.length]).toEqual([false, expected.length]);
+    expect(open.requests.map((r) => r.reference)).toEqual(expected);
+    const all = (await portal("get", "/takedown-requests?status=all")).body;
+    expect([all.truncated, all.requests.length]).toEqual([true, 1000]);
+    h.state.rows = h.state.rows.slice(0, 1000);
+    expect((await portal("get", "/takedown-requests?status=all")).body.truncated).toBe(false);
+  });
+
   test("#1392 R3: a decision reads every stored hash through a row cap smaller than the page, so the run searched them all and the database lets it close", async () => {
     const filed = await request(publicApp()).post("/rora/main/legal/takedown-requests").send(notice());
     const id = `id-${filed.body.reference}`;

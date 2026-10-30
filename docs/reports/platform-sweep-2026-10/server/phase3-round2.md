@@ -2791,3 +2791,52 @@ The same class also sat in the copy finder's `paged()`: it ended a read when a p
   - Any disagreement keeps the notice open.
 - **The display order changed:** outstanding items are now listed in item-key order, not first-seen order.
 - **Not live:** everything is source, fixtures and disposable databases. Production's actual `db-max-rows` was not read; the fix doesn't depend on it.
+
+## 50. Round 2 carry under revision 3: the #1392 fix re-checked, the open-notice list, and #238
+
+**Input:** the owner's revision-3 `fix-plan` (#1396) and the coordinator's note: close Round 2 only.
+- Re-check that the #1392 fix in `34f267ff` (§49, published as #1394, not reviewed under r2) is complete.
+- Add #238.
+- Publish ONE server-source, a delta from `69f930c6`.
+- No CS work in this turn.
+
+### 50.1 The #1392 class, re-checked
+
+I re-read every read in the takedown service and the copy finder for "a fixed prefix of a durable table treated as the whole":
+- **Already fixed in §49:** the detail, the hashes, the runs and every finder read.
+- **The alert retry job** reads at most 20 open, never-alerted notices per tick, oldest first. A sent alert sets `alerted_at`, so the batch moves on, and a failure fails the run. It progresses by state, so it is unaffected.
+- **One more read had the defect: the portal's notice list.** It took `.limit(200)` with no signal that more existed. Every open notice has a running 48-hour clock, so an open notice past the first 200 could be missing from the operator's list.
+  - **Fix:** the open list now returns every open notice, in `(due_at, reference)` order, advancing by the rows each answer carried, so a server row cap can't end it early.
+  - **The all-notices view** (closed history included) stops at 1,000 and answers `truncated: true` after a one-row probe. The route answers `{ requests, truncated }`, and the portal shows a note when truncated.
+- No other bounded read in these modules hides an obligation.
+
+### 50.2 #238: the event log's keyset cursor (PS-AGE-API-904; android #1383)
+
+- **The defect:** `readEvents` paged on a timestamp-only cursor and fetched `size + 1` rows. Events written in one transaction share `now()`, so when more than one event of a tie group fell past the page, the rest of the group was skipped.
+- **The fix:** a keyset over `(created_at, id)`, newest first.
+  - **The cursor is opaque:** base64url of `{v:1, t, i}`, the last event's instant and id.
+  - **Each read** takes the rest of the cursor's instant (`created_at = t AND id < i`), then strictly older instants. It advances by the rows actually returned, so a row cap below the page never ends it early.
+  - **`nextCursor`** is set only when a one-row probe finds an older event.
+  - **A malformed cursor**, or the old timestamp-only one, answers 400 `invalid_parent_link_request`.
+- **Contract:** the shape is unchanged (`nextCursor: string | null`), so `version` stays `parent-link-2026-10-30.5`. `parent-link-contract.json` now describes the cursor on the events route and records the fix under `fixedWithoutVersionChange`.
+- **Android:** no change; keep passing `nextCursor` back unchanged. 904 is not live, so no old cursor exists outside development. **iMac:** no change.
+
+### 50.3 Proof
+
+| Check | Result |
+|---|---|
+| I `parentLinkEventsCursor` (new) | **4/4**:<br>- pages of 4 across a 9-event instant: every event once, in `(created_at desc, id desc)` order;<br>- a 3-row cap, for both sides;<br>- an exact page multiple has no empty last page; page size 1 walks the tie group;<br>- a newer event added between pages is neither repeated nor skipped;<br>- legacy, malformed and wrong-version cursors are 400; an outsider gets 404.<br>**Against the committed `readEvents`, all 4 fail**: the reproduction. |
+| D `parentLinks.pgproof` (postgres:17) | **19/19** (+1): 9 events inserted in ONE transaction share one `created_at`. Pages of 4, both plain and through `pgRestSubset` with `maxRows: 2`, give both sides all 11 events in 3 pages, in SQL's `ORDER BY created_at DESC, id DESC`. The runtime session's time zone is `America/Chicago`, so a non-UTC offset round-trips in the cursor (`evidence/r3-carry/parentLinks-pgproof.json`). |
+| I `takedownRequests` (route) | **18/18** (+1): 1,405 notices (1,204 open) under a 333-row cap. The open list holds all 1,204 open notices by deadline, with `truncated: false`. The all view answers 1,000 with `truncated: true`, and exactly 1,000 answers `truncated: false`. |
+| D `takedownRequests.pgproof` | **14/14**. The real `listTakedownRequests`, through `pgRestSubset` with `maxRows: 2`, lists all 4 open notices in SQL deadline order and leaves out the closed one (`evidence/r3-carry/takedownRequests-pgproof.json`). |
+| I `takedownCopyRemoval`, `parentLinkRoutes` | pass (51/51 across the four focused files, `evidence/r3-carry/focused-vitest.txt`) |
+| Whole vitest | **241 files, 3564/3564** (`evidence/r3-carry/whole-vitest-summary.txt`) |
+| node:test `privPortalMount` (the router changed) | **10/10** |
+| Portal screen | esbuild parse/transform (no artifact written) |
+| Legal | `checkLegalRelease`: the 4 inherited issues plus android's `rora-frontend/` bytes. Combined with android `be9a22ce`: 349/349, `activationAllowed=false`. |
+
+### 50.4 Release 2 entry
+
+- **No migration changed:** 06 stays `daa0e427…` (§49.4); 12 and 13 are unchanged.
+- **Legal bindings refreshed:** `privilegeRouter.js` (`f27c8a19…`). Android `be9a22ce`'s cumulative request (the same 8 hashes) is already folded.
+- **Portal dist:** a grant step (the portal source changed again).

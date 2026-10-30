@@ -172,6 +172,29 @@ try {
     }
     await rejects(svc.readEvents({ userId: 20, linkId: link1.linkId }, { db }), "parent_link_not_found", 404);
   });
+  await step("#238 tie boundary in real SQL: 9 events written in ONE transaction share now(); pages of 4, plain and under a 2-row cap, give both sides every event once in (created_at desc, id desc) order", async () => {
+    await admin.query("BEGIN");
+    const ids = (await admin.query(`INSERT INTO parent_link_events (link_id, actor_role, kind, detail) SELECT $1, 'system', 'controls_changed', jsonb_build_object('n', g)
+      FROM generate_series(1, 9) g RETURNING id`, [link1.linkId])).rows.map((r) => r.id);
+    await admin.query("COMMIT");
+    try {
+      assert.equal((await admin.query(`SELECT count(DISTINCT created_at)::int n FROM parent_link_events WHERE id = ANY($1::uuid[])`, [ids])).rows[0].n, 1, "one instant");
+      const expected = (await admin.query(`SELECT id FROM parent_link_events WHERE link_id = $1 ORDER BY created_at DESC, id DESC`, [link1.linkId])).rows.map((r) => r.id);
+      assert.equal(expected.length, 11);
+      for (const [client, cap] of [[db, "none"], [createPgRestSubset(runtime, { maxRows: 2 }), "2 rows"]]) {
+        for (const who of [1, 2]) {
+          const seen = []; let cursor = null, pages = 0;
+          do {
+            const page = await svc.readEvents({ userId: who, linkId: link1.linkId, cursor, limit: 4 }, { db: client });
+            seen.push(...page.events.map((e) => e.id)); cursor = page.nextCursor; pages += 1;
+          } while (cursor);
+          assert.deepEqual([pages, seen], [3, expected], `side ${who}, cap ${cap}`);
+        }
+      }
+    } finally {
+      await admin.query(`DELETE FROM parent_link_events WHERE id = ANY($1::uuid[])`, [ids]);
+    }
+  });
   await step("concurrency in real SQL: two invitations from one teen on two connections at once leave exactly one open row", async () => {
     const db2 = createPgRestSubset(second);
     const both = await Promise.allSettled([

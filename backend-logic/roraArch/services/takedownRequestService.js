@@ -143,20 +143,40 @@ export async function takedownStatus(reference, { db = supabase } = {}) {
 // ── Portal (admin and up) ───────────────────────────────────────────────
 export const TAKEDOWN_DECISIONS = Object.freeze(["in_review", "removed", "not_found", "invalid"]);
 
+// The open list is every open notice, each with a running 48-hour clock (#1392
+// class): paged in (due_at, reference) order, advancing by the rows each answer
+// carried, so neither a fixed prefix nor a server row cap can hide one. The
+// all-notices view (closed history included) stops at LIST_ALL_MAX and says so.
+const LIST_PAGE = 500;
+export const LIST_ALL_MAX = 1000;
 export async function listTakedownRequests({ db = supabase, now = Date.now(), status = "open" } = {}) {
-  let query = db.from("takedown_requests")
-    .select("reference,status,requester_role,received_at,due_at,alerted_at,decided_at,content_locations")
-    .order("due_at", { ascending: true }).limit(200);
-  if (status === "open") query = query.in("status", ["received", "in_review"]);
-  const { data, error } = await query;
-  if (error) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "Takedown requests are unavailable");
-  return (data || []).map((r) => {
+  const open_ = status === "open";
+  const page = (from, size) => {
+    let q = db.from("takedown_requests").select("reference,status,requester_role,received_at,due_at,alerted_at,decided_at,content_locations");
+    if (open_) q = q.in("status", ["received", "in_review"]);
+    return q.order("due_at", { ascending: true }).order("reference", { ascending: true }).range(from, from + size - 1);
+  };
+  const rows = [];
+  let truncated = false;
+  for (;;) {
+    if (!open_ && rows.length >= LIST_ALL_MAX) {
+      const { data, error } = await page(rows.length, 1);
+      if (error) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "Takedown requests are unavailable");
+      truncated = Boolean(data?.length);
+      break;
+    }
+    const { data, error } = await page(rows.length, open_ ? LIST_PAGE : Math.min(LIST_PAGE, LIST_ALL_MAX - rows.length));
+    if (error) throw fail(503, TAKEDOWN_ERRORS.UNAVAILABLE, "Takedown requests are unavailable");
+    if (!data?.length) break;
+    rows.push(...data);
+  }
+  return { truncated, requests: rows.map((r) => {
     const open = r.status === "received" || r.status === "in_review";
     const remainingMs = Date.parse(r.due_at) - now;
     return { reference: r.reference, status: r.status, requesterRole: r.requester_role, receivedAt: r.received_at, dueAt: r.due_at,
       alerted: Boolean(r.alerted_at), decidedAt: r.decided_at, locationCount: Array.isArray(r.content_locations) ? r.content_locations.length : 0,
       remainingMs: open ? remainingMs : null, overdue: open && remainingMs <= 0 };
-  });
+  }) };
 }
 
 // PS-SAFE-API-012 durable reads (iMac #1392 R3). Every read of the notice's

@@ -220,7 +220,8 @@
           }
         ],
         "nextCursor": "string | null"
-      }
+      },
+      "cursor": "opaque: pass nextCursor back unchanged (base64url; never build or parse it). Pages are newest first in (created_at, id) order and every event appears exactly once across pages, including several events written in one transaction (#238). nextCursor is null only when no older event exists. A malformed or foreign cursor is 400 invalid_parent_link_request: restart from the first page. limit 1-100, default 50."
     }
   },
   "shapes": {
@@ -677,5 +678,13 @@
       "A teen may receive 503 parent_time_limit_unavailable on non-exempt routes while the server can't refresh who is supervised; the exits stay usable (as in .4)."
     ],
     "imac": "no native change needed."
-  }
+  },
+  "fixedWithoutVersionChange": [
+    {
+      "ref": "#238 (android #1383, 30 Oct)",
+      "what": "the event log's cursor was a timestamp only, and a page boundary inside a group of events sharing one instant skipped the rest of the group. It is now a keyset over (created_at, id); the wire shape is unchanged (nextCursor stays an opaque string or null), so `version` stays parent-link-2026-10-30.5.",
+      "forAndroid": "no change: keep passing nextCursor back unchanged. A cursor saved from a build before this fix answers 400 invalid_parent_link_request once: read the first page again (904 is not live yet, so none exists outside development).",
+      "imac": "no native change."
+    }
+  ]
 }

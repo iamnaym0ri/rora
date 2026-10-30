@@ -23,7 +23,7 @@ import { createPgRestSubset } from "./helpers/pgRestSubset.mjs";
 
 process.env.SUPABASE_URL = "http://127.0.0.1:9";
 process.env.SUPABASE_SERVICE_ROLE_KEY = "proof";
-const { getTakedownRequest, loadRemovalHashes } = await import("../roraArch/services/takedownRequestService.js");
+const { getTakedownRequest, loadRemovalHashes, listTakedownRequests } = await import("../roraArch/services/takedownRequestService.js");
 
 const MIGRATION = readFileSync(new URL("../scripts/sql/PLATFORM_SWEEP_2026-10-29_06_takedown_requests.sql", import.meta.url), "utf8");
 const ROLLBACK = readFileSync(new URL("../scripts/sql/PLATFORM_SWEEP_2026-10-29_06_takedown_requests.rollback.sql", import.meta.url), "utf8");
@@ -214,7 +214,7 @@ try {
     const closed = await one("SELECT removal_record FROM takedown_requests WHERE id=$1", [r.id]);
     assert.deepEqual([closed.removal_record.storedHashes, closed.removal_record.scanLimited, closed.removal_record.complete], [10001, false, true]);
   });
-  await check("#1392 R3: the REAL service reads through the PostgREST subset as service_role, capped at 333 rows: 5,000 settled items hide no outstanding one (exact counts by state, `after` continues), and all 10,001 stored hashes are read in order", async () => {
+  await check("#1392 R3: the REAL service reads through the PostgREST subset as service_role, capped at 333 rows: 5,000 settled items hide no outstanding one (exact counts by state, `after` continues), all 10,001 stored hashes are read in order, and the open list (2-row cap) holds every open notice", async () => {
     const [t, p] = insert({ reference: "TD-ABCDEFGH36" }); const r = await one(t, p);
     const key = (i) => `manual:verse_resources:r${String(i).padStart(5, "0")}`;
     const items = Array.from({ length: 5001 }, (_, i) => ({ itemKey: key(i), kind: "manual", detail: { sourceTable: "verse_resources", sourceId: `r${String(i).padStart(5, "0")}` } }));
@@ -233,6 +233,13 @@ try {
     assert.deepEqual(known.hashes, [...hashes].sort());
     const bounded = await loadRemovalHashes("TD-ABCDEFGH36", { db: api, max: 10000 });
     assert.deepEqual([bounded.complete, bounded.hashes.length], [false, 10000]);
+    // The portal's open list is every open notice, by deadline, even under a 2-row cap (three more open, one closed).
+    for (const ref of ["TD-ABCDEFGH37", "TD-ABCDEFGH38", "TD-ABCDEFGH39", "TD-ABCDEFGH42"]) { const [ti, pi] = insert({ reference: ref }); await one(ti, pi); }
+    await db.query(`UPDATE takedown_requests SET status='invalid', decided_at=now(), decision_note='[sweep-test] not a notice' WHERE reference='TD-ABCDEFGH42'`);
+    const open = (await db.query(`SELECT reference FROM takedown_requests WHERE status IN ('received','in_review') ORDER BY due_at, reference`)).rows.map((x) => x.reference);
+    assert.equal(open.length, 4);
+    const listed = await listTakedownRequests({ db: createPgRestSubset(db, { maxRows: 2 }) });
+    assert.deepEqual([listed.truncated, listed.requests.map((x) => x.reference)], [false, open]);
   });
 
   await check("the copy-lookup indexes exist on the admission-hash columns", async () => {
