@@ -54,8 +54,7 @@
           "state": "discarded",
           "cleanupStatus": "complete | retry_required",
           "media": {
-            "resourceId": "<uuid>",
-            "renditionKey": "work.main"
+            "resourceId": "<uuid>"
           }
         },
         "means": "removed by its owner. retry_required: the image is out of use but the removal of its bytes must be retried. media.resourceId is the handle for that retry, so a client that lost its earlier receipt can retry from the uploadId alone.",

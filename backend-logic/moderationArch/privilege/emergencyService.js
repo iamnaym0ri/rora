@@ -14,7 +14,7 @@
 import * as repository from "../moderation/repository.js";
 import * as authService from "./privilegeAuthService.js";
 import * as accountModel from "./privilegeAccountModel.js";
-import * as auditService from "./privilegeAuditService.js";
+import { auditedChange } from "./auditedChange.js";
 import { assertCan, requiresStepUp } from "./privilegePolicyGate.js";
 import {
   assertNoSelfTarget,
@@ -54,11 +54,11 @@ export async function activateWritesDisabled(actor, params = {}, reqContext = {}
 
   const previousState = await repository.getEmergencyState();
 
-  // PS-ADMIN-API-054: the audit row is required and written BEFORE the
-  // change; if it cannot be persisted the action does not happen (503).
-  await auditService.recordAuditEventRequired({
-    actorAccountId: actor.id,
-    actorTier: actor.tier,
+  // PS-ADMIN-API-054 (the iMac's review of 2c34e54a, A): a required, correlated
+  // attempt record before the change, then the completed or failed record
+  // (auditedChange.js). Nothing changes if the attempt cannot be recorded.
+  return auditedChange({
+    actor, reqContext,
     actionType: PRIV_AUDIT_ACTIONS.PLATFORM_KILL_SWITCH_ACTIVATED,
     targetType: PRIV_AUDIT_TARGETS.PLATFORM,
     payload: {
@@ -66,18 +66,14 @@ export async function activateWritesDisabled(actor, params = {}, reqContext = {}
       newState: EMERGENCY_STATES.WRITES_DISABLED,
       message: params.message,
     },
-    ipAddress: reqContext.ipAddress,
-    sessionId: reqContext.sessionId,
     stepUpVerified: true,
+  }, async (step) => {
+    return step("update_emergency_state", () => repository.updateEmergencyState({
+      state: EMERGENCY_STATES.WRITES_DISABLED,
+      activatedBy: actor.id,
+      message: params.message || "Platform writes temporarily disabled",
+    }));
   });
-
-  const newState = await repository.updateEmergencyState({
-    state: EMERGENCY_STATES.WRITES_DISABLED,
-    activatedBy: actor.id,
-    message: params.message || "Platform writes temporarily disabled",
-  });
-
-  return newState;
 }
 
 /**
@@ -96,11 +92,11 @@ export async function activateFullLockdown(actor, params = {}, reqContext = {}) 
 
   const previousState = await repository.getEmergencyState();
 
-  // PS-ADMIN-API-054: the audit row is required and written BEFORE the
-  // change; if it cannot be persisted the action does not happen (503).
-  await auditService.recordAuditEventRequired({
-    actorAccountId: actor.id,
-    actorTier: actor.tier,
+  // PS-ADMIN-API-054 (the iMac's review of 2c34e54a, A): a required, correlated
+  // attempt record before the change, then the completed or failed record
+  // (auditedChange.js). Nothing changes if the attempt cannot be recorded.
+  return auditedChange({
+    actor, reqContext,
     actionType: PRIV_AUDIT_ACTIONS.PLATFORM_KILL_SWITCH_ACTIVATED,
     targetType: PRIV_AUDIT_TARGETS.PLATFORM,
     payload: {
@@ -108,18 +104,14 @@ export async function activateFullLockdown(actor, params = {}, reqContext = {}) 
       newState: EMERGENCY_STATES.FULL_LOCKDOWN,
       message: params.message,
     },
-    ipAddress: reqContext.ipAddress,
-    sessionId: reqContext.sessionId,
     stepUpVerified: true,
+  }, async (step) => {
+    return step("update_emergency_state", () => repository.updateEmergencyState({
+      state: EMERGENCY_STATES.FULL_LOCKDOWN,
+      activatedBy: actor.id,
+      message: params.message || "Platform under emergency lockdown",
+    }));
   });
-
-  const newState = await repository.updateEmergencyState({
-    state: EMERGENCY_STATES.FULL_LOCKDOWN,
-    activatedBy: actor.id,
-    message: params.message || "Platform under emergency lockdown",
-  });
-
-  return newState;
 }
 
 /**
@@ -137,27 +129,23 @@ export async function deactivateKillSwitch(actor, reqContext = {}) {
 
   const previousState = await repository.getEmergencyState();
 
-  // PS-ADMIN-API-054: the audit row is required and written BEFORE the
-  // change; if it cannot be persisted the action does not happen (503).
-  await auditService.recordAuditEventRequired({
-    actorAccountId: actor.id,
-    actorTier: actor.tier,
+  // PS-ADMIN-API-054 (the iMac's review of 2c34e54a, A): a required, correlated
+  // attempt record before the change, then the completed or failed record
+  // (auditedChange.js). Nothing changes if the attempt cannot be recorded.
+  return auditedChange({
+    actor, reqContext,
     actionType: PRIV_AUDIT_ACTIONS.PLATFORM_KILL_SWITCH_DEACTIVATED,
     targetType: PRIV_AUDIT_TARGETS.PLATFORM,
     payload: {
       previousState: previousState.state,
       newState: EMERGENCY_STATES.NORMAL,
     },
-    ipAddress: reqContext.ipAddress,
-    sessionId: reqContext.sessionId,
     stepUpVerified: true,
+  }, async (step) => {
+    return step("update_emergency_state", () => repository.updateEmergencyState({
+      state: EMERGENCY_STATES.NORMAL,
+    }));
   });
-
-  const newState = await repository.updateEmergencyState({
-    state: EMERGENCY_STATES.NORMAL,
-  });
-
-  return newState;
 }
 
 /**
@@ -173,22 +161,19 @@ export async function massSessionRevoke(actor, reqContext = {}) {
     throw Object.assign(new Error("Step-up authentication required"), { status: 403, code: "step_up_required" });
   }
 
-  // PS-ADMIN-API-054: the audit row is required and written BEFORE the
-  // change; if it cannot be persisted the action does not happen (503).
-  await auditService.recordAuditEventRequired({
-    actorAccountId: actor.id,
-    actorTier: actor.tier,
+  // PS-ADMIN-API-054 (the iMac's review of 2c34e54a, A): a required, correlated
+  // attempt record before the change, then the completed or failed record
+  // (auditedChange.js). Nothing changes if the attempt cannot be recorded.
+  return auditedChange({
+    actor, reqContext,
     actionType: PRIV_AUDIT_ACTIONS.SESSION_FORCE_REVOKED,
     targetType: PRIV_AUDIT_TARGETS.SESSION,
     payload: { scope: "all_except_current" },
-    ipAddress: reqContext.ipAddress,
-    sessionId: reqContext.sessionId,
     stepUpVerified: true,
+  }, async (step) => {
+    await step("invalidate_all_sessions", () => authService.invalidateAllSessionsExcept(reqContext.sessionId));
+    return { revoked: true };
   });
-
-  await authService.invalidateAllSessionsExcept(reqContext.sessionId);
-
-  return { revoked: true };
 }
 
 /**
@@ -208,11 +193,11 @@ export async function forceAccountSuspend(actor, targetAccountId, reqContext = {
   assertNoSelfTarget({ actor, targetAccountId, action: "force_account_suspend" });
   assertTargetTierAsymmetry({ actor, target, action: "force_account_suspend" });
 
-  // PS-ADMIN-API-054: the audit row is required and written BEFORE the
-  // change; if it cannot be persisted the action does not happen (503).
-  await auditService.recordAuditEventRequired({
-    actorAccountId: actor.id,
-    actorTier: actor.tier,
+  // PS-ADMIN-API-054 (the iMac's review of 2c34e54a, A): a required, correlated
+  // attempt record before the change, then the completed or failed record
+  // (auditedChange.js). Nothing changes if the attempt cannot be recorded.
+  return auditedChange({
+    actor, reqContext,
     actionType: PRIV_AUDIT_ACTIONS.ACCOUNT_SUSPENDED,
     targetType: PRIV_AUDIT_TARGETS.PRIVILEGED_ACCOUNT,
     targetId: targetAccountId,
@@ -221,18 +206,11 @@ export async function forceAccountSuspend(actor, targetAccountId, reqContext = {
       targetTier: target.tier,
       emergency: true,
     },
-    ipAddress: reqContext.ipAddress,
-    sessionId: reqContext.sessionId,
+  }, async (step) => {
+    await step("suspend_account", () => accountModel.suspendAccount(targetAccountId));
+    await step("invalidate_sessions", () => invalidatePrivilegedSessionsFor({
+      targetAccountId, reason: "emergency_privileged_account_suspended", actor, session: { id: reqContext.sessionId }, ipAddress: reqContext.ipAddress,
+    }));
+    return { suspended: true };
   });
-
-  await accountModel.suspendAccount(targetAccountId);
-  await invalidatePrivilegedSessionsFor({
-    targetAccountId,
-    reason: "emergency_privileged_account_suspended",
-    actor,
-    session: { id: reqContext.sessionId },
-    ipAddress: reqContext.ipAddress,
-  });
-
-  return { suspended: true };
 }

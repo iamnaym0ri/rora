@@ -1,6 +1,6 @@
 import { assertSignupEligibility, eligibilityKey, sendEligibilityError } from "./signupEligibilityService.js";
 import { COUNTRY_NOT_AVAILABLE } from "../contracts/signupRegions.js";
-import { signInRegionRefusal, signupRegionRefusal } from "./regionGateService.js";
+import { beginRegionConfirmation, signInRegionDecision, signupRegionRefusal } from "./regionGateService.js";
 import * as eligibilityModel from "../models/signupEligibilityModel.js";
 import { validateShownLegal } from "../contracts/legalCatalog.js";
 /**
@@ -968,12 +968,18 @@ export async function handleOAuthCallback(req, res, profile) {
           if (!migrationMissing) throw lifecycleError;
           logger.warn({ err: lifecycleError, userId: userRow.id, context: "authOnboarding.deactivation" }, "Could not check OAuth account deactivation");
         }
-        // PS-AGE-LEGAL-901: a 16-17 account signing in from a gated US state gets no session.
-        const regionRefusal = await signInRegionRefusal(req, userRow.id);
-        if (regionRefusal) {
-          return redirectWithSession(req, res, appendQueryParams(errorUrl, { error: regionRefusal.body.code }), regionRefusal.body.code);
+        // PS-AGE-LEGAL-901: a 16-17 account signing in from a gated US state gets
+        // no session; with no known state it declares one first (the second
+        // factor decides again when 2FA is on).
+        const regionDecision = await signInRegionDecision(req, userRow.id);
+        if (regionDecision.outcome === "refused" || regionDecision.outcome === "unavailable") {
+          return redirectWithSession(req, res, appendQueryParams(errorUrl, { error: regionDecision.body.code }), regionDecision.body.code);
         }
         const settingsRow = await settingsModel.getSettingsRow(userRow.id);
+        if (regionDecision.outcome === "region_required" && !isTwoFactorEnabled(settingsRow?.settings)) {
+          await beginRegionConfirmation(req, userRow.id, "oauth");
+          return redirectWithSession(req, res, appendQueryParams(errorUrl, { error: "region_required" }), "region_required");
+        }
         if (isTwoFactorEnabled(settingsRow?.settings)) {
           const { beginTwoFactorChallenge } = await import("./accountSecurityService.js");
           await beginTwoFactorChallenge(req, { userId: userRow.id, email: resolveEmail({ row: userRow }) });

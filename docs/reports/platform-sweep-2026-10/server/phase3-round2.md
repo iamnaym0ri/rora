@@ -1355,3 +1355,61 @@ Published as **server-work** (task `server-fix-continue`, exec `server-mvu9h6ah-
 - **release as the original write:** the stored request replayed through the route's own middleware stack as the sender, after re-checking the sender's current account state, with requireAuth replaced by that check;
 - the inbox events `held_text_released` and `held_text_refused` (the `event_type` CHECK needs a migration);
 - the 14-day expiry job and the 1-year retention purge.
+
+## 27. Review fixes for the iMac's #1270 (changes-required on `2c34e54a`): 901 request S, 054 request A
+
+Published as **server-source** (task `server-address-review`, exec `server-mvu9kbhk-3vj3o`). The delta from `2c34e54a` also carries server-work §25 (`7da87e96`, the 011 term lists) and §26 (`0f38d6b1`, the 011 hold path part 1, migration 11), which the iMac has not reviewed yet. **Accepted and carried:**
+- 903 D and 717 U (#1270);
+- 031 A and C, #1209 B, the 903 delayed-zone subset, 902, the 717 authority, and the 011, 901, 905 and 057 shape limits.
+
+**No migration changed.** Coordinator directive: fix both as classes, fold in every ready Round 2 item, run every iMac reviewer fixture (§27.3).
+
+### 27.1 S (PS-AGE-LEGAL-901): a 16-17 account with no known US state declares one before any session
+
+| Part | What |
+|---|---|
+| Defect (iMac `reviewerStateFallback`) | With neither the Cloudflare region header nor a declared state, a 16-17 US visitor's sign-in by password, OAuth or second factor created a session: the gate refused only a KNOWN gated state, so a missing state passed. |
+| Rule (`regionGateService.signInRegionDecision`) | One decision for every sign-in path, after every factor succeeds and before any session:<br>- not a US visitor, or an adult: **allowed**;<br>- a known non-gated state (header, else the login body's `region`): **allowed without an age read**;<br>- a known gated state (MS, TN) with a 16-17 band: **refused** 403 `region_requires_adult`;<br>- **no known state** with a 16-17 band: **region_required** 428 `{ok:false, code:'region_required', message, confirmPath:'/rora/main/auth/region'}`;<br>- the age read fails for a visitor who needs one: **unavailable** 503 `age_status_unavailable`.<br>Never a session in the last three. |
+| Pending sign-in | `beginRegionConfirmation(req, userId, via)` holds the sign-in in THIS session for 10 minutes (`pendingRegionSignIn {userId, via, at}`), removes any `session.user` and saves. The user id is taken only from the session, never from the request. |
+| `POST /rora/main/auth/region` `{region}` | `mainController.js`: CSRF as for login, rate limit `auth-region` 10 per 15 minutes. No pending sign-in, or one older than 10 minutes: 401 `region_confirmation_expired`. A malformed state: 400 `invalid_region`. A gated state: 403 and the pending sign-in ends. Any other state: `establishSessionForUserId` (which regenerates the session, clearing the marker) and 200 `{message, user, successful:true}`, as a login. A failed age read: 503, and the pending sign-in stays. |
+| Every path | **Password** (`identityService.login`): refused or unavailable answers before any second-factor challenge; region_required holds `via:'password'`.<br>**Second factor** (`accountSecurityService.verifyTwoFactorLogin`): decides again after the code is consumed; holds `via:'two_factor'`.<br>**OAuth, existing identity** (`authOnboardingService`): refused or unavailable redirects `?error=<code>`; region_required without 2FA holds `via:'oauth'` and redirects `?error=region_required`; with 2FA the challenge runs first and the second-factor step decides. |
+| Login body | `loginSchema`: optional `region`, two letters, used only when the header is absent. |
+| Contract | `contracts/signup-gates-contract.json` version `.4`: `stateGates_901.signIn` (the 428 fallback) and the new `signInClientWork` (§27.4). |
+
+### 27.2 A (PS-ADMIN-API-054): truthful, correlated audit outcomes
+
+| Part | What |
+|---|---|
+| Defect (iMac `reviewerAuditOutcomes`) | §23 wrote the required row BEFORE the change, under the completed action's name. A change that then failed, or failed part-way, left a record saying it happened, and a created account's record had no id, so the account was not findable by it. |
+| Rule (`moderationArch/privilege/auditedChange.js`) | 1. A **required** `privileged_change_attempted` row (`payload.action` names the change). If it cannot be written, nothing changes: 503 `privilege_audit_unavailable`, as before.<br>2. The change runs as named steps.<br>3. **Success:** the completed row under the ORIGINAL action name, so every existing reader that filters by e.g. `account_suspended` now sees only completed changes. It carries the final target id (creation: the **new account's id**) and `completedSteps`.<br>4. **Failure:** a `privileged_change_failed` row with `completedSteps`, `failedStep` and the error code; the original error is rethrown.<br>All rows of one invocation share a `correlation_id` (the existing column; no migration, and `action_type` has no CHECK). |
+| Result-recording failure | If the completed or failed row cannot be written, the error is logged, and the attempt stays **unresolved**, never completed: `unresolvedPrivilegedAttempts(events)` lists attempts with no correlated outcome. A change that succeeded still answers success and carries `auditCompletion:'unrecorded'`. Best-effort auditing is not restored anywhere. |
+| Scope | All 12 actions: create, suspend, revoke, reactivate, demote, reset credentials and IP allowlist (`privilegeManagementService.js`); writes disabled, full lockdown, deactivate, mass session revoke and force suspend (`emergencyService.js`). Two-step actions name both steps, e.g. `suspend_account` then `invalidate_sessions`. A weak new password is still refused before any row. |
+
+### 27.3 Proof
+
+| Evidence | Result |
+|---|---|
+| `npx vitest run tests/privilegedAuditRequired.test.mjs` | **45/45**. For every action:<br>- success: attempt, steps, completed row, one `correlation_id`;<br>- the first step fails: attempted + failed, no completed row;<br>- a partial failure: `completedSteps` and `failedStep` recorded;<br>- the attempt cannot be written: 503, nothing changed.<br>Plus: the result row fails after success (`auditCompletion:'unrecorded'`; the attempt reads unresolved); the failure row cannot be written (the original error still rethrown, attempt unresolved); creation's completed row carries `new-1`; a weak password is refused before any row. |
+| `npx vitest run tests/signupStateGate.test.mjs` | **19/19**, 6 new:<br>- the decision rule;<br>- the REAL password login: 428, a pending sign-in and no `session.user`; then TN gives 403 and ends it, and NY completes it (200);<br>- the login body's `region`;<br>- the REAL OAuth callback: `?error=region_required`, then CA completes it;<br>- the REAL second-factor step: 428, then MS gives 403;<br>- authority: a `userId` in the body is ignored; expired gives 401, malformed 400.<br>Two §20 tests were updated for the new decision (two reads; the source order checks `signInRegionDecision`). |
+| **Negative control** (both new files on `0f38d6b1`) | `signupStateGate`: **8 fail** (the 6 new and the 2 updated). `privilegedAuditRequired` cannot load (`auditedChange.js` does not exist there). On this tree: 64/64. |
+| **Every iMac reviewer fixture on this tree** (`evidence/r2-review-2c34e54a/reviewer-fixtures-on-new-tree.txt`) | **f1d6e81c (this review):**<br>- `reviewerStateFallback`: 3/3 defect assertions now fail (no session for missing state, declared TN, existing OAuth);<br>- `reviewerAuditOutcomes`: 13/13 defect assertions now fail;<br>- `reviewerUploadStatus` 2/2 and `reviewerPushRenewal` 1/1 **pass** (acceptance of U and D);<br>- `reviewerPushSql.pgproof` (docker postgres:17) **2/2 pass**.<br>**62b9597a:** age races 2/2 pass (protection); upload status: 2 defect assertions fail; push renewal: the older renewal is fenced (null), so the defect precondition cannot be reached.<br>**b1546f84:** age races 0/2 defect assertions hold; sign-up recovery and push race: harness-level (old signatures), their adapted sequences pass. |
+| Whole vitest suite | **3322 pass**, the same 7 inherited failures. |
+| node:test for the changed services | 17 files, 75 tests. **Inherited** (identical on `0f38d6b1`): `confidence`, `mediaMechanicalMigration.contract`, `realtimeMechanicalFrontend.contract`, `realtimeSessionRevocation`, `settingsContract.contract`, `verseContainmentCoverage.contract`.<br>**Expected cross-territory:** `authOAuthContract` reports **1 of 88** checks failing on this tree alone: the new OAuth code `region_required` has no entry in `rora-frontend/src/main/utils/oauthErrorCopy.js`, which android owns. It passes on `0f38d6b1`. It clears when android ships the entry (§27.4), and the combined R must pass it. |
+
+**Also:** `contracts/upload-status-contract.json`: the `discarded` example no longer shows a `renditionKey` that the response never carries (`verseResourceService.js` returns `media:{resourceId}` only). The example is documentation only, so the version is unchanged.
+
+**Bindings:** refreshed `mainController.js`, `loginSchema.js`, `identityService.js`, `accountSecurityService.js` and `authOnboardingService.js`. android has no commit after `ec57baee` (applied in §26), so there is no new cumulative request. Combined view (this backend + android `ec57baee`): **349/349**. `activationAllowed=false`.
+
+### 27.4 For the clients (android: the login fallback contract)
+
+- **Password and second factor:** on 428 `region_required`, show a US-state picker and send `POST confirmPath {region}` with the same session cookie and CSRF token as the login. Then:
+  - 200: a completed sign-in;
+  - 403 `region_requires_adult`: the existing refusal copy;
+  - 401 `region_confirmation_expired`: back to sign-in;
+  - 400 `invalid_region`: fix the input;
+  - 503: retry.
+- **OAuth:** the landing `?error=region_required` needs an `oauthErrorCopy.js` entry whose action opens the same picker. The pending sign-in lives in the session cookie, so no token travels in the URL.
+- A login body may carry `region` when the app already knows the state.
+- Adults and non-US visitors never see this. Enforcement is production-only (`stateGatesEnforced`).
+
+**Release:** no migration and no environment variable from this section. Release-2 entries are unchanged (migrations 05-11 as listed in §1.4, §4.3, §12, §16.6, §22 and §26).

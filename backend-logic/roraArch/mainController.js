@@ -14,6 +14,7 @@ import { assertSignupEligibility, screenSignupBirthday } from "./services/signup
 import { COUNTRY_NOT_AVAILABLE, countryGateDecision } from "./contracts/signupRegions.js";
 import { versionPolicyProbe } from "./contracts/appVersion.js";
 import { heldTextReadHandler } from "../moderationArch/textSafety/heldTextService.js";
+import { confirmSignInRegion } from "./services/regionGateService.js";
 import express from "express";
 import { upload, uploadProfileImages, uploadGroupAvatar } from "../middlewares/multer.js";
 import { messageUploadTransport } from "../middlewares/messageUploadTransport.js";
@@ -732,6 +733,8 @@ router.post("/register", async (req, res, next) => {
   next();
 }, validate(registerSchema), identity.register);
 router.post("/login", validate(loginSchema), identity.login);
+// PS-AGE-LEGAL-901: the declared US state for a sign-in left pending in this session (contract signup-gates, stateGates_901.signIn).
+router.post("/auth/region", rateLimit("auth-region", 15 * 60, 10), (req, res) => confirmSignInRegion(req, res, { establish: identity.establishSessionForUserId }));
 router.get("/auth/oauth/link-context", getOAuthLinkContext);
 router.delete("/auth/oauth/link-context", cancelOAuthAccountLink);
 router.post("/createSubaccount", checkHeaders, validate(createSubaccountSchema), identity.createSubaccount);

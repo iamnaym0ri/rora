@@ -33,6 +33,8 @@ vi.mock("../roraArch/models/authOnboardingModel.js", () => ({
   getPendingSignup: vi.fn(async () => mocks.pending), insertUser: mocks.insertUser,
   findOAuthIdentity: vi.fn(async () => mocks.oauthIdentity), createPendingSignup: mocks.createPending, updateLastLogin: vi.fn(), listOAuthProviders: vi.fn(async () => []),
   setEmailVerified: vi.fn(), setCreatedVia: vi.fn(), deletePendingSignup: mocks.removePending, createOAuthIdentity: mocks.createIdentity,
+  getActiveVerificationCode: vi.fn(async () => ({ id: "code-1", expires_at: "2999-01-01T00:00:00Z", code_hash: "x" })),
+  incrementAndGetVerification: vi.fn(async () => ({ attempts: 1, max_attempts: 8 })), consumeVerificationCode: vi.fn(async () => {}),
 }));
 vi.mock("../roraArch/models/identityModel.js", () => ({
   saveUser: mocks.saveUser, findUserByUsername: vi.fn(async () => null), findUserByEmail: vi.fn(async () => null), findUserByIdentifier: vi.fn(async () => mocks.account),
@@ -51,9 +53,12 @@ vi.mock("../roraArch/services/legalConsentService.js", () => ({ persistLegalAcce
 vi.mock("../roraArch/services/accountAgeSignalService.js", () => ({ recordAgeSignal: mocks.recordSignal, UNRECORDED_SIGNAL_REASON: "store_signal_unrecorded", readEffectiveAgeStatus: mocks.readStatus }));
 vi.mock("../roraArch/services/emailSender.js", () => ({ sendVerificationEmail: vi.fn() }));
 vi.mock("bcrypt", () => ({ default: { hash: vi.fn(async () => "test-hash"), compare: vi.fn(async () => true) } }));
+vi.mock("../roraArch/contracts/verificationCode.js", async () => ({ ...(await vi.importActual("../roraArch/contracts/verificationCode.js")), verificationCodeMatches: () => ({ ok: true }) }));
 
 const { signupCompleteProfile, oauthCompleteProfile, handleOAuthCallback } = await import("../roraArch/services/authOnboardingService.js");
-const { login } = await import("../roraArch/services/identityService.js");
+const { login, establishSessionForUserId } = await import("../roraArch/services/identityService.js");
+const { verifyTwoFactorLogin } = await import("../roraArch/services/accountSecurityService.js");
+const await_import_region = await import("../roraArch/services/regionGateService.js");
 const eligibilityModel = await import("../roraArch/models/signupEligibilityModel.js");
 const regions = await import("../roraArch/contracts/signupRegions.js");
 const { signInRegionRefusal, signupRegionRefusal } = await import("../roraArch/services/regionGateService.js");
@@ -153,13 +158,14 @@ describe("sign-up: both REAL completion handlers", () => {
 
 describe("sign-in: no session for a 16-17 account in a gated state", () => {
   beforeEach(() => { vi.clearAllMocks(); mocks.oauthIdentity = null; mocks.account = { id: 321, username: "existing", password: "x", created_via: "password" }; });
-  test("the rule: only a gated-state visitor costs an age read; a failed read refuses as retryable", async () => {
+  test("the rule: a known non-gated state costs no age read; a gated state or an unknown one is read; a failed read refuses as retryable", async () => {
     const read = vi.fn(async () => ({ band: "16_17" }));
     expect(await signInRegionRefusal({ headers: headersFor("US", "MS") }, 321, { env: PROD, readStatus: read })).toEqual({ status: 403, body: refused });
     expect(await signInRegionRefusal({ headers: headersFor("US", "NY") }, 321, { env: PROD, readStatus: read })).toBeNull();
+    // Unknown state: read, and the caller gets region_required (no refusal, no session: see the fallback tests).
     expect(await signInRegionRefusal({ headers: headersFor("US", undefined) }, 321, { env: PROD, readStatus: read })).toBeNull();
     expect(await signInRegionRefusal({ headers: headersFor("US", "MS") }, 321, { env: {}, readStatus: read })).toBeNull();
-    expect(read).toHaveBeenCalledTimes(1);
+    expect(read).toHaveBeenCalledTimes(2);
     expect(await signInRegionRefusal({ headers: headersFor("US", "TN") }, 321, { env: PROD, readStatus: async () => ({ band: "adult" }) })).toBeNull();
     expect((await signInRegionRefusal({ headers: headersFor("US", "TN") }, 321, { env: PROD, readStatus: async () => { throw new Error("down"); } })).status).toBe(503);
   });
@@ -191,7 +197,101 @@ describe("sign-in: no session for a 16-17 account in a gated state", () => {
   test("the second-factor step re-checks before the session (source order)", () => {
     const src = readFileSync(new URL("../roraArch/services/accountSecurityService.js", import.meta.url), "utf8");
     const fn = src.slice(src.indexOf("export async function verifyTwoFactorLogin"));
-    expect(fn.indexOf("signInRegionRefusal(req, pending.userId)")).toBeGreaterThan(0);
-    expect(fn.indexOf("signInRegionRefusal(req, pending.userId)")).toBeLessThan(fn.indexOf("establishSessionForUserId(req, pending.userId)"));
+    expect(fn.indexOf("signInRegionDecision(req, pending.userId)")).toBeGreaterThan(0);
+    expect(fn.indexOf("signInRegionDecision(req, pending.userId)")).toBeLessThan(fn.indexOf("establishSessionForUserId(req, pending.userId)"));
+  });
+});
+
+
+// ─── The iMac's review of 2c34e54a (S): a US sign-in with no known state ───
+describe("sign-in fallback: a 16-17 account with no known state declares one before any session", () => {
+  const { signInRegionDecision, confirmSignInRegion, REGION_CONFIRM_PATH } = await_import_region;
+  beforeEach(() => { vi.clearAllMocks(); mocks.oauthIdentity = null; mocks.account = { id: 321, username: "existing", password: "x", created_via: "password", email: "existing@example.test" }; });
+  const session = () => ({ regenerate: vi.fn(function (cb) { for (const k of Object.keys(this)) if (!["regenerate", "save"].includes(k)) delete this[k]; cb(); }), save: vi.fn((cb) => cb()) });
+  const loginReq = (state, body = {}) => ({ headers: headersFor("US", state), ip: "203.0.113.9", body: { identifier: "existing", password: "fixture", ...body }, session: session() });
+  const res = () => ({ status: vi.fn().mockReturnThis(), json: vi.fn().mockReturnThis(), redirect: vi.fn() });
+  const required = { ok: false, code: "region_required", message: "Choose your state to continue.", confirmPath: "/rora/main/auth/region" };
+  const confirm = (req, region) => { req.body = { region }; const r = res(); return confirmSignInRegion(req, r, { establish: establishSessionForUserId }).then(() => r); };
+
+  test("the rule: no state + 16-17 = region_required; a declared gated state refuses; a declared other state passes without a read; adults pass; failures never sign in", async () => {
+    const minor = vi.fn(async () => ({ band: "16_17" })), adult = async () => ({ band: "adult" });
+    expect(REGION_CONFIRM_PATH).toBe("/rora/main/auth/region");
+    expect(await signInRegionDecision({ headers: headersFor("US") , body: {} }, 321, { env: PROD, readStatus: minor })).toMatchObject({ outcome: "region_required", status: 428, body: required });
+    expect(await signInRegionDecision({ headers: headersFor("US"), body: { region: "tn" } }, 321, { env: PROD, readStatus: minor })).toMatchObject({ outcome: "refused", status: 403 });
+    const reads = minor.mock.calls.length;
+    expect(await signInRegionDecision({ headers: headersFor("US"), body: { region: "NY" } }, 321, { env: PROD, readStatus: minor })).toEqual({ outcome: "allowed" });
+    expect(minor.mock.calls.length).toBe(reads);
+    expect(await signInRegionDecision({ headers: headersFor("US", "NY"), body: { region: "MS" } }, 321, { env: PROD, readStatus: minor })).toEqual({ outcome: "allowed" }); // the header wins
+    expect(await signInRegionDecision({ headers: headersFor("US"), body: {} }, 321, { env: PROD, readStatus: adult })).toEqual({ outcome: "allowed" });
+    expect(await signInRegionDecision({ headers: headersFor("JP"), body: {} }, 321, { env: PROD, readStatus: minor })).toEqual({ outcome: "allowed" });
+    expect((await signInRegionDecision({ headers: headersFor("US"), body: {} }, 321, { env: PROD, readStatus: async () => { throw new Error("down"); } })).status).toBe(503);
+    expect(await signInRegionDecision({ headers: headersFor("US"), body: {} }, 321, { env: {}, readStatus: minor })).toEqual({ outcome: "allowed" });
+  });
+  test("REAL password login: 428 and a pending sign-in in this session, no session user; a declared gated state then refuses and ends it; another state completes it", async () => {
+    mocks.readStatus.mockResolvedValue({ band: "16_17" });
+    let req = loginReq(undefined), r = res();
+    await inProduction(() => login(req, r));
+    expect(r.status).toHaveBeenCalledWith(428); expect(r.json).toHaveBeenCalledWith(required);
+    expect(req.session.user).toBeUndefined();
+    expect(req.session.pendingRegionSignIn).toMatchObject({ userId: 321, via: "password" });
+    r = await inProduction(() => confirm(req, "TN"));
+    expect(r.status).toHaveBeenCalledWith(403); expect(req.session.pendingRegionSignIn).toBeUndefined(); expect(req.session.user).toBeUndefined();
+    req = loginReq(undefined); await inProduction(() => login(req, res()));
+    r = await inProduction(() => confirm(req, "NY"));
+    expect(r.status).toHaveBeenCalledWith(200);
+    expect(req.session.user).toMatchObject({ id: 321 });
+    expect(req.session.pendingRegionSignIn).toBeUndefined();
+  });
+  test("REAL password login with a declared state in the login body: TN refused, NY signs in directly; an adult with no state signs in", async () => {
+    mocks.readStatus.mockResolvedValue({ band: "16_17" });
+    let req = loginReq(undefined, { region: "TN" }), r = res();
+    await inProduction(() => login(req, r));
+    expect(r.status).toHaveBeenCalledWith(403); expect(req.session.user).toBeUndefined();
+    req = loginReq(undefined, { region: "NY" }); await inProduction(() => login(req, res()));
+    expect(req.session.user).toMatchObject({ id: 321 });
+    mocks.readStatus.mockResolvedValue({ band: "adult" });
+    req = loginReq(undefined); await inProduction(() => login(req, res()));
+    expect(req.session.user).toMatchObject({ id: 321 });
+  });
+  test("REAL OAuth (existing identity): redirect ?error=region_required with the sign-in pending; the declared state then completes it", async () => {
+    mocks.oauthIdentity = { user_id: 321 };
+    mocks.readStatus.mockResolvedValue({ band: "16_17" });
+    const req = { headers: headersFor("US"), body: {}, query: {}, session: session() }, r = res();
+    await inProduction(() => handleOAuthCallback(req, r, { provider: "google", providerUserId: "fixture-provider-user", email: "existing@example.test", emailVerified: true, name: "Existing" }));
+    expect(new URL(r.redirect.mock.calls[0][0], "https://app.example").searchParams.get("error")).toBe("region_required");
+    expect(req.session.user).toBeUndefined();
+    expect(req.session.pendingRegionSignIn).toMatchObject({ userId: 321, via: "oauth" });
+    const done = await inProduction(() => confirm(req, "CA"));
+    expect(done.status).toHaveBeenCalledWith(200); expect(req.session.user).toMatchObject({ id: 321 });
+  });
+  test("REAL second-factor completion: the code is accepted, then 428 with the sign-in pending; a gated state refuses", async () => {
+    mocks.readStatus.mockResolvedValue({ band: "16_17" });
+    const req = { headers: headersFor("US"), ip: "203.0.113.9", body: { code: "123456" }, session: { ...session(), pendingTwoFactor: { userId: 321, email: "existing@example.test", expiresAt: "2999-01-01T00:00:00Z" } } };
+    req.session.regenerate = session().regenerate.bind(req.session);
+    const r = res();
+    await inProduction(() => verifyTwoFactorLogin(req, r));
+    expect(r.status).toHaveBeenCalledWith(428); expect(r.json).toHaveBeenCalledWith(required);
+    expect(req.session.user).toBeUndefined();
+    expect(req.session.pendingRegionSignIn).toMatchObject({ userId: 321, via: "two_factor" });
+    const refused = await inProduction(() => confirm(req, "MS"));
+    expect(refused.status).toHaveBeenCalledWith(403); expect(req.session.user).toBeUndefined();
+  });
+  test("the confirmation's authority: only a sign-in this session completed; expired after 10 minutes; a body user id is ignored; a bad state is 400", async () => {
+    const noPending = { headers: headersFor("US"), body: {}, session: session() };
+    expect((await confirm(noPending, "NY")).status).toHaveBeenCalledWith(401);
+    expect(noPending.session.user).toBeUndefined();
+    const stale = { headers: headersFor("US"), body: {}, session: { ...session(), pendingRegionSignIn: { userId: 321, via: "password", at: Date.now() - 11 * 60 * 1000 } } };
+    expect((await confirm(stale, "NY")).status).toHaveBeenCalledWith(401);
+    expect(stale.session.pendingRegionSignIn).toBeUndefined();
+    mocks.readStatus.mockResolvedValue({ band: "adult" });
+    const fresh = { headers: headersFor("US"), body: {}, session: { ...session(), pendingRegionSignIn: { userId: 321, via: "password", at: Date.now() } } };
+    fresh.session.regenerate = session().regenerate.bind(fresh.session);
+    const bad = res(); fresh.body = { region: "Mississippi" };
+    await confirmSignInRegion(fresh, bad, { establish: establishSessionForUserId });
+    expect(bad.status).toHaveBeenCalledWith(400);
+    fresh.body = { region: "NY", userId: 999 };
+    const ok = res(); await inProduction(() => confirmSignInRegion(fresh, ok, { establish: establishSessionForUserId }));
+    expect(ok.status).toHaveBeenCalledWith(200);
+    expect(fresh.session.user).toMatchObject({ id: 321 });
   });
 });

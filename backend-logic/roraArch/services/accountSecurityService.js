@@ -543,10 +543,16 @@ export async function verifyTwoFactorLogin(req, res) {
 
     // Hand back to identity to build and establish the real session. Keeping
     // session construction in ONE place stops this path drifting from `login`.
-    // PS-AGE-LEGAL-901: re-checked at the second step (the visitor may differ).
-    const { signInRegionRefusal } = await import("./regionGateService.js");
-    const regionRefusal = await signInRegionRefusal(req, pending.userId);
-    if (regionRefusal) return res.status(regionRefusal.status).json(regionRefusal.body);
+    // PS-AGE-LEGAL-901: decided again at the second step (the visitor may
+    // differ). A 16-17 account with no known state declares it before any
+    // session exists (POST /rora/main/auth/region).
+    const { beginRegionConfirmation, signInRegionDecision } = await import("./regionGateService.js");
+    const regionDecision = await signInRegionDecision(req, pending.userId);
+    if (regionDecision.outcome === "refused" || regionDecision.outcome === "unavailable") return res.status(regionDecision.status).json(regionDecision.body);
+    if (regionDecision.outcome === "region_required") {
+      await beginRegionConfirmation(req, pending.userId, "two_factor");
+      return res.status(428).json(regionDecision.body);
+    }
     const { establishSessionForUserId } = await import("./identityService.js");
     const sessionUser = await establishSessionForUserId(req, pending.userId);
     if (!sessionUser) {
