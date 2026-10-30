@@ -1,5 +1,5 @@
 import {expect,test} from 'vitest';
-import {mkdtemp,readFile,stat,rm,mkdir,symlink} from 'node:fs/promises';
+import {mkdtemp,readFile,stat,rm,mkdir,symlink,chmod} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {assessmentTemplate,preparePrivacyResponse,writeRestrictedCandidates,encryptPrivacyResponse,decryptPrivacyResponse,expirePrivacyDeliveryCopy,privateCaseDirectory} from '../shared/privacyResponse.js';
@@ -30,7 +30,8 @@ test('encrypts reviewed information, keeps key separate, detects tampering, and 
 test('refuses a shared directory, symlink and excessive retention',async()=>{
  const dir=await mkdtemp(path.join(os.tmpdir(),'rora-privacy-path-'));
  try{
-  await mkdir(path.join(dir,'shared'),{mode:0o755});await expect(privateCaseDirectory(path.join(dir,'shared'))).rejects.toThrow('permissions');
+  // chmod after mkdir: mkdir's mode is masked by the process umask (0077 on hardened hosts), so a "shared" directory needs an explicit mode.
+  await mkdir(path.join(dir,'shared'));await chmod(path.join(dir,'shared'),0o755);await expect(privateCaseDirectory(path.join(dir,'shared'))).rejects.toThrow('permissions');
   await symlink(dir,path.join(dir,'linked'));await expect(privateCaseDirectory(path.join(dir,'linked'))).rejects.toThrow('symlink');
   expect(()=>preparePrivacyResponse(bundle,reviewed(),{now,expiresAt:'2030-01-01'})).toThrow('expiry');
  }finally{await rm(dir,{recursive:true,force:true});}

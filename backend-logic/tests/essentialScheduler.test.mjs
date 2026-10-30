@@ -6,6 +6,9 @@ vi.mock('../shared/logger.js',()=>({logger:{info:vi.fn(),error:vi.fn()}}));
 vi.mock('../../shared/legal/releaseGuard.mjs',()=>({assertLegalReleaseReady:()=>{throw Error('activationAllowed:false');}}));
 import {startAccountLifecycleScheduler} from '../roraArch/services/accountLifecycleScheduler.js';
 import {essentialSql} from '../scripts/repairRiskContracts.mjs';
+import {prepareEmbeddedPostgresLibs} from './helpers/embeddedPostgresLibs.mjs';
+// The embedded server's soname links (its postinstall may not have run); see the helper.
+prepareEmbeddedPostgresLibs();
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 test('durable leases, scheduled ticks, failure retry and restart operate with legal activation false',async()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'rora-essential-proof-')),port=59000+Math.floor(Math.random()*1000);

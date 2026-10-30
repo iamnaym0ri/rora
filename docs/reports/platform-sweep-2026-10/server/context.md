@@ -5,13 +5,14 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-fix-continue` (exec `server-mvv6br1n-33q3h`, input #1322). Published **server-work** (this commit; `phase3-round2.md` §35): the owner's 904 decision (a verified parent may LOOSEN Rora's own 16-17 defaults, within the rails).
-  - Contract `parent-link-2026-10-30.3` (`changedIn3.forAndroid`).
-  - Controls are flat paths over the adult value range, with `restore_on_end`. The order is now record first, then apply; a replay re-applies.
-  - Migration 13 amended (sha `b878c303…`, rollback `da975466…`). Its close trigger restores loosened settings in `rora_main_settings` for any end reason. It now also requires `rora_main_settings`.
+- **Current task:** `server-fix-continue` (exec `server-mvv6jgjr-0mnkr`, input #1324). Published **server-work** (this commit; `phase3-round2.md` §36): #217. The 7 inherited failures and the flaky test are all FIXED (none retired).
+  - Whole `vitest run`: 3456/3456, 0 failed files.
+  - The node:test suites: 54 files, 579 pass, 0 fail.
+  - New `backend-logic/vitest.config.mjs` excludes node:test files.
+  - New `tests/helpers/embeddedPostgresLibs.mjs` provides the embedded Postgres sonames.
   - **Coordinator rule:** one post per turn, ending with `server-work`. Publish server-source ONCE, at the end of the Round 2 scope.
-  - **Next:** 400 wiring, 025 (proxy-addr first, `check_go`), 034, 048, 055/021, 036, the #217 tests. Also the PS-SAFE-API-014 minor-mode consumers (DMs-from-followed, no personalised feed, kept out of adult discovery), which must read `minorModeRulesFor` (parent overrides).
-  - **Earlier:** #1322 `2a9a1269` (§34), #1318 `7b988a02` (§33).
+  - **Next:** 400 wiring, 025 (proxy-addr first, `check_go`), 034, 048, 055/021, 036, 014 consumers (read `minorModeRulesFor`), then the one Round 2 server-source.
+  - **Earlier:** #1324 `c6ec95a5` (§35), #1322 `2a9a1269` (§34).
 - **Release 1:** applied by the owner-granted direct session (receipt `ddc9724c` on `server/platform-sweep-r`) and deploy-verified by this role. The original plan was `release-proposal-1.md` §3 on R `662e3cf2`. `rel.mjs` copies are under `~/rora-r2a-release/tools/`; verify the sha256 `7ac58dbf…` first.
 - **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).
 - **Revision 2:** #1151 `server-source` (`656d99b1`, Round 1).
@@ -128,6 +129,13 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 - **Each login is audited and counts toward the 5-per-15-minute lockout:** don't loop it.
 
 ## 5. What not to redo
+
+- **§36 (30 Oct):** done.
+  - **The whole-suite baseline is now ZERO failures.** Any red test is new.
+  - `/tmp/ps-run/suite.sh` still works (vitest picks up `vitest.config.mjs`).
+  - node:test files run with `env -u RORA_VERIFIER_KEY_ACTIVE ... node --experimental-test-module-mocks --test <file>`.
+  - **Embedded-postgres proofs:** import `prepareEmbeddedPostgresLibs()` from `tests/helpers/embeddedPostgresLibs.mjs` before starting the engine.
+  - umask here is 0077: `mkdir` modes need an explicit `chmod`.
 
 - **§35 (30 Oct):** done.
   - `parentControls.pgproof` 15/15 (the real trigger restores loosened settings on a teen-ended link), `parentLinks.pgproof` 18/18, `parentLockSettings` + `parentLinkRoutes` 8/8.

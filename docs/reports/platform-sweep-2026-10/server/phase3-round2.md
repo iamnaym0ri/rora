@@ -1803,3 +1803,30 @@ The owner accepted the fake-parent risk.
 - **Quiet hours are kept as law-locked.** SB 976 allows verifiable parental consent; the conservative choice is recorded and can be revisited by the owner.
 - **Next (Round 2):** 400 wiring, 025, 034, 048, 055/021, 036, the #217 tests and 014. Then the one Round 2 server-source.
 - No phone, production, build or install action. MAIN UI TOUCHED: none.
+
+## 36. Round 2: the 7 inherited whole-suite failures and the flaky test, each fixed (#217)
+
+Published as **server-work** (task `server-fix-continue`, exec `server-mvv6jgjr-0mnkr`, input #1324 `c6ec95a5`). The coordinator's rule from #1309: a release carries no known red or flaky test. **None was retired: each is fixed**, and the cause is recorded in one line. No product code changed in this chunk; every cause was in a test or its harness. The code each test guards was already right.
+
+| Test | Cause (one line) | Fix |
+|---|---|---|
+| `essentialScheduler` "durable leases, scheduled ticks, failure retry and restart operate with legal activation false" | The embedded Postgres binaries load libraries by soname, but the package ships only versioned files; its own postinstall (which links them inside `node_modules`) did not run on this host, so `initdb` exited 127 (`libpq.so.5`, then `libssl.so.1.1`). | New `tests/helpers/embeddedPostgresLibs.mjs`. It creates exactly the links the package's `pg-symlinks.json` lists, in a temp directory **outside** `node_modules` (never edited), and prepends it plus the package's `native/lib` to `LD_LIBRARY_PATH`, which `initdb` and `postgres` inherit. The package exports only its entry point, so the helper walks up to the root. Linux only; idempotent. |
+| `privacyResponse` "refuses a shared directory, symlink and excessive retention" | `mkdir(…, {mode: 0o755})` is masked by the process umask (0077 here), so the "shared" directory was really private (0700) and the product check correctly accepted it. | An explicit `chmod(…, 0o755)` after `mkdir`, so the directory is shared whatever the umask. The product's refusal of a shared directory now runs, and passes. |
+| `privilegeStress` "step-up fallback pressure …" | The raw step-up fallback was removed from `requireExecutionIntentOrStepUp` (a hardening: every high-blast action needs a fresh, action-bound execution intent), so every request got 403 `execution_intent_required`. | Now "intent-bound pressure records success and failure run lifecycles": one intent per job, with the job's own scope. It still proves 10 successes, 10 failures, and every run closed. |
+| `privilegeStress` "targeted session revocation pressure …" | The same removal; the case still sent only a step-up token. | One `revoke_sessions` intent per target session, bound to the session id and the owning account. It still proves 12 revoked, only those, no global invalidation. |
+| `runtimeControlsRealtime` "account bans are enforced on the next authenticated platform request" | Its database double predates `requireAuth`'s fresh account checks (the eligibility row, the deletion lifecycle, legal acceptance), threw on `rora`, and the request ended 503 before the ban check. | The double now answers an eligible adult account, no pending deletion and no parent link, and legal acceptance is mocked current. The ban is now what decides, and it does: 403 `account_banned`, session cleared. |
+| `runtimeControlsRealtime` "account suspensions are enforced …" | The same. | The same; 403 for a suspension. |
+| `verseB6CommandPanelOps` "every Showcase panel action has a case in the wall host" | A count floor of 7, stale since CP-05 (`de849ad19` moved `add-material` from the wall to the Materials page). The server tree and android's current client both have 6 actions, each with a host case. | The floor is now 6, with the reason in a comment. The invariant stays as the loop: every provider action has a host case. |
+| `realtimeSessionRevocation` (node:test) "(a) signing out closes that session's streams at once" (flaky) | It timed from before the logout request to after its answer. The handler ends the streams **first**, then awaits the bounded push detach, which in this harness reaches an unreachable database, so the answer's latency varied and the case failed now and then. | It now times when the streams **end** (the property: promptly, not at the 5 s heartbeat), not when the answer arrives. |
+
+### 36.1 Proof
+
+| Evidence | Result |
+|---|---|
+| Whole `vitest run` (`SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=fixture-key`) | **3456/3456 tests pass, 0 failed files, exit 0** (715 files). Before: the same 3456 tests minus the 7 above, and 54 "failed files". |
+| The 54 "failed files" | None of them was a failing test. They were **node:test suites** that vitest tried to collect (47 "No test suite found", 7 "mock.module is not a function"). They run under `node --test` through their own npm scripts. New `backend-logic/vitest.config.mjs`: vitest's default excludes, plus every file in the backend tree that imports `node:test` (found by its import). So a whole `vitest run` measures exactly the vitest suites; no npm script passes a node:test file to vitest. |
+| All 54 node:test files under `node --experimental-test-module-mocks --test`, one by one (`evidence/r2-217-node-tests.txt`) | **579 pass, 0 fail.** The pgproofs among them need docker, which is available here. |
+| The once-flaky case | `realtimeSessionRevocation`: **8/8 clean runs** in a row (before: 2 failures in 6). |
+| Bindings | No bound file changed (tests, a test helper and the vitest config only). |
+
+**Result:** every backend test runner is green, with no known red or flaky test, ahead of the Round 3 release-source (#1309, #217).
