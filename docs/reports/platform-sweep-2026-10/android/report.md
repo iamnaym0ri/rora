@@ -1,5 +1,10 @@
 # PLATFORM-SWEEP Android - Phase 1 findings and Phase 3 progress
 
+## Current revision 3 evidence: CS-6 and encoded transforms
+
+[r3-media-baseline.md](r3-media-baseline.md) records A16 image/video/post timing and unavailable DM PDF selection. Recipient display remains unmeasured; source, acknowledgements and local previews are distinguished. Encoded-transform feature detection passes on WebView 155.0.8059.46; no call/media test. Samples 340/341/3489 removed; four substantive drafts/session/push preserved, old empty DM envelope refreshed. No product change/incorporation/build/install. MAIN UI TOUCHED: none. BOUND FILES FINAL: yes, unchanged eight hashes. Canonical 912/911 stay in progress. Planned Round 2 904/014 fixtures are complete at be9a22ce; historical sections below describe earlier checkpoints, not remaining independent work. Next is separately dispatched Round 2 server incorporation, then guarded build/delta candidate.
+
+
 ## Current Phase 3 progress: 904 controls and time use
 
 [round2-parent-controls.md](round2-parent-controls.md) adds parent-approved controls/daily limits, read-only teen view, usage unknown/zero distinctions and durable explicit recovery that distinguishes a recorded change from applied settings. 28 protocol tests and 100 browser assertions pass; focused lint clean. Heartbeat/423, data/events and cross-screen invalidation remain. BOUND FILES FINAL: yes for planned client work; the same eight cumulative hashes must be folded by server immediately before Round 2 server-source. No build, phone, social delta or canonical closure. MAIN UI TOUCHED: authorized 904 controls/time-use and end-link fences.

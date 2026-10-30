@@ -1,0 +1,275 @@
+{
+  "at": "2026-10-30T23:24:28.827Z",
+  "evidence": "native + passive CDP network and DOM inspection",
+  "mode": "remove-post",
+  "target": "[data-action=owner-delete-confirm] button.is-danger",
+  "requests": [
+    {
+      "at": 1793402669705,
+      "monotonic": 2105632.890796,
+      "method": "DELETE",
+      "path": "/verses/aesthetic/posts/3489",
+      "httpStatus": 200,
+      "responseAt": 1793402670323,
+      "response": {
+        "ok": true,
+        "postId": 3489
+      },
+      "completedAt": 1793402670389
+    },
+    {
+      "at": 1793402670449,
+      "monotonic": 2105633.96554,
+      "method": "GET",
+      "path": "/verses/feed",
+      "httpStatus": 200,
+      "responseAt": 1793402671349,
+      "completedAt": 1793402671351
+    },
+    {
+      "at": 1793402671317,
+      "monotonic": 2105634.902399,
+      "method": "GET",
+      "path": "/media/delivery-status/[redacted]",
+      "httpStatus": 200,
+      "responseAt": 1793402671575,
+      "completedAt": 1793402671577
+    },
+    {
+      "at": 1793402671476,
+      "monotonic": 2105635.052124,
+      "method": "POST",
+      "path": "/verses/feed/event",
+      "httpStatus": 200,
+      "responseAt": 1793402672259,
+      "response": {
+        "ok": true
+      },
+      "completedAt": 1793402672270
+    },
+    {
+      "at": 1793402671476,
+      "monotonic": 2105635.055071,
+      "method": "POST",
+      "path": "/verses/feed/event",
+      "httpStatus": 200,
+      "responseAt": 1793402672308,
+      "response": {
+        "ok": true
+      },
+      "completedAt": 1793402672315
+    },
+    {
+      "at": 1793402671476,
+      "monotonic": 2105635.057743,
+      "method": "POST",
+      "path": "/verses/feed/event",
+      "httpStatus": 200,
+      "responseAt": 1793402672263,
+      "response": {
+        "ok": true
+      },
+      "completedAt": 1793402672272
+    },
+    {
+      "at": 1793402671477,
+      "monotonic": 2105635.06061,
+      "method": "POST",
+      "path": "/verses/feed/event",
+      "httpStatus": 200,
+      "responseAt": 1793402672261,
+      "response": {
+        "ok": true
+      },
+      "completedAt": 1793402672271
+    }
+  ],
+  "samples": [
+    {
+      "at": 1793402669709,
+      "route": "/verse/aesthetics/feed/item",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402669913,
+      "route": "/verse/aesthetics/feed/item",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402670130,
+      "route": "/verse/aesthetics/feed/item",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402670389,
+      "route": "/verse/aesthetics/feed",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402670693,
+      "route": "/verse/aesthetics/feed/item",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402670915,
+      "route": "/verse/aesthetics/feed/item",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402671127,
+      "route": "/verse/aesthetics/feed/item",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402671341,
+      "route": "/verse/aesthetics/feed/item",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402671574,
+      "route": "/verse/aesthetics/feed/item",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402671782,
+      "route": "/verse/aesthetics/feed/item",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402671995,
+      "route": "/verse/aesthetics/feed/item",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402672206,
+      "route": "/verse/aesthetics/feed/item",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402672424,
+      "route": "/verse/aesthetics/feed/item",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402672651,
+      "route": "/verse/aesthetics/feed/item",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402672861,
+      "route": "/verse/aesthetics/feed/item",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402673072,
+      "route": "/verse/aesthetics/feed/item",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402673330,
+      "route": "/verse/aesthetics/feed/item",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402673553,
+      "route": "/verse/aesthetics/feed/item",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402673764,
+      "route": "/verse/aesthetics/feed/item",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402673987,
+      "route": "/verse/aesthetics/feed/item",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402674198,
+      "route": "/verse/aesthetics/feed/item",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402674411,
+      "route": "/verse/aesthetics/feed/item",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402674630,
+      "route": "/verse/aesthetics/feed/item",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    }
+  ],
+  "recipientObserved": false,
+  "postGuard": {
+    "route": "/verse/aesthetics/feed/item",
+    "id": "3489",
+    "test": true
+  },
+  "intentAt": 1793402669085,
+  "targetCheck": {
+    "disabled": false,
+    "onTop": true,
+    "x": 909,
+    "y": 2080
+  },
+  "native": {
+    "evidence": "native",
+    "at": [
+      909,
+      2080
+    ],
+    "ok": true,
+    "action": "tap",
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  "actionFinishedAt": 1793402669703,
+  "finishedAt": 1793402674879
+}

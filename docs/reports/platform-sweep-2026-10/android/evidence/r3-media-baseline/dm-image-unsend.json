@@ -1,0 +1,10 @@
+{
+  "at": "2026-10-30T23:11:50.262Z",
+  "evidence": "native + passive CDP network and DOM inspection",
+  "mode": "unsend",
+  "target": "340",
+  "requests": [],
+  "samples": [],
+  "recipientObserved": false,
+  "finishedAt": 1793401910598
+}

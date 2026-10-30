@@ -1,0 +1,218 @@
+{
+  "at": "2026-10-30T23:34:57.576Z",
+  "evidence": "artifact assertions + source identity; physical observations stay separately labelled",
+  "base": "be9a22ce02278fe30d3699209e8de74c2256f879",
+  "headWhenChecked": "be9a22ce02278fe30d3699209e8de74c2256f879",
+  "status": "pass",
+  "timings": [
+    {
+      "surface": "dm-image",
+      "file": "sweep-r3-shapes.png",
+      "pickReceipt": "2026-10-30T23:09:14.398Z",
+      "previewReceiptMs": 695,
+      "composeDwellMs": 13489,
+      "sendDispatchToAckMs": 4950,
+      "pickReceiptToAckMs": 18439,
+      "recipientVisibleMs": null,
+      "recipientReason": "No recipient device/session observed; sender preview and ACK are not recipient delivery",
+      "ack": {
+        "threadId": "2",
+        "payload": {
+          "id": 340,
+          "threadId": 2,
+          "senderId": 30,
+          "meta": {
+            "attachments": [
+              {}
+            ]
+          },
+          "attachments": [
+            {}
+          ],
+          "createdAt": "2026-10-30T23:09:33.853+00:00",
+          "_moderation": {
+            "moderationState": "soft_hidden",
+            "viewerVisibility": "under_review_notice",
+            "admission": {
+              "state": "checking"
+            },
+            "review": {}
+          }
+        }
+      }
+    },
+    {
+      "surface": "dm-video",
+      "file": "sweep-r3-shapes.webm",
+      "pickReceipt": "2026-10-30T23:13:11.841Z",
+      "previewReceiptMs": 577,
+      "composeDwellMs": 18682,
+      "sendDispatchToAckMs": 4890,
+      "pickReceiptToAckMs": 23572,
+      "recipientVisibleMs": null,
+      "recipientReason": "No recipient device/session observed; sender preview and ACK are not recipient delivery",
+      "ack": {
+        "threadId": "2",
+        "payload": {
+          "id": 341,
+          "threadId": 2,
+          "senderId": 30,
+          "meta": {
+            "attachments": [
+              {}
+            ]
+          },
+          "attachments": [
+            {}
+          ],
+          "createdAt": "2026-10-30T23:13:36.43+00:00",
+          "_moderation": {
+            "moderationState": "soft_hidden",
+            "viewerVisibility": "under_review_notice",
+            "admission": {
+              "state": "checking"
+            },
+            "review": {}
+          }
+        }
+      }
+    },
+    {
+      "surface": "post",
+      "file": "sweep-r3-shapes.png",
+      "pickReceipt": "2026-10-30T23:17:34.108Z",
+      "previewReceiptMs": 20,
+      "composeDwellMs": 17303,
+      "sendDispatchToAckMs": 2454,
+      "pickReceiptToAckMs": 19757,
+      "recipientVisibleMs": null,
+      "recipientReason": "No recipient device/session observed; sender preview and ACK are not recipient delivery",
+      "ack": {
+        "ok": true,
+        "postId": 3489,
+        "post": {
+          "id": 3489,
+          "media": [
+            {
+              "id": "ee479f12-84f9-4975-b634-eb15da724cb5"
+            }
+          ],
+          "hashtags": [],
+          "visibility": "public",
+          "metadata": {
+            "style": {},
+            "vibeTags": [],
+            "moderationGate": {
+              "checks": {
+                "text": {},
+                "media": {
+                  "digests": [
+                    null
+                  ],
+                  "objects": [
+                    {}
+                  ]
+                },
+                "policy": {},
+                "hardPolicy": {}
+              },
+              "reasonCodes": []
+            }
+          }
+        },
+        "review": {
+          "status": "in_review"
+        }
+      }
+    }
+  ],
+  "serverAdmissionTimes": {
+    "340": {
+      "created": "2026-10-30T23:09:33.853+00:00",
+      "release": "2026-10-30T23:09:37.638692+00:00",
+      "deltaMs": 3785,
+      "observedAt": "2026-10-30T23:10:51.031Z"
+    },
+    "341": {
+      "created": "2026-10-30T23:13:36.43+00:00",
+      "release": "2026-10-30T23:13:41.632275+00:00",
+      "deltaMs": 5202,
+      "observedAt": "2026-10-30T23:14:09.651Z"
+    }
+  },
+  "preservation": {
+    "originalRowsUnchanged": 4,
+    "changedRows": [
+      "draft:message:main:2"
+    ],
+    "emptyEnvelope": true,
+    "sessionCsrfPushUnchanged": true,
+    "drafts": 5,
+    "actions": 0,
+    "mutations": 0,
+    "newPexelsCookies": [
+      "__cf_bm",
+      "_cfuvid"
+    ]
+  },
+  "capability": {
+    "ua": "Mozilla/5.0 (Linux; Android 16; SM-A166U Build/BP4A.251205.006; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/155.0.8059.46 Mobile Safari/537.36",
+    "secure": true,
+    "RTCRtpScriptTransform": "function",
+    "RTCEncodedVideoFrame": "function",
+    "RTCEncodedAudioFrame": "function",
+    "senderCreateEncodedStreams": "function",
+    "receiverCreateEncodedStreams": "function",
+    "senderTransform": true,
+    "receiverTransform": true,
+    "Worker": "function",
+    "cryptoSubtle": "object",
+    "livekit2172SupportPredicate": true
+  },
+  "bindings": {
+    "count": 8,
+    "hashesUnchanged": true,
+    "final": true
+  },
+  "source": {
+    "rora-frontend/src/main/messages/MessagesSection.jsx": "f217f0d24881fde608b763462e787da578e1120ca46b06d6757372475869a68d",
+    "rora-frontend/src/main/messages/lib/mainAttachmentActions.js": "8863d98e58fead9331ff577efca52ec0c411741e9c8b7d6fc1ff6d7c7257f9c7",
+    "rora-frontend/src/main/messages/lib/attachmentTypes.js": "75bd67e31208ecc9ca2ea9512fae58e73a336bd73e7e971abdbf3e0e62a1e5e8",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneComposer.jsx": "f679c6fe9ffa6e0e5356031b15ee361c8b86206bd406c4ec99ff835c435c1936",
+    "rora-frontend/src/main/components/ShareSheetModal.jsx": "53a35f7ffb5c228c13890620a2c18699486781a4ba04d5da32aa4e3a421204e6",
+    "backend-logic/roraArch/services/messagingService.js": "22b355f978418859868ac4c7bcc90b8820e0b448c1c901d9e22015d36742faca",
+    "rora-frontend/package-lock.json": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e"
+  },
+  "files": {
+    "cleanup-files.mjs": "69c4650cdf690d3d6154af11645033102fb35301e0cd28e60136e985a05a17b7",
+    "dm-image-pick.json": "2def3b6d6dbd00e7b1e865c181b60f6dc1888d30d9b15c6655d9ff018a66c419",
+    "dm-image-send.json": "16241c5b0dbfdf867d7e318c75048f1569248c3b62ad3bffcce94c98477aaa02",
+    "dm-image-unsend-confirm.json": "92ccdc5c432c6ef83dc6ac01579ea9e35b0eaf2307543a44b65e47feef777047",
+    "dm-image-unsend.json": "72c04acf0c0051fe4a1228e0a6bcf686d35ff0cd13a3d7c22709964acf3ba0e5",
+    "dm-pdf-pick.json": "bc81d4e42c13e070d6a64e3539dd2f9d221ae9fbb6dfd1c64fd1a96b39f40d9f",
+    "dm-video-pick.json": "052007d02532ed447cabff63633b69e7c3ec9aacf7361de4635a8e6381f340c4",
+    "dm-video-send.json": "5c4d207e4352e4754b4261cf43de5cfddf43aa86cc5b04fac9e50263760b4f92",
+    "dm-video-unsend-confirm.json": "306a9b9dcf607cb813cce05dc595d50d3fb414819f1043fb90c97bd99e2970c7",
+    "encoded-transforms.json": "efab77f7c4b1d9938970b46ca5598b106ac654768446dfb7b36365c2fb540287",
+    "fixtures.json": "d0bb81038fc1fcbcad7dc6e44ed1c04190c0f506dff30f70d394bf9d0324ab14",
+    "generate-fixtures.mjs": "b8103623b596d6919992cc210803ea5c2d51c33186c214667e10ab21c207a54f",
+    "generated-file-cleanup.json": "bfda06da411e5cfab31320ed2d06559f81d65eb522b855d38a3a415479de77be",
+    "installed-after.json": "21d65dc220f8d7e60e5827712b70e7db8c6116a8083e87613c5b71b7a0940ae2",
+    "installed-before.json": "603fbd021e29f7a7ccc899797a1a3a17a2ddc1baa17ab6ef21ec9be18a5c2432",
+    "installed-identity.mjs": "4f0b99f0d8b4a1c7dcafb7e9d09a993f1a8216d128deda951ee9ffcb647ee2f6",
+    "observe-once.mjs": "eff25e6e939bbf97d800535e9876d034fa9f7183cc22b9f24507e3a542dc549c",
+    "pdf-disabled.png": "63eb4415b8bd271594a5bdcf2b61282d89ed3b76972c5aa320aee45f2b6a6ab0",
+    "phone-actions.jsonl": "6519ad2bd462f9a99c2fcb68cd01b8193fb44bbd28cb932de3ea7cdad2b60a18",
+    "phone-end.json": "9f4d3fecb861d037b30baa8f359a860597efe6b9b35c3748ee117d892d7a6dc8",
+    "phone-run.mjs": "f36fa8e87acc394c573483b69239741ace8a83de4ff6c02cb3a828a478200689",
+    "post-author-view.png": "ae397e3d1cade291bb5af91ce7fd54b4e74d44def6e80f0644ec3da6042b7de3",
+    "post-pick.json": "5a793a39d88421b15a715a609c27e1e7cceea337b7b93d4ab5ab00f18827d9d8",
+    "post-remove.json": "78ed573a4abceb1755342b3767e8f30b0fbda1744a14737a61dd7354dfec9e96",
+    "post-send.json": "1a445c87465e3f1cc552272c973ba525b78975d4840bf5810f4d5bcc6676c25b",
+    "preservation-after.json": "cc4f4cc5104af2b51fcd64840a41f45c3db3e59073a7d8fd9a2f48700695a53b",
+    "preservation-before.json": "a14e501abe47c79734a07b436947bdd25dce6bb858b18bb4f47a46d152ed5d2c",
+    "preservation-final.json": "85eacfc2304c1d62df568109941cc7f770e41bdda64ec728db765699005c2f94",
+    "preservation-read.mjs": "249ee35f8319bf6e3e0494313e1a8a3dbbeceb6a9e5299282c3dca87a3556985",
+    "verify.mjs": "d67a1c19f059fa93905b5dad4ae626a051bfb90e436b59980d3f4914f66e4e0f"
+  }
+}

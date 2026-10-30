@@ -1,5 +1,23 @@
 # Android SWEEP-SOCIAL ledger
 
+## Revision 3 media baseline — cleanup complete (30 October 2026)
+
+Execution android-mvvkwspa-lbr9v; account 30, existing DM thread 2 to 28; joined Aesthetic Verse for the post. Generated shapes/text only. No account switch, settings, network, call, report or relationship change. No Main post created; the Verse post's ordinary Main projection was observed.
+
+| UTC | Action | Target | Reversal / proof |
+|---|---|---|---|
+|23:09:27–33|One native DM Send, `[sweep-test] r3 DM image timing.` + PNG|340; operation d1869ff6-6d77-44a5-85cc-7fca494dc9be|One DELETE 200 at 23:12:19; absent after reopen 23:25:53|
+|23:13:30–35|One native DM Send, `[sweep-test] r3 DM video timing.` + generated WebM, no audio|341; operation f9f5f352-5a76-4788-a218-af4675366b52|One DELETE 200 at 23:14:56; absent after reopen 23:25:53|
+|23:15:38|Tap own generated PDF in native picker|Disabled; no attachment/upload/Send|Back closed picker; empty composer|
+|23:17:51–54|One native Post, `[sweep-test] r3 Aesthetic post timing.` + PNG|Aesthetic post 3489; 200/in_review|One owner Remove → DELETE 200 at 23:24:29; profile reload 23:25:32 returns one original post/sample absent|
+|23:20:43–23:21:52|Read-only Aesthetic search for own tagged sample|`[sweep-test] r3`; timed out|Text cleared, own history none, error closed; no retry|
+|23:25:53–56|Exact generated files removed; final preservation|PNG/WebM/PDF only, hashes checked|All absent; five drafts/zero actions/mutations; four original row hashes unchanged; empty DM envelope refreshed; session/CSRF/push unchanged; lock/forward released|
+
+Timing is sender-only: recipient 28 not observed. Both DMs later read released; post author/profile/Main views are not recipient proof. Ordinary read/impression events and expected owner-device notifications remain. Native text selection obscured a menu and opened the OS browser chooser; no browser chosen/search submitted; Back dismissed it. Guarded removal emitted no DELETE; actual confirmations each occurred once. Direct ADB link navigation was automatically rejected before execution; cleanup used existing Main projection → Enter → native post actions. No test content, draft text, attachment, pending action or generated Download file remains. Only the inherited empty 411 DM envelope refreshed; no storage editing. These are separate from preserved Photo312/Video323/closed recovery and earlier 339 proof; none replayed.
+
+Evidence: [r3-media-baseline.md](r3-media-baseline.md), evidence/r3-media-baseline/{phone-actions.jsonl,*-send.json,*-unsend-confirm.json,post-remove.json,preservation-final.json,generated-file-cleanup.json,verification.json}. Lock 23:05:02.727–23:25:54.844Z; APK 46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b unchanged. Two ordinary Pexels cookies added; whole-journal/all-cookie byte equality not claimed.
+
+
 ## Release1 retry a2 — one benign upload published and unsent
 
 Execution android-mvu1ji44-5ubvz.a2, R662e3cf2, #1188/#1226/#1145 and owner retry. Account30→28 only, existing DMthread2. **One native Send**29October23:59:39–40Z: `[sweep-test] Android release 1 retry benign shapes 20261029.` plus reviewed generated shapes/text PNG. New upload/operation `733c1dce-9e70-41d1-9c82-0f06b7bd287d`, slot0: statusabsent, exactly one upload201/stored, send-staged201, **message339**. Initial asynchronous review checking; image subsequently loaded and persisted after native Back/reopen00:00:23Z30October. Known-content health0→1successful scan, ready, holds0; final2successful global scans, neither attributed wholly to Android.
