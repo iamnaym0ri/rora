@@ -26,8 +26,9 @@ async page => {
   };
   const menu = async row => { await row.hover(); await click(row.locator('summary')); };
   const switchThread = async id => {
+    const reads = await page.evaluate(() => window.fixtureCalls.filter(c => c.url === '/rora/main/held-text').length);
     await click(page.locator('.main-thread-row').filter({ hasText: `Fixture ${id}` }));
-    await page.waitForFunction(id => window.fixtureCalls.some(c => c.url === '/rora/main/held-text' && c.params.targetId === id), id);
+    await page.waitForFunction(reads => window.fixtureCalls.filter(c => c.url === '/rora/main/held-text').length > reads, reads);
   };
   const edit = async text => {
     const row = page.locator('[data-message-id="900"]'); await menu(row);
@@ -49,7 +50,7 @@ async page => {
     const target = await held().getByRole('button').boundingBox(); check(target.height >= 48, 'review check target at least 48 CSS pixels');
     await page.reload(); await ready(); await held().getByText('zqxv-canary-hold', { exact: true }).waitFor();
     check((await writes()).length === 0, 'reload reads hold without a new submission');
-    check(await page.evaluate(() => window.fixtureCalls.filter(c => c.url === '/rora/main/held-text').every(c => c.params.surface === 'main_dm' && c.params.targetType === 'main_thread' && c.params.targetId === '991')), 'own list scoped to main thread');
+    check(await page.evaluate(() => window.fixtureCalls.filter(c => c.url === '/rora/main/held-text').every(c => c.params.surface === 'main_dm' && Object.keys(c.params).length === 1)), 'own surface read includes canonical edit targets');
   }
   await page.setViewportSize({ width: 1280, height: 915 }); await open();
   await page.evaluate(() => { window.fixtureDelaySend = true; });
@@ -120,6 +121,16 @@ async page => {
   check(await page.locator('[data-message-id="900"]').getByText('Existing fixture message', { exact: true }).count() === 1, 'held edit preserves published row');
   check(await page.evaluate(() => window.fixtureState.rows[0].body) === 'Existing fixture message', 'held edit does not change canonical server state');
   check(!await page.getByRole('textbox', { name: 'Edit message', exact: true }).count(), 'only acknowledged edit closes');
+  await page.reload(); await ready(); await held().getByText('Your edit is waiting for review', { exact: true }).waitFor();
+  check((await writes()).length === 0, 'canonical message edit survives reload without replay');
+  await page.evaluate(() => {
+    window.fixtureState.held.push({ ...window.fixtureState.held[0], heldId: crypto.randomUUID(), target: { type: 'main_message', id: '901' }, context: { messageId: '901' }, text: 'Other thread held edit' });
+  });
+  await click(held().getByRole('button'));
+  check(!await page.getByText('Other thread held edit', { exact: true }).count(), 'edit belongs only to loaded canonical thread');
+  await switchThread('992'); await held().getByText('Other thread held edit', { exact: true }).waitFor();
+  check(!await held().getByText('zqxv-canary-hold edit', { exact: true }).count(), 'original edit cannot paint in other thread');
+  await switchThread('991'); await held().getByText('zqxv-canary-hold edit', { exact: true }).waitFor();
   await page.evaluate(() => { window.fixtureDelaySend = true; }); await edit('zqxv-canary-hold old edit');
   await page.waitForFunction(() => Boolean(window.fixtureFinishSend));
   await page.getByRole('textbox', { name: 'Edit message', exact: true }).fill('Newer edit draft');

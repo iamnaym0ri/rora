@@ -1,0 +1,20 @@
+✔ no answer is an unknown outcome, retried under the same operation until the budget runs out (3.2569ms)
+✔ a server that cannot say is unknown, not a refusal (0.3879ms)
+✔ a refusal is never retried automatically, on the first attempt or a later one (0.3752ms)
+✔ the journal and the queue agree: every status the journal releases is a refusal, and only 409/410 are refusals it keeps (0.2559ms)
+✔ a 413 says why: the server's words, or the status's when a proxy answers without them (0.5034ms)
+✔ known refusal codes are worded for people (0.287ms)
+✔ a committed answer settles, whatever its status (0.3532ms)
+✔ 401 stops: retrying cannot help until the person signs in (0.2509ms)
+✔ 429 waits longer, a bounded number of times, then stops saying why (0.5474ms)
+✔ journal states: another account drops the job, a held slot is resolved first, an exhausted operation is not called unsent (0.5311ms)
+✔ the row never claims an unknown message was not sent (0.4964ms)
+✔ a row that cannot be sent as it stands offers no tap (3.3174ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 153.6511

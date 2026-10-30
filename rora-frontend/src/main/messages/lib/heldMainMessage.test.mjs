@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mainMessageHeldTarget, mainMessageHeldReceipt } from './heldMainMessage.js';
+import { mainMessageHeldTarget, mainMessageHeldReceipt, mainMessageHeldItems } from './heldMainMessage.js';
 import { createReliableActions } from '../../../platform/reliableActions.js';
 import { createSessionBoundary } from '../../../platform/sessionBoundary.js';
 import { createRecoveryStore } from '../../../platform/recoveryStore.js';
@@ -20,7 +20,13 @@ test('Main DM held receipt accepts JSON, multipart and recovered snapshots witho
     assert.equal(held.text, 'zqxv-canary-hold'); assert.equal(held.state, 'held'); assert.equal(held.id, undefined);
   }
   assert.equal(mainMessageHeldReceipt({ data: receipt, reconciled: true }, { threadId: 991, row: { body: 'saved original' } }).text, 'saved original');
-  assert.equal(mainMessageHeldReceipt({ data: receipt, status: 202 }, { threadId: 991, payload: { text: 'edit' } }, { kind: 'edit' }).kind, 'edit');
+  const edit = { ...receipt, kind: 'edit', target: { type: 'main_message', id: '900' }, context: { messageId: '900' } };
+  const job = { threadId: 991, messageId: '900', payload: { text: 'edit' } };
+  assert.equal(mainMessageHeldReceipt({ data: edit, status: 202 }, job, { kind: 'edit' }).kind, 'edit');
+  for (const data of [receipt, { ...edit, context: { messageId: '901' } }, { ...edit, target: { type: 'main_message', id: '901' } }]) {
+    assert.throws(() => mainMessageHeldReceipt({ data, status: 202 }, job, { kind: 'edit' }));
+  }
+  assert.throws(() => mainMessageHeldReceipt({ data: edit, status: 202 }, { ...job, messageId: null }, { kind: 'edit' }));
 });
 test('wrong thread/surface, malformed receipt, and empty text preserve evidence; normal delivery is unchanged', () => {
   const job = { threadId: 991, payload: { text: 'zqxv-canary-hold' } };
@@ -39,7 +45,7 @@ test('lost acknowledgement restarts with same receipt ID, one POST, exact origin
   const calls = [], snapshot = { fields: { threadId: '991', text: 'zqxv-canary-hold', replyToMessageId: '900' } };
   const options = { store, boundary, buildBody: s => s.fields, uuid: () => '999-op', http: {
     post: async (url, body, config) => { calls.push({ url, body, id: config.headers['Idempotency-Key'] }); throw Error('lost'); },
-    get: async url => { assert.equal(url, '/rora/main/actions/main_message/999-op'); return { data: { result: receipt } }; },
+    get: async url => { assert.equal(url, '/rora/main/actions/main_message/999-op'); return { status: 202, data: { ...receipt, ok: undefined, operationId: '999-op', state: 'held', kind: 'create' } }; },
   } };
   const first = createReliableActions(options);
   await assert.rejects(first.run(999, 'thread', { endpoint: '/rora/main/messages/send', kind: 'main_message', snapshot }));
@@ -47,6 +53,37 @@ test('lost acknowledgement restarts with same receipt ID, one POST, exact origin
   const held = mainMessageHeldReceipt(response, { threadId: '991', actions: { get: () => restarted.get(999, 'thread') } });
   assert.equal(held.heldId, receipt.heldId); assert.equal(calls.length, 1); assert.deepEqual(calls[0].body, snapshot.fields);
   assert.equal(calls[0].id, '999-op'); assert(restarted.clear(999, 'thread')); assert.equal(restarted.get(999, 'thread'), null);
+});
+test('Main held edit reads require a loaded canonical message from the current thread', () => {
+  const item = { ...receipt, kind: 'edit', target: { type: 'main_message', id: '900' }, context: { messageId: '900' }, text: 'held edit', state: 'held', createdAt: '2026-10-30T12:00:00Z' };
+  const scope = mainMessageHeldTarget(991), canonical = { id: '900', threadId: '991' };
+  const read = messages => mainMessageHeldItems({ ok: true, items: [item] }, scope, messages);
+  assert.equal(read([canonical]).length, 1);
+  for (const rows of [[], [{ ...canonical, pending: true }], [{ ...canonical, failed: true }], [{ ...canonical, threadId: '992' }], [{ ...canonical, id: '901', body: item.text }]]) assert.deepEqual(read(rows), []);
+  assert.deepEqual(mainMessageHeldItems({ ok: true, items: [{ ...item, context: { messageId: 'other' } }] }, scope, [canonical]), []);
+  assert.throws(() => mainMessageHeldItems({ ok: true, items: [item, item] }, scope, [canonical]));
+});
+test('mismatched held operation status never releases or replays the original journal', async () => {
+  const store = makeStore(), boundary = createSessionBoundary(); boundary.reset(999);
+  let sends = 0;
+  const actions = createReliableActions({ store, boundary, uuid: () => 'original', http: {
+    post: async () => { sends++; throw Error('lost'); },
+    get: async () => ({ status: 202, data: { ...receipt, kind: 'create', state: 'held', operationId: 'other' } }),
+  } });
+  await assert.rejects(actions.run(999, 'thread', { endpoint: '/send', kind: 'main_message', snapshot: { fields: { text: 'saved' } } }));
+  await assert.rejects(actions.run(999, 'thread')); await assert.rejects(actions.peek(999, 'thread'));
+  assert.equal(sends, 1); assert.equal(actions.get(999, 'thread').id, 'original'); assert.equal(actions.clear(999, 'thread'), false);
+});
+test('canonical held-operation cancellation restores saved text without sending or fabricating delivery', async () => {
+  const store = makeStore(), boundary = createSessionBoundary(); boundary.reset(999);
+  let sends = 0;
+  const actions = createReliableActions({ store, boundary, uuid: () => 'original', http: {
+    post: async url => { if (url.endsWith('/cancel')) return { status: 200, data: { state: 'cancelled', held: false, heldId: receipt.heldId, operationId: 'original' } }; sends++; throw Error('lost'); },
+  } });
+  const snapshot = { fields: { text: 'saved', threadId: '991' } };
+  await assert.rejects(actions.run(999, 'thread', { endpoint: '/send', kind: 'main_message', snapshot }));
+  assert.deepEqual(await actions.cancelOperation(999, 'thread'), { state: 'cancelled', snapshot });
+  assert.equal(sends, 1); assert.equal(actions.get(999, 'thread'), null);
 });
 test('malformed cancellation receipt keeps original no-send journal; corrected receipt permits local cleanup only', async () => {
   const store = makeStore(), boundary = createSessionBoundary(); boundary.reset(999);

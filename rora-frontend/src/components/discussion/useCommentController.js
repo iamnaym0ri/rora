@@ -8,7 +8,7 @@ import { submissionHandle, useReliableAction } from '../../platform/useReliableA
 import useUnreceiptedCommentAction from './useUnreceiptedCommentAction.js';
 import useBackgroundRefresh from './useBackgroundRefresh.js';
 import useHeldText from '../../platform/useHeldText.js';
-import { commentHeldTarget, heldTextReceipt } from '../../platform/heldText.js';
+import { commentHeldTarget, commentHeldEditTarget, commentHeldItems, heldTextReceipt } from '../../platform/heldText.js';
 import { readCommentWindow } from './readCommentWindow.js';
 import { commentDeliveryState } from '../../main/feed/commentDelivery.js';
 import { commentReadFailure } from '../../main/feed/commentReadFailure.js';
@@ -257,7 +257,8 @@ export default function useCommentController({ resource, open, onClose, onCountC
   };
   useBackgroundRefresh(refresh, open && mainSurface);
   const heldTarget = commentHeldTarget(resource);
-  const heldText = useHeldText(accountId, heldTarget, open && loaded && !readRetryBlocked && capabilities.commentAccess !== 'counts_only', refresh);
+  const heldText = useHeldText(accountId, heldTarget, open && loaded && !readRetryBlocked && capabilities.commentAccess !== 'counts_only', refresh, 'comments',
+    { query: { surface: heldTarget?.surface }, read: commentHeldItems });
 
   const acknowledge = (data, recovered = false, status) => {
     if (!mounted.current || !recoveryOwner(user?.id)()) return;
@@ -404,7 +405,7 @@ export default function useCommentController({ resource, open, onClose, onCountC
       attempted = true;
       const response = keyed ? await editAction.send() : text == null ? await axios.delete(endpoint) : await axios.patch(endpoint, resource.editBody ? resource.editBody(text.trim()) : { text: text.trim() });
       if (!current()) return false;
-      const held = text == null ? null : heldTextReceipt(response, heldTarget, { recovered: response.reconciled === true, text: intent.text, kind: 'edit' });
+      const held = text == null ? null : heldTextReceipt(response, commentHeldEditTarget(heldTarget, id), { recovered: response.reconciled === true, text: intent.text, kind: 'edit' });
       if (held) {
         heldText.accept(held);
         if (keyed && !editAction.clear()) throw new Error('Could not save the review receipt locally');

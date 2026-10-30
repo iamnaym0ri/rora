@@ -5,7 +5,7 @@ import { verseDisplayPacket } from '../utils/verseDisplay.js';
 import { reorderAttachments } from './lib/reorderAttachments.js';
 import CommentDelivery from '../../components/discussion/CommentDelivery.jsx';
 import useHeldText from '../../platform/useHeldText.js';
-import { mainMessageHeldTarget, mainMessageHeldReceipt } from './lib/heldMainMessage.js';
+import { mainMessageHeldTarget, mainMessageHeldReceipt, mainMessageHeldItems } from './lib/heldMainMessage.js';
 import HeldMessages from './components/HeldMessages.jsx';
 import { confirmRora } from '../../platform/confirmRora.js';
 import { MESSAGE_ATTACHMENT_RELEASE } from './lib/attachmentRelease.js';
@@ -1074,7 +1074,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
   const heldMessages = useHeldText(user?.id, mainMessageHeldTarget(selectedThreadId),
     activeMode === 'main' && selectedThreadId != null && loadedThreadKey === String(selectedThreadId) && !threadError,
-    () => loadThread(selectedThreadId, { before: null, appendOlder: false, since: null, silent: true }), 'messages');
+    () => loadThread(selectedThreadId, { before: null, appendOlder: false, since: null, silent: true }), 'messages',
+    { query: { surface: 'main_dm' }, read: (data, scope) => mainMessageHeldItems(data, scope, messages) });
   const heldMessagesRef = useRef(heldMessages);
   heldMessagesRef.current = heldMessages;
 
@@ -2822,7 +2823,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         body,
       });
       if (!current()) return;
-      const held = mainMessageHeldReceipt(res, { threadId: selectedThreadId, payload: { text: body } }, { kind: 'edit' });
+      const held = mainMessageHeldReceipt(res, { threadId: selectedThreadId, messageId: message.id, payload: { text: body } }, { kind: 'edit' });
       if (held) {
         heldMessagesRef.current.accept(held);
         if (String(messageEditRef.current.id) === String(message.id) && messageEditRef.current.text.trim() === body) {

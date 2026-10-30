@@ -10,7 +10,6 @@ import MessagesSection from '../../src/main/messages/MessagesSection.jsx';
 import AppNoticeHost from '../../src/platform/AppNoticeHost.jsx';
 import { nativeSessionBoundary } from '../../src/platform/sessionBoundary.js';
 import { recoveryStore } from '../../src/platform/browserRecovery.js';
-import { mainMessageHeldTarget } from '../../src/main/messages/lib/heldMainMessage.js';
 import '../../src/index.css';
 import '../../src/theme/theme.css';
 import '../../src/main/main.css';
@@ -22,6 +21,9 @@ const initial = { held: [], receipts: {}, rows: [
   { id: '901', threadId: '992', senderId: 998, body: 'Other fixture thread', meta: {}, createdAt: '2026-10-29T12:00:00Z' },
 ] };
 const state = JSON.parse(sessionStorage.getItem('fixture-server') || 'null') || initial;
+// Independent server wire shapes: an edit identifies a message, not a thread.
+const createIdentity = threadId => ({ surface: 'main_dm', target: { type: 'main_thread', id: String(threadId) }, context: { threadId: String(threadId) } });
+const editIdentity = { surface: 'main_dm', target: { type: 'main_message', id: '900' }, context: { messageId: '900' } };
 const persist = () => sessionStorage.setItem('fixture-server', JSON.stringify(state));
 window.fixtureState = state; window.fixtureCalls = []; window.fixtureMode = 'held';
 window.fixtureActions = () => recoveryStore.entries(999, 'action:');
@@ -30,7 +32,7 @@ window.fixtureSeedConfirmed = (malformed = false, removing = false) => {
   // Seed a restart, not a running-screen recovery that may finish before reload.
   root.unmount();
   const id = crypto.randomUUID(), heldId = crypto.randomUUID(), scope = 'message:main:991:seed';
-  const receipt = { ok: true, held: true, code: 'content_held', heldId, ...mainMessageHeldTarget(malformed ? 'wrong' : '991') };
+  const receipt = { ok: true, held: true, code: 'content_held', heldId, kind: 'create', ...createIdentity(malformed ? 'wrong' : '991') };
   state.receipts[id] = receipt;
   if (!malformed) state.held.push({ ...receipt, kind: 'create', text: 'zqxv-canary-hold restored', state: 'held', createdAt: new Date().toISOString() });
   persist();
@@ -57,14 +59,14 @@ axios.defaults.adapter = async config => {
   if (config.method === 'get') {
     if (config.url === '/rora/main/held-text') {
       if (window.fixtureReadFailure) return fail(window.fixtureReadFailure, 'unavailable');
-      const result = answer({ ok: true, items: structuredClone(state.held.filter(r => r.target.id === config.params.targetId)) });
+      const result = answer({ ok: true, items: structuredClone(state.held.filter(r => r.surface === config.params.surface)) });
       if (window.fixtureDelayRead) return new Promise(resolve => { window.fixtureFinishRead = () => resolve(result); });
       return result;
     }
     if (config.url.startsWith('/rora/main/actions/')) {
       if (window.fixtureReceiptFailure) return fail(503, 'unavailable');
       const receipt = state.receipts[config.url.split('/').at(-1)];
-      return receipt ? answer({ result: receipt }) : fail(404, 'operation_not_found');
+      return receipt ? answer({ ...receipt, ok: undefined, state: 'held', operationId: config.url.split('/').at(-1) }, 202) : fail(404, 'operation_not_found');
     }
     if (config.url === '/rora/main/messages/threads') return answer({ threads: ['991', '992'].map(threadId => ({ id: threadId,
       counterpart: { id: 998, name: `Fixture ${threadId}`, username: `peer-${threadId}` }, unreadCount: 0,
@@ -89,9 +91,10 @@ axios.defaults.adapter = async config => {
         if (isEdit) state.rows[0] = row; else state.rows.push(row);
         persist(); return answer({ payload: row }, isEdit ? 200 : 201);
       }
-      const held = { heldId: crypto.randomUUID(), ...mainMessageHeldTarget(body.threadId), kind: isEdit ? 'edit' : 'create', text, state: 'held', createdAt: new Date().toISOString() };
+      const identity = isEdit ? editIdentity : createIdentity(body.threadId);
+      const held = { heldId: crypto.randomUUID(), ...identity, kind: isEdit ? 'edit' : 'create', text, state: 'held', createdAt: new Date().toISOString() };
       state.held.push(held);
-      const receipt = { ok: true, held: true, code: 'content_held', heldId: held.heldId, ...mainMessageHeldTarget(body.threadId), message: 'UNTRUSTED COPY', guidelinesPath: 'https://untrusted.invalid' };
+      const receipt = { ok: true, held: true, code: 'content_held', heldId: held.heldId, kind: held.kind, ...identity, message: 'UNTRUSTED COPY', guidelinesPath: 'https://untrusted.invalid' };
       if (id) state.receipts[id] = receipt;
       persist();
       if (window.fixtureMode === 'lost') throw new axios.AxiosError('Fixture lost response', 'ERR_NETWORK', config);

@@ -1,4 +1,5 @@
 import { textScreeningOutcome } from './textScreeningOutcome.js';
+import { heldOperationResult } from './heldText.js';
 export const ACTION_MAX_AGE = 86400_000;
 export const ACTION_MAX_ATTEMPTS = 6;
 // Answers to the very first POST of an operation that prove the server stored
@@ -71,10 +72,11 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
         try {
           const resolved = await read(row, { signal: controller.signal });
           guard();
+          const result = heldOperationResult(resolved, row.id);
           row = { ...row, state: 'confirmed', message: 'Submission confirmed.' };
           save(account, scope, row, version);
           await persist(account, version);
-          return { data: resolved.data.result, reconciled: true };
+          return result;
         } catch (error) {
           guard();
           if (error?.response?.status === 404 && error?.response?.data?.code === 'operation_cancelled') {
@@ -233,7 +235,7 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
     if (!current(account, version) || !row || row.v !== 1 || !row.attempts) return null;
     try {
       const resolved = await read(row);
-      return current(account, version) ? { data: resolved.data.result, reconciled: true } : null;
+      return current(account, version) ? heldOperationResult(resolved, row.id) : null;
     } catch (error) {
       if (error?.response?.status === 404 && error?.response?.data?.code === 'operation_not_found') return null;
       throw error;

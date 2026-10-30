@@ -12,7 +12,6 @@ import useCommentController from '../../src/components/discussion/useCommentCont
 import { profileVerseCommentResource } from '../../src/main/profileLibrary/profileVerseCommentResource.js';
 import { CommentsBody, CommentsComposer } from '../../src/main/feed/MainCommentsSheet.jsx';
 import { commentResource } from '../../src/main/feed/commentModel.js';
-import { commentHeldTarget } from '../../src/platform/heldText.js';
 import '../../src/index.css';
 import '../../src/theme/theme.css';
 import '../../src/main/main.css';
@@ -22,7 +21,12 @@ if (!import.meta.env.DEV || location.hostname !== '127.0.0.1') throw Error('Loca
 const kind = new URLSearchParams(location.search).get('kind') || 'main';
 const packet = { verse: { verseId: 9999, verseName: 'Fixture Verse', verseKey: 'self', recipeKey: kind }, content: { contentId: '9998' } };
 const resource = kind === 'profile' || kind === 'card' ? profileVerseCommentResource({ verseId: 9999, name: 'Fixture Verse' }, { card: kind === 'card' }) : commentResource(packet);
-const target = commentHeldTarget(resource);
+// Independent literal server contract shapes, not the client mapper under test.
+const target = kind === 'profile' || kind === 'card'
+  ? { surface: 'verse_card_comment', target: { type: 'verse_card', id: '9999' }, context: { verseId: '9999' } }
+  : ['reader', 'showcase_wall'].includes(kind)
+    ? { surface: `${kind === 'reader' ? 'reader' : 'showcase'}_comment`, target: { type: `${kind === 'reader' ? 'reader' : 'showcase'}_work`, id: '9998' }, context: { verseId: '9999', workId: '9998' } }
+    : { surface: 'main_comment', target: { type: 'post', id: '9998' }, context: { postId: '9998' } };
 nativeSessionBoundary.reset(999);
 window.fixtureCalls = []; window.fixtureMode = 'held'; window.fixtureCounts = [];
 window.fixtureHeld = JSON.parse(sessionStorage.getItem('fixture-held') || '[]');
@@ -52,7 +56,8 @@ axios.defaults.adapter = async config => {
       if (window.fixtureDelayRead) return new Promise(resolve => { window.fixtureFinishRead = () => resolve(result); });
       return result;
     }
-    if (config.url.startsWith('/rora/main/actions/')) return window.fixtureReceiptFailure ? fail(503, 'unavailable') : window.fixtureReceipt ? answer({ result: window.fixtureReceipt }) : fail(404, 'operation_not_found');
+    if (config.url.startsWith('/rora/main/actions/')) return window.fixtureReceiptFailure ? fail(503, 'unavailable') : window.fixtureReceipt
+      ? answer({ ...window.fixtureReceipt, ok: undefined, state: 'held', operationId: config.url.split('/').at(-1) }, 202) : fail(404, 'operation_not_found');
     if (config.url === resource.readEndpoint) {
       if (window.fixtureDenied) return fail(403, 'forbidden');
       return answer({ comments: window.fixtureRows, threads: window.fixtureRows, interactions: window.fixtureRows, commentAccess: 'read_write', capabilities: { canComment: true, canReply: true } });
@@ -68,8 +73,9 @@ axios.defaults.adapter = async config => {
         if (config.method === 'patch') window.fixtureRows[0] = row; else window.fixtureRows.push(row);
         return answer({ comment: row, interaction: row }, config.method === 'patch' ? 200 : 201);
       }
-      const held = { heldId: crypto.randomUUID(), ...target, kind: config.method === 'patch' ? 'edit' : 'create', text: body.body || body.text, state: 'held', createdAt: new Date().toISOString() };
-      const receipt = { ok: true, held: true, code: 'content_held', heldId: held.heldId, ...target, guidelinesPath: 'https://untrusted.invalid', message: 'UNTRUSTED COPY' };
+      const identity = config.method === 'patch' ? { ...target, target: { type: target.surface, id: '9997' }, context: { ...target.context, commentId: '9997' } } : target;
+      const held = { heldId: crypto.randomUUID(), ...identity, kind: config.method === 'patch' ? 'edit' : 'create', text: body.body || body.text, state: 'held', createdAt: new Date().toISOString() };
+      const receipt = { ok: true, held: true, code: 'content_held', heldId: held.heldId, ...identity, kind: held.kind, guidelinesPath: 'https://untrusted.invalid', message: 'UNTRUSTED COPY' };
       window.fixtureHeld.push(held); saveHeld(); window.fixtureReceipt = receipt;
       if (window.fixtureMode === 'lost') throw new axios.AxiosError('Fixture lost response', 'ERR_NETWORK', config);
       if (window.fixtureMode === 'malformed') return answer({ ...receipt, target: { type: 'post', id: 'wrong' } }, 202);

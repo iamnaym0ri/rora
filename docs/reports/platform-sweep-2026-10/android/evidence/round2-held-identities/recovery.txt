@@ -1,0 +1,15 @@
+✔ paired native comment JSON/header survives restart and explicit retry with one identity (7.9015ms)
+✔ removing a submission during its initial checkpoint prevents dispatch and late resurrection (7.8586ms)
+✔ a failed deletion is never acknowledged as a saved cancellation (0.6353ms)
+✔ real journal survives committed/lost response; retry after restart resolves without another POST (0.915ms)
+✔ cancel, current account, durable-before-dispatch, explicit retry and attempt/age bounds (1.2092ms)
+✔ receipt access refusal after a lost response never makes the uncertain send clearable (1.3928ms)
+✔ peek asks the server by operation ID without the lock, a POST or a journal change (8.0627ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 174.4062

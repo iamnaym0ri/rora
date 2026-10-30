@@ -45,7 +45,7 @@ async page => {
     await page.reload(); await ready();
     await held().getByText('Your comment is waiting for review', { exact: true }).waitFor();
     check((await writes()).length === 0, `${kind}: reload reads own holds without replay`);
-    check(await page.evaluate(() => window.fixtureCalls.filter(c => c.url === '/rora/main/held-text').every(c => c.params.targetId && c.params.targetType && c.params.surface)), `${kind}: read scopes target and surface`);
+    check(await page.evaluate(() => window.fixtureCalls.filter(c => c.url === '/rora/main/held-text').every(c => c.params.surface && Object.keys(c.params).length === 1)), `${kind}: surface read includes create and edit targets`);
     await click(page.locator('[data-comment-id="9997"]').getByRole('button', { name: 'Edit', exact: true }));
     await page.getByRole('textbox').fill('zqxv-canary-hold edit');
     await click(page.getByRole('button', { name: 'Update comment', exact: true }));
@@ -54,6 +54,17 @@ async page => {
     check(await page.evaluate(() => Object.keys(window.fixtureModel.localMutations || {}).length) === 0, `${kind}: confirmed edit intent released`);
     check(!await page.getByText('Comment updated.', { exact: true }).count(), `${kind}: no false edit completion`);
     check(await page.evaluate(() => window.fixtureCounts.length) === 0, `${kind}: no edit count change`);
+    await page.reload(); await ready(); await held().getByText('Your edit is waiting for review', { exact: true }).waitFor();
+    check(await held().locator('[data-held-id]').count() === 2, `${kind}: canonical edit survives reload with its create`);
+    await page.evaluate(() => {
+      const edit = structuredClone(window.fixtureHeld.find(item => item.kind === 'edit'));
+      for (const context of [{ ...edit.context, postId: 'foreign', verseId: 'foreign' }, { ...edit.context, workId: 'foreign', postId: 'foreign', verseId: 'foreign' }]) {
+        window.fixtureHeld.push({ ...edit, heldId: crypto.randomUUID(), text: 'Foreign private fixture text', context });
+      }
+    });
+    await click(held().getByRole('button')); await ready();
+    check(!await page.getByText('Foreign private fixture text', { exact: true }).count(), `${kind}: foreign parent/Verse excluded even with same edited ID`);
+    check((await writes()).length === 0, `${kind}: edit reload and context filtering never replay`);
   }
   // A read started before the ACK cannot erase it, and new typing is separate.
   await open();

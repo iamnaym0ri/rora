@@ -1,0 +1,102 @@
+{
+  "base": "22dafa0d6d09b274d57a118ec0d4b387d092875e",
+  "inputs": {
+    "round2-held-verse.md": "ce5cd5ed9f516d7819c6fad2713c13b461596b7d4df40284c9a23b17db595ee2",
+    "context.md": "46a9d3911174734dc19893fe87ea5c9ee62e5af5977735e34b091e47c89ebb9e",
+    "evidence/round2-held-verse/verification.json": "8cb0bbc25fe9c07e6a78dce49e2593627b40ceef872813645f2862a36363d2e8",
+    "evidence/round2-held-verse/held-verse.png": "a9bd91018d2f72cecc48f0e13877221cd6dfe4c15dfb950d23c30a780654edc6"
+  },
+  "contractSource": "f8835044db98f8925e3aa102fede24ea601a6e4e",
+  "contract": {
+    "version": "held-text-2026-10-30.4",
+    "sha256": "cd02d69e94db59f37f8e055fdbccf2b687c255cd700d50bcbe5102a056b0e658",
+    "use": "fetched fixture reference only; NOT merged or independently reviewed here"
+  },
+  "sourceHashes": {
+    "rora-frontend/src/platform/heldText.js": "af8f6787449e6f9c35260643541334a9fbfaecbf438be9f92d8803a23012702e",
+    "rora-frontend/src/platform/heldText.test.mjs": "febc2aa90a9c69d51128e29abd3c7c28ae8e73e734c4c732f9aabfe3c5159f93",
+    "rora-frontend/src/platform/reliableActions.js": "a99624484cc4c60093c58e5763625c19e70b1dd6c116b5d196b8c6a3ea57013d",
+    "rora-frontend/src/components/discussion/useCommentController.js": "825d86c13b30071e75b83191f4b4afa7b2738a49ca50f755ff62e8bafe28df31",
+    "rora-frontend/src/main/messages/MessagesSection.jsx": "e6f22b03e19bf34f3d0f19d36079cb572ba6f70f297eb4f05e2e5a10a88be6a2",
+    "rora-frontend/src/main/messages/lib/heldMainMessage.js": "051567df8ddc832a12821d9717fd3507acdd378d8609cd3f809bd14dc829bf04",
+    "rora-frontend/src/main/messages/lib/heldMainMessage.test.mjs": "c77ad163e718c53212a9931064a92322debc3fba4388b55d1bed293fae920205",
+    "rora-frontend/tests/fixtures/platform-sweep-held-comments.jsx": "621fbeaa8eda09c675045a2fb29f366a104c2a5496a57da2fea7cc0ed701c6b0",
+    "rora-frontend/tests/fixtures/platform-sweep-held-comments.browser.mjs": "6b7799e9ebb430c5b79fafc110c6a1160ad885098bf74f884c43cbf5feb114af",
+    "rora-frontend/tests/fixtures/platform-sweep-held-messages.jsx": "7b9712183e86ed920d646192170d1e66409bd318f60368db3acce6821f0306fb",
+    "rora-frontend/tests/fixtures/platform-sweep-held-messages.browser.mjs": "d08495da179cf26863db69ff1a593e3ee342b1336e30bdc36ee359186feb7495"
+  },
+  "node": {
+    "focused": 20,
+    "recovery": 7,
+    "sendPolicy": 12,
+    "total": 39,
+    "fail": 0
+  },
+  "comments": {
+    "checks": 131,
+    "external": 0,
+    "realApi": 0,
+    "surfaces": [
+      "main",
+      "profile",
+      "card",
+      "reader",
+      "showcase_wall"
+    ]
+  },
+  "messages": {
+    "checks": 67,
+    "external": 0,
+    "realApi": 0,
+    "scope": "Main DM send/edit/reload/receipt/removal"
+  },
+  "lint": {
+    "files": 11,
+    "errors": 0,
+    "warnings": 0
+  },
+  "guardFailure": {
+    "code": "legal_artifact_mismatch",
+    "issues": [
+      "source_mismatch:rora-frontend/src/Auth.jsx",
+      "source_mismatch:rora-frontend/src/main/utils/oauthErrorCopy.js",
+      "source_mismatch:rora-frontend/src/pages/Login.jsx"
+    ]
+  },
+  "guards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "activationAllowed": false,
+  "bindingRequest": "same three mismatches; unchanged cumulative request; candidate only",
+  "originalUntracked": [
+    "docs/reports/self-verse-variant-layer/",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-actions.jsonl",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-identity-single-ring.png",
+    "docs/reports/verse-batch6/stage2/android/cp09-targets-evidence/ordinary-before.png",
+    "output/",
+    "rora-frontend/.playwright-cli/",
+    "rora-frontend/tests/fixtures/.b6-device-generator.mjs",
+    "rora-frontend/tests/fixtures/verse-b6-de-data.json",
+    "rora-frontend/tests/fixtures/verse-b6-device-data.json",
+    "rora-frontend/tests/visual/.b6-de-channel-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-showcase-generator.mjs"
+  ],
+  "findingsUnchanged": true,
+  "socialLedgerUnchanged": true,
+  "phone": "untouched; no fresh preservation claim",
+  "mainUiTouched": "approved 011 comment/Main DM held edit identity, own-list projection and original-operation status recovery; no layout changes",
+  "screenshots": {
+    "held-comments.png": "d289590ae91572c0d24e2cf42a86202b4dcbdf87d3494c281314165da4fde3de",
+    "held-messages.png": "96ed015fecec015f4e1a8f9e8fcad295b7f57313a73acb240ebb9ba4e5e96b0d"
+  },
+  "state": "PS-SAFE-API-011 remains open P0; canonical comment/Main DM held identities and root action 202 normalization source implemented",
+  "limits": [
+    "server source not incorporated; iMac release-recovery findings remain open",
+    "surface reads capped at 50; Main edit context lacks threadId, so only loaded canonical message IDs qualify",
+    "no unkeyed edit replay or text correlation added; durable server recovery still required",
+    "remaining 011 renderers, bios and legacy comments; independent/physical/final-release proofs pending"
+  ]
+}
