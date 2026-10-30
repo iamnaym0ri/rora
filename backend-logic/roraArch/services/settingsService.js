@@ -13,6 +13,7 @@ import {
 } from "../contracts/mainSettingsSchema.js";
 import { invalidateSnapshotCache } from "./recommendationService.js";
 import { settingsLocksFor, lockRefusal, imposeLocks } from "./parentLockReads.js";
+import { minorModeFor, clampSettings, settingLimits, minorModeRefusal } from "./minorModeRules.js";
 import { logger } from "../../shared/logger.js";
 import { resolveEmail } from "../contracts/protectedFields.js";
 
@@ -378,7 +379,20 @@ export async function getSettings(req, res) {
       }
     }
 
-    const settings = withAccountEmail(deepMerge(defaults, stored), userRow);
+    let settings = withAccountEmail(deepMerge(defaults, stored), userRow);
+    // PS-SAFE-API-014: a 16-17 account sees the values the server enforces
+    // (a direct-message audience of everyone reads friends; personalisation
+    // and learning read off) and which values it may choose. Unreadable rules
+    // are reported as such, never as an adult account.
+    let minorMode;
+    try {
+      const rules = await minorModeFor(userId);
+      settings = clampSettings(settings, rules);
+      minorMode = { active: rules.minorMode, limits: settingLimits(rules), adultDiscovery: rules.adultDiscovery };
+    } catch (rulesError) {
+      logger.warn({ code: rulesError?.code, context: "getSettings.minorMode" }, "Minor-mode rules unavailable for the settings read");
+      minorMode = { active: null, state: "unavailable" };
+    }
 
     return res.status(200).json({
       message: "Settings fetched",
@@ -387,6 +401,7 @@ export async function getSettings(req, res) {
         source: row?.source || "defaults",
         updatedAt,
         version: settings.settings_version || MAIN_SETTINGS_VERSION,
+        minorMode,
       },
     });
   } catch (error) {
@@ -489,6 +504,10 @@ export async function updateSettings(req, res) {
     const parentLocks = await settingsLocksFor(userId);
     const lockRefused = lockRefusal(fullPatch, parentLocks);
     if (lockRefused) return res.status(409).json(lockRefused);
+    // PS-SAFE-API-014: a 16-17 account's own patch cannot loosen a minor-mode
+    // rule (only a linked parent can). Unreadable rules fail the save.
+    const minorRefused = minorModeRefusal(fullPatch, await minorModeFor(userId), parentLocks);
+    if (minorRefused) return res.status(409).json(minorRefused);
     const merged = deepMerge(existing, fullPatch);
     imposeLocks(merged, parentLocks);
     merged.settings_version = MAIN_SETTINGS_VERSION;

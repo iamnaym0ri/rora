@@ -8,7 +8,7 @@ import * as identityModel from "../models/identityModel.js";
 import * as socialModel from "../models/socialModel.js";
 import * as verseHubModel from "../models/verseHubModel.js";
 import * as blockModel from "../models/blockModel.js";
-import { checkDirectMessagePolicy } from "../contracts/directMessagePolicy.js";
+import { checkDirectMessagePolicy, checkMinorDirectThread } from "../contracts/directMessagePolicy.js";
 import * as messageSignalModel from "../models/messageSignalModel.js";
 import fs from "fs/promises";
 import path from "path";
@@ -903,6 +903,7 @@ export async function sendMessage(req, res) {
     if (!membership) {
       return res.status(403).json({ message: "You are not a participant in this thread" });
     }
+    let dmCounterpartId = null;
     if (membership.thread?.kind === "dm") {
       const counterpart = (membership.thread.participants || []).find(
         (participant) => Number(participant.userId) !== Number(userId)
@@ -919,6 +920,7 @@ export async function sendMessage(req, res) {
             code: "block_check_unavailable",
           });
         }
+        dmCounterpartId = Number(counterpart.userId);
       }
     }
 
@@ -928,6 +930,14 @@ export async function sendMessage(req, res) {
       const view = current ? await ownerMainMessageView(userId, current) : null;
       if (!view) return res.status(410).json({ code: 'operation_committed_unavailable', committed: true });
       return res.status(201).json({ message: 'Message sent', threadId: previous.thread_id, payload: view });
+    }
+    // PS-SAFE-API-014 (16-6): toward a minor-mode account, only its friends
+    // (after the receipt, so a committed send still answers as committed).
+    if (dmCounterpartId) {
+      const minorThread = await checkMinorDirectThread(dmCounterpartId, userId);
+      if (!minorThread.allowed) {
+        return res.status(403).json({ message: minorThread.reason, code: "dm_policy_blocked", policy: minorThread.policy });
+      }
     }
     phase = "prepare";
     if (await operationTombstoned(operation)) throw mediaError("operation_cancelled");

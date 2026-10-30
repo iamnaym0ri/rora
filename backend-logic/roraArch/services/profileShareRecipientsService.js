@@ -5,7 +5,8 @@
  *
  * The same username matching as main Search (`searchUsersByUsername`: prefix
  * ranked, case-insensitive, `%`/`_` literal) and the same exclusions (blocked
- * either way, dormant accounts), plus hidden accounts and the viewer. Each
+ * either way, dormant accounts, 16-17 accounts kept from adults), plus hidden
+ * accounts and the viewer. Each
  * candidate says whether a profile can be sent to them now: `canSend` follows
  * the recipient's own messaging policy, exactly as a new DM does. Sending is
  * `POST /rora/main/feed/share` with `contentType: "profile"` (C5-10.3).
@@ -18,6 +19,7 @@ import { normalizeUsernameSearchLimit, normalizeUsernameSearchQuery } from "../c
 import { resolveProfilePicture } from "../contracts/profileDefaults.js";
 import { checkDirectMessagePolicy } from "../contracts/directMessagePolicy.js";
 import { isAccountHiddenForShare } from "../../shareArch/shareModel.js";
+import { hiddenFromViewer } from "./minorModeRules.js";
 
 const MAX_LIMIT = 20;
 
@@ -39,8 +41,10 @@ export async function searchProfileShareRecipients(req, res) {
       listActiveDeactivatedUserIds(ids),
       socialModel.myFriends(viewerId),
     ]);
-    const excluded = new Set([...(blocked || []), ...(dormant || [])].map(Number));
     const friendIds = new Set((friends || []).map((row) => Number(row.friend_id)));
+    // PS-SAFE-API-014 (16-9): no 16-17 account in an adult's list unless it is their friend.
+    const hiddenMinors = await hiddenFromViewer(viewerId, ids, { friendIds });
+    const excluded = new Set([...(blocked || []), ...(dormant || []), ...hiddenMinors].map(Number));
     const kept = candidates.filter((candidate) => !excluded.has(Number(candidate.id))).slice(0, limit);
     const users = (await Promise.all(kept.map(async (candidate) => {
       const userId = Number(candidate.id);

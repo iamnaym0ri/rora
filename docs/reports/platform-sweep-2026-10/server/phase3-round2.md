@@ -1918,3 +1918,70 @@ Published as **server-work** (task `server-fix-continue`, exec `server-mvv7hc09-
 | Bindings | Refreshed `shared/logPrivacy.js` and `shared/logger.js` (bound). `checkLegalRelease` is unchanged (4 inherited issues plus the android-bound client files). `activationAllowed=false`. |
 
 **Release entry:** `RORA_ERROR_TRACKER_DSN` (optional; an owner step: choose Sentry or a self-hosted GlitchTip; without it the tracker sends nothing).
+
+## 40. Round 2: PS-SAFE-API-014, minor mode enforced on the server (16-6, 16-7, 16-9); PS-SEC-DEP-025 recorded as a release grant step
+
+Published as **server-work** (task `server-fix-continue`, exec `server-mvv7nr1p-7cl5t`, input #1336 `51be25f4`). Contract: `contracts/minor-mode-contract.json` (**minor-mode-2026-10-30.1**).
+
+**Who is in minor mode:** every account the server treats as minor mode under `effectiveAgeStatus`:
+- 16-17 by birthday;
+- 16-17 by a store signal (the lowest-age rule);
+- an unknown age;
+- a restricted account.
+
+An adult account has no rule; its own settings decide. A linked parent (904) can loosen each rule through the parent-link contract .3 controls (`minorMode.*`, `verseSystem.data.*`). Without an active link, the defaults apply, and a link's end restores them (migration 13).
+
+One module, `roraArch/services/minorModeRules.js`, answers for one account (`minorModeFor`) or for a list of candidates seen by one viewer (`hiddenFromViewer`). It reads the birthday, the store signals and the parent's controls. Two batch reads were added, `readEffectiveAgeStatuses` and `parentLocksForMany`.
+
+| Rule | Before | Now (implemented) |
+|---|---|---|
+| **16-6: DMs only from accounts they follow** (Rora: friends, the mutual connection the teen accepted) | A default only: `directMessagePolicy: friends` was set at creation, and a 16-17 account could change it to `everyone`. Existing direct threads were never re-checked. | `checkDirectMessagePolicy` reads a minor-mode recipient's `everyone` as `friends`. The sender gets the ordinary friends-only answer, which never reveals the recipient's age. Covered: new conversations, profile shares, Verse DM create and send (these re-check on every send).<br>**Existing Main direct threads:** `checkMinorDirectThread`, checked after the operation receipt so a committed send still answers 201, refuses a non-friend toward a minor-mode account with the same `403 dm_policy_blocked`.<br>The teen writing to anyone is not limited by this rule. |
+| **16-7: no personalised feed or recommendations, enforced** | A default only (`allowPersonalization:false` at creation). The teen could switch it on. The Verse "for you" feed and the Aesthetic taste learning ignored the Main switch entirely. | Without the parent's personalisation:<br>- the Verse **"for you" feed serves latest** (`meta.ranking.personalization: "off_minor_mode"`); a search, a chosen aesthetic and "more like this" are the viewer's own request and stay;<br>- **Verse Hub recommendations** use the clamped settings;<br>- the **Aesthetic discovery** suggestions and the explore **taste row** are at their defaults;<br>- **no taste learning**: Verse Hub events, feed events, post interactions, searches and the CLIP blend.<br>Unreadable rules give the non-personalised answer. |
+| **16-9: kept out of adult discovery** | None. | A minor-mode account is hidden from any viewer not known to be 16-17 (an adult, an unknown age, or an account still to be verified by the store). It is hidden in:<br>- **people search** (`GET /users/search`);<br>- the **profile-share recipient search**;<br>- **Verse Hub recommendations** (Verses it owns).<br>The exceptions: the viewer is its friend, or its parent allowed adult discovery. An account without a readable status is hidden.<br>Failures: people search answers an empty list; share recipients 503; recommendations keep the predefined Verses only. |
+| **The teen's own settings** | They showed the stored value, even when the server would not honour it. | `GET /settings` and `GET /verses/settings-root` return the **enforced** values plus `meta.minorMode {active, limits, adultDiscovery}`. The teen's own patch beyond a limit answers **409 `setting_limited_by_minor_mode`** (the same shape as `setting_locked_by_parent`, plus `allowed`). |
+| **904 gap found and closed** | `PATCH /verses/settings-root` wrote `verseSystem.data.*` **without the parent's locks**, so a supervised teen could change a parent-set personalisation value there. | It now answers `409 setting_locked_by_parent` like `PATCH /settings`, and its saved document carries the parent's values. |
+
+**Unchanged and recorded:**
+- **The Main feed** is already friends-first or chronological, so it is not personalised.
+- **The exact profile lookup** (`POST /pullUser`) is not a list, and profile visibility applies.
+- **16-10:** no precise location, ads, purchases or sale of data. All of these were already true.
+
+**Limits (not built here; backlog):**
+- Verse member search and the public Verse Library are not filtered by the owner's age.
+- An adult's own `allowPersonalization: false` doesn't switch off the Verse "for you" feed (an existing adult-side gap).
+- A group can contain members the teen doesn't know: they must be the inviter's friends, not the teen's.
+
+**For android:**
+- Handle `409 setting_limited_by_minor_mode` like `setting_locked_by_parent`.
+- Optionally, show `meta.minorMode.limits` as disabled choices.
+- No other wire change: refusals reuse `dm_policy_blocked`, hidden accounts are absent, and the feed keeps its shape.
+- **MAIN UI TOUCHED: none** (server only).
+
+### 40.1 Proof
+
+| Evidence | Result |
+|---|---|
+| `npx vitest run tests/minorMode014.test.mjs` (new; the REAL rules, DM policy and share search against memory tables) | **25/25.**<br>- **The rules:** adult, 16-17, unknown, restricted, and each parent loosening; learning needs personalisation.<br>- **Settings:** clamping, the limits and the 409; `feedModeFor`.<br>- **From the database:** 16-17 by birthday, by store signal and by unknown age; the parent-loosened teen; the adult. Unreadable rules throw, and the fallback answer is the minor defaults.<br>- **DMs:** a stranger is refused with the ordinary friends-only text; a friend, the loosened teen and an adult are allowed. An existing thread is refused only toward a minor from a non-friend. Unreadable rules deny.<br>- **Discovery:** the hidden set for an adult viewer; none for a 16-17 viewer; an unknown-age viewer is filtered. The share route drops hidden accounts, and unreadable rules answer 503.<br>- **Wiring:** 13 source pins, one per consumer. |
+| Negative control | The same file on a copy without the DM-policy and share-search changes: **4 fail** (both DM tests, the fail-closed test and the share route). |
+| `npx vitest run tests/parentLockSettings.test.mjs` | **9/9.**<br>- An adult saves `everyone`; a 16-17 account gets 409 for `everyone` and for personalisation on, but may choose `none`; a parent's loosening lets the teen choose `everyone`.<br>- `GET /settings`: the teen sees `friends` / off with its limits; the adult sees the stored values with `active:false`.<br>- **Verse settings:** clamped on read. A save answers 409 for a minor's own loosening and 409 for a parent-set path, and a parent-allowed value saves with the parent's values. |
+| Fixture updates | `mainBatch5R3ShareIdentity` and `mainBatch5ProfileCardsSaves`: the fixture accounts get adult birthdays, because an account without one is now (correctly) in minor mode. `msgMediaSafetySend`: the DM-policy stub lists the new export. |
+| Whole vitest | **3510/3510, 0 failed files.** |
+| node:test touching the changed modules | `modMediaSafetyNormalizer` 11/11. `phase6DmStack`, `verseReadRule` and `phase8bClosureFixes` fail **identically on the base `51be25f4`**: they need an external proof gateway or `RORA_PROOF_STATE`, so the failures are environmental and not counted. |
+| Recommendation V2 contract scripts | `recommendationV2Integration` ok, `recommendationV2Longitudinal` ok. |
+| Bindings | Refreshed the 8 bound files changed here: `directMessagePolicy.js`, `settingsService.js`, `identityService.js`, `recommendationService.js`, `verseEventService.js`, `verseArch/verseService.js`, `messagingService.js` and `verseRootSettingsService.js`. `checkLegalRelease` is identical to the base (the same 21 issues: 4 inherited plus android's client files). `activationAllowed=false`. |
+
+### 40.2 PS-SEC-DEP-025: a release grant step (coordinator decision #1334)
+
+`check_go` has no override, and no r2 server task allows `backend-dependency-update`. 025 is therefore a **step of the Round 3 release proposal** (precedent #186, like the portal dist build). The status is **prepared, applying at the release 2 grant**.
+
+**In the owner-granted session, before the deploy, in `backend-logic`:**
+1. `npm install axios@1.21.0 multer@2.5.0 sharp@0.35.5 body-parser@2.4.0`.
+2. `npm audit fix` (no `--force`), for proxy-addr, follow-redirects and qs, and zod within its `^4.3.6` range.
+
+Only `package.json` and `package-lock.json` change.
+
+**Gates before the deploy:**
+- whole vitest and node:test green;
+- `npm audit --omit=dev` with 0 critical and 0 high.
+
+The receipt records the `package-lock.json` sha256.

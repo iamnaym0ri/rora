@@ -331,12 +331,23 @@
       "live counts: 1 account in band 16_17, 31 with no stored age band (protective defaults apply) (evidence/catalog/a-grants-rls-results.json)"
     ],
     "proof": "live (counts) + source",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "A04"
     ],
     "proposed_fix": "Phase 3: exclude minors from adult discovery; enforce (not only default) DMs-from-followed for 16-17; store age-signal intake (D3)",
-    "owner_decision_needed": true
+    "owner_decision_needed": false,
+    "phase3": {
+      "implemented": "minor mode enforced on the server (owner 16-6, 16-7, 16-9; 16-10 already true and recorded): DMs only from friends for every minor-mode account (new conversations, existing direct threads after the receipt, Verse DMs), whatever its own setting; no personalised Verse 'for you' feed (latest), no personalised Verse Hub recommendations, Aesthetic discovery and explore taste row at defaults, no taste learning; not shown to adults (or unknown-age viewers) in people search, profile-share recipients or Verse recommendations unless a friend. A linked parent (904) loosens each rule. Settings reads show enforced values (meta.minorMode); the teen's own loosening answers 409 setting_limited_by_minor_mode. The Verse settings endpoint now also honours the parent's locks (904 gap closed).",
+      "proof": "source + fixture: tests/minorMode014.test.mjs 25/25 (negative control without the DM and share changes: 4 fail), tests/parentLockSettings.test.mjs 9/9, whole vitest 3510/3510",
+      "contract": "contracts/minor-mode-contract.json (minor-mode-2026-10-30.1)",
+      "report": "phase3-round2.md section 40",
+      "remaining": [
+        "Verse member search and the public Verse Library are not filtered by the owner's age",
+        "groups: members are the inviter's friends, not the teen's",
+        "installed proof on both phones (fixture minor accounts only; never real minors)"
+      ]
+    }
   },
   {
     "id": "PS-SEC-API-015",
@@ -537,12 +548,20 @@
       "supersedes R-035's 11 Sep 'npm audit backend 0' positive only (the frontend half is android PS-SEC-WEB-408); R-035's other positive scopes stand"
     ],
     "proof": "source (lockfile audit)",
-    "status": "open",
+    "status": "prepared",
     "supersedes": [
       "R-035"
     ],
     "proposed_fix": "Phase 3: update to the fixed versions; rerun the upload and media suites (multer, sharp sit on the upload path)",
-    "owner_decision_needed": false
+    "owner_decision_needed": false,
+    "phase3": {
+      "decision": "coordinator #1334 (directive '025 decision'): check_go has no override and no r2 server task allows backend-dependency-update; 025 is a grant step of the release proposal (precedent #186, like the portal dist build)",
+      "grant_step": "in backend-logic, in the owner-granted session before the deploy: npm install axios@1.21.0 multer@2.5.0 sharp@0.35.5 body-parser@2.4.0, then npm audit fix (no --force) for proxy-addr, follow-redirects and qs, and zod within its ^4.3.6 range; package.json and package-lock.json only",
+      "gates_before_deploy": "whole vitest + node:test green; npm audit --omit=dev with 0 critical and 0 high",
+      "receipt": "the resulting package-lock.json sha256",
+      "applying_at": "release 2 grant",
+      "report": "phase3-round2.md sections 38.2 and 40"
+    }
   },
   {
     "id": "PS-SEC-DEP-026",

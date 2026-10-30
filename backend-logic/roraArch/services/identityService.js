@@ -41,6 +41,7 @@ import * as authModel from "../models/authOnboardingModel.js";
 import { sendVerificationEmail } from "./emailSender.js";
 import { ensureStarterVerseMemberships } from "./starterVerseService.js";
 import { beginRegionConfirmation, signInRegionDecision } from "./regionGateService.js";
+import { hiddenFromViewer } from "./minorModeRules.js";
 import {
   normalizeUsernameSearchLimit,
   normalizeUsernameSearchQuery,
@@ -938,6 +939,16 @@ export async function searchUsers(req, res) {
     const friendIds = new Set(
       (relationshipRows.friends || []).map((row) => Number(row.friend_id))
     );
+    // PS-SAFE-API-014 (16-9): a 16-17 account is not shown to adults in
+    // search unless it is their friend (or its parent allowed it). Unreadable
+    // rules show nobody rather than everybody.
+    let hiddenMinors;
+    try {
+      hiddenMinors = await hiddenFromViewer(viewerId, visibleCandidates.map((candidate) => candidate.id), { friendIds });
+    } catch (error) {
+      logger.warn({ code: error?.code, context: "identity.searchUsers.minorMode" }, "User search minor-mode check failed");
+      return res.status(200).json({ message: "Users fetched", users: [] });
+    }
     const outgoingPendingIds = new Set(
       (relationshipRows.outgoingRequests || [])
         .filter((row) => isPendingFriendRequestStatus(row.friend_status))
@@ -949,7 +960,7 @@ export async function searchUsers(req, res) {
         .map((row) => Number(row.sender_id))
     );
 
-    const users = visibleCandidates.map((candidate) => {
+    const users = visibleCandidates.filter((candidate) => !hiddenMinors.has(Number(candidate.id))).map((candidate) => {
       const candidateId = Number(candidate.id);
       const isSelf = candidateId === viewerId;
       const isFriend = friendIds.has(candidateId);

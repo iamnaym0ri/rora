@@ -5,13 +5,17 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-fix-continue` (exec `server-mvv7hc09-85adz`, input #1334). Published **server-work** (this commit; `phase3-round2.md` §39): 034.
-  - Scrubbed error messages (`sanitizeErrorMessage`) and word-only lowercase codes in logs.
-  - `shared/errorTracker.js`: a Sentry-compatible envelope, inert without `RORA_ERROR_TRACKER_DSN` (an owner step).
-  - **025 still waits** for the coordinator to allow `backend-dependency-update` (§38.2).
+- **Current task:** `server-fix-continue` (exec `server-mvv7nr1p-7cl5t`, input #1336). Published **server-work** (this commit; `phase3-round2.md` §40): **014 minor mode enforced** (contract `contracts/minor-mode-contract.json`, minor-mode-2026-10-30.1).
+  - The rules live in `roraArch/services/minorModeRules.js`; the consumers are listed in the contract. The Verse settings endpoint now honours the parent's locks (a 904 gap, closed).
+  - **025 is now a release grant step** (coordinator #1334; §40.2). Status: prepared. Don't call `check_go backend-dependency-update` again.
   - **Coordinator rule:** one post per turn, ending with `server-work`. Publish server-source ONCE, at the end of the Round 2 scope.
-  - **Next:** 048 (a read-only audit role: SECURITY DEFINER count/catalog functions, not SELECT on personal tables), 055/021, 036, the 014 consumers; the `priv-portal-dist` rebuild (`admin-portal-build` allowed here) when the portal source is final.
-  - **Earlier:** #1334 `ea100253` (§38), #1331 `bfc406cb` (§37).
+  - **Next:**
+    - 048: a read-only audit role, built as SECURITY DEFINER count/catalog functions rather than SELECT on personal tables;
+    - 055/021: CI and `rel.mjs`;
+    - 036: backups;
+    - the `priv-portal-dist` rebuild (`admin-portal-build` is allowed here) once the portal source is final;
+    - then the ONE Round 2 server-source, folding in android's cumulative binding request if its candidate exists.
+  - **Earlier:** #1336 `51be25f4` (§39, 034), #1334 `ea100253` (§38), #1331 `bfc406cb` (§37).
 - **Release 1:** applied by the owner-granted direct session (receipt `ddc9724c` on `server/platform-sweep-r`) and deploy-verified by this role. The original plan was `release-proposal-1.md` §3 on R `662e3cf2`. `rel.mjs` copies are under `~/rora-r2a-release/tools/`; verify the sha256 `7ac58dbf…` first.
 - **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).
 - **Revision 2:** #1151 `server-source` (`656d99b1`, Round 1).
@@ -43,7 +47,7 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
    - **012:** copy removal by media hash needs a hash column on `owned_media_objects` (set at admission) and a backfill (owner grant). Design read in §7.3. Then the scheduled re-send of a failed alert.
    - **Next:** §9.3 part 2b (make the `restricted` state bind in the product: refused/revoked accounts held like an under-16 birthday; the store revocation endpoints, console facts UNKNOWN, O-15), then the rest of §4/§5 (the 031 age-signal contract and the 903 quiet-hours/timezone contract FIRST: the iMac and android are waiting), 057, grants 004/016/017, 015/025/032/045/054/022/023, 034, 048, 055/021 with `rel.mjs` (O-3), 036.
    - **Each `server-source`:** fold in android's latest `binding-request.json` (LEGAL BINDINGS directive) and name the android commit applied.
-3. **Release 2 needs:** migration 13 (parent controls, sha `b878c303…`, rollback `da975466…`; requires `rora_main_settings`, SENSITIVE; after 12, before the backend), migration 12 (parent links, sha `1ebb52d7…`, rollback `87884055…`, SENSITIVE; apply before the backend), migration 11 (sha `34adac57…`, rollback `ae34d544…`, SENSITIVE incl. the receipt-table triggers; prerequisites: `held_texts` absent, the 3 receipt tables + `client_operation_tombstones` present, no `held_text_receipt_fence` trigger; apply BEFORE the backend deploy), migrations 05, 06, 07 (amended again, sha `7088adc0…`), 08 and 09 (amended, sha `7a31cf6a…`) (SENSITIVE; entries in `phase3-round2.md` §1.4, §4.3, §12, §16.6; apply 07, 08 and 09 before the backend deploy; the code tolerates 07/08 absent, and without 09 a store hold answers 503), the `priv-portal-dist` rebuild (the deletion, takedown and store-revocation screens, plus the reveal scope), and the optional `RORA_TAKEDOWN_ALERT_EMAIL`.
+3. **Release 2 needs:** the 025 dependency grant step (§40.2: exact installs plus `npm audit fix`, gates, lockfile sha receipt), migration 13 (parent controls, sha `b878c303…`, rollback `da975466…`; requires `rora_main_settings`, SENSITIVE; after 12, before the backend), migration 12 (parent links, sha `1ebb52d7…`, rollback `87884055…`, SENSITIVE; apply before the backend), migration 11 (sha `34adac57…`, rollback `ae34d544…`, SENSITIVE incl. the receipt-table triggers; prerequisites: `held_texts` absent, the 3 receipt tables + `client_operation_tombstones` present, no `held_text_receipt_fence` trigger; apply BEFORE the backend deploy), migrations 05, 06, 07 (amended again, sha `7088adc0…`), 08 and 09 (amended, sha `7a31cf6a…`) (SENSITIVE; entries in `phase3-round2.md` §1.4, §4.3, §12, §16.6; apply 07, 08 and 09 before the backend deploy; the code tolerates 07/08 absent, and without 09 a store hold answers 503), the `priv-portal-dist` rebuild (the deletion, takedown and store-revocation screens, plus the reveal scope), and the optional `RORA_TAKEDOWN_ALERT_EMAIL`.
 
 ## 3. Open items and register IDs (`findings.json`)
 
@@ -59,7 +63,7 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 | PS-DEL-API-008 (deletion stalls; supersedes SR-PURGE-COPYREVIEW-01) | **P0**, fixed-unverified on source (Round 2: migration 05, root-only portal review; `phase3-round2.md` §1) |
 | PS-DEL-API-009 (`/health` account_deletion flapping) | P3 |
 | PS-SAFE-API-011 and 012 | fixed-unverified on source (Round 2; `phase3-round2.md` §3-4; remainders listed there) |
-| PS-SAFE-API-010, 013, 014 (D2 L1, L4, L7) | L2 (011), L3 and L4 are **P0**; 010 P1 (moderator view) |
+| PS-SAFE-API-010, 013, 014 (D2 L1, L4, L7) | L2 (011), L3 and L4 are **P0**; 010 P1 (moderator view); **014 fixed-unverified on source** (§40, minor-mode contract .1) |
 | PS-SEC-API-015 (CORS dev origins, GAP 5) | P2 |
 | PS-SEC-DB-016 (anon membership oracle) | P2, UNKNOWN exposure |
 | PS-SEC-DB-017 (grant recount; closes GAP 4) | P2 |
@@ -70,7 +74,7 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 | PS-SEC-API-022 (test codes, redeemed) | P3 |
 | PS-SEC-API-023 (GAP 6) | P3 |
 | PS-SEC-INFRA-024 (GAP 10) | P3 |
-| PS-SEC-DEP-025 (backend advisories) | P1 |
+| PS-SEC-DEP-025 (backend advisories) | P1, **prepared**: a release-2 grant step (§40.2) |
 | PS-SEC-DEP-026 (portal react-router) | P2 |
 | PS-SEC-DEP-027 (embed-worker unpinned) | P2 |
 | PS-SAFE-WEB-028 (android copy option) | P3, owner decision |
@@ -128,6 +132,12 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 - **Each login is audited and counts toward the 5-per-15-minute lockout:** don't loop it.
 
 ## 5. What not to redo
+
+- **§40 (30 Oct):** done.
+  - `minorMode014` 25/25 (negative control: 4 fail), `parentLockSettings` 9/9, whole vitest 3510/3510.
+  - **An account without a birthday is now in minor mode** (unknown age = protected): fixtures that model adults need `birth_date` (1990-01-01). Teen fixtures use `${year-17}-01-01` so they stay 17 every year.
+  - A module stub of `directMessagePolicy.js` must list `checkMinorDirectThread`.
+  - `phase6DmStack`, `verseReadRule` and `phase8bClosureFixes` (node:test pgproofs) fail identically on the base: they are environmental (an isolated gateway, `RORA_PROOF_STATE`).
 
 - **§39 (30 Oct):** done.
   - `errorLogging034` 15/15, `logPrivacy` updated, whole vitest 3480/3480.

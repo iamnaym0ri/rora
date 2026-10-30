@@ -14,6 +14,20 @@ async function controlsFor(userId, db) {
   if (error) { if (missingTable(error)) return {}; throw error; }
   return oneRow(data)?.settings_locks || {};
 }
+/** Every value the linked parent set, as flat paths (settings and minor-mode rules); {} without an active link. */
+export async function parentLocksFor(userId, { db = supabase } = {}) {
+  return { ...(await controlsFor(userId, db)) };
+}
+/** parentLocksFor for many accounts at once (discovery filters): Map id → flat locks; an account without a link is absent. */
+export async function parentLocksForMany(userIds, { db = supabase } = {}) {
+  const ids = [...new Set((userIds || []).map(Number).filter((id) => Number.isSafeInteger(id) && id > 0))];
+  const out = new Map();
+  if (!ids.length) return out;
+  const { data, error } = await db.from("parent_link_controls").select("teen_user_id, settings_locks").in("teen_user_id", ids);
+  if (error) { if (missingTable(error)) return out; throw error; }
+  for (const row of Array.isArray(data) ? data : []) out.set(Number(row.teen_user_id), row.settings_locks || {});
+  return out;
+}
 /** The parent's setting values, as flat paths ("privacy.directMessagePolicy" → value). Minor-mode rules excluded. */
 export async function settingsLocksFor(userId, { db = supabase } = {}) {
   return Object.fromEntries(Object.entries(await controlsFor(userId, db)).filter(([path]) => !path.startsWith("minorMode.")));
