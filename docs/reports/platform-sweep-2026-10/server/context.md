@@ -5,17 +5,14 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-owner-input` (exec `server-mvvkwz8l-ppctb`), the r3 child-safety build. **CS-1 chunk 1 is done** (`phase3-round3.md` §1), published as server-work on top of the Round 2 carry `1bc24f8a` (#1401, which awaits the iMac's review).
-  - **The explicit scan list:** `mediaArch/knownContent/parts/scanPlan.js`.
-  - **The isolated parts worker:** `partsWorker.mjs`, run by `extractParts.js`, with time, RSS, output and input limits.
-  - **PDF:** PDFium WASM (`@hyzyla/pdfium` 3.0.0). Drawn, form, annotation and thumbnail images plus every page rendered. Undrawn image streams are found by `pdfImageStreams.mjs` and decoded or refused. Embedded files are refused.
-  - **Audio:** `music-metadata` 12.3.2 reads the artwork; GEOB is refused.
-  - **Video:** cover pictures come from Rora's own box walks (`containerImages.mjs`); stray still-image boxes and non-image attachments are refused.
-  - **Text:** `data:image` is refused.
-  - **Matches:** any part match sends the WHOLE original upload to match handling.
-  - **New typed refusal:** `file_too_large_to_check` (400, "This file is too large to check."). Contract: `contracts/cs1-scan-contract.json` (`cs1-scan-2026-10-30.1`).
-  - **Bindings refreshed (4):** `package.json`, `package-lock.json` (`881f954b…`), `attachmentService.js`, `verseResourceService.js`.
-  - **Earlier r3:** #1401 server-source `1bc24f8a` (Round 2 carry).
+- **Current task:** `server-address-review` (exec `server-mvvlu8p3-evoto`). The iMac's #1405 on the Round 2 carry `1bc24f8a` is fixed (`phase3-round3.md` §2):
+  - **A:** the copy finder's reference reader is a keyset on the primary key (bucket, object_key, source_table, source_id). The offset `paged()` and `stable()` are removed.
+  - **B:** the open-notice list is a keyset on (due_at, reference).
+  - **Helper:** `shared/keysetFilter.js`.
+  - **Proof:** takedown pgproof 16/16; whole vitest 243 files 3587/3587.
+  - **Published as server-WORK (coordinator):** the next server-source carries #1405 + CS-1 as ONE delta for the iMac (from `1bc24f8a`; the #1405 accepted facets carry).
+  - **CS-1 chunk 1** (`phase3-round3.md` §1, `60111dd3`, #1406): the explicit scan list; the isolated parts worker; PDF, audio and video parts through L1; whole-upload match handling; `file_too_large_to_check`; contract `cs1-scan-2026-10-30.1`; 4 bindings refreshed.
+  - **Earlier r3:** #1406 server-work `60111dd3` (CS-1 chunk 1); #1401 server-source `1bc24f8a` (Round 2 carry; iMac changes-required #1405).
 - **What happens next (r3 order, brief Part 5 coordinator note):**
   - **NEXT (`server-fix-continue`): CS-1 chunk 2 = L2 (Vision) on the parts** (`phase3-round3.md` §1.5).
     - Store the scanned part JPEGs as private derived objects after L1 clears, and list them in the admission.
@@ -191,6 +188,11 @@ All of these are owner-granted direct-session steps. Never run them from a relay
 - **Each login is audited and counts toward the 5-per-15-minute lockout:** don't loop it.
 
 ## 5. What not to redo
+
+- **r3 #1405 (30 Oct):** done.
+  - Tests: takedown pgproof 16/16 (real-SQL A and B); `takedownCopyRemoval` 24/24; `takedownRequests` 19/19; `keysetFilter` 3/3; whole vitest 243 files 3587/3587; `test:push` 176/176.
+  - The iMac's 4 REPROs no longer reproduce (`evidence/r3-1405/`).
+  - The proof reads timestamptz as ISO text (PostgREST's form).
 
 - **r3 CS-1 chunk 1 (30 Oct):** done.
   - Tests: `childSafetyCs1Parts` 17/17; the child-safety vitest files 61/61; whole vitest 242 files 3581/3581; node:test upload suites 28/28.

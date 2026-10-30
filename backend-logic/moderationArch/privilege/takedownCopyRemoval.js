@@ -35,22 +35,22 @@
 import { supabase } from "../../shared/db.js";
 import { resolveReportSubjectOwner } from "../moderation/reportContext.js";
 import { subjectReviewObjects } from "./subjectMediaReviewService.js";
+import { readAllAfter } from "../../shared/keysetFilter.js";
 
 export const TAKEDOWN_REMOVAL_VERSION = "takedown-removal-2026-10-30.4";
 // Non-consensual intimate imagery is unlawful to publish (TAKE IT DOWN Act).
 export const TAKEDOWN_REASON_CODES = Object.freeze(["illegal_content"]);
 export const MAX_NAMED_SUBJECTS = 20;
 export const MAX_COPIES = 200;
-// Paged reads (#1392 R3): every multi-row read advances by the rows each answer
-// actually carried and stops only at an empty page, so a server row cap
-// (PostgREST max-rows) smaller than the page never ends a read early. Reads with
-// a unique single-column key are keyset-paged on it (`keyed`), so a row that
-// leaves the set between pages can't shift another past a boundary. References
-// (a four-column key, rows deleted and re-inserted by sync_media_reference_v1)
-// are offset-paged in primary-key order (`stable`): a read that spans more than
-// one page is read again and the two must agree, or the scan says so. The scan
-// stops at MAX_SCAN_ROWS per lookup and then says so (scanLimited), never
-// silently. Hashes go to the lookups in chunks of CHUNK, so any number of
+// Paged reads (#1392 R3, #1405): every multi-row read is KEYSET-paged on a
+// unique, immutable key (never an offset: a row that leaves the set between
+// pages would shift another past the boundary), and advances by the rows each
+// answer actually carried, stopping only at an empty page, so a server row cap
+// (PostgREST max-rows) smaller than the page never ends a read early. Single-
+// column keys use `keyed`; references use their four-column primary key
+// (bucket, object_key, source_table, source_id) through shared/keysetFilter.js.
+// The scan stops at MAX_SCAN_ROWS per lookup and then says so (scanLimited),
+// never silently. Hashes go to the lookups in chunks of CHUNK, so any number of
 // stored hashes is searched.
 const PAGE = 500;
 export const MAX_SCAN_ROWS = 20_000;
@@ -114,27 +114,6 @@ async function keyed(build, key) {
     out.push(...got);
     last = got[got.length - 1][key];
   }
-}
-/** Every row of a totally ordered query, offset-paged, up to MAX_SCAN_ROWS ({ rows, limited, pages }). */
-async function paged(build) {
-  const out = [];
-  for (let from = 0, pages = 0; ;) {
-    if (out.length >= MAX_SCAN_ROWS) return { rows: out, limited: (await rows(build().range(from, from))).length > 0, pages };
-    const page = await rows(build().range(from, from + PAGE - 1));
-    if (!page.length) return { rows: out, limited: false, pages };
-    out.push(...page);
-    pages += 1;
-    from += page.length;
-  }
-}
-/** An offset-paged read that spans pages is read twice; if the two differ, a row moved meanwhile: limited. */
-async function stable(build, keyOf) {
-  const first = await paged(build);
-  if (first.pages <= 1) return first;
-  const second = await paged(build);
-  const a = new Set(first.rows.map(keyOf));
-  const same = a.size === new Set(second.rows.map(keyOf)).size && second.rows.every((r) => a.has(keyOf(r)));
-  return { rows: second.rows, limited: first.limited || second.limited || !same };
 }
 const chunks = (list, size = CHUNK) => { const out = []; for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size)); return out; };
 const manualKey = (m) => `${m.sourceTable}:${m.sourceId}`;
@@ -221,11 +200,10 @@ export async function findIdenticalCopies(named, { db = supabase, objectsOf = su
   const live = registry.filter((o) => o.deleted_at == null).map((o) => ({ bucket: o.bucket, objectKey: o.object_key }));
   const refs = [];
   for (const keys of chunks([...new Set(live.map((k) => k.objectKey))])) {
-    // The primary key is the total order (bucket, object_key, source_table, source_id).
-    const page = await stable(() => db.from("media_storage_references").select("bucket, object_key, source_table, source_id, active")
-      .in("object_key", keys).eq("active", true).order("bucket", { ascending: true }).order("object_key", { ascending: true })
-      .order("source_table", { ascending: true }).order("source_id", { ascending: true }),
-    (r) => JSON.stringify([r.bucket, r.object_key, r.source_table, String(r.source_id)]));
+    // Keyset on the primary key (bucket, object_key, source_table, source_id): a reference
+    // deleted or deactivated mid-read (sync_media_reference_v1) can't hide a later one.
+    const page = await readAllAfter(() => db.from("media_storage_references").select("bucket, object_key, source_table, source_id, active")
+      .in("object_key", keys).eq("active", true), ["bucket", "object_key", "source_table", "source_id"], { page: PAGE, max: MAX_SCAN_ROWS, read: rows });
     result.scanLimited ||= page.limited;
     refs.push(...page.rows);
   }

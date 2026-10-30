@@ -129,3 +129,60 @@ The owner may tighten or relax any of these; they are constants in `scanPlan.js`
   - the deploy carries the two new packages (`npm ci` from this lockfile);
   - the smoke test adds a benign PDF resource upload (a generated colour square) that clears L1 and waits for review as today, plus one over-limit PDF that answers "This file is too large to check".
 - **025** (the dependency round) is now ordinary fix work (r3), still to do. It will change the lockfile again.
+
+## 2. iMac #1405 on the Round 2 carry `1bc24f8a`: the last two offset readers become keyset readers (PS-SAFE-API-012, R3)
+
+**Input:** the iMac's changes-required #1405 (`server-review-1bc24f8a.md` at `29ca951b`). Everything else in the delta was accepted:
+- the exact counts and the outstanding-work keyset;
+- the stored-hash reads and the 50,000 limit;
+- migration 06's stored-hash guard;
+- the open list on a stable set;
+- #238 (`readEvents`);
+- R1/R2/R4.
+
+These carry unchanged. The coordinator's note: fix A and B together, publish server-work (the next server-source carries this fix with CS-1, as one delta).
+
+Criterion: TAKE IT DOWN acceptance as pinned on 28 Oct 2026 (durable continuation, truthful completion); ASVS 5.0.0 L2.
+
+### 2.1 What was wrong
+
+My §49/§50 reasoning, "a read that fits one page is consistent by itself", was wrong. A full first page (500 rows) still needs a second read to learn that nothing follows. If earlier rows leave the set in between, the 501st row moves to offset 499 and that read comes back empty.
+
+- **A (blocking).** The copy finder's reference reader (`stable()`) skipped its re-read after one nonempty page.
+  - **The iMac's default-page schedule:** 501 references, with post 1000's five deleted after page 1. Post 9999 was never planned, the run recorded `complete=true`, and migration 06 closed the notice.
+  - Migration 06 is right not to catch this: the skipped row was never planned, and all its hashes had been searched.
+- **B (lower impact).** The open-notice list paged by offset over a changing filter. A notice closing between pages hid an open one from that read.
+
+### 2.2 The fix
+
+- **`shared/keysetFilter.js`:**
+  - `keysetAfter(columns, row)` is the PostgREST logic tree `(a > x) OR (a = x AND b > y) OR …`. Every value is double-quoted, with `"` and `\` backslash-escaped. Production already sends quoted logic trees (`heldMediaService.js:174`).
+  - `readAllAfter(build, columns, …)` reads every row strictly after the last tuple it saw. It advances by the rows each answer carried and stops only at an empty page. At `max` rows a one-row probe decides `limited`.
+- **A:** references are read by a keyset on their primary key `(bucket, object_key, source_table, source_id)`. A reference that is deleted or deactivated behind the cursor (`sync_media_reference_v1`) can't move another past a boundary. The offset reader `paged()` and the two-pass `stable()` are removed: **no offset read is left in the copy finder.**
+- **B:** the notice list is read by a keyset on the immutable `(due_at, reference)` pair; `due_at` is fixed by the database trigger and `reference` is unique. The open list stays complete (no limit). The all-notices view stops at 1,000 and says `truncated`, as accepted.
+- **What a keyset can't promise:**
+  - **A row that enters the set behind the cursor during one read** (a new copy uploaded while a removal run is reading) isn't seen by that read. That is the same for any read that isn't a snapshot, and it isn't an offset shift.
+  - **A copy uploaded after a notice has closed** is outside every run. Its upload passes L1 at admission as usual.
+- **Unchanged:** the single-column readers (`keyed`: stages, registry, subject state, Hub attachments), the outstanding-work and hash keysets, migration 06 and the contracts. No phone or client contract change.
+
+### 2.3 Proof
+
+| Check | Result |
+|---|---|
+| D `takedownRequests.pgproof` (postgres:17) | **16/16** (`evidence/r3-1405/takedownRequests-pgproof.json`). Two new real-SQL schedules:<br>- **A:** the REAL `findIdenticalCopies` through `pgRestSubset` as `service_role`, on five objects with one hash and 501 references. Post 1000's five references are deleted by the database **between the first and second reference SELECT**. Post 9999 is found (101 copies, `scanLimited: false`). The REAL `plan_takedown_removal_v1` and `record_takedown_removal_v1` then close the notice with `post:9999` settled `removed`.<br>- **B:** three open notices share one deadline. With a 1-row cap, the first is closed (`invalid`) between pages, and the REAL list still answers all three.<br>The proof now reads `timestamptz` as PostgREST answers it (ISO text with microseconds). |
+| I `takedownCopyRemoval` | **24/24**:<br>- the iMac's default-boundary schedule, corrected: post 9999 is found, removed, and only then complete;<br>- the iMac's 1-row-cap two-reference schedule, corrected;<br>- my earlier two-pass test, rewritten: a mid-read deletion now hides nothing and the scan is complete. |
+| I `takedownRequests` (route) | **19/19**: the iMac's open-list schedule (equal deadlines, a 1-row cap, the first closed mid-read) lists all three. |
+| I `keysetFilter` (new) | **3/3**:<br>- the tuple shape;<br>- quoting of `, . : ( ) " \`;<br>- predicates on keys holding reserved characters (cursor values included) select exactly the rows after the cursor;<br>- `readAllAfter` through a 1-row cap while earlier rows leave, and `limited` only past `max`. |
+| **iMac #1405 fixtures, run unchanged** (`evidence/r3-1405/imac-1405-fixtures.txt`) | All four REPRO assertions now FAIL, meaning the defects no longer reproduce:<br>- **both reference reproductions:** the omitted copy is listed;<br>- **the default-boundary reproduction:** it stops at its first assertion, because the keyset needs a third read to reach post 9999; the corrected version above asserts the full outcome;<br>- **the open-list reproduction:** all three are listed.<br>The iMac's SQL reproductions feed a captured record into migration 06. They show the database can't see a skipped reference; that is why the fix is at the reader, and the real-SQL schedule A above replaces them. |
+| Whole vitest | **243 files, 3587/3587** |
+| node:test `test:push` (uses `memoryTables`) | **176/176** |
+
+**Test doubles:**
+- `memoryTables` and the route test's fake now evaluate quoted logic-tree values, as PostgREST reads them.
+- `pgRestSubset` gains `or()`, a real translation to SQL with bound parameters, so the keyset predicate runs on PostgreSQL in the proof.
+
+### 2.4 Release entries
+
+- **No migration changed:** 06 stays `daa0e427…`.
+- **No bound file changed.** Android's latest cumulative request (`15b80762`, the same 8 hashes) is already folded; 349/349 combined, `activationAllowed=false`.
+- **Published as server-work** (coordinator). The next server-source carries this fix with CS-1 as one delta for the iMac.

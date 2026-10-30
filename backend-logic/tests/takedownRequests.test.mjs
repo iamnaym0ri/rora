@@ -30,6 +30,7 @@ const h = vi.hoisted(() => {
     select(_c, opts = {}) { if (this.op === "select") { this.head = Boolean(opts.head); this.count = opts.count === "exact"; } return this; }
     eq(c, v) { this.filters.push((r) => String(r[c]) === String(v)); return this; }
     gt(c, v) { this.filters.push((r) => r[c] > v); return this; }
+    or(expression) { const test = h.logicTree(expression); this.filters.push(test); return this; }
     in(c, vs) { this.filters.push((r) => vs.map(String).includes(String(r[c]))); return this; }
     order(c, { ascending = true } = {}) { this.orders.push([c, ascending]); return this; }
     limit() { return this; }
@@ -95,8 +96,10 @@ const h = vi.hoisted(() => {
     return [{ outcome: "open", run_number: run, status: n.status, decided_at: null, named_outstanding: named, copies_outstanding: copies }];
   };
   const rpcs = { plan_takedown_removal_v1: planRun, record_takedown_removal_v1: recordRun };
+  // #1405: the keyset readers send PostgREST logic trees; the memory double's parser evaluates them.
+  const logic = { tree: null };
   const supabase = { from: (table) => new Q(table), rpc: async (name, args) => ({ data: rpcs[name] ? rpcs[name](args) : null, error: null }) };
-  return { state, supabase };
+  return { state, supabase, logic, logicTree: (e) => logic.tree(e) };
 });
 
 vi.mock("../shared/db.js", () => ({ supabase: h.supabase }));
@@ -126,6 +129,7 @@ vi.mock("../moderationArch/moderation/repository.js", async (importOriginal) => 
   ...(await importOriginal()), getSubjectState: vi.fn(async (type, id) => h.state.subjects[`${type}:${id}`] ?? null),
 }));
 
+h.logic.tree = (await import("./helpers/memoryTables.mjs")).logicTree;
 process.env.RORA_TAKEDOWN_ALERT_EMAIL = "alerts@example.test";
 const { default: mainRouter } = await import("../roraArch/mainController.js");
 const { default: privilegeRouter } = await import("../moderationArch/privilege/privilegeRouter.js");
@@ -377,6 +381,20 @@ describe("portal", () => {
     expect([all.truncated, all.requests.length]).toEqual([true, 1000]);
     h.state.rows = h.state.rows.slice(0, 1000);
     expect((await portal("get", "/takedown-requests?status=all")).body.truncated).toBe(false);
+  });
+
+  test("#1405 B: a notice that closes between pages moves no open notice past the boundary (keyset on due_at, reference; the iMac's three-notice schedule, 1-row cap, equal deadlines)", async () => {
+    const { listTakedownRequests } = await import("../roraArch/services/takedownRequestService.js");
+    const refs = ["TD-ABCDEFGH23", "TD-ABCDEFGH24", "TD-ABCDEFGH25"];
+    h.state.rows = refs.map((reference) => ({ id: `id-${reference}`, reference, status: "received", requester_role: "depicted_person", received_at: "2026-10-30T12:00:00Z",
+      due_at: "2026-11-01T12:00:00Z", alerted_at: null, decided_at: null, content_locations: ["x"] }));
+    h.state.maxRows = 1;
+    let reads = 0;
+    const db = { from: (t) => { if (t === "takedown_requests" && ++reads === 2) h.state.rows[0].status = "invalid"; return h.supabase.from(t); } };
+    const out = await listTakedownRequests({ db });
+    expect(out.truncated).toBe(false);
+    expect(out.requests.map((r) => r.reference)).toEqual(refs); // A was read before it closed; B and C both follow it
+    expect(h.state.rows[1].status).toBe("received");
   });
 
   test("#1392 R3: a decision reads every stored hash through a row cap smaller than the page, so the run searched them all and the database lets it close", async () => {
