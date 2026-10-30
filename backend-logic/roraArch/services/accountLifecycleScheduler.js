@@ -31,6 +31,10 @@ export function essentialJobs(sweep=runDeletionSweep) {
   // told), failed notices are re-sent, decision records past a year are deleted.
   // No counts out.
   {name:'held_texts',run:async()=>{const {runHeldTextMaintenance}=await import('../../moderationArch/textSafety/heldTextService.js');return runHeldTextMaintenance();}},
+  // PS-AGE-API-904: parent-link invitations past 7 days expire; a link whose teen is
+  // no longer a known minor, or whose parent is no longer an adult account in good
+  // standing, ends (both told). No counts out.
+  {name:'parent_links',run:async()=>{const {runParentLinkMaintenance}=await import('./parentLinkService.js');return runParentLinkMaintenance();}},
   {name:'known_content_recovery',run:async()=>{const {recoverKnownContentMatches}=await import('../../mediaArch/knownContent/matchHandling.js');await recoverKnownContentMatches();return {};}}];
 }
 // Operational readiness is exercised by authenticated RPCs, durable leases and

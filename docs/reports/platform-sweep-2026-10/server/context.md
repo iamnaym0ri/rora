@@ -5,14 +5,15 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-address-review` (exec `server-mvuepfdd-ptxxv`, owner retry a3; input iMac #1301 on `de0dae8a`). Published **server-source** (this commit; `phase3-round2.md` §32): PS-SAFE-API-011 R2 terminal outcomes and the R2/R3 committed projection, held-text contract `.6`.
-  - **Migration 11's write fence:** `held_text_decision_fence` (BEFORE UPDATE on `held_texts`) and `held_text_receipt_fence` (BEFORE INSERT on the three receipt tables), one advisory lock per operation (`held-op:<user>:<scope>:<id>`). A commit before or during a decision → `released`/`operation_committed` (no notice). Decided as not written → later writes refused `RMS11`.
-  - First release reads tombstone and receipt before any dispatch. Refusal, expiry and cancellation act on the UPDATE's returned row (no pre-read). Reliable-layer tombstones are written only by the sender's cancel now.
-  - Supersession = `released`/`operation_committed`; `committed` true/false/null on every projection.
-  - Migration 11 sha `34adac57…`, rollback `ae34d544…`. Prerequisite: the 3 receipt tables + tombstones (live read OK: `evidence/catalog/r2-1301-fence-prereq.mjs`).
-  - **Cycle cap:** that was `server-address-review` cycle 10 of 12 in r2. If the cap is reached, handle further iMac changes-required inside `server-fix-continue` (fix, publish server-work, then the corrected server-source as the last step; coordinator #213).
-  - **Next (Round 2):** the 904 contract shape (owner option A: mutual-consent parent link, coordinator #214), then 400 wiring, 025 (`check_go`), 034, 048, 055/021, 036. KEEP MOVING: a `server-fix-continue` turn ends with `server-work`.
-  - **Earlier:** #1297 `de0dae8a` (§31), #1288 `f8835044` (§30), #1283 `cdfc2419` (§29), #1279 `91676c46` (§28).
+- **Current task:** `server-owner-input` (exec `server-mvv5b7ks-9oh4x`, owner #1316). Published **server-work** (this commit; `phase3-round2.md` §33): PS-AGE-API-904 part 1.
+  - Contract `contracts/parent-link-contract.json` (`parent-link-2026-10-30.1`). All parts' shapes are fixed. Built: the link lifecycle. Contract-only: controls, time use, data.
+  - Migration 12 (`parent_links`, `parent_link_events`, `parent_link_apply_v1`; sha `1ebb52d7…`, rollback `87884055…`; SENSITIVE). Invitation window exactly 168 h.
+  - Service `roraArch/services/parentLinkService.js`, 8 routes, job `essential.parent_links`.
+  - **iMac #1311 passed `eeb15315`:** the 011 held-text line is passed on source (fixed-unverified).
+  - **Coordinator rule:** ONE post per turn; end each turn with `server-work`. Publish server-source once, when the Round 2 server scope is complete.
+  - **Next:** 904 part 2 (controls + settings enforcement; migration 13 usage + heartbeat + 423; data review/download/delete), then 400 wiring, 025 (proxy-addr first, `check_go`), 034, 048, 055/021, 036, and the 7 inherited + flaky tests fixed or retired (#217).
+  - **Owner question open:** may a verified parent loosen a 16-17 protection (contract default: no)?
+  - **Earlier:** #1309 `eeb15315` (§32), #1297 `de0dae8a` (§31).
 - **Release 1:** applied by the owner-granted direct session (receipt `ddc9724c` on `server/platform-sweep-r`) and deploy-verified by this role. The original plan was `release-proposal-1.md` §3 on R `662e3cf2`. `rel.mjs` copies are under `~/rora-r2a-release/tools/`; verify the sha256 `7ac58dbf…` first.
 - **Last handoffs (revision 1):** #1100 `server-source` L1 `656d99b1` (iMac pass #1103); #1107 blocked (portal-dist gate); #1136 `server-findings` `240c52d2` (iMac crosscheck pass #1138).
 - **Revision 2:** #1151 `server-source` (`656d99b1`, Round 1).
@@ -44,7 +45,7 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
    - **012:** copy removal by media hash needs a hash column on `owned_media_objects` (set at admission) and a backfill (owner grant). Design read in §7.3. Then the scheduled re-send of a failed alert.
    - **Next:** §9.3 part 2b (make the `restricted` state bind in the product: refused/revoked accounts held like an under-16 birthday; the store revocation endpoints, console facts UNKNOWN, O-15), then the rest of §4/§5 (the 031 age-signal contract and the 903 quiet-hours/timezone contract FIRST: the iMac and android are waiting), 057, grants 004/016/017, 015/025/032/045/054/022/023, 034, 048, 055/021 with `rel.mjs` (O-3), 036.
    - **Each `server-source`:** fold in android's latest `binding-request.json` (LEGAL BINDINGS directive) and name the android commit applied.
-3. **Release 2 needs:** migration 11 (sha `34adac57…`, rollback `ae34d544…`, SENSITIVE incl. the receipt-table triggers; prerequisites: `held_texts` absent, the 3 receipt tables + `client_operation_tombstones` present, no `held_text_receipt_fence` trigger; apply BEFORE the backend deploy), migrations 05, 06, 07 (amended again, sha `7088adc0…`), 08 and 09 (amended, sha `7a31cf6a…`) (SENSITIVE; entries in `phase3-round2.md` §1.4, §4.3, §12, §16.6; apply 07, 08 and 09 before the backend deploy; the code tolerates 07/08 absent, and without 09 a store hold answers 503), the `priv-portal-dist` rebuild (the deletion, takedown and store-revocation screens, plus the reveal scope), and the optional `RORA_TAKEDOWN_ALERT_EMAIL`.
+3. **Release 2 needs:** migration 12 (parent links, sha `1ebb52d7…`, rollback `87884055…`, SENSITIVE; apply before the backend), migration 11 (sha `34adac57…`, rollback `ae34d544…`, SENSITIVE incl. the receipt-table triggers; prerequisites: `held_texts` absent, the 3 receipt tables + `client_operation_tombstones` present, no `held_text_receipt_fence` trigger; apply BEFORE the backend deploy), migrations 05, 06, 07 (amended again, sha `7088adc0…`), 08 and 09 (amended, sha `7a31cf6a…`) (SENSITIVE; entries in `phase3-round2.md` §1.4, §4.3, §12, §16.6; apply 07, 08 and 09 before the backend deploy; the code tolerates 07/08 absent, and without 09 a store hold answers 503), the `priv-portal-dist` rebuild (the deletion, takedown and store-revocation screens, plus the reveal scope), and the optional `RORA_TAKEDOWN_ALERT_EMAIL`.
 
 ## 3. Open items and register IDs (`findings.json`)
 
@@ -129,6 +130,12 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 - **Each login is audited and counts toward the 5-per-15-minute lockout:** don't loop it.
 
 ## 5. What not to redo
+
+- **§33 (30 Oct):** done.
+  - Tests: `parentLinks.pgproof` 18/18 (the real service and the real `readEffectiveAgeStatus` on birthdays + `account_age_signals`), `parentLinkRoutes` 4/4.
+  - `pgRestSubset` has no `or()` (deliberately), so the service avoids `.or` (two `.in()` filters, or reads then filters in JS). `ilike` was added to the subset.
+  - A session-zone calendar interval moves with DST: use hours (`168 hours`) for fixed windows.
+  - The `signupRegions.json` arrays are compact one-liners: edit it textually, never `json.dump`.
 
 - **§32 (30 Oct):** done.
   - Tests: `heldTextReconcile` 40/40 (negative control on `de0dae8a`: 10 fail), `heldTexts.pgproof` 20/20 (negative control: 5 fail). Whole suite 3441, the same 7 inherited failures.

@@ -90,6 +90,8 @@ export function createPgRestSubset(client, { log = [] } = {}) {
       gt(col, value) { where.push(`${filterColumn(col)} > ${p(value)}`); return q; },
       lte(col, value) { where.push(`${filterColumn(col)} <= ${p(value)}`); return q; },
       lt(col, value) { where.push(`${filterColumn(col)} < ${p(value)}`); return q; },
+      // PostgREST ilike: PostgreSQL ILIKE with its default escape (a backslash makes the next character literal).
+      ilike(col, pattern) { where.push(`${filterColumn(col)} ILIKE ${p(String(pattern))}`); return q; },
       in(col, values) { where.push(`${ident(col)}::text = ANY(${p(values.map(String))}::text[])`); return q; },
       is(col, value) {
         if (value !== null) throw new Error("pgRestSubset: is() supports null only");
