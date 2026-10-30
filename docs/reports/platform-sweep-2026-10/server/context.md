@@ -5,10 +5,13 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 2** (batch brief Part 4: the owner's triage decisions of 29 Oct override Parts 1-3). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-fix-continue` retry (exec `server-mvv9mnuv-j69pt` a3). This turn built **PS-SAFE-API-012 copy removal** (`phase3-round2.md` §44) and published, in order:
-  1. `server-work`;
-  2. **the ONE Round 2 server-source**: the same commit, a delta from the iMac's last pass `eeb15315` (#1311), covering §33-§44.
-  - **ALL AGENTS GET FRESH SESSIONS after this.** Start from this file.
+- **Current task:** `server-fix-continue` (exec `server-mvvgpy7v-6acbf`). This turn fixed 904 contract truth (`phase3-round2.md` §45; android #1366): every parent-link answer carries version `.3`, and `operation.result` is the original answer body. Published as **server-work**.
+  - **This came AFTER the Round 2 server-source `ef6d8c8a` (#1369),** which the iMac is reviewing (#1370).
+  - **Next:** fold this small additive delta into the next server-source:
+    - **if the iMac answers `changes-required` on `ef6d8c8a`:** in the address-review turn, with the fixes;
+    - **if it passes:** as a follow-up server-source, as the coordinator decides.
+  - **Earlier this round:** #1368 `server-work` and #1369 the Round 2 server-source, both `ef6d8c8a` (012 copy removal, §44, bindings at android `dcef3550`).
+  - **ALL AGENTS GET FRESH SESSIONS after the Round 2 server-source.** Start from this file.
   - **Round 2 server scope is COMPLETE on source.** What remains is grant-time or owner work (§2 below) and review answers.
 - **What happens next:**
   - **`server-address-review`, if the iMac answers `changes-required`:** fix only those findings; publish a new server-source. If the cycle cap is reached, use `server-fix-continue`: `server-work`, then the corrected source as the final step.

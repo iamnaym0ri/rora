@@ -2430,3 +2430,25 @@ The dist is rebuilt under `check_go admin-portal-build` (`index-DN5D5aj_.js`).
   - The six were already applied; the two new ones are folded here.
 - **Server refreshes:** `privilegeRouter.js`.
 - **Combined view** (android `dcef3550` client plus this server tree): **349/349**. `activationAllowed=false`.
+
+## 45. PS-AGE-API-904 contract truth (android #1366, coordinator directive): the parent-link version and the operation result
+
+**State:** fixed on source, **after** the Round 2 server-source `ef6d8c8a` (#1369) was published. This is a small additive delta for the iMac's review and android's incorporation. **MAIN UI TOUCHED: none.**
+
+**What was wrong** (android's report at `c6ec95a5`, confirmed in code):
+1. `PARENT_LINK_VERSION` was still `parent-link-2026-10-30.1`, and the contract's own `GET /parent-link` example said `.1`, while the published contract is `.3`.
+2. `GET /parent-link/operations/:id` returned `operation.result` as the item fields only. The contract says `result` is "the original answer body", and a same-key retry answers `{ ok: true, operationId, …item }`. **The code was wrong.**
+
+**What changed:**
+- `PARENT_LINK_VERSION = "parent-link-2026-10-30.3"`, equal to the contract's `version`.
+- **Every** parent-link answer now carries `version`: success and refusal alike, through the shared `handler`/`send`, the data download and `/usage/heartbeat`. It is additive: no other field changes.
+- `operation.result` is now exactly the body a same-key retry answers: `{ ok: true, operationId, …item }`. Also additive: `ok` and `operationId` were added inside `result`; the item fields are unchanged.
+- **The contract** (`contracts/parent-link-contract.json`, still `.3`): the overview example says `.3`; a new `envelope` entry states the version rule and records this clarification; `operations.lostAnswer` and the operation endpoint describe the result exactly.
+
+**For android:** clients that ignored those fields need no change. `version` is now present on every answer, and `operation.result` gains `ok` and `operationId`.
+
+**Proof:**
+- `tests/parentLinkRoutes.test.mjs` (with `parentLockSettings`) **14/14**: the version equals the contract's, and refusals (400, 503) and a success answer carry it.
+- `node tests/parentLinks.pgproof.mjs` **18/18**: `readOperation(...).result` deep-equals the same-key retry body.
+- `node tests/parentControls.pgproof.mjs` **15/15**.
+- Neither changed service file is legally bound.

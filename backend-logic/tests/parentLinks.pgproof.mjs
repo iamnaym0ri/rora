@@ -109,6 +109,9 @@ try {
     assert.equal((await admin.query(`SELECT count(*)::int n FROM parent_links WHERE teen_user_id = 1`)).rows[0].n, 1);
     const read = await svc.readOperation({ userId: 1, operationId: invKey }, { db });
     assert.deepEqual([read.kind, read.status, read.result.invitation.invitationId], ["invite", 201, inv1.invitationId]);
+    // #1366: result is the original answer body, exactly as the same-key retry answers it.
+    assert.deepEqual(read.result, again.body);
+    assert.deepEqual([read.result.ok, read.result.operationId], [true, invKey]);
     assert.equal(await svc.readOperation({ userId: 2, operationId: invKey }, { db }), null, "another account never reads it");
     assert.equal(await svc.readOperation({ userId: 1, operationId: op() }, { db }), null);
   });

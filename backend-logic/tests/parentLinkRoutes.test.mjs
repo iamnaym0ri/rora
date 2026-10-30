@@ -55,6 +55,8 @@ describe("handler mapping", () => {
       const r = res();
       await h(req({ params: { invitationId: "11111111-2222-4333-8444-555555555555", linkId: "11111111-2222-4333-8444-555555555555" } }), r);
       expect([r.statusCode, r.body.code]).toEqual([400, "operation_id_required"]);
+      // #1366: every answer, refusals included, names the published contract version.
+      expect(r.body.version).toBe("parent-link-2026-10-30.3");
     }
     expect(mocks.reads).toBe(0);
   });
@@ -63,6 +65,7 @@ describe("handler mapping", () => {
     const r = res();
     await svc.operationHandler(req({ params: { operationId: "11111111-2222-4333-8444-555555555555" } }), r);
     expect([r.statusCode, r.body.code, r.headers["Retry-After"]]).toEqual([503, "parent_link_unavailable", "3"]);
+    expect(r.body.version).toBe("parent-link-2026-10-30.3");
     mocks.fail = false;
   });
   test("an unknown operation is 404 parent_link_operation_not_found (nothing was changed by it); a malformed id is 400", async () => {
@@ -72,5 +75,17 @@ describe("handler mapping", () => {
     const bad = res();
     await svc.operationHandler(req({ params: { operationId: "nope" } }), bad);
     expect([bad.statusCode, bad.body.code]).toEqual([400, "invalid_parent_link_request"]);
+  });
+});
+
+describe("the contract version (#1366)", () => {
+  test("the service's version equals the published contract's, and a success answer carries it", async () => {
+    const fs = await import("node:fs");
+    const contract = JSON.parse(fs.readFileSync(new URL("../../docs/reports/platform-sweep-2026-10/server/contracts/parent-link-contract.json", import.meta.url), "utf8"));
+    expect(svc.PARENT_LINK_VERSION).toBe(contract.version);
+    expect(contract.endpoints["GET /rora/main/parent-link"]["200"].version).toBe(contract.version);
+    const r = res();
+    await svc.handler(async () => ({ status: 201, body: { ok: true, operationId: "x", invitation: {} } }), "t")(req(), r);
+    expect(r.body).toEqual({ ok: true, operationId: "x", invitation: {}, version: contract.version });
   });
 });

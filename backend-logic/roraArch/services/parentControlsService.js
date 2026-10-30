@@ -355,7 +355,8 @@ export async function dataDownloadHandler(req, res) {
     const body = await reviewData({ userId: req.user?.id, linkId: req.params.linkId }, { kind: "data_downloaded" });
     res.set("Content-Disposition", `attachment; filename="rora-teen-data-${body.generatedAt.slice(0, 10)}.json"`);
     res.set("Cache-Control", "no-store");
-    return res.status(200).json(body);
+    const { PARENT_LINK_VERSION } = await import("./parentLinkService.js");
+    return res.status(200).json({ ...body, version: PARENT_LINK_VERSION });
   } catch (err) {
     const { send } = await import("./parentLinkService.js");
     return send(res, err, "parentControls.download");

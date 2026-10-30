@@ -19,7 +19,9 @@ import { readEffectiveAgeStatus } from "./accountAgeSignalService.js";
 import { AGE_BANDS } from "../contracts/storeAgeSignal.js";
 import { signupRegions, visitorUsState } from "../contracts/signupRegions.js";
 
-export const PARENT_LINK_VERSION = "parent-link-2026-10-30.1";
+// The published contract version (contracts/parent-link-contract.json). Every
+// parent-link response carries it, success or refusal (android #1366).
+export const PARENT_LINK_VERSION = "parent-link-2026-10-30.3";
 export const MAX_ACTIVE_LINKS_PER_PARENT = 5;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const USERNAME = /^[^\s]{1,40}$/;
@@ -157,8 +159,10 @@ export async function readOperation({ userId, operationId }, { db = supabase } =
   if (error) throw unavailable(error);
   const row = oneRow(data);
   if (!row) return null;
+  // `result` is the original answer body, exactly as a same-key retry answers it
+  // (recorded(): ok, operationId and the item), as the contract says (#1366).
   return { operationId: row.operation_id, kind: OPERATION_KIND[row.kind] || row.kind, status: row.answer_status,
-    result: await answerBody(db, row.answer, userId), at: row.created_at };
+    result: { ok: true, operationId: row.operation_id, ...(await answerBody(db, row.answer, userId)) }, at: row.created_at };
 }
 const OPERATION_KIND = { invited: "invite", cancelled: "cancel", accepted: "accept", declined: "decline", ended: "end" };
 
@@ -389,15 +393,19 @@ export async function runParentLinkMaintenance({ batch = 200 } = {}, { db = supa
 export function send(res, err, context) {
   if (err?.status && err.status < 500) {
     const { status, code, message, cause: _c, stack: _s, ...extra } = err;
-    return res.status(status).json({ ok: false, code, ...(message && message !== code ? { message } : {}), ...extra });
+    return res.status(status).json({ ok: false, code, ...(message && message !== code ? { message } : {}), ...extra, version: PARENT_LINK_VERSION });
   }
   logger.error({ code: err?.code, context }, "Parent link unavailable");
   res.set("Retry-After", "3");
-  return res.status(503).json({ ok: false, code: "parent_link_unavailable" });
+  return res.status(503).json({ ok: false, code: "parent_link_unavailable", version: PARENT_LINK_VERSION });
 }
 export const handler = (fn, context) => async (req, res) => {
-  try { const out = await fn(req); return res.status(out.status || 200).json(out.body ?? out); }
-  catch (err) { return send(res, err, context); }
+  try {
+    const out = await fn(req);
+    const body = out.body ?? out;
+    // The envelope names the contract version on every answer (#1366).
+    return res.status(out.status || 200).json(body && typeof body === "object" && !Array.isArray(body) ? { ...body, version: PARENT_LINK_VERSION } : body);
+  } catch (err) { return send(res, err, context); }
 };
 export const readHandler = handler(async (req) => ({ status: 200, body: await readParentLink(req) }), "parentLink.read");
 export const inviteHandler = handler((req) => invite(req), "parentLink.invite");

@@ -1,6 +1,10 @@
 {
   "contract": "PS-AGE-API-904 Texas SCOPE Act (Tex. Bus. & Com. Code ch. 509) verified-parent tools: the mutual-consent parent link (owner option A, 30 Oct 2026, directive #214). Answers android's parent-link-contract-request.json at ee970269 (#1314). Server: phase3-round2.md section 33.",
   "version": "parent-link-2026-10-30.3",
+  "envelope": {
+    "version": "every /rora/main/parent-link/** and /rora/main/usage/heartbeat answer, success or refusal, carries `version`: the contract version (parent-link-2026-10-30.3). Additive: no other field changes.",
+    "clarified": "30 Oct (android #1366): the service answered version .1 on GET /parent-link and omitted ok/operationId inside operation.result; both now match this contract. Clients that ignored those fields need no change."
+  },
   "status": "IMPLEMENTED on source (server-work, phase3-round2.md sections 33-34): every part. Built against fixtures and disposable databases only; no real minor accounts. Not reviewed or live yet.",
   "implemented": {
     "link lifecycle (eligibility, invite, cancel, accept, decline, end, read, operation lookup, notices, migration 12)": "source + fixture + disposable DB (server-work 7b988a02)",
@@ -93,7 +97,7 @@
     "GET /rora/main/parent-link": {
       "200": {
         "ok": true,
-        "version": "parent-link-2026-10-30.1",
+        "version": "parent-link-2026-10-30.3",
         "asTeen": {
           "eligibility": {
             "canInvite": "boolean",
@@ -193,7 +197,7 @@
           "operationId": "<uuid>",
           "kind": "invite | cancel | accept | decline | end | controls | data_delete",
           "status": "the HTTP status of the original answer",
-          "result": "the original answer body",
+          "result": "the original answer body, exactly as a same-key retry answers it: { ok: true, operationId, ...the item (invitation | link | controls) }. The envelope's `version` is not repeated inside result.",
           "at": "<iso>"
         }
       },
@@ -264,7 +268,7 @@
   "operations": {
     "identity": "every write carries Idempotency-Key (a UUID). The server records (account, operation id) with the request's keyed fingerprint and the answer, in the SAME transaction as the change (parent_link_apply_v1).",
     "retry": "the same key and the same body answer the recorded result (never a second change); the same key with a different body is 409 idempotency_conflict.",
-    "lostAnswer": "GET /rora/main/parent-link/operations/:operationId first. 404 = no change was made by that operation id; then read GET /rora/main/parent-link and decide. Never resend blindly.",
+    "lostAnswer": "GET /rora/main/parent-link/operations/:operationId first. 200 = the operation completed; operation.result is the original answer body ({ ok: true, operationId, ...item }), the same body a same-key retry answers. 404 = no change was made by that operation id; then read GET /rora/main/parent-link and decide. Never resend blindly.",
     "conflicts": "a write against a stale state answers 409 with the current item (invitation_unavailable, parent_link_not_active) so the client can redraw."
   },
   "notices": {
