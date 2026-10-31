@@ -1,6 +1,6 @@
 {
-  "base": "cfd1187b89657c12d0d24b5dc2cb495dd86126c6",
-  "mergedServer": "60d18b34569083fc627427fb400fc525fd3326e5",
+  "base": "268a7e428c97dca958a811849411cc64bffabbfa",
+  "mergedServer": "7bff04a5208d3b596a9767588555051c91cccf03",
   "activationAllowed": false,
   "files": {
     "rora-frontend/src/Auth.jsx": {
@@ -28,7 +28,7 @@
       "required": "1106d845e269db4d59822bea4baf2e3ca64949b1c1f9ba50a029a02d8a4a531d"
     },
     "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx": {
-      "current": "76faafc442f582d8e36c84f9fa2a6774799ec8ea14e07cae2f9c300b0a2582a1",
+      "current": "082cdc32eaad344f2ae85acde268f00338f973291b89eb50f0b7e247cdd76058",
       "required": "082cdc32eaad344f2ae85acde268f00338f973291b89eb50f0b7e247cdd76058"
     },
     "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx": {
@@ -60,11 +60,11 @@
       "required": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4"
     }
   },
-  "instruction": "FINAL cumulative request. BOUND FILES FINAL: yes. Server folds the one outstanding source binding once, preserves activationAllowed=false and publishes the exact binding source. Android incorporates only that narrow correction, runs the guarded ordinary build on the exact lockfile, then publishes the full client-source delta from 3eef61b3. No new room/release-receipt contracts for release 2.",
-  "candidate": "All release-2 CS client consumers complete on source/fixtures, including native room Remove-only fallback and preservation of released Hub replacements without canonical receipts. No intermediate refresh or client review.",
+  "instruction": "Fulfilled by server-source7bff04a5 and incorporated as1539c867. No refresh requested. Preserve activationAllowed=false. Ordinary exact-lock build passed; complete client-source delta from3eef61b3 is ready for server client-contract and iMac client-parity review.",
+  "candidate": "Complete revision3 client-source: R3C through59b410e4, CS clients including coordinator release2 room/Hub fallbacks,719, global and Verse-local grooming.",
   "reviewBase": "3eef61b3212a2a24bbebf739abd1d13b20a643ce",
   "boundFilesFinal": true,
-  "status": "348/349 bindings match. Sole prior AestheticPhonePostFocus mismatch; no new bound-file edit. Cumulative request 14. BOUND FILES FINAL: yes.",
+  "status": "349/349 bindings match;14/14 cumulative requested files current=required. BOUND FILES FINAL: yes. No new bound edit this turn.",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
