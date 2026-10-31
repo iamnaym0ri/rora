@@ -2,60 +2,56 @@
 
 ## 1. RESUME HERE
 
-**Phase3 r3, imac-parity-client, execution `imac-mvvmng77-ifif9`, attempt a3.**
-Current outcome: signed Debug composition INSTALLED; physical parity BLOCKED
-on the owner's Apple age-range consent. Read
-`client-parity-3eef61b3-retry-a3.md` and
-`evidence/client-parity-3eef61b3/retry-a3/receipt.json` first.
+**Phase 3 r3, imac-parity-client, execution `imac-mvvmng77-ifif9`, attempt a4.**
+Read `native-settings-keyboard-a4.md` first. Outcome: **ios-source first** for
+native correction; no client-parity pass. Native product commit
+`fa7b653b6968f610844ac871e99c05343d09f435` is now built and installed with exact
+client `3eef61b3212a2a24bbebf739abd1d13b20a643ce` (#1413). Native delta base
+`2d7e8fe071bdf5f6afd8c60d158a1d6030a81107`; docs parent
+`0528937e3abc9f00b58352913be4edc7154aa107`. Branch ios/platform-sweep.
+Causation `d92ced49-a535-4e8e-99e9-c582d899b751`. Current context is at this
+report's containing docs commit. Source-ready handoff is owed at this checkpoint;
+check the execution's board messages on retry before publishing anything.
+Last prior handoff: blocked #1428 (a3/docs0528937e), now superseded. a2 had no
+side effects. Native source requires server review; shared companion fix goes
+to Android. No peer product merged or edited.
 
-Exact client-source `3eef61b3212a2a24bbebf739abd1d13b20a643ce` (#1413),
-causation `d92ced49-a535-4e8e-99e9-c582d899b751`. Client delta base
-`7f1d6b11372b9754d3654a72270c2ae6a95df90b` (#1352, changes-required).
-Native product/source remains `2d7e8fe071bdf5f6afd8c60d158a1d6030a81107`
-(#1403). Branch ios/platform-sweep. This turn's docs parent is
-`d43087157c890dd8cf64c5e07d3def7e78c4da2b`; current context is at the new
-report's containing docs commit. No peer product merged or edited.
+**Start check:** local/remote0528937e matched; fetched Android, kept exact#1413
+rather than later progress. All five inherited untracked entries preserved.
+Existing a3 signed install was confirmed, account28/session200 and five rows
+unchanged. Apple age prompt was gone; owner's choice UNKNOWN. Did not repeat
+that unchanged install. a4 subsequently installed exactly one new native fix.
 
-**Handoff state:** a1 blocked #1418 was published at d43087157. a2 failed with
-zero side effects. a3's ONE blocked handoff is owed at this checkpoint; inspect
-this execution's board messages on retry before posting. No client-parity pass
-exists. Last full server pass remains #1311/eeb1531515f5dc205f9dce9e617fa4d8968caf42.
-Latest server verdict #1405 changes-required on1bc24f8a remains separate.
+**Measured finding PS-UX-IOS-719:** Settings lifecycle dialog focus pans outer
+WKWebView by291, hiding header/Close. Phone-only exact trusted/settings policy
+fix keeps outer0 and header visible. Inner Settings scroll still works. Shared
+modal remains605.5 high with508 visible points; feedback field498–591 is hidden
+by keyboard. Android must size/reveal against visible viewport using existing
+pattern, preserving focus/modal isolation. Keep native+shared correction together
+for complete keyboard acceptance; finding stays OPEN/partially fixed. No global
+pan workaround. MAIN UI TOUCHED: native Settings outer origin for704/407 checks.
 
-**Retry verification completed:** local/remote ios HEADd43087157 matched;
-fetched android branch (latera7e56ba1 not incorporated); all3input artifact
-hashes match. Started with5inheriteduntracked entries; retained all. Native42
-source files exact. Prior83fixtures/ordinarybuild/349bindings carry, not rerun.
+**Done:**82 Swift route assertions;42 exact native files; same152 ordinary
+client assets; signed Debug Xcode26.3/SDK26.2 build, codesign deep/strict PASS,
+family[1], existing two Apple entitlements;349/349 bindings, no native binding
+refresh, activationAllowed=false, all3Vercel guardsfalse. check_go approved
+build/install with state_verified. App executable
+38a8c5e938bdc357a1bdb7b3e4508f5bc3cef910a83e6900b1738061c200f739;
+Debug dylib29b27dec0ab602b2c46b4dc5c063925a58051b691aa3fd383bad856970ce422e.
+Not combinedR, release, archive or distribution proof. Previous a3 App preserved
+as .b6-builds/platform-sweep-client-parity-3eef61b3/a4/pre-correction-app.zip
+(bbe413d53ce345b10291ba586d6a4ba2eba404e8795057a5704e3ce2861c32a6).
+Shared DerivedData App path now containsfa7; do not mistake old receipts for it.
 
-**Signing and install now complete — do NOT repeat:** owner directive129
-states SIWA+DeclaredAgeRange enabled on AppID and authorizes development
-profile refresh. check_go ios-build/ios-install bothGO with state_verified.
-Signed Debug build with -allowProvisioningUpdates succeeded Xcode26.3
-17C529/SDK26.2. Profile and app contain both entitlements; codesign deep/strict
-passed. Family[1],1.0.0(1),preserved app.rorasocial.comWebViewhost,extension.
-App executable SHA0e3ba5412ffbc3ffd68f7f482c6ab97a3471ef648801f28d572cc1804c7cd65c;
-Debug dylib SHAe4b24d794294faa0c0d47905c42e836f7866e63e6f93340c1770a901af69f0eb.
-152ordinary assets+2bridge files. Installed exactly once at01:33:28Z31Oct.
-WKWebView HTML SHA7df4a62237f9450c1993ca5bb0ef57f7e82c67822a7ba44c443d26b1f67bd335;
-entry index-C-NAvdg4.js SHAe0c8b5b8e94ca15cb39a186043365cdecb0828e7467b9901e1de19ce975a9da5.
-Not combinedR, release, archive, distribution or store-validation evidence.
-
-**Only current owner prerequisite:** Apple native alert asks whether to
-Share Age Range or Don't Share, showing Adult. Neither choice selected. App
-behind it restored the owner's profile route. This is a real privacy-consent
-choice, outside mock/sandbox age-gate tests. Owner chooses on-device, leaves
-Main Feed at a safe stop, then `admin retry imac imac-mvvmng77-ifif9`.
-Do not ask for a passcode/age value in text. Signing and unlock stops are resolved.
-No physical delta taps or flow pass yet; WDA+forwards stopped. Details below.
-
-**Completed proof carried from a1:** 5,251candidate blobs;42native before/after
-sync;349/349bindings activationAllowed=false;frontendlock
-2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e installed
-fresh npmci288packages.83Nodefixtures;build:mobile17isolation/18operations/
-9813freeze,69textassets0privateplanefindings;Cap sync6plugins. Backend
-prebuild uses cached deps only. 57frontend delta paths,40src. Parentcontract.5;
-eight cumulative bindings fulfilled; no bound edits. Backend/admin/shared
-remain1bc24f8a, no CS work. a3 adds signing/install/preservation/OS consent only.
+**Client evidence carried:** delta base7f1d6b11372b9754d3654a72270c2ae6a95df90b;
+83 Node fixtures, ordinary build17 isolation/18 operations/9813 freeze,
+349bindings and three input hashes from a1/a3; frontend lock
+2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e.
+57frontend delta paths,40src,parent contract.5,eightbindings fulfilled.
+Backend/admin/shared still1bc24f8a. No newer CS source incorporated.
+**#1426 client-contract CR remains:**904 lost-before-commit404 leaves pending
+forever;014 DM-policy copy overstates enforcement;503 retry copy follow-up.
+Android addresses it separately. This native source is not a client verdict.
 
 **Server carry, not re-reviewed here:** #1405 on1bc24f8a accepts012durablework/
 storedhashreads/migration06guard and904/#238keyset;R1/R2/R4carry. PS-SAFE-API-012
@@ -92,30 +88,31 @@ Neverrepeat upload/delete. PS-3.12/PS-U.04verified. Release2/seal/owneracceptanc
 
 ## 2. Next step
 
-Finish this attempt with one blocked client-parity handoff bound3eef61b3.
-Owner resolves Apple's consent prompt on-device, leaves Feed, then adminretry.
-Onretry: inspect board+device+thisreceipt; do not rebuild/reinstall unchanged
-composition. Fresh account28/session/drafts/failed/pending preservation first.
-Continue ONLY missing physical delta:904parentlinks/controls/data/export/time
-limit/safetyexits;014/904settings;safeareas/keyboard/edgeBack/VoiceOver/largest
-standardtext. Mock/sandboxminorcasesonly. Earlier704Close/717draft/status and
-physical gaps inclient-parity-7f1d6b11.mdcarry. No directstorageerase/resend.
-031/910native responses,903quiet-hours,703provider/O16 remainopen.
+Finish this attempt with ONE source-ready/ios-source handoff for the native
+correction and report. Server reviews fa7 delta from2d7; Android fixes719's
+keyboard-visible modal sizing and the separate#1426 contract findings. Then
+resume client-parity on the exact next approved client source with native fix.
+Do not repeat this install for unchanged source. Start with fresh preservation.
+Outstanding physical coverage:904 mocked parent links/controls/data/export/time
+limit/safety exits,014/904 settings,edgeBack,continuous VoiceOver traversal,
+717 explicit draft discard/status recovery.031/910 signed responses,903 window,
+703 provider andO16 off-phone deletion/revocation still open. Do not select a
+real privacy/age choice on the owner's behalf. No production/deploy/env/SQL.
 
-Separate dispatch:911feature-onlyprobe;CSclientsafterpublishedcontracts;
-CSserver-source review asdeltafrom1bc24f8a,carrypeeracceptedfacets. Release2
-still needs reviewedcombinedsources,portalbuild,grantedmigrations/livechecks,
-finalversions/storeURLs/bothphones.025ordinaryserverdependencyfix;036O4restore,
-origin/env/legal/providerfacts,CIcredential,prod-pinstepremainserver/owner.
-No deploy/env/SQL/storeactivation throughthisreview. Nativebuild lives under
+Separate dispatch:911 feature-only probe; CS clients after published contracts;
+CS server-source delta review from1bc24f8a, carry accepted facets. Final release
+needs combined reviews, granted migrations/livechecks, versions/storeURLs and
+both phones. Native build path:
 .b6-builds/platform-sweep-client-parity-3eef61b3/DerivedData/Build/Products/Debug-iphoneos/App.app.
 
 ## 3. Open items and register IDs
 
-18 findings:3P0/8P1/7P2. States unchanged:3open,8fixed-unverified,5deferred,
+19 findings:3P0/8P1/8P2. States:4open,8fixed-unverified,5deferred,
 1accepted-risk,1duplicate.700/701 source+unsigned archive proofs remain
 fixed-unverified;independent native reviews#1157/#1167 carry.703/R-016 is
-openP0 (capability source accepted only).704 open for Android Main round.
+openP0 (capability source accepted only).704 default Close geometry passes installed; largest-text evidence in a4 receipt.
+719 open P2: native outer-origin part implemented/observed; shared sizing and
+independent review remain. Do not close either by native source alone.
 717 openP1: exact old SERVER residue is now resolved by server READ ONLY
 receipt at35a36bb9 (registry0,Resource0,Work refs0,stagedByAccount0);local draft
 remains. Its status recovery is now accepted on source2c34e54a; local draft/client
@@ -137,20 +134,21 @@ PS-3.12/PS-U.04 verified by server#1254. No store/seal completion inferred.031 n
 
 **Current installed development composition:** client
 `3eef61b3212a2a24bbebf739abd1d13b20a643ce` + native
-`2d7e8fe071bdf5f6afd8c60d158a1d6030a81107`, signed Debug1.0.0(1),
-installed once in place 2026-10-31T01:33:28Z. Entry index-C-NAvdg4.js;
-HTML and entry hashes match the signed build (retry-a3/installed-entry-hashes.json).
-Full ordinary bundle152files matches signed app plus2generatedCordova files.
-Native42trackedfiles exact. No release/store assertion.
-Account28/session200 preserved. Before/after/final all5recoveryrows identical;
-2drafts/3failed/0mutations; working and durable journal hash
-`a29f619e919663ba6da52fccd528d20407bd87722d1845cc7911efed90f3210b`;
-all4pushhashes unchanged. Latest evidence in client-parity-3eef61b3/retry-a3.
-Phone is left at Apple's age consent (Adult displayed), neither choice selected,
-profile route behind it. No native tap/swipe/setting change. Do not choose the
-owner's privacy consent. Owner answers on-device and leaves Feed before retry.
-WDA/runner/8100/9100 stopped. No reinstall needed for this unchanged candidate.
-Historical release1 below used ccee4b3f/ZIP527312c1 and remains valid for that release.
+`fa7b653b6968f610844ac871e99c05343d09f435`, signed Debug1.0.0(1), new native
+correction installed once in place31Oct01:50:52Z. Entry index-C-NAvdg4.js and
+152ordinaryassets unchanged;42nativefiles exact. All current evidence in
+`evidence/client-parity-3eef61b3/retry-a4/`. Old a3 build/signing proof carries
+for Apple capabilities, not current executable identity. No release assertion.
+Account28/session200,2drafts/3failed/0mutations, all five recovery rows preserved;
+working and durable journal
+`a29f619e919663ba6da52fccd528d20407bd87722d1845cc7911efed90f3210b`.
+No deletion/deactivation/password submitted, no social action, no parent or
+real minor change. Temporary lifecycle feedback typed and erased natively.
+VoiceOver attempted; continuous-on traversal not certified; original OFF state
+observed afterwards. Final receipt confirms text size50%, Larger Accessibility Sizes off,
+VoiceOver off, /main/feed with BODY focus/no dialog/full896-point viewport.
+All five rows, durable journal and four push hashes match. WDA+forwards stopped.
+Feed capture is loading, not a feed-rendering test. No unchanged rebuild/reinstall needed.
 
 One benign AestheticVerse1/Only me post3488 published30Oct00:00:34.399Z,
 image rendered,admission released. Media object8b2ec316-9d51-4ba5-bf81-571552876a5f.
@@ -164,7 +162,7 @@ Never repeat delete. Prior failed attempt evidence retained;no resend.
 6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73 resolved_no_action/restored.
 Android owns336;do not touch.717 local draft:showcase:1:215:new,
 `[sweep-test] iPhone media audit 20261029`,stagedMedia=null,no saved attempt,
-Publishdisabled,no Discard in installed client. Uploadca58256e-0edb-4d0f-9c3c-009accc9efe6
+Publishdisabled in the historical build; current Discard proof remains pending. Uploadca58256e-0edb-4d0f-9c3c-009accc9efe6
 not resent. Its server absence is now evidenced;Android still owns local cleanup.
 Old failed rows2937/1849/1943 unchanged;empty thread2 draft0text/0files.
 

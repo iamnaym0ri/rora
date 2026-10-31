@@ -297,3 +297,13 @@ No WDA start, app UI access, fresh preservation, install, flow, content write or
 cleanup. Ledger delta zero. Historical717draft/failed actions remain untouched.
 Source/fixture/unsigned-build evidence is separate from phone proof.
 Evidence: client-parity-3eef61b3.md and evidence/client-parity-3eef61b3/.
+
+## Phase3 parity retry a4 — 31 Oct 2026
+
+No new social action. Account28's lifecycle dialog was walked without password,
+code, deletion, deactivation or submission. Temporary `[sweep-test] keyboard check`
+feedback was erased with native backspaces, then Close/Cancel. The old717 draft
+and all five recovery rows remain byte-identical. Native correction installed
+once in place; no unchanged install replay. Text size restored; VoiceOver off;
+phone returned to Feed route and automation stopped. Evidence:
+`evidence/client-parity-3eef61b3/retry-a4/receipt.json` and final-preservation.json.

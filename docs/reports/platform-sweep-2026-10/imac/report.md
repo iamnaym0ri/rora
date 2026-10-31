@@ -1,16 +1,22 @@
 # PLATFORM-SWEEP — iMac report
 
-**Current client-parity checkpoint (r3, attempt a3): signed and installed;
-blocked on Apple's native age-range consent.**
-[client-parity-3eef61b3-retry-a3.md](client-parity-3eef61b3-retry-a3.md)
-records exact client3eef61b3/native2d7e8fe07, the authorized development-profile
-refresh, successful in-place installation, matching installed entry hashes and
-unchanged account28/session/all5recoveryrows. Neither consent option selected;
-owner resolves the prompt before native-input delta checks can continue.
-WDA/forwards stopped. No client-parity pass, canonical closure or release claim.
-This supersedes the old signing/unlock stops and the historical client status below.
-Latest separate server verdict is #1405 on1bc24f8a; its012blockers carry.
+**Current native checkpoint (r3, attempt a4): ios-source first; client parity incomplete.**
+[native-settings-keyboard-a4.md](native-settings-keyboard-a4.md) records measured
+PS-UX-IOS-719: the exact phone Settings route now holds the native outer origin
+while typing. 82 Swift assertions and signed build pass; the new composition
+(client3eef61b3/nativefa7b653b) was installed once in place. The shared lifecycle
+modal still needs keyboard-visible sizing and largest-text header stacking.
+Android owns that correction; server reviews the native delta. No client pass.
 
+704's Close glyph has correct48×48/17×17 geometry at both text sizes, but the
+large-text control can still be covered by the page header. Native Cancel works.
+717's old draft is preserved. Account28/session and all5 recovery rows retained;
+text size restored and VoiceOver's original off state confirmed. VoiceOver
+traversal remains unverified. a3 signing/consent stops are resolved. Register:
+19 findings,3P0/8P1/8P2;4open,8fixed-unverified,5deferred,1accepted-risk,1duplicate.
+#1426 client-contract and #1405 separate server release blockers remain.
+
+**Historical server/client checkpoints follow; current context takes precedence.**
 
 **Current server review: changes-required on cd266dfe (#1385).**
 [server-review-cd266dfe.md](server-review-cd266dfe.md) carries accepted earlier

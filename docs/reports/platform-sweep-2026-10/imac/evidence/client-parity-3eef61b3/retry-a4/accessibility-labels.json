@@ -1,0 +1,74 @@
+{
+  "method": "Native accessibility tree from ordinary installed app; VoiceOver traversal not certified",
+  "labels": [
+    {
+      "type": "Button",
+      "label": "Close",
+      "value": null,
+      "rect": {
+        "y": 162,
+        "x": 329,
+        "width": 48,
+        "height": 49
+      }
+    },
+    {
+      "type": "Button",
+      "label": "Reason",
+      "value": "Taking a break",
+      "rect": {
+        "y": 423,
+        "x": 37,
+        "width": 340,
+        "height": 39
+      }
+    },
+    {
+      "type": "TextView",
+      "label": "Additional information or feedback Optional",
+      "value": "Tell us what influenced your decision.",
+      "rect": {
+        "y": 498,
+        "x": 37,
+        "width": 340,
+        "height": 94
+      }
+    },
+    {
+      "type": "SecureTextField",
+      "label": "Confirm your password",
+      "value": null,
+      "rect": {
+        "y": 628,
+        "x": 37,
+        "width": 340,
+        "height": 40
+      }
+    },
+    {
+      "type": "Button",
+      "label": "Cancel",
+      "value": null,
+      "rect": {
+        "y": 686,
+        "x": 37,
+        "width": 229,
+        "height": 47
+      }
+    },
+    {
+      "type": "Button",
+      "label": "Schedule deletion",
+      "value": null,
+      "rect": {
+        "y": 685,
+        "x": 279,
+        "width": 98,
+        "height": 49
+      }
+    }
+  ],
+  "voiceOverOriginal": "off",
+  "voiceOverRestored": "off",
+  "voiceOverLimit": "Enable prompt appeared; state after returning to Settings was off; cannot certify VoiceOver stayed enabled during Rora observations."
+}

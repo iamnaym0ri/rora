@@ -97,7 +97,8 @@
     "evidence": [
       "docs/reports/platform-sweep-2026-10/imac/evidence/flows-retry/14-deletion-default.json/png: installed iPhone11, account28, close SVG width0 height17, button40.375x34, padding9.6px19.2px; Cancel reachable",
       "docs/reports/platform-sweep-2026-10/imac/evidence/flows-retry/11-deletion-largest.json and 12-deletion-largest-scrolled.json/png: largest standard text, SVG width0; native internal scroll and Cancel succeeded",
-      "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx:220; src/main/main.css:36066; src/index.css:111 @ ccee4b3f49c8df3767257d44e2a45bd81913d373 (latter paths under rora-frontend/): 17px icon, fixed close dimensions/flex, generic padding; exact snapshot match receipt"
+      "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx:220; src/main/main.css:36066; src/index.css:111 @ ccee4b3f49c8df3767257d44e2a45bd81913d373 (latter paths under rora-frontend/): 17px icon, fixed close dimensions/flex, generic padding; exact snapshot match receipt",
+      "I/installed a4: client3eef61b3/nativefa7b653b, default and largest standard text now show Close48x48 and SVG17x17. Default native Close succeeds. Original icon defect not reproduced; overall client parity/final release proof remains open, and separate keyboard719 blocks acceptance of the complete editor flow. See native-settings-keyboard-a4.md and retry-a4/fixed-keyboard-default.json,largest-dialog.json."
     ],
     "status": "open",
     "supersedes": [],
@@ -372,6 +373,25 @@
     "status": "deferred",
     "supersedes": [],
     "proposed_fix": "No further cleanup retry or server removal of337 is needed. Investigate or triage the first failed confirmation and its unknown request attribution; preserve the later successful DELETE/reopen as recovery evidence, not a permanent fix. Never repeat reports or send a replacement message.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-IOS-719",
+    "workstream": "B",
+    "surface": "ios",
+    "title": "Settings lifecycle editor loses visible controls or editor space when the iPhone keyboard opens",
+    "criterion": "WCAG 2.2 AA keyboard/focus visibility and Apple HIG keyboard/safe-area conventions, pinned 2026-10-28; PLATFORM-SWEEP r3 physical delta review and approved 704/407 Main round",
+    "severity": "P2",
+    "evidence": [
+      "I/installed: client3eef61b3212a2a24bbebf739abd1d13b20a643ce + native2d7e8fe071bdf5f6afd8c60d158a1d6030a81107, iPhone11/iOS27. Native Settings > Account Lifecycle > Delete account > optional feedback focus/type pans outer to291 and dialog top to-145.765625; header/Close hidden. retry-a4/05-deletion-keyboard.png and native-events.jsonl. No destructive confirmation.",
+      "C/I/native partial fix: fa7b653b6968f610844ac871e99c05343d09f435 adds exact trusted phone/settings outer hold, 82 route fixture assertions and signed build pass. Installed native type leaves outer0 and header/Close visible; Settings inner scroll still moves254.",
+      "I/installed remaining shared gap: retry-a4/fixed-keyboard-default.json and10-fixed-keyboard.png show dialog y145.234375,height605.515625,bottom750.75 versus visualViewport.height508; textarea498.34375\u2013591.28125 is obscured. Largest standard text: dialog y68,height760,bottom828; textarea634.109375\u2013751.921875. See largest-keyboard.json and17-largest-keyboard.png.",
+      "C/source: rora-frontend/src/main/main.css:36036 and following lifecycle modal rules @3eef61b3 center fixed inset overlay and use100dvh; installed layoutviewport stays896 when keyboard visualviewport is508. Native fix alone does not resolve shared modal sizing/reveal.",
+      "I/installed largest standard text: Settings header covers dialog Close even after keyboard dismissal; fresh hit test refuses it.18-largest-exit-state.png. Native inner scroll and Cancel succeeds; text size restored50%, Larger Accessibility Sizes off. This shared stacking gap remains alongside keyboard sizing."
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Native outer-origin correction is implemented and physically observed; server reviews it independently. Android sizes lifecycle overlay/modal against existing visible-viewport keyboard-inset pattern and reveals the active editor in its inner scroller; keep the dialog above the page header at largest text. Prove default/largest text, typing, safe Close/Cancel, Back and accessibility with native input; never submit account deletion. Keep both corrections together for final keyboard acceptance.",
     "owner_decision_needed": false
   }
 ]
