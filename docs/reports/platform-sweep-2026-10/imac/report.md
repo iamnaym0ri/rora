@@ -1,6 +1,15 @@
 # PLATFORM-SWEEP — iMac report
 
-**Latest server delta: changes-required on 211f625c (#1511).**
+**Latest server correction: review-pass on 60d18b34 (#1521).**
+[server-review-60d18b34.md](server-review-60d18b34.md) accepts the R3-A/B
+correction for PS-SAFE-API-912/906: fallback/fence checks prevent stale reuse,
+all real batch matches are retained, vendor-test exclusions hold.45candidate
+SQL checks and40focused fixtures pass;2PDF paths retain the local missing-PDFium
+limit. Both prior reproductions stop at corrected behavior.349combined bindings
+match exact android2e0c31c9;finalclient/live/phone proof remains separate.
+Earlier accepted facets carry. No phone, production or product change.
+
+**Prior server delta: changes-required on 211f625c (#1511), superseded above.**
 [server-review-211f625c.md](server-review-211f625c.md) accepts R1/R2/R4,
 the one-line freeze correction and restricted Verse-local report routing.
 R3 remains open under PS-SAFE-API-912/906: a transient index-write failure

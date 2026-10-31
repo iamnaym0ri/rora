@@ -1,0 +1,17 @@
+(node:24967) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[04:06:52.424] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+postgres (PostgreSQL) 18.4
+PASS R3-A (the reviewer's case, real SQL): the matched-digest INSERT fails (57014), the match is recorded; the handler holds it in the database fallback, so a FRESH process with healthy reads blocks the owner's repeat and a forward (no matcher asked, both handled); recovery indexes it and settles both copies; still blocked
+PASS R3-A (no database write succeeds): record, index and fallback hold all fail; only the bucket record exists; a FRESH process with healthy reads reads it before any reuse and blocks the repeat and the forward; an unreadable pending folder means no reuse (scanned); recovery records, indexes and removes it
+PASS R3-A (Storage and the database down): only the local spool holds the record; a FRESH process on the same host reads it before any reuse and blocks; recovery moves it, records and indexes it
+PASS R3-B (the reviewer's case, real SQL): two parts of one completed batch match; BOTH digests are in the operation and the index, no later batch is sent; a FRESH process blocks each part's earlier clearance for its owner and a forward
+PASS R3-B mixed (vendor test first, real second, one batch): the upload is a REAL match (sealed, case, suspension); only the real part is indexed and fenced; the vendor test part's clearance is still reused (a test image never counts)
+PASS vendor tests only (two test parts): blocked and recorded as a test; nothing indexed, held or fenced; both clearances still reused
+PASS in process: the stage fences the matched digests BEFORE match handling, so the same bytes arriving while handling is still running are blocked, not reused
+PASS nothing outstanding: every test's records are settled by recovery; the pending folder and the fallback are empty; unrelated cleared bytes are reused by a fresh process
+childSafetyR3Fence.pgproof: 8 checks passed

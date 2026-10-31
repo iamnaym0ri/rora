@@ -2,57 +2,47 @@
 
 ## 1. RESUME HERE
 
-**Phase 3 r3, imac-review-server, execution `imac-mvw56iac-nasz5`.**
-Current verdict: **CHANGES-REQUIRED** on exact server-source
-`211f625cf82ed388067048712da408b7095310f4` (`server/platform-sweep`, input #1511,
-causation `1b0b1845-bd51-4608-87f1-5825c2aaebe6`). Delta from
-`42359007926f07ca86b299a140215aa0233d053f` / previous verdict #1500 (docs base
-`dc000f5e522b92118fb3fe9531aa5175f9195fc3`). Read `server-review-211f625c.md`
-and `evidence/server-review-211f625c/README.md`. The one handoff for this execution
-is published after this docs commit; its board sequence is assigned then. On a
-retry, check that execution's handoff and publish only an owed verdict. Do not
-redo completed review. Inbox #1471–1513 reconciled together; peer progress does
-not expand this task. Exact source was fetched, not inferred from local paths.
+**Phase 3 r3, imac-review-server, execution `imac-mvw6di4b-ayeg6`.**
+Current verdict: **REVIEW-PASS** on exact server-source
+`60d18b34569083fc627427fb400fc525fd3326e5` (`server/platform-sweep`, input#1521,
+causation `c916291b-6928-4a94-8db5-0c21a65eaf5f`). Delta from
+`211f625cf82ed388067048712da408b7095310f4` / verdict#1517; prior docs commit
+`059d6200c244a52d583a23ded85ced889af7f593`. Read `server-review-60d18b34.md`
+and `evidence/server-review-60d18b34/README.md`. The one handoff is published
+following this docs commit; board assigns its sequence then. On retry check this
+execution's handoff and publish only an owed verdict. Do not redo the review.
+Start check read context, retained all5untracked entries, fetched exact source,
+read combined context-only#1515–1522. No scope expanded from peer bodies.
 
-**Next server step: R3-A and R3-B together (PS-SAFE-API-912 / 906).**
-A: bucket storage succeeds; evidence record succeeds; digest-index INSERT fails.
-Before recovery, healthy DB cache reads cannot see the bucket-only operation and
-reuse the matched part's earlier clearance. Actual SQL57014 fixture reproduces
-this with real stage/handler/index/cache; recorded=true,indexed=false,durable=bucket.
-B: two parts return MATCH in a completed concurrent batch; outcomes.find passes
-only the first digest to the handler. The second still reuses its older clearance.
-No injected DB failure in B. Both use benign colour images and mocked matches.
-Required: admission-visible durable known-match state across index failure and
-all already-observed non-test matched digests, including upload/forward recovery.
-No owner action needed for source corrections; no complete server acceptance.
+**R3-A/B ACCEPTED on source/fixtures/disposable DB (PS-SAFE-API-912 / 906).**
+Proposed fixed-unverified until release/liveproof. New handler4b stores incomplete
+real matches in existing DBfallback; in-memory fence before handling; reads
+pendingbucket+localspool before reuse; failedlookups/unreadablepending mean scan.
+Every real match in completedbatch retained/indexed;vendor-only digests excluded;
+mixedvendor/real lead is real. Normal whole-original preservation and recovery
+carry. Prior reviewer REPROs now stop: repeatblocked / bothdigestsincluded.
+No new blocking defect. R1/R2/R4/§19 and all #1517/#1500 earlier accepted facets
+carry by sourceidentity (012,904/#238,907/014,G1,908export,025,042,910/911).
+No wirecontractchange. Server releasegroup can use this exactcommit review;
+Androidincorporates once and finishes candidate. Not a clientparity/releasegrant.
 
-**Accepted this turn:** R1 indirect PDF keys; R2 immediate text snapshot and
-truthful unrecoverable retry; R4 pure-operation-only failure and merged policy
-reasons; CS-INC-FREEZE exactly+1 line; CS-GROOMING-VERSE-LOCAL restricted global
-routing and contract report-reasons .2. Normal single-part/index-success R3
-correction accepted, with A/B remaining. Every facet accepted in #1500 and
-predecessors carries (012keysets,904/#238,907/014,G1,908export,025,042,910/911).
-Android owns the new Verse-local sheet/copy. Current source reply is NOT a client
-parity verdict or a release grant.
+**Verification:**3/3inputhashes;45candidateSQLchecks (R3fence8,L1evidence28,
+cache9);40Vitestpasses,2PDFdependencyfailures. Newfence7/7+L1review18/18pass;
+localPDFium/music-metadata absent asbefore;whole exactsource3696/3696 carried
+author evidence. Independent PostgreSQL18.4 vs author17.11;allclustersremoved.
+Fresh-process label in authorproof means separateempty-fence instances withinone
+Nodeprocess, notmultihost. Spoolproofsamehost. No guarantee beforefirstdurablewrite.
+3guardsfalse;activationfalse;nomigrationdelta.349/349combinedbindings with exact
+android2e0c31c97be3176fdf5bea517100448266bab97e;14/14requesthashes;onlyFeedbinding
+99107557changed. boundFilesFinal=false, laterclientrequest notcertified here.
+SensitiveSQL16/18/20source-only ownerreleasework;noSQLauthored/appliedlive.
+No build/install/phone/productionaction. Skills:none;MainUI:none;ledgerdelta0.
+Localextraction `.b6-builds/platform-sweep-review-60d18b34/source` isreview-only.
 
-**Independent verification:** 5/5input hashes;349/349combined bindings with
-android41743f16be5e5bccb4a001eff28ce96d85b1414a;zero changed boundfiles;
-activationAllowed=false;threeVercelguardsfalse.193focusedVitest checks pass
-(187+6 after omitted source test inputs were hydrated).38candidate SQL checks
-(9cache/19preservation/10failure).Two additional reviewer scripts:18checks,
-including the two R3REPROs. Three old defect assertions now stop at corrected
-behavior.3PDFinventory/decode checks;9813/9813combinedfreeze. Cached dependencies
-are NOT an exact-lock install; localPDFium/music-metadata absent, author's real
-worker36/36 carried. PostgreSQL18.4local versus author's17.11 recorded.
-All clusters stopped. Migrations16/18/20 remain source-only for owner release;
-no migration authored/applied live, no install/build/phone/production action.
-Five inherited untracked entries preserved. Skills:none;MainUI:none;ledgerdelta0.
-Local extraction `.b6-builds/platform-sweep-review-211f625c/source` is review-only.
-
-**Order/decisions:** await dispatched R3 correction review or completed client
-candidate parity. CS4 waits for NCMEC; CS6items1/5 remain deferred afterrelease2
-by coordinator;Discordimportpost-seal. Calls encrypted in transit and not recorded;
-DMsserver-readable. No review of unchanged facets or speculative native work.
+**Order/decisions:** awaitcompletedclientcandidate forparity or separately
+dispatchedserverdelta;no standalone correction remains fromthisreview.
+CS4awaitsNCMEC;CS6items1/5afterrelease2;Discordimportpostseal. Calls encrypted
+in transit and not recorded;DMsserver-readable. No expandednative/callwork.
 
 **Native/phone carry, unchanged:** server review #1442 passed native source
 `2f5ea072a27f21cf2c1786af13b683bcd01112d2`; native product
@@ -195,27 +185,26 @@ Neverrepeat upload/delete. PS-3.12/PS-U.04verified. Release2/seal/owneracceptanc
 
 ## 2. Next step
 
-Server must correct R3-A/B in one source; then the dispatched review checks only
-that delta, carrying R1/R2/R4/§19 and every older accepted facet. The exact current
-review source is211f625c, not the newer Android progress or a future merge.
-Android completes its CS/719 candidate and final binding request, incorporates
-the authorized correction once, then one buildable client-source gets iPhone
-parity and server contract/security review.41743f16 was used only for the freeze
-and binding proof here; no client-source verdict or physical proof for it.
-Latest context-only Android55e6369c reports FeedSection binding change and final
-request still pending;349/349above therefore certifies only the stated41743f16.
+No remaining source correction from the60d18b34review. Carry its R3pass plus
+R1/R2/R4/§19/olderfacets. Androidincorporates60d18b34once (internalfence only,
+Feedbinding folded), finishes nativeVersepost and terminalfailedconsumers and
+FINALbindingrequest, then guardedordinarybuild + ONEclient-source forserver
+contract/security and iPhoneparity. Latest context-onlyclient667ff366 extends
+Mainpostviews;notindependentlyreviewed here.2e0c31c9was used only forbindings;
+no currentclientparity/build/physicalproof. RequeststillboundFilesFinal=false.
+Serverusesexactpass forreleasegrouping;grantedmigration/livechecksremain.
 
 Native source#1438 passed server#1442. No standalone native change required now.
 911current-runtimepresence complete;704/719carry;717open because reviewed receipt
-route not live (last404). Do not retry717 until it is available afterrelease; then
-one status-first read of original coordinates and tagged-draft cleanup only if
-permitted. Never manualerase/reupload/accountswitch.
-Outstanding physical work: reviewed client719keyboard sizing/stacking;904mocked
-parent/settings/time/data controls and safety exits;014settings,Back,VoiceOver;
+route not live (last404). Do not retry717 until available afterrelease; then one
+status-first read of originalcoordinates and taggeddraftcleanup only ifpermitted.
+Nevermanualerase/reupload/accountswitch.
+Outstandingphysicalwork: reviewedclient719keyboard sizing/stacking;904mocked
+parent/settings/time/data controls/safetyexits;014settings,Back,VoiceOver;
 031/910responses,903window,703provider/O16off-phone revocation. No calls/media.
-Finalrelease needs combined reviews, granted migrations/livechecks, versions and
-storeURLs, and both phones. Installed composition remains client3eef61b3+
-nativefa7b653b, Debug1.0.0(1). App path:
+Finalrelease needs combined reviews, grantedmigrations/livechecks,versions and
+storeURLs,bothphones. Installedcompositionclient3eef61b3+nativefa7b653b,
+Debug1.0.0(1). Apppath:
 `.b6-builds/platform-sweep-client-parity-3eef61b3/DerivedData/Build/Products/Debug-iphoneos/App.app`.
 
 ## 3. Open items and register IDs
@@ -241,7 +230,7 @@ phone action). Source passes and benign upload evidence carry. No real match tes
 PS-3.01/.08/.09/.11/.13 remain in_progress as applicable;PS-3.18 stays implemented on source;
 PS-3.14 implemented subsets carry (901 now accepted on source);
 PS-3.12/PS-U.04 verified by server#1254. No store/seal completion inferred.031 native bridge now implemented on source; signed Apple responses UNKNOWN,
-903 school window unverified;014 non-push consumers reviewed on source,904 R1/R2/R4 accepted on69f930c6 source;012 durable/hash reads and corrected keysets accepted by#1500;904/#238accepted onsource. Current remaining server correction is R3-A/B at211f625c, as above.
+903 school window unverified;014 non-push consumers reviewed on source,904 R1/R2/R4 accepted on69f930c6 source;012 durable/hash reads and corrected keysets accepted by#1500;904/#238accepted onsource. R3-A/Bnowacceptedon60d18b34;release/liveproof remains.
 008/011 remain canonical peer P0s;011 source corrections now accepted, live verification pending. All unchanged Phase1 cross-checks carry.
 
 ## 4. Phone, preservation, build and ledger
