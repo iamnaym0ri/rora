@@ -69,6 +69,7 @@ import {
 import ThreadList from "./components/ThreadList.jsx";
 import LookIntoRail from "./components/LookIntoRail.jsx";
 import LookIntoNativeConversation from "./components/LookIntoNativeConversation.jsx";
+import useChannelFailureRecovery from '../../blocks/features/channel-hub/runtime/send/useChannelFailureRecovery.jsx';
 import LookIntoWorkDiscussion from "./components/LookIntoWorkDiscussion.jsx";
 import MessageComposer from "./components/MessageComposer.jsx";
 import GifPickerModal from "./components/GifPickerModal.jsx";
@@ -1336,6 +1337,15 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       if (current()) setLoadingLookIntoThread(false);
     }
   }, [markLookIntoRead]);
+
+  const channelFailure = useChannelFailureRecovery({
+    enabled: activeMode === 'lookInto' && (!isPhone || phoneThreadOpen) && !lookIntoReturnPending && !loadingLookIntoThread && !lookIntoThreadError
+      && lookIntoThread?.surfaceKind === LOOK_INTO_MEDIUM.CHANNEL && lookIntoThread?.recipeKey === 'channel_hub',
+    account: Number(user?.id), verseId: Number(lookIntoThread?.verseId),
+    roomId: Number(lookIntoThread?.roomId), channelId: Number(lookIntoThread?.channelId),
+    self: Number(lookIntoSelfSubaccountId),
+    refresh: () => loadLookIntoThread(lookIntoThread, { silent: true, markReadOnLoad: false }),
+  });
 
   const lookIntoReviewScope = lookIntoHeldScope(lookIntoThread);
   const heldLookInto = useHeldText(user?.id, lookIntoReviewScope && { ...lookIntoReviewScope, viewKey: lookIntoThread.verseKey },
@@ -5252,6 +5262,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                     <LookIntoNativeConversation
                       target={lookIntoThread}
                       messages={lookIntoMessages}
+                      failureControls={channelFailure.controls}
+                      recoveryRows={channelFailure.recoveryRows}
                       isPhone={isPhone}
                       selectedActionMessageId={selectedActionMessageId}
                       onSelectedActionMessageChange={setSelectedActionMessageId}

@@ -523,3 +523,8 @@ PS-SAFE-API-912 phone/desktop native DM subset: fixed-unverified (source/local f
 ## Phase 3 CS-6 Channel Hub recovery (31 Oct 2026)
 
 Channel Hub terminal-failure recovery implemented on source/fixtures; see r3-cs6-channel-retry.md and evidence/cs6-channel-retry/verification.json. 55 browser assertions,91 Hub regression assertions,71 Node tests,6-file lint0/0. Source/fixture only; PS-3.26 in_progress. Legacy native room operation contract and released text-hold canonical receipt questions in cs6-room-recovery-request.json; Look Into channel remains. No new bound edit;348/349 match, prior AestheticPhonePostFocus only; no intermediate binding refresh. MAIN UI TOUCHED:none. Phone/social actions0.
+
+
+## Phase3 CS-6 Look Into channel recovery (31 Oct2026)
+
+PS-SAFE-API-912 LookInto channel subset fixed-unverified(source/fixture);PS-3.26in_progress. ActualMessages uses sharedHub nativeUUID/target/journal recovery; no wrongsurface actions, currentcomposer preserved, lateack/unknownstatus/lostsend/lostDELETE/reload protected.102newbrowser +148regression +93Node;5-filelint0/0. C6 protectedmedia prop-order assertions repaired (two stale onbase8d93c44f). MAIN UI TOUCHED:approvedCS6 LookInto channel failure controls/copy and failedmedia/action suppression. Phone/social0.348/349bindings,priorAestheticPhonePostFocus only;no newboundedit,BOUND FILES FINAL:no. Independentconsumers complete;two serverrequests CS6-ROOM-RETRY/CS6-HUB-RELEASE-RECEIPT still required before FINALbindingfold/build/client-source. Fullreport:C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-cs6-lookinto-channel-retry.md. Evidence:C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/cs6-lookinto-channel-retry/verification.json.

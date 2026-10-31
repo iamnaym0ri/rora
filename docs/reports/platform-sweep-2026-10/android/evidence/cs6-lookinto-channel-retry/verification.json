@@ -1,0 +1,68 @@
+{
+  "base": "8d93c44fd9d19bb0fb27aaed64964f9e985f6284",
+  "serverCarried": "60d18b34569083fc627427fb400fc525fd3326e5",
+  "inputHashes": {
+    "docs/reports/platform-sweep-2026-10/android/r3-cs6-channel-retry.md": "8a49e1f3fd825f5d8b28e98f4941d4125c11c8b572ffd94632f268cbd86e0aaf",
+    "docs/reports/platform-sweep-2026-10/android/cs6-room-recovery-request.json": "63bec02d546406df9666dc6d0df32dfea877d5c7117167aabd8e62f4d949839d",
+    "docs/reports/platform-sweep-2026-10/android/evidence/cs6-channel-retry/verification.json": "414425ca13b225c8ba613416f5f416a5ab016a72a47c6254d3fe357e3d87b92d",
+    "docs/reports/platform-sweep-2026-10/android/context.md": "33bd2967013904e7b07e23283209bc076f168371cbd097aa9ac0d95de26b4250",
+    "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json": "814861cf519c8769fee74c1549eda16496564ffd5f0b81ee434d4831ad33196b"
+  },
+  "browserAssertions": 102,
+  "regressionAssertions": 148,
+  "node": {
+    "passed": 93,
+    "failed": 0
+  },
+  "lint": {
+    "files": 5,
+    "errors": 0,
+    "warnings": 0
+  },
+  "c6BaseExactPropPatternPassed": {
+    "images": false,
+    "video": false
+  },
+  "ordinaryBuild": false,
+  "serveGate": {
+    "execution": "android-mvw95p17-vqfgm",
+    "action": "android-build",
+    "go": true,
+    "purpose": "loopback Vite fixtures only"
+  },
+  "ownedProcessesStopped": true,
+  "phoneActions": 0,
+  "socialActions": 0,
+  "bindings": {
+    "matching": 348,
+    "total": 349,
+    "mismatches": [
+      {
+        "file": "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+        "bound": "76faafc442f582d8e36c84f9fa2a6774799ec8ea14e07cae2f9c300b0a2582a1",
+        "required": "082cdc32eaad344f2ae85acde268f00338f973291b89eb50f0b7e247cdd76058"
+      }
+    ],
+    "newBoundEdits": []
+  },
+  "activationAllowed": false,
+  "locks": {
+    "rora-frontend/package-lock.json": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "backend-logic/package-lock.json": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5"
+  },
+  "guards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "productHashes": {
+    "rora-frontend/src/main/messages/MessagesSection.jsx": "3e8c89a53b1e65a82ca0edc2b71732faffc727320c6b250bb10ae09a15e2e203",
+    "rora-frontend/src/main/messages/components/LookIntoNativeConversation.jsx": "4d12484cbb42875a4f97fb875a07f47d13b03107408c46ec7b597f264c495559",
+    "rora-frontend/src/main/contracts/c6MessagesPolish.test.mjs": "4e115729fc719c234f4ae197af98ee8e0c45ad5bc4d5dadb0d0da9b92625fa29"
+  },
+  "limitations": [
+    "Native room operation and Hub text-hold canonical release receipt contracts remain requested.",
+    "Physical picker/touch/keyboard/Back, both-phone parity, ordinary build, independent review and live proof remain.",
+    "Inherited desktop rail truncation at32px is outside this change; failure controls fit."
+  ]
+}

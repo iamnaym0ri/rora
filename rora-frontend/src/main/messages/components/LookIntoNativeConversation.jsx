@@ -157,6 +157,8 @@ function NativeMedia({ message, onOpenImage, attachmentAccess, loadingOnError })
 export default function LookIntoNativeConversation({
   target,
   messages = [],
+  failureControls,
+  recoveryRows,
   isPhone = false,
   selectedActionMessageId = null,
   onSelectedActionMessageChange,
@@ -199,13 +201,14 @@ export default function LookIntoNativeConversation({
           const id = message.id || message.messageId;
           const mine = String(message.senderSubaccountId) === String(selfSubaccountId);
           const mediaView = !discussion && mine ? senderMediaView(message) : { removed: false, loadingOnError: false };
+          const unavailable = mediaView.removed || mediaView.failed;
           const name = mine ? "You" : (message.senderDisplayName || "Unknown");
           // senderPfp is the native Verse persona projection. A missing or
           // withheld picture must never fall back to the viewer's Main profile.
           const avatar = message.senderPfp;
-          const media = mediaView.removed ? [] : messageMedia(message, "lookInto");
+          const media = unavailable ? [] : messageMedia(message, "lookInto");
           const hideBody = String(message.text || "").trim() === "[attachment]" && media.length > 0;
-          const canManage = !mediaView.removed && mine && (!discussion || message.canManage === true);
+          const canManage = !unavailable && mine && (!discussion || message.canManage === true);
           const canEdit = canManage && !message.pending && media.length === 0 && String(message.text || "").trim();
           const isEditing = String(editingMessageId || "") === String(id);
           const isDeleteConfirming = String(deleteConfirmMessageId || "") === String(id);
@@ -227,10 +230,10 @@ export default function LookIntoNativeConversation({
                 triggerIcon={isPhone ? "vertical" : undefined}
                 selected={String(selectedActionMessageId || "") === String(id)}
                 onSelectedChange={(next) => onSelectedActionMessageChange?.(next ? String(id) : null)}
-                canReply={!mediaView.removed && target?.capabilities?.canReply !== false}
+                canReply={!unavailable && target?.capabilities?.canReply !== false}
                 canEdit={Boolean(canEdit && !isEditing)}
                 canDelete={canManage && !message.pending}
-                messageText={hideBody || mediaView.removed ? "" : message.text}
+                messageText={hideBody || unavailable ? "" : message.text}
                 attachments={media}
                 reportSubject={mine || message.pending ? null : {
                   subjectType: REPORT_SUBJECT_TYPES.VERSE_CHAT_MESSAGE,
@@ -258,7 +261,8 @@ export default function LookIntoNativeConversation({
                     <span className="main-chat-row-time">{formatMessageTime(message.createdAt)}</span>
                   </div>
                   {discussion && Number(message.depth || 0) > 0 ? <span className="main-native-reply-label">Reply</span> : null}
-                  {mediaView.removed ? <MediaRemoval guidelines={mediaView.guidelines} /> : isEditing ? (
+                  {mediaView.failed ? (failureControls?.({ id, safeText: String(message.text || '').trim() === '[attachment]' ? '' : message.text })
+                    || <p role="status">Couldn't be sent</p>) : mediaView.removed ? <MediaRemoval guidelines={mediaView.guidelines} /> : isEditing ? (
                     <form className="main-chat-inline-edit" onSubmit={(event) => { event.preventDefault(); onSaveEdit?.(message); }}>
                       <textarea aria-label="Edit message" value={editDraft || ""} onChange={(event) => onEditDraftChange?.(event.target.value)} rows={2} maxLength={discussion ? 2000 : 5000} autoFocus />
                       <div className="main-chat-inline-edit-actions"><button type="submit" className="main-chat-inline-edit-save" disabled={isMutating || !String(editDraft || "").trim()}>{isMutating ? "Saving..." : "Save edit"}</button><button type="button" className="main-chat-inline-edit-cancel" onClick={onCancelEdit}>Cancel</button></div>
@@ -279,6 +283,7 @@ export default function LookIntoNativeConversation({
             </div>
           );
         })}
+        {recoveryRows}
       </div>
     </div>
   );
