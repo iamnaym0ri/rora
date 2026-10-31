@@ -1,5 +1,11 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest parity carry: CHANGES-REQUIRED on6b725e84 (#1564).**
+[client-parity-6b725e84-carry.md](client-parity-6b725e84-carry.md) carries720
+from#1563 unchanged. The six affected navigation files are byte-identical;
+only Explore/test-path corrections differ. No new build/install/phone check.
+Accepted facets carry; Android must fix the real opt-out launcher path.
+
 **Latest client parity: CHANGES-REQUIRED on53483b81 (#1558).**
 [client-parity-53483b81.md](client-parity-53483b81.md) records new P1
 PS-UX-IOS-720: the real member launcher still refuses recipe opt-out before

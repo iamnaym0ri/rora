@@ -2,6 +2,31 @@
 
 ## 1. RESUME HERE
 
+**Current turn: Phase3 r3, imac-parity-client `imac-mvwr5bpv-xea5v`. CHANGES-REQUIRED
+carry on client `6b725e84c5d31cb3cd5bdcda0a0b541f72f93339` (#1564), delta from53483b81.**
+Prior verdict#1563 at docs816676d98 is unchanged: PS-UX-IOS-720 remains P1/open.
+Causation `b105c39f-4f45-460f-9298-684add388939`. Read
+`client-parity-6b725e84-carry.md` and its evidence/verification.json. Both input
+hashes verified; all six affected navigation files byte-identical. Delta only
+Explore content predicate and CP05 executable-test path plus Android docs.
+Coordinator explicitly requires carry, NO build/install; none performed. No
+new tests/phone/production/product action. Skills:none this turn. New dedup key
+is execution-specific. This turn posts once after the docs commit/push; on retry
+check the board and publish only an owed verdict. Previous physical evidence and
+installed53483b81 remain current as described below. Five inherited untracked
+entries preserved; guardsfalse; activationfalse. MAIN UI TOUCHED:none.
+
+**NEXT:** Android fixes720 through the actual member/visitor launcher/intent and
+its touched navigation, preserving operator opt-out and authority; add runtime
+coverage, publish ONE corrected client-source. Accepted facets from#1548/#1563
+carry. Server separately reviews R3C-5/R3C-6. No release2 parity approval until720
+is corrected; oldR68c9945a unrepaired. No new owner prerequisite or new finding.
+PS-3.11 staysin_progress. Last physical preservation31Oct18:40:43Z unchanged;
+no fresh phone observation in this carry turn. Prior server7bff04a5/#1557 and
+native2f5ea072/#1442 still accepted.
+
+### Last physical parity — completed #1563
+
 **Phase3 r3, imac-parity-client, execution `imac-mvwqgeid-7b6ul`: CHANGES-REQUIRED
 on exact client `53483b81cc657786cc558970771d4d385f39ead1` (#1558), delta from
 `cc2bb412aac9d47ced8d639497f15286aff5d0a2` / pass#1548.** Causation
