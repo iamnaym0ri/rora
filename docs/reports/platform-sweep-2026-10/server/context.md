@@ -5,7 +5,13 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task (this handoff):** `server-contract-request` (exec `server-mvwa36ct-ib87e`): **android's FINAL binding request** #1534 at `268a7e42` (`phase3-round3.md` §21). A bindings-only server-source, a delta from `60d18b34`:
+- **Current task (this handoff):** `server-review-client` (exec `server-mvwahof3-blhw1`, a3; a2 hit the usage limit with nothing done) on android's COMPLETE release-2 client-source `cc2bb412` (#1540), a delta from `3eef61b3` (my CR #1426). **REVIEW-PASS** `client-contract`. Report `client-review-cc2bb412.md`; evidence `evidence/r3-client-cc2bb412/`.
+  - **Closed:** R3C-1 (5/5 closure check on the real controller) and R3C-2 (copy checked against `messagingService.js` `:718`, `:898` and `:946`, and `verseService.js` `:8959` and `:9161`). S-1, S-2 and R3C-3 are already in contract `.5`.
+  - **Pass:** CS-1 refusal consumers (durable `fileRefusal`); CS-6 item 2 on Main DM, native DM, Hub and rooms (a new operation, the receipt flushed before the failed-copy DELETE, no second replacement, #264 Remove-only for rooms and for released Hub replacements without a receipt); CS-2; grooming, global and Verse-local; 719; the interim renderer (byte-equal to `e3fe4906`); the security sweep.
+  - **Mechanical:** server trees equal to `7bff04a5`; 349/349 bindings; `activationAllowed=false`; locks exact; 425/425 node tests on 28 files.
+  - **Non-blocking P3 R3C-4:** the copy "Verse direct messages check this setting on every send" overstates for Verse group threads (only 1:1 is re-checked; this is a published minor-mode `.2` limit). Android folds the two-word fix if it touches `settingsRegistry.js` again; otherwise post-release 2. The coordinator states the limit in the Round 4 text.
+  - **Next:** the iMac's client-parity (blocked on the owner's iPhone step, #1543), then `server-assemble` for release 2 when the coordinator approves (§2 grant steps below).
+- **Previous task:** `server-contract-request` (exec `server-mvwa36ct-ib87e`): **android's FINAL binding request** #1534 at `268a7e42` (`phase3-round3.md` §21). A bindings-only server-source, a delta from `60d18b34`:
   - one entry refreshed: `AestheticPhonePostFocus.jsx` → `082cdc32…`;
   - 14/14 request hashes verified; combined 349/349; `activationAllowed=false`; no other bytes.
   - **The iMac passed `60d18b34` (#1523).** Next: the iMac reviews only this one-line delta; android runs its guarded exact-lock ordinary build and ONE client-source delta from `3eef61b3` (then my client review and iMac parity); then release 2 assembly.

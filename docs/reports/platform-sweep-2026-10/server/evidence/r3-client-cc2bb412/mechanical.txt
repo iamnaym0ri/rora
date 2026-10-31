@@ -1,0 +1,24 @@
+# Mechanical checks on android client-source cc2bb412aac9d47ced8d639497f15286aff5d0a2 (server client-contract review, exec server-mvwahof3-blhw1 a3, 2026-10-31T14:48:56Z)
+## server-owned trees vs my server-source 7bff04a5
+backend-logic ae2be8b6764dd2fee9dfb5a0d45454e45751dd28 EQUAL
+shared 9e23c11b55fd6ea18ec7638eb0f2a4f257f40ff3 EQUAL
+rora-admin-portal 587bf0b6b102fc959903b012b442925512f1525f EQUAL
+infra c373a48f0ea7ba28aec87066f127acafcc860c59 EQUAL
+embed-worker ceeb983f4abb67e7e56df25a7a1092b4f960b9ce EQUAL
+non-client, non-doc paths differing from 7bff04a5: 0
+## client delta 3eef61b3..cc2bb412
+rora-frontend/src files: 112; rora-frontend/tests files: 97; other rora-frontend paths: 0
+android/ios native, package.json, vercel.json changed: 0
+frontend lock sha256 2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e
+backend lock sha256 c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5 (server 025, equal to 7bff04a5)
+rora-frontend/vercel.json git.deploymentEnabled=False
+rora-landing/vercel.json git.deploymentEnabled=False
+rora-waitlist/vercel.json git.deploymentEnabled=False
+CurrentPolicy.jsx sha256 ef4d35b232a5ea112e3c34479b835c6869e0621b82cd9e628bce56c5978bb8b9 (equal to live interim web e3fe4906)
+## legal (git archive of cc2bb412)
+activationAllowed False; bindings 349 / 349 match
+checkLegalRelease: {"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}
+## client node tests (the 28 changed *.test.mjs files; existing rora-frontend/node_modules linked, no install)
+ℹ tests 425
+ℹ pass 425
+ℹ fail 0

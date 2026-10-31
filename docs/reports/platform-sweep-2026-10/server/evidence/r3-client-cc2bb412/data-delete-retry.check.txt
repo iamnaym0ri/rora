@@ -1,0 +1,6 @@
+A lost send -> 404 -> retry same key+body -> receipt settles: PASS
+B in-transit commit found by the pre-retry status read, no POST: PASS
+C retry refused parent_link_not_active -> cleared, no deletion claimed: PASS
+D retry 503 -> pending kept, no automatic resend, no new id: PASS
+E retry unavailable unless the fresh status read answered 404: PASS
+R3C-1 CLOSED (5/5)
