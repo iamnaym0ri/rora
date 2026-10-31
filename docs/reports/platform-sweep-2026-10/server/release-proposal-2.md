@@ -1,4 +1,4 @@
-# PLATFORM-SWEEP Release 2 proposal (Round 3, the final release): server, client, iOS and the legal v2 notice
+# PLATFORM-SWEEP Release 2 proposal, revision 2 (Round 3, the final release): server, client, iOS and the legal v2 notice
 
 **Nothing is deployed or applied.**
 - No migration has run on production.
@@ -8,9 +8,15 @@
 Every production step below is the owner's, as **one** grant for the server's direct session.
 
 **The release commit R is the commit that adds this file.** It is the head of `server/platform-sweep-r` at publication, and the release-source message names it as `source.commit`.
-- R is the product commit **`b91c9bc0e9decc16743611615a993e1920fb51b6`** plus one docs-only commit, which adds this proposal and `release-2/` under `docs/reports/platform-sweep-2026-10/server/`.
-- Every product tree of R equals `b91c9bc0`'s (§1.3).
-- R is the commit that gets the push CI run that `rel.mjs` requires: GitHub Actions runs on a push's head only, and `*-r` runs are never cancelled. So **R is what is deployed**, not `b91c9bc0`.
+- R is the product commit **`154619f04ea51290246eb5eff0d6ca9a7f8e81c2`** plus one docs-only commit. That commit adds this proposal, `release-2/assembly-checks.txt` (rev 2) and `store-forms.md`.
+- R gets the push CI run that `rel.mjs` requires, so **R is what is deployed**.
+
+**Why a revision 2.** The first R `68c9945a` was never deployed: its CI was red (#1551, client-only). That stopped the grant session at P0, and the gate was not routed around. This R carries those fixes:
+- android's CI fix `53483b81`, R3C-5/R3C-6 `6b725e84` and PS-UX-IOS-720 `8c76f501`, cumulative in client `cfb9e32d`;
+- my 720 freeze and binding fold `8736a8b3`;
+- one coordinator-approved catalog addition, the second interim privacy notice `release-2-interim`.
+
+Everything else is `68c9945a`'s, unchanged (§1.3).
 
 Criteria (pinned 28 Oct 2026):
 - OWASP ASVS 5.0.0 L2 and MASVS v2.1.0;
@@ -24,89 +30,79 @@ Criteria (pinned 28 Oct 2026):
 
 | Input | Commit | Review |
 |---|---|---|
-| Server source | `7bff04a5208d3b596a9767588555051c91cccf03` (`server/platform-sweep`) | iMac **review-pass #1539** (a bindings-only delta from `60d18b34`, pass #1523). Earlier passes carry by source identity |
-| Client source | `cc2bb412aac9d47ced8d639497f15286aff5d0a2` (`android/platform-sweep`; it contains `7bff04a5`) | server **client-contract pass #1547**, iMac **client-parity pass #1548** |
-| iOS source | `2f5ea072a27f21cf2c1786af13b683bcd01112d2` | server **ios-review pass #1442**: the Declared Age Range bridge `2d7e8fe0` and the Settings scroll hold `fa7b653b` |
-| Legal v2 notice | `server/legal-v2-notice-web` **`4731119aa62557c7877c88288c337040789803ab`** (coordinator-verified; live on the web since 2026-10-31T15:47:40Z as Vercel `dpl_ALwXMC7jLxMR7LFhEepoQyzqSZpM`) | **legal files only, by path:** `shared/legal/catalog.json`, `shared/legal/release.json` (selection, documentHashes, effectiveDate and the UpcomingPolicy binding), `rora-frontend/src/pages/legal/UpcomingPolicy.jsx`, `backend-logic/tests/legalRelease.test.mjs`. **Nothing else** from that branch |
-| Live API | `662e3cf2f48468b657189c424bf9c95a12ab5f41` = Railway **`7078c707-b0ad-4a88-8f7a-5bcdfd9a5c1b`** (release 1 receipt) | `/health` `deployedSha` `662e3cf2…` (passive read, 2026-10-31T16:14Z) |
-| Live web | Vercel `dpl_ALwXMC7jLxMR7LFhEepoQyzqSZpM` from `4731119a` (rorasocial.com, app., www) | legal-v2 notice receipt (`server/legal-v2-notice-web` `2734f987`) |
+| Server source | `8736a8b3fb4503856fb1c97f65daf38ebf98f821` (`server/platform-sweep`), the 720 fold of `7bff04a5` | iMac **review-pass #1575** (delta from `7bff04a5`, pass #1539/#1557). Earlier passes carry by source identity |
+| Client source | `cfb9e32d53dfa8cdcbbcb335b7afb422701b31ab` (`android/platform-sweep`; it contains `8736a8b3`). Cumulative from `cc2bb412`: the CI fix `53483b81`, R3C-5/R3C-6 `6b725e84`, PS-UX-IOS-720 `8c76f501` | server **client-contract passes #1569 and #1579** (the earlier #1547 carries); iMac **client-parity pass #1580** |
+| iOS source | `2f5ea072a27f21cf2c1786af13b683bcd01112d2` | server **ios-review pass #1442** |
+| Legal v2 notice | `server/legal-v2-notice-web` **`4731119a`**, as in `68c9945a`: the legal files only, by path | unchanged |
+| Interim privacy notice 2 | `coord/platform-sweep` **`b3524ff2`** `docs/reports/platform-sweep-2026-10/coordinator/legal-v2/interim-privacy-note-2.md` (sha256 `b8e6dfb3…`), with owner-approved v2 wording | coordinator approval for this turn: a catalog entry only |
+| Portal dist | as rebuilt in **`b91c9bc0`**: `index-BLFM0ZT-.js` `181f2ed1…`, `index.html` `cecd82d1…` | the portal source is unchanged since `7bff04a5`, so the dist is current |
+| Live API | `662e3cf2` = Railway `7078c707-b0ad-4a88-8f7a-5bcdfd9a5c1b` (release 1 receipt) | **re-read at P0** (§3.1) |
+| Live web | Vercel `dpl_ALwXMC7jLxMR7LFhEepoQyzqSZpM` from `4731119a` | re-read at P0 |
 
 No outside investigation tree is included.
 
-### 1.2 Assembly (first parent, on top of release 1's `ddc9724c`)
+### 1.2 Assembly (first parent)
 
 | Commit | What |
 |---|---|
-| `a89583f8` | merge `cc2bb412`. One conflict: `backend-logic/priv-portal-dist/index.html` (release 1's rebuilt dist vs the source's). Resolved to the source's exact dist, so this commit's `backend-logic` equals `7bff04a5`. R keeps release 1's docs and the iOS base reports. `backend-logic/test-codes.csv` is gone, as the server source removed it (022) |
-| `99db5fe3` | merge `2f5ea072`, clean. `rora-frontend/ios` equals `2f5ea072`. Android changed nothing under `ios` |
-| `6ecdd5d0` | the four legal files by path, below |
-| `b91c9bc0` | the admin portal dist rebuilt from `7bff04a5`'s reviewed portal source |
-| R | this proposal and `release-2/` (docs only) |
+| `a89583f8`, `99db5fe3`, `6ecdd5d0`, `b91c9bc0` | release 2 rev 1's product commits, unchanged: client `cc2bb412`, iOS `2f5ea072`, legal by path from `4731119a`, the rebuilt portal dist |
+| `68c9945a` | the rev 1 proposal (docs only). **Never deployed** (CI red, #1551) |
+| `15143e9d` | merge `cfb9e32d`, **clean**. Its `backend-logic` equals `8736a8b3`, except `priv-portal-dist` (equals `b91c9bc0`) and `tests/legalRelease.test.mjs` (`4731119a`). `rora-frontend` equals `cfb9e32d`, except `ios/**` (equals `2f5ea072`) and `UpcomingPolicy.jsx` (`4731119a`) |
+| `154619f0` | the catalog addition `interimNotices.release-2-interim`, below |
+| R | this proposal, `release-2/assembly-checks.txt` rev 2 and `store-forms.md` (docs only) |
 
-**Legal by path (`6ecdd5d0`):**
-- **`catalog.json`:** taken whole from `4731119a`. `7bff04a5`'s catalog equals the interim web catalog `e3fe4906`, and `e3fe4906` is an ancestor of `4731119a`, so it is a clean superset: the interim `safety-checks-interim` notice plus the two v2 documents.
-- **`UpcomingPolicy.jsx` and `legalRelease.test.mjs`:** taken from `4731119a`. Each was byte-equal to the base of that branch.
-- **`release.json`:** `7bff04a5`'s, with exactly six string replacements:
-  - `intendedSelection` = `terms:2026-10-31.r9:55c1b023719c72cc` / `privacy:2026-10-31.r9:9540fa379d3d13ba`;
-  - the two `documentHashes` (`55c1b023…`, `9540fa37…`);
-  - `effectiveDate` `2026-12-02`;
-  - the `UpcomingPolicy.jsx` binding `711c38a0…`.
-- Each of those values equals `4731119a`'s. Every other key and binding equals `7bff04a5` (= `cc2bb412`). `activationAllowed=false`.
+**`release.json`:** `8736a8b3`'s, with the same six v2 replacements as rev 1:
+- `intendedSelection`;
+- the two `documentHashes`;
+- `effectiveDate` `2026-12-02`;
+- the `UpcomingPolicy.jsx` binding `711c38a0…`.
 
-**Portal dist (`b91c9bc0`):**
-- `check_go admin-portal-build` → go.
-- `npm ci` (102 packages; lock `3181c4b5…` unchanged) and `vite build` in `rora-admin-portal`. Only `backend-logic/priv-portal-dist` changed: `index-BLFM0ZT-.js` `181f2ed1…`, `index.html` `cecd82d1…`; the CSS `16fb74f3…` is unchanged.
-- The old dist was stale: its newest commit `ef6d8c8a` predates the portal source `5cebeb43`, and it lacked `child_grooming`. The new one carries the TAKE IT DOWN screen, the held-text screen, the deletion review, the grooming label and every Round 2/3 portal change.
-- No source maps.
+The `verseNav.jsx` binding `373856b7…` comes from `8736a8b3`. `activationAllowed=false`.
 
-### 1.3 Tree checks (product commit `b91c9bc0`; R adds only docs)
+**`catalog.json`:** `4731119a`'s, plus one `interimNotices` entry `release-2-interim` after `safety-checks-interim`:
+- `kind` `privacy`;
+- `appliesTo` the served `privacy:2026-09-05:067c5d437baa43d7`;
+- the title "Further changes before 2 December 2026" and the 8 paragraphs exactly as the coordinator file;
+- `sha256` `a555c602913f1f4a8953677f8b65ba28a06d7a4a4e21f7bdd068e1bdcd0405cb`, over the paragraphs joined by a blank line;
+- `acceptance` `none`.
 
-| Path | Tree | Equals |
-|---|---|---|
-| `backend-logic` | `15149905…` | `7bff04a5`, except the 2 dist files and `tests/legalRelease.test.mjs` |
-| `shared` | `f470cdc0…` | `7bff04a5`, except `legal/catalog.json` and `legal/release.json` |
-| `rora-admin-portal` | `587bf0b6…` | `7bff04a5` |
-| `embed-worker` | `ceeb983f…` | `7bff04a5` |
-| `infra`, `.github`, `scripts`, `rora-landing`, `rora-waitlist` | | `7bff04a5` |
-| `rora-frontend` | `a15783ff…` | `cc2bb412`, except `ios/**` (= `2f5ea072`, 10 files) and `src/pages/legal/UpcomingPolicy.jsx` (4731119a) |
-| `rora-frontend/android` | `67e061c2…` | `cc2bb412` |
-| Vercel guards (`rora-frontend`, `rora-landing`, `rora-waitlist`) | | `git.deploymentEnabled: false`, all three |
+`documents`, `current`, `upcoming` and `safety-checks-interim` are unchanged. No document id, hash, binding or acceptance changes. The notice retires itself when v2 takes effect.
 
-**Against live `662e3cf2` (files changed):**
+### 1.3 Tree checks (product commit `154619f0`; R adds only docs)
 
-| Path | Files |
-|---|---|
-| `backend-logic` | 292 |
-| `shared` | 2 |
-| `rora-admin-portal` | 16 |
-| `rora-frontend/src` | 268 |
-| `rora-frontend/ios` | 10 |
-| `rora-frontend/android` | 7 |
-| `embed-worker` | 8 |
-| `infra` | 8 |
-| `.github` | 4 |
-| `scripts` | 4 |
-| `rora-landing`, `rora-waitlist` | 0 |
+| Path | Tree | Equals | Files vs live `662e3cf2` | Files vs rev 1 `b91c9bc0` |
+|---|---|---|---|---|
+| `backend-logic` | `ad7a3f41…` | `8736a8b3`, except the 2 dist files (`b91c9bc0`) and `tests/legalRelease.test.mjs` | 294 | 2 (the freeze baselines) |
+| `shared` | `e3e74a4f…` | `8736a8b3`, except `legal/catalog.json` and `legal/release.json` (§1.2) | 2 | 2 |
+| `rora-admin-portal` | `587bf0b6…` | `8736a8b3` | 16 | 0 |
+| `embed-worker` | `ceeb983f…` | `8736a8b3` | 8 | 0 |
+| `infra` | `c373a48f…` | `8736a8b3` | 8 | 0 |
+| `.github` | `c2843634…` | `8736a8b3` | 4 | 0 |
+| `scripts` | `da2e5c60…` | `8736a8b3` | 4 | 0 |
+| `rora-landing`, `rora-waitlist` | `b7f56922…`, `fa1f440d…` | `8736a8b3` | 0 | 0 |
+| `rora-frontend` | `3bc5ff12…` | `cfb9e32d`, except `ios/**` and `UpcomingPolicy.jsx` | 499 | 15 (the client fixes) |
+| `rora-frontend/android` | `67e061c2…` | `cfb9e32d` | 7 | 0 |
+| `rora-frontend/ios` | `0342c257…` | `2f5ea072` | 10 | 0 |
 
-**So the API, the embed worker and the web app all redeploy, and both phones install new builds.**
-
-R contains:
-- live `662e3cf2` and `76f721a6`;
-- the R4 website `55a42b25`;
-- every web change of the interim (`e3fe4906`) and v2 (`4731119a`) web releases: no `rora-frontend` file of `4731119a` is missing from R.
-
-Nothing that is live is rolled back.
+- **Vercel guards** (`rora-frontend`, `rora-landing`, `rora-waitlist`): `git.deploymentEnabled: false`, all three.
+- **R contains** live `662e3cf2` and `76f721a6`, the interim web commit `e3fe4906`, and every `4731119a` legal file by path. Nothing that is live is rolled back.
+- **So the API, the embed worker and the web app all redeploy, and both phones install new builds.**
 
 ### 1.4 Assembly checks (all on R's product trees; `release-2/assembly-checks.txt`)
 
 | Check | Result |
 |---|---|
-| Legal | **349/349** source bindings match. `activationAllowed=false`. `checkLegalRelease` shows only the 4 inherited issues (`release_prerequisites_unresolved`, `terms_selection_mismatch`, `privacy_selection_mismatch`, `release_evidence_incomplete`). The CI integrity job (`assertLegalArtifactIntegrity({verifySources:true})`) gives `{"bound":349,"activationAllowed":false}` |
-| Client build check (`check_go client-build-check`: go) | On a git archive of R in /tmp: `npm ci` on the exact lock `2105a67b…` (287 packages), then the ordinary `npm run build`. Results: operations isolation 17 files clean; operations contract 18/18; freeze **9813/9813**; Vite **2980 modules**; private-data-plane 94 text assets, **0 findings**; 23 prerendered public pages; 0 source maps. Nothing committed |
-| Whole backend vitest | **3696/3696, 256 files** (placeholder env, as CI) |
+| Legal | **349/349** source bindings. `activationAllowed=false`. The CI integrity job's own command gives `{"bound":349,"activationAllowed":false}`. `checkLegalRelease` shows only the 4 inherited issues |
+| Client build check | `check_go client-build-check`: go. On a git archive of `154619f0` in /tmp:<br>- `npm ci` on the exact lock `2105a67b…` (287 packages) and the ordinary `npm run build`, exit 0;<br>- operations isolation 17 files clean; operations contract 18/18; freeze **9813/9813**;<br>- Vite **2979 modules** (rev 1: 2980; `useVerseLeave.js` is now a re-export nothing imports);<br>- private-data-plane 94 text assets, **0 findings**;<br>- 23 prerendered public pages; `public-legal/privacy.html` carries both interim notices; 0 source maps.<br>The first run, made while vitest ran alongside it, logged 13 transient Vite dep-scan "Request is outdated" messages and still exited 0. Rerun alone: 0 messages, the same 9419171-byte assets. The rev 1 tree built twice gives 0 both times. Nothing committed |
+| Frontend lint (CI job) | `npm --prefix rora-frontend run -s lint`: **0 errors**, 115 warnings (#1551's 18 errors are gone) |
+| Admin Control Plane (CI job) | privilege phase1 144/144, phase2 33+63, phase3 4+20, phase4 15+30, `test:privilege` 29/29.<br>`test:command-panel-phase6`: **39/39** (#1551's failing tier test passes); parity 7/7 (61440 paired assertions); authority 51/51.<br>The portal build is not rerun: the dist is `b91c9bc0`'s and the portal source is unchanged |
+| Backend Syntax Gate, Protected Data Codec | `check:syntax` exit 0; `test:protected-data` 80/80 |
+| Whole backend vitest | **3696/3696, 807 files** (placeholder env, as CI) |
 | Security node suites (as CI) | `infra/release/ciGate.test.mjs` **11/11**. Disposable `postgres:17`, all pass: `childSafetyL1Evidence` 28, `heldTexts` 20, `accountDeletionReview` 11, `takedownRequests` 16, `leastPrivilegeGrants` 10, `auditReaderRole` 19, `parentLinks` 19, `parentControls` 30, `ageSignalSequences` 11 |
-| CS migration proofs (not in CI; rerun on R) | `childSafetyCs1PartsSql` 14/14, `childSafetyCs6VerdictCache` 9/9, `childSafetyR3Fence` 8/8, `cs2ReportCallContext` 10/10, `cs3ConversationPreservation` 19/19, `cs6OwnerHeldMedia` 10/10, `cs6ScreeningFailed` 10/10, `ageSignalsTimeZone` 11/11. (`accountCopyReview.pgproof` needs an external `RORA_PROOF_DATABASE_URL`, so it is environmental and pre-sweep; 008 is proven by `accountDeletionReview`) |
-| Step L proof (§3.6) | `release-2/legal-notice-record.pgproof.mjs` **10/10** on disposable `postgres:17` with the real legal migrations |
+| CS migration proofs (not in CI) | Carried from rev 1: the SQL and backend code are byte-identical to `68c9945a`, and `backend-logic` differs only in the two freeze JSON files |
+| Secret scan | The scanner self-test passes; the regression-database config test passes. `scripts/security/scan-secrets.mjs --path` on the 31 files added or changed since `68c9945a`: **0 findings**. The tracked and history scans of `68c9945a` passed in CI (#1551). The whole-tree scan is not run here because it reads `docs/parking*` |
+| Step L | `legal-notice-record.gen.mjs` regenerated from R's catalog gives the **same** `8c458637…` and `f7b1afa9…`. The disposable proof 10/10 carries |
+| **GitHub CI on R** | **NOT READ from rora-Server.** Relay turns have no GitHub token (#262: `GITHUB_TOKEN` is for the grant only). Every CI job's command is reproduced above and passes. **`node infra/release/rel.mjs ci R` at P0 is the gate**, and it records the run IDs. If any job is red, the session stops, as at #1551 |
 
 ## 2. Owner prerequisites (before the grant session writes anything)
 
@@ -127,7 +123,7 @@ Nothing that is live is rolled back.
 - IP Geolocation and the visitor location headers are ON (owner, 30 Oct). They are proven in the smoke test (§3.7).
 
 **C. Grant-only values (#262).** `ACCESS_KEY_ID`, `SECRET_ACCESS_KEY` (Cloudflare R2, bucket-scoped), `GITHUB_TOKEN` (read-only) and `SENTRY_DSN` are in `backend-logic/.env` on rora-Server. In the grant session they move to:
-- an `rclone` remote config, mode 600, for the off-host backup (036);
+- an `rclone` remote config, mode 600, for the off-host backup to the bucket **`offsite-backups`** (036, §3.8);
 - `~/.config/rora-release/github-token`, mode 600, for `rel.mjs ci` and `deploy`;
 - the Railway `RORA_ERROR_TRACKER_DSN`.
 
@@ -138,29 +134,38 @@ Each is then removed from `.env`. Never printed.
 **E. Owner facts still open** (UNKNOWN (owner supplies)):
 - **The embed worker service** (Railway service `rora-embed`, `adorable-analysis-production.up.railway.app`): its source/branch setting and deploy trigger. `rel.mjs deploy` targets only the API service.
 - **O-4:** the backup destination; R2 is presumed from the grant inputs.
-- **O-15:** Sign in with Apple provider setup; 703's end-to-end proof waits for it.
+- **O-15:** Sign in with Apple provider setup; 703's full sign-in proof waits for it.
 - **O-16:** the disposable deletion account.
 - **O-6, O-9, O-10** (legal facts) and **O-17/O-18** (testers, reviewer account): Round 3/4 items, not blocking this deploy.
+
+**F. LEGAL-SLIP-1 (coordinator/owner decision before §3.8 step 2; it does not block the API deploy).** The v2 Privacy Policy (noticed, effective 2026-12-02) p10 says the daily recovery copies are stored on the same server as the database, kept "at most one copy for each of the last seven days", and "would not survive the loss of that server". Its p8 names OVH as holding the recovery copies, and names Cloudflare only for networking, CDN and geolocation. The off-host copy in §3.8 (runbook §3: a Cloudflare R2 bucket, lifecycle at least 30 days) makes those sentences untrue from the day it runs.
+- The data is encrypted to the owner's offline key, which Cloudflare never holds.
+- Brief Part 4 Round 3: check the shipped behaviour against the noticed texts, and correct before the effective date rather than activate text that overpromises.
+- Options:
+  1. run the off-host copy now, and publish a corrective notice before 2 December (a further interim notice plus a v2 text fix with its own notice): **recommended**, because a dead VPS currently loses everything (C1);
+  2. delay §3.8 step 2 until the text covers it.
+- Either way the release-2 interim notices are unaffected, and the served `2026-09-05` policy says nothing about backups.
 
 ## 3. Production steps, in order (the owner-granted direct session)
 
 ### 3.1 P0 (read-only)
 
-- **API:** `/health` `deployedSha` = `662e3cf2…`, workers ok.
+- **API:** `/health` `deployedSha` (expected `662e3cf2…`), workers ok.
 - **`rel.mjs rail`:**
-  - the API's active deployment is `7078c707…` (SUCCESS, `canRollback`);
-  - exactly one deploy trigger, branch `prod-pin`, with `origin/prod-pin` = `662e3cf2`;
-  - the variables fingerprint is recorded;
-  - the embed worker service's active deployment and source are recorded (E).
+  - record the API's **active deployment** (expected `7078c707…`, SUCCESS, `canRollback`). **That deployment is this release's API rollback target**, whatever it is at P0;
+  - exactly one deploy trigger, branch `prod-pin`, with `origin/prod-pin` = the live commit;
+  - the variables fingerprint;
+  - the embed worker service's active deployment and source (§2.E).
 - **`rel.mjs envnames`:** every §2.A name.
 - **R:**
   - `origin/server/platform-sweep-r` head = R;
   - §1.3's trees (`git rev-parse R:<path>`);
-  - `git diff --name-only b91c9bc0 R` lists only `docs/reports/platform-sweep-2026-10/server/` files;
+  - `git diff --name-only 154619f0 R` lists only `docs/reports/platform-sweep-2026-10/server/` files;
   - `checkLegalRelease` = the 4 inherited issues;
-  - **`node infra/release/rel.mjs ci R` is green** (Rora Baseline Checks, Secret Scan, Rora Backend Suites with the legal job). If CI can't pass, the owner decides; the gate is never routed around.
-- **Catalog prerequisite reads** (BEGIN TRANSACTION READ ONLY; names and counts only), with the scripts in `evidence/catalog/`:
-  - `r014-unknown-age-counts.mjs` (record it; the owner confirms their everyday account has a birthday);
+  - **`node infra/release/rel.mjs ci R` is green for every job**: Rora Baseline Checks (Frontend Lint And Build, Admin Control Plane, Backend Syntax Gate, Protected Data Codec), Secret Scan (both jobs) and Rora Backend Suites (vitest, Security Node Suites, Legal Artifact Integrity). Record the run IDs in the receipt. If CI can't pass, the owner decides; the gate is never routed around.
+- **The live web:** production is still `dpl_ALwXMC7jLxMR7LFhEepoQyzqSZpM`. If not, record what it is and use that as the §3.5 guard and rollback.
+- **Catalog prerequisite reads:** as rev 1. BEGIN TRANSACTION READ ONLY; names and counts only; the scripts in `evidence/catalog/`:
+  - `r014-unknown-age-counts.mjs` (the owner confirms their everyday account has a birthday);
   - `r2-1301-fence-prereq.mjs`, `r011-held-prereq.mjs` (11);
   - `d2-takedown-prereq.mjs`, `r012-copy-removal-prereq.mjs` (06);
   - `r031-hold-reasons.mjs` (09);
@@ -172,9 +177,9 @@ Each is then removed from `.env`. Never printed.
   - `cs6-verdicts-prereq.mjs` (16);
   - `cs2-report-call-prereq.mjs` (17);
   - `cs3-dm-preservation-prereq.mjs`, `cs3-grooming-prereq.mjs`, `cs3-media-refs-prereq.mjs` (18);
-  - `cs6-g1g2-prereq.mjs` (19 and 20: the `authorize_owned_media_v4` md5 `d341e136…` and 20's six live md5s);
-  - the 05 fixture comparison (`assert_admin_erasure_ready_v1` vs `tests/fixtures/accountDeletionReviewLive-2026-10-29.sql`);
-  - **the legal notice record:** `legal_upcoming_notice` = r5/r6, `/legal/upcoming`, 30 days, no events (as the v2 receipt read).
+  - `cs6-g1g2-prereq.mjs` (19 and 20);
+  - the 05 fixture comparison;
+  - **the legal notice record** (r5/r6, `/legal/upcoming`, 30 days, no events).
 
 `essential.account_deletion: failed` on `/health` is the known copy-review stall (PS-DEL-API-008/009). The release ships its fix; it is not a P0 mismatch.
 
@@ -209,6 +214,8 @@ Release 1's 01-04 are live and unchanged. Each file is verified by sha256 agains
 
 ### 3.3 Backend deploy (the guarded SHA method)
 
+`node infra/release/rel.mjs deploy R <the API deployment active at P0> <the live sha at P0>`, expected:
+
 `node infra/release/rel.mjs deploy R 7078c707-b0ad-4a88-8f7a-5bcdfd9a5c1b 662e3cf2f48468b657189c424bf9c95a12ab5f41`
 
 - The in-repo tool: sha256 `83ab9619…` on R.
@@ -231,14 +238,14 @@ Until it deploys, the old worker holds an admission with parts for a person. Tha
 
 One production deployment of R:
 - `gitSource {github, repoId 1120928789, ref server/platform-sweep-r, sha R}`;
-- the `w1-deploy.mjs` pattern of the interim and v2 releases, guarded on production still being `dpl_ALwXMC7jLxMR7LFhEepoQyzqSZpM`.
+- the `w1-deploy.mjs` pattern of the interim and v2 releases, guarded on production still being the deployment read at P0 (expected `dpl_ALwXMC7jLxMR7LFhEepoQyzqSZpM`).
 
 **Verify (passive, both hosts):**
 - the bundle has the v2 ids;
-- the interim section is present;
+- `/privacy` shows **both** interim sections (`safety-checks-interim` and `release-2-interim`, "Further changes before 2 December 2026");
 - `vercel inspect` shows sha R.
 
-**Rollback:** promote `dpl_ALwXMC7jLxMR7LFhEepoQyzqSZpM`. Deploy the web **after** the API: the new client's typed responses come from the new API.
+**Rollback:** promote the P0 production deployment. Deploy the web **after** the API: the new client's typed responses come from the new API.
 
 ### 3.6 Step L: the legal v2 notice record (after the API deploy; SENSITIVE legal)
 
@@ -302,15 +309,17 @@ One production deployment of R:
 
 **`prod-pin`:** moved to R after `deploy-verified`, so the dashboard can only redeploy what is live.
 
-### 3.8 Backups (036; the restore point for this release)
+### 3.8 Backups (036; off-host copy on the data host, per `infra/vps/recovery-runbook.md` §3)
 
-1. Configure the `rclone` R2 remote (§2.C) with restricted permissions.
-2. Run one `infra/vps/recovery-backup.py` pass with `offhost.state=copied`, lifecycle retention at least 30 days (O-4).
-3. **Before the migrations**, record the newest recovery point.
-4. Run the restore proof on another host per `infra/vps/recovery-runbook.md` §4, with the owner's key from the password manager (the key stays off the VPS).
-5. Write the receipt.
+1. On the **data host** (the OVH VPS): write `/etc/rora-recovery/rclone.conf` (mode 600, root) with the R2 remote (§2.C), using a write-only or no-delete credential. Add `offhost` = `{"rcloneRemote": "<remote>:offsite-backups", "rcloneConfig": "/etc/rora-recovery/rclone.conf", "verify": "download"}` (or `"list"` for a list-only credential).
+2. **After the LEGAL-SLIP-1 decision (§2.F):** run `sudo infra/vps/install-recovery.sh` from R, then `sudo systemctl start rora-recovery.service`.
+3. Confirm `jq '.offhost.state, .review' /var/lib/rora-recovery/status.json` shows `"copied"` and no review.
+4. Set the bucket's lifecycle rule to at least 30 days (the runbook; O-4). The VPS never deletes off-host objects.
+5. **Before the migrations,** record the newest recovery point (local or off-host) as this release's restore point.
+6. Run the restore proof on another host (runbook §4; rora-Server has Docker), with the owner's key from the password manager. The key never goes to the VPS.
+7. Write the receipt in `evidence/`. Set `keyRecoveryTested: true` only after the proof passes.
 
-**Steps 1-3 run before §3.2** (the restore point for this release); steps 4-5 may follow the deploy.
+Steps 1, 3 (if step 2 ran) and 5 run before §3.2. Steps 6 and 7 may follow the deploy. If the decision in §2.F is to delay, step 5 uses the newest local point and steps 2-4 follow the text decision.
 
 ### 3.9 Phones
 
@@ -340,14 +349,17 @@ Nothing in that window is unsafe; the phones install as soon as `phones-availabl
 
 | What | How |
 |---|---|
-| **API** | Railway rollback to **`7078c707-b0ad-4a88-8f7a-5bcdfd9a5c1b`** (`662e3cf2`, release 1, `canRollback` at P0). Second fallback `c2a5d425` (`76f721a6`). **Never `446995f5`, `79b56524` or `4d2327da`.** Re-read the then-current target at P0 |
+| **API** | Railway rollback to **the deployment active at P0** (expected `7078c707-b0ad-4a88-8f7a-5bcdfd9a5c1b` = `662e3cf2`, release 1). Second fallback `c2a5d425` (`76f721a6`). **Never `446995f5`, `79b56524` or `4d2327da`** |
 | **Embed worker** | its P0 active deployment |
-| **Web** | promote `dpl_ALwXMC7jLxMR7LFhEepoQyzqSZpM` |
+| **Web** | promote the P0 production deployment (expected `dpl_ALwXMC7jLxMR7LFhEepoQyzqSZpM`) |
 | **Schema** | Roll back code first. The new objects are additive or strictly narrower, and the old API calls none of the new functions. If a schema rollback is needed: the paired rollback files in reverse order (20 → 05), each verified by sha256. All are data-preserving; 06 refuses while any notice exists (keep the records) |
 | **Step L** | its rollback file |
+| **Backups** | the off-host copy is additive: remove the `offhost` key to stop it. Off-host objects are never deleted by the VPS |
 | **Legal** | nothing is activated |
 
 ## 6. What this release carries (to verify live and close by ID)
+
+Everything in rev 1 §6, plus:
 
 **Server** (fixed-unverified on source; detail in `phase3-round2.md` and `phase3-round3.md`):
 
@@ -355,12 +367,17 @@ Nothing in that window is unsafe; the phones install as soon as `phones-availabl
 |---|---|
 | P0 | 008 (deletion review; requests 3 and 4), 011 (text filter, refuse and hold), 012 (TAKE IT DOWN backend), 906 (CS-1) |
 | Moderation | 010/B1, 002 |
-| Age, minor mode, gates | 014 (follow rule 16-6, feed, discovery), 031 (store signals, lowest age, revocation), 902, 903, 901, 904 (Texas parent link and controls), 905, 047/G-0, 907 (CS-2), 908 (CS-3 and `child_grooming`), 910 (CS-5) |
+| Age, minor mode, gates | 014 (follow rule 16-6, feed, discovery), 031, 902, 903, 901, 904, 905, 047/G-0, 907 (CS-2), 908 (CS-3 and `child_grooming`), 910 (CS-5) |
 | CS-6 and calls | 912 subset (verdict cache, forward reuse, G1, G2, send states), 911 groundwork |
 | Operations and hardening | 057, 004/016/017, 015, 022, 023, 025, 032, 045, 054, 034 (Sentry), 048, 055/021 (CI and `rel.mjs`), 036 (with §3.8), 717 server half |
-| Legal | 042: the v2 notice record (§3.6) and the interim notice carried |
+| Legal | 042: the v2 notice record (§3.6), the interim notice `safety-checks-interim` carried, and **`release-2-interim`** (new in rev 2) |
 
-**Client** (android): every item in `r3-client-source.md`, including 703 client, 012 form, 030, 409, 400, 402, 401, 408, the F round and the R3C corrections.
+**Client** (android `cfb9e32d`):
+- every item in `r3-client-source.md` (703 client, the 012 form, 030, 409, 400, 402, 401, 408, the F round including 413/716);
+- the R3C corrections;
+- **the release-2 CI fix** (lint; the audience shell owns Leave);
+- R3C-5/R3C-6;
+- **PS-UX-IOS-720** (the operator-only opt-out in VerseNav).
 
 **iOS:** 700, 701, the 031 bridge and the scroll hold.
 
@@ -368,24 +385,25 @@ Nothing in that window is unsafe; the phones install as soon as `phones-availabl
 
 ## 7. Limits and open items (none blocks the grant)
 
+- **GitHub CI on R is not read here** (§1.4). `rel.mjs ci R` at P0 is the gate. The coordinator may confirm the run IDs beforehand (android can read Actions).
+- **LEGAL-SLIP-1** (§2.F): the v2 backup text vs the off-host copy. A coordinator/owner decision.
+- **Store forms:** proposed answers in `store-forms.md` (Play Data safety, App Privacy, both age questionnaires, UGC, review notes, URLs). New P3 for the iMac: the optional TAKE IT DOWN phone number is not in `PrivacyInfo.xcprivacy`.
 - **Owner facts:**
   - the embed worker's deploy method;
-  - O-4;
-  - O-15 (703's end-to-end proof waits);
+  - O-4 (the R2 bucket `offsite-backups` is presumed from the grant inputs);
+  - O-15 (703's full sign-in proof waits);
   - O-16;
   - O-6, O-9, O-10 (the remaining `release.json` requirements: Round 4).
 - **Not in release 2:**
   - CS-4 (waits for NCMEC's interface);
-  - CS-6 items 1 and 5, and the two recovery contracts (CS6-ROOM-RETRY, CS6-HUB-RELEASE-RECEIPT): after release 2 by the coordinator's decision;
-  - the Discord avatar import: post-seal.
-- **Copy notes:**
-  - R3C-4 (P3): "Verse direct messages check this setting on every send" also covers Verse group threads; android folds it at its next touch;
-  - the Round 4 text should state the group limit.
+  - CS-6 items 1 and 5, CS6-ROOM-RETRY and CS6-HUB-RELEASE-RECEIPT (after release 2);
+  - the Discord avatar import (post-seal).
+- **Copy notes:** R3C-4 (P3, Verse group threads); the P3 Fast Refresh warning in `commandPanelAudienceSections.jsx`.
 - **Environmental:** the `accountCopyReview` proof needs an external database. Two chunk-size warnings (client and portal) are inherited.
 - **No live verification happened here:** everything is source, fixture or disposable DB. This proposal claims no owner acceptance.
 
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-proposal-2.md
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2/assembly-checks.txt
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/store-forms.md
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2/legal-notice-record.sql
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2/legal-notice-record.rollback.sql
-/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2/legal-notice-record.pgproof.txt

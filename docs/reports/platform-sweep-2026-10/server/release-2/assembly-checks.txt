@@ -1,86 +1,69 @@
-# Release 2 assembly checks on the product commit b91c9bc0e9decc16743611615a993e1920fb51b6 (server-assemble, exec server-mvwaaomz-91j5i, 2026-10-31T16:22:12Z)
-## first-parent commits on server/platform-sweep-r after ddc9724c (release 1 receipt)
-b91c9bc0e build(platform-sweep-r): release 2 admin portal dist rebuilt from the reviewed portal source of 7bff04a5 under check_go admin-portal-build (go); npm c
-6ecdd5d01 legal(platform-sweep-r): release 2 - the owner-granted legal v2 notice files from server/legal-v2-notice-web 4731119a, merged by path (coordinator app
-99db5fe3d merge(platform-sweep-r): release 2 - iMac ios-source 2f5ea072 (server ios-review PASS #1442: native 2d7e8fe0 Declared Age Range bridge, fa7b653b Setti
-a89583f8a merge(platform-sweep-r): release 2 - android client-source cc2bb412 (server client-contract PASS #1547, iMac parity PASS #1548), which carries server-
-## trees of b91c9bc0e9decc16743611615a993e1920fb51b6 against the reviewed inputs
-backend-logic vs 7bff04a5 differs only in: backend-logic/priv-portal-dist/assets/index-BLFM0ZT-.js backend-logic/priv-portal-dist/index.html backend-logic/tests/legalRelease.test.mjs 
-shared vs 7bff04a5 differs only in: shared/legal/catalog.json shared/legal/release.json 
-rora-admin-portal = 7bff04a5 (tree 587bf0b6b102fc959903b012b442925512f1525f)
-infra = 7bff04a5 (tree c373a48f0ea7ba28aec87066f127acafcc860c59)
-embed-worker = 7bff04a5 (tree ceeb983f4abb67e7e56df25a7a1092b4f960b9ce)
-.github = 7bff04a5 (tree c28436342d19b6e2470d078f7d4566905ae6d110)
-scripts = 7bff04a5 (tree da2e5c608d9d4af508063c8afd51c03c7d389ce3)
-rora-landing = 7bff04a5 (tree b7f56922943a0b00888009b39ae9ddee55f7d80e)
-rora-waitlist = 7bff04a5 (tree fa1f440d3863830151daaa5ab0713c968c1fbd18)
-rora-frontend vs cc2bb412 differs only in: rora-frontend/ios/App/App.xcodeproj/project.pbxproj rora-frontend/ios/App/App/App.entitlements rora-frontend/ios/App/App/Info.plist rora-frontend/ios/App/App/PrivacyInfo.xcprivacy rora-frontend/ios/App/App/RoraAgeSignalPolicy.swift rora-frontend/ios/App/App/RoraAgeSignalsPlugin.swift rora-frontend/ios/App/App/RoraMainScrollPolicy.swift rora-frontend/ios/App/App/SceneDelegate.swift rora-frontend/ios/App/Tests/AgeSignalFixtures/main.swift rora-frontend/ios/App/Tests/MainScrollPolicyFixtures/main.swift rora-frontend/src/pages/legal/UpcomingPolicy.jsx 
-rora-frontend/ios = 2f5ea072 (tree 0342c257ed63a26056b8c9aa36a080542e3819f8)
-rora-frontend/android = cc2bb412 (tree 67e061c2e7ae1879ca28168083db76b848131e5e)
-## against live 662e3cf2 (files changed)
-backend-logic: 292
-shared: 2
-rora-admin-portal: 16
-rora-frontend/src: 268
-rora-frontend/ios: 10
-rora-frontend/android: 7
-embed-worker: 8
-infra: 8
-.github: 4
-scripts: 4
-rora-landing: 0
-rora-waitlist: 0
-## legal
-intendedSelection == 4731119a: True
-documentHashes == 4731119a: True
-effectiveDate == 4731119a: True
-activationAllowed False
-all other top-level keys == 7bff04a5: True ['activationAllowed', 'featureProfile', 'requirements']
-bindings differing from 7bff04a5: ['rora-frontend/src/pages/legal/UpcomingPolicy.jsx']
-bindings match working tree: 349 / 349
-shared/legal/catalog.json bound: False
-backend-logic/tests/legalRelease.test.mjs bound: False
-catalog current: {'terms': 'terms:2026-03-12:0fd2e027afe65b6a', 'privacy': 'privacy:2026-09-05:067c5d437baa43d7'} | upcoming: {'terms': 'terms:2026-10-31.r9:55c1b023719c72cc', 'privacy': 'privacy:2026-10-31.r9:9540fa379d3d13ba'}
-checkLegalRelease: {"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}
-integrity job: {"bound":349,"activationAllowed":false}
-vercel guards: rora-frontend=False rora-landing=False rora-waitlist=False 
-## portal dist (check_go admin-portal-build: go)
-cecd82d153d4f782c30da6961c232bc0db97d32d759f92e28c76658c1fdd00df  backend-logic/priv-portal-dist/index.html
-181f2ed19977f7a24143f017f21bd71c7e9f1400d42693a719f1715334774a34  backend-logic/priv-portal-dist/assets/index-BLFM0ZT-.js
-16fb74f33a3ae710e4276c73bf6030b277ca313e0e80b1f5522314a72d9de43d  backend-logic/priv-portal-dist/assets/index-CcOtrPp8.css
-portal lock 3181c4b50234e806f432521f2377930d1610bc0e7a7cb34edf032ed4056317ea
-## locks
-frontend 2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e
-backend c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5
-## client build check (check_go client-build-check: go; git archive of b91c9bc0e9decc16743611615a993e1920fb51b6 in /tmp; npm ci exact lock; npm run build; nothing committed)
-Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
-Command Panel operations contract — 18/18 checks passed
-Command Panel freeze (Phase 0a) — 9813/9813 passed
-✓ 2980 modules transformed.
-✓ built in 21.23s
-Private-data-plane bundle assertion passed: 94 text assets, 9414346 bytes, 0 forbidden findings.
-prerendered public pages: 23; source maps: 0
-## whole backend vitest (placeholder env SUPABASE_URL=http://127.0.0.1:9, fixture key)
- Test Files  256 passed (256)
-      Tests  3696 passed (3696)
-exit=0
-## security node suites
-infra/release/ciGate.test.mjs: 11/11
-tests/childSafetyL1Evidence.pgproof.mjs exit=0 | childSafetyL1Evidence.pgproof: 28 checks passed
-tests/heldTexts.pgproof.mjs exit=0 | 20 passed, 0 failed
-tests/accountDeletionReview.pgproof.mjs exit=0 | 11 passed, 0 failed
-tests/takedownRequests.pgproof.mjs exit=0 | 16 passed, 0 failed
-tests/leastPrivilegeGrants.pgproof.mjs exit=0 | 10 passed, 0 failed
-tests/auditReaderRole.pgproof.mjs exit=0 | 19/19 checks passed
-tests/parentLinks.pgproof.mjs exit=0 | 19 passed, 0 failed
-tests/parentControls.pgproof.mjs exit=0 | 30 passed, 0 failed
-tests/ageSignalSequences.pgproof.mjs exit=0 | 11 passed, 0 failed
-tests/childSafetyCs1PartsSql.pgproof.mjs exit=0 | 14/14 checks passed
-tests/childSafetyCs6VerdictCache.pgproof.mjs exit=0 | 9/9 checks passed
-tests/childSafetyR3Fence.pgproof.mjs exit=0 | childSafetyR3Fence.pgproof: 8 checks passed
-tests/cs2ReportCallContext.pgproof.mjs exit=0 | 10/10 checks passed
-tests/cs3ConversationPreservation.pgproof.mjs exit=0 | 19/19 checks passed
-tests/cs6OwnerHeldMedia.pgproof.mjs exit=0 | 10/10 checks passed (disposable PostgreSQL 17.11 (Debian 17.11-1.pgdg13+2))
-tests/cs6ScreeningFailed.pgproof.mjs exit=0 | 10/10 checks passed (disposable PostgreSQL 17.11 (Debian 17.11-1.pgdg13+2))
-tests/ageSignalsTimeZone.pgproof.mjs exit=0 | 11 passed, 0 failed
-tests/accountCopyReview.pgproof.mjs exit=1 | ENVIRONMENTAL: requires RORA_PROOF_DATABASE_URL (an external isolated database); pre-sweep proof, not in CI; 008 is proven by accountDeletionReview.pgproof 11/11
+PLATFORM-SWEEP release 2, REVISION 2: assembly checks
+Task server-assemble, exec server-mvws1y3e-oesuf, 2026-10-31. Rev 1 (68c9945a) was never deployed (CI red, #1551).
+Product commit: 154619f04ea51290246eb5eff0d6ca9a7f8e81c2 (R = the docs commit on top). Node v24.14.1 locally (CI uses Node 22).
+
+INPUTS
+- server 8736a8b3fb4503856fb1c97f65daf38ebf98f821 (iMac PASS #1575)
+- client cfb9e32d53dfa8cdcbbcb335b7afb422701b31ab (server client-contract #1569 and #1579; iMac parity #1580)
+- iOS 2f5ea072a27f21cf2c1786af13b683bcd01112d2 (server ios-review #1442)
+- legal files by path from 4731119a (as in rev 1); portal dist from b91c9bc0
+- interim note 2: coord/platform-sweep b3524ff2 interim-privacy-note-2.md, sha256 b8e6dfb3667de7a6dedad9dcc7b07c7214f5ab44fc9cb14ef4a35e285536e564
+
+FIRST-PARENT
+68c9945a (rev 1) -> 15143e9d merge cfb9e32d (CLEAN, auto-merged shared/legal/release.json) -> 154619f0 catalog release-2-interim -> R (docs)
+
+TREE EQUALITY (product commit)
+- backend-logic vs 8736a8b3: only tests/legalRelease.test.mjs (== 4731119a) and priv-portal-dist (the 2 files == b91c9bc0; no diff vs b91c9bc0)
+- shared vs 8736a8b3: legal/catalog.json (4731119a + release-2-interim), legal/release.json (+6 v2 replacements:
+  intendedSelection x2, documentHashes x2, effectiveDate 2026-12-02, UpcomingPolicy.jsx 711c38a0)
+- rora-admin-portal, embed-worker, infra, .github, scripts, rora-landing, rora-waitlist vs 8736a8b3: 0 files differ
+- rora-frontend vs cfb9e32d (excluding ios): only src/pages/legal/UpcomingPolicy.jsx (== 4731119a)
+- rora-frontend/ios vs 2f5ea072: 0 differ
+- vs rev 1 b91c9bc0: backend-logic 2 (the freeze JSON), shared 2, rora-frontend 15, everything else 0
+- trees: backend-logic ad7a3f41, shared e3e74a4f, rora-admin-portal 587bf0b6, embed-worker ceeb983f, infra c373a48f, .github c2843634,
+  scripts da2e5c60, rora-frontend 3bc5ff12, rora-frontend/android 67e061c2, rora-frontend/ios 0342c257
+- Vercel guards: rora-frontend, rora-landing, rora-waitlist git.deploymentEnabled false
+- live 662e3cf2 and 76f721a6 are ancestors of the product commit
+
+CATALOG ADDITION (154619f0)
+- interimNotices keys: safety-checks-interim (unchanged), release-2-interim (new)
+- release-2-interim: kind privacy; appliesTo privacy:2026-09-05:067c5d437baa43d7; title "Further changes before 2 December 2026"; 8 paragraphs exact;
+  sha256 a555c602913f1f4a8953677f8b65ba28a06d7a4a4e21f7bdd068e1bdcd0405cb (paragraphs joined by a blank line, UTF-8); acceptance none
+- schemaVersion, documents, current, upcoming: equal to 4731119a
+- rora-frontend src/pages/legal/CurrentPolicy.test.mjs: 4/4
+- the prerendered public-legal/privacy.html contains both interim titles
+
+LEGAL
+- assertLegalArtifactIntegrity({verifySources:true}) -> {"bound":349,"activationAllowed":false}
+- scripts/checkLegalRelease.mjs -> ready false; issues: release_prerequisites_unresolved, terms_selection_mismatch, privacy_selection_mismatch,
+  release_evidence_incomplete (the 4 inherited)
+- step L regenerated from R's catalog: legal-notice-record.sql 8c45863739b84942851b42de5b1b154827e1445a47ff9f5edf02127ef79b3a2b,
+  rollback f7b1afa950abfefe9326e8f5941e89ddab55c8599a2456830edf932631d0d686 (SAME as rev 1); the disposable proof 10/10 carries
+
+CLIENT BUILD CHECK (check_go client-build-check: go; git archive of 154619f0 in /tmp; nothing committed)
+- npm ci: 287 packages, lock 2105a67b
+- prebuild: operations isolation 17 files clean; operations contract 18/18; freeze 9813/9813
+- vite build: 2979 modules (rev 1: 2980; useVerseLeave.js is now a re-export nothing imports); exit 0
+- private-data-plane: 94 text assets, 9419171 bytes, 0 forbidden findings; 23 prerendered pages; 0 source maps
+- note: the first run (vitest running alongside) logged 13 transient vite:dep-scan "Request is outdated" lines, exit 0. Rerun alone: 0 lines,
+  same assets. The rev 1 tree built twice: 0 both times.
+
+CI JOB COMMANDS REPRODUCED (on the product tree)
+- Rora Baseline Checks:
+  - Frontend Lint And Build: lint 0 errors / 115 warnings; build as above
+  - Admin Control Plane: privilege phase1 144/144; phase2 33/33 + 63/63; phase3 4/4 + 20; phase4 15/15 + 30/30; test:privilege 29/29;
+    command-panel-phase6 39/39 + parity 7/7 (61440) + authority 51/51 (CI placeholder SUPABASE env). The portal build is not rerun (the dist is b91c9bc0's)
+  - Backend Syntax Gate: check:syntax exit 0
+  - Protected Data Codec: test:protected-data 80/80
+- Rora Backend Suites:
+  - whole vitest 807 files 3696/3696 (SUPABASE_URL=http://127.0.0.1:9)
+  - Security Node Suites: ciGate.test 11/11; pgproofs on disposable postgres:17: childSafetyL1Evidence 28, heldTexts 20, accountDeletionReview 11,
+    takedownRequests 16, leastPrivilegeGrants 10, auditReaderRole 19, parentLinks 19, parentControls 30, ageSignalSequences 11 (all pass)
+  - Legal Artifact Integrity: as LEGAL above
+- Secret Scan: test-secret-scanner pass; testRegressionDatabaseConfig pass; scan-secrets.mjs --path on the 31 files added or changed since 68c9945a:
+  0 findings. The tracked and history scans of 68c9945a passed in CI (#1551 run 41219661971). The whole-tree scan reads docs/parking*, so it is not run here.
+- GitHub Actions results on R: NOT READ (no token in relay turns, #262). P0 gate: node infra/release/rel.mjs ci R.
+
+CARRIED FROM REV 1 (byte-identical SQL and backend code; backend-logic differs only in the two freeze JSON files)
+- the CS migration proofs: childSafetyCs1PartsSql 14/14, childSafetyCs6VerdictCache 9/9, childSafetyR3Fence 8/8, cs2ReportCallContext 10/10,
+  cs3ConversationPreservation 19/19, cs6OwnerHeldMedia 10/10, cs6ScreeningFailed 10/10, ageSignalsTimeZone 11/11
