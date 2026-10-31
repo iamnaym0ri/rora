@@ -5,7 +5,24 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task (this handoff):** `server-verify-release` (exec `server-mvwymhf0-l2txu`): **RELEASE 2 RELEASE-VERIFIED**, bound to R `85b10e22`. Report: `release-receipt-2.md`; evidence: `evidence/release-2-final/`.
+- **Current task (this handoff):** `server-fix-release` (exec `server-mvx03aw1-r0a5p`): **RELEASE 2.1 SERVER SOURCE** = **`37f15ac04699ea33df04853db99265b97496b17b`** on **`server/platform-sweep-r`**.
+  - It is ONE delta from the live R `85b10e22` (docs head `95e50ded`), pushed and remote-verified. Report: `release-2-1-source.md` ON THE R BRANCH.
+  - **The fixes:**
+    - **F1:** `release_publication_hold` checks the planned screens (the attachment plus its covers);
+    - **F2:** scan part object keys carry a parent-upload tag;
+    - **062:** `unchecked` plus a background readiness check;
+    - **migration 21** (`…2026-10-31_21_oauth_identities_apple_column.sql` `fa181832`, rollback `918b4bc0`): REVOKE ALL from anon/authenticated on `oauth_identities`, then the TRACK_B column; pgproof 9/9, added to CI.
+  - **Checks:**
+    - binding `rora_embed_worker.py` → `8fe285f5`; 349/349; `activationAllowed=false`;
+    - vitest 3704/3704; 9 CI pgproofs plus 21 plus CS1-SQL pass;
+    - worker `scan_parts_contract` 24/24; the other worker proofs are environmental, identical on R.
+  - **Deploy units:** API (scanPartStore/health/admissionStage) and embed worker (F1). The web, phones and client trees are unchanged.
+  - **Applying 21 turns Apple on in the live API** within 60 s (the `APPLE_*` variables are set).
+  - **Next:**
+    - the iMac reviews this delta (incl. migration 21) as server-review;
+    - then the 2.1 assembly: R2.1 = this head, plus the off-site backup and the website-only backup wording (coordinator/owner);
+    - then the owner grant.
+- **Previous task:** `server-verify-release` (exec `server-mvwymhf0-l2txu`): **RELEASE 2 RELEASE-VERIFIED**, bound to R `85b10e22`. Report: `release-receipt-2.md`; evidence: `evidence/release-2-final/`.
   - **Install receipts** (android #1589, APK `8d3d03f7`; iPhone #1588, ZIP `1c7189f4`) bind to R; accounts 30 and 28 are preserved.
   - **Live state:**
     - API **`8e384f6c`** = the redeploy of R from the owner's `APPLE_*` variables (O-15);
