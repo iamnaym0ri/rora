@@ -362,3 +362,52 @@ CS-1 (PS-SAFE-API-906) is complete on source on every surface that admits a PDF,
 1. **The Discord connector avatar import** through admission, L1 and L2 (option b, decided). Today it is hotlinked from Discord's CDN (§1.4).
 
 Then the verdict cache (CS-6 item 3), CS-2, CS-3, CS-5, CS-6, 911 and 025. At the one CS server-source: android's latest cumulative binding request.
+
+## 6. CS-1: the Discord connector avatar is no longer hotlinked (PS-SAFE-API-906)
+
+The coordinator chose option (b) for the Discord avatar (§1.4): import it through admission, L1 and L2; on a failure or refusal show no avatar; never hotlink. This chunk does the part that is safe on its own (never hotlink) and prepares the import. The import itself needs a decision about one sensitive patch (§6.3).
+
+### 6.1 What changed (source)
+
+- **`roraArch/contracts/oauthContracts.js`:** `buildDiscordConnectorSnapshot` keeps only Discord's avatar **hash** (`discordAvatarHash`: 32 hex, `a_` when animated; anything else is null), never a `cdn.discordapp.com` URL.
+- **`roraArch/contracts/connectorContract.js`:**
+  - **Both writers** (`linkDiscordConnector` and `refreshDiscordConnectorOnSignIn`) store the identity through `discordIdentity`: the hash, plus an imported image (`avatarMedia`) only while it is the same Discord account's same avatar, otherwise dropped.
+  - **The card** (`buildConnectorCardView`) shows only an imported image whose recorded hash is the identity's current one, and only when it is a Rora media reference or the API's own `/media/owned/<uuid>` path; otherwise `null`.
+  - **Legacy data:** a hotlinked URL in an existing row is never served again. There are none live: the count below is 0.
+- **Client:** no change. `ConnectorActivityCard.jsx` already renders the avatar only when it is present.
+- **Not changed:** the sign-in profile normalizer's `avatar` (`extractDiscordProfile`, and Google's `photos[0]`). It has no consumer: nothing stores or serves it (re-checked, as in §1.4).
+
+### 6.2 Proof
+
+| Check | Result |
+|---|---|
+| I `discordAvatarNoHotlink` (new) | **5/5**:<br>- the snapshot keeps the validated hash only (5 malformed avatars give null) and never contains `cdn.discordapp.com`;<br>- an imported image is kept only for the same account and hash;<br>- the card never serves a legacy hotlinked URL, a stale hash, a Discord or foreign URL, or a traversal path;<br>- both REAL writers, against a mocked `supabase`, store no URL, keep a matching imported image and drop it when the avatar changes. |
+| Negative control | Putting back the old card line (`identity.avatar`): 2 of 5 fail. Restored. |
+| I `discordConnection` + `discordImport` | pass (19/19 together with the new file) |
+| node `authOAuthContract` | Its snapshot check is updated: no URL, a real hash is kept. 87/88. The one failure (`region_required` has no entry in `rora-frontend/src/main/utils/oauthErrorCopy.js`) fails **identically on the base tree**: that copy is android's newer client, not this branch's `rora-frontend`. Re-check it on the combined R. |
+| Whole vitest | **245 files, 3606/3606** |
+| Live read (read-only, `evidence/catalog/cs1-discord-avatar-prereq.mjs` → results) | **0 Discord connectors**, 0 with a hotlinked avatar, 0 connector slot admissions; the md5s of the two slot functions; `user_connectors` columns, grants and triggers |
+
+### 6.3 The import itself: the cost, and the decision it needs (UNRESOLVED, coordinator)
+
+Importing the avatar through admission reuses everything that exists except three live functions. Each would be patched in place by anchors, exactly as MAIN-B5R2 D10 patched them for the anonymous Verse author's picture (refuse unless every anchor occurs once; skip when already patched):
+
+1. **`media_safety_slot_target_check_v1`** (live md5 `bcc3b532…`): one more pair, `('user_profile','user_connectors')`, with the path `identity.avatarMedia`, the owner's own `discord` row only, subject `<connectorId>:avatarMedia`.
+2. **`media_safety_install_slot_v1`** (live md5 `1c3accc8…`): install that path into `user_connectors.metadata` on release.
+3. **`authorize_owned_media_v4`: SENSITIVE (media byte authorization).** Today a profile-audience object is viewable by others only when `user_profiles` references it (picture, banner or background). An imported connector avatar would otherwise be visible to its owner only. So the patch must let viewers read an object referenced by a linked Discord connector's `identity.avatarMedia`, under the card's own audience rules (`importAudience`, profile visibility, blocks), restated in SQL.
+
+The API half is small: fetch `https://cdn.discordapp.com/avatars/<id>/<hash>.png?size=256`, with the URL built only from the validated snowflake and hash, a timeout, no redirects, a size cap and an image type. Then `uploadToBucket` (L1), then `admitSlotMedia` (L2), and the card already reads the result.
+
+**The decision (coordinator):**
+
+- **(b1) Build the import now.** Three in-place patches, one of them to media authorization, for a feature with 0 live users.
+- **(b2) Keep it as it is now.** No hotlink and no avatar, which is option (b)'s own failure behaviour. Build the import after the seal with the media-authorization patch reviewed on its own. **My recommendation is (b2).** CS-1's requirement is that no unscanned external image is shown, and that holds now.
+
+### 6.4 Release entries
+
+- **Bindings refreshed (3):**
+  - `backend-logic/roraArch/contracts/connectorContract.js` (`cf9f3548…`);
+  - `backend-logic/roraArch/contracts/oauthContracts.js` (`911e08bc…`);
+  - `backend-logic/tests/authOAuthContract.mjs` (`a8b5fb4f…`).
+- `checkLegalRelease`: the 4 inherited issues plus android's `rora-frontend` bytes; `activationAllowed=false`.
+- No migration, environment variable or client change.

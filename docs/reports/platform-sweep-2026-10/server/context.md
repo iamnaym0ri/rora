@@ -10,15 +10,18 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
   - All 14 iOS fixture signals pass the real `storeAgeSignalSchema`, with the right bands.
   - **Next iMac review:** the delta from `2f5ea072`.
   - P3 note: the PrivacyInfo `OtherDataTypes` comment could also name the store age range.
-- **Current task (this handoff):** `server-fix-continue` (exec `server-mvvrnztx-q3bw7`): **CS-1 chunk 2c done** (`phase3-round3.md` §5), published as server-work.
-  - **Posts:** the worker screens a post video's registered covers (`VIDEO_PARTS_SQL`, `registered_video_parts`, `video_part_targets`); an incomplete set holds the post; budget 64.
-  - **Admissions:** an incomplete video set lists `partUnavailable` parts (worker: permanent `scan_part_unavailable`), so a video can't pass with its covers unchecked.
-  - **Uploads:** a video whose covers couldn't be stored answers the 503 hold.
-  - **Migration 15 sha is now `dab83d6a…`** (rollback `40a8ec51…`).
-  - **Tests:** pgproof 14/14; worker `scan_parts_contract` 18/18; vitest `childSafetyCs1PartsStore` 14/14; whole vitest 244 files 3601/3601; node:test upload 28/28.
-  - **Bindings refreshed:** `stagedMediaUpload.js`, `rora_embed_worker.py`.
-  - **NEXT (`server-fix-continue`):** the Discord connector avatar import (option b): on connector link/refresh, fetch the avatar from a fixed Discord CDN host, put it through L1 (stage) and L2 (admission/slot), and serve a Rora media reference; on failure or refusal show no avatar, never hotlink. That needs a client change for android (read the stored image).
-  - **Then:** the verdict cache (CS-6 item 3), CS-2/3/5/6, 911, 025.
+- **Current task (this handoff):** `server-fix-continue` (exec `server-mvvs2et9-t1899`): **CS-1, the Discord avatar is no longer hotlinked** (`phase3-round3.md` §6), published as server-work.
+  - **Source:** the snapshot keeps the hash only; both writers use `discordIdentity`; the card serves only an imported, hash-matched Rora image, else null.
+  - **Tests:** `discordAvatarNoHotlink` 5/5 with a negative control; the two Discord suites 19/19 together; whole vitest 245 files 3606/3606.
+  - **Bindings refreshed (3):** `connectorContract.js`, `oauthContracts.js`, `tests/authOAuthContract.mjs`.
+  - **`authOAuthContract`** is 87/88; the `region_required` copy check fails identically on base (android's copy). Re-check it on the combined R.
+  - **UNRESOLVED (coordinator):** the import itself needs 3 in-place patches (slot target check, install slot, and SENSITIVE `authorize_owned_media_v4`) with 0 live Discord connectors. My recommendation is (b2): no hotlink and no avatar now, the import after the seal.
+- **Previous (`server-fix-continue` exec `server-mvvrnztx-q3bw7`): CS-1 chunk 2c** (`phase3-round3.md` §5), #1446 `1215a09e`.
+  - Posts: the worker screens post-video covers.
+  - Admissions: incomplete video sets fail closed.
+  - Uploads: a video whose covers couldn't be stored answers the 503 hold.
+  - Migration 15 sha `dab83d6a…`.
+  - **NEXT (`server-fix-continue`):** the verdict cache (CS-6 item 3; first measure what already exists), then CS-2, CS-3, CS-5 and CS-6 server parts, 911 and 025. The Discord import only if the coordinator picks (b1).
   - **At the ONE CS server-source:** fold android's latest cumulative binding request.
   - **Chunk history:** 2b #1440 `5101cced` (§4); 2a #1434 `f2c92123` (§3).
 - **Previous:** `server-fix-continue` (exec `server-mvvmcpbt-fbhsw`): chunk 2a, #1434 `f2c92123`.

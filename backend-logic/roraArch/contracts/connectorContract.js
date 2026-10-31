@@ -8,6 +8,8 @@
 
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
+import { classifyMediaValue } from "../../mediaArch/mediaProjection.js";
+import { MEDIA_CLASS } from "../../mediaArch/mediaContract.js";
 
 // --- Connector Types ---
 
@@ -246,17 +248,42 @@ export async function linkDiscordConnector(userId, snapshot) {
     metadata: {
       importAudience,
       importedAt: new Date().toISOString(),
-      identity: {
-        externalId: snapshot.externalId,
-        username: snapshot.username || null,
-        displayName: snapshot.displayName || null,
-        avatar: snapshot.avatar || null,
-        accountCreatedAt: snapshot.accountCreatedAt || null,
-      },
+      identity: discordIdentity(snapshot, current.data?.metadata?.identity),
       connections,
       syncedAt: new Date().toISOString(),
     },
   });
+}
+
+// CS-1 (PS-SAFE-API-906): the identity a Discord connector stores. Discord's avatar is kept as its hash only,
+// never as a cdn.discordapp.com URL, so Rora never shows an external image it hasn't scanned. An imported
+// image (`avatarMedia`, written only by the media-safety release of an admitted import) is kept while it is
+// the same Discord account's same avatar, and dropped otherwise.
+const DISCORD_AVATAR_HASH = /^(?:a_)?[0-9a-f]{32}$/;
+export function discordIdentity(snapshot, previous = null) {
+  const avatarHash = DISCORD_AVATAR_HASH.test(String(snapshot?.avatarHash || "")) ? String(snapshot.avatarHash) : null;
+  const prior = previous && typeof previous === "object" ? previous : {};
+  const keep = avatarHash && prior.externalId === snapshot?.externalId && prior.avatarHash === avatarHash
+    && prior.avatarMedia && typeof prior.avatarMedia === "object";
+  return {
+    externalId: snapshot?.externalId,
+    username: snapshot?.username || null,
+    displayName: snapshot?.displayName || null,
+    avatarHash,
+    ...(keep ? { avatarMedia: prior.avatarMedia } : {}),
+    accountCreatedAt: snapshot?.accountCreatedAt || null,
+  };
+}
+
+// The only avatar the card may show: an image imported into Rora (a Rora media reference or the API's own
+// /media/owned/<id> path) whose recorded hash is the identity's current one. Never an external URL.
+function importedAvatarUrl(identity) {
+  const media = identity?.avatarMedia;
+  const url = typeof media?.url === "string" ? media.url.trim() : "";
+  if (!url || !identity.avatarHash || media.avatarHash !== identity.avatarHash) return null;
+  if (/^\/media\/owned\/[0-9a-f-]{36}$/.test(url)) return url;
+  const kind = classifyMediaValue(url).class;
+  return kind === MEDIA_CLASS.RORA_MEDIA_REFERENCE || kind === MEDIA_CLASS.RORA_STORAGE ? url : null;
 }
 
 /**
@@ -279,7 +306,7 @@ export function buildConnectorCardView(row) {
     identity: {
       displayName: identity.displayName || row.external_username || null,
       username: identity.username || row.external_username || null,
-      avatar: identity.avatar || null,
+      avatar: importedAvatarUrl(identity),
       accountCreatedAt: identity.accountCreatedAt || null,
     },
     connections: connections
@@ -359,13 +386,7 @@ export async function refreshDiscordConnectorOnSignIn(userId, snapshot) {
       last_sync_at: new Date().toISOString(),
       metadata: {
         ...previous,
-        identity: {
-          externalId: snapshot.externalId,
-          username: snapshot.username || null,
-          displayName: snapshot.displayName || null,
-          avatar: snapshot.avatar || null,
-          accountCreatedAt: snapshot.accountCreatedAt || null,
-        },
+        identity: discordIdentity(snapshot, previous.identity),
         connections: snapshot.connectionsFetched
           ? (Array.isArray(snapshot.connections) ? snapshot.connections : [])
           : keepConnections,
