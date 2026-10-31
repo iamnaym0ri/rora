@@ -325,6 +325,142 @@ class PostCovers(unittest.TestCase):
         self.assertIsNone(rule([(2, "b", "k0", "1" * 64, "video_cover", 0)], "e" * 64), "fewer rows than registered")
 
 
+def release_functions(recorder, *, covers, screen, media_kind="video"):
+    """Release 2.1 F1: screen_post_for_publication AND the REAL release_publication_hold from the worker source.
+
+    The post's gate satisfies every release condition except the screen count, so the count is what decides.
+    The apply cursor records the release UPDATE and reports one row changed.
+    """
+    source = open(os.path.join(HERE, "rora_embed_worker.py"), encoding="utf-8").read()
+    tree = ast.parse(source)
+    wanted = {"screen_post_for_publication", "release_publication_hold", "video_part_targets"}
+    body = [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name in wanted]
+    body += [node for node in tree.body if isinstance(node, ast.Assign)
+             and any(isinstance(t, ast.Name) and t.id in ("POST_MAX_SCREENS",) for t in node.targets)]
+    assert len([n for n in body if isinstance(n, ast.FunctionDef)]) == len(wanted)
+    from typing import Any, Dict, List, Optional, Tuple  # noqa: F401
+    gate = {"hold": True, "holdReason": "uncertain_result", "reasonCodes": [],
+            "checks": {"sourceRevision": "rev", "policy": {"active": True}, "hardPolicy": {"ran": True},
+                       "text": {"enabled": True, "hits": 0}, "media": {"required": True}}}
+    snapshot = {"post": {"id": 5, "user_id": 7001, "media": ["m"], "verse_type": None, "metadata": {"moderationGate": gate}},
+                "state": {"decision_state": "pending_review", "visibility_state": "soft_hidden", "metadata": {"publicationGate": gate}}}
+
+    class Cursor:
+        rowcount = 0
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def execute(self, sql, params=None):
+            recorder.setdefault("sql", []).append(" ".join(sql.split())[:60])
+            if "UPDATE public.moderation_subject_state" in sql:
+                recorder["release_update"] = True
+                self.rowcount = 1
+        def fetchone(self): return ("claimed", "media-worker:proof", 1)
+
+    class Conn:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def cursor(self): return Cursor()
+
+    class Psycopg:
+        @staticmethod
+        def connect(*_a, **_k): return Conn()
+
+    def screen_media(url, kind):
+        recorder.setdefault("screened", []).append((url, kind))
+        return screen(url, kind)
+
+    target = ({"url": "https://storage.invalid/v.mp4", "kind": "video", "sha256": "e" * 64, "mime": "video/mp4", "bucket": "b", "key": "posts/v.mp4"}
+              if media_kind == "video" else
+              {"url": "https://storage.invalid/i.jpg", "kind": "image", "sha256": "f" * 64, "mime": "image/jpeg", "bucket": "b", "key": "posts/i.jpg"})
+    namespace = {"Any": Any, "Dict": Dict, "List": List, "Optional": Optional, "Tuple": Tuple, "time": __import__("time"),
+                 "json": __import__("json"), "quote": __import__("urllib.parse").parse.quote, "SUPABASE_URL": "https://storage.invalid",
+                 "media_policy": mp, "media_assessment": ma, "WORKER_ID": "media-worker:proof", "DATABASE_URL": "postgres://proof",
+                 "MEDIA_DONE_SQL": "UPDATE done", "_lazy_psycopg": lambda: Psycopg,
+                 "moderation_post_snapshot": lambda cur, post_id, lock=False: snapshot,
+                 "human_approval_covers_job": lambda *a: False,
+                 "current_policy": lambda: {"active": True, "versionId": POLICY_ID, "required": ["suitability.image"], "mappingVersion": mp.MAPPING_VERSION},
+                 "active_specialist_capabilities": lambda policy: [], "open_derived_child_safety_case": lambda *a, **k: None,
+                 "publication_hold_active": lambda state: True,
+                 "extract_screenable_media": lambda media: [("m", media_kind)],
+                 "screening_store_for": lambda job_id: None,
+                 "resolve_screening_target": lambda url, owner: dict(target),
+                 "registered_video_parts": lambda t, owner: covers,
+                 "safety_providers": type("SP", (), {"screen_media": staticmethod(screen_media), "strongest": staticmethod(sp.strongest)}),
+                 "sanitize_general_result": lambda r: {"action": r.get("action"), "reasonCodes": list(r.get("reasonCodes") or [])},
+                 "legacy_object": lambda t, kind, result, policy: {"sha256": (t or {}).get("sha256"), "class": kind, "capabilities": {}},
+                 "post_source_revision": lambda post: "rev", "legacy_media_safety": lambda *a, **k: {"record": True},
+                 "_legacy_timings": lambda *a, **k: {}, "post_tier_disposition": lambda post, action, codes: {},
+                 "record_scanner_event": lambda *a, **k: recorder.setdefault("events", []).append(a[2] if len(a) > 2 else None),
+                 "upsert_moderation_subject_state": lambda cur, **k: recorder.setdefault("held", k) or True}
+    exec(compile(ast.Module(body=body, type_ignores=[]), "rora_embed_worker.py", "exec"), namespace)  # noqa: S102
+    namespace["_snapshot"] = snapshot
+    return namespace
+
+
+class PostCoverRelease(unittest.TestCase):
+    """Release 2.1 F1: release_publication_hold counted covers as extra media, so a post video with cover art never auto-released."""
+    cover = staticmethod(PostCovers.cover)
+    PASS = staticmethod(lambda url, kind: {"action": "pass", "reasonCodes": []})
+
+    def run_post(self, covers, screen, media_kind="video"):
+        rec = {}
+        fns = release_functions(rec, covers=covers, screen=screen, media_kind=media_kind)
+        return fns["screen_post_for_publication"](5, job=(9, 1, {})), rec, fns
+
+    def test_a_video_whose_cover_also_passed_is_released(self):
+        verdict, rec, _ = self.run_post([self.cover(1)], self.PASS)
+        self.assertEqual(len(rec["screened"]), 2)
+        self.assertEqual((verdict["expected"], verdict["completed"], verdict["scanned"], verdict["attachments"]), (2, 2, 2, 1))
+        self.assertTrue(verdict["released"])
+        self.assertTrue(rec.get("release_update"))
+
+    def test_a_video_with_two_covers_all_passing_is_released(self):
+        verdict, rec, _ = self.run_post([self.cover(1), self.cover(2)], self.PASS)
+        self.assertEqual(verdict["expected"], 3)
+        self.assertTrue(verdict["released"])
+
+    def test_an_uncertain_cover_keeps_the_post_held(self):
+        verdict, rec, _ = self.run_post([self.cover(1)], lambda url, kind: {"action": "manual" if url.endswith("c1.jpg") else "pass", "reasonCodes": []})
+        self.assertEqual(verdict["action"], "manual")
+        self.assertNotIn("release_update", rec)
+        self.assertEqual(rec["held"]["visibility_state"], "quarantined")
+
+    def test_an_uncertain_video_with_a_passing_cover_keeps_the_post_held(self):
+        verdict, rec, _ = self.run_post([self.cover(1)], lambda url, kind: {"action": "manual" if kind == "video" else "pass", "reasonCodes": []})
+        self.assertNotEqual(verdict["action"], "pass")
+        self.assertNotIn("release_update", rec)
+
+    def test_a_video_without_covers_and_an_image_release_exactly_as_before(self):
+        verdict, rec, _ = self.run_post([], self.PASS)
+        self.assertEqual((verdict["expected"], verdict["completed"]), (1, 1))
+        self.assertTrue(verdict["released"])
+        verdict, rec, _ = self.run_post([], self.PASS, media_kind="image")
+        self.assertEqual((verdict["expected"], verdict["completed"]), (1, 1))
+        self.assertTrue(verdict["released"])
+
+    def test_the_release_never_loosens_a_short_or_inconsistent_verdict(self):
+        rec = {}
+        fns = release_functions(rec, covers=[], screen=self.PASS)
+        release, snap = fns["release_publication_hold"], fns["_snapshot"]
+
+        class Cur:
+            rowcount = 1
+            def execute(self, *a, **k): rec["update"] = rec.get("update", 0) + 1
+
+        base = {"action": "pass", "completed": 2, "scanned": 2, "expected": 2, "attachments": 1}
+        self.assertTrue(release(Cur(), 5, snapshot=snap, verdict=dict(base)))
+        for bad in ({"completed": 1}, {"scanned": 1}, {"attachments": 0}, {"expected": 0, "completed": 0, "scanned": 0},
+                    {"expected": "2"}, {"action": "manual"}):
+            self.assertFalse(release(Cur(), 5, snapshot=snap, verdict={**base, **bad}), bad)
+        # A verdict without the planned count keeps the old rule: exactly one passed screen per attachment.
+        self.assertTrue(release(Cur(), 5, snapshot=snap, verdict={"action": "pass", "completed": 1}))
+        self.assertFalse(release(Cur(), 5, snapshot=snap, verdict={"action": "pass", "completed": 2}))
+        # The gate conditions still apply: a gate reason code holds the post whatever the count.
+        snap["state"]["metadata"]["publicationGate"]["reasonCodes"] = ["adult_policy_violation"]
+        snap["post"]["metadata"]["moderationGate"] = snap["state"]["metadata"]["publicationGate"]
+        self.assertFalse(release(Cur(), 5, snapshot=snap, verdict=dict(base)))
+
+
 class Placeholders(unittest.TestCase):
     def test_a_registered_part_without_a_location_is_a_permanent_failure_and_never_covers(self):
         fns = worker_functions(rec := {})

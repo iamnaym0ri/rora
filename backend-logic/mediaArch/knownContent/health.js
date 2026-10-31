@@ -26,7 +26,10 @@ export function createKnownContentHealth({ env = process.env, send = sendTransac
   let lastErrorAt = null;
   let lastErrorReason = null;
   let nextAlertAt = 0;
-  let readiness = { ready: false, reason: "not_checked" };
+  // Release 2.1 / PS-MON-API-062: `ready: null` means "not checked since this process started". The stage
+  // computes readiness in the background on the first /health read (and at every admission), so /health never
+  // reports "holding" merely because no upload has arrived yet.
+  let readiness = { ready: null, reason: "not_checked" };
   const notReady = [];
 
   function raiseAlarm(firstLine) {
@@ -78,8 +81,8 @@ export function createKnownContentHealth({ env = process.env, send = sendTransac
       const latencies = scans.map((s) => s.latencyMs).sort((a, b) => a - b);
       const ok = scans.filter((s) => s.ok).length;
       return {
-        state: readiness.ready ? "ready" : "holding",
-        ...(readiness.ready ? {} : { reason: readiness.reason }),
+        state: readiness.ready === true ? "ready" : readiness.ready === null ? "unchecked" : "holding",
+        ...(readiness.ready === true ? {} : { reason: readiness.reason }),
         matchers: describeMatchers(),
         window: {
           scans: scans.length,

@@ -2566,7 +2566,17 @@ def release_publication_hold(cur, post_id: int, *, snapshot=None, verdict=None) 
     gate = (state.get("metadata") or {}).get("publicationGate") or {}
     checks = gate.get("checks") or {}
     media = extract_screenable_media(post.get("media"))
-    if (not media or verdict.get("completed") != len(media)
+    # Release 2.1 F1: a video's registered cover pictures are screened in the same verdict (CS-1 chunk 2c), so
+    # `completed` counts covers too. Every PLANNED screen must have passed, and every attachment must have been
+    # planned; a verdict without the planned count (none in this process) keeps the old one-screen-per-attachment rule.
+    expected = verdict.get("expected")
+    if expected is None:
+        screens_cleared = verdict.get("completed") == len(media)
+    else:
+        screens_cleared = (isinstance(expected, int) and expected >= len(media)
+                           and verdict.get("completed") == expected and verdict.get("scanned") == expected
+                           and verdict.get("attachments") == len(media))
+    if (not media or not screens_cleared
             or checks.get("sourceRevision") != post_source_revision(post)
             or (post.get("metadata") or {}).get("moderationGate") != gate
             or gate.get("hold") is not True
@@ -2772,7 +2782,7 @@ def screen_post_for_publication(post_id, *, job=None):
     store = screening_store_for(job[0] if job else None)
     # Unknown and over-budget subjects stay held for a person, never truncated.
     verdict = {"action": "pass", "reasonCodes": [], "opensChildSafetyCase": False,
-               "completed": 0, "scanned": 0}
+               "completed": 0, "scanned": 0, "expected": 0, "attachments": 0}
     targets, objects, delays, results = [], [], [], []
     t0 = time.monotonic()
     if len(attachments) > 16:
@@ -2792,6 +2802,10 @@ def screen_post_for_publication(post_id, *, job=None):
                 verdict["action"] = safety_providers.strongest(verdict["action"], "manual")
                 verdict["reasonCodes"] = sorted(set(verdict["reasonCodes"] + ["awaiting_manual_review"]))
                 break
+            # Release 2.1 F1: the screens this attachment needs (itself plus any registered covers); the release
+            # requires every planned screen to pass.
+            verdict["expected"] += len(screens)
+            verdict["attachments"] += 1
             for screen_target, screen_kind in screens:
                 if screen_target:
                     with media_assessment.screening_context(owner=post.get("user_id"), sha256=screen_target.get("sha256"),

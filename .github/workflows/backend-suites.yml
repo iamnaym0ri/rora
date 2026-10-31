@@ -84,7 +84,8 @@ jobs:
       # Each proof starts its own disposable postgres:17 container (docker on the
       # runner) and applies the real migration files: L1 evidence and legal hold,
       # held texts, deletion review, TAKE IT DOWN, least-privilege grants, the
-      # audit role, parent links and controls, and age-signal sequences.
+      # audit role, parent links and controls, age-signal sequences, and (release 2.1) migration 21's
+      # oauth_identities revoke plus the Apple token column.
       - name: Migration and security proofs (disposable PostgreSQL 17)
         working-directory: backend-logic
         run: |
@@ -98,7 +99,8 @@ jobs:
             tests/auditReaderRole.pgproof.mjs \
             tests/parentLinks.pgproof.mjs \
             tests/parentControls.pgproof.mjs \
-            tests/ageSignalSequences.pgproof.mjs; do
+            tests/ageSignalSequences.pgproof.mjs \
+            tests/migration21OauthIdentities.pgproof.mjs; do
             echo "::group::$proof"
             node "$proof"
             echo "::endgroup::"

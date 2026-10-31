@@ -136,6 +136,9 @@ export function createKnownContentStage({
   }
   let bucketCheckedAt = 0;
   let bucketReady = false;
+  // PS-MON-API-062: when readiness was last computed (by an admission or the /health background refresh).
+  let readinessCheckedAt = 0;
+  let readinessRefresh = null;
 
   // The evidence store: the private bucket AND the recording functions and the
   // database fallback (an unapplied migration 01 or 04 holds uploads instead of
@@ -186,6 +189,7 @@ export function createKnownContentStage({
 
     const ready = await readiness();
     health.setReadiness(ready);
+    readinessCheckedAt = now();
     if (!ready.ready) {
       health.recordNotReady(ready.reason);
       log.warn({ context: "knownContent.admission", reason: ready.reason }, "Known-content check not ready; upload held");
@@ -332,7 +336,20 @@ export function createKnownContentStage({
     await recordClearances(ownerId, [String(sha256)]);
   }
 
+  // Release 2.1 / PS-MON-API-062: the same readiness admission uses (configuration and the evidence store; never a
+  // scan and never a matcher call), refreshed in the background from /health at most once a minute, so the state
+  // after a restart is truthful without waiting for the first upload.
+  function refreshReadinessInBackground() {
+    if (readinessRefresh || (readinessCheckedAt && now() - readinessCheckedAt < BUCKET_CHECK_TTL_MS)) return;
+    readinessRefresh = (async () => {
+      try { health.setReadiness(await readiness()); }
+      catch { health.setReadiness({ ready: false, reason: "evidence_store_unavailable" }); }
+      finally { readinessCheckedAt = now(); readinessRefresh = null; }
+    })();
+  }
+
   function healthSnapshot() {
+    refreshReadinessInBackground();
     const key = loadEvidencePublicKey(env);
     const configuredReady = registry.enabled.length > 0 && Boolean(key.key) && Boolean(alertAddress(env));
     const snapshot = health.snapshot(() => registry.describe());
