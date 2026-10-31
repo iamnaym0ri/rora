@@ -10,6 +10,8 @@ import { verseHeldScope, verseHeldReceipt, verseHeldItems } from "../../platform
 import useHeldText from "../../platform/useHeldText.js";
 import HeldMessages from "../../main/messages/components/HeldMessages.jsx";
 import { textScreeningOutcome } from "../../platform/textScreeningOutcome.js";
+import { useDurableFields } from "../../platform/useDurableFields.js";
+import { unusableFileError, unusableFileMessage } from "../../platform/mediaRefusal.js";
 import InfoLink from "../../pages/legal/InfoLink.jsx";
 import { useVerse, useVerseBehavior, useVerseRuntime } from "../../verseContext.js";
 import CardContain from "../../MainComponents/CardContain.jsx";
@@ -163,8 +165,6 @@ export default function ChatBlock({
   })();
   const [messages, setMessages] = useState(Array.isArray(data?.messages) ? data.messages : []);
   const [threadMeta, setThreadMeta] = useState(data?.thread || null);
-  const [text, setText] = useState("");
-  const [replyTo, setReplyTo] = useState(null);
   const [files, setFiles] = useState([]);
   const [justSentId, setJustSentId] = useState(null);
   const [headerMenuOpen, setHeaderMenuOpen] = useState(false);
@@ -257,6 +257,12 @@ export default function ChatBlock({
       : null;
   const heldScope = useMemo(() => verseHeldScope({ kind, verseId, verseType, threadId, channelKey, roomId, channelId }),
     [kind, verseId, verseType, threadId, channelKey, roomId, channelId]);
+  const [composer, composerSetters, composerRecovery] = useDurableFields(
+    !headless && heldScope ? `verse-desktop-message:${JSON.stringify(heldScope)}` : null,
+    { text: '', reply: null, fileRefusal: '' },
+  );
+  const { text, reply: replyTo, fileRefusal } = composer;
+  const { setText, setReply: setReplyTo, setFileRefusal } = composerSetters;
   const submissionKey = JSON.stringify([runtime.userId, heldScope, headless]);
   const submissionRef = useRef(submissionKey); submissionRef.current = submissionKey;
   const latestDraft = useRef(null); latestDraft.current = { text, replyTo, editingMessageId, editDraft };
@@ -499,8 +505,11 @@ export default function ChatBlock({
 
   const startReply = useCallback((message) => {
     if (!message?.id) return;
-    setReplyTo(message);
-  }, []);
+    // Persist only the reply draft, never a message/media snapshot or signed URL.
+    setReplyTo({ id: String(message.id), content: String(message.content || '').slice(0, 140),
+      displayName: message.displayName, userHandle: message.userHandle,
+      hasAttachments: Boolean(message.attachments?.length) });
+  }, [setReplyTo]);
 
   const loadMessages = useCallback(async ({ earlier = false, latest = false } = {}) => {
     if (!autoFetch) return;
@@ -590,7 +599,7 @@ export default function ChatBlock({
   useEffect(() => nativeSessionBoundary.onReset(() => {
     loadGenerationRef.current++;
     activeLoadAbortRef.current?.abort();
-    setMessages([]); setText(""); setReplyTo(null);
+    setMessages([]);
     setFiles(previous => { previous.forEach(revokeDraftPreview); return []; });
     setEditingMessageId(null); setEditDraft(""); setMessageMutationId(null);
     setMessageMutationError(""); setSending(false); setSendError("");
@@ -608,9 +617,7 @@ export default function ChatBlock({
     });
     setMessages([]);
     setThreadMeta(data?.thread || null);
-    setReplyTo(null);
     setJustSentId(null);
-    setText("");
     setSending(false);
     setSendError("");
     setHeaderMenuOpen(false);
@@ -780,6 +787,7 @@ export default function ChatBlock({
   }, [messages.length]);
 
   const onPickFiles = (event) => {
+    if (sending || fileRefusal) { event.target.value = ''; return; }
     const picked = Array.from(event.target.files || []);
     if (!picked.length) return;
     const maxFiles = Math.max(1, Number(behavior?.maxAttachments) || 1);
@@ -803,7 +811,7 @@ export default function ChatBlock({
   };
 
   const send = async () => {
-    if (sending || !heldScope || String(nativeSessionBoundary.account()) !== String(runtime.userId)) return;
+    if (sending || fileRefusal || !heldScope || String(nativeSessionBoundary.account()) !== String(runtime.userId)) return;
     const content = text.trim();
     if (!content && files.length === 0) return;
     if (kind === "dm" && (!threadId || !verseType)) {
@@ -832,7 +840,7 @@ export default function ChatBlock({
       replyToId: replyTo?.id || null,
       replyToSnippet:
         replyTo?.content?.trim()?.slice(0, 120) ||
-        (replyTo?.attachments?.length ? "[attachment]" : "[message]"),
+        (replyTo?.hasAttachments ? "[attachment]" : "[message]"),
       replyToName: replyTo?.displayName || replyTo?.userHandle || null,
       replyToHandle: replyTo?.userHandle || null,
     });
@@ -910,6 +918,13 @@ export default function ChatBlock({
       if (!current()) return;
       setMessages((current) => current.filter((message) => String(message?.id) !== tempId));
       setJustSentId(null);
+      if (unusableFileError(error)) {
+        outgoingFiles.forEach(revokeDraftPreview);
+        setFiles(previous => previous.filter(file => !outgoingFiles.includes(file)));
+        setFileRefusal(error.response.data.code);
+        setSendError('');
+        return;
+      }
       setSendError(textScreeningOutcome(error)?.message || "Delivery is not confirmed. Your draft is kept; check the conversation before sending again.");
     } finally {
       if (current()) setSending(false);
@@ -997,7 +1012,7 @@ export default function ChatBlock({
     } finally {
       setMessageMutationId(null);
     }
-  }, [editingMessageId, kind, loadMessages, messageMutationId, mutationTarget]);
+  }, [editingMessageId, kind, loadMessages, messageMutationId, mutationTarget, setReplyTo]);
 
   const messageActions = useMemo(() => ({ editMessage, deleteMessage,
     loadEarlier: () => loadMessages({ earlier: true }), showLatest: () => loadMessages({ latest: true }),
@@ -1637,11 +1652,14 @@ export default function ChatBlock({
       ) : null}
 
       <HeldMessages model={heldMessages} />
-      {sendError ? (
+      {fileRefusal || sendError || composerRecovery.notice ? (
         <div className="v-chat-sendError" role="alert">
-          <span>{sendError}</span>
-          <InfoLink to="/community-guidelines">Community guidelines</InfoLink>
-          <button type="button" onClick={() => setSendError("")}>Dismiss</button>
+          <span>{fileRefusal ? unusableFileMessage(fileRefusal) : sendError || composerRecovery.notice}</span>
+          {fileRefusal && composerRecovery.notice ? <span>{composerRecovery.notice}</span> : null}
+          {fileRefusal ? <button type="button" disabled={sending} onClick={() => setFileRefusal('')}>Remove refused files</button> : sendError ? <>
+            <InfoLink to="/community-guidelines">Community guidelines</InfoLink>
+            <button type="button" onClick={() => setSendError("")}>Dismiss</button>
+          </> : null}
         </div>
       ) : null}
 
@@ -1652,7 +1670,7 @@ export default function ChatBlock({
             className="v-chat-attach"
             aria-label="add file"
             title="Attach images or files"
-            disabled={sending}
+            disabled={sending || Boolean(fileRefusal)}
             onClick={() => fileInputRef.current?.click()}
           >
             +
@@ -1664,7 +1682,7 @@ export default function ChatBlock({
             type="file"
             accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.rar,application/*,text/*"
             onChange={onPickFiles}
-            disabled={sending}
+            disabled={sending || Boolean(fileRefusal)}
           />
 
           <input
@@ -1686,7 +1704,7 @@ export default function ChatBlock({
             onClick={() => void send()}
             aria-label="Send message"
             title="Send"
-            disabled={sending || (!text.trim() && files.length === 0)}
+            disabled={sending || Boolean(fileRefusal) || (!text.trim() && files.length === 0)}
           >
             {sending ? <span className="v-chat-sendBtnStatus">Sending…</span> : (
               <span className="v-chat-sendBtnIcon" aria-hidden="true">

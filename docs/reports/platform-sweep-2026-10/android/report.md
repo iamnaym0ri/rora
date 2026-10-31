@@ -421,3 +421,8 @@ PS-UX-IOS-719 shared subset is fixed-unverified on source/fixtures; canonical iM
 ## Phase3 r3 CS-1 desktop Aesthetic consumer
 
 Containing commit, base4330fa5310c36da3d428e9f7ea30d1b8171d0ba7: desktop create/edit typed-refusal recovery subset proposed fixed-unverified; canonical906 remains open.164 actual-component browser assertions/33Node/3filelint passed. No Main UI/phone/social/build/deploy action. Nine cumulative required binding hashes unchanged;346/349match, server refresh only at finalCSsource per243. Details: r3-cs1-desktop.md; evidence/cs1-desktop/verification.json.
+
+
+## Phase3 r3 CS-1 Verse message consumers
+
+Containing commit, basec17343f76215798a825b0d0a31e8f3b9cfe26da0: phone and desktop Verse DM/room definite-refusal handling proposed fixed-unverified; canonical906 remains open.239 CS1 +84 held regression browser assertions,27Node,5-filelint passed. Draft text/reply and refusal survive reload; refused bytes are removed and never automatically retried. No Main UI/phone/social/build/deploy action. Nine cumulative binding hashes unchanged;346/349match, refresh only at finalCSsource per243. Details:r3-cs1-verse.md;evidence/cs1-verse/verification.json.

@@ -1,6 +1,7 @@
 async page => {
   const origin = 'http://127.0.0.1:4231';
   let checks = 0, external = 0, realApi = 0;
+  const errors = []; page.on('pageerror', error => errors.push(error.message));
   const check = (yes, label) => { if (!yes) throw Error(label); checks++; };
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
@@ -15,7 +16,7 @@ async page => {
   const row = () => page.locator('[data-msg-id="997"]');
   const ready = async () => { await page.waitForFunction(() => window.fixtureCalls?.some(c => c.url === '/rora/main/held-text')); await row().waitFor(); };
   const open = async kind => {
-    await page.evaluate(() => sessionStorage.clear());
+    await page.evaluate(() => { sessionStorage.clear(); window.fixtureStore?.clear(); });
     await page.goto(`${origin}/tests/fixtures/platform-sweep-held-verse.html?kind=${kind}`); await ready();
   };
   const send = async text => { await composer().fill(text); await click(page.getByRole('button', { name: 'Send message', exact: true })); };
@@ -109,5 +110,6 @@ async page => {
   await page.setViewportSize({ width: 393, height: 852 });
   await page.screenshot({ path: '../output/playwright/platform-sweep-held-verse.png', fullPage: true });
   check(external === 0 && realApi === 0, 'no external or real API requests');
-  return { checks, external, realApi };
+  check(errors.length === 0, 'no page runtime errors');
+  return { checks, external, realApi, errors };
 }

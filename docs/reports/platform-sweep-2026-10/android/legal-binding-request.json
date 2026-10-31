@@ -1,5 +1,5 @@
 {
-  "base": "4330fa5310c36da3d428e9f7ea30d1b8171d0ba7",
+  "base": "c17343f76215798a825b0d0a31e8f3b9cfe26da0",
   "mergedServer": "1bc24f8a6314faf4b74c81ebaba1ac2b0a70f318",
   "activationAllowed": false,
   "files": {
@@ -41,7 +41,7 @@
     }
   },
   "instruction": "Directive243: server folds this latest cumulative request once when publishing CS server-source. Preserve unrelated bindings and activationAllowed=false. No intermediate refresh. Android then incorporates that source once, runs guarded ordinary build and publishes ONE client-source with R3C fixes and CS delta.",
-  "candidate": "Progress: CS-1 desktop Aesthetic create/edit refusal recovery, plus carried R3C, CS-1 phone/other consumers and Settings719. Remaining Verse DM and Look Into consumers and later CS contracts are still open.",
+  "candidate": "Progress: CS-1 Verse phone/desktop DM and room refusals, plus carried R3C, other CS-1 consumers and Settings719. Look Into and later CS client parts remain open.",
   "reviewBase": "b5c927f4e56ee2451500688119f70fa7439c4abb",
   "boundFilesFinal": false,
   "status": "Nine cumulative required hashes unchanged this turn;346/349 bindings match. No new bound-file edit. Server folds once at final CS server-source per243; no intermediate refresh."

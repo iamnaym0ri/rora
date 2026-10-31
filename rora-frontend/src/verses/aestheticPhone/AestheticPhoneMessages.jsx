@@ -61,6 +61,8 @@ import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import AestheticBottomSheet from "./AestheticBottomSheet.jsx";
 import useHeldText from "../../platform/useHeldText.js";
 import { verseHeldScope, verseHeldItems, verseHeldReceipt } from "../../platform/verseHeldMessages.js";
+import { useDurableFields } from "../../platform/useDurableFields.js";
+import { unusableFileError, unusableFileMessage } from "../../platform/mediaRefusal.js";
 import { nativeSessionBoundary } from "../../platform/sessionBoundary.js";
 import HeldMessages from "../../main/messages/components/HeldMessages.jsx";
 
@@ -862,7 +864,6 @@ export function AestheticPhoneChatDetail({
   const didInitialScrollRef = useRef(false);
   const [messages, setMessages] = useState([]);
   const [threadMeta, setThreadMeta] = useState(null);
-  const [draft, setDraft] = useState("");
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -872,7 +873,6 @@ export function AestheticPhoneChatDetail({
   const [pollFailures, setPollFailures] = useState(0);
   const [presenceStatus, setPresenceStatus] = useState("idle"); // idle | online | offline
   // Reply target: { id, name, snippet } of the message being replied to, or null.
-  const [replyTarget, setReplyTarget] = useState(null);
   const [isAtBottom, setIsAtBottom] = useState(true);
   const [newMessageCount, setNewMessageCount] = useState(0);
   // Full-screen image lightbox: { url, alt } or null.
@@ -897,6 +897,12 @@ export function AestheticPhoneChatDetail({
   ].join(":");
   const conversationKeyRef = useRef(conversationKey);
   const heldScope = verseHeldScope({ kind, verseId, verseType, threadId, channelKey, roomId });
+  const [composer, composerSetters, composerRecovery] = useDurableFields(
+    heldScope ? `verse-phone-message:${JSON.stringify(heldScope)}` : null,
+    { text: '', reply: null, fileRefusal: '' },
+  );
+  const { text: draft, reply: replyTarget, fileRefusal } = composer;
+  const { setText: setDraft, setReply: setReplyTarget, setFileRefusal } = composerSetters;
   const activeSubmissionKey = JSON.stringify([runtime?.userId, heldScope]);
   const activeSubmissionRef = useRef(activeSubmissionKey); activeSubmissionRef.current = activeSubmissionKey;
   const latestDraft = useRef(null); latestDraft.current = { draft, files, replyTarget, editingMessageId, editDraft };
@@ -1001,7 +1007,6 @@ export function AestheticPhoneChatDetail({
     hasLoadedMessagesRef.current = false;
     setMessages([]);
     setThreadMeta(null);
-    setDraft("");
     setFiles([]);
     setSendError("");
     setActiveSheet(null);
@@ -1010,7 +1015,6 @@ export function AestheticPhoneChatDetail({
     setLoadError("");
     setPollFailures(0);
     setPresenceStatus("idle");
-    setReplyTarget(null);
     setLightbox(null);
     setEditingMessageId(null);
     setEditDraft("");
@@ -1218,6 +1222,7 @@ export function AestheticPhoneChatDetail({
   }, [enableAttachments]);
 
   const handleFilesPicked = useCallback((event) => {
+    if (sending || fileRefusal) { event.target.value = ''; return; }
     const picked = Array.from(event.target.files || []);
     if (!picked.length) return;
     const drafts = picked.map((file) => ({
@@ -1230,7 +1235,7 @@ export function AestheticPhoneChatDetail({
     setFiles((prev) => [...prev, ...drafts]);
     setActiveSheet(null);
     event.target.value = "";
-  }, []);
+  }, [fileRefusal, sending]);
 
   const removeFile = useCallback((id) => {
     setFiles((prev) => {
@@ -1243,12 +1248,11 @@ export function AestheticPhoneChatDetail({
   }, []);
 
   useEffect(() => () => {
-    files.forEach((f) => {
+    latestDraft.current.files.forEach((f) => {
       if (f.previewUrl) {
         try { URL.revokeObjectURL(f.previewUrl); } catch { /* ignore */ }
       }
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Index loaded messages by id so a reply quote can resolve the message it
@@ -1328,9 +1332,9 @@ export function AestheticPhoneChatDetail({
       name: isSelf ? "You" : (message.displayName || message.username || "Message"),
       snippet: replySnippetFromMessage(message),
     });
-  }, [selfSubAccId]);
+  }, [selfSubAccId, setReplyTarget]);
 
-  const clearReply = useCallback(() => setReplyTarget(null), []);
+  const clearReply = useCallback(() => setReplyTarget(null), [setReplyTarget]);
 
   const closeLightbox = useCallback(() => {
     setLightbox(null);
@@ -1447,12 +1451,12 @@ export function AestheticPhoneChatDetail({
     } finally {
       setMessageMutationId(null);
     }
-  }, [kind, loadMessages, messageMutationId, messageMutationTarget]);
+  }, [kind, loadMessages, messageMutationId, messageMutationTarget, setReplyTarget]);
 
   const handleSend = useCallback(async () => {
     const content = draft.trim();
     if (!content && !files.length) return;
-    if (sending) return;
+    if (sending || fileRefusal) return;
 
     const replyToId = replyTarget?.id || null;
     const tempId = `tmp-${Date.now()}`;
@@ -1527,6 +1531,14 @@ export function AestheticPhoneChatDetail({
       if (!held) await loadMessages();
     } catch (err) {
       if (!current()) return;
+      if (unusableFileError(err)) {
+        files.forEach(file => { if (file.previewUrl) URL.revokeObjectURL(file.previewUrl); });
+        setFiles(latest => latest.filter(file => !files.includes(file)));
+        setFileRefusal(err.response.data.code);
+        setMessages(prev => prev.filter(message => message.id !== tempId));
+        setSendError('');
+        return;
+      }
       const message =
         err?.response?.data?.error ||
         err?.message ||
@@ -1541,6 +1553,10 @@ export function AestheticPhoneChatDetail({
     draft,
     files,
     sending,
+    fileRefusal,
+    setFileRefusal,
+    setDraft,
+    setReplyTarget,
     runtime,
     kind,
     threadId,
@@ -1623,7 +1639,7 @@ export function AestheticPhoneChatDetail({
 
   const isOfflineBanner = pollFailures >= 2;
   const composerDisabled = sending;
-  const canSend = (!!draft.trim() || files.length > 0) && !sending;
+  const canSend = (!!draft.trim() || files.length > 0) && !sending && !fileRefusal;
   const messageGroups = useMemo(() => {
     const groups = [];
     messages.forEach((message) => {
@@ -1970,16 +1986,17 @@ export function AestheticPhoneChatDetail({
         ) : null}
       </div>
 
-      {sendError ? (
+      {fileRefusal || sendError || composerRecovery.notice ? (
         <div
           className="av-phone-chat-detail__sendError"
           data-role="phone-chat-send-error"
           role="alert"
         >
-          <span>{sendError}</span>
-          <button type="button" onClick={handleRetry} data-role="phone-chat-send-retry">
+          <span>{fileRefusal ? unusableFileMessage(fileRefusal) : sendError || composerRecovery.notice}</span>
+          {fileRefusal && composerRecovery.notice ? <span>{composerRecovery.notice}</span> : null}
+          {fileRefusal ? <button type="button" disabled={sending} onClick={() => setFileRefusal('')}>Remove refused files</button> : sendError ? <button type="button" onClick={handleRetry} data-role="phone-chat-send-retry">
             Retry
-          </button>
+          </button> : null}
         </div>
       ) : null}
 
@@ -2033,7 +2050,7 @@ export function AestheticPhoneChatDetail({
             className="av-phone-chat-detail__iconBtn av-phone-chat-detail__attach"
             data-role="phone-chat-attach"
             aria-label="Add attachment"
-            disabled={composerDisabled}
+            disabled={composerDisabled || Boolean(fileRefusal)}
             onClick={handleAttachClick}
           >
             <Paperclip size={18} />
@@ -2050,6 +2067,7 @@ export function AestheticPhoneChatDetail({
           tabIndex={-1}
           aria-hidden="true"
           onChange={handleFilesPicked}
+          disabled={composerDisabled || Boolean(fileRefusal)}
         />
 
         <textarea
