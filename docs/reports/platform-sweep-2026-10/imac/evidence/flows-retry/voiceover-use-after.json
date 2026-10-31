@@ -1,0 +1,72 @@
+{
+  "method": "native WDA tree, visible-control projection",
+  "rawSha256": "1798365b6a28a1f8b00eafe1c94a2f2cc659ecacd4da0993f2ce071ed20175c4",
+  "controls": [
+    {
+      "type": "NavigationBar",
+      "label": null,
+      "value": null,
+      "frame": "{{0, 48}, {414, 54}}"
+    },
+    {
+      "type": "Button",
+      "label": "Accessibility",
+      "value": null,
+      "frame": "{{20, 48}, {44, 44}}"
+    },
+    {
+      "type": "Switch",
+      "label": "VoiceOver",
+      "value": "0",
+      "frame": "{{40, 132}, {334, 28}}"
+    },
+    {
+      "type": "Button",
+      "label": "VoiceOver",
+      "value": null,
+      "frame": "{{40, 135}, {79, 22}}"
+    },
+    {
+      "type": "Switch",
+      "label": null,
+      "value": "0",
+      "frame": "{{313, 132}, {63, 28}}"
+    },
+    {
+      "type": "Button",
+      "label": "Close",
+      "value": null,
+      "frame": "{{353, 312}, {27, 27}}"
+    },
+    {
+      "type": "Button",
+      "label": "VoiceOver Tutorial",
+      "value": null,
+      "frame": "{{40, 531}, {140, 22}}"
+    },
+    {
+      "type": "Slider",
+      "label": null,
+      "value": "50%",
+      "frame": "{{40, 639}, {334, 36}}"
+    },
+    {
+      "type": "Button",
+      "label": "chevron",
+      "value": null,
+      "frame": "{{363, 749}, {11, 15}}"
+    },
+    {
+      "type": "Button",
+      "label": "chevron",
+      "value": null,
+      "frame": "{{363, 802}, {11, 15}}"
+    },
+    {
+      "type": "Button",
+      "label": "chevron",
+      "value": null,
+      "frame": "{{363, 855}, {11, 15}}"
+    }
+  ]
+}

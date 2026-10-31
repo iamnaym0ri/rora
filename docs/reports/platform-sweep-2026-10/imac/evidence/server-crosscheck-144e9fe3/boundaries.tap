@@ -1,0 +1,102 @@
+TAP version 13
+# (node:75166) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: baseline shape has string terms and the documented thresholds
+ok 1 - baseline shape has string terms and the documented thresholds
+  ---
+  duration_ms: 0.940612
+  type: 'test'
+  ...
+# Subtest: publication gate holds the baseline phrase
+ok 2 - publication gate holds the baseline phrase
+  ---
+  duration_ms: 1.957523
+  type: 'test'
+  ...
+# Subtest: ordinary write-time evaluation flags the phrase but leaves it visible
+ok 3 - ordinary write-time evaluation flags the phrase but leaves it visible
+  ---
+  duration_ms: 0.605983
+  type: 'test'
+  ...
+# Subtest: Verse identity hook blocks the same flagged-visible decision
+ok 4 - Verse identity hook blocks the same flagged-visible decision
+  ---
+  duration_ms: 1.684878
+  type: 'test'
+  ...
+# Subtest: unsafe method without the header is refused 403
+ok 5 - unsafe method without the header is refused 403
+  ---
+  duration_ms: 0.341376
+  type: 'test'
+  ...
+# Subtest: unsafe method without the cookie is refused 403
+ok 6 - unsafe method without the cookie is refused 403
+  ---
+  duration_ms: 0.146219
+  type: 'test'
+  ...
+# Subtest: mismatched cookie and header are refused 403
+ok 7 - mismatched cookie and header are refused 403
+  ---
+  duration_ms: 0.267773
+  type: 'test'
+  ...
+# Subtest: matching cookie and header pass
+ok 8 - matching cookie and header pass
+  ---
+  duration_ms: 0.152579
+  type: 'test'
+  ...
+# Subtest: PUT is enforced too
+ok 9 - PUT is enforced too
+  ---
+  duration_ms: 0.351917
+  type: 'test'
+  ...
+# Subtest: PATCH is enforced too
+ok 10 - PATCH is enforced too
+  ---
+  duration_ms: 0.353894
+  type: 'test'
+  ...
+# Subtest: DELETE is enforced too
+ok 11 - DELETE is enforced too
+  ---
+  duration_ms: 0.142292
+  type: 'test'
+  ...
+# Subtest: safe method passes and mints a cookie
+ok 12 - safe method passes and mints a cookie
+  ---
+  duration_ms: 0.428268
+  type: 'test'
+  ...
+# Subtest: Apple form_post callback is exempt by EXACT path only
+ok 13 - Apple form_post callback is exempt by EXACT path only
+  ---
+  duration_ms: 0.107362
+  type: 'test'
+  ...
+# Subtest: listed exemptions pass (bearer/provider/portal/public routes)
+ok 14 - listed exemptions pass (bearer/provider/portal/public routes)
+  ---
+  duration_ms: 0.104607
+  type: 'test'
+  ...
+# Subtest: a Main or Verse mutation is not exempt
+ok 15 - a Main or Verse mutation is not exempt
+  ---
+  duration_ms: 0.109406
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1203.024392

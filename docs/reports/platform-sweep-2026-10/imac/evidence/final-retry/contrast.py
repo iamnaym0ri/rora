@@ -1,0 +1,5 @@
+from phone import *
+v=read("""const targets=[['inline upload error','#sw-compose-error'],['Title label','label[for="sw-compose-title"]'],['selected Members','button[role=radio][aria-checked=true]']];return {at:new Date().toISOString(),method:'computed colour spot checks; not whole-screen contrast certification',samples:targets.map(([name,s])=>{const e=document.querySelector(s);if(!e)return {name,missing:true};const c=getComputedStyle(e);let p=e;const backgrounds=[];while(p){const x=getComputedStyle(p);backgrounds.push({tag:p.tagName,className:String(p.className||'').slice(0,100),color:x.backgroundColor,image:x.backgroundImage,opacity:x.opacity});p=p.parentElement;}return {name,foreground:c.color,fontSize:c.fontSize,fontWeight:c.fontWeight,backgrounds};})};""")
+(E/'contrast-input.json').write_text(json.dumps(v,indent=2)+'\n');print(json.dumps({'samples':[x['name'] for x in v['samples']]}))
+tap(label('Close editor and keep draft'));tap(label('Open Verse menu'));tap(text('Exit Verse'));tap(label('Feed'))
+print(json.dumps({'path':read('return location.pathname;')}))

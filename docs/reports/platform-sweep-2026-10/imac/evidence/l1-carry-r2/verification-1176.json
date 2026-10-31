@@ -1,0 +1,20 @@
+{
+  "execution": "imac-mvtwxptr-a563w",
+  "inputSeq": 1176,
+  "inputMessage": "2382ee77-cf65-4495-a1bb-83fe00112668",
+  "source": "656d99b1b9b923d75588c5225a64440763dd5fe0",
+  "previousPass": 1162,
+  "originalPass": 1103,
+  "delta": "none; same full commit",
+  "artifactSha256": "e260b416d992f45950a39129cbdd423a8a21f941a8dc7e2941f126083bb7cf38",
+  "fetchedRemoteHeadsContainingSource": {
+    "origin/server/platform-sweep": "439277bd77bbfaee9bb4425c965b24b9eb7d6c9f",
+    "origin/server/platform-sweep-r": "2d8a0aaf154c1864386d9383d0b5aadff4e73883"
+  },
+  "ownBase": "7913a9f8633dc1e0619f43ae0777ac3e83710e40",
+  "testsRerun": false,
+  "buildInstallDeploy": false,
+  "phoneOrProductionActions": false,
+  "guards": 3,
+  "activationAllowed": false
+}

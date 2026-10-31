@@ -1,0 +1,54 @@
+[
+  {
+    "source": "https://github.com/CdnCentreForChildProtection/arachnid-shield-sdk-ts/blob/37c633fbf9f23df507b511323c8dc6cc6a4db863/src/client.ts",
+    "sha256": "373c3ed2a532a5b06f4bf5f614732433bab2c20a0ed3d40d36c2ef009131e737",
+    "observations": [
+      {
+        "line": 13,
+        "text": "const ARACHNID_SHIELD_BASE_URL: string = 'https://shield.projectarachnid.ca/';"
+      },
+      {
+        "line": 80,
+        "text": "new URL('/v1/media/', this.configuration.basePath).toString(),"
+      },
+      {
+        "line": 113,
+        "text": "new URL('/v1/url/', this.configuration.basePath).toString(),"
+      },
+      {
+        "line": 175,
+        "text": "new URL('/v1/pdq/', this.configuration.basePath).toString(),"
+      }
+    ]
+  },
+  {
+    "source": "https://github.com/CdnCentreForChildProtection/arachnid-shield-sdk-python/blob/3dc3b19870c655c32faa9465b30e2e36ccded67a/arachnid_shield_sdk/api/v1.py",
+    "sha256": "22241dddbb81cec82ffdb7c53f206db5a8c340ec3f362b59b00eac19998b5af1",
+    "observations": [
+      {
+        "line": 162,
+        "text": "url = urllib.parse.urljoin(self.base_url, \"v1/media/\")"
+      },
+      {
+        "line": 199,
+        "text": "_url = urllib.parse.urljoin(self.base_url, \"v1/url/\")"
+      },
+      {
+        "line": 235,
+        "text": "_url = urllib.parse.urljoin(self.base_url, \"v1/pdq/\")"
+      },
+      {
+        "line": 376,
+        "text": "url = urllib.parse.urljoin(self.base_url, \"v1/media/\")"
+      },
+      {
+        "line": 413,
+        "text": "_url = urllib.parse.urljoin(self.base_url, \"v1/url/\")"
+      },
+      {
+        "line": 449,
+        "text": "_url = urllib.parse.urljoin(self.base_url, \"v1/pdq/\")"
+      }
+    ]
+  }
+]

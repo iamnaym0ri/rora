@@ -1,0 +1,65 @@
+{
+  "activationAllowed": false,
+  "changedBindings": [
+    {
+      "path": "backend-logic/moderationArch/privilege/privilegeRouter.js",
+      "expected": "8f704ec04141e623d71f7284de0aad65102fa7a9601cb626da03c7016547956a",
+      "actual": "8f704ec04141e623d71f7284de0aad65102fa7a9601cb626da03c7016547956a",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/accountCleanupService.js",
+      "expected": "927884f35e41db6f2fe5b6ba9711687a9bd997bfb9d7e0b7ffa1f394707c4f5f",
+      "actual": "927884f35e41db6f2fe5b6ba9711687a9bd997bfb9d7e0b7ffa1f394707c4f5f",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/accountLifecycleScheduler.js",
+      "expected": "2912b57dec360ec18765a908c4208b0262dab6741a2edfcf11380f808cacadfe",
+      "actual": "2912b57dec360ec18765a908c4208b0262dab6741a2edfcf11380f808cacadfe",
+      "match": true
+    },
+    {
+      "path": "backend-logic/server.js",
+      "expected": "26a68b060d215a165967be7e134c05db467de129634ea03e3f6e813cba585f38",
+      "actual": "26a68b060d215a165967be7e134c05db467de129634ea03e3f6e813cba585f38",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/operatorMediaUpload.js",
+      "expected": "b80873bfa7498bd569ffc060ff9031ed14a59a9f7b3e50bde0ad1eb2e3f1c207",
+      "actual": "b80873bfa7498bd569ffc060ff9031ed14a59a9f7b3e50bde0ad1eb2e3f1c207",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/stagedMediaUpload.js",
+      "expected": "b41d60eb23c0bb01a2c279ef4b603c3f4ebd2e9956d4d7a92a46920dc01dbbb9",
+      "actual": "b41d60eb23c0bb01a2c279ef4b603c3f4ebd2e9956d4d7a92a46920dc01dbbb9",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/uploadBytes.js",
+      "expected": "dcd6f726789f84c4097e8a6bd6b32d1bc8156d4b10b923f18316adc85f958ff4",
+      "actual": "dcd6f726789f84c4097e8a6bd6b32d1bc8156d4b10b923f18316adc85f958ff4",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentService.js",
+      "expected": "999adad38289419d28e896aa318e05c18cdca9574f331f9b6b15c464202640d0",
+      "actual": "999adad38289419d28e896aa318e05c18cdca9574f331f9b6b15c464202640d0",
+      "match": true
+    },
+    {
+      "path": "backend-logic/middlewares/messageUploadTransport.js",
+      "expected": "0e6f235aed2fe08abb8213cbdf62b435630b0e8c2a31b076a2389c9327fc8f72",
+      "actual": "0e6f235aed2fe08abb8213cbdf62b435630b0e8c2a31b076a2389c9327fc8f72",
+      "match": true
+    },
+    {
+      "path": "backend-logic/moderationArch/shared/contracts.js",
+      "expected": "8c520dd5d087f776dad62ed17d19da94848b4579c5de56d75d8a18fd4e5e51fb",
+      "actual": "8c520dd5d087f776dad62ed17d19da94848b4579c5de56d75d8a18fd4e5e51fb",
+      "match": true
+    }
+  ]
+}

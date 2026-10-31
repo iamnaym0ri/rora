@@ -1,0 +1,7 @@
+{
+  "source": "35a36bb9b3fb7e21618c02456b04a4e56d2aa4c5",
+  "matched": 2477,
+  "changed": [],
+  "method": "git hash-object --no-filters vs ls-tree, no writes; all extracted tracked regular files under backend-logic/shared/rora-admin-portal/scripts",
+  "notes": "Reviewer tests added only; initial per-file git-show audit stopped for a single batch hash comparison."
+}

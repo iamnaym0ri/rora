@@ -1,0 +1,41 @@
+{
+  "at": "2026-10-29T21:16:10.818581+00:00",
+  "method": "L/passive HTTP GET via curl",
+  "httpStatus": 200,
+  "status": "ok",
+  "deployedSha": "662e3cf2f48468b657189c424bf9c95a12ab5f41",
+  "knownContent": {
+    "state": "holding",
+    "reason": "not_checked",
+    "matchers": [
+      {
+        "provider": "arachnid_shield",
+        "enabled": true
+      },
+      {
+        "provider": "photodna",
+        "enabled": false,
+        "slot": "not_configured"
+      }
+    ],
+    "window": {
+      "scans": 0,
+      "successRate": null,
+      "p50Ms": null,
+      "p95Ms": null
+    },
+    "holds": {
+      "not_ready": 0,
+      "matcher_error": 0
+    },
+    "lastSuccessAt": null,
+    "lastErrorAt": null,
+    "lastErrorReason": null,
+    "configuration": {
+      "enabledMatchers": 1,
+      "evidenceKey": "present",
+      "evidenceStore": "unchecked",
+      "alertRoute": "present"
+    }
+  }
+}

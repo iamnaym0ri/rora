@@ -1,0 +1,137 @@
+{
+  "source": "65d3093d641aa268ab91f2d24ea5395cd7b51c93",
+  "base": "bd51af75259bda440e1f469b8e3637b13f1587bf",
+  "inputMessage": "5eeb9d63-a39e-4a2d-b6a0-d16da7fdd79a",
+  "execution": "imac-mvtyx8bg-7oxba",
+  "verdict": "changes-required",
+  "proofLabels": {
+    "C": "source",
+    "I": "isolated fixtures",
+    "D": "disposable PostgreSQL18.4",
+    "P2": false,
+    "live": false
+  },
+  "candidateTests": {
+    "vitest": {
+      "passed": 70,
+      "failed": 0
+    },
+    "node": {
+      "passed": 56,
+      "failed": 0
+    },
+    "channelHubProfileSave": {
+      "passed": 32,
+      "failed": 0
+    }
+  },
+  "disposableTests": {
+    "ageSignalsTimeZone": {
+      "passed": 9,
+      "failed": 0
+    },
+    "missingMediaJobs": {
+      "passed": 7,
+      "failed": 0
+    },
+    "version": "18.4",
+    "serverReportedVersion": "17",
+    "runtimeRole": "service_role BYPASSRLS",
+    "stoppedAndRemoved": true
+  },
+  "reviewerReproductions": {
+    "passed": 11,
+    "meaning": "unsafe behavior reproduced; NOT acceptance",
+    "ageAndCorrelation": 7,
+    "signupFailure": 2,
+    "push": 2,
+    "alreadyDisclosedRestrictionGap": 1
+  },
+  "reviewRequests": [
+    {
+      "key": "A",
+      "id": "PS-AGE-API-031",
+      "severity": "P1",
+      "proposedStatus": "open",
+      "title": "Client refreshes erase established age and consent protections"
+    },
+    {
+      "key": "B",
+      "id": "PS-AGE-API-031",
+      "severity": "P1",
+      "proposedStatus": "open",
+      "title": "Latest-per-platform installation storage loses revocation correlation"
+    },
+    {
+      "key": "C",
+      "id": "PS-AGE-API-031",
+      "severity": "P1",
+      "proposedStatus": "open",
+      "title": "Sign-up returns authenticated success after protective signal storage failure"
+    },
+    {
+      "key": "D",
+      "id": "PS-AGE-API-903",
+      "severity": "P1",
+      "proposedStatus": "open",
+      "title": "Failed or malformed zone refresh leaves stale zone trusted"
+    }
+  ],
+  "acceptedPriorCorrections": [
+    "PS-SAFE-API-011 settings paths and canonical profile screening",
+    "PS-SAFE-API-010 final serving rechecks and reveal scope",
+    "PS-SAFE-API-002 bounded recovery progression and dispatch isolation",
+    "PS-AGE-API-031 pinned Play mapping and wire shape"
+  ],
+  "canonicalStateProposals": {
+    "PS-SAFE-API-011": "open",
+    "PS-SAFE-API-010": "fixed-unverified",
+    "PS-SAFE-API-002": "fixed-unverified",
+    "PS-AGE-API-031": "open",
+    "PS-AGE-API-903": "open"
+  },
+  "criterionPins": [
+    "Owner Part4 decisions, 29 Oct 2026, 16-1/2/3/8",
+    "MASVS v2.1.0",
+    "ASVS 5.0.0 L2",
+    "Play Age Signals 0.0.4"
+  ],
+  "externalSource": {
+    "url": "https://developer.android.com/google/play/age-signals/revoked-app-approval",
+    "readDate": "2026-10-29",
+    "pageUpdated": "2026-09-04",
+    "fact": "The identifier is per user and device; backend use is solely revocation correlation."
+  },
+  "limits": [
+    "No product edit",
+    "No full-suite rerun",
+    "No rendered portal",
+    "No phone",
+    "No production read or write",
+    "No build/install/deploy",
+    "No owner acceptance"
+  ],
+  "skillsUsed": [],
+  "mainUiTouched": "none",
+  "evidenceHashes": {
+    "README.md": "f55e19e9f8df29313e2ee15fe907e9e44fde2bfbda74b4c91871fd5531000244",
+    "age-signals-pgproof.log": "90946b880386000ea08d47fa72afec72b9b78d4936bfc323be3f915f1e8b4d54",
+    "channel-hub-profile.log": "8f34f5b6ca6857bfac552891f7b4f2fbd445a2bc065eddaf1bbd31b808b09553",
+    "focused-tests.log": "aafbc498937ba906606b213afc439e076bc458ad00a7e9bf6bb6989ef5a7f7d0",
+    "input-verification.json": "3fd7902be0078607d8565f2fdefc016aa86476768cfb564f7746e4bcd16fb030",
+    "missing-jobs-pgproof.log": "0f455a5d2ff346eae2a9a7c251bbdb4a8e7547d83b2f0e9df15658682bdaa945",
+    "node-tests.log": "0220b2ac4fceed026ac4b3475e9166a562ca3440b7b76a1cd4bdf48082102cc1",
+    "pgproof-local.mjs": "04526d44afae778ee4c7bec3341dc8bd4d4384c9661a330fbc2eb52f66114614",
+    "reviewer-age-signup.log": "53998817e1d7e51d00b59150c3604e16538a2f35d22a78f56895236fd4b62502",
+    "reviewer-push.log": "470c777356f82da00f28e91ef3ba08e3c31032b4253498bf1c35576a32537f79",
+    "reviewerAgePersistence.test.mjs": "1504f6021bfcd8222a8ee1e833a78a67df4286fa9ff844bf85df196c91a00e63",
+    "reviewerPushGaps.mjs": "2bdfbd49dd555fcbe44674ec4a9cafde89da02a7c5666ae41e6f24c020cc1196",
+    "reviewerSignupFailure.test.mjs": "bd268d699aa0b3c4d74c598a773e7b5c912a53b53b7863c701e4dd68f5744e14",
+    "source-integrity.json": "31c6e0b2719cda2ac5b2129fa1f0aa8c99cfac301fac732c2a6304f6a7011f9f"
+  },
+  "candidateChangedFilesUnmodified": 41,
+  "boundedCredentialPatternScan": {
+    "matchedFiles": 0,
+    "scope": "review evidence only; not a general repository secret audit"
+  }
+}

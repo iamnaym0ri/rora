@@ -1,0 +1,48 @@
+[
+  {
+    "test": "commandPanelPhase7.contract.mjs",
+    "exit": 0
+  },
+  {
+    "test": "healthExtension.contract.mjs",
+    "exit": 0
+  },
+  {
+    "test": "healthProbes.contract.mjs",
+    "exit": 0,
+    "firstAttempt": "missing frontend source in snapshot; extracted exact commit then reran"
+  },
+  {
+    "test": "controlPlaneCore.contract.mjs",
+    "exit": 0
+  },
+  {
+    "test": "commandPanelPhase4.contract.mjs",
+    "exit": 0,
+    "firstAttempt": "missing frontend source in snapshot; extracted exact commit then reran"
+  },
+  {
+    "test": "modMediaSafetyMatureRules.contract.mjs",
+    "exit": 0
+  },
+  {
+    "test": "childSafetyAuditCoverage.contract.mjs",
+    "exit": 0
+  },
+  {
+    "test": "privilegeContract.mjs",
+    "exit": 0
+  },
+  {
+    "test": "channelHubPrivateAttachmentLifecycle.contract.mjs",
+    "exit": 0
+  },
+  {
+    "test": "operatorMediaUpload.test.mjs",
+    "exit": 0
+  },
+  {
+    "test": "stagedMediaUpload.test.mjs",
+    "exit": 0
+  }
+]

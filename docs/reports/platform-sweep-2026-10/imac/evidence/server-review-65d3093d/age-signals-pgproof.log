@@ -1,0 +1,13 @@
+(node:83085) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+postgres (PostgreSQL) 18.4
+PASS D-066: the API role stores, upserts per platform and reads the latest signal
+PASS constraints: platform/source pairing, bounds only when shared, bounds order and range, enums
+PASS Play 0.0.4: verification_required, tier, significant change and installId stored on an android row; correlated by installId
+PASS Play fields are refused on an ios row; installId shape, tier and change enums are enforced
+PASS anon and authenticated have nothing on the signals
+PASS deleting the account removes its signals (cascade; the purge manifest classifies the key as PURGE)
+PASS push_installations.time_zone: nullable, bounded, writable by the API role on its row
+PASS rollback refuses while a signal exists
+PASS rollback drops the empty table and keeps time_zone
+9 passed, 0 failed

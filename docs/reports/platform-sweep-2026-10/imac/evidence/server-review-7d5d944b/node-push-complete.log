@@ -1,0 +1,536 @@
+TAP version 13
+# (node:84500) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-7d5d944b/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/josh/Projects/rora-main-b4/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: push is opt-in: an account that never asked is never queued
+ok 1 - push is opt-in: an account that never asked is never queued
+  ---
+  duration_ms: 2.411651
+  type: 'test'
+  ...
+# Subtest: a non-pushable event is never queued, however the account is configured
+ok 2 - a non-pushable event is never queued, however the account is configured
+  ---
+  duration_ms: 0.26835
+  type: 'test'
+  ...
+# Subtest: the enqueued row captures the binding revision it was queued under
+ok 3 - the enqueued row captures the binding revision it was queued under
+  ---
+  duration_ms: 0.297485
+  type: 'test'
+  ...
+# Subtest: enqueue never throws, whatever goes wrong underneath
+ok 4 - enqueue never throws, whatever goes wrong underneath
+  ---
+  duration_ms: 1.114877
+  type: 'test'
+  ...
+# Subtest: a notification queued for account A is never delivered after account B attaches
+ok 5 - a notification queued for account A is never delivered after account B attaches
+  ---
+  duration_ms: 0.703422
+  type: 'test'
+  ...
+# Subtest: a superseded binding on the same account is also suppressed
+ok 6 - a superseded binding on the same account is also suppressed
+  ---
+  duration_ms: 0.202522
+  type: 'test'
+  ...
+# Subtest: a binding its writer has not confirmed is never sent to: retried until the writer or the sweep settles it
+ok 7 - a binding its writer has not confirmed is never sent to: retried until the writer or the sweep settles it
+  ---
+  duration_ms: 0.563712
+  type: 'test'
+  ...
+# Subtest: an account change still wins over a missing confirmation: the old account's delivery is suppressed, not retried
+ok 8 - an account change still wins over a missing confirmation: the old account's delivery is suppressed, not retried
+  ---
+  duration_ms: 0.181765
+  type: 'test'
+  ...
+# Subtest: a notification already read in the app does not buzz the phone
+ok 9 - a notification already read in the app does not buzz the phone
+  ---
+  duration_ms: 0.469848
+  type: 'test'
+  ...
+# Subtest: a category switched off between enqueue and send is honoured
+ok 10 - a category switched off between enqueue and send is honoured
+  ---
+  duration_ms: 0.517627
+  type: 'test'
+  ...
+# Subtest: a Verse muted after enqueue is honoured
+ok 11 - a Verse muted after enqueue is honoured
+  ---
+  duration_ms: 0.222058
+  type: 'test'
+  ...
+# Subtest: membership that ended after enqueue suppresses an in-Verse notification
+ok 12 - membership that ended after enqueue suppresses an in-Verse notification
+  ---
+  duration_ms: 0.177735
+  type: 'test'
+  ...
+# Subtest: a removal notice still reaches someone whose membership has just ended
+ok 13 - a removal notice still reaches someone whose membership has just ended
+  ---
+  duration_ms: 13.336939
+  type: 'test'
+  ...
+# Subtest: a failed lookup retries instead of sending speculatively
+ok 14 - a failed lookup retries instead of sending speculatively
+  ---
+  duration_ms: 0.755067
+  type: 'test'
+  ...
+# Subtest: an expired attachment is suppressed, not sent
+ok 15 - an expired attachment is suppressed, not sent
+  ---
+  duration_ms: 0.156936
+  type: 'test'
+  ...
+# Subtest: a device the person silenced is suppressed
+ok 16 - a device the person silenced is suppressed
+  ---
+  duration_ms: 0.155982
+  type: 'test'
+  ...
+# Subtest: eligibility reports a gone installation and a gone event distinctly
+ok 17 - eligibility reports a gone installation and a gone event distinctly
+  ---
+  duration_ms: 3.182646
+  type: 'test'
+  ...
+# Subtest: an accepted send is recorded as a receipt, not as a delivery
+ok 18 - an accepted send is recorded as a receipt, not as a delivery
+  ---
+  duration_ms: 0.470256
+  type: 'test'
+  ...
+# Subtest: an invalid token retires the registration, conditional on the binding
+ok 19 - an invalid token retires the registration, conditional on the binding
+  ---
+  duration_ms: 0.52406
+  type: 'test'
+  ...
+# Subtest: an invalid-token verdict about a token we have since replaced retires nothing
+ok 20 - an invalid-token verdict about a token we have since replaced retires nothing
+  ---
+  duration_ms: 0.340487
+  type: 'test'
+  ...
+# Subtest: a configuration failure retries and never touches the registration
+ok 21 - a configuration failure retries and never touches the registration
+  ---
+  duration_ms: 0.374486
+  type: 'test'
+  ...
+# Subtest: a bad payload is terminal and retries nothing
+ok 22 - a bad payload is terminal and retries nothing
+  ---
+  duration_ms: 0.262278
+  type: 'test'
+  ...
+# Subtest: an ambiguous outcome is retried and recorded as uncertain
+ok 23 - an ambiguous outcome is retried and recorded as uncertain
+  ---
+  duration_ms: 0.436716
+  type: 'test'
+  ...
+# Subtest: Retry-After raises the backoff floor
+ok 24 - Retry-After raises the backoff floor
+  ---
+  duration_ms: 0.280381
+  type: 'test'
+  ...
+# Subtest: a namespace from another deployment is terminal, missing configuration is not
+ok 25 - a namespace from another deployment is terminal, missing configuration is not
+  ---
+  duration_ms: 0.749591
+  type: 'test'
+  ...
+# Subtest: a token that will not decrypt is suppressed rather than sent as undefined
+ok 26 - a token that will not decrypt is suppressed rather than sent as undefined
+  ---
+  duration_ms: 0.495414
+  type: 'test'
+  ...
+# Subtest: a pass claims nothing while push is disabled
+ok 27 - a pass claims nothing while push is disabled
+  ---
+  duration_ms: 0.308221
+  type: 'test'
+  ...
+# Subtest: a pass claims nothing when no provider is configured
+ok 28 - a pass claims nothing when no provider is configured
+  ---
+  duration_ms: 0.130957
+  type: 'test'
+  ...
+# Subtest: a pass recovers lapsed leases and expires stale rows before claiming
+ok 29 - a pass recovers lapsed leases and expires stale rows before claiming
+  ---
+  duration_ms: 0.406507
+  type: 'test'
+  ...
+# Subtest: one exploding delivery neither abandons the batch nor holds its lease
+ok 30 - one exploding delivery neither abandons the batch nor holds its lease
+  ---
+  duration_ms: 0.72069
+  type: 'test'
+  ...
+# Subtest: 903: a minor's push in quiet hours is suppressed (minor_quiet_hours); the same moment for an adult is sent
+ok 31 - 903: a minor's push in quiet hours is suppressed (minor_quiet_hours); the same moment for an adult is sent
+  ---
+  duration_ms: 30.019467
+  type: 'test'
+  ...
+# Subtest: 903: a minor outside quiet hours is sent; an unknown zone is quiet; an unreadable age status retries, never sends
+ok 32 - 903: a minor outside quiet hours is sent; an unknown zone is quiet; an unreadable age status retries, never sends
+  ---
+  duration_ms: 1.391307
+  type: 'test'
+  ...
+# Subtest: 903 review D: a failed zone refresh never leaves the older zone trusted; the next recorded zone restores dispatch
+ok 33 - 903 review D: a failed zone refresh never leaves the older zone trusted; the next recorded zone restores dispatch
+  ---
+  duration_ms: 6.507795
+  type: 'test'
+  ...
+# Subtest: 903: a restricted or held account gets no push at all (age_restricted), whatever its zone
+ok 34 - 903: a restricted or held account gets no push at all (age_restricted), whatever its zone
+  ---
+  duration_ms: 0.931646
+  type: 'test'
+  ...
+# [15:54:56.324] INFO: Supabase client initialized
+#     service: "rora-backend"
+#     keyType: "service_role"
+#     host: "127.0.0.1:9"
+#     requestTimeoutMs: 10000
+# [15:54:56.525] WARN: Push could not be queued; the notification is unaffected
+#     service: "rora-backend"
+#     context: "push.enqueue"
+#     eventId: 9001
+#     err: {
+#       "type": "Error",
+#       "frames": [
+#         "at h.deps.installationModel.listDispatchable (pushDispatch.test.mjs:156:67)",
+#         "at enqueueForInboxEvent (pushDispatchService.js:128:54)"
+#       ]
+#     }
+# [15:54:56.543] WARN: Preference lookup failed; retrying rather than sending
+#     service: "rora-backend"
+#     context: "push.eligibility"
+#     err: {
+#       "type": "Error",
+#       "frames": [
+#         "at settingsDown.deps.authority.getSettingsRow (pushDispatch.test.mjs:249:68)",
+#         "at evaluateEligibility (pushDispatchService.js:210:38)",
+#         "at sendOne (pushDispatchService.js:304:29)"
+#       ]
+#     }
+# [15:54:56.543] WARN: Current authority unavailable; retrying
+#     service: "rora-backend"
+#     context: "push.eligibility"
+# [15:54:56.553] ERROR: Delivery failed unexpectedly
+#     service: "rora-backend"
+#     context: "push.send"
+#     deliveryId: 1
+#     err: {
+#       "type": "Error",
+#       "frames": [
+#         "at h.deps.installationModel.findByInstallationId (pushDispatch.test.mjs:436:39)",
+#         "at sendOne (pushDispatchService.js:301:53)",
+#         "at runDispatchPass (pushDispatchService.js:580:28)"
+#       ]
+#     }
+# [15:54:56.585] WARN: Age status unavailable; retrying rather than sending
+#     service: "rora-backend"
+#     context: "push.eligibility"
+# (node:84501) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-7d5d944b/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/josh/Projects/rora-main-b4/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: count wording: 1-9 as is, then 9+, with proper singular and plural
+ok 35 - count wording: 1-9 as is, then 9+, with proper singular and plural
+  ---
+  duration_ms: 15.218329
+  type: 'test'
+  ...
+# Subtest: iOS hidden previews: the count travels as one of eleven fixed categories, never as a notification count
+ok 36 - iOS hidden previews: the count travels as one of eleven fixed categories, never as a notification count
+  ---
+  duration_ms: 0.739377
+  type: 'test'
+  ...
+# Subtest: a conversation payload carries only opaque keys, numbers and the generic text
+ok 37 - a conversation payload carries only opaque keys, numbers and the generic text
+  ---
+  duration_ms: 14.654141
+  type: 'test'
+  ...
+# Subtest: the privacy assertion refuses anything outside the v2 grammar
+ok 38 - the privacy assertion refuses anything outside the v2 grammar
+  ---
+  duration_ms: 3.549536
+  type: 'test'
+  ...
+# Subtest: protocol 1: the APNs body and FCM message are byte for byte what they were
+ok 39 - protocol 1: the APNs body and FCM message are byte for byte what they were
+  ---
+  duration_ms: 0.354354
+  type: 'test'
+  ...
+# Subtest: protocol 2: APNs carries the alert decision and the badge; FCM is data-only
+ok 40 - protocol 2: APNs carries the alert decision and the badge; FCM is data-only
+  ---
+  duration_ms: 0.435988
+  type: 'test'
+  ...
+# [15:54:55.854] INFO: Supabase client initialized
+#     service: "rora-backend"
+#     keyType: "service_role"
+#     host: "127.0.0.1:9"
+#     requestTimeoutMs: 10000
+# [15:54:56.572] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+#     service: "rora-backend"
+#     context: "rateLimit"
+# Subtest: APNs on the wire: the conversation key is the collapse id; the body is the v2 body
+ok 41 - APNs on the wire: the conversation key is the collapse id; the body is the v2 body
+  ---
+  duration_ms: 60.415199
+  type: 'test'
+  ...
+# Subtest: FCM on the wire: a v2 message has no notification block and no collapse key
+ok 42 - FCM on the wire: a v2 message has no notification block and no collapse key
+  ---
+  duration_ms: 120.067109
+  type: 'test'
+  ...
+# Subtest: the cohort: unset is off, 'all' is everyone, a list is exactly those accounts
+ok 43 - the cohort: unset is off, 'all' is everyone, a list is exactly those accounts
+  ---
+  duration_ms: 0.566849
+  type: 'test'
+  ...
+# Subtest: a registration asks for at most what the server speaks; anything else is protocol 1
+ok 44 - a registration asks for at most what the server speaks; anything else is protocol 1
+  ---
+  duration_ms: 3.079109
+  type: 'test'
+  ...
+# Subtest: the stored protocol: read, written only on change, and a missing column is protocol 1
+ok 45 - the stored protocol: read, written only on change, and a missing column is protocol 1
+  ---
+  duration_ms: 0.976088
+  type: 'test'
+  ...
+# Subtest: effective protocol: the cohort is checked first, and off costs no query
+ok 46 - effective protocol: the cohort is checked first, and off costs no query
+  ---
+  duration_ms: 0.423566
+  type: 'test'
+  ...
+# Subtest: a credential verifies for its own binding and nothing else
+ok 47 - a credential verifies for its own binding and nothing else
+  ---
+  duration_ms: 1.264956
+  type: 'test'
+  ...
+# Subtest: a credential cannot be forged, edited, carried across secrets, or used past 30 days
+ok 48 - a credential cannot be forged, edited, carried across secrets, or used past 30 days
+  ---
+  duration_ms: 0.875621
+  type: 'test'
+  ...
+# Subtest: the conversation key is opaque, per installation binding, and computable by the app from its secret
+ok 49 - the conversation key is opaque, per installation binding, and computable by the app from its secret
+  ---
+  duration_ms: 0.899076
+  type: 'test'
+  ...
+# Subtest: protocol 2: a DM is sent as the conversation's current notification
+ok 50 - protocol 2: a DM is sent as the conversation's current notification
+  ---
+  duration_ms: 1.811659
+  type: 'test'
+  ...
+# Subtest: protocol 2: a quiet update, an unknown badge, a superseded push and a read conversation
+ok 51 - protocol 2: a quiet update, an unknown badge, a superseded push and a read conversation
+  ---
+  duration_ms: 0.666014
+  type: 'test'
+  ...
+# Subtest: protocol 2: a failed conversation read retries; it never sends a guess
+ok 52 - protocol 2: a failed conversation read retries; it never sends a guess
+  ---
+  duration_ms: 0.892153
+  type: 'test'
+  ...
+# Subtest: protocol 2: a stale binding is suppressed before any conversation work
+ok 53 - protocol 2: a stale binding is suppressed before any conversation work
+  ---
+  duration_ms: 0.255933
+  type: 'test'
+  ...
+# Subtest: protocol 1 (old builds, or activation off): exactly the v1 payload, no conversation reads
+ok 54 - protocol 1 (old builds, or activation off): exactly the v1 payload, no conversation reads
+  ---
+  duration_ms: 0.601408
+  type: 'test'
+  ...
+# Subtest: protocol 2, other categories: v1 copy, plus the badge on an iPhone only
+ok 55 - protocol 2, other categories: v1 copy, plus the badge on an iPhone only
+  ---
+  duration_ms: 0.809259
+  type: 'test'
+  ...
+# Subtest: payloadFor hands the run decision the delivery and the installation
+ok 56 - payloadFor hands the run decision the delivery and the installation
+  ---
+  duration_ms: 0.540988
+  type: 'test'
+  ...
+# Subtest: a capable build in the cohort is answered protocol 2 with the display bundle
+ok 57 - a capable build in the cohort is answered protocol 2 with the display bundle
+  ---
+  duration_ms: 1.509391
+  type: 'test'
+  ...
+# Subtest: protocol 1 answers: cohort off, no capability (a downgrade), no column, a failed write, no key
+ok 58 - protocol 1 answers: cohort off, no capability (a downgrade), no column, a failed write, no key
+  ---
+  duration_ms: 0.816139
+  type: 'test'
+  ...
+# Subtest: relaunch and token rotation keep the revision, so an issued credential stays valid
+ok 59 - relaunch and token rotation keep the revision, so an issued credential stays valid
+  ---
+  duration_ms: 0.778058
+  type: 'test'
+  ...
+# Subtest: an account switch on the phone is a new binding: the old credential is revoked
+ok 60 - an account switch on the phone is a new binding: the old credential is revoked
+  ---
+  duration_ms: 0.670076
+  type: 'test'
+  ...
+# Subtest: negotiateProtocol without protocol dependencies (pre-v2 harness) is protocol 1
+ok 61 - negotiateProtocol without protocol dependencies (pre-v2 harness) is protocol 1
+  ---
+  duration_ms: 0.165591
+  type: 'test'
+  ...
+# Subtest: display details: a DM names the counterpart the way the Messages list does
+ok 62 - display details: a DM names the counterpart the way the Messages list does
+  ---
+  duration_ms: 1.360006
+  type: 'test'
+  ...
+# Subtest: display details: a group uses its own identity and count, never the latest sender
+ok 63 - display details: a group uses its own identity and count, never the latest sender
+  ---
+  duration_ms: 0.329004
+  type: 'test'
+  ...
+# Subtest: display details: read elsewhere is unread 0 with nothing to show
+ok 64 - display details: read elsewhere is unread 0 with nothing to show
+  ---
+  duration_ms: 0.328529
+  type: 'test'
+  ...
+# Subtest: display details: every refusal is the same 404, and a failed authority read is 503
+ok 65 - display details: every refusal is the same 404, and a failed authority read is 503
+  ---
+  duration_ms: 0.53039
+  type: 'test'
+  ...
+# Subtest: avatar objects: only Rora-hosted pictures this viewer may see; never a proxy
+ok 66 - avatar objects: only Rora-hosted pictures this viewer may see; never a proxy
+  ---
+  duration_ms: 1.469172
+  type: 'test'
+  ...
+# Subtest: the badge: one total, unknown when any part fails, never a fake zero
+ok 67 - the badge: one total, unknown when any part fails, never a fake zero
+  ---
+  duration_ms: 0.780361
+  type: 'test'
+  ...
+# Subtest: routes: the credential is required, and its failures are the documented 401s
+ok 68 - routes: the credential is required, and its failures are the documented 401s
+  ---
+  duration_ms: 1.654918
+  type: 'test'
+  ...
+# Subtest: routes: details are answered for the credential's own account only
+ok 69 - routes: details are answered for the credential's own account only
+  ---
+  duration_ms: 0.390196
+  type: 'test'
+  ...
+# Subtest: routes: avatar is 204 without a picture, private bytes with one, and passes refusals through
+ok 70 - routes: avatar is 204 without a picture, private bytes with one, and passes refusals through
+  ---
+  duration_ms: 0.968715
+  type: 'test'
+  ...
+# Subtest: routes: the badge route reads the session account and reports unknown honestly
+ok 71 - routes: the badge route reads the session account and reports unknown honestly
+  ---
+  duration_ms: 0.470606
+  type: 'test'
+  ...
+# Subtest: routes: a store failure is a 503, never a crash
+ok 72 - routes: a store failure is a 503, never a crash
+  ---
+  duration_ms: 0.652891
+  type: 'test'
+  ...
+# [15:54:56.864] WARN: Conversation state unavailable; retrying
+#     service: "rora-backend"
+#     code: "08006"
+#     context: "push.send"
+# [15:54:56.869] WARN: Notification capability could not be stored; answering protocol 1
+#     service: "rora-backend"
+#     context: "push.register"
+#     code: "08006"
+# [15:54:56.875] WARN: Badge total unavailable; reporting it as unknown
+#     service: "rora-backend"
+#     context: "push.badge"
+# [15:54:56.875] WARN: Badge total unavailable; reporting it as unknown
+#     service: "rora-backend"
+#     context: "push.badge"
+# [15:54:56.880] WARN: Display request failed; the phone falls back to the generic notification
+#     service: "rora-backend"
+#     context: "push.display"
+#     code: "08006"
+# (node:84502) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-7d5d944b/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/josh/Projects/rora-main-b4/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: reviewer: an older registration's delayed zone write is trusted after a newer registration fails its zone write
+ok 73 - reviewer: an older registration's delayed zone write is trusted after a newer registration fails its zone write
+  ---
+  duration_ms: 42.851808
+  type: 'test'
+  ...
+# [15:54:56.434] INFO: Supabase client initialized
+#     service: "rora-backend"
+#     keyType: "service_role"
+#     host: "127.0.0.1:9"
+#     requestTimeoutMs: 10000
+1..73
+# tests 73
+# suites 0
+# pass 73
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1600.754151

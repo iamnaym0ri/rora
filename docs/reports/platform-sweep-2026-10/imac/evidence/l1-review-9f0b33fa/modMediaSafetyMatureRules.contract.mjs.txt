@@ -1,0 +1,13 @@
+  PASS  no tier relaxation ever produces pass
+  PASS  the SFW launch holds classify_mature and manual; only a screener pass publishes
+  PASS  mature distribution is disabled even with the tier switch on
+  PASS  the tier comes only from the authoritative Verse row for the content's numeric verse id
+  PASS  every restricted child-safety code is unrelaxable in every tier
+  PASS  a restricted child-safety state wins over every other axis and setting
+  PASS  suitability, child safety and audience are reported as separate axes
+  PASS  SFW surfaces never carry mature material, even with distribution forced on
+  PASS  a minor or a viewer without the website opt-in never receives mature material
+  PASS  a client-asserted mature tier is STANDARD while the switch is off
+  PASS  refusals that are not purely adult stay refused; an unscreened item is never general
+
+11/11 mature-rule checks passed

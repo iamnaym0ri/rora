@@ -1,0 +1,31 @@
+TAP version 13
+# (node:83150) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-65d3093d/source/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/josh/Projects/rora-main-b4/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: reviewer: a failed changed-zone write retains an awake old zone and permits a push during actual overnight hours
+ok 1 - reviewer: a failed changed-zone write retains an awake old zone and permits a push during actual overnight hours
+  ---
+  duration_ms: 14.519325
+  type: 'test'
+  ...
+# Subtest: reviewer: effective under-16 restriction is not checked by dispatch
+ok 2 - reviewer: effective under-16 restriction is not checked by dispatch
+  ---
+  duration_ms: 0.693601
+  type: 'test'
+  ...
+# [15:07:03.252] INFO: Supabase client initialized
+#     service: "rora-backend"
+#     keyType: "service_role"
+#     host: "127.0.0.1:9"
+#     requestTimeoutMs: 10000
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 435.652053

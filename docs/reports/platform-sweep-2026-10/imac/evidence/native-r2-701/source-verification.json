@@ -1,0 +1,38 @@
+{
+  "request": "server ios-review#1157, two edits only",
+  "serverCodePin": "d7b885a1b501aa5c81649660e63da1018d931602",
+  "serverSourceHashes": {
+    "backend-logic/verseArch/verseModel.js": "c7faee38013f9d64e915fca63e780afff506fadbd4cb6762c3e798eca26c750f",
+    "backend-logic/verseArch/verseService.js": "20955d702b93c31924fea67cb271561349f0a5c8b2525403da0757ac76d7e42a",
+    "backend-logic/roraArch/services/recommendationV2Scoring.js": "316528a4997fb769d66f42ce49ea959727ca683758b6d3b752b848ed431b58c9",
+    "backend-logic/scripts/sql/2026-09-06_legal_learning_controls.sql": "3f8f6bba2fa87803d34e546858f529da7c9a79936da376503485f0862c9d9a42"
+  },
+  "manifestSemanticDelta": {
+    "addedType": "NSPrivacyCollectedDataTypeSearchHistory",
+    "linked": true,
+    "tracking": false,
+    "searchPurposes": [
+      "NSPrivacyCollectedDataTypePurposeAppFunctionality",
+      "NSPrivacyCollectedDataTypePurposeProductPersonalization"
+    ],
+    "addedProductInteractionPurpose": "NSPrivacyCollectedDataTypePurposeProductPersonalization",
+    "otherEntriesUnchanged": true,
+    "nonCollectionKeysUnchanged": true
+  },
+  "oldTypeCount": 13,
+  "newTypeCount": 14,
+  "independentSourceChecks": [
+    "verseModel.js:2421 saveSearchHistory defaults true",
+    "verseService.js:13579-13580 default write permission",
+    "verseService.js:13643-13664 taste profile update and search_submit event/query",
+    "recommendationV2Scoring.js:39 taste weight0.40",
+    "2026-09-06_legal_learning_controls.sql:13-25 learning gate"
+  ],
+  "plistLint": "passed",
+  "legalBindingIntersection": [],
+  "activationAllowed": false,
+  "deviceAccess": false,
+  "socialLedgerDelta": 0,
+  "priorAcceptedNativeFilesUnchanged": true,
+  "vercelGuards": 3
+}

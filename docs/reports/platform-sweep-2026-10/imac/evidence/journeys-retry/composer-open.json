@@ -1,0 +1,46 @@
+{
+  "at": "2026-10-29T02:39:24.672Z",
+  "path": "/verse/anshow/feed",
+  "composer": true,
+  "heading": "Hang a new work",
+  "fields": [
+    {
+      "id": "sw-compose-file",
+      "type": "file",
+      "chars": 0,
+      "files": 0
+    },
+    {
+      "id": "sw-compose-title",
+      "type": "text",
+      "chars": 0
+    },
+    {
+      "id": "sw-compose-statement",
+      "type": "textarea",
+      "chars": 0
+    },
+    {
+      "id": "sw-compose-medium",
+      "type": "text",
+      "chars": 0
+    },
+    {
+      "id": "sw-compose-year",
+      "type": "text",
+      "chars": 0
+    },
+    {
+      "id": "sw-compose-series",
+      "type": "text",
+      "chars": 0
+    },
+    {
+      "id": "sw-compose-credits",
+      "type": "text",
+      "chars": 0
+    }
+  ],
+  "publishDisabled": true,
+  "outer": 0
+}

@@ -1,0 +1,9 @@
+(node:92732) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+postgres (PostgreSQL) 18.4
+[19:51:53.718] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+{"passed":2,"failed":0,"transport":"pgRestSubset, two service_role connections","checks":[{"newerZoneFails":false,"olderWriteFenced":true,"oldZoneRefused":true,"runtimeRole":"service_role"},{"newerZoneFails":true,"olderWriteFenced":true,"oldZoneRefused":true,"runtimeRole":"service_role"}]}

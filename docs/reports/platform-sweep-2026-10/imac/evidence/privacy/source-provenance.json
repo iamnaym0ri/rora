@@ -1,0 +1,144 @@
+{
+  "at": "2026-10-29T01:30:32.871084+00:00",
+  "files": [
+    {
+      "path": "rora-frontend/src/platform/recoveryStore.js",
+      "commit": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+      "sha256": "198bf8766743f028211c3e254d76d085831fdf58e21711f8819938a8f9eb0fae",
+      "snapshotMatches": true
+    },
+    {
+      "path": "rora-frontend/src/platform/durableRecoveryStorage.js",
+      "commit": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+      "sha256": "0c20ba66472dd1e4a1531fd8e7d2fbd3664154b62907d91d66657d460c06f50c",
+      "snapshotMatches": true
+    },
+    {
+      "path": "rora-frontend/src/platform/recovery.test.mjs",
+      "commit": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+      "sha256": "c1da90ce3846809afbe0e5d20039e56b2070b6785416bbe0fd1ea91f9e2b5d6b",
+      "snapshotMatches": true
+    },
+    {
+      "path": "rora-frontend/src/platform/sessionBoundary.js",
+      "commit": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+      "sha256": "92ff744b3676a095c0692195d9a4ed68b1b9013dd31a2f56e70a28db02b17aa9",
+      "snapshotMatches": true
+    },
+    {
+      "path": "rora-frontend/src/platform/reliableActions.js",
+      "commit": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+      "sha256": "796a26191e5bd14284e17be89054e47ed3264c81ff21bca2f692d12463944b20",
+      "snapshotMatches": true
+    },
+    {
+      "path": "rora-frontend/src/platform/callLifetime.js",
+      "commit": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+      "sha256": "674fbb4308b22b08f5abbf1d52acc1563b03eb2221c88483faed0268d7bbdcc0",
+      "snapshotMatches": true
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/channel-hub/runtime/send/reliableSendController.js",
+      "commit": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+      "sha256": "1f84c7c63e10567d8b76320e16b26820bfaf8c929304e29d211e565556ecd481",
+      "snapshotMatches": true
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/channel-hub/contracts/sendRetryContract.js",
+      "commit": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+      "sha256": "992e1600e6ec2d4f3e839e0ad117970c4f6b8c66f45027a5d8197ef70e7fd918",
+      "snapshotMatches": true
+    },
+    {
+      "path": "rora-frontend/src/main/messages/lib/attachmentTypes.js",
+      "commit": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+      "sha256": "75bd67e31208ecc9ca2ea9512fae58e73a336bd73e7e971abdbf3e0e62a1e5e8",
+      "snapshotMatches": true
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsSupportSection.jsx",
+      "commit": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+      "sha256": "b294f8f1fbdc678732e6d94fe208f7f9a64ae21aa144c3866677dc334772cef5",
+      "snapshotMatches": true
+    },
+    {
+      "path": "rora-frontend/src/main/components/MainSurfaceModal.jsx",
+      "commit": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+      "sha256": "ca7d657042789454a6636ddc72b3ec6479a56a4f69ab3eed87e383f5fb27ef49",
+      "snapshotMatches": true
+    },
+    {
+      "path": "rora-frontend/src/main/support/supportConfig.js",
+      "commit": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+      "sha256": "526c6c132040df45810d2c344cadc14e833b6c8c01aad9b8903845cc6995c210",
+      "snapshotMatches": true
+    },
+    {
+      "path": "rora-frontend/src/main/support/MainSupportContext.jsx",
+      "commit": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+      "sha256": "6e6e4ea2aa680e7d1dd1aa386bc96a750207bc55acfa4ec4454e55621c1a89e9",
+      "snapshotMatches": true
+    },
+    {
+      "path": "rora-frontend/src/main/support/SupportPanels.jsx",
+      "commit": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+      "sha256": "da1f2c74f380634f4bbeb90587b589434e52f3d1c3e6bc8ac3c22afc541e26e7",
+      "snapshotMatches": true
+    },
+    {
+      "path": "rora-frontend/src/main/MainShell.jsx",
+      "commit": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+      "sha256": "ea1b6726d649e68a3403fe5f9e8439d353d839a5b1235458820110ab102939b3",
+      "snapshotMatches": true
+    },
+    {
+      "path": "rora-frontend/src/pages/Register.jsx",
+      "commit": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+      "sha256": "24e597b79db347270847f75be83e355fc33faec44d5258c9f5254241520ce6d1",
+      "snapshotMatches": true
+    },
+    {
+      "path": "rora-frontend/ios/App/App/PrivacyInfo.xcprivacy",
+      "commit": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+      "sha256": "702115bfa730acbec816685f743b18764f3148067868a3454554c33766973524",
+      "snapshotMatches": true
+    },
+    {
+      "path": "backend-logic/moderationArch/moderationController.js",
+      "commit": "76f721a63c5261de555501afd6469f12a494b2bb",
+      "sha256": "fc66e5ac1672045d6ba3fd565f0cfcdd8d3aaeb8b2ae19b33ed8587c2a85b421",
+      "proof": "git object source; no production read"
+    },
+    {
+      "path": "backend-logic/moderationArch/bugReport/bugReportService.js",
+      "commit": "76f721a63c5261de555501afd6469f12a494b2bb",
+      "sha256": "c186962f0cb997a27018d0e778f23109686e8aa2780c100a36448010fecae351",
+      "proof": "git object source; no production read"
+    },
+    {
+      "path": "backend-logic/moderationArch/feedback/feedbackService.js",
+      "commit": "76f721a63c5261de555501afd6469f12a494b2bb",
+      "sha256": "954895e6c6e8045ff9a38232cd59d558bed5c75a4c368cf231b682f94fc6799e",
+      "proof": "git object source; no production read"
+    },
+    {
+      "path": "backend-logic/roraArch/models/socialModel.js",
+      "commit": "76f721a63c5261de555501afd6469f12a494b2bb",
+      "sha256": "7d553bee46b08e6b7d7695d36ca2f7809db73d6ad19fa7ee7f2b485782caafaf",
+      "proof": "git object source; no production read"
+    },
+    {
+      "path": "backend-logic/roraArch/services/socialService.js",
+      "commit": "76f721a63c5261de555501afd6469f12a494b2bb",
+      "sha256": "6e1bfdf30354cc7b87956ef69aed09423f064ef2b34c0e06165dfaceb402bc31",
+      "proof": "git object source; no production read"
+    },
+    {
+      "path": "backend-logic/roraArch/services/inboxService.js",
+      "commit": "76f721a63c5261de555501afd6469f12a494b2bb",
+      "sha256": "39eb310daa27512adb9770541d65e386368f92d6688dbedb65a79dd31469f74b",
+      "proof": "git object source; no production read"
+    }
+  ],
+  "unmatchedSnapshots": 0
+}

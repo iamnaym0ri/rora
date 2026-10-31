@@ -1,0 +1,31 @@
+postgres (PostgreSQL) 18.4
+(node:5487) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5487) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-ef6d8c8a/source/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/josh/Projects/rora-main-b4/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[16:10:32.837] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+PASS migration 12 applies, and applies again (idempotent); 13 applies on top
+PASS catalog: RLS on, no policy; service_role may only SELECT (every change goes through parent_link_apply_v1); anon/authenticated nothing; EXECUTE only service_role
+PASS D-066 + confirmation 1: a 16-17 account in US-TX invites an adult by exact username through the real service as service_role
+PASS status-first: the same key and body answer the recorded 201 (one row); a different body under the key is 409; GET operation reads it; an unknown id is nothing
+PASS one open link per teen: a second invitation (new key) is 409 invitation_open with the open one
+PASS eligibility: an adult is not a teen (403); outside parentLinkRegions 422; no state 422 region_required; the declared region is the fallback
+PASS privacy: an unknown name, an under-18 store signal, a ban, a block and a pending deletion all answer the SAME 422 parent_unavailable
+PASS authority: a wrong account can't accept (404, learns nothing); the teen can't accept their own; the parent accepts (confirmation 2) and the teen is told
+PASS the event log: both sides read it while active (codes only); an outsider gets 404
+PASS concurrency in real SQL: two invitations from one teen on two connections at once leave exactly one open row
+PASS decline and cancel: the parent declines (the teen is told), the teen cancels (the parent is told); a final state never moves
+PASS expiry: after 7 days acceptance is 409 and the invitation is closed expired (not_accepted); eligibility lost before acceptance closes it eligibility_changed; the teen is told
+PASS capacity: a parent with 5 active links can't accept a 6th (409 parent_link_capacity); the invitation stays open
+PASS end: either side ends it (the other side is told); ending again is 409 parent_link_not_active; the log is closed to both
+PASS maintenance (essential.parent_links): an invitation past 7 days expires; a link whose teen turned 18 ends (system, teen_adult) and both are told
+PASS CHECKs and direct writes: shapes refused (self-link, active without confirmation 2, closed without a reason, a system event with an actor); service_role cannot write the tables directly (42501)
+PASS account deletion cascades: deleting an account removes its links and their logs
+PASS rollback refuses while any row exists, then drops the function and both tables when empty
+18 passed, 0 failed

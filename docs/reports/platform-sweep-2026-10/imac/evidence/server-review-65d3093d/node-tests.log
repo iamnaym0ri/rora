@@ -1,0 +1,397 @@
+TAP version 13
+# (node:83033) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-65d3093d/source/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/josh/Projects/rora-main-b4/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: push is opt-in: an account that never asked is never queued
+ok 1 - push is opt-in: an account that never asked is never queued
+  ---
+  duration_ms: 2.848128
+  type: 'test'
+  ...
+# Subtest: a non-pushable event is never queued, however the account is configured
+ok 2 - a non-pushable event is never queued, however the account is configured
+  ---
+  duration_ms: 0.251988
+  type: 'test'
+  ...
+# Subtest: the enqueued row captures the binding revision it was queued under
+ok 3 - the enqueued row captures the binding revision it was queued under
+  ---
+  duration_ms: 0.293067
+  type: 'test'
+  ...
+# Subtest: enqueue never throws, whatever goes wrong underneath
+ok 4 - enqueue never throws, whatever goes wrong underneath
+  ---
+  duration_ms: 1.161541
+  type: 'test'
+  ...
+# Subtest: a notification queued for account A is never delivered after account B attaches
+ok 5 - a notification queued for account A is never delivered after account B attaches
+  ---
+  duration_ms: 0.633876
+  type: 'test'
+  ...
+# Subtest: a superseded binding on the same account is also suppressed
+ok 6 - a superseded binding on the same account is also suppressed
+  ---
+  duration_ms: 0.23181
+  type: 'test'
+  ...
+# Subtest: a binding its writer has not confirmed is never sent to: retried until the writer or the sweep settles it
+ok 7 - a binding its writer has not confirmed is never sent to: retried until the writer or the sweep settles it
+  ---
+  duration_ms: 0.552446
+  type: 'test'
+  ...
+# Subtest: an account change still wins over a missing confirmation: the old account's delivery is suppressed, not retried
+ok 8 - an account change still wins over a missing confirmation: the old account's delivery is suppressed, not retried
+  ---
+  duration_ms: 0.167664
+  type: 'test'
+  ...
+# Subtest: a notification already read in the app does not buzz the phone
+ok 9 - a notification already read in the app does not buzz the phone
+  ---
+  duration_ms: 0.505168
+  type: 'test'
+  ...
+# Subtest: a category switched off between enqueue and send is honoured
+ok 10 - a category switched off between enqueue and send is honoured
+  ---
+  duration_ms: 0.479182
+  type: 'test'
+  ...
+# Subtest: a Verse muted after enqueue is honoured
+ok 11 - a Verse muted after enqueue is honoured
+  ---
+  duration_ms: 0.203881
+  type: 'test'
+  ...
+# Subtest: membership that ended after enqueue suppresses an in-Verse notification
+ok 12 - membership that ended after enqueue suppresses an in-Verse notification
+  ---
+  duration_ms: 0.160679
+  type: 'test'
+  ...
+# Subtest: a removal notice still reaches someone whose membership has just ended
+ok 13 - a removal notice still reaches someone whose membership has just ended
+  ---
+  duration_ms: 1.105098
+  type: 'test'
+  ...
+# Subtest: a failed lookup retries instead of sending speculatively
+ok 14 - a failed lookup retries instead of sending speculatively
+  ---
+  duration_ms: 0.645699
+  type: 'test'
+  ...
+# Subtest: an expired attachment is suppressed, not sent
+ok 15 - an expired attachment is suppressed, not sent
+  ---
+  duration_ms: 0.139617
+  type: 'test'
+  ...
+# Subtest: a device the person silenced is suppressed
+ok 16 - a device the person silenced is suppressed
+  ---
+  duration_ms: 0.137687
+  type: 'test'
+  ...
+# Subtest: eligibility reports a gone installation and a gone event distinctly
+ok 17 - eligibility reports a gone installation and a gone event distinctly
+  ---
+  duration_ms: 0.687115
+  type: 'test'
+  ...
+# Subtest: an accepted send is recorded as a receipt, not as a delivery
+ok 18 - an accepted send is recorded as a receipt, not as a delivery
+  ---
+  duration_ms: 0.330085
+  type: 'test'
+  ...
+# Subtest: an invalid token retires the registration, conditional on the binding
+ok 19 - an invalid token retires the registration, conditional on the binding
+  ---
+  duration_ms: 0.464487
+  type: 'test'
+  ...
+# Subtest: an invalid-token verdict about a token we have since replaced retires nothing
+ok 20 - an invalid-token verdict about a token we have since replaced retires nothing
+  ---
+  duration_ms: 0.330416
+  type: 'test'
+  ...
+# Subtest: a configuration failure retries and never touches the registration
+ok 21 - a configuration failure retries and never touches the registration
+  ---
+  duration_ms: 0.333951
+  type: 'test'
+  ...
+# Subtest: a bad payload is terminal and retries nothing
+ok 22 - a bad payload is terminal and retries nothing
+  ---
+  duration_ms: 0.254994
+  type: 'test'
+  ...
+# Subtest: an ambiguous outcome is retried and recorded as uncertain
+ok 23 - an ambiguous outcome is retried and recorded as uncertain
+  ---
+  duration_ms: 0.434904
+  type: 'test'
+  ...
+# Subtest: Retry-After raises the backoff floor
+ok 24 - Retry-After raises the backoff floor
+  ---
+  duration_ms: 0.272251
+  type: 'test'
+  ...
+# Subtest: a namespace from another deployment is terminal, missing configuration is not
+ok 25 - a namespace from another deployment is terminal, missing configuration is not
+  ---
+  duration_ms: 0.269756
+  type: 'test'
+  ...
+# Subtest: a token that will not decrypt is suppressed rather than sent as undefined
+ok 26 - a token that will not decrypt is suppressed rather than sent as undefined
+  ---
+  duration_ms: 0.509605
+  type: 'test'
+  ...
+# Subtest: a pass claims nothing while push is disabled
+ok 27 - a pass claims nothing while push is disabled
+  ---
+  duration_ms: 0.284981
+  type: 'test'
+  ...
+# Subtest: a pass claims nothing when no provider is configured
+ok 28 - a pass claims nothing when no provider is configured
+  ---
+  duration_ms: 0.123747
+  type: 'test'
+  ...
+# Subtest: a pass recovers lapsed leases and expires stale rows before claiming
+ok 29 - a pass recovers lapsed leases and expires stale rows before claiming
+  ---
+  duration_ms: 0.378993
+  type: 'test'
+  ...
+# Subtest: one exploding delivery neither abandons the batch nor holds its lease
+ok 30 - one exploding delivery neither abandons the batch nor holds its lease
+  ---
+  duration_ms: 0.668839
+  type: 'test'
+  ...
+# Subtest: 903: a minor's push in quiet hours is suppressed (minor_quiet_hours); the same moment for an adult is sent
+ok 31 - 903: a minor's push in quiet hours is suppressed (minor_quiet_hours); the same moment for an adult is sent
+  ---
+  duration_ms: 10.147092
+  type: 'test'
+  ...
+# Subtest: 903: a minor outside quiet hours is sent; an unknown zone is quiet; an unreadable age status retries, never sends
+ok 32 - 903: a minor outside quiet hours is sent; an unknown zone is quiet; an unreadable age status retries, never sends
+  ---
+  duration_ms: 1.31914
+  type: 'test'
+  ...
+# [15:02:23.573] INFO: Supabase client initialized
+#     service: "rora-backend"
+#     keyType: "service_role"
+#     host: "127.0.0.1:9"
+#     requestTimeoutMs: 10000
+# [15:02:23.633] WARN: Push could not be queued; the notification is unaffected
+#     service: "rora-backend"
+#     context: "push.enqueue"
+#     eventId: 9001
+#     err: {
+#       "type": "Error",
+#       "frames": [
+#         "at h.deps.installationModel.listDispatchable (pushDispatch.test.mjs:156:67)",
+#         "at enqueueForInboxEvent (pushDispatchService.js:127:54)"
+#       ]
+#     }
+# [15:02:23.638] WARN: Preference lookup failed; retrying rather than sending
+#     service: "rora-backend"
+#     context: "push.eligibility"
+#     err: {
+#       "type": "Error",
+#       "frames": [
+#         "at settingsDown.deps.authority.getSettingsRow (pushDispatch.test.mjs:249:68)",
+#         "at evaluateEligibility (pushDispatchService.js:209:38)",
+#         "at sendOne (pushDispatchService.js:299:29)"
+#       ]
+#     }
+# [15:02:23.639] WARN: Current authority unavailable; retrying
+#     service: "rora-backend"
+#     context: "push.eligibility"
+# [15:02:23.644] ERROR: Delivery failed unexpectedly
+#     service: "rora-backend"
+#     context: "push.send"
+#     deliveryId: 1
+#     err: {
+#       "type": "Error",
+#       "frames": [
+#         "at h.deps.installationModel.findByInstallationId (pushDispatch.test.mjs:436:39)",
+#         "at sendOne (pushDispatchService.js:296:53)",
+#         "at runDispatchPass (pushDispatchService.js:575:28)"
+#       ]
+#     }
+# [15:02:23.656] WARN: Age status unavailable; retrying rather than sending
+#     service: "rora-backend"
+#     context: "push.eligibility"
+# (node:83034) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: open queue items are review work; an assigned item is its assignee's alone
+ok 33 - open queue items are review work; an assigned item is its assignee's alone
+  ---
+  duration_ms: 3.603922
+  type: 'test'
+  ...
+# Subtest: closed items, and subjects nobody is reviewing, get nothing
+ok 34 - closed items, and subjects nobody is reviewing, get nothing
+  ---
+  duration_ms: 0.600692
+  type: 'test'
+  ...
+# Subtest: an open report is review work; a stale assignment on a closed item does not block it
+ok 35 - an open report is review work; a stale assignment on a closed item does not block it
+  ---
+  duration_ms: 0.505318
+  type: 'test'
+  ...
+# Subtest: an open appeal follows the portal's appeal rule: own decision for a mod, any for an admin
+ok 36 - an open appeal follows the portal's appeal rule: own decision for a mod, any for an admin
+  ---
+  duration_ms: 1.748579
+  type: 'test'
+  ...
+# Subtest: child-safety material is never served, at any tier
+ok 37 - child-safety material is never served, at any tier
+  ---
+  duration_ms: 1.248635
+  type: 'test'
+  ...
+# Subtest: only privileged tiers, only known subjects
+ok 38 - only privileged tiers, only known subjects
+  ---
+  duration_ms: 0.303616
+  type: 'test'
+  ...
+# Subtest: objects come from the subject's own row: deduplicated, registered, live, never erased
+ok 39 - objects come from the subject's own row: deduplicated, registered, live, never erased
+  ---
+  duration_ms: 2.485012
+  type: 'test'
+  ...
+# Subtest: message and profile subjects resolve from their media columns only
+ok 40 - message and profile subjects resolve from their media columns only
+  ---
+  duration_ms: 1.529843
+  type: 'test'
+  ...
+# Subtest: the portal descriptor carries paths and kinds, never a key
+ok 41 - the portal descriptor carries paths and kinds, never a key
+  ---
+  duration_ms: 1.072158
+  type: 'test'
+  ...
+# Subtest: authorised review: one audit row BEFORE the bytes, private no-store, same-origin, rechecked before the first byte
+ok 42 - authorised review: one audit row BEFORE the bytes, private no-store, same-origin, rechecked before the first byte
+  ---
+  duration_ms: 4.043606
+  type: 'test'
+  ...
+# Subtest: no audit, no bytes
+ok 43 - no audit, no bytes
+  ---
+  duration_ms: 0.474718
+  type: 'test'
+  ...
+# Subtest: refusals are the gateway's 404, no-store, with a best-effort denial record
+ok 44 - refusals are the gateway's 404, no-store, with a best-effort denial record
+  ---
+  duration_ms: 1.484153
+  type: 'test'
+  ...
+# Subtest: a decision landing between authorisation and the first byte stops the bytes
+ok 45 - a decision landing between authorisation and the first byte stops the bytes
+  ---
+  duration_ms: 1.361476
+  type: 'test'
+  ...
+# Subtest: B1: child-safety media is withheld from every tier, root included, even with the old reveal flag
+ok 46 - B1: child-safety media is withheld from every tier, root included, even with the old reveal flag
+  ---
+  duration_ms: 1.474075
+  type: 'test'
+  ...
+# Subtest: B1: quarantined nudity is served blurred to a moderator: never the original, private, no-store
+ok 47 - B1: quarantined nudity is served blurred to a moderator: never the original, private, no-store
+  ---
+  duration_ms: 1.225757
+  type: 'test'
+  ...
+# Subtest: B1: only root may reveal; every reveal is audited (required, no window) before the bytes; no audit, no bytes
+ok 48 - B1: only root may reveal; every reveal is audited (required, no window) before the bytes; no audit, no bytes
+  ---
+  duration_ms: 2.260219
+  type: 'test'
+  ...
+# Subtest: B1: a quarantined video has no blurred preview: withheld until root reveals it
+ok 49 - B1: a quarantined video has no blurred preview: withheld until root reveals it
+  ---
+  duration_ms: 2.667269
+  type: 'test'
+  ...
+# Subtest: B1: the real blur turns a (generated, benign) image into a small JPEG with no recoverable detail
+ok 50 - B1: the real blur turns a (generated, benign) image into a small JPEG with no recoverable detail
+  ---
+  duration_ms: 523.223422
+  type: 'test'
+  ...
+# Subtest: 010 race: a child-safety case added while the blur renders: refused, no bytes
+ok 51 - 010 race: a child-safety case added while the blur renders: refused, no bytes
+  ---
+  duration_ms: 0.612319
+  type: 'test'
+  ...
+# Subtest: 010 race: the blurred mode changing before the response (code cleared, object replaced) is refused
+ok 52 - 010 race: the blurred mode changing before the response (code cleared, object replaced) is refused
+  ---
+  duration_ms: 0.955142
+  type: 'test'
+  ...
+# Subtest: 010 race: an ordinary item gaining a nudity code before the first byte stops the ORIGINAL stream
+ok 53 - 010 race: an ordinary item gaining a nudity code before the first byte stops the ORIGINAL stream
+  ---
+  duration_ms: 0.387135
+  type: 'test'
+  ...
+# Subtest: 010 race: a root reveal is not reused for a changed subject (child-safety case, replaced object)
+ok 54 - 010 race: a root reveal is not reused for a changed subject (child-safety case, replaced object)
+  ---
+  duration_ms: 0.975315
+  type: 'test'
+  ...
+# Subtest: 010 race (admission): steady state serves; a nudity code, a new revision or a child-safety hold before the first byte stops the original
+ok 55 - 010 race (admission): steady state serves; a nudity code, a new revision or a child-safety hold before the first byte stops the original
+  ---
+  duration_ms: 2.0888
+  type: 'test'
+  ...
+# Subtest: 010 race (admission): a blurred held image is refused when authority or mode changes during the render
+ok 56 - 010 race (admission): a blurred held image is refused when authority or mode changes during the render
+  ---
+  duration_ms: 1.364321
+  type: 'test'
+  ...
+1..56
+# tests 56
+# suites 0
+# pass 56
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 860.358772

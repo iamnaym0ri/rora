@@ -1,0 +1,66 @@
+{
+  "commit": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+  "method": "git object equality with read-only snapshot",
+  "matches": [
+    {
+      "path": "rora-frontend/src/main/messages/MessagesSection.jsx",
+      "sha256": "413b69b3f9a09da8c0cd47f93f8bd52d3f9ae25e5fade47e4ba24ab9d239fd1a",
+      "exact": true
+    },
+    {
+      "path": "rora-frontend/src/main/messages/components/ThreadList.jsx",
+      "sha256": "0bee6e359a3f7508605914cdf34cb086d2b5bab9a3a3e9374111743329d6b1f0",
+      "exact": true
+    },
+    {
+      "path": "rora-frontend/src/main/messages/components/MessageComposer.jsx",
+      "sha256": "8e71afc007bfeb352f2a34516fee341d1267635df1e8be22ff62a1e3e069cd51",
+      "exact": true
+    },
+    {
+      "path": "rora-frontend/src/main/moderation/ReportUserModal.jsx",
+      "sha256": "5dc3c0bd87dd000e7e4fec153ae1144cb8446750c2be8c3c652090a31d8ce32e",
+      "exact": true
+    },
+    {
+      "path": "rora-frontend/src/main/moderation/reportSubmission.js",
+      "sha256": "74edfb6ee7d80b215664821fec211a996825c9cd9ef451ad4803cdd62b78a00e",
+      "exact": true
+    },
+    {
+      "path": "rora-frontend/src/components/threadActions/MessageRow.jsx",
+      "sha256": "17ff0041604a288f15d201bb992e07974215c4751f4eb417f1dd4d7a6194d603",
+      "exact": true
+    },
+    {
+      "path": "rora-frontend/src/components/threadActions/ThreadMessageActions.jsx",
+      "sha256": "686f266ff6be2424f09bff8e0715888661c91a9177b72bc8c6388c11bc473354",
+      "exact": true
+    },
+    {
+      "path": "rora-frontend/src/pages/VersePreviewPage.jsx",
+      "sha256": "8b2356d4ded2dd842e1d6d45c6e813e9d52d67b8de50ad1c9ad501effe83106a",
+      "exact": true
+    },
+    {
+      "path": "rora-frontend/src/verseNav.jsx",
+      "sha256": "6b64024ea37594fcf944c257c3ca5d09c77565dfe4ce88ebd252c89ed33e02bb",
+      "exact": true
+    },
+    {
+      "path": "rora-frontend/src/commands/pages/CommandTaskPage.jsx",
+      "sha256": "89b7c08730ccdc65db3c823c6043fc841ccb1e6bc407c6ef01d67dda134fd725",
+      "exact": true
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/showcase/ShowcaseStatementEditor.jsx",
+      "sha256": "65b18aac1c0409a462edcdc4b937d2d6c21cff64e62b36e5e46eba420323609e",
+      "exact": true
+    },
+    {
+      "path": "rora-frontend/src/verse-showcase.css",
+      "sha256": "b810f4188b5a93b54bccabfeb607681ec37fd62c69c04b73565ab28717b05447",
+      "exact": true
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "rootFont": "16px",
+  "textAdjust": "auto",
+  "button": {
+    "x": 336.625,
+    "y": 169.234375,
+    "width": 40.375,
+    "height": 34,
+    "top": 169.234375,
+    "right": 377,
+    "bottom": 203.234375,
+    "left": 336.625
+  },
+  "svg": {
+    "x": 356.8125,
+    "y": 177.734375,
+    "width": 0,
+    "height": 17,
+    "top": 177.734375,
+    "right": 356.8125,
+    "bottom": 194.734375,
+    "left": 356.8125
+  },
+  "padding": "9.6px 19.200001px",
+  "boxSizing": "border-box",
+  "flexShrink": "1"
+}

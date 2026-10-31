@@ -1,0 +1,23 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-f8835044/source/backend-logic
+
+ ❯ tests/feedBatch2CommentRecovery.test.mjs (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/feedBatch2CommentRecovery.test.mjs [ tests/feedBatch2CommentRecovery.test.mjs ]
+Error: Cannot find module './joinedVerseBundles.js' imported from /Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-f8835044/source/rora-frontend/src/main/feed/commentModel.js
+ ❯ ../rora-frontend/src/main/feed/commentModel.js:1:1
+      1| import { getPacketFeedPresentation, getPacketVerseIdentity } from './j…
+       | ^
+      2|
+      3| export function commentResource(packet) {
+ ❯ tests/feedBatch2CommentRecovery.test.mjs:29:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  21:29:15
+   Duration  1.34s (transform 797ms, setup 0ms, import 0ms, tests 0ms, environment 0ms)

@@ -1,0 +1,39 @@
+{
+  "at": "2026-10-28T23:11:20.499571+00:00",
+  "nativeSource": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+  "nativeTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+  "webSource": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+  "webInputZipSha256": "527312c1dc6c12033105447bff10a59efa8f9d326b2a382cd175ae2f4f172c8a",
+  "method": "isolated git archive of native tree; exact verified prior web/config resources copied; xcodebuild archive Release; no product patch",
+  "archivePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-audit/Rora-audit-ccee4b3f.xcarchive",
+  "configuration": "Release; existing automatic Apple Development signing",
+  "sdk": "iphoneos26.2",
+  "xcode": "2630",
+  "build": "1",
+  "bundleId": "com.rorasocial.app",
+  "deviceFamily": [
+    1,
+    2
+  ],
+  "capacitorDebug": "",
+  "publicAssets": 152,
+  "publicAssetsMatchPinnedBuild": true,
+  "executableSha256": "4dc547540a7f64609ef3ed9680e7c83a1362148f869084d8ee4dc201dd7561e9",
+  "extensionExecutableSha256": "6fdaaead4364a79b79c51ac7a30fd5f38fd8e74dcdf676ab6c9c604ed1b82d44",
+  "archiveManifestSha256": "b014e16cb9b03fb2cb0f5ef35c097591ee08e6640bc9ad024782334c6e62b86e",
+  "debugDylibs": [],
+  "localValidation": {
+    "archiveSucceeded": true,
+    "appValidationUtility": true,
+    "embeddedBinaryValidation": true,
+    "codesignDeepStrictExit": 0
+  },
+  "appStoreConnectValidation": "NOT PERFORMED; local Xcode build validation is not Organizer/App Store validation",
+  "uploaded": false,
+  "installed": false,
+  "limits": [
+    "iPad still included; PS-STORE-IOS-700",
+    "development signing, not distribution export",
+    "App Store Connect/account readiness UNKNOWN (owner supplies)"
+  ]
+}

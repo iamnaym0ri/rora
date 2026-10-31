@@ -1,0 +1,20 @@
+{
+  "proof": "local fixtures; all HTTP/storage/call doubles; no real device/network mutation",
+  "source": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+  "node": "22.23.3",
+  "command": "/Users/josh/.local/share/rora-relay/node-v22.23.3-darwin-x64/bin/node --test .b6-builds/platform-sweep-privacy/fixture-source/rora-frontend/src/platform/recovery.test.mjs",
+  "tests": 10,
+  "passed": 10,
+  "failed": 0,
+  "tapSha256": "51c54da036714dc4c13cd458cb843d5b52c601f64e8c39ed56c741eb28050bdf",
+  "harnessFailuresBeforeTests": [
+    "snapshot missing src/main/messages/lib/attachmentTypes.js",
+    "snapshot missing src/blocks/features/channel-hub/contracts/sendRetryContract.js"
+  ],
+  "resolution": "Extracted unchanged dependencies from same git commit; no source/test patch",
+  "limits": [
+    "not a WebKit IndexedDB durability test",
+    "not an OS backup or data-protection test",
+    "not a live send/call or closed recovery replay"
+  ]
+}

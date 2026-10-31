@@ -1,0 +1,50 @@
+{
+  "outer": 0,
+  "viewport": {
+    "height": 896,
+    "vvHeight": 508,
+    "top": 0
+  },
+  "active": "TEXTAREA",
+  "dialog": {
+    "x": 20,
+    "y": 145.234375,
+    "width": 374,
+    "height": 605.515625,
+    "top": 145.234375,
+    "right": 394,
+    "bottom": 750.75,
+    "left": 20
+  },
+  "close": {
+    "x": 329,
+    "y": 162.234375,
+    "width": 48,
+    "height": 48,
+    "top": 162.234375,
+    "right": 377,
+    "bottom": 210.234375,
+    "left": 329
+  },
+  "svg": {
+    "x": 344.5,
+    "y": 177.734375,
+    "width": 17,
+    "height": 17,
+    "top": 177.734375,
+    "right": 361.5,
+    "bottom": 194.734375,
+    "left": 344.5
+  },
+  "textarea": {
+    "x": 37,
+    "y": 498.34375,
+    "width": 340,
+    "height": 92.9375,
+    "top": 498.34375,
+    "right": 377,
+    "bottom": 591.28125,
+    "left": 37
+  },
+  "innerScroll": 0
+}

@@ -1,0 +1,77 @@
+{
+  "at": "2026-10-28T23:51:22.923400+00:00",
+  "method": "native capture; DOM read-only localization",
+  "screenshot": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-flows/private/08-settings-back.png",
+  "sha256": "a9e979ffd8e06589aeb65fbdf0892c4950e84f2fd2da6d97818c616a4cdbeafa",
+  "view": {
+    "origin": "capacitor://app.rorasocial.com",
+    "path": "/settings",
+    "focus": "BODY",
+    "dialogs": 0,
+    "outer": 0,
+    "viewport": {
+      "width": 414,
+      "height": 896,
+      "vv": 896
+    },
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to settings",
+        "text": "",
+        "type": "button",
+        "rect": {
+          "x": 18,
+          "y": 74.390625,
+          "width": 44,
+          "height": 44,
+          "top": 74.390625,
+          "right": 62,
+          "bottom": 118.390625,
+          "left": 18
+        }
+      },
+      {
+        "tag": "BUTTON",
+        "label": null,
+        "text": "Log out",
+        "type": "button",
+        "rect": {
+          "x": 299.65625,
+          "y": 79.890625,
+          "width": 96.34375,
+          "height": 33,
+          "top": 79.890625,
+          "right": 396,
+          "bottom": 112.890625,
+          "left": 299.65625
+        }
+      },
+      {
+        "tag": "BUTTON",
+        "label": null,
+        "text": "Change password",
+        "type": "button",
+        "rect": {
+          "x": 33,
+          "y": 450.140625,
+          "width": 135.625,
+          "height": 46,
+          "top": 450.140625,
+          "right": 168.625,
+          "bottom": 496.140625,
+          "left": 33
+        }
+      }
+    ]
+  },
+  "target": "Back to settings",
+  "nativeInput": {
+    "ok": true,
+    "tap": [
+      40.0,
+      96.390625
+    ],
+    "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+  }
+}

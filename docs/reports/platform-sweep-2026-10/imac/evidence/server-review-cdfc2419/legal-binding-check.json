@@ -1,0 +1,21 @@
+{
+  "source": "cdfc2419ab393505a918ea17f179452c9b986179",
+  "clientBindingsFrom": "7edbe7bcce84e043a271e4f525ebfa3245a69f1a",
+  "checked": 349,
+  "mismatches": [],
+  "activationAllowed": false,
+  "guards": {
+    "rora-frontend/vercel.json": {
+      "cdfc2419ab393505a918ea17f179452c9b986179": false,
+      "HEAD": false
+    },
+    "rora-landing/vercel.json": {
+      "cdfc2419ab393505a918ea17f179452c9b986179": false,
+      "HEAD": false
+    },
+    "rora-waitlist/vercel.json": {
+      "cdfc2419ab393505a918ea17f179452c9b986179": false,
+      "HEAD": false
+    }
+  }
+}

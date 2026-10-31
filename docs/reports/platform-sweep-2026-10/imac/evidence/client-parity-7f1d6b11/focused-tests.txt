@@ -1,0 +1,371 @@
+TAP version 13
+# Subtest: the frontend flag permits showing a provider; it never establishes readiness
+ok 1 - the frontend flag permits showing a provider; it never establishes readiness
+  ---
+  duration_ms: 1.74316
+  type: 'test'
+  ...
+# Subtest: an unresolved server answer offers only the providers live by default; Apple waits
+ok 2 - an unresolved server answer offers only the providers live by default; Apple waits
+  ---
+  duration_ms: 0.252841
+  type: 'test'
+  ...
+# Subtest: a provider the server reports unavailable is withheld even when live by default
+ok 3 - a provider the server reports unavailable is withheld even when live by default
+  ---
+  duration_ms: 0.154872
+  type: 'test'
+  ...
+# Subtest: the projection is one boolean per known provider and ignores anything else
+ok 4 - the projection is one boolean per known provider and ignores anything else
+  ---
+  duration_ms: 1.189436
+  type: 'test'
+  ...
+# Subtest: fresh IANA zone and UTC are retained; missing, invalid or failed detection returns null
+ok 5 - fresh IANA zone and UTC are retained; missing, invalid or failed detection returns null
+  ---
+  duration_ms: 23.160202
+  type: 'test'
+  ...
+# Subtest: a required update consumes Back before fullscreen or navigation
+ok 6 - a required update consumes Back before fullscreen or navigation
+  ---
+  duration_ms: 3.378469
+  type: 'test'
+  ...
+# Subtest: actual bridge consumes fullscreen before its conversation/layer and history
+ok 7 - actual bridge consumes fullscreen before its conversation/layer and history
+  ---
+  duration_ms: 6.08314
+  type: 'test'
+  ...
+# Subtest: rapid Back stays consumed through asynchronous exit, including early element clearing
+ok 8 - rapid Back stays consumed through asynchronous exit, including early element clearing
+  ---
+  duration_ms: 1.289737
+  type: 'test'
+  ...
+# Subtest: rejection is handled, reports failure, retains the layer and allows another exit attempt
+ok 9 - rejection is handled, reports failure, retains the layer and allows another exit attempt
+  ---
+  duration_ms: 1.139395
+  type: 'test'
+  ...
+# Subtest: synchronous failure or missing API does not navigate underneath fullscreen
+ok 10 - synchronous failure or missing API does not navigate underneath fullscreen
+  ---
+  duration_ms: 0.77092
+  type: 'test'
+  ...
+# Subtest: ordinary layers, modal escape, history and root minimize retain their priorities
+ok 11 - ordinary layers, modal escape, history and root minimize retain their priorities
+  ---
+  duration_ms: 0.734853
+  type: 'test'
+  ...
+# Subtest: on-screen/browser fullscreen exit leaves a later Back available and remount state is independent
+ok 12 - on-screen/browser fullscreen exit leaves a later Back available and remount state is independent
+  ---
+  duration_ms: 1.881734
+  type: 'test'
+  ...
+# Subtest: the screen a Verse was left to steps back past the Verse, after every layer
+ok 13 - the screen a Verse was left to steps back past the Verse, after every layer
+  ---
+  duration_ms: 0.661118
+  type: 'test'
+  ...
+# node:fs:560
+#   return binding.open(
+#                  ^
+# Error: ENOENT: no such file or directory, open '/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-client-parity-7f1d6b11/source/docs/reports/platform-sweep-2026-10/server/contracts/age-signal-contract.json'
+#     at Object.openSync (node:fs:560:18)
+#     at Object.readFileSync (node:fs:444:35)
+#     at file:///Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-client-parity-7f1d6b11/source/rora-frontend/src/platform/storeAgeSignalClient.test.mjs:16:31 {
+#   errno: -2,
+#   code: 'ENOENT',
+#   syscall: 'open',
+#   path: '/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-client-parity-7f1d6b11/source/docs/reports/platform-sweep-2026-10/server/contracts/age-signal-contract.json'
+# }
+# Node.js v22.23.3
+# Subtest: src/platform/storeAgeSignalClient.test.mjs
+not ok 4 - src/platform/storeAgeSignalClient.test.mjs
+  ---
+  duration_ms: 397.789938
+  type: 'test'
+  location: '/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-client-parity-7f1d6b11/source/rora-frontend/src/platform/storeAgeSignalClient.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: actual native adapter includes signup ageSignal and posts the bare launch contract
+ok 15 - actual native adapter includes signup ageSignal and posts the bare launch contract
+  ---
+  duration_ms: 92.785945
+  type: 'test'
+  ...
+# Subtest: web adapter never opens native or adds a store signal
+ok 16 - web adapter never opens native or adds a store signal
+  ---
+  duration_ms: 9.095005
+  type: 'test'
+  ...
+# Subtest: missing iOS bridge is unavailable, never a fabricated shared result
+ok 17 - missing iOS bridge is unavailable, never a fabricated shared result
+  ---
+  duration_ms: 7.359685
+  type: 'test'
+  ...
+# Subtest: native failure reports only a generic error, never provider details
+ok 18 - native failure reports only a generic error, never provider details
+  ---
+  duration_ms: 8.00592
+  type: 'test'
+  ...
+# Subtest: signup cannot submit a late age answer after its auth boundary changes
+ok 19 - signup cannot submit a late age answer after its auth boundary changes
+  ---
+  duration_ms: 8.543192
+  type: 'test'
+  ...
+# Subtest: only an exact held 201 for the established account retains the signup signal
+ok 20 - only an exact held 201 for the established account retains the signup signal
+  ---
+  duration_ms: 8.483967
+  type: 'test'
+  ...
+# Subtest: only exact full-app refusal and current native platform trigger the gate
+ok 21 - only exact full-app refusal and current native platform trigger the gate
+  ---
+  duration_ms: 1.832057
+  type: 'test'
+  ...
+# Subtest: store links are constrained to the platform store, without credentials or active schemes
+ok 22 - store links are constrained to the platform store, without credentials or active schemes
+  ---
+  duration_ms: 1.779273
+  type: 'test'
+  ...
+# Subtest: web never probes or applies a native update
+ok 23 - web never probes or applies a native update
+  ---
+  duration_ms: 0.361972
+  type: 'test'
+  ...
+# Subtest: failed or malformed probes do not manufacture a requirement
+ok 24 - failed or malformed probes do not manufacture a requirement
+  ---
+  duration_ms: 0.901384
+  type: 'test'
+  ...
+# Subtest: coalesces probes; late allowed/older-required response cannot lift or downgrade a 426
+ok 25 - coalesces probes; late allowed/older-required response cannot lift or downgrade a 426
+  ---
+  duration_ms: 1.096814
+  type: 'test'
+  ...
+# Subtest: a required probe can refresh a missing store link without any action replay
+ok 26 - a required probe can refresh a missing store link without any action replay
+  ---
+  duration_ms: 0.494028
+  type: 'test'
+  ...
+# Subtest: local refusal exemptions match the server and are method-specific
+ok 27 - local refusal exemptions match the server and are method-specific
+  ---
+  duration_ms: 0.291349
+  type: 'test'
+  ...
+# Subtest: an unrelated HTTP caller cannot activate or receive the API compatibility gate
+ok 28 - an unrelated HTTP caller cannot activate or receive the API compatibility gate
+  ---
+  duration_ms: 0.370243
+  type: 'test'
+  ...
+# Subtest: legacy selection is uncertain, known selection is discardable, pending rows never expire as drafts
+ok 29 - legacy selection is uncertain, known selection is discardable, pending rows never expire as drafts
+  ---
+  duration_ms: 1.424755
+  type: 'test'
+  ...
+# Subtest: upload intent is durable before POST; only resource identity is saved, no URL or bytes
+ok 30 - upload intent is durable before POST; only resource identity is saved, no URL or bytes
+  ---
+  duration_ms: 2.434922
+  type: 'test'
+  ...
+# Subtest: lost response, malformed success and HTTP refusal keep the original key and block another upload/discard
+ok 31 - lost response, malformed success and HTTP refusal keep the original key and block another upload/discard
+  ---
+  duration_ms: 2.558154
+  type: 'test'
+  ...
+# Subtest: flush failure prevents upload; expired caller prevents a side effect
+ok 32 - flush failure prevents upload; expired caller prevents a side effect
+  ---
+  duration_ms: 1.686009
+  type: 'test'
+  ...
+# Subtest: late upload preserves newer text; changed account or coordinate cannot overwrite another row
+ok 33 - late upload preserves newer text; changed account or coordinate cannot overwrite another row
+  ---
+  duration_ms: 0.924664
+  type: 'test'
+  ...
+# Subtest: text/selected-file draft discard deletes only this row and sends nothing
+ok 34 - text/selected-file draft discard deletes only this row and sends nothing
+  ---
+  duration_ms: 0.48554
+  type: 'test'
+  ...
+# Subtest: pending save, legacy upload and unknown discard cannot be forgotten or resent
+ok 35 - pending save, legacy upload and unknown discard cannot be forgotten or resent
+  ---
+  duration_ms: 0.563206
+  type: 'test'
+  ...
+# Subtest: confirmed staged image removal precedes local discard; upload failure never masquerades as discard
+ok 36 - confirmed staged image removal precedes local discard; upload failure never masquerades as discard
+  ---
+  duration_ms: 0.956518
+  type: 'test'
+  ...
+# Subtest: replacement keeps text and rotates upload key only after acknowledged image removal
+ok 37 - replacement keeps text and rotates upload key only after acknowledged image removal
+  ---
+  duration_ms: 0.672229
+  type: 'test'
+  ...
+# Subtest: failed removal flush retains the acknowledged receipt and retries local removal without DELETE
+ok 38 - failed removal flush retains the acknowledged receipt and retries local removal without DELETE
+  ---
+  duration_ms: 0.666057
+  type: 'test'
+  ...
+# Subtest: local discard is marked before delayed storage acknowledgement so a reopened editor stays locked
+ok 39 - local discard is marked before delayed storage acknowledgement so a reopened editor stays locked
+  ---
+  duration_ms: 0.434222
+  type: 'test'
+  ...
+# Subtest: authoritative absent releases the legacy image but only explicit discard removes the local draft
+ok 40 - authoritative absent releases the legacy image but only explicit discard removes the local draft
+  ---
+  duration_ms: 0.727847
+  type: 'test'
+  ...
+# Subtest: staged pending/clear recovers only resource identity, retains the newest text and does not publish
+ok 41 - staged pending/clear recovers only resource identity, retains the newest text and does not publish
+  ---
+  duration_ms: 0.558539
+  type: 'test'
+  ...
+# Subtest: in-flight and bound remain protected from replacement, resending and discard
+ok 42 - in-flight and bound remain protected from replacement, resending and discard
+  ---
+  duration_ms: 0.647083
+  type: 'test'
+  ...
+# Subtest: failed status, unknown states, mismatched identity and malformed receipts cannot release recovery
+ok 43 - failed status, unknown states, mismatched identity and malformed receipts cannot release recovery
+  ---
+  duration_ms: 1.642191
+  type: 'test'
+  ...
+# Subtest: status cannot cross account, upload coordinate, save intent or staged-resource identity
+ok 44 - status cannot cross account, upload coordinate, save intent or staged-resource identity
+  ---
+  duration_ms: 0.749808
+  type: 'test'
+  ...
+# Subtest: a running upload from a previous editor blocks status reads until its outcome settles
+ok 45 - a running upload from a previous editor blocks status reads until its outcome settles
+  ---
+  duration_ms: 0.57699
+  type: 'test'
+  ...
+# Subtest: a delayed status cannot erase a later durable upload receipt
+ok 46 - a delayed status cannot erase a later durable upload receipt
+  ---
+  duration_ms: 0.292041
+  type: 'test'
+  ...
+# Subtest: lost DELETE then confirmed complete needs no second server mutation
+ok 47 - lost DELETE then confirmed complete needs no second server mutation
+  ---
+  duration_ms: 0.470499
+  type: 'test'
+  ...
+# Subtest: cleanup retry keeps intent, requires a read, and retries exactly the known resource on explicit discard
+ok 48 - cleanup retry keeps intent, requires a read, and retries exactly the known resource on explicit discard
+  ---
+  duration_ms: 0.898737
+  type: 'test'
+  ...
+# Subtest: cleanup retry without a resource receipt cannot guess a deletion path or forget the draft
+ok 49 - cleanup retry without a resource receipt cannot guess a deletion path or forget the draft
+  ---
+  duration_ms: 0.329908
+  type: 'test'
+  ...
+# Subtest: v2 cleanup read restores its resource from the original upload ID; changed handles fail closed
+ok 50 - v2 cleanup read restores its resource from the original upload ID; changed handles fail closed
+  ---
+  duration_ms: 0.608259
+  type: 'test'
+  ...
+# Subtest: expired and discarded upload IDs retire without replay; explicit removal is local after expiry
+ok 51 - expired and discarded upload IDs retire without replay; explicit removal is local after expiry
+  ---
+  duration_ms: 1.369324
+  type: 'test'
+  ...
+# Subtest: staged after lost DELETE permits one explicit retry; bound-after-check refusal keeps the removal intent
+ok 52 - staged after lost DELETE permits one explicit retry; bound-after-check refusal keeps the removal intent
+  ---
+  duration_ms: 0.628954
+  type: 'test'
+  ...
+# Subtest: confirmed absence after lost replacement preserves original replacement coordinate and text
+ok 53 - confirmed absence after lost replacement preserves original replacement coordinate and text
+  ---
+  duration_ms: 0.38341
+  type: 'test'
+  ...
+# Subtest: unknown legacy cleanup receipts and failed status flush are never reported as durable removal
+ok 54 - unknown legacy cleanup receipts and failed status flush are never reported as durable removal
+  ---
+  duration_ms: 0.471409
+  type: 'test'
+  ...
+# Subtest: country and adult-state gates require their exact status and code
+ok 55 - country and adult-state gates require their exact status and code
+  ---
+  duration_ms: 1.017956
+  type: 'test'
+  ...
+# Subtest: advisory country probe does not infer a refusal from missing or unrelated data
+ok 56 - advisory country probe does not infer a refusal from missing or unrelated data
+  ---
+  duration_ms: 0.228831
+  type: 'test'
+  ...
+# Subtest: a repeated birthday save is complete only with explicit locked acknowledgment
+ok 57 - a repeated birthday save is complete only with explicit locked acknowledgment
+  ---
+  duration_ms: 0.176297
+  type: 'test'
+  ...
+1..57
+# tests 57
+# suites 0
+# pass 56
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 609.777819

@@ -1,0 +1,28 @@
+{
+  "execution": "imac-mvsy3dwi-r85qs",
+  "proof": "native device screenshot; no Rora input or fresh preservation obtained",
+  "checkGo": {
+    "action": "ios-build",
+    "allowed": true,
+    "purpose": "existing WDA test-without-building only"
+  },
+  "automation": {
+    "outcome": "Timed out while enabling automation mode",
+    "visiblePrompt": "Enter iPhone Passcode for XCTest \u2014 Enable UI Automation",
+    "screenshotAt": "2026-10-29T02:53:31.413712+00:00",
+    "privatePath": ".b6-builds/platform-sweep-final/private/automation.png",
+    "sha256": "a2a277af5a49fe5fe9c4c393db6b9cc293f35d46dff9d10f94501633f2cd9e2d"
+  },
+  "phoneInputs": 0,
+  "socialActions": 0,
+  "freshPreservation": false,
+  "installOrRoraBuild": false,
+  "cleanup": {
+    "iphoneStopReturnedOk": true,
+    "runner": null,
+    "forward8100": null,
+    "forward9100": null,
+    "lockHolder": null
+  },
+  "ownerAction": "Complete the XCTest Enable UI Automation prompt on the iPhone; leave Rora idle at Feed; admin retry imac imac-mvsy3dwi-r85qs"
+}

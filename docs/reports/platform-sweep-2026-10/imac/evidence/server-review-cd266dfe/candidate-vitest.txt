@@ -1,0 +1,43 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-cd266dfe/source/backend-logic
+
+[16:57:16.722] WARN: Google OAuth not configured - missing GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET
+    service: "rora-backend"
+[16:57:16.723] WARN: Discord OAuth not configured - missing DISCORD_CLIENT_ID / DISCORD_CLIENT_SECRET
+    service: "rora-backend"
+[16:57:16.723] WARN: Apple OAuth not configured - missing APPLE_CLIENT_ID / APPLE_TEAM_ID / APPLE_KEY_ID / APPLE_PRIVATE_KEY (or APPLE_PRIVATE_KEY_PATH) / APPLE_CALLBACK_URL
+    service: "rora-backend"
+[16:57:18.444] ERROR: TAKE IT DOWN alert failed; the notice is recorded and listed in the portal
+    service: "rora-backend"
+    reference: "TD-HPQWPPYQ9E"
+    context: "takedownRequest.alert"
+    err: {
+      "type": "Error",
+      "message": "smtp down",
+      "frames": [
+        "at <anonymous> (takedownRequests.test.mjs:74:77)",
+        "at Mock (index.js:332:34)",
+        "at alertTakedownReceived (takedownRequestService.js:61:24)",
+        "at Module.submitTakedownRequest (takedownRequestService.js:112:13)",
+        "at <anonymous> (mainController.js:1551:20)"
+      ]
+    }
+[16:57:18.503] ERROR: TAKE IT DOWN alert still not accepted; retried next tick
+    service: "rora-backend"
+    reference: "TD-AAAAAAAAA1"
+    context: "takedownRequest.alertRetry"
+    err: {
+      "type": "Error",
+      "message": "route not configured",
+      "frames": [
+        "at alert (takedownRequests.test.mjs:355:155)",
+        "at retryTakedownAlerts (takedownRequestService.js:85:17)",
+        "at <anonymous> (takedownRequests.test.mjs:355:5)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+
+ Test Files  5 passed (5)
+      Tests  50 passed (50)
+   Start at  16:57:11
+   Duration  6.63s (transform 7.59s, setup 0ms, import 7.51s, tests 4.73s, environment 1ms)

@@ -1,0 +1,91 @@
+{
+  "changedBindings": [
+    {
+      "path": "backend-logic/moderationArch/privilege/privilegeRouter.js",
+      "source": "bd51af75259bda440e1f469b8e3637b13f1587bf",
+      "sha256": "04d7431df070ace6e494e6f55f366f4d9ccb1655265bd1ea092152e66533f972",
+      "matches": true
+    },
+    {
+      "path": "backend-logic/roraArch/mainController.js",
+      "source": "bd51af75259bda440e1f469b8e3637b13f1587bf",
+      "sha256": "2797fd2858d08df6fb7b473547052672751ae42b28c76d58220dbf1005fd6b32",
+      "matches": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/accountLifecycleScheduler.js",
+      "source": "bd51af75259bda440e1f469b8e3637b13f1587bf",
+      "sha256": "c85d5fa737a96f285bb55c7902cb701dc064fe8a2ad1754ed07bb3391f0f0488",
+      "matches": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/messagingService.js",
+      "source": "bd51af75259bda440e1f469b8e3637b13f1587bf",
+      "sha256": "22b355f978418859868ac4c7bcc90b8820e0b448c1c901d9e22015d36742faca",
+      "matches": true
+    },
+    {
+      "path": "backend-logic/verseArch/translation/translationRoutes.js",
+      "source": "bd51af75259bda440e1f469b8e3637b13f1587bf",
+      "sha256": "00136900b7edaeb38a8a844ed1d6599c9a5bd495e1160768e2bbb9ca9f4cf24e",
+      "matches": true
+    },
+    {
+      "path": "backend-logic/verseArch/verseController.js",
+      "source": "bd51af75259bda440e1f469b8e3637b13f1587bf",
+      "sha256": "3127cd9b2e380e68c757fcf1da0fff4997d048045f0e21abf1881511201a2e5a",
+      "matches": true
+    },
+    {
+      "path": "rora-frontend/src/axios.jsx",
+      "source": "1a9266d52cd38ce0b1d9ce7c9d42c76b4e7b72e9",
+      "sha256": "08f2371f006ddb80a9cdce590221e587527128298c25e2079e96bfaed2eed2a1",
+      "matches": true
+    },
+    {
+      "path": "rora-frontend/src/main.jsx",
+      "source": "1a9266d52cd38ce0b1d9ce7c9d42c76b4e7b72e9",
+      "sha256": "d8b29063778fda2e38eff312a3b6d1d2ea1bfe53f94b4ebaad128083c5bfa24c",
+      "matches": true
+    },
+    {
+      "path": "rora-frontend/src/pages/Contact.jsx",
+      "source": "1a9266d52cd38ce0b1d9ce7c9d42c76b4e7b72e9",
+      "sha256": "ea45a65e09f256fe6e6c7e7ea2a2bd796bb91afb2b011ed68a8b517b4423b6e0",
+      "matches": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/InfoPageFrame.jsx",
+      "source": "1a9266d52cd38ce0b1d9ce7c9d42c76b4e7b72e9",
+      "sha256": "f721df7d907890fac4ea6bf3c8c706283525848573fce45b4f8ff73bda376d70",
+      "matches": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/InfoRouteHost.jsx",
+      "source": "1a9266d52cd38ce0b1d9ce7c9d42c76b4e7b72e9",
+      "sha256": "253807010749aaadf672f9f03668013854965cd1f1d559645dfe6662039fee10",
+      "matches": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/infoNavigation.js",
+      "source": "1a9266d52cd38ce0b1d9ce7c9d42c76b4e7b72e9",
+      "sha256": "822bf21e8d0d1002ef70f31a46f513353f99f86f032be23ff252337cfb853152",
+      "matches": true
+    }
+  ],
+  "otherReleaseFieldsUnchanged": true,
+  "activationAllowed": false,
+  "migration06": {
+    "sha256": "f3695e9049d7f181a650222775fb2d7e87224ada9e1f01a728861819c577c93c",
+    "executableSqlIdenticalToPriorReviewedSource": true,
+    "disposableProofCarried": "fa6070fd: 7/7 PostgreSQL18.4"
+  },
+  "sqlDelta": [
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_06_takedown_requests.sql"
+  ],
+  "deployGuards": [
+    "rora-frontend/vercel.json",
+    "rora-landing/vercel.json",
+    "rora-waitlist/vercel.json"
+  ]
+}

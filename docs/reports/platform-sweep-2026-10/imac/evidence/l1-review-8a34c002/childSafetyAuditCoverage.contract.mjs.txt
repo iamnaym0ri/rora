@@ -1,0 +1,1 @@
+childSafetyAuditCoverage.contract: 6 case routes, each writes an audit event

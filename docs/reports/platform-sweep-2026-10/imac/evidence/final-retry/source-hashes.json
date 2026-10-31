@@ -1,0 +1,60 @@
+{
+  "source": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+  "files": [
+    {
+      "path": "rora-frontend/src/axios.jsx",
+      "sha256": "4becace7b7f84d86b8b0c45915ec1af1f151d7e32c1b36c9f4ad72ddc4d3464c",
+      "snapshotMatches": true
+    },
+    {
+      "path": "rora-frontend/src/main/messages/MessagesSection.jsx",
+      "sha256": "413b69b3f9a09da8c0cd47f93f8bd52d3f9ae25e5fade47e4ba24ab9d239fd1a",
+      "snapshotMatches": true
+    },
+    {
+      "path": "rora-frontend/src/components/threadActions/ThreadMessageActions.jsx",
+      "sha256": "686f266ff6be2424f09bff8e0715888661c91a9177b72bc8c6388c11bc473354",
+      "snapshotMatches": true
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/showcase/ShowcaseComposer.jsx",
+      "sha256": "216992ddcad1ddb4c4e8df085c867daa80dfc05db40959fd142d306e496a249a",
+      "snapshotMatches": true
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/showcase/useShowcaseRuntime.js",
+      "sha256": "cd2e0c927d53bcea7064e407de94d29a2df86080f4e55c0298f7db702f6f316f",
+      "snapshotMatches": true
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/showcase/showcaseOperations.js",
+      "sha256": "19cfd706e1b397353ea1b7dbc0d7a33455e9458ecac04a8a8b9c42968773c323",
+      "snapshotMatches": true
+    },
+    {
+      "path": "rora-frontend/src/platform/useDurableDraft.js",
+      "sha256": "4f4f5c3d2821c48775154e190415c17d030ddd374ae024f5851e3ec2db7d7511",
+      "snapshotMatches": true
+    },
+    {
+      "path": "rora-frontend/src/platform/NativeFileInput.jsx",
+      "sha256": "2e31c3208e80433876c57f33038a8e1082bf2984db39db1abf66dbcd6f43659b",
+      "snapshotMatches": true
+    },
+    {
+      "path": "rora-frontend/src/platform/lifecycleRecovery.test.mjs",
+      "sha256": "bb143a65cc9f3105c31984ea2c2321faced570a7ce0c92a3f2675462983b7c1e",
+      "snapshotMatches": true
+    },
+    {
+      "path": "rora-frontend/src/platform/lifecycleRecovery.js",
+      "sha256": "cf565d2d0153e46519eb35eb4a16cd6ca5c49b08d41addfd54d974a0f49294af",
+      "snapshotMatches": true
+    },
+    {
+      "path": "rora-frontend/src/platform/sessionBoundary.js",
+      "sha256": "92ff744b3676a095c0692195d9a4ed68b1b9013dd31a2f56e70a28db02b17aa9",
+      "snapshotMatches": true
+    }
+  ]
+}

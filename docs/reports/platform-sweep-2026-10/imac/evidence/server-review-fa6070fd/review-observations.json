@@ -1,0 +1,44 @@
+[
+  {
+    "registerId": "PS-SAFE-API-011",
+    "proposedStatus": "open",
+    "criterionVersion": "Apple App Review Guidelines 2026-10-28; ASVS 5.0.0; owner Part4",
+    "required": [
+      {
+        "ref": "011-A",
+        "severity": "P0",
+        "title": "Forwarding screens an absent field; staged Look Into omits synchronous screening",
+        "proof": "source + fixture"
+      },
+      {
+        "ref": "011-B",
+        "severity": "P1",
+        "title": "New filtering runs before committed-operation recovery",
+        "proof": "source + fixture"
+      }
+    ],
+    "additional": [
+      {
+        "ref": "011-C",
+        "severity": "P2",
+        "title": "Missing term ID falls back to plaintext logged match",
+        "proof": "source + fixture"
+      }
+    ]
+  },
+  {
+    "registerId": "PS-SAFE-API-012",
+    "proposedStatus": "open",
+    "criterionVersion": "TAKE IT DOWN Act as pinned by batch; owner Part4",
+    "required": [],
+    "additional": [
+      {
+        "ref": "012-A",
+        "severity": "P2",
+        "title": "Portal countdown and overdue flag stay at load-time snapshot",
+        "proof": "source only"
+      }
+    ],
+    "acceptedSubset": "Anonymous intake, record, database clock and authorization; implementation still needs hash-copy removal and failed-alert recovery"
+  }
+]

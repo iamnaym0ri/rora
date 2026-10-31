@@ -1,0 +1,52 @@
+{
+  "at": "2026-10-28T23:14:18.825373+00:00",
+  "method": "native capture; DOM read-only localization",
+  "screenshot": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-audit/private/legal-current.png",
+  "sha256": "a6f1620f47a5a33214df3f135bec9130714b5fe959cf7641dfbf105098025f42",
+  "view": {
+    "origin": "capacitor://app.rorasocial.com",
+    "path": "/settings",
+    "focus": "BODY",
+    "dialogs": 0,
+    "outer": 0,
+    "viewport": {
+      "width": 414,
+      "height": 896,
+      "vv": 896
+    },
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to settings",
+        "text": "",
+        "type": "button",
+        "rect": {
+          "x": 18,
+          "y": 70,
+          "width": 44,
+          "height": 44,
+          "top": 70,
+          "right": 62,
+          "bottom": 114,
+          "left": 18
+        }
+      },
+      {
+        "tag": "BUTTON",
+        "label": null,
+        "text": "Log out",
+        "type": "button",
+        "rect": {
+          "x": 299.65625,
+          "y": 75.5,
+          "width": 96.34375,
+          "height": 33,
+          "top": 75.5,
+          "right": 396,
+          "bottom": 108.5,
+          "left": 299.65625
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "at": "2026-10-29T04:34:48.782Z",
+  "path": "/verse/anshow/feed",
+  "composerPresent": true,
+  "titleExact": true,
+  "savedDraftPresent": true,
+  "stagedMedia": null,
+  "attemptPresent": false,
+  "composerButtons": [
+    {
+      "label": null,
+      "text": "Public",
+      "disabled": false
+    },
+    {
+      "label": null,
+      "text": "Members",
+      "disabled": false
+    },
+    {
+      "label": null,
+      "text": "Private",
+      "disabled": false
+    },
+    {
+      "label": null,
+      "text": "Advanced details",
+      "disabled": false
+    },
+    {
+      "label": "Close editor and keep draft",
+      "text": "",
+      "disabled": false
+    },
+    {
+      "label": "Publish work",
+      "text": "",
+      "disabled": true
+    }
+  ],
+  "discardControls": []
+}

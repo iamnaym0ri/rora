@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-29T00:57:35.452Z",
+  "status": 200,
+  "path": "/main/verses",
+  "thread2": {
+    "id": 2,
+    "counterpartId": 30,
+    "unreadCount": 1,
+    "lastMessageId": 338,
+    "lastMessageSenderId": 30
+  },
+  "messageNav": [
+    "Messages, 1 unread"
+  ]
+}

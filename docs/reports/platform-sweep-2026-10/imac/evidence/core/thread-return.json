@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-29T00:56:07.586Z",
+  "status": 200,
+  "path": "/main/messages",
+  "thread2": {
+    "id": 2,
+    "counterpartId": 30,
+    "unreadCount": 0,
+    "lastMessageId": 337
+  },
+  "messageNav": [
+    "Messages"
+  ],
+  "ownerRowPresent": true
+}

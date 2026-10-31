@@ -1,0 +1,32 @@
+{
+  "apple": [
+    {
+      "url": "https://developer.apple.com/documentation/declaredagerange/agerangeservice/error",
+      "downloadSha256": "3c84f58c76153f7574156edab131eeee0c1346ec9f30e84fdd393a574a9d6ab9"
+    },
+    {
+      "url": "https://developer.apple.com/documentation/declaredagerange/agerangeservice/agerange",
+      "downloadSha256": "820c31c04f5a6ebfec84bc59cc9bc31d6287300e0385145b9e704b0765f98efb"
+    },
+    {
+      "url": "https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.declared-age-range",
+      "downloadSha256": "a2db0e2bdbbc108f7e5b45c612dcb7dec828b9db82adf8f20d27d87726c030c8"
+    },
+    {
+      "url": "https://developer.apple.com/documentation/declaredagerange/agerangeservice/iseligibleforagefeatures",
+      "downloadSha256": "f3f7202c155fd68f85e5f6b23733e2ef4abcc20bb8c3278d64a782c394f6bc28"
+    }
+  ],
+  "sdkInterface": "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.2.sdk/System/Library/Frameworks/DeclaredAgeRange.framework/Modules/DeclaredAgeRange.swiftmodule/arm64e-apple-ios.swiftinterface",
+  "sdkInterfaceSha256": "18417bf6a7542269fc1d3b67e411af27f487273425e3fa12a1731e80cbad4f11",
+  "sdkLimits": "26.2 error enum has notAvailable/invalidRequest only; newer errors remain generic error with no age. No 26.4 API used.",
+  "ageFeatureEligibility": "Region-specific regulatory eligibility is not treated as request availability.",
+  "xcodeCapabilityCatalog": {
+    "id": "DECLARED_AGE_RANGE",
+    "entitlement": "com.apple.developer.declared-age-range",
+    "type": "BOOLEAN",
+    "profileAcceptance": "not checked by unsigned archive",
+    "requiredEntitlementValue": true,
+    "enabledByDefault": false
+  }
+}

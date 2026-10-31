@@ -1,0 +1,66 @@
+{
+  "verdict": "blocked",
+  "source": "3eef61b3212a2a24bbebf739abd1d13b20a643ce",
+  "native": "2d7e8fe071bdf5f6afd8c60d158a1d6030a81107",
+  "deltaBase": "7f1d6b11372b9754d3654a72270c2ae6a95df90b",
+  "inputArtifactsVerified": 3,
+  "candidateBlobsExact": 5251,
+  "nativeFilesExactBeforeSync": 42,
+  "nativeGeneratedDifferencesAfterSync": [],
+  "legalBindingsVerified": 349,
+  "activationAllowed": false,
+  "frontendLockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "freshNpmCi": true,
+  "focusedNodeTests": {
+    "pass": 83,
+    "fail": 0
+  },
+  "ordinaryMobileBuild": {
+    "pass": true,
+    "isolationFiles": 17,
+    "operationChecks": 18,
+    "freezeChecks": 9813,
+    "privatePlaneTextAssets": 69,
+    "privatePlaneFindings": 0,
+    "assetCount": 152
+  },
+  "capacitorSync": {
+    "pass": true,
+    "plugins": 6
+  },
+  "nativeCompile": {
+    "pass": true,
+    "signed": false,
+    "installed": false,
+    "receipt": "build-receipt.json"
+  },
+  "signedBuild": {
+    "exitCode": 65,
+    "missingCapabilities": [
+      "Declared Age Range",
+      "Sign in with Apple"
+    ],
+    "provisioningUpdatesAllowed": false
+  },
+  "phone": {
+    "passcodeRequired": true,
+    "freshPreservation": false,
+    "wdaStarted": false,
+    "installAttempted": false,
+    "physicalParity": false,
+    "exitAutomationStatus": {
+      "wda": null,
+      "runner_pid": null,
+      "forwards8100": null,
+      "forwards9100": null
+    }
+  },
+  "registerStatesChanged": [],
+  "carriedServerBlocker": "#1405 on 1bc24f8a, PS-SAFE-API-012; #1410 corrections are unreviewed and not incorporated here",
+  "skills": [
+    "rora-iphone"
+  ],
+  "mainUiTouchedByReview": "none",
+  "socialLedgerDelta": 0,
+  "productionActions": 0
+}

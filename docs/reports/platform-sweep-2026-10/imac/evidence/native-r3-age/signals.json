@@ -1,0 +1,118 @@
+[
+  {
+    "appVersion" : "1.0.0",
+    "consentStatus" : "unknown",
+    "observedAt" : "2026-10-31T00:00:00Z",
+    "platform" : "ios",
+    "provenance" : "guardian_declared",
+    "source" : "apple_declared_age_range",
+    "status" : "shared",
+    "upperBound" : 15
+  },
+  {
+    "appVersion" : "1.0.0",
+    "consentStatus" : "unknown",
+    "lowerBound" : 16,
+    "observedAt" : "2026-10-31T00:00:00Z",
+    "platform" : "ios",
+    "provenance" : "guardian_declared",
+    "source" : "apple_declared_age_range",
+    "status" : "shared",
+    "upperBound" : 17
+  },
+  {
+    "appVersion" : "1.0.0",
+    "consentStatus" : "unknown",
+    "lowerBound" : 18,
+    "observedAt" : "2026-10-31T00:00:00Z",
+    "platform" : "ios",
+    "provenance" : "guardian_declared",
+    "source" : "apple_declared_age_range",
+    "status" : "shared"
+  },
+  {
+    "appVersion" : "1.0.0",
+    "consentStatus" : "unknown",
+    "observedAt" : "2026-10-31T00:00:00Z",
+    "platform" : "ios",
+    "provenance" : "guardian_declared",
+    "source" : "apple_declared_age_range",
+    "status" : "shared"
+  },
+  {
+    "observedAt" : "2026-10-31T00:00:00Z",
+    "platform" : "ios",
+    "source" : "apple_declared_age_range",
+    "status" : "declined"
+  },
+  {
+    "observedAt" : "2026-10-31T00:00:00Z",
+    "platform" : "ios",
+    "source" : "apple_declared_age_range",
+    "status" : "unavailable"
+  },
+  {
+    "observedAt" : "2026-10-31T00:00:00Z",
+    "platform" : "ios",
+    "source" : "apple_declared_age_range",
+    "status" : "error"
+  },
+  {
+    "observedAt" : "2026-10-31T00:00:00Z",
+    "platform" : "ios",
+    "source" : "apple_declared_age_range",
+    "status" : "error"
+  },
+  {
+    "observedAt" : "2026-10-31T00:00:00Z",
+    "platform" : "ios",
+    "source" : "apple_declared_age_range",
+    "status" : "error"
+  },
+  {
+    "observedAt" : "2026-10-31T00:00:00Z",
+    "platform" : "ios",
+    "source" : "apple_declared_age_range",
+    "status" : "error"
+  },
+  {
+    "consentStatus" : "unknown",
+    "lowerBound" : 16,
+    "observedAt" : "2026-10-31T00:00:00Z",
+    "platform" : "ios",
+    "provenance" : "self_declared",
+    "source" : "apple_declared_age_range",
+    "status" : "shared",
+    "upperBound" : 17
+  },
+  {
+    "consentStatus" : "unknown",
+    "lowerBound" : 16,
+    "observedAt" : "2026-10-31T00:00:00Z",
+    "platform" : "ios",
+    "provenance" : "guardian_declared",
+    "source" : "apple_declared_age_range",
+    "status" : "shared",
+    "upperBound" : 17
+  },
+  {
+    "consentStatus" : "unknown",
+    "lowerBound" : 16,
+    "observedAt" : "2026-10-31T00:00:00Z",
+    "platform" : "ios",
+    "provenance" : "verified",
+    "source" : "apple_declared_age_range",
+    "status" : "shared",
+    "upperBound" : 17
+  },
+  {
+    "consentStatus" : "unknown",
+    "lowerBound" : 16,
+    "observedAt" : "2026-10-31T00:00:00Z",
+    "platform" : "ios",
+    "provenance" : "unknown",
+    "source" : "apple_declared_age_range",
+    "status" : "shared",
+    "upperBound" : 17
+  }
+]

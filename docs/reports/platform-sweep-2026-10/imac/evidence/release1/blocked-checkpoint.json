@@ -1,0 +1,52 @@
+{
+  "release": "662e3cf2f48468b657189c424bf9c95a12ab5f41",
+  "execution": "imac-mvu1jig4-hdels",
+  "status": "blocked",
+  "reason": "XCTest Enable UI Automation requires on-device owner passcode",
+  "nativeCapture": {
+    "at": "2026-10-29T21:16:45.910470+00:00",
+    "method": "P2/native DVT screenshot; no input",
+    "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release1/private/start-screen.png",
+    "sha256": "a0a6b2c3c13e13b90eaeb7b6fae23116fbf00f1b6833a7c35757fcbadd28115f",
+    "observed": "Enter iPhone Passcode for XCTest \u2014 Enable UI Automation"
+  },
+  "prestartLockState": {
+    "deviceIdentifier": "2DC98319-C439-5E32-8993-AB992FE43FB9",
+    "passcodeRequired": false,
+    "unlockedSinceBoot": true
+  },
+  "freshPreservation": {
+    "ok": false,
+    "error": "no Rora page (app not running, or not an inspectable build)"
+  },
+  "carriedInstalledArtifact": {
+    "source": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+    "zipSha256": "527312c1dc6c12033105447bff10a59efa8f9d326b2a382cd175ae2f4f172c8a",
+    "executableSha256": "a06f76996191df6d3d065f9e4d390f66f3950673257b3655485fc660860b6216",
+    "appId": "com.rorasocial.app",
+    "version": "1.0.0",
+    "build": "1",
+    "freshOnDeviceVerification": false
+  },
+  "actions": {
+    "roraBuilds": 0,
+    "roraInstalls": 0,
+    "nativeTaps": 0,
+    "typing": 0,
+    "uploads": 0,
+    "reversalsRequired": 0,
+    "socialActions": 0,
+    "settingsChanges": 0
+  },
+  "cleanup": {
+    "startupTerminated": true,
+    "wda": null,
+    "runner_pid": null,
+    "forwards": {
+      "8100": null,
+      "9100": null
+    },
+    "lockHolder": null
+  },
+  "skill": "/Users/josh/.codex/skills/rora-iphone/SKILL.md"
+}

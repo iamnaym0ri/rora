@@ -1,0 +1,16 @@
+postgres (PostgreSQL) 18.4
+(node:9146) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS the database fixes the clock: due = received + 48h, whatever the caller sent
+PASS identity, payload and clock are immutable; review fields move; closing needs decided_at
+PASS bounds hold for NULL, empty, over-size and wrong JSON types
+PASS one notice per client request id and per reference (unique, 23505)
+PASS #1377/#1387 R3: the work is recorded before removals; each run settles its items; `removed` only when the DATABASE counts nothing outstanding (a run claiming zero is not believed); the notice stays open (in_review) with its deadline until then
+PASS #1387 R3: settlement rules: only planned items; a known state; a withdrawal carries its reason; a settled item never changes; an interrupted run (planned, never recorded) leaves its items outstanding
+PASS #1387 R3: runs, hashes and work are written only by the functions: the API role reads them (D-066) but can't insert, update or delete; anon and authenticated get nothing
+PASS the copy-lookup indexes exist on the admission-hash columns
+PASS D-066 runtime read: the API role reads the table; it cannot DELETE; anon and authenticated have nothing
+PASS rollback refuses while a notice exists
+PASS rollback refuses while removal work exists
+PASS rollback drops the empty tables, their functions and the two indexes (the indexed tables stay)
+12 passed, 0 failed

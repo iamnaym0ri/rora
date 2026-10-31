@@ -1,0 +1,38 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4
+
+[14:29:17.395] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[14:29:17.412] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[14:29:18.404] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+ ✓ docs/reports/platform-sweep-2026-10/imac/evidence/server-review-bd51af75/recovery-boundaries.test.mjs > reviewer: repeated bounded ticks never reach a missing job beyond the first page budget 5ms
+ ✓ docs/reports/platform-sweep-2026-10/imac/evidence/server-review-bd51af75/recovery-boundaries.test.mjs > reviewer: one requeue failure prevents the existing-job worker wakeup 2ms
+ ↓ docs/reports/platform-sweep-2026-10/imac/evidence/server-review-bd51af75/recovery-boundaries.test.mjs > observe is refused in production > production enforces even when observe is requested; observe works only outside production
+ ↓ docs/reports/platform-sweep-2026-10/imac/evidence/server-review-bd51af75/recovery-boundaries.test.mjs > missing review jobs are re-created for gate-held subjects > only held subjects WITHOUT a job are rebuilt and queued; the query is the gate's media hold
+ ↓ docs/reports/platform-sweep-2026-10/imac/evidence/server-review-bd51af75/recovery-boundaries.test.mjs > missing review jobs are re-created for gate-held subjects > a subject gone since is skipped; a failed re-queue is reported (the job run fails), the others still go
+ ↓ docs/reports/platform-sweep-2026-10/imac/evidence/server-review-bd51af75/recovery-boundaries.test.mjs > missing review jobs are re-created for gate-held subjects > bounded paging; an unreadable state table fails the run
+ ↓ docs/reports/platform-sweep-2026-10/imac/evidence/server-review-bd51af75/recovery-boundaries.test.mjs > missing review jobs are re-created for gate-held subjects > the essential moderation_media job re-creates before it wakes the worker
+[14:29:19.529] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+ ✓ docs/reports/platform-sweep-2026-10/imac/evidence/server-review-bd51af75/profile-boundaries.test.mjs > reviewer: repeated-dot profile path bypasses the new gate but the real writer normalizes it to bio 6ms
+ ↓ docs/reports/platform-sweep-2026-10/imac/evidence/server-review-bd51af75/profile-boundaries.test.mjs > the Verse persona bio is screened before the settings write > patch /settings: gate before the runtime context and the handler; canary refused, ordinary text passes
+ ↓ docs/reports/platform-sweep-2026-10/imac/evidence/server-review-bd51af75/profile-boundaries.test.mjs > the Verse persona bio is screened before the settings write > put /settings: gate before the runtime context and the handler; canary refused, ordinary text passes
+ ↓ docs/reports/platform-sweep-2026-10/imac/evidence/server-review-bd51af75/profile-boundaries.test.mjs > the Verse persona bio is screened before the settings write > post /settings/path: gate before the runtime context and the handler; canary refused, ordinary text passes
+ ↓ docs/reports/platform-sweep-2026-10/imac/evidence/server-review-bd51af75/profile-boundaries.test.mjs > the Verse persona bio is screened before the settings write > the path route screens profile paths only
+ ↓ docs/reports/platform-sweep-2026-10/imac/evidence/server-review-bd51af75/profile-boundaries.test.mjs > the Verse identity hook fails closed > an engine error refuses (blocked + unavailable) instead of passing the text
+ ↓ docs/reports/platform-sweep-2026-10/imac/evidence/server-review-bd51af75/profile-boundaries.test.mjs > the Verse identity hook fails closed > empty text still passes without calling the engine
+
+ Test Files  2 passed (2)
+      Tests  3 passed | 11 skipped (14)
+   Start at  14:29:16
+   Duration  5.22s (transform 4.34s, setup 0ms, import 6.31s, tests 15ms, environment 0ms)

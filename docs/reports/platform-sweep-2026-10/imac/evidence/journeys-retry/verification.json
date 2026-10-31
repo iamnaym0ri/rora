@@ -1,0 +1,86 @@
+{
+  "proof": "I/native inputs with C/Inspector metadata; no install, no published or blocked content",
+  "source": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+  "beforeAt": "2026-10-29T02:21:30.609Z",
+  "afterAt": "2026-10-29T02:41:25.533Z",
+  "equalPreservationFields": [
+    "account",
+    "entry",
+    "rows",
+    "counts",
+    "journalHash",
+    "durable",
+    "push"
+  ],
+  "account": 28,
+  "counts": {
+    "drafts": 1,
+    "actions": 3,
+    "mutations": 0
+  },
+  "journalHash": "352d81597ffac87d1e0e60c0bbe32ab6988aa13f5c620d59c21b3746bad63bd0",
+  "durableMatches": true,
+  "installedAssets": {
+    "count": 152,
+    "match": 152
+  },
+  "final": {
+    "path": "/main/feed",
+    "dialogs": 0,
+    "focus": "BODY"
+  },
+  "nativeEvents": {
+    "nativeActiveAppBeforeInput": 30,
+    "nativeTap": 29,
+    "nativeSwipeSearchCleanup": 1
+  },
+  "privateScreens": [
+    {
+      "privatePath": ".b6-builds/platform-sweep-journeys-retry/private/before.png",
+      "sha256": "4836f83fac4120104a0d892c0c25b0253b906ff52032fdfd2d1130fa1ab388e6"
+    },
+    {
+      "privatePath": ".b6-builds/platform-sweep-journeys-retry/private/profile-editor.png",
+      "sha256": "55066befda1503759812641e9ed7a4bbede0043deb76e6098f51b85fed0250ad"
+    },
+    {
+      "privatePath": ".b6-builds/platform-sweep-journeys-retry/private/block-walk.png",
+      "sha256": "fbf655d41eb3b79466861868af8e478e366cd0c4629138e68378088b4040cfb2"
+    },
+    {
+      "privatePath": ".b6-builds/platform-sweep-journeys-retry/private/block-before-cleanup.png",
+      "sha256": "2c5e24e6b77b0f98747a9f30dfc06cd10330c5c3b72ff91978cc124d00846702"
+    },
+    {
+      "privatePath": ".b6-builds/platform-sweep-journeys-retry/private/verses-error.png",
+      "sha256": "50c6ea91a3d6ea2814b67711a8d1f5803ad77165c5cdedab5a7c567ffac8cfc7"
+    },
+    {
+      "privatePath": ".b6-builds/platform-sweep-journeys-retry/private/composer-open.png",
+      "sha256": "7e9fb22d2822572d0561254fca3cf1c187f431a18764f03b7bc800457322ff84"
+    },
+    {
+      "privatePath": ".b6-builds/platform-sweep-journeys-retry/private/media-menu.png",
+      "sha256": "6e2b1013f5e16ce3d2ab38bd928de4bbdc32f6c616a0cbf78fc7a9faa44f3652"
+    },
+    {
+      "privatePath": ".b6-builds/platform-sweep-journeys-retry/private/final-feed.png",
+      "sha256": "147c03f5298f23132cb4b341f59c15b60d0ec13643ec911c17d2f317ed6d9f0e"
+    }
+  ],
+  "nativeEventSha256": "823ae28fa99e6c2fd69939d6597c1240f2fa3427732fd8a87ccca0bdf3058f8b",
+  "searchCleanup": "one newly-added owner search removed; all eight remaining rows exact",
+  "nativeMediaMenu": "Photo Library / Take Photo / Choose File observed; dismissed outside without selection",
+  "automation": "iphone stop returned ok; runner and both owned forwards null in subsequent status",
+  "sourceSnapshotFiles": 12,
+  "checks": [
+    "preservation exact",
+    "asset hashes exact",
+    "search cleanup hash",
+    "empty chooser cancel",
+    "offscreen Block rectangle",
+    "overlay cleanup",
+    "Python AST",
+    "JSON parse"
+  ]
+}

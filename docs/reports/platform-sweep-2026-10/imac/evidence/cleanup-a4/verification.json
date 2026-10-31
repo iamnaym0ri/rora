@@ -1,0 +1,70 @@
+{
+  "task": "imac-audit-continue",
+  "execution": "imac-mvsy3dwi-r85qs",
+  "attempts": [
+    "a3 (interrupted before handoff)",
+    "a4"
+  ],
+  "startCommit": "d17bf8a23656ae7d710a9245898db133cca3b227",
+  "proof": "installed WebView read-only preservation and assets; native screen capture; offline assertions",
+  "checks": {
+    "cleanup-a3": {
+      "beforeAt": "2026-10-29T03:51:16.059Z",
+      "afterAt": "2026-10-29T03:54:41.882Z",
+      "checks": {
+        "account": true,
+        "entry": true,
+        "journalHash": true,
+        "rows": true,
+        "durable": true,
+        "push": true,
+        "counts": true
+      },
+      "installedAssetsMatching": 152,
+      "screenshotSha256": "b4ee167a1ff2e2132ec94cb60277ce4b83ea34ee01ee6647f1fba4c25fb00bff",
+      "nativeInputCount": 0,
+      "unsendAttempts": 0,
+      "draftDiscardAttempts": 0
+    },
+    "cleanup-a4": {
+      "beforeAt": "2026-10-29T03:59:53.097Z",
+      "afterAt": "2026-10-29T04:01:56.059Z",
+      "checks": {
+        "account": true,
+        "entry": true,
+        "journalHash": true,
+        "rows": true,
+        "durable": true,
+        "push": true,
+        "counts": true
+      },
+      "installedAssetsMatching": 152,
+      "screenshotSha256": "aeb5111cc51016eaaf122d2affa395148ff1562a0e4bb2358e27b3def11158aa",
+      "nativeInputCount": 0,
+      "unsendAttempts": 0,
+      "draftDiscardAttempts": 0
+    }
+  },
+  "registerCount": 18,
+  "severity": {
+    "P1": 8,
+    "P2": 7,
+    "P0": 3
+  },
+  "status": {
+    "open": 11,
+    "fixed-unverified": 6,
+    "duplicate": 1
+  },
+  "buildGate": "ios-build go=true before each existing WDA test-without-building start; state_verified supplied",
+  "roraBuilds": 0,
+  "roraInstalls": 0,
+  "wdaAtStop": {
+    "runner": null,
+    "forward8100": null,
+    "forward9100": null,
+    "lockHolder": null
+  },
+  "ledgerDelta": "none; prior own337 and tagged Showcase draft remain; upload storage outcome UNKNOWN",
+  "assertions": "pass"
+}

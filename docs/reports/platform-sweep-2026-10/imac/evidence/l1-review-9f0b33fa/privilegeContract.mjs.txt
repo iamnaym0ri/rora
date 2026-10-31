@@ -1,0 +1,43 @@
+
+=== Privilege Contract Tests ===
+
+  [+] canonicalizeScope sorts object keys recursively
+  [+] canonicalizeScope preserves array order
+  [+] canonicalizeScope rejects non-finite numbers
+  [+] hashScope is deterministic across key orderings
+  [+] hashScope differs on value change
+  [+] hashPreviewFingerprint returns null for null/undefined
+  [+] root may target any tier
+  [+] root inherits representative mod and admin controls
+  [+] admin may not target admin
+  [+] admin may not target root
+  [+] admin may target mod
+  [+] mod may not target admin
+  [+] missing actor tier denies with actor_tier_missing
+  [+] assertNoSelfTarget blocks identical uuid ids
+  [+] assertNoSelfTarget allows different accounts
+  [+] assertNoSelfTarget compares ids by stable string form
+  [+] assertNoSelfSessionRevoke blocks in-flight session
+  [+] assertNoSelfSessionRevoke allows other sessions
+  [+] execution-intent whitelist covers representative high-blast actions
+  [+] execution-intent whitelist rejects unrelated actions
+  [+] PrivilegeSafetyError carries status and code
+  [+] protection mode FULL when every input healthy
+  [+] protection mode DEGRADED on redis memory fallback only
+  [+] protection mode DEGRADED when REDIS_URL is unconfigured
+  [+] protection mode UNSAFE when intents table is missing
+  [+] protection mode UNSAFE when supabase unreachable
+  [+] protection mode UNSAFE when step-up columns are missing
+  [+] protection mode DEGRADED when session store is not confirmed shared
+  [+] protection mode DEGRADED when IP allowlist parser is limited
+
+  29 passed, 0 failed, 29 total
+
+[19:30:12.213] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[19:30:12.239] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"

@@ -1,0 +1,42 @@
+{
+  "method": "native WDA tree, visible-control projection",
+  "rawSha256": "0a57bdd23553e5937a436468f4796b7fa387dd07236ccd6df0a604d867ef622b",
+  "controls": [
+    {
+      "type": "NavigationBar",
+      "label": null,
+      "value": null,
+      "frame": "{{0, 48}, {414, 54}}"
+    },
+    {
+      "type": "Button",
+      "label": "Display & Text Size",
+      "value": null,
+      "frame": "{{20, 48}, {44, 44}}"
+    },
+    {
+      "type": "Switch",
+      "label": "Larger Accessibility Sizes",
+      "value": "0",
+      "frame": "{{40, 132}, {334, 28}}"
+    },
+    {
+      "type": "Button",
+      "label": "Larger Accessibility Sizes",
+      "value": null,
+      "frame": "{{40, 135}, {193, 22}}"
+    },
+    {
+      "type": "Switch",
+      "label": null,
+      "value": "0",
+      "frame": "{{313, 132}, {63, 28}}"
+    },
+    {
+      "type": "Slider",
+      "label": null,
+      "value": "50%",
+      "frame": "{{40, 772}, {334, 65}}"
+    }
+  ]
+}

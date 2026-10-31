@@ -1,0 +1,161 @@
+{
+  "method": "native WebDriverAgent accessibility capture; no tap",
+  "nodes": [
+    {
+      "type": "Alert",
+      "label": "\u201cRora\u201c Would Like to Know Your Age Range",
+      "rect": {
+        "y": 280,
+        "x": 47,
+        "width": 320,
+        "height": 350
+      },
+      "isEnabled": "1",
+      "isVisible": "1"
+    },
+    {
+      "type": "StaticText",
+      "label": "\u201cRora\u201c Would Like to Know Your Age Range",
+      "rect": {
+        "y": 302,
+        "x": 77,
+        "width": 260,
+        "height": 43
+      },
+      "isEnabled": "1",
+      "isVisible": "1"
+    },
+    {
+      "type": "StaticText",
+      "label": "You can share that you\u2019re at least 18 years old so your experience in this app isn\u2019t limited to child or teen content. Your age and birthday are not shared.\n\nAge Range: Adult",
+      "rect": {
+        "y": 351,
+        "x": 77,
+        "width": 260,
+        "height": 139
+      },
+      "isEnabled": "1",
+      "isVisible": "1"
+    },
+    {
+      "type": "Other",
+      "label": "Vertical scroll bar, 1 page",
+      "rect": {
+        "y": 280,
+        "x": 334,
+        "width": 30,
+        "height": 214
+      },
+      "isEnabled": "1",
+      "isVisible": "1"
+    },
+    {
+      "type": "Other",
+      "label": "Horizontal scroll bar, 1 page",
+      "rect": {
+        "y": 461,
+        "x": 47,
+        "width": 320,
+        "height": 30
+      },
+      "isEnabled": "1",
+      "isVisible": "1"
+    },
+    {
+      "type": "Other",
+      "label": "Vertical scroll bar, 1 page",
+      "rect": {
+        "y": 280,
+        "x": 334,
+        "width": 30,
+        "height": 214
+      },
+      "isEnabled": "1",
+      "isVisible": "1"
+    },
+    {
+      "type": "Other",
+      "label": "Horizontal scroll bar, 1 page",
+      "rect": {
+        "y": 461,
+        "x": 47,
+        "width": 320,
+        "height": 30
+      },
+      "isEnabled": "1",
+      "isVisible": "1"
+    },
+    {
+      "type": "Button",
+      "label": "Share Age Range",
+      "rect": {
+        "y": 510,
+        "x": 63,
+        "width": 288,
+        "height": 48
+      },
+      "isEnabled": "1",
+      "isVisible": "1"
+    },
+    {
+      "type": "Button",
+      "label": "Don\u2019t Share",
+      "rect": {
+        "y": 566,
+        "x": 63,
+        "width": 288,
+        "height": 48
+      },
+      "isEnabled": "1",
+      "isVisible": "1"
+    },
+    {
+      "type": "Other",
+      "label": "Vertical scroll bar, 1 page",
+      "rect": {
+        "y": 494,
+        "x": 334,
+        "width": 30,
+        "height": 136
+      },
+      "isEnabled": "1",
+      "isVisible": "1"
+    },
+    {
+      "type": "Other",
+      "label": "Horizontal scroll bar, 1 page",
+      "rect": {
+        "y": 597,
+        "x": 47,
+        "width": 320,
+        "height": 30
+      },
+      "isEnabled": "1",
+      "isVisible": "1"
+    },
+    {
+      "type": "Other",
+      "label": "Vertical scroll bar, 1 page",
+      "rect": {
+        "y": 494,
+        "x": 334,
+        "width": 30,
+        "height": 136
+      },
+      "isEnabled": "1",
+      "isVisible": "1"
+    },
+    {
+      "type": "Other",
+      "label": "Horizontal scroll bar, 1 page",
+      "rect": {
+        "y": 597,
+        "x": 47,
+        "width": 320,
+        "height": 30
+      },
+      "isEnabled": "1",
+      "isVisible": "1"
+    }
+  ]
+}

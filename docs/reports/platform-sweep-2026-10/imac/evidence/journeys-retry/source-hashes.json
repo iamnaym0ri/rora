@@ -1,0 +1,66 @@
+{
+  "source": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+  "method": "exact git blob comparison with inspected installed-client source snapshot",
+  "files": [
+    {
+      "path": "rora-frontend/src/main.jsx",
+      "sha256": "78b831962cac50f942cef7eab776941224888adcbea7e6b21c5cfaae48c40918",
+      "snapshotExact": true
+    },
+    {
+      "path": "rora-frontend/src/main/MainShell.jsx",
+      "sha256": "ea1b6726d649e68a3403fe5f9e8439d353d839a5b1235458820110ab102939b3",
+      "snapshotExact": true
+    },
+    {
+      "path": "rora-frontend/src/main/sections/ProfileSection.jsx",
+      "sha256": "1df2219b56a1e6192aa504abcbd63113d7228c280cdbbff640e07117949e9d41",
+      "snapshotExact": true
+    },
+    {
+      "path": "rora-frontend/src/main/components/RecentSearches.jsx",
+      "sha256": "af055a7b631acee1fdb42816c3438b3d0030b02f629a256199fd1d30f2752a75",
+      "snapshotExact": true
+    },
+    {
+      "path": "rora-frontend/src/main/moderation/UserModerationProvider.jsx",
+      "sha256": "76deb6abfcb0d16e6f7ccf9dfbe4907120b6b811cc68d866386ba999137fc04a",
+      "snapshotExact": true
+    },
+    {
+      "path": "rora-frontend/src/main/moderation/BlockUserModal.jsx",
+      "sha256": "db7fcf87e2c0c6fa004bf1c1c0e9068a44dced978183a0a351bca277484c6825",
+      "snapshotExact": true
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/MobileOverlayPrimitives.jsx",
+      "sha256": "54917590f52e11b95ddcd3ffba89c9252081f5a5041413e74e8269c8f8b5f2cd",
+      "snapshotExact": true
+    },
+    {
+      "path": "rora-frontend/src/main/mobile/useModalFocus.js",
+      "sha256": "e312eed76edcc3b180e37eb8334130fa2e228b5c23b46a7e2c1ffb822c50d6fb",
+      "snapshotExact": true
+    },
+    {
+      "path": "rora-frontend/src/main/main.css",
+      "sha256": "89f2841b68cb968f5ea6411537aa5256b9c46dc458fd6c2eba7115070b9181b4",
+      "snapshotExact": true
+    },
+    {
+      "path": "rora-frontend/src/platform/NativeFileInput.jsx",
+      "sha256": "2e31c3208e80433876c57f33038a8e1082bf2984db39db1abf66dbcd6f43659b",
+      "snapshotExact": true
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/showcase/ShowcaseHost.jsx",
+      "sha256": "f7b4547c6447507bfea16be42294c6fafc0dc0e4958c9b45d168082ed3949d3a",
+      "snapshotExact": true
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/showcase/ShowcaseComposer.jsx",
+      "sha256": "216992ddcad1ddb4c4e8df085c867daa80dfc05db40959fd142d306e496a249a",
+      "snapshotExact": true
+    }
+  ]
+}

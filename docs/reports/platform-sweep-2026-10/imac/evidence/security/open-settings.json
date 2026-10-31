@@ -1,0 +1,61 @@
+{
+  "at": "2026-10-28T23:09:40.105961+00:00",
+  "method": "native capture; DOM read-only localization",
+  "screenshot": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-audit/private/open-settings.png",
+  "sha256": "7891decfe4ed06c90df452b9e0cfbdb304a8d11eba3f7977d084f4b913011171",
+  "view": {
+    "origin": "capacitor://app.rorasocial.com",
+    "path": "/profile/iamnaym0ri",
+    "focus": "BUTTON",
+    "dialogs": 1,
+    "outer": 0,
+    "viewport": {
+      "width": 414,
+      "height": 896,
+      "vv": 896
+    },
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Close",
+        "text": "",
+        "type": "button",
+        "rect": {
+          "x": 359,
+          "y": 457,
+          "width": 40,
+          "height": 40,
+          "top": 457,
+          "right": 399,
+          "bottom": 497,
+          "left": 359
+        }
+      },
+      {
+        "tag": "BUTTON",
+        "label": null,
+        "text": "Settings",
+        "type": "button",
+        "rect": {
+          "x": 13,
+          "y": 522,
+          "width": 388,
+          "height": 48,
+          "top": 522,
+          "right": 401,
+          "bottom": 570,
+          "left": 13
+        }
+      }
+    ]
+  },
+  "target": "Settings",
+  "nativeInput": {
+    "ok": true,
+    "tap": [
+      207.0,
+      546.0
+    ],
+    "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+  }
+}

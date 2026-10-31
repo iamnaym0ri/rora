@@ -1,0 +1,29 @@
+{
+  "method": "Projection of native WDA accessibility tree",
+  "rawSha256": "c8b1c9c8bea46b29a1678aaa56c35caccf6d8ede25296a155d47db5fcd8b2615",
+  "rawLocalPath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-client-parity-3eef61b3/a4/private/raw-text-restore-after.json",
+  "controls": [
+    {
+      "type": "Switch",
+      "label": "Larger Accessibility Sizes",
+      "value": "0",
+      "rect": {
+        "y": 132,
+        "x": 40,
+        "width": 334,
+        "height": 28
+      }
+    },
+    {
+      "type": "Slider",
+      "label": null,
+      "value": "50%",
+      "rect": {
+        "y": 772,
+        "x": 40,
+        "width": 334,
+        "height": 65
+      }
+    }
+  ]
+}

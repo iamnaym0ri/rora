@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B6A300000000000000000202 /* RoraAgeSignalsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6A300000000000000000102 /* RoraAgeSignalsPlugin.swift */; };
+		B6A300000000000000000201 /* RoraAgeSignalPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6A300000000000000000101 /* RoraAgeSignalPolicy.swift */; };
 		B50000000000000000000203 /* RoraMainScrollPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = B50000000000000000000103 /* RoraMainScrollPolicy.swift */; };
 		B50000000000000000000202 /* RoraSharePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = B50000000000000000000102 /* RoraSharePlugin.swift */; };
 		B50000000000000000000201 /* RoraSharePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = B50000000000000000000101 /* RoraSharePolicy.swift */; };
@@ -56,6 +58,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		B6A300000000000000000102 /* RoraAgeSignalsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoraAgeSignalsPlugin.swift; sourceTree = "<group>"; };
+		B6A300000000000000000101 /* RoraAgeSignalPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoraAgeSignalPolicy.swift; sourceTree = "<group>"; };
 		B50000000000000000000103 /* RoraMainScrollPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoraMainScrollPolicy.swift; sourceTree = "<group>"; };
 		B50000000000000000000102 /* RoraSharePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoraSharePlugin.swift; sourceTree = "<group>"; };
 		B50000000000000000000101 /* RoraSharePolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoraSharePolicy.swift; sourceTree = "<group>"; };
@@ -127,6 +131,8 @@
 				9582B6822FE993A50072D4E8 /* SceneDelegate.swift */,
 				B50000000000000000000103 /* RoraMainScrollPolicy.swift */,
 				B50000000000000000000102 /* RoraSharePlugin.swift */,
+				B6A300000000000000000102 /* RoraAgeSignalsPlugin.swift */,
+				B6A300000000000000000101 /* RoraAgeSignalPolicy.swift */,
 				B50000000000000000000101 /* RoraSharePolicy.swift */,
 				C71000000000000000000002 /* RoraNetworkPath.swift */,
 				B5A100000000000000000018 /* RoraNotifications.swift */,
@@ -218,6 +224,14 @@
 						CreatedOnToolsVersion = 9.2;
 						LastSwiftMigration = 1100;
 						ProvisioningStyle = Automatic;
+						SystemCapabilities = {
+							com.apple.DeclaredAgeRange = {
+								enabled = 1;
+							};
+							com.apple.SignInWithApple = {
+								enabled = 1;
+							};
+						};
 					};
 					B5A1000000000000000000A0 = {
 						CreatedOnToolsVersion = 26.3;
@@ -281,6 +295,8 @@
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 				B50000000000000000000203 /* RoraMainScrollPolicy.swift in Sources */,
 				B50000000000000000000202 /* RoraSharePlugin.swift in Sources */,
+				B6A300000000000000000202 /* RoraAgeSignalsPlugin.swift in Sources */,
+				B6A300000000000000000201 /* RoraAgeSignalPolicy.swift in Sources */,
 				B50000000000000000000201 /* RoraSharePolicy.swift in Sources */,
 				C71000000000000000000001 /* RoraNetworkPath.swift in Sources */,
 				B5A100000000000000000007 /* RoraNotifications.swift in Sources */,
@@ -469,7 +485,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -492,7 +508,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
@@ -517,7 +533,7 @@
 				SKIP_INSTALL = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -542,7 +558,7 @@
 				SKIP_INSTALL = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};

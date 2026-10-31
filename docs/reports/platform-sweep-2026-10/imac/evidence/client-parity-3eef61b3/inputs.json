@@ -1,0 +1,18 @@
+{
+  "source": "3eef61b3212a2a24bbebf739abd1d13b20a643ce",
+  "deltaBase": "7f1d6b11372b9754d3654a72270c2ae6a95df90b",
+  "native": "2d7e8fe071bdf5f6afd8c60d158a1d6030a81107",
+  "documentationBase": "29ca951baf41ee5e0664c68a56ca7ae9942012e7",
+  "candidateBlobsExact": 5251,
+  "nativeFilesExact": 42,
+  "artifacts": {
+    "round2-carry-incorporation.md": "890debd6abf2e39b5c811dedd827fb4af2384d7808821c87a92d78c9cc19162b",
+    "evidence/round2-carry/verification.json": "924ffb201a14b86c2a35251029dde3575a2787756f4031be0156ac9ff60edbda",
+    "legal-binding-request.json": "fdf906f30b8ea95cedf762067f5b09de921adfbd21138d3bc0d94940779d6d16"
+  },
+  "legalBindings": 349,
+  "activationAllowed": false,
+  "frontendLockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "composition": "review snapshot only, not a release commit",
+  "snapshot": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-client-parity-3eef61b3/source"
+}

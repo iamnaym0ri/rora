@@ -1,0 +1,24 @@
+{
+  "source": "656d99b1b9b923d75588c5225a64440763dd5fe0",
+  "base": "8a34c002ff2d2b73d9966b2699209c658143569e",
+  "artifacts": {
+    "docs/reports/platform-sweep-2026-10/server/child-safety-l1.md": "e260b416d992f45950a39129cbdd423a8a21f941a8dc7e2941f126083bb7cf38",
+    "docs/reports/platform-sweep-2026-10/server/evidence/child-safety-l1/childSafetyL1Evidence.pgproof.txt": "9a8aabbbed51c92f9e0b4841145cb7838711e46eb18468ace35f36ec36cc8535",
+    "docs/reports/platform-sweep-2026-10/server/evidence/child-safety-l1/pgproof-714-negative-control-8a34c002.txt": "126cb4daad281049496be4050a57bdac2a9b4f01b78bc08d8bce98ffe6ac9026",
+    "docs/reports/platform-sweep-2026-10/server/context.md": "bd6d2be10d4a37a7160a16a359008e95fb85b2e715812b19eb01d78820b4dc38"
+  },
+  "verified": true,
+  "changedFiles": [
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_01_known_content_evidence.rollback.sql",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_01_known_content_evidence.sql",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_04_known_content_pending.sql",
+    "backend-logic/tests/childSafetyL1Evidence.pgproof.mjs",
+    "docs/reports/platform-sweep-2026-10/server/child-safety-l1.md",
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/child-safety-l1/childSafetyL1Evidence.pgproof.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/child-safety-l1/pgproof-714-negative-control-8a34c002.txt",
+    "docs/reports/platform-sweep-2026-10/server/findings.json"
+  ],
+  "snapshotGitBlobMatches": 3911,
+  "mismatches": []
+}

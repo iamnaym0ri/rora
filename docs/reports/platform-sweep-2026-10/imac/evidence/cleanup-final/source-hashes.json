@@ -1,0 +1,9 @@
+{
+  "source": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+  "files": {
+    "rora-frontend/src/blocks/features/showcase/ShowcaseComposer.jsx": "216992ddcad1ddb4c4e8df085c867daa80dfc05db40959fd142d306e496a249a",
+    "rora-frontend/src/blocks/features/showcase/ShowcaseHost.jsx": "f7b4547c6447507bfea16be42294c6fafc0dc0e4958c9b45d168082ed3949d3a",
+    "rora-frontend/src/platform/useDurableDraft.js": "4f4f5c3d2821c48775154e190415c17d030ddd374ae024f5851e3ec2db7d7511"
+  },
+  "claim": "Composer lines242-245 and443-450: Close keeps the draft; no discard button. Installed control inventory is draft-controls.json. Host/hook refs use installed source, not older shared tree on iMac branch."
+}

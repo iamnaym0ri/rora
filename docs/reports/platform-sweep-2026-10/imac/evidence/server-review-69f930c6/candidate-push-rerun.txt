@@ -1,0 +1,400 @@
+TAP version 13
+# (node:9250) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-69f930c6/source/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/josh/Projects/rora-main-b4/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a token of the wrong shape for its platform is refused
+ok 1 - a token of the wrong shape for its platform is refused
+  ---
+  duration_ms: 1.584077
+  type: 'test'
+  ...
+# Subtest: a first registration mints an installation the client did not choose
+ok 2 - a first registration mints an installation the client did not choose
+  ---
+  duration_ms: 6.520078
+  type: 'test'
+  ...
+# Subtest: registering again with the same token is idempotent and keeps the binding
+ok 3 - registering again with the same token is idempotent and keeps the binding
+  ---
+  duration_ms: 0.459934
+  type: 'test'
+  ...
+# Subtest: a rotated token keeps the binding, so queued work is not invalidated
+ok 4 - a rotated token keeps the binding, so queued work is not invalidated
+  ---
+  duration_ms: 0.45675
+  type: 'test'
+  ...
+# Subtest: a reinstall presenting the same token adopts the existing row
+ok 5 - a reinstall presenting the same token adopts the existing row
+  ---
+  duration_ms: 0.307083
+  type: 'test'
+  ...
+# Subtest: an installation id belonging to another account cannot be taken over
+ok 6 - an installation id belonging to another account cannot be taken over
+  ---
+  duration_ms: 0.650766
+  type: 'test'
+  ...
+# Subtest: account A → B on one device: B attaches, and A's binding is superseded
+ok 7 - account A → B on one device: B attaches, and A's binding is superseded
+  ---
+  duration_ms: 0.609172
+  type: 'test'
+  ...
+# Subtest: A's detach replayed after B attaches changes nothing
+ok 8 - A's detach replayed after B attaches changes nothing
+  ---
+  duration_ms: 0.545055
+  type: 'test'
+  ...
+# Subtest: detaching someone else's installation answers exactly like detaching a missing one
+ok 9 - detaching someone else's installation answers exactly like detaching a missing one
+  ---
+  duration_ms: 1.000688
+  type: 'test'
+  ...
+# Subtest: an unconfigured build says so honestly instead of pretending to register
+ok 10 - an unconfigured build says so honestly instead of pretending to register
+  ---
+  duration_ms: 0.514532
+  type: 'test'
+  ...
+# Subtest: push is off until asked for, and turning it off detaches nothing
+ok 11 - push is off until asked for, and turning it off detaches nothing
+  ---
+  duration_ms: 0.944844
+  type: 'test'
+  ...
+# Subtest: a per-device switch is separate from the account switch
+ok 12 - a per-device switch is separate from the account switch
+  ---
+  duration_ms: 0.317431
+  type: 'test'
+  ...
+# Subtest: push state names devices without naming tokens
+ok 13 - push state names devices without naming tokens
+  ---
+  duration_ms: 0.23907
+  type: 'test'
+  ...
+# Subtest: a tap resolves only for the account the notification was written for
+ok 14 - a tap resolves only for the account the notification was written for
+  ---
+  duration_ms: 0.398013
+  type: 'test'
+  ...
+# Subtest: a successful registration is remembered in the session that made it
+ok 15 - a successful registration is remembered in the session that made it
+  ---
+  duration_ms: 0.299972
+  type: 'test'
+  ...
+# Subtest: signing out of one phone leaves the account's other phone attached
+ok 16 - signing out of one phone leaves the account's other phone attached
+  ---
+  duration_ms: 0.446202
+  type: 'test'
+  ...
+# Subtest: signing out of the website detaches no phone
+ok 17 - signing out of the website detaches no phone
+  ---
+  duration_ms: 0.189781
+  type: 'test'
+  ...
+# Subtest: a session cannot detach a device another account now holds
+ok 18 - a session cannot detach a device another account now holds
+  ---
+  duration_ms: 0.327815
+  type: 'test'
+  ...
+# Subtest: the binding cookie names only this session's installation
+ok 19 - the binding cookie names only this session's installation
+  ---
+  duration_ms: 0.963521
+  type: 'test'
+  ...
+# [17:28:11.892] INFO: Supabase client initialized
+#     service: "rora-backend"
+#     keyType: "service_role"
+#     host: "127.0.0.1:9"
+#     requestTimeoutMs: 10000
+# [17:28:11.950] WARN: Registration presented an installation attached to another account; not using it
+#     service: "rora-backend"
+#     context: "push.register"
+#     userId: 22
+# Subtest: a concurrent request erases the session's copy of the binding (why the cookie exists)
+ok 20 - a concurrent request erases the session's copy of the binding (why the cookie exists)
+  ---
+  duration_ms: 47.704577
+  type: 'test'
+  ...
+# Subtest: signing out still detaches its own phone after the session copy was erased
+ok 21 - signing out still detaches its own phone after the session copy was erased
+  ---
+  duration_ms: 20.675051
+  type: 'test'
+  ...
+# Subtest: without the cookie, the erased session copy would have left the phone attached
+ok 22 - without the cookie, the erased session copy would have left the phone attached
+  ---
+  duration_ms: 13.583126
+  type: 'test'
+  ...
+# Subtest: a request whose session has already ended writes nothing, and the answer is 401
+ok 23 - a request whose session has already ended writes nothing, and the answer is 401
+  ---
+  duration_ms: 0.543387
+  type: 'test'
+  ...
+# Subtest: a binding created by a session that ends before it looks again is undone, and the answer is 401
+ok 24 - a binding created by a session that ends before it looks again is undone, and the answer is 401
+  ---
+  duration_ms: 0.267138
+  type: 'test'
+  ...
+# Subtest: a session that cannot be read: nothing is written before, an attach is undone after, and the answer is 503
+ok 25 - a session that cannot be read: nothing is written before, an attach is undone after, and the answer is 503
+  ---
+  duration_ms: 0.965595
+  type: 'test'
+  ...
+# Subtest: a live session keeps the binding it created, and the binding names that session
+ok 26 - a live session keeps the binding it created, and the binding names that session
+  ---
+  duration_ms: 0.233568
+  type: 'test'
+  ...
+# Subtest: a renewal of a binding this session already names is not looked at (the hot path)
+ok 27 - a renewal of a binding this session already names is not looked at (the hot path)
+  ---
+  duration_ms: 0.258317
+  type: 'test'
+  ...
+# Subtest: re-labelling another session's binding: a live session takes it, looking before and after
+ok 28 - re-labelling another session's binding: a live session takes it, looking before and after
+  ---
+  duration_ms: 0.282512
+  type: 'test'
+  ...
+# Subtest: re-labelling, but this session has ended: a device no live session holds is released (it signed out)
+ok 29 - re-labelling, but this session has ended: a device no live session holds is released (it signed out)
+  ---
+  duration_ms: 0.283794
+  type: 'test'
+  ...
+# Subtest: re-labelling, but this session has ended: a binding a live session holds is left alone (a newer sign-in)
+ok 30 - re-labelling, but this session has ended: a binding a live session holds is left alone (a newer sign-in)
+  ---
+  duration_ms: 0.242653
+  type: 'test'
+  ...
+# Subtest: a re-label whose session ends before it looks again is undone
+ok 31 - a re-label whose session ends before it looks again is undone
+  ---
+  duration_ms: 0.200459
+  type: 'test'
+  ...
+# Subtest: a renewal that loses its row to a sign-out mid-flight is decided again, and the sign-out wins
+ok 32 - a renewal that loses its row to a sign-out mid-flight is decided again, and the sign-out wins
+  ---
+  duration_ms: 0.300894
+  type: 'test'
+  ...
+# Subtest: a token another account's LIVE session still holds answers 409 token_in_use, not 500, and moves nothing
+ok 33 - a token another account's LIVE session still holds answers 409 token_in_use, not 500, and moves nothing
+  ---
+  duration_ms: 0.467458
+  type: 'test'
+  ...
+# Subtest: account replacement after the previous account's session ended: the phone moves to the account signing in
+ok 34 - account replacement after the previous account's session ended: the phone moves to the account signing in
+  ---
+  duration_ms: 0.550747
+  type: 'test'
+  ...
+# Subtest: the previous account's installation id never moves a phone; the token does
+ok 35 - the previous account's installation id never moves a phone; the token does
+  ---
+  duration_ms: 0.62624
+  type: 'test'
+  ...
+# Subtest: a binding that names no session (written before labels existed) does not move on knowledge of the token alone
+ok 36 - a binding that names no session (written before labels existed) does not move on knowledge of the token alone
+  ---
+  duration_ms: 0.267652
+  type: 'test'
+  ...
+# Subtest: a renewal is conditional on the binding as read: one that lands after a newer sign-in rewrote it is decided again and refused
+ok 37 - a renewal is conditional on the binding as read: one that lands after a newer sign-in rewrote it is decided again and refused
+  ---
+  duration_ms: 0.324608
+  type: 'test'
+  ...
+# Subtest: the previous holder's session cannot be checked: nothing moves, and the answer is 503
+ok 38 - the previous holder's session cannot be checked: nothing moves, and the answer is 503
+  ---
+  duration_ms: 0.270293
+  type: 'test'
+  ...
+# Subtest: this request's own session already ended: nothing moves, and the answer is 401
+ok 39 - this request's own session already ended: nothing moves, and the answer is 401
+  ---
+  duration_ms: 0.157359
+  type: 'test'
+  ...
+# Subtest: a move whose session ends before it looks again is undone: nobody holds the phone, not even the previous account
+ok 40 - a move whose session ends before it looks again is undone: nobody holds the phone, not even the previous account
+  ---
+  duration_ms: 0.353326
+  type: 'test'
+  ...
+# Subtest: once moved, a stale request from the previous account cannot take the phone back
+ok 41 - once moved, a stale request from the previous account cannot take the phone back
+  ---
+  duration_ms: 0.420493
+  type: 'test'
+  ...
+# Subtest: a move is conditional on the holder as read: a binding re-labelled in between is decided again
+ok 42 - a move is conditional on the holder as read: a binding re-labelled in between is decided again
+  ---
+  duration_ms: 0.277169
+  type: 'test'
+  ...
+# Subtest: a binding a registration writes is unconfirmed until the look after the write, then confirmed
+ok 43 - a binding a registration writes is unconfirmed until the look after the write, then confirmed
+  ---
+  duration_ms: 0.229096
+  type: 'test'
+  ...
+# Subtest: the undo fails twice: the binding stays, but unconfirmed (never sent to), and the answer is 401
+ok 44 - the undo fails twice: the binding stays, but unconfirmed (never sent to), and the answer is 401
+  ---
+  duration_ms: 1.565327
+  type: 'test'
+  ...
+# Subtest: the confirmation fails twice: the registration still succeeds, and the binding waits for the sweep
+ok 45 - the confirmation fails twice: the registration still succeeds, and the binding waits for the sweep
+  ---
+  duration_ms: 0.323657
+  type: 'test'
+  ...
+# Subtest: a renewal of an unconfirmed binding by the session that wrote it looks after, and confirms
+ok 46 - a renewal of an unconfirmed binding by the session that wrote it looks after, and confirms
+  ---
+  duration_ms: 0.190598
+  type: 'test'
+  ...
+# Subtest: a re-label stores the binding unconfirmed until its look after the write
+ok 47 - a re-label stores the binding unconfirmed until its look after the write
+  ---
+  duration_ms: 0.20865
+  type: 'test'
+  ...
+# Subtest: a sign-out's detach leaves alone a binding a newer session renewed, and takes one that names no session
+ok 48 - a sign-out's detach leaves alone a binding a newer session renewed, and takes one that names no session
+  ---
+  duration_ms: 0.233322
+  type: 'test'
+  ...
+# [17:28:12.041] WARN: Session could not be re-read during registration
+#     service: "rora-backend"
+#     context: "push.register"
+#     code: "08006"
+#     userId: 11
+# [17:28:12.042] WARN: Session could not be re-read during registration
+#     service: "rora-backend"
+#     context: "push.register"
+#     code: "08006"
+#     userId: 11
+# [17:28:12.044] WARN: Registration presented an installation attached to another account; not using it
+#     service: "rora-backend"
+#     context: "push.register"
+#     userId: 11
+# [17:28:12.044] WARN: Registration presented a token another account's live session still holds; not moved
+#     service: "rora-backend"
+#     context: "push.register"
+#     userId: 11
+# [17:28:12.045] INFO: Device moved from an ended session's account to the account signing in
+#     service: "rora-backend"
+#     context: "push.register"
+#     userId: 11
+# [17:28:12.045] WARN: Registration presented an installation attached to another account; not using it
+#     service: "rora-backend"
+#     context: "push.register"
+#     userId: 11
+# [17:28:12.045] WARN: Registration presented an installation attached to another account; not using it
+#     service: "rora-backend"
+#     context: "push.register"
+#     userId: 11
+# [17:28:12.045] INFO: Device moved from an ended session's account to the account signing in
+#     service: "rora-backend"
+#     context: "push.register"
+#     userId: 11
+# [17:28:12.046] WARN: Registration presented a token another account's live session still holds; not moved
+#     service: "rora-backend"
+#     context: "push.register"
+#     userId: 11
+# [17:28:12.046] WARN: Previous holder's session could not be checked; not moving the device
+#     service: "rora-backend"
+#     context: "push.register"
+#     code: "08006"
+# [17:28:12.047] INFO: Device moved from an ended session's account to the account signing in
+#     service: "rora-backend"
+#     context: "push.register"
+#     userId: 11
+# [17:28:12.047] INFO: Device moved from an ended session's account to the account signing in
+#     service: "rora-backend"
+#     context: "push.register"
+#     userId: 11
+# [17:28:12.047] WARN: Registration presented an installation attached to another account; not using it
+#     service: "rora-backend"
+#     context: "push.register"
+#     userId: 22
+# [17:28:12.047] WARN: Registration presented a token another account's live session still holds; not moved
+#     service: "rora-backend"
+#     context: "push.register"
+#     userId: 22
+# [17:28:12.048] WARN: Registration presented a token another account's live session still holds; not moved
+#     service: "rora-backend"
+#     context: "push.register"
+#     userId: 11
+# [17:28:12.049] ERROR: A binding written by an ended session could not be undone; it stays unconfirmed (not notified) until the dispatcher's sweep detaches it
+#     service: "rora-backend"
+#     context: "push.register"
+#     err: {
+#       "type": "Error",
+#       "code": "PGRST000",
+#       "message": "gateway down",
+#       "frames": [
+#         "at store.model.detachAccount (pushRegistration.test.mjs:818:65)",
+#         "at undoOwnWrite (pushRegistrationService.js:323:36)"
+#       ]
+#     }
+# [17:28:12.050] WARN: A binding could not be confirmed; the dispatcher's sweep confirms it while its session is live
+#     service: "rora-backend"
+#     context: "push.register"
+# Subtest: a sign-out never waits on its push detach longer than its bound, and never throws
+not ok 49 - a sign-out never waits on its push detach longer than its bound, and never throws
+  ---
+  duration_ms: 14.623224
+  type: 'test'
+  location: '/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-69f930c6/source/backend-logic/tests/pushRegistration.test.mjs:868:1'
+  failureType: 'cancelledByParent'
+  error: 'Promise resolution is still pending but the event loop has already resolved'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    process.emit (node:events:531:35)
+  ...
+1..49
+# tests 49
+# suites 0
+# pass 48
+# fail 0
+# cancelled 1
+# skipped 0
+# todo 0
+# duration_ms 607.50119

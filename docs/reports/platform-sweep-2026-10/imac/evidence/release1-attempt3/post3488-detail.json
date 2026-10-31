@@ -1,0 +1,72 @@
+{
+  "at": "2026-10-30T00:02:11.462Z",
+  "status": 200,
+  "verseId": "1",
+  "verseType": "aesthetics",
+  "post": {
+    "id": 3488,
+    "visibility": "private",
+    "created_at": "2026-10-30T00:00:34.150029",
+    "verse_id": "1"
+  },
+  "keys": [
+    "id",
+    "user_id",
+    "verse_subaccount_id",
+    "post_type",
+    "text_content",
+    "media",
+    "hashtags",
+    "mentions",
+    "post_location",
+    "visibility",
+    "metadata",
+    "created_at",
+    "updated_at",
+    "like_count",
+    "comment_count",
+    "share_count",
+    "scope",
+    "verse_type",
+    "verse_id",
+    "view_count",
+    "save_count",
+    "content_family",
+    "layout_family",
+    "focus_mode",
+    "composition_mode",
+    "video_duration_class",
+    "recipe_instance_id",
+    "client_operation_id",
+    "client_request_hash",
+    "_moderation",
+    "sensitive"
+  ],
+  "media": [
+    {
+      "keys": [
+        "id",
+        "alt",
+        "url",
+        "kind",
+        "name",
+        "size",
+        "isCover",
+        "storagePath"
+      ],
+      "id": "4a574914-7e1f-4995-9848-b9cb6fea0d41"
+    }
+  ],
+  "metadataKeys": [
+    "seed",
+    "style",
+    "vibeTags",
+    "allowRemix",
+    "allowComments",
+    "contentWarning",
+    "moderationGate",
+    "primaryAesthetic"
+  ],
+  "renderedCaption": true,
+  "images": []
+}

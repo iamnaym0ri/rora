@@ -1,0 +1,19 @@
+{
+  "command": [
+    "/Users/josh/.local/share/rora-relay/node-v22.23.3-darwin-x64/bin/node",
+    "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-l1-review-8a34c002/source/backend-logic/node_modules/vitest/vitest.mjs",
+    "run",
+    "tests/childSafetyL1Review.test.mjs",
+    "tests/childSafetyL1Stage.test.mjs",
+    "tests/childSafetyL1LegalHoldGate.test.mjs",
+    "tests/childSafetyL1Chunk2.test.mjs",
+    "tests/uploadBytes.test.mjs",
+    "tests/mainBatch4MessageBytes.test.mjs",
+    "tests/mainBatch4ImageQueue.test.mjs",
+    "tests/verseB6ReaderUploadRefusals.test.mjs"
+  ],
+  "cwd": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-l1-review-8a34c002/source/backend-logic",
+  "exitCode": 0,
+  "source": "8a34c002ff2d2b73d9966b2699209c658143569e",
+  "limits": "reused existing pinned dependencies, no fresh install/full lock reproduction"
+}

@@ -1,0 +1,46 @@
+{
+  "dialog": true,
+  "scroll": 84,
+  "buttons": [
+    {
+      "label": "Close",
+      "rect": {
+        "x": 323.1875,
+        "y": 34.578125,
+        "width": 53.8125,
+        "height": 34,
+        "top": 34.578125,
+        "right": 377,
+        "bottom": 68.578125,
+        "left": 323.1875
+      }
+    },
+    {
+      "label": "Cancel",
+      "rect": {
+        "x": 37,
+        "y": 780.828125,
+        "width": 211.71875,
+        "height": 46,
+        "top": 780.828125,
+        "right": 248.71875,
+        "bottom": 826.828125,
+        "left": 37
+      }
+    },
+    {
+      "label": "Schedule deletion",
+      "rect": {
+        "x": 262.71875,
+        "y": 774.828125,
+        "width": 114.28125,
+        "height": 58,
+        "top": 774.828125,
+        "right": 377,
+        "bottom": 832.828125,
+        "left": 262.71875
+      }
+    }
+  ],
+  "outer": 0
+}

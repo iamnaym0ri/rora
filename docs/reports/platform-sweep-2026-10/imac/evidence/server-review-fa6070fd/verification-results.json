@@ -1,0 +1,36 @@
+{
+  "source": "fa6070fd54abb53035a4897f15cab73fd41d68a0",
+  "deltaBase": "240c52d2cf85d59462956ccfa03bd1d5293dc70a",
+  "verdict": "changes-required",
+  "proofs": {
+    "candidateFocusedVitest": {
+      "passed": 106,
+      "failed": 0
+    },
+    "candidateDeletionSql": {
+      "passed": 11,
+      "failed": 0,
+      "engine": "PostgreSQL 18.4 local disposable",
+      "role": "service_role"
+    },
+    "candidateTakedownSql": {
+      "passed": 7,
+      "failed": 0,
+      "engine": "PostgreSQL 18.4 local disposable",
+      "role": "service_role BYPASSRLS"
+    },
+    "reviewerDefectReproductions": {
+      "passed": 4,
+      "failed": 0,
+      "meaning": "Assertions confirm existing defects, not acceptance"
+    }
+  },
+  "setupNotes": [
+    "First focused run failed module initialization without dummy SUPABASE variables; rerun used only loopback and synthetic key.",
+    "First reviewer harness run failed Vitest alias resolution; portable config corrected it.",
+    "Server supplied PostgreSQL 17 proofs; independent adapter ran exact scripts on 18.4, not a repeat on 17."
+  ],
+  "noBuild": true,
+  "noPhoneActions": true,
+  "noProductionActions": true
+}

@@ -1,0 +1,5 @@
+{
+  "backend-logic/moderationArch/textSafety/heldTextRelease.js": true,
+  "rora-admin-portal/src/screens/HeldTextsScreen.jsx": true,
+  "heldTextService.js from decidedPatch through EOF unchanged": true
+}

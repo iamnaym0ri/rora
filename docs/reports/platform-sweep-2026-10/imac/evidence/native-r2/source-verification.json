@@ -1,0 +1,36 @@
+{
+  "base": "d093fd9f8a28faf7b696fd75aeba4947238a5a80",
+  "changedNativeFiles": {
+    "rora-frontend/ios/App/App.xcodeproj/project.pbxproj": "2ad4a42de7ee53e909a2a0bfbff8168c7fa2d6810ff89b1e41ce2105f385f716",
+    "rora-frontend/ios/App/App/App.entitlements": "efd51028f7109e02a0b85473269a8d6c1676385bfa4565bfaed9526ae8c3036a",
+    "rora-frontend/ios/App/App/Info.plist": "142fc9d1ceed1d5864ee38d032c38f861311320e0537cbbc14eebc8aa5a74a04",
+    "rora-frontend/ios/App/App/PrivacyInfo.xcprivacy": "d2122bbf17b8ac8e6cedfe37e034adb3ed868c6a7f8d9e646f665dd8753b495e"
+  },
+  "previousEntitlementsPreserved": true,
+  "siwaDefaultEntitlement": true,
+  "addedPrivacyTypes": [
+    "NSPrivacyCollectedDataTypeContacts",
+    "NSPrivacyCollectedDataTypeCustomerSupport",
+    "NSPrivacyCollectedDataTypeEmailsOrTextMessages",
+    "NSPrivacyCollectedDataTypeOtherDiagnosticData"
+  ],
+  "existingPrivacyTypesUnchanged": true,
+  "existingRequiredReasonDeclarationsUnchanged": true,
+  "legalBindingIntersection": [],
+  "activationAllowed": false,
+  "vercelGuards": 3,
+  "sdkInterfaces": {
+    "DeclaredAgeRange": {
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.2.sdk/System/Library/Frameworks/DeclaredAgeRange.framework/Modules/DeclaredAgeRange.swiftmodule/arm64e-apple-ios.swiftinterface",
+      "sha256": "18417bf6a7542269fc1d3b67e411af27f487273425e3fa12a1731e80cbad4f11",
+      "significantUpdateAcknowledgementAvailable": false
+    },
+    "PermissionKit": {
+      "path": "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.2.sdk/System/Library/Frameworks/PermissionKit.framework/Modules/PermissionKit.swiftmodule/arm64e-apple-ios.swiftinterface",
+      "sha256": "69f8f83c6f3ec43db8f8c5367ca89f7b53fb930cd2fc7cc4c9fd2a6ba57d55d9",
+      "significantUpdateAcknowledgementAvailable": false
+    }
+  },
+  "phoneAccessed": false,
+  "socialLedgerDelta": 0
+}

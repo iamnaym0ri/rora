@@ -1,0 +1,83 @@
+TAP version 13
+# Subtest: every required workflow and job green on the exact commit passes
+ok 1 - every required workflow and job green on the exact commit passes
+  ---
+  duration_ms: 1.570489
+  type: 'test'
+  ...
+# Subtest: a missing workflow run refuses
+ok 2 - a missing workflow run refuses
+  ---
+  duration_ms: 1.38595
+  type: 'test'
+  ...
+# Subtest: runs of another commit or of a pull request do not count
+ok 3 - runs of another commit or of a pull request do not count
+  ---
+  duration_ms: 0.236471
+  type: 'test'
+  ...
+# Subtest: the newest run decides: a later failure is not hidden by an earlier success
+ok 4 - the newest run decides: a later failure is not hidden by an earlier success
+  ---
+  duration_ms: 11.411564
+  type: 'test'
+  ...
+# Subtest: an unfinished run refuses
+ok 5 - an unfinished run refuses
+  ---
+  duration_ms: 0.307348
+  type: 'test'
+  ...
+# Subtest: a skipped or absent required job refuses (the legal check runs only on release branches)
+ok 6 - a skipped or absent required job refuses (the legal check runs only on release branches)
+  ---
+  duration_ms: 0.261899
+  type: 'test'
+  ...
+# Subtest: a malformed commit refuses
+ok 7 - a malformed commit refuses
+  ---
+  duration_ms: 0.275486
+  type: 'test'
+  ...
+# Subtest: readCi reads runs of the commit and jobs of the newest runs only; the token is sent, never echoed
+ok 8 - readCi reads runs of the commit and jobs of the newest runs only; the token is sent, never echoed
+  ---
+  duration_ms: 1.024956
+  type: 'test'
+  ...
+# Subtest: readCi refuses without a token, and a GitHub error names no token
+ok 9 - readCi refuses without a token, and a GitHub error names no token
+  ---
+  duration_ms: 0.981531
+  type: 'test'
+  ...
+# Subtest: every required workflow and job name exists in the workflow files
+ok 10 - every required workflow and job name exists in the workflow files
+  ---
+  duration_ms: 28.388752
+  type: 'test'
+  ...
+# Subtest: Actions minutes (coordinator \#225): the heavy suites run only on *-r, main, PRs and by hand; every job has a timeout
+ok 11 - Actions minutes (coordinator \#225): the heavy suites run only on *-r, main, PRs and by hand; every job has a timeout
+  ---
+  duration_ms: 1.122635
+  type: 'test'
+  ...
+# Secret history scanner tests passed: history found, redacted, parking excluded, reviewed baseline by blob, new hits fail.
+# Subtest: .b6-builds/platform-sweep-review-ef6d8c8a/source/scripts/security/test-secret-history.mjs
+ok 2 - .b6-builds/platform-sweep-review-ef6d8c8a/source/scripts/security/test-secret-history.mjs
+  ---
+  duration_ms: 4873.27719
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4890.355208

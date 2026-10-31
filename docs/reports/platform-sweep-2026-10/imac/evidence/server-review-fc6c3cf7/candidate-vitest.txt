@@ -1,0 +1,11 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-fc6c3cf7/source/backend-logic
+
+8:22:17 PM [vite] (ssr) warning: invalid import "../${file}". A file extension must be included in the static part of the import. For example: import(`./foo/${bar}.js`).
+  Plugin: vite:dynamic-import-vars
+  File: /Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-fc6c3cf7/source/backend-logic/tests/textScreeningGate.test.mjs
+
+ Test Files  6 passed (6)
+      Tests  164 passed (164)
+   Start at  20:22:17
+   Duration  7.49s (transform 10.86s, setup 0ms, import 9.86s, tests 3.48s, environment 1ms)

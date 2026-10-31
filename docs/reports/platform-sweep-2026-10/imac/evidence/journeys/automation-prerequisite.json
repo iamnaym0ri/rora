@@ -1,0 +1,46 @@
+{
+  "execution": "imac-mvsvinp9-rbenw",
+  "date": "2026-10-29",
+  "method": "native device screenshot via pymobiledevice3 developer dvt; read-only devicectl lockState",
+  "checkGo": {
+    "action": "ios-build",
+    "allowed": true,
+    "purpose": "existing WebDriverAgent test-without-building only"
+  },
+  "device": {
+    "model": "iPhone 11",
+    "devicePasscodeRequired": false,
+    "unlockedSinceBoot": true
+  },
+  "automation": {
+    "startedAt": "2026-10-29T02:02:02Z",
+    "runner": "existing WebDriverAgent",
+    "outcome": "Timed out while enabling automation mode",
+    "screenshotAt": "2026-10-29T02:04:11Z",
+    "visiblePrompt": "Enter iPhone Passcode for XCTest \u2014 Enable UI Automation",
+    "screenshotPrivatePath": ".b6-builds/platform-sweep-journeys/private/start.png",
+    "screenshotSha256": "e46d040e7e115a33530c67cfcbd468be4eb00b8011c578ef1249b29e18e210cb"
+  },
+  "phoneInputs": 0,
+  "socialActions": 0,
+  "freshPreservationComplete": false,
+  "installedBuildReverified": false,
+  "roraBuildOrInstall": false,
+  "credentialsRequestedOrEntered": false,
+  "testReportsClosed": false,
+  "ownerAction": "Complete the XCTest Enable UI Automation prompt on the iPhone, leave Rora idle at Main Feed, then admin retry imac imac-mvsvinp9-rbenw",
+  "limits": [
+    "Unlocked-since-boot does not establish UI Automation authorization.",
+    "No fresh account, draft, failed-action, pending-work or installed-build proof obtained.",
+    "Prior preservation remains historical; no phone interaction or app storage changes made by this execution."
+  ],
+  "cleanup": {
+    "iphoneStopReturnedOk": true,
+    "runnerAlreadyExited": true,
+    "ownedUsbForwardsStopped": [
+      8100,
+      9100
+    ],
+    "exclusiveLockHolder": null
+  }
+}

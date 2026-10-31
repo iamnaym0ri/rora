@@ -1,0 +1,21 @@
+postgres (PostgreSQL) 18.4
+(node:93596) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[20:25:36.661] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+PASS migration 11 applies, and applies again (idempotent)
+PASS catalog: RLS on, no policy; service_role SELECT/INSERT/UPDATE/DELETE only; anon and authenticated have nothing
+FAIL D-066: the REAL store holds a request and reads it back through service_role
+     Expected values to be strictly equal:
+
+false !== true
+
+PASS receipt-first in real SQL: the same operation key returns the same held id (unique index), one row
+PASS anon and authenticated cannot read or write held text (42501)
+PASS CHECKs: no text once decided; held always has text; decided rows carry decision time and retention; bad shapes refused
+PASS account deletion cascades: deleting the person removes their held text and decision records
+PASS rollback refuses while any row exists, then drops the table when empty
+7 passed, 1 failed

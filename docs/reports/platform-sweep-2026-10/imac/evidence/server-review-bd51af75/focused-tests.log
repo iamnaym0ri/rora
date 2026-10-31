@@ -1,0 +1,635 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-bd51af75/source/backend-logic
+
+2:25:49 PM [vite] (ssr) warning: invalid import "../${file}". A file extension must be included in the static part of the import. For example: import(`./foo/${bar}.js`).
+  Plugin: vite:dynamic-import-vars
+  File: /Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-bd51af75/source/backend-logic/tests/textScreeningGate.test.mjs
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > registered HTTP route stages original filename privately; status is safe and reconstructs a lost response 70ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > authority failure before multipart decoding: actor none state {} 6ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > authority failure before multipart decoding: actor 70001 state {"member":false} 5ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > authority failure before multipart decoding: actor 70001 state {"blocked":true} 6ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > authority failure before multipart decoding: actor 70001 state {"hidden":true} 5ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > authority failure before multipart decoding: actor 70001 state {"accountError":true} 4ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > authority failure before multipart decoding: actor 70001 state {"blockError":true} 6ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > authority failure before multipart decoding: actor 70001 state {"memberError":true} 7ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > authority failure before multipart decoding: actor 70001 state {"failReceipt":true} 9ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > existing rate boundary refuses before storage 10ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > permission is checked again after the multipart body; revoked membership never reaches storage 7ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > only one file may be staged in a request, and a text-only upload is refused 11ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > rejects malformed identity /messages/threads/12001/uploads/3da65e8a-5b21-4cb3-8449-1dd68edb3b6d/5 5ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > rejects malformed identity /messages/threads/12001/uploads/3da65e8a-5b21-4cb3-8449-1dd68edb3b6d/-1 5ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > rejects malformed identity /messages/threads/12001/uploads/3da65e8a-5b21-4cb3-8449-1dd68edb3b6d/00 7ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > rejects malformed identity /messages/threads/12001/uploads/not-a-uuid/0 6ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > rejects malformed identity /messages/threads/unbound-target/uploads/3da65e8a-5b21-4cb3-8449-1dd68edb3b6d/0 6ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > cancellation and committed operations cannot start more file uploads 25ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > rejects invalid source descriptor {"size":50000001} before writes 7ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > rejects invalid source descriptor {"size":0} before writes 5ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > rejects invalid source descriptor {"sha256":"bad"} before writes 5ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > rejects invalid source descriptor {"name":"../path.mp4"} before writes 6ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > rejects invalid source descriptor {"name":"a\n.mp4"} before writes 5ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > rejects invalid source descriptor {"name":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"} before writes 5ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > rejects invalid source descriptor {"type":"application/pdf"} before writes 5ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > rejects invalid source descriptor {"url":"https://untrusted.test/object"} before writes 5ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > source digest, actual byte count and MIME must agree before processing/storage 26ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > missing media hold schema refuses before any storage write 5ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > a retry reuses the stored object; changed name or bytes cannot allocate a second stage for the same slot 20ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > reserved stage after uncertain storage completion remains pending until exact upload retry 28ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > absent or unreadable stage never pretends to be stored; stage reads never perform recovery writes 8ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > source mismatch, expired and cleanup stages are distinguished from absent stages 17ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > three stored files resolve in selected order to authorized objects and original names without uploads 17ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > B5: five stored files resolve in the chosen order; the sixth slot is refused 39ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > staged descriptors cannot escape account, target, operation or slot; forged URLs are rejected 11ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > count/duplicate/size caps reject before registry access; schema preserves validated JSON commit descriptors 4ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > dedicated commit route requires staged data and preserves it; legacy schema remains separate 20ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > published or corrupted metadata is not another send entitlement 12ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > normalized image digest, bytes and animation class survive status/commit without rereading full images 320ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > the existing durable operation hash binds exact staged descriptors, thread, text and order across retries 11ms
+ ✓ tests/mainBatch4MainMessageAttachments.test.mjs > owner Q10: a mislabeled image is a typed 400 invalid_media_bytes (content_inspection), never a retry 324ms
+ ✓ tests/mainBatch4StagedLookIntoMessage.test.mjs > registered authenticated route seals one canonical message and returns a receipt, without delivery claims 79ms
+ ✓ tests/mainBatch4StagedLookIntoMessage.test.mjs > lost commit response is unknown; safe status resolves it without any new stage or commit 16ms
+ ✓ tests/mainBatch4StagedLookIntoMessage.test.mjs > replay resolves receipt before expired files/provider/permissions work and preserves operation result 14ms
+ ✓ tests/mainBatch4StagedLookIntoMessage.test.mjs > changed text conflicts without touching committed files 18ms
+ ✓ tests/mainBatch4StagedLookIntoMessage.test.mjs > changed name conflicts without touching committed files 31ms
+ ✓ tests/mainBatch4StagedLookIntoMessage.test.mjs > changed sha256 conflicts without touching committed files 13ms
+ ✓ tests/mainBatch4StagedLookIntoMessage.test.mjs > changed size conflicts without touching committed files 11ms
+ ✓ tests/mainBatch4StagedLookIntoMessage.test.mjs > original verifier key still resolves after rotation 14ms
+ ✓ tests/mainBatch4StagedLookIntoMessage.test.mjs > 30-day tombstone is expired, never absent or sendable 9ms
+ ✓ tests/mainBatch4StagedLookIntoMessage.test.mjs > missing receipt schema fails closed, whereas actual absence is read-only and not cancellation 14ms
+ ✓ tests/mainBatch4StagedLookIntoMessage.test.mjs > current access denial preserves the uncertain operation rather than claiming absence 9ms
+ ✓ tests/mainBatch4StagedLookIntoMessage.test.mjs > late SQL authority rejection is definitive rollback, transport failure remains uncertain 10ms
+ ✓ tests/mainBatch4StagedLookIntoMessage.test.mjs > invalid contract cannot inspect stages or commit (0) 5ms
+ ✓ tests/mainBatch4StagedLookIntoMessage.test.mjs > invalid contract cannot inspect stages or commit (1) 4ms
+ ✓ tests/mainBatch4StagedLookIntoMessage.test.mjs > invalid contract cannot inspect stages or commit (2) 5ms
+ ✓ tests/mainBatch4StagedLookIntoMessage.test.mjs > invalid contract cannot inspect stages or commit (3) 4ms
+ ✓ tests/mainBatch4StagedLookIntoMessage.test.mjs > three selected files share one operation and one canonical held message 6ms
+ ✓ tests/mainBatch4StagedLookIntoMessage.test.mjs > B5 C5-11.6: five selected files keep their chosen order in one canonical held message 10ms
+ ✓ tests/mainBatch4StagedLookIntoMessage.test.mjs > optional provider GIF remains privately staged and committed once alongside selected file 17ms
+ ✓ tests/mainBatch4StagedLookIntoMessage.test.mjs > native retention uses bounded compacting RPC under the existing scheduler pass 4ms
+[14:25:54.731] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[14:25:56.105] WARN: Google OAuth not configured - missing GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET
+    service: "rora-backend"
+[14:25:56.105] WARN: Discord OAuth not configured - missing DISCORD_CLIENT_ID / DISCORD_CLIENT_SECRET
+    service: "rora-backend"
+[14:25:56.105] WARN: Apple OAuth not configured - missing APPLE_CLIENT_ID / APPLE_TEAM_ID / APPLE_KEY_ID / APPLE_PRIVATE_KEY (or APPLE_PRIVATE_KEY_PATH) / APPLE_CALLBACK_URL
+    service: "rora-backend"
+[14:25:56.105] WARN: Google OAuth not configured - missing GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET
+    service: "rora-backend"
+[14:25:56.105] WARN: Discord OAuth not configured - missing DISCORD_CLIENT_ID / DISCORD_CLIENT_SECRET
+    service: "rora-backend"
+[14:25:56.105] WARN: Apple OAuth not configured - missing APPLE_CLIENT_ID / APPLE_TEAM_ID / APPLE_KEY_ID / APPLE_PRIVATE_KEY (or APPLE_PRIVATE_KEY_PATH) / APPLE_CALLBACK_URL
+    service: "rora-backend"
+[14:25:56.712] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "main_dm"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+ ✓ tests/textScreeningReplay.test.mjs > 011-A: the forward screens the source message's text before any write > a canary source is refused 422 with the decided contract; no DM thread, staging or message 9ms
+ ✓ tests/textScreeningReplay.test.mjs > 011-A: the forward screens the source message's text before any write > an ordinary source passes the screen and proceeds to the destination 1ms
+ ✓ tests/textScreeningReplay.test.mjs > 011-B: reliable routes resolve an existing receipt before screening > main post /messages/send 8ms
+ ✓ tests/textScreeningReplay.test.mjs > 011-B: reliable routes resolve an existing receipt before screening > main post /messages/send-staged 2ms
+ ✓ tests/textScreeningReplay.test.mjs > 011-B: reliable routes resolve an existing receipt before screening > main post /content/:postId/interaction 1ms
+ ✓ tests/textScreeningReplay.test.mjs > 011-B: reliable routes resolve an existing receipt before screening > main post /feed/posts/:postId/interaction 1ms
+ ✓ tests/textScreeningReplay.test.mjs > 011-B: reliable routes resolve an existing receipt before screening > main patch /posts/:postId/interactions/:commentId 1ms
+ ✓ tests/textScreeningReplay.test.mjs > 011-B: reliable routes resolve an existing receipt before screening > main post /verses/:verseId/comments 1ms
+ ✓ tests/textScreeningReplay.test.mjs > 011-B: reliable routes resolve an existing receipt before screening > main patch /profile/verses/:verseId/comments/:commentId 1ms
+ ✓ tests/textScreeningReplay.test.mjs > 011-B: reliable routes resolve an existing receipt before screening > reader post /:id/reader/works/:workId/discussion 1ms
+ ✓ tests/textScreeningReplay.test.mjs > 011-B: reliable routes resolve an existing receipt before screening > showcase post /:id/showcase/works/:workId/discussion 1ms
+ ✓ tests/textScreeningReplay.test.mjs > 011-B: reliable routes resolve an existing receipt before screening > main post /messages/look-into/operations/:operationId/send 1ms
+ ✓ tests/textScreeningReplay.test.mjs > 011-B: reliable routes resolve an existing receipt before screening > hub post null 1ms
+ ✓ tests/textScreeningReplay.test.mjs > 011-B: reliable routes resolve an existing receipt before screening > a receipt from another user, kind or Verse is not this operation's: the new write is screened 1ms
+ ✓ tests/textScreeningReplay.test.mjs > 011-B: reliable routes resolve an existing receipt before screening > probes read nothing without a well-formed operation id 0ms
+[14:25:56.715] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "main_dm"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[14:25:56.719] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "main_dm"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[14:25:56.726] ERROR: Operation receipt unreadable; write refused (fail closed)
+    service: "rora-backend"
+    surface: "main_dm"
+    context: "textScreeningGate.receipt"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at exists (textScreeningGate.js:107:34)"
+      ]
+    }
+[14:25:56.727] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "main_dm"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[14:25:56.728] ERROR: Operation receipt unreadable; write refused (fail closed)
+    service: "rora-backend"
+    surface: "main_dm"
+    context: "textScreeningGate.receipt"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at exists (textScreeningGate.js:107:34)"
+      ]
+    }
+[14:25:56.729] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "main_comment"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[14:25:56.729] ERROR: Operation receipt unreadable; write refused (fail closed)
+    service: "rora-backend"
+    surface: "main_comment"
+    context: "textScreeningGate.receipt"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at exists (textScreeningGate.js:107:34)"
+      ]
+    }
+[14:25:56.730] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "main_comment"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[14:25:56.730] ERROR: Operation receipt unreadable; write refused (fail closed)
+    service: "rora-backend"
+    surface: "main_comment"
+    context: "textScreeningGate.receipt"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at exists (textScreeningGate.js:107:34)"
+      ]
+    }
+[14:25:56.731] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "main_comment"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[14:25:56.731] ERROR: Operation receipt unreadable; write refused (fail closed)
+    service: "rora-backend"
+    surface: "main_comment"
+    context: "textScreeningGate.receipt"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at exists (textScreeningGate.js:107:34)"
+      ]
+    }
+[14:25:56.732] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_card_comment"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[14:25:56.732] ERROR: Operation receipt unreadable; write refused (fail closed)
+    service: "rora-backend"
+    surface: "verse_card_comment"
+    context: "textScreeningGate.receipt"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at exists (textScreeningGate.js:107:34)"
+      ]
+    }
+[14:25:56.733] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_card_comment"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[14:25:56.733] ERROR: Operation receipt unreadable; write refused (fail closed)
+    service: "rora-backend"
+    surface: "verse_card_comment"
+    context: "textScreeningGate.receipt"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at exists (textScreeningGate.js:107:34)"
+      ]
+    }
+[14:25:56.734] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "reader_comment"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[14:25:56.734] ERROR: Operation receipt unreadable; write refused (fail closed)
+    service: "rora-backend"
+    surface: "reader_comment"
+    context: "textScreeningGate.receipt"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at exists (textScreeningGate.js:107:34)"
+      ]
+    }
+[14:25:56.734] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "showcase_comment"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[14:25:56.735] ERROR: Operation receipt unreadable; write refused (fail closed)
+    service: "rora-backend"
+    surface: "showcase_comment"
+    context: "textScreeningGate.receipt"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at exists (textScreeningGate.js:107:34)"
+      ]
+    }
+[14:25:56.736] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_dm"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[14:25:56.736] ERROR: Operation receipt unreadable; write refused (fail closed)
+    service: "rora-backend"
+    surface: "verse_dm"
+    context: "textScreeningGate.receipt"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at exists (textScreeningGate.js:107:34)"
+      ]
+    }
+[14:25:56.736] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_chat"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[14:25:56.737] ERROR: Operation receipt unreadable; write refused (fail closed)
+    service: "rora-backend"
+    surface: "verse_chat"
+    context: "textScreeningGate.receipt"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at exists (textScreeningGate.js:107:34)"
+      ]
+    }
+[14:25:56.737] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "main_dm"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[14:25:56.737] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_chat"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[14:25:57.247] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[14:25:57.624] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+ ✓ tests/publicationHoldRecovery.test.mjs > observe is refused in production > production enforces even when observe is requested; observe works only outside production 2ms
+ ✓ tests/publicationHoldRecovery.test.mjs > missing review jobs are re-created for gate-held subjects > only held subjects WITHOUT a job are rebuilt and queued; the query is the gate's media hold 3ms
+ ✓ tests/publicationHoldRecovery.test.mjs > missing review jobs are re-created for gate-held subjects > a subject gone since is skipped; a failed re-queue is reported (the job run fails), the others still go 2ms
+ ✓ tests/publicationHoldRecovery.test.mjs > missing review jobs are re-created for gate-held subjects > bounded paging; an unreadable state table fails the run 1ms
+ ✓ tests/publicationHoldRecovery.test.mjs > missing review jobs are re-created for gate-held subjects > the essential moderation_media job re-creates before it wakes the worker 1ms
+[14:25:57.657] ERROR: RORA_PUBLICATION_GATE=observe is refused in production; the publication gate enforces
+    service: "rora-backend"
+    context: "publicationGate.mode"
+[14:25:58.153] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+ ✓ tests/textScreeningGate.test.mjs > matching > whole words only in space-written languages, including accents and Korean 15ms
+ ✓ tests/textScreeningGate.test.mjs > matching > Japanese and Chinese match the whole term as written, with no word boundaries 1ms
+ ✓ tests/textScreeningGate.test.mjs > matching > NFKC, case and zero-width characters cannot split or disguise a term 0ms
+ ✓ tests/textScreeningGate.test.mjs > matching > refuse beats hold; matches report term ids, never the text 4ms
+ ✓ tests/textScreeningGate.test.mjs > matching > a malformed term list throws (the gate then fails closed) 2ms
+ ✓ tests/textScreeningGate.test.mjs > matching > the shipped operator file loads and refuses the canary 4ms
+ ✓ tests/textScreeningGate.test.mjs > the gate > refuses before the handler with the stable contract, and logs no text 1ms
+ ✓ tests/textScreeningGate.test.mjs > the gate > passes ordinary text and requests without text (media-only, empty edits) to the handler 0ms
+ ✓ tests/textScreeningGate.test.mjs > the gate > fails closed: an unusable term list refuses the write with 503 1ms
+ ✓ tests/textScreeningGate.test.mjs > the gate > bios screen the name, the bio and each link's label and URL 1ms
+ ✓ tests/textScreeningGate.test.mjs > the gate > the client fixtures are exactly what the gate sends 1ms
+ ✓ tests/textScreeningGate.test.mjs > 011-B: a retry of an operation that already has a receipt is answered by the handler, never refused > existing receipt: the handler answers (committed, conflict or expired), even for refused text 0ms
+ ✓ tests/textScreeningGate.test.mjs > 011-B: a retry of an operation that already has a receipt is answered by the handler, never refused > no receipt: a new write is screened and refused 0ms
+ ✓ tests/textScreeningGate.test.mjs > 011-B: a retry of an operation that already has a receipt is answered by the handler, never refused > unreadable receipt: fail closed with 503 and no write, also for ordinary text 0ms
+ ✓ tests/textScreeningGate.test.mjs > 011-B: a retry of an operation that already has a receipt is answered by the handler, never refused > a request without text never reads the receipt 0ms
+ ✓ tests/textScreeningGate.test.mjs > 011-C: a term without an id never puts its text in a log > the derived id is opaque and the refusal log carries no term text 3ms
+ ✓ tests/textScreeningGate.test.mjs > inventory: every person-to-person writing route carries the gate (the forward is screened in its service: textScreeningReplay.test.mjs) > roraArch/mainController.js post /messages/send 1ms
+ ✓ tests/textScreeningGate.test.mjs > inventory: every person-to-person writing route carries the gate (the forward is screened in its service: textScreeningReplay.test.mjs) > roraArch/mainController.js post /messages/send-staged 0ms
+ ✓ tests/textScreeningGate.test.mjs > inventory: every person-to-person writing route carries the gate (the forward is screened in its service: textScreeningReplay.test.mjs) > roraArch/mainController.js patch /messages/:messageId 0ms
+ ✓ tests/textScreeningGate.test.mjs > inventory: every person-to-person writing route carries the gate (the forward is screened in its service: textScreeningReplay.test.mjs) > roraArch/mainController.js post /messages/look-into/send 0ms
+ ✓ tests/textScreeningGate.test.mjs > inventory: every person-to-person writing route carries the gate (the forward is screened in its service: textScreeningReplay.test.mjs) > roraArch/mainController.js post /messages/verse-reply 0ms
+ ✓ tests/textScreeningGate.test.mjs > inventory: every person-to-person writing route carries the gate (the forward is screened in its service: textScreeningReplay.test.mjs) > roraArch/mainController.js post /content/:postId/interaction 0ms
+ ✓ tests/textScreeningGate.test.mjs > inventory: every person-to-person writing route carries the gate (the forward is screened in its service: textScreeningReplay.test.mjs) > roraArch/mainController.js post /posts/:postId/interaction 0ms
+ ✓ tests/textScreeningGate.test.mjs > inventory: every person-to-person writing route carries the gate (the forward is screened in its service: textScreeningReplay.test.mjs) > roraArch/mainController.js post /feed/posts/:postId/interaction 0ms
+ ✓ tests/textScreeningGate.test.mjs > inventory: every person-to-person writing route carries the gate (the forward is screened in its service: textScreeningReplay.test.mjs) > roraArch/mainController.js patch /content/:postId/interactions/:commentId 0ms
+ ✓ tests/textScreeningGate.test.mjs > inventory: every person-to-person writing route carries the gate (the forward is screened in its service: textScreeningReplay.test.mjs) > roraArch/mainController.js patch /posts/:postId/interactions/:commentId 0ms
+ ✓ tests/textScreeningGate.test.mjs > inventory: every person-to-person writing route carries the gate (the forward is screened in its service: textScreeningReplay.test.mjs) > roraArch/mainController.js patch /feed/posts/:postId/interactions/:commentId 0ms
+ ✓ tests/textScreeningGate.test.mjs > inventory: every person-to-person writing route carries the gate (the forward is screened in its service: textScreeningReplay.test.mjs) > roraArch/mainController.js post /profile/verses/:verseId/comments 0ms
+ ✓ tests/textScreeningGate.test.mjs > inventory: every person-to-person writing route carries the gate (the forward is screened in its service: textScreeningReplay.test.mjs) > roraArch/mainController.js patch /profile/verses/:verseId/comments/:commentId 0ms
+ ✓ tests/textScreeningGate.test.mjs > inventory: every person-to-person writing route carries the gate (the forward is screened in its service: textScreeningReplay.test.mjs) > roraArch/mainController.js post /verses/:verseId/comments 0ms
+ ✓ tests/textScreeningGate.test.mjs > inventory: every person-to-person writing route carries the gate (the forward is screened in its service: textScreeningReplay.test.mjs) > roraArch/mainController.js patch /verses/:verseId/comments/:commentId 0ms
+ ✓ tests/textScreeningGate.test.mjs > inventory: every person-to-person writing route carries the gate (the forward is screened in its service: textScreeningReplay.test.mjs) > roraArch/mainController.js post /updateProfile 0ms
+ ✓ tests/textScreeningGate.test.mjs > inventory: every person-to-person writing route carries the gate (the forward is screened in its service: textScreeningReplay.test.mjs) > roraArch/mainController.js post /messages/look-into/operations/:operationId/send 0ms
+ ✓ tests/textScreeningGate.test.mjs > inventory: every person-to-person writing route carries the gate (the forward is screened in its service: textScreeningReplay.test.mjs) > verseArch/verseController.js post /dm/message 0ms
+ ✓ tests/textScreeningGate.test.mjs > inventory: every person-to-person writing route carries the gate (the forward is screened in its service: textScreeningReplay.test.mjs) > verseArch/verseController.js patch /dm/messages/:messageId 0ms
+ ✓ tests/textScreeningGate.test.mjs > inventory: every person-to-person writing route carries the gate (the forward is screened in its service: textScreeningReplay.test.mjs) > verseArch/verseController.js post /chat/send 0ms
+ ✓ tests/textScreeningGate.test.mjs > inventory: every person-to-person writing route carries the gate (the forward is screened in its service: textScreeningReplay.test.mjs) > verseArch/verseController.js patch /chat/messages/:messageId 0ms
+ ✓ tests/textScreeningGate.test.mjs > inventory: every person-to-person writing route carries the gate (the forward is screened in its service: textScreeningReplay.test.mjs) > verseArch/verseController.js post /posts/:postId/comments 0ms
+ ✓ tests/textScreeningGate.test.mjs > inventory: every person-to-person writing route carries the gate (the forward is screened in its service: textScreeningReplay.test.mjs) > verseArch/verseController.js patch /posts/:postId/comments/:commentId 0ms
+ ✓ tests/textScreeningGate.test.mjs > inventory: every person-to-person writing route carries the gate (the forward is screened in its service: textScreeningReplay.test.mjs) > verseArch/recipes/readerRoutes.js post /:id/reader/works/:workId/discussion 0ms
+ ✓ tests/textScreeningGate.test.mjs > inventory: every person-to-person writing route carries the gate (the forward is screened in its service: textScreeningReplay.test.mjs) > verseArch/recipes/readerRoutes.js patch /:id/reader/works/:workId/discussion/:commentId 0ms
+ ✓ tests/textScreeningGate.test.mjs > inventory: every person-to-person writing route carries the gate (the forward is screened in its service: textScreeningReplay.test.mjs) > verseArch/recipes/readerRoutes.js patch /:id/reader/profiles/me 0ms
+ ✓ tests/textScreeningGate.test.mjs > inventory: every person-to-person writing route carries the gate (the forward is screened in its service: textScreeningReplay.test.mjs) > verseArch/recipes/showcaseRoutes.js post /:id/showcase/works/:workId/discussion 0ms
+ ✓ tests/textScreeningGate.test.mjs > inventory: every person-to-person writing route carries the gate (the forward is screened in its service: textScreeningReplay.test.mjs) > verseArch/recipes/showcaseRoutes.js patch /:id/showcase/works/:workId/discussion/:commentId 0ms
+ ✓ tests/textScreeningGate.test.mjs > inventory: every person-to-person writing route carries the gate (the forward is screened in its service: textScreeningReplay.test.mjs) > the Channel Hub reliable send carries the gate on its body 0ms
+ ✓ tests/takedownRequests.test.mjs > public notice > files without an account: 201 receipt with a reference and the 48-hour deadline; the alert carries no requester data 43ms
+ ✓ tests/takedownRequests.test.mjs > public notice > an identical resend returns the same receipt (200 replayed); the same id with a different notice is 409 13ms
+ ✓ tests/takedownRequests.test.mjs > public notice > an ambiguous submit is resolved by lookup: 404 means not received (resend the same notice), 200 is the receipt 11ms
+ ✓ tests/takedownRequests.test.mjs > public notice > status by reference shows status and dates only 12ms
+[14:25:58.798] ERROR: TAKE IT DOWN alert failed; the notice is recorded and listed in the portal
+    service: "rora-backend"
+    reference: "TD-46Z4TNNHJ2"
+    context: "takedownRequest.alert"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at <anonymous> (takedownRequests.test.mjs:58:77)",
+        "at Mock (index.js:332:34)",
+        "at alertTakedownReceived (takedownRequestService.js:61:24)",
+        "at Module.submitTakedownRequest (takedownRequestService.js:87:13)",
+        "at <anonymous> (mainController.js:1495:20)"
+      ]
+    }
+ ✓ tests/minorSignalsContracts.test.mjs > 031: store age signal > 'adult birthday, store 16-17: minor mo…' 6ms
+ ✓ tests/minorSignalsContracts.test.mjs > 031: store age signal > 'store under 16: refused' 1ms
+ ✓ tests/minorSignalsContracts.test.mjs > 031: store age signal > 'minor birthday, store 18+: still mino…' 0ms
+ ✓ tests/minorSignalsContracts.test.mjs > 031: store age signal > 'declined never becomes adult: the bir…' 0ms
+ ✓ tests/minorSignalsContracts.test.mjs > 031: store age signal > 'unavailable and no birthday: unknown,…' 0ms
+ ✓ tests/minorSignalsContracts.test.mjs > 031: store age signal > 'consent revoked: restricted' 2ms
+ ✓ tests/minorSignalsContracts.test.mjs > 031: store age signal > the schema refuses mismatched platforms, bounds on a non-shared signal, inverted bounds and extra fields 2ms
+ ✓ tests/minorSignalsContracts.test.mjs > 031: store age signal > no non-shared status can ever produce a band, so none can make an account adult 0ms
+ ✓ tests/minorSignalsContracts.test.mjs > 031: store age signal > a birthday under the minimum is under_16 whatever the store says 1ms
+ ✓ tests/minorSignalsContracts.test.mjs > 903: minor push quiet hours > '01:30 Los Angeles, Tuesday: overnight' 26ms
+ ✓ tests/minorSignalsContracts.test.mjs > 903: minor push quiet hours > '10:00 Los Angeles, Tuesday in October…' 1ms
+ ✓ tests/minorSignalsContracts.test.mjs > 903: minor push quiet hours > '10:00 Los Angeles, Saturday: allowed' 0ms
+ ✓ tests/minorSignalsContracts.test.mjs > 903: minor push quiet hours > '10:00 Los Angeles, Tuesday in July: a…' 1ms
+ ✓ tests/minorSignalsContracts.test.mjs > 903: minor push quiet hours > '16:00 Tokyo, Wednesday: allowed' 1ms
+ ✓ tests/minorSignalsContracts.test.mjs > 903: minor push quiet hours > 'no time zone: suppressed' 0ms
+ ✓ tests/minorSignalsContracts.test.mjs > 903: minor push quiet hours > 'invalid time zone: suppressed' 0ms
+ ✓ tests/minorSignalsContracts.test.mjs > 903: minor push quiet hours > the windows' boundaries: 05:59 quiet, 06:00 allowed, 14:59 quiet, 15:00 allowed (Los Angeles, a Tuesday in October) 2ms
+ ✓ tests/minorSignalsContracts.test.mjs > 903: minor push quiet hours > the published windows are the policy object's 0ms
+ ✓ tests/takedownRequests.test.mjs > public notice > schema bounds: honeypot, good-faith, statement version, locations 1-20, email, extra fields 38ms
+ ✓ tests/takedownRequests.test.mjs > public notice > a failed alert never loses the notice; the rate limit answers 429 before anything is stored 18ms
+ ✓ tests/takedownRequests.test.mjs > public notice > the client fixtures equal the real responses (stable fields) 11ms
+ ✓ tests/takedownRequests.test.mjs > portal > the allowlist admits the three takedown shapes only 2ms
+ ✓ tests/takedownRequests.test.mjs > portal > a moderator is refused; an admin sees open notices by deadline with the clock 12ms
+ ✓ tests/takedownRequests.test.mjs > portal > the detail read is audited before it is returned; decisions are audited before the change and need a note to close 18ms
+ ✓ tests/takedownRequests.test.mjs > 012-A: the portal clock is computed from the fixed deadline, not a snapshot > remaining time advances with the current time, turns OVERDUE, and is absent once closed 12ms
+[14:25:58.953] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[14:25:59.882] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[14:25:59.884] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[14:25:59.885] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[14:25:59.886] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[14:25:59.886] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[14:25:59.887] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[14:25:59.887] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[14:25:59.887] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[14:25:59.888] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[14:25:59.897] ERROR: Moderation hook failed; identity text refused (fail closed)
+    service: "rora-backend"
+    context: "moderationHooks.moderateVerseIdentityField"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at Proxy.<anonymous> (textScreeningProfiles.test.mjs:22:30)",
+        "at Proxy.Mock (index.js:332:34)",
+        "at runWriteModeration (moderationHooks.js:51:38)",
+        "at moderateVerseIdentityField (moderationHooks.js:369:26)",
+        "at <anonymous> (textScreeningProfiles.test.mjs:77:26)",
+        "at <anonymous> (chunk-artifact.js:302:11)",
+        "at <anonymous> (chunk-artifact.js:1903:26)",
+        "at <anonymous> (chunk-artifact.js:2326:20)",
+        "at runWithCancel (chunk-artifact.js:2323:10)"
+      ]
+    }
+ ✓ tests/textScreeningProfiles.test.mjs > the Verse persona bio is screened before the settings write > patch /settings: gate before the runtime context and the handler; canary refused, ordinary text passes 8ms
+ ✓ tests/textScreeningProfiles.test.mjs > the Verse persona bio is screened before the settings write > put /settings: gate before the runtime context and the handler; canary refused, ordinary text passes 1ms
+ ✓ tests/textScreeningProfiles.test.mjs > the Verse persona bio is screened before the settings write > post /settings/path: gate before the runtime context and the handler; canary refused, ordinary text passes 1ms
+ ✓ tests/textScreeningProfiles.test.mjs > the Verse persona bio is screened before the settings write > the path route screens profile paths only 1ms
+ ✓ tests/textScreeningProfiles.test.mjs > the Verse identity hook fails closed > an engine error refuses (blocked + unavailable) instead of passing the text 12ms
+ ✓ tests/textScreeningProfiles.test.mjs > the Verse identity hook fails closed > empty text still passes without calling the engine 0ms
+
+ Test Files  8 passed (8)
+      Tests  161 passed (161)
+   Start at  14:25:48
+   Duration  11.03s (transform 19.69s, setup 0ms, import 26.86s, tests 1.76s, environment 1ms)
