@@ -289,7 +289,7 @@ export function createChannelHubAttachmentService({
         throw mapError(error);
       }
       try {
-        const target = await model.getAccessTarget({ messageId, attachmentId });
+        const target = await model.getAccessTarget({ messageId, attachmentId, viewerUserId: actorId });
         if (!target || target.verseId !== verseId) {
           throw new ChannelHubAttachmentError("CHANNEL_HUB_ATTACHMENT_NOT_FOUND", 404, "Attachment unavailable");
         }
@@ -303,7 +303,12 @@ export function createChannelHubAttachmentService({
         });
         const filtered = await moderationFilter([target.message], actorId);
         const visibility = filtered[0]?._moderation?.viewerVisibility;
-        if (!filtered[0] || !new Set(["full", "full_audit", "own_content"]).has(visibility)) {
+        // PS-SWEEP 19 (CS-6 G1, contract cs6-send-2026-10-31.2): the sender opens their own attachment while
+        // its media check is open, as for any of their own media. Only when the database said so for THIS
+        // viewer (owner_held is returned to the sender alone) and the filter shows the sender's own held view.
+        const ownHeld = target.ownerHeld === true && visibility === "under_review_notice"
+          && target.message.user_id != null && Number(target.message.user_id) === actorId;
+        if (!filtered[0] || !(new Set(["full", "full_audit", "own_content"]).has(visibility) || ownHeld)) {
           throw new ChannelHubAttachmentError("CHANNEL_HUB_ATTACHMENT_NOT_FOUND", 404, "Attachment unavailable");
         }
 

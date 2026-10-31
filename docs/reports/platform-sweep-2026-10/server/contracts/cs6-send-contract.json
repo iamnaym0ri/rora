@@ -1,9 +1,9 @@
 {
   "contract": "cs6-send",
-  "version": "cs6-send-2026-10-31.1",
+  "version": "cs6-send-2026-10-31.2",
   "register": "PS-SAFE-API-912 (CS-6 item 2, optimistic sending). Answers android CS6-PRESEND-1 (#1479, 5a4006b9).",
   "decision": "Owner, 31 Oct 2026 (coordinator note on #1479): CS-6 item 1 (scan while composing) is DEFERRED until after release 2: no pre-send API. For release 2, item 2 as follows: no visible scan state anywhere; the sender's media behaves like text; the recipient sees nothing until every check passes, then the message appears at its send-time position; a delivered marker never differs for held media; a block removes the sender's copy like a moderation removal; a scanner error is retried automatically, fails closed, then shows \"Couldn't be sent\"; posts: the author sees it at once, others once it clears.",
-  "status": "Contract shape FIXED. Rules marked exists hold on today's server source (anchors given). G1 and G2 are server work still to build; their wire is fixed here so the clients can build against it now.",
+  "status": "Contract shape FIXED (wire unchanged since .1). Rules marked exists hold on today's server source (anchors given). G1 is BUILT on server source (.2: migration 19, ships with release 2). G2 is still to build; its wire is fixed here so the clients can build against it now.",
   "supersedes": "docs/media-safety/CLIENT-CONTRACT-C6.md §2 (the sender state model: 'Checking media…', 'Awaiting review', 'Not delivered'). C6 §1 (send/status/cancel wire, typed errors, reliable recovery) is unchanged.",
   "deferred": {
     "CS6-PRESEND-1": "Not built (owner). Selection keeps today's behaviour: Main DM and native DM stage at Send; Channel Hub keeps its existing selection-time staging. No new route, field or selection-time scan. stored/verified stage receipts still mean storage only, never a scan verdict."
@@ -46,8 +46,9 @@
     ],
     "media": {
       "rule": "The sender (or author) opens their own media while it is being checked, as for any of their own media.",
-      "status": "to build (G1): today an open admission hides the subject (moderation state soft_hidden / pending_review) and the byte authority (authorize_owned_media_v4) refuses every viewer, the owner included.",
-      "untilG1": "an owner's held attachment answers 404 to its owner too: render it as an image or video that is still loading (from the client's local copy while it has one), never as 'unavailable' or 'under review'."
+      "status": "built on source (G1, migration 19; live with release 2). The owner's own media opens while the check is open: authorize_owned_media_v4 (posts, Main DM, Verse DM, Verse chat and channel branches) and the Channel Hub byte route (get_channel_hub_attachment_access_target_v2) serve the object's owner, PRIVATE (never publicly cacheable), when the subject's only hiding reason is the open check: messages while admission.state is checking or awaiting_review (a person's hold included); posts during the publication gate's machine hold. Everyone else is unchanged. Never for a refused, removed or child-safety-restricted subject, or one another writer changed (for example a text decision).",
+      "untilG1": "until release 2 is live (G1 on source only): an owner's held attachment answers 404 to its owner too: render it as an image or video that is still loading (from the client's local copy while it has one), never as 'unavailable' or 'under review'. Keep this rendering after release 2 for a 404 on own media whose state is checking or awaiting_review (it then means only that the object is not ready).",
+      "limits": "A post held for a person (quarantined by the worker or a moderator) keeps today's author view: the under-review notice, media not served. Until release 2 is live, production still answers 404 to the owner."
     }
   },
   "recipient": {
@@ -73,7 +74,7 @@
   },
   "posts": {
     "rule": "The author sees the post at once; everyone else once it clears.",
-    "status": "exists for visibility (the read filter shows the author's held post; others get nothing); the author's media access is G1."
+    "status": "exists for visibility (the read filter shows the author's held post; others get nothing); the author's media access during the gate's machine hold is G1 (built on source, release 2)."
   },
   "codes": {
     "admissionStates (owner view)": [
@@ -180,10 +181,13 @@
   "forAndroid": [
     "Do not build selection-time scanning (deferred). Keep the existing optimistic send and reliable recovery.",
     "Replace the C6 §2 sender labels: checking and awaiting_review render as a normal sent message (no label, media opens); refused / removed_notice render as the ordinary moderation removal; the L1 definite 400 renders as a removal with generic wording; admission.state 'failed' renders as \"Couldn't be sent\" with Retry (new operation, then delete the failed copy) and Remove.",
-    "Until G1: an own held attachment that answers 404 renders as still loading (local copy first), never 'unavailable' or 'review'.",
+    "Until release 2 is live (G1 is on source): an own held attachment that answers 404 renders as still loading (local copy first), never 'unavailable' or 'review'. No new field: G1 changes only the byte route's answer.",
     "Recipient side: no change (held items are never returned); keep nextSince verbatim and createdAt ordering in history. Markers: compute as for text."
   ],
   "forImac": [
-    "The same rendering on the iPhone (shared client; native views that show admission state follow it). Review G1 and G2 when they land."
-  ]
+    "The same rendering on the iPhone (shared client; native views that show admission state follow it). Review G1 in the next server-source (migration 19, the Channel Hub v2 byte target), and G2 when it lands."
+  ],
+  "changes": {
+    "cs6-send-2026-10-31.2": "G1 built on source (PLATFORM_SWEEP 19 + the Channel Hub v2 byte target); no wire change: the owner's bytes route answers 200 instead of 404 while the check is open. Clients keep the untilG1 rendering until release 2 is live, because the 404 is what production answers until then."
+  }
 }

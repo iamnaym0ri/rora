@@ -204,7 +204,7 @@
     "backend-logic/tests/verseHubRepairs.pgproof.mjs": "f62f461be4fae9d5b3344d30ad0e2564739fa1d3c51abe37e797fa21690ea565",
     "backend-logic/verseArch/aestheticNaming/aestheticNamingService.js": "0e0aff7d1729690a69393f3fbd282197f4cc08d00be91a38ef3a8093ee53a62e",
     "backend-logic/verseArch/channelHub/attachments/attachmentHandler.js": "ea30c908588171e916333ace9f53d16532c8e7b3ce7116d218e3e3ee394b61e5",
-    "backend-logic/verseArch/channelHub/attachments/attachmentService.js": "5bc7f1eb34460951ff173920690e21c5e543d09115093b0d5b88c46dfe367fd0",
+    "backend-logic/verseArch/channelHub/attachments/attachmentService.js": "578a78c46255ec37a9a07ea05af931e8dc01ce63274f5edbe27c55831e7610ab",
     "backend-logic/verseArch/channelHub/attachments/privateAttachmentStorage.js": "52c0d5503df82658def65e1aec83e9a4fee62a4b41c495dbaba7aff7588a416d",
     "backend-logic/verseArch/contracts/versePreviewAccess.js": "0db6fa01e18a72dd8851604def4617230a073d468898efb929f9897d1cdd18e4",
     "backend-logic/verseArch/contracts/verseSettingsDeclaration.js": "e7eaad39ba0b8d433b277a89fbe4f4b9b24d84b2c46fac4c3086707fe74c9056",

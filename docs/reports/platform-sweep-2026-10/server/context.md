@@ -5,12 +5,22 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Last review (this handoff):** `server-review-ios` (exec `server-mvvrg1yz-go9e0`) on iMac ios-source `2f5ea072` (#1438), delta from my pass `6e4f6c57`: **REVIEW-PASS**. Report `ios-review-2f5ea072.md`.
+- **Current task (this handoff):** `server-fix-continue` (exec `server-mvw12ckr-s43ed`): **CS-6 G1 built** (`phase3-round3.md` §14), published as server-work.
+  - Migration 19 `owner_held_media` (sha `ce99cdb3…`, rollback `097b72ae…`): the helper `media_owner_held_view_v1`, 5 guarded in-place patches of `authorize_owned_media_v4` (live md5 `d341e136…` → patched `1592aaed…`), and `get_channel_hub_attachment_access_target_v2` (owner_held). The Channel Hub model calls v2 with a v1 fallback; the service accepts the sender's own held view only with owner_held.
+  - Tests: `cs6OwnerHeldMedia.pgproof` 10/10 (live functions; G1 is the negative control); `cs6OwnerHeldChannelHub` 8/8 (base: 4 fail); whole vitest 3663/3663. Contract `cs6-send-2026-10-31.2` (wire unchanged). Binding `attachmentService.js` → `578a78c4…`.
+  - **NEXT: G2**, then the `child_grooming` reason (#256), then the ONE CS server-source. G2 facts already read (31 Oct, `evidence/catalog/cs6-g1g2-prereq-results.json`; defs extractable to /tmp):
+    - `media_admissions_state_check` lacks `failed` (states: checking, awaiting_review, refused, released, cancelled, superseded). Adding it = a constraint change on an existing table (pre-approved; NOT VALID then VALIDATE; 38 rows).
+    - Two writers end in a hold today. `media_safety_fail_job_v1` (md5 `9d26afac…`, job-level failures; exhausted: admission `awaiting_review` + `screening_unavailable`, the subject state untouched). `media_safety_apply_automated_decision_v1` (md5 `854d1d1b…` = repo 08 text; `hold_review` sets the subject `quarantined`). The worker's `decide_subject` (embed-worker/media_assessment.py) folds `exhausted_failure` into `hold`: add a distinct signal (e.g. action `fail` only when the hold set equals the exhausted set and nothing refuses), and keep an old worker's behaviour unchanged.
+    - State lists to extend with `failed` (never delivered, no bytes, no push): `media_safety_release_guard_v1` (md5 `d8e5fb24…`), Channel Hub access target v1 + v2, `media_safety_held_target_v1` and the 04 functions at 04:603/04:664; check `media_safety_release_v1` and `media_safety_human_decision_v1` refuse a failed admission (no human queue entry).
+    - The owner view: `shared/mediaAdmission.js` `ownerAdmissionView` maps `failed` (the `cs6SendContract` test pins `failed` as not produced: flip it). Posts keep the human hold.
+    - The subject state for a failed message: decide how it stays hidden without counting as a moderation removal (no `actioned`, no strike, no report queue). Check the portal queue queries first.
+- **Previous handoff:** `server-contract-request` (exec `server-mvvwb8te-t460h`), #1481 `7152d52e` (the CS-6 send contract `.1`, §13).
+- **Last review:** `server-review-ios` (exec `server-mvvrg1yz-go9e0`) on iMac ios-source `2f5ea072` (#1438), delta from my pass `6e4f6c57`: **REVIEW-PASS**. Report `ios-review-2f5ea072.md`.
   - The delta covers native `2d7e8fe0` (the Declared Age Range bridge) and `fa7b653b` (the Settings scroll hold).
   - All 14 iOS fixture signals pass the real `storeAgeSignalSchema`, with the right bands.
   - **Next iMac review:** the delta from `2f5ea072`.
   - P3 note: the PrivacyInfo `OtherDataTypes` comment could also name the store age range.
-- **Current task (this handoff):** `server-contract-request` (exec `server-mvvwb8te-t460h`), answering android CS6-PRESEND-1 (#1479): **the CS-6 item 2 send contract** `cs6-send-2026-10-31.1` (`phase3-round3.md` §13), published as server-work.
+- **Then (#1481):** `server-contract-request` (exec `server-mvvwb8te-t460h`), answering android CS6-PRESEND-1 (#1479): **the CS-6 item 2 send contract** `cs6-send-2026-10-31.1` (`phase3-round3.md` §13), published as server-work.
   - **Owner decision 31 Oct:** item 1 (pre-send) is deferred until after release 2. Item 2 rules: no visible scan state; sender media like text; recipient nothing until cleared, then at send-time position; markers don't differ; block = moderation removal; scanner error retried then "Couldn't be sent"; posts, the author at once.
   - **Exists:** delivery predicate, push skip and release outbox, history order, removal projection, post read filter.
   - **GAPS to build next:**
@@ -121,7 +131,7 @@ All of these are owner-granted direct-session steps. Never run them from a relay
    | 13 | `1c87f918…` (§48.6; was `d05c9101…`) | `e979ea95…` | after 12; re-read the guard, save (it refuses on drift) and hold definitions first (§48.6) |
    | 14 | `43405644…` | `56cd35d2…` | any order; §41.1 |
 
-   - **Round 3 additions:** 15 `dab83d6a…` (CS-1 parts), 16 `da7e6456…` (verdict cache), 17 `f1f6219b…` (report call details; rollback `5bbda34f…`), 18 `79c14387…` (CS-3 conversations; rollback `96d52e21…`; after 01 and 04). Entries: `phase3-round3.md` §5, §7.4, §10.4, §12.2. The embed worker deploy carries CS-1 parts.
+   - **Round 3 additions:** 15 `dab83d6a…` (CS-1 parts), 16 `da7e6456…` (verdict cache), 17 `f1f6219b…` (report call details; rollback `5bbda34f…`), 18 `79c14387…` (CS-3 conversations; rollback `96d52e21…`; after 01 and 04). 19 `ce99cdb3…` (CS-6 G1 owner media while held; rollback `097b72ae…`; re-read the `authorize_owned_media_v4` md5 `d341e136…` first, verify `1592aaed…` after; §14.3). Entries: `phase3-round3.md` §5, §7.4, §10.4, §12.2, §14.3. The embed worker deploy carries CS-1 parts.
    - The code tolerates 07 and 08 absent. Without 09, a store hold answers 503.
    - After 14: the owner sets the `rora_audit_ro` password and writes `~/.config/rora-sweep/audit-db.env`. Then run `RORA_SWEEP_REQUIRE_AUDIT_ROLE=1 node evidence/catalog/r048-audit-role-verify.mjs` (the D-066 read).
    - **Do NOT remove** `~/projects/rora/backend-logic/.env`: the legal timers on rora-Server need it (§42.4; owner decision pending).
@@ -240,6 +250,11 @@ All of these are owner-granted direct-session steps. Never run them from a relay
 
 ## 5. What not to redo
 
+- **r3 CS-6 G1 (31 Oct, §14):** done.
+  - `node tests/cs6OwnerHeldMedia.pgproof.mjs` (docker `postgres:17`) 10/10 runs the LIVE authorities from `tests/fixtures/cs6OwnerHeldMediaLive-2026-10-31.sql`. Regenerate with `node evidence/catalog/cs6-g1-fixture.mjs` after re-running `cs6-g1g2-prereq.mjs` (it also carries the G2 function definitions).
+  - A drift test that edits a plpgsql DECLARE line must use `/* */`, not `--` (a line comment swallows the rest of the line).
+  - `ChannelHubAttachmentError` carries `httpStatus`, not `status`.
+  - `channelHubPrivateAttachmentLifecycle.contract.mjs` needs `SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY` set (the L1 stage import reads db first).
 - **r3 CS-1 chunk 2c (30 Oct):** done.
   - The pgproof reads `VIDEO_PARTS_SQL` out of `rora_embed_worker.py` by regex. Keep the constant a plain triple-quoted string with `%s` placeholders.
   - The worker post-loop test compiles `screen_post_for_publication` + `video_part_targets` with `ast` and stubs every I/O name. A new dependency of that function must be added to `post_functions()` in `proofs/scan_parts_contract.py`.
