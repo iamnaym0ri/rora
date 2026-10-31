@@ -1350,3 +1350,57 @@ The #1405 facets that were accepted on `1bc24f8a` carry by identity. New since t
 - **Combined view:** 349/349 against android `268a7e42` (348/349 before). `checkLegalRelease` on this tree alone shows only the 4 inherited issues plus android's client bytes. `activationAllowed=false`.
 - **Nothing else changed:** no backend, contract, SQL or migration bytes. Migration hashes are as in §18.6.
 - **Not built (coordinator deferral, recorded in android's request):** CS6-ROOM-RETRY and CS6-HUB-RELEASE-RECEIPT (`cs6-room-recovery-request.json`) are not part of release 2. The client ships its Remove-only room fallback and keeps released Hub replacements without canonical receipts.
+
+## 22. Android's PS-UX-IOS-720 request (#1570): a freeze and binding delta from `7bff04a5`
+
+- **Task:** `server-contract-request`, exec `server-mvwro517-6oflp`.
+- **Input:** android `8c76f5018be2b935750ba35dbb26b5f044f20f41` (#1570), a delta from `6b725e84`. It changes `rora-frontend/src/verseNav.jsx` (the audience launcher is kept under operator opt-out) and adds a new launcher test.
+- **Request file:** `ps720-server-refresh-request.json`, sha256 `493b6818…`. The coordinator approved folding it exactly. No product code changed on the server side.
+
+### 22.1 Method: each hash verified against 8c76f501's bytes
+
+1. `git archive 8c76f501` went into a temp tree. Its `backend-logic`, `shared`, `infra`, `rora-admin-portal` and `.github` equal `7bff04a5`. `tests/commandPanelFreeze/regenerate.mjs` ran there, and the output was copied aside.
+2. The regenerated files were compared with the committed ones leaf by leaf:
+   - `destination-behaviour`, `dynamic-templates` and `matrix-summary` are byte-identical;
+   - `intent-surface` changes 133 leaves: 3 `bodyHash` values, plus positional `line` and `bodyChars`;
+   - `command-inventory` changes 333 leaves: 126 `handlerBodyHash` values, plus positional `verseNavLine`.
+3. The positional fields are deliberately not compared by `commandPanelFreeze.contract.mjs:180` ("`line` and `bodyChars` stay out deliberately … `bodyHash` already certifies the content"), and `verseNavLine` is not in `FROZEN_COMMAND_PROPERTIES`. They are left as committed. No field was regenerated broadly.
+4. Every non-positional difference is exactly a requested entry:
+   - **Intent arms:**
+     - EXIT_VERSE `030c6f51e47e07ae` → `42189610aa38e494`;
+     - OPEN_COMMAND_PANEL `edfb6d6c3198855c` → `cb72f1a0f2de8e21`;
+     - OPEN_COMMAND_HELP `f0aa822a4d5fbc61` → `24cba4422525cbfb`.
+   - **Inventory rows:** 126 (`recipeKey`+`id`, no duplicates): OPEN_COMMAND_PANEL 119 and OPEN_COMMAND_HELP 7. They are set-equal to the request, with 0 old/required mismatches. Each row's `intent` equals the request's.
+   - **Unchanged:** authority, capability gates, endpoints (`destinationHttp`), payload shapes and every other compared property.
+5. The edits were applied by JSON round-trip, which was verified exact on both files first. The resulting diff is exactly 3 `bodyHash` lines and 126 `handlerBodyHash` lines, nothing else.
+
+### 22.2 Legal binding
+
+- `legal-binding-request.json` at `8c76f501` (cumulative, 15 files; BOUND FILES FINAL: yes) asks for only `verseNav.jsx` to be refreshed.
+- `sha256(8c76f501:rora-frontend/src/verseNav.jsx)` = `373856b7ebbe8509d89cca250089cf8df19343acbd7b3ea056621019aaf160d0`. It replaces `6b64024e…`, and that one line is the only change.
+- `activationAllowed=false`.
+
+### 22.3 Verification on the combined tree (8c76f501 plus these three files)
+
+- Freeze 9813/9813; operations 18/18.
+- Phase 6 39/39; parity 7/7 (61440); authority 51/51.
+- `verseCommandPanel.launcherOptOut` 22/22.
+- Whole backend vitest: 807 files, 3696/3696.
+- Bindings 349/349 against `8c76f501`.
+- `checkLegalRelease`: the 4 inherited issues only.
+- **The server tree alone** (its older client) is expected to show the 129 freeze diffs and 348/349 bindings until android incorporates this source. That is the same pattern as §19.
+
+### 22.4 New file hashes
+
+```
+00ce2069cac6c389349adcd797d307d61d953725f110a820ab274b73e89cab97  backend-logic/tests/commandPanelFreeze/frozen/command-inventory.json
+6818e92d62f7a7eef69612fb1c80bb7fa472d27d0e629376e3e6c29d47efb31f  backend-logic/tests/commandPanelFreeze/frozen/intent-surface.json
+d2ba744300010b4fca9dbc4baf7a12853192bdff21f34408061a74aa7f88ce68  shared/legal/release.json
+```
+
+### 22.5 For android
+
+- Incorporate this source once. It changes only the two frozen files and the one binding line.
+- Then run the guarded ordinary build on the exact lockfile, the required suites and CI.
+- Then publish ONE cumulative client-source, a delta from `53483b81`.
+- No contract changed. MAIN UI TOUCHED: none from the server side.

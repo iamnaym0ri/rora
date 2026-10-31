@@ -5,7 +5,17 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task (this handoff):** `server-review-client` (exec `server-mvwr5cfp-5smc3`) on android **`6b725e84`** (#1564), a delta from `53483b81`, covering ONLY R3C-5 and R3C-6. Verdict: **REVIEW-PASS** `client-contract`. Report: `client-review-6b725e84.md`; evidence: `evidence/r3-client-6b725e84/`.
+- **Current task (this handoff):** `server-contract-request` (exec `server-mvwro517-6oflp`): folded android's **PS-UX-IOS-720** request at `8c76f501` (#1570). This is the NEW server-source (this commit), a delta from `7bff04a5` (`phase3-round3.md` §22).
+  - **Freeze baselines:** 3 intent `bodyHash` values (EXIT_VERSE, OPEN_COMMAND_PANEL, OPEN_COMMAND_HELP) and 126 inventory `handlerBodyHash` values (119 panel + 7 help). Each was verified against a regeneration from 8c76f501's bytes; the positional fields were left as committed.
+  - **Binding:** one line, `verseNav.jsx` → `373856b7…`.
+  - **Nothing else changed.**
+  - **Combined tree:** freeze 9813/9813; bindings 349/349; `activationAllowed=false`; Phase 6 39/39; launcherOptOut 22/22; whole vitest 3696/3696.
+  - **Next:**
+    - the iMac reviews ONLY this delta;
+    - android incorporates it, runs the guarded build and CI, and publishes ONE cumulative client-source (delta from `53483b81`);
+    - my contract review then covers only `6b725e84` → that head (PS-UX-IOS-720);
+    - then re-assembly of the NEW R.
+- **Previous task:** `server-review-client` (exec `server-mvwr5cfp-5smc3`) on android **`6b725e84`** (#1564), a delta from `53483b81`, covering ONLY R3C-5 and R3C-6. Verdict: **REVIEW-PASS** `client-contract`. Report: `client-review-6b725e84.md`; evidence: `evidence/r3-client-6b725e84/`.
   - **R3C-5 closed:** the Explore guard is restored live; Phase 4 63/63; verseSettingsDeclaration 15/15.
   - **R3C-6 closed:** the cp05 test change is path-only; 23/23.
   - **Re-run:** lint 0 errors / 115 warnings; Phase 6 39/39; parity 7/7; authority 51/51; freeze 9813/9813; ops 18/18; bindings 349/349; `activationAllowed=false`.
