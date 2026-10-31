@@ -5,7 +5,16 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task (this handoff):** `server-contract-request` (exec `server-mvwro517-6oflp`): folded android's **PS-UX-IOS-720** request at `8c76f501` (#1570). This is the NEW server-source (this commit), a delta from `7bff04a5` (`phase3-round3.md` §22).
+- **Current task (this handoff):** `server-review-client` (exec `server-mvws6xts-c5w3q`) on android **`cfb9e32d`** (#1576), a delta from `6b725e84`, covering PS-UX-IOS-720 plus the incorporated `8736a8b3`. Verdict: **REVIEW-PASS** `client-contract`. Report: `client-review-cfb9e32d.md`; evidence: `evidence/r3-client-cfb9e32d/`.
+  - **The fix:** `verseNav.jsx` `commandPanelDisabled` = manifest opt-out AND operator tier, at 4 sites. Members and visitors keep the audience shell, help, Exit and route lock.
+  - **New test:** launcherOptOut 22/22; base 0/22.
+  - **Server trees** are byte-identical to `8736a8b3`.
+  - **Re-run:** freeze 9813/9813; Phase 6 39/39; parity 7/7; whole vitest 3696/3696; bindings 349/349; `activationAllowed=false`; lint 0 errors.
+  - **Next:**
+    - iMac physical parity;
+    - then the coordinator re-assembles the NEW R = server `8736a8b3` (iMac #1575) + client `cfb9e32d` + iOS `2f5ea072`, with full CI on R before the owner grant.
+  - **For that R:** rebuild the release-2 proposal and step L on the new R (step L SQL unchanged: `notice_interval_days=31`).
+- **Previous task:** `server-contract-request` (exec `server-mvwro517-6oflp`): folded android's **PS-UX-IOS-720** request at `8c76f501` (#1570). This is the NEW server-source (this commit), a delta from `7bff04a5` (`phase3-round3.md` §22).
   - **Freeze baselines:** 3 intent `bodyHash` values (EXIT_VERSE, OPEN_COMMAND_PANEL, OPEN_COMMAND_HELP) and 126 inventory `handlerBodyHash` values (119 panel + 7 help). Each was verified against a regeneration from 8c76f501's bytes; the positional fields were left as committed.
   - **Binding:** one line, `verseNav.jsx` → `373856b7…`.
   - **Nothing else changed.**

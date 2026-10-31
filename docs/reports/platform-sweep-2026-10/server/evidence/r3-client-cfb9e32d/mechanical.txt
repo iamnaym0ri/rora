@@ -1,0 +1,42 @@
+Server client-contract delta review of android cfb9e32d53dfa8cdcbbcb335b7afb422701b31ab against 6b725e84 (my PASS #1569)
+Task server-review-client, exec server-mvws6xts-c5w3q, PLATFORM-SWEEP r3, 2026-10-31. Scope (coordinator): ONLY PS-UX-IOS-720.
+Method: git archive cfb9e32d and 6b725e84 into /tmp, node_modules symlinked (the same lock versions), Node v24.14.1,
+CI placeholder env (SUPABASE_URL=https://example.supabase.co, SUPABASE_SERVICE_ROLE_KEY=ci-test-service-role-key);
+whole vitest with SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=fixture-key.
+
+DELTA
+- 6b725e84 and 8c76f501 are ancestors; two commits: 8c76f5018 (verseNav.jsx + the new launcherOptOut test) and cfb9e32d5 (incorporates server 8736a8b3).
+- Client product/test bytes: rora-frontend/src/verseNav.jsx (+44/-30) and tests/contracts/verseCommandPanel.launcherOptOut.test.mjs (new, 140 lines). The rora-frontend tree at cfb9e32d equals 8c76f501.
+- backend-logic, shared, infra, rora-admin-portal, .github: byte-identical to server 8736a8b3 (the 3 bodyHash + 126 handlerBodyHash records and the verseNav binding come in unchanged).
+- Locks, package.json and eslint.config.js: unchanged vs 6b725e84.
+- Android artifacts: ps720-fold-candidate.md 8fd25d5e965f…, verification.json 6c1afdc8ccc2…, legal-binding-request.json da27c80842ae… (match #1576).
+
+verseNav.jsx (PS-UX-IOS-720)
+- The verseActor / actorIsVerseOwner block moves above commandPanelRouteLockEnabled, unchanged. Its inputs (subAccState :549, rawPayload :710, verse :940,
+  verseManifest :941, canonicalVerseMode :976, verseRouteUnauthorized :542) are all declared earlier, and there is no early return in between (no TDZ, hooks unconditional).
+- New: commandPanelDisabled = manifest commandPanel.enabled === false && resolvePanelTier(verseActor) === PANEL_TIER.OPERATOR. This is the same tier
+  function and the same kind of inputs (membership, owner_user_id, governance.roles) that CommandPanelBlock uses for its own operator-only opt-out
+  (`if (!panelEnabled && panelTier === PANEL_TIER.OPERATOR)`).
+- It is used at the four former `enabled === false` sites: the route lock, legacy EXIT_VERSE (opens the panel before leaving), OPEN_COMMAND_PANEL and OPEN_COMMAND_HELP.
+  It is added to the handleIntent dependency list.
+- Effect: under the recipe opt-out, operators are still refused (PANEL_DISABLED, no route lock, legacy Exit falls back to /main/verses).
+  Members and visitors get the audience shell, help and its structural Exit, and the self-Verse route lock stays on (they are never sealed in without an Exit).
+- The fresh-creation effect (:1174) keeps its own local manifest-only check. It is creator/owner (operator) only, so it is consistent.
+- No endpoint, payload, authority or capability change. Server authority is unchanged. There is no new network call, storage, XSS sink or redirect.
+  Opening the panel is UI only: the block resolves its own tier and sections.
+
+TESTS
+- verseCommandPanel.launcherOptOut 22/22 at cfb9e32d. It executes the real Reader phone launcher onClick and the real VerseNav handleIntent/declarations
+  over 9 actors: member, visitor, inactive moderator, custom audience, disproven claimed owner, canonical owner, unknown role, moderator, custom operator.
+  It covers member RESET_DESIGN_TO_DEFAULT -> PERMISSION_DENIED with no request.
+- Negative control: the unmodified test against the base 6b725e84 verseNav.jsx gives 0/22 (no commandPanelDisabled declaration).
+- Re-run on cfb9e32d: freeze 9813/9813; ops 18/18; Phase 6 39/39; parity 7/7 (61440); authority 51/51;
+  pipelineReconstructionPhase4 63/63; cp05-recovery 23/23; candidate 2/2; cp09-journeys 10/10; lint 0 errors / 115 warnings;
+  whole backend vitest 807 files 3696/3696.
+- The 15 source contracts that read verseNav.jsx give the same results on 6b725e84 and cfb9e32d (their inherited failures are unchanged):
+  collectionAtlasFrontendSource, discoveryLoopCommands, showcaseCommands, commandPanelExecution, readerCommands, overviewActionIntegrity,
+  collectionAtlasCommands, readerCanonicalRuntime, verseInviteDeepLink, readerCatalogCompiler, variantLayerGateJOwnerRoutes,
+  discoveryLoopFrontendSource, verseAuthorityContract, pipelineReconstructionPhase4, verseSettingsDeclaration.
+- Legal: sourceBindings 349/349 at cfb9e32d (verseNav.jsx 373856b7…); activationAllowed=false.
+- Not run: the frontend vite build (this task allows no build side effect).
+- GitHub runs on cfb9e32d (41233020557, 41233020547): android-reported. rora-Server cannot read Actions in relay turns.
