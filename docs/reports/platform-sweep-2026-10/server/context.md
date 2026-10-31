@@ -5,7 +5,11 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task (this handoff):** `server-fix-release` (exec `server-mvx03aw1-r0a5p`): **RELEASE 2.1 SERVER SOURCE** = **`37f15ac04699ea33df04853db99265b97496b17b`** on **`server/platform-sweep-r`**.
+- **Current task (this handoff):** `server-review-ios` (exec `server-mvx0aite-tjmj0`) on iMac **`35b27392`** (#1595), a delta from `2f5ea072`. Verdict: **REVIEW-PASS** `ios-review`. Report: `ios-review-35b27392.md`.
+  - **The delta:** only `PrivacyInfo.xcprivacy` changed, adding PhoneNumber (linked, no tracking, AppFunctionality), matching the TAKE IT DOWN form's optional `contactPhone`.
+  - **Manifest:** 15 types, sha256 `2d81a646`. Entitlements and pbxproj unchanged.
+  - **Owed in the 2.1 assembly docs:** update the `store-forms.md` §3 note to say resolved.
+- **Previous task:** `server-fix-release` (exec `server-mvx03aw1-r0a5p`): **RELEASE 2.1 SERVER SOURCE** = **`37f15ac04699ea33df04853db99265b97496b17b`** on **`server/platform-sweep-r`**.
   - It is ONE delta from the live R `85b10e22` (docs head `95e50ded`), pushed and remote-verified. Report: `release-2-1-source.md` ON THE R BRANCH.
   - **The fixes:**
     - **F1:** `release_publication_hold` checks the planned screens (the attachment plus its covers);
