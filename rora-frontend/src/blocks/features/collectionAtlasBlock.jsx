@@ -122,7 +122,6 @@ export default function CollectionAtlasBlock({ verseId: verseIdProp, ui = {}, da
   const [tag, setTag] = useState(null);
   const [activeEntry, setActiveEntry] = useState(null);
   const [composeSeed, setComposeSeed] = useState(null);
-  const [sheetOpen, setSheetOpen] = useState(false);
   const [setupDismissed, setSetupDismissed] = useState(false);
   const [toast, setToast] = useState("");
   const [textNote, setTextNote] = useState(null);
@@ -294,7 +293,6 @@ export default function CollectionAtlasBlock({ verseId: verseIdProp, ui = {}, da
     if (!entry) return;
     setActiveEntry(entry);
     setView("entry");
-    setSheetOpen(false);
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
 

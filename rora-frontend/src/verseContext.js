@@ -102,6 +102,10 @@ export function useVerseManifest() {
   if (!ctx) {
     throw new Error("useVerseManifest must be used inside VerseContext.Provider");
   }
+  return manifestFromContext(ctx);
+}
+
+function manifestFromContext(ctx) {
   if (ctx.verseManifest !== undefined) return ctx.verseManifest;
   // Defensive fallback: if a provider hasn't been updated to publish
   // verseManifest yet, derive it from rawPayload.manifest if present.
@@ -118,6 +122,10 @@ export function useVerseManifest() {
 // adaptive inputs.
 export function useVerseBlockMode() {
   const manifest = useVerseManifest();
+  return blockModeFromManifest(manifest);
+}
+
+function blockModeFromManifest(manifest) {
   if (!manifest || typeof manifest !== "object") return BLOCK_MODE_PREDEFINED;
   if (manifest.runtime && manifest.runtime.blockMode === BLOCK_MODE_SELF_VERSE) {
     return BLOCK_MODE_SELF_VERSE;
@@ -144,8 +152,8 @@ export function useVerseBehavior(behaviorId) {
 // the upstream payload happened to carry a regionPolicy field.
 export function useVerseRegionPolicy() {
   const blockMode = useVerseBlockMode();
-  if (blockMode !== BLOCK_MODE_SELF_VERSE) return null;
   const manifest = useVerseManifest();
+  if (blockMode !== BLOCK_MODE_SELF_VERSE) return null;
   const rp = manifest?.runtime?.regionPolicy;
   if (!rp || typeof rp !== "object") return null;
   return rp;
@@ -158,10 +166,10 @@ export function useVerseRegionPolicy() {
 // Self-verse blocks resolve the active region policy as before.
 export function useVerseBlockAdaptation(regionId) {
   const blockMode = useVerseBlockMode();
+  const manifest = useVerseManifest();
   if (blockMode !== BLOCK_MODE_SELF_VERSE) {
     return { ...INERT_BLOCK_ADAPTATION, regionId: regionId || null };
   }
-  const manifest = useVerseManifest();
   const rp = manifest?.runtime?.regionPolicy;
   const archetype = manifest?.runtime?.archetype || null;
   const styleProfile = manifest?.runtime?.styleProfile || null;
@@ -191,15 +199,17 @@ export function useVerseBlockAdaptation(regionId) {
 // with the rendered payload.
 export function useVerseCapabilities() {
   const blockMode = useVerseBlockMode();
-  if (blockMode !== BLOCK_MODE_SELF_VERSE) return null;
   const manifest = useVerseManifest();
+  if (blockMode !== BLOCK_MODE_SELF_VERSE) return null;
   return manifest?.capabilities || null;
 }
 
 export function useVerseSupportAttachment() {
   const ctx = useContext(VerseContext);
   if (!ctx) return null;
-  const blockMode = useVerseBlockMode();
+  // This accessor also works outside a provider; resolve from the context
+  // already read above instead of conditionally calling another hook.
+  const blockMode = blockModeFromManifest(manifestFromContext(ctx));
   if (blockMode !== BLOCK_MODE_SELF_VERSE) return null;
   const fromCtx = ctx.verseSupportAttachment;
   if (fromCtx && typeof fromCtx === "object") return fromCtx;

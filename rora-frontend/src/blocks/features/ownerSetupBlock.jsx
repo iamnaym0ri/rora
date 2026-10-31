@@ -28,7 +28,7 @@ function readLocalDone(verseId) {
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     return (parsed && typeof parsed === "object") ? parsed : {};
-  } catch (_e) {
+  } catch {
     return {};
   }
 }
@@ -36,7 +36,7 @@ function readLocalDone(verseId) {
 function writeLocalDone(verseId, doneMap) {
   try {
     window.localStorage.setItem(localStorageKey(verseId), JSON.stringify(doneMap));
-  } catch (_e) {
+  } catch {
     /* swallow — localStorage may be unavailable */
   }
 }

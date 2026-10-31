@@ -1,6 +1,6 @@
 import { Flag, KeyRound, LogOut, Pin } from 'lucide-react';
 import { useVerse } from '../../verseContext.js';
-import useVerseLeave from './useVerseLeave.js';
+import { useVerseLeave } from '../../blocks/features/commandPanelAudienceSections.jsx';
 import { CommandTaskPage, CommandTaskGroup, CommandTaskRow } from './CommandTaskPage.jsx';
 
 const named = (...values) => values.find(value => typeof value === 'string' && value.trim())?.trim() || 'This Verse';

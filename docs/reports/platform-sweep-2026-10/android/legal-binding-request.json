@@ -1,6 +1,6 @@
 {
-  "base": "268a7e428c97dca958a811849411cc64bffabbfa",
-  "mergedServer": "7bff04a5208d3b596a9767588555051c91cccf03",
+  "base": "8c76f5018be2b935750ba35dbb26b5f044f20f41",
+  "mergedServer": "8736a8b3fb4503856fb1c97f65daf38ebf98f821",
   "activationAllowed": false,
   "files": {
     "rora-frontend/src/Auth.jsx": {
@@ -58,13 +58,17 @@
     "rora-frontend/src/main/sections/FeedSection.jsx": {
       "current": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4",
       "required": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4"
+    },
+    "rora-frontend/src/verseNav.jsx": {
+      "current": "373856b7ebbe8509d89cca250089cf8df19343acbd7b3ea056621019aaf160d0",
+      "required": "373856b7ebbe8509d89cca250089cf8df19343acbd7b3ea056621019aaf160d0"
     }
   },
-  "instruction": "Fulfilled by server-source7bff04a5 and incorporated as1539c867. No refresh requested. Preserve activationAllowed=false. Ordinary exact-lock build passed; complete client-source delta from3eef61b3 is ready for server client-contract and iMac client-parity review.",
-  "candidate": "Complete revision3 client-source: R3C through59b410e4, CS clients including coordinator release2 room/Hub fallbacks,719, global and Verse-local grooming.",
-  "reviewBase": "3eef61b3212a2a24bbebf739abd1d13b20a643ce",
+  "instruction": "Satisfied by server-source8736a8b3 and incorporated byte-for-byte: two requested freeze records and one legal binding only. No further binding refresh requested; preserve activationAllowed=false.",
+  "candidate": "Cumulative client delta from53483b81: reviewed R3C-5/R3C-6, PS-UX-IOS-720 launcher correction and its server-owned baseline/binding refresh.",
+  "reviewBase": "53483b81cc657786cc558970771d4d385f39ead1",
   "boundFilesFinal": true,
-  "status": "349/349 bindings match;14/14 cumulative requested files current=required. BOUND FILES FINAL: yes. No new bound edit this turn.",
+  "status": "349/349 bindings match; all15 cumulative entries current==required. BOUND FILES FINAL: yes.",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",

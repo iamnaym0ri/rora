@@ -1,0 +1,258 @@
+{
+  "execution": "android-mvwpoerk-3wf27",
+  "reviewBase": "cc2bb412aac9d47ced8d639497f15286aff5d0a2",
+  "releaseInput": "68c9945a2bbb320c07738c5d83d2b2013d4376b8",
+  "sourceFiles": {
+    "rora-frontend/eslint.config.js": "1268715943e1e868be8276b312022c74a465f0d15b05f5ad584ad6a518f7f720",
+    "rora-frontend/src/blocks/features/collectionAtlasBlock.jsx": "c4697e408ff74c33a729aa072b2296873b406137a52a716e0dddcae3b998822d",
+    "rora-frontend/src/blocks/features/commandPanelAudienceSections.jsx": "380d2f603f5f4475d1c91276a3a9abd9a5812d6b4e72a653f51afccad8b645b5",
+    "rora-frontend/src/blocks/features/exploreBlock.jsx": "959880651807983156e6f5af0b1f25e13966700526cc1c7311997b406e4c3d96",
+    "rora-frontend/src/blocks/features/ownerSetupBlock.jsx": "40e6c19cbefa3132f2c71639a06a0ac6a6dc78486c2435f76899dc51a9878f17",
+    "rora-frontend/src/blocks/features/reader/ReaderView.jsx": "3705b1dfaa688f91d9cdef9ebb4846c241f449eec96651b6ae91912f6ee7d9ad",
+    "rora-frontend/src/commands/pages/CommandMemberSettingsPage.jsx": "d20f901e684c7db7ead8b4dcface17990f8bb09b2beac240d1b441d51cb89c68",
+    "rora-frontend/src/commands/pages/useVerseLeave.js": "dcef3c627757b11ec8fe461407acfa5768bcd35d2c8c85171ea43dd5e8a6fd90",
+    "rora-frontend/src/verseContext.js": "92e1ffea7187b9a3e2d174e0959847891dec10f4b86fe7945711e57dec4eccba",
+    "rora-frontend/tests/fixtures/verse-cp0607-family.jsx": "39af113307870d2ff45fafbbda1f2127af8ce8778c0cf2349693a26ae380578a",
+    "rora-frontend/tests/fixtures/verse-cp09-fullhost.js": "d267fc477e061981a70524f9f50be472ccf00173690923bc0918d4b26df4f041",
+    "rora-frontend/src/verseContext.test.mjs": "2e67e60244485c3ef0b6d391baac32418d1e8847d9043a59c8d5d846d1324cc2"
+  },
+  "testedSnapshotMatchesSource": true,
+  "toolchain": {
+    "node": "22.23.4",
+    "npm": "10.9.9",
+    "os": "Windows",
+    "scriptShell": "Git Bash (subprocess only)"
+  },
+  "commands": [
+    {
+      "name": "frontend-ci",
+      "command": "npm ci --prefix rora-frontend",
+      "exitCode": 0,
+      "expected": 0
+    },
+    {
+      "name": "backend-ci",
+      "command": "npm ci --prefix backend-logic",
+      "exitCode": 0,
+      "expected": 0
+    },
+    {
+      "name": "before-lint",
+      "command": "npm --prefix rora-frontend run -s lint",
+      "exitCode": 1,
+      "expected": 1
+    },
+    {
+      "name": "before-phase6",
+      "command": "npm --prefix backend-logic run -s test:command-panel-phase6",
+      "exitCode": 1,
+      "expected": 1
+    },
+    {
+      "name": "frontend-build",
+      "command": "npm --prefix rora-frontend run -s build",
+      "exitCode": 1,
+      "expected": 0
+    },
+    {
+      "name": "frontend-build-final",
+      "command": "npm --prefix rora-frontend run -s build",
+      "exitCode": 0,
+      "expected": 0
+    },
+    {
+      "name": "frontend-lint",
+      "command": "npm --prefix rora-frontend run -s lint",
+      "exitCode": 0,
+      "expected": 0
+    },
+    {
+      "name": "test-privilege-phase1",
+      "command": "npm --prefix backend-logic run -s test:privilege:phase1",
+      "exitCode": 0,
+      "expected": 0
+    },
+    {
+      "name": "test-privilege-phase2",
+      "command": "npm --prefix backend-logic run -s test:privilege:phase2",
+      "exitCode": 0,
+      "expected": 0
+    },
+    {
+      "name": "test-privilege-phase3",
+      "command": "npm --prefix backend-logic run -s test:privilege:phase3",
+      "exitCode": 0,
+      "expected": 0
+    },
+    {
+      "name": "test-privilege-phase4",
+      "command": "npm --prefix backend-logic run -s test:privilege:phase4",
+      "exitCode": 0,
+      "expected": 0
+    },
+    {
+      "name": "test-privilege",
+      "command": "npm --prefix backend-logic run -s test:privilege",
+      "exitCode": 0,
+      "expected": 0
+    },
+    {
+      "name": "test-command-panel-phase6",
+      "command": "npm --prefix backend-logic run -s test:command-panel-phase6",
+      "exitCode": 0,
+      "expected": 0
+    },
+    {
+      "name": "check-syntax",
+      "command": "npm --prefix backend-logic run -s check:syntax",
+      "exitCode": 0,
+      "expected": 0
+    },
+    {
+      "name": "test-protected-data",
+      "command": "npm --prefix backend-logic run -s test:protected-data",
+      "exitCode": 1,
+      "expected": 0
+    },
+    {
+      "name": "test-protected-data",
+      "command": "npm --prefix backend-logic run -s test:protected-data",
+      "exitCode": 0,
+      "expected": 0
+    }
+  ],
+  "before": {
+    "lintErrors": 18,
+    "lintWarnings": 114,
+    "phase6": "38/39, audience/Exit invariant failed"
+  },
+  "after": {
+    "lintErrors": 0,
+    "lintWarnings": 115,
+    "phase6": "39/39",
+    "authorityParity": "7/7, 61440 paired assertions over 1280 actors",
+    "authorityContract": "51/51",
+    "freeze": "9813/9813",
+    "operations": "18/18",
+    "selectors": "5/5, Node22",
+    "bundle": "92 text assets, zero forbidden findings"
+  },
+  "resolvedVerificationIssues": [
+    "First working-tree lint included generated/untracked assets, so a clean tracked-source snapshot reproduced CI instead. No ignore/rule weakened.",
+    "Initial correction was not visible to freeze traversal; direct Settings import restored visibility. Final9813/9813; no baseline/test changed.",
+    "Protected-data first cold run hit unchanged10000ms import-hook timeout; same exact command repeated successfully, no code/timeout/concurrency alteration."
+  ],
+  "bindings": {
+    "count": 349,
+    "allMatch": true,
+    "activationAllowed": false,
+    "changedBoundFiles": []
+  },
+  "lockHashes": {
+    "rora-frontend/package-lock.json": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "backend-logic/package-lock.json": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5"
+  },
+  "guards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "localAdminPortalBuild": {
+    "status": "not run",
+    "guard": "DENIED",
+    "reason": "admin-portal-build not in android-fix-release.allowed_side_effects [android-build, android-install]"
+  },
+  "remoteCI": "Check exact pushed-head job receipts in the handoff and output/ps-release-ci-a1/github-<head>.json; no pass assumed in this pre-push receipt.",
+  "rawLogs": {
+    "backend-ci.log": {
+      "sha256": "0d4607dfa60fc69f50be7838b8be607bd3c06d168438c5be648779b0d09ea257",
+      "bytes": 267
+    },
+    "before-lint.log": {
+      "sha256": "0164744dc4e55ba1aae16bce914be42d0cae722f6f30b8256ac15bfaa070cc76",
+      "bytes": 30393
+    },
+    "before-phase6.log": {
+      "sha256": "2b5bc11d62671f216fcbd673852979ababe8cc2ad4d0f2bff42ed213c80924ca",
+      "bytes": 249
+    },
+    "check-syntax.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "frontend-build-final.log": {
+      "sha256": "3d33b11abdc2bfead6e303c90d6d4824383400597f6129a8ede94796d70c8783",
+      "bytes": 11428
+    },
+    "frontend-build.log": {
+      "sha256": "42074dfb8e36e3749156ca6359e65a9ecd0f29ef7cd8eaddab7e4dfd7e9dbf0d",
+      "bytes": 6393
+    },
+    "frontend-ci.log": {
+      "sha256": "052275d0ac2e3ea36861c77794785a10ea65700d208e46db856e857e15954abd",
+      "bytes": 644
+    },
+    "frontend-lint.log": {
+      "sha256": "7814ce595f13c0e709aef151fd450f6519e98085c103ff83cb68b9abb8f95c99",
+      "bytes": 28161
+    },
+    "root-phase2.log": {
+      "sha256": "9cc99b4506af481bf3ae654a9d501ed0b861a2a87541d88692e6838d87a19692",
+      "bytes": 1671
+    },
+    "test-command-panel-phase6.log": {
+      "sha256": "5a91a01868cf1a3a45e396bc096d6dbab1d630dd3c98425f5a7f8ba27c10dd77",
+      "bytes": 194
+    },
+    "test-privilege-phase1.log": {
+      "sha256": "3215ad8f01b55f46e1a371117077b0d6db8435f982388907e6480c56c3525af3",
+      "bytes": 2811
+    },
+    "test-privilege-phase2.log": {
+      "sha256": "3a618b3a7ae133c3fb152ebbdc1e3bfd3f17fb2c5c34e3a897f78d4a7ad59a34",
+      "bytes": 5951
+    },
+    "test-privilege-phase3.log": {
+      "sha256": "e5bcb88bf4f606fe223fdbb8942969d6b3053b898db211898cbf637a8d3a1c1e",
+      "bytes": 2582
+    },
+    "test-privilege-phase4.log": {
+      "sha256": "ec5fec57217cadcea082c15ada2a379dea86c5a95c96945d5c7e9f31b70d6be1",
+      "bytes": 3004
+    },
+    "test-privilege.log": {
+      "sha256": "0b97e3b6b1ca32db6caa08897a0d0a746aee8286d47bdf16c4b971596df6c727",
+      "bytes": 1986
+    },
+    "test-protected-data-cold.log": {
+      "sha256": "8ca93ffbb27b04f96f539a92ff54d466fe283b6856bd7990ab583850bc4aff67",
+      "bytes": 963
+    },
+    "test-protected-data.log": {
+      "sha256": "6a32d1f501c4f4affbb60987a63c699d37ab03d9b7dc4ec71e5e03e3c511bdaf",
+      "bytes": 248
+    },
+    "toolchain-install-native.log": {
+      "sha256": "5ecc1b34e700820c503cfb6e41975f5a775371d22641ab6b826ca20ab2817173",
+      "bytes": 388
+    },
+    "toolchain-install.log": {
+      "sha256": "ee33ffd82de62b2e878397ac7a7750e0c3e8bd19205634f501f7e173366a9597",
+      "bytes": 364
+    },
+    "verse-context-node22.log": {
+      "sha256": "c5022edd40dae04b70c1ab0c28a70e84d3da1d06d2a833d033f90007dea45c01",
+      "bytes": 1256
+    },
+    "verse-context.log": {
+      "sha256": "3d2c8fdd60b0ebbbf03c0cf24d806de989a9e7d01a2e6d5c5b9bf823b2f5cd65",
+      "bytes": 583
+    }
+  },
+  "rawLogDirectory": "C:\\rw\\main-b4\\output\\ps-release-ci-a1",
+  "phoneAndProductionActions": 0,
+  "mainUiTouched": "none",
+  "skills": [
+    "gh-fix-ci"
+  ]
+}

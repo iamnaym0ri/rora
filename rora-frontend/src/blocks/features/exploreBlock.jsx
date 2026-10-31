@@ -378,7 +378,7 @@ function ExploreTrending({ loading, items, onOpen, state, reason, onRetry }) {
             <div key={i} className="af-trendingCard is-skeleton" />
           ))}
         </div>
-      ) : items?.length ? (
+      ) : mayRenderContent(state) && items?.length ? (
         <div className="af-postCarousel">
           {items.map((p) => {
             const img = resolveMediaUrl(pickPostImage(p), BASE_URL );
@@ -413,7 +413,7 @@ function ExploreTrending({ loading, items, onOpen, state, reason, onRetry }) {
   );
 }
 
-function ExploreStyles({ loading, items, onPick, title = "Styles", state, onRetry }) {
+function ExploreStyles({ loading, items, onPick, title = "Styles" }) {
   return (
     <div className="af-exploreSection af-ex">
       <div className="af-exploreSectionHead">
