@@ -7,6 +7,9 @@ enum RoraMainScrollPolicy {
               url.host == localURL.host,
               url.port == localURL.port else { return false }
         if url.path == "/main" || url.path.hasPrefix("/main/") { return true }
+        // Phone Settings owns an inner scrollport, including lifecycle dialogs.
+        // Keep editor focus from panning the outer view and hiding their header.
+        if isPhone && url.path == "/settings" { return true }
         let parts = url.pathComponents
         // B6: phone Verse runtimes own DOM scrollports too. WKWebView must
         // keep its outer origin while those scrollports reveal focused fields.
