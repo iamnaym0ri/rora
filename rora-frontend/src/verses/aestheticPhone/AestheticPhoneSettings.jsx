@@ -1,3 +1,4 @@
+import { unusableFileError, unusableFileMessage } from '../../platform/mediaRefusal.js';
 import NativeFileInput from "../../platform/NativeFileInput.jsx";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { ACCENT_CHOICES } from "../aestheticAccentChoices.js";
@@ -169,7 +170,7 @@ export default function AestheticPhoneSettings({ onClose, initialSection = "iden
       const url = safeUrl(response.data?.url || "");
       if (current() && url) setValue(`profile.${kind}`, url);
     } catch (uploadError) {
-      if (current()) setUploadError(uploadError?.response?.data?.error || "Could not upload profile media.");
+      if (current()) setUploadError(unusableFileError(uploadError) ? unusableFileMessage(uploadError.response.data.code) : uploadError?.response?.data?.error || "Could not upload profile media.");
     } finally {
       if (current()) setUploadingKind("");
     }
@@ -469,6 +470,11 @@ function SelectRow({ label, value, options, onChange, hint = "" }) {
 function ProfileMediaPreview({ draft, uploadingKind, uploadMedia }) {
   const banner = safeUrl(getAtPath(draft, "profile.banner") || "");
   const pfp = safeUrl(getAtPath(draft, "profile.pfp") || "");
+  const selectMedia = (kind, event) => {
+    const file = event.target.files?.[0] || null;
+    event.target.value = "";
+    void uploadMedia(kind, file);
+  };
   return (
     <div className="av-phone-settings-media" data-role="settings-profile-media">
       <div className="av-phone-settings-media__banner">
@@ -476,7 +482,7 @@ function ProfileMediaPreview({ draft, uploadingKind, uploadMedia }) {
         <label>
           <ImagePlus size={16} />
           {uploadingKind === "banner" ? "Uploading" : "Banner"}
-          <NativeFileInput type="file" accept="image/*" onChange={(event) => uploadMedia("banner", event.target.files?.[0] || null)} />
+          <NativeFileInput type="file" accept="image/*" onChange={(event) => selectMedia("banner", event)} />
         </label>
       </div>
       <div className="av-phone-settings-media__avatar">
@@ -484,7 +490,7 @@ function ProfileMediaPreview({ draft, uploadingKind, uploadMedia }) {
         <label>
           <ImagePlus size={15} />
           {uploadingKind === "pfp" ? "Uploading" : "Avatar"}
-          <NativeFileInput type="file" accept="image/*" onChange={(event) => uploadMedia("pfp", event.target.files?.[0] || null)} />
+          <NativeFileInput type="file" accept="image/*" onChange={(event) => selectMedia("pfp", event)} />
         </label>
       </div>
     </div>

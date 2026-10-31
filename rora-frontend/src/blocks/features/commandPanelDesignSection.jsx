@@ -1,3 +1,4 @@
+import { unusableFileError } from '../../platform/mediaRefusal.js';
 import "../../commands/pages/commandResources.css";
 import { CommandTaskPage, CommandTaskGroup, CommandTaskRow } from "../../commands/pages/CommandTaskPage.jsx";
 import { useCommandPageBack } from "../../commands/pages/commandPageGuard.js";
@@ -287,15 +288,22 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
       // 202: the image is admitted privately and appears once its check passes.
       setNotice(uploadNotice(label, response));
     } catch (error) {
-      const uncertain = commandOutcome({ error }).outcomeState === "uncertain";
+      const outcome = commandOutcome({ error });
+      const uncertain = outcome.outcomeState === "uncertain";
       if (!uncertain) await operation.settle();
+      if (unusableFileError(error)) {
+        // Text/positions and current server visuals stay. A second Apply cannot
+        // replay the refused File, even if a position has since changed.
+        setDrafts(previous => { const next = { ...previous }; delete next[slot]; return next; });
+        if (draft.url) { URL.revokeObjectURL(draft.url); objectUrlsRef.current.delete(draft.url); }
+      }
       if (uncertain) {
         setUncertainSlots(previous => ({ ...previous, [slot]: true }));
       }
       setNotice({
         tone: "error",
         message: uncertain ? "The image update could not be confirmed. Your chosen image is kept here; check the current images before applying again."
-          : error?.response?.data?.error || "The image could not be applied. Your chosen file is kept here.",
+          : unusableFileError(error) ? outcome.message : error?.response?.data?.error || "The image could not be applied. Your chosen file is kept here.",
       });
     } finally {
       setSavingSlot("");

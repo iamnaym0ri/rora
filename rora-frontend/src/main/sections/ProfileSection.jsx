@@ -1,4 +1,4 @@
-import { unusableFileError, UNUSABLE_FILE_MESSAGE } from '../../platform/mediaRefusal.js';
+import { unusableFileError, unusableFileMessage } from '../../platform/mediaRefusal.js';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import useHeldText from '../../platform/useHeldText.js';
 import { mainProfileHeldItems, mainProfileHeldReceipt, mainProfileHeldScope } from '../../platform/profileHeldSave.js';
@@ -2968,13 +2968,13 @@ export default function ProfileSection() {
     } catch (err) {
       if (!current()) return;
       if (unusableFileError(err)) {
-        setProfileSaveError(UNUSABLE_FILE_MESSAGE);
+        setProfileSaveError(unusableFileMessage(err.response.data.code));
         // The API rejected the upload before changing the profile. Remove only
         // these local selections; retained profile URLs and text stay intact.
         for (const field of ['pfp', 'banner', 'background']) {
           if (profileEditFiles[field]) updateProfileEditFile(field, null);
         }
-        toast.error(UNUSABLE_FILE_MESSAGE);
+        toast.error(unusableFileMessage(err.response.data.code));
       } else {
         setProfileSaveError('Couldn’t confirm the profile save. Your changes are kept.');
         toast.error(err?.response?.data?.message || "Could not update profile visuals.");

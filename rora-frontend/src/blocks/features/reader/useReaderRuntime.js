@@ -1,3 +1,4 @@
+import { unusableFileError, unusableFileMessage } from '../../../platform/mediaRefusal.js';
 import { useVerse } from '../../../verseContext.js';
 import useRecipePanelReturn from '../../../commands/useRecipePanelReturn.js';
 import useDismissLayer from '../../../platform/useDismissLayer.js';
@@ -507,6 +508,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
   const saveDraft = useCallback(async () => {
     if (!compose || !draft || pending.save || inFlight.current.has("save")) return;
     if (!online) { setDraftError("You are offline. Your draft is still here."); return; }
+    if (draft.workFileRefusal) { setDraftError(unusableFileMessage(draft.workFileRefusal)); return; }
     const title = String(draft.title || "").trim().slice(0, 200);
     if (!title) { setDraftError("A title is required."); return; }
     inFlight.current.add("save");
@@ -537,6 +539,15 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
             file: effectiveDraft.workFile,
           });
         } catch (uploadError) {
+          if (unusableFileError(uploadError)) {
+            // Keep prose and existing references, remove only the rejected bytes.
+            // Require an explicit remove/replace before publishing without them.
+            effectiveDraft = { ...effectiveDraft, workFile: null, workFileNote: '',
+              workFileRefusal: uploadError.response.data.code,
+              workFileError: unusableFileMessage(uploadError.response.data.code) };
+            setDraft(effectiveDraft);
+            draftCache.set(String(verseId), { compose, draft: effectiveDraft, baseline: draftBaseline });
+          }
           setDraftError(resourceErrorInfo(uploadError).message);
           return;
         }

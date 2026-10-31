@@ -379,3 +379,8 @@ See [round2-parent-data.md](round2-parent-data.md) and [verification](evidence/r
 ## Round 2 parent-link invalidation checkpoint
 
 See [round2-parent-changes.md](round2-parent-changes.md) and [verification](evidence/round2-parent-changes/verification.json). PS-AGE-API-904 invalidation, draft-preserving Main/Verse reload and detached deletion status implemented on source/fixtures; canonical finding remains unverified across roles, PS-3.14 in_progress. 77 Node tests and 317 browser assertions pass; 27-file lint clean. Same eight bindings; BOUND FILES FINAL yes. MAIN UI TOUCHED: authorized 904 Settings refresh/retry/draft handling, saved-data-request recovery and inbox/time invalidation wiring. No phone, social, build or production action. Independent 904 fixture work is ready for the single corrected reviewed server incorporation, guarded build and delta client-source. No live or physical pass claimed.
+
+
+## CS-1 Reader and visual refusal checkpoint
+
+See [r3-cs1-reader-visuals.md](r3-cs1-reader-visuals.md) and [verification](evidence/cs1-reader-visuals/verification.json). PS-SAFE-API-906 remains partial, PS-3.20 in_progress. Reader file refusal/reload, curator/profile safe copy, design file removal, group/profile visuals and Verse settings consume the pinned CS-1 contract.35Node/3Channel/116browser assertions pass;14-file lint clean. MAIN UI TOUCHED: approved group/profile refusal copy and group draft preservation.347/349bindings match; two contract-required changes kept in cumulative candidate request, no intermediate refresh. Fresh A16 read-only preservation matches preceding receipt; no install/social/production action. Remaining composers and Verse DM/Look Into checks precede the completed CS delta candidate.

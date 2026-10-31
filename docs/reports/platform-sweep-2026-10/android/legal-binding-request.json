@@ -1,5 +1,5 @@
 {
-  "base": "3eef61b3212a2a24bbebf739abd1d13b20a643ce",
+  "base": "a7e56ba1b2b042c78a9209362d6d8c272d64ec85",
   "mergedServer": "1bc24f8a6314faf4b74c81ebaba1ac2b0a70f318",
   "activationAllowed": false,
   "files": {
@@ -9,7 +9,7 @@
     },
     "rora-frontend/src/blocks/features/settingsBlock.jsx": {
       "current": "21d9ddb28316e35f3d0b059a54f7132161fd288c48ed727ee2eb1d0f0d60aaca",
-      "required": "21d9ddb28316e35f3d0b059a54f7132161fd288c48ed727ee2eb1d0f0d60aaca"
+      "required": "cde713af30428bb07a6a68435a947a5efc6d8f900eb61ce22544f07aeb34da39"
     },
     "rora-frontend/src/main/MainShell.jsx": {
       "current": "7d555238b8ba3cea86364162f482342dfed87562589443142b2c67487e966ced",
@@ -33,12 +33,12 @@
     },
     "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx": {
       "current": "79f41a1a43a4342cfb6b23289b9b4386c3cbec5e163542cc4ca73f55574d48d2",
-      "required": "79f41a1a43a4342cfb6b23289b9b4386c3cbec5e163542cc4ca73f55574d48d2"
+      "required": "2f91ac3f47d16e600aecea0c69761fcae08f5a49d7f649c9dcfe1b617c8ef539"
     }
   },
-  "instruction": "Carry the fulfilled eight hashes from Round 2. No bound file changed in this CS-1 chunk; no refresh requested. Recheck the cumulative request at the next client-source. Preserve unrelated bindings and activationAllowed=false.",
-  "candidate": "containing client-work commit; CS-1 refusal chunk",
+  "instruction": "Intermediate client-work only: do not refresh yet. Carry this cumulative eight-file request to the next client-source; preserve unrelated bindings and activationAllowed=false. Remaining CS-1 consumers may require another bound edit.",
+  "candidate": "containing client-work commit; CS-1 Reader and visual refusals",
   "reviewBase": "b5c927f4e56ee2451500688119f70fa7439c4abb",
-  "boundFilesFinal": true,
-  "status": "All eight required hashes remain incorporated; no new refresh requested."
+  "boundFilesFinal": false,
+  "status": "Six of eight hashes match; two contract-required CS-1 settings edits pending the cumulative client-source refresh."
 }

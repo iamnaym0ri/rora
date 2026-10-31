@@ -1,3 +1,4 @@
+import { unusableFileError } from '../../../../platform/mediaRefusal.js';
 // Channel Hub Profile Overlay — transport.
 //
 // ONE projection request per explicit open. No polling, no heartbeat, no
@@ -181,6 +182,7 @@ export function createProfileTransport(http) {
           return { ok: false, failure: PROFILE_FAILURE.ABORTED };
         }
         const status = error?.response?.status ?? null;
+        if (unusableFileError(error)) return { ok: false, failure: PROFILE_FAILURE.INVALID, status, code: error.response.data.code };
         if (status == null) return { ok: false, failure: PROFILE_FAILURE.OFFLINE };
         return { ok: false, failure: failureForStatus(status), status };
       }

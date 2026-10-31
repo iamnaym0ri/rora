@@ -1,0 +1,63 @@
+{
+  "status": "pass",
+  "base": "a7e56ba1b2b042c78a9209362d6d8c272d64ec85",
+  "fixtureSource": "60111dd39aab49edb06d8af276060040253514cf",
+  "contractSha256": "a66c844cd3170d130e5c5c317b32d4cd1d6fe87c7dd31f2a252d6ae454b8a8fa",
+  "proof": "source and isolated fixture; phone preservation read only",
+  "nodeTests": 35,
+  "channelContractChecks": 3,
+  "browser": {
+    "checks": 116,
+    "errors": [],
+    "external": 0,
+    "realApi": 0
+  },
+  "legalBindings": {
+    "total": 349,
+    "match": 347,
+    "pending": [
+      "rora-frontend/src/blocks/features/settingsBlock.jsx",
+      "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx"
+    ]
+  },
+  "cumulativeBindings": 8,
+  "boundFilesFinal": false,
+  "guardedBuild": "not run; progress chunk with two known binding mismatches",
+  "preservation": {
+    "account": 30,
+    "drafts": 5,
+    "actions": 0,
+    "mutations": 0,
+    "journalHash": "89a47be1b5770e204db04999b05b95847419b31c98e38ba2fcd8c58da305dac5",
+    "rowAndSessionHashesMatch": true,
+    "apkSha256": "46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b",
+    "installedSource": "ccee4b3f",
+    "install": false,
+    "phoneLockReleased": true
+  },
+  "locks": {
+    "rora-frontend/package-lock.json": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "backend-logic/package-lock.json": "9e8bda3121120e79fcabc8e48bbfc78d612f3430ef2715f87b9e4e640405ad95"
+  },
+  "changedProductFiles": {
+    "rora-frontend/src/blocks/features/channel-hub/profile/ChannelHubProfileHost.jsx": "1c4267bde9bd7d998a0d9d76972be003b5e720ba5dca30f499f13c4676bf02d2",
+    "rora-frontend/src/blocks/features/channel-hub/profile/profileTransport.js": "f92ad79937e9ca326598970f42d9147ef733a4f159802b6ccffe53a85df38d70",
+    "rora-frontend/src/blocks/features/commandPanelDesignSection.jsx": "7436e8523101e3702e3d7ed2dd57768d1bfeecdbbd287beff015ace87653ec6b",
+    "rora-frontend/src/blocks/features/reader/ReaderComposer.jsx": "a75d4b5d72e3d3f32fb1bafcff48ee28a4f8cf7815f0980560bfe17af8e48bc8",
+    "rora-frontend/src/blocks/features/reader/readerCreateFailure.js": "eff4cc33153694121c26519955b34cae79e10d5e1c29ebb7b5b06d28f1d8561e",
+    "rora-frontend/src/blocks/features/reader/readerRuntimeModel.js": "ab5e917bbe762839dd2c639709540b212832f85ffc0788baafa1d73cadc8632e",
+    "rora-frontend/src/blocks/features/reader/useReaderRuntime.js": "5388144c01a60a7ccf41c45c6d506fd4b571b9358c2afa9b3f24d16f32a2c8f0",
+    "rora-frontend/src/blocks/features/settingsBlock.jsx": "cde713af30428bb07a6a68435a947a5efc6d8f900eb61ce22544f07aeb34da39",
+    "rora-frontend/src/main/messages/components/GroupCreateModal.jsx": "17b6265190729a0211f1d1b716c35c05f3ae42ffd0043e68e970351a1ef9fc1d",
+    "rora-frontend/src/main/messages/components/GroupManageModal.jsx": "03d278bce95281d5459c0c3e556aee80235bb54385a0d717c05fe7abab776108",
+    "rora-frontend/src/main/sections/ProfileSection.jsx": "b80922d8c56e5d806459bf3c04bf7914bee2576ff8074c420832654bc02e2907",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx": "2f91ac3f47d16e600aecea0c69761fcae08f5a49d7f649c9dcfe1b617c8ef539"
+  },
+  "limits": [
+    "Remaining Main/Aesthetic/Showcase composers and Verse DM/Look Into refusal consumption need continuation",
+    "Main profile and Channel Hub host presentation are source-traced; their changed safe-copy dependencies have fixture coverage, not a new full editor pass",
+    "No later server source incorporated; no product physical/live/independent verification",
+    "No install/build/deploy/env change/social action",
+    "Canonical PS-SAFE-API-906 remains open; partial client implementation"
+  ]
+}

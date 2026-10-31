@@ -1,3 +1,4 @@
+import { unusableFileError, unusableFileMessage } from '../../platform/mediaRefusal.js';
 import NativeFileInput from "../../platform/NativeFileInput.jsx";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ACCENT_CHOICES } from "../../verses/aestheticAccentChoices.js";
@@ -529,7 +530,7 @@ function ProfileEditorField({
       setTempPreview(kind, null);
     } catch (e) {
       setTempPreview(kind, null);
-      setUploadError(e?.response?.data?.error || e?.message || "Upload failed");
+      setUploadError(unusableFileError(e) ? unusableFileMessage(e.response.data.code) : e?.response?.data?.error || e?.message || "Upload failed");
     } finally {
       setUploading((prev) => ({ ...prev, [kind]: false }));
     }

@@ -1,0 +1,40 @@
+✔ Retry-After seconds and dates are respected without granting resend (4.6059ms)
+✔ only definite typed noncommit permits correcting a rejected upload (0.5153ms)
+✔ long publication retains exact draft/payload once and outlives draft expiry (9.201ms)
+✔ legacy drafts and nonmatching captions are retained without conversion (0.357ms)
+✔ prepare saves durably before any request; the first send makes no status check (10.144ms)
+✔ two submissions of one conversation are independent; a text is never "operation_pending" behind a media send (7.0352ms)
+✔ the C5 one-slot row of a conversation is listed for recovery (2.8861ms)
+✔ a typed refusal after the receipt check is final on a later attempt; without it a later 400 stays unknown (2.7969ms)
+✔ a prepared submission refused on its first POST is released (C6 integration); a refused check after a lost answer never is (7.0893ms)
+✔ a missing cancel route or operation retains the original uncertain submission (2.1291ms)
+✔ a status check that finds the operation cancelled releases it and hands back its words (1.1761ms)
+✔ Remove from this phone: cancelled, committed (never "recalled") and no answer (3.0762ms)
+✔ typed server answers map to honest decisions (1.4004ms)
+✔ per-conversation queues: a failing media send waits off the queue; texts here and elsewhere go on (29.3856ms)
+✔ a waiting send can be woken early (a load showed it committed) (12.0807ms)
+✔ sender labels come from the server fields; a short check reads as ordinary sending (1.4124ms)
+✔ the build declares the media-admission capability without breaking recipe declarations (0.8527ms)
+✔ Verse design images: pending states and an honest upload notice (3.3504ms)
+✔ invalid_media_bytes: definite refusal, no same-file retry now or after recovery (2.7596ms)
+✔ unsupported_media_type: definite refusal, no same-file retry now or after recovery (0.5538ms)
+✔ file_too_large: definite refusal, no same-file retry now or after recovery (0.3139ms)
+✔ unknown/transient failures and whole-body size retain their separate policies (0.8363ms)
+✔ Reader and avatar safe copy: file_too_large_to_check (2.6ms)
+✔ Reader create keeps uncertain coordinate: file_too_large_to_check (0.4463ms)
+✔ Hub picture transport preserves typed refusal: file_too_large_to_check (50.8787ms)
+✔ Reader and avatar safe copy: unsupported_media_type (0.3666ms)
+✔ Reader create keeps uncertain coordinate: unsupported_media_type (0.4604ms)
+✔ Hub picture transport preserves typed refusal: unsupported_media_type (1.1323ms)
+✔ Reader and avatar safe copy: invalid_media_bytes (0.3651ms)
+✔ Reader create keeps uncertain coordinate: invalid_media_bytes (0.2891ms)
+✔ Hub picture transport preserves typed refusal: invalid_media_bytes (1.5902ms)
+✔ Non-file and transient responses are not definite file refusals (3.612ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 362.2901
