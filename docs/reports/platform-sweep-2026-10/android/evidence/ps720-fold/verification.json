@@ -1,0 +1,144 @@
+{
+  "task": "android-incorporate-server",
+  "execution": "android-mvwruu82-qu2cy",
+  "causation": "3691256f-50df-430d-b4a8-291dc36ba400",
+  "finding": "PS-UX-IOS-720",
+  "reviewBase": "53483b81cc657786cc558970771d4d385f39ead1",
+  "fold": {
+    "source": "8736a8b3fb4503856fb1c97f65daf38ebf98f821",
+    "base": "7bff04a5208d3b596a9767588555051c91cccf03",
+    "priorClient": "8c76f5018be2b935750ba35dbb26b5f044f20f41",
+    "files": [
+      {
+        "path": "backend-logic/tests/commandPanelFreeze/frozen/intent-surface.json",
+        "changes": 3,
+        "sha256": "6818e92d62f7a7eef69612fb1c80bb7fa472d27d0e629376e3e6c29d47efb31f"
+      },
+      {
+        "path": "backend-logic/tests/commandPanelFreeze/frozen/command-inventory.json",
+        "changes": 126,
+        "sha256": "00ce2069cac6c389349adcd797d307d61d953725f110a820ab274b73e89cab97"
+      },
+      {
+        "path": "shared/legal/release.json",
+        "changes": 1,
+        "sha256": "d2ba744300010b4fca9dbc4baf7a12853192bdff21f34408061a74aa7f88ce68"
+      }
+    ]
+  },
+  "integrity": {
+    "bindings": 349,
+    "matches": 349,
+    "activationAllowed": false,
+    "locks": {
+      "rora-frontend": {
+        "sha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+        "installedPackagesChecked": 287,
+        "mismatches": 0,
+        "source": "prior npm ci exact-lock dependency tree"
+      },
+      "backend-logic": {
+        "sha256": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5",
+        "installedPackagesChecked": 301,
+        "mismatches": 0,
+        "source": "prior npm ci exact-lock dependency tree"
+      }
+    },
+    "snapshotFileCount": 5075
+  },
+  "steps": [
+    {
+      "name": "legal",
+      "command": "node --input-type=module -e import {assertLegalArtifactIntegrity} from './shared/legal/releaseGuard.mjs'; const r=assertLegalArtifactIntegrity(); if(r.activationAllowed!==false)throw Error('Unexpected activation'); process.stdout.write('349/349 bindings; activationAllowed=false\\n');",
+      "exitCode": 0
+    },
+    {
+      "name": "pipeline",
+      "command": "node backend-logic/tests/pipelineReconstructionPhase4.contract.mjs",
+      "exitCode": 0
+    },
+    {
+      "name": "recovery",
+      "command": "node --test rora-frontend/tests/contracts/verseCommandPanel.cp05-recovery.test.mjs",
+      "exitCode": 0
+    },
+    {
+      "name": "phase6",
+      "command": "node C:\\rw\\main-b4\\output\\ps-release-ci-a1\\toolchain\\node_modules\\npm\\bin\\npm-cli.js --prefix backend-logic run -s test:command-panel-phase6",
+      "exitCode": 0
+    },
+    {
+      "name": "runtime",
+      "command": "node --test rora-frontend/tests/contracts/verseCommandPanel.launcherOptOut.test.mjs",
+      "exitCode": 0
+    },
+    {
+      "name": "build",
+      "command": "node C:\\rw\\main-b4\\output\\ps-release-ci-a1\\toolchain\\node_modules\\npm\\bin\\npm-cli.js --prefix rora-frontend run -s build",
+      "exitCode": 0
+    },
+    {
+      "name": "lint",
+      "command": "node C:\\rw\\main-b4\\output\\ps-release-ci-a1\\toolchain\\node_modules\\npm\\bin\\npm-cli.js --prefix rora-frontend run -s lint",
+      "exitCode": 0
+    }
+  ],
+  "results": {
+    "freeze": "9813/9813",
+    "operations": "18/18",
+    "pipeline": "63/63",
+    "recovery": "23/23",
+    "phase6": "39/39",
+    "authorityParity": "7/7,61440 assertions",
+    "authority": "51/51",
+    "launcherRuntime": "22/22",
+    "lintErrors": 0,
+    "lintWarnings": 115,
+    "ordinaryBuild": "pass; standard prebuild, Vite build and postbuild; no bypass",
+    "privateBundle": "92 text assets;0 forbidden findings"
+  },
+  "build": {
+    "type": "ordinary web validation build, CI fixture origin; not phone/store release",
+    "fileCount": 186,
+    "manifestSha256": "2abfdeda72e121382a296d2991215427ff8f102313c43ab1f3a190ff3ad99b1d"
+  },
+  "rawLogDirectory": "C:\\rw\\main-b4\\output\\ps720-fold-a1",
+  "rawLogs": {
+    "build.log": {
+      "sha256": "8218eb957e0a683b641cea073adde58e164307cae6cb3ba734bcd4cf5e27b4e7",
+      "bytes": 23590
+    },
+    "legal.log": {
+      "sha256": "c314aec00de02bcdcde0dbb6dcbdd00a5be606ed68e13f8c47c9c22e0245ba16",
+      "bytes": 42
+    },
+    "lint.log": {
+      "sha256": "3eb3b3d033e20ad0eb7c8eb7cbe87480db790246203d3dd1ed89ebe0e837bf64",
+      "bytes": 27828
+    },
+    "phase6.log": {
+      "sha256": "5a91a01868cf1a3a45e396bc096d6dbab1d630dd3c98425f5a7f8ba27c10dd77",
+      "bytes": 194
+    },
+    "pipeline.log": {
+      "sha256": "f7f3c09fa8ddaf8dd9e0ba2753d4317c393fbe65b7bd6c9ab8247757591ceb13",
+      "bytes": 56
+    },
+    "recovery.log": {
+      "sha256": "f948ccbc9d79b2adf3586a2724f1a595dbb25c66c7ee7da4608b583b7b1433e0",
+      "bytes": 4788
+    },
+    "runtime.log": {
+      "sha256": "3f0593478b36b632ad3c9685998b750ea5d030942833b96a8920aad21f7b767d",
+      "bytes": 4651
+    }
+  },
+  "ci": "Exact pushed-head run metadata is recorded after this commit in output/ps720-fold-a1/github-<head>.json and the relay handoff. Do not infer success from prior commits.",
+  "guards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "mainUiTouched": "none",
+  "phoneSocialProductionActions": 0
+}

@@ -1,6 +1,6 @@
 {
-  "base": "6b725e84c5d31cb3cd5bdcda0a0b541f72f93339",
-  "mergedServer": "7bff04a5208d3b596a9767588555051c91cccf03",
+  "base": "8c76f5018be2b935750ba35dbb26b5f044f20f41",
+  "mergedServer": "8736a8b3fb4503856fb1c97f65daf38ebf98f821",
   "activationAllowed": false,
   "files": {
     "rora-frontend/src/Auth.jsx": {
@@ -60,15 +60,15 @@
       "required": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4"
     },
     "rora-frontend/src/verseNav.jsx": {
-      "current": "6b64024ea37594fcf944c257c3ca5d09c77565dfe4ce88ebd252c89ed33e02bb",
+      "current": "373856b7ebbe8509d89cca250089cf8df19343acbd7b3ea056621019aaf160d0",
       "required": "373856b7ebbe8509d89cca250089cf8df19343acbd7b3ea056621019aaf160d0"
     }
   },
-  "instruction": "Server: refresh only verseNav.jsx to the required SHA for PS-UX-IOS-720, preserve activationAllowed=false, and return one narrow server-source with the requested freeze baseline correction. Android then incorporates only those corrections and runs the guarded ordinary build/CI before one combined client-source. No intermediate or unrelated refresh.",
-  "candidate": "PS-UX-IOS-720 launcher/help/route-lock correction atop independently reviewed R3C-5/R3C-6 (#1569). Buildable candidate awaits server-owned legal and freeze baseline updates.",
+  "instruction": "Satisfied by server-source8736a8b3 and incorporated byte-for-byte: two requested freeze records and one legal binding only. No further binding refresh requested; preserve activationAllowed=false.",
+  "candidate": "Cumulative client delta from53483b81: reviewed R3C-5/R3C-6, PS-UX-IOS-720 launcher correction and its server-owned baseline/binding refresh.",
   "reviewBase": "53483b81cc657786cc558970771d4d385f39ead1",
   "boundFilesFinal": true,
-  "status": "348/349 bindings match. Only verseNav.jsx requires refresh; prior14 cumulative files unchanged. BOUND FILES FINAL: yes.",
+  "status": "349/349 bindings match; all15 cumulative entries current==required. BOUND FILES FINAL: yes.",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
