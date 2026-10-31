@@ -1,0 +1,19 @@
+{
+  "client": "3eef61b3212a2a24bbebf739abd1d13b20a643ce",
+  "native": "fa7b653b6968f610844ac871e99c05343d09f435",
+  "sourceHandoff": "2f5ea072a27f21cf2c1786af13b683bcd01112d2 / #1438",
+  "app": {
+    "bundleIdentifier": "com.rorasocial.app",
+    "bundleVersion": "1",
+    "version": "1.0.0",
+    "url": "file:///private/var/containers/Bundle/Application/AA7AFB6A-57B7-4171-AA18-0C83A25DC38F/App.app/"
+  },
+  "installationUrlMatchesA4": true,
+  "newInstall": false,
+  "device": {
+    "marketingName": "iPhone 11",
+    "productType": "iPhone12,1",
+    "osVersionNumber": "27.0",
+    "osBuildUpdate": "24A437"
+  }
+}

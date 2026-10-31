@@ -1,0 +1,54 @@
+{
+  "at": "2026-10-31T02:15:38.434Z",
+  "path": "/verse/anshow/feed",
+  "type": "mutation",
+  "titleExact": true,
+  "uploadId": "ca58256e-0edb-4d0f-9c3c-009accc9efe6",
+  "uploadState": null,
+  "attemptPresent": false,
+  "stagedMediaPresent": false,
+  "missingFilePresent": true,
+  "controls": [
+    {
+      "label": null,
+      "text": "Public",
+      "disabled": false
+    },
+    {
+      "label": null,
+      "text": "Members",
+      "disabled": false
+    },
+    {
+      "label": null,
+      "text": "Private",
+      "disabled": false
+    },
+    {
+      "label": null,
+      "text": "Advanced details",
+      "disabled": false
+    },
+    {
+      "label": "Close editor and keep draft",
+      "text": "",
+      "disabled": false
+    },
+    {
+      "label": null,
+      "text": "Discard draft",
+      "disabled": true
+    },
+    {
+      "label": null,
+      "text": "Check image",
+      "disabled": false
+    },
+    {
+      "label": "Publish work",
+      "text": "",
+      "disabled": true
+    }
+  ],
+  "alerts": []
+}

@@ -2,21 +2,52 @@
 
 ## 1. RESUME HERE
 
-**Phase 3 r3, imac-parity-client, execution `imac-mvvmng77-ifif9`, attempt a4.**
-Read `native-settings-keyboard-a4.md` first. Outcome: **ios-source first** for
-native correction; no client-parity pass. Native product commit
-`fa7b653b6968f610844ac871e99c05343d09f435` is now built and installed with exact
-client `3eef61b3212a2a24bbebf739abd1d13b20a643ce` (#1413). Native delta base
-`2d7e8fe071bdf5f6afd8c60d158a1d6030a81107`; docs parent
-`0528937e3abc9f00b58352913be4edc7154aa107`. Branch ios/platform-sweep.
-Causation `d92ced49-a535-4e8e-99e9-c582d899b751`. Current context is at this
-report's containing docs commit. Source-ready handoff is owed at this checkpoint;
-check the execution's board messages on retry before publishing anything.
-Last prior handoff: blocked #1428 (a3/docs0528937e), now superseded. a2 had no
-side effects. Native source requires server review; shared companion fix goes
-to Android. No peer product merged or edited.
+**Phase3 r3, imac-fix-continue, execution `imac-mvvleg5i-q3tpw.a1`.**
+Read `phone-followup-911-717.md` and its evidence receipt first. Current task:
+911 feature-only probes +704/717 follow-up, with no reinstall. Docs base and
+last completed handoff: `2f5ea072a27f21cf2c1786af13b683bcd01112d2`, ios-source#1438.
+Native product remains `fa7b653b6968f610844ac871e99c05343d09f435`, delta from
+`2d7e8fe071bdf5f6afd8c60d158a1d6030a81107`. Exact installed client remains
+`3eef61b3212a2a24bbebf739abd1d13b20a643ce` (#1413). Current context is at this
+report's containing docs commit on ios/platform-sweep. No product edits here.
+Validated input#1403/2d7e8fe07 four artifacts fetched/hash-verified. Causation
+`11bb53e0-3536-404f-9c27-34c23b23f5e8`. Publish ONE ios-work handoff; check board
+on retry before posting. Do not republish1438 or reinstall its composition.
 
-**Start check:** local/remote0528937e matched; fetched Android, kept exact#1413
+**911 COMPLETE for current iPhone runtime:** device iPhone11/iOS27.0(24A437).
+Both installed Rora WKWebView and Safari27 HTTPS page expose RTCRtpScriptTransform,
+sender/receiver transform properties, Worker/TransformStream/crypto.subtle; both
+legacy createEncodedStreams APIs absent. Exact LiveKit2.17.2 predicate true.
+API presence only: no call, media, worker, key, permission or peer connection.
+Minimum-runtime/other-browser/media-flow proof remains separate. Calls encrypted
+in transit and not recorded; no mode enabled. Neutral Safari tab closed natively;
+existing tabs not operated. UA18_7 is a compatibility token, not device OS proof.
+
+**717 checked once, still OPEN:** old tagged draft restored, uploadca58256e
+unchanged, no stagedMedia/save attempt. Discard now exists but is disabled until
+receipt. Native Check image GET at31Oct02:17:35Z returns404, no usable v2receipt;
+Publish/Discard stay disabled. No retry, new upload or deletion. Existing mount
+handler promotes draft→non-expiring mutation, same value hash; other4rows exact.
+All5entry values and push hashes preserved, working/durable hash now
+241c05b48461d8a186eb8ec477ea528a647cdaa22f441384960384dad3360e9f.
+Do not substitute the server's earlier absence proof into client state. Wait for
+reviewed receipt route live, then status-first UI cleanup.704/719 evidence carries
+from1438 unchanged; no repeated lifecycle/keyboard/text-size checks.
+
+**Automation:** initial timeout enabling UI Automation resolved after owner
+"pass entered"; existing runner started, all probes and717 checks completed.
+During final cleanup an empty owned-Verse search overlay prevented Feed tap;
+runner stopped before noticing that overlay, and restarting timed out again.
+Owner entered the on-device pass again; existing runner resumed. Native Close
+then Feed completed. Final preservation and installed HTML/entry hashes match;
+no dialog, BODY focus, /main/feed. WDA and both forwards stopped only after
+cleanup was verified. No owner step remains. No app reinstall or shared daemon
+restart. Skill rora-iphone.
+
+**Native correction carried from1438 (review remains open):**
+Read native-settings-keyboard-a4.md. No client-parity pass exists.
+
+**Historical a4 start check:** local/remote0528937e matched; fetched Android, kept exact#1413
 rather than later progress. All five inherited untracked entries preserved.
 Existing a3 signed install was confirmed, account28/session200 and five rows
 unchanged. Apple age prompt was gone; owner's choice UNKNOWN. Did not repeat
@@ -72,8 +103,8 @@ error carrynoage,consentunknown. Regionaleligibility is not requestavailability.
 No26.4API.64Swift+14normalizerfixtures and unsignedReleasearchivecarry; a3 now
 proves signing+nativeconsentpresentation only.031/910response/enforcement open.
 Agecontract2026-10-29.2 SHA d30b8188a0e6313b0a70d61439cddd83b74a382c72b19f4047ff7a0838700341.
-911installedWKWebView/Safari featureprobe remainsUNKNOWN; prepared
-`evidence/native-r3-age/encoded-transform-probe.js`,notrun.No calls/media.
+911 current-runtime feature probes now recorded above using
+`evidence/native-r3-age/encoded-transform-probe.js`. No calls/media.
 
 **Owner decisions:**904optionA mutualconsentteen/adultparent, eitherends;
 legalrails remain;restorationonend;noidentityvendor. Age/countrymock/sandboxonly,
@@ -88,21 +119,23 @@ Neverrepeat upload/delete. PS-3.12/PS-U.04verified. Release2/seal/owneracceptanc
 
 ## 2. Next step
 
-Finish this attempt with ONE source-ready/ios-source handoff for the native
-correction and report. Server reviews fa7 delta from2d7; Android fixes719's
-keyboard-visible modal sizing and the separate#1426 contract findings. Then
-resume client-parity on the exact next approved client source with native fix.
-Do not repeat this install for unchanged source. Start with fresh preservation.
-Outstanding physical coverage:904 mocked parent links/controls/data/export/time
-limit/safety exits,014/904 settings,edgeBack,continuous VoiceOver traversal,
-717 explicit draft discard/status recovery.031/910 signed responses,903 window,
-703 provider andO16 off-phone deletion/revocation still open. Do not select a
-real privacy/age choice on the owner's behalf. No production/deploy/env/SQL.
+Publish this coherent evidence chunk as ios-work.911 current-iPhone feature
+subset complete;704/719 carried;717 remains open due404/no receipt. Server
+reviews1438 native correction; Android fixes719 modal keyboard sizing/stacking
+and completes its client candidate. Do not re-run unchanged704 observations.
+Do not retry717 until reviewed v2 upload-status route is available after release;
+then one original-coordinate read and own tagged-draft discard only if permitted.
+No manual storage erase. No new owner authorization needed for those agent steps.
 
-Separate dispatch:911 feature-only probe; CS clients after published contracts;
-CS server-source delta review from1bc24f8a, carry accepted facets. Final release
-needs combined reviews, granted migrations/livechecks, versions/storeURLs and
-both phones. Native build path:
+Outstanding separate physical work:904 mocked parent links/controls/data/export/
+time limit/safety exits,014/904 settings,edgeBack,continuous VoiceOver traversal,
+031/910 responses,903 window and703 provider/O16 off-phone revocation.911 minimum
+runtime/media-flow testing belongs to future integration; no call through relay.
+No production/deploy/env/SQL. New peer progress1432R3C corrections at59b410e4,
+1434CSworker atf2c92123 and1436Showcase at53a074b1 not incorporated/reviewed;
+#1426/#1405 independent verdicts remain until their actual re-reviews.
+Final release needs combined reviews, granted migrations/livechecks, versions/
+storeURLs and both phones. Current App path remains:
 .b6-builds/platform-sweep-client-parity-3eef61b3/DerivedData/Build/Products/Debug-iphoneos/App.app.
 
 ## 3. Open items and register IDs
@@ -136,19 +169,23 @@ PS-3.12/PS-U.04 verified by server#1254. No store/seal completion inferred.031 n
 `3eef61b3212a2a24bbebf739abd1d13b20a643ce` + native
 `fa7b653b6968f610844ac871e99c05343d09f435`, signed Debug1.0.0(1), new native
 correction installed once in place31Oct01:50:52Z. Entry index-C-NAvdg4.js and
-152ordinaryassets unchanged;42nativefiles exact. All current evidence in
-`evidence/client-parity-3eef61b3/retry-a4/`. Old a3 build/signing proof carries
+152ordinaryassets unchanged;42nativefiles exact. Build/install evidence in
+`evidence/client-parity-3eef61b3/retry-a4/`; latest device/probe/preservation
+evidence in `evidence/phone-followup-911-717/receipt.json`. Old a3 build/signing proof carries
 for Apple capabilities, not current executable identity. No release assertion.
-Account28/session200,2drafts/3failed/0mutations, all five recovery rows preserved;
-working and durable journal
-`a29f619e919663ba6da52fccd528d20407bd87722d1845cc7911efed90f3210b`.
+Account28/session200. Current717follow-up retains all5 entry values; client
+promotes only legacy717 draft→mutation. Counts1draft/3failed/1mutation, other4rows
+exact. Working/durable hash241c05b48461d8a186eb8ec477ea528a647cdaa22f441384960384dad3360e9f.
+Previousa4hasha29f619e... remains historical, not current after legitimate promotion.
 No deletion/deactivation/password submitted, no social action, no parent or
 real minor change. Temporary lifecycle feedback typed and erased natively.
 VoiceOver attempted; continuous-on traversal not certified; original OFF state
 observed afterwards. Final receipt confirms text size50%, Larger Accessibility Sizes off,
 VoiceOver off, /main/feed with BODY focus/no dialog/full896-point viewport.
-All five rows, durable journal and four push hashes match. WDA+forwards stopped.
-Feed capture is loading, not a feed-rendering test. No unchanged rebuild/reinstall needed.
+Latest follow-up: all five entry values preserved; other4rows and push hashes
+exact; only717 type changes as documented. Native Close/Feed complete, temporary
+search empty, no dialog/BODY focus; WDA+forwards stopped. No unchanged rebuild
+or reinstall needed. This is not a feed-rendering pass.
 
 One benign AestheticVerse1/Only me post3488 published30Oct00:00:34.399Z,
 image rendered,admission released. Media object8b2ec316-9d51-4ba5-bf81-571552876a5f.
@@ -162,7 +199,8 @@ Never repeat delete. Prior failed attempt evidence retained;no resend.
 6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73 resolved_no_action/restored.
 Android owns336;do not touch.717 local draft:showcase:1:215:new,
 `[sweep-test] iPhone media audit 20261029`,stagedMedia=null,no saved attempt,
-Publishdisabled in the historical build; current Discard proof remains pending. Uploadca58256e-0edb-4d0f-9c3c-009accc9efe6
+Current Publish/Discard disabled because the single status read returned404;
+legacy row now type mutation, unchanged value. Keep until reviewed route live. Uploadca58256e-0edb-4d0f-9c3c-009accc9efe6
 not resent. Its server absence is now evidenced;Android still owns local cleanup.
 Old failed rows2937/1849/1943 unchanged;empty thread2 draft0text/0files.
 

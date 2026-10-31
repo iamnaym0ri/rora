@@ -307,3 +307,23 @@ and all five recovery rows remain byte-identical. Native correction installed
 once in place; no unchanged install replay. Text size restored; VoiceOver off;
 phone returned to Feed route and automation stopped. Evidence:
 `evidence/client-parity-3eef61b3/retry-a4/receipt.json` and final-preservation.json.
+
+## Phase3 physical follow-up911/717 — 31 Oct2026
+
+Account28 entered existing owner Verse215 through Preview/Enter and opened its
+saved `[sweep-test] iPhone media audit 20261029` draft. Normal member-entry and
+command-result telemetry occurred. No new content, social interaction, upload,
+report or delete. Exactly one Check image GET for original uploadca58256e at
+02:17:35Z returned404; Discard/Publish stayed disabled and no retry occurred.
+Client mount promotes the legacy draft to a non-expiring mutation row without
+changing its value; the other four saved entries are exact. Closed via Close
+editor and keep draft. No direct storage erase. Cleanup of717 remains pending
+receipt availability after the reviewed release; earlier server absence proof
+is not substituted into local state.
+
+Temporary anShow search returned empty; its overlay was closed and Feed restored.
+One neutral Safari probe tab was opened and closed; existing tabs not operated.
+Feature probes did not create a call/media/worker/key/peer connection. Final
+account28/session, five entry values, durable journal and push bindings preserved;
+no accessibility settings changed; WDA/forwards stopped. Evidence:
+`evidence/phone-followup-911-717/receipt.json`. No owner cleanup step remains.

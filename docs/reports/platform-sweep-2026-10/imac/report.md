@@ -1,5 +1,13 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest phone follow-up: 911 current-runtime features recorded; 717 retained.**
+[phone-followup-911-717.md](phone-followup-911-717.md) records positive script-
+transform API availability in installed WKWebView and Safari27; no call/media
+or encryption mode change. Native/client composition unchanged from1438.
+One717 UI status GET returns404 without receipt; client keeps the same draft
+value in a non-expiring recovery row, Discard/Publish disabled. No retry or
+cleanup deletion.704/719 observations below carry; no client-parity pass.
+
 **Current native checkpoint (r3, attempt a4): ios-source first; client parity incomplete.**
 [native-settings-keyboard-a4.md](native-settings-keyboard-a4.md) records measured
 PS-UX-IOS-719: the exact phone Settings route now holds the native outer origin
