@@ -5,7 +5,23 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task (this handoff):** `server-address-review` (exec `server-mvx0z6v6-2k563`) on the iMac's CHANGES-REQUIRED **#1601** on `37f15ac0` (report `imac/server-review-37f15ac0.md` @ `f0d6d308`). **NEW SERVER-SOURCE = `bea6b2a7ae93dd6a493eae3ced2c55c7e90e9f21`** on **`server/platform-sweep-r`**, ONE delta from `37f15ac0` (5 files), pushed and remote-verified. Report: `release-2-1-source.md` §4.1 ON THE R BRANCH.
+- **Current task (this handoff):** `server-assemble` (exec `server-mvx1e4de-kxb59`): **RELEASE 2.1 ASSEMBLED.** R2.1 = **`78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd`** on `server/platform-sweep-r` (pushed, remote-verified).
+  - **Product commit `4c77aa54`:** server-source `bea6b2a7` (iMac #1601 + REVIEW-PASS #1606) plus `rora-frontend/ios/App/App/PrivacyInfo.xcprivacy` from ios-source `35b27392` by path (ios-review #1600). The client is unchanged (R's). R2.1 adds only docs: `release-proposal-2-1.md`, `release-2-1/assembly-checks.txt`, `release-2-1/pgproofs.txt`, `store-forms.md` (PhoneNumber resolved). All are ON THE R BRANCH.
+  - **Trees vs R:** backend-logic 8 files, shared 1, embed-worker 2, .github 1, rora-frontend 1 (ios only); everything else equal.
+  - **Deploy units:** the API (`rel.mjs deploy R2.1 8e384f6c-50c9-4910-8d6d-733d62256560 85b10e22…`), the worker (`rel-worker.mjs`, prior `853c5a44`) and migration 21 (Apple on within 60 s). No web deploy (the web tree equals R), no portal rebuild, no dependency change.
+  - **Checks:**
+    - 349/349, `activationAllowed=false`, `checkLegalRelease` 4 inherited;
+    - client build (`check_go` go) 9813/9813, 2979 modules, private-data 0;
+    - vitest 3704/3704 (257 files); ciGate 11/11; the 10 CI pgproofs (migration21 16/16); worker 24/24;
+    - delta secret scan 0 (23 files plus the 4 docs).
+  - **GitHub CI on R2.1: NOT READ** (no token); `rel.mjs ci R2.1` gates at P0.
+  - **Proposal specifics:**
+    - the smoke uses mr.test (50) in private Verse 293: S2 F1 cover auto-release, S3 F2 same-bytes re-upload, S1 knownContent ready; ledgered and reversed;
+    - F3: `nvm install 22`, repoint both env files, one `emitLegalCaseAlert` test to the platform mailbox (needs the owner's mail key `RESEND_API_KEY`/`EMAIL_FROM_ADDRESS` in `legal-case-watch.env`);
+    - the 21 rollback needs the `APPLE_*` variables unset first (an API rollback to R doesn't disable Apple).
+  - **Next:** the owner grant → `backend-live` → `server-verify-deploy` (read-only) → `prod-pin` → R2.1 → phones (android no rebuild; iPhone manifest-only, the iMac's call) → `server-verify-release`.
+  - **Release 2.2** (coordinator #1604 directive): PS-SEC-DB-063 (rollbacks 01/04/06/11/12/13 lock-first plus concurrent-writer proofs with negative controls), the off-site backup plus the website-only backup wording, android #1603.
+- **Previous task:** `server-address-review` (exec `server-mvx0z6v6-2k563`) on the iMac's CHANGES-REQUIRED **#1601** on `37f15ac0` (report `imac/server-review-37f15ac0.md` @ `f0d6d308`). **NEW SERVER-SOURCE = `bea6b2a7ae93dd6a493eae3ced2c55c7e90e9f21`** on **`server/platform-sweep-r`**, ONE delta from `37f15ac0` (5 files), pushed and remote-verified. Report: `release-2-1-source.md` §4.1 ON THE R BRANCH.
   - **PS-SEC-DB-721 (iMac ID, P1) fixed:** the migration 21 rollback now runs `LOCK TABLE public.oauth_identities IN ACCESS EXCLUSIVE MODE;` right after `SET LOCAL lock_timeout`, before the token guard, and holds it to COMMIT. Rollback sha256 `918b4bc0` → **`9df8429a…fc34`**. The forward file `fa181832` is byte-identical.
   - **Proof:** `migration21OauthIdentities.pgproof` 9 → **16/16** (pgproof sha256 `225fddb8`). The new steps: the order is pinned; the reviewer's one-query race under RC, RR and SERIALIZABLE refuses `P0001`; a held writer gives `55P03`; statement by statement, the lock is held and a later writer waits, then gets `42703`; the control without LOCK loses the token. Negative control on `37f15ac0`: the RC race step fails ("rollback must refuse").
   - **Evidence:** `evidence/release-2-1/m21-721-pgproof.txt`, `m21-721-negative-control.txt` (R branch).
@@ -397,8 +413,8 @@ All of these are owner-granted direct-session steps. Never run them from a relay
 | PS-SEC-CI-055 (CI gating; GAP 2, GAP 3) | P2, **fixed-unverified on source** (§41.2; Actions availability UNKNOWN) |
 | PS-SEC-API-056 to PS-MEDIA-API-059 (android cross-check) | P2, P2, P2, P3 deferred |
 | PS-MON-API-062 (`/health` unchecked state) | P3, fixed on 2.1 source `37f15ac0` (iMac accepted #1601) |
-| PS-SEC-DB-063 (older rollbacks: emptiness guard before the lock) | **P2, open** (new 31 Oct; proposed fix: LOCK first plus a concurrent-writer step per proof) |
-| iMac PS-SEC-DB-721 (migration 21 rollback race) | P1, **fixed on source `bea6b2a7`**, awaiting the iMac delta review |
+| PS-SEC-DB-063 (older rollbacks: emptiness guard before the lock) | **P2, open**, scheduled for the **release 2.2** server-source (coordinator directive after #1604) |
+| iMac PS-SEC-DB-721 (migration 21 rollback race) | P1, fixed on source `bea6b2a7`, **iMac REVIEW-PASS #1606**; ships in R2.1 `78a8a608` |
 | PS-LEGAL-API-060 (operator-only export) | P2 accepted-risk (brief D8) |
 
 - **Pinboard:**
