@@ -1,0 +1,112 @@
+{
+  "commit": "211f625cf82ed388067048712da408b7095310f4",
+  "base": "42359007926f07ca86b299a140215aa0233d053f",
+  "inputs": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/phase3-round3.md",
+      "sha256": "03a251e43b14d8af53a99421340005ca24cff2bbcec173afd0fedc9c48856178",
+      "matched": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/contracts/report-reasons-contract.json",
+      "sha256": "4d0a9840b6455c10c03578d24807d453498d72c4e4d853d74506ff3b5b811059",
+      "matched": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "sha256": "8a54c56e6e9fea3786056fb627948dad04ae33aabe4d8a3ae311c5919e37c052",
+      "matched": true
+    },
+    {
+      "path": "backend-logic/tests/commandPanelFreeze/frozen/destination-behaviour.json",
+      "sha256": "9f6599a67c90242f1dcd3be04c6b738ea0e303e38c52a114215c6dd3d65fa14a",
+      "matched": true
+    },
+    {
+      "path": "backend-logic/verseArch/services/verseChildSafetyReport.js",
+      "sha256": "20882f80186037953b01838f2b11aa699453ac5d10acf124ef69ab8b0741e7a2",
+      "matched": true
+    }
+  ],
+  "migrations": [
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-30_16_known_content_verdicts.rollback.sql",
+      "sha256": "e36ee26e17aab8a0fad64bfbb62a8566c7e20301e9bf36000532b56ca107570b"
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-30_16_known_content_verdicts.sql",
+      "sha256": "94c834f07af65054919a517e2c0794b9c23a23c7f3b05eaa450f32622bc2bd39"
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-31_18_child_safety_conversations.rollback.sql",
+      "sha256": "5a6030d78e98281c51946735a5da192e902fecd4c3dc2cb1005442e394ced241"
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-31_18_child_safety_conversations.sql",
+      "sha256": "fa36dc918eb42559db774e9bb4a6cf2dcb6aa156fc92315ca0ef9cb2f2630c91"
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-31_20_screening_failed.rollback.sql",
+      "sha256": "f79daf2017f71f25c8b22af7e05509af0d897d69b798e04e96e845d67dd7f7e3"
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-31_20_screening_failed.sql",
+      "sha256": "5de99954df73aa26d33f5c1054c56e21ce4d88a9d8d7d6ce7331a4602f44b6e3"
+    }
+  ],
+  "changedFiles": [
+    "backend-logic/mediaArch/knownContent/admissionStage.js",
+    "backend-logic/mediaArch/knownContent/matchHandling.js",
+    "backend-logic/mediaArch/knownContent/parts/pdfImageStreams.mjs",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-30_16_known_content_verdicts.rollback.sql",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-30_16_known_content_verdicts.sql",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-31_18_child_safety_conversations.rollback.sql",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-31_18_child_safety_conversations.sql",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-31_20_screening_failed.rollback.sql",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-31_20_screening_failed.sql",
+    "backend-logic/tests/childSafetyCs1Parts.test.mjs",
+    "backend-logic/tests/childSafetyCs1PartsStore.test.mjs",
+    "backend-logic/tests/childSafetyCs6VerdictCache.pgproof.mjs",
+    "backend-logic/tests/childSafetyL1Evidence.pgproof.mjs",
+    "backend-logic/tests/childSafetyL1Review.test.mjs",
+    "backend-logic/tests/commandPanelFreeze/frozen/destination-behaviour.json",
+    "backend-logic/tests/cs3ConversationPreservation.pgproof.mjs",
+    "backend-logic/tests/cs6ScreeningFailed.pgproof.mjs",
+    "backend-logic/tests/fixtures/cs1-r1/direct-unused.pdf",
+    "backend-logic/tests/fixtures/cs1-r1/indirect-drawn.pdf",
+    "backend-logic/tests/fixtures/cs1-r1/indirect-unused.pdf",
+    "backend-logic/tests/fixtures/cs6ScreeningFailedLive-2026-10-31.sql",
+    "backend-logic/tests/helpers/benignMediaFiles.mjs",
+    "backend-logic/tests/reportReasonsContract.test.mjs",
+    "backend-logic/tests/verseChildSafetyReportRouting.test.mjs",
+    "backend-logic/verseArch/moderationRoutes.js",
+    "backend-logic/verseArch/schemas/verseModerationReportCreateSchema.js",
+    "backend-logic/verseArch/services/verseChildSafetyReport.js",
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/contracts/report-reasons-contract.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/catalog/cs6-g2-fixture.mjs",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r3-review-42359007/README.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r3-review-42359007/adaptedReviewerCs3Preservation-on-fixed-tree.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r3-review-42359007/adaptedReviewerCs3Preservation.pgproof.mjs",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r3-review-42359007/adaptedReviewerPartMatchCache-on-fixed-tree.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r3-review-42359007/adaptedReviewerPartMatchCache.pgproof.mjs",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r3-review-42359007/reviewerCs3Preservation-on-fixed-tree.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r3-review-42359007/reviewerG2Policy-on-fixed-tree.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r3-review-42359007/reviewerPartMatchCache-on-fixed-tree.txt",
+    "docs/reports/platform-sweep-2026-10/server/phase3-round3.md"
+  ],
+  "bindings": {
+    "total": 349,
+    "matches": 349,
+    "mismatches": [],
+    "client": "41743f16be5e5bccb4a001eff28ce96d85b1414a"
+  },
+  "changedBoundFiles": [],
+  "activationAllowed": false,
+  "deployGuards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "backendLockSha256": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5"
+}

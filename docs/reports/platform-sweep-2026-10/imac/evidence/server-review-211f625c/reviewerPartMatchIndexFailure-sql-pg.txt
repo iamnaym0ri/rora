@@ -1,0 +1,19 @@
+(node:24458) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[03:37:50.424] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+postgres (PostgreSQL) 18.4
+PASS prerequisite: without the CHILD-SAFETY-L1 evidence and pending tables, 16 refuses and creates nothing
+PASS apply: 16 applies and re-applies (idempotent); the partial index covers non-test evidence only
+PASS grants: anon/authenticated call nothing; service_role calls the three functions but cannot read or write the table
+PASS prior match: a sealed evidence row or a match still pending in the fallback counts; a vendor test image never does; a malformed digest is refused
+PASS clearances: same owner, same matcher set, bounded age (at most 7 days), never a known match; recording refreshes the time and prunes old rows
+PASS the REAL stage as service_role: a repeat upload by the same owner asks no matcher; a prior match is blocked unasked and handled
+{"reproduced":true,"partMatched":true,"wholeFileRecorded":true,"priorPartMatch":false,"repeatAdmitted":true,"reused":1,"indexFailure":"57014","databaseHealthyBeforeRepeat":true,"durable":"bucket","indexed":false,"recorded":true}
+PASS REPRO R3: one database index-write failure leaves a bucket-only match invisible to healthy cache reads
+PASS deletion: removing the owner removes their clearances (rora ON DELETE CASCADE, classified in the deletion manifest)
+PASS rollback: drops exactly what 16 created; the evidence is untouched
+9/9 checks passed

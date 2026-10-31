@@ -1,5 +1,15 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest server delta: changes-required on 211f625c (#1511).**
+[server-review-211f625c.md](server-review-211f625c.md) accepts R1/R2/R4,
+the one-line freeze correction and restricted Verse-local report routing.
+R3 remains open under PS-SAFE-API-912/906: a transient index-write failure
+leaves a bucket-only match invisible to healthy cache reads, and only the first
+of two matches in a completed batch is indexed. Both reproduce clearance reuse.
+193 focused fixtures, 38 candidate SQL checks and 9813 freeze checks pass;
+two reviewer SQL proofs reproduce the remaining cases. Earlier accepted facets
+carry. Source review only; no phone, production or product change this turn.
+
 **Latest phone follow-up: 911 current-runtime features recorded; 717 retained.**
 [phone-followup-911-717.md](phone-followup-911-717.md) records positive script-
 transform API availability in installed WKWebView and Safari27; no call/media
