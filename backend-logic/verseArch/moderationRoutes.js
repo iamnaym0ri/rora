@@ -24,6 +24,7 @@ import { VERSE_CAPABILITY, can, resolveVerseActor } from "./authority/verseAutho
 // here, so there is one definition and it cannot drift from the CHECK.
 import { VERSE_CHANNEL_POLICY_VALUES } from "./verseModel.js";
 import { verseModerationReportCreateSchema } from "./schemas/verseModerationReportCreateSchema.js";
+import { fileVerseChildSafetyReport, isChildSafetyVerseReason } from "./services/verseChildSafetyReport.js";
 import { verseModerationReportPatchSchema } from "./schemas/verseModerationReportPatchSchema.js";
 import { verseMemberNoteSchema } from "./schemas/verseMemberNoteSchema.js";
 
@@ -155,6 +156,16 @@ router.post(
       const verseId = Number(req.params.id);
       const access = await resolveAccess({ verseId, userId });
       if (!access.ok) return sendError(res, tid, access.code, access.error);
+
+      // CS-3 follow-up (contract report-reasons-2026-10-31.2): a child-safety reason never becomes a Verse
+      // moderation report; it is filed through the restricted global child-safety flow instead.
+      if (isChildSafetyVerseReason(req.body.reason)) {
+        const routed = await fileVerseChildSafetyReport({ verseId, reporterUserId: userId, body: req.body });
+        if (!routed.ok) {
+          return res.status(routed.code).json({ error: routed.error, code: routed.status, available: true, traceId: tid });
+        }
+        return res.status(201).json({ childSafety: true, reportId: routed.reportId, status: routed.reportStatus, available: true, traceId: tid });
+      }
 
       const result = await moderationService.createReport({
         verseId,

@@ -166,6 +166,20 @@ describe("the upload paths store the cleared parts", () => {
     }
   }, 60_000);
 
+  test("review R1: an unused image whose /Subtype is a reference clears L1 and is stored as a part, so it reaches L2", async () => {
+    const { stageMediaUpload } = await import("../shared/stagedMediaUpload.js");
+    __setKnownContentStageForTests(realStage());
+    try {
+      const client = fakeClient();
+      const bytes = await files.pdf({ unusedIndirect: { rgb: { r: 30, g: 80, b: 200 }, keys: ["Subtype"] } });
+      await stageMediaUpload({ file: { buffer: bytes, originalname: "notes.pdf", mimetype: "application/pdf" }, bucket: "verse-resources-private", folder: "verse/1/resources", ownerId: 7, authority: "resource", audience: "private" }, client);
+      const register = client.calls.find(([n]) => n === "register_media_scan_parts_v1")[1];
+      expect(register.p_parts.map((p) => p.kind).sort()).toEqual(["pdf_page", "pdf_stream"]);
+    } finally {
+      __setKnownContentStageForTests(null);
+    }
+  }, 60_000);
+
   test("stageMediaUpload: when the parts can't be stored, the upload still succeeds (the file then waits for a person)", async () => {
     const { stageMediaUpload } = await import("../shared/stagedMediaUpload.js");
     __setKnownContentStageForTests(realStage());

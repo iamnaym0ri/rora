@@ -159,6 +159,19 @@ async function spoolWrite(dir, evidenceId, recordBytes, ciphertext) {
   await fs.writeFile(path.join(dir, `${evidenceId}${RECORD_SUFFIX}`), recordBytes, { mode: 0o600, flag: "wx" }).catch((error) => { if (error?.code !== "EEXIST") throw error; });
 }
 
+/**
+ * Review R3: index a RECORDED match's matched-part digests (migration 16). True when there is nothing to index, the
+ * index holds them, or the database has no index (migration 16 absent: then there is no clearance to reuse either).
+ * False otherwise: the durable copy of the match is then kept, so recovery indexes it later.
+ */
+async function indexMatchedDigests(db, operation) {
+  const digests = Array.isArray(operation?.p_evidence?.matchedSha256s) ? operation.p_evidence.matchedSha256s : [];
+  if (!digests.length) return true;
+  const { error } = await settle(db.rpc("index_known_content_matched_digests_v1", { p_evidence_id: operation.p_evidence_id, p_sha256s: digests }));
+  if (!error) return true;
+  return ["PGRST202", "42883"].includes(String(error?.code || "").toUpperCase());
+}
+
 /** Record the match, status-first: an ambiguous answer is resolved by asking, never by guessing. */
 async function recordStatusFirst(db, payload) {
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -262,7 +275,7 @@ export function createMatchHandler({
     } catch { /* sessions are already revoked in the database */ }
   }
 
-  return async function handleKnownContentMatch({ bytes, mime, mediaClass, uploaderUserId, context = {}, matches = [] }) {
+  return async function handleKnownContentMatch({ bytes, mime, mediaClass, uploaderUserId, context = {}, matches = [], matchedSha256s = [] }) {
     const evidenceId = crypto.randomUUID();
     const occurredAt = now().toISOString();
     const primary = matches.find((m) => !m?.matchRef?.test) || matches[0];
@@ -318,6 +331,9 @@ export function createMatchHandler({
         conversationId: where.conversationId,
         intent: where.intent,
         contentSha256: sha256(bytes),
+        // Review R3: the server's digests of the matched PARTS (a page, an image, artwork, a cover), so the same
+        // bytes are known matches on their own and inside other files; indexed after the record (below).
+        matchedSha256s: [...new Set((Array.isArray(matchedSha256s) ? matchedSha256s : []).map(String).filter((d) => /^[a-f0-9]{64}$/.test(d)))].slice(0, 50),
         mime: String(mime || ""),
         mediaClass: String(mediaClass || ""),
         sizeBytes: bytes.length,
@@ -361,15 +377,17 @@ export function createMatchHandler({
     steps.suspended = recordedResult.suspended;
     caseReference = recordedResult.caseReference;
     if (!steps.recorded) log.error({ context: "knownContent.match", evidenceId, failure: "record_failed" }, "Known-content match record failed; recovery will replay it");
+    steps.indexed = steps.recorded ? await indexMatchedDigests(db, payload) : false;
+    if (steps.recorded && !steps.indexed) log.error({ context: "knownContent.match", evidenceId, failure: "index_failed" }, "Matched part digests not indexed yet; recovery will index them");
 
     // The bucket record is complete once the database holds the match and the
     // bytes; recovery finishes anything else from the same record.
-    if (steps.recorded && steps.durable === "bucket" && (steps.bytesPreserved || !sealed)) {
+    if (steps.recorded && steps.indexed && steps.durable === "bucket" && (steps.bytesPreserved || !sealed)) {
       await settle(bucket.remove([recordKey(evidenceId)]));
     }
     // A database copy whose ciphertext already reached Storage is settled now;
     // one holding the ciphertext waits for recovery's digest-checked store.
-    if (steps.recorded && steps.durable === "database" && (steps.bytesPreserved || !sealed)) {
+    if (steps.recorded && steps.indexed && steps.durable === "database" && (steps.bytesPreserved || !sealed)) {
       await settle(db.rpc("clear_known_content_pending_v1", { p_evidence_id: evidenceId, p_stored_sha256: sealSha256 }));
     }
 
@@ -490,7 +508,8 @@ export async function recoverKnownContentMatches({
         status = await matchStatus(db, evidenceId);
       }
       if (!operation.p_match?.vendorTest && operation.p_uploader) await settle(db.rpc("revoke_user_sessions", { p_user_id: operation.p_uploader }));
-      if (status?.recorded && (!digest || (sealStored && status.bytes_preserved))) {
+      const indexed = status?.recorded ? await indexMatchedDigests(db, operation) : false;
+      if (status?.recorded && indexed && (!digest || (sealStored && status.bytes_preserved))) {
         await settle(db.rpc("clear_known_content_pending_v1", { p_evidence_id: evidenceId, p_stored_sha256: digest }));
       }
     } catch {
@@ -525,7 +544,8 @@ export async function recoverKnownContentMatches({
         status = await matchStatus(db, evidenceId);
       }
       if (!record.vendorTest && operation.p_uploader) await settle(db.rpc("revoke_user_sessions", { p_user_id: operation.p_uploader }));
-      if (status?.recorded && (status.bytes_preserved || !record.sealSha256)) await settle(bucket.remove([recordKey(evidenceId)]));
+      const indexed = status?.recorded ? await indexMatchedDigests(db, operation) : false;
+      if (status?.recorded && indexed && (status.bytes_preserved || !record.sealSha256)) await settle(bucket.remove([recordKey(evidenceId)]));
     } catch {
       log.error({ context: "knownContent.recovery", evidenceId, failure: "record_replay_failed" }, "Match record replay failed; retried next run");
     }

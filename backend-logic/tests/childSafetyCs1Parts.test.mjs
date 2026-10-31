@@ -89,6 +89,49 @@ describe("the explicit scannable type list", () => {
   });
 });
 
+const { imageStreams, decodeImageStream } = await import("../mediaArch/knownContent/parts/pdfImageStreams.mjs");
+describe("review R1 (iMac #1500): indirect values in an image dictionary never hide an embedded image", () => {
+  const reviewer = (name) => readFileSync(new URL(`./fixtures/cs1-r1/${name}.pdf`, import.meta.url));
+
+  test("the reviewer's three PDFs (direct, indirect /Subtype unused, indirect drawn): each inventories its one JPEG, decodable", () => {
+    for (const name of ["direct-unused", "indirect-unused", "indirect-drawn"]) {
+      const streams = imageStreams(reviewer(name));
+      expect(streams, name).toHaveLength(1);
+      expect(decodeImageStream(streams[0], { maxPixels: 1e7, maxBytes: 1e7 })?.encoded?.subarray(0, 2), name).toEqual(Buffer.from([0xff, 0xd8]));
+    }
+  });
+
+  test("a mocked match on an unused image whose /Subtype (and Width, Height, Filter) are references sends the WHOLE ORIGINAL PDF through match handling", async () => {
+    for (const keys of [["Subtype"], ["Subtype", "Width", "Height", "Filter"]]) {
+      const bytes = await files.pdf({ drawn: OK1, unusedIndirect: { rgb: MARK, keys } });
+      const { stage: s, matches } = stage();
+      await expect(s.admit({ bytes, mime: "application/pdf", mediaClass: "pdf", uploaderUserId: 7 })).rejects.toSatisfy(isBlocked);
+      expect(matches, keys.join(",")).toHaveLength(1);
+      expect(matches[0].bytes.equals(bytes)).toBe(true);
+      expect(matches[0].context.part.kind).toBe("pdf_stream");
+    }
+    const exact = reviewer("indirect-unused");
+    expect(imageStreams(exact)).toHaveLength(1);
+  });
+
+  test("clean: the unused indirect image is a part of its own (the page plus the swept stream), so it reaches L2", async () => {
+    const bytes = await files.pdf({ unusedIndirect: { rgb: OK2, keys: ["Subtype", "Width", "Height", "Filter"] } });
+    const { stage: s, calls, matches } = stage();
+    const out = await s.admit({ bytes, mime: "application/pdf", mediaClass: "pdf", uploaderUserId: 7 });
+    expect(out).toMatchObject({ scanned: true, parts: 2 });
+    expect(calls.map((c) => c.part?.kind ?? c.mediaClass)).toHaveLength(2);
+    expect(matches).toHaveLength(0);
+  });
+
+  test("a /Subtype reference that can't be followed (a missing object) refuses the whole PDF: nothing is sent", async () => {
+    const bytes = await files.pdf({ drawn: OK1, unusedIndirect: { rgb: OK2, missing: true } });
+    expect(imageStreams(bytes).filter((x) => x.unresolved)).toHaveLength(1);
+    const { stage: s, calls, matches } = stage();
+    await expect(s.admit({ bytes, mime: "application/pdf", mediaClass: "pdf", uploaderUserId: 7 })).rejects.toSatisfy(refused("unsupported_media_type"));
+    expect([calls.length, matches.length]).toEqual([0, 0]);
+  });
+});
+
 describe("PDF: every embedded image and every page", () => {
   test("drawn, Flate-predicted, in a form, in an annotation and never drawn: each image and the rendered page reach the matcher as plain JPEGs (never the PDF)", async () => {
     const bytes = await files.pdf({ drawn: OK1, flate: OK2, inForm: OK3, annot: OK4, unused: { r: 200, g: 100, b: 20 } });

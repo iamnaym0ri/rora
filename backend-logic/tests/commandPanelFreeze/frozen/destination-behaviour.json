@@ -661,6 +661,7 @@
           "resourceChangeMatches",
           "resourceErrorInfo",
           "resourceRemovalMessage",
+          "unusableFileError",
           "useCallback",
           "useCommandOperation",
           "useCommandPageBack",

@@ -59,10 +59,13 @@ export function buildPdf(objects) {
  *   annot:    a JPEG inside an annotation appearance
  *   unused:   a JPEG present in the resources but never drawn
  *   unusedJpx: an image stream with an encoding this pipeline can't decode, never drawn
+ *   unusedIndirect: { rgb, keys = ["Subtype"], missing = false } a JPEG never drawn whose dictionary holds the
+ *             named keys (Subtype, Width, Height, Filter) as indirect references (review R1); `missing`
+ *             points /Subtype at an object that doesn't exist
  *   embedded: an embedded file attachment
  *   pages:    number of pages (each blank but for the first)
  */
-export async function pdf({ drawn = null, flate = null, inForm = null, annot = null, unused = null, unusedJpx = false, embedded = false, pages = 1 } = {}) {
+export async function pdf({ drawn = null, flate = null, inForm = null, annot = null, unused = null, unusedJpx = false, unusedIndirect = null, embedded = false, pages = 1 } = {}) {
   const objs = [];
   const add = (o) => { objs.push(o); return objs.length; };
   add("<< /Type /Catalog /Pages 2 0 R >>"); // 1
@@ -90,6 +93,18 @@ export async function pdf({ drawn = null, flate = null, inForm = null, annot = n
     const jpeg = await square(unused);
     const n = add({ dict: "<< /Type /XObject /Subtype /Image /Width 64 /Height 64 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length %LEN% >>", stream: jpeg });
     xobjects.push(`/Unused ${n} 0 R`);
+  }
+  if (unusedIndirect) {
+    const { rgb, keys = ["Subtype"], missing = false } = unusedIndirect;
+    const jpeg = await square(rgb);
+    const literal = { Subtype: "/Image", Width: "64", Height: "64", Filter: "/DCTDecode" };
+    const value = {};
+    for (const key of Object.keys(literal)) {
+      if (key === "Subtype" && missing) { value[key] = "999 0 R"; continue; }
+      value[key] = keys.includes(key) ? `${add(literal[key])} 0 R` : literal[key];
+    }
+    const n = add({ dict: `<< /Type /XObject /Subtype ${value.Subtype} /Width ${value.Width} /Height ${value.Height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter ${value.Filter} /Length %LEN% >>`, stream: jpeg });
+    xobjects.push(`/UnusedIndirect ${n} 0 R`);
   }
   if (unusedJpx) {
     const n = add({ dict: "<< /Type /XObject /Subtype /Image /Width 8 /Height 8 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /JPXDecode /Length %LEN% >>", stream: Buffer.from("not-a-jpx-stream-benign-fixture") });

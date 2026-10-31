@@ -16,6 +16,7 @@
 --   (columns, visibility/decision/subject checks, key; the two privileged-account foreign keys are omitted),
 --   moderation_events (columns, event/actor type checks), the Channel Hub tables; LIVE triggers media_safety_write_guard,
 --   media_safety_admission_job, media_safety_release_guard, and media_safety_held_target (04 text, the live function).
+-- LIVE columns (d1-review-defs-results.json, 29 Oct): privilege_audit_log (the human decision writes it).
 -- MINIMAL (the columns the captured functions use): moderation_media_jobs, moderation_policy_versions, main_messages,
 --   dm_messages, dm_threads, verse_chat_messages, inbox_events, child_safety_cases, privileged_accounts, privileged_sessions.
 -- Not modelled (orthogonal): media_cache_invalidation (cache purge on state change), the supersede trigger, release.
@@ -58,6 +59,8 @@ CREATE TABLE public.inbox_events (id bigserial PRIMARY KEY, user_id bigint, targ
 CREATE TABLE public.child_safety_cases (subject_type text, subject_id text, state text);
 CREATE TABLE public.privileged_accounts (id uuid PRIMARY KEY, tier text, status text);
 CREATE TABLE public.privileged_sessions (id uuid PRIMARY KEY, account_id uuid, invalidated_at timestamptz, expires_at timestamptz);
+CREATE TABLE public.privilege_audit_log (id uuid, actor_account_id uuid, actor_tier text, action_type text, target_type text, target_id text, payload jsonb, ip_address text, session_id uuid, step_up_verified boolean, created_at timestamptz, actor_kind text, correlation_id text, operation_id text, scope_ref text, control_plane_actor jsonb);
+ALTER TABLE public.privilege_audit_log ALTER COLUMN id SET DEFAULT gen_random_uuid(), ALTER COLUMN created_at SET DEFAULT now();
 CREATE TABLE public.channel_hub_attachment_stages (id uuid, actor_user_id bigint, verse_id bigint, room_id bigint, channel_id bigint, sender_subaccount_id bigint, action_id uuid, ordinal smallint, storage_provider text, storage_bucket text, storage_object_key text, display_name text, media_class text, mime_type text, size_bytes bigint, sha256 text, status text, expires_at timestamp with time zone, committed_message_id uuid, failure_category text, cleanup_lease_token uuid, cleanup_lease_until timestamp with time zone, cleanup_attempts integer, cleanup_next_attempt_at timestamp with time zone, created_at timestamp with time zone, updated_at timestamp with time zone);
 CREATE TABLE public.channel_hub_message_attachments (id uuid, message_id uuid, stage_id uuid, ordinal smallint, display_name text, media_class text, mime_type text, size_bytes bigint, sha256 text, created_at timestamp with time zone);
 CREATE TABLE public.channel_hub_send_receipts (actor_user_id bigint, verse_id bigint, action_id uuid, request_fingerprint text, room_id bigint, channel_id bigint, sender_subaccount_id bigint, message_id uuid, created_at timestamp with time zone, attachment_stage_id uuid, attachment_stage_ids uuid[]);

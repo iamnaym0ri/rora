@@ -1120,3 +1120,164 @@ The #1405 facets that were accepted on `1bc24f8a` carry by identity. New since t
 - **Combined view** (this tree + android's `fc15e432` `rora-frontend`): `checkLegalRelease` reports only the 4 inherited issues, so 349/349 bindings match. `activationAllowed=false`.
 - **What android still adds** (its request says `boundFilesFinal: false`: the Verse, Hub and post consumers, and the grooming reason): it comes with android's final CS client-source, and I apply it at my client review or at assembly.
 - **On this tree alone,** `checkLegalRelease` shows android's newer client bytes as mismatches. That is expected: the server tree carries older client files.
+
+## 18. The iMac's #1500 on the CS server-source `42359007`: R1-R4 corrected together (correction delta)
+
+**The verdict** (`imac/server-review-42359007.md`, `dc000f5e`): changes-required on four defect groups. Every other facet was accepted and carries (#1405 A/B, 907/014, the 908 success path and `child_grooming`, G1, 912 items 3/4 apart from R3, 025, 042, 910/911). This section is the correction delta for the next review.
+
+### 18.1 R1 (PS-SAFE-API-906, P0): an indirect value in an image dictionary hid an embedded image
+
+- **The defect:** `pdfImageStreams.mjs` read `/Subtype` without following a reference, so `/Subtype 6 0 R` (→ `/Image`) was not inventoried. An image no page draws then went unscanned.
+- **The fix (same class):**
+  - **References are followed** (chains of up to 8, cycle-safe) for `/Subtype` AND for every key the decoder reads: Width, Height, Filter (arrays too), DecodeParms (dictionaries one level deep), BitsPerComponent, Decode and ImageMask. ColorSpace keeps its references, because `colorChannels` follows them itself and an ICCBased space needs its stream reference.
+  - **Without this,** an indirect `/Filter` could have been decoded as raw pixels: the class is closed, not only the reproduced case.
+  - **A `/Subtype` that can't be followed** (a missing object, a cycle, or an object inside a compressed stream) is reported `unresolved`, with no bytes, so the worker refuses the whole PDF (`unsupported_media_type`). It fails closed.
+- **Proof** (the real PDFium worker, on rora-Server):
+  - `childSafetyCs1Parts` gains 4 checks:
+    - the iMac's three exact PDFs (`tests/fixtures/cs1-r1/`) each inventory their one JPEG;
+    - a mocked match on an unused image with an indirect `/Subtype` (and on one with an indirect Subtype, Width, Height and Filter) sends the WHOLE ORIGINAL PDF through match handling (`pdf_stream`);
+    - clean, that image is its own part;
+    - an unfollowable `/Subtype` is refused with nothing sent.
+  - `childSafetyCs1PartsStore` gains 1 check: the indirect-subtype part is stored and registered, so it reaches L2.
+  - Suite total 36/36. **On the base inventory, 5 fail.**
+
+### 18.2 R2 (PS-SAFE-API-908, P1): a failed preservation could be marked resolved after its source disappeared
+
+- **The defect:** a preservation error left only an id. The retry ignored the preservation's NULL answer, so after the message was deleted it reported `resolved` with nothing preserved.
+- **The fix** (migration 18, still source-only):
+  - **On failure, the trigger keeps the conversation at once,** as a messages-only snapshot (`preserve_child_safety_conversation_v1(..., p_media => false)`, `media_state 'pending'`), and records the failure as stage `media` with that preservation. A later edit, deletion or purge can't lose it.
+  - **The retry finishes the case and the media holds** (`complete_child_safety_preservation_media_v1`; a hold made later runs a full year from then).
+  - **If even the snapshot failed** (stage `snapshot`), the retry tries the full preservation again, then the snapshot.
+  - **A failure is resolved ONLY with a durable result.** A source that is gone is marked `unrecoverable` (reason `source_unavailable`): never resolved, never retried again, and it stays open and counts as stuck, so the recovery job fails and the operator is alerted.
+  - A found preservation whose media is still pending is never resolved early.
+  - The case and media holding live in two shared helpers (`child_safety_message_case_v1`, `child_safety_hold_conversation_media_v1`), used by the first preservation and by its completion.
+- **Proof:** `cs3ConversationPreservation.pgproof` **19/19** (2 new; the failure check updated, because a snapshot now exists at once).
+  - Failure → edit → deletion of the message and the thread → retry: the report-time text stands unchanged, media complete, resolved.
+  - Full and snapshot both fail (a fixture outage), then the reported message, and the match's conversation, are deleted → retry: report AND match failures become unrecoverable (not resolved, not retried, open and stuck), the job fails with `child_safety_preservation_stuck`, and an intact source in the same run is preserved and resolved.
+
+### 18.3 R3 (PS-SAFE-API-912 / 906): a match found on a part didn't void that part's clearance
+
+- **The defect:** evidence is the whole original (correct), but the prior-match check knew only whole-file digests. A part matched inside another file stayed reusable from its earlier clearance.
+- **The fix:**
+  - **Migration 16** (source-only) adds `known_content_matched_digests`: every matched part's SERVER digest, per evidence row. RLS is on, there are no grants, vendor tests never count, and it is kept as long as the evidence.
+    - `index_known_content_matched_digests_v1(evidence, digests)` takes `vendor_test` from the evidence row and is idempotent.
+    - `known_content_prior_match_v1` now also reads the index and a pending operation's `p_evidence.matchedSha256s`.
+    - `known_content_prior_matches_v1` answers a whole set at once.
+    - Because `known_content_clearances_v1` excludes prior matches, the earlier clearance is void.
+  - **The stage** (`admissionStage.js`) checks the file AND every part digest before any clearance or forward reuse. A hit runs whole-upload match handling and blocks. A live part match passes the matched part's digest to match handling.
+  - **The handler** (`matchHandling.js`) carries the validated digests in the durable operation and indexes them right after the record. **The bucket record or database copy is removed only after the index holds them.** Recovery indexes before it clears, on every path (database-held, bucket, spool via bucket).
+  - **Rollback:** the index is kept, renamed aside; a second rollback merges its rows into the kept copy. It is never dropped.
+- **Proof:**
+  - `childSafetyCs6VerdictCache.pgproof` **9/9**. The new R3 check covers the index function (refuses unrecorded evidence, malformed digests, idempotent, vendor test excluded), prior matches by index and by pending operation, and the set function. It then runs the reviewer's scenario through the REAL stage as service_role: owner 9's clearance, owner 8's container matching on that image as a part, then owner 9's re-upload, a forward of it and another container all blocked with no matcher asked, and the clearance void. The rollback check covers keep-aside and merge.
+  - `childSafetyL1Review` **18/18** (4 new):
+    - the operation's digests are validated;
+    - the index comes after the record;
+    - a failed index keeps the bucket record and the database copy until recovery indexes them (never recorded twice);
+    - a whole-file match indexes nothing.
+  - `childSafetyL1Evidence.pgproof` 28/28: its pinned steps object gains `indexed`.
+- **Limit:** while the database is down for the index write, the part digest is known only from the durable operation. The prior-match check reads database-held operations, not bucket records, until recovery runs. During such an outage the stage's own cache calls also fail, which means the matchers are asked again.
+
+### 18.4 R4 (PS-SAFE-API-912): G2 could strand a separate text-policy review
+
+- **The defect:** a text verdict on an admission-held message quarantines it (`admissionTextEscalatedAt`). G2 then ended the admission `failed` on exhausted retries, and a failed admission is final for people, so the policy review could no longer be decided.
+- **The fix** (migration 20, source-only):
+  - **`media_safety_pure_operational_hold_v1(admission)`:** `failed` is only for a subject whose state is still exactly the admission's own hold. That means soft_hidden + pending_review, no person's action or clear, no text escalation, and only operational codes or the admission's own hold reason. Anything else keeps today's hold for a person (awaiting_review): the held-media queue lists it and people decide it. It is NULL-safe (undecidable means not pure). Both writers check it, and the writer itself refuses a non-pure hold (RMS04).
+  - **Also closed (same class):** the decision writer's hold and refuse branches REPLACED the subject's reason codes, erasing the text-policy reason. Both now merge (a second anchor in the same md5-guarded patch). The patch helper now takes several anchors per function.
+- **Proof:** `cs6ScreeningFailed.pgproof` **10/10**.
+  - The new S9 covers a text quarantine and a text removal through both writers: both are held for a person, the policy reason is kept, and hold and refuse decisions apply.
+  - It also covers the writer's own refusal and a pure hold.
+  - The denominator is now dynamic (the reviewer's note).
+  - The fixture gains the live `privilege_audit_log` columns, because the human-decision path writes it.
+
+### 18.5 The reviewer's reproductions on this tree (`evidence/r3-review-42359007/`)
+
+- **`reviewerG2Policy`, unmodified:** stops at its REPRO (`held_for_review`, not `screening_failed`).
+- **`reviewerCs3Preservation`, adapted** by one stale assertion (my old proof's "nothing preserved right after the failure"): stops at its REPRO, because a preservation exists right after the failed attempt.
+- **`reviewerPartMatchCache`, adapted** by one line: the persistence stub stores the evidence id as the production writer does. The unmodified stub inserts a generated id, so the real index write correctly refuses `known_content_evidence_not_recorded`, a harness artifact. It stops at its REPRO: owner 9's repeat upload is refused as `blocked`.
+- Details are in the evidence README.
+
+### 18.6 Suites and release entries
+
+- **Whole vitest 3680/3680, 0 failed files.**
+- node:test `msgMediaSafetyUnits` 23/23, `operatorMediaUpload` 1/1, `stagedMediaUpload` 4/4.
+- pgproofs: `childSafetyCs1PartsSql` 14/14, `childSafetyL1Evidence` 28/28, `cs6OwnerHeldMedia` 10/10 (unchanged code).
+- **No bound file changed this turn,** so there was no binding refresh. `checkLegalRelease`: the 4 inherited issues plus android's client bytes (the combined view is 349/349, unchanged from §17.3). `activationAllowed=false`.
+- **Migration hashes** (these supersede §7.4, §12.2/§16.4 and §15.3):
+
+  | Migration | sha256 | Rollback |
+  |---|---|---|
+  | 16 | `94c834f07af65054919a517e2c0794b9c23a23c7f3b05eaa450f32622bc2bd39` | `e36ee26e17aab8a0fad64bfbb62a8566c7e20301e9bf36000532b56ca107570b` |
+  | 18 | `fa36dc918eb42559db774e9bb4a6cf2dcb6aa156fc92315ca0ef9cb2f2630c91` | `5a6030d78e98281c51946735a5da192e902fecd4c3dc2cb1005442e394ced241` |
+  | 20 | `5de99954df73aa26d33f5c1054c56e21ce4d88a9d8d7d6ce7331a4602f44b6e3` | `f79daf2017f71f25c8b22af7e05509af0d897d69b798e04e96e845d67dd7f7e3` |
+
+  - 20's patched md5s are now fail_job `17d6d2ab…` and apply `d1dbb3a6…`; the others are unchanged (§15.3).
+  - The other migrations are unchanged: 15 `dab83d6a…`, 17 `f1f6219b…`, 19 `e8fb44ff…`.
+
+## 19. android #1502's two server-owned follow-ups, and the ONE CS server-source (a delta from `42359007`)
+
+**Inputs:** `cs-incorporation-followups.json` on `android/platform-sweep` at `2957cbd4` (CS-INC-FREEZE, CS-GROOMING-VERSE-LOCAL). This source is one delta from the iMac's last reviewed CS source `42359007`: R1-R4 (§18, `19169f60`) plus §19.1 and §19.2.
+
+### 19.1 CS-INC-FREEZE (PS-SAFE-API-906): the one intentional helper delta, reconciled
+
+- **The cause:** android's approved CS-1 client change `a7e56ba1` adds the local refusal helper `unusableFileError` (`rora-frontend/src/blocks/features/commandPanelResourcesSection.jsx:603`). A definite file refusal clears only the refused file and keeps title, description and visibility, so an unsafe file can't be resent. The freeze baseline records the helpers each embedded HTTP destination imports, so `embedded.resources.http.viaImportedHelper` gained one entry. Every direct and `viaClient` HTTP destination is unchanged.
+- **The correction** (exactly one line; nothing else regenerated, and no gate bypassed): in `backend-logic/tests/commandPanelFreeze/frozen/destination-behaviour.json`, `embedded.resources.http.viaImportedHelper` gains `"unusableFileError"` in sorted position (16 of 26). `git diff` is `+1`.
+- **Proof** (`tests/commandPanelFreeze.contract.mjs`, in a combined tree: this branch's `backend-logic` and `shared` plus android's `rora-frontend` via `git archive`):
+
+  | Tree | Before | After |
+  |---|---|---|
+  | android `2957cbd4` | 9812/9813 (android's failure, reproduced) | 9813/9813 |
+  | android `41743f16` (latest) | — | 9813/9813, also with §19.2's route change |
+
+  On this branch alone (the old client) the test reads 9812/9813. That's expected: the server branch doesn't carry android's client.
+- **For android:** take the line from this source. The helper stays.
+
+### 19.2 CS-GROOMING-VERSE-LOCAL (PS-SAFE-API-908): child-safety reasons never reach Verse moderators
+
+- **The gap (android):** the Verse-local report sheet (`ReportTargetSheet`, `POST /verses/:id/moderation/reports`) offered only the eight Verse reasons. Its copy says Verse moderators review the report. Contract `.1` covered only the global route.
+- **The fix (server-side routing; contract `report-reasons-2026-10-31.2`, `verseLocal`):**
+  - The route schema accepts `csam` and `child_grooming` in addition to the eight. `VERSE_MODERATION_REASONS` is unchanged, so they never become Verse moderation reasons.
+  - After the same auth, limit and Verse access, `moderationRoutes` hands a child-safety reason to `verseArch/services/verseChildSafetyReport.js`, before `createReport`. Nothing is written to `verse_moderation_reports` and no Verse audit row is created, so no Verse moderator, Verse owner or ordinary queue sees it.
+  - The server checks the target belongs to this Verse (`ensureTargetBelongsToVerse`), maps it to its canonical global subject, and files it through `reportingService.submitReport` → `content_reports`: the restricted set, the pinned child-safety section, the owner never told, and for a person migration 18's conversation preservation.
+  - The guarantee doesn't depend on what the client renders.
+- **Canonical mappings:**
+
+  | Verse target | Global subject | Notes |
+  |---|---|---|
+  | `message` | `verse_chat_message` / the chat message id | Must be in this Verse |
+  | `post` | `post` / the `rora_posts` id | The global resolver sets the origin and Verse type from the row, and attributes only the reporter's own persona; your own post is 400 |
+  | `user` | `verse_profile` / the member's active persona in this Verse | Migration 18 preserves their direct Verse conversation; yourself is 400 `report_own_content` |
+  | `channel`, `verse`, `resource`, `prompt`, everything else | — | 422 `child_safety_target_unsupported`, nothing filed: there is no global child-safety subject |
+
+- **Responses:**
+  - Success: `201 { childSafety: true, reportId, status, available: true, traceId }`, with no `report` object.
+  - `409 report_duplicate` means it was already filed (show it as sent).
+  - Typed 400/404/503/500 as in the contract. Ordinary reasons are byte-for-byte unchanged.
+- **Copy for android** (no line names Verse moderators):
+  - intro: "Child-safety reports go straight to Rora for child-safety review."
+  - details placeholder: "Add context (optional)"
+  - success: "Thanks. Your report has been sent to Rora for child-safety review."
+  - labels: the global ones.
+  - Offer the two reasons only on message, post and user targets. Never alias them to other or sexual_content.
+- **Verified non-leak:** no `verseArch` code reads `content_reports`. Verse code reads only a subject's visibility state from the global repository.
+- **Not hard policy** (DECIDED, the coordinator, 31 Oct): recorded in contract `serverEffects.notHardPolicy`.
+- **Proof:**
+  - `verseChildSafetyReportRouting.test.mjs` **8/8**. It uses the real router and the real Verse target resolution over memory tables, with the global `submitReport` as a recorder (proven in its own suites). It covers:
+    - both reasons on a message;
+    - a post and a person, with their canonical subjects;
+    - four unsupported targets refused;
+    - a foreign message, a ghost member, self and an outsider refused, with nothing filed;
+    - a 409 passed through;
+    - ordinary reasons still filing a Verse report;
+    - an unknown reason refused.
+    - **Base negative control:** with HEAD's route and schema, 5 of 8 fail. The 3 unchanged-behaviour checks pass on both.
+  - `reportReasonsContract` **6/6**. The new pin covers the `.2` version; the reasons being restricted and absent from `VERSE_MODERATION_REASONS`; the mapping equalling the service targets and global subject types; the labels equalling the global ones; the copy never saying "moderator"; and migration 18's trigger covering `verse_profile`.
+  - Related suites: `verseB6ReportRecovery`, `verseB6S2Governance` and `verseB6CommandPanelOps` all pass (the five files total 175/175).
+  - The node contract `commandPanelExecution` gives 150/150 and `contentModerationServiceContract` 37/37.
+  - `verseLifecycleReadPaths` is 13/1 on both HEAD and this tree (inherited preview check). The live-DB contract scripts (resourcePacks, hybridClubResourceAdapters, verseResourceModeration, moderationPlaneHardening, resourcePackFileBacked) can't run offline, because no production reads are allowed.
+
+### 19.3 Suites and release entries
+
+- **Whole vitest 3689/3689, 0 failed files** (+9 new).
+- **No bound file changed,** so there was no binding refresh. `checkLegalRelease`: the 4 inherited issues plus android's client bytes. `activationAllowed=false`.
+- **Migrations unchanged** from §18.6 (no SQL this turn).
+- **Release 2:** the Verse-local route change is backend bytes and ships with the release-2 API. Android's sheet change ships in the same combined release. Before then, the live route answers 400 for these reasons.

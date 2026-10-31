@@ -239,7 +239,7 @@ try {
     first = await handle({ bytes, mime: "image/png", mediaClass: "image", uploaderUserId: 70, matches: [shieldMatch],
       context: { folder: "verse/215/posts/70", originalName: "colour.png", uploadContext: { ip: "203.0.113.45", userAgent: "fixture-agent/1.0", receivedAt: "2026-10-28T00:00:00Z" } } });
     assert.ok(first.caseReference?.startsWith("RORA-"));
-    assert.deepEqual({ ...first.steps }, { sealed: true, bytesPreserved: true, durable: "bucket", recorded: true, suspended: true, sessionsRevoked: true, reported: "report_pending", alerted: true });
+    assert.deepEqual({ ...first.steps }, { sealed: true, bytesPreserved: true, durable: "bucket", recorded: true, indexed: true, suspended: true, sessionsRevoked: true, reported: "report_pending", alerted: true });
     assert.equal(stored.has(`${EVIDENCE_BUCKET}/known-content/pending/${first.evidenceId}.record.json`), false, "a complete match leaves no pending record");
     const c = await one(`SELECT * FROM child_safety_cases WHERE case_reference=$1`, [first.caseReference]);
     assert.equal(c.subject_type, "upload_admission"); assert.equal(c.subject_id, first.evidenceId);

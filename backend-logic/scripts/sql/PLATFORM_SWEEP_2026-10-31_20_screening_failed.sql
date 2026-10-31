@@ -23,7 +23,10 @@
 --      pending_review/flagged), and NOT a moderation outcome (removed/actioned are what count against an
 --      account). Any other state stands untouched except its admission marker. It syncs the message envelope
 --      and appends one moderation_events row (auto_flagged, admissionState failed, the job and attempt).
+--   2b. media_safety_pure_operational_hold_v1(admission) (review R4): 'failed' only for a PURE operational hold;
+--      a subject with a text escalation, a person's action or a policy code keeps the hold for a person.
 --   3. media_safety_fail_job_v1: on the last attempt, a checking MESSAGE admission that is not restricted
+--      and is a pure operational hold
 --      goes to (2) instead of the hold for a person. Everything else is unchanged.
 --   4. media_safety_apply_automated_decision_v1: a hold_review whose result says decision.exhausted = true
 --      (the worker sets it only when every hold reason came from exhausted retries), with only operational
@@ -71,6 +74,33 @@ BEGIN
 END
 $migration$;
 
+-- PS-SWEEP review R4 (iMac #1500): 'failed' is only for a PURE operational hold. The subject's state must still be
+-- exactly the admission's own hold: soft_hidden + pending_review, no person's action or clear, no text
+-- escalation (decisionService marks it admissionTextEscalatedAt and quarantines or removes), and only
+-- operational codes or the admission's own hold reason. Anything else is a separate review and keeps today's
+-- hold for a person (awaiting_review), where the held-media queue and human decisions still reach it.
+-- NULL-safe: an undecidable state counts as not pure (the person's queue), never as pure.
+CREATE OR REPLACE FUNCTION public.media_safety_pure_operational_hold_v1(p_admission_id uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'pg_catalog', 'public'
+AS $function$
+  SELECT coalesce((
+    SELECT NOT EXISTS (
+      SELECT 1 FROM public.moderation_subject_state st
+       WHERE st.subject_type = a.subject_type AND st.subject_id = a.subject_id
+         AND NOT coalesce(
+               st.visibility_state = 'soft_hidden' AND st.decision_state = 'pending_review' AND st.actioned_by IS NULL
+           AND NOT (coalesce(st.metadata, '{}'::jsonb) ?| ARRAY['admissionTextEscalatedAt','humanClearedAt'])
+           AND jsonb_typeof(coalesce(st.reason_codes, '[]'::jsonb)) = 'array'
+           AND coalesce(st.reason_codes, '[]'::jsonb) <@ ('["screening_unavailable","required_capability_unavailable","coverage_incomplete","unsupported_media_class","external_media_unverified"]'::jsonb
+                 || CASE WHEN a.hold_reason IS NULL THEN '[]'::jsonb ELSE jsonb_build_array(a.hold_reason) END), false))
+      FROM public.media_admissions a WHERE a.id = p_admission_id), false)
+$function$;
+REVOKE ALL ON FUNCTION public.media_safety_pure_operational_hold_v1(uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.media_safety_pure_operational_hold_v1(uuid) TO service_role;
+
 CREATE OR REPLACE FUNCTION public.media_safety_fail_message_admission_v1(p_admission_id uuid, p_job_id bigint,
   p_worker_id text, p_attempt integer, p_failure text)
  RETURNS jsonb
@@ -89,6 +119,10 @@ BEGIN
   IF public.media_safety_admission_restricted_v1(a.id) IS NOT FALSE THEN
     RAISE EXCEPTION USING ERRCODE = 'RMS04', MESSAGE = 'screening_failure_restricted',
       DETAIL = 'a child-safety restricted admission is never ended as a scanner failure; a person reviews it';
+  END IF;
+  IF public.media_safety_pure_operational_hold_v1(a.id) IS NOT TRUE THEN
+    RAISE EXCEPTION USING ERRCODE = 'RMS04', MESSAGE = 'screening_failure_policy_hold',
+      DETAIL = 'the subject carries a separate review (text escalation, a person''s action, a policy code); a person decides it';
   END IF;
   PERFORM set_config('rora.media_safety_writer', 'decision', true);
   UPDATE public.media_admissions SET state = 'failed', hold_reason = 'screening_unavailable', decided_at = clock_timestamp()
@@ -128,40 +162,45 @@ END
 $grant$;
 
 -- One anchored, md5-guarded in-place patch per function (refuses on drift; a re-run is a no-op).
-CREATE FUNCTION pg_temp.ps20_patch(p_sig text, p_live_md5 text, p_anchor text, p_replacement text)
+CREATE FUNCTION pg_temp.ps20_patch(p_sig text, p_live_md5 text, p_anchors text[], p_replacements text[], p_counts int[])
  RETURNS text LANGUAGE plpgsql AS $patch$
-DECLARE def text := pg_get_functiondef(p_sig::regprocedure); hits int;
+DECLARE def text := pg_get_functiondef(p_sig::regprocedure); patched text; hits int;
 BEGIN
   IF position('PS-SWEEP 20 CS-6 G2' IN def) > 0 THEN RETURN 'already applied'; END IF;
   IF md5(def) IS DISTINCT FROM p_live_md5 THEN
     RAISE EXCEPTION 'PS-SWEEP 20 refused: % md5 is % (expected %); the live function drifted', p_sig, md5(def), p_live_md5;
   END IF;
-  hits := (length(def) - length(replace(def, p_anchor, ''))) / length(p_anchor);
-  IF hits IS DISTINCT FROM 1 THEN
-    RAISE EXCEPTION 'PS-SWEEP 20 refused: the % anchor occurs % times (expected 1)', p_sig, hits;
-  END IF;
-  EXECUTE replace(def, p_anchor, p_replacement);
+  patched := def;
+  FOR i IN 1 .. array_length(p_anchors, 1) LOOP
+    hits := (length(def) - length(replace(def, p_anchors[i], ''))) / length(p_anchors[i]);
+    IF hits IS DISTINCT FROM p_counts[i] THEN
+      RAISE EXCEPTION 'PS-SWEEP 20 refused: % anchor % occurs % times (expected %)', p_sig, i, hits, p_counts[i];
+    END IF;
+    patched := replace(patched, p_anchors[i], p_replacements[i]);
+  END LOOP;
+  EXECUTE patched;
   RETURN 'patched';
 END
 $patch$;
 
 -- 3. The job writer's last attempt.
 SELECT pg_temp.ps20_patch('public.media_safety_fail_job_v1(bigint,text,integer,text,integer,integer)', '9d26afac03429da9431b0f73ada1ba70',
-$a$    IF a.id IS NOT NULL AND a.state = 'checking' THEN
-$a$,
-$r$    IF a.id IS NOT NULL AND a.state = 'checking' AND a.subject_type IN ('main_dm_message','verse_dm_message','verse_chat_message')
-       AND public.media_safety_admission_restricted_v1(a.id) IS FALSE THEN
+ARRAY[$a$    IF a.id IS NOT NULL AND a.state = 'checking' THEN
+$a$],
+ARRAY[$r$    IF a.id IS NOT NULL AND a.state = 'checking' AND a.subject_type IN ('main_dm_message','verse_dm_message','verse_chat_message')
+       AND public.media_safety_admission_restricted_v1(a.id) IS FALSE
+       AND public.media_safety_pure_operational_hold_v1(a.id) IS TRUE THEN
       /* PS-SWEEP 20 CS-6 G2: a message ends as 'failed' (never delivered), not in a person's queue */
       RETURN public.media_safety_fail_message_admission_v1(a.id, j.id, p_worker_id, j.attempts, left(coalesce(p_error, ''), 120));
     END IF;
     IF a.id IS NOT NULL AND a.state = 'checking' THEN
-$r$);
+$r$], ARRAY[1]);
 
 -- 4. The decision writer's exhausted hold.
 SELECT pg_temp.ps20_patch('public.media_safety_apply_automated_decision_v1(bigint,text,integer,uuid,text,uuid,jsonb)', '854d1d1b222d3c4a2301898f9dbad099',
-$a$  IF action = 'hold_review' THEN
-    reason := coalesce(reason, CASE WHEN jsonb_array_length(codes) > 0 THEN codes ->> 0 END, 'awaiting_human_review');$a$,
-$r$  /* PS-SWEEP 20 CS-6 G2: exhausted retries on a message end as 'failed', never in a person's queue */
+ARRAY[$a$  IF action = 'hold_review' THEN
+    reason := coalesce(reason, CASE WHEN jsonb_array_length(codes) > 0 THEN codes ->> 0 END, 'awaiting_human_review');$a$, $b$             reason_codes = CASE WHEN jsonb_array_length(codes) > 0 THEN codes ELSE jsonb_build_array(reason) END,$b$],
+ARRAY[$r$  /* PS-SWEEP 20 CS-6 G2: exhausted retries on a message end as 'failed', never in a person's queue */
   IF action = 'hold_review' AND reason IS NULL AND anomaly IS NULL
      AND a.subject_type IN ('main_dm_message','verse_dm_message','verse_chat_message')
      AND r -> 'decision' -> 'exhausted' = 'true'::jsonb
@@ -170,31 +209,32 @@ $r$  /* PS-SWEEP 20 CS-6 G2: exhausted retries on a message end as 'failed', nev
      AND codes <@ '["screening_unavailable","required_capability_unavailable"]'::jsonb
      AND coalesce(r -> 'childSafety' ->> 'status', 'not_screened') NOT IN ('match','suspicion')
      AND r -> 'childSafety' -> 'restrictedReview' IS DISTINCT FROM 'true'::jsonb
-     AND public.media_safety_admission_restricted_v1(a.id) IS FALSE THEN
+     AND public.media_safety_admission_restricted_v1(a.id) IS FALSE
+     AND public.media_safety_pure_operational_hold_v1(a.id) IS TRUE THEN
     PERFORM set_config('rora.media_safety_writer', writer, true);
     outcome := public.media_safety_fail_message_admission_v1(a.id, j.id, p_worker_id, j.attempts, 'exhausted_retries');
     UPDATE public.moderation_media_jobs SET status = 'done', result = r || jsonb_build_object('outcome', outcome ->> 'outcome'), updated_at = now() WHERE id = j.id;
     RETURN outcome;
   END IF;
   IF action = 'hold_review' THEN
-    reason := coalesce(reason, CASE WHEN jsonb_array_length(codes) > 0 THEN codes ->> 0 END, 'awaiting_human_review');$r$);
+    reason := coalesce(reason, CASE WHEN jsonb_array_length(codes) > 0 THEN codes ->> 0 END, 'awaiting_human_review');$r$, $s$             reason_codes = (SELECT coalesce(jsonb_agg(DISTINCT x), '[]'::jsonb) FROM jsonb_array_elements_text(CASE WHEN jsonb_typeof(reason_codes) = 'array' THEN reason_codes ELSE '[]'::jsonb END || CASE WHEN jsonb_array_length(codes) > 0 THEN codes ELSE jsonb_build_array(reason) END) x), /* PS-SWEEP 20 review R4: a separate review's codes are kept, never replaced */$s$], ARRAY[1, 2]);
 
 -- 5. 'failed' keeps a message hidden.
 SELECT pg_temp.ps20_patch('public.media_safety_release_guard_v1()', 'd8e5fb2465356e204436d681d5260ead',
-$a$a.state IN ('checking','awaiting_review','refused'))$a$,
-$r$a.state IN ('checking','awaiting_review','refused','failed') /* PS-SWEEP 20 CS-6 G2 */)$r$);
+ARRAY[$a$a.state IN ('checking','awaiting_review','refused'))$a$],
+ARRAY[$r$a.state IN ('checking','awaiting_review','refused','failed') /* PS-SWEEP 20 CS-6 G2 */)$r$], ARRAY[1]);
 SELECT pg_temp.ps20_patch('public.media_safety_held_target_v1()', '17e03f35b3f310efec7aa3e3edf167ae',
-$a$a.state IN ('checking','awaiting_review','refused'))$a$,
-$r$a.state IN ('checking','awaiting_review','refused','failed') /* PS-SWEEP 20 CS-6 G2 */)$r$);
+ARRAY[$a$a.state IN ('checking','awaiting_review','refused'))$a$],
+ARRAY[$r$a.state IN ('checking','awaiting_review','refused','failed') /* PS-SWEEP 20 CS-6 G2 */)$r$], ARRAY[1]);
 SELECT pg_temp.ps20_patch('public.get_channel_hub_attachment_access_target(uuid,uuid)', 'b60c975a73378d55668784e17d089700',
-$a$ma.state IN ('checking','awaiting_review','refused'))$a$,
-$r$ma.state IN ('checking','awaiting_review','refused','failed') /* PS-SWEEP 20 CS-6 G2 */)$r$);
+ARRAY[$a$ma.state IN ('checking','awaiting_review','refused'))$a$],
+ARRAY[$r$ma.state IN ('checking','awaiting_review','refused','failed') /* PS-SWEEP 20 CS-6 G2 */)$r$], ARRAY[1]);
 
 -- 6. A failed admission is final for people too.
 SELECT pg_temp.ps20_patch('public.media_safety_human_decision_v1(uuid,uuid,uuid,text,text,text[],boolean,text,text)', 'fa8eb5d2761abb1d14e06de9da3aa227',
-$a$IF a.state IN ('cancelled','superseded') OR (a.state = 'released' AND p_decision <> 'clear') THEN$a$,
-$r$IF a.state IN ('cancelled','superseded','failed') /* PS-SWEEP 20 CS-6 G2 */ OR (a.state = 'released' AND p_decision <> 'clear') THEN$r$);
+ARRAY[$a$IF a.state IN ('cancelled','superseded') OR (a.state = 'released' AND p_decision <> 'clear') THEN$a$],
+ARRAY[$r$IF a.state IN ('cancelled','superseded','failed') /* PS-SWEEP 20 CS-6 G2 */ OR (a.state = 'released' AND p_decision <> 'clear') THEN$r$], ARRAY[1]);
 
-DROP FUNCTION pg_temp.ps20_patch(text, text, text, text);
+DROP FUNCTION pg_temp.ps20_patch(text, text, text[], text[], int[]);
 
 COMMIT;

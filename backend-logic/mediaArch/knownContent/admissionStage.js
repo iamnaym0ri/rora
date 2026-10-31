@@ -92,6 +92,21 @@ export function createKnownContentStage({
       return !error && data === true;
     } catch { return false; }
   }
+  // Review R3 (iMac #1500): every digest of the upload (the file and each part) at once; the bulk form, then the
+  // single-digest form, then "none known" (a failed lookup only means the matchers are asked).
+  async function priorMatches(digests) {
+    if (!verdictCache || !digests.length) return new Set();
+    const unique = [...new Set(digests)].slice(0, 200);
+    try {
+      const { data, error } = await db.rpc("known_content_prior_matches_v1", { p_sha256s: unique });
+      if (!error && Array.isArray(data)) {
+        return new Set(data.map((row) => (typeof row === "string" ? row : row?.known_content_prior_matches_v1)).filter((d) => /^[a-f0-9]{64}$/.test(String(d))));
+      }
+    } catch { /* fall back below */ }
+    const known = new Set();
+    for (const digest of unique) if (await priorMatch(digest)) known.add(digest);
+    return known;
+  }
   async function clearedDigests(owner, digests, maxAgeSeconds = CLEARANCE_MAX_AGE_SECONDS) {
     if (!verdictCache || !Number.isSafeInteger(Number(owner)) || Number(owner) <= 0 || !digests.length) return new Set();
     try {
@@ -184,16 +199,22 @@ export function createKnownContentStage({
 
     // CS-6 item 3: the same bytes already sealed as a known match are blocked at once, for any uploader (the
     // answer is the same generic refusal), and handled again for THIS upload: evidence, suspension, case, alert.
-    if (await priorMatch(digestOf(bytes))) {
+    // Review R3: the file AND each of its parts, so bytes matched inside another file are known here too.
+    for (const item of items) item.sha256 = digestOf(item.bytes);
+    const wholeDigest = digestOf(bytes);
+    const known = await priorMatches([wholeDigest, ...items.map((item) => item.sha256)]);
+    if (known.size) {
+      const hit = items.find((item) => known.has(item.sha256));
       try {
-        await onMatch({ bytes, mime, mediaClass, uploaderUserId, context: { ...context, priorMatch: true },
-          matches: [{ provider: "rora_prior_match", matchRef: { classification: "prior_match" } }] });
+        await onMatch({ bytes, mime, mediaClass, uploaderUserId,
+          context: { ...context, priorMatch: true, ...(hit?.part ? { part: hit.part } : {}) },
+          matches: [{ provider: "rora_prior_match", matchRef: { classification: "prior_match" } }],
+          matchedSha256s: [...known].filter((d) => d !== wholeDigest) });
       } catch {
         log.error({ context: "knownContent.admission" }, "Known-content match handler failed; upload stays blocked");
       }
       throw knownContentBlocked();
     }
-    for (const item of items) item.sha256 = digestOf(item.bytes);
     // CS-6 item 4 (forward reuse; coordinator decision 31 Oct): a forward of a released source the forwarder can
     // already see, whose bytes the caller proved are exactly the source's stored object (media_upload_stages:
     // owner, digest, published), reuses the SOURCE owner's clearance for those bytes: the derived clearance the
@@ -237,7 +258,9 @@ export function createKnownContentStage({
       // The WHOLE ORIGINAL upload goes through match handling (sealed as evidence), whichever part matched.
       try {
         await onMatch({ bytes, mime, mediaClass, uploaderUserId,
-          context: matched.item.part ? { ...context, part: matched.item.part } : context, matches: matched.outcome.matches });
+          context: matched.item.part ? { ...context, part: matched.item.part } : context, matches: matched.outcome.matches,
+          // Review R3: the server's digest of the matched part (the whole file's digest is the evidence's own).
+          matchedSha256s: matched.item.part ? [matched.item.sha256] : [] });
       } catch {
         log.error({ context: "knownContent.admission" }, "Known-content match handler failed; upload stays blocked");
       }

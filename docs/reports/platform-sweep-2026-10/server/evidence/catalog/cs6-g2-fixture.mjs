@@ -8,6 +8,7 @@ import fs from "node:fs";
 const root = new URL("../../../../../../", import.meta.url);
 const r = JSON.parse(fs.readFileSync(new URL("./cs6-g1g2-prereq-results.json", import.meta.url), "utf8")).result;
 const defs = Object.fromEntries(r.functions.rows.map((f) => [f.sig.split("(")[0], { def: f.def.replace(/\r/g, ""), md5: f.md5, sig: f.sig }]));
+const defsCapture = JSON.parse(fs.readFileSync(new URL("./d1-review-defs-results.json", import.meta.url), "utf8")).result.columns.rows;
 const typeOf = (row) => (row.data_type === "ARRAY" ? "text[]" : row.data_type);
 const cols = (table) => r.admissionColumns.rows.filter((c) => c.table_name === table).map((c) => `${c.column_name} ${typeOf(c)}`).join(", ");
 const keep = (rows, names) => rows.filter((c) => names.includes(c.conname)).map((c) => `ALTER TABLE ONLY %T ADD CONSTRAINT ${c.conname} ${c.def};`);
@@ -26,6 +27,7 @@ const out = [
   "--   (columns, visibility/decision/subject checks, key; the two privileged-account foreign keys are omitted),",
   "--   moderation_events (columns, event/actor type checks), the Channel Hub tables; LIVE triggers media_safety_write_guard,",
   "--   media_safety_admission_job, media_safety_release_guard, and media_safety_held_target (04 text, the live function).",
+  "-- LIVE columns (d1-review-defs-results.json, 29 Oct): privilege_audit_log (the human decision writes it).",
   "-- MINIMAL (the columns the captured functions use): moderation_media_jobs, moderation_policy_versions, main_messages,",
   "--   dm_messages, dm_threads, verse_chat_messages, inbox_events, child_safety_cases, privileged_accounts, privileged_sessions.",
   "-- Not modelled (orthogonal): media_cache_invalidation (cache purge on state change), the supersede trigger, release.",
@@ -61,6 +63,9 @@ const out = [
   "CREATE TABLE public.child_safety_cases (subject_type text, subject_id text, state text);",
   "CREATE TABLE public.privileged_accounts (id uuid PRIMARY KEY, tier text, status text);",
   "CREATE TABLE public.privileged_sessions (id uuid PRIMARY KEY, account_id uuid, invalidated_at timestamptz, expires_at timestamptz);",
+  // The live privilege_audit_log columns (d1-review-defs-results.json, read-only 29 Oct): media_safety_human_decision_v1 writes it.
+  `CREATE TABLE public.privilege_audit_log (${defsCapture.filter((c) => c.table_name === "privilege_audit_log").map((c) => `${c.column_name} ${c.udt_name === "bool" ? "boolean" : c.udt_name}`).join(", ")});`,
+  "ALTER TABLE public.privilege_audit_log ALTER COLUMN id SET DEFAULT gen_random_uuid(), ALTER COLUMN created_at SET DEFAULT now();",
   ...["channel_hub_attachment_stages", "channel_hub_message_attachments", "channel_hub_send_receipts"].map((t) => `CREATE TABLE public.${t} (${shapes[t].join(", ")});`),
   "",
   ...LIVE.flatMap((n) => [defs[n].def + ";", ""]),
