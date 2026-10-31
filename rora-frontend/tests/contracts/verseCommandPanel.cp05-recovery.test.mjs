@@ -72,7 +72,7 @@ for (const retry of [false, true]) test(`Verse Restore recovery read then ${retr
 test('Leave uncertainty resends original body; already-left settles without replacing it', async () => {
   const op = operationHarness(), body = { verseKey: 'reader', verseId: 71, reason: 'left_from_command_panel' }; await op.begin({ body });
   const store = stateStore(), calls = [];
-  const leave = sourceFunction('commands/pages/useVerseLeave.js', 'leave', { leaving: false, leaveReceipt: null, leaveOperation: op, actor: { hasStanding: true }, facts: { name: 'Fixture' }, setLeaving: noop, setLeaveUncertain: store.set('uncertain'), setLeaveReceipt: store.set('receipt'),
+  const leave = sourceFunction('blocks/features/commandPanelAudienceSections.jsx', 'leave', { leaving: false, leaveReceipt: null, leaveOperation: op, actor: { hasStanding: true }, facts: { name: 'Fixture' }, setLeaving: noop, setLeaveUncertain: store.set('uncertain'), setLeaveReceipt: store.set('receipt'),
     axios: { post: async (url, payload) => { calls.push({ url, payload }); throw Object.assign(new Error('already left'), { response: { data: { code: 'VERSE_ALREADY_LEFT' } } }); } } });
   await leave(true); assert.deepEqual(calls, [{ url: '/rora/main/verses/leave', payload: body }]); assert.equal(op.current(), null); assert.match(store.state.receipt, /already left/);
 });

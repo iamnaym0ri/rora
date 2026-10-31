@@ -1,0 +1,100 @@
+{
+  "execution": "android-mvwquvp8-3hc8r",
+  "review": "#1561",
+  "reviewBase": "53483b81cc657786cc558970771d4d385f39ead1",
+  "corrections": [
+    "R3C-5",
+    "R3C-6"
+  ],
+  "sourceFiles": {
+    "rora-frontend/src/blocks/features/exploreBlock.jsx": "19049515d1e2b595f846d3db64af6694a90a61ba35e1738dfbf8aa3005e95e0f",
+    "rora-frontend/tests/contracts/verseCommandPanel.cp05-recovery.test.mjs": "0c0e5c8edee07c75f625637d9b2f4401be7130cbaacab9cea4c1d49e31b3459b"
+  },
+  "before": {
+    "pipeline": "failed content-bearing assertion",
+    "recovery": "22/23, unique executable leave failed"
+  },
+  "after": {
+    "pipeline": "63/63",
+    "recovery": "23/23",
+    "phase6": "39/39",
+    "parity": "7/7, 61440 paired assertions",
+    "authority": "51/51",
+    "lintErrors": 0,
+    "lintWarnings": 115
+  },
+  "commands": [
+    {
+      "name": "pipeline",
+      "command": "node backend-logic/tests/pipelineReconstructionPhase4.contract.mjs",
+      "exitCode": 0
+    },
+    {
+      "name": "recovery",
+      "command": "node --test rora-frontend/tests/contracts/verseCommandPanel.cp05-recovery.test.mjs",
+      "exitCode": 0
+    },
+    {
+      "name": "phase6",
+      "command": "node C:\\rw\\main-b4\\output\\ps-release-ci-a1\\toolchain\\node_modules\\npm\\bin\\npm-cli.js --prefix backend-logic run -s test:command-panel-phase6",
+      "exitCode": 0
+    },
+    {
+      "name": "lint",
+      "command": "npm --prefix rora-frontend run -s lint (tracked-source snapshot)",
+      "exitCode": 0
+    }
+  ],
+  "bindings": {
+    "count": 349,
+    "allMatch": true,
+    "activationAllowed": false,
+    "changedBoundFiles": []
+  },
+  "lockHashes": {
+    "rora-frontend/package-lock.json": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "backend-logic/package-lock.json": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5"
+  },
+  "guards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "toolchain": {
+    "node": "22.23.4",
+    "npm": "10.9.9"
+  },
+  "rawLogDirectory": "C:\\rw\\main-b4\\output\\ps-address-contract-a1",
+  "rawLogs": {
+    "before-pipeline.log": {
+      "sha256": "ef2f486ec055d84f2670c03115e35d06841589ff76de6bf9f8ad02a1f84e66b4",
+      "bytes": 753
+    },
+    "before-recovery.log": {
+      "sha256": "e39cb2b54f5b1e7c23e7ecdb6686e9bc6356cb3d96ef19c09b351471364a7dcd",
+      "bytes": 5669
+    },
+    "lint.log": {
+      "sha256": "981e16d4990aaea477543a2fd75a085eeeda517c0f9f87be660df0ef70719aa3",
+      "bytes": 28775
+    },
+    "phase6.log": {
+      "sha256": "5a91a01868cf1a3a45e396bc096d6dbab1d630dd3c98425f5a7f8ba27c10dd77",
+      "bytes": 194
+    },
+    "pipeline.log": {
+      "sha256": "f7f3c09fa8ddaf8dd9e0ba2753d4317c393fbe65b7bd6c9ab8247757591ceb13",
+      "bytes": 56
+    },
+    "recovery.log": {
+      "sha256": "c30d66271557382ffb0a9096c611785f9159401165860fe150f29624c03b316a",
+      "bytes": 4782
+    }
+  },
+  "ci": "Exact pushed-head results in structured handoff and output/ps-address-contract-a1/github-<head>.json; not assumed before push.",
+  "phoneAndProductionActions": 0,
+  "mainUiTouched": "none",
+  "skills": [
+    "gh-fix-ci"
+  ]
+}

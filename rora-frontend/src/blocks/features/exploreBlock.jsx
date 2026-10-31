@@ -21,6 +21,9 @@ const SECTION_STATE = {
   STALE_REFRESH: "stale_refresh",
 };
 
+const CONTENT_BEARING = new Set([SECTION_STATE.SUCCESS, SECTION_STATE.STALE_REFRESH]);
+const mayRenderContent = (state) => CONTENT_BEARING.has(state);
+
 function deriveSectionState({ loading, error, items, hasPrevious }) {
   if (error) return SECTION_STATE.ERROR;
   if (loading) return hasPrevious ? SECTION_STATE.STALE_REFRESH : SECTION_STATE.LOADING;
@@ -375,7 +378,7 @@ function ExploreTrending({ loading, items, onOpen, state, reason, onRetry }) {
             <div key={i} className="af-trendingCard is-skeleton" />
           ))}
         </div>
-      ) : items?.length ? (
+      ) : mayRenderContent(state) && items?.length ? (
         <div className="af-postCarousel">
           {items.map((p) => {
             const img = resolveMediaUrl(pickPostImage(p), BASE_URL );

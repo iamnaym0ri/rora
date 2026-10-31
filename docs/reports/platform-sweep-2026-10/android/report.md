@@ -1,3 +1,5 @@
+Current release-2 correction: [R3C-5 / R3C-6](release2-contract-corrections.md), base 53483b81, server review #1561. Both failures reproduced and corrected; local pipeline 63/63, recovery 23/23, Phase 6 39/39, lint 0 errors. Exact-head CI is recorded in the handoff. Independent review and combined-R release gates remain. MAIN UI TOUCHED: none.
+
 Phase 3 r3 CS-1 refusal checkpoint: see [r3-cs1-refusals.md](r3-cs1-refusals.md). Partial 906 client implementation, fixture only; 83 Node + 33 Channel checks and 49 browser assertions passed. No build/install/live proof. Canonical 906 remains open; no duplicate finding row.
 
 # PLATFORM-SWEEP Android - Phase 1 findings and Phase 3 progress
