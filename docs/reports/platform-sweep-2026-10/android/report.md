@@ -478,3 +478,10 @@ Own base9f3ce664/#1498; exact server42359007/#1496 incorporated once in774b3ebc.
 Client-work from 2957cbd4, detailed report r3-cs6-verse.md. PS-SAFE-API-912 Verse phone/legacy desktop DM-room normal/held/removal subset fixed-unverified; PS-3.26 remains in progress. 167 actual-component browser assertions, 84 held-text regression checks, 21 Node tests, four-file ESLint pass. No real API, phone or social actions. MAIN UI TOUCHED:none. 349/349 bindings match; no bound edit. Native Switchboard/post/CP consumers, terminal failed recovery pending server R4, CS-INC-FREEZE and restricted local Verse grooming mappings remain open. Ordinary build not repeated; no candidate or live claim.
 
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-cs6-verse.md
+
+
+## Phase 3 r3: native Channel Hub committed-media display
+
+Client-work from 66510223; detailed report r3-cs6-hub.md. PS-SAFE-API-912 native Hub normal/held/removal subset fixed-unverified; PS-3.26 in progress. Safe owner projection, removed-content stripping/reply scrubbing, held404 loading and release read, preview disposal/late access cancellation.91browser assertions;11newNode+60existing contract checks;9-filelint pass.349/349bindings;no boundedit. MAIN UI TOUCHED:none;socialdelta0. Post-author/CP consumers, failed recovery after serverR4, narrow server corrections and guarded ordinary build remain open.
+
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-cs6-hub.md

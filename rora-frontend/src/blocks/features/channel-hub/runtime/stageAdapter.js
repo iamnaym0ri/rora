@@ -1,4 +1,5 @@
 import { mapCommittedAttachment } from "./send/composerPresentationAdapter.js";
+import { senderMediaView, MEDIA_REMOVED_MESSAGE } from "../../../../main/messages/lib/admissionState.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const AVATAR_RENDITION = "avatar.sq";
@@ -110,6 +111,15 @@ export function stageSourceKey({ verseId, roomId, channelId } = {}) {
   return verse && room && channel ? `${verse}:${room}:${channel}` : null;
 }
 
+// Shared by loaded quotes and the active composer reply. Never return the old
+// text or attachment name after an owner projection removes its source.
+export function stageMessageSnippet(message) {
+  if (!message) return "";
+  if (!message.author || message.mediaView?.removed) return MEDIA_REMOVED_MESSAGE;
+  return message.safeText || (message.attachment
+    ? (message.attachment.mediaClass === "image" ? "Photo" : message.attachment.name) : "");
+}
+
 export function mapChatRuntimeToStage(runtime, { verseId, roomId, channelId, actorSubaccountId = null } = {}) {
   const verse = positiveId(verseId);
   const room = positiveId(roomId);
@@ -138,6 +148,14 @@ export function mapChatRuntimeToStage(runtime, { verseId, roomId, channelId, act
       };
       if (positiveId(actorSubaccountId) === subaccountId) mapped.isOwn = true;
     }
+    // Owner-only display booleans, not raw moderation/provider reason strings.
+    // This never grants byte access or changes a recipient's projection.
+    if (mapped.isOwn && raw?._moderation) mapped.mediaView = senderMediaView(raw);
+    if (mapped.mediaView?.removed) {
+      delete mapped.safeText;
+      messages.push(mapped);
+      continue;
+    }
     // R4B §9.4: surface the sanctioned committed-attachment descriptor only.
     // Legacy/media chat URLs are never projected here — access is a deliberate
     // authorized call against the committed descriptor's stable id.
@@ -162,9 +180,7 @@ export function mapChatRuntimeToStage(runtime, { verseId, roomId, channelId, act
     message.replyTo = {
       messageId: message.replyTo.messageId,
       name: parent.author?.displayName || message.replyTo.name,
-      snippet: parent.safeText
-        ? parent.safeText.slice(0, 120)
-        : parent.attachment ? (parent.attachment.mediaClass === "image" ? "Photo" : parent.attachment.name) : "",
+      snippet: stageMessageSnippet(parent).slice(0, 120),
     };
   }
 

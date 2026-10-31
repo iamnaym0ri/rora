@@ -1,0 +1,53 @@
+✔ checking: own content survives without raw provider state (4.2895ms)
+✔ awaitingReview: own content survives without raw provider state (0.3591ms)
+✔ released: own content survives without raw provider state (0.1674ms)
+✔ refused: strip removed body, bytes and reply; scrub current quotes (0.3679ms)
+✔ refusedChildSafety: strip removed body, bytes and reply; scrub current quotes (0.3243ms)
+✔ private malformed reason and non-owner projections cannot add display authority (0.3927ms)
+✔ preview 404: only a missing byte object carries the bounded notReady hint (2.5518ms)
+✔ preview 403: only a missing byte object carries the bounded notReady hint (0.4136ms)
+✔ preview 500: only a missing byte object carries the bounded notReady hint (0.3919ms)
+✔ row removal aborts access and rejects its late receipt; replacement access remains independent (0.8073ms)
+✔ removed preview revokes its local object URL and drops a late blob (0.4692ms)
+7 passed, 0 failed
+✔ src\blocks\features\channel-hub\runtime\__tests__\stageAdapterAttachment.contract.mjs (126.6631ms)
+Channel Hub stage replies — 4/4 passed
+✔ src\blocks\features\channel-hub\runtime\__tests__\stageAdapterReply.contract.mjs (124.1402ms)
+  ✓ eligible Channel Hubs use Switchboard or honest unavailable truth
+  ✓ locked wall parser accepts a bounded R2 page and clones it
+  ✓ validated avatar/media URLs are omitted before Switchboard props
+  ✓ malformed, cross-Verse, duplicate, and extra-field wall payloads fail closed
+  ✓ removed latest tombstones remain content-free and locked cards never become targets
+  ✓ stale Verse A completion cannot win after a bind to Verse B
+  ✓ account switch aborts the prior actor request and clears actor data
+  ✓ refresh bursts coalesce to one useful trailing head request
+  ✓ 429 honors bounded Retry-After and 503/network use bounded retry
+  ✓ 400/401/403/404/409 never enter an automatic retry storm
+  ✓ offline keeps only prior scoped truth, while offline before data stays empty
+  ✓ invalid append cursor is cleared once and cannot create a repeated 400 loop
+  ✓ 401 after prior data clears actor-scoped wall immediately
+  ✓ foreground timer pauses hidden and refreshes once on visibility/reconnect
+  ✓ presence expires on its exact wall deadline without creating a second timer owner
+  ✓ append deduplicates channels and a fresh head resets cursor lineage
+  ✓ concurrent append signals serialize and do not reuse an exhausted cursor
+  ✓ authorized off-page target is discovered through opaque cursor pages without appending UI
+  ✓ semantic entry obeys authorized deep link > authorized resume > Floor
+  ✓ history Floor does not reopen resume and stamped push supports back/forward ownership
+  ✓ stage adapter binds exact coordinates and admits only bounded profile pictures
+
+21 passed, 0 failed
+✔ src\blocks\features\channel-hub\runtime\__tests__\switchboardRuntimeController.contract.mjs (232.3812ms)
+6 passed, 0 failed
+✔ src\blocks\features\channel-hub\runtime\send\__tests__\attachmentAccessController.contract.mjs (107.6532ms)
+6 passed, 0 failed
+✔ src\blocks\features\channel-hub\runtime\send\__tests__\attachmentAccessTransport.contract.mjs (107.449ms)
+16 passed, 0 failed
+✔ src\blocks\features\channel-hub\runtime\send\__tests__\reliableAttachmentIsolation.contract.mjs (128.6523ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 274.4106

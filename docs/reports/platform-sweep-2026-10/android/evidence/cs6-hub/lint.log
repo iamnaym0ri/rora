@@ -1,0 +1,3 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run eslint src/blocks/features/channel-hub/runtime/stageAdapter.js src/blocks/features/channel-hub/runtime/SwitchboardRuntime.jsx src/blocks/features/channel-hub/runtime/send/attachmentAccessController.js src/blocks/features/channel-hub/runtime/send/useAttachmentAccess.js src/blocks/features/channel-hub/switchboard/SwitchboardMessageList.jsx src/blocks/features/channel-hub/runtime/__tests__/cs6StageMedia.test.mjs tests/fixtures/platform-sweep-cs6-hub.jsx tests/fixtures/platform-sweep-cs6-hub.vite.mjs tests/fixtures/platform-sweep-cs6-hub.browser.mjs
+Exit 0; nine files; no warnings or errors.

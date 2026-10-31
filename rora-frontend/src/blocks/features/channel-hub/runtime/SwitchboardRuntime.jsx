@@ -12,7 +12,7 @@ import { HUB_ACTION_INTENT } from "../contracts/adapterContracts.js";
 import ChannelHubPresentationHost from "../presentation/ChannelHubPresentationHost.jsx";
 import ChannelHubSetupChecklist from "../setup/ChannelHubSetupChecklist.jsx";
 import { channelHubLayoutIdFromProjection } from "../presentation/channelHubLayoutCatalog.js";
-import { mapChatRuntimeToStage } from "./stageAdapter.js";
+import { mapChatRuntimeToStage, stageMessageSnippet } from "./stageAdapter.js";
 import { CHANNEL_HUB_PUBLIC_PRESENTATION } from "./presentationSelection.js";
 import { channelHubPresentationStyle } from "./channelHubPresentationTokens.js";
 import {
@@ -514,9 +514,7 @@ export default function SwitchboardRuntime({ payload }) {
     return {
       messageId: replyToMessageId,
       name: parent?.author?.displayName || "a message",
-      snippet: parent
-        ? parent.safeText || (parent.attachment ? (parent.attachment.mediaClass === "image" ? "Photo" : parent.attachment.name) : "")
-        : "",
+      snippet: stageMessageSnippet(parent),
     };
   }, [replyToMessageId, stage]);
   const selectedComposer = useMemo(() => (semanticState.view === "channel"
