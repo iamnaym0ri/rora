@@ -73,10 +73,15 @@ export function describeSurface({ folder = "", intent = null, surface = null } =
   const pattern = surface || raw.replace(DIGITS, "/:id").replace(/\/[0-9a-f-]{36}(?=\/|$)/gi, "/:uuid") || "unknown";
   const verse = /^verse\/(\d+)\//.exec(raw)?.[1] || null;
   const thread = /^main\/messages\/([^/]+)\//.exec(raw)?.[1] || null;
+  // CS-3 (PS-SAFE-API-908): a Verse DM upload names its thread too (the DM send folder verse/<type>/dm/<thread>, and the
+  // staged Look Into folder verse-dm/<verse key>/<verse id>/<thread>/...), so a match there preserves that conversation
+  // (migration PLATFORM_SWEEP 18). A Main thread id is digits; a Verse DM thread id is a uuid.
+  const verseDm = /^verse\/[^/]+\/dm\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:\/|$)/i.exec(raw)?.[1]
+    || /^verse-dm\/[^/]+\/[^/]+\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\//i.exec(raw)?.[1] || null;
   return {
     surface: pattern.slice(0, 120),
     verseId: verse,
-    conversationId: thread,
+    conversationId: thread || (verseDm ? verseDm.toLowerCase() : null),
     intent: typeof intent === "string" ? intent.slice(0, 120) : null,
   };
 }

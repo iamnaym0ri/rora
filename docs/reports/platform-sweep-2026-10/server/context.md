@@ -10,24 +10,21 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
   - All 14 iOS fixture signals pass the real `storeAgeSignalSchema`, with the right bands.
   - **Next iMac review:** the delta from `2f5ea072`.
   - P3 note: the PrivacyInfo `OtherDataTypes` comment could also name the store age range.
-- **Current task (this handoff):** `server-fix-continue` (exec `server-mvvun0ju-5hduc`): **the interim privacy web release prepared + PS-SEC-DEP-025 applied** (`phase3-round3.md` §11), published as server-work.
-  - **Interim web:** branch `server/privacy-interim-web`, head `e3fe4906d4b9d71002ff465d684efe61c64a40d8`:
-    - R4 `55a42b25` (live; Vercel `dpl_5zYtrzG7igbziiHaAMGC8AH2FyUN`, `gitSource.sha` read from the API) + `2d6c7583` (android's `c37dee83`, patch-identical) + the `2739820c` catalog + the CurrentPolicy.jsx binding `ef4d35b2…` (android's required hash);
-    - built with git plumbing (my worktree untouched), guard kept, no Actions run, no Vercel deployment.
-    - **Checks:** legal integrity PASS (349), checkLegalRelease 4 inherited, renderer test 4/4. Passive baseline: notice absent, positive control true.
-    - **NOT built:** `check_go client-build-check` refused; the build is grant step B.
-    - Grant steps: `privacy-interim-notice-proposal.md` §6. Rollback `dpl_5zYtrzG7…`.
-  - **025:** `check_go backend-dependency-update` GO.
-    - axios 1.21.0, multer 2.5.0, sharp 0.35.5, body-parser 2.4.0 (exact pins) + audit fix: proxy-addr 2.0.8, follow-redirects 1.16.2, qs 6.17.1, zod 4.6.7.
-    - Lock `c71cf5a5…`; `npm audit --omit=dev` 0 (was 1 critical, 6 high, 1 moderate).
-    - **Gates on the `npm ci` tree:** whole vitest 250/3647/3647; ciGate 11/11; the 9 security-node pgproofs; CS proofs 15/16/17.
-    - Bindings: package.json and package-lock.json.
-  - **Decided:** Main follow stand-in = (a) friends (contract .2 text; no version change).
-  - **Admin portal build is GO in server-fix-continue now** (`check_go admin-portal-build`): the `context.call` portal display could be built in-turn.
+- **Current task (this handoff):** `server-fix-continue` (exec `server-mvvv12yl-w7kox`): **CS-3, reported DM conversations preserved** (`phase3-round3.md` §12), published as server-work.
+  - **Migration 18** `79c14387…` (rollback `96d52e21…`, data-preserving).
+    - **Triggers:** on `content_reports` (`csam` on a Main/Verse DM message, an account, a persona) and on L1 evidence (with `conversation_id`). Both exception-guarded: failures are recorded and retried in the `known_content_recovery` job.
+    - **Rules:** a participant check from the DB's own rows. Window = the anchor + 100 earlier messages (30 d) + 50 later (7 d), with text and the sealed copy plus context.
+    - **Reported DM message:** its case is opened or reused (`user_report`), and its live objects are held in `child_safety_preserved_media` under the fence.
+    - **Restricted:** 4 tables, no API privileges. Root-only logged export. The owner's opener is `scripts/openPreservedConversation.mjs`.
+  - **The API:** `describeSurface` now names Verse DM threads; the recovery job also retries; the operator alert text is updated.
+  - **Tests:** pgproof 15/15 (a NULL-anchor bug found and fixed; 2 negative controls); vitest 5/5; whole vitest 251/3652/3652.
+  - **Binding:** `accountLifecycleScheduler.js`.
+  - **LEGAL FACT (a)** is in §12.2.
+  - **Limits:** no grooming or enticement report reason (only `csam`; the owner decides); the portal display is a follow-up.
   - **NEXT:**
-    - CS-3 (reported DM threads under the 1-year hold; it also answers LEGAL FACT (a));
-    - optionally the portal `context.call` display;
-    - then the ONE CS server-source with LEGAL FACTS (a)-(g), folding android's latest cumulative binding request (verify hashes; name the commit; android's latest is `adba6bd8`, 11 files).
+    - optionally the portal display (`context.call` and the conversation preservation; `admin-portal-build` is GO);
+    - then the ONE CS server-source: LEGAL FACTS (a)-(g) (a, b and e done; c, d, f and g still to read from code), folding android's latest cumulative binding request (verify hashes; name the commit; android's latest is `adba6bd8`, 11 files).
+- **Previous (`server-fix-continue` exec `server-mvvun0ju-5hduc`):** the interim privacy web release prepared (`server/privacy-interim-web` `e3fe4906`) + 025 applied (§11), #1471 `65d24288`.
 - **Previous (`server-fix-continue` exec `server-mvvtybqt-0lgp5`):** CS-6 item 4 forward reuse + CS-2 report call details (§10), #1469 `cc449b68`.
 - **Previous (`server-fix-continue` exec `server-mvvt40mm-uy59p`):** the 31 Oct owner decisions (§9), #1463 `2739820c`. Follow rule .2, interim privacy notice. CS-6 item 4 was decided after it, by the coordinator.
 - **Previous (`server-fix-continue` exec `server-mvvst0a8-6kp2f`):** CS-2 call rule + audits (§8), #1459 `05b7fa6e`. The 911 and CS-5 audits are done; Discord (b2) is decided.
@@ -126,7 +123,7 @@ All of these are owner-granted direct-session steps. Never run them from a relay
    | 13 | `1c87f918…` (§48.6; was `d05c9101…`) | `e979ea95…` | after 12; re-read the guard, save (it refuses on drift) and hold definitions first (§48.6) |
    | 14 | `43405644…` | `56cd35d2…` | any order; §41.1 |
 
-   - **Round 3 additions:** 15 `dab83d6a…` (CS-1 parts), 16 `da7e6456…` (verdict cache), 17 `f1f6219b…` (report call details; rollback `5bbda34f…`). Entries: `phase3-round3.md` §5, §7.4, §10.4. The embed worker deploy carries CS-1 parts.
+   - **Round 3 additions:** 15 `dab83d6a…` (CS-1 parts), 16 `da7e6456…` (verdict cache), 17 `f1f6219b…` (report call details; rollback `5bbda34f…`), 18 `79c14387…` (CS-3 conversations; rollback `96d52e21…`; after 01 and 04). Entries: `phase3-round3.md` §5, §7.4, §10.4, §12.2. The embed worker deploy carries CS-1 parts.
    - The code tolerates 07 and 08 absent. Without 09, a store hold answers 503.
    - After 14: the owner sets the `rora_audit_ro` password and writes `~/.config/rora-sweep/audit-db.env`. Then run `RORA_SWEEP_REQUIRE_AUDIT_ROLE=1 node evidence/catalog/r048-audit-role-verify.mjs` (the D-066 read).
    - **Do NOT remove** `~/projects/rora/backend-logic/.env`: the legal timers on rora-Server need it (§42.4; owner decision pending).

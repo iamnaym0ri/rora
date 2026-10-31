@@ -36,7 +36,15 @@ export function essentialJobs(sweep=runDeletionSweep) {
   // no longer a known minor, or whose parent is no longer an adult account in good
   // standing, ends (both told). No counts out.
   {name:'parent_links',run:async()=>{const {runParentLinkMaintenance}=await import('./parentLinkService.js');return runParentLinkMaintenance();}},
-  {name:'known_content_recovery',run:async()=>{const {recoverKnownContentMatches}=await import('../../mediaArch/knownContent/matchHandling.js');await recoverKnownContentMatches();return {};}}];
+  // CS-3 (PS-SAFE-API-908): the same job retries a child-safety conversation preservation that failed in its
+  // trigger (migration PLATFORM_SWEEP 18). Both always run; the first failure is the job's answer. No counts out.
+  {name:'known_content_recovery',run:async()=>{const {recoverKnownContentMatches}=await import('../../mediaArch/knownContent/matchHandling.js');
+    const {retryConversationPreservations}=await import('../../moderationArch/childSafety/conversationPreservation.js');
+    let failure=null;
+    try{await recoverKnownContentMatches();}catch(error){failure=error;}
+    try{await retryConversationPreservations();}catch(error){failure=failure||error;}
+    if(failure)throw failure;
+    return {};}}];
 }
 // Operational readiness is exercised by authenticated RPCs, durable leases and
 // each job's schema/storage/claim gates. Failure of one job never disables the

@@ -741,3 +741,81 @@ That reveals nothing to the forwarder, who already sees the content, so there is
 
 - **Bindings refreshed (2):** `backend-logic/package.json` and `backend-logic/package-lock.json`. `checkLegalRelease` shows the 4 inherited issues plus android's 21 client files.
 - **At release 2:** no install at the grant. The grant session verifies the lock sha in R and `npm audit --omit=dev` (0 critical/high), and Railway's `npm ci` installs this lock.
+
+## 12. CS-3 (PS-SAFE-API-908, P1): reported DM conversations preserved under the 1-year hold (source, disposable DB)
+
+**The owner's item:** on a child-safety report or an L1 match, preserve the related DM thread for a bounded window around the reported content: message ids, text and timestamps.
+- It goes under the same 1-year legal hold and access restriction.
+- It goes into the restricted export (ids and text only; media stays sealed).
+- Purpose: enticement and trafficking, which the REPORT Act added, mostly happen in DMs.
+
+**What existed (source):**
+- MAIN-B5's `child_safety_preservations` snapshots **posts and comments only**, when a moderator removes a CSAM-reported item.
+- CHILD-SAFETY-L1 evidence records a match's `conversation_id`, for **Main** uploads only.
+- No DM text was preserved anywhere.
+- `submitReport` doesn't check that a DM reporter is in the conversation. So the preservation must prove that itself, or anyone could freeze a stranger's conversation for a year.
+
+**Live reads first** (`evidence/catalog/cs3-dm-preservation-prereq.mjs` and `cs3-media-refs-prereq.mjs`, read-only, names and counts):
+- the columns of the Main and Verse message, thread and participant tables, the evidence and the cases;
+- no triggers on `content_reports` or the evidence table;
+- 0 `csam` reports, 0 non-test evidence rows, 2 cases;
+- `main_messages` (35) and `dm_messages` (1) register their media in `media_storage_references`;
+- `touch_media_fence_v1` and `child_safety_operator_session_v1` are present.
+
+**Migration PLATFORM_SWEEP 18** (`PLATFORM_SWEEP_2026-10-31_18_child_safety_conversations.sql`):
+- **Triggers** (atomic with their event):
+  - `content_reports` AFTER INSERT when the reason is `csam` and the subject is a Main or Verse DM message, an account (the reporter's direct Main conversation with it) or a Verse persona (the direct Verse conversation);
+  - `child_safety_known_content_evidence` AFTER INSERT for a real match with a `conversation_id`.
+  - Both are **exception-guarded**: a preservation that fails can never block the report or the L1 match record. It is recorded in `child_safety_conversation_preservation_failures` (state code and message only) and retried by `retry_child_safety_conversation_preservations_v1` (service_role).
+- **Who:** the reporter (or the uploader) must be a participant, from the database's own rows. A Verse participant is proven through **its account's personas**; the client's persona claim plays no part. Otherwise nothing is preserved, and the report stands as before.
+- **The window:** the anchor (the reported message; for a match or a profile report, the event's time), up to 100 messages at or before it from the 30 days before, and up to 50 after it from the 7 days after that exist at preservation.
+  - Each message keeps: id, sender (account; persona for Verse), sent, edited and visible times, the stored text column **and the sealed copy** with its binding context, and the attachment count.
+  - The sealed copy is the AES-GCM envelope bound to the original row (`main_messages:<id>:body`, `dm_messages:<id>:content`). It opens only with the application's key, which the database never holds.
+  - No media bytes are copied. Participants are kept with their account ids and usernames at preservation.
+- **Media:** for a reported DM message, the message's child-safety case is opened (origin `user_report`, as the L1 path opens its own) or reused under the one-open-case index. The message's own stored objects are then held in `child_safety_preserved_media` (the table the byte-removal gate refuses), each taken under its storage fence. An object whose removal had already begun is recorded `held: false` with its fence state, **never claimed**.
+- **Restricted:** four new tables with RLS on and **no privilege for anon, authenticated or service_role**. `export_child_safety_conversation_v1` is root only, needs a live privileged session and a 3-300 character purpose, writes every use to `child_safety_conversation_access_log`, and returns ids, times and text only (no media location). It is wired to no route.
+- **Retention:** `preserve_until >= preserved_at + 1 year`. Nothing prunes these rows (the evidence precedent). No column references `rora`, so the copy outlives the messages and the accounts. This is the deletion manifest's "evidence has a separate restricted retention review".
+
+**The API:**
+- **`matchHandling.describeSurface`:** a Verse DM upload names its thread (`verse/<type>/dm/<uuid>` and Look Into's `verse-dm/…/<uuid>/…`), so a match there preserves that conversation. A Main thread id is digits, a Verse one a uuid.
+- **`accountLifecycleScheduler` `known_content_recovery`:** the job now also runs `retryConversationPreservations`. Both always run, the first failure is the job's answer, and there are no counts out. A preservation still failing after 3 attempts fails the job, so the operator alert fires; its text now reads "match record or conversation preservation".
+- **The owner's opener:** `moderationArch/childSafety/preservedConversationText.js` and `scripts/openPreservedConversation.mjs`.
+  - Input: the export rows. Output: a 0600 file with the ids, times and text, the sealed copies opened with the protected-data key.
+  - It refuses an envelope whose recorded context isn't its own row, and rows of two preservations.
+  - It prints counts only.
+
+**Runbook addition** (the owner's direct session, for a CyberTipline report):
+1. Find the preservation: `SELECT preservation_id, trigger_kind, message_count, preserved_at FROM child_safety_preserved_conversations WHERE case_reference = '<case>' OR content_report_id = '<report>'` (metadata only).
+2. Export it: `SELECT json_agg(e) FROM export_child_safety_conversation_v1('<preservation>', '<root actor>', '<live session>', '<purpose>') e`, saved to a file. The access is logged.
+3. Open it: `node scripts/openPreservedConversation.mjs export.json opened.json`, with the backend's protected-data keys in the environment.
+4. Attach the text to the report. Never forward media: it stays sealed.
+
+### 12.1 Proof
+
+| Check | Result |
+|---|---|
+| D `cs3ConversationPreservation.pgproof` (postgres:17; messages sealed with a fixture key) | **15/15**:<br>- prerequisite refusal; idempotent apply with both triggers;<br>- **restricted:** anon, authenticated and service_role read none of the 4 tables and call neither the preservation nor the export; service_role calls only the retry;<br>- **the window:** 151 messages = the anchor + 100 earlier + 50 later; the older-than-30-days and later-than-7-days messages are excluded; sealed copies with contexts; participants;<br>- **case and media:** case opened (`user_report`, no opener); the live object held, the one whose removal began recorded `held: false`;<br>- once per report; a second participant's report reuses the case;<br>- **nothing preserved** for an outsider, another reason or a missing message, and each report stands;<br>- **profile reports:** the direct Main conversation; none for a self-report or with no conversation;<br>- **Verse:** proven by account personas, persona reports, the reporter's own persona refused;<br>- **L1 match:** preserved under the match's case (Main and Verse); none for a vendor test image, an uploader outside the conversation, or no conversation;<br>- **a failure** (fence function hidden) doesn't block the report; it is recorded (42883), and the retry completes it through the API's own wrapper as service_role;<br>- a stuck failure fails the job; before 18 the retry is a no-op;<br>- **the export:** admin, no session and no purpose refused; 151 rows with no media location; access logged; the opener opens every sealed copy and refuses a foreign context;<br>- the copy outlives deleted messages and a deleted account;<br>- rollback keeps every row (renamed aside), and re-apply works |
+| Real bug found by the guard | With no anchor message, `m.id::text = v_anchor` is NULL, which broke the NOT NULL `is_anchor` and preserved nothing. The trigger recorded it as a failure, as designed, and the proof caught it. Fixed with `coalesce(…, false)` |
+| Negative controls | Removing the participant check: the outsider case preserves, so the proof fails. Removing the trigger's exception guard: the report insert itself fails. Both restored |
+| I `cs3ConversationPreservation` (new) | **5/5**: surface conversation ids; the recovery job runs both and answers the first failure; the retry wrapper (no-op, applied, stuck with counts only, unavailable); the opener's stored, marker and empty bodies and its refusals |
+| Whole vitest | **251 files, 3652/3652** |
+
+### 12.2 Release entries and legal facts
+
+- **Migration 18**, sha256 `79c14387788bb262e292c7cd84bb6d8b41435b9401bf5e95c6c08d71091241aa`; rollback `96d52e21fe14de4e13a6f778500425a2957bb9b0209144251b3683c6f235e891`.
+  - **Sensitivity:** child-safety evidence and legal hold; two new triggers on existing tables, both exception-guarded; it opens child-safety cases for reported DM messages; no existing table, function, row, RLS or grant changes.
+  - **Rollback:** data-preserving (the rows are kept, renamed aside).
+  - **Prerequisite reads:** the two `cs3-*` scripts.
+  - **Order:** after 01 and 04 (the evidence), any order relative to 15-17, before the backend. Without 18 the retry is a no-op, and nothing is preserved.
+  - **After apply:** the catalog check (4 tables with RLS on and no API privileges; 2 triggers; function EXECUTE only for the retry by service_role). The D-066 runtime read is `retry_child_safety_conversation_preservations_v1` as service_role (answers counts), and a direct read of each table as service_role (refused, 42501).
+- **Bindings refreshed:** `roraArch/services/accountLifecycleScheduler.js`.
+- **LEGAL FACT (a), set in code:**
+  - **window:** the reported message, up to 100 messages at or before it from the 30 days before, and up to 50 after it from the 7 days after that exist when it is preserved;
+  - **retention:** at least 1 year (`preserve_until`), never pruned automatically;
+  - **access:** root only, logged.
+  - The window values are set in code; the owner may change them.
+- **Not in this chunk (limits):**
+  - **A reason for enticement or grooming:** the only member-selectable child-safety reason is `csam`. A grooming report filed as "Other" doesn't preserve. Adding one is a report-reasons change (a CHECK and the Report overlay list), so the owner decides it.
+  - **Group conversations:** the window covers Main group threads too (a reported group message), but a profile report looks for direct conversations only.
+  - **Portal:** the case screen doesn't show the conversation preservation yet (`admin-portal-build` is GO in this task; a follow-up).
+  - **NCMEC registration:** the owner can now say the related messages are included (brief Part 5 §3), once 18 is live.

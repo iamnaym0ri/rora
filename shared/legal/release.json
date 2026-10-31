@@ -91,7 +91,7 @@
     "backend-logic/roraArch/schemas/signupCompleteProfileSchema.js": "4eda7c44900aa175f4e3d503b6a0335cda3adc3c10e8eada1eddfcf04b9a497d",
     "backend-logic/roraArch/services/accountCleanupService.js": "927884f35e41db6f2fe5b6ba9711687a9bd997bfb9d7e0b7ffa1f394707c4f5f",
     "backend-logic/roraArch/services/accountDeletionService.js": "2c3cc977a12a5984511be84520271eee15ffbf7dfa01cf9889b0c28b0653114e",
-    "backend-logic/roraArch/services/accountLifecycleScheduler.js": "367c68f6d704872c28dd1d12f3cd647f068dc29e2d95613368f4acd3c786ce43",
+    "backend-logic/roraArch/services/accountLifecycleScheduler.js": "c6c4779b526abe123f054fc54f2abfb857fc2d39e177fe04eddf0d7bad502aaa",
     "backend-logic/roraArch/services/accountSecurityService.js": "fc24323f7543b67e630787e61d1cc4c5a848c99fdcdbb265c493d2e4440bf10a",
     "backend-logic/roraArch/services/audienceMetricsService.js": "5ce7a5f4655259b8971fc819c5579145cefa6ec968715f31de147bf0f5f2124e",
     "backend-logic/roraArch/services/authOnboardingService.js": "6e5fa34400fc2e8d25a24dcfabad830006aacfa8664bdf8c45722ea1f58e60a9",
