@@ -16,9 +16,9 @@ const owner = resolveVerseActor({ viewerUserId: 30, ownerUserId: 30, membership:
 const mod = resolveVerseActor({ viewerUserId: 31, ownerUserId: 30, membership: { role: 'mod', status: 'active' } });
 const summary = { total: 5, done: 2, remaining: 2, unknown: 1, steps: [] };
 const sections = ['overview', 'analytics', 'insights', 'setup', 'moderation'].map(key => ({ key, status: 'available' }));
-test('CP05-RESOPS-CLIENT-05: human review is awaiting review, not automated checking', () => {
+test('CP05-RESOPS-CLIENT-05: CS6 accepted upload is quiet even when held for a person', () => {
   const outcome = commandOutcome({ response: { status: 202, data: { pending: true, admission: { state: 'queued' }, resource: { _moderation: { admission: { state: 'awaiting_review' } } } } } });
-  assert.equal(outcome.outcomeState, 'pending_review'); assert.match(outcome.message, /Awaiting review/); assert.doesNotMatch(outcome.message, /Being checked/);
+  assert.equal(outcome.outcomeState, 'pending_review'); assert.equal(outcome.message, 'Uploaded.');
 });
 test('CP05-RESOPS-CLIENT-05: a decided refusal settles as refusal', () => {
   const outcome = commandOutcome({ response: { status: 200, data: { admission: { state: 'decided' }, resource: { moderationStatus: 'refused' } } } });

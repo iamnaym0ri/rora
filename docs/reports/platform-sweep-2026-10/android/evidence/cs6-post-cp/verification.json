@@ -1,0 +1,97 @@
+{
+  "proof": "Source and isolated Chromium component fixtures; not physical, installed or live.",
+  "base": "41743f16be5e5bccb4a001eff28ce96d85b1414a",
+  "inputArtifactHashes": {
+    "r3-cs6-hub.md": "700600254992f6de3bd23dc488719436e4abcc1367aaaeeb72dd94ff0929ad00",
+    "evidence/cs6-hub/verification.json": "d5d2ec9137b333dcf08913911639f1221658428e6d51a734e6693368c5f2b604",
+    "legal-binding-request.json": "b1ba2924284c16d3bc6ec012ada679b8625ea54417f4307192de2fedb7c2899a"
+  },
+  "serverAlreadyIncorporated": "42359007926f07ca86b299a140215aa0233d053f",
+  "newServerMerge": false,
+  "contract": {
+    "version": "cs6-send-2026-10-31.3",
+    "sha256": "f410cdff38199e97111e440674218b0d1306158e12cf8f3f603b312de998609c"
+  },
+  "browser": {
+    "assertions": 113,
+    "widths": [
+      412,
+      1280
+    ],
+    "pageErrors": 0,
+    "externalRequests": 0,
+    "realApiRequests": 0,
+    "consoleLimit": "Inherited React key-spread development warning in composer; not a page exception."
+  },
+  "node": {
+    "tests": 177,
+    "pass": 177,
+    "fail": 0,
+    "files": 10,
+    "newTests": 12
+  },
+  "lint": {
+    "files": 18,
+    "errors": 0,
+    "warnings": 0
+  },
+  "screenshotsInspected": [
+    "design-412.png",
+    "resources-1280.png"
+  ],
+  "legalBindings": {
+    "matching": 348,
+    "total": 349,
+    "cumulativeRequestFiles": 14,
+    "pending": {
+      "rora-frontend/src/main/sections/FeedSection.jsx": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4"
+    }
+  },
+  "activationAllowed": false,
+  "deployGuards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "ordinaryBuild": "Not repeated pending CS-INC-FREEZE; pending FeedSection binding listed cumulatively, no bypass.",
+  "fixtureCleanup": "CLI sweepcs6postcp closed; owned Vite process16564/session50231 stopped; no4242 listener.",
+  "phoneActions": 0,
+  "socialLedgerDelta": 0,
+  "mainUiTouched": "Approved CS6: automatic post-check completion and feed appeal notice; chosen audience wording without a delivery claim.",
+  "unresolved": [
+    "Post media fallback/removal display consumers.",
+    "Look Into/Verse/Hub terminal failed recovery after server R4.",
+    "Server narrow corrections, restricted Verse-local grooming route, guarded candidate build and independent/physical/live verification."
+  ],
+  "sourceHashes": {
+    "rora-frontend/src/blocks/features/commandPanelDesignPending.js": "b6b4ec6a48110a23f9b9c995de0b2eb0025bf6a0f490976c7929d3c994410a82",
+    "rora-frontend/src/blocks/features/commandPanelDesignSection.jsx": "b2c9f674e1475f1a23a8ebc2f3120caa1b94f5680d5034d181bef5449fb20a97",
+    "rora-frontend/src/blocks/features/commandPanelResourcesSection.jsx": "6419a38e10b1921a172686c180fc98acdcce030aa70e6b2b49381e1ae3b94aee",
+    "rora-frontend/src/blocks/features/showcase/showcaseOperations.js": "15daab36737cb32261152c5f7bea165b7302aec5d0ff6639d0bfd6bd036bd38e",
+    "rora-frontend/src/commands/commandOutcome.js": "a606473751a048e8cb07e9897cb5a0d89ddf8c33bf83a0024c2265e77dcb1bd4",
+    "rora-frontend/src/main/composer/MainComposerOverlay.jsx": "effa9d24e11946fc44d2502720832d38c824307bbaaea9e1170d0569a8501b58",
+    "rora-frontend/src/main/contracts/editOutcome.js": "188f34bcd76a2ac0645bc090eea879aa3b3e8e49f879e8467cc1096ce760198e",
+    "rora-frontend/src/main/sections/FeedSection.jsx": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4",
+    "rora-frontend/src/platform/mediaAdmissionClient.test.mjs": "01b5b9fd28c772916864f8e7bbde7ba370b51fee7eb6f20fbbb4f3c10160e017",
+    "rora-frontend/tests/contracts/verseCommandPanel.cp05-recovery.test.mjs": "5d827f25ebbbe16e27711fbf83de2b8398e848e814b45fe6eb38a8b22bf2ece6",
+    "rora-frontend/tests/contracts/verseCommandPanel.cp05-s2-23.test.mjs": "3c30bbb7b0eb86005347d602acf7f407199195feab3db6ee5edc5b08c3bdc09c",
+    "rora-frontend/tests/contracts/verseCommandPanel.cp0607-final.test.mjs": "367d36c60b3c365725bdedc38ff1161e1f3145f8cdf705a1a3e85ae62f57dd12",
+    "rora-frontend/tests/contracts/verseCommandPanel.cp0607.test.mjs": "53b45d135c2e4274778372621ece139577b2541938048832f6547d71d64d01bd",
+    "rora-frontend/src/main/contracts/postAdmission.js": "98b3bc562ea9d656d5ecfe5aaa4c7d80e1968b1e56acc1d40ddb87c0917fc869",
+    "rora-frontend/src/main/contracts/postAdmission.test.mjs": "f5a1faa2b57c5eb751bf6586bf288d5c131396ce9471d67a2a33b9ae6f1813a8",
+    "rora-frontend/tests/fixtures/platform-sweep-cs6-post-cp.jsx": "a63ecd5c31bd926c61fe4d1d86f3b8f5ce1f1ff847cc0e88aea6e71d19211d35",
+    "rora-frontend/tests/fixtures/platform-sweep-cs6-post-cp.html": "f60f9e5e65ea9c765c1075ff8dc13213939a5e9e68a6c195e6697408c1613b52",
+    "rora-frontend/tests/fixtures/platform-sweep-cs6-post-cp.vite.mjs": "2de10cb562a6ffa11f10690bb4c32d6c1555224a9cadc229b7cd2396cb2a9abd",
+    "rora-frontend/tests/fixtures/platform-sweep-cs6-post-cp.browser.mjs": "b7f935c8f6e82e17eb981431bf101451824f8ece19980fd89240717fe6bee6fe"
+  },
+  "evidenceHashes": {
+    "browser.json": "f38fe1677599207a3fddae0c2e27838e80191fcde066b0a8e85f831f5c5d8db7",
+    "design-1280.png": "79d0d56ca472c4288d352e76d0619fe751d0643efd7731d9d23833a7ea4407b9",
+    "design-412.png": "39ec92aa48c0d939a001f803df8d5a8cfb48571b1ed1a034e44e202bb92bfa48",
+    "lint.log": "80c66965d3a1c2f4cb4049d733d5553cc3de82d36553766ec8401b544b5e7ef6",
+    "node.log": "59b6eea7e83538f0336064724887ea6680438887b1d5523c5b2461a0d4e3da0b",
+    "resources-1280.png": "ba1102d4f2b45c11060bcaf434afb151d824cec6f47b3a9eb38e2b875075730e",
+    "resources-412.png": "95018e73d637eea9d539e1e09fb0ab41d9df369bab54d312e45848faef5067a2",
+    "verify.py": "940e4db954b0ab74a712392fac8ec6dcb9d4019a447412a78394def43af9eaea"
+  }
+}

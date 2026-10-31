@@ -1,5 +1,5 @@
 {
-  "base": "66510223af0a95aa0c5e0e5562e8bea1c0e83aaf",
+  "base": "41743f16be5e5bccb4a001eff28ce96d85b1414a",
   "mergedServer": "42359007926f07ca86b299a140215aa0233d053f",
   "activationAllowed": false,
   "files": {
@@ -54,13 +54,17 @@
     "rora-frontend/src/main/moderation/reportSubmission.js": {
       "current": "d2cb55e1f4c49c9e48e6da79cb623f951bb091be06b4a3022993e6c8072c6157",
       "required": "d2cb55e1f4c49c9e48e6da79cb623f951bb091be06b4a3022993e6c8072c6157"
+    },
+    "rora-frontend/src/main/sections/FeedSection.jsx": {
+      "current": "86405a983cdf525ea41bc8a801788cd4d9efa758915dff152f989b7adf92cc96",
+      "required": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4"
     }
   },
-  "instruction": "CS server-source incorporated once; all thirteen cumulative requested hashes folded. No refresh requested. Preserve activationAllowed=false.",
-  "candidate": "Client-work: native Channel Hub committed-media projection, removal and attachment lifecycle. Post-author/CP consumers, terminal-failure recovery, restricted local Verse reporting and server corrections remain.",
+  "instruction": "Cumulative only: include the FeedSection machine-check notice change when folding the final candidate. No intermediate refresh requested. Keep activationAllowed=false.",
+  "candidate": "Client-work: post create/edit and Showcase outcomes, Main automatic-check appeal notice, CP sender copy and unchanged status-first recovery. Post-media fallback/removal consumers and terminal recovery remain.",
   "reviewBase": "b5c927f4e56ee2451500688119f70fa7439c4abb",
   "boundFilesFinal": false,
-  "status": "349/349 bindings match; 13/13 current=required. No bound file changed. Ordinary build not repeated pending CS-INC-FREEZE correction.",
+  "status": "348/349 bindings match. FeedSection is the single pending binding; cumulative request has 14 files (13 unchanged, one updated). Ordinary build still awaits CS-INC-FREEZE.",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",

@@ -241,12 +241,14 @@ test('the build declares the media-admission capability without breaking recipe 
 });
 
 test('Verse design images: pending states and an honest upload notice', async () => {
-  const { pendingLabel, uploadNotice } = await import('../blocks/features/commandPanelDesignPending.js');
-  assert.equal(pendingLabel({ admission: { state: 'checking' } }), 'Checking image…');
-  assert.equal(pendingLabel({ admission: { state: 'awaiting_review' } }), 'Waiting for review');
+  const { hasPendingUpload, pendingLabel, uploadNotice } = await import('../blocks/features/commandPanelDesignPending.js');
+  assert.equal(pendingLabel({ admission: { state: 'checking' } }), null);
+  assert.equal(pendingLabel({ admission: { state: 'awaiting_review' } }), null);
   assert.equal(pendingLabel({ admission: { state: 'refused' } }), 'Not approved');
   assert.equal(pendingLabel(null), null);
-  assert.equal(uploadNotice('Hero image', { status: 202, data: { pending: true } }).tone, 'info');
-  assert.match(uploadNotice('Hero image', { status: 202 }).message, /Awaiting review\. The current image stays until the replacement is approved\./);
+  assert.equal(uploadNotice('Hero image', { status: 202, data: { pending: true } }).tone, 'success');
+  assert.equal(uploadNotice('Hero image', { status: 202 }).message, 'Hero image uploaded.');
+  for (const state of ['checking', 'awaiting_review', 'refused']) assert.equal(hasPendingUpload({ admission: { state } }), true);
+  assert.equal(hasPendingUpload({ admission: { state: 'unknown' } }), false);
   assert.equal(uploadNotice('Hero image', { status: 200, data: {} }).message, 'Hero image updated.');
 });

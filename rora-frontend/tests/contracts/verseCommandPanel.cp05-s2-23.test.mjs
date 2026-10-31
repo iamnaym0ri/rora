@@ -20,12 +20,12 @@ for(const code of ['MEDIA_ADMISSION_UNAVAILABLE','MEDIA_ADMISSION_STATE_UNAVAILA
     verseResourcesClient:{uploadResource:async()=>{sends++;throw err(f)}}});
   await create({preventDefault:noop}); assert.ok(operation.current());assert.equal(heldFile.current.file,file);
   await create({preventDefault:noop});assert.equal(sends,1);
-  if(code!=='NEW_UNKNOWN_CODE') assert.match(store.state.message,/stored and held/); else assert.match(store.state.message,/confirm/);
+  if(code!=='NEW_UNKNOWN_CODE') assert.match(store.state.message,/confirm this upload/); else assert.match(store.state.message,/confirm/);
 });
 for(const retry of [false,true]) test(`not queued ${retry?'explicit retry':'read only'} preserves key/payload/File`,async()=>{
  let calls=[];const args={verseId:61,pending,heldFile:{operationId:id,file},retry,api:{getResourceOperation:async()=>{calls.push('get');return fx('resources.operation.not-queued').body},uploadResource:async(v,b,key)=>{calls.push({v,b,key});return fx('resources.create.replayed-requeued').body}}};
  const r=await recoverResourceAddition(args);assert.equal(r.state,retry?'settled':'retry');
- if(retry){assert.equal(calls[1].key,id);assert.equal(calls[1].b.file,file);assert.deepEqual(calls[1].b,{...pending.body,file});assert.match(finish(r.result).message,/Being checked/)}else{assert.deepEqual(calls,['get']);assert.doesNotMatch(r.message,/Awaiting review/)}
+ if(retry){assert.equal(calls[1].key,id);assert.equal(calls[1].b.file,file);assert.deepEqual(calls[1].b,{...pending.body,file});assert.match(finish(r.result).message,/^Uploaded\.$/)}else{assert.deepEqual(calls,['get']);assert.doesNotMatch(r.message,/Awaiting review/)}
 });
 test('not queued without bytes never resends, offers the existing stored resource',async()=>{
  const r=await recoverResourceAddition({verseId:61,pending,retry:true,api:{getResourceOperation:async()=>fx('resources.operation.not-queued').body}});
@@ -36,7 +36,7 @@ for(const state of ['queued','decided','withdrawn','future'])test(`held admissio
  const run=()=>recoverResourceAddition({verseId:61,pending,retry:true,api:{getResourceOperation:async()=>f.body}});
  if(state==='future')return assert.rejects(run);
  const r=await run(),shown=finish(r.result);assert.equal(r.state,'settled');
- assert.match(shown.message,({queued:/Being checked/,decided:/not accepted/,withdrawn:/withdrawn/})[state]);
+ assert.match(shown.message,({queued:/^Uploaded\.$/,decided:/not accepted/,withdrawn:/withdrawn/})[state]);
 });
 for(const unknown of [false,true])test(`settlement placement ${unknown?'unknown':'not attached'} passes full projection`,async()=>{
  const f=fx('resources.operation.committed-partial');if(unknown){f.body.operation.links=null;f.body.operation.outcome.notApplied=[];f.body.operation.outcome.unknown=['requested_placement_attached'];}

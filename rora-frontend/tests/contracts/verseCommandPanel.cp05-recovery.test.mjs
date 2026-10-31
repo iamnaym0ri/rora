@@ -7,7 +7,7 @@ import { createVerseResourcesClient } from '../../src/api/verseResourcesCore.js'
 import { recoverResourceAddition } from '../../src/commands/resourceRecovery.js';
 import { resourceChangeMatches } from '../../src/commands/resourceLifecycle.js';
 import { commandOutcome } from '../../src/commands/commandOutcome.js';
-import { pendingLabel } from '../../src/blocks/features/commandPanelDesignPending.js';
+import { hasPendingUpload, pendingLabel } from '../../src/blocks/features/commandPanelDesignPending.js';
 const id = '4d2f7a1e-9c3b-4e8a-8f21-5b6c7d8e9f01';
 const sample = name => JSON.parse(readFileSync(new URL(`../../../shared/contracts/verseCommandPanel/v1/fixtures/${name}.json`, import.meta.url))).body;
 const noop = () => {};
@@ -79,6 +79,24 @@ test('Leave uncertainty resends original body; already-left settles without repl
 for (const state of ['checking', 'awaiting_review', 'refused']) test(`lost visual upload settles from changed pending slot: ${state}`, async () => {
   const operation = operationHarness(); await operation.begin({ operationId: id, action: 'upload', slot: 'search', previousPending: null, previousUrl: 'old' });
   const store = stateStore();
-  const check = sourceFunction('blocks/features/commandPanelDesignSection.jsx', 'checkPending', { operation, savingSlot: '', setSavingSlot: noop, loadVisuals: async () => ({ browseAnimationUrl: 'old', pending: { search: { admission: { state, since: 'later' } } } }), pendingLabel, drafts: {}, setDrafts: noop, setUncertainSlots: noop, setNotice: store.set('notice') });
-  await check(); assert.equal(operation.current(), null); assert.ok(store.state.notice.message.includes(pendingLabel({ admission: { state } })));
+  const check = sourceFunction('blocks/features/commandPanelDesignSection.jsx', 'checkPending', { operation, savingSlot: '', setSavingSlot: noop, loadVisuals: async () => ({ browseAnimationUrl: 'old', pending: { search: { admission: { state, since: 'later' } } } }), hasPendingUpload, pendingLabel, drafts: {}, setDrafts: noop, setUncertainSlots: noop, setNotice: store.set('notice') });
+  await check(); assert.equal(operation.current(), null); assert.equal(store.state.notice.message, state === 'refused' ? 'This replacement was not approved. The current image stays.' : 'Image upload confirmed.');
+});
+
+for (const [name, slotState] of [
+  ['unchanged', { admission: { state: 'checking', since: 'earlier' } }],
+  ['unknown', { admission: { state: 'future' } }], ['absent', null],
+]) test(`quiet visual labels do not settle an ${name} upload read`, async () => {
+  const operation = operationHarness();
+  await operation.begin({ operationId: id, action: 'upload', slot: 'search',
+    previousPending: { admission: { state: 'checking', since: 'earlier' } }, previousUrl: 'old' });
+  const store = stateStore();
+  const check = sourceFunction('blocks/features/commandPanelDesignSection.jsx', 'checkPending', {
+    operation, savingSlot: '', setSavingSlot: noop,
+    loadVisuals: async () => ({ browseAnimationUrl: 'old', pending: { search: slotState } }),
+    hasPendingUpload, pendingLabel, drafts: {}, setDrafts: () => assert.fail('must retain draft'),
+    setUncertainSlots: () => assert.fail('must retain uncertainty'), setNotice: store.set('notice'),
+  });
+  await check(); assert.equal(operation.current().operationId, id);
+  assert.match(store.state.notice.message, /still unconfirmed; nothing was resent/);
 });

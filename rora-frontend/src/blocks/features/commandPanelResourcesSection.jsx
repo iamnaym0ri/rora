@@ -167,9 +167,9 @@ function newForm(mode) {
 
 function pendingUploadLabel(item) {
   const state = item?._moderation?.admission?.state || item?.admission?.state;
-  return ({ not_queued: "Its check hasn't started", decided: 'Not accepted', refused: 'Not accepted',
-    withdrawn: 'Withdrawn', checking: 'Being checked', queued: 'Awaiting review', awaiting_review: 'Awaiting review' })[state]
-    || 'Check status unavailable';
+  if (['not_queued', 'checking', 'queued', 'awaiting_review'].includes(state)) return null;
+  return ({ decided: 'Not accepted', refused: 'Not accepted', withdrawn: 'Withdrawn' })[state]
+    || 'Upload status unavailable';
 }
 
 export default function CommandPanelResourcesSection({
@@ -1271,14 +1271,13 @@ export default function CommandPanelResourcesSection({
 
 
       {pendingMineState === "unavailable" && <div role="status" data-role="pending-uploads-unavailable">
-        <p>Your uploads being checked couldn’t be loaded.</p>
+        <p>Your uploads couldn’t be loaded.</p>
         <button type="button" onClick={() => loadResources()}>Try again</button>
       </div>}
 
-      {pendingMine?.length > 0 && <section className="v-command-panel-control-group" aria-label="Your uploads awaiting review">
+      {pendingMine?.length > 0 && <section className="v-command-panel-control-group" aria-label="Your uploads">
         <h3>Your uploads</h3>
-        <p>These uploads are yours. Others can’t see them yet.</p>
-        {pendingMineState === "partial" && <p role="status">The review status couldn’t be loaded. Try again to check its progress.</p>}
+        {pendingMineState === "partial" && <p role="status">Some upload details couldn’t be loaded. Try again.</p>}
         {pendingMine.map(item => <div key={item.id} className="v-command-panel-resource-row">
           <strong>{item.title || "Untitled upload"}</strong>
           <span>{pendingUploadLabel(item)}</span>

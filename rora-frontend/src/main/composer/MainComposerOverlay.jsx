@@ -47,11 +47,11 @@ function parseMediaPolicyIssue(message, assets = []) {
   return { message: text, flaggedAssetIds };
 }
 
-// Who a just-published Main post is for (PrivacySelector's values).
+// The chosen audience, not a receipt that another person can already read it.
 const PUBLISHED_AUDIENCE = Object.freeze({
-  public: "Anyone on Rora can see it.",
-  friends: "Your friends can see it.",
-  private: "Only you can see it.",
+  public: "Audience: Everyone on Rora.",
+  friends: "Audience: Your friends.",
+  private: "Audience: Only you.",
 });
 
 export default function MainComposerOverlay({
@@ -377,10 +377,8 @@ export default function MainComposerOverlay({
         },
       }));
 
-      // Saved, but nobody else sees it until it is checked (the publication
-      // gate holds it; server S-next adds `review` to a held create): said
-      // here, in place, never "published" (8B Main acceptance). Without
-      // `review` (an older server) a create reads as published, as before.
+      // CS-6: explicit machine checks use ordinary author completion. Human
+      // and unknown holds retain the separate review notice and Done action.
       if (createResponseOutcome(response).outcome === EDIT_OUTCOME.HELD) {
         setHeldPost({ response, openProfile: Boolean(composer.state.openProfileAfterPublish) });
         return;

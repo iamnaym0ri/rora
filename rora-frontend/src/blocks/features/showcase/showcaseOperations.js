@@ -1,9 +1,10 @@
 import { unusableFileError, unusableFileMessage } from '../../../platform/mediaRefusal.js';
+import { isAutomaticPostCheck } from '../../../main/contracts/postAdmission.js';
 
 // Native Showcase operations keep their own authority and publication result.
 // A collection title is never an operation receipt.
 export function showcaseSaveOutcome(result, editing = false) {
-  if (result?.review?.status === 'in_review') return { outcome: 'held', notice: `Your ${editing ? 'edit' : 'work'} is in review. Only you can see it until it’s checked.` };
+  if (result?.review?.status === 'in_review' && !isAutomaticPostCheck(result.review)) return { outcome: 'held', notice: `Your ${editing ? 'edit' : 'work'} is in review. Only you can see it until it’s checked.` };
   if (result?.review?.status === 'unknown') return { outcome: 'review_unknown', notice: 'Work saved. Its current review status could not be checked.' };
   return { outcome: 'visible', notice: 'Work saved' };
 }

@@ -3,17 +3,17 @@
  * contract): the server returns `pending[slot]` with the admission state while
  * the live image stays in place, and answers an upload with 202 {pending}.
  */
+export function hasPendingUpload(view) {
+  return ['checking', 'awaiting_review', 'refused'].includes(view?.admission?.state);
+}
+
 export function pendingLabel(view) {
-  const state = view?.admission?.state;
-  if (state === "checking") return "Checking image…";
-  if (state === "awaiting_review") return "Waiting for review";
-  if (state === "refused") return "Not approved";
-  return null;
+  return view?.admission?.state === 'refused' ? 'Not approved' : null;
 }
 
 /** The notice after an upload: "updated" only when it is actually live. */
 export function uploadNotice(label, response) {
   return response?.status === 202 || response?.data?.pending === true
-    ? { tone: "info", message: `${label} uploaded. ${response?.data?._moderation?.admission?.state === 'checking' ? 'Being checked' : 'Awaiting review'}. The current image stays until the replacement is approved.` }
+    ? { tone: "success", message: `${label} uploaded.` }
     : { tone: "success", message: `${label} updated.` };
 }

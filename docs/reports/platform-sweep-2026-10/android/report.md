@@ -485,3 +485,8 @@ C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-cs6-verse.md
 Client-work from 66510223; detailed report r3-cs6-hub.md. PS-SAFE-API-912 native Hub normal/held/removal subset fixed-unverified; PS-3.26 in progress. Safe owner projection, removed-content stripping/reply scrubbing, held404 loading and release read, preview disposal/late access cancellation.91browser assertions;11newNode+60existing contract checks;9-filelint pass.349/349bindings;no boundedit. MAIN UI TOUCHED:none;socialdelta0. Post-author/CP consumers, failed recovery after serverR4, narrow server corrections and guarded ordinary build remain open.
 
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-cs6-hub.md
+
+
+## Phase 3 r3 - post confirmations and CP upload copy
+
+Base41743f16 (#1506); containing commit is client-work. PS-SAFE-API-912/PS-3.26 in_progress: post confirmation/automatic appeal notice and CP sender-copy subset fixed-unverified (source/fixture). 177 Node and113 browser assertions pass,18-filelint pass. Post-media consumers and terminal failed recovery remain. FeedSection is one pending legal binding (348/349; cumulative14). Ordinary build awaits server CS-INC-FREEZE. MAIN UI TOUCHED: approvedCS6 automatic-check completion/appeal and chosen-audience wording. Phone/social0. Full report:C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-cs6-post-cp.md; evidence:C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/cs6-post-cp/verification.json.
