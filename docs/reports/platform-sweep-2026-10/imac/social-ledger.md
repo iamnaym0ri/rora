@@ -339,3 +339,31 @@ Fixture harness working-copy mismatch recovered through normal native startup; d
 ## 31 October — 53483b81 parity
 
 Zero live social mutations. One in-place development upgrade; account28's existing Reader219/persona315 entered through Joined for the requested member-navigation proof. Normal entry bookkeeping may record activity. Recipe opt-out was only a temporary local response field; no server setting changed and no authority override. Probe restored and ordinary reload discarded the altered runtime response. Settings Leave/Report were observed only; structural Exit returned to Joined and membership remained. No counterparty/content action, call, report, join/leave mutation, draft discard or717 recovery. Temporary search cleared/closed without result selection. All5 journal entries and push hashes preserved, final Feed, automation stopped. See client-parity-53483b81.md and evidence/client-parity-53483b81/final-preservation.json. No cleanup debt added.
+
+## Release 2 — 85b10e22, 31 October 2026 (execution imac-mvwxfo94-wy7u4)
+
+Account28 only, existing Aesthetic Verse1 / persona1. Prepared one freshly generated
+144×144 two-colour PNG (422 bytes), SHA256
+1fa14bb7f032cf93caa6308db652cc3c6b9182946f3e145d1e1460189341a994,
+caption `[sweep-test] iPhone Release 2 20261031`, visibility Only me.
+File placement uses Inspector through the ordinary NativeFileInput boundary;
+native keyboard and publish/removal controls are separately recorded. No picker
+claim. The completed receipt/reversal is recorded below.
+Evidence: evidence/release2-85b10e22/ (publish-attempt marker forbids a blind resend).
+
+
+| UTC on31Oct | Action / result |
+| --- | --- |
+|21:51:34.112|One native Post, HTTP200 at21:51:36.171, post3491; initially in review.|
+|21:52:06.612|GET confirms released/visible/full; native own-profile view renders the144×144 image at21:52:54.835.|
+|21:53:42.112|One native Remove for3491. DELETE response not captured; no retry.|
+|21:53:58.743|GET404 and own posts GET200/33rows/zero matching test ID or caption prove reversal.|
+|21:54:30.798|Final Feed; original1draft/3failed/717mutation and working/durable journal/push hashes exact. WDA/forwards stopped afterwards.|
+
+No separate uploadId exposed. Media entry7cb3b02f-c5bc-4220-8e83-ac5a433cb7c2;
+media objectbd4f242a-0eaa-4735-8a14-62c4275e47e2. IDs are not interchangeable.
+All new test content reversed through the UI; server owns physical storage
+reconciliation. No other counterparty, message, reaction, report, call, video,
+Main post, user email or settings mutation. Native Settings lifecycle focus and
+Close were read-only, with no text/password/code/submission. Existing717 remains
+untouched. Evidence: release2-iphone-receipt.md and release2-85b10e22/receipt.json.

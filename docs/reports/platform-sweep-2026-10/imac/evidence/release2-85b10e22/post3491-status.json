@@ -1,0 +1,131 @@
+{
+  "at": "2026-10-31T21:53:06.039Z",
+  "status": 200,
+  "keys": [
+    "ok",
+    "post"
+  ],
+  "postKeys": [
+    "id",
+    "user_id",
+    "verse_subaccount_id",
+    "post_type",
+    "text_content",
+    "media",
+    "hashtags",
+    "mentions",
+    "post_location",
+    "visibility",
+    "metadata",
+    "created_at",
+    "updated_at",
+    "like_count",
+    "comment_count",
+    "share_count",
+    "scope",
+    "verse_type",
+    "verse_id",
+    "view_count",
+    "save_count",
+    "content_family",
+    "layout_family",
+    "focus_mode",
+    "composition_mode",
+    "video_duration_class",
+    "recipe_instance_id",
+    "client_operation_id",
+    "client_request_hash",
+    "_moderation",
+    "sensitive"
+  ],
+  "id": 3491,
+  "account": 28,
+  "persona": 1,
+  "caption": "[sweep-test] iPhone Release 2 20261031",
+  "visibility": "private",
+  "moderation": {
+    "moderationState": "visible",
+    "reportable": true,
+    "reportTarget": {
+      "subject_type": "post",
+      "subject_id": "3491",
+      "origin_architecture": "verse",
+      "verse_type": "aesthetics"
+    },
+    "viewerVisibility": "full",
+    "removalReasonCode": null,
+    "admission": {
+      "state": "released",
+      "since": "2026-10-31T21:51:36.674Z"
+    },
+    "review": {
+      "stage": "automated"
+    }
+  },
+  "gate": {
+    "hold": true,
+    "checks": {
+      "text": {
+        "ran": true,
+        "terms": 15,
+        "enabled": true
+      },
+      "media": {
+        "total": 1,
+        "images": 1,
+        "videos": 0,
+        "digests": [
+          "9a6944efb313497047db54e0229ec1ee4951db68ab075dc14ad48b4a3a5ec5f3"
+        ],
+        "objects": [
+          {
+            "mime": "image/png",
+            "class": "image",
+            "sha256": "9a6944efb313497047db54e0229ec1ee4951db68ab075dc14ad48b4a3a5ec5f3",
+            "objectId": "bd4f242a-0eaa-4735-8a14-62c4275e47e2"
+          }
+        ],
+        "unknown": 0,
+        "external": 0,
+        "required": true,
+        "scannable": 0,
+        "unscannable": 0,
+        "authoritative": 1,
+        "policyEnabled": true,
+        "unsupportedClass": 0,
+        "providerAvailable": true,
+        "videoDispatchable": true
+      },
+      "policy": {
+        "active": true,
+        "version": "1.1.0",
+        "versionId": "99af5178-4da2-4f09-aeab-fcb7d8028a05"
+      },
+      "hardPolicy": {
+        "ran": true,
+        "patterns": 0
+      },
+      "sourceRevision": "cfb06535bbb0259c21fbc417bc13c9f94bbc622de52707cc93e232aa902d40d0"
+    },
+    "heldAt": "2026-10-31T21:51:36.674Z",
+    "holdReason": "uncertain_result",
+    "reasonCodes": []
+  },
+  "media": [
+    {
+      "id": "7cb3b02f-c5bc-4220-8e83-ac5a433cb7c2",
+      "kind": "image",
+      "size": 422,
+      "keys": [
+        "id",
+        "alt",
+        "url",
+        "kind",
+        "name",
+        "size",
+        "isCover",
+        "storagePath"
+      ]
+    }
+  ]
+}

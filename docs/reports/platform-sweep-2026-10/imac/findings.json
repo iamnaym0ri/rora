@@ -98,9 +98,10 @@
       "docs/reports/platform-sweep-2026-10/imac/evidence/flows-retry/14-deletion-default.json/png: installed iPhone11, account28, close SVG width0 height17, button40.375x34, padding9.6px19.2px; Cancel reachable",
       "docs/reports/platform-sweep-2026-10/imac/evidence/flows-retry/11-deletion-largest.json and 12-deletion-largest-scrolled.json/png: largest standard text, SVG width0; native internal scroll and Cancel succeeded",
       "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx:220; src/main/main.css:36066; src/index.css:111 @ ccee4b3f49c8df3767257d44e2a45bd81913d373 (latter paths under rora-frontend/): 17px icon, fixed close dimensions/flex, generic padding; exact snapshot match receipt",
-      "I/installed a4: client3eef61b3/nativefa7b653b, default and largest standard text now show Close48x48 and SVG17x17. Default native Close succeeds. Original icon defect not reproduced; overall client parity/final release proof remains open, and separate keyboard719 blocks acceptance of the complete editor flow. See native-settings-keyboard-a4.md and retry-a4/fixed-keyboard-default.json,largest-dialog.json."
+      "I/installed a4: client3eef61b3/nativefa7b653b, default and largest standard text now show Close48x48 and SVG17x17. Default native Close succeeds. Original icon defect not reproduced; overall client parity/final release proof remains open, and separate keyboard719 blocks acceptance of the complete editor flow. See native-settings-keyboard-a4.md and retry-a4/fixed-keyboard-default.json,largest-dialog.json.",
+      "C/P2/I installed R85b10e22ccc7936024b58d116487b95e304f324a, 31Oct2026: all154 installed assets match; all42 native files equal reviewed2f5ea072. Settings native focus/Close leaves outer0, feedback bottom465.05 within508 viewport. Actual unchanged source hashes carry #1548 largest-text and #1580 opt-out physical facets; no new live opt-out change. See release2-iphone-receipt.md and evidence/release2-85b10e22/receipt.json. Server final-release reconciliation remains separate."
     ],
-    "status": "open",
+    "status": "verified",
     "supersedes": [],
     "proposed_fix": "Owner Part4 F round authorizes Android to fix close-button padding/icon shrink rules and verify cancellation/affordance at default and largest text on both phones. Shared-client work remains Android territory.",
     "owner_decision_needed": false
@@ -389,9 +390,10 @@
       "I/installed remaining shared gap: retry-a4/fixed-keyboard-default.json and10-fixed-keyboard.png show dialog y145.234375,height605.515625,bottom750.75 versus visualViewport.height508; textarea498.34375\u2013591.28125 is obscured. Largest standard text: dialog y68,height760,bottom828; textarea634.109375\u2013751.921875. See largest-keyboard.json and17-largest-keyboard.png.",
       "C/source: rora-frontend/src/main/main.css:36036 and following lifecycle modal rules @3eef61b3 center fixed inset overlay and use100dvh; installed layoutviewport stays896 when keyboard visualviewport is508. Native fix alone does not resolve shared modal sizing/reveal.",
       "I/installed largest standard text: Settings header covers dialog Close even after keyboard dismissal; fresh hit test refuses it.18-largest-exit-state.png. Native inner scroll and Cancel succeeds; text size restored50%, Larger Accessibility Sizes off. This shared stacking gap remains alongside keyboard sizing.",
-      "P2/C installed cc2bb412 + native2f5ea072, iPhone11/iOS27: outer0 at default/largest text; modal bottom474 vs keyboard viewport508; feedback bottom465/466; largest title ends315 and Close begins329. Ordinary Close and Settings edge Back observed. client-parity-cc2bb412.md; retry-a2/01\u201304,edge-page.json. Accepted development-phone delta; final combined release smoke remains."
+      "P2/C installed cc2bb412 + native2f5ea072, iPhone11/iOS27: outer0 at default/largest text; modal bottom474 vs keyboard viewport508; feedback bottom465/466; largest title ends315 and Close begins329. Ordinary Close and Settings edge Back observed. client-parity-cc2bb412.md; retry-a2/01\u201304,edge-page.json. Accepted development-phone delta; final combined release smoke remains.",
+      "C/P2/I installed R85b10e22ccc7936024b58d116487b95e304f324a, 31Oct2026: all154 installed assets match; all42 native files equal reviewed2f5ea072. Settings native focus/Close leaves outer0, feedback bottom465.05 within508 viewport. Actual unchanged source hashes carry #1548 largest-text and #1580 opt-out physical facets; no new live opt-out change. See release2-iphone-receipt.md and evidence/release2-85b10e22/receipt.json. Server final-release reconciliation remains separate."
     ],
-    "status": "fixed-unverified",
+    "status": "verified",
     "supersedes": [],
     "proposed_fix": "Native and shared modal corrections accepted on source and the development iPhone composition. Carry them together into final combined R and smoke the same default/largest keyboard and dismissal paths. No further shared correction requested by this scoped review.",
     "owner_decision_needed": false
@@ -411,9 +413,10 @@
       "I phase6 static contract39/39 passes without exercising this upstream runtime gate; selector5/5 and authority parity pass. client-parity-53483b81.md.",
       "C source-identity carry to6b725e84c5d31cb3cd5bdcda0a0b541f72f93339: all six affected navigation files byte-identical to53483b81; #1563 finding and physical evidence unchanged. client-parity-6b725e84-carry.md; no new build/install/phone action.",
       "C server8736a8b3 baseline/binding fold independently reviewed against7bff04a5:3intent/126inventory hashes recomputed from Android8c76f501, exact verseNav binding; freeze9813/9813. server-review-8736a8b3.md. Client behavior/physical parity remains open; no new phone claim.",
-      "P2/I corrected clientcfb9e32d53dfa8cdcbbcb335b7afb422701b31ab + native2f5ea072 installed once: real response-only opt-out launcher opens member shell/Exit; Overview edge returns index, root edge stays; probe restored; ordinary menu/Settings pass; membership Leave confirmation cancelled. 315 remains joined. client-parity-cfb9e32d.md / evidence/client-parity-cfb9e32d/verification.json. Development parity PASS; final combined-release verification pending."
+      "P2/I corrected clientcfb9e32d53dfa8cdcbbcb335b7afb422701b31ab + native2f5ea072 installed once: real response-only opt-out launcher opens member shell/Exit; Overview edge returns index, root edge stays; probe restored; ordinary menu/Settings pass; membership Leave confirmation cancelled. 315 remains joined. client-parity-cfb9e32d.md / evidence/client-parity-cfb9e32d/verification.json. Development parity PASS; final combined-release verification pending.",
+      "C/P2/I installed R85b10e22ccc7936024b58d116487b95e304f324a, 31Oct2026: all154 installed assets match; all42 native files equal reviewed2f5ea072. Settings native focus/Close leaves outer0, feedback bottom465.05 within508 viewport. Actual unchanged source hashes carry #1548 largest-text and #1580 opt-out physical facets; no new live opt-out change. See release2-iphone-receipt.md and evidence/release2-85b10e22/receipt.json. Server final-release reconciliation remains separate."
     ],
-    "status": "fixed-unverified",
+    "status": "verified",
     "supersedes": [],
     "proposed_fix": "Android: preserve member/visitor audience menu and structural Exit through the actual OPEN_COMMAND_PANEL entry route despite operator recipe opt-out. Reconcile touched help/route guards without widening authority. Add launcher-through-intent runtime coverage and recheck opt-out menu/Exit/Back on the iPhone.",
     "owner_decision_needed": false

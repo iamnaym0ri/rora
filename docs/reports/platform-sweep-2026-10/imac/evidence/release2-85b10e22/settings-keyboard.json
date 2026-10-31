@@ -1,0 +1,112 @@
+{
+  "at": "2026-10-31T21:48:20.795Z",
+  "method": "Web Inspector geometry after native input; not touch proof alone",
+  "path": "/settings",
+  "outer": 0,
+  "viewport": {
+    "h": 896,
+    "vv": 508,
+    "offset": 0
+  },
+  "keyboardCover": "",
+  "dialog": {
+    "x": 20,
+    "y": 48,
+    "width": 374,
+    "height": 426,
+    "top": 48,
+    "right": 394,
+    "bottom": 474,
+    "left": 20
+  },
+  "dialogScroll": 29,
+  "header": {
+    "x": 37,
+    "y": 36,
+    "width": 340,
+    "height": 48,
+    "top": 36,
+    "right": 377,
+    "bottom": 84,
+    "left": 37
+  },
+  "close": {
+    "x": 329,
+    "y": 36,
+    "width": 48,
+    "height": 48,
+    "top": 36,
+    "right": 377,
+    "bottom": 84,
+    "left": 329
+  },
+  "title": {
+    "x": 37,
+    "y": 55.859375,
+    "width": 269.421875,
+    "height": 28.078125,
+    "top": 55.859375,
+    "right": 306.421875,
+    "bottom": 83.9375,
+    "left": 37
+  },
+  "activeTag": "TEXTAREA",
+  "feedback": {
+    "x": 37,
+    "y": 372.109375,
+    "width": 340,
+    "height": 92.9375,
+    "top": 372.109375,
+    "right": 377,
+    "bottom": 465.046875,
+    "left": 37
+  },
+  "bodyInert": false,
+  "fields": [
+    {
+      "tag": "SELECT",
+      "type": "select-one",
+      "chars": 14,
+      "rect": {
+        "x": 37,
+        "y": 297.375,
+        "width": 340,
+        "height": 38,
+        "top": 297.375,
+        "right": 377,
+        "bottom": 335.375,
+        "left": 37
+      }
+    },
+    {
+      "tag": "TEXTAREA",
+      "type": "textarea",
+      "chars": 0,
+      "rect": {
+        "x": 37,
+        "y": 372.109375,
+        "width": 340,
+        "height": 92.9375,
+        "top": 372.109375,
+        "right": 377,
+        "bottom": 465.046875,
+        "left": 37
+      }
+    },
+    {
+      "tag": "INPUT",
+      "type": "password",
+      "chars": 0,
+      "rect": {
+        "x": 37,
+        "y": 501.78125,
+        "width": 340,
+        "height": 39.734375,
+        "top": 501.78125,
+        "right": 377,
+        "bottom": 541.515625,
+        "left": 37
+      }
+    }
+  ]
+}

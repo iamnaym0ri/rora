@@ -648,3 +648,17 @@ A reviewer iframe harness left the synchronous recovery copy empty while durable
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/client-parity-cc2bb412.md
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-cc2bb412/retry-a2/
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md
+
+
+## Release 2 installed — 31 October 2026
+
+Exact R85b10e22 installed once on iPhone11 with reviewed native2f5ea072, ordinary
+signed Debug build;154/154 local assets verified. Account28, five recovery rows,
+working/durable journal and push hashes exact; final Feed and automation stopped.
+Single benign private Aesthetic post3491 cleared and rendered; one removal,
+GET404 and own-list absence prove cleanup. No live negative scanner test.
+704/719/720 proposed verified on this installed composition with scoped physical
+carry; server reconciles the release-wide register.717/provider/store/remaining
+CS work stay separate. The PhoneNumber manifest correction is required before
+store build; this exact release installation contains no product edits.
+See release2-iphone-receipt.md and evidence/release2-85b10e22/receipt.json.
