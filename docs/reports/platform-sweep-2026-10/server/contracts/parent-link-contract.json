@@ -196,15 +196,15 @@
         "ok": true,
         "operation": {
           "operationId": "<uuid>",
-          "kind": "invite | cancel | accept | decline | end | controls | data_delete",
+          "kind": "invite | cancel | accept | decline | end (lifecycle) | controls_changed (a controls save) | data_deleted (a data deletion)",
           "status": "the HTTP status of the original answer",
-          "result": "the original answer body, exactly as a same-key retry answers it: { ok: true, operationId, ...the item (invitation | link | controls) }. The envelope's `version` is not repeated inside result.",
+          "result": "lifecycle kinds: the original answer body, exactly as a same-key retry answers it: { ok: true, operationId, ...the item (invitation | link) }. controls_changed: { ok: true, operationId, controls: the stored parent_link_controls row as committed (link_id, teen_user_id, revision, settings_locks, daily_limit_minutes, restore_on_end, updated_at) }: the raw row, not the shaped GET body; a same-key retry of the PUT answers the shaped body. data_deleted: { ok: true, operationId, deleted, notDeleted } (the original answer). The envelope's `version` is not repeated inside result.",
           "at": "<iso>"
         }
       },
       "404": {
         "code": "parent_link_operation_not_found",
-        "meaning": "this account has no completed operation with that id: nothing was changed by it. Read GET /rora/main/parent-link before deciding; never resend blindly under a NEW id."
+        "meaning": "no change under that id has committed for this account, and none is running at the moment of the read (409 parent_link_operation_in_progress covers a running one). A request still in transit (sent, but not yet inside its transaction) can still commit after this answer, so the only safe continuation is a retry with the SAME Idempotency-Key and the exact same body, which commits once or answers the recorded result. Read GET /rora/main/parent-link before deciding; never resend under a NEW id."
       }
     },
     "GET /rora/main/parent-link/links/:linkId/events?cursor=": {
@@ -270,7 +270,7 @@
   "operations": {
     "identity": "every write carries Idempotency-Key (a UUID). The server records (account, operation id) with the request's keyed fingerprint and the answer, in the SAME transaction as the change (parent_link_apply_v1, parent_link_controls_v1, parent_link_delete_data_v1), under that operation's lock.",
     "retry": "the same key and the same body answer the recorded result (never a second change); the same key with a different body is 409 idempotency_conflict.",
-    "lostAnswer": "GET /rora/main/parent-link/operations/:operationId first. 200 = the operation completed; operation.result is the original answer body ({ ok: true, operationId, ...item }), the same body a same-key retry answers. 409 parent_link_operation_in_progress = a change under that id is still running: check again shortly. 404 = nothing was changed under that operation id (no change runs without its record, and none is running); then read GET /rora/main/parent-link and decide. Never resend blindly.",
+    "lostAnswer": "GET /rora/main/parent-link/operations/:operationId first. 200 = the operation completed; operation.result is the original answer body ({ ok: true, operationId, ...item }), the same body a same-key retry answers. 409 parent_link_operation_in_progress = a change under that id is still running: check again shortly. 404 = no change under that id has committed and none is running at the moment of the read; a request still in transit can commit afterwards, so continue only with a same-key retry of the exact body, after reading GET /rora/main/parent-link. Never resend blindly.",
     "conflicts": "a write against a stale state answers 409 with the current item (invitation_unavailable, parent_link_not_active) so the client can redraw.",
     "atomicity": "every change and its operation record commit together or not at all (#1377 R1/R2). The HTTP answer is separate: a 503 or a lost answer leaves the outcome UNCERTAIN: the transaction may have committed before the answer failed (e.g. the read that shapes the answer, or the connection). Then: GET /rora/main/parent-link/operations/:operationId with the SAME id first (200 = done, with the result; 409 parent_link_operation_in_progress = still running, check again; 404 = nothing was changed under that id); retry only with the SAME Idempotency-Key and the exact same body, which answers the recorded result; never treat a 503 as permission to start a NEW operation. (#1387 R2, contract .5.)"
   },
@@ -664,7 +664,7 @@
       "PUT controls: no more 'applied but settings not written' state (the settings commit with the controls). [Corrected in .5: a 503 is uncertain, not 'nothing changed'.] null on a loosened path returns that setting to its 16-17 default at once; redraw from the answer.",
       "data/delete: notDeleted is always []; a legal hold answers 409 data_deletion_unavailable (show 'This data can't be deleted right now', with the contact address). `deleted` is sorted (avatar, profile_text, usage).",
       "Teen PATCH /settings may be refused as a stale settings conflict when a parent change landed in between: the existing conflict handling (re-read, re-apply) applies.",
-      "Any authenticated route may answer 503 parent_time_limit_unavailable (Retry-After: 5) for a teen whose time limit can't be checked: show the time's-up screen's retry state; the exits stay usable.",
+      "Any authenticated route may answer 503 parent_time_limit_unavailable (Retry-After: 5) for a teen whose time limit can't be checked: the time's-up screen's retry state is the suggested presentation (optional: a feature's own truthful error is acceptable); the exits stay usable.",
       "Middleware refusals (401, CSRF 403, 429, 423/503 time limit) carry no `version`."
     ],
     "imac": "no native change needed; the iPhone parity check covers the same client paths."
@@ -684,6 +684,24 @@
       "ref": "#238 (android #1383, 30 Oct)",
       "what": "the event log's cursor was a timestamp only, and a page boundary inside a group of events sharing one instant skipped the rest of the group. It is now a keyset over (created_at, id); the wire shape is unchanged (nextCursor stays an opaque string or null), so `version` stays parent-link-2026-10-30.5.",
       "forAndroid": "no change: keep passing nextCursor back unchanged. A cursor saved from a build before this fix answers 400 invalid_parent_link_request once: read the first page again (904 is not live yet, so none exists outside development).",
+      "imac": "no native change."
+    },
+    {
+      "ref": "server client-contract review of android 3eef61b3, S-1 (30 Oct)",
+      "what": "the operation status `kind` and `result` were documented as controls / data_delete with the original answer body. The wire has always answered kind controls_changed / data_deleted, and for a controls save result.controls is the stored row as committed (not the shaped GET body). The text now describes the wire; nothing on the wire changed, so `version` stays parent-link-2026-10-30.5.",
+      "forAndroid": "no change: recordedControls() and deleteReceipt() in 3eef61b3 already read exactly this shape.",
+      "imac": "no native change."
+    },
+    {
+      "ref": "server client-contract review of android 3eef61b3, S-2 (30 Oct)",
+      "what": "404 parent_link_operation_not_found was described as 'nothing was changed'. That holds at the moment of the read; a request still in transit can commit afterwards. The text now names the same-key retry of the exact body as the only safe continuation (the controls and lifecycle clients already do this; the data-deletion client is asked to, finding R3C-1).",
+      "forAndroid": "R3C-1: after a 404 on a saved deletion, offer the same-key retry of the exact saved request.",
+      "imac": "no native change."
+    },
+    {
+      "ref": "server client-contract review of android 3eef61b3, R3C-3 (30 Oct)",
+      "what": "changedIn4's 503 parent_time_limit_unavailable line is presentation guidance, not a requirement: a feature's own truthful error is acceptable; the server fails closed either way.",
+      "forAndroid": "optional.",
       "imac": "no native change."
     }
   ]

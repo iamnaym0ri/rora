@@ -186,3 +186,83 @@ My §49/§50 reasoning, "a read that fits one page is consistent by itself", was
 - **No migration changed:** 06 stays `daa0e427…`.
 - **No bound file changed.** Android's latest cumulative request (`15b80762`, the same 8 hashes) is already folded; 349/349 combined, `activationAllowed=false`.
 - **Published as server-work** (coordinator). The next server-source carries this fix with CS-1 as one delta for the iMac.
+
+## 3. CS-1 chunk 2a (PS-SAFE-API-906, P0; pipeline L2 / D2-L1): the database and worker half of the nudity check on part images
+
+Chunk 1 (§1) sent every part image (PDF pages and images, audio artwork, video covers) through pipeline L1 (Arachnid). Pipeline L2 (Vision, D2-L1) still saw only images and video frames. A PDF that cleared L1 waited for a person (`unsupported_media_class`), and a video's cover pictures were never screened. This chunk is the database and worker half. The API half (storing and registering the parts) is chunk 2b. **This chunk is inert on its own:** until the API registers parts, every admission builds exactly as before (proved below).
+
+### 3.1 The design
+
+- **Where the part images live.** After L1 clears, the API (chunk 2b) stores each part JPEG as an ordinary upload stage of the uploader:
+  - authority `owned`, audience `owner`, `intended_use = 'scan_part:<parent sha256>'`, in the parent's private bucket;
+  - registered with `register_media_scan_parts_v1`.
+- **Why parts stay transient** (the admission names them `partBucket`/`partKey`, never `objectId`/`objectKey`):
+  - the stage cleaner (MEDIA_SAFETY 15) keeps only stages an open admission names by `objectId`/`objectKey`;
+  - the slot release (MEDIA_SAFETY 07) publishes only those;
+  - so parts are never published and never referenced by content, and the existing cleaner removes them 24 hours after reservation;
+  - as owned objects they are also removed by the account purge (`owned_media_objects`);
+  - no reader serves them to anyone but the uploader's own owned-media authority.
+- **The registry** (`media_scan_part_sets`, `media_scan_parts`) records which stored part image belongs to which uploaded file: bucket, key and sha256 of the exact parent bytes. `register_media_scan_parts_v1` refuses:
+  - an invalid shape (`media_scan_parts_invalid`);
+  - a parent that is not this owner's registered upload of those bytes (`media_scan_parent_unknown`). Both `media_upload_stages` and `channel_hub_attachment_stages` are checked;
+  - any part that is not a distinct, stored, private `image/jpeg` stage of this owner, created for this parent, in the same bucket, with that digest (`media_scan_part_unknown`).
+
+  Registering the same bytes again replaces the set.
+- **The expansion** (`media_safety_expand_parts_v1`): a `pdf`/`audio`/`video` object with a registered set whose parts are **all** still stored and unexpired gets those parts appended as image objects (`partBucket`, `partKey`, `sha256`, `partOf`, `partKind`, `partOrdinal`). A pdf/audio parent is marked `coveredByParts: n`; a video parent is marked `parts: n` and is still screened itself. Anything less changes nothing, and the object is held for a person exactly as before. Audio with no picture registers no set.
+- **The builder** (`media_safety_build_admission_v1`, SENSITIVE: every media message goes through it):
+  - it is MEDIA_SAFETY 04's reviewed text with one statement replaced (the class list ignores covered parents) and the expansion call added;
+  - it is replaced only when the live definition is exactly the reviewed one (md5 `aef433f5a9ec2b9f6ca58b450c27789e`, read 30 Oct; the reviewed text reproduces it on postgres:17) or already this version. Otherwise the migration stops;
+  - the builder's callers are `media_safety_admission_hold_v1` and `media_safety_hub_attachment_hold_v1` (live read).
+- **Slot admissions** (Verse resources, the main PDF surface) are written by the API, not the builder. So `service_role` may call the read-only expansion, and chunk 2b uses it for slots: one expansion rule for messages and slots.
+- **The worker:**
+  - a part is fetched from `partBucket`/`partKey` and digest-checked like any object, and never looked up in the database;
+  - a parent is **covered** only when every one of its n parts (distinct sha256 and ordinal, class image, `partOf` = its sha256) is in the same admission. Then the parts decide it, and a positive part refuses the **whole** upload;
+  - otherwise the parent stays an unsupported class (hold for a person);
+  - the result names every digest (parent and parts), as the decision writer requires;
+  - the release validator accepts a pdf/audio object only together with all of its parts.
+- **Grants and deletion:**
+  - both tables have RLS on, nothing for PUBLIC/anon/authenticated, SELECT for `service_role`;
+  - registration and expansion are EXECUTE for `service_role` only; the builder for no API role (its ACL is unchanged);
+  - `media_scan_part_sets.owner_user_id` → `rora` ON DELETE CASCADE, classified in `roraArch/contracts/accountDeletion.js` (CASCADE, beside `media_upload_stages`);
+  - parts cascade from their set and from their stage.
+
+### 3.2 Proof
+
+| Check | Result |
+|---|---|
+| D `childSafetyCs1PartsSql.pgproof` (new, postgres:17) | **11/11**:<br>- **guard:** the reviewed 04 text has the live md5; a drifted builder stops migration 15 with nothing applied;<br>- **apply:** only the two marked statements differ; re-apply is idempotent;<br>- **grants:** anon/authenticated read nothing and call nothing; service_role reads, registers and expands, but can't write the tables or call the builder;<br>- **register:** unknown parent, another owner, a stranger's part, another intended use, a forged digest, a duplicated stage and an unknown kind are all refused;<br>- **builder:** a PDF with a complete set builds `checking` with `suitability.image`, three image parts and no `objectKey` on any part. The reviewed builder holds the same PDF `unsupported_media_class`;<br>- **fails closed:** no set, another owner, different bytes, a different class, an expired part, a part being cleaned and an incomplete set (a part stage deleted) all hold for a person;<br>- **video:** covers add `suitability.image` and the video keeps its own check;<br>- **regression:** image, video plus image, text, unresolved and an API hold build identically to the reviewed builder;<br>- **lifecycle:** the cleaner keeps the parent of an open admission but claims every part; the slot-release publish predicate matches no part;<br>- **deletion:** removing the owner removes their sets and parts;<br>- **rollback:** restores the live md5 exactly, drops the registry, and the PDF is held again. |
+| I `scan_parts_contract.py` (new, offline worker proof) | **11/11**:<br>- coverage needs every part (a missing part, a wrong count, a bool, a string, 0, another class, a video, a wrong parent, a non-image part, one part listed twice);<br>- all parts clear → release; one positive part → refuse; review → hold; pending, failed or unavailable → never release; an uncovered PDF → `unsupported_media_class`;<br>- the result names parent and parts and validates; a release naming a PDF without all its parts is refused by the validator;<br>- the REAL `screen_admission` and `resolve_admission_object`, compiled from `rora_embed_worker.py` with recorded I/O: parts are fetched from their own location in order, the covered parent is not fetched, there is no database lookup, and the decision writer receives release, or refuse on a positive part; a part without a location fails permanently; an incomplete admission holds. |
+| Worker proofs, before and after | `media_policy_contract` OK on both trees. `specialist_and_result_contract`: 11 tests pass and 5 error identically on the base tree (PIL is not installed on rora-Server). The PIL/fastapi proofs can't run here on either tree (environment). No package was installed. |
+| Whole vitest | **243 files, 3587/3587** |
+| Live read (read-only, `evidence/catalog/cs1-parts-prereq.mjs` → `cs1-parts-prereq-results.json`) | builder md5 `aef433f5…`; its two callers; the new names unused; stage and Channel Hub stage columns; stage grants; **0 PDF or audio admissions live** |
+
+### 3.3 Release entries (release 2)
+
+- **Migration 15** `PLATFORM_SWEEP_2026-10-30_15_scan_parts.sql`, sha256 `01f9ae11a1d53ab81a2b7d3cea46a06bc67b94bd881d05ac5c6ad9f61c193288`. Rollback `…rollback.sql`, sha256 `40a8ec51c8f1611cb458dae6ef14a1d1eba5fd2562074cb252a37d4ebca63fe2`.
+  - **Sensitivity: SENSITIVE**, pre-approved (A3). It replaces the hold builder and adds a new FK to `rora`.
+  - **Prerequisite:** re-run `evidence/catalog/cs1-parts-prereq.mjs`. The builder md5 must still be `aef433f5…` (the migration refuses otherwise) and the names must be free.
+  - **Order:** apply before the backend deploy. The manifest entry ships with the backend; until both are live, a purge would refuse on the unclassified FK and retry (not data-losing).
+  - **After apply:** the live catalog (tables, RLS, grants, the three functions); the D-066 runtime read (`service_role` SELECT on both tables and EXECUTE of the expansion); `tests/accountDeletionManifest.pgproof.mjs` against live.
+  - **Rollback** keeps all data except this transient registry.
+- **The embed worker** must deploy the new worker code with release 2 (an owner deploy step for the worker service). Until it does, an admission with parts is held for a person by the old worker. That fails safe.
+- **Bindings refreshed (2):** `backend-logic/roraArch/contracts/accountDeletion.js` (`a36418d4…`) and `embed-worker/rora_embed_worker.py` (`9f341740…`). `checkLegalRelease` shows the 4 inherited issues plus android's `rora-frontend` bytes (android's cumulative request is applied at their next client-source); `activationAllowed=false`.
+- No environment variable.
+
+### 3.4 Contract corrections from my client review of android `3eef61b3` (S-1, S-2, R3C-3)
+
+The parent-link contract (`contracts/parent-link-contract.json`, sha256 `f9b8f6fc…`; still `parent-link-2026-10-30.5`, entries in `fixedWithoutVersionChange`) now states the wire exactly, with no wire change:
+
+- the operation status `kind` is `controls_changed` / `data_deleted` for those two operations, and a controls save's `result.controls` is the committed row (S-1). Android's `recordedControls()` and `deleteReceipt()` already read exactly this;
+- a 404 means nothing has committed or is running at the moment of the read; a request still in transit can commit afterwards, so the same-key retry of the exact body is the only safe continuation (S-2, behind android's R3C-1);
+- the 503 time-limit screen is optional presentation (R3C-3).
+
+### 3.5 Next (chunk 2b)
+
+1. **The API half:**
+   - `admissionStage` returns the cleared parts;
+   - every upload path stores them as owned `scan_part:<sha>` stages and registers them: `stagedMediaUpload` (posts, DMs, Look Into, resources) and Channel Hub;
+   - a storage or registry failure never fails the upload: the parent is then held for a person, as today;
+   - slot admissions (Verse resources) expand through `media_safety_expand_parts_v1`;
+   - posts: decide whether video covers on posts go through the publication gate's job items.
+2. **The end-to-end fixture:** a benign generated PDF clears L1, its parts reach L2 (mocked Vision), the PDF releases; a positive mocked part refuses it.
+3. **Then:** the Discord connector avatar import through admission (coordinator decision: option b), and the verdict cache (CS-6 item 3).

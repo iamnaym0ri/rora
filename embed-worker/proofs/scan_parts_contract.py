@@ -1,0 +1,217 @@
+"""PLATFORM-SWEEP 15 (CS-1 chunk 2a, PS-SAFE-API-906): pipeline L2 on scanned part images. Offline.
+
+The database's builder appends a PDF's, audio file's or video's scanned part images to its admission as
+image objects (partBucket, partKey, partOf) and marks a PDF/audio parent `coveredByParts: n`. Proved here:
+the parts decide a covered parent (a positive part blocks the whole upload); anything short of every part
+being present keeps the old hold for a person; a part is fetched by its own location and never looked up;
+the result names every digest the decision writer compares.
+
+The real media_assessment, media_policy and media_result run. rora_embed_worker.py needs fastapi, which this
+offline runner does not have, so its two changed functions (resolve_admission_object, screen_admission) are
+compiled from the source file itself and run with the I/O (storage fetch, policy read, decision writer)
+replaced by recorders.
+
+    python3 proofs/scan_parts_contract.py
+"""
+
+import ast
+import logging
+import os
+import sys
+import unittest
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, HERE)
+
+import media_assessment as ma  # noqa: E402
+import media_policy as mp  # noqa: E402
+import media_result as mres  # noqa: E402
+import safety_providers as sp  # noqa: E402
+
+POLICY_ID = "00000000-0000-4000-8000-000000000015"
+PARENT = "a" * 64
+PARTS = ["b" * 63 + str(i) for i in range(3)]
+
+
+def worker_functions(recorder):
+    """resolve_admission_object and screen_admission from rora_embed_worker.py, with recorded I/O."""
+    source = open(os.path.join(HERE, "rora_embed_worker.py"), encoding="utf-8").read()
+    tree = ast.parse(source)
+    wanted = {"resolve_admission_object", "screen_admission", "_apply_outcome", "_timings", "_sum_timing", "_job_meta"}
+    body = [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name in wanted]
+    body += [node for node in tree.body if isinstance(node, ast.Assign)
+             and any(isinstance(t, ast.Name) and t.id in ("_APPLIED_ACTIONS", "_STALE_SETTLED") for t in node.targets)]
+    assert len([n for n in body if isinstance(n, ast.FunctionDef)]) == len(wanted)
+    module = ast.Module(body=body, type_ignores=[])
+    from typing import Any, Dict, List, Optional, Tuple  # noqa: F401
+    namespace = {"Any": Any, "Dict": Dict, "List": List, "Optional": Optional, "Tuple": Tuple,
+                 "media_policy": mp, "media_assessment": ma, "media_result": mres, "json": __import__("json"),
+                 "time": __import__("time"), "logger": logging.getLogger("proof"), "FUNCTION_MAX_ATTEMPTS": 8,
+                 "WORKER_ID": "media-worker:proof", "WORKER_BOOT_AT": None}
+
+    def fetch(out, bucket, key):
+        recorder.setdefault("fetched", []).append((bucket, key))
+        data = recorder.get("bytes", {}).get(key)
+        out["data"] = data
+        out["fetchMs"] = 0
+        if data is None:
+            out["resolveError"] = {"kind": "transient", "code": "object_unreadable"}
+        return out
+
+    def connect(*_args, **_kwargs):
+        recorder["database_lookup"] = True
+        raise AssertionError("a part must never be looked up in the database")
+
+    def call_apply(job_id, attempts, admission, policy, result):
+        recorder["applied"] = result
+        return ({"outcome": recorder.get("writer", "released")}, None, 1)
+
+    namespace.update({"_fetch_admitted": fetch, "_connect": connect, "_call_apply": call_apply,
+                      "current_policy": lambda: {"active": True, "versionId": POLICY_ID, "version": "1.1.0",
+                                                 "mappingVersion": mp.MAPPING_VERSION, "required": ["suitability.image"],
+                                                 "unknownRequired": []},
+                      "screening_store_for": lambda job_id: None,
+                      "OBJECT_BY_ID_SQL": "", "OBJECT_BY_DIGEST_SQL": ""})
+    exec(compile(module, "rora_embed_worker.py", "exec"), namespace)  # noqa: S102 - the worker's own source
+    return namespace
+
+
+def admission(objects, required=("suitability.image",)):
+    return {"id": "11111111-1111-4111-8111-111111111111", "subject_type": "verse_resource", "subject_id": "r1",
+            "revision": "c" * 64, "owner_user_id": 7001, "state": "checking", "human_decision": None,
+            "required_capabilities": list(required), "objects": objects}
+
+
+def pdf_parent(count=3):
+    return {"objectId": None, "bucket": "private-media", "objectKey": "verses/9/resources/doc.pdf", "sha256": PARENT,
+            "mime": "application/pdf", "class": "pdf", "bytes": 4000, "coveredByParts": count}
+
+
+def part(i, parent=PARENT):
+    return {"partBucket": "private-media", "partKey": f"scan-parts/7001/p{i}.jpg", "sha256": PARTS[i], "mime": "image/jpeg",
+            "class": "image", "bytes": 900, "partOf": parent, "partKind": "pdf_page" if i == 0 else "pdf_image", "partOrdinal": i}
+
+
+def cap(outcome="pass", status="completed", codes=()):
+    return sp.capability_result(status, provider="fixture", outcome=outcome if status == "completed" else None, reason_codes=codes)
+
+
+class Coverage(unittest.TestCase):
+    def test_covered_only_when_every_part_is_present(self):
+        objects = [pdf_parent(3), part(0), part(1), part(2)]
+        self.assertTrue(ma.covered_by_parts(objects[0], objects))
+        self.assertFalse(ma.covered_by_parts(objects[0], objects[:3]), "a part missing")
+        self.assertFalse(ma.covered_by_parts(pdf_parent(4), objects), "count above the parts")
+        self.assertFalse(ma.covered_by_parts({**pdf_parent(3), "coveredByParts": True}, objects), "a bool is not a count")
+        self.assertFalse(ma.covered_by_parts({**pdf_parent(3), "coveredByParts": "3"}, objects))
+        self.assertFalse(ma.covered_by_parts({**pdf_parent(3), "coveredByParts": 0}, objects))
+        self.assertFalse(ma.covered_by_parts({**pdf_parent(3), "class": "text"}, objects), "only pdf and audio")
+        self.assertFalse(ma.covered_by_parts({**pdf_parent(3), "class": "video"}, objects), "a video is screened itself")
+        wrong_parent = [pdf_parent(3), part(0), part(1), part(2, parent="d" * 64)]
+        self.assertFalse(ma.covered_by_parts(wrong_parent[0], wrong_parent))
+        not_image = [pdf_parent(3), part(0), part(1), {**part(2), "class": "pdf"}]
+        self.assertFalse(ma.covered_by_parts(not_image[0], not_image))
+        same_part_twice = [pdf_parent(3), part(0), part(0), part(1)]
+        self.assertFalse(ma.covered_by_parts(same_part_twice[0], same_part_twice), "one part listed twice counts once")
+
+
+class Decision(unittest.TestCase):
+    def assessed(self, outcomes):
+        covered = ma.covered_object(pdf_parent(len(outcomes)))
+        parts = [{"objectId": None, "sha256": PARTS[i], "mime": "image/jpeg", "bytes": 900, "class": "image",
+                  "required": ["suitability.image"], "capabilities": {"suitability.image": o}} for i, o in enumerate(outcomes)]
+        return [covered] + parts
+
+    def test_all_parts_clear_releases(self):
+        d = ma.decide_subject(self.assessed([cap(), cap(), cap()]))
+        self.assertEqual(d["action"], "release")
+        self.assertTrue(d["complete"])
+
+    def test_one_positive_part_blocks_the_whole_upload(self):
+        d = ma.decide_subject(self.assessed([cap(), cap("refuse", codes=[mp.ADULT_POLICY_VIOLATION]), cap()]))
+        self.assertEqual(d["action"], "refuse")
+
+    def test_a_part_for_review_holds(self):
+        self.assertEqual(ma.decide_subject(self.assessed([cap(), cap("review", codes=[mp.ADULT_POLICY_VIOLATION]), cap()]))["action"], "hold_review")
+
+    def test_an_unfinished_part_never_releases(self):
+        for unfinished in (cap(status="pending"), cap(status="failed"), cap(status="unavailable_required")):
+            self.assertNotEqual(ma.decide_subject(self.assessed([cap(), unfinished]), attempt=3, max_attempts=3)["action"], "release")
+
+    def test_an_uncovered_pdf_is_still_held_for_a_person(self):
+        uncovered = {"objectId": None, "sha256": PARENT, "mime": "application/pdf", "bytes": 4000, "class": "pdf",
+                     "required": [], "capabilities": {}}
+        d = ma.decide_subject([uncovered])
+        self.assertEqual(d["action"], "hold_review")
+        self.assertIn(mp.UNSUPPORTED_MEDIA_CLASS, d["reasonCodes"])
+
+    def test_the_result_names_every_digest_and_validates(self):
+        objects = self.assessed([cap(), cap()])
+        build = lambda objs: mres.build_result(subject={"type": "verse_resource", "id": "r1", "revision": "c" * 64}, objects=objs,  # noqa: E731
+                                               policy={"versionId": POLICY_ID, "version": "1.1.0", "mappingVersion": mp.MAPPING_VERSION,
+                                                       "required": ["suitability.image"]},
+                                               decision=ma.decide_subject(objs), timings={}, job_id=1)
+        objects[1]["partOf"] = PARENT
+        self.assertIn("release with an unsupported media class", mres.validate_result(build(objects)),
+                      "a release naming a PDF needs every one of its parts in the same result")
+        objects[2]["partOf"] = PARENT
+        result = build(objects)
+        self.assertEqual(mres.validate_result(result), [])
+        self.assertEqual({o["sha256"] for o in result["objects"]}, {PARENT, PARTS[0], PARTS[1]})
+        self.assertEqual(result["objects"][0]["coveredByParts"], 2)
+        self.assertEqual(result["objects"][1]["partOf"], PARENT)
+
+
+class Worker(unittest.TestCase):
+    def run_screen(self, objects, outcomes, writer="released"):
+        recorder = {"writer": writer, "bytes": {o["partKey"]: b"jpeg" for o in objects if o.get("partKey")}}
+        fns = worker_functions(recorder)
+        calls = iter(outcomes)
+
+        original = ma.assess_object
+
+        def assess(resolved, **kwargs):
+            if resolved.get("declaredClass") in mp.UNSUPPORTED_CLASSES:
+                return original(resolved, **kwargs)  # the real path: an unsupported class asks no provider
+            recorder.setdefault("assessed", []).append(resolved.get("sha256"))
+            return {"objectId": None, "sha256": resolved.get("sha256"), "mime": resolved.get("mime"), "bytes": 900,
+                    "class": "image", "required": ["suitability.image"], "capabilities": {"suitability.image": next(calls)}}
+
+        ma.assess_object = assess
+        try:
+            answer = fns["screen_admission"]((1, 1), admission(objects), function_mode=True)
+        finally:
+            ma.assess_object = original
+        return answer, recorder
+
+    def test_parts_are_fetched_by_their_own_location_and_the_covered_parent_is_not(self):
+        objects = [pdf_parent(3), part(0), part(1), part(2)]
+        answer, rec = self.run_screen(objects, [cap(), cap(), cap()])
+        self.assertEqual(rec["fetched"], [("private-media", f"scan-parts/7001/p{i}.jpg") for i in range(3)])
+        self.assertEqual(rec["assessed"], PARTS)
+        self.assertNotIn("database_lookup", rec)
+        self.assertEqual(rec["applied"]["decision"]["action"], "release")
+        self.assertEqual({o["sha256"] for o in rec["applied"]["objects"]}, {PARENT, *PARTS})
+        self.assertEqual(answer["action"], "pass")
+
+    def test_a_positive_part_refuses_the_subject(self):
+        objects = [pdf_parent(3), part(0), part(1), part(2)]
+        _answer, rec = self.run_screen(objects, [cap(), cap("refuse", codes=[mp.ADULT_POLICY_VIOLATION]), cap()], writer="refused")
+        self.assertEqual(rec["applied"]["decision"]["action"], "refuse")
+
+    def test_a_part_without_its_location_is_a_permanent_failure_and_never_looked_up(self):
+        fns = worker_functions(rec := {})
+        out = fns["resolve_admission_object"]({**part(0), "partKey": None}, 7001, use_database=True)
+        self.assertEqual(out["resolveError"]["code"], "object_reference_missing")
+        self.assertNotIn("database_lookup", rec)
+        self.assertNotIn("fetched", rec)
+
+    def test_an_incomplete_admission_keeps_the_hold(self):
+        objects = [pdf_parent(3), part(0), part(1)]  # one part missing: not covered
+        _answer, rec = self.run_screen(objects, [cap(), cap()], writer="held_for_review")
+        self.assertEqual(rec["applied"]["decision"]["action"], "hold_review")
+        self.assertIn(mp.UNSUPPORTED_MEDIA_CLASS, rec["applied"]["decision"]["reasonCodes"])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)

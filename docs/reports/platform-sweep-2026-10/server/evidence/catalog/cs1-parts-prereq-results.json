@@ -1,0 +1,345 @@
+{
+  "startedAt": "2026-10-31T01:43:30.573Z",
+  "readOnly": "on",
+  "identity": "privileged-fallback",
+  "sessionRole": "postgres",
+  "result": {
+    "builder": {
+      "label": "media_safety_build_admission_v1 definition md5",
+      "ok": true,
+      "rows": [
+        {
+          "proname": "media_safety_build_admission_v1",
+          "args": "p_subject_type text, p_subject_id text, p_owner bigint, p_objects jsonb, p_unresolved integer, p_api jsonb, p_text_digest text",
+          "prosecdef": true,
+          "md5": "aef433f5a9ec2b9f6ca58b450c27789e"
+        }
+      ],
+      "rowCount": 1
+    },
+    "classFn": {
+      "label": "media_safety_media_class_v1 definition md5",
+      "ok": true,
+      "rows": [
+        {
+          "proname": "media_safety_media_class_v1",
+          "args": "p_mime text",
+          "prosecdef": false,
+          "md5": "a3e357df65026bfb8c772939a3a65e4b"
+        }
+      ],
+      "rowCount": 1
+    },
+    "capsFn": {
+      "label": "media_safety_required_capabilities_v1 definition md5",
+      "ok": true,
+      "rows": [
+        {
+          "proname": "media_safety_required_capabilities_v1",
+          "args": "p_classes text[]",
+          "prosecdef": false,
+          "md5": "9e96fbfd97d7514f1185bafbfd6e1ec9"
+        }
+      ],
+      "rowCount": 1
+    },
+    "builderCallers": {
+      "label": "functions that call the builder (names only)",
+      "ok": true,
+      "rows": [
+        {
+          "proname": "media_safety_admission_hold_v1"
+        },
+        {
+          "proname": "media_safety_hub_attachment_hold_v1"
+        }
+      ],
+      "rowCount": 2
+    },
+    "namesFree": {
+      "label": "new names unused",
+      "ok": true,
+      "rows": [
+        {
+          "sets": null,
+          "parts": null,
+          "reg": null
+        }
+      ],
+      "rowCount": 1
+    },
+    "stageColumns": {
+      "label": "media_upload_stages columns",
+      "ok": true,
+      "rows": [
+        {
+          "column_name": "id",
+          "data_type": "uuid",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "request_key",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "object_id",
+          "data_type": "uuid",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "bucket",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "object_key",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "owner_user_id",
+          "data_type": "bigint",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "authority",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "intended_use",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "intended_audience",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "rights_status",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "sha256",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "size_bytes",
+          "data_type": "bigint",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "mime_type",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "status",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "expires_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "published_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES"
+        }
+      ],
+      "rowCount": 17
+    },
+    "chStageColumns": {
+      "label": "channel_hub_attachment_stages columns",
+      "ok": true,
+      "rows": [
+        {
+          "column_name": "id",
+          "data_type": "uuid",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "actor_user_id",
+          "data_type": "bigint",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "verse_id",
+          "data_type": "bigint",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "room_id",
+          "data_type": "bigint",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "channel_id",
+          "data_type": "bigint",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "sender_subaccount_id",
+          "data_type": "bigint",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "action_id",
+          "data_type": "uuid",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "ordinal",
+          "data_type": "smallint",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "storage_provider",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "storage_bucket",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "storage_object_key",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "display_name",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "media_class",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "mime_type",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "size_bytes",
+          "data_type": "bigint",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "sha256",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "status",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "expires_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "committed_message_id",
+          "data_type": "uuid",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "failure_category",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "cleanup_lease_token",
+          "data_type": "uuid",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "cleanup_lease_until",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "cleanup_attempts",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "cleanup_next_attempt_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO"
+        }
+      ],
+      "rowCount": 26
+    },
+    "stageGrants": {
+      "label": "media_upload_stages grants",
+      "ok": true,
+      "rows": [
+        {
+          "grantee": "postgres",
+          "privs": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+        },
+        {
+          "grantee": "service_role",
+          "privs": "SELECT"
+        }
+      ],
+      "rowCount": 2
+    },
+    "reserveFn": {
+      "label": "reserve/finish stage functions",
+      "ok": true,
+      "rows": [
+        {
+          "proname": "claim_expired_media_uploads_v1",
+          "args": "p_limit integer"
+        },
+        {
+          "proname": "complete_expired_media_upload_v1",
+          "args": "p_id uuid"
+        },
+        {
+          "proname": "finish_media_upload_v1",
+          "args": "p_id uuid, p_sha256 text"
+        },
+        {
+          "proname": "reserve_media_upload_v1",
+          "args": "p_request_key text, p_owner bigint, p_bucket text, p_key text, p_authority text, p_audience text, p_sha256 text, p_size bigint, p_mime text, p_intent text"
+        }
+      ],
+      "rowCount": 4
+    },
+    "pdfAdmissions": {
+      "label": "PDF admissions by state (counts)",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    }
+  }
+}

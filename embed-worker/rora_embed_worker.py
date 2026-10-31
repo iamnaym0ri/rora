@@ -1344,6 +1344,15 @@ def resolve_admission_object(obj: Dict[str, Any], owner: Optional[int], *, use_d
     expected = str(obj.get("sha256") or "").lower() or None
     out = {"objectId": obj.get("objectId"), "sha256": expected, "mime": obj.get("mime"),
            "declaredClass": obj.get("class"), "bytes": obj.get("bytes"), "data": None}
+    if obj.get("partOf") is not None:
+        # PLATFORM-SWEEP 15 (CS-1, PS-SAFE-API-906): a scanned part image of another object in this
+        # admission (a PDF page or image, audio artwork, a video cover), written by the database's
+        # builder. It is named by partBucket/partKey, never objectKey, so it stays a transient scan
+        # input; its bytes are fetched and digest-checked like any object, and never looked up.
+        if obj.get("partBucket") and obj.get("partKey"):
+            return _fetch_admitted(out, str(obj["partBucket"]), str(obj["partKey"]))
+        out["resolveError"] = {"kind": "permanent", "code": "object_reference_missing"}
+        return out
     if obj.get("bucket") and obj.get("objectKey"):
         return _fetch_admitted(out, str(obj["bucket"]), str(obj["objectKey"]))
     if not use_database:
@@ -1441,10 +1450,17 @@ def screen_admission(job, admission: Dict[str, Any], *, function_mode: bool = Fa
         policy = {**policy, "required": sorted(set(policy["required"]) | set(extra))}
     assessed, fetch_ms = [], 0
     for obj in objects:
-        resolved = resolve_admission_object(obj if isinstance(obj, dict) else {}, owner, use_database=not function_mode)
+        item = obj if isinstance(obj, dict) else {}
+        if media_assessment.covered_by_parts(item, objects):
+            # A PDF or audio file whose every scanned part is in this admission: the parts decide it.
+            assessed.append(media_assessment.covered_object(item))
+            continue
+        resolved = resolve_admission_object(item, owner, use_database=not function_mode)
         fetch_ms += resolved.pop("fetchMs", 0) or 0
-        assessed.append(media_assessment.assess_object(resolved, policy=policy, owner=owner, store=store,
-                                                       attempt=attempts))
+        record = media_assessment.assess_object(resolved, policy=policy, owner=owner, store=store, attempt=attempts)
+        if item.get("partOf") is not None:
+            record["partOf"] = str(item["partOf"])
+        assessed.append(record)
     if assessed:
         decision = media_assessment.decide_subject(assessed, attempt=attempts, max_attempts=max_attempts)
     else:

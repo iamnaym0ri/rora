@@ -92,7 +92,9 @@ def build_result(*, subject: Mapping[str, Any], objects: List[Mapping[str, Any]]
                     "revision": subject.get("revision")},
         "objects": [{"objectId": obj.get("objectId"), "sha256": obj.get("sha256"), "mime": obj.get("mime"),
                      "bytes": obj.get("bytes"), "class": obj.get("class"),
-                     "capabilities": obj.get("capabilities") or {}} for obj in objects],
+                     "capabilities": obj.get("capabilities") or {},
+                     **({"coveredByParts": obj["covered"]} if obj.get("covered") else {}),
+                     **({"partOf": obj["partOf"]} if obj.get("partOf") else {})} for obj in objects],
         "policy": {"versionId": policy.get("versionId"), "version": policy.get("version"),
                    "mappingVersion": policy.get("mappingVersion") or mp.MAPPING_VERSION, "required": required},
         "capabilities": aggregate_capabilities(objects),
@@ -110,6 +112,19 @@ def build_result(*, subject: Mapping[str, Any], objects: List[Mapping[str, Any]]
     if legacy is not None:
         result["legacy"] = dict(legacy)
     return result
+
+
+def _covered_in_result(obj: Any, objects: List[Any]) -> bool:
+    """A PDF/audio object decided by its scanned parts (PLATFORM-SWEEP 15): marked coveredByParts n, with
+    at least n distinct image parts of it (partOf = its sha256) in the same result."""
+    if not isinstance(obj, Mapping) or obj.get("class") not in ("pdf", "audio"):
+        return False
+    count, parent = obj.get("coveredByParts"), str(obj.get("sha256") or "").lower()
+    if isinstance(count, bool) or not isinstance(count, int) or count < 1 or not parent:
+        return False
+    parts = {str(o.get("sha256")) for o in objects if isinstance(o, Mapping) and o.get("class") == "image"
+             and str(o.get("partOf") or "").lower() == parent and o.get("sha256")}
+    return len(parts) >= count
 
 
 def validate_result(result: Any) -> List[str]:
@@ -179,7 +194,8 @@ def validate_result(result: Any) -> List[str]:
                      f"release with required {name} not a completed pass")
         need(suitability.get("verdict") == "pass", "release with a non-pass verdict")
         need(child.get("status") not in ("match", "suspicion"), "release with a child-safety finding")
-        need(all((o or {}).get("class") not in mp.UNSUPPORTED_CLASSES for o in objects or []),
+        need(all((o or {}).get("class") not in mp.UNSUPPORTED_CLASSES or _covered_in_result(o, objects or [])
+                 for o in objects or []),
              "release with an unsupported media class")
     timings = result.get("timings")
     need(isinstance(timings, dict) and all(k in timings for k in TIMING_KEYS), "timings")
