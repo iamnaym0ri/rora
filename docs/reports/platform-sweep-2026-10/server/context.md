@@ -5,7 +5,17 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task (this handoff):** `server-fix-continue` (exec `server-mvw30lvh-0anvl`): **android #1502's two server-owned follow-ups** (`phase3-round3.md` §19), plus **the ONE CS server-source**, a delta from the iMac's last reviewed `42359007` carrying R1-R4 (§18) and these two.
+- **Current task (this handoff):** `server-address-review` (exec `server-mvw5nmgq-tjjvm`), from the iMac's #1517 changes-required on `211f625c`: **R3-A and R3-B corrected together** (`phase3-round3.md` §20). This is the new CS server-source, a delta from `211f625c`.
+  - **R3-A:** no clearance is reused unless every known match is visible to admission:
+    - handler step 4b holds any real match that is not both recorded and indexed in the migration-04 fallback (prior_match already reads its digests);
+    - `mediaArch/knownContent/matchFence.js` (new) is the in-process fence, filled before match handling, plus a durable read of the bucket `known-content/pending/` folder and the spool before any reuse. An unreadable folder means scan;
+    - a failed prior lookup means no reuse.
+  - **R3-B:** every real match in the completed batch is fenced and indexed. A vendor-test part is never indexed, and a mixed batch is a real match.
+  - **No SQL changed;** migration hashes are as in §18.6.
+  - **Tests:** `childSafetyR3Fence.pgproof` 8/8 (base: 7 fail); `childSafetyR3Fence.test` 7/7; whole vitest 256 files 3696/3696; L1Evidence 28/28; VerdictCache pgproof 9/9; cs3 19/19; Cs1PartsSql 14/14. The reviewer's two reproductions (2 marked ADAPTED lines each) stop at their REPRO (`evidence/r3-review-211f625c/`).
+  - **Binding:** folded android `2e0c31c9`'s cumulative request (14 verified, 1 refreshed: `FeedSection.jsx` `99107557…`); combined 349/349; `activationAllowed=false`.
+  - **Next:** the iMac reviews ONLY this delta (`211f625c` → this source). Android incorporates it (no client contract change; the one binding). Then the server's client review and release 2.
+- **Then (#1511):** `server-fix-continue` (exec `server-mvw30lvh-0anvl`): **android #1502's two server-owned follow-ups** (`phase3-round3.md` §19), plus **the ONE CS server-source**, a delta from the iMac's last reviewed `42359007` carrying R1-R4 (§18) and these two.
   - **CS-INC-FREEZE (906):** a one-line baseline delta: `destination-behaviour.json` `embedded.resources.http.viaImportedHelper` gains `unusableFileError` (android `a7e56ba1`'s CS-1 helper). The combined freeze is 9813/9813 on android `2957cbd4` and `41743f16`, and 9812/9813 on the server tree alone (old client, expected).
   - **CS-GROOMING-VERSE-LOCAL (908):** `POST /verses/:id/moderation/reports` accepts csam/child_grooming only to route them away: `verseArch/services/verseChildSafetyReport.js` maps message→`verse_chat_message`, post→`post`, user→`verse_profile` persona; other targets get 422 `child_safety_target_unsupported`. It files through the global `submitReport`, never writes `verse_moderation_reports`, and returns 201 `{childSafety:true, reportId, status}`. Contract `report-reasons-2026-10-31.2` `verseLocal` (copy for android, with no "moderators"; notHardPolicy DECIDED).
   - Tests: routing 8/8 (base: 5 fail); reasons contract 6/6; related 175/175; whole vitest 3689/3689. No binding changed; no SQL.
@@ -254,6 +264,11 @@ All of these are owner-granted direct-session steps. Never run them from a relay
 
 ## 5. What not to redo
 
+- **r3 #1517 R3-A/R3-B (31 Oct, §20):** done.
+  - The new proof shares the L1 base schema through `tests/helpers/childSafetyL1Base.mjs` (moved verbatim from `childSafetyL1Evidence.pgproof`; fixture rows stay in each proof).
+  - **Any fake stage db that should reuse a clearance needs `storage.from()` with `list` + `download`** (an empty pending folder). Without it, reuse is refused by design.
+  - The handler's `steps` gained `fenced` (pinned in `childSafetyL1Evidence.pgproof`).
+  - Negative control: `git archive 211f625c backend-logic` into /tmp, symlink node_modules, copy the proof and the helper in.
 - **r3 #1502 follow-ups (31 Oct, §19):** done.
   - The freeze runs only in a combined tree (`git archive` this branch's backend-logic and shared plus android's rora-frontend, with node_modules symlinked); on the server tree alone it is 9812/9813 by design.
   - `verseChildSafetyReportRouting.test.mjs` mocks `shared/rateLimit.js` `rateLimitKeyed` (the route allows 10 an hour and the test files more).

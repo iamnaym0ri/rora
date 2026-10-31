@@ -20,6 +20,7 @@ const sha = (b) => crypto.createHash("sha256").update(b).digest("hex");
 const { publicKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 3072 });
 const ENV = { RORA_CHILD_SAFETY_EVIDENCE_PUBLIC_KEY: publicKey.export({ type: "spki", format: "pem" }), RORA_CHILD_SAFETY_ALERT_EMAIL: "owner@example.invalid" };
 const quiet = { warn() {}, error() {}, info() {} };
+const EMPTY_PENDING = Object.freeze({ list: async () => ({ data: [], error: null }), download: async () => ({ data: null, error: { message: "absent" } }) });
 const SOURCE = 7, FORWARDER = 8;
 
 /** Migration 16's three functions in memory (proved on Postgres in childSafetyCs6VerdictCache.pgproof.mjs). */
@@ -28,7 +29,8 @@ function cacheDb({ prior = new Set(), clock = () => Date.now() } = {}) {
   const calls = [];
   return {
     calls, clearances,
-    storage: { getBucket: async () => ({ data: { public: false }, error: null }) },
+    // Review R3-A: reuse needs the evidence bucket's pending folder readable; here it holds no outstanding record.
+    storage: { getBucket: async () => ({ data: { public: false }, error: null }), from: () => EMPTY_PENDING },
     async rpc(name, args) {
       calls.push([name, args]);
       if (name === "known_content_evidence_store_ready_v1") return { data: true, error: null };

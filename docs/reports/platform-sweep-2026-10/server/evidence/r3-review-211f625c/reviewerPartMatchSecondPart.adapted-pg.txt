@@ -1,0 +1,41 @@
+[01:58:30.015] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+PASS prerequisite: without the CHILD-SAFETY-L1 evidence and pending tables, 16 refuses and creates nothing
+PASS apply: 16 applies and re-applies (idempotent); the partial index covers non-test evidence only
+PASS grants: anon/authenticated call nothing; service_role calls the three functions but cannot read or write the table
+PASS prior match: a sealed evidence row or a match still pending in the fallback counts; a vendor test image never does; a malformed digest is refused
+PASS clearances: same owner, same matcher set, bounded age (at most 7 days), never a known match; recording refreshes the time and prunes old rows
+PASS the REAL stage as service_role: a repeat upload by the same owner asks no matcher; a prior match is blocked unasked and handled
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    'd4b568aec025e2bf52b4fd94a00ccd58931af5ac7a66b1439f3027c7ff04d6cc',
++   '2e6d3414665edc0f04bcc67349525bd42934b2a189822bb55ae356c00f19429d'
+  ]
+
+    at file:///home/iamnaym0ri/projects/rora-main-b4/backend-logic/tests/reviewerPartMatchSecondPart.adapted.pgproof.mjs:182:14
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async check (file:///home/iamnaym0ri/projects/rora-main-b4/backend-logic/tests/reviewerPartMatchSecondPart.adapted.pgproof.mjs:29:38)
+    at async file:///home/iamnaym0ri/projects/rora-main-b4/backend-logic/tests/reviewerPartMatchSecondPart.adapted.pgproof.mjs:144:3 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [
+    'd4b568aec025e2bf52b4fd94a00ccd58931af5ac7a66b1439f3027c7ff04d6cc',
+    '2e6d3414665edc0f04bcc67349525bd42934b2a189822bb55ae356c00f19429d'
+  ],
+  expected: [
+    'd4b568aec025e2bf52b4fd94a00ccd58931af5ac7a66b1439f3027c7ff04d6cc'
+  ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.14.1

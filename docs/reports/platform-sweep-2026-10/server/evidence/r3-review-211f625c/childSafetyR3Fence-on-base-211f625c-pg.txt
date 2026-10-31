@@ -1,0 +1,9 @@
+FAIL R3-A (the reviewer's case, real SQL): the matched-digest INS: Expected values to be strictly deep-equal:
+FAIL R3-A (no database write succeeds): record, index and fallbac: Expected values to be strictly deep-equal:
+FAIL R3-A (Storage and the database down): only the local spool h: Missing expected rejection (isBlocked).
+FAIL R3-B (the reviewer's case, real SQL): two parts of one compl: Expected values to be strictly deep-equal:
+FAIL R3-B mixed (vendor test first, real second, one batch): the : Expected values to be strictly equal:
+FAIL vendor tests only (two test parts): blocked and recorded as : Expected values to be strictly deep-equal:
+FAIL in process: the stage fences the matched digests BEFORE matc: Missing expected rejection (isBlocked).
+PASS nothing outstanding: every test's records are settled by recovery; the pending folder and the fallback are empty; unrelated cleared bytes are reused by a fresh process
+childSafetyR3Fence.pgproof: 1 checks passed
