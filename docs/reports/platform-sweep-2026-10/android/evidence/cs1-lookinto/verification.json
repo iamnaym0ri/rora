@@ -1,0 +1,122 @@
+{
+  "execution": "android-mvvtzpbi-4tbfg",
+  "task": "android-fix-continue",
+  "base": "72a1ac97eb7457f29d4b31af7bfc6ef64a21d216",
+  "inputHashes": {
+    "r3-cs1-verse.md": "64bedaeb612f80787d8689916e9bcef8ffe2a223dae8bc7f766a1d32775f3a59",
+    "evidence/cs1-verse/verification.json": "e5b76a8f3e9d2ec82af4976d004db339ffd7d55b83813b1c339ebb83788a7439",
+    "legal-binding-request.json": "1f70dbffca3f80b2f353dc4e52738dc53b391224571555602733df4d575c446b"
+  },
+  "ids": {
+    "PS-SAFE-API-906": "Main Look Into subset fixed-unverified; canonical open",
+    "PS-LEGAL-API-042": "interim renderer fixed-unverified; publication and wider finding open"
+  },
+  "criterion": "ASVS5.0.0 L2; Play policies pinned28Oct2026; ownerCS1decision30Oct2026; ownerinterimnotice31Oct2026",
+  "cs1": {
+    "commit": "60111dd39aab49edb06d8af276060040253514cf",
+    "version": "cs1-scan-2026-10-30.1",
+    "sha256": "a66c844cd3170d130e5c5c317b32d4cd1d6fe87c7dd31f2a252d6ae454b8a8fa"
+  },
+  "interimPrivacy": {
+    "rendererCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
+    "paths": [
+      "rora-frontend/src/pages/legal/CurrentPolicy.jsx",
+      "rora-frontend/src/pages/legal/CurrentPolicy.test.mjs"
+    ],
+    "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
+    "catalogSha256": "c23932794dae7aa6973a208e8110e4f54b1b28ea74277fb8e4eec8efa172994a",
+    "proposalSha256": "7462cc2a36504f105dfe829add7b5b90d221544209b53a188974b6b55898807a",
+    "noticeId": "safety-checks-interim",
+    "paragraphSha256": "254dba5bdee8eda867ecb48e1546905d02e78b2ca6794790dda6ff23f8633170",
+    "applicableDocument": [
+      "privacy:2026-09-05:067c5d437baa43d7"
+    ],
+    "rendererSha256": "ef4d35b232a5ea112e3c34479b835c6869e0621b82cd9e628bce56c5978bb8b9",
+    "localCatalogUnchanged": true,
+    "proof": "4 actual-component unit tests with synthetic catalog; existing LegalDocument section/anchor source trace; server assembly still required"
+  },
+  "browser": {
+    "cs1": {
+      "assertions": 171,
+      "runtimeErrors": [],
+      "external": [],
+      "realApi": []
+    },
+    "heldRegression": {
+      "assertions": 79,
+      "runtimeErrors": [],
+      "external": [],
+      "realApi": []
+    },
+    "scope": "Actual MessagesSection, NativeSubmissionRows, MessageComposer; synthetic999/998 and Verse81/82; generated8pxPNG; mocked Axios; widths1280/412; no real API"
+  },
+  "node": {
+    "command": "node --test src/main/contracts/nativeAttachmentActions.test.mjs src/main/contracts/lookIntoReturnRefresh.test.mjs src/main/messages/lib/heldLookIntoMessage.test.mjs src/platform/mediaRefusal.test.mjs src/pages/legal/CurrentPolicy.test.mjs",
+    "passed": 60,
+    "failed": 0,
+    "harnessCorrection": "Extracted-handler return-validation fixture declares the new empty refusal state; authorization assertions unchanged."
+  },
+  "lint": {
+    "files": 10,
+    "exit": 0
+  },
+  "files": {
+    "rora-frontend/src/pages/legal/CurrentPolicy.jsx": "ef4d35b232a5ea112e3c34479b835c6869e0621b82cd9e628bce56c5978bb8b9",
+    "rora-frontend/src/main/messages/MessagesSection.jsx": "714617a920049363c9d7e793037348925e5301aaf5d923374c9dfe622a518c22",
+    "rora-frontend/src/main/messages/components/MessageComposer.jsx": "7c5fbd98cd7c4d10d5c018e6f1c4afcf0fb113dd7daca1c6e00de92fd191da85",
+    "rora-frontend/src/main/messages/components/NativeSubmissionRows.jsx": "928476fa6ed35118d3d53284ddabf99620a77434838802370641f67bdd1393a0",
+    "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js": "a9741e9b3b56115d7182f6a6e091035977ded76e34a1c11e642b73deb2f9fa40",
+    "rora-frontend/src/pages/legal/CurrentPolicy.test.mjs": "e301be9f0a8c4278bdac9bb7eea7f9f739a18b9a9cd7b1d8dc6cd353d90dcf72",
+    "rora-frontend/src/main/contracts/nativeAttachmentActions.test.mjs": "e374a0697e04c91e2debc51992fadf3e0306dfb48145d39383a0d8e51868a489",
+    "rora-frontend/src/main/contracts/lookIntoReturnRefresh.test.mjs": "724295f3fb5d8bbcaee76b9c02117851c8a30013c747209eabd0f43ca780d1cb",
+    "rora-frontend/tests/fixtures/platform-sweep-held-lookinto.jsx": "c0ad4884e17aa219e8953f537d07753d89f2e6412c468d06ca9579f25d6d76d4",
+    "rora-frontend/tests/fixtures/platform-sweep-cs1-lookinto.browser.mjs": "a6d8dd6785260a9fb09c073de9af2e51ee9519a232f9a61dfeded718d8e59e4d"
+  },
+  "bindings": {
+    "total": 349,
+    "matched": 344,
+    "mismatches": [
+      "rora-frontend/src/blocks/features/settingsBlock.jsx",
+      "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx",
+      "rora-frontend/src/pages/legal/CurrentPolicy.jsx",
+      "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx",
+      "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js"
+    ],
+    "cumulativeCount": 11,
+    "priorNineRequiredHashesUnchanged": true,
+    "newBoundEdits": [
+      "rora-frontend/src/pages/legal/CurrentPolicy.jsx",
+      "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js"
+    ],
+    "boundFilesFinal": false
+  },
+  "guards": {
+    "activationAllowed": false,
+    "vercel": {
+      "rora-frontend": false,
+      "rora-landing": false,
+      "rora-waitlist": false
+    },
+    "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "backendSharedAdminUnchanged": true,
+    "socialLedgerSha256": "6a93d1563757612f2a93fb55fcb09feb9c8c0a213b2e3393cb81a6d9be0450c9"
+  },
+  "mainUiTouched": "Approved CS1 Main Look Into refusal copy, no-retry saved rows and Remove refused files composer control; public CurrentPolicy interim sections.",
+  "socialLedgerDelta": 0,
+  "phoneActions": 0,
+  "buildInstallDeployActions": 0,
+  "skills": [
+    "playwright"
+  ],
+  "cleanup": {
+    "browserClosed": true,
+    "ownViteStopped": true
+  },
+  "limits": [
+    "No ordinary build/independent review/installed/live proof or owner acceptance",
+    "Local catalog does not contain the server interim notice; web assembly and owner grant pending",
+    "Main Look Into channel and staged native DM paths tested; inactive legacy multipart fallback source-traced only",
+    "Non-staged uncertain delivery behavior and file-byte persistence unchanged; no concurrent-instance or late-unmount guarantee",
+    "CS2/CS5/CS6 client work remains; final source incorporation and binding refresh pending"
+  ]
+}

@@ -426,3 +426,8 @@ Containing commit, base4330fa5310c36da3d428e9f7ea30d1b8171d0ba7: desktop create/
 ## Phase3 r3 CS-1 Verse message consumers
 
 Containing commit, basec17343f76215798a825b0d0a31e8f3b9cfe26da0: phone and desktop Verse DM/room definite-refusal handling proposed fixed-unverified; canonical906 remains open.239 CS1 +84 held regression browser assertions,27Node,5-filelint passed. Draft text/reply and refusal survive reload; refused bytes are removed and never automatically retried. No Main UI/phone/social/build/deploy action. Nine cumulative binding hashes unchanged;346/349match, refresh only at finalCSsource per243. Details:r3-cs1-verse.md;evidence/cs1-verse/verification.json.
+
+
+## Phase3 r3: interim privacy and Main Look Into
+
+Base72a1ac97/#1465. Isolated two-file notice commit c37dee83c176ed08e030405e1a8b5117cf67bf8a is ready for the server interim web assembly; it does not publish the notice. Main Look Into staged native DM and channel refusal subset source/fixture fixed-unverified; canonical042/906 remain open.171newbrowser+79heldregression,60/60Node,10-filelint.344/349bindingsmatch,11cumulativehashes;serverfinalCSrefresh except isolatedinterimwebgrant. No phone/social/build/deploy. Latestfollowdirective:no clientchange. Full details: r3-interim-and-lookinto.md; evidence/cs1-lookinto/verification.json; context.md.

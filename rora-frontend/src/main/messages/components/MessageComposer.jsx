@@ -2,6 +2,7 @@ import NativeFileInput from "../../../platform/NativeFileInput.jsx";
 import { ImagePlay, Loader2, Paperclip, ArrowUp, X as XIcon } from "lucide-react";
 import AttachmentPicker from "./AttachmentPicker.jsx";
 import { attachmentAccept as acceptFor } from "../lib/attachmentTypes.js";
+import { unusableFileMessage } from '../../../platform/mediaRefusal.js';
 
 export default function MessageComposer({
   activeMode,
@@ -34,6 +35,8 @@ export default function MessageComposer({
   onRemoveSelectedGif,
   onToggleGifPicker,
   attachmentsNotice,
+  fileRefusal = '',
+  onRemoveRefusedFiles,
   gifStatusMessage,
   placeholder = "",
 }) {
@@ -63,6 +66,10 @@ export default function MessageComposer({
       ) : null}
 
       {attachmentsNotice ? <p className="main-chat-compose-note">{attachmentsNotice}</p> : null}
+      {fileRefusal ? <div role="status" className="main-chat-compose-note">
+        <p>{unusableFileMessage(fileRefusal)}</p>
+        <button className="main-inline-btn" type="button" onClick={onRemoveRefusedFiles}>Remove refused files</button>
+      </div> : null}
       {gifStatusMessage ? <p className="main-chat-compose-note">{gifStatusMessage}</p> : null}
 
       {selectedGif ? (
@@ -89,7 +96,7 @@ export default function MessageComposer({
           aria-label="Attach image or file"
           title={composerCanSendMedia ? "Attach image or file" : "Media is disabled in this verse"}
           onClick={() => fileInputRef.current?.click()}
-          disabled={!composerCanSendMedia || activeSending}
+          disabled={!composerCanSendMedia || activeSending || Boolean(fileRefusal)}
         >
           <Paperclip size={15} />
         </button>
@@ -109,7 +116,7 @@ export default function MessageComposer({
           aria-label="Open GIF picker"
           title={!gifEnabled ? "GIFs unavailable right now" : (composerCanSendMedia ? "Open GIF picker" : "Media is disabled in this verse")}
           onClick={onToggleGifPicker}
-          disabled={!gifEnabled || !composerCanReply || !composerCanSendMedia || activeSending}
+          disabled={!gifEnabled || !composerCanReply || !composerCanSendMedia || activeSending || Boolean(fileRefusal)}
         >
           <ImagePlay size={15} />
         </button>

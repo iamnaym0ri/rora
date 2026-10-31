@@ -1,5 +1,5 @@
 {
-  "base": "c17343f76215798a825b0d0a31e8f3b9cfe26da0",
+  "base": "72a1ac97eb7457f29d4b31af7bfc6ef64a21d216",
   "mergedServer": "1bc24f8a6314faf4b74c81ebaba1ac2b0a70f318",
   "activationAllowed": false,
   "files": {
@@ -38,11 +38,26 @@
     "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx": {
       "current": "2fc6f3f85a87802e1ba15f14b0813ccc932a8ccc83d8992fefe40bb0497b4fbe",
       "required": "14a3781e2e8dfa89aa7873625b4683adb338aa36a35b4b5b48d338b82df671dd"
+    },
+    "rora-frontend/src/pages/legal/CurrentPolicy.jsx": {
+      "current": "1b026e10a72ca9332a42fc89f903f6f519f22c462b01959c1ff02317e902ad44",
+      "required": "ef4d35b232a5ea112e3c34479b835c6869e0621b82cd9e628bce56c5978bb8b9"
+    },
+    "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js": {
+      "current": "84cdd0f2c37be39b2832510bdca75ef4c6979af13d7909e9ae556a1fc43d7e61",
+      "required": "a9741e9b3b56115d7182f6a6e091035977ded76e34a1c11e642b73deb2f9fa40"
     }
   },
   "instruction": "Directive243: server folds this latest cumulative request once when publishing CS server-source. Preserve unrelated bindings and activationAllowed=false. No intermediate refresh. Android then incorporates that source once, runs guarded ordinary build and publishes ONE client-source with R3C fixes and CS delta.",
-  "candidate": "Progress: CS-1 Verse phone/desktop DM and room refusals, plus carried R3C, other CS-1 consumers and Settings719. Look Into and later CS client parts remain open.",
+  "candidate": "Progress: isolated interim privacy renderer plus CS-1 Main Look Into; carries R3C, previous CS-1 consumers and Settings719. Later CS clients remain.",
   "reviewBase": "b5c927f4e56ee2451500688119f70fa7439c4abb",
   "boundFilesFinal": false,
-  "status": "Nine cumulative required hashes unchanged this turn;346/349 bindings match. No new bound-file edit. Server folds once at final CS server-source per243; no intermediate refresh."
+  "status": "Eleven cumulative required hashes; prior nine unchanged; 344/349 bindings match. New bound files: CurrentPolicy.jsx and nativeAttachmentActions.js. Final CS refresh only per243, except the separately authorized interim web assembly above.",
+  "interimPrivacy": {
+    "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
+    "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
+    "file": "rora-frontend/src/pages/legal/CurrentPolicy.jsx",
+    "required": "ef4d35b232a5ea112e3c34479b835c6869e0621b82cd9e628bce56c5978bb8b9",
+    "instruction": "Owner-directed interim web-only assembly: cherry-pick only this two-file renderer/test commit onto the deployed web base; apply server catalog notice and refresh only its renderer binding. Do not cherry-pick the cumulative CS client changes."
+  }
 }

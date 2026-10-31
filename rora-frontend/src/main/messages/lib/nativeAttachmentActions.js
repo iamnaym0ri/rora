@@ -1,11 +1,15 @@
 import { createReliableActions } from '../../../platform/reliableActions.js';
 import { checkAttachment } from './attachmentTypes.js';
+import { unusableFileCode, unusableFileError } from '../../../platform/mediaRefusal.js';
 import { describeAttachment, sameAttachmentSource, validAttachmentName, validateMainStagedFields, MAIN_STAGE_LIMITS } from './mainAttachmentActions.js';
 
 export const NATIVE_STAGED_ENDPOINT = '/rora/main/messages/look-into/operations/:operationId/send';
 const FORMAT = 'native-staged-v1';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const fail = (code, message) => Object.assign(new Error(message), { code });
+export function nativeAttachmentRefusal(row) {
+  return row?.fileRefusal || (row?.stopped && row?.failureStatus === 400 && unusableFileCode(row.failureCode) ? row.failureCode : '');
+}
 function fieldsOf(snapshot) {
   if (snapshot?.format !== FORMAT) throw fail('operation_format', 'Unsupported saved native submission.');
   const { verseKey, verseId, ...main } = snapshot.fields || {};
@@ -92,7 +96,15 @@ export function createNativeAttachmentActions({ store, boundary, http, isRelease
       const row = actions.get(account, scope);
       if (options.snapshot || row?.endpoint !== NATIVE_STAGED_ENDPOINT || row?.kind !== 'native_message') throw fail('operation_format', 'No compatible saved native submission was found.');
       fieldsOf(row.snapshot);
-      return actions.run(account, scope, options);
+      return actions.run(account, scope, options).catch(async error => {
+        if (unusableFileError(error)) {
+          // A rejected file cannot be retried. Earlier slots/attempts may still
+          // exist: stop locally, preserving the exact operation and status read.
+          // Never turn this into proof that the message did not commit.
+          await actions.stop(account, scope);
+        }
+        throw error;
+      });
     },
     async cancelOperation(account, scope) {
       const row = actions.get(account, scope);

@@ -1,4 +1,5 @@
-import { isUnusableFileMessage } from '../../platform/mediaRefusal.js';
+import { isUnusableFileMessage, unusableFileError, unusableFileCode } from '../../platform/mediaRefusal.js';
+import { ReliableSendTransportError } from '../../blocks/features/channel-hub/runtime/send/reliableSendTransport.js';
 import { openSharedVersePost } from '../components/SharedVersePostDialog.jsx';
 import NativeVerseTitle from '../feed/NativeVerseTitle.jsx';
 import { verseDisplayPacket } from '../utils/verseDisplay.js';
@@ -11,7 +12,7 @@ import { showTextScreeningNotice } from '../../platform/textScreeningNotice.jsx'
 import HeldMessages from './components/HeldMessages.jsx';
 import { confirmRora } from '../../platform/confirmRora.js';
 import { MESSAGE_ATTACHMENT_RELEASE } from './lib/attachmentRelease.js';
-import { NATIVE_STAGED_ENDPOINT } from './lib/nativeAttachmentActions.js';
+import { NATIVE_STAGED_ENDPOINT, nativeAttachmentRefusal } from './lib/nativeAttachmentActions.js';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import { isMediaActive, observeMediaActivity } from '../../platform/mediaLifecycle.js';
 import { useDurableDraft } from '../../platform/useDurableDraft.js';
@@ -2676,7 +2677,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     : gifCooldownActive
       ? "Slow down. GIF search is temporarily limited."
       : (gifAvailability.status === "unknown" ? (gifAvailability.message || "") : "");
-  const canSendNow = composerCanReply && !activeSending && (
+  const lookIntoFileRefusal = activeMode === 'lookInto' && unusableFileCode(savedDraft.fileRefusal) ? savedDraft.fileRefusal : '';
+  const canSendNow = composerCanReply && !activeSending && !lookIntoFileRefusal && (
     composerText.trim().length > 0 ||
     composerFiles.length > 0 ||
     !!selectedGif
@@ -2721,6 +2723,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const cameraReturn = activeMode === "main" && selectedThreadId ? { scope: draftScope, place: cameraReturnPlace } : null;
 
   const onPickComposerFiles = useCallback((event) => {
+    if (lookIntoFileRefusal) { event.target.value = ''; return; }
     const picked = Array.from(event.target.files || []);
     if (!picked.length) return;
     if (!composerCanSendMedia) {
@@ -2746,7 +2749,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     setSavedDraft(old => ({ ...old, files: clipped.map(file => ({ name: file.name, size: file.size })), ...(composerUsesSingleNativeMedia ? { gifHint: false } : {}) }));
     if (composerUsesSingleNativeMedia) setSelectedGif(null);
     event.target.value = "";
-  }, [composerCanSendMedia, composerUsesSingleNativeMedia, composerFiles, setSavedDraft]);
+  }, [composerCanSendMedia, composerUsesSingleNativeMedia, composerFiles, setSavedDraft, lookIntoFileRefusal]);
 
   const reorderComposerFiles = useCallback((fromId, toId) => {
     const next = reorderAttachments(composerFiles, fromId, toId);
@@ -2767,6 +2770,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   }, [composerFiles, setSavedDraft]);
 
   const selectGif = useCallback((gif) => {
+    if (lookIntoFileRefusal) return;
     if (!composerCanSendMedia) {
       toast.error("Media sharing is disabled for this verse.");
       return;
@@ -2785,7 +2789,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     setSavedDraft(old => ({ ...old, gifHint: true, ...(composerUsesSingleNativeMedia ? { files: [] } : {}) }));
     setSelectedGif(payload);
     setGifPickerOpen(false);
-  }, [composerCanSendMedia, composerUsesSingleNativeMedia, setSavedDraft]);
+  }, [composerCanSendMedia, composerUsesSingleNativeMedia, setSavedDraft, lookIntoFileRefusal]);
 
   const removeSelectedGif = useCallback(() => { setSelectedGif(null); setSavedDraft(old => ({ ...old, gifHint: false })); }, [setSavedDraft]);
 
@@ -3581,6 +3585,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   }, [messages]);
 
   const sendLookIntoMessage = useCallback(async () => {
+    if (lookIntoFileRefusal) return;
     const target = lookIntoThread;
     if (!target?.verseKey || !target?.threadId) return;
     if (target.surfaceKind === LOOK_INTO_MEDIUM.WORK_DISCUSSION) return;
@@ -3626,8 +3631,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
           dropNativeLocal(handle.scope);
         }
       } catch (error) {
-        if (owned()) setNativeLocal(old => ({ ...old, [handle.scope]: { ...local, preparing: false,
-          row: handle.get() || { ...local.row, state: 'failed', failureCode: error.code } } }));
+        if (owned()) {
+          const row = handle.get() || { ...local.row, state: 'failed', failureCode: error.code };
+          const refused = nativeAttachmentRefusal(row);
+          if (refused) local.files.forEach(revokeComposerDraft);
+          setNativeLocal(old => ({ ...old, [handle.scope]: { ...local, files: refused ? [] : local.files, preparing: false, row } }));
+        }
         const screening = lookIntoScreeningOutcome(error);
         if (current() && screening) showTextScreeningNotice(screening);
       } finally { nativeFlights.current.delete(handle.scope); if (nativeSendLock.current === handle.scope) { nativeSendLock.current = false; if (current()) setLookIntoSending(false); } }
@@ -3754,8 +3763,16 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     } catch (error) {
       if (!current()) return;
       const errorCode = String(error?.response?.data?.code || "").trim().toLowerCase();
+      const fileRefusal = unusableFileError(error) ? errorCode
+        : error instanceof ReliableSendTransportError && error.status === 400 && !error.ambiguous && unusableFileCode(error.category) ? error.category : '';
       const screening = lookIntoScreeningOutcome(error);
-      if (screening) {
+      if (fileRefusal) {
+        pendingFiles.forEach(revokeComposerDraft);
+        setComposerFiles(old => old === pendingFiles ? [] : old);
+        setSelectedGif(old => old === selectedGif ? null : old);
+        setSavedDraft(old => ({ ...old, files: [], gifHint: false, fileRefusal }));
+        setAttachmentsNotice('');
+      } else if (screening) {
         showTextScreeningNotice(screening);
       } else if (errorCode === "invalid_gif") {
         toast.error("That GIF couldn’t be sent. Try another.");
@@ -3768,7 +3785,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       if (nativeSendLock.current === sendFlight) nativeSendLock.current = false;
       if (current()) setLookIntoSending(false);
     }
-  }, [composerCanReply, composerCanSendMedia, composerFiles, composerReply, composerText, loadLookInto, loadLookIntoThread, lookIntoReplyTargetSubaccountId, lookIntoSelfSubaccountId, lookIntoThread, markLookIntoRead, selectedGif, draftScope, setSavedDraft, user?.id, nativeSubmissions, dropNativeLocal, heldLookInto]);
+  }, [composerCanReply, composerCanSendMedia, composerFiles, composerReply, composerText, loadLookInto, loadLookIntoThread, lookIntoReplyTargetSubaccountId, lookIntoSelfSubaccountId, lookIntoThread, markLookIntoRead, selectedGif, draftScope, setSavedDraft, user?.id, nativeSubmissions, dropNativeLocal, heldLookInto, lookIntoFileRefusal]);
 
   const recoverNativeSubmission = async (entry, retry = false) => {
     if (nativeFlights.current.has(entry.scope)) return;
@@ -3783,6 +3800,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       if (result?.data) { await loadLookIntoThread(lookIntoThread, { silent: true, markReadOnLoad: false }); handle.clear(); dropNativeLocal(entry.scope); }
       else toast.error("No receipt is visible yet. The original submission is still saved.");
     } catch (error) {
+      if (owned() && nativeAttachmentRefusal(handle.get())) {
+        const local = nativeLocalRef.current[entry.scope];
+        local?.files?.forEach(revokeComposerDraft);
+        setNativeLocal(old => old[entry.scope] ? { ...old, [entry.scope]: { ...old[entry.scope], files: [] } } : old);
+      }
       if (current()) {
         // A retry refusal does not disprove the original attempt. Keep its row
         // and exact operation, even when the latest attempt was screened out.
@@ -5441,6 +5463,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                   onRemoveSelectedGif={removeSelectedGif}
                   onToggleGifPicker={() => setGifPickerOpen((prev) => !prev)}
                   attachmentsNotice={draftRecovery.notice || attachmentsNotice || (savedDraft.files?.length && !composerFiles.length ? "Reselect your attachments. Their files did not survive this session." : savedDraft.gifHint && !selectedGif ? "Choose your GIF again. Your text was restored." : "")}
+                  fileRefusal={lookIntoFileRefusal}
+                  onRemoveRefusedFiles={() => setSavedDraft(old => ({ ...old, fileRefusal: '' }))}
                   gifStatusMessage={gifStatusMessage}
                   placeholder={composerPlaceholder}
                 />}

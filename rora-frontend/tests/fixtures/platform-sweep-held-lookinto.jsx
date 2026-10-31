@@ -8,6 +8,7 @@ import { MainContext } from '../../src/main/MainContext.jsx';
 import UserModerationProvider from '../../src/main/moderation/UserModerationProvider.jsx';
 import AppNoticeHost from '../../src/platform/AppNoticeHost.jsx';
 import { nativeSessionBoundary } from '../../src/platform/sessionBoundary.js';
+import { recoveryStore } from '../../src/platform/browserRecovery.js';
 import '../../src/index.css';
 import '../../src/theme/theme.css';
 import '../../src/main/main.css';
@@ -22,6 +23,10 @@ const state = JSON.parse(sessionStorage.getItem('lookinto-server') || 'null') ||
 ], channels: [{ id: messageId, channel_id: 601, sender_subaccount_id: 9001, sender: { profiledata: { displayName: 'Fixture' } }, content: 'Existing channel message', created_at: '2026-10-30T12:00:00Z' }] };
 const persist = () => sessionStorage.setItem('lookinto-server', JSON.stringify(state));
 window.fixtureState = state; window.fixtureCalls = []; window.fixtureMode = 'held';
+window.fixtureStore = recoveryStore;
+window.fixtureRevoked = [];
+const revoke = URL.revokeObjectURL.bind(URL);
+URL.revokeObjectURL = url => { window.fixtureRevoked.push(url); revoke(url); };
 window.fixtureResetAccount = () => nativeSessionBoundary.reset(998);
 const caps = { canReply: true, canPreview: true, canSendMedia: true, canEnterVerse: true };
 const summaries = [
@@ -48,7 +53,7 @@ axios.defaults.adapter = async config => {
     : typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
   window.fixtureCalls.push({ method: config.method, url: config.url, body, params: config.params });
   const answer = (data, status = 200) => ({ status, data, config, headers: {} });
-  const fail = (status, code) => Promise.reject(new axios.AxiosError('Fixture failure', 'ERR_BAD_RESPONSE', config, null, { status, data: { code, message: 'UNTRUSTED COPY', guidelinesPath: 'https://untrusted.invalid' }, config, headers: {} }));
+  const fail = (status, code, extra = {}) => Promise.reject(new axios.AxiosError('Fixture failure', 'ERR_BAD_RESPONSE', config, null, { status, data: { code, message: 'UNTRUSTED COPY', guidelinesPath: 'https://untrusted.invalid', ...extra }, config, headers: {} }));
   if (config.method === 'get') {
     if (config.url === '/rora/main/held-text') {
       if (window.fixtureReadFailure) return fail(window.fixtureReadFailure, 'unavailable');
@@ -69,6 +74,18 @@ axios.defaults.adapter = async config => {
     throw Error(`Unexpected fixture GET ${config.url}`);
   }
   if (config.url.endsWith('/read')) return answer({ ok: true });
+  if (config.url.includes('/look-into/operations/') && config.url.endsWith('/status')) {
+    const operationId = config.url.split('/').at(-2);
+    return answer(window.fixtureNativeCommitted ? { state: 'committed', operationId, resultId: messageId, createdAt: '2026-10-31T00:00:00Z', refreshThread: true }
+      : { state: 'absent', operationId, reconciliationRequired: true });
+  }
+  if (config.url.includes('/uploads/') && config.url.endsWith('/status')) return answer({ state: 'absent' });
+  if (config.url.includes('/uploads/') || config.url.endsWith('/channel-hub/attachments/stage')) {
+    const finish = () => window.fixtureMode === 'unknown' ? fail(503, 'upload_processing_unavailable')
+      : fail(400, window.fixtureFileCode || 'file_too_large_to_check', window.fixtureBodyLimit ? { reason: 'request_body_too_large' } : {});
+    if (window.fixtureDelaySend) return new Promise((resolve, reject) => { window.fixtureFinishSend = () => Promise.resolve(finish()).then(resolve, reject); });
+    return finish();
+  }
   const direct = config.url === '/rora/main/messages/look-into/send';
   const hub = config.url.endsWith('/channel-hub/messages/send');
   const edit = config.method === 'patch';
