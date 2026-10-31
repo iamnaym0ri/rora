@@ -2,17 +2,40 @@
 
 ## 1. RESUME HERE
 
-**Phase3 r3 / ios-release `imac-mvwxfo94-wy7u4`: COMPLETE, one ios-installed
-handoff owed after this documentation commit.** On a retry, check whether that
-execution posted; publish only an owed handoff. Do not build, install, upload or
-remove anything again. Last previously published handoff #1580 at docs502f931f
-was client-parity PASS. This current context belongs to the containing commit on
-`ios/platform-sweep`; the board assigns the installed handoff number afterwards.
+**Phase3 r3 / imac-fix-release `imac-mvx03a59-464rq`: COMPLETE; one ios-source
+handoff owed after this source/documentation commit.** On a retry, check whether
+this execution posted, publish only an owed handoff, and stop. Last published
+handoff #1588 at `7fd454423f256934676e959228a0d557dc22b1b7` is the release2 iPhone
+install. Server has since reconciled both phones in release-verified #1591.
+This context and new source are the containing commit on `ios/platform-sweep`.
+
+Current source: one native delta from reviewed
+`2f5ea072a27f21cf2c1786af13b683bcd01112d2` / server pass#1442. Only
+`rora-frontend/ios/App/App/PrivacyInfo.xcprivacy` changes (+13 lines): optional
+TAKE IT DOWN PhoneNumber, linked=true, tracking=false, AppFunctionality; exactly
+matches EmailAddress settings. Manifest SHA256
+`2d81a646a2ad25324215c00129c823d8cf726f6c4e0c7fe5e0bc349c9673d0ee`.
+All other41 native files identical; both Apple entitlements unchanged. No bound
+file or shared-client edit. Main UI untouched. No skill needed.
+
+Input release-findings#1592 (`b08e382e-f798-4b88-ac76-60f2a10aee23`), exact fetched
+R85b10e22; coordinator explicitly approved only this P3 / supplemental701.
+Read `release21-privacy-phone.md` and `evidence/release21-privacy-phone/` first.
+`plutil -lint`, semantic/delta assertions and gated generic-iOS Debug compile PASS
+(Xcode26.3/SDK26.2, CODE_SIGNING_ALLOWED=NO). Bundled manifest exact;3 manifests,
+15 aggregate categories; family[1];42/42 native inputs exact. Two AppIntents
+metadata-skip warnings, no errors. Build artifacts under
+`.b6-builds/platform-sweep-release21-privacy-phone/`. No install, archive, upload,
+provisioning change, Apple record or phone access. No user email or social action.
+The new facet is fixed-unverified pending server review and later combined build;
+original701 release2 installed evidence#1588/#1591 carries independently.
+PS-4.04 remains in_progress. Five inherited untracked entries preserved.
+
+### Carried release2 phone receipt (not re-inspected this turn)
 
 Read `release2-iphone-receipt.md`, `evidence/release2-85b10e22/receipt.json`, then
-`social-ledger.md`. Those replace earlier installed-build and next-step claims.
-Causation `df4a1c71-a1ff-4c9d-b59e-6a5166d349af`.
-Inputs: release-source#1582, deploy-verified#1585, phones-available#1395.
+`social-ledger.md` for phone preservation and installed state. Do not repeat that
+build/install/upload/removal. Release2.1 compile is unsigned and NOT installed.
 
 **Exact installed R:** `85b10e22ccc7936024b58d116487b95e304f324a`
 (`server/platform-sweep-r`; fetched head9cf3b145 is a later receipt, NOT the build).
@@ -53,20 +76,20 @@ MAIN UI TOUCHED:none authored. Skills:rora-iphone.
 
 ## 2. Next step
 
-Server reconciles both installed receipts for R85b10e22 and publishes
-release-verified. This iMac task requires no owner step. Do not wait/poll or
-publish another progress loop. New work only on the next managed dispatch.
+Server reviews only the new PhoneNumber dictionary against native2f5ea072, then
+folds this ios-source into the next combined release/store build and updates its
+store-forms.md missing-entry note. No shared-client action or new binding request.
+Migration21 review waits for its assigned server-source task; not reviewed here.
+Owner grant/application still required before it changes the live Apple column.
 
-Known next native prerequisite: server#1582 P3 optional TAKE IT DOWN PhoneNumber
-missing from PrivacyInfo.xcprivacy. Add it as native-only ios-source before/within
-store-build; do NOT alter the exact installedR retrospectively. Owner creates
-App Store record in Round3; archive validation then, never create/upload unless
-an explicit store-build upload grant says so.
+This turn needs no owner step. Publish the single ios-source then end; no board
+polling. New work only on the next managed dispatch. Server2.1 F1/F2/062 and
+migration21 remain server territory; F3 timers owner/operator. No user email
+without that specific owner approval; platform-mailbox alerts are allowed.
 
-Release2.1 F1(video cover human hold),F2(same bytes+cover retry) andF3(server legal
-timers) belong to server/coordinator. No video tested. Off-host backup/legal
-wording and notices remain outside this phone task. No user email without that
-specific owner approval; platform-mailbox alerts are allowed.
+Owner creates App Store record in Round3; archive validation follows separately.
+Never create a record or upload. Store build must include this phone declaration;
+do not amend historical R85b10e22 or its installed receipt.
 
 ## 3. Open items, decisions, review state
 
@@ -84,8 +107,9 @@ specific owner approval; platform-mailbox alerts are allowed.
 - 703 OPEN: native capability signed/present; provider login and O16 deletion
   revocation proof separate. No Apple consent tap this turn. Only owner-created
   O16 disposable account on emulator/isolated browser, owner signs in; never28/30.
-- 700/701 source/archive facets accepted; final store validation and newPhoneNumber
-  declaration remain separate.715 store registration owner-gated.702 accepted.
+- 700/701 prior source/archive/installed facets carry; newPhoneNumber is now
+  implemented/compiled, independently unreviewed and uninstalled. Final store
+  validation remains separate.715 store registration owner-gated.702 accepted.
 - 031/910 native age bridge signed; consent presentation evidenced earlier;
   complete provider/store enforcement unverified. Age/country tests mocks or
   sandbox only; no real minors.903/904 server/shared proofs carry separately.
@@ -111,9 +135,10 @@ Review identities to carry without repeat:
 - old R68c9945a was CI-red and never deployed; R85b10e22 supersedes it;
 - release1#1247/docs86fcb07a boundR662e3cf2; server#1254 verified. Don't repeat
   that benign upload/post3488 cleanup. PS-3.12/PS-U.04 already verified.
-BOUND FILES FINAL:yes;349bindings; no refresh needed for this docs-only turn.
+BOUND FILES FINAL:yes;349bindings at installedR. New native manifest path is
+unbound; no binding or shared/legal change for this native-only turn.
 
-## 4. Phone and preservation — current
+## 4. Phone and preservation — last observed (unchanged; no access this turn)
 
 Final31Oct21:54:30.798Z account28/me200, MainFeed, BODY/no dialog/keyboard.
 All5 rows exact before/installed/final:1draft/3failed/1old717mutation.

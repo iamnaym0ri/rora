@@ -1,0 +1,13 @@
+check_go ios-build: go=true
+Xcode 26.3 (17C529), iPhoneOS SDK 26.2
+plutil: PrivacyInfo.xcprivacy OK; App.entitlements OK
+xcodebuild -project source/rora-frontend/ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath DerivedData -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile CODE_SIGNING_ALLOWED=NO build
+** BUILD SUCCEEDED **
+exit=0
+Native snapshot:42/42 exact
+Bundled app manifest: byte-identical
+Aggregate collected types:15
+UIDeviceFamily:[1]
+Warnings:
+2026-10-31 17:59:13.695 appintentsmetadataprocessor[42289:11901370] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+2026-10-31 17:59:28.084 appintentsmetadataprocessor[42406:11901884] warning: Metadata extraction skipped. No AppIntents.framework dependency found.

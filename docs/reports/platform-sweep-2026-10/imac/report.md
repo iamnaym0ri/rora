@@ -1,5 +1,13 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest native delta: optional TAKE IT DOWN contact phone declaration.**
+[release21-privacy-phone.md](release21-privacy-phone.md) records the sole native
+change from reviewed `2f5ea072`: PhoneNumber, linked, no tracking, App Functionality.
+The prior release-2 installed receipt (#1588) and server reconciliation (#1591)
+carry; this new declaration needs its own review and future installed/store build.
+No Main UI or shared-client edit. See the report and context for current checks.
+
+
 **Latest client parity: REVIEW-PASS oncfb9e32d (#1576).**
 [client-parity-cfb9e32d.md](client-parity-cfb9e32d.md) resolves720 on the installed
 development composition: opt-out native launcher/audience Exit, nested/root edge

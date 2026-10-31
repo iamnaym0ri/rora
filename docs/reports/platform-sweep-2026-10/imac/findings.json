@@ -37,11 +37,12 @@
       "https://developer.apple.com/app-store/app-privacy-details/: social graph, support and diagnostic mapping; optional-support exemption requires all conditions; source mapping in privacy-storage-audit.md",
       "C/source + local unsigned Release archive: native-r2-metadata.md and evidence/native-r2/{build-inputs,source-verification,archive-verification}.json in this Phase 3 source. 700: App/extension UIDeviceFamily=[1], all four configurations. 701: four missing categories added; 3 bundled manifests aggregate 13. No install, signed capability or ASC validation claim.",
       "C/source + peer review#1157 at53088ea50099abb030477836b0fad151cf1dc181: four original additions accepted; server established stored persona-linked search history and recommendation/taste use. native-r2-701-correction.md adds SearchHistory (linked/nontracking, AppFunctionality+ProductPersonalization) and ProductInteraction ProductPersonalization. Exact semantic delta and rebuilt14-type aggregate in evidence/native-r2-701/. Independent re-review/final release remain.",
-      "client-parity-3eef61b3-retry-a3.md: signed development composition installed with account28 preservation; iPhone family[1], existing privacy manifests, SIWA and DeclaredAgeRange entitlements; native age consent awaits owner; no canonical closure"
+      "client-parity-3eef61b3-retry-a3.md: signed development composition installed with account28 preservation; iPhone family[1], existing privacy manifests, SIWA and DeclaredAgeRange entitlements; native age consent awaits owner; no canonical closure",
+      "C/source + local compile: release21-privacy-phone.md and evidence/release21-privacy-phone/{source-verification,build-verification}.json; #1592 P3 adds only PhoneNumber (linked, nontracking, AppFunctionality), matching R85b10e22 TAKE IT DOWN form/payload and server/store-forms.md. Existing release-2 installed facets carry #1588/#1591; new declaration independently unreviewed and uninstalled."
     ],
     "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "Requested search-history/personalization corrections implemented in the manifest and local archive. Re-review only these two edits/14-type aggregate. Reconcile any final country/error-tracker additions and store-form purposes at final release; no installed or ASC closure claimed.",
+    "proposed_fix": "Original category and personalization corrections carry the release-2 installed evidence (#1588/#1591). Supplemental #1592 P3 PhoneNumber declaration implemented; review only that native delta and include in the next combined/store build. Final ASC validation remains separate.",
     "owner_decision_needed": false
   },
   {
