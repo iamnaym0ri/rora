@@ -1,0 +1,11 @@
+{
+  "legalIntegrity": "pass",
+  "cumulativeRequestHashesUnchanged": 15,
+  "guards": [
+    "rora-frontend/vercel.json",
+    "rora-landing/vercel.json",
+    "rora-waitlist/vercel.json"
+  ],
+  "activationAllowed": false,
+  "foreignTerritoryChanged": false
+}

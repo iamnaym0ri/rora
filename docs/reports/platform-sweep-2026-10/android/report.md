@@ -559,3 +559,8 @@ Input7bff04a5 (#1536), merged1539c867; executionandroid-mvwa51mk-c7kmn. Complete
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-client-source.md
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/cs-client-source/verification.json
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md
+
+
+## Release 2.2 client checkpoint (31 October 2026)
+
+R3C-4 copy and Fast Refresh hook separation implemented locally; scan-on-attach, room retry and Hub canonical-receipt recovery need the consolidated server contracts in release22-contract-request.json. Read release22-client-readiness.md for 128 passing focused tests, 0 tracked-source lint errors, the outstanding Phase 6 source-path assertion and denied ordinary build gate. No client-source, phone change, new social action or installed verification this turn. PS-SAFE-API-912 remains in_progress; earlier findings/review/installed states carry unchanged.

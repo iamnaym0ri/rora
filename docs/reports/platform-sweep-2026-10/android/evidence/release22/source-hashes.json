@@ -1,0 +1,69 @@
+{
+  "source": "85b10e22ccc7936024b58d116487b95e304f324a",
+  "files": [
+    {
+      "source": "85b10e22ccc7936024b58d116487b95e304f324a",
+      "path": "docs/reports/platform-sweep-2026-10/server/contracts/cs6-send-contract.json",
+      "sha256": "f410cdff38199e97111e440674218b0d1306158e12cf8f3f603b312de998609c",
+      "fixture": "cs6-send-contract.json"
+    },
+    {
+      "source": "85b10e22ccc7936024b58d116487b95e304f324a",
+      "path": "docs/reports/platform-sweep-2026-10/server/contracts/minor-mode-contract.json",
+      "sha256": "72034f954c6113f804457212abbcff6e25c02ab07aaa1669e37a1c75e8af7ded",
+      "fixture": "minor-mode-contract.json"
+    },
+    {
+      "source": "85b10e22ccc7936024b58d116487b95e304f324a",
+      "path": "docs/reports/platform-sweep-2026-10/server/contracts/held-text-contract.json",
+      "sha256": "eb32b9285bbe08696ee0efbb1bc1c645def789dbff98db12e44e22743682db7b",
+      "fixture": "held-text-contract.json"
+    },
+    {
+      "source": "85b10e22ccc7936024b58d116487b95e304f324a",
+      "path": "docs/reports/platform-sweep-2026-10/server/contracts/upload-status-contract.json",
+      "sha256": "1f71f3a7e993e1fff0117ae3207d8aef50108a70c937516e86b338eafc1b0994",
+      "fixture": "upload-status-contract.json"
+    },
+    {
+      "source": "85b10e22ccc7936024b58d116487b95e304f324a",
+      "path": "backend-logic/roraArch/services/mainMessageAttachments.js",
+      "sha256": "66305fd5bda538d1bdccc54fa49f1e20d61e1afa97a5d3744af40f3a3357ff48"
+    },
+    {
+      "source": "85b10e22ccc7936024b58d116487b95e304f324a",
+      "path": "backend-logic/shared/stagedMediaUpload.js",
+      "sha256": "3b72680078ba4a34746f1326725b6eb62e820c83b541d95b0202341816061376"
+    },
+    {
+      "source": "85b10e22ccc7936024b58d116487b95e304f324a",
+      "path": "backend-logic/moderationArch/moderation/asyncMediaReview.js",
+      "sha256": "d4077be0d4092181e3d2bef542881477af27442f5ccc02eac826a6a6bc3cb332"
+    },
+    {
+      "source": "85b10e22ccc7936024b58d116487b95e304f324a",
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentService.js",
+      "sha256": "578a78c46255ec37a9a07ea05af931e8dc01ce63274f5edbe27c55831e7610ab"
+    },
+    {
+      "source": "85b10e22ccc7936024b58d116487b95e304f324a",
+      "path": "backend-logic/verseArch/channelHub/send/reliableSendService.js",
+      "sha256": "8d428bab174886115d0b08afea5bf456d5a99356f26920af0b416e54764a709c"
+    },
+    {
+      "source": "85b10e22ccc7936024b58d116487b95e304f324a",
+      "path": "backend-logic/verseArch/schemas/verseChatSendSchema.js",
+      "sha256": "86306e412bea0dc657a23bfbed46569487dd6ebdce3d1aad72cb5e45b577ca7d"
+    },
+    {
+      "source": "85b10e22ccc7936024b58d116487b95e304f324a",
+      "path": "backend-logic/moderationArch/textSafety/heldTextService.js",
+      "sha256": "cf247b6e6dfe1f1d23a3bf7dd027aad4d9b2f1228811fbe84a59c268681040e6"
+    },
+    {
+      "source": "85b10e22ccc7936024b58d116487b95e304f324a",
+      "path": "backend-logic/tests/commandPanelPhase6.contract.mjs",
+      "sha256": "59bd8cbe197623b8b80bd20b326769d2767fd2555bb8e09b88b015460cc04719"
+    }
+  ]
+}

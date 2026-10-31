@@ -1,0 +1,32 @@
+{
+  "scope": "All git-tracked frontend JS/JSX; unchanged ESLint rules; generated and inherited untracked outputs excluded",
+  "files": 1210,
+  "errors": 0,
+  "warnings": 114,
+  "changed": [
+    {
+      "file": "C:\\rw\\main-b4\\rora-frontend\\src\\blocks\\features\\commandPanelAudienceSections.jsx",
+      "errors": 0,
+      "warnings": 0,
+      "messages": []
+    },
+    {
+      "file": "C:\\rw\\main-b4\\rora-frontend\\src\\commands\\pages\\CommandMemberSettingsPage.jsx",
+      "errors": 0,
+      "warnings": 0,
+      "messages": []
+    },
+    {
+      "file": "C:\\rw\\main-b4\\rora-frontend\\src\\commands\\pages\\useVerseLeave.js",
+      "errors": 0,
+      "warnings": 0,
+      "messages": []
+    },
+    {
+      "file": "C:\\rw\\main-b4\\rora-frontend\\src\\main\\settings\\settingsRegistry.js",
+      "errors": 0,
+      "warnings": 0,
+      "messages": []
+    }
+  ]
+}

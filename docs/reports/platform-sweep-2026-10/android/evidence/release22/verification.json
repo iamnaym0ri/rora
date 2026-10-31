@@ -1,0 +1,23 @@
+{
+  "source": "85b10e22ccc7936024b58d116487b95e304f324a",
+  "hashedSources": 12,
+  "exactFixtures": 4,
+  "server21InputsUnchanged": true,
+  "leaveHookBodyUnchanged": true,
+  "carriedMeasurement": {
+    "provenance": "release2 pick-receipt/send-receipt/verification from b10b4944241771d91e9a3374f3826da132d303b0; no device action this turn",
+    "account": 30,
+    "message": 342,
+    "sample": "generated PNG, already removed",
+    "pickReceiptToLoadedPreviewMs": 492,
+    "attachOnlyObservedMs": 5080,
+    "attachOnlyMutationCount": 0,
+    "pickReceiptToCommitAckMs": 48776,
+    "nativeSendReceiptToCommitAckMs": 5859,
+    "uploadRequestToStorageAckMs": 3268,
+    "commitRequestToAckMs": 1487,
+    "serverCreationToReleaseMs": 3509,
+    "recipientVisibleMs": null,
+    "limitations": "Single historical sample. Compose dwell and orchestration included. Server intervals use server timestamps only. No receiver observation or current-device preservation claim."
+  }
+}
