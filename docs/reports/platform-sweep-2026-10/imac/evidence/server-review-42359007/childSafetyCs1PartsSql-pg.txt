@@ -1,0 +1,23 @@
+(node:18788) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+postgres (PostgreSQL) 18.4
+[02:34:19.845] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+PASS guard: the reviewed MEDIA_SAFETY 04 builder text has the live md5; a drifted definition stops migration 15
+PASS apply: migration 15 applies on the reviewed builder (one statement replaced, the expansion call added, nothing else) and re-applies (idempotent)
+PASS grants: anon/authenticated read nothing and call nothing; service_role reads, registers and expands but cannot write the tables or call the builder
+PASS register: the parent must be the owner's upload of those bytes; every part a stored private jpeg stage created for that parent
+PASS builder: a PDF with a complete set is checked automatically — parts appended as image objects, the parent covered, suitability.image required
+PASS builder fails closed: no set, an incomplete set, an expired or cleaned part, another owner, a different class or different bytes all hold for a person as before
+PASS builder: a video with registered covers keeps its own check and adds suitability.image for the covers
+PASS video fails closed (chunk 2c): a registered cover set missing a part lists every part WITHOUT a location, so the worker can never pass it
+PASS post path (chunk 2c): the worker's VIDEO_PARTS_SQL, verbatim, answers every registered cover, null stage columns for one no longer stored, nothing for another owner or no set
+PASS regression: inputs without registered parts build exactly what the reviewed builder builds (image, video, mixed, unresolved, API hold)
+PASS lifecycle: an open admission keeps its parent's stage but never its parts — part images are cleaned 24 h after reservation
+PASS deletion: removing the owner removes their sets and parts (rora ON DELETE CASCADE, classified in the deletion manifest)
+PASS API half on real SQL: storeScanParts reserves and finishes owned scan_part stages and registers them (as service_role); the slot path's expandScanParts and the builder then see the same parts
+PASS rollback: restores the reviewed builder exactly (live md5) and removes the registry; a PDF is held for a person again
+14/14 checks passed

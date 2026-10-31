@@ -533,3 +533,24 @@ MAIN UI TOUCHED:none by iMac;skill:rora-iphone;socialledgerdelta0.
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/client-parity-3eef61b3.md
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-3eef61b3/
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md
+
+
+## Phase 3 revision 3 — CS server-source review 42359007
+
+Changes-required on `42359007926f07ca86b299a140215aa0233d053f`, delta from
+1bc24f8a/#1405. Four groups:906 indirect PDF image inventory;908 snapshot
+recovery silently resolves after anchor deletion;906/912 matched-part digest
+does not invalidate prior clearance;912 terminal scan failure strands an
+independent text quarantine. The report gives exact source locations and
+local reproductions together.012 #1405 A/B corrections accepted;904/#238 and
+other earlier accepted facets carry.907/014 and G1 source/DB facets accepted.
+84 candidate SQL checks,26 worker checks,139 focused Vitest passes (5 missing
+PDFium environment failures),3 additional SQL reproductions,PDF inventory and
+PDFKit checks.349/349 bindings,13/13 request hashes,6/6 artifacts;prod audit0.
+No live/phone closure, exact-lock build or owner acceptance claimed. No source
+product edits, install, production write or migration deployment. Main:none;
+skills:none; social ledger delta0.
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-42359007.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-42359007/
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md

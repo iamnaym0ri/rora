@@ -2,6 +2,67 @@
 
 ## 1. RESUME HERE
 
+**Phase 3 r3, imac-review-server, execution `imac-mvw31j6g-z2ec9`.**
+Current review: **CHANGES-REQUIRED** on server-source
+`42359007926f07ca86b299a140215aa0233d053f` (`server/platform-sweep`, input #1496,
+causation `ad07b7e7-f092-4ef5-8d94-55488c407d62`), one delta from
+`1bc24f8a6314faf4b74c81ebaba1ac2b0a70f318` / prior review #1405.
+Read `server-review-42359007.md` and `evidence/server-review-42359007/README.md`.
+All context-only updates #1457–1496 were reconciled together. The one handoff
+for this execution carries this verdict; its board sequence is assigned after
+the containing docs commit. On retry, check the execution's handoff first and
+publish only an owed verdict; do not repeat the review or start another task.
+
+**Next server step:** fix all four groups in one coherent correction source.
+R1 / 906: unused PDF images with indirect Subtype are omitted from inventory.
+R2 / 908: failed snapshot + deleted anchor retries as resolved with no evidence.
+R3 / 912 + 906: matching a part records the whole-file digest, leaving that
+part's earlier clearance reusable by another owner.
+R4 / 912: scan exhaustion makes an independent text-policy quarantine failed
+and blocks the held-media clear/hold/refuse path. No release acceptance while
+these remain. No owner action is needed for source correction.
+
+**Accepted/carry:** #1405's remaining 012 A/B keyset correction is accepted;
+older 012 and 904/#238 facets carry. New 907/014 follow and call-token checks,
+call report metadata, G1 owner-held authority, migration guard/grant/rollback
+facets, successful preservation path and grooming classification are accepted
+as source/fixture/DB facets. They are not live or phone closure. New 025 prod
+audit is clean; final exact-lock author suite is 3671/3671, carried not rerun.
+Six input artifact hashes match. Combined bindings server42359007 + android
+`fc15e432ef3a4b256c247b278535d107ccebb3ff`:349/349; cumulative request13/13;
+activationAllowed=false; boundFilesFinal=false pending final client consumers.
+Migrations15–20 remain source-only for the owner's release grant.
+
+**Independent evidence:** 84 checks in seven candidate SQL proofs on local
+PostgreSQL18.4; three extended SQL proofs reproduce R2–R4; worker26/26;
+focused Vitest139 passed/5 failed due missing PDFium in the reused local cache.
+No exact-lock worker build or complete audio/PDF worker rerun claimed. PDF
+inventory reproduced independently and fixtures accepted/rendered by PDFKit.
+All local clusters stopped. No dependency install/build/phone/live action.
+No migration written or applied in production. No product file changed.
+All five inherited untracked entries preserved. Skills:none; Main UI:none;
+social-ledger delta0. Local extraction remains in
+`.b6-builds/platform-sweep-review-42359007/source` (not a consumable source).
+
+**Order/decisions:** wait for dispatched correction review or client parity.
+CS4 waits for NCMEC; CS6 items1/5 deferred after release2 by coordinator;
+Discord import post-seal. Calls encrypted in transit and not recorded; DMs
+server-readable. Do not widen scope or run a release/build on this review.
+
+**Native/phone carry, unchanged:** server review #1442 passed native source
+`2f5ea072a27f21cf2c1786af13b683bcd01112d2`; native product
+`fa7b653b6968f610844ac871e99c05343d09f435`. Installed shared client
+`3eef61b3212a2a24bbebf739abd1d13b20a643ce` with that native delta. Account28,
+all five durable rows, push state and Feed return are preserved by prior receipt;
+WDA/forwards stopped. 717 waits for reviewed receipt route live (last GET404);
+704/719 shared keyboard follow-up awaits android parity.031 native bridge and
+703 capability are reviewed, complete end-to-end/store proofs remain separate.
+911 capability-presence evidence carries; no call proof. See the historical
+resume below for exact preservation/artifact evidence. Do not reinstall/retest
+unchanged facets or disturb the old draft.
+
+### Prior native/phone resume — carried unchanged
+
 **Phase3 r3, imac-fix-continue, execution `imac-mvvsds5x-p1bs0.a1`.**
 START CHECK COMPLETE: no new actionable native or phone input. Publish one
 informational under the idle rule, with no satisfies field; do not continue the
