@@ -87,7 +87,7 @@ Source abbreviations: **P4** = `docs/part4-owner-decisions.md`, **P5** = `docs/p
 | t17 | Known-content match as a suspension ground | L1D |
 | t20 | Legal notices to the email address | CU 8 |
 | t21 | At least 30 days' notice in the app and by email; store significant-change notices | D8 §3; P4 §3, 16-4 |
-| t19 | Unchanged, word for word | `release.json` `liability_choice: true` |
+| t19 | Unchanged from r5 except one phrase: the non-US paragraph no longer lists "the EEA, United Kingdom and Switzerland" (applicable law already covers them). Against the SERVED terms (2026-03-12, no cap) the US liability limit is NEW, so the notice email and the /legal/upcoming summary state it | `release.json` `liability_choice: true` |
 | t5, t14, t15, t18 | Plain-language edits only | Task brief |
 
 ## `release.json` requirements: where the text meets them

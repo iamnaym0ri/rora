@@ -2,7 +2,7 @@
 
 > **Draft status.** Not published, not committed, not in the catalog. Base text: privacy `2026-09-13.r8` (the newest privacy entry in `shared/legal/catalog.json` at `origin/server/platform-sweep`). Existing section ids `p1`–`p14` are kept; new sections use `p15`–`p20` and sit where they read best, so the order of ids is not numeric. Sections are referred to by title, not number. This version supersedes the interim section "Safety checks on images and videos" (`#safety-checks-interim`) on the current policy. Owner principle (31 Oct): Rora is small, so this text promises only what is built and avoids implying processes Rora doesn't have.
 >
-> Version: assigned when the catalog entry is built. Effective date: 2 December 2026. Notice of these changes was given in the app, on the website and by email at least 30 days before the effective date.
+> Version: assigned when the catalog entry is built. Effective date: 2 December 2026. Notice of these changes was given on the website and by email at least 30 days before the effective date.
 
 ---
 
