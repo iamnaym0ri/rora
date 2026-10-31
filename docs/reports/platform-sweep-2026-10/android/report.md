@@ -446,3 +446,8 @@ C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-in-call-reporting.m
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/cs2-report/
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/legal-binding-request.json
+
+
+## Phase3 r3 CS6 pre-send contract boundary (31 Oct)
+
+Input304c88cc/#1477: no product change. New r3-cs6-presend-contract.md and cs6-presend-contract-request.json pin the server pre-content L1/L2 gap.87 browser assertions prove existing optimistic Main send/refusal/review states;37Node,3-filelint. Canonical912/PS3.26 remains in progress. Fixtures only; no recipient/live/phoneproof, no socialdelta. MAIN UI TOUCHED:none.13bindinghashes unchanged; finalCSrefresh only.
