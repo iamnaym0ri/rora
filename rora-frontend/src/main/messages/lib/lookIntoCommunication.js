@@ -46,6 +46,7 @@ export function normalizeChannelConversation(rows = []) {
     editedAt: row?.edited_at || null,
     depth: 0,
     nativeKind: "channel_message",
+    ...(row?._moderation && typeof row._moderation === "object" ? { _moderation: row._moderation } : {}),
   })).filter((row) => row.id);
 }
 

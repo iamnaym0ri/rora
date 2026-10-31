@@ -217,7 +217,7 @@ test('a waiting send can be woken early (a load showed it committed)', async () 
 test('CS6 owner projections keep successful sends ordinary and removals generic', async () => {
   const { readFile } = await import('node:fs/promises');
   const contract = JSON.parse(await readFile(new URL('../../tests/fixtures/platform-sweep-cs6-send-contract.json', import.meta.url)));
-  assert.equal(contract.version, 'cs6-send-2026-10-31.1');
+  assert.equal(contract.version, 'cs6-send-2026-10-31.3');
   for (const state of ['checking', 'awaitingReview', 'released']) {
     assert.equal(admissionLabel(contract.examples[state]), null);
   }

@@ -1,0 +1,37 @@
+✔ DM create accepts the exact independent server wire shape (5.1825ms)
+✔ DM create rejects a held receipt with wrong context, target, type or attachment (0.7438ms)
+✔ DM create filters other instances, threads, lanes and contradictory aliases (0.4647ms)
+✔ DM edit accepts the exact independent server wire shape (0.2348ms)
+✔ DM edit rejects a held receipt with wrong context, target, type or attachment (0.265ms)
+✔ DM edit filters other instances, threads, lanes and contradictory aliases (0.242ms)
+✔ Hub create accepts the exact independent server wire shape (0.2036ms)
+✔ Hub create rejects a held receipt with wrong context, target, type or attachment (0.224ms)
+✔ Hub create filters other instances, threads, lanes and contradictory aliases (0.2382ms)
+✔ Hub edit accepts the exact independent server wire shape (1.1111ms)
+✔ Hub edit rejects a held receipt with wrong context, target, type or attachment (0.2451ms)
+✔ Hub edit filters other instances, threads, lanes and contradictory aliases (0.1905ms)
+✔ direct reads accept both creation aliases, without conflating a missing instance (0.2847ms)
+✔ reply context, unsupported targets and ambiguous 202 cannot clear a draft (0.2597ms)
+✔ exact screening pairs survive native transport classification; ambiguity is not refusal (0.9422ms)
+✔ prepare saves durably before any request; the first send makes no status check (5.2057ms)
+✔ two submissions of one conversation are independent; a text is never "operation_pending" behind a media send (1.6823ms)
+✔ the C5 one-slot row of a conversation is listed for recovery (0.8427ms)
+✔ a typed refusal after the receipt check is final on a later attempt; without it a later 400 stays unknown (1.4092ms)
+✔ a prepared submission refused on its first POST is released (C6 integration); a refused check after a lost answer never is (3.2283ms)
+✔ a missing cancel route or operation retains the original uncertain submission (1.2774ms)
+✔ a status check that finds the operation cancelled releases it and hands back its words (1.4054ms)
+✔ Remove from this phone: cancelled, committed (never "recalled") and no answer (2.3793ms)
+✔ typed server answers map to honest decisions (1.0841ms)
+✔ per-conversation queues: a failing media send waits off the queue; texts here and elsewhere go on (10.9202ms)
+✔ a waiting send can be woken early (a load showed it committed) (4.1382ms)
+✔ CS6 owner projections keep successful sends ordinary and removals generic (5.1785ms)
+✔ the build declares the media-admission capability without breaking recipe declarations (0.6197ms)
+✔ Verse design images: pending states and an honest upload notice (2.7124ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 179.422

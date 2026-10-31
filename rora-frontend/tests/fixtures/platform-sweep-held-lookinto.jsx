@@ -9,6 +9,7 @@ import UserModerationProvider from '../../src/main/moderation/UserModerationProv
 import AppNoticeHost from '../../src/platform/AppNoticeHost.jsx';
 import { nativeSessionBoundary } from '../../src/platform/sessionBoundary.js';
 import { recoveryStore } from '../../src/platform/browserRecovery.js';
+import cs6Contract from './platform-sweep-cs6-send-contract.json';
 import '../../src/index.css';
 import '../../src/theme/theme.css';
 import '../../src/main/main.css';
@@ -22,6 +23,25 @@ const state = JSON.parse(sessionStorage.getItem('lookinto-server') || 'null') ||
   { id: messageId, messageId, threadId, senderSubaccountId: 9001, text: 'Existing DM', createdAt: '2026-10-30T12:00:00Z', attachments: [] },
 ], channels: [{ id: messageId, channel_id: 601, sender_subaccount_id: 9001, sender: { profiledata: { displayName: 'Fixture' } }, content: 'Existing channel message', created_at: '2026-10-30T12:00:00Z' }] };
 const persist = () => sessionStorage.setItem('lookinto-server', JSON.stringify(state));
+if (new URLSearchParams(location.search).has('cs6')) {
+  const examples = ['checking', 'awaitingReview', 'released', 'refused', 'refusedChildSafety', 'privateRefusal', 'peer', 'reply'];
+  const id = index => `33333333-3333-4333-8333-${String(index + 1).padStart(12, '0')}`;
+  state.rows = examples.map((kind, index) => ({ id: id(index), messageId: id(index), threadId,
+    senderSubaccountId: kind === 'peer' ? 9002 : 9001, senderDisplayName: 'Fixture peer', text: `[sweep-test] ${kind} text`,
+    createdAt: `2026-10-31T00:00:0${index}Z`,
+    attachments: kind === 'reply' ? [] : [{ name: `${kind}.png`, type: 'image/png',
+      url: `${location.origin}/tests/fixtures/${kind === 'checking' ? 'cs6-missing.png' : 'cs1-shape.svg'}` }],
+    ...(kind === 'reply' ? { replyToMessageId: id(3) } : {}),
+    ...(cs6Contract.examples[kind]?._moderation ? { _moderation: structuredClone(cs6Contract.examples[kind]._moderation) }
+      : kind === 'privateRefusal' ? { _moderation: { ...cs6Contract.examples.refusedChildSafety._moderation, removalReasonCode: 'PRIVATE_REASON_NEVER_RENDER', admission: { state: 'refused', reasonCode: 'PRIVATE_REASON_NEVER_RENDER' } } } : {}),
+  }));
+  state.channels = state.rows.map((row, index) => ({ id: row.id, channel_id: 601, sender_subaccount_id: row.senderSubaccountId,
+    sender: { profiledata: { displayName: 'Fixture peer' } }, content: row.text, created_at: row.createdAt, _moderation: row._moderation,
+    attachments: index === 0 ? [{ id: '55555555-5555-4555-8555-555555555555', name: 'checking.png', mimeType: 'image/png' }] : row.attachments }));
+  window.fixtureCs6 = { examples, ids: examples.map((_, index) => id(index)), contract: cs6Contract.version,
+    refuse: () => { state.rows[1]._moderation = structuredClone(cs6Contract.examples.refused._moderation); state.channels[1]._moderation = structuredClone(cs6Contract.examples.refused._moderation); },
+  };
+}
 window.fixtureState = state; window.fixtureCalls = []; window.fixtureMode = 'held';
 window.fixtureStore = recoveryStore;
 window.fixtureRevoked = [];
@@ -55,6 +75,7 @@ axios.defaults.adapter = async config => {
   const answer = (data, status = 200) => ({ status, data, config, headers: {} });
   const fail = (status, code, extra = {}) => Promise.reject(new axios.AxiosError('Fixture failure', 'ERR_BAD_RESPONSE', config, null, { status, data: { code, message: 'UNTRUSTED COPY', guidelinesPath: 'https://untrusted.invalid', ...extra }, config, headers: {} }));
   if (config.method === 'get') {
+    if (config.url.includes('/channel-hub/messages/') && config.url.endsWith('/access')) return fail(404, 'not_found');
     if (config.url === '/rora/main/held-text') {
       if (window.fixtureReadFailure) return fail(window.fixtureReadFailure, 'unavailable');
       const items = structuredClone(state.held.filter(row => row.surface === config.params.surface));
@@ -73,7 +94,7 @@ axios.defaults.adapter = async config => {
     if (config.url.includes('/attachment-access')) return answer({ attachments: [] });
     throw Error(`Unexpected fixture GET ${config.url}`);
   }
-  if (config.url.endsWith('/read')) return answer({ ok: true });
+  if (config.url.endsWith('/read') || config.url.endsWith('/usage/heartbeat')) return answer({ ok: true });
   if (config.url.includes('/look-into/operations/') && config.url.endsWith('/status')) {
     const operationId = config.url.split('/').at(-2);
     return answer(window.fixtureNativeCommitted ? { state: 'committed', operationId, resultId: messageId, createdAt: '2026-10-31T00:00:00Z', refreshThread: true }

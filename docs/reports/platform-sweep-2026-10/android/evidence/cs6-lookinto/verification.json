@@ -1,0 +1,70 @@
+{
+  "base": "fc15e432ef3a4b256c247b278535d107ccebb3ff",
+  "inputArtifactsVerified": 3,
+  "contractSource": "640a1a0f1940807e41cde636599340449eb86043",
+  "contractVersion": "cs6-send-2026-10-31.3",
+  "contractSha256": "f410cdff38199e97111e440674218b0d1306158e12cf8f3f603b312de998609c",
+  "moderationExamplesUnchanged": true,
+  "incorporatedServer": "1bc24f8a6314faf4b74c81ebaba1ac2b0a70f318",
+  "browser": {
+    "assertions": 148,
+    "widths": [
+      1280,
+      412
+    ],
+    "runtimeErrors": 0,
+    "externalRequests": 0,
+    "realApiRequests": 0,
+    "artifact": "browser.json"
+  },
+  "heldTextRegression": {
+    "assertions": 76,
+    "runtimeErrors": 0,
+    "externalRequests": 0,
+    "realApiRequests": 0,
+    "artifact": "held-regression.json",
+    "historicalNegativeControls": "Three carry from previous evidence; current-source only on existing4256 fixture."
+  },
+  "node": {
+    "passed": 29,
+    "failed": 0,
+    "artifact": "node.txt"
+  },
+  "lint": {
+    "files": 8,
+    "passed": true,
+    "artifact": "lint.txt"
+  },
+  "boundaries": {
+    "requiredBindingHashes": 13,
+    "bindingMismatches": [
+      "rora-frontend/src/blocks/features/settingsBlock.jsx",
+      "rora-frontend/src/main/moderation/ReportUserModal.jsx",
+      "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx",
+      "rora-frontend/src/pages/legal/CurrentPolicy.jsx",
+      "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx",
+      "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js",
+      "rora-frontend/src/main/moderation/reportSubmission.js"
+    ],
+    "boundFilesEdited": [],
+    "activationAllowed": false,
+    "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "build": false,
+    "install": false,
+    "phoneActions": 0,
+    "socialActions": 0,
+    "productionActions": 0,
+    "ownedBrowserAndViteStopped": true
+  },
+  "remaining": [
+    "Committed Look Into/Verse/Hub terminal failed retry/cleanup.",
+    "In-Verse phone/desktop DM/room, Switchboard, post author and CP notice inventory.",
+    "Grooming reason when its published contract arrives.",
+    "One final CS source incorporation/build/client-source, independent review, physical and live proofs."
+  ],
+  "automaticReview": {
+    "action": "Start separate baseline fixture Vite process on4241",
+    "result": "rejected: blocked by policy, no process created",
+    "safeFallback": "Current-source text-review regression on already-running4256; unchanged historical negative controls carried."
+  }
+}

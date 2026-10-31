@@ -245,6 +245,8 @@ export function toLookIntoMessage(row) {
     createdAt: safe.createdAt || safe.created_at || null,
     editedAt: safe.editedAt || safe.edited_at || null,
     pending: !!safe.pending,
+    // Preserve the server's owner projection on history, polling and receipts.
+    ...(safe._moderation && typeof safe._moderation === "object" ? { _moderation: safe._moderation } : {}),
   };
 }
 

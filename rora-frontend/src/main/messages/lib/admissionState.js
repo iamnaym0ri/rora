@@ -1,4 +1,4 @@
-// cs6-send-2026-10-31.1. These are owner projections, never delivery signals.
+// cs6-send-2026-10-31.3. These are owner projections, never delivery signals.
 export const MEDIA_REMOVED_MESSAGE = 'This message was removed.';
 export const ATTACHMENT_UNAVAILABLE_LABEL = 'Attachment unavailable';
 

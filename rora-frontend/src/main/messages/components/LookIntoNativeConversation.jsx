@@ -10,6 +10,8 @@ import ProtectedAvatar from "../../../components/media/ProtectedAvatar.jsx";
 import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
 import { useUserModeration } from "../../moderation/userModerationContext.js";
 import { REPORT_SUBJECT_TYPES } from "../../moderation/reportCatalog.js";
+import { senderMediaView } from '../lib/admissionState.js';
+import MediaRemoval from './MediaRemoval.jsx';
 
 function isGif(item) {
   return String(item?.type || "").toLowerCase() === "gif";
@@ -32,7 +34,7 @@ function NativeSurfaceHeader({ target }) {
   return <LookIntoWorkPreview target={target} />;
 }
 
-function ProtectedNativeImage({ messageId, item, attachmentAccess, onOpenImage }) {
+function ProtectedNativeImage({ messageId, item, attachmentAccess, onOpenImage, loadingOnError }) {
   const attachmentId = item?.attachmentId || item?.id;
   const preview = attachmentAccess?.previewState?.[attachmentId] || { status: "idle" };
   const accessReady = attachmentAccess?.ready === true;
@@ -54,12 +56,21 @@ function ProtectedNativeImage({ messageId, item, attachmentAccess, onOpenImage }
       <button
         type="button"
         className="main-chat-attachment-link is-image"
-        onClick={() => onOpenImage?.({ ...item, url: preview.objectUrl })}
+        onClick={() => onOpenImage?.({ ...item, url: preview.objectUrl, messageId, loadingOnError })}
       >
         <img src={preview.objectUrl} alt={item?.name || "attachment"} />
       </button>
     );
   }
+
+  // The owner-only G1 byte route can still answer 404 while an object is not
+  // ready. Keep its ordinary media frame; never turn this into a scan notice.
+  if (loadingOnError && preview.status !== "ready") return (
+    <button type="button" className="main-chat-attachment-link is-image" aria-label={item?.name || "attachment"}
+      disabled={preview.status === "loading"} onClick={() => loadPreview?.(messageId, attachmentId)}>
+      <span className="rora-media-inline" data-media-state="loading" style={{ display: 'block', width: 210, height: 128, maxWidth: '100%' }} />
+    </button>
+  );
 
   return (
     <button
@@ -74,7 +85,7 @@ function ProtectedNativeImage({ messageId, item, attachmentAccess, onOpenImage }
   );
 }
 
-function NativeMedia({ message, onOpenImage, attachmentAccess }) {
+function NativeMedia({ message, onOpenImage, attachmentAccess, loadingOnError }) {
   const media = messageMedia(message, "lookInto");
   if (!media.length) return null;
   return (
@@ -90,6 +101,7 @@ function NativeMedia({ message, onOpenImage, attachmentAccess }) {
               item={item}
               attachmentAccess={attachmentAccess}
               onOpenImage={onOpenImage}
+              loadingOnError={loadingOnError}
             />
           );
         }
@@ -99,16 +111,16 @@ function NativeMedia({ message, onOpenImage, attachmentAccess }) {
               key={key}
               type="button"
               className="main-chat-attachment-link is-image"
-              onClick={() => onOpenImage?.(item)}
+              onClick={() => onOpenImage?.({ ...item, messageId: message.messageId || message.id, loadingOnError })}
             >
-              <ProtectedImage src={item.url} alt={item?.name || "attachment"} referrerPolicy="no-referrer" />
+              <ProtectedImage key={`${item.url}:${loadingOnError}`} src={item.url} loadingOnError={loadingOnError} alt={item?.name || "attachment"} referrerPolicy="no-referrer" />
             </button>
           );
         }
         if (item?.url && (isVideoMime(item?.type) || isVideoUrl(item?.url))) {
           return (
             <div key={key} className="main-chat-attachment-video">
-              <ProtectedVideo src={item.url} controls playsInline preload="metadata" aria-label={item?.name || "video"} />
+              <ProtectedVideo key={`${item.url}:${loadingOnError}`} src={item.url} loadingOnError={loadingOnError} controls playsInline preload="metadata" aria-label={item?.name || "video"} />
             </div>
           );
         }
@@ -186,13 +198,14 @@ export default function LookIntoNativeConversation({
         ) : messages.map((message) => {
           const id = message.id || message.messageId;
           const mine = String(message.senderSubaccountId) === String(selfSubaccountId);
+          const mediaView = !discussion && mine ? senderMediaView(message) : { removed: false, loadingOnError: false };
           const name = mine ? "You" : (message.senderDisplayName || "Unknown");
           // senderPfp is the native Verse persona projection. A missing or
           // withheld picture must never fall back to the viewer's Main profile.
           const avatar = message.senderPfp;
-          const media = messageMedia(message, "lookInto");
+          const media = mediaView.removed ? [] : messageMedia(message, "lookInto");
           const hideBody = String(message.text || "").trim() === "[attachment]" && media.length > 0;
-          const canManage = mine && (!discussion || message.canManage === true);
+          const canManage = !mediaView.removed && mine && (!discussion || message.canManage === true);
           const canEdit = canManage && !message.pending && media.length === 0 && String(message.text || "").trim();
           const isEditing = String(editingMessageId || "") === String(id);
           const isDeleteConfirming = String(deleteConfirmMessageId || "") === String(id);
@@ -214,10 +227,10 @@ export default function LookIntoNativeConversation({
                 triggerIcon={isPhone ? "vertical" : undefined}
                 selected={String(selectedActionMessageId || "") === String(id)}
                 onSelectedChange={(next) => onSelectedActionMessageChange?.(next ? String(id) : null)}
-                canReply={target?.capabilities?.canReply !== false}
+                canReply={!mediaView.removed && target?.capabilities?.canReply !== false}
                 canEdit={Boolean(canEdit && !isEditing)}
                 canDelete={canManage && !message.pending}
-                messageText={hideBody ? "" : message.text}
+                messageText={hideBody || mediaView.removed ? "" : message.text}
                 attachments={media}
                 reportSubject={mine || message.pending ? null : {
                   subjectType: REPORT_SUBJECT_TYPES.VERSE_CHAT_MESSAGE,
@@ -245,14 +258,14 @@ export default function LookIntoNativeConversation({
                     <span className="main-chat-row-time">{formatMessageTime(message.createdAt)}</span>
                   </div>
                   {discussion && Number(message.depth || 0) > 0 ? <span className="main-native-reply-label">Reply</span> : null}
-                  {isEditing ? (
+                  {mediaView.removed ? <MediaRemoval guidelines={mediaView.guidelines} /> : isEditing ? (
                     <form className="main-chat-inline-edit" onSubmit={(event) => { event.preventDefault(); onSaveEdit?.(message); }}>
                       <textarea aria-label="Edit message" value={editDraft || ""} onChange={(event) => onEditDraftChange?.(event.target.value)} rows={2} maxLength={discussion ? 2000 : 5000} autoFocus />
                       <div className="main-chat-inline-edit-actions"><button type="submit" className="main-chat-inline-edit-save" disabled={isMutating || !String(editDraft || "").trim()}>{isMutating ? "Saving..." : "Save edit"}</button><button type="button" className="main-chat-inline-edit-cancel" onClick={onCancelEdit}>Cancel</button></div>
                     </form>
                   ) : (
                     <>
-                      <NativeMedia message={message} onOpenImage={onOpenImage} attachmentAccess={attachmentAccess} />
+                      <NativeMedia message={message} onOpenImage={onOpenImage} attachmentAccess={attachmentAccess} loadingOnError={mediaView.loadingOnError} />
                       {message.text && !hideBody ? (
                         <p className="main-chat-text">
                           {renderText ? renderText(message.text) : message.text}

@@ -685,6 +685,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     setImageViewer({
       url,
       messageId: item.messageId || null,
+      lookInto: item.lookInto === true,
       loadingOnError: item.loadingOnError === true,
       name: String(item?.name || "attachment").trim() || "attachment",
     });
@@ -704,6 +705,17 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [closeImageAttachmentViewer, imageViewer]);
+
+  useEffect(() => {
+    setImageViewer(old => {
+      if (!old?.lookInto || !old.messageId) return old;
+      const row = lookIntoMessages.find(message => String(message.id || message.messageId) === String(old.messageId));
+      if (activeMode !== 'lookInto' || !row) return null;
+      const view = String(row.senderSubaccountId) === String(lookIntoSelfSubaccountId) ? senderMediaView(row) : null;
+      if (view?.removed) return null;
+      return view && view.loadingOnError !== old.loadingOnError ? { ...old, loadingOnError: view.loadingOnError } : old;
+    });
+  }, [activeMode, lookIntoMessages, lookIntoSelfSubaccountId]);
 
   const closePhoneThread = useCallback(() => {
     const scroller = chatBodyRef.current;
@@ -2926,6 +2938,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     const messageId = message?.id || message?.messageId;
     if (!messageId) return;
     const mine = String(message.senderSubaccountId) === String(lookIntoSelfSubaccountId);
+    if (mine && senderMediaView(message).removed) return;
     const authorName = mine ? "You" : (message?.senderDisplayName || "Unknown");
     const authorHandle = message?.senderHandle ? `@${message.senderHandle}` : "";
     const media = messageMedia(message, "lookInto");
@@ -4570,12 +4583,16 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       preferredReplyTargetId: nextTargetId,
     });
   }, [findLookIntoRowForTarget, lookIntoThread?.threadId, lookIntoThread?.instanceKey, lookIntoThread?.verseKey, openLookIntoThread]);
-  const activeReplyContext = (
+  const savedReplyContext = (
     composerReply && (
       (activeMode === "main" && composerReply.mode === "main") ||
       (activeMode === "lookInto" && composerReply.mode === "lookInto")
     )
   ) ? composerReply : null;
+  const replyRemoved = activeMode === 'lookInto' && lookIntoMessages.some(message =>
+    String(message.id || message.messageId) === String(savedReplyContext?.messageId)
+    && String(message.senderSubaccountId) === String(lookIntoSelfSubaccountId) && senderMediaView(message).removed);
+  const activeReplyContext = replyRemoved ? { ...savedReplyContext, snippet: MEDIA_REMOVED_MESSAGE } : savedReplyContext;
   const showComposer = activeMode === "main" ? !!selectedThreadId : !!lookIntoThread?.threadId;
   const composerPlaceholder = activeMode === "lookInto" && activeLookIntoNative
     ? (lookIntoThread?.surfaceKind === LOOK_INTO_MEDIUM.CHANNEL
@@ -5132,7 +5149,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                       onSelectedActionMessageChange={setSelectedActionMessageId}
                       selfSubaccountId={lookIntoSelfSubaccountId}
                       onReply={startReplyToLookIntoMessage}
-                      onOpenImage={openImageAttachmentViewer}
+                      onOpenImage={item => openImageAttachmentViewer({ ...item, lookInto: true })}
                       attachmentAccess={lookIntoAttachmentAccess}
                       renderText={linkifyMessage}
                       editingMessageId={editingMessageId}
@@ -5484,10 +5501,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                         let previousMessage = null;
                         return lookIntoMessages.map((message) => {
                           const mine = String(message.senderSubaccountId) === String(lookIntoSelfSubaccountId);
-                          const media = messageMedia(message, "lookInto");
+                          const mediaView = mine ? senderMediaView(message) : { removed: false, loadingOnError: false };
+                          const media = mediaView.removed ? [] : messageMedia(message, "lookInto");
                           const hideBody = String(message.text || "").trim() === "[attachment]" && media.length > 0;
                           const messageId = message.id || message.messageId;
-                          const canEdit = mine && !message.pending && media.length === 0 && String(message.text || "").trim();
+                          const canEdit = !mediaView.removed && mine && !message.pending && media.length === 0 && String(message.text || "").trim();
                           const isEditing = String(editingMessageId || "") === String(messageId);
                           const isDeleteConfirming = String(deleteConfirmMessageId || "") === String(messageId);
                           const isMutating = String(mutatingMessageId || "") === String(messageId);
@@ -5498,7 +5516,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                           const replyName = replyTarget
                             ? (String(replyTarget.senderSubaccountId) === String(lookIntoSelfSubaccountId) ? "You" : (replyTarget.senderDisplayName || "Unknown"))
                             : "Message";
-                          const replySnippet = messageSnippet(replyTarget?.text, !!(replyTarget && messageMedia(replyTarget, "lookInto").length > 0));
+                          const replySnippet = replyTarget && String(replyTarget.senderSubaccountId) === String(lookIntoSelfSubaccountId) && senderMediaView(replyTarget).removed
+                            ? MEDIA_REMOVED_MESSAGE : messageSnippet(replyTarget?.text, !!(replyTarget && messageMedia(replyTarget, "lookInto").length > 0));
                           const displayName = mine ? "You" : (message.senderDisplayName || "Unknown");
                           const displayHandle = mine ? selfHandle : "";
                           const displayAvatar = message.senderPfp || (mine ? (user?.pfp || user?.profilePicture || user?.avatar || "") : "");
@@ -5525,10 +5544,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                 triggerIcon={isPhone ? "vertical" : undefined}
                                 selected={rowSelected}
                                 onSelectedChange={(next) => setSelectedActionMessageId(next ? String(messageId) : null)}
-                                canReply={!message.pending && !message.failed}
+                                canReply={!mediaView.removed && !message.pending && !message.failed}
                                 canEdit={Boolean(canEdit && !isEditing)}
-                                canDelete={mine && !message.pending && !message.failed}
-                                messageText={hideBody ? "" : message.text}
+                                canDelete={!mediaView.removed && mine && !message.pending && !message.failed}
+                                messageText={hideBody || mediaView.removed ? "" : message.text}
                                 attachments={media}
                                 reportSubject={mine || message.pending || message.failed ? null : {
                                   subjectType: REPORT_SUBJECT_TYPES.VERSE_DM_MESSAGE,
@@ -5575,7 +5594,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                     <span className="main-chat-row-time">{formatMessageTime(message.createdAt)}</span>
                                   </div>
                                   )}
-                                {replyId ? (
+                                {replyId && !mediaView.removed ? (
                                   <div className="main-chat-reply-preview">
                                     <div className="main-chat-reply-preview-line" />
                                     <div className="main-chat-reply-preview-copy">
@@ -5584,7 +5603,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                     </div>
                                   </div>
                                 ) : null}
-                                {isEditing ? (
+                                {mediaView.removed ? <MediaRemoval guidelines={mediaView.guidelines} /> : isEditing ? (
                                   <form className="main-chat-inline-edit" onSubmit={(event) => { event.preventDefault(); void saveLookIntoMessageEdit(message); }}>
                                     <textarea aria-label="Edit message" value={messageEditDraft} onChange={(event) => setMessageEditDraft(event.target.value)} rows={2} maxLength={5000} autoFocus />
                                     <div className="main-chat-inline-edit-actions"><button type="submit" className="main-chat-inline-edit-save" disabled={isMutating || !messageEditDraft.trim()}>{isMutating ? "Saving..." : "Save edit"}</button><button type="button" className="main-chat-inline-edit-cancel" onClick={cancelEditingMainMessage}>Cancel</button></div>
@@ -5597,15 +5616,15 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                       const key = `${message.id || message.messageId}-m-${idx}`;
                                       if (imageLike && item?.url) {
                                         return (
-                                          <button key={key} type="button" className="main-chat-attachment-link is-image" onClick={() => openImageAttachmentViewer(item)}>
-                                            <ProtectedImage src={item.url} alt={item?.name || "attachment"} referrerPolicy="no-referrer" />
+                                          <button key={key} type="button" className="main-chat-attachment-link is-image" onClick={() => openImageAttachmentViewer({ ...item, messageId, lookInto: true, loadingOnError: mediaView.loadingOnError })}>
+                                            <ProtectedImage key={`${item.url}:${mediaView.loadingOnError}`} src={item.url} loadingOnError={mediaView.loadingOnError} alt={item?.name || "attachment"} referrerPolicy="no-referrer" />
                                           </button>
                                         );
                                       }
                                       if (item?.url && (isVideoMime(item?.type) || isVideoUrl(item?.url))) {
                                         return (
                                           <div key={key} className="main-chat-attachment-video">
-                                            <ProtectedVideo src={item.url} controls playsInline preload="metadata" aria-label={item?.name || "video"} />
+                                            <ProtectedVideo key={`${item.url}:${mediaView.loadingOnError}`} src={item.url} loadingOnError={mediaView.loadingOnError} controls playsInline preload="metadata" aria-label={item?.name || "video"} />
                                           </div>
                                         );
                                       }

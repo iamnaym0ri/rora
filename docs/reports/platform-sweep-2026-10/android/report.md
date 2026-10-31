@@ -461,3 +461,8 @@ Owner #1483, base5a4006b9: Main sender subset implemented on source/fixtures; ca
 ## Phase3 r3 CS6 recovery checkpoint
 
 Input#1487/base26a377b6: bounded Main older-history revalidation and staged native-DM definite L1 generic removal implemented on source/fixtures. Canonical912/PS-3.26 remain in_progress.92browser,76Node,9-filelint pass; no runtime/external/realAPI, no phone/social/build/deploy. MAIN UI TOUCHED: approvedCS6 unresolved-retry copy and native removal display.13cumulativebindinghashes, nativeAttachmentActions updated, same7mismatches; finalCSrefreshonly. New G1 source164968b3/.2 observed; examples/wire unchanged, not merged/live. Remaining committedVerse/Hub/post sender consumers, groomingcontract then finalCSincorporation/reviews. Full report:r3-cs6-recovery.md; evidence/cs6-recovery/verification.json; context.md.
+
+
+## Phase3 r3 CS6 committed Look Into checkpoint
+
+Basefc15e432/#1491; containing commit is client-work. Look Into DM/channel normal/held/removal subset proposed fixed-unverified on source/fixtures; canonical912/PS-3.26 remain in_progress. Owner projection retained, ordinary held loading, generic/private removal distinction, viewer closes and reply previews stop quoting removed content without clearing newer drafts.148 new browser+76 focused held-text regression,29Node,8-filelint/diffcheck pass. Contractcs6-send.3 hashverified from640a1a0f; no server merge/live claim.13bindinghashes unchanged,342/349match. Main approvedCS6 Look Into display touched; phone/social/build/deploy none. Remaining terminalfailed recovery and in-Verse/Hub/post consumers block combined candidate. See r3-cs6-lookinto.md,evidence/cs6-lookinto/verification.json,context.md.
