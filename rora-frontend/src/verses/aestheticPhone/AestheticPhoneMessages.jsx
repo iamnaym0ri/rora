@@ -61,6 +61,7 @@ import MessageRow from "../../components/threadActions/MessageRow.jsx";
 import ProtectedImage from '../../components/media/ProtectedImage.jsx';
 import InfoLink from '../../pages/legal/InfoLink.jsx';
 import { senderMediaView, MEDIA_REMOVED_MESSAGE } from '../../main/messages/lib/admissionState.js';
+import useRoomFailureRemoval from '../../platform/useRoomFailureRemoval.jsx';
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import AestheticBottomSheet from "./AestheticBottomSheet.jsx";
 import useHeldText from "../../platform/useHeldText.js";
@@ -1168,6 +1169,9 @@ export function AestheticPhoneChatDetail({
 
   const dmFailure = useNativeDmFailureRecovery({ enabled: kind === 'dm', account: runtime?.userId,
     verseKey: verseType, verseId, threadId, self: runtime?.subaccountId, refresh: loadMessages });
+  const roomFailure = useRoomFailureRemoval({ enabled: kind === 'room' && !loading && !loadError,
+    account: runtime?.userId, self: runtime?.subaccountId, refresh: loadMessages,
+    target: { verseType, verseId: verseId == null ? null : Number(verseId), channelKey, room_id: Number.isFinite(roomId) ? roomId : undefined } });
 
   const retryMessages = useCallback(() => {
     return loadMessages({ showLoading: !hasLoadedMessagesRef.current });
@@ -1281,7 +1285,7 @@ export function AestheticPhoneChatDetail({
     const original = messagesById.get(String(lightbox.messageId));
     if (!original || String(original.senderSubAccId) !== selfSubAccId) return;
     const view = senderMediaView(original);
-    if (view.removed || kind === 'dm' && view.failed) setLightbox(null);
+    if (view.removed || view.failed) setLightbox(null);
     else if (view.loadingOnError !== lightbox.loadingOnError) setLightbox(previous => ({ ...previous, loadingOnError: view.loadingOnError }));
   }, [lightbox, messagesById, selfSubAccId, kind]);
 
@@ -1828,7 +1832,7 @@ export function AestheticPhoneChatDetail({
             {group.items.map((m) => {
               const isSelf = m.senderSubAccId && runtime?.subaccountId && String(m.senderSubAccId) === String(runtime.subaccountId);
               const mediaView = isSelf ? senderMediaView(m) : { removed: false, loadingOnError: false };
-              const mediaFailed = kind === 'dm' && mediaView.failed;
+              const mediaFailed = mediaView.failed;
               const mediaUnavailable = mediaView.removed || mediaFailed;
               const replyParent = m.replyToId ? messagesById.get(String(m.replyToId)) : null;
               const replyParentIsSelf =
@@ -1914,7 +1918,7 @@ export function AestheticPhoneChatDetail({
                     </div>
                     {mediaView.removed ? <p className="av-phone-chat-msg__text" role="status">
                       {MEDIA_REMOVED_MESSAGE}{mediaView.guidelines ? <> <InfoLink to="/community-guidelines">Community guidelines</InfoLink></> : null}
-                    </p> : mediaFailed ? dmFailure.controls(m) : <>
+                    </p> : mediaFailed ? (kind === 'dm' ? dmFailure.controls(m) : roomFailure(m)) : <>
                     {m.replyToId ? (
                       <button
                         type="button"

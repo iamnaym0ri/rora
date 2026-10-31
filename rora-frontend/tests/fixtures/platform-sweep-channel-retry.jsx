@@ -24,7 +24,7 @@ const file = new File([blob], 'shape.png', { type: 'image/png' });
 window.fixtureFile = { name: file.name, mimeType: file.type, base64: canvas.toDataURL().split(',')[1] };
 const nativeClick = HTMLInputElement.prototype.click;
 HTMLInputElement.prototype.click = function () { if (!this.dataset.channelScanRetryPicker) nativeClick.call(this); };
-let mode = '', current, calls = [], epoch = 0, releaseSend;
+let mode = '', current, calls = [], epoch = 0, releaseSend, held;
 const fresh = () => ({ id: id(1), sender_subaccount_id: 998, room_id: 88, channel_id: 77, content: '[sweep-test] original', created_at: '2026-10-31T10:00:00Z',
   reply_to_message_id: id(8), ...contract.examples.failed,
   attachments: [{ id: id(101), name: file.name, mediaClass: 'image', mimeType: file.type, sizeBytes: file.size, access: { available: true } }] });
@@ -33,7 +33,8 @@ axios.defaults.baseURL = location.origin;
 axios.defaults.adapter = async config => {
   const path = config.url, data = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
   calls.push({ method: config.method, path, data: data instanceof FormData ? { actionKey: data.get('actionKey'), ordinal: data.get('ordinal') } : data, params: config.params });
-  if (path.endsWith('/operation')) { if (mode === 'unknown') return fail(503, 'unavailable'); return fail(404, 'held_operation_not_found'); }
+  if (path.endsWith('/operation')) { if (mode === 'unknown') return fail(503, 'unavailable');
+    if (held) return { status: 200, data: { ok: true, item: held } }; return fail(404, 'held_operation_not_found'); }
   if (config.method === 'get' && path === '/verses/chat/messages') {
     if (mode === 'denied') return fail(403, 'forbidden');
     return { status: 200, data: { messages: current ? [current] : [], routing: { room_id: 88, channel_id: 77 }, hasMore: false, nextCursor: null } };
@@ -44,6 +45,12 @@ axios.defaults.adapter = async config => {
       attachment: { name: file.name, mimeType: file.type, sizeBytes: file.size, mediaClass: 'image' }, status: 'verified', expiresAt: '2026-11-01T00:00:00Z', replayed: false } };
   }
   if (path.endsWith('/send')) {
+    if (mode === 'held') {
+      held = { heldId: id(4), surface: 'verse_chat', kind: 'create', state: 'held', committed: null, text: data.body,
+        target: { type: 'verse_channel', id: '77' }, context: { verseId: '9999', roomId: '88', channelId: '77', replyToMessageId: id(8) },
+        operation: { scope: 'channel_hub:9999', id: data.actionKey }, createdAt: '2026-10-31T10:00:00Z' };
+      return { status: 202, data: { ...held, ok: true, held: true, code: 'content_held' } };
+    }
     if (mode === 'late') await new Promise(resolve => { releaseSend = resolve; });
     if (mode === 'sendLost') return fail(0, 'lost');
     return { status: 200, data: { version: 1, actionKey: data.actionKey, target, messageId: id(2), status: 'created', replayed: false, retryable: false, createdAt: '2026-10-31T10:10:00Z' } };
@@ -73,9 +80,10 @@ const root = createRoot(document.getElementById('root'));
 window.fixtureHubRetry = {
   calls: () => calls, rows: () => recoveryStore.entries(999, 'channel-media-retry:'),
   setMode: value => { mode = value; }, release: () => releaseSend?.(),
+  decide: () => { held = { ...held, state: 'released', committed: true }; },
   changeSource: state => { current._moderation = { admission: { state } }; },
   reset: (next = '', keep = false) => {
-    mode = next; current = fresh(); if (!keep) { localStorage.clear(); calls = []; } nativeSessionBoundary.reset(999);
+    mode = next; current = fresh(); if (!keep) { localStorage.clear(); calls = []; held = null; } nativeSessionBoundary.reset(999);
     window.fixtureEpoch = ++epoch; root.render(<App key={epoch} />);
   },
 };

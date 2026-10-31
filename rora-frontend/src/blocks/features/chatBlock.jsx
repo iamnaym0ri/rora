@@ -1,4 +1,5 @@
 import useNativeDmFailureRecovery from "../../platform/useNativeDmFailureRecovery.jsx";
+import useRoomFailureRemoval from '../../platform/useRoomFailureRemoval.jsx';
 import NativeFileInput from "../../platform/NativeFileInput.jsx";
 import { mergeChatWindow, chatPageCursor } from './channel-hub/runtime/chatHistoryWindow.js';
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
@@ -604,6 +605,10 @@ export default function ChatBlock({
 
   const dmFailure = useNativeDmFailureRecovery({ enabled: kind === 'dm' && !headless, account: runtime.userId,
     verseKey: verseType, verseId, threadId, self: selfSubAccId, refresh: loadMessages });
+  const roomFailure = useRoomFailureRemoval({ enabled: kind === 'room' && !headless && messageStatus === 'ready',
+    account: runtime.userId, self: selfSubAccId, refresh: loadMessages,
+    target: { verseType, verseId: verseId == null ? null : Number(verseId), channelKey,
+      room_id: Number.isFinite(roomId) ? roomId : undefined, channel_id: channelId ? Number(channelId) : undefined } });
 
   const heldMessages = useHeldText(runtime.userId, heldScope, !headless && messageStatus === "ready",
     loadMessages, 'messages', { query: { surface: heldScope?.surface }, read: verseHeldItems });
@@ -1416,7 +1421,7 @@ export default function ChatBlock({
           const isSelfMessage = selfSubAccId != null
             && String(m.senderSubAccId || "") === String(selfSubAccId);
           const mediaView = isSelfMessage ? senderMediaView(m) : { removed: false, loadingOnError: false };
-          const mediaFailed = kind === 'dm' && mediaView.failed;
+          const mediaFailed = mediaView.failed;
           const mediaUnavailable = mediaView.removed || mediaFailed;
           const replyParent = m.replyToId ? messagesById.get(String(m.replyToId)) : null;
           const replyParentRemoved = replyParent && String(replyParent.senderSubAccId) === String(selfSubAccId)
@@ -1521,7 +1526,7 @@ export default function ChatBlock({
 
               {mediaView.removed ? <p className="v-chat-text" role="status">
                 {MEDIA_REMOVED_MESSAGE}{mediaView.guidelines ? <> <InfoLink to="/community-guidelines">Community guidelines</InfoLink></> : null}
-              </p> : mediaFailed ? dmFailure.controls(m) : <>
+              </p> : mediaFailed ? (kind === 'dm' ? dmFailure.controls(m) : roomFailure(m)) : <>
               {m.replyToId ? (
                 <div className="v-chat-replyPreview">
                   <div className="v-chat-replyPreviewLine" />

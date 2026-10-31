@@ -39,7 +39,9 @@ axios.defaults.adapter = async config => {
     if (fresh && mode === 'retired') window.fixtureResetAccount();
     return answer({ messages: fresh && mode === 'missing' ? [] : rows, routing, hasMore: false, nextCursor: null });
   }
-  if (config.url.endsWith('/operation')) { log(); return fail(mode === 'unknown' ? 503 : 404, mode === 'unknown' ? 'unavailable' : 'held_operation_not_found'); }
+  if (config.url.endsWith('/operation')) { log();
+    if (state.recoveryHeld) return answer({ ok: true, item: state.recoveryHeld });
+    return fail(mode === 'unknown' ? 503 : 404, mode === 'unknown' ? 'unavailable' : 'held_operation_not_found'); }
   if (config.url.endsWith('/channel-hub/attachments/stage')) {
     log();
     if (mode === 'refused') return fail(400, 'file_too_large_to_check');
@@ -53,6 +55,12 @@ axios.defaults.adapter = async config => {
   }
   if (config.url.endsWith('/channel-hub/messages/send')) {
     log();
+    if (mode === 'held') {
+      state.recoveryHeld = { heldId: id(4), surface: 'verse_chat', kind: 'create', state: 'held', committed: null, text: body.body,
+        target: { type: 'verse_channel', id: '601' }, context: { verseId: '82', roomId: '501', channelId: '601', replyToMessageId: id(8) },
+        operation: { scope: 'channel_hub:82', id: body.actionKey }, createdAt: '2026-10-31T10:00:00Z' };
+      persist(); return answer({ ...state.recoveryHeld, ok: true, held: true, code: 'content_held' }, 202);
+    }
     const finish = () => {
       const replayed = Boolean(state.receipts[body.actionKey]);
       const receipt = state.receipts[body.actionKey] || { version: 1, actionKey: body.actionKey, target, messageId: id(2), status: 'created',

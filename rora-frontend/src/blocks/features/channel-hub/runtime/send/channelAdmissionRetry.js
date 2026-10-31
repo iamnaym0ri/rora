@@ -19,6 +19,8 @@ export function channelRetryKey(target, sourceId) {
   return channelRetryPrefix(target) + sourceId;
 }
 const query = target => ({ verseType: target.verseType, verseId: target.verseId, room_id: target.roomId, channel_id: target.channelId });
+export const channelReleasedWithoutReceipt = row => Boolean(row?.action && !row.receipt
+  && row.review?.state === 'released' && row.review.committed === true);
 
 // CH-HIST-1: use the server's opaque cursor, even on an empty filtered page.
 // An absent/denied row, routing mismatch or exhausted bound is UNKNOWN.
@@ -102,7 +104,15 @@ export async function recoverFailedChannel({ http, transport, store, account, ta
       }) });
     if (row.action && (row.stages.length !== row.files.length || !same(row.action, expectedAction()))) throw unknown();
     if (row.receipt && !row.action) throw unknown();
-    if (mode === 'remove') throw Error('A replacement is saved. Check its delivery before removing the earlier copy.');
+    if (mode === 'remove') {
+      if (!channelReleasedWithoutReceipt(row)) throw Error('A replacement is saved. Check its delivery before removing the earlier copy.');
+      // Release 2 fallback: explicit removal of the still-failed original only.
+      // Preserve the saved replacement; committed=true is not its receipt.
+      await readFailedChannel({ http, target, sourceId, self, current: active });
+      if (!active()) return false;
+      await deleteFailedChannel(http, target, sourceId);
+      return active();
+    }
     if (row.refusal || row.stopped) return false;
     if (!row.receipt) {
       if (!active()) return false;

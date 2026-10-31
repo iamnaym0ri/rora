@@ -1,0 +1,107 @@
+{
+  "base": "cfd1187b89657c12d0d24b5dc2cb495dd86126c6",
+  "execution": "android-mvw9kk2d-470o3",
+  "serverCarried": "60d18b34569083fc627427fb400fc525fd3326e5",
+  "inputHashes": {
+    "docs/reports/platform-sweep-2026-10/android/r3-cs6-lookinto-channel-retry.md": "1c2a11fad5c236272cf7d52dac3ac33a6bf6e1ff77155b639a6dc140233a1f17",
+    "docs/reports/platform-sweep-2026-10/android/evidence/cs6-lookinto-channel-retry/verification.json": "3a7747b9a026fbdfd2d01b90d1f48255a2c0457474f7e3e4cde5f5653823195f",
+    "docs/reports/platform-sweep-2026-10/android/context.md": "eaa71e9f8837f3225e8e16b2159cde655be9a88872bb42b5b12230db641ee546",
+    "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json": "3f3c250e1bb7d6d32f0cdededc1bf1cbf36437393919fe36c566d20feb332520",
+    "docs/reports/platform-sweep-2026-10/android/cs6-room-recovery-request.json": "63bec02d546406df9666dc6d0df32dfea877d5c7117167aabd8e62f4d949839d"
+  },
+  "browser": {
+    "hub-regression": {
+      "assertions": 55,
+      "runtimeErrors": 0,
+      "externalRequests": 0,
+      "realApiRequests": 0
+    },
+    "hub-release-browser": {
+      "assertions": 39,
+      "runtimeErrors": 0,
+      "externalRequests": 0,
+      "realApiRequests": 0
+    },
+    "lookinto-regression": {
+      "assertions": 102,
+      "runtimeErrors": 0,
+      "externalRequests": 0,
+      "realApiRequests": 0
+    },
+    "room-browser": {
+      "assertions": 80,
+      "runtimeErrors": 0,
+      "externalRequests": 0,
+      "realApiRequests": 0
+    },
+    "verse-regression": {
+      "assertions": 167,
+      "runtimeErrors": 0,
+      "externalRequests": 0,
+      "realApiRequests": 0
+    }
+  },
+  "newBrowserAssertions": 119,
+  "regressionAssertions": 324,
+  "node": {
+    "passed": 103,
+    "failed": 0,
+    "new": 32,
+    "command": "node --test src/platform/roomFailureRemoval.test.mjs src/blocks/features/channel-hub/runtime/send/__tests__/channelAdmissionRetry.test.mjs src/blocks/features/channel-hub/runtime/send/__tests__/hubHeldReview.test.mjs src/blocks/features/channel-hub/runtime/__tests__/cs6StageMedia.test.mjs"
+  },
+  "lint": {
+    "files": 8,
+    "errors": 0,
+    "warnings": 0
+  },
+  "ordinaryBuild": false,
+  "serveGate": {
+    "action": "android-build",
+    "execution": "android-mvw9kk2d-470o3",
+    "go": true,
+    "purpose": "loopback serve-only fixtures"
+  },
+  "ownedProcessesStopped": true,
+  "phoneActions": 0,
+  "socialActions": 0,
+  "bindings": {
+    "total": 349,
+    "matching": 348,
+    "mismatches": [
+      {
+        "file": "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+        "bound": "76faafc442f582d8e36c84f9fa2a6774799ec8ea14e07cae2f9c300b0a2582a1",
+        "required": "082cdc32eaad344f2ae85acde268f00338f973291b89eb50f0b7e247cdd76058"
+      }
+    ],
+    "newBoundEdits": [],
+    "boundFilesFinal": true
+  },
+  "activationAllowed": false,
+  "locks": {
+    "rora-frontend/package-lock.json": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "backend-logic/package-lock.json": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5"
+  },
+  "guards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "productHashes": {
+    "rora-frontend/src/platform/roomFailureRemoval.js": "ba46afb8b15da351527da3a6bbceb3d138b423a59953e64af749438317bef9b0",
+    "rora-frontend/src/platform/useRoomFailureRemoval.jsx": "0bab609abcd2ec34872ae7ca9a84c4d51a334665f820d83683995728644f6006",
+    "rora-frontend/src/blocks/features/chatBlock.jsx": "9964915cf1b2cc67bef29f1168716f27c4c57b94c0f9756b2398fbda99d2128b",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneMessages.jsx": "b9bfa58f0f36742519c221492989a40b53e085bff1972c4ab00b40a6c0b15689",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/channelAdmissionRetry.js": "f4d71d79de14a76d9695ee7eff9efad8708d76f1a81c1f4597f0f2749570a12c",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/useChannelFailureRecovery.jsx": "56e868f09681723d0cb395d2a6b4177c3c1adad84d0ab2659b92e00f984d36e5"
+  },
+  "deferred": [
+    "CS6-ROOM-RETRY",
+    "CS6-HUB-RELEASE-RECEIPT"
+  ],
+  "limitations": [
+    "Room removal requires current source in fresh100-message window; absent/filtered/older is unknown, no DELETE.",
+    "Released Hub replacement without canonical receipt remains saved; no resend or automatic deletion.",
+    "Final binding fold then ordinary build and independent review are pending. Both-phone physical/live proof pending."
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "base": "8d93c44fd9d19bb0fb27aaed64964f9e985f6284",
+  "base": "cfd1187b89657c12d0d24b5dc2cb495dd86126c6",
   "mergedServer": "60d18b34569083fc627427fb400fc525fd3326e5",
   "activationAllowed": false,
   "files": {
@@ -60,11 +60,11 @@
       "required": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4"
     }
   },
-  "instruction": "Cumulative only. No intermediate refresh. After all bound-file edits are complete, android publishes one FINAL contract-request with BOUND FILES FINAL: yes; server folds once before the guarded ordinary build and client-source.",
-  "candidate": "Client-work: Look Into channel terminal failure recovery complete on source/fixtures. Independent consumers complete; native room reliable send/status and Hub released text-hold canonical receipt await published server contract. No intermediate binding refresh.",
-  "reviewBase": "b5c927f4e56ee2451500688119f70fa7439c4abb",
-  "boundFilesFinal": false,
-  "status": "348/349 bindings match. Earlier AestheticPhonePostFocus remains pending; no new bound-file edit. Cumulative request14; no intermediate refresh. BOUND FILES FINAL: no.",
+  "instruction": "FINAL cumulative request. BOUND FILES FINAL: yes. Server folds the one outstanding source binding once, preserves activationAllowed=false and publishes the exact binding source. Android incorporates only that narrow correction, runs the guarded ordinary build on the exact lockfile, then publishes the full client-source delta from 3eef61b3. No new room/release-receipt contracts for release 2.",
+  "candidate": "All release-2 CS client consumers complete on source/fixtures, including native room Remove-only fallback and preservation of released Hub replacements without canonical receipts. No intermediate refresh or client review.",
+  "reviewBase": "3eef61b3212a2a24bbebf739abd1d13b20a643ce",
+  "boundFilesFinal": true,
+  "status": "348/349 bindings match. Sole prior AestheticPhonePostFocus mismatch; no new bound-file edit. Cumulative request 14. BOUND FILES FINAL: yes.",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",

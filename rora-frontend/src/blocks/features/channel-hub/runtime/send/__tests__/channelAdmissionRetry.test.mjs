@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { recoverFailedChannel, channelRetryKey } from '../channelAdmissionRetry.js';
+import { recoverFailedChannel, channelRetryKey, channelReleasedWithoutReceipt } from '../channelAdmissionRetry.js';
 import { createReliableSendTransport } from '../reliableSendTransport.js';
 import { createRecoveryStore } from '../../../../../../platform/recoveryStore.js';
 import { hubReviewScope, hubReviewOperation } from '../hubHeldReview.js';
@@ -66,6 +66,27 @@ function harness() {
 const sends = h => h.calls.filter(call => call.path.endsWith('/send'));
 const stages = h => h.calls.filter(call => call.path.endsWith('/stage'));
 const deletes = h => h.calls.filter(call => call.method === 'delete');
+
+test('released held replacement permits manual original removal only, retaining saved replacement', async () => {
+  const h = harness(); h.mode('held'); await h.run(); h.decide('released'); await h.run({ mode: 'check' });
+  const saved = structuredClone(h.saved()); assert.equal(channelReleasedWithoutReceipt(saved), true);
+  assert.equal(deletes(h).length, 0); assert.equal(await h.run({ mode: 'remove' }), true);
+  assert.deepEqual(h.saved(), saved); assert.equal(deletes(h).length, 1); assert.equal(sends(h).length, 1); assert.equal(stages(h).length, 1);
+  await h.run(); assert.equal(sends(h).length, 1); assert.equal(deletes(h).length, 1);
+});
+for (const state of ['held', 'refused']) test(`${state} replacement cannot remove original`, async () => {
+  const h = harness(); h.mode('held'); await h.run(); if (state !== 'held') h.decide(state); await h.run({ mode: 'check' });
+  await assert.rejects(h.run({ mode: 'remove' })); assert.equal(deletes(h).length, 0); assert.ok(h.saved());
+});
+for (const mode of ['denied', 'missing', 'routing', 'delete404', 'deleteLost', 'badDelete']) test(`released original removal ${mode} retains saved replacement`, async () => {
+  const h = harness(); h.mode('held'); await h.run(); h.decide('released'); await h.run({ mode: 'check' });
+  const saved = structuredClone(h.saved()); h.mode(mode); await assert.rejects(h.run({ mode: 'remove' }));
+  assert.deepEqual(h.saved(), saved); assert.equal(sends(h).length, 1); assert.equal(stages(h).length, 1);
+});
+test('a bare committed boolean cannot enable manual removal', () => {
+  assert.equal(channelReleasedWithoutReceipt({ action: {}, review: { committed: true } }), false);
+  assert.equal(channelReleasedWithoutReceipt({ action: {}, review: { state: 'released', committed: null } }), false);
+});
 
 test('replacement keeps original body/reply, saves before writes, exact UUID delete after receipt', async () => {
   const h = harness(); assert.equal(await h.run(), true);

@@ -6,7 +6,7 @@ import { attachmentAccept, checkAttachment } from '../../../../../main/messages/
 import { unusableFileMessage } from '../../../../../platform/mediaRefusal.js';
 import InfoLink from '../../../../../pages/legal/InfoLink.jsx';
 import { reliableSendTransport } from './browserReliableSendTransport.js';
-import { channelRetryPrefix, channelRetryKey, recoverFailedChannel } from './channelAdmissionRetry.js';
+import { channelRetryPrefix, channelRetryKey, recoverFailedChannel, channelReleasedWithoutReceipt } from './channelAdmissionRetry.js';
 import '../../../../../platform/nativeDmFailureRecovery.css';
 
 export default function useChannelFailureRecovery({ enabled, account, verseId, roomId, channelId, self, refresh }) {
@@ -59,8 +59,9 @@ export default function useChannelFailureRecovery({ enabled, account, verseId, r
     const row = actionable ? recoveryStore.get(account, channelRetryKey(target, id)) : null;
     return <div className="verse-dm-failure" data-channel-failed={id}>
       {message.safeText && <p>{message.safeText}</p>}<p role="status">Couldn't be sent</p>
-      {actionable && <div>{button(id, row?.receipt ? 'Finish removal' : row ? 'Check delivery' : 'Retry', row ? 'check' : 'retry')}
-        {!row && button(id, 'Remove', 'remove')}</div>}
+      {actionable && <div>{channelReleasedWithoutReceipt(row) ? button(id, 'Remove', 'remove') : <>
+        {button(id, row?.receipt ? 'Finish removal' : row ? 'Check delivery' : 'Retry', row ? 'check' : 'retry')}
+        {!row && button(id, 'Remove', 'remove')}</>}</div>}
     </div>;
   };
   const recoveryRows = enabled ? <>
@@ -69,11 +70,12 @@ export default function useChannelFailureRecovery({ enabled, account, verseId, r
       {!row.refusal && row.files?.map((file, index) => <p key={index}>{file.name}</p>)}
       {row.refusal ? <p>{row.refusal === 'invalid_media_bytes' ? "This upload couldn't be posted." : unusableFileMessage(row.refusal)}</p>
         : row.stopped === 'content_refused' ? <p>This message can't be sent. <InfoLink to="/community-guidelines">Community guidelines</InfoLink></p>
-          : row.review ? <p>This saved message needs a delivery check.</p> : <p>Your original submission is saved.</p>}
-      <div>{row.receipt ? button(row.sourceId, 'Finish removal', 'check') : <>
+          : channelReleasedWithoutReceipt(row) ? <p>Your submission is saved.</p>
+            : row.review ? <p>This saved message needs a delivery check.</p> : <p>Your original submission is saved.</p>}
+      {!channelReleasedWithoutReceipt(row) && <div>{row.receipt ? button(row.sourceId, 'Finish removal', 'check') : <>
         {button(row.sourceId, 'Check delivery', 'check')}
         {!row.refusal && !row.stopped && !row.review && button(row.sourceId, 'Retry saved message', 'retry')}
-      </>}</div>
+      </>}</div>}
     </section>)}
     {notice?.identity === identity && <p className="verse-dm-failure" role="status">{notice.text}</p>}
   </> : null;

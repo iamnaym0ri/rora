@@ -528,3 +528,13 @@ Channel Hub terminal-failure recovery implemented on source/fixtures; see r3-cs6
 ## Phase3 CS-6 Look Into channel recovery (31 Oct2026)
 
 PS-SAFE-API-912 LookInto channel subset fixed-unverified(source/fixture);PS-3.26in_progress. ActualMessages uses sharedHub nativeUUID/target/journal recovery; no wrongsurface actions, currentcomposer preserved, lateack/unknownstatus/lostsend/lostDELETE/reload protected.102newbrowser +148regression +93Node;5-filelint0/0. C6 protectedmedia prop-order assertions repaired (two stale onbase8d93c44f). MAIN UI TOUCHED:approvedCS6 LookInto channel failure controls/copy and failedmedia/action suppression. Phone/social0.348/349bindings,priorAestheticPhonePostFocus only;no newboundedit,BOUND FILES FINAL:no. Independentconsumers complete;two serverrequests CS6-ROOM-RETRY/CS6-HUB-RELEASE-RECEIPT still required before FINALbindingfold/build/client-source. Fullreport:C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-cs6-lookinto-channel-retry.md. Evidence:C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/cs6-lookinto-channel-retry/verification.json.
+
+
+## Phase3 r3: CS-6 release-2 fallback and final bindings
+
+Base cfd1187b (#1532), execution android-mvw9kk2d-470o3. PS-SAFE-API-912 room/Hub fallback fixed-unverified(source/fixture); PS-3.26 remains in_progress. Native rooms offer Remove only after fresh owned failed source validation; released Hub replacement remains saved, failed original manual Remove only. Both contract requests deferred afterrelease2 by coordinator.119new browser assertions +324regressions,103Node,8-filelint passed. Phone/social0. MAIN UI TOUCHED:approvedCS6 LookInto shared fallback. BOUND FILES FINAL:yes;ONE FINAL14-file request,sole priorAestheticPhonePostFocus mismatch. Serverfold then guardedordinarybuild/fullclient-source delta3eef61b3. Skills:Playwright. Detailed report and evidence:
+
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-cs6-room-fallback.md
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/cs6-room-fallback/verification.json
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/legal-binding-request.json
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md
