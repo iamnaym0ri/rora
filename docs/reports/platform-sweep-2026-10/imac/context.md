@@ -2,160 +2,113 @@
 
 ## 1. RESUME HERE
 
-**Phase 3, revision 3. Client parity checkpoint for execution
-`imac-mvvmng77-ifif9`: BLOCKED, owner prerequisites.** Exact client-source
-`3eef61b3212a2a24bbebf739abd1d13b20a643ce` (#1413), causation
-`d92ced49-a535-4e8e-99e9-c582d899b751`. Delta base is
-`7f1d6b11372b9754d3654a72270c2ae6a95df90b` (#1352). Documentation base
-`29ca951baf41ee5e0664c68a56ca7ae9942012e7`; native product remains
-`2d7e8fe071bdf5f6afd8c60d158a1d6030a81107`. Branch ios/platform-sweep.
-Read `client-parity-3eef61b3.md` and its evidence/verification.json. This context
-is at the same documentation commit as that report. No peer product merged.
+**Phase3 r3, imac-parity-client, execution `imac-mvvmng77-ifif9`, attempt a3.**
+Current outcome: signed Debug composition INSTALLED; physical parity BLOCKED
+on the owner's Apple age-range consent. Read
+`client-parity-3eef61b3-retry-a3.md` and
+`evidence/client-parity-3eef61b3/retry-a3/receipt.json` first.
 
-**Start-of-turn check:** build/source checkpoint is complete; one blocked
-handoff is owed at commit time. Check publication for this execution before
-posting a retry. Prior handoffs: #1405 changes-required on server1bc24f8a,
-#1403 native ios-work at2d7e8fe07, #1392 review on69f930c6. Last FULL server
-pass stays #1311/eeb1531515f5dc205f9dce9e617fa4d8968caf42. No client physical
-parity pass: #1352 was changes-required, and this checkpoint cannot replace it.
+Exact client-source `3eef61b3212a2a24bbebf739abd1d13b20a643ce` (#1413),
+causation `d92ced49-a535-4e8e-99e9-c582d899b751`. Client delta base
+`7f1d6b11372b9754d3654a72270c2ae6a95df90b` (#1352, changes-required).
+Native product/source remains `2d7e8fe071bdf5f6afd8c60d158a1d6030a81107`
+(#1403). Branch ios/platform-sweep. This turn's docs parent is
+`d43087157c890dd8cf64c5e07d3def7e78c4da2b`; current context is at the new
+report's containing docs commit. No peer product merged or edited.
 
-**Owner prerequisites, now evidenced:**
-1. The development profile for com.rorasocial.app lacks Declared Age Range AND
-   Sign in with Apple. Signed Debug build exited65 with those exact errors.
-   Owner must complete capability/provider setup (O-15 for SIWA) and make an
-   updated development profile available. Required entitlements were retained;
-   no provisioning update, App Store record creation or upload was attempted.
-2. Fresh passive devicectl lockState says passcodeRequired=true. No fresh
-   preservation, WDA start, tap, flow or install. Owner unlocks the iPhone and
-   leaves Rora Main Feed at a safe stopping point, then admin retry imac
-   imac-mvvmng77-ifif9. Never request the passcode in text. This is a REVIEW
-   task, so directive191 permits blocked (the prior native ios-work instead
-   asked the coordinator to hold the next physical turn).
+**Handoff state:** a1 blocked #1418 was published at d43087157. a2 failed with
+zero side effects. a3's ONE blocked handoff is owed at this checkpoint; inspect
+this execution's board messages on retry before posting. No client-parity pass
+exists. Last full server pass remains #1311/eeb1531515f5dc205f9dce9e617fa4d8968caf42.
+Latest server verdict #1405 changes-required on1bc24f8a remains separate.
 
-**Completed independent evidence:** 3 artifact hashes and5,251candidate blobs
-match;42nativefiles match before AND after Capacitor sync;349/349legalbindings,
-activationAllowed=false. Exact frontend lock2105a67b…31e resolved by fresh
-npm ci (288packages), Axios1.21.0/follow-redirects1.16.2/Capacitor8.5.2. Cached
-backend dependencies only for prebuild; no exact backend dependency claim.
-83/83focused Node fixtures pass. Ordinary build:mobile passes17isolation,
-18operations,9813freeze;69textassets/0private-plane findings;152ordinaryfiles.
-Cap sync6plugins succeeds. Guarded unsigned Debug compile passes Xcode26.3
-17C529/SDK26.2;identity1.0.0(1),family[1],notificationextension,3privacy manifests,
-152assets+2generatedCordova files checked. App executableSHA
-f63b1160f9abbe40c418d0400cdffce41c28f5a5c9166f2ed61e9e2b8dbea36b;
-Debug dylibSHA83ee32fecbd75726c84ba32e858c42555b3053c76a184e175fb85cb36819e8c1.
-Scratch: .b6-builds/platform-sweep-client-parity-3eef61b3/DerivedData/Build/
-Products/Debug-iphoneos/App.app. UNSIGNED, not installable as ordinary signed
-app, not release/archive/store proof. Only AppIntents metadata warnings.
+**Retry verification completed:** local/remote ios HEADd43087157 matched;
+fetched android branch (latera7e56ba1 not incorporated); all3input artifact
+hashes match. Started with5inheriteduntracked entries; retained all. Native42
+source files exact. Prior83fixtures/ordinarybuild/349bindings carry, not rerun.
 
-**Client scope:**57frontendpaths since7f,40under src. Source-inspected904
-parent links/controls/data/time limit and014/904Main/Verse settings refresh,
-inboxinvalidations/exportcleanup. Existingacceptedfacetscarry; physicalgaps
-remain. No new client defect established. Parentcontract.5, eight cumulative
-bindingsfulfilled, no new binding edits. Backend/admin/shared equals1bc24f8a;
-CS work not incorporated. No real minor/account mutation. Skillsrora-iphone;
-MAIN UI TOUCHED:none by iMac;ledgerdelta0;WDA/forwards/runner absent onexit.
-PS-3.11 staysin_progress;no canonical findingstate changed.
+**Signing and install now complete — do NOT repeat:** owner directive129
+states SIWA+DeclaredAgeRange enabled on AppID and authorizes development
+profile refresh. check_go ios-build/ios-install bothGO with state_verified.
+Signed Debug build with -allowProvisioningUpdates succeeded Xcode26.3
+17C529/SDK26.2. Profile and app contain both entitlements; codesign deep/strict
+passed. Family[1],1.0.0(1),preserved app.rorasocial.comWebViewhost,extension.
+App executable SHA0e3ba5412ffbc3ffd68f7f482c6ab97a3471ef648801f28d572cc1804c7cd65c;
+Debug dylib SHAe4b24d794294faa0c0d47905c42e836f7866e63e6f93340c1770a901af69f0eb.
+152ordinary assets+2bridge files. Installed exactly once at01:33:28Z31Oct.
+WKWebView HTML SHA7df4a62237f9450c1993ca5bb0ef57f7e82c67822a7ba44c443d26b1f67bd335;
+entry index-C-NAvdg4.js SHAe0c8b5b8e94ca15cb39a186043365cdecb0828e7467b9901e1de19ce975a9da5.
+Not combinedR, release, archive, distribution or store-validation evidence.
 
-**Server carry, not re-reviewed this turn:** #1405 on1bc24f8a accepted012 durable
-work/storedhashreads/migration06guard and904/#238keyset;R1/R2/R4 carry. Still
-open PS-SAFE-API-012 R3 group: reference reader skips verification afterone
-nonempty page/emptyprobe and canomitlivecopy/close removed;open-noticeoffset
-can skipstill-opennotice afterpreviousrowcloses. Detailed REPROs in
-server-review-1bc24f8a.md. #1410server-work92c79842 claims compositekeyset fixes
-on60111dd3CS1chunk;not independentlyreviewed andNOTinthisclient. Awaitseparate
-combinedCSserver-source. No canonical012closure/releaseapprovalinferred.
-Lastreviewproof:44candidatefixtures,4REPROs;D14takedown/19parentlinks plus2
-actualSQLfalse-closureREPROs;allclustersstopped. Migration06sha
- daa0e427622be4a50a4150163b7348714c4e270883d5d53b7c556f04948de8ee,
+**Only current owner prerequisite:** Apple native alert asks whether to
+Share Age Range or Don't Share, showing Adult. Neither choice selected. App
+behind it restored the owner's profile route. This is a real privacy-consent
+choice, outside mock/sandbox age-gate tests. Owner chooses on-device, leaves
+Main Feed at a safe stop, then `admin retry imac imac-mvvmng77-ifif9`.
+Do not ask for a passcode/age value in text. Signing and unlock stops are resolved.
+No physical delta taps or flow pass yet; WDA+forwards stopped. Details below.
+
+**Completed proof carried from a1:** 5,251candidate blobs;42native before/after
+sync;349/349bindings activationAllowed=false;frontendlock
+2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e installed
+fresh npmci288packages.83Nodefixtures;build:mobile17isolation/18operations/
+9813freeze,69textassets0privateplanefindings;Cap sync6plugins. Backend
+prebuild uses cached deps only. 57frontend delta paths,40src. Parentcontract.5;
+eight cumulative bindings fulfilled; no bound edits. Backend/admin/shared
+remain1bc24f8a, no CS work. a3 adds signing/install/preservation/OS consent only.
+
+**Server carry, not re-reviewed here:** #1405 on1bc24f8a accepts012durablework/
+storedhashreads/migration06guard and904/#238keyset;R1/R2/R4carry. PS-SAFE-API-012
+reference reader can omit live copies/close removed after nonempty/emptyprobe;
+open-noticeoffset can skip still-opennotice after preceding row closes.
+`server-review-1bc24f8a.md` holds4REPROs/44candidatefixtures/D14takedown19parent
+checks plus2actualSQLfalseclosureREPROs;clustersstopped. #1410server-work92c79842
+claims compositekeyset fixes on60111dd3CS1;unreviewed,NOTinclient. Await separate
+CSsource. Migration06sha daa0e427622be4a50a4150163b7348714c4e270883d5d53b7c556f04948de8ee;
 rollback3adaea7980839804dbe0281af3d228257088d1736ecd8a8b2379f79138f56c2d.
-Sensitive/liveunapplied;grant/catalog/RLS/grants/D-066remainownerreleasework.
+Sensitive/liveunapplied;grant/catalog/RLS/grants/D-066remainreleasework.
 
-**Native carry from #1403 / 2d7e8fe07:031 native subset +910 supporting subset.** Added
-`RoraAgeSignalsPlugin.swift`, `RoraAgeSignalPolicy.swift`, declared-age-range
-entitlement/capability, one SceneDelegate registration and Swift fixtures.
-Trusted bundled origin and foreground/modal/overlap gates; requests16/18 on
-SDK26; returns `{signal}` to existing Android-owned shared adapter. Nullable
-bounds/provenance retained only for shared results. Declined/unavailable/error
-carry no age; consent unknown. No birthday/AppleID/logging/cache/network here.
-Age-feature regional eligibility is NOT used as request availability. SDK26.2
-has notAvailable/invalidRequest errors; future errors yield generic error with
-no age. No26.4API. Shared-client generation/enforcement remain unchanged.
-Native source fixed-unverified; canonical031/910 are not closed.
+**Native carry:**2d7e8fe07 addsRoraAgeSignalsPlugin/Policy.swift, entitlement,
+SceneDelegateregistration. Trustedorigin+foreground/modal/overlapgates, requests
+16/18 onSDK26;{signal} toexisting sharedadapter; noDOB/AppleID/cache/log/network.
+Nullablebounds/provenance retainedonlyfor sharedresponses;declined/unavailable/
+error carrynoage,consentunknown. Regionaleligibility is not requestavailability.
+No26.4API.64Swift+14normalizerfixtures and unsignedReleasearchivecarry; a3 now
+proves signing+nativeconsentpresentation only.031/910response/enforcement open.
+Agecontract2026-10-29.2 SHA d30b8188a0e6313b0a70d61439cddd83b74a382c72b19f4047ff7a0838700341.
+911installedWKWebView/Safari featureprobe remainsUNKNOWN; prepared
+`evidence/native-r3-age/encoded-transform-probe.js`,notrun.No calls/media.
 
-**Native proof carried, not rerun:**I64Swiftchecks +14/14 exact Android normalizer interop;
-plutil project/entitlements pass. Guarded unsigned Release archive succeeded
-Xcode26.3(17C529)/SDK26.2, executable SHA
-4692713e1c1b69356f8724c6de1ec98a27df85672f7b4002754121184ae5cc85.
-42native snapshot files exact;152ordinary ccee4b3f assets and3privacy manifests
-unchanged;family[1],minimumOS15,DeclaredAgeRange weak linked. Archive is
-`.b6-builds/platform-sweep-native-r3-age/Rora-native-r3-age.xcarchive`;
-not signed/installed/store-validated. Only AppIntents metadata warnings.
-No D/P2/live proof. Evidence `evidence/native-r3-age/` includes input/source
-hashes, archive receipt, synthetic signals, copied exact peer normalizer and
-re-runnable interop harness. No dependency install. Binding refresh set EMPTY;
-activationAllowed=false and3Vercel guardsfalse. No Main change.
-
-**911 and phone stop:**installedRoraWKWebView/Safari feature detection remains
-UNKNOWN. Prepared `encoded-transform-probe.js`, not executed. CachedLiveKit
-2.17.2 checks RTCRtpScriptTransform OR sender.createEncodedStreams; no call or
-media attempted, no encryption setting enabled. iPhone LOCKED: Xcode refused
-WDA startup. No freshpreservation/tap/WI/flow/install. Stopped only this task's
-startup processes, then `iphone stop`; runner/WDA/8100/9100 allabsent. Skills:
-rora-iphone. Ledgerdelta0.704/717 physical follow-up remains open.
-That native task used ios-work under directive191. The current parity review uses blocked/adminretry, as described above.
-
-**Native contract carry:**age-signal-2026-10-29.2 SHA
- d30b8188a0e6313b0a70d61439cddd83b74a382c72b19f4047ff7a0838700341 unchanged
-sinceeeb15315;Androidbe9a22cealreadyregistersRoraAgeSignals/read. No contract
-change/native merge inthisreview. Currentparentcontract.5 has #238documented
-withoutwireversionchange;349combinedbindingsmatchsameAndroidtree.
-
-**Owner decisions to retain:**904 optionA teen invites adult parent,bothconfirm,
-eitherends;parent may loosen defaults inside legalrails;restoreonend;noidentity
-vendor. Age/country testingmock/sandboxonly,neverrealminors.703SIWAafterO15;
-O16disposable deletion onlyowner'sisolatedemulator/browser,never28/30. Toolchain
-Xcode26.3/SDK26.2 onSequoia15.7.9;no26.4. Firstrelease no significant-change
-notice;laternotices newer toolchain/cloud/Tahoe per release-age-checklist.md.
-Ownercreatesstore recordsRound3;nevercreate/upload. Part5addendumnowinforce:
-calls encrypted in transit and not recorded; no extra encryption guarantee
-for calls/DMs, no recording/transcription/compositing/moderation of callmedia;
-DMsserverreadable. Work906-912 onlyasdispatched. Release installs require the owner grant; development parity follows the task and fresh gates.
-
-**Release1 complete:**ios-installed#1247/docs86fcb07a boundR662e3cf2;
-server#1254/d87aef96 verified. Never repeat upload/remove/install. PS-3.12 and
-PS-U.04 remainverified. Release2/store/seal andowneracceptance remainopen.
+**Owner decisions:**904optionA mutualconsentteen/adultparent, eitherends;
+legalrails remain;restorationonend;noidentityvendor. Age/countrymock/sandboxonly,
+no realminors. O15capabilityavailable but providerlogin/revocation proof pending;
+O16disposabledeletion offphones only,never28/30. Xcode26.3/SDK26.2 onSequoia;
+no26.4;firstrelease no significant-change notice,laternewertoolchain/cloud/Tahoe
+per release-age-checklist.md. Ownercreatesstore recordsRound3;nevercreate/upload.
+Calls encrypted in transit and not recorded;DMsserverreadable. No callmedia
+recording/transcription/compositing/moderation.906-912onlyasdispatched.
+Release1ios-installed#1247/docs86fcb07a boundR662e3cf2;server#1254/d87aef96verified.
+Neverrepeat upload/delete. PS-3.12/PS-U.04verified. Release2/seal/owneracceptanceopen.
 
 ## 2. Next step
 
-Publish this execution's ONE blocked client-parity checkpoint on3eef61b3, then
-stop. Owner: enable Declared Age Range/SIWA capability and update development
-profile; unlock iPhone, safe Rora Feed; admin retry imac imac-mvvmng77-ifif9.
-On retry, verify those prerequisites rather than rerunning completed fixtures.
-Take fresh account28/session/drafts/failed/pending/build preservation. Obtain
-fresh ios-build/ios-install GO before an ordinary signed in-place composition.
-Do not remove capabilities or use the unsigned app to bypass signing.
+Finish this attempt with one blocked client-parity handoff bound3eef61b3.
+Owner resolves Apple's consent prompt on-device, leaves Feed, then adminretry.
+Onretry: inspect board+device+thisreceipt; do not rebuild/reinstall unchanged
+composition. Fresh account28/session/drafts/failed/pending preservation first.
+Continue ONLY missing physical delta:904parentlinks/controls/data/export/time
+limit/safetyexits;014/904settings;safeareas/keyboard/edgeBack/VoiceOver/largest
+standardtext. Mock/sandboxminorcasesonly. Earlier704Close/717draft/status and
+physical gaps inclient-parity-7f1d6b11.mdcarry. No directstorageerase/resend.
+031/910native responses,903quiet-hours,703provider/O16 remainopen.
 
-Physical delta:904 parent links, controls, data/export, time-limit/safety exits;
-014/904Main/Verse restrictions; safeareas/keyboard/edgeBack/VoiceOver/largest
-standardtext. Mock/sandboxminorcasesonly,neverrealminoraccounts. Earlier704
-accountdeletionClose and717localdraft/status follow-up remain; no directstorage
-erase/resend. OtherRound2physicalgaps inclient-parity-7f1d6b11.mdcarry. Signed
-providerresponses031/910,903quiet-hoursphysicalproof,703O15/O16remainopen.
-
-Separate dispatched native follow-up:911feature-onlyprobe oninstalledRora
-WKWebView andcurrentSafari;nocalls/media. Probe prepared in native-r3-age
-evidence,notexecuted. CS client changesonlyafterpublishedcontracts;do notstart
-new scope fromcontext-onlypeerupdates. Separate server-review task will review
-CS source plus#1405corrections asdeltafrom1bc24f8a,carryingacceptedfacets.
-
-Release2stillneedsreviewedcombinedsources,portalbuild,ownergrantedmigrations/
-liveverification,finalversionfloors/storeURLs/bothphones.025dependencyroundis
-nowserverordinaryfixworkperPart5;036O4restore,origin/env/legal/providerfacts,
-GitHubCIcredential,prod-pinstepremainserver/owner. No productiondeploy/envchange/
-migrationapplythroughthisreview. No archivevalidationuntilownerstore record;
-nevercreate/upload. Releaseinstallsrequireownergrant;thisdevelopmentparityuses
-itscurrenttask/phonetermsandfreshgatesonceownerprerequisitesaremet.
+Separate dispatch:911feature-onlyprobe;CSclientsafterpublishedcontracts;
+CSserver-source review asdeltafrom1bc24f8a,carrypeeracceptedfacets. Release2
+still needs reviewedcombinedsources,portalbuild,grantedmigrations/livechecks,
+finalversions/storeURLs/bothphones.025ordinaryserverdependencyfix;036O4restore,
+origin/env/legal/providerfacts,CIcredential,prod-pinstepremainserver/owner.
+No deploy/env/SQL/storeactivation throughthisreview. Nativebuild lives under
+.b6-builds/platform-sweep-client-parity-3eef61b3/DerivedData/Build/Products/Debug-iphoneos/App.app.
 
 ## 3. Open items and register IDs
 
@@ -182,16 +135,22 @@ PS-3.12/PS-U.04 verified by server#1254. No store/seal completion inferred.031 n
 
 ## 4. Phone, preservation, build and ledger
 
-**Current parity checkpoint repeats the passive lock read: passcodeRequired=true. No fresh preservation, UI access, WDA start or install. WDA/forwards/runner are absent. Prior r3 native task #1403 also found the phone locked.** Last physical receipt release1-iphone-receipt.md:
-ordinary app1.0.0(1),152/152ccee4b3f assets;ZIP
-527312c1dc6c12033105447bff10a59efa8f9d326b2a382cd175ae2f4f172c8a.
-R662e3cf2 client/native equal; no new install. Current unsigned composition is recorded above. Account28/persona1.
-Last fresh preservation29Oct23:58:49Z→30Oct00:05:08Z: original five recovery
-rows exact,2drafts/3oldfailed/0mutations;working/durable journal
-`a29f619e919663ba6da52fccd528d20407bd87722d1845cc7911efed90f3210b`.
-Push installation hint(v,id) refreshed through ordinary app reload;other push
-hashes including owner unchanged. Returned Feed/BODY/0dialogs;WDA/forwards
-stopped,lockfree. Future flow/install needs a new preservation read.
+**Current installed development composition:** client
+`3eef61b3212a2a24bbebf739abd1d13b20a643ce` + native
+`2d7e8fe071bdf5f6afd8c60d158a1d6030a81107`, signed Debug1.0.0(1),
+installed once in place 2026-10-31T01:33:28Z. Entry index-C-NAvdg4.js;
+HTML and entry hashes match the signed build (retry-a3/installed-entry-hashes.json).
+Full ordinary bundle152files matches signed app plus2generatedCordova files.
+Native42trackedfiles exact. No release/store assertion.
+Account28/session200 preserved. Before/after/final all5recoveryrows identical;
+2drafts/3failed/0mutations; working and durable journal hash
+`a29f619e919663ba6da52fccd528d20407bd87722d1845cc7911efed90f3210b`;
+all4pushhashes unchanged. Latest evidence in client-parity-3eef61b3/retry-a3.
+Phone is left at Apple's age consent (Adult displayed), neither choice selected,
+profile route behind it. No native tap/swipe/setting change. Do not choose the
+owner's privacy consent. Owner answers on-device and leaves Feed before retry.
+WDA/runner/8100/9100 stopped. No reinstall needed for this unchanged candidate.
+Historical release1 below used ccee4b3f/ZIP527312c1 and remains valid for that release.
 
 One benign AestheticVerse1/Only me post3488 published30Oct00:00:34.399Z,
 image rendered,admission released. Media object8b2ec316-9d51-4ba5-bf81-571552876a5f.

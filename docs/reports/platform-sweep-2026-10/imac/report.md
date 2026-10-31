@@ -1,5 +1,17 @@
 # PLATFORM-SWEEP — iMac report
 
+**Current client-parity checkpoint (r3, attempt a3): signed and installed;
+blocked on Apple's native age-range consent.**
+[client-parity-3eef61b3-retry-a3.md](client-parity-3eef61b3-retry-a3.md)
+records exact client3eef61b3/native2d7e8fe07, the authorized development-profile
+refresh, successful in-place installation, matching installed entry hashes and
+unchanged account28/session/all5recoveryrows. Neither consent option selected;
+owner resolves the prompt before native-input delta checks can continue.
+WDA/forwards stopped. No client-parity pass, canonical closure or release claim.
+This supersedes the old signing/unlock stops and the historical client status below.
+Latest separate server verdict is #1405 on1bc24f8a; its012blockers carry.
+
+
 **Current server review: changes-required on cd266dfe (#1385).**
 [server-review-cd266dfe.md](server-review-cd266dfe.md) carries accepted earlier
 facets and accepts the original R1-R4 correction schedules. Remaining:
