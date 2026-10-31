@@ -15,9 +15,11 @@
  * pending_target below). A refusal leaves it `removed`.
  *
  * Class policy follows the contract: images (and animated images) are
- * screened automatically; PDF and text Resources have no automated check at
- * launch and wait for a person (`unsupported_media_class`). Nothing here
- * screens or releases.
+ * screened automatically; text Resources have no automated check and wait for
+ * a person (`unsupported_media_class`). A PDF Resource is screened on its
+ * scanned pages and images when they were registered at staging (CS-1,
+ * expandScanParts); otherwise it waits for a person too. Nothing here screens
+ * or releases.
  */
 
 import crypto from "node:crypto";
@@ -26,6 +28,7 @@ import { releasableSlotAdmission } from "../services/verseSlotMediaAdmission.js"
 import {
   admissionMode,
   buildMediaAdmission,
+  expandScanParts,
   initialOwnerAdmissionView,
   logAdmission,
   ownerAdmissionView,
@@ -91,10 +94,13 @@ export function resourceAdmissionObject(file, storage) {
 /** Admit a just-created pending Resource. Returns the owner's view. */
 export async function admitResourceMedia({ resourceId, ownerUserId, file, storage, mode = admissionMode(), db = supabase }) {
   const object = resourceAdmissionObject(file, storage);
-  const admission = releasableSlotAdmission(buildMediaAdmission({ objects: [object], mode }));
-  // The shared builder keeps {objectId, sha256, mime, class, bytes}; a Resource
-  // has no object id, so its storage location rides along for the worker.
-  admission.objects = admission.objects.map((entry) => ({ ...entry, bucket: object.bucket, objectKey: object.objectKey }));
+  // CS-1 (PS-SAFE-API-906): a PDF Resource whose L1-cleared pages and images were registered at staging
+  // is screened by L2 on those parts instead of waiting for a person (any failure: it waits, as before).
+  const objects = await expandScanParts([object], ownerUserId, { db });
+  const admission = releasableSlotAdmission(buildMediaAdmission({ objects, mode }));
+  // A Resource has no object id, so its storage location rides along for the worker. Parts keep their
+  // own location (partBucket/partKey) and are never given the Resource's objectKey.
+  admission.objects = admission.objects.map((entry) => (entry.partOf != null ? entry : { ...entry, bucket: object.bucket, objectKey: object.objectKey }));
   const row = await admitSlotMedia({
     subjectType: RESOURCE_SUBJECT,
     subjectId: String(resourceId),

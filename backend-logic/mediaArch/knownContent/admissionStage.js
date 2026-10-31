@@ -179,7 +179,11 @@ export function createKnownContentStage({
         "Known-content check failed; upload held");
       throw knownContentHeld();
     }
-    return { scanned: true, providers: registry.enabled.map((m) => m.id), parts: items.filter((i) => i.part).length, latencyMs };
+    // CS-1 chunk 2b (PS-SAFE-API-906): the cleared part images go back to the caller, which stores them as
+    // transient scan inputs for pipeline L2 (scanPartStore.js). Only cleared parts are ever returned.
+    const scanParts = items.filter((i) => i.part).map((i) => Object.freeze({ bytes: i.bytes, mime: i.mime, kind: i.part.kind, index: i.part.index }));
+    return { scanned: true, providers: registry.enabled.map((m) => m.id), parts: scanParts.length, latencyMs,
+      ...(scanParts.length ? { scanParts: Object.freeze(scanParts) } : {}) };
   }
 
   function healthSnapshot() {

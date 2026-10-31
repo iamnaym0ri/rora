@@ -266,3 +266,52 @@ The parent-link contract (`contracts/parent-link-contract.json`, sha256 `f9b8f6f
    - posts: decide whether video covers on posts go through the publication gate's job items.
 2. **The end-to-end fixture:** a benign generated PDF clears L1, its parts reach L2 (mocked Vision), the PDF releases; a positive mocked part refuses it.
 3. **Then:** the Discord connector avatar import through admission (coordinator decision: option b), and the verdict cache (CS-6 item 3).
+
+## 4. CS-1 chunk 2b (PS-SAFE-API-906, P0; pipeline L2 / D2-L1): the API half, so the nudity check now sees part images
+
+With chunk 2a (§3), a PDF uploaded to a Verse resource or a Channel Hub chat is now screened by L2 on its pages and images, and released or refused automatically, instead of waiting for a person. A video in a DM, Look Into or Verse chat gets its cover pictures screened as well as its frames. **Not yet covered: video covers on posts** (§4.4).
+
+### 4.1 What changed (source)
+
+- **`mediaArch/knownContent/admissionStage.js`:** a cleared upload's answer carries `scanParts`, the part images L1 just cleared (bytes, `image/jpeg`, kind, index). A match or a hold still throws, so only cleared parts ever leave the stage.
+- **`mediaArch/knownContent/parts/scanPartStore.js` (new), `storeScanParts`:**
+  - each part becomes an upload stage of the uploader through the existing `reserve_media_upload_v1` / storage upload / `finish_media_upload_v1`: authority `owned`, audience `owner`, `intended_use 'scan_part:<parent sha256>'`, `image/jpeg`, in the parent's private bucket, key `scan-parts/<owner>/<parent sha prefix>/<n>-<digest prefix>.jpg`;
+  - then `register_media_scan_parts_v1`;
+  - the request key comes from the parent and the part's own digest, so a retry reuses the same stages; registering again replaces the set;
+  - a lost upload response is accepted only when the stored object holds exactly these bytes;
+  - **it never throws.** Any failure leaves no set, so the file waits for a person, as before chunk 2. The log line carries the class, the count and a code, never a bucket, key, digest or byte.
+- **Callers:**
+  - `shared/stagedMediaUpload.js` runs it after the parent stage is stored. That covers posts, Main DMs, Look Into and Verse resources;
+  - `verseArch/channelHub/attachments/attachmentService.js` runs it after the stored bytes are verified, against the Channel Hub stage, with the database's class from the MIME type (`pdf`, not Channel Hub's `document`); an injected store that throws is ignored;
+  - images store nothing.
+- **Slot admissions** (`shared/mediaAdmission.js`): `expandScanParts` asks the database for the same expansion (`media_safety_expand_parts_v1`), only for files that can carry parts. Any failure returns the objects unchanged, so the file waits for a person. `buildMediaAdmission` keeps the part fields and applies the worker's rule (`coveredByScanParts`: every one of the n parts is listed). A covered PDF needs `suitability.image` and no human hold.
+- **`verseArch/resources/resourceMediaAdmission.js`:** expands before building. The Resource's location is stamped on the Resource entry only. **Before this fix it would have been stamped on every entry, so the worker would have fetched the PDF bytes for every part and failed the digest check** (the negative control below shows it).
+- **`moderationArch/mediaSafety/heldMediaService.js`:** the portal's held-media summary counts the uploaded files only, never the part images. The review byte path already serves only objects named by `objectId` or `bucket`/`objectKey`, so a part can never be shown.
+
+### 4.2 Proof
+
+| Check | Result |
+|---|---|
+| D `childSafetyCs1PartsSql.pgproof` | **12/12** (the 11 of §3.2 plus one new check). **API half on real SQL:** the REAL `storeScanParts` as `service_role`, through `pgRestSubset`, calls the reviewed `reserve_media_upload_v1` and `finish_media_upload_v1` (verbatim from 2026-09-10) and `register_media_scan_parts_v1`. The result is two stored, owned, owner-only `scan_part:<sha>` jpeg stages; a retry reuses them. Then the REAL `expandScanParts` + `buildMediaAdmission` (the slot path) and the database's own builder (the message path) see the same parts. Another owner's call is refused (`store_failed`). |
+| I `childSafetyCs1PartsStore` (new) | **13/13**:<br>- **the store:** the stage shape and order; idempotent keys; reservation, upload and registration failures register nothing, return `store_failed` and log no key, digest or bucket; a lost upload is accepted only when the bytes match; non-part classes, a bad digest, a non-jpeg part and an unknown kind are refused;<br>- **`stageMediaUpload` with the REAL L1 stage and parts worker:** a benign 2-page PDF Resource registers 2 pages plus its image after the parent is stored; part storage failing still uploads; an image stores nothing; an MP4 registers its cover;<br>- **Channel Hub:** parts are registered after verification, against the Channel Hub stage, with class `pdf`; a throwing store doesn't fail the attachment;<br>- **slot builder rule:** covered, missing part, missing location, no mark;<br>- **`admitResourceMedia`:** the expansion RPC and a `checking` admission with parts that have no `objectKey`; an RPC failure holds `unsupported_media_class`;<br>- **the portal summary** counts files only. |
+| Negative control | Reverting only the Resource location fix: the `admitResourceMedia` test fails (1 failed). Restored. |
+| I `childSafetyL1Stage` | **16/16**. The entry-point contract now lists `scanPartStore.js` as a storage writer and pins that only `stagedMediaUpload.js` and the Channel Hub service import it, each handing it `known.scanParts` from the stage answer, after the stage. |
+| I `childSafetyCs1Parts` + `modMediaSafetyHeldMedia` | pass (44/44 together with the new file) |
+| Whole vitest | **244 files, 3600/3600** |
+| node:test | `msgMediaSafetyUnits` 23/23, `operatorMediaUpload` 1/1, `stagedMediaUpload` 4/4 |
+
+### 4.3 Release entries (release 2, in addition to §3.3)
+
+- **Bindings refreshed (2):** `backend-logic/shared/stagedMediaUpload.js` (`12a7be36…`) and `backend-logic/verseArch/channelHub/attachments/attachmentService.js` (`5bc7f1eb…`). `checkLegalRelease`: the 4 inherited issues plus android's `rora-frontend` bytes (android's latest cumulative request is folded at the CS server-source, per the coordinator); `activationAllowed=false`.
+- **Order:** migration 15 → backend → the embed worker. Without 15, the registration call fails, nothing is registered, and the file waits for a person: safe. Without the new worker, an admission with parts is held: safe.
+- **Smoke test** (benign generated files only):
+  - a 1-page colour-square PDF Resource clears L1, its page and image are stored as `scan_part` stages, the admission is `checking` with `suitability.image`, and it releases after Vision;
+  - the same file's parts are gone from storage 24 hours after the upload (the cleaner).
+- No environment variable.
+- **CS-6 (latency):** storing parts adds a few small private writes to a PDF, audio or video upload with pictures. Measure it in the CS-6 latency pass.
+
+### 4.4 Open (chunk 2c), then the rest of the CS chain
+
+1. **Video covers on posts.** Posts reach L2 through the per-URL `moderation_media_jobs` path (`asyncMediaReview.js`), not through admissions. Their parts are now stored but not yet screened; L1 already covers them. The fix: the post job's worker path also screens the registered parts of each video it reads, through a read function granted to the media worker role, with the same "every part present" rule. Until then, a post video's cover art is matched against known content (L1) but not checked for nudity (L2). A browser's video element doesn't render an MP4 `covr` atom.
+2. **The Discord connector avatar import** through admission (option b, decided).
+3. **The verdict cache** (CS-6 item 3). **Then:** CS-2, CS-3, CS-5, CS-6, 911 and 025.

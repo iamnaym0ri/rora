@@ -290,12 +290,26 @@ test("entry points: every storage write of request bytes is behind the stage; th
     if (source.includes("__setKnownContentStageForTests(") && rel !== "mediaArch/knownContent/admissionStage.js") assert.fail(`test seam used by ${rel}`);
   }
   assert.deepEqual(writers.sort(), [
+    "mediaArch/knownContent/parts/scanPartStore.js",         // writes only the stage's own cleared parts (checked below)
     "scripts/migrate_uploads_to_supabase.js",                // operator script, historical local uploads (backfill scope)
     "scripts/primeSeedEmb.js",                               // operator script, seed embeddings (backfill scope)
     "shared/operatorMediaUpload.js",                          // checked: admitKnownContent before upload
     "shared/stagedMediaUpload.js",                            // checked: admitKnownContent before reserve/upload
     "verseArch/channelHub/attachments/privateAttachmentStorage.js", // called only by attachmentService after the check
   ].sort());
+  // CS-1 chunk 2b: the part store's only callers hand it the parts the stage returned as cleared (scanParts of the
+  // admitKnownContent answer), after the stage ran; nothing else imports it.
+  const partCallers = backendSources().map((f) => path.relative(BACKEND, f).split(path.sep).join("/"))
+    .filter((rel) => rel !== "mediaArch/knownContent/parts/scanPartStore.js" && /(from\s+["'][^"']*scanPartStore\.js["']|import\(["'][^"']*scanPartStore\.js["']\))/.test(readFileSync(path.join(BACKEND, rel), "utf8")));
+  assert.deepEqual(partCallers.sort(), ["shared/stagedMediaUpload.js", "verseArch/channelHub/attachments/attachmentService.js"]);
+  const staged = readFileSync(path.join(BACKEND, "shared/stagedMediaUpload.js"), "utf8");
+  assert.match(staged, /const known = await admitKnownContent\(/);
+  assert.match(staged, /parts: known\.scanParts \}\);/);
+  assert.ok(staged.indexOf("const known = await admitKnownContent(") < staged.indexOf("await storeScanParts("));
+  const hub = readFileSync(path.join(BACKEND, "verseArch/channelHub/attachments/attachmentService.js"), "utf8");
+  assert.match(hub, /known = await admitKnownContent\(/);
+  assert.match(hub, /parts: known\.scanParts \}\);/);
+  assert.ok(hub.indexOf("known = await admitKnownContent(") < hub.indexOf("await scanParts("));
   // matchHandling writes only to the private evidence bucket, through putExactlyOnce.
   const handling = readFileSync(path.join(BACKEND, "mediaArch/knownContent/matchHandling.js"), "utf8");
   assert.deepEqual([...handling.matchAll(/storage\.from\(([^)]*)\)/g)].map((m) => m[1]), ["EVIDENCE_BUCKET", "EVIDENCE_BUCKET"]);

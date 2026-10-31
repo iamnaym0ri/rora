@@ -90,7 +90,8 @@ function targetOf(row) {
 }
 
 function classesOf(row) {
-  const objects = Array.isArray(row?.objects) ? row.objects : [];
+  // CS-1 (PS-SAFE-API-906): scanned part images (partOf) are screening inputs, not the uploaded files.
+  const objects = (Array.isArray(row?.objects) ? row.objects : []).filter((o) => o?.partOf == null);
   return { count: objects.length, classes: [...new Set(objects.map((o) => String(o?.class || "unknown")))] };
 }
 

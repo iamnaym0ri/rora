@@ -5,21 +5,15 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task (this handoff):** `server-fix-continue` (exec `server-mvvmcpbt-fbhsw`, a3): **CS-1 chunk 2a done** (`phase3-round3.md` §3), published as server-work.
-  - **What it is:** the DB and worker half of L2 (Vision) on part images:
-    - migration 15 `scan_parts` (sha `01f9ae11…`, rollback `40a8ec51…`): the parts registry, the expansion, and the hold builder replaced by guard (live md5 `aef433f5…`);
-    - the worker: covered parents, part fetch by `partBucket`/`partKey`, the release validator.
-  - **Tests:** pgproof `childSafetyCs1PartsSql` 11/11; worker `proofs/scan_parts_contract.py` 11/11; whole vitest 3587/3587.
-  - **Bindings refreshed:** `accountDeletion.js` (new manifest entry `media_scan_part_sets` CASCADE) and `rora_embed_worker.py`.
-  - **Contract S-1/S-2/R3C-3 corrected:** parent-link `.5`, text only.
-  - **Inert** until the API registers parts.
-  - **NEXT (`server-fix-continue`): chunk 2b = the API half** (§3.5):
-    - `admissionStage` returns the parts; `stagedMediaUpload` and Channel Hub store them as owned stages (`intended_use 'scan_part:<parent sha>'`, audience owner, the parent's bucket) and call `register_media_scan_parts_v1`;
-    - a failure never fails the upload (human review as today);
-    - the slot path (Verse resources) uses the `media_safety_expand_parts_v1` RPC (granted to `service_role`);
-    - decide post video covers (publication gate);
-    - the end-to-end fixture.
-  - **Then:** the Discord avatar import (option b, decided), the verdict cache, CS-2/3/5/6, 911, 025.
+- **Current task (this handoff):** `server-fix-continue` (exec `server-mvvr5594-glqv0`): **CS-1 chunk 2b done** (`phase3-round3.md` §4), published as server-work.
+  - **What it is:** the API half: the L1 stage returns `scanParts`; `scanPartStore.js` stores them as owned `scan_part:<sha>` stages and registers them, called from `stagedMediaUpload` and Channel Hub; the slot path uses `expandScanParts` (RPC `media_safety_expand_parts_v1`); the Resource location is stamped on the Resource only; the portal held-media summary excludes parts.
+  - **Tests:** pgproof `childSafetyCs1PartsSql` 12/12 (incl. the API half on real SQL); vitest `childSafetyCs1PartsStore` 13/13; `childSafetyL1Stage` 16/16 (entry-point contract pins the part-store callers); whole vitest 244 files 3600/3600; node:test upload suites 28/28.
+  - **Bindings refreshed:** `stagedMediaUpload.js`, `attachmentService.js`.
+  - **Chunk 2a** (`f2c92123`, §3): migration 15 `scan_parts` (sha `01f9ae11…`, rollback `40a8ec51…`), the worker covered-parent rule and validator, the manifest entry, parent-link contract S-1/S-2.
+  - **NEXT (`server-fix-continue`): chunk 2c = video covers on posts** (§4.4): the per-URL post job path in the worker must screen the registered parts of each video, through a read function granted to the media worker role.
+  - **Then:** the Discord avatar import (option b), the verdict cache, CS-2/3/5/6, 911, 025.
+  - **At the ONE CS server-source:** fold android's latest cumulative `legal-binding-request.json` (fetch `origin/android/platform-sweep`; at #1429 `594b9141` it changed `settingsBlock.jsx` and `AestheticPhoneSettings.jsx`) and name the commit folded.
+- **Previous:** `server-fix-continue` (exec `server-mvvmcpbt-fbhsw`): chunk 2a, #1434 `f2c92123`.
 - **Last task (review):** `server-review-client` (exec `server-mvvmngot-kxu2x`, a3) on android client-source `3eef61b3` (#1413), delta from `7f1d6b11`: **CHANGES-REQUIRED, narrow**. Report `client-review-3eef61b3.md`.
   - **R3C-1** (904): a data deletion whose request never committed (404 status) has no same-key retry; it blocks end-link and controls saves on that device. Reproduction: `evidence/r3-client-3eef61b3/`.
   - **R3C-2** (014/041): "Who can send you direct messages." overpromises. Main checks the policy only at thread creation (`messagingService.js:709`, `:889`); Verse 1:1 DMs re-check on every send.
@@ -213,6 +207,10 @@ All of these are owner-granted direct-session steps. Never run them from a relay
 
 ## 5. What not to redo
 
+- **r3 CS-1 chunk 2b (30 Oct):** done.
+  - `tests/childSafetyCs1PartsStore.test.mjs` 13/13. It needs `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` set (use `/tmp/ps-run/suite.sh` or export them).
+  - The Channel Hub harness needs `replayed` on the fake stage (the receipt schema).
+  - The pgproof applies the reviewed staging functions verbatim. Its grants are restated for the two it creates, because the staging REVOKE also names 3 functions the proof doesn't create.
 - **r3 CS-1 chunk 2a (30 Oct):** done.
   - Tests: `node tests/childSafetyCs1PartsSql.pgproof.mjs` 11/11 (postgres:17, minimal schema plus the verbatim 01/04/15/2026-09-10 texts); `python3 embed-worker/proofs/scan_parts_contract.py` 11/11 (it compiles `screen_admission` and `resolve_admission_object` from source with `ast`, because fastapi is absent).
   - **rora-Server has no PIL/fastapi/psycopg:** the 5 PIL errors in `specialist_and_result_contract` are identical on the base tree. Don't install packages.

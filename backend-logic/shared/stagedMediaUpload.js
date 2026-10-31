@@ -6,6 +6,7 @@ import { supabaseAdmin } from './supabaseAdmin.js';
 import { admissionClassFor, extensionForMime, mediaEntry, normalizeMime } from './mediaClasses.js';
 import { mediaError, storageDiagnostics, storageRefusal, typedUploadRefusal } from './mediaErrors.js';
 import { admitKnownContent } from '../mediaArch/knownContent/admissionStage.js';
+import { storeScanParts, SCAN_PART_CLASSES } from '../mediaArch/knownContent/parts/scanPartStore.js';
 
 const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 // PostgREST builders are thenables without `.catch`; a thrown transport error
@@ -77,7 +78,7 @@ async function stageUpload({ file, bucket, folder, ownerId, authority = 'owned',
   } catch (error) {
     throw typedUploadRefusal(error) || error;
   }
-  await admitKnownContent({
+  const known = await admitKnownContent({
     bytes: original, mime: normalizeMime(file.mimetype), mediaClass: admissionClassFor({ mime: normalizeMime(file.mimetype), buffer: original }),
     uploaderUserId: Number(ownerId),
     context: { folder, intent: typeof intendedUse === 'string' ? intendedUse : null, originalName, uploadContext: file.roraUploadContext || null },
@@ -144,6 +145,11 @@ async function stageUpload({ file, bucket, folder, ownerId, authority = 'owned',
     }
     const { error: readyError } = await settle(client.rpc('finish_media_upload_v1', { p_id: stage.id, p_sha256: digest }));
     if (readyError) throw registryError(readyError);
+  }
+  // CS-1 chunk 2b (PS-SAFE-API-906): the part images L1 cleared become transient scan inputs for the nudity
+  // check (L2). Never fails the upload: without a registered set the file waits for a person, as before.
+  if (SCAN_PART_CLASSES.has(String(mediaClass)) && known?.scanParts?.length) {
+    await storeScanParts({ client, ownerId, bucket, parentKey: stage.object_key, parentSha256: digest, parentClass: mediaClass, parts: known.scanParts });
   }
   return {
     bucket, objectKey: stage.object_key, mediaId: stage.object_id, stageId: stage.id,

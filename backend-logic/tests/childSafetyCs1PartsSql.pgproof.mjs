@@ -9,6 +9,13 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import pg from "pg";
 import { startDisposablePostgres } from "./helpers/disposablePostgres.mjs";
+import { createPgRestSubset } from "./helpers/pgRestSubset.mjs";
+import crypto from "node:crypto";
+
+process.env.SUPABASE_URL ||= "http://127.0.0.1:9";
+process.env.SUPABASE_SERVICE_ROLE_KEY ||= "fixture-key";
+const { storeScanParts } = await import("../mediaArch/knownContent/parts/scanPartStore.js");
+const { buildMediaAdmission, expandScanParts } = await import("../shared/mediaAdmission.js");
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8").replace(/\r/g, "");
 const slice = (text, start, end) => {
@@ -26,6 +33,12 @@ const classFns = slice(ms01, "CREATE OR REPLACE FUNCTION public.media_safety_med
 const builder04 = slice(ms04, "CREATE OR REPLACE FUNCTION public.media_safety_build_admission_v1", "\nEND $$;");
 const cleaner = slice(ms15, "CREATE OR REPLACE FUNCTION public.claim_expired_media_uploads_v1", "\nEND $$;");
 const stageTable = slice(staging, "CREATE TABLE public.media_upload_stages (", "\n);");
+const reserveFn = slice(staging, "CREATE FUNCTION public.reserve_media_upload_v1", "\nEND $$;");
+const finishFn = slice(staging, "CREATE FUNCTION public.finish_media_upload_v1", "\nEND $$;");
+// The staging migration's grants for the two functions used here (it also names three this proof doesn't create).
+assert.ok(staging.includes("GRANT EXECUTE ON FUNCTION reserve_media_upload_v1(text,bigint,text,text,text,text,text,bigint,text,text),finish_media_upload_v1(uuid,text),"));
+const stagingGrants = `REVOKE ALL ON FUNCTION reserve_media_upload_v1(text,bigint,text,text,text,text,text,bigint,text,text),finish_media_upload_v1(uuid,text) FROM PUBLIC,anon,authenticated;
+  GRANT EXECUTE ON FUNCTION reserve_media_upload_v1(text,bigint,text,text,text,text,text,bigint,text,text),finish_media_upload_v1(uuid,text) TO service_role;`;
 const LIVE_MD5 = "aef433f5a9ec2b9f6ca58b450c27789e";
 const BUILDER_SIG = "public.media_safety_build_admission_v1(text,text,bigint,jsonb,integer,jsonb,text)";
 
@@ -70,7 +83,11 @@ const strip = (a) => { const { id: _id, ...rest } = a; return rest; };
 try {
   await db.query(`DO $$ BEGIN CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE ROLE service_role NOLOGIN BYPASSRLS; END $$;
     CREATE TABLE public.rora (id bigint PRIMARY KEY);
-    CREATE TABLE public.owned_media_objects (id uuid PRIMARY KEY DEFAULT gen_random_uuid());
+    CREATE TABLE public.owned_media_objects (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), bucket text, object_key text, owner_user_id bigint, audience text, provenance text);
+    CREATE SCHEMA storage; CREATE TABLE storage.buckets (id text PRIMARY KEY, public boolean NOT NULL);
+    CREATE TABLE storage.objects (bucket_id text, name text, metadata jsonb, PRIMARY KEY (bucket_id, name));
+    INSERT INTO storage.buckets VALUES ('private-media', false);
+    CREATE FUNCTION public.media_account_unavailable_v1(bigint) RETURNS boolean LANGUAGE sql AS 'SELECT false';
     CREATE TABLE public.moderation_policy_versions (id uuid PRIMARY KEY);
     CREATE TABLE public.channel_hub_attachment_stages (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), actor_user_id bigint NOT NULL,
       storage_bucket text NOT NULL, storage_object_key text NOT NULL, sha256 text NOT NULL, status text NOT NULL DEFAULT 'uploaded');
@@ -81,6 +98,9 @@ try {
   await db.query(classFns);
   await db.query(builder04 + ";");
   await db.query(cleaner + ";");
+  await db.query(reserveFn + ";");
+  await db.query(finishFn + ";");
+  await db.query(stagingGrants);
   // The reviewed builder under a second name, to compare outputs with the replaced one.
   await db.query((builder04 + ";").replace("public.media_safety_build_admission_v1(", "public.reviewed_build_admission_v0("));
 
@@ -236,6 +256,51 @@ try {
     await db.query("DELETE FROM rora WHERE id = 7003");
     assert.equal(Number((await one("SELECT count(*) n FROM media_scan_part_sets WHERE owner_user_id = 7003")).n), 0);
     assert.equal(Number((await one("SELECT count(*) n FROM media_scan_parts WHERE parent_sha256 = $1", [p.sha])).n), 0);
+  });
+
+  await check("API half on real SQL: storeScanParts reserves and finishes owned scan_part stages and registers them (as service_role); the slot path's expandScanParts and the builder then see the same parts", async () => {
+    const service = new pg.Client({ connectionString: db.connectionString });
+    await service.connect();
+    try {
+      await service.query("SET ROLE service_role");
+      const rest = createPgRestSubset(service);
+      // Storage double: an upload records the object the way finish_media_upload_v1 checks for it.
+      const storage = { from: (bucket) => ({
+        upload: async (key, bytes) => { await db.query("INSERT INTO storage.objects VALUES ($1, $2, jsonb_build_object('size', $3::bigint))", [bucket, key, bytes.length]); return { error: null }; },
+        download: async () => ({ data: null, error: { message: "unused" } }) }) };
+      const client = { rpc: (name, args) => rest.rpc(name, args), storage };
+      const doc = { key: "verses/9/resources/real.pdf", sha: sha(0xaa1) };
+      await stage({ key: doc.key, digest: doc.sha, mime: "application/pdf", authority: "resource", audience: "private" });
+      const jpegs = [Buffer.from("page-0"), Buffer.from("image-0")];
+      const out = await storeScanParts({ client, ownerId: OWNER, bucket: BUCKET, parentKey: doc.key, parentSha256: doc.sha, parentClass: "pdf",
+        parts: [{ bytes: jpegs[0], mime: "image/jpeg", kind: "pdf_page", index: 0 }, { bytes: jpegs[1], mime: "image/jpeg", kind: "pdf_image", index: 0 }], log: { warn: (f) => { throw new Error(JSON.stringify(f)); } } });
+      assert.deepEqual(out, { registered: 2 });
+      const rows = (await db.query(`SELECT s.status, s.authority, s.intended_audience, s.intended_use, s.mime_type, s.object_id IS NOT NULL owned, p.kind
+        FROM media_scan_parts p JOIN media_upload_stages s ON s.id = p.part_stage_id WHERE p.parent_sha256 = $1 ORDER BY p.ordinal`, [doc.sha])).rows;
+      assert.deepEqual(rows.map((r) => [r.status, r.authority, r.intended_audience, r.intended_use, r.mime_type, r.owned, r.kind]),
+        [["stored", "owned", "owner", `scan_part:${doc.sha}`, "image/jpeg", true, "pdf_page"], ["stored", "owned", "owner", `scan_part:${doc.sha}`, "image/jpeg", true, "pdf_image"]]);
+      // A retry is the same two stages, registered again.
+      assert.deepEqual(await storeScanParts({ client, ownerId: OWNER, bucket: BUCKET, parentKey: doc.key, parentSha256: doc.sha, parentClass: "pdf",
+        parts: [{ bytes: jpegs[0], mime: "image/jpeg", kind: "pdf_page", index: 0 }, { bytes: jpegs[1], mime: "image/jpeg", kind: "pdf_image", index: 0 }], log: { warn() {} } }), { registered: 2 });
+      assert.equal(Number((await one("SELECT count(*) n FROM media_upload_stages WHERE intended_use = $1", [`scan_part:${doc.sha}`])).n), 2);
+      // The slot path (Verse resources): the API's expansion through the database, then the shared builder.
+      const parent = object(doc, "application/pdf", "pdf");
+      const expanded = await expandScanParts([parent], OWNER, { db: rest });
+      assert.equal(expanded.length, 3);
+      const slot = buildMediaAdmission({ objects: expanded });
+      assert.equal(slot.hold, null);
+      assert.deepEqual(slot.requiredCapabilities, ["suitability.image"]);
+      assert.deepEqual(slot.objects.slice(1).map((o) => o.sha256), jpegs.map((b) => crypto.createHash("sha256").update(b).digest("hex")));
+      // The message path: the database's own builder sees the same parts.
+      const built = await build("media_safety_build_admission_v1", [parent]);
+      assert.equal(built.state, "checking");
+      assert.deepEqual(built.objects.slice(1).map((o) => o.partKey), slot.objects.slice(1).map((o) => o.partKey));
+      // Another owner's API call cannot register parts for this file.
+      assert.deepEqual(await storeScanParts({ client, ownerId: OTHER, bucket: BUCKET, parentKey: doc.key, parentSha256: doc.sha, parentClass: "pdf",
+        parts: [{ bytes: Buffer.from("x"), mime: "image/jpeg", kind: "pdf_page", index: 0 }], log: { warn() {} } }), { registered: 0, reason: "store_failed" });
+    } finally {
+      await service.end();
+    }
   });
 
   await check("rollback: restores the reviewed builder exactly (live md5) and removes the registry; a PDF is held for a person again", async () => {

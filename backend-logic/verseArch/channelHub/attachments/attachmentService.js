@@ -1,6 +1,8 @@
 import { RecipeCompatibilityError } from "../../shared/recipeCompatibilityGate.js";
 import {prepareMessageAttachmentBytes,inspectMessageAttachmentBytes} from '../../../shared/uploadBytes.js';
 import { admitKnownContent } from '../../../mediaArch/knownContent/admissionStage.js';
+import { SCAN_PART_CLASSES } from '../../../mediaArch/knownContent/parts/scanPartStore.js';
+import { admissionClassFor } from '../../../shared/mediaClasses.js';
 import crypto from "node:crypto";
 import {
   ChannelHubChatAuthorityError,
@@ -76,12 +78,20 @@ function receipt(stage) {
   });
 }
 
+/** The default part store: the service-role client the private bucket already uses (loaded on first use). */
+async function storeChannelHubScanParts(args) {
+  const [{ supabaseAdmin }, { storeScanParts }] = await Promise.all([
+    import("../../../shared/supabaseAdmin.js"), import("../../../mediaArch/knownContent/parts/scanPartStore.js")]);
+  return storeScanParts({ client: supabaseAdmin, ...args });
+}
+
 export function createChannelHubAttachmentService({
   resolveAuthority,
   getActiveRecipeInstance,
   model,
   storage,
   moderationFilter = filterVerseChatMessages,
+  scanParts = storeChannelHubScanParts,
 } = {}) {
   if (typeof resolveAuthority !== "function") throw new TypeError("Attachment staging requires chat authority");
   if (typeof getActiveRecipeInstance !== "function") throw new TypeError("Attachment staging requires recipe identity");
@@ -140,8 +150,9 @@ export function createChannelHubAttachmentService({
       try { inspectMessageAttachmentBytes(file,{surface:'channelHub'}); } catch(error) { throw new ChannelHubAttachmentError(error.code||"INVALID_ATTACHMENT",error.status||400,error.message); }
       const originalBytes = file.buffer;
       const originalName = file.originalname || null;
+      let known = null;
       try {
-        await admitKnownContent({
+        known = await admitKnownContent({
           bytes: originalBytes, mime: inspected.mimeType, mediaClass: inspected.mediaClass, uploaderUserId: Number(actorId),
           context: { folder: `verse/${verseId}/channel-hub`, originalName, uploadContext: file.roraUploadContext || null },
         });
@@ -239,6 +250,20 @@ export function createChannelHubAttachmentService({
           sizeBytes: storedInspection.sizeBytes,
           mimeType: storedInspection.mimeType,
         });
+      } catch (error) {
+        throw mapError(error);
+      }
+      // CS-1 chunk 2b (PS-SAFE-API-906): the parts L1 cleared become transient scan inputs for the nudity
+      // check (L2), registered against this verified stage. It never fails the attachment: without a
+      // registered set the message waits for a person, as before. The class is the database's (from MIME).
+      const partClass = admissionClassFor({ mime: storedInspection.mimeType });
+      if (SCAN_PART_CLASSES.has(String(partClass)) && known?.scanParts?.length) {
+        try {
+          await scanParts({ ownerId: Number(actorId), bucket: stage.bucket, parentKey: stage.objectKey,
+            parentSha256: storedInspection.sha256, parentClass: partClass, parts: known.scanParts });
+        } catch { /* never fails the attachment (the default store never throws) */ }
+      }
+      try {
         return receipt(stage);
       } catch (error) {
         throw mapError(error);
