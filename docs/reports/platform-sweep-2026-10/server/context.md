@@ -5,7 +5,32 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task (this handoff):** `server-review-client` (exec `server-mvws6xts-c5w3q`) on android **`cfb9e32d`** (#1576), a delta from `6b725e84`, covering PS-UX-IOS-720 plus the incorporated `8736a8b3`. Verdict: **REVIEW-PASS** `client-contract`. Report: `client-review-cfb9e32d.md`; evidence: `evidence/r3-client-cfb9e32d/`.
+- **Current task (this handoff):** `server-assemble` (exec `server-mvws1y3e-oesuf`): **RELEASE 2 REVISION 2 ASSEMBLED.** R = **`85b10e22ccc7936024b58d116487b95e304f324a`** on `server/platform-sweep-r` (pushed, remote-verified; a fast-forward from rev 1 `68c9945a`, which was never deployed: CI red #1551).
+  - **Product commit `154619f0`:**
+    - `15143e9d` merges client `cfb9e32d` (it carries server `8736a8b3`), clean;
+    - `154619f0` adds the catalog `interimNotices.release-2-interim` (coord `b3524ff2` `interim-privacy-note-2.md`, 8 paragraphs exact, sha256 `a555c602…`).
+  - **Trees:**
+    - `backend-logic` = `8736a8b3`, except the dist (`b91c9bc0`) and `legalRelease.test.mjs` (`4731119a`);
+    - `shared` = `8736a8b3` + catalog (`4731119a` + the interim entry) + `release.json`'s 6 v2 replacements;
+    - `rora-frontend` = `cfb9e32d`, except `ios` (`2f5ea072`) and `UpcomingPolicy.jsx` (`4731119a`);
+    - everything else = `8736a8b3`.
+  - **Docs on R:** `release-proposal-2.md` **rev 2**, `release-2/assembly-checks.txt` rev 2 and **`store-forms.md`** (the Play Data safety, App Privacy, both age questionnaires, UGC, review notes, URLs). All are ON THE R BRANCH only.
+  - **Checks:**
+    - 349/349; `activationAllowed=false`; `checkLegalRelease` 4 inherited;
+    - build (`check_go` go): freeze 9813/9813, 2979 modules, private-plane 0, 23 prerenders with both interim notices;
+    - lint 0 errors; Admin Control Plane all pass (Phase 6 39/39); syntax; protected 80/80;
+    - vitest 3696/3696; ciGate 11/11; the 9 CI pgproofs pass;
+    - delta secret scan 0;
+    - step L SQL unchanged (`8c458637`/`f7b1afa9`).
+  - **GitHub CI on R: NOT READ** (no token in relay turns). `rel.mjs ci R` gates at P0. The coordinator may confirm the run IDs through android.
+  - **Proposal rev 2 changes:**
+    - P0 rollback = the API deployment active at P0 (expected `7078c707`/`662e3cf2`);
+    - the web guard and rollback = the P0 production deployment;
+    - backups = the runbook §3 off-host copy on the data host to the R2 bucket `offsite-backups`;
+    - **LEGAL-SLIP-1** (§2.F): v2 p10/p8 say the recovery copies stay on the database server for about 7 days, but the off-host R2 copy (at least 30 days) contradicts that. Coordinator/owner decision before §3.8 step 2; recommended: run it and publish a corrective notice before 2 Dec;
+    - new P3 for the iMac: `PhoneNumber` (the optional TAKE IT DOWN contact) is missing from `PrivacyInfo.xcprivacy`.
+  - **Next:** the owner grant → `backend-live` → `server-verify-deploy` → `prod-pin` → R → phones → `server-verify-release`.
+- **Previous task:** `server-review-client` (exec `server-mvws6xts-c5w3q`) on android **`cfb9e32d`** (#1576), a delta from `6b725e84`, covering PS-UX-IOS-720 plus the incorporated `8736a8b3`. Verdict: **REVIEW-PASS** `client-contract`. Report: `client-review-cfb9e32d.md`; evidence: `evidence/r3-client-cfb9e32d/`.
   - **The fix:** `verseNav.jsx` `commandPanelDisabled` = manifest opt-out AND operator tier, at 4 sites. Members and visitors keep the audience shell, help, Exit and route lock.
   - **New test:** launcherOptOut 22/22; base 0/22.
   - **Server trees** are byte-identical to `8736a8b3`.
