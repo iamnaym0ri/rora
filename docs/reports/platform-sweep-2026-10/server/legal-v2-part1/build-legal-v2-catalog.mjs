@@ -1,4 +1,4 @@
-// Legal v2 (PLATFORM-SWEEP, owner grant Part 1, 31 Oct 2026): add the v2 Terms and Privacy drafts to
+// Legal v2 (PLATFORM-SWEEP, owner grant Part 1 and Part 1b, 31 Oct 2026): add the v2 Terms and Privacy drafts to
 // shared/legal/catalog.json as two new content-addressed documents, make them `upcoming`, and point
 // release.json's selection, document hashes and effective date at them. Same conventions as
 // backend-logic/scripts/prepareProtectedDataPolicy.mjs (contentText = JSON.stringify(content),
@@ -8,8 +8,8 @@
 // Markdown → catalog text, exactly and only:
 //   - a section is "## <title> {#<id>}"; the id is kept from the draft;
 //   - every non-empty line inside a section is one paragraph (each draft paragraph is one line);
-//   - a bullet line "- <text>" becomes the paragraph "<text>";
-//   - the bold markers "**" are removed; no other character is added, removed or changed
+//   - a bullet line "- <text>" becomes its own paragraph "• <text>" (owner grant Part 1b);
+//   - the bold markers "**" are removed; apart from the "• " list mark, no character is added, removed or changed
 //     (straight quotes stay straight; no typographic substitution);
 //   - the draft header (H1, the draft-status blockquote, the rule) is not document text.
 // Nothing here activates, publishes or dates a notice for users; `current`, the existing documents,
@@ -47,7 +47,7 @@ function parseDraft(file, kind) {
     if (heading) { current = { id: heading[2], title: heading[1], paragraphs: [] }; sections.push(current); return; }
     if (line.startsWith('#') && index !== 0) throw Error(`unexpected_heading:${kind}:${index + 1}`);
     if (!current || line.trim() === '') return;
-    let text = line.startsWith('- ') ? line.slice(2) : line;
+    let text = line.startsWith('- ') ? `• ${line.slice(2)}` : line;
     text = text.replaceAll('**', '');
     if (/^(>|\||#|---)/.test(text) || /[`*]|\]\(|^\s|\s$/.test(text)) throw Error(`unconverted_markup:${kind}:${index + 1}`);
     current.paragraphs.push(text);

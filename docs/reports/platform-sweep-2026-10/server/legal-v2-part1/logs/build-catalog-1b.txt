@@ -1,0 +1,85 @@
+{
+  "version": "2026-10-31.r9",
+  "effectiveDate": "2026-12-02",
+  "built": {
+    "privacy": {
+      "id": "privacy:2026-10-31.r9:9540fa379d3d13ba",
+      "sha256": "9540fa379d3d13ba430544e5d46c7b8a8b9435596ae044f4b81399cf160b7991",
+      "sections": 20,
+      "paragraphs": 179,
+      "bullets": 70,
+      "boldRemoved": 80,
+      "sectionIds": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p15",
+        "p16",
+        "p17",
+        "p5",
+        "p6",
+        "p7",
+        "p8",
+        "p9",
+        "p10",
+        "p11",
+        "p12",
+        "p13",
+        "p18",
+        "p19",
+        "p20",
+        "p14"
+      ],
+      "draftSha256": "dd8d31daacbfb12e9d7f208b002bf00b3ba610a37e0fb480ae6a05962bbe10a4"
+    },
+    "terms": {
+      "id": "terms:2026-10-31.r9:55c1b023719c72cc",
+      "sha256": "55c1b023719c72cc48b66c4f732b8864122568460f85055a71325142a0ad8ab5",
+      "sections": 25,
+      "paragraphs": 104,
+      "bullets": 12,
+      "boldRemoved": 13,
+      "sectionIds": [
+        "t1",
+        "t2",
+        "t22",
+        "t23",
+        "t3",
+        "t4",
+        "t5",
+        "t6",
+        "t7",
+        "community-rules-and-prohibited-conduct",
+        "t9",
+        "t24",
+        "t25",
+        "t10",
+        "t11",
+        "t12",
+        "t13",
+        "t14",
+        "t15",
+        "t16",
+        "t17",
+        "t18",
+        "t19",
+        "t20",
+        "t21"
+      ],
+      "draftSha256": "267fb333a194fea5e3d3b48a0dec881f82ad1a70427d563ef9929c8634007c42"
+    }
+  },
+  "upcoming": {
+    "terms": "terms:2026-10-31.r9:55c1b023719c72cc",
+    "privacy": "privacy:2026-10-31.r9:9540fa379d3d13ba"
+  },
+  "previousUpcoming": {
+    "terms": "terms:2026-09-08.r5:d8976c930f732319",
+    "privacy": "privacy:2026-09-09.r6:6c07fc4c65bec7d8"
+  },
+  "previousIntendedSelection": {
+    "terms": "terms:2026-09-08.r5:d8976c930f732319",
+    "privacy": "privacy:2026-09-09.r6:6c07fc4c65bec7d8"
+  }
+}

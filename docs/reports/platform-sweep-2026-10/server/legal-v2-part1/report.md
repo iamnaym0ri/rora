@@ -1,4 +1,40 @@
-# Legal v2 notice web tree, Part 1 (owner grant, 31 Oct 2026)
+# Legal v2 notice web tree, Part 1 and Part 1b (owner grants, 31 Oct 2026)
+
+## Part 1b (corrections, 15:30–15:40Z): the current state
+
+**The documents in this branch are now:**
+
+| | Privacy | Terms |
+|---|---|---|
+| id | **`privacy:2026-10-31.r9:9540fa379d3d13ba`** | **`terms:2026-10-31.r9:55c1b023719c72cc`** |
+| sha256 | `9540fa379d3d13ba430544e5d46c7b8a8b9435596ae044f4b81399cf160b7991` | `55c1b023719c72cc48b66c4f732b8864122568460f85055a71325142a0ad8ab5` |
+| source (`coord/platform-sweep` **`4ee7237f`**) | `draft-privacy-v2.md` sha256 `dd8d31daacbfb12e9d7f208b002bf00b3ba610a37e0fb480ae6a05962bbe10a4` | `draft-terms-v2.md` sha256 `267fb333…` (unchanged) |
+| sections / paragraphs / "• " items | 20 / 179 / 70 | 25 / 104 / 12 |
+
+They replace Part 1's `privacy:2026-10-31.r9:d71bce016a918858` and `terms:2026-10-31.r9:5743ae4fcece141a`, which were never served and are not kept in the catalog (rebuilt from `a57cfc6d`'s catalog, so the branch adds only these two documents).
+
+- **Drafts.** The only change at `4ee7237f` is line 5 of the privacy draft ("on the website and by email"). It is in the draft-status header, which is not document text, so it does not change the content. The ids changed because of the list marks.
+- **List items.** Each `- ` item is its own paragraph beginning `• ` (builder and cross-check updated; `crosscheck.py` 23/23, `logs/crosscheck-1b.txt`).
+- **`UpcomingPolicy.jsx`.** The three "What is changing" paragraphs were replaced with exactly the owner's three (lines 40–42 only, `logs/UpcomingPolicy-1b.diff`). Its binding alone was re-recorded in `release.json` by `refresh-binding.mjs`: `b051abe1…` → `711c38a091abff89be1f88ff69b8475ad04175318ba94c980189ba92f6d70ad0`; the other 348 bindings and every other field are asserted unchanged (`logs/binding-1b.txt`).
+- **`legalRelease.test.mjs`.** Test-only fix: `proposed` is now the real catalog with `current` set to `release.intendedSelection`, instead of the frozen September fixture (`logs/legalRelease-test-1b.diff`). All 49 `expect(…)` lines are byte-identical. The file is not bound.
+- **Kept:** the ISO date and the version label, the moved selection, `reviewedFinalDocuments` (the owner confirms the final read before Part 2), `activationAllowed=false`.
+
+| Check (Part 1b) | Result |
+|---|---|
+| `checkLegalRelease` | only the 4 inherited issues |
+| `assertLegalArtifactIntegrity({verifySources:true})` | ok, 349 bindings, `effectiveDate 2026-12-02` |
+| `legalRelease.test.mjs` | **12/12** |
+| `legalActivationDue` + `riskPolicyRelease` | 8/8 |
+| `legalArtifactGuard` | 2/2 |
+| `CurrentPolicy.test.mjs` | 4/4 |
+| Web build (`npm run build`: contracts 18/18, freeze 9526/9526, legal guard, private-data-plane assertion 0 findings) | pass; the bundle has both new ids and the new summary, and neither the old summary nor Part 1's ids |
+| Local render with the **live production API response** (passed through unmodified; `upcoming` = r5/r6, `effectiveDate` null) | `/privacy` and `/terms`: "…are published for review. They are not in effect, and the date will be stated in the notice we send. Read the updated Privacy Policy / Terms of Service (last updated 2026-10-31)…" linking to the new ids; `/legal/upcoming`: the three new paragraphs exactly and both documents; readers 20/20 and 25/25 sections, every paragraph, 70 and 12 "• " items (`logs/render-1b.txt`, `render/live-*.png`) |
+
+Part 1's findings 1–3 and 5 below still apply; finding 3 (the stale summary) is fixed; finding 4 (`reviewedFinalDocuments`) is kept by the owner's decision.
+
+---
+
+## Part 1 (the original build, for the record)
 
 **Built 2026-10-31 15:08–15:16Z by the server's direct session.** No deploy, email, Railway, API, environment-variable or database change. Nothing was pushed to `main` or `server/platform-sweep`. Branch `server/legal-v2-notice-web`, from `server/privacy-interim-web` `a57cfc6d`.
 

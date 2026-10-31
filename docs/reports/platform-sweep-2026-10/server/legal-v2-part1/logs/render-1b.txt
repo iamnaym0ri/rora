@@ -1,0 +1,66 @@
+### local render (Part 1b) 2026-10-31T15:38:26Z: vite preview of this build; legal catalog = LIVE production API response, unmodified
+{
+ "liveCatalog": {
+  "status": 200,
+  "upcoming": {
+   "terms": "terms:2026-09-08.r5:d8976c930f732319",
+   "privacy": "privacy:2026-09-09.r6:6c07fc4c65bec7d8",
+   "path": "/legal/upcoming",
+   "noticeIntervalDays": 30,
+   "publishedAt": null,
+   "notifiedAt": null,
+   "effectiveDate": null
+  },
+  "current": {
+   "terms": "terms:2026-03-12:0fd2e027afe65b6a",
+   "privacy": "privacy:2026-09-05:067c5d437baa43d7"
+  },
+  "sha256": "87d0455130320d664b419b8421afe352e120d82bf1982597eb9f69525ea3bb7a"
+ },
+ "privacy": {
+  "notice": "An updated Terms of Service and Privacy Policy are published for review. They are not in effect, and the date will be stated in the notice we send. Read the updated Privacy Policy (last updated 2026-10-31). Read the changes. This version stays in effect until then.",
+  "link": "/legal/upcoming?document=privacy%3A2026-10-31.r9%3A9540fa379d3d13ba"
+ },
+ "terms": {
+  "notice": "An updated Terms of Service and Privacy Policy are published for review. They are not in effect, and the date will be stated in the notice we send. Read the updated Terms of Service (last updated 2026-10-31). Read the changes. This version stays in effect until then.",
+  "link": "/legal/upcoming?document=terms%3A2026-10-31.r9%3A55c1b023719c72cc"
+ },
+ "upcoming": {
+  "status": null,
+  "summaryParagraphs": [
+   "Rora is updating its Terms of Service and Privacy Policy to describe how the service works today: who can join and from which countries, Verses, direct messages and calls, safety checks, deletion, and the operator's responsibilities.",
+   "The main changes: uploaded images and videos, including those in PDFs, audio artwork and video covers, are checked for known child sexual abuse material and for nudity; text in messages, comments and profiles is checked before it is delivered or saved; reported conversations can be preserved for child-safety review; accounts aged 16 and 17 have built-in protections and optional parent links; sign-up is open only in listed countries; and deleting an account is described step by step.",
+   "For users who live in the United States, the updated Terms add a limit on liability for ordinary contract and negligence claims: the greater of US$100 or the amount paid to Rora in the 12 months before the event, with stated exceptions. It does not apply to users outside the United States. Please read the section \"Service responsibility and liability\" itself."
+  ],
+  "summaryExact": true,
+  "links": [
+   {
+    "text": "Terms of Service — version 2026-10-31.r9",
+    "href": "/legal/upcoming?document=terms%3A2026-10-31.r9%3A55c1b023719c72cc"
+   },
+   {
+    "text": "Privacy Policy — version 2026-10-31.r9",
+    "href": "/legal/upcoming?document=privacy%3A2026-10-31.r9%3A9540fa379d3d13ba"
+   }
+  ]
+ },
+ "doc-privacy": {
+  "id": "privacy:2026-10-31.r9:9540fa379d3d13ba",
+  "header": "Version 2026-10-31.r9. Not in effect. An updated Terms of Service and Privacy Policy are published for review. They are not in effect, and the date will be stated in the notice we send.",
+  "sections": "20/20",
+  "titlesMatch": true,
+  "idsMatch": true,
+  "everyParagraphRendered": true,
+  "bulletParagraphsRendered": 70
+ },
+ "doc-terms": {
+  "id": "terms:2026-10-31.r9:55c1b023719c72cc",
+  "header": "Version 2026-10-31.r9. Not in effect. An updated Terms of Service and Privacy Policy are published for review. They are not in effect, and the date will be stated in the notice we send.",
+  "sections": "25/25",
+  "titlesMatch": true,
+  "idsMatch": true,
+  "everyParagraphRendered": true,
+  "bulletParagraphsRendered": 12
+ },
+ "abortedOutside": []
+}

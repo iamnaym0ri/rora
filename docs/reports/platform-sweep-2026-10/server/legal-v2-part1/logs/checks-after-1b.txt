@@ -1,0 +1,23 @@
+### after-1b 2026-10-31T15:37:32Z
+$ node scripts/checkLegalRelease.mjs
+{"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}
+exit=1
+$ assertLegalArtifactIntegrity({verifySources:true})
+{"integrityOk":true,"err":null,"bindings":349,"activationAllowed":false,"effectiveDate":"2026-12-02","serving":[]}
+$ (backend-logic) vitest run tests/legalActivationDue.test.mjs tests/legalRelease.test.mjs tests/riskPolicyRelease.test.mjs
+ Test Files  3 passed (3)
+      Tests  20 passed (20)
+$ (backend-logic) node --test tests/legalArtifactGuard.test.mjs
+✔ source drift names the offending file; a reviewed fingerprint repairs the build without activating policies (18.787937ms)
+✔ missing sources and changed policy bodies still fail with specific diagnostics (11.237902ms)
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0
+$ (rora-frontend) node --test src/pages/legal/CurrentPolicy.test.mjs
+✔ applicable notice follows Overview as one normal section for contents and anchor rendering (69.709793ms)
+✔ absent notices and the Terms reader retain their original sections (10.216411ms)
+✔ switching current privacy retires the interim notice without editing or activating a document (4.741459ms)
+✔ multiple applicable notices preserve order; missing applicability is excluded (9.040221ms)
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0

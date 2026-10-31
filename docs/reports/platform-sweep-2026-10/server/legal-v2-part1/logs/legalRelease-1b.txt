@@ -1,0 +1,3 @@
+$ (backend-logic) vitest run tests/legalRelease.test.mjs
+ Test Files  1 passed (1)
+      Tests  12 passed (12)

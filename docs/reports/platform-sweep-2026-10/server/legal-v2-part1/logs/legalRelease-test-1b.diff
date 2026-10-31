@@ -1,0 +1,6 @@
+10c10,12
+< const proposed = JSON.parse(fs.readFileSync(new URL('../../docs/reports/legal-completion-2026-09-06/refinement/release/catalog.next.json', import.meta.url)));
+---
+> // The catalog the recorded selection would activate: the real catalog with `current` moved to the
+> // release's intendedSelection. Derived rather than a frozen fixture, so the simulation follows the selection.
+> const proposed = (() => { const { catalog, release } = readLegalRelease(); return { ...structuredClone(catalog), current: { ...catalog.current, ...release.intendedSelection } }; })();

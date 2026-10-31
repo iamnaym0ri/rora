@@ -7,7 +7,7 @@ ok = True
 def check(cond, msg):
     global ok
     print(('PASS ' if cond else 'FAIL ') + msg); ok &= bool(cond)
-for kind, draft in [('privacy', 'src/draft-privacy-v2.md'), ('terms', 'src/draft-terms-v2.md')]:
+for kind, draft in [('privacy', 'src-1b/draft-privacy-v2.md'), ('terms', 'src-1b/draft-terms-v2.md')]:
     doc = cat['documents'][cat['upcoming'][kind]]
     src = open(draft, encoding='utf-8').read().split('\n')
     secs, cur = [], None
@@ -15,7 +15,7 @@ for kind, draft in [('privacy', 'src/draft-privacy-v2.md'), ('terms', 'src/draft
         m = re.fullmatch(r'## (.+) \{#([A-Za-z0-9_-]+)\}', line)
         if m: cur = {'id': m.group(2), 'title': m.group(1), 'paragraphs': []}; secs.append(cur); continue
         if cur is None or not line.strip(): continue
-        cur['paragraphs'].append((line[2:] if line.startswith('- ') else line).replace('**', ''))
+        cur['paragraphs'].append(('• ' + line[2:] if line.startswith('- ') else line).replace('**', ''))
     expect = {'title': {'privacy': 'Privacy Policy', 'terms': 'Terms of Service'}[kind], 'sections': secs}
     text = json.dumps(expect, ensure_ascii=False, separators=(',', ':'))
     digest = hashlib.sha256(text.encode('utf-8')).hexdigest()
@@ -27,9 +27,11 @@ for kind, draft in [('privacy', 'src/draft-privacy-v2.md'), ('terms', 'src/draft
     check(rel['intendedSelection'][kind] == doc['id'] and rel['documentHashes'][kind] == digest, f'{kind}: release intendedSelection + documentHashes point at it')
     # every visible character of the draft body survives: draft body minus markup == catalog paragraphs joined
     body = [l for l in src[1:] if l.strip() and not l.startswith(('>', '---'))]
-    stripped = ''.join((l[2:] if l.startswith('- ') else l).replace('**', '') for l in body if not l.startswith('## '))
-    check(stripped == ''.join(p for s in doc['content']['sections'] for p in s['paragraphs']), f'{kind}: no character added or lost beyond "- " and "**"')
+    stripped = ''.join(('• ' + l[2:] if l.startswith('- ') else l).replace('**', '') for l in body if not l.startswith('## '))
+    check(stripped == ''.join(p for s in doc['content']['sections'] for p in s['paragraphs']), f'{kind}: no character added or lost beyond "- " -> "• " and "**"')
     check(not any(c in doc['contentText'] for c in '“”‘’'), f'{kind}: straight quotes kept (no typographic substitution)')
+    bullets = sum(1 for l in body if l.startswith('- ')); marked = sum(1 for s_ in doc['content']['sections'] for p in s_['paragraphs'] if p.startswith('• '))
+    check(bullets == marked, f'{kind}: every one of the {bullets} list items is its own paragraph starting with "• " ({marked})')
 check(cat['current'] == base['current'], 'current unchanged')
 check(all(cat['documents'][k] == v for k, v in base['documents'].items()), f"existing {len(base['documents'])} documents unchanged")
 check(set(cat['documents']) - set(base['documents']) == set(cat['upcoming'].values()), 'exactly the two new documents added')
