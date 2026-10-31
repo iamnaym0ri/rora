@@ -1061,3 +1061,62 @@ That reveals nothing to the forwarder, who already sees the content, so there is
 - **Binding refreshed (1):** `moderationArch/shared/contracts.js` → `f64f2fd0…`. `checkLegalRelease`: the 4 inherited issues plus android's `rora-frontend` bytes. `activationAllowed=false`.
 
 **Next:** the ONE CS server-source: LEGAL FACTS (a)-(g), plus android's latest cumulative binding request (verify every hash at that commit and name it). The iMac reviews it as one delta from `1bc24f8a` (the #1405 facets carry).
+
+## 17. The CS server-source (one delta from the Round 2 carry `1bc24f8a`): what it carries, the LEGAL FACTS, and the bindings
+
+### 17.1 What the iMac reviews (one delta, `1bc24f8a` → this source)
+
+The #1405 facets that were accepted on `1bc24f8a` carry by identity. New since then:
+
+| § | Item | Register | Migration (sha256 / rollback) |
+|---|---|---|---|
+| §2 | #1405 A/B: the copy finder and open-notice lists are keyset readers (`shared/keysetFilter.js`) | PS-SAFE-API-012 | — |
+| §1, §3–§5 | CS-1: explicit scan list; the isolated parts worker; PDF, audio and video parts through L1 and L2; whole-upload match handling; `file_too_large_to_check`; video covers on posts; incomplete video sets fail closed | PS-SAFE-API-906 (P0) | 15 `dab83d6a…` / `40a8ec51…` |
+| §6 | CS-1: the Discord connector avatar is no longer hotlinked (decision b2) | 906 | — |
+| §7 | CS-6 item 3: the L1 verdict cache (24 h at stage, 7-day prune) | PS-SAFE-API-912 | 16 `da7e6456…` / `359a2b38…` |
+| §8, §9 | CS-2 / 16-6b: minor-mode call rule and blocks at join, on the owner's follow rule (`minor-mode-2026-10-30.2`; Main stand-in: friends the teen sent or accepted) | PS-AGE-API-907, PS-SAFE-API-014 | — |
+| §10 | CS-6 item 4: a forward reuses the source's verdicts; CS-2: in-call report details (`call-report-2026-10-31.1`) | 912, 907 | 17 `f1f6219b…` / `5bbda34f…` |
+| §9.2, §11, §16.3 | The interim privacy notice (catalog `interimNotices`; LIVE on the web since 31 Oct); PS-SEC-DEP-025 applied (lock `c71cf5a5…`) | PS-LEGAL-API-042, PS-SEC-DEP-025 | — |
+| §12, §16 | CS-3: reported DM conversations preserved under the 1-year hold; the owner's `child_grooming` reason (`report-reasons-2026-10-31.1`) | PS-SAFE-API-908 | 18 `9262d231…` / `798a11f1…` |
+| §13–§15 | CS-6 item 2: the send contract (`cs6-send-2026-10-31.3`); G1 owner media while held; G2 `failed` | 912 | 19 `e8fb44ff…` / `097b72ae…`; 20 `bf025426…` / `2ed9a181…` |
+
+- **Unchanged and audited:** 911 (one call-setup endpoint; nothing sees call media) and CS-5 (built in Round 2) (§8.2, §8.3).
+- **Deferred by decision:**
+  - CS-4 (waits for NCMEC);
+  - CS-6 items 1 and 5 (after release 2, coordinator);
+  - the Discord import (post-seal).
+- **Every migration** is source-only, pre-approved (A3), proven on a disposable Postgres with a data-preserving rollback, and applied only at the release-2 grant, in the order of context §2.3 (each entry lists its prerequisite reads).
+
+### 17.2 LEGAL FACTS (from code; PROPOSED where code sets no period)
+
+- **(a) Preserved DM conversation (CS-3):**
+  - **Window:** the reported message (or, for an account or persona report or an L1 match, the event's time), plus up to 100 earlier messages from the 30 days before and up to 50 later messages from the 7 days after.
+  - **What is kept:** ids, sender, times, the stored text and its sealed copy. No media bytes are copied.
+  - **Hold:** at least 1 year, never pruned automatically. It outlives the messages and the accounts.
+  - **Triggers:** csam and `child_grooming` reports by a participant, and L1 matches in a conversation.
+- **(b) Call details:**
+  - `call_sessions` holds the scope, thread, mode, times and room; `call_participants` holds who joined and left, and when.
+  - No retention is set in code. Participant rows are purged at account deletion. A report's call snapshot lives as long as its report.
+  - Calls are encrypted in transit and never recorded.
+  - **PROPOSED:** delete call rows 90 days after the call ends.
+- **(c) Deletion after the 30-day recovery deadline:** no time bound in code. The purge starts on the next scheduler run, then waits at the root-only copy review (PS-DEL-API-008), and a stall alerts the operator. **PROPOSED:** review and erasure complete within 30 days after the deadline.
+- **(d) Push tokens and time zone** (`push_installations`, `mobileRetentionService.cleanupPushRetention`):
+  - A device row (token, time zone) is deleted 90 days after it is disabled, or after it is detached from its account (`RORA_PUSH_INSTALLATION_RETENTION_DAYS`, floor 90).
+  - Push delivery records are deleted 30 days after they end.
+  - An attachment expires 90 days after its last registration (`ATTACHMENT_TTL_DAYS`), and then gets no pushes. The row itself is removed only when disabled or detached.
+  - **PROPOSED:** also delete a row 90 days after its attachment expires.
+- **(e) Screening results and fingerprints** (confirmed):
+  - L1 clearances are reused for 24 hours (`CLEARANCE_MAX_AGE_SECONDS`) and pruned after 7 days (migration 16). A clearance is void as soon as the same bytes are a known match.
+  - L2 answers are reused for 30 days (`REUSE_TTL_SECONDS`). The rows have no prune in code; they are purged with the account. **PROPOSED:** delete 30 days after completion.
+  - L1 match evidence: sealed, held for at least 1 year.
+- **(f) TAKE IT DOWN request records** (migration 06): the record of the notice has no delete grant and its notice fields are frozen at receipt, so it is kept indefinitely today; it has no account reference, so it is unaffected by account deletion. **PROPOSED:** keep 3 years after the request closes, then delete by an operator step.
+- **(g) Parent-link events** (migrations 12/13): no prune in code. They are deleted with the link or with either account (cascade). An ended link and its log otherwise remain. **PROPOSED:** delete 1 year after the link ends.
+
+### 17.3 Bindings (android's cumulative request folded)
+
+- **The fold:** android's `docs/reports/platform-sweep-2026-10/android/legal-binding-request.json` at **`fc15e432ef3a4b256c247b278535d107ccebb3ff`** (client-work #1491), 13 files.
+  - Every `required` hash was verified against that commit's blobs (13/13).
+  - 7 entries were refreshed: `settingsBlock.jsx`, `AestheticPhoneSettings.jsx`, `SettingsDangerZone.jsx`, `CurrentPolicy.jsx` (`ef4d35b2…`, identical to the live interim renderer `c37dee83`), `nativeAttachmentActions.js`, `ReportUserModal.jsx`, `reportSubmission.js`. The other 6 already matched.
+- **Combined view** (this tree + android's `fc15e432` `rora-frontend`): `checkLegalRelease` reports only the 4 inherited issues, so 349/349 bindings match. `activationAllowed=false`.
+- **What android still adds** (its request says `boundFilesFinal: false`: the Verse, Hub and post consumers, and the grooming reason): it comes with android's final CS client-source, and I apply it at my client review or at assembly.
+- **On this tree alone,** `checkLegalRelease` shows android's newer client bytes as mismatches. That is expected: the server tree carries older client files.

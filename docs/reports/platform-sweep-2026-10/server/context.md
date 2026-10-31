@@ -5,26 +5,17 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task (this handoff):** `server-fix-continue` (exec `server-mvw2eiya-oog4t`): **the `child_grooming` reason + the interim web receipt** (`phase3-round3.md` §16), published as server-work.
-  - **The reason** (owner 31 Oct, CS-3):
-    - it is in `REASON_CODES` / `MAIN_REPORT_REASONS` (after CSAM) / `CHILD_SAFETY_RESTRICTED_CODES`, and NOT hard policy;
-    - it is folded into migration 18 (sha `9262d231…`, rollback `798a11f1…`): the reason constraint superset, the restricted set from md5 `feff0b11…`, the trigger and the function;
-    - it is mirrored in the portal `constants.js`/`mediaSafety.js` and the worker `media_policy.py`;
-    - contract `report-reasons-2026-10-31.1`;
-    - tests: cs3 pgproof 17/17, `reportReasonsContract` 5/5, whole vitest 3671/3671;
-    - binding: contracts.js `f64f2fd0…`.
-  - **The interim web release is LIVE-VERIFIED.** The receipt is copied verbatim to `interim-web-deploy-receipt.md`; finding 042's interim state is live-verified.
-  - **NEXT: the ONE CS server-source.**
-    - **LEGAL FACTS (a)-(g):**
-      - (a): §12, the window;
-      - (b): §10.5, call details;
-      - (e): §7 / §10;
-      - (c): no code bound after the 30-day deadline (PROPOSED 30 days);
-      - (d): `pushArch/pushInstallationModel.js` (`last_seen_at`, `disabled_at`), still to read;
-      - (f): migration 12, takedown;
-      - (g): migrations 12/13, parent links.
-    - **Fold android's latest cumulative legal-binding-request.json:** fetch `origin/android/platform-sweep`, verify every hash at that commit, name it, and make sure it includes `CurrentPolicy.jsx`.
-    - **Review:** the iMac reviews it as one delta from `1bc24f8a` (the #1405 facets carry; G1, G2 and the reason are new).
+- **Current task (this handoff):** `server-fix-continue` (exec `server-mvw2sli0-0pqla`): **the ONE CS server-source** (`phase3-round3.md` §17), published as server-work and then as server-source (final step, per the KEEP MOVING directive).
+  - It is one delta from the Round 2 carry `1bc24f8a`, and the #1405 facets carry. The §17.1 table lists §1-§16 and migrations 15-20.
+  - LEGAL FACTS (a)-(g) are in §17.2: (b), (c), (d), (e), (f) and (g) carry PROPOSED periods for the owner.
+  - Bindings: android's cumulative request at **`fc15e432`** is folded: 13/13 verified, 7 refreshed. The combined view is 349/349; `activationAllowed=false`. Android's request says `boundFilesFinal: false`, so fold again at the client review or assembly.
+  - Whole vitest 3671/3671.
+- **What happens next:**
+  - **The iMac reviews the CS server-source** (`server-review`). On changes-required it goes to `server-address-review` (r3 counters), fixing only those findings.
+  - **Android incorporates it once:** one buildable delta client-source with R3C-1/R3C-2, the CS client parts, `failed` rendering and the grooming reason, plus a cumulative binding request. Then `server-review-client` (delta from `3eef61b3`, my changes-required verdict from exec `server-mvvmngot-kxu2x`, `client-review-3eef61b3.md`: only R3C-1/R3C-2 plus the CS delta).
+  - **Release 2 assembly** when the coordinator approves (context §2).
+  - **No Round 2 or CS server work remains** except review fixes and the optional coordinator decision on `child_grooming` as hard policy. CS-4 waits for NCMEC; CS-6 items 1 and 5 come after release 2.
+- **Then (#1493):** `server-fix-continue` (exec `server-mvw2eiya-oog4t`): the `child_grooming` reason + the interim receipt (§16), `5cebeb43`.
 - **Then (#1489):** `server-fix-continue` (exec `server-mvw1rbx5-qujgn`): CS-6 G2 (§15), `640a1a0f`. Migration 20 'failed' + the worker flag; pgproof 9/9. Coordinator: CS-6 items 1 and 5 come after release 2.
 - **Then (#1485):** `server-fix-continue` (exec `server-mvw12ckr-s43ed`): CS-6 G1 (§14), `164968b3`. Migration 19 + Channel Hub v2; pgproof 10/10.
 - **Previous handoff:** `server-contract-request` (exec `server-mvvwb8te-t460h`), #1481 `7152d52e` (the CS-6 send contract `.1`, §13).
