@@ -1,3 +1,5 @@
+Current release-2 correction: [PS-UX-IOS-720 launcher](ps720-launcher-correction.md), base 6b725e84, iMac #1567/#1563. Source/runtime22/22; required regression suites and lint pass. Server-owned legal binding and129 intentional freeze hash updates are required before the buildable candidate. R3C-5/R3C-6 accepted by server#1569. MAIN UI TOUCHED:none.
+
 Current release-2 correction: [R3C-5 / R3C-6](release2-contract-corrections.md), base 53483b81, server review #1561. Both failures reproduced and corrected; local pipeline 63/63, recovery 23/23, Phase 6 39/39, lint 0 errors. Exact-head CI is recorded in the handoff. Independent review and combined-R release gates remain. MAIN UI TOUCHED: none.
 
 Phase 3 r3 CS-1 refusal checkpoint: see [r3-cs1-refusals.md](r3-cs1-refusals.md). Partial 906 client implementation, fixture only; 83 Node + 33 Channel checks and 49 browser assertions passed. No build/install/live proof. Canonical 906 remains open; no duplicate finding row.

@@ -65,7 +65,7 @@ import {
   unavailable,
 } from "./commands/commandResult.js";
 import { dispatchRuntimeWindowAction } from "./commands/runtimeEventBridge.js";
-import { VERSE_ROLE, resolveVerseActor } from "./commands/verseAuthority.js";
+import { PANEL_TIER, VERSE_ROLE, resolvePanelTier, resolveVerseActor } from "./commands/verseAuthority.js";
 
 // Read at every `completed` whose destination is a surface the user is now
 // looking at — a route, a focused region, a re-rendered section. Returning
@@ -987,14 +987,44 @@ export default function VerseNav() {
     return resolvedVerseId && canonicalVerseMode === "self-verse" ? "self_verse" : "aesthetics";
   }, [canonicalVerseMode, canonicalVerseType, resolvedVerseId]);
 
+  const subAccnt = subAccState;
+  const currentUserRole = subAccnt?.membership?.role ?? null;
+
+  // PHASE 1 (H17) — canonical ownership synthesised into panel authority.
+  //
+  // Before this phase every owner gate in this switch was
+  // `currentUserRole !== "owner"`, read only from `subAccnt.membership.role`.
+  // An owner whose membership row was absent, inactive, or repaired as `member`
+  // was refused their own controls while remaining the canonical owner in the
+  // database — and the backend would have accepted them, because every one of
+  // these paths gates on `verses.owner_user_id` through `_requireVerseOwner`.
+  //
+  // `verseActor` resolves through the SAME module the backend authorities read,
+  // so the client's answer and the server's answer are the same value. It is not
+  // a bypass: `resolveVerseActor` only promotes when ownership is proven or
+  // cannot be disproven, and demotes a membership row that merely CLAIMS owner
+  // once `verses.owner_user_id` disproves it.
+  const verseActor = useMemo(() => resolveVerseActor({
+    viewerUserId: subAccnt?.user_id ?? subAccnt?.userId ?? null,
+    ownerUserId:  verse?.owner_user_id ?? null,
+    membership:   subAccnt?.membership ?? null,
+    role:         currentUserRole,
+    customRoles:  verse?.governance?.roles ?? null,
+  }), [subAccnt?.user_id, subAccnt?.userId, subAccnt?.membership, verse?.owner_user_id, verse?.governance?.roles, currentUserRole]);
+  const actorIsVerseOwner = verseActor.role === VERSE_ROLE.OWNER;
+  // The manifest opts out of the operator console only. Derive the same tier
+  // as CommandPanelBlock so audience navigation and its structural Exit survive.
+  const commandPanelDisabled = verseManifest?.runtime?.commandPanel?.enabled === false
+    && resolvePanelTier(verseActor) === PANEL_TIER.OPERATOR;
+
   const commandPanelRouteLockEnabled = useMemo(
     () => (
       Boolean(rawPayload) &&
       canonicalVerseMode === "self-verse" &&
-      verseManifest?.runtime?.commandPanel?.enabled !== false &&
+      !commandPanelDisabled &&
       !verseRouteUnauthorized
     ),
-    [canonicalVerseMode, rawPayload, verseManifest?.runtime?.commandPanel?.enabled, verseRouteUnauthorized],
+    [canonicalVerseMode, rawPayload, commandPanelDisabled, verseRouteUnauthorized],
   );
 
   // Self-verses are a sealed surface: the ONLY way out is the Command Panel's
@@ -1172,31 +1202,6 @@ export default function VerseNav() {
     replaceRouteLocationState({});
   }, [rawPayload, location.state?.freshCreation, location.state?.recipeKey, resolvedVerseId, replaceRouteLocationState, location.pathname, verseManifest]);
 
-  const subAccnt = subAccState;
-  const currentUserRole = subAccnt?.membership?.role ?? null;
-
-  // PHASE 1 (H17) — canonical ownership synthesised into panel authority.
-  //
-  // Before this phase every owner gate in this switch was
-  // `currentUserRole !== "owner"`, read only from `subAccnt.membership.role`.
-  // An owner whose membership row was absent, inactive, or repaired as `member`
-  // was refused their own controls while remaining the canonical owner in the
-  // database — and the backend would have accepted them, because every one of
-  // these paths gates on `verses.owner_user_id` through `_requireVerseOwner`.
-  //
-  // `verseActor` resolves through the SAME module the backend authorities read,
-  // so the client's answer and the server's answer are the same value. It is not
-  // a bypass: `resolveVerseActor` only promotes when ownership is proven or
-  // cannot be disproven, and demotes a membership row that merely CLAIMS owner
-  // once `verses.owner_user_id` disproves it.
-  const verseActor = useMemo(() => resolveVerseActor({
-    viewerUserId: subAccnt?.user_id ?? subAccnt?.userId ?? null,
-    ownerUserId:  verse?.owner_user_id ?? null,
-    membership:   subAccnt?.membership ?? null,
-    role:         currentUserRole,
-    customRoles:  verse?.governance?.roles ?? null,
-  }), [subAccnt?.user_id, subAccnt?.userId, subAccnt?.membership, verse?.owner_user_id, verse?.governance?.roles, currentUserRole]);
-  const actorIsVerseOwner = verseActor.role === VERSE_ROLE.OWNER;
   useEffect(() => {
     if (!resolvedVerseId || !canonicalVerseType) return;
     const current = routeStateRef.current || {};
@@ -2326,7 +2331,7 @@ export default function VerseNav() {
           // Older recipe chrome still opens the panel before leaving.
           if (
             canonicalVerseMode === "self-verse" &&
-            verseManifest?.runtime?.commandPanel?.enabled !== false &&
+            !commandPanelDisabled &&
             intent.from !== "CommandPanelBlock" && intent.from !== "ReaderFrame"
             && intent.from !== "ChannelHubPhone" && intent.from !== "ShowcaseFrame"
           ) {
@@ -3591,11 +3596,8 @@ export default function VerseNav() {
           // produces an empty list rather than crashing when the recipe
           // isn't channel_hub yet.
           //
-          // parking2 §3.3 — When the compiled manifest opts the panel
-          // out (`runtime.commandPanel.enabled === false`), refuse to
-          // open. CommandPanelBlock itself also renders a disabled
-          // notice in case the intent slipped past us.
-          if (verseManifest?.runtime?.commandPanel?.enabled === false) {
+          // Keep the operator opt-out without suppressing the audience shell.
+          if (commandPanelDisabled) {
             return unavailable(COMMAND_REASON.PANEL_DISABLED,
               "The command panel is switched off for this Verse.");
           }
@@ -3735,7 +3737,7 @@ export default function VerseNav() {
           // Lightweight — open the command panel pre-seeded with a
           // search that surfaces the help-style commands. The panel
           // itself is the help surface for now.
-          if (verseManifest?.runtime?.commandPanel?.enabled === false) {
+          if (commandPanelDisabled) {
             return unavailable(COMMAND_REASON.PANEL_DISABLED,
               "The command panel is switched off for this Verse.");
           }
@@ -5619,7 +5621,7 @@ export default function VerseNav() {
       return failed(COMMAND_REASON.HANDLER_THREW,
         "That command hit an error and stopped. Nothing was confirmed.");
     }
-  }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, subAccnt?.versetype, canonicalVerseMode, canonicalVerseType, canonicalWriteVerseType, navigate, replaceRouteLocationState, stripLiveChatState, buildSettingsRouteState, location.pathname, location.search, location.hash, logBestEffortIntentError, fetchVerseSettings, patchState, allowedTosOrigins, dispatchTabletUiClose, isAestheticTablet, isAestheticPhone, navTabletSection, tabletSection, actorIsVerseOwner, buildVersePostShareTarget, buildBoardShareTarget, buildTrackerShareTarget, buildVerseInviteShareTarget, refreshVerseMembers, refreshRecipeState, refetchVerse, markChannelRead, returnToDeepLinkOrigin, verseRooms, verseManifest?.recipe?.key, recipeState?.design_studio]);
+  }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, subAccnt?.versetype, canonicalVerseMode, canonicalVerseType, canonicalWriteVerseType, navigate, replaceRouteLocationState, stripLiveChatState, buildSettingsRouteState, location.pathname, location.search, location.hash, logBestEffortIntentError, fetchVerseSettings, patchState, allowedTosOrigins, dispatchTabletUiClose, isAestheticTablet, isAestheticPhone, navTabletSection, tabletSection, actorIsVerseOwner, commandPanelDisabled, buildVersePostShareTarget, buildBoardShareTarget, buildTrackerShareTarget, buildVerseInviteShareTarget, refreshVerseMembers, refreshRecipeState, refetchVerse, markChannelRead, returnToDeepLinkOrigin, verseRooms, verseManifest?.recipe?.key, recipeState?.design_studio]);
 
   // One-shot handoff from Main Overview. The runtime must own this operation:
   // it proves owner authority, mints the revocable invite, then opens the same

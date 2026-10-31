@@ -1,0 +1,923 @@
+{
+  "base": "6b725e84c5d31cb3cd5bdcda0a0b541f72f93339",
+  "finding": "PS-UX-IOS-720",
+  "instruction": "Server-owned deliberate baseline correction only. Update bodyHash for these three actual intent changes and handlerBodyHash for their inventory rows. Preserve every other field, assertion and authority gate. Do not broadly regenerate unrelated baseline fields.",
+  "arms": [
+    {
+      "intents": [
+        "EXIT_VERSE"
+      ],
+      "old": "030c6f51e47e07ae",
+      "required": "42189610aa38e494"
+    },
+    {
+      "intents": [
+        "OPEN_COMMAND_PANEL"
+      ],
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "intents": [
+        "OPEN_COMMAND_HELP"
+      ],
+      "old": "f0aa822a4d5fbc61",
+      "required": "24cba4422525cbfb"
+    }
+  ],
+  "inventoryRowCount": 126,
+  "rows": [
+    {
+      "recipeKey": "channel_hub",
+      "id": "access:invite-links",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "channel_hub",
+      "id": "audit:history",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "channel_hub",
+      "id": "command:help",
+      "intent": "OPEN_COMMAND_HELP",
+      "old": "f0aa822a4d5fbc61",
+      "required": "24cba4422525cbfb"
+    },
+    {
+      "recipeKey": "channel_hub",
+      "id": "comms:invite",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "channel_hub",
+      "id": "comms:view-members",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "channel_hub",
+      "id": "diagnostics:recipe",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "channel_hub",
+      "id": "members:moderate",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "channel_hub",
+      "id": "members:open-directory",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "channel_hub",
+      "id": "members:report",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "channel_hub",
+      "id": "moderation:queue",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "channel_hub",
+      "id": "moderation:restricted-channels",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "channel_hub",
+      "id": "owner:access-requests",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "channel_hub",
+      "id": "resources:add",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "channel_hub",
+      "id": "resources:add-link",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "channel_hub",
+      "id": "resources:add-text",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "channel_hub",
+      "id": "resources:import-pack",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "channel_hub",
+      "id": "resources:open-library",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "channel_hub",
+      "id": "resources:search",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "channel_hub",
+      "id": "resources:status",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "channel_hub",
+      "id": "resources:storage-note",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "channel_hub",
+      "id": "resources:upload-public-file",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "channel_hub",
+      "id": "runtime:setup-progress",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "channel_hub",
+      "id": "stats:channel-activity",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "channel_hub",
+      "id": "stats:verse-overview",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "channel_hub",
+      "id": "verse:info",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "collection_atlas",
+      "id": "command:help",
+      "intent": "OPEN_COMMAND_HELP",
+      "old": "f0aa822a4d5fbc61",
+      "required": "24cba4422525cbfb"
+    },
+    {
+      "recipeKey": "collection_atlas",
+      "id": "resources:add",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "collection_atlas",
+      "id": "resources:add-link",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "collection_atlas",
+      "id": "resources:add-text",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "collection_atlas",
+      "id": "resources:import-pack",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "collection_atlas",
+      "id": "resources:open-library",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "collection_atlas",
+      "id": "resources:search",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "collection_atlas",
+      "id": "resources:status",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "collection_atlas",
+      "id": "resources:storage-note",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "collection_atlas",
+      "id": "resources:upload-public-file",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "collection_atlas",
+      "id": "runtime:setup-progress",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "collection_atlas",
+      "id": "verse:info",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "discovery_loop",
+      "id": "command:help",
+      "intent": "OPEN_COMMAND_HELP",
+      "old": "f0aa822a4d5fbc61",
+      "required": "24cba4422525cbfb"
+    },
+    {
+      "recipeKey": "discovery_loop",
+      "id": "members:moderate",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "discovery_loop",
+      "id": "members:open-directory",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "discovery_loop",
+      "id": "members:report",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "discovery_loop",
+      "id": "resources:add",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "discovery_loop",
+      "id": "resources:add-link",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "discovery_loop",
+      "id": "resources:add-text",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "discovery_loop",
+      "id": "resources:import-pack",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "discovery_loop",
+      "id": "resources:open-library",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "discovery_loop",
+      "id": "resources:search",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "discovery_loop",
+      "id": "resources:status",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "discovery_loop",
+      "id": "resources:storage-note",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "discovery_loop",
+      "id": "resources:upload-public-file",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "discovery_loop",
+      "id": "runtime:setup-progress",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "discovery_loop",
+      "id": "verse:info",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "hearth",
+      "id": "access:invite-links",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "hearth",
+      "id": "audit:history",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "hearth",
+      "id": "command:help",
+      "intent": "OPEN_COMMAND_HELP",
+      "old": "f0aa822a4d5fbc61",
+      "required": "24cba4422525cbfb"
+    },
+    {
+      "recipeKey": "hearth",
+      "id": "comms:view-members",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "hearth",
+      "id": "diagnostics:recipe",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "hearth",
+      "id": "members:moderate",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "hearth",
+      "id": "members:open-directory",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "hearth",
+      "id": "members:report",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "hearth",
+      "id": "resources:add",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "hearth",
+      "id": "resources:add-link",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "hearth",
+      "id": "resources:add-text",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "hearth",
+      "id": "resources:import-pack",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "hearth",
+      "id": "resources:open-library",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "hearth",
+      "id": "resources:search",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "hearth",
+      "id": "resources:status",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "hearth",
+      "id": "resources:storage-note",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "hearth",
+      "id": "resources:upload-public-file",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "hearth",
+      "id": "runtime:setup-progress",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "hearth",
+      "id": "setup:open-checklist",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "hearth",
+      "id": "stats:hearth",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "hearth",
+      "id": "verse:info",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "open_hours",
+      "id": "access:invite-links",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "open_hours",
+      "id": "audit:history",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "open_hours",
+      "id": "command:help",
+      "intent": "OPEN_COMMAND_HELP",
+      "old": "f0aa822a4d5fbc61",
+      "required": "24cba4422525cbfb"
+    },
+    {
+      "recipeKey": "open_hours",
+      "id": "comms:view-members",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "open_hours",
+      "id": "diagnostics:recipe",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "open_hours",
+      "id": "members:moderate",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "open_hours",
+      "id": "members:open-directory",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "open_hours",
+      "id": "members:report",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "open_hours",
+      "id": "resources:add",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "open_hours",
+      "id": "resources:add-link",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "open_hours",
+      "id": "resources:add-text",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "open_hours",
+      "id": "resources:import-pack",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "open_hours",
+      "id": "resources:open-library",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "open_hours",
+      "id": "resources:search",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "open_hours",
+      "id": "resources:status",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "open_hours",
+      "id": "resources:storage-note",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "open_hours",
+      "id": "resources:upload-public-file",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "open_hours",
+      "id": "runtime:setup-progress",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "open_hours",
+      "id": "setup:open-checklist",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "open_hours",
+      "id": "stats:open-hours",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "open_hours",
+      "id": "verse:info",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "reader",
+      "id": "access:invite-links",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "reader",
+      "id": "command:help",
+      "intent": "OPEN_COMMAND_HELP",
+      "old": "f0aa822a4d5fbc61",
+      "required": "24cba4422525cbfb"
+    },
+    {
+      "recipeKey": "reader",
+      "id": "comms:invite",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "reader",
+      "id": "reader:stats",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "reader",
+      "id": "reader:view-setup",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "reader",
+      "id": "resources:add",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "reader",
+      "id": "resources:add-link",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "reader",
+      "id": "resources:add-text",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "reader",
+      "id": "resources:import-pack",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "reader",
+      "id": "resources:open-library",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "reader",
+      "id": "resources:search",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "reader",
+      "id": "resources:status",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "reader",
+      "id": "resources:storage-note",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "reader",
+      "id": "resources:upload-public-file",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "reader",
+      "id": "runtime:setup-progress",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "reader",
+      "id": "verse:info",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "showcase_wall",
+      "id": "access:invite-links",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "showcase_wall",
+      "id": "command:help",
+      "intent": "OPEN_COMMAND_HELP",
+      "old": "f0aa822a4d5fbc61",
+      "required": "24cba4422525cbfb"
+    },
+    {
+      "recipeKey": "showcase_wall",
+      "id": "comms:invite",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "showcase_wall",
+      "id": "resources:add",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "showcase_wall",
+      "id": "resources:add-link",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "showcase_wall",
+      "id": "resources:add-text",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "showcase_wall",
+      "id": "resources:import-pack",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "showcase_wall",
+      "id": "resources:open-library",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "showcase_wall",
+      "id": "resources:search",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "showcase_wall",
+      "id": "resources:status",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "showcase_wall",
+      "id": "resources:storage-note",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "showcase_wall",
+      "id": "resources:upload-public-file",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "showcase_wall",
+      "id": "runtime:setup-progress",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "showcase_wall",
+      "id": "showcase:add-material",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "showcase_wall",
+      "id": "showcase:view-setup",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "recipeKey": "showcase_wall",
+      "id": "verse:info",
+      "intent": "OPEN_COMMAND_PANEL",
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    }
+  ],
+  "legalBinding": {
+    "current": "6b64024ea37594fcf944c257c3ca5d09c77565dfe4ce88ebd252c89ed33e02bb",
+    "required": "373856b7ebbe8509d89cca250089cf8df19343acbd7b3ea056621019aaf160d0"
+  },
+  "boundFile": "rora-frontend/src/verseNav.jsx",
+  "baselineFiles": [
+    "backend-logic/tests/commandPanelFreeze/frozen/command-inventory.json",
+    "backend-logic/tests/commandPanelFreeze/frozen/intent-surface.json"
+  ],
+  "requestedAction": "Review PS-UX-IOS-720 source and22/22 runtime proof, update only these129 intentional hash fields and verseNav legal binding, publish one narrow server-source. Do not remove assertions or change authority/endpoint/payload fields."
+}

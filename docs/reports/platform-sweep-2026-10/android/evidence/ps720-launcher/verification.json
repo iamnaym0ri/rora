@@ -1,0 +1,112 @@
+{
+  "execution": "android-mvwr8o85-0sxfj",
+  "input": "#1567 carrying #1563",
+  "base": "6b725e84c5d31cb3cd5bdcda0a0b541f72f93339",
+  "cumulativeReviewBase": "53483b81cc657786cc558970771d4d385f39ead1",
+  "finding": "PS-UX-IOS-720",
+  "sourceFiles": {
+    "rora-frontend/src/verseNav.jsx": "373856b7ebbe8509d89cca250089cf8df19343acbd7b3ea056621019aaf160d0",
+    "rora-frontend/tests/contracts/verseCommandPanel.launcherOptOut.test.mjs": "e472df7bafcd9b8e2dc73d48eeb718d9865b01c4f0bd7322313ff80a432c7272"
+  },
+  "runtime": {
+    "current": "22/22",
+    "previousHandler": "15/22;7 reproduced failures",
+    "scope": "Real Reader onClick and real VerseNav callback, source expressions, injected closure; no mounted React/browser/phone claim"
+  },
+  "checks": {
+    "pipeline": "63/63",
+    "recovery": "23/23",
+    "phase6": "39/39",
+    "parity": "7/7,61440 assertions",
+    "authority": "51/51",
+    "operations": "18/18",
+    "freeze": "9684/9813;129 intentional hash differences require server baseline update",
+    "lintErrors": 0,
+    "lintWarnings": 115
+  },
+  "steps": [
+    {
+      "name": "pipeline",
+      "command": "node backend-logic/tests/pipelineReconstructionPhase4.contract.mjs",
+      "exitCode": 0
+    },
+    {
+      "name": "recovery",
+      "command": "node --test rora-frontend/tests/contracts/verseCommandPanel.cp05-recovery.test.mjs",
+      "exitCode": 0
+    },
+    {
+      "name": "phase6",
+      "command": "node C:\\rw\\main-b4\\output\\ps-release-ci-a1\\toolchain\\node_modules\\npm\\bin\\npm-cli.js --prefix backend-logic run -s test:command-panel-phase6",
+      "exitCode": 0
+    },
+    {
+      "name": "phase2",
+      "command": "node C:\\rw\\main-b4\\output\\ps-release-ci-a1\\toolchain\\node_modules\\npm\\bin\\npm-cli.js --prefix backend-logic run -s test:command-panel-phase2",
+      "exitCode": 1
+    }
+  ],
+  "bindings": {
+    "count": 349,
+    "matches": 348,
+    "mismatches": [
+      "rora-frontend/src/verseNav.jsx"
+    ],
+    "activationAllowed": false,
+    "boundFilesFinal": true
+  },
+  "serverOwnedCorrections": [
+    "one legal binding",
+    "three intent bodyHash fields",
+    "126 inventory handlerBodyHash fields"
+  ],
+  "ordinaryBuild": "Not run: prebuild freeze and legal integrity gates await server-owned corrections; no bypass",
+  "ci": "No green candidate claim pending narrow server source",
+  "rawLogDirectory": "C:\\rw\\main-b4\\output\\ps720-a1",
+  "rawLogs": {
+    "lint.log": {
+      "sha256": "65c999268f722f7b0f112baef97563cae0fd098af6fb3cba6c00ba323260ef75",
+      "bytes": 27760
+    },
+    "phase2.log": {
+      "sha256": "14061b4ad07c749340491ceccef2ca89836e13e1aba3c700cecdf72202ce1d95",
+      "bytes": 17283
+    },
+    "phase6.log": {
+      "sha256": "5a91a01868cf1a3a45e396bc096d6dbab1d630dd3c98425f5a7f8ba27c10dd77",
+      "bytes": 194
+    },
+    "pipeline.log": {
+      "sha256": "f7f3c09fa8ddaf8dd9e0ba2753d4317c393fbe65b7bd6c9ab8247757591ceb13",
+      "bytes": 56
+    },
+    "recovery.log": {
+      "sha256": "3cb5c2bba9447cb5e1e39069309a33ba137b13e473d08dcffd0085703fc77fcf",
+      "bytes": 4785
+    },
+    "runtime-before.log": {
+      "sha256": "841ea23cf4d2569db8c7fa48455fecdf4bef4f3e8afad0dc69d55a8cfb7f69a5",
+      "bytes": 9506
+    },
+    "runtime-final.log": {
+      "sha256": "f2d48ad96af15ad12f5f5b93dfa6148a2e5c32d1eef3c8c3be0d0fd3a84847b0",
+      "bytes": 4787
+    },
+    "runtime.log": {
+      "sha256": "ad29ce899e512501217c3852d9b696cb19ad3b3c1cef290699dec0d2d858a1b3",
+      "bytes": 6462
+    },
+    "test-lint.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  },
+  "guards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "mainUiTouched": "none",
+  "phoneSocialProductionActions": 0,
+  "skillsUsed": []
+}
