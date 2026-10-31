@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { REPORT_REASONS, REPORT_REASON_CODES, REPORT_SUBJECT_TYPES } from './reportCatalog.js';
 import { postReportSubject, commentReportSubject, submitContentReport, reportFailureMessage } from './reportSubmission.js';
 
 const packet = { packetId: 'packet-999', verse: { verseId: 218, verseKey: 'self', recipeKey: 'reader' },
@@ -43,7 +46,7 @@ test('only a receipt or exact duplicate contract confirms reporting', async () =
 });
 
 test('B5 reason adapter preserves categories and hides debug errors', async () => {
-  for (const reason of ['spam','targeted_harassment','hate_speech','violent_content','adult_policy_violation','csam','self_harm','copyright','misinformation','other']) {
+  for (const reason of ['spam','targeted_harassment','hate_speech','violent_content','adult_policy_violation','csam','child_grooming','self_harm','copyright','misinformation','other']) {
     let sent;
     const client = { post: async (_url, body) => { sent = body; return { status: 201, data: { reportId: 'fixture', status: 'open' } }; } };
     await submitContentReport(client, subject, reason, reason === 'other' ? 'context' : '');
@@ -52,5 +55,35 @@ test('B5 reason adapter preserves categories and hides debug errors', async () =
   for (const status of [400,401,403,404,409,422,429,500,503,undefined]) {
     const message = reportFailureMessage({ response: { status, data: { error: 'PRIVATE_SERVER_DEBUG' } } });
     assert.ok(message); assert.ok(!message.includes('PRIVATE_SERVER_DEBUG'));
+  }
+});
+
+test('grooming reason follows the exact published vocabulary and order', () => {
+  const bytes = readFileSync(new URL('../../../../docs/reports/platform-sweep-2026-10/server/contracts/report-reasons-contract.json', import.meta.url));
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), '804bcfa24f0829cdd7e62797ddad10833b2fe0561e7b2b681ac311ee51c9770a');
+  const contract = JSON.parse(bytes);
+  assert.equal(contract.version, 'report-reasons-2026-10-31.1');
+  assert.deepEqual(REPORT_REASON_CODES, contract.listOrder);
+  assert.deepEqual(REPORT_REASONS.find(reason => reason.code === contract.reason.code), {
+    code: contract.reason.code, label: contract.reason.label,
+  });
+  assert.equal(contract.reason.detailsRequired, false);
+});
+
+test('grooming reports retain Main/Verse subject identities and optional call metadata', async () => {
+  for (const subjectType of Object.values(REPORT_SUBJECT_TYPES)) {
+    const verse = subjectType.startsWith('verse_');
+    const calls = [];
+    const target = { subjectType, subjectId: '901', originArchitecture: verse ? 'verse' : 'main', verseType: verse ? 'aesthetic_club' : null };
+    if (subjectType === REPORT_SUBJECT_TYPES.VERSE) target.callSessionId = 902;
+    const result = await submitContentReport({ post: async (...args) => { calls.push(args); return {
+      status: 201, data: { reportId: 'fixture-receipt', status: 'open', reviewAutomationPending: true },
+    }; } }, target, 'child_grooming', '');
+    assert.equal(result.action, 'reported');
+    assert.deepEqual(calls, [['/rora/main/moderation/report', {
+      subject_type: subjectType, subject_id: '901', origin_architecture: target.originArchitecture,
+      verse_type: target.verseType, reason_code: 'child_grooming', details: null, subaccount_id: null,
+      ...(target.callSessionId ? { call_session_id: '902' } : {}),
+    }]]);
   }
 });

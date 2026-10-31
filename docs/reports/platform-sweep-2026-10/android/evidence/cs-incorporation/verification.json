@@ -1,0 +1,71 @@
+{
+  "proof": "source and isolated actual-component fixtures; not installed or live",
+  "base": "9f3ce6647dacc8683f00f069907952c1a590db92",
+  "server": "42359007926f07ca86b299a140215aa0233d053f",
+  "merge": "774b3ebc413b66edb19d6736d628fefb4ee449fd",
+  "inputArtifactHashes": {
+    "docs/reports/platform-sweep-2026-10/server/phase3-round3.md": "94503e5884b10da406a054906747834b575f28332885da2513d373805d92e423",
+    "shared/legal/release.json": "0b5d8d7d4cf43a85431048a52ae7e80450e9c60c71158f3f516ae871c72ea6f3",
+    "docs/reports/platform-sweep-2026-10/server/contracts/cs6-send-contract.json": "f410cdff38199e97111e440674218b0d1306158e12cf8f3f603b312de998609c",
+    "docs/reports/platform-sweep-2026-10/server/contracts/report-reasons-contract.json": "804bcfa24f0829cdd7e62797ddad10833b2fe0561e7b2b681ac311ee51c9770a",
+    "docs/reports/platform-sweep-2026-10/server/contracts/minor-mode-contract.json": "72034f954c6113f804457212abbcff6e25c02ab07aaa1669e37a1c75e8af7ded",
+    "docs/reports/platform-sweep-2026-10/server/context.md": "1997262f240f52317633bb3c9ef5569196cc03647eee4cb7e5898cc0c2fcbaf7"
+  },
+  "legalBindings": {
+    "matching": 349,
+    "total": 349
+  },
+  "activationAllowed": false,
+  "deployGuards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "lockHashes": {
+    "rora-frontend/package-lock.json": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "backend-logic/package-lock.json": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5"
+  },
+  "browser": {
+    "assertions": 325,
+    "widths": [
+      1280,
+      412
+    ],
+    "runtimeErrors": 0,
+    "externalRequests": 0,
+    "realApiRequests": 0
+  },
+  "node": {
+    "passed": 8,
+    "failed": 0
+  },
+  "lint": {
+    "files": 4,
+    "errors": 0,
+    "warnings": 0
+  },
+  "ordinaryBuild": {
+    "passed": false,
+    "phase": "prebuild",
+    "isolationFiles": 17,
+    "operations": "18/18",
+    "freeze": "9812/9813",
+    "failure": "embedded.resources.http.viaImportedHelper adds unusableFileError from approved CS-1 change a7e56ba1b; server baseline review needed",
+    "viteReached": false,
+    "guardBypassed": false,
+    "newArtifact": false
+  },
+  "backendContractRuntimeCheck": "Not executed: backend zod is not installed. Legacy reason gap is source evidence only.",
+  "fixtureCleanup": "Owned sweepgrooming browser and Vite32656 stopped. Abandoned non-listening prior CS1 fixture34396 and child42380 stopped after path/parent verification to release esbuild lock.",
+  "phoneActions": 0,
+  "socialLedgerDelta": 0,
+  "evidenceHashes": {
+    "browser.json": "c394fcb5ee59647502fe18ec3f89275d4af43c8fb62856d533571e8c5dcf2d2e",
+    "lint.log": "7e2bf25fe39ccec33482d37b2a481c602d95fb7c68a954b9e946af6e51779263",
+    "node.log": "2dd42f1b8dc51d9bd638d637f03eb81106b18c3ae1a251160cfe4c062e8b61ea",
+    "ordinary-build.log": "9f08ab5b605a01f7ee852fe1cef66d09b5831b34a6b654375f987e6d287e1e9b",
+    "report-1280.png": "9dc1a4b932ae4b2f07fa255eb724a5170cf0ba066eaa1ec7072ccdb2dce6cc6f",
+    "report-412.png": "de7b80f8a34fa00a0441cc0cdbfcfa87e2805a52965da12a7817df614b39d8d0",
+    "verify.py": "9ed4afc3570908ceed40427dd4ce0027ace2889187db7fc006278d3a8930bc2a"
+  }
+}

@@ -1,6 +1,6 @@
 {
-  "base": "fc15e432ef3a4b256c247b278535d107ccebb3ff",
-  "mergedServer": "1bc24f8a6314faf4b74c81ebaba1ac2b0a70f318",
+  "base": "9f3ce6647dacc8683f00f069907952c1a590db92",
+  "mergedServer": "42359007926f07ca86b299a140215aa0233d053f",
   "activationAllowed": false,
   "files": {
     "rora-frontend/src/Auth.jsx": {
@@ -8,7 +8,7 @@
       "required": "a96ed64691cc33ed0b1080efe10cf6383ff7ee391bf594ecc1770e03345a4617"
     },
     "rora-frontend/src/blocks/features/settingsBlock.jsx": {
-      "current": "21d9ddb28316e35f3d0b059a54f7132161fd288c48ed727ee2eb1d0f0d60aaca",
+      "current": "cde713af30428bb07a6a68435a947a5efc6d8f900eb61ce22544f07aeb34da39",
       "required": "cde713af30428bb07a6a68435a947a5efc6d8f900eb61ce22544f07aeb34da39"
     },
     "rora-frontend/src/main/MainShell.jsx": {
@@ -32,35 +32,35 @@
       "required": "76faafc442f582d8e36c84f9fa2a6774799ec8ea14e07cae2f9c300b0a2582a1"
     },
     "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx": {
-      "current": "79f41a1a43a4342cfb6b23289b9b4386c3cbec5e163542cc4ca73f55574d48d2",
+      "current": "2f91ac3f47d16e600aecea0c69761fcae08f5a49d7f649c9dcfe1b617c8ef539",
       "required": "2f91ac3f47d16e600aecea0c69761fcae08f5a49d7f649c9dcfe1b617c8ef539"
     },
     "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx": {
-      "current": "2fc6f3f85a87802e1ba15f14b0813ccc932a8ccc83d8992fefe40bb0497b4fbe",
+      "current": "14a3781e2e8dfa89aa7873625b4683adb338aa36a35b4b5b48d338b82df671dd",
       "required": "14a3781e2e8dfa89aa7873625b4683adb338aa36a35b4b5b48d338b82df671dd"
     },
     "rora-frontend/src/pages/legal/CurrentPolicy.jsx": {
-      "current": "1b026e10a72ca9332a42fc89f903f6f519f22c462b01959c1ff02317e902ad44",
+      "current": "ef4d35b232a5ea112e3c34479b835c6869e0621b82cd9e628bce56c5978bb8b9",
       "required": "ef4d35b232a5ea112e3c34479b835c6869e0621b82cd9e628bce56c5978bb8b9"
     },
     "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js": {
-      "current": "84cdd0f2c37be39b2832510bdca75ef4c6979af13d7909e9ae556a1fc43d7e61",
+      "current": "5b069bd082d577c3840f127967bec975e73a05cb6a5d2e133dbebd9662678c92",
       "required": "5b069bd082d577c3840f127967bec975e73a05cb6a5d2e133dbebd9662678c92"
     },
     "rora-frontend/src/main/moderation/ReportUserModal.jsx": {
-      "current": "5dc3c0bd87dd000e7e4fec153ae1144cb8446750c2be8c3c652090a31d8ce32e",
+      "current": "cda246af941a612c67dc83a5bbbce9877ce4d515264a021fe09fa90dfadb438a",
       "required": "cda246af941a612c67dc83a5bbbce9877ce4d515264a021fe09fa90dfadb438a"
     },
     "rora-frontend/src/main/moderation/reportSubmission.js": {
-      "current": "74edfb6ee7d80b215664821fec211a996825c9cd9ef451ad4803cdd62b78a00e",
+      "current": "d2cb55e1f4c49c9e48e6da79cb623f951bb091be06b4a3022993e6c8072c6157",
       "required": "d2cb55e1f4c49c9e48e6da79cb623f951bb091be06b4a3022993e6c8072c6157"
     }
   },
-  "instruction": "Directive243: server folds this latest cumulative request once when publishing CS server-source. Preserve unrelated bindings and activationAllowed=false. No intermediate refresh. Android then incorporates that source once, runs guarded ordinary build and publishes ONE client-source with R3C fixes and CS delta.",
-  "candidate": "Client-work: committed Look Into normal/held/removal projections. Terminal failed recovery and remaining Verse/Hub/post consumers and grooming reason precede final CS candidate.",
+  "instruction": "CS server-source incorporated once; all thirteen cumulative requested hashes folded. No refresh requested. Preserve activationAllowed=false.",
+  "candidate": "Client-work: CS incorporation plus shared Main/Verse grooming report reason. Remaining CS6 consumers, legacy Verse report contract and server freeze baseline prevent final candidate.",
   "reviewBase": "b5c927f4e56ee2451500688119f70fa7439c4abb",
   "boundFilesFinal": false,
-  "status": "Thirteen cumulative required hashes unchanged; no bound file edited this turn. Same seven carried mismatches, 342/349 match. Fold only at final CS server-source per directive243; no intermediate refresh.",
+  "status": "349/349 bindings match; 13/13 current=required. No bound file changed this turn. Ordinary build stopped at server-owned CP freeze baseline, not bindings.",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
