@@ -38,7 +38,7 @@ We may add countries later.
 
 **Minor mode** applies to every account aged 16–17 and every account whose age we don't know, in every country. Our servers enforce it, and the teen can't switch it off:
 
-- direct messages and calls only with accounts the teen follows in Verses and, in Main (which has no follow), only with friends the teen added or accepted; a block always wins;
+- direct messages and calls only with accounts the teen follows in Verses and, in Main (which has no follow), only with friends the teen added or accepted; group conversations with more than two people, in Main or a Verse, can include people the teen doesn't know; a block always wins;
 - no personalised feed or recommendations, and no taste learning;
 - not suggested to adults in search, sharing suggestions or Verse recommendations, unless they are the teen's friend;
 - no push notifications overnight (midnight to 6 a.m.) or during school hours (8 a.m. to 3 p.m., Monday to Friday, September to May), in the device's local time.

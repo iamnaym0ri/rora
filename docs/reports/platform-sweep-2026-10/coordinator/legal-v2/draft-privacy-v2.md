@@ -132,7 +132,7 @@ A held text is kept only until it is decided, and for at most 14 days; an item s
 
 **Direct messages** are encrypted in transit, and the text of private messages and conversation previews is stored encrypted, with keys kept separately from the database. Messages are not private from Rora: our systems decrypt them to deliver them to you, and the operator can read them when reviewing a report or a held message, when preserving a conversation linked to a child-safety report or match, or when answering a lawful request. Images and videos in direct messages go through the safety checks above. Attached files are protected by access controls rather than by this extra encryption.
 
-**Teen accounts.** An account in minor mode can receive direct messages only from accounts it follows in Verses, and in Main (which has no follow) only from friends it added or accepted. This applies in existing conversations too. A block always wins.
+**Teen accounts.** An account in minor mode can receive direct messages only from accounts it follows in Verses, and in Main (which has no follow) only from friends it added or accepted. This applies in existing one-to-one conversations too. Group conversations with more than two people, in Main or a Verse, can include people the teen doesn't follow or know (see "Minor mode"). A block always wins.
 
 **Calls.** Voice and video calls are encrypted in transit and not recorded. LiveKit relays the audio and video through its network to the other participants and keeps none of it; Rora does not record, transcribe or store calls. We keep a record of each call, without its audio or video, for 90 days after the call. An account in minor mode can call, and be called by, only accounts it follows in Verses or, in Main, friends it added or accepted, and a block always wins. You can report someone from inside a call. Because calls are not recorded, a call report contains the reporter's account and information about the call, not its audio or video; the report keeps its own copy of that information.
 
@@ -299,7 +299,7 @@ Rora has no option for users under 16. Sexually explicit material is not allowed
 
 **Minor mode** applies to every account aged 16–17 (by birthday or store signal, whichever is lower), and to every account whose age we don't know, in every country. Its rules are enforced by our servers; the teen can't switch them off. Only a linked parent can change some of them (see "Parent tools").
 
-- Direct messages only from accounts the teen follows in Verses, and in Main (which has no follow) only from friends the teen added or accepted, including in existing conversations. A friend can add the teen to a group conversation in Main, which may include people the teen doesn't know.
+- Direct messages only from accounts the teen follows in Verses, and in Main (which has no follow) only from friends the teen added or accepted, including in existing one-to-one conversations. Group conversations are different: a friend can add the teen to a group conversation in Main, and a Verse group conversation with more than two people can include accounts the teen doesn't follow, so a group may include people the teen doesn't know.
 - Calls only with accounts the teen follows in Verses or, in Main, friends the teen added or accepted.
 - A block always wins.
 - No personalised feed or recommendations, and no taste learning.
