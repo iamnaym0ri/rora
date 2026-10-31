@@ -1,4 +1,5 @@
 import { useDurableDraft } from '../../../platform/useDurableDraft.js';
+import { unusableFileError, unusableFileMessage } from '../../../platform/mediaRefusal.js';
 import { recoveryOwner, recoveryStore } from '../../../platform/browserRecovery.js';
 import { nativeSessionBoundary } from '../../../platform/sessionBoundary.js';
 import { confirmRora } from '../../../platform/confirmRora.js';
@@ -110,13 +111,13 @@ export default function ShowcaseComposer({
   const canSubmit = useMemo(() => {
     if (busy) return false;
     if (saved.attempt) return true;
-    if (imageLocked) return false;
+    if (imageLocked || saved.fileRefusal) return false;
     if (saved.missingFile && !file && !stagedMedia) return false;
     if (refusedKey !== null && refusedKey === contentKey) return false;
     if (!String(draft.title || "").trim()) return false;
     if (!isEdit && !hasImage) return false;
     return true;
-  }, [busy, saved.attempt, saved.missingFile, imageLocked, file, stagedMedia, refusedKey, contentKey, draft.title, isEdit, hasImage]);
+  }, [busy, saved.attempt, saved.missingFile, saved.fileRefusal, imageLocked, file, stagedMedia, refusedKey, contentKey, draft.title, isEdit, hasImage]);
 
   const toggleResource = (id) => {
     const key = String(id);
@@ -144,7 +145,7 @@ export default function ShowcaseComposer({
       uploadKeyRef.current = nextUploadId;
       setFile(picked);
       setSaved(old => ({ ...old, stagedMedia: null, uploadAttempt: null, discardAttempt: null,
-        uploadId: nextUploadId, uploadState: 'selected', missingFile: picked.name }));
+        uploadId: nextUploadId, uploadState: 'selected', fileRefusal: '', missingFile: picked.name }));
     } catch (err) {
       if (owned() && mounted.current) { syncSavedImage(); setError(err.message); }
     } finally { flight.current = false; if (owned() && mounted.current) setBusy(false); }
@@ -228,6 +229,7 @@ export default function ShowcaseComposer({
   };
 
   const send = async () => {
+    if (saved.fileRefusal) { setError(unusableFileMessage(saved.fileRefusal)); return; }
     if (imageLocked) { checkImage(); return; }
     const title = String(draft.title || "").trim().slice(0, LIMITS.title);
     if (!title) { setError("A title is required."); return; }
@@ -249,7 +251,11 @@ export default function ShowcaseComposer({
         syncSavedImage();
       }
     } catch (err) {
-      if (owned() && mounted.current) { syncSavedImage(); setBusy(false); setError(err.message || showcaseFailureNotice(err)); }
+      if (owned() && mounted.current) {
+        const latest = syncSavedImage();
+        if (unusableFileError(err) || latest?.fileRefusal) setFile(null);
+        setBusy(false); setError(unusableFileError(err) ? showcaseFailureNotice(err) : err.message || showcaseFailureNotice(err));
+      }
       return;
     }
 
@@ -305,7 +311,8 @@ export default function ShowcaseComposer({
   const cancel = () => { if (!busy) onCancel?.(); };
 
   const attachable = resources.filter((r) => r && r.id);
-  const errorId = error ? "sw-compose-error" : undefined;
+  const fileRefusalMessage = saved.fileRefusal ? unusableFileMessage(saved.fileRefusal) : '';
+  const errorId = error || fileRefusalMessage ? "sw-compose-error" : undefined;
 
   return (
     <div className="sw-compose" data-role="showcase-composer">
@@ -497,7 +504,10 @@ export default function ShowcaseComposer({
       </fieldset>
       {saved.attempt && <p className="sw-cmsg" role="status">Your original request is kept while its outcome is checked. Closing keeps this draft.</p>}
       {imageLocked && <p className="sw-cmsg" role="status">Your image request is kept until its outcome is confirmed. Closing keeps this draft.</p>}
-      {(error || recovery.notice || (!imageLocked && saved.missingFile && !file && !stagedMedia)) ? <div className="sw-cmsg" id="sw-compose-error" role="alert">{error || recovery.notice || `Reselect ${saved.missingFile}. Your text was restored.`}</div> : null}
+      {(error || fileRefusalMessage || recovery.notice || (!imageLocked && saved.missingFile && !file && !stagedMedia)) ? <div className="sw-cmsg" id="sw-compose-error" role="alert">{error || fileRefusalMessage || recovery.notice || `Reselect ${saved.missingFile}. Your text was restored.`}</div> : null}
+      {saved.fileRefusal ? <button type="button" className="sw-btn" disabled={busy || imageLocked || Boolean(saved.attempt)} onClick={() => {
+        setFile(null); setError(''); setSaved(old => ({ ...old, fileRefusal: '', uploadState: 'retired', missingFile: '' }));
+      }}>Remove refused image</button> : null}
 
       <div className="sw-cactions">
         <button type="button" className="sw-btn" aria-label="Close editor and keep draft" onClick={cancel} disabled={busy}>

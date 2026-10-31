@@ -7,6 +7,7 @@ const account = 999, key = 'draft:showcase:1:999:new';
 const file = { name: 'shapes.png', size: 100, type: 'image/png', lastModified: 123 };
 const initial = { draft: { title: '[sweep-test] fixture' }, uploadId: 'same-upload', uploadState: 'selected', missingFile: file.name };
 const never = () => assert.fail('unexpected network mutation');
+const refused = code => Object.assign(Error('Transport detail must not be shown'), { response: { status: 400, data: { code, error: 'Provider detail must not be shown' } } });
 function fixture(value = initial) {
   const rows = new Map(); let flushOK = true;
   const storage = { getItem: k => rows.get(k), setItem: (k, v) => rows.set(k, v), flush: async () => flushOK };
@@ -52,6 +53,55 @@ test('lost response, malformed success and HTTP refusal keep the original key an
     await assert.rejects(stageShowcaseDraftImage({ ...f.args, file, uploadId: initial.uploadId, stageMedia: never }));
     await assert.rejects(discardShowcaseDraft({ ...f.args, discardMedia: never }));
   }
+});
+
+test('CS-1 definite stage refusals retain prose and a durable marker, retire bytes and never restage that upload', async () => {
+  for (const code of ['file_too_large_to_check', 'unsupported_media_type', 'invalid_media_bytes']) {
+    const f = fixture(); let calls = 0;
+    await assert.rejects(stageShowcaseDraftImage({ ...f.args, file, uploadId: initial.uploadId, stageMedia: async () => { calls++; throw refused(code); } }));
+    assert.equal(calls, 1); assert.equal(f.read().uploadState, 'refused'); assert.equal(f.read().fileRefusal, code);
+    assert.equal(f.read().uploadAttempt, null); assert.equal(f.read().stagedMedia, null); assert.equal(f.read().missingFile, '');
+    assert.equal(f.read().uploadId, initial.uploadId); assert.deepEqual(f.read().draft, initial.draft);
+    assert.equal(showcaseImageUnresolved(f.read()), false); assert.equal(showcaseDraftStorageType(f.read()), 'draft');
+    const restored = createRecoveryStore({ storage: f.storage }); assert.deepEqual(restored.get(account, key), f.read());
+    await assert.rejects(stageShowcaseDraftImage({ ...f.args, file, uploadId: initial.uploadId, stageMedia: never }));
+    await discardShowcaseDraft({ ...f.args, discardMedia: never }); assert.equal(f.read(), null);
+    assert.deepEqual(f.store.get(account, 'unrelated'), { text: 'preserve' });
+  }
+});
+
+test('lookalike codes, ambiguous status and whole-request limits remain unresolved', async () => {
+  for (const error of [Object.assign(refused('file_too_large_to_check'), { response: { status: 503, data: { code: 'file_too_large_to_check' } } }),
+    refused('unknown'), Object.assign(refused('invalid_media_bytes'), { response: { status: 400, data: { code: 'invalid_media_bytes', reason: 'request_body_too_large' } } })]) {
+    const f = fixture(); await assert.rejects(stageShowcaseDraftImage({ ...f.args, file, uploadId: initial.uploadId, stageMedia: async () => { throw error; } }));
+    assert.equal(showcaseImageUnresolved(f.read()), true); assert.equal(f.read().fileRefusal, undefined);
+    await assert.rejects(stageShowcaseDraftImage({ ...f.args, file, uploadId: initial.uploadId, stageMedia: never }));
+  }
+});
+
+test('late CS-1 refusal preserves newer text but never overwrites another account, coordinate or resource', async () => {
+  const f = fixture(); await assert.rejects(stageShowcaseDraftImage({ ...f.args, file, uploadId: initial.uploadId, stageMedia: async () => {
+    f.store.put(account, key, { ...f.read(), draft: { title: 'newer text' } }, 'mutation'); throw refused('file_too_large_to_check');
+  } }));
+  assert.equal(f.read().draft.title, 'newer text'); assert.equal(f.read().fileRefusal, 'file_too_large_to_check');
+  for (const change of ['account', 'coordinate', 'resource', 'save']) {
+    const g = fixture(); let live = true;
+    await assert.rejects(stageShowcaseDraftImage({ ...g.args, live: () => live, file, uploadId: initial.uploadId, stageMedia: async () => {
+      if (change === 'account') live = false;
+      else g.store.put(account, key, { ...g.read(), ...(change === 'coordinate' ? { uploadId: 'another-upload' } : change === 'resource' ? { stagedMedia: { resourceId: '91' } } : { attempt: { request: {} } }) }, 'mutation');
+      throw refused('file_too_large_to_check');
+    } }));
+    assert.notEqual(g.read().uploadState, 'refused');
+  }
+});
+
+test('failed refusal persistence never permits restaging the rejected upload', async () => {
+  const f = fixture();
+  await assert.rejects(stageShowcaseDraftImage({ ...f.args, file, uploadId: initial.uploadId, stageMedia: async () => {
+    f.failFlush(); throw refused('file_too_large_to_check');
+  } }), /could not preserve/);
+  await assert.rejects(stageShowcaseDraftImage({ ...f.args, file, uploadId: initial.uploadId, stageMedia: never }));
+  assert.notEqual(f.read(), null);
 });
 
 test('flush failure prevents upload; expired caller prevents a side effect', async () => {

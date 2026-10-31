@@ -1,6 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { showcaseSaveOutcome, showcaseDefiniteFailure, showcaseWorkMatches, reconcileShowcaseSave, checkShowcaseMutation } from '../src/blocks/features/showcase/showcaseOperations.js';
+import { showcaseSaveOutcome, showcaseDefiniteFailure, showcaseWorkMatches, reconcileShowcaseSave, checkShowcaseMutation, showcaseFailureNotice } from '../src/blocks/features/showcase/showcaseOperations.js';
+
+test('CS-1 typed refusals show safe exact copy instead of transport or provider detail', () => {
+  for (const code of ['file_too_large_to_check', 'unsupported_media_type', 'invalid_media_bytes']) {
+    assert.equal(showcaseFailureNotice({ message: 'Transport detail', response: { status: 400, data: { code, error: 'Provider detail' } } }),
+      code === 'file_too_large_to_check' ? 'This file is too large to check.' : "this file can't be used");
+  }
+});
 
 test('held and unreadable review never become plain saved/live', () => {
   assert.equal(showcaseSaveOutcome({ review: { status: 'in_review' } }).outcome, 'held');

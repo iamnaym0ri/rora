@@ -1,3 +1,5 @@
+import { unusableFileError } from '../../../platform/mediaRefusal.js';
+
 // An old draft records a selected filename but not whether upload began. Treat
 // it as unresolved; a new upload key must never erase that uncertainty.
 export function showcaseImageUnresolved(value) {
@@ -47,16 +49,29 @@ async function stageImage({ store, account, key, file, uploadId, stageMedia, liv
   requireLive(maySend);
   const current = store.get(account, key);
   if (!current || current.uploadId !== uploadId || current.attempt || current.discardAttempt
-    || current.uploadState === 'retired' || current.stagedMedia || showcaseImageUnresolved(current)) {
+    || ['retired', 'refused'].includes(current.uploadState) || current.fileRefusal || current.stagedMedia || showcaseImageUnresolved(current)) {
     throw new Error('The image upload is unconfirmed. Your original request is kept; nothing was resent.');
   }
   const uploadAttempt = { idempotencyKey: uploadId,
     file: { name: file.name, size: file.size, type: file.type, lastModified: file.lastModified } };
-  // Persist before POST. Even a refused response may conceal an earlier
-  // committed upload; no HTTP-status guess releases this coordinate.
+  // Persist before POST. Only the exact CS-1 refusal of this new upload may
+  // retire it; arbitrary HTTP statuses never release an uncertain coordinate.
   await preserve(store, account, key, { ...current, uploadAttempt, uploadState: 'pending' }, live);
   requireLive(maySend);
-  const media = await stageMedia(file, uploadId);
+  let media;
+  try { media = await stageMedia(file, uploadId); }
+  catch (error) {
+    if (!unusableFileError(error)) throw error;
+    requireLive(live);
+    const latest = store.get(account, key);
+    if (latest?.uploadId !== uploadId || latest?.uploadAttempt?.idempotencyKey !== uploadId
+      || latest.attempt || latest.discardAttempt || latest.stagedMedia) throw new Error('The saved image request changed. Reopen the editor to check it.', { cause: error });
+    // Retain all prose and the refused coordinate, but neither bytes nor a
+    // reselection instruction. A new explicit pick gets a new upload id.
+    await preserve(store, account, key, { ...latest, uploadAttempt: null, uploadState: 'refused',
+      fileRefusal: error.response.data.code, stagedMedia: null, missingFile: '' }, live);
+    throw error;
+  }
   requireLive(live);
   if (!media?.resourceId) throw new Error('The image upload could not be confirmed. Your request is kept.');
   const latest = store.get(account, key);

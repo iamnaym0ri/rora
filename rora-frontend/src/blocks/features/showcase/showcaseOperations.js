@@ -1,3 +1,5 @@
+import { unusableFileError, unusableFileMessage } from '../../../platform/mediaRefusal.js';
+
 // Native Showcase operations keep their own authority and publication result.
 // A collection title is never an operation receipt.
 export function showcaseSaveOutcome(result, editing = false) {
@@ -13,6 +15,7 @@ export function showcaseDefiniteFailure(error) {
 }
 
 export function showcaseFailureNotice(error) {
+  if (unusableFileError(error)) return unusableFileMessage(error.response.data.code);
   const code = error?.response?.data?.code || '';
   if (/COMMITTED_UNAVAILABLE/i.test(code)) return 'This work was saved but is no longer available. Your request is kept; it will not be published again.';
   if (/IDEMPOTENCY_MISMATCH|KEY_EXPIRED|media_upload_key_conflict/.test(code)) return 'The saved request needs reconciliation. Your draft and original request are kept; nothing was resent.';

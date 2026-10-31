@@ -389,3 +389,12 @@ See [r3-cs1-reader-visuals.md](r3-cs1-reader-visuals.md) and [verification](evid
 ## R3 client-contract corrections #1426
 
 R3C-1 (PS-AGE-API-904) and R3C-2 (PS-SAFE-API-014 / PS-LEGAL-API-041 consistency) fixed-unverified on source/fixtures: explicit status-first same-id deletion retry and truthful DM setting copy.76/76 Node tests and77 Chromium assertions pass;5-file lint clean. Optional R3C-3 unchanged. No new bound-file edit;347/349 bindings match, two inherited CS-1 hashes need the server-owned candidate refresh before the ordinary build and client-source. Progress handoff only. MAIN UI TOUCHED: approved904 Parent Data retry/recovery and014 DM description. No phone/social/production action. See r3-contract-corrections.md and evidence/r3-contract-corrections/verification.json.
+
+
+## R3 CS-1 Showcase checkpoint
+
+Task android-fix-continue, execution android-mvvqyvv2-danhs, base59b410e4. PS-SAFE-API-906 Showcase refusal subset fixed-unverified on source/fixtures; PS-3.20 and canonical906 remain in progress. Definite typed400 refusals retain prose and durable marker, prevent restage, and require explicit remove/replace. Unknown outcomes keep status-first recovery; held stays held. Before41pass/4fail; after45/45Node,65browser assertions,4-filelint pass; zero runtime errors/external/realAPIrequests. No bound or Main edit. Same347/349bindings; existing#1432candidate prerequisite pending. No build/install/phone/social/production action; ledgerdelta0. RemainingMain/Aesthetic/VerseDM consumers and finalsource/releaseproof pending. Skills:playwright.
+
+Full report: C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-cs1-showcase.md
+Evidence: C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/cs1-showcase/verification.json
+Context: C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md

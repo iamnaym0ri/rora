@@ -1,5 +1,5 @@
 {
-  "base": "594b91410a8ec90aecef0d36e07b8c2700669089",
+  "base": "59b410e43b166bfc88d9b0f9a9f8ef93f0282f5c",
   "mergedServer": "1bc24f8a6314faf4b74c81ebaba1ac2b0a70f318",
   "activationAllowed": false,
   "files": {
@@ -40,5 +40,5 @@
   "candidate": "Containing R3C-1/R3C-2 correction commit; ordinary candidate build awaits the two inherited CS-1 bindings.",
   "reviewBase": "b5c927f4e56ee2451500688119f70fa7439c4abb",
   "boundFilesFinal": true,
-  "status": "Six of eight hashes match; same two inherited CS-1 hashes pending. No new bound-file edit in the R3C correction. Final for this narrow candidate."
+  "status": "Same eight required hashes as #1432: six match, two inherited CS-1 hashes pending. Showcase chunk adds no bound edit. Final for carried R3C correction candidate; wider CS client delta incomplete. Existing coordinator prerequisite only; no new intermediate refresh request."
 }
