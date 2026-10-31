@@ -819,3 +819,46 @@ That reveals nothing to the forwarder, who already sees the content, so there is
   - **Group conversations:** the window covers Main group threads too (a reported group message), but a profile report looks for direct conversations only.
   - **Portal:** the case screen doesn't show the conversation preservation yet (`admin-portal-build` is GO in this task; a follow-up).
   - **NCMEC registration:** the owner can now say the related messages are included (brief Part 5 §3), once 18 is live.
+
+## 13. CS-6 item 2: the send contract under the owner's 31 Oct decision (answers android CS6-PRESEND-1, #1479)
+
+**The decision** (coordinator note on #1479):
+- **Item 1** (scan while composing) is **deferred until after release 2**: no pre-send API.
+- **Item 2:** confirm what today's flow does and build only the gaps. The rules:
+  - no visible scan state anywhere;
+  - the sender's media behaves like text;
+  - the recipient sees nothing until every check passes, then sees the message at its send-time position;
+  - markers never differ for held media;
+  - a block removes the sender's copy like a moderation removal;
+  - a scanner error is retried automatically, fails closed, then shows "Couldn't be sent";
+  - for posts, the author sees it at once and others once it clears.
+
+**The contract:** `contracts/cs6-send-contract.json`, **`cs6-send-2026-10-31.1`**. It supersedes C6 §2, the sender labels. C6 §1, the wire, is unchanged.
+
+**What exists (source):**
+
+| Owner rule | Server today |
+|---|---|
+| Recipient sees nothing until cleared | A held row has `visible_at` NULL and is never delivered (MEDIA_SAFETY 02/05). Unread counts, read marks and the inbox snapshot use delivery order. |
+| No push or preview before release | `dmNotificationProducer` skips held messages, and the release re-arms them. Doorbells, the unread signal, inbox events and activity run once from the release outbox (06/07). |
+| Send-time position | History pages keep `(created_at, id)`; since pages follow delivery order (`nextSince`). |
+| Markers don't differ | No per-message held or delivered field goes to another participant; the read mark is the newest delivered message. |
+| Block = moderation removal | An L2 or human refusal reaches the owner as `removed_notice` with an owner-safe reason (never a child-safety code), plus `admission.state: refused`. L1 refuses at upload with the generic definite 400. |
+| Posts | The read filter shows the author's held post (`under_review_notice`) and returns nothing to others. |
+| Sender wire | `_moderation.admission.state` ∈ `checking`, `awaiting_review`, `released`, `refused`. The client now renders the first three as a normal sent message. |
+
+**The two gaps (server, still to build; their wire is fixed in the contract):**
+- **G1, owner media while held.** An open admission sets the subject `soft_hidden` / `pending_review`, and `authorize_owned_media_v4` then refuses every viewer, the owner included: posts (`visibility_state<>'visible' OR decision_state='pending_review'`), Main DM and Verse DM branches. So today a sender or author can't open their own media until it clears.
+  - **Fix:** a guarded in-place patch, live-md5 anchored, as MAIN_B5R2 D10 did. It allows only `p_viewer = owner` when the only hiding reason is an open admission (`checking` or `awaiting_review`). Removals stay refused to everyone.
+  - **Until it lands:** clients render such media as still loading.
+- **G2, scanner error → "Couldn't be sent".** The worker retries provider and config failures (up to 8 attempts in function mode), then holds them for a person (`awaiting_review`, `screening_unavailable` or `required_capability_unavailable`).
+  - **Fix:** for message subjects, the exhausted retries end the admission terminally (never delivered, no human-queue entry), and the owner view says `admission.state: failed`.
+  - **To check before building:** the database mechanics (a state or a reason), so that a scanner failure never counts as a moderation removal against the user.
+  - Posts keep today's hold for a person.
+
+**Proof:** `tests/cs6SendContract.test.mjs` **3/3**.
+- The contract's examples equal `ownerAdmissionView`'s output for `checking`, `awaiting_review`, `released`, `refused` and a child-safety refusal (no reason shown).
+- `failed` is pinned as not yet produced.
+- The read filter's owner views (`removed_notice`, `under_review_notice`) are pinned in source.
+
+**Order from here:** G1 and G2 (with their proofs), the `child_grooming` report reason (#256), then the ONE CS server-source.

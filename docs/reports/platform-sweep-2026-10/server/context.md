@@ -10,20 +10,18 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
   - All 14 iOS fixture signals pass the real `storeAgeSignalSchema`, with the right bands.
   - **Next iMac review:** the delta from `2f5ea072`.
   - P3 note: the PrivacyInfo `OtherDataTypes` comment could also name the store age range.
-- **Current task (this handoff):** `server-fix-continue` (exec `server-mvvv12yl-w7kox`): **CS-3, reported DM conversations preserved** (`phase3-round3.md` §12), published as server-work.
-  - **Migration 18** `79c14387…` (rollback `96d52e21…`, data-preserving).
-    - **Triggers:** on `content_reports` (`csam` on a Main/Verse DM message, an account, a persona) and on L1 evidence (with `conversation_id`). Both exception-guarded: failures are recorded and retried in the `known_content_recovery` job.
-    - **Rules:** a participant check from the DB's own rows. Window = the anchor + 100 earlier messages (30 d) + 50 later (7 d), with text and the sealed copy plus context.
-    - **Reported DM message:** its case is opened or reused (`user_report`), and its live objects are held in `child_safety_preserved_media` under the fence.
-    - **Restricted:** 4 tables, no API privileges. Root-only logged export. The owner's opener is `scripts/openPreservedConversation.mjs`.
-  - **The API:** `describeSurface` now names Verse DM threads; the recovery job also retries; the operator alert text is updated.
-  - **Tests:** pgproof 15/15 (a NULL-anchor bug found and fixed; 2 negative controls); vitest 5/5; whole vitest 251/3652/3652.
-  - **Binding:** `accountLifecycleScheduler.js`.
-  - **LEGAL FACT (a)** is in §12.2.
-  - **Limits:** no grooming or enticement report reason (only `csam`; the owner decides); the portal display is a follow-up.
-  - **NEXT:**
-    - optionally the portal display (`context.call` and the conversation preservation; `admin-portal-build` is GO);
-    - then the ONE CS server-source: LEGAL FACTS (a)-(g) (a, b and e done; c, d, f and g still to read from code), folding android's latest cumulative binding request (verify hashes; name the commit; android's latest is `adba6bd8`, 11 files).
+- **Current task (this handoff):** `server-contract-request` (exec `server-mvvwb8te-t460h`), answering android CS6-PRESEND-1 (#1479): **the CS-6 item 2 send contract** `cs6-send-2026-10-31.1` (`phase3-round3.md` §13), published as server-work.
+  - **Owner decision 31 Oct:** item 1 (pre-send) is deferred until after release 2. Item 2 rules: no visible scan state; sender media like text; recipient nothing until cleared, then at send-time position; markers don't differ; block = moderation removal; scanner error retried then "Couldn't be sent"; posts, the author at once.
+  - **Exists:** delivery predicate, push skip and release outbox, history order, removal projection, post read filter.
+  - **GAPS to build next:**
+    - **G1:** owner media bytes while an admission is open (`authorize_owned_media_v4`: posts, Main DM, Verse DM branches; guarded live-md5 patch; owner only; removals stay refused).
+    - **G2:** exhausted scanner retries on MESSAGE subjects end terminally; owner `admission.state: failed`; check first that it never counts as a moderation removal; posts keep the human hold.
+  - **Test:** `cs6SendContract` 3/3.
+  - **The previous exec `server-mvvvms8t-5h6qq`** failed on the usage limit with nothing committed. Its unfinished work was the LEGAL FACTS reading:
+    - (c) no time bound in code after the 30-day deadline: the purge starts on the next scheduler run and waits at the root copy review, and the stall alerts the operator (PROPOSED: complete within 30 days after the deadline);
+    - (d), (f) and (g) still to read: push tables are in `pushArch/pushInstallationModel.js` (`last_seen_at`, `disabled_at`); takedown is migration 12; parent links are migrations 12 and 13.
+  - **NEXT:** G1 + G2, then the `child_grooming` reason (#256: label "A child is being groomed or exploited"; same child-safety queue and the migration 18 preservation; the reasons contract for android in the CS server-source), then the ONE CS server-source (LEGAL FACTS (a)-(g); android's latest cumulative binding request, now 13 files at `5a4006b9`; verify hashes; name the commit). CS-6 item 5 (rolling re-scan) conflicts with the owner's no-backfill decision (PS-U.05): UNRESOLVED for the coordinator.
+- **Previous (`server-fix-continue` exec `server-mvvv12yl-w7kox`):** CS-3 (§12), #1475 `5f24dfae`.
 - **Previous (`server-fix-continue` exec `server-mvvun0ju-5hduc`):** the interim privacy web release prepared (`server/privacy-interim-web` `e3fe4906`) + 025 applied (§11), #1471 `65d24288`.
 - **Previous (`server-fix-continue` exec `server-mvvtybqt-0lgp5`):** CS-6 item 4 forward reuse + CS-2 report call details (§10), #1469 `cc449b68`.
 - **Previous (`server-fix-continue` exec `server-mvvt40mm-uy59p`):** the 31 Oct owner decisions (§9), #1463 `2739820c`. Follow rule .2, interim privacy notice. CS-6 item 4 was decided after it, by the coordinator.
