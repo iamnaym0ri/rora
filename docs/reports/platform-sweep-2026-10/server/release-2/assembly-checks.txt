@@ -1,0 +1,86 @@
+# Release 2 assembly checks on the product commit b91c9bc0e9decc16743611615a993e1920fb51b6 (server-assemble, exec server-mvwaaomz-91j5i, 2026-10-31T16:22:12Z)
+## first-parent commits on server/platform-sweep-r after ddc9724c (release 1 receipt)
+b91c9bc0e build(platform-sweep-r): release 2 admin portal dist rebuilt from the reviewed portal source of 7bff04a5 under check_go admin-portal-build (go); npm c
+6ecdd5d01 legal(platform-sweep-r): release 2 - the owner-granted legal v2 notice files from server/legal-v2-notice-web 4731119a, merged by path (coordinator app
+99db5fe3d merge(platform-sweep-r): release 2 - iMac ios-source 2f5ea072 (server ios-review PASS #1442: native 2d7e8fe0 Declared Age Range bridge, fa7b653b Setti
+a89583f8a merge(platform-sweep-r): release 2 - android client-source cc2bb412 (server client-contract PASS #1547, iMac parity PASS #1548), which carries server-
+## trees of b91c9bc0e9decc16743611615a993e1920fb51b6 against the reviewed inputs
+backend-logic vs 7bff04a5 differs only in: backend-logic/priv-portal-dist/assets/index-BLFM0ZT-.js backend-logic/priv-portal-dist/index.html backend-logic/tests/legalRelease.test.mjs 
+shared vs 7bff04a5 differs only in: shared/legal/catalog.json shared/legal/release.json 
+rora-admin-portal = 7bff04a5 (tree 587bf0b6b102fc959903b012b442925512f1525f)
+infra = 7bff04a5 (tree c373a48f0ea7ba28aec87066f127acafcc860c59)
+embed-worker = 7bff04a5 (tree ceeb983f4abb67e7e56df25a7a1092b4f960b9ce)
+.github = 7bff04a5 (tree c28436342d19b6e2470d078f7d4566905ae6d110)
+scripts = 7bff04a5 (tree da2e5c608d9d4af508063c8afd51c03c7d389ce3)
+rora-landing = 7bff04a5 (tree b7f56922943a0b00888009b39ae9ddee55f7d80e)
+rora-waitlist = 7bff04a5 (tree fa1f440d3863830151daaa5ab0713c968c1fbd18)
+rora-frontend vs cc2bb412 differs only in: rora-frontend/ios/App/App.xcodeproj/project.pbxproj rora-frontend/ios/App/App/App.entitlements rora-frontend/ios/App/App/Info.plist rora-frontend/ios/App/App/PrivacyInfo.xcprivacy rora-frontend/ios/App/App/RoraAgeSignalPolicy.swift rora-frontend/ios/App/App/RoraAgeSignalsPlugin.swift rora-frontend/ios/App/App/RoraMainScrollPolicy.swift rora-frontend/ios/App/App/SceneDelegate.swift rora-frontend/ios/App/Tests/AgeSignalFixtures/main.swift rora-frontend/ios/App/Tests/MainScrollPolicyFixtures/main.swift rora-frontend/src/pages/legal/UpcomingPolicy.jsx 
+rora-frontend/ios = 2f5ea072 (tree 0342c257ed63a26056b8c9aa36a080542e3819f8)
+rora-frontend/android = cc2bb412 (tree 67e061c2e7ae1879ca28168083db76b848131e5e)
+## against live 662e3cf2 (files changed)
+backend-logic: 292
+shared: 2
+rora-admin-portal: 16
+rora-frontend/src: 268
+rora-frontend/ios: 10
+rora-frontend/android: 7
+embed-worker: 8
+infra: 8
+.github: 4
+scripts: 4
+rora-landing: 0
+rora-waitlist: 0
+## legal
+intendedSelection == 4731119a: True
+documentHashes == 4731119a: True
+effectiveDate == 4731119a: True
+activationAllowed False
+all other top-level keys == 7bff04a5: True ['activationAllowed', 'featureProfile', 'requirements']
+bindings differing from 7bff04a5: ['rora-frontend/src/pages/legal/UpcomingPolicy.jsx']
+bindings match working tree: 349 / 349
+shared/legal/catalog.json bound: False
+backend-logic/tests/legalRelease.test.mjs bound: False
+catalog current: {'terms': 'terms:2026-03-12:0fd2e027afe65b6a', 'privacy': 'privacy:2026-09-05:067c5d437baa43d7'} | upcoming: {'terms': 'terms:2026-10-31.r9:55c1b023719c72cc', 'privacy': 'privacy:2026-10-31.r9:9540fa379d3d13ba'}
+checkLegalRelease: {"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}
+integrity job: {"bound":349,"activationAllowed":false}
+vercel guards: rora-frontend=False rora-landing=False rora-waitlist=False 
+## portal dist (check_go admin-portal-build: go)
+cecd82d153d4f782c30da6961c232bc0db97d32d759f92e28c76658c1fdd00df  backend-logic/priv-portal-dist/index.html
+181f2ed19977f7a24143f017f21bd71c7e9f1400d42693a719f1715334774a34  backend-logic/priv-portal-dist/assets/index-BLFM0ZT-.js
+16fb74f33a3ae710e4276c73bf6030b277ca313e0e80b1f5522314a72d9de43d  backend-logic/priv-portal-dist/assets/index-CcOtrPp8.css
+portal lock 3181c4b50234e806f432521f2377930d1610bc0e7a7cb34edf032ed4056317ea
+## locks
+frontend 2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e
+backend c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5
+## client build check (check_go client-build-check: go; git archive of b91c9bc0e9decc16743611615a993e1920fb51b6 in /tmp; npm ci exact lock; npm run build; nothing committed)
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9813/9813 passed
+✓ 2980 modules transformed.
+✓ built in 21.23s
+Private-data-plane bundle assertion passed: 94 text assets, 9414346 bytes, 0 forbidden findings.
+prerendered public pages: 23; source maps: 0
+## whole backend vitest (placeholder env SUPABASE_URL=http://127.0.0.1:9, fixture key)
+ Test Files  256 passed (256)
+      Tests  3696 passed (3696)
+exit=0
+## security node suites
+infra/release/ciGate.test.mjs: 11/11
+tests/childSafetyL1Evidence.pgproof.mjs exit=0 | childSafetyL1Evidence.pgproof: 28 checks passed
+tests/heldTexts.pgproof.mjs exit=0 | 20 passed, 0 failed
+tests/accountDeletionReview.pgproof.mjs exit=0 | 11 passed, 0 failed
+tests/takedownRequests.pgproof.mjs exit=0 | 16 passed, 0 failed
+tests/leastPrivilegeGrants.pgproof.mjs exit=0 | 10 passed, 0 failed
+tests/auditReaderRole.pgproof.mjs exit=0 | 19/19 checks passed
+tests/parentLinks.pgproof.mjs exit=0 | 19 passed, 0 failed
+tests/parentControls.pgproof.mjs exit=0 | 30 passed, 0 failed
+tests/ageSignalSequences.pgproof.mjs exit=0 | 11 passed, 0 failed
+tests/childSafetyCs1PartsSql.pgproof.mjs exit=0 | 14/14 checks passed
+tests/childSafetyCs6VerdictCache.pgproof.mjs exit=0 | 9/9 checks passed
+tests/childSafetyR3Fence.pgproof.mjs exit=0 | childSafetyR3Fence.pgproof: 8 checks passed
+tests/cs2ReportCallContext.pgproof.mjs exit=0 | 10/10 checks passed
+tests/cs3ConversationPreservation.pgproof.mjs exit=0 | 19/19 checks passed
+tests/cs6OwnerHeldMedia.pgproof.mjs exit=0 | 10/10 checks passed (disposable PostgreSQL 17.11 (Debian 17.11-1.pgdg13+2))
+tests/cs6ScreeningFailed.pgproof.mjs exit=0 | 10/10 checks passed (disposable PostgreSQL 17.11 (Debian 17.11-1.pgdg13+2))
+tests/ageSignalsTimeZone.pgproof.mjs exit=0 | 11 passed, 0 failed
+tests/accountCopyReview.pgproof.mjs exit=1 | ENVIRONMENTAL: requires RORA_PROOF_DATABASE_URL (an external isolated database); pre-sweep proof, not in CI; 008 is proven by accountDeletionReview.pgproof 11/11
