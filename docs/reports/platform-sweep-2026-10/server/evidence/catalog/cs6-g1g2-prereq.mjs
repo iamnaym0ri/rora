@@ -10,7 +10,8 @@ const FUNCS = ["authorize_owned_media_v4", "get_channel_hub_attachment_access_ta
   "media_safety_held_target_v1", "media_safety_admission_job_v1", "media_safety_human_decision_v1", "media_safety_claim_jobs_v1",
   "media_safety_restricted_subject_v1", "media_post_shared_with_v1", "copyright_use_restricted_v1", "media_account_unavailable_v1",
   "media_canonical_verse_type_v1", "media_jsonb_truthy_v1", "media_resolve_verse_v1", "media_verse_is_available_v1", "authorize_owned_media",
-  "media_value_references_v1", "account_content_hidden_v1", "media_safety_hold_subject_v1", "media_safety_hub_attachment_hold_v1"];
+  "media_value_references_v1", "account_content_hidden_v1", "media_safety_hold_subject_v1", "media_safety_hub_attachment_hold_v1",
+  "media_safety_admission_write_guard_v1", "media_safety_admission_supersede_v1"];
 const TABLES = ["verse_chat_channel_grants", "verse_engagement_settings", "channel_hub_message_attachments", "channel_hub_attachment_stages",
   "channel_hub_send_receipts", "media_admissions", "verse_platform_containment"];
 const out = await withReadOnly(async (q) => ({
@@ -28,6 +29,13 @@ const out = await withReadOnly(async (q) => ({
   tableShapes: await q("column shapes for the proof fixture", `SELECT table_name, column_name, format_type(a.atttypid, a.atttypmod) type, ordinal_position
     FROM information_schema.columns c JOIN pg_attribute a ON a.attrelid = ('public.' || c.table_name)::regclass AND a.attname = c.column_name
     WHERE c.table_schema='public' AND c.table_name = ANY($1) ORDER BY table_name, ordinal_position`, [TABLES]),
+  eventConstraints: await q("moderation_events constraints and columns", `SELECT conname, pg_get_constraintdef(oid) def FROM pg_constraint
+    WHERE conrelid='public.moderation_events'::regclass ORDER BY 1`),
+  eventColumns: await q("moderation_events column shapes", `SELECT column_name, format_type(a.atttypid, a.atttypmod) type FROM information_schema.columns c
+    JOIN pg_attribute a ON a.attrelid='public.moderation_events'::regclass AND a.attname=c.column_name
+    WHERE c.table_schema='public' AND c.table_name='moderation_events' ORDER BY ordinal_position`),
+  eventTriggers: await q("triggers on media_admissions, moderation_subject_state, moderation_events", `SELECT tgrelid::regclass::text tbl, tgname, pg_get_triggerdef(oid) def
+    FROM pg_trigger WHERE NOT tgisinternal AND tgrelid IN ('public.media_admissions'::regclass, 'public.moderation_subject_state'::regclass, 'public.moderation_events'::regclass) ORDER BY 1,2`),
   stateConstraints: await q("moderation_subject_state constraints", `SELECT conname, pg_get_constraintdef(oid) def FROM pg_constraint
     WHERE conrelid='public.moderation_subject_state'::regclass ORDER BY 1`),
   admissionStates: await q("media_admissions by state and hold reason (counts)", `SELECT state, subject_type, hold_reason, count(*)::int n FROM public.media_admissions GROUP BY 1,2,3 ORDER BY 1,2,3`),

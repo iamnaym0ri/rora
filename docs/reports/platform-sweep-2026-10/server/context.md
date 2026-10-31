@@ -5,15 +5,18 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task (this handoff):** `server-fix-continue` (exec `server-mvw12ckr-s43ed`): **CS-6 G1 built** (`phase3-round3.md` §14), published as server-work.
-  - Migration 19 `owner_held_media` (sha `ce99cdb3…`, rollback `097b72ae…`): the helper `media_owner_held_view_v1`, 5 guarded in-place patches of `authorize_owned_media_v4` (live md5 `d341e136…` → patched `1592aaed…`), and `get_channel_hub_attachment_access_target_v2` (owner_held). The Channel Hub model calls v2 with a v1 fallback; the service accepts the sender's own held view only with owner_held.
-  - Tests: `cs6OwnerHeldMedia.pgproof` 10/10 (live functions; G1 is the negative control); `cs6OwnerHeldChannelHub` 8/8 (base: 4 fail); whole vitest 3663/3663. Contract `cs6-send-2026-10-31.2` (wire unchanged). Binding `attachmentService.js` → `578a78c4…`.
-  - **NEXT: G2**, then the `child_grooming` reason (#256), then the ONE CS server-source. G2 facts already read (31 Oct, `evidence/catalog/cs6-g1g2-prereq-results.json`; defs extractable to /tmp):
-    - `media_admissions_state_check` lacks `failed` (states: checking, awaiting_review, refused, released, cancelled, superseded). Adding it = a constraint change on an existing table (pre-approved; NOT VALID then VALIDATE; 38 rows).
-    - Two writers end in a hold today. `media_safety_fail_job_v1` (md5 `9d26afac…`, job-level failures; exhausted: admission `awaiting_review` + `screening_unavailable`, the subject state untouched). `media_safety_apply_automated_decision_v1` (md5 `854d1d1b…` = repo 08 text; `hold_review` sets the subject `quarantined`). The worker's `decide_subject` (embed-worker/media_assessment.py) folds `exhausted_failure` into `hold`: add a distinct signal (e.g. action `fail` only when the hold set equals the exhausted set and nothing refuses), and keep an old worker's behaviour unchanged.
-    - State lists to extend with `failed` (never delivered, no bytes, no push): `media_safety_release_guard_v1` (md5 `d8e5fb24…`), Channel Hub access target v1 + v2, `media_safety_held_target_v1` and the 04 functions at 04:603/04:664; check `media_safety_release_v1` and `media_safety_human_decision_v1` refuse a failed admission (no human queue entry).
-    - The owner view: `shared/mediaAdmission.js` `ownerAdmissionView` maps `failed` (the `cs6SendContract` test pins `failed` as not produced: flip it). Posts keep the human hold.
-    - The subject state for a failed message: decide how it stays hidden without counting as a moderation removal (no `actioned`, no strike, no report queue). Check the portal queue queries first.
+- **Current task (this handoff):** `server-fix-continue` (exec `server-mvw1rbx5-qujgn`): **CS-6 G2 built** (`phase3-round3.md` §15), published as server-work.
+  - Migration 20 `screening_failed` (sha `bf025426…`, rollback `2ed9a181…`). It adds `failed` to the admission state constraint and the writer `media_safety_fail_message_admission_v1` (messages only, not restricted; subject soft_hidden + clean, never removed or actioned). It also applies 6 md5-guarded patches: fail_job and apply route exhausted retries there; the release guard, held target and Channel Hub v1 keep `failed` hidden; human decisions treat `failed` as final.
+  - Worker: `decision.exhausted` (media_assessment, media_result) and the outcome `screening_failed` → `failed`. API owner view: `failed` (no reason, automated).
+  - Migration 19's v2 also lists `failed` (19 sha is now `e8fb44ff…`).
+  - Tests: `cs6ScreeningFailed.pgproof` 9/9 (S1 is the negative control); `scan_failed_contract.py` 8/8 (base: 7 fail); read filter + contract 16/16 (base: 3 fail); whole vitest 3666/3666. Contract `cs6-send-2026-10-31.3`.
+  - Bindings: readFilter `3f765f92…`, rora_embed_worker.py `b701d783…`, contracts.js `2b234a1e…`.
+  - **Coordinator decision (#1481 → directive):** CS-6 item 5 (rolling re-scan) is built AFTER release 2, together with item 1. Not in release 2; the no-backfill rule governs live until then.
+  - **NEXT:** the `child_grooming` report reason (#256: label "A child is being groomed or exploited"; routes to the child-safety queue like `csam`; triggers the migration 18 preservation, same window and 1-year hold; the reasons contract for android). Then the ONE CS server-source:
+    - LEGAL FACTS (a)-(g) (c-g still to read: see the earlier §-notes);
+    - fold android's latest cumulative legal-binding-request.json (verify every hash at that commit; name it);
+    - the iMac reviews it as one delta from `1bc24f8a` (the #1405 facets carry).
+- **Then (#1485):** `server-fix-continue` (exec `server-mvw12ckr-s43ed`): CS-6 G1 (§14), `164968b3`. Migration 19 + Channel Hub v2; pgproof 10/10.
 - **Previous handoff:** `server-contract-request` (exec `server-mvvwb8te-t460h`), #1481 `7152d52e` (the CS-6 send contract `.1`, §13).
 - **Last review:** `server-review-ios` (exec `server-mvvrg1yz-go9e0`) on iMac ios-source `2f5ea072` (#1438), delta from my pass `6e4f6c57`: **REVIEW-PASS**. Report `ios-review-2f5ea072.md`.
   - The delta covers native `2d7e8fe0` (the Declared Age Range bridge) and `fa7b653b` (the Settings scroll hold).
@@ -131,7 +134,7 @@ All of these are owner-granted direct-session steps. Never run them from a relay
    | 13 | `1c87f918…` (§48.6; was `d05c9101…`) | `e979ea95…` | after 12; re-read the guard, save (it refuses on drift) and hold definitions first (§48.6) |
    | 14 | `43405644…` | `56cd35d2…` | any order; §41.1 |
 
-   - **Round 3 additions:** 15 `dab83d6a…` (CS-1 parts), 16 `da7e6456…` (verdict cache), 17 `f1f6219b…` (report call details; rollback `5bbda34f…`), 18 `79c14387…` (CS-3 conversations; rollback `96d52e21…`; after 01 and 04). 19 `ce99cdb3…` (CS-6 G1 owner media while held; rollback `097b72ae…`; re-read the `authorize_owned_media_v4` md5 `d341e136…` first, verify `1592aaed…` after; §14.3). Entries: `phase3-round3.md` §5, §7.4, §10.4, §12.2, §14.3. The embed worker deploy carries CS-1 parts.
+   - **Round 3 additions:** 15 `dab83d6a…` (CS-1 parts), 16 `da7e6456…` (verdict cache), 17 `f1f6219b…` (report call details; rollback `5bbda34f…`), 18 `79c14387…` (CS-3 conversations; rollback `96d52e21…`; after 01 and 04). 19 `e8fb44ff…` (CS-6 G1 owner media while held; rollback `097b72ae…`; re-read the `authorize_owned_media_v4` md5 `d341e136…` first, verify `1592aaed…` after; §14.3). 20 `bf025426…` (CS-6 G2 failed; rollback `2ed9a181…`; after 19; re-read the six live md5s first; §15.3). Entries: `phase3-round3.md` §5, §7.4, §10.4, §12.2, §14.3, §15.3. The embed worker deploy carries CS-1 parts.
    - The code tolerates 07 and 08 absent. Without 09, a store hold answers 503.
    - After 14: the owner sets the `rora_audit_ro` password and writes `~/.config/rora-sweep/audit-db.env`. Then run `RORA_SWEEP_REQUIRE_AUDIT_ROLE=1 node evidence/catalog/r048-audit-role-verify.mjs` (the D-066 read).
    - **Do NOT remove** `~/projects/rora/backend-logic/.env`: the legal timers on rora-Server need it (§42.4; owner decision pending).
@@ -250,6 +253,11 @@ All of these are owner-granted direct-session steps. Never run them from a relay
 
 ## 5. What not to redo
 
+- **r3 CS-6 G2 (31 Oct, §15):** done.
+  - `node tests/cs6ScreeningFailed.pgproof.mjs` 9/9 (fixture `tests/fixtures/cs6ScreeningFailedLive-2026-10-31.sql`; regenerate with `evidence/catalog/cs6-g2-fixture.mjs` after re-running `cs6-g1g2-prereq.mjs`).
+  - The proof seeds message admissions under `rora.media_safety_writer='hold'` (the write guard refuses message admissions otherwise). It moves admissions under `'decision'`.
+  - `python3 -I embed-worker/proofs/scan_failed_contract.py` 8/8 compiles `screen_admission` and `finalize_function_job` from the worker with `ast`, with a stub `media_assessment` namespace (`assess_object` stubbed).
+  - `publicationGateEdits.pgproof.mjs` needs a private `--state=` file (environmental).
 - **r3 CS-6 G1 (31 Oct, §14):** done.
   - `node tests/cs6OwnerHeldMedia.pgproof.mjs` (docker `postgres:17`) 10/10 runs the LIVE authorities from `tests/fixtures/cs6OwnerHeldMediaLive-2026-10-31.sql`. Regenerate with `node evidence/catalog/cs6-g1-fixture.mjs` after re-running `cs6-g1g2-prereq.mjs` (it also carries the G2 function definitions).
   - A drift test that edits a plpgsql DECLARE line must use `/* */`, not `--` (a line comment swallows the rest of the line).

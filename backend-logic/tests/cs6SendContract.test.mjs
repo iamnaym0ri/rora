@@ -1,6 +1,6 @@
 // CS-6 item 2 (PS-SAFE-API-912): the cs6-send contract's examples are what the server's own projection produces
-// (docs/reports/platform-sweep-2026-10/server/contracts/cs6-send-contract.json). The 'failed' state is G2 (to build)
-// and is pinned as not produced yet, so the contract can't silently claim it.
+// (docs/reports/platform-sweep-2026-10/server/contracts/cs6-send-contract.json). The 'failed' state is G2
+// (PLATFORM-SWEEP 20): produced by the projection since cs6-send-2026-10-31.3, with no reason shown.
 import fs from "node:fs";
 import { describe, expect, test } from "vitest";
 
@@ -14,7 +14,7 @@ const view = (example) => ({ admission: example._moderation.admission, review: e
 describe("cs6-send contract examples", () => {
   test("checking, awaiting_review, released, refused and a child-safety refusal match the owner projection", () => {
     const ex = contract.examples;
-    expect(contract.version).toBe("cs6-send-2026-10-31.2");
+    expect(contract.version).toBe("cs6-send-2026-10-31.3");
     expect(ownerAdmissionView({ state: "checking", admitted_at: T })).toEqual(view(ex.checking));
     expect(ownerAdmissionView({ state: "awaiting_review", admitted_at: T, decided_at: T, hold_reason: "adult_policy_violation" })).toEqual(view(ex.awaitingReview));
     expect(ownerAdmissionView({ state: "released", admitted_at: T, released_at: T })).toEqual(view(ex.released));
@@ -23,9 +23,9 @@ describe("cs6-send contract examples", () => {
     expect(ownerAdmissionView({ state: "refused", admitted_at: T, decided_at: T, hold_reason: "csam_match" })).toEqual(view(ex.refusedChildSafety));
   });
 
-  test("'failed' is G2: declared in the contract, not produced by today's projection", () => {
+  test("'failed' (G2, migration 20) is what the projection produces: no reason, automated stage", () => {
     expect(contract.examples.failed.status).toMatch(/G2/);
-    expect(ownerAdmissionView({ state: "failed", admitted_at: T })).toBeNull();
+    expect(ownerAdmissionView({ state: "failed", admitted_at: T, decided_at: T, hold_reason: "screening_unavailable" })).toEqual(view(contract.examples.failed));
   });
 
   test("the read filter's owner views the contract relies on: removed_notice for a removal, under_review_notice for a hold", () => {

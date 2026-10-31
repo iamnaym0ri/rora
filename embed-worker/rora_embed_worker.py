@@ -1129,7 +1129,8 @@ def _legacy_timings(job, results: List[Dict[str, Any]], objects: List[Dict[str, 
 
 _OUTCOME_COUNTER = {"pass": "passed", "release": "passed", "remove": "removed", "refuse": "removed",
                     "review": "flagged", "manual": "flagged", "hold_review": "flagged",
-                    "skipped": "skipped", "stale": "stale", "pending": "retried", "retry": "retried"}
+                    "skipped": "skipped", "stale": "stale", "pending": "retried", "retry": "retried",
+                    "failed": "failed"}
 
 
 def fail_function_job(row: Dict[str, Any], error: str, retry_seconds: int = 60) -> Dict[str, Any]:
@@ -1149,6 +1150,9 @@ def finalize_function_job(row: Dict[str, Any], result: Dict[str, Any]) -> Dict[s
         failed = fail_function_job(row, result.get("reason") or "provider_failure")
         if failed.get("outcome") == "held_for_review":
             action, retry_after = "review", None
+        elif failed.get("outcome") == "screening_failed":
+            # PLATFORM-SWEEP 20 (CS-6 G2): the job's last attempt ended a message as admission 'failed'.
+            action, retry_after = "failed", None
         elif failed.get("outcome") == "retry_scheduled":
             retry_after = 60.0 * max(1, int(row["attempts"]))
     return {"outcome": _OUTCOME_COUNTER.get(action, "flagged"), "action": action,
@@ -1406,7 +1410,9 @@ def _apply_outcome(value: Any) -> Tuple[str, Optional[str]]:
 
 #: The writer's outcomes (MEDIA_SAFETY_08/07) → the worker's job action.
 _APPLIED_ACTIONS = {"released": "pass", "held_for_review": "review", "held": "review", "refused": "remove",
-                    "retry_scheduled": "pending", "already_released": "skipped"}
+                    "retry_scheduled": "pending", "already_released": "skipped",
+                    # PLATFORM-SWEEP 20 (CS-6 G2): a message whose retries ran out ends as admission 'failed'.
+                    "screening_failed": "failed"}
 #: `stale` reasons where the writer already moved the job, or it is no longer ours.
 _STALE_SETTLED = ("claim_lost", "revision_mismatch")
 

@@ -273,6 +273,11 @@ def decide_subject(objects: List[Mapping[str, Any]], *, attempt: int = 1,
             else:
                 hold.add(mp.REQUIRED_CAPABILITY_UNAVAILABLE)
 
+    # PLATFORM-SWEEP 20 (CS-6 G2): every hold reason came from retries that ran out (a provider or
+    # configuration failure on the last attempt), and nothing else was found or is still pending. The
+    # database ends such a MESSAGE as admission 'failed' (never delivered; the sender sees "Couldn't be
+    # sent"); anything else it still holds for a person. An older database ignores the flag.
+    only_exhausted = bool(exhausted_failure) and not hold and not refuse and not pending_delays and not failure_retry
     hold |= exhausted_failure
     suitability_refuse = refuse - mp.CHILD_SAFETY_RESTRICTED_CODES
     suitability_hold = hold - mp.CHILD_SAFETY_RESTRICTED_CODES
@@ -298,6 +303,9 @@ def decide_subject(objects: List[Mapping[str, Any]], *, attempt: int = 1,
         child["status"] = "not_screened"
     decision = {"action": action, "complete": complete and not pending_delays,
                 "reasonCodes": sorted(reasons), "suitability": verdict, "childSafety": child}
+    if action == "hold_review" and only_exhausted and child["status"] not in ("match", "suspicion") \
+            and not child.get("restrictedReview"):
+        decision["exhausted"] = True
     if action == "retry":
         decision["retryKind"] = "pending" if pending_delays and not failure_retry else "failure"
         # Whole seconds, at least 5: the database's retry writer casts it to integer.

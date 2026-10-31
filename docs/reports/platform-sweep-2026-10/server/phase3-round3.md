@@ -917,7 +917,7 @@ That reveals nothing to the forwarder, who already sees the content, so there is
 
 ### 14.3 Release entries (release 2)
 
-- **Migration 19:** sha256 `ce99cdb338ff5cd5b5a4929e488e4e3ddb15671cc2e51f3c11b3ee052a1cd275`; rollback `097b72ae0d931284f5c439be3e1f3a7125bc8b2c4632f6c37b28e0f421d701b8`.
+- **Migration 19:** sha256 `e8fb44ffa8b4a399a20703e4074d495fbc773a2606e36fd560d04b48daab55e7` (was `ce99cdb3…` before §15 added `failed` to its v2 list); rollback `097b72ae0d931284f5c439be3e1f3a7125bc8b2c4632f6c37b28e0f421d701b8`.
   - **Sensitivity:** SENSITIVE by kind (media byte authorization). It only adds access, only for the owner, only while the check is open. Pre-approved (A3).
   - **Order:** any order after MEDIA_SAFETY 01-09 (live). No data is written.
   - **Before applying:** re-run `evidence/catalog/cs6-g1g2-prereq.mjs` and confirm the `authorize_owned_media_v4` md5 is still `d341e136…` (19 refuses otherwise).
@@ -925,3 +925,71 @@ That reveals nothing to the forwarder, who already sees the content, so there is
 - **Binding refreshed (1):** `backend-logic/verseArch/channelHub/attachments/attachmentService.js` → `578a78c4…`. `checkLegalRelease` shows the 4 inherited issues plus android's `rora-frontend` bytes (folded at the CS server-source). `activationAllowed=false`.
 
 **Next:** G2 (exhausted scanner retries end a MESSAGE admission terminally as `failed`; first check the mechanics so it never counts as a moderation removal), then the `child_grooming` reason (#256), then the ONE CS server-source.
+
+## 15. CS-6 item 2 gap G2 (PS-SAFE-API-912, P2): a message whose checks could not be completed ends as "Couldn't be sent" (source, disposable DB)
+
+**The rule** (owner, 31 Oct; contract `cs6-send-2026-10-31.3`): a scanner error is retried automatically, fails closed, then shows "Couldn't be sent". Before this, both writers ended an exhausted scan in a hold for a person (admission `awaiting_review`). The message then waited for a reviewer with nothing to look at, and the sender saw a normal sent message forever.
+
+**The coordinator's CS-6 item 5 decision** (rolling re-scan) is recorded: item 5 is built after release 2, together with item 1. Until then the no-backfill rule (PS-U.05) governs live behaviour, and it is not in release 2.
+
+### 15.1 What changed (source)
+
+- **Migration 20** `PLATFORM_SWEEP_2026-10-31_20_screening_failed.sql` (sha256 `bf025426…`; rollback `2ed9a181…`):
+  - **`media_admissions_state_check`** gains `failed`. It is added NOT VALID, then validated (live: 38 rows, all valid).
+  - **`media_safety_fail_message_admission_v1`** is the one writer of `failed`. It acts only on a MESSAGE admission that is still `checking` and NOT child-safety restricted; a restricted one raises (RMS04), because a person always reviews a child-safety signal.
+    - It sets `failed` + `screening_unavailable`.
+    - When the subject's state is exactly the admission hold (soft_hidden + pending_review, no person's action), it becomes **soft_hidden + clean** with `["screening_unavailable"]`. The message stays hidden from everyone and is out of every queue (queues read pending_review/flagged). It is never `removed` or `actioned`, which is what counts against an account (`privilegeRouter` counts `removed`).
+    - It syncs the envelope and appends one `auto_flagged` event (admissionState `failed`, job, attempt).
+  - **Six md5-guarded in-place patches.** Each must match the live md5 and contain its one anchor exactly once; a re-run is a no-op.
+    - `media_safety_fail_job_v1` (`9d26afac…` → `052a6c1f…`): on the last attempt, a non-restricted checking MESSAGE goes to the new writer.
+    - `media_safety_apply_automated_decision_v1` (`854d1d1b…` → `1f198235…`): a worker `hold_review` goes to the new writer only when all of these hold:
+      - the subject is a MESSAGE and the result says `decision.exhausted`;
+      - the writer did not choose the hold itself (`reason` NULL) and there is no anomaly;
+      - the decision and suitability codes are only `screening_unavailable` / `required_capability_unavailable`;
+      - there is no child-safety match, suspicion or restricted review, and the admission is not restricted.
+    - `media_safety_release_guard_v1` (`d8e5fb24…` → `268ee550…`), `media_safety_held_target_v1` (`17e03f35…` → `f7b5d3c3…`) and `get_channel_hub_attachment_access_target` (`b60c975a…` → `0352e18d…`): `failed` keeps a message hidden (no visible state, no inbox event, no bytes).
+    - `media_safety_human_decision_v1` (`fa8eb5d2…` → `006bfdbe…`): a failed admission is final (`review_conflict`). `media_safety_release_v1` already refuses it.
+  - **Migration 19's v2 byte target** also lists `failed` (19's sha is now `e8fb44ff…`; 19's proof is still 10/10).
+- **Worker** (`embed-worker`):
+  - `media_assessment.decide_subject` sets `decision.exhausted` only when every hold reason came from retries that ran out, and nothing was refused, found, pending or child-safety-flagged.
+  - `media_result.build_result` carries the flag.
+  - `rora_embed_worker`: the writer's `screening_failed` → job action `failed` (counted `failed`), on both the decision and the job paths.
+  - An older database ignores the flag, and an older worker never sends it, so deploy order doesn't matter.
+- **API owner view:**
+  - `shared/mediaAdmission.js` `ownerAdmissionView` produces `failed` (no reasonCode, stage automated).
+  - The read filter maps a `failed` marker (no reason, automated) and treats `failed` as decided: it never announces it against a mismatched ledger row.
+  - `ADMISSION_STATES.FAILED` is added.
+- **The sender's Retry** is a NEW operation (the client deletes the failed copy through the ordinary owned delete; `mutateOwnedMessage` keys on the sender, not on delivery).
+- **Limit (unchanged, recorded in the contract):** a provider timeout or permanent failure is held for a person at once (not retried). Posts and slot subjects keep today's hold for a person.
+
+### 15.2 Proof
+
+- **`node tests/cs6ScreeningFailed.pgproof.mjs`: 9/9** on disposable PostgreSQL 17.11. It runs the LIVE writers, guards and triggers captured read-only on 31 Oct (`tests/fixtures/cs6ScreeningFailedLive-2026-10-31.sql`, sha256 `ecb162e1…`, from `evidence/catalog/cs6-g2-fixture.mjs`; tables the capture lacks are minimal and named in the header).
+  - **S0:** 12 md5-identical to production.
+  - **S1 (the gap, and the negative control):** before 20, both writers put an exhausted message in a person's queue.
+  - **S2:** drift is refused with nothing changed (the constraint and new function roll back with it); applying works; a re-run is a no-op.
+  - **S3:** the job writer's last attempt ends a Main DM, Verse DM and Verse chat message as failed: the state, subject, envelope, job and one event all match. Attempt 3 of 8 still retries.
+  - **S4:** the decision writer: an exhausted hold ends as failed (both operational codes). These go to a person: no flag, a policy code, mixed codes, a suitability code, suspicion, restricted review, empty codes.
+  - **S5:** restricted (a case, a code), posts and slot subjects are never ended as failed. The writer itself returns stale for a non-message and raises for a restricted one.
+  - **S6:** failed stays hidden: the release guard gives RMS01; the inbox event is dropped; there are no Channel Hub v1 bytes (control: released serves them); clear, hold and refuse each get `review_conflict`.
+  - **S7:** SECURITY DEFINER, EXECUTE for service_role and `rora_media_worker` only. **D-066:** the worker's runtime identity ends a message as failed through `media_safety_fail_job_v1`, and reads no table directly.
+  - **S8:** the rollback restores all six live md5s and drops the writer. With failed rows present, the constraint keeps `failed`, a NOTICE gives the count, and no row is rewritten. Without them (synthetic rows removed), the six states return. Re-applying works.
+- **`python3 -I embed-worker/proofs/scan_failed_contract.py`: 8/8.** It covers the flag's exact cases, `build_result` + `validate_result`, and `screen_admission`/`finalize_function_job` compiled from the worker source (the older-database path keeps `review`). **Negative control on the base worker: 7 fail and 1 passes** (the unchanged older-database path).
+- **Other worker proofs:** `scan_parts_contract` 18/18. `specialist_and_result`, `vision_rendition`, `video_adapter` and `safety_unanswered` fail identically on base and new (no PIL on rora-Server).
+- **API tests:**
+  - `modMediaSafetyReadFilter` + `cs6SendContract`: 16/16. **On base: 3 fail** (the new failed view) and the recipient case passes on both.
+  - `cs6OwnerHeldChannelHub` 8/8.
+  - **Whole vitest 3666/3666, 0 failed files.**
+  - node:test files importing the changed modules: `msgMediaSafetyRelease` 14/14, `msgMediaSafetyUnits` 23/23, `publicationGate.pgproof` 9/9, `seedAssetReports.pgproof` 5/5. `publicationGateEdits.pgproof` needs a private `--state=` file (environmental, like `phase6DmStack`).
+- **Live read** (`evidence/catalog/cs6-g1g2-prereq.mjs`, extended: the write guard, the supersede trigger, the `moderation_events` constraints and columns, the triggers): no admission is `checking`; 38 rows; the worker role holds EXECUTE on both writers.
+
+### 15.3 Release entries (release 2)
+
+- **Migration 20:** sha256 `bf025426c15a4f99c51ee669d03ddc147841c6102e67b421ee0c0d842b0cb432`; rollback `2ed9a181c3da74f7dd61f714c83a09a84fd48c77f55911b34eda1c1d357d93e1`.
+  - **Sensitivity:** SENSITIVE (a constraint on an existing table; the media-safety writers). It only withholds. Pre-approved (A3).
+  - **Order:** after 19. The embed worker deploy (already in release 2 for CS-1 parts) carries the flag.
+  - **Before applying:** re-run `cs6-g1g2-prereq.mjs`; the six md5s must still be the live ones (20 refuses otherwise).
+  - **Verify after applying:** the constraint lists `failed`; the six patched md5s above; the new function has EXECUTE for service_role and `rora_media_worker` only. D-066: a worker-role call of `media_safety_fail_job_v1` on a non-existent job answers `stale`, read-only in effect.
+- **Bindings refreshed (3):** `readFilter.js` → `3f765f92…`, `embed-worker/rora_embed_worker.py` → `b701d783…`, `moderationArch/shared/contracts.js` → `2b234a1e…`. `checkLegalRelease`: the 4 inherited issues plus android's `rora-frontend` bytes. `activationAllowed=false`.
+
+**Next:** the `child_grooming` report reason (#256), then the ONE CS server-source (LEGAL FACTS a-g; android's latest cumulative binding request, with hashes verified).

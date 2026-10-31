@@ -13,14 +13,14 @@
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ states: new Map() }));
+const mocks = vi.hoisted(() => ({ states: new Map(), ledger: new Map() }));
 
 vi.mock("../shared/db.js", () => ({ supabase: { from: () => { throw new Error("no db in this test"); } } }));
 vi.mock("../roraArch/services/contactBoundary.js", () => ({ filterContactContent: async (items) => items }));
 vi.mock("../roraArch/models/lifecycleVisibility.js", () => ({ filterLifecycleContent: async (items) => items }));
 vi.mock("../moderationArch/moderation/repository.js", () => ({
   getSubjectModerationMap: async (_type, ids) => new Map(ids.filter((id) => mocks.states.has(id)).map((id) => [id, mocks.states.get(id)])),
-  getMatchingMediaAdmissions: async (_type, states) => new Map([...states].map(([id, r]) => [id, {
+  getMatchingMediaAdmissions: async (_type, states) => new Map([...states].map(([id, r]) => [id, mocks.ledger.get(id) || {
     state: r.visibility_state === "visible" ? "released" : r.visibility_state === "removed" ? "refused" : r.metadata.admission.state,
     admitted_at: r.metadata.admission.heldAt, hold_reason: r.reason_codes?.[0], human_decision: r.actioned_by ? { actor: r.actioned_by } : null,
   }])),
@@ -40,7 +40,34 @@ const held = (admission, extra = {}) => ({
   metadata: { admission: { admissionId: "a1", revision: "r", heldAt: "2026-10-06T10:00:00Z", ...admission } }, ...extra,
 });
 
-beforeEach(() => mocks.states.clear());
+beforeEach(() => { mocks.states.clear(); mocks.ledger.clear(); });
+
+describe("CS-6 G2 (PLATFORM-SWEEP 20): a message whose checks could not be completed (admission 'failed')", () => {
+  const failed = () => held({ state: "failed" }, { decision_state: "clean", reason_codes: ["screening_unavailable"] });
+
+  test("the sender sees failed + automated, with no reason; the message is never under a reviewer's notice", async () => {
+    mocks.states.set("f1", failed());
+    for (const subjectType of ["main_dm_message", "verse_dm_message", "verse_chat_message"]) {
+      const [item] = await readFilter.filterContentList([{ id: "f1", sender_id: OWNER, content: "hi" }], { subjectType, viewerUserId: OWNER });
+      expect(item._moderation.admission).toEqual({ state: "failed", since: "2026-10-06T10:00:00Z" });
+      expect(item._moderation.review).toEqual({ stage: "automated" });
+      expect(item._moderation.viewerVisibility).toBe("own_content");
+      expect(item._moderation.removalReasonCode).toBeNull();
+    }
+  });
+
+  test("a recipient gets nothing", async () => {
+    mocks.states.set("f1", failed());
+    expect(await readFilter.filterContentList([{ id: "f1", sender_id: OWNER }], { subjectType: "main_dm_message", viewerUserId: RECIPIENT })).toEqual([]);
+  });
+
+  test("a marker that says failed while the ledger row says otherwise announces nothing", async () => {
+    mocks.states.set("f2", failed());
+    mocks.ledger.set("f2", { state: "checking", admitted_at: "2026-10-06T10:00:00Z" });
+    const [item] = await readFilter.filterContentList([{ id: "f2", sender_id: OWNER }], { subjectType: "verse_chat_message", viewerUserId: OWNER });
+    expect(item._moderation.admission).toBeUndefined();
+  });
+});
 
 describe("held Verse DM / chat messages (metadata.admission)", () => {
   test("the owner sees checking + automated; viewerVisibility is unchanged", async () => {

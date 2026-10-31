@@ -106,6 +106,9 @@ def build_result(*, subject: Mapping[str, Any], objects: List[Mapping[str, Any]]
                      "reasonCodes": list(decision.get("reasonCodes") or [])},
         "timings": {key: timings.get(key) for key in TIMING_KEYS},
     }
+    if decision.get("exhausted") is True:
+        # PLATFORM-SWEEP 20 (CS-6 G2): the retries ran out; the writer may end a message as 'failed'.
+        result["decision"]["exhausted"] = True
     if decision.get("retryAfterSeconds") is not None:
         result["decision"]["retryAfterSeconds"] = decision["retryAfterSeconds"]
         result["decision"]["retryKind"] = decision.get("retryKind")

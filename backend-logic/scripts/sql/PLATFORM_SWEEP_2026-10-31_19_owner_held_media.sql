@@ -39,7 +39,8 @@
 --      changes nothing. Owner, SECURITY DEFINER, search_path and grants are kept (CREATE OR REPLACE).
 --   3. get_channel_hub_attachment_access_target_v2(message, attachment, viewer): the live v1 body, plus an
 --      owner_held column, returning the row to the message's sender (the send receipt's actor) while the
---      admission is open and media_owner_held_view_v1 holds. v1 is unchanged; the API calls v2 and falls back
+--      admission is open and media_owner_held_view_v1 holds ('failed', from migration 20, is never served). v1 is
+--      unchanged; the API calls v2 and falls back
 --      to v1 when v2 is absent (verseArch/channelHub/attachments/attachmentModel.js), so the backend tolerates
 --      this migration being absent (owner media then stays refused, as today).
 --   Owner bytes while held are served PRIVATE (resolveMediaDelivery: the anonymous check refuses first, so the
@@ -159,7 +160,7 @@ AS $function$
      -- media safety: no bytes for a message whose admission is not released, except to its sender while
      -- the only hiding reason is the open check (PS-SWEEP 19, CS-6 G1)
      AND NOT EXISTS (SELECT 1 FROM public.media_admissions ma WHERE ma.subject_type='verse_chat_message'
-       AND ma.subject_id=m.id::text AND ma.state IN ('checking','awaiting_review','refused')
+       AND ma.subject_id=m.id::text AND ma.state IN ('checking','awaiting_review','refused','failed')
        AND NOT coalesce(ma.state IN ('checking','awaiting_review') AND p_viewer = r.actor_user_id
                         AND public.media_owner_held_view_v1('verse_chat_message', m.id::text), false))
 $function$;

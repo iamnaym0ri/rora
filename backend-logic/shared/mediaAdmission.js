@@ -206,6 +206,9 @@ const OWNER_STATES = Object.freeze({
   awaiting_review: "awaiting_review",
   refused: "refused",
   released: "released",
+  // PLATFORM-SWEEP 20 (CS-6 G2, contract cs6-send-2026-10-31.3): the checks could not be completed after the
+  // automatic retries; the message was never delivered. The sender sees "Couldn't be sent", with no reason.
+  failed: "failed",
 });
 
 /**
@@ -221,7 +224,7 @@ export function ownerAdmissionView(row) {
       : (row.decided_at || row.admitted_at);
   const admission = { state, since: since || null };
   // MAIN-B5 C5-6.7: the owner is never told a child-safety reason.
-  if (row.hold_reason && state !== "released" && !isChildSafetyCode(row.hold_reason)) admission.reasonCode = String(row.hold_reason);
+  if (row.hold_reason && state !== "released" && state !== "failed" && !isChildSafetyCode(row.hold_reason)) admission.reasonCode = String(row.hold_reason);
   return { admission, review: { stage: human ? "human" : "automated" } };
 }
 

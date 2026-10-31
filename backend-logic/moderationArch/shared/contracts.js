@@ -211,6 +211,8 @@ export const ADMISSION_STATES = Object.freeze({
   RELEASED: "released",
   CANCELLED: "cancelled",
   SUPERSEDED: "superseded",
+  // PLATFORM-SWEEP 20 (CS-6 G2): a message whose checks could not be completed after the automatic retries.
+  FAILED: "failed",
 });
 
 /**
