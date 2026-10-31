@@ -20,6 +20,7 @@ import { useReliableSubmissions } from '../../platform/useReliableAction.js';
 import { createSendQueues } from './lib/sendQueues.js';
 import { senderMediaView, MEDIA_REMOVED_MESSAGE } from './lib/admissionState.js';
 import { scanRetrySubmission, scanRetrySource, scanRetryKey, rememberScanRetry } from './lib/admissionRetry.js';
+import { readRetryMessage } from './lib/readRetryMessage.js';
 import MediaRemoval from './components/MediaRemoval.jsx';
 import { useDismissLayer } from '../../platform/useDismissLayer.js';
 import { recoveryOwner, recoveryStore } from '../../platform/browserRecovery.js';
@@ -3321,11 +3322,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     setMutatingMessageId(id);
     let retryFiles = [], queued = false;
     try {
-      const response = await axios.get(`/rora/main/messages/threads/${threadId}`, { params: { limit: 200 } });
+      const fresh = await readRetryMessage({ http: axios, threadId, message, history: shownRowsRef.current, current });
       if (!current()) return;
-      const latest = (response.data?.messages || []).map(toMainMessage).find(row => String(row.id) === id);
+      const latest = fresh ? toMainMessage(fresh) : null;
       if (!latest || !senderMediaView(latest).failed || String(latest.senderId) !== String(user?.id)) {
-        toast('This message has changed. Check the conversation.');
+        toast(latest ? 'This message has changed. Check the conversation.' : "This message couldn't be checked. Refresh the conversation before retrying.");
         void loadThread(threadId, { silent: true }); return;
       }
       const media = messageMedia(latest);

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createNativeAttachmentActions, nativeAttachmentRefusal } from '../messages/lib/nativeAttachmentActions.js';
+import { createNativeAttachmentActions, nativeAttachmentRefusal, nativeMediaRemoved } from '../messages/lib/nativeAttachmentActions.js';
 import { createRecoveryStore } from '../../platform/recoveryStore.js';
 import { createSessionBoundary } from '../../platform/sessionBoundary.js';
 
@@ -79,6 +79,28 @@ test('CS1 body-limit, capacity and network failures retain existing status-first
     const saved = x.actions.get(account, scope);
     assert.equal(saved.state, 'unknown'); assert.equal(saved.stopped, undefined); assert.equal(nativeAttachmentRefusal(saved), '');
     assert.deepEqual(saved.snapshot, p.row.snapshot);
+  }
+});
+
+test('CS6 only an exact definite native L1 refusal removes the sender display across restart without resend', async () => {
+  for (const extra of [{ definite: true, operation: { state: 'not_committed' } }, {},
+    { definite: false, operation: { state: 'not_committed' } }, { definite: true, operation: { state: 'unknown' } }]) {
+    const error = refusal(400, 'invalid_media_bytes'); Object.assign(error.response.data, extra);
+    const x = setup({ handler: ({ body }) => { if (body instanceof FormData) throw error; } });
+    const p = await x.actions.prepareAttachments(account, scope, x.input([file()]));
+    await assert.rejects(x.actions.run(account, scope, { files: p.liveFiles }));
+    const saved = x.actions.get(account, scope);
+    const removed = extra.definite === true && extra.operation?.state === 'not_committed';
+    assert.equal(nativeMediaRemoved(saved), removed);
+    assert.equal(saved.state, removed ? 'failed' : 'unknown');
+    assert.equal(saved.stopped, true);
+    assert.deepEqual(saved.snapshot, p.row.snapshot);
+    const resumed = x.restart(), count = x.calls.length;
+    assert.equal(nativeMediaRemoved(resumed.get(account, scope)), removed);
+    await assert.rejects(resumed.run(account, scope, { files: p.liveFiles }));
+    assert.equal(x.calls.length, count, 'refusal cannot dispatch another POST');
+    assert.equal(nativeMediaRemoved({ ...saved, state: 'confirmed' }), false);
+    assert.equal(nativeMediaRemoved({ ...saved, committedUnavailable: true }), false);
   }
 });
 

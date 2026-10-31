@@ -1,7 +1,8 @@
 import CommentDelivery from '../../../components/discussion/CommentDelivery.jsx';
 import { reportCommentFailure } from '../../../components/discussion/reportCommentFailure.js';
-import { nativeAttachmentRefusal } from '../lib/nativeAttachmentActions.js';
+import { nativeAttachmentRefusal, nativeMediaRemoved } from '../lib/nativeAttachmentActions.js';
 import { unusableFileMessage } from '../../../platform/mediaRefusal.js';
+import MediaRemoval from './MediaRemoval.jsx';
 
 // A saved native DM is rendered in the conversation, using the journal's exact
 // order. Blob previews exist only for this mount; reselecting never changes the
@@ -16,6 +17,7 @@ export default function NativeSubmissionRows({ entries, live, onRetry, onCheck }
     const pending = local?.preparing || ['pending', 'sending'].includes(row.state);
     const confirmed = row.state === 'confirmed';
     const fileRefusal = !confirmed && nativeAttachmentRefusal(row);
+    const removed = nativeMediaRemoved(row);
     const files = local?.files || [];
     const descriptors = row.snapshot?.files || [];
     return <article key={scope} className={`main-chat-row is-self${pending ? ' is-pending' : confirmed ? '' : ' is-failed'}`} data-native-submission={row.id}>
@@ -30,8 +32,8 @@ export default function NativeSubmissionRows({ entries, live, onRetry, onCheck }
             </div>;
           })}
         </div>}
-        {row.snapshot?.fields?.text ? <p className="main-chat-text">{row.snapshot.fields.text}</p> : null}
-        {fileRefusal ? <div role="status">
+        {!removed && row.snapshot?.fields?.text ? <p className="main-chat-text">{row.snapshot.fields.text}</p> : null}
+        {removed ? <MediaRemoval /> : fileRefusal ? <div role="status">
           <p>{unusableFileMessage(fileRefusal)}</p>
           {row.state === 'unknown' ? <>
             <p>Delivery is not confirmed. Your original text is kept.</p>

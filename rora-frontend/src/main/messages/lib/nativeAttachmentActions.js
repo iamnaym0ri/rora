@@ -10,6 +10,13 @@ const fail = (code, message) => Object.assign(new Error(message), { code });
 export function nativeAttachmentRefusal(row) {
   return row?.fileRefusal || (row?.stopped && row?.failureStatus === 400 && unusableFileCode(row.failureCode) ? row.failureCode : '');
 }
+export function nativeMediaRemoved(row) {
+  // This adapter sets allowFirstRefusal=false. A failed fileRefusal is thus
+  // the explicit definite/not_committed receipt, not a bare upload 400 or an
+  // uncertain earlier attempt. Preserve that distinction after a restart.
+  return row?.kind === 'native_message' && row.state === 'failed'
+    && row.fileRefusal === 'invalid_media_bytes' && !row.committedUnavailable;
+}
 function fieldsOf(snapshot) {
   if (snapshot?.format !== FORMAT) throw fail('operation_format', 'Unsupported saved native submission.');
   const { verseKey, verseId, ...main } = snapshot.fields || {};

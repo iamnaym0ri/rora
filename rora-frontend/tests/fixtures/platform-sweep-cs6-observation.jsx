@@ -53,7 +53,18 @@ axios.defaults.adapter = async config => {
     if (config.url === '/rora/main/held-text') return answer({ ok: true, items: state.holds || [], nextCursor: null });
     if (config.url === '/rora/main/calls/active') return answer({ call: null });
     if (config.url === '/rora/main/messages/threads') return answer({ threads: [{ id: '991', counterpart: { id: 998, name: 'Fixture peer', username: 'peer' }, unreadCount: 0, lastMessage: state.rows.at(-1) }] });
-    if (config.url === '/rora/main/messages/threads/991') return answer({ messages: state.rows, pagination: { hasMore: false, nextSince: 'fixture-delivery-cursor' } });
+    if (config.url === '/rora/main/messages/threads/991') {
+      if (config.params?.limit === 200 && window.fixtureRetryHistory) {
+        if (window.fixtureRetryHistory === 'denied') return fail(403, 'not_allowed');
+        if (!config.params.before) return answer({ messages: [], pagination: { hasMore: true, nextBefore: 'history-fixture-page-2' } });
+        if (window.fixtureRetryHistory === 'retired') { nativeSessionBoundary.reset(998); return answer({ messages: state.rows }); }
+        if (window.fixtureRetryHistory === 'missing') return answer({ messages: [] });
+        const rows = structuredClone(state.rows);
+        if (window.fixtureRetryHistory === 'released') for (const row of rows) row._moderation = structuredClone(sendContract.examples.released._moderation);
+        return answer({ messages: rows, pagination: { hasMore: false } });
+      }
+      return answer({ messages: state.rows, pagination: { hasMore: false, nextSince: 'fixture-delivery-cursor' } });
+    }
     if (config.url.includes('/actions/main_message/')) {
       const receipt = state.receipts[config.url.split('/').at(-1)];
       return receipt ? answer({ state: 'committed', result: receipt }) : fail(404, 'operation_not_found');

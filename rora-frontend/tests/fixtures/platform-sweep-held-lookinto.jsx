@@ -82,7 +82,8 @@ axios.defaults.adapter = async config => {
   if (config.url.includes('/uploads/') && config.url.endsWith('/status')) return answer({ state: 'absent' });
   if (config.url.includes('/uploads/') || config.url.endsWith('/channel-hub/attachments/stage')) {
     const finish = () => window.fixtureMode === 'unknown' ? fail(503, 'upload_processing_unavailable')
-      : fail(400, window.fixtureFileCode || 'file_too_large_to_check', window.fixtureBodyLimit ? { reason: 'request_body_too_large' } : {});
+      : fail(400, window.fixtureFileCode || 'file_too_large_to_check', window.fixtureBodyLimit ? { reason: 'request_body_too_large' }
+        : window.fixtureFileDefinite ? { definite: true, operation: { state: 'not_committed' } } : {});
     if (window.fixtureDelaySend) return new Promise((resolve, reject) => { window.fixtureFinishSend = () => Promise.resolve(finish()).then(resolve, reject); });
     return finish();
   }

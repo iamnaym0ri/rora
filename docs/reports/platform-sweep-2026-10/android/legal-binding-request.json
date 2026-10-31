@@ -1,5 +1,5 @@
 {
-  "base": "5a4006b9cd56dd0e0833a8e49d8e06b0f82f2880",
+  "base": "26a377b6ebbc494b25c0a4a5e0e0e80f32dca1e0",
   "mergedServer": "1bc24f8a6314faf4b74c81ebaba1ac2b0a70f318",
   "activationAllowed": false,
   "files": {
@@ -45,7 +45,7 @@
     },
     "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js": {
       "current": "84cdd0f2c37be39b2832510bdca75ef4c6979af13d7909e9ae556a1fc43d7e61",
-      "required": "a9741e9b3b56115d7182f6a6e091035977ded76e34a1c11e642b73deb2f9fa40"
+      "required": "5b069bd082d577c3840f127967bec975e73a05cb6a5d2e133dbebd9662678c92"
     },
     "rora-frontend/src/main/moderation/ReportUserModal.jsx": {
       "current": "5dc3c0bd87dd000e7e4fec153ae1144cb8446750c2be8c3c652090a31d8ce32e",
@@ -57,10 +57,10 @@
     }
   },
   "instruction": "Directive243: server folds this latest cumulative request once when publishing CS server-source. Preserve unrelated bindings and activationAllowed=false. No intermediate refresh. Android then incorporates that source once, runs guarded ordinary build and publishes ONE client-source with R3C fixes and CS delta.",
-  "candidate": "Client-work: CS6 Main DM sender states, generic removals and terminal-scan retry/cleanup. Remaining Verse/Hub/post consumers and grooming reason precede final CS candidate.",
+  "candidate": "Client-work: bounded Main scan-failure history revalidation and definite native-DM L1 removal. Remaining Verse/Hub/post consumers and grooming reason precede final CS candidate.",
   "reviewBase": "b5c927f4e56ee2451500688119f70fa7439c4abb",
   "boundFilesFinal": false,
-  "status": "Thirteen cumulative required hashes unchanged; 342/349 bindings match. No new bound-file edit. Seven carried mismatches await final CS server-source per directive243; no intermediate refresh.",
+  "status": "Thirteen cumulative required hashes; nativeAttachmentActions required hash updated this turn. Same seven carried mismatches, 342/349 match. Fold only at final CS server-source per directive243; no intermediate refresh.",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",

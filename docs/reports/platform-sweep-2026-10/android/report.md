@@ -456,3 +456,8 @@ Input304c88cc/#1477: no product change. New r3-cs6-presend-contract.md and cs6-p
 ## Phase3 r3 CS6 Main sender checkpoint
 
 Owner #1483, base5a4006b9: Main sender subset implemented on source/fixtures; canonical PS-SAFE-API-912 and PS-3.26 stay in progress. Retired scan labels, ordinary held media/local previews/loading frames, generic L1 removal, L2 removal link, terminal failed-send new-operation retry with durable cleanup fence.194 browser assertions,54Node,12-filelint pass; no phone/social/build/deploy action. MAIN UI TOUCHED: approvedCS6 Main DM rendering and failure/removal controls.13bindinghashes unchanged,342/349match; finalCSrefresh only. Next remaining Verse/Hub/post consumers, old-history retry revalidation, grooming contract then final source incorporation/reviews. See r3-cs6-send-main.md and evidence/cs6-send/verification.json.
+
+
+## Phase3 r3 CS6 recovery checkpoint
+
+Input#1487/base26a377b6: bounded Main older-history revalidation and staged native-DM definite L1 generic removal implemented on source/fixtures. Canonical912/PS-3.26 remain in_progress.92browser,76Node,9-filelint pass; no runtime/external/realAPI, no phone/social/build/deploy. MAIN UI TOUCHED: approvedCS6 unresolved-retry copy and native removal display.13cumulativebindinghashes, nativeAttachmentActions updated, same7mismatches; finalCSrefreshonly. New G1 source164968b3/.2 observed; examples/wire unchanged, not merged/live. Remaining committedVerse/Hub/post sender consumers, groomingcontract then finalCSincorporation/reviews. Full report:r3-cs6-recovery.md; evidence/cs6-recovery/verification.json; context.md.
