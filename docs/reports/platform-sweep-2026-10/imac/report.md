@@ -1,5 +1,14 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest client parity: CHANGES-REQUIRED on53483b81 (#1558).**
+[client-parity-53483b81.md](client-parity-53483b81.md) records new P1
+PS-UX-IOS-720: the real member launcher still refuses recipe opt-out before
+the audience shell/Exit renders. Installed exact client + reviewed native2f5ea072;
+ordinary menu/Settings edge Back/Exit pass. All5 recovery rows and push hashes
+preserved; final Feed; automation stopped. Source/CI correction accepted within
+its scope; unchanged#1548 facets carry. Android owns the runtime correction.
+No shared-client/native product edit or Main UI change authored.
+
 **Latest server correction: review-pass on 60d18b34 (#1521).**
 [server-review-60d18b34.md](server-review-60d18b34.md) accepts the R3-A/B
 correction for PS-SAFE-API-912/906: fallback/fence checks prevent stale reuse,

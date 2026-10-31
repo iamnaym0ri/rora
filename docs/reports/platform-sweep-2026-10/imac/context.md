@@ -2,32 +2,65 @@
 
 ## 1. RESUME HERE
 
-**Phase 3 r3, imac-review-server, execution `imac-mvwppgwy-5e8hg`. REVIEW-PASS
-carried from #1539 on unchanged server source
-`7bff04a5208d3b596a9767588555051c91cccf03`.** Input #1554, causation
-`e75e98fd-3209-4dbd-91bd-fa4ab7dfa223`. Documentation base
-`92d04096127188873b114c605de9271a42033e06` (client-parity pass #1548).
-Read `server-review-7bff04a5-carry.md` and its evidence receipt. Fetched source
-identity verified; only five server documentation files differ at branch head
-623ea2a8. No re-review/tests/build/phone action, new finding or pinboard movement.
-This execution posts its one verdict after the documentation commit; on retry,
-check the board and publish only an owed handoff. All five inherited untracked
-entries remain. Three Vercel deployment guards false; MAIN UI TOUCHED: none.
+**Phase3 r3, imac-parity-client, execution `imac-mvwqgeid-7b6ul`: CHANGES-REQUIRED
+on exact client `53483b81cc657786cc558970771d4d385f39ead1` (#1558), delta from
+`cc2bb412aac9d47ced8d639497f15286aff5d0a2` / pass#1548.** Causation
+`6ca56eae-57fd-49e3-9ed6-7d37d91fa286`; docs base008b77610. Read
+`client-parity-53483b81.md` and `evidence/client-parity-53483b81/verification.json`.
+This turn commits/pushes docs before its one verdict; board assigns the handoff
+sequence afterwards. Retry: check whether this execution already posted; publish
+only an owed verdict, do not repeat build/install/tests/phone reproduction.
 
-**Current next step:** release 2 R68c9945a stopped on CI (#1551), nothing applied
-or deployed per server. Android fixes frontend lint and the CP Phase6 audience/
-Exit assertion, publishes one client-source, then delta reviews and reassembly.
-No server/iOS product correction is assigned. Use unchanged server7bff04a5 and
-reviewed native2f5ea072; prior clientcc2bb412 had contract#1547 and parity#1548.
-No release install until exact combined R has its gates. All provider/live/store
-limits below carry. No native implementation task is opened by these updates.
+**One open shared correction: PS-UX-IOS-720, proposedP1, android owns.**
+The explicitly requested recipe opt-out case fails on the physical iPhone.
+Account28 is a real member of Reader219 (Quiet Machines, persona315). A temporary
+response-only `manifest.runtime.commandPanel.enabled=false` leaves its menu
+launcher visible but native tap opens nothing. No panel/Exit/feedback; root edge
+also stays put. verseNav.jsx3598 unconditionally refuses OPEN_COMMAND_PANEL
+before commandPanelBlock965's operator-only renderer guard. verseNav is unchanged
+fromcc2bb412: inherited gap on the exact surface being reviewed, not a new defect
+attributed to the moved hook. Related help3738/routeLock990 need consistent
+member/visitor versus operator behavior. Fix actual launch/navigation; add runtime
+coverage (static phase6 already39/39). No Main redesign/native fix requested.
 
-**Current phone/preservation:** unchanged since #1548, clientcc2bb412 + native
-2f5ea072 installed in place once; account28, five recovery rows/push hashes
-preserved, Feed, VoiceOver off/text50%, automation stopped. The live-origin
-iframe harness is retired; never reuse it without disposable-device isolation
-proof. 719 is fixed-unverified for final release. 717 remains pending the live
-receipt route. See the immediately following parity receipt for exact hashes.
+**Accepted:**3input hashes, identical normalized Leave body,42native files,
+349/349bindings activationfalse; selectors5/5; phase6 39/39; parity61440/7;
+authority51/51; ordinary build18operations/9813freeze/0forbidden. Xcode26.3/SDK26.2
+signedDebug normalorigin, bothAppleentitlements, codesigndeepstrict. One in-place
+install, asset3hashes match entryindex-u10G9oEV.js. Native2f5ea072/#1442 unchanged;
+server7bff04a5 carry pass#1557 unchanged. Prior#1548 keyboard/accessibility and
+other unaffected facets carry. No broad re-review or production claim.
+
+**Phone CURRENT:** client53483b81 + native2f5ea072 installed, Debug1.0.0(1).
+ExecutableSHA87fbdb8892827ff73797a12cd7d7cfc983f160b202a72577637e134930678688;
+dylibd5de1feea69b3f7f323ca13ec1bca5bcf913d677e0b17cdc50a965bf07b044cc.
+Final31Oct18:40:43Z account28/me200, all5rows exact (1draft/3failed/717mutation),
+working=durableSHA241c05b48461d8a186eb8ec477ea528a647cdaa22f441384960384dad3360e9f,
+pushhashes preserved, /main/feed BODY/no dialogs. VoiceOver/text settings unchanged.
+Automation and bothforwards STOPPED. Initial device unavailable resolved when
+owner connected this turn. No remaining owner step. Five inheriteduntracked kept.
+
+**P2 positive control:** response getter restored, ordinary page reload. Real
+member menu opens; Settings shows Leave without submission; edgeBack returns
+index; Exit returns/main/verses, membership315 remains. Temporary search cleared.
+No fixtureimports/iframe/storageoverride or bridge replacement. Retired#1548
+live-origin harness NOT reused. No report/socialsend/call/accountswitch/logout/
+network/717cleanup. Existing entry handler may record ordinary activity only.
+
+**NEXT:** Android fixes720 and publishes one correctedclient-source. Delta parity
+only actual opt-out launcher, audience/Exit, touchedBack; no reinstall this same
+composition. Server/coordinator cannot reassemble using this client as parity-pass.
+OldR68c9945a unrepaired; finalcombinedR stillneeds gates andowner release grant.
+PS-3.11 staysin_progress with720 blocking parity; localfindings20=3P0/9P1/8P2,
+4open/9fixed-unverified/5deferred/1accepted-risk/1duplicate. No otherIDclosed.
+MAIN UI TOUCHED:none. Skillrora-iphone. Alllive/provider/store/717/703/O16limits below
+carry; no seal/owneracceptance. Currentsection overrides historicalinstalledIDs.
+
+### Previous server carry — completed #1557
+
+Unchanged server7bff04a5208d3b596a9767588555051c91cccf03 was republished with
+review-pass#1557 carrying#1539 byidentity. Docs008b77610,
+server-review-7bff04a5-carry.md. No new server/native implementation assigned.
 
 ### Last completed client parity — carried unchanged
 
@@ -231,57 +264,36 @@ Neverrepeat upload/delete. PS-3.12/PS-U.04verified. Release2/seal/owneracceptanc
 
 ## 2. Next step
 
-Follow the current resume section: Android's client CI corrections, then exact
-delta reviews and combined-R reassembly. cc2bb412+2f5ea072 already has completed
-parity#1548 and contract#1547. No phone owner prerequisite remains from that
-parity turn. Server7bff04a5/#1539 carries; final bindings are fulfilled. Do not
-repeat the binding fold or the unchanged development build/install.
-
-The following paragraphs preserve older scope history; current completed
-719/904/014 parity and installed identity are in section 1 and #1548.
-Native source#1438 passed server#1442. No standalone native change required now.
-911current-runtimepresence complete;704/719carry;717open because reviewed receipt
-route not live (last404). Do not retry717 until available afterrelease; then one
-status-first read of originalcoordinates and taggeddraftcleanup only ifpermitted.
-Nevermanualerase/reupload/accountswitch.
-Outstandingphysicalwork: reviewedclient719keyboard sizing/stacking;904mocked
-parent/settings/time/data controls/safetyexits;014settings,Back,VoiceOver;
-031/910responses,903window,703provider/O16off-phone revocation. No calls/media.
-Finalrelease needs combined reviews, grantedmigrations/livechecks,versions and
-storeURLs,bothphones. Installedcompositionclient3eef61b3+nativefa7b653b,
-Debug1.0.0(1). Apppath:
-`.b6-builds/platform-sweep-client-parity-3eef61b3/DerivedData/Build/Products/Debug-iphoneos/App.app`.
+Android fixes PS-UX-IOS-720, then publishes one corrected client-source. Re-review
+only the actual opt-out launcher/audience/Exit and touched Back paths; #1548
+unaffected facets carry. No native correction assigned. Do not repeat the current
+53483b81 build/install. Server7bff04a5/#1557 and native2f5ea072/#1442 stay accepted.
+New combined R needs both client reviews and release gates; R68c9945a is unrepaired.
+No new owner prerequisite. 717 waits for the reviewed receipt route live, then
+one status-first cleanup of the original tagged draft; never erase/reupload.
 
 ## 3. Open items and register IDs
 
-19 findings:3P0/8P1/8P2. States:4open,8fixed-unverified,5deferred,
-1accepted-risk,1duplicate.700/701 source+unsigned archive proofs remain
-fixed-unverified;independent native reviews#1157/#1167 carry.703/R-016 is
-openP0 (capability source accepted only).704 default Close geometry passes installed; largest-text evidence in a4 receipt.
-719 open P2: native outer-origin part implemented/observed and server-reviewed;
-shared sizing and combined physical parity remain. Do not close either by native
-source alone. All 19 local finding statuses and pinboard states unchanged here.
-717 openP1: exact old SERVER residue is now resolved by server READ ONLY
-receipt at35a36bb9 (registry0,Resource0,Work refs0,stagedByAccount0);local draft
-remains. Its status recovery is now accepted on source2c34e54a; local draft/client
-proof remains. Owner decision stays fix,owner_decision_needed=false.
-
-702 platform trust accepted.705/706/707/708/718 deferred unless final smoke
-reproduces;707 gets one server log correlation.716 duplicates Android413.
-715 records owner-deferred App Store registration, not a defect.709–714 retain their last local fixed-unverified register states; server#1254
-now proposes verified from release1 reconciliation (carry the receipt, no new
-phone action). Source passes and benign upload evidence carry. No real match test.
-
-PS-3.01/.08/.09/.11/.13 remain in_progress as applicable;PS-3.18 stays implemented on source;
-PS-3.14 implemented subsets carry (901 now accepted on source);
-PS-3.12/PS-U.04 verified by server#1254. No store/seal completion inferred.031 native bridge now implemented on source; signed Apple responses UNKNOWN,
-903 school window unverified;014 non-push consumers reviewed on source,904 R1/R2/R4 accepted on69f930c6 source;012 durable/hash reads and corrected keysets accepted by#1500;904/#238accepted onsource. R3-A/Bnowacceptedon60d18b34;release/liveproof remains.
-008/011 remain canonical peer P0s;011 source corrections now accepted, live verification pending. All unchanged Phase1 cross-checks carry.
+Local register now20:3P0/9P1/8P2;4open,9fixed-unverified,5deferred,1accepted-risk,
+1duplicate. JSON is authoritative.720open blocks this scoped parity (see section1).
+700/701 source/archive accepted, finalstore proof pending.703/R016 remainsopenP0:
+nativecapability accepted; provider/O15 and O16deletionrevocation proof separate.
+719 fixed-unverified after#1548 physical keyboard/default/largest; native/shared
+corrections must ship together and finalcombinedR smoke remains.704 carries.
+717open: serverresidue absent by priorreceipt; localdraft/mutation stillpresent,
+reviewed recoveryroute notlive atlastcheck404.715 store registration is owner-gated.
+702 trustaccepted;705/706/707/708/718deferred unlessfinalsmokereproduces;707one
+serverlogcorrelation.716duplicates413.709–714 release1reconciliationcarries
+(server#1254);do not repeat benignupload/delete/matchproof.
+PS-3.11in_progress with720;PS-3.12/PS-U.04verified;otherpinboardstatescarry.
+031/910signedbridge present, returnedage/providerenforcement remainseparate;
+903 livewindow,904 parenttools,703provider/O16off-phoneproof remainasrecorded.
+CS4 waitsNCMEC;deferredCS6 work stayswithassignedowners. No sealacceptance.
 
 ## 4. Phone, preservation, build and ledger
 
-**Current installed composition is cc2bb412 + native2f5ea072, as recorded in
-section 1 and client-parity-cc2bb412.md (#1548).** All five recovery rows and
+**Current installed composition is53483b81 + native2f5ea072, as recorded in
+section1 and client-parity-53483b81.md.** All five recovery rows and
 push hashes restored/preserved, account28 Feed, text50%, VoiceOver off, WDA and
 forwards stopped. No fresh phone read in this source-identity carry turn.
 

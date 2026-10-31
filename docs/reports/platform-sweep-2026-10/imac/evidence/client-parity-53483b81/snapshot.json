@@ -1,0 +1,9 @@
+{
+  "client": "53483b81cc657786cc558970771d4d385f39ead1",
+  "native": "2f5ea072a27f21cf2c1786af13b683bcd01112d2",
+  "hydratedClientFiles": 5081,
+  "nativeFiles": 42,
+  "source": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-client-parity-53483b81/source",
+  "excluded": "docs/parking* never read",
+  "frontendLockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e"
+}

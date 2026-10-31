@@ -395,5 +395,24 @@
     "supersedes": [],
     "proposed_fix": "Native and shared modal corrections accepted on source and the development iPhone composition. Carry them together into final combined R and smoke the same default/largest keyboard and dismissal paths. No further shared correction requested by this scoped review.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-IOS-720",
+    "workstream": "B",
+    "surface": "ios",
+    "title": "Recipe opt-out rejects the member Command Panel launcher and removes access to structural Exit",
+    "criterion": "WCAG 2.2 AA / Apple HIG navigation, pinned 2026-10-28; Command Panel phase6 audience/Exit invariant; PLATFORM-SWEEP r3 coordinator parity checklist on client53483b81",
+    "severity": "P1",
+    "evidence": [
+      "P2/I installed client53483b81cc657786cc558970771d4d385f39ead1 + native2f5ea072a27f21cf2c1786af13b683bcd01112d2, iPhone11/iOS27. Existing account28/member Reader219. Temporary response-only commandPanel.enabled=false; native launcher tap does nothing, no panel/Exit/feedback. evidence/client-parity-53483b81/reader-root.json, audience-optout.json, optout-menu-settled.json and screenshots01-02.",
+      "P2/I root edge swipe remains at Reader root with no panel: evidence/client-parity-53483b81/optout-edge.json.",
+      "C rora-frontend/src/verseNav.jsx:3598 @53483b81 unconditionally rejects OPEN_COMMAND_PANEL before the operator-only renderer guard at commandPanelBlock.jsx:965. verseNav unchanged from cc2bb412; inherited gap found on this explicitly requested surface.",
+      "P2 ordinary positive control after probe removal/reload: member menu and structural Exit work, Settings edge Back returns index, membership remains. ordinary-menu.json, ordinary-settings-edge.json, ordinary-exit.json.",
+      "I phase6 static contract39/39 passes without exercising this upstream runtime gate; selector5/5 and authority parity pass. client-parity-53483b81.md."
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Android: preserve member/visitor audience menu and structural Exit through the actual OPEN_COMMAND_PANEL entry route despite operator recipe opt-out. Reconcile touched help/route guards without widening authority. Add launcher-through-intent runtime coverage and recheck opt-out menu/Exit/Back on the iPhone.",
+    "owner_decision_needed": false
   }
 ]

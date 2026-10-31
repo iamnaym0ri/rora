@@ -334,3 +334,8 @@ no accessibility settings changed; WDA/forwards stopped. Evidence:
 Zero live social mutations. One ordinary in-place development install preserved account28 and durable recovery. Settings lifecycle form walked/focused/closed without submission; no logout/deactivate/delete. Synthetic997–999 fixture actions were mocked, with no real counterparties/uploads/calls/reports. VoiceOver and standard text size were checked and restored.
 
 Fixture harness working-copy mismatch recovered through normal native startup; durable five rows, their values and push bindings match pre-install exactly. No direct storage clear or draft discard;717 and all failed actions preserved. Retired loader and mismatch/recovery evidence: client-parity-cc2bb412.md, retry-a2/final-preservation.json and final-restored-preservation.json. Final account28 Main Feed; WDA/forwards stopped.
+
+
+## 31 October — 53483b81 parity
+
+Zero live social mutations. One in-place development upgrade; account28's existing Reader219/persona315 entered through Joined for the requested member-navigation proof. Normal entry bookkeeping may record activity. Recipe opt-out was only a temporary local response field; no server setting changed and no authority override. Probe restored and ordinary reload discarded the altered runtime response. Settings Leave/Report were observed only; structural Exit returned to Joined and membership remained. No counterparty/content action, call, report, join/leave mutation, draft discard or717 recovery. Temporary search cleared/closed without result selection. All5 journal entries and push hashes preserved, final Feed, automation stopped. See client-parity-53483b81.md and evidence/client-parity-53483b81/final-preservation.json. No cleanup debt added.

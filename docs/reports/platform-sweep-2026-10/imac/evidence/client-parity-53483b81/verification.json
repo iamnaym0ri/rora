@@ -1,0 +1,80 @@
+{
+  "execution": "imac-mvwqgeid-7b6ul",
+  "client": "53483b81cc657786cc558970771d4d385f39ead1",
+  "base": "cc2bb412aac9d47ced8d639497f15286aff5d0a2",
+  "native": "2f5ea072a27f21cf2c1786af13b683bcd01112d2",
+  "verdict": "changes-required",
+  "finding": "PS-UX-IOS-720",
+  "installedOnce": true,
+  "buildIdentity": "signed-build.json",
+  "installedAssets": "installed-assets.json",
+  "sourceIdentity": "source-identity.json",
+  "compositionIdentity": "composition-identity.json",
+  "tests": {
+    "selectors": "5/5",
+    "phase6": "39/39",
+    "parity": "7/7,61440 assertions",
+    "authority": "51/51",
+    "ordinaryMobileBuild": "PASS,18 operations/9813 freeze,0forbidden"
+  },
+  "physical": {
+    "controlledRecipeOptout": "FAIL: native launcher opens no menu; no Exit; root edge remained",
+    "ordinaryMemberControl": "PASS: menu,Settings edge Back,structural Exit; membership preserved",
+    "probeRemoved": true,
+    "keyboardTextSizeVoiceOver": "unchanged #1548 carried, no new claims"
+  },
+  "preservation": {
+    "account": 28,
+    "journalAndRowsExactAcrossFourReceipts": true,
+    "rows": 5,
+    "journalHash": "241c05b48461d8a186eb8ec477ea528a647cdaa22f441384960384dad3360e9f",
+    "pushExactPreinstallThroughFinal": true,
+    "startupPushKeyChangedBeforePreinstall": "rora.push.installation.v1; no manual write; initial startup snapshot not substituted for fresh preinstall baseline",
+    "finalPath": "/main/feed",
+    "finalAt": "2026-10-31T18:40:43.185Z",
+    "focus": "BODY",
+    "dialogs": 0,
+    "automationStopped": true
+  },
+  "fixtureMarkersInArtifact": [],
+  "rawLogs": {
+    "npm-ci.log": {
+      "sha256": "e5737989ffe9b68ee8415b4651f0c51816ca189f106fca450ec5226726852493",
+      "bytes": 243
+    },
+    "mobile-build.log": {
+      "sha256": "335ea157f1b4fd562a5e9c52c64314207a283aae52f691c234ecc6e0cd871c01",
+      "bytes": 9258
+    },
+    "cap-sync.log": {
+      "sha256": "af791c252ea012a9fcb8b92fe8774deebe2d5f01a17aac59c7fb6133f422ba29",
+      "bytes": 612
+    },
+    "xcode-build.log": {
+      "sha256": "66ef9952767d7ac856322d0197595eee4aea57e594c6262ca27bf3864be87733",
+      "bytes": 526383
+    },
+    "selector-tests.log": {
+      "sha256": "54891db12ed4bbf52497306498d7a688413e5616fe4d424953f4cf68330dc7fa",
+      "bytes": 1228
+    },
+    "phase6-tests.log": {
+      "sha256": "5a91a01868cf1a3a45e396bc096d6dbab1d630dd3c98425f5a7f8ba27c10dd77",
+      "bytes": 194
+    }
+  },
+  "sourceFailureInheritedFromBase": true,
+  "mainUiTouched": "none",
+  "productEdits": 0,
+  "liveSocialMutations": 0,
+  "productionActions": 0,
+  "skills": [
+    "rora-iphone"
+  ],
+  "limits": [
+    "No production/server/store acceptance",
+    "Temporary response flag is controlled input, not a saved live recipe setting",
+    "Unchanged previous parity facets carried",
+    "720 blocks client parity; old combined R unrepaired"
+  ]
+}

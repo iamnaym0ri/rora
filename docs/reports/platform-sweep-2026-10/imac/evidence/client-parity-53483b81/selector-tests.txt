@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: predefined blocks remain sealed even when adaptive data is present
+ok 1 - predefined blocks remain sealed even when adaptive data is present
+  ---
+  duration_ms: 8.278762
+  type: 'test'
+  ...
+# Subtest: self Verse selectors preserve declared policy, capabilities and support precedence
+ok 2 - self Verse selectors preserve declared policy, capabilities and support precedence
+  ---
+  duration_ms: 1.336954
+  type: 'test'
+  ...
+# Subtest: legacy raw manifests and runtime blockMode still select self Verse data
+ok 3 - legacy raw manifests and runtime blockMode still select self Verse data
+  ---
+  duration_ms: 0.758959
+  type: 'test'
+  ...
+# Subtest: explicit null manifest wins over legacy payload and absence stays inert
+ok 4 - explicit null manifest wins over legacy payload and absence stays inert
+  ---
+  duration_ms: 1.098136
+  type: 'test'
+  ...
+# Subtest: optional support accessor stays safe outside a provider; required selectors still throw
+ok 5 - optional support accessor stays safe outside a provider; required selectors still throw
+  ---
+  duration_ms: 1.276334
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 214.070215
