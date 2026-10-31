@@ -1358,5 +1358,23 @@
     "supersedes": [],
     "proposed_fix": "Compute readiness once at startup (and on a timer) instead of only inside admit(), or report a distinct 'unchecked' state that monitors do not treat as holding. Release 2.1 candidate.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-DB-063",
+    "workstream": "D",
+    "surface": "db",
+    "title": "Six applied sweep rollbacks check that a table is empty before DROP TABLE without locking it first, so a write in flight at rollback time can be dropped with the table (the PS-SEC-DB-721 pattern)",
+    "criterion": "Batch migration rules (data-preserving rollback); ASVS 5.0.0 V15.4 (safe concurrency); found while fixing iMac PS-SEC-DB-721 (#1601), 31 Oct 2026",
+    "severity": "P2",
+    "evidence": [
+      "backend-logic/scripts/sql rollbacks @ bea6b2a7 (server/platform-sweep-r): PLATFORM_SWEEP_2026-10-28_01_known_content_evidence.rollback.sql (emptiness guards on child_safety_known_content_evidence and child_safety_evidence_access_log), 2026-10-28_04_known_content_pending (child_safety_known_content_pending), 2026-10-29_06_takedown_requests (4 tables), 2026-10-30_11_held_texts, 2026-10-30_12_parent_links (2 tables), 2026-10-30_13_parent_controls (3 tables): each guard reads in its DO block before the first table lock, which is taken at the DROP TABLE",
+      "same mechanism as PS-SEC-DB-721, proven on disposable postgres:17 for migration 21 (evidence/release-2-1/m21-721-pgproof.txt control step and m21-721-negative-control.txt @ bea6b2a7); not re-run for these six files",
+      "every one runs only as an owner-granted emergency rollback, after the code rollback, so only an insert that started before the code rollback and is still uncommitted is exposed"
+    ],
+    "proof": "source",
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Add LOCK TABLE <each guarded table> IN ACCESS EXCLUSIVE MODE right after BEGIN (or SET LOCAL lock_timeout) in each rollback, before its guard, plus a concurrent-writer step in each file's pgproof (as for migration 21). Rollback-only change, so nothing to apply live. Coordinator schedules it.",
+    "owner_decision_needed": false
   }
 ]

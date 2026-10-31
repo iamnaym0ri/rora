@@ -5,7 +5,15 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task (this handoff):** `server-review-ios` (exec `server-mvx0aite-tjmj0`) on iMac **`35b27392`** (#1595), a delta from `2f5ea072`. Verdict: **REVIEW-PASS** `ios-review`. Report: `ios-review-35b27392.md`.
+- **Current task (this handoff):** `server-address-review` (exec `server-mvx0z6v6-2k563`) on the iMac's CHANGES-REQUIRED **#1601** on `37f15ac0` (report `imac/server-review-37f15ac0.md` @ `f0d6d308`). **NEW SERVER-SOURCE = `bea6b2a7ae93dd6a493eae3ced2c55c7e90e9f21`** on **`server/platform-sweep-r`**, ONE delta from `37f15ac0` (5 files), pushed and remote-verified. Report: `release-2-1-source.md` §4.1 ON THE R BRANCH.
+  - **PS-SEC-DB-721 (iMac ID, P1) fixed:** the migration 21 rollback now runs `LOCK TABLE public.oauth_identities IN ACCESS EXCLUSIVE MODE;` right after `SET LOCAL lock_timeout`, before the token guard, and holds it to COMMIT. Rollback sha256 `918b4bc0` → **`9df8429a…fc34`**. The forward file `fa181832` is byte-identical.
+  - **Proof:** `migration21OauthIdentities.pgproof` 9 → **16/16** (pgproof sha256 `225fddb8`). The new steps: the order is pinned; the reviewer's one-query race under RC, RR and SERIALIZABLE refuses `P0001`; a held writer gives `55P03`; statement by statement, the lock is held and a later writer waits, then gets `42703`; the control without LOCK loses the token. Negative control on `37f15ac0`: the RC race step fails ("rollback must refuse").
+  - **Evidence:** `evidence/release-2-1/m21-721-pgproof.txt`, `m21-721-negative-control.txt` (R branch).
+  - **Unchanged and carried:** F1, F2, 062 and forward 21 (accepted by #1601). Bindings 349/349, `activationAllowed=false`, `check:syntax` 0. No vitest, app or worker file changed, so vitest 3704/3704 carries.
+  - **CI on `bea6b2a7`: NOT READ** (no token in relay turns). The iMac reads it at review; `rel.mjs ci` gates at the grant.
+  - **New P2 PS-SEC-DB-063** (`findings.json`): rollbacks 01, 04, 06, 11, 12 and 13 (applied live) have the same guard-before-lock pattern on their emptiness checks. Not changed here (the coordinator's "nothing else"); the coordinator schedules it.
+  - **Next:** the iMac reviews ONLY the `37f15ac0` → `bea6b2a7` delta; then the 2.1 assembly (this head, plus the off-site backup and the website-only backup wording, plus the `store-forms.md` §3 PhoneNumber note), then the owner grant. **Do not apply 21 until that review passes.**
+- **Previous task:** `server-review-ios` (exec `server-mvx0aite-tjmj0`) on iMac **`35b27392`** (#1595), a delta from `2f5ea072`. Verdict: **REVIEW-PASS** `ios-review`. Report: `ios-review-35b27392.md`.
   - **The delta:** only `PrivacyInfo.xcprivacy` changed, adding PhoneNumber (linked, no tracking, AppFunctionality), matching the TAKE IT DOWN form's optional `contactPhone`.
   - **Manifest:** 15 types, sha256 `2d81a646`. Entitlements and pbxproj unchanged.
   - **Owed in the 2.1 assembly docs:** update the `store-forms.md` §3 note to say resolved.
@@ -388,6 +396,9 @@ All of these are owner-granted direct-session steps. Never run them from a relay
 | PS-ADMIN-API-054 (best-effort audit on account and emergency actions) | P2 |
 | PS-SEC-CI-055 (CI gating; GAP 2, GAP 3) | P2, **fixed-unverified on source** (§41.2; Actions availability UNKNOWN) |
 | PS-SEC-API-056 to PS-MEDIA-API-059 (android cross-check) | P2, P2, P2, P3 deferred |
+| PS-MON-API-062 (`/health` unchecked state) | P3, fixed on 2.1 source `37f15ac0` (iMac accepted #1601) |
+| PS-SEC-DB-063 (older rollbacks: emptiness guard before the lock) | **P2, open** (new 31 Oct; proposed fix: LOCK first plus a concurrent-writer step per proof) |
+| iMac PS-SEC-DB-721 (migration 21 rollback race) | P1, **fixed on source `bea6b2a7`**, awaiting the iMac delta review |
 | PS-LEGAL-API-060 (operator-only export) | P2 accepted-risk (brief D8) |
 
 - **Pinboard:**
