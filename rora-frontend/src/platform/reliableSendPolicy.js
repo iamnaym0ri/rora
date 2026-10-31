@@ -1,6 +1,7 @@
 import { heldTextDisposition } from './heldText.js';
 import { unusableFileError, unusableFileMessage, isUnusableFileMessage } from './mediaRefusal.js';
 import { textScreeningOutcome } from './textScreeningOutcome.js';
+import { definiteMediaRemoval, MEDIA_REMOVED_MESSAGE } from '../main/messages/lib/admissionState.js';
 /**
  * What the DM send queue does after one failed attempt (MessagesSection; owner,
  * 8B: a message shows at once, greyed, and turns normal when the server has it).
@@ -109,6 +110,8 @@ export function sendFailureDecision(error, attempt, { operationState } = {}) {
       : { action: "stop", outcome: "unknown", reason: uploadRequestFailureReason(error) };
   }
   if (code === "account_changed") return { action: "abandon" };
+  if (definiteMediaRemoval(error)) return { action: 'stop', outcome: 'refused',
+    reason: MEDIA_REMOVED_MESSAGE, retry: false, mediaRemoved: true };
   if (code === "operation_pending") return { action: "slot-taken" };
   if (code === "attachment_reselect") return { action: "stop", outcome: "unknown", reason: "Attach the same files again to send this." };
   if (code === "attachment_release_pending") return { action: "stop", outcome: "unknown", reason: error.message };

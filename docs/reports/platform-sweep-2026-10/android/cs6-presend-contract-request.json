@@ -3,7 +3,7 @@
   "finding": "PS-SAFE-API-912",
   "criterion": "Owner Part 5 CS-6, 30 October 2026",
   "severity": "P2",
-  "state": "requested",
+  "state": "deferred-by-owner",
   "clientBase": "304c88cced96229a79e5fdf99519d6cb99c6fd91",
   "serverInspected": "5f24dfaeec7ddb6671b3d4ecddfcd0388dceb412",
   "serverIncorporated": "1bc24f8a6314faf4b74c81ebaba1ac2b0a70f318",
@@ -55,5 +55,6 @@
     "No owner decision required for the approved CS-6 work."
   ],
   "next": "Server publishes contract/fixtures, then Android implements missing clients against it. Keep directive243 cumulative binding refresh at final CS server-source; incorporate once, guarded ordinary build, combined client-source.",
-  "noIndependentClientRewrite": "Do not replace existing optimistic Main sending or add speculative preflight APIs. Other published CS-1/2/5 client work is complete on fixtures; final review/physical proofs remain."
+  "noIndependentClientRewrite": "Do not replace existing optimistic Main sending or add speculative preflight APIs. Other published CS-1/2/5 client work is complete on fixtures; final review/physical proofs remain.",
+  "resolution": "Owner31Oct / #1483: selection-time scanning deferred until after release2. No pre-send API to build. cs6-send-2026-10-31.1 at7152d52edfce540787acc93c25252961d1aeeed8 supplies release2 sender behavior; historical requested fields retained below, not current instructions."
 }

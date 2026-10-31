@@ -8,7 +8,7 @@ import { createSessionBoundary } from './sessionBoundary.js';
 import { createReliableActions } from './reliableActions.js';
 import { sendFailureDecision, stoppedSendLabel, SEND_RETRY_DELAYS_MS } from './reliableSendPolicy.js';
 import { createSendQueues } from '../main/messages/lib/sendQueues.js';
-import { admissionLabel, admissionOf, admissionLabelRefreshMs, CHECKING_LABEL_DELAY_MS } from '../main/messages/lib/admissionState.js';
+import { admissionLabel, admissionOf, senderMediaView } from '../main/messages/lib/admissionState.js';
 import { buildInstalledClientHeader, CLIENT_FEATURES } from '../main/contracts/installedClient.js';
 
 const memory = () => { const values = new Map(); return { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key) }; };
@@ -214,18 +214,23 @@ test('a waiting send can be woken early (a load showed it committed)', async () 
   assert.equal(cleared, 1); assert.deepEqual(order, ['m', 'm']);
 });
 
-test('sender labels come from the server fields; a short check reads as ordinary sending', () => {
-  const now = Date.parse('2026-10-07T10:00:10Z');
-  const checking = { createdAt: '2026-10-07T10:00:09Z', _moderation: { admission: { state: 'checking', since: '2026-10-07T10:00:09Z' }, review: { stage: 'automated' } } };
-  assert.equal(admissionLabel(checking, now), 'Sending…');
-  assert.equal(admissionLabel(checking, now + CHECKING_LABEL_DELAY_MS), 'Checking media…');
-  assert.equal(admissionLabelRefreshMs(checking, now) > 0, true);
-  assert.equal(admissionLabel({ _moderation: { admission: { state: 'awaiting_review' } } }, now), 'Awaiting review');
-  assert.equal(admissionLabel({ _moderation: { admission: { state: 'refused', reasonCode: 'adult_policy_violation' } } }, now), 'Not delivered');
-  assert.equal(admissionLabel({ _moderation: { admission: { state: 'released' } } }, now), null);
-  // An older server: only viewerVisibility.
-  assert.equal(admissionLabel({ _moderation: { viewerVisibility: 'under_review_notice' } }, now), 'Awaiting review');
-  assert.equal(admissionOf({}), null, 'no fields, no label: a bare media 404 is never shown as review');
+test('CS6 owner projections keep successful sends ordinary and removals generic', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const contract = JSON.parse(await readFile(new URL('../../tests/fixtures/platform-sweep-cs6-send-contract.json', import.meta.url)));
+  assert.equal(contract.version, 'cs6-send-2026-10-31.1');
+  for (const state of ['checking', 'awaitingReview', 'released']) {
+    assert.equal(admissionLabel(contract.examples[state]), null);
+  }
+  assert.equal(admissionLabel(contract.examples.failed), "Couldn't be sent");
+  assert.equal(admissionLabel(contract.examples.refused), 'This message was removed.');
+  assert.equal(senderMediaView(contract.examples.refused).guidelines, true);
+  assert.equal(senderMediaView(contract.examples.refusedChildSafety).guidelines, false);
+  assert.equal(senderMediaView({ _moderation: { ...contract.examples.refused._moderation, removalReasonCode: 'child_safety_match' } }).guidelines, false);
+  assert.equal(admissionLabel({ _moderation: { viewerVisibility: 'under_review_notice' } }), null);
+  assert.equal(admissionOf({}), null);
+  assert.equal(senderMediaView({}).loadingOnError, false, 'bare 404 has no owner hold authority');
+  assert.equal(senderMediaView(contract.examples.checking).loadingOnError, true);
+  assert.equal(senderMediaView({ _moderation: { viewerVisibility: 'removed_notice', admission: { state: 'failed' } } }).removed, false);
 });
 
 test('the build declares the media-admission capability without breaking recipe declarations', () => {

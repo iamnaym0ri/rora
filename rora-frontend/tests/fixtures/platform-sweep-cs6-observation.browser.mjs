@@ -31,7 +31,7 @@ async page => {
     await page.locator('.main-chat-attach-input').setInputFiles({ name: 'shape.png', mimeType: 'image/png', buffer: Buffer.from(bytes, 'base64') });
     await page.getByRole('button', { name: 'Send message', exact: true }).waitFor();
   };
-  for (const width of [1280, 412]) for (const outcome of ['stored', 'refused']) {
+  for (const width of [1280, 412]) for (const outcome of ['stored', 'refused', 'l1']) {
     await open(width); await page.evaluate(mode => { window.fixtureMode = mode; }, outcome);
     const text = `[sweep-test] local ${width} ${outcome}`;
     await page.getByRole('textbox', { name: 'Message', exact: true }).fill(text);
@@ -59,12 +59,20 @@ async page => {
     timings.push({ width, outcome, sendToObservedPendingMs: await page.evaluate(() => performance.now()) - sentAt,
       interpretation: 'Local fixture wall time including automation; not scanner latency or recipient delivery.' });
     await page.evaluate(() => window.fixtureFinishStage());
-    if (outcome === 'refused') {
+    if (outcome !== 'stored') {
       const failed = page.locator('.main-chat-row.is-failed'); await failed.waitFor();
       check(await failed.getAttribute('data-message-id') === pendingId, 'strict refusal replaces the original optimistic row in place');
-      check((await failed.textContent()).includes('This file is too large to check.'), 'typed refusal copy is shown in place');
+      check((await failed.textContent()).includes(outcome === 'l1' ? 'This message was removed.' : 'This file is too large to check.'), 'typed refusal copy is shown in place');
+      if (outcome === 'l1') {
+        check(await failed.getByText(text, { exact: true }).count() === 0, 'L1 removal hides original body');
+        check(await failed.locator('img,a[href*=guidelines],video').count() === 0, 'L1 removal hides media and reason link');
+        await page.reload(); await ready();
+        await page.getByText('This message was removed.', { exact: true }).waitFor();
+        check(await page.getByRole('button', { name: 'Retry', exact: true }).count() === 0, 'L1 stays removed without Retry after reload');
+        check((await mediaWrites()).length === 0, 'reload cannot resend L1 bytes');
+      }
       check(await failed.getByRole('button', { name: 'Retry', exact: true }).count() === 0, 'no retry for definite file refusal');
-      check((await mediaWrites()).length === 2, 'refusal causes neither commit nor automatic upload resend');
+      check((await mediaWrites()).length === (outcome === 'l1' ? 0 : 2), 'refusal causes neither commit nor automatic upload resend');
       check(await page.evaluate(() => window.fixtureState.rows.length) === 0, 'refusal creates no submitted server row');
       check(await page.evaluate(() => window.fixtureActions()[0].value.id) === operation, 'refusal keeps original operation and text');
       if (width === 412) await page.screenshot({ path: 'output/playwright/sweepcs6-refused.png' });
@@ -80,19 +88,99 @@ async page => {
       await page.waitForFunction(() => window.fixtureActions().length === 0);
       check(await page.locator('.main-chat-row').count() === 1, 'server receipt replaces optimistic copy without duplicate');
       check(await page.locator('.is-pending,.is-failed').count() === 0, 'confirmed checking receipt is not pending or locally failed');
-      check(await page.getByRole('status').filter({ hasText: 'Checking media' }).count() === 1, 'server checking state has explicit sender status');
-      check(await page.locator('[data-message-id="9901"] .main-chat-attachment-link:is(a,button),[data-message-id="9901"] video').count() === 0, 'checking projection has no media-opening control');
+      check(await page.getByText(/Checking media|Awaiting review|Not delivered/).count() === 0, 'checking has no sender scan state');
+      check(await page.locator('[data-message-id="9901"] .main-chat-attachment-link:is(a,button)').count() === 1, 'checking retains ordinary media control');
+      check((await page.locator('[data-message-id="9901"] .main-chat-attachment-link img').getAttribute('src')).startsWith('blob:'), 'local preview survives committed hold');
       if (width === 412) await page.screenshot({ path: 'output/playwright/sweepcs6-checking.png' });
-      for (const [state, label] of [['awaiting_review', 'Awaiting review'], ['refused', 'Not delivered']]) {
+      for (const state of ['awaiting_review', 'refused', 'refusedChildSafety']) {
         await page.evaluate(value => window.fixtureVerdict(value), state); await page.reload(); await ready();
-        await page.getByRole('status').filter({ hasText: label }).waitFor();
-        check((await mediaWrites()).length === 0, `${state}: reload reads existing receipt without another send`);
-        check(await page.locator('[data-message-id="9901"]').count() === 1, `${state}: same server row carries decision`);
-        check(await page.locator('[data-message-id="9901"] .main-chat-attachment-link:is(a,button),[data-message-id="9901"] video').count() === 0, `${state}: media remains unopened`);
+        await page.locator('[data-message-id="9901"]').first().waitFor();
+        const row = page.locator('[data-message-id="9901"] article');
+        check((await mediaWrites()).length === 0, `${state}: reload only reads receipt`);
+        if (state === 'awaiting_review') {
+          check(await page.getByText(/Checking media|Awaiting review|Not delivered/).count() === 0, 'review has no sender label');
+          check(await row.locator('.main-chat-attachment-link:is(a,button)').count() === 1, 'review keeps normal media control');
+          await row.locator('.main-chat-attachment-link img').dispatchEvent('error');
+          await page.waitForFunction(() => document.querySelector('article .main-chat-attachment-link img')?.dataset.mediaState === 'loading');
+          check(await row.locator('img[src="/media-unavailable.svg"]').count() === 0, 'held read failure stays loading, not unavailable');
+          const frame = await row.locator('.main-chat-attachment-link img').boundingBox();
+          check(frame.height >= 128 && frame.width >= 200, 'held image reserves a loading frame');
+          if (width === 412) await page.screenshot({ path: 'output/playwright/sweepcs6send-loading.png' });
+        } else {
+          check((await row.textContent()).includes('This message was removed.'), 'ordinary removal wording');
+          check(await row.getByText(text, { exact: true }).count() === 0, 'removed content not rendered');
+          check(await row.locator('.main-chat-attachment-link').count() === 0, 'removed media not rendered or openable');
+          check(await row.getByRole('link', { name: 'Community guidelines' }).count() === (state === 'refused' ? 1 : 0), 'only public removal reason links guidelines');
+          if (width === 412 && state === 'refused') await page.screenshot({ path: 'output/playwright/sweepcs6send-removal.png' });
+          check(await row.getByRole('button', { name: 'Retry', exact: true }).count() === 0, 'refused server row never retries');
+        }
       }
     }
     check(await page.getByRole('textbox', { name: 'Message', exact: true }).inputValue() === '[sweep-test] separate later draft', 'late response and reload preserve newer draft');
     check(!(await calls()).some(c => /\/calls\/(create|join|token)/.test(c.url)), 'no call admission attempted');
+  }
+  for (const mode of ['normal', 'lostReply', 'deleteFailure', 'heldText', 'retired']) {
+    await open(412);
+    await page.getByRole('textbox', { name: 'Message', exact: true }).fill(`[sweep-test] retry ${mode}`);
+    await attach(); await click(page.getByRole('button', { name: 'Send message', exact: true }));
+    await page.waitForFunction(() => Boolean(window.fixtureFinishStage)); await page.evaluate(() => window.fixtureFinishStage());
+    await page.waitForFunction(() => Boolean(window.fixtureFinishSend)); await page.evaluate(() => window.fixtureFinishSend());
+    await page.waitForFunction(() => window.fixtureActions().length === 0);
+    const original = (await mediaWrites()).find(c => c.url.endsWith('/send-staged')).id;
+    await page.evaluate(() => { window.fixtureCalls = []; window.fixtureVerdict('failed'); });
+    if (mode !== 'normal') { await page.reload(); await ready(); }
+    await page.getByText("Couldn't be sent", { exact: true }).waitFor();
+    check((await page.getByRole('button', { name: 'Retry', exact: true }).boundingBox()).height >= 48, 'failed-send Retry target is at least 48px');
+    check(await page.getByText('This message was removed.', { exact: true }).count() === 0, 'scanner failure is not a removal');
+    await page.getByRole('textbox', { name: 'Message', exact: true }).fill('[sweep-test] untouched new draft');
+    await page.evaluate(m => { window.fixtureLoseReply = m === 'lostReply'; window.fixtureDeleteFails = m === 'deleteFailure'; window.fixtureTextHold = m === 'heldText'; }, mode);
+    // Reload discarded local bytes: explicit reselect is required before the
+    // new operation. This never sends an attachment-less replacement.
+    await click(page.getByRole('button', { name: 'Retry', exact: true }));
+    if (mode !== 'normal') {
+    const picker = page.locator('input[data-scan-retry-picker]');
+    await picker.waitFor({ state: 'attached' });
+    check((await mediaWrites()).length === 0, 'retry waits for explicit reselect after reload');
+    const bytes = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 8; c.getContext('2d').fillStyle = '#145faa'; c.getContext('2d').fillRect(0, 0, 8, 8); return c.toDataURL('image/png').split(',')[1]; });
+    if (mode === 'retired') await page.evaluate(() => window.fixtureRetire());
+    await picker.setInputFiles({ name: 'shape.png', mimeType: 'image/png', buffer: Buffer.from(bytes, 'base64') });
+    if (mode === 'retired') {
+      check((await mediaWrites()).length === 0, 'account retirement during reselect prevents upload or commit');
+      check(await page.evaluate(() => window.fixtureActions().length) === 0, 'retired picker creates no journal');
+      continue;
+    }
+    }
+    await page.waitForFunction(() => Boolean(window.fixtureFinishStage));
+    const next = await page.evaluate(() => window.fixtureActions()[0].value.id);
+    check(next !== original, 'terminal scan failure gets a NEW operation');
+    check(!(await calls()).some(c => c.method === 'delete'), 'failed copy kept until new receipt');
+    await page.evaluate(() => window.fixtureFinishStage());
+    await page.waitForFunction(() => Boolean(window.fixtureFinishSend));
+    check((await mediaWrites()).filter(c => c.url.endsWith('/send-staged')).length === 1, 'one replacement content submission');
+    await page.evaluate(() => window.fixtureFinishSend());
+    await page.waitForFunction(() => window.fixtureActions().length === 0, null, { timeout: 15000 });
+    if (mode === 'heldText') {
+      check(await page.locator('[data-message-id="9901"] article').count() === 0, 'confirmed text hold also cleans up scanner-failed source');
+      check((await mediaWrites()).filter(c => c.url.endsWith('/send-staged')).length === 1, 'text hold acknowledgement never resends');
+      continue;
+    }
+    await page.locator('[data-message-id="9902"] article').waitFor();
+    if (mode === 'deleteFailure') {
+      const failed = page.locator('[data-message-id="9901"] article');
+      check(await failed.getByRole('button', { name: 'Retry', exact: true }).count() === 0, 'cleanup failure cannot create another replacement');
+      await page.screenshot({ path: 'output/playwright/sweepcs6send-cleanup.png' });
+      await page.reload(); await ready();
+      await page.getByRole('button', { name: 'Remove', exact: true }).waitFor();
+      check((await mediaWrites()).length === 0, 'reload after cleanup failure never resends');
+      await click(page.getByRole('button', { name: 'Remove', exact: true }));
+      await page.waitForFunction(() => window.fixtureState.rows.length === 1);
+    } else {
+      check(await page.locator('[data-message-id="9901"] article').count() === 0, 'confirmed replacement removes failed copy');
+      const writes = (await calls()).filter(c => c.url.endsWith('/send-staged'));
+      check(writes.length === 1, 'lost or normal reply never blindly resends replacement');
+      check((await calls()).filter(c => c.method === 'delete').length === 1, 'ordinary owned-message delete only after replacement');
+    }
+    check(await page.getByRole('textbox', { name: 'Message', exact: true }).inputValue() === '[sweep-test] untouched new draft', 'retry and cleanup preserve newer composer');
   }
   check(errors.length === 0, 'no runtime errors'); check(external === 0, 'no external requests'); check(realApi === 0, `no real API requests: ${JSON.stringify(apiPaths)}`);
   const result = { proof: 'actual-component isolated fixture; HTTP/SDK doubles; no recipient/server/phone proof', checks: assertions.length, errors, external, realApi, timings, assertions };

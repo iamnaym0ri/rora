@@ -18,7 +18,9 @@ import { isMediaActive, observeMediaActivity } from '../../platform/mediaLifecyc
 import { useDurableDraft } from '../../platform/useDurableDraft.js';
 import { useReliableSubmissions } from '../../platform/useReliableAction.js';
 import { createSendQueues } from './lib/sendQueues.js';
-import { admissionLabel, admissionLabelRefreshMs, admissionOf } from './lib/admissionState.js';
+import { senderMediaView, MEDIA_REMOVED_MESSAGE } from './lib/admissionState.js';
+import { scanRetrySubmission, scanRetrySource, scanRetryKey, rememberScanRetry } from './lib/admissionRetry.js';
+import MediaRemoval from './components/MediaRemoval.jsx';
 import { useDismissLayer } from '../../platform/useDismissLayer.js';
 import { recoveryOwner, recoveryStore } from '../../platform/browserRecovery.js';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -461,6 +463,18 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const sendQueuesRef = useRef(null);
   if (!sendQueuesRef.current) sendQueuesRef.current = createSendQueues({ deliver: (job) => deliverJobRef.current?.(job) });
   const failedSendsRef = useRef(new Map());
+  // Local bytes never enter persistent storage. Keep a bounded set while the
+  // server owns a held message; normal remote media takes over on release.
+  const sentMediaRef = useRef(new Map());
+  const scanRetryFlight = useRef(new Set());
+  useEffect(() => {
+    const clear = () => {
+      for (const value of sentMediaRef.current.values()) value.files.forEach(revokeComposerDraft);
+      sentMediaRef.current.clear();
+    };
+    const detach = nativeSessionBoundary.onReset(clear);
+    return () => { detach(); clear(); };
+  }, []);
   // Submissions this screen is saving: their journal row is written before
   // their job joins its queue, and a real tap renders inside its own event,
   // in between. Such a row is this screen's own, never one left by an earlier
@@ -669,6 +683,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (!url) return;
     setImageViewer({
       url,
+      messageId: item.messageId || null,
+      loadingOnError: item.loadingOnError === true,
       name: String(item?.name || "attachment").trim() || "attachment",
     });
   }, []);
@@ -951,6 +967,18 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       // again from the new end.
       if (appendOlder && before !== olderCursorRef.current) return [];
       const nextMessages = (res.data?.messages || []).map(toMainMessage);
+      for (const row of nextMessages) {
+        const local = sentMediaRef.current.get(String(row.id));
+        const view = senderMediaView(row);
+        if (view.removed) setImageViewer(old => String(old?.messageId) === String(row.id) ? null : old);
+        else setImageViewer(old => old && String(old.messageId) === String(row.id)
+          ? { ...old, loadingOnError: view.loadingOnError } : old);
+        if (local && (!local.owned() || view.removed || (!view.loadingOnError && !view.failed))) {
+          setImageViewer(old => local.files.some(file => file.previewUrl === old?.url) ? null : old);
+          local.files.forEach(revokeComposerDraft);
+          sentMediaRef.current.delete(String(row.id));
+        }
+      }
       if (!since && !appendOlder) {
         loadedThreadRef.current = String(threadId);
         setLoadedThreadKey(String(threadId));
@@ -2989,6 +3017,28 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     ));
   }, []);
 
+  const finishScanRetry = useCallback(async (job, payload) => {
+    const sourceId = scanRetrySource(job.actions?.scope);
+    if (!sourceId) return true;
+    if (!await rememberScanRetry({ store: recoveryStore, account: user?.id, threadId: job.threadId,
+      sourceId, replacementId: payload?.id, owned: job.owned })) return false;
+    // The replacement receipt is saved before deleting the failed copy. A
+    // lost DELETE response can only leave cleanup to retry, never a new send.
+    try {
+      await axios.delete(`/rora/main/messages/${sourceId}`, { data: { threadId: job.threadId } });
+      if (!job.owned()) return false;
+      await recoveryStore.removeAndFlush(user?.id, scanRetryKey(job.threadId, sourceId));
+      const local = sentMediaRef.current.get(sourceId);
+      local?.files.forEach(revokeComposerDraft); sentMediaRef.current.delete(sourceId);
+      if (String(job.threadId) === String(selectedThreadIdRef.current)) {
+        setMessages(prev => prev.filter(row => String(row.id) !== sourceId));
+      }
+    } catch {
+      if (job.owned()) toast.error('The replacement was sent. Remove the earlier failed copy to finish.');
+    }
+    return true;
+  }, [user?.id]);
+
   // One delivery pass for a queued DM (see lib/sendQueues.js). Every try reuses
   // the submission's own operation: the journal saved it before the composer
   // was cleared, and a try that follows an earlier POST asks the server first,
@@ -3081,6 +3131,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       return undefined;
     }
     if (held) {
+      if (scanRetrySource(job.actions?.scope) && !await finishScanRetry(job, { id: `held:${held.heldId}` })) {
+        if (job.owned()) toast.error('The replacement receipt could not be saved. The saved send is kept.');
+        return undefined;
+      }
       if (sameThread()) {
         try { heldMessagesRef.current.accept(held); }
         catch { /* The next authorized view reads the acknowledged hold. */ }
@@ -3091,6 +3145,14 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       job.files.forEach(revokeComposerDraft);
       setMessages(prev => prev.filter(row => String(row.id) !== String(job.optimisticId)));
       return undefined;
+    }
+    if (!stopped && scanRetrySource(job.actions?.scope)) {
+      const payload = toMainMessage(result?.data?.payload || {});
+      if (!await finishScanRetry(job, payload)) {
+        if (!job.owned()) return undefined;
+        // Leave the confirmed operation in its journal. Never replace it.
+        stopped = { outcome: 'unknown', reason: 'The replacement receipt could not be saved. Check the saved send.', retry: false };
+      }
     }
     // The journal's row for this message, read before it may be released.
     const saved = stopped ? job.actions.get?.() : null;
@@ -3103,6 +3165,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         pending: false, failed: true, failUnknown: stopped.outcome === "unknown",
         failLabel: stoppedSendLabel(stopped.outcome, stopped.reason, { retry: stopped.retry !== false }),
         ...(stopped.retry === false ? { failRetry: false } : {}),
+        ...(stopped.mediaRemoved ? { mediaRemoved: true } : {}),
         ...(released ? { postedAfter: null } : {}),
       };
       // "Not sent": never posted again by itself, and kept past this screen
@@ -3124,8 +3187,17 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       return undefined;
     }
     unsentSends.drop(user?.id, job.threadId, job.optimisticId);
-    job.files.forEach(revokeComposerDraft);
     const payload = toMainMessage(result?.data?.payload || {});
+    const mediaView = senderMediaView(payload);
+    if (payload.id && job.files.length && (mediaView.loadingOnError || mediaView.failed)) {
+      sentMediaRef.current.set(String(payload.id), { files: job.files, payload: job.payload, owned: job.owned, threadId: job.threadId });
+      // Limit local preview retention; evicted media keeps its ordinary loading box.
+      while (sentMediaRef.current.size > 8 || [...sentMediaRef.current.values()].reduce((total, value) =>
+        total + value.files.reduce((bytes, file) => bytes + (file.file?.size || 0), 0), 0) > 64 * 1024 * 1024) {
+        const [key, value] = sentMediaRef.current.entries().next().value;
+        value.files.forEach(revokeComposerDraft); sentMediaRef.current.delete(key);
+      }
+    } else job.files.forEach(revokeComposerDraft);
     if (payload?.id) {
       // The since cursor stays where the last load left it: jumping it to our
       // own message skipped a message stamped earlier but stored later (8B
@@ -3139,7 +3211,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     }
     void refreshThreads({ silent: true });
     return undefined;
-  }, [loadThread, refreshThreads, settleSentMessage, user?.id]);
+  }, [finishScanRetry, loadThread, refreshThreads, settleSentMessage, user?.id]);
   deliverJobRef.current = deliverQueuedMessage;
 
   // A load showed a message of ours while a send of that conversation had no
@@ -3212,6 +3284,104 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (!text || String(job?.threadId) !== String(selectedThreadIdRef.current)) return;
     setComposerText((old) => (String(old || "").trim() ? old : text));
   }, [setComposerText]);
+
+  const removeScannedMainMessage = useCallback(async message => {
+    const owned = recoveryOwner(user?.id), threadId = selectedThreadId;
+    if (!owned() || !senderMediaView(message).failed || String(message.senderId) !== String(user?.id)) return;
+    if (scanRetryFlight.current.has(String(message.id))) return;
+    scanRetryFlight.current.add(String(message.id));
+    setMutatingMessageId(String(message.id));
+    try {
+      await axios.delete(`/rora/main/messages/${message.id}`, { data: { threadId } });
+      if (!owned()) return;
+      await recoveryStore.removeAndFlush(user?.id, scanRetryKey(threadId, message.id));
+      const local = sentMediaRef.current.get(String(message.id));
+      local?.files.forEach(revokeComposerDraft); sentMediaRef.current.delete(String(message.id));
+      if (String(threadId) === String(selectedThreadIdRef.current)) setMessages(prev => prev.filter(row => String(row.id) !== String(message.id)));
+    } catch {
+      if (owned()) toast.error('Could not remove this message. Try Remove again.');
+    } finally {
+      scanRetryFlight.current.delete(String(message.id));
+      if (owned() && String(threadId) === String(selectedThreadIdRef.current)) setMutatingMessageId(null);
+    }
+  }, [selectedThreadId, user?.id]);
+
+  const retryScannedMainMessage = useCallback(async message => {
+    const owned = recoveryOwner(user?.id), threadId = selectedThreadId, id = String(message.id);
+    const current = () => owned() && String(threadId) === String(selectedThreadIdRef.current);
+    if (!current() || !senderMediaView(message).failed || String(message.senderId) !== String(user?.id)
+      || scanRetryFlight.current.has(id)) return;
+    // A saved replacement owns this retry through transport failures/reloads.
+    // Its own pending row is the only place from which to recover it.
+    const actions = mainSubmissions.forSubmission(scanRetrySubmission(id));
+    if (actions.get() || recoveryStore.get(user?.id, scanRetryKey(threadId, id))) {
+      toast('A replacement is already saved. Use its message controls to continue.'); return;
+    }
+    scanRetryFlight.current.add(id);
+    setMutatingMessageId(id);
+    let retryFiles = [], queued = false;
+    try {
+      const response = await axios.get(`/rora/main/messages/threads/${threadId}`, { params: { limit: 200 } });
+      if (!current()) return;
+      const latest = (response.data?.messages || []).map(toMainMessage).find(row => String(row.id) === id);
+      if (!latest || !senderMediaView(latest).failed || String(latest.senderId) !== String(user?.id)) {
+        toast('This message has changed. Check the conversation.');
+        void loadThread(threadId, { silent: true }); return;
+      }
+      const media = messageMedia(latest);
+      const local = sentMediaRef.current.get(id);
+      // Each visible copy owns its own object URLs. Removing the old copy
+      // must not revoke the replacement's preview.
+      let files = local?.owned() ? local.files.map(file => makeComposerDraft(file.file)) : [];
+      retryFiles = files;
+      if (media.length && !files.length) {
+        // Files are not persisted. A NEW operation may use an explicitly
+        // reselected set; the saved new operation pins their exact bytes.
+        const picked = await new Promise(resolve => {
+          const input = document.createElement('input'); input.type = 'file'; input.multiple = true;
+          input.accept = attachmentAccept('chat'); input.hidden = true;
+          input.dataset.scanRetryPicker = id;
+          const finish = value => { input.remove(); resolve(value); };
+          input.addEventListener('cancel', () => finish([]), { once: true });
+          input.onchange = () => finish([...(input.files || [])]);
+          document.body.appendChild(input); input.click();
+        });
+        if (!current() || !picked.length) return;
+        if (picked.length !== media.length || picked.some((file, i) =>
+          file.name !== media[i].name || media[i].type && file.type !== media[i].type
+          || media[i].size && file.size !== media[i].size)) {
+          toast.error('Select the original attachments to retry this message.'); return;
+        }
+        files = picked.map(makeComposerDraft);
+        retryFiles = files;
+      }
+      if (!current() || actions.get()) return;
+      const body = latest.body === '[attachment]' ? '' : latest.body;
+      const reply = normalizeMessageMeta(latest.meta).replyToMessageId;
+      let payload = { threadId, text: body, ...(reply ? { replyToMessageId: reply } : {}) };
+      if (files.length) {
+        payload = new FormData(); payload.append('threadId', String(threadId));
+        if (body) payload.append('text', body);
+        if (reply) payload.append('replyToMessageId', String(reply));
+        files.forEach(file => payload.append('attachments', file.file, file.name));
+      }
+      preparingScopesRef.current.add(actions.scope);
+      await actions.prepare(payload);
+      if (!current()) return; // durable recovery retains the new operation
+      const optimisticId = `tmp_${scanRetrySubmission(id)}`;
+      const row = { ...latest, id: optimisticId, pending: true, _moderation: undefined, createdAt: new Date().toISOString() };
+      setMessages(prev => [...prev, row]);
+      enqueueMainMessage({ optimisticId, threadId, payload, files, row, actions });
+      queued = true;
+    } catch (error) {
+      if (current()) toast.error(error?.message || 'The retry could not be saved. Your message is kept.');
+    } finally {
+      if (!queued) retryFiles.forEach(revokeComposerDraft);
+      preparingScopesRef.current.delete(actions.scope);
+      scanRetryFlight.current.delete(id);
+      if (current()) setMutatingMessageId(null);
+    }
+  }, [enqueueMainMessage, loadThread, mainSubmissions, selectedThreadId, user?.id]);
 
   const preparingSendRef = useRef(false);
 
@@ -3472,7 +3642,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       const decided = saved?.operationDecided === true;
       const shown = unsentRow(entry, user.id, { retry: recovering && !removing && !decided });
       if (decided) Object.assign(shown, { failRetry: false, failLabel: "Not sent · Your saved text is kept. Use a new message to send again." });
-      if (recovering && !removing && !decided && entry.files.length && !isUnusableFileMessage(entry.reason)) Object.assign(shown, { failRetry: true, failLabel: 'Reselect the same files to retry. The original message is kept.' });
+      if (recovering && !removing && !decided && entry.files.length && !isUnusableFileMessage(entry.reason) && entry.reason !== MEDIA_REMOVED_MESSAGE) Object.assign(shown, { failRetry: true, failLabel: 'Reselect the same files to retry. The original message is kept.' });
       if (removing) Object.assign(shown, { failRetry: false, failUnknown: true, failLabel: saved.message || "Removal is pending. Sending stays stopped." });
       failedSendsRef.current.set(entry.id, {
         optimisticId: entry.id, threadId, payload: unsentPayload(entry), files: [],
@@ -3557,8 +3727,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         failedSendsRef.current.set(optimisticId, { optimisticId, threadId: selectedThreadId, payload, files: [], recovering: true, needsFiles: true, op: row.id, row: shown, owned: recoveryOwner(user.id), actions });
         // Sent before the restart: whether the server has it is worth one look.
         if (row.attempts > 0) {
-          void actions.check().then((settled) => {
-            if (!settled?.data) return;
+          const ownedRecovery = recoveryOwner(user.id);
+          void actions.check().then(async (settled) => {
+            if (!settled?.data || !ownedRecovery()) return;
+            if (scanRetrySource(actions.scope) && !await finishScanRetry({ actions, threadId: selectedThreadId, owned: ownedRecovery }, toMainMessage(settled.data.payload || {}))) return;
             failedSendsRef.current.delete(optimisticId);
             setMessages((prev) => prev.filter((item) => String(item.id) !== optimisticId));
             actions.clear();
@@ -3576,17 +3748,6 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     // Once per saved submission state and conversation.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [savedSubmissionsKey, selectedThreadId]);
-
-  // The sender's "Sending…" turns into "Checking media…" only after the short
-  // check has visibly taken longer than usual (lib/admissionState.js).
-  const [, setAdmissionTick] = useState(0);
-  useEffect(() => {
-    const now = Date.now();
-    const waits = messages.map((message) => admissionLabelRefreshMs(message, now)).filter((ms) => Number.isFinite(ms));
-    if (!waits.length) return undefined;
-    const timer = window.setTimeout(() => setAdmissionTick((value) => value + 1), Math.min(...waits));
-    return () => window.clearTimeout(timer);
-  }, [messages]);
 
   const sendLookIntoMessage = useCallback(async () => {
     if (lookIntoFileRefusal) return;
@@ -5004,9 +5165,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                         return shownMessages.map((message) => {
                           const mine = String(message.senderId) === String(user?.id);
                           const senderProfile = selectedParticipantProfiles.get(String(message.senderId)) || null;
-                          const media = messageMedia(message);
-                          // The sender's own media while the server checks, holds or refused it (lib/admissionState.js).
-                          const heldOwn = mine && !message.pending && ["checking", "awaiting_review", "refused"].includes(admissionOf(message)?.state);
+                          const mediaView = mine ? senderMediaView(message) : { removed: false, failed: false, loadingOnError: false };
+                          const localMedia = sentMediaRef.current.get(String(message.id));
+                          const rawMedia = messageMedia(message);
+                          const media = mediaView.removed ? [] : rawMedia.map((item, index) => ({ ...item,
+                            ...(mediaView.loadingOnError && localMedia?.owned() && localMedia.files[index]?.previewUrl
+                              ? { url: localMedia.files[index].previewUrl } : {}) }));
                           const messageMeta = normalizeMessageMeta(message?.meta);
                           const replyId = messageMeta.replyToMessageId || messageMeta.replyToId || null;
                           const replyTarget = replyId
@@ -5024,7 +5188,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                           const replySnippetRaw = messageMeta.replyToSnippet || replyTarget?.body || "";
                           const replySnippet = String(replySnippetRaw || "").trim() || "Reply";
                           const hideBody = String(message.body || "").trim() === "[attachment]" && media.length > 0;
-                          const editableText = mine
+                          const editableText = !mediaView.removed && !mediaView.failed && mine
                             && !message.pending
                             && !message.failed
                             && media.length === 0
@@ -5071,13 +5235,13 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                 triggerIcon={isPhone ? "vertical" : undefined}
                                 selected={rowSelected}
                                 onSelectedChange={(next) => setSelectedActionMessageId(next ? String(message.id) : null)}
-                                canReply={!message.pending && !message.failed}
-                                canForward={!message.pending && !message.failed}
+                                canReply={!message.pending && !message.failed && !mediaView.removed && !mediaView.failed}
+                                canForward={!message.pending && !message.failed && !mediaView.removed && !mediaView.failed}
                                 canEdit={Boolean(editableText && !isEditing)}
                                 // A stopped message can be deleted from here (it was never
                                 // sent, or its outcome is unknown); a sent one is unsent.
                                 canDelete={mine && !message.pending}
-                                messageText={hideBody ? "" : message.body}
+                                messageText={hideBody || mediaView.removed ? "" : message.body}
                                 attachments={media}
                                 reportSubject={mine || message.pending || message.failed ? null : {
                                   subjectType: REPORT_SUBJECT_TYPES.MAIN_DM_MESSAGE,
@@ -5159,7 +5323,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                     {messageMeta.forwarded ? <span className="main-chat-row-edited">Forwarded</span> : null}
                                   </div>
                                   )}
-                                {replyId ? (
+                                {replyId && !mediaView.removed ? (
                                   <div className="main-chat-reply-preview">
                                     <div className="main-chat-reply-preview-line" />
                                     <div className="main-chat-reply-preview-copy">
@@ -5168,7 +5332,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                     </div>
                                   </div>
                                 ) : null}
-                                {isEditing ? (
+                                {mediaView.removed ? <MediaRemoval guidelines={mediaView.guidelines} /> : isEditing ? (
                                   <form
                                     className="main-chat-inline-edit"
                                     onSubmit={(event) => {
@@ -5255,24 +5419,23 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                         {media.map((item, idx) => {
                                           const imageLike = isGifAttachment(item) || isImageMime(item?.type) || isImageUrl(item?.url);
                                           const key = `${message.id}-m-${idx}`;
-                                          // The sender's own media while it is checked, held or refused is not
-                                          // readable yet (the server answers 404): a plain chip, never a picture,
-                                          // player or link, and the server's state says why under the message.
-                                          if (imageLike && item?.url && !heldOwn) {
+                                          // Held owner media uses its local copy first. A denied
+                                          // read keeps the normal media box loading until G1.
+                                          if (imageLike && item?.url) {
                                             return (
-                                              <button key={key} type="button" className="main-chat-attachment-link is-image" onClick={() => openImageAttachmentViewer(item)}>
-                                                <ProtectedImage src={item.url} alt={item?.name || "attachment"} referrerPolicy="no-referrer" />
+                                              <button key={key} type="button" className="main-chat-attachment-link is-image" onClick={() => openImageAttachmentViewer({ ...item, messageId: message.id, loadingOnError: mediaView.loadingOnError })}>
+                                                <ProtectedImage key={`${item.url}:${mediaView.loadingOnError}`} src={item.url} loadingOnError={mediaView.loadingOnError} alt={item?.name || "attachment"} referrerPolicy="no-referrer" />
                                               </button>
                                             );
                                           }
-                                          if (item?.url && !heldOwn && (isVideoMime(item?.type) || isVideoUrl(item?.url))) {
+                                          if (item?.url && (isVideoMime(item?.type) || isVideoUrl(item?.url))) {
                                             return (
                                               <div key={key} className="main-chat-attachment-video">
-                                                <ProtectedVideo src={item.url} controls playsInline preload="metadata" aria-label={item?.name || "video"} />
+                                                <ProtectedVideo key={`${item.url}:${mediaView.loadingOnError}`} src={item.url} loadingOnError={mediaView.loadingOnError} controls playsInline preload="metadata" aria-label={item?.name || "video"} />
                                               </div>
                                             );
                                           }
-                                          if (item?.url && !heldOwn) {
+                                          if (item?.url) {
                                             return (
                                               <a key={key} href={item.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className="main-chat-attachment-link is-file">
                                                 <FileText size={14} />
@@ -5289,21 +5452,24 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                         })}
                                       </div>
                                     ) : null}
-                                    {message.body && !hideBody ? (
+                                    {message.body && !hideBody && !mediaView.removed ? (
                                       <p className={`main-chat-text${isEmojiOnlyMessage(message.body) ? " is-emoji-only" : ""}`}>
                                         {linkifyMessage(message.body)}
                                         {/* At the end of the words, not on a line of its own above them (owner, W-A). */}
                                         {message.editedAt ? <span className="main-chat-row-edited is-inline">(edited)</span> : null}
                                       </p>
                                     ) : message.editedAt ? <span className="main-chat-row-edited is-inline">(edited)</span> : null}
-                                    {message.failed ? <CommentDelivery
+                                    {message.failed && !mediaView.removed ? <CommentDelivery
                                       message={message.failLabel || 'Not sent'}
                                       retry={message.failRetry === false ? undefined : () => void retryFailedMainMessage(message)}
                                       report={() => reportCommentFailure(failedSendsRef.current.get(String(message.id))?.actions?.get(), 'messages.thread')}
                                     /> : null}
-                                    {mine && !message.pending && !message.failed && admissionLabel(message) ? (
-                                      <span className="main-chat-row-status" role="status">{admissionLabel(message)}</span>
-                                    ) : null}
+                                    {mediaView.failed && <div className="main-chat-row-status" role="status">
+                                      <span>Couldn't be sent</span>
+                                      {!recoveryStore.get(user?.id, scanRetryKey(selectedThreadId, message.id)) && <button type="button"
+                                        disabled={isMutating} onClick={() => void retryScannedMainMessage(message)}>Retry</button>}
+                                      <button type="button" disabled={isMutating} onClick={() => void removeScannedMainMessage(message)}>Remove</button>
+                                    </div>}
                                   </>
                                 )}
                                 </div>
@@ -5734,7 +5900,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
           >
             <ChevronLeft size={19} />
           </button>
-          <ProtectedImage src={imageViewer.url} alt={imageViewer.name || "attachment"} referrerPolicy="no-referrer" />
+          <ProtectedImage key={`${imageViewer.url}:${imageViewer.loadingOnError}`} src={imageViewer.url} loadingOnError={imageViewer.loadingOnError} alt={imageViewer.name || "attachment"} referrerPolicy="no-referrer" />
         </div>
       ) : null}
 

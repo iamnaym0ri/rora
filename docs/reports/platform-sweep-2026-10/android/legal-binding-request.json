@@ -1,5 +1,5 @@
 {
-  "base": "304c88cced96229a79e5fdf99519d6cb99c6fd91",
+  "base": "5a4006b9cd56dd0e0833a8e49d8e06b0f82f2880",
   "mergedServer": "1bc24f8a6314faf4b74c81ebaba1ac2b0a70f318",
   "activationAllowed": false,
   "files": {
@@ -57,10 +57,10 @@
     }
   },
   "instruction": "Directive243: server folds this latest cumulative request once when publishing CS server-source. Preserve unrelated bindings and activationAllowed=false. No intermediate refresh. Android then incorporates that source once, runs guarded ordinary build and publishes ONE client-source with R3C fixes and CS delta.",
-  "candidate": "Progress: CS-6 source inventory and actual-component optimistic-send proof; pre-send L1/L2 staging contract requested. Product unchanged; carries R3C, CS-1, CS-2, CS-5, Settings719 and isolated interim renderer.",
+  "candidate": "Client-work: CS6 Main DM sender states, generic removals and terminal-scan retry/cleanup. Remaining Verse/Hub/post consumers and grooming reason precede final CS candidate.",
   "reviewBase": "b5c927f4e56ee2451500688119f70fa7439c4abb",
   "boundFilesFinal": false,
-  "status": "Thirteen cumulative required hashes unchanged; 342/349 bindings match. No product or bound-file change in this observation/contract-request chunk. Final CS refresh only per243; isolated interim web assembly carries.",
+  "status": "Thirteen cumulative required hashes unchanged; 342/349 bindings match. No new bound-file edit. Seven carried mismatches await final CS server-source per directive243; no intermediate refresh.",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",

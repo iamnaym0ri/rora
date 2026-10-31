@@ -1,0 +1,189 @@
+{
+  "contract": "cs6-send",
+  "version": "cs6-send-2026-10-31.1",
+  "register": "PS-SAFE-API-912 (CS-6 item 2, optimistic sending). Answers android CS6-PRESEND-1 (#1479, 5a4006b9).",
+  "decision": "Owner, 31 Oct 2026 (coordinator note on #1479): CS-6 item 1 (scan while composing) is DEFERRED until after release 2: no pre-send API. For release 2, item 2 as follows: no visible scan state anywhere; the sender's media behaves like text; the recipient sees nothing until every check passes, then the message appears at its send-time position; a delivered marker never differs for held media; a block removes the sender's copy like a moderation removal; a scanner error is retried automatically, fails closed, then shows \"Couldn't be sent\"; posts: the author sees it at once, others once it clears.",
+  "status": "Contract shape FIXED. Rules marked exists hold on today's server source (anchors given). G1 and G2 are server work still to build; their wire is fixed here so the clients can build against it now.",
+  "supersedes": "docs/media-safety/CLIENT-CONTRACT-C6.md §2 (the sender state model: 'Checking media…', 'Awaiting review', 'Not delivered'). C6 §1 (send/status/cancel wire, typed errors, reliable recovery) is unchanged.",
+  "deferred": {
+    "CS6-PRESEND-1": "Not built (owner). Selection keeps today's behaviour: Main DM and native DM stage at Send; Channel Hub keeps its existing selection-time staging. No new route, field or selection-time scan. stored/verified stage receipts still mean storage only, never a scan verdict."
+  },
+  "surfaces": [
+    "Main DM and group messages (POST /rora/main/messages/send)",
+    "Look Into and Verse DM",
+    "Channel Hub messages (its reliable send)",
+    "Main and Verse posts (author view)"
+  ],
+  "sender": {
+    "rule": "Media behaves like text: greyed only while it uploads; normal once the server has it (201), scanned or not. No 'checking', 'review', 'pending' or 'delivering' label, badge, spinner or colour anywhere.",
+    "states": [
+      {
+        "when": "journal pending / sending (uploading)",
+        "show": "the ordinary sending style of a text (greyed)",
+        "status": "exists (client)"
+      },
+      {
+        "when": "201 committed, _moderation.admission.state in checking | awaiting_review | released, or no _moderation",
+        "show": "a normal sent message, identical to a text: no label; the media opens; the same actions",
+        "note": "ignore viewerVisibility 'under_review_notice' when admission.state is checking or awaiting_review; CHECKING_LABEL_DELAY_MS is retired",
+        "status": "exists (wire); client rendering changes"
+      },
+      {
+        "when": "_moderation.viewerVisibility 'removed_notice' with admission.state 'refused' (L2 blocked it, or a person refused it)",
+        "show": "the ordinary moderation-removal display, exactly as for any removed message: removalReasonCode gives the guidelines link for its reason; a child-safety code is never sent (removalReasonCode null and no admission.reasonCode): show the generic removal wording without a reason",
+        "status": "exists"
+      },
+      {
+        "when": "400 invalid_media_bytes with definite:true and operation.state 'not_committed' (L1 refused it at upload; the answer is the generic refusal)",
+        "show": "the same removal display with the generic wording, no reason and no guidelines link; no Retry (the bytes are refused)",
+        "status": "exists"
+      },
+      {
+        "when": "_moderation.admission.state 'failed' (NEW, G2): the checks could not be completed after the automatic retries",
+        "show": "\"Couldn't be sent\", exactly as for a text that failed to send: Retry sends it again as a NEW operation (the client then deletes the failed copy through the ordinary owned-message delete), Remove deletes it",
+        "status": "to build (G2)"
+      }
+    ],
+    "media": {
+      "rule": "The sender (or author) opens their own media while it is being checked, as for any of their own media.",
+      "status": "to build (G1): today an open admission hides the subject (moderation state soft_hidden / pending_review) and the byte authority (authorize_owned_media_v4) refuses every viewer, the owner included.",
+      "untilG1": "an owner's held attachment answers 404 to its owner too: render it as an image or video that is still loading (from the client's local copy while it has one), never as 'unavailable' or 'under review'."
+    }
+  },
+  "recipient": {
+    "rule": "Nothing until every check passes: no message in history or since pages, no push, no inbox preview, no unread count, no typing or doorbell for it. Then it appears once, in its original send-time position.",
+    "status": "exists",
+    "anchors": [
+      "a held row has visible_at NULL and is never delivered (MEDIA_SAFETY 02, 05: delivered(m) := visible_at IS NOT NULL; unread counts, read marks and the inbox snapshot use delivery order)",
+      "push: pushArch/dmNotificationProducer.js skips a held message; the release re-arms it",
+      "release effects (doorbells, unread signal, inbox events, mentions, activity) run once from the release outbox (MEDIA_SAFETY 06, 07)",
+      "history ('before') pages keep (created_at, id), so a released message sits at its send time; 'since' pages follow delivery order: use the server's nextSince verbatim (C6 §2)"
+    ],
+    "blockedOrFailed": "never returned, pushed, previewed or counted"
+  },
+  "markers": {
+    "rule": "Delivered and read markers are computed exactly as for a text, by position; never special-case a message because it has media or is held.",
+    "status": "exists: no per-message held or delivered field is ever sent to another participant; the read mark is the newest delivered message (MEDIA_SAFETY 05)"
+  },
+  "scannerErrors": {
+    "rule": "Retried automatically, fail closed: never delivered unchecked.",
+    "today": "the worker retries a provider or configuration failure (up to 8 attempts in function mode, with backoff), then holds the message for a person (admission awaiting_review, reason screening_unavailable or required_capability_unavailable). Under this contract that renders as a normal sent message that the recipient never receives unless a person releases it.",
+    "g2": "for a MESSAGE subject the exhausted automatic retries end the admission terminally (never delivered, no human queue entry), and the sender's view says admission.state 'failed'. Wire fixed here; the database mechanics (state or reason) are the server's. A post keeps today's hold for a person (the author still sees it).",
+    "status": "to build (G2)"
+  },
+  "posts": {
+    "rule": "The author sees the post at once; everyone else once it clears.",
+    "status": "exists for visibility (the read filter shows the author's held post; others get nothing); the author's media access is G1."
+  },
+  "codes": {
+    "admissionStates (owner view)": [
+      "checking",
+      "awaiting_review",
+      "released",
+      "refused",
+      "failed (new, G2)"
+    ],
+    "viewerVisibility (owner view, unchanged values)": [
+      "under_review_notice (ignore while admission is checking or awaiting_review)",
+      "removed_notice (render as a removal)"
+    ],
+    "uploadRefusals (unchanged, C6 §1.1)": [
+      "400 invalid_media_bytes | unsupported_media_type | file_too_large | too_many_files (definite)",
+      "400 file_too_large_to_check (CS-1)",
+      "503 media_upload_transient + Retry-After (retry the same operation)"
+    ]
+  },
+  "examples": {
+    "note": "Generated from shared/mediaAdmission.js ownerAdmissionView (tests/cs6SendContract.test.mjs pins them). Fields beside _moderation are the ordinary message payload.",
+    "checking": {
+      "_moderation": {
+        "viewerVisibility": "under_review_notice",
+        "admission": {
+          "state": "checking",
+          "since": "2026-10-31T10:00:00.000Z"
+        },
+        "review": {
+          "stage": "automated"
+        }
+      },
+      "render": "normal sent"
+    },
+    "awaitingReview": {
+      "_moderation": {
+        "viewerVisibility": "under_review_notice",
+        "admission": {
+          "state": "awaiting_review",
+          "since": "2026-10-31T10:00:00.000Z",
+          "reasonCode": "adult_policy_violation"
+        },
+        "review": {
+          "stage": "human"
+        }
+      },
+      "render": "normal sent"
+    },
+    "released": {
+      "_moderation": {
+        "admission": {
+          "state": "released",
+          "since": "2026-10-31T10:00:00.000Z"
+        },
+        "review": {
+          "stage": "automated"
+        }
+      },
+      "render": "normal sent"
+    },
+    "refused": {
+      "_moderation": {
+        "viewerVisibility": "removed_notice",
+        "removalReasonCode": "adult_policy_violation",
+        "admission": {
+          "state": "refused",
+          "since": "2026-10-31T10:00:00.000Z",
+          "reasonCode": "adult_policy_violation"
+        },
+        "review": {
+          "stage": "automated"
+        }
+      },
+      "render": "moderation removal with the guidelines link for adult_policy_violation"
+    },
+    "refusedChildSafety": {
+      "_moderation": {
+        "viewerVisibility": "removed_notice",
+        "removalReasonCode": null,
+        "admission": {
+          "state": "refused",
+          "since": "2026-10-31T10:00:00.000Z"
+        },
+        "review": {
+          "stage": "automated"
+        }
+      },
+      "render": "moderation removal, generic wording, no reason"
+    },
+    "failed": {
+      "_moderation": {
+        "admission": {
+          "state": "failed",
+          "since": "2026-10-31T10:00:00.000Z"
+        },
+        "review": {
+          "stage": "automated"
+        }
+      },
+      "render": "\"Couldn't be sent\" with Retry (new operation) and Remove",
+      "status": "G2, to build"
+    }
+  },
+  "forAndroid": [
+    "Do not build selection-time scanning (deferred). Keep the existing optimistic send and reliable recovery.",
+    "Replace the C6 §2 sender labels: checking and awaiting_review render as a normal sent message (no label, media opens); refused / removed_notice render as the ordinary moderation removal; the L1 definite 400 renders as a removal with generic wording; admission.state 'failed' renders as \"Couldn't be sent\" with Retry (new operation, then delete the failed copy) and Remove.",
+    "Until G1: an own held attachment that answers 404 renders as still loading (local copy first), never 'unavailable' or 'review'.",
+    "Recipient side: no change (held items are never returned); keep nextSince verbatim and createdAt ordering in history. Markers: compute as for text."
+  ],
+  "forImac": [
+    "The same rendering on the iPhone (shared client; native views that show admission state follow it). Review G1 and G2 when they land."
+  ]
+}

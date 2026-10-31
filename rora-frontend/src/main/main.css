@@ -37554,15 +37554,31 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-overview-mobile-slot-
 }
 /* ── end of Larger text ── */
 
-/* Media admission (media-safety contract): the sender's own status line under
-   a message whose media is being checked, held for review or refused. (A
-   stopped message is removed through its actions menu, C6's Delete.) */
+/* CS6: only a removal or terminal send failure has a status line. */
 .main-chat-row .main-chat-row-status {
-  display: inline-block;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
   margin-top: 3px;
-  font-size: .7rem;
+  font-size: .8rem;
   font-weight: 500;
-  opacity: .7;
+  color: var(--main-text);
+}
+.main-chat-row-status a,
+.main-chat-row-status button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font: inherit;
+  color: inherit;
+}
+.main-chat-row-status a { text-decoration: underline; }
+.main-chat-row-status button {
+  padding: 8px 12px;
+  border: 1px solid var(--main-border-soft);
+  border-radius: 8px;
+  background: transparent;
 }
 .main-look-work-container:not([hidden]) { display: flex; flex-direction: column; min-height: 100%; }
 .main-look-work-discussion { display: flex; flex: 1; flex-direction: column; gap: 10px; min-width: 0; }
