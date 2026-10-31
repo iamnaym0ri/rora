@@ -28,7 +28,15 @@
 //                 case (report_pending), evidence row (1-year hold), preserved
 //                 object, suspension, audit rows and the owner-alert outbox
 //                 row. Status-first and idempotent on the evidence id, so a
-//                 lost commit response is never a duplicate.
+//                 lost commit response is never a duplicate. Then the matched
+//                 parts' digests are indexed (migration 16).
+//   4b. fence   — review R3-A: a real match that is not both recorded and
+//                 indexed is ALSO held in the database fallback (its operation
+//                 names the whole upload's and the matched parts' digests, which
+//                 known_content_prior_match_v1 reads), so one healthy write makes
+//                 it a known match for every admission before recovery runs. If
+//                 no database write succeeds, the admission stage fences it from
+//                 the durable record (matchFence.js) before any clearance reuse.
 //   5. sessions — the uploader's sessions are revoked and streams closed.
 //   6. report   — the active reporter files, only once a case exists.
 //   7. alert    — the outbox row is delivered (and retried by recovery until it
@@ -316,7 +324,7 @@ export function createMatchHandler({
       p_uploader: Number(uploaderUserId) || null,
       p_match: {
         provider: primary?.provider ?? null,
-        providers: matches.map((m) => m?.provider).filter(Boolean),
+        providers: [...new Set(matches.map((m) => m?.provider).filter(Boolean))],
         classification: primary?.matchRef?.classification ?? null,
         matchType: primary?.matchRef?.matchType ?? null,
         vendorTest,
@@ -379,6 +387,21 @@ export function createMatchHandler({
     if (!steps.recorded) log.error({ context: "knownContent.match", evidenceId, failure: "record_failed" }, "Known-content match record failed; recovery will replay it");
     steps.indexed = steps.recorded ? await indexMatchedDigests(db, payload) : false;
     if (steps.recorded && !steps.indexed) log.error({ context: "knownContent.match", evidenceId, failure: "index_failed" }, "Matched part digests not indexed yet; recovery will index them");
+
+    // 4b. Review R3-A (iMac #1517): a real match the database cannot answer for yet (not recorded, or its part
+    // digests not indexed) is ALSO held in the database fallback, whose operation known_content_prior_match_v1 reads
+    // (contentSha256 and matchedSha256s): one healthy write makes it a known match for every admission, before
+    // recovery runs. The same write-once operation recovery replays (idempotent on the evidence id); the ciphertext
+    // goes with it only when Storage does not hold it. A vendor test never counts and is not held for this.
+    steps.fenced = steps.durable === "database" ? "database" : null;
+    if (!vendorTest && !(steps.recorded && steps.indexed) && steps.durable !== "database") {
+      if (await holdInDatabase(db, payload, { sealSha256, ciphertext: steps.bytesPreserved ? null : (sealed?.contentCiphertext ?? null) })) {
+        steps.fenced = "database";
+        if (steps.durable === "spool" || steps.durable === "memory_only") steps.durable = "database";
+      } else {
+        log.error({ context: "knownContent.match", evidenceId, failure: "fence_failed" }, "Match not yet visible to the database; admission fences it from the durable record");
+      }
+    }
 
     // The bucket record is complete once the database holds the match and the
     // bytes; recovery finishes anything else from the same record.

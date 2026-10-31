@@ -23,6 +23,9 @@ const m16 = read("../scripts/sql/PLATFORM_SWEEP_2026-10-30_16_known_content_verd
 const m16Rollback = read("../scripts/sql/PLATFORM_SWEEP_2026-10-30_16_known_content_verdicts.rollback.sql");
 const sha = (b) => crypto.createHash("sha256").update(b).digest("hex");
 const hex = (n) => n.toString(16).padStart(64, "0");
+// Review R3-A: a clearance is reused only once the evidence bucket's pending folder was read; here it is empty.
+const EMPTY_EVIDENCE_STORAGE = Object.freeze({ getBucket: async () => ({ data: { public: false }, error: null }),
+  from: () => ({ list: async () => ({ data: [], error: null }), download: async () => ({ data: null, error: { message: "absent" } }) }) });
 
 const db = await startDisposablePostgres("cs6-verdicts", { dataTmpfsMb: 64, image: "postgres:17" });
 let checks = 0;
@@ -121,7 +124,7 @@ try {
     try {
       await service.query("SET ROLE service_role");
       const rest = createPgRestSubset(service);
-      const client = { rpc: (name, args) => rest.rpc(name, args), storage: { getBucket: async () => ({ data: { public: false }, error: null }) } };
+      const client = { rpc: (name, args) => rest.rpc(name, args), storage: EMPTY_EVIDENCE_STORAGE };
       const { publicKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 3072 });
       const env = { RORA_CHILD_SAFETY_EVIDENCE_PUBLIC_KEY: publicKey.export({ type: "spki", format: "pem" }), RORA_CHILD_SAFETY_ALERT_EMAIL: "owner@example.invalid" };
       const asked = [], handled = [];
@@ -171,7 +174,7 @@ try {
     try {
       await service.query("SET ROLE service_role");
       const rest = createPgRestSubset(service);
-      const client = { rpc: (name, args) => rest.rpc(name, args), storage: { getBucket: async () => ({ data: { public: false }, error: null }) } };
+      const client = { rpc: (name, args) => rest.rpc(name, args), storage: EMPTY_EVIDENCE_STORAGE };
       const { publicKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 3072 });
       const env = { RORA_CHILD_SAFETY_EVIDENCE_PUBLIC_KEY: publicKey.export({ type: "spki", format: "pem" }), RORA_CHILD_SAFETY_ALERT_EMAIL: "owner@example.invalid" };
       const img = await files.square({ r: 20, g: 160, b: 60 });

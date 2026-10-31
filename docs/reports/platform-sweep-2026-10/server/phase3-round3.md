@@ -1281,3 +1281,62 @@ The #1405 facets that were accepted on `1bc24f8a` carry by identity. New since t
 - **No bound file changed,** so there was no binding refresh. `checkLegalRelease`: the 4 inherited issues plus android's client bytes. `activationAllowed=false`.
 - **Migrations unchanged** from §18.6 (no SQL this turn).
 - **Release 2:** the Verse-local route change is backend bytes and ships with the release-2 API. Android's sheet change ships in the same combined release. Before then, the live route answers 400 for these reasons.
+
+## 20. The iMac's #1517 on `211f625c`: R3-A and R3-B corrected together (correction delta)
+
+- **Task:** `server-address-review` (exec `server-mvw5nmgq-tjjvm`), from the iMac's changes-required #1517 on `211f625c`.
+- **Accepted and carried by source identity:** R1, R2 and R4 (§18), §19 (CS-INC-FREEZE, CS-GROOMING-VERSE-LOCAL), the R3 normal path, and every facet accepted in #1500 and before. This delta touches only the R3 correction: the known-content admission stage, the match handler, one new module, tests, and one mechanical binding refresh (§20.4).
+- **Proof labels:** C source, I isolated fixture, D disposable PostgreSQL. No phone, production or owner step.
+
+### 20.1 R3-A (PS-SAFE-API-912 / 906): a match the database could not yet answer for left an older clearance reusable
+
+- **The defect (reproduced first on `211f625c`):** the index INSERT fails (SQL 57014) after the match is recorded. The bucket record is kept for recovery, but `known_content_prior_match_v1` reads only evidence rows, the index and the database fallback. A healthy read before recovery runs then reuses owner 9's clearance (`reused: 1`).
+- **The class:** a known match is invisible to admission whenever its only durable copy is outside the database. That covers three cases: an index failure; a record failure with the bucket record written; and Storage plus the database both down (the local spool).
+- **The rule now:** no clearance or forward source clearance is reused unless every known match is visible to admission. Five layers:
+  1. **Database fence (`matchHandling.js` step 4b).** A real match that is not both recorded and indexed is also held in the existing database fallback (migration 04, `hold_known_content_pending_v1`). That fallback's operation names the whole upload's digest and every matched part's digest, and `known_content_prior_match_v1` already reads both. So one healthy write makes the match known to every process before recovery runs. It is the same write-once operation recovery replays (idempotent on the evidence id); the ciphertext goes with it only when Storage doesn't hold it. A vendor test is never held for this. `steps.fenced` says whether it held.
+  2. **In-process fence (`matchFence.js`, new).** The stage adds the server's digests of every non-test match (the whole upload and each matched part) the moment the matcher answers, before match handling starts. Any fenced digest is a prior match. This also closes the concurrent case: the same bytes arriving while match handling is still running are blocked, not reused.
+  3. **Durable fence.** Before any clearance is reused, the stage reads the outstanding durable match records: the evidence bucket's `known-content/pending/` folder and the local spool. Their non-test digests join the fence. A record naming these bytes makes the upload a known match (blocked, no matcher asked, handled). If the records can't all be read (a listing error, 100 or more outstanding, an unreadable or malformed record, an unreadable spool, a saturated fence), **nothing is reused** and the upload is scanned. The cost is one Storage listing (normally an empty folder) plus one spool `readdir`, paid only when a reuse is about to happen. Records are write-once, so each is read once per process.
+  4. **Tri-state lookup.** A prior-match lookup that fails now means "no reuse". Before, a failed lookup fell through to the clearance read.
+  5. **Recovery is unchanged:** it records, indexes and then settles both copies (fallback row and bucket record) on every path, so the fence is only needed until then.
+- **Status-first recovery and whole-original evidence are kept:** `recordStatusFirst`, `putExactlyOnce`, the seal of the whole original and every recovery path are untouched.
+- **No SQL changed.** The fence uses migration 04's existing function and migration 16's existing reads. Migration hashes are unchanged from §18.6.
+- **Inherent bound (stated, not a gap):** another process can't know of a match before the matching process has written anything, that is, between the matcher's answer and the first durable write. That is the ordinary concurrency of two simultaneous checks. Within one process, layer 2 closes even that window.
+
+### 20.2 R3-B (PS-SAFE-API-912 / 906): only the first match in a completed batch was indexed
+
+- **The defect (reproduced first on `211f625c`):** `outcomes.find` took only the first matched part, so a second part matched in the same batch kept its clearance.
+- **The fix (`admissionStage.js`):** EVERY item the completed batch matched counts. No further batch is sent after a match (unchanged).
+  - An item is a **real match** when any matcher's match on it is not the vendor's test classification.
+  - Only real matches' digests are fenced and passed as `matchedSha256s` (and so indexed). A vendor test image never counts.
+  - All matched items' answers go to match handling, the lead first. The lead (`context.part`) is the first real match. The upload is a vendor test only when every match on every item is one.
+  - **Also closed (same class):** a vendor-test part matched before a real part in one batch used to make the whole upload a vendor test. It went unsealed, unsuspended and with no case. It is now a real match.
+- **Handler detail:** `p_match.providers` is de-duplicated (several matched parts from one provider).
+
+### 20.3 Proof
+
+- **`childSafetyR3Fence.pgproof` 8/8 (D, new).** Migrations 01, 04 and 16 applied verbatim beside the live-shaped L1 base (`tests/helpers/childSafetyL1Base.mjs`, moved verbatim out of `childSafetyL1Evidence.pgproof`). The REAL stage, handler, fence and recovery run as service_role. A "fresh stage" is a second process with an empty in-process fence.
+  1. **The reviewer's R3-A case:** a real SQL 57014 trigger on the index INSERT. The match is recorded, `fenced: database`, and the fallback holds `matchedSha256s` with no ciphertext. The database voids the clearance. A fresh process blocks owner 81's repeat and owner 82's forward of it, asks no matcher, and handles both. Recovery then indexes, clears the fallback row and removes the bucket record, the evidence is preserved, and the bytes are still blocked.
+  2. **No database write succeeds** (record, status, index and hold all fail): only the bucket record exists, and the database knows nothing. A fresh process reads the record and blocks the repeat and the forward. Unrelated cleared bytes are scanned while the folder is unreadable and reused once it is readable. Recovery records and indexes.
+  3. **Storage and the database down:** only the spool holds the record. A fresh process on the same host reads it and blocks. Recovery moves it, records it and preserves the bytes.
+  4. **The reviewer's R3-B case:** two parts match in batch one. Both digests are in the operation and the index, and no later batch is sent. A fresh process blocks each part for its owner and a forward.
+  5. **Mixed** (a vendor test first, a real match second): a real match with a case and preserved bytes. The lead is the real part, and only it is indexed. The test part's clearance is still reused, in the same process and a fresh one.
+  6. **Vendor tests only:** recorded as a test. Nothing is indexed, held or fenced, and both clearances are still reused.
+  7. **In process:** the same bytes arriving while match handling waits are blocked, and no matcher is asked.
+  8. **Clean state:** recovery settles everything, the pending folder and the fallback are empty, and unrelated cleared bytes are reused.
+- **Negative control:** the same proof on the base `211f625c` code: **7 of 8 fail** (the clean-state check passes).
+- **The reviewer's reproductions on this tree** (`evidence/r3-review-211f625c/`): unadapted, both stop at their earlier carried check, because their fake client has no `storage.from()` and reuse now needs the pending folder readable. With two marked `ADAPTED` lines each (a readable `list`/`download`), both **stop at their REPRO step:**
+  - R3-A: the repeat is refused `invalid_media_bytes` by `blockAsPriorMatch` instead of `reused: 1`;
+  - R3-B: `matchedSha256s` holds both part digests.
+- **`childSafetyR3Fence.test` 7/7 (I, new).** It covers what a record names; refresh with bucket and spool; every fail-closed edge; a failed read retried; a failed prior lookup meaning scan; a pending bucket record blocking the owner and a forward; and R3-B with a vendor-test lead.
+- **Changed proofs:**
+  - `childSafetyCs6VerdictCache.pgproof` 9/9, `childSafetyCs6VerdictCache.test`, `childSafetyCs6ForwardReuse.test`: their fakes gain an empty, readable pending folder. Without one, reuse is now correctly refused; the tests' assertions are unchanged.
+  - `childSafetyL1Evidence.pgproof` 28/28: the pinned steps object gains `fenced: null`; its base schema moved to the helper.
+- **Carried checks rerun:** `cs3ConversationPreservation.pgproof` 19/19, `childSafetyCs1PartsSql.pgproof` 14/14, `channelHubPrivateAttachmentLifecycle.contract` 14/14.
+- **Whole vitest: 256 files, 3696/3696, 0 failed** (+7 new).
+
+### 20.4 Bindings and release entries
+
+- **Binding refresh (standing LEGAL BINDINGS directive, mechanical):** android's latest cumulative `legal-binding-request.json` at `2e0c31c97be3176fdf5bea517100448266bab97e` (#1515; base `55e6369c`, merged server `211f625c`) lists 14 files. All 14 hashes were verified against that commit. 13 already matched. **One refreshed:** `rora-frontend/src/main/sections/FeedSection.jsx` `86405a98…` → `99107557…`.
+- **Combined view:** 349/349 with android `2e0c31c9`. `checkLegalRelease` on this tree alone shows the 4 inherited issues plus android's client bytes (expected). `activationAllowed=false`. None of the changed backend files is bound.
+- **Migrations unchanged** from §18.6 (no SQL this turn). The fence ships with the release-2 API. It relies on migration 04 (live since release 1) and migration 16 (release 2).
+- **MAIN UI TOUCHED: none.** No client contract changed: the fence is server-internal, and the user-facing answers are unchanged (`invalid_media_bytes` for a match, `media_upload_transient` for a hold).
