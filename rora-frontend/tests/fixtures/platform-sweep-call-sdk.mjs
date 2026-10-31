@@ -6,6 +6,9 @@ export const DataPacket_Kind = { RELIABLE: 0 };
 export class Room {
   constructor() {
     this.events = new Map(); this.remoteParticipants = new Map(); this.disconnected = false;
+    for (const participant of window.fixtureRemoteParticipants || []) {
+      this.remoteParticipants.set(participant.identity, { ...participant, trackPublications: new Map(), audioTrackPublications: new Map(), videoTrackPublications: new Map() });
+    }
     const pubs = new Map();
     this.localParticipant = { identity: 'user:999', sid: 'fixture', trackPublications: pubs, audioTrackPublications: pubs, videoTrackPublications: new Map(),
       setMicrophoneEnabled: async () => { window.fixtureMedia++; const pub = { isMuted: false, track: { stop: () => window.fixtureStops++ } }; pubs.set('audio', pub); return pub; },

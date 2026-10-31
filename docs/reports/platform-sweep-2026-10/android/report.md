@@ -436,3 +436,13 @@ Base72a1ac97/#1465. Isolated two-file notice commit c37dee83c176ed08e030405e1a8b
 ## Phase3 r3: call refusal and returning birthday integration
 
 Baseadba6bd8/#1467. PS-AGE-API-907 call refusal subset proposed fixed-unverified; in-call reporting remains open. PS-AGE-API-910 client prompt already exists; new actual AuthProvider/Login/BirthdayCompletion fixtures prove sign-in, support, completion and lock. Canonical907/910 andPS-3.21/24 stay in progress.156call+72birthday browser assertions,28Node,9filelint pass. MAIN UI TOUCHED:approvedCS2 call refusal/actions/roomstate; birthday unchanged. No phone/social/build/deploy.11cumulativehashes unchanged,344/349match. See r3-call-admission-and-birthday.md and evidence/cs2-cs5/verification.json.
+
+
+## Phase3 r3 checkpoint: CS2 in-call reporting
+
+Base d7e03fbcd0166f75f2a555b175230a2836c64a18 (#1473); containing commit is client-work. PS-AGE-API-907 report subset source-fixed-unverified; PS-PRIV-API-911 truthful call-report copy subset. Canonical IDs and PS3.21/25 remain in_progress. Main and Verse typed participant reports include optional call_session_id, never resend due to callContext, and use existing modal/focus/receipt/session guards. Actual-component proof290 assertions, admission regression156, Node21/21, focusedlint13files. No physical/live/independentreview or owneracceptance claimed. MAIN UI TOUCHED:approvedCS2 Report controls/dialog label and transport copy. Socialdelta0,phonesuntouched.13cumulativebindings (prior11unchanged),342/349match;finalCSrefreshonly. Backend/shared/admin1bc24f8a,lockunchanged,activationAllowed=false,3deployguardsfalse. No build/install/deploy. NextCS6 missingclients thenonefinalCSincorporation/build/client-source. Skills:playwright.
+
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-in-call-reporting.md
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/cs2-report/
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/legal-binding-request.json

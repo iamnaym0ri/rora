@@ -67,6 +67,7 @@ export default function UserModerationProvider({ children }) {
       originArchitecture: subject?.originArchitecture || "main",
       verseType: subject?.verseType || null,
       subaccountId: subject?.subaccountId || null,
+      callSessionId: subject?.callSessionId ?? null,
       displayName: subject?.displayName || subject?.name || null,
       username: subject?.username || null,
       userId: subject?.userId ?? (subjectType === REPORT_SUBJECT_TYPES.USER ? subjectId : null),

@@ -5678,6 +5678,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         canChat={roomCanChat}
         callTitle={vcCallTitle}
         profilesByIdentity={vcProfilesByIdentity}
+        reportContext={{ sessionId: callSession?.id, scope: activeMode === "main" ? "main" : "verse",
+          viewerId: user?.id, selfSubaccountId: lookIntoSelfSubaccountId, verseKey: lookIntoThread?.verseKey }}
+        onReport={openReportSubject}
         backdropUrl={vcBackdropUrl}
         errorMessage={roomError}
         showRetry={!callRefused && roomStatus === "error"}

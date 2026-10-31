@@ -1,5 +1,5 @@
 {
-  "base": "adba6bd8f0c59c5aee04a06530ecf75f2cd66b6a",
+  "base": "d7e03fbcd0166f75f2a555b175230a2836c64a18",
   "mergedServer": "1bc24f8a6314faf4b74c81ebaba1ac2b0a70f318",
   "activationAllowed": false,
   "files": {
@@ -46,13 +46,21 @@
     "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js": {
       "current": "84cdd0f2c37be39b2832510bdca75ef4c6979af13d7909e9ae556a1fc43d7e61",
       "required": "a9741e9b3b56115d7182f6a6e091035977ded76e34a1c11e642b73deb2f9fa40"
+    },
+    "rora-frontend/src/main/moderation/ReportUserModal.jsx": {
+      "current": "5dc3c0bd87dd000e7e4fec153ae1144cb8446750c2be8c3c652090a31d8ce32e",
+      "required": "cda246af941a612c67dc83a5bbbce9877ce4d515264a021fe09fa90dfadb438a"
+    },
+    "rora-frontend/src/main/moderation/reportSubmission.js": {
+      "current": "74edfb6ee7d80b215664821fec211a996825c9cd9ef451ad4803cdd62b78a00e",
+      "required": "d2cb55e1f4c49c9e48e6da79cb623f951bb091be06b4a3022993e6c8072c6157"
     }
   },
   "instruction": "Directive243: server folds this latest cumulative request once when publishing CS server-source. Preserve unrelated bindings and activationAllowed=false. No intermediate refresh. Android then incorporates that source once, runs guarded ordinary build and publishes ONE client-source with R3C fixes and CS delta.",
-  "candidate": "Progress: CS-2 terminal call refusals and CS-5 sign-in birthday integration proof; carries isolated interim renderer, R3C, CS-1 consumers and Settings719. In-call reporting and CS-6 clients remain.",
+  "candidate": "Progress: CS-2 in-call reporting on the published call-report.1 contract, with unchanged admission and CS-5 proof; carries isolated interim renderer, R3C, CS-1 and Settings719. CS-6 missing clients remain.",
   "reviewBase": "b5c927f4e56ee2451500688119f70fa7439c4abb",
   "boundFilesFinal": false,
-  "status": "Eleven cumulative required hashes unchanged; 344/349 bindings match. No new bound-file edit this turn. Final CS refresh only per243, except the separately authorized interim web assembly.",
+  "status": "Thirteen cumulative required hashes; prior eleven unchanged. 342/349 bindings match. Added ReportUserModal.jsx and reportSubmission.js. Final CS refresh only per243; separate isolated interim web assembly carries.",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",

@@ -15,7 +15,8 @@ import '../../src/main/main.css';
 import '../../src/mobile/mobileExperience.css';
 if (!import.meta.env.DEV || location.hostname !== '127.0.0.1') throw Error('Local fixture only');
 const params = new URLSearchParams(location.search), scenario = params.get('scenario') || 'create';
-const MessagesSection = (await (params.has('control') ? import('../../src/main/messages/MessagesSection.jsx?baseline=adba6bd8') : import('../../src/main/messages/MessagesSection.jsx'))).default;
+const MessagesSection = (await (params.get('control') === 'report' ? import('../../src/main/messages/MessagesSection.jsx?baseline=d7e03fbc')
+  : params.has('control') ? import('../../src/main/messages/MessagesSection.jsx?baseline=adba6bd8') : import('../../src/main/messages/MessagesSection.jsx'))).default;
 nativeSessionBoundary.reset(999);
 window.fixtureCalls = []; window.fixtureRooms = []; window.fixtureConnects = 0; window.fixtureDisconnects = 0;
 window.fixtureMedia = 0; window.fixtureStops = 0; window.fixtureUnexpected = [];
@@ -23,10 +24,16 @@ window.fixtureConnectFailure = scenario === 'retry';
 window.fixtureResetAccount = () => nativeSessionBoundary.reset(997);
 window.fixtureBackground = () => setMediaActive(false);
 window.fixturePoll = [];
+const reporting = scenario.startsWith('report-');
+window.fixtureRemoteParticipants = reporting ? [
+  { identity: 'user:998', name: 'Fixture peer', sid: 'peer' },
+  { identity: 'sub:9002', name: 'Wrong scope', sid: 'wrong' },
+  { identity: 'not-an-id', name: 'Unknown identity', sid: 'unknown' },
+] : [];
 const nativeThread = '11111111-1111-4111-8111-111111111111';
 const caps = { canReply: true, canPreview: true, canSendMedia: true, canEnterVerse: true };
 let created = false, tokens = 0;
-const session = { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', status: 'active', creator_user_id: 998, participantCount: 2 };
+const session = { id: reporting ? 901 : 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', status: 'active', creator_user_id: 998, participantCount: 2 };
 axios.defaults.baseURL = location.origin;
 axios.defaults.adapter = async config => {
   const body = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
@@ -54,6 +61,15 @@ axios.defaults.adapter = async config => {
   }
   if (config.url.endsWith('/read')) return answer({ ok: true });
   if (config.url === '/rora/main/usage/heartbeat') return answer({ ok: true, recorded: false, limit: null });
+  if (config.url === '/rora/main/moderation/report' && reporting) {
+    return new Promise((resolve, reject) => { window.fixtureFinishReport = () => {
+      if (scenario === 'report-duplicate') return reject(new axios.AxiosError('Fixture duplicate', 'ERR_BAD_RESPONSE', config, null,
+        { status: 409, data: { error: 'You have already reported this content' }, config, headers: {} }));
+      if (scenario === 'report-failure') return reject(new axios.AxiosError('Fixture failure', 'ERR_BAD_RESPONSE', config, null,
+        { status: 503, data: { error: 'UNTRUSTED REPORT DETAILS' }, config, headers: {} }));
+      resolve({ status: 201, data: { reportId: 301, status: 'open', callContext: scenario.slice(7) }, config, headers: {} });
+    }; });
+  }
   if (config.url === '/rora/main/calls/create') {
     const result = () => {
       if (scenario === 'create' || scenario === 'late-refusal') return fail();

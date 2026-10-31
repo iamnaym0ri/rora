@@ -1,0 +1,11 @@
+{
+  "base": "d7e03fbcd0166f75f2a555b175230a2836c64a18",
+  "inputArtifactsVerified": 3,
+  "contract": {
+    "source": "cc449b68a2a815199f837d85df62e8a83e91450e",
+    "path": "docs/reports/platform-sweep-2026-10/server/contracts/call-report-contract.json",
+    "sha256": "da9259cfe2cd0d69217e96967cde1662699702a10c5a418d5eef115f52b7520c",
+    "version": "call-report-2026-10-31.1"
+  },
+  "noServerTreeIncorporated": true
+}
