@@ -1,0 +1,11 @@
+{
+  "client": "cfb9e32d53dfa8cdcbbcb335b7afb422701b31ab",
+  "native": "2f5ea072a27f21cf2c1786af13b683bcd01112d2",
+  "sourceBindings": 349,
+  "allMatch": true,
+  "activationAllowed": false,
+  "nativeFiles": 42,
+  "nativeExact": true,
+  "snapshotFiles": 4999,
+  "frontendLockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e"
+}

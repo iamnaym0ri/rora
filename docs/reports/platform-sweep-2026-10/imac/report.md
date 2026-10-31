@@ -1,5 +1,12 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest client parity: REVIEW-PASS oncfb9e32d (#1576).**
+[client-parity-cfb9e32d.md](client-parity-cfb9e32d.md) resolves720 on the installed
+development composition: opt-out native launcher/audience Exit, nested/root edge
+Back and ordinary member menu/Settings pass. Membership confirmation Cancel only;
+315 remains joined. Probe removed, all5 recovery rows/push exact, final Feed,
+automation stopped.720 fixed-unverified pending final combined release.
+
 **Latest server review: REVIEW-PASS on8736a8b3 (#1572).**
 [server-review-8736a8b3.md](server-review-8736a8b3.md) independently verifies the
 720 baseline/binding fold from accepted7bff04a5:3intent hashes,126inventory hashes,

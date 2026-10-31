@@ -1,0 +1,114 @@
+{
+  "origin": "capacitor://app.rorasocial.com",
+  "path": "/verse/quiet-machines-6n89b/feed",
+  "outer": 0,
+  "buttons": [
+    {
+      "label": "Close Command Panel",
+      "text": "",
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "Overview",
+      "section": "overview",
+      "rect": {
+        "x": 12,
+        "y": 117,
+        "width": 390,
+        "height": 46.390625,
+        "top": 117,
+        "right": 402,
+        "bottom": 163.390625,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "Resources",
+      "section": "resources",
+      "rect": {
+        "x": 12,
+        "y": 167.390625,
+        "width": 390,
+        "height": 46.390625,
+        "top": 167.390625,
+        "right": 402,
+        "bottom": 213.78125,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "People",
+      "section": "members",
+      "rect": {
+        "x": 12,
+        "y": 217.78125,
+        "width": 390,
+        "height": 46.390625,
+        "top": 217.78125,
+        "right": 402,
+        "bottom": 264.171875,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "About",
+      "section": "about",
+      "rect": {
+        "x": 12,
+        "y": 268.171875,
+        "width": 390,
+        "height": 46.390625,
+        "top": 268.171875,
+        "right": 402,
+        "bottom": 314.5625,
+        "left": 12
+      }
+    },
+    {
+      "label": null,
+      "text": "Settings",
+      "section": "moderation",
+      "rect": {
+        "x": 12,
+        "y": 318.5625,
+        "width": 390,
+        "height": 46.390625,
+        "top": 318.5625,
+        "right": 402,
+        "bottom": 364.953125,
+        "left": 12
+      }
+    },
+    {
+      "label": "Exit Verse",
+      "text": "Exit Verse",
+      "rect": {
+        "x": 12,
+        "y": 380.953125,
+        "width": 390,
+        "height": 48.390625,
+        "top": 380.953125,
+        "right": 402,
+        "bottom": 429.34375,
+        "left": 12
+      }
+    }
+  ],
+  "tier": "member",
+  "section": "moderation",
+  "dialogs": [],
+  "probe": null
+}

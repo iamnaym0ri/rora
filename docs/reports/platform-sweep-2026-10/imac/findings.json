@@ -410,9 +410,10 @@
       "P2 ordinary positive control after probe removal/reload: member menu and structural Exit work, Settings edge Back returns index, membership remains. ordinary-menu.json, ordinary-settings-edge.json, ordinary-exit.json.",
       "I phase6 static contract39/39 passes without exercising this upstream runtime gate; selector5/5 and authority parity pass. client-parity-53483b81.md.",
       "C source-identity carry to6b725e84c5d31cb3cd5bdcda0a0b541f72f93339: all six affected navigation files byte-identical to53483b81; #1563 finding and physical evidence unchanged. client-parity-6b725e84-carry.md; no new build/install/phone action.",
-      "C server8736a8b3 baseline/binding fold independently reviewed against7bff04a5:3intent/126inventory hashes recomputed from Android8c76f501, exact verseNav binding; freeze9813/9813. server-review-8736a8b3.md. Client behavior/physical parity remains open; no new phone claim."
+      "C server8736a8b3 baseline/binding fold independently reviewed against7bff04a5:3intent/126inventory hashes recomputed from Android8c76f501, exact verseNav binding; freeze9813/9813. server-review-8736a8b3.md. Client behavior/physical parity remains open; no new phone claim.",
+      "P2/I corrected clientcfb9e32d53dfa8cdcbbcb335b7afb422701b31ab + native2f5ea072 installed once: real response-only opt-out launcher opens member shell/Exit; Overview edge returns index, root edge stays; probe restored; ordinary menu/Settings pass; membership Leave confirmation cancelled. 315 remains joined. client-parity-cfb9e32d.md / evidence/client-parity-cfb9e32d/verification.json. Development parity PASS; final combined-release verification pending."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Android: preserve member/visitor audience menu and structural Exit through the actual OPEN_COMMAND_PANEL entry route despite operator recipe opt-out. Reconcile touched help/route guards without widening authority. Add launcher-through-intent runtime coverage and recheck opt-out menu/Exit/Back on the iPhone.",
     "owner_decision_needed": false

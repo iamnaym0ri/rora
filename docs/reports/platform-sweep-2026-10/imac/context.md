@@ -2,6 +2,57 @@
 
 ## 1. RESUME HERE
 
+**Current turn: Phase3 r3, imac-parity-client `imac-mvws6x3a-pbw8d`.
+REVIEW-PASS on client `cfb9e32d53dfa8cdcbbcb335b7afb422701b31ab` (#1576).**
+Causation `a3830e34-9628-40bc-b0a2-f5c6c2046eb2`; cumulative delta from53483b81,
+with reviewed native `2f5ea072a27f21cf2c1786af13b683bcd01112d2` (#1442).
+Last handoff #1575 passed server8736a8b3 at docs6dfce84465a5846fe844af8dc1d4c411ba39f9fc.
+Read `client-parity-cfb9e32d.md` and `evidence/client-parity-cfb9e32d/verification.json`.
+This turn commits/pushes before its one verdict; on retry check this execution's
+board receipt and publish only an owed verdict. Do not repeat build/install/parity.
+
+**Completed:** PS-UX-IOS-720 physical correction accepted. Same real Reader219
+member28 / persona315 and response-only enabled=false probe. Native launcher now
+opens audience shell/Exit; Overview edge returns index; root edge stays index.
+Restored XHR descriptors/reloaded; ordinary menu+Settings unchanged. Structural
+Exit has no confirmation (route navigation); membership Leave confirmation opened
+and Cancel native-tapped, never submitted. Structural Exit used for cleanup,
+joined-list confirms315 still joined. No Apple consent prompt tapped or social
+mutation. Prior#1548/#1563/#1569 facets carry; no broad re-review or new finding.
+
+**Build/proof:** all4 input artifact hashes;349bindings;42nativefiles exact;
+activationfalse. Exact-lock npmci; actual launcher22/22; ordinary mobile build
+18operations/9813freeze/0forbidden; capsync; Xcode26.3/SDK26.2 signedDebug, both
+Appleentitlements and iPhone-only. One in-place install. Initial snapshot missing
+legal-bound proof files fixed by copying exact git blobs; no guard bypass.
+Ordinary reload retained open panel; root-launcher lookup safely stopped before
+input, then panel closed and actual launcher rechecked. No product/native edits.
+
+**Phone CURRENT:** clientcfb9e32d + native2f5ea072, Debug1.0.0(1), entry
+assets/index-CeCsHoNo.js; installed HTML/JS/CSS match. ExecutableSHA
+ d3b9741806905aabcd8bd369d6f25f56152c821c79d801c96b87e944c967bb08;
+debugdylib052baedc2f260e20c232733cf0d04388dfc6fdc701abc5322440e6f8ab7788a3.
+Final31Oct19:26:11Z account28/me200, all5rows (1draft/3failed/717mutation) and push
+bindings exact before/after/final; working=durable
+SHA241c05b48461d8a186eb8ec477ea528a647cdaa22f441384960384dad3360e9f.
+/main/feed BODY/no modal; probegone. WDA and bothforwards STOPPED. VoiceOver/text
+settings untouched; prior#1548 facets carry. Never reuse retired iframe harness.
+
+**NEXT:** server720 client-contract verdict and coordinator assembly of NEW R
+from server8736a8b3 + clientcfb9e32d + native2f5ea072. Full combined CI, ownergrant,
+final installs still required. OldR68c9945a unrepaired. PS-UX-IOS-720 now
+fixed-unverified (development parity passes, final release pending);PS-3.11
+in_progress. BOUND FILES FINAL:yes, no further refresh. Source fold already passed
+#1575, do not re-review. Register20=3P0/9P1/8P2;3open/10fixed-unverified/
+5deferred/1accepted-risk/1duplicate. No new owner step.
+
+717 local cleanup waits for reviewed route live;703/SIWA provider andO16 revocation,
+CS4/NCMEC, deferredCS6, final store/archive/legal/seal gates remain separate.
+Five inheriteduntracked entries preserved. MAIN UI TOUCHED:none. Skills:rora-iphone.
+Historical sections below retain evidence; this top owns current state/next step.
+
+### Previous server review — completed #1575
+
 **Current turn: Phase 3 r3, imac-review-server `imac-mvwruufy-pw61a`.
 REVIEW-PASS on server `8736a8b3fb4503856fb1c97f65daf38ebf98f821` (#1572).**
 Delta from `7bff04a5208d3b596a9767588555051c91cccf03` (#1539/#1557).
