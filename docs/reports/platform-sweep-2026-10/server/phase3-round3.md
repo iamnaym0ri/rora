@@ -411,3 +411,53 @@ The API half is small: fetch `https://cdn.discordapp.com/avatars/<id>/<hash>.png
   - `backend-logic/tests/authOAuthContract.mjs` (`a8b5fb4f…`).
 - `checkLegalRelease`: the 4 inherited issues plus android's `rora-frontend` bytes; `activationAllowed=false`.
 - No migration, environment variable or client change.
+
+## 7. CS-6 (PS-SAFE-API-912, P2): what already exists, and the L1 verdict cache (item 3)
+
+### 7.1 Measured first: what exists today (source; android's A16 timing is #1408)
+
+| Owner item | Server state |
+|---|---|
+| 1. Scan while composing | **Exists on the server side.** Every attachment is staged before the send: `stageMessageAttachmentUpload` and the Channel Hub stage route run L1 at staging. A client that uploads on attach gets L1 done before Send is pressed (android's client work). |
+| 2. Optimistic sending | **Exists on the server side.** A held message is written with its admission and is invisible to the recipient until release. The sender sees their own copy with its admission state (`ownerAdmissionView`). The in-place failure display is client work. |
+| 3. Verdicts by content | **L2 (Vision): exists.** `media_screening_results` is keyed by the worker's own sha256 of the fetched bytes plus capability, provider, model and rendition version. It stores raw signals and re-decides under the current mapping (so a later per-Verse NSFW policy needs no rescan). Reuse is for the same owner only, for 30 days, so there is no cross-user existence or timing oracle. **L1 (Arachnid): did not exist; built here (§7.2).** |
+| 4. Reuse on forward | Not checked in this chunk; next. |
+| 5. Rolling re-scan | Not built. Its first full pass needs the owner's approval (it can suspend accounts). |
+| 6. Local hash list | Later, at scale (no work). |
+
+### 7.2 The L1 verdict cache (source)
+
+- **Migration 16** `PLATFORM_SWEEP_2026-10-30_16_known_content_verdicts.sql`:
+  - **`known_content_prior_match_v1(sha256)`:** has Rora already sealed exactly these bytes as a match? It checks the evidence table and the matches still waiting in the database fallback; vendor test images never count. It uses a new partial index on `child_safety_known_content_evidence.content_sha256` (non-test rows).
+  - **`known_content_clearances_v1(owner, digests, matcher set, max age)`:** the digests this owner already cleared with this matcher set, at most 7 days old, and not known matches since.
+  - **`record_known_content_clearances_v1`:** upserts the clearances and prunes rows older than 7 days.
+  - **Table `known_content_clearances`:** owner, digest, matcher-set label and time only; RLS on, no grants; the functions are `service_role` only.
+  - **Deletion:** `owner_user_id` → `rora` CASCADE, classified in `accountDeletion.js`.
+- **`mediaArch/knownContent/admissionStage.js`:**
+  - **Readiness first, unchanged.** A cached clearance never bypasses it.
+  - **A known match:** if the whole upload's digest is one, the upload is blocked **without asking any matcher**. It still runs full match handling for this upload (evidence sealed, suspension, case, alert; `context.priorMatch`, provider `rora_prior_match`) and gives the same generic refusal, for any uploader.
+  - **Clearances:** items (the file and its parts) whose digest the same owner cleared with the same matcher set within **24 hours** (`CLEARANCE_MAX_AGE_SECONDS`) are not sent again. A PDF's parts still go back for L2 (§4).
+  - **What gets recorded:** clearances only after every matcher answered `no_match` for every scanned item. An error, a hold or a match records nothing.
+  - **Failures:** every cache call that fails means "scan". The cache can only skip work, never a check that hasn't passed.
+  - **Matcher set:** the label `v1:<sorted matcher ids>`, so adding PhotoDNA reuses nothing. Arachnid publishes no hash-list version, so the 24-hour age stands in for one.
+
+### 7.3 Proof
+
+| Check | Result |
+|---|---|
+| D `childSafetyCs6VerdictCache.pgproof` (new, postgres:17) | **8/8**:<br>- the prerequisite refusal, and apply/re-apply; the partial index is non-test only;<br>- **grants:** anon/authenticated call nothing; service_role calls the three functions but can't touch the table;<br>- **prior match:** evidence and pending rows count, vendor tests don't, a bad digest is refused;<br>- **clearances:** owner, matcher set and age are respected, the age is capped at 7 days, rows are pruned after 7 days, a later match voids a clearance, and input bounds are enforced;<br>- **the REAL stage as service_role through `pgRestSubset`:** a repeat upload asks no matcher; a prior match is blocked unasked and handled for the new uploader;<br>- the owner cascade; the rollback leaves the evidence untouched. |
+| I `childSafetyCs6VerdictCache` (new) | **7/7**:<br>- **reuse:** same owner; another owner, another matcher set or an old clearance is scanned;<br>- **PDF:** a repeat asks no matcher and returns the same parts;<br>- **known match:** blocked unasked and handled;<br>- a clearance never outlives a match;<br>- an error records nothing; failing cache calls mean scan; readiness comes first. |
+| Negative control | Default `verdictCache = false`: 4 of 7 fail (the 3 "only skip work" tests pass either way, as they should). Restored. |
+| Existing L1/CS-1 suites | **75/75**. Two test fakes answered `true` to every RPC; they now answer by name. `childSafetyL1Evidence.pgproof` 28/28; `childSafetyCs1PartsSql.pgproof` 14/14. |
+| Whole vitest | **246 files, 3613/3613**; node:test upload suites 28/28 |
+| Live read (read-only, `evidence/catalog/cs6-verdicts-prereq.mjs` → results) | the L1 tables are present; the new names are unused; the columns 16 reads exist |
+
+### 7.4 Release entries (release 2)
+
+- **Migration 16**, sha256 `da7e64568c773f866573bd0991d5fdac41053a4ad34eeb324389d2e95114d441`; rollback `359a2b3861264f108173f5d87ca45dd9c33dd63de1f578c21d0ac8536eb4c924`.
+  - **Sensitivity:** new table, index and functions; it reads child-safety evidence (digest only) and changes nothing that exists.
+  - **Prerequisite read:** `cs6-verdicts-prereq.mjs`.
+  - **Order:** apply before the backend. Without 16, the cache calls fail and every upload is scanned as today.
+  - **After apply:** the catalog check; the D-066 runtime read is `known_content_clearances_v1` and `known_content_prior_match_v1` as `service_role`; the live manifest proof.
+- **Binding refreshed (1):** `accountDeletion.js` (`2aed2c0b…`). `checkLegalRelease`: the 4 inherited issues plus android's bytes; `activationAllowed=false`.
+- **Privacy text** (coordinator, Round 4): "To check uploads quickly, Rora remembers for a short time that an upload's exact contents were already checked; it stores a fingerprint of the file, never the file." Recorded for the D8 list.

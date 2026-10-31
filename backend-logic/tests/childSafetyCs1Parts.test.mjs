@@ -24,7 +24,9 @@ const { mediaErrorResponse } = await import("../shared/mediaErrors.js");
 
 const { publicKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 3072 });
 const ENV = { RORA_CHILD_SAFETY_EVIDENCE_PUBLIC_KEY: publicKey.export({ type: "spki", format: "pem" }), RORA_CHILD_SAFETY_ALERT_EMAIL: "owner@example.invalid" };
-const db = { storage: { getBucket: async () => ({ data: { public: false }, error: null }) }, rpc: async () => ({ data: true, error: null }) };
+// Name-aware: only the evidence-store readiness probe answers true; the CS-6 verdict cache knows nothing.
+const db = { storage: { getBucket: async () => ({ data: { public: false }, error: null }) },
+  rpc: async (name) => ({ data: name === "known_content_evidence_store_ready_v1" ? true : name === "known_content_clearances_v1" ? [] : false, error: null }) };
 const log = { warn() {}, error() {}, info() {} };
 
 // The marker colour the fake matcher "matches" (a benign magenta square).

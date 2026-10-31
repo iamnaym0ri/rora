@@ -61,6 +61,8 @@ export const DELETION_MANIFEST = Object.freeze([
   // PLATFORM-SWEEP 15 (CS-1, PS-SAFE-API-906): which stored scan-part images belong to which upload.
   // Transient scan metadata; the parts themselves are owned upload stages (above) and owned objects.
   { table: "media_scan_part_sets", columns: ["owner_user_id"], disposition: DISPOSITION.CASCADE },
+  // PLATFORM-SWEEP 16 (CS-6, PS-SAFE-API-912): an owner's recent known-content clearances (digests only, 7 days).
+  { table: "known_content_clearances", columns: ["owner_user_id"], disposition: DISPOSITION.CASCADE },
   { table: "owned_media_objects", columns: ["owner_user_id"], disposition: DISPOSITION.PURGE },
   // Individually classified references discovered by the recon FK scan.
   { table: "intelligence_pricing_revisions", columns: ["activated_by_account_id"], disposition: DISPOSITION.ANONYMISE },

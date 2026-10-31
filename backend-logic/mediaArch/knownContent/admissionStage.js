@@ -31,6 +31,7 @@
 //
 // It composes the matcher registry and the reporter; it is the only module
 // that imports both.
+import crypto from "node:crypto";
 import { logger } from "../../shared/logger.js";
 import { mediaError } from "../../shared/mediaErrors.js";
 import { supabaseAdmin } from "../../shared/supabaseAdmin.js";
@@ -55,6 +56,9 @@ export function knownContentHeld() {
 
 // CS-1 refusals of the file itself (before or instead of any scan). None says
 // which layer looked; `knownContent: "refused"` marks them for callers that map errors.
+/** How long a same-owner clearance is reused (CS-6 item 3); a newer known match always voids it. */
+export const CLEARANCE_MAX_AGE_SECONDS = 24 * 3600;
+
 const PART_REFUSALS = Object.freeze({
   too_large_to_check: () => mediaError("file_too_large_to_check", { knownContent: "refused" }),
   unsupported: () => mediaError("unsupported_media_type", { knownContent: "refused" }),
@@ -71,8 +75,38 @@ export function createKnownContentStage({
   log = logger,
   now = () => Date.now(),
   extractParts = defaultExtractParts,
+  verdictCache = true,
 } = {}) {
   const onMatch = handleMatch || createMatchHandler({ env, db, reporter, log });
+
+  // CS-6 item 3 (PS-SAFE-API-912; migration PLATFORM_SWEEP 16): verdicts remembered by the server's sha256 of the
+  // exact bytes. A known match is blocked without asking any matcher, and still goes through match handling. A
+  // clearance is reused only for the same owner, the same matcher set and at most CLEARANCE_MAX_AGE_SECONDS. Every
+  // cache call that fails means "scan": the cache can only skip work, never a check that has not passed.
+  const matcherSet = () => `v1:${registry.enabled.map((m) => String(m.id)).sort().join(",")}`;
+  const digestOf = (b) => crypto.createHash("sha256").update(b).digest("hex");
+  async function priorMatch(digest) {
+    if (!verdictCache) return false;
+    try {
+      const { data, error } = await db.rpc("known_content_prior_match_v1", { p_sha256: digest });
+      return !error && data === true;
+    } catch { return false; }
+  }
+  async function clearedDigests(owner, digests) {
+    if (!verdictCache || !Number.isSafeInteger(Number(owner)) || Number(owner) <= 0 || !digests.length) return new Set();
+    try {
+      const { data, error } = await db.rpc("known_content_clearances_v1", { p_owner: Number(owner), p_sha256s: [...new Set(digests)],
+        p_matchers: matcherSet(), p_max_age_seconds: CLEARANCE_MAX_AGE_SECONDS });
+      if (error || !Array.isArray(data)) return new Set();
+      return new Set(data.map((row) => (typeof row === "string" ? row : row?.known_content_clearances_v1)).filter((d) => /^[a-f0-9]{64}$/.test(String(d))));
+    } catch { return new Set(); }
+  }
+  async function recordClearances(owner, digests) {
+    if (!verdictCache || !Number.isSafeInteger(Number(owner)) || Number(owner) <= 0 || !digests.length) return;
+    try {
+      await db.rpc("record_known_content_clearances_v1", { p_owner: Number(owner), p_sha256s: [...new Set(digests)].slice(0, 200), p_matchers: matcherSet() });
+    } catch { /* a missed clearance only means the next identical upload is scanned again */ }
+  }
   let bucketCheckedAt = 0;
   let bucketReady = false;
 
@@ -148,10 +182,31 @@ export function createKnownContentStage({
     }
     if (!items.length) return { scanned: true, providers: [], parts: 0, latencyMs: 0 };
 
+    // CS-6 item 3: the same bytes already sealed as a known match are blocked at once, for any uploader (the
+    // answer is the same generic refusal), and handled again for THIS upload: evidence, suspension, case, alert.
+    if (await priorMatch(digestOf(bytes))) {
+      try {
+        await onMatch({ bytes, mime, mediaClass, uploaderUserId, context: { ...context, priorMatch: true },
+          matches: [{ provider: "rora_prior_match", matchRef: { classification: "prior_match" } }] });
+      } catch {
+        log.error({ context: "knownContent.admission" }, "Known-content match handler failed; upload stays blocked");
+      }
+      throw knownContentBlocked();
+    }
+    for (const item of items) item.sha256 = digestOf(item.bytes);
+    const cleared = await clearedDigests(uploaderUserId, items.map((item) => item.sha256));
+    const toScan = items.filter((item) => !cleared.has(item.sha256));
+    const scanPartsOf = () => items.filter((i) => i.part).map((i) => Object.freeze({ bytes: i.bytes, mime: i.mime, kind: i.part.kind, index: i.part.index }));
+    if (!toScan.length) {
+      const reused = scanPartsOf();
+      return { scanned: true, providers: registry.enabled.map((m) => m.id), parts: reused.length, latencyMs: 0, reused: items.length,
+        ...(reused.length ? { scanParts: Object.freeze(reused) } : {}) };
+    }
+
     const started = now();
     const scans = [];
-    for (let i = 0; i < items.length; i += PART_SCAN_CONCURRENCY) {
-      const batch = items.slice(i, i + PART_SCAN_CONCURRENCY);
+    for (let i = 0; i < toScan.length; i += PART_SCAN_CONCURRENCY) {
+      const batch = toScan.slice(i, i + PART_SCAN_CONCURRENCY);
       const answers = await Promise.all(batch.map((item) => scanImage(item.bytes, item.mime, item.mediaClass)));
       batch.forEach((item, k) => scans.push({ item, results: answers[k] }));
       // A match anywhere decides the upload; nothing further is sent.
@@ -179,10 +234,13 @@ export function createKnownContentStage({
         "Known-content check failed; upload held");
       throw knownContentHeld();
     }
+    // Every matcher answered no_match for every item scanned: remember it (CS-6 item 3).
+    await recordClearances(uploaderUserId, toScan.map((item) => item.sha256));
     // CS-1 chunk 2b (PS-SAFE-API-906): the cleared part images go back to the caller, which stores them as
     // transient scan inputs for pipeline L2 (scanPartStore.js). Only cleared parts are ever returned.
-    const scanParts = items.filter((i) => i.part).map((i) => Object.freeze({ bytes: i.bytes, mime: i.mime, kind: i.part.kind, index: i.part.index }));
+    const scanParts = scanPartsOf();
     return { scanned: true, providers: registry.enabled.map((m) => m.id), parts: scanParts.length, latencyMs,
+      ...(items.length > toScan.length ? { reused: items.length - toScan.length } : {}),
       ...(scanParts.length ? { scanParts: Object.freeze(scanParts) } : {}) };
   }
 

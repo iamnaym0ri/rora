@@ -10,12 +10,17 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
   - All 14 iOS fixture signals pass the real `storeAgeSignalSchema`, with the right bands.
   - **Next iMac review:** the delta from `2f5ea072`.
   - P3 note: the PrivacyInfo `OtherDataTypes` comment could also name the store age range.
-- **Current task (this handoff):** `server-fix-continue` (exec `server-mvvs2et9-t1899`): **CS-1, the Discord avatar is no longer hotlinked** (`phase3-round3.md` §6), published as server-work.
-  - **Source:** the snapshot keeps the hash only; both writers use `discordIdentity`; the card serves only an imported, hash-matched Rora image, else null.
-  - **Tests:** `discordAvatarNoHotlink` 5/5 with a negative control; the two Discord suites 19/19 together; whole vitest 245 files 3606/3606.
-  - **Bindings refreshed (3):** `connectorContract.js`, `oauthContracts.js`, `tests/authOAuthContract.mjs`.
-  - **`authOAuthContract`** is 87/88; the `region_required` copy check fails identically on base (android's copy). Re-check it on the combined R.
-  - **UNRESOLVED (coordinator):** the import itself needs 3 in-place patches (slot target check, install slot, and SENSITIVE `authorize_owned_media_v4`) with 0 live Discord connectors. My recommendation is (b2): no hotlink and no avatar now, the import after the seal.
+- **Current task (this handoff):** `server-fix-continue` (exec `server-mvvsg984-4yhxa`): **CS-6 inventory + the L1 verdict cache** (`phase3-round3.md` §7), published as server-work.
+  - **Migration 16 `known_content_verdicts`** (sha `da7e6456…`, rollback `359a2b38…`): prior match from the evidence and pending tables, same-owner 24 h clearances by matcher set.
+  - **The stage:** readiness first; a known match is blocked unasked and handled; failed cache calls mean scan.
+  - **Tests:** pgproof 8/8; vitest 7/7 with a negative control; L1/CS-1 suites 75/75 (two catch-all RPC fakes made name-aware); whole vitest 246 files 3613/3613.
+  - **Binding refreshed:** `accountDeletion.js` (manifest `known_content_clearances` CASCADE).
+  - **NEXT:**
+    - CS-6 item 4 (does forwarding reuse the same media object; does L2 rescan across owners);
+    - then CS-2 (minor-mode call rule and blocks at call join, in-call report), CS-3 (preserve reported DM threads), CS-5 (birthday at next sign-in: check what 031/902 already do);
+    - then 911 (one call-setup endpoint) and 025.
+  - **Still UNRESOLVED (coordinator):** the Discord import, (b1) or (b2) (§6.3).
+- **Previous (`server-fix-continue` exec `server-mvvs2et9-t1899`):** the Discord avatar no-hotlink (§6), #1452 `57b54df1`.
 - **Previous (`server-fix-continue` exec `server-mvvrnztx-q3bw7`): CS-1 chunk 2c** (`phase3-round3.md` §5), #1446 `1215a09e`.
   - Posts: the worker screens post-video covers.
   - Admissions: incomplete video sets fail closed.

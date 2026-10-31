@@ -24,7 +24,8 @@ function realStage() {
   const matcher = { id: "arachnid_shield", enabled: true, match: async () => ({ status: MATCH_STATUS.NO_MATCH, provider: "arachnid_shield", matchRef: null }) };
   return createKnownContentStage({
     env: ENV, log: quiet,
-    db: { storage: { getBucket: async () => ({ data: { public: false }, error: null }) }, rpc: async () => ({ data: true, error: null }) },
+    db: { storage: { getBucket: async () => ({ data: { public: false }, error: null }) },
+      rpc: async (name) => ({ data: name === "known_content_evidence_store_ready_v1" ? true : name === "known_content_clearances_v1" ? [] : false, error: null }) },
     registry: { enabled: [matcher], all: [matcher], describe: () => [] },
     handleMatch: async () => {},
     health: createKnownContentHealth({ env: ENV, send: async () => ({ sent: true }) }),
