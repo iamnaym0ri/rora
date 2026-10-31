@@ -1340,3 +1340,13 @@ The #1405 facets that were accepted on `1bc24f8a` carry by identity. New since t
 - **Combined view:** 349/349 with android `2e0c31c9`. `checkLegalRelease` on this tree alone shows the 4 inherited issues plus android's client bytes (expected). `activationAllowed=false`. None of the changed backend files is bound.
 - **Migrations unchanged** from §18.6 (no SQL this turn). The fence ships with the release-2 API. It relies on migration 04 (live since release 1) and migration 16 (release 2).
 - **MAIN UI TOUCHED: none.** No client contract changed: the fence is server-internal, and the user-facing answers are unchanged (`invalid_media_bytes` for a match, `media_upload_transient` for a hold).
+
+## 21. Android's FINAL legal-binding request (#1534): a bindings-only delta from `60d18b34`
+
+- **Task:** `server-contract-request` (exec `server-mvwa36ct-ib87e`), from android's #1534 at `268a7e428c97dca958a811849411cc64bffabbfa` (base `cfd1187b`; merged server `60d18b34`). It is a FINAL cumulative request: BOUND FILES FINAL yes, 14 files, artifact sha256 `094d4cfe…`. Coordinator-approved: fold only the request.
+- **Context:** the iMac passed `60d18b34` (#1523, the R3-A/R3-B correction). Everything there carries unchanged.
+- **Verified:** all 14 requested hashes equal the file bytes at `268a7e42`, and every path is a bound path. 13 already matched `release.json`.
+- **Refreshed (one entry):** `rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx` `76faafc4…` → `082cdc32eaad344f2ae85acde268f00338f973291b89eb50f0b7e247cdd76058`.
+- **Combined view:** 349/349 against android `268a7e42` (348/349 before). `checkLegalRelease` on this tree alone shows only the 4 inherited issues plus android's client bytes. `activationAllowed=false`.
+- **Nothing else changed:** no backend, contract, SQL or migration bytes. Migration hashes are as in §18.6.
+- **Not built (coordinator deferral, recorded in android's request):** CS6-ROOM-RETRY and CS6-HUB-RELEASE-RECEIPT (`cs6-room-recovery-request.json`) are not part of release 2. The client ships its Remove-only room fallback and keeps released Hub replacements without canonical receipts.

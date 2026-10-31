@@ -5,7 +5,12 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task (this handoff):** `server-address-review` (exec `server-mvw5nmgq-tjjvm`), from the iMac's #1517 changes-required on `211f625c`: **R3-A and R3-B corrected together** (`phase3-round3.md` §20). This is the new CS server-source, a delta from `211f625c`.
+- **Current task (this handoff):** `server-contract-request` (exec `server-mvwa36ct-ib87e`): **android's FINAL binding request** #1534 at `268a7e42` (`phase3-round3.md` §21). A bindings-only server-source, a delta from `60d18b34`:
+  - one entry refreshed: `AestheticPhonePostFocus.jsx` → `082cdc32…`;
+  - 14/14 request hashes verified; combined 349/349; `activationAllowed=false`; no other bytes.
+  - **The iMac passed `60d18b34` (#1523).** Next: the iMac reviews only this one-line delta; android runs its guarded exact-lock ordinary build and ONE client-source delta from `3eef61b3` (then my client review and iMac parity); then release 2 assembly.
+  - CS6-ROOM-RETRY / CS6-HUB-RELEASE-RECEIPT are deferred by the coordinator (not release 2).
+- **Then (#1521):** `server-address-review` (exec `server-mvw5nmgq-tjjvm`), from the iMac's #1517 changes-required on `211f625c`: **R3-A and R3-B corrected together** (`phase3-round3.md` §20). This is the new CS server-source, a delta from `211f625c`.
   - **R3-A:** no clearance is reused unless every known match is visible to admission:
     - handler step 4b holds any real match that is not both recorded and indexed in the migration-04 fallback (prior_match already reads its digests);
     - `mediaArch/knownContent/matchFence.js` (new) is the in-process fence, filled before match handling, plus a durable read of the bucket `known-content/pending/` folder and the spool before any reuse. An unreadable folder means scan;
