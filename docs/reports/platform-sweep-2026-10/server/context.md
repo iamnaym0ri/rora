@@ -10,6 +10,7 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
   - LEGAL FACTS (a)-(g) are in §17.2: (b), (c), (d), (e), (f) and (g) carry PROPOSED periods for the owner.
   - Bindings: android's cumulative request at **`fc15e432`** is folded: 13/13 verified, 7 refreshed. The combined view is 349/349; `activationAllowed=false`. Android's request says `boundFilesFinal: false`, so fold again at the client review or assembly.
   - Whole vitest 3671/3671.
+- **Handoffs this turn:** server-work #1495 at `da85f78f` (progress), then **server-source at this context-only commit on top** (the reviewable CS source; the tree equals `da85f78f` except this file).
 - **What happens next:**
   - **The iMac reviews the CS server-source** (`server-review`). On changes-required it goes to `server-address-review` (r3 counters), fixing only those findings.
   - **Android incorporates it once:** one buildable delta client-source with R3C-1/R3C-2, the CS client parts, `failed` rendering and the grooming reason, plus a cumulative binding request. Then `server-review-client` (delta from `3eef61b3`, my changes-required verdict from exec `server-mvvmngot-kxu2x`, `client-review-3eef61b3.md`: only R3C-1/R3C-2 plus the CS delta).
