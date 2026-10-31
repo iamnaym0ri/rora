@@ -1,0 +1,177 @@
+{
+  "startedAt": "2026-10-31T21:39:04.532Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "files": 16,
+    "whoami": {
+      "label": "whoami",
+      "ok": true,
+      "rows": [
+        {
+          "u": "rora_audit_ro",
+          "ro": "on"
+        }
+      ],
+      "rowCount": 1
+    },
+    "objects": {
+      "table": {
+        "expected": 22,
+        "present": 22
+      },
+      "function": {
+        "expected": 50,
+        "present": 50
+      },
+      "trigger": {
+        "expected": 10,
+        "present": 10
+      },
+      "index": {
+        "expected": 25,
+        "present": 25
+      },
+      "role": {
+        "expected": 1,
+        "present": 1
+      },
+      "schema": {
+        "expected": 1,
+        "present": 1
+      }
+    },
+    "missing": [],
+    "spot": {
+      "label": "spot",
+      "ok": true,
+      "rows": [
+        {
+          "t": "held_texts",
+          "rls": true,
+          "sr_select": true,
+          "sr_insert": true,
+          "sr_update": true,
+          "sr_delete": true,
+          "anon_any": false,
+          "auth_any": false,
+          "policies": 0
+        },
+        {
+          "t": "parent_links",
+          "rls": true,
+          "sr_select": true,
+          "sr_insert": false,
+          "sr_update": false,
+          "sr_delete": false,
+          "anon_any": false,
+          "auth_any": false,
+          "policies": 0
+        },
+        {
+          "t": "takedown_removal_hashes",
+          "rls": true,
+          "sr_select": true,
+          "sr_insert": false,
+          "sr_update": false,
+          "sr_delete": false,
+          "anon_any": false,
+          "auth_any": false,
+          "policies": 0
+        },
+        {
+          "t": "takedown_removal_runs",
+          "rls": true,
+          "sr_select": true,
+          "sr_insert": false,
+          "sr_update": false,
+          "sr_delete": false,
+          "anon_any": false,
+          "auth_any": false,
+          "policies": 0
+        },
+        {
+          "t": "takedown_removal_work",
+          "rls": true,
+          "sr_select": true,
+          "sr_insert": false,
+          "sr_update": false,
+          "sr_delete": false,
+          "anon_any": false,
+          "auth_any": false,
+          "policies": 0
+        },
+        {
+          "t": "takedown_requests",
+          "rls": true,
+          "sr_select": true,
+          "sr_insert": true,
+          "sr_update": true,
+          "sr_delete": false,
+          "anon_any": false,
+          "auth_any": false,
+          "policies": 0
+        }
+      ],
+      "rowCount": 6
+    },
+    "auditRole": {
+      "label": "audit-role",
+      "ok": true,
+      "rows": [
+        {
+          "rolname": "rora_audit_ro",
+          "rolcanlogin": true,
+          "rolinherit": false,
+          "rolsuper": false,
+          "rolcreaterole": false,
+          "rolcreatedb": false,
+          "rolbypassrls": false,
+          "rolreplication": false,
+          "rolconnlimit": 3,
+          "ro_default": 1
+        }
+      ],
+      "rowCount": 1
+    },
+    "v4md5": {
+      "label": "v4-md5",
+      "ok": true,
+      "rows": [
+        {
+          "raw": "1592aaed67aacbe012d5030725b3fbe1",
+          "lf": "1592aaed67aacbe012d5030725b3fbe1",
+          "n": 1
+        }
+      ],
+      "rowCount": 1
+    },
+    "groomingCheck": {
+      "label": "reason-check",
+      "ok": true,
+      "rows": [
+        {
+          "n": 1
+        }
+      ],
+      "rowCount": 1
+    },
+    "failedState": {
+      "label": "failed-state",
+      "ok": true,
+      "rows": [
+        {
+          "n": 1
+        }
+      ],
+      "rowCount": 1
+    },
+    "auditRowRead": {
+      "label": "audit-row-read-refused",
+      "ok": false,
+      "code": "42501",
+      "message": "permission denied for table held_texts"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+PLATFORM-SWEEP release 2 deploy verification: passive probes (server-verify-deploy exec server-mvwx5fyt-m2337, 2026-10-31T21:41Z)
+All requests are normal GETs; no credential, no write.
+
+refs (git ls-remote): main b4642c052118e47f296f9373b494e0deb673d1ae (unchanged); prod-pin 85b10e22ccc7936024b58d116487b95e304f324a (= R, moved by the owner);
+  server/platform-sweep-r 9cf3b14516f13ad72df526d7836880788504c683 (R + the receipt, docs only)
+/health (Cloudflare): 200 status ok, deployedSha 85b10e22ccc7936024b58d116487b95e304f324a, 18/18 workers ok, knownContent ready (arachnid_shield enabled; photodna not_configured), checks supabase/sessionStore/redis healthy -> health.json
+Railway (railway deployment list, read-only): API SUCCESS only 63caf485 (R, prod-pin); bdcb62f2 SKIPPED "No changes to watched files" (the prod-pin move to R);
+  rollback target e192f47f REMOVED with imageDigest (662e3cf2). Worker: the only active one is 853c5a44 SLEEPING (R); rollback target 2cce0a2c REMOVED with imageDigest (b4642c05) -> railway-deployments.json
+Vercel (vercel inspect, read-only): rorasocial.com, app.rorasocial.com, www.rorasocial.com -> dpl_BbpJ62dpwnFtaestwzM3c5QRCToQ production Ready; rollback dpl_ALwXMC7jLxMR7LFhEepoQyzqSZpM exists (production, Ready)
+/privacy (curl, no JavaScript; prerendered): all 3 hosts 200, 12237 bytes; "Safety checks on images and videos" x1 and "Further changes before 2 December 2026" x1 on each
+GET /rora/main/legal/catalog: 200; current terms:2026-03-12:0fd2e027afe65b6a / privacy:2026-09-05:067c5d437baa43d7 (unchanged, nothing activated);
+  upcoming terms:2026-10-31.r9:55c1b023719c72cc / privacy:2026-10-31.r9:9540fa379d3d13ba, path /legal/upcoming, noticeIntervalDays 31, publishedAt 2026-10-31T15:47:40+00:00,
+  notifiedAt 2026-10-31T15:49:18+00:00, effectiveDate 2026-12-02; interimNotices safety-checks-interim, release-2-interim
+G-0 (curl --resolve api.rorasocial.com:443:69.46.46.38 = the Railway edge directly, vs normal resolution through Cloudflare):
+  /health direct 200 (server railway-hikari), Cloudflare 200 (server cloudflare)
+  /rora/main/legal/catalog direct 403 {"ok":false,"code":"origin_not_allowed"}, Cloudflare 200
+  /rora/main/app/version-policy?platform=ios direct 403 origin_not_allowed, Cloudflare 200
+  /rora/main/auth/signup/mode direct 403 origin_not_allowed, Cloudflare 200
+version policy: ios and android {"ok":true,"minimumVersion":null,"storeUrl":null,"updateRequired":false}
+signup mode (from rora-Server through Cloudflare): {"mode":"public","available":true}
+API deployment logs (railway logs 63caf485 -d -n 2000, container start to read): 1695 lines, 0 [ERROR], 0 [WARN]. essential.account_deletion: due 2, skipped 2,
+  failed 0 per run; the 2 unsuccessful runs are copy_review_required ("Cleanup incomplete; content remains hidden and the claim will retry"):
+  requests 3 and 4 wait for the owner's root copy review (008; receipt §10)

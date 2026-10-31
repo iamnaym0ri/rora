@@ -1,0 +1,121 @@
+{
+  "readAt": "2026-10-31T21:41:02.617Z",
+  "status": "ok",
+  "deployedSha": "85b10e22ccc7936024b58d116487b95e304f324a",
+  "version": "85b10e22ccc7",
+  "checks": {
+    "supabase": "healthy",
+    "sessionStore": "healthy",
+    "redis": "healthy"
+  },
+  "workers": {
+    "essential.legal_expired_records": {
+      "status": "ok",
+      "totalRuns": 28,
+      "successRuns": 28
+    },
+    "essential.signup_eligibility": {
+      "status": "ok",
+      "totalRuns": 28,
+      "successRuns": 28
+    },
+    "essential.reviewed_admin_records": {
+      "status": "ok",
+      "totalRuns": 28,
+      "successRuns": 28
+    },
+    "essential.closed_rights_records": {
+      "status": "ok",
+      "totalRuns": 28,
+      "successRuns": 28
+    },
+    "essential.audience_snapshots": {
+      "status": "ok",
+      "totalRuns": 28,
+      "successRuns": 28
+    },
+    "essential.safety_media_holds": {
+      "status": "ok",
+      "totalRuns": 28,
+      "successRuns": 28
+    },
+    "essential.account_deletion": {
+      "status": "ok",
+      "totalRuns": 28,
+      "successRuns": 26
+    },
+    "essential.blocked_calls": {
+      "status": "ok",
+      "totalRuns": 28,
+      "successRuns": 28
+    },
+    "essential.learning_cleanup": {
+      "status": "ok",
+      "totalRuns": 28,
+      "successRuns": 28
+    },
+    "essential.action_receipts": {
+      "status": "ok",
+      "totalRuns": 28,
+      "successRuns": 28
+    },
+    "essential.push_retention": {
+      "status": "ok",
+      "totalRuns": 28,
+      "successRuns": 28
+    },
+    "essential.moderation_media": {
+      "status": "ok",
+      "totalRuns": 28,
+      "successRuns": 28
+    },
+    "essential.takedown_alerts": {
+      "status": "ok",
+      "totalRuns": 28,
+      "successRuns": 28
+    },
+    "essential.held_texts": {
+      "status": "ok",
+      "totalRuns": 28,
+      "successRuns": 28
+    },
+    "essential.parent_links": {
+      "status": "ok",
+      "totalRuns": 28,
+      "successRuns": 28
+    },
+    "essential.known_content_recovery": {
+      "status": "ok",
+      "totalRuns": 28,
+      "successRuns": 28
+    },
+    "poller": {
+      "status": "ok",
+      "totalRuns": 109,
+      "successRuns": 109
+    },
+    "drift": {
+      "status": "ok",
+      "totalRuns": 3,
+      "successRuns": 3
+    }
+  },
+  "knownContent": {
+    "state": "ready",
+    "matchers": [
+      {
+        "provider": "arachnid_shield",
+        "enabled": true
+      },
+      {
+        "provider": "photodna",
+        "enabled": false,
+        "slot": "not_configured"
+      }
+    ],
+    "holds": {
+      "not_ready": 0,
+      "matcher_error": 0
+    }
+  }
+}

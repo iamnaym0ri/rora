@@ -5,7 +5,24 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task (this handoff):** `server-assemble` (exec `server-mvws1y3e-oesuf`): **RELEASE 2 REVISION 2 ASSEMBLED.** R = **`85b10e22ccc7936024b58d116487b95e304f324a`** on `server/platform-sweep-r` (pushed, remote-verified; a fast-forward from rev 1 `68c9945a`, which was never deployed: CI red #1551).
+- **Current task (this handoff):** `server-verify-deploy` (exec `server-mvwx5fyt-m2337`): **RELEASE 2 DEPLOY-VERIFIED** (read-only), bound to R `85b10e22`. Report: `release-2-deploy-verification.md`; evidence: `evidence/release-2-verify/`.
+  - **Receipt:** `9cf3b145` on `server/platform-sweep-r` (`evidence/release-2-application.md`).
+  - **Live state:**
+    - `/health` ok on R, 18/18 workers, knownContent ready;
+    - API: the only SUCCESS is `63caf485` (`prod-pin` moved to R by the owner, giving SKIPPED `bdcb62f2`);
+    - worker: `853c5a44`;
+    - web: `dpl_BbpJ62` on all 3 hosts.
+  - **Catalog** (audit role, READ ONLY): every object of migrations 05-20 is present (22 tables, 50 functions, 10 triggers, 25 indexes, role, schema); the spot checks match the GRANT lines; the v4 md5 is `1592aaed`.
+  - **D-066:** the new workers ran 28/28 each.
+  - **Legal:** upcoming = the v2 pair, effective 2026-12-02; current unchanged.
+  - **Web and API:** `/privacy` shows both interim notices; G-0 direct gives 403, through Cloudflare 200; `minimumVersion` null.
+  - **Rollback targets:** API `e192f47f`, worker `2cce0a2c`, web `dpl_ALwXMC7j`.
+  - **Known and recorded:** the `account_deletion` copy-review wait (008, root review); F1/F2/F3 go to release 2.1.
+  - **Next:**
+    - both phones install R (`phones-available`), then `server-verify-release`, which closes the IDs by live evidence;
+    - then the coordinator starts release 2.1 (F1+F2, the off-site backup and the backup wording).
+  - **The audit role is now the sweep's DB read identity:** `~/.config/rora-sweep/audit-db.env`; always set `RORA_SWEEP_REQUIRE_AUDIT_ROLE=1`.
+- **Previous task:** `server-assemble` (exec `server-mvws1y3e-oesuf`): **RELEASE 2 REVISION 2 ASSEMBLED.** R = **`85b10e22ccc7936024b58d116487b95e304f324a`** on `server/platform-sweep-r` (pushed, remote-verified; a fast-forward from rev 1 `68c9945a`, which was never deployed: CI red #1551).
   - **Product commit `154619f0`:**
     - `15143e9d` merges client `cfb9e32d` (it carries server `8736a8b3`), clean;
     - `154619f0` adds the catalog `interimNotices.release-2-interim` (coord `b3524ff2` `interim-privacy-note-2.md`, 8 paragraphs exact, sha256 `a555c602…`).
