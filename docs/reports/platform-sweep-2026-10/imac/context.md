@@ -2,6 +2,43 @@
 
 ## 1. RESUME HERE
 
+**Phase 3 r3, imac-parity-client, execution `imac-mvwahnry-6xq9g`.**
+**BLOCKED: owner phone unlock; no client-parity verdict.** Exact client
+`cc2bb412aac9d47ced8d639497f15286aff5d0a2` (#1540), native
+`2f5ea072a27f21cf2c1786af13b683bcd01112d2`; review delta from
+`3eef61b3212a2a24bbebf739abd1d13b20a643ce`. Causation
+`1fdc756b-2841-4cff-a425-2caa4140cc54`. Last completed handoff #1539 was
+server-review pass7bff04a5 with docs95dff4e58c5486f766022736064a7c5fd6270a15.
+This checkpoint's handoff sequence is assigned after this documentation commit.
+On retry check the handoff/current device state; do not repeat the binding review.
+Read `client-parity-cc2bb412.md` and its evidence directory first.
+
+Fresh device check31Oct11:01:08Z: passcodeRequired=true, unlockedSinceBoot=true.
+No fresh account28/session/drafts/failed/pending/build preservation available.
+No app build/install/tap/flow occurred. check_go(ios-build)=GO, but build not
+started; ios-install not requested. WDA start remained unavailable; waiting
+start command terminated, then iphone stop completed. Final runner/WDA/both
+forwards absent. No Apple consent tapped, no settings or social action.
+Skills:rora-iphone. MAIN UI TOUCHED:none. No new physical finding closure.
+
+DONE C: fetched exact client;5/5 validated artifact hashes; prepared isolated
+source at `.b6-builds/platform-sweep-client-parity-cc2bb412/source` with exact
+42nativefiles from2f5ea072. Legal activationfalse;frontenddeployguardfalse.
+No dependencies/build artifacts yet. Python3.9 extractall filter incompatibility
+was resolved using git archive/system tar; not a blocker. Five inherited
+untracked entries retained. Prior3eef61b3/2f5ea072 and server#1539 carry.
+
+OWNER ACTION: unlock iPhone, open Rora Main Feed and leave idle; complete any
+on-device UI Automation passcode prompt (never send the passcode; never tap
+Apple age/sign-in consent). Then `relay admin retry imac imac-mvwahnry-6xq9g`.
+Retry must freshly verify preservation/safe stopping point and check_go before
+build/install. ONE in-place install; only delta review:906refusals,912sender
+states/recovery/no scan labels/room Remove-only,719keyboard+large-text Close,
+R3C-1/R3C-2, touched Back/safe areas/VoiceOver. Fixture/benign only. No broader
+audit, real call/minor/safety report,717cleanup or consent action authorized.
+
+### Last completed server review — carried unchanged
+
 **Phase 3 r3, imac-review-server, execution `imac-mvwa51es-vig0x`.**
 Current verdict: **REVIEW-PASS** on exact server-source
 `7bff04a5208d3b596a9767588555051c91cccf03` (`server/platform-sweep`, input #1536,
@@ -188,14 +225,11 @@ Neverrepeat upload/delete. PS-3.12/PS-U.04verified. Release2/seal/owneracceptanc
 
 ## 2. Next step
 
-No remaining correction from this binding review. Last server pass is now
-7bff04a5, carrying #1523/60d18b34. Android's final request is 268a7e42,
-boundFilesFinal=true, all 14 requested and 349 combined bindings now match.
-Await its built client-source for parity; do not treat source fixtures or this
-binding review as client acceptance. Android incorporates only the binding
-correction, then guarded exact-lock ordinary build and complete client-source
-delta from 3eef61b3. Server contract review and iPhone parity follow; granted
-migration/live checks remain. Do not reincorporate the whole earlier server chain.
+Current next step is the owner phone prerequisite above, then retry exact
+cc2bb412+2f5ea072. No client-parity verdict exists yet. Do not install from an
+old preservation receipt. Build remains to be done; source snapshot is ready.
+Server pass7bff04a5/#1539 carries; Android's final binding request is fulfilled.
+Client-contract review is a separate server task. Do not redo the binding fold.
 
 Native source#1438 passed server#1442. No standalone native change required now.
 911current-runtimepresence complete;704/719carry;717open because reviewed receipt

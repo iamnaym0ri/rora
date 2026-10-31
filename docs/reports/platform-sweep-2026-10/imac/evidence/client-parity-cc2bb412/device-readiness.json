@@ -1,0 +1,27 @@
+{
+  "execution": "imac-mvwahnry-6xq9g",
+  "clientSource": "cc2bb412aac9d47ced8d639497f15286aff5d0a2",
+  "nativeSource": "2f5ea072a27f21cf2c1786af13b683bcd01112d2",
+  "command": "xcrun devicectl --timeout 10 device info lockState --device <paired device>",
+  "device": "iPhone 11 ending 402E",
+  "observedAt": "2026-10-31T11:01:08Z",
+  "passcodeRequired": true,
+  "unlockedSinceBoot": true,
+  "freshAccountPreservation": false,
+  "checkGoIosBuild": true,
+  "checkGoIosInstallRequested": false,
+  "appBuildAttempted": false,
+  "appInstallAttempted": false,
+  "phoneFlowAttempted": false,
+  "nativeAutomationAvailable": false,
+  "wdaStartAttempted": true,
+  "waitingStartCommandStopped": true,
+  "cleanup": {
+    "wda": null,
+    "runnerPid": null,
+    "forward8100": null,
+    "forward9100": null
+  },
+  "noAppleConsentTapped": true,
+  "proof": "device readiness only; historical account/session/draft receipts are not a fresh preservation read"
+}

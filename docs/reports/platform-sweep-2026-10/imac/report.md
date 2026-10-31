@@ -591,3 +591,20 @@ No phone/build/production action. Skills none; Main UI none; ledger delta zero.
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-7bff04a5.md
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-7bff04a5/
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md
+
+
+## Phase 3 revision 3 — client cc2bb412 parity readiness
+
+Blocked on the owner unlocking the iPhone; no client-parity verdict. Exact
+cc2bb412 client plus reviewed2f5ea072 native prepared;5/5 input hashes match,
+42 native files exact. Fresh devicectl read31Oct11:01:08Z reports
+passcodeRequired=true; no fresh account/draft/pending/install preservation.
+check_go(ios-build) allowed, but no app build or install occurred. WDA startup
+unavailable; this turn's runner/forwards stopped. No tap or Apple consent.
+Owner unlocks/safe Feed/UI Automation prompt, then retries
+`relay admin retry imac imac-mvwahnry-6xq9g`. Skill rora-iphone; Main UI none;
+ledger delta zero. Prior source/native/server passes carry; no physical closure.
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/client-parity-cc2bb412.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-cc2bb412/
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md
