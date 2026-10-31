@@ -1,0 +1,88 @@
+{
+  "proof": "source and isolated actual-component Chromium fixtures; not installed or live",
+  "base": "2957cbd4e74f0d8712af6c71493658acb3aab0dc",
+  "serverAlreadyIncorporated": "42359007926f07ca86b299a140215aa0233d053f",
+  "newServerMerge": false,
+  "inputArtifactHashes": {
+    "r3-cs-incorporation.md": "e388608a95e7f58489d1c173fc15fe9b478decd0ae73038041879cb345386381",
+    "evidence/cs-incorporation/verification.json": "22eb9f2900aa4fcaff166233d25e625ec37651b7061181916884cb909f449787",
+    "cs-incorporation-followups.json": "4da7099b7628f8868449264adfd743f0d43a44545605a4e5c0fbb36645357bf1",
+    "legal-binding-request.json": "134cf3f040d3880133850a6ca9642eac1fa1dae322dc242e926c534c7e835d16"
+  },
+  "contractVersion": "cs6-send-2026-10-31.3",
+  "contractSha256": "f410cdff38199e97111e440674218b0d1306158e12cf8f3f603b312de998609c",
+  "browser": {
+    "assertions": 167,
+    "widths": [
+      412,
+      1280
+    ],
+    "flows": [
+      "phone DM",
+      "phone room",
+      "legacy desktop DM",
+      "legacy desktop room"
+    ],
+    "runtimeErrors": 0,
+    "externalRequests": 0,
+    "realApiRequests": 0
+  },
+  "textHoldRegression": {
+    "checks": 84,
+    "external": 0,
+    "realApi": 0,
+    "errors": []
+  },
+  "node": {
+    "passed": 21,
+    "failed": 0
+  },
+  "lint": {
+    "files": 4,
+    "errors": 0,
+    "warnings": 0
+  },
+  "screenshotsInspected": [
+    "phone-dm.png",
+    "desktop-room.png"
+  ],
+  "legalBindings": {
+    "matching": 349,
+    "total": 349,
+    "cumulativeRequestMatching": 13,
+    "boundFilesChanged": 0
+  },
+  "activationAllowed": false,
+  "deployGuards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "ordinaryBuild": "Not repeated: CS-INC-FREEZE unresolved; prior 9812/9813 prebuild receipt retained at evidence/cs-incorporation.",
+  "fixtureCleanup": "Own sweepcs6verse browser closed and Vite34996 stopped; child40512 exited and no listener on4231 remains.",
+  "phoneActions": 0,
+  "socialLedgerDelta": 0,
+  "mainUiTouched": "none",
+  "unresolved": [
+    "Terminal failed rendering/recovery in Verse, Look Into and Hub; server R4 must distinguish separate text hold.",
+    "Native Switchboard, post author and CP sender scan-state inventory.",
+    "CS-INC-FREEZE and CS-GROOMING-VERSE-LOCAL; combined source reviews and physical parity."
+  ],
+  "sourceHashes": {
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneMessages.jsx": "9f283a06eeb52c773ed0e8e3144579385365962af745cf74272261389823ed6a",
+    "rora-frontend/src/blocks/features/chatBlock.jsx": "edc0705066a1ead50dc906de0df3802eb53f08bb1bad9edec974637c4742894d",
+    "rora-frontend/tests/fixtures/platform-sweep-held-verse.jsx": "da2b6b2056a185814b21163b0ba20ebbdbba4019b688e37787518f933c0cd378",
+    "rora-frontend/tests/fixtures/platform-sweep-cs6-verse.browser.mjs": "5e9672f57fc8c54e110d2dee30eb3c328060c61eef72242853f9c36e80bb79c7"
+  },
+  "evidenceHashes": {
+    "browser.json": "59a6cc666cbfdc2a48881b13ad424a252736351968d14253b5cc6a8d08671c08",
+    "desktop-dm.png": "7edaf0791c76d6436f071b3274515a5c10d81f1d5876ef2dce984ab4bec43a93",
+    "desktop-room.png": "7d7d9b2229d1ac54f9d93240a5afec44b4b28c5a2cf601c6fb576245aa34ef80",
+    "lint.log": "0baaeb09502497e22f2c2dc63b47e81d7444a806eb2d2237f8dba21da8f4298b",
+    "node.log": "bb5843a46507e900611179fd40a83799fa7d6c83aa29bae939104f6f7a5a57d8",
+    "phone-dm.png": "d51cbd692c682786f7131d98cb5ac05f60774171783a271f5da21cedd6a6eb2e",
+    "phone-room.png": "17555ddf63205c61ccf7e73947d086bd36ea1e7b8592e38771073f27f8aa5da7",
+    "text-hold-regression.json": "3604b589d4a86558c2ec77eae6b23c472af8f8d32de1caad7d75e50d3a356e41",
+    "verify.py": "f06b71003a887d855f227ce2bac8d2250d59d578167b5de7f252e5b9cc9ba368"
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "base": "9f3ce6647dacc8683f00f069907952c1a590db92",
+  "base": "2957cbd4e74f0d8712af6c71493658acb3aab0dc",
   "mergedServer": "42359007926f07ca86b299a140215aa0233d053f",
   "activationAllowed": false,
   "files": {
@@ -57,10 +57,10 @@
     }
   },
   "instruction": "CS server-source incorporated once; all thirteen cumulative requested hashes folded. No refresh requested. Preserve activationAllowed=false.",
-  "candidate": "Client-work: CS incorporation plus shared Main/Verse grooming report reason. Remaining CS6 consumers, legacy Verse report contract and server freeze baseline prevent final candidate.",
+  "candidate": "Client-work: Verse phone and legacy desktop DM/room committed-media display. Remaining CS6 consumers, terminal-failure recovery, legacy Verse report contract and server corrections prevent final candidate.",
   "reviewBase": "b5c927f4e56ee2451500688119f70fa7439c4abb",
   "boundFilesFinal": false,
-  "status": "349/349 bindings match; 13/13 current=required. No bound file changed this turn. Ordinary build stopped at server-owned CP freeze baseline, not bindings.",
+  "status": "349/349 bindings match; 13/13 current=required. No bound file changed this turn. Ordinary build not repeated pending CS-INC-FREEZE correction.",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",

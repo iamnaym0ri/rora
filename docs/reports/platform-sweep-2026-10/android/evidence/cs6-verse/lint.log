@@ -1,0 +1,2 @@
+npx --no-install eslint src/blocks/features/chatBlock.jsx src/verses/aestheticPhone/AestheticPhoneMessages.jsx tests/fixtures/platform-sweep-held-verse.jsx tests/fixtures/platform-sweep-cs6-verse.browser.mjs
+Exit 0; no warnings or errors.

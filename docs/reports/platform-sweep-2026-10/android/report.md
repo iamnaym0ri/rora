@@ -471,3 +471,10 @@ Basefc15e432/#1491; containing commit is client-work. Look Into DM/channel norma
 ## Phase3 r3 CS incorporation and grooming checkpoint
 
 Own base9f3ce664/#1498; exact server42359007/#1496 incorporated once in774b3ebc. All6 input hashes verified;349/349 legal bindings match;13/13 cumulative folded;activationAllowed=false. Shared Main/Verse child_grooming reason source/fixture fixed-unverified:325browser assertions,8Node,4-filelint;0runtime/external/realAPI. MAIN UI TOUCHED:approved grooming reason. No phone/social/deploy/env/migration;skillsplaywright. Ordinary exact-lockfile build fails server-owned freeze9812/9813 on approvedCS1 unusableFileError helper;noVite/artifact/bypass. Client-work only; remainingCS6 consumers plus precise freeze baseline and legacyVerse-local reporting contract followups precede client-source. BOUND FILES FINAL:no;no intermediate binding request. See r3-cs-incorporation.md,evidence/cs-incorporation/verification.json,cs-incorporation-followups.json andcontext.md.
+
+
+## Phase 3 r3: Verse committed-media display
+
+Client-work from 2957cbd4, detailed report r3-cs6-verse.md. PS-SAFE-API-912 Verse phone/legacy desktop DM-room normal/held/removal subset fixed-unverified; PS-3.26 remains in progress. 167 actual-component browser assertions, 84 held-text regression checks, 21 Node tests, four-file ESLint pass. No real API, phone or social actions. MAIN UI TOUCHED:none. 349/349 bindings match; no bound edit. Native Switchboard/post/CP consumers, terminal failed recovery pending server R4, CS-INC-FREEZE and restricted local Verse grooming mappings remain open. Ordinary build not repeated; no candidate or live claim.
+
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-cs6-verse.md

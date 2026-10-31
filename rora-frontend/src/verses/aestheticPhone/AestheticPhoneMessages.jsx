@@ -57,6 +57,9 @@ import {
 } from "lucide-react";
 import axios from "../../axios.jsx";
 import MessageRow from "../../components/threadActions/MessageRow.jsx";
+import ProtectedImage from '../../components/media/ProtectedImage.jsx';
+import InfoLink from '../../pages/legal/InfoLink.jsx';
+import { senderMediaView, MEDIA_REMOVED_MESSAGE } from '../../main/messages/lib/admissionState.js';
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import AestheticBottomSheet from "./AestheticBottomSheet.jsx";
 import useHeldText from "../../platform/useHeldText.js";
@@ -325,6 +328,7 @@ function normalizeMessage(row) {
     content: m.content || "",
     createdAt: m.createdAt || m.created_at || null,
     editedAt: m.editedAt || m.edited_at || null,
+    _moderation: m._moderation || null,
     attachments,
     replyToId: replyToId != null ? String(replyToId) : null,
   };
@@ -1264,6 +1268,18 @@ export function AestheticPhoneChatDetail({
   }, [messages]);
 
   const selfSubAccId = runtime?.subaccountId != null ? String(runtime.subaccountId) : null;
+  const replyOriginal = replyTarget?.id ? messagesById.get(String(replyTarget.id)) : null;
+  const replyRemoved = replyOriginal && String(replyOriginal.senderSubAccId) === selfSubAccId
+    && senderMediaView(replyOriginal).removed;
+
+  useEffect(() => {
+    if (!lightbox?.messageId) return;
+    const original = messagesById.get(String(lightbox.messageId));
+    if (!original || String(original.senderSubAccId) !== selfSubAccId) return;
+    const view = senderMediaView(original);
+    if (view.removed) setLightbox(null);
+    else if (view.loadingOnError !== lightbox.loadingOnError) setLightbox(previous => ({ ...previous, loadingOnError: view.loadingOnError }));
+  }, [lightbox, messagesById, selfSubAccId]);
 
   const scrollToBottom = useCallback((behavior = "smooth") => {
     const el = listRef.current;
@@ -1327,6 +1343,7 @@ export function AestheticPhoneChatDetail({
       message.senderSubAccId != null &&
       selfSubAccId != null &&
       String(message.senderSubAccId) === selfSubAccId;
+    if (isSelf && senderMediaView(message).removed) return;
     setReplyTarget({
       id: String(message.id),
       name: isSelf ? "You" : (message.displayName || message.username || "Message"),
@@ -1340,7 +1357,7 @@ export function AestheticPhoneChatDetail({
     setLightbox(null);
   }, []);
 
-  const openLightbox = useCallback((event, attachment) => {
+  const openLightbox = useCallback((event, attachment, message, mediaView) => {
     if (!attachment?.url) return;
     lightboxRestoreFocusRef.current = event?.currentTarget || document.activeElement;
     // The image viewer is the topmost local layer. A previously open chat
@@ -1349,6 +1366,8 @@ export function AestheticPhoneChatDetail({
     setLightbox({
       url: attachment.url,
       alt: attachment.name || "attachment",
+      messageId: message.id,
+      loadingOnError: mediaView.loadingOnError,
     });
   }, []);
 
@@ -1801,6 +1820,7 @@ export function AestheticPhoneChatDetail({
             <div className="av-phone-chat-day__label">{group.label}</div>
             {group.items.map((m) => {
               const isSelf = m.senderSubAccId && runtime?.subaccountId && String(m.senderSubAccId) === String(runtime.subaccountId);
+              const mediaView = isSelf ? senderMediaView(m) : { removed: false, loadingOnError: false };
               const replyParent = m.replyToId ? messagesById.get(String(m.replyToId)) : null;
               const replyParentIsSelf =
                 replyParent?.senderSubAccId != null &&
@@ -1811,7 +1831,8 @@ export function AestheticPhoneChatDetail({
                     ? (replyParentIsSelf ? "You" : (replyParent.displayName || replyParent.username || "Message"))
                     : "Message")
                 : null;
-              const replySnippet = replyParent ? replySnippetFromMessage(replyParent) : "Original message";
+              const replySnippet = replyParentIsSelf && senderMediaView(replyParent).removed
+                ? MEDIA_REMOVED_MESSAGE : replyParent ? replySnippetFromMessage(replyParent) : "Original message";
               return (
                 <MessageRow
                   as="article"
@@ -1830,11 +1851,12 @@ export function AestheticPhoneChatDetail({
                   // press opens the menu (both on by default), with the
                   // ellipsis as the discoverable fallback.
                   size="compact"
-                  canReply={!m.pending}
-                  canEdit={Boolean(isSelf && !m.pending && m.content && m.content !== "[attachment]" && !m.attachments?.length && String(editingMessageId || "") !== String(m.id))}
-                  canDelete={Boolean(isSelf && !m.pending)}
-                  messageText={m.content === "[attachment]" ? "" : m.content}
-                  attachments={m.attachments || []}
+                  showActions={!mediaView.removed}
+                  canReply={!m.pending && !mediaView.removed}
+                  canEdit={Boolean(isSelf && !mediaView.removed && !m.pending && m.content && m.content !== "[attachment]" && !m.attachments?.length && String(editingMessageId || "") !== String(m.id))}
+                  canDelete={Boolean(isSelf && !mediaView.removed && !m.pending)}
+                  messageText={mediaView.removed || m.content === "[attachment]" ? "" : m.content}
+                  attachments={mediaView.removed ? [] : m.attachments || []}
                   confirmingDelete={String(deleteMessageId || "") === String(m.id)}
                   busy={String(messageMutationId || "") === String(m.id)}
                   deleteLabel="Delete message"
@@ -1881,6 +1903,9 @@ export function AestheticPhoneChatDetail({
                       <span className="av-phone-chat-msg__name">{m.displayName}</span>
                       <span className="av-phone-chat-msg__time">{formatTimeLabel(m.createdAt)}</span>
                     </div>
+                    {mediaView.removed ? <p className="av-phone-chat-msg__text" role="status">
+                      {MEDIA_REMOVED_MESSAGE}{mediaView.guidelines ? <> <InfoLink to="/community-guidelines">Community guidelines</InfoLink></> : null}
+                    </p> : <>
                     {m.replyToId ? (
                       <button
                         type="button"
@@ -1910,10 +1935,10 @@ export function AestheticPhoneChatDetail({
                               type="button"
                               className="av-phone-chat-msg__attach is-image"
                               data-role="phone-chat-image"
-                              onClick={(event) => openLightbox(event, a)}
+                              onClick={(event) => openLightbox(event, a, m, mediaView)}
                               aria-label="Open image full screen"
                             >
-                              <img src={a.url} alt={a.name || "attachment"} loading="lazy" />
+                              <ProtectedImage key={`${a.url}:${mediaView.loadingOnError}`} src={a.url} loadingOnError={mediaView.loadingOnError} alt={a.name || "attachment"} loading="lazy" />
                             </button>
                           ) : (
                             <a
@@ -1964,6 +1989,7 @@ export function AestheticPhoneChatDetail({
                       || String(deleteMessageId || "") === String(m.id)
                       || String(messageMutationId || "") === String(m.id)
                     ) ? <p className="av-phone-chat-msg__mutationError" role="alert">{messageMutationError}</p> : null}
+                    </>}
                   </div>
                 </MessageRow>
               );
@@ -2026,7 +2052,7 @@ export function AestheticPhoneChatDetail({
           <span className="av-phone-chat-detail__replyBarAccent" aria-hidden="true" />
           <div className="av-phone-chat-detail__replyBarCopy">
             <b>Replying to {replyTarget.name}</b>
-            <em>{replyTarget.snippet}</em>
+            <em>{replyRemoved ? MEDIA_REMOVED_MESSAGE : replyTarget.snippet}</em>
           </div>
           <button
             type="button"
@@ -2254,8 +2280,10 @@ export function AestheticPhoneChatDetail({
           >
             <ArrowLeft size={22} />
           </button>
-          <img
+          <ProtectedImage
+            key={`${lightbox.url}:${lightbox.loadingOnError}`}
             src={lightbox.url}
+            loadingOnError={lightbox.loadingOnError}
             alt={lightbox.alt || ""}
             onClick={(event) => event.stopPropagation()}
           />

@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeft, EllipsisVertical, LogOut, Trash2, UserMinus, UserPlus } from "lucide-react";
 import MessageRow from "../../components/threadActions/MessageRow.jsx";
+import ProtectedImage from '../../components/media/ProtectedImage.jsx';
+import { senderMediaView, MEDIA_REMOVED_MESSAGE } from '../../main/messages/lib/admissionState.js';
 import axios from "../../axios.jsx";
 import { nativeSessionBoundary } from "../../platform/sessionBoundary.js";
 import { verseHeldScope, verseHeldReceipt, verseHeldItems } from "../../platform/verseHeldMessages.js";
@@ -401,6 +403,7 @@ export default function ChatBlock({
       content: row.content || "",
       createdAt: row.createdAt || row.created_at || null,
       editedAt: row.editedAt || row.edited_at || null,
+      _moderation: row._moderation || null,
       replyToId: row.replyToId || row.reply_to_message_id || null,
       replyToSnippet: row.replyToSnippet || null,
       replyToName: row.replyToName || null,
@@ -503,13 +506,19 @@ export default function ChatBlock({
     });
   }, [emitIntent, verseType]);
 
+  const messagesById = useMemo(() => new Map(messages.map(message => [String(message.id), message])), [messages]);
+  const replyOriginal = replyTo?.id ? messagesById.get(String(replyTo.id)) : null;
+  const replyRemoved = replyOriginal && String(replyOriginal.senderSubAccId) === String(selfSubAccId)
+    && senderMediaView(replyOriginal).removed;
+
   const startReply = useCallback((message) => {
     if (!message?.id) return;
+    if (String(message.senderSubAccId) === String(selfSubAccId) && senderMediaView(message).removed) return;
     // Persist only the reply draft, never a message/media snapshot or signed URL.
     setReplyTo({ id: String(message.id), content: String(message.content || '').slice(0, 140),
       displayName: message.displayName, userHandle: message.userHandle,
       hasAttachments: Boolean(message.attachments?.length) });
-  }, [setReplyTo]);
+  }, [setReplyTo, selfSubAccId]);
 
   const loadMessages = useCallback(async ({ earlier = false, latest = false } = {}) => {
     if (!autoFetch) return;
@@ -1401,6 +1410,10 @@ export default function ChatBlock({
         {messages.map((m) => {
           const isSelfMessage = selfSubAccId != null
             && String(m.senderSubAccId || "") === String(selfSubAccId);
+          const mediaView = isSelfMessage ? senderMediaView(m) : { removed: false, loadingOnError: false };
+          const replyParent = m.replyToId ? messagesById.get(String(m.replyToId)) : null;
+          const replyParentRemoved = replyParent && String(replyParent.senderSubAccId) === String(selfSubAccId)
+            && senderMediaView(replyParent).removed;
           const canEditMessage = isSelfMessage
             && !m.attachments?.length
             && Boolean(String(m.content || "").trim())
@@ -1433,12 +1446,13 @@ export default function ChatBlock({
             // keys from them (a space typed while editing was lost). Screen
             // readers and keyboards open the profile from the avatar.
             onRowClick={() => openProfileFromMessage(m)}
-            rowAttrs={{ title: "Open profile" }}
-            canReply={!isEditing}
-            canEdit={Boolean(canEditMessage && !isEditing)}
-            canDelete={isSelfMessage && !isEditing}
-            messageText={m.content === "[attachment]" ? "" : m.content}
-            attachments={m.attachments || []}
+            rowAttrs={{ title: "Open profile", "data-msg-id": m.id }}
+            showActions={!mediaView.removed}
+            canReply={!isEditing && !mediaView.removed}
+            canEdit={Boolean(canEditMessage && !mediaView.removed && !isEditing)}
+            canDelete={isSelfMessage && !mediaView.removed && !isEditing}
+            messageText={mediaView.removed || m.content === "[attachment]" ? "" : m.content}
+            attachments={mediaView.removed ? [] : m.attachments || []}
             reportSubject={isSelfMessage ? null : { messageId: m.id }}
             confirmingDelete={isDeleting}
             busy={isMutating}
@@ -1498,6 +1512,9 @@ export default function ChatBlock({
                 <span className="v-chat-time">{m.createdAt ? formatShortDate(m.createdAt) : ""}</span>
               </div>
 
+              {mediaView.removed ? <p className="v-chat-text" role="status">
+                {MEDIA_REMOVED_MESSAGE}{mediaView.guidelines ? <> <InfoLink to="/community-guidelines">Community guidelines</InfoLink></> : null}
+              </p> : <>
               {m.replyToId ? (
                 <div className="v-chat-replyPreview">
                   <div className="v-chat-replyPreviewLine" />
@@ -1506,7 +1523,7 @@ export default function ChatBlock({
                       {m.replyToName ? m.replyToName : (m.replyToHandle ? `@${m.replyToHandle}` : "Message")}
                     </div>
                     <div className="v-chat-replyPreviewText">
-                      {m.replyToSnippet || "Reply"}
+                      {replyParentRemoved ? MEDIA_REMOVED_MESSAGE : m.replyToSnippet || "Reply"}
                     </div>
                   </div>
                 </div>
@@ -1524,7 +1541,9 @@ export default function ChatBlock({
                         rel="noopener noreferrer"
                         onClick={(event) => event.stopPropagation()}
                       >
-                        <img
+                        <ProtectedImage
+                          key={`${a.url}:${mediaView.loadingOnError}`}
+                          loadingOnError={mediaView.loadingOnError}
                           className="v-chat-attachmentImage"
                           src={a.url}
                           alt={a.name || "image"}
@@ -1595,6 +1614,7 @@ export default function ChatBlock({
               {messageMutationError && (isEditing || isDeleting || isMutating) ? (
                 <div className="v-chat-mutationError" role="alert">{messageMutationError} <InfoLink to="/community-guidelines">Community guidelines</InfoLink></div>
               ) : null}
+              </>}
             </div>
           </MessageRow>
           );
@@ -1621,7 +1641,7 @@ export default function ChatBlock({
               Replying to <span className="v-chat-replybarName">@{replyTo.userHandle || "anon"}</span>
             </div>
             <div className="v-chat-replybarSnippet">
-              {(replyTo.content || "").slice(0, 140) || "[message]"}
+              {replyRemoved ? MEDIA_REMOVED_MESSAGE : (replyTo.content || "").slice(0, 140) || "[message]"}
             </div>
           </div>
 

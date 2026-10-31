@@ -9,6 +9,7 @@ import { AuthContext } from '../../src/authContext.js';
 import { recoveryStore } from '../../src/platform/browserRecovery.js';
 import { AestheticPhoneChatDetail } from '../../src/verses/aestheticPhone/AestheticPhoneMessages.jsx';
 import ChatBlock from '../../src/blocks/features/chatBlock.jsx';
+import cs6Contract from './platform-sweep-cs6-send-contract.json';
 import '../../src/index.css';
 import '../../src/verse.css';
 import '../../src/verses/aestheticPhone/verse-aesthetic-phone.css';
@@ -18,6 +19,7 @@ if (!import.meta.env.DEV || location.hostname !== '127.0.0.1') throw Error('Loca
 nativeSessionBoundary.reset(999);
 const kind = new URLSearchParams(location.search).get('kind') || 'dm';
 const desktop = new URLSearchParams(location.search).get('ui') === 'desktop';
+const cs6 = new URLSearchParams(location.search).has('cs6');
 window.fixtureStore = recoveryStore;
 window.fixtureFileCode = 'file_too_large_to_check';
 window.fixtureRevoked = [];
@@ -28,6 +30,21 @@ window.fixtureHeld = JSON.parse(sessionStorage.getItem('verse-held') || '[]');
 const save = () => sessionStorage.setItem('verse-held', JSON.stringify(window.fixtureHeld));
 const row = { id: '997', content: 'Existing fixture message', sender_subaccount_id: 998, created_at: '2026-10-29T12:00:00Z', profiledata: { name: 'Fixture sender' } };
 window.fixtureRows = [row];
+if (cs6) {
+  const image = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lS8AAAAASUVORK5CYII=';
+  const states = ['checking', 'awaitingReview', 'released', 'refused', 'refusedChildSafety', 'private', 'normal'];
+  window.fixtureRows = states.map((state, index) => ({ ...row, id: String(900 + index), content: `[sweep-test] ${state} caption`,
+    _moderation: structuredClone(cs6Contract.examples[state]?._moderation || null),
+    attachments: [{ name: `${state}.png`, type: 'image/png', url: index === 0 ? '/cs6-missing.png' : image }],
+    ...(state === 'private' ? { _moderation: { viewerVisibility: 'removed_notice', removalReasonCode: 'PRIVATE_REASON_NEVER_RENDER', admission: { state: 'refused', reasonCode: 'PRIVATE_REASON_NEVER_RENDER' } } } : {}),
+  }));
+  window.fixtureRows.push({ ...row, id: '908', content: '[sweep-test] reply body', replyToId: '901' });
+  window.fixtureCs6 = { contract: cs6Contract.version,
+    refuse: () => { window.fixtureRows[1]._moderation = structuredClone(cs6Contract.examples.refused._moderation); },
+    release: () => { window.fixtureRows[0]._moderation = structuredClone(cs6Contract.examples.released._moderation); window.fixtureRows[0].attachments[0].url = image; },
+    refresh: () => document.dispatchEvent(new Event('visibilitychange')),
+  };
+}
 axios.defaults.baseURL = location.origin;
 axios.defaults.adapter = async config => {
   const requestAccount = nativeSessionBoundary.account();
@@ -91,7 +108,7 @@ function App() {
   return <MemoryRouter><AuthContext.Provider value={{ user: { id: account } }}><VerseContext.Provider value={{ emitIntent() {}, verseRuntime: runtime, currentUserRole: 'member' }}>
     <div className={desktop ? 'verse-surface' : 'rora-verse-runtime is-phone'} data-theme="dark" data-archetype="aesthetic"><div className={desktop ? undefined : 'av-phone-shell'} style={desktop ? {height:'100%'} : undefined}>
       {!open ? <button onClick={() => setOpen(true)}>Fixture reopen</button> : desktop
-        ? <ChatBlock verseId={9999} data={{kind,verseType:'aesthetic',threadId:thread,room:{id:992,name:'main'},channelId:990}} behavior={{autoFetch:true,pollMs:600000,heartbeatMs:600000,maxAttachments:2}}/>
+        ? <ChatBlock verseId={9999} data={{kind,verseType:'aesthetic',threadId:thread,room:{id:992,name:'main'},channelId:990}} behavior={{autoFetch:true,pollMs:cs6 ? 250 : 600000,heartbeatMs:600000,maxAttachments:2}}/>
         : <AestheticPhoneChatDetail kind={kind} verseType="aesthetic" verseId={9999} room={{ id: 992, name: 'main' }}
           thread={{ threadId: thread }} runtime={runtime} onBack={() => {}} enableAttachments enableGroupManage={false} />}
     </div></div>
