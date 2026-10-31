@@ -6,9 +6,17 @@
 -- MAINTAIN), in that order, so the column is never readable by those roles. Re-running refuses.
 -- Before rolling back the column, make Apple unavailable again (unset the APPLE_* variables or roll the API
 -- back): availability needs the column, and new Apple sign-ins would otherwise fail at storage.
+--
+-- Concurrency (PS-SEC-DB-721): the ACCESS EXCLUSIVE table lock is taken FIRST, before the token guard reads,
+-- and is held until COMMIT (through the DROP and the ACL restoration). A runtime write still in flight must
+-- therefore finish before the lock is granted, so the guard sees a committed token and refuses; if it does not
+-- finish within lock_timeout, the rollback fails with nothing changed. A write that starts after the lock waits,
+-- then finds no column, so nothing committed is lost. SET and LOCK take no snapshot, so the guard's snapshot is
+-- taken after the lock is held, at every isolation level. The Apple-disable prerequisite above still applies.
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';
+LOCK TABLE public.oauth_identities IN ACCESS EXCLUSIVE MODE;
 
 DO $$
 BEGIN

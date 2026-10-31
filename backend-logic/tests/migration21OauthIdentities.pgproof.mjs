@@ -5,6 +5,12 @@
 // policies for authenticated, and the exact ACL (anon SELECT+MAINTAIN; authenticated SELECT+DELETE+MAINTAIN;
 // service_role ALL). Then the exact migration and rollback files. No production connection.
 //
+// PS-SEC-DB-721 (iMac review of 37f15ac0): the rollback must take the table lock BEFORE its token guard and
+// keep it through the DROP and the ACL restoration. The last steps run the exact rollback (one query) against a
+// service_role token write still in flight, at every isolation level; time out behind a writer that stays open;
+// run the file statement by statement to show the lock is held from LOCK to COMMIT while a later writer waits;
+// and a control with the LOCK line removed reproduces the race, so these steps discriminate.
+//
 //   node tests/migration21OauthIdentities.pgproof.mjs        (docker, image postgres:17)
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -19,6 +25,22 @@ const LIVE = JSON.parse(readFileSync(new URL("../../docs/reports/platform-sweep-
 
 const box = await startDisposablePostgres("migration-21", { image: "postgres:17" });
 const db = new pg.Client({ connectionString: box.connectionString });
+const writer = new pg.Client({ connectionString: box.connectionString });
+const reverter = new pg.Client({ connectionString: box.connectionString });
+const LOCK_LINE = "LOCK TABLE public.oauth_identities IN ACCESS EXCLUSIVE MODE;";
+// Split a migration file into its top-level statements (comment and blank lines outside $$ dropped).
+function statements(text) {
+  const out = []; let cur = ""; let inDollar = false;
+  for (const line of text.split("\n")) {
+    const t = line.trim();
+    if (!inDollar && (t === "" || t.startsWith("--"))) continue;
+    cur += `${line}\n`;
+    if (((line.match(/\$\$/g) || []).length) % 2 === 1) inDollar = !inDollar;
+    if (!inDollar && t.endsWith(";")) { out.push(cur.trim()); cur = ""; }
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
 let failures = 0;
 async function step(name, run) {
   try { await run(); process.stdout.write(`PASS ${name}\n`); }
@@ -40,7 +62,23 @@ async function asRole(role, sql) {
 }
 
 try {
-  await db.connect();
+  await db.connect(); await writer.connect(); await reverter.connect();
+  const reverterPid = (await reverter.query("SELECT pg_backend_pid() AS pid")).rows[0].pid;
+  const writerPid = (await writer.query("SELECT pg_backend_pid() AS pid")).rows[0].pid;
+  const lockState = async (pid) => (await db.query(`SELECT bool_or(granted) AS granted, bool_or(NOT granted) AS waiting FROM pg_locks
+    WHERE pid = $1 AND locktype = 'relation' AND relation = 'public.oauth_identities'::regclass AND mode = $2`,
+    [pid, pid === reverterPid ? "AccessExclusiveLock" : "RowExclusiveLock"])).rows[0];
+  async function until(pred, what) {
+    for (let i = 0; i < 300; i += 1) { if (await pred()) return; await new Promise((r) => setTimeout(r, 10)); }
+    throw new Error(`timed out waiting for: ${what}`);
+  }
+  const tokens = async () => (await db.query("SELECT count(*)::int n FROM public.oauth_identities WHERE provider_refresh_token_enc IS NOT NULL")).rows[0].n;
+  // A runtime Apple token write, as the backend's service_role, left uncommitted.
+  async function startWrite() {
+    await writer.query("BEGIN; SET LOCAL ROLE service_role;");
+    await writer.query("UPDATE public.oauth_identities SET provider_refresh_token_enc = 'synthetic-sealed' WHERE provider = 'apple'");
+  }
+  const settle = (p) => p.then(() => ({ ok: true }), (e) => ({ ok: false, code: e.code, message: e.message }));
   // The live shape (columns from the owner receipt §A; ACL and policies from the live catalog read).
   await db.query(`
     CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE ROLE service_role NOLOGIN BYPASSRLS;
@@ -139,7 +177,86 @@ try {
     assert.equal(again.ok, true, again.message);
     assert.equal(await hasColumn(), true); assert.deepEqual(await roleAcl(["anon", "authenticated"]), []);
   });
+  await step("721: the rollback file takes the table lock first and holds it to COMMIT (statement order pinned)", async () => {
+    const order = statements(ROLLBACK).map((x) => x.split("\n")[0]);
+    assert.deepEqual(order, ["BEGIN;", "SET LOCAL lock_timeout = '5s';", LOCK_LINE, "DO $$",
+      "ALTER TABLE public.oauth_identities DROP COLUMN provider_refresh_token_enc;",
+      "GRANT SELECT, MAINTAIN ON TABLE public.oauth_identities TO anon;",
+      "GRANT SELECT, DELETE, MAINTAIN ON TABLE public.oauth_identities TO authenticated;", "COMMIT;"]);
+    assert.equal(await hasColumn(), true); assert.equal(await tokens(), 0);
+  });
+
+  for (const iso of ["read committed", "repeatable read", "serializable"]) {
+    await step(`721: a token write in flight when the exact rollback starts (${iso}): the rollback waits at its LOCK, the write commits, the guard refuses, column and value kept`, async () => {
+      await db.query("UPDATE public.oauth_identities SET provider_refresh_token_enc = NULL");
+      await reverter.query(`SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL ${iso.toUpperCase()}`);
+      await startWrite();
+      const pending = settle(reverter.query(ROLLBACK));
+      await until(async () => (await lockState(reverterPid)).waiting === true, "rollback waiting for its ACCESS EXCLUSIVE lock");
+      await writer.query("COMMIT");
+      const r = await pending;
+      await reverter.query("ROLLBACK").catch(() => {});
+      await reverter.query("SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL READ COMMITTED");
+      assert.equal(r.ok, false, "rollback must refuse"); assert.equal(r.code, "P0001"); assert.match(r.message, /tokens are stored/);
+      assert.equal(await hasColumn(), true); assert.equal(await tokens(), 1);
+      assert.deepEqual(await roleAcl(["anon", "authenticated"]), []);
+    });
+  }
+
+  await step("721: a writer that stays open past lock_timeout makes the rollback fail (55P03) with nothing changed; its write is kept on commit", async () => {
+    await db.query("UPDATE public.oauth_identities SET provider_refresh_token_enc = NULL");
+    await startWrite();
+    const r = await settle(reverter.query(ROLLBACK));
+    await reverter.query("ROLLBACK").catch(() => {});
+    assert.equal(r.ok, false); assert.equal(r.code, "55P03");
+    assert.equal(await hasColumn(), true); assert.deepEqual(await roleAcl(["anon", "authenticated"]), []);
+    await writer.query("COMMIT");
+    assert.equal(await tokens(), 1);
+  });
+
+  await step("721: statement by statement, the lock is held from LOCK through the DROP and both GRANTs; a writer started after LOCK waits, then finds no column (42703); the exact ACL returns", async () => {
+    await db.query("UPDATE public.oauth_identities SET provider_refresh_token_enc = NULL");
+    const parts = statements(ROLLBACK);
+    const lockAt = parts.indexOf(LOCK_LINE);
+    assert.ok(lockAt > 0 && lockAt < parts.findIndex((x) => x.startsWith("DO $$")));
+    let late = null;
+    for (let i = 0; i < parts.length - 1; i += 1) {
+      await reverter.query(parts[i]);
+      if (i < lockAt) continue;
+      assert.equal((await lockState(reverterPid)).granted, true, `lock held after: ${parts[i].split("\n")[0]}`);
+      if (i === lockAt) {
+        await writer.query("BEGIN; SET LOCAL ROLE service_role;");
+        late = settle(writer.query("UPDATE public.oauth_identities SET provider_refresh_token_enc = 'synthetic-late' WHERE provider = 'apple'"));
+        await until(async () => (await lockState(writerPid)).waiting === true, "late writer waiting");
+      } else {
+        assert.equal((await lockState(writerPid)).waiting, true, `late writer still waiting after: ${parts[i].split("\n")[0]}`);
+      }
+    }
+    await reverter.query(parts[parts.length - 1]);
+    const w = await late;
+    await writer.query("ROLLBACK").catch(() => {});
+    assert.equal(w.ok, false); assert.equal(w.code, "42703");
+    assert.equal(await hasColumn(), false);
+    assert.deepEqual(await roleAcl(["anon", "authenticated"]), baseline);
+    const again = await run(MIGRATION);
+    assert.equal(again.ok, true, again.message); assert.equal(await tokens(), 0);
+  });
+
+  await step("721 control: the same file with the LOCK line removed (the reviewed 37f15ac0 order) loses the in-flight token, so the steps above discriminate", async () => {
+    const unlocked = ROLLBACK.replace(`${LOCK_LINE}\n`, "");
+    assert.notEqual(unlocked, ROLLBACK);
+    await startWrite();
+    const pending = settle(reverter.query(unlocked));
+    await until(async () => (await lockState(reverterPid)).waiting === true, "unlocked rollback waiting at its DROP");
+    await writer.query("COMMIT");
+    const r = await pending;
+    await reverter.query("ROLLBACK").catch(() => {});
+    assert.equal(r.ok, true, "without the lock the guard passes"); assert.equal(await hasColumn(), false, "and the populated column is dropped");
+    const again = await run(MIGRATION);
+    assert.equal(again.ok, true, again.message);
+  });
 } finally {
+  for (const c of [writer, reverter]) { await c.query("ROLLBACK").catch(() => {}); await c.end().catch(() => {}); }
   await db.end().catch(() => {});
   await box.stop();
 }
