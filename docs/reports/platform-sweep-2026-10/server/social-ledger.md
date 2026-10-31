@@ -30,3 +30,16 @@ The server role performs no phone or account social actions. The portal pass's o
 - the only open report is the untouched 6 Oct one.
 
 **Balance: every server action is reversed or at its intended end state.** Residue: reason code `spam` on the two state rows, and append-only audit history.
+
+## Release 2 smoke (31 Oct 2026, owner grant step 9)
+
+Detail and proofs: `evidence/release-2-application.md` §6 and §8. Account: the designated test account mr.test (50), through a minted session (dropped after each attempt), in Verses it owns where it is the only active member; visibility private. No other person is a member or a viewer.
+
+| Time (UTC) | Account | Action | Target | Content ID | Reversed (proof) |
+|---|---|---|---|---|---|
+| 31 Oct 20:51:09–11 | sweep portal account (admin) | portal login, read-only screens, logout | none | — | Signed out (logout 200) |
+| 31 Oct 20:51:25–30 | 50 | post with a generated MP4 (attempt 1) | Verse 230 (Showcase) | none: refused 409 `SHOWCASE_TYPED_MUTATION_REQUIRED` | Nothing posted. Staged upload + cover part left to the cleaner (private, expire 1 Nov 20:51Z) |
+| 31 Oct 20:52:26–28 | 50 | the same MP4 again (attempt 2) | Verse 293 (channel_hub) | none: refused 400 `media_upload_transient` (finding F2) | Nothing posted. Staged upload left to the cleaner (expires 1 Nov 20:52Z) |
+| 31 Oct 20:53:23–21:08:34 | 50 | post with a fresh generated MP4 + colour-square cover (attempt 3) | Verse 293 | post 3490, held after screening (finding F1) | **Deleted** 21:08:33 (DELETE 200, then GET 404). Residue: the post's moderation state row (`soft_hidden`/`pending_review`) and its stages (expire 1 Nov 20:53Z) |
+
+**Balance:** no post or message remains; every session was dropped and the portal session signed out.
