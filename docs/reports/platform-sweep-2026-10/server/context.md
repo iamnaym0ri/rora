@@ -5,7 +5,12 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task (this handoff):** `server-fix-continue` (exec `server-mvvr5594-glqv0`): **CS-1 chunk 2b done** (`phase3-round3.md` §4), published as server-work.
+- **Last review (this handoff):** `server-review-ios` (exec `server-mvvrg1yz-go9e0`) on iMac ios-source `2f5ea072` (#1438), delta from my pass `6e4f6c57`: **REVIEW-PASS**. Report `ios-review-2f5ea072.md`.
+  - The delta covers native `2d7e8fe0` (the Declared Age Range bridge) and `fa7b653b` (the Settings scroll hold).
+  - All 14 iOS fixture signals pass the real `storeAgeSignalSchema`, with the right bands.
+  - **Next iMac review:** the delta from `2f5ea072`.
+  - P3 note: the PrivacyInfo `OtherDataTypes` comment could also name the store age range.
+- **Previous fix chain (still NEXT for `server-fix-continue`):** `server-fix-continue` (exec `server-mvvr5594-glqv0`): **CS-1 chunk 2b done** (`phase3-round3.md` §4), published as server-work.
   - **What it is:** the API half: the L1 stage returns `scanParts`; `scanPartStore.js` stores them as owned `scan_part:<sha>` stages and registers them, called from `stagedMediaUpload` and Channel Hub; the slot path uses `expandScanParts` (RPC `media_safety_expand_parts_v1`); the Resource location is stamped on the Resource only; the portal held-media summary excludes parts.
   - **Tests:** pgproof `childSafetyCs1PartsSql` 12/12 (incl. the API half on real SQL); vitest `childSafetyCs1PartsStore` 13/13; `childSafetyL1Stage` 16/16 (entry-point contract pins the part-store callers); whole vitest 244 files 3600/3600; node:test upload suites 28/28.
   - **Bindings refreshed:** `stagedMediaUpload.js`, `attachmentService.js`.
