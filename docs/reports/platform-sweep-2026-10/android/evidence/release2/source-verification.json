@@ -1,0 +1,19 @@
+{
+  "release": "85b10e22ccc7936024b58d116487b95e304f324a",
+  "files": 5078,
+  "exactBlobMatches": 5077,
+  "onlyArchiveConversion": {
+    "path": "rora-frontend/android/gradlew.bat",
+    "releaseBytes": 2843,
+    "archiveBytes": 2937,
+    "releaseCRLF": 0,
+    "archiveCRLF": 94,
+    "normalizedEqual": true
+  },
+  "manifestSha256": "e904dbadeb17918013a204c438af5ebdaed75ac5b49dabc9cf52b4661503ef7a",
+  "activationAllowed": false,
+  "locksAfter": {
+    "rora-frontend": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "backend-logic": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5"
+  }
+}

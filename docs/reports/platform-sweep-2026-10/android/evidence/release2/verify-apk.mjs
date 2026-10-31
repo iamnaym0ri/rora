@@ -1,0 +1,16 @@
+import {inspectArtifact} from './source/rora-frontend/scripts/mobile/verifyArtifact.mjs';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {readZip,entryBytes} from './source/rora-frontend/scripts/mobile/zipEntries.mjs';
+import {createHash} from 'node:crypto';
+const apk='C:/rw/main-b4/output/release2-a1/rora-85b10e22-debug.apk';
+const assets='C:/rw/main-b4/output/release2-a1/source/rora-frontend/dist-mobile';
+const result=inspectArtifact(apk,{assetsDir:assets});
+const buf=readFileSync(apk),entries=readZip(buf);
+const config=JSON.parse(entryBytes(buf,entries.find(e=>e.name==='assets/capacitor.config.json')).toString());
+const entry=entries.find(e=>e.name==='assets/public/index.html');
+const index=entryBytes(buf,entry).toString();
+const sourceMaps=entries.filter(e=>e.name.startsWith('assets/public/')&&e.name.endsWith('.map')).length;
+const proof={release:'85b10e22ccc7936024b58d116487b95e304f324a',...result,config:{appId:config.appId,server:config.server},sourceMaps,indexSha256:createHash('sha256').update(index).digest('hex'),entryScript:index.match(/src="([^"]*\/index-[^"]+\.js)"/)?.[1]};
+writeFileSync('C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/release2/artifact.json',JSON.stringify(proof,null,2)+'\n');
+process.stdout.write(JSON.stringify({...proof,nativeLibraries:proof.nativeLibraries.length})+'\n');
+if(result.issues.length||result.forbidden.length||sourceMaps||config.appId!=='com.rorasocial.app'||config.server.hostname!=='localhost')throw Error('Artifact assertion failed');

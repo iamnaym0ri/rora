@@ -1,3 +1,9 @@
+## Release 2 installed on Android - 31 October 2026
+
+Exact combined R85b10e22ccc7936024b58d116487b95e304f324a installed in place under #1582/#1585/#1395. APK SHA2568d3d03f77077ba010ac409fd3c755d40b0c7b7d8f25a0d8f4c9ab33732fe757c; installed bytes equal. Account30/session and legitimate drafts preserved. One fresh benign image published as342, then successful Unsend and reopened absence proved; ledger reversed. Findings403,412(F-WA7b),413 verified on A16. Android719keyboard component and912sender state observed; wider/cross-platform closure remains separate. No owner acceptance or store-signing claim.
+
+Detailed receipt: [release2-installed.md](release2-installed.md). Evidence: [verification.json](evidence/release2/verification.json). No product changes. Existing review passes carry; server reconciles both phones. Full context: [context.md](context.md).
+
 Current Phase 3 candidate: PS-UX-IOS-720 server fold incorporated from8736a8b3; ordinary build/freeze9813/9813/bindings349/349 and requested tests/lint pass. See ps720-fold-candidate.md and evidence/ps720-fold/verification.json. Physical parity and new-R gates remain.
 
 Current release-2 correction: [PS-UX-IOS-720 launcher](ps720-launcher-correction.md), base 6b725e84, iMac #1567/#1563. Source/runtime22/22; required regression suites and lint pass. Server-owned legal binding and129 intentional freeze hash updates are required before the buildable candidate. R3C-5/R3C-6 accepted by server#1569. MAIN UI TOUCHED:none.
