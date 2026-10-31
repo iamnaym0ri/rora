@@ -1,0 +1,339 @@
+{
+  "before": {
+    "origin": "capacitor://app.rorasocial.com",
+    "path": "/settings",
+    "outer": 0,
+    "buttons": [
+      {
+        "label": "Back to settings",
+        "text": "",
+        "rect": {
+          "x": 18,
+          "y": 72.390625,
+          "width": 48,
+          "height": 48,
+          "top": 72.390625,
+          "right": 66,
+          "bottom": 120.390625,
+          "left": 18
+        }
+      },
+      {
+        "label": null,
+        "text": "Log out",
+        "rect": {
+          "x": 299.65625,
+          "y": 72.390625,
+          "width": 96.34375,
+          "height": 48,
+          "top": 72.390625,
+          "right": 396,
+          "bottom": 120.390625,
+          "left": 299.65625
+        }
+      },
+      {
+        "label": null,
+        "text": "Hand over",
+        "rect": {
+          "x": 43,
+          "y": -167.375,
+          "width": 107.234375,
+          "height": 46,
+          "top": -167.375,
+          "right": 150.234375,
+          "bottom": -121.375,
+          "left": 43
+        }
+      },
+      {
+        "label": null,
+        "text": "",
+        "placeholder": "",
+        "rect": {
+          "x": 35,
+          "y": 562.234375,
+          "width": 16,
+          "height": 16,
+          "top": 562.234375,
+          "right": 51,
+          "bottom": 578.234375,
+          "left": 35
+        }
+      },
+      {
+        "label": null,
+        "text": "Deactivate account",
+        "rect": {
+          "x": 33,
+          "y": 591.234375,
+          "width": 164.734375,
+          "height": 46,
+          "top": 591.234375,
+          "right": 197.734375,
+          "bottom": 637.234375,
+          "left": 33
+        }
+      },
+      {
+        "label": null,
+        "text": "Delete account",
+        "rect": {
+          "x": 33,
+          "y": 832.890625,
+          "width": 138.34375,
+          "height": 32,
+          "top": 832.890625,
+          "right": 171.34375,
+          "bottom": 864.890625,
+          "left": 33
+        }
+      }
+    ]
+  },
+  "after": {
+    "origin": "capacitor://app.rorasocial.com",
+    "path": "/settings",
+    "outer": 0,
+    "buttons": [
+      {
+        "label": "Back to Main",
+        "text": "",
+        "rect": {
+          "x": 18,
+          "y": 70,
+          "width": 48,
+          "height": 48,
+          "top": 70,
+          "right": 66,
+          "bottom": 118,
+          "left": 18
+        }
+      },
+      {
+        "label": null,
+        "text": "Log out",
+        "rect": {
+          "x": 299.65625,
+          "y": 70,
+          "width": 96.34375,
+          "height": 48,
+          "top": 70,
+          "right": 396,
+          "bottom": 118,
+          "left": 299.65625
+        }
+      },
+      {
+        "label": null,
+        "text": "Account",
+        "rect": {
+          "x": 29,
+          "y": 139,
+          "width": 356,
+          "height": 56,
+          "top": 139,
+          "right": 385,
+          "bottom": 195,
+          "left": 29
+        }
+      },
+      {
+        "label": null,
+        "text": "Appearance",
+        "rect": {
+          "x": 29,
+          "y": 195,
+          "width": 356,
+          "height": 56,
+          "top": 195,
+          "right": 385,
+          "bottom": 251,
+          "left": 29
+        }
+      },
+      {
+        "label": null,
+        "text": "Privacy",
+        "rect": {
+          "x": 29,
+          "y": 251,
+          "width": 356,
+          "height": 56,
+          "top": 251,
+          "right": 385,
+          "bottom": 307,
+          "left": 29
+        }
+      },
+      {
+        "label": null,
+        "text": "Notifications",
+        "rect": {
+          "x": 29,
+          "y": 307,
+          "width": 356,
+          "height": 56,
+          "top": 307,
+          "right": 385,
+          "bottom": 363,
+          "left": 29
+        }
+      },
+      {
+        "label": null,
+        "text": "Social & Feed",
+        "rect": {
+          "x": 29,
+          "y": 363,
+          "width": 356,
+          "height": 56,
+          "top": 363,
+          "right": 385,
+          "bottom": 419,
+          "left": 29
+        }
+      },
+      {
+        "label": null,
+        "text": "Platform",
+        "rect": {
+          "x": 29,
+          "y": 419,
+          "width": 356,
+          "height": 56,
+          "top": 419,
+          "right": 385,
+          "bottom": 475,
+          "left": 29
+        }
+      },
+      {
+        "label": null,
+        "text": "Verses",
+        "rect": {
+          "x": 29,
+          "y": 475,
+          "width": 356,
+          "height": 56,
+          "top": 475,
+          "right": 385,
+          "bottom": 531,
+          "left": 29
+        }
+      },
+      {
+        "label": null,
+        "text": "Platform Intelligence",
+        "rect": {
+          "x": 29,
+          "y": 531,
+          "width": 356,
+          "height": 56,
+          "top": 531,
+          "right": 385,
+          "bottom": 587,
+          "left": 29
+        }
+      },
+      {
+        "label": null,
+        "text": "Backer Badge",
+        "rect": {
+          "x": 29,
+          "y": 587,
+          "width": 356,
+          "height": 56,
+          "top": 587,
+          "right": 385,
+          "bottom": 643,
+          "left": 29
+        }
+      },
+      {
+        "label": null,
+        "text": "Parent links",
+        "rect": {
+          "x": 29,
+          "y": 643,
+          "width": 356,
+          "height": 56,
+          "top": 643,
+          "right": 385,
+          "bottom": 699,
+          "left": 29
+        }
+      },
+      {
+        "label": null,
+        "text": "Support",
+        "rect": {
+          "x": 29,
+          "y": 699,
+          "width": 356,
+          "height": 56,
+          "top": 699,
+          "right": 385,
+          "bottom": 755,
+          "left": 29
+        }
+      },
+      {
+        "label": null,
+        "text": "Legal",
+        "rect": {
+          "x": 29,
+          "y": 755,
+          "width": 356,
+          "height": 56,
+          "top": 755,
+          "right": 385,
+          "bottom": 811,
+          "left": 29
+        }
+      },
+      {
+        "label": null,
+        "text": "Connected Accounts",
+        "rect": {
+          "x": 29,
+          "y": 811,
+          "width": 356,
+          "height": 56,
+          "top": 811,
+          "right": 385,
+          "bottom": 867,
+          "left": 29
+        }
+      },
+      {
+        "label": null,
+        "text": "Sessions & Password",
+        "rect": {
+          "x": 29,
+          "y": 867,
+          "width": 356,
+          "height": 56,
+          "top": 867,
+          "right": 385,
+          "bottom": 923,
+          "left": 29
+        }
+      },
+      {
+        "label": null,
+        "text": "Account Lifecycle",
+        "rect": {
+          "x": 29,
+          "y": 923,
+          "width": 356,
+          "height": 56,
+          "top": 923,
+          "right": 385,
+          "bottom": 979,
+          "left": 29
+        }
+      }
+    ]
+  }
+}

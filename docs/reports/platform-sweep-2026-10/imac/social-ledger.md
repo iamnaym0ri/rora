@@ -327,3 +327,10 @@ Feature probes did not create a call/media/worker/key/peer connection. Final
 account28/session, five entry values, durable journal and push bindings preserved;
 no accessibility settings changed; WDA/forwards stopped. Evidence:
 `evidence/phone-followup-911-717/receipt.json`. No owner cleanup step remains.
+
+
+## 31 October — cc2bb412 parity retry a2
+
+Zero live social mutations. One ordinary in-place development install preserved account28 and durable recovery. Settings lifecycle form walked/focused/closed without submission; no logout/deactivate/delete. Synthetic997–999 fixture actions were mocked, with no real counterparties/uploads/calls/reports. VoiceOver and standard text size were checked and restored.
+
+Fixture harness working-copy mismatch recovered through normal native startup; durable five rows, their values and push bindings match pre-install exactly. No direct storage clear or draft discard;717 and all failed actions preserved. Retired loader and mismatch/recovery evidence: client-parity-cc2bb412.md, retry-a2/final-preservation.json and final-restored-preservation.json. Final account28 Main Feed; WDA/forwards stopped.

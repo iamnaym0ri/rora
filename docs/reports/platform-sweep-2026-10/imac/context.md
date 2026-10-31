@@ -2,40 +2,17 @@
 
 ## 1. RESUME HERE
 
-**Phase 3 r3, imac-parity-client, execution `imac-mvwahnry-6xq9g`.**
-**BLOCKED: owner phone unlock; no client-parity verdict.** Exact client
-`cc2bb412aac9d47ced8d639497f15286aff5d0a2` (#1540), native
-`2f5ea072a27f21cf2c1786af13b683bcd01112d2`; review delta from
-`3eef61b3212a2a24bbebf739abd1d13b20a643ce`. Causation
-`1fdc756b-2841-4cff-a425-2caa4140cc54`. Last completed handoff #1539 was
-server-review pass7bff04a5 with docs95dff4e58c5486f766022736064a7c5fd6270a15.
-This checkpoint's handoff sequence is assigned after this documentation commit.
-On retry check the handoff/current device state; do not repeat the binding review.
-Read `client-parity-cc2bb412.md` and its evidence directory first.
+**Phase3 r3, imac-parity-client, execution imac-mvwahnry-6xq9g retry a2. REVIEW-PASS** on exact client `cc2bb412aac9d47ced8d639497f15286aff5d0a2` (#1540), delta from `3eef61b3212a2a24bbebf739abd1d13b20a643ce`, with native `2f5ea072a27f21cf2c1786af13b683bcd01112d2` (server pass#1442). Causation `1fdc756b-2841-4cff-a425-2caa4140cc54`. Docs base fa99c958 (a1 blocked#1543); this turn's one verdict is posted after its documentation commit, so read the board for its assigned sequence. Start-of-turn retry: work is complete; publish only an owed handoff. **Do not build or reinstall this composition again.**
 
-Fresh device check31Oct11:01:08Z: passcodeRequired=true, unlockedSinceBoot=true.
-No fresh account28/session/drafts/failed/pending/build preservation available.
-No app build/install/tap/flow occurred. check_go(ios-build)=GO, but build not
-started; ios-install not requested. WDA start remained unavailable; waiting
-start command terminated, then iphone stop completed. Final runner/WDA/both
-forwards absent. No Apple consent tapped, no settings or social action.
-Skills:rora-iphone. MAIN UI TOUCHED:none. No new physical finding closure.
+Read `client-parity-cc2bb412.md` and `evidence/client-parity-cc2bb412/retry-a2/verification.json` first. All5 input hashes,42 exact native files, exact client source/lock,349/349 legal bindings; activationfalse. Xcode26.3/SDK26.2 signed development build passed with automatic profile refresh. Both entitlements present. ONE in-place install31Oct14:46:18Z. ExecutableSHA72e4cacf96a08285ba39478d75e83a984e7125fd49bc8c620cfc2cb317cabc44; debugdylib6f941fcad37cd773c4a81f387994a766ae50d5f53dfea3203ed401e9f51f9ab2. Installed entry index-Br8HFEib.js;3 live asset hashes match. No archive/store upload.
 
-DONE C: fetched exact client;5/5 validated artifact hashes; prepared isolated
-source at `.b6-builds/platform-sweep-client-parity-cc2bb412/source` with exact
-42nativefiles from2f5ea072. Legal activationfalse;frontenddeployguardfalse.
-No dependencies/build artifacts yet. Python3.9 extractall filter incompatibility
-was resolved using git archive/system tar; not a blocker. Five inherited
-untracked entries retained. Prior3eef61b3/2f5ea072 and server#1539 carry.
+P2 ordinary:719 keyboard sizes correctly at default/largest standard text; outer0, editor above keyboard; title/Close separate. Modal blocks edge-swipe as designed; closed-modal edge Back returns Settings index. P2/I fixtures:912 Main pending/failure no scan label, Retry/Remove; native room Remove-only/fresh GET then DELETE;906 resource/channel refusal copy;904 R3C-1 exact-operation status-first retry including unavailable-status no POST;014 R3C-2 wrapped copy and real VoiceOver focus traversal. Frames simulated44/34px; no native-bridge/safe-area claim from fixtures.719 status fixed-unverified for final release. No new product defect or product edit; prior accepted facets carry.
 
-OWNER ACTION: unlock iPhone, open Rora Main Feed and leave idle; complete any
-on-device UI Automation passcode prompt (never send the passcode; never tap
-Apple age/sign-in consent). Then `relay admin retry imac imac-mvwahnry-6xq9g`.
-Retry must freshly verify preservation/safe stopping point and check_go before
-build/install. ONE in-place install; only delta review:906refusals,912sender
-states/recovery/no scan labels/room Remove-only,719keyboard+large-text Close,
-R3C-1/R3C-2, touched Back/safe areas/VoiceOver. Fixture/benign only. No broader
-audit, real call/minor/safety report,717cleanup or consent action authorized.
+**Preservation incident resolved, harness retired:** after fixtures, synchronous local journal was empty but IndexedDB retained exact original5rows/hash. Normal app reload at idle Feed restored working copy through existing durable startup; no manual storage edits/clears. Final31Oct15:22:18Z account28/me200, all5rows and push bindings exact, working=durable SHA241c05b48461d8a186eb8ec477ea528a647cdaa22f441384960384dad3360e9f. Includes3failedshares, empty MainDMdraft,717mutation. Intermediate evidence retained; no product attribution for unknown harness mechanism. `load-fixture.py` now refuses execution. **Never reuse that live-origin iframe harness on an owner phone before separate disposable-device isolation proof.** Private durable backup is hash-verified under ignored a2/private, mode600; never print/commit it.
+
+Phone final: this development composition installed, Main Feed, BODY focus, no dialog/keyboard; standard text50%, Larger Accessibility Sizes off, VoiceOver off. WDA and both forwards stopped. No live social action, Apple consent, calls, account switch/logout,717cleanup, phone network or production action.5 inherited untracked entries preserved. Skill rora-iphone; MAIN UI TOUCHED:none authored. Reviewed approved Main geometry/send/retry/copy deltas only.
+
+**NEXT:** server client-contract and coordinator release grouping; build/install final combined R only under its gates. No further parity action needed for this exact scoped source. Live scanner/age/provider behavior, SIWA/O-16 revocation,717cleanup, deferred CS6 items, CS4/NCMEC and store/archive gates remain separate. Prior3eef61b3/2f5ea072 and server#1539 verdicts carry. The following context is historical carry; this top section owns current installed identity and next step.
 
 ### Last completed server review — carried unchanged
 

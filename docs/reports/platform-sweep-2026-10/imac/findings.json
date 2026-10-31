@@ -388,11 +388,12 @@
       "C/I/native partial fix: fa7b653b6968f610844ac871e99c05343d09f435 adds exact trusted phone/settings outer hold, 82 route fixture assertions and signed build pass. Installed native type leaves outer0 and header/Close visible; Settings inner scroll still moves254.",
       "I/installed remaining shared gap: retry-a4/fixed-keyboard-default.json and10-fixed-keyboard.png show dialog y145.234375,height605.515625,bottom750.75 versus visualViewport.height508; textarea498.34375\u2013591.28125 is obscured. Largest standard text: dialog y68,height760,bottom828; textarea634.109375\u2013751.921875. See largest-keyboard.json and17-largest-keyboard.png.",
       "C/source: rora-frontend/src/main/main.css:36036 and following lifecycle modal rules @3eef61b3 center fixed inset overlay and use100dvh; installed layoutviewport stays896 when keyboard visualviewport is508. Native fix alone does not resolve shared modal sizing/reveal.",
-      "I/installed largest standard text: Settings header covers dialog Close even after keyboard dismissal; fresh hit test refuses it.18-largest-exit-state.png. Native inner scroll and Cancel succeeds; text size restored50%, Larger Accessibility Sizes off. This shared stacking gap remains alongside keyboard sizing."
+      "I/installed largest standard text: Settings header covers dialog Close even after keyboard dismissal; fresh hit test refuses it.18-largest-exit-state.png. Native inner scroll and Cancel succeeds; text size restored50%, Larger Accessibility Sizes off. This shared stacking gap remains alongside keyboard sizing.",
+      "P2/C installed cc2bb412 + native2f5ea072, iPhone11/iOS27: outer0 at default/largest text; modal bottom474 vs keyboard viewport508; feedback bottom465/466; largest title ends315 and Close begins329. Ordinary Close and Settings edge Back observed. client-parity-cc2bb412.md; retry-a2/01\u201304,edge-page.json. Accepted development-phone delta; final combined release smoke remains."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "Native outer-origin correction is implemented and physically observed; server reviews it independently. Android sizes lifecycle overlay/modal against existing visible-viewport keyboard-inset pattern and reveals the active editor in its inner scroller; keep the dialog above the page header at largest text. Prove default/largest text, typing, safe Close/Cancel, Back and accessibility with native input; never submit account deletion. Keep both corrections together for final keyboard acceptance.",
+    "proposed_fix": "Native and shared modal corrections accepted on source and the development iPhone composition. Carry them together into final combined R and smoke the same default/largest keyboard and dismissal paths. No further shared correction requested by this scoped review.",
     "owner_decision_needed": false
   }
 ]

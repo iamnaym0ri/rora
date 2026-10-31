@@ -608,3 +608,14 @@ ledger delta zero. Prior source/native/server passes carry; no physical closure.
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/client-parity-cc2bb412.md
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-cc2bb412/
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md
+
+
+## Phase3 r3 — cc2bb412 parity completed (retry a2)
+
+REVIEW-PASS on exact clientcc2bb412 with reviewed native2f5ea072. One signed ordinary development installation; scoped719,912,906,R3C-1/R3C-2 physical/fixture evidence accepted.719 becomes fixed-unverified for final combined release. No product edits. Source hashes/legal349/349 and installed assets match. VoiceOver/text-size settings restored; WDA stopped.
+
+A reviewer iframe harness left the synchronous recovery copy empty while durable5rows stayed byte-identical; ordinary startup restored all entries and push bindings. Harness retired; full limits and intermediate/recovered receipts remain in the report. This does not claim release/live/owner acceptance. Skill rora-iphone; MAIN UI TOUCHED:none authored; no live social action.
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/client-parity-cc2bb412.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-cc2bb412/retry-a2/
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md
