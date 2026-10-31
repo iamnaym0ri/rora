@@ -92,11 +92,11 @@ export function createKnownContentStage({
       return !error && data === true;
     } catch { return false; }
   }
-  async function clearedDigests(owner, digests) {
+  async function clearedDigests(owner, digests, maxAgeSeconds = CLEARANCE_MAX_AGE_SECONDS) {
     if (!verdictCache || !Number.isSafeInteger(Number(owner)) || Number(owner) <= 0 || !digests.length) return new Set();
     try {
       const { data, error } = await db.rpc("known_content_clearances_v1", { p_owner: Number(owner), p_sha256s: [...new Set(digests)],
-        p_matchers: matcherSet(), p_max_age_seconds: CLEARANCE_MAX_AGE_SECONDS });
+        p_matchers: matcherSet(), p_max_age_seconds: maxAgeSeconds });
       if (error || !Array.isArray(data)) return new Set();
       return new Set(data.map((row) => (typeof row === "string" ? row : row?.known_content_clearances_v1)).filter((d) => /^[a-f0-9]{64}$/.test(String(d))));
     } catch { return new Set(); }
@@ -148,7 +148,7 @@ export function createKnownContentStage({
     }));
   }
 
-  async function admit({ bytes, mime, mediaClass, uploaderUserId, context = {} }) {
+  async function admit({ bytes, mime, mediaClass, uploaderUserId, context = {}, reuseFrom = null }) {
     const plan = scanPlanFor(mime);
     if (!plan) throw PART_REFUSALS.unsupported();
     if (!Buffer.isBuffer(bytes) || !bytes.length) throw knownContentHeld();
@@ -194,6 +194,20 @@ export function createKnownContentStage({
       throw knownContentBlocked();
     }
     for (const item of items) item.sha256 = digestOf(item.bytes);
+    // CS-6 item 4 (forward reuse; coordinator decision 31 Oct): a forward of a released source the forwarder can
+    // already see, whose bytes the caller proved are exactly the source's stored object (media_upload_stages:
+    // owner, digest, published), reuses the SOURCE owner's clearance for those bytes: the derived clearance the
+    // source's own upload recorded after its matcher check (recordDerivedClearance). Same matcher set, same
+    // window as any clearance, never past a prior match (checked above); images only (a file with parts needs
+    // its own registered part set). No clearance is recorded for the forwarder, so a forward of a forward is
+    // checked again. A miss, or any failure, means the ordinary check below.
+    if (reuseFrom && plan === "direct" && items.length === 1) {
+      const source = Number(reuseFrom.ownerId);
+      if ((await clearedDigests(source, [items[0].sha256])).has(items[0].sha256)) {
+        log.info({ context: "knownContent.admission", reusedFrom: "released_source" }, "Known-content verdict reused for a forward");
+        return { scanned: true, providers: registry.enabled.map((m) => m.id), parts: 0, latencyMs: 0, reused: 1, reusedFrom: "released_source" };
+      }
+    }
     const cleared = await clearedDigests(uploaderUserId, items.map((item) => item.sha256));
     const toScan = items.filter((item) => !cleared.has(item.sha256));
     const scanPartsOf = () => items.filter((i) => i.part).map((i) => Object.freeze({ bytes: i.bytes, mime: i.mime, kind: i.part.kind, index: i.part.index }));
@@ -239,9 +253,23 @@ export function createKnownContentStage({
     // CS-1 chunk 2b (PS-SAFE-API-906): the cleared part images go back to the caller, which stores them as
     // transient scan inputs for pipeline L2 (scanPartStore.js). Only cleared parts are ever returned.
     const scanParts = scanPartsOf();
+    // `fresh`: the whole file itself was answered by every matcher in THIS call (not taken from a clearance), so
+    // the caller may record a derived clearance for the bytes Rora decodes from it (recordDerivedClearance).
+    const fresh = toScan.some((item) => item.part === null);
     return { scanned: true, providers: registry.enabled.map((m) => m.id), parts: scanParts.length, latencyMs,
       ...(items.length > toScan.length ? { reused: items.length - toScan.length } : {}),
+      ...(fresh ? { fresh: true } : {}),
       ...(scanParts.length ? { scanParts: Object.freeze(scanParts) } : {}) };
+  }
+
+  /**
+   * CS-6 item 4: after an upload the matchers cleared in this request (admit answered `fresh`), the caller records
+   * a clearance for the bytes Rora's safe decoder produced from it and stored (its stage digest), under the same
+   * owner and matcher set. That record is what a forward of the released object reuses. It never fails the upload.
+   */
+  async function recordDerivedClearance({ ownerId, sha256 }) {
+    if (!/^[a-f0-9]{64}$/.test(String(sha256 || ""))) return;
+    await recordClearances(ownerId, [String(sha256)]);
   }
 
   function healthSnapshot() {
@@ -261,7 +289,7 @@ export function createKnownContentStage({
     return snapshot;
   }
 
-  return Object.freeze({ admit, healthSnapshot });
+  return Object.freeze({ admit, recordDerivedClearance, healthSnapshot });
 }
 
 let defaultStage = null;
@@ -300,6 +328,13 @@ export function __passThroughKnownContentStageForTests() {
  */
 export function admitKnownContent(args) {
   return stage().admit(args);
+}
+
+/** CS-6 item 4: record the derived clearance for a freshly cleared upload's stored bytes (stagedMediaUpload). */
+export async function recordDerivedKnownContentClearance(args) {
+  const current = stage();
+  if (typeof current.recordDerivedClearance !== "function") return;
+  try { await current.recordDerivedClearance(args); } catch { /* the next forward is checked again */ }
 }
 
 /** The compact summary each platform heartbeat tick carries (public-safe). */

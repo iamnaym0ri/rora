@@ -1,0 +1,51 @@
+{
+  "startedAt": "2026-10-31T03:22:31.679Z",
+  "readOnly": "on",
+  "identity": "privileged-fallback",
+  "sessionRole": "postgres",
+  "result": {
+    "tables": {
+      "label": "screening results and clearances present",
+      "ok": true,
+      "rows": [
+        {
+          "screening": "media_screening_results",
+          "clearances": null
+        }
+      ],
+      "rowCount": 1
+    },
+    "screeningGrants": {
+      "label": "service_role on media_screening_results",
+      "ok": true,
+      "rows": [
+        {
+          "sel": true,
+          "ins": true
+        }
+      ],
+      "rowCount": 1
+    },
+    "screeningRows": {
+      "label": "completed screening rows (count)",
+      "ok": true,
+      "rows": [
+        {
+          "n": 25
+        }
+      ],
+      "rowCount": 1
+    },
+    "clearanceFn": {
+      "label": "migration 16 functions present",
+      "ok": true,
+      "rows": [
+        {
+          "lookup": null,
+          "record": null
+        }
+      ],
+      "rowCount": 1
+    }
+  }
+}

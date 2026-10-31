@@ -1,0 +1,31 @@
+{
+  "contract": "call-report",
+  "version": "call-report-2026-10-31.1",
+  "register": "PS-AGE-API-907 (CS-2 / 16-6b: a user can be reported from inside a call)",
+  "status": "IMPLEMENTED on source (server-work; phase3-round3.md section 10.2). Migration PLATFORM_SWEEP 17 is applied at release 2 under the owner's grant; until then callContext answers 'unavailable' and the report is filed as today. Fixture and disposable-DB proofs only; not reviewed or live.",
+  "request": {
+    "route": "POST /rora/main/moderation/report (unchanged otherwise)",
+    "new field": "call_session_id: optional; the call session id the call screen already has (session.id from /calls/create, /calls/join or /calls/active), a positive integer or its decimal string.",
+    "subject": "subject_type 'user_profile' with subject_id = the account id (Main call), or 'verse_profile' with subject_id = the persona id (Verse call). Other subject types file the report and attach no call details.",
+    "reasons": "the existing report reasons; in the sweep only spam or other (SWEEP-SOCIAL)."
+  },
+  "response": {
+    "201": "as today, plus callContext ONLY when call_session_id was sent: 'attached' (the call's details are on the report), 'not_attached' (not proven: the reported person or the reporter was not in that call, a self-report, or another subject type), 'unavailable' (could not be attached now). The report is filed in every case.",
+    "400": "a malformed call_session_id is refused by the schema; nothing is filed.",
+    "unchanged": "409 duplicate report, 400 reason/details, 503 and every other existing answer."
+  },
+  "rules": [
+    "The database attaches the details only when its own rows show both the reporter's account (Main) or one of its personas (Verse) and the reported account or persona as participants of that session, and the session's scope matches the subject type. A persona id the client sends plays no part.",
+    "One set of details per report. They are a snapshot: session id, scope, Verse key, thread id, mode, the session's start and end, when the reporter and the reported person first joined and last left, and the participant count. No media, audio or transcript exists to store (calls are not recorded).",
+    "The details live as long as their report (they are removed with it)."
+  ],
+  "moderators": "The admin report listing carries context.call for profile reports (null when none attached). Showing it on the portal's report screen is a follow-up portal change (dist rebuild at release).",
+  "forAndroid": [
+    "The in-call report control sends the ordinary report body plus call_session_id. Show the usual 'Report sent' outcome for any 201, whatever callContext says; never re-send a report because of callContext (a second identical report answers 409).",
+    "Reasons: spam or other only during the sweep; never the child-safety, self-harm or threat reasons in tests."
+  ],
+  "forImac": [
+    "The same request from the iPhone call screen (the shared client, android's code); the native side needs nothing. Review: migration PLATFORM_SWEEP 17, moderationArch/moderation/reportCallContext.js, the controller and reportContext wiring."
+  ],
+  "fixtures": "backend-logic/tests/cs2ReportCallContext.pgproof.mjs (10 checks, postgres:17) and tests/cs2ReportCallContextRoute.test.mjs (3)."
+}

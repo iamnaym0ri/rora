@@ -603,3 +603,94 @@ That reveals nothing to the forwarder, who already sees the content, so there is
   - **Recommended:** (a) keep the friend connection as Main's stand-in for launch.
   - **Alternatives:** (b) build a Main follow (new table, endpoints and Main UI, so outside V14 and the sweep); (c) close Main DMs and calls for 16-17 accounts except with a linked parent.
 - **Release 2 entry:** none beyond the backend deploy. The web-only privacy release is its own owner grant (`privacy-interim-notice-proposal.md` §4).
+
+## 10. CS-6 item 4 (forward reuse, decided) and the CS-2 in-call report call details
+
+### 10.1 CS-6 item 4: a forward reuses the source's verdicts (source, fixture)
+
+**The decision** (coordinator, 31 Oct, accepting §8.4): keep separate objects (M04.6: ownership, deletion and takedown stay per user). For a forward of a released source the forwarder can already see, reuse the source's L1 clearance and L2 result: a server-side copy and no rescan. The owner was told and may override.
+
+**What the measurement showed first (source):**
+- A forward was already a server-side copy: `messagingService.restageForwardAttachment` reads the source's stored bytes, so the client uploads nothing.
+- Neither cache could match it, though. Staging runs L1 on the bytes as uploaded, then the safe decoder re-encodes them, and the bucket keeps the decoded bytes. So:
+  - the source owner's L1 clearance is for the ORIGINAL digest;
+  - a forward staged the STORED bytes and decoded them again, which gives a new digest.
+- L2 rows are keyed by the stored object's digest and owner (`media_screening_results`; live: present, 25 completed rows, service_role SELECT and INSERT; `evidence/catalog/cs6-forward-prereq.mjs`).
+
+**What changed:**
+- **Proof of source** (`shared/forwardVerdictReuse.js` `verifiedForwardSource`):
+  - the bytes read must be exactly a **published** stored object of the source sender: the `media_upload_stages` row's owner, digest and state;
+  - an image or animated image only;
+  - the forwarder already passed the existing gate (the source is visible to them in full; held, removed or quarantined sources are not found).
+- **The copy** (`stagedMediaUpload` `forwardCopy`): proven bytes are already the decoder's output, so they are stored unchanged. The copy keeps the source's digest. Any mismatch takes the ordinary path. Only the Main DM forward sets `forwardCopy`, and a source-inventory test pins that.
+- **L1** (`admissionStage` `reuseFrom`):
+  - when Rora's matchers clear an upload in that request, staging also records a **derived clearance** for the stored (decoded) bytes, under the same owner and matcher set (`recordDerivedClearance`; migration 16's table and functions, no new migration);
+  - a proven forward reuses the source owner's derived clearance, with the same rule as every clearance: the same matcher set, the **24-hour** window, and never past a prior match (checked first). Readiness still comes first;
+  - no clearance is recorded for the forwarder, so a forward of a forward is checked again;
+  - a cache hit isn't a fresh check, so it records no derived clearance (no age laundering).
+- **L2** (`copySourceScreening`, before the forward and its admission job are written):
+  - the source owner's completed answers for those bytes, inside the worker's 30-day reuse window, are copied to the forwarder with the **original completion time** (the window is never extended), `ON CONFLICT DO NOTHING`;
+  - the worker's ordinary same-owner reuse then finds them, and the decision is still recomputed under the current mapping;
+  - any failure means the worker screens as usual.
+- **No oracle:** the forwarder already sees the content, and nothing about anyone else's uploads is read for them.
+
+**Limits:**
+- **Images only.** A PDF, audio or video forward needs its own registered part set for L2 (chunk 2c), so it is checked as today.
+- **Before migration 16 is live** (release 2) the L1 lookups fail, so L1 runs as today. The L2 copy works from the next backend deploy.
+- **The 24-hour window** is the reviewed cache rule. A forward of an older source is checked against today's lists at the moment of redistribution. Widening it (up to the table's 7 days) is a coordinator option, not taken.
+- **Look Into and Verse DM forwards** keep today's path.
+
+### 10.2 CS-2 / 16-6b: a report filed from inside a call carries the call's details (source, disposable DB)
+
+**The request field first (contract `contracts/call-report-contract.json`, `call-report-2026-10-31.1`):**
+- `POST /rora/main/moderation/report` accepts an optional `call_session_id`.
+- The 201 answer adds `callContext`: `attached`, `not_attached` or `unavailable`, only when that field was sent. The report is **filed first, in every case**.
+- A malformed session id is a 400, and nothing is filed.
+
+**Migration PLATFORM_SWEEP 17** (`PLATFORM_SWEEP_2026-10-31_17_report_call_context.sql`):
+- **`content_report_call_contexts`:** one row per report (FK `content_reports` ON DELETE CASCADE). It is a snapshot: session id, scope, Verse key, thread id, mode, session start and end, the reporter's and the reported person's first join and last leave, and the participant count. RLS is on; service_role has SELECT only.
+- **`record_report_call_context_v1(report, session)`** (SECURITY DEFINER, service_role only) attaches the details **only when the database's own rows prove** that both were participants of that session, with the scope matching the subject type:
+  - the reporter by its ACCOUNT (Main) or **any of its account's personas** (Verse). The client's `subaccount_id` claim plays no part;
+  - the subject by the reported account or persona;
+  - self-reports, a persona of the reporter's own account, and other subject types attach nothing.
+- It answers a fixed vocabulary, never a row.
+
+**Moderators:** `reportContext.describeReportContexts` adds `context.call` to **profile reports only**, so every other report shape is unchanged. Showing it on the portal screen is a follow-up portal change.
+
+**Live read first** (`evidence/catalog/cs2-report-call-prereq.mjs`, read-only, names and counts):
+- the columns of `content_reports`, `call_sessions` (id **bigint**) and `call_participants`;
+- service_role SELECT on all three;
+- the new names are unused;
+- 6 sessions and 6 participant rows; **4 sessions are older than 90 days**, so call records have no retention period today (see §10.5).
+
+### 10.3 Proof
+
+| Check | Result |
+|---|---|
+| I `childSafetyCs6ForwardReuse` (new) | **10/10**:<br>- **L1 stage:** a hit asks no matcher and records nothing for the forwarder; a miss is checked and remembered; window, prior match and readiness come first; a PDF is checked with its parts; a malformed derived digest is ignored;<br>- **staging:** a fresh check records the derived clearance; a proven forward is stored unchanged and asks no matcher; the same bytes without proof are decoded again and differ; a wrong proof takes the ordinary path; a cache hit records no derived clearance;<br>- **helpers:** verification (owner, digest, state, key, class, read failure); the L2 copy (window, owner swap, completion time kept, ignore duplicates, failure → 0);<br>- **wiring:** proof → copy before `addMessage`; `forwardCopy` set by the forward path only |
+| Negative controls (forward) | Removing the stage reuse: **2 fail**. Always decoding: **1 fails** (the textured image; a flat colour square is a fixed point of decode and re-encode, so the test now uses a generated gradient with noise). Both restored |
+| D `cs2ReportCallContext.pgproof` (postgres:17) | **10/10**:<br>- prerequisite refusal;<br>- idempotent apply;<br>- grants (anon/authenticated nothing; service_role calls and reads, cannot write);<br>- Main attach with a truthful snapshot, once;<br>- five unproven Main cases;<br>- Verse proven by the account's personas (a claimed persona is ignored), own persona and scope mismatch refused;<br>- unknown session or report;<br>- a failure answers `unavailable` and the report stands;<br>- **D-066:** the API's reader and the moderator listing as service_role through `pgRestSubset`;<br>- cascade with the report;<br>- the rollback keeps the rows (renamed aside), and re-apply works |
+| Negative control (17) | Dropping the reporter-participation proof: the "reporter who wasn't in the call" case attaches, so the proof fails. Restored |
+| I `cs2ReportCallContextRoute` (new) | **3/3**: filed then attached; unproven and failed attaches answer truthfully while the report stands; no field means an unchanged answer; a malformed id is a 400 with nothing filed |
+| I report suites | `mainBatch5Reports`, `mainBatch4Reports`, `feedbackVerseLink`, `mainBatch5BugReport` pass, with the listing shape unchanged for non-profile reports |
+| I forward and staging suites | 24 files, 494/494 |
+
+### 10.4 Release entries (release 2)
+
+- **Migration 17**, sha256 `f1f6219b1714b2e42cc8a5048b9377dbe2f91b8c55ded438d9041bc7ec581530`; rollback `5bbda34f54a9e64039c81cdb8479d60b415fc81c8851cab08db7d595c81d8bdf`.
+  - **Sensitivity:** a new table and a new function on the moderation reports path; no existing table, function, row or grant changes.
+  - **Rollback:** data-preserving (the table is renamed aside).
+  - **Prerequisite read:** `cs2-report-call-prereq.mjs`.
+  - **Order:** any order relative to 15 and 16, before the backend. Without 17, `callContext` answers `unavailable` and the report is filed.
+  - **After apply:** the catalog check (table, RLS, grants, function EXECUTE); the D-066 runtime read is `readReportCallContexts` and a `record_report_call_context_v1` call on an unknown report (answers `report_unknown`), as service_role.
+- **Forward reuse:** no migration of its own. It uses migration 16, and the L2 copy uses existing grants.
+- **Bindings refreshed (5):** `messagingService.js`, `shared/mediaUpload.js`, `shared/stagedMediaUpload.js`, `moderationArch/moderationController.js`, `moderationArch/moderation/reportContext.js`.
+
+### 10.5 Legal-text facts gathered here (for the CS server-source's LEGAL FACTS list)
+
+- **(b) Call details:**
+  - `call_sessions` holds the scope, thread, mode, times and room; `call_participants` holds who and when they joined and left.
+  - **No retention period is set in code** (live: 4 of 6 sessions are older than 90 days). `call_participants` is purged at account deletion (the deletion manifest).
+  - A report's call snapshot lives as long as its report.
+  - **PROPOSED:** call session and participant rows are deleted 90 days after the call ends, unless a report holds a snapshot (that is independent of the rows).
+- **(e) Screening:** the L1 clearance window is 24 hours at stage, and the table is pruned at 7 days (migration 16). Derived clearances follow the same rule. L2 answers are reused for 30 days (the worker's `REUSE_TTL_SECONDS`); the rows themselves have no prune in code; they are purged with the account (the deletion manifest) (**PROPOSED:** delete 30 days after completion). The remaining facts come with the CS server-source.

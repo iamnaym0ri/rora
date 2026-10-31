@@ -22,6 +22,7 @@ import { feedbackSchema } from "../roraArch/schemas/feedbackSchema.js";
 import { appealSchema } from "../roraArch/schemas/appealSchema.js";
 import { logger } from "../shared/logger.js";
 import { MAIN_REPORT_REASONS, REPORT_DETAILS_MIN_FOR_OTHER } from "./shared/contracts.js";
+import { attachReportCallContext } from "./moderation/reportCallContext.js";
 
 // `code` is additive (MAIN-B5 C5-6.2 / C5-1.5): the body keeps `error`, and a
 // client can tell "slow down" from a failure without reading prose.
@@ -70,6 +71,7 @@ router.post("/report", requireAuth, rateLimit("report", 300, 10, "report_rate_li
       reason_code: reasonCode,
       details,
       subaccount_id: subaccountId,
+      call_session_id: callSessionId,
     } = req.body;
 
     if (!subjectType || !subjectId || !originArchitecture || !reasonCode) {
@@ -87,11 +89,15 @@ router.post("/report", requireAuth, rateLimit("report", 300, 10, "report_rate_li
       details: details || null,
     });
 
+    // CS-2 / 16-6b: the call's details, after the report is filed (the report never depends on them).
+    const callContext = callSessionId != null ? await attachReportCallContext({ reportId: report.id, callSessionId }) : null;
+
     return res.status(201).json({
       reportId: report.id,
       status: report.status,
       autoActioned,
       ...(reviewAutomationPending ? { reviewAutomationPending: true } : {}),
+      ...(callContext ? { callContext } : {}),
     });
   } catch (err) {
     // 404 and 503 arrive from seed-asset target resolution: an id that does

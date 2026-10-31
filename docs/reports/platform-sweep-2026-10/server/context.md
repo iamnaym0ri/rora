@@ -10,27 +10,30 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
   - All 14 iOS fixture signals pass the real `storeAgeSignalSchema`, with the right bands.
   - **Next iMac review:** the delta from `2f5ea072`.
   - P3 note: the PrivacyInfo `OtherDataTypes` comment could also name the store age range.
-- **Current task (this handoff):** `server-fix-continue` (exec `server-mvvt40mm-uy59p`): **the two owner decisions of 31 Oct** (`phase3-round3.md` §9), published as server-work.
-  - **The follow rule (PS-SAFE-API-014 v2 + PS-AGE-API-907):** DMs and calls for a minor-mode account only with accounts it FOLLOWS, both directions, new and existing threads. It lives in `directMessagePolicy.js` `checkMinorFollowRule`.
-    - Verse: the teen's persona follows the other persona (`acc_settings.following`; pending requests don't count; a Main friendship plays no part).
-    - Main has NO follow (live: no follow table; friends always mutual, `evidence/catalog/cs2v2-follow-prereq.mjs`), so the friend connection stands in.
-    - Verse DMs go through `contactBoundary.assertDirectMessagePersonas` with persona parties. Calls use `callMinorRule.js` with persona parties in a Verse call.
-    - A ruled teen's own `friends` setting is settled by the rule; `none` stays `none`.
-    - Contract **`minor-mode-2026-10-30.2`**. Client impact: no new wire, plus one new reason string.
-  - **Interim privacy disclosure:** `shared/legal/catalog.json` `interimNotices["safety-checks-interim"]` (owner text verbatim, sha `254dba5b…`, `appliesTo` the served privacy id).
-    - No document, hash, acceptance or DB change.
-    - android renders it in `CurrentPolicy.jsx` (bound).
-    - Proposal: `privacy-interim-notice-proposal.md`. It can ship before release 2 only as a **web-only release** under its own owner grant (Vercel; the phones get it at their next build).
-  - **Tests:** `minorModeFollowRule` 11/11 (new); `callMinorRule` 9/9 (rewritten on the real rule); `contactBoundary` 5/5; `minorMode014` 25/25. Two negative controls (8 and 5 failures). Legal tests pass. Whole vitest 248 files 3634/3634.
-  - **Bindings refreshed (3):** `directMessagePolicy.js`, `callService.js`, `contactBoundary.js`.
-  - **UNRESOLVED (coordinator):**
-    - Main follow: recommended (a) friends stand in for launch; alternatives (b) build a Main follow, (c) close Main DMs and calls for 16-17;
-    - CS-6 item 4 (§8.4) is still open.
+- **Current task (this handoff):** `server-fix-continue` (exec `server-mvvtybqt-0lgp5`): **CS-6 item 4 (forward reuse, decided) + CS-2 in-call report call details** (`phase3-round3.md` §10), published as server-work.
+  - **CS-6 item 4:** a Main DM forward of a released, fully visible source image whose bytes are PROVEN to be the source sender's published stored object (`media_upload_stages` owner + digest + published; `shared/forwardVerdictReuse.js`).
+    - The bytes are stored unchanged (`stagedMediaUpload` `forwardCopy`, which skips the decoder).
+    - **L1:** reuses the source owner's DERIVED clearance (recorded after a fresh matcher check, for the decoded stored bytes; `admissionStage` `reuseFrom`/`recordDerivedClearance`), 24 h, same matcher set, never past a prior match. No clearance is given to the forwarder.
+    - **L2:** `copySourceScreening` copies the completed answers (30-day window, original completion time) to the forwarder before `addMessage`.
+    - **Limits:** images only; L1 reuse waits for migration 16 (release 2); Look Into and Verse DM forwards unchanged.
+  - **CS-2 in-call report:** `POST /moderation/report` takes optional `call_session_id`; the 201 adds `callContext` (attached / not_attached / unavailable); the report is always filed first.
+    - **Migration 17** (`f1f6219b…`, rollback `5bbda34f…`, data-preserving rename): `content_report_call_contexts` + `record_report_call_context_v1`, which proves both people were participants from the DB's own rows (the Verse reporter by its account's personas).
+    - Moderator listing: `context.call` on profile reports only.
+    - Contract `call-report-2026-10-31.1`.
+  - **Tests:**
+    - `childSafetyCs6ForwardReuse` 10/10 (2 negative controls);
+    - pgproof 17 10/10 incl. D-066 (1 negative control);
+    - route 3/3;
+    - forward and staging suites 494/494;
+    - whole vitest 250 files 3647/3647.
+  - **Bindings refreshed (5):** `messagingService.js`, `mediaUpload.js`, `stagedMediaUpload.js`, `moderationController.js`, `reportContext.js`.
+  - **LEGAL FACTS gathered so far:** (b) and (e) in §10.5. The rest of (a)-(g) come at the CS server-source.
   - **NEXT:**
-    - CS-2 in-call report metadata (publish the request field first);
-    - CS-3 (reported DM threads under the 1-year hold);
+    - CS-3 (reported DM threads under the 1-year hold; a new table, hooks on child-safety reports and L1 matches in a DM context, a restricted export; it also answers LEGAL FACT (a));
     - 025 (`check_go backend-dependency-update`);
-    - then the ONE CS server-source: fold android's latest binding request, including the `CurrentPolicy.jsx` hash once android renders the notice.
+    - then the ONE CS server-source with the LEGAL FACTS list (a)-(g), folding android's latest cumulative binding request (verify hashes; name the commit).
+    - **Portal follow-up (not started):** show `context.call` on the report screen (dist rebuild at release).
+- **Previous (`server-fix-continue` exec `server-mvvt40mm-uy59p`):** the 31 Oct owner decisions (§9), #1463 `2739820c`. Follow rule .2, interim privacy notice. CS-6 item 4 was decided after it, by the coordinator.
 - **Previous (`server-fix-continue` exec `server-mvvst0a8-6kp2f`):** CS-2 call rule + audits (§8), #1459 `05b7fa6e`. The 911 and CS-5 audits are done; Discord (b2) is decided.
 - **Previous (`server-fix-continue` exec `server-mvvsg984-4yhxa`):** the CS-6 L1 verdict cache (§7), #1457 `4183e3d4`.
 - **Previous (`server-fix-continue` exec `server-mvvs2et9-t1899`):** the Discord avatar no-hotlink (§6), #1452 `57b54df1`.
@@ -125,6 +128,7 @@ All of these are owner-granted direct-session steps. Never run them from a relay
    | 13 | `1c87f918…` (§48.6; was `d05c9101…`) | `e979ea95…` | after 12; re-read the guard, save (it refuses on drift) and hold definitions first (§48.6) |
    | 14 | `43405644…` | `56cd35d2…` | any order; §41.1 |
 
+   - **Round 3 additions:** 15 `dab83d6a…` (CS-1 parts), 16 `da7e6456…` (verdict cache), 17 `f1f6219b…` (report call details; rollback `5bbda34f…`). Entries: `phase3-round3.md` §5, §7.4, §10.4. The embed worker deploy carries CS-1 parts.
    - The code tolerates 07 and 08 absent. Without 09, a store hold answers 503.
    - After 14: the owner sets the `rora_audit_ro` password and writes `~/.config/rora-sweep/audit-db.env`. Then run `RORA_SWEEP_REQUIRE_AUDIT_ROLE=1 node evidence/catalog/r048-audit-role-verify.mjs` (the D-066 read).
    - **Do NOT remove** `~/projects/rora/backend-logic/.env`: the legal timers on rora-Server need it (§42.4; owner decision pending).
