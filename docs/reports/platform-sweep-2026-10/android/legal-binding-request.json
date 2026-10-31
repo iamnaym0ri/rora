@@ -1,5 +1,5 @@
 {
-  "base": "72a1ac97eb7457f29d4b31af7bfc6ef64a21d216",
+  "base": "adba6bd8f0c59c5aee04a06530ecf75f2cd66b6a",
   "mergedServer": "1bc24f8a6314faf4b74c81ebaba1ac2b0a70f318",
   "activationAllowed": false,
   "files": {
@@ -49,10 +49,10 @@
     }
   },
   "instruction": "Directive243: server folds this latest cumulative request once when publishing CS server-source. Preserve unrelated bindings and activationAllowed=false. No intermediate refresh. Android then incorporates that source once, runs guarded ordinary build and publishes ONE client-source with R3C fixes and CS delta.",
-  "candidate": "Progress: isolated interim privacy renderer plus CS-1 Main Look Into; carries R3C, previous CS-1 consumers and Settings719. Later CS clients remain.",
+  "candidate": "Progress: CS-2 terminal call refusals and CS-5 sign-in birthday integration proof; carries isolated interim renderer, R3C, CS-1 consumers and Settings719. In-call reporting and CS-6 clients remain.",
   "reviewBase": "b5c927f4e56ee2451500688119f70fa7439c4abb",
   "boundFilesFinal": false,
-  "status": "Eleven cumulative required hashes; prior nine unchanged; 344/349 bindings match. New bound files: CurrentPolicy.jsx and nativeAttachmentActions.js. Final CS refresh only per243, except the separately authorized interim web assembly above.",
+  "status": "Eleven cumulative required hashes unchanged; 344/349 bindings match. No new bound-file edit this turn. Final CS refresh only per243, except the separately authorized interim web assembly.",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",

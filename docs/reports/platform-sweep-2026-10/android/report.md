@@ -431,3 +431,8 @@ Containing commit, basec17343f76215798a825b0d0a31e8f3b9cfe26da0: phone and deskt
 ## Phase3 r3: interim privacy and Main Look Into
 
 Base72a1ac97/#1465. Isolated two-file notice commit c37dee83c176ed08e030405e1a8b5117cf67bf8a is ready for the server interim web assembly; it does not publish the notice. Main Look Into staged native DM and channel refusal subset source/fixture fixed-unverified; canonical042/906 remain open.171newbrowser+79heldregression,60/60Node,10-filelint.344/349bindingsmatch,11cumulativehashes;serverfinalCSrefresh except isolatedinterimwebgrant. No phone/social/build/deploy. Latestfollowdirective:no clientchange. Full details: r3-interim-and-lookinto.md; evidence/cs1-lookinto/verification.json; context.md.
+
+
+## Phase3 r3: call refusal and returning birthday integration
+
+Baseadba6bd8/#1467. PS-AGE-API-907 call refusal subset proposed fixed-unverified; in-call reporting remains open. PS-AGE-API-910 client prompt already exists; new actual AuthProvider/Login/BirthdayCompletion fixtures prove sign-in, support, completion and lock. Canonical907/910 andPS-3.21/24 stay in progress.156call+72birthday browser assertions,28Node,9filelint pass. MAIN UI TOUCHED:approvedCS2 call refusal/actions/roomstate; birthday unchanged. No phone/social/build/deploy.11cumulativehashes unchanged,344/349match. See r3-call-admission-and-birthday.md and evidence/cs2-cs5/verification.json.

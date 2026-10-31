@@ -1,6 +1,31 @@
 # Android PLATFORM-SWEEP context
 
-## 1. RESUME HERE
+## 1. RESUME HERE (current; supersedes the previous checkpoint below)
+
+Phase3 r3, task android-fix-continue, execution android-mvvul7mv-b0byv, causation58a8aaa5-f571-47b3-80a1-2268d84130d5/#1467. Exact input/base and last handoff: adba6bd8f0c59c5aee04a06530ecf75f2cd66b6a. This containing commit is CLIENT-WORK: CS2 terminal call admission + CS5 returning-account birthday proof. Read r3-call-admission-and-birthday.md and evidence/cs2-cs5/verification.json. Publish one handoff after commit/push; retry checks whether already posted. No client-source yet.
+
+DONE:907 call refusal subset source-fixed. Exact403 call_not_allowed from create/join/token/retry releases local room/tracks, clears session/credentials, disables call/Retry, fixed generic copy. No compensating leave/end. Single-flight and account/conversation/foreground guards prevent stale replies; delayed active-call poll cannot resurrect refused room. Conversation switch clears local room. Refusal resets on context change/remount; later explicit attempts still ask server. In-call reporting remains open.
+
+910: existing Round2 prompt is complete on published shape, NO birthday product edit. Actual AuthProvider/Login/BirthdayCompletion/Contact tests prove password/2FA/resumed-session gate, support roundtrip, one completion POST, exact409 lock and malformed/review failures. Canonical907/910 andPS3.21/24 remain in progress; client subsets source/fixture only, not reviewed/installed/live/owner accepted.
+
+PROOF:156call+72birthday browser assertions,28Node,9filelint,diff-check pass. Final0runtime/external/realAPI. SDK/HTTP doubles only, no real calls. Exactadba6bd8 MessagesSection/currentformatter negative control repeats denied admission. LookInto callbuttons are hidden: no callableVerseUI or phoneproof. Synthetic999/998/997; birthday1995 only. Screenshots inspected. Own sweepcs2/sweepcs5 browsers andVite4246 stopped. MAIN UI TOUCHED:approvedCS2 refusal/actions/roomstate. Socialdelta0. Phones untouched. Skillsplaywright.
+
+INPUTS: contextfirst, branchesfetched,3 #1467 artifacts verified,12 inheriteduntrackedentriespreserved. Inboxreadonce through1468. Exactminor-mode.2@2739820c SHA b14dc077fcf3d04b013237d2a20865e2b7348ec16d3818c7aac6ca6a8a4027db; signup-gates.4@05b7fa6e SHA a0f2714c354863cb11a975b4cde4ae5061035484f995d5dc1dd5f6d4e2f71664. Copies/inputs in evidence/cs2-cs5. No server-work merged. Fetch observedcc449b68; no unpublished contract consumed.
+
+BINDINGS:11 cumulative required hashes unchanged;344/349match. Samefive mismatches:settingsBlock,AestheticPhoneSettings,SettingsDangerZone,CurrentPolicy,nativeAttachmentActions. No newlyboundedit. BOUND FILES FINAL:no for cumulativeCS. Backend/shared/admin still1bc24f8a6314faf4b74c81ebaba1ac2b0a70f318;activationAllowed=false;3guardsfalse;lock2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e. No build/install/deploy. Binding cadence243 unchanged; interim c37dee83c-only web exception below carries.
+
+## 2. Next step (current)
+
+1. CS2 in-call reporting remains: use published server contract;1459 authorizes existing report endpoint/user_profile Main,verse_profile Versepersona,spam/other fixture reasons. Server was preparing optional callmetadata; verify its published exactcontract before consuming it. No invented fields, no realcalls. HiddenLookInto callUI is a limit, not authorization to add callentry.
+2. CS5 prompt complete on published shape. Carry fixtures; native/store/liveproof awaits combinedrelease/ownerconditions, not duplicateUI.
+3. CS6 missing scan-onattach/optimistic send clients next against published contracts. Cache4183e3d4changednowire. Forwardreuse was awaiting coordinator/serverdirection; consume published nextinput. Firstfullrollingpassownergrant;CS4NCMECpending.
+4. FinalCSserver-source: incorporateONCE, guardedordinarybuild exactlock, ONE R3C+CS+719client-source for contractreview/iPhoneparity/bothphones. Keep latestrequestcurrent; no intermediatebindingrefresh.
+5. Latest followrule1463/minor-mode.2 says NO clientchange; supersedes earlierfriendscopyinstruction. Mainfriendstand-in limitation belongscoordinator/server. No inventedpermission/followcontract.
+6. Interimweb remains isolatedc37dee83c+catalog/bindingonly underownergrant; serverowns publicationproof. No notice-live claim here.
+
+All standing owner decisions, previous completed chunks, historical A16 preservation, legal notice cherry-pick, 719/R3C status and open findings below carry. Previous sections describe the earlieradba6bd8 checkpoint only; use current section above for priority/status.
+
+## Previous checkpoint (superseded where the current section differs)
 
 Phase3 r3, android-fix-continue, execution android-mvvtzpbi-4tbfg, causation399d092b-83f0-4a95-b782-e18cfa5f7ac5/#1465. Exact input/base and last handoff72a1ac97eb7457f29d4b31af7bfc6ef64a21d216. This containing commit is CLIENT-WORK: interim privacy renderer + CS1 Main Look Into. Read r3-interim-and-lookinto.md and evidence/cs1-lookinto/verification.json. Publish once after commit/push; retry checks what is already published. No candidate yet.
 
@@ -20,7 +45,7 @@ Carried:72a1ac97/#1465phoneAesthetic+genericChatBlockDM/room239browser84held27No
 
 A16untouched.Historicalread2026-10-31T01:29:55Z account30,/main/messages,5drafts/0actions/0mutations;journal89a47be1b5770e204db04999b05b95847419b31c98e38ba2fcd8c58da305dac5. APK46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b/sourceccee4b3f1.0.0+2. Lock/forwardreleasedthen;noavailabilityassumption.912latencypartialsenderonly,recipient28missing,DMPDFunavailable;911WebView155predicate trueonly,iMac#1450WKWebView/Safari predicate trueonly. No call/key/workerproof. Calls encrypted in transit and not recorded;DMsserver-readable. Samples340/341/3489cleaned#1408;717oldreceiptGET404notvalidv2,discarddisabled,waitreviewedroute live;neverforcecleanup.
 
-## 2. Next step and owner decisions
+## Previous checkpoint next steps (see current section first)
 
 1. Server interim web assembly can use isolatedc37dee83c + its binding in latestrequest, NOT thiscontainingCSdelta. Follow grant/proposal; publicationproofserver. No ordinary clientbuild untilfinalCSsource.
 2. NextauthorizedCS2/CS5:hash-verifypublished source/contracts05b7fa6e949a57042ceb5accfd25e8d749591b75 (plus followpredicate2739820c) beforefixtures. /calls/create,/join,/token403call_not_allowed=>This call isn't available. no retry. In-callreportexistingPOST/moderation/report user_profile Main,verse_profile Verse;spam/other onlytests;servercallmetadatafollowuppending,don'tinventfields. Neverrealcalls. birthdayRequired atsign-in=>prompt,/auth/complete-birthday,409birthday_lockedlocked;fixturesonly.

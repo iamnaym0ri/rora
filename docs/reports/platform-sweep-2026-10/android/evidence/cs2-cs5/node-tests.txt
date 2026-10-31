@@ -1,0 +1,36 @@
+✔ an unreachable backend is not a logout (11.1659ms)
+✔ a connection that drops mid-session does not blank the screen (0.3903ms)
+✔ the server's own unavailable code maps to the same retryable state (0.7826ms)
+✔ only an actual 401 signs the account out (0.4836ms)
+✔ a 5xx or a rate limit is never mistaken for a sign-out (0.7856ms)
+✔ an unrecognised restriction is a restriction, not a logout (0.3295ms)
+✔ each restriction code keeps its own identity and payload (0.4906ms)
+✔ a pending challenge is never an authenticated session (0.3898ms)
+✔ an unfinished signup does not reach protected content (0.327ms)
+✔ gates are read from the server's answer, in the order requireAuth applies them (1.5594ms)
+✔ an outstanding legal answer is not evidence that acceptance is missing (0.3498ms)
+✔ only a fully cleared account renders protected content (1.2496ms)
+✔ an unsettled probe reveals nothing (1.8758ms)
+✔ classifyAuthFailure separates transport from verdict (1.8398ms)
+✔ paired native comment JSON/header survives restart and explicit retry with one identity (17.3895ms)
+✔ removing a submission during its initial checkpoint prevents dispatch and late resurrection (10.4282ms)
+✔ a failed deletion is never acknowledged as a saved cancellation (1.1986ms)
+✔ draft reload, bounded eviction, quota/corruption/future format, expiry and account reset (2.5649ms)
+✔ real journal survives committed/lost response; retry after restart resolves without another POST (1.9843ms)
+✔ cancel, current account, durable-before-dispatch, explicit retry and attempt/age bounds (2.5672ms)
+✔ receipt access refusal after a lost response never makes the uncertain send clearable (4.107ms)
+✔ peek asks the server by operation ID without the lock, a POST or a journal change (17.6348ms)
+✔ call leave/background closes tracks; late permission completion cannot reopen the old room (2.0789ms)
+✔ Channel Hub deadline releases a hung send without automatic retry (31.2613ms)
+✔ only the exact typed policy refusal terminates admission (3.5327ms)
+✔ country and adult-state gates require their exact status and code (3.4072ms)
+✔ advisory country probe does not infer a refusal from missing or unrelated data (0.9586ms)
+✔ a repeated birthday save is complete only with explicit locked acknowledgment (0.6832ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 430.5671

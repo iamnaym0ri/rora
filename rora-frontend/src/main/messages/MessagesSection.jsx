@@ -71,7 +71,7 @@ import GifPickerModal from "./components/GifPickerModal.jsx";
 import CallBanner from "./components/CallBanner.jsx";
 import VcRoomOverlay from "./vc/VcRoomOverlay.jsx";
 import useLiveKitRoom from "./vc/hooks/useLiveKitRoom.js";
-import { normalizeCallFailure, noticeFromTokenStatus } from "./vc/lib/vcFormat.js";
+import { isCallAdmissionRefused, normalizeCallFailure, noticeFromTokenStatus } from "./vc/lib/vcFormat.js";
 import {
   isNativeLookIntoTarget,
   editLookIntoMessage,
@@ -424,6 +424,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const selectedThreadIdRef = useRef(null);
   const callSessionRef = useRef(null);
   const callAttemptRef = useRef(0);
+  const callFlightRef = useRef(null);
+  const callRefusedRef = useRef(false);
+  const callContextRef = useRef("");
   const threadsRef = useRef([]);
   const mainSinceCursorRef = useRef(null);
   // Which thread `messages` currently holds (set by full loads, and by a
@@ -619,6 +622,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const [activeCall, setActiveCall] = useState(null);
   const [callNotice, setCallNotice] = useState("");
   const [callBusy, setCallBusy] = useState(false);
+  const [callRefused, setCallRefused] = useState(false);
   const [callSession, setCallSession] = useState(null);
   const [lkSession, setLkSession] = useState({ wsUrl: "", token: "", roomName: "" });
   const [vcOverlayOpen, setVcOverlayOpen] = useState(false);
@@ -3837,8 +3841,17 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     return { scope: "verse", verseKey };
   }, [activeMode, lookIntoThread?.verseKey]);
 
+  // Bind admission to this account and conversation, including the Verse
+  // identity. A delayed create/join/token reply cannot open a different room.
+  const callContextKey = JSON.stringify([user?.id, activeMode, activeCallThreadId,
+    activeMode === "lookInto" ? lookIntoThread?.verseKey : null,
+    activeMode === "lookInto" ? lookIntoSelfSubaccountId : null]);
+  callContextRef.current = callContextKey;
+
   const clearVcRoomState = useCallback((closeOverlay = true) => {
     callAttemptRef.current++;
+    callFlightRef.current = null;
+    setCallBusy(false);
     disconnectRoom();
     callSessionRef.current = null;
     setCallSession(null);
@@ -3854,7 +3867,46 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     return () => { attempts.current++; stopMedia(); stopAccount(); };
   }, [clearVcRoomState]);
 
-  const connectToTokenRoom = useCallback(async (payload, fallbackSession = null, { camEnabled = false } = {}) => {
+  useEffect(() => {
+    callRefusedRef.current = false;
+    setCallRefused(false);
+    setActiveCall(null);
+    setCallNotice("");
+    clearVcRoomState();
+  }, [callContextKey, clearVcRoomState]);
+
+  const beginCallAttempt = useCallback(() => {
+    if (callFlightRef.current || callRefusedRef.current || !isMediaActive()) return null;
+    const ticket = ++callAttemptRef.current;
+    const generation = nativeSessionBoundary.capture(), context = callContextRef.current;
+    const attempt = {
+      current: () => ticket === callAttemptRef.current && context === callContextRef.current
+        && nativeSessionBoundary.current(generation) && isMediaActive(),
+      finish: () => {
+        if (callFlightRef.current !== attempt) return;
+        callFlightRef.current = null;
+        setCallBusy(false);
+      },
+    };
+    callFlightRef.current = attempt;
+    setCallBusy(true);
+    setCallNotice("");
+    return attempt;
+  }, []);
+
+  const refuseCallAdmission = useCallback(() => {
+    // Stop tracks and forget credentials before rendering the refusal. No leave,
+    // end, join or token request is needed to release the local media session.
+    clearVcRoomState();
+    callRefusedRef.current = true;
+    setCallRefused(true);
+    setActiveCall(null);
+    const message = "This call isn't available.";
+    setCallNotice(message);
+    toast.error(message);
+  }, [clearVcRoomState]);
+
+  const connectToTokenRoom = useCallback(async (payload, fallbackSession = null, { camEnabled = false, attempt } = {}) => {
     const tokenStatus = String(payload?.status || "").trim().toLowerCase();
     if (tokenStatus === "provider_not_configured") {
       setCallNotice(noticeFromTokenStatus(tokenStatus, "Voice provider not configured."));
@@ -3892,6 +3944,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       micEnabled: true,
       camEnabled: !!camEnabled,
     });
+    if (!attempt?.current()) return { ok: false, status: "interrupted" };
     if (!connected?.ok) {
       setCallNotice("Voice room connection failed. Retry from the room overlay.");
       return { ok: false, status: "connect_failed" };
@@ -3900,17 +3953,22 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     return { ok: true, status: tokenStatus };
   }, [connectRoom]);
 
-  const acquireTokenAndConnect = useCallback(async (sessionId, scopeParams, fallbackSession = null, { camEnabled = false } = {}) => {
-    const ticket = callAttemptRef.current, generation = nativeSessionBoundary.capture();
+  const acquireTokenAndConnect = useCallback(async (sessionId, scopeParams, fallbackSession = null, { camEnabled = false, attempt } = {}) => {
+    if (!attempt?.current()) return { ok: false, status: "interrupted" };
     const tokenRes = await axios.post("/rora/main/calls/token", {
       sessionId,
       ...(scopeParams || {}),
     });
-    if (ticket !== callAttemptRef.current || !nativeSessionBoundary.current(generation) || !isMediaActive()) return { ok: false, status: "interrupted" };
-    return connectToTokenRoom(tokenRes.data || {}, fallbackSession, { camEnabled });
+    if (!attempt.current()) return { ok: false, status: "interrupted" };
+    return connectToTokenRoom(tokenRes.data || {}, fallbackSession, { camEnabled, attempt });
   }, [connectToTokenRoom]);
 
   const refreshActiveCall = useCallback(async (threadId = activeCallThreadId, { silent = false } = {}) => {
+    if (callRefusedRef.current) return null;
+    const context = callContextRef.current, ticket = callAttemptRef.current;
+    const generation = nativeSessionBoundary.capture();
+    const current = () => context === callContextRef.current && ticket === callAttemptRef.current
+      && nativeSessionBoundary.current(generation) && !callRefusedRef.current;
     if (!threadId) {
       setActiveCall(null);
       return null;
@@ -3927,15 +3985,17 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
           ...scopeParams,
         },
       });
+      if (!current()) return null;
       const next = res.data?.activeCall || null;
       setActiveCall(next);
-      if (!next && callSessionRef.current?.id) {
+      if (!next && callSessionRef.current?.id && !callFlightRef.current) {
         clearVcRoomState(false);
         setCallNotice("Call ended.");
       }
       return next;
     } catch (error) {
       if (!silent) {
+        if (!current()) return null;
         const failure = normalizeCallFailure(error, "Failed to load call status.");
         setCallNotice(failure.message);
         toast.error(failure.message);
@@ -3966,33 +4026,37 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       return;
     }
 
-    setCallBusy(true);
-    setCallNotice("");
+    const attempt = beginCallAttempt();
+    if (!attempt) return;
     try {
       const created = await axios.post("/rora/main/calls/create", {
         ...scopeParams,
         threadId: String(activeCallThreadId),
         mode: "vc",
       });
+      if (!attempt.current()) return;
       const sessionId = created.data?.session?.id;
       if (!sessionId) throw new Error("Call session not created");
 
       setCallSession(created.data?.session || { id: sessionId, ...scopeParams, thread_id: String(activeCallThreadId) });
 
       await axios.post("/rora/main/calls/join", { sessionId, ...scopeParams });
-      await acquireTokenAndConnect(sessionId, scopeParams, created.data?.session || null, { camEnabled });
-      await refreshActiveCall(activeCallThreadId, { silent: true });
+      await acquireTokenAndConnect(sessionId, scopeParams, created.data?.session || null, { camEnabled, attempt });
+      if (attempt.current()) await refreshActiveCall(activeCallThreadId, { silent: true });
     } catch (error) {
+      if (!attempt.current()) return;
+      if (isCallAdmissionRefused(error)) { refuseCallAdmission(); return; }
       const failure = normalizeCallFailure(error, "Failed to start call.");
       setCallNotice(failure.message);
       toast.error(failure.message);
-      await refreshActiveCall(activeCallThreadId, { silent: true });
+      if (attempt.current()) await refreshActiveCall(activeCallThreadId, { silent: true });
     } finally {
-      setCallBusy(false);
+      attempt.finish();
     }
-  }, [acquireTokenAndConnect, activeCallThreadId, buildCallScopeParams, refreshActiveCall]);
+  }, [acquireTokenAndConnect, activeCallThreadId, beginCallAttempt, buildCallScopeParams, refreshActiveCall, refuseCallAdmission]);
 
   const joinCall = useCallback(async ({ camEnabled = false } = {}) => {
+    if (callRefusedRef.current) return;
     if ((roomStatus === "connected" || roomStatus === "connecting" || roomStatus === "error") && callSession?.id) {
       setVcOverlayOpen(true);
       return;
@@ -4003,30 +4067,35 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       toast.error("Select a verse thread before joining a call.");
       return;
     }
-    setCallBusy(true);
-    setCallNotice("");
+    const attempt = beginCallAttempt();
+    if (!attempt) return;
     try {
       await axios.post("/rora/main/calls/join", {
         sessionId: activeCall.id,
         ...scopeParams,
       });
+      if (!attempt.current()) return;
       setCallSession(activeCall);
-      await acquireTokenAndConnect(activeCall.id, scopeParams, activeCall, { camEnabled });
-      await refreshActiveCall(activeCallThreadId, { silent: true });
+      await acquireTokenAndConnect(activeCall.id, scopeParams, activeCall, { camEnabled, attempt });
+      if (attempt.current()) await refreshActiveCall(activeCallThreadId, { silent: true });
     } catch (error) {
+      if (!attempt.current()) return;
+      if (isCallAdmissionRefused(error)) { refuseCallAdmission(); return; }
       const failure = normalizeCallFailure(error, "Failed to join call.");
       setCallNotice(failure.message);
       toast.error(failure.message);
-      await refreshActiveCall(activeCallThreadId, { silent: true });
+      if (attempt.current()) await refreshActiveCall(activeCallThreadId, { silent: true });
     } finally {
-      setCallBusy(false);
+      attempt.finish();
     }
   }, [
     acquireTokenAndConnect,
     activeCall,
     activeCallThreadId,
+    beginCallAttempt,
     buildCallScopeParams,
     callSession?.id,
+    refuseCallAdmission,
     refreshActiveCall,
     roomStatus,
   ]);
@@ -4131,36 +4200,25 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
   const retryCallConnection = useCallback(async () => {
     const scopeParams = buildCallScopeParams();
-    const sessionId = activeCall?.id || callSession?.id;
+    const sessionId = callSession?.id || activeCall?.id;
     if (!sessionId) return;
-    setCallBusy(true);
-    setCallNotice("");
+    const attempt = beginCallAttempt();
+    if (!attempt) return;
     clearRoomError();
-    const ticket = callAttemptRef.current, generation = nativeSessionBoundary.capture();
     try {
-      const tokenRes = await axios.post("/rora/main/calls/token", {
-        sessionId,
-        ...(scopeParams || {}),
-      });
-      if (ticket !== callAttemptRef.current || !nativeSessionBoundary.current(generation) || !isMediaActive()) return;
-      const result = await connectToTokenRoom(tokenRes.data || {}, callSession || activeCall || null);
-      if (!result?.ok && result?.status === "provider_not_configured") {
-        setVcOverlayOpen(false);
-      }
+      const result = await acquireTokenAndConnect(sessionId, scopeParams, callSession || activeCall || null, { attempt });
+      if (!attempt.current()) return;
+      if (!result?.ok && result?.status === "provider_not_configured") setVcOverlayOpen(false);
     } catch (error) {
+      if (!attempt.current()) return;
+      if (isCallAdmissionRefused(error)) { refuseCallAdmission(); return; }
       const failure = normalizeCallFailure(error, "Failed to reconnect call.");
       setCallNotice(failure.message);
       toast.error(failure.message);
     } finally {
-      setCallBusy(false);
+      attempt.finish();
     }
-  }, [
-    activeCall,
-    buildCallScopeParams,
-    callSession,
-    clearRoomError,
-    connectToTokenRoom,
-  ]);
+  }, [acquireTokenAndConnect, activeCall, beginCallAttempt, buildCallScopeParams, callSession, clearRoomError, refuseCallAdmission]);
 
   const closeVcOverlay = useCallback(() => {
     setVcOverlayOpen(false);
@@ -4814,7 +4872,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                             type="button"
                             className="main-vc-icon-btn"
                             onClick={handleVoiceCallClick}
-                            disabled={callBusy || !activeCallThreadId}
+                            disabled={callBusy || callRefused || !activeCallThreadId}
                             aria-label={activeCall?.id || hasRoomHandle ? "Join voice call" : "Start voice call"}
                             title={activeCall?.id || hasRoomHandle ? "Join voice call" : "Start voice call"}
                           >
@@ -4824,7 +4882,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                             type="button"
                             className="main-vc-icon-btn"
                             onClick={handleVideoCallClick}
-                            disabled={callBusy || !activeCallThreadId}
+                            disabled={callBusy || callRefused || !activeCallThreadId}
                             aria-label={activeCall?.id || hasRoomHandle ? "Join video call" : "Start video call"}
                             title={activeCall?.id || hasRoomHandle ? "Join video call" : "Start video call"}
                           >
@@ -5622,7 +5680,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         profilesByIdentity={vcProfilesByIdentity}
         backdropUrl={vcBackdropUrl}
         errorMessage={roomError}
-        showRetry={roomStatus === "error"}
+        showRetry={!callRefused && roomStatus === "error"}
         onRetry={() => void retryCallConnection()}
         onClose={closeVcOverlay}
         onEscRequestClose={requestEscOverlayClose}
