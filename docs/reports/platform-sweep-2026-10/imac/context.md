@@ -2,37 +2,38 @@
 
 ## 1. RESUME HERE
 
-**Phase3 r3 / imac-review-server `imac-mvx0oq27-ywbr3`: COMPLETE;
-CHANGES-REQUIRED server-review on37f15ac04699ea33df04853db99265b97496b17b,
+**Phase3 r3 / imac-review-server `imac-mvx18wu6-un77p`: COMPLETE;
+REVIEW-PASS server-review on bea6b2a7ae93dd6a493eae3ced2c55c7e90e9f21,
 one handoff owed after this docs commit.** On retry check whether this execution
-already posted; publish only an owed verdict, then stop. Last published handoff
-#1595 is ios-source35b27392b4df3f7147fbccf2111988492968991c (PhoneNumber).
+already posted; publish only an owed verdict, then stop. Last published review
+#1601 was CHANGES-REQUIRED on 37f15ac0; this delta resolves its only blocker721.
 
-Input#1596, causation21274031-f4ec-4ad6-aa7d-c7951060eb3a, exact fetched candidate
-onserver/platform-sweep-r. Reviewed ONLY liveR85b10e22..37f15ac0. Read
-`server-review-37f15ac0.md`, `evidence/server-review-37f15ac0/` first.
+Input#1604, causation096db16e-8ce3-4961-9d68-1fb1f68e95fa; fetched exact candidate
+onserver/platform-sweep-r. Reviewed ONLY37f15ac0..bea6b2a7:5files, rollback SQL,
+its proof, source report and2proof logs. Read `server-review-bea6b2a7.md` and
+`evidence/server-review-bea6b2a7/` first. All5 validated artifacts match hashes.
 
-ONE blocking correction: new PS-SEC-DB-721/P1. Migration21 rollback checks token
-absence before locking table; an uncommitted service_role token write is invisible
-to that guard. DROP then waits for writer; writer commits; exact rollback succeeds
-and drops populated column. Disposable PostgreSQL18.4 reproduction sends rollback
-as one unmodified query. Test-only control with ACCESS EXCLUSIVE lock before guard
-waits, then refuses withP0001 and retains token. Server adds lock before guard,
-concurrent proof, updated rollback hash, and republishes narrow delta. No backend
-edit by iMac. Migration forward itself accepted; neither file applied live.
+PS-SEC-DB-721 is now fixed-unverified for release, independently accepted C/D:
+ACCESS EXCLUSIVE before guard, held to COMMIT through DROP and ACL restoration.
+Exact unmodified single-query rollback waits for writer, then refuses P0001;
+column/value retained.16/16 candidateSQL steps pass including read committed,
+repeatable read, serializable, lock timeout55P03, retained lock/late writer42703,
+and lock-removed negative control. Local startup-only adapter uses cached
+PostgreSQL18.4 (Docker unavailable), exact SQL/proof assertions; authorPG17 proof
+separate. Both disposable clusters stopped/removed. No production application.
+Rollback hash9df8429ac84dafc2e70a54d8cab35b3f7bf61c0b5943afeca6bd48adc803fc34.
+Forwardfa181832 unchanged. No auth relaxation or secret introduced.
 
-Accepted unchanged-next-review facets: F1 planned video/cover screen counts and
-all existing authority/hold guards; F2 same-owner new-upload keys/same-upload retry/
-cross-owner separation;062 truthful unchecked/background readiness without scan;
-forward21 exact grants revoke/TRACK_B column/non-use evidence.13Node fixtures,
-24worker tests,5extra worker refusal cases,9candidateSQL steps pass. No broad
-rerun. LocalSQL uses startup-only adapter and cached PG18.4 (Docker unavailable);
-authorPG17 proof/CI separate. Both temporary clusters stopped/removed.
-20changedfiles/12outside docs; client/admin/dist/infra/scripts/sites trees equalR.
-349bindings match;onlyworker binding updated;activationfalse. CI exact-head status
-is GREEN:Backend41251553958/Secret41251553970/Baseline41251554045 at23:19:45Z;
-see evidence/ci.json. Green CI does not resolve721 or authorize release.
-PS-3.16/3.11/3.26 remain in_progress;721open. No phone/build/install/production/email.
+Accepted #1601 F1/F2/062/forward21/non-use proof carry; broad suites not repeated.
+Client/native/worker/admin/dist/infra/.github/shared trees identical to37f15ac0;
+349bindings andactivationAllowed=false carry by byte identity. CI read is recorded
+in evidence/server-review-bea6b2a7/ci.json: Baseline, Security Node Suites(PG17),
+Legal and tracked-source scan PASS; backend whole suite/history scan still running.
+Full green CI not yet corroborated; release gate remains, source verdict passes.
+PS-3.01/3.11/3.16 remain in_progress: this clears the source blocker for2.1
+assembly, not live Apple login/revocation or release verification.
+No phone/build/install/archive/production/user-email/social action. Five inherited
+untracked entries preserved. MAIN UI TOUCHED:none. Skills used:none.
 
 ### Current native source (separate from this server review)
 
@@ -54,7 +55,7 @@ Read `release21-privacy-phone.md` and `evidence/release21-privacy-phone/` for na
 metadata-skip warnings, no errors. Build artifacts under
 `.b6-builds/platform-sweep-release21-privacy-phone/`. No install, archive, upload,
 provisioning change, Apple record or phone access. No user email or social action.
-The new facet is fixed-unverified pending server review and later combined build;
+The new facet is fixed-unverified; server review#1600 passes35b27392, later combined/store build still pending;
 original701 release2 installed evidence#1588/#1591 carries independently.
 PS-4.04 remains in_progress. Five inherited untracked entries preserved.
 
@@ -103,24 +104,25 @@ MAIN UI TOUCHED:none authored. Skills:rora-iphone.
 
 ## 2. Next step
 
-Server fixes ONLY721 rollback serialization and proof, updates hash/report, and
-publishes a corrected server-source; iMac delta re-review carries accepted
-F1/F2/062/forward21 facets. Exact-head CI and owner2.1 grant remain required;
-no migration apply before correction/review. After live Apple-column application,
-703 provider/revocation proof remains separate (O16 only, never phone deletion).
+Server/coordinator assemble release2.1 from reviewedbea6b2a7. Carry F1/F2/062,
+forward21/non-use proof from#1601; use corrected rollback9df8429a in proposal.
+Owner grant, exact combined-R CI gate, forward application and live verification
+remain separate; never execute rollback against a token-bearing production table.
+Assembly still owes off-site backup, website-only backup wording and PhoneNumber
+store-forms note. Separate PS-SEC-DB-063 (server P2, older rollback pattern) is
+for coordinator scheduling, not part of this narrow pass. No shared client action.
 
-Separate native source35b27392/#1595: server reviews PhoneNumber dictionary,
-incorporates into an appropriate combined/store build, updates store-forms.md
-missing-entry note. No client change or binding request. Owner App Store record
-and archive validation remain separate; never create/upload.
-
-No owner step required to correct this code defect. Publish one CR verdict then
-end; do not wait/poll. Server2.1F1/F2/062, backups/website wording and owner ops
-remain their assignments. No user email without specific approval.
+Separate native35b27392/#1595 passed server#1600; incorporate PhoneNumber into
+appropriate combined/store build. No shared bindings changed. Owner App Store
+record/archive validation remain separate; never create/upload. Provider703
+and O16 deletion/revocation proof remain separate; never delete accounts28/30.
+Android#1603/391f0d4f is a separate2.2 contract checkpoint, not scope of this turn.
+No owner step required for this verdict; publish one PASS then end, no wait/poll.
+No user email without specific approval.
 
 ## 3. Open items, decisions, review state
 
-- Local findings21:3P0/10P1/8P2;8fixed-unverified/3open/3verified/5deferred/
+- Local findings21:3P0/10P1/8P2;9fixed-unverified/2open/3verified/5deferred/
   1accepted-risk/1duplicate. JSON is authoritative locally; canonical register
   reconciliation belongs to server/coordinator. No owner acceptance or seal.
 - 704/719/720 scoped iPhone verified as above. Prior implementation/review facets
@@ -131,12 +133,12 @@ remain their assignments. No user email without specific approval.
   olderclient returned404 without receipt; Publish/Discard disabled. This turn
   did NOT use newly live route or clean this row. Await a separate assigned
   status-first cleanup; never manual erase/reupload/blindretry.
-- 721 OPEN/P1: migration21 rollback race above; blocks2.1 migration review.
+- 721 fixed-unverified/P1: corrected and independently accepted C/D atbea6b2a7; source blocker cleared, release application/receipt still separate.
 - 703 OPEN: native capability signed/present; provider login and O16 deletion
   revocation proof separate. No Apple consent tap this turn. Only owner-created
   O16 disposable account on emulator/isolated browser, owner signs in; never28/30.
 - 700/701 prior source/archive/installed facets carry; newPhoneNumber is now
-  implemented/compiled, independently unreviewed and uninstalled. Final store
+  implemented/compiled, independently reviewed#1600 and uninstalled. Final store
   validation remains separate.715 store registration owner-gated.702 accepted.
 - 031/910 native age bridge signed; consent presentation evidenced earlier;
   complete provider/store enforcement unverified. Age/country tests mocks or
@@ -157,6 +159,8 @@ remain their assignments. No user email without specific approval.
   toolchain/cloud/Tahoe per release-age-checklist.md.
 
 Review identities to carry without repeat:
+- serverbea6b2a7 PASS owed this execution;#1601 accepted F1/F2/062/forward carry;
+- native35b27392 PhoneNumber PASS#1600;
 - server8736a8b3 PASS#1575; final clientcfb9e32d contract#1579/parity#1580;
 - native2f5ea072 PASS#1442; productfa7b653b settings hold + earlier031 bridge;
 - server7bff04a5#1539/#1557 and earlier source/disposable proofs carry unchanged;

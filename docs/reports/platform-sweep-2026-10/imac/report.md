@@ -679,3 +679,18 @@ carry; server reconciles the release-wide register.717/provider/store/remaining
 CS work stay separate. The PhoneNumber manifest correction is required before
 store build; this exact release installation contains no product edits.
 See release2-iphone-receipt.md and evidence/release2-85b10e22/receipt.json.
+
+## Release 2.1 rollback correction — 31 October 2026
+
+REVIEW-PASS on exact server source bea6b2a7, scoped to 37f15ac0..bea6b2a7.
+PS-SEC-DB-721 is fixed-unverified for release: the lock precedes the preservation
+guard and stays through COMMIT. Independent exact-file race refuses and retains
+the column/value; candidate migration proof16/16 passes on disposable PG18.4.
+Author PG17 proof is separately hash-verified. F1/F2/062/forward and non-use proof
+carry from #1601. No product edit, live migration, phone or social action.
+Native PhoneNumber35b27392 has separately passed server#1600.
+Full evidence, final CI read and remaining release gates are in the delta report.
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-bea6b2a7.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-bea6b2a7/
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md

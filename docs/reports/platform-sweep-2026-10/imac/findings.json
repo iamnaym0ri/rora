@@ -432,9 +432,11 @@
     "evidence": [
       "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-31_21_oauth_identities_apple_column.rollback.sql:19,29 @ 37f15ac04699ea33df04853db99265b97496b17b: token absence checked before acquiring the table lock required for DROP",
       "D/local disposable PostgreSQL18.4: evidence/server-review-37f15ac0/reviewer-rollback-race.mjs sends the exact candidate rollback as one query while service_role has an uncommitted synthetic token write. The guard sees NULL; DROP waits for the writer; writer commits; rollback succeeds and removes the populated column. rollback-race.txt records outcome without token values.",
-      "D/control: adding a test-only ACCESS EXCLUSIVE table lock before the guard makes the same schedule wait, then refuse with P0001; column and synthetic stored value remain. No production writes."
+      "D/control: adding a test-only ACCESS EXCLUSIVE table lock before the guard makes the same schedule wait, then refuse with P0001; column and synthetic stored value remain. No production writes.",
+      "C corrected rollback @bea6b2a7ae93dd6a493eae3ced2c55c7e90e9f21 takes ACCESS EXCLUSIVE before the token guard and retains it through DROP and both GRANTs to COMMIT. SHA256 9df8429ac84dafc2e70a54d8cab35b3f7bf61c0b5943afeca6bd48adc803fc34. Forward fa181832 unchanged; all five validated input artifacts match.",
+      "D independent iMac re-review: exact corrected SQL in reviewer-rollback-race.mjs fixed mode waits for in-flight service_role write, refuses P0001, and retains column/value. Candidate migration21 pgproof 16/16, including all isolation levels, timeout, retained lock, late writer and lock-removed negative control. Local PostgreSQL18.4 with startup-only adapter; author PostgreSQL17 proof distinct. See server-review-bea6b2a7.md and evidence/server-review-bea6b2a7/. No live migration or rollback performed."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Acquire the table lock before reading the token-preservation guard and retain it through DROP/grant restoration; add this concurrent service_role writer scenario to migration21OauthIdentities.pgproof.mjs, refresh rollback hash and rerun CI on the corrected source. Keep the operational Apple-disable prerequisite.",
     "owner_decision_needed": false
