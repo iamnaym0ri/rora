@@ -10,14 +10,17 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
   - All 14 iOS fixture signals pass the real `storeAgeSignalSchema`, with the right bands.
   - **Next iMac review:** the delta from `2f5ea072`.
   - P3 note: the PrivacyInfo `OtherDataTypes` comment could also name the store age range.
-- **Previous fix chain (still NEXT for `server-fix-continue`):** `server-fix-continue` (exec `server-mvvr5594-glqv0`): **CS-1 chunk 2b done** (`phase3-round3.md` §4), published as server-work.
-  - **What it is:** the API half: the L1 stage returns `scanParts`; `scanPartStore.js` stores them as owned `scan_part:<sha>` stages and registers them, called from `stagedMediaUpload` and Channel Hub; the slot path uses `expandScanParts` (RPC `media_safety_expand_parts_v1`); the Resource location is stamped on the Resource only; the portal held-media summary excludes parts.
-  - **Tests:** pgproof `childSafetyCs1PartsSql` 12/12 (incl. the API half on real SQL); vitest `childSafetyCs1PartsStore` 13/13; `childSafetyL1Stage` 16/16 (entry-point contract pins the part-store callers); whole vitest 244 files 3600/3600; node:test upload suites 28/28.
-  - **Bindings refreshed:** `stagedMediaUpload.js`, `attachmentService.js`.
-  - **Chunk 2a** (`f2c92123`, §3): migration 15 `scan_parts` (sha `01f9ae11…`, rollback `40a8ec51…`), the worker covered-parent rule and validator, the manifest entry, parent-link contract S-1/S-2.
-  - **NEXT (`server-fix-continue`): chunk 2c = video covers on posts** (§4.4): the per-URL post job path in the worker must screen the registered parts of each video, through a read function granted to the media worker role.
-  - **Then:** the Discord avatar import (option b), the verdict cache, CS-2/3/5/6, 911, 025.
-  - **At the ONE CS server-source:** fold android's latest cumulative `legal-binding-request.json` (fetch `origin/android/platform-sweep`; at #1429 `594b9141` it changed `settingsBlock.jsx` and `AestheticPhoneSettings.jsx`) and name the commit folded.
+- **Current task (this handoff):** `server-fix-continue` (exec `server-mvvrnztx-q3bw7`): **CS-1 chunk 2c done** (`phase3-round3.md` §5), published as server-work.
+  - **Posts:** the worker screens a post video's registered covers (`VIDEO_PARTS_SQL`, `registered_video_parts`, `video_part_targets`); an incomplete set holds the post; budget 64.
+  - **Admissions:** an incomplete video set lists `partUnavailable` parts (worker: permanent `scan_part_unavailable`), so a video can't pass with its covers unchecked.
+  - **Uploads:** a video whose covers couldn't be stored answers the 503 hold.
+  - **Migration 15 sha is now `dab83d6a…`** (rollback `40a8ec51…`).
+  - **Tests:** pgproof 14/14; worker `scan_parts_contract` 18/18; vitest `childSafetyCs1PartsStore` 14/14; whole vitest 244 files 3601/3601; node:test upload 28/28.
+  - **Bindings refreshed:** `stagedMediaUpload.js`, `rora_embed_worker.py`.
+  - **NEXT (`server-fix-continue`):** the Discord connector avatar import (option b): on connector link/refresh, fetch the avatar from a fixed Discord CDN host, put it through L1 (stage) and L2 (admission/slot), and serve a Rora media reference; on failure or refusal show no avatar, never hotlink. That needs a client change for android (read the stored image).
+  - **Then:** the verdict cache (CS-6 item 3), CS-2/3/5/6, 911, 025.
+  - **At the ONE CS server-source:** fold android's latest cumulative binding request.
+  - **Chunk history:** 2b #1440 `5101cced` (§4); 2a #1434 `f2c92123` (§3).
 - **Previous:** `server-fix-continue` (exec `server-mvvmcpbt-fbhsw`): chunk 2a, #1434 `f2c92123`.
 - **Last task (review):** `server-review-client` (exec `server-mvvmngot-kxu2x`, a3) on android client-source `3eef61b3` (#1413), delta from `7f1d6b11`: **CHANGES-REQUIRED, narrow**. Report `client-review-3eef61b3.md`.
   - **R3C-1** (904): a data deletion whose request never committed (404 status) has no same-key retry; it blocks end-link and controls saves on that device. Reproduction: `evidence/r3-client-3eef61b3/`.
@@ -212,6 +215,9 @@ All of these are owner-granted direct-session steps. Never run them from a relay
 
 ## 5. What not to redo
 
+- **r3 CS-1 chunk 2c (30 Oct):** done.
+  - The pgproof reads `VIDEO_PARTS_SQL` out of `rora_embed_worker.py` by regex. Keep the constant a plain triple-quoted string with `%s` placeholders.
+  - The worker post-loop test compiles `screen_post_for_publication` + `video_part_targets` with `ast` and stubs every I/O name. A new dependency of that function must be added to `post_functions()` in `proofs/scan_parts_contract.py`.
 - **r3 CS-1 chunk 2b (30 Oct):** done.
   - `tests/childSafetyCs1PartsStore.test.mjs` 13/13. It needs `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` set (use `/tmp/ps-run/suite.sh` or export them).
   - The Channel Hub harness needs `replayed` on the fake stage (the receipt schema).

@@ -315,3 +315,50 @@ With chunk 2a (§3), a PDF uploaded to a Verse resource or a Channel Hub chat is
 1. **Video covers on posts.** Posts reach L2 through the per-URL `moderation_media_jobs` path (`asyncMediaReview.js`), not through admissions. Their parts are now stored but not yet screened; L1 already covers them. The fix: the post job's worker path also screens the registered parts of each video it reads, through a read function granted to the media worker role, with the same "every part present" rule. Until then, a post video's cover art is matched against known content (L1) but not checked for nudity (L2). A browser's video element doesn't render an MP4 `covr` atom.
 2. **The Discord connector avatar import** through admission (option b, decided).
 3. **The verdict cache** (CS-6 item 3). **Then:** CS-2, CS-3, CS-5, CS-6, 911 and 025.
+
+## 5. CS-1 chunk 2c (PS-SAFE-API-906, P0; pipeline L2 / D2-L1): video covers on posts, and videos fail closed everywhere
+
+Chunk 2b left one surface (§4.4): post videos. Planning it showed a second gap, in chunk 2a's own rule. A video is screened on its frames whatever happens, so "an incomplete set changes nothing" left a video's covers unchecked instead of holding it. Both are closed here.
+
+### 5.1 What changed (source)
+
+- **Posts** (`embed-worker/rora_embed_worker.py`, `screen_post_for_publication`):
+  - each resolved post video now also screens its registered cover pictures as images, in the same whole-post verdict; a positive cover removes the post exactly as a positive attachment does;
+  - the covers come from `VIDEO_PARTS_SQL` (`registered_video_parts`), under the builder's rule: every registered part still a stored private `image/jpeg` stage of the owner, created for exactly these video bytes;
+  - `video_part_targets` returns `[]` (no registered covers: the video is screened as before), `None` (a registered set missing any part: the post is held for a person, `screening_unavailable`) or the cover targets;
+  - a whole post screens at most `POST_MAX_SCREENS = 64` images and videos; beyond that it is held for a person, never truncated;
+  - `resolve_screening_target` now also returns the bucket and key it already read;
+  - without migration 15 (no table), the video is screened as before.
+- **Admissions** (migration 15's expansion, revised):
+  - an incomplete **video** set now lists every registered part **without a location** (`partUnavailable`; one digestless placeholder if even the part rows are gone);
+  - the worker answers such a part as a permanent `scan_part_unavailable`, so the admission is held for a person;
+  - `covered_by_parts` counts only parts with a location;
+  - a PDF or audio file's incomplete set is unchanged: held for a person as an unsupported class.
+- **Uploads** (`shared/stagedMediaUpload.js`): a **video** whose L1-cleared covers could not be stored now answers the retryable hold (`media_upload_transient`, 503) instead of being delivered with its covers unchecked by L2. A PDF or audio file in the same situation still uploads and waits for a person. A video without covers stores nothing and is unaffected.
+
+### 5.2 Proof
+
+| Check | Result |
+|---|---|
+| D `childSafetyCs1PartsSql.pgproof` | **14/14**. Two new checks:<br>- **video fails closed:** one expired cover makes the builder list both registered covers without a location (`partUnavailable`, no `partKey`/`partBucket`/`objectKey`, the registered digests); with every part row gone, one digestless placeholder; a PDF's incomplete set is still simply `awaiting_review`;<br>- **post path:** the worker's `VIDEO_PARTS_SQL`, taken verbatim from `rora_embed_worker.py`, answers both covers of a complete set, null stage columns for an expired cover, and nothing for another owner, another video or different bytes. |
+| I `scan_parts_contract.py` | **18/18** (11 from §3.2 plus 7). These run the REAL `screen_post_for_publication` compiled from the worker source, with recorded I/O:<br>- the video and its cover are screened in one verdict and released;<br>- a positive cover removes the post;<br>- an incomplete set holds it (`screening_unavailable`), and the cover is not screened;<br>- no covers: the video as before;<br>- over the budget: held, nothing screened.<br>Also covered: the `video_part_targets` rule (5 shapes), and that a `partUnavailable` part is a permanent failure that never covers. |
+| Negative control | Removing only the post-path cover line: 4 of the 7 post tests fail. Restored. |
+| I `childSafetyCs1PartsStore` | **14/14** (+1): an MP4 with a cover whose part storage fails answers the 503 hold and registers nothing; a plain MP4 uploads. |
+| Whole vitest | **244 files, 3601/3601** |
+| node:test | `msgMediaSafetyUnits` 23/23, `operatorMediaUpload` 1/1, `stagedMediaUpload` 4/4 |
+| Worker proofs | `media_policy_contract` OK. `specialist_and_result_contract` has the same 5 PIL errors as on the base tree (environment). |
+
+### 5.3 Release entries (release 2; these supersede §3.3's migration hash)
+
+- **Migration 15** `PLATFORM_SWEEP_2026-10-30_15_scan_parts.sql`, now sha256 `dab83d6ae995897f7f824764a509274bf33c669bab9e5170f3dd1e8b898fa282` (the expansion's video branch). Rollback unchanged, `40a8ec51c8f1611cb458dae6ef14a1d1eba5fd2562074cb252a37d4ebca63fe2`. Prerequisite read, order and after-apply checks as in §3.3.
+- **Bindings refreshed (2):** `backend-logic/shared/stagedMediaUpload.js` (`f11cf387…`) and `embed-worker/rora_embed_worker.py` (`362bec67…`). `checkLegalRelease`: the 4 inherited issues plus android's `rora-frontend` bytes; `activationAllowed=false`.
+- **The embed worker deploy carries the post path.** Until it deploys, a post video's covers get L1 only (as before chunk 2).
+- **Smoke test addition:** a benign generated MP4 with a colour-square cover posted in a test Verse is released after Vision screened both the video and the cover.
+
+### 5.4 State of CS-1 and what's next
+
+CS-1 (PS-SAFE-API-906) is complete on source on every surface that admits a PDF, audio or video: L1 since chunk 1, L2 since chunks 2a to 2c. One item remains:
+
+1. **The Discord connector avatar import** through admission, L1 and L2 (option b, decided). Today it is hotlinked from Discord's CDN (§1.4).
+
+Then the verdict cache (CS-6 item 3), CS-2, CS-3, CS-5, CS-6, 911 and 025. At the one CS server-source: android's latest cumulative binding request.

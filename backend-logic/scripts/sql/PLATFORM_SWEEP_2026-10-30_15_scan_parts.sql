@@ -12,8 +12,10 @@
 --   * media_safety_expand_parts_v1: in the admission builder, a pdf/audio/video object with a registered
 --     set whose parts are ALL still stored gets its parts appended as image objects (partBucket, partKey,
 --     sha256, partOf, partKind, partOrdinal); a pdf/audio parent is marked coveredByParts and is no
---     longer an unsupported class. A missing, incomplete or expired set changes nothing: the object is
---     held for a person exactly as before (fail closed). Audio with no picture registers no set.
+--     longer an unsupported class. A missing, incomplete or expired set changes nothing for a pdf/audio
+--     object: it is held for a person exactly as before. An incomplete video set lists its parts without
+--     a location (partUnavailable), which the worker can never read, so that video is held for a person
+--     too (fail closed; a video's covers are never silently skipped). Audio with no picture registers no set.
 --   * media_safety_build_admission_v1 (SENSITIVE: the hold builder every media message goes through):
 --     the reviewed text of MEDIA_SAFETY 04 with exactly two statements changed (the expansion call and
 --     the class list that ignores covered parents). Replaced only when the live definition is exactly the
@@ -174,6 +176,21 @@ BEGIN
       -- Every registered part must still be there; otherwise nothing is claimed (the object is held for a person).
       IF n = s.part_count THEN
         o := o || CASE WHEN o ->> 'class' IN ('pdf', 'audio') THEN jsonb_build_object('coveredByParts', n) ELSE jsonb_build_object('parts', n) END;
+        added := added || parts;
+      ELSIF o ->> 'class' = 'video' THEN
+        -- A video is screened on its frames either way, so "as before" would leave its covers unchecked.
+        -- Fail closed instead: list every registered part WITHOUT a location (partUnavailable), which the
+        -- worker can never fetch, so the admission is held for a person (chunk 2c).
+        SELECT coalesce(jsonb_agg(jsonb_build_object('sha256', p.part_sha256, 'mime', 'image/jpeg', 'class', 'image',
+                 'partOf', s.parent_sha256, 'partKind', p.kind, 'partOrdinal', p.ordinal, 'partUnavailable', true) ORDER BY p.ordinal), '[]'::jsonb)
+          INTO parts
+          FROM public.media_scan_parts p
+         WHERE p.parent_bucket = s.parent_bucket AND p.parent_object_key = s.parent_object_key AND p.parent_sha256 = s.parent_sha256;
+        IF jsonb_array_length(parts) = 0 THEN
+          parts := jsonb_build_array(jsonb_build_object('sha256', NULL, 'mime', 'image/jpeg', 'class', 'image',
+                     'partOf', s.parent_sha256, 'partKind', 'video_cover', 'partOrdinal', 0, 'partUnavailable', true));
+        END IF;
+        o := o || jsonb_build_object('parts', s.part_count, 'partsUnavailable', true);
         added := added || parts;
       END IF;
     END IF;

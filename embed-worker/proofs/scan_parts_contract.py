@@ -213,5 +213,127 @@ class Worker(unittest.TestCase):
         self.assertIn(mp.UNSUPPORTED_MEDIA_CLASS, rec["applied"]["decision"]["reasonCodes"])
 
 
+def post_functions(recorder, *, covers, screen):
+    """screen_post_for_publication and video_part_targets from the worker source, with recorded I/O (chunk 2c)."""
+    source = open(os.path.join(HERE, "rora_embed_worker.py"), encoding="utf-8").read()
+    tree = ast.parse(source)
+    wanted = {"screen_post_for_publication", "video_part_targets"}
+    body = [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name in wanted]
+    body += [node for node in tree.body if isinstance(node, ast.Assign)
+             and any(isinstance(t, ast.Name) and t.id in ("POST_MAX_SCREENS",) for t in node.targets)]
+    assert len([n for n in body if isinstance(n, ast.FunctionDef)]) == len(wanted)
+    from typing import Any, Dict, List, Optional, Tuple  # noqa: F401
+    snapshot = {"post": {"id": 5, "user_id": 7001, "media": ["v"], "verse_type": None}, "state": {"decision_state": "pending_review"}}
+
+    class Cursor:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def execute(self, sql, params=None): recorder.setdefault("sql", []).append(sql.split()[0])
+        def fetchone(self): return ("claimed", "media-worker:proof", 1)
+
+    class Conn:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def cursor(self): return Cursor()
+
+    class Psycopg:
+        @staticmethod
+        def connect(*_a, **_k): return Conn()
+
+    def screen_media(url, kind):
+        recorder.setdefault("screened", []).append((url, kind))
+        return screen(url, kind)
+
+    video = {"url": "https://storage.invalid/v.mp4", "kind": "video", "sha256": "e" * 64, "mime": "video/mp4", "bucket": "b", "key": "posts/v.mp4"}
+    namespace = {"Any": Any, "Dict": Dict, "List": List, "Optional": Optional, "Tuple": Tuple, "time": __import__("time"),
+                 "json": __import__("json"), "quote": __import__("urllib.parse").parse.quote, "SUPABASE_URL": "https://storage.invalid",
+                 "media_policy": mp, "media_assessment": ma, "WORKER_ID": "media-worker:proof", "DATABASE_URL": "postgres://proof",
+                 "MEDIA_DONE_SQL": "UPDATE done", "_lazy_psycopg": lambda: Psycopg,
+                 "moderation_post_snapshot": lambda cur, post_id, lock=False: snapshot,
+                 "human_approval_covers_job": lambda *a: False,
+                 "current_policy": lambda: {"active": True, "versionId": POLICY_ID, "required": ["suitability.image"], "mappingVersion": mp.MAPPING_VERSION},
+                 "active_specialist_capabilities": lambda policy: [], "open_derived_child_safety_case": lambda *a, **k: None,
+                 "publication_hold_active": lambda state: True,
+                 "extract_screenable_media": lambda media: [("v", "video")],
+                 "screening_store_for": lambda job_id: None,
+                 "resolve_screening_target": lambda url, owner: dict(video),
+                 "registered_video_parts": lambda target, owner: recorder.setdefault("covers_for", []).append((target["key"], owner)) or covers,
+                 "safety_providers": type("SP", (), {"screen_media": staticmethod(screen_media), "strongest": staticmethod(sp.strongest)}),
+                 "sanitize_general_result": lambda r: {"action": r.get("action"), "reasonCodes": list(r.get("reasonCodes") or [])},
+                 "legacy_object": lambda target, kind, result, policy: {"sha256": (target or {}).get("sha256"), "class": kind, "capabilities": {}},
+                 "post_source_revision": lambda post: "rev", "legacy_media_safety": lambda *a, **k: {"record": True},
+                 "_legacy_timings": lambda *a, **k: {}, "post_tier_disposition": lambda post, action, codes: {},
+                 "release_publication_hold": lambda cur, post_id, **k: recorder.setdefault("released", True),
+                 "record_scanner_event": lambda *a, **k: None,
+                 "upsert_moderation_subject_state": lambda cur, **k: recorder.setdefault("held", k) or True}
+    exec(compile(ast.Module(body=body, type_ignores=[]), "rora_embed_worker.py", "exec"), namespace)  # noqa: S102
+    return namespace
+
+
+class PostCovers(unittest.TestCase):
+    cover = staticmethod(lambda i: {"url": f"https://storage.invalid/c{i}.jpg", "kind": "image", "sha256": str(i) * 64, "mime": "image/jpeg",
+                                    "bucket": "b", "key": f"scan-parts/7001/x/{i}.jpg", "partOf": "e" * 64, "partKind": "video_cover"})
+
+    def run_post(self, covers, screen):
+        rec = {}
+        fns = post_functions(rec, covers=covers, screen=screen)
+        verdict = fns["screen_post_for_publication"](5, job=(9, 1, {}))
+        return verdict, rec
+
+    def test_a_post_video_and_its_registered_covers_are_screened_in_one_verdict(self):
+        verdict, rec = self.run_post([self.cover(1)], lambda url, kind: {"action": "pass", "reasonCodes": []})
+        self.assertEqual(rec["screened"], [("https://storage.invalid/v.mp4", "video"), ("https://storage.invalid/c1.jpg", "image")])
+        self.assertEqual(rec["covers_for"], [("posts/v.mp4", 7001)])
+        self.assertEqual(verdict["action"], "pass")
+        self.assertTrue(rec.get("released"))
+
+    def test_a_positive_cover_removes_the_post(self):
+        verdict, rec = self.run_post([self.cover(1)], lambda url, kind: {"action": "remove" if url.endswith("c1.jpg") else "pass",
+                                                                           "reasonCodes": [mp.ADULT_POLICY_VIOLATION] if url.endswith("c1.jpg") else []})
+        self.assertEqual(verdict["action"], "remove")
+        self.assertEqual(rec["held"]["visibility_state"], "removed")
+        self.assertNotIn("released", rec)
+
+    def test_an_incomplete_cover_set_holds_the_post_for_a_person(self):
+        verdict, rec = self.run_post(None, lambda url, kind: {"action": "pass", "reasonCodes": []})
+        self.assertEqual(rec["screened"], [("https://storage.invalid/v.mp4", "video")])
+        self.assertEqual(verdict["action"], "manual")
+        self.assertIn("screening_unavailable", verdict["reasonCodes"])
+        self.assertNotIn("released", rec)
+
+    def test_no_registered_covers_screens_the_video_as_before(self):
+        verdict, rec = self.run_post([], lambda url, kind: {"action": "pass", "reasonCodes": []})
+        self.assertEqual(rec["screened"], [("https://storage.invalid/v.mp4", "video")])
+        self.assertEqual(verdict["action"], "pass")
+
+    def test_over_the_screen_budget_the_post_is_held_not_truncated(self):
+        verdict, rec = self.run_post([self.cover(i % 10) for i in range(64)], lambda url, kind: {"action": "pass", "reasonCodes": []})
+        self.assertNotIn("screened", rec)
+        self.assertEqual(verdict["action"], "manual")
+        self.assertIn("awaiting_manual_review", verdict["reasonCodes"])
+
+    def test_video_part_targets_rule(self):
+        fns = post_functions({}, covers=[], screen=lambda *a: {})
+        rule = fns["video_part_targets"]
+        self.assertEqual(rule([], "e" * 64), [], "no registered set")
+        full = [(2, "b", "k0", "1" * 64, "video_cover", 0), (2, "b", "k1", "2" * 64, "video_cover", 1)]
+        targets = rule(full, "e" * 64)
+        self.assertEqual([t["key"] for t in targets], ["k0", "k1"])
+        self.assertTrue(all(t["kind"] == "image" and t["partOf"] == "e" * 64 and t["url"].startswith("https://storage.invalid/storage/v1/object/public/b/") for t in targets))
+        self.assertIsNone(rule([(2, "b", "k0", "1" * 64, "video_cover", 0), (2, None, None, None, "video_cover", 1)], "e" * 64), "a part no longer stored")
+        self.assertIsNone(rule([(2, None, None, None, None, None)], "e" * 64), "every part row gone")
+        self.assertIsNone(rule([(2, "b", "k0", "1" * 64, "video_cover", 0)], "e" * 64), "fewer rows than registered")
+
+
+class Placeholders(unittest.TestCase):
+    def test_a_registered_part_without_a_location_is_a_permanent_failure_and_never_covers(self):
+        fns = worker_functions(rec := {})
+        out = fns["resolve_admission_object"]({"partOf": PARENT, "partUnavailable": True, "sha256": None, "class": "image"}, 7001)
+        self.assertEqual(out["resolveError"], {"kind": "permanent", "code": "scan_part_unavailable"})
+        self.assertNotIn("fetched", rec)
+        placeholder = [pdf_parent(1), {**part(0), "partKey": None, "partBucket": None, "partUnavailable": True}]
+        self.assertFalse(ma.covered_by_parts(placeholder[0], placeholder))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

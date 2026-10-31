@@ -185,7 +185,7 @@ def covered_by_parts(obj: Mapping[str, Any], objects: List[Any]) -> bool:
         return False
     parts = {str(o.get("sha256") or "").lower() + ":" + str(o.get("partOrdinal"))
              for o in objects if isinstance(o, Mapping) and str(o.get("partOf") or "").lower() == parent
-             and o.get("class") == "image" and o.get("sha256")}
+             and o.get("class") == "image" and o.get("sha256") and o.get("partKey") and not o.get("partUnavailable")}
     return len(parts) >= count
 
 

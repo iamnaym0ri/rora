@@ -29,6 +29,9 @@ const ms15 = read("../scripts/sql/MEDIA_SAFETY_2026-10-06_15_stage_lifetime.sql"
 const staging = read("../scripts/sql/2026-09-10_user_media_staging.sql");
 const m15 = read("../scripts/sql/PLATFORM_SWEEP_2026-10-30_15_scan_parts.sql");
 const m15Rollback = read("../scripts/sql/PLATFORM_SWEEP_2026-10-30_15_scan_parts.rollback.sql");
+// The worker's post-path read (embed-worker/rora_embed_worker.py VIDEO_PARTS_SQL), verbatim, psycopg %s -> $n.
+const workerSource = readFileSync(new URL("../../embed-worker/rora_embed_worker.py", import.meta.url), "utf8");
+const VIDEO_PARTS_SQL = (() => { const m = workerSource.match(/VIDEO_PARTS_SQL = """([\s\S]*?)"""/); assert.ok(m, "VIDEO_PARTS_SQL"); let i = 0; return m[1].replace(/%s/g, () => `$${++i}`); })();
 const classFns = slice(ms01, "CREATE OR REPLACE FUNCTION public.media_safety_media_class_v1", "'UTF8')), 'hex')\n$$;");
 const builder04 = slice(ms04, "CREATE OR REPLACE FUNCTION public.media_safety_build_admission_v1", "\nEND $$;");
 const cleaner = slice(ms15, "CREATE OR REPLACE FUNCTION public.claim_expired_media_uploads_v1", "\nEND $$;");
@@ -217,6 +220,49 @@ try {
     assert.deepEqual(a.required_capabilities, ["suitability.image", "suitability.video"]);
     assert.equal(a.objects[0].parts, 2); assert.equal(a.objects[0].coveredByParts, undefined, "a video is still screened itself");
     assert.deepEqual(a.objects.slice(1).map((o) => o.partKind), ["video_cover", "video_cover"]);
+  });
+
+  await check("video fails closed (chunk 2c): a registered cover set missing a part lists every part WITHOUT a location, so the worker can never pass it", async () => {
+    const coverStages = (await db.query("SELECT st.id FROM media_scan_parts p JOIN media_upload_stages st ON st.id = p.part_stage_id WHERE p.parent_sha256 = $1 ORDER BY p.ordinal", [MP4.sha])).rows;
+    await db.query("UPDATE media_upload_stages SET expires_at = clock_timestamp() - interval '1 second' WHERE id = $1", [coverStages[0].id]);
+    const a = await build("media_safety_build_admission_v1", [object(MP4, "video/mp4", "video")]);
+    assert.equal(a.state, "checking");
+    assert.deepEqual(a.required_capabilities, ["suitability.image", "suitability.video"]);
+    assert.equal(a.objects[0].partsUnavailable, true);
+    const placeholders = a.objects.slice(1);
+    assert.equal(placeholders.length, 2);
+    for (const p of placeholders) {
+      assert.equal(p.partUnavailable, true); assert.equal(p.partOf, MP4.sha);
+      assert.equal(p.partKey, undefined); assert.equal(p.partBucket, undefined); assert.equal(p.objectKey, undefined);
+      assert.match(p.sha256, /^[0-9a-f]{64}$/, "the registered digest, so the decision writer's digest check names it");
+    }
+    // Every registered part row gone (its stages purged): one placeholder with no digest.
+    await db.query("DELETE FROM media_scan_parts WHERE parent_sha256 = $1", [MP4.sha]);
+    const b = await build("media_safety_build_admission_v1", [object(MP4, "video/mp4", "video")]);
+    assert.equal(b.objects.length, 2); assert.equal(b.objects[1].partUnavailable, true); assert.equal(b.objects[1].sha256, null);
+    // A PDF's incomplete set is still simply held for a person (no placeholders).
+    const pdfStage = (await db.query("SELECT st.id FROM media_scan_parts p JOIN media_upload_stages st ON st.id = p.part_stage_id WHERE p.parent_sha256 = $1 ORDER BY p.ordinal LIMIT 1", [PDF.sha])).rows[0];
+    await db.query("UPDATE media_upload_stages SET expires_at = clock_timestamp() - interval '1 second' WHERE id = $1", [pdfStage.id]);
+    const c = await build("media_safety_build_admission_v1", [object(PDF, "application/pdf", "pdf")]);
+    assert.equal(c.state, "awaiting_review"); assert.equal(c.objects.length, 1);
+    await db.query("UPDATE media_upload_stages SET expires_at = clock_timestamp() + interval '24 hours' WHERE id = $1", [pdfStage.id]);
+  });
+
+  await check("post path (chunk 2c): the worker's VIDEO_PARTS_SQL, verbatim, answers every registered cover, null stage columns for one no longer stored, nothing for another owner or no set", async () => {
+    const v = { key: "posts/7001/clip.mp4", sha: sha(0xb7) };
+    await stage({ key: v.key, digest: v.sha, mime: "video/mp4", status: "published" });
+    const covers = await partStages(v, 2);
+    await register(v, covers, { cls: "video" });
+    const rows = async (owner, parent = v) => (await db.query(VIDEO_PARTS_SQL, [BUCKET, parent.key, parent.sha, owner])).rows;
+    const full = await rows(OWNER);
+    assert.equal(full.length, 2);
+    assert.deepEqual(full.map((r) => [Number(r.part_count), r.sha256, r.kind]), covers.map((c) => [2, c.sha256, "video_cover"]));
+    await db.query("UPDATE media_upload_stages SET expires_at = clock_timestamp() - interval '1 second' WHERE id = $1", [covers[1].stageId]);
+    const partial = await rows(OWNER);
+    assert.equal(partial.length, 2); assert.equal(partial[1].bucket, null, "the worker turns this into a hold (video_part_targets -> None)");
+    assert.equal((await rows(OTHER)).length, 0);
+    assert.equal((await rows(OWNER, { key: "posts/7001/other.mp4", sha: sha(0xb8) })).length, 0);
+    assert.equal((await rows(OWNER, { ...v, sha: sha(0xb9) })).length, 0, "different bytes");
   });
 
   await check("regression: inputs without registered parts build exactly what the reviewed builder builds (image, video, mixed, unresolved, API hold)", async () => {

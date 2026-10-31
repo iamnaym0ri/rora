@@ -297,3 +297,22 @@ describe("the portal's held-media summary", () => {
     expect(projectHeldItem(row, { now: Date.parse("2026-10-30T01:00:00Z") }).objects).toEqual({ count: 1, classes: ["pdf"] });
   });
 });
+
+describe("chunk 2c: a video whose covers could not be stored is held, never delivered with covers unchecked by L2", () => {
+  test("stageMediaUpload: an MP4 with a cover whose part storage fails answers the retryable hold (503); a PDF in the same situation still uploads (it waits for a person)", async () => {
+    const { stageMediaUpload } = await import("../shared/stagedMediaUpload.js");
+    __setKnownContentStageForTests(realStage());
+    try {
+      const video = fakeClient({ failUpload: (key) => key.startsWith("scan-parts/") });
+      const mp4 = await files.mp4WithCover();
+      await expect(stageMediaUpload({ file: { buffer: mp4, originalname: "clip.mp4", mimetype: "video/mp4" }, bucket: "main-private", folder: "main/messages", ownerId: 7 }, video))
+        .rejects.toMatchObject({ code: "media_upload_transient", status: 503 });
+      expect(video.calls.some(([n]) => n === "register_media_scan_parts_v1")).toBe(false);
+      const plain = fakeClient({ failUpload: (key) => key.startsWith("scan-parts/") });
+      await expect(stageMediaUpload({ file: { buffer: await files.mp4Plain(), originalname: "plain.mp4", mimetype: "video/mp4" }, bucket: "main-private", folder: "main/messages", ownerId: 7 }, plain))
+        .resolves.toMatchObject({ mediaClass: "video" });
+    } finally {
+      __setKnownContentStageForTests(null);
+    }
+  }, 60_000);
+});

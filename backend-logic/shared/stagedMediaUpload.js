@@ -149,7 +149,10 @@ async function stageUpload({ file, bucket, folder, ownerId, authority = 'owned',
   // CS-1 chunk 2b (PS-SAFE-API-906): the part images L1 cleared become transient scan inputs for the nudity
   // check (L2). Never fails the upload: without a registered set the file waits for a person, as before.
   if (SCAN_PART_CLASSES.has(String(mediaClass)) && known?.scanParts?.length) {
-    await storeScanParts({ client, ownerId, bucket, parentKey: stage.object_key, parentSha256: digest, parentClass: mediaClass, parts: known.scanParts });
+    const stored = await storeScanParts({ client, ownerId, bucket, parentKey: stage.object_key, parentSha256: digest, parentClass: mediaClass, parts: known.scanParts });
+    // CS-1 chunk 2c: a PDF or audio file without registered parts waits for a person, but a video is screened on
+    // its frames either way, so its covers would go unchecked by L2. Hold it instead (retryable, nothing published).
+    if (mediaClass === 'video' && !stored?.registered) throw transient(new Error('scan_parts_unavailable'), { reason: 'scan_parts_unavailable' });
   }
   return {
     bucket, objectKey: stage.object_key, mediaId: stage.object_id, stageId: stage.id,
