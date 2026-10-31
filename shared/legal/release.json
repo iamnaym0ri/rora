@@ -1,13 +1,13 @@
 {
   "intendedSelection": {
-    "terms": "terms:2026-09-08.r5:d8976c930f732319",
-    "privacy": "privacy:2026-09-09.r6:6c07fc4c65bec7d8"
+    "terms": "terms:2026-10-31.r9:55c1b023719c72cc",
+    "privacy": "privacy:2026-10-31.r9:9540fa379d3d13ba"
   },
   "documentHashes": {
-    "privacy": "6c07fc4c65bec7d8a1edae9aa8d8b753d9659fb1a7eb2e1441c351d79dc48c13",
-    "terms": "d8976c930f73231935639f6e8de8f7cab0c26ba5b557b87603f998fa214e250b"
+    "privacy": "9540fa379d3d13ba430544e5d46c7b8a8b9435596ae044f4b81399cf160b7991",
+    "terms": "55c1b023719c72cc48b66c4f732b8864122568460f85055a71325142a0ad8ab5"
   },
-  "effectiveDate": null,
+  "effectiveDate": "2026-12-02",
   "activationAllowed": false,
   "requirements": {
     "operator_identity": true,
@@ -316,7 +316,7 @@
     "rora-frontend/src/pages/legal/LegalContentsDropdown.jsx": "af4dfc3b6232374d26793894a16552bb9257b46f00b9c31c2c238f5938d76e28",
     "rora-frontend/src/pages/legal/LegalDocument.jsx": "f71422a79f20de021bc46e2d9ab5bdb5733f9df42d9bd179d11c31261fcbab75",
     "rora-frontend/src/pages/legal/LegalHistory.jsx": "ef769c4578ec8f928e1c3e7520a1e0d5057276a2bb92aa22830047d26daf4b6b",
-    "rora-frontend/src/pages/legal/UpcomingPolicy.jsx": "b051abe1c982c35c2b9bcd726e1c86d8597e6be7444f1438b2d2be8c46221a02",
+    "rora-frontend/src/pages/legal/UpcomingPolicy.jsx": "711c38a091abff89be1f88ff69b8475ad04175318ba94c980189ba92f6d70ad0",
     "rora-frontend/src/pages/legal/archive/notices.json": "f444b822538124e1f9d1aec289f5bdfcf0e84ed67214b9fc063fe19e32dfc8c5",
     "rora-frontend/src/pages/legal/currentLegal.js": "2f605178da7969ca1501e6bd4051422f46b5a45f4ddb88eea2f8fd8b858c5bdd",
     "rora-frontend/src/pages/legal/infoNavigation.js": "822bf21e8d0d1002ef70f31a46f513353f99f86f032be23ff252337cfb853152",
