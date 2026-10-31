@@ -1,13 +1,13 @@
 {
   "intendedSelection": {
-    "terms": "terms:2026-09-08.r5:d8976c930f732319",
-    "privacy": "privacy:2026-09-09.r6:6c07fc4c65bec7d8"
+    "terms": "terms:2026-10-31.r9:5743ae4fcece141a",
+    "privacy": "privacy:2026-10-31.r9:d71bce016a918858"
   },
   "documentHashes": {
-    "privacy": "6c07fc4c65bec7d8a1edae9aa8d8b753d9659fb1a7eb2e1441c351d79dc48c13",
-    "terms": "d8976c930f73231935639f6e8de8f7cab0c26ba5b557b87603f998fa214e250b"
+    "privacy": "d71bce016a9188587c8cffe170363c5e2163bcf0b8c0df9bcd2af67188d6f9ee",
+    "terms": "5743ae4fcece141a23c5f4d82fce4506a539b9d6b78ab462e48e71507a1572b9"
   },
-  "effectiveDate": null,
+  "effectiveDate": "2026-12-02",
   "activationAllowed": false,
   "requirements": {
     "operator_identity": true,
