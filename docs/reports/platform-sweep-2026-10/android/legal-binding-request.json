@@ -1,6 +1,6 @@
 {
-  "base": "41743f16be5e5bccb4a001eff28ce96d85b1414a",
-  "mergedServer": "42359007926f07ca86b299a140215aa0233d053f",
+  "base": "55e6369c930114b6f16b3121adaecbed38d6ab2b",
+  "mergedServer": "211f625cf82ed388067048712da408b7095310f4",
   "activationAllowed": false,
   "files": {
     "rora-frontend/src/Auth.jsx": {
@@ -61,10 +61,10 @@
     }
   },
   "instruction": "Cumulative only: include the FeedSection machine-check notice change when folding the final candidate. No intermediate refresh requested. Keep activationAllowed=false.",
-  "candidate": "Client-work: post create/edit and Showcase outcomes, Main automatic-check appeal notice, CP sender copy and unchanged status-first recovery. Post-media fallback/removal consumers and terminal recovery remain.",
+  "candidate": "Client-work: narrow CS correction incorporation and restricted Verse-local reporting. Remaining post-media consumers and terminal failed recovery precede candidate.",
   "reviewBase": "b5c927f4e56ee2451500688119f70fa7439c4abb",
   "boundFilesFinal": false,
-  "status": "348/349 bindings match. FeedSection is the single pending binding; cumulative request has 14 files (13 unchanged, one updated). Ordinary build still awaits CS-INC-FREEZE.",
+  "status": "348/349 bindings match; only prior FeedSection pending. No bound edits this turn. Cumulative request remains 14 files. Ordinary prebuild now green 9813/9813 after server correction; full build awaits final bindings.",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",

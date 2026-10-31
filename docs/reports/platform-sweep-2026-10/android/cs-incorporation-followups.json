@@ -11,7 +11,10 @@
       "source": "a7e56ba1b",
       "failure": "embedded.resources.http.viaImportedHelper adds unusableFileError; all direct and viaClient HTTP destinations unchanged",
       "request": "Review the intentional CS-1 local refusal helper and reconcile only this server-owned frozen baseline delta with its reason. Do not regenerate unrelated baseline facets or bypass the gate. Return the exact source for incorporation.",
-      "clientEffect": "Definite file refusal clears refused file only, preserving title/description/visibility and preventing unsafe resend. The helper must remain."
+      "clientEffect": "Definite file refusal clears refused file only, preserving title/description/visibility and preventing unsafe resend. The helper must remain.",
+      "state": "answered and incorporated; no repeat request",
+      "clientEvidence": "r3-cs-corrections-verse-report.md / evidence/verse-local-report/verification.json",
+      "resolution": "Ordinary prebuild freeze9813/9813; exact server baseline line, safety helper intact."
     },
     {
       "id": "CS-GROOMING-VERSE-LOCAL",
@@ -21,7 +24,12 @@
       "server": "backend-logic/verseArch/schemas/verseModerationReportCreateSchema.js:42 REASONS; POST /verses/:id/moderation/reports",
       "gap": "Separate legacy Verse-local report path accepts spam/harassment/hate/sexual_content/violence/scam/off_topic/other, not csam or child_grooming. It is used by chat, Aesthetic posts, resources and Command Panel member/channel/Verse reporting. It describes delivery to Verse moderators. The published report-reasons .1 contract covers the global /rora/main/moderation/report route only.",
       "request": "Publish the safe restricted-routing contract for these local targets, or the exact supported global subject mappings with canonical identities. Ensure child-safety reports never enter ordinary Verse-moderator visibility. Android will then add the reason to that flow. Do not alias it to other/sexual_content.",
-      "completed": "Shared global Main and Verse ReportUserModal consumes child_grooming immediately after csam with optional details; exact subject/call identities and existing receipt/error handling preserved. Fixtures only; combined release required before live use."
+      "completed": "Shared global Main and Verse ReportUserModal consumes child_grooming immediately after csam with optional details; exact subject/call identities and existing receipt/error handling preserved. Fixtures only; combined release required before live use.",
+      "state": "answered and incorporated; no repeat request",
+      "clientEvidence": "r3-cs-corrections-verse-report.md / evidence/verse-local-report/verification.json",
+      "resolution": "Published report-reasons .2 restricted route and actual sheet adapted; 517 isolated browser assertions. Source/fixture only, never a real safety report."
     }
-  ]
+  ],
+  "resolvedServerSource": "211f625cf82ed388067048712da408b7095310f4",
+  "incorporation": "c19d078c462fabb1e2c106dc06b3e31dd24bb0fd"
 }

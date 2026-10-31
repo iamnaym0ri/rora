@@ -490,3 +490,11 @@ C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-cs6-hub.md
 ## Phase 3 r3 - post confirmations and CP upload copy
 
 Base41743f16 (#1506); containing commit is client-work. PS-SAFE-API-912/PS-3.26 in_progress: post confirmation/automatic appeal notice and CP sender-copy subset fixed-unverified (source/fixture). 177 Node and113 browser assertions pass,18-filelint pass. Post-media consumers and terminal failed recovery remain. FeedSection is one pending legal binding (348/349; cumulative14). Ordinary build awaits server CS-INC-FREEZE. MAIN UI TOUCHED: approvedCS6 automatic-check completion/appeal and chosen-audience wording. Phone/social0. Full report:C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-cs6-post-cp.md; evidence:C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/cs6-post-cp/verification.json.
+
+
+## Phase 3 r3 - narrow CS corrections and Verse-local reporting
+
+Base55e6369c (#1510); server211f625c (#1511) incorporated once in c19d078c. PS-SAFE-API-906/908/912 source incorporation; restricted Verse-local report subset fixed-unverified. 517 browser assertions at412/1280;16Node;4-filelint0errors,1inheritedwarning reproduced onbase. Ordinary prebuild isolation17/operations18/freeze9813 pass. Valid restricted receipts and exact duplicate required; IDs and ordinary reports preserved; unsupported targets omit new reasons. MAIN UI TOUCHED:none. Phone/social0. Prior FeedSection binding alone pending(348/349,cumulative14);no boundedit,activationAllowed=false. Full ordinary build/artifact and remaining post-media/failed recovery consumers precede final candidate. No independent/physical/live/owner-acceptance claim.
+
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-cs-corrections-verse-report.md
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/verse-local-report/verification.json

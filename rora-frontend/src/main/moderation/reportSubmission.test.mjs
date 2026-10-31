@@ -60,9 +60,9 @@ test('B5 reason adapter preserves categories and hides debug errors', async () =
 
 test('grooming reason follows the exact published vocabulary and order', () => {
   const bytes = readFileSync(new URL('../../../../docs/reports/platform-sweep-2026-10/server/contracts/report-reasons-contract.json', import.meta.url));
-  assert.equal(createHash('sha256').update(bytes).digest('hex'), '804bcfa24f0829cdd7e62797ddad10833b2fe0561e7b2b681ac311ee51c9770a');
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), '4d0a9840b6455c10c03578d24807d453498d72c4e4d853d74506ff3b5b811059');
   const contract = JSON.parse(bytes);
-  assert.equal(contract.version, 'report-reasons-2026-10-31.1');
+  assert.equal(contract.version, 'report-reasons-2026-10-31.2');
   assert.deepEqual(REPORT_REASON_CODES, contract.listOrder);
   assert.deepEqual(REPORT_REASONS.find(reason => reason.code === contract.reason.code), {
     code: contract.reason.code, label: contract.reason.label,

@@ -1,0 +1,85 @@
+{
+  "base": "55e6369c930114b6f16b3121adaecbed38d6ab2b",
+  "serverSource": "211f625cf82ed388067048712da408b7095310f4",
+  "merge": "c19d078c462fabb1e2c106dc06b3e31dd24bb0fd",
+  "inputs": {
+    "docs/reports/platform-sweep-2026-10/android/r3-cs6-post-cp.md": "4a47441c6b2447778309dc73b7807c6ec071345968481924ada83cdcdd075543",
+    "docs/reports/platform-sweep-2026-10/android/evidence/cs6-post-cp/verification.json": "632c57e34107dd7547bcecfc0678dfca673980df0dac2d78bf91fef45ad80239",
+    "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json": "29fb13ae437e12113994ee8548506191867f2170b63082afab00641636143720"
+  },
+  "contractSha256": "4d0a9840b6455c10c03578d24807d453498d72c4e4d853d74506ff3b5b811059",
+  "serverPathsEqualSource": true,
+  "browser": {
+    "assertions": 517,
+    "widths": [
+      412,
+      1280
+    ],
+    "pageExceptions": 0,
+    "externalRequests": 0,
+    "realApiRequests": 0
+  },
+  "negativeControl": "Pre-edit production sheet failed: 412/message: exact added order",
+  "node": {
+    "tests": 16,
+    "pass": 16,
+    "fail": 0
+  },
+  "prebuild": {
+    "isolationFiles": 17,
+    "operationsPass": 18,
+    "freezePass": 9813,
+    "freezeTotal": 9813
+  },
+  "lint": {
+    "files": 4,
+    "errors": 0,
+    "warnings": 1,
+    "warningInheritedAtBase": true
+  },
+  "screenshotsInspected": [
+    "verse-report-412.png",
+    "verse-report-1280.png"
+  ],
+  "legalBindings": {
+    "matching": 348,
+    "total": 349,
+    "pending": {
+      "rora-frontend/src/main/sections/FeedSection.jsx": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4"
+    },
+    "cumulativeRequestFiles": 14,
+    "newBoundFileEdits": 0
+  },
+  "activationAllowed": false,
+  "deployGuards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "ordinaryBuild": "Not repeated: known pending FeedSection binding; ordinary prebuild proven green; no guard bypass or artifact.",
+  "frontendLockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "backendLockSha256": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5",
+  "sourceHashes": {
+    "rora-frontend/src/blocks/features/actionSheetBlock.jsx": "161f44f25c4c678a4c5426ca12612bdde1033a33b2313c77652546b00377d2e3",
+    "rora-frontend/src/main/moderation/reportSubmission.test.mjs": "1cc4694aa61aae425ff47e1a31ce0270f63e360e15f2d97274c22bafc6e47366",
+    "rora-frontend/tests/fixtures/platform-sweep-verse-report.jsx": "c85a5b258e8556edd6b1ac266e23dea0130e99c99e3bb070309fe3efcbd291e9",
+    "rora-frontend/tests/fixtures/platform-sweep-verse-report.html": "014dd512553ce5d4750bce2ba487ae3f59e1d3dc8dd2842c98ac1d3136b49be1",
+    "rora-frontend/tests/fixtures/platform-sweep-verse-report.browser.mjs": "68632ec2576d15be0bc06384297d219907b64b67b88234ff8faf25be10438d53"
+  },
+  "evidenceHashes": {
+    "browser.json": "6dc7ad9925ba87ea10e5e9866f47f405ef888f8b1115d6539e757e4dfda7a128",
+    "verify.py": "397b290f9f4d5604e4e1ef4bb52c579c4a0a05626fa65a729fda4475d71a5f64",
+    "verse-report-1280.png": "69a4f326e8f64315ad3799a12b26cca63f9e9cf84c1e4887d6d23ce0e645267a",
+    "verse-report-412.png": "76e10bb161ca94fe1e25bf8d5b49cc74ed8717402e8d3bdc40e3bb3c4400b066"
+  },
+  "phoneActions": 0,
+  "socialLedgerDelta": 0,
+  "mainUiTouched": "none",
+  "migrationApplications": 0,
+  "cleanup": "Playwright sweepversereport closed; owned foreground Vite session31304 stopped; no listener4242.",
+  "unresolved": [
+    "Post-author media loading/removal consumers",
+    "Look Into/Verse/Hub terminal failed recovery",
+    "Final binding fold, ordinary build, independent and physical reviews, release"
+  ]
+}
