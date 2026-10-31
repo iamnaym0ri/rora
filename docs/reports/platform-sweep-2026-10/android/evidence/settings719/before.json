@@ -1,0 +1,22 @@
+{
+  "source": "9e932be757ab5ac63c296d74c1c24becd8a35f6b",
+  "reproduced": true,
+  "visibleHeight": 508,
+  "modal": {
+    "x": 3,
+    "y": 154.234375,
+    "width": 408,
+    "height": 587.53125,
+    "bottom": 741.765625
+  },
+  "field": {
+    "x": 20,
+    "y": 489.171875,
+    "width": 398,
+    "height": 93.0625,
+    "bottom": 582.234375
+  },
+  "outerScroll": 0,
+  "host": "main-settings-card-body",
+  "kind": "synthetic visual viewport; actual component and CSS, no physical verdict"
+}

@@ -36035,20 +36035,26 @@ body.main-shell-viewport-lock {
 
 .main-settings-lifecycle-overlay {
   position: fixed;
-  inset: 0;
+  inset: var(--mobile-visible-top, 0px) 0 auto;
+  height: var(--mobile-visible-height, 100dvh);
+  box-sizing: border-box;
   z-index: 8500;
   display: grid;
+  grid-template-rows: minmax(0, 1fr);
   place-items: center;
-  padding: 20px;
+  padding: max(20px, env(safe-area-inset-top, 0px)) 20px max(20px, env(safe-area-inset-bottom, 0px));
   background: var(--rora-veil-a72);
   backdrop-filter: blur(7px);
   animation: main-settings-lifecycle-fade .2s ease both;
 }
 
 .main-settings-lifecycle-modal {
+  box-sizing: border-box;
   width: min(560px, 100%);
-  max-height: min(760px, calc(100dvh - 40px));
+  min-height: 0;
+  max-height: min(760px, 100%);
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 20px;
   border: 1px solid var(--rora-edge-a16);
   border-radius: 20px;
@@ -36129,6 +36135,7 @@ body.main-shell-viewport-lock {
 .main-settings-lifecycle-fields input,
 .main-settings-lifecycle-fields select,
 .main-settings-lifecycle-fields textarea {
+  box-sizing: border-box;
   width: 100%;
   border: 1px solid var(--rora-edge-a15);
   border-radius: 11px;

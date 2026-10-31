@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import useModalFocus from "../../mobile/useModalFocus.js";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import SettingsLifecycleDialog from './SettingsLifecycleDialog.jsx';
 import { AlertTriangle, ArrowRightLeft, Check, PauseCircle, Trash2, X } from "lucide-react";
 import toast from "react-hot-toast";
 import axios from "../../../axios.jsx";
@@ -20,14 +20,8 @@ const LIFECYCLE_REASONS = [
 const DEACTIVATION_DURATIONS = [1, 7, 14, 30, 60, 90];
 
 function TransferConfirmationModal({ question, verseCount, recipientName, busy, onClose, onConfirm }) {
-  // The shared focus contract: focus moves in, the page behind is inert, focus
-  // returns on close, and Escape closes as the close button does (not while
-  // busy, when the close button is unavailable too).
-  const modalRef = useRef(null);
-  useModalFocus({ active: true, containerRef: modalRef, onEscape: () => { if (!busy) onClose?.(); } });
   return (
-    <div className="main-settings-lifecycle-overlay" role="presentation">
-      <div ref={modalRef} className="main-settings-lifecycle-modal main-settings-transfer-confirm" role="dialog" aria-modal="true" aria-labelledby="verse-transfer-confirm-title" onMouseDown={(event) => event.stopPropagation()}>
+    <SettingsLifecycleDialog className="main-settings-transfer-confirm" labelledBy="verse-transfer-confirm-title" busy={busy} onClose={onClose}>
         <header>
           <div>
             <p className="main-settings-lifecycle-eyebrow">Ownership handover</p>
@@ -49,8 +43,7 @@ function TransferConfirmationModal({ question, verseCount, recipientName, busy, 
             <span>{busy ? "Sending…" : "Send handover offer"}</span>
           </button>
         </footer>
-      </div>
-    </div>
+    </SettingsLifecycleDialog>
   );
 }
 
@@ -194,9 +187,6 @@ function TransferActionBox({ verses, emptyVerses }) {
 
 function LifecycleModal({ kind, blockers, force, busy, error, proofMethod, onSendCode, codeSent, sendingCode, onClose, onSubmit }) {
   const isDeactivate = kind === "deactivate";
-  // The shared focus contract, as for the transfer confirmation above.
-  const modalRef = useRef(null);
-  useModalFocus({ active: true, containerRef: modalRef, onEscape: () => { if (!busy) onClose?.(); } });
   const [durationDays, setDurationDays] = useState("7");
   const [reason, setReason] = useState("taking_a_break");
   const [additionalInfo, setAdditionalInfo] = useState("");
@@ -210,8 +200,7 @@ function LifecycleModal({ kind, blockers, force, busy, error, proofMethod, onSen
   const proofReady = usesCode ? reauthCode.trim().length === 6 : Boolean(password);
 
   return (
-    <div className="main-settings-lifecycle-overlay" role="presentation">
-      <div ref={modalRef} className="main-settings-lifecycle-modal" role="dialog" aria-modal="true" aria-labelledby={`${kind}-account-title`} onMouseDown={(event) => event.stopPropagation()}>
+    <SettingsLifecycleDialog labelledBy={`${kind}-account-title`} busy={busy} onClose={onClose}>
         <header>
           <div>
             <p className="main-settings-lifecycle-eyebrow">Account lifecycle</p>
@@ -297,8 +286,7 @@ function LifecycleModal({ kind, blockers, force, busy, error, proofMethod, onSen
             {busy ? "Processing…" : isDeactivate ? "Deactivate account" : "Schedule deletion"}
           </button>
         </footer>
-      </div>
-    </div>
+    </SettingsLifecycleDialog>
   );
 }
 

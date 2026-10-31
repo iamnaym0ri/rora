@@ -1,5 +1,5 @@
 {
-  "base": "a8409961fdc470fa118760862c4e565eb826b4bd",
+  "base": "9e932be757ab5ac63c296d74c1c24becd8a35f6b",
   "mergedServer": "1bc24f8a6314faf4b74c81ebaba1ac2b0a70f318",
   "activationAllowed": false,
   "files": {
@@ -34,11 +34,15 @@
     "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx": {
       "current": "79f41a1a43a4342cfb6b23289b9b4386c3cbec5e163542cc4ca73f55574d48d2",
       "required": "2f91ac3f47d16e600aecea0c69761fcae08f5a49d7f649c9dcfe1b617c8ef539"
+    },
+    "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx": {
+      "current": "2fc6f3f85a87802e1ba15f14b0813ccc932a8ccc83d8992fefe40bb0497b4fbe",
+      "required": "14a3781e2e8dfa89aa7873625b4683adb338aa36a35b4b5b48d338b82df671dd"
     }
   },
   "instruction": "Directive243: server folds this latest cumulative request once when publishing CS server-source. Preserve unrelated bindings and activationAllowed=false. No intermediate refresh. Android then incorporates that source once, runs guarded ordinary build and publishes ONE client-source with R3C fixes and CS delta.",
-  "candidate": "Progress: Aesthetic phone/Main/Showcase CS-1 subsets and carried R3C corrections; remaining CS clients and Settings 719 not complete.",
+  "candidate": "Progress: approved Settings719 viewport/focus/stacking companion plus carried R3C and CS-1 client subsets; remaining CS clients not complete.",
   "reviewBase": "b5c927f4e56ee2451500688119f70fa7439c4abb",
   "boundFilesFinal": false,
-  "status": "Same eight required hashes: six match, two inherited mismatches. Aesthetic phone composer adds no bound edit. Full CS bound files not final; no intermediate refresh requested."
+  "status": "Nine required hashes: six match; two inherited settings mismatches plus new SettingsDangerZone.jsx layout-only binding. Server folds at final CS server-source per243; no intermediate refresh."
 }
