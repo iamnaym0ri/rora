@@ -1212,3 +1212,72 @@ The #1405 facets that were accepted on `1bc24f8a` carry by identity. New since t
 
   - 20's patched md5s are now fail_job `17d6d2ab…` and apply `d1dbb3a6…`; the others are unchanged (§15.3).
   - The other migrations are unchanged: 15 `dab83d6a…`, 17 `f1f6219b…`, 19 `e8fb44ff…`.
+
+## 19. android #1502's two server-owned follow-ups, and the ONE CS server-source (a delta from `42359007`)
+
+**Inputs:** `cs-incorporation-followups.json` on `android/platform-sweep` at `2957cbd4` (CS-INC-FREEZE, CS-GROOMING-VERSE-LOCAL). This source is one delta from the iMac's last reviewed CS source `42359007`: R1-R4 (§18, `19169f60`) plus §19.1 and §19.2.
+
+### 19.1 CS-INC-FREEZE (PS-SAFE-API-906): the one intentional helper delta, reconciled
+
+- **The cause:** android's approved CS-1 client change `a7e56ba1` adds the local refusal helper `unusableFileError` (`rora-frontend/src/blocks/features/commandPanelResourcesSection.jsx:603`). A definite file refusal clears only the refused file and keeps title, description and visibility, so an unsafe file can't be resent. The freeze baseline records the helpers each embedded HTTP destination imports, so `embedded.resources.http.viaImportedHelper` gained one entry. Every direct and `viaClient` HTTP destination is unchanged.
+- **The correction** (exactly one line; nothing else regenerated, and no gate bypassed): in `backend-logic/tests/commandPanelFreeze/frozen/destination-behaviour.json`, `embedded.resources.http.viaImportedHelper` gains `"unusableFileError"` in sorted position (16 of 26). `git diff` is `+1`.
+- **Proof** (`tests/commandPanelFreeze.contract.mjs`, in a combined tree: this branch's `backend-logic` and `shared` plus android's `rora-frontend` via `git archive`):
+
+  | Tree | Before | After |
+  |---|---|---|
+  | android `2957cbd4` | 9812/9813 (android's failure, reproduced) | 9813/9813 |
+  | android `41743f16` (latest) | — | 9813/9813, also with §19.2's route change |
+
+  On this branch alone (the old client) the test reads 9812/9813. That's expected: the server branch doesn't carry android's client.
+- **For android:** take the line from this source. The helper stays.
+
+### 19.2 CS-GROOMING-VERSE-LOCAL (PS-SAFE-API-908): child-safety reasons never reach Verse moderators
+
+- **The gap (android):** the Verse-local report sheet (`ReportTargetSheet`, `POST /verses/:id/moderation/reports`) offered only the eight Verse reasons. Its copy says Verse moderators review the report. Contract `.1` covered only the global route.
+- **The fix (server-side routing; contract `report-reasons-2026-10-31.2`, `verseLocal`):**
+  - The route schema accepts `csam` and `child_grooming` in addition to the eight. `VERSE_MODERATION_REASONS` is unchanged, so they never become Verse moderation reasons.
+  - After the same auth, limit and Verse access, `moderationRoutes` hands a child-safety reason to `verseArch/services/verseChildSafetyReport.js`, before `createReport`. Nothing is written to `verse_moderation_reports` and no Verse audit row is created, so no Verse moderator, Verse owner or ordinary queue sees it.
+  - The server checks the target belongs to this Verse (`ensureTargetBelongsToVerse`), maps it to its canonical global subject, and files it through `reportingService.submitReport` → `content_reports`: the restricted set, the pinned child-safety section, the owner never told, and for a person migration 18's conversation preservation.
+  - The guarantee doesn't depend on what the client renders.
+- **Canonical mappings:**
+
+  | Verse target | Global subject | Notes |
+  |---|---|---|
+  | `message` | `verse_chat_message` / the chat message id | Must be in this Verse |
+  | `post` | `post` / the `rora_posts` id | The global resolver sets the origin and Verse type from the row, and attributes only the reporter's own persona; your own post is 400 |
+  | `user` | `verse_profile` / the member's active persona in this Verse | Migration 18 preserves their direct Verse conversation; yourself is 400 `report_own_content` |
+  | `channel`, `verse`, `resource`, `prompt`, everything else | — | 422 `child_safety_target_unsupported`, nothing filed: there is no global child-safety subject |
+
+- **Responses:**
+  - Success: `201 { childSafety: true, reportId, status, available: true, traceId }`, with no `report` object.
+  - `409 report_duplicate` means it was already filed (show it as sent).
+  - Typed 400/404/503/500 as in the contract. Ordinary reasons are byte-for-byte unchanged.
+- **Copy for android** (no line names Verse moderators):
+  - intro: "Child-safety reports go straight to Rora for child-safety review."
+  - details placeholder: "Add context (optional)"
+  - success: "Thanks. Your report has been sent to Rora for child-safety review."
+  - labels: the global ones.
+  - Offer the two reasons only on message, post and user targets. Never alias them to other or sexual_content.
+- **Verified non-leak:** no `verseArch` code reads `content_reports`. Verse code reads only a subject's visibility state from the global repository.
+- **Not hard policy** (DECIDED, the coordinator, 31 Oct): recorded in contract `serverEffects.notHardPolicy`.
+- **Proof:**
+  - `verseChildSafetyReportRouting.test.mjs` **8/8**. It uses the real router and the real Verse target resolution over memory tables, with the global `submitReport` as a recorder (proven in its own suites). It covers:
+    - both reasons on a message;
+    - a post and a person, with their canonical subjects;
+    - four unsupported targets refused;
+    - a foreign message, a ghost member, self and an outsider refused, with nothing filed;
+    - a 409 passed through;
+    - ordinary reasons still filing a Verse report;
+    - an unknown reason refused.
+    - **Base negative control:** with HEAD's route and schema, 5 of 8 fail. The 3 unchanged-behaviour checks pass on both.
+  - `reportReasonsContract` **6/6**. The new pin covers the `.2` version; the reasons being restricted and absent from `VERSE_MODERATION_REASONS`; the mapping equalling the service targets and global subject types; the labels equalling the global ones; the copy never saying "moderator"; and migration 18's trigger covering `verse_profile`.
+  - Related suites: `verseB6ReportRecovery`, `verseB6S2Governance` and `verseB6CommandPanelOps` all pass (the five files total 175/175).
+  - The node contract `commandPanelExecution` gives 150/150 and `contentModerationServiceContract` 37/37.
+  - `verseLifecycleReadPaths` is 13/1 on both HEAD and this tree (inherited preview check). The live-DB contract scripts (resourcePacks, hybridClubResourceAdapters, verseResourceModeration, moderationPlaneHardening, resourcePackFileBacked) can't run offline, because no production reads are allowed.
+
+### 19.3 Suites and release entries
+
+- **Whole vitest 3689/3689, 0 failed files** (+9 new).
+- **No bound file changed,** so there was no binding refresh. `checkLegalRelease`: the 4 inherited issues plus android's client bytes. `activationAllowed=false`.
+- **Migrations unchanged** from §18.6 (no SQL this turn).
+- **Release 2:** the Verse-local route change is backend bytes and ships with the release-2 API. Android's sheet change ships in the same combined release. Before then, the live route answers 400 for these reasons.

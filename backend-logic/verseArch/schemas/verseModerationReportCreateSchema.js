@@ -56,6 +56,12 @@ const REASONS = [
   "other",
 ];
 
+// CS-3 follow-up (android #1502; contract report-reasons-2026-10-31.2): the two child-safety reasons are accepted here
+// ONLY to be routed away from this Verse: moderationRoutes hands them to verseChildSafetyReport, which files them
+// through the restricted global child-safety flow and never writes a Verse moderation report. They are not Verse
+// moderation reasons (VERSE_MODERATION_REASONS below is unchanged).
+const CHILD_SAFETY_REASONS = ["csam", "child_grooming"];
+
 const SEVERITIES = ["low", "normal", "high", "urgent"];
 
 // PHASE 5b.1 — the six Hybrid Club target types.
@@ -101,7 +107,7 @@ export const verseModerationReportCreateSchema = z.object({
     .optional()
     .nullable(),
   reported_user_id: numericId.optional().nullable(),
-  reason: z.enum(REASONS),
+  reason: z.enum([...REASONS, ...CHILD_SAFETY_REASONS]),
   details: z.string().trim().max(2000).optional().nullable(),
   severity: z.enum(SEVERITIES).optional(),
   // R4 — resource report placement context (link/scope/channel + surface). The

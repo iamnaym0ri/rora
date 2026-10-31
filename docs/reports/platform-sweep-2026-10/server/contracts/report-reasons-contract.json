@@ -1,8 +1,8 @@
 {
   "contract": "report-reasons",
-  "version": "report-reasons-2026-10-31.1",
+  "version": "report-reasons-2026-10-31.2",
   "register": "PS-SAFE-API-908 (CS-3). Owner decision 31 Oct 2026: a user report reason for grooming or enticement of a child.",
-  "status": "Built on server source (migration 18 + the API vocabulary); live with release 2. Before release 2 the live API and database refuse the code (POST answers 400 for an unknown reason).",
+  "status": "Built on server source (migration 18 + the API vocabulary + the Verse-local restricted routing, .2); live with release 2. Before release 2 the live API and database refuse the code (POST answers 400 for an unknown reason), on both routes.",
   "decision": "Owner, 31 Oct 2026: label \"A child is being groomed or exploited\", reason code child_grooming. It routes to the child-safety queue like csam and triggers the same DM conversation preservation (migration 18: the same window, the same 1-year legal hold).",
   "reason": {
     "code": "child_grooming",
@@ -31,14 +31,78 @@
     "queue": "a child-safety report: pinned in the portal's child-safety section, never grouped or paged with ordinary reports (childSafetyReasonCodes = the restricted set)",
     "restricted": "in the one restricted child-safety set (API, database media_safety_restricted_codes_v1, portal, media worker): a subject carrying it is handled only through the child-safety workflow, its bytes are never shown in the ordinary review viewer, an ordinary moderator cannot clear it, and its owner is never told the reason (ownerSafeReasonCode null)",
     "preservation": "on a Main DM message, a Verse DM message, an account or a Verse persona reported by a participant: the related conversation is preserved exactly as for csam (the anchor plus up to 100 earlier messages from 30 days and 50 later from 7 days; 1-year hold; restricted export), and a reported message's child-safety case is opened or reused",
-    "notHardPolicy": "one report does not quarantine the content automatically (unlike csam); the ordinary report thresholds still apply. A coordinator or owner decision can make it hard policy (one entry in HARD_POLICY_REASONS)"
+    "notHardPolicy": "DECIDED (coordinator, 31 Oct 2026): not hard policy. One report does not quarantine the content automatically (unlike csam); the ordinary report thresholds still apply. Changing that would be one entry in HARD_POLICY_REASONS and a new decision."
   },
   "forAndroid": [
     "Add { code: 'child_grooming', label: 'A child is being groomed or exploited' } directly after csam in rora-frontend/src/main/moderation/reportCatalog.js REPORT_REASONS (and wherever a native or Verse report list mirrors it), detailsRequired false.",
     "Before release 2 is live, the server refuses the code: if the client must ship first, show the entry only when GET /report-reasons lists it.",
-    "Testing (SWEEP-SOCIAL): never select this reason, or csam, on a real account; prove it with fixtures or a mocked server only."
+    "Testing (SWEEP-SOCIAL): never select this reason, or csam, on a real account; prove it with fixtures or a mocked server only.",
+    "Verse-local sheet (rora-frontend/src/blocks/features/actionSheetBlock.jsx ReportTargetSheet): add { value: 'csam', label: 'Child sexual abuse material (CSAM)' } and { value: 'child_grooming', label: 'A child is being groomed or exploited' } (the global labels) ONLY when target_type is message, post or user. Do not alias them to other or sexual_content.",
+    "While one of them is selected: the intro reads 'Child-safety reports go straight to Rora for child-safety review.' (not 'A moderator of this Verse will review it.'), the details placeholder reads 'Add context (optional)'; on success (childSafety: true) show 'Thanks. Your report has been sent to Rora for child-safety review.' Ordinary reasons keep today's copy.",
+    "Treat 409 report_duplicate as sent. Ships in the same combined release as the server route; before it is live the route answers 400 for these reasons."
   ],
   "forImac": [
-    "Native report lists, if any, follow the same entry and position; review the server change in the CS server-source."
-  ]
+    "Native report lists, if any, follow the same entry and position; review the server change in the CS server-source.",
+    "Review the Verse-local restricted routing (verseLocal) in the CS server-source delta from 42359007."
+  ],
+  "verseLocal": {
+    "register": "PS-SAFE-API-908 follow-up CS-GROOMING-VERSE-LOCAL (android #1502, cs-incorporation-followups.json at 2957cbd4)",
+    "endpoint": "POST /verses/:id/moderation/reports (the Verse-local report sheet, ReportTargetSheet)",
+    "rule": "csam and child_grooming chosen on the Verse-local sheet NEVER become a Verse moderation report: no verse_moderation_reports row and no Verse audit row, so no Verse moderator, Verse owner or ordinary queue ever sees them. The server resolves the target to its canonical global subject and files it through the restricted global child-safety flow (reportingService.submitReport -> content_reports): the portal's pinned child-safety section, the restricted set (the reported member is never told the reason), and for a person the conversation preservation of migration 18. The routing is server-side: a client that sends the reason is protected whatever it renders.",
+    "accepts": "reason csam or child_grooming, in addition to the eight Verse reasons (VERSE_MODERATION_REASONS unchanged), ONLY for target_type message, post or user. Membership and access as today (resolveAccess); the route's limit (10 an hour) as today.",
+    "mapping": [
+      {
+        "target_type": "message",
+        "body": "message_id (with channel_id and room_id as the sheet sends today)",
+        "subjectType": "verse_chat_message",
+        "subjectId": "the chat message id, as a string",
+        "check": "the message must belong to this Verse (ensureTargetBelongsToVerse), else refused",
+        "preservation": "none (a channel message is not a conversation; as for a global verse_chat_message report)"
+      },
+      {
+        "target_type": "post",
+        "body": "post_id",
+        "subjectType": "post",
+        "subjectId": "the rora_posts id",
+        "check": "the post must belong to this Verse; the global resolver then sets the origin and Verse type from the post row and attributes only the reporter's own active persona in that Verse; your own post is refused (400 report_own_content)",
+        "preservation": "none"
+      },
+      {
+        "target_type": "user",
+        "body": "reported_user_id (the member's account id, as today)",
+        "subjectType": "verse_profile",
+        "subjectId": "the reported member's persona in this Verse (verse_memberships.subaccount_id, active)",
+        "check": "the person must be an active member of this Verse, else 404; yourself is refused (400 report_own_content)",
+        "preservation": "migration 18: the direct Verse conversation between reporter and reported (the same window and 1-year hold as csam)"
+      }
+    ],
+    "unsupported": "channel, verse, resource, prompt and every other target answer 422 { code: 'child_safety_target_unsupported' } and nothing is filed anywhere: those objects have no global child-safety subject. Offer the two reasons only on message, post and user targets.",
+    "response": "201 { childSafety: true, reportId, status, available: true, traceId }. There is never a `report` object (no Verse report exists). An ordinary reason answers exactly as before (201 { report, ... }).",
+    "errors": {
+      "400": "report_own_content (yourself or your own post); invalid_report_reason",
+      "404": "child_safety_target_not_found, or the target is not in this Verse",
+      "409": "report_duplicate: already reported; after an unknown outcome this means it was filed (show it as sent, do not resend)",
+      "422": "child_safety_target_unsupported",
+      "429": "the route limit",
+      "503": "retry later; the same body",
+      "500": "child_safety_report_failed",
+      "401/403/404 before routing": "auth and Verse access, unchanged"
+    },
+    "copy": {
+      "rule": "While a child-safety reason is selected, and after it is sent, no copy names Verse moderators.",
+      "intro": "Child-safety reports go straight to Rora for child-safety review.",
+      "detailsPlaceholder": "Add context (optional)",
+      "success": "Thanks. Your report has been sent to Rora for child-safety review."
+    },
+    "labels": {
+      "csam": "Child sexual abuse material (CSAM)",
+      "child_grooming": "A child is being groomed or exploited"
+    },
+    "code": [
+      "backend-logic/verseArch/services/verseChildSafetyReport.js",
+      "backend-logic/verseArch/moderationRoutes.js (POST /:id/moderation/reports)",
+      "backend-logic/verseArch/schemas/verseModerationReportCreateSchema.js"
+    ],
+    "proof": "backend-logic/tests/verseChildSafetyReportRouting.test.mjs (real router and target resolution over memory tables; the global submitReport is a recorder; base negative control 5 of 8 fail)"
+  }
 }

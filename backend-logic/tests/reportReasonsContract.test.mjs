@@ -11,6 +11,8 @@ const C = await import("../moderationArch/shared/contracts.js");
 const portal = await import("../../rora-admin-portal/src/lib/constants.js");
 const portalSafety = await import("../../rora-admin-portal/src/lib/mediaSafety.js");
 const { childSafetyReasonCodes } = await import("../moderationArch/moderation/reportContext.js");
+const verseCs = await import("../verseArch/services/verseChildSafetyReport.js");
+const verseSchema = await import("../verseArch/schemas/verseModerationReportCreateSchema.js");
 const read = (rel) => fs.readFileSync(new URL(rel, import.meta.url), "utf8");
 const contract = JSON.parse(read("../../docs/reports/platform-sweep-2026-10/server/contracts/report-reasons-contract.json"));
 const m18 = read("../scripts/sql/PLATFORM_SWEEP_2026-10-31_18_child_safety_conversations.sql");
@@ -19,7 +21,7 @@ const quoted = (text) => [...text.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
 
 describe("report-reasons contract (child_grooming)", () => {
   test("the Report overlay lists it after csam with the owner's label, no details required", () => {
-    expect(contract.version).toBe("report-reasons-2026-10-31.1");
+    expect(contract.version).toBe("report-reasons-2026-10-31.2");
     expect(C.MAIN_REPORT_REASONS.map((r) => r.code)).toEqual(contract.listOrder);
     expect(C.MAIN_REPORT_REASONS.find((r) => r.code === "child_grooming")).toEqual({
       code: "child_grooming", label: "A child is being groomed or exploited", detailsRequired: false });
@@ -58,5 +60,19 @@ describe("report-reasons contract (child_grooming)", () => {
   test("a child_grooming report starts the same preservation as csam (both the trigger and the function)", () => {
     expect(m18).toMatch(/WHEN \(NEW\.reason_code IN \('csam', 'child_grooming'\) AND NEW\.subject_type IN/);
     expect(m18).toMatch(/r\.reason_code IS NULL OR r\.reason_code NOT IN \('csam', 'child_grooming'\)/);
+  });
+
+  test("Verse-local (.2): the child-safety reasons are routed away from Verse moderators, with the global labels and mapping", () => {
+    const v = contract.verseLocal;
+    expect([...verseCs.CHILD_SAFETY_VERSE_REASONS]).toEqual(["csam", "child_grooming"]);
+    expect(verseCs.CHILD_SAFETY_VERSE_REASONS.every((c) => C.CHILD_SAFETY_RESTRICTED_CODES.has(c))).toBe(true);
+    // Not Verse moderation reasons: Verse moderators' vocabulary is unchanged and never holds them.
+    expect(verseSchema.VERSE_MODERATION_REASONS.some((c) => verseCs.isChildSafetyVerseReason(c))).toBe(false);
+    expect(v.mapping.map((m) => [m.target_type, m.subjectType])).toEqual([["message", "verse_chat_message"], ["post", "post"], ["user", "verse_profile"]]);
+    expect(v.mapping.map((m) => m.target_type)).toEqual([...verseCs.CHILD_SAFETY_VERSE_TARGETS]);
+    expect(v.mapping.every((m) => C.ALL_SUBJECT_TYPES.includes(m.subjectType))).toBe(true);
+    for (const code of verseCs.CHILD_SAFETY_VERSE_REASONS) expect(v.labels[code]).toBe(C.MAIN_REPORT_REASONS.find((r) => r.code === code).label);
+    expect([v.copy.intro, v.copy.detailsPlaceholder, v.copy.success].join(" ")).not.toMatch(/moderator/i);
+    expect(m18).toMatch(/NEW\.subject_type IN \([^)]*'verse_profile'/);
   });
 });

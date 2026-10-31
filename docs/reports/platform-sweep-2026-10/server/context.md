@@ -5,17 +5,15 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task (this handoff):** `server-address-review` (exec `server-mvw3q45r-2p3he`): **the iMac's #1500 R1-R4 on the CS source `42359007`, corrected together** (`phase3-round3.md` §18), published as server-source (the correction delta).
-  - R1: PDF inventory follows references for Subtype and every decoder key; an unfollowable Subtype is refused.
-  - R2: migration 18 keeps a messages snapshot on failure (stage `media`) and resolves only with a durable result; a lost source becomes unrecoverable, stuck and alerted.
-  - R3: migration 16 adds the matched-part digest index, read by prior-match; the stage checks every part digest; the handler indexes before it clears durable copies.
-  - R4: migration 20 fails only a pure operational hold, and merges reason codes instead of replacing them.
-  - Tests: CS-1 36/36 (base: 5 fail); cs3 pgproof 19/19; verdict cache pgproof 9/9; L1 review 18/18; L1 evidence pgproof 28/28; G2 pgproof 10/10; whole vitest 3680/3680. The reviewer reproductions no longer reproduce (`evidence/r3-review-42359007/`).
-  - New hashes: 16 `94c834f0…`, 18 `fa36dc91…`, 20 `5de99954…` (§18.6). No binding changed.
+- **Current task (this handoff):** `server-fix-continue` (exec `server-mvw30lvh-0anvl`): **android #1502's two server-owned follow-ups** (`phase3-round3.md` §19), plus **the ONE CS server-source**, a delta from the iMac's last reviewed `42359007` carrying R1-R4 (§18) and these two.
+  - **CS-INC-FREEZE (906):** a one-line baseline delta: `destination-behaviour.json` `embedded.resources.http.viaImportedHelper` gains `unusableFileError` (android `a7e56ba1`'s CS-1 helper). The combined freeze is 9813/9813 on android `2957cbd4` and `41743f16`, and 9812/9813 on the server tree alone (old client, expected).
+  - **CS-GROOMING-VERSE-LOCAL (908):** `POST /verses/:id/moderation/reports` accepts csam/child_grooming only to route them away: `verseArch/services/verseChildSafetyReport.js` maps message→`verse_chat_message`, post→`post`, user→`verse_profile` persona; other targets get 422 `child_safety_target_unsupported`. It files through the global `submitReport`, never writes `verse_moderation_reports`, and returns 201 `{childSafety:true, reportId, status}`. Contract `report-reasons-2026-10-31.2` `verseLocal` (copy for android, with no "moderators"; notHardPolicy DECIDED).
+  - Tests: routing 8/8 (base: 5 fail); reasons contract 6/6; related 175/175; whole vitest 3689/3689. No binding changed; no SQL.
+- **Then (#1508):** `server-address-review` (exec `server-mvw3q45r-2p3he`): the iMac's #1500 R1-R4 on `42359007`, corrected together (§18), `19169f60`. R1 PDF references; R2 migration 18 snapshot plus a durable-only resolve; R3 migration 16 matched-digest index; R4 migration 20 pure operational hold plus reason merge. New hashes are in §18.6.
 - **Previous handoffs:** #1495 server-work `da85f78f`; #1496 server-source `42359007` (the CS source; the iMac's #1500 changes-required: R1-R4).
 - **What happens next:**
-  - the iMac reviews this correction delta (`42359007` → this source), and its accepted facets carry;
-  - android incorporates the CS source once (the corrections change no wire and no client contract);
+  - the iMac reviews this ONE delta (`42359007` → this source: R1-R4 + §19), and its accepted facets carry;
+  - android incorporates the CS source once: the freeze line, plus the Verse-local sheet per contract `.2` `verseLocal` (reasons only on message/post/user; the copy; 409 = sent);
   - then the server's client review and release 2.
 - **Then (#1493):** `server-fix-continue` (exec `server-mvw2eiya-oog4t`): the `child_grooming` reason + the interim receipt (§16), `5cebeb43`.
 - **Then (#1489):** `server-fix-continue` (exec `server-mvw1rbx5-qujgn`): CS-6 G2 (§15), `640a1a0f`. Migration 20 'failed' + the worker flag; pgproof 9/9. Coordinator: CS-6 items 1 and 5 come after release 2.
@@ -256,6 +254,10 @@ All of these are owner-granted direct-session steps. Never run them from a relay
 
 ## 5. What not to redo
 
+- **r3 #1502 follow-ups (31 Oct, §19):** done.
+  - The freeze runs only in a combined tree (`git archive` this branch's backend-logic and shared plus android's rora-frontend, with node_modules symlinked); on the server tree alone it is 9812/9813 by design.
+  - `verseChildSafetyReportRouting.test.mjs` mocks `shared/rateLimit.js` `rateLimitKeyed` (the route allows 10 an hour and the test files more).
+  - `verseLifecycleReadPaths` 13/1 is inherited (same on HEAD).
 - **r3 #1500 R1-R4 (31 Oct, §18):** done.
   - The reviewer proofs run from `backend-logic/tests/` (copy, run, delete); two needed one-line adaptations (README in `evidence/r3-review-42359007/`).
   - `childSafetyL1Evidence.pgproof` pins the handler's `steps` object exactly: a new step needs it there too.
