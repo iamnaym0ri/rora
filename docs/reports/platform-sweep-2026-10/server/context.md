@@ -5,15 +5,77 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-fix` (exec `server-mvvkwtyj-2zgv7`, the first r3 turn). It closes Round 2 (`phase3-round2.md` §50):
-  - **#1392 re-checked:** `34f267ff` (§49) is complete for its class. One more read of that class was fixed: the portal's open-notice list (a 200-row prefix) now lists every open notice; the all view says `truncated`.
-  - **#238:** `readEvents` pages on an opaque keyset cursor over (created_at, id). Contract shape unchanged; version stays `.5`; `fixedWithoutVersionChange` in the contract.
-  - **Published as ONE server-source:** the Round 2 carry, a delta from `69f930c6` (cumulative from `ef6d8c8a`; the last full iMac pass was `eeb15315` #1311).
-  - **Android:** its cumulative request at `be9a22ce` has the same 8 hashes, already folded.
-  - **Earlier:** #1394 `34f267ff` (r2, unreviewed; its content is in this source); #1390 `69f930c6` (iMac changes-required #1392); #1385 `cd266dfe`; #1376 `bc7626fe`; #1369 `ef6d8c8a`.
-  - **Round 2 server scope is COMPLETE on source.** What remains is grant-time or owner work (§2 below) and review answers.
+- **Current task (this handoff):** `server-fix-continue` (exec `server-mvw2sli0-0pqla`): **the ONE CS server-source** (`phase3-round3.md` §17), published as server-work and then as server-source (final step, per the KEEP MOVING directive).
+  - It is one delta from the Round 2 carry `1bc24f8a`, and the #1405 facets carry. The §17.1 table lists §1-§16 and migrations 15-20.
+  - LEGAL FACTS (a)-(g) are in §17.2: (b), (c), (d), (e), (f) and (g) carry PROPOSED periods for the owner.
+  - Bindings: android's cumulative request at **`fc15e432`** is folded: 13/13 verified, 7 refreshed. The combined view is 349/349; `activationAllowed=false`. Android's request says `boundFilesFinal: false`, so fold again at the client review or assembly.
+  - Whole vitest 3671/3671.
+- **Handoffs this turn:** server-work #1495 at `da85f78f` (progress), then **server-source at this context-only commit on top** (the reviewable CS source; the tree equals `da85f78f` except this file).
+- **What happens next:**
+  - **The iMac reviews the CS server-source** (`server-review`). On changes-required it goes to `server-address-review` (r3 counters), fixing only those findings.
+  - **Android incorporates it once:** one buildable delta client-source with R3C-1/R3C-2, the CS client parts, `failed` rendering and the grooming reason, plus a cumulative binding request. Then `server-review-client` (delta from `3eef61b3`, my changes-required verdict from exec `server-mvvmngot-kxu2x`, `client-review-3eef61b3.md`: only R3C-1/R3C-2 plus the CS delta).
+  - **Release 2 assembly** when the coordinator approves (context §2).
+  - **No Round 2 or CS server work remains** except review fixes and the optional coordinator decision on `child_grooming` as hard policy. CS-4 waits for NCMEC; CS-6 items 1 and 5 come after release 2.
+- **Then (#1493):** `server-fix-continue` (exec `server-mvw2eiya-oog4t`): the `child_grooming` reason + the interim receipt (§16), `5cebeb43`.
+- **Then (#1489):** `server-fix-continue` (exec `server-mvw1rbx5-qujgn`): CS-6 G2 (§15), `640a1a0f`. Migration 20 'failed' + the worker flag; pgproof 9/9. Coordinator: CS-6 items 1 and 5 come after release 2.
+- **Then (#1485):** `server-fix-continue` (exec `server-mvw12ckr-s43ed`): CS-6 G1 (§14), `164968b3`. Migration 19 + Channel Hub v2; pgproof 10/10.
+- **Previous handoff:** `server-contract-request` (exec `server-mvvwb8te-t460h`), #1481 `7152d52e` (the CS-6 send contract `.1`, §13).
+- **Last review:** `server-review-ios` (exec `server-mvvrg1yz-go9e0`) on iMac ios-source `2f5ea072` (#1438), delta from my pass `6e4f6c57`: **REVIEW-PASS**. Report `ios-review-2f5ea072.md`.
+  - The delta covers native `2d7e8fe0` (the Declared Age Range bridge) and `fa7b653b` (the Settings scroll hold).
+  - All 14 iOS fixture signals pass the real `storeAgeSignalSchema`, with the right bands.
+  - **Next iMac review:** the delta from `2f5ea072`.
+  - P3 note: the PrivacyInfo `OtherDataTypes` comment could also name the store age range.
+- **Then (#1481):** `server-contract-request` (exec `server-mvvwb8te-t460h`), answering android CS6-PRESEND-1 (#1479): **the CS-6 item 2 send contract** `cs6-send-2026-10-31.1` (`phase3-round3.md` §13), published as server-work.
+  - **Owner decision 31 Oct:** item 1 (pre-send) is deferred until after release 2. Item 2 rules: no visible scan state; sender media like text; recipient nothing until cleared, then at send-time position; markers don't differ; block = moderation removal; scanner error retried then "Couldn't be sent"; posts, the author at once.
+  - **Exists:** delivery predicate, push skip and release outbox, history order, removal projection, post read filter.
+  - **GAPS to build next:**
+    - **G1:** owner media bytes while an admission is open (`authorize_owned_media_v4`: posts, Main DM, Verse DM branches; guarded live-md5 patch; owner only; removals stay refused).
+    - **G2:** exhausted scanner retries on MESSAGE subjects end terminally; owner `admission.state: failed`; check first that it never counts as a moderation removal; posts keep the human hold.
+  - **Test:** `cs6SendContract` 3/3.
+  - **The previous exec `server-mvvvms8t-5h6qq`** failed on the usage limit with nothing committed. Its unfinished work was the LEGAL FACTS reading:
+    - (c) no time bound in code after the 30-day deadline: the purge starts on the next scheduler run and waits at the root copy review, and the stall alerts the operator (PROPOSED: complete within 30 days after the deadline);
+    - (d), (f) and (g) still to read: push tables are in `pushArch/pushInstallationModel.js` (`last_seen_at`, `disabled_at`); takedown is migration 12; parent links are migrations 12 and 13.
+  - **NEXT:** G1 + G2, then the `child_grooming` reason (#256: label "A child is being groomed or exploited"; same child-safety queue and the migration 18 preservation; the reasons contract for android in the CS server-source), then the ONE CS server-source (LEGAL FACTS (a)-(g); android's latest cumulative binding request, now 13 files at `5a4006b9`; verify hashes; name the commit). CS-6 item 5 (rolling re-scan) conflicts with the owner's no-backfill decision (PS-U.05): UNRESOLVED for the coordinator.
+- **Previous (`server-fix-continue` exec `server-mvvv12yl-w7kox`):** CS-3 (§12), #1475 `5f24dfae`.
+- **Previous (`server-fix-continue` exec `server-mvvun0ju-5hduc`):** the interim privacy web release prepared (`server/privacy-interim-web` `e3fe4906`) + 025 applied (§11), #1471 `65d24288`.
+- **Previous (`server-fix-continue` exec `server-mvvtybqt-0lgp5`):** CS-6 item 4 forward reuse + CS-2 report call details (§10), #1469 `cc449b68`.
+- **Previous (`server-fix-continue` exec `server-mvvt40mm-uy59p`):** the 31 Oct owner decisions (§9), #1463 `2739820c`. Follow rule .2, interim privacy notice. CS-6 item 4 was decided after it, by the coordinator.
+- **Previous (`server-fix-continue` exec `server-mvvst0a8-6kp2f`):** CS-2 call rule + audits (§8), #1459 `05b7fa6e`. The 911 and CS-5 audits are done; Discord (b2) is decided.
+- **Previous (`server-fix-continue` exec `server-mvvsg984-4yhxa`):** the CS-6 L1 verdict cache (§7), #1457 `4183e3d4`.
+- **Previous (`server-fix-continue` exec `server-mvvs2et9-t1899`):** the Discord avatar no-hotlink (§6), #1452 `57b54df1`.
+- **Previous (`server-fix-continue` exec `server-mvvrnztx-q3bw7`): CS-1 chunk 2c** (`phase3-round3.md` §5), #1446 `1215a09e`.
+  - Posts: the worker screens post-video covers.
+  - Admissions: incomplete video sets fail closed.
+  - Uploads: a video whose covers couldn't be stored answers the 503 hold.
+  - Migration 15 sha `dab83d6a…`.
+  - **NEXT (`server-fix-continue`):** the verdict cache (CS-6 item 3; first measure what already exists), then CS-2, CS-3, CS-5 and CS-6 server parts, 911 and 025. The Discord import only if the coordinator picks (b1).
+  - **At the ONE CS server-source:** fold android's latest cumulative binding request.
+  - **Chunk history:** 2b #1440 `5101cced` (§4); 2a #1434 `f2c92123` (§3).
+- **Previous:** `server-fix-continue` (exec `server-mvvmcpbt-fbhsw`): chunk 2a, #1434 `f2c92123`.
+- **Last task (review):** `server-review-client` (exec `server-mvvmngot-kxu2x`, a3) on android client-source `3eef61b3` (#1413), delta from `7f1d6b11`: **CHANGES-REQUIRED, narrow**. Report `client-review-3eef61b3.md`.
+  - **R3C-1** (904): a data deletion whose request never committed (404 status) has no same-key retry; it blocks end-link and controls saves on that device. Reproduction: `evidence/r3-client-3eef61b3/`.
+  - **R3C-2** (014/041): "Who can send you direct messages." overpromises. Main checks the policy only at thread creation (`messagingService.js:709`, `:889`); Verse 1:1 DMs re-check on every send.
+  - **R3C-3** (P3, optional): the 503 time-limit-unavailable screen.
+  - Every other facet passes and carries. **Next client review:** only the diff fixing R3C-1 and R3C-2.
+  - **Server-owned S-1/S-2:** put them in the NEXT server-source, contract text only (no wire or version change):
+    - S-1: the operation status `kind` is `controls_changed`/`data_deleted`, and controls `result.controls` is the raw row. Document it; don't change the wire, or android's recovery breaks.
+    - S-2: a 404 doesn't exclude a request still in transit; the same-key retry is the safe continuation.
+    - Also soften the changedIn4 503 line to optional unless android implements R3C-3.
+- **Previous task:** `server-address-review` (exec `server-mvvlu8p3-evoto`). The iMac's #1405 on the Round 2 carry `1bc24f8a` is fixed (`phase3-round3.md` §2):
+  - **A:** the copy finder's reference reader is a keyset on the primary key (bucket, object_key, source_table, source_id). The offset `paged()` and `stable()` are removed.
+  - **B:** the open-notice list is a keyset on (due_at, reference).
+  - **Helper:** `shared/keysetFilter.js`.
+  - **Proof:** takedown pgproof 16/16; whole vitest 243 files 3587/3587.
+  - **Published as server-WORK (coordinator):** the next server-source carries #1405 + CS-1 as ONE delta for the iMac (from `1bc24f8a`; the #1405 accepted facets carry).
+  - **CS-1 chunk 1** (`phase3-round3.md` §1, `60111dd3`, #1406): the explicit scan list; the isolated parts worker; PDF, audio and video parts through L1; whole-upload match handling; `file_too_large_to_check`; contract `cs1-scan-2026-10-30.1`; 4 bindings refreshed.
+  - **Earlier r3:** #1406 server-work `60111dd3` (CS-1 chunk 1); #1401 server-source `1bc24f8a` (Round 2 carry; iMac changes-required #1405).
 - **What happens next (r3 order, brief Part 5 coordinator note):**
-  - **The owner's r3 `server-input` starts the CS build,** then the fix-continue chain on server-work.
+  - **NEXT (`server-fix-continue`): CS-1 chunk 2 = L2 (Vision) on the parts** (`phase3-round3.md` §1.5).
+    - Store the scanned part JPEGs as private derived objects after L1 clears, and list them in the admission.
+    - The worker screens them; a migration makes a PDF, audio or video releasable when all its parts clear, and blocked when one is positive.
+    - Then the verdict cache (CS-6 item 3).
+    - **UNRESOLVED:** the Discord connector avatar is hotlinked from `cdn.discordapp.com` (never fetched or stored by Rora). Options: (a) keep, (b) import it through admission (recommended), (c) stop showing it. This is a coordinator or owner decision.
+  - **The owner's r3 `server-input` started the CS build** (#1397); the chain continues on server-work.
     - **CS-1 / PS-SAFE-API-906 (P0) first:** scan PDFs (embedded images and rendered pages), audio artwork and video cover art through L1 and L2, with an explicit scannable type list.
       - Libraries must have a permissive licence (no AGPL).
       - Render untrusted PDFs isolated (a worker or process) with time, memory, page and image limits; propose the limits.
@@ -56,7 +118,9 @@ All of these are owner-granted direct-session steps. Never run them from a relay
    - The owner supplies a read-only GitHub credential (`REL_GITHUB_TOKEN`).
    - Actions is enabled (owner, 30 Oct; GitHub Free, 2,000 minutes a month).
    - If CI can't pass, the owner decides. Never route around the gate.
-2. **Dependencies (025, §40.2):** exact installs plus `npm audit fix` in `backend-logic`, `package.json` and `package-lock.json` only. Gates: whole vitest and node:test green; `npm audit --omit=dev` 0 critical or high. The receipt records the lockfile sha.
+2. **Dependencies (025): APPLIED on source** (31 Oct, `phase3-round3.md` §11.2; `check_go backend-dependency-update` GO in `server-fix-continue`).
+   - The lock `c71cf5a5…` has axios 1.21.0, multer 2.5.0, sharp 0.35.5, body-parser 2.4.0, proxy-addr 2.0.8, follow-redirects 1.16.2, qs 6.17.1 and zod 4.6.7. `npm audit --omit=dev` shows 0.
+   - At the grant there is no install, only verification: the lock sha in R, and `npm audit --omit=dev` 0 critical/high. Railway runs `npm ci` from that lock.
 3. **Migrations, in order, each verified before the next.** All are SENSITIVE and pre-approved. Entries with prerequisite reads and rollbacks are in `phase3-round2.md`:
 
    | Migration | sha256 | Rollback | When, and entry |
@@ -72,6 +136,7 @@ All of these are owner-granted direct-session steps. Never run them from a relay
    | 13 | `1c87f918…` (§48.6; was `d05c9101…`) | `e979ea95…` | after 12; re-read the guard, save (it refuses on drift) and hold definitions first (§48.6) |
    | 14 | `43405644…` | `56cd35d2…` | any order; §41.1 |
 
+   - **Round 3 additions:** 15 `dab83d6a…` (CS-1 parts), 16 `da7e6456…` (verdict cache), 17 `f1f6219b…` (report call details; rollback `5bbda34f…`), 18 `9262d231…` (CS-3 conversations + the `child_grooming` reason; rollback `798a11f1…`; after 01 and 04; re-read the restricted-set md5 `feff0b11…` first; §12.2, §16.4). 19 `e8fb44ff…` (CS-6 G1 owner media while held; rollback `097b72ae…`; re-read the `authorize_owned_media_v4` md5 `d341e136…` first, verify `1592aaed…` after; §14.3). 20 `bf025426…` (CS-6 G2 failed; rollback `2ed9a181…`; after 19; re-read the six live md5s first; §15.3). Entries: `phase3-round3.md` §5, §7.4, §10.4, §12.2, §14.3, §15.3. The embed worker deploy carries CS-1 parts.
    - The code tolerates 07 and 08 absent. Without 09, a store hold answers 503.
    - After 14: the owner sets the `rora_audit_ro` password and writes `~/.config/rora-sweep/audit-db.env`. Then run `RORA_SWEEP_REQUIRE_AUDIT_ROLE=1 node evidence/catalog/r048-audit-role-verify.mjs` (the D-066 read).
    - **Do NOT remove** `~/projects/rora/backend-logic/.env`: the legal timers on rora-Server need it (§42.4; owner decision pending).
@@ -99,6 +164,13 @@ All of these are owner-granted direct-session steps. Never run them from a relay
     - O-15 (Sign in with Apple), O-16 (disposable account), O-17 (testers), O-18 (reviewer account);
     - a decision on moving or scoping the legal timers.
 
+11. **Separate owner grant, may come before release 2: the web-only privacy notice.** It is READY: branch `server/privacy-interim-web` `e3fe4906` (R4 + android `c37dee83` + the catalog notice + 1 binding). Steps in `privacy-interim-notice-proposal.md` §6:
+    - P0: read-only inspect (rollback `dpl_5zYtrzG7…`);
+    - B: local `npm ci` + `npm run build` with the legal guard, and the renderer test;
+    - W1: one Vercel `POST /v13/deployments` (gitSource ref `server/privacy-interim-web`, sha `e3fe4906`);
+    - V: `evidence/interim-web/interim-notice-check.mjs` (all true on both hosts);
+    - rollback: promote `dpl_5zYtrzG7…`.
+
 ## 3. Open items and register IDs (`findings.json`)
 
 | ID | State |
@@ -113,7 +185,7 @@ All of these are owner-granted direct-session steps. Never run them from a relay
 | PS-DEL-API-008 (deletion stalls; supersedes SR-PURGE-COPYREVIEW-01) | **P0**, fixed-unverified on source (Round 2: migration 05, root-only portal review; `phase3-round2.md` §1) |
 | PS-DEL-API-009 (`/health` account_deletion flapping) | P3 |
 | PS-SAFE-API-011 and 012 | fixed-unverified on source (011: §3-§37, iMac pass #1311; 012: §4, §15.1, §44 copy removal) |
-| PS-SAFE-API-010, 013, 014 (D2 L1, L4, L7) | L2 (011), L3 and L4 are **P0**; 010 P1 (moderator view); **014 fixed-unverified on source** (§40, minor-mode contract .1) |
+| PS-SAFE-API-010, 013, 014 (D2 L1, L4, L7) | L2 (011), L3 and L4 are **P0**; 010 P1 (moderator view); **014 fixed-unverified on source** (§40, contract .1; the follow rule .2 in round 3 §9) |
 | PS-SEC-API-015 (CORS dev origins, GAP 5) | P2 |
 | PS-SEC-DB-016 (anon membership oracle) | P2, UNKNOWN exposure |
 | PS-SEC-DB-017 (grant recount; closes GAP 4) | P2 |
@@ -124,7 +196,7 @@ All of these are owner-granted direct-session steps. Never run them from a relay
 | PS-SEC-API-022 (test codes, redeemed) | P3 |
 | PS-SEC-API-023 (GAP 6) | P3 |
 | PS-SEC-INFRA-024 (GAP 10) | P3 |
-| PS-SEC-DEP-025 (backend advisories) | P1, **prepared**: a release-2 grant step (§40.2) |
+| PS-SEC-DEP-025 (backend advisories) | P1, **fixed-unverified on source** (round 3 §11.2: lock `c71cf5a5…`, prod audit 0; ships with release 2) |
 | PS-SEC-DEP-026 (portal react-router) | P2 |
 | PS-SEC-DEP-027 (embed-worker unpinned) | P2 |
 | PS-SAFE-WEB-028 (android copy option) | P3, owner decision |
@@ -182,6 +254,42 @@ All of these are owner-granted direct-session steps. Never run them from a relay
 - **Each login is audited and counts toward the 5-per-15-minute lockout:** don't loop it.
 
 ## 5. What not to redo
+
+- **r3 `child_grooming` (31 Oct, §16):** done.
+  - The cs3 pgproof's fixture now carries the LIVE reason constraint and restricted-set function.
+  - `mainBatch5ReportReasons.pgproof` compares the B5 list with the vocabulary minus `child_grooming`.
+  - `reportReasonsContract.test.mjs` imports the portal's plain-JS libs and reads the worker's `media_policy.py` and migration 18's text.
+- **r3 CS-6 G2 (31 Oct, §15):** done.
+  - `node tests/cs6ScreeningFailed.pgproof.mjs` 9/9 (fixture `tests/fixtures/cs6ScreeningFailedLive-2026-10-31.sql`; regenerate with `evidence/catalog/cs6-g2-fixture.mjs` after re-running `cs6-g1g2-prereq.mjs`).
+  - The proof seeds message admissions under `rora.media_safety_writer='hold'` (the write guard refuses message admissions otherwise). It moves admissions under `'decision'`.
+  - `python3 -I embed-worker/proofs/scan_failed_contract.py` 8/8 compiles `screen_admission` and `finalize_function_job` from the worker with `ast`, with a stub `media_assessment` namespace (`assess_object` stubbed).
+  - `publicationGateEdits.pgproof.mjs` needs a private `--state=` file (environmental).
+- **r3 CS-6 G1 (31 Oct, §14):** done.
+  - `node tests/cs6OwnerHeldMedia.pgproof.mjs` (docker `postgres:17`) 10/10 runs the LIVE authorities from `tests/fixtures/cs6OwnerHeldMediaLive-2026-10-31.sql`. Regenerate with `node evidence/catalog/cs6-g1-fixture.mjs` after re-running `cs6-g1g2-prereq.mjs` (it also carries the G2 function definitions).
+  - A drift test that edits a plpgsql DECLARE line must use `/* */`, not `--` (a line comment swallows the rest of the line).
+  - `ChannelHubAttachmentError` carries `httpStatus`, not `status`.
+  - `channelHubPrivateAttachmentLifecycle.contract.mjs` needs `SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY` set (the L1 stage import reads db first).
+- **r3 CS-1 chunk 2c (30 Oct):** done.
+  - The pgproof reads `VIDEO_PARTS_SQL` out of `rora_embed_worker.py` by regex. Keep the constant a plain triple-quoted string with `%s` placeholders.
+  - The worker post-loop test compiles `screen_post_for_publication` + `video_part_targets` with `ast` and stubs every I/O name. A new dependency of that function must be added to `post_functions()` in `proofs/scan_parts_contract.py`.
+- **r3 CS-1 chunk 2b (30 Oct):** done.
+  - `tests/childSafetyCs1PartsStore.test.mjs` 13/13. It needs `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` set (use `/tmp/ps-run/suite.sh` or export them).
+  - The Channel Hub harness needs `replayed` on the fake stage (the receipt schema).
+  - The pgproof applies the reviewed staging functions verbatim. Its grants are restated for the two it creates, because the staging REVOKE also names 3 functions the proof doesn't create.
+- **r3 CS-1 chunk 2a (30 Oct):** done.
+  - Tests: `node tests/childSafetyCs1PartsSql.pgproof.mjs` 11/11 (postgres:17, minimal schema plus the verbatim 01/04/15/2026-09-10 texts); `python3 embed-worker/proofs/scan_parts_contract.py` 11/11 (it compiles `screen_admission` and `resolve_admission_object` from source with `ast`, because fastapi is absent).
+  - **rora-Server has no PIL/fastapi/psycopg:** the 5 PIL errors in `specialist_and_result_contract` are identical on the base tree. Don't install packages.
+  - Live read: `evidence/catalog/cs1-parts-prereq.mjs` (re-run before release 2: the builder md5 must still be `aef433f5…`).
+  - The whole-suite runner: `/tmp/ps-run/suite.sh <dir> <out.json>` (sets the `SUPABASE_*` fixture env). Without it, route tests fail with 'supabaseKey is required'.
+- **r3 #1405 (30 Oct):** done.
+  - Tests: takedown pgproof 16/16 (real-SQL A and B); `takedownCopyRemoval` 24/24; `takedownRequests` 19/19; `keysetFilter` 3/3; whole vitest 243 files 3587/3587; `test:push` 176/176.
+  - The iMac's 4 REPROs no longer reproduce (`evidence/r3-1405/`).
+  - The proof reads timestamptz as ISO text (PostgREST's form).
+
+- **r3 CS-1 chunk 1 (30 Oct):** done.
+  - Tests: `childSafetyCs1Parts` 17/17; the child-safety vitest files 61/61; whole vitest 242 files 3581/3581; node:test upload suites 28/28.
+  - Smoke script for the worker: `/tmp/smoke-parts.mjs`. The benign files live in `tests/helpers/benignMediaFiles.mjs`.
+  - There is no ffmpeg on rora-Server: test media are hand-built.
 
 - **§50 (30 Oct, r3 carry):** done.
   - Tests: `parentLinkEventsCursor` 4/4 (all 4 fail on the old code); `parentLinks.pgproof` 19/19; `takedownRequests` 18/18; `takedownRequests.pgproof` 14/14; whole vitest 241 files 3564/3564; `privPortalMount` node:test 10/10.

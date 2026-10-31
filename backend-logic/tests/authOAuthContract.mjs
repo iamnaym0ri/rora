@@ -711,7 +711,12 @@ check("the connector snapshot carries everything the card needs", () => {
   assert.equal(snap.externalId, "289476152938475610");
   assert.equal(snap.username, "ada");
   assert.equal(snap.displayName, "Ada");
-  assert.ok(snap.avatar.startsWith("https://cdn.discordapp.com/avatars/"));
+  // CS-1 (PS-SAFE-API-906): the snapshot never carries a cdn.discordapp.com URL, only a validated hash.
+  assert.equal(snap.avatar, undefined);
+  assert.equal(snap.avatarHash, null, "the fixture's short hash is not a Discord avatar hash");
+  const real = buildDiscordConnectorSnapshot({ ...DISCORD_PROFILE, avatar: "a_" + "0123456789abcdef".repeat(2) });
+  assert.equal(real.avatarHash, "a_" + "0123456789abcdef".repeat(2));
+  assert.equal(JSON.stringify(real).includes("cdn.discordapp.com"), false);
   assert.ok(snap.accountCreatedAt);
   assert.equal(snap.connections.length, 1);
 });

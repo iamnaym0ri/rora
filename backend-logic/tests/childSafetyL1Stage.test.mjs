@@ -207,13 +207,13 @@ test("stage outcomes: no_match continues, error holds, match runs match handling
   await assert.rejects(stage.admit({ bytes: png, mime: "image/png", mediaClass: "image", uploaderUserId: 7 }), isBlocked, "a failing handler still blocks");
 });
 
-test("stage scope: images, animated images and videos are scanned; audio, PDF and text are not sent", async () => {
+test("stage scope: images and animated images as uploaded; a video as uploaded plus its covers; text is not sent (CS-1: PDF and audio are scanned as parts, tests/childSafetyCs1Parts.test.mjs)", async () => {
+  const { mp4Plain } = await import("./helpers/benignMediaFiles.mjs");
   const { stage, calls } = stageWith();
-  for (const mediaClass of ["image", "animated_image", "video"]) await stage.admit({ bytes: png, mime: mediaClass === "video" ? "video/mp4" : "image/png", mediaClass, uploaderUserId: 7 });
+  for (const mediaClass of ["image", "animated_image"]) await stage.admit({ bytes: png, mime: "image/png", mediaClass, uploaderUserId: 7 });
+  await stage.admit({ bytes: await mp4Plain(), mime: "video/mp4", mediaClass: "video", uploaderUserId: 7 });
   assert.equal(calls.length, 3); assert.equal(calls[2].init.headers["Content-Type"], "video/mp4");
-  for (const mediaClass of ["audio", "pdf", "text", "document"]) {
-    assert.deepEqual(await stage.admit({ bytes: png, mime: "application/pdf", mediaClass, uploaderUserId: 7 }), { scanned: false, reason: "class_not_scanned" });
-  }
+  assert.deepEqual(await stage.admit({ bytes: Buffer.from("[sweep-test] notes"), mime: "text/plain", mediaClass: "text", uploaderUserId: 7 }), { scanned: false, reason: "no_image_content" });
   assert.equal(calls.length, 3);
 });
 
@@ -290,12 +290,26 @@ test("entry points: every storage write of request bytes is behind the stage; th
     if (source.includes("__setKnownContentStageForTests(") && rel !== "mediaArch/knownContent/admissionStage.js") assert.fail(`test seam used by ${rel}`);
   }
   assert.deepEqual(writers.sort(), [
+    "mediaArch/knownContent/parts/scanPartStore.js",         // writes only the stage's own cleared parts (checked below)
     "scripts/migrate_uploads_to_supabase.js",                // operator script, historical local uploads (backfill scope)
     "scripts/primeSeedEmb.js",                               // operator script, seed embeddings (backfill scope)
     "shared/operatorMediaUpload.js",                          // checked: admitKnownContent before upload
     "shared/stagedMediaUpload.js",                            // checked: admitKnownContent before reserve/upload
     "verseArch/channelHub/attachments/privateAttachmentStorage.js", // called only by attachmentService after the check
   ].sort());
+  // CS-1 chunk 2b: the part store's only callers hand it the parts the stage returned as cleared (scanParts of the
+  // admitKnownContent answer), after the stage ran; nothing else imports it.
+  const partCallers = backendSources().map((f) => path.relative(BACKEND, f).split(path.sep).join("/"))
+    .filter((rel) => rel !== "mediaArch/knownContent/parts/scanPartStore.js" && /(from\s+["'][^"']*scanPartStore\.js["']|import\(["'][^"']*scanPartStore\.js["']\))/.test(readFileSync(path.join(BACKEND, rel), "utf8")));
+  assert.deepEqual(partCallers.sort(), ["shared/stagedMediaUpload.js", "verseArch/channelHub/attachments/attachmentService.js"]);
+  const staged = readFileSync(path.join(BACKEND, "shared/stagedMediaUpload.js"), "utf8");
+  assert.match(staged, /const known = await admitKnownContent\(/);
+  assert.match(staged, /parts: known\.scanParts \}\);/);
+  assert.ok(staged.indexOf("const known = await admitKnownContent(") < staged.indexOf("await storeScanParts("));
+  const hub = readFileSync(path.join(BACKEND, "verseArch/channelHub/attachments/attachmentService.js"), "utf8");
+  assert.match(hub, /known = await admitKnownContent\(/);
+  assert.match(hub, /parts: known\.scanParts \}\);/);
+  assert.ok(hub.indexOf("known = await admitKnownContent(") < hub.indexOf("await scanParts("));
   // matchHandling writes only to the private evidence bucket, through putExactlyOnce.
   const handling = readFileSync(path.join(BACKEND, "mediaArch/knownContent/matchHandling.js"), "utf8");
   assert.deepEqual([...handling.matchAll(/storage\.from\(([^)]*)\)/g)].map((m) => m[1]), ["EVIDENCE_BUCKET", "EVIDENCE_BUCKET"]);

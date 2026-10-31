@@ -47,6 +47,11 @@ export const DECISION_STATES = {
 export const REASON_CODES = {
   ILLEGAL_CONTENT: "illegal_content",
   CSAM: "csam",
+  // PLATFORM-SWEEP CS-3 (owner, 31 Oct; PS-SAFE-API-908): grooming or enticement of a child. A child-safety
+  // report like csam: the child-safety queue, a case, and the conversation preserved under the 1-year hold
+  // (migration 18). Restricted below, so the reported member is never told the reason.
+  // `content_reports_reason_code_check` accepts it from migration 18.
+  CHILD_GROOMING: "child_grooming",
   CREDIBLE_THREAT: "credible_threat",
   DOXXING: "doxxing",
   TARGETED_HARASSMENT: "targeted_harassment",
@@ -87,6 +92,7 @@ export const MAIN_REPORT_REASONS = Object.freeze([
   { code: REASON_CODES.VIOLENT_CONTENT, label: "Violence or gore" },
   { code: REASON_CODES.ADULT_POLICY_VIOLATION, label: "Nudity or sexual content" },
   { code: REASON_CODES.CSAM, label: "Child sexual abuse material (CSAM)" },
+  { code: REASON_CODES.CHILD_GROOMING, label: "A child is being groomed or exploited" },
   { code: REASON_CODES.SELF_HARM, label: "Self-harm or suicide" },
   { code: REASON_CODES.COPYRIGHT, label: "Copyright or intellectual property" },
   { code: REASON_CODES.MISINFORMATION, label: "Misinformation" },
@@ -151,6 +157,7 @@ export const EMITTED_REASON_CODES = Object.freeze([
  */
 export const CHILD_SAFETY_RESTRICTED_CODES = Object.freeze(new Set([
   REASON_CODES.CSAM,
+  REASON_CODES.CHILD_GROOMING,
   SYSTEM_REASON_CODES.CSAM_MATCH,
   SYSTEM_REASON_CODES.CHILD_SAFETY_MATCH,
   SYSTEM_REASON_CODES.CSAM_UNCERTAIN,
@@ -211,6 +218,8 @@ export const ADMISSION_STATES = Object.freeze({
   RELEASED: "released",
   CANCELLED: "cancelled",
   SUPERSEDED: "superseded",
+  // PLATFORM-SWEEP 20 (CS-6 G2): a message whose checks could not be completed after the automatic retries.
+  FAILED: "failed",
 });
 
 /**

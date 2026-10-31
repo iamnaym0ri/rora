@@ -126,8 +126,10 @@ describe("16-6 direct messages: only from friends, enforced whatever the teen's 
     expect(await checkMinorDirectThread(TEEN_FRIEND, VIEWER)).toMatchObject({ allowed: true });
     expect(await checkMinorDirectThread(TEEN_LOOSE, VIEWER)).toMatchObject({ allowed: true });
     expect(await checkMinorDirectThread(ADULT_OPEN, VIEWER)).toMatchObject({ allowed: true, policy: "open" });
-    // The teen writing to an adult is not limited by this rule.
-    expect(await checkMinorDirectThread(VIEWER, TEEN)).toMatchObject({ allowed: true });
+    // v2 (owner 31 Oct 2026): both directions. The teen writing to an account it doesn't follow (Main: a
+    // non-friend) is refused with its own answer; to its friend it may write.
+    expect(await checkMinorDirectThread(VIEWER, TEEN)).toEqual({ allowed: false, reason: "You can only message your friends.", policy: "friends" });
+    expect(await checkMinorDirectThread(VIEWER, TEEN_FRIEND)).toMatchObject({ allowed: true });
   });
   test("rules that can't be read deny (both checks), never open the conversation", async () => {
     seed({ account_age_signals: down });

@@ -51,11 +51,13 @@ function seed({ withState = true } = {}) {
 beforeEach(() => { seed(); h.allowed = true; h.tier = 'admin'; h.audits = []; h.events = []; h.requiredAuditFails = false; });
 
 describe('C5-6.1/6.2 intake', () => {
-  test('the reasons route lists the ten owner reasons in order; only Other needs details', async () => {
+  // PLATFORM-SWEEP CS-3 (owner, 31 Oct): the eleventh, child_grooming, directly after CSAM.
+  test('the reasons route lists the eleven owner reasons in order; only Other needs details', async () => {
     const response = await request(user).get('/report-reasons');
     expect(response.status).toBe(200);
     expect(response.body.reasons.map((reason) => reason.label)).toEqual(['Spam', 'Harassment or bullying', 'Hate speech', 'Violence or gore',
-      'Nudity or sexual content', 'Child sexual abuse material (CSAM)', 'Self-harm or suicide', 'Copyright or intellectual property', 'Misinformation', 'Other']);
+      'Nudity or sexual content', 'Child sexual abuse material (CSAM)', 'A child is being groomed or exploited', 'Self-harm or suicide',
+      'Copyright or intellectual property', 'Misinformation', 'Other']);
     expect(response.body.reasons.filter((reason) => reason.detailsRequired).map((reason) => reason.code)).toEqual(['other']);
     expect(response.body).toMatchObject({ detailsMinLength: 4, detailsMaxLength: 2000 });
     for (const reason of MAIN_REPORT_REASONS) expect(ALL_REASON_CODES).toContain(reason.code);

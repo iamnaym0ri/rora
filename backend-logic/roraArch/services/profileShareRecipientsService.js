@@ -17,7 +17,7 @@ import * as blockModel from "../models/blockModel.js";
 import * as socialModel from "../models/socialModel.js";
 import { normalizeUsernameSearchLimit, normalizeUsernameSearchQuery } from "../contracts/userSearchContract.js";
 import { resolveProfilePicture } from "../contracts/profileDefaults.js";
-import { checkDirectMessagePolicy } from "../contracts/directMessagePolicy.js";
+import { cachedMinorModeFor, checkDirectMessagePolicy } from "../contracts/directMessagePolicy.js";
 import { isAccountHiddenForShare } from "../../shareArch/shareModel.js";
 import { hiddenFromViewer } from "./minorModeRules.js";
 
@@ -46,10 +46,12 @@ export async function searchProfileShareRecipients(req, res) {
     const hiddenMinors = await hiddenFromViewer(viewerId, ids, { friendIds });
     const excluded = new Set([...(blocked || []), ...(dormant || []), ...hiddenMinors].map(Number));
     const kept = candidates.filter((candidate) => !excluded.has(Number(candidate.id))).slice(0, limit);
+    // PS-SAFE-API-014 v2: the follow rule reads the viewer's rules once for the whole list.
+    const rulesFor = cachedMinorModeFor();
     const users = (await Promise.all(kept.map(async (candidate) => {
       const userId = Number(candidate.id);
       if (await isAccountHiddenForShare(userId)) return null;
-      const policy = await checkDirectMessagePolicy(userId, viewerId);
+      const policy = await checkDirectMessagePolicy(userId, viewerId, { rulesFor });
       return {
         userId,
         username: candidate.username || null,

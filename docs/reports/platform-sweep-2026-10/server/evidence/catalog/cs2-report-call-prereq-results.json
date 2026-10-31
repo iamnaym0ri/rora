@@ -1,0 +1,236 @@
+{
+  "startedAt": "2026-10-31T03:28:35.334Z",
+  "readOnly": "on",
+  "identity": "privileged-fallback",
+  "sessionRole": "postgres",
+  "result": {
+    "reportCols": {
+      "label": "content_reports columns",
+      "ok": true,
+      "rows": [
+        {
+          "column_name": "id",
+          "data_type": "uuid",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "reporter_user_id",
+          "data_type": "bigint",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "reporter_subaccount_id",
+          "data_type": "bigint",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "subject_type",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "subject_id",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "origin_architecture",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "verse_type",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "reason_code",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "details",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "status",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "resolved_by",
+          "data_type": "uuid",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "resolved_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES"
+        }
+      ],
+      "rowCount": 13
+    },
+    "sessionCols": {
+      "label": "call_sessions columns",
+      "ok": true,
+      "rows": [
+        {
+          "column_name": "id",
+          "data_type": "bigint",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "creator_user_id",
+          "data_type": "bigint",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "scope",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "verse_key",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "thread_id",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "mode",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "status",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "provider",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "provider_room_id",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "max_participants",
+          "data_type": "integer",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "ended_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "creator_subaccount_id",
+          "data_type": "bigint",
+          "is_nullable": "YES"
+        }
+      ],
+      "rowCount": 13
+    },
+    "participantCols": {
+      "label": "call_participants columns",
+      "ok": true,
+      "rows": [
+        {
+          "column_name": "id",
+          "data_type": "bigint",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "session_id",
+          "data_type": "bigint",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "user_id",
+          "data_type": "bigint",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "subaccount_id",
+          "data_type": "bigint",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "role",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "joined_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "left_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES"
+        }
+      ],
+      "rowCount": 7
+    },
+    "nameFree": {
+      "label": "new names unused",
+      "ok": true,
+      "rows": [
+        {
+          "tbl": null,
+          "fn": null
+        }
+      ],
+      "rowCount": 1
+    },
+    "grants": {
+      "label": "service_role privileges",
+      "ok": true,
+      "rows": [
+        {
+          "t": "content_reports",
+          "sel": true
+        },
+        {
+          "t": "call_sessions",
+          "sel": true
+        },
+        {
+          "t": "call_participants",
+          "sel": true
+        }
+      ],
+      "rowCount": 3
+    },
+    "counts": {
+      "label": "rows (counts)",
+      "ok": true,
+      "rows": [
+        {
+          "sessions": 6,
+          "participants": 6,
+          "sessions_older_90d": 4
+        }
+      ],
+      "rowCount": 1
+    }
+  }
+}

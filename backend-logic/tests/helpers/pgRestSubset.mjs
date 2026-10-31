@@ -55,6 +55,35 @@ const columnList = (cols) => {
 const asParam = (value) => (value !== null && typeof value === "object" && !(value instanceof Date) && !Array.isArray(value)
   ? JSON.stringify(value) : value);
 
+const LOGIC_OPS = Object.freeze({ eq: "=", neq: "<>", gt: ">", gte: ">=", lt: "<", lte: "<=" });
+function splitLogic(text) {
+  const parts = []; let depth = 0, current = "", quoted = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (quoted) { current += ch; if (ch === "\\") { current += text[i + 1] ?? ""; i += 1; } else if (ch === '"') quoted = false; continue; }
+    if (ch === '"') quoted = true;
+    if (ch === "(") depth += 1;
+    if (ch === ")") depth -= 1;
+    if (ch === "," && depth === 0) { parts.push(current); current = ""; continue; }
+    current += ch;
+  }
+  if (current) parts.push(current);
+  return parts;
+}
+function logicTree(text, joiner, bind) {
+  const terms = splitLogic(text).map((term) => {
+    const nested = /^(and|or)\(([\s\S]*)\)$/.exec(term);
+    if (nested) return logicTree(nested[2], nested[1].toUpperCase(), bind);
+    const m = /^([a-z_][a-z0-9_]*)\.(eq|neq|gt|gte|lt|lte|is)\.([\s\S]*)$/.exec(term);
+    if (!m) throw new Error(`pgRestSubset: unsupported logic term ${term}`);
+    const [, column, op, raw] = m;
+    const value = /^"[\s\S]*"$/.test(raw) ? raw.slice(1, -1).replace(/\\(.)/g, "$1") : raw;
+    if (op === "is") { if (value !== "null") throw new Error("pgRestSubset: is.<value> supports null only"); return `${ident(column)} IS NULL`; }
+    return `${ident(column)} ${LOGIC_OPS[op]} ${bind(value)}`;
+  });
+  return `(${terms.join(` ${joiner} `)})`;
+}
+
 export function createPgRestSubset(client, { log = [], maxRows = null } = {}) {
   // The table's json/jsonb columns (read per write, so a column added later counts).
   const jsonColumns = async (table) => new Set((await client.query(`
@@ -115,7 +144,9 @@ export function createPgRestSubset(client, { log = [], maxRows = null } = {}) {
       },
       contains(col, value) { where.push(`${ident(col)} @> ${p(value)}::jsonb`); return q; },
       like(col, pattern) { where.push(`${filterColumn(col)} LIKE ${p(pattern)}`); return q; },
-      or() { throw new Error("pgRestSubset: or() is outside this proof's subset"); },
+      // PostgREST logic trees (#1405 keyset readers): "a.gt.\"x\",and(a.eq.\"x\",b.gt.\"y\")".
+      // eq/neq/gt/gte/lt/lte/is.null, nested and()/or(), double-quoted values with \\ escapes.
+      or(expression) { where.push(logicTree(String(expression), "OR", p)); return q; },
       order(col, { ascending = true } = {}) { orders.push(`${ident(col)} ${ascending ? "ASC" : "DESC"}`); return q; },
       limit(n) { limit = Math.max(0, Number(n) | 0); return q; },
       range(from, to) { offset = Math.max(0, Number(from) | 0); limit = Math.max(0, (Number(to) | 0) - offset + 1); return q; },

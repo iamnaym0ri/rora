@@ -565,7 +565,7 @@
       "supersedes R-035's 11 Sep 'npm audit backend 0' positive only (the frontend half is android PS-SEC-WEB-408); R-035's other positive scopes stand"
     ],
     "proof": "source (lockfile audit)",
-    "status": "prepared",
+    "status": "fixed-unverified",
     "supersedes": [
       "R-035"
     ],
@@ -578,6 +578,14 @@
       "receipt": "the resulting package-lock.json sha256",
       "applying_at": "release 2 grant",
       "report": "phase3-round2.md sections 38.2 and 40"
+    },
+    "fix": {
+      "applied": "31 Oct 2026, server-fix-continue (check_go backend-dependency-update GO): npm install --save-exact axios@1.21.0 multer@2.5.0 sharp@0.35.5 body-parser@2.4.0, then npm audit fix (no --force): proxy-addr 2.0.8, follow-redirects 1.16.2, qs 6.17.1, zod 4.6.7 (within ^4.3.6). package.json and package-lock.json only.",
+      "lockfileSha256": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5",
+      "audit": "npm audit --omit=dev: 0 (before: 1 critical, 6 high, 1 moderate). Dev-inclusive: 2 moderate (nodemon, minimatch; dev only).",
+      "gates": "npm ci from the lock; whole vitest; node --test infra/release/ciGate.test.mjs; the CI security-node pgproofs (phase3-round3.md §11.2)",
+      "release": "the lock ships with the release 2 backend deploy (Railway npm ci); the grant step 2 of context §2 becomes a verification of this lock (no install at the grant)",
+      "report": "phase3-round3.md §11.2"
     }
   },
   {
@@ -906,7 +914,8 @@
     "evidence": [
       "live GET /rora/main/legal/catalog 28 Oct: documents terms 2026-03-12, privacy 2026-09-05 (plus the r5 drafts)",
       "shared/legal/release.json intendedSelection",
-      "child-safety-l1-disclosures.md (drafts)"
+      "child-safety-l1-disclosures.md (drafts)",
+      "interim-web-deploy-receipt.md: live passive check 31 Oct 06:50Z, both hosts, section and paragraph present (live)"
     ],
     "proof": "live (passive) + source",
     "status": "open",
@@ -915,7 +924,14 @@
       "A05"
     ],
     "proposed_fix": "Fold the L1 disclosures into the next privacy revision; activate r5/r6 (or successors) at the seal",
-    "owner_decision_needed": true
+    "owner_decision_needed": true,
+    "interim": {
+      "decision": "owner 31 Oct 2026: interim disclosure section safety-checks-interim on the served privacy text, without activating v2",
+      "state": "LIVE-VERIFIED (web-only owner grant, server direct session, 31 Oct 2026 06:43-06:53Z): Vercel dpl_4Ac9eiFvndW8XD5cXZrmdwqqquXK from server/privacy-interim-web e3fe4906 on rorasocial.com, app. and www; the passive check found section safety-checks-interim and its paragraph on both hosts (false before the deploy); rollback target dpl_5zYtrzG7igbziiHaAMGC8AH2FyUN; API unchanged (662e3cf2). Release 2 carries the same notice (catalog interimNotices + CurrentPolicy.jsx stay in the CS server-source).",
+      "report": "privacy-interim-notice-proposal.md; phase3-round3.md §9.2",
+      "receipt": "interim-web-deploy-receipt.md (copied verbatim from server/privacy-interim-web a57cfc6d)"
+    },
+    "status_note": "open for the full revision (r5/r6 or successors at the seal); the interim disclosure is live-verified"
   },
   {
     "id": "PS-SAFE-API-043",

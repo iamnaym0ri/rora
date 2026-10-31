@@ -21,7 +21,16 @@ test('blocked caller removal preserves other participants; failure remains retry
 });
 
 test('Verse direct messages use the recipient account policy and cannot bypass teen defaults with a persona',async()=>{
- const q={select:()=>q,in:async()=>({data:[{id:11,user_id:1},{id:22,user_id:2},{id:23,user_id:2}]})},policy=vi.fn().mockResolvedValue({allowed:false,reason:'friends_only'});
+ const rows=[{id:11,user_id:1,acc_settings:{following:['22']}},{id:22,user_id:2,acc_settings:{}},{id:23,user_id:2,acc_settings:{}}];
+ const q={select:()=>q,in:async()=>({data:rows})},policy=vi.fn().mockResolvedValue({allowed:false,reason:'friends_only'});
  await expect(assertDirectMessagePersonas(1,[11,22,23],{from:()=>q},policy)).rejects.toMatchObject({code:'dm_policy_blocked',status:403});
- expect(policy).toHaveBeenCalledWith(2,1);policy.mockResolvedValue({allowed:true});await assertDirectMessagePersonas(1,[11,22,23],{from:()=>q},policy);expect(policy).toHaveBeenCalledTimes(2);
+ // PS-SAFE-API-014 v2: the account setting of the other account, with the persona parties for the follow rule.
+ expect(policy).toHaveBeenCalledWith(2,1,expect.objectContaining({scope:'verse',requester:{userId:1,ref:rows[0]},other:{userId:2,ref:rows[1]}}));
+ policy.mockResolvedValue({allowed:true});policy.mockClear();await assertDirectMessagePersonas(1,[11,22,23],{from:()=>q},policy);expect(policy).toHaveBeenCalledTimes(2);
+ const shared=new Set(policy.mock.calls.map(call=>call[2].rulesFor));expect(shared.size).toBe(1);
+});
+test('Verse direct messages without the actor persona in the set fail closed',async()=>{
+ const q={select:()=>q,in:async()=>({data:[{id:22,user_id:2,acc_settings:{}}]})},policy=vi.fn().mockResolvedValue({allowed:true});
+ await expect(assertDirectMessagePersonas(1,[22],{from:()=>q},policy)).rejects.toMatchObject({code:'contact_authority_unavailable',status:503});
+ expect(policy).not.toHaveBeenCalled();
 });

@@ -1,0 +1,156 @@
+{
+  "startedAt": "2026-10-31T07:16:12.503Z",
+  "readOnly": "on",
+  "identity": "privileged-fallback",
+  "sessionRole": "postgres",
+  "result": {
+    "reportConstraints": {
+      "label": "content_reports constraints",
+      "ok": true,
+      "rows": [
+        {
+          "conname": "content_reports_origin_architecture_check",
+          "def": "CHECK ((origin_architecture = ANY (ARRAY['main'::text, 'verse'::text])))"
+        },
+        {
+          "conname": "content_reports_pkey",
+          "def": "PRIMARY KEY (id)"
+        },
+        {
+          "conname": "content_reports_reason_code_check",
+          "def": "CHECK ((reason_code = ANY (ARRAY['illegal_content'::text, 'csam'::text, 'credible_threat'::text, 'doxxing'::text, 'targeted_harassment'::text, 'spam'::text, 'coordinated_abuse'::text, 'self_harm'::text, 'misinformation'::text, 'adult_policy_violation'::text, 'impersonation'::text, 'copyright'::text, 'hate_speech'::text, 'violent_content'::text, 'other'::text])))"
+        },
+        {
+          "conname": "content_reports_resolved_by_fkey",
+          "def": "FOREIGN KEY (resolved_by) REFERENCES privileged_accounts(id)"
+        },
+        {
+          "conname": "content_reports_status_check",
+          "def": "CHECK ((status = ANY (ARRAY['open'::text, 'under_review'::text, 'resolved_action'::text, 'resolved_no_action'::text, 'escalated'::text])))"
+        },
+        {
+          "conname": "content_reports_subject_type_check",
+          "def": "CHECK ((subject_type = ANY (ARRAY['post'::text, 'comment'::text, 'seed_asset'::text, 'main_dm_message'::text, 'verse_dm_message'::text, 'verse_chat_message'::text, 'user_profile'::text, 'verse_profile'::text])))"
+        }
+      ],
+      "rowCount": 6
+    },
+    "reasonCounts": {
+      "label": "content_reports by reason code (counts)",
+      "ok": true,
+      "rows": [
+        {
+          "reason_code": "spam",
+          "n": 3
+        }
+      ],
+      "rowCount": 1
+    },
+    "restrictedFnUsers": {
+      "label": "indexes, constraints and views whose definition names media_safety_restricted_codes_v1",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "restrictedFnCallers": {
+      "label": "functions whose body calls media_safety_restricted_codes_v1 (names only)",
+      "ok": true,
+      "rows": [
+        {
+          "sig": "media_safety_admission_restricted_v1(uuid)"
+        },
+        {
+          "sig": "media_safety_apply_automated_decision_v1(bigint,text,integer,uuid,text,uuid,jsonb)"
+        },
+        {
+          "sig": "media_safety_human_decision_v1(uuid,uuid,uuid,text,text,text[],boolean,text,text)"
+        },
+        {
+          "sig": "media_safety_restricted_subject_v1(text,text)"
+        }
+      ],
+      "rowCount": 4
+    },
+    "restrictedFn": {
+      "label": "media_safety_restricted_codes_v1 definition",
+      "ok": true,
+      "rows": [
+        {
+          "md5": "feff0b113a33b7d8ca4c7504d6901676",
+          "def": "CREATE OR REPLACE FUNCTION public.media_safety_restricted_codes_v1()\n RETURNS text[]\n LANGUAGE sql\n IMMUTABLE PARALLEL SAFE\n SET search_path TO 'pg_catalog'\nAS $function$ SELECT ARRAY['csam','csam_match','csam_uncertain','csam_suspected_derived','child_safety_review_priority']::text[] $function$\n",
+          "provolatile": "i"
+        }
+      ],
+      "rowCount": 1
+    },
+    "reportTriggers": {
+      "label": "triggers on content_reports",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "childSafetyCaseConstraints": {
+      "label": "child_safety_cases constraints",
+      "ok": true,
+      "rows": [
+        {
+          "conname": "child_safety_cases_ack_requires_report",
+          "def": "CHECK (((external_report_status <> 'acknowledged'::text) OR ((acknowledgment_reference IS NOT NULL) AND (acknowledged_at IS NOT NULL))))"
+        },
+        {
+          "conname": "child_safety_cases_acknowledged_by_fkey",
+          "def": "FOREIGN KEY (acknowledged_by) REFERENCES privileged_accounts(id)"
+        },
+        {
+          "conname": "child_safety_cases_assigned_to_fkey",
+          "def": "FOREIGN KEY (assigned_to) REFERENCES privileged_accounts(id)"
+        },
+        {
+          "conname": "child_safety_cases_case_reference_check",
+          "def": "CHECK ((case_reference ~ '^RORA-[0-9a-f-]{36}$'::text))"
+        },
+        {
+          "conname": "child_safety_cases_external_report_status_check",
+          "def": "CHECK ((external_report_status = ANY (ARRAY['not_reported'::text, 'reported'::text, 'acknowledged'::text])))"
+        },
+        {
+          "conname": "child_safety_cases_opened_by_fkey",
+          "def": "FOREIGN KEY (opened_by) REFERENCES privileged_accounts(id)"
+        },
+        {
+          "conname": "child_safety_cases_origin_check",
+          "def": "CHECK (((origin IS NULL) OR (origin = ANY (ARRAY['human_review'::text, 'user_report'::text, 'specialist_match'::text, 'specialist_priority'::text, 'legacy_automated'::text]))))"
+        },
+        {
+          "conname": "child_safety_cases_pkey",
+          "def": "PRIMARY KEY (case_reference)"
+        },
+        {
+          "conname": "child_safety_cases_reported_by_fkey",
+          "def": "FOREIGN KEY (reported_by) REFERENCES privileged_accounts(id)"
+        },
+        {
+          "conname": "child_safety_cases_reported_has_evidence",
+          "def": "CHECK (((external_report_status = 'not_reported'::text) OR ((external_report_reference IS NOT NULL) AND (external_reported_at IS NOT NULL))))"
+        },
+        {
+          "conname": "child_safety_cases_resolved_by_fkey",
+          "def": "FOREIGN KEY (resolved_by) REFERENCES privileged_accounts(id)"
+        },
+        {
+          "conname": "child_safety_cases_resolved_has_time",
+          "def": "CHECK (((state <> ALL (ARRAY['resolved'::text, 'closed_no_escalation'::text])) OR (resolved_at IS NOT NULL)))"
+        },
+        {
+          "conname": "child_safety_cases_state_check",
+          "def": "CHECK ((state = ANY (ARRAY['open'::text, 'assessing'::text, 'awaiting_external_report'::text, 'resolved'::text, 'closed_no_escalation'::text])))"
+        },
+        {
+          "conname": "child_safety_cases_subject_type_check",
+          "def": "CHECK ((subject_type = ANY (ARRAY['post'::text, 'comment'::text, 'seed_asset'::text, 'main_dm_message'::text, 'verse_dm_message'::text, 'verse_chat_message'::text, 'user_profile'::text, 'verse_profile'::text, 'board_cover'::text, 'verse_visual'::text, 'verse_resource'::text, 'main_group_avatar'::text, 'upload_admission'::text])))"
+        }
+      ],
+      "rowCount": 14
+    }
+  }
+}

@@ -29,6 +29,8 @@ function stageRow(row) {
   };
 }
 
+const ACCESS_TARGET_V2_MISSING = new Set(["PGRST202", "42883"]);
+
 async function rpc(client, name, args) {
   const { data, error } = await client.rpc(name, args);
   if (error) throw error;
@@ -100,13 +102,28 @@ export function makeAttachmentModel(client = supabase) {
       }));
     },
 
-    async getAccessTarget({ messageId, attachmentId }) {
-      const row = firstRow(await rpc(client, "get_channel_hub_attachment_access_target", {
-        p_message_id: messageId,
-        p_attachment_id: attachmentId,
-      }));
+    // PS-SWEEP 19 (CS-6 G1): v2 also answers the message's sender while its only hiding reason is the open
+    // media check (owner_held); everyone else gets exactly v1's answer. Without migration 19 (v2 absent) the
+    // v1 answer stands, so the sender's held attachment stays unavailable, as before.
+    async getAccessTarget({ messageId, attachmentId, viewerUserId = null }) {
+      let data;
+      try {
+        data = await rpc(client, "get_channel_hub_attachment_access_target_v2", {
+          p_message_id: messageId,
+          p_attachment_id: attachmentId,
+          p_viewer: viewerUserId == null ? null : Number(viewerUserId),
+        });
+      } catch (error) {
+        if (!ACCESS_TARGET_V2_MISSING.has(String(error?.code || "").toUpperCase())) throw error;
+        data = await rpc(client, "get_channel_hub_attachment_access_target", {
+          p_message_id: messageId,
+          p_attachment_id: attachmentId,
+        });
+      }
+      const row = firstRow(data);
       if (!row) return null;
       return {
+        ownerHeld: row.owner_held === true,
         messageId: row.message_id,
         attachmentId: row.attachment_id,
         verseId: Number(row.verse_id),

@@ -1,0 +1,63 @@
+{
+  "startedAt": "2026-10-31T02:41:45.574Z",
+  "readOnly": "on",
+  "identity": "privileged-fallback",
+  "sessionRole": "postgres",
+  "result": {
+    "prerequisites": {
+      "label": "CHILD-SAFETY-L1 tables present",
+      "ok": true,
+      "rows": [
+        {
+          "evidence": "child_safety_known_content_evidence",
+          "pending": "child_safety_known_content_pending"
+        }
+      ],
+      "rowCount": 1
+    },
+    "namesFree": {
+      "label": "new names unused",
+      "ok": true,
+      "rows": [
+        {
+          "tbl": null,
+          "idx": null,
+          "prior": null,
+          "clearances": null,
+          "record": null
+        }
+      ],
+      "rowCount": 1
+    },
+    "evidenceColumns": {
+      "label": "evidence columns 16 reads",
+      "ok": true,
+      "rows": [
+        {
+          "column_name": "content_sha256",
+          "data_type": "text"
+        },
+        {
+          "column_name": "vendor_test",
+          "data_type": "boolean"
+        }
+      ],
+      "rowCount": 2
+    },
+    "pendingColumns": {
+      "label": "pending columns 16 reads",
+      "ok": true,
+      "rows": [
+        {
+          "column_name": "operation",
+          "data_type": "jsonb"
+        },
+        {
+          "column_name": "vendor_test",
+          "data_type": "boolean"
+        }
+      ],
+      "rowCount": 2
+    }
+  }
+}

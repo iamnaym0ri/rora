@@ -19,7 +19,7 @@ export const REPEAT_MS = 6 * 60 * 60 * 1000;
 const JOB_HINT = {
   "essential.account_deletion": "A deletion request may be waiting for the root review in the admin portal (deletion review), or one of its cleanup steps is failing. A saved request is not a completed deletion; the stores require it to complete.",
   "essential.takedown_alerts": "A TAKE IT DOWN notice alert could not be delivered; the 48-hour clock is running in the admin portal.",
-  "essential.known_content_recovery": "A child-safety match record could not be completed; open the case queue in the admin portal.",
+  "essential.known_content_recovery": "A child-safety match record or conversation preservation could not be completed; open the case queue in the admin portal.",
 };
 
 async function defaultSend(message) {

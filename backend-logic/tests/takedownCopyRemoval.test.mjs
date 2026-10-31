@@ -387,7 +387,7 @@ describe("durable reads (iMac #1392 R3)", () => {
     expect([many.copies.length, many.scanLimited]).toEqual([650, false]);
   });
 
-  test("a reference deleted between two pages of one read (sync_media_reference_v1 deletes and re-inserts) can't hide another: the read is repeated, the two disagree, and the scan says so; an undisturbed multi-page read agrees", async () => {
+  test("#1405 A: a reference deleted between two pages (sync_media_reference_v1 deletes and re-inserts) hides no later one: the read is a keyset on the primary key, never an offset", async () => {
     h.store.tables.channel_hub_message_attachments = [];
     h.store.tables.media_storage_references = Array.from({ length: 650 }, (_, i) => ({ bucket: B, object_key: "u/2.jpg", source_table: "rora_posts", source_id: String(5000 + i), active: true }));
     let reads = 0;
@@ -396,12 +396,46 @@ describe("durable reads (iMac #1392 R3)", () => {
       return h.store.client.from(t);
     } };
     const moved = await copies.findIdenticalCopies([{ subjectType: "post", subjectId: "101" }], { db, objectsOf: objectsOf({ "post:101": ["u/1.jpg"] }) });
-    expect(moved.scanLimited).toBe(true);
-    expect(moved.copies.map((c) => c.subjectId)).toContain("5500"); // the row an offset page 2 skipped is in the repeated read
-    expect(moved.copies).toHaveLength(649);
-    reads = 99;
-    const still = await copies.findIdenticalCopies([{ subjectType: "post", subjectId: "101" }], { db, objectsOf: objectsOf({ "post:101": ["u/1.jpg"] }) });
-    expect([still.scanLimited, still.copies.length]).toEqual([false, 649]);
+    // Under an offset, post 5500 would move to offset 499 and be skipped; the keyset still reads it.
+    expect(moved.copies.map((c) => c.subjectId)).toContain("5500");
+    expect([moved.scanLimited, moved.copies.length]).toEqual([false, 650]); // post 5000 was read before it left; its removal answers not_found (gone)
+  });
+
+  test("#1405 A, the iMac's default-boundary schedule corrected: 500 references fill page 1, one earlier post's five references are deleted before the next read, and the last copy (post 9999) is still found; the run is complete only after it is removed", async () => {
+    const H1 = "c".repeat(64);
+    const objs = Array.from({ length: 5 }, (_, i) => ({ id: `ob${i}`, bucket: B, object_key: `fixture/k${i}.jpg`, deleted_at: null }));
+    const refs = objs.flatMap((o) => Array.from({ length: 100 }, (_, i) => ({ bucket: B, object_key: o.object_key, source_table: "rora_posts", source_id: String(1000 + i), active: true })));
+    refs.push({ bucket: B, object_key: objs[4].object_key, source_table: "rora_posts", source_id: "9999", active: true });
+    h.store = createMemoryTables({ media_upload_stages: objs.map((o, i) => ({ id: `st${i}`, object_id: o.id, bucket: B, object_key: o.object_key, sha256: H1 })),
+      owned_media_objects: objs, media_storage_references: refs, moderation_subject_state: [], channel_hub_message_attachments: [] });
+    let reads = 0;
+    const db = { from: (t) => {
+      if (t === "media_storage_references" && ++reads === 2) h.store.tables.media_storage_references = h.store.tables.media_storage_references.filter((r) => r.source_id !== "1000");
+      return h.store.client.from(t);
+    } };
+    const named = [{ subjectType: "user_profile", subjectId: "10" }];
+    const found = await copies.findIdenticalCopies(named, { db, objectsOf: async () => ({ items: [] }), knownHashes: [H1] });
+    expect(found.copies.map((c) => c.subjectId)).toContain("9999");
+    expect([found.copies.length, found.scanLimited]).toEqual([101, false]);
+    const d = durable();
+    const removed = [];
+    const out = await copies.removeTakedownContent({ reference: "TD-ABCDEFGH23", named, knownHashes: [H1], findCopies: async () => found, plan: d.plan,
+      removeSubject: async (sub) => { removed.push(sub.subjectId); return { outcome: sub.subjectId === "1000" ? "not_found" : "removed" }; } });
+    expect(removed).toContain("9999");
+    expect(d.record(out.settle)).toEqual({ named: 0, copies: 0 });
+    expect(out.record).toMatchObject({ complete: true, scanLimited: false, copiesOutstanding: 0 });
+  });
+
+  test("#1405 A under a 1-row cap: two references, the first deleted after it is read; the second is still found", async () => {
+    h.store = createMemoryTables({ media_upload_stages: [{ id: "s1", object_id: "o1", bucket: B, object_key: "u/1.jpg", sha256: H }],
+      owned_media_objects: [{ id: "o1", bucket: B, object_key: "u/1.jpg", deleted_at: null }],
+      media_storage_references: [{ bucket: B, object_key: "u/1.jpg", source_table: "rora_posts", source_id: "1", active: true }, { bucket: B, object_key: "u/1.jpg", source_table: "rora_posts", source_id: "2", active: true }],
+      moderation_subject_state: [], channel_hub_message_attachments: [] }, { maxRows: 1 });
+    let reads = 0;
+    const db = { from: (t) => { if (t === "media_storage_references" && ++reads === 2) h.store.tables.media_storage_references.shift(); return h.store.client.from(t); } };
+    const found = await copies.findIdenticalCopies([], { db, objectsOf: async () => ({ items: [] }), knownHashes: [H] });
+    expect(found.copies.map((c) => c.subjectId)).toEqual(["1", "2"]);
+    expect(found.scanLimited).toBe(false);
   });
 
   test("the scan limit is truthful at its boundary: exactly MAX_SCAN_ROWS references is complete; one more says scanLimited", async () => {

@@ -40,10 +40,19 @@ const field = (row, column) => (column.includes("->")
   ? column.split(".").reduce((value, key) => (Array.isArray(value) ? value[0]?.[key] : value?.[key]), row)
   : row[column]);
 
-// PostgREST logic trees: "a.eq.1,and(b.is.null,c.in.(1,2))".
+// PostgREST logic trees: "a.eq.1,and(b.is.null,c.in.(1,2))". Values may be
+// double-quoted (reserved characters), with \" and \\ escapes, as PostgREST reads them.
 function splitTop(text) {
-  const parts = []; let depth = 0, current = "";
-  for (const ch of text) {
+  const parts = []; let depth = 0, current = "", quoted = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (quoted) {
+      current += ch;
+      if (ch === "\\") { current += text[i + 1] ?? ""; i += 1; continue; }
+      if (ch === '"') quoted = false;
+      continue;
+    }
+    if (ch === '"') quoted = true;
     if (ch === "(") depth += 1;
     if (ch === ")") depth -= 1;
     if (ch === "," && depth === 0) { parts.push(current); current = ""; continue; }
@@ -52,6 +61,9 @@ function splitTop(text) {
   if (current) parts.push(current);
   return parts;
 }
+const unquote = (v) => (/^"[\s\S]*"$/.test(v) ? v.slice(1, -1).replace(/\\(.)/g, "$1") : v);
+/** The predicate of a PostgREST logic tree (`or=(...)` contents). */
+export function logicTree(expression) { return condition(`or(${expression})`); }
 function condition(term) {
   const nested = term.match(/^(and|or)\((.*)\)$/);
   if (nested) {
@@ -63,7 +75,8 @@ function condition(term) {
   if (negated) { const inner = condition(`${negated[1]}.${negated[2]}`); return (row) => !inner(row); }
   const match = term.match(/^([a-z_][a-z0-9_]*)\.(eq|neq|in|is|lt|lte|gt|gte|ilike)\.(.*)$/);
   if (!match) throw new Error(`memoryTables: unsupported or() term ${term}`);
-  const [, column, op, value] = match;
+  const [, column, op, rawValue] = match;
+  const value = op === "in" ? rawValue : unquote(rawValue);
   // ILIKE inside a logic tree ("title.ilike.%term%"), as the Resource Core search sends it.
   if (op === "ilike") {
     const regex = new RegExp(`^${String(value).split("%").map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/_/g, ".")).join(".*")}$`, "i");

@@ -1,0 +1,118 @@
+{
+ "total": 14,
+ "accepted": 14,
+ "results": [
+  {
+   "status": "shared",
+   "lower": null,
+   "upper": 15,
+   "valid": true,
+   "band": "under_16",
+   "issue": null
+  },
+  {
+   "status": "shared",
+   "lower": 16,
+   "upper": 17,
+   "valid": true,
+   "band": "16_17",
+   "issue": null
+  },
+  {
+   "status": "shared",
+   "lower": 18,
+   "upper": null,
+   "valid": true,
+   "band": "adult",
+   "issue": null
+  },
+  {
+   "status": "shared",
+   "lower": null,
+   "upper": null,
+   "valid": true,
+   "band": null,
+   "issue": null
+  },
+  {
+   "status": "declined",
+   "lower": null,
+   "upper": null,
+   "valid": true,
+   "band": null,
+   "issue": null
+  },
+  {
+   "status": "unavailable",
+   "lower": null,
+   "upper": null,
+   "valid": true,
+   "band": null,
+   "issue": null
+  },
+  {
+   "status": "error",
+   "lower": null,
+   "upper": null,
+   "valid": true,
+   "band": null,
+   "issue": null
+  },
+  {
+   "status": "error",
+   "lower": null,
+   "upper": null,
+   "valid": true,
+   "band": null,
+   "issue": null
+  },
+  {
+   "status": "error",
+   "lower": null,
+   "upper": null,
+   "valid": true,
+   "band": null,
+   "issue": null
+  },
+  {
+   "status": "error",
+   "lower": null,
+   "upper": null,
+   "valid": true,
+   "band": null,
+   "issue": null
+  },
+  {
+   "status": "shared",
+   "lower": 16,
+   "upper": 17,
+   "valid": true,
+   "band": "16_17",
+   "issue": null
+  },
+  {
+   "status": "shared",
+   "lower": 16,
+   "upper": 17,
+   "valid": true,
+   "band": "16_17",
+   "issue": null
+  },
+  {
+   "status": "shared",
+   "lower": 16,
+   "upper": 17,
+   "valid": true,
+   "band": "16_17",
+   "issue": null
+  },
+  {
+   "status": "shared",
+   "lower": 16,
+   "upper": 17,
+   "valid": true,
+   "band": "16_17",
+   "issue": null
+  }
+ ]
+}

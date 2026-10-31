@@ -1,0 +1,192 @@
+{
+  "startedAt": "2026-10-31T02:27:37.294Z",
+  "readOnly": "on",
+  "identity": "privileged-fallback",
+  "sessionRole": "postgres",
+  "result": {
+    "slotCheck": {
+      "label": "media_safety_slot_target_check_v1 md5",
+      "ok": true,
+      "rows": [
+        {
+          "proname": "media_safety_slot_target_check_v1",
+          "args": "p_subject_type text, p_subject_id text, p_target jsonb, p_owner bigint",
+          "prosecdef": true,
+          "md5": "bcc3b53275dd4b2348bbb5e4c7f4836c"
+        }
+      ],
+      "rowCount": 1
+    },
+    "installSlot": {
+      "label": "media_safety_install_slot_v1 md5",
+      "ok": true,
+      "rows": [
+        {
+          "proname": "media_safety_install_slot_v1",
+          "args": "p_admission media_admissions",
+          "prosecdef": true,
+          "md5": "1c3accc8f0f3e7e1c887bf2ad38d676b"
+        }
+      ],
+      "rowCount": 1
+    },
+    "setPath": {
+      "label": "media_safety_jsonb_set_path_v1 present",
+      "ok": true,
+      "rows": [
+        {
+          "proname": "media_safety_jsonb_set_path_v1",
+          "args": "p_doc jsonb, p_path text[], p_value jsonb",
+          "prosecdef": false,
+          "md5": "aab81366072b5c42792023d39dfe398f"
+        }
+      ],
+      "rowCount": 1
+    },
+    "slotCheckCallers": {
+      "label": "functions that call the slot target check (names only)",
+      "ok": true,
+      "rows": [
+        {
+          "proname": "media_safety_admission_write_guard_v1"
+        },
+        {
+          "proname": "media_safety_install_slot_v1"
+        }
+      ],
+      "rowCount": 2
+    },
+    "connectorColumns": {
+      "label": "user_connectors columns",
+      "ok": true,
+      "rows": [
+        {
+          "column_name": "id",
+          "data_type": "bigint",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "user_id",
+          "data_type": "bigint",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "connector_type",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "connector_key",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "display_name",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "external_username",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "linked_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "last_sync_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "status",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "metadata",
+          "data_type": "jsonb",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "access_token_enc",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "refresh_token_enc",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "scopes",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "token_expires_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES"
+        }
+      ],
+      "rowCount": 15
+    },
+    "connectorGrants": {
+      "label": "user_connectors grants",
+      "ok": true,
+      "rows": [
+        {
+          "grantee": "anon",
+          "privs": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+        },
+        {
+          "grantee": "authenticated",
+          "privs": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+        },
+        {
+          "grantee": "postgres",
+          "privs": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+        },
+        {
+          "grantee": "service_role",
+          "privs": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+        }
+      ],
+      "rowCount": 4
+    },
+    "connectorTriggers": {
+      "label": "user_connectors triggers (names only)",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "discordCounts": {
+      "label": "Discord connectors (counts only)",
+      "ok": true,
+      "rows": [
+        {
+          "connectors": 0,
+          "with_hotlinked_avatar": 0
+        }
+      ],
+      "rowCount": 1
+    },
+    "admissionsBySubject": {
+      "label": "open user_profile slot admissions on user_connectors (count)",
+      "ok": true,
+      "rows": [
+        {
+          "n": 0
+        }
+      ],
+      "rowCount": 1
+    }
+  }
+}

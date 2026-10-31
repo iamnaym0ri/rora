@@ -15,6 +15,7 @@ import path from "path";
 import crypto from "crypto";
 import { fileURLToPath } from "url";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
+import { copySourceScreening, verifiedForwardSource } from "../../shared/forwardVerdictReuse.js";
 import { deleteResourceObject } from "../../shared/resourceStorage.js";
 import { parseAndValidateGif } from "./gifProxyService.js";
 import { moderateMainDm, filterMainMessages } from "../../moderationArch/moderationHooks.js";
@@ -224,12 +225,12 @@ function attachmentNameFromUrl(url, fallback = "attachment") {
   }
 }
 
-async function uploadMainAttachmentWithFallback({ req, file, folder, requestKey, ownerId = null, extra = null }) {
+async function uploadMainAttachmentWithFallback({ req, file, folder, requestKey, ownerId = null, extra = null, forwardCopy = null }) {
   if (!file) return null;
   const folderSafe = safeFolderPath(folder, "main/messages");
 
   try {
-    const uploaded = await uploadToBucket({ file, folder: folderSafe, requestKey, ownerId });
+    const uploaded = await uploadToBucket({ file, folder: folderSafe, requestKey, ownerId, ...(forwardCopy ? { forwardCopy } : {}) });
     return {
       attachment: {
         name: file.originalname || "attachment",
@@ -365,12 +366,15 @@ function sniffGifMime(bytes) {
 }
 
 /**
- * A forwarded attachment is a NEW private object owned by the forwarder and
- * admitted like any new upload (M04.6): no copy of the source object, no
- * borrowed assessment. Prior results are reused only by the worker, and only
- * for identical bytes, the same owner and the same policy (contract §3.8).
- * An external URL with no screened copy is refused (external_media_unverified);
- * a provider GIF is fetched again from its allowlisted host.
+ * A forwarded attachment is a NEW private object owned by the forwarder (M04.6:
+ * ownership, deletion and takedown stay per user), admitted under its own
+ * admission. CS-6 item 4 (coordinator decision 31 Oct): when the source bytes
+ * are proven to be exactly the source sender's published stored image
+ * (verifiedForwardSource), they are copied unchanged and the source's verdicts
+ * are reused (L1: the source owner's clearance; L2: copySourceScreening in
+ * forwardMessage). Anything else is admitted like any new upload. An external
+ * URL with no screened copy is refused (external_media_unverified); a provider
+ * GIF is fetched again from its allowlisted host.
  */
 async function restageForwardAttachment(attachment, { req, sourceThreadId, sourceUserId, folder, userId, ordinal }) {
   if (!attachment || typeof attachment !== "object") return null;
@@ -387,10 +391,15 @@ async function restageForwardAttachment(attachment, { req, sourceThreadId, sourc
   const mimetype = isGif ? sniffGifMime(bytes) : String(attachment.type || "");
   if (!mimetype) throw mediaError("unsupported_media_type");
   const file = { buffer: bytes, mimetype, originalname: sanitizePathChunk(attachment.name || attachmentNameFromUrl(attachment.url), "attachment"), size: bytes.length };
-  return uploadMainAttachmentWithFallback({
-    req, file, folder, ownerId: userId, requestKey: `forward:${crypto.randomUUID()}:${ordinal}`,
+  const forwardCopy = sanitizeText(attachment.storageProvider).toLowerCase() === "supabase"
+    ? await verifiedForwardSource({ bucket: sanitizeText(attachment.storageBucket), objectKey: sanitizeText(attachment.storageObjectKey), sourceUserId, bytes, mime: mimetype })
+    : null;
+  const staged = await uploadMainAttachmentWithFallback({
+    req, file, folder, ownerId: userId, requestKey: `forward:${crypto.randomUUID()}:${ordinal}`, forwardCopy,
     extra: isGif ? { type: "gif", provider: attachment.provider || null, providerId: attachment.providerId || null, width: attachment.width ?? null, height: attachment.height ?? null } : null,
   });
+  // The copy kept the source's exact bytes only when its stored digest is the proven one.
+  return staged && forwardCopy && staged.object?.sha256 === forwardCopy.sha256 ? { ...staged, reuse: forwardCopy } : staged;
 }
 
 async function enrichThreadsWithUsers(userId, threads = []) {
@@ -1199,6 +1208,7 @@ export async function forwardMessage(req, res) {
     if (sourceAttachments.length) {
       const mode = await assertMediaAdmissionReady({ surface: "main_dm" });
       const folder = `main/messages/${sanitizePathChunk(targetThreadId, "thread")}/${sanitizePathChunk(userId, "user")}`;
+      const reused = [];
       for (const [ordinal, attachment] of sourceAttachments.entries()) {
         const staged = await restageForwardAttachment(attachment, {
           req, sourceThreadId: source.threadId, sourceUserId: source.senderId, folder, userId, ordinal,
@@ -1206,7 +1216,10 @@ export async function forwardMessage(req, res) {
         if (!staged) continue;
         attachments.push(staged.attachment);
         objects.push(staged.object);
+        if (staged.reuse) reused.push(staged.reuse.sha256);
       }
+      // CS-6 item 4: the source's L2 answers for the copied bytes, before the forward (and its admission job) exists.
+      if (reused.length) await copySourceScreening({ sourceOwnerId: Number(source.senderId), forwarderId: userId, sha256s: reused });
       if (objects.length) mediaAdmission = buildMediaAdmission({ objects, mode });
     }
     const held = Boolean(mediaAdmission);

@@ -21,9 +21,12 @@ import pg from "pg";
 import { startDisposablePostgres } from "./helpers/disposablePostgres.mjs";
 import { createPgRestSubset } from "./helpers/pgRestSubset.mjs";
 
+// Timestamps as PostgREST answers them (ISO 8601 text with microseconds), so a keyset cursor round-trips exactly.
+pg.types.setTypeParser(1184, (v) => v.replace(" ", "T").replace(/([+-]\d\d)$/, "$1:00"));
 process.env.SUPABASE_URL = "http://127.0.0.1:9";
 process.env.SUPABASE_SERVICE_ROLE_KEY = "proof";
-const { getTakedownRequest, loadRemovalHashes, listTakedownRequests } = await import("../roraArch/services/takedownRequestService.js");
+const { getTakedownRequest, loadRemovalHashes, listTakedownRequests, planTakedownRemoval, recordTakedownRemoval } = await import("../roraArch/services/takedownRequestService.js");
+const { findIdenticalCopies, removeTakedownContent } = await import("../moderationArch/privilege/takedownCopyRemoval.js");
 
 const MIGRATION = readFileSync(new URL("../scripts/sql/PLATFORM_SWEEP_2026-10-29_06_takedown_requests.sql", import.meta.url), "utf8");
 const ROLLBACK = readFileSync(new URL("../scripts/sql/PLATFORM_SWEEP_2026-10-29_06_takedown_requests.rollback.sql", import.meta.url), "utf8");
@@ -52,7 +55,14 @@ try {
     CREATE TABLE public.privileged_accounts (id uuid PRIMARY KEY DEFAULT gen_random_uuid());
     -- The two existing tables the copy-lookup indexes are built on (live shape, columns used).
     CREATE TABLE public.media_upload_stages (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), object_id uuid, bucket text NOT NULL, object_key text NOT NULL, sha256 text NOT NULL, UNIQUE (bucket, object_key));
-    CREATE TABLE public.channel_hub_message_attachments (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), message_id bigint, sha256 text NOT NULL);`);
+    CREATE TABLE public.channel_hub_message_attachments (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), message_id bigint, sha256 text NOT NULL);
+    -- #1405: the tables the copy finder reads (live key shapes: the references' primary key is the keyset).
+    CREATE TABLE public.owned_media_objects (id uuid PRIMARY KEY, bucket text NOT NULL, object_key text NOT NULL, deleted_at timestamptz);
+    CREATE TABLE public.media_storage_references (bucket text NOT NULL, object_key text NOT NULL, source_table text NOT NULL, source_id text NOT NULL,
+      active boolean NOT NULL DEFAULT true, PRIMARY KEY (bucket, object_key, source_table, source_id));
+    CREATE TABLE public.moderation_subject_state (subject_type text NOT NULL, subject_id text NOT NULL, visibility_state text, PRIMARY KEY (subject_type, subject_id));
+    GRANT SELECT, INSERT, UPDATE, DELETE ON public.media_upload_stages, public.channel_hub_message_attachments, public.owned_media_objects,
+      public.media_storage_references, public.moderation_subject_state TO service_role;`);
   await db.query(MIGRATION);
   await db.query(MIGRATION); // idempotent
   const ACTOR = (await db.query(`INSERT INTO privileged_accounts DEFAULT VALUES RETURNING id`)).rows[0].id;
@@ -240,6 +250,55 @@ try {
     assert.equal(open.length, 4);
     const listed = await listTakedownRequests({ db: createPgRestSubset(db, { maxRows: 2 }) });
     assert.deepEqual([listed.truncated, listed.requests.map((x) => x.reference)], [false, open]);
+  });
+
+  // A client whose next SELECT on `table` first runs `change` (a row leaving the set between two pages of one read).
+  const changingClient = (table, afterSelects, change) => {
+    let selects = 0;
+    return { query: async (text, params) => {
+      if (new RegExp(`FROM "${table}"`).test(text) && /^SELECT/.test(text) && ++selects === afterSelects + 1) await db.query(change);
+      return db.query(text, params);
+    } };
+  };
+  await check("#1405 A in real SQL: the REAL finder reads references by a keyset on their primary key; 500 fill page 1, post 1000's five references are deleted before the next read, and post 9999 is still found; the REAL plan and record close the notice only after it is removed", async () => {
+    const [t, p] = insert({ reference: "TD-ABCDEFGH43" }); await one(t, p);
+    const H5 = "e".repeat(64);
+    const objects = Array.from({ length: 5 }, () => randomUUID());
+    for (const [i, id] of objects.entries()) {
+      await db.query(`INSERT INTO owned_media_objects (id, bucket, object_key) VALUES ($1, 'rora-media', $2)`, [id, `fixture/k${i}.jpg`]);
+      await db.query(`INSERT INTO media_upload_stages (object_id, bucket, object_key, sha256) VALUES ($1, 'rora-media', $2, $3)`, [id, `fixture/k${i}.jpg`, H5]);
+      await db.query(`INSERT INTO media_storage_references (bucket, object_key, source_table, source_id) SELECT 'rora-media', $1, 'rora_posts', (1000 + g)::text FROM generate_series(0, 99) g`, [`fixture/k${i}.jpg`]);
+    }
+    await db.query(`INSERT INTO media_storage_references (bucket, object_key, source_table, source_id) VALUES ('rora-media', 'fixture/k4.jpg', 'rora_posts', '9999')`);
+    assert.equal((await one(`SELECT count(*)::int n FROM media_storage_references`)).n, 501);
+    const api = createPgRestSubset(changingClient("media_storage_references", 1, `DELETE FROM media_storage_references WHERE source_id = '1000'`));
+    const found = await findIdenticalCopies([], { db: api, objectsOf: async () => ({ items: [] }), knownHashes: [H5] });
+    assert.ok(found.copies.some((c) => c.subjectId === "9999"), "post 9999 is found after the earlier deletion");
+    assert.deepEqual([found.copies.length, found.scanLimited], [101, false]);
+    assert.equal((await one(`SELECT count(*)::int n FROM media_storage_references`)).n, 496, "the deletion happened mid-read");
+    const sql = createPgRestSubset(db);
+    const removed = [];
+    const out = await removeTakedownContent({ reference: "TD-ABCDEFGH43", named: [], knownHashes: [H5], findCopies: async () => found,
+      plan: ({ hashes, items }) => planTakedownRemoval({ reference: "TD-ABCDEFGH43", hashes, items, db: sql }),
+      removeSubject: async (sub) => { removed.push(sub.subjectId); return { outcome: sub.subjectId === "1000" ? "not_found" : "removed" }; } });
+    assert.ok(removed.includes("9999"));
+    const ran = await recordTakedownRemoval({ reference: "TD-ABCDEFGH43", actor: { id: ACTOR }, record: out.record, settle: out.settle, note: "[sweep-test] removed", db: sql });
+    assert.deepEqual([ran.closed, ran.copiesOutstanding], [true, 0]);
+    assert.equal((await one(`SELECT state FROM takedown_removal_work w JOIN takedown_requests r ON r.id = w.request_id WHERE r.reference = 'TD-ABCDEFGH43' AND w.item_key = 'post:9999'`)).state, "removed");
+  });
+  await check("#1405 B in real SQL: three open notices with one deadline, a 1-row cap, the first closed between pages: the REAL open list still lists the two that stay open after it (keyset on due_at, reference)", async () => {
+    for (const ref of ["TD-ABCDEFGH44", "TD-ABCDEFGH45", "TD-ABCDEFGH46"]) { const [t, p] = insert({ reference: ref }); await one(t, p); }
+    await db.query(`RESET ROLE`);
+    await db.query(`ALTER TABLE takedown_requests DISABLE TRIGGER takedown_requests_clock`);
+    await db.query(`UPDATE takedown_requests SET due_at = '2026-11-01T12:00:00Z', received_at = '2026-10-30T12:00:00Z' WHERE reference IN ('TD-ABCDEFGH44','TD-ABCDEFGH45','TD-ABCDEFGH46')`);
+    await db.query(`ALTER TABLE takedown_requests ENABLE TRIGGER takedown_requests_clock`);
+    await db.query(`SET LOCAL ROLE service_role`);
+    const before = (await db.query(`SELECT reference FROM takedown_requests WHERE status IN ('received','in_review') ORDER BY due_at, reference`)).rows.map((x) => x.reference);
+    const api = createPgRestSubset(changingClient("takedown_requests", 1, `UPDATE takedown_requests SET status = 'invalid', decided_at = now(), decision_note = '[sweep-test] not a notice' WHERE reference = '${before[0]}'`), { maxRows: 1 });
+    const listed = await listTakedownRequests({ db: api });
+    assert.equal(listed.truncated, false);
+    assert.deepEqual(listed.requests.map((x) => x.reference), before, "every notice open at the start is listed; none moved past a boundary");
+    assert.equal((await one(`SELECT status FROM takedown_requests WHERE reference = $1`, [before[0]])).status, "invalid", "the first one closed mid-read");
   });
 
   await check("the copy-lookup indexes exist on the admission-hash columns", async () => {

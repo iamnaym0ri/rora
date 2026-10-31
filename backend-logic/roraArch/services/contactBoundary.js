@@ -1,4 +1,4 @@
-import {checkDirectMessagePolicy} from '../contracts/directMessagePolicy.js';
+import {checkDirectMessagePolicy,cachedMinorModeFor} from '../contracts/directMessagePolicy.js';
 import {supabase} from '../../shared/db.js';
 import {isBlocked} from '../models/blockModel.js';
 export async function filterContactContent(items,viewerId,kind,getId=item=>item.id,db=supabase) {
@@ -24,12 +24,18 @@ export async function assertContactPersonas(actorId,personaIds,db=supabase,check
  await assertContactUsers(actorId,data.map(row=>row.user_id),check);
 }
 
+// Verse direct messages: each other member account's own setting, and the 16-6 follow rule between the actor's
+// persona and each other persona, in both directions (PS-SAFE-API-014 v2: a teen's persona follows the other
+// persona; Main friendship plays no part in a Verse). One rules read per account. Fails closed.
 export async function assertDirectMessagePersonas(actorId,personaIds,db=supabase,policy=checkDirectMessagePolicy){
  const ids=[...new Set(personaIds.map(Number))];
- const {data,error}=await db.from('verse_sub_accounts').select('id,user_id').in('id',ids);
+ const {data,error}=await db.from('verse_sub_accounts').select('id,user_id,acc_settings').in('id',ids);
  if(error||data?.length!==ids.length)throw Object.assign(Error('Contact permissions unavailable'),{code:'contact_authority_unavailable',status:503});
- for(const userId of [...new Set(data.map(row=>Number(row.user_id)))])if(userId!==Number(actorId)){
-  const decision=await policy(userId,actorId);
+ const mine=data.filter(row=>Number(row.user_id)===Number(actorId)),others=data.filter(row=>Number(row.user_id)!==Number(actorId));
+ if(others.length&&!mine.length)throw Object.assign(Error('Contact permissions unavailable'),{code:'contact_authority_unavailable',status:503});
+ const rulesFor=cachedMinorModeFor();
+ for(const row of others)for(const me of mine){
+  const decision=await policy(Number(row.user_id),Number(actorId),{scope:'verse',requester:{userId:Number(actorId),ref:me},other:{userId:Number(row.user_id),ref:row},rulesFor});
   if(!decision.allowed)throw Object.assign(Error(decision.reason),{code:'dm_policy_blocked',status:403});
  }
 }

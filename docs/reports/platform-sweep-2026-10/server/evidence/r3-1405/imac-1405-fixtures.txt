@@ -1,0 +1,11 @@
+# iMac #1405 fixtures (29ca951b evidence/server-review-1bc24f8a/) run unchanged on this tree; a REPRO assertion that FAILS means the defect no longer reproduces
+ × tests/zzreviewerOpenListBoundary.test.mjs > REPRO R3 open list: closing the first page moves an unchanged open notice behind the next offset 10ms
+ × tests/zzreviewerDefaultBoundary.test.mjs > REPRO R3 default 500-row boundary: 100 posts with five identical-image references plus a last copy; deleting one earlier post hides the last copy and run completes 15ms
+ × tests/zzreviewerReferenceBoundary.test.mjs > REPRO R3: 2 references, first-page row leaves before empty next page; omitted copy is reported complete 9ms
+ × tests/zzreviewerReferenceBoundary.test.mjs > REPRO R3: 501 references, first-page row leaves before empty next page; omitted copy is reported complete 8ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 3 to be 2 // Object.is equality
+AssertionError: expected [ 'TD-ABCDEFGH23', …(2) ] to deeply equal [ 'TD-ABCDEFGH23', 'TD-ABCDEFGH25' ]
+AssertionError: expected [ '1000', '1001' ] to not include '1001'
+AssertionError: expected [ '1000', '1001', '1002', …(498) ] to not include '1500'
+      Tests  4 failed (4)

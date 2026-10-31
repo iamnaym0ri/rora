@@ -1,0 +1,566 @@
+{
+  "startedAt": "2026-10-31T03:50:12.778Z",
+  "readOnly": "on",
+  "identity": "privileged-fallback",
+  "sessionRole": "postgres",
+  "result": {
+    "mainMessages": {
+      "label": "main_messages columns",
+      "ok": true,
+      "rows": [
+        {
+          "column_name": "id",
+          "data_type": "bigint",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "thread_id",
+          "data_type": "bigint",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "sender_id",
+          "data_type": "bigint",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "body",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "meta",
+          "data_type": "jsonb",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "attachments",
+          "data_type": "jsonb",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "edited_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "body_enc",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "client_operation_id",
+          "data_type": "uuid",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "client_request_hash",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "visible_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES"
+        }
+      ],
+      "rowCount": 12
+    },
+    "mainThreads": {
+      "label": "main_message_threads columns",
+      "ok": true,
+      "rows": [
+        {
+          "column_name": "id",
+          "data_type": "bigint",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "kind",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "title",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "meta",
+          "data_type": "jsonb",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO"
+        }
+      ],
+      "rowCount": 6
+    },
+    "mainParticipants": {
+      "label": "main_message_participants columns",
+      "ok": true,
+      "rows": [
+        {
+          "column_name": "thread_id",
+          "data_type": "bigint",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "user_id",
+          "data_type": "bigint",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "joined_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "last_read_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "closed_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "role",
+          "data_type": "text",
+          "is_nullable": "NO"
+        }
+      ],
+      "rowCount": 6
+    },
+    "dmMessages": {
+      "label": "dm_messages columns",
+      "ok": true,
+      "rows": [
+        {
+          "column_name": "id",
+          "data_type": "uuid",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "thread_id",
+          "data_type": "uuid",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "sender_subaccount_id",
+          "data_type": "bigint",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "content",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "media_url",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "media_type",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "reply_to_message_id",
+          "data_type": "uuid",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "attachments",
+          "data_type": "jsonb",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "edited_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "media_storage_provider",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "media_storage_bucket",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "media_storage_object_key",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "content_enc",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "visible_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "media_admission",
+          "data_type": "jsonb",
+          "is_nullable": "YES"
+        }
+      ],
+      "rowCount": 16
+    },
+    "dmThreads": {
+      "label": "dm_threads columns",
+      "ok": true,
+      "rows": [
+        {
+          "column_name": "id",
+          "data_type": "uuid",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "verse_type",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "is_group",
+          "data_type": "boolean",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "title",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "created_by_subaccount_id",
+          "data_type": "bigint",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "created_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "last_message_text",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "last_message_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "last_sender_subaccount_id",
+          "data_type": "bigint",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "last_message_text_enc",
+          "data_type": "text",
+          "is_nullable": "YES"
+        }
+      ],
+      "rowCount": 11
+    },
+    "dmMembers": {
+      "label": "dm_members columns",
+      "ok": true,
+      "rows": [
+        {
+          "column_name": "thread_id",
+          "data_type": "uuid",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "subaccount_id",
+          "data_type": "bigint",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "joined_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "last_read_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES"
+        }
+      ],
+      "rowCount": 4
+    },
+    "evidence": {
+      "label": "evidence columns 18 reads",
+      "ok": true,
+      "rows": [
+        {
+          "column_name": "case_reference",
+          "data_type": "text"
+        },
+        {
+          "column_name": "conversation_id",
+          "data_type": "text"
+        },
+        {
+          "column_name": "detected_at",
+          "data_type": "timestamp with time zone"
+        },
+        {
+          "column_name": "evidence_id",
+          "data_type": "uuid"
+        },
+        {
+          "column_name": "preserve_until",
+          "data_type": "timestamp with time zone"
+        },
+        {
+          "column_name": "surface",
+          "data_type": "text"
+        },
+        {
+          "column_name": "uploader_user_id",
+          "data_type": "bigint"
+        },
+        {
+          "column_name": "vendor_test",
+          "data_type": "boolean"
+        },
+        {
+          "column_name": "verse_id",
+          "data_type": "text"
+        }
+      ],
+      "rowCount": 9
+    },
+    "cases": {
+      "label": "child_safety_cases columns",
+      "ok": true,
+      "rows": [
+        {
+          "column_name": "case_reference",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "subject_type",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "subject_id",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "state",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "opened_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "opened_by",
+          "data_type": "uuid",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "assigned_to",
+          "data_type": "uuid",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "assessment_ref",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "external_report_status",
+          "data_type": "text",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "external_report_reference",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "external_reported_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "acknowledgment_reference",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "acknowledged_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "reported_by",
+          "data_type": "uuid",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "resolved_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "resolution",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "updated_at",
+          "data_type": "timestamp with time zone",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "origin",
+          "data_type": "text",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "resolved_by",
+          "data_type": "uuid",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "acknowledged_by",
+          "data_type": "uuid",
+          "is_nullable": "YES"
+        }
+      ],
+      "rowCount": 20
+    },
+    "caseSubjectCheck": {
+      "label": "child_safety_cases subject_type check",
+      "ok": true,
+      "rows": [
+        {
+          "conname": "child_safety_cases_case_reference_check",
+          "d": "CHECK ((case_reference ~ '^RORA-[0-9a-f-]{36}$'::text))"
+        },
+        {
+          "conname": "child_safety_cases_state_check",
+          "d": "CHECK ((state = ANY (ARRAY['open'::text, 'assessing'::text, 'awaiting_external_report'::text, 'resolved'::text, 'closed_no_escalation'::text])))"
+        },
+        {
+          "conname": "child_safety_cases_external_report_status_check",
+          "d": "CHECK ((external_report_status = ANY (ARRAY['not_reported'::text, 'reported'::text, 'acknowledged'::text])))"
+        },
+        {
+          "conname": "child_safety_cases_reported_has_evidence",
+          "d": "CHECK (((external_report_status = 'not_reported'::text) OR ((external_report_reference IS NOT NULL) AND (external_reported_at IS NOT NULL))))"
+        },
+        {
+          "conname": "child_safety_cases_ack_requires_report",
+          "d": "CHECK (((external_report_status <> 'acknowledged'::text) OR ((acknowledgment_reference IS NOT NULL) AND (acknowledged_at IS NOT NULL))))"
+        },
+        {
+          "conname": "child_safety_cases_resolved_has_time",
+          "d": "CHECK (((state <> ALL (ARRAY['resolved'::text, 'closed_no_escalation'::text])) OR (resolved_at IS NOT NULL)))"
+        },
+        {
+          "conname": "child_safety_cases_origin_check",
+          "d": "CHECK (((origin IS NULL) OR (origin = ANY (ARRAY['human_review'::text, 'user_report'::text, 'specialist_match'::text, 'specialist_priority'::text, 'legacy_automated'::text]))))"
+        },
+        {
+          "conname": "child_safety_cases_subject_type_check",
+          "d": "CHECK ((subject_type = ANY (ARRAY['post'::text, 'comment'::text, 'seed_asset'::text, 'main_dm_message'::text, 'verse_dm_message'::text, 'verse_chat_message'::text, 'user_profile'::text, 'verse_profile'::text, 'board_cover'::text, 'verse_visual'::text, 'verse_resource'::text, 'main_group_avatar'::text, 'upload_admission'::text])))"
+        }
+      ],
+      "rowCount": 8
+    },
+    "reportReasonCheck": {
+      "label": "content_reports reason/subject checks",
+      "ok": true,
+      "rows": [
+        {
+          "conname": "content_reports_origin_architecture_check"
+        },
+        {
+          "conname": "content_reports_reason_code_check"
+        },
+        {
+          "conname": "content_reports_status_check"
+        },
+        {
+          "conname": "content_reports_subject_type_check"
+        }
+      ],
+      "rowCount": 4
+    },
+    "triggers": {
+      "label": "existing triggers on content_reports and evidence",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "nameFree": {
+      "label": "new names unused",
+      "ok": true,
+      "rows": [
+        {
+          "a": null,
+          "b": null,
+          "c": null
+        }
+      ],
+      "rowCount": 1
+    },
+    "counts": {
+      "label": "rows (counts)",
+      "ok": true,
+      "rows": [
+        {
+          "csam_reports": 0,
+          "csam_dm_reports": 0,
+          "evidence_rows": 0,
+          "cases": 2,
+          "main_messages": 246,
+          "dm_messages": 44
+        }
+      ],
+      "rowCount": 1
+    }
+  }
+}

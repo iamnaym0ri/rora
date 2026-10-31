@@ -336,13 +336,13 @@ function describeAdmissionView(modState) {
   else if (visibility === VISIBILITY_STATES.VISIBLE && decision !== DECISION_STATES.PENDING_REVIEW) state = "released";
   else if (visibility === VISIBILITY_STATES.QUARANTINED) state = "awaiting_review";
   else if (modState.actioned_by) state = "awaiting_review";
-  else if (admission?.state === "awaiting_review" || admission?.state === "checking") state = admission.state;
+  else if (admission?.state === "awaiting_review" || admission?.state === "checking" || admission?.state === "failed") state = admission.state;
   else if (gate) state = holdStageOf(gate) === "automated" ? "checking" : "awaiting_review";
   else state = "awaiting_review";
 
-  const reasonCode = state === "released" ? null
+  const reasonCode = state === "released" || state === "failed" ? null
     : admission?.reasonCode || codes[0] || (Array.isArray(gate?.reasonCodes) ? gate.reasonCodes[0] : null) || null;
-  const stage = modState.actioned_by ? "human" : state === "checking" ? "automated"
+  const stage = modState.actioned_by ? "human" : state === "checking" || state === "failed" ? "automated"
     : state === "refused" && !modState.actioned_by ? "automated"
       : state === "released" && !metadata.humanClearedAt && !modState.actioned_by ? "automated"
         : "human";
@@ -360,7 +360,8 @@ function describeAdmissionView(modState) {
       : view;
   }
   if (!current) return null;
-  if (state === "released" || state === "refused" || current.admission.state === "released" || current.admission.state === "refused") {
+  const decided = (value) => value === "released" || value === "refused" || value === "failed";
+  if (decided(state) || decided(current.admission.state)) {
     return current.admission.state === state ? current : null;
   }
   return current;
