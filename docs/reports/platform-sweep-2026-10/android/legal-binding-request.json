@@ -1,5 +1,5 @@
 {
-  "base": "1a1871905cb093d40e309f39b712b376dc189776",
+  "base": "fbed6e4a48e6967f9e6dfc71340ed8afa17e4ee4",
   "mergedServer": "60d18b34569083fc627427fb400fc525fd3326e5",
   "activationAllowed": false,
   "files": {
@@ -61,7 +61,7 @@
     }
   },
   "instruction": "Cumulative only. No intermediate refresh. After all bound-file edits are complete, android publishes one FINAL contract-request with BOUND FILES FINAL: yes; server folds once before the guarded ordinary build and client-source.",
-  "candidate": "Client-work: native post consumers carried; Look Into DM terminal failure recovery complete on source/fixtures. Native Verse DM/room and Channel Hub terminal recovery remain before final candidate.",
+  "candidate": "Client-work: native Verse phone/desktop DM terminal failure recovery complete on source/fixtures, sharing the existing Look Into journal. Native rooms, Channel Hub and Look Into channel recovery remain before the final candidate.",
   "reviewBase": "b5c927f4e56ee2451500688119f70fa7439c4abb",
   "boundFilesFinal": false,
   "status": "348/349 bindings match. Earlier AestheticPhonePostFocus remains pending; no new bound-file edit. Cumulative request14; no intermediate refresh. BOUND FILES FINAL: no.",

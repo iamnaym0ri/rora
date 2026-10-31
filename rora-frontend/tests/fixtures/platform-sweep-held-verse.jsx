@@ -100,7 +100,7 @@ window.fixtureDecide = released => {
   window.fixtureHeld = []; save();
 };
 function App() {
-  const [thread, setThread] = useState('991'); const [account, setAccount] = useState(999);
+  const [thread, setThread] = useState(new URLSearchParams(location.search).has('nativeRecovery') ? '11111111-1111-4111-8111-111111111111' : '991'); const [account, setAccount] = useState(999);
   const [open, setOpen] = useState(true); window.fixtureSetOpen = setOpen;
   window.fixtureThread = setThread;
   window.fixtureAccount = () => { nativeSessionBoundary.reset(994); setAccount(994); };
@@ -108,7 +108,7 @@ function App() {
   return <MemoryRouter><AuthContext.Provider value={{ user: { id: account } }}><VerseContext.Provider value={{ emitIntent() {}, verseRuntime: runtime, currentUserRole: 'member' }}>
     <div className={desktop ? 'verse-surface' : 'rora-verse-runtime is-phone'} data-theme="dark" data-archetype="aesthetic"><div className={desktop ? undefined : 'av-phone-shell'} style={desktop ? {height:'100%'} : undefined}>
       {!open ? <button onClick={() => setOpen(true)}>Fixture reopen</button> : desktop
-        ? <ChatBlock verseId={9999} data={{kind,verseType:'aesthetic',threadId:thread,room:{id:992,name:'main'},channelId:990}} behavior={{autoFetch:true,pollMs:cs6 ? 250 : 600000,heartbeatMs:600000,maxAttachments:2}}/>
+        ? <ChatBlock verseId={9999} data={{kind,verseType:'aesthetic',threadId:thread,room:{id:992,name:'main'},channelId:990}} behavior={{autoFetch:true,pollMs:cs6 || new URLSearchParams(location.search).has('nativeRecovery') ? 250 : 600000,heartbeatMs:600000,maxAttachments:2}}/>
         : <AestheticPhoneChatDetail kind={kind} verseType="aesthetic" verseId={9999} room={{ id: 992, name: 'main' }}
           thread={{ threadId: thread }} runtime={runtime} onBack={() => {}} enableAttachments enableGroupManage={false} />}
     </div></div>

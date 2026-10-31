@@ -1,0 +1,71 @@
+{
+  "base": "fbed6e4a48e6967f9e6dfc71340ed8afa17e4ee4",
+  "serverCarried": "60d18b34569083fc627427fb400fc525fd3326e5",
+  "inputHashes": {
+    "docs/reports/platform-sweep-2026-10/android/r3-cs6-native-retry.md": "c4cb4793a47a95875fc9cfe76ebf8f0391a5213dfa755616b6da68dc9673ccd8",
+    "docs/reports/platform-sweep-2026-10/android/evidence/cs6-native-retry/verification.json": "6539aa485c9ca16cfa19df5a8e8d4722344a5c7e5765ea3d0943e2177d70d5ac",
+    "docs/reports/platform-sweep-2026-10/android/context.md": "843a7337d26eeb29dac4f1cbefb3e4869e412f3d3ae793be1fbccfbc35dc5e44",
+    "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json": "7186a67e4db3a2f9b2ebdc750c2a59b691417a45ef33803c3eb29925deb10041"
+  },
+  "browserAssertions": 114,
+  "regressionAssertions": 167,
+  "node": {
+    "passed": 52,
+    "failed": 0
+  },
+  "lint": {
+    "files": 5,
+    "errors": 0,
+    "warnings": 0
+  },
+  "ordinaryBuild": false,
+  "serveGate": {
+    "execution": "android-mvw7toiw-w3oxx",
+    "action": "android-build",
+    "go": true,
+    "purpose": "loopback Vite fixtures only"
+  },
+  "ownedProcessesStopped": true,
+  "phoneActions": 0,
+  "socialActions": 0,
+  "bindings": {
+    "matching": 348,
+    "total": 349,
+    "mismatches": [
+      {
+        "file": "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+        "bound": "76faafc442f582d8e36c84f9fa2a6774799ec8ea14e07cae2f9c300b0a2582a1",
+        "required": "082cdc32eaad344f2ae85acde268f00338f973291b89eb50f0b7e247cdd76058"
+      }
+    ],
+    "newBoundEdits": []
+  },
+  "activationAllowed": false,
+  "locks": {
+    "rora-frontend/package-lock.json": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "backend-logic/package-lock.json": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5"
+  },
+  "guards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "contract": {
+    "version": "cs6-send-2026-10-31.3",
+    "sha256": "f410cdff38199e97111e440674218b0d1306158e12cf8f3f603b312de998609c",
+    "fixtureEqualsIncorporatedServer": true
+  },
+  "productHashes": {
+    "rora-frontend/src/blocks/features/chatBlock.jsx": "685b2675f4718615fd6e08fd3fd7d603860487f843a88ad9e318c12f53087d58",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneMessages.jsx": "6eb0cea85509ba55da12e14b64d117c92c0b64cb768b05b4f669ba2943bce7d9",
+    "rora-frontend/src/platform/useNativeDmFailureRecovery.jsx": "8102f94c68969b8df5212f54b7eb598c0a429133ba93ba53e0e5910b3928369c",
+    "rora-frontend/src/platform/nativeDmFailureRecovery.css": "8629f166ab995c54a0b181c8229779e52873dc5e457df43ce1e113347416b877"
+  },
+  "limits": [
+    "source/local fixtures only; no physical, live, independent review or owner acceptance",
+    "OS picker suppressed only in fixture; generated benign PNG bytes supplied with setInputFiles",
+    "same bounded native history lookup (4x100), unknown never authorizes resend",
+    "DELETE absent/denied/ambiguous: retain receipt/journal; absence is not a deletion acknowledgment",
+    "native rooms, Channel Hub and Look Into channel terminal recovery remain"
+  ]
+}

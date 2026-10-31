@@ -1,3 +1,4 @@
+import useNativeDmFailureRecovery from "../../platform/useNativeDmFailureRecovery.jsx";
 import NativeFileInput from "../../platform/NativeFileInput.jsx";
 // AESTHETIC PHONE — Phase 5 Messages.
 // Owner: Verse runtime (phone). Renders ONLY inside
@@ -1165,6 +1166,9 @@ export function AestheticPhoneChatDetail({
     };
   }, [kind, loadMessages]);
 
+  const dmFailure = useNativeDmFailureRecovery({ enabled: kind === 'dm', account: runtime?.userId,
+    verseKey: verseType, verseId, threadId, self: runtime?.subaccountId, refresh: loadMessages });
+
   const retryMessages = useCallback(() => {
     return loadMessages({ showLoading: !hasLoadedMessagesRef.current });
   }, [loadMessages]);
@@ -1277,9 +1281,9 @@ export function AestheticPhoneChatDetail({
     const original = messagesById.get(String(lightbox.messageId));
     if (!original || String(original.senderSubAccId) !== selfSubAccId) return;
     const view = senderMediaView(original);
-    if (view.removed) setLightbox(null);
+    if (view.removed || kind === 'dm' && view.failed) setLightbox(null);
     else if (view.loadingOnError !== lightbox.loadingOnError) setLightbox(previous => ({ ...previous, loadingOnError: view.loadingOnError }));
-  }, [lightbox, messagesById, selfSubAccId]);
+  }, [lightbox, messagesById, selfSubAccId, kind]);
 
   const scrollToBottom = useCallback((behavior = "smooth") => {
     const el = listRef.current;
@@ -1535,6 +1539,7 @@ export function AestheticPhoneChatDetail({
         }
       }
       if (!current()) return;
+      if (kind === 'dm') dmFailure.remember(response.data?.message?.id, files.map(file => file.file));
       const held = verseHeldReceipt(response, heldScope, { text: content, hasAttachments: files.length > 0 });
       if (held) heldMessages.accept(held);
       setMessages((prev) => prev.filter((m) => m.id !== tempId));
@@ -1588,6 +1593,7 @@ export function AestheticPhoneChatDetail({
     activeSubmissionKey,
     heldScope,
     heldMessages,
+    dmFailure,
   ]);
 
   const handleRetry = useCallback(() => {
@@ -1787,6 +1793,7 @@ export function AestheticPhoneChatDetail({
         ) : null}
 
         <HeldMessages model={heldMessages} />
+        {dmFailure.recoveryRows}
 
         {!loading && loadError ? (
           <div
@@ -1821,6 +1828,8 @@ export function AestheticPhoneChatDetail({
             {group.items.map((m) => {
               const isSelf = m.senderSubAccId && runtime?.subaccountId && String(m.senderSubAccId) === String(runtime.subaccountId);
               const mediaView = isSelf ? senderMediaView(m) : { removed: false, loadingOnError: false };
+              const mediaFailed = kind === 'dm' && mediaView.failed;
+              const mediaUnavailable = mediaView.removed || mediaFailed;
               const replyParent = m.replyToId ? messagesById.get(String(m.replyToId)) : null;
               const replyParentIsSelf =
                 replyParent?.senderSubAccId != null &&
@@ -1851,12 +1860,12 @@ export function AestheticPhoneChatDetail({
                   // press opens the menu (both on by default), with the
                   // ellipsis as the discoverable fallback.
                   size="compact"
-                  showActions={!mediaView.removed}
-                  canReply={!m.pending && !mediaView.removed}
-                  canEdit={Boolean(isSelf && !mediaView.removed && !m.pending && m.content && m.content !== "[attachment]" && !m.attachments?.length && String(editingMessageId || "") !== String(m.id))}
-                  canDelete={Boolean(isSelf && !mediaView.removed && !m.pending)}
-                  messageText={mediaView.removed || m.content === "[attachment]" ? "" : m.content}
-                  attachments={mediaView.removed ? [] : m.attachments || []}
+                  showActions={!mediaUnavailable}
+                  canReply={!m.pending && !mediaUnavailable}
+                  canEdit={Boolean(isSelf && !mediaUnavailable && !m.pending && m.content && m.content !== "[attachment]" && !m.attachments?.length && String(editingMessageId || "") !== String(m.id))}
+                  canDelete={Boolean(isSelf && !mediaUnavailable && !m.pending)}
+                  messageText={mediaUnavailable || m.content === "[attachment]" ? "" : m.content}
+                  attachments={mediaUnavailable ? [] : m.attachments || []}
                   confirmingDelete={String(deleteMessageId || "") === String(m.id)}
                   busy={String(messageMutationId || "") === String(m.id)}
                   deleteLabel="Delete message"
@@ -1905,7 +1914,7 @@ export function AestheticPhoneChatDetail({
                     </div>
                     {mediaView.removed ? <p className="av-phone-chat-msg__text" role="status">
                       {MEDIA_REMOVED_MESSAGE}{mediaView.guidelines ? <> <InfoLink to="/community-guidelines">Community guidelines</InfoLink></> : null}
-                    </p> : <>
+                    </p> : mediaFailed ? dmFailure.controls(m) : <>
                     {m.replyToId ? (
                       <button
                         type="button"

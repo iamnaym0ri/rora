@@ -1,3 +1,4 @@
+import useNativeDmFailureRecovery from "../../platform/useNativeDmFailureRecovery.jsx";
 import NativeFileInput from "../../platform/NativeFileInput.jsx";
 import { mergeChatWindow, chatPageCursor } from './channel-hub/runtime/chatHistoryWindow.js';
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
@@ -601,6 +602,9 @@ export default function ChatBlock({
     }
   }, [autoFetch, channelKey, channelId, currentMessageSourceKey, enrichReplies, kind, normalizeMessage, roomId, threadId, verseId, verseType, verseManifest?.recipe?.key, runtime.userId]);
 
+  const dmFailure = useNativeDmFailureRecovery({ enabled: kind === 'dm' && !headless, account: runtime.userId,
+    verseKey: verseType, verseId, threadId, self: selfSubAccId, refresh: loadMessages });
+
   const heldMessages = useHeldText(runtime.userId, heldScope, !headless && messageStatus === "ready",
     loadMessages, 'messages', { query: { surface: heldScope?.surface }, read: verseHeldItems });
   const heldMessagesRef = useRef(heldMessages); heldMessagesRef.current = heldMessages;
@@ -915,6 +919,7 @@ export default function ChatBlock({
       }
 
       if (!current()) return;
+      if (kind === 'dm') dmFailure.remember(response.data?.message?.id, outgoingFiles.map(file => file.file));
       const held = verseHeldReceipt(response, heldScope, { text: content, hasAttachments: outgoingFiles.length > 0 });
       if (held) heldMessages.accept(held);
       setMessages(previous => previous.filter(message => String(message.id) !== tempId));
@@ -1411,6 +1416,8 @@ export default function ChatBlock({
           const isSelfMessage = selfSubAccId != null
             && String(m.senderSubAccId || "") === String(selfSubAccId);
           const mediaView = isSelfMessage ? senderMediaView(m) : { removed: false, loadingOnError: false };
+          const mediaFailed = kind === 'dm' && mediaView.failed;
+          const mediaUnavailable = mediaView.removed || mediaFailed;
           const replyParent = m.replyToId ? messagesById.get(String(m.replyToId)) : null;
           const replyParentRemoved = replyParent && String(replyParent.senderSubAccId) === String(selfSubAccId)
             && senderMediaView(replyParent).removed;
@@ -1447,12 +1454,12 @@ export default function ChatBlock({
             // readers and keyboards open the profile from the avatar.
             onRowClick={() => openProfileFromMessage(m)}
             rowAttrs={{ title: "Open profile", "data-msg-id": m.id }}
-            showActions={!mediaView.removed}
-            canReply={!isEditing && !mediaView.removed}
-            canEdit={Boolean(canEditMessage && !mediaView.removed && !isEditing)}
-            canDelete={isSelfMessage && !mediaView.removed && !isEditing}
-            messageText={mediaView.removed || m.content === "[attachment]" ? "" : m.content}
-            attachments={mediaView.removed ? [] : m.attachments || []}
+            showActions={!mediaUnavailable}
+            canReply={!isEditing && !mediaUnavailable}
+            canEdit={Boolean(canEditMessage && !mediaUnavailable && !isEditing)}
+            canDelete={isSelfMessage && !mediaUnavailable && !isEditing}
+            messageText={mediaUnavailable || m.content === "[attachment]" ? "" : m.content}
+            attachments={mediaUnavailable ? [] : m.attachments || []}
             reportSubject={isSelfMessage ? null : { messageId: m.id }}
             confirmingDelete={isDeleting}
             busy={isMutating}
@@ -1514,7 +1521,7 @@ export default function ChatBlock({
 
               {mediaView.removed ? <p className="v-chat-text" role="status">
                 {MEDIA_REMOVED_MESSAGE}{mediaView.guidelines ? <> <InfoLink to="/community-guidelines">Community guidelines</InfoLink></> : null}
-              </p> : <>
+              </p> : mediaFailed ? dmFailure.controls(m) : <>
               {m.replyToId ? (
                 <div className="v-chat-replyPreview">
                   <div className="v-chat-replyPreviewLine" />
@@ -1620,6 +1627,7 @@ export default function ChatBlock({
           );
         })}
 
+        {dmFailure.recoveryRows}
         {!messages.length ? (
           <ChannelEmptyStateBlock
             ui={{
