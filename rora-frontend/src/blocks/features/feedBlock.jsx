@@ -1,4 +1,6 @@
-import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
+import { PostImage, PostVideo } from "../../main/feed/PostMedia.jsx";
+import { postMediaView } from "../../main/contracts/postAdmission.js";
+import VersePostNotice from "../../verses/VersePostNotice.jsx";
 // SELF-VERSE REBUILD — Phase 1 Boundary Banner
 // Owner: shared (Phase-3-owned fetch contract)
 // Policy: Feed renderer used by both predefined and self-verse runs. The fetch contract today double-keys on `verseId` AND `verseType` query params, which is the seat of feed double-keying.
@@ -456,6 +458,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
 
       return {
         id: item?.id || `seed:${seedAssetId}`,
+        moderation: item?.moderation || item?._moderation,
         contentOrigin: SEED_ASSET_CONTENT_ORIGIN,
         contentFamily: "image_dominant",
         layoutFamily: "masonry",
@@ -525,6 +528,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
 
     return {
       id: item.id,
+      moderation: item?.moderation || item?._moderation,
       contentOrigin: "post",
       contentFamily,
       layoutFamily,
@@ -967,6 +971,12 @@ function FeedCard({
   };
 
   useEffect(() => () => clearLongPress(), []);
+  const postUnavailable = postMediaView(item).unavailable;
+  useEffect(() => {
+    if (!postUnavailable) return;
+    clearLongPress();
+    longPressHandledRef.current = false;
+  }, [postUnavailable]);
 
   const onClick = () => {
     if (longPressHandledRef.current) {
@@ -999,6 +1009,12 @@ function FeedCard({
       longPressHandledRef.current = false;
     }, 0);
   };
+
+  if (postUnavailable) return (
+    <article className={`feed-card card-${card}`} data-feed-entity-id={entityId} data-feed-entity-kind={entityKind}>
+      <VersePostNotice post={item} />
+    </article>
+  );
 
   return (
     <article
@@ -1033,7 +1049,7 @@ function FeedCard({
       {(contentFamily === "image_dominant" || contentFamily === "video_long" || contentFamily === "video_short") && isMedia && primaryMediaUrl ? (
         <div className="fc-media">
           {isVideo ? (
-            <ProtectedVideo
+            <PostVideo post={item}
               className="fc-img"
               src={resolveMediaUrl(primaryMediaUrl, BASE_URL)}
               autoPlay={autoPlay}
@@ -1043,7 +1059,7 @@ function FeedCard({
               preload="metadata"
             />
           ) : (
-            <img className="fc-img" src={resolveMediaUrl(primaryMediaUrl, BASE_URL)} alt={item.text || ""} loading="lazy" />
+            <PostImage post={item} className="fc-img" src={resolveMediaUrl(primaryMediaUrl, BASE_URL)} alt={item.text || ""} loading="lazy" />
           )}
 
           <div className="fc-overlay">
@@ -1098,7 +1114,7 @@ function FeedCard({
           <div className={`fc-textImage fc-textImage-${compositionMode || "text_first"}`}>
             {mediaUrls[0] ? (
               <div className="fc-textImage-media">
-                <img className="fc-textImage-img" src={resolveMediaUrl(mediaUrls[0], BASE_URL)} alt={item.text || ""} loading="lazy" />
+                <PostImage post={item} className="fc-textImage-img" src={resolveMediaUrl(mediaUrls[0], BASE_URL)} alt={item.text || ""} loading="lazy" />
               </div>
             ) : null}
             <div className="fc-textImage-copy">

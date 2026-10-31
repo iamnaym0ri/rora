@@ -1,5 +1,5 @@
 {
-  "base": "2e0c31c97be3176fdf5bea517100448266bab97e",
+  "base": "667ff366b9fa03f2db914b44882eb1c0cdea07f6",
   "mergedServer": "211f625cf82ed388067048712da408b7095310f4",
   "activationAllowed": false,
   "files": {
@@ -29,7 +29,7 @@
     },
     "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx": {
       "current": "76faafc442f582d8e36c84f9fa2a6774799ec8ea14e07cae2f9c300b0a2582a1",
-      "required": "76faafc442f582d8e36c84f9fa2a6774799ec8ea14e07cae2f9c300b0a2582a1"
+      "required": "082cdc32eaad344f2ae85acde268f00338f973291b89eb50f0b7e247cdd76058"
     },
     "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx": {
       "current": "2f91ac3f47d16e600aecea0c69761fcae08f5a49d7f649c9dcfe1b617c8ef539",
@@ -61,10 +61,10 @@
     }
   },
   "instruction": "Cumulative only. No intermediate refresh. After all bound-file edits are complete, android publishes one FINAL contract-request with BOUND FILES FINAL: yes; server folds once before the guarded ordinary build and client-source.",
-  "candidate": "Client-work: Main post media and removal consumers. Native Verse post consumers and Look Into/Verse/Hub terminal failed recovery still precede final candidate.",
+  "candidate": "Client-work: Main and native Verse post media/removal consumers complete on source and fixtures. Look Into/Verse/Hub terminal failed recovery precedes final candidate.",
   "reviewBase": "b5c927f4e56ee2451500688119f70fa7439c4abb",
   "boundFilesFinal": false,
-  "status": "348/349 bindings match; only prior FeedSection pending. No new bound edits in this chunk. Cumulative request remains 14 files. Main post views source/fixture proven; native Verse post views and terminal failed recovery remain.",
+  "status": "347/349 bindings match. Prior FeedSection and this chunk AestheticPhonePostFocus pending; cumulative request14 files. No intermediate refresh. BOUND FILES FINAL: no.",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",

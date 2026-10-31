@@ -1,0 +1,11 @@
+
+C:\rw\main-b4\rora-frontend\src\blocks\features\feedBlock.jsx
+  679:5  warning  React Hook useCallback has an unnecessary dependency: 'filtersKey'. Either exclude it or remove the dependency array  react-hooks/exhaustive-deps
+
+C:\rw\main-b4\rora-frontend\src\blocks\features\grunge\postFocusBlock.jsx
+  998:9  warning  The 'toggleLike' function makes the dependencies of useCallback Hook (at line 1065) change on every render. To fix this, wrap the definition of 'toggleLike' in its own useCallback() Hook  react-hooks/exhaustive-deps
+
+✖ 2 problems (0 errors, 2 warnings)
+
+npm notice run rora-frontend@0.0.0 npx
+npm notice run eslint src/verses/VersePostNotice.jsx src/verses/aestheticPhone/AestheticPhoneFeed.jsx src/verses/aestheticPhone/AestheticPhonePostFocus.jsx src/blocks/features/feedBlock.jsx src/blocks/features/grunge/postFocusBlock.jsx tests/contracts/cs6NativePostProjection.test.mjs tests/fixtures/platform-sweep-cs6-native-post.jsx tests/fixtures/platform-sweep-cs6-native-post.browser.mjs

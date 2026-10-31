@@ -1,6 +1,8 @@
 import useLegacyVerseComments from "../../../platform/useLegacyVerseComments.js";
 import HeldComments from "../../../components/discussion/HeldComments.jsx";
-import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
+import { PostImage, PostVideo, PostEmptyMedia } from "../../../main/feed/PostMedia.jsx";
+import { postMediaView } from "../../../main/contracts/postAdmission.js";
+import VersePostNotice from "../../../verses/VersePostNotice.jsx";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { toLayoutLength } from "../../../displayScale/displayScale.js";
 import { Pencil, Send as Share2, Trash2 } from "lucide-react";
@@ -527,6 +529,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
       return {
         id: String(p?.id || (seedAssetId ? `seed:${seedAssetId}` : "")).trim() || null,
         seedAssetId,
+        moderation: p.moderation || p._moderation,
         contentOrigin: SEED_ASSET_CONTENT_ORIGIN,
         subAccId: null,
         postType: "editorial_seed",
@@ -566,6 +569,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
     return {
       id: p.id,
+      moderation: p.moderation || p._moderation,
       subAccId,
       postType: getPacketPostType(p),
       text: getPacketPostText(p),
@@ -609,6 +613,18 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
     return [];
   }, []);
+
+  const postUnavailable = postMediaView(post).unavailable;
+  useEffect(() => {
+    if (!postUnavailable) return;
+    setMediaOverlayOpen(false);
+    setMediaOverlayClosing(false);
+    setTabletCommentsOpen(false);
+    setBoardPickerOpen(false);
+    setBoardPickerMounted(false);
+    setConfirmPostDelete(false);
+    setLeftView("stats");
+  }, [postUnavailable]);
 
   const mediaItems = useMemo(() => extractMediaItems(post?.media), [post?.media, extractMediaItems]);
   const {
@@ -1044,9 +1060,9 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   };
 
   const handlePostMediaDoubleLike = useCallback(() => {
-    if (!isAestheticTablet || !post?.id || liking || post?.likedByMe) return;
+    if (postUnavailable || !isAestheticTablet || !post?.id || liking || post?.likedByMe) return;
     void toggleLike();
-  }, [isAestheticTablet, liking, post?.id, post?.likedByMe, toggleLike]);
+  }, [isAestheticTablet, liking, post?.id, post?.likedByMe, postUnavailable, toggleLike]);
 
   const openMediaOverlayRef = useRef(null);
 
@@ -1189,12 +1205,12 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
   // ── Media overlay (single-tap image viewer) ──
   const openMediaOverlay = useCallback((startIndex = 0) => {
-    if (!mediaItems.length) return;
+    if (postUnavailable || !mediaItems.length) return;
     mediaOverlayReturnFocusRef.current = document.activeElement;
     setMediaOverlayClosing(false);
     goToMediaOverlayIndex(startIndex, { animate: false });
     setMediaOverlayOpen(true);
-  }, [goToMediaOverlayIndex, mediaItems.length]);
+  }, [goToMediaOverlayIndex, mediaItems.length, postUnavailable]);
   openMediaOverlayRef.current = openMediaOverlay;
 
   const closeMediaOverlay = useCallback(() => {
@@ -1215,7 +1231,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   }, [mediaOverlayReducedMotion]);
 
   useEffect(() => {
-    if (!mediaOverlayOpen) return undefined;
+    if (!mediaOverlayOpen || postUnavailable) return undefined;
     const dialog = mediaOverlayDialogRef.current;
     if (mediaOverlayReturnFrameRef.current != null) {
       window.cancelAnimationFrame(mediaOverlayReturnFrameRef.current);
@@ -1301,7 +1317,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
         });
       }
     };
-  }, [closeMediaOverlay, mediaItems.length, mediaOverlayOpen, shiftMediaOverlay]);
+  }, [closeMediaOverlay, mediaItems.length, mediaOverlayOpen, postUnavailable, shiftMediaOverlay]);
 
   useEffect(() => () => {
     if (mediaOverlayCloseTimerRef.current) window.clearTimeout(mediaOverlayCloseTimerRef.current);
@@ -1488,13 +1504,14 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
         {mediaItems.length ? (
           <PostMediaCarousel
+            post={post}
             items={mediaItems}
             baseUrl={BASE_URL}
             postId={post?.id}
             interactionHandlers={postMediaInteractionHandlers}
             onIndexChange={onCarouselIndexChange}
           />
-        ) : null}
+        ) : postMediaView(post).loadingOnError ? <PostEmptyMedia post={post} className="v-carouselFrame" /> : null}
 
         <div className={`v-postFocus-caption${isTabletLayout ? " v-postFocus-caption--tablet" : ""}`}>
           {post.createdAt && post.text ? (
@@ -1813,6 +1830,15 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     );
   };
 
+  if (postUnavailable) return (
+    <div className="v-postFocus">
+      <button type="button" className="v-postFocus-back action" aria-label="Close post" onClick={closeToFeed} style={{ minWidth: 48, minHeight: 48 }}>
+        <Back size={20} />
+      </button>
+      <VersePostNotice post={post} />
+    </div>
+  );
+
   return (
     <div className="v-postFocus">
       <div className="v-postFocus-head">
@@ -2020,7 +2046,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
           <div className="v-postFocus-relatedViewport" ref={relatedScrollRef}>
             {Array.isArray(related) && related.length > 0 ? (
               <div className="v-postFocus-relatedGrid">
-                {related.slice(0, 12).map((it) => {
+                {related.filter((item) => !postMediaView(item).unavailable).slice(0, 12).map((it) => {
                   const thumb = it.image || it.media?.[0]?.url || it.media?.url || null;
 
                   return (
@@ -2031,7 +2057,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                       onClick={() => focusRelated(it.id)}
                       title="Open"
                     >
-                      {thumb ? <img src={resolveMediaUrl(thumb, BASE_URL)} alt="" loading="lazy" /> : <div className="v-postFocus-relatedFallback" />}
+                      {thumb ? <PostImage post={it} src={resolveMediaUrl(thumb, BASE_URL)} alt="" loading="lazy" /> : <div className="v-postFocus-relatedFallback" />}
                       <div className="v-postFocus-relatedCap">
                         {it.caption || it.text_content || it.text || ""}
                       </div>
@@ -2130,7 +2156,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                   return (
                     <div key={`ov-${post?.id}-${i}`} className="v-postFocus-mediaOverlay-slide">
                       {isVideo ? (
-                        <ProtectedVideo
+                        <PostVideo post={post}
                           src={src}
                           controls
                           autoPlay={i === mediaOverlayIndex}
@@ -2139,7 +2165,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                           className="v-postFocus-mediaOverlay-media"
                         />
                       ) : (
-                        <img
+                        <PostImage post={post}
                           src={src}
                           alt=""
                           draggable={false}
@@ -2678,7 +2704,7 @@ function PostFocusSavesPanel({
   );
 }
 
-function PostMediaCarousel({ items = [], baseUrl = "", postId, interactionHandlers = null, onIndexChange = null }) {
+function PostMediaCarousel({ post, items = [], baseUrl = "", postId, interactionHandlers = null, onIndexChange = null }) {
   const POST_FOCUS_MIN_FRAME_RATIO = 1.15;
   const POST_FOCUS_MAX_FRAME_RATIO = 1.65;
   const POST_FOCUS_FALLBACK_RATIO = 1.22;
@@ -2828,7 +2854,7 @@ function PostMediaCarousel({ items = [], baseUrl = "", postId, interactionHandle
                 }
               >
                 {isVideo ? (
-                  <ProtectedVideo
+                  <PostVideo post={post}
                     className="v-carouselMedia"
                     src={mediaSrc}
                     controls
@@ -2839,7 +2865,7 @@ function PostMediaCarousel({ items = [], baseUrl = "", postId, interactionHandle
                     }
                   />
                 ) : (
-                  <img
+                  <PostImage post={post}
                     className="v-carouselMedia"
                     src={mediaSrc}
                     alt=""

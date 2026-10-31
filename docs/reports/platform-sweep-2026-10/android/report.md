@@ -503,3 +503,8 @@ C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/verse-local-r
 ## Phase 3 r3: CS-6 Main post media and removal consumers
 
 PS-SAFE-API-912 Main post-view subset fixed-unverified (source/fixture); complete client remains in progress. Based on2e0c31c9/#1515; server211f625c already incorporated, not merged again. Current-packet media/body refresh, quiet machine hold fallback, human-held media unavailable, safe removal/L2 guidelines, Saved draft preservation.232 browser assertions at412/1280,42/42Node,13-filelint0errors/1inheritedwarning. No new bound edits;348/349match,14-filecumulative request;BOUND FILES FINAL:no. MAIN UI TOUCHED:approvedCS6 Main feed/renderers/Saved/open post views and removal Close. Phone/social0. Native Verse post consumers and native terminal-failed recovery remain before FINAL binding request, fold, guarded build and client-source. Full report: C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-cs6-post-view.md. Evidence: C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/cs6-post-view/verification.json. Skill:playwright.
+
+
+## 31 October 2026 — CS-6 native Verse post consumers
+
+Native phone/shared feeds and phone/desktop/tablet focus retain moderation projections, keep automatic media checks quiet, and remove refused content and open viewers while preserving drafts. PS-SAFE-API-912 subset fixed-unverified; PS-3.26 in_progress.204 browser assertions;27/27 Node;8-file lint0errors/2 inherited warnings;4 expected base normalizer failures. No Main UI/phone/social changes. See r3-cs6-native-post.md and evidence/cs6-native-post/verification.json. BOUND FILES FINAL:no (347/349, cumulative14). Terminal failed recovery and final fold/build/review remain.

@@ -1,6 +1,8 @@
 import useLegacyVerseComments from "../../platform/useLegacyVerseComments.js";
 import HeldComments from "../../components/discussion/HeldComments.jsx";
-import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
+import { PostImage, PostVideo, PostEmptyMedia } from "../../main/feed/PostMedia.jsx";
+import { postMediaView } from "../../main/contracts/postAdmission.js";
+import VersePostNotice from "../VersePostNotice.jsx";
 // AESTHETIC PHONE — Phase 3 full-screen Post Focus surface.
 // Blueprint: docs/parking3.md §AUTHORITATIVE BLUEPRINT REQUIREMENTS FOR POST FOCUS.
 // Owner: Verse runtime. Mounts ONLY inside the Aesthetic phone shell;
@@ -314,6 +316,7 @@ function normalizePost(rawPost, fallbackId) {
     isOwner: Boolean(rawPost.isOwner),
     sourceUrl: rawPost.sourcePageUrl || rawPost.source_page_url || rawPost.sourceUrl || rawPost.source_url || null,
     attributionText: rawPost.attributionText || rawPost.attribution_text || null,
+    moderation: rawPost.moderation || rawPost._moderation,
     raw: rawPost,
   };
 }
@@ -365,6 +368,15 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
   const swipeStartRef = useRef(null);
   const mediaItems = post?.media || [];
   const isSeedAsset = Boolean(post?.isSeedAsset);
+  const postUnavailable = postMediaView(post).unavailable;
+  useEffect(() => {
+    if (!postUnavailable) return;
+    // Unmount bytes and sheets immediately; their discussion store retains drafts.
+    setViewerOpen(false);
+    setViewerPresent(false);
+    setActiveSheet(null);
+    setPresentSheet(null);
+  }, [postUnavailable]);
 
   // Keep a closing sheet mounted long enough for the shared primitive's exit
   // state. A direct actions -> save handoff swaps immediately instead of
@@ -892,6 +904,14 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
   // via the device, the URL changes and the shell will unmount this
   // component. We do not need to intercept popstate ourselves.
 
+  if (postUnavailable) return (
+    <section ref={rootRef} className="av-phone-postFocus" data-role="phone-post-focus" data-post-id={postId || ""} style={{ paddingTop: "calc(60px + var(--av-safe-top, 0px))" }}>
+      <button type="button" className="av-phone-postFocus__floatBtn av-phone-postFocus__floatBtn--back"
+        aria-label="Close post" onClick={onCloseRequest} style={{ width: 48, height: 48 }}><ArrowLeft size={20} /></button>
+      <VersePostNotice post={post} />
+    </section>
+  );
+
   return (
     <section
       ref={rootRef}
@@ -937,13 +957,15 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
                   onClick={() => setViewerOpen(true)}
                 >
                   {isVideo ? (
-                    <ProtectedVideo src={src} muted loop playsInline preload="metadata" />
+                    <PostVideo post={post} src={src} muted loop playsInline preload="metadata" />
                   ) : (
-                    <img src={src} alt={post?.text || ""} loading="lazy" decoding="async" />
+                    <PostImage post={post} src={src} alt={post?.text || ""} loading="lazy" decoding="async" />
                   )}
                 </button>
               );
             })
+          ) : postMediaView(post).loadingOnError ? (
+            <PostEmptyMedia post={post} className="av-phone-postFocus__slide" />
           ) : (
             <div className="av-phone-postFocus__slide is-broken" data-role="post-focus-slide" data-state="broken-media">
               <div className="av-phone-postFocus__brokenMedia">
@@ -1199,7 +1221,7 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
               {relatedItems.length ? (
                 <div className="av-phone-postFocus__relatedStrip" data-role="related-strip">
                   <div className="av-phone-postFocus__relatedMasonry" data-role="related-masonry">
-                    {relatedItems.slice(0, 12).map((item, index) => {
+                    {relatedItems.filter((item) => !postMediaView(item).unavailable).slice(0, 12).map((item, index) => {
                       const thumb =
                         item?.image ||
                         item?.media?.[0]?.url ||
@@ -1217,7 +1239,7 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
                           data-related-id={id}
                         >
                           {thumb ? (
-                            <img src={resolveMediaUrl(thumb, BASE_URL)} alt="" loading="lazy" />
+                            <PostImage post={item} src={resolveMediaUrl(thumb, BASE_URL)} alt="" loading="lazy" />
                           ) : (
                             <span aria-hidden="true">{(item?.caption || item?.text || "?")[0]}</span>
                           )}
@@ -1239,6 +1261,7 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
       {/* Immersive media viewer — hides metadata for media-only zoom. */}
       {viewerPresent && mediaItems.length ? (
         <ImmersiveMediaViewer
+          post={post}
           open={viewerOpen}
           items={mediaItems}
           index={activeMedia}
@@ -1349,7 +1372,7 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
   );
 }
 
-function ImmersiveMediaViewer({ open, items, index, baseUrl, onClose, onIndexChange }) {
+function ImmersiveMediaViewer({ post, open, items, index, baseUrl, onClose, onIndexChange }) {
   const viewportRef = useRef(null);
   const dialogRef = useRef(null);
   const closeButtonRef = useRef(null);
@@ -1543,9 +1566,9 @@ function ImmersiveMediaViewer({ open, items, index, baseUrl, onClose, onIndexCha
           return (
             <div key={`av-pf-immersive-${idx}`} className="av-phone-postFocus__viewerSlide">
               {isVideo ? (
-                <ProtectedVideo src={src} controls playsInline preload="metadata" autoPlay={idx === active} />
+                <PostVideo post={post} src={src} controls playsInline preload="metadata" autoPlay={idx === active} />
               ) : (
-                <img src={src} alt="" draggable={false} />
+                <PostImage post={post} src={src} alt="" draggable={false} />
               )}
             </div>
           );
