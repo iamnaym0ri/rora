@@ -10,16 +10,19 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
   - All 14 iOS fixture signals pass the real `storeAgeSignalSchema`, with the right bands.
   - **Next iMac review:** the delta from `2f5ea072`.
   - P3 note: the PrivacyInfo `OtherDataTypes` comment could also name the store age range.
-- **Current task (this handoff):** `server-fix-continue` (exec `server-mvvsg984-4yhxa`): **CS-6 inventory + the L1 verdict cache** (`phase3-round3.md` §7), published as server-work.
-  - **Migration 16 `known_content_verdicts`** (sha `da7e6456…`, rollback `359a2b38…`): prior match from the evidence and pending tables, same-owner 24 h clearances by matcher set.
-  - **The stage:** readiness first; a known match is blocked unasked and handled; failed cache calls mean scan.
-  - **Tests:** pgproof 8/8; vitest 7/7 with a negative control; L1/CS-1 suites 75/75 (two catch-all RPC fakes made name-aware); whole vitest 246 files 3613/3613.
-  - **Binding refreshed:** `accountDeletion.js` (manifest `known_content_clearances` CASCADE).
+- **Current task (this handoff):** `server-fix-continue` (exec `server-mvvst0a8-6kp2f`): **CS-2 call rule + audits** (`phase3-round3.md` §8), published as server-work.
+  - **CS-2:** `callMinorRule.js` and the callService create/join/token checks; a Main call needs its `threadId`; the token re-checks blocks and the rule. Refusal: 403 `call_not_allowed`.
+  - **CS-5 server part:** already built (`birthdayRequired` at sign-in, complete-birthday, then `birthday_locked`).
+  - **911:** `/calls/token` is the only minting point; nothing touches call media.
+  - **Tests:** `callMinorRule` 6/6 with a negative control; birthday suites 15/15; whole vitest 247 files 3619/3619.
+  - **Binding refreshed:** `callService.js`.
+  - **UNRESOLVED (coordinator):** CS-6 item 4. Recommendation: keep the forwarder's own object, reuse the source's L1/L2 verdicts for a forward of a released source (§8.4).
+  - **Discord:** (b2) decided (no import before the seal).
   - **NEXT:**
-    - CS-6 item 4 (does forwarding reuse the same media object; does L2 rescan across owners);
-    - then CS-2 (minor-mode call rule and blocks at call join, in-call report), CS-3 (preserve reported DM threads), CS-5 (birthday at next sign-in: check what 031/902 already do);
-    - then 911 (one call-setup endpoint) and 025.
-  - **Still UNRESOLVED (coordinator):** the Discord import, (b1) or (b2) (§6.3).
+    - the CS-2 in-call report call metadata (a new table keyed by report id; publish the request field first);
+    - CS-3 (preserve reported DM threads under the 1-year hold: a new table, hooks on child-safety reports and L1 matches in a DM context, a restricted export);
+    - 025 (the grant step is prepared; the r3 order says ordinary fix work: check_go `backend-dependency-update` in this task).
+- **Previous (`server-fix-continue` exec `server-mvvsg984-4yhxa`):** the CS-6 L1 verdict cache (§7), #1457 `4183e3d4`.
 - **Previous (`server-fix-continue` exec `server-mvvs2et9-t1899`):** the Discord avatar no-hotlink (§6), #1452 `57b54df1`.
 - **Previous (`server-fix-continue` exec `server-mvvrnztx-q3bw7`): CS-1 chunk 2c** (`phase3-round3.md` §5), #1446 `1215a09e`.
   - Posts: the worker screens post-video covers.

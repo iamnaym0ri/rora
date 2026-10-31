@@ -461,3 +461,63 @@ The API half is small: fetch `https://cdn.discordapp.com/avatars/<id>/<hash>.png
   - **After apply:** the catalog check; the D-066 runtime read is `known_content_clearances_v1` and `known_content_prior_match_v1` as `service_role`; the live manifest proof.
 - **Binding refreshed (1):** `accountDeletion.js` (`2aed2c0b…`). `checkLegalRelease`: the 4 inherited issues plus android's bytes; `activationAllowed=false`.
 - **Privacy text** (coordinator, Round 4): "To check uploads quickly, Rora remembers for a short time that an upload's exact contents were already checked; it stores a fingerprint of the file, never the file." Recorded for the D8 list.
+
+## 8. CS-2 call rule (PS-AGE-API-907), the CS-5 and 911 audits, and the CS-6 forward question
+
+### 8.1 CS-2 / 16-6b: the minor-mode call rule and blocks at join (source)
+
+- **`roraArch/services/callMinorRule.js` (new), `minorCallPeersAllowed`:** the 16-6 DM rule (`checkMinorDirectThread`: a minor-mode account accepts contact only from its friends unless a linked parent loosened `dmsFromFollowedOnly`), applied in **both directions** to every other person in the call.
+  - It fails closed: an unreadable rule, a thrown check or a malformed id denies.
+  - The refusal is always `403 {error: "This call isn't available.", code: "call_not_allowed"}`. It says nothing about age or settings.
+- **`roraArch/services/callService.js`:**
+  - **create:** checks every member of the conversation (Main participants; Verse personas mapped to their accounts);
+  - **join:** checks the creator and everyone in the call now;
+  - **token** (`/calls/token`, the only point that mints a LiveKit token, so the only thing that opens the room): checks blocks (`verifyCallAccess`) **and** the rule again, against the call as it is now. A block made, or a friendship ended, after someone joined stops new tokens;
+  - **a Main call must name its conversation** (`400 thread_required`). An open Main session would be joinable by any signed-in account that knows its id, through `verifyCallAccess`'s open-call branch. The client always sends `threadId` (`MessagesSection.jsx`), so no real caller changes.
+- **In-call reporting:** a person can already be reported from a call through the existing `POST /moderation/report`, with `subject_type: user_profile` (Main) or `verse_profile` (a Verse persona) and reasons `spam`/`other`. The call screen's report control is android's and the iMac's. **Not built: attaching the call's metadata** (session id, scope, times) to the report, as the owner's E2EE spec describes. `content_reports` has no field for it, so it needs a small table keyed by the report. That is the next CS-2 server chunk, and I'll publish the request field first so the clients can send it.
+
+### 8.2 CS-5 / 16-2b: already built in Round 2 (audit, source)
+
+- **Unknown age is minor mode** (§40); the exit is the birthday (§42; `minorModeUnknownAgeExit`).
+- **At every sign-in** the signed-in user carries `birthdayRequired` when the age isn't known (`roraArch/contracts/sessionUser.js:32`, `sessionGuard.js:94`).
+- **`POST /rora/main/auth/complete-birthday`** sets it once, then answers `409 birthday_locked` with the support contact (`birthdayService.js`).
+- **The store age signal fills in** where it exists (031).
+
+Tests on this tree: `birthdayCompletion`, `birthdayLock` and `minorModeUnknownAgeExit`, **15/15**. **CS-5's server part is done.** The prompt is the clients' work.
+
+### 8.3 911: one call-setup endpoint (audit, source)
+
+`/calls/create`, `/join`, `/token`, `/end`, `/leave` and `/active` live in one service; `/calls/webhook` is LiveKit's signed callback. Only `POST /rora/main/calls/token` mints a media credential, so encrypted key messages can ride on it later without changing the client flow.
+
+Checked:
+- nothing on the server records, transcribes, composites or moderates call media; the webhook reads room events only;
+- livekit-server-sdk is ^2.15.
+
+### 8.4 CS-6 item 4 (forward reuse): a coordinator decision (UNRESOLVED)
+
+**Today** (`messagingService.js` `restageForwardAttachment`, media-safety design M04.6): a forwarded attachment becomes a **new private object owned by the forwarder**. It is admitted like any new upload, deliberately with "no borrowed assessment", so L1 and L2 run again (the caches are per owner). That keeps deletion and takedown per owner: the copy-removal-by-hash in 012 covers both copies.
+
+**The owner's item 4** asks for the same stored object, with nothing uploaded or scanned again.
+
+**My recommendation:** keep separate objects (ownership, deletion and takedown semantics unchanged), and reuse the **source's verdicts** for a forward of a **released source the forwarder can see**:
+- the L1 clearance of the source's owner and digest;
+- the source admission's L2 result.
+
+That reveals nothing to the forwarder, who already sees the content, so there is no oracle. It gives "nothing scanned again" without a shared object. It changes the reviewed M04.6 statement, so it needs a decision first.
+
+### 8.5 Proof
+
+| Check | Result |
+|---|---|
+| I `callMinorRule` (new) | **6/6**:<br>- **the rule:** both directions, every peer, self ignored, failures and bad ids deny;<br>- **create:** a 16-17 account can't ring a non-friend and a non-friend can't ring it; a friend can; the answer carries no age wording;<br>- **open calls:** an open Main call is refused before any write;<br>- **join:** a non-friend member is refused; a friend joins and gets a token;<br>- **token:** a block after joining, or an ended friendship, stops new tokens, the teen's own included;<br>- an unreadable rule denies; adults are unaffected.<br>The REAL handlers run over an in-memory table double. |
+| Negative control | Removing only the token re-check: the block-after-join test fails. Restored. |
+| I `callServiceReadiness` | 2/2 (unchanged behaviour before provider checks) |
+| I birthday suites | 15/15 |
+| Whole vitest | **247 files, 3619/3619** |
+
+### 8.6 Release entries and contract notes (for android and the iMac)
+
+- **Binding refreshed:** `backend-logic/roraArch/services/callService.js` (`37580637…`). No migration and no environment variable.
+- **New call answers:**
+  - `403 {error, code: "call_not_allowed"}` from `/calls/create`, `/calls/join` and `/calls/token`: show "This call isn't available." with no retry loop;
+  - `400 {code: "thread_required"}` for a Main create without `threadId` (no real client sends that).

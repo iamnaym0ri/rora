@@ -1,4 +1,5 @@
 import {assertContactUsers, assertContactPersonas} from "./contactBoundary.js";
+import { minorCallPeersAllowed, CALL_NOT_ALLOWED } from "./callMinorRule.js";
 /**
  * Call Service — VC Foundation + LiveKit Provider Wiring
  *
@@ -181,10 +182,19 @@ export async function createCall(req, res) {
       return res.status(403).json({ error: "No active subaccount for this verse" });
     }
 
+    // CS-2 (PS-AGE-API-907): a Main call is always a conversation's call. An open Main session would be
+    // joinable by any signed-in account that knows its id (verifyCallAccess), so it is refused.
+    if (scope === "main" && !safeThreadId) {
+      return res.status(400).json({ error: "threadId is required for a Main call", code: "thread_required" });
+    }
+
     // Membership check for thread-scoped calls
     if (safeThreadId) {
       const hasMembership = await verifyThreadMembership(userId, scope, safeThreadId, verseKey);
       if (!hasMembership) return res.status(403).json({ error: "Not a member of this thread" });
+      // CS-2 / 16-6b: the minor-mode rule against everyone the call would ring.
+      const members = await threadMemberUsers(scope, safeThreadId);
+      if (!members || !(await minorCallPeersAllowed(userId, members))) return res.status(403).json(CALL_NOT_ALLOWED);
     }
 
     // Check for existing active call in same thread
@@ -291,6 +301,8 @@ export async function joinCall(req, res) {
 
     const canJoin = await verifyCallAccess(userId, session);
     if (!canJoin) return res.status(403).json({ error: "Not authorized to join this call" });
+    // CS-2 / 16-6b: the minor-mode rule against everyone already in the call (and its creator).
+    if (!(await callPeersAllowed(userId, session))) return res.status(403).json(CALL_NOT_ALLOWED);
 
     // Resolve identity for scope
     const identity = await resolveParticipantIdentity(userId, session.scope, session.verse_key);
@@ -386,6 +398,11 @@ export async function getCallToken(req, res) {
         status: "not_participant",
         message: "Not an active participant",
       });
+    }
+    // CS-2 / 16-6b: the token is what opens the room, so blocks and the minor-mode rule are checked again
+    // here, against the call as it is now (a block made after joining ends access to new tokens).
+    if (!(await verifyCallAccess(userId, session)) || !(await callPeersAllowed(userId, session))) {
+      return res.status(403).json({ ...CALL_NOT_ALLOWED, status: "not_allowed" });
     }
 
     // If LiveKit is not configured, return placeholder
@@ -842,6 +859,38 @@ async function logCallEvent(sessionId, eventType, payload = {}) {
  * Verify the user is a member of the specified thread.
  * Works for both main (bigint) and verse (UUID) thread IDs.
  */
+/** The account ids behind a set of Verse personas, or null when they can't all be read (deny). */
+async function usersForSubaccounts(subaccountIds) {
+  const ids = [...new Set((subaccountIds || []).map(Number))].filter((id) => Number.isSafeInteger(id) && id > 0);
+  if (!ids.length) return [];
+  const { data, error } = await supabase.from("verse_sub_accounts").select("id,user_id").in("id", ids);
+  if (error || !Array.isArray(data) || data.length !== ids.length) return null;
+  return data.map((row) => Number(row.user_id));
+}
+
+/** Everyone in a conversation, as account ids (CS-2), or null when unreadable. */
+async function threadMemberUsers(scope, threadId) {
+  if (scope === "main") {
+    const { data, error } = await supabase.from("main_message_participants").select("user_id").eq("thread_id", threadId);
+    if (error || !Array.isArray(data)) return null;
+    return data.map((row) => Number(row.user_id));
+  }
+  const { data, error } = await supabase.from("dm_members").select("subaccount_id").eq("thread_id", threadId);
+  if (error || !Array.isArray(data)) return null;
+  return usersForSubaccounts(data.map((row) => row.subaccount_id));
+}
+
+/** CS-2 / 16-6b: may userId share this call with its creator and everyone in it now? Fails closed. */
+async function callPeersAllowed(userId, session) {
+  const { data, error } = await supabase.from("call_participants").select("user_id,subaccount_id").eq("session_id", session.id).is("left_at", null);
+  if (error || !Array.isArray(data)) return false;
+  const personas = [session.creator_subaccount_id, ...data.map((row) => row.subaccount_id)].filter((id) => id != null);
+  const fromPersonas = await usersForSubaccounts(personas);
+  if (fromPersonas === null) return false;
+  const users = [session.creator_user_id, ...data.map((row) => row.user_id)].filter((id) => id != null).map(Number);
+  return minorCallPeersAllowed(userId, [...users, ...fromPersonas]);
+}
+
 async function verifyThreadMembership(userId, scope, threadId, verseKey) {
   const table = scope === 'main' ? 'main_message_participants' : 'dm_members';
   const field = scope === 'main' ? 'user_id' : 'subaccount_id';
