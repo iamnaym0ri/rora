@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isAutomaticPostCheck, isAutomaticPostHold } from './postAdmission.js';
+import { isAutomaticPostCheck, isAutomaticPostHold, postMediaView } from './postAdmission.js';
 import { createResponseOutcome, editResponseOutcome } from './editOutcome.js';
 import { showcaseSaveOutcome } from '../../blocks/features/showcase/showcaseOperations.js';
 import { sourceFunction } from '../../../tests/contracts/cpSourceHarness.mjs';
@@ -45,4 +45,54 @@ test('the real feed appeal selector is quiet only for an explicit machine post h
     assert.ok(select({ ...packet, moderation: { ...moderation, ...delta } }, 999));
     assert.equal(select({ ...packet, moderation: { ...moderation, ...delta } }, 998), null);
   }
+});
+
+const checkingPost = { moderationState: 'soft_hidden', viewerVisibility: 'under_review_notice', review: { stage: 'automated' }, admission: { state: 'checking' } };
+test('post byte fallback only follows the server machine hold; packet and row projections agree', () => {
+  for (const key of ['moderation', '_moderation']) {
+    assert.deepEqual(postMediaView({ [key]: checkingPost }), { removed: false, unavailable: false, loadingOnError: true, guidelines: false });
+    for (const override of [{ review: null }, { review: { stage: 'human' } }, { moderationState: 'quarantined' }, { admission: { state: 'awaiting_review' } }]) {
+      const result = postMediaView({ [key]: { ...checkingPost, ...override } });
+      assert.equal(result.loadingOnError, false);
+      assert.equal(result.unavailable, true);
+    }
+  }
+  assert.equal(postMediaView({ meta: { authorUserId: 999 } }).loadingOnError, false);
+  assert.equal(postMediaView({ moderation: { ...checkingPost, viewerVisibility: 'full' } }).loadingOnError, false);
+});
+
+test('removal takes precedence over stale machine media; only public adult policy adds a link', () => {
+  for (const override of [{ moderationState: 'removed' }, { viewerVisibility: 'removed_notice' }, { viewerVisibility: 'stripped' }, { admission: { state: 'refused' } }]) {
+    for (const reason of [null, 'child_safety_match', 'csam', 'child_grooming', 'internal_failure', 'adult_policy_violation']) {
+      const result = postMediaView({ moderation: { ...checkingPost, ...override, removalReasonCode: reason } });
+      assert.equal(result.removed, true);
+      assert.equal(result.loadingOnError, false);
+      assert.equal(result.unavailable, true);
+      assert.equal(result.guidelines, reason === 'adult_policy_violation');
+    }
+  }
+});
+
+
+test('actual ProtectedImage: post fallback respects known native denial and legacy boolean callers', () => {
+  let status = 404, failedSource = null;
+  const render = sourceFunction('components/media/ProtectedImage.jsx', 'ProtectedImage', {
+    React: { createElement: (type, props) => ({ type, props }) },
+    useProtectedMedia: () => ({ state: status ? 'error' : 'ready', status, url: status ? '' : '/fixture.png' }),
+    useState: () => [failedSource, value => { failedSource = value; }],
+    isProfilePictureMedia: () => false, UNAVAILABLE_SRC: '/media-unavailable.svg', DEFAULT_PFP_URL: '/default-avatar.png',
+  });
+  const props = { src: '/fixture.png', alt: 'Fixture image', loadingOnError: 'not-found' };
+  assert.equal(render(props).props['data-media-state'], 'loading');
+  for (status of [401, 403, 429, 500]) {
+    assert.equal(render(props).props.src, '/media-unavailable.svg');
+    assert.equal(render(props).props['data-media-state'], 'error');
+    assert.equal(render({ ...props, loadingOnError: true }).props['data-media-state'], 'loading');
+  }
+  status = 0;
+  render(props).props.onError({});
+  assert.equal(render(props).props.src, undefined);
+  assert.equal(render(props).props['data-media-state'], 'loading');
+  failedSource = null;
+  assert.equal(render({ ...props, loadingOnError: false }).props.src, '/fixture.png');
 });

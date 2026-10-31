@@ -1,9 +1,10 @@
+import { PostImage, PostVideo, RemovedPost } from '../feed/PostMedia.jsx';
+import { postMediaView } from '../contracts/postAdmission.js';
 import { useDurableDraft } from '../../platform/useDurableDraft.js';
 import { useReliableAction } from '../../platform/useReliableAction.js';
 import RecoveryActions from '../../platform/RecoveryActions.jsx';
 import { recoveryOwner } from '../../platform/browserRecovery.js';
 import useDismissLayer from "../../platform/useDismissLayer.js";
-import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import ProtectedImage from "../../components/media/ProtectedImage.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -42,7 +43,7 @@ function compactCount(value) {
   return String(Math.round(count));
 }
 
-function SavedFocusMedia({ mediaItems, title }) {
+function SavedFocusMedia({ packet, mediaItems, title }) {
   const viewportRef = useRef(null);
   const mediaDimensionsRef = useRef(new Map());
   const [activeIndex, setActiveIndex] = useState(0);
@@ -132,7 +133,7 @@ function SavedFocusMedia({ mediaItems, title }) {
             aria-hidden={index !== activeIndex}
           >
             {media.kind === "video" ? (
-              <ProtectedVideo
+              <PostVideo post={packet}
                 src={media.url}
                 controls
                 autoPlay={index === activeIndex}
@@ -141,7 +142,7 @@ function SavedFocusMedia({ mediaItems, title }) {
                 onLoadedMetadata={(event) => rememberMediaDimensions(index, event)}
               />
             ) : (
-              <ProtectedImage
+              <PostImage post={packet}
                 src={media.url}
                 alt={title}
                 className="main-feed-post-overlay-media"
@@ -204,7 +205,8 @@ export default function SavedContentFocusOverlay({
   const mediaItems = useMemo(() => getSavedMediaItems(packet, item), [item, packet]);
   const recipeKey = getSavedRecipeKey(packet, item);
   const nativeContent = packet?.payload?.extra?.recipeContent || {};
-  const title = getSavedTitle(packet, item);
+  const removed = postMediaView(packet).removed;
+  const title = removed ? 'Unavailable post' : getSavedTitle(packet, item);
   const text = String(packet?.payload?.text || item?.titleSnapshot || "").trim();
   const stats = packet?.payload?.stats || {};
   const likeAction = getSavedPacketAction(packet, "like");
@@ -360,7 +362,7 @@ export default function SavedContentFocusOverlay({
   };
 
   const frameClassName = `main-feed-post-overlay-frame${recipeKey === "reader" ? " is-reader-work" : ""}${recipeKey === "showcase_wall" ? " is-showcase-work" : ""}`;
-  const focusedContent = recipeKey === "reader" ? (
+  const focusedContent = removed ? <RemovedPost post={packet} /> : recipeKey === "reader" ? (
     <article className="main-feed-reader-overlay">
       <span>{nativeContent.topic || "Reader work"}</span>
       <h3>{nativeContent.title || title}</h3>
@@ -368,7 +370,7 @@ export default function SavedContentFocusOverlay({
       <div>{text}</div>
     </article>
   ) : mediaItems.length > 0 ? (
-    <SavedFocusMedia mediaItems={mediaItems} title={title} />
+    <SavedFocusMedia packet={packet} mediaItems={mediaItems} title={title} />
   ) : (
     <article className="main-profile-saved-focus-text">
       <span>{packet?.verse?.verseName || item?.sourceVerseKey || "Verse"}</span>
@@ -385,16 +387,17 @@ export default function SavedContentFocusOverlay({
         </button>
         <div className={frameClassName}>{focusedContent}</div>
 
-        <div className="main-profile-saved-focus-meta">
+        {!removed ? <div className="main-profile-saved-focus-meta">
           <span>{packet?.verse?.verseName || item?.sourceVerseKey || "Verse"}</span>
           {recipeKey === "showcase_wall" ? <h3>{nativeContent.title || title}</h3> : null}
           {recipeKey === "showcase_wall" && [nativeContent.medium, nativeContent.year, nativeContent.series].filter(Boolean).length > 0 ? (
             <p>{[nativeContent.medium, nativeContent.year, nativeContent.series].filter(Boolean).join(" · ")}</p>
           ) : null}
           {recipeKey !== "reader" && recipeKey !== "showcase_wall" && text ? <p>{text}</p> : null}
-        </div>
+        </div> : null}
 
         <div className="main-profile-saved-focus-actions" aria-label="Saved content actions">
+          {!removed ? <>
           <button type="button" className={liked ? "is-active" : ""} onClick={() => void toggleLike()} disabled={likePending} aria-label={likeLabel}>
             {likePending ? <Loader2 size={15} className="spin" /> : <Heart size={15} fill={liked ? "currentColor" : "none"} />}
             <span>{compactCount(stats.likeCount)}</span>
@@ -404,15 +407,16 @@ export default function SavedContentFocusOverlay({
             <span>{compactCount(stats.commentCount)}</span>
           </button>
           <button type="button" onClick={onShare}><Share2 size={15} /><span>Share</span></button>
+          </> : null}
           {isOwner ? (
             <button type="button" className="is-unsave" onClick={() => finishAfterExit(onUnsave)}><BookmarkX size={15} /><span>Unsave</span></button>
           ) : null}
-          <button type="button" className="is-view-inside" onClick={() => finishAfterExit(onViewInsideVerse)}>
+          {!removed ? <button type="button" className="is-view-inside" onClick={() => finishAfterExit(onViewInsideVerse)}>
             <ExternalLink size={15} /><span>View Inside Verse</span>
-          </button>
+          </button> : null}
         </div>
 
-        {commentsOpen ? (
+        {commentsOpen && !removed ? (
           <section className="main-profile-saved-focus-comments" aria-label="Comments">
             {commentsLoading ? <p><Loader2 size={15} className="spin" /> Loading comments…</p> : null}
             {!commentsLoading && commentsError ? <p className="is-error">{commentsError}</p> : null}

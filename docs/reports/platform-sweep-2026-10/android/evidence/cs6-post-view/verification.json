@@ -1,0 +1,103 @@
+{
+  "base": "2e0c31c97be3176fdf5bea517100448266bab97e",
+  "serverSource": "211f625cf82ed388067048712da408b7095310f4",
+  "alreadyIncorporatedIn": "c19d078c462fabb1e2c106dc06b3e31dd24bb0fd",
+  "inputs": {
+    "docs/reports/platform-sweep-2026-10/server/phase3-round3.md": "03a251e43b14d8af53a99421340005ca24cff2bbcec173afd0fedc9c48856178",
+    "docs/reports/platform-sweep-2026-10/server/contracts/report-reasons-contract.json": "4d0a9840b6455c10c03578d24807d453498d72c4e4d853d74506ff3b5b811059",
+    "docs/reports/platform-sweep-2026-10/server/context.md": "8a54c56e6e9fea3786056fb627948dad04ae33aabe4d8a3ae311c5919e37c052",
+    "backend-logic/tests/commandPanelFreeze/frozen/destination-behaviour.json": "9f6599a67c90242f1dcd3be04c6b738ea0e303e38c52a114215c6dd3d65fa14a",
+    "backend-logic/verseArch/services/verseChildSafetyReport.js": "20882f80186037953b01838f2b11aa699453ac5d10acf124ef69ab8b0741e7a2"
+  },
+  "serverPathsEqualSource": true,
+  "repeatMerge": false,
+  "contract": {
+    "version": "cs6-send-2026-10-31.3",
+    "sha256": "f410cdff38199e97111e440674218b0d1306158e12cf8f3f603b312de998609c"
+  },
+  "browser": {
+    "assertions": 232,
+    "widths": [
+      412,
+      1280
+    ],
+    "pageExceptions": 0,
+    "externalRequests": 0,
+    "realApiRequests": 0
+  },
+  "negativeControl": "New ProtectedImage status test against BASE actual component: 11 pass / 1 expected fail (known native denial masked as loading).",
+  "node": {
+    "tests": 42,
+    "pass": 42,
+    "fail": 0,
+    "files": [
+      "src/main/contracts/postAdmission.test.mjs",
+      "src/main/contracts/editOutcome.test.mjs",
+      "src/platform/protectedMedia.test.mjs"
+    ]
+  },
+  "lint": {
+    "files": 13,
+    "errors": 0,
+    "warnings": 1,
+    "inheritedWarning": "PostOpenView named postOpenState export; reproduced by linting exact BASE body."
+  },
+  "screenshotsInspected": [
+    "cs6-post-view-removed-412.png",
+    "cs6-post-view-image-1280.png"
+  ],
+  "legalBindings": {
+    "matching": 348,
+    "total": 349,
+    "pending": {
+      "rora-frontend/src/main/sections/FeedSection.jsx": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4"
+    },
+    "cumulativeRequestFiles": 14,
+    "newBoundFileEdits": 0,
+    "boundFilesFinal": false
+  },
+  "activationAllowed": false,
+  "deployGuards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "ordinaryBuild": "Deferred per coordinator: remaining consumers, then FINAL binding request, then server fold and guarded ordinary build. Previous ordinary prebuild9813/9813 carries; no bypass/artifact.",
+  "frontendLockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "backendLockSha256": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5",
+  "sourceHashes": {
+    "rora-frontend/src/components/media/ProtectedImage.jsx": "d035db5c5ad570df264ca1d3e10ef21f9424f4844c85e14cc29c6d0b583466d9",
+    "rora-frontend/src/main/contracts/postAdmission.js": "90d42fe72e0c0f27b1dc8d56455a46b742edbcd6613dd2d5821673e9b25ff9fd",
+    "rora-frontend/src/main/contracts/postAdmission.test.mjs": "21696ba8329df3f32d11ddf744d4bb1a79bc7235536c4e50c2417488f4052662",
+    "rora-frontend/src/main/feed/PostMedia.jsx": "ee6ec3a04595aa9ef459049573d56f1dddbf792d19f0f67c20805be264347639",
+    "rora-frontend/src/main/feed/JoinedFeedPost.jsx": "00217e71982ca0a448d71032f29d9d50335e134f9c1b80e108c93ff79ef6e707",
+    "rora-frontend/src/main/feed/JoinedVerseMediaTile.jsx": "e7ddc5292995c876ef45ecb71108e7a7b0dbd6d1c1b671bddb2e1c19d359eeb7",
+    "rora-frontend/src/main/feed/PostOpenView.jsx": "1b0db62ed4209237a22408d3648e2ed426deac81e48c805311034bcbd017d797",
+    "rora-frontend/src/main/components/renderers/RecipePacketCards.jsx": "8defd4f4e36839c553ded4902c837ac1e68f59915d9b5237d2fc9d8b030e5945",
+    "rora-frontend/src/main/components/renderers/RendererFamilies.jsx": "64ebfce8a4115b823c0d9d446e8444900c20921cea2d754d7115ec1912feadfd",
+    "rora-frontend/src/main/profileLibrary/ProfileVerseLibrary.jsx": "a0e98b309c890f50ff010f4d18669d7e39e8cd6531e186226f83a3e50c04dfd7",
+    "rora-frontend/src/main/profileLibrary/SavedContentFocusOverlay.jsx": "decffe6be7c5f6f79451a05a39e016d4b0ef6f04b1f87887acbb237e4f9f81f8",
+    "rora-frontend/tests/fixtures/platform-sweep-cs6-post-view.jsx": "b4c82cfb4770225e12cfbec84374e530db182dc5e41a8945882a887762bbd8e9",
+    "rora-frontend/tests/fixtures/platform-sweep-cs6-post-view.html": "161bd5525b1677c4d86486e86ed3ba53a747a8df58e6db91b7f8265a5d36c544",
+    "rora-frontend/tests/fixtures/platform-sweep-cs6-post-view.browser.mjs": "f0058c19c8fecc41d862acc966ea4da9438f2adcd9a971a03a0068a6eeaf43c2"
+  },
+  "evidenceHashes": {
+    "base-negative.txt": "1b69d25d4e069b1f5c6f95c8d3aeadaf90ecfab9b7aad38d4dfa1260eeb10730",
+    "browser.json": "1338bb5edb03346afe1529930c7b628844e8a40c639872cd2c1517a3c98dc2ff",
+    "cs6-post-view-image-1280.png": "8021f740aa022ca34aa48334fe4f13ee3c8288e6018dc02265276b7216c54bd5",
+    "cs6-post-view-image-412.png": "b09aba543063e7ae2ea4138a28fce49b55265c015443b4d2cf204008ef45604f",
+    "cs6-post-view-removed-1280.png": "a23d3e1e506bc242a9a96b9a5673a3437d0fa20df05ad46051e14a612d05f6b8",
+    "cs6-post-view-removed-412.png": "07f967edeef741c12d79ae2c12d71f7eb67d8a86d031e73319c3f8c226fd38a7",
+    "verify.py": "af3348a2d70e61623216753de9f6433e6ebac76267bde586f32d33ef051e033e"
+  },
+  "phoneActions": 0,
+  "socialLedgerDelta": 0,
+  "migrationApplications": 0,
+  "mainUiTouched": "CS6 post media, safe removals, L2 guidelines and current-packet refresh in Main feed/renderers/Saved/open views; removed-view 48px Close.",
+  "cleanup": "Playwright sweeppostview closed; owned foreground Vite47469 stopped; no4242listener;12 inherited untracked entries preserved.",
+  "unresolved": [
+    "Native Verse post focus/list consumers",
+    "Look Into/Verse/Hub terminal failed recovery",
+    "FINAL binding request, fold, ordinary build, combined review and physical parity, release"
+  ]
+}

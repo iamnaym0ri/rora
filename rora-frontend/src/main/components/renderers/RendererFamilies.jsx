@@ -1,9 +1,10 @@
+import { PostImage, PostVideo, RemovedPost } from '../../feed/PostMedia.jsx';
+import { postMediaView } from '../../contracts/postAdmission.js';
 import VerseDescription from '../../engagement/VerseDescription.jsx';
 import NativeVerseTitle from '../../feed/NativeVerseTitle.jsx';
 import { verseDisplayName, verseDisplayPacket } from '../../utils/verseDisplay.js';
 import { useState } from "react";
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
-import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
 import {
   ArrowUpRight,
   Bookmark,
@@ -29,8 +30,8 @@ function PacketMedia({ packet }) {
   const media = firstMedia(packet);
   if (!media?.url) return null;
   return /^video/.test(media.type || media.kind || '') || /\.(mp4|webm|mov)(\?|$)/i.test(media.url)
-    ? <ProtectedVideo className="vf-media-hero" src={media.url} controls playsInline preload="metadata" />
-    : <ProtectedImage className="vf-media-hero" src={media.url} alt={media.alt || 'media'} width={media.width || undefined} height={media.height || undefined} />;
+    ? <PostVideo post={packet} className="vf-media-hero" src={media.url} controls playsInline preload="metadata" />
+    : <PostImage post={packet} className="vf-media-hero" src={media.url} alt={media.alt || 'media'} width={media.width || undefined} height={media.height || undefined} />;
 }
 
 function metric(value) {
@@ -145,6 +146,7 @@ function PacketActions({ packet, onToggleLike, onSave, onShare, onEnterVerse, on
 }
 
 export function GenericPacketCard({ packet, meta, onToggleLike, onSave, onShare, onEnterVerse, onComment, onOpenAuthorProfile, staticPreview = false, className = "" }) {
+  if (postMediaView(packet).removed) return <RemovedPost post={packet} />;
   const accent = meta?.accentColor || packet?.verse?.accentColor || "#9ea6b6";
   return (
     <article className={`vf-card vf-generic ${className}`.trim()} style={{ "--vf-accent": accent }}>
@@ -157,6 +159,7 @@ export function GenericPacketCard({ packet, meta, onToggleLike, onSave, onShare,
 }
 
 export function GenericMediaCard({ packet, meta, onToggleLike, onSave, onShare, onEnterVerse, onComment, onOpenAuthorProfile, staticPreview = false, className = "" }) {
+  if (postMediaView(packet).removed) return <RemovedPost post={packet} />;
   return (
     <article className={`vf-card vf-media ${className}`.trim()}>
       <PacketHeader packet={packet} meta={meta} onOpenAuthorProfile={onOpenAuthorProfile} />
@@ -176,6 +179,7 @@ export function AestheticMediaCard(props) {
 }
 
 export function TechPostCard({ packet, meta, ...rest }) {
+  if (postMediaView(packet).removed) return <RemovedPost post={packet} />;
   return (
     <article className="vf-card vf-tech-longform">
       <PacketHeader packet={packet} meta={meta} onOpenAuthorProfile={rest.onOpenAuthorProfile} />

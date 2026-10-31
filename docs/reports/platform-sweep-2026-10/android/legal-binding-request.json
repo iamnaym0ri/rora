@@ -1,5 +1,5 @@
 {
-  "base": "55e6369c930114b6f16b3121adaecbed38d6ab2b",
+  "base": "2e0c31c97be3176fdf5bea517100448266bab97e",
   "mergedServer": "211f625cf82ed388067048712da408b7095310f4",
   "activationAllowed": false,
   "files": {
@@ -60,11 +60,11 @@
       "required": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4"
     }
   },
-  "instruction": "Cumulative only: include the FeedSection machine-check notice change when folding the final candidate. No intermediate refresh requested. Keep activationAllowed=false.",
-  "candidate": "Client-work: narrow CS correction incorporation and restricted Verse-local reporting. Remaining post-media consumers and terminal failed recovery precede candidate.",
+  "instruction": "Cumulative only. No intermediate refresh. After all bound-file edits are complete, android publishes one FINAL contract-request with BOUND FILES FINAL: yes; server folds once before the guarded ordinary build and client-source.",
+  "candidate": "Client-work: Main post media and removal consumers. Native Verse post consumers and Look Into/Verse/Hub terminal failed recovery still precede final candidate.",
   "reviewBase": "b5c927f4e56ee2451500688119f70fa7439c4abb",
   "boundFilesFinal": false,
-  "status": "348/349 bindings match; only prior FeedSection pending. No bound edits this turn. Cumulative request remains 14 files. Ordinary prebuild now green 9813/9813 after server correction; full build awaits final bindings.",
+  "status": "348/349 bindings match; only prior FeedSection pending. No new bound edits in this chunk. Cumulative request remains 14 files. Main post views source/fixture proven; native Verse post views and terminal failed recovery remain.",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",

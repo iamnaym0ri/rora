@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, ExternalLink, X } from 'lucide-react';
-import ProtectedImage from '../../components/media/ProtectedImage.jsx';
-import ProtectedVideo from '../../components/media/ProtectedVideo.jsx';
+import { PostImage, PostVideo, PostEmptyMedia, RemovedPost } from './PostMedia.jsx';
+import { postMediaView } from '../contracts/postAdmission.js';
 import MentionRichText from '../components/MentionRichText.jsx';
 import { RecipeActions } from '../components/renderers/RecipePacketCards.jsx';
 import VerseName from './VerseName.jsx';
@@ -25,7 +25,8 @@ export function postOpenState(packet, startIndex = 0) {
 // The caller owns packet authorization and actions; this component only presents it.
 export default function PostOpenView({ state, packet = state.packet, onClose, onToggleLike: togglePacketLike,
   onComment: openComments, onSave: toggleSave, onShare: openShareModal, onEnterVerse: enterVerseFromPacket, onMention: openMentionProfile }) {
-  const postOverlayState = { ...state, packet };
+  const postOverlayState = postOpenState(packet, state.startIndex);
+  const removed = postMediaView(packet).removed;
   const previewPresentation = useVersePresentation(packet, state.recipeKey === 'reader', { workTitle: true });
   const [postOverlayClosing, setPostOverlayClosing] = useState(false);
   const [overlayActiveIndex, setIndex] = useState(state.startIndex || 0);
@@ -39,7 +40,7 @@ export default function PostOpenView({ state, packet = state.packet, onClose, on
   useEffect(() => () => clearTimeout(timer.current), []);
   useModalFocus({ active: true, containerRef: postOverlayShellRef, onEscape: closePostOverlay });
   useDismissLayer(true, closePostOverlay); useBodyScrollLock(true);
-  const overlayMediaItems = state.mediaItems, overlayMediaCount = overlayMediaItems.length;
+  const overlayMediaItems = postOverlayState.mediaItems, overlayMediaCount = overlayMediaItems.length;
   const scrollOverlayToIndex = (next, behavior = 'smooth') => {
     if (!overlayMediaCount) return;
     const index = (next + overlayMediaCount) % overlayMediaCount, viewport = overlayViewportRef.current;
@@ -64,6 +65,10 @@ export default function PostOpenView({ state, packet = state.packet, onClose, on
             className={`main-feed-post-overlay-shell${postOverlayState.recipeKey === "reader" ? " is-reader-preview" : ""}`}
             onMouseDown={(event) => event.stopPropagation()}
           >
+            {removed ? <>
+              <button type="button" className="main-subtle-close" style={{ justifySelf: 'end', width: 48, height: 48, display: 'grid', placeItems: 'center' }} aria-label="Close post" onClick={closePostOverlay}><X size={17} /></button>
+              <RemovedPost post={packet} />
+            </> : <>
             {postOverlayState.recipeKey === "reader" ? <header className="main-reader-preview-header">
               <strong><VerseName packet={postOverlayState.packet} presentation={previewPresentation} /></strong>
               <button type="button" className="main-subtle-close" aria-label="Close preview" onClick={closePostOverlay}><X size={17} /></button>
@@ -86,7 +91,7 @@ export default function PostOpenView({ state, packet = state.packet, onClose, on
                   {overlayMediaItems.map((item, index) => (
                     <div key={`overlay-media-${postOverlayState?.postKey}-${index}`} className="main-feed-post-overlay-slide">
                       {isVideoMedia(item) ? (
-                        <ProtectedVideo
+                        <PostVideo post={packet}
                           src={item.url}
                           controls
                           autoPlay={index === overlayActiveIndex}
@@ -94,7 +99,7 @@ export default function PostOpenView({ state, packet = state.packet, onClose, on
                           className="main-feed-post-overlay-media"
                         />
                       ) : (
-                        <ProtectedImage
+                        <PostImage post={packet}
                           src={item.url}
                           alt={postOverlayState.text || "Focused post"}
                           className="main-feed-post-overlay-media"
@@ -104,7 +109,7 @@ export default function PostOpenView({ state, packet = state.packet, onClose, on
                   ))}
                 </div>
               ) : postOverlayState.recipeKey !== "reader" ? (
-                <div className="main-media-empty">Media unavailable</div>
+                <PostEmptyMedia post={packet} />
               ) : null}
 
               {overlayMediaCount > 1 ? (
@@ -148,10 +153,10 @@ export default function PostOpenView({ state, packet = state.packet, onClose, on
                   <span><VerseName packet={packet} presentation={previewPresentation} /></span>
                   <h3>{postOverlayState.nativeContent?.title || "Untitled work"}</h3>
                   {[postOverlayState.nativeContent?.medium, postOverlayState.nativeContent?.year, postOverlayState.nativeContent?.series].filter(Boolean).length ? (
-                    <p>{[postOverlayState.nativeContent?.medium, postOverlayState.nativeContent?.year, postOverlayState.nativeContent?.series].filter(Boolean).join(" · ")}</p>
+                    <p>{[postOverlayState.nativeContent?.medium, postOverlayState.nativeContent?.year, postOverlayState.nativeContent?.series].filter(Boolean).join(" Â· ")}</p>
                   ) : null}
                   {postOverlayState.nativeContent?.statement ? <p>{postOverlayState.nativeContent.statement}</p> : null}
-                  {postOverlayState.nativeContent?.credits ? <small>Credits · {postOverlayState.nativeContent.credits}</small> : null}
+                  {postOverlayState.nativeContent?.credits ? <small>Credits Â· {postOverlayState.nativeContent.credits}</small> : null}
                 </div>
                 <button type="button" onClick={() => { enterVerseFromPacket(postOverlayState.packet); closePostOverlay(); }}>
                   Enter Verse <ExternalLink size={14} />
@@ -171,6 +176,7 @@ export default function PostOpenView({ state, packet = state.packet, onClose, on
                 <MentionRichText text={postOverlayState.text || "Shared on Main."} mentionClassName="main-mention-inline-btn" onMentionClick={openMentionProfile} />
               </p>
             )}
+            </>}
           </div>
         </div>
 , document.querySelector('.main-shell-root') || document.body);

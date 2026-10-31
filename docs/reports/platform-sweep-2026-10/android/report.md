@@ -498,3 +498,8 @@ Base55e6369c (#1510); server211f625c (#1511) incorporated once in c19d078c. PS-S
 
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-cs-corrections-verse-report.md
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/verse-local-report/verification.json
+
+
+## Phase 3 r3: CS-6 Main post media and removal consumers
+
+PS-SAFE-API-912 Main post-view subset fixed-unverified (source/fixture); complete client remains in progress. Based on2e0c31c9/#1515; server211f625c already incorporated, not merged again. Current-packet media/body refresh, quiet machine hold fallback, human-held media unavailable, safe removal/L2 guidelines, Saved draft preservation.232 browser assertions at412/1280,42/42Node,13-filelint0errors/1inheritedwarning. No new bound edits;348/349match,14-filecumulative request;BOUND FILES FINAL:no. MAIN UI TOUCHED:approvedCS6 Main feed/renderers/Saved/open post views and removal Close. Phone/social0. Native Verse post consumers and native terminal-failed recovery remain before FINAL binding request, fold, guarded build and client-source. Full report: C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-cs6-post-view.md. Evidence: C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/cs6-post-view/verification.json. Skill:playwright.

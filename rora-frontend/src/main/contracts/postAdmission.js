@@ -11,3 +11,20 @@ export function isAutomaticPostHold(moderation) {
     && moderation.review?.stage === 'automated'
     && moderation.admission?.state === 'checking';
 }
+
+// Packet readers and Verse row readers carry the same server projection under
+// different keys. Never infer a machine hold from an upload URL or local owner ID.
+export function postMediaView(post) {
+  const moderation = post?.moderation || post?._moderation;
+  const removed = moderation?.moderationState === 'removed'
+    || ['removed_notice', 'stripped'].includes(moderation?.viewerVisibility)
+    || moderation?.admission?.state === 'refused';
+  const loadingOnError = !removed && isAutomaticPostHold(moderation);
+  return {
+    removed,
+    loadingOnError,
+    unavailable: !loadingOnError && (removed || moderation?.moderationState === 'quarantined'
+      || moderation?.viewerVisibility === 'under_review_notice'),
+    guidelines: removed && moderation?.removalReasonCode === 'adult_policy_violation',
+  };
+}

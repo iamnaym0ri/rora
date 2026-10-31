@@ -2,11 +2,14 @@ import { RENDERER_COMPONENTS, resolveRenderer } from '../contracts/rendererRegis
 import { getPacketFeedPresentation } from './joinedVerseBundles.js';
 import JoinedVerseMediaTile from './JoinedVerseMediaTile.jsx';
 import { isTileEligible } from './packetMedia.js';
+import { postMediaView } from '../contracts/postAdmission.js';
+import { RemovedPost } from './PostMedia.jsx';
 
 const recipeRenderers = new Set(['ReaderWorkCard', 'ShowcaseWorkCard', 'CollectionAtlasEntryCard', 'DiscoveryLoopSignalCard']);
 
 // One renderer selection for the Joined feed and every placement of that post.
 export default function JoinedFeedPost({ packet, staticPreview = false, ...props }) {
+  if (postMediaView(packet).removed) return <RemovedPost post={packet} />;
   const presentation = getPacketFeedPresentation(packet);
   const id = resolveRenderer(presentation.recipeKey || packet?.verse?.verseKey, packet?.packetType, packet?.renderVariant);
   if (!recipeRenderers.has(id) && isTileEligible(packet)) {

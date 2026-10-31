@@ -1,0 +1,45 @@
+✔ post create/edit and native Showcase: machine (2.0714ms)
+✔ post create/edit and native Showcase: human (0.4466ms)
+✔ post create/edit and native Showcase: legacy (0.2579ms)
+✔ post create/edit and native Showcase: missing stage (0.2983ms)
+✔ post create/edit and native Showcase: conflicting stage (0.2263ms)
+✔ post create/edit and native Showcase: conflicting admission (0.1721ms)
+✔ post create/edit and native Showcase: visible (0.1574ms)
+✔ unknown review remains unknown after a status-first Showcase recovery (0.202ms)
+✔ the real feed appeal selector is quiet only for an explicit machine post hold (202.6163ms)
+✔ post byte fallback only follows the server machine hold; packet and row projections agree (1.8724ms)
+✔ removal takes precedence over stale machine media; only public adult policy adds a link (0.3978ms)
+✖ actual ProtectedImage: post fallback respects known native denial and legacy boolean callers (88.1795ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 858.7519
+
+✖ failing tests:
+
+test at rora-frontend\src\main\contracts\postAdmission.test.mjs:77:1
+✖ actual ProtectedImage: post fallback respects known native denial and legacy boolean callers (88.1795ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - '/media-unavailable.svg'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/contracts/postAdmission.test.mjs:88:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: '/media-unavailable.svg',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -39,7 +39,8 @@ export default function ProtectedImage({
     || (Number(width) > 0 && Number(height) > 0 ? `${Number(width)} / ${Number(height)}` : undefined);
   const resolvedStyle = ratio ? { aspectRatio: ratio, ...(style || {}) } : style;
   const failed = media.state === "error" || media.state === "unsupported" || failedSource === src;
-  const stillLoading = loadingOnError && failed;
+  const stillLoading = loadingOnError && failed
+    && (loadingOnError !== 'not-found' || !media.status || media.status === 404);
   // A profile picture the server cannot serve is the default avatar, not the
   // generic "unavailable" picture.
   const fallbackSrc = failed && isProfilePictureMedia(src, { className }) ? DEFAULT_PFP_URL : UNAVAILABLE_SRC;
