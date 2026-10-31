@@ -117,13 +117,13 @@ Apple rules applied:
 - "Collected" means stored off the device longer than needed to serve the request in real time. So the country and state header (not stored) and live call audio (not stored) are **not collected**.
 - **Tracking: No.** No cross-app tracking, no data brokers, no ads (`NSPrivacyTracking=false`, no tracking domains).
 
-The labels match the shipped `PrivacyInfo.xcprivacy` (14 types; every type **linked to the user**, none used for tracking). Declaring more is allowed; declaring less is not.
+The labels match the shipped `PrivacyInfo.xcprivacy` (**15 types since release 2.1**, iOS `35b27392`, manifest sha256 `2d81a646…`; every type **linked to the user**, none used for tracking). Declaring more is allowed; declaring less is not.
 
 | ASC category / type | Collected | Linked | Purposes (ASC) | Manifest key |
 |---|---|---|---|---|
 | Contact Info / Name | Yes | Yes | App Functionality | `Name` |
 | Contact Info / Email Address | Yes | Yes | App Functionality | `EmailAddress` |
-| Contact Info / Phone Number | **Yes (optional TAKE IT DOWN contact)** | Yes | App Functionality | **not in the manifest** (see the finding below) |
+| Contact Info / Phone Number | **Yes (optional TAKE IT DOWN contact)** | Yes | App Functionality | `PhoneNumber` (**resolved in release 2.1**, iOS `35b27392`, server ios-review PASS #1600) |
 | User Content / Emails or Text Messages | Yes | Yes | App Functionality | `EmailsOrTextMessages` |
 | User Content / Photos or Videos | Yes | Yes | App Functionality | `PhotosorVideos` |
 | User Content / Audio Data | Yes (audio uploads) | Yes | App Functionality | `AudioData` |
@@ -139,9 +139,8 @@ The labels match the shipped `PrivacyInfo.xcprivacy` (14 types; every type **lin
 | Location (Precise, Coarse) | **No** | | | not stored (v2 p3, p19) |
 | Health, Fitness, Financial, Purchases, Sensitive Info, Browsing History, Crash Data, Performance Data, Advertising Data | **No** | | | |
 
-**New finding for the iMac (P3; not blocking release 2):** the TAKE IT DOWN form's optional phone number is reachable in the app (`/takedown-request`, v2 p20), but `PhoneNumber` is not in `PrivacyInfo.xcprivacy`.
-- Either add `NSPrivacyCollectedDataTypePhoneNumber` (linked, no tracking, App Functionality) at the next native touch, or confirm the form is web-only in the app.
-- Declare it in ASC regardless.
+**Resolved in release 2.1 (was a P3 for the iMac):** the TAKE IT DOWN form's optional phone number is reachable in the app (`/takedown-request`, v2 p20). iOS `35b27392` adds `NSPrivacyCollectedDataTypePhoneNumber` (linked, no tracking, App Functionality) to `PrivacyInfo.xcprivacy`; server ios-review PASS #1600; R2.1 carries `rora-frontend/ios` = `35b27392`. It is a native file only: no web byte and no legal binding changed.
+- Declare it in ASC as in the table.
 - The iMac's P3 note (#1442) on naming the store age range in the `OtherDataTypes` comment stands.
 
 **Export compliance:**
@@ -222,7 +221,7 @@ Draft text for both stores. Finalize it after release 2 is verified live and ins
 | Console facts: account type, agreements, tax, the Child Safety contact, the app-signing certificate (G7), closed-test progress (410, 419, 420) | owner (UNKNOWN (owner supplies)) |
 | 703 Sign in with Apple (P0) | owner O-15, then iMac |
 | LEGAL-SLIP-1: the v2 backup text vs the release-2 off-host copy | coordinator/owner (release proposal §2.F) |
-| `PhoneNumber` in the iOS privacy manifest (new P3) | iMac |
+| ~~`PhoneNumber` in the iOS privacy manifest~~ **resolved in release 2.1** (`35b27392`) | done (iMac; in every iPhone build and the App Store archive from R2.1 on) |
 | "Unrestricted web access" answer | owner, from the final build |
 | 16-4: significant-change notices to both stores before a release that changes terms, privacy, age rating or core features | the coordinator's release checklist (the first store version needs none, per the iMac's checklist) |
 | Screenshots from the final installed build (iPhone 6.9-inch set; Play phone set); generated content only | iMac, android |

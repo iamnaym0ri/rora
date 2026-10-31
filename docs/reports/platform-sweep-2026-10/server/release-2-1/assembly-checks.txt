@@ -1,0 +1,60 @@
+PLATFORM-SWEEP release 2.1 assembly checks (server-assemble, exec server-mvx1e4de-kxb59, 31 Oct 2026)
+
+INPUTS
+- live R 85b10e22ccc7936024b58d116487b95e304f324a (release-verified #1591; API 8e384f6c-50c9-4910-8d6d-733d62256560, worker 853c5a44-1dda-4418-b5a8-91d145f9b3ac, web dpl_BbpJ62dpwnFtaestwzM3c5QRCToQ)
+- server-source bea6b2a7ae93dd6a493eae3ced2c55c7e90e9f21 (server/platform-sweep-r): iMac CHANGES-REQUIRED #1601 on 37f15ac0 (F1, F2, 062, forward 21 accepted) + REVIEW-PASS #1606 (PS-SEC-DB-721 correction)
+- ios-source 35b27392b4df3f7147fbccf2111988492968991c: server ios-review PASS #1600 (PrivacyInfo.xcprivacy +PhoneNumber)
+- client: unchanged (cfb9e32d as carried in R)
+
+ASSEMBLY (server/platform-sweep-r)
+- bea6b2a7 is already a descendant of R (85b10e22 -> 9cf3b145 -> 95e50ded -> 37f15ac0 -> bea6b2a7)
+- product commit 4c77aa5445b0b23d801b957e98c7f14d58844d53 = bea6b2a7 + rora-frontend/ios/App/App/PrivacyInfo.xcprivacy from 35b27392 by path (git checkout 35b27392 -- <file>)
+- git diff --name-only bea6b2a7 4c77aa54 = rora-frontend/ios/App/App/PrivacyInfo.xcprivacy only
+- R2.1 = 4c77aa54 + one docs-only commit (this file, release-proposal-2-1.md, store-forms.md, pgproofs.txt)
+
+TREES (4c77aa54 vs live R 85b10e22)
+- backend-logic 01ed6871 (R ad7a3f41): 8 files, all from bea6b2a7 (admissionStage.js, health.js, scanPartStore.js, migration 21 + rollback, 3 tests)
+- shared e2031476 (R e3e74a4f): 1 file (legal/release.json: rora_embed_worker.py binding -> 8fe285f5)
+- embed-worker f259b081 (R ceeb983f): 2 files (rora_embed_worker.py F1, proofs/scan_parts_contract.py)
+- .github 4cba5746 (R c2843634): 1 file (backend-suites.yml: migration 21 proof in Security Node Suites)
+- rora-frontend b5abd635 (R 3bc5ff12): 1 file, ios/App/App/PrivacyInfo.xcprivacy; rora-frontend except ios identical to R
+- rora-frontend/ios 50736967 (= 35b27392:rora-frontend/ios; R 0342c257 = 2f5ea072)
+- unchanged vs R: rora-admin-portal 587bf0b6, backend-logic/priv-portal-dist 91e52c02, infra c373a48f, scripts da2e5c60, rora-landing b7f56922, rora-waitlist fa1f440d, rora-frontend/android 67e061c2
+- backend-logic/package.json and package-lock.json unchanged (lock c71cf5a5); embed-worker requirements unchanged
+- vercel.json git.deploymentEnabled=false on rora-frontend, rora-landing, rora-waitlist
+
+FILE HASHES (sha256)
+- PLATFORM_SWEEP_2026-10-31_21_oauth_identities_apple_column.sql fa181832d9637a8f622456e4959480340edfbdd0553a6b28e7b4c8f9a6f414ee
+- PLATFORM_SWEEP_2026-10-31_21_oauth_identities_apple_column.rollback.sql 9df8429ac84dafc2e70a54d8cab35b3f7bf61c0b5943afeca6bd48adc803fc34
+- TRACK_B_2026-09-22_apple_revocation_token.sql 9671efd9ea625b264d760b21603938e3738901945c02269b24f3cb8905f56100 (superseded by 21; never run alone)
+- tests/migration21OauthIdentities.pgproof.mjs 225fddb8e1270b17b743b35507e7e8f4669c3b0cff0508a41ae9af77d828d734
+- evidence/release-2-1/oauth-identities-usage.mjs ed3acd943ab613e384950fdf7877c55b32d7cd6844523d47a43d36437094b47a
+- embed-worker/rora_embed_worker.py 8fe285f57e68f9cfe20a059722bfc009f19a4bf732894224ed9cc60977d07ed9
+- rora-frontend/ios/App/App/PrivacyInfo.xcprivacy 2d81a646a2ad25324215c00129c823d8cf726f6c4e0c7fe5e0bc349c9673d0ee
+- infra/release/rel.mjs 83ab9619739f1b2fda407d0d4a08cce08b6b7f0606b8b5861fedd7393bbb51be (unchanged); ciGate.mjs 547d0ad2
+
+LEGAL
+- assertLegalArtifactIntegrity({verifySources:true}) -> {"bound":349,"activationAllowed":false}
+- checkLegalRelease: the 4 inherited issues (release_prerequisites_unresolved, terms_selection_mismatch, privacy_selection_mismatch, release_evidence_incomplete)
+- PrivacyInfo.xcprivacy is not bound; no binding refreshed in this assembly
+
+CLIENT BUILD CHECK (check_go client-build-check: go; git archive of 4c77aa54 in /tmp; nothing committed)
+- npm ci: 287 packages, lock 2105a67b, exit 0
+- prebuild: operations isolation 17 files clean; operations contract 18/18; freeze 9813/9813
+- vite build: 2979 modules, exit 0
+- private-data-plane: 94 text assets, 9419171 bytes, 0 forbidden findings (same bytes as R)
+- 24 html files in dist; public-legal/privacy.html carries both interim titles; 0 source maps; 0 "Request is outdated" messages
+
+BACKEND
+- whole vitest (placeholder env, as CI): 3704/3704 tests, 257 files, 0 failed
+- node --test infra/release/ciGate.test.mjs: 11/11
+- the 10 CI Security Node Suites proofs on disposable postgres:17: see pgproofs.txt (all exit 0: 28, 20, 11, 16, 10, 19, 19, 30, 11, 16)
+- python3 -I embed-worker/proofs/scan_parts_contract.py: 24/24 OK
+
+SECRET SCAN
+- scripts/security/scan-secrets.mjs --path on the 23 files changed since R (parking excluded): passed, 0 findings
+- tracked/history scans: GitHub CI on R2.1 (rel.mjs ci at P0)
+
+GITHUB CI
+- not readable from rora-Server in relay turns (no token); node infra/release/rel.mjs ci R2.1 at P0 is the gate
+- the iMac read bea6b2a7: Baseline 41252610307, Security Node Suites 124689075370, Legal 124689074988, tracked-source scan 124689075073 success; Backend Vitest and History Secret Scan were still running at its read (#1606)

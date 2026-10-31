@@ -1,0 +1,10 @@
+backend-logic/tests/childSafetyL1Evidence.pgproof.mjs exit=0 pass=28 fail=0 :: childSafetyL1Evidence.pgproof: 28 checks passed
+backend-logic/tests/heldTexts.pgproof.mjs exit=0 pass=20 fail=0 :: 20 passed, 0 failed
+backend-logic/tests/accountDeletionReview.pgproof.mjs exit=0 pass=11 fail=0 :: 11 passed, 0 failed
+backend-logic/tests/takedownRequests.pgproof.mjs exit=0 pass=16 fail=0 :: 16 passed, 0 failed
+backend-logic/tests/leastPrivilegeGrants.pgproof.mjs exit=0 pass=10 fail=0 :: 10 passed, 0 failed
+backend-logic/tests/auditReaderRole.pgproof.mjs exit=0 pass=19 fail=0 :: 19/19 checks passed
+backend-logic/tests/parentLinks.pgproof.mjs exit=0 pass=19 fail=0 :: 19 passed, 0 failed
+backend-logic/tests/parentControls.pgproof.mjs exit=0 pass=30 fail=0 :: 30 passed, 0 failed
+backend-logic/tests/ageSignalSequences.pgproof.mjs exit=0 pass=11 fail=0 :: 11 passed, 0 failed
+backend-logic/tests/migration21OauthIdentities.pgproof.mjs exit=0 pass=16 fail=0 :: migration21OauthIdentities.pgproof: all checks passed
