@@ -416,3 +416,8 @@ PS-SAFE-API-906 phone create/edit subset fixed-unverified on source/fixtures; ca
 ## Revision 3: Settings719 shared-client companion
 
 PS-UX-IOS-719 shared subset is fixed-unverified on source/fixtures; canonical iMac finding remains open for physical parity and independent review. PS-3.17 stays in progress. Lifecycle/handover dialogs use the committed phone overlay host and existing viewport/reveal hooks, keeping focused fields within the visible scrollport and the overlay above the page header.95 browser assertions,23 Node checks and5-file lint pass. No account handler/copy change or phone action. MAIN UI TOUCHED:approved704/407 Settings dialog viewport/focus/stacking. Ledger delta0; skillsplaywright. New SettingsDangerZone binding joins the cumulative request (9files,346/349match); final CS-source refresh only per243. CS-1 remaining consumers and later CS client work are unchanged. See r3-settings719.md and evidence/settings719/verification.json.
+
+
+## Phase3 r3 CS-1 desktop Aesthetic consumer
+
+Containing commit, base4330fa5310c36da3d428e9f7ea30d1b8171d0ba7: desktop create/edit typed-refusal recovery subset proposed fixed-unverified; canonical906 remains open.164 actual-component browser assertions/33Node/3filelint passed. No Main UI/phone/social/build/deploy action. Nine cumulative required binding hashes unchanged;346/349match, server refresh only at finalCSsource per243. Details: r3-cs1-desktop.md; evidence/cs1-desktop/verification.json.
