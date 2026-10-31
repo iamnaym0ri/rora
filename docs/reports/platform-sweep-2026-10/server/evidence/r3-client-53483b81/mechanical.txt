@@ -1,0 +1,63 @@
+Server client-contract review of android 53483b81cc657786cc558970771d4d385f39ead1 (delta from cc2bb412aac9d47ced8d639497f15286aff5d0a2)
+Task server-review-client, exec server-mvwqgf9n-0ua7x, PLATFORM-SWEEP r3, 2026-10-31.
+Method: git archive of each commit into /tmp/rv-<sha>, node_modules symlinked from the server worktree
+(eslint 10.8.0, eslint-plugin-react-hooks 7.1.1, globals 16.1.0 = the 53483b81 lock), Node v24.14.1.
+CI placeholder env where the job uses one (SUPABASE_URL=https://example.supabase.co, SUPABASE_SERVICE_ROLE_KEY=ci-test-service-role-key);
+whole vitest with SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=fixture-key.
+
+ANCESTRY AND TREES
+- cc2bb412 is an ancestor of 53483b81; one commit (53483b81c fix(client): restore release CI lint and audience exit contracts).
+- 15 files changed: 12 product/test/config under rora-frontend, 3 android docs.
+- backend-logic, shared, infra, rora-admin-portal, .github: identical to server 7bff04a5.
+- rora-frontend/package.json, rora-frontend/package-lock.json, backend-logic/package-lock.json: unchanged vs cc2bb412.
+- Native android/ios: unchanged.
+- Android artifacts: release2-ci-fix.md f6e1f8710da2…, verification.json 9cdd3b79d4e5…, context.md 450f07ee2d2e… (match #1558).
+
+LEGAL
+- shared/legal/release.json sourceBindings: 349/349 sha256 match at 53483b81; none of the 15 changed files is bound.
+- activationAllowed=false (release.json line 11).
+- scripts/checkLegalRelease.mjs: ready=false with the 4 inherited issues (release_prerequisites_unresolved, terms_selection_mismatch, privacy_selection_mismatch, release_evidence_incomplete).
+
+CI JOB COMMANDS REPRODUCED LOCALLY (rora-baseline.yml, unchanged)
+- Frontend lint: cc2bb412 18 errors / 114 warnings; 53483b81 0 errors / 115 warnings.
+  Per-rule diff (lint-cc2bb412.txt vs lint-53483b81.txt): all 18 errors gone (no-unused-vars x9, rules-of-hooks x4, no-undef x5);
+  one new WARNING react-refresh/only-export-components in commandPanelAudienceSections.jsx (the file now exports the hook; dev Fast Refresh only).
+  No eslint-disable, ts-ignore, .skip or todo added; eslint.config.js only scopes globals.node to vite.config.js (no rule changed).
+- Frontend build: NOT run here. check_go client-build-check = DENIED ("not in task server-review-client.allowed_side_effects []").
+  Its prebuild tests were run directly: test:command-panel-phase2 = operations isolation pass, operations contract 18/18, freeze 9813/9813.
+- Admin Control Plane: test:privilege:phase1 144/144 (9 files); phase2 33/33 + 63/63; phase3 4/4 + 20; phase4 15/15 + 30/30; test:privilege 29/29;
+  test:command-panel-phase6: cc2bb412 38 passed 1 FAILED ("[tier] recipe opt-out cannot suppress the audience shell or Exit");
+  53483b81 39/39, verseAuthorityParity 7/7 (61440 paired assertions over 1280 actors), verseAuthorityContract 51/51.
+  Admin portal build: not run (no relay task here allows it; portal source equals 7bff04a5).
+- Backend syntax gate: check:syntax exit 0. Protected data: 80/80 (11 files).
+- GitHub runs 41229057982 / 41229057993 on 53483b81: android-reported. rora-Server has no GitHub token in relay turns, so the server cannot read them independently.
+  The new combined R gets its own push runs; rel.mjs checks them at the grant.
+
+BEHAVIOUR EQUIVALENCE
+- useVerseLeave hook body moved from commands/pages/useVerseLeave.js into blocks/features/commandPanelAudienceSections.jsx.
+  Textual diff of the two bodies: only the endpoint quote style ('…' -> "…") and "export default function" -> "export function".
+  The formatDate and firstText helpers in the audience file are the same as the removed copies (quote style only). The call site (audience component) is unchanged.
+  useVerseLeave.js is now a re-export. The only importer is CommandMemberSettingsPage.jsx, which now imports from the audience file.
+- verseContext.js: the hooks are read unconditionally before the mode guards. useVerseSupportAttachment uses the same pure selectors on the context it already read.
+  The new src/verseContext.test.mjs passes 5/5 on 53483b81 AND 5/5 against the base cc2bb412 verseContext.js (an equivalence control).
+- The removed unused bindings (sheetOpen, mayRenderContent/CONTENT_BEARING, ExploreStyles state/onRetry, ReaderView onFeature, catch _e, fixture revision/status) had no reads.
+
+SOURCE CONTRACTS OUTSIDE CI THAT READ THE TOUCHED FILES (base vs reviewed)
+- collectionAtlasFrontendSourceContract: identical (66 passed, 2 FAILED, inherited)
+- verseSettingsDeclaration.contract 15/15 both; commandPanelExecution.contract 150/150 both; mediaMechanicalMigration.contract 11 both
+- verseTaskCelebrationContract 8/10 both (inherited); collectionAtlasCommandsContract 58/58 both; readerCatalogCompilerContract 66/67 both (inherited)
+- collectionAtlasCatalogCompilerContract 98/98 both; readerParticipationContract 11/14 both (inherited)
+- pipelineReconstructionPhase4.contract: cc2bb412 63 checks passed; 53483b81 FAILS at :214 "only SUCCESS and STALE_REFRESH may carry content"
+  (it pins const CONTENT_BEARING in exploreBlock.jsx, which the lint fix deleted). REGRESSION -> R3C-5.
+- rora-frontend tests/contracts (node --test): verseCommandPanel.candidate 2/2 both; cp09-journeys 10/10 both;
+  verseCommandPanel.cp05-recovery: cc2bb412 23/23; 53483b81 22/23. Test 17 "Leave uncertainty resends original body; already-left settles
+  without replacing it" fails with "commands/pages/useVerseLeave.js: unique executable leave 0 !== 1": the executable leave moved out of that path. REGRESSION -> R3C-6.
+- Whole backend vitest on 53483b81: 807 files, 3696/3696, 0 failed.
+
+SCRATCH PROOFS OF THE REQUESTED CORRECTIONS (temp copy only, restored after; nothing committed to android's territory)
+- R3C-6: an adapted cp05-recovery copy with ONE changed line, sourceFunction('blocks/features/commandPanelAudienceSections.jsx', 'leave', …): 23/23 pass
+  (it executes the real moved callback: same-body resend, VERSE_ALREADY_LEFT settles without a replacement receipt).
+- R3C-5: CONTENT_BEARING + mayRenderContent restored above deriveSectionState and used in ExploreTrending's items branch
+  ("mayRenderContent(state) && items?.length"): pipelineReconstructionPhase4 63 checks passed; eslint on exploreBlock.jsx 0 errors.
+  Equivalent behaviour: that branch is reached only after ERROR, SUCCESS_EMPTY and loading are excluded, so state there is SUCCESS,
+  or LOADING when items is not an array, where items?.length is already falsy.

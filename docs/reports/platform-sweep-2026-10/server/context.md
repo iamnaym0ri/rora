@@ -5,7 +5,26 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task (this handoff):** `server-assemble` (exec `server-mvwaaomz-91j5i`): **RELEASE 2 (Round 3, final) ASSEMBLED.** R = **`68c9945a2bbb320c07738c5d83d2b2013d4376b8`** on `server/platform-sweep-r` (pushed, remote-verified).
+- **Current task (this handoff):** `server-review-client` (exec `server-mvwqgf9n-0ua7x`) on android's release-2 CI-fix client-source **`53483b81`** (#1558), a delta from `cc2bb412` (my PASS #1547). Verdict: **CHANGES-REQUIRED** `client-contract`. Report: `client-review-53483b81.md`; evidence: `evidence/r3-client-53483b81/`.
+  - **Two narrow regressions.** Both pass on `cc2bb412`, fail on `53483b81`, and run outside GitHub CI:
+    - **R3C-5:** `backend-logic/tests/pipelineReconstructionPhase4.contract.mjs:214` pins `const CONTENT_BEARING` in `exploreBlock.jsx`, which the lint fix deleted. Fix: restore `CONTENT_BEARING` and `mayRenderContent`, used live in ExploreTrending's items branch (`mayRenderContent(state) && items?.length`). Scratch proof: 63/63, eslint 0 errors.
+    - **R3C-6:** `rora-frontend/tests/contracts/verseCommandPanel.cp05-recovery.test.mjs` test 17 still points `sourceFunction` at `commands/pages/useVerseLeave.js`, which is now a re-export. Fix: repoint it to `blocks/features/commandPanelAudienceSections.jsx`. Scratch proof: 23/23.
+  - **Passes and carries:**
+    - lint 18 errors → 0 (one new P3 Fast Refresh warning);
+    - Phase 6 39/39, parity 7/7, authority 51/51;
+    - privilege phases 1–4 and `test:privilege`; freeze 9813/9813; ops 18/18; syntax; protected-data 80/80;
+    - whole vitest 3696/3696;
+    - the moved hook is byte-equivalent; verseContext 5/5 on both the base and new code;
+    - 349/349 bindings, `activationAllowed=false`;
+    - server trees equal to `7bff04a5`; locks unchanged.
+  - **Not run:** `check_go client-build-check` was DENIED in this task. GitHub CI on `53483b81` is android-reported only (no token on rora-Server in relay turns).
+  - **Next:**
+    - android fixes R3C-5 and R3C-6 as ONE delta from `53483b81`;
+    - my next review covers only that delta;
+    - then the coordinator re-assembles the NEW R from server `7bff04a5` (iMac #1557 carry), that client, and iOS `2f5ea072`.
+  - **Old R `68c9945a`** stays unrepaired. It is never deployed.
+- **Previous task:** `server-fix-release` (exec `server-mvwpofjy-xc9kk`), #1554: republished server-source `7bff04a5` unchanged ("no server change"; #1551 assigned nothing to the server).
+- **Previous task:** `server-assemble` (exec `server-mvwaaomz-91j5i`): **RELEASE 2 (Round 3, final) ASSEMBLED.** R = **`68c9945a2bbb320c07738c5d83d2b2013d4376b8`** on `server/platform-sweep-r` (pushed, remote-verified). CI on this R was RED (#1551, client-only), so a NEW R is needed.
   - **R** = the product commit `b91c9bc0` plus a docs-only proposal commit. R is the deploy SHA because Actions runs on the push head only.
   - **Inputs:** server `7bff04a5` (#1539), client `cc2bb412` (#1547 contract, #1548 parity), iOS `2f5ea072` (#1442), and the legal v2 files by path from `server/legal-v2-notice-web` `4731119a`. Base: release 1's `ddc9724c`.
   - **First-parent commits:**
