@@ -5,7 +5,19 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task (this handoff):** `server-verify-deploy` (exec `server-mvwx5fyt-m2337`): **RELEASE 2 DEPLOY-VERIFIED** (read-only), bound to R `85b10e22`. Report: `release-2-deploy-verification.md`; evidence: `evidence/release-2-verify/`.
+- **Current task (this handoff):** `server-verify-release` (exec `server-mvwymhf0-l2txu`): **RELEASE 2 RELEASE-VERIFIED**, bound to R `85b10e22`. Report: `release-receipt-2.md`; evidence: `evidence/release-2-final/`.
+  - **Install receipts** (android #1589, APK `8d3d03f7`; iPhone #1588, ZIP `1c7189f4`) bind to R; accounts 30 and 28 are preserved.
+  - **Live state:**
+    - API **`8e384f6c`** = the redeploy of R from the owner's `APPLE_*` variables (O-15);
+    - 18/18 workers; 0 ERROR/WARN;
+    - knownContent `holding`/`not_checked` until the first upload after a restart: **new P3 PS-MON-API-062**.
+  - **Reconciled by windowed counts** (audit role): the phone uploads left no orphaned staging, parts or held rows. The smoke residue is harmless and expires 1 Nov.
+  - **Queues:** held 0, takedown 0; the 2 child-safety cases are closed (September, pre-sweep); 1 open report from 6 Oct (O-14).
+  - **O-15:** configuration done; missing `storage_migration` (`oauth_identities.provider_refresh_token_enc` absent; `TRACK_B_2026-09-22_apple_revocation_token.sql` `9671efd9` to apply in 2.1).
+  - **Register (`findings.json`):** 002, 004, 015, 016, 017, 021, 022, 023, 025, 030, 035, 037, 045, 047, 048, 055 and 057 → verified; 042 → fixed-unverified; +062. Totals: 26 verified, 22 open, 12 fixed-unverified, 1 deferred, 1 accepted-risk.
+  - **Next:** the coordinator starts **release 2.1**: F1 + F2, 062 optional, the Apple column migration, the off-site backup plus the website-only backup wording. F3 is owner ops.
+  - **Owner follow-ups:** the root review for requests 3 and 4, then O-16; the 036 restore proof; O-14.
+- **Previous task:** `server-verify-deploy` (exec `server-mvwx5fyt-m2337`): **RELEASE 2 DEPLOY-VERIFIED** (read-only), bound to R `85b10e22`. Report: `release-2-deploy-verification.md`; evidence: `evidence/release-2-verify/`.
   - **Receipt:** `9cf3b145` on `server/platform-sweep-r` (`evidence/release-2-application.md`).
   - **Live state:**
     - `/health` ok on R, 18/18 workers, knownContent ready;

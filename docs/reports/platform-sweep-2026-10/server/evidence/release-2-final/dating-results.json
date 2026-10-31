@@ -1,0 +1,228 @@
+{
+  "startedAt": "2026-10-31T22:20:25.802Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "reportCols": {
+      "label": "cols",
+      "ok": true,
+      "rows": [
+        {
+          "c": "{created_at,resolved_at}"
+        }
+      ],
+      "rowCount": 1
+    },
+    "reports_open_since_2026-09-01": {
+      "label": "ro2026-09-01",
+      "ok": true,
+      "rows": [
+        {
+          "value": "open",
+          "row_count": "1"
+        },
+        {
+          "value": "resolved_no_action",
+          "row_count": "2"
+        }
+      ],
+      "rowCount": 2
+    },
+    "cases_opened_since_2026-09-01": {
+      "label": "co2026-09-01",
+      "ok": true,
+      "rows": [
+        {
+          "n": "2"
+        }
+      ],
+      "rowCount": 1
+    },
+    "cases_resolved_since_2026-09-01": {
+      "label": "cr2026-09-01",
+      "ok": true,
+      "rows": [
+        {
+          "n": "2"
+        }
+      ],
+      "rowCount": 1
+    },
+    "reports_open_since_2026-10-01": {
+      "label": "ro2026-10-01",
+      "ok": true,
+      "rows": [
+        {
+          "value": "open",
+          "row_count": "1"
+        },
+        {
+          "value": "resolved_no_action",
+          "row_count": "2"
+        }
+      ],
+      "rowCount": 2
+    },
+    "cases_opened_since_2026-10-01": {
+      "label": "co2026-10-01",
+      "ok": true,
+      "rows": [
+        {
+          "n": "0"
+        }
+      ],
+      "rowCount": 1
+    },
+    "cases_resolved_since_2026-10-01": {
+      "label": "cr2026-10-01",
+      "ok": true,
+      "rows": [
+        {
+          "n": "0"
+        }
+      ],
+      "rowCount": 1
+    },
+    "reports_open_since_2026-10-06": {
+      "label": "ro2026-10-06",
+      "ok": true,
+      "rows": [
+        {
+          "value": "open",
+          "row_count": "1"
+        },
+        {
+          "value": "resolved_no_action",
+          "row_count": "2"
+        }
+      ],
+      "rowCount": 2
+    },
+    "cases_opened_since_2026-10-06": {
+      "label": "co2026-10-06",
+      "ok": true,
+      "rows": [
+        {
+          "n": "0"
+        }
+      ],
+      "rowCount": 1
+    },
+    "cases_resolved_since_2026-10-06": {
+      "label": "cr2026-10-06",
+      "ok": true,
+      "rows": [
+        {
+          "n": "0"
+        }
+      ],
+      "rowCount": 1
+    },
+    "reports_open_since_2026-10-07": {
+      "label": "ro2026-10-07",
+      "ok": true,
+      "rows": [
+        {
+          "value": "resolved_no_action",
+          "row_count": "2"
+        }
+      ],
+      "rowCount": 1
+    },
+    "cases_opened_since_2026-10-07": {
+      "label": "co2026-10-07",
+      "ok": true,
+      "rows": [
+        {
+          "n": "0"
+        }
+      ],
+      "rowCount": 1
+    },
+    "cases_resolved_since_2026-10-07": {
+      "label": "cr2026-10-07",
+      "ok": true,
+      "rows": [
+        {
+          "n": "0"
+        }
+      ],
+      "rowCount": 1
+    },
+    "reports_open_since_2026-10-28": {
+      "label": "ro2026-10-28",
+      "ok": true,
+      "rows": [
+        {
+          "value": "resolved_no_action",
+          "row_count": "2"
+        }
+      ],
+      "rowCount": 1
+    },
+    "cases_opened_since_2026-10-28": {
+      "label": "co2026-10-28",
+      "ok": true,
+      "rows": [
+        {
+          "n": "0"
+        }
+      ],
+      "rowCount": 1
+    },
+    "cases_resolved_since_2026-10-28": {
+      "label": "cr2026-10-28",
+      "ok": true,
+      "rows": [
+        {
+          "n": "0"
+        }
+      ],
+      "rowCount": 1
+    },
+    "reports_open_since_2026-10-31": {
+      "label": "ro2026-10-31",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "cases_opened_since_2026-10-31": {
+      "label": "co2026-10-31",
+      "ok": true,
+      "rows": [
+        {
+          "n": "0"
+        }
+      ],
+      "rowCount": 1
+    },
+    "cases_resolved_since_2026-10-31": {
+      "label": "cr2026-10-31",
+      "ok": true,
+      "rows": [
+        {
+          "n": "0"
+        }
+      ],
+      "rowCount": 1
+    },
+    "reasonCounts": {
+      "label": "reasons",
+      "ok": true,
+      "rows": [
+        {
+          "value": "spam",
+          "row_count": "3"
+        }
+      ],
+      "rowCount": 1
+    },
+    "caseSubjects": {
+      "label": "cs.subject",
+      "ok": false,
+      "code": "42501",
+      "message": "sweep_audit: the column is not an enum, a boolean or a listed status column"
+    }
+  }
+}

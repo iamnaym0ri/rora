@@ -1,0 +1,77 @@
+{
+  "startedAt": "2026-10-31T22:23:50.137Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "writeGrants": {
+      "label": "write",
+      "ok": true,
+      "rows": [
+        {
+          "grantee": "anon",
+          "priv": "DELETE",
+          "n": 12
+        },
+        {
+          "grantee": "anon",
+          "priv": "INSERT",
+          "n": 13
+        },
+        {
+          "grantee": "anon",
+          "priv": "UPDATE",
+          "n": 12
+        },
+        {
+          "grantee": "authenticated",
+          "priv": "DELETE",
+          "n": 36
+        },
+        {
+          "grantee": "authenticated",
+          "priv": "INSERT",
+          "n": 49
+        },
+        {
+          "grantee": "authenticated",
+          "priv": "UPDATE",
+          "n": 40
+        }
+      ],
+      "rowCount": 6
+    },
+    "helperAnonExecute": {
+      "label": "helpers",
+      "ok": true,
+      "rows": [
+        {
+          "fn": "has_active_subaccount_for_versetype(bigint,text)",
+          "anon_exec": false,
+          "sr_exec": true
+        },
+        {
+          "fn": "is_active_chat_room_member(bigint,bigint)",
+          "anon_exec": false,
+          "sr_exec": true
+        },
+        {
+          "fn": "owns_verse_of_chat_room(bigint,bigint)",
+          "anon_exec": false,
+          "sr_exec": true
+        },
+        {
+          "fn": "shares_active_user_created_verse(bigint,bigint,text)",
+          "anon_exec": false,
+          "sr_exec": true
+        },
+        {
+          "fn": "is_active_verse_member(bigint,bigint)",
+          "anon_exec": false,
+          "sr_exec": true
+        }
+      ],
+      "rowCount": 5
+    }
+  }
+}
