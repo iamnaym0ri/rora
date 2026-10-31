@@ -2,6 +2,47 @@
 
 ## 1. RESUME HERE
 
+**Current turn: Phase 3 r3, imac-review-server `imac-mvwruufy-pw61a`.
+REVIEW-PASS on server `8736a8b3fb4503856fb1c97f65daf38ebf98f821` (#1572).**
+Delta from `7bff04a5208d3b596a9767588555051c91cccf03` (#1539/#1557).
+Causation `3691256f-50df-430d-b4a8-291dc36ba400`. Documentation base/last
+handoff: `acc7302cabb91b7094443e4de7b0c049aba5a353`, client-parity CR #1567.
+Read `server-review-8736a8b3.md` and its evidence/verification.json first.
+This turn commits/pushes before its one verdict; on retry check this execution's
+board result and publish only an owed verdict, never repeat completed work.
+
+**Completed (C):** exactly 3 intent bodyHash +126 inventory handlerBodyHash and
+one verseNav legal binding, independently recomputed from Android
+`8c76f5018be2b935750ba35dbb26b5f044f20f41`. Request SHA493b68184f494000d806d159b0e0b0118066b4720e7fb0372df13b091d996468.
+Every other committed field unchanged; generator differs only in intentionally
+preserved positional values. Other3 freeze files byte-identical. Original
+freeze contract9813/9813. Binding373856b7ebbe8509d89cca250089cf8df19343acbd7b3ea056621019aaf160d0
+matches exact verseNav; activationfalse; guardsfalse. Only3product paths and
+14server docs/evidence paths changed. No native/shared/backend implementation.
+Prior#1539/#1557 facets carry. No build/install/phone/live action; skills:none.
+MAIN UI TOUCHED:none. Five inheriteduntracked entries retained.
+
+**NEXT:** Android incorporates8736a8b3 once, ordinary guarded build on exact lock,
+required suites/CI, then ONE cumulative client-source. Server reviews only actual
+720 client delta; iMac physically reviews corrected opt-out launcher, audience/Exit
+and touchedBack. R3C-5/R3C-6 passed server#1569 on6b725e84; carry those facets.
+**PS-UX-IOS-720 remains P1/open**, prior CR#1563 carried by#1567; server fold alone
+does not close it. PS-3.11 in_progress. OldR68c9945a remains unrepaired; newcombinedR
+needs its gates/owner grant. No new owner prerequisite or new finding. Native
+`2f5ea072a27f21cf2c1786af13b683bcd01112d2` remains reviewed#1442. BOUND FILES FINAL
+at Android8c: yes; pending incorporation changes only the records reviewed here.
+
+**Phone/preservation unchanged:** installed53483b81 + native2f5ea072;
+31Oct18:40:43Z account28/me200, 1draft/3failed/717mutation exact, working=durable
+SHA241c05b48461d8a186eb8ec477ea528a647cdaa22f441384960384dad3360e9f,
+pushstate preserved, /main/feed BODY/no dialogs, WDA/forwards stopped. No fresh
+phone observation. Do not reuse retired#1548 live-origin iframe fixture harness.
+717 cleanup waits for reviewed route live;703/O16 provider/revocation proof,
+CS4/NCMEC, deferredCS6 and final store/release gates still separate. No seal or
+owneracceptance. The following sections are historical; this top owns next steps.
+
+### Previous parity carry — completed #1567
+
 **Current turn: Phase3 r3, imac-parity-client `imac-mvwr5bpv-xea5v`. CHANGES-REQUIRED
 carry on client `6b725e84c5d31cb3cd5bdcda0a0b541f72f93339` (#1564), delta from53483b81.**
 Prior verdict#1563 at docs816676d98 is unchanged: PS-UX-IOS-720 remains P1/open.

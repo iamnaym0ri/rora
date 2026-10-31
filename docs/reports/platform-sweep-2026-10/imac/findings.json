@@ -409,7 +409,8 @@
       "C rora-frontend/src/verseNav.jsx:3598 @53483b81 unconditionally rejects OPEN_COMMAND_PANEL before the operator-only renderer guard at commandPanelBlock.jsx:965. verseNav unchanged from cc2bb412; inherited gap found on this explicitly requested surface.",
       "P2 ordinary positive control after probe removal/reload: member menu and structural Exit work, Settings edge Back returns index, membership remains. ordinary-menu.json, ordinary-settings-edge.json, ordinary-exit.json.",
       "I phase6 static contract39/39 passes without exercising this upstream runtime gate; selector5/5 and authority parity pass. client-parity-53483b81.md.",
-      "C source-identity carry to6b725e84c5d31cb3cd5bdcda0a0b541f72f93339: all six affected navigation files byte-identical to53483b81; #1563 finding and physical evidence unchanged. client-parity-6b725e84-carry.md; no new build/install/phone action."
+      "C source-identity carry to6b725e84c5d31cb3cd5bdcda0a0b541f72f93339: all six affected navigation files byte-identical to53483b81; #1563 finding and physical evidence unchanged. client-parity-6b725e84-carry.md; no new build/install/phone action.",
+      "C server8736a8b3 baseline/binding fold independently reviewed against7bff04a5:3intent/126inventory hashes recomputed from Android8c76f501, exact verseNav binding; freeze9813/9813. server-review-8736a8b3.md. Client behavior/physical parity remains open; no new phone claim."
     ],
     "status": "open",
     "supersedes": [],

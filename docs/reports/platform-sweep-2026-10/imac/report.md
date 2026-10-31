@@ -1,5 +1,12 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest server review: REVIEW-PASS on8736a8b3 (#1572).**
+[server-review-8736a8b3.md](server-review-8736a8b3.md) independently verifies the
+720 baseline/binding fold from accepted7bff04a5:3intent hashes,126inventory hashes,
+exact verseNav binding; other fields unchanged, activationfalse. Recomputed from
+Android8c76f501; original freeze9813/9813. Prior server facets carry.720 remains
+open pending corrected client-source and physical parity; no phone/build/install.
+
 **Latest parity carry: CHANGES-REQUIRED on6b725e84 (#1564).**
 [client-parity-6b725e84-carry.md](client-parity-6b725e84-carry.md) carries720
 from#1563 unchanged. The six affected navigation files are byte-identical;
