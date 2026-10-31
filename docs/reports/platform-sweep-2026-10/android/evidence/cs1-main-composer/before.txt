@@ -1,0 +1,52 @@
+✖ exact first-upload refusals retain safe durable copy and cannot replay after restart (5.5087ms)
+✖ later typed refusal cannot retire an earlier uncertain send without server definite receipt (1.5442ms)
+✔ lookalike status, proxy reason, and receipt reads do not acquire a file-refusal marker (1.0678ms)
+✔ late refusal after account retirement never changes another account journal (5.5464ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 2
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106.7485
+
+✖ failing tests:
+
+test at rora-frontend\src\platform\cs1ReliableRefusal.test.mjs:18:1
+✖ exact first-upload refusals retain safe durable copy and cannot replay after restart (5.5087ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 'file_too_large_to_check'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/platform/cs1ReliableRefusal.test.mjs:23:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'file_too_large_to_check',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\src\platform\cs1ReliableRefusal.test.mjs:33:1
+✖ later typed refusal cannot retire an earlier uncertain send without server definite receipt (1.5442ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 'file_too_large_to_check'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/platform/cs1ReliableRefusal.test.mjs:43:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'file_too_large_to_check',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,4 +1,5 @@
 import { useReliableAction } from '../../../platform/useReliableAction.js';
+import { unusableFileError, unusableFileMessage } from '../../../platform/mediaRefusal.js';
 import { useCallback, useState } from "react";
 
 function safeString(value) {
@@ -71,7 +72,7 @@ export default function useContentCreate() {
       setProgress((prev) => ({ ...prev, percent: 100 }));
       return response?.data;
     } catch (err) {
-      const message = err?.response?.data?.error
+      const message = unusableFileError(err) ? unusableFileMessage(err.response.data.code) : err?.response?.data?.error
         || err?.response?.data?.message
         || "Failed to publish content.";
       setError(message);

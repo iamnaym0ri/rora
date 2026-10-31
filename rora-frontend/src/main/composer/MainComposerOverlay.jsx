@@ -1,4 +1,5 @@
 import RecoveryActions from '../../platform/RecoveryActions.jsx';
+import { unusableFileError, unusableFileMessage } from '../../platform/mediaRefusal.js';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import { isNativeTrial } from '../../platform/native.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -64,6 +65,16 @@ export default function MainComposerOverlay({
   const resetComposer = composer.resetComposer;
   const mediaEdits = useMediaEdits();
   const contentCreate = useContentCreate();
+  const refusedSubmission = contentCreate.action.pending;
+  // The journal outlives an editor: a late refusal is consumed once on reopen.
+  // Clear only this request's assets; prose/new attachments may have changed.
+  useEffect(() => {
+    if (!refusedSubmission?.fileRefusal || composer.state.refusedOperationId === refusedSubmission.id) return;
+    const fields = Object.fromEntries(refusedSubmission.snapshot?.fields || []);
+    let assetIds = [];
+    try { assetIds = (JSON.parse(fields.blocks || '{}').edits || []).map(edit => edit.assetId); } catch { /* no guessed asset identity */ }
+    composer.refuseMedia(refusedSubmission.fileRefusal, refusedSubmission.id, assetIds);
+  }, [composer, refusedSubmission]);
   const [publishBusy, setPublishBusy] = useState(false);
   const [mediaPolicyIssue, setMediaPolicyIssue] = useState({ message: "", flaggedAssetIds: [] });
   // A post saved but held for review: { response, openProfile } until Done.
@@ -381,7 +392,8 @@ export default function MainComposerOverlay({
       if (!isNativeTrial()) toast.success("Content published to Main.");
       setPublishedPost({ response, openProfile: Boolean(composer.state.openProfileAfterPublish) });
     } catch (error) {
-      const message = error?.response?.data?.error
+      if (!nativeSessionBoundary.current(generation)) return;
+      const message = unusableFileError(error) ? unusableFileMessage(error.response.data.code) : error?.response?.data?.error
         || error?.response?.data?.message
         || "Failed to publish content.";
       const issue = parseMediaPolicyIssue(message, composer.state.mediaAssets);
@@ -502,6 +514,12 @@ export default function MainComposerOverlay({
 
         <div className="main-composer-body">
           {composer.recoveryNotice ? <p role="status">{composer.recoveryNotice}</p> : null}
+          {composer.state.fileRefusal ? <div role="alert" className="rora-recovery">
+            <p>{unusableFileMessage(composer.state.fileRefusal)}</p>
+            <button type="button" disabled={publishBusy || contentCreate.uploading} onClick={() => {
+              composer.dismissFileRefusal(); contentCreate.resetProgress();
+            }}>Remove refused files</button>
+          </div> : null}
           <RecoveryActions action={contentCreate.action} files={async () => {
             const fields = Object.fromEntries(contentCreate.action.pending?.snapshot?.fields || []);
             let edits = [];
@@ -553,12 +571,12 @@ export default function MainComposerOverlay({
         ) : (
           <ComposerFooterNav
             canGoBack={composer.state.stepIndex > 0}
-            canGoNext={composer.state.stepIndex === maxStepIndex ? composer.validation.publish?.valid !== false : composer.canMoveNext}
+            canGoNext={!contentCreate.action.pending && (composer.state.stepIndex === maxStepIndex ? composer.validation.publish?.valid !== false : composer.canMoveNext)}
             isLastStep={composer.state.stepIndex === maxStepIndex}
             onBack={handleBack}
             onNext={handleNext}
             onPublish={handlePublish}
-            publishing={publishBusy || contentCreate.uploading || Boolean(contentCreate.action.pending)}
+            publishing={publishBusy || contentCreate.uploading || Boolean(contentCreate.action.pending && !contentCreate.action.pending.fileRefusal)}
             validationMessage={currentValidation.valid ? "" : currentValidation.message}
           />
         )}

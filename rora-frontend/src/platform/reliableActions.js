@@ -1,5 +1,6 @@
 import { textScreeningOutcome } from './textScreeningOutcome.js';
 import { heldOperationResult, heldTextDisposition } from './heldText.js';
+import { unusableFileError, unusableFileMessage } from './mediaRefusal.js';
 export const ACTION_MAX_AGE = 86400_000;
 export const ACTION_MAX_ATTEMPTS = 6;
 // Answers to the very first POST of an operation that prove the server stored
@@ -54,6 +55,7 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
       save(account, scope, row, version); // Intent must be durable before POST.
     }
     if (!row || row.v !== 1) throw problem('No compatible saved submission was found.', 'operation_format');
+    if (row.fileRefusal) throw problem(unusableFileMessage(row.fileRefusal), 'file_refused');
     if (row.operationDecided && !checkOnly) throw problem('This submission was not sent. Its saved text is kept; use a new submission to send again.', 'operation_decided');
     if (row.stopped && !checkOnly) throw problem('Further attempts were cancelled on this device. The original outcome can still be checked.', 'operation_stopped');
     if (row.failureCode === 'held_text_outcome_unknown' && !checkOnly) throw problem('Delivery could not be confirmed. Check the conversation before sending again.', 'held_text_outcome_unknown');
@@ -141,13 +143,15 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
         const heldUncertain = !committed && (error?.response?.data?.code === 'held_text_outcome_unknown' || error?.response?.data?.reason === 'operation_committed');
         const definite = !heldUncertain && (decided || serverDefinite || (allowFirstRefusal && firstPost
           && (DEFINITE_REFUSALS.includes(error?.response?.status) || Boolean(textScreeningOutcome(error)))));
+        const fileRefusal = definite && !committed && unusableFileError(error) ? error.response.data.code : '';
         const message = committed ? 'This submission committed, but its content is no longer accessible.'
+          : fileRefusal ? unusableFileMessage(fileRefusal)
           : error?.code === 'attachment_reselect' ? error.message
           : definite ? (error?.response?.data?.message || error?.response?.data?.error || 'The server refused this submission. Your draft is preserved.')
           : heldUncertain ? 'Delivery could not be confirmed. Check the conversation before sending again.'
           : 'The outcome is unknown. Check or retry this saved submission; a new send could duplicate it.';
         save(account, scope, { ...row, state: committed ? 'confirmed' : definite ? 'failed' : 'unknown', message,
-          failureStatus: Number(error?.response?.status || 0), failureCode: error?.response?.data?.code || error?.code || '', committedUnavailable: committed, operationDecided: row.operationDecided || decided }, version);
+          failureStatus: Number(error?.response?.status || 0), failureCode: error?.response?.data?.code || error?.code || '', ...(fileRefusal ? { fileRefusal } : {}), committedUnavailable: committed, operationDecided: row.operationDecided || decided }, version);
         await persist(account, version);
       }
       throw error;

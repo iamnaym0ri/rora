@@ -398,3 +398,12 @@ Task android-fix-continue, execution android-mvvqyvv2-danhs, base59b410e4. PS-SA
 Full report: C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-cs1-showcase.md
 Evidence: C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/cs1-showcase/verification.json
 Context: C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md
+
+
+## R3 CS-1 Main composer checkpoint
+
+Task android-fix-continue, execution android-mvvrdyna-8qgyh, base53a074b1. PS-SAFE-API-906 Main composer/shared file-refusal recovery fixed-unverified on source/fixtures; PS-3.20/canonical906 remainin_progress. Durable exact-refusal marker prevents replay/reselection, keeps prose, and Main consumes submitted assets once; explicit removal/replacement required. Unknown outcomes remain status-first.112/112Node,61browser,6-filelint pass. One inherited .6 test pin corrected to incorporated .7, behavioral assertions unchanged. No bound edit,347/349match. Directive243:server folds latest8hashrequest at CS server-source; no intermediate refresh. MAIN UI TOUCHED:Main refusal/removal and shared recovery advice. No phone/build/social/productionaction,ledgerdelta0. Skillsplaywright. RemainingAesthetic/VerseDM/LookInto and finalbuild/parity/liveproof pending.
+
+Full report: C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-cs1-main-composer.md
+Evidence: C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/cs1-main-composer/verification.json
+Context: C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md

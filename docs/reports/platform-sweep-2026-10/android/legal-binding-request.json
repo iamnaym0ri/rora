@@ -1,5 +1,5 @@
 {
-  "base": "59b410e43b166bfc88d9b0f9a9f8ef93f0282f5c",
+  "base": "53a074b122ff378bf5b7cd6ab0c5b6b0e87e0c1f",
   "mergedServer": "1bc24f8a6314faf4b74c81ebaba1ac2b0a70f318",
   "activationAllowed": false,
   "files": {
@@ -36,9 +36,9 @@
       "required": "2f91ac3f47d16e600aecea0c69761fcae08f5a49d7f649c9dcfe1b617c8ef539"
     }
   },
-  "instruction": "Coordinator: arrange the server-owned cumulative binding refresh as the prerequisite to the requested client-source, then schedule the guarded ordinary build. Apply these eight hashes once, preserving unrelated bindings and activationAllowed=false. No further bound-file edits for this narrow candidate; later CS work is a separate delta.",
-  "candidate": "Containing R3C-1/R3C-2 correction commit; ordinary candidate build awaits the two inherited CS-1 bindings.",
+  "instruction": "Directive243: server folds this latest cumulative request once when publishing CS server-source. Preserve unrelated bindings and activationAllowed=false. No intermediate refresh. Android then incorporates that source once, runs guarded ordinary build and publishes ONE client-source with R3C fixes and CS delta.",
+  "candidate": "Progress: Main/Showcase CS-1 consumers and carried R3C corrections; remaining CS clients not complete.",
   "reviewBase": "b5c927f4e56ee2451500688119f70fa7439c4abb",
-  "boundFilesFinal": true,
-  "status": "Same eight required hashes as #1432: six match, two inherited CS-1 hashes pending. Showcase chunk adds no bound edit. Final for carried R3C correction candidate; wider CS client delta incomplete. Existing coordinator prerequisite only; no new intermediate refresh request."
+  "boundFilesFinal": false,
+  "status": "Same8requiredhashes:6match,2inheritedmismatches. Main composer chunk adds no bound edit. Full CS bound files not final; no intermediate refresh requested."
 }
