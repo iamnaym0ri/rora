@@ -2,6 +2,35 @@
 
 ## 1. RESUME HERE
 
+**Phase 3 r3, imac-review-server, execution `imac-mvwppgwy-5e8hg`. REVIEW-PASS
+carried from #1539 on unchanged server source
+`7bff04a5208d3b596a9767588555051c91cccf03`.** Input #1554, causation
+`e75e98fd-3209-4dbd-91bd-fa4ab7dfa223`. Documentation base
+`92d04096127188873b114c605de9271a42033e06` (client-parity pass #1548).
+Read `server-review-7bff04a5-carry.md` and its evidence receipt. Fetched source
+identity verified; only five server documentation files differ at branch head
+623ea2a8. No re-review/tests/build/phone action, new finding or pinboard movement.
+This execution posts its one verdict after the documentation commit; on retry,
+check the board and publish only an owed handoff. All five inherited untracked
+entries remain. Three Vercel deployment guards false; MAIN UI TOUCHED: none.
+
+**Current next step:** release 2 R68c9945a stopped on CI (#1551), nothing applied
+or deployed per server. Android fixes frontend lint and the CP Phase6 audience/
+Exit assertion, publishes one client-source, then delta reviews and reassembly.
+No server/iOS product correction is assigned. Use unchanged server7bff04a5 and
+reviewed native2f5ea072; prior clientcc2bb412 had contract#1547 and parity#1548.
+No release install until exact combined R has its gates. All provider/live/store
+limits below carry. No native implementation task is opened by these updates.
+
+**Current phone/preservation:** unchanged since #1548, clientcc2bb412 + native
+2f5ea072 installed in place once; account28, five recovery rows/push hashes
+preserved, Feed, VoiceOver off/text50%, automation stopped. The live-origin
+iframe harness is retired; never reuse it without disposable-device isolation
+proof. 719 is fixed-unverified for final release. 717 remains pending the live
+receipt route. See the immediately following parity receipt for exact hashes.
+
+### Last completed client parity — carried unchanged
+
 **Phase3 r3, imac-parity-client, execution imac-mvwahnry-6xq9g retry a2. REVIEW-PASS** on exact client `cc2bb412aac9d47ced8d639497f15286aff5d0a2` (#1540), delta from `3eef61b3212a2a24bbebf739abd1d13b20a643ce`, with native `2f5ea072a27f21cf2c1786af13b683bcd01112d2` (server pass#1442). Causation `1fdc756b-2841-4cff-a425-2caa4140cc54`. Docs base fa99c958 (a1 blocked#1543); this turn's one verdict is posted after its documentation commit, so read the board for its assigned sequence. Start-of-turn retry: work is complete; publish only an owed handoff. **Do not build or reinstall this composition again.**
 
 Read `client-parity-cc2bb412.md` and `evidence/client-parity-cc2bb412/retry-a2/verification.json` first. All5 input hashes,42 exact native files, exact client source/lock,349/349 legal bindings; activationfalse. Xcode26.3/SDK26.2 signed development build passed with automatic profile refresh. Both entitlements present. ONE in-place install31Oct14:46:18Z. ExecutableSHA72e4cacf96a08285ba39478d75e83a984e7125fd49bc8c620cfc2cb317cabc44; debugdylib6f941fcad37cd773c4a81f387994a766ae50d5f53dfea3203ed401e9f51f9ab2. Installed entry index-Br8HFEib.js;3 live asset hashes match. No archive/store upload.
@@ -202,12 +231,14 @@ Neverrepeat upload/delete. PS-3.12/PS-U.04verified. Release2/seal/owneracceptanc
 
 ## 2. Next step
 
-Current next step is the owner phone prerequisite above, then retry exact
-cc2bb412+2f5ea072. No client-parity verdict exists yet. Do not install from an
-old preservation receipt. Build remains to be done; source snapshot is ready.
-Server pass7bff04a5/#1539 carries; Android's final binding request is fulfilled.
-Client-contract review is a separate server task. Do not redo the binding fold.
+Follow the current resume section: Android's client CI corrections, then exact
+delta reviews and combined-R reassembly. cc2bb412+2f5ea072 already has completed
+parity#1548 and contract#1547. No phone owner prerequisite remains from that
+parity turn. Server7bff04a5/#1539 carries; final bindings are fulfilled. Do not
+repeat the binding fold or the unchanged development build/install.
 
+The following paragraphs preserve older scope history; current completed
+719/904/014 parity and installed identity are in section 1 and #1548.
 Native source#1438 passed server#1442. No standalone native change required now.
 911current-runtimepresence complete;704/719carry;717open because reviewed receipt
 route not live (last404). Do not retry717 until available afterrelease; then one
@@ -249,7 +280,12 @@ PS-3.12/PS-U.04 verified by server#1254. No store/seal completion inferred.031 n
 
 ## 4. Phone, preservation, build and ledger
 
-**Current installed development composition:** client
+**Current installed composition is cc2bb412 + native2f5ea072, as recorded in
+section 1 and client-parity-cc2bb412.md (#1548).** All five recovery rows and
+push hashes restored/preserved, account28 Feed, text50%, VoiceOver off, WDA and
+forwards stopped. No fresh phone read in this source-identity carry turn.
+
+**Historical development composition before #1548:** client
 `3eef61b3212a2a24bbebf739abd1d13b20a643ce` + native
 `fa7b653b6968f610844ac871e99c05343d09f435`, signed Debug1.0.0(1), new native
 correction installed once in place31Oct01:50:52Z. Entry index-C-NAvdg4.js and
