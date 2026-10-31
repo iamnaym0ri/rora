@@ -1183,5 +1183,22 @@
   "upcoming": {
     "terms": "terms:2026-09-08.r5:d8976c930f732319",
     "privacy": "privacy:2026-09-09.r6:6c07fc4c65bec7d8"
+  },
+  "interimNotices": {
+    "safety-checks-interim": {
+      "id": "safety-checks-interim",
+      "kind": "privacy",
+      "appliesTo": [
+        "privacy:2026-09-05:067c5d437baa43d7"
+      ],
+      "title": "Safety checks on images and videos",
+      "paragraphs": [
+        "To protect children and our community, every image and video uploaded to Rora is checked before it is stored against lists of known child sexual abuse material, using Arachnid Shield, a service of the Canadian Centre for Child Protection. Uploaded images are also screened for nudity using Google Cloud Vision. If an upload matches known child sexual abuse material, we block it, keep a sealed copy as the law requires, suspend the account, and report it to the National Center for Missing & Exploited Children (NCMEC). Nobody at Rora opens or views the material. These checks are already in place. An updated Privacy Policy describing them in full will follow, with advance notice."
+      ],
+      "sha256": "254dba5bdee8eda867ecb48e1546905d02e78b2ca6794790dda6ff23f8633170",
+      "source": "owner decision 31 Oct 2026 (interim privacy disclosure)",
+      "acceptance": "none",
+      "note": "An added notice shown with the listed document, not a new version: no document id, hash or acceptance changes. It applies only while a listed document is current, so it retires itself when the updated Privacy Policy takes effect."
+    }
   }
 }

@@ -1,9 +1,10 @@
-// CS-2 / 16-6b (PS-AGE-API-907): the minor-mode call rule and blocks at create, join and token. The REAL
-// callService handlers run over an in-memory table double; the 16-6 rule (checkMinorDirectThread) and blocks
-// (isBlocked) are the seams. No LiveKit call is made (the token is minted locally by the SDK).
+// CS-2 / 16-6b (PS-AGE-API-907) on the PS-SAFE-API-014 v2 follow rule (owner decision 31 Oct 2026): the
+// minor-mode call rule and blocks at create, join and token. The REAL callService handlers and the REAL follow
+// rule (directMessagePolicy.checkMinorFollowRule) run over an in-memory table double; minor mode, Main friends
+// and blocks are the seams. No LiveKit call is made (the token is minted locally by the SDK).
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
-const state = vi.hoisted(() => ({ tables: {}, minors: new Set(), friends: new Set(), blocked: new Set(), seq: 0, failMinor: false }));
+const state = vi.hoisted(() => ({ tables: {}, minors: new Set(), loosened: new Set(), friends: new Set(), blocked: new Set(), seq: 0, failMinor: false }));
 
 function table(name) { return (state.tables[name] ||= []); }
 function query(name) {
@@ -32,14 +33,16 @@ function query(name) {
 }
 vi.mock("../shared/db.js", () => ({ supabase: { from: (name) => query(name) } }));
 vi.mock("../roraArch/models/blockModel.js", () => ({ isBlocked: async (a, b) => state.blocked.has(`${a}:${b}`) || state.blocked.has(`${b}:${a}`) }));
-vi.mock("../roraArch/contracts/directMessagePolicy.js", async (importOriginal) => ({
-  ...(await importOriginal()),
-  // The 16-6 rule: a minor-mode recipient accepts only friends (friendship is symmetric here).
-  checkMinorDirectThread: async (recipient, sender) => {
+vi.mock("../roraArch/services/minorModeRules.js", () => ({
+  minorModeFor: async (id) => {
     if (state.failMinor) throw new Error("rules unavailable");
-    const ok = !state.minors.has(Number(recipient)) || state.friends.has([recipient, sender].sort().join(":"));
-    return { allowed: ok, reason: ok ? null : "friends only", policy: ok ? "open" : "friends" };
+    const minor = state.minors.has(Number(id));
+    return { minorMode: minor, dmsFromFollowedOnly: minor && !state.loosened.has(Number(id)) };
   },
+}));
+vi.mock("../roraArch/models/socialModel.js", () => ({
+  myFriends: async (id) => [...state.friends].map((pair) => pair.split(":").map(Number)).filter((pair) => pair.includes(Number(id)))
+    .map(([a, b]) => ({ friend_id: a === Number(id) ? b : a })),
 }));
 
 process.env.LIVEKIT_URL = "wss://livekit.invalid";
@@ -51,29 +54,38 @@ const { minorCallPeersAllowed } = await import("../roraArch/services/callMinorRu
 const res = () => ({ statusCode: 200, body: null, status(c) { this.statusCode = c; return this; }, json(b) { this.body = b; return this; } });
 const as = (id, body) => ({ session: { user: { id, username: `u${id}` } }, body });
 const TEEN = 17, ADULT = 30, FRIEND = 28;
+const P_TEEN = 170, P_ADULT = 300, P_FRIEND = 280;
+const persona = (id, user_id, following = [], extra = {}) => ({ id, user_id, versetype: "aesthetics", deactivated_at: null, acc_settings: { following: following.map(String), ...extra } });
 beforeEach(() => {
-  state.tables = { main_message_participants: [{ thread_id: "t1", user_id: TEEN }, { thread_id: "t1", user_id: ADULT }, { thread_id: "t2", user_id: TEEN }, { thread_id: "t2", user_id: FRIEND }] };
-  state.minors = new Set([TEEN]); state.friends = new Set([[TEEN, FRIEND].sort().join(":")]); state.blocked = new Set(); state.failMinor = false;
+  state.tables = {
+    main_message_participants: [{ thread_id: "t1", user_id: TEEN }, { thread_id: "t1", user_id: ADULT }, { thread_id: "t2", user_id: TEEN }, { thread_id: "t2", user_id: FRIEND }],
+    // In the Verse the teen's persona follows the adult's persona only; the Main friend's persona is not followed
+    // (a follow request it sent the friend is still pending).
+    verse_sub_accounts: [persona(P_TEEN, TEEN, [P_ADULT], { follow_requests_sent: [String(P_FRIEND)] }), persona(P_ADULT, ADULT), persona(P_FRIEND, FRIEND, [P_TEEN])],
+    dm_members: [{ thread_id: "v1", subaccount_id: P_TEEN }, { thread_id: "v1", subaccount_id: P_FRIEND }, { thread_id: "v2", subaccount_id: P_TEEN }, { thread_id: "v2", subaccount_id: P_ADULT }],
+  };
+  state.minors = new Set([TEEN]); state.loosened = new Set(); state.friends = new Set([[TEEN, FRIEND].sort().join(":")]); state.blocked = new Set(); state.failMinor = false;
 });
 
 describe("the rule", () => {
-  test("both directions, every peer; self ignored; any failure or bad id denies", async () => {
-    const check = async (recipient, sender) => ({ allowed: !(recipient === 1 && sender === 2) });
-    expect(await minorCallPeersAllowed(2, [2, 3], { check })).toBe(true);
-    expect(await minorCallPeersAllowed(2, [1], { check })).toBe(false);
-    expect(await minorCallPeersAllowed(1, [2], { check })).toBe(false, "the other direction");
-    expect(await minorCallPeersAllowed(2, [3], { check: async () => { throw new Error("x"); } })).toBe(false);
-    expect(await minorCallPeersAllowed(2, ["x"], { check })).toBe(false);
-    expect(await minorCallPeersAllowed(2, null, { check })).toBe(false);
+  test("every peer through the follow rule; own account skipped; any failure or bad id denies", async () => {
+    const rule = vi.fn(async (self, peer) => ({ allowed: peer !== 1 }));
+    expect(await minorCallPeersAllowed(2, [2, 3, 3], { rule })).toBe(true);
+    expect(rule).toHaveBeenCalledTimes(1);
+    expect(await minorCallPeersAllowed(2, [1], { rule })).toBe(false);
+    expect(await minorCallPeersAllowed(2, [3], { rule: async () => { throw new Error("x"); } })).toBe(false);
+    expect(await minorCallPeersAllowed(2, ["x"], { rule })).toBe(false);
+    expect(await minorCallPeersAllowed(2, null, { rule })).toBe(false);
+    expect(await minorCallPeersAllowed({ userId: 2, ref: { id: 20 } }, [{ userId: 3, ref: { id: 30 } }, { userId: "y", ref: {} }], { scope: "verse", rule })).toBe(false);
   });
 });
 
-describe("create, join and token", () => {
-  test("a 16-17 account can't ring a non-friend, and a non-friend can't ring it; a friend can; the answer says nothing about age", async () => {
+describe("Main calls (the Main stand-in for 'follows': the friend connection)", () => {
+  test("a 16-17 account can't ring an account it doesn't follow, and that account can't ring it; a friend can; the answer says nothing about age", async () => {
     let r = res(); await createCall(as(TEEN, { scope: "main", threadId: "t1" }), r);
     expect(r.statusCode).toBe(403); expect(r.body).toEqual({ error: "This call isn't available.", code: "call_not_allowed" });
     r = res(); await createCall(as(ADULT, { scope: "main", threadId: "t1" }), r);
-    expect(r.statusCode).toBe(403); expect(JSON.stringify(r.body)).not.toMatch(/minor|age|under|18/i);
+    expect(r.statusCode).toBe(403); expect(JSON.stringify(r.body)).not.toMatch(/minor|age|under|18|follow/i);
     r = res(); await createCall(as(TEEN, { scope: "main", threadId: "t2" }), r);
     expect(r.statusCode).toBe(200); expect(r.body.session.status).toBe("waiting");
     expect(table("call_sessions")).toHaveLength(1);
@@ -85,10 +97,9 @@ describe("create, join and token", () => {
     expect(table("call_sessions")).toHaveLength(0);
   });
 
-  test("join: a non-friend can't join a 16-17 account's call; a friend joins and gets a token", async () => {
+  test("join: an account the teen doesn't follow can't join its call; a friend joins and gets a token", async () => {
     const created = res(); await createCall(as(TEEN, { scope: "main", threadId: "t2" }), created);
     const sessionId = created.body.session.id;
-    // ADULT is not in the conversation and not a friend: refused (membership, then the rule).
     state.tables.main_message_participants.push({ thread_id: "t2", user_id: ADULT });
     let r = res(); await joinCall(as(ADULT, { sessionId }), r);
     expect(r.statusCode).toBe(403); expect(r.body.code).toBe("call_not_allowed");
@@ -98,7 +109,7 @@ describe("create, join and token", () => {
     expect(r.statusCode).toBe(200); expect(r.body.status).toBe("ready"); expect(typeof r.body.token).toBe("string");
   });
 
-  test("token: a block made after joining, or a friendship that ended, stops new tokens", async () => {
+  test("token: a block made after joining, or a connection that ended, stops new tokens (the teen's own too)", async () => {
     const created = res(); await createCall(as(TEEN, { scope: "main", threadId: "t2" }), created);
     const sessionId = created.body.session.id;
     let r = res(); await joinCall(as(FRIEND, { sessionId }), r); expect(r.statusCode).toBe(200);
@@ -112,12 +123,49 @@ describe("create, join and token", () => {
     expect(r.statusCode).toBe(403, "the 16-17 account's own token too");
   });
 
-  test("an unreadable rule denies (fail closed); adults with no minor involved are unaffected", async () => {
+  test("a linked parent who loosened the rule lifts it; unreadable rules deny; adults with no minor involved are unaffected", async () => {
+    state.loosened.add(TEEN);
+    let r = res(); await createCall(as(TEEN, { scope: "main", threadId: "t1" }), r);
+    expect(r.statusCode).toBe(200);
+    table("call_sessions").length = 0; state.loosened.clear();
     state.failMinor = true;
-    let r = res(); await createCall(as(TEEN, { scope: "main", threadId: "t2" }), r);
+    r = res(); await createCall(as(TEEN, { scope: "main", threadId: "t2" }), r);
     expect(r.statusCode).toBe(403);
     state.failMinor = false; state.minors.clear();
     r = res(); await createCall(as(ADULT, { scope: "main", threadId: "t1" }), r);
     expect(r.statusCode).toBe(200);
+  });
+});
+
+describe("Verse calls: the teen's persona must follow the other persona (not a Main friendship)", () => {
+  const verse = (threadId) => ({ scope: "verse", verseKey: "aesthetics", threadId });
+  test("create: the followed persona can be rung; the Main friend's persona the teen doesn't follow can't (a pending request doesn't count)", async () => {
+    let r = res(); await createCall(as(TEEN, verse("v1")), r);
+    expect(r.statusCode).toBe(403); expect(r.body.code).toBe("call_not_allowed");
+    r = res(); await createCall(as(FRIEND, verse("v1")), r);
+    expect(r.statusCode).toBe(403, "the other direction: the friend's persona follows the teen, the teen doesn't follow back");
+    r = res(); await createCall(as(TEEN, verse("v2")), r);
+    expect(r.statusCode).toBe(200);
+  });
+
+  test("join and token: a persona the teen follows joins; one it doesn't is refused; an unfollow stops new tokens", async () => {
+    const created = res(); await createCall(as(TEEN, verse("v2")), created);
+    const sessionId = created.body.session.id;
+    let r = res(); await joinCall(as(ADULT, { sessionId }), r);
+    expect(r.statusCode).toBe(200);
+    state.tables.dm_members.push({ thread_id: "v2", subaccount_id: P_FRIEND });
+    r = res(); await joinCall(as(FRIEND, { sessionId }), r);
+    expect(r.statusCode).toBe(403); expect(r.body.code).toBe("call_not_allowed");
+    r = res(); await getCallToken(as(ADULT, { sessionId }), r);
+    expect(r.statusCode).toBe(200);
+    state.tables.verse_sub_accounts.find((row) => row.id === P_TEEN).acc_settings.following = [];
+    r = res(); await getCallToken(as(ADULT, { sessionId }), r);
+    expect(r.statusCode).toBe(403);
+  });
+
+  test("a persona that can't be read denies", async () => {
+    state.tables.dm_members.push({ thread_id: "v2", subaccount_id: 999 });
+    const r = res(); await createCall(as(TEEN, verse("v2")), r);
+    expect(r.statusCode).toBe(403);
   });
 });

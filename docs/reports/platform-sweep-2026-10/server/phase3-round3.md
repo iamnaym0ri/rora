@@ -521,3 +521,85 @@ That reveals nothing to the forwarder, who already sees the content, so there is
 - **New call answers:**
   - `403 {error, code: "call_not_allowed"}` from `/calls/create`, `/calls/join` and `/calls/token`: show "This call isn't available." with no retry loop;
   - `400 {code: "thread_required"}` for a Main create without `threadId` (no real client sends that).
+
+## 9. The follow rule (owner decision 31 Oct, PS-SAFE-API-014 v2 and PS-AGE-API-907) and the interim privacy disclosure
+
+### 9.1 The follow rule replaces mutual friends (source, fixture)
+
+**The decision:** DMs and calls for a 16-17 account only with accounts the **teen follows**, not mutual friends. Both directions, new and existing threads, and the CS-2 call rule on the same predicate. Blocks always win, and the linked-parent exception stays.
+
+**What "follows" can mean here (source and live, read-only):**
+- **A Verse** has a directed follow: a persona's accepted follows are `verse_sub_accounts.acc_settings.following`. Pending requests are kept separately (`follow_requests_sent`).
+- **Rora Main has none.** `socialModel` has only `friends` and friend requests. The live catalog read (`evidence/catalog/cs2v2-follow-prereq.mjs` with results: names and counts only, `BEGIN TRANSACTION READ ONLY`) found:
+  - no table whose name contains "follow";
+  - `friends` with 22 rows, every one with its reverse (always mutual).
+  - `verse_sub_accounts.acc_settings` is `jsonb` (the rule also reads a stored JSON string defensively).
+- **So on Main, the friend connection stands in:** the one Main connection the teen chooses, by sending or accepting it. It is narrower than any follow, never wider. Whether Main should get a follow is a product question, **UNRESOLVED** (§9.4).
+
+**The rule** (`roraArch/contracts/directMessagePolicy.js` `checkMinorFollowRule`):
+- Every minor-mode party (`dmsFromFollowedOnly`, which a linked parent may switch off) must follow the other.
+- The requester's own rule is checked first, because its answer depends only on the requester.
+- **Answers:**
+  - toward a teen, the scope's ordinary refusal: Main "This person only accepts messages from friends." (unchanged); Verse "This person isn't accepting new messages.". Neither says anything about age;
+  - the teen's own refusal names its rule: Main "You can only message your friends."; Verse "You can only message people you follow." (policy `following`).
+- It **fails closed:** unreadable rules or personas, a malformed party, or a thrown follow read all deny with `policy: unavailable`. That now includes adult-to-adult checks while the age read is down; before, that path ran only for an `everyone` recipient.
+- `cachedMinorModeFor` shares one rules read per account across a request (share search, Verse members, call peers). A failed read is not remembered.
+
+**Where it applies:**
+
+| Surface | Before (.1) | Now (.2) |
+|---|---|---|
+| Main new conversation (`/messages/thread`, `/messages/send` with a target, profile share, feed share to a profile) | toward a teen: friends | **both directions**: toward the teen (unchanged answer) and the teen writing |
+| Main existing direct thread (`checkMinorDirectThread`, after the receipt) | toward a teen only | **both directions** |
+| Verse DM create and 1:1 send (`contactBoundary.assertDirectMessagePersonas`) | the teen's **Main** friends, through the Main account policy | **the teen's persona follows the other persona**, both directions. A Main friendship plays no part. The other account's own setting still applies (an adult's own `friends` or `none`) |
+| Profile-share recipient search | toward a teen | both directions (the teen's list shows `canSend: false` for accounts it doesn't follow) |
+| Calls: create, join, token (`callMinorRule.js`, `callService.js`) | Verse personas mapped to accounts, rule on Main friends | **the same follow rule**: in a Verse call the parties are personas; in a Main call, accounts. A persona in a Main call, or an unreadable persona, denies |
+
+**A minor-mode account's own `friends` setting.** Its only other choice is `none`, and `friends` is the 16-6 default. The follow rule now settles it. Otherwise a Verse conversation would still need a Main friendship, which the decision replaces. `none` stays `none`.
+
+**Who it reaches:** the sender direction is new. Unknown-age accounts are in minor mode, but `requireAuth` stops them at `birthday_required` until they add one (§42.1 of Round 2: 31 dormant accounts, none signed in within 90 days). So the sender direction reaches real 16-17 accounts only (live: 1 by the sealed flag).
+
+**Not changed (limits, in the contract):**
+- Group messaging: Main groups as before; Verse group sends with more than two members are not re-checked, and Verse group member adds read the Verse `allowDMs` only. Group **calls** are covered.
+- Main's people discovery (16-9) still keys on friends.
+
+### 9.2 The interim privacy disclosure (source)
+
+- The full proposal, ready for the owner's grant, is `privacy-interim-notice-proposal.md`.
+- **The method:** an added notice in `shared/legal/catalog.json` (`interimNotices["safety-checks-interim"]`), applied to the served privacy document `privacy:2026-09-05:067c5d437baa43d7`, with the owner's exact paragraph (sha256 `254dba5b…`).
+  - No document id, hash, acceptance or database row changes, and nothing is activated.
+  - It retires itself when the updated policy becomes current.
+- **The client render is android's:** `CurrentPolicy.jsx`, a bound file.
+- **It can ship before release 2 as a web-only release:** the website bundles the catalog at build time, so it needs a deliberate Vercel deploy of the deployed web commit plus the two changes, under its own owner grant. The phones show it from their next build.
+- **Fact check:** every claim is supported by the code. "Nobody at Rora opens or views the material" holds as a statement of practice: the API can't read the evidence, and the facts-only opener never decrypts the image.
+
+### 9.3 Proof
+
+| Check | Result |
+|---|---|
+| I `minorModeFollowRule` (new; the REAL rules module, policy and Verse boundary over memory tables) | **11/11**:<br>- **Main**, both directions (new and existing), the answers carry no age wording, the parent exception, `none` first;<br>- **Verse:** a followed persona may write although they aren't Main friends and the teen's Main setting is `friends`; a Main friend whose persona the teen doesn't follow is refused; a pending request doesn't count; the teen writes only to personas it follows; an adult's own `friends` setting still applies; the two Verse answers; a stored JSON string is read, and an unreadable one follows nobody;<br>- **fails closed:** rules down (adults too), a missing persona, a malformed party; the cached rules read once per account, and a failure isn't remembered |
+| I `callMinorRule` (rewritten on the real rule) | **9/9**: the rule; Main create, join and token (block after join, ended connection, the teen's own token), the parent exception, fail closed, adults unaffected; Verse create (followed persona yes; Main friend's unfollowed persona no, in both directions), join and token (an unfollow stops new tokens), an unreadable persona denies |
+| I `contactBoundary` | **5/5** (the persona parties and one shared rules read; a set without the actor's persona fails closed, 503) |
+| I `minorMode014` | **25/25** (the teen-writing expectation updated to .2) |
+| Negative controls | Removing only the requester's own check: **8 tests fail** across the three suites. Making Verse read Main friends: **5 fail**. Both restored; the restored file matches the bound hash `83bc249a…` |
+| Legal | `checkLegalRelease`: the 4 inherited issues plus android's 21 client files; `activationAllowed=false`. `legalRelease`, `appVersionGate` and `riskPolicyRelease` **21/21**; `legalArtifactGuard` **2/2**; `mainBatch5ShareSend` and `msgMediaSafetySend` pass |
+| Whole vitest | **248 files, 3634/3634** |
+
+### 9.4 Release entries, contract and open questions
+
+- **Bindings refreshed (3):**
+  - `roraArch/contracts/directMessagePolicy.js` `83bc249a…`;
+  - `roraArch/services/callService.js` `a8224651…`;
+  - `roraArch/services/contactBoundary.js` `92e80d30…`.
+
+  `callMinorRule.js` and `profileShareRecipientsService.js` are not bound sources. No migration and no environment variable.
+- **Contract:** `contracts/minor-mode-contract.json` is now **`minor-mode-2026-10-30.2`**: the rule, the call wire, the limits and the client impact.
+- **Android, client impact:** no new code, field or shape. Existing handling is enough:
+  - a `403 dm_policy_blocked` shows the server's message in the Rora toast and keeps the draft;
+  - Verse refusals stay "Contact is unavailable";
+  - a `403 call_not_allowed` ends the ringing or joining state with no retry loop, and a token refusal mid-call leaves the room.
+- **Android, privacy notice:** the one new client item is the render in `CurrentPolicy.jsx`, with its binding hash.
+- **UNRESOLVED (coordinator, or the owner's product call):** Rora Main has no follow.
+  - **Recommended:** (a) keep the friend connection as Main's stand-in for launch.
+  - **Alternatives:** (b) build a Main follow (new table, endpoints and Main UI, so outside V14 and the sweep); (c) close Main DMs and calls for 16-17 accounts except with a linked parent.
+- **Release 2 entry:** none beyond the backend deploy. The web-only privacy release is its own owner grant (`privacy-interim-notice-proposal.md` §4).

@@ -10,18 +10,28 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
   - All 14 iOS fixture signals pass the real `storeAgeSignalSchema`, with the right bands.
   - **Next iMac review:** the delta from `2f5ea072`.
   - P3 note: the PrivacyInfo `OtherDataTypes` comment could also name the store age range.
-- **Current task (this handoff):** `server-fix-continue` (exec `server-mvvst0a8-6kp2f`): **CS-2 call rule + audits** (`phase3-round3.md` §8), published as server-work.
-  - **CS-2:** `callMinorRule.js` and the callService create/join/token checks; a Main call needs its `threadId`; the token re-checks blocks and the rule. Refusal: 403 `call_not_allowed`.
-  - **CS-5 server part:** already built (`birthdayRequired` at sign-in, complete-birthday, then `birthday_locked`).
-  - **911:** `/calls/token` is the only minting point; nothing touches call media.
-  - **Tests:** `callMinorRule` 6/6 with a negative control; birthday suites 15/15; whole vitest 247 files 3619/3619.
-  - **Binding refreshed:** `callService.js`.
-  - **UNRESOLVED (coordinator):** CS-6 item 4. Recommendation: keep the forwarder's own object, reuse the source's L1/L2 verdicts for a forward of a released source (§8.4).
-  - **Discord:** (b2) decided (no import before the seal).
+- **Current task (this handoff):** `server-fix-continue` (exec `server-mvvt40mm-uy59p`): **the two owner decisions of 31 Oct** (`phase3-round3.md` §9), published as server-work.
+  - **The follow rule (PS-SAFE-API-014 v2 + PS-AGE-API-907):** DMs and calls for a minor-mode account only with accounts it FOLLOWS, both directions, new and existing threads. It lives in `directMessagePolicy.js` `checkMinorFollowRule`.
+    - Verse: the teen's persona follows the other persona (`acc_settings.following`; pending requests don't count; a Main friendship plays no part).
+    - Main has NO follow (live: no follow table; friends always mutual, `evidence/catalog/cs2v2-follow-prereq.mjs`), so the friend connection stands in.
+    - Verse DMs go through `contactBoundary.assertDirectMessagePersonas` with persona parties. Calls use `callMinorRule.js` with persona parties in a Verse call.
+    - A ruled teen's own `friends` setting is settled by the rule; `none` stays `none`.
+    - Contract **`minor-mode-2026-10-30.2`**. Client impact: no new wire, plus one new reason string.
+  - **Interim privacy disclosure:** `shared/legal/catalog.json` `interimNotices["safety-checks-interim"]` (owner text verbatim, sha `254dba5b…`, `appliesTo` the served privacy id).
+    - No document, hash, acceptance or DB change.
+    - android renders it in `CurrentPolicy.jsx` (bound).
+    - Proposal: `privacy-interim-notice-proposal.md`. It can ship before release 2 only as a **web-only release** under its own owner grant (Vercel; the phones get it at their next build).
+  - **Tests:** `minorModeFollowRule` 11/11 (new); `callMinorRule` 9/9 (rewritten on the real rule); `contactBoundary` 5/5; `minorMode014` 25/25. Two negative controls (8 and 5 failures). Legal tests pass. Whole vitest 248 files 3634/3634.
+  - **Bindings refreshed (3):** `directMessagePolicy.js`, `callService.js`, `contactBoundary.js`.
+  - **UNRESOLVED (coordinator):**
+    - Main follow: recommended (a) friends stand in for launch; alternatives (b) build a Main follow, (c) close Main DMs and calls for 16-17;
+    - CS-6 item 4 (§8.4) is still open.
   - **NEXT:**
-    - the CS-2 in-call report call metadata (a new table keyed by report id; publish the request field first);
-    - CS-3 (preserve reported DM threads under the 1-year hold: a new table, hooks on child-safety reports and L1 matches in a DM context, a restricted export);
-    - 025 (the grant step is prepared; the r3 order says ordinary fix work: check_go `backend-dependency-update` in this task).
+    - CS-2 in-call report metadata (publish the request field first);
+    - CS-3 (reported DM threads under the 1-year hold);
+    - 025 (`check_go backend-dependency-update`);
+    - then the ONE CS server-source: fold android's latest binding request, including the `CurrentPolicy.jsx` hash once android renders the notice.
+- **Previous (`server-fix-continue` exec `server-mvvst0a8-6kp2f`):** CS-2 call rule + audits (§8), #1459 `05b7fa6e`. The 911 and CS-5 audits are done; Discord (b2) is decided.
 - **Previous (`server-fix-continue` exec `server-mvvsg984-4yhxa`):** the CS-6 L1 verdict cache (§7), #1457 `4183e3d4`.
 - **Previous (`server-fix-continue` exec `server-mvvs2et9-t1899`):** the Discord avatar no-hotlink (§6), #1452 `57b54df1`.
 - **Previous (`server-fix-continue` exec `server-mvvrnztx-q3bw7`): CS-1 chunk 2c** (`phase3-round3.md` §5), #1446 `1215a09e`.
@@ -142,6 +152,11 @@ All of these are owner-granted direct-session steps. Never run them from a relay
     - O-15 (Sign in with Apple), O-16 (disposable account), O-17 (testers), O-18 (reviewer account);
     - a decision on moving or scoping the legal timers.
 
+11. **Separate owner grant, may come before release 2: the web-only privacy notice** (`privacy-interim-notice-proposal.md` §4).
+    - **P0:** re-read the deployed Vercel production deployment (the rollback target).
+    - **Build tree:** that commit + the `catalog.json` notice + android's `CurrentPolicy.jsx` render, with its binding refreshed.
+    - **Deploy and check:** a deliberate Vercel deploy by the owner, then a passive check of the section id and sha `254dba5b…`.
+
 ## 3. Open items and register IDs (`findings.json`)
 
 | ID | State |
@@ -156,7 +171,7 @@ All of these are owner-granted direct-session steps. Never run them from a relay
 | PS-DEL-API-008 (deletion stalls; supersedes SR-PURGE-COPYREVIEW-01) | **P0**, fixed-unverified on source (Round 2: migration 05, root-only portal review; `phase3-round2.md` §1) |
 | PS-DEL-API-009 (`/health` account_deletion flapping) | P3 |
 | PS-SAFE-API-011 and 012 | fixed-unverified on source (011: §3-§37, iMac pass #1311; 012: §4, §15.1, §44 copy removal) |
-| PS-SAFE-API-010, 013, 014 (D2 L1, L4, L7) | L2 (011), L3 and L4 are **P0**; 010 P1 (moderator view); **014 fixed-unverified on source** (§40, minor-mode contract .1) |
+| PS-SAFE-API-010, 013, 014 (D2 L1, L4, L7) | L2 (011), L3 and L4 are **P0**; 010 P1 (moderator view); **014 fixed-unverified on source** (§40, contract .1; the follow rule .2 in round 3 §9) |
 | PS-SEC-API-015 (CORS dev origins, GAP 5) | P2 |
 | PS-SEC-DB-016 (anon membership oracle) | P2, UNKNOWN exposure |
 | PS-SEC-DB-017 (grant recount; closes GAP 4) | P2 |

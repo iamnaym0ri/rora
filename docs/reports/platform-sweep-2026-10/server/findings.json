@@ -915,7 +915,12 @@
       "A05"
     ],
     "proposed_fix": "Fold the L1 disclosures into the next privacy revision; activate r5/r6 (or successors) at the seal",
-    "owner_decision_needed": true
+    "owner_decision_needed": true,
+    "interim": {
+      "decision": "owner 31 Oct 2026: interim disclosure section safety-checks-interim on the served privacy text, without activating v2",
+      "state": "server part on source (shared/legal/catalog.json interimNotices; no document, hash, acceptance or database change); android renders it (CurrentPolicy.jsx); shipping is a web-only owner grant that can come before release 2",
+      "report": "privacy-interim-notice-proposal.md; phase3-round3.md §9.2"
+    }
   },
   {
     "id": "PS-SAFE-API-043",
