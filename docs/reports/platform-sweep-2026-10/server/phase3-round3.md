@@ -599,7 +599,7 @@ That reveals nothing to the forwarder, who already sees the content, so there is
   - Verse refusals stay "Contact is unavailable";
   - a `403 call_not_allowed` ends the ringing or joining state with no retry loop, and a token refusal mid-call leaves the room.
 - **Android, privacy notice:** the one new client item is the render in `CurrentPolicy.jsx`, with its binding hash.
-- **UNRESOLVED (coordinator, or the owner's product call):** Rora Main has no follow.
+- **DECIDED (coordinator, 31 Oct, after #1463): (a), friends stand in on Main.** Was UNRESOLVED: Rora Main has no follow.
   - **Recommended:** (a) keep the friend connection as Main's stand-in for launch.
   - **Alternatives:** (b) build a Main follow (new table, endpoints and Main UI, so outside V14 and the sweep); (c) close Main DMs and calls for 16-17 accounts except with a linked parent.
 - **Release 2 entry:** none beyond the backend deploy. The web-only privacy release is its own owner grant (`privacy-interim-notice-proposal.md` §4).
@@ -694,3 +694,50 @@ That reveals nothing to the forwarder, who already sees the content, so there is
   - A report's call snapshot lives as long as its report.
   - **PROPOSED:** call session and participant rows are deleted 90 days after the call ends, unless a report holds a snapshot (that is independent of the rows).
 - **(e) Screening:** the L1 clearance window is 24 hours at stage, and the table is pruned at 7 days (migration 16). Derived clearances follow the same rule. L2 answers are reused for 30 days (the worker's `REUSE_TTL_SECONDS`); the rows themselves have no prune in code; they are purged with the account (the deletion manifest) (**PROPOSED:** delete 30 days after completion). The remaining facts come with the CS server-source.
+
+## 11. The interim privacy web release, prepared (owner decision 31 Oct, coordinator #254), and PS-SEC-DEP-025 applied
+
+### 11.1 `server/privacy-interim-web` (assembled and checked; not built, not deployed)
+
+- **The live website** (read-only):
+  - `vercel inspect rorasocial.com` reads `dpl_5zYtrzG7igbziiHaAMGC8AH2FyUN`, aliased to `rorasocial.com`, `app.rorasocial.com` and `www`;
+  - the Vercel API gives `gitSource.sha` `55a42b251f6fe49b9eedc4dde94fc4b5e75c78d3` (R4, ref `server/main-batch5-r`), the same as the MAIN-B5 round-4 receipt;
+  - no newer production deployment exists. This is the rollback target.
+- **The branch**, built with git plumbing (a temporary index; my worktree never left `server/platform-sweep`):
+  - `2d6c75830609d978caf1a125ce24f4f53ddf4626`: android's `c37dee83` (CurrentPolicy.jsx and CurrentPolicy.test.mjs), with android's authorship. The `git patch-id` is identical to `c37dee83`, both blobs are equal, and R4's CurrentPolicy.jsx equals `c37dee83`'s parent's;
+  - `e3fe4906d4b9d71002ff465d684efe61c64a40d8`: the catalog blob of `2739820c` (R4's catalog equals `2739820c^`'s, so this is exactly R4 plus `interimNotices`), and the `release.json` binding for CurrentPolicy.jsx `1b026e10…` → `ef4d35b2…`. That equals android's `legal-binding-request.json` `required` hash. No other change.
+- **Checks on `git archive e3fe4906`:**
+  - `assertLegalArtifactIntegrity()` (the web build's own `buildStart` guard) **PASS**: 349 bindings, `activationAllowed=false`;
+  - `checkLegalRelease` shows only the 4 inherited issues;
+  - `node --test src/pages/legal/CurrentPolicy.test.mjs` **4/4**, run against the branch's real catalog, with the worktree's installed modules linked read-only (nothing installed);
+  - the notice applies to the served privacy id, its sha256 is `254dba5b…`, and the only new key is `interimNotices`. `documents`, `current` and `upcoming` are identical to R4.
+- **Push:**
+  - the guard (`rora-frontend/vercel.json` `git.deploymentEnabled:false`) is present at R4;
+  - R4's workflows trigger only on `main` pushes and pull requests, so the push started no Actions run;
+  - `vercel ls rora` afterwards shows no new deployment.
+- **Not built:** `check_go client-build-check` answered **no** ("not in task server-fix-continue.allowed_side_effects"). The build is grant step B (`privacy-interim-notice-proposal.md` §6), with the deploy (W1), the passive check (V) and the rollback.
+- **Passive baseline** (`evidence/interim-web/interim-notice-check.mjs` plus its results):
+  - on both hosts, `/privacy` answers 200 and 61 assets are read;
+  - `catalogReached` is **true** (the positive control: the served privacy id is in the bundle);
+  - `sectionId` and `paragraph` are **false** (no notice served today, as expected).
+
+### 11.2 PS-SEC-DEP-025: applied on source (`check_go backend-dependency-update` GO in this task)
+
+- **Before:** `npm audit --omit=dev` showed 1 critical (proxy-addr), 6 high (axios, body-parser, follow-redirects, multer, sharp, zod) and 1 moderate (qs).
+- **Applied:**
+  - `npm install --save-exact axios@1.21.0 multer@2.5.0 sharp@0.35.5 body-parser@2.4.0`. The first run wrote caret ranges, so `--save-exact` restored the manifest's exact pins;
+  - then `npm audit fix` (no `--force`): proxy-addr 2.0.8, follow-redirects 1.16.2, qs 6.17.1 and zod 4.6.7 (inside `^4.3.6`).
+  - Only `backend-logic/package.json` and `package-lock.json` change.
+- **Lockfile:** sha256 `c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5`; `npm ls --omit=dev` is clean.
+- **After:** `npm audit --omit=dev` shows **0**. With dev dependencies included: 2 moderate (nodemon, minimatch), dev only, not shipped.
+- **Gates**, on the tree that `npm ci --prefix backend-logic` installed from the lock (the CI's own steps):
+
+| Gate | Result |
+|---|---|
+| `node --test infra/release/ciGate.test.mjs` | **11/11** |
+| Whole vitest | **250 files, 3647/3647** |
+| The CI `security-node` proofs (9, disposable postgres:17) | **all pass**: childSafetyL1Evidence 28, heldTexts 20, accountDeletionReview 11, takedownRequests 16, leastPrivilegeGrants 10, auditReaderRole 19, parentLinks 19, parentControls 30, ageSignalSequences 11 |
+| Round 3 proofs on the same tree | CS-1 parts SQL 14/14, CS-6 verdict cache 8/8, migration 17 10/10 |
+
+- **Bindings refreshed (2):** `backend-logic/package.json` and `backend-logic/package-lock.json`. `checkLegalRelease` shows the 4 inherited issues plus android's 21 client files.
+- **At release 2:** no install at the grant. The grant session verifies the lock sha in R and `npm audit --omit=dev` (0 critical/high), and Railway's `npm ci` installs this lock.

@@ -1,7 +1,7 @@
 # Interim privacy disclosure `safety-checks-interim`: proposal for the owner's grant
 
 - **Decision:** owner, 31 Oct 2026: the served Privacy Policy omits the Arachnid Shield check that has been live since release 1. Add the owner's exact text as section `safety-checks-interim`, without activating the updated policy (v2 / r6).
-- **Status:** the server part is on `server/platform-sweep` (this commit): the notice is data in `shared/legal/catalog.json`. The client render is android's (one bound file). **Nothing is deployed, and nothing in production changed.**
+- **Status:** ready for the owner's grant. The guarded branch `server/privacy-interim-web` `e3fe4906` holds the live website commit R4, android's renderer `c37dee83` and this notice (§5). Its legal integrity and renderer test pass; the web build itself is grant step B. **Nothing is deployed, and nothing in production changed.**
 - **Answer to "can it ship before release 2":** **yes, as a web-only release** with its own owner grant (§4). The phone apps show it only from their next build.
 
 ## 1. The text (verbatim)
@@ -68,6 +68,41 @@ The sha256 of the paragraph (UTF-8) is `254dba5bdee8eda867ecb48e1546905d02e78b2c
 
 **Release 2:** its R carries the same catalog field and android's change, so the two releases don't conflict.
 
-## 5. The owner's grant, in one line
+## 5. The prepared web-only release (assembled 31 Oct, not built; `phase3-round3.md` §11.1)
 
-"Build the web-only tree `<commit>` (deployed web commit + `safety-checks-interim`) and deploy it to Vercel production; roll back to `<P0 deployment>`." The server prepares `<commit>` when android's render change is in.
+- **Live website** (read-only at preparation):
+  - Vercel `dpl_5zYtrzG7igbziiHaAMGC8AH2FyUN` on `rorasocial.com` and `app.rorasocial.com`;
+  - `gitSource.sha` = R4 `55a42b251f6fe49b9eedc4dde94fc4b5e75c78d3` (ref `server/main-batch5-r`), read from the Vercel API. This is the rollback target.
+- **Branch `server/privacy-interim-web`**, head **`e3fe4906d4b9d71002ff465d684efe61c64a40d8`**:
+  - R4 → `2d6c7583`: android's `c37dee83`, renderer and test only, patch-identical;
+  - → `e3fe4906`: the `2739820c` catalog (exactly R4's catalog plus `interimNotices`) and the one binding `CurrentPolicy.jsx` `1b026e10…` → `ef4d35b2…`, which equals android's required hash.
+  - 4 files differ from R4. The deploy guard (`git.deploymentEnabled:false`) is kept. R4's workflows run only on main pushes and pull requests, so the push started nothing, and no Vercel deployment appeared.
+- **Checked on the branch tree:**
+  - the build's own legal guard `assertLegalArtifactIntegrity()` passes (349 bindings; `activationAllowed=false`);
+  - `checkLegalRelease` shows only the 4 inherited issues;
+  - android's renderer test passes 4/4 against the branch's real catalog;
+  - the notice applies to the served privacy id; its sha256 is `254dba5b…`; documents, current and upcoming are identical to R4.
+- **Not built in the relay turn:** `check_go client-build-check` is refused in `server-fix-continue`. The build is grant step B below.
+- **Passive baseline** (`evidence/interim-web/interim-notice-check.mjs`): both hosts serve no notice today, and the positive control (the served privacy id) is found, so the check does read the bundled catalog.
+
+## 6. The owner's grant steps
+
+- **P0 (read-only):**
+  - `vercel inspect rorasocial.com` and `app.rorasocial.com` (scope `joshua-nyamoris-projects`) both read `dpl_5zYtrzG7igbziiHaAMGC8AH2FyUN`, and the API `gitSource.sha` is R4. Record it as the rollback target;
+  - `git fetch origin server/privacy-interim-web`: the head is `e3fe4906…`, and `git diff --stat 55a42b25 e3fe4906` lists the 4 files;
+  - the API `/health` is noted. Nothing on Railway changes.
+- **B (local build check, operator worktree at `e3fe4906`, in `rora-frontend`):**
+  - `npm ci` and `npm run build`. `buildStart` runs the legal integrity guard, and it must pass;
+  - the private-data-plane bundle assertion, as in R4;
+  - `node --test src/pages/legal/CurrentPolicy.test.mjs` (4/4).
+- **W1:** one Vercel `POST /v13/deployments` with `target: production` and `gitSource {github, repoId 1120928789, ref server/privacy-interim-web, sha e3fe4906d4b9d71002ff465d684efe61c64a40d8}`. This is round 3's `w1-deploy.mjs` with only the source and the rollback id changed. No Railway or API change.
+- **V (passive):**
+  - `node docs/reports/platform-sweep-2026-10/server/evidence/interim-web/interim-notice-check.mjs` reports, on both hosts, `catalogReached`, `sectionId` and `paragraph` all true;
+  - `vercel inspect` on both hosts reads the new deployment, with `gitSource.sha` `e3fe4906`;
+  - `/privacy` shows "Safety checks on images and videos" after Overview.
+- **Rollback:** promote `dpl_5zYtrzG7igbziiHaAMGC8AH2FyUN` again (Vercel instant rollback). Nothing else needs undoing.
+- **Phones:** the notice reaches them with the release 2 builds. Release 2's R carries the same catalog field and android's same renderer bytes, so it supersedes this deployment.
+
+## 7. The owner's grant, in one line
+
+"Deploy `server/privacy-interim-web` `e3fe4906` to Vercel production (steps §6); roll back to `dpl_5zYtrzG7igbziiHaAMGC8AH2FyUN`."

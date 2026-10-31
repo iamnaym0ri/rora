@@ -133,7 +133,7 @@
     "16-10": "no precise location, no ads, no purchases, no sale of data: all already true (SECTION_509_052 in the parent-link contract)."
   },
   "limits": [
-    "Rora Main has no follow relationship (live: no follow table; friends rows are always mutual). On Main the friend connection stands in for 'follows' (narrower, never wider). A Main follow is a product decision recorded under UNRESOLVED (phase3-round3.md section 9.1).",
+    "Rora Main has no follow relationship (live: no follow table; friends rows are always mutual). On Main the friend connection the teen sent or accepted stands in for 'follows' (narrower, never wider). DECIDED by the coordinator on 31 Oct (#1463 decisions, option a); a Main follow would be a later product change.",
     "Groups: an adult friend can add a teen to a Main group with members the teen doesn't know (members must be the inviter's friends); Verse group threads (more than two members) are not re-checked on send, and Verse group member adds read the Verse allowDMs only. Group CALLS are covered (every peer).",
     "Verse member search and the public Verse Library are not filtered by the owner's age in this version (only Verse Hub recommendations).",
     "The adult setting verseSystem.data.allowPersonalization does not switch off the Verse 'for you' feed for adults (an existing gap, not changed here; backlog)."
@@ -142,5 +142,8 @@
   "changes": {
     ".1 (30 Oct 2026)": "first version (014).",
     ".2 (owner decision 31 Oct 2026)": "the follow rule replaces mutual friends: both directions, new and existing conversations, Verse on persona follows, Main on the friend connection (no Main follow exists); calls (CS-2 / 16-6b) on the same rule. Wire shapes unchanged; one new reason string ('You can only message your friends.')."
+  },
+  "decisions": {
+    "Main follow stand-in": "coordinator 31 Oct (decisions on #1463): (a) friends the teen sent or accepted on Main; persona follows in a Verse. Text only, no rule or wire change, so the version stays .2."
   }
 }
