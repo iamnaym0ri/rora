@@ -1,0 +1,14 @@
+(node:42632) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+postgres (PostgreSQL) 18.4
+PASS baseline equals the live ACL (anon SELECT+MAINTAIN, authenticated SELECT+DELETE+MAINTAIN) and authenticated reads its own row
+PASS drift guard: an extra anon privilege makes the migration refuse with nothing changed
+PASS apply: anon and authenticated hold no privilege; service_role unchanged; policies unchanged
+PASS the column is the TRACK_B column: text, nullable, its exact comment; existing rows keep NULL
+PASS D-066 shape: service_role reads and writes the new column; anon and authenticated are refused (42501)
+PASS re-running the migration refuses (already applied) and changes nothing
+PASS rollback refuses while a token is stored, and changes nothing
+PASS rollback with no token: the column is dropped and the exact prior ACL returns; rows are kept
+PASS a second rollback refuses; forward after rollback works
+
+migration21OauthIdentities.pgproof: all checks passed

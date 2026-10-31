@@ -1,0 +1,4 @@
+postgres (PostgreSQL) 18.4
+REPRODUCED candidate: guard passed with a runtime write uncommitted; DROP waited; runtime write committed; rollback succeeded and removed the populated column.
+CONTROL lock before guard: waits for runtime write; then refuses rollback; column and one synthetic stored value retained.
+Disposable cluster stopped and removed.

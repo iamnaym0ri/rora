@@ -1,0 +1,14 @@
+......./Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-37f15ac0/source/embed-worker/proofs/scan_parts_contract.py:38: ResourceWarning: unclosed file <_io.TextIOWrapper name='/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-37f15ac0/source/embed-worker/rora_embed_worker.py' mode='r' encoding='utf-8'>
+  source = open(os.path.join(HERE, "rora_embed_worker.py"), encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-37f15ac0/source/embed-worker/proofs/scan_parts_contract.py:334: ResourceWarning: unclosed file <_io.TextIOWrapper name='/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-37f15ac0/source/embed-worker/rora_embed_worker.py' mode='r' encoding='utf-8'>
+  source = open(os.path.join(HERE, "rora_embed_worker.py"), encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+....../Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-37f15ac0/source/embed-worker/proofs/scan_parts_contract.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-37f15ac0/source/embed-worker/rora_embed_worker.py' mode='r' encoding='utf-8'>
+  source = open(os.path.join(HERE, "rora_embed_worker.py"), encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..........
+----------------------------------------------------------------------
+Ran 24 tests in 0.790s
+
+OK

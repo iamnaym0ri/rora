@@ -1,5 +1,14 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest server delta: CHANGES-REQUIRED on37f15ac0 (release2.1).**
+[server-review-37f15ac0.md](server-review-37f15ac0.md) records one blocking P1,
+PS-SEC-DB-721: rollback misses an in-flight Apple token write, then drops the
+populated column after commit. Exact rollback reproduced on disposablePG18.4;
+lock-before-guard control refuses and retains the value. F1/F2/062 and forward21
+accepted within scope;13Node/24worker/5extra refusal/9SQL checks pass.
+No production, phone or product edit. Exact CI state is in the review evidence.
+
+
 **Latest native delta: optional TAKE IT DOWN contact phone declaration.**
 [release21-privacy-phone.md](release21-privacy-phone.md) records the sole native
 change from reviewed `2f5ea072`: PhoneNumber, linked, no tracking, App Functionality.

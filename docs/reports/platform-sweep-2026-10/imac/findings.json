@@ -421,5 +421,22 @@
     "supersedes": [],
     "proposed_fix": "Android: preserve member/visitor audience menu and structural Exit through the actual OPEN_COMMAND_PANEL entry route despite operator recipe opt-out. Reconcile touched help/route guards without widening authority. Add launcher-through-intent runtime coverage and recheck opt-out menu/Exit/Back on the iPhone.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-DB-721",
+    "workstream": "A",
+    "surface": "db",
+    "title": "Migration 21 rollback can drop a newly committed Apple revocation token",
+    "criterion": "PLATFORM-SWEEP r3 migration data-preserving rollback requirement; ASVS 5.0.0 L2 data protection and Apple revocation-on-deletion consistency, pinned 2026-10-28",
+    "severity": "P1",
+    "evidence": [
+      "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-31_21_oauth_identities_apple_column.rollback.sql:19,29 @ 37f15ac04699ea33df04853db99265b97496b17b: token absence checked before acquiring the table lock required for DROP",
+      "D/local disposable PostgreSQL18.4: evidence/server-review-37f15ac0/reviewer-rollback-race.mjs sends the exact candidate rollback as one query while service_role has an uncommitted synthetic token write. The guard sees NULL; DROP waits for the writer; writer commits; rollback succeeds and removes the populated column. rollback-race.txt records outcome without token values.",
+      "D/control: adding a test-only ACCESS EXCLUSIVE table lock before the guard makes the same schedule wait, then refuse with P0001; column and synthetic stored value remain. No production writes."
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Acquire the table lock before reading the token-preservation guard and retain it through DROP/grant restoration; add this concurrent service_role writer scenario to migration21OauthIdentities.pgproof.mjs, refresh rollback hash and rerun CI on the corrected source. Keep the operational Apple-disable prerequisite.",
+    "owner_decision_needed": false
   }
 ]
