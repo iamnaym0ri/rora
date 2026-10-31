@@ -1,0 +1,12 @@
+{
+  "configuration": "Debug",
+  "exitCode": 65,
+  "provisioningUpdatesAllowed": false,
+  "errors": [
+    "Provisioning profile \"iOS Team Provisioning Profile: com.rorasocial.app\" doesn't include the Declared Age Range capability. (in target 'App' from project 'App')",
+    "Provisioning profile \"iOS Team Provisioning Profile: com.rorasocial.app\" doesn't include the Sign In with Apple capability. (in target 'App' from project 'App')",
+    "Provisioning profile \"iOS Team Provisioning Profile: com.rorasocial.app\" doesn't include the com.apple.developer.applesignin and com.apple.developer.declared-age-range entitlements. (in target 'App' from project 'App')"
+  ],
+  "entitlementsRemoved": false,
+  "signingAttemptOnly": true
+}

@@ -288,3 +288,12 @@ No Main post,other-member interaction,report,comment,like,follow,DM,call or vide
 717 residue remains untouched and separate. Server owns storage reconciliation;
 normal post DELETE/readback is proved, not physical blob-erasure.
 Evidence: release1-iphone-receipt.md and evidence/release1-attempt3/receipt.json.
+
+
+## Client 3eef61b3 parity checkpoint — no social actions
+
+Execution imac-mvvmng77-ifif9. Passive device lock read only: passcode required.
+No WDA start, app UI access, fresh preservation, install, flow, content write or
+cleanup. Ledger delta zero. Historical717draft/failed actions remain untouched.
+Source/fixture/unsigned-build evidence is separate from phone proof.
+Evidence: client-parity-3eef61b3.md and evidence/client-parity-3eef61b3/.
