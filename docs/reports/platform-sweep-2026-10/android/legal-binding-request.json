@@ -1,5 +1,5 @@
 {
-  "base": "53a074b122ff378bf5b7cd6ab0c5b6b0e87e0c1f",
+  "base": "a8409961fdc470fa118760862c4e565eb826b4bd",
   "mergedServer": "1bc24f8a6314faf4b74c81ebaba1ac2b0a70f318",
   "activationAllowed": false,
   "files": {
@@ -37,8 +37,8 @@
     }
   },
   "instruction": "Directive243: server folds this latest cumulative request once when publishing CS server-source. Preserve unrelated bindings and activationAllowed=false. No intermediate refresh. Android then incorporates that source once, runs guarded ordinary build and publishes ONE client-source with R3C fixes and CS delta.",
-  "candidate": "Progress: Main/Showcase CS-1 consumers and carried R3C corrections; remaining CS clients not complete.",
+  "candidate": "Progress: Aesthetic phone/Main/Showcase CS-1 subsets and carried R3C corrections; remaining CS clients and Settings 719 not complete.",
   "reviewBase": "b5c927f4e56ee2451500688119f70fa7439c4abb",
   "boundFilesFinal": false,
-  "status": "Same8requiredhashes:6match,2inheritedmismatches. Main composer chunk adds no bound edit. Full CS bound files not final; no intermediate refresh requested."
+  "status": "Same eight required hashes: six match, two inherited mismatches. Aesthetic phone composer adds no bound edit. Full CS bound files not final; no intermediate refresh requested."
 }

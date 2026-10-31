@@ -142,12 +142,13 @@ test("phone composer: a held post or edit stays in place with its notice, and le
 
 test("phone composer: a refused post or edit keeps the draft; no Retry or Save until it changes", () => {
   const submit = between(phone, "const submit = useCallback(async () => {", "const retryFailedSubmit");
-  const failure = between(submit, "} catch (err) {", "return;");
+  // Inspect the whole catch: file refusals and retired sessions return earlier.
+  const failure = between(submit, "} catch (err) {", "}, [canPost");
   assert.match(failure, /const failure = editErrorOutcome\(err\);/, "creates and edits alike");
   assert.match(failure, /setRefusedFingerprint\(failure\.outcome === EDIT_OUTCOME\.REFUSED \? currentFingerprint : null\);/);
   assert.doesNotMatch(failure, /discardSavedDraft|emitIntent|goBackToFeed/, "nothing in the refusal path drops the draft or leaves");
   assert.match(phone, /if \(refusedFingerprint !== null && refusedFingerprint === currentFingerprint\) return false;/, "Save waits for a change");
-  assert.match(phone, /\{refusedFingerprint !== null \? null : \(/, "no Retry for a refusal");
+  assert.match(phone, /refusedFingerprint !== null \? null : \(/, "no Retry for a refusal");
 });
 
 test("desktop composer: a held post or edit stays open with its notice; a refusal does not close", () => {

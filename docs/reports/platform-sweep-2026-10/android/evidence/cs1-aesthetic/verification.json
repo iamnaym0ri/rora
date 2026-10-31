@@ -1,0 +1,66 @@
+{
+  "status": "Aesthetic phone composer CS-1 subset fixed-unverified on source/fixtures; canonical 906 remains in progress",
+  "base": "a8409961fdc470fa118760862c4e565eb826b4bd",
+  "inputHashes": {
+    "docs/reports/platform-sweep-2026-10/android/r3-cs1-main-composer.md": "8bccf34968783f3881984c929429f4ee5c89fbf97d352742e4d36407644533b9",
+    "docs/reports/platform-sweep-2026-10/android/evidence/cs1-main-composer/verification.json": "003d0dad80a9f170c4d10dc2e0267ffe8a82e25c7abb85e4bf375243f43bdc9d",
+    "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json": "472835d23978b50a2b0630a7792639d68bc565e6cea49cee80763aa05a492533"
+  },
+  "fixture": {
+    "version": "cs1-scan-2026-10-30.1",
+    "source": "60111dd39aab49edb06d8af276060040253514cf",
+    "path": "docs/reports/platform-sweep-2026-10/server/contracts/cs1-scan-contract.json",
+    "sha256": "a66c844cd3170d130e5c5c317b32d4cd1d6fe87c7dd31f2a252d6ae454b8a8fa",
+    "use": "fixture only; no incorporation"
+  },
+  "before": "Actual component failed safe exact refusal copy assertion",
+  "nodeTests": {
+    "pass": 37,
+    "fail": 0
+  },
+  "browser": {
+    "checks": 107,
+    "external": 0,
+    "realApi": 0,
+    "errors": []
+  },
+  "lint": {
+    "files": 4,
+    "errors": 0,
+    "warnings": 0
+  },
+  "testCorrection": "Existing text-refusal source test reads catch through callback dependency boundary instead of first return; retained no-discard/no-navigation and refusal assertions; runtime text-refusal proof added.",
+  "screenshots": {
+    "cs1-aesthetic-refusal.png": "6a572e28633ba89cb4b29f9e355640e0bce7b33b2af83c4af9a7d92c6a7aeb8d"
+  },
+  "legal": {
+    "total": 349,
+    "matching": 347,
+    "pending": [
+      "rora-frontend/src/blocks/features/settingsBlock.jsx",
+      "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx"
+    ],
+    "activationAllowed": false,
+    "cumulativeRequestFiles": 8,
+    "newBindingChangesThisTurn": 0,
+    "refresh": "server folds latest request at final CS server-source, directive243; no intermediate refresh"
+  },
+  "changedSourceFiles": {
+    "rora-frontend/src/main/contracts/editOutcome.test.mjs": "96b0a61e3a10e763f8ce92ee3c6e8ce5d809a8bb5871e9ed8ee25117f728b812",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneComposer.jsx": "d941c245ab6798cbd35230cb1efb404bf18858ec55239dd6633e443f14d9f831"
+  },
+  "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "deployGuards": "three git.deploymentEnabled=false",
+  "build": "not run; final candidate waits for CS server-source and binding refresh",
+  "serverIncorporation": "none; backend/shared/admin still1bc24f8a",
+  "mainUiTouched": "none",
+  "phone": "untouched; no physical evidence",
+  "socialLedgerDelta": 0,
+  "limits": [
+    "Legacy desktop postCuration and VerseDM/LookInto consumers open",
+    "Settings719 approved and queued; native reviewed at2f5ea072",
+    "Aesthetic direct multipart unknown-outcome handling unchanged",
+    "Late unmounted refusal fixture settles before reopening",
+    "Final build, reviews, both-phone parity and live proof pending"
+  ]
+}

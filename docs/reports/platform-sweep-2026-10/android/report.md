@@ -407,3 +407,8 @@ Task android-fix-continue, execution android-mvvrdyna-8qgyh, base53a074b1. PS-SA
 Full report: C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-cs1-main-composer.md
 Evidence: C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/cs1-main-composer/verification.json
 Context: C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md
+
+
+## Revision 3: Aesthetic phone CS-1 refusal subset
+
+PS-SAFE-API-906 phone create/edit subset fixed-unverified on source/fixtures; canonical906/PS-3.20 remain in progress. Exact typed400 safe copy, durable refusal/no resend, draft/existing edit media preservation, explicit removal and replacement.107 browser assertions and37 focused Node tests pass; four-file lint clean. No Main UI change, phone/build/install or social action. Same two inherited bindings await final CS server-source per243. Remaining desktop Aesthetic/VerseDM/LookInto and approved Settings719 are open. See r3-cs1-aesthetic.md and evidence/cs1-aesthetic/verification.json.

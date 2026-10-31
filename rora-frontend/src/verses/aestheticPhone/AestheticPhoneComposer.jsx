@@ -51,6 +51,8 @@ import {
   X,
 } from "lucide-react";
 import axios from "../../axios.jsx";
+import { unusableFileError, unusableFileMessage } from "../../platform/mediaRefusal.js";
+import { nativeSessionBoundary } from "../../platform/sessionBoundary.js";
 import { EDIT_OUTCOME, createResponseOutcome, editErrorOutcome, editResponseOutcome } from "../../main/contracts/editOutcome.js";
 import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
@@ -206,9 +208,12 @@ export default function AestheticPhoneComposer({ verseName }) {
   const mode = postId ? "edit" : "create";
 
   // ---- Draft state ----
-  const [fields, setters, recovery] = useDurableFields(`aesthetic:1:${verseId}:${postId || 'new'}`, { caption: "", vibeTags: [], vibeInput: "", visibility: "public", contentWarning: false, primaryAesthetic: "", missingFiles: [] });
-  const { caption, vibeTags, vibeInput, visibility, contentWarning, primaryAesthetic, missingFiles } = fields;
-  const { setCaption, setVibeTags, setVibeInput, setVisibility, setContentWarning, setPrimaryAesthetic, setMissingFiles } = setters;
+  const draftScope = `aesthetic:1:${verseId}:${postId || 'new'}`;
+  const scopeRef = useRef(draftScope);
+  scopeRef.current = draftScope;
+  const [fields, setters, recovery] = useDurableFields(draftScope, { caption: "", vibeTags: [], vibeInput: "", visibility: "public", contentWarning: false, primaryAesthetic: "", missingFiles: [], fileRefusal: "" });
+  const { caption, vibeTags, vibeInput, visibility, contentWarning, primaryAesthetic, missingFiles, fileRefusal } = fields;
+  const { setCaption, setVibeTags, setVibeInput, setVisibility, setContentWarning, setPrimaryAesthetic, setMissingFiles, setFileRefusal } = setters;
   const discardSavedDraft = recovery.discard;
   const recoveredAtMount = useRef(recovery.hasSaved);
   const [showVisibilitySheet, setShowVisibilitySheet] = useState(false);
@@ -394,17 +399,18 @@ export default function AestheticPhoneComposer({ verseName }) {
   const editorAvailable = mode !== "edit" || editReady;
 
   const canPost = useMemo(() => {
-    if (uploading || inReview) return false;
+    if (uploading || inReview || fileRefusal) return false;
     if (refusedFingerprint !== null && refusedFingerprint === currentFingerprint) return false;
     if (editLoading) return false;
     if (!editorAvailable || editError) return false;
     const hasMedia = media.some((m) => m.status !== "removed");
     const hasCaption = caption.trim().length > 0;
     return hasMedia || hasCaption;
-  }, [uploading, inReview, refusedFingerprint, currentFingerprint, editLoading, editorAvailable, editError, media, caption]);
+  }, [uploading, inReview, fileRefusal, refusedFingerprint, currentFingerprint, editLoading, editorAvailable, editError, media, caption]);
 
   // ---- Media handlers ----
   const addFiles = useCallback((files) => {
+    if (fileRefusal || uploading) return;
     const list = Array.from(files || []);
     if (!list.length) return;
     setUploadError("");
@@ -437,7 +443,7 @@ export default function AestheticPhoneComposer({ verseName }) {
       }
       return next;
     });
-  }, []);
+  }, [fileRefusal, uploading]);
 
   const removeStaged = useCallback((id) => {
     setMedia((prev) => {
@@ -543,6 +549,8 @@ export default function AestheticPhoneComposer({ verseName }) {
   // ---- Submit ----
   const submit = useCallback(async () => {
     if (!canPost) return;
+    const generation = nativeSessionBoundary.capture();
+    const currentSubmission = () => nativeSessionBoundary.current(generation) && scopeRef.current === draftScope;
     setUploading(true);
     setUploadError("");
     setRefusedFingerprint(null);
@@ -609,11 +617,12 @@ export default function AestheticPhoneComposer({ verseName }) {
       const res = await axios.post(endpoint, fd, {
         headers: { "Content-Type": "multipart/form-data" },
         onUploadProgress: (evt) => {
-          if (!evt) return;
+          if (!evt || !currentSubmission()) return;
           if (evt.total) setUploadProgress(Math.min(1, evt.loaded / evt.total));
           else if (evt.progress != null) setUploadProgress(Math.min(1, Number(evt.progress) || 0));
         },
       });
+      if (!currentSubmission()) return;
       discardSavedDraft();
       const respPostId =
         res?.data?.postId || res?.data?.id || res?.data?.post?.id || postId || null;
@@ -634,6 +643,32 @@ export default function AestheticPhoneComposer({ verseName }) {
         meta: { source: "phone_composer" },
       });
     } catch (err) {
+      if (!currentSubmission()) return;
+      if (unusableFileError(err)) {
+        // An exact typed refusal is final for these bytes. Keep the text and
+        // existing edit media, but drop submitted local files and their URLs.
+        // Persist the fence even if the composer was unmounted while waiting.
+        const code = err.response.data.code;
+        const submitted = new Set(visibleMedia.filter(item => item.file).map(item => item.id));
+        for (const item of visibleMedia) {
+          if (!submitted.has(item.id) || !objectUrlRef.current.has(item.url)) continue;
+          URL.revokeObjectURL(item.url);
+          objectUrlRef.current.delete(item.url);
+        }
+        setFileRefusal(code);
+        setMissingFiles([]);
+        setMedia(previous => {
+          const remaining = previous.filter(item => !submitted.has(item.id));
+          const first = remaining.find(item => item.status !== 'removed');
+          return first && !remaining.some(item => item.isCover && item.status !== 'removed')
+            ? remaining.map(item => item === first ? { ...item, isCover: true } : item)
+            : remaining;
+        });
+        setActiveMediaId(null);
+        setUploadError(unusableFileMessage(code));
+        setUploading(false);
+        return;
+      }
       // A refused post or edit wrote nothing: the draft stays here to be changed.
       const failure = editErrorOutcome(err);
       setRefusedFingerprint(failure.outcome === EDIT_OUTCOME.REFUSED ? currentFingerprint : null);
@@ -642,7 +677,7 @@ export default function AestheticPhoneComposer({ verseName }) {
       return;
     }
     setUploading(false);
-  }, [canPost, media, verseId, verseType, caption, primaryAesthetic, vibeTags, derivedHashtags, visibility, contentWarning, mode, postId, currentFingerprint, discardSavedDraft, emitIntent]);
+  }, [canPost, media, verseId, verseType, caption, primaryAesthetic, vibeTags, derivedHashtags, visibility, contentWarning, mode, postId, currentFingerprint, discardSavedDraft, emitIntent, draftScope, setFileRefusal, setMissingFiles]);
 
   const retryFailedSubmit = useCallback(() => {
     setUploadError("");
@@ -731,7 +766,7 @@ export default function AestheticPhoneComposer({ verseName }) {
           ? "uploading"
           : inReview
             ? "in-review"
-            : uploadError
+            : uploadError || fileRefusal
               ? "error"
               : editLoading
                 ? "edit-loading"
@@ -807,10 +842,10 @@ export default function AestheticPhoneComposer({ verseName }) {
         </div>
       ) : null}
 
-      {(uploadError || recovery.notice || missingFiles.length > 0 && !media.some(item => item.file)) ? (
+      {(fileRefusal || uploadError || recovery.notice || missingFiles.length > 0 && !media.some(item => item.file)) ? (
         <div className="av-phone-composer__alert av-phone-composer__alert--error" role="alert" data-role="composer-upload-error">
-          <span>{uploadError || recovery.notice || `Reselect your files: ${missingFiles.join(", ")}. Your text and settings were restored.`}</span>
-          {refusedFingerprint !== null ? null : (
+          <span>{fileRefusal ? unusableFileMessage(fileRefusal) : uploadError || recovery.notice || `Reselect your files: ${missingFiles.join(", ")}. Your text and settings were restored.`}</span>
+          {fileRefusal ? <button type="button" disabled={uploading} onClick={() => { setFileRefusal(''); setUploadError(''); }}>Remove refused files</button> : refusedFingerprint !== null ? null : (
             <button type="button" onClick={retryFailedSubmit} data-role="composer-retry-all">
               <RefreshCcw size={14} /> Retry
             </button>
@@ -867,7 +902,7 @@ export default function AestheticPhoneComposer({ verseName }) {
                     className="av-phone-composer__emptyTile"
                     data-role="media-empty-add"
                     onClick={() => fileInputRef.current?.click()}
-                    disabled={uploading}
+                    disabled={uploading || Boolean(fileRefusal)}
                   >
                     <ImageIcon size={20} aria-hidden="true" />
                     <span className="av-phone-composer__emptyTileTitle">Add media</span>
@@ -948,7 +983,7 @@ export default function AestheticPhoneComposer({ verseName }) {
                         className="av-phone-composer__addTile"
                         data-role="media-add-more"
                         onClick={() => fileInputRef.current?.click()}
-                        disabled={uploading}
+                        disabled={uploading || Boolean(fileRefusal)}
                         aria-label="Add more media"
                       >
                         <Plus size={18} aria-hidden="true" />
@@ -970,7 +1005,7 @@ export default function AestheticPhoneComposer({ verseName }) {
                   // Reset so picking the same file twice still fires onChange.
                   e.target.value = "";
                 }}
-                disabled={uploading}
+                disabled={uploading || Boolean(fileRefusal)}
               />
             </section>
 
@@ -1133,7 +1168,7 @@ export default function AestheticPhoneComposer({ verseName }) {
             className="av-phone-composer__toolBtn"
             data-role="toolbar-add-media"
             onClick={() => fileInputRef.current?.click()}
-            disabled={uploading || visibleMedia.length >= MAX_FILES}
+            disabled={uploading || Boolean(fileRefusal) || visibleMedia.length >= MAX_FILES}
           >
             <ImageIcon size={18} aria-hidden="true" />
             <span>Media</span>
@@ -1143,7 +1178,7 @@ export default function AestheticPhoneComposer({ verseName }) {
             className="av-phone-composer__toolBtn"
             data-role="toolbar-camera"
             onClick={() => fileInputRef.current?.click()}
-            disabled={uploading || visibleMedia.length >= MAX_FILES}
+            disabled={uploading || Boolean(fileRefusal) || visibleMedia.length >= MAX_FILES}
           >
             <Camera size={18} aria-hidden="true" />
             <span>Camera</span>

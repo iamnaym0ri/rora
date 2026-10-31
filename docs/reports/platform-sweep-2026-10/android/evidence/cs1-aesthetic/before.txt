@@ -1,0 +1,4 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright-cli -s=cs1aesthetic run-code --filename tests/fixtures/platform-sweep-cs1-aesthetic.browser.mjs
+### Error
+Error: safe exact refusal copy
