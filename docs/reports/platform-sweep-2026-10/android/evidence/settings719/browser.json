@@ -1,0 +1,187 @@
+{
+  "checks": 95,
+  "external": 0,
+  "realApi": 0,
+  "errors": [],
+  "measurements": [
+    {
+      "name": "default",
+      "modal": {
+        "x": 20,
+        "y": 20,
+        "width": 374,
+        "height": 468,
+        "top": 20,
+        "right": 394,
+        "bottom": 488,
+        "left": 20
+      },
+      "field": {
+        "x": 37,
+        "y": 354.9375,
+        "width": 340,
+        "height": 93.0625,
+        "top": 354.9375,
+        "right": 377,
+        "bottom": 448,
+        "left": 37
+      },
+      "scroll": 0,
+      "outer": 0,
+      "closeHit": true,
+      "host": "main-settings-shell is-phone-settings is-phone-settings-detail",
+      "headerInert": true,
+      "bodyInert": true,
+      "active": "TEXTAREA"
+    },
+    {
+      "name": "large",
+      "modal": {
+        "x": 20,
+        "y": 20,
+        "width": 320,
+        "height": 350,
+        "top": 20,
+        "right": 340,
+        "bottom": 370,
+        "left": 20
+      },
+      "field": {
+        "x": 37,
+        "y": 228.125,
+        "width": 286,
+        "height": 133,
+        "top": 228.125,
+        "right": 323,
+        "bottom": 361.125,
+        "left": 37
+      },
+      "scroll": 555,
+      "outer": 0,
+      "closeHit": false,
+      "host": "main-settings-shell is-phone-settings is-phone-settings-detail",
+      "headerInert": true,
+      "bodyInert": true,
+      "active": "TEXTAREA"
+    },
+    {
+      "name": "panned",
+      "modal": {
+        "x": 20,
+        "y": 64,
+        "width": 374,
+        "height": 468,
+        "top": 64,
+        "right": 394,
+        "bottom": 532,
+        "left": 20
+      },
+      "field": {
+        "x": 37,
+        "y": 437.234375,
+        "width": 340,
+        "height": 93.0625,
+        "top": 437.234375,
+        "right": 377,
+        "bottom": 530.296875,
+        "left": 37
+      },
+      "scroll": 0,
+      "outer": 0,
+      "closeHit": true,
+      "host": "main-settings-shell is-phone-settings is-phone-settings-detail",
+      "headerInert": true,
+      "bodyInert": true,
+      "active": "TEXTAREA"
+    },
+    {
+      "name": "email-code",
+      "modal": {
+        "x": 20,
+        "y": 20,
+        "width": 374,
+        "height": 468,
+        "top": 20,
+        "right": 394,
+        "bottom": 488,
+        "left": 20
+      },
+      "field": {
+        "x": 37,
+        "y": 367.765625,
+        "width": 340,
+        "height": 110.75,
+        "top": 367.765625,
+        "right": 377,
+        "bottom": 478.515625,
+        "left": 37
+      },
+      "scroll": 118,
+      "outer": 0,
+      "closeHit": false,
+      "host": "main-settings-shell is-phone-settings is-phone-settings-detail",
+      "headerInert": true,
+      "bodyInert": true,
+      "active": "TEXTAREA"
+    },
+    {
+      "name": "android-native-cover",
+      "modal": {
+        "x": 21.340667724609375,
+        "y": 28.4140625,
+        "width": 369.31866455078125,
+        "height": 464.6266784667969,
+        "top": 28.4140625,
+        "right": 390.6593322753906,
+        "bottom": 493.0407409667969,
+        "left": 21.340667724609375
+      },
+      "field": {
+        "x": 38.21813201904297,
+        "y": 379.0403137207031,
+        "width": 335.563720703125,
+        "height": 92.39169311523438,
+        "top": 379.0403137207031,
+        "right": 373.78185272216797,
+        "bottom": 471.4320068359375,
+        "left": 38.21813201904297
+      },
+      "scroll": 0,
+      "outer": 0,
+      "closeHit": true,
+      "host": "main-settings-shell is-phone-settings is-phone-settings-detail",
+      "headerInert": true,
+      "bodyInert": true,
+      "active": "TEXTAREA"
+    }
+  ],
+  "desktop": {
+    "modal": {
+      "x": 360,
+      "y": 176.96875,
+      "width": 560,
+      "height": 546.0625,
+      "top": 176.96875,
+      "right": 920,
+      "bottom": 723.03125,
+      "left": 360
+    },
+    "field": {
+      "x": 381,
+      "y": 479.4375,
+      "width": 518,
+      "height": 93.0625,
+      "top": 479.4375,
+      "right": 899,
+      "bottom": 572.5,
+      "left": 381
+    },
+    "scroll": 0,
+    "outer": 0,
+    "closeHit": true,
+    "host": "main-settings-card-body",
+    "headerInert": false,
+    "bodyInert": false,
+    "active": "BUTTON"
+  }
+}

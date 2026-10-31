@@ -34,6 +34,19 @@ describe("birthday completion and returning sessions", () => {
     expect(result.body).toEqual({ birthdayRequired: false });
   });
 
+  // PS-AGE-API-902 (owner 16-5): locked after sign-up.
+  test("an account that already has a birthday keeps it: 409 birthday_locked (birthdayRequired false), nothing saved", async () => {
+    mocks.save.mockResolvedValue("existing");
+    const { app, session } = fixture();
+    const result = await request(app).post("/birthday").send({ birthDate: "1999-01-01" });
+    expect(result.status).toBe(409);
+    expect(result.body).toEqual({ code: "birthday_locked", birthdayRequired: false, contact: "rora-contact@rorasocial.com",
+      message: "Your birthday can't be changed. Contact rora-contact@rorasocial.com if it's wrong." });
+    expect(session.save).not.toHaveBeenCalled();
+    mocks.save.mockResolvedValue("saved");
+    expect((await request(app).post("/birthday").send({ birthDate: "2000-02-29" })).status).toBe(200);
+  });
+
   test.each([{ userId: null }, { userId: 41, sessionId: 42 }])("rejects missing or mismatched identity", async (options) => {
     const { app } = fixture(options);
     expect((await request(app).post("/birthday").send({ birthDate: "2000-02-29" })).status).toBe(401);

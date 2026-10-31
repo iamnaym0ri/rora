@@ -1,0 +1,107 @@
+[
+  {
+    "url": "/terms",
+    "fileName": "public-legal/terms.html",
+    "bytes": 9685
+  },
+  {
+    "url": "/privacy",
+    "fileName": "public-legal/privacy.html",
+    "bytes": 8503
+  },
+  {
+    "url": "/contact",
+    "fileName": "public-legal/contact.html",
+    "bytes": 13948
+  },
+  {
+    "url": "/child-safety",
+    "fileName": "public-legal/child-safety.html",
+    "bytes": 9297
+  },
+  {
+    "url": "/delete-account",
+    "fileName": "public-legal/delete-account.html",
+    "bytes": 7647
+  },
+  {
+    "url": "/community-guidelines",
+    "fileName": "public-legal/community-guidelines.html",
+    "bytes": 5217
+  },
+  {
+    "url": "/legal/history",
+    "fileName": "public-legal/legal/history.html",
+    "bytes": 5488
+  },
+  {
+    "url": "/legal/upcoming",
+    "fileName": "public-legal/legal/upcoming.html",
+    "bytes": 5285
+  },
+  {
+    "url": "/legal/history?document=terms%3A2026-03-12%3A0fd2e027afe65b6a",
+    "fileName": "public-legal/legal/history/0fd2e027afe65b6a.html",
+    "bytes": 10331
+  },
+  {
+    "url": "/legal/history?document=privacy%3A2026-09-05%3A067c5d437baa43d7",
+    "fileName": "public-legal/legal/history/067c5d437baa43d7.html",
+    "bytes": 9118
+  },
+  {
+    "url": "/legal/history?document=privacy%3A2026-09-08.r5%3A846bdf702679b580",
+    "fileName": "public-legal/legal/history/846bdf702679b580.html",
+    "bytes": 42893
+  },
+  {
+    "url": "/legal/history?document=terms%3A2026-09-08.r5%3Ad8976c930f732319",
+    "fileName": "public-legal/legal/history/d8976c930f732319.html",
+    "bytes": 33143
+  },
+  {
+    "url": "/legal/upcoming?document=terms%3A2026-09-08.r5%3Ad8976c930f732319",
+    "fileName": "public-legal/legal/upcoming/d8976c930f732319.html",
+    "bytes": 31092
+  },
+  {
+    "url": "/legal/history?document=privacy%3A2026-09-09.r6%3A6c07fc4c65bec7d8",
+    "fileName": "public-legal/legal/history/6c07fc4c65bec7d8.html",
+    "bytes": 44151
+  },
+  {
+    "url": "/legal/upcoming?document=privacy%3A2026-09-09.r6%3A6c07fc4c65bec7d8",
+    "fileName": "public-legal/legal/upcoming/6c07fc4c65bec7d8.html",
+    "bytes": 41986
+  },
+  {
+    "url": "/legal/history?document=privacy%3A2026-09-12.r7%3A8724ced99a5003a0",
+    "fileName": "public-legal/legal/history/8724ced99a5003a0.html",
+    "bytes": 46372
+  },
+  {
+    "url": "/legal/history?document=privacy%3A2026-09-13.r8%3Afe243316a59ba868",
+    "fileName": "public-legal/legal/history/fe243316a59ba868.html",
+    "bytes": 49732
+  },
+  {
+    "url": "/legal/history?document=terms-2026-03-12-source",
+    "fileName": "public-legal/legal/history/terms-2026-03-12-source.html",
+    "bytes": 10368
+  },
+  {
+    "url": "/legal/history?document=terms-2026-03-12-observed",
+    "fileName": "public-legal/legal/history/terms-2026-03-12-observed.html",
+    "bytes": 9804
+  },
+  {
+    "url": "/legal/history?document=privacy-2026-09-05-source",
+    "fileName": "public-legal/legal/history/privacy-2026-09-05-source.html",
+    "bytes": 9159
+  },
+  {
+    "url": "/legal/history?document=privacy-2026-03-12-observed",
+    "fileName": "public-legal/legal/history/privacy-2026-03-12-observed.html",
+    "bytes": 8213
+  }
+]

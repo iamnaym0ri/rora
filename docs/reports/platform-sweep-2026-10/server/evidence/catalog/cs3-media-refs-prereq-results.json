@@ -1,0 +1,77 @@
+{
+  "startedAt": "2026-10-31T03:52:45.214Z",
+  "readOnly": "on",
+  "identity": "privileged-fallback",
+  "sessionRole": "postgres",
+  "result": {
+    "bySource": {
+      "label": "media_storage_references rows by source_table (counts)",
+      "ok": true,
+      "rows": [
+        {
+          "source_table": "channel_hub_attachment_stages",
+          "n": 10
+        },
+        {
+          "source_table": "channel_hub_message_attachments",
+          "n": 8
+        },
+        {
+          "source_table": "dm_messages",
+          "n": 1
+        },
+        {
+          "source_table": "main_messages",
+          "n": 35
+        },
+        {
+          "source_table": "rora_posts",
+          "n": 111
+        },
+        {
+          "source_table": "user_profiles",
+          "n": 13
+        },
+        {
+          "source_table": "verse_boards",
+          "n": 2
+        },
+        {
+          "source_table": "verse_resources",
+          "n": 13
+        },
+        {
+          "source_table": "verse_sub_accounts",
+          "n": 111
+        },
+        {
+          "source_table": "verses",
+          "n": 1
+        }
+      ],
+      "rowCount": 10
+    },
+    "fenceFn": {
+      "label": "fence and session functions present",
+      "ok": true,
+      "rows": [
+        {
+          "fence": "touch_media_fence_v1(text,text)",
+          "session": "child_safety_operator_session_v1(uuid,uuid)",
+          "removal_text3": null
+        }
+      ],
+      "rowCount": 1
+    },
+    "removalFns": {
+      "label": "begin_media_storage_removal_v1 overloads",
+      "ok": true,
+      "rows": [
+        {
+          "f": "begin_media_storage_removal_v1(text,text,text,text,uuid)"
+        }
+      ],
+      "rowCount": 1
+    }
+  }
+}

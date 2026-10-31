@@ -3,9 +3,10 @@ import {removeBlockedCallParticipants} from './blockedCallCleanup.js';
 import { supabase } from '../../shared/db.js';
 import { runDeletionSweep } from './accountDeletionService.js';
 import { cleanupReliableActionReceipts, cleanupPushRetention } from './mobileRetentionService.js';
-import { recoverMediaReview } from '../../moderationArch/moderation/mediaReviewRecovery.js';
+import { runModerationMediaMaintenance } from '../../moderationArch/moderation/mediaReviewRecovery.js';
 import { logger } from '../../shared/logger.js';
 import { recordWorkerStarted, recordWorkerSucceeded, recordWorkerFailed } from '../../verseArch/configCore/workerObservability.js';
+import { createMaintenanceOperatorAlert } from './maintenanceOperatorAlert.js';
 
 const RETENTION = ['prune_legal_expired_records_v1', 'prune_signup_eligibility_v1',
  'prune_reviewed_admin_records_v1', 'prune_closed_rights_records_v1', 'prune_audience_snapshots_v1', 'prune_safety_media_holds_v1'];
@@ -19,17 +20,37 @@ export function essentialJobs(sweep=runDeletionSweep) {
   ['prune_reviewed_admin_records_v1','prune_closed_rights_records_v1'].includes(name)?{p_limit:100}:{})})),
   {name:'account_deletion',run:sweep}, {name:'blocked_calls',run:removeBlockedCallParticipants}, {name:'learning_cleanup',run:()=>runLearningCleanup()},
   {name:'action_receipts',run:()=>cleanupReliableActionReceipts()}, {name:'push_retention',run:()=>cleanupPushRetention()},
-  {name:'moderation_media',run:()=>recoverMediaReview()},
+  // PS-SAFE-API-002: re-create jobs a failed enqueue never wrote, then wake the
+  // worker for existing jobs EVEN IF re-creation failed (the run still fails).
+  {name:'moderation_media',run:()=>runModerationMediaMaintenance()},
   // CHILD-SAFETY-L1 (iMac review PS-SAFE-API-710/711/712): finish incomplete
   // known-content matches from their stored records and deliver owner alerts.
   // Returns no counts, so the public worker summary never reveals match activity.
-  {name:'known_content_recovery',run:async()=>{const {recoverKnownContentMatches}=await import('../../mediaArch/knownContent/matchHandling.js');await recoverKnownContentMatches();return {};}}];
+  // PS-SAFE-API-012: re-send a TAKE IT DOWN alert that failed at intake (no counts out).
+  {name:'takedown_alerts',run:async()=>{const {retryTakedownAlerts}=await import('./takedownRequestService.js');return retryTakedownAlerts();}},
+  // PS-SAFE-API-011: held text undecided past 14 days expires (the sender is
+  // told), failed notices are re-sent, decision records past a year are deleted.
+  // No counts out.
+  {name:'held_texts',run:async()=>{const {runHeldTextMaintenance}=await import('../../moderationArch/textSafety/heldTextService.js');return runHeldTextMaintenance();}},
+  // PS-AGE-API-904: parent-link invitations past 7 days expire; a link whose teen is
+  // no longer a known minor, or whose parent is no longer an adult account in good
+  // standing, ends (both told). No counts out.
+  {name:'parent_links',run:async()=>{const {runParentLinkMaintenance}=await import('./parentLinkService.js');return runParentLinkMaintenance();}},
+  // CS-3 (PS-SAFE-API-908): the same job retries a child-safety conversation preservation that failed in its
+  // trigger (migration PLATFORM_SWEEP 18). Both always run; the first failure is the job's answer. No counts out.
+  {name:'known_content_recovery',run:async()=>{const {recoverKnownContentMatches}=await import('../../mediaArch/knownContent/matchHandling.js');
+    const {retryConversationPreservations}=await import('../../moderationArch/childSafety/conversationPreservation.js');
+    let failure=null;
+    try{await recoverKnownContentMatches();}catch(error){failure=error;}
+    try{await retryConversationPreservations();}catch(error){failure=failure||error;}
+    if(failure)throw failure;
+    return {};}}];
 }
 // Operational readiness is exercised by authenticated RPCs, durable leases and
 // each job's schema/storage/claim gates. Failure of one job never disables the
 // independent expiry jobs. Future-document/optional-processing gates are separate.
 export function startAccountLifecycleScheduler({enabled=process.env.RORA_ACCOUNT_LIFECYCLE_SCHEDULER!=='false',
- sweep=runDeletionSweep, jobs=essentialJobs(sweep), lease=rpc, intervalMs=60_000, log=logger}={}) {
+ sweep=runDeletionSweep, jobs=essentialJobs(sweep), lease=rpc, intervalMs=60_000, log=logger, attention=createMaintenanceOperatorAlert({log})}={}) {
  if(!enabled) return {enabled:false,stop(){}};
  let running=false, stopped=false;
  const tick=async()=>{
@@ -48,12 +69,15 @@ export function startAccountLifecycleScheduler({enabled=process.env.RORA_ACCOUNT
     const summary=Object.fromEntries(Object.entries(result||{}).filter(([key,value])=>/^[a-zA-Z]+$/.test(key)&&typeof value==='number'));
     await lease('essential_worker_v1',{p_name:name,p_action:'succeeded',p_token:claim.token,p_summary:summary});
     recordWorkerSucceeded(name,{processed:summary.purged??summary.completed??0});
+    attention.succeeded(name);
     log.info({worker:name,summary},'Essential maintenance completed');
    } catch(error) {
     const code=/^[a-zA-Z0-9_]{1,80}$/.test(error?.code||'')?error.code:'essential_job_failed';
     recordWorkerFailed(name,{error:new Error(code)});
     if(claim) await lease('essential_worker_v1',{p_name:name,p_action:'failed',p_token:claim.token,p_summary:{code}}).catch(()=>{});
     log.error({worker:name,code},'Essential maintenance needs retry; inspect essential_worker_state and cleanup steps');
+    // PS-LEGAL-API-041: a job that keeps failing reaches the operator inbox (never awaited here).
+    void attention.failed(name,code);
    } finally {clearInterval(renewal);}
   }}finally{running=false;}
  };

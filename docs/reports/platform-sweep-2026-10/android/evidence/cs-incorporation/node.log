@@ -1,0 +1,16 @@
+✔ work report uses canonical post ID and never the author persona as reporter (0.9405ms)
+✔ native discussion rows are comments, never chat messages or works (0.6577ms)
+✔ C-15.1 persisted receipt remains received when follow-on automation is pending (0.2835ms)
+✔ report validates reason/details before request and retains exact subject in request (1.1748ms)
+✔ only a receipt or exact duplicate contract confirms reporting (0.8063ms)
+✔ B5 reason adapter preserves categories and hides debug errors (0.4595ms)
+✔ grooming reason follows the exact published vocabulary and order (192.097ms)
+✔ grooming reports retain Main/Verse subject identities and optional call metadata (1.2542ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 288.9888

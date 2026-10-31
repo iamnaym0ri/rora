@@ -1,3 +1,5 @@
+import InfoLink from '../../../../pages/legal/InfoLink.jsx';
+import { READER_PROFILE_FIELDS } from '../readerProfileReview.js';
 import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
 // Reader — the ONE overlay set, shared by every layout root.
 //
@@ -22,7 +24,9 @@ import { ReaderAvatarEditor, linkHost, readerAvatarSrc } from "./ReaderParts.jsx
 const READER_NOTE_MAX = 90;
 
 export default function ReaderOverlays({ presentation, actions, works, verseTitle }) {
-  const { discard, confirmAction, identityEditor, curatorEditor, profileOverlay, textNote } = presentation;
+  const { discard, confirmAction, identityEditor, curatorEditor, profileOverlay, profileReview, textNote } = presentation;
+
+  const profileLocked = Boolean(profileOverlay?.busy || profileReview?.pending);
 
   return (
     <>
@@ -198,6 +202,7 @@ export default function ReaderOverlays({ presentation, actions, works, verseTitl
             })}
           </fieldset>
           {curatorEditor.error ? <p className="rd-cmsg" id="rd-curator-error" role="alert">{curatorEditor.error}</p> : null}
+          {curatorEditor.guidelinesPath ? <InfoLink to="/community-guidelines" target="_blank" rel="noopener noreferrer">Community guidelines (opens separately)</InfoLink> : null}
           <div className="rd-cactions">
             <button type="button" className="rd-btn" disabled={curatorEditor.busy || curatorEditor.avatarBusy}
               onClick={actions.closeCuratorEditor}><X className="rd-phone-icon" size={18} aria-hidden="true" /><span className="rd-utility-label">Cancel</span></button>
@@ -216,6 +221,21 @@ export default function ReaderOverlays({ presentation, actions, works, verseTitl
           closeDisabled={profileOverlay.busy || profileOverlay.draft?.avatarBusy}>
           {profileOverlay.loading ? <div className="rd-state">Loading profile…</div> : null}
           {profileOverlay.error ? <p className="rd-cmsg" role="alert">{profileOverlay.error}</p> : null}
+          {profileOverlay.canEdit && (profileReview?.pending || profileReview?.review.items.length || profileReview?.review.error || profileOverlay.error) ? (
+            <section className="rd-cattach" aria-label="Your Reader profile review">
+              {profileReview.pending && !profileReview.review.items.length ? <p role="status">An earlier profile save is not confirmed. Your draft is kept; check status before saving again.</p> : null}
+              {profileReview.review.error ? <p role="status">{profileReview.review.error}</p> : null}
+              {profileReview.review.items.map(item => <div key={item.heldId}>
+                <strong>Your profile change is waiting for review</strong>
+                <p>{item.deliveryUnconfirmed ? 'This profile change could not be confirmed. Check status before saving again.' : 'Your profile has not been confirmed as updated.'}</p>
+                <p>Waiting for review: {item.heldFields.map(field => READER_PROFILE_FIELDS[field]).join(', ')}.</p>
+                <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{item.text}</p>
+                {item.notApplied.length ? <p>Not applied by this review: {item.notApplied.map(field => READER_PROFILE_FIELDS[field]).join(', ')}. Save this separately after review.</p> : null}
+              </div>)}
+              <p><InfoLink to="/community-guidelines">Community guidelines</InfoLink></p>
+              <button type="button" className="rd-btn" disabled={profileOverlay.busy || profileReview.review.loading} onClick={actions.checkProfileSave}>Check profile status</button>
+            </section>
+          ) : null}
           {profileOverlay.profile && !profileOverlay.editing ? (
             <div className="rd-member-profile">
               <span className="rd-cpfp" aria-hidden="true">{readerAvatarSrc(profileOverlay.profile.avatar)
@@ -247,16 +267,16 @@ export default function ReaderOverlays({ presentation, actions, works, verseTitl
           {profileOverlay.editing ? (
             <div className="rd-member-profile-edit">
               <ReaderAvatarEditor id="rd-member-avatar" name={profileOverlay.draft.displayName}
-                avatar={profileOverlay.draft.avatar} busy={profileOverlay.draft.avatarBusy} disabled={profileOverlay.busy}
+                avatar={profileOverlay.draft.avatar} busy={profileOverlay.draft.avatarBusy} disabled={profileLocked}
                 onSelect={actions.selectOpenProfileAvatar} onRemove={actions.removeOpenProfileAvatar} />
               <label className="cl" htmlFor="rd-member-name">Display name</label>
               <input id="rd-member-name" className="rd-cinput" maxLength={80} value={profileOverlay.draft.displayName}
-                disabled={profileOverlay.busy || profileOverlay.draft.avatarBusy}
+                disabled={profileLocked || profileOverlay.draft.avatarBusy}
                 onChange={(event) => actions.setProfileOverlay({ ...profileOverlay, draft: { ...profileOverlay.draft, displayName: event.target.value } })} />
               <label className="cl" htmlFor="rd-member-bio">Biography</label>
-              <textarea id="rd-member-bio" className="rd-cinput" maxLength={400} value={profileOverlay.draft.bio}
+              <textarea disabled={profileLocked} id="rd-member-bio" className="rd-cinput" maxLength={400} value={profileOverlay.draft.bio}
                 onChange={(event) => actions.setProfileOverlay({ ...profileOverlay, draft: { ...profileOverlay.draft, bio: event.target.value } })} />
-              <fieldset className="rd-cattach"><legend className="cl">Links</legend>
+              <fieldset disabled={profileLocked} className="rd-cattach"><legend className="cl">Links</legend>
                 {(profileOverlay.draft.links || []).map((link, index) => (
                   <div className="rd-clinkrow" key={index}>
                     <input className="rd-cinput" aria-label={`Link ${index + 1} label`} maxLength={48} value={link.label || ""}
@@ -280,9 +300,9 @@ export default function ReaderOverlays({ presentation, actions, works, verseTitl
               </fieldset>
               <div className="rd-cactions">
                 <button type="button" className="rd-btn" disabled={profileOverlay.busy || profileOverlay.draft.avatarBusy}
-                  onClick={actions.cancelOpenProfileEdit}><X className="rd-phone-icon" size={18} aria-hidden="true" /><span className="rd-utility-label">Cancel</span></button>
+                  onClick={actions.cancelOpenProfileEdit}><X className="rd-phone-icon" size={18} aria-hidden="true" /><span className="rd-utility-label">{profileReview?.pending ? "Close editor" : "Cancel"}</span></button>
                 <span className="sp" />
-                <button type="button" className="rd-btn primary" disabled={profileOverlay.busy || profileOverlay.draft.avatarBusy} onClick={actions.saveOpenProfile}>
+                <button type="button" className="rd-btn primary" disabled={profileLocked || profileOverlay.draft.avatarBusy || Boolean(profileReview?.review.items.length) || profileReview?.review.loading || Boolean(profileReview?.review.error)} onClick={actions.saveOpenProfile}>
                   {profileOverlay.busy ? <Loader2 size={18} className="rd-skel-spin rd-phone-icon" aria-hidden="true" /> : <Check className="rd-phone-icon" size={18} aria-hidden="true" />}<span className="rd-utility-label">{profileOverlay.busy ? "Saving…" : "Save profile"}</span>
                 </button>
               </div>

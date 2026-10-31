@@ -1,0 +1,128 @@
+{
+  "current": [
+    {
+      "filePath": "rora-frontend/src/main/settings/SettingsPage.jsx",
+      "messages": [
+        {
+          "ruleId": "react-hooks/exhaustive-deps",
+          "severity": 1,
+          "message": "React Hook useCallback has missing dependencies: 'draftSettings' and 'setVerseSelection'. Either include them or remove the dependency array.",
+          "line": 770,
+          "column": 6,
+          "endLine": 770,
+          "endColumn": 83
+        }
+      ],
+      "suppressedMessages": [],
+      "errorCount": 0,
+      "fatalErrorCount": 0,
+      "warningCount": 1,
+      "fixableErrorCount": 0,
+      "fixableWarningCount": 0,
+      "usedDeprecatedRules": []
+    },
+    {
+      "filePath": "rora-frontend/src/pages/Contact.jsx",
+      "messages": [],
+      "suppressedMessages": [],
+      "errorCount": 0,
+      "fatalErrorCount": 0,
+      "warningCount": 0,
+      "fixableErrorCount": 0,
+      "fixableWarningCount": 0,
+      "usedDeprecatedRules": []
+    },
+    {
+      "filePath": "rora-frontend/src/pages/auth/BirthdayCompletion.jsx",
+      "messages": [],
+      "suppressedMessages": [],
+      "errorCount": 0,
+      "fatalErrorCount": 0,
+      "warningCount": 0,
+      "fixableErrorCount": 0,
+      "fixableWarningCount": 0,
+      "usedDeprecatedRules": []
+    },
+    {
+      "filePath": "rora-frontend/src/pages/auth/BirthdayFields.jsx",
+      "messages": [],
+      "suppressedMessages": [],
+      "errorCount": 0,
+      "fatalErrorCount": 0,
+      "warningCount": 0,
+      "fixableErrorCount": 0,
+      "fixableWarningCount": 0,
+      "usedDeprecatedRules": []
+    },
+    {
+      "filePath": "rora-frontend/tests/fixtures/platform-sweep-birthday.jsx",
+      "messages": [],
+      "suppressedMessages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 43,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 43,
+          "endColumn": 23,
+          "suppressions": [
+            {
+              "kind": "directive",
+              "justification": "Standalone local fixture mounted once."
+            }
+          ]
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 49,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 49,
+          "endColumn": 17,
+          "suppressions": [
+            {
+              "kind": "directive",
+              "justification": "Standalone local fixture mounted once."
+            }
+          ]
+        }
+      ],
+      "errorCount": 0,
+      "fatalErrorCount": 0,
+      "warningCount": 0,
+      "fixableErrorCount": 0,
+      "fixableWarningCount": 0,
+      "usedDeprecatedRules": []
+    }
+  ],
+  "baselineSettings": [
+    {
+      "filePath": "rora-frontend/src/main/settings/SettingsPage.jsx",
+      "messages": [
+        {
+          "ruleId": "react-hooks/exhaustive-deps",
+          "severity": 1,
+          "message": "React Hook useCallback has missing dependencies: 'draftSettings' and 'setVerseSelection'. Either include them or remove the dependency array.",
+          "line": 770,
+          "column": 6,
+          "endLine": 770,
+          "endColumn": 83
+        }
+      ],
+      "suppressedMessages": [],
+      "errorCount": 0,
+      "fatalErrorCount": 0,
+      "warningCount": 1,
+      "fixableErrorCount": 0,
+      "fixableWarningCount": 0,
+      "usedDeprecatedRules": []
+    }
+  ],
+  "currentExit": 0,
+  "baselineExit": 0,
+  "baselineWarningMatches": true
+}

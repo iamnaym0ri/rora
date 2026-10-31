@@ -1,0 +1,29 @@
+✔ Verse writing depends on server access, and refresh keeps that decision (5.7851ms)
+✔ Q5 Main mute survives refresh; old and Main-native API responses stay writable (0.8129ms)
+✔ comment retry presentation refuses access loss, expiry, conflict and cancelled/confirmed operations (4.7529ms)
+✔ Cancel survives restart, blocks resend and keeps original evidence for a later committed lookup (8.1013ms)
+✔ late cancelled POST cannot overwrite the durable stop marker (1.5704ms)
+✔ only the shared comment endpoints map to the published held target kinds (9.1128ms)
+✔ held acknowledgement is scoped, typed and uses submitted text and a fixed link (5.2382ms)
+✔ an operation receipt can restore a hold without inventing a second POST (3.2992ms)
+✔ own held reads reject mixed scopes, decided rows, duplicate IDs and malformed bodies (1.645ms)
+✔ no answer is an unknown outcome, retried under the same operation until the budget runs out (4.1707ms)
+✔ a server that cannot say is unknown, not a refusal (0.4879ms)
+✔ a refusal is never retried automatically, on the first attempt or a later one (0.4385ms)
+✔ the journal and the queue agree: every status the journal releases is a refusal, and only 409/410 are refusals it keeps (0.298ms)
+✔ a 413 says why: the server's words, or the status's when a proxy answers without them (0.4547ms)
+✔ known refusal codes are worded for people (0.2699ms)
+✔ a committed answer settles, whatever its status (0.228ms)
+✔ 401 stops: retrying cannot help until the person signs in (0.2433ms)
+✔ 429 waits longer, a bounded number of times, then stops saying why (0.4182ms)
+✔ journal states: another account drops the job, a held slot is resolved first, an exhausted operation is not called unsent (0.4913ms)
+✔ the row never claims an unknown message was not sent (0.5667ms)
+✔ a row that cannot be sent as it stands offers no tap (0.3655ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 254.1111

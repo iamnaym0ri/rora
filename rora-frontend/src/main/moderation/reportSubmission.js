@@ -32,17 +32,22 @@ export async function submitContentReport(client, subject, reasonCode, details) 
   if (!findReportReason(reasonCode) || text.length > 2000 || (reasonCode === 'other' && text.length < 4)) {
     throw new Error('Choose a reason and add the required details.');
   }
+  const hasCall = subject.callSessionId != null;
+  if (hasCall && !positiveId(subject.callSessionId)) throw new Error('Invalid call reference.');
   try {
     const response = await client.post('/rora/main/moderation/report', {
       subject_type: subject.subjectType, subject_id: String(subject.subjectId),
       origin_architecture: subject.originArchitecture || 'main', verse_type: subject.verseType || null,
       reason_code: reasonCode, details: text || null, subaccount_id: subject.subaccountId || null,
+      ...(hasCall ? { call_session_id: String(subject.callSessionId) } : {}),
     });
     const data = response?.data;
     const hasReceipt = typeof data?.reportId === 'string' ? Boolean(data.reportId.trim()) : positiveId(data?.reportId);
     if (response?.status !== 201 || !hasReceipt || !statuses.has(data?.status)) {
       throw new Error('The report outcome could not be confirmed. Your details are kept.');
     }
+    // callContext describes optional enrichment, never whether the report was
+    // filed. A receipt remains sent even when details could not be attached.
     return { action: 'reported', reportId: data.reportId };
   } catch (error) {
     // This exact duplicate response is the existing server contract. A generic

@@ -40,6 +40,8 @@ html:has(.info-page), body:has(.info-page), #root:has(.info-page) { width: 100%;
 .info-back:hover, .info-action:hover, .legal-section-pagination button:hover:not(:disabled) { background: #1a1a1a; border-color: #777; }
 .info-page a { color: #fff; }
 .info-page a:hover { color: #ff8bd5; }
+.info-safety-links { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: .8rem; }
+.info-safety-links a { display: inline-flex; align-items: center; min-height: 48px; text-underline-offset: 3px; }
 .info-page :is(a, button, article):focus-visible { outline: 2px solid #ff8bd5; outline-offset: 4px; }
 .info-page h1:focus { outline: none; }
 .info-page button:disabled { opacity: .4; cursor: default; }

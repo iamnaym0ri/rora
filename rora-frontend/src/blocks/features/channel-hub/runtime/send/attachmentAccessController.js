@@ -23,7 +23,7 @@ export function createAttachmentAccessController({
     throw new TypeError("Attachment access controller requires an openUrl opener");
   }
   const state = new Map(); // attachmentId -> "loading" | "error"
-  const inflight = new Set();
+  const inflight = new Map();
   const listeners = new Set();
   const previews = new Map(); // attachmentId -> { status, objectUrl? }
   const previewInflight = new Map(); // attachmentId -> AbortController
@@ -67,22 +67,23 @@ export function createAttachmentAccessController({
     },
     async open(messageId, attachmentId) {
       if (disposed || !attachmentId || inflight.has(attachmentId)) return;
-      inflight.add(attachmentId);
+      const abortController = createAbortController();
+      inflight.set(attachmentId, abortController);
       state.set(attachmentId, "loading");
       publish();
       try {
-        const capability = await transport.requestAccess({ verseId, messageId, attachmentId });
-        if (disposed) return;
+        const capability = await transport.requestAccess({ verseId, messageId, attachmentId }, { signal: abortController.signal });
+        if (disposed || inflight.get(attachmentId) !== abortController) return;
         // Hand the URL straight to the browser and keep no reference to it.
         openUrl(capability?.url);
         state.delete(attachmentId);
       } catch {
-        if (disposed) return;
+        if (disposed || inflight.get(attachmentId) !== abortController) return;
         // Content-free: the reason a foreign/expired/missing target failed is
         // never surfaced. A single "error" is all the UI learns.
         state.set(attachmentId, "error");
       } finally {
-        inflight.delete(attachmentId);
+        if (inflight.get(attachmentId) === abortController) inflight.delete(attachmentId);
         if (!disposed) publish();
       }
     },
@@ -119,9 +120,11 @@ export function createAttachmentAccessController({
         if (disposed || previewInflight.get(attachmentId) !== abortController) return;
         const objectUrl = createObjectUrl(blob);
         previews.set(attachmentId, { status: "ready", objectUrl });
-      } catch {
+      } catch (error) {
         if (disposed || previewInflight.get(attachmentId) !== abortController) return;
-        previews.set(attachmentId, { status: "error" });
+        // The owner projection decides whether a missing object is still
+        // loading. Never pass through reason strings, URLs or response bodies.
+        previews.set(attachmentId, { status: "error", ...(Number(error?.status || error?.response?.status) === 404 ? { notReady: true } : {}) });
       } finally {
         if (previewInflight.get(attachmentId) === abortController) {
           previewInflight.delete(attachmentId);
@@ -130,6 +133,11 @@ export function createAttachmentAccessController({
       }
     },
     releasePreview(attachmentId) {
+      // Called on row/attachment unmount, including a moderation removal.
+      // A late access receipt must not open a removed attachment.
+      inflight.get(attachmentId)?.abort?.();
+      inflight.delete(attachmentId);
+      if (state.delete(attachmentId) && !disposed) publish();
       const pending = previewInflight.get(attachmentId);
       pending?.abort?.();
       previewInflight.delete(attachmentId);
@@ -145,6 +153,7 @@ export function createAttachmentAccessController({
     },
     dispose() {
       disposed = true;
+      for (const controller of inflight.values()) controller.abort?.();
       for (const controller of previewInflight.values()) controller.abort?.();
       for (const attachmentId of previews.keys()) clearPreviewUrl(attachmentId);
       state.clear();

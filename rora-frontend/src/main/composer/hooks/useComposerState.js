@@ -1,4 +1,5 @@
 import { useDurableDraft } from '../../../platform/useDurableDraft.js';
+import { unusableFileMessage } from '../../../platform/mediaRefusal.js';
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { COMPOSER_STEPS, CONTENT_TYPES, LIMITS, normalizeComposerType } from "../lib/composerContracts.js";
 import { normalizeIncomingAssets, revokeMediaAssets } from "../lib/mediaUtils.js";
@@ -18,6 +19,8 @@ const INITIAL_STATE = {
   videoTrim: { start: "", end: "" },
   videoCover: null,
   openProfileAfterPublish: true,
+  fileRefusal: '',
+  refusedOperationId: '',
 };
 
 function clampIndex(index, max) {
@@ -95,6 +98,17 @@ function reducer(state, action) {
       };
     }
 
+    case "refuseMedia": {
+      if (state.refusedOperationId === action.operationId) return state;
+      const removed = state.mediaAssets.filter(asset => action.assetIds.includes(asset.id));
+      revokeMediaAssets(removed);
+      return { ...state, fileRefusal: action.code, refusedOperationId: action.operationId,
+        mediaAssets: state.mediaAssets.filter(asset => !action.assetIds.includes(asset.id)), missingFiles: [],
+        videoCover: null, activeMediaIndex: 0 };
+    }
+    case "dismissFileRefusal":
+      return { ...state, fileRefusal: '' };
+
     case "setActiveMediaIndex":
       return {
         ...state,
@@ -128,6 +142,10 @@ function reducer(state, action) {
 }
 
 function validationForState(state) {
+  if (state.fileRefusal) {
+    const refused = { valid: false, message: unusableFileMessage(state.fileRefusal) };
+    return { compose: refused, edit: refused, publish: refused };
+  }
   const contentType = normalizeComposerType(state.contentType);
   const mediaAssets = Array.isArray(state.mediaAssets) ? state.mediaAssets : [];
   const hasMedia = mediaAssets.length > 0;
@@ -229,6 +247,11 @@ export default function useComposerState({ open }) {
     dispatch({ type: "setMediaAssets", assets: [] });
   }, [dispatch, state.mediaAssets]);
 
+  const refuseMedia = useCallback((code, operationId, assetIds) => {
+    dispatch({ type: 'refuseMedia', code, operationId, assetIds });
+  }, [dispatch]);
+  const dismissFileRefusal = useCallback(() => dispatch({ type: 'dismissFileRefusal' }), [dispatch]);
+
   const setActiveMediaIndex = useCallback((index) => {
     dispatch({ type: "setActiveMediaIndex", index });
   }, [dispatch]);
@@ -293,6 +316,8 @@ export default function useComposerState({ open }) {
     appendMediaFiles,
     removeMediaAsset,
     clearMediaAssets,
+    refuseMedia,
+    dismissFileRefusal,
     setActiveMediaIndex,
     setVisibility,
     setReplyPermission,

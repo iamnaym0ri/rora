@@ -18,6 +18,8 @@ import { assertPersistedRecipeCompatibility } from "../../shared/recipeCompatibi
 // introduced, and legacy Channel Hub patch routes are explicitly retired.
 
 import { logger } from "../../../shared/logger.js";
+import { textVerdict } from "../../../middlewares/textScreeningGate.js";
+import { screenText } from "../../../moderationArch/textSafety/textScreening.js";
 import { resolveChannelHubRuntimeIdentity } from "../../verseService.js";
 import { MEDIA_AVAILABILITY, PROFILE_DOCUMENT_KEYS, PROFILE_RELATIONSHIP } from "./profileContract.js";
 import { computeProfileMutationFingerprint } from "./profileFingerprint.js";
@@ -33,6 +35,25 @@ function fail(code, error, extra = {}) {
 
 function isObj(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+/**
+ * PS-SAFE-API-011: every member-visible text a normalized patch would store
+ * (EDITABLE_FIELD_PATHS: the display name, the bio and the music note,
+ * artists and genres; pictures and paint carry no text).
+ */
+export function profilePatchTexts(value) {
+  const out = [];
+  if (typeof value?.["identity.displayName"] === "string") out.push(value["identity.displayName"]);
+  if (typeof value?.["content.bio"] === "string") out.push(value["content.bio"]);
+  const music = value?.["content.music"];
+  if (isObj(music)) {
+    if (typeof music.note === "string") out.push(music.note);
+    for (const list of [music.favoriteArtists, music.favoriteGenres]) {
+      if (Array.isArray(list)) for (const item of list) if (typeof item === "string") out.push(item);
+    }
+  }
+  return out;
 }
 
 function readDocument(subaccount) {
@@ -173,7 +194,7 @@ export async function resolveChannelHubProfileActor({ verseId, actorUserId }, mo
 
 export async function saveChannelHubMemberProfile(
   { verseId, actorUserId, patch, expectedRevision, idempotencyKey, traceId = null },
-  { model = channelHubProfileModel, resourceAuthority = profileResourceAuthority } = {},
+  { model = channelHubProfileModel, resourceAuthority = profileResourceAuthority, screen = screenText } = {},
 ) {
   const actor = await resolveChannelHubProfileActor({ verseId, actorUserId }, model);
   if (!actor.ok) return actor;
@@ -248,6 +269,20 @@ export async function saveChannelHubMemberProfile(
   // be decided before current Resource state or staleness, because a later
   // replacement may legitimately have archived the original image.
   if (!retainedReceipt) {
+    // PS-SAFE-API-011: a NEW mutation's text is screened after membership,
+    // field authority and normalization, before anything is written. A
+    // retained key goes to the DB authority unscreened (replay or mismatch),
+    // as on every reliable route.
+    const verdict = textVerdict(profilePatchTexts(parsed.value), "verse_profile", { screen, userId: actorUserId });
+    if (verdict) {
+      return fail(verdict.status, verdict.body.error, {
+        errorCode: verdict.body.code,
+        // A refuse-only surface (android #1326): hold-tier text is refused here, never held.
+        textScreening: { surface: verdict.body.surface, ...(verdict.body.guidelinesPath ? { guidelinesPath: verdict.body.guidelinesPath } : {}),
+          ...(verdict.decision === "hold" ? { reason: "hold_refuse_only_surface" } : {}) },
+      });
+    }
+
     let resourceResult;
     try {
       resourceResult = await resourceAuthority.validateMutation({

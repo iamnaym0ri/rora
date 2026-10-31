@@ -1,0 +1,45 @@
+{
+ "proof": "ageSignalsTimeZone.pgproof",
+ "image": "postgres:17",
+ "at": "2026-10-29T19:58:30.619Z",
+ "passed": 9,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "D-066: the API role stores, upserts per platform and reads the latest signal",
+   "ok": true
+  },
+  {
+   "name": "constraints: platform/source pairing, bounds only when shared, bounds order and range, enums",
+   "ok": true
+  },
+  {
+   "name": "Play 0.0.4: verification_required, tier, significant change and installId stored on an android row; correlated by installId",
+   "ok": true
+  },
+  {
+   "name": "Play fields are refused on an ios row; installId shape, tier and change enums are enforced",
+   "ok": true
+  },
+  {
+   "name": "anon and authenticated have nothing on the signals",
+   "ok": true
+  },
+  {
+   "name": "deleting the account removes its signals (cascade; the purge manifest classifies the key as PURGE)",
+   "ok": true
+  },
+  {
+   "name": "push_installations.time_zone: nullable, bounded, writable by the API role on its row",
+   "ok": true
+  },
+  {
+   "name": "rollback refuses while a signal exists",
+   "ok": true
+  },
+  {
+   "name": "rollback drops the empty table and keeps time_zone",
+   "ok": true
+  }
+ ]
+}

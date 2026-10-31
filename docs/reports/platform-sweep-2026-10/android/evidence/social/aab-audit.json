@@ -1,0 +1,109 @@
+{
+  "artifact": "..\\output\\platform-sweep-aab\\rora-f13b4f1c-audit.aab",
+  "kind": "aab",
+  "bytes": 15035979,
+  "sha256": "8991631048469a905ca4889846cc4721e78d132d61a5e17b4a0022f12a0a767d",
+  "entries": 1183,
+  "nativeLibraries": [
+    {
+      "name": "base/lib/arm64-v8a/libdatastore_shared_counter.so",
+      "abi": "arm64-v8a",
+      "segmentAlignment": [
+        "0x4000",
+        "0x4000",
+        "0x4000"
+      ],
+      "segmentAligned": true,
+      "stored": false,
+      "archiveAligned": null
+    },
+    {
+      "name": "base/lib/armeabi-v7a/libdatastore_shared_counter.so",
+      "abi": "armeabi-v7a",
+      "segmentAlignment": [
+        "0x4000",
+        "0x4000"
+      ],
+      "segmentAligned": true,
+      "stored": false,
+      "archiveAligned": null
+    },
+    {
+      "name": "base/lib/x86/libdatastore_shared_counter.so",
+      "abi": "x86",
+      "segmentAlignment": [
+        "0x4000",
+        "0x4000"
+      ],
+      "segmentAligned": true,
+      "stored": false,
+      "archiveAligned": null
+    },
+    {
+      "name": "base/lib/x86_64/libdatastore_shared_counter.so",
+      "abi": "x86_64",
+      "segmentAlignment": [
+        "0x4000",
+        "0x4000"
+      ],
+      "segmentAligned": true,
+      "stored": false,
+      "archiveAligned": null
+    }
+  ],
+  "webAssets": {
+    "packaged": 152,
+    "matchedSource": "dist-mobile",
+    "missing": [],
+    "changed": []
+  },
+  "signing": {
+    "v1": true,
+    "v2OrLater": false,
+    "state": "jar-signed"
+  },
+  "forbidden": [],
+  "issues": [],
+  "at": "2026-10-29T00:45:51.227Z",
+  "source": "f13b4f1c485aa4ae6fecab0a69c87b8edb6385db",
+  "frontendTree": "d41216028d5c9331694ea911e73a62e1c191ccd7",
+  "evidenceKind": "local release-signed audit AAB; not installed, uploaded, final combined R or Play acceptance",
+  "config": {
+    "appId": "com.rorasocial.app",
+    "hostname": "localhost",
+    "androidScheme": "https",
+    "cleartext": false,
+    "serverUrlPresent": false,
+    "allowNavigation": [],
+    "allowMixedContent": false,
+    "debugOverride": null
+  },
+  "manifest": {
+    "sha256": "63ab09abf8c8caa31446b1e9a4853edbc42d2fb0de3d6e912d6c7dc2e313651b",
+    "target36": true,
+    "debuggableTrue": false,
+    "testOnlyTrue": false,
+    "versionCode2": true,
+    "applicationId": true
+  },
+  "bundleAlignment": "PAGE_ALIGNMENT_16K",
+  "secretPatternScan": {
+    "scanned": 789,
+    "hits": [],
+    "limitation": "Bounded known-format/named-literal scan only; no universal absence claim. Values never emitted."
+  },
+  "devFixtureMarkerScan": {
+    "markers": 4,
+    "hits": [],
+    "limitation": "Enumerated markers only, plus production import/build guards."
+  },
+  "dexClassMarkers": {
+    "firebaseMessaging": true,
+    "firebaseInstallations": true,
+    "firebaseAnalytics": false,
+    "firebaseCrashlytics": false,
+    "advertisingId": false,
+    "ageSignals": false
+  },
+  "maps": []
+}

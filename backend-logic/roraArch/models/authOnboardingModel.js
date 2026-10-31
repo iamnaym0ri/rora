@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 /**
  * Auth Onboarding Model — DB operations for OAuth identities,
  * email verification codes, and pending signups.
@@ -279,7 +280,7 @@ export async function updateLastLogin(userId) {
  * Direct insert into rora table (for OAuth users who don't go through save_user RPC).
  * Returns the created user row.
  */
-export async function insertUser({ username, passwordHash, name, email, emailVerified, createdVia, birthDate, backerBadgeGrant = null }) {
+export async function insertUser({ username, passwordHash, name, email, emailVerified, createdVia, birthDate, backerBadgeGrant = null, ageHoldReason = null }) {
   if (backerBadgeGrant?.is_backer === true) {
     await assertBackerBadgeGrantAllowed();
   }
@@ -302,6 +303,16 @@ export async function insertUser({ username, passwordHash, name, email, emailVer
       created_via: createdVia || null,
       ...provisional,
       ...(backerBadgeGrant || {}),
+      // PS-AGE-API-031 (the iMac's review of 7d5d944b, C): a sign-up whose store
+      // age signal adds protection is created HELD, in the same insert as the
+      // account, so no later failure can leave it unprotected. Only the stored
+      // store answer releases it (accountAgeSignalService.recordAgeSignal).
+      ...(ageHoldReason ? {
+        eligibility_review_required: true,
+        eligibility_review_reason: ageHoldReason,
+        eligibility_review_started_at: new Date().toISOString(),
+        eligibility_review_reference: crypto.randomUUID(),
+      } : {}),
     })
     .select()
     .single();
@@ -326,13 +337,15 @@ export async function saveBirthDateIfMissing(userId, birthDate) {
     .select("id")
     .maybeSingle();
   if (error) throw error;
-  if (data) return true;
+  if (data) return "saved";
 
+  // PS-AGE-API-902 (birthday locked after sign-up): an account that already
+  // has a birthday keeps it; the caller answers birthday_locked.
   const existing = await supabase.from("rora")
     .select("id").eq("id", userId).eq("eligibility_review_required", false)
     .or("birth_date.not.is.null,birth_date_enc.not.is.null").maybeSingle();
   if (existing.error) throw existing.error;
-  return Boolean(existing.data);
+  return existing.data ? "existing" : null;
 }
 
 export async function grantBackerBadge(userId, grantValues) {

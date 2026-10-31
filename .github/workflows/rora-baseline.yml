@@ -1,16 +1,32 @@
 name: Rora Baseline Checks
 
+# PLATFORM-SWEEP PS-SEC-CI-055 (owner C6): every push to a role branch runs the
+# gates too, not only main; the release tool (infra/release/rel.mjs) deploys a
+# commit only when these runs passed on that exact commit.
 on:
   pull_request:
   push:
     branches:
       - main
       - master
+      - 'server/**'
+      - 'android/**'
+      - 'ios/**'
+
+permissions:
+  contents: read
+
+# A newer push to the same branch supersedes an older run, except on main and the
+# combined release branches (*-r), whose every commit may be deployed.
+concurrency:
+  group: rora-baseline-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_name != 'main' && github.ref_name != 'master' && !endsWith(github.ref_name, '-r') }}
 
 jobs:
   frontend:
     name: Frontend Lint And Build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -39,6 +55,7 @@ jobs:
   backend-syntax:
     name: Backend Syntax Gate
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -59,6 +76,7 @@ jobs:
   protected-data:
     name: Protected Data Codec
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -86,6 +104,7 @@ jobs:
   admin-control-plane:
     name: Admin Control Plane
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -161,7 +180,11 @@ jobs:
 
   public-schema-exposure:
     name: Public Schema Exposure Gate
+    # Reads the live catalog through a repository secret, so it stays on main and
+    # pull requests (as before) and never runs from a role-branch push.
+    if: github.event_name == 'pull_request' || github.ref_name == 'main' || github.ref_name == 'master'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4

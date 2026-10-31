@@ -1,0 +1,8 @@
+     × refuse tier in displayName: 422 content_refused, nothing written
+     × refuse tier in bio: 422 content_refused, nothing written
+     × refuse tier in a link label: 422 content_refused, nothing written
+     × refuse tier in a link URL: 422 content_refused, nothing written
+     × hold tier: refused, never held (reason hold_refuse_only_surface), nothing written
+     × an unusable screen fails closed: 503 text_screening_unavailable, nothing written
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  6 failed | 1 passed (7)

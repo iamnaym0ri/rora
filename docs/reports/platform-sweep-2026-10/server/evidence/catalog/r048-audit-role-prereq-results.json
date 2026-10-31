@@ -1,0 +1,512 @@
+{
+ "startedAt": "2026-10-30T17:26:50.623Z",
+ "readOnly": "on",
+ "identity": "privileged-fallback",
+ "sessionRole": "postgres",
+ "result": [
+  {
+   "label": "server_version",
+   "ok": true,
+   "rows": [
+    {
+     "v": "170006"
+    }
+   ],
+   "rowCount": 1
+  },
+  {
+   "label": "runner",
+   "ok": true,
+   "rows": [
+    {
+     "who": "postgres",
+     "rolsuper": false,
+     "rolcreaterole": true,
+     "rolbypassrls": true
+    }
+   ],
+   "rowCount": 1
+  },
+  {
+   "label": "names_taken",
+   "ok": true,
+   "rows": [
+    {
+     "roles": "0",
+     "schemas": "0"
+    }
+   ],
+   "rowCount": 1
+  },
+  {
+   "label": "runner_database",
+   "ok": true,
+   "rows": [
+    {
+     "can_create_schema": true,
+     "owns_database": true
+    }
+   ],
+   "rowCount": 1
+  },
+  {
+   "label": "public_create",
+   "ok": true,
+   "rows": [
+    {
+     "public_can_create_in_public": false
+    }
+   ],
+   "rowCount": 1
+  },
+  {
+   "label": "database_connect_public",
+   "ok": true,
+   "rows": [
+    {
+     "public_connect": true
+    }
+   ],
+   "rowCount": 1
+  },
+  {
+   "label": "hba_readable",
+   "ok": false,
+   "code": "42501",
+   "message": "permission denied for function pg_hba_file_rules"
+  },
+  {
+   "label": "status_columns",
+   "ok": true,
+   "rows": [
+    {
+     "table_name": "account_cleanup_steps",
+     "column_name": "error_code",
+     "type": "text",
+     "typtype": "b"
+    },
+    {
+     "table_name": "account_cleanup_steps",
+     "column_name": "status",
+     "type": "text",
+     "typtype": "b"
+    },
+    {
+     "table_name": "account_deletion_requests",
+     "column_name": "forced",
+     "type": "boolean",
+     "typtype": "b"
+    },
+    {
+     "table_name": "account_deletion_requests",
+     "column_name": "last_error_code",
+     "type": "text",
+     "typtype": "b"
+    },
+    {
+     "table_name": "account_deletion_requests",
+     "column_name": "reason_code",
+     "type": "text",
+     "typtype": "b"
+    },
+    {
+     "table_name": "account_deletion_requests",
+     "column_name": "status",
+     "type": "text",
+     "typtype": "b"
+    },
+    {
+     "table_name": "child_safety_cases",
+     "column_name": "external_report_status",
+     "type": "text",
+     "typtype": "b"
+    },
+    {
+     "table_name": "child_safety_cases",
+     "column_name": "state",
+     "type": "text",
+     "typtype": "b"
+    },
+    {
+     "table_name": "content_reports",
+     "column_name": "reason_code",
+     "type": "text",
+     "typtype": "b"
+    },
+    {
+     "table_name": "content_reports",
+     "column_name": "status",
+     "type": "text",
+     "typtype": "b"
+    },
+    {
+     "table_name": "essential_worker_state",
+     "column_name": "error_code",
+     "type": "text",
+     "typtype": "b"
+    },
+    {
+     "table_name": "media_admissions",
+     "column_name": "hold_reason",
+     "type": "text",
+     "typtype": "b"
+    },
+    {
+     "table_name": "media_admissions",
+     "column_name": "human_decision",
+     "type": "jsonb",
+     "typtype": "b"
+    },
+    {
+     "table_name": "media_admissions",
+     "column_name": "state",
+     "type": "text",
+     "typtype": "b"
+    },
+    {
+     "table_name": "media_upload_stages",
+     "column_name": "rights_status",
+     "type": "text",
+     "typtype": "b"
+    },
+    {
+     "table_name": "media_upload_stages",
+     "column_name": "status",
+     "type": "text",
+     "typtype": "b"
+    },
+    {
+     "table_name": "moderation_events",
+     "column_name": "new_state",
+     "type": "jsonb",
+     "typtype": "b"
+    },
+    {
+     "table_name": "moderation_events",
+     "column_name": "previous_state",
+     "type": "jsonb",
+     "typtype": "b"
+    },
+    {
+     "table_name": "moderation_events",
+     "column_name": "was_overturned",
+     "type": "boolean",
+     "typtype": "b"
+    },
+    {
+     "table_name": "moderation_media_jobs",
+     "column_name": "result",
+     "type": "jsonb",
+     "typtype": "b"
+    },
+    {
+     "table_name": "moderation_media_jobs",
+     "column_name": "status",
+     "type": "text",
+     "typtype": "b"
+    },
+    {
+     "table_name": "moderation_subject_state",
+     "column_name": "decision_state",
+     "type": "text",
+     "typtype": "b"
+    },
+    {
+     "table_name": "moderation_subject_state",
+     "column_name": "visibility_state",
+     "type": "text",
+     "typtype": "b"
+    },
+    {
+     "table_name": "rora_posts",
+     "column_name": "composition_mode",
+     "type": "text",
+     "typtype": "b"
+    },
+    {
+     "table_name": "rora_posts",
+     "column_name": "focus_mode",
+     "type": "text",
+     "typtype": "b"
+    },
+    {
+     "table_name": "verse_moderation_reports",
+     "column_name": "reason",
+     "type": "text",
+     "typtype": "b"
+    },
+    {
+     "table_name": "verse_moderation_reports",
+     "column_name": "status",
+     "type": "text",
+     "typtype": "b"
+    }
+   ],
+   "rowCount": 27
+  },
+  {
+   "label": "default_acl",
+   "ok": true,
+   "rows": [
+    {
+     "for_role": "postgres",
+     "schema_name": "(all schemas)",
+     "objtype": "f",
+     "entries": 1
+    },
+    {
+     "for_role": "postgres",
+     "schema_name": "public",
+     "objtype": "S",
+     "entries": 1
+    },
+    {
+     "for_role": "postgres",
+     "schema_name": "public",
+     "objtype": "f",
+     "entries": 1
+    },
+    {
+     "for_role": "postgres",
+     "schema_name": "public",
+     "objtype": "r",
+     "entries": 1
+    },
+    {
+     "for_role": "postgres",
+     "schema_name": "storage",
+     "objtype": "S",
+     "entries": 4
+    },
+    {
+     "for_role": "postgres",
+     "schema_name": "storage",
+     "objtype": "f",
+     "entries": 4
+    },
+    {
+     "for_role": "postgres",
+     "schema_name": "storage",
+     "objtype": "r",
+     "entries": 4
+    },
+    {
+     "for_role": "postgres",
+     "schema_name": "supabase_functions",
+     "objtype": "S",
+     "entries": 4
+    },
+    {
+     "for_role": "postgres",
+     "schema_name": "supabase_functions",
+     "objtype": "f",
+     "entries": 4
+    },
+    {
+     "for_role": "postgres",
+     "schema_name": "supabase_functions",
+     "objtype": "r",
+     "entries": 4
+    },
+    {
+     "for_role": "supabase_admin",
+     "schema_name": "extensions",
+     "objtype": "S",
+     "entries": 1
+    },
+    {
+     "for_role": "supabase_admin",
+     "schema_name": "extensions",
+     "objtype": "f",
+     "entries": 1
+    },
+    {
+     "for_role": "supabase_admin",
+     "schema_name": "extensions",
+     "objtype": "r",
+     "entries": 1
+    },
+    {
+     "for_role": "supabase_admin",
+     "schema_name": "graphql",
+     "objtype": "S",
+     "entries": 4
+    },
+    {
+     "for_role": "supabase_admin",
+     "schema_name": "graphql",
+     "objtype": "f",
+     "entries": 4
+    },
+    {
+     "for_role": "supabase_admin",
+     "schema_name": "graphql",
+     "objtype": "r",
+     "entries": 4
+    },
+    {
+     "for_role": "supabase_admin",
+     "schema_name": "graphql_public",
+     "objtype": "S",
+     "entries": 4
+    },
+    {
+     "for_role": "supabase_admin",
+     "schema_name": "graphql_public",
+     "objtype": "f",
+     "entries": 4
+    },
+    {
+     "for_role": "supabase_admin",
+     "schema_name": "graphql_public",
+     "objtype": "r",
+     "entries": 4
+    },
+    {
+     "for_role": "supabase_admin",
+     "schema_name": "public",
+     "objtype": "S",
+     "entries": 4
+    },
+    {
+     "for_role": "supabase_admin",
+     "schema_name": "public",
+     "objtype": "f",
+     "entries": 4
+    },
+    {
+     "for_role": "supabase_admin",
+     "schema_name": "public",
+     "objtype": "r",
+     "entries": 4
+    },
+    {
+     "for_role": "supabase_admin",
+     "schema_name": "realtime",
+     "objtype": "S",
+     "entries": 2
+    },
+    {
+     "for_role": "supabase_admin",
+     "schema_name": "realtime",
+     "objtype": "f",
+     "entries": 2
+    },
+    {
+     "for_role": "supabase_admin",
+     "schema_name": "realtime",
+     "objtype": "r",
+     "entries": 2
+    },
+    {
+     "for_role": "supabase_auth_admin",
+     "schema_name": "auth",
+     "objtype": "S",
+     "entries": 2
+    },
+    {
+     "for_role": "supabase_auth_admin",
+     "schema_name": "auth",
+     "objtype": "f",
+     "entries": 2
+    },
+    {
+     "for_role": "supabase_auth_admin",
+     "schema_name": "auth",
+     "objtype": "r",
+     "entries": 2
+    }
+   ],
+   "rowCount": 28
+  },
+  {
+   "label": "public_select_tables",
+   "ok": true,
+   "rows": [
+    {
+     "n": "4"
+    }
+   ],
+   "rowCount": 1
+  },
+  {
+   "label": "public_exec_definer_in_public",
+   "ok": true,
+   "rows": [
+    {
+     "n": "1"
+    }
+   ],
+   "rowCount": 1
+  },
+  {
+   "label": "public_select_table_names",
+   "ok": true,
+   "rows": [
+    {
+     "schema_name": "extensions",
+     "table_name": "pg_stat_statements",
+     "relkind": "v"
+    },
+    {
+     "schema_name": "extensions",
+     "table_name": "pg_stat_statements_info",
+     "relkind": "v"
+    },
+    {
+     "schema_name": "net",
+     "table_name": "_http_response",
+     "relkind": "r"
+    },
+    {
+     "schema_name": "net",
+     "table_name": "http_request_queue",
+     "relkind": "r"
+    }
+   ],
+   "rowCount": 4
+  },
+  {
+   "label": "public_exec_definer_names",
+   "ok": true,
+   "rows": [
+    {
+     "proname": "get_app_user_id",
+     "args": "",
+     "provolatile": "s"
+    }
+   ],
+   "rowCount": 1
+  },
+  {
+   "label": "public_usage_on_public",
+   "ok": true,
+   "rows": [
+    {
+     "public_usage": true
+    }
+   ],
+   "rowCount": 1
+  },
+  {
+   "label": "temp_public",
+   "ok": true,
+   "rows": [
+    {
+     "public_temp": true
+    }
+   ],
+   "rowCount": 1
+  },
+  {
+   "label": "tables_present",
+   "ok": true,
+   "rows": [
+    {
+     "n": "16"
+    }
+   ],
+   "rowCount": 1
+  }
+ ]
+}

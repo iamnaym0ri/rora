@@ -1,0 +1,17 @@
+/* Public HTML remains readable before the app loads, with scripts disabled,
+   or if its JavaScript fails. These selectors never style the app reader. */
+html:has(.public-document), body:has(.public-document), #root:has(.public-document) {
+  height: auto; min-height: 100%; overflow: visible; background: #000; color: #fff;
+}
+.public-document { box-sizing: border-box; max-width: 76ch; margin: 0 auto; padding: 24px; font: 1rem/1.7 system-ui, sans-serif; overflow-wrap: anywhere; }
+.public-document a { color: #ffc4ec; text-underline-offset: .2em; }
+.public-document a:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.public-document nav a, .public-document footer a { display: inline-block; min-height: 48px; padding: 10px 0; box-sizing: border-box; }
+.public-document header nav { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.public-document section { padding: 20px 0; border-top: 1px solid #555; scroll-margin-top: 20px; }
+.public-document h1 { font-size: 2rem; line-height: 1.25; }
+.public-document h2 { font-size: 1.4rem; line-height: 1.35; }
+.public-document p { margin: 1em 0; }
+.public-document svg { width: 1em; height: 1em; }
+.public-document footer { padding-top: 24px; border-top: 1px solid #555; }
+@media print { .public-document { color: #000; background: #fff; } .public-document a { color: #000; } }

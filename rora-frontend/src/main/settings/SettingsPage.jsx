@@ -7,6 +7,7 @@ import { useAuth } from "../../useAuth.js";
 import axios from "../../axios.jsx";
 import SettingsChipsInput from "./components/SettingsChipsInput.jsx";
 import SettingsErrorBanner from "./components/SettingsErrorBanner.jsx";
+import SettingsPolicyNotice from "./components/SettingsPolicyNotice.jsx";
 import SettingsFooterBar from "./components/SettingsFooterBar.jsx";
 import SettingsLayout from "./components/SettingsLayout.jsx";
 import SettingsRail from "./components/SettingsRail.jsx";
@@ -14,6 +15,7 @@ import SettingsRow from "./components/SettingsRow.jsx";
 import SettingsProviderRow from "./components/SettingsProviderRow.jsx";
 import SettingsSectionCard from "./components/SettingsSectionCard.jsx";
 import SettingsSelect from "./components/SettingsSelect.jsx";
+import SettingsParentLink from "./components/SettingsParentLink.jsx";
 import SettingsSupportSection from "./components/SettingsSupportSection.jsx";
 import SettingsSessionSection from "./components/SettingsSessionSection.jsx";
 import SettingsDangerZone from "./components/SettingsDangerZone.jsx";
@@ -25,6 +27,7 @@ import SettingsEmailInput from "./components/SettingsEmailInput.jsx";
 import SettingsUsernameInput from "./components/SettingsUsernameInput.jsx";
 import SettingsVerseInstanceSelect from "./components/SettingsVerseInstanceSelect.jsx";
 import SettingsUserAllowlist from "./components/SettingsUserAllowlist.jsx";
+import { settingRestriction } from "./settingRestrictions.js";
 import useMainSettings from "./hooks/useMainSettings.js";
 import { describeOAuthError, describeConnectSuccess } from "../utils/oauthErrorCopy.js";
 import { isNativeTrial } from "../../platform/native.js";
@@ -137,6 +140,7 @@ export default function SettingsPage() {
       ...renderableSections.map((section) => ({ key: section.key, label: section.label })),
       BACKER_BADGE_SECTION,
       ...(user?.isBacker ? [BACKER_PRIVILEGES_SECTION] : []),
+      { key: "parentLink", label: "Parent links" },
       SUPPORT_SECTION,
       LEGAL_SECTION,
       CONNECTED_ACCOUNTS_SECTION,
@@ -640,13 +644,14 @@ export default function SettingsPage() {
   }, [dirtySections, saveChanges, handleAccountSnapshotRefresh]);
 
   const renderFieldControl = useCallback((section, field, value) => {
-    const disabled = saving;
+    const restriction = settingRestriction(meta, `${section.key}.${field.key}`);
+    const disabled = saving || restriction.allowed?.length === 0;
 
     if (field.control === "toggle") {
       return (
         <SettingsToggle
           checked={Boolean(value)}
-          disabled={disabled || field.readOnly}
+          disabled={disabled || field.readOnly || !restriction.permits(!value)}
           ariaLabel={field.label}
           onChange={(next) => setFieldValue(section.key, field.key, next)}
         />
@@ -679,7 +684,7 @@ export default function SettingsPage() {
           value={value ?? ""}
           disabled={disabled || field.readOnly}
           ariaLabel={field.label}
-          options={field.options || []}
+          options={(field.options || []).map((option) => ({ ...option, disabled: !restriction.permits(option.value) }))}
           onChange={(next) => setFieldValue(section.key, field.key, next)}
         />
       );
@@ -767,7 +772,7 @@ export default function SettingsPage() {
         onChange={(next) => setFieldValue(section.key, field.key, next)}
       />
     );
-  }, [saving, setFieldValue, verseOptions, handleAccountSnapshotRefresh, user?.id]);
+  }, [saving, meta, setFieldValue, verseOptions, draftSettings, setVerseSelection, handleAccountSnapshotRefresh, user?.id]);
 
   useEffect(() => {
     setBackerAdsDisabled(Boolean(user?.backerAdsDisabled));
@@ -935,6 +940,7 @@ export default function SettingsPage() {
       ) : (
         <>
           <SettingsErrorBanner errors={errors} />
+          <SettingsPolicyNotice meta={meta} hasDirty={hasDirty} saving={saving} onReload={reload} />
 
           {renderableSections.filter((section) => shouldRenderSection(section.key)).map((section) => (
             <SettingsSectionCard
@@ -968,7 +974,7 @@ export default function SettingsPage() {
                     key={keyPath}
                     label={field.label}
                     description={field.description}
-                    helper={helper}
+                    helper={[helper, settingRestriction(meta, keyPath).message].filter(Boolean).join(" ")}
                     badges={badges}
                     error={fieldError}
                   >
@@ -976,6 +982,16 @@ export default function SettingsPage() {
                   </SettingsRow>
                 );
               })}
+              {section.key === "account" ? (
+                <SettingsRow
+                  label="Birthday"
+                  description="Your birthday is private and cannot be edited in Settings. Contact support to correct a mistake."
+                >
+                  <InfoLink className="main-settings-connected-btn main-settings-birthday-link" to="/contact#privacy-requests">
+                    Request a birthday correction
+                  </InfoLink>
+                </SettingsRow>
+              ) : null}
             </SettingsSectionCard>
           ))}
 
@@ -1065,6 +1081,11 @@ export default function SettingsPage() {
                 </label>
               </SettingsRow>
             </SettingsSectionCard>
+          ) : null}
+
+          {shouldRenderSection("parentLink") ? (
+            <SettingsParentLink key={user?.id} accountId={user?.id}
+              innerRef={(node) => registerSectionRef("parentLink", node)} />
           ) : null}
 
           {shouldRenderSection(SUPPORT_SECTION.key) ? (

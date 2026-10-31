@@ -18,6 +18,7 @@ export const REPORT_REASONS = [
   { code: 'violent_content', label: 'Violence or gore' },
   { code: 'adult_policy_violation', label: 'Nudity or sexual content' },
   { code: 'csam', label: 'Child sexual abuse material (CSAM)' },
+  { code: 'child_grooming', label: 'A child is being groomed or exploited' },
   { code: 'self_harm', label: 'Self-harm or suicide' },
   { code: 'copyright', label: 'Copyright or intellectual property' },
   { code: 'misinformation', label: 'Misinformation' },

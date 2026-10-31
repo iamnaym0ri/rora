@@ -1,0 +1,2382 @@
+{
+ "startedAt": "2026-10-29T17:49:26.759Z",
+ "readOnly": "on",
+ "result": {
+  "functions": {
+   "label": "functions",
+   "ok": true,
+   "rows": [
+    {
+     "proname": "admin_json_mentions_subject_v1",
+     "args": "value jsonb, p_user bigint, p_handle text, p_email text, p_name text",
+     "prosecdef": false,
+     "provolatile": "i",
+     "def": "CREATE OR REPLACE FUNCTION public.admin_json_mentions_subject_v1(value jsonb, p_user bigint, p_handle text, p_email text, p_name text)\n RETURNS boolean\n LANGUAGE plpgsql\n IMMUTABLE\n SET search_path TO 'public'\nAS $function$\nDECLARE piece jsonb; words text;\nBEGIN\n IF value IS NULL THEN RETURN false; END IF;\n IF jsonb_typeof(value)='object' THEN\n  FOR piece IN SELECT v FROM jsonb_each(value) x(k,v) LOOP IF admin_json_mentions_subject_v1(piece,p_user,p_handle,p_email,p_name) THEN RETURN true; END IF; END LOOP;\n ELSIF jsonb_typeof(value)='array' THEN\n  FOR piece IN SELECT v FROM jsonb_array_elements(value) x(v) LOOP IF admin_json_mentions_subject_v1(piece,p_user,p_handle,p_email,p_name) THEN RETURN true; END IF; END LOOP;\n ELSE\n  words:=lower(value#>>'{}');\n  RETURN coalesce(words=p_user::text OR (length(p_handle)>=3 AND strpos(words,lower(p_handle))>0)\n   OR (p_email IS NOT NULL AND strpos(words,lower(p_email))>0)\n   OR (length(p_name)>=4 AND strpos(words,lower(p_name))>0),false);\n END IF;\n RETURN false;\nEND $function$\n",
+     "service_role_exec": false,
+     "anon_exec": false,
+     "authenticated_exec": false
+    },
+    {
+     "proname": "admin_privacy_candidates_internal_v1",
+     "args": "p_user bigint, p_email text",
+     "prosecdef": true,
+     "provolatile": "s",
+     "def": "CREATE OR REPLACE FUNCTION public.admin_privacy_candidates_internal_v1(p_user bigint, p_email text DEFAULT NULL::text)\n RETURNS SETOF jsonb\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO 'public', 'extensions'\nAS $function$\nDECLARE handle text; address text; full_name text;\nBEGIN\n -- A sealed account keeps no readable address: the service-role caller that\n -- opened it passes it in. It is used only for this matching and never stored.\n SELECT username,coalesce(nullif(btrim(p_email),''),email),name INTO handle,address,full_name FROM rora WHERE id=p_user;\n -- These are INTERNAL review candidates, never a user-delivery payload.\n -- Include unlinked notes/text matches and account-linked audit metadata.\n RETURN QUERY SELECT jsonb_build_object('kind','note','key',n.id::text,'record',to_jsonb(n),'hash',encode(extensions.digest(to_jsonb(n)::text,'sha256'),'hex'))\n FROM user_case_notes n WHERE n.user_id=p_user\n  OR (length(handle)>=3 AND strpos(lower(n.body),lower(handle))>0)\n  OR (address IS NOT NULL AND strpos(lower(n.body),lower(address))>0)\n  OR (length(full_name)>=4 AND strpos(lower(n.body),lower(full_name))>0)\n  OR n.author_account_id IN (SELECT id FROM privileged_accounts WHERE linked_user_id=p_user)\n  OR EXISTS(SELECT 1 FROM admin_record_controls c WHERE c.record_kind='note' AND c.record_key=n.id::text AND p_user=ANY(c.subject_ids));\n RETURN QUERY SELECT jsonb_build_object('kind','audit','key',a.id::text,'record',to_jsonb(a),'hash',encode(extensions.digest(to_jsonb(a)::text,'sha256'),'hex'))\n FROM privilege_audit_log a WHERE (a.target_type='user' AND a.target_id=p_user::text)\n  OR admin_json_mentions_subject_v1(a.payload,p_user,handle,address,full_name)\n  OR admin_json_mentions_subject_v1(a.control_plane_actor,p_user,handle,address,full_name)\n  OR a.actor_account_id IN (SELECT id FROM privileged_accounts WHERE linked_user_id=p_user)\n  OR a.payload @> jsonb_build_object('userId',p_user) OR a.payload @> jsonb_build_object('user_id',p_user)\n  OR a.payload @> jsonb_build_object('userId',p_user::text) OR a.payload @> jsonb_build_object('user_id',p_user::text)\n  OR (length(handle)>=3 AND strpos(lower(coalesce(a.payload::text,'')||coalesce(a.scope_ref,'')||coalesce(a.control_plane_actor::text,'')),lower(handle))>0)\n  OR (address IS NOT NULL AND strpos(lower(coalesce(a.payload::text,'')||coalesce(a.scope_ref,'')||coalesce(a.control_plane_actor::text,'')),lower(address))>0)\n  OR EXISTS(SELECT 1 FROM admin_record_controls c WHERE c.record_kind='audit' AND c.record_key=a.id::text AND p_user=ANY(c.subject_ids));\n -- Exact historical aggregate contributions cannot be singled out. The review\n -- receives their scope and retention state, without disclosing other people.\n RETURN QUERY SELECT jsonb_build_object('kind','audience','key',d.day::text,'record',jsonb_build_object('day',d.day,'activity_recorded',d.activity_recorded,'review','restricted historical aggregate; individual contribution not recoverable'),\n 'hash',encode(extensions.digest(to_jsonb(d)::text,'sha256'),'hex')) FROM platform_audience_daily d;\nEND $function$\n",
+     "service_role_exec": false,
+     "anon_exec": false,
+     "authenticated_exec": false
+    },
+    {
+     "proname": "admin_privacy_candidates_v1",
+     "args": "p_task uuid, p_actor uuid, p_user bigint, p_email text",
+     "prosecdef": true,
+     "provolatile": "s",
+     "def": "CREATE OR REPLACE FUNCTION public.admin_privacy_candidates_v1(p_task uuid, p_actor uuid, p_user bigint, p_email text DEFAULT NULL::text)\n RETURNS SETOF jsonb\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nBEGIN\n IF EXISTS(SELECT 1 FROM legal_admin_tasks WHERE id=p_task AND purpose='retention_review') THEN\n  PERFORM assert_legal_admin_task_v1(p_task,p_actor,NULL,'retention_review');\n ELSE PERFORM assert_legal_admin_task_v1(p_task,p_actor,p_user,'privacy_request'); END IF;\n RETURN QUERY SELECT * FROM admin_privacy_candidates_internal_v1(p_user,p_email);\nEND $function$\n",
+     "service_role_exec": true,
+     "anon_exec": false,
+     "authenticated_exec": false
+    },
+    {
+     "proname": "admin_record_hash_v1",
+     "args": "p_kind text, p_key text",
+     "prosecdef": true,
+     "provolatile": "s",
+     "def": "CREATE OR REPLACE FUNCTION public.admin_record_hash_v1(p_kind text, p_key text)\n RETURNS text\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO 'public', 'extensions'\nAS $function$\nDECLARE value jsonb;\nBEGIN\n IF p_kind='note' THEN SELECT to_jsonb(n) INTO value FROM user_case_notes n WHERE id::text=p_key;\n ELSIF p_kind='audit' THEN SELECT to_jsonb(a) INTO value FROM privilege_audit_log a WHERE id::text=p_key;\n ELSIF p_kind='audience' THEN SELECT to_jsonb(d) INTO value FROM platform_audience_daily d WHERE day::text=p_key;\n ELSE RAISE EXCEPTION 'unknown_admin_record_kind'; END IF;\n RETURN CASE WHEN value IS NULL THEN NULL ELSE encode(extensions.digest(value::text,'sha256'),'hex') END;\nEND $function$\n",
+     "service_role_exec": false,
+     "anon_exec": false,
+     "authenticated_exec": false
+    },
+    {
+     "proname": "apply_admin_record_review_v1",
+     "args": "p_task uuid, p_actor uuid, p_user bigint, p_kind text, p_key text, p_expected_hash text, p_action text, p_replacement jsonb, p_control jsonb, p_email text",
+     "prosecdef": true,
+     "provolatile": "v",
+     "def": "CREATE OR REPLACE FUNCTION public.apply_admin_record_review_v1(p_task uuid, p_actor uuid, p_user bigint, p_kind text, p_key text, p_expected_hash text, p_action text, p_replacement jsonb, p_control jsonb, p_email text DEFAULT NULL::text)\n RETURNS void\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public', 'extensions'\nAS $function$\nDECLARE current_hash text; replacement_hash text; assessment text:=p_control->>'assessment_reference';\nBEGIN\n IF EXISTS(SELECT 1 FROM legal_admin_tasks WHERE id=p_task AND purpose='retention_review') THEN\n  PERFORM assert_legal_admin_task_v1(p_task,p_actor,NULL,'retention_review');\n ELSE PERFORM assert_legal_admin_task_v1(p_task,p_actor,p_user,'privacy_request'); END IF;\n PERFORM pg_advisory_xact_lock(hashtextextended('admin-record:'||p_kind||':'||p_key,0));\n IF p_kind='note' THEN PERFORM 1 FROM user_case_notes WHERE id::text=p_key FOR UPDATE;\n ELSIF p_kind='audit' THEN PERFORM 1 FROM privilege_audit_log WHERE id::text=p_key FOR UPDATE;\n ELSIF p_kind='audience' THEN PERFORM 1 FROM platform_audience_daily WHERE day::text=p_key FOR UPDATE;\n ELSE RAISE EXCEPTION 'unknown_admin_record_kind'; END IF;\n current_hash:=admin_record_hash_v1(p_kind,p_key);\n IF current_hash IS NULL OR p_expected_hash IS DISTINCT FROM current_hash THEN RAISE EXCEPTION 'admin_record_changed'; END IF;\n IF NOT EXISTS(SELECT 1 FROM legal_admin_tasks WHERE id=p_task AND purpose='retention_review')\n AND NOT EXISTS(SELECT 1 FROM admin_privacy_candidates_v1(p_task,p_actor,p_user,p_email) c WHERE c->>'kind'=p_kind AND c->>'key'=p_key)\n THEN RAISE EXCEPTION 'record_outside_request'; END IF;\n IF assessment IS NULL OR length(btrim(assessment))=0 THEN RAISE EXCEPTION 'assessment_reference_required'; END IF;\n IF p_action NOT IN ('hold','release_hold') AND EXISTS(SELECT 1 FROM admin_record_controls WHERE record_kind=p_kind AND record_key=p_key AND state='held') THEN RAISE EXCEPTION 'active_hold_requires_review'; END IF;\n IF p_action='remove' THEN\n  IF EXISTS(SELECT 1 FROM admin_record_controls WHERE record_kind=p_kind AND record_key=p_key AND state='held' AND hold_until>clock_timestamp()) THEN RAISE EXCEPTION 'active_hold_requires_review'; END IF;\n  IF p_kind='note' THEN DELETE FROM user_case_notes WHERE id::text=p_key;\n  ELSIF p_kind='audit' THEN DELETE FROM privilege_audit_log WHERE id::text=p_key;\n  ELSE DELETE FROM platform_audience_daily WHERE day::text=p_key; END IF;\n ELSIF p_action='redact' OR p_action='correct' THEN\n  IF p_kind='note' AND jsonb_typeof(p_replacement->'body')='string' AND length(p_replacement->>'body') BETWEEN 1 AND 4000 THEN\n   UPDATE user_case_notes SET body=p_replacement->>'body',edited_at=clock_timestamp() WHERE id::text=p_key;\n  ELSIF p_kind='audit' AND jsonb_typeof(p_replacement->'payload')='object' THEN\n   UPDATE privilege_audit_log SET payload=p_replacement->'payload',target_id=p_replacement->>'target_id',scope_ref=p_replacement->>'scope_ref',control_plane_actor=p_replacement->'control_plane_actor' WHERE id::text=p_key;\n  ELSE RAISE EXCEPTION 'invalid_reviewed_replacement'; END IF;\n ELSIF p_action NOT IN ('retain','hold','release_hold') THEN RAISE EXCEPTION 'invalid_review_action'; END IF;\n replacement_hash:=admin_record_hash_v1(p_kind,p_key);\n INSERT INTO admin_record_controls(record_kind,record_key,subject_ids,state,purpose,assessment_reference,content_hash,review_due_at,expires_at,hold_reference,hold_until,hold_review_at)\n VALUES(p_kind,p_key,CASE WHEN p_action='remove' OR p_user IS NULL THEN '{}'::bigint[] ELSE ARRAY[p_user] END,\n  CASE WHEN p_action='remove' THEN 'removed' WHEN p_action='hold' THEN 'held' WHEN p_action='redact' THEN 'cleared' ELSE 'reviewed' END,\n  p_control->>'purpose',assessment,replacement_hash,(p_control->>'review_due_at')::timestamptz,(p_control->>'expires_at')::timestamptz,\n  CASE WHEN p_action='hold' THEN p_control->>'hold_reference' END,\n  CASE WHEN p_action='hold' THEN (p_control->>'hold_until')::timestamptz END,\n  CASE WHEN p_action='hold' THEN (p_control->>'hold_review_at')::timestamptz END)\n ON CONFLICT(record_kind,record_key) DO UPDATE SET state=excluded.state,purpose=excluded.purpose,assessment_reference=excluded.assessment_reference,\n  content_hash=excluded.content_hash,reviewed_at=clock_timestamp(),review_due_at=excluded.review_due_at,expires_at=excluded.expires_at,\n  hold_reference=excluded.hold_reference,hold_until=excluded.hold_until,hold_review_at=excluded.hold_review_at,\n  erasure_clearances=CASE WHEN p_action='remove' THEN '{}'::jsonb ELSE admin_record_controls.erasure_clearances END,\n  subject_ids=CASE WHEN p_action='remove' THEN '{}'::bigint[] ELSE ARRAY(SELECT DISTINCT unnest(admin_record_controls.subject_ids||excluded.subject_ids)) END;\n -- A redaction/correction is NOT automatically a clearance for account\n -- erasure. Clearance is specific to this person, this body hash and a\n -- separately documented erasure assessment. Later edits invalidate it.\n IF p_control->>'erasure_cleared'='true' THEN\n  IF p_user IS NULL OR p_action NOT IN ('redact','correct','retain','release_hold') OR replacement_hash IS NULL\n   OR coalesce(length(btrim(p_control->>'erasure_review_reference')),0)=0 THEN RAISE EXCEPTION 'erasure_assessment_required'; END IF;\n  UPDATE admin_record_controls SET erasure_clearances=erasure_clearances||jsonb_build_object(p_user::text,\n   jsonb_build_object('hash',replacement_hash,'reference',p_control->>'erasure_review_reference')) WHERE record_kind=p_kind AND record_key=p_key;\n END IF;\n -- Evidence records the task/action only, never a copy of redacted text.\n INSERT INTO privilege_audit_log(actor_account_id,actor_tier,action_type,target_type,target_id,payload)\n SELECT p_actor,tier,'admin_record_review','platform',p_task::text,jsonb_build_object('kind',p_kind,'action',p_action,'assessment',assessment) FROM privileged_accounts WHERE id=p_actor;\nEND $function$\n",
+     "service_role_exec": true,
+     "anon_exec": false,
+     "authenticated_exec": false
+    },
+    {
+     "proname": "assert_admin_erasure_ready_v1",
+     "args": "p_request bigint, p_token uuid, p_subject_email text",
+     "prosecdef": true,
+     "provolatile": "v",
+     "def": "CREATE OR REPLACE FUNCTION public.assert_admin_erasure_ready_v1(p_request bigint, p_token uuid, p_subject_email text DEFAULT NULL::text)\n RETURNS void\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nDECLARE request account_deletion_requests; candidate jsonb; c admin_record_controls; exceptions jsonb;\nBEGIN\n SELECT * INTO request FROM account_deletion_requests WHERE id=p_request AND claim_token=p_token AND status='purging' FOR UPDATE;\n IF NOT FOUND THEN RAISE EXCEPTION 'purge_claim_lost'; END IF;\n SELECT r.exceptions INTO exceptions FROM account_copy_reviews r WHERE request_id=p_request AND inventory_complete AND copy_actions_complete AND next_review_at>clock_timestamp();\n -- The caller's purge transaction locks these tables against concurrent new\n -- identifiable writes. This check is also available before external cleanup.\n FOR candidate IN SELECT * FROM admin_privacy_candidates_internal_v1(request.cleanup_user_id,p_subject_email) LOOP\n  SELECT * INTO c FROM admin_record_controls WHERE record_kind=candidate->>'kind' AND record_key=candidate->>'key';\n  IF NOT FOUND OR c.content_hash IS DISTINCT FROM candidate->>'hash' OR c.review_due_at<=clock_timestamp() THEN RAISE EXCEPTION 'admin_records_review_required'; END IF;\n  IF c.state NOT IN ('held','removed') AND c.erasure_clearances->request.cleanup_user_id::text->>'hash'=candidate->>'hash' THEN CONTINUE; END IF;\n  -- Continued aggregate retention and narrow necessary evidence holds are\n  -- exceptions, NOT an assertion that identifiable text was erased.\n  IF ((c.state='held' AND c.hold_until>clock_timestamp() AND c.hold_review_at>clock_timestamp())\n      OR (c.record_kind='audience' AND c.state='reviewed' AND c.expires_at>clock_timestamp()))\n   AND EXISTS(SELECT 1 FROM jsonb_array_elements(coalesce(exceptions,'[]')) x\n      WHERE x->>'kind'=c.record_kind AND x->>'key'=c.record_key AND x->>'hash'=c.content_hash\n       AND x->>'assessmentReference'=c.assessment_reference AND length(btrim(x->>'reason'))>0)\n  THEN CONTINUE; END IF;\n  RAISE EXCEPTION 'admin_records_erasure_or_hold_required';\n END LOOP;\nEND $function$\n",
+     "service_role_exec": true,
+     "anon_exec": false,
+     "authenticated_exec": false
+    },
+    {
+     "proname": "assert_legal_admin_task_v1",
+     "args": "p_task uuid, p_actor uuid, p_user bigint, p_purpose text",
+     "prosecdef": true,
+     "provolatile": "s",
+     "def": "CREATE OR REPLACE FUNCTION public.assert_legal_admin_task_v1(p_task uuid, p_actor uuid, p_user bigint, p_purpose text)\n RETURNS void\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nBEGIN\n IF NOT EXISTS(SELECT 1 FROM legal_admin_tasks t JOIN privileged_accounts a ON a.id=t.actor_account_id\n  WHERE t.id=p_task AND a.id=p_actor AND a.status='active' AND a.tier='root' AND t.purpose=p_purpose\n   AND t.subject_user_id IS NOT DISTINCT FROM p_user AND t.closed_at IS NULL AND t.expires_at>statement_timestamp())\n THEN RAISE EXCEPTION 'legal_task_not_authorized'; END IF;\nEND $function$\n",
+     "service_role_exec": false,
+     "anon_exec": false,
+     "authenticated_exec": false
+    },
+    {
+     "proname": "create_legal_admin_task_v1",
+     "args": "p_actor uuid, p_purpose text, p_user bigint, p_email_hash text, p_case text, p_identity text, p_expires timestamp with time zone",
+     "prosecdef": true,
+     "provolatile": "v",
+     "def": "CREATE OR REPLACE FUNCTION public.create_legal_admin_task_v1(p_actor uuid, p_purpose text, p_user bigint, p_email_hash text, p_case text, p_identity text, p_expires timestamp with time zone)\n RETURNS uuid\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nDECLARE task uuid;\nBEGIN\n IF NOT EXISTS(SELECT 1 FROM privileged_accounts WHERE id=p_actor AND status='active' AND tier IN ('root','admin','mod'))\n OR (p_purpose<>'safety_case' AND NOT EXISTS(SELECT 1 FROM privileged_accounts WHERE id=p_actor AND tier IN ('root','admin')))\n OR (p_purpose IN ('privacy_request','retention_review') AND NOT EXISTS(SELECT 1 FROM privileged_accounts WHERE id=p_actor AND tier='root'))\n THEN RAISE EXCEPTION 'task_actor_not_authorized'; END IF;\n IF coalesce(length(btrim(p_case)),0)=0 OR p_expires<=clock_timestamp() OR p_expires>clock_timestamp()+interval '7 days' THEN RAISE EXCEPTION 'bounded_task_required'; END IF;\n INSERT INTO legal_admin_tasks(case_reference,actor_account_id,purpose,subject_user_id,lookup_email_hash,identity_review_reference,expires_at)\n VALUES(p_case,p_actor,p_purpose,p_user,p_email_hash,p_identity,p_expires) RETURNING id INTO task;\n INSERT INTO privilege_audit_log(actor_kind,action_type,target_type,target_id,payload)\n VALUES('system','legal_task_provisioned','platform',task::text,jsonb_build_object('purpose',p_purpose,'authority','restricted_database_operator'));\n RETURN task;\nEND $function$\n",
+     "service_role_exec": false,
+     "anon_exec": false,
+     "authenticated_exec": false
+    },
+    {
+     "proname": "list_account_legacy_media_v1",
+     "args": "p_request bigint, p_token uuid, p_after text",
+     "prosecdef": true,
+     "provolatile": "v",
+     "def": "CREATE OR REPLACE FUNCTION public.list_account_legacy_media_v1(p_request bigint, p_token uuid, p_after text DEFAULT NULL::text)\n RETURNS TABLE(id text, storage_bucket text, storage_object_key text)\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nDECLARE uid bigint;\nBEGIN\n SELECT cleanup_user_id INTO uid FROM account_deletion_requests WHERE account_deletion_requests.id=p_request AND claim_token=p_token AND status='purging';\n IF NOT FOUND THEN RAISE EXCEPTION 'purge_claim_lost'; END IF;\n RETURN QUERY WITH objects AS (\n SELECT 'resource:'||r.id::text cursor,r.storage_bucket bucket,r.storage_object_key object_key FROM verse_resources r\n WHERE r.created_by_user_id=uid OR EXISTS(SELECT 1 FROM verse_sub_accounts a WHERE a.id=r.created_by_subaccount_id AND a.user_id=uid)\n UNION ALL SELECT 'channel_attachment:'||c.id::text,c.storage_bucket,c.storage_object_key FROM channel_hub_attachment_stages c WHERE c.actor_user_id=uid)\n SELECT cursor,bucket,object_key FROM objects WHERE p_after IS NULL OR cursor>p_after ORDER BY cursor LIMIT 500;\nEND $function$\n",
+     "service_role_exec": true,
+     "anon_exec": false,
+     "authenticated_exec": false
+    },
+    {
+     "proname": "record_account_copy_review_v1",
+     "args": "p_task uuid, p_actor uuid, p_request_id bigint, p_decision jsonb",
+     "prosecdef": true,
+     "provolatile": "v",
+     "def": "CREATE OR REPLACE FUNCTION public.record_account_copy_review_v1(p_task uuid, p_actor uuid, p_request_id bigint, p_decision jsonb)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nDECLARE\n  r account_deletion_requests;\n  v_outcome text := p_decision->>'outcome';\n  v_reason text := btrim(coalesce(p_decision->>'reason',''));\n  v_evidence text := btrim(coalesce(p_decision->>'evidenceReference',''));\n  v_policy text := lower(btrim(coalesce(p_decision->>'policySha256','')));\n  v_next timestamptz;\n  v_exceptions jsonb := coalesce(p_decision->'exceptions','[]'::jsonb);\n  v_cleared boolean;\n  v_now timestamptz := clock_timestamp();\nBEGIN\n  -- The request first: the task's subject has to be THIS account, and a\n  -- cancelled or already purged request has nothing to attest to.\n  SELECT * INTO r FROM account_deletion_requests WHERE id=p_request_id FOR UPDATE;\n  IF NOT FOUND THEN RAISE EXCEPTION 'deletion_request_not_found'; END IF;\n  IF r.status NOT IN ('pending','purging') THEN RAISE EXCEPTION 'deletion_request_not_open'; END IF;\n  IF r.cleanup_user_id IS NULL THEN RAISE EXCEPTION 'deletion_request_has_no_subject'; END IF;\n\n  -- The existing authority check. Root tier, active, open unexpired task, and\n  -- `subject_user_id IS NOT DISTINCT FROM` this request's account.\n  PERFORM assert_legal_admin_task_v1(p_task, p_actor, r.cleanup_user_id, 'privacy_request');\n\n  -- A decision, not a default.\n  IF v_outcome IS NULL OR v_outcome NOT IN ('copies_cleared','copies_outstanding')\n    THEN RAISE EXCEPTION 'copy_review_outcome_required'; END IF;\n  IF length(v_reason) = 0 THEN RAISE EXCEPTION 'copy_review_reason_required'; END IF;\n  IF length(v_evidence) = 0 THEN RAISE EXCEPTION 'copy_review_evidence_required'; END IF;\n  IF v_policy !~ '^[a-f0-9]{64}$' THEN RAISE EXCEPTION 'copy_review_policy_hash_required'; END IF;\n  IF jsonb_typeof(v_exceptions) <> 'array' THEN RAISE EXCEPTION 'copy_review_exceptions_must_be_array'; END IF;\n\n  -- A review date in the past is not a review date. The table's own CHECK says\n  -- next_review_at > reviewed_at; this says it must still be ahead of NOW, so a\n  -- backdated pair cannot satisfy the purge gate the moment it is written.\n  -- Absent and unparseable are the same operator error and say so; a date that\n  -- is merely in the past is a different one, and says that instead.\n  IF btrim(coalesce(p_decision->>'nextReviewAt','')) = '' THEN RAISE EXCEPTION 'copy_review_next_review_at_required'; END IF;\n  BEGIN v_next := (p_decision->>'nextReviewAt')::timestamptz;\n  EXCEPTION WHEN others THEN RAISE EXCEPTION 'copy_review_next_review_at_required'; END;\n  IF v_next <= v_now THEN RAISE EXCEPTION 'copy_review_next_review_at_must_be_future'; END IF;\n\n  v_cleared := (v_outcome = 'copies_cleared');\n\n  INSERT INTO account_copy_reviews(\n    request_id, inventory_complete, copy_actions_complete, evidence_reference,\n    reviewed_at, exceptions, next_review_at,\n    reviewed_by_account_id, review_task_id, outcome, reason, policy_sha256)\n  VALUES (p_request_id, v_cleared, v_cleared, v_evidence,\n    v_now, v_exceptions, v_next,\n    p_actor, p_task, v_outcome, v_reason, v_policy)\n  ON CONFLICT (request_id) DO UPDATE SET\n    inventory_complete = excluded.inventory_complete,\n    copy_actions_complete = excluded.copy_actions_complete,\n    evidence_reference = excluded.evidence_reference,\n    reviewed_at = excluded.reviewed_at,\n    exceptions = excluded.exceptions,\n    next_review_at = excluded.next_review_at,\n    reviewed_by_account_id = excluded.reviewed_by_account_id,\n    review_task_id = excluded.review_task_id,\n    outcome = excluded.outcome,\n    reason = excluded.reason,\n    policy_sha256 = excluded.policy_sha256;\n\n  -- Evidence of the act, carrying NO identifier of the person. `target_type`\n  -- is 'platform' and `target_id` is the task, exactly as\n  -- `apply_admin_record_review_v1` records its own reviews — an audit row that\n  -- named the account would itself become a staff-record erasure candidate and\n  -- block the purge it was written to permit.\n  INSERT INTO privilege_audit_log(actor_account_id, actor_tier, action_type, target_type, target_id, payload)\n  SELECT p_actor, tier, 'account_copy_review', 'platform', p_task::text,\n    jsonb_build_object('outcome', v_outcome, 'policySha256', v_policy,\n      'exceptionCount', jsonb_array_length(v_exceptions))\n  FROM privileged_accounts WHERE id = p_actor;\n\n  RETURN jsonb_build_object('outcome', v_outcome, 'purgeUnblocked', v_cleared,\n    'reviewedAt', v_now, 'nextReviewAt', v_next);\nEND;\n$function$\n",
+     "service_role_exec": true,
+     "anon_exec": false,
+     "authenticated_exec": false
+    }
+   ],
+   "rowCount": 10
+  },
+  "columns": {
+   "label": "columns",
+   "ok": true,
+   "rows": [
+    {
+     "table_name": "account_copy_reviews",
+     "column_name": "request_id",
+     "data_type": "bigint",
+     "udt_name": "int8",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 1
+    },
+    {
+     "table_name": "account_copy_reviews",
+     "column_name": "inventory_complete",
+     "data_type": "boolean",
+     "udt_name": "bool",
+     "is_nullable": "NO",
+     "column_default": "false",
+     "ordinal_position": 2
+    },
+    {
+     "table_name": "account_copy_reviews",
+     "column_name": "copy_actions_complete",
+     "data_type": "boolean",
+     "udt_name": "bool",
+     "is_nullable": "NO",
+     "column_default": "false",
+     "ordinal_position": 3
+    },
+    {
+     "table_name": "account_copy_reviews",
+     "column_name": "evidence_reference",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 4
+    },
+    {
+     "table_name": "account_copy_reviews",
+     "column_name": "reviewed_at",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "NO",
+     "column_default": "now()",
+     "ordinal_position": 5
+    },
+    {
+     "table_name": "account_copy_reviews",
+     "column_name": "exceptions",
+     "data_type": "jsonb",
+     "udt_name": "jsonb",
+     "is_nullable": "NO",
+     "column_default": "'[]'::jsonb",
+     "ordinal_position": 6
+    },
+    {
+     "table_name": "account_copy_reviews",
+     "column_name": "next_review_at",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 7
+    },
+    {
+     "table_name": "account_copy_reviews",
+     "column_name": "reviewed_by_account_id",
+     "data_type": "uuid",
+     "udt_name": "uuid",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 8
+    },
+    {
+     "table_name": "account_copy_reviews",
+     "column_name": "review_task_id",
+     "data_type": "uuid",
+     "udt_name": "uuid",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 9
+    },
+    {
+     "table_name": "account_copy_reviews",
+     "column_name": "outcome",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 10
+    },
+    {
+     "table_name": "account_copy_reviews",
+     "column_name": "reason",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 11
+    },
+    {
+     "table_name": "account_copy_reviews",
+     "column_name": "policy_sha256",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 12
+    },
+    {
+     "table_name": "account_deletion_requests",
+     "column_name": "id",
+     "data_type": "bigint",
+     "udt_name": "int8",
+     "is_nullable": "NO",
+     "column_default": "nextval('account_deletion_requests_id_seq'::regclass)",
+     "ordinal_position": 1
+    },
+    {
+     "table_name": "account_deletion_requests",
+     "column_name": "user_id",
+     "data_type": "bigint",
+     "udt_name": "int8",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 2
+    },
+    {
+     "table_name": "account_deletion_requests",
+     "column_name": "status",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": "'pending'::text",
+     "ordinal_position": 3
+    },
+    {
+     "table_name": "account_deletion_requests",
+     "column_name": "requested_at",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "NO",
+     "column_default": "now()",
+     "ordinal_position": 4
+    },
+    {
+     "table_name": "account_deletion_requests",
+     "column_name": "purge_after",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 5
+    },
+    {
+     "table_name": "account_deletion_requests",
+     "column_name": "cancelled_at",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 6
+    },
+    {
+     "table_name": "account_deletion_requests",
+     "column_name": "purged_at",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 7
+    },
+    {
+     "table_name": "account_deletion_requests",
+     "column_name": "plan_snapshot",
+     "data_type": "jsonb",
+     "udt_name": "jsonb",
+     "is_nullable": "NO",
+     "column_default": "'{}'::jsonb",
+     "ordinal_position": 8
+    },
+    {
+     "table_name": "account_deletion_requests",
+     "column_name": "requested_from",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 9
+    },
+    {
+     "table_name": "account_deletion_requests",
+     "column_name": "reason_code",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 10
+    },
+    {
+     "table_name": "account_deletion_requests",
+     "column_name": "additional_info",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 11
+    },
+    {
+     "table_name": "account_deletion_requests",
+     "column_name": "forced",
+     "data_type": "boolean",
+     "udt_name": "bool",
+     "is_nullable": "NO",
+     "column_default": "false",
+     "ordinal_position": 12
+    },
+    {
+     "table_name": "account_deletion_requests",
+     "column_name": "cleanup_user_id",
+     "data_type": "bigint",
+     "udt_name": "int8",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 13
+    },
+    {
+     "table_name": "account_deletion_requests",
+     "column_name": "claim_token",
+     "data_type": "uuid",
+     "udt_name": "uuid",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 14
+    },
+    {
+     "table_name": "account_deletion_requests",
+     "column_name": "lease_until",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 15
+    },
+    {
+     "table_name": "account_deletion_requests",
+     "column_name": "attempts",
+     "data_type": "integer",
+     "udt_name": "int4",
+     "is_nullable": "NO",
+     "column_default": "0",
+     "ordinal_position": 16
+    },
+    {
+     "table_name": "account_deletion_requests",
+     "column_name": "last_error_code",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 17
+    },
+    {
+     "table_name": "admin_record_controls",
+     "column_name": "record_kind",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 1
+    },
+    {
+     "table_name": "admin_record_controls",
+     "column_name": "record_key",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 2
+    },
+    {
+     "table_name": "admin_record_controls",
+     "column_name": "subject_ids",
+     "data_type": "ARRAY",
+     "udt_name": "_int8",
+     "is_nullable": "NO",
+     "column_default": "'{}'::bigint[]",
+     "ordinal_position": 3
+    },
+    {
+     "table_name": "admin_record_controls",
+     "column_name": "state",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 4
+    },
+    {
+     "table_name": "admin_record_controls",
+     "column_name": "purpose",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 5
+    },
+    {
+     "table_name": "admin_record_controls",
+     "column_name": "assessment_reference",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 6
+    },
+    {
+     "table_name": "admin_record_controls",
+     "column_name": "content_hash",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 7
+    },
+    {
+     "table_name": "admin_record_controls",
+     "column_name": "erasure_clearances",
+     "data_type": "jsonb",
+     "udt_name": "jsonb",
+     "is_nullable": "NO",
+     "column_default": "'{}'::jsonb",
+     "ordinal_position": 8
+    },
+    {
+     "table_name": "admin_record_controls",
+     "column_name": "reviewed_at",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "NO",
+     "column_default": "clock_timestamp()",
+     "ordinal_position": 9
+    },
+    {
+     "table_name": "admin_record_controls",
+     "column_name": "review_due_at",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 10
+    },
+    {
+     "table_name": "admin_record_controls",
+     "column_name": "expires_at",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 11
+    },
+    {
+     "table_name": "admin_record_controls",
+     "column_name": "hold_reference",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 12
+    },
+    {
+     "table_name": "admin_record_controls",
+     "column_name": "hold_until",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 13
+    },
+    {
+     "table_name": "admin_record_controls",
+     "column_name": "hold_review_at",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 14
+    },
+    {
+     "table_name": "admin_record_controls",
+     "column_name": "retention_origin_at",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 15
+    },
+    {
+     "table_name": "admin_retention_rules",
+     "column_name": "purpose",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 1
+    },
+    {
+     "table_name": "admin_retention_rules",
+     "column_name": "enabled",
+     "data_type": "boolean",
+     "udt_name": "bool",
+     "is_nullable": "NO",
+     "column_default": "false",
+     "ordinal_position": 2
+    },
+    {
+     "table_name": "admin_retention_rules",
+     "column_name": "retention_days",
+     "data_type": "integer",
+     "udt_name": "int4",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 3
+    },
+    {
+     "table_name": "admin_retention_rules",
+     "column_name": "review_days",
+     "data_type": "integer",
+     "udt_name": "int4",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 4
+    },
+    {
+     "table_name": "admin_retention_rules",
+     "column_name": "approval_reference",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 5
+    },
+    {
+     "table_name": "admin_retention_rules",
+     "column_name": "approved_by",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 6
+    },
+    {
+     "table_name": "channel_hub_attachment_stages",
+     "column_name": "id",
+     "data_type": "uuid",
+     "udt_name": "uuid",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 1
+    },
+    {
+     "table_name": "channel_hub_attachment_stages",
+     "column_name": "actor_user_id",
+     "data_type": "bigint",
+     "udt_name": "int8",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 2
+    },
+    {
+     "table_name": "channel_hub_attachment_stages",
+     "column_name": "verse_id",
+     "data_type": "bigint",
+     "udt_name": "int8",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 3
+    },
+    {
+     "table_name": "channel_hub_attachment_stages",
+     "column_name": "room_id",
+     "data_type": "bigint",
+     "udt_name": "int8",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 4
+    },
+    {
+     "table_name": "channel_hub_attachment_stages",
+     "column_name": "channel_id",
+     "data_type": "bigint",
+     "udt_name": "int8",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 5
+    },
+    {
+     "table_name": "channel_hub_attachment_stages",
+     "column_name": "sender_subaccount_id",
+     "data_type": "bigint",
+     "udt_name": "int8",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 6
+    },
+    {
+     "table_name": "channel_hub_attachment_stages",
+     "column_name": "action_id",
+     "data_type": "uuid",
+     "udt_name": "uuid",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 7
+    },
+    {
+     "table_name": "channel_hub_attachment_stages",
+     "column_name": "ordinal",
+     "data_type": "smallint",
+     "udt_name": "int2",
+     "is_nullable": "NO",
+     "column_default": "0",
+     "ordinal_position": 8
+    },
+    {
+     "table_name": "channel_hub_attachment_stages",
+     "column_name": "storage_provider",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": "'supabase'::text",
+     "ordinal_position": 9
+    },
+    {
+     "table_name": "channel_hub_attachment_stages",
+     "column_name": "storage_bucket",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 10
+    },
+    {
+     "table_name": "channel_hub_attachment_stages",
+     "column_name": "storage_object_key",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 11
+    },
+    {
+     "table_name": "channel_hub_attachment_stages",
+     "column_name": "display_name",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 12
+    },
+    {
+     "table_name": "channel_hub_attachment_stages",
+     "column_name": "media_class",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 13
+    },
+    {
+     "table_name": "channel_hub_attachment_stages",
+     "column_name": "mime_type",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 14
+    },
+    {
+     "table_name": "channel_hub_attachment_stages",
+     "column_name": "size_bytes",
+     "data_type": "bigint",
+     "udt_name": "int8",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 15
+    },
+    {
+     "table_name": "channel_hub_attachment_stages",
+     "column_name": "sha256",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 16
+    },
+    {
+     "table_name": "channel_hub_attachment_stages",
+     "column_name": "status",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": "'initiated'::text",
+     "ordinal_position": 17
+    },
+    {
+     "table_name": "channel_hub_attachment_stages",
+     "column_name": "expires_at",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 18
+    },
+    {
+     "table_name": "channel_hub_attachment_stages",
+     "column_name": "committed_message_id",
+     "data_type": "uuid",
+     "udt_name": "uuid",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 19
+    },
+    {
+     "table_name": "channel_hub_attachment_stages",
+     "column_name": "failure_category",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 20
+    },
+    {
+     "table_name": "channel_hub_attachment_stages",
+     "column_name": "cleanup_lease_token",
+     "data_type": "uuid",
+     "udt_name": "uuid",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 21
+    },
+    {
+     "table_name": "channel_hub_attachment_stages",
+     "column_name": "cleanup_lease_until",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 22
+    },
+    {
+     "table_name": "channel_hub_attachment_stages",
+     "column_name": "cleanup_attempts",
+     "data_type": "integer",
+     "udt_name": "int4",
+     "is_nullable": "NO",
+     "column_default": "0",
+     "ordinal_position": 23
+    },
+    {
+     "table_name": "channel_hub_attachment_stages",
+     "column_name": "cleanup_next_attempt_at",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 24
+    },
+    {
+     "table_name": "channel_hub_attachment_stages",
+     "column_name": "created_at",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "NO",
+     "column_default": "clock_timestamp()",
+     "ordinal_position": 25
+    },
+    {
+     "table_name": "channel_hub_attachment_stages",
+     "column_name": "updated_at",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "NO",
+     "column_default": "clock_timestamp()",
+     "ordinal_position": 26
+    },
+    {
+     "table_name": "legal_admin_tasks",
+     "column_name": "id",
+     "data_type": "uuid",
+     "udt_name": "uuid",
+     "is_nullable": "NO",
+     "column_default": "gen_random_uuid()",
+     "ordinal_position": 1
+    },
+    {
+     "table_name": "legal_admin_tasks",
+     "column_name": "case_reference",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 2
+    },
+    {
+     "table_name": "legal_admin_tasks",
+     "column_name": "actor_account_id",
+     "data_type": "uuid",
+     "udt_name": "uuid",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 3
+    },
+    {
+     "table_name": "legal_admin_tasks",
+     "column_name": "purpose",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 4
+    },
+    {
+     "table_name": "legal_admin_tasks",
+     "column_name": "subject_user_id",
+     "data_type": "bigint",
+     "udt_name": "int8",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 5
+    },
+    {
+     "table_name": "legal_admin_tasks",
+     "column_name": "lookup_email_hash",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 6
+    },
+    {
+     "table_name": "legal_admin_tasks",
+     "column_name": "identity_review_reference",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 7
+    },
+    {
+     "table_name": "legal_admin_tasks",
+     "column_name": "created_at",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "NO",
+     "column_default": "clock_timestamp()",
+     "ordinal_position": 8
+    },
+    {
+     "table_name": "legal_admin_tasks",
+     "column_name": "expires_at",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 9
+    },
+    {
+     "table_name": "legal_admin_tasks",
+     "column_name": "closed_at",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 10
+    },
+    {
+     "table_name": "platform_audience_daily",
+     "column_name": "day",
+     "data_type": "date",
+     "udt_name": "date",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 1
+    },
+    {
+     "table_name": "platform_audience_daily",
+     "column_name": "new_users",
+     "data_type": "integer",
+     "udt_name": "int4",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 2
+    },
+    {
+     "table_name": "platform_audience_daily",
+     "column_name": "total_users",
+     "data_type": "integer",
+     "udt_name": "int4",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 3
+    },
+    {
+     "table_name": "platform_audience_daily",
+     "column_name": "active_users",
+     "data_type": "integer",
+     "udt_name": "int4",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 4
+    },
+    {
+     "table_name": "platform_audience_daily",
+     "column_name": "returning_users",
+     "data_type": "integer",
+     "udt_name": "int4",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 5
+    },
+    {
+     "table_name": "platform_audience_daily",
+     "column_name": "inactive_users",
+     "data_type": "integer",
+     "udt_name": "int4",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 6
+    },
+    {
+     "table_name": "platform_audience_daily",
+     "column_name": "activity_recorded",
+     "data_type": "boolean",
+     "udt_name": "bool",
+     "is_nullable": "NO",
+     "column_default": "false",
+     "ordinal_position": 7
+    },
+    {
+     "table_name": "platform_audience_daily",
+     "column_name": "inactive_window_days",
+     "data_type": "integer",
+     "udt_name": "int4",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 8
+    },
+    {
+     "table_name": "platform_audience_daily",
+     "column_name": "average_age",
+     "data_type": "numeric",
+     "udt_name": "numeric",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 9
+    },
+    {
+     "table_name": "platform_audience_daily",
+     "column_name": "median_age",
+     "data_type": "numeric",
+     "udt_name": "numeric",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 10
+    },
+    {
+     "table_name": "platform_audience_daily",
+     "column_name": "age_coverage",
+     "data_type": "numeric",
+     "udt_name": "numeric",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 11
+    },
+    {
+     "table_name": "platform_audience_daily",
+     "column_name": "age_bands",
+     "data_type": "jsonb",
+     "udt_name": "jsonb",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 12
+    },
+    {
+     "table_name": "platform_audience_daily",
+     "column_name": "computed_at",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "NO",
+     "column_default": "now()",
+     "ordinal_position": 13
+    },
+    {
+     "table_name": "privilege_audit_log",
+     "column_name": "id",
+     "data_type": "uuid",
+     "udt_name": "uuid",
+     "is_nullable": "NO",
+     "column_default": "gen_random_uuid()",
+     "ordinal_position": 1
+    },
+    {
+     "table_name": "privilege_audit_log",
+     "column_name": "actor_account_id",
+     "data_type": "uuid",
+     "udt_name": "uuid",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 2
+    },
+    {
+     "table_name": "privilege_audit_log",
+     "column_name": "actor_tier",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 3
+    },
+    {
+     "table_name": "privilege_audit_log",
+     "column_name": "action_type",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 4
+    },
+    {
+     "table_name": "privilege_audit_log",
+     "column_name": "target_type",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 5
+    },
+    {
+     "table_name": "privilege_audit_log",
+     "column_name": "target_id",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 6
+    },
+    {
+     "table_name": "privilege_audit_log",
+     "column_name": "payload",
+     "data_type": "jsonb",
+     "udt_name": "jsonb",
+     "is_nullable": "YES",
+     "column_default": "'{}'::jsonb",
+     "ordinal_position": 7
+    },
+    {
+     "table_name": "privilege_audit_log",
+     "column_name": "ip_address",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 8
+    },
+    {
+     "table_name": "privilege_audit_log",
+     "column_name": "session_id",
+     "data_type": "uuid",
+     "udt_name": "uuid",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 9
+    },
+    {
+     "table_name": "privilege_audit_log",
+     "column_name": "step_up_verified",
+     "data_type": "boolean",
+     "udt_name": "bool",
+     "is_nullable": "NO",
+     "column_default": "false",
+     "ordinal_position": 10
+    },
+    {
+     "table_name": "privilege_audit_log",
+     "column_name": "created_at",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "NO",
+     "column_default": "now()",
+     "ordinal_position": 11
+    },
+    {
+     "table_name": "privilege_audit_log",
+     "column_name": "actor_kind",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": "'privileged_account'::text",
+     "ordinal_position": 12
+    },
+    {
+     "table_name": "privilege_audit_log",
+     "column_name": "correlation_id",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 13
+    },
+    {
+     "table_name": "privilege_audit_log",
+     "column_name": "operation_id",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 14
+    },
+    {
+     "table_name": "privilege_audit_log",
+     "column_name": "scope_ref",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 15
+    },
+    {
+     "table_name": "privilege_audit_log",
+     "column_name": "control_plane_actor",
+     "data_type": "jsonb",
+     "udt_name": "jsonb",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 16
+    },
+    {
+     "table_name": "privileged_accounts",
+     "column_name": "id",
+     "data_type": "uuid",
+     "udt_name": "uuid",
+     "is_nullable": "NO",
+     "column_default": "gen_random_uuid()",
+     "ordinal_position": 1
+    },
+    {
+     "table_name": "privileged_accounts",
+     "column_name": "username",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 2
+    },
+    {
+     "table_name": "privileged_accounts",
+     "column_name": "password_hash",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 3
+    },
+    {
+     "table_name": "privileged_accounts",
+     "column_name": "totp_secret",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 4
+    },
+    {
+     "table_name": "privileged_accounts",
+     "column_name": "tier",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 5
+    },
+    {
+     "table_name": "privileged_accounts",
+     "column_name": "status",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": "'active'::text",
+     "ordinal_position": 6
+    },
+    {
+     "table_name": "privileged_accounts",
+     "column_name": "linked_user_id",
+     "data_type": "bigint",
+     "udt_name": "int8",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 7
+    },
+    {
+     "table_name": "privileged_accounts",
+     "column_name": "ip_allowlist",
+     "data_type": "jsonb",
+     "udt_name": "jsonb",
+     "is_nullable": "YES",
+     "column_default": "'[]'::jsonb",
+     "ordinal_position": 8
+    },
+    {
+     "table_name": "privileged_accounts",
+     "column_name": "promoted_by",
+     "data_type": "uuid",
+     "udt_name": "uuid",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 9
+    },
+    {
+     "table_name": "privileged_accounts",
+     "column_name": "created_at",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "NO",
+     "column_default": "now()",
+     "ordinal_position": 10
+    },
+    {
+     "table_name": "privileged_accounts",
+     "column_name": "last_login_at",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 11
+    },
+    {
+     "table_name": "privileged_accounts",
+     "column_name": "revoked_at",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 12
+    },
+    {
+     "table_name": "privileged_accounts",
+     "column_name": "revoked_by",
+     "data_type": "uuid",
+     "udt_name": "uuid",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 13
+    },
+    {
+     "table_name": "user_case_notes",
+     "column_name": "id",
+     "data_type": "bigint",
+     "udt_name": "int8",
+     "is_nullable": "NO",
+     "column_default": "nextval('user_case_notes_id_seq'::regclass)",
+     "ordinal_position": 1
+    },
+    {
+     "table_name": "user_case_notes",
+     "column_name": "user_id",
+     "data_type": "bigint",
+     "udt_name": "int8",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 2
+    },
+    {
+     "table_name": "user_case_notes",
+     "column_name": "author_account_id",
+     "data_type": "uuid",
+     "udt_name": "uuid",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 3
+    },
+    {
+     "table_name": "user_case_notes",
+     "column_name": "author_username",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 4
+    },
+    {
+     "table_name": "user_case_notes",
+     "column_name": "author_tier",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 5
+    },
+    {
+     "table_name": "user_case_notes",
+     "column_name": "body",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 6
+    },
+    {
+     "table_name": "user_case_notes",
+     "column_name": "pinned",
+     "data_type": "boolean",
+     "udt_name": "bool",
+     "is_nullable": "NO",
+     "column_default": "false",
+     "ordinal_position": 7
+    },
+    {
+     "table_name": "user_case_notes",
+     "column_name": "created_at",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "NO",
+     "column_default": "now()",
+     "ordinal_position": 8
+    },
+    {
+     "table_name": "user_case_notes",
+     "column_name": "edited_at",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 9
+    },
+    {
+     "table_name": "verse_resources",
+     "column_name": "id",
+     "data_type": "uuid",
+     "udt_name": "uuid",
+     "is_nullable": "NO",
+     "column_default": "gen_random_uuid()",
+     "ordinal_position": 1
+    },
+    {
+     "table_name": "verse_resources",
+     "column_name": "verse_id",
+     "data_type": "bigint",
+     "udt_name": "int8",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 2
+    },
+    {
+     "table_name": "verse_resources",
+     "column_name": "recipe_instance_id",
+     "data_type": "uuid",
+     "udt_name": "uuid",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 3
+    },
+    {
+     "table_name": "verse_resources",
+     "column_name": "resource_type",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 4
+    },
+    {
+     "table_name": "verse_resources",
+     "column_name": "title",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 5
+    },
+    {
+     "table_name": "verse_resources",
+     "column_name": "description",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 6
+    },
+    {
+     "table_name": "verse_resources",
+     "column_name": "url",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 7
+    },
+    {
+     "table_name": "verse_resources",
+     "column_name": "storage_bucket",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 8
+    },
+    {
+     "table_name": "verse_resources",
+     "column_name": "storage_object_key",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 9
+    },
+    {
+     "table_name": "verse_resources",
+     "column_name": "storage_public_url",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 10
+    },
+    {
+     "table_name": "verse_resources",
+     "column_name": "mime_type",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 11
+    },
+    {
+     "table_name": "verse_resources",
+     "column_name": "size_bytes",
+     "data_type": "bigint",
+     "udt_name": "int8",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 12
+    },
+    {
+     "table_name": "verse_resources",
+     "column_name": "original_filename",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 13
+    },
+    {
+     "table_name": "verse_resources",
+     "column_name": "checksum",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 14
+    },
+    {
+     "table_name": "verse_resources",
+     "column_name": "created_by_user_id",
+     "data_type": "bigint",
+     "udt_name": "int8",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 15
+    },
+    {
+     "table_name": "verse_resources",
+     "column_name": "created_by_subaccount_id",
+     "data_type": "bigint",
+     "udt_name": "int8",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 16
+    },
+    {
+     "table_name": "verse_resources",
+     "column_name": "visibility",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": "'members'::text",
+     "ordinal_position": 17
+    },
+    {
+     "table_name": "verse_resources",
+     "column_name": "status",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": "'active'::text",
+     "ordinal_position": 18
+    },
+    {
+     "table_name": "verse_resources",
+     "column_name": "moderation_status",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": "'clean'::text",
+     "ordinal_position": 19
+    },
+    {
+     "table_name": "verse_resources",
+     "column_name": "metadata",
+     "data_type": "jsonb",
+     "udt_name": "jsonb",
+     "is_nullable": "NO",
+     "column_default": "'{}'::jsonb",
+     "ordinal_position": 20
+    },
+    {
+     "table_name": "verse_resources",
+     "column_name": "created_at",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "NO",
+     "column_default": "now()",
+     "ordinal_position": 21
+    },
+    {
+     "table_name": "verse_resources",
+     "column_name": "updated_at",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "NO",
+     "column_default": "now()",
+     "ordinal_position": 22
+    },
+    {
+     "table_name": "verse_resources",
+     "column_name": "archived_at",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 23
+    },
+    {
+     "table_name": "verse_resources",
+     "column_name": "deleted_at",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 24
+    },
+    {
+     "table_name": "verse_resources",
+     "column_name": "storage_access_mode",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": "'public'::text",
+     "ordinal_position": 25
+    },
+    {
+     "table_name": "verse_resources",
+     "column_name": "client_operation_id",
+     "data_type": "uuid",
+     "udt_name": "uuid",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 26
+    },
+    {
+     "table_name": "verse_resources",
+     "column_name": "client_request_hash",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 27
+    },
+    {
+     "table_name": "verse_resources",
+     "column_name": "client_requested_placement",
+     "data_type": "jsonb",
+     "udt_name": "jsonb",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 28
+    },
+    {
+     "table_name": "verse_sub_accounts",
+     "column_name": "id",
+     "data_type": "bigint",
+     "udt_name": "int8",
+     "is_nullable": "NO",
+     "column_default": "nextval('verse_sub_accounts_id_seq'::regclass)",
+     "ordinal_position": 1
+    },
+    {
+     "table_name": "verse_sub_accounts",
+     "column_name": "user_id",
+     "data_type": "bigint",
+     "udt_name": "int8",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 2
+    },
+    {
+     "table_name": "verse_sub_accounts",
+     "column_name": "versetype",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "NO",
+     "column_default": null,
+     "ordinal_position": 3
+    },
+    {
+     "table_name": "verse_sub_accounts",
+     "column_name": "profiledata",
+     "data_type": "jsonb",
+     "udt_name": "jsonb",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 4
+    },
+    {
+     "table_name": "verse_sub_accounts",
+     "column_name": "acc_settings",
+     "data_type": "jsonb",
+     "udt_name": "jsonb",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 5
+    },
+    {
+     "table_name": "verse_sub_accounts",
+     "column_name": "is_default",
+     "data_type": "boolean",
+     "udt_name": "bool",
+     "is_nullable": "YES",
+     "column_default": "false",
+     "ordinal_position": 6
+    },
+    {
+     "table_name": "verse_sub_accounts",
+     "column_name": "is_pinned",
+     "data_type": "boolean",
+     "udt_name": "bool",
+     "is_nullable": "YES",
+     "column_default": "false",
+     "ordinal_position": 7
+    },
+    {
+     "table_name": "verse_sub_accounts",
+     "column_name": "display_slot",
+     "data_type": "integer",
+     "udt_name": "int4",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 8
+    },
+    {
+     "table_name": "verse_sub_accounts",
+     "column_name": "deactivated_at",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 9
+    },
+    {
+     "table_name": "verse_sub_accounts",
+     "column_name": "last_active_at",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 10
+    },
+    {
+     "table_name": "verse_sub_accounts",
+     "column_name": "created_at",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "YES",
+     "column_default": "now()",
+     "ordinal_position": 11
+    },
+    {
+     "table_name": "verse_sub_accounts",
+     "column_name": "purge_after",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 12
+    },
+    {
+     "table_name": "verse_sub_accounts",
+     "column_name": "purged_at",
+     "data_type": "timestamp with time zone",
+     "udt_name": "timestamptz",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 13
+    },
+    {
+     "table_name": "verse_sub_accounts",
+     "column_name": "leave_reason",
+     "data_type": "text",
+     "udt_name": "text",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 14
+    },
+    {
+     "table_name": "verse_sub_accounts",
+     "column_name": "show_backer_badge",
+     "data_type": "boolean",
+     "udt_name": "bool",
+     "is_nullable": "NO",
+     "column_default": "true",
+     "ordinal_position": 15
+    },
+    {
+     "table_name": "verse_sub_accounts",
+     "column_name": "verse_id",
+     "data_type": "bigint",
+     "udt_name": "int8",
+     "is_nullable": "YES",
+     "column_default": null,
+     "ordinal_position": 16
+    }
+   ],
+   "rowCount": 181
+  },
+  "roraColumns": {
+   "label": "rora columns (names used by the candidate list)",
+   "ok": true,
+   "rows": [
+    {
+     "column_name": "id",
+     "data_type": "integer",
+     "is_nullable": "NO"
+    },
+    {
+     "column_name": "username",
+     "data_type": "character varying",
+     "is_nullable": "NO"
+    },
+    {
+     "column_name": "name",
+     "data_type": "character varying",
+     "is_nullable": "NO"
+    },
+    {
+     "column_name": "email",
+     "data_type": "character varying",
+     "is_nullable": "YES"
+    },
+    {
+     "column_name": "email_enc",
+     "data_type": "text",
+     "is_nullable": "YES"
+    }
+   ],
+   "rowCount": 5
+  },
+  "constraints": {
+   "label": "constraints",
+   "ok": true,
+   "rows": [
+    {
+     "tbl": "account_copy_reviews",
+     "conname": "account_copy_reviews_check",
+     "contype": "c",
+     "def": "CHECK ((next_review_at > reviewed_at))"
+    },
+    {
+     "tbl": "account_copy_reviews",
+     "conname": "account_copy_reviews_exceptions_check",
+     "contype": "c",
+     "def": "CHECK ((jsonb_typeof(exceptions) = 'array'::text))"
+    },
+    {
+     "tbl": "account_copy_reviews",
+     "conname": "account_copy_reviews_pkey",
+     "contype": "p",
+     "def": "PRIMARY KEY (request_id)"
+    },
+    {
+     "tbl": "account_copy_reviews",
+     "conname": "account_copy_reviews_request_id_fkey",
+     "contype": "f",
+     "def": "FOREIGN KEY (request_id) REFERENCES account_deletion_requests(id)"
+    },
+    {
+     "tbl": "account_copy_reviews",
+     "conname": "account_copy_reviews_review_task_id_fkey",
+     "contype": "f",
+     "def": "FOREIGN KEY (review_task_id) REFERENCES legal_admin_tasks(id)"
+    },
+    {
+     "tbl": "account_copy_reviews",
+     "conname": "account_copy_reviews_reviewed_by_account_id_fkey",
+     "contype": "f",
+     "def": "FOREIGN KEY (reviewed_by_account_id) REFERENCES privileged_accounts(id)"
+    },
+    {
+     "tbl": "account_deletion_requests",
+     "conname": "account_deletion_requests_pkey",
+     "contype": "p",
+     "def": "PRIMARY KEY (id)"
+    },
+    {
+     "tbl": "account_deletion_requests",
+     "conname": "account_deletion_requests_status_check",
+     "contype": "c",
+     "def": "CHECK ((status = ANY (ARRAY['pending'::text, 'purging'::text, 'cancelled'::text, 'purged'::text])))"
+    },
+    {
+     "tbl": "admin_record_controls",
+     "conname": "admin_record_controls_assessment_reference_check",
+     "contype": "c",
+     "def": "CHECK ((length(btrim(assessment_reference)) > 0))"
+    },
+    {
+     "tbl": "admin_record_controls",
+     "conname": "admin_record_controls_check1",
+     "contype": "c",
+     "def": "CHECK (((state <> 'held'::text) OR ((hold_reference IS NOT NULL) AND (hold_until IS NOT NULL) AND (hold_review_at IS NOT NULL) AND (hold_review_at > reviewed_at) AND (hold_review_at <= hold_until))))"
+    },
+    {
+     "tbl": "admin_record_controls",
+     "conname": "admin_record_controls_check2",
+     "contype": "c",
+     "def": "CHECK (((state = 'held'::text) OR ((hold_reference IS NULL) AND (hold_until IS NULL) AND (hold_review_at IS NULL))))"
+    },
+    {
+     "tbl": "admin_record_controls",
+     "conname": "admin_record_controls_content_hash_check",
+     "contype": "c",
+     "def": "CHECK ((content_hash ~ '^[a-f0-9]{64}$'::text))"
+    },
+    {
+     "tbl": "admin_record_controls",
+     "conname": "admin_record_controls_erasure_clearances_check",
+     "contype": "c",
+     "def": "CHECK ((jsonb_typeof(erasure_clearances) = 'object'::text))"
+    },
+    {
+     "tbl": "admin_record_controls",
+     "conname": "admin_record_controls_pkey",
+     "contype": "p",
+     "def": "PRIMARY KEY (record_kind, record_key)"
+    },
+    {
+     "tbl": "admin_record_controls",
+     "conname": "admin_record_controls_purpose_check",
+     "contype": "c",
+     "def": "CHECK ((purpose = ANY (ARRAY['safety_case'::text, 'security_accountability'::text, 'rights_compliance'::text, 'legal_claim'::text, 'product_measurement'::text])))"
+    },
+    {
+     "tbl": "admin_record_controls",
+     "conname": "admin_record_controls_record_kind_check",
+     "contype": "c",
+     "def": "CHECK ((record_kind = ANY (ARRAY['note'::text, 'audit'::text, 'audience'::text])))"
+    },
+    {
+     "tbl": "admin_record_controls",
+     "conname": "admin_record_controls_state_check",
+     "contype": "c",
+     "def": "CHECK ((state = ANY (ARRAY['restricted'::text, 'reviewed'::text, 'held'::text, 'cleared'::text, 'removed'::text])))"
+    },
+    {
+     "tbl": "admin_record_controls",
+     "conname": "admin_review_before_expiry",
+     "contype": "c",
+     "def": "CHECK ((expires_at >= review_due_at))"
+    },
+    {
+     "tbl": "admin_retention_rules",
+     "conname": "admin_retention_rules_check",
+     "contype": "c",
+     "def": "CHECK (((NOT enabled) OR COALESCE(((retention_days >= review_days) AND (length(btrim(approval_reference)) > 0) AND (length(btrim(approved_by)) > 0)), false)))"
+    },
+    {
+     "tbl": "admin_retention_rules",
+     "conname": "admin_retention_rules_pkey",
+     "contype": "p",
+     "def": "PRIMARY KEY (purpose)"
+    },
+    {
+     "tbl": "admin_retention_rules",
+     "conname": "admin_retention_rules_purpose_check",
+     "contype": "c",
+     "def": "CHECK ((purpose = ANY (ARRAY['safety_case'::text, 'security_accountability'::text, 'rights_compliance'::text, 'legal_claim'::text, 'product_measurement'::text])))"
+    },
+    {
+     "tbl": "admin_retention_rules",
+     "conname": "admin_retention_rules_retention_days_check",
+     "contype": "c",
+     "def": "CHECK ((retention_days > 0))"
+    },
+    {
+     "tbl": "admin_retention_rules",
+     "conname": "admin_retention_rules_review_days_check",
+     "contype": "c",
+     "def": "CHECK ((review_days > 0))"
+    },
+    {
+     "tbl": "channel_hub_attachment_stages",
+     "conname": "channel_hub_attachment_stages_actor_user_id_verse_id_action_key",
+     "contype": "u",
+     "def": "UNIQUE (actor_user_id, verse_id, action_id, ordinal)"
+    },
+    {
+     "tbl": "channel_hub_attachment_stages",
+     "conname": "channel_hub_attachment_stages_channel_id_fkey",
+     "contype": "f",
+     "def": "FOREIGN KEY (channel_id) REFERENCES verse_chat_channels(id) ON DELETE RESTRICT"
+    },
+    {
+     "tbl": "channel_hub_attachment_stages",
+     "conname": "channel_hub_attachment_stages_check",
+     "contype": "c",
+     "def": "CHECK (((status = 'committed'::text) = (committed_message_id IS NOT NULL)))"
+    },
+    {
+     "tbl": "channel_hub_attachment_stages",
+     "conname": "channel_hub_attachment_stages_cleanup_attempts_check",
+     "contype": "c",
+     "def": "CHECK ((cleanup_attempts >= 0))"
+    },
+    {
+     "tbl": "channel_hub_attachment_stages",
+     "conname": "channel_hub_attachment_stages_committed_message_id_fkey",
+     "contype": "f",
+     "def": "FOREIGN KEY (committed_message_id) REFERENCES verse_chat_messages(id) ON DELETE RESTRICT"
+    },
+    {
+     "tbl": "channel_hub_attachment_stages",
+     "conname": "channel_hub_attachment_stages_display_name_check",
+     "contype": "c",
+     "def": "CHECK (((length(display_name) >= 1) AND (length(display_name) <= 255)))"
+    },
+    {
+     "tbl": "channel_hub_attachment_stages",
+     "conname": "channel_hub_attachment_stages_failure_category_check",
+     "contype": "c",
+     "def": "CHECK (((failure_category IS NULL) OR (length(failure_category) <= 64)))"
+    },
+    {
+     "tbl": "channel_hub_attachment_stages",
+     "conname": "channel_hub_attachment_stages_media_class_check",
+     "contype": "c",
+     "def": "CHECK ((media_class = ANY (ARRAY['image'::text, 'document'::text])))"
+    },
+    {
+     "tbl": "channel_hub_attachment_stages",
+     "conname": "channel_hub_attachment_stages_mime_type_check",
+     "contype": "c",
+     "def": "CHECK ((mime_type = ANY (ARRAY['image/jpeg'::text, 'image/png'::text, 'image/webp'::text, 'image/gif'::text, 'application/pdf'::text, 'text/plain'::text])))"
+    },
+    {
+     "tbl": "channel_hub_attachment_stages",
+     "conname": "channel_hub_attachment_stages_ordinal_slot_chk",
+     "contype": "c",
+     "def": "CHECK (((ordinal >= 0) AND (ordinal <= 15)))"
+    },
+    {
+     "tbl": "channel_hub_attachment_stages",
+     "conname": "channel_hub_attachment_stages_pkey",
+     "contype": "p",
+     "def": "PRIMARY KEY (id)"
+    },
+    {
+     "tbl": "channel_hub_attachment_stages",
+     "conname": "channel_hub_attachment_stages_room_id_fkey",
+     "contype": "f",
+     "def": "FOREIGN KEY (room_id) REFERENCES verse_chat_rooms(id) ON DELETE RESTRICT"
+    },
+    {
+     "tbl": "channel_hub_attachment_stages",
+     "conname": "channel_hub_attachment_stages_sender_subaccount_id_fkey",
+     "contype": "f",
+     "def": "FOREIGN KEY (sender_subaccount_id) REFERENCES verse_sub_accounts(id) ON DELETE RESTRICT"
+    },
+    {
+     "tbl": "channel_hub_attachment_stages",
+     "conname": "channel_hub_attachment_stages_sha256_check",
+     "contype": "c",
+     "def": "CHECK ((sha256 ~ '^[0-9a-f]{64}$'::text))"
+    },
+    {
+     "tbl": "channel_hub_attachment_stages",
+     "conname": "channel_hub_attachment_stages_size_bytes_check",
+     "contype": "c",
+     "def": "CHECK (((size_bytes >= 1) AND (size_bytes <= 50000000)))"
+    },
+    {
+     "tbl": "channel_hub_attachment_stages",
+     "conname": "channel_hub_attachment_stages_status_check",
+     "contype": "c",
+     "def": "CHECK ((status = ANY (ARRAY['initiated'::text, 'uploaded'::text, 'verified'::text, 'committed'::text, 'cleanup_pending'::text, 'cleaned'::text, 'failed'::text])))"
+    },
+    {
+     "tbl": "channel_hub_attachment_stages",
+     "conname": "channel_hub_attachment_stages_storage_bucket_check",
+     "contype": "c",
+     "def": "CHECK (((length(storage_bucket) >= 1) AND (length(storage_bucket) <= 128)))"
+    },
+    {
+     "tbl": "channel_hub_attachment_stages",
+     "conname": "channel_hub_attachment_stages_storage_object_key_check",
+     "contype": "c",
+     "def": "CHECK ((storage_object_key ~ '^channel-hub/stages/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[0-9a-f]{32}$'::text))"
+    },
+    {
+     "tbl": "channel_hub_attachment_stages",
+     "conname": "channel_hub_attachment_stages_storage_object_key_key",
+     "contype": "u",
+     "def": "UNIQUE (storage_object_key)"
+    },
+    {
+     "tbl": "channel_hub_attachment_stages",
+     "conname": "channel_hub_attachment_stages_storage_provider_check",
+     "contype": "c",
+     "def": "CHECK ((storage_provider = 'supabase'::text))"
+    },
+    {
+     "tbl": "channel_hub_attachment_stages",
+     "conname": "channel_hub_attachment_stages_verse_id_fkey",
+     "contype": "f",
+     "def": "FOREIGN KEY (verse_id) REFERENCES verses(verse_id) ON DELETE CASCADE"
+    },
+    {
+     "tbl": "legal_admin_tasks",
+     "conname": "legal_admin_tasks_actor_account_id_fkey",
+     "contype": "f",
+     "def": "FOREIGN KEY (actor_account_id) REFERENCES privileged_accounts(id)"
+    },
+    {
+     "tbl": "legal_admin_tasks",
+     "conname": "legal_admin_tasks_check",
+     "contype": "c",
+     "def": "CHECK ((expires_at > created_at))"
+    },
+    {
+     "tbl": "legal_admin_tasks",
+     "conname": "legal_admin_tasks_check1",
+     "contype": "c",
+     "def": "CHECK (((subject_user_id IS NOT NULL) OR (lookup_email_hash IS NOT NULL) OR (purpose = 'retention_review'::text)))"
+    },
+    {
+     "tbl": "legal_admin_tasks",
+     "conname": "legal_admin_tasks_identity_review_reference_check",
+     "contype": "c",
+     "def": "CHECK ((length(btrim(identity_review_reference)) > 0))"
+    },
+    {
+     "tbl": "legal_admin_tasks",
+     "conname": "legal_admin_tasks_lookup_email_hash_check",
+     "contype": "c",
+     "def": "CHECK ((lookup_email_hash ~ '^[a-f0-9]{64}$'::text))"
+    },
+    {
+     "tbl": "legal_admin_tasks",
+     "conname": "legal_admin_tasks_pkey",
+     "contype": "p",
+     "def": "PRIMARY KEY (id)"
+    },
+    {
+     "tbl": "legal_admin_tasks",
+     "conname": "legal_admin_tasks_purpose_check",
+     "contype": "c",
+     "def": "CHECK ((purpose = ANY (ARRAY['account_recovery'::text, 'privacy_request'::text, 'age_correction'::text, 'retention_review'::text, 'safety_case'::text])))"
+    },
+    {
+     "tbl": "platform_audience_daily",
+     "conname": "platform_audience_daily_activity_flag_is_honest",
+     "contype": "c",
+     "def": "CHECK (((activity_recorded = false) OR (active_users IS NOT NULL)))"
+    },
+    {
+     "tbl": "platform_audience_daily",
+     "conname": "platform_audience_daily_counts_nonnegative",
+     "contype": "c",
+     "def": "CHECK (((COALESCE(new_users, 0) >= 0) AND (COALESCE(total_users, 0) >= 0) AND (COALESCE(active_users, 0) >= 0) AND (COALESCE(returning_users, 0) >= 0) AND (COALESCE(inactive_users, 0) >= 0)))"
+    },
+    {
+     "tbl": "platform_audience_daily",
+     "conname": "platform_audience_daily_coverage_is_a_share",
+     "contype": "c",
+     "def": "CHECK (((age_coverage IS NULL) OR ((age_coverage >= (0)::numeric) AND (age_coverage <= (1)::numeric))))"
+    },
+    {
+     "tbl": "platform_audience_daily",
+     "conname": "platform_audience_daily_pkey",
+     "contype": "p",
+     "def": "PRIMARY KEY (day)"
+    },
+    {
+     "tbl": "platform_audience_daily",
+     "conname": "platform_audience_daily_returning_within_active",
+     "contype": "c",
+     "def": "CHECK (((returning_users IS NULL) OR (active_users IS NULL) OR (returning_users <= active_users)))"
+    },
+    {
+     "tbl": "privilege_audit_log",
+     "conname": "privilege_audit_log_actor_account_id_fkey",
+     "contype": "f",
+     "def": "FOREIGN KEY (actor_account_id) REFERENCES privileged_accounts(id)"
+    },
+    {
+     "tbl": "privilege_audit_log",
+     "conname": "privilege_audit_log_actor_kind_check",
+     "contype": "c",
+     "def": "CHECK ((actor_kind = ANY (ARRAY['privileged_account'::text, 'unauthenticated'::text, 'system'::text])))"
+    },
+    {
+     "tbl": "privilege_audit_log",
+     "conname": "privilege_audit_log_actor_shape_check",
+     "contype": "c",
+     "def": "CHECK ((((actor_kind = 'privileged_account'::text) AND (actor_account_id IS NOT NULL) AND (actor_tier = ANY (ARRAY['mod'::text, 'admin'::text, 'root'::text]))) OR ((actor_kind = ANY (ARRAY['unauthenticated'::text, 'system'::text])) AND (actor_account_id IS NULL) AND (actor_tier IS NULL))))"
+    },
+    {
+     "tbl": "privilege_audit_log",
+     "conname": "privilege_audit_log_pkey",
+     "contype": "p",
+     "def": "PRIMARY KEY (id)"
+    },
+    {
+     "tbl": "privilege_audit_log",
+     "conname": "privilege_audit_log_session_id_fkey",
+     "contype": "f",
+     "def": "FOREIGN KEY (session_id) REFERENCES privileged_sessions(id)"
+    },
+    {
+     "tbl": "privilege_audit_log",
+     "conname": "privilege_audit_log_target_type_check",
+     "contype": "c",
+     "def": "CHECK (((target_type = ANY (ARRAY['privileged_account'::text, 'user'::text, 'content'::text, 'policy'::text, 'platform'::text, 'session'::text])) OR (target_type IS NULL)))"
+    },
+    {
+     "tbl": "privileged_accounts",
+     "conname": "privileged_accounts_pkey",
+     "contype": "p",
+     "def": "PRIMARY KEY (id)"
+    },
+    {
+     "tbl": "privileged_accounts",
+     "conname": "privileged_accounts_promoted_by_fkey",
+     "contype": "f",
+     "def": "FOREIGN KEY (promoted_by) REFERENCES privileged_accounts(id)"
+    },
+    {
+     "tbl": "privileged_accounts",
+     "conname": "privileged_accounts_revoked_by_fkey",
+     "contype": "f",
+     "def": "FOREIGN KEY (revoked_by) REFERENCES privileged_accounts(id)"
+    },
+    {
+     "tbl": "privileged_accounts",
+     "conname": "privileged_accounts_status_check",
+     "contype": "c",
+     "def": "CHECK ((status = ANY (ARRAY['active'::text, 'suspended'::text, 'revoked'::text])))"
+    },
+    {
+     "tbl": "privileged_accounts",
+     "conname": "privileged_accounts_tier_check",
+     "contype": "c",
+     "def": "CHECK ((tier = ANY (ARRAY['root'::text, 'admin'::text, 'mod'::text])))"
+    },
+    {
+     "tbl": "privileged_accounts",
+     "conname": "privileged_accounts_username_key",
+     "contype": "u",
+     "def": "UNIQUE (username)"
+    },
+    {
+     "tbl": "user_case_notes",
+     "conname": "user_case_notes_author_account_id_fkey",
+     "contype": "f",
+     "def": "FOREIGN KEY (author_account_id) REFERENCES privileged_accounts(id) ON DELETE RESTRICT"
+    },
+    {
+     "tbl": "user_case_notes",
+     "conname": "user_case_notes_pkey",
+     "contype": "p",
+     "def": "PRIMARY KEY (id)"
+    },
+    {
+     "tbl": "verse_resources",
+     "conname": "verse_resources_content_chk",
+     "contype": "c",
+     "def": "CHECK ((((resource_type = 'link'::text) AND (url IS NOT NULL) AND (length(TRIM(BOTH FROM url)) > 0)) OR ((resource_type = 'text'::text) AND (((description IS NOT NULL) AND (length(TRIM(BOTH FROM description)) > 0)) OR (metadata ? 'body'::text))) OR ((resource_type = ANY (ARRAY['file'::text, 'image'::text, 'pdf'::text])) AND (storage_object_key IS NOT NULL) AND (length(TRIM(BOTH FROM storage_object_key)) > 0))))"
+    },
+    {
+     "tbl": "verse_resources",
+     "conname": "verse_resources_moderation_chk",
+     "contype": "c",
+     "def": "CHECK ((moderation_status = ANY (ARRAY['clean'::text, 'removed'::text])))"
+    },
+    {
+     "tbl": "verse_resources",
+     "conname": "verse_resources_pkey",
+     "contype": "p",
+     "def": "PRIMARY KEY (id)"
+    },
+    {
+     "tbl": "verse_resources",
+     "conname": "verse_resources_recipe_instance_fk",
+     "contype": "f",
+     "def": "FOREIGN KEY (recipe_instance_id) REFERENCES verse_recipe_instances(id) ON DELETE SET NULL"
+    },
+    {
+     "tbl": "verse_resources",
+     "conname": "verse_resources_status_chk",
+     "contype": "c",
+     "def": "CHECK ((status = ANY (ARRAY['active'::text, 'archived'::text, 'deleted'::text])))"
+    },
+    {
+     "tbl": "verse_resources",
+     "conname": "verse_resources_storage_access_mode_chk",
+     "contype": "c",
+     "def": "CHECK ((storage_access_mode = ANY (ARRAY['public'::text, 'private'::text])))"
+    },
+    {
+     "tbl": "verse_resources",
+     "conname": "verse_resources_title_chk",
+     "contype": "c",
+     "def": "CHECK ((length(TRIM(BOTH FROM title)) > 0))"
+    },
+    {
+     "tbl": "verse_resources",
+     "conname": "verse_resources_type_chk",
+     "contype": "c",
+     "def": "CHECK ((resource_type = ANY (ARRAY['link'::text, 'text'::text, 'file'::text, 'image'::text, 'pdf'::text])))"
+    },
+    {
+     "tbl": "verse_resources",
+     "conname": "verse_resources_visibility_chk",
+     "contype": "c",
+     "def": "CHECK ((visibility = ANY (ARRAY['owner_only'::text, 'members'::text, 'public'::text])))"
+    },
+    {
+     "tbl": "verse_sub_accounts",
+     "conname": "verse_sub_accounts_pkey",
+     "contype": "p",
+     "def": "PRIMARY KEY (id)"
+    },
+    {
+     "tbl": "verse_sub_accounts",
+     "conname": "verse_sub_accounts_verse_id_fkey",
+     "contype": "f",
+     "def": "FOREIGN KEY (verse_id) REFERENCES verses(verse_id) ON DELETE SET NULL"
+    }
+   ],
+   "rowCount": 81
+  },
+  "tableGrants": {
+   "label": "table grants (service_role)",
+   "ok": true,
+   "rows": [
+    {
+     "table_name": "account_copy_reviews",
+     "privs": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+    },
+    {
+     "table_name": "account_deletion_requests",
+     "privs": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+    },
+    {
+     "table_name": "admin_record_controls",
+     "privs": "SELECT"
+    },
+    {
+     "table_name": "admin_retention_rules",
+     "privs": "SELECT"
+    },
+    {
+     "table_name": "channel_hub_attachment_stages",
+     "privs": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+    },
+    {
+     "table_name": "legal_admin_tasks",
+     "privs": "SELECT"
+    },
+    {
+     "table_name": "platform_audience_daily",
+     "privs": "INSERT,SELECT,UPDATE"
+    },
+    {
+     "table_name": "privilege_audit_log",
+     "privs": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+    },
+    {
+     "table_name": "privileged_accounts",
+     "privs": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+    },
+    {
+     "table_name": "user_case_notes",
+     "privs": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+    },
+    {
+     "table_name": "verse_resources",
+     "privs": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+    },
+    {
+     "table_name": "verse_sub_accounts",
+     "privs": "DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE"
+    }
+   ],
+   "rowCount": 12
+  },
+  "counts": {
+   "label": "counts",
+   "ok": true,
+   "rows": [
+    {
+     "open_requests": "2",
+     "open_tasks": "0",
+     "copy_reviews": "0",
+     "record_controls": "90",
+     "audience_days": "365",
+     "enabled_retention_rules": "2",
+     "active_root_accounts": "1"
+    }
+   ],
+   "rowCount": 1
+  },
+  "retentionRules": {
+   "label": "retention rules (config, no personal data)",
+   "ok": true,
+   "rows": [
+    {
+     "purpose": "legal_claim",
+     "enabled": false,
+     "retention_days": null,
+     "review_days": null
+    },
+    {
+     "purpose": "product_measurement",
+     "enabled": false,
+     "retention_days": null,
+     "review_days": null
+    },
+    {
+     "purpose": "rights_compliance",
+     "enabled": true,
+     "retention_days": 90,
+     "review_days": 30
+    },
+    {
+     "purpose": "safety_case",
+     "enabled": false,
+     "retention_days": null,
+     "review_days": null
+    },
+    {
+     "purpose": "security_accountability",
+     "enabled": true,
+     "retention_days": 30,
+     "review_days": 14
+    }
+   ],
+   "rowCount": 5
+  }
+ }
+}

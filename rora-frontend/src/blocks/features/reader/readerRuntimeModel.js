@@ -1,3 +1,4 @@
+import { unusableFileError, unusableFileMessage } from '../../../platform/mediaRefusal.js';
 import { EDIT_REFUSED_NOTICE } from "../../../main/contracts/editOutcome.js";
 import { serviceFailureText } from '../../../api/servicePresentation.js';
 
@@ -64,6 +65,7 @@ export function isSafeServerMessage(value) {
 
 export function readerErrorMessage(err, fallback = "Something went wrong. Try again.") {
   if (err?.code === "ERR_CANCELED") return "";
+  if (unusableFileError(err)) return unusableFileMessage(err.response.data.code);
   const service = serviceFailureText(err, null);
   if (service) return service;
   const data = err?.response?.data || null;
@@ -232,6 +234,7 @@ export function draftFingerprint(value) {
     // File objects are not JSON-serializable. These stable browser-provided
     // coordinates make selecting/removing a work file participate in the same
     // dirty-draft guard as every text field without persisting its bytes.
+    workFileRefusal: draft.workFileRefusal || null,
     workFile: file ? {
       name: String(file.name || ""),
       type: String(file.type || ""),

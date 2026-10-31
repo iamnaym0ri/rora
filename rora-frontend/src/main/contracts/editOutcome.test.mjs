@@ -15,6 +15,7 @@ import {
   storedPostText,
 } from "./editOutcome.js";
 import { readerErrorMessage } from "../../blocks/features/reader/readerRuntimeModel.js";
+import { showcaseSaveOutcome, showcaseFailureNotice } from '../../blocks/features/showcase/showcaseOperations.js';
 
 /**
  * Saving through the publication gate (8B follow-up and server checkpoint S):
@@ -141,12 +142,13 @@ test("phone composer: a held post or edit stays in place with its notice, and le
 
 test("phone composer: a refused post or edit keeps the draft; no Retry or Save until it changes", () => {
   const submit = between(phone, "const submit = useCallback(async () => {", "const retryFailedSubmit");
-  const failure = between(submit, "} catch (err) {", "return;");
+  // Inspect the whole catch: file refusals and retired sessions return earlier.
+  const failure = between(submit, "} catch (err) {", "}, [canPost");
   assert.match(failure, /const failure = editErrorOutcome\(err\);/, "creates and edits alike");
   assert.match(failure, /setRefusedFingerprint\(failure\.outcome === EDIT_OUTCOME\.REFUSED \? currentFingerprint : null\);/);
   assert.doesNotMatch(failure, /discardSavedDraft|emitIntent|goBackToFeed/, "nothing in the refusal path drops the draft or leaves");
   assert.match(phone, /if \(refusedFingerprint !== null && refusedFingerprint === currentFingerprint\) return false;/, "Save waits for a change");
-  assert.match(phone, /\{refusedFingerprint !== null \? null : \(/, "no Retry for a refusal");
+  assert.match(phone, /refusedFingerprint !== null \? null : \(/, "no Retry for a refusal");
 });
 
 test("desktop composer: a held post or edit stays open with its notice; a refusal does not close", () => {
@@ -196,10 +198,11 @@ test("Atlas and Discovery Loop: a pin or feature re-save sends the stored captio
 test("Reader: a held work or edit says it is in review; only visible ones say Changes saved or Work published", () => {
   const save = between(reader, "const saveDraft = useCallback(async () => {", "const mutateWork = useCallback(");
   assert.match(save, /accepted = editResponseOutcome\(response\.data\);/);
-  assert.match(save, /accepted = createResponseOutcome\(response\.data\);/);
-  assert.match(save, /if \(accepted\?\.outcome === EDIT_OUTCOME\.HELD\) raiseNotice\(accepted\.notice, "review"\);\s*else raiseNotice\(compose\.mode === "edit" \? "Changes saved\." : "Work published\.", "success"\);/);
+  assert.match(save, /accepted = response\.data\?\.review\?\.status === "unknown"[\s\S]*?: createResponseOutcome\(response\.data\);/);
+  assert.match(save, /if \(accepted\?\.outcome === EDIT_OUTCOME\.HELD \|\| accepted\?\.outcome === "review_unknown"\) raiseNotice\(accepted\.notice, "review"\);/);
+  assert.match(save, /else raiseNotice\(compose\.mode === "edit" \? "Changes saved\." : accepted\?\.outcome === "recovered" \? "Publication confirmed\." : "Work published\.", "success"\);/);
   assert.equal((reader.match(/Changes saved\./g) || []).length, 1, "no other path says it");
-  assert.equal((reader.match(/Work published\./g) || []).length, 1, "no other path says it");
+  assert.equal((reader.match(/Work published\./g) || []).length, 2, "normal publication and explicit unknown-review notice only");
   const failure = save.slice(save.indexOf("} catch (err) {"), save.indexOf("} finally {"));
   assert.match(failure, /setDraftError\(/);
   assert.doesNotMatch(failure, /setCompose\(null\)|setDraft\(null\)|draftCache\.delete/, "a refusal keeps the draft");
@@ -214,21 +217,26 @@ test("Showcase: the runtime hands the composer the answer's review, not just the
 
 test("Showcase: a held work or edit is announced as in review, never as saved", () => {
   const submit = between(showcaseComposer, "const submit = async () => {", "const cancel = () => {");
-  assert.match(submit, /const accepted = isEdit \? editResponseOutcome\(result\) : createResponseOutcome\(result\);/);
-  assert.match(submit, /onSaved\(result\?\.work \|\| null, accepted\)/);
-  assert.match(showcaseHost, /showToast\(accepted\?\.outcome === EDIT_OUTCOME\.HELD \? accepted\.notice : "Work saved"\);/);
+  assert.match(submit, /onSaved\?\.\(result\.work, showcaseSaveOutcome\(result, isEdit\)\)/);
+  for (const editing of [false, true]) {
+    assert.equal(showcaseSaveOutcome({ review: { status: 'in_review' } }, editing).outcome, 'held');
+    assert.match(showcaseSaveOutcome({ review: { status: 'in_review' } }, editing).notice, /in review/);
+    assert.equal(showcaseSaveOutcome({ review: { status: 'unknown' } }, editing).outcome, 'review_unknown');
+    assert.equal(showcaseSaveOutcome({}, editing).outcome, 'visible');
+  }
+  assert.match(showcaseHost, /accepted\?\.notice/);
   assert.equal((showcaseHost.match(/"Work saved"/g) || []).length, 1, "no other path says it");
 });
 
 test("Showcase: a refusal keeps the draft and the staged image, says what to do, and waits for a change", () => {
   const submit = between(showcaseComposer, "const submit = async () => {", "const cancel = () => {");
   const failure = submit.slice(submit.lastIndexOf("} catch (err) {"));
-  assert.match(failure, /const failure = editErrorOutcome\(err\);/);
-  assert.match(failure, /if \(failure\.outcome === EDIT_OUTCOME\.REFUSED\) \{\s*setRefusedKey\(contentKey\);\s*setError\(failure\.notice\);\s*return;\s*\}/);
+  assert.match(failure, /if \(err\?\.response\?\.data\?\.code === 'content_refused'\) setRefusedKey\(contentKey\);/);
+  assert.match(failure, /setError\(showcaseFailureNotice\(err\)\)/);
   assert.doesNotMatch(failure, /recovery\.discard|discardMedia|setStagedMedia|onSaved|onCancel/, "the draft and the staged image stay");
   assert.match(showcaseComposer, /if \(refusedKey !== null && refusedKey === contentKey\) return false;/, "Save waits for a change");
-  // The stale-write path keeps its own words, ahead of the refusal check.
-  assert.ok(failure.indexOf("SHOWCASE_STALE_WRITE") < failure.indexOf("editErrorOutcome"));
+  assert.match(showcaseFailureNotice({ response: { data: { code: 'SHOWCASE_STALE_WRITE' } } }), /changed elsewhere.*draft is kept/);
+  assert.match(showcaseFailureNotice({ response: { data: { code: 'content_refused' } } }), /wasn’t saved/);
 });
 
 test("the in-app rule holds: these surfaces raise no toasts of their own", () => {

@@ -1,0 +1,29 @@
+✔ prepare saves durably before any request; the first send makes no status check (3.8216ms)
+✔ two submissions of one conversation are independent; a text is never "operation_pending" behind a media send (1.6228ms)
+✔ the C5 one-slot row of a conversation is listed for recovery (0.9812ms)
+✔ a typed refusal after the receipt check is final on a later attempt; without it a later 400 stays unknown (1.4638ms)
+✔ a prepared submission refused on its first POST is released (C6 integration); a refused check after a lost answer never is (3.4108ms)
+✔ a missing cancel route or operation retains the original uncertain submission (1.281ms)
+✔ a status check that finds the operation cancelled releases it and hands back its words (0.7293ms)
+✔ Remove from this phone: cancelled, committed (never "recalled") and no answer (1.8464ms)
+✔ typed server answers map to honest decisions (0.8657ms)
+✔ per-conversation queues: a failing media send waits off the queue; texts here and elsewhere go on (24.1585ms)
+✔ a waiting send can be woken early (a load showed it committed) (31.4696ms)
+✔ CS6 owner projections keep successful sends ordinary and removals generic (3.8454ms)
+✔ the build declares the media-admission capability without breaking recipe declarations (0.3933ms)
+✔ Verse design images: pending states and an honest upload notice (1.5854ms)
+✔ dm: validates create and edit at distinct identities (4.1984ms)
+✔ dm: rejects foreign, missing, malformed, media and legacy receipts without clearing drafts (0.6327ms)
+✔ dm: list never conflates Verse, lane, conversation or message identities (0.9953ms)
+✔ room: validates create and edit at distinct identities (0.4017ms)
+✔ room: rejects foreign, missing, malformed, media and legacy receipts without clearing drafts (0.256ms)
+✔ room: list never conflates Verse, lane, conversation or message identities (0.383ms)
+✔ ordinary response stays on existing delivery path; invalid scope cannot accept a hold (0.2437ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 184.6404

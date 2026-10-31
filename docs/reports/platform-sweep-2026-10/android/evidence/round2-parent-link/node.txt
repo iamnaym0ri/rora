@@ -1,0 +1,22 @@
+✔ typed source .1 response is accepted for .3 lifecycle; authority and malformed reads fail closed (4.8668ms)
+✔ operations allow only exact lifecycle paths, explicit payload, account and UUID (1.2411ms)
+✔ all five success receipts require matching account, operation, target, state and HTTP status (0.8924ms)
+✔ normal invitation is durably saved before exactly one write; no local confirmation means no write (3.0921ms)
+✔ known refusal is generic, rereads state and retires the operation; conflicts remain unknown (1.1694ms)
+✔ lost committed answer recovers by GET, never resends and displays latest state, not historical receipt (3.017ms)
+✔ missing operation checks root and unlocks only explicit same-request retry; reload never sends (6.1881ms)
+✔ no status, mismatched receipt, unavailable snapshot or changed state cannot enable retry (2.0961ms)
+✔ storage flush failure never dispatches; invalid saved operation is not replayed or discarded (0.6737ms)
+✔ checkpoint retirement failure blocks a second action and recovers the same receipt later (1.0958ms)
+✔ account boundary or unmount aborts reads and ignores late mutation replies without removing recovery (21.742ms)
+✔ read failure clears previously visible private relationships (1.2048ms)
+✔ region fallback is server checked and exact declared value follows the invite (3.5468ms)
+✔ capacity and role guard prevent wrong-side actions without calling the API (0.8687ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 276.2637

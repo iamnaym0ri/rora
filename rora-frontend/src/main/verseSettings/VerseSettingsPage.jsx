@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from "react-router";
 import axios from "../../axios.jsx";
 import { resolveBackerBadgeState } from "../../components/BackerBadge.jsx";
 import SettingsErrorBanner from "../settings/components/SettingsErrorBanner.jsx";
+import SettingsPolicyNotice from "../settings/components/SettingsPolicyNotice.jsx";
 import SettingsFooterBar from "../settings/components/SettingsFooterBar.jsx";
 import BlocksSection from "./components/BlocksSection.jsx";
 import LeaveVerseModal from "./components/LeaveVerseModal.jsx";
@@ -525,12 +526,14 @@ export default function VerseSettingsPage() {
     content = (
       <>
         <SettingsErrorBanner errors={errors} />
+        <SettingsPolicyNotice meta={meta} hasDirty={hasDirty} saving={saving} onReload={reload} />
 
         <VerseSystemSection
           groups={isPhone && phoneSectionKey
             ? VERSE_SYSTEM_GROUPS.filter((group) => group.key === phoneSectionKey)
             : VERSE_SYSTEM_GROUPS}
           draftVerseSystem={draftVerseSystem}
+          meta={meta}
           errorByKeyPath={errorByKeyPath}
           saving={saving}
           onFieldChange={setVerseSystemField}

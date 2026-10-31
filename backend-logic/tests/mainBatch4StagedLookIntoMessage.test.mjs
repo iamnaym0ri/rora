@@ -12,6 +12,8 @@ vi.mock('../shared/mediaWorkerDispatch.js',()=>({requestMediaWorkerDispatch:vi.f
 vi.mock('../roraArch/services/mediaReleaseDrainer.js',()=>({noteMediaAdmissionPending:vi.fn()}));
 vi.mock('../roraArch/services/gifProxyService.js',()=>({parseAndValidateGif:value=>({gif:value})}));
 import { createStagedLookIntoMessageService } from '../roraArch/services/stagedLookIntoMessage.js';
+// PS-SAFE-API-011: the send line carries the real pre-commit text gate; its receipt probe reads this test's own receipt double.
+import { screenTextBeforeWrite, lookIntoOperationReceipt } from '../middlewares/textScreeningGate.js';
 import { lookIntoStageBinding } from '../roraArch/services/lookIntoMessageAttachments.js';
 import { resetKeyringCache } from '../shared/protectedData.js';
 import { openMessage } from '../roraArch/contracts/protectedConversations.js';
@@ -26,7 +28,10 @@ beforeEach(()=>{
  vi.stubEnv('RORA_DATA_KEY_ACTIVE','b4test');vi.stubEnv('RORA_DATA_KEY_B4TEST',Buffer.alloc(32,6).toString('base64'));
  vi.stubEnv('RORA_PROTECTED_CONVERSATIONS','sealed');resetKeyringCache();
  state={receipt:null,reads:0,commits:0,stageReads:0,missingSchema:false,uncertain:false,revoked:false};
- db={from:vi.fn(table=>{expect(table).toBe('verse_dm_operation_receipts');const q={select:()=>q,eq:()=>q,maybeSingle:async()=>{state.reads++;return{data:state.receipt,error:state.missingSchema?{code:'42P01'}:null};}};return q;}),rpc:vi.fn(async(name,args)=>{
+ db={from:vi.fn(table=>{
+   // PS-SAFE-API-011 (H1): the gate also asks whether this operation was held, through the same handle. Never held here.
+   if(table==='held_texts'){const h={select:()=>h,eq:()=>h,maybeSingle:async()=>({data:null,error:null})};return h;}
+   expect(table).toBe('verse_dm_operation_receipts');const q={select:()=>q,eq:()=>q,maybeSingle:async()=>{state.reads++;return{data:state.receipt,error:state.missingSchema?{code:'42P01'}:null};}};return q;}),rpc:vi.fn(async(name,args)=>{
   expect(name).toBe('commit_staged_verse_dm_v1');state.commits++;state.args=args;
   if(state.dbError)return{error:state.dbError};
   state.receipt={user_id:user,operation_id:op,request_hash:args.p_hash,verse_key:target.verseKey,verse_id:target.verseId,
@@ -45,7 +50,7 @@ beforeEach(()=>{
 });
 function app(){const router=express();router.use(express.json());const auth=(req,res,next)=>{if(req.get('x-auth')==='no')return res.sendStatus(401);req.user={id:user};next();};
  const lines=readFileSync(new URL('../roraArch/mainController.js',import.meta.url),'utf8').split('\n').filter(x=>x.startsWith("router.post('/messages/look-into/operations/"));expect(lines).toHaveLength(2);
- new Function('router','requireAuth','rateLimit','sendStagedLookIntoMessage','getStagedLookIntoMessageStatus',lines.join('\n'))(router,auth,()=> (_req,_res,next)=>next(),svc.send,svc.status);return router;}
+ new Function('router','requireAuth','rateLimit','sendStagedLookIntoMessage','getStagedLookIntoMessageStatus','screenTextBeforeWrite','lookIntoOperationReceipt',lines.join('\n'))(router,auth,()=> (_req,_res,next)=>next(),svc.send,svc.status,screenTextBeforeWrite,()=>lookIntoOperationReceipt({db:()=>db}));return router;}
 const run=(action='send',body=original(),id=op)=>request(app()).post(`/messages/look-into/operations/${id}/${action}`).send(body);
 
 test('registered authenticated route seals one canonical message and returns a receipt, without delivery claims',async()=>{

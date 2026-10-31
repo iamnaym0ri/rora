@@ -136,8 +136,10 @@ class ChildSafetyBoundary(unittest.TestCase):
                                                        ["csam_match", "csam_suspected_derived"]))
 
     def test_the_restricted_set_is_the_contract_set(self):
+        # PLATFORM-SWEEP CS-3 (owner, 31 Oct): a member's child_grooming report is restricted too (migration 18).
         self.assertEqual(mp.CHILD_SAFETY_RESTRICTED_CODES, {"csam", "csam_match", "csam_uncertain",
-                                                            "csam_suspected_derived", "child_safety_review_priority"})
+                                                            "csam_suspected_derived", "child_safety_review_priority",
+                                                            "child_grooming"})
         self.assertIn("csam_suspected_derived", mp.LEGACY_ONLY_CODES)
 
     def test_combine_takes_the_strongest(self):

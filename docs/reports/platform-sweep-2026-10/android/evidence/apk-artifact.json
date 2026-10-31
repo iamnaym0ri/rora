@@ -1,0 +1,134 @@
+{
+  "artifact": "..\\..\\verse-s2-out\\s2-s2-ux2r.apk",
+  "kind": "apk",
+  "bytes": 19800029,
+  "sha256": "46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b",
+  "entries": 1181,
+  "nativeLibraries": [
+    {
+      "name": "lib/arm64-v8a/libdatastore_shared_counter.so",
+      "abi": "arm64-v8a",
+      "segmentAlignment": [
+        "0x4000",
+        "0x4000",
+        "0x4000"
+      ],
+      "segmentAligned": true,
+      "stored": true,
+      "archiveAligned": true
+    },
+    {
+      "name": "lib/armeabi-v7a/libdatastore_shared_counter.so",
+      "abi": "armeabi-v7a",
+      "segmentAlignment": [
+        "0x4000",
+        "0x4000"
+      ],
+      "segmentAligned": true,
+      "stored": true,
+      "archiveAligned": true
+    },
+    {
+      "name": "lib/x86/libdatastore_shared_counter.so",
+      "abi": "x86",
+      "segmentAlignment": [
+        "0x4000",
+        "0x4000"
+      ],
+      "segmentAligned": true,
+      "stored": true,
+      "archiveAligned": true
+    },
+    {
+      "name": "lib/x86_64/libdatastore_shared_counter.so",
+      "abi": "x86_64",
+      "segmentAlignment": [
+        "0x4000",
+        "0x4000"
+      ],
+      "segmentAligned": true,
+      "stored": true,
+      "archiveAligned": true
+    }
+  ],
+  "webAssets": {
+    "packaged": 152,
+    "matchedSource": "dist-mobile",
+    "missing": [
+      "assets/artistPreview-zm4-A4Uy.js",
+      "assets/boolean.toggle.v1-C-zCu7Kd.js",
+      "assets/channelHubPreviewPrimitives-GKtrFh5W.js",
+      "assets/channelNodePreview-B82sYGke.js",
+      "assets/color.palette.v1-BslGswe9.js",
+      "assets/color.solid.v1-BVzvEebL.js",
+      "assets/colorControls-DRvjKCRZ.js",
+      "assets/composerPreview-B1xeuApO.js",
+      "assets/composerPreview-v1T3iI60.js",
+      "assets/compositionPreview-BavbCXUf.js",
+      "assets/compositionPreview-CE63WupD.js",
+      "assets/compositionSurfacePreview-ZWxxVYLj.js",
+      "assets/contextPanePreview-sVFkzYM_.js",
+      "assets/controlPrimitives-BCndnqhM.js",
+      "assets/DesignStudioRuntime-C8ENQVo_.js",
+      "assets/domainMastPreview-CmJ5ng0Z.js",
+      "assets/DraftPreviewRoute-CV1oU1it.js",
+      "assets/enum.segmented.v1-tFfhA87x.js",
+      "assets/enum.select.v1-DN3b_kFZ.js",
+      "assets/enumControls-D1VMjlCU.js",
+      "assets/featuringHeadingPreview-BK3jCrlq.js",
+      "assets/floorPreview-DCaUr-Og.js",
+      "assets/homeRailPreview-g9nqyWwa.js",
+      "assets/index-BwUIp1ut.js",
+      "assets/index-CvOsN3oP.css",
+      "assets/length.range.v1-DcnO6itl.js",
+      "assets/number.range.v1-DzsDT2g8.js",
+      "assets/paint.surface.v1-B6oiStlh.js",
+      "assets/profileOverlayPreview-IR4-sclm.js",
+      "assets/radius.range.v1-i3xAuLeg.js",
+      "assets/railSectionsPreview-BaEtWrag.js",
+      "assets/rangeControls-D17Xegp2.js",
+      "assets/readerCompositionPreview-Mk84KpHS.js",
+      "assets/readerCuratorPreview-2QUld94E.js",
+      "assets/readerDiscussionPreview-Cci95BcE.js",
+      "assets/readerFeaturedPreview-DhiTPCcB.js",
+      "assets/readerIdentityPreview-CcVfb5QW.js",
+      "assets/readerMastPreview-7wcF0N4e.js",
+      "assets/readerPreviewPrimitives-D2vkDSWn.js",
+      "assets/readerShellPreview-DqDBfESa.js",
+      "assets/readerTopicRailPreview-D5WLZXH4.js",
+      "assets/readerWorksPreview-BMu3i4Wm.js",
+      "assets/resource.image.v1-CC_HzD3L.js",
+      "assets/seriesPreview-CqG9Wcg9.js",
+      "assets/shadow.preset.v1-C2peQXeO.js",
+      "assets/showcasePreviewPrimitives-uotNrt-n.js",
+      "assets/showcaseShellPreview-5W8gj6p9.js",
+      "assets/spacing.range.v1-DCqU7ZV7.js",
+      "assets/stagePreview-D5A1cfL5.js",
+      "assets/studioMaterialsPreview-CXwq6bSt.js",
+      "assets/typography.family.v1-DmTaCcRL.js",
+      "assets/typography.weight.v1-BNqHyYkG.js",
+      "assets/typographyControls-CJCSMye1.js",
+      "assets/vendor-CZEX1ts1.js",
+      "assets/verseIdentityPreview-Dr-mfuof.js",
+      "assets/verseShellPreview-CNIFSzS7.js",
+      "assets/wallCanvasPreview-YQXhYQjJ.js",
+      "assets/workDetailStoryPreview-BWj9JkRs.js",
+      "assets/workDiscussionPreview-n_erE81r.js",
+      "assets/workPlatePreview-BpAARMMs.js",
+      "assets/worksHeadingPreview-DC1-x_xl.js"
+    ],
+    "changed": [
+      "index.html"
+    ]
+  },
+  "signing": {
+    "v1": false,
+    "v2OrLater": true,
+    "state": "signed"
+  },
+  "forbidden": [],
+  "issues": [
+    "61 built asset(s) are not in the artifact",
+    "1 packaged asset(s) differ from the built bundle"
+  ]
+}

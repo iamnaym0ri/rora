@@ -1,0 +1,134 @@
+{
+  "proof": "XML source parsing only, not artifact or transport",
+  "allowBackup": false,
+  "fullBackupContent": false,
+  "rulesResource": "@xml/data_extraction_rules",
+  "modes": [
+    {
+      "mode": "cloud-backup",
+      "excludes": [
+        {
+          "domain": "root",
+          "path": "."
+        },
+        {
+          "domain": "file",
+          "path": "."
+        },
+        {
+          "domain": "database",
+          "path": "."
+        },
+        {
+          "domain": "sharedpref",
+          "path": "."
+        },
+        {
+          "domain": "external",
+          "path": "."
+        },
+        {
+          "domain": "device_root",
+          "path": "."
+        },
+        {
+          "domain": "device_file",
+          "path": "."
+        },
+        {
+          "domain": "device_database",
+          "path": "."
+        },
+        {
+          "domain": "device_sharedpref",
+          "path": "."
+        }
+      ],
+      "includeCount": 0
+    },
+    {
+      "mode": "device-transfer",
+      "excludes": [
+        {
+          "domain": "root",
+          "path": "."
+        },
+        {
+          "domain": "file",
+          "path": "."
+        },
+        {
+          "domain": "database",
+          "path": "."
+        },
+        {
+          "domain": "sharedpref",
+          "path": "."
+        },
+        {
+          "domain": "external",
+          "path": "."
+        },
+        {
+          "domain": "device_root",
+          "path": "."
+        },
+        {
+          "domain": "device_file",
+          "path": "."
+        },
+        {
+          "domain": "device_database",
+          "path": "."
+        },
+        {
+          "domain": "device_sharedpref",
+          "path": "."
+        }
+      ],
+      "includeCount": 0
+    },
+    {
+      "mode": "cross-platform-transfer",
+      "excludes": [
+        {
+          "domain": "root",
+          "path": "."
+        },
+        {
+          "domain": "file",
+          "path": "."
+        },
+        {
+          "domain": "database",
+          "path": "."
+        },
+        {
+          "domain": "sharedpref",
+          "path": "."
+        },
+        {
+          "domain": "external",
+          "path": "."
+        },
+        {
+          "domain": "device_root",
+          "path": "."
+        },
+        {
+          "domain": "device_file",
+          "path": "."
+        },
+        {
+          "domain": "device_database",
+          "path": "."
+        },
+        {
+          "domain": "device_sharedpref",
+          "path": "."
+        }
+      ],
+      "includeCount": 0
+    }
+  ]
+}

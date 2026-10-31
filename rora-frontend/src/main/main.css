@@ -19230,6 +19230,8 @@ body.main-shell-viewport-lock {
   max-width: 100%;
 }
 
+.main-settings-connected-btn.main-settings-birthday-link { min-height: 48px; }
+
 .main-settings-connected-btn:hover,
 .main-settings-connected-refresh:hover {
   border-color: var(--rora-edge-a36);
@@ -28506,7 +28508,7 @@ body.main-shell-viewport-lock {
   }
 
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-row-time {
-    color: var(--rora-type-a42);
+    color: var(--rora-type-a66);
     font-size: .7rem;
   }
 
@@ -31977,6 +31979,7 @@ body.main-shell-viewport-lock {
 
   /* Icon-led and compact so it never crowds the phone title. */
   .main-settings-shell.is-phone-settings .main-settings-head-logout {
+    min-height: 48px;
     padding: 8px 12px;
     font-size: .78rem;
   }
@@ -31993,6 +31996,11 @@ body.main-shell-viewport-lock {
     display: none;
   }
   .main-settings-shell.is-phone-settings .main-settings-back-btn {
+    width: 48px;
+    min-width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    padding: 0;
     background: var(--rora-ink-a06);
     border-color: var(--rora-edge-a12);
   }
@@ -32114,10 +32122,15 @@ body.main-shell-viewport-lock {
 
   .main-settings-shell.is-phone-settings:not(.is-phone-settings-detail) .main-settings-rail-wrap {
     min-height: 0;
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
+    /* The body owns index scrolling. This non-shrinking wrapper cannot
+       scroll, so containment here swallowed gestures over the actual rows. */
+    overflow: visible;
+    overscroll-behavior: auto;
+  }
+  .main-settings-shell.is-phone-settings:not(.is-phone-settings-detail) .main-settings-rail {
+    /* Clip the rounded list without creating another scroll container. */
+    overflow: clip;
+    overscroll-behavior: auto;
   }
   .main-settings-shell.is-phone-settings .main-settings-content {
     width: 100%;
@@ -36022,20 +36035,26 @@ body.main-shell-viewport-lock {
 
 .main-settings-lifecycle-overlay {
   position: fixed;
-  inset: 0;
+  inset: var(--mobile-visible-top, 0px) 0 auto;
+  height: var(--mobile-visible-height, 100dvh);
+  box-sizing: border-box;
   z-index: 8500;
   display: grid;
+  grid-template-rows: minmax(0, 1fr);
   place-items: center;
-  padding: 20px;
+  padding: max(20px, env(safe-area-inset-top, 0px)) 20px max(20px, env(safe-area-inset-bottom, 0px));
   background: var(--rora-veil-a72);
   backdrop-filter: blur(7px);
   animation: main-settings-lifecycle-fade .2s ease both;
 }
 
 .main-settings-lifecycle-modal {
+  box-sizing: border-box;
   width: min(560px, 100%);
-  max-height: min(760px, calc(100dvh - 40px));
+  min-height: 0;
+  max-height: min(760px, 100%);
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 20px;
   border: 1px solid var(--rora-edge-a16);
   border-radius: 20px;
@@ -36064,8 +36083,11 @@ body.main-shell-viewport-lock {
 }
 
 .main-settings-lifecycle-close {
-  width: 34px;
-  height: 34px;
+  width: 48px;
+  min-width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  padding: 0;
   border-radius: 50%;
   border: 1px solid rgba(255,100,100,.24);
   background: transparent;
@@ -36073,6 +36095,10 @@ body.main-shell-viewport-lock {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+.main-settings-lifecycle-close svg {
+  flex-shrink: 0;
 }
 
 .main-settings-lifecycle-close:hover {
@@ -36109,6 +36135,7 @@ body.main-shell-viewport-lock {
 .main-settings-lifecycle-fields input,
 .main-settings-lifecycle-fields select,
 .main-settings-lifecycle-fields textarea {
+  box-sizing: border-box;
   width: 100%;
   border: 1px solid var(--rora-edge-a15);
   border-radius: 11px;
@@ -37527,15 +37554,31 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-overview-mobile-slot-
 }
 /* ── end of Larger text ── */
 
-/* Media admission (media-safety contract): the sender's own status line under
-   a message whose media is being checked, held for review or refused. (A
-   stopped message is removed through its actions menu, C6's Delete.) */
+/* CS6: only a removal or terminal send failure has a status line. */
 .main-chat-row .main-chat-row-status {
-  display: inline-block;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
   margin-top: 3px;
-  font-size: .7rem;
+  font-size: .8rem;
   font-weight: 500;
-  opacity: .7;
+  color: var(--main-text);
+}
+.main-chat-row-status a,
+.main-chat-row-status button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font: inherit;
+  color: inherit;
+}
+.main-chat-row-status a { text-decoration: underline; }
+.main-chat-row-status button {
+  padding: 8px 12px;
+  border: 1px solid var(--main-border-soft);
+  border-radius: 8px;
+  background: transparent;
 }
 .main-look-work-container:not([hidden]) { display: flex; flex-direction: column; min-height: 100%; }
 .main-look-work-discussion { display: flex; flex: 1; flex-direction: column; gap: 10px; min-width: 0; }

@@ -85,6 +85,15 @@ const mocks = vi.hoisted(() => {
         if (table === "moderation_subject_state") {
           return new AccountModerationQuery();
         }
+        // The account checks requireAuth gained after this suite was written
+        // (the eligibility row, the deletion lifecycle, a parent's time limit):
+        // an eligible adult account with nothing pending and no parent link.
+        if (["rora", "account_deletion_requests", "parent_link_controls"].includes(table)) {
+          const rows = table === "rora" ? { birth_date: "1990-01-15", eligibility_review_required: false } : null;
+          const q = { select: () => q, eq: () => q, in: () => q, gte: () => q, order: () => q, limit: () => q,
+            maybeSingle: async () => ({ data: rows, error: null }), then: (resolve, reject) => Promise.resolve({ data: rows ? [rows] : [], error: null }).then(resolve, reject) };
+          return q;
+        }
         throw new Error(`Unexpected table ${table}`);
       },
     },
@@ -107,6 +116,8 @@ const mocks = vi.hoisted(() => {
 vi.mock("../shared/db.js", () => ({ supabase: mocks.supabase }));
 vi.mock("../moderationArch/moderation/repository.js", () => mocks.repository);
 vi.mock("../roraArch/contracts/sessionGuard.js", () => mocks.sessionGuard);
+// Legal acceptance is current (requireAuth checks it before the moderation state).
+vi.mock("../roraArch/services/legalConsentService.js", async (importOriginal) => ({ ...(await importOriginal()), getLegalStatusForUser: vi.fn(async () => ({ acceptedAll: true })) }));
 
 const {
   default: emergencyMiddleware,

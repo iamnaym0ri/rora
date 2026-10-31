@@ -1,4 +1,9 @@
 import { orderVerseCollection } from "./contracts/verseCollectionOrder.js";
+import { screenTextBeforeWrite, clientOperationReceipt, lookIntoOperationReceipt } from "../middlewares/textScreeningGate.js";
+import { takedownRequestSchema, takedownLookupSchema } from "./schemas/takedownRequestSchema.js";
+import * as takedownRequests from "./services/takedownRequestService.js";
+import { storeAgeSignalSchema } from "./contracts/storeAgeSignal.js";
+import * as accountAgeSignals from "./services/accountAgeSignalService.js";
 import { getFeedShareRecipients } from "./services/feedShareRecipientsService.js";
 import { authorizeMainMessageUpload, stageMainMessageAttachment, getMainMessageAttachmentStatus } from './services/mainMessageAttachments.js';
 import { getOperationResult, cancelOperationRequest } from "./reliability/operationService.js";
@@ -6,6 +11,10 @@ import { pendingProfileView, profileSlotState } from "./services/profileMediaAdm
 import { mainPostAudience, restrictMainPostQuery } from "./contracts/mainPostAudience.js";
 import {discordScopes,mayShowDiscordImport} from "./contracts/discordImport.js";
 import { assertSignupEligibility, screenSignupBirthday } from "./services/signupEligibilityService.js";
+import { COUNTRY_NOT_AVAILABLE, countryGateDecision } from "./contracts/signupRegions.js";
+import { versionPolicyProbe } from "./contracts/appVersion.js";
+import { heldTextReadHandler, heldTextItemHandler, heldTextWithdrawHandler, heldTextOperationHandler } from "../moderationArch/textSafety/heldTextService.js";
+import { confirmSignInRegion } from "./services/regionGateService.js";
 import express from "express";
 import { upload, uploadProfileImages, uploadGroupAvatar } from "../middlewares/multer.js";
 import { messageUploadTransport } from "../middlewares/messageUploadTransport.js";
@@ -201,6 +210,8 @@ import { resolveProfilePicture } from "./contracts/profileDefaults.js";
 import { validateSessionUser } from "./contracts/sessionGuard.js";
 import * as verseRootSettings from "./services/verseRootSettingsService.js";
 import * as blockService from "./services/blockService.js";
+import * as parentLink from "./services/parentLinkService.js";
+import * as parentControls from "./services/parentControlsService.js";
 import * as blockModel from "./models/blockModel.js";
 import { canViewUserProfile, buildRedactedProfile } from "./contracts/profileVisibility.js";
 import * as identityModel from "./models/identityModel.js";
@@ -724,6 +735,8 @@ router.post("/register", async (req, res, next) => {
   next();
 }, validate(registerSchema), identity.register);
 router.post("/login", validate(loginSchema), identity.login);
+// PS-AGE-LEGAL-901: the declared US state for a sign-in left pending in this session (contract signup-gates, stateGates_901.signIn).
+router.post("/auth/region", rateLimit("auth-region", 15 * 60, 10), (req, res) => confirmSignInRegion(req, res, { establish: identity.establishSessionForUserId }));
 router.get("/auth/oauth/link-context", getOAuthLinkContext);
 router.delete("/auth/oauth/link-context", cancelOAuthAccountLink);
 router.post("/createSubaccount", checkHeaders, validate(createSubaccountSchema), identity.createSubaccount);
@@ -771,7 +784,7 @@ router.post("/updateProfile", requireAuth, uploadProfileImages.fields([
   { name: "pfp", maxCount: 1 },
   { name: "banner", maxCount: 1 },
   { name: "background", maxCount: 1 },
-]), validate(updateProfileSchema), identity.updateProfile);
+]), validate(updateProfileSchema), screenTextBeforeWrite("main_profile", ["bio"]), identity.updateProfile);
 
 router.post("/account/change-username", requireAuth, validate(changeUsernameSchema), identity.changeUsername);
 router.get("/account/username-cooldown", requireAuth, identity.getUsernameCooldown);
@@ -1041,14 +1054,20 @@ router.post("/appeal/submit", async (req, res) => {
 
 // Public config — lets the frontend decide whether to show the waitlist modal
 // before any signup form is rendered. Unauthenticated; returns only safe values.
-router.get("/auth/signup/mode", async (_req, res) => {
+router.get("/auth/signup/mode", async (req, res) => {
   res.set("Cache-Control", "no-store, max-age=0");
   const [mode, waitlistUrl] = await Promise.all([
     resolveSignupMode(),
     resolveWaitlistUrl(),
   ]);
-  return res.status(200).json({ mode, waitlistUrl });
+  // PS-GEO-API-905: additive; the visitor's country is never echoed.
+  const available = countryGateDecision(req).allowed;
+  return res.status(200).json({ mode, waitlistUrl, available, ...(available ? {} : { code: COUNTRY_NOT_AVAILABLE }) });
 });
+
+// PS-OPS-API-057: the minimum app version per platform (public; contract
+// app-version-contract.json). The 426 on any request is the authoritative signal.
+router.get("/app/version-policy", (req, res) => versionPolicyProbe(req, res));
 
 /**
  * GET /auth/providers — which sign-in providers the SIGNED-OUT screens may
@@ -1358,8 +1377,8 @@ router.delete("/content/:postId", requireAuth, rateLimit("delete", 60, 20), main
 router.get("/content/:postId", requireAuth, mainContent.getContent);
 router.post("/content/:postId/like", requireAuth, mainContent.toggleLike);
 router.get("/content/:postId/interactions", requireAuth, mainContent.getInteractions);
-router.post("/content/:postId/interaction", requireAuth, validate(createInteractionSchema), mainContent.createInteraction);
-router.patch("/content/:postId/interactions/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), validate(commentEditSchema), mainContent.editInteraction);
+router.post("/content/:postId/interaction", requireAuth, validate(createInteractionSchema), screenTextBeforeWrite("main_comment", ["text"], { existingOperation: clientOperationReceipt("main_comment") }), mainContent.createInteraction);
+router.patch("/content/:postId/interactions/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), validate(commentEditSchema), screenTextBeforeWrite("main_comment", ["text"], { existingOperation: clientOperationReceipt("main_comment_edit") }), mainContent.editInteraction);
 router.delete("/content/:postId/interactions/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), mainContent.deleteInteraction);
 router.get("/content/:postId/likes", requireAuth, mainContent.getLikeActors);
 
@@ -1368,12 +1387,12 @@ router.get("/content/:postId/likes", requireAuth, mainContent.getLikeActors);
 // They now delegate to mainContentService internally for like/interaction/likes.
 // Target removal: next major pass after all consumers migrate.
 
-router.post("/upload", requireAuth, upload.array("media"), validate(legacyUploadSchema), feed.post);
+router.post("/upload", requireAuth, rateLimit("create", 60, 10), upload.array("media"), validate(legacyUploadSchema), feed.post); // PS-SEC-API-032: same bucket as /content/create
 router.get("/posts", requireAuth, feed.fetchPosts);
 router.get("/posts/:postId/interactions", requireAuth, mainContent.getInteractions);
 router.get("/posts/:postId/likes", requireAuth, mainContent.getLikeActors);
-router.post("/posts/:postId/interaction", requireAuth, validate(createInteractionSchema), mainContent.createInteraction);
-router.patch("/posts/:postId/interactions/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), validate(commentEditSchema), mainContent.editInteraction);
+router.post("/posts/:postId/interaction", requireAuth, validate(createInteractionSchema), screenTextBeforeWrite("main_comment", ["text"], { existingOperation: clientOperationReceipt("main_comment") }), mainContent.createInteraction);
+router.patch("/posts/:postId/interactions/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), validate(commentEditSchema), screenTextBeforeWrite("main_comment", ["text"], { existingOperation: clientOperationReceipt("main_comment_edit") }), mainContent.editInteraction);
 router.delete("/posts/:postId/interactions/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), mainContent.deleteInteraction);
 router.post("/posts/:postId/like", requireAuth, mainContent.toggleLike);
 
@@ -1387,8 +1406,8 @@ router.get("/messages/threads/:threadId/messages/:messageId/shared-post", requir
 router.get("/messages/threads/:threadId/messages/:messageId/shared-post/cover", requireAuth, rateLimit("shared-post-media", 60, 240), contentDelivery.getSharedMessagePostCover);
 router.head("/messages/threads/:threadId/messages/:messageId/shared-post/cover", requireAuth, rateLimit("shared-post-media", 60, 240), contentDelivery.getSharedMessagePostCover);
 router.get("/feed/posts/:postId/interactions", requireAuth, feedInteraction.getInteractionsV2);
-router.post("/feed/posts/:postId/interaction", requireAuth, validate(createInteractionV2Schema), feedInteraction.createInteractionV2);
-router.patch("/feed/posts/:postId/interactions/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), validate(commentEditSchema), mainContent.editInteraction);
+router.post("/feed/posts/:postId/interaction", requireAuth, validate(createInteractionV2Schema), screenTextBeforeWrite("main_comment", ["text"], { existingOperation: clientOperationReceipt("main_comment") }), feedInteraction.createInteractionV2);
+router.patch("/feed/posts/:postId/interactions/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), validate(commentEditSchema), screenTextBeforeWrite("main_comment", ["text"], { existingOperation: clientOperationReceipt("main_comment_edit") }), mainContent.editInteraction);
 router.delete("/feed/posts/:postId/interactions/:commentId", requireAuth, rateLimit("comment-mutate", 60, 30), mainContent.deleteInteraction);
 router.get("/feed/share/recipients", requireAuth, getFeedShareRecipients);
 // MAIN-B5 C5-10.3: any Rora user, by username, for "Share profile within Rora".
@@ -1399,8 +1418,8 @@ router.post("/feed/share/external", requireAuth, validate(externalShareSchema), 
 // Profile Verse library engagement. These act on a concrete self-Verse
 // instance; access is rechecked by the service for every request.
 router.get("/profile/verses/:verseId/comments", requireAuth, rateLimit("profile-verse-comments-read", 60, 60), profileVerseLibrary.listComments);
-router.post("/profile/verses/:verseId/comments", requireAuth, rateLimit("profile-verse-comments-write", 60, 20), validate(profileVerseCommentSchema), profileVerseLibrary.createComment);
-router.patch("/profile/verses/:verseId/comments/:commentId", requireAuth, rateLimit("profile-verse-comments-mutate", 60, 30), validate(profileVerseCommentEditSchema), profileVerseLibrary.editComment);
+router.post("/profile/verses/:verseId/comments", requireAuth, rateLimit("profile-verse-comments-write", 60, 20), validate(profileVerseCommentSchema), screenTextBeforeWrite("verse_card_comment", ["body"], { existingOperation: clientOperationReceipt("profile_verse_comment") }), profileVerseLibrary.createComment);
+router.patch("/profile/verses/:verseId/comments/:commentId", requireAuth, rateLimit("profile-verse-comments-mutate", 60, 30), validate(profileVerseCommentEditSchema), screenTextBeforeWrite("verse_card_comment", ["body"], { existingOperation: clientOperationReceipt("profile_verse_comment_edit") }), profileVerseLibrary.editComment);
 router.delete("/profile/verses/:verseId/comments/:commentId", requireAuth, rateLimit("profile-verse-comments-mutate", 60, 30), profileVerseLibrary.deleteComment);
 router.post("/profile/verses/:verseId/like", requireAuth, rateLimit("profile-verse-like", 60, 60), profileVerseLibrary.toggleLike);
 router.patch("/profile/verses/:verseId/publication", requireAuth, rateLimit("profile-verse-publication", 60, 20), validate(profileVersePublicationSchema), profileVerseLibrary.updatePublication);
@@ -1410,8 +1429,8 @@ router.patch("/profile/verses/:verseId/publication", requireAuth, rateLimit("pro
 // access, anonymity and the members-only setting are decided here, server side.
 router.get("/verses/engagement", requireAuth, rateLimit("verse-engagement-read", 60, 120), verseEngagement.getVerseEngagement);
 router.get("/verses/:verseId/comments", requireAuth, rateLimit("profile-verse-comments-read", 60, 60), profileVerseLibrary.listCardComments);
-router.post("/verses/:verseId/comments", requireAuth, rateLimit("profile-verse-comments-write", 60, 20), validate(profileVerseCommentSchema), profileVerseLibrary.createCardComment);
-router.patch("/verses/:verseId/comments/:commentId", requireAuth, rateLimit("profile-verse-comments-mutate", 60, 30), validate(profileVerseCommentEditSchema), profileVerseLibrary.editCardComment);
+router.post("/verses/:verseId/comments", requireAuth, rateLimit("profile-verse-comments-write", 60, 20), validate(profileVerseCommentSchema), screenTextBeforeWrite("verse_card_comment", ["body"], { existingOperation: clientOperationReceipt("profile_verse_comment") }), profileVerseLibrary.createCardComment);
+router.patch("/verses/:verseId/comments/:commentId", requireAuth, rateLimit("profile-verse-comments-mutate", 60, 30), validate(profileVerseCommentEditSchema), screenTextBeforeWrite("verse_card_comment", ["body"], { existingOperation: clientOperationReceipt("profile_verse_comment_edit") }), profileVerseLibrary.editCardComment);
 router.delete("/verses/:verseId/comments/:commentId", requireAuth, rateLimit("profile-verse-comments-mutate", 60, 30), profileVerseLibrary.deleteCardComment);
 router.post("/verses/:verseId/like", requireAuth, rateLimit("profile-verse-like", 60, 60), profileVerseLibrary.toggleCardLike);
 router.get("/verses/:verseId/share-card", requireAuth, rateLimit("verse-share-card", 60, 60), verseShareCard.getVerseShareCard);
@@ -1437,10 +1456,10 @@ router.get("/messages/threads/:threadId", requireAuth, messaging.getThread);
 router.post("/messages/thread", requireAuth, validate(createThreadSchema), messaging.createThread);
 router.post('/messages/threads/:threadId/uploads/:operationId/:slot', requireAuth, rateLimit('msg-upload', 60, 30), authorizeMainMessageUpload, messageUploadTransport.stage('chat'), messageUploadTransport.run(stageMainMessageAttachment));
 router.post('/messages/threads/:threadId/uploads/:operationId/:slot/status', requireAuth, rateLimit('msg-upload-read', 60, 120), getMainMessageAttachmentStatus);
-router.post('/messages/send-staged', requireAuth, rateLimit('msg', 60, 30), validate(sendStagedMessageSchema), messaging.sendMessage);
-router.post("/messages/send", requireAuth, rateLimit("msg", 60, 30), messageUploadTransport.chat, validate(sendMessageSchema), messageUploadTransport.run(messaging.sendMessage));
+router.post('/messages/send-staged', requireAuth, rateLimit('msg', 60, 30), validate(sendStagedMessageSchema), screenTextBeforeWrite("main_dm", ["text"], { existingOperation: clientOperationReceipt("main_message") }), messaging.sendMessage);
+router.post("/messages/send", requireAuth, rateLimit("msg", 60, 30), messageUploadTransport.chat, validate(sendMessageSchema), screenTextBeforeWrite("main_dm", ["text"], { existingOperation: clientOperationReceipt("main_message") }), messageUploadTransport.run(messaging.sendMessage));
 router.post("/messages/forward", requireAuth, rateLimit("msg", 60, 30), validate(mainMessageForwardSchema), messaging.forwardMessage);
-router.patch("/messages/:messageId", requireAuth, rateLimit("msg-mutate", 60, 30), validate(mainMessageEditSchema), messaging.editMessage);
+router.patch("/messages/:messageId", requireAuth, rateLimit("msg-mutate", 60, 30), validate(mainMessageEditSchema), screenTextBeforeWrite("main_dm", ["body"]), messaging.editMessage);
 router.delete("/messages/:messageId", requireAuth, rateLimit("msg-mutate", 60, 30), validate(mainMessageDeleteSchema), messaging.deleteMessage);
 // Reads ring every open view of the thread, so they are bounded like every
 // other write here. Generous: an open conversation credits about one read per
@@ -1469,8 +1488,79 @@ router.get("/settings", requireAuth, settings.getSettings);
 router.patch("/settings", requireAuth, validate(updateSettingsSchema), settings.updateSettings);
 router.post("/settings", requireAuth, validate(updateSettingsSchema), settings.updateSettings);
 router.get("/legal/catalog", legalConsent.getPublicLegalCatalog);
+
+// PS-AGE-API-904 (Texas SCOPE ch. 509; owner option A): the mutual-consent parent link
+// (contract parent-link-contract.json). Every change needs an Idempotency-Key and confirm: true.
+router.get("/parent-link", requireAuth, rateLimit("parent-link-read", 60, 60), parentLink.readHandler);
+router.get("/parent-link/operations/:operationId", requireAuth, rateLimit("parent-link-read", 60, 60), parentLink.operationHandler);
+router.get("/parent-link/links/:linkId/events", requireAuth, rateLimit("parent-link-read", 60, 60), parentLink.eventsHandler);
+router.post("/parent-link/invitations", requireAuth, rateLimit("parent-link-write", 60, 20), parentLink.inviteHandler);
+router.post("/parent-link/invitations/:invitationId/cancel", requireAuth, rateLimit("parent-link-write", 60, 20), parentLink.cancelHandler);
+router.post("/parent-link/invitations/:invitationId/accept", requireAuth, rateLimit("parent-link-write", 60, 20), parentLink.acceptHandler);
+router.post("/parent-link/invitations/:invitationId/decline", requireAuth, rateLimit("parent-link-write", 60, 20), parentLink.declineHandler);
+router.post("/parent-link/links/:linkId/end", requireAuth, rateLimit("parent-link-write", 60, 20), parentLink.endHandler);
+// 904 part 2: the parent's controls, the teen's time use and the §509.103 data tools.
+router.get("/parent-link/links/:linkId/controls", requireAuth, rateLimit("parent-link-read", 60, 60), parentControls.controlsReadHandler);
+router.put("/parent-link/links/:linkId/controls", requireAuth, rateLimit("parent-link-write", 60, 20), parentControls.controlsWriteHandler);
+router.get("/parent-link/links/:linkId/usage", requireAuth, rateLimit("parent-link-read", 60, 60), parentControls.usageReadHandler);
+router.get("/parent-link/links/:linkId/data", requireAuth, rateLimit("parent-link-data", 60, 10), parentControls.dataReadHandler);
+router.get("/parent-link/links/:linkId/data/download", requireAuth, rateLimit("parent-link-data", 60, 10), parentControls.dataDownloadHandler);
+router.post("/parent-link/links/:linkId/data/delete", requireAuth, rateLimit("parent-link-write", 60, 20), parentControls.dataDeleteHandler);
+router.post("/usage/heartbeat", requireAuth, rateLimit("usage-heartbeat", 60, 10), parentControls.heartbeatHandler);
+
+// PS-SAFE-API-011 hold tier: the caller's OWN held texts (contract held-text-contract.json, "read").
+router.get("/held-text", requireAuth, rateLimit("held-text-read", 60, 60), heldTextReadHandler);
+// The exact lookup by operation (scope + id) when the first answer was lost; before /:heldId.
+router.get("/held-text/operation", requireAuth, rateLimit("held-text-read", 60, 60), heldTextOperationHandler);
+router.get("/held-text/:heldId", requireAuth, rateLimit("held-text-read", 60, 60), heldTextItemHandler);
+router.post("/held-text/:heldId/withdraw", requireAuth, rateLimit("held-text-withdraw", 60, 30), heldTextWithdrawHandler);
 router.get("/legal/consent-status", requireAuth, legalConsent.getConsentStatus);
 router.post("/legal/accept", requireAuth, legalConsent.acceptLegalDocuments);
+
+// ─── PS-AGE-API-031: store age signal (contracts/age-signal-contract.json) ──
+// The native bridge reports the latest Apple Declared Age Range / Google Play
+// Age Signals result on each launch. The answer is the account's effective age
+// status under the lowest-age rule; a client report can only ever restrict.
+router.post("/account/age-signal", requireAuth, rateLimit("age-signal", 3600, 30), validate(storeAgeSignalSchema), async (req, res) => {
+  try {
+    const userId = req.session?.user?.id || req.user?.id;
+    return res.json(await accountAgeSignals.recordAgeSignal({ userId, signal: req.body }));
+  } catch (err) {
+    if (!err?.status || err.status >= 500) logger.error({ err, context: "ageSignal.record" }, "Age signal not recorded");
+    return res.status(err?.status || 503).json({ ok: false, code: err?.code || "age_signal_unavailable", error: err?.status ? err.message : "The age signal could not be recorded" });
+  }
+});
+// ─── PS-SAFE-API-012: TAKE IT DOWN notices (public; no account) ──────────
+// Anyone may file. CSRF double-submit applies exactly as for every /rora/main
+// write: fetch GET /rora/main/csrf first. Limited per network address (the
+// shared limiter above skips anonymous callers). Contract: phase3-round2.md §3.
+function takedownRateLimit(prefix, windowSec, limit) {
+  return async (req, res, next) => {
+    const { allowed } = await rateLimitKeyed({ key: `${prefix}:${req.ip || "unknown"}`, windowSec, limit });
+    if (!allowed) return res.status(429).json({ ok: false, code: "takedown_rate_limited", error: "Too many requests. Try again later." });
+    return next();
+  };
+}
+function takedownFailure(res, err, context) {
+  if (!err?.status || err.status >= 500) logger.error({ err, context }, "TAKE IT DOWN request failed");
+  return res.status(err?.status || 503).json({ ok: false, code: err?.code || takedownRequests.TAKEDOWN_ERRORS.UNAVAILABLE,
+    error: err?.status ? err.message : "The request could not be recorded. Try again." });
+}
+router.post("/legal/takedown-requests", takedownRateLimit("takedown-submit", 3600, 5), validate(takedownRequestSchema), async (req, res) => {
+  try {
+    const result = await takedownRequests.submitTakedownRequest(req.body);
+    return res.status(result.replayed ? 200 : 201).json(result);
+  } catch (err) { return takedownFailure(res, err, "takedown.submit"); }
+});
+router.post("/legal/takedown-requests/lookup", takedownRateLimit("takedown-lookup", 3600, 60), validate(takedownLookupSchema), async (req, res) => {
+  try { return res.json(await takedownRequests.lookupTakedownRequest(req.body.clientRequestId)); }
+  catch (err) { return takedownFailure(res, err, "takedown.lookup"); }
+});
+router.get("/legal/takedown-requests/:reference", takedownRateLimit("takedown-status", 3600, 60), async (req, res) => {
+  try { return res.json(await takedownRequests.takedownStatus(req.params.reference)); }
+  catch (err) { return takedownFailure(res, err, "takedown.status"); }
+});
+
 
 // The Rora Main tutorial: its lifecycle and the first-steps list
 // (contracts/onboarding.js). Separate from /settings because the record is
@@ -1655,9 +1745,9 @@ router.get("/feed/joined-verses", requireAuth, contentDelivery.getJoinedVerseFee
 
 router.get("/messages/look-into", requireAuth, lookInto.getLookIntoSummaries);
 router.get("/messages/look-into/thread", requireAuth, lookInto.getLookIntoThread);
-router.post('/messages/look-into/operations/:operationId/send', requireAuth, rateLimit('msg', 60, 30), sendStagedLookIntoMessage);
+router.post('/messages/look-into/operations/:operationId/send', requireAuth, rateLimit('msg', 60, 30), screenTextBeforeWrite("verse_dm", ["text"], { existingOperation: lookIntoOperationReceipt() }), sendStagedLookIntoMessage);
 router.post('/messages/look-into/operations/:operationId/status', requireAuth, rateLimit('msg-status', 60, 120), getStagedLookIntoMessageStatus);
-router.post("/messages/look-into/send", requireAuth, messageUploadTransport.chat, validate(sendLookIntoMessageSchema), messageUploadTransport.run(lookInto.sendLookIntoMessage));
+router.post("/messages/look-into/send", requireAuth, messageUploadTransport.chat, validate(sendLookIntoMessageSchema), screenTextBeforeWrite("verse_dm", ["text"]), messageUploadTransport.run(lookInto.sendLookIntoMessage));
 router.post('/messages/look-into/:verseKey/threads/:threadId/uploads/:uploadId/:slot', requireAuth, rateLimit('msg-upload', 60, 30), authorizeLookIntoMessageUpload, messageUploadTransport.stage('chat'), messageUploadTransport.run(stageLookIntoMessageAttachment));
 router.post('/messages/look-into/:verseKey/threads/:threadId/uploads/:uploadId/:slot/status', requireAuth, rateLimit('msg-upload-read', 60, 120), getLookIntoMessageAttachmentStatus);
 router.post("/messages/look-into/read", requireAuth, lookInto.markLookIntoRead);
@@ -2577,7 +2667,7 @@ router.get("/overview/subaccount/:subaccountId/profile", requireAuth, subaccount
 
 // ─── Verse Message Bridge (Reply from Main) ────────────────────────
 
-router.post("/messages/verse-reply", requireAuth, validate(replyVerseDmSchema), verseBridge.replyToVerseDm);
+router.post("/messages/verse-reply", requireAuth, validate(replyVerseDmSchema), screenTextBeforeWrite("verse_dm", ["content"]), verseBridge.replyToVerseDm);
 router.get("/messages/verse-thread/:threadId", requireAuth, verseBridge.getVerseThreadPreview);
 
 // ─── Calls (VC Foundation) ───────────────────────────────────────────

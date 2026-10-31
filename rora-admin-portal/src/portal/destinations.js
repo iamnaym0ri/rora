@@ -95,7 +95,25 @@ export const DESTINATIONS = [
     // assume: an internal case is not a report to an authority.
     description: "Internal cases. Resolving one is not a referral to an authority.",
     actions: ["view_child_safety_cases"],
+  },  {
+    id: "takedown-requests",
+    workspace: "moderation",
+    label: "Takedown requests",
+    path: "/takedown-requests",
+    title: "Takedown requests",
+    description: "TAKE IT DOWN notices with their 48-hour removal deadlines.",
+    actions: ["view_takedown_requests"],
   },
+  {
+    id: "held-texts",
+    workspace: "moderation",
+    label: "Held text",
+    path: "/held-texts",
+    title: "Held text",
+    description: "Text the filter held for review. Release sends it as the sender; Refuse keeps it from being sent.",
+    actions: ["view_held_texts"],
+  },
+
   {
     id: "appeals",
     workspace: "today",
@@ -126,6 +144,24 @@ export const DESTINATIONS = [
     description: "People on the platform. Restrictions, bans and case notes.",
     actions: ["view_user_history"],
     detailPaths: ["/users/"],
+  },
+  {
+    id: "deletion-requests",
+    workspace: "people",
+    label: "Deletion requests",
+    path: "/deletion-requests",
+    title: "Deletion requests",
+    description: "Open account deletion requests and the reviews their purge waits for. Root only.",
+    actions: ["review_account_deletion"],
+  },
+  {
+    id: "store-revocations",
+    workspace: "people",
+    label: "Store revocations",
+    path: "/store-revocations",
+    title: "Store revocations",
+    description: "Google Play's revoked parental approvals: hold each matched account. Root only.",
+    actions: ["apply_store_age_revocations"],
   },
   {
     id: "verses",

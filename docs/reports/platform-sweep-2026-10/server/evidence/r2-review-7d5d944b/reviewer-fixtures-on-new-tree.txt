@@ -1,0 +1,24 @@
+The iMac's reproductions from b1546f84 (docs/reports/platform-sweep-2026-10/imac/evidence/server-review-7d5d944b/), copied unchanged into backend-logic/tests/, run on the server-source tree, then removed. Fixture-only; no provider, account or production.
+
+== reviewerAgeRaces.pgproof.mjs (node, docker postgres:17)
+FAIL reviewer: a routine report overwrites a concurrent successful Play revocation (revision is unchanged by the importer)
+     BUG: successfully imported revoked consent was erased
+FAIL reviewer: if the import's hold fails, the same race erases revoked consent and leaves unrestricted access
+     BUG: restriction lost after routine report
+0 passed, 2 failed
+
+== reviewerPushRace.mjs (node --test)
+ℹ pass 0
+ℹ fail 1
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+(harness-level: its zone writes name no registration generation, so the corrected writer writes nothing; adapted sequence: tests/pushDispatch.test.mjs '903 review D (reviewer sequence)')
+
+== reviewerSignupRecovery.test.mjs (vitest)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected "vi.fn()" to be called with arguments: [ 503 ]
+received 500: its double models only the save_user path; a protective sign-up is now created through insertUser (adapted: tests/signupAgeHoldLegalRecovery.test.mjs 2/2)
+
+== pushNotificationsV2.pgproof.mjs (postgres:17 + PostgREST v14.12)
+ℹ tests 17
+ℹ pass 17
+ℹ fail 0

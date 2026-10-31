@@ -163,7 +163,7 @@ test("a delete confirmation takes focus and says what it confirms; its visible t
   assert.match(messageActions, /\{busy \? "Working…" : "Confirm delete"\}/);
 
   // Feed comments and replies: the same swap, the same fix.
-  const feed = read("../sections/FeedSection.jsx");
+  const feed = read("../feed/JoinedVerseMediaTile.jsx");
   for (const kind of ["comment", "reply"]) {
     assert.match(feed, new RegExp(`<button ref=\{focusConfirmation\} type="button" className="is-danger" aria-label="Confirm: Delete ${kind}"[^\n]*?>Confirm delete</button>`));
   }
@@ -197,7 +197,7 @@ test("a Verse chat row is not a button; its avatar opens the profile", () => {
 test("the Feed's phone comments sheet is a dialog only while it is open", () => {
   // The sheet stays mounted when closed. Marked aria-modal then, it was the
   // dialog Android's Back addressed (escapeTopModal), so Back did nothing.
-  const feed = read("../sections/FeedSection.jsx");
+  const feed = read("../feed/JoinedVerseMediaTile.jsx");
   assert.ok(feed.includes('{...(mobileMode && commentsOpen ? { role: "dialog", "aria-modal": "true", "aria-label": "Comments", tabIndex: -1 } : {})}'));
   assert.doesNotMatch(feed, /\{\.\.\.\(mobileMode \? \{ role: "dialog"/);
 });

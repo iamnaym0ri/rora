@@ -1,0 +1,109 @@
+
+profileController — request ledger
+  ✓ an explicit open issues exactly one projection request
+  ✓ a fresh same-target re-open costs zero additional requests
+  ✓ entering edit mode costs zero additional requests
+  ✓ a stale reuse window refetches on the next explicit open
+  ✓ refresh always refetches — used by reconnect and after a save
+  ✓ the controller never polls
+
+profileController — cross-target discipline
+  ✓ changing target aborts the in-flight request
+  ✓ changing target clears the previous projection before anything renders
+  ✓ a late response for a previous member is discarded
+  ✓ a response about a DIFFERENT member than requested is refused
+  ✓ close aborts in flight work and clears everything
+
+profileController — failure behaviour
+  ✓ a permanent denial CLEARS protected content rather than hiding it
+  ✓ a transient failure keeps known content and marks it stale
+  ✓ a transient failure with NO known content is honest, not blank
+  ✓ a malformed payload never renders
+  ✓ a removed target lands in permanent_unavailable
+  ✓ an aborted response leaves the machine untouched
+
+profileController — useSyncExternalStore compatibility
+  ✓ getSnapshot returns a STABLE reference between state changes
+  ✓ getSnapshot returns a NEW reference after each real state change
+  ✓ every public mutator settles on a stable snapshot
+  ✓ a subscriber receives the same object getSnapshot reports
+
+profileController — no storage
+  ✓ the controller writes nothing to local or session storage
+
+22 passed, 0 failed
+✔ src\blocks\features\channel-hub\profile\__tests__\profileController.contract.mjs (727.0343ms)
+
+profileDraft — pure draft semantics
+  ✓ a value equal to the baseline leaves the draft clean
+  ✓ dirty fields map to their inspector groups
+  ✓ a field the server no longer grants is never submittable
+  ✓ client validation mirrors the server bounds
+  ✓ the patch normalizes music exactly as the server will
+  ✓ picture patches keep Resource identity and strip display-only src
+  ✓ the preview renders the draft as another member would see it
+
+profileController — entering and leaving edit
+  ✓ entering edit costs ZERO requests
+  ✓ a viewer the server did not grant editing cannot enter edit mode
+  ✓ dirty tracking flips clean → dirty → clean
+  ✓ an invalid field blocks the save and names itself
+  ✓ resetAll drops every override and returns to clean
+  ✓ resetField drops one override only
+
+profileController — the save ledger
+  ✓ a confirmed save issues exactly ONE authoritative write
+  ✓ the patch carries only fields that actually changed
+  ✓ the save carries the loaded revision and a well-formed idempotency key
+  ✓ a duplicate submit while pending is IGNORED, not queued
+  ✓ an accepted save clears the draft and refreshes from the response
+  ✓ a replayed save is reported as already saved
+  ✓ a retry REUSES the attempt's idempotency key
+  ✓ a NEW attempt after an accepted save mints a fresh key
+
+profileController — NO draft loss on any non-success path
+  ✓ a failed save PRESERVES the draft verbatim
+  ✓ a revision conflict PRESERVES the draft verbatim
+  ✓ going offline PRESERVES the draft verbatim
+  ✓ losing authority PRESERVES the draft verbatim
+  ✓ a rejected field PRESERVES the draft verbatim
+  ✓ offline and authority-loss both make save impossible while keeping the draft
+  ✓ keepEditing after a conflict returns to editing with the draft intact
+  ✓ reloading after a conflict takes the newer truth and returns to the editor
+  ✓ a reconnect refresh under an open editor keeps the draft
+  ✓ authority lost mid-session makes controls inert but keeps the draft visible
+  ✓ a save is refused outright once the server stops granting the field
+
+profileController — cross-target discipline with a live draft
+  ✓ changing target clears the draft (the caller confirms the discard)
+  ✓ closing clears the draft entirely
+  ✓ a late save response for a previous target is discarded
+
+35 passed, 0 failed
+✔ src\blocks\features\channel-hub\profile\__tests__\profileEditing.contract.mjs (614.5016ms)
+✔ content_refused: real transport/controller preserve draft, revision, identity and truthful feedback (39.9592ms)
+✔ text_screening_unavailable: real transport/controller preserve draft, revision, identity and truthful feedback (2.2771ms)
+✔ 202/malformed fulfilment does not clear the profile draft or claim saved (2.6281ms)
+✔ wrong status/code or already committed results never become a text refusal (6.9725ms)
+✔ accepted normal and replay receipts still clear the draft (6.3683ms)
+Channel Hub profile transport intake/cleanup contract passed (3/3)
+✔ src\blocks\features\channel-hub\profile\__tests__\profileTransport.contract.mjs (355.3282ms)
+✔ confirmed profile and favourite writes retain their separate canonical values (2.927ms)
+✔ a 202, wrong owner, missing projection, or unacknowledged success cannot clear edits (1.1118ms)
+✔ unknown favourite outcomes cannot turn into an empty canonical list (0.8151ms)
+✔ only the exact refused contract gets fixed safe copy and local guidelines (0.577ms)
+✔ screening outage and transport uncertainty remain distinct (0.3826ms)
+✔ exact refusal copy and local guidelines link, with no automatic send retry (7.4864ms)
+✔ first screening-unavailable preserves the payload as failed, later refusal cannot erase an uncertain commit (5.4076ms)
+✔ existing committed receipt wins after restart without sending or re-screening (2.8998ms)
+✔ receipt 409/idempotency_conflict preserves the uncertain operation and never posts (2.0286ms)
+✔ receipt 410/operation_expired preserves the uncertain operation and never posts (2.028ms)
+✔ receipt 503/text_screening_unavailable preserves the uncertain operation and never posts (6.4954ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 749.5295

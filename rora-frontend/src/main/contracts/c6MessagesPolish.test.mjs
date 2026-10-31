@@ -95,15 +95,17 @@ test("DM pictures, their viewer and Look Into pictures go through ProtectedImage
     assert.doesNotMatch(source, /<img src=\{(item\.url|imageViewer\.url)\}/, `${name}: no plain <img> of server media`);
     assert.match(source, /import ProtectedImage from "[./]+components\/media\/ProtectedImage\.jsx";/, `${name}: imports ProtectedImage`);
   }
-  assert.equal((section.match(/<ProtectedImage src=\{item\.url\}/g) || []).length, 2, "DM and Look Into media");
-  assert.match(section, /<ProtectedImage src=\{imageViewer\.url\}/, "the full-screen viewer");
-  assert.match(native, /<ProtectedImage src=\{item\.url\}/);
+  // CS-6 adds keyed loadingOnError props; those must not invalidate the
+  // original protected-media assertion just because prop order changed.
+  assert.equal((section.match(/<ProtectedImage\b[^>]*\bsrc=\{item\.url\}/g) || []).length, 2, "DM and Look Into media");
+  assert.match(section, /<ProtectedImage\b[^>]*\bsrc=\{imageViewer\.url\}/, "the full-screen viewer");
+  assert.match(native, /<ProtectedImage\b[^>]*\bsrc=\{item\.url\}/);
 });
 
 test("DM videos play in the conversation through ProtectedVideo, not as a file link", () => {
   for (const [name, source] of [["MessagesSection", section], ["LookIntoNativeConversation", native]]) {
     assert.match(source, /if \(item\?\.url && \(isVideoMime\(item\?\.type\) \|\| isVideoUrl\(item\?\.url\)\)\) \{/, `${name}: a video branch before the file link`);
-    assert.match(source, /<ProtectedVideo src=\{item\.url\} controls playsInline preload="metadata"/, `${name}: ProtectedVideo with controls`);
+    assert.match(source, /<ProtectedVideo\b[^>]*\bsrc=\{item\.url\}[^>]*\bcontrols playsInline preload="metadata"/, `${name}: ProtectedVideo with controls`);
   }
   assert.equal((section.match(/className="main-chat-attachment-video"/g) || []).length, 2, "DM and Look Into media");
   assert.match(rule(".main-chat-attachment-video video"), /width: 100%;/);

@@ -28,7 +28,15 @@
 //                 case (report_pending), evidence row (1-year hold), preserved
 //                 object, suspension, audit rows and the owner-alert outbox
 //                 row. Status-first and idempotent on the evidence id, so a
-//                 lost commit response is never a duplicate.
+//                 lost commit response is never a duplicate. Then the matched
+//                 parts' digests are indexed (migration 16).
+//   4b. fence   — review R3-A: a real match that is not both recorded and
+//                 indexed is ALSO held in the database fallback (its operation
+//                 names the whole upload's and the matched parts' digests, which
+//                 known_content_prior_match_v1 reads), so one healthy write makes
+//                 it a known match for every admission before recovery runs. If
+//                 no database write succeeds, the admission stage fences it from
+//                 the durable record (matchFence.js) before any clearance reuse.
 //   5. sessions — the uploader's sessions are revoked and streams closed.
 //   6. report   — the active reporter files, only once a case exists.
 //   7. alert    — the outbox row is delivered (and retried by recovery until it
@@ -73,10 +81,15 @@ export function describeSurface({ folder = "", intent = null, surface = null } =
   const pattern = surface || raw.replace(DIGITS, "/:id").replace(/\/[0-9a-f-]{36}(?=\/|$)/gi, "/:uuid") || "unknown";
   const verse = /^verse\/(\d+)\//.exec(raw)?.[1] || null;
   const thread = /^main\/messages\/([^/]+)\//.exec(raw)?.[1] || null;
+  // CS-3 (PS-SAFE-API-908): a Verse DM upload names its thread too (the DM send folder verse/<type>/dm/<thread>, and the
+  // staged Look Into folder verse-dm/<verse key>/<verse id>/<thread>/...), so a match there preserves that conversation
+  // (migration PLATFORM_SWEEP 18). A Main thread id is digits; a Verse DM thread id is a uuid.
+  const verseDm = /^verse\/[^/]+\/dm\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:\/|$)/i.exec(raw)?.[1]
+    || /^verse-dm\/[^/]+\/[^/]+\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\//i.exec(raw)?.[1] || null;
   return {
     surface: pattern.slice(0, 120),
     verseId: verse,
-    conversationId: thread,
+    conversationId: thread || (verseDm ? verseDm.toLowerCase() : null),
     intent: typeof intent === "string" ? intent.slice(0, 120) : null,
   };
 }
@@ -152,6 +165,19 @@ async function spoolWrite(dir, evidenceId, recordBytes, ciphertext) {
   await fs.mkdir(dir, { recursive: true, mode: 0o700 });
   if (ciphertext) await fs.writeFile(path.join(dir, `${evidenceId}${SEAL_SUFFIX}`), ciphertext, { mode: 0o600, flag: "wx" }).catch((error) => { if (error?.code !== "EEXIST") throw error; });
   await fs.writeFile(path.join(dir, `${evidenceId}${RECORD_SUFFIX}`), recordBytes, { mode: 0o600, flag: "wx" }).catch((error) => { if (error?.code !== "EEXIST") throw error; });
+}
+
+/**
+ * Review R3: index a RECORDED match's matched-part digests (migration 16). True when there is nothing to index, the
+ * index holds them, or the database has no index (migration 16 absent: then there is no clearance to reuse either).
+ * False otherwise: the durable copy of the match is then kept, so recovery indexes it later.
+ */
+async function indexMatchedDigests(db, operation) {
+  const digests = Array.isArray(operation?.p_evidence?.matchedSha256s) ? operation.p_evidence.matchedSha256s : [];
+  if (!digests.length) return true;
+  const { error } = await settle(db.rpc("index_known_content_matched_digests_v1", { p_evidence_id: operation.p_evidence_id, p_sha256s: digests }));
+  if (!error) return true;
+  return ["PGRST202", "42883"].includes(String(error?.code || "").toUpperCase());
 }
 
 /** Record the match, status-first: an ambiguous answer is resolved by asking, never by guessing. */
@@ -257,7 +283,7 @@ export function createMatchHandler({
     } catch { /* sessions are already revoked in the database */ }
   }
 
-  return async function handleKnownContentMatch({ bytes, mime, mediaClass, uploaderUserId, context = {}, matches = [] }) {
+  return async function handleKnownContentMatch({ bytes, mime, mediaClass, uploaderUserId, context = {}, matches = [], matchedSha256s = [] }) {
     const evidenceId = crypto.randomUUID();
     const occurredAt = now().toISOString();
     const primary = matches.find((m) => !m?.matchRef?.test) || matches[0];
@@ -298,7 +324,7 @@ export function createMatchHandler({
       p_uploader: Number(uploaderUserId) || null,
       p_match: {
         provider: primary?.provider ?? null,
-        providers: matches.map((m) => m?.provider).filter(Boolean),
+        providers: [...new Set(matches.map((m) => m?.provider).filter(Boolean))],
         classification: primary?.matchRef?.classification ?? null,
         matchType: primary?.matchRef?.matchType ?? null,
         vendorTest,
@@ -313,6 +339,9 @@ export function createMatchHandler({
         conversationId: where.conversationId,
         intent: where.intent,
         contentSha256: sha256(bytes),
+        // Review R3: the server's digests of the matched PARTS (a page, an image, artwork, a cover), so the same
+        // bytes are known matches on their own and inside other files; indexed after the record (below).
+        matchedSha256s: [...new Set((Array.isArray(matchedSha256s) ? matchedSha256s : []).map(String).filter((d) => /^[a-f0-9]{64}$/.test(d)))].slice(0, 50),
         mime: String(mime || ""),
         mediaClass: String(mediaClass || ""),
         sizeBytes: bytes.length,
@@ -356,15 +385,32 @@ export function createMatchHandler({
     steps.suspended = recordedResult.suspended;
     caseReference = recordedResult.caseReference;
     if (!steps.recorded) log.error({ context: "knownContent.match", evidenceId, failure: "record_failed" }, "Known-content match record failed; recovery will replay it");
+    steps.indexed = steps.recorded ? await indexMatchedDigests(db, payload) : false;
+    if (steps.recorded && !steps.indexed) log.error({ context: "knownContent.match", evidenceId, failure: "index_failed" }, "Matched part digests not indexed yet; recovery will index them");
+
+    // 4b. Review R3-A (iMac #1517): a real match the database cannot answer for yet (not recorded, or its part
+    // digests not indexed) is ALSO held in the database fallback, whose operation known_content_prior_match_v1 reads
+    // (contentSha256 and matchedSha256s): one healthy write makes it a known match for every admission, before
+    // recovery runs. The same write-once operation recovery replays (idempotent on the evidence id); the ciphertext
+    // goes with it only when Storage does not hold it. A vendor test never counts and is not held for this.
+    steps.fenced = steps.durable === "database" ? "database" : null;
+    if (!vendorTest && !(steps.recorded && steps.indexed) && steps.durable !== "database") {
+      if (await holdInDatabase(db, payload, { sealSha256, ciphertext: steps.bytesPreserved ? null : (sealed?.contentCiphertext ?? null) })) {
+        steps.fenced = "database";
+        if (steps.durable === "spool" || steps.durable === "memory_only") steps.durable = "database";
+      } else {
+        log.error({ context: "knownContent.match", evidenceId, failure: "fence_failed" }, "Match not yet visible to the database; admission fences it from the durable record");
+      }
+    }
 
     // The bucket record is complete once the database holds the match and the
     // bytes; recovery finishes anything else from the same record.
-    if (steps.recorded && steps.durable === "bucket" && (steps.bytesPreserved || !sealed)) {
+    if (steps.recorded && steps.indexed && steps.durable === "bucket" && (steps.bytesPreserved || !sealed)) {
       await settle(bucket.remove([recordKey(evidenceId)]));
     }
     // A database copy whose ciphertext already reached Storage is settled now;
     // one holding the ciphertext waits for recovery's digest-checked store.
-    if (steps.recorded && steps.durable === "database" && (steps.bytesPreserved || !sealed)) {
+    if (steps.recorded && steps.indexed && steps.durable === "database" && (steps.bytesPreserved || !sealed)) {
       await settle(db.rpc("clear_known_content_pending_v1", { p_evidence_id: evidenceId, p_stored_sha256: sealSha256 }));
     }
 
@@ -485,7 +531,8 @@ export async function recoverKnownContentMatches({
         status = await matchStatus(db, evidenceId);
       }
       if (!operation.p_match?.vendorTest && operation.p_uploader) await settle(db.rpc("revoke_user_sessions", { p_user_id: operation.p_uploader }));
-      if (status?.recorded && (!digest || (sealStored && status.bytes_preserved))) {
+      const indexed = status?.recorded ? await indexMatchedDigests(db, operation) : false;
+      if (status?.recorded && indexed && (!digest || (sealStored && status.bytes_preserved))) {
         await settle(db.rpc("clear_known_content_pending_v1", { p_evidence_id: evidenceId, p_stored_sha256: digest }));
       }
     } catch {
@@ -520,7 +567,8 @@ export async function recoverKnownContentMatches({
         status = await matchStatus(db, evidenceId);
       }
       if (!record.vendorTest && operation.p_uploader) await settle(db.rpc("revoke_user_sessions", { p_user_id: operation.p_uploader }));
-      if (status?.recorded && (status.bytes_preserved || !record.sealSha256)) await settle(bucket.remove([recordKey(evidenceId)]));
+      const indexed = status?.recorded ? await indexMatchedDigests(db, operation) : false;
+      if (status?.recorded && indexed && (status.bytes_preserved || !record.sealSha256)) await settle(bucket.remove([recordKey(evidenceId)]));
     } catch {
       log.error({ context: "knownContent.recovery", evidenceId, failure: "record_replay_failed" }, "Match record replay failed; retried next run");
     }

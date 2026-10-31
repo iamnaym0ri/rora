@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useProtectedMedia } from "../../platform/useProtectedMedia.js";
 import { DEFAULT_PFP_URL } from "../../main/utils/profileDefaults.js";
 import { isProfilePictureMedia } from "../../utils/avatarMedia.js";
@@ -29,13 +30,17 @@ export default function ProtectedImage({
   height,
   onLoad,
   onError,
+  loadingOnError = false,
   ...rest
 }) {
   const media = useProtectedMedia(src, { kind: "image" });
+  const [failedSource, setFailedSource] = useState(null);
   const ratio = aspectRatio
     || (Number(width) > 0 && Number(height) > 0 ? `${Number(width)} / ${Number(height)}` : undefined);
   const resolvedStyle = ratio ? { aspectRatio: ratio, ...(style || {}) } : style;
-  const failed = media.state === "error" || media.state === "unsupported";
+  const failed = media.state === "error" || media.state === "unsupported" || failedSource === src;
+  const stillLoading = loadingOnError && failed
+    && (loadingOnError !== 'not-found' || !media.status || media.status === 404);
   // A profile picture the server cannot serve is the default avatar, not the
   // generic "unavailable" picture.
   const fallbackSrc = failed && isProfilePictureMedia(src, { className }) ? DEFAULT_PFP_URL : UNAVAILABLE_SRC;
@@ -43,16 +48,17 @@ export default function ProtectedImage({
   return (
     <img
       {...rest}
-      src={failed ? fallbackSrc : (media.url || undefined)}
-      alt={alt}
+      src={stillLoading ? undefined : failed ? fallbackSrc : (media.url || undefined)}
+      alt={stillLoading ? '' : alt}
+      aria-label={stillLoading ? alt : rest['aria-label']}
       className={`${className ? `${className} ` : ""}rora-media-inline`.trim()}
-      style={resolvedStyle}
+      style={stillLoading ? { width: 210, height: 128, maxWidth: '100%', ...resolvedStyle } : resolvedStyle}
       width={width}
       height={height}
-      data-media-state={media.state}
+      data-media-state={stillLoading ? 'loading' : media.state}
       data-media-gated={media.gated ? "true" : undefined}
       onLoad={onLoad}
-      onError={onError}
+      onError={event => { if (loadingOnError) setFailedSource(src); onError?.(event); }}
     />
   );
 }

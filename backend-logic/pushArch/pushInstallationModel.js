@@ -23,6 +23,7 @@
  * which is precisely the defence against a late callback from account A
  * landing on account B's binding.
  */
+import { isValidTimeZone } from "../roraArch/contracts/minorQuietHours.js";
 import { randomUUID } from "node:crypto";
 import { supabase } from "../shared/db.js";
 import { decryptField, encryptField, lookupHash } from "../shared/protectedData.js";
@@ -46,6 +47,37 @@ export function hashToken(token) {
 
 export function sealToken({ installationId, token }) {
   return encryptField({ purpose: TOKEN_PURPOSE, context: String(installationId), plaintext: token });
+}
+
+/**
+ * PS-AGE-API-903 (the iMac's review of 7d5d944b, D): the `last_seen_at` a
+ * registration writes is that registration's generation, so no two writes may
+ * share one. Microsecond precision (timestamptz keeps it), strictly
+ * increasing within this process, so two registrations inside one
+ * millisecond still get distinct generations.
+ */
+let lastRegistrationStampMicros = 0n;
+export function registrationStamp(nowMs = Date.now(), after = null) {
+  let micros = BigInt(nowMs) * 1000n;
+  // Strictly after the generation the writer read (the iMac's review of
+  // 35a36bb9, D), so another process's clock never makes a fresh registration
+  // look older than the row it renews.
+  const floor = after == null ? NaN : stampMicros(after);
+  if (Number.isFinite(floor) && micros <= BigInt(floor)) micros = BigInt(floor) + 1n;
+  if (micros <= lastRegistrationStampMicros) micros = lastRegistrationStampMicros + 1n;
+  lastRegistrationStampMicros = micros;
+  const seconds = new Date(Number(micros / 1000000n) * 1000).toISOString().slice(0, 19);
+  return `${seconds}.${String(micros % 1000000n).padStart(6, "0")}Z`;
+}
+
+/** A timestamptz as written or as read back (any offset, 0-6 fraction digits) in whole microseconds; NaN if unreadable. */
+export function stampMicros(value) {
+  if (value == null) return NaN;
+  const text = String(value);
+  const ms = Date.parse(text);
+  if (!Number.isFinite(ms)) return NaN;
+  const fraction = /^\.(\d+)/.exec(text.slice(19));
+  return Math.floor(ms / 1000) * 1e6 + Number(((fraction ? fraction[1] : "") + "000000").slice(0, 6));
 }
 
 export function attachmentExpiry(from = Date.now()) {
@@ -99,7 +131,7 @@ export async function createAttachedInstallation({
   platform, provider, appNamespace, environment, token, userId, sessionRef = null, unconfirmed = false,
 }, db = supabase) {
   const installationId = randomUUID();
-  const now = new Date().toISOString();
+  const now = registrationStamp();
   const { data, error } = await withSessionRef({
     installation_id: installationId,
     platform, provider,
@@ -134,7 +166,7 @@ export async function createAttachedInstallation({
  * the binding it decided about is the one it moves.
  */
 export async function attachAccount({ installation, userId, token = null, sessionRef = null, from = null, unconfirmed = false }, db = supabase) {
-  const now = new Date().toISOString();
+  const now = registrationStamp(Date.now(), installation.last_seen_at);
   const patch = {
     user_id: userId,
     attached_at: now,
@@ -160,7 +192,9 @@ export async function attachAccount({ installation, userId, token = null, sessio
     let query = db
       .from("push_installations").update(values)
       .eq("installation_id", installation.installation_id)
-      .eq("attachment_revision", installation.attachment_revision);
+      .eq("attachment_revision", installation.attachment_revision)
+      // Generation fence (903): a registration never moves last_seen_at back.
+      .lt("last_seen_at", now);
     if (from) {
       query = query.eq("user_id", from.userId).is("disabled_at", null);
       // Undefined: the row was read without the column (an older schema);
@@ -182,7 +216,7 @@ export async function attachAccount({ installation, userId, token = null, sessio
  * The revision is untouched, so queued work for this installation survives.
  */
 export async function replaceToken({ installation, token, sessionRef = null, unconfirmed = false }, db = supabase) {
-  const now = new Date().toISOString();
+  const now = registrationStamp(Date.now(), installation.last_seen_at);
   const { data, error } = await withSessionRef({
     token_hash: hashToken(token),
     token_sealed: sealToken({ installationId: installation.installation_id, token }),
@@ -194,7 +228,8 @@ export async function replaceToken({ installation, token, sessionRef = null, unc
     ...(unconfirmed ? { binding_confirmed_at: null } : {}),
   }, sessionRef, (values) => scopedToRead(db
     .from("push_installations").update(values)
-    .eq("installation_id", installation.installation_id), {
+    .eq("installation_id", installation.installation_id)
+    .lt("last_seen_at", now), {
     expectedRevision: installation.attachment_revision,
     // The label as read, too: a rotation written late must not re-label a
     // binding a newer sign-in has since written.
@@ -320,16 +355,20 @@ export async function setDevicePreference({ installationId, userId, notification
  * that stops eventually stops being notified.
  */
 export async function touchAttachment({
-  installationId, userId, sessionRef = null, unconfirmed = false, expectedRevision = undefined, expectedLabel = undefined,
+  installationId, userId, sessionRef = null, unconfirmed = false, expectedRevision = undefined, expectedLabel = undefined, expectedSeen = null,
 }, db = supabase) {
+  const stamp = registrationStamp(Date.now(), expectedSeen);
   const { data, error } = await withSessionRef({
-    last_seen_at: new Date().toISOString(),
+    last_seen_at: stamp,
     expires_at: attachmentExpiry(),
     ...(unconfirmed ? { binding_confirmed_at: null } : {}),
   }, sessionRef, (values) => scopedToRead(db
     .from("push_installations").update(values)
     .eq("installation_id", installationId)
-    .eq("user_id", userId), { expectedRevision, expectedLabel })
+    .eq("user_id", userId)
+    // Generation fence (903): an older renewal that completes after a newer
+    // registration matches nothing instead of putting its generation back.
+    .lt("last_seen_at", stamp), { expectedRevision, expectedLabel })
     .select(SAFE_COLUMNS).maybeSingle());
   if (error) throw error;
   return data || null;
@@ -442,10 +481,14 @@ let confirmationMissingUntil = 0;
  * schema) the row comes back without the field, which callers read as
  * "unknown" (`session_ref`) or "confirmed" (`binding_confirmed_at`).
  */
+let timeZoneMissingUntil = 0;
 async function withBindingColumns(read, now = Date.now()) {
   const optional = [];
   if (sessionRefMissingUntil <= now) optional.push("session_ref");
   if (confirmationMissingUntil <= now) optional.push("binding_confirmed_at");
+  // PS-AGE-API-903 (migration 07). Before 07 is applied the column is absent:
+  // the zone reads as unknown, which only ever suppresses a minor's push.
+  if (timeZoneMissingUntil <= now) optional.push("time_zone", "time_zone_reported_at");
   for (;;) {
     const result = await read([SAFE_COLUMNS, ...optional].join(", "));
     if (!result.error) return result;
@@ -455,6 +498,9 @@ async function withBindingColumns(read, now = Date.now()) {
     } else if (optional.includes("session_ref") && isSessionRefMissing(result.error)) {
       sessionRefMissingUntil = now + 60_000;
       optional.splice(optional.indexOf("session_ref"), 1);
+    } else if (optional.includes("time_zone") && (isColumnMissing(result.error, "time_zone") || isColumnMissing(result.error, "time_zone_reported_at"))) {
+      timeZoneMissingUntil = now + 60_000;
+      optional.splice(optional.indexOf("time_zone"), 2);
     } else {
       return result;
     }
@@ -626,6 +672,7 @@ export async function revokeSignedOutBindings(client, { userId, sessionRefs = []
 export function resetSessionRefState() {
   sessionRefMissingUntil = 0;
   confirmationMissingUntil = 0;
+  timeZoneMissingUntil = 0;
 }
 
 /** Account deletion and the retention sweep. */
@@ -641,4 +688,38 @@ export async function deleteRetiredBefore(cutoffIso, db = supabase) {
     .select("id");
   if (error) throw error;
   return (data || []).length;
+}
+
+/**
+ * PS-AGE-API-903: record the device's IANA time zone on the account's own
+ * installation, for ONE registration: stamped with that registration's
+ * generation (the `last_seen_at` its write set) and written only while the
+ * row still carries it, so an older registration's delayed write changes
+ * nothing. An invalid or absent zone is stored as unknown (NULL), which
+ * suppresses a minor's push. Returns { zone, recorded }.
+ */
+export async function recordInstallationTimeZone({ installationId, userId, timeZone, generation }, db = supabase) {
+  const zone = isValidTimeZone(timeZone) ? timeZone : null;
+  if (!generation) return { zone, recorded: false };
+  const { data, error } = await db.from("push_installations").update({ time_zone: zone, time_zone_reported_at: generation })
+    .eq("installation_id", installationId).eq("user_id", userId).eq("last_seen_at", generation).select("installation_id");
+  if (error) throw error;
+  return { zone, recorded: (data || []).length > 0 };
+}
+
+/**
+ * The zone dispatch may use, or null (unknown). A zone is stamped with the
+ * generation of the registration that carried it; it is current only while
+ * that registration is still the latest refresh (stamp >= last_seen_at). A
+ * later registration that did not record a zone (a failed or superseded
+ * write) makes the older zone unknown.
+ */
+export function currentInstallationTimeZone(installation) {
+  if (!installation?.time_zone || !installation.time_zone_reported_at) return null;
+  // Microseconds: two generations inside one millisecond still compare apart.
+  const reported = stampMicros(installation.time_zone_reported_at);
+  const seen = stampMicros(installation.last_seen_at);
+  if (!Number.isFinite(reported)) return null;
+  if (Number.isFinite(seen) && reported < seen) return null;
+  return installation.time_zone;
 }

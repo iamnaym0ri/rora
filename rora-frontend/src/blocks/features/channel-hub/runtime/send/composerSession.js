@@ -91,6 +91,7 @@ export function createComposerSession({
       if (key !== lastScopeKey) {
         lastScopeKey = key;
         controller.bindScope(scope, { isOnline: online === true, canWrite: canWrite === true });
+        void controller.checkReview?.();
         return snapshot;
       }
       controller.setOnline(online === true);
@@ -120,6 +121,9 @@ export function createComposerSession({
     retry() { return controller.retry(); },
     cancel() { return controller.cancel(); },
     abandon() { return controller.abandon(); },
+    checkReview() { return controller.checkReview(); },
+    withdrawReview() { return controller.withdrawReview(); },
+    revise() { return controller.revise(); },
     selectFiles(files) { return controller.selectAttachments(files); },
     removeAttachment(id) { return controller.removeAttachment(id); },
     retryAttachment(id) { return controller.retryAttachment(id); },

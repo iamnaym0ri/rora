@@ -1,0 +1,12 @@
+✔ one snapshot step, shared by every way out of a conversation (0.7864ms)
+✔ a shared Verse post: the Verse's Main deep-link origin carries the conversation's snapshot (1.876ms)
+✔ a shared Verse: the preview returns to this conversation with its snapshot (0.6705ms)
+✔ a shared Main post: the owner's profile returns to this conversation (0.2359ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 162.3649

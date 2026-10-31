@@ -1,3 +1,5 @@
+import useLegacyVerseComments from "../../../platform/useLegacyVerseComments.js";
+import HeldComments from "../../../components/discussion/HeldComments.jsx";
 import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import axios from "../../../axios.jsx";
@@ -1029,21 +1031,20 @@ function PostCommentsDropdown({
   onOptimisticAdd,
   onOptimisticRollback,
 }) {
-  const [rows, setRows] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
   const [openReplies, setOpenReplies] = useState(() => new Set());
-  const [text, setText] = useState("");
-  const [sending, setSending] = useState(false);
-  const [replyTo, setReplyTo] = useState(null);
-  const [editing, setEditing] = useState(null);
   const [confirmRemoveId, setConfirmRemoveId] = useState(null);
-  const [mutatingId, setMutatingId] = useState(null);
   const inputRef = useRef(null);
 
-  const parseList = (data) =>
-    Array.isArray(data?.comments) ? data.comments :
-    Array.isArray(data?.items) ? data.items : [];
+  const {
+    rows, setRows, text, setText, loading, sending,
+    error, actionError, draftNotice, editing, setEditing, mutatingId,
+    setMutatingId, setError, send, editComment, held, capture,
+    replyTo, setReplyTo,
+  } = useLegacyVerseComments({
+    postId, verseType, verseId,
+    onAdded: onOptimisticAdd,
+    onReplySent: parentId => setOpenReplies(old => new Set([...old, String(parentId)])),
+  });
 
   const isPostOwnerComment = useCallback((comment) => {
     if (!comment || typeof comment !== "object") return false;
@@ -1079,37 +1080,6 @@ function PostCommentsDropdown({
 
     return new Date(a?.created_at || 0) - new Date(b?.created_at || 0);
   }, [isPostOwnerComment]);
-
-  const refresh = useCallback(async () => {
-    const res = await axios.get(`/verses/posts/${postId}/comments`, {
-      params: { verseType, verseId, limit: 200 },
-    });
-    setRows(parseList(res.data));
-  }, [postId, verseId, verseType]);
-
-  useEffect(() => {
-    if (!postId) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        setLoading(true);
-        setError("");
-        const res = await axios.get(`/verses/posts/${postId}/comments`, {
-          params: { verseType, verseId, limit: 200 },
-        });
-        if (!cancelled) setRows(parseList(res.data));
-      } catch (err) {
-        console.error("[AestheticProfileSharedView] fetch comments failed", err);
-        if (!cancelled) {
-          setRows([]);
-          setError("Could not load comments.");
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    })();
-    return () => { cancelled = true; };
-  }, [postId, verseId, verseType]);
 
   const { parents, repliesByParent, replyCountByParent } = useMemo(() => {
     const parentRows = [];
@@ -1157,70 +1127,9 @@ function PostCommentsDropdown({
 
   const cancelReply = () => setReplyTo(null);
 
-  const send = async () => {
-    const t = text.trim();
-    if (!t || !postId || sending) return;
-
-    const parentId = replyTo?.id ?? null;
-    if (parentId == null) onOptimisticAdd?.();
-
-    setSending(true);
-    setText("");
-
-    const tempId = `tmp_${Date.now()}`;
-    setRows((prev) => [...prev, {
-      id: tempId,
-      post_id: Number(postId),
-      user_id: viewerUserId,
-      subAccId: viewerSubAccId,
-      text: t,
-      parent_comment_id: parentId,
-      created_at: new Date().toISOString(),
-      user: { id: viewerSubAccId, username: viewerUsername || "you", name: "you", pfp: null },
-    }]);
-
-    try {
-      await axios.post(`/verses/posts/${postId}/comments`, { verseType, verseId, text: t, parent_comment_id: parentId });
-      await refresh();
-      if (parentId != null) {
-        setOpenReplies((prev) => {
-          const next = new Set(prev);
-          next.add(String(parentId));
-          return next;
-        });
-      }
-      setReplyTo(null);
-    } catch {
-      setRows((prev) => prev.filter((x) => x.id !== tempId));
-      if (parentId == null) onOptimisticRollback?.();
-      setText(t);
-    } finally {
-      setSending(false);
-    }
-  };
-
-  const editComment = async (commentId) => {
-    const value = String(editing?.text || "").trim();
-    if (!value || mutatingId) return;
-    setMutatingId(commentId);
-    setError("");
-    try {
-      await axios.patch(
-        `/verses/posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(commentId)}`,
-        { text: value },
-        { params: { verseType, verseId } }
-      );
-      setEditing(null);
-      await refresh();
-    } catch (err) {
-      setError(err?.response?.data?.error || "Could not edit that comment.");
-    } finally {
-      setMutatingId(null);
-    }
-  };
-
   const deleteComment = async (comment) => {
     if (!comment?.id || mutatingId) return;
+    const current = capture();
     setMutatingId(comment.id);
     setError("");
     try {
@@ -1228,6 +1137,7 @@ function PostCommentsDropdown({
         `/verses/posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(comment.id)}`,
         { params: { verseType, verseId } }
       );
+      if (!current()) return;
       setRows((current) => current.filter((entry) => (
         String(entry.id) !== String(comment.id)
         && String(entry.parent_comment_id || "") !== String(comment.id)
@@ -1236,9 +1146,10 @@ function PostCommentsDropdown({
       setConfirmRemoveId(null);
       if (editing?.id === comment.id) setEditing(null);
     } catch (err) {
+      if (!current()) return;
       setError(err?.response?.data?.error || "Could not remove that comment.");
     } finally {
-      setMutatingId(null);
+      if (current()) setMutatingId(null);
     }
   };
 
@@ -1335,6 +1246,10 @@ function PostCommentsDropdown({
 
   return (
     <div className="aprofX2__commentsDrop">
+      <HeldComments model={held} />
+      {actionError ? <p role="status">{actionError}</p> : null}
+      {draftNotice ? <p role="status">{draftNotice}</p> : null}
+
       {loading ? <LoadingState compact className="aprofX2__commentsHint" /> : null}
       {!loading && error ? <div className="aprofX2__commentsHint">{error}</div> : null}
       {!loading && !error && !parents.length ? (

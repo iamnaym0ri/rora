@@ -35,6 +35,8 @@ function makeTransport(script = [{ kind: "created" }]) {
   let i = 0;
   return {
     calls,
+    // Ordinary receipted sends in this suite; held/recovery races have their own suite.
+    async readReview() { return null; },
     async send(action) {
       calls.push(action);
       const step = script[Math.min(i, script.length - 1)]; i += 1;

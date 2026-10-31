@@ -939,6 +939,9 @@ export async function updateReaderNotes({ verseId, userId, notes }) {
       verseId: context.verseId,
       metadataSnapshot: { surface: "reader_notes", note_id: note.id },
     });
+    if (screened?.unavailable) {
+      throw new ReaderRuntimeError("text_screening_unavailable", "Notes can't be saved right now. Try again.", 503, { noteId: note.id });
+    }
     if (screened?.blocked) {
       throw new ReaderRuntimeError("content_refused", "This note did not pass our community guidelines.", 422, { noteId: note.id });
     }

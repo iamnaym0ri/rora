@@ -27,6 +27,7 @@ import {
 } from "./recommendationConfig.js";
 import { logger } from "../../shared/logger.js";
 import { buildRecommendationV2 } from "./recommendationV2Service.js";
+import { clampSettings, minorModeOrDefault } from "./minorModeRules.js";
 import { containedVerseIds } from "../../verseSupportArch/verseContainmentGate.js";
 import { ACCESS_CLASS, blockStatesFor } from "../../verseSupportArch/verseAccessRegistry.js";
 import { outreachDraftGuard } from "../../verseArch/outreach/outreachDraftGuardInstance.js";
@@ -286,7 +287,10 @@ export async function buildRecommendationSnapshot(userId) {
   // fresh settings until the cache has a shared settings-generation key.
   invalidateSnapshotCache(userId);
 
-  const { settings } = await loadUserSettings(userId);
+  // PS-SAFE-API-014 (16-7): a 16-17 account gets no personalised
+  // recommendations unless a linked parent allowed them; unreadable rules
+  // count as minor mode (non-personalised, never the reverse).
+  const settings = clampSettings((await loadUserSettings(userId)).settings, await minorModeOrDefault(userId));
 
   // Load DB-driven candidates from verse_metadata
   const metadataMap = await safeValue("getAllVerseMetadata", () => getAllVerseMetadata(), new Map());

@@ -1,4 +1,5 @@
 import { getSafeNavigationTarget, toClientPath } from '../utils/safeNavigation.js';
+import { buildDeepLinkOrigin, deepLinkDestinationState, rememberDeepLinkOrigin } from '../utils/deepLinkReturn.js';
 import { sharedPostReadPath, validateSharedPostRead } from '../messages/lib/sharedPostRead.js';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
@@ -148,7 +149,16 @@ export function SharedVersePostDialog({ shared, onClose }) {
   if (packet) return <>
     <PostOpenView state={postOpenState(packet)} packet={packet} onClose={onClose}
       onToggleLike={() => act('like')} onSave={() => act('save')} onComment={() => setComments(true)} onShare={() => setSharing(true)}
-      onEnterVerse={() => { const path = getSafeNavigationTarget(packet.enterVerseUrl || packet.payload?.actions?.find(action => action.key === 'enter_verse')?.endpoint, { allowExternal: false }); if (path) { onClose(); navigate(toClientPath(path)); } }}
+      onEnterVerse={() => {
+        const path = getSafeNavigationTarget(packet.enterVerseUrl || packet.payload?.actions?.find(action => action.key === 'enter_verse')?.endpoint, { allowExternal: false });
+        if (!path) return;
+        const conversation = shared.conversationReturn;
+        const origin = rememberDeepLinkOrigin(buildDeepLinkOrigin(conversation
+          ? { pathname: conversation.path, state: conversation.state }
+          : location));
+        onClose();
+        navigate(toClientPath(path), { state: deepLinkDestinationState(origin) });
+      }}
       onMention={authorId => { if (Number(authorId) > 0) { onClose(); void openProfileForUser(authorId); } }} />
     {comments ? <MainCommentsSheet packet={packet} open onClose={() => setComments(false)} /> : null}
     <ShareSheetModal open={sharing} target={shareTarget} onClose={() => setSharing(false)} />

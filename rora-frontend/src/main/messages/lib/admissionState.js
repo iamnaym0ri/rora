@@ -1,53 +1,36 @@
-/**
- * What the sender sees while their media is being admitted (media-safety
- * contract §2). Only the server's own fields decide it: `_moderation.admission`
- * from the new server, or `_moderation.viewerVisibility` from an older one.
- * A recipient never receives a held message, so these labels are the
- * sender's alone. A bare media 404 is "unavailable", never "under review".
- */
-export const CHECKING_LABEL_DELAY_MS = 2500;
+// cs6-send-2026-10-31.3. These are owner projections, never delivery signals.
+export const MEDIA_REMOVED_MESSAGE = 'This message was removed.';
+export const ATTACHMENT_UNAVAILABLE_LABEL = 'Attachment unavailable';
 
 export function admissionOf(message) {
   const moderation = message?._moderation;
-  if (!moderation || typeof moderation !== "object") return null;
-  const admission = moderation.admission && typeof moderation.admission === "object" ? moderation.admission : null;
-  if (admission?.state) {
-    return {
-      state: String(admission.state),
-      since: admission.since || null,
-      reasonCode: admission.reasonCode || null,
-      stage: moderation.review?.stage || null,
-    };
-  }
-  // An older server says only how the viewer may see it.
-  if (moderation.viewerVisibility === "under_review_notice") return { state: "awaiting_review", since: null, reasonCode: null, stage: "human" };
-  if (moderation.viewerVisibility === "removed_notice") return { state: "refused", since: null, reasonCode: moderation.removalReasonCode || null, stage: null };
+  if (!moderation || typeof moderation !== 'object') return null;
+  // Exhausted checks are a send failure, even with an older removed flag.
+  if (moderation.admission?.state === 'failed') return { state: 'failed' };
+  if (moderation.viewerVisibility === 'removed_notice') return { state: 'refused' };
+  if (moderation.admission?.state) return { state: String(moderation.admission.state) };
+  if (moderation.viewerVisibility === 'under_review_notice') return { state: 'awaiting_review' };
   return null;
 }
 
-/** The status line under the sender's own message, or null for a normal sent message. */
-export function admissionLabel(message, now = Date.now()) {
-  const admission = admissionOf(message);
-  if (!admission) return null;
-  if (admission.state === "checking") {
-    const started = Date.parse(admission.since || message?.createdAt || "");
-    // An ordinary short check reads like ordinary sending: no moderation wording.
-    if (!Number.isFinite(started) || now - started < CHECKING_LABEL_DELAY_MS) return "Sending…";
-    return "Checking media…";
-  }
-  if (admission.state === "awaiting_review") return "Awaiting review";
-  if (admission.state === "refused") return "Not delivered";
-  return null;
+export function senderMediaView(message) {
+  const state = admissionOf(message)?.state;
+  const removed = message?.mediaRemoved === true || state === 'refused';
+  // Never echo provider/reason strings. Child-safety removals are generic,
+  // even if a malformed response accidentally includes a private reason.
+  const guidelines = removed && message?._moderation?.removalReasonCode === 'adult_policy_violation';
+  return { removed, failed: state === 'failed',
+    loadingOnError: state === 'checking' || state === 'awaiting_review', guidelines };
 }
 
-/** Whether the label should be re-evaluated later (checking, before the delay passes). */
-export function admissionLabelRefreshMs(message, now = Date.now()) {
-  const admission = admissionOf(message);
-  if (admission?.state !== "checking") return null;
-  const started = Date.parse(admission.since || message?.createdAt || "");
-  if (!Number.isFinite(started)) return null;
-  const remaining = CHECKING_LABEL_DELAY_MS - (now - started);
-  return remaining > 0 ? remaining + 50 : null;
+export function definiteMediaRemoval(error) {
+  const data = error?.response?.data;
+  return Number(error?.response?.status) === 400 && data?.code === 'invalid_media_bytes'
+    && data.definite === true && data.operation?.state === 'not_committed';
 }
 
-export const ATTACHMENT_UNAVAILABLE_LABEL = "Attachment unavailable";
+// No timers, scan labels or per-message delivery markers.
+export function admissionLabel(message) {
+  const view = senderMediaView(message);
+  return view.failed ? "Couldn't be sent" : view.removed ? MEDIA_REMOVED_MESSAGE : null;
+}

@@ -7,7 +7,7 @@ import { mediaError } from "./mediaErrors.js";
 
 const BUCKET = process.env.SUPABASE_MEDIA_BUCKET || "rora-media";
 
-export async function uploadToBucket({ file, folder = "posts", ownerId = null, independent = false, requestKey }) {
+export async function uploadToBucket({ file, folder = "posts", ownerId = null, independent = false, requestKey, forwardCopy = null }) {
   // Folder identifiers here are produced by backend services, never accepted
   // as a caller's ownership declaration. Unrecognized paths need explicit ID.
   const match = /^(?:users\/(\d+)\/|shell\/posts\/(\d+)$|verse\/[^/]+\/(?:posts|boards)\/(\d+)$|main\/messages\/[^/]+\/(\d+)$)/.exec(folder);
@@ -24,6 +24,8 @@ export async function uploadToBucket({ file, folder = "posts", ownerId = null, i
   const staged = await stageMediaUpload({
     file, bucket: BUCKET, folder, ownerId: owner, requestKey,
     audience: folder.startsWith("users/") ? "profile" : "owner",
+    // CS-6 item 4: set only by the Main DM forward, after verifiedForwardSource (never from a request).
+    ...(forwardCopy ? { forwardCopy } : {}),
   });
   const { mediaId, objectKey } = staged;
 

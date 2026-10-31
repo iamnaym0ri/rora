@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { birthDateSchema } from "./birthdaySchema.js";
+import { storeAgeSignalSchema } from "../contracts/storeAgeSignal.js";
 
 export const signupCompleteProfileSchema = z.object({
   signupToken: z.string().trim().min(1, "signupToken is required"),
@@ -14,4 +15,9 @@ export const signupCompleteProfileSchema = z.object({
   }),
   acceptedTerms: z.literal(true),
   acceptedPrivacy: z.literal(true),
+  // PS-AGE-API-031: the store age signal, when the device has one.
+  ageSignal: storeAgeSignalSchema.optional(),
+  // PS-AGE-LEGAL-901: the self-declared US state (two letters), sent only
+  // after a 428 region_required; Cloudflare's region header wins when present.
+  region: z.string().trim().regex(/^[A-Za-z]{2}$/, "region must be a two-letter US state code").transform((v) => v.toUpperCase()).optional(),
 });

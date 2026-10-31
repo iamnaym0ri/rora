@@ -1,0 +1,62 @@
+{
+  "base": "1a1871905cb093d40e309f39b712b376dc189776",
+  "server": "60d18b34569083fc627427fb400fc525fd3326e5",
+  "merge": "e7ebbb06544e412a5c6d0576f70d6e640b4964ff",
+  "serverInputHashes": {
+    "docs/reports/platform-sweep-2026-10/server/phase3-round3.md": "3d892bae2c95be9ba1a55a242707ccdbeec58fdd83f65e2f17b341b4f1532c9e",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r3-review-211f625c/README.md": "e71bbd8c8cf274d1fdd899a13c57bbfc4ded8b2074d1d6d644fddcdf4457fc20",
+    "docs/reports/platform-sweep-2026-10/server/context.md": "5876c166f60370226d6ccd52b2c4443cd65a0a37ed54d8261eaae837cdab45b6"
+  },
+  "browserAssertions": 88,
+  "carriedConsumerRegressionAssertions": 148,
+  "targetAssertions": 12,
+  "node": {
+    "passed": 52,
+    "failed": 0,
+    "new": 21
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "ordinaryBuild": false,
+  "phoneActions": 0,
+  "socialActions": 0,
+  "bindings": {
+    "matching": 348,
+    "total": 349,
+    "mismatches": [
+      {
+        "file": "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+        "bound": "76faafc442f582d8e36c84f9fa2a6774799ec8ea14e07cae2f9c300b0a2582a1",
+        "required": "082cdc32eaad344f2ae85acde268f00338f973291b89eb50f0b7e247cdd76058"
+      }
+    ]
+  },
+  "activationAllowed": false,
+  "locks": {
+    "rora-frontend\\package-lock.json": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "backend-logic\\package-lock.json": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5"
+  },
+  "guards": {
+    "rora-frontend\\vercel.json": false,
+    "rora-landing\\vercel.json": false,
+    "rora-waitlist\\vercel.json": false
+  },
+  "limits": [
+    "source and local browser fixtures only; no physical/live/independent proof",
+    "OS file chooser suppressed only in fixture; generated benign bytes supplied with setInputFiles",
+    "at most four native history pages; no failed row means unknown, never resend",
+    "missing/denied/ambiguous DELETE retains cleanup receipt and saved operation; no blind resend",
+    "Verse native DM/room and Channel Hub terminal recovery remain"
+  ],
+  "contract": {
+    "version": "cs6-send-2026-10-31.3",
+    "sha256": "f410cdff38199e97111e440674218b0d1306158e12cf8f3f603b312de998609c",
+    "fixtureEqualsIncorporatedServer": true
+  },
+  "productHashes": {
+    "rora-frontend\\src\\main\\messages\\MessagesSection.jsx": "46d157a3c7df09af9d6bdd929e275fe88fa3bc548fc9556d4ef8fcccb526329f",
+    "rora-frontend\\src\\main\\messages\\lib\\nativeDmAdmissionRetry.js": "cfa7fb58524d5709da73e25041f1fb1530c2a4dc113d8c2e7d4f0ddbec14bdc8"
+  }
+}

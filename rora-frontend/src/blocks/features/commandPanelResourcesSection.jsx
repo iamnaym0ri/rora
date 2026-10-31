@@ -1,4 +1,7 @@
 import { commandOutcome } from "../../commands/commandOutcome.js";
+import { unusableFileError } from '../../platform/mediaRefusal.js';
+import { externalHttp } from '../../platform/urlPolicy.js';
+import { openResourceUrl, RESOURCE_URL_ERROR } from '../../api/resourceNavigation.js';
 import NativeFileInput from "../../platform/NativeFileInput.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -164,9 +167,9 @@ function newForm(mode) {
 
 function pendingUploadLabel(item) {
   const state = item?._moderation?.admission?.state || item?.admission?.state;
-  return ({ not_queued: "Its check hasn't started", decided: 'Not accepted', refused: 'Not accepted',
-    withdrawn: 'Withdrawn', checking: 'Being checked', queued: 'Awaiting review', awaiting_review: 'Awaiting review' })[state]
-    || 'Check status unavailable';
+  if (['not_queued', 'checking', 'queued', 'awaiting_review'].includes(state)) return null;
+  return ({ decided: 'Not accepted', refused: 'Not accepted', withdrawn: 'Withdrawn' })[state]
+    || 'Upload status unavailable';
 }
 
 export default function CommandPanelResourcesSection({
@@ -218,6 +221,7 @@ export default function CommandPanelResourcesSection({
   const [busy, setBusy] = useState(false);
   const operation = useCommandOperation(`verse:${verseId}:resources`);
   const heldFile = useRef(null);
+  const uploadInput = useRef(null);
   const [retryState, setRetryState] = useState(null);
   const [recoveredDraft, setRecoveredDraft, draftRecovery] = useDurableDraft(`verse:${verseId}:resource-recovered`, null);
   const [leave, setLeave] = useState(false);
@@ -498,6 +502,12 @@ export default function CommandPanelResourcesSection({
         }
         else if (result.state === 'removed') { await operation.settle(pending.operationId); setMode(null); setForm(newForm('link')); setOperationNotice({ tone: 'warning', message: result.message }); setFormError(''); heldFile.current = null; }
         else {
+          if (result.state === 'file_refused') {
+            heldFile.current = null;
+            if (uploadInput.current) uploadInput.current.value = '';
+            setForm(previous => ({ ...previous, file: null }));
+            await draftRecovery.persist(pending.body);
+          }
           if (result.state === 'inaccessible') await loadResources();
           if (result.state === 'stored_no_file') await operation.checkpoint({ ...pending, resourceId: result.resourceId });
           setRetryState(result.state); setFormError(result.message);
@@ -557,6 +567,7 @@ export default function CommandPanelResourcesSection({
   const validateForm = () => {
     if (!form.title.trim()) return "Title is required.";
     if (mode === "link" && !form.url.trim()) return "URL is required.";
+    if (mode === "link" && !externalHttp(form.url.trim())) return RESOURCE_URL_ERROR;
     if (mode === "text" && !form.body.trim()) return "Body is required.";
     if (mode === "file" && !form.file) return "Choose a file to upload.";
     return "";
@@ -589,6 +600,16 @@ export default function CommandPanelResourcesSection({
       });
       await finishAddition(result);
     } catch (error) {
+      if (unusableFileError(error)) {
+        // Keep title, description and visibility. Only the refused local file
+        // is dropped, so Save cannot upload it again under a new identity.
+        heldFile.current = null;
+        if (uploadInput.current) uploadInput.current.value = '';
+        setForm(previous => ({ ...previous, file: null }));
+        await draftRecovery.persist({ title: form.title, description: form.description,
+          visibility: form.visibility, resource_type: form.resourceType,
+          ...(form.attachVerse ? { scope_type: 'verse' } : {}) });
+      }
       setFormError(error.response?.status >= 500 && commandOutcome({ error }).outcomeState !== 'uncertain'
         ? 'We couldn’t confirm this addition. Keep your input and check its status before retrying.' : commandOutcome({ error }).message);
     } finally {
@@ -814,6 +835,7 @@ export default function CommandPanelResourcesSection({
             <label className="v-command-panel-resource-field">
               <span>File</span>
               <NativeFileInput
+                ref={uploadInput}
                 type="file"
                 onChange={(e) => setFormField("file", e.target.files?.[0] || null)}
                 disabled={busy || !!operation.pending}
@@ -889,12 +911,9 @@ export default function CommandPanelResourcesSection({
     try {
       const data = await verseResourcesClient.getResourceAccess(verseId, id);
       const url = data?.access?.url ? String(data.access.url) : "";
-      if (!url) {
+      if (!openResourceUrl(url)) {
         setFileNotice("This file could not be opened.");
         return;
-      }
-      if (typeof window !== "undefined") {
-        try { window.open(url, "_blank", "noopener,noreferrer"); } catch { /* best effort */ }
       }
     } catch (error) {
       setFileNotice(resourceErrorInfo(error).message);
@@ -963,8 +982,8 @@ export default function CommandPanelResourcesSection({
             {selected.description && (
               <div className="v-command-panel-resource-description">{selected.description}</div>
             )}
-            {type === "link" && selected.url && (
-              <a className="v-command-panel-resource-linkout" href={selected.url} target="_blank" rel="noreferrer">
+            {type === "link" && externalHttp(selected.url) && (
+              <a className="v-command-panel-resource-linkout" href={externalHttp(selected.url)} target="_blank" rel="noopener noreferrer">
                 <ExternalLink size={14} strokeWidth={2} aria-hidden="true" /> {urlHost(selected.url)}
               </a>
             )}
@@ -1252,14 +1271,13 @@ export default function CommandPanelResourcesSection({
 
 
       {pendingMineState === "unavailable" && <div role="status" data-role="pending-uploads-unavailable">
-        <p>Your uploads being checked couldn’t be loaded.</p>
+        <p>Your uploads couldn’t be loaded.</p>
         <button type="button" onClick={() => loadResources()}>Try again</button>
       </div>}
 
-      {pendingMine?.length > 0 && <section className="v-command-panel-control-group" aria-label="Your uploads awaiting review">
+      {pendingMine?.length > 0 && <section className="v-command-panel-control-group" aria-label="Your uploads">
         <h3>Your uploads</h3>
-        <p>These uploads are yours. Others can’t see them yet.</p>
-        {pendingMineState === "partial" && <p role="status">The review status couldn’t be loaded. Try again to check its progress.</p>}
+        {pendingMineState === "partial" && <p role="status">Some upload details couldn’t be loaded. Try again.</p>}
         {pendingMine.map(item => <div key={item.id} className="v-command-panel-resource-row">
           <strong>{item.title || "Untitled upload"}</strong>
           <span>{pendingUploadLabel(item)}</span>

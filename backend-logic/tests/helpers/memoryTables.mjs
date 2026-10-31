@@ -6,9 +6,11 @@
 // contains (jsonb subset), order, range, limit, single/maybeSingle, insert,
 // update, upsert (onConflict, ignoreDuplicates), delete, and rpc handlers.
 // Anything else throws, so a test never passes on a filter it silently ignored.
+// `maxRows` models PostgREST's db-max-rows: a read answers at most that many
+// rows whatever range it asked for (an exact count still counts them all).
 import { randomUUID } from "node:crypto";
 
-const UUID_TABLES = new Set(["content_reports", "bug_reports", "bug_report_events"]);
+const UUID_TABLES = new Set(["content_reports", "bug_reports", "bug_report_events", "held_texts"]);
 
 function subset(container, wanted) {
   if (wanted === null || typeof wanted !== "object") return container === wanted;
@@ -38,10 +40,19 @@ const field = (row, column) => (column.includes("->")
   ? column.split(".").reduce((value, key) => (Array.isArray(value) ? value[0]?.[key] : value?.[key]), row)
   : row[column]);
 
-// PostgREST logic trees: "a.eq.1,and(b.is.null,c.in.(1,2))".
+// PostgREST logic trees: "a.eq.1,and(b.is.null,c.in.(1,2))". Values may be
+// double-quoted (reserved characters), with \" and \\ escapes, as PostgREST reads them.
 function splitTop(text) {
-  const parts = []; let depth = 0, current = "";
-  for (const ch of text) {
+  const parts = []; let depth = 0, current = "", quoted = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (quoted) {
+      current += ch;
+      if (ch === "\\") { current += text[i + 1] ?? ""; i += 1; continue; }
+      if (ch === '"') quoted = false;
+      continue;
+    }
+    if (ch === '"') quoted = true;
     if (ch === "(") depth += 1;
     if (ch === ")") depth -= 1;
     if (ch === "," && depth === 0) { parts.push(current); current = ""; continue; }
@@ -50,6 +61,9 @@ function splitTop(text) {
   if (current) parts.push(current);
   return parts;
 }
+const unquote = (v) => (/^"[\s\S]*"$/.test(v) ? v.slice(1, -1).replace(/\\(.)/g, "$1") : v);
+/** The predicate of a PostgREST logic tree (`or=(...)` contents). */
+export function logicTree(expression) { return condition(`or(${expression})`); }
 function condition(term) {
   const nested = term.match(/^(and|or)\((.*)\)$/);
   if (nested) {
@@ -61,7 +75,8 @@ function condition(term) {
   if (negated) { const inner = condition(`${negated[1]}.${negated[2]}`); return (row) => !inner(row); }
   const match = term.match(/^([a-z_][a-z0-9_]*)\.(eq|neq|in|is|lt|lte|gt|gte|ilike)\.(.*)$/);
   if (!match) throw new Error(`memoryTables: unsupported or() term ${term}`);
-  const [, column, op, value] = match;
+  const [, column, op, rawValue] = match;
+  const value = op === "in" ? rawValue : unquote(rawValue);
   // ILIKE inside a logic tree ("title.ilike.%term%"), as the Resource Core search sends it.
   if (op === "ilike") {
     const regex = new RegExp(`^${String(value).split("%").map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/_/g, ".")).join(".*")}$`, "i");
@@ -78,7 +93,11 @@ function condition(term) {
 // `triggers[table](row, tables)` runs after each inserted row; returning an
 // error object undoes that insert and answers with the error (an AFTER INSERT
 // trigger that raises).
-export function createMemoryTables(seed = {}, { rpc = {}, failures = {}, triggers = {} } = {}) {
+// `beforeUpdate[table](row, next, tables)` runs for each matched row before an
+// update is applied, with `next` = the row as the update would leave it; it
+// may change `next` (a BEFORE UPDATE trigger assigning NEW.*) or return an
+// error object, which applies nothing and answers with the error.
+export function createMemoryTables(seed = {}, { rpc = {}, failures = {}, triggers = {}, beforeUpdate = {}, maxRows = null } = {}) {
   const tables = {};
   for (const [name, rows] of Object.entries(seed)) tables[name] = rows.map((row) => ({ ...row }));
   let nextId = 1000;
@@ -157,7 +176,17 @@ export function createMemoryTables(seed = {}, { rpc = {}, failures = {}, trigger
       }
       if (op === "update") {
         const rows = matches();
-        for (const row of rows) Object.assign(row, payload);
+        const hook = beforeUpdate[name];
+        if (hook) {
+          const nexts = [];
+          for (const row of rows) {
+            const next = { ...row, ...payload };
+            const raised = hook(row, next, tables);
+            if (raised) return { data: null, error: raised };
+            nexts.push(next);
+          }
+          rows.forEach((row, i) => Object.assign(row, nexts[i]));
+        } else for (const row of rows) Object.assign(row, payload);
         writes.push({ table: name, op, rows: rows.map((row) => ({ ...row })) });
         return { data: returning ? rows : null, error: null };
       }
@@ -174,6 +203,7 @@ export function createMemoryTables(seed = {}, { rpc = {}, failures = {}, trigger
       }
       if (range) rows = rows.slice(range[0], range[1] + 1);
       if (limit != null) rows = rows.slice(0, limit);
+      if (maxRows != null) rows = rows.slice(0, maxRows);
       return { data: head ? null : rows.map((row) => ({ ...row })), error: null, count };
     }
     return q;

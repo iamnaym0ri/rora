@@ -1,4 +1,6 @@
-import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
+import { PostImage, PostVideo } from "../../main/feed/PostMedia.jsx";
+import { postMediaView } from "../../main/contracts/postAdmission.js";
+import VersePostNotice from "../VersePostNotice.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { Columns2, EyeOff, Heart, MessageCircle, Search, X } from "lucide-react";
@@ -125,6 +127,7 @@ function normalizeItem(item) {
     },
     verseSubaccountId: pickAuthorSubaccountId(item),
     boardTitle: asText(item?.boardTitle || item?.board_title || item?.curatedLabel || item?.curated_label),
+    moderation: item?.moderation || item?._moderation,
     raw: item,
   };
 }
@@ -693,6 +696,13 @@ function FeedCard({ item, index, hideMode, onOpen, onHide, onLike, onOpenAuthor 
   const authorSubAccId = item.verseSubaccountId || null;
   const mediaUrl = resolveMediaUrl(item.coverUrl, BASE_URL);
   const isVideo = item.mediaType.includes("video");
+  if (postMediaView(item).unavailable) return (
+    <article className={`av-phone-card av-phone-card--${index % 4}`} data-role="feed-card"
+      data-feed-entity-id={item.entityKind === "seed_asset" ? item.seedAssetId : item.id}
+      data-feed-entity-kind={item.entityKind}>
+      <VersePostNotice post={item} />
+    </article>
+  );
 
   return (
     <article
@@ -703,9 +713,9 @@ function FeedCard({ item, index, hideMode, onOpen, onHide, onLike, onOpenAuthor 
     >
       <div className="av-phone-card__media">
         {isVideo ? (
-          <ProtectedVideo src={mediaUrl} muted loop playsInline preload="metadata" />
+          <PostVideo post={item} src={mediaUrl} muted loop playsInline preload="metadata" />
         ) : (
-          <img src={mediaUrl} alt={item.text || ""} loading="lazy" />
+          <PostImage post={item} src={mediaUrl} alt={item.text || ""} loading="lazy" />
         )}
         <button
           type="button"

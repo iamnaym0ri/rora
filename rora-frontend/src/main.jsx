@@ -20,7 +20,9 @@ import PrivacyPolicy from './pages/PrivacyPolicy.jsx';
 import Contact from './pages/Contact.jsx';
 import DeleteAccount from './pages/DeleteAccount.jsx';
 import ChildSafety from './pages/ChildSafety.jsx';
+import CommunityGuidelines from './pages/CommunityGuidelines.jsx';
 import InfoRouteHost from './pages/legal/InfoRouteHost.jsx';
+import TakedownRequest from './pages/TakedownRequest.jsx';
 import LegalHistory from './pages/legal/LegalHistory.jsx';
 import UpcomingPolicy from './pages/legal/UpcomingPolicy.jsx';
 import Appeal from './pages/Appeal.jsx';
@@ -43,6 +45,7 @@ import AppNoticeHost from './platform/AppNoticeHost.jsx';
 import NativeAccountScope from './platform/NativeAccountScope.jsx';
 import { isNativeTrial } from './platform/native.js';
 import RecoveryStorageGate from './platform/RecoveryStorageGate.jsx';
+import AppUpdateGate from './platform/AppUpdateGate.jsx';
 
 const removeMediaFallback = installMediaFallback({ document, backendUrl: import.meta.env.VITE_BACKEND_URL || import.meta.env.VITE_API_BASE_URL });
 if (import.meta.hot) import.meta.hot.dispose(removeMediaFallback);
@@ -70,6 +73,7 @@ createRoot(document.getElementById('root')).render(
     </main>
   :
   <StrictMode>
+    <AppUpdateGate />
     <RecoveryStorageGate>
     <BrowserRouter>
        <AuthProvider>
@@ -99,6 +103,8 @@ createRoot(document.getElementById('root')).render(
                 publish. Behind auth they would satisfy neither. */}
             <Route path='/delete-account' element={<DeleteAccount />} />
             <Route path='/child-safety' element={<ChildSafety />} />
+            <Route path='/takedown-request' element={<TakedownRequest />} />
+            <Route path='/community-guidelines' element={<CommunityGuidelines />} />
             <Route path='/legal/history' element={<LegalHistory />} />
             {/* The service-change notice links straight here, so it has to answer
                 a cold visit from a signed-out reader — never fall through to the

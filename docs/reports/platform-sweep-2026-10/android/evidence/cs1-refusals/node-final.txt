@@ -1,0 +1,143 @@
+✔ fixture is the fetched cs1 .1 contract, never a deployed contract (3.6591ms)
+✔ file_too_large_to_check: sender row and recovered row retain text and never offer resend (3.6413ms)
+✔ file_too_large_to_check: real Channel transport/controller refuses once, no Retry or Send (42.2662ms)
+✔ file_too_large_to_check: resources and Command Panel show only safe refusal copy (1.1383ms)
+✔ file_too_large_to_check: resource recovery stops rejected bytes without declaring the older write absent (2.5958ms)
+✔ unsupported_media_type: sender row and recovered row retain text and never offer resend (0.4951ms)
+✔ unsupported_media_type: real Channel transport/controller refuses once, no Retry or Send (1.8687ms)
+✔ unsupported_media_type: resources and Command Panel show only safe refusal copy (0.2231ms)
+✔ unsupported_media_type: resource recovery stops rejected bytes without declaring the older write absent (0.4684ms)
+✔ invalid_media_bytes: sender row and recovered row retain text and never offer resend (0.5579ms)
+✔ invalid_media_bytes: real Channel transport/controller refuses once, no Retry or Send (0.8379ms)
+✔ invalid_media_bytes: resources and Command Panel show only safe refusal copy (0.1584ms)
+✔ invalid_media_bytes: resource recovery stops rejected bytes without declaring the older write absent (0.3846ms)
+✔ 503 scanning uncertainty remains distinct, bounded, retryable; success is unchanged (0.7531ms)
+✔ prepare saves durably before any request; the first send makes no status check (8.0722ms)
+✔ two submissions of one conversation are independent; a text is never "operation_pending" behind a media send (2.4835ms)
+✔ the C5 one-slot row of a conversation is listed for recovery (1.5212ms)
+✔ a typed refusal after the receipt check is final on a later attempt; without it a later 400 stays unknown (2.3247ms)
+✔ a prepared submission refused on its first POST is released (C6 integration); a refused check after a lost answer never is (4.3607ms)
+✔ a missing cancel route or operation retains the original uncertain submission (2.3467ms)
+✔ a status check that finds the operation cancelled releases it and hands back its words (1.4493ms)
+✔ Remove from this phone: cancelled, committed (never "recalled") and no answer (3.562ms)
+✔ typed server answers map to honest decisions (1.892ms)
+✔ per-conversation queues: a failing media send waits off the queue; texts here and elsewhere go on (18.702ms)
+✔ a waiting send can be woken early (a load showed it committed) (11.2294ms)
+✔ sender labels come from the server fields; a short check reads as ordinary sending (1.2191ms)
+✔ the build declares the media-admission capability without breaking recipe declarations (1.1009ms)
+✔ Verse design images: pending states and an honest upload notice (4.1425ms)
+✔ invalid_media_bytes: definite refusal, no same-file retry now or after recovery (6.2743ms)
+✔ unsupported_media_type: definite refusal, no same-file retry now or after recovery (0.4888ms)
+✔ file_too_large: definite refusal, no same-file retry now or after recovery (1.694ms)
+✔ unknown/transient failures and whole-body size retain their separate policies (0.4861ms)
+✔ C-8.1b whole-body rejection does not blame a single attachment (3.6773ms)
+✔ C-8.1b error copy matches only the published status/code/reason tuple (1.1087ms)
+✔ a first body refusal releases only its own failed operation and preserves the snapshot (5.0111ms)
+✔ later body refusal keeps unknown journal and truthful label even when a resumed queue starts at zero (4.1703ms)
+✔ capacity and body-timeout answers keep status-first recovery and bounded Retry-After (11.1276ms)
+✔ Hub staging classifies new transient answers as ambiguous without sending a message or retrying itself (2.1279ms)
+✔ a first POST answered 413 or 415 is released: the server stored nothing, and no later run posts it (10.7933ms)
+✔ the conversation slot is free after a released refusal: the next message goes at once (3.1262ms)
+✔ 409 and 410 on a first POST are kept: those answers come with a receipt under the operation (5.0114ms)
+✔ a 413 after an unanswered try is kept: the earlier try may have been stored (1.7465ms)
+✔ discard drops a kept operation without a request, never while one of it is in flight (9.103ms)
+✔ a pre-contract journal UUID was not sent to the server: never reuse it as proof of noncommit (2.238ms)
+✔ resource text explicit UUID transport, exact same body after read-first retry (35.6338ms)
+✔ resource link explicit UUID transport, exact same body after read-first retry (3.9416ms)
+✔ resource image explicit UUID transport, exact same body after read-first retry (4.2898ms)
+✔ settlement committed never sends automatically, including missing upload bytes (0.5646ms)
+✔ settlement committed_removed never sends automatically, including missing upload bytes (0.241ms)
+✔ settlement not_found never sends automatically, including missing upload bytes (0.2815ms)
+✔ a denied operation read cannot authorize resend (0.9682ms)
+✔ a unavailable operation read cannot authorize resend (0.3079ms)
+✔ a wrong_id operation read cannot authorize resend (0.3851ms)
+✔ a stale operation read cannot authorize resend (0.2627ms)
+✖ actual create callback journals full type/payload before explicit keyed send (186.237ms)
+✔ removed detail settles without inaccessible placement read; 404 is never deletion (0.1884ms)
+✔ a concurrent removal between not_found and retry is reported as removed (0.7284ms)
+✔ Verse Restore recovery read then no send (14.5769ms)
+✔ Verse Restore recovery read then explicit same-body retry (10.6115ms)
+✖ Leave uncertainty resends original body; already-left settles without replacing it (6.3607ms)
+✔ lost visual upload settles from changed pending slot: checking (21.8403ms)
+✔ lost visual upload settles from changed pending slot: awaiting_review (14.6492ms)
+✔ lost visual upload settles from changed pending slot: refused (15.4964ms)
+✖ first MEDIA_ADMISSION_UNAVAILABLE: journal/File retained, no new-key upload (219.2458ms)
+✖ first MEDIA_ADMISSION_STATE_UNAVAILABLE: journal/File retained, no new-key upload (60.369ms)
+✖ first NEW_UNKNOWN_CODE: journal/File retained, no new-key upload (54.6237ms)
+✔ not queued read only preserves key/payload/File (3.6871ms)
+✔ not queued explicit retry preserves key/payload/File (3.5144ms)
+✔ not queued without bytes never resends, offers the existing stored resource (2.046ms)
+✔ held admission queued is never plain saved (1.4163ms)
+✔ held admission decided is never plain saved (1.2662ms)
+✔ held admission withdrawn is never plain saved (1.69ms)
+✔ held admission future is never plain saved (2.2798ms)
+✔ settlement placement not attached passes full projection (2.4798ms)
+✔ settlement placement unknown passes full projection (1.5423ms)
+✔ retry MEDIA_ADMISSION_UNAVAILABLE remains recoverable (2.8346ms)
+✔ retry MEDIA_ADMISSION_STATE_UNAVAILABLE remains recoverable (1.8897ms)
+✔ read 403 never resends (0.2617ms)
+✔ read 404 never resends (0.1162ms)
+✔ 403 actual page: draft durable before settlement (26.1725ms)
+✔ 403 actual page: draft failure retains journal (27.4696ms)
+✔ stored upload without File: draft durable before item opens (22.6965ms)
+✔ stored upload without File: draft failure retains operation (17.6543ms)
+ℹ tests 83
+ℹ suites 0
+ℹ pass 78
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1009.2558
+
+✖ failing tests:
+
+test at tests\contracts\verseCommandPanel.cp05-recovery.test.mjs:43:1
+✖ actual create callback journals full type/payload before explicit keyed send (186.237ms)
+  ReferenceError: unusableFileError is not defined
+      at subject (eval at sourceFunction (file:///C:/rw/main-b4/rora-frontend/tests/contracts/cpSourceHarness.mjs:33:10), <anonymous>:32:9)
+      at async TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp05-recovery.test.mjs:51:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests\contracts\verseCommandPanel.cp05-recovery.test.mjs:70:1
+✖ Leave uncertainty resends original body; already-left settles without replacing it (6.3607ms)
+  AssertionError [ERR_ASSERTION]: blocks/features/commandPanelAudienceSections.jsx: unique executable leave
+
+  0 !== 1
+
+      at sourceFunction (file:///C:/rw/main-b4/rora-frontend/tests/contracts/cpSourceHarness.mjs:26:10)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp05-recovery.test.mjs:73:17)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\verseCommandPanel.cp05-s2-23.test.mjs:14:107
+✖ first MEDIA_ADMISSION_UNAVAILABLE: journal/File retained, no new-key upload (219.2458ms)
+  ReferenceError: unusableFileError is not defined
+      at subject (eval at sourceFunction (file:///C:/rw/main-b4/rora-frontend/tests/contracts/cpSourceHarness.mjs:33:10), <anonymous>:32:9)
+      at async TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp05-s2-23.test.mjs:20:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at tests\contracts\verseCommandPanel.cp05-s2-23.test.mjs:14:107
+✖ first MEDIA_ADMISSION_STATE_UNAVAILABLE: journal/File retained, no new-key upload (60.369ms)
+  ReferenceError: unusableFileError is not defined
+      at subject (eval at sourceFunction (file:///C:/rw/main-b4/rora-frontend/tests/contracts/cpSourceHarness.mjs:33:10), <anonymous>:32:9)
+      at async TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp05-s2-23.test.mjs:20:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests\contracts\verseCommandPanel.cp05-s2-23.test.mjs:14:107
+✖ first NEW_UNKNOWN_CODE: journal/File retained, no new-key upload (54.6237ms)
+  ReferenceError: unusableFileError is not defined
+      at subject (eval at sourceFunction (file:///C:/rw/main-b4/rora-frontend/tests/contracts/cpSourceHarness.mjs:33:10), <anonymous>:32:9)
+      at async TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseCommandPanel.cp05-s2-23.test.mjs:20:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

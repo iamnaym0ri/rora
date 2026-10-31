@@ -1,0 +1,90 @@
+{
+  "execution": "android-mvvb8tcf-k2zsx.a1",
+  "task": "android-address-parity",
+  "source": "containing documentation-only commit",
+  "candidate": "7f1d6b11372b9754d3654a72270c2ae6a95df90b",
+  "review": "cabe932ff3c7bf0094eed9008c5c0e773ff698c1",
+  "serverContext": "b1b9a5c457d658d81e262d3778fb63e96b6fef14",
+  "incorporatedServer": "eeb1531515f5dc205f9dce9e617fa4d8968caf42",
+  "inputHashes": {
+    "client-parity-7f1d6b11.md": "49540542a4951b26489ae0b3e5f2dab998bdc959452a9f49ea028e91ec31ca3a",
+    "evidence/client-parity-7f1d6b11/verification.json": "e3288e468b6ab1bd6b360b948151754f62d97b2bb9c723b8fa6ee3ba9a0c9975",
+    "context.md": "107e4e6a78fa5d9770ae3edf8dd3cbb6fcc155fdcd545c97bee1cb00d7cbbb9b"
+  },
+  "bindingsChecked": 349,
+  "bindingEvidence": {
+    "rora-frontend/src/Auth.jsx": {
+      "current": "3b1e24e2ef8ac01e236bc6683b2061cdbe0291869772b40ca277c7cfe62589c6",
+      "required": "a96ed64691cc33ed0b1080efe10cf6383ff7ee391bf594ecc1770e03345a4617",
+      "fetchedServerBinding": "3b1e24e2ef8ac01e236bc6683b2061cdbe0291869772b40ca277c7cfe62589c6"
+    },
+    "rora-frontend/src/main/utils/oauthErrorCopy.js": {
+      "current": "9fa03bd0f6075655db1a30ea1695f1fcf44412833d6ac46a5511fa09e2021645",
+      "required": "4c50eff6d85fff36d9ab50bd255b530e4baa833e0bb9f58f213de900e884f53f",
+      "fetchedServerBinding": "9fa03bd0f6075655db1a30ea1695f1fcf44412833d6ac46a5511fa09e2021645"
+    },
+    "rora-frontend/src/pages/Login.jsx": {
+      "current": "c0374ede60c93ca44ea88885b4b8bd37263db01ad6d2a1aa06388b279845a1e9",
+      "required": "1106d845e269db4d59822bea4baf2e3ca64949b1c1f9ba50a029a02d8a4a531d",
+      "fetchedServerBinding": "c0374ede60c93ca44ea88885b4b8bd37263db01ad6d2a1aa06388b279845a1e9"
+    },
+    "rora-frontend/src/blocks/features/settingsBlock.jsx": {
+      "current": "5a805543bd92e74a765d1657b7c3d9eab2d146b545f1239189e5f92aa6f212f1",
+      "required": "21d9ddb28316e35f3d0b059a54f7132161fd288c48ed727ee2eb1d0f0d60aaca",
+      "fetchedServerBinding": "5a805543bd92e74a765d1657b7c3d9eab2d146b545f1239189e5f92aa6f212f1"
+    },
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx": {
+      "current": "c3b90f9d3b4b41704e2c0db1e7d1215467aa994c7167ad7b1f54831b69a89ea8",
+      "required": "79f41a1a43a4342cfb6b23289b9b4386c3cbec5e163542cc4ca73f55574d48d2",
+      "fetchedServerBinding": "c3b90f9d3b4b41704e2c0db1e7d1215467aa994c7167ad7b1f54831b69a89ea8"
+    },
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx": {
+      "current": "b3ae07ee90f157b25b0119b5b9b44844ecdddb78eb5ab684139e76658c19d8d3",
+      "required": "76faafc442f582d8e36c84f9fa2a6774799ec8ea14e07cae2f9c300b0a2582a1",
+      "fetchedServerBinding": "b3ae07ee90f157b25b0119b5b9b44844ecdddb78eb5ab684139e76658c19d8d3"
+    }
+  },
+  "guards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "activationAllowed": false,
+  "requestUnchanged": true,
+  "productUnchanged": true,
+  "originalUntracked": [
+    "docs/reports/self-verse-variant-layer/",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-actions.jsonl",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-identity-single-ring.png",
+    "docs/reports/verse-batch6/stage2/android/cp09-targets-evidence/ordinary-before.png",
+    "output/",
+    "rora-frontend/.playwright-cli/",
+    "rora-frontend/tests/fixtures/.b6-device-generator.mjs",
+    "rora-frontend/tests/fixtures/verse-b6-de-data.json",
+    "rora-frontend/tests/fixtures/verse-b6-device-data.json",
+    "rora-frontend/tests/visual/.b6-de-channel-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-showcase-generator.mjs"
+  ],
+  "evidenceHashes": {
+    "legal-binding-request.json": "8e2d900adccc179976dc804f22ff565a5d0346182384ddabfe154e2fa28e1158",
+    "findings.json": "18bcf6a9a6a7b99ebab6341839d23b2b56e879af906607faa7905402d2729956",
+    "social-ledger.md": "6f47f24c69d2f04e49e90ef297176ebf7c2f9240fed143393fbcabb821e91e7b",
+    "client-parity-1352-response.md": "266ae8ff42fc4b9591f15d11d128ef1f64e9064c6a82f72e66dbcc3fabe66ac1",
+    "context.md": "7664a7e0b91854e5bc1f860fc20c1a9db9f429e6136c288c952b39f7410dd84d",
+    "report.md": "8a8e75ee520aea3ed35f4b926a5e1f04130ceb74cee34f4c2a9ddae6219796bf",
+    "evidence/client-parity-1352/verify.mjs": "17197c8f7e5bec57c96df4273d1c49779cad1986e8321eabe906cfcc7a7ea738"
+  },
+  "disposition": "PS-3.11 in_progress; no finding state change; server consumable binding refresh pending",
+  "proof": {
+    "C": "input/source/binding/preservation checks only",
+    "I": "prior candidate and reviewer tests carry; no rerun",
+    "P2": "none",
+    "D": "none",
+    "O": "none"
+  },
+  "socialLedgerDelta": 0,
+  "skillsUsed": [],
+  "buildAttempted": false,
+  "phoneAccessed": false
+}

@@ -5,14 +5,24 @@
 // asynchronous nudity check (pipeline L2 / D2-L1, Vision via
 // moderation_media_jobs), a thumbnailer, the Media Gateway or any cache.
 //
-//   image / animated image / video  → every enabled matcher, in parallel
-//     any match   → match handling (matchHandling.js), then the generic
-//                   refusal `invalid_media_bytes` (the same answer as any byte
-//                   refusal: nothing tells the uploader which check fired)
+//   Only types on the explicit scan list (parts/scanPlan.js) are admitted;
+//   anything else is refused (`unsupported_media_type`). CS-1 (PS-SAFE-API-906):
+//     image          the file itself
+//     video          the file itself AND every cover picture the container carries
+//     pdf            every embedded image (drawn or not) AND every rendered page
+//     audio          every embedded picture (the sound itself carries no image)
+//     text           no image; one that embeds a data: image is refused
+//   Parts are extracted in an isolated worker (parts/extractParts.js) with
+//   time, memory, page and image limits; over a limit → `file_too_large_to_check`.
+//   Every image (the file and each part) goes to every enabled matcher:
+//     any match   → match handling (matchHandling.js) on the WHOLE ORIGINAL
+//                   upload (the PDF, audio or video bytes are what is sealed),
+//                   then the generic refusal `invalid_media_bytes` (the same
+//                   answer as any byte refusal: nothing tells the uploader
+//                   which check fired)
 //     any error   → hold: `media_upload_transient` (503, Retry-After), the
 //                   bytes are dropped, nothing is staged; a retry rescans
 //     all no_match → continue to staging
-//   other classes (audio, pdf, text) → not sent (Shield scans images and videos)
 //
 // Readiness (fail closed): at least one enabled matcher AND a valid evidence
 // public key (a match must be preservable) AND the private evidence bucket.
@@ -21,14 +31,18 @@
 //
 // It composes the matcher registry and the reporter; it is the only module
 // that imports both.
+import crypto from "node:crypto";
 import { logger } from "../../shared/logger.js";
 import { mediaError } from "../../shared/mediaErrors.js";
 import { supabaseAdmin } from "../../shared/supabaseAdmin.js";
-import { KNOWN_CONTENT_ENV, MATCH_STATUS, SCANNED_CLASSES, aggregateMatchResults, assertMatchResult } from "./contract.js";
+import { MATCH_STATUS, aggregateMatchResults, assertMatchResult } from "./contract.js";
+import { PART_SCAN_CONCURRENCY, scanPlanFor, textEmbedsImage } from "./parts/scanPlan.js";
+import { extractParts as defaultExtractParts } from "./parts/extractParts.js";
 import { createMatcherRegistry } from "./matchers/index.js";
 import { activeReporter } from "./reporters/index.js";
 import { loadEvidencePublicKey } from "./evidenceSeal.js";
 import { alertAddress, createMatchHandler, EVIDENCE_BUCKET } from "./matchHandling.js";
+import { createMatchFence } from "./matchFence.js";
 import { createKnownContentHealth } from "./health.js";
 
 const BUCKET_CHECK_TTL_MS = 60_000;
@@ -41,6 +55,17 @@ export function knownContentHeld() {
   return mediaError("media_upload_transient", { knownContent: "held" });
 }
 
+// CS-1 refusals of the file itself (before or instead of any scan). None says
+// which layer looked; `knownContent: "refused"` marks them for callers that map errors.
+/** How long a same-owner clearance is reused (CS-6 item 3); a newer known match always voids it. */
+export const CLEARANCE_MAX_AGE_SECONDS = 24 * 3600;
+
+const PART_REFUSALS = Object.freeze({
+  too_large_to_check: () => mediaError("file_too_large_to_check", { knownContent: "refused" }),
+  unsupported: () => mediaError("unsupported_media_type", { knownContent: "refused" }),
+  invalid: () => mediaError("invalid_media_bytes", { knownContent: "refused" }),
+});
+
 export function createKnownContentStage({
   env = process.env,
   registry = createMatcherRegistry({ env }),
@@ -50,8 +75,65 @@ export function createKnownContentStage({
   health = createKnownContentHealth({ env }),
   log = logger,
   now = () => Date.now(),
+  extractParts = defaultExtractParts,
+  verdictCache = true,
+  spoolDir = null,
+  matchFence = null,
 } = {}) {
-  const onMatch = handleMatch || createMatchHandler({ env, db, reporter, log });
+  const onMatch = handleMatch || createMatchHandler({ env, db, reporter, log, spoolDir });
+  // Review R3-A (iMac #1517): every known match is visible to admission before any clearance is reused. The
+  // database answers for recorded, indexed and fallback-held matches; this fence for the rest (matchFence.js).
+  const fence = matchFence || createMatchFence({ db, env, spoolDir });
+
+  // CS-6 item 3 (PS-SAFE-API-912; migration PLATFORM_SWEEP 16): verdicts remembered by the server's sha256 of the
+  // exact bytes. A known match is blocked without asking any matcher, and still goes through match handling. A
+  // clearance is reused only for the same owner, the same matcher set and at most CLEARANCE_MAX_AGE_SECONDS. Every
+  // cache call that fails means "scan": the cache can only skip work, never a check that has not passed.
+  const matcherSet = () => `v1:${registry.enabled.map((m) => String(m.id)).sort().join(",")}`;
+  const digestOf = (b) => crypto.createHash("sha256").update(b).digest("hex");
+  // True, false, or null when the database could not answer.
+  async function priorMatch(digest) {
+    try {
+      const { data, error } = await db.rpc("known_content_prior_match_v1", { p_sha256: digest });
+      return error ? null : data === true;
+    } catch { return null; }
+  }
+  // Review R3 (iMac #1500): every digest of the upload (the file and each part) at once; the bulk form, then the
+  // single-digest form. Review R3-A (#1517): null when the database could not answer for every digest: the matchers
+  // are then asked and NO clearance is reused (a failed lookup can never let a reuse through).
+  async function priorMatches(digests) {
+    if (!verdictCache || !digests.length) return null;
+    const unique = [...new Set(digests)].slice(0, 200);
+    if (unique.length < new Set(digests).size) return null;
+    try {
+      const { data, error } = await db.rpc("known_content_prior_matches_v1", { p_sha256s: unique });
+      if (!error && Array.isArray(data)) {
+        return new Set(data.map((row) => (typeof row === "string" ? row : row?.known_content_prior_matches_v1)).filter((d) => /^[a-f0-9]{64}$/.test(String(d))));
+      }
+    } catch { /* fall back below */ }
+    const known = new Set();
+    for (const digest of unique) {
+      const answer = await priorMatch(digest);
+      if (answer === null) return null;
+      if (answer) known.add(digest);
+    }
+    return known;
+  }
+  async function clearedDigests(owner, digests, maxAgeSeconds = CLEARANCE_MAX_AGE_SECONDS) {
+    if (!verdictCache || !Number.isSafeInteger(Number(owner)) || Number(owner) <= 0 || !digests.length) return new Set();
+    try {
+      const { data, error } = await db.rpc("known_content_clearances_v1", { p_owner: Number(owner), p_sha256s: [...new Set(digests)],
+        p_matchers: matcherSet(), p_max_age_seconds: maxAgeSeconds });
+      if (error || !Array.isArray(data)) return new Set();
+      return new Set(data.map((row) => (typeof row === "string" ? row : row?.known_content_clearances_v1)).filter((d) => /^[a-f0-9]{64}$/.test(String(d))));
+    } catch { return new Set(); }
+  }
+  async function recordClearances(owner, digests) {
+    if (!verdictCache || !Number.isSafeInteger(Number(owner)) || Number(owner) <= 0 || !digests.length) return;
+    try {
+      await db.rpc("record_known_content_clearances_v1", { p_owner: Number(owner), p_sha256s: [...new Set(digests)].slice(0, 200), p_matchers: matcherSet() });
+    } catch { /* a missed clearance only means the next identical upload is scanned again */ }
+  }
   let bucketCheckedAt = 0;
   let bucketReady = false;
 
@@ -82,9 +164,25 @@ export function createKnownContentStage({
     return { ready: true, reason: null };
   }
 
-  async function admit({ bytes, mime, mediaClass, uploaderUserId, context = {} }) {
-    if (!SCANNED_CLASSES.has(String(mediaClass || ""))) return { scanned: false, reason: "class_not_scanned" };
+  // Every enabled matcher on one image; a malformed answer counts as an error.
+  async function scanImage(imageBytes, imageMime, imageClass) {
+    return Promise.all(registry.enabled.map(async (matcher) => {
+      try {
+        return assertMatchResult(await matcher.match(imageBytes, { mime: imageMime, mediaClass: imageClass }), matcher.id);
+      } catch {
+        return { status: MATCH_STATUS.ERROR, provider: matcher.id, reason: "matcher_contract_violation", matchRef: null };
+      }
+    }));
+  }
+
+  async function admit({ bytes, mime, mediaClass, uploaderUserId, context = {}, reuseFrom = null }) {
+    const plan = scanPlanFor(mime);
+    if (!plan) throw PART_REFUSALS.unsupported();
     if (!Buffer.isBuffer(bytes) || !bytes.length) throw knownContentHeld();
+    if (plan === "text") {
+      if (textEmbedsImage(bytes)) throw PART_REFUSALS.unsupported();
+      return { scanned: false, reason: "no_image_content" };
+    }
 
     const ready = await readiness();
     health.setReadiness(ready);
@@ -94,33 +192,144 @@ export function createKnownContentStage({
       throw knownContentHeld();
     }
 
-    const started = now();
-    const results = await Promise.all(registry.enabled.map(async (matcher) => {
-      try {
-        return assertMatchResult(await matcher.match(bytes, { mime, mediaClass }), matcher.id);
-      } catch {
-        return { status: MATCH_STATUS.ERROR, provider: matcher.id, reason: "matcher_contract_violation", matchRef: null };
+    // What is sent: the file itself (images, video frames) and its parts.
+    const items = [];
+    if (plan === "direct" || plan === "video") items.push({ bytes, mime, mediaClass: String(mediaClass || (plan === "video" ? "video" : "image")), part: null });
+    if (plan === "video" || plan === "pdf" || plan === "audio") {
+      const extracted = await extractParts({ bytes, kind: plan, mime });
+      if (extracted.outcome !== "parts") {
+        if (extracted.outcome === "unavailable") {
+          log.warn({ context: "knownContent.admission", plan }, "Parts worker unavailable; upload held");
+          throw knownContentHeld();
+        }
+        log.info({ context: "knownContent.admission", plan, outcome: extracted.outcome }, "Upload refused before scanning");
+        throw (PART_REFUSALS[extracted.outcome] || PART_REFUSALS.invalid)();
       }
-    }));
-    const outcome = aggregateMatchResults(results);
-    const latencyMs = now() - started;
-    const firstError = results.find((r) => r.status === MATCH_STATUS.ERROR);
-    health.recordScan({ ok: outcome.status !== MATCH_STATUS.ERROR, latencyMs, reason: firstError?.reason || outcome.reason || null });
+      for (const part of extracted.parts) items.push({ bytes: part.bytes, mime: part.mime, mediaClass: "image", part: { kind: part.kind, index: part.index } });
+    }
+    if (!items.length) return { scanned: true, providers: [], parts: 0, latencyMs: 0 };
 
-    if (outcome.status === MATCH_STATUS.MATCH) {
+    // CS-6 item 3: the same bytes already sealed as a known match are blocked at once, for any uploader (the
+    // answer is the same generic refusal), and handled again for THIS upload: evidence, suspension, case, alert.
+    // Review R3: the file AND each of its parts, so bytes matched inside another file are known here too.
+    for (const item of items) item.sha256 = digestOf(item.bytes);
+    const wholeDigest = digestOf(bytes);
+    const digests = [wholeDigest, ...items.map((item) => item.sha256)];
+    async function blockAsPriorMatch(known) {
+      // The upload now contains a known match, so its own bytes are one too (non-test): fenced before handling.
+      fence.add([wholeDigest, ...known]);
+      const hit = items.find((item) => known.has(item.sha256));
       try {
-        await onMatch({ bytes, mime, mediaClass, uploaderUserId, context, matches: outcome.matches });
+        await onMatch({ bytes, mime, mediaClass, uploaderUserId,
+          context: { ...context, priorMatch: true, ...(hit?.part ? { part: hit.part } : {}) },
+          matches: [{ provider: "rora_prior_match", matchRef: { classification: "prior_match" } }],
+          matchedSha256s: [...known].filter((d) => d !== wholeDigest) });
       } catch {
         log.error({ context: "knownContent.admission" }, "Known-content match handler failed; upload stays blocked");
       }
       throw knownContentBlocked();
     }
-    if (outcome.status !== MATCH_STATUS.NO_MATCH) {
-      log.warn({ context: "knownContent.admission", reason: firstError?.reason || outcome.reason, providers: results.map((r) => r.provider) },
+    const lookup = await priorMatches(digests);
+    const known = new Set([...(lookup || []), ...digests.filter((d) => fence.has(d))]);
+    if (known.size) await blockAsPriorMatch(known);
+    // Review R3-A (iMac #1517): a clearance is reused only when the database answered the lookup above AND every
+    // outstanding durable match record (bucket pending folder, local spool) was read into the fence and names none
+    // of these bytes. A record that does name them makes this upload a known match; an unreadable one means scan.
+    async function reuseConfirmed() {
+      if (lookup === null || !(await fence.refresh())) return false;
+      const fenced = digests.filter((d) => fence.has(d));
+      if (fenced.length) await blockAsPriorMatch(new Set(fenced));
+      return true;
+    }
+    // CS-6 item 4 (forward reuse; coordinator decision 31 Oct): a forward of a released source the forwarder can
+    // already see, whose bytes the caller proved are exactly the source's stored object (media_upload_stages:
+    // owner, digest, published), reuses the SOURCE owner's clearance for those bytes: the derived clearance the
+    // source's own upload recorded after its matcher check (recordDerivedClearance). Same matcher set, same
+    // window as any clearance, never past a prior match (checked above); images only (a file with parts needs
+    // its own registered part set). No clearance is recorded for the forwarder, so a forward of a forward is
+    // checked again. A miss, or any failure, means the ordinary check below.
+    if (reuseFrom && plan === "direct" && items.length === 1 && lookup !== null) {
+      const source = Number(reuseFrom.ownerId);
+      if ((await clearedDigests(source, [items[0].sha256])).has(items[0].sha256) && (await reuseConfirmed())) {
+        log.info({ context: "knownContent.admission", reusedFrom: "released_source" }, "Known-content verdict reused for a forward");
+        return { scanned: true, providers: registry.enabled.map((m) => m.id), parts: 0, latencyMs: 0, reused: 1, reusedFrom: "released_source" };
+      }
+    }
+    const cleared = lookup === null ? new Set() : await clearedDigests(uploaderUserId, items.map((item) => item.sha256));
+    if (cleared.size && !(await reuseConfirmed())) cleared.clear();
+    const toScan = items.filter((item) => !cleared.has(item.sha256));
+    const scanPartsOf = () => items.filter((i) => i.part).map((i) => Object.freeze({ bytes: i.bytes, mime: i.mime, kind: i.part.kind, index: i.part.index }));
+    if (!toScan.length) {
+      const reused = scanPartsOf();
+      return { scanned: true, providers: registry.enabled.map((m) => m.id), parts: reused.length, latencyMs: 0, reused: items.length,
+        ...(reused.length ? { scanParts: Object.freeze(reused) } : {}) };
+    }
+
+    const started = now();
+    const scans = [];
+    for (let i = 0; i < toScan.length; i += PART_SCAN_CONCURRENCY) {
+      const batch = toScan.slice(i, i + PART_SCAN_CONCURRENCY);
+      const answers = await Promise.all(batch.map((item) => scanImage(item.bytes, item.mime, item.mediaClass)));
+      batch.forEach((item, k) => scans.push({ item, results: answers[k] }));
+      // A match anywhere decides the upload; nothing further is sent.
+      if (answers.some((results) => results.some((r) => r.status === MATCH_STATUS.MATCH))) break;
+    }
+    const latencyMs = now() - started;
+    const outcomes = scans.map(({ item, results }) => ({ item, results, outcome: aggregateMatchResults(results) }));
+    const firstError = outcomes.flatMap((o) => o.results).find((r) => r.status === MATCH_STATUS.ERROR);
+    const matchedOutcomes = outcomes.filter((o) => o.outcome.status === MATCH_STATUS.MATCH);
+    const failed = outcomes.find((o) => o.outcome.status !== MATCH_STATUS.NO_MATCH && o.outcome.status !== MATCH_STATUS.MATCH);
+    health.recordScan({ ok: !failed || matchedOutcomes.length > 0, latencyMs, reason: firstError?.reason || failed?.outcome.reason || null });
+
+    if (matchedOutcomes.length) {
+      // Review R3-B (iMac #1517): EVERY item the completed batch matched counts (no further batch is sent). An item
+      // is a real match when any matcher's match on it is not the vendor's test classification; only real matches'
+      // digests are fenced and indexed (a vendor test image never counts), and the upload is a vendor test only when
+      // every match on every item is one. The lead item (context.part) is the first real match.
+      const isReal = (o) => o.outcome.matches.some((m) => m?.matchRef?.test !== true);
+      const real = matchedOutcomes.filter(isReal);
+      const lead = real[0] || matchedOutcomes[0];
+      const realDigests = [...new Set(real.map((o) => o.item.sha256))];
+      if (real.length) fence.add([wholeDigest, ...realDigests]);
+      // The WHOLE ORIGINAL upload goes through match handling (sealed as evidence), whichever parts matched.
+      try {
+        await onMatch({ bytes, mime, mediaClass, uploaderUserId,
+          context: lead.item.part ? { ...context, part: lead.item.part } : context,
+          matches: [lead, ...matchedOutcomes.filter((o) => o !== lead)].flatMap((o) => o.outcome.matches),
+          // Review R3: the server's digests of the matched parts (the whole file's digest is the evidence's own).
+          matchedSha256s: realDigests.filter((d) => d !== wholeDigest) });
+      } catch {
+        log.error({ context: "knownContent.admission" }, "Known-content match handler failed; upload stays blocked");
+      }
+      throw knownContentBlocked();
+    }
+    if (failed) {
+      log.warn({ context: "knownContent.admission", reason: firstError?.reason || failed.outcome.reason, providers: failed.results.map((r) => r.provider), parts: items.length - 1 },
         "Known-content check failed; upload held");
       throw knownContentHeld();
     }
-    return { scanned: true, providers: results.map((r) => r.provider), latencyMs };
+    // Every matcher answered no_match for every item scanned: remember it (CS-6 item 3).
+    await recordClearances(uploaderUserId, toScan.map((item) => item.sha256));
+    // CS-1 chunk 2b (PS-SAFE-API-906): the cleared part images go back to the caller, which stores them as
+    // transient scan inputs for pipeline L2 (scanPartStore.js). Only cleared parts are ever returned.
+    const scanParts = scanPartsOf();
+    // `fresh`: the whole file itself was answered by every matcher in THIS call (not taken from a clearance), so
+    // the caller may record a derived clearance for the bytes Rora decodes from it (recordDerivedClearance).
+    const fresh = toScan.some((item) => item.part === null);
+    return { scanned: true, providers: registry.enabled.map((m) => m.id), parts: scanParts.length, latencyMs,
+      ...(items.length > toScan.length ? { reused: items.length - toScan.length } : {}),
+      ...(fresh ? { fresh: true } : {}),
+      ...(scanParts.length ? { scanParts: Object.freeze(scanParts) } : {}) };
+  }
+
+  /**
+   * CS-6 item 4: after an upload the matchers cleared in this request (admit answered `fresh`), the caller records
+   * a clearance for the bytes Rora's safe decoder produced from it and stored (its stage digest), under the same
+   * owner and matcher set. That record is what a forward of the released object reuses. It never fails the upload.
+   */
+  async function recordDerivedClearance({ ownerId, sha256 }) {
+    if (!/^[a-f0-9]{64}$/.test(String(sha256 || ""))) return;
+    await recordClearances(ownerId, [String(sha256)]);
   }
 
   function healthSnapshot() {
@@ -140,7 +349,7 @@ export function createKnownContentStage({
     return snapshot;
   }
 
-  return Object.freeze({ admit, healthSnapshot });
+  return Object.freeze({ admit, recordDerivedClearance, healthSnapshot });
 }
 
 let defaultStage = null;
@@ -167,7 +376,7 @@ export function __setKnownContentStageForTests(replacement) {
 /** A stage that clears every upload, for tests of OTHER behaviour (never used by production code). */
 export function __passThroughKnownContentStageForTests() {
   return Object.freeze({
-    admit: async ({ mediaClass } = {}) => ({ scanned: SCANNED_CLASSES.has(String(mediaClass || "")), providers: ["test-pass-through"], latencyMs: 0 }),
+    admit: async ({ mime } = {}) => ({ scanned: ["direct", "video", "pdf", "audio"].includes(scanPlanFor(mime)), providers: ["test-pass-through"], latencyMs: 0 }),
     healthSnapshot: () => ({ state: "test" }),
   });
 }
@@ -179,6 +388,13 @@ export function __passThroughKnownContentStageForTests() {
  */
 export function admitKnownContent(args) {
   return stage().admit(args);
+}
+
+/** CS-6 item 4: record the derived clearance for a freshly cleared upload's stored bytes (stagedMediaUpload). */
+export async function recordDerivedKnownContentClearance(args) {
+  const current = stage();
+  if (typeof current.recordDerivedClearance !== "function") return;
+  try { await current.recordDerivedClearance(args); } catch { /* the next forward is checked again */ }
 }
 
 /** The compact summary each platform heartbeat tick carries (public-safe). */

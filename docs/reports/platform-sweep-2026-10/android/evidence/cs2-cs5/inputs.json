@@ -1,0 +1,22 @@
+{
+  "base": "adba6bd8f0c59c5aee04a06530ecf75f2cd66b6a",
+  "validatedArtifacts": {
+    "docs/reports/platform-sweep-2026-10/android/r3-interim-and-lookinto.md": "bcd49e18e966a764b6065c18ce4490d7183de07f6d72c9c925b9208f31df016e",
+    "docs/reports/platform-sweep-2026-10/android/evidence/cs1-lookinto/verification.json": "7a1693ad69059c7b8d8cc4a3df3ce14f81ef0717fed89ff3b8a68b2fe5a5414b",
+    "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json": "d0edda167d6418976405b10e6f806bc6169ec714569d51d99ae1daf549a6442c"
+  },
+  "fixtures": [
+    {
+      "source": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
+      "path": "docs/reports/platform-sweep-2026-10/server/contracts/minor-mode-contract.json",
+      "sha256": "b14dc077fcf3d04b013237d2a20865e2b7348ec16d3818c7aac6ca6a8a4027db",
+      "version": "minor-mode-2026-10-30.2"
+    },
+    {
+      "source": "05b7fa6e949a57042ceb5accfd25e8d749591b75",
+      "path": "docs/reports/platform-sweep-2026-10/server/contracts/signup-gates-contract.json",
+      "sha256": "a0f2714c354863cb11a975b4cde4ae5061035484f995d5dc1dd5f6d4e2f71664",
+      "version": "signup-gates-2026-10-30.4"
+    }
+  ]
+}

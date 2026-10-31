@@ -1,0 +1,35 @@
+✔ post create/edit and native Showcase: machine (1.2294ms)
+✔ post create/edit and native Showcase: human (0.2022ms)
+✔ post create/edit and native Showcase: legacy (0.1528ms)
+✔ post create/edit and native Showcase: missing stage (0.0966ms)
+✔ post create/edit and native Showcase: conflicting stage (0.115ms)
+✔ post create/edit and native Showcase: conflicting admission (0.0845ms)
+✔ post create/edit and native Showcase: visible (0.0678ms)
+✔ unknown review remains unknown after a status-first Showcase recovery (0.0911ms)
+✔ the real feed appeal selector is quiet only for an explicit machine post hold (124.8671ms)
+✔ post byte fallback only follows the server machine hold; packet and row projections agree (1.1047ms)
+✔ removal takes precedence over stale machine media; only public adult policy adds a link (0.1887ms)
+✔ actual ProtectedImage: post fallback respects known native denial and legacy boolean callers (23.3753ms)
+✔ only URLs the API serves are gated; the document's own and external ones stay plain (1.4473ms)
+✔ a protected load hands back a revocable object URL and revokes exactly once (0.9212ms)
+✔ a refused byte route and a mislabelled object both fail closed, holding nothing (0.544ms)
+✔ the controller releases what it holds on the next request and on release() (1.2583ms)
+✔ an account change revokes every held blob and drops a late response from the old account (0.6739ms)
+✔ release() aborts the in-flight fetch (15.4636ms)
+✔ twenty-five consumers of one URL share one fetch and one object URL (60.1204ms)
+✔ a remount inside the grace period reuses the bytes; after it, they are fetched again (95.9281ms)
+✔ a failure is not cached, so a retry fetches again (15.6794ms)
+✔ one consumer giving up does not cancel the fetch the others still wait for (15.5728ms)
+✔ an account change drops every shared object at once (47.0398ms)
+✔ phone feed: row and packet decisions survive normalization with post/persona identity intact (2.7734ms)
+✔ phone focus: row and packet decisions survive normalization with post/persona identity intact (1.1471ms)
+✔ desktop feed: row and packet decisions survive normalization with post/persona identity intact (0.9472ms)
+✔ desktop focus: row and packet decisions survive normalization with post/persona identity intact (0.8122ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 793.1794

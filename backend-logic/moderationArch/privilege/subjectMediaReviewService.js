@@ -117,6 +117,68 @@ async function rowsOf(query) {
  * Throws only when the state cannot be read; callers treat that as a refusal.
  */
 export const CHILD_SAFETY_REVEAL_TIER = "root";
+
+// ─── Quarantined nudity: blurred by default, root-only audited reveal ───────
+// Owner B1 (29 Oct): media the classifier quarantined for nudity is shown
+// BLURRED to every reviewer; only the root account can reveal the original,
+// and every reveal is recorded (required audit, no dedupe window) before a
+// byte. A blurred preview exists only for images; a video stays withheld until
+// root reveals it. Child-safety codes never reach this point (withheld above).
+export const NUDITY_CODES = Object.freeze(new Set(["adult_policy_violation"]));
+export const NUDITY_REVEAL_TIER = "root";
+export const NUDITY_REVEAL_AUDIT_ACTION = "quarantined_media_revealed";
+export const NUDITY_REVEAL_QUERY = "nudity";
+const BLUR_MAX_INPUT_BYTES = 25 * 1024 * 1024;
+
+export function hasNudityCode(codes) {
+  return reasonCodeList(codes).some((code) => NUDITY_CODES.has(String(code)));
+}
+
+/** `none` (ordinary review), `blurred`, `reveal` (root, audited) or `denied` (a non-root reveal request). */
+export function nudityServingMode({ codes, actor, query }) {
+  if (!hasNudityCode(codes)) return "none";
+  if (query?.reveal !== NUDITY_REVEAL_QUERY) return "blurred";
+  return actor?.tier === NUDITY_REVEAL_TIER ? "reveal" : "denied";
+}
+
+export async function downloadForBlur({ bucket, objectKey }, { db = supabase } = {}) {
+  const { data, error } = await db.storage.from(bucket).download(objectKey);
+  if (error || !data) throw Object.assign(new Error("blur_source_unavailable"), { code: "blur_source_unavailable" });
+  if (Number(data.size) > BLUR_MAX_INPUT_BYTES) throw Object.assign(new Error("blur_source_too_large"), { code: "blur_source_too_large" });
+  return Buffer.from(await data.arrayBuffer());
+}
+
+/** Down to 32 px and back up: unrecognisable, but enough to see what kind of image it is. */
+export async function renderBlurred(buffer) {
+  const sharp = (await import("sharp")).default;
+  const small = await sharp(buffer, { limitInputPixels: 40_000_000 }).rotate()
+    .resize(32, 32, { fit: "inside" }).blur(1.2).toBuffer();
+  return sharp(small).resize(480, 480, { fit: "inside", kernel: "cubic" }).blur(6).jpeg({ quality: 60 }).toBuffer();
+}
+
+async function sendBlurred(res, object, { download, render, stillServable }) {
+  if (object.kind !== "image") return refuse(res);
+  const blurred = await render(await download(object));
+  // The download and render are asynchronous: decide again (authority, the
+  // serving mode, the object) before the first byte, as the stream path does.
+  if (!(await stillServable())) return refuse(res);
+  res.setHeader("Referrer-Policy", "no-referrer");
+  res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
+  res.setHeader("Cache-Control", "private, no-store");
+  res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
+  res.setHeader("Content-Type", "image/jpeg");
+  res.status(200);
+  return res.end(blurred);
+}
+
+function revealAudit(req, actor, { subjectType, subjectId, basis, index, kind, admissionId = null }) {
+  return auditService.recordAuditEventRequired({
+    actorAccountId: actor.id, actorTier: actor.tier, actionType: NUDITY_REVEAL_AUDIT_ACTION,
+    targetType: PRIV_AUDIT_TARGETS.CONTENT, targetId: `${subjectType}:${subjectId}`,
+    payload: { subjectType, basis, objectIndex: index, kind, reveal: NUDITY_REVEAL_QUERY, ...(admissionId ? { admissionId } : {}) },
+    ipAddress: req.ip, sessionId: req.privilegedSession?.id || null,
+  });
+}
 const CLOSED_CASE_STATES = new Set(["resolved", "closed_no_escalation"]);
 
 export async function decideSubjectMediaReview({ actor, subjectType, subjectId, childSafetyReveal = false }, { db = supabase } = {}) {
@@ -135,14 +197,11 @@ export async function decideSubjectMediaReview({ actor, subjectType, subjectId, 
   if (hasRestrictedChildSafetyCode(state?.reason_codes)
     || (reports || []).some((r) => isRestrictedCode(r.reason_code))
     || (cases || []).some((c) => c.state !== "closed_no_escalation")) {
-    if (childSafetyReveal !== true || actor.tier !== CHILD_SAFETY_REVEAL_TIER) return deny("child_safety_bytes_withheld");
-    if ((reports || []).some((r) => isRestrictedCode(r.reason_code) && OPEN_REPORT_STATUSES.includes(r.status))) {
-      return { allowed: true, reason: null, basis: "child_safety_report", state: state || null };
-    }
-    if ((cases || []).some((c) => !CLOSED_CASE_STATES.has(String(c.state)))) {
-      return { allowed: true, reason: null, basis: "child_safety_case", state: state || null };
-    }
-    return deny("child_safety_no_open_work");
+    // Owner B1 (29 Oct): reveal is NEVER available for anything carrying a
+    // child-safety code, at any tier (this replaces the earlier root reveal).
+    // The case workflow records referrals without anyone viewing the bytes.
+    void childSafetyReveal;
+    return deny("child_safety_bytes_withheld");
   }
   if (state && OPEN_QUEUE_DECISIONS.includes(state.decision_state)) {
     if (state.assigned_to && state.assigned_to !== actor.id) return deny("assigned_elsewhere");
@@ -333,8 +392,10 @@ export async function describeSubjectMediaReview({ actor, subjectType, subjectId
     const decision = await decideSubjectMediaReview({ actor, subjectType, subjectId, childSafetyReveal }, { db });
     if (!decision.allowed) return { available: false, reason: decision.reason, basis: null, items: [], withheld: 0 };
     const { items, withheld } = await subjectReviewObjects(subjectType, subjectId, { db });
+    const blurred = hasNudityCode(decision.state?.reason_codes);
     return {
       available: true, reason: null, basis: decision.basis, withheld,
+      ...(blurred ? { blurred: true, revealTier: NUDITY_REVEAL_TIER, canReveal: actor?.tier === NUDITY_REVEAL_TIER } : {}),
       items: items.map(({ index, kind }) => ({ index, kind, path: reviewMediaPath(subjectType, subjectId, index) })),
     };
   } catch (error) {
@@ -391,7 +452,8 @@ function recordRefusal(req, subjectType, subjectId, reason) {
  * GET|HEAD …/queue/item/:subjectType/:subjectId/media/:index
  * The router has already applied the tier gate (`assertCan`).
  */
-export async function serveSubjectMediaForReview(req, res, { db = supabase, stream = streamStorageObject, now = Date.now } = {}) {
+export async function serveSubjectMediaForReview(req, res, { db = supabase, stream = streamStorageObject, now = Date.now,
+  download = (object) => downloadForBlur(object, { db }), render = renderBlurred } = {}) {
   const { subjectType, subjectId } = req.params;
   const index = /^[0-9]{1,2}$/.test(String(req.params.index)) ? Number(req.params.index) : -1;
   const actor = req.privilegedActor;
@@ -406,6 +468,15 @@ export async function serveSubjectMediaForReview(req, res, { db = supabase, stre
     const { items } = await subjectReviewObjects(subjectType, subjectId, { db });
     const object = items[index];
     if (!object) return refuse(res);
+
+    const nudity = nudityServingMode({ codes: decision.state?.reason_codes, actor, query: req.query });
+    if (nudity === "denied") {
+      recordRefusal(req, subjectType, subjectId, "nudity_reveal_root_only");
+      return refuse(res);
+    }
+    if (nudity === "reveal") {
+      await revealAudit(req, actor, { subjectType, subjectId, basis: decision.basis, index, kind: object.kind });
+    }
 
     // Fail closed: a review nobody can account for is not served. A
     // child-safety reveal is audited on every request (no dedupe window).
@@ -429,21 +500,28 @@ export async function serveSubjectMediaForReview(req, res, { db = supabase, stre
     if (childSafetyBasis) await writeAudit();
     else await ensureAudited(auditKey, now(), writeAudit);
 
+    // Decided again once the bytes are ready and before the first byte or
+    // validator: a decision, reassignment, closure, child-safety case, a new
+    // classification that changes the serving mode (an ordinary item gaining
+    // a nudity code, or losing it) or a different object stops it. A changed
+    // mode is refused, never served under the earlier mode or reveal audit.
+    const stillServable = async () => {
+      const again = await decideSubjectMediaReview({ actor, subjectType, subjectId, childSafetyReveal }, { db });
+      if (!again.allowed) return false;
+      if (nudityServingMode({ codes: again.state?.reason_codes, actor, query: req.query }) !== nudity) return false;
+      const current = await subjectReviewObjects(subjectType, subjectId, { db });
+      const same = current.items[index];
+      return Boolean(same && same.bucket === object.bucket && same.objectKey === object.objectKey);
+    };
+    if (nudity === "blurred") return await sendBlurred(res, object, { download, render, stillServable });
+
     res.setHeader("Referrer-Policy", "no-referrer");
     res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
     await stream({
       req, res, bucket: object.bucket, objectKey: object.objectKey,
       cacheControl: CACHE_POLICY.PRIVATE,
       corp: "same-origin",
-      // Decided again once Storage has answered and before the first byte or
-      // validator: a decision, reassignment or closure in between stops it.
-      beforeResponse: async () => {
-        const again = await decideSubjectMediaReview({ actor, subjectType, subjectId, childSafetyReveal }, { db });
-        if (!again.allowed) return false;
-        const current = await subjectReviewObjects(subjectType, subjectId, { db });
-        const same = current.items[index];
-        return Boolean(same && same.bucket === object.bucket && same.objectKey === object.objectKey);
-      },
+      beforeResponse: stillServable,
     });
   } catch (error) {
     if (!(error instanceof StorageStreamError)) {
@@ -548,8 +626,10 @@ export async function describeAdmissionMediaReview({ actor, admission }, { db = 
     const decision = await decideAdmissionMediaReview({ actor, admission }, { db });
     if (!decision.allowed) return { available: false, reason: decision.reason, basis: null, items: [], withheld: 0 };
     const { items, withheld } = await admissionReviewObjects(admission, { db });
+    const blurred = hasNudityCode([...admissionReasonCodes(admission), ...reasonCodeList(decision.state?.reason_codes)]);
     return {
       available: true, reason: null, basis: decision.basis, withheld,
+      ...(blurred ? { blurred: true, revealTier: NUDITY_REVEAL_TIER, canReveal: actor?.tier === NUDITY_REVEAL_TIER } : {}),
       items: items.map(({ index, kind }) => ({ index, kind, path: admissionMediaPath(admission.id, index) })),
     };
   } catch (error) {
@@ -562,7 +642,8 @@ export async function describeAdmissionMediaReview({ actor, admission }, { db = 
  * GET|HEAD …/held-media/:admissionId/media/:index
  * The router has already applied the tier gate (`assertCan`).
  */
-export async function serveAdmissionMediaForReview(req, res, { db = supabase, stream = streamStorageObject, now = Date.now } = {}) {
+export async function serveAdmissionMediaForReview(req, res, { db = supabase, stream = streamStorageObject, now = Date.now,
+  download = (object) => downloadForBlur(object, { db }), render = renderBlurred } = {}) {
   const index = /^[0-9]{1,2}$/.test(String(req.params.index)) ? Number(req.params.index) : -1;
   const actor = req.privilegedActor;
   try {
@@ -579,6 +660,15 @@ export async function serveAdmissionMediaForReview(req, res, { db = supabase, st
     const object = items[index];
     if (!object) return refuse(res);
 
+    const nudity = nudityServingMode({ codes: [...admissionReasonCodes(admission), ...reasonCodeList(decision.state?.reason_codes)], actor, query: req.query });
+    if (nudity === "denied") {
+      recordRefusal(req, subjectType, subjectId, "nudity_reveal_root_only");
+      return refuse(res);
+    }
+    if (nudity === "reveal") {
+      await revealAudit(req, actor, { subjectType, subjectId, basis: decision.basis, index, kind: object.kind, admissionId: admission.id });
+    }
+
     const auditKey = `${req.privilegedSession?.id}\u0000admission\u0000${admission.id}\u0000${index}`;
     await ensureAudited(auditKey, now(), () => auditService.recordAuditEventRequired({
       actorAccountId: actor.id,
@@ -593,6 +683,18 @@ export async function serveAdmissionMediaForReview(req, res, { db = supabase, st
       ipAddress: req.ip,
       sessionId: req.privilegedSession?.id || null,
     }));
+    // The same final check as the subject path, plus the admission's
+    // revision; the mode is recomputed from the CURRENT admission's codes.
+    const stillServable = async () => {
+      const current = await readAdmissionForReview(admission.id, { db });
+      const again = await decideAdmissionMediaReview({ actor, admission: current }, { db });
+      if (!again.allowed || current.revision !== admission.revision) return false;
+      const mode = nudityServingMode({ codes: [...admissionReasonCodes(current), ...reasonCodeList(again.state?.reason_codes)], actor, query: req.query });
+      if (mode !== nudity) return false;
+      const same = (await admissionReviewObjects(current, { db })).items[index];
+      return Boolean(same && same.bucket === object.bucket && same.objectKey === object.objectKey);
+    };
+    if (nudity === "blurred") return await sendBlurred(res, object, { download, render, stillServable });
 
     res.setHeader("Referrer-Policy", "no-referrer");
     res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
@@ -600,13 +702,7 @@ export async function serveAdmissionMediaForReview(req, res, { db = supabase, st
       req, res, bucket: object.bucket, objectKey: object.objectKey,
       cacheControl: CACHE_POLICY.PRIVATE,
       corp: "same-origin",
-      beforeResponse: async () => {
-        const current = await readAdmissionForReview(admission.id, { db });
-        const again = await decideAdmissionMediaReview({ actor, admission: current }, { db });
-        if (!again.allowed || current.revision !== admission.revision) return false;
-        const same = (await admissionReviewObjects(current, { db })).items[index];
-        return Boolean(same && same.bucket === object.bucket && same.objectKey === object.objectKey);
-      },
+      beforeResponse: stillServable,
     });
   } catch (error) {
     if (!(error instanceof StorageStreamError)) {

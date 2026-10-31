@@ -4,6 +4,7 @@ import { UserModerationContext } from "./userModerationContext.js";
 import BlockUserModal from "./BlockUserModal.jsx";
 import ReportUserModal from "./ReportUserModal.jsx";
 import { REPORT_SUBJECT_TYPES } from "./reportCatalog.js";
+import ParentTimeRuntime from '../../platform/ParentTimeRuntime.jsx';
 import "./moderation.css";
 
 /**
@@ -66,6 +67,7 @@ export default function UserModerationProvider({ children }) {
       originArchitecture: subject?.originArchitecture || "main",
       verseType: subject?.verseType || null,
       subaccountId: subject?.subaccountId || null,
+      callSessionId: subject?.callSessionId ?? null,
       displayName: subject?.displayName || subject?.name || null,
       username: subject?.username || null,
       userId: subject?.userId ?? (subjectType === REPORT_SUBJECT_TYPES.USER ? subjectId : null),
@@ -77,6 +79,7 @@ export default function UserModerationProvider({ children }) {
 
   return (
     <UserModerationContext.Provider value={value}>
+      <ParentTimeRuntime safetyOpen={Boolean(blockTarget || reportSubject)} />
       {children}
       {blockTarget ? (
         <BlockUserModal

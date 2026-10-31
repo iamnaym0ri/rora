@@ -1,18 +1,17 @@
+import { unusableFileError, unusableFileMessage } from '../../platform/mediaRefusal.js';
 import NativeFileInput from "../../platform/NativeFileInput.jsx";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ACCENT_CHOICES } from "../../verses/aestheticAccentChoices.js";
 import { Compass, GalleryVertical } from "lucide-react";
 import axios from "../../axios.jsx";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
+import useVerseSettingsReview from "../../verses/useVerseSettingsReview.js";
+import VerseSettingsReview from "../../verses/VerseSettingsReview.jsx";
 import LoadingState from "../../components/LoadingState.jsx";
 import { BellI, PrivateI, RightI, Settings as SettingsI, SparklesI, UserI, XI } from "../../assets/svg.jsx";
 
 function isObj(x) {
   return x && typeof x === "object" && !Array.isArray(x);
-}
-
-function deepClone(x) {
-  return JSON.parse(JSON.stringify(x ?? {}));
 }
 
 function getAtPath(obj, path) {
@@ -24,28 +23,6 @@ function getAtPath(obj, path) {
     cur = cur?.[p];
   }
   return cur;
-}
-
-function setAtPath(obj, path, value) {
-  const parts = String(path).split(".");
-  const root = isObj(obj) ? obj : {};
-  let cur = root;
-  for (let i = 0; i < parts.length - 1; i++) {
-    const k = parts[i];
-    if (!isObj(cur[k])) cur[k] = {};
-    cur = cur[k];
-  }
-  cur[parts[parts.length - 1]] = value;
-  return root;
-}
-
-function buildPatchFromDirtyPaths(draft, dirtyPaths) {
-  const patch = {};
-  for (const path of dirtyPaths) {
-    const v = getAtPath(draft, path);
-    setAtPath(patch, path, v);
-  }
-  return patch;
 }
 
 function safeUrl(apiBase, u) {
@@ -511,7 +488,7 @@ function ProfileEditorField({
 
   const setProfile = (patch) => {
     onChange({
-      ...profileValue,
+      ...value,
       ...patch,
     });
   };
@@ -553,7 +530,7 @@ function ProfileEditorField({
       setTempPreview(kind, null);
     } catch (e) {
       setTempPreview(kind, null);
-      setUploadError(e?.response?.data?.error || e?.message || "Upload failed");
+      setUploadError(unusableFileError(e) ? unusableFileMessage(e.response.data.code) : e?.response?.data?.error || e?.message || "Upload failed");
     } finally {
       setUploading((prev) => ({ ...prev, [kind]: false }));
     }
@@ -903,7 +880,14 @@ export default function VerseSettingsBlock(props) {
   // 2026-08-26 repair the field list was hand-maintained here, on the phone
   // block, and in the backend defaults — and only `aesthetics` was ever
   // declared, so every self-verse rendered a two-toggle stub.
-  const [declaredSections, setDeclaredSections] = useState(null);
+  const model = useVerseSettingsReview({ accountId: runtime.userId, verseId, verseType,
+    onApplied: data => {
+      if (data.subAccount) patchUserSubAccount?.(prev => prev
+        ? { ...prev, ...data.subAccount, membership: data.subAccount.membership ?? prev.membership } : data.subAccount);
+      refetchVerseSettings?.();
+    } });
+  const { sections: declaredSections, loading, error: err, settings: serverSettings, draft,
+    dirtyCount, load, save, reset, setValue: setField } = model;
 
   // Precedence: an explicit prop (a recipe overriding its own surface), then
   // the server's declaration, then the local fallback for a payload that
@@ -922,46 +906,12 @@ export default function VerseSettingsBlock(props) {
     isAestheticTablet &&
     String(verseType || verseName || "").trim().toLowerCase() === "aesthetics";
 
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [err, setErr] = useState("");
-  const [serverSettings, setServerSettings] = useState({});
-  const [draft, setDraft] = useState({});
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerTriggerTop, setDrawerTriggerTop] = useState(0);
   const [drawerTriggerDragging, setDrawerTriggerDragging] = useState(false);
-  const dirtyRef = useRef(new Set());
   const drawerTriggerDragRef = useRef(null);
   const drawerTriggerCleanupRef = useRef(null);
   const drawerTriggerSuppressClickRef = useRef(false);
-
-  const dirtyCount = dirtyRef.current.size;
-
-  async function load() {
-    setErr("");
-    setLoading(true);
-    try {
-      const r = await axios.get("/verses/settings", {
-        params: { verseType, verseId },
-      });
-
-      const settings = r?.data?.settings ?? {};
-      const served = r?.data?.declaration?.sections;
-      setDeclaredSections(Array.isArray(served) && served.length > 0 ? served : null);
-      setServerSettings(settings);
-      setDraft(deepClone(settings));
-      dirtyRef.current = new Set();
-    } catch (e) {
-      setErr(e?.response?.data?.error || e?.message || "Failed to load settings");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  useEffect(() => {
-    load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [verseId, verseType]);
 
   useEffect(() => {
     if (!isAestheticTabletSettings) {
@@ -1012,79 +962,6 @@ export default function VerseSettingsBlock(props) {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [drawerOpen, isAestheticTabletSettings]);
-
-  function setField(path, value) {
-    setDraft((prev) => {
-      const next = deepClone(prev);
-      setAtPath(next, path, value);
-      return next;
-    });
-    dirtyRef.current.add(path);
-  }
-
-  async function save() {
-    if (dirtyRef.current.size === 0) return;
-    setErr("");
-    setSaving(true);
-    try {
-      const patch = buildPatchFromDirtyPaths(draft, dirtyRef.current);
-
-      const r = await axios.patch("/verses/settings", {
-        verseType,
-        verseId,
-        patch,
-      });
-
-      const nextSettings = r?.data?.settings ?? deepClone(draft);
-      setServerSettings(nextSettings);
-      setDraft(deepClone(nextSettings));
-      dirtyRef.current = new Set();
-      if (r?.data?.subAccount) {
-        patchUserSubAccount?.((prev) => (
-          prev
-            ? {
-                ...prev,
-                ...r.data.subAccount,
-                membership: r.data.subAccount.membership ?? prev.membership,
-              }
-            : r.data.subAccount
-        ));
-      }
-      refetchVerseSettings?.();
-    } catch (e) {
-      setErr(e?.response?.data?.error || e?.message || "Failed to save settings");
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function reset() {
-    setErr("");
-    setSaving(true);
-    try {
-      const r = await axios.post("/verses/settings/reset", { verseType, verseId });
-      const nextSettings = r?.data?.settings ?? {};
-      setServerSettings(nextSettings);
-      setDraft(deepClone(nextSettings));
-      dirtyRef.current = new Set();
-      if (r?.data?.subAccount) {
-        patchUserSubAccount?.((prev) => (
-          prev
-            ? {
-                ...prev,
-                ...r.data.subAccount,
-                membership: r.data.subAccount.membership ?? prev.membership,
-              }
-            : r.data.subAccount
-        ));
-      }
-      refetchVerseSettings?.();
-    } catch (e) {
-      setErr(e?.response?.data?.error || e?.message || "Failed to reset settings");
-    } finally {
-      setSaving(false);
-    }
-  }
 
   const activeSection = sections.find((s) => s.id === activeSectionId) || sections[0];
   const sectionTitle = activeSection?.label || "Settings";
@@ -1271,16 +1148,18 @@ export default function VerseSettingsBlock(props) {
                     {dirtyCount > 0 ? `${dirtyCount} unsaved change${dirtyCount === 1 ? "" : "s"}` : "Up to date"}
                   </div>
                   <div className="vs-header-actions">
-                    <button className="vs-btn ghost" disabled={saving} onClick={reset}>
+                    <button className="vs-btn ghost" disabled={model.locked} onClick={reset}>
                       Reset
                     </button>
-                    <button className="vs-btn primary" disabled={saving || dirtyCount === 0} onClick={save}>
+                    <button className="vs-btn primary" disabled={model.locked || dirtyCount === 0} onClick={save}>
                       Save
                     </button>
                   </div>
                 </div>
               </div>
 
+              <VerseSettingsReview model={model} />
+              <fieldset disabled={model.locked} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
               <div className={`vs-content${activeSection?.id === "profile" ? " is-profile-section" : ""}`}>
                 {(activeSection?.groups || []).map((g) => {
                   const isProfileEditorGroup = (g.fields || []).some((field) => (
@@ -1329,6 +1208,7 @@ export default function VerseSettingsBlock(props) {
                   );
                 })}
               </div>
+              </fieldset>
             </>
           )}
         </main>

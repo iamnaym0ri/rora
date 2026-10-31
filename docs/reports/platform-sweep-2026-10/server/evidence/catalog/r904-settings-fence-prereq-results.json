@@ -1,0 +1,66 @@
+{
+ "startedAt": "2026-10-30T22:09:36.743Z",
+ "readOnly": "on",
+ "identity": "privileged-fallback",
+ "sessionRole": "postgres",
+ "result": [
+  {
+   "label": "settings_rows",
+   "ok": true,
+   "rows": [
+    {
+     "rows": "43",
+     "without_timestamp": "0"
+    }
+   ],
+   "rowCount": 1
+  },
+  {
+   "label": "save_fn_shape",
+   "ok": true,
+   "rows": [
+    {
+     "def_md5": "f4f6a57fe07e9f20b8e0bfd521b455f0",
+     "def_md5_lf": "f4f6a57fe07e9f20b8e0bfd521b455f0",
+     "has_cr": false
+    }
+   ],
+   "rowCount": 1
+  },
+  {
+   "label": "settings_writers",
+   "ok": true,
+   "rows": [
+    {
+     "proname": "reapply_age_privacy_v1"
+    },
+    {
+     "proname": "save_main_settings_choices_v1"
+    },
+    {
+     "proname": "set_verse_favourite_v1"
+    }
+   ],
+   "rowCount": 3
+  },
+  {
+   "label": "save_fn_grants",
+   "ok": true,
+   "rows": [
+    {
+     "rolname": "anon",
+     "can": false
+    },
+    {
+     "rolname": "authenticated",
+     "can": false
+    },
+    {
+     "rolname": "service_role",
+     "can": true
+    }
+   ],
+   "rowCount": 3
+  }
+ ]
+}

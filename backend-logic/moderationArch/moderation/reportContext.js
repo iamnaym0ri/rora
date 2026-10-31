@@ -12,6 +12,7 @@
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
 import { ALL_REASON_CODES, CHILD_SAFETY_RESTRICTED_CODES, SUBJECT_TYPES } from "../shared/contracts.js";
+import { readReportCallContexts } from "./reportCallContext.js";
 
 /** MAIN-B5 C5-6.7: the role that may reveal CSAM media (the portal's highest). */
 export const CHILD_SAFETY_REVEAL_TIER = "root";
@@ -160,6 +161,16 @@ export async function describeReportContexts(reports, { db = supabase } = {}) {
       return verse ? { verseId: Number(verse.verse_id), name: verseName(verse), slug: verse.slug || null, isPredefined: verse.is_predefined === true } : null;
     };
 
+    // CS-2 / 16-6b: the call a profile report was filed from (migration PLATFORM_SWEEP 17). Its own failure only
+    // leaves `call` null; the rest of the context stands.
+    let callByReport = new Map();
+    const callReports = list.filter((report) => ["user_profile", "verse_profile"].includes(report.subject_type)).map((report) => report.id);
+    if (callReports.length) {
+      try { callByReport = await readReportCallContexts(callReports, { db }); } catch (err) {
+        logger.warn({ code: err?.code, context: "reportContext.call" }, "Report call details unavailable");
+      }
+    }
+
     return list.map((report) => {
       const comment = report.subject_type === SUBJECT_TYPES.COMMENT ? commentById.get(String(report.subject_id)) || null : null;
       const post = report.subject_type === SUBJECT_TYPES.POST
@@ -173,6 +184,8 @@ export async function describeReportContexts(reports, { db = supabase } = {}) {
           verse: verseFor(post),
           author: person(comment ? comment.user_id : post?.user_id),
           reporter: person(report.reporter_user_id),
+          // Profile reports only (the subjects a call report can name); every other shape is unchanged.
+          ...(["user_profile", "verse_profile"].includes(report.subject_type) ? { call: callByReport.get(String(report.id)) || null } : {}),
         },
       };
     });

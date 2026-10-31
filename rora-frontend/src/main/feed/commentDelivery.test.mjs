@@ -19,6 +19,11 @@ test('comment retry presentation refuses access loss, expiry, conflict and cance
     assert.equal(stopped.retry, false, 'Resolution never restarts submission');
   }
   assert.equal(commentDeliveryState({ ...pending, stopped: true, state: 'failed' }).recover, false);
+  for (const extra of [{}, { stopped: true }, { noReceipt: true }]) {
+    const accepted = commentDeliveryState({ ...pending, state: 'confirmed', ...extra });
+    assert.match(accepted.label, /^Submission received\./, 'A successful response may be held, not delivered');
+    assert.equal(accepted.retry, false);
+  }
 });
 
 function harness(http) {

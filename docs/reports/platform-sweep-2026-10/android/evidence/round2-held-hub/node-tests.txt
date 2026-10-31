@@ -1,0 +1,82 @@
+6 passed, 0 failed
+✔ src\blocks\features\channel-hub\runtime\send\__tests__\attachmentAccessController.contract.mjs (152.6992ms)
+6 passed, 0 failed
+✔ src\blocks\features\channel-hub\runtime\send\__tests__\attachmentAccessTransport.contract.mjs (166.3339ms)
+16 passed, 0 failed
+✔ src\blocks\features\channel-hub\runtime\send\__tests__\composerAdversarial.contract.mjs (292.4352ms)
+27 passed, 0 failed
+✔ src\blocks\features\channel-hub\runtime\send\__tests__\composerBundleIsolation.contract.mjs (384.2328ms)
+18 passed, 0 failed
+✔ src\blocks\features\channel-hub\runtime\send\__tests__\composerPresentationAdapter.contract.mjs (219.0046ms)
+11 passed, 0 failed
+✔ src\blocks\features\channel-hub\runtime\send\__tests__\composerSession.contract.mjs (223.1712ms)
+✔ 202 keeps text and operation, offers review, never same-key resend or local abandon (11.6395ms)
+✔ lost held ACK recovers by exact scope/id before any retry; restart keeps it (18.566ms)
+✔ refused preserves text, explicit revise uses a new id (14.2622ms)
+✔ expired preserves text, explicit revise uses a new id (10.3962ms)
+✔ release_failed preserves text, explicit revise uses a new id (28.9663ms)
+✔ cancelled preserves text, explicit revise uses a new id (1.9539ms)
+✔ released cannot be revised or resent (1.0068ms)
+✔ unresolved cannot be revised or resent (0.912ms)
+✔ refused: truthful copy, text survives restart (1.0165ms)
+✔ unavailable: truthful copy, text survives restart (1.0348ms)
+✔ a newer draft is never overwritten while deciding or revising the original (3.4476ms)
+✔ withdraw committed-race: never locally claims cancellation (11.2437ms)
+✔ withdraw held: never locally claims cancellation (2.053ms)
+✔ withdraw withdraw-unknown: never locally claims cancellation (0.805ms)
+✔ a known held operation disappearing or an unavailable read never authorizes resend (1.1092ms)
+✔ mismatched held receipt is unknown, never accepted; malformed recovery cannot replace it (0.7314ms)
+✔ a lost ordinary receipt checks the held namespace then retries the identical frozen action (1.5399ms)
+✔ late read cannot leak text across account, Verse, room or channel (3.361ms)
+✔ restored terminal hold is re-read; a late send cannot become the next channel hold (2.9986ms)
+✔ read errors never trigger a POST, and missing recovery API cannot blindly retry (9.3121ms)
+✔ denied review read removes server rows while keeping the local author draft (1.2831ms)
+✔ withdraw rejects a foreign channel item before writing (1.0637ms)
+✔ bounded unresponsive review read leaves the operation pending and ignores its late result (27.9773ms)
+✔ unknown on POST cannot authorize a fresh send (1.5744ms)
+✔ conflict on POST cannot authorize a fresh send (0.6355ms)
+✔ refusal of a later attempt cannot disprove an earlier unknown normal write (7.0158ms)
+7 passed, 0 failed
+✔ src\blocks\features\channel-hub\runtime\send\__tests__\reliableAttachmentController.contract.mjs (324.3966ms)
+16 passed, 0 failed
+✔ src\blocks\features\channel-hub\runtime\send\__tests__\reliableAttachmentIsolation.contract.mjs (200.5337ms)
+Channel Hub multi-attachment controller — 8/8 passed
+✔ src\blocks\features\channel-hub\runtime\send\__tests__\reliableMultiAttachment.contract.mjs (300.3147ms)
+23 passed, 0 failed
+✔ src\blocks\features\channel-hub\runtime\send\__tests__\reliableSendController.contract.mjs (296.8561ms)
+17 passed, 0 failed
+✔ src\blocks\features\channel-hub\runtime\send\__tests__\reliableSendIsolation.contract.mjs (299.2252ms)
+✔ only the shared comment endpoints map to the published held target kinds (5.6729ms)
+✔ comment edit holds use canonical edited ID and exact parent context, including Verse (7.7629ms)
+✔ root 202 action status is bound to the original operation; decided/malformed statuses cannot confirm it (1.1569ms)
+✔ held acknowledgement is scoped, typed and uses submitted text and a fixed link (0.8551ms)
+✔ an operation receipt can restore a hold without inventing a second POST (0.613ms)
+✔ own held reads reject mixed scopes, decided rows, duplicate IDs and malformed bodies (0.9119ms)
+✔ v5 metadata and exact namespace survive ACK and own reads (7.9607ms)
+✔ complete contextual pages, including ties beyond limit, retain all identities (2.9203ms)
+✔ incomplete, looping, duplicate, denied and retired pages never produce a partial success (1.6268ms)
+✔ exact read-only recovery binds namespace, operation and parent context for every state (1.9293ms)
+✔ Main edits with kept thread context render without loading the older canonical message (0.6707ms)
+✔ unresolved outcome persists without automatic or explicit resend; read-only check remains possible (3.9974ms)
+✔ cancellation accepts only explicit cancelled/committed outcomes and preserves uncertainty (7.1748ms)
+✔ .6 retains tri-state outcomes and rejects contradictory or malformed records (4.4328ms)
+✔ RMS11 route failure then refused: read first, preserve draft, no replay across restart (5.5214ms)
+✔ RMS11 route failure then release_failed: read first, preserve draft, no replay across restart (6.335ms)
+✔ RMS11 route failure then expired: read first, preserve draft, no replay across restart (1.8571ms)
+✔ write won the race: status reports committed, never Not sent or a second write (1.4805ms)
+✔ released ACK without a domain receipt uses committed-unavailable, never fabricated content (1.3569ms)
+✔ queue terminal decisions prohibit retry; unknown or superseded legacy outcomes never imply refusal (0.4994ms)
+✔ exact refusal copy and local guidelines link, with no automatic send retry (1.8789ms)
+✔ first screening-unavailable preserves the payload as failed, later refusal cannot erase an uncertain commit (1.9197ms)
+✔ existing committed receipt wins after restart without sending or re-screening (0.6859ms)
+✔ receipt 409/idempotency_conflict preserves the uncertain operation and never posts (0.8759ms)
+✔ receipt 410/operation_expired preserves the uncertain operation and never posts (0.8132ms)
+✔ receipt 503/text_screening_unavailable preserves the uncertain operation and never posts (3.0049ms)
+ℹ tests 63
+ℹ suites 0
+ℹ pass 63
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 756.5841

@@ -1,0 +1,32 @@
+{
+  "sourceBase": "edb685a79a394127baa30cecf5f8d4e44b0a6261",
+  "serverSource": "60d18b34569083fc627427fb400fc525fd3326e5",
+  "finding": "PS-SAFE-API-912",
+  "status": "deferred after release 2 by coordinator decision in android-mvw9kk2d-470o3 dispatch; not routed to server; release-2 fallback complete on source/fixtures",
+  "items": [
+    {
+      "id": "CS6-ROOM-RETRY",
+      "evidence": [
+        "backend-logic/verseArch/verseController.js:528 (legacy send has no existingOperation receipt hook)",
+        "backend-logic/verseArch/schemas/verseChatSendSchema.js:10 (no operation identity)",
+        "backend-logic/verseArch/verseService.js:10803 (direct legacy writes and routing receipt)",
+        "backend-logic/verseArch/channelHub/send/reliableSendService.js:141 (active channel_hub recipe required)",
+        "backend-logic/moderationArch/textSafety/heldTextService.js:570 (route-keyed Verse chat has no durable write receipt)"
+      ],
+      "request": "Publish the existing safe room retry/status route if one was missed, or an idempotent room operation/staging and exact-status contract. Preserve predefined and self-Verse room identities, channel routing, body and reply; canonical replacement receipt before deleting failed original. Unknown outcomes must never authorize a new key.",
+      "clientNext": "Release 2: terminal room failure shows Couldn’t be sent and manual Remove only through existing owned native UUID DELETE. No retry replacement and no legacy send replay; current composer remains independent."
+    },
+    {
+      "id": "CS6-HUB-RELEASE-RECEIPT",
+      "evidence": [
+        "backend-logic/moderationArch/textSafety/heldTextService.js:453 (ownItem has committed, no canonical result receipt)",
+        "backend-logic/moderationArch/textSafety/heldTextService.js:546 (operation read returns ownItem only)",
+        "rora-frontend/src/blocks/features/channel-hub/runtime/send/reliableSendTransport.js:152 (known review lookup)",
+        "rora-frontend/src/blocks/features/channel-hub/runtime/send/channelAdmissionRetry.js (known hold retained without replay)"
+      ],
+      "request": "Name an authoritative existing Channel Hub receipt read or publish one for a held replacement that later releases. Need matching actionKey, target, canonical message UUID, acceptance timestamp and replay semantics. No new send based only on committed=true.",
+      "clientNext": "Release 2: a released, committed replacement without a canonical receipt stays saved forever until a future contract resolves it. No resend or automatic deletion; failed original has manual Remove only."
+    }
+  ],
+  "coordinatorDecision": "No new contracts for release 2. CS6-ROOM-RETRY and CS6-HUB-RELEASE-RECEIPT join CS-6 items 1 and 5 after release 2."
+}

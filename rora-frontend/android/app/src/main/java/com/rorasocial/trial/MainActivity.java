@@ -57,6 +57,7 @@ public class MainActivity extends BridgeActivity {
     @Override public void onCreate(Bundle savedInstanceState) {
         SplashScreen splashScreen = SplashScreen.installSplashScreen(this);
         registerPlugin(RoraDevicePlugin.class);
+        registerPlugin(RoraAgeSignalsPlugin.class);
         registerPlugin(RoraSharePlugin.class);
         super.onCreate(savedInstanceState);
         keepKeyboardOverTheApp();

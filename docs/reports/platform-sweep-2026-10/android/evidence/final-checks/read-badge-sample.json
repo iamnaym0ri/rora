@@ -1,0 +1,39 @@
+{
+  "at": "2026-10-29T01:54:04.100Z",
+  "evidence": "native-js-located + passive whitelisted read responses",
+  "requests": [
+    {
+      "path": "/rora/main/messages/threads/2/read",
+      "method": "POST",
+      "httpStatus": 200,
+      "summary": {}
+    },
+    {
+      "path": "/rora/main/messages/unread-summary",
+      "method": "GET",
+      "httpStatus": 200,
+      "summary": {
+        "direct": 0,
+        "lookInto": 0
+      }
+    }
+  ],
+  "newIncomingMessage": false,
+  "target": {
+    "threadId": 2,
+    "onTop": true,
+    "x": 622,
+    "y": 926
+  },
+  "tap": {
+    "evidence": "native",
+    "at": [
+      622,
+      926
+    ],
+    "ok": true,
+    "action": "tap",
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  "limit": "Already-read thread sample only; no new incoming message, no new read-mark transition or background push delivery verdict"
+}

@@ -1,0 +1,6 @@
+{
+  "version": "app-version-policy-2026-10-29.1",
+  "note": "PS-OPS-API-057 (owner C4): the minimum supported app version per platform. Reviewed source, no environment variable. null = no floor. The final release sets both minimumVersion values to its own store version (major.minor.patch, optionally +build); storeUrl stays null until the store records exist (Round 3).",
+  "ios": { "minimumVersion": null, "storeUrl": null },
+  "android": { "minimumVersion": null, "storeUrl": null }
+}

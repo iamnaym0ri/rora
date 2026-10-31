@@ -1,7 +1,8 @@
+import { PostImage, PostVideo, PostEmptyMedia, RemovedPost } from '../../feed/PostMedia.jsx';
+import { postMediaView } from '../../contracts/postAdmission.js';
 import { useMain } from '../../useMain.js';
 import { useUserModeration } from '../../moderation/userModerationContext.js';
 import { postReportSubject } from '../../moderation/reportSubmission.js';
-import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import { useRef, useState } from "react";
 import {
@@ -12,7 +13,6 @@ import {
   FileText,
   Flag,
   Heart,
-  Image as ImageIcon,
   Link as LinkIcon,
   MessageCircle,
   Paperclip,
@@ -127,6 +127,7 @@ export function RecipeActions({ packet, onToggleLike, onSave, onShare, onEnterVe
 }
 
 function RecipeCardShell({ packet, tone, children, showActions = true, ...actions }) {
+  if (postMediaView(packet).removed) return <RemovedPost post={packet} />;
   return (
     <article className={`main-recipe-card is-${tone}`} onClick={tone === "reader" ? (event) => {
       if (event.target.closest("button, a, input, textarea, select, [role=button]") || window.getSelection()?.toString()) return;
@@ -142,20 +143,20 @@ function MediaWell({ packet, className = "", onOpenOverlay, alt, staticPreview, 
   const [index, setIndex] = useState(0);
   const media = mediaItems(packet);
   const first = media[0];
-  if (!first) return <div className={`main-recipe-media is-empty ${className}`.trim()}><ImageIcon size={28} /><span>Media unavailable</span></div>;
+  if (!first) return <PostEmptyMedia post={packet} className={`main-recipe-media is-empty ${className}`.trim()} />;
   const activate = () => onOpenOverlay?.(packet, 0);
   if (expanded) return <div className={`main-recipe-media main-recipe-media-expanded ${className}`}>
     <div className="main-recipe-media-pages" onScroll={event => setIndex(Math.round(event.currentTarget.scrollLeft / Math.max(1, event.currentTarget.clientWidth)))}>
-      {media.map((item, i) => <div key={`${item.url}:${i}`}>{item.kind === 'video' ? <ProtectedVideo src={item.url} controls playsInline preload="metadata" /> : <ProtectedImage src={item.url} alt={alt || 'Verse work'} />}</div>)}
+      {media.map((item, i) => <div key={`${item.url}:${i}`}>{item.kind === 'video' ? <PostVideo post={packet} src={item.url} controls playsInline preload="metadata" /> : <PostImage post={packet} src={item.url} alt={alt || 'Verse work'} />}</div>)}
     </div>
     {media.length > 1 ? <span className="main-recipe-media-count">{index + 1}/{media.length}</span> : null}
   </div>;
   return (
     <button type="button" className={`main-recipe-media ${className}`.trim()} onClick={activate}>
       {first.kind === "video" ? (
-        <ProtectedVideo src={first.url} muted playsInline preload="metadata" />
+        <PostVideo post={packet} src={first.url} muted playsInline preload="metadata" />
       ) : (
-        <ProtectedImage src={first.url} alt={alt || "Verse work"} loading={staticPreview ? "eager" : "lazy"} width={first.width || undefined} height={first.height || undefined} />
+        <PostImage post={packet} src={first.url} alt={alt || "Verse work"} loading={staticPreview ? "eager" : "lazy"} width={first.width || undefined} height={first.height || undefined} />
       )}
       {media.length > 1 ? <span className="main-recipe-media-count">+{media.length - 1}</span> : null}
     </button>

@@ -1,4 +1,8 @@
-import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
+import useLegacyVerseComments from "../../../platform/useLegacyVerseComments.js";
+import HeldComments from "../../../components/discussion/HeldComments.jsx";
+import { PostImage, PostVideo, PostEmptyMedia } from "../../../main/feed/PostMedia.jsx";
+import { postMediaView } from "../../../main/contracts/postAdmission.js";
+import VersePostNotice from "../../../verses/VersePostNotice.jsx";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { toLayoutLength } from "../../../displayScale/displayScale.js";
 import { Pencil, Send as Share2, Trash2 } from "lucide-react";
@@ -525,6 +529,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
       return {
         id: String(p?.id || (seedAssetId ? `seed:${seedAssetId}` : "")).trim() || null,
         seedAssetId,
+        moderation: p.moderation || p._moderation,
         contentOrigin: SEED_ASSET_CONTENT_ORIGIN,
         subAccId: null,
         postType: "editorial_seed",
@@ -564,6 +569,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
     return {
       id: p.id,
+      moderation: p.moderation || p._moderation,
       subAccId,
       postType: getPacketPostType(p),
       text: getPacketPostText(p),
@@ -607,6 +613,18 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
     return [];
   }, []);
+
+  const postUnavailable = postMediaView(post).unavailable;
+  useEffect(() => {
+    if (!postUnavailable) return;
+    setMediaOverlayOpen(false);
+    setMediaOverlayClosing(false);
+    setTabletCommentsOpen(false);
+    setBoardPickerOpen(false);
+    setBoardPickerMounted(false);
+    setConfirmPostDelete(false);
+    setLeftView("stats");
+  }, [postUnavailable]);
 
   const mediaItems = useMemo(() => extractMediaItems(post?.media), [post?.media, extractMediaItems]);
   const {
@@ -1042,9 +1060,9 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   };
 
   const handlePostMediaDoubleLike = useCallback(() => {
-    if (!isAestheticTablet || !post?.id || liking || post?.likedByMe) return;
+    if (postUnavailable || !isAestheticTablet || !post?.id || liking || post?.likedByMe) return;
     void toggleLike();
-  }, [isAestheticTablet, liking, post?.id, post?.likedByMe, toggleLike]);
+  }, [isAestheticTablet, liking, post?.id, post?.likedByMe, postUnavailable, toggleLike]);
 
   const openMediaOverlayRef = useRef(null);
 
@@ -1187,12 +1205,12 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
   // ── Media overlay (single-tap image viewer) ──
   const openMediaOverlay = useCallback((startIndex = 0) => {
-    if (!mediaItems.length) return;
+    if (postUnavailable || !mediaItems.length) return;
     mediaOverlayReturnFocusRef.current = document.activeElement;
     setMediaOverlayClosing(false);
     goToMediaOverlayIndex(startIndex, { animate: false });
     setMediaOverlayOpen(true);
-  }, [goToMediaOverlayIndex, mediaItems.length]);
+  }, [goToMediaOverlayIndex, mediaItems.length, postUnavailable]);
   openMediaOverlayRef.current = openMediaOverlay;
 
   const closeMediaOverlay = useCallback(() => {
@@ -1213,7 +1231,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   }, [mediaOverlayReducedMotion]);
 
   useEffect(() => {
-    if (!mediaOverlayOpen) return undefined;
+    if (!mediaOverlayOpen || postUnavailable) return undefined;
     const dialog = mediaOverlayDialogRef.current;
     if (mediaOverlayReturnFrameRef.current != null) {
       window.cancelAnimationFrame(mediaOverlayReturnFrameRef.current);
@@ -1299,7 +1317,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
         });
       }
     };
-  }, [closeMediaOverlay, mediaItems.length, mediaOverlayOpen, shiftMediaOverlay]);
+  }, [closeMediaOverlay, mediaItems.length, mediaOverlayOpen, postUnavailable, shiftMediaOverlay]);
 
   useEffect(() => () => {
     if (mediaOverlayCloseTimerRef.current) window.clearTimeout(mediaOverlayCloseTimerRef.current);
@@ -1486,13 +1504,14 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
         {mediaItems.length ? (
           <PostMediaCarousel
+            post={post}
             items={mediaItems}
             baseUrl={BASE_URL}
             postId={post?.id}
             interactionHandlers={postMediaInteractionHandlers}
             onIndexChange={onCarouselIndexChange}
           />
-        ) : null}
+        ) : postMediaView(post).loadingOnError ? <PostEmptyMedia post={post} className="v-carouselFrame" /> : null}
 
         <div className={`v-postFocus-caption${isTabletLayout ? " v-postFocus-caption--tablet" : ""}`}>
           {post.createdAt && post.text ? (
@@ -1811,6 +1830,15 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     );
   };
 
+  if (postUnavailable) return (
+    <div className="v-postFocus">
+      <button type="button" className="v-postFocus-back action" aria-label="Close post" onClick={closeToFeed} style={{ minWidth: 48, minHeight: 48 }}>
+        <Back size={20} />
+      </button>
+      <VersePostNotice post={post} />
+    </div>
+  );
+
   return (
     <div className="v-postFocus">
       <div className="v-postFocus-head">
@@ -2018,7 +2046,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
           <div className="v-postFocus-relatedViewport" ref={relatedScrollRef}>
             {Array.isArray(related) && related.length > 0 ? (
               <div className="v-postFocus-relatedGrid">
-                {related.slice(0, 12).map((it) => {
+                {related.filter((item) => !postMediaView(item).unavailable).slice(0, 12).map((it) => {
                   const thumb = it.image || it.media?.[0]?.url || it.media?.url || null;
 
                   return (
@@ -2029,7 +2057,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                       onClick={() => focusRelated(it.id)}
                       title="Open"
                     >
-                      {thumb ? <img src={resolveMediaUrl(thumb, BASE_URL)} alt="" loading="lazy" /> : <div className="v-postFocus-relatedFallback" />}
+                      {thumb ? <PostImage post={it} src={resolveMediaUrl(thumb, BASE_URL)} alt="" loading="lazy" /> : <div className="v-postFocus-relatedFallback" />}
                       <div className="v-postFocus-relatedCap">
                         {it.caption || it.text_content || it.text || ""}
                       </div>
@@ -2128,7 +2156,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                   return (
                     <div key={`ov-${post?.id}-${i}`} className="v-postFocus-mediaOverlay-slide">
                       {isVideo ? (
-                        <ProtectedVideo
+                        <PostVideo post={post}
                           src={src}
                           controls
                           autoPlay={i === mediaOverlayIndex}
@@ -2137,7 +2165,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                           className="v-postFocus-mediaOverlay-media"
                         />
                       ) : (
-                        <img
+                        <PostImage post={post}
                           src={src}
                           alt=""
                           draggable={false}
@@ -2241,27 +2269,23 @@ function PostFocusCommentsPanel({
   onOptimisticAdd,
   onOptimisticRollback,
 }) {
-  const [rows, setRows] = useState([]);
-  const [text, setText] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [sending, setSending] = useState(false);
-  const [editing, setEditing] = useState(null);
   const [confirmRemoveId, setConfirmRemoveId] = useState(null);
-  const [mutatingId, setMutatingId] = useState(null);
 
   // reply mode
-  const [replyTo, setReplyTo] = useState(null); // { id, username } | null
 
   // dropdown: which parent ids are expanded
   const [openReplies, setOpenReplies] = useState(() => new Set());
 
-  const buildUrl = (tpl, params) =>
-    String(tpl).replace(/:([a-zA-Z0-9_]+)/g, (_, k) => (params?.[k] ?? `:${k}`));
-
-  const parseList = (data) =>
-    Array.isArray(data?.comments) ? data.comments :
-    Array.isArray(data?.items) ? data.items :
-    [];
+  const {
+    rows, setRows, text, setText, loading, sending,
+    error, actionError, draftNotice, editing, setEditing, mutatingId,
+    setMutatingId, send, editComment, held, capture, replyTo,
+    setReplyTo,
+  } = useLegacyVerseComments({
+    postId, verseType, verseId, enabled: Boolean(cfg?.autoFetch), getComments: cfg.getComments, addComment: cfg.addComment,
+    onAdded: onOptimisticAdd,
+    onReplySent: parentId => setOpenReplies(old => new Set([...old, String(parentId)])),
+  });
 
   const isPostOwnerComment = useCallback((comment) => {
     if (!comment || typeof comment !== "object") return false;
@@ -2297,35 +2321,6 @@ function PostFocusCommentsPanel({
 
     return new Date(a?.created_at || 0) - new Date(b?.created_at || 0);
   }, [isPostOwnerComment]);
-
-  const refresh = useCallback(async () => {
-    const url = buildUrl(cfg.getComments, { postId });
-    const res = await axios.get(url, { params: { verseType, verseId, limit: 200 } });
-    setRows(parseList(res.data));
-  }, [cfg.getComments, postId, verseId, verseType]);
-
-  useEffect(() => {
-    if (!cfg?.autoFetch) return;
-    if (!postId) return;
-    if (!cfg.getComments?.includes(":postId")) return;
-
-    let cancelled = false;
-    (async () => {
-      try {
-        setLoading(true);
-        const url = buildUrl(cfg.getComments, { postId });
-        const res = await axios.get(url, { params: { verseType, verseId, limit: 200 } });
-        const list = parseList(res.data);
-        if (!cancelled) setRows(list);
-      } catch {
-        if (!cancelled) setRows([]);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    })();
-
-    return () => { cancelled = true; };
-  }, [cfg?.autoFetch, cfg?.getComments, postId, verseId, verseType]);
 
   // --- build threaded structure ---
   const { parents, repliesByParent, replyCountByParent } = useMemo(() => {
@@ -2380,98 +2375,21 @@ function PostFocusCommentsPanel({
 
   const cancelReply = () => setReplyTo(null);
 
-  const optimisticInsert = (newComment) => {
-    setRows((prev) => [...prev, newComment]);
-  };
-
-  const send = async () => {
-    const t = text.trim();
-    if (!t || !postId || sending) return;
-
-    const canPost = cfg.addComment?.includes(":postId");
-    const canGet = cfg.getComments?.includes(":postId");
-    if (!canPost || !canGet) return;
-
-    setSending(true);
-    setText("");
-
-    const parentId = replyTo?.id ?? null;
-
-    // Only bump post.commentCount for top-level
-    if (parentId == null) onOptimisticAdd?.();
-
-    // --- optimistic UI comment (so it appears instantly) ---
-    // If you want true instant render w/out refresh, we need local shape.
-    // We don't have current user's profile here easily, so we’ll just refresh after,
-    // but we’ll still insert a placeholder to feel instant.
-    const tempId = `tmp_${Date.now()}`;
-    const temp = {
-      id: tempId,
-      post_id: Number(postId),
-      user_id: null,
-      text: t,
-      parent_comment_id: parentId,
-      created_at: new Date().toISOString(),
-      user: { username: "you", name: "you", pfp: null }, // replace if you have actual data
-    };
-    optimisticInsert(temp);
-
-    try {
-      const postUrl = buildUrl(cfg.addComment, { postId });
-      await axios.post(postUrl, { verseType, verseId, text: t, parent_comment_id: parentId });
-
-      // refresh with real ids + user profiles
-      await refresh();
-
-      // if we just replied, auto-open the thread
-      if (parentId != null) {
-        setOpenReplies((prev) => {
-          const next = new Set(prev);
-          next.add(String(parentId));
-          return next;
-        });
-      }
-
-      // leave reply mode on (IG does) OR clear it (cleaner)
-      setReplyTo(null);
-    } catch {
-      // rollback optimistic placeholder
-      setRows((prev) => prev.filter((x) => x.id !== tempId));
-
-      if (parentId == null) onOptimisticRollback?.();
-      setText(t);
-    } finally {
-      setSending(false);
-    }
-  };
-
-  const editComment = async (commentId) => {
-    const value = String(editing?.text || "").trim();
-    if (!value || mutatingId) return;
-    setMutatingId(commentId);
-    try {
-      await axios.patch(`/verses/posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(commentId)}`, { text: value }, { params: { verseType, verseId } });
-      setEditing(null);
-      await refresh();
-    } catch (error) {
-      toast.error(error?.response?.data?.error || "Could not edit that comment.");
-    } finally {
-      setMutatingId(null);
-    }
-  };
-
   const deleteComment = async (comment) => {
     if (!comment?.id || mutatingId) return;
+    const current = capture();
     setMutatingId(comment.id);
     try {
       await axios.delete(`/verses/posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(comment.id)}`, { params: { verseType, verseId } });
+      if (!current()) return;
       setRows((current) => current.filter((entry) => String(entry.id) !== String(comment.id) && String(entry.parent_comment_id || "") !== String(comment.id)));
       if (comment.parent_comment_id == null) onOptimisticRollback?.();
       setConfirmRemoveId(null);
     } catch (error) {
+      if (!current()) return;
       toast.error(error?.response?.data?.error || "Could not remove that comment.");
     } finally {
-      setMutatingId(null);
+      if (current()) setMutatingId(null);
     }
   };
 
@@ -2567,6 +2485,11 @@ function PostFocusCommentsPanel({
       <div className="v-postComments-head">
         <div className="v-postComments-title">Comments</div>
       </div>
+
+      <HeldComments model={held} />
+      {error ? <p role="status">{error}</p> : null}
+      {actionError ? <p role="status">{actionError}</p> : null}
+      {draftNotice ? <p role="status">{draftNotice}</p> : null}
 
       <div className={`v-postComments-list ${loading || !parents.length ? "v-postComment-list-empty" : ""}`}>
         {loading && !parents.length ? <LoadingState compact className="v-postComments-hint" /> : null}
@@ -2781,7 +2704,7 @@ function PostFocusSavesPanel({
   );
 }
 
-function PostMediaCarousel({ items = [], baseUrl = "", postId, interactionHandlers = null, onIndexChange = null }) {
+function PostMediaCarousel({ post, items = [], baseUrl = "", postId, interactionHandlers = null, onIndexChange = null }) {
   const POST_FOCUS_MIN_FRAME_RATIO = 1.15;
   const POST_FOCUS_MAX_FRAME_RATIO = 1.65;
   const POST_FOCUS_FALLBACK_RATIO = 1.22;
@@ -2931,7 +2854,7 @@ function PostMediaCarousel({ items = [], baseUrl = "", postId, interactionHandle
                 }
               >
                 {isVideo ? (
-                  <ProtectedVideo
+                  <PostVideo post={post}
                     className="v-carouselMedia"
                     src={mediaSrc}
                     controls
@@ -2942,7 +2865,7 @@ function PostMediaCarousel({ items = [], baseUrl = "", postId, interactionHandle
                     }
                   />
                 ) : (
-                  <img
+                  <PostImage post={post}
                     className="v-carouselMedia"
                     src={mediaSrc}
                     alt=""

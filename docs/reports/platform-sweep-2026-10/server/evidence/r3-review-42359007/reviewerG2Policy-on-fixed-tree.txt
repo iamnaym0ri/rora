@@ -1,0 +1,10 @@
+== reviewerG2Policy
+PASS S0 the disposable functions are md5-identical to production (31 Oct capture)
+PASS S1 before 20 (the gap): both writers put an exhausted message scan in a person's queue
+PASS S2 20 refuses a drifted writer and changes nothing; it applies; a re-run changes nothing
+PASS S3 the job writer's last attempt: Main DM, Verse DM and Verse chat end failed; earlier attempts retry as before
+PASS S4 the decision writer: an exhausted hold ends failed; every other hold goes to a person as before
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+  actual: 'held_for_review',
+  expected: 'screening_failed',

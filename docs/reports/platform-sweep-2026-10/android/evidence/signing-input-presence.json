@@ -1,0 +1,26 @@
+[
+  {
+    "Name": "RORA_ANDROID_KEYSTORE",
+    "ProcessPresent": false,
+    "UserPresent": false,
+    "MachinePresent": false
+  },
+  {
+    "Name": "RORA_ANDROID_KEYSTORE_PASSWORD",
+    "ProcessPresent": false,
+    "UserPresent": false,
+    "MachinePresent": false
+  },
+  {
+    "Name": "RORA_ANDROID_KEY_ALIAS",
+    "ProcessPresent": false,
+    "UserPresent": false,
+    "MachinePresent": false
+  },
+  {
+    "Name": "RORA_ANDROID_KEY_PASSWORD",
+    "ProcessPresent": false,
+    "UserPresent": false,
+    "MachinePresent": false
+  }
+]

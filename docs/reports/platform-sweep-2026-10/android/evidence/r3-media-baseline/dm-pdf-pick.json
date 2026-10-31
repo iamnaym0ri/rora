@@ -1,0 +1,190 @@
+{
+  "at": "2026-10-30T23:15:34.637Z",
+  "evidence": "native + passive CDP network and DOM inspection",
+  "mode": "pick",
+  "target": "sweep-r3-shapes.pdf",
+  "requests": [],
+  "samples": [
+    {
+      "at": 1793402138265,
+      "route": "/main/messages",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402138485,
+      "route": "/main/messages",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402138708,
+      "route": "/main/messages",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402138940,
+      "route": "/main/messages",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402139164,
+      "route": "/main/messages",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402139395,
+      "route": "/main/messages",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402139622,
+      "route": "/main/messages",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402139850,
+      "route": "/main/messages",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402140077,
+      "route": "/main/messages",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402140310,
+      "route": "/main/messages",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402140530,
+      "route": "/main/messages",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402140750,
+      "route": "/main/messages",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402140981,
+      "route": "/main/messages",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402141206,
+      "route": "/main/messages",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402141445,
+      "route": "/main/messages",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402141673,
+      "route": "/main/messages",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402141912,
+      "route": "/main/messages",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402142146,
+      "route": "/main/messages",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402142384,
+      "route": "/main/messages",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402142609,
+      "route": "/main/messages",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402142833,
+      "route": "/main/messages",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402143052,
+      "route": "/main/messages",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    }
+  ],
+  "recipientObserved": false,
+  "intentAt": 1793402134972,
+  "native": {
+    "evidence": "native",
+    "at": "2026-10-30T23:15:38.238Z",
+    "ok": true,
+    "action": "tapnode",
+    "node": {
+      "text": "sweep-r3-shapes.pdf",
+      "desc": "",
+      "id": "title",
+      "cls": "TextView",
+      "pkg": "com.google.android.documentsui",
+      "at": [
+        352,
+        1826
+      ],
+      "size": [
+        287,
+        53
+      ]
+    },
+    "alternatives": 0,
+    "topActivity": "com.google.android.documentsui/com.android.documentsui.picker.PickActivity"
+  },
+  "actionFinishedAt": 1793402138249,
+  "finishedAt": 1793402143294
+}

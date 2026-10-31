@@ -5,7 +5,8 @@ import path from 'node:path';
 import { supabaseAdmin } from './supabaseAdmin.js';
 import { admissionClassFor, extensionForMime, mediaEntry, normalizeMime } from './mediaClasses.js';
 import { mediaError, storageDiagnostics, storageRefusal, typedUploadRefusal } from './mediaErrors.js';
-import { admitKnownContent } from '../mediaArch/knownContent/admissionStage.js';
+import { admitKnownContent, recordDerivedKnownContentClearance } from '../mediaArch/knownContent/admissionStage.js';
+import { storeScanParts, SCAN_PART_CLASSES } from '../mediaArch/knownContent/parts/scanPartStore.js';
 
 const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 // PostgREST builders are thenables without `.catch`; a thrown transport error
@@ -36,6 +37,15 @@ function registryError(error) {
   return transient(error);
 }
 
+/**
+ * The media_upload_stages request key for one upload attempt. The ONE
+ * derivation: the stage path uses it, and a read-only upload status
+ * (PS-FUNC-IOS-717) uses it to find the same stage without listing anything.
+ */
+export function uploadRegistryKey({ ownerId, authority, folder, requestKey }) {
+  return sha256(JSON.stringify([Number(ownerId), authority, folder, requestKey]));
+}
+
 export async function stageMediaUpload(args, client = supabaseAdmin) {
   return stageUpload(args, client, prepareUploadBytes, inspectUploadBytes);
 }
@@ -47,7 +57,7 @@ export async function stageMessageAttachmentUpload({ surface, ...args }, client 
   return stageUpload(args, client, file => prepareMessageAttachmentBytes(file, { surface }), file => inspectMessageAttachmentBytes(file, { surface }));
 }
 
-async function stageUpload({ file, bucket, folder, ownerId, authority = 'owned', audience = 'owner', requestKey, intendedUse }, client, prepare, inspect) {
+async function stageUpload({ file, bucket, folder, ownerId, authority = 'owned', audience = 'owner', requestKey, intendedUse, forwardCopy = null }, client, prepare, inspect) {
   if (!Buffer.isBuffer(file?.buffer) || !Number.isSafeInteger(Number(ownerId)) || Number(ownerId) <= 0) {
     throw Object.assign(new Error('An authenticated uploader and file are required.'), { code: 'media_owner_required' });
   }
@@ -68,15 +78,26 @@ async function stageUpload({ file, bucket, folder, ownerId, authority = 'owned',
   } catch (error) {
     throw typedUploadRefusal(error) || error;
   }
-  await admitKnownContent({
+  // CS-6 item 4 (forward reuse): only a server caller passes forwardCopy, after proving these bytes are exactly a
+  // released source's stored object (messagingService.verifiedForwardSource: the stage record's owner, digest and
+  // published state). Such bytes are already the safe decoder's output, so they are stored unchanged: the copy
+  // keeps the source's digest, which is what lets L1 and L2 reuse the source's verdicts. Anything else, or bytes
+  // that differ from the proven digest, takes the ordinary path.
+  const originalDigest = sha256(original);
+  const verifiedCopy = Boolean(forwardCopy) && /^[a-f0-9]{64}$/.test(String(forwardCopy.sha256 || ''))
+    && forwardCopy.sha256 === originalDigest && Number.isSafeInteger(Number(forwardCopy.sourceOwnerId)) && Number(forwardCopy.sourceOwnerId) > 0;
+  const known = await admitKnownContent({
     bytes: original, mime: normalizeMime(file.mimetype), mediaClass: admissionClassFor({ mime: normalizeMime(file.mimetype), buffer: original }),
     uploaderUserId: Number(ownerId),
     context: { folder, intent: typeof intendedUse === 'string' ? intendedUse : null, originalName, uploadContext: file.roraUploadContext || null },
+    ...(verifiedCopy ? { reuseFrom: { ownerId: Number(forwardCopy.sourceOwnerId) } } : {}),
   });
-  try {
-    await prepare(file);
-  } catch (error) {
-    throw typedUploadRefusal(error) || error;
+  if (!verifiedCopy) {
+    try {
+      await prepare(file);
+    } catch (error) {
+      throw typedUploadRefusal(error) || error;
+    }
   }
   const mime = normalizeMime(file.mimetype);
   const digest = sha256(file.buffer);
@@ -88,7 +109,7 @@ async function stageUpload({ file, bucket, folder, ownerId, authority = 'owned',
   // The caller supplies folder/actor/authority, never fields from multipart JSON.
   // An opaque client retry key confers no audience or copyright authority.
   const attempt = requestKey || file.roraUploadAttempt || crypto.randomUUID();
-  const key = sha256(JSON.stringify([Number(ownerId), authority, folder, attempt]));
+  const key = uploadRegistryKey({ ownerId, authority, folder, requestKey: attempt });
   const ext = path.extname(file.originalname || '').toLowerCase();
   const suffix = /^\.[a-z0-9]{1,8}$/.test(ext) ? ext : extensionForMime(mime);
 
@@ -135,6 +156,18 @@ async function stageUpload({ file, bucket, folder, ownerId, authority = 'owned',
     }
     const { error: readyError } = await settle(client.rpc('finish_media_upload_v1', { p_id: stage.id, p_sha256: digest }));
     if (readyError) throw registryError(readyError);
+  }
+  // CS-6 item 4: the matchers cleared the original in this request, and Rora's decoder produced these stored bytes
+  // from it: remember them under the same owner, so a forward of this object within the clearance window is not
+  // checked again. Never fails the upload.
+  if (known?.fresh === true && digest !== originalDigest) await recordDerivedKnownContentClearance({ ownerId: Number(ownerId), sha256: digest });
+  // CS-1 chunk 2b (PS-SAFE-API-906): the part images L1 cleared become transient scan inputs for the nudity
+  // check (L2). Never fails the upload: without a registered set the file waits for a person, as before.
+  if (SCAN_PART_CLASSES.has(String(mediaClass)) && known?.scanParts?.length) {
+    const stored = await storeScanParts({ client, ownerId, bucket, parentKey: stage.object_key, parentSha256: digest, parentClass: mediaClass, parts: known.scanParts });
+    // CS-1 chunk 2c: a PDF or audio file without registered parts waits for a person, but a video is screened on
+    // its frames either way, so its covers would go unchecked by L2. Hold it instead (retryable, nothing published).
+    if (mediaClass === 'video' && !stored?.registered) throw transient(new Error('scan_parts_unavailable'), { reason: 'scan_parts_unavailable' });
   }
   return {
     bucket, objectKey: stage.object_key, mediaId: stage.object_id, stageId: stage.id,

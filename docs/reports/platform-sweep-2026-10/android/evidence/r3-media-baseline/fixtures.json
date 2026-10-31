@@ -1,0 +1,21 @@
+{
+  "at": "2026-10-30T23:07:51.569Z",
+  "generator": "local Chromium canvas + MediaRecorder VP8; print PDF",
+  "records": [
+    {
+      "name": "sweep-r3-shapes.png",
+      "bytes": 4956,
+      "sha256": "08ced481250ab44dddcbe5dfb1d60b426795999a10fdd810a06bff2b8e51a95f"
+    },
+    {
+      "name": "sweep-r3-shapes.webm",
+      "bytes": 7059,
+      "sha256": "71dd21cbd2895b7deeac19ecd1531570ca626467857afd3c079dd97eea993fe3"
+    },
+    {
+      "name": "sweep-r3-shapes.pdf",
+      "bytes": 37549,
+      "sha256": "bd5c3fd1524b9ab12f6bf9685c2adfb83274dad49ab1c6251e2048eaecd6028b"
+    }
+  ]
+}

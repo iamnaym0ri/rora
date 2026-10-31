@@ -73,6 +73,17 @@ export function externalHttps(value) {
     return url.href;
   } catch { return null; }
 }
+// Resource links retain their existing HTTP(S) contract. This does not widen
+// native browser/OAuth destinations, which continue to use externalHttps.
+export function externalHttp(value) {
+  if (typeof value !== 'string') return null;
+  try {
+    const url = new URL(value);
+    if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password
+      || /[\u0000-\u0020\u007f\\]/.test(value)) return null;
+    return url.href;
+  } catch { return null; }
+}
 export function parseOAuthReturn(value) {
   try {
     const url = new URL(value);

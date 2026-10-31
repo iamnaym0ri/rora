@@ -1,3 +1,5 @@
+import { isAutomaticPostCheck } from './postAdmission.js';
+
 /**
  * What saving something through the publication gate came to (8B follow-up:
  * the gate screens an edit as it screens a new post; server checkpoint S also
@@ -11,16 +13,17 @@
  *  - VISIBLE: written, and showing (or showing as before).
  *  - HELD: written, but hidden from everyone else until it is checked: a 200
  *    whose body carries `review: { status: "in_review", reason }`. "Changes
- *    saved" or "Posted" reads as published there, so the person is told it is
- *    in review.
+ *    in review. CS-6 keeps a machine publication check quiet; a human or
+ *    unknown hold still uses the review notice.
  *  - REFUSED: not written: a 422 with `code: "content_refused"`. The person's
  *    text stays where they wrote it, so they can change it and try again.
  *  - FAILED: anything else. Each surface keeps its own words for it.
  *
  * Only the server's own markers decide. A 422 for another reason (a field the
  * server could not accept) is an ordinary failure, not a refusal by the rules,
- * and a 200 without `review` is not held. (Main posts are not covered: a held
- * Main create answers 201 with no `review`.)
+ * and a 200 without `review` is not held. Main creates use the same review
+ * projection in their 201 response. VISIBLE is the author's display outcome,
+ * never evidence of publication to another person.
  */
 export const EDIT_OUTCOME = Object.freeze({
   VISIBLE: "visible",
@@ -37,7 +40,7 @@ export const CREATE_IN_REVIEW = "Your post is in review";
 export const CREATE_IN_REVIEW_NOTICE = `${CREATE_IN_REVIEW}. ${EDIT_IN_REVIEW_DETAIL}`;
 export const EDIT_REFUSED_NOTICE = "This wasn’t saved because it appears to break Rora’s rules. Change it and try again.";
 
-const heldResponse = (data) => data?.review?.status === "in_review";
+const heldResponse = (data) => data?.review?.status === "in_review" && !isAutomaticPostCheck(data.review);
 
 /** A 200 from an edit route: visible, or held for review. */
 export function editResponseOutcome(data) {

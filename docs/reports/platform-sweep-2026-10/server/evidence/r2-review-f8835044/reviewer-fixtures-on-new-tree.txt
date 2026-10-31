@@ -1,0 +1,30 @@
+   × R3 fields: identical held profile retry loses heldFields and notApplied 572ms
+   × R3 native recovery: operation lookup loses a decision when the initial heldId response was lost 222ms
+   × R3 fields: clearing a clean profile field will apply but is omitted from heldFields 5ms
+   × R1 cancellation: reliable cancel discards a database committed result and reports cancelled 9ms
+   × R1 cancellation: direct withdrawal discards a committed tombstone result too 5ms
+   × R1: a commit with 503 outcome_unknown goes back to held and may be refused as if nothing was written 714ms
+   × R2: stale takeover replays an unkeyed edit and overwrites a newer edit after an in-doubt commit 225ms
+   × R2: a later auth denial declares release_failed although the earlier in-doubt release wrote 7ms
+   × R3: authoritative operation GET reports not-found while the same Main DM operation is held 6ms
+   × R4: decision erases Verse context; the final retry and inbox notice cannot locate the edited message 11ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/zzReviewerHeldOperations.test.mjs > R3 fields: identical held profile retry loses heldFields and notApplied
+AssertionError: expected { ok: true, …(18) } to match object { code: 'content_held', …(3) }
+ FAIL  tests/zzReviewerHeldOperations.test.mjs > R3 native recovery: operation lookup loses a decision when the initial heldId response was lost
+AssertionError: expected [ { …(16) } ] to deeply equal []
+ FAIL  tests/zzReviewerHeldOperations.test.mjs > R3 fields: clearing a clean profile field will apply but is omitted from heldFields
+AssertionError: expected [ 'displayName', 'bio', 'links' ] to deeply equal [ 'displayName' ]
+ FAIL  tests/zzReviewerHeldOperations.test.mjs > R1 cancellation: reliable cancel discards a database committed result and reports cancelled
+AssertionError: expected 'committed' to be 'cancelled' // Object.is equality
+ FAIL  tests/zzReviewerHeldOperations.test.mjs > R1 cancellation: direct withdrawal discards a committed tombstone result too
+AssertionError: expected 'committed' to be 'cancelled' // Object.is equality
+ FAIL  tests/zzReviewerHeldRelease.test.mjs > R1: a commit with 503 outcome_unknown goes back to held and may be refused as if nothing was written
+AssertionError: expected Error: held_text_release_in_doubt { …(4) } to match object { code: 'held_text_release_retry' }
+ FAIL  tests/zzReviewerHeldRelease.test.mjs > R2: stale takeover replays an unkeyed edit and overwrites a newer edit after an in-doubt commit
+ FAIL  tests/zzReviewerHeldRelease.test.mjs > R2: a later auth denial declares release_failed although the earlier in-doubt release wrote
+ FAIL  tests/zzReviewerHeldRelease.test.mjs > R3: authoritative operation GET reports not-found while the same Main DM operation is held
+AssertionError: expected 202 to be 404 // Object.is equality
+ FAIL  tests/zzReviewerHeldRelease.test.mjs > R4: decision erases Verse context; the final retry and inbox notice cannot locate the edited message
+AssertionError: expected { verseType: 'custom', …(3) } to deeply equal {}
+      Tests  10 failed (10)

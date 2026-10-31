@@ -16,6 +16,8 @@ import LoginLayout from "./auth/LoginLayout.jsx";
 import SignupClosedOverlay from "./auth/SignupClosedOverlay.jsx";
 import { getCachedSignupAvailability, loadSignupAvailability } from "./auth/signupAvailability.js";
 import OAuthProviderIcon from "../main/components/OAuthProviderIcon.jsx";
+import SignupGate from './auth/SignupGate.jsx';
+import { signInRegionRequired } from './auth/signInRegion.js';
 
 /**
  * OAuth debug findings snapshot (2026-03-11):
@@ -69,6 +71,8 @@ function stripOAuthQuery(search) {
   const params = new URLSearchParams(search || "");
   let changed = false;
   for (const key of STRIP_QUERY_KEYS) {
+    // A non-secret UI hint survives reload; authority stays in the session cookie.
+    if (key === 'error' && params.get(key) === 'region_required') continue;
     if (!params.has(key)) continue;
     params.delete(key);
     changed = true;
@@ -136,7 +140,7 @@ function mapOauthNotice(payload, fallbackProvider = "") {
 export default function Login() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { login, verifyTwoFactor } = useAuth();
+  const { user, login, verifyTwoFactor, confirmRegionLogin } = useAuth();
 
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
@@ -152,6 +156,10 @@ export default function Login() {
   const [signupAvailability, setSignupAvailability] = useState(() => getCachedSignupAvailability());
   const [signupGateOpen, setSignupGateOpen] = useState(false);
   const [signupGateChecking, setSignupGateChecking] = useState(false);
+  const [regionStep, setRegionStep] = useState('');
+  const [regionNotice, setRegionNotice] = useState('');
+  const regionFlight = useRef(null);
+  useEffect(() => () => { regionFlight.current?.abort(); regionFlight.current = null; }, []);
   const [errors, setErrors] = useState({
     identifier: "",
     password: "",
@@ -167,6 +175,11 @@ export default function Login() {
     return normalizeNextPath(params.get("next"), "");
   }, [location.search]);
   const nextPath = useMemo(() => resolvePostAuthPath(requestedNextPath), [requestedNextPath]);
+  useEffect(() => {
+    // Auth can temporarily unmount this screen while checking legal consent
+    // after the confirmed session. Resume navigation from that auth state.
+    if (regionStep === 'region_required' && user?.id) navigate(nextPath || '/app', { replace: true });
+  }, [regionStep, user?.id, nextPath, navigate]);
   const oauthDiagnostics = useMemo(() => ({
     backendOrigin: getBackendBaseUrl() || "(missing backend origin)",
     frontendOrigin: typeof window !== "undefined" ? String(window.location?.origin || "(unknown)") : "(unknown)",
@@ -252,6 +265,7 @@ export default function Login() {
 
     const mapped = mapOauthNotice(parsed, pending?.provider || "");
     if (mapped) setOauthNotice(mapped);
+    if (mapped?.action === 'confirm_region') { setRegionStep('region_required'); setOauthNotice(null); }
     if (parsed.error === "oauth_two_factor_required") setTwoFactorPending(true);
 
     const stripped = stripOAuthQuery(location.search);
@@ -323,6 +337,10 @@ export default function Login() {
     setSignupGateChecking(true);
     try {
       const availability = await resolveSignupAvailability();
+      if (availability.available === false && availability.code === 'country_not_available') {
+        navigate(withNextQuery('/register?error=country_not_available', nextPath));
+        return;
+      }
       if (availability.mode === "waitlist_only") {
         setSignupGateOpen(true);
         return;
@@ -382,6 +400,44 @@ export default function Login() {
   const [twoFactorPending, setTwoFactorPending] = useState(false);
   const [twoFactorCode, setTwoFactorCode] = useState("");
 
+  const beginRegionSignIn = () => {
+    setPassword(''); setTwoFactorCode(''); setTwoFactorPending(false); setOauthNotice(null);
+    setRegionNotice(''); setRegionStep('region_required');
+    navigate(withNextQuery('/login?error=region_required', nextPath), { replace: true });
+  };
+  const returnToSignIn = (event, notice = '') => {
+    event?.preventDefault();
+    regionFlight.current?.abort(); regionFlight.current = null;
+    setRegionStep(''); setRegionNotice(''); setSubmitting(false); setPassword(''); setTwoFactorCode('');
+    setTwoFactorPending(false); setOauthNotice(null); setOauthLink(null);
+    setErrors({ identifier: '', password: '', form: notice });
+    navigate(withNextQuery('/login', nextPath), { replace: true });
+  };
+  const handleRegionSubmit = async region => {
+    if (regionFlight.current || submitting) return;
+    const controller = new AbortController(); regionFlight.current = controller;
+    setSubmitting(true); setRegionNotice('');
+    try {
+      await confirmRegionLogin(region, { signal: controller.signal });
+      if (regionFlight.current !== controller || controller.signal.aborted) return;
+      navigate(nextPath || '/app', { replace: true });
+    } catch (error) {
+      if (regionFlight.current !== controller || controller.signal.aborted) return;
+      const status = error?.response?.status, code = error?.response?.data?.code;
+      if (status === 401 && code === 'region_confirmation_expired') {
+        returnToSignIn(null, 'Sign in again to continue.');
+      } else if (status === 403 && code === 'region_requires_adult') {
+        setRegionStep('region_requires_adult');
+      } else {
+        const message = status === 400 && code === 'invalid_region' ? 'Choose your state to continue.'
+          : 'We couldn’t finish signing you in. Your selection is kept. Try again.';
+        setRegionNotice(message); toast.error(message);
+      }
+    } finally {
+      if (regionFlight.current === controller) { regionFlight.current = null; setSubmitting(false); }
+    }
+  };
+
   const handleTwoFactorSubmit = async (event) => {
     event.preventDefault();
     if (submitting) return;
@@ -397,6 +453,7 @@ export default function Login() {
       if (result?.linkedProvider) toast.success(`${providerLabel(result.linkedProvider)} connected. Your password still works.`);
       navigate(nextPath || "/app", { replace: true });
     } catch (error) {
+      if (signInRegionRequired(error)) { beginRegionSignIn(); return; }
       const code = String(error?.response?.data?.code || "");
       // An expired or missing challenge means the password step must be redone —
       // dropping back is clearer than leaving them on a code box that cannot work.
@@ -434,6 +491,7 @@ export default function Login() {
       if (result?.linkedProvider) toast.success(`${providerLabel(result.linkedProvider)} connected. Your password still works.`);
       navigate(nextPath || "/app", { replace: true });
     } catch (error) {
+      if (signInRegionRequired(error)) { beginRegionSignIn(); return; }
       const status = Number(error?.response?.status || 0);
       const code = String(error?.response?.data?.code || "");
       const message = serviceFailureText(error, String(error?.response?.data?.message || "Unable to log in right now."));
@@ -473,6 +531,9 @@ export default function Login() {
       setSubmitting(false);
     }
   };
+
+  if (regionStep) return <SignupGate code={regionStep} nextPath={nextPath} busy={submitting}
+    notice={regionNotice} onRegionSubmit={handleRegionSubmit} onReturn={returnToSignIn} />;
 
   return (
     <LoginLayout>

@@ -1,0 +1,32 @@
+{
+  "startedAt": "2026-10-30T01:30:00.553Z",
+  "readOnly": "on",
+  "result": {
+    "table": {
+      "label": "held_texts exists (to_regclass)",
+      "ok": true,
+      "rows": [
+        {
+          "present": false
+        }
+      ],
+      "rowCount": 1
+    },
+    "inbox": {
+      "label": "inbox_events event_type constraint admits moderation_notice",
+      "ok": true,
+      "rows": [
+        {
+          "admits": true
+        }
+      ],
+      "rowCount": 1
+    },
+    "target": {
+      "label": "inbox_events target_type constraints (names only)",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    }
+  }
+}

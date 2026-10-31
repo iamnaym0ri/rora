@@ -1,4 +1,7 @@
-import { unusableFileError, UNUSABLE_FILE_MESSAGE } from './mediaRefusal.js';
+import { heldTextDisposition } from './heldText.js';
+import { unusableFileError, unusableFileMessage, isUnusableFileMessage } from './mediaRefusal.js';
+import { textScreeningOutcome } from './textScreeningOutcome.js';
+import { definiteMediaRemoval, MEDIA_REMOVED_MESSAGE } from '../main/messages/lib/admissionState.js';
 /**
  * What the DM send queue does after one failed attempt (MessagesSection; owner,
  * 8B: a message shows at once, greyed, and turns normal when the server has it).
@@ -71,7 +74,7 @@ function retryAfterMs(error, fallback) {
 // C-8.1b distinguishes the complete multipart body from an individual file.
 // Keep legacy per-file copy and unrelated errors on their existing paths.
 export function uploadRequestFailureReason(error) {
-  if (unusableFileError(error)) return UNUSABLE_FILE_MESSAGE;
+  if (unusableFileError(error)) return unusableFileMessage(error.response.data.code);
   const { status, data } = error?.response || {};
   if (status === 400 && data?.code === "file_too_large" && data?.reason === "request_body_too_large") {
     return "This message is too large to send.";
@@ -87,7 +90,15 @@ export function sendFailureDecision(error, attempt, { operationState } = {}) {
   const status = Number(error?.response?.status || 0);
   const code = String(error?.code || error?.response?.data?.code || "").trim();
   const serverCode = String(error?.response?.data?.code || "").trim().toLowerCase();
-  if (error?.response?.data?.committed === true) return { action: "committed" };
+  const disposition = heldTextDisposition(error?.response?.data);
+  if (disposition === 'sent') return { action: "committed" };
+  if (disposition === 'unsent' || code === 'operation_decided') return { action: 'stop', outcome: 'refused',
+    reason: "This message can't be sent. Your saved text is kept.", retry: false };
+  if (serverCode === 'held_text_outcome_unknown' || code === 'held_text_outcome_unknown' || error?.response?.data?.reason === 'operation_committed') {
+    return { action: 'stop', outcome: 'unknown', reason: 'Delivery could not be confirmed. Check the conversation before sending again.', retry: false };
+  }
+  const screening = textScreeningOutcome(error);
+  if (screening) return { action: 'stop', outcome: operationState === 'unknown' ? 'unknown' : 'refused', reason: screening.message };
   if (serverCode === "operation_cancelled") return { action: "stop", outcome: "cancelled", reason: REASONS.operation_cancelled };
   // Media sending is paused (rollback mode refuse_new): nothing was taken, text still works.
   if (serverCode === "media_uploads_paused") {
@@ -99,6 +110,8 @@ export function sendFailureDecision(error, attempt, { operationState } = {}) {
       : { action: "stop", outcome: "unknown", reason: uploadRequestFailureReason(error) };
   }
   if (code === "account_changed") return { action: "abandon" };
+  if (definiteMediaRemoval(error)) return { action: 'stop', outcome: 'refused',
+    reason: MEDIA_REMOVED_MESSAGE, retry: false, mediaRemoved: true };
   if (code === "operation_pending") return { action: "slot-taken" };
   if (code === "attachment_reselect") return { action: "stop", outcome: "unknown", reason: "Attach the same files again to send this." };
   if (code === "attachment_release_pending") return { action: "stop", outcome: "unknown", reason: error.message };
@@ -122,7 +135,7 @@ export function sendFailureDecision(error, attempt, { operationState } = {}) {
     const unknown = operationState === "unknown" || (operationState == null && attempt > 0 && !definite);
     return { action: "stop", outcome: unknown ? "unknown" : "refused", reason: uploadRequestFailureReason(error) };
   }
-  if (unusableFileError(error)) return { action: 'stop', outcome: 'refused', reason: UNUSABLE_FILE_MESSAGE, retry: false };
+  if (unusableFileError(error)) return { action: 'stop', outcome: 'refused', reason: unusableFileMessage(serverCode), retry: false };
   if (REFUSED_STATUSES.has(status)) {
     return {
       action: "stop",
@@ -145,7 +158,7 @@ export function stoppedSendLabel(outcome, reason, { retry = true } = {}) {
   if (outcome === "cancelled") return reason || "Removed before it was sent.";
   const words = [];
   if (reason) words.push(String(reason).trim().replace(/([^.!?…])$/u, "$1."));
-  if (retry && reason !== UNUSABLE_FILE_MESSAGE) words.push(outcome === "unknown" ? "Tap to retry" : "Tap to try again");
+  if (retry && !isUnusableFileMessage(reason)) words.push(outcome === "unknown" ? "Tap to retry" : "Tap to try again");
   const head = outcome === "unknown" ? "Not confirmed" : "Not sent";
   return words.length ? `${head} · ${words.join(" ")}` : head;
 }

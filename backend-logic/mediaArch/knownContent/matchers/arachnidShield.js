@@ -100,6 +100,10 @@ export function interpretScannedMedia(body) {
   return { status: MATCH_STATUS.MATCH, matchRef: matchRefFrom(body, { test: classification === TEST_CLASSIFICATION }) };
 }
 
+function trimmed(value) {
+  return typeof value === "string" ? value.trim() : value;
+}
+
 /**
  * Build the Shield matcher from the environment. `enabled` is true only when
  * both credentials are present and the base URL is a valid https origin.
@@ -107,8 +111,10 @@ export function interpretScannedMedia(body) {
  * runtime's fetch.
  */
 export function createArachnidShieldMatcher({ env = process.env, fetchImpl = globalThis.fetch, sleepImpl = sleep } = {}) {
-  const username = env[KNOWN_CONTENT_ENV.SHIELD_USERNAME];
-  const password = env[KNOWN_CONTENT_ENV.SHIELD_PASSWORD];
+  // Trimmed (#1235): a value pasted into the dashboard with a trailing space
+  // or newline made every scan answer http_401. Never logged.
+  const username = trimmed(env[KNOWN_CONTENT_ENV.SHIELD_USERNAME]);
+  const password = trimmed(env[KNOWN_CONTENT_ENV.SHIELD_PASSWORD]);
   const base = shieldBaseUrl(env[KNOWN_CONTENT_ENV.SHIELD_URL]);
   const timeoutMs = boundedTimeoutMs(env[KNOWN_CONTENT_ENV.SHIELD_TIMEOUT_MS], 15_000, { minMs: 2_000, maxMs: 60_000 });
   const enabled = configured(username) && configured(password) && Boolean(base) && typeof fetchImpl === "function";

@@ -1,4 +1,6 @@
 import PageHeading from "../components/PageHeading.jsx";
+import QuarantineControls, { reviewPath } from "../components/QuarantineControls.jsx";
+import { revealApplies, revealScopeKey } from "../lib/revealScope.js";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import JsonBlock from "../components/JsonBlock.jsx";
@@ -103,6 +105,7 @@ export default function ContentDetailScreen() {
     setError("");
     setNotice("");
     setActiveMediaIndex(-1);
+    setRevealedFor(null);
 
     const subjectPath = `/queue/item/${encodeURIComponent(subjectType)}/${encodeURIComponent(subjectId)}`;
     const [subjectResult, heldResult] = await Promise.allSettled([
@@ -142,6 +145,10 @@ export default function ContentDetailScreen() {
     : Array.isArray(rawContent?.media_payload?.visualMedia) ? rawContent.media_payload.visualMedia : [];
   const mediaReview = payload?.mediaReview || null;
   const reviewItems = mediaReview?.available && Array.isArray(mediaReview.items) ? mediaReview.items : [];
+  // Owner B1: the server serves quarantined nudity blurred; root may reveal (audited).
+  const [revealedFor, setRevealedFor] = useState(null);
+  const revealKey = revealScopeKey({ subjectType, subjectId, admissionId, revision: held?.item?.revision });
+  const nudityRevealed = revealApplies(revealedFor, revealKey);
   const classification = payload?.classification || null;
   const backTarget = location.state?.from || null;
   const backLabel = String(location.state?.fromLabel || "").trim() || "Back";
@@ -157,7 +164,7 @@ export default function ContentDetailScreen() {
       ? reviewItems.map((item) => ({
         entry: item,
         index: item.index,
-        mediaUrl: buildPortalUrl(item.path).toString(),
+        mediaUrl: buildPortalUrl(reviewPath(item.path, nudityRevealed)).toString(),
         kind: item.kind,
         review: true,
       }))
@@ -173,7 +180,7 @@ export default function ContentDetailScreen() {
           };
         })
         .filter(Boolean)),
-    [mediaEntries, reviewItems],
+    [nudityRevealed, mediaEntries, reviewItems],
   );
   const imageEntries = useMemo(
     () => resolvedMediaEntries.filter((entry) => entry.kind === "image"),
@@ -399,6 +406,8 @@ export default function ContentDetailScreen() {
                 {mediaReview.withheld ? ` ${mediaReview.withheld} object(s) withheld: erased, being removed or not Rora-owned.` : ""}
               </p>
             ) : null}
+            <QuarantineControls mediaReview={mediaReview} subjectType={subjectType} subjectId={subjectId}
+              revealed={nudityRevealed} onReveal={() => setRevealedFor(revealKey)} can={can} onEscalated={loadItem} />
             {!reviewItems.length && mediaReview && !mediaReview.available && modState.visibility_state !== "visible" && MEDIA_REVIEW_REASONS[mediaReview.reason] ? (
               <p className="muted">{MEDIA_REVIEW_REASONS[mediaReview.reason]}</p>
             ) : null}

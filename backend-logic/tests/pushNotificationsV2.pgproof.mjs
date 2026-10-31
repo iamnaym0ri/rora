@@ -181,6 +181,7 @@ function dispatchDeps() {
     providerStatus: status,
     installationModel: { ...m.installations, readToken: async () => "proof-device-token" },
     authority: {
+      ageStatus: async () => ({ minorMode: false }),
       checkCurrentEvent: async () => ({ ok: true }),
       getSettingsRow: async () => ({ settings: { notifications: { push: { enabled: true } } } }),
     },
@@ -557,4 +558,109 @@ test("token rotation keeps the credential; logout and account deletion revoke it
   const afterDeletion = await details(fresh, await latestDmEvent(DM));
   assert.deepEqual([afterDeletion.statusCode, afterDeletion.body.code], [401, "credential_revoked"]);
   assert.equal((await q("select count(*)::int n from push_deliveries where user_id = $1", [RECIPIENT])).rows[0].n, 0, "queued work went with it");
+});
+
+// ─── PS-AGE-API-903, the iMac's review of 65d3093d (D) ──────────────────────
+// Registration to dispatch over real rows (PostgREST, the real models): a
+// registration whose zone write fails can never leave the older zone trusted.
+// The zone write failure is a fixture trigger at the database boundary.
+test("903 review D: a failed or superseded zone write reads as unknown at dispatch; the next registration's zone restores it", async () => {
+  psql(SQL("PLATFORM_SWEEP_2026-10-29_07_age_signals_time_zone.sql"));
+  await q("notify pgrst, 'reload schema'");
+  await waitFor(async () => {
+    await q("notify pgrst, 'reload schema'");
+    const read = await m.db.from("push_installations").select("time_zone, time_zone_reported_at").limit(1);
+    const write = await m.db.from("push_installations").update({ time_zone: null, time_zone_reported_at: null }).eq("installation_id", "00000000-0000-4000-8000-000000000000");
+    return !read.error && !write.error;
+  }, "PostgREST schema reload (07)");
+  m.installations.resetSessionRefState(); // the model's optional-column caches (time_zone read as absent before 07)
+  const user = SECOND_SENDER, token = "e".repeat(152);
+  // Each real registration's result carries its generation (the last_seen_at its write set).
+  const register = async (installationId) => {
+    const result = await m.registration.attachInstallation({ userId: user, platform: "android", token, ...(installationId ? { installationId } : {}) }, registrationDeps());
+    assert.ok(result.status < 300, `registration ${result.status}`);
+    assert.ok(result.registrationGeneration, "the result carries its generation");
+    assert.equal("registrationGeneration" in result.body, false, "never in the response body");
+    return result;
+  };
+  const zone = (installationId, generation, timeZone) => m.installations.recordInstallationTimeZone({ installationId, userId: user, timeZone, generation });
+  const first = await register();
+  const installationId = first.body.registration.installationId;
+  assert.deepEqual(await zone(installationId, first.registrationGeneration, "Asia/Tokyo"), { zone: "Asia/Tokyo", recorded: true });
+  let row = await m.installations.findByInstallationId(installationId);
+  assert.equal(m.installations.currentInstallationTimeZone(row), "Asia/Tokyo");
+
+  await q(`create function fixture_fail_zone() returns trigger language plpgsql as $f$
+    begin if new.time_zone = 'America/Los_Angeles' then raise exception 'fixture zone write failure'; end if; return new; end $f$;
+    create trigger fixture_fail_zone before update on push_installations for each row execute function fixture_fail_zone();`);
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  const again = await register(installationId);
+  await assert.rejects(zone(installationId, again.registrationGeneration, "America/Los_Angeles"));
+  row = await m.installations.findByInstallationId(installationId);
+  assert.equal(row.time_zone, "Asia/Tokyo", "the older value is still in the row ...");
+  assert.equal(m.installations.currentInstallationTimeZone(row), null, "... but the refresh after it means it is not current");
+
+  // 12:00Z on a Wednesday: 05:00 in Los Angeles (quiet), 21:00 in Tokyo (awake).
+  const minor = (ageStatus = { minorMode: true }) => ({ ...dispatchDeps(), now: () => Date.parse("2026-09-23T12:00:00Z"),
+    authority: { ...dispatchDeps().authority, ageStatus: async () => ageStatus } });
+  const delivery = { id: 1, event_id: 1, user_id: user, installation_id: installationId, attachment_revision: row.attachment_revision, category: "verseMembership", attempts: 1 };
+  const event = { id: 1, user_id: user, event_type: "verse_member_joined", status: "unread", created_at: "2026-09-23T11:00:00Z" };
+  assert.deepEqual(await m.dispatch.evaluateEligibility({ delivery, installation: row, event }, minor()), { suppress: true, reason: "minor_quiet_hours" });
+  assert.deepEqual(await m.dispatch.evaluateEligibility({ delivery, installation: row, event }, minor({ minorMode: false })), { ok: true }, "an adult is unaffected");
+
+  // The iMac's review of 7d5d944b (D): registration A's delayed zone write
+  // arrives AFTER the newer B refreshed the row (and B's own write failed).
+  const delayedA = await zone(installationId, first.registrationGeneration, "Asia/Tokyo");
+  assert.deepEqual(delayedA, { zone: "Asia/Tokyo", recorded: false }, "the older registration's write matches nothing");
+  row = await m.installations.findByInstallationId(installationId);
+  assert.equal(m.installations.currentInstallationTimeZone(row), null, "and does not revalidate the zone");
+  assert.deepEqual(await m.dispatch.evaluateEligibility({ delivery, installation: row, event }, minor()), { suppress: true, reason: "minor_quiet_hours" });
+
+  // Recovery: the next registration records a zone again, for itself.
+  await q(`drop trigger fixture_fail_zone on push_installations; drop function fixture_fail_zone();`);
+  const third = await register(installationId);
+  assert.deepEqual(await zone(installationId, third.registrationGeneration, "Asia/Tokyo"), { zone: "Asia/Tokyo", recorded: true });
+  row = await m.installations.findByInstallationId(installationId);
+  assert.equal(m.installations.currentInstallationTimeZone(row), "Asia/Tokyo");
+  assert.deepEqual(await m.dispatch.evaluateEligibility({ delivery, installation: row, event }, minor()), { ok: true });
+  assert.deepEqual(await zone(installationId, third.registrationGeneration, "America/Los_Angeles"), { zone: "America/Los_Angeles", recorded: true });
+  row = await m.installations.findByInstallationId(installationId);
+  assert.deepEqual(await m.dispatch.evaluateEligibility({ delivery, installation: row, event }, minor()), { suppress: true, reason: "minor_quiet_hours" });
+
+  // The iMac's review of 35a36bb9 (D), through real PostgREST: two REAL
+  // registrations of the same binding overlap. The older one is paused after
+  // it allocated its generation and before its update lands; the newer one
+  // completes and records Los Angeles. The older update is fenced out by the
+  // database write itself (last_seen_at < its generation), answers 200 as
+  // superseded WITHOUT a generation, and Los Angeles stands.
+  const realFrom = m.db.from.bind(m.db);
+  let fired = false, newer;
+  m.db.from = (name) => {
+    const qb = realFrom(name);
+    if (name !== "push_installations" || fired) return qb;
+    const update = qb.update.bind(qb);
+    qb.update = (patch) => {
+      const u = update(patch); const finish = u.maybeSingle.bind(u);
+      u.maybeSingle = async () => {
+        if (!fired && patch.last_seen_at) {
+          fired = true; m.db.from = realFrom;
+          newer = await register(installationId);
+          assert.deepEqual(await zone(installationId, newer.registrationGeneration, "America/Los_Angeles"), { zone: "America/Los_Angeles", recorded: true });
+        }
+        return finish();
+      };
+      return u;
+    };
+    return qb;
+  };
+  const older = await m.registration.attachInstallation({ userId: user, platform: "android", token, installationId }, registrationDeps());
+  m.db.from = realFrom;
+  assert.equal(fired, true, "the overlap really happened");
+  assert.equal(older.status, 200);
+  assert.equal(older.registrationGeneration, undefined, "superseded: no generation, so no zone is recorded");
+  row = await m.installations.findByInstallationId(installationId);
+  assert.equal(m.installations.stampMicros(row.last_seen_at), m.installations.stampMicros(newer.registrationGeneration), "the generation never moved back");
+  assert.equal(m.installations.currentInstallationTimeZone(row), "America/Los_Angeles");
+  assert.deepEqual(await m.dispatch.evaluateEligibility({ delivery, installation: row, event }, minor()), { suppress: true, reason: "minor_quiet_hours" });
+  await m.installations.purgeForUser(user);
 });

@@ -1,0 +1,17 @@
+✔ a full load and a conversation coming back from memory both give back its sends' rows (2.4095ms)
+✖ a stop reads the journal before releasing it, and keeps a Not sent message past the screen (2.2174ms)
+✖ a Not sent message is never posted by itself: there is no slot to free, and the recovery leaves it alone (0.5691ms)
+✔ a run whose operation another run settled says nothing of its own (0.2249ms)
+✖ a tap retries and forgets the kept copy; a row without its files has no tap (1.1922ms)
+✔ a stopped message is deleted by one action: nothing is sent, and one the journal holds is cancelled on the server first (0.7414ms)
+✖ a submission being saved is this screen's own: marked before its journal row, unmarked once queued or refused (0.5093ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 3
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 217.1154
+
+Four source-text assertions reproduced at baseline e1a114d9 and current source; behavioral results above. Full local stdout: C:/rw/main-b4/output/sweep-v5-persistence-baseline-full.txt

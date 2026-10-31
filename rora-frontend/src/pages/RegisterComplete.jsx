@@ -1,4 +1,5 @@
 import { screenBirthday, birthdayScreenMessage } from "./auth/screenBirthday.js";
+import { signupAgeSignal, retainSignupAgeSignal } from '../platform/storeAgeSignals.js';
 import { shownLegalSubmission } from "./legal/currentLegal.js";
 import { createIdempotencyKey } from "../main/utils/createIdempotencyKey.js";
 import InfoLink from "./legal/InfoLink.jsx";
@@ -14,6 +15,10 @@ import SignupLayout from "./auth/SignupLayout.jsx";
 import SignupProgress from "./auth/SignupProgress.jsx";
 import BirthdayFields from "./auth/BirthdayFields.jsx";
 import { birthDateError } from "./auth/birthdayPolicy.js";
+import SignupGate from './auth/SignupGate.jsx';
+import { signupCountryUnavailable, signupGateFailure } from './auth/signupGates.js';
+import { loadSignupAvailability } from './auth/signupAvailability.js';
+import { nativeSessionBoundary } from '../platform/sessionBoundary.js';
 
 const LEGAL_REQUIRED_MESSAGE = "Agree to the Terms of Service and acknowledge the Privacy Policy to create an account.";
 const REGISTER_COMPLETE_DRAFT_STORAGE_KEY = "rora:signup:register-complete:draft:v1";
@@ -54,6 +59,20 @@ export default function RegisterComplete() {
   const navigate = useNavigate();
   const location = useLocation();
   const { setAuthedUser } = useAuth();
+  const [signupGate, setSignupGate] = useState(() => {
+    const code = new URLSearchParams(location.search).get('error');
+    return ['country_not_available', 'region_requires_adult'].includes(code) ? code : null;
+  });
+  const [regionPayload, setRegionPayload] = useState(null);
+  const completionBusy = useRef(false);
+  const live = useRef(true);
+  useEffect(() => {
+    live.current = true;
+    void loadSignupAvailability().then(payload => {
+      if (live.current && signupCountryUnavailable(payload)) setSignupGate('country_not_available');
+    });
+    return () => { live.current = false; };
+  }, []);
 
   const [initialDraft] = useState(readRegisterCompleteDraft);
   const [signupParams] = useState(() => {
@@ -83,7 +102,7 @@ export default function RegisterComplete() {
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     let changed = false;
-    for (const key of ["token", "via"]) {
+    for (const key of ["token", "via", "error"]) {
       if (!params.has(key)) continue;
       params.delete(key);
       changed = true;
@@ -144,10 +163,12 @@ export default function RegisterComplete() {
 
   const handleAccountContinue = async (event) => {
     event.preventDefault();
-    if (submitting || setupExpired || eligibilityBlocked) return;
+    if (submitting || setupExpired || eligibilityBlocked || signupGate) return;
     setSubmitting(true);
     try { await screenBirthday(birthDate); setBirthdayError(""); setStep(3); }
     catch (error) {
+      const gate = signupGateFailure(error);
+      if (gate && gate !== 'region_required') { setSignupGate(gate); return; }
       setBirthdayError(birthdayScreenMessage(error));
       if (error?.response?.data?.code === "eligibility_review_required") setEligibilityBlocked(true);
     } finally { setSubmitting(false); }
@@ -155,7 +176,7 @@ export default function RegisterComplete() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (submitting || !hasToken || setupExpired) return;
+    if (submitting || completionBusy.current || !hasToken || setupExpired || signupGate) return;
 
     const usernameCheck = validateUsername(String(username || ""));
     if (!usernameCheck.ok) {
@@ -172,34 +193,59 @@ export default function RegisterComplete() {
     }
     if (!legalAccepted) return;
 
+    await completeProfile();
+  };
+
+  // Retain the exact signup/consent request across the server's state fallback.
+  const completeProfile = async (continuation = null, generation = nativeSessionBoundary.capture()) => {
+    if (completionBusy.current || signupGate || !live.current) return;
+    if (!nativeSessionBoundary.current(generation)) {
+      setRegionPayload(previous => previous && ({ ...previous, stopped: true, notice: 'This signup session changed. Go to sign in to continue.' }));
+      return;
+    }
+    completionBusy.current = true;
+    let payload = continuation;
     setSubmitting(true);
     setErrors({ username: "", backerKey: "", form: "" });
 
     try {
       legalSubmissionKey.current ??= createIdempotencyKey();
-      const response = await axios.post(
-        "/rora/main/auth/oauth/complete-profile",
-        {
+      if (!payload) {
+        const storeAge = await signupAgeSignal();
+        payload = {
           signupToken: token,
           username: String(username || "").trim(),
           name: String(displayName || "").trim() || undefined,
           birthDate,
+          ...storeAge,
           backerKey: String(backerKey || "").trim() || undefined,
           acceptedTerms: legalAccepted,
           acceptedPrivacy: legalAccepted,
-            shownLegal: shownLegalSubmission(legalSubmissionKey.current),
+          shownLegal: shownLegalSubmission(legalSubmissionKey.current),
           next: nextPath || null,
-        },
-        { withCredentials: true }
-      );
+        };
+      }
+      if (!live.current || !nativeSessionBoundary.current(generation)) return;
+      const response = await axios.post('/rora/main/auth/oauth/complete-profile', payload, { withCredentials: true });
+      if (!live.current || !nativeSessionBoundary.current(generation)) return;
 
       const nextUser = response?.data?.user;
       if (!nextUser?.id) throw new Error("Signup did not return a session.");
-      setAuthedUser(nextUser, "oauth");
+      setAuthedUser({ ...nextUser, ageSignalPending: response.data.ageSignalPending === true }, "oauth");
+      retainSignupAgeSignal(response, payload.ageSignal);
       clearRegisterCompleteDraft();
       const returnedNext = normalizeNextPath(response?.data?.next, nextPath || "/app");
       navigate(returnedNext || "/app", { replace: true });
     } catch (error) {
+      if (!live.current || !nativeSessionBoundary.current(generation)) return;
+      const gate = signupGateFailure(error);
+      if (gate === 'region_required') { setRegionPayload({ body: payload, generation }); return; }
+      if (continuation && (!error.response || error.response.status >= 500)) {
+        setRegionPayload(previous => ({ ...previous, stopped: true, notice: "We couldn't confirm account setup. Go to sign in to check your account." }));
+        return;
+      }
+      setRegionPayload(null);
+      if (gate) { setSignupGate(gate); return; }
       const code = String(error?.response?.data?.code || "").trim();
       const message = String(error?.response?.data?.message || "Unable to finish account setup.");
       const birthdayIssue = error?.response?.data?.details?.find(detail => detail.path === "birthDate");
@@ -231,9 +277,14 @@ export default function RegisterComplete() {
       setErrors({ username: "", backerKey: "", form: message });
       toast.error(message);
     } finally {
+      completionBusy.current = false;
       setSubmitting(false);
     }
   };
+
+  if (signupGate || regionPayload) return <SignupGate code={signupGate || 'region_required'} nextPath={nextPath} busy={submitting}
+    stopped={regionPayload?.stopped} notice={regionPayload?.notice}
+    onRegionSubmit={region => completeProfile({ ...regionPayload.body, region }, regionPayload.generation)} />;
 
   if (!hasToken) {
     return (

@@ -1,6 +1,31 @@
 {
   "headers": [
     {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; media-src 'self' https: blob:; connect-src 'self' blob: https://api.rorasocial.com https://*.livekit.cloud wss://*.livekit.cloud; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://api.rorasocial.com; frame-ancestors 'none'"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "geolocation=(), payment=(), usb=()"
+        }
+      ]
+    },
+    {
       "source": "/.well-known/apple-app-site-association",
       "headers": [
         {
@@ -41,6 +66,60 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/legal/:page(history|upcoming)",
+      "has": [
+        {
+          "type": "query",
+          "key": "document",
+          "value": "(?:terms|privacy):[^:]+:(?<document>[a-f0-9]{16})"
+        }
+      ],
+      "destination": "/public-legal/legal/:page/:document.html"
+    },
+    {
+      "source": "/legal/history",
+      "has": [
+        {
+          "type": "query",
+          "key": "document",
+          "value": "(?<document>[a-z0-9-]+)"
+        }
+      ],
+      "destination": "/public-legal/legal/history/:document.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/public-legal/terms.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/public-legal/privacy.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/public-legal/contact.html"
+    },
+    {
+      "source": "/child-safety",
+      "destination": "/public-legal/child-safety.html"
+    },
+    {
+      "source": "/delete-account",
+      "destination": "/public-legal/delete-account.html"
+    },
+    {
+      "source": "/community-guidelines",
+      "destination": "/public-legal/community-guidelines.html"
+    },
+    {
+      "source": "/legal/history",
+      "destination": "/public-legal/legal/history.html"
+    },
+    {
+      "source": "/legal/upcoming",
+      "destination": "/public-legal/legal/upcoming.html"
+    },
     {
       "source": "/s/:path*",
       "has": [

@@ -1,0 +1,6 @@
+.main-vc-participant-tile .main-vc-participant-report {
+  min-height: 48px;
+  min-width: 48px;
+  margin: 0 12px 10px;
+  align-self: flex-start;
+}

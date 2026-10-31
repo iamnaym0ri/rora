@@ -1,0 +1,22 @@
+{
+ "startedAt": "2026-10-29T20:56:43.757Z",
+ "readOnly": "on",
+ "result": {
+  "registry": {
+   "rowCount": 0,
+   "rows": []
+  },
+  "personaRows": 1,
+  "resource": {
+   "ok": true,
+   "rowCount": 0,
+   "rows": []
+  },
+  "works": {
+   "n": 0
+  },
+  "stagedByAccount": {
+   "n": 0
+  }
+ }
+}

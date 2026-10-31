@@ -11,6 +11,7 @@ import sys
 import time
 import json
 import hashlib
+import hmac
 import logging
 import uuid
 import traceback
@@ -167,12 +168,15 @@ _device = None  # computed lazily
 
 
 def _check_auth(auth_header: Optional[str]):
+    # PS-SEC-INFRA-045: fail CLOSED. A worker without its bearer token refuses
+    # every protected route instead of serving it to anyone; the token is
+    # compared in constant time and never logged.
     if not AUTH_TOKEN:
-        return
+        raise HTTPException(status_code=503, detail="Worker authentication is not configured")
     if not auth_header:
         raise HTTPException(status_code=401, detail="Missing Authorization header")
     token = auth_header[len("Bearer "):].strip() if auth_header.startswith("Bearer ") else auth_header.strip()
-    if token != AUTH_TOKEN:
+    if not hmac.compare_digest(token.encode("utf-8"), AUTH_TOKEN.encode("utf-8")):
         raise HTTPException(status_code=403, detail="Invalid token")
 
 
@@ -314,7 +318,9 @@ def health():
 
 
 @app.get("/debug/imports")
-def debug_imports():
+def debug_imports(authorization: Optional[str] = Header(default=None)):
+    # PS-SEC-INFRA-045: diagnostics only behind the worker's bearer check.
+    _check_auth(authorization)
     out = {}
 
     def check(name: str, hint: str):
@@ -335,7 +341,8 @@ def debug_imports():
 
 
 @app.get("/debug/sys")
-def debug_sys():
+def debug_sys(authorization: Optional[str] = Header(default=None)):
+    _check_auth(authorization)
     import sys as _sys
     return {
         "ok": True,
@@ -1122,7 +1129,8 @@ def _legacy_timings(job, results: List[Dict[str, Any]], objects: List[Dict[str, 
 
 _OUTCOME_COUNTER = {"pass": "passed", "release": "passed", "remove": "removed", "refuse": "removed",
                     "review": "flagged", "manual": "flagged", "hold_review": "flagged",
-                    "skipped": "skipped", "stale": "stale", "pending": "retried", "retry": "retried"}
+                    "skipped": "skipped", "stale": "stale", "pending": "retried", "retry": "retried",
+                    "failed": "failed"}
 
 
 def fail_function_job(row: Dict[str, Any], error: str, retry_seconds: int = 60) -> Dict[str, Any]:
@@ -1142,6 +1150,9 @@ def finalize_function_job(row: Dict[str, Any], result: Dict[str, Any]) -> Dict[s
         failed = fail_function_job(row, result.get("reason") or "provider_failure")
         if failed.get("outcome") == "held_for_review":
             action, retry_after = "review", None
+        elif failed.get("outcome") == "screening_failed":
+            # PLATFORM-SWEEP 20 (CS-6 G2): the job's last attempt ended a message as admission 'failed'.
+            action, retry_after = "failed", None
         elif failed.get("outcome") == "retry_scheduled":
             retry_after = 60.0 * max(1, int(row["attempts"]))
     return {"outcome": _OUTCOME_COUNTER.get(action, "flagged"), "action": action,
@@ -1337,6 +1348,19 @@ def resolve_admission_object(obj: Dict[str, Any], owner: Optional[int], *, use_d
     expected = str(obj.get("sha256") or "").lower() or None
     out = {"objectId": obj.get("objectId"), "sha256": expected, "mime": obj.get("mime"),
            "declaredClass": obj.get("class"), "bytes": obj.get("bytes"), "data": None}
+    if obj.get("partOf") is not None:
+        # PLATFORM-SWEEP 15 (CS-1, PS-SAFE-API-906): a scanned part image of another object in this
+        # admission (a PDF page or image, audio artwork, a video cover), written by the database's
+        # builder. It is named by partBucket/partKey, never objectKey, so it stays a transient scan
+        # input; its bytes are fetched and digest-checked like any object, and never looked up.
+        if obj.get("partUnavailable"):
+            # A registered part that is no longer stored (chunk 2c): never readable, so never a pass.
+            out["resolveError"] = {"kind": "permanent", "code": "scan_part_unavailable"}
+            return out
+        if obj.get("partBucket") and obj.get("partKey"):
+            return _fetch_admitted(out, str(obj["partBucket"]), str(obj["partKey"]))
+        out["resolveError"] = {"kind": "permanent", "code": "object_reference_missing"}
+        return out
     if obj.get("bucket") and obj.get("objectKey"):
         return _fetch_admitted(out, str(obj["bucket"]), str(obj["objectKey"]))
     if not use_database:
@@ -1386,7 +1410,9 @@ def _apply_outcome(value: Any) -> Tuple[str, Optional[str]]:
 
 #: The writer's outcomes (MEDIA_SAFETY_08/07) → the worker's job action.
 _APPLIED_ACTIONS = {"released": "pass", "held_for_review": "review", "held": "review", "refused": "remove",
-                    "retry_scheduled": "pending", "already_released": "skipped"}
+                    "retry_scheduled": "pending", "already_released": "skipped",
+                    # PLATFORM-SWEEP 20 (CS-6 G2): a message whose retries ran out ends as admission 'failed'.
+                    "screening_failed": "failed"}
 #: `stale` reasons where the writer already moved the job, or it is no longer ours.
 _STALE_SETTLED = ("claim_lost", "revision_mismatch")
 
@@ -1434,10 +1460,17 @@ def screen_admission(job, admission: Dict[str, Any], *, function_mode: bool = Fa
         policy = {**policy, "required": sorted(set(policy["required"]) | set(extra))}
     assessed, fetch_ms = [], 0
     for obj in objects:
-        resolved = resolve_admission_object(obj if isinstance(obj, dict) else {}, owner, use_database=not function_mode)
+        item = obj if isinstance(obj, dict) else {}
+        if media_assessment.covered_by_parts(item, objects):
+            # A PDF or audio file whose every scanned part is in this admission: the parts decide it.
+            assessed.append(media_assessment.covered_object(item))
+            continue
+        resolved = resolve_admission_object(item, owner, use_database=not function_mode)
         fetch_ms += resolved.pop("fetchMs", 0) or 0
-        assessed.append(media_assessment.assess_object(resolved, policy=policy, owner=owner, store=store,
-                                                       attempt=attempts))
+        record = media_assessment.assess_object(resolved, policy=policy, owner=owner, store=store, attempt=attempts)
+        if item.get("partOf") is not None:
+            record["partOf"] = str(item["partOf"])
+        assessed.append(record)
     if assessed:
         decision = media_assessment.decide_subject(assessed, attempt=attempts, max_attempts=max_attempts)
     else:
@@ -2584,7 +2617,59 @@ def resolve_screening_target(url, owner_id):
     # The provider transport converts this internal reference to an authenticated
     # Storage GET. Nothing is made public or sent to the browser.
     target = SUPABASE_URL.rstrip("/") + "/storage/v1/object/public/" + quote(bucket, safe="") + "/" + quote(key, safe="/")
-    return {"url": target, "kind": mime.split("/")[0], "sha256": digest, "mime": mime}
+    return {"url": target, "kind": mime.split("/")[0], "sha256": digest, "mime": mime, "bucket": bucket, "key": key}
+
+
+#: PLATFORM-SWEEP 15 (CS-1 chunk 2c, PS-SAFE-API-906): a post video's registered cover pictures, under the same
+#: rule as the admission builder's expansion: every registered part still a stored private image/jpeg stage of
+#: the owner, created for exactly these video bytes. One row per registered part (null stage columns when that
+#: part's stage no longer qualifies), or no row at all when the video has no registered set.
+VIDEO_PARTS_SQL = """
+SELECT s.part_count, st.bucket, st.object_key, st.sha256, p.kind, p.ordinal
+  FROM public.media_scan_part_sets s
+  LEFT JOIN public.media_scan_parts p
+         ON p.parent_bucket = s.parent_bucket AND p.parent_object_key = s.parent_object_key AND p.parent_sha256 = s.parent_sha256
+  LEFT JOIN public.media_upload_stages st
+         ON st.id = p.part_stage_id AND st.status = 'stored' AND st.owner_user_id = s.owner_user_id
+        AND st.sha256 = p.part_sha256 AND st.mime_type = 'image/jpeg'
+        AND st.intended_use = 'scan_part:' || s.parent_sha256 AND st.expires_at > clock_timestamp()
+ WHERE s.parent_bucket = %s AND s.parent_object_key = %s AND s.parent_sha256 = %s
+   AND s.owner_user_id = %s AND s.parent_class = 'video'
+ ORDER BY p.ordinal
+"""
+
+#: A whole post never screens more than this many images and videos (attachments plus their covers);
+#: beyond it the post is held for a person, never truncated.
+POST_MAX_SCREENS = 64
+
+
+def video_part_targets(rows, parent_sha256: str) -> Optional[List[Dict[str, Any]]]:
+    """VIDEO_PARTS_SQL rows -> [] (no registered covers), None (a registered set missing any part: hold
+    for a person), or the cover targets, each screened as an image."""
+    if not rows:
+        return []
+    count = int(rows[0][0] or 0)
+    parts = [row for row in rows if row[1] and row[2] and row[3]]
+    if count < 1 or len(parts) != count:
+        return None
+    base = SUPABASE_URL.rstrip("/") + "/storage/v1/object/public/"
+    return [{"url": base + quote(bucket, safe="") + "/" + quote(key, safe="/"), "kind": "image", "sha256": digest,
+             "mime": "image/jpeg", "bucket": bucket, "key": key, "partOf": parent_sha256, "partKind": kind}
+            for (_count, bucket, key, digest, kind, _ordinal) in parts]
+
+
+def registered_video_parts(target: Optional[Dict[str, Any]], owner_id) -> Optional[List[Dict[str, Any]]]:
+    """The registered covers of a resolved post video (see video_part_targets for the three answers)."""
+    if not target or target.get("kind") != "video" or not target.get("bucket") or not target.get("key") \
+            or not target.get("sha256") or owner_id is None:
+        return []
+    if not _table_exists("media_scan_part_sets"):
+        return []  # migration 15 not applied: the video is screened as before
+    psycopg = _lazy_psycopg()
+    with psycopg.connect(DATABASE_URL, autocommit=True) as conn, conn.cursor() as cur:
+        cur.execute(VIDEO_PARTS_SQL, (target["bucket"], target["key"], target["sha256"], owner_id))
+        rows = cur.fetchall() or []
+    return video_part_targets(rows, target["sha256"])
 
 
 def human_approval_covers_job(subject_type, subject_id, job):
@@ -2697,24 +2782,37 @@ def screen_post_for_publication(post_id, *, job=None):
         for url, kind in attachments:
             target = resolve_screening_target(url, post.get("user_id"))
             targets.append(target)
-            if target:
-                with media_assessment.screening_context(owner=post.get("user_id"), sha256=target.get("sha256"),
-                                                        mime=target.get("mime"), store=store, attempt=attempts,
-                                                        policy=policy):
-                    result = safety_providers.screen_media(target["url"], target["kind"])
-            else:
-                result = {"action": "manual", "reasonCodes": ["screening_unavailable"]}
-            result = sanitize_general_result(result)
-            results.append(result)
-            action = result["action"]
-            verdict["action"] = safety_providers.strongest(verdict["action"], action)
-            verdict["reasonCodes"] = sorted(set(verdict["reasonCodes"] + (result.get("reasonCodes") or [])))
-            verdict["completed"] += int(action == "pass")
-            verdict["scanned"] += 1
-            obj = legacy_object(target, kind, result, policy)
-            objects.append(obj)
-            delays += [float((cap or {}).get("retryAfterSeconds") or 5.0)
-                       for cap in (obj.get("capabilities") or {}).values() if (cap or {}).get("status") == "pending"]
+            screens = [(target, kind)]
+            if target and target.get("kind") == "video":
+                # CS-1 chunk 2c (PS-SAFE-API-906): a video's stored cover pictures are screened as images in
+                # the same whole-post verdict; a registered set missing any part holds the post for a person.
+                covers = registered_video_parts(target, post.get("user_id"))
+                screens += [(None, "image")] if covers is None else [(cover, "image") for cover in covers]
+            if verdict["scanned"] + len(screens) > POST_MAX_SCREENS:
+                verdict["action"] = safety_providers.strongest(verdict["action"], "manual")
+                verdict["reasonCodes"] = sorted(set(verdict["reasonCodes"] + ["awaiting_manual_review"]))
+                break
+            for screen_target, screen_kind in screens:
+                if screen_target:
+                    with media_assessment.screening_context(owner=post.get("user_id"), sha256=screen_target.get("sha256"),
+                                                            mime=screen_target.get("mime"), store=store, attempt=attempts,
+                                                            policy=policy):
+                        result = safety_providers.screen_media(screen_target["url"], screen_target["kind"])
+                else:
+                    result = {"action": "manual", "reasonCodes": ["screening_unavailable"]}
+                result = sanitize_general_result(result)
+                results.append(result)
+                action = result["action"]
+                verdict["action"] = safety_providers.strongest(verdict["action"], action)
+                verdict["reasonCodes"] = sorted(set(verdict["reasonCodes"] + (result.get("reasonCodes") or [])))
+                verdict["completed"] += int(action == "pass")
+                verdict["scanned"] += 1
+                obj = legacy_object(screen_target, screen_kind, result, policy)
+                if screen_target and screen_target.get("partOf"):
+                    obj["partOf"] = screen_target["partOf"]
+                objects.append(obj)
+                delays += [float((cap or {}).get("retryAfterSeconds") or 5.0)
+                           for cap in (obj.get("capabilities") or {}).values() if (cap or {}).get("status") == "pending"]
     elapsed_ms = int((time.monotonic() - t0) * 1000)
     subject = {"type": "post", "id": str(post_id), "revision": post_source_revision(post)}
     if verdict["action"] in ("pending", "retry"):

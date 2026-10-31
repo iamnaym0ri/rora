@@ -3,6 +3,7 @@ import axios from "../../axios.jsx";
 import toast from "react-hot-toast";
 import { confirmRora, failRora } from '../../platform/confirmRora.js';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
+import { parentLinkChanges } from '../settings/parentLinkRuntime.js';
 import { subscribeToInbox, subscribeToMessageSignals } from "../lib/roraRealtimeAdapter.js";
 import { getInboxActionResolvedText, isActionableStatus } from "./inboxEventRegistry.js";
 import { createInboxApi } from "./inboxApi.js";
@@ -147,6 +148,7 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
   } = {}) => {
     const client = apiRef.current;
     if (!client.account) return null;
+    const generation = nativeSessionBoundary.capture();
     const selectedFilter = filterOverride || filterRef.current;
     const seq = reset ? ++resetSeqRef.current : resetSeqRef.current;
     const startCursor = reset ? null : cursorRef.current;
@@ -167,6 +169,7 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
       if (answer.stale || client !== apiRef.current) return null;
       // Every row keeps the snapshot it is shown from, for its actions.
       const page = { ...answer, rows: withSnapshot(answer.rows, answer.snapshotToken) };
+      parentLinkChanges.observe(client.account, generation, page.rows);
       if (page.counts) applyCounts(page.counts);
 
       if (!lands()) {
@@ -498,6 +501,7 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
   // when the inbox is on screen; a burst is coalesced into one re-read.
   useEffect(() => {
     if (!userId) return undefined;
+    const generation = nativeSessionBoundary.capture();
     let timer = 0;
     const ring = () => {
       window.clearTimeout(timer);
@@ -524,7 +528,7 @@ export default function useMainInbox({ open = false, userId = null } = {}) {
       },
       // Re-read rather than incrementing from the payload: the count is exact
       // on the server, and an emitter may dedupe and write nothing at all.
-      onInsert: ring,
+      onInsert: () => { parentLinkChanges.publish(userId, generation); ring(); },
     });
     const messagesSub = subscribeToMessageSignals({ onSignal: ring });
     const onVisible = () => { if (document.visibilityState === "visible") ring(); };

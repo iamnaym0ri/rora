@@ -1,0 +1,18 @@
+Every iMac reviewer fixture from b1546f84 (review of 7d5d944b), 62b9597a (review of 35a36bb9) and f1d6e81c (review of 2c34e54a), copied unchanged into backend-logic/tests/, run on this tree, then removed. Fixture-only: no provider, account or production. Logs beside this file are gitignored.
+
+f1d6e81c (this review)
+  reviewerStateFallback.test.mjs (vitest)      3/3 DEFECT assertions now FAIL: no session is established (session.user undefined) for the missing-state password login, the declared-TN login and the existing-account OAuth sign-in. Defect S does not reproduce.
+  reviewerAuditOutcomes.test.mjs (vitest)      13/13 DEFECT assertions now FAIL: each failed mutation records attempted + failed (2 events, not one completion-labelled event); creation's completed record carries the new account id. Defect A does not reproduce.
+  reviewerUploadStatus.test.mjs (vitest)       2/2 PASS (acceptance of 717 U)
+  reviewerPushRenewal.mjs (node --test)        1/1 PASS (acceptance of 903 D)
+  reviewerPushSql.pgproof.mjs (docker pg17)    2/2 PASS (older write fenced, old zone refused, newer zone failing or not; service_role)
+
+62b9597a
+  reviewerAgeRaces.pgproof.mjs                 2/2 PASS (protection assertions)
+  reviewerUploadStatus.test.mjs                2 DEFECT assertions FAIL (717 U fixed)
+  reviewerPushRenewal.mjs                      DEFECT precondition unreachable: the older renewal is fenced (returns null)
+
+b1546f84
+  reviewerAgeRaces.pgproof.mjs                 0/2 DEFECT assertions hold (031 A fixed)
+  reviewerSignupRecovery.test.mjs              harness-level (its double models only save_user); adapted sequence passes in signupAgeHoldLegalRecovery.test.mjs
+  reviewerPushRace.mjs                         harness-level (zone writes without a generation); adapted sequence passes in pushDispatch

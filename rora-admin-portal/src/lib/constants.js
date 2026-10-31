@@ -12,6 +12,8 @@ export const SUBJECT_TYPES = [
 export const REASON_CODES = [
   "illegal_content",
   "csam",
+  // PLATFORM-SWEEP CS-3 (owner, 31 Oct): grooming or enticement of a child (a child-safety report).
+  "child_grooming",
   "credible_threat",
   "doxxing",
   "targeted_harassment",
@@ -37,6 +39,7 @@ export const REPORT_REASON_LABELS = {
   violent_content: "Violence or gore",
   adult_policy_violation: "Nudity or sexual content",
   csam: "Child sexual abuse material (CSAM)",
+  child_grooming: "A child is being groomed or exploited",
   self_harm: "Self-harm or suicide",
   copyright: "Copyright or intellectual property",
   misinformation: "Misinformation",

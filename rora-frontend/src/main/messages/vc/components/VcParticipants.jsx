@@ -2,6 +2,8 @@ import { useEffect, useRef } from "react";
 import { Mic, MicOff, Video, VideoOff } from "lucide-react";
 import { formatParticipantIdentity } from "../lib/vcFormat.js";
 import { resolveCallProfile } from "../lib/vcProfile.js";
+import { callReportSubject } from "../lib/callReportSubject.js";
+import "./callReport.css";
 
 function VideoTile({ track, muted = false }) {
   const ref = useRef(null);
@@ -38,6 +40,8 @@ export default function VcParticipants({
   participants = [],
   profilesByIdentity = null,
   fallbackBackdrop = "",
+  reportContext = null,
+  onReport,
 }) {
   if (!participants.length) {
     return (
@@ -55,6 +59,7 @@ export default function VcParticipants({
           || participant.name
           || formatParticipantIdentity(participant.identity, participant.isLocal);
         const backdrop = profile.banner || fallbackBackdrop || profile.avatar;
+        const reportSubject = onReport ? callReportSubject(participant, reportContext, profilesByIdentity) : null;
         const mediaStyle = backdrop
           ? { backgroundImage: `linear-gradient(180deg, rgba(2, 3, 6, .28), rgba(2, 3, 6, .82)), url(${JSON.stringify(backdrop)})` }
           : undefined;
@@ -109,6 +114,10 @@ export default function VcParticipants({
                 </span>
               </div>
             </footer>
+            {reportSubject ? (
+              <button type="button" className="main-vc-inline-btn main-vc-participant-report"
+                aria-label={`Report ${label}`} onClick={() => onReport(reportSubject)}>Report</button>
+            ) : null}
           </article>
         );
       })}

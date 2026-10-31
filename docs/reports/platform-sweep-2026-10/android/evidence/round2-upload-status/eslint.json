@@ -1,0 +1,102 @@
+[
+  {
+    "filePath": "rora-frontend/src/blocks/features/showcase/ShowcaseComposer.jsx",
+    "messages": [],
+    "suppressedMessages": [
+      {
+        "ruleId": "react-hooks/exhaustive-deps",
+        "severity": 1,
+        "message": "React Hook useEffect has missing dependencies: 'recovery.hasSaved', 'saved', and 'setSaved'. Either include them or remove the dependency array.",
+        "line": 79,
+        "column": 6,
+        "endLine": 79,
+        "endColumn": 8,
+        "suggestions": [
+          {
+            "desc": "Update the dependencies array to be: [recovery.hasSaved, saved, setSaved]",
+            "fix": {
+              "range": [
+                3937,
+                3939
+              ],
+              "text": "[recovery.hasSaved, saved, setSaved]"
+            }
+          }
+        ],
+        "suppressions": [
+          {
+            "kind": "directive",
+            "justification": "once for this editor's restored row"
+          }
+        ]
+      }
+    ],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "rora-frontend/src/blocks/features/showcase/showcaseDraftRecovery.js",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "rora-frontend/src/blocks/features/showcase/useShowcaseRuntime.js",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "rora-frontend/src/platform/verseRequestOutcome.js",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "rora-frontend/tests/fixtures/platform-sweep-showcase.jsx",
+    "messages": [],
+    "suppressedMessages": [
+      {
+        "ruleId": "react-refresh/only-export-components",
+        "severity": 1,
+        "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+        "line": 82,
+        "column": 10,
+        "messageId": "noExport",
+        "endLine": 82,
+        "endColumn": 17,
+        "suppressions": [
+          {
+            "kind": "directive",
+            "justification": "Standalone local fixture."
+          }
+        ]
+      }
+    ],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  }
+]

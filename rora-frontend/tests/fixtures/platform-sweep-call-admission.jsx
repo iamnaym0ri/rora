@@ -1,0 +1,99 @@
+// Actual MessagesSection and LiveKit hook over isolated HTTP/SDK seams.
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter } from 'react-router';
+import axios from '../../src/axios.jsx';
+import { AuthContext } from '../../src/authContext.js';
+import { MainContext } from '../../src/main/MainContext.jsx';
+import UserModerationProvider from '../../src/main/moderation/UserModerationProvider.jsx';
+import AppNoticeHost from '../../src/platform/AppNoticeHost.jsx';
+import { nativeSessionBoundary } from '../../src/platform/sessionBoundary.js';
+import { setMediaActive } from '../../src/platform/mediaLifecycle.js';
+import '../../src/index.css';
+import '../../src/theme/theme.css';
+import '../../src/main/main.css';
+import '../../src/mobile/mobileExperience.css';
+if (!import.meta.env.DEV || location.hostname !== '127.0.0.1') throw Error('Local fixture only');
+const params = new URLSearchParams(location.search), scenario = params.get('scenario') || 'create';
+const MessagesSection = (await (params.get('control') === 'report' ? import('../../src/main/messages/MessagesSection.jsx?baseline=d7e03fbc')
+  : params.has('control') ? import('../../src/main/messages/MessagesSection.jsx?baseline=adba6bd8') : import('../../src/main/messages/MessagesSection.jsx'))).default;
+nativeSessionBoundary.reset(999);
+window.fixtureCalls = []; window.fixtureRooms = []; window.fixtureConnects = 0; window.fixtureDisconnects = 0;
+window.fixtureMedia = 0; window.fixtureStops = 0; window.fixtureUnexpected = [];
+window.fixtureConnectFailure = scenario === 'retry';
+window.fixtureResetAccount = () => nativeSessionBoundary.reset(997);
+window.fixtureBackground = () => setMediaActive(false);
+window.fixturePoll = [];
+const reporting = scenario.startsWith('report-');
+window.fixtureRemoteParticipants = reporting ? [
+  { identity: 'user:998', name: 'Fixture peer', sid: 'peer' },
+  { identity: 'sub:9002', name: 'Wrong scope', sid: 'wrong' },
+  { identity: 'not-an-id', name: 'Unknown identity', sid: 'unknown' },
+] : [];
+const nativeThread = '11111111-1111-4111-8111-111111111111';
+const caps = { canReply: true, canPreview: true, canSendMedia: true, canEnterVerse: true };
+let created = false, tokens = 0;
+const session = { id: reporting ? 901 : 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', status: 'active', creator_user_id: 998, participantCount: 2 };
+axios.defaults.baseURL = location.origin;
+axios.defaults.adapter = async config => {
+  const body = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
+  window.fixtureCalls.push({ method: config.method, url: config.url, body, params: config.params });
+  const answer = data => ({ status: 200, data, config, headers: {} });
+  const fail = (status = 403, code = 'call_not_allowed') => Promise.reject(new axios.AxiosError('Fixture failure', 'ERR_BAD_RESPONSE', config, null,
+    { status, data: { code, error: 'UNTRUSTED POLICY DETAILS', ...(config.url.endsWith('/token') ? { status: 'not_allowed' } : {}) }, config, headers: {} }));
+  const delayed = fn => new Promise((resolve, reject) => { window.fixtureFinish = () => Promise.resolve().then(fn).then(resolve, reject); });
+  if (config.method === 'get') {
+    if (config.url === '/rora/main/calls/active') {
+      const data = { activeCall: created || ['join', 'late-join', 'retry'].includes(scenario) ? session : null };
+      if (window.fixtureDelayPoll) return new Promise(resolve => window.fixturePoll.push(() => resolve(answer(data))));
+      return answer(data);
+    }
+    if (config.url === '/rora/main/messages/threads') return answer({ threads: ['991', '992'].map(id => ({ id, counterpart: { id: 998, username: 'peer', name: `Fixture ${id}` }, unreadCount: 0 })) });
+    if (/\/messages\/threads\/\d+$/.test(config.url)) return answer({ messages: [], pagination: { hasMore: false } });
+    if (config.url.endsWith('/look-into')) return answer({ summaries: [{ verseKey: 'aesthetic_club', verseId: 81, verseName: 'Fixture DM', subaccountId: 9001, capabilities: caps,
+      targets: [{ targetId: nativeThread, threadId: nativeThread, surfaceKind: 'direct_message', title: 'Fixture peer', selfSubaccountId: 9001, otherParties: [{ subaccountId: 9002, displayName: 'Fixture peer' }], capabilities: caps }] }] });
+    if (config.url.endsWith('/look-into/thread')) return answer({ messages: [], selfSubaccountId: 9001, pagination: { hasMore: false } });
+    if (config.url.endsWith('/held-text')) return answer({ ok: true, items: [], nextCursor: null });
+    if (config.url.endsWith('/contacts')) return answer({ contacts: [] });
+    if (config.url.endsWith('/metadata')) return answer({});
+    if (config.url.endsWith('/settings/blocks')) return answer({ blocks: [] });
+    if (config.url.includes('/blocks/relation/')) return answer({ relation: null });
+  }
+  if (config.url.endsWith('/read')) return answer({ ok: true });
+  if (config.url === '/rora/main/usage/heartbeat') return answer({ ok: true, recorded: false, limit: null });
+  if (config.url === '/rora/main/moderation/report' && reporting) {
+    return new Promise((resolve, reject) => { window.fixtureFinishReport = () => {
+      if (scenario === 'report-duplicate') return reject(new axios.AxiosError('Fixture duplicate', 'ERR_BAD_RESPONSE', config, null,
+        { status: 409, data: { error: 'You have already reported this content' }, config, headers: {} }));
+      if (scenario === 'report-failure') return reject(new axios.AxiosError('Fixture failure', 'ERR_BAD_RESPONSE', config, null,
+        { status: 503, data: { error: 'UNTRUSTED REPORT DETAILS' }, config, headers: {} }));
+      resolve({ status: 201, data: { reportId: 301, status: 'open', callContext: scenario.slice(7) }, config, headers: {} });
+    }; });
+  }
+  if (config.url === '/rora/main/calls/create') {
+    const result = () => {
+      if (scenario === 'create' || scenario === 'late-refusal') return fail();
+      if (scenario === 'provider') return fail(503, 'internal_error');
+      created = true; return answer({ session });
+    };
+    return ['late-create', 'late-refusal'].includes(scenario) ? delayed(result) : result();
+  }
+  if (config.url === '/rora/main/calls/join') {
+    if (scenario === 'late-join') return delayed(() => answer({ session }));
+    return scenario === 'join' || scenario === 'start-join' ? fail() : answer({ session });
+  }
+  if (config.url === '/rora/main/calls/token') {
+    tokens++;
+    const result = () => scenario === 'token' || scenario === 'late-token-refusal' || scenario === 'retry' && tokens > 1 ? fail()
+      : answer({ status: 'ready', wsUrl: 'wss://fixture.invalid', token: 'local-fixture-only', roomName: 'fixture', session });
+    return ['late-token', 'late-token-refusal'].includes(scenario) ? delayed(result) : result();
+  }
+  window.fixtureUnexpected.push(`${config.method} ${config.url}`);
+  throw Error('Unexpected fixture endpoint');
+};
+const self = { id: 999, username: 'fixture', name: 'Fixture' }, noop = () => {};
+createRoot(document.getElementById('root')).render(<BrowserRouter><AuthContext.Provider value={{ user: self }}>
+  <MainContext.Provider value={{ user: self, clearInboxFocusIntent: noop, setVerseSettingsOpen: noop, openProfileForUser: noop,
+    openProfileByUsername: noop, pushInboxFocusIntent: noop, returnToPreviousMainPage: noop }}>
+    <UserModerationProvider><div className={`main-shell-root${innerWidth < 600 ? ' is-phone' : ''}`} style={{ height: '100dvh' }}><MessagesSection /></div><AppNoticeHost /></UserModerationProvider>
+  </MainContext.Provider></AuthContext.Provider></BrowserRouter>);

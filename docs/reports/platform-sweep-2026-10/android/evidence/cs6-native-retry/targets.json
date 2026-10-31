@@ -1,0 +1,17 @@
+{
+  "assertions": 12,
+  "checks": [
+    "412/16px/Retry: at least 48px and inside viewport",
+    "412/16px/Remove: at least 48px and inside viewport",
+    "412/16px: failed media hidden",
+    "412/32px/Retry: at least 48px and inside viewport",
+    "412/32px/Remove: at least 48px and inside viewport",
+    "412/32px: failed media hidden",
+    "1280/16px/Retry: at least 48px and inside viewport",
+    "1280/16px/Remove: at least 48px and inside viewport",
+    "1280/16px: failed media hidden",
+    "1280/32px/Retry: at least 48px and inside viewport",
+    "1280/32px/Remove: at least 48px and inside viewport",
+    "1280/32px: failed media hidden"
+  ]
+}

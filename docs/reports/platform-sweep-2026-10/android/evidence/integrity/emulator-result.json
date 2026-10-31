@@ -1,0 +1,32 @@
+{
+  "date": "2026-10-29",
+  "evidence": "installed derived validation APK, emulator native startup/input, screenshots and UI hierarchy",
+  "serial": "emulator-5560",
+  "avd": "platform_sweep_tablet",
+  "sdkRoot": "C:/rw/main-b4/output/sweep-sdk",
+  "image": "system-images;android-36;google_apis;x86_64 revision7",
+  "acceleration": "WHPX installed and usable",
+  "artifact": "C:/rw/main-b4/output/platform-sweep-aab/universal.apk",
+  "artifactSha256": "729151fda458b21d9b59e08a3adb8b612961dfdfbdfc2eb28af851282e27b2b8",
+  "signature": "derived debug validation APK; signed AAB unchanged; never installed on A16",
+  "app": {"package":"com.rorasocial.app","versionName":"1.0.0","versionCode":2,"targetSdk":36},
+  "screen": {"widthPx":2560,"heightPx":1600,"densityDpi":320,"smallestWidthDp":800,"widthDp":1280,"heightDp":800,"orientation":"landscape"},
+  "pageSizeBytes":4096,
+  "sixteenKbRuntimeVerified":false,
+  "preparationLimits": [
+    "sdkmanager compatibility wrapper installed only first package; explicit Android CLI installed system image separately",
+    "First install attempt before package service existed failed without installation; retried only after boot_completed1/package service found, under new check_go approval",
+    "First2GB/2core guest showed System UI ANR; no Rora ANR attribution. UI dump once returned null root; subsequent tap used retained bounds and is excluded as fresh-target proof",
+    "Restarted only own disposable emulator with4GB/4cores; no owner session or physical phone change"
+  ],
+  "observations": [
+    {"mode":"online settled after restart","result":"Landscape login card and legal footer rendered within screen; no portrait-only letterbox","screenshot":"tablet-online-settled.png"},
+    {"mode":"offline cold start","network":"emulator wifi0/mobile_data0 only","result":"You're offline; Try again and Close controls rendered","screenshot":"tablet-offline.png"},
+    {"mode":"poor connection cold start","network":"emulator speed gsm, delay gprs; wifi1/mobile_data1","result":"Retry fallback: Try again to continue where you left off","screenshot":"tablet-slow.png"},
+    {"mode":"restored connection/native Retry","network":"speed full, delay none, wifi1/mobile_data1","result":"Fresh UI hierarchy located Try again; one native tap returned to rendered login","screenshot":"tablet-retry.png","receipt":"emulator-retry-tap.json"}
+  ],
+  "nativeColdLaunchTotalTimeMs": {"initial":4961,"afterGuestRestart":4051,"offline":1565,"poorConnection":1391},
+  "timingLimit": "Android activity timing on this emulator only; not fully rendered web time or physical-phone performance",
+  "limits": ["Unauthenticated startup/layout only","No feed/DM/CP tablet or offline pending-mutation verdict","No login submission, account creation or phone-session copy","No whole-app tablet pass","No16KB runtime proof"],
+  "cleanup": {"networkRestored":true,"emulatorKillCommandSucceeded":true,"physicalPhoneInstalled":false,"physicalPhoneNetworkChanged":false,"browserClosed":true}
+}

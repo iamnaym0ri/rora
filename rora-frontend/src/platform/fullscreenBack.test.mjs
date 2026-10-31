@@ -5,14 +5,14 @@ import { createFullscreenBackDismiss } from './fullscreenBack.js';
 import { historyBackAction } from './historyBack.js';
 
 const tick = () => new Promise(resolve => setImmediate(resolve));
-function bridgeHandler(dismissFullscreen, calls, { layer = false, modal = false, idx = 1, pastVerse = null } = {}) {
+function bridgeHandler(dismissFullscreen, calls, { layer = false, modal = false, idx = 1, pastVerse = null, updateRequired = false } = {}) {
   const source = readFileSync(process.env.C7_BRIDGE_SOURCE || new URL('./NativePlatformBridge.jsx', import.meta.url), 'utf8');
   const marker = "void add(App.addListener('backButton', () => {";
   const begin = source.indexOf(marker) + marker.length;
   assert.ok(begin >= marker.length);
   const body = source.slice(begin, source.indexOf('\n    }));', begin));
   // Execute the actual registered callback, not a second implementation of its order.
-  return () => Function('dismissFullscreen', 'dismissNativeTop', 'escapeTopModal', 'historyBackAction', 'backPastLeftVerse', 'current', 'window', 'App', 'verseKeyboard', body)(
+  return () => Function('dismissFullscreen', 'dismissNativeTop', 'escapeTopModal', 'historyBackAction', 'backPastLeftVerse', 'current', 'window', 'App', 'verseKeyboard', 'appVersionPolicy', body)(
     dismissFullscreen,
     () => { calls.push('layer'); return layer; },
     () => { calls.push('modal'); return modal; },
@@ -22,8 +22,15 @@ function bridgeHandler(dismissFullscreen, calls, { layer = false, modal = false,
     { history: { state: { idx }, length: 2, go: n => calls.push(`go:${n}`) } },
     { minimizeApp: () => calls.push('minimize') },
     { dismiss: () => false },
+    { isRequired: () => updateRequired },
   );
 }
+
+test('a required update consumes Back before fullscreen or navigation', () => {
+  const calls = [];
+  bridgeHandler(() => { calls.push('fullscreen'); return false; }, calls, { updateRequired: true })();
+  assert.deepEqual(calls, ['minimize']);
+});
 
 test('actual bridge consumes fullscreen before its conversation/layer and history', async () => {
   const calls = [];

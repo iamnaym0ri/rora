@@ -1,0 +1,64 @@
+{
+  "status": "Showcase CS-1 refusal subset passes source and isolated fixtures; overall CS-1 client work remains partial",
+  "base": "59b410e43b166bfc88d9b0f9a9f8ef93f0282f5c",
+  "inputHashes": {
+    "docs/reports/platform-sweep-2026-10/android/r3-contract-corrections.md": "01a17ec38d0132d5175e46ebed76f5156d8a8df07bf41cd8b872b69dbfce92ce",
+    "docs/reports/platform-sweep-2026-10/android/evidence/r3-contract-corrections/verification.json": "82d3ae9705bc6e53b8907ba1ce2b366b3815cf1cc381aedbfad63410b2f8208d",
+    "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json": "fea9a3d529eea76510cdd4f01fda08be8936f5f5f91d3645e6eda17275bdec04"
+  },
+  "fixture": {
+    "version": "cs1-scan-2026-10-30.1",
+    "source": "60111dd39aab49edb06d8af276060040253514cf",
+    "path": "docs/reports/platform-sweep-2026-10/server/contracts/cs1-scan-contract.json",
+    "sha256": "a66c844cd3170d130e5c5c317b32d4cd1d6fe87c7dd31f2a252d6ae454b8a8fa",
+    "use": "fixture only; not incorporated or deployed"
+  },
+  "fixedUnverified": [
+    "PS-SAFE-API-906 Showcase image upload/composer subset"
+  ],
+  "before": {
+    "pass": 41,
+    "fail": 4
+  },
+  "nodeTests": {
+    "pass": 45,
+    "fail": 0
+  },
+  "browser": {
+    "checks": 65,
+    "external": 0,
+    "realApi": 0,
+    "errors": []
+  },
+  "lint": {
+    "files": 4,
+    "errors": 0,
+    "warnings": 0
+  },
+  "screenshots": {
+    "cs1-showcase-refusal.png": "ee37e8f79237cce6d24d5af2484ae0ca103f5d73e2c59332b174e85e146ff425"
+  },
+  "legal": {
+    "total": 349,
+    "matching": 347,
+    "pending": [
+      "rora-frontend/src/blocks/features/settingsBlock.jsx",
+      "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx"
+    ],
+    "activationAllowed": false,
+    "cumulativeRequestFiles": 8,
+    "newBindingChangesThisTurn": 0
+  },
+  "build": "Not run. Prior #1432 ordinary integrity failure on these same two bindings carries; no new build claim or bypass. Server-owned candidate prerequisite pending.",
+  "changedFiles": {
+    "rora-frontend/src/blocks/features/showcase/ShowcaseComposer.jsx": "217940764f4237cc53c59cffb06995737cded2f0f1f01849572ecdbaec0a863b",
+    "rora-frontend/src/blocks/features/showcase/showcaseDraftRecovery.js": "6c19eace6b2f15b8279918e00cecc6db95be5b612bbba09e9b2541689389c3fa",
+    "rora-frontend/src/blocks/features/showcase/showcaseOperations.js": "56a89873822a0371feafe99cbb57d667b9ae56e9df644d5427b9dc93583bbc29"
+  },
+  "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "deployGuards": "three git.deploymentEnabled=false",
+  "serverIncorporation": "none; backend/shared/admin still 1bc24f8a",
+  "mainUiTouched": "none",
+  "phone": "untouched; no physical evidence",
+  "socialLedgerDelta": 0
+}

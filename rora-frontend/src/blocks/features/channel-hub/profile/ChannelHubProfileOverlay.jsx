@@ -1,4 +1,5 @@
 import useDismissLayer from "../../../../platform/useDismissLayer.js";
+import InfoLink from '../../../../pages/legal/InfoLink.jsx';
 import useVerseFieldReveal from "../../../../platform/useVerseFieldReveal.js";
 import { X } from "lucide-react";
 // Channel Hub Profile Overlay — the canonical recipe-owned profile surface.
@@ -399,9 +400,10 @@ export default function ChannelHubProfileOverlay({
             {state === PROFILE_STATE.SAVE_FAILED ? (
               <div className="chpe-banner" data-tone="danger" role="alert">
                 <p>
-                  <span className="chpe-banner-word">NOT SAVED</span>
+                  <span className="chpe-banner-word">{snapshot.saveError?.uncertain ? 'NOT CONFIRMED' : 'NOT SAVED'}</span>
                   {snapshot.saveError?.message || "Your profile wasn't saved."} Nothing was lost.
                 </p>
+                {snapshot.saveError?.guidelinesPath ? <InfoLink to="/community-guidelines" target="_blank" rel="noopener noreferrer">Community guidelines (opens separately)</InfoLink> : null}
                 <div className="chpe-banner-actions">
                   <button type="button" className="chp-btn" data-severity="neutral" onClick={() => edit?.keepEditing?.()}>
                     Keep editing

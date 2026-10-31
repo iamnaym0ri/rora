@@ -1,4 +1,4 @@
-import { unusableFileError, UNUSABLE_FILE_MESSAGE } from '../../../platform/mediaRefusal.js';
+import { unusableFileError, unusableFileMessage } from '../../../platform/mediaRefusal.js';
 import NativeFileInput from "../../../platform/NativeFileInput.jsx";
 import useDismissLayer from "../../../platform/useDismissLayer.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -145,10 +145,13 @@ export default function GroupManageModal({ open, threadId, viewerId, onClose, on
         if (key === 'edit') {
           try {
             const res = await axios.get(`/rora/main/messages/threads/${threadId}/group`);
-            refresh(res.data?.thread);
+            // Refresh canonical membership/metadata without replacing the
+            // entered text: the avatar refusal does not decide its outcome.
+            if (res.data?.thread) setDetail(res.data.thread);
+            onChanged?.();
           } catch { onChanged?.(); /* keep the entered metadata for a later read */ }
         }
-        setError(UNUSABLE_FILE_MESSAGE);
+        setError(unusableFileMessage(err.response.data.code));
       } else setError(err?.response?.data?.message || "That didn't go through.");
     } finally {
       setBusy("");

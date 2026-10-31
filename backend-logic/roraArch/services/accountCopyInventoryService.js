@@ -81,7 +81,7 @@ function classify(count) {
  * directly, because that function is the same one the cleanup walks — if it
  * returns nothing, the cleanup has nothing to walk.
  */
-async function assessCategories(claim, db) {
+async function assessCategories(claim, db, legacyMediaCount) {
   const userId = Number(claim.cleanup_user_id);
 
   const [ownedMedia, legacyMedia, safetyHolds, copyrightHolds, openFences] = await Promise.all([
@@ -93,6 +93,13 @@ async function assessCategories(claim, db) {
       .eq("owner_user_id", userId).is("deleted_at", null)),
 
     (async () => {
+      // Outside a purge claim (the portal's deletion review) there is no claim
+      // token, so the caller passes the count the review status computed with
+      // the same predicate (account_deletion_review_status_v1). Anything that is
+      // not a finite, non-negative count stays `unknown`.
+      if (legacyMediaCount !== undefined) {
+        return Number.isInteger(legacyMediaCount) && legacyMediaCount >= 0 ? legacyMediaCount : null;
+      }
       try {
         const { data, error } = await db.rpc("list_account_legacy_media_v1",
           { p_request: claim.id, p_token: claim.claim_token, p_after: null });
@@ -171,8 +178,8 @@ function firstBlockingReason(categories) {
 /**
  * Assess an account. Pure: reads only, writes nothing, decides nothing.
  */
-export async function assessCopyInventory(claim, { db = supabase } = {}) {
-  const categories = await assessCategories(claim, db);
+export async function assessCopyInventory(claim, { db = supabase, legacyMediaCount } = {}) {
+  const categories = await assessCategories(claim, db, legacyMediaCount);
   const clean = isCleanCase(categories);
   return {
     version: ASSESSMENT_VERSION,

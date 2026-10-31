@@ -1,4 +1,6 @@
 import { useState } from "react";
+import QuarantineControls, { reviewPath } from "./QuarantineControls.jsx";
+import { revealApplies, revealScopeKey } from "../lib/revealScope.js";
 import { Link } from "react-router-dom";
 import ReasonCodeField from "./ReasonCodeField.jsx";
 import StatusBadge from "./StatusBadge.jsx";
@@ -42,8 +44,12 @@ export default function HeldMediaDecisionPanel({ item, mediaReview, can, onDecid
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  // Owner B1: the server serves quarantined nudity blurred; root may reveal (audited).
+  const [revealedFor, setRevealedFor] = useState(null);
 
   if (!item) return null;
+  const revealKey = revealScopeKey({ subjectType: item.subjectType, subjectId: item.subjectId, admissionId: item.admissionId, revision: item.revision });
+  const nudityRevealed = revealApplies(revealedFor, revealKey);
   const open = OPEN_STATES.has(item.state);
   const reviewItems = mediaReview?.available && Array.isArray(mediaReview.items) ? mediaReview.items : [];
   const clearBlocked = item.restricted && !maySafetyOperate(can);
@@ -133,9 +139,11 @@ export default function HeldMediaDecisionPanel({ item, mediaReview, can, onDecid
       {reviewItems.length ? (
         <>
           <p className="muted">Private review copy of the held media. Each view is recorded in the audit log.</p>
+          <QuarantineControls mediaReview={mediaReview} subjectType={item.subjectType} subjectId={item.subjectId}
+            revealed={nudityRevealed} onReveal={() => setRevealedFor(revealKey)} can={can} onEscalated={onDecided} />
           <div className="media-grid">
             {reviewItems.map((entry) => {
-              const url = buildPortalUrl(entry.path).toString();
+              const url = buildPortalUrl(reviewPath(entry.path, nudityRevealed)).toString();
               if (entry.kind === "video") return <video key={entry.path} src={url} controls preload="metadata" className="media-grid__item media-grid__item--video" />;
               if (entry.kind === "audio") return <audio key={entry.path} src={url} controls preload="metadata" className="media-grid__item" />;
               return <img key={entry.path} src={url} alt={`Held media ${entry.index + 1}`} className="media-grid__item" />;

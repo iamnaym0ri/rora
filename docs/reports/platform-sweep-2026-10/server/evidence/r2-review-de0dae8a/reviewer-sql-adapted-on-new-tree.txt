@@ -1,0 +1,11 @@
+FAIL DEFECT R2 first release: a real committed receipt is ignored before a later denial, leaving release_failed and a refusal notice
+     Expected values to be strictly equal:
+
+0 !== 1
+
+FAIL DEFECT R2 refusal race: a real commit after the receipt pre-read still permits refused and its notice
+     Expected values to be strictly equal:
+
+false !== true
+
+0 defect assertions passed, 2 failed

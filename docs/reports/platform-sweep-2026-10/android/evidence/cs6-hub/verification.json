@@ -1,0 +1,83 @@
+{
+  "proof": "Source and isolated actual-component Chromium fixtures only; no physical, installed or live verification.",
+  "base": "66510223af0a95aa0c5e0e5562e8bea1c0e83aaf",
+  "inputArtifactHashes": {
+    "r3-cs6-verse.md": "09d53d9c74308a876076fc3bb82e10098672910c88df5635e14dfe914c1c86a1",
+    "evidence/cs6-verse/verification.json": "4492c6f53c0e99a4e789b8734af4535ffbe8f1c44a00622a9ba6b4a70e79f7f5",
+    "legal-binding-request.json": "a4f1bda40b37c1f0f4b91c41347c0fba64acf2002be2cf3af6e77706f80bbbb9"
+  },
+  "serverAlreadyIncorporated": "42359007926f07ca86b299a140215aa0233d053f",
+  "newServerMerge": false,
+  "contract": {
+    "version": "cs6-send-2026-10-31.3",
+    "sha256": "f410cdff38199e97111e440674218b0d1306158e12cf8f3f603b312de998609c"
+  },
+  "browser": {
+    "assertions": 91,
+    "widths": [
+      412,
+      1280
+    ],
+    "runtimeErrors": 0,
+    "externalRequests": 0,
+    "realApiRequests": 0
+  },
+  "node": {
+    "newTests": 11,
+    "existingContractChecks": 60,
+    "harnessResults": "17/17 pass, 0 fail",
+    "files": 7
+  },
+  "lint": {
+    "files": 9,
+    "errors": 0,
+    "warnings": 0
+  },
+  "screenshotsInspected": [
+    "hub-412.png",
+    "hub-1280.png"
+  ],
+  "legalBindings": {
+    "matching": 349,
+    "total": 349,
+    "cumulativeRequestMatching": 13,
+    "boundFilesChanged": 0
+  },
+  "activationAllowed": false,
+  "deployGuards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "ordinaryBuild": "Not repeated pending CS-INC-FREEZE; prior failure receipt retained at evidence/cs-incorporation.",
+  "fixtureLaunch": "Relay check_go allowed android-build. Automatic approval review rejected combined background launch with blocked by policy; controlled foreground session succeeded. No guard bypass.",
+  "fixtureCleanup": "sweepcs6hub browser closed; owned foreground Vite stopped after process-identity check; session68863 exited and no listener on4241 remains.",
+  "phoneActions": 0,
+  "socialLedgerDelta": 0,
+  "mainUiTouched": "none",
+  "unresolved": [
+    "Post-author consumers and CP scan labels.",
+    "Terminal failed recovery for Look Into/Verse/Hub pending server R4.",
+    "CS-INC-FREEZE and CS-GROOMING-VERSE-LOCAL; server R1-R4 corrections and combined candidate reviews/physical parity."
+  ],
+  "sourceHashes": {
+    "rora-frontend/src/blocks/features/channel-hub/runtime/stageAdapter.js": "b707e1c51bc14c569e7b1a45b23dc2b18cb69d9cc2e6579f694cc1efebcc94ed",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/SwitchboardRuntime.jsx": "2415ac4eb2732cfe6cbd256c74652326c25537762d02d3fd56fc77927689ad56",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/attachmentAccessController.js": "2f7ccfdd5b35f574b5e240f1488f44b6cbcee9ed5e9dfbb1450e0494163134a0",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/useAttachmentAccess.js": "e30ff5763041c72729487023724f5a6d45d4b9e2ce7d5605709c793e4dfa7770",
+    "rora-frontend/src/blocks/features/channel-hub/switchboard/SwitchboardMessageList.jsx": "8912f73953325b0018684908f402f397cb0e8185a684aafa611317c160132225",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/__tests__/cs6StageMedia.test.mjs": "c593f351f9201f949385f31126fc672dae63c3f185ec5eddee2b6d331ab18eef",
+    "rora-frontend/tests/fixtures/platform-sweep-cs6-hub.jsx": "24b4529d1eef8a183284f92eb69ab5095d5fa1a92e36e70bc96d00e13d3c909b",
+    "rora-frontend/tests/fixtures/platform-sweep-cs6-hub.html": "0299ae5ed11fc9c046feba8a195b425f2203939a99931283fe5d09f13680560c",
+    "rora-frontend/tests/fixtures/platform-sweep-cs6-hub.vite.mjs": "ce7849444f26a02c592c3f96b318ae1630f4c634a57333ff29f080672fba4377",
+    "rora-frontend/tests/fixtures/platform-sweep-cs6-hub.browser.mjs": "7c6c6c6249afbfed9bb25451203030e16eef3ce998f5d43aff6593ad4943e13d"
+  },
+  "evidenceHashes": {
+    "browser.json": "f6c89728af7b9f58a282175bd758a0290f8384a08ece14dc4fe47123318a0d59",
+    "hub-1280.png": "da337500db2ac0f132b7ad67be4d08ce6a287d468dea39c928ef2ecdb870b3a5",
+    "hub-412.png": "4707e78eb76432229540f1030091e921a3b2ba2e68ba0c9ee93265921c057ee7",
+    "lint.log": "d66e1d3433267ae42272b0a9fc9426c317ccd8b1e55fb1c480cbde03bd92b7fd",
+    "node.log": "853d40a921634acfc8df361e16e5354de88817077916ab559018b35b442418e5",
+    "verify.py": "e47c0af87ee211eef683dd5c2c74d2d891c0f495fd2be4fa760d071dc175027d"
+  }
+}

@@ -1,0 +1,15 @@
+✔ the keys Reader, Showcase and Channel Hub Verses are stored with are supported by the app (6.865ms)
+✔ creation-retired recipes stay unsupported in the app (0.2564ms)
+✔ the header this build sends is read by the server's own parser to the same verdicts (1.0913ms)
+✔ the web build declares nothing and supports everything (0.2203ms)
+✔ a bundled build supports exactly the families it shipped, by family or exact key (0.2726ms)
+✔ a Verse with no recipe key (predefined, legacy) is always supported (0.1379ms)
+✔ a server verdict wins over the build's own reading, and never widens mutations (0.21ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 234.9215

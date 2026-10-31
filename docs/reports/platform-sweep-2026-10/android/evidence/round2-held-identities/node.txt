@@ -1,0 +1,28 @@
+✔ Main DM held receipt accepts JSON, multipart and recovered snapshots without delivery data (52.4129ms)
+✔ wrong thread/surface, malformed receipt, and empty text preserve evidence; normal delivery is unchanged (0.7793ms)
+✔ lost acknowledgement restarts with same receipt ID, one POST, exact original payload and reply (5.4923ms)
+✔ Main held edit reads require a loaded canonical message from the current thread (1.797ms)
+✔ mismatched held operation status never releases or replays the original journal (1.4961ms)
+✔ canonical held-operation cancellation restores saved text without sending or fabricating delivery (2.2455ms)
+✔ malformed cancellation receipt keeps original no-send journal; corrected receipt permits local cleanup only (5.4673ms)
+✔ only the shared comment endpoints map to the published held target kinds (3.7197ms)
+✔ comment edit holds use canonical edited ID and exact parent context, including Verse (5.9732ms)
+✔ root 202 action status is bound to the original operation; decided/malformed statuses cannot confirm it (0.7079ms)
+✔ held acknowledgement is scoped, typed and uses submitted text and a fixed link (0.538ms)
+✔ an operation receipt can restore a hold without inventing a second POST (0.3663ms)
+✔ own held reads reject mixed scopes, decided rows, duplicate IDs and malformed bodies (0.7088ms)
+✔ dm: validates create and edit at distinct identities (7.8547ms)
+✔ dm: rejects foreign, missing, malformed, media and legacy receipts without clearing drafts (1.1809ms)
+✔ dm: list never conflates Verse, lane, conversation or message identities (0.7477ms)
+✔ room: validates create and edit at distinct identities (0.4639ms)
+✔ room: rejects foreign, missing, malformed, media and legacy receipts without clearing drafts (0.453ms)
+✔ room: list never conflates Verse, lane, conversation or message identities (0.4695ms)
+✔ ordinary response stays on existing delivery path; invalid scope cannot accept a hold (0.3713ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 261.9256

@@ -1,0 +1,5 @@
+NOT RUN TO COMPLETION: backend-logic/tests/authOAuthContract.mjs.
+The initial direct command stopped before assertions because this checkout has no backend dotenv dependency.
+check_go(android-build) allowed an isolated, offline, ignore-scripts install of cached dotenv 16.6.1 under output/platform-sweep-signin-deps. A Node resolver hook pointed only the dotenv import there; no product/package/lockfile changed.
+The second command stopped before assertions because @supabase/supabase-js is also absent from the backend service dependency graph. No further dependency installation, production access, or 88/88 claim.
+The exact pure emitted-code vocabulary check was carried into src/pages/auth/signInRegion.test.mjs and passes against the merged fc6c3cf7 backend. The full original runner remains a server/assembly check.

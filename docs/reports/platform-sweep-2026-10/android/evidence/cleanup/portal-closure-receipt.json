@@ -1,0 +1,73 @@
+{
+  "proof": "server-authored portal/live read-only receipts, consumed from fetched source; not Android production SQL",
+  "source": "7e7875fb41911d2672e94d4f5c3798da394a8861",
+  "boardMessage": {
+    "seq": 1107,
+    "id": "2f56815a-a96c-438e-b90d-993a6f4b737d"
+  },
+  "input": "docs/reports/platform-sweep-2026-10/server/evidence/portal/portal-action-pass-output.json",
+  "inputSha256": "6cc546c8018eb8a9815e43212cac05896dd5b95d2e3d266edd52cd629f2ff256",
+  "postcheck": "docs/reports/platform-sweep-2026-10/server/evidence/catalog/portal-pass-postcheck-results.json",
+  "postcheckSha256": "17db415d3bbb67458831b4e0ac8256ac28f0899b10bd810d1626b5880f4eaf25",
+  "readOnly": "on",
+  "reports": [
+    {
+      "id": "7b819c68-2ede-4e19-b566-132a852236f9",
+      "subject": "main_dm_message:336",
+      "restore": {
+        "visibility": "visible",
+        "decision": "clean",
+        "reasons": [
+          "spam"
+        ]
+      },
+      "restoreHttpStatus": 200,
+      "closeHttpStatus": 200,
+      "status": "resolved_no_action",
+      "resolvedAt": "2026-10-29T02:21:37.649+00:00",
+      "afterClose": "resolved_no_action",
+      "auditActions": [
+        "content_restored",
+        "content_soft_hidden",
+        "report_resolved"
+      ],
+      "appealCount": 0
+    },
+    {
+      "id": "6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73",
+      "subject": "main_dm_message:337",
+      "restore": {
+        "visibility": "visible",
+        "decision": "clean",
+        "reasons": [
+          "spam"
+        ]
+      },
+      "restoreHttpStatus": 200,
+      "closeHttpStatus": 200,
+      "status": "resolved_no_action",
+      "resolvedAt": "2026-10-29T02:21:40.448+00:00",
+      "afterClose": "resolved_no_action",
+      "auditActions": [
+        "content_restored",
+        "content_soft_hidden",
+        "report_resolved"
+      ],
+      "appealCount": 0
+    }
+  ],
+  "postcheckReports": [
+    {
+      "id": "6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73",
+      "status": "resolved_no_action",
+      "resolved": true
+    },
+    {
+      "id": "7b819c68-2ede-4e19-b566-132a852236f9",
+      "status": "resolved_no_action",
+      "resolved": true
+    }
+  ],
+  "logout": 200,
+  "limit": "No appeal filed or exercised; restored moderation metadata retains spam reason and audit records remain"
+}

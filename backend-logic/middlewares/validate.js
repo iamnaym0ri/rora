@@ -10,6 +10,14 @@
  *   router.post("/endpoint", requireAuth, validate(mySchema), handler);
  */
 
+/**
+ * The body exactly as the client sent it, before the schema replaced it with
+ * its parsed form. PS-SAFE-API-011: a held write is kept as sent, so its
+ * release runs this validation again exactly as the original request did.
+ * A Symbol: no request can set it.
+ */
+export const RAW_BODY = Symbol.for("rora.validate.rawBody");
+
 export function validate(schema) {
   return (req, res, next) => {
     let result;
@@ -34,6 +42,7 @@ export function validate(schema) {
         details,
       });
     }
+    if (!(RAW_BODY in req)) req[RAW_BODY] = req.body;
     req.body = result.data;
     next();
   };

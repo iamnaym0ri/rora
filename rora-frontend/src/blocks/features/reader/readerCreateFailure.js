@@ -1,11 +1,12 @@
+import { unusableFileError, unusableFileMessage } from '../../../platform/mediaRefusal.js';
 // Set 8 typed intake outcomes. These describe failures, never permission to
 // replay against the currently deployed B5 backend. Keep the original key.
 export function readerCreateFailure(error, now = Date.now()) {
   const { status, data, headers } = error?.response || {};
   const code = data?.code;
-  if (status === 400 && code === 'invalid_media_bytes') return {
+  if (unusableFileError(error)) return {
     code, editable: data?.operation?.state === 'not_committed',
-    notice: 'The upload could not be read. Your work was not published. Your draft is kept.',
+    notice: unusableFileMessage(code),
   };
   if (status === 410 && code === 'media_upload_expired') return {
     code, notice: 'The upload expired. Publication was not confirmed. Your draft and original request are kept; nothing was resent.',

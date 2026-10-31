@@ -1,0 +1,28 @@
+{
+  "client": "8c23deea7906ae920b38b1a18e667ef5fcf0b61c",
+  "base": "ad5b18844115c00fe1b063373b7d84b090b22efc",
+  "hashes": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/round2-upload-status.md",
+      "sha256": "023b7cca7ea3498f47df41b1b1229f5dc8b777ac707c8b60eee96d56d985dc84",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/context.md",
+      "sha256": "2b16956a0b05ecf2d15ab4fb589fd1008f8dec37bee628768da1cffd2ddde2ff",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/round2-upload-status/verification.json",
+      "sha256": "c483cf356653829cd813bf37f185f4cd64999c9d6d263ccdaa995cb6a1a3793c",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/round2-upload-status/source-upload-status-contract.json",
+      "sha256": "dfc68891656ee4bd89bd524c7cb30bdc1f5422efad51ed6eb5b37c0d9c8b85f2",
+      "match": true
+    }
+  ],
+  "server": "8948152eda85589a371a316badb66cf928d333f0",
+  "contractSha256": "db2e1395cb80a6d405119d9a6a2e5852c73103e6f4f0d07f31ef770d6e6c9cfb"
+}

@@ -1,0 +1,46 @@
+✔ legacy selection is uncertain, known selection is discardable, pending rows never expire as drafts (1.74ms)
+✔ upload intent is durable before POST; only resource identity is saved, no URL or bytes (3.6987ms)
+✔ lost response, malformed success and HTTP refusal keep the original key and block another upload/discard (3.1739ms)
+✔ flush failure prevents upload; expired caller prevents a side effect (5.9174ms)
+✔ late upload preserves newer text; changed account or coordinate cannot overwrite another row (1.2704ms)
+✔ text/selected-file draft discard deletes only this row and sends nothing (0.7266ms)
+✔ pending save, legacy upload and unknown discard cannot be forgotten or resent (0.7807ms)
+✔ confirmed staged image removal precedes local discard; upload failure never masquerades as discard (1.193ms)
+✔ replacement keeps text and rotates upload key only after acknowledged image removal (0.8188ms)
+✔ failed removal flush retains the acknowledged receipt and retries local removal without DELETE (0.8319ms)
+✔ local discard is marked before delayed storage acknowledgement so a reopened editor stays locked (0.5432ms)
+✔ authoritative absent releases the legacy image but only explicit discard removes the local draft (1.1649ms)
+✔ staged pending/clear recovers only resource identity, retains the newest text and does not publish (0.9651ms)
+✔ in-flight and bound remain protected from replacement, resending and discard (1.034ms)
+✔ failed status, unknown states, mismatched identity and malformed receipts cannot release recovery (2.5851ms)
+✔ status cannot cross account, upload coordinate, save intent or staged-resource identity (1.324ms)
+✔ a running upload from a previous editor blocks status reads until its outcome settles (1.5896ms)
+✔ a delayed status cannot erase a later durable upload receipt (0.7073ms)
+✔ lost DELETE then confirmed complete needs no second server mutation (0.7138ms)
+✔ cleanup retry keeps intent, requires a read, and retries exactly the known resource on explicit discard (0.6913ms)
+✔ cleanup retry without a resource receipt cannot guess a deletion path or forget the draft (0.7652ms)
+✔ staged after lost DELETE permits one explicit retry; bound-after-check refusal keeps the removal intent (0.9846ms)
+✔ confirmed absence after lost replacement preserves original replacement coordinate and text (0.5559ms)
+✔ unknown legacy cleanup receipts and failed status flush are never reported as durable removal (0.6304ms)
+✔ held and unreadable review never become plain saved/live (4.0239ms)
+✔ definite refusals allow a new request; mismatch, expiry and ambiguity preserve the original (1.1456ms)
+✔ create recovery reads, never republishes or infers a receipt from a title (0.586ms)
+✔ edit recovery matches canonical id, every field, visibility and resource identities (1.3007ms)
+✔ feature and delete recover by resource state; denied reads do not claim deletion (1.3114ms)
+✔ local outcome ownership is opt-in and cannot suppress Main notices (2.519ms)
+✔ registered Showcase V2 launches only for its exact server descriptor; V1 stays the default (97.4201ms)
+✔ create receipt resolves only its canonical native work and marks review unknown (1.5634ms)
+✔ absent, malformed, foreign-key receipts and denied native work never authorize replay (0.5505ms)
+✔ receipt-local errors require a separate explicit caller flag; Main defaults never change (0.5161ms)
+✔ Showcase upload status owns only an explicitly opted-in exact GET path (0.3616ms)
+✔ legacy Verse image outcomes require opt-in and an exact read/upload path (0.5065ms)
+✔ create replay needs a typed absent receipt, fresh exact capability and live durable owner (1.1034ms)
+✔ each ambiguous create replay rechecks the backend; rollback or failed read cannot resend (0.2601ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 271.8542

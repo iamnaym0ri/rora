@@ -1,0 +1,67 @@
+{
+  "startedAt": "2026-10-31T03:14:24.419Z",
+  "readOnly": "on",
+  "identity": "privileged-fallback",
+  "sessionRole": "postgres",
+  "result": {
+    "tables": {
+      "label": "tables named like follow",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "friendsCols": {
+      "label": "friends columns",
+      "ok": true,
+      "rows": [
+        {
+          "column_name": "id",
+          "data_type": "integer"
+        },
+        {
+          "column_name": "user_id",
+          "data_type": "integer"
+        },
+        {
+          "column_name": "friend_id",
+          "data_type": "integer"
+        },
+        {
+          "column_name": "created_at",
+          "data_type": "timestamp without time zone"
+        }
+      ],
+      "rowCount": 4
+    },
+    "friendRows": {
+      "label": "friends rows (count)",
+      "ok": true,
+      "rows": [
+        {
+          "n": 22
+        }
+      ],
+      "rowCount": 1
+    },
+    "directedFriends": {
+      "label": "friend rows without a reverse row (count)",
+      "ok": true,
+      "rows": [
+        {
+          "n": 0
+        }
+      ],
+      "rowCount": 1
+    },
+    "personaFollowColumn": {
+      "label": "verse_sub_accounts.acc_settings type",
+      "ok": true,
+      "rows": [
+        {
+          "data_type": "jsonb"
+        }
+      ],
+      "rowCount": 1
+    }
+  }
+}

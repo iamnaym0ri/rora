@@ -3,16 +3,65 @@ import assert from 'node:assert/strict';
 import { createPushReconciler, notificationStateOnReset } from './pushReconciler.js';
 import { createSessionBoundary } from './sessionBoundary.js';
 const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
-function harness(overrides={}) {
+function harness(overrides={}, options={}) {
  const listeners=new Map(),calls={prompts:0,checks:0,registers:0,posts:[],removed:0};let clock=1000;
  const boundary=createSessionBoundary();boundary.reset('A');const hint=new Map();
  const plugin={checkPermissions:async()=>{calls.checks++;return{receive:'granted'};},requestPermissions:async()=>{calls.prompts++;return{receive:'granted'};},createChannel:async()=>{},
    addListener:async(name,callback)=>{listeners.set(name,callback);return{remove:async()=>{calls.removed++;if(listeners.get(name)===callback)listeners.delete(name);}};},
    register:async()=>{calls.registers++;assert.equal(listeners.size,3);listeners.get('registration')({value:'token'});},unregister:async()=>{},...overrides};
  const http={post:async(_path,body)=>{calls.posts.push(body);return{data:{registration:{installationId:'11111111-1111-4111-8111-111111111111',attachmentTag:'a'.repeat(32)}}};}};
- const controller=createPushReconciler({plugin,http,boundary,platform:()=> 'android',storage:()=>({getItem:k=>hint.get(k),setItem:(k,v)=>hint.set(k,v),removeItem:k=>hint.delete(k)}),now:()=>clock,timeoutMs:20});
+ const controller=createPushReconciler({plugin,http,boundary,platform:()=> 'android',storage:()=>({getItem:k=>hint.get(k),setItem:(k,v)=>hint.set(k,v),removeItem:k=>hint.delete(k)}),now:()=>clock,timeoutMs:20,...options});
  return{controller,calls,listeners,boundary,advance:()=>{clock+=61000;}};
 }
+test('registration sends a fresh zone; travel or unknown bypasses the same-token cooldown',async()=>{
+ let zone='America/Chicago'; const h=harness({}, {timeZone:()=>zone});
+ await h.controller.sync(); assert.equal(h.calls.posts[0].timeZone,zone);
+ await h.controller.sync(); assert.equal(h.calls.posts.length,1);
+ zone='Asia/Taipei'; await h.controller.sync(); assert.equal(h.calls.posts.length,2); assert.equal(h.calls.posts[1].timeZone,zone);
+ zone=null; await h.controller.sync(); assert.equal(h.calls.posts.length,3); assert.equal(h.calls.posts[2].timeZone,null);
+ h.controller.dispose();
+});
+test('timezone detection failure explicitly clears the prior zone in the request',async()=>{
+ let broken=false; const h=harness({}, {timeZone:()=>{if(broken)throw new Error('unknown');return 'UTC';}});
+ await h.controller.sync(); broken=true; await h.controller.sync();
+ assert.equal(h.calls.posts[1].timeZone,null); h.controller.dispose();
+});
+
+test('false zone acknowledgement keeps enrollment, retries boundedly, and never claims zone success',async()=>{
+ let recorded=false,zone='America/Chicago'; const posts=[];
+ const h=harness({}, {timeZone:()=>zone,http:{post:async(_path,body)=>{
+   posts.push(body); return {data:{registration:{installationId:'11111111-1111-4111-8111-111111111111',attachmentTag:'a'.repeat(32),timeZoneRecorded:recorded}}};
+ }}});
+ let result=await h.controller.sync(); assert.equal(result.state,'active'); assert.equal(result.timeZoneRecorded,false);
+ for(let i=0;i<100;i++) { result=await h.controller.sync(); assert.equal(result.timeZoneRecorded,false); }
+ assert.equal(posts.length,1); assert.equal(h.controller.current().attachmentTag,'a'.repeat(32));
+ h.advance(); await h.controller.sync(); assert.equal(posts.length,2);
+ assert.equal(posts[1].installationId,'11111111-1111-4111-8111-111111111111');
+ zone='Asia/Taipei'; recorded=true; result=await h.controller.sync();
+ assert.equal(posts.length,3); assert.equal(posts[2].timeZone,zone); assert.equal(result.timeZoneRecorded,true);
+ h.controller.dispose();
+});
+
+test('an older server without zone acknowledgement reports unknown, not true',async()=>{
+ const h=harness(); assert.equal((await h.controller.sync()).timeZoneRecorded,null); h.controller.dispose();
+});
+
+test('a superseded zone write preserves the protocol 2 display credential',async()=>{
+ const h=v2Harness({protocol:2,display:DISPLAY,timeZoneRecorded:false});
+ const result=await h.controller.sync(); assert.equal(result.state,'active'); assert.equal(result.timeZoneRecorded,false);
+ assert.equal(h.stored.length,1); assert.equal(h.dropped.length,0); assert.equal(h.cleared.length,0);
+ assert.equal('display' in result.registration,false); h.controller.dispose();
+});
+test('timezone changed during registration is refreshed on the next foreground, not treated as acknowledged',async()=>{
+ let zone='America/Chicago',finish;const posts=[];
+ const h=harness({}, {timeZone:()=>zone,http:{post:async(_path,body)=>{
+   posts.push(body); if(posts.length===1)await new Promise(resolve=>{finish=resolve;});
+   return {data:{registration:{installationId:'11111111-1111-4111-8111-111111111111',attachmentTag:'a'.repeat(32)}}};
+ }}});
+ const pending=h.controller.sync(); await tick(); zone='Asia/Tokyo'; finish(); await pending;
+ await h.controller.sync(); assert.equal(posts.length,2); assert.equal(posts[0].timeZone,'America/Chicago'); assert.equal(posts[1].timeZone,'Asia/Tokyo');
+ h.controller.dispose();
+});
 test('listeners precede registration; rapid reconciliation is one request, rotation retains identity',async()=>{
  const h=harness();assert.equal((await h.controller.sync()).state,'active');
  for(let i=0;i<100;i++)await h.controller.sync();assert.equal(h.calls.registers,1);assert.equal(h.calls.prompts,0);

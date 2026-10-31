@@ -10,6 +10,8 @@ import {
 } from "../contracts/verseRootSettingsSchema.js";
 import { invalidateSnapshotCache } from "./recommendationService.js";
 import { logger } from "../../shared/logger.js";
+import { settingsLocksFor, lockRefusal, imposeLocks } from "./parentLockReads.js";
+import { minorModeFor, clampSettings, settingLimits, minorModeRefusal } from "./minorModeRules.js";
 
 function clone(v) {
   return JSON.parse(JSON.stringify(v));
@@ -51,8 +53,19 @@ export async function getVerseRootSettings(req, res) {
 
     // Extract verse root sections with defaults
     const defaults = applyAgePrivacyDefaults({privacy:{},verseSystem:buildVerseSystemDefaults()}, await findUserById(userId));
-    const verseSystem = deepMerge(defaults.verseSystem, clone(stored.verseSystem || {}));
+    let verseSystem = deepMerge(defaults.verseSystem, clone(stored.verseSystem || {}));
     const verseOverrides = clone(stored.verseOverrides || {});
+    // PS-SAFE-API-014: a 16-17 account sees the personalisation the server
+    // enforces and which values it may choose (as GET /settings does).
+    let minorMode;
+    try {
+      const rules = await minorModeFor(userId);
+      verseSystem = clampSettings({ verseSystem }, rules).verseSystem;
+      minorMode = { active: rules.minorMode, limits: settingLimits(rules) };
+    } catch (rulesError) {
+      logger.warn({ code: rulesError?.code, context: "getVerseRootSettings.minorMode" }, "Minor-mode rules unavailable for the settings read");
+      minorMode = { active: null, state: "unavailable" };
+    }
 
     // Also load joined verses for the UI
     const joinedRows = await verseHubModel.getJoinedVerseSubaccounts(userId);
@@ -72,6 +85,7 @@ export async function getVerseRootSettings(req, res) {
       meta: {
         version: stored.verse_root_version || VERSE_ROOT_SETTINGS_VERSION,
         updatedAt: row?.updatedAt || null,
+        minorMode,
       },
     });
   } catch (error) {
@@ -131,6 +145,15 @@ export async function patchVerseRootSettings(req, res) {
 
   // ── Persist ──
   try {
+    // PS-AGE-API-904 and PS-SAFE-API-014: the personalisation and learning
+    // switches a linked parent set are the parent's (409, as PATCH /settings),
+    // and a 16-17 account's own patch cannot turn them on. Unreadable: 500.
+    const parentLocks = await settingsLocksFor(userId);
+    const lockRefused = lockRefusal(patch, parentLocks);
+    if (lockRefused) return res.status(409).json(lockRefused);
+    const minorRefused = minorModeRefusal(patch, await minorModeFor(userId), parentLocks);
+    if (minorRefused) return res.status(409).json(minorRefused);
+
     const row = await settingsModel.getSettingsRow(userId);
     const existing = clone(row?.settings || {});
 
@@ -181,6 +204,7 @@ export async function patchVerseRootSettings(req, res) {
     }
 
     existing.verse_root_version = VERSE_ROOT_SETTINGS_VERSION;
+    imposeLocks(existing, parentLocks);
 
     const choices = req.get?.('X-Rora-Privacy-Choice') === 'v1'
       ? Object.keys(patch.verseSystem?.data || {}).map(key=>`verseSystem.data.${key}`) : [];

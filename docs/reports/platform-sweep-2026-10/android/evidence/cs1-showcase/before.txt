@@ -1,0 +1,140 @@
+✔ legacy selection is uncertain, known selection is discardable, pending rows never expire as drafts (1.4353ms)
+✔ upload intent is durable before POST; only resource identity is saved, no URL or bytes (1.9893ms)
+✔ lost response, malformed success and HTTP refusal keep the original key and block another upload/discard (3.1811ms)
+✖ CS-1 definite stage refusals retain prose and a durable marker, retire bytes and never restage that upload (1.8265ms)
+✔ lookalike codes, ambiguous status and whole-request limits remain unresolved (1.0179ms)
+✖ late CS-1 refusal preserves newer text but never overwrites another account, coordinate or resource (0.6564ms)
+✖ failed refusal persistence never permits restaging the rejected upload (0.7029ms)
+✔ flush failure prevents upload; expired caller prevents a side effect (0.3516ms)
+✔ late upload preserves newer text; changed account or coordinate cannot overwrite another row (0.5961ms)
+✔ text/selected-file draft discard deletes only this row and sends nothing (0.4692ms)
+✔ pending save, legacy upload and unknown discard cannot be forgotten or resent (0.4733ms)
+✔ confirmed staged image removal precedes local discard; upload failure never masquerades as discard (0.636ms)
+✔ replacement keeps text and rotates upload key only after acknowledged image removal (0.3133ms)
+✔ failed removal flush retains the acknowledged receipt and retries local removal without DELETE (0.4018ms)
+✔ local discard is marked before delayed storage acknowledgement so a reopened editor stays locked (0.3627ms)
+✔ authoritative absent releases the legacy image but only explicit discard removes the local draft (0.7165ms)
+✔ staged pending/clear recovers only resource identity, retains the newest text and does not publish (0.647ms)
+✔ in-flight and bound remain protected from replacement, resending and discard (0.7003ms)
+✔ failed status, unknown states, mismatched identity and malformed receipts cannot release recovery (1.5856ms)
+✔ status cannot cross account, upload coordinate, save intent or staged-resource identity (0.6417ms)
+✔ a running upload from a previous editor blocks status reads until its outcome settles (0.4357ms)
+✔ a delayed status cannot erase a later durable upload receipt (0.2678ms)
+✔ lost DELETE then confirmed complete needs no second server mutation (0.4582ms)
+✔ cleanup retry keeps intent, requires a read, and retries exactly the known resource on explicit discard (0.5158ms)
+✔ cleanup retry without a resource receipt cannot guess a deletion path or forget the draft (0.2369ms)
+✔ v2 cleanup read restores its resource from the original upload ID; changed handles fail closed (0.995ms)
+✔ expired and discarded upload IDs retire without replay; explicit removal is local after expiry (0.8424ms)
+✔ staged after lost DELETE permits one explicit retry; bound-after-check refusal keeps the removal intent (0.3568ms)
+✔ confirmed absence after lost replacement preserves original replacement coordinate and text (0.3756ms)
+✔ unknown legacy cleanup receipts and failed status flush are never reported as durable removal (0.5459ms)
+✖ CS-1 typed refusals show safe exact copy instead of transport or provider detail (3.1698ms)
+✔ held and unreadable review never become plain saved/live (0.2542ms)
+✔ definite refusals allow a new request; mismatch, expiry and ambiguity preserve the original (0.3294ms)
+✔ create recovery reads, never republishes or infers a receipt from a title (0.2732ms)
+✔ edit recovery matches canonical id, every field, visibility and resource identities (0.3469ms)
+✔ feature and delete recover by resource state; denied reads do not claim deletion (0.5674ms)
+✔ local outcome ownership is opt-in and cannot suppress Main notices (3.0656ms)
+✔ registered Showcase V2 launches only for its exact server descriptor; V1 stays the default (607.9353ms)
+✔ create receipt resolves only its canonical native work and marks review unknown (0.9937ms)
+✔ absent, malformed, foreign-key receipts and denied native work never authorize replay (0.4522ms)
+✔ receipt-local errors require a separate explicit caller flag; Main defaults never change (0.4591ms)
+✔ Showcase upload status owns only an explicitly opted-in exact GET path (0.3281ms)
+✔ legacy Verse image outcomes require opt-in and an exact read/upload path (0.3614ms)
+✔ create replay needs a typed absent receipt, fresh exact capability and live durable owner (0.7883ms)
+✔ each ambiguous create replay rechecks the backend; rollback or failed read cannot resend (0.2658ms)
+ℹ tests 45
+ℹ suites 0
+ℹ pass 41
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 738.5073
+
+✖ failing tests:
+
+test at rora-frontend\tests\showcase-draft-recovery.test.mjs:58:1
+✖ CS-1 definite stage refusals retain prose and a durable marker, retire bytes and never restage that upload (1.8265ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'pending'
+  - 'refused'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/showcase-draft-recovery.test.mjs:62:36)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'pending',
+    expected: 'refused',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\showcase-draft-recovery.test.mjs:82:1
+✖ late CS-1 refusal preserves newer text but never overwrites another account, coordinate or resource (0.6564ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 'file_too_large_to_check'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/showcase-draft-recovery.test.mjs:86:60)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'file_too_large_to_check',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\showcase-draft-recovery.test.mjs:98:1
+✖ failed refusal persistence never permits restaging the rejected upload (0.7029ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /could not preserve/. Input:
+
+  'Error: Transport detail must not be shown'
+
+      at async TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/showcase-draft-recovery.test.mjs:100:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Transport detail must not be shown
+        at refused (file:///C:/rw/main-b4/rora-frontend/tests/showcase-draft-recovery.test.mjs:10:39)
+        at stageMedia (file:///C:/rw/main-b4/rora-frontend/tests/showcase-draft-recovery.test.mjs:101:26)
+        at stageImage (file:///C:/rw/main-b4/rora-frontend/src/blocks/features/showcase/showcaseDraftRecovery.js:59:23)
+        at async imageRequest (file:///C:/rw/main-b4/rora-frontend/src/blocks/features/showcase/showcaseDraftRecovery.js:22:16)
+        at async waitForActual (node:assert:646:5)
+        at async strict.rejects (node:assert:769:25)
+        at async TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/showcase-draft-recovery.test.mjs:100:3)
+        at async Test.run (node:internal/test_runner/test:1409:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),
+    expected: /could not preserve/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\verse-b6-showcase-operations.test.mjs:5:1
+✖ CS-1 typed refusals show safe exact copy instead of transport or provider detail (3.1698ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'Provider detail'
+  - 'This file is too large to check.'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/verse-b6-showcase-operations.test.mjs:7:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Provider detail',
+    expected: 'This file is too large to check.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

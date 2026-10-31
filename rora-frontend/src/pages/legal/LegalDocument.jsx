@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import InfoPageFrame from "./InfoPageFrame.jsx";
 import LegalContentsDropdown from "./LegalContentsDropdown.jsx";
+import StaticPublicDocument from "./StaticPublicDocument.jsx";
 
 export default function LegalDocument({ title, updated, policyKey, sections, documentNotice }) {
   const location = useLocation();
@@ -20,6 +21,8 @@ export default function LegalDocument({ title, updated, policyKey, sections, doc
       document.getElementById(active.id)?.scrollIntoView({ block: "start" });
     }
   }, [active.id, location.hash]);
+
+  if (import.meta.env.SSR) return <StaticPublicDocument {...{ title, updated, sections, documentNotice }} />;
 
   return <InfoPageFrame title={title} updated={updated} policyKey={policyKey} documentNotice={documentNotice} className="legal-reader">
     <LegalContentsDropdown title={title} sections={sections} activeIndex={activeIndex} onSelect={select} />

@@ -65,6 +65,7 @@ function harness({
   sendResult = { accepted: true, uncertain: false, messageId: "m1", failureClass: null, code: null, retryAfterSeconds: null, providerTimestampMs: null },
   providerReady = true,
   namespace = "com.rorasocial.trial",
+  ageStatus = { minorMode: false },
 } = {}) {
   const calls = { suppressed: [], failed: [], completed: [], disabled: [], sent: [], enqueued: [] };
   return {
@@ -99,6 +100,8 @@ function harness({
         isPushStoreMissing: () => false,
       },
       authority: {
+        // PS-AGE-API-903: an adult recipient unless a test says otherwise.
+        ageStatus: async () => { if (ageStatus instanceof Error) throw ageStatus; return ageStatus; },
         checkCurrentEvent: async (currentEvent) => {
           if (currentEvent.event_type === "verse_removed") return { ok: true };
           if (!versePreference.allowed) return { suppress: true, reason: versePreference.reason || 'verse_muted' };
@@ -441,4 +444,258 @@ test("one exploding delivery neither abandons the batch nor holds its lease", as
     h.calls.failed.some((call) => call.code === "worker_exception"),
     "the failed row must be released rather than left holding a lease until it lapses",
   );
+});
+
+// ─── PS-AGE-API-903 (owner 16-8): minor push quiet hours ─────────────────────
+// The harness clock is 2026-09-23T12:00:00Z, a Wednesday in September.
+// A zone as the latest registration recorded it (after its last_seen_at).
+const zoned = (time_zone, { reportedAt = "2026-09-23T09:00:01Z", lastSeenAt = "2026-09-23T09:00:00Z" } = {}) => ({
+  ...installation(), time_zone, time_zone_reported_at: reportedAt, last_seen_at: lastSeenAt,
+});
+test("903: a minor's push in quiet hours is suppressed (minor_quiet_hours); the same moment for an adult is sent", async () => {
+  const quietZone = "America/Los_Angeles"; // 05:00 local: overnight
+  const minor = harness({ ageStatus: { minorMode: true }, installationRow: zoned(quietZone) });
+  const suppressed = await sendOne(delivery(), minor.deps);
+  assert.deepEqual(suppressed, { outcome: "suppressed", reason: "minor_quiet_hours" });
+  assert.equal(minor.calls.sent.length, 0);
+  const adult = harness({ ageStatus: { minorMode: false }, installationRow: zoned(quietZone) });
+  assert.equal((await sendOne(delivery(), adult.deps)).outcome, "accepted");
+});
+
+test("903: a minor outside quiet hours is sent; an unknown zone is quiet; an unreadable age status retries, never sends", async () => {
+  const awake = harness({ ageStatus: { minorMode: true }, installationRow: zoned("Asia/Tokyo") }); // 21:00 Wednesday
+  assert.equal((await sendOne(delivery(), awake.deps)).outcome, "accepted");
+  const unknownZone = harness({ ageStatus: { minorMode: true }, installationRow: zoned(null) });
+  assert.deepEqual(await sendOne(delivery(), unknownZone.deps), { outcome: "suppressed", reason: "minor_quiet_hours" });
+  const unknownAge = harness({ ageStatus: { band: "unknown", minorMode: true }, installationRow: zoned("America/New_York") }); // 08:00 school
+  assert.equal((await sendOne(delivery(), unknownAge.deps)).reason, "minor_quiet_hours");
+  const down = harness({ ageStatus: new Error("db down"), installationRow: zoned("Asia/Tokyo") });
+  const result = await evaluateEligibility({ delivery: delivery(), installation: zoned("Asia/Tokyo"), event: event() }, down.deps);
+  assert.deepEqual(result, { retry: true, reason: "age_status_unavailable" });
+  assert.equal(down.calls.sent.length, 0);
+});
+
+// The iMac's review of 65d3093d (D), reviewerPushGaps: the old zone was Tokyo
+// (21:00, awake); the device moved to Los Angeles (05:00, quiet) and that
+// registration's zone write FAILED. The installation must read as unknown.
+import { recordInstallationTimeZone, currentInstallationTimeZone } from "../pushArch/pushInstallationModel.js";
+test("903 review D: a failed zone refresh never leaves the older zone trusted; the next recorded zone restores dispatch", async () => {
+  const failure = { code: "57014", message: "fixture cancelled update" };
+  const q = { update: () => q, eq: () => q, then: (resolve, reject) => Promise.resolve({ error: failure }).then(resolve, reject) };
+  q.select = () => q;
+  await assert.rejects(() => recordInstallationTimeZone({ installationId: INSTALLATION, userId: 11, timeZone: "America/Los_Angeles", generation: "2026-09-23T11:00:00Z" }, { from: () => q }));
+  // Registered with Tokyo at 09:00; the 11:00 registration refreshed the row but its zone write failed.
+  const stale = zoned("Asia/Tokyo", { reportedAt: "2026-09-23T09:00:01Z", lastSeenAt: "2026-09-23T11:00:00Z" });
+  assert.equal(currentInstallationTimeZone(stale), null);
+  const h = harness({ ageStatus: { minorMode: true }, installationRow: stale });
+  assert.deepEqual(await sendOne(delivery(), h.deps), { outcome: "suppressed", reason: "minor_quiet_hours" });
+  assert.equal(h.calls.sent.length, 0);
+  // Recovery: the next registration records Los Angeles (quiet now) ...
+  const recordedLa = zoned("America/Los_Angeles", { reportedAt: "2026-09-23T11:30:01Z", lastSeenAt: "2026-09-23T11:30:00Z" });
+  assert.equal((await sendOne(delivery(), harness({ ageStatus: { minorMode: true }, installationRow: recordedLa }).deps)).reason, "minor_quiet_hours");
+  // ... or Tokyo again (awake): the zone is current, the minor's push is sent.
+  const recordedTokyo = zoned("Asia/Tokyo", { reportedAt: "2026-09-23T11:30:01Z", lastSeenAt: "2026-09-23T11:30:00Z" });
+  assert.equal((await sendOne(delivery(), harness({ ageStatus: { minorMode: true }, installationRow: recordedTokyo }).deps)).outcome, "accepted");
+  // An adult is never affected by the zone's state.
+  assert.equal((await sendOne(delivery(), harness({ ageStatus: { minorMode: false }, installationRow: stale }).deps)).outcome, "accepted");
+});
+
+test("903: a restricted or held account gets no push at all (age_restricted), whatever its zone", async () => {
+  const { effectiveAgeStatus } = await import("../roraArch/contracts/storeAgeSignal.js");
+  const under16 = effectiveAgeStatus({ birthdayStatus: { known: true, valid: true, isMinor: false }, signals: [{ source: "apple_declared_age_range", status: "shared", lowerBound: 13, upperBound: 15 }] });
+  assert.equal(under16.restricted, true); assert.equal(under16.minorMode, false);
+  for (const ageStatus of [under16, { minorMode: false, restricted: false, held: true }, { minorMode: true, restricted: true }]) {
+    const h = harness({ ageStatus, installationRow: zoned("Asia/Tokyo") });
+    assert.deepEqual(await sendOne(delivery(), h.deps), { outcome: "suppressed", reason: "age_restricted" });
+    assert.equal(h.calls.sent.length, 0);
+  }
+});
+
+// The iMac's review of 7d5d944b (D), reviewerPushRace: registration A carries
+// Tokyo; the newer B refreshes the row and carries Los Angeles but its zone
+// write fails; A's delayed write arrives last. It must change nothing.
+test("903 review D (2): a delayed write from an older registration matches nothing; the newer registration's missing zone stays unknown", async () => {
+  const A = "2026-09-23T11:00:00.000Z", B = "2026-09-23T11:30:00.000Z";
+  const row = { ...installation(), time_zone: null, time_zone_reported_at: null, last_seen_at: B };
+  const writes = [];
+  const db = { from: () => { const filters = {}; let patch = null; const q = {
+    update: (p) => { patch = p; return q; }, eq: (c, v) => { filters[c] = v; return q; }, select: () => q,
+    then: (resolve, reject) => {
+      const matches = filters.installation_id === row.installation_id && Number(filters.user_id) === row.user_id && filters.last_seen_at === row.last_seen_at;
+      if (matches) Object.assign(row, patch);
+      writes.push({ matched: matches });
+      return Promise.resolve({ data: matches ? [{ installation_id: row.installation_id }] : [], error: null }).then(resolve, reject);
+    } }; return q; } };
+  assert.deepEqual(await recordInstallationTimeZone({ installationId: INSTALLATION, userId: 11, timeZone: "Asia/Tokyo", generation: A }, db), { zone: "Asia/Tokyo", recorded: false });
+  assert.deepEqual(writes, [{ matched: false }]);
+  assert.equal(row.time_zone, null);
+  const h = harness({ ageStatus: { minorMode: true }, installationRow: row });
+  assert.deepEqual(await sendOne(delivery(), h.deps), { outcome: "suppressed", reason: "minor_quiet_hours" });
+  assert.equal(h.calls.sent.length, 0);
+  // The next registration (generation C) records Tokyo for itself: current again, sent at 21:00 Tokyo.
+  const C = "2026-09-23T11:45:00.000Z";
+  row.last_seen_at = C;
+  assert.deepEqual(await recordInstallationTimeZone({ installationId: INSTALLATION, userId: 11, timeZone: "Asia/Tokyo", generation: C }, db), { zone: "Asia/Tokyo", recorded: true });
+  assert.equal(currentInstallationTimeZone(row), "Asia/Tokyo");
+  assert.equal((await sendOne(delivery(), harness({ ageStatus: { minorMode: true }, installationRow: row }).deps)).outcome, "accepted");
+});
+
+// The iMac's own reproduction of 7d5d944b (D) (reviewerPushRace.mjs), adapted
+// only to the corrected signature: each zone write names its registration's
+// generation. Real zone writer over memoryTables, real dispatcher; the provider
+// is a recorder. A refreshed at 11:59:00, B refreshed at 11:59:01 and its zone
+// write failed, then A's delayed write arrives.
+import { createMemoryTables } from "./helpers/memoryTables.mjs";
+import { quietHoursActive } from "../roraArch/contracts/minorQuietHours.js";
+test("903 review D (reviewer sequence): the older registration's delayed write matches nothing; the LA quiet hours hold", async () => {
+  const A = "2026-09-23T11:59:00.000000Z", B = "2026-09-23T11:59:01.000000Z";
+  const mem = createMemoryTables({ push_installations: [installation({ last_seen_at: A, time_zone: null, time_zone_reported_at: null })] });
+  await mem.client.from("push_installations").update({ last_seen_at: B }).eq("installation_id", INSTALLATION);
+  const q = { update: () => q, eq: () => q, select: () => q, then: (resolve, reject) => Promise.resolve({ error: { code: "57014" } }).then(resolve, reject) };
+  await assert.rejects(() => recordInstallationTimeZone({ installationId: INSTALLATION, userId: 11, timeZone: "America/Los_Angeles", generation: B }, { from: () => q }));
+  assert.deepEqual(await recordInstallationTimeZone({ installationId: INSTALLATION, userId: 11, timeZone: "Asia/Tokyo", generation: A }, mem.client), { zone: "Asia/Tokyo", recorded: false });
+  const stored = mem.tables.push_installations[0];
+  assert.equal(stored.time_zone, null, "A's zone was not written");
+  assert.equal(currentInstallationTimeZone(stored), null);
+  const h = harness({ ageStatus: { minorMode: true }, installationRow: stored });
+  assert.equal(quietHoursActive({ now: new Date(h.deps.now()), timeZone: "America/Los_Angeles" }).quiet, true);
+  assert.deepEqual(await sendOne(delivery(), h.deps), { outcome: "suppressed", reason: "minor_quiet_hours" });
+  assert.equal(h.calls.sent.length, 0);
+});
+
+// ─── PS-AGE-API-903, the iMac's review of 35a36bb9 (D): every ordering of a
+// zone write against registration create, renew, replace, attach and logout,
+// under ONE rule: each registration write sets a fresh generation strictly
+// above the one it read, and the database write itself is fenced on
+// last_seen_at < that generation (it can never move back); a zone write
+// applies only while the row still carries its own generation; dispatch trusts
+// a zone only while its stamp is the current generation. Real model over
+// memoryTables; delays are injected at the database boundary; the provider is
+// a recorder. ───────────────────────────────────────────────────────────────
+import * as realModel from "../pushArch/pushInstallationModel.js";
+import { attachInstallation } from "../pushArch/pushRegistrationService.js";
+const G0 = "2026-09-23T10:00:00.000000Z";
+const binding = (over = {}) => installation({ session_ref: null, last_seen_at: G0, time_zone: null, time_zone_reported_at: null, binding_confirmed_at: "2026-09-23T09:00:00Z", ...over });
+const zone = (db, generation, timeZone) => realModel.recordInstallationTimeZone({ installationId: INSTALLATION, userId: 11, timeZone, generation }, db);
+const renewArgs = { installationId: INSTALLATION, userId: 11, expectedRevision: 4, expectedLabel: null };
+/** A client whose next update on push_installations runs `during()` after the writer allocated its generation and before the write lands. */
+function pausedUpdate(mem, during) {
+  let fired = false;
+  return { from(name) {
+    const q = mem.client.from(name);
+    if (name !== "push_installations") return q;
+    const update = q.update.bind(q);
+    q.update = (patch) => { const u = update(patch); const finish = u.maybeSingle.bind(u);
+      u.maybeSingle = async () => { if (!fired) { fired = true; await during(); } return finish(); }; return u; };
+    return q;
+  } };
+}
+async function dispatchAs(row, ageStatus = { minorMode: true }) {
+  const h = harness({ ageStatus, installationRow: row });
+  return { outcome: await sendOne(delivery(), h.deps), sent: h.calls.sent.length };
+}
+
+test("903 D ordering 1 (the reviewer's): an older renewal that allocated first and lands after a newer renewal + zone matches nothing; LA stands", async () => {
+  const mem = createMemoryTables({ push_installations: [binding()] });
+  let newer;
+  const older = await realModel.touchAttachment({ ...renewArgs, expectedSeen: G0 }, pausedUpdate(mem, async () => {
+    newer = String((await realModel.touchAttachment({ ...renewArgs, expectedSeen: G0 }, mem.client)).last_seen_at);
+    assert.equal((await zone(mem.client, newer, "America/Los_Angeles")).recorded, true);
+  }));
+  assert.equal(older, null, "the older renewal is fenced out");
+  const row = mem.tables.push_installations[0];
+  assert.equal(row.last_seen_at, newer, "the generation never moved back");
+  assert.equal(currentInstallationTimeZone(row), "America/Los_Angeles");
+  assert.deepEqual(await dispatchAs(row), { outcome: { outcome: "suppressed", reason: "minor_quiet_hours" }, sent: 0 });
+});
+
+test("903 D ordering 2: the same overlap with the newer zone write FAILING leaves the zone unknown (quiet), never the older one", async () => {
+  const mem = createMemoryTables({ push_installations: [binding({ time_zone: "Asia/Tokyo", time_zone_reported_at: G0 })] });
+  const older = await realModel.touchAttachment({ ...renewArgs, expectedSeen: G0 }, pausedUpdate(mem, async () => {
+    await realModel.touchAttachment({ ...renewArgs, expectedSeen: G0 }, mem.client); // its zone write then fails: nothing recorded
+  }));
+  assert.equal(older, null);
+  const row = mem.tables.push_installations[0];
+  assert.equal(currentInstallationTimeZone(row), null, "the Tokyo zone belongs to G0, which is no longer current");
+  assert.deepEqual(await dispatchAs(row), { outcome: { outcome: "suppressed", reason: "minor_quiet_hours" }, sent: 0 });
+  assert.equal((await dispatchAs(row, { minorMode: false })).outcome.outcome, "accepted", "an adult is unaffected");
+});
+
+test("903 D ordering 3: replace token — an older rotation landing after a newer renewal changes nothing (neither generation nor token)", async () => {
+  // sealToken needs a protected-data key: a synthetic fixture key for this test only.
+  const saved = { a: process.env.RORA_DATA_KEY_ACTIVE, k: process.env.RORA_DATA_KEY_T1 };
+  process.env.RORA_DATA_KEY_ACTIVE = "t1"; process.env.RORA_DATA_KEY_T1 = Buffer.alloc(32, 7).toString("base64");
+  try {
+    const mem = createMemoryTables({ push_installations: [binding({ token_hash: "h:old" })] });
+    const read = { ...mem.tables.push_installations[0] };
+    let renewedAt;
+    const older = await realModel.replaceToken({ installation: read, token: "x".repeat(150) }, pausedUpdate(mem, async () => {
+      renewedAt = String((await realModel.touchAttachment({ ...renewArgs, expectedSeen: G0 }, mem.client)).last_seen_at);
+    }));
+    const row = mem.tables.push_installations[0];
+    assert.equal(older, null, "the older rotation is fenced out");
+    assert.equal(row.token_hash, "h:old", "the token did not regress");
+    assert.equal(row.last_seen_at, renewedAt, "the generation did not regress");
+  } finally {
+    if (saved.a === undefined) delete process.env.RORA_DATA_KEY_ACTIVE; else process.env.RORA_DATA_KEY_ACTIVE = saved.a;
+    if (saved.k === undefined) delete process.env.RORA_DATA_KEY_T1; else process.env.RORA_DATA_KEY_T1 = saved.k;
+  }
+});
+
+test("903 D ordering 4: attach/transfer — a write that allocated before a newer renewal landed is fenced out", async () => {
+  const mem = createMemoryTables({ push_installations: [binding()] });
+  const read = { ...mem.tables.push_installations[0] };
+  const older = await realModel.attachAccount({ installation: read, userId: 22, from: { userId: 11, sessionRef: null } }, pausedUpdate(mem, async () => {
+    await realModel.touchAttachment({ ...renewArgs, expectedSeen: G0 }, mem.client);
+  }));
+  assert.equal(older, null, "decided again from a fresh read by the service (conflict)");
+  assert.equal(Number(mem.tables.push_installations[0].user_id), 11);
+});
+
+test("903 D ordering 5: logout — a zone write delayed past a detach matches nothing; a later registration needs its own zone", async () => {
+  const mem = createMemoryTables({ push_installations: [binding()] });
+  const a = await realModel.touchAttachment({ ...renewArgs, expectedSeen: G0 }, mem.client);
+  assert.ok(await realModel.detachAccount({ installationId: INSTALLATION, expectedRevision: 4, reason: "logout" }, mem.client));
+  assert.equal((await zone(mem.client, a.last_seen_at, "Asia/Tokyo")).recorded, false, "a detached row takes no zone");
+  assert.equal(mem.tables.push_installations[0].time_zone, null);
+});
+
+test("903 D ordering 6: create, then renew — the create's zone is current only until the renewal; the renewal's own zone restores it", async () => {
+  const mem = createMemoryTables({ push_installations: [binding()] });
+  // Generations are copied as strings: the in-memory double returns its stored row object.
+  const g1 = String((await realModel.touchAttachment({ ...renewArgs, expectedSeen: G0 }, mem.client)).last_seen_at);
+  assert.equal((await zone(mem.client, g1, "Asia/Tokyo")).recorded, true);
+  assert.equal(currentInstallationTimeZone(mem.tables.push_installations[0]), "Asia/Tokyo");
+  const g2 = String((await realModel.touchAttachment({ ...renewArgs, expectedSeen: g1 }, mem.client)).last_seen_at);
+  assert.equal(currentInstallationTimeZone(mem.tables.push_installations[0]), null, "unknown until the renewal records its own");
+  assert.equal((await zone(mem.client, g1, "Asia/Tokyo")).recorded, false, "the old generation's late write matches nothing");
+  assert.equal((await zone(mem.client, g2, "America/Los_Angeles")).recorded, true);
+  assert.equal(currentInstallationTimeZone(mem.tables.push_installations[0]), "America/Los_Angeles");
+});
+
+test("903 D: a fresh generation is strictly above the one read, even when this process's clock is behind it", () => {
+  const ahead = "2099-01-01T00:00:00.000001Z";
+  assert.ok(realModel.stampMicros(realModel.registrationStamp(Date.parse("2026-01-01T00:00:00Z"), ahead)) > realModel.stampMicros(ahead));
+});
+
+test("903 D (service): the REAL attachInstallation answers a superseded same-binding renewal 200 WITHOUT a generation, so no zone is recorded", async () => {
+  const mem = createMemoryTables({ push_installations: [binding({ token_hash: "h:" + "z".repeat(150), platform: "android", provider: "fcm" })] });
+  const bound = (db) => ({ ...realModel, hashToken: (t) => `h:${t}`, isPushStoreMissing: () => false,
+    findByInstallationId: (id) => realModel.findByInstallationId(id, db), findLiveByTokenHash: (a) => realModel.findLiveByTokenHash(a, db),
+    touchAttachment: (a) => realModel.touchAttachment(a, db), replaceToken: (a) => realModel.replaceToken(a, db),
+    attachAccount: (a) => realModel.attachAccount(a, db), createAttachedInstallation: (a) => realModel.createAttachedInstallation(a, db),
+    confirmBinding: (a) => realModel.confirmBinding(a, db), detachAccount: (a) => realModel.detachAccount(a, db) });
+  const deps = (db) => ({ installationModel: bound(db), now: () => Date.now(),
+    providerStatus: () => ({ enabled: true, environment: "development", fcm: { ready: true, appNamespace: "com.rorasocial.trial", projectId: "p" }, apns: { ready: true, appNamespace: "com.rorasocial.trial", topic: "t" } }) });
+  const args = { userId: 11, platform: "android", token: "z".repeat(150), installationId: INSTALLATION };
+  let newer;
+  const older = await attachInstallation(args, deps(pausedUpdate(mem, async () => {
+    newer = await attachInstallation(args, deps(mem.client));
+    assert.equal((await zone(mem.client, newer.registrationGeneration, "America/Los_Angeles")).recorded, true);
+  })));
+  assert.equal(newer.status, 200);
+  assert.ok(newer.registrationGeneration, "the newer registration has its generation");
+  assert.equal(older.status, 200, "the superseded renewal still answers (the binding is live)");
+  assert.equal(older.registrationGeneration, undefined, "no generation: registerInstallation records no zone (timeZoneRecorded false)");
+  assert.equal(currentInstallationTimeZone(mem.tables.push_installations[0]), "America/Los_Angeles");
 });

@@ -1,3 +1,5 @@
+import { PostImage, PostVideo, RemovedPost } from '../feed/PostMedia.jsx';
+import { postMediaView } from '../contracts/postAdmission.js';
 import useVerseEngagement from '../engagement/useVerseEngagement.js';
 import { VerseCommentsSetting } from '../engagement/VerseOwnerControls.jsx';
 import { postAudienceLabel } from '../components/sharePresentation.js';
@@ -10,7 +12,6 @@ import { buildVerseShareTarget } from './verseShareTarget.js';
 import ProfileVerseComments from './ProfileVerseComments.jsx';
 import { profileVerseCommentResource } from './profileVerseCommentResource.js';
 import useCommentController from '../../components/discussion/useCommentController.js';
-import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import ProtectedImage from "../../components/media/ProtectedImage.jsx";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { toLayoutLength } from "../../displayScale/displayScale.js";
@@ -390,10 +391,16 @@ function SavedLibraryItem({
 }) {
   const navigate = useNavigate();
   const { openProfileByUsername, openProfileForUser } = useMain();
-  const [packet, setPacket] = useState(() => {
-    const savedPacket = packetFromSaved(item);
-    return { ...savedPacket, meta: { ...savedPacket.meta, isSaved: isOwner } };
-  });
+  const [localPacket, setLocalPacket] = useState(null);
+  const savedPacket = packetFromSaved(item);
+  const sourcePacket = { ...savedPacket, meta: { ...savedPacket.meta, isSaved: isOwner } };
+  // Local like/save patches belong to one source snapshot. A refreshed removed
+  // packet must replace its old bytes and text in this render, not a later effect.
+  const packet = localPacket?.source === item ? localPacket.packet : sourcePacket;
+  const setPacket = update => setLocalPacket(previous => ({ source: item,
+    packet: typeof update === 'function'
+      ? update(previous?.source === item ? previous.packet : sourcePacket) : update,
+  }));
   const [focusOpen, setFocusOpen] = useState(false);
   const mediaItems = useMemo(() => getSavedMediaItems(packet, item), [item, packet]);
   const firstMedia = mediaItems[0] || null;
@@ -522,7 +529,7 @@ function SavedLibraryItem({
   return (
     <div className="main-profile-saved-native-card" data-saved-tile>
       <JoinedPostChrome packet={packet} onSave={unsave} staticPreview>
-      {usesNativeWorkRenderer ? (
+      {postMediaView(packet).removed ? <RemovedPost post={packet} /> : usesNativeWorkRenderer ? (
         <div className="main-profile-saved-feed-card main-feed-packet-shell" role="button" tabIndex={0} aria-label={`Open saved content: ${title}`}
           onClick={() => setFocusOpen(true)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setFocusOpen(true); } }}>
           <div inert className="main-saved-tile-static">{renderedCard}</div>
@@ -543,8 +550,8 @@ function SavedLibraryItem({
         >
           {firstMedia ? (
             firstMedia.kind === "video"
-              ? <ProtectedVideo src={firstMedia.url} muted playsInline preload="metadata" />
-              : <ProtectedImage src={firstMedia.url} alt="" loading="lazy" />
+              ? <PostVideo post={packet} src={firstMedia.url} muted playsInline preload="metadata" />
+              : <PostImage post={packet} src={firstMedia.url} alt="" loading="lazy" />
           ) : null}
           <span className="main-profile-saved-strip-shade" aria-hidden="true" />
           <span className="main-profile-saved-strip-head">

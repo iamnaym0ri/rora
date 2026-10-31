@@ -1,0 +1,108 @@
+{
+  "at": "2026-10-30T00:14:28.301Z",
+  "execution": "android-mvu1z7te-bzmyb.a2",
+  "implementationBase": "ad5b18844115c00fe1b063373b7d84b090b22efc",
+  "completionBase": "e1c5351a151ae24a046e288363b5e7b08ca5ee8f",
+  "clientInput": "8c23deea7906ae920b38b1a18e667ef5fcf0b61c",
+  "inputArtifactsVerified": 4,
+  "verdict": "Source/local fixture implementation; independent, installed and live proof outstanding",
+  "ids": [
+    "PS-GEO-API-905",
+    "PS-AGE-LEGAL-901",
+    "PS-AGE-API-902"
+  ],
+  "originalServer": "8948152eda85589a371a316badb66cf928d333f0",
+  "newerServer": "c68a7c292b1e7b95224aba797da8d4643062a47f",
+  "newerContractVersion": "signup-gates-2026-10-29.2",
+  "newerContractSha256": "8549fcc657cbb2fb65568cb439adf5aa64e83e3cacfadc029e3971ae96128a19",
+  "newerContractWireShapesUnchanged": true,
+  "browserRetry": {
+    "checks": 71,
+    "external": 0,
+    "unexpectedNetwork": 0,
+    "proof": "actual shared components, synthetic accounts and server-shaped responses; no installed/live/store verdict"
+  },
+  "nodeTests": {
+    "passed": 3,
+    "failed": 0,
+    "repeatedInRetry": true
+  },
+  "birthdayRegression": {
+    "checks": 54,
+    "external": 0,
+    "unexpectedNetwork": 0,
+    "driver": "tests/fixtures/platform-sweep-birthday.browser.mjs",
+    "substitution": "Origin port only: 4217 to isolated 4223. Prior actual-component suite repeated for touched birthday/signup/support surfaces.",
+    "proof": "Local fixture only",
+    "carriedFromAttempt1": true
+  },
+  "focusedLint": {
+    "errors": 0,
+    "warnings": 0,
+    "repeatedInRetry": true
+  },
+  "sourceHashes": {
+    "rora-frontend/src/main/utils/oauthErrorCopy.js": "9fa03bd0f6075655db1a30ea1695f1fcf44412833d6ac46a5511fa09e2021645",
+    "rora-frontend/src/pages/Login.jsx": "c0374ede60c93ca44ea88885b4b8bd37263db01ad6d2a1aa06388b279845a1e9",
+    "rora-frontend/src/pages/Register.jsx": "ffa43526ee73c81cb04b68e1c89861e616bbcfdf1b22cb96416ca10b9828f7b3",
+    "rora-frontend/src/pages/RegisterComplete.jsx": "e52f0325f4c30f4f4c67234ee033e6521073578b9240a74d5715cfa607df229e",
+    "rora-frontend/src/pages/auth/BirthdayCompletion.jsx": "34684ae634e1eb0e7c4d13d04bd50ca46ecc00974e22ca57e4b0892f6cc2a907",
+    "rora-frontend/src/pages/auth/signup-layout.css": "ca785859a6953ce085d366d52a55fb39ea77223c45b30689301f175dbdc71efc",
+    "rora-frontend/src/pages/auth/signupAvailability.js": "98e9ba5cc818c88e91191cc9ea2c0d7d20da11c526d9cfa5d4efc3728aaeff39",
+    "rora-frontend/src/pages/auth/signupGates.js": "eab68dbd11fc8acf560754ebaf881a7a1e26b749229c86fa1f2a4cce0aadf65d",
+    "rora-frontend/src/pages/auth/SignupGate.jsx": "f6d7da32a0abb9b7ad23682037465e77591a2576f431b0b72dc09c58e0d4218f",
+    "rora-frontend/tests/signupGates.test.mjs": "b1965ebe80b3502af03dec698bff529a6d7e70c1b443dd4ffeddbef60e82a17f",
+    "rora-frontend/tests/fixtures/platform-sweep-signup-gates.html": "7352d0fdb2bc5a5790bdd0a8949f1da5508b1939b892b19223981aad028cbc37",
+    "rora-frontend/tests/fixtures/platform-sweep-signup-gates.jsx": "f33e7bc95afce3c4471d955594286d0b89a18748651d959720a05832253c61b1",
+    "rora-frontend/tests/fixtures/platform-sweep-signup-gates.browser.mjs": "0b05c066e288c17edc524035729be21bfe826907c935d637c391e5c5cda90aab"
+  },
+  "legal": {
+    "localMismatches": [
+      "rora-frontend/src/main/settings/SettingsPage.jsx",
+      "rora-frontend/src/main/utils/oauthErrorCopy.js",
+      "rora-frontend/src/pages/Contact.jsx",
+      "rora-frontend/src/pages/Login.jsx",
+      "rora-frontend/src/pages/Register.jsx",
+      "rora-frontend/src/pages/RegisterComplete.jsx",
+      "rora-frontend/src/pages/auth/BirthdayCompletion.jsx",
+      "rora-frontend/src/pages/auth/BirthdayFields.jsx",
+      "rora-frontend/src/pages/auth/signup-layout.css"
+    ],
+    "latestServer": "35a36bb9b3fb7e21618c02456b04a4e56d2aa4c5",
+    "stillRequired": [
+      "rora-frontend/src/main/utils/oauthErrorCopy.js",
+      "rora-frontend/src/pages/Login.jsx",
+      "rora-frontend/src/pages/Register.jsx",
+      "rora-frontend/src/pages/RegisterComplete.jsx",
+      "rora-frontend/src/pages/auth/BirthdayCompletion.jsx",
+      "rora-frontend/src/pages/auth/signup-layout.css"
+    ],
+    "activationAllowed": false
+  },
+  "findingsAndSocialLedgerUnchangedFromCompletionBase": true,
+  "guards": [
+    {
+      "path": "rora-frontend/vercel.json",
+      "disabled": true
+    },
+    {
+      "path": "rora-landing/vercel.json",
+      "disabled": true
+    },
+    {
+      "path": "rora-waitlist/vercel.json",
+      "disabled": true
+    }
+  ],
+  "phone": {
+    "freshStatus": "2026-10-30T00:07:48.027Z: launcher, no keyboard/keyguard/lock/forward, installed1.0.0/build2 lastUpdate2026-10-28 unchanged",
+    "backgroundAppDataRead": "timed out; diagnostic forward removed; no fresh app-data verdict",
+    "preservationCarriedFrom": "e1c5351a1 / android-installed #1243; no phone input or social action in this task"
+  },
+  "limitations": [
+    "No ordinary build or install; legal binding refresh pending",
+    "No new account/provider/live request",
+    "Server 428 pre-mutation semantics need confirmation",
+    "Server #1240 source not merged in this fix chunk; separate incorporation/review pending"
+  ]
+}

@@ -14,14 +14,13 @@
 import * as repository from "../moderation/repository.js";
 import * as authService from "./privilegeAuthService.js";
 import * as accountModel from "./privilegeAccountModel.js";
-import * as auditService from "./privilegeAuditService.js";
+import { auditedChange } from "./auditedChange.js";
 import { assertCan, requiresStepUp } from "./privilegePolicyGate.js";
 import {
   assertNoSelfTarget,
   assertTargetTierAsymmetry,
   invalidatePrivilegedSessionsFor,
 } from "./privilegeSafetyGuard.js";
-import { logger } from "../../shared/logger.js";
 import {
   EMERGENCY_STATES,
   PRIV_AUDIT_ACTIONS,
@@ -55,15 +54,11 @@ export async function activateWritesDisabled(actor, params = {}, reqContext = {}
 
   const previousState = await repository.getEmergencyState();
 
-  const newState = await repository.updateEmergencyState({
-    state: EMERGENCY_STATES.WRITES_DISABLED,
-    activatedBy: actor.id,
-    message: params.message || "Platform writes temporarily disabled",
-  });
-
-  auditService.recordAuditEvent({
-    actorAccountId: actor.id,
-    actorTier: actor.tier,
+  // PS-ADMIN-API-054 (the iMac's review of 2c34e54a, A): a required, correlated
+  // attempt record before the change, then the completed or failed record
+  // (auditedChange.js). Nothing changes if the attempt cannot be recorded.
+  return auditedChange({
+    actor, reqContext,
     actionType: PRIV_AUDIT_ACTIONS.PLATFORM_KILL_SWITCH_ACTIVATED,
     targetType: PRIV_AUDIT_TARGETS.PLATFORM,
     payload: {
@@ -71,12 +66,14 @@ export async function activateWritesDisabled(actor, params = {}, reqContext = {}
       newState: EMERGENCY_STATES.WRITES_DISABLED,
       message: params.message,
     },
-    ipAddress: reqContext.ipAddress,
-    sessionId: reqContext.sessionId,
     stepUpVerified: true,
-  }).catch((err) => logger.error({ err, context: 'emergencyControls' }, 'Audit event write failed'));
-
-  return newState;
+  }, async (step) => {
+    return step("update_emergency_state", () => repository.updateEmergencyState({
+      state: EMERGENCY_STATES.WRITES_DISABLED,
+      activatedBy: actor.id,
+      message: params.message || "Platform writes temporarily disabled",
+    }));
+  });
 }
 
 /**
@@ -95,15 +92,11 @@ export async function activateFullLockdown(actor, params = {}, reqContext = {}) 
 
   const previousState = await repository.getEmergencyState();
 
-  const newState = await repository.updateEmergencyState({
-    state: EMERGENCY_STATES.FULL_LOCKDOWN,
-    activatedBy: actor.id,
-    message: params.message || "Platform under emergency lockdown",
-  });
-
-  auditService.recordAuditEvent({
-    actorAccountId: actor.id,
-    actorTier: actor.tier,
+  // PS-ADMIN-API-054 (the iMac's review of 2c34e54a, A): a required, correlated
+  // attempt record before the change, then the completed or failed record
+  // (auditedChange.js). Nothing changes if the attempt cannot be recorded.
+  return auditedChange({
+    actor, reqContext,
     actionType: PRIV_AUDIT_ACTIONS.PLATFORM_KILL_SWITCH_ACTIVATED,
     targetType: PRIV_AUDIT_TARGETS.PLATFORM,
     payload: {
@@ -111,12 +104,14 @@ export async function activateFullLockdown(actor, params = {}, reqContext = {}) 
       newState: EMERGENCY_STATES.FULL_LOCKDOWN,
       message: params.message,
     },
-    ipAddress: reqContext.ipAddress,
-    sessionId: reqContext.sessionId,
     stepUpVerified: true,
-  }).catch((err) => logger.error({ err, context: 'emergencyControls' }, 'Audit event write failed'));
-
-  return newState;
+  }, async (step) => {
+    return step("update_emergency_state", () => repository.updateEmergencyState({
+      state: EMERGENCY_STATES.FULL_LOCKDOWN,
+      activatedBy: actor.id,
+      message: params.message || "Platform under emergency lockdown",
+    }));
+  });
 }
 
 /**
@@ -134,25 +129,23 @@ export async function deactivateKillSwitch(actor, reqContext = {}) {
 
   const previousState = await repository.getEmergencyState();
 
-  const newState = await repository.updateEmergencyState({
-    state: EMERGENCY_STATES.NORMAL,
-  });
-
-  auditService.recordAuditEvent({
-    actorAccountId: actor.id,
-    actorTier: actor.tier,
+  // PS-ADMIN-API-054 (the iMac's review of 2c34e54a, A): a required, correlated
+  // attempt record before the change, then the completed or failed record
+  // (auditedChange.js). Nothing changes if the attempt cannot be recorded.
+  return auditedChange({
+    actor, reqContext,
     actionType: PRIV_AUDIT_ACTIONS.PLATFORM_KILL_SWITCH_DEACTIVATED,
     targetType: PRIV_AUDIT_TARGETS.PLATFORM,
     payload: {
       previousState: previousState.state,
       newState: EMERGENCY_STATES.NORMAL,
     },
-    ipAddress: reqContext.ipAddress,
-    sessionId: reqContext.sessionId,
     stepUpVerified: true,
-  }).catch((err) => logger.error({ err, context: 'emergencyControls' }, 'Audit event write failed'));
-
-  return newState;
+  }, async (step) => {
+    return step("update_emergency_state", () => repository.updateEmergencyState({
+      state: EMERGENCY_STATES.NORMAL,
+    }));
+  });
 }
 
 /**
@@ -168,20 +161,19 @@ export async function massSessionRevoke(actor, reqContext = {}) {
     throw Object.assign(new Error("Step-up authentication required"), { status: 403, code: "step_up_required" });
   }
 
-  await authService.invalidateAllSessionsExcept(reqContext.sessionId);
-
-  auditService.recordAuditEvent({
-    actorAccountId: actor.id,
-    actorTier: actor.tier,
+  // PS-ADMIN-API-054 (the iMac's review of 2c34e54a, A): a required, correlated
+  // attempt record before the change, then the completed or failed record
+  // (auditedChange.js). Nothing changes if the attempt cannot be recorded.
+  return auditedChange({
+    actor, reqContext,
     actionType: PRIV_AUDIT_ACTIONS.SESSION_FORCE_REVOKED,
     targetType: PRIV_AUDIT_TARGETS.SESSION,
     payload: { scope: "all_except_current" },
-    ipAddress: reqContext.ipAddress,
-    sessionId: reqContext.sessionId,
     stepUpVerified: true,
-  }).catch((err) => logger.error({ err, context: 'emergencyControls' }, 'Audit event write failed'));
-
-  return { revoked: true };
+  }, async (step) => {
+    await step("invalidate_all_sessions", () => authService.invalidateAllSessionsExcept(reqContext.sessionId));
+    return { revoked: true };
+  });
 }
 
 /**
@@ -201,18 +193,11 @@ export async function forceAccountSuspend(actor, targetAccountId, reqContext = {
   assertNoSelfTarget({ actor, targetAccountId, action: "force_account_suspend" });
   assertTargetTierAsymmetry({ actor, target, action: "force_account_suspend" });
 
-  await accountModel.suspendAccount(targetAccountId);
-  await invalidatePrivilegedSessionsFor({
-    targetAccountId,
-    reason: "emergency_privileged_account_suspended",
-    actor,
-    session: { id: reqContext.sessionId },
-    ipAddress: reqContext.ipAddress,
-  });
-
-  auditService.recordAuditEvent({
-    actorAccountId: actor.id,
-    actorTier: actor.tier,
+  // PS-ADMIN-API-054 (the iMac's review of 2c34e54a, A): a required, correlated
+  // attempt record before the change, then the completed or failed record
+  // (auditedChange.js). Nothing changes if the attempt cannot be recorded.
+  return auditedChange({
+    actor, reqContext,
     actionType: PRIV_AUDIT_ACTIONS.ACCOUNT_SUSPENDED,
     targetType: PRIV_AUDIT_TARGETS.PRIVILEGED_ACCOUNT,
     targetId: targetAccountId,
@@ -221,9 +206,11 @@ export async function forceAccountSuspend(actor, targetAccountId, reqContext = {
       targetTier: target.tier,
       emergency: true,
     },
-    ipAddress: reqContext.ipAddress,
-    sessionId: reqContext.sessionId,
-  }).catch((err) => logger.error({ err, context: 'emergencyControls' }, 'Audit event write failed'));
-
-  return { suspended: true };
+  }, async (step) => {
+    await step("suspend_account", () => accountModel.suspendAccount(targetAccountId));
+    await step("invalidate_sessions", () => invalidatePrivilegedSessionsFor({
+      targetAccountId, reason: "emergency_privileged_account_suspended", actor, session: { id: reqContext.sessionId }, ipAddress: reqContext.ipAddress,
+    }));
+    return { suspended: true };
+  });
 }

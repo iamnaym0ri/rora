@@ -1,0 +1,10 @@
+{
+  "commit": "1bc24f8a6314faf4b74c81ebaba1ac2b0a70f318",
+  "artifacts": {
+    "phase3-round2.md": "8d347eaa7177229e5a77d565980d71d0785132d6de33f21636cb23115fb11111",
+    "contracts/parent-link-contract.json": "7eeaca06ee72c4a22a1eaa5c7a4c45f0c2787c8243f54fe9eca36e84d30acc6c",
+    "context.md": "889934778403c82964d619556d6ce3325e073ba3a16c94643b0ac3af17e00185",
+    "evidence/r3-carry/parentLinks-pgproof.json": "4c0a3a38a9b53ad9b97c950e3641315ac8b4f09c01688cc4c1097b94eed0fb0a",
+    "evidence/r3-carry/takedownRequests-pgproof.json": "d6c13dfe56d9cede581a454adf91812c3d6fb3876e217355e4ac0d2248a6a719"
+  }
+}

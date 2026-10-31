@@ -1,6 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { showcaseSaveOutcome, showcaseDefiniteFailure, showcaseWorkMatches, reconcileShowcaseSave, checkShowcaseMutation } from '../src/blocks/features/showcase/showcaseOperations.js';
+import { showcaseSaveOutcome, showcaseDefiniteFailure, showcaseWorkMatches, reconcileShowcaseSave, checkShowcaseMutation, showcaseFailureNotice } from '../src/blocks/features/showcase/showcaseOperations.js';
+
+test('CS-1 typed refusals show safe exact copy instead of transport or provider detail', () => {
+  for (const code of ['file_too_large_to_check', 'unsupported_media_type', 'invalid_media_bytes']) {
+    assert.equal(showcaseFailureNotice({ message: 'Transport detail', response: { status: 400, data: { code, error: 'Provider detail' } } }),
+      code === 'file_too_large_to_check' ? 'This file is too large to check.' : "this file can't be used");
+  }
+});
 
 test('held and unreadable review never become plain saved/live', () => {
   assert.equal(showcaseSaveOutcome({ review: { status: 'in_review' } }).outcome, 'held');
@@ -86,6 +93,18 @@ test('receipt-local errors require a separate explicit caller flag; Main default
   assert.equal(ownsShowcaseOutcome({roraLocalShowcaseOutcome:true},path),false);
   assert.equal(ownsShowcaseOutcome({roraLocalShowcaseReceipt:true},path),true);
   assert.equal(ownsShowcaseOutcome({roraLocalShowcaseReceipt:true},'/rora/main/content/create'),false);
+});
+
+test('Showcase upload status owns only an explicitly opted-in exact GET path', async () => {
+  const { ownsShowcaseOutcome } = await import('../src/platform/verseRequestOutcome.js');
+  const path = '/verses/999/showcase/media/uploads/fixture-upload';
+  assert.equal(ownsShowcaseOutcome({ roraLocalShowcaseOutcome: true, method: 'get' }, path), true);
+  for (const config of [{}, { roraLocalShowcaseOutcome: true, method: 'post' }, { roraLocalShowcaseReceipt: true }]) {
+    assert.equal(ownsShowcaseOutcome(config, path), false);
+  }
+  for (const other of [path + '/anything', '/rora/main/content/create', '/verses/999/showcase/media/uploads/short']) {
+    assert.equal(ownsShowcaseOutcome({ roraLocalShowcaseOutcome: true, method: 'get' }, other), false);
+  }
 });
 
 test('legacy Verse image outcomes require opt-in and an exact read/upload path', async () => {

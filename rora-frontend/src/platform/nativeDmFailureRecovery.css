@@ -1,0 +1,5 @@
+.verse-dm-failure { min-width: 0; padding: .5rem; color: inherit; overflow-wrap: anywhere; }
+.verse-dm-failure > div { display: flex; flex-wrap: wrap; gap: .5rem; }
+.verse-dm-failure button { min-height: 48px; min-width: 48px; padding: .5rem .75rem; font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: .5rem; cursor: pointer; }
+.verse-dm-failure button:disabled { opacity: .6; cursor: default; }
+.verse-dm-failure button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

@@ -34,6 +34,7 @@ import { loadSupportPolicy } from "../../verseArch/controlPlane/supportPolicySto
 import { RORA_SERVICE_KINDS } from "../../verseArch/controlPlane/roraSupportCatalog.js";
 import { logger } from "../../shared/logger.js";
 import { outreachDraftGuard } from "../../verseArch/outreach/outreachDraftGuardInstance.js";
+import { hiddenFromViewer } from "./minorModeRules.js";
 
 const DISMISS_WINDOW_DAYS = 30;
 const TASTE_MODEL_VERSION = "v2-instance-aware.1";
@@ -533,7 +534,19 @@ export async function buildRecommendationV2({
     const ownerId = positiveId(row?.owner_user_id);
     return ownerId !== uid && !blockedIds?.has(ownerId);
   }));
-  const fleetVerseIds = uniquePositiveIds(safeFleetRows.map((row) => row.verse_id));
+  // PS-SAFE-API-014 (16-9): a Verse owned by a 16-17 account is not
+  // recommended to adults unless the owner is their friend (or a linked parent
+  // allowed it). Like the block policy, an unreadable answer keeps every self
+  // Verse out and leaves the predefined candidates.
+  const hiddenOwners = safeFleetRows.length
+    ? await hiddenFromViewer(uid, safeFleetRows.map((row) => row?.owner_user_id), { friendIds: friendIds?.length ? friendIds : null })
+      .catch((error) => {
+        logger.warn({ code: error?.code, userId: uid }, "Recommendation V2 minor-mode check unavailable; using predefined-only fallback");
+        return null;
+      })
+    : new Set();
+  const discoverableFleetRows = hiddenOwners ? safeFleetRows.filter((row) => !hiddenOwners.has(positiveId(row?.owner_user_id))) : [];
+  const fleetVerseIds = uniquePositiveIds(discoverableFleetRows.map((row) => row.verse_id));
   const predefinedVerseIds = uniquePositiveIds(predefinedRows.map((row) => row.verse_id));
   const [fleetRecipeRows, metricRows] = await Promise.all([
     recommendationV2Model.getRecipeInstancesByVerseIds(fleetVerseIds),
@@ -548,7 +561,7 @@ export async function buildRecommendationV2({
     const candidate = normalizePredefinedCandidate(metadata, predefinedRowMap.get(clean(metadata?.verseKey)) || null);
     if (candidate) candidates.push({ ...candidate, featureVector: buildCandidateFeatureVector(candidate) });
   }
-  for (const row of safeFleetRows) {
+  for (const row of discoverableFleetRows) {
     const recipeInstance = fleetRecipeByVerse.get(positiveId(row.verse_id)) || null;
     if (!isRecommendableSelfVerse(row, recipeInstance)) continue;
     const candidate = normalizeSelfVerseCandidate(row, recipeInstance, metricFor(row.verse_id));

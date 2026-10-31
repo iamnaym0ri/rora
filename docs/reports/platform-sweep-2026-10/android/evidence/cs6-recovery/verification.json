@@ -1,0 +1,58 @@
+{
+  "proof": "source and isolated actual-component fixtures only",
+  "clientBase": "26a377b6ebbc494b25c0a4a5e0e0e80f32dca1e0",
+  "contractVersion": "cs6-send-2026-10-31.1",
+  "contractSha256": "08e98dc0ebb45b92c20ec4d85dcd8862799c3279dd1dc295f0bf3ef9e1880e22",
+  "g1Source": "164968b3a84e3abd01780090959e3e20acceb52c",
+  "g1Version": "cs6-send-2026-10-31.2",
+  "g1ContractSha256": "7164f25bfe6866786e7c62df7875f67097da79a4055c91b425f2fc75e0d2fba6",
+  "g1ExamplesIdentical": true,
+  "incorporatedServer": "1bc24f8a6314faf4b74c81ebaba1ac2b0a70f318",
+  "browser": {
+    "assertions": 92,
+    "widths": [
+      1280,
+      412
+    ],
+    "runtimeErrors": 0,
+    "externalRequests": 0,
+    "realApiRequests": 0,
+    "artifact": "browser.json"
+  },
+  "node": {
+    "passed": 76,
+    "failed": 0,
+    "artifact": "node.txt"
+  },
+  "lint": {
+    "files": 9,
+    "passed": true
+  },
+  "boundaries": {
+    "requiredBindingHashes": 13,
+    "bindingMismatches": [
+      "rora-frontend/src/blocks/features/settingsBlock.jsx",
+      "rora-frontend/src/main/moderation/ReportUserModal.jsx",
+      "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx",
+      "rora-frontend/src/pages/legal/CurrentPolicy.jsx",
+      "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx",
+      "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js",
+      "rora-frontend/src/main/moderation/reportSubmission.js"
+    ],
+    "boundFileEdited": "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js",
+    "activationAllowed": false,
+    "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "build": false,
+    "install": false,
+    "phoneActions": 0,
+    "socialActions": 0,
+    "productionActions": 0,
+    "ownedBrowserAndViteStopped": true
+  },
+  "remaining": [
+    "Committed Verse/Look Into and Hub sender states, terminal scan retry/cleanup and post-author consumers.",
+    "Grooming reason after a published contract; unavailable in this dispatch.",
+    "One final CS source incorporation, guarded ordinary build, combined client-source and independent/physical/live proofs.",
+    "History revalidation is bounded to four pages; unresolved targets remain unsent. Native picker and real backend behavior are unverified."
+  ]
+}

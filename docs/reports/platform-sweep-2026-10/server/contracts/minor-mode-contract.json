@@ -1,0 +1,149 @@
+{
+  "contract": "minor-mode",
+  "version": "minor-mode-2026-10-30.2",
+  "register": "PS-SAFE-API-014 (owner 16-6, 16-7, 16-9; 16-10 unchanged and recorded) and PS-AGE-API-907 (CS-2 / 16-6b calls); .2 = the owner decision of 31 Oct 2026 (the follow rule replaces mutual friends)",
+  "status": "IMPLEMENTED on source (server-work). .1: phase3-round2.md section 40. .2: phase3-round3.md section 9. Fixture and source proofs only; no real minor accounts. Not reviewed or live yet.",
+  "who": "Every account the server treats as minor mode: 16-17 by birthday or by a store signal (lowest-age rule, age-signal contract), an unknown age, or a restricted account (effectiveAgeStatus). An adult account has no rule; its own settings decide.",
+  "rules": {
+    "dmsFromFollowedOnly": {
+      "default": true,
+      "meaning": "the follow rule (.2): direct messages and calls only with accounts the minor-mode account FOLLOWS, in both directions (toward it and from it), new and existing conversations. In a Verse: its persona follows the other persona (an accepted follow, verse_sub_accounts.acc_settings.following; a pending follow request does not count); a Main friendship plays no part. In Rora Main: Main has no follow relationship, so the friend connection (which the teen sent or accepted) stands in until Main has a follow (see limits). Blocks are separate and always win. The account's own directMessagePolicy 'none' stays 'none'; its 'friends' (the 16-6 default; 'everyone' is not open to it) is settled by the follow rule.",
+      "parentControl": "minorMode.dmsFromFollowedOnly (parent-link contract .3): a linked parent who switches it off lifts the rule (DMs and calls) for that teen; the teen's own setting then decides who may write to it, as for an adult.",
+      "was": ".1: direct messages only FROM the account's friends (toward it only; the teen writing was not limited), Verse DMs on Main friendship."
+    },
+    "personalization": {
+      "default": false,
+      "meaning": "no personalised feed or recommendations: the Verse 'for you' feed serves latest; Verse Hub recommendations are not personalised; the Aesthetic discovery suggestions and explore taste row are not ranked by taste.",
+      "parentControl": "verseSystem.data.allowPersonalization"
+    },
+    "tasteLearning": {
+      "default": false,
+      "meaning": "no taste learning (Verse Hub events, Verse feed events, interactions and searches). Needs personalization too.",
+      "parentControl": "verseSystem.data.allowTasteLearning"
+    },
+    "cooccurrenceLearning": {
+      "default": false,
+      "meaning": "no co-occurrence learning. Needs personalization too.",
+      "parentControl": "verseSystem.data.allowCooccurrenceLearning"
+    },
+    "adultDiscovery": {
+      "default": false,
+      "meaning": "not shown to any viewer whose age is not known to be 16-17 (adults, unknown, store verification pending) in people search, the profile-share recipient search, or Verse recommendations (a Verse the account owns), unless the viewer is its friend.",
+      "parentControl": "minorMode.adultDiscovery"
+    }
+  },
+  "failClosed": "A consumer that cannot read the rules refuses (DMs: 403 dm_policy_blocked, policy 'unavailable'; settings save: 500), hides (people search: empty list; share recipients: 503; Verse recommendations: no user-owned Verses), or serves the non-personalised answer (feeds, learning). Never the adult answer.",
+  "wire": {
+    "GET /rora/main/settings": {
+      "change": "settings show the ENFORCED values (everyone → friends; personalisation and learning → false). New meta.minorMode.",
+      "meta.minorMode": {
+        "active": "true | false | null (null with state 'unavailable': the rules could not be read; the values are the stored ones)",
+        "limits": {
+          "<path>": [
+            "the values this account may choose"
+          ]
+        },
+        "adultDiscovery": "boolean"
+      },
+      "example16_17": {
+        "active": true,
+        "adultDiscovery": false,
+        "limits": {
+          "privacy.directMessagePolicy": [
+            "friends",
+            "none"
+          ],
+          "verseSystem.data.allowPersonalization": [
+            false
+          ],
+          "verseSystem.data.allowTasteLearning": [
+            false
+          ],
+          "verseSystem.data.allowCooccurrenceLearning": [
+            false
+          ]
+        }
+      },
+      "exampleAdult": {
+        "active": false,
+        "adultDiscovery": true,
+        "limits": {}
+      }
+    },
+    "PATCH /rora/main/settings": {
+      "409 setting_limited_by_minor_mode": {
+        "ok": false,
+        "code": "setting_limited_by_minor_mode",
+        "key": "<path>",
+        "allowed": [
+          "values"
+        ],
+        "message": "This setting stays limited on accounts under 18."
+      },
+      "when": "a minor-mode account's own patch sets a limited path to a value outside meta.minorMode.limits. A path the linked parent set answers 409 setting_locked_by_parent first (unchanged). Nothing is saved."
+    },
+    "GET /rora/main/verses/settings-root": {
+      "change": "verseSystem.data shows the enforced values; meta.minorMode {active, limits} (or {active: null, state: 'unavailable'})."
+    },
+    "PATCH /rora/main/verses/settings-root": {
+      "change": "NEW: the same 409 setting_locked_by_parent (a parent-set verseSystem.data path; previously this endpoint skipped the parent's locks, a 904 gap now closed) and 409 setting_limited_by_minor_mode. The saved document carries the parent's values."
+    },
+    "direct messages": {
+      "new conversation (POST /messages/thread, POST /messages/send with a target, profile share, feed share to a profile)": "unchanged shape: 403 dm_policy_blocked. Toward a minor-mode account from an account it doesn't follow: policy 'friends', reason 'This person only accepts messages from friends.' (unchanged; never says the recipient's age). NEW (.2): a minor-mode account writing to an account it doesn't follow: policy 'friends', reason 'You can only message your friends.'",
+      "existing Main direct thread (POST /messages/send with threadId)": "the same two 403 dm_policy_blocked bodies, both directions (.2: the teen writing is now limited too). Checked after the operation receipt, so a committed send still answers 201 on retry.",
+      "Verse DMs (create, and send in a 1:1 thread)": "unchanged wire: 403 {error: 'Contact is unavailable', code: 'dm_policy_blocked'}. .2: refused when the teen's persona doesn't follow the other persona, in either direction; a Main friendship no longer opens a Verse conversation with a teen.",
+      "profile-share recipient search": "a minor-mode viewer's list shows canSend false, unavailableReason 'messaging_policy', for accounts it doesn't follow (.2).",
+      "groups": "unchanged (Main: members are friends of the inviter; Verse group sends with more than two members are not re-checked). See limits."
+    },
+    "people search (GET /rora/main/users/search), profile-share recipients": "hidden accounts are simply absent (no placeholder, no count).",
+    "Verse feed (GET feed, sort unset or for_you)": "for a minor-mode viewer without the parent's personalisation: meta.ranking.mode 'latest', meta.ranking.personalization 'off_minor_mode', meta.querySource 'none', meta.clipApplied false. A search, a chosen aesthetic and 'more like this' are the viewer's own request and are unchanged.",
+    "Aesthetic discovery and explore": "the same shapes; the order and the taste row are the defaults for a minor-mode viewer.",
+    "learning": "POST feed events still answer {ok: true, tasteUpdated: false}; nothing about the teen's taste is learned.",
+    "calls (CS-2 / 16-6b, PS-AGE-API-907)": {
+      "rule": "the same follow rule, both directions, against every other person in the call: at POST /rora/main/calls/create (everyone in the conversation), /calls/join (the creator and everyone in the call now) and /calls/token (again, against the call as it is now; the token is what opens the room). In a Verse call the parties are personas (the teen's persona must follow the other persona); in a Main call accounts (friends stand in). Blocks are checked at the same three points.",
+      "refusal": "403 {error: \"This call isn't available.\", code: \"call_not_allowed\"} (token: the same plus status 'not_allowed'). Never says why.",
+      "Main create without threadId": "400 {code: 'thread_required'} (no real client sends that; MessagesSection.jsx always sends threadId)."
+    }
+  },
+  "forAndroid": [
+    "Handle 409 setting_limited_by_minor_mode exactly like setting_locked_by_parent (same shape plus `allowed`): show the message, keep the previous value.",
+    "Optional: use GET /settings meta.minorMode.limits to show the limited choices disabled with the line 'Limited on accounts under 18' (or 'Your linked parent can change this' when a parent link is active). No Main UI change is required by this contract: the server answer alone is correct.",
+    ".2 client impact: no new code, field or shape. Existing handling is enough: a 403 dm_policy_blocked shows the server's message in the Rora toast and keeps the draft (a refused send is not retried); Verse DM refusals keep their generic 'Contact is unavailable'; a 403 call_not_allowed shows 'This call isn't available.' and ends the ringing or joining state with no retry loop (a token refusal mid-call: leave the room, don't reconnect). What a 16-17 account now sees: on Main, writing to a non-friend answers 'You can only message your friends.'; in a Verse, writing to, or calling, a persona its persona doesn't follow is refused, and a Main friend's persona it doesn't follow is refused too. Physical proof needs a 16-17 fixture account; none is used on the real phones (SWEEP-SOCIAL)."
+  ],
+  "forImac": [
+    "Review: the rules module (roraArch/services/minorModeRules.js), the follow rule (roraArch/contracts/directMessagePolicy.js checkMinorFollowRule), the Verse boundary (roraArch/services/contactBoundary.js assertDirectMessagePersonas), the call rule (roraArch/services/callMinorRule.js, callService.js), the consumers listed in `consumers`, and the fail-closed answers."
+  ],
+  "consumers": {
+    "roraArch/contracts/directMessagePolicy.js": "checkMinorFollowRule (.2: the follow rule, both directions, per scope), checkDirectMessagePolicy (the recipient's setting, then the rule) and checkMinorDirectThread (existing Main threads)",
+    "roraArch/services/messagingService.js": "existing direct-thread send, after the receipt",
+    "roraArch/services/identityService.js": "people search",
+    "roraArch/services/profileShareRecipientsService.js": "profile-share recipient search; one rules read per account across the list (.2)",
+    "roraArch/services/recommendationService.js": "Verse Hub recommendations read clamped settings",
+    "roraArch/services/recommendationV2Service.js": "Verses owned by hidden accounts left out",
+    "roraArch/services/verseEventService.js": "Verse Hub learning",
+    "verseArch/verseService.js": "Verse feed for_you, feed-event and interaction learning, search learning, Aesthetic discovery and explore taste row",
+    "roraArch/services/settingsService.js, roraArch/services/verseRootSettingsService.js": "reads show enforced values; saves refuse",
+    "roraArch/services/contactBoundary.js": "Verse DM create and 1:1 send: each other account's setting and the follow rule between the personas (.2)",
+    "roraArch/services/callMinorRule.js, roraArch/services/callService.js": "calls: create, join, token (CS-2 / 16-6b)",
+    "roraArch/services/feedInteractionService.js": "share to a profile (checkDirectMessagePolicy)"
+  },
+  "notChanged": {
+    "Main feed": "already following-first or chronological (social.prioritizeFriendsInFeed); not personalised.",
+    "exact profile lookup (POST /users/search-user by handle or id)": "not a list; profile visibility rules apply (16-17 default 'friends').",
+    "16-10": "no precise location, no ads, no purchases, no sale of data: all already true (SECTION_509_052 in the parent-link contract)."
+  },
+  "limits": [
+    "Rora Main has no follow relationship (live: no follow table; friends rows are always mutual). On Main the friend connection the teen sent or accepted stands in for 'follows' (narrower, never wider). DECIDED by the coordinator on 31 Oct (#1463 decisions, option a); a Main follow would be a later product change.",
+    "Groups: an adult friend can add a teen to a Main group with members the teen doesn't know (members must be the inviter's friends); Verse group threads (more than two members) are not re-checked on send, and Verse group member adds read the Verse allowDMs only. Group CALLS are covered (every peer).",
+    "Verse member search and the public Verse Library are not filtered by the owner's age in this version (only Verse Hub recommendations).",
+    "The adult setting verseSystem.data.allowPersonalization does not switch off the Verse 'for you' feed for adults (an existing gap, not changed here; backlog)."
+  ],
+  "fixtures": "backend-logic/tests/minorMode014.test.mjs (rules, DMs, discovery, share search, wiring), tests/minorModeFollowRule.test.mjs (.2: Main and Verse, both directions, parent exception, fail closed), tests/callMinorRule.test.mjs (calls on the follow rule, Main and Verse), tests/contactBoundary.test.mjs and tests/parentLockSettings.test.mjs (settings reads and saves).",
+  "changes": {
+    ".1 (30 Oct 2026)": "first version (014).",
+    ".2 (owner decision 31 Oct 2026)": "the follow rule replaces mutual friends: both directions, new and existing conversations, Verse on persona follows, Main on the friend connection (no Main follow exists); calls (CS-2 / 16-6b) on the same rule. Wire shapes unchanged; one new reason string ('You can only message your friends.')."
+  },
+  "decisions": {
+    "Main follow stand-in": "coordinator 31 Oct (decisions on #1463): (a) friends the teen sent or accepted on Main; persona follows in a Verse. Text only, no rule or wire change, so the version stays .2."
+  }
+}

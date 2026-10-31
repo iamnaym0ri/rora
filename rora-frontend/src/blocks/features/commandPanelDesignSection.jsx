@@ -1,3 +1,4 @@
+import { unusableFileError } from '../../platform/mediaRefusal.js';
 import "../../commands/pages/commandResources.css";
 import { CommandTaskPage, CommandTaskGroup, CommandTaskRow } from "../../commands/pages/CommandTaskPage.jsx";
 import { useCommandPageBack } from "../../commands/pages/commandPageGuard.js";
@@ -19,7 +20,7 @@ import {
 
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
-import { pendingLabel, uploadNotice } from "./commandPanelDesignPending.js";
+import { hasPendingUpload, pendingLabel, uploadNotice } from "./commandPanelDesignPending.js";
 
 const DEFAULT_POSITION = Object.freeze({ x: 50, y: 50 });
 const LOCAL_DESIGN_OUTCOME = Object.freeze({ roraLocalVerseDesign: true });
@@ -287,15 +288,22 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
       // 202: the image is admitted privately and appears once its check passes.
       setNotice(uploadNotice(label, response));
     } catch (error) {
-      const uncertain = commandOutcome({ error }).outcomeState === "uncertain";
+      const outcome = commandOutcome({ error });
+      const uncertain = outcome.outcomeState === "uncertain";
       if (!uncertain) await operation.settle();
+      if (unusableFileError(error)) {
+        // Text/positions and current server visuals stay. A second Apply cannot
+        // replay the refused File, even if a position has since changed.
+        setDrafts(previous => { const next = { ...previous }; delete next[slot]; return next; });
+        if (draft.url) { URL.revokeObjectURL(draft.url); objectUrlsRef.current.delete(draft.url); }
+      }
       if (uncertain) {
         setUncertainSlots(previous => ({ ...previous, [slot]: true }));
       }
       setNotice({
         tone: "error",
         message: uncertain ? "The image update could not be confirmed. Your chosen image is kept here; check the current images before applying again."
-          : error?.response?.data?.error || "The image could not be applied. Your chosen file is kept here.",
+          : unusableFileError(error) ? outcome.message : error?.response?.data?.error || "The image could not be applied. Your chosen file is kept here.",
       });
     } finally {
       setSavingSlot("");
@@ -334,7 +342,8 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
         const slotState = visuals.pending?.[pending.slot];
         const liveUrl = visuals[pending.slot === 'search' ? 'browseAnimationUrl' : `${pending.slot}ImageUrl`];
         const label = pendingLabel(slotState);
-        const changedPending = label && JSON.stringify(slotState) !== JSON.stringify(pending.previousPending);
+        // Recovery is based on the wire state, never on a visible scan label.
+        const changedPending = hasPendingUpload(slotState) && JSON.stringify(slotState) !== JSON.stringify(pending.previousPending);
         if (changedPending || (liveUrl && liveUrl !== pending.previousUrl)) {
           await operation.settle(pending.operationId);
           const localUrl = drafts[pending.slot]?.url;
@@ -342,7 +351,7 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
           setDrafts(previous => { const next = { ...previous }; delete next[pending.slot]; return next; });
           setUncertainSlots(previous => { const next = { ...previous }; delete next[pending.slot]; return next; });
           setNotice({ tone: label === 'Not approved' ? 'error' : 'info', message: changedPending
-            ? `Current image status: ${label}. The existing image stays until a replacement is approved.`
+            ? label ? 'This replacement was not approved. The current image stays.' : 'Image upload confirmed.'
             : 'The live image changed. Review the current image before making another change.' });
         } else setNotice({ tone: 'error', message: 'Current images were checked. The previous upload is still unconfirmed; nothing was resent.' });
       } else setNotice({ tone: 'error', message: 'Current images were checked. The previous change is still unconfirmed; nothing was resent.' });
@@ -399,8 +408,6 @@ export default function CommandPanelDesignSection({ commands = [], onRunCommand 
                   </div>
                   <span className="v-command-panel-design-state">{hasDraft ? "Ready" : pendingLabel(pendingSlots[slot.key]) || (hasCurrent ? "Set" : "Optional")}</span>
                 </div>
-                {pendingSlots[slot.key]?.admission?.state === 'checking' && <p role="status">This replacement is being checked. The current image stays until it is approved. Come back to check its status.</p>}
-                {pendingSlots[slot.key]?.admission?.state === 'awaiting_review' && <p role="status">This replacement is awaiting review. The current image stays until it is approved. Come back to check its status.</p>}
                 {pendingSlots[slot.key]?.admission?.state === 'refused' && <p role="status">This replacement was not approved. The current image stays. Choose another image to try again.</p>}
                 <div className="v-command-panel-design-form-actions">
                   <label className="v-command-panel-design-file">

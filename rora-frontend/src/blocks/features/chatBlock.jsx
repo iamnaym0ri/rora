@@ -1,10 +1,22 @@
+import useNativeDmFailureRecovery from "../../platform/useNativeDmFailureRecovery.jsx";
+import useRoomFailureRemoval from '../../platform/useRoomFailureRemoval.jsx';
 import NativeFileInput from "../../platform/NativeFileInput.jsx";
 import { mergeChatWindow, chatPageCursor } from './channel-hub/runtime/chatHistoryWindow.js';
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeft, EllipsisVertical, LogOut, Trash2, UserMinus, UserPlus } from "lucide-react";
 import MessageRow from "../../components/threadActions/MessageRow.jsx";
+import ProtectedImage from '../../components/media/ProtectedImage.jsx';
+import { senderMediaView, MEDIA_REMOVED_MESSAGE } from '../../main/messages/lib/admissionState.js';
 import axios from "../../axios.jsx";
+import { nativeSessionBoundary } from "../../platform/sessionBoundary.js";
+import { verseHeldScope, verseHeldReceipt, verseHeldItems } from "../../platform/verseHeldMessages.js";
+import useHeldText from "../../platform/useHeldText.js";
+import HeldMessages from "../../main/messages/components/HeldMessages.jsx";
+import { textScreeningOutcome } from "../../platform/textScreeningOutcome.js";
+import { useDurableFields } from "../../platform/useDurableFields.js";
+import { unusableFileError, unusableFileMessage } from "../../platform/mediaRefusal.js";
+import InfoLink from "../../pages/legal/InfoLink.jsx";
 import { useVerse, useVerseBehavior, useVerseRuntime } from "../../verseContext.js";
 import CardContain from "../../MainComponents/CardContain.jsx";
 import LoadingState from "../../components/LoadingState.jsx";
@@ -157,8 +169,6 @@ export default function ChatBlock({
   })();
   const [messages, setMessages] = useState(Array.isArray(data?.messages) ? data.messages : []);
   const [threadMeta, setThreadMeta] = useState(data?.thread || null);
-  const [text, setText] = useState("");
-  const [replyTo, setReplyTo] = useState(null);
   const [files, setFiles] = useState([]);
   const [justSentId, setJustSentId] = useState(null);
   const [headerMenuOpen, setHeaderMenuOpen] = useState(false);
@@ -249,6 +259,17 @@ export default function ChatBlock({
     : kind === "dm" && threadId
       ? `${verseId}:dm:${threadId}`
       : null;
+  const heldScope = useMemo(() => verseHeldScope({ kind, verseId, verseType, threadId, channelKey, roomId, channelId }),
+    [kind, verseId, verseType, threadId, channelKey, roomId, channelId]);
+  const [composer, composerSetters, composerRecovery] = useDurableFields(
+    !headless && heldScope ? `verse-desktop-message:${JSON.stringify(heldScope)}` : null,
+    { text: '', reply: null, fileRefusal: '' },
+  );
+  const { text, reply: replyTo, fileRefusal } = composer;
+  const { setText, setReply: setReplyTo, setFileRefusal } = composerSetters;
+  const submissionKey = JSON.stringify([runtime.userId, heldScope, headless]);
+  const submissionRef = useRef(submissionKey); submissionRef.current = submissionKey;
+  const latestDraft = useRef(null); latestDraft.current = { text, replyTo, editingMessageId, editDraft };
 
   useEffect(() => {
     fileDraftsRef.current = files;
@@ -384,6 +405,7 @@ export default function ChatBlock({
       content: row.content || "",
       createdAt: row.createdAt || row.created_at || null,
       editedAt: row.editedAt || row.edited_at || null,
+      _moderation: row._moderation || null,
       replyToId: row.replyToId || row.reply_to_message_id || null,
       replyToSnippet: row.replyToSnippet || null,
       replyToName: row.replyToName || null,
@@ -486,13 +508,23 @@ export default function ChatBlock({
     });
   }, [emitIntent, verseType]);
 
+  const messagesById = useMemo(() => new Map(messages.map(message => [String(message.id), message])), [messages]);
+  const replyOriginal = replyTo?.id ? messagesById.get(String(replyTo.id)) : null;
+  const replyRemoved = replyOriginal && String(replyOriginal.senderSubAccId) === String(selfSubAccId)
+    && senderMediaView(replyOriginal).removed;
+
   const startReply = useCallback((message) => {
     if (!message?.id) return;
-    setReplyTo(message);
-  }, []);
+    if (String(message.senderSubAccId) === String(selfSubAccId) && senderMediaView(message).removed) return;
+    // Persist only the reply draft, never a message/media snapshot or signed URL.
+    setReplyTo({ id: String(message.id), content: String(message.content || '').slice(0, 140),
+      displayName: message.displayName, userHandle: message.userHandle,
+      hasAttachments: Boolean(message.attachments?.length) });
+  }, [setReplyTo, selfSubAccId]);
 
   const loadMessages = useCallback(async ({ earlier = false, latest = false } = {}) => {
     if (!autoFetch) return;
+    if (String(nativeSessionBoundary.account()) !== String(runtime.userId)) return;
     if (kind === "dm" && (!threadId || !verseType)) return;
     if (kind === "room" && ((!channelKey && !Number.isFinite(roomId)) || !verseType)) return;
     const paged = verseManifest?.recipe?.key === 'channel_hub' && kind === 'room' && Boolean(channelId);
@@ -569,7 +601,27 @@ export default function ChatBlock({
     } finally {
       if (activeLoadAbortRef.current === abortController) activeLoadAbortRef.current = null;
     }
-  }, [autoFetch, channelKey, channelId, currentMessageSourceKey, enrichReplies, kind, normalizeMessage, roomId, threadId, verseId, verseType, verseManifest?.recipe?.key]);
+  }, [autoFetch, channelKey, channelId, currentMessageSourceKey, enrichReplies, kind, normalizeMessage, roomId, threadId, verseId, verseType, verseManifest?.recipe?.key, runtime.userId]);
+
+  const dmFailure = useNativeDmFailureRecovery({ enabled: kind === 'dm' && !headless, account: runtime.userId,
+    verseKey: verseType, verseId, threadId, self: selfSubAccId, refresh: loadMessages });
+  const roomFailure = useRoomFailureRemoval({ enabled: kind === 'room' && !headless && messageStatus === 'ready',
+    account: runtime.userId, self: selfSubAccId, refresh: loadMessages,
+    target: { verseType, verseId: verseId == null ? null : Number(verseId), channelKey,
+      room_id: Number.isFinite(roomId) ? roomId : undefined, channel_id: channelId ? Number(channelId) : undefined } });
+
+  const heldMessages = useHeldText(runtime.userId, heldScope, !headless && messageStatus === "ready",
+    loadMessages, 'messages', { query: { surface: heldScope?.surface }, read: verseHeldItems });
+  const heldMessagesRef = useRef(heldMessages); heldMessagesRef.current = heldMessages;
+
+  useEffect(() => nativeSessionBoundary.onReset(() => {
+    loadGenerationRef.current++;
+    activeLoadAbortRef.current?.abort();
+    setMessages([]);
+    setFiles(previous => { previous.forEach(revokeDraftPreview); return []; });
+    setEditingMessageId(null); setEditDraft(""); setMessageMutationId(null);
+    setMessageMutationError(""); setSending(false); setSendError("");
+  }), []);
 
   useEffect(() => {
     loadGenerationRef.current += 1;
@@ -583,9 +635,9 @@ export default function ChatBlock({
     });
     setMessages([]);
     setThreadMeta(data?.thread || null);
-    setReplyTo(null);
     setJustSentId(null);
-    setText("");
+    setSending(false);
+    setSendError("");
     setHeaderMenuOpen(false);
     setEditingMessageId(null);
     setEditDraft("");
@@ -600,7 +652,7 @@ export default function ChatBlock({
     messageSourceKeyRef.current = null;
     setMessageSourceKey(null);
     setMessageStatus(autoFetch ? "loading" : "ready");
-  }, [autoFetch, channelKey, channelId, data?.thread, kind, roomId, threadId, verseType, verseId]);
+  }, [autoFetch, channelKey, channelId, data?.thread, kind, roomId, threadId, verseType, verseId, runtime.userId]);
 
   useEffect(() => {
     void loadMessages();
@@ -753,6 +805,7 @@ export default function ChatBlock({
   }, [messages.length]);
 
   const onPickFiles = (event) => {
+    if (sending || fileRefusal) { event.target.value = ''; return; }
     const picked = Array.from(event.target.files || []);
     if (!picked.length) return;
     const maxFiles = Math.max(1, Number(behavior?.maxAttachments) || 1);
@@ -776,7 +829,7 @@ export default function ChatBlock({
   };
 
   const send = async () => {
-    if (sending) return;
+    if (sending || fileRefusal || !heldScope || String(nativeSessionBoundary.account()) !== String(runtime.userId)) return;
     const content = text.trim();
     if (!content && files.length === 0) return;
     if (kind === "dm" && (!threadId || !verseType)) {
@@ -788,6 +841,9 @@ export default function ChatBlock({
     const selfHandle = runtime.subaccount?.profiledata?.username || "me";
     const outgoingFiles = files;
     const outgoingReply = replyTo;
+    const generation = nativeSessionBoundary.capture();
+    const current = () => mountedRef.current && submissionRef.current === submissionKey
+      && String(nativeSessionBoundary.account()) === String(runtime.userId) && nativeSessionBoundary.current(generation);
     setSending(true);
     setSendError("");
 
@@ -802,15 +858,12 @@ export default function ChatBlock({
       replyToId: replyTo?.id || null,
       replyToSnippet:
         replyTo?.content?.trim()?.slice(0, 120) ||
-        (replyTo?.attachments?.length ? "[attachment]" : "[message]"),
+        (replyTo?.hasAttachments ? "[attachment]" : "[message]"),
       replyToName: replyTo?.displayName || replyTo?.userHandle || null,
       replyToHandle: replyTo?.userHandle || null,
     });
 
     setMessages((current) => [...current, optimistic]);
-    setText("");
-    setFiles([]);
-    setReplyTo(null);
     setJustSentId(tempId);
 
     handleIntent("SEND_CHAT_MESSAGE", {
@@ -825,6 +878,7 @@ export default function ChatBlock({
     });
 
     try {
+      let response;
       if (kind === "dm") {
         if (outgoingFiles.length > 0) {
           const form = new FormData();
@@ -834,9 +888,9 @@ export default function ChatBlock({
           if (content) form.append("content", content);
           if (optimistic.replyToId) form.append("replyToMessageId", String(optimistic.replyToId));
           outgoingFiles.forEach((file) => form.append("attachments", file.file, file.name));
-          await axios.post("/verses/dm/message", form);
+          response = await axios.post("/verses/dm/message", form);
         } else {
-          await axios.post("/verses/dm/message", {
+          response = await axios.post("/verses/dm/message", {
             verseType,
             verseId,
             threadId,
@@ -855,9 +909,9 @@ export default function ChatBlock({
           if (content) form.append("content", content);
           if (optimistic.replyToId) form.append("replyToId", String(optimistic.replyToId));
           outgoingFiles.forEach((file) => form.append("attachments", file.file, file.name));
-          await axios.post("/verses/chat/send", form);
+          response = await axios.post("/verses/chat/send", form);
         } else {
-          await axios.post("/verses/chat/send", {
+          response = await axios.post("/verses/chat/send", {
             verseType,
             verseId,
             channelKey,
@@ -869,17 +923,30 @@ export default function ChatBlock({
         }
       }
 
+      if (!current()) return;
+      if (kind === 'dm') dmFailure.remember(response.data?.message?.id, outgoingFiles.map(file => file.file));
+      const held = verseHeldReceipt(response, heldScope, { text: content, hasAttachments: outgoingFiles.length > 0 });
+      if (held) heldMessages.accept(held);
+      setMessages(previous => previous.filter(message => String(message.id) !== tempId));
       outgoingFiles.forEach(revokeDraftPreview);
-      await loadMessages();
+      setFiles(previous => previous.filter(file => !outgoingFiles.includes(file)));
+      if (latestDraft.current.text === text) setText("");
+      if (latestDraft.current.replyTo === outgoingReply) setReplyTo(null);
+      if (!held) await loadMessages();
     } catch (error) {
+      if (!current()) return;
       setMessages((current) => current.filter((message) => String(message?.id) !== tempId));
-      setText((current) => current || content);
-      setFiles((current) => current.length ? current : outgoingFiles);
-      setReplyTo((current) => current || outgoingReply);
       setJustSentId(null);
-      setSendError(error?.response?.data?.error || "Message not sent. Your draft has been restored.");
+      if (unusableFileError(error)) {
+        outgoingFiles.forEach(revokeDraftPreview);
+        setFiles(previous => previous.filter(file => !outgoingFiles.includes(file)));
+        setFileRefusal(error.response.data.code);
+        setSendError('');
+        return;
+      }
+      setSendError(textScreeningOutcome(error)?.message || "Delivery is not confirmed. Your draft is kept; check the conversation before sending again.");
     } finally {
-      setSending(false);
+      if (current()) setSending(false);
     }
   };
 
@@ -897,32 +964,48 @@ export default function ChatBlock({
 
   const editMessage = useCallback(async (messageId, content) => {
     const value = String(content || "").trim();
-    if (!messageId || !value || messageMutationId) return false;
+    if (!messageId || !value || messageMutationId || !heldScope || String(nativeSessionBoundary.account()) !== String(runtime.userId)) return false;
     setMessageMutationId(String(messageId));
     setMessageMutationError("");
+    const generation = nativeSessionBoundary.capture();
+    const current = () => mountedRef.current && submissionRef.current === submissionKey
+      && String(nativeSessionBoundary.account()) === String(runtime.userId) && nativeSessionBoundary.current(generation);
     try {
       const path = kind === "dm" ? "/verses/dm/messages" : "/verses/chat/messages";
       const response = await axios.patch(`${path}/${encodeURIComponent(String(messageId))}`, {
         ...mutationTarget(),
         content: value,
       });
+      if (!current()) return false;
+      const held = verseHeldReceipt(response, heldScope, { text: value, messageId });
+      if (held) {
+        // Channel Hub supplies its own editor/review surface. Until that
+        // consumer is adapted, a held write must not report a saved edit.
+        if (headless) return false;
+        heldMessagesRef.current.accept(held);
+        if (latestDraft.current.editingMessageId === String(messageId) && latestDraft.current.editDraft === editDraft) {
+          setEditingMessageId(null); setEditDraft("");
+        }
+        return true;
+      }
       const editedAt = response.data?.message?.edited_at || response.data?.message?.editedAt || new Date().toISOString();
       setMessages((current) => current.map((message) => (
         String(message.id) === String(messageId)
           ? { ...message, content: value, editedAt }
           : message
       )));
-      setEditingMessageId(null);
-      setEditDraft("");
+      if (latestDraft.current.editingMessageId === String(messageId) && latestDraft.current.editDraft === editDraft) {
+        setEditingMessageId(null); setEditDraft("");
+      }
       await loadMessages();
       return true;
     } catch (error) {
-      setMessageMutationError(error?.response?.data?.error || "Could not edit this message.");
+      if (current()) setMessageMutationError(textScreeningOutcome(error)?.message || "The edit is not confirmed. Your text is kept; check the conversation before trying again.");
       return false;
     } finally {
-      setMessageMutationId(null);
+      if (current()) setMessageMutationId(null);
     }
-  }, [kind, loadMessages, messageMutationId, mutationTarget]);
+  }, [kind, loadMessages, messageMutationId, mutationTarget, submissionKey, runtime.userId, heldScope, headless, editDraft]);
 
   const deleteMessage = useCallback(async (messageId) => {
     if (!messageId || messageMutationId) return false;
@@ -948,7 +1031,7 @@ export default function ChatBlock({
     } finally {
       setMessageMutationId(null);
     }
-  }, [editingMessageId, kind, loadMessages, messageMutationId, mutationTarget]);
+  }, [editingMessageId, kind, loadMessages, messageMutationId, mutationTarget, setReplyTo]);
 
   const messageActions = useMemo(() => ({ editMessage, deleteMessage,
     loadEarlier: () => loadMessages({ earlier: true }), showLatest: () => loadMessages({ latest: true }),
@@ -1337,6 +1420,12 @@ export default function ChatBlock({
         {messages.map((m) => {
           const isSelfMessage = selfSubAccId != null
             && String(m.senderSubAccId || "") === String(selfSubAccId);
+          const mediaView = isSelfMessage ? senderMediaView(m) : { removed: false, loadingOnError: false };
+          const mediaFailed = mediaView.failed;
+          const mediaUnavailable = mediaView.removed || mediaFailed;
+          const replyParent = m.replyToId ? messagesById.get(String(m.replyToId)) : null;
+          const replyParentRemoved = replyParent && String(replyParent.senderSubAccId) === String(selfSubAccId)
+            && senderMediaView(replyParent).removed;
           const canEditMessage = isSelfMessage
             && !m.attachments?.length
             && Boolean(String(m.content || "").trim())
@@ -1369,12 +1458,13 @@ export default function ChatBlock({
             // keys from them (a space typed while editing was lost). Screen
             // readers and keyboards open the profile from the avatar.
             onRowClick={() => openProfileFromMessage(m)}
-            rowAttrs={{ title: "Open profile" }}
-            canReply={!isEditing}
-            canEdit={Boolean(canEditMessage && !isEditing)}
-            canDelete={isSelfMessage && !isEditing}
-            messageText={m.content === "[attachment]" ? "" : m.content}
-            attachments={m.attachments || []}
+            rowAttrs={{ title: "Open profile", "data-msg-id": m.id }}
+            showActions={!mediaUnavailable}
+            canReply={!isEditing && !mediaUnavailable}
+            canEdit={Boolean(canEditMessage && !mediaUnavailable && !isEditing)}
+            canDelete={isSelfMessage && !mediaUnavailable && !isEditing}
+            messageText={mediaUnavailable || m.content === "[attachment]" ? "" : m.content}
+            attachments={mediaUnavailable ? [] : m.attachments || []}
             reportSubject={isSelfMessage ? null : { messageId: m.id }}
             confirmingDelete={isDeleting}
             busy={isMutating}
@@ -1434,6 +1524,9 @@ export default function ChatBlock({
                 <span className="v-chat-time">{m.createdAt ? formatShortDate(m.createdAt) : ""}</span>
               </div>
 
+              {mediaView.removed ? <p className="v-chat-text" role="status">
+                {MEDIA_REMOVED_MESSAGE}{mediaView.guidelines ? <> <InfoLink to="/community-guidelines">Community guidelines</InfoLink></> : null}
+              </p> : mediaFailed ? (kind === 'dm' ? dmFailure.controls(m) : roomFailure(m)) : <>
               {m.replyToId ? (
                 <div className="v-chat-replyPreview">
                   <div className="v-chat-replyPreviewLine" />
@@ -1442,7 +1535,7 @@ export default function ChatBlock({
                       {m.replyToName ? m.replyToName : (m.replyToHandle ? `@${m.replyToHandle}` : "Message")}
                     </div>
                     <div className="v-chat-replyPreviewText">
-                      {m.replyToSnippet || "Reply"}
+                      {replyParentRemoved ? MEDIA_REMOVED_MESSAGE : m.replyToSnippet || "Reply"}
                     </div>
                   </div>
                 </div>
@@ -1460,7 +1553,9 @@ export default function ChatBlock({
                         rel="noopener noreferrer"
                         onClick={(event) => event.stopPropagation()}
                       >
-                        <img
+                        <ProtectedImage
+                          key={`${a.url}:${mediaView.loadingOnError}`}
+                          loadingOnError={mediaView.loadingOnError}
                           className="v-chat-attachmentImage"
                           src={a.url}
                           alt={a.name || "image"}
@@ -1529,13 +1624,15 @@ export default function ChatBlock({
                 </>
               ) : null}
               {messageMutationError && (isEditing || isDeleting || isMutating) ? (
-                <div className="v-chat-mutationError" role="alert">{messageMutationError}</div>
+                <div className="v-chat-mutationError" role="alert">{messageMutationError} <InfoLink to="/community-guidelines">Community guidelines</InfoLink></div>
               ) : null}
+              </>}
             </div>
           </MessageRow>
           );
         })}
 
+        {dmFailure.recoveryRows}
         {!messages.length ? (
           <ChannelEmptyStateBlock
             ui={{
@@ -1557,7 +1654,7 @@ export default function ChatBlock({
               Replying to <span className="v-chat-replybarName">@{replyTo.userHandle || "anon"}</span>
             </div>
             <div className="v-chat-replybarSnippet">
-              {(replyTo.content || "").slice(0, 140) || "[message]"}
+              {replyRemoved ? MEDIA_REMOVED_MESSAGE : (replyTo.content || "").slice(0, 140) || "[message]"}
             </div>
           </div>
 
@@ -1587,10 +1684,15 @@ export default function ChatBlock({
         </div>
       ) : null}
 
-      {sendError ? (
+      <HeldMessages model={heldMessages} />
+      {fileRefusal || sendError || composerRecovery.notice ? (
         <div className="v-chat-sendError" role="alert">
-          <span>{sendError}</span>
-          <button type="button" onClick={() => setSendError("")}>Dismiss</button>
+          <span>{fileRefusal ? unusableFileMessage(fileRefusal) : sendError || composerRecovery.notice}</span>
+          {fileRefusal && composerRecovery.notice ? <span>{composerRecovery.notice}</span> : null}
+          {fileRefusal ? <button type="button" disabled={sending} onClick={() => setFileRefusal('')}>Remove refused files</button> : sendError ? <>
+            <InfoLink to="/community-guidelines">Community guidelines</InfoLink>
+            <button type="button" onClick={() => setSendError("")}>Dismiss</button>
+          </> : null}
         </div>
       ) : null}
 
@@ -1601,7 +1703,7 @@ export default function ChatBlock({
             className="v-chat-attach"
             aria-label="add file"
             title="Attach images or files"
-            disabled={sending}
+            disabled={sending || Boolean(fileRefusal)}
             onClick={() => fileInputRef.current?.click()}
           >
             +
@@ -1613,7 +1715,7 @@ export default function ChatBlock({
             type="file"
             accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.rar,application/*,text/*"
             onChange={onPickFiles}
-            disabled={sending}
+            disabled={sending || Boolean(fileRefusal)}
           />
 
           <input
@@ -1635,7 +1737,7 @@ export default function ChatBlock({
             onClick={() => void send()}
             aria-label="Send message"
             title="Send"
-            disabled={sending || (!text.trim() && files.length === 0)}
+            disabled={sending || Boolean(fileRefusal) || (!text.trim() && files.length === 0)}
           >
             {sending ? <span className="v-chat-sendBtnStatus">Sending…</span> : (
               <span className="v-chat-sendBtnIcon" aria-hidden="true">

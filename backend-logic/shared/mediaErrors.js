@@ -18,6 +18,9 @@ export const MEDIA_ERROR_STATUS = Object.freeze({
   unsupported_media_type: 400,
   invalid_media_bytes: 400,
   file_too_large: 400,
+  // CS-1 (PS-SAFE-API-906): a file over a scanning limit (pages, embedded
+  // images, time or memory) is refused, never delivered unscanned.
+  file_too_large_to_check: 400,
   too_many_files: 400,
   external_media_unverified: 400,
   media_upload_key_conflict: 409,
@@ -33,6 +36,7 @@ const MESSAGES = Object.freeze({
   unsupported_media_type: "This file type can't be sent.",
   invalid_media_bytes: "This file could not be safely processed. Use a supported image or attachment.",
   file_too_large: "Attachment exceeds upload size limit.",
+  file_too_large_to_check: "This file is too large to check.",
   too_many_files: "Too many attachments uploaded.",
   external_media_unverified: "This media link can't be sent. Pick it from Rora's GIF search or upload the file.",
   media_upload_key_conflict: "This upload key was already used. Start a new upload.",
@@ -46,7 +50,7 @@ const MESSAGES = Object.freeze({
 
 /** Refusals that are permanent for this submission and safe to clear client-side. */
 export const DEFINITE_REFUSALS = Object.freeze(new Set([
-  "unsupported_media_type", "invalid_media_bytes", "file_too_large", "too_many_files", "external_media_unverified",
+  "unsupported_media_type", "invalid_media_bytes", "file_too_large", "file_too_large_to_check", "too_many_files", "external_media_unverified",
 ]));
 
 const TRANSIENT_RETRY_AFTER_SECONDS = 3;

@@ -1,0 +1,39 @@
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/zzReviewerHeldTerminal1301a.test.mjs > R2 first release: a committed operation followed by an auth denial is still recorded as unsent
+AssertionError: expected { …(4) } to match object { state: 'release_failed', …(2) }
+(1 matching property omitted from actual)
+- Expected
++ Received
+  {
+-   "detail": "legal_acceptance_required",
+-   "notice": "sent",
+-   "state": "release_failed",
++   "detail": "operation_committed",
++   "notice": "none",
++   "state": "released",
+  }
+    174|   mocks.legalOk = false;
+    175|   const result = await release(heldId);
+    176|   expect(result).toMatchObject({ state: "release_failed", detail: "leg…
+       |                  ^
+    177|   expect(receiptOf(OP)).toBeTruthy();
+    178|   expect(mocks.sends).toHaveLength(1);
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+ FAIL  tests/zzReviewerHeldTerminal1301a.test.mjs > R2 superseded receipt: exact held lookup and retry classify an operation_committed copy as refused
+AssertionError: expected { user_id: 30, …(26) } to match object { state: 'release_failed', …(1) }
+(28 matching properties omitted from actual)
+- Expected
++ Received
+  {
+    "decision_detail": "operation_committed",
+-   "state": "release_failed",
++   "state": "released",
+  }
+    186|   await expect(held.refuseHeldText({ heldId, actor: ACTOR }, { notify …
+    187|   const row = rowOf(heldId);
+    188|   expect(row).toMatchObject({ state: "release_failed", decision_detail…
+       |               ^
+    189|   const item = await request(app()).get("/held-text/operation").query(…
+    190|   expect(item.body.item).toMatchObject({ state: "release_failed", reas…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+ Test Files  1 failed (1)

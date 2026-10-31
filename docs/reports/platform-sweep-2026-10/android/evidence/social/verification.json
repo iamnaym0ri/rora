@@ -1,0 +1,24 @@
+{
+  "at": "2026-10-29T00:44:51.899Z",
+  "findings": {
+    "P0": 0,
+    "P1": 4,
+    "P2": 6,
+    "P3": 0
+  },
+  "uniqueSchemaComplete": true,
+  "guardsRetained": 3,
+  "activationAllowed": false,
+  "productDiff": false,
+  "originalUntrackedEntriesRetained": 12,
+  "phoneEnd": "launcher, no keyboard/lock/forwards",
+  "artifactChecks": "passed within stated limits",
+  "newCompatibilityChecks": 9,
+  "cleanup": "message336 retained; final findings not eligible",
+  "stagedReportPatternScan": {
+    "files": 34,
+    "rules": 4,
+    "hits": 0,
+    "scope": "known-format patterns only"
+  }
+}

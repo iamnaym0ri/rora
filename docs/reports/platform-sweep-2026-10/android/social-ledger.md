@@ -1,0 +1,132 @@
+# Android SWEEP-SOCIAL ledger
+
+## Revision 3 media baseline — cleanup complete (30 October 2026)
+
+Execution android-mvvkwspa-lbr9v; account 30, existing DM thread 2 to 28; joined Aesthetic Verse for the post. Generated shapes/text only. No account switch, settings, network, call, report or relationship change. No Main post created; the Verse post's ordinary Main projection was observed.
+
+| UTC | Action | Target | Reversal / proof |
+|---|---|---|---|
+|23:09:27–33|One native DM Send, `[sweep-test] r3 DM image timing.` + PNG|340; operation d1869ff6-6d77-44a5-85cc-7fca494dc9be|One DELETE 200 at 23:12:19; absent after reopen 23:25:53|
+|23:13:30–35|One native DM Send, `[sweep-test] r3 DM video timing.` + generated WebM, no audio|341; operation f9f5f352-5a76-4788-a218-af4675366b52|One DELETE 200 at 23:14:56; absent after reopen 23:25:53|
+|23:15:38|Tap own generated PDF in native picker|Disabled; no attachment/upload/Send|Back closed picker; empty composer|
+|23:17:51–54|One native Post, `[sweep-test] r3 Aesthetic post timing.` + PNG|Aesthetic post 3489; 200/in_review|One owner Remove → DELETE 200 at 23:24:29; profile reload 23:25:32 returns one original post/sample absent|
+|23:20:43–23:21:52|Read-only Aesthetic search for own tagged sample|`[sweep-test] r3`; timed out|Text cleared, own history none, error closed; no retry|
+|23:25:53–56|Exact generated files removed; final preservation|PNG/WebM/PDF only, hashes checked|All absent; five drafts/zero actions/mutations; four original row hashes unchanged; empty DM envelope refreshed; session/CSRF/push unchanged; lock/forward released|
+
+Timing is sender-only: recipient 28 not observed. Both DMs later read released; post author/profile/Main views are not recipient proof. Ordinary read/impression events and expected owner-device notifications remain. Native text selection obscured a menu and opened the OS browser chooser; no browser chosen/search submitted; Back dismissed it. Guarded removal emitted no DELETE; actual confirmations each occurred once. Direct ADB link navigation was automatically rejected before execution; cleanup used existing Main projection → Enter → native post actions. No test content, draft text, attachment, pending action or generated Download file remains. Only the inherited empty 411 DM envelope refreshed; no storage editing. These are separate from preserved Photo312/Video323/closed recovery and earlier 339 proof; none replayed.
+
+Evidence: [r3-media-baseline.md](r3-media-baseline.md), evidence/r3-media-baseline/{phone-actions.jsonl,*-send.json,*-unsend-confirm.json,post-remove.json,preservation-final.json,generated-file-cleanup.json,verification.json}. Lock 23:05:02.727–23:25:54.844Z; APK 46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b unchanged. Two ordinary Pexels cookies added; whole-journal/all-cookie byte equality not claimed.
+
+
+## Release1 retry a2 — one benign upload published and unsent
+
+Execution android-mvu1ji44-5ubvz.a2, R662e3cf2, #1188/#1226/#1145 and owner retry. Account30→28 only, existing DMthread2. **One native Send**29October23:59:39–40Z: `[sweep-test] Android release 1 retry benign shapes 20261029.` plus reviewed generated shapes/text PNG. New upload/operation `733c1dce-9e70-41d1-9c82-0f06b7bd287d`, slot0: statusabsent, exactly one upload201/stored, send-staged201, **message339**. Initial asynchronous review checking; image subsequently loaded and persisted after native Back/reopen00:00:23Z30October. Known-content health0→1successful scan, ready, holds0; final2successful global scans, neither attributed wholly to Android.
+
+**Reversal complete:** native Unsend for everyone→Confirm on339 only; DELETE339 returned200 at00:01:04.197Z. Back/reopen00:01:24.085Z: test absent,0failed rows,empty composer,0attachments. Exact generated Download file hash checked before removal; absence proven. Prior cancelled operation5d6d1532 was never replayed; its server temporary-storage reconciliation stays separate.
+
+Own lock23:57:36.102Z–00:02:01.741Z. Account30,4original full rows/session+push+CSRF hashes/push storage and APK46caa42f unchanged;5drafts/0actions/0mutations final. Only existing empty411 envelope refreshed; journal/mirror324e4d1d3315b157f006efafc5e7cd0dfa10f05f857464a910254de59bed7e89. Launcher/no keyboard/lock/forwards. No account/network/settings/build/install/store action. Ordinary activity, audit and notification history remains. Report release1-upload-verified.md; evidence/release1-retry/verification.json. Successful Android delta supersedes the prior upload blocker below; not a batch-completion or owner-acceptance claim.
+
+## Release1 — one benign upload refused, cancellation complete
+
+Execution android-mvu1ji44-5ubvz; R662e3cf2, #1188/#1226/#1145. 29October2026UTC: account30→28, existing DMthread2. ONE native Send21:31:15–16 with `[sweep-test] Android release 1 benign shapes 20261029.` and the generated shapes/text PNG. Operation/upload5d6d1532-5d68-4f86-bc34-35f5664b096d,slot0. No published message ID: six automatic same-operation stage attempts returned503media_upload_transient; statusabsent/action404. No manual Retry/secondSend. Global health0→7scans,0successful,7matcher_error,http_401 (global count is not attributed wholly to Android).
+
+Reversal: native Remove from this phone/Confirm on only this tagged failed row; original operation cancel returned200/cancelled21:34:01.488Z. Restored caption cleared with native Backspace, no storage edits. Back/reopen21:35:19 shows no test text/failed row/attachment; composer empty. Generated Download file removed only after fixture hash match; absence proven. No other content/report/relationship/CP or account change. Server cancellation/audit/activity history remains; backend restricted-storage residue is for server reconciliation, not assumed erased.
+
+Own lock21:28:03.452–21:35:41.659Z. Fresh before/after: account30; exact installed APK46caa42f… unchanged; four original full rows/session+push+CSRF hashes/push storage unchanged; five drafts/zero actions/mutations final. Only existing empty411 envelope refreshed, final journal/mirror2955bba2f7f576c42dd0f2f3d2a875e0e9ae25bcad5d50ec50be08ed81aecc17. Launcher/no keyboard/lock/forwards. No outstanding Android test UI content or action. No install or network/settings change. Upload proof BLOCKED by provider401; no installed pass. Report release1-upload-blocked.md; evidence/release1/verification.json and exact network/native receipts.
+
+## Final balance — checkpoint9
+
+Execution android-mvswxfep-zgyf1. Android content/settings reversals complete; **one disclosed bookkeeping exception remains:411 empty composer envelope**. Reports are closed; their audit/state history is intentionally preserved. Peer337 belongs to the iMac ledger. Historical open/pending statements below are superseded by this balance and final-findings.md.
+
+| Android action | Final state and proof |
+|---|---|
+|Refused Reader create/tagged draft|No published ID; draft discarded, original four rows restored. evidence/flows/preservation-after-draft-cleanup.json and prior source/fixture refusal406 carry|
+|Own335 send/edit|Unsent in checkpoint4; absent on reopen then and again in final thread2 read|
+|Own336 portal report target|After both server closures, one native Confirm Unsend02:33:38.539Z on29October; immediately absent, then native Back/reopen absence02:33:58.420Z. evidence/cleanup/phone-actions.jsonl and336-reopened-absent.png|
+|Own338 benign media|Unsent/reopened absent in checkpoint6; final read confirms absent. Exact generated Download file absent in fresh read-only check|
+|Android report6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73 on28/337|Server restored visible/clean then resolved_no_action02:21:40.448Z. Evidence attributed to7e7875fb and#1107; no resubmission|
+|Peer report7b819c68-2ede-4e19-b566-132a852236f9 on30/336|Server restored then resolved_no_action02:21:37.649Z; prerequisite to Android336 reversal, not an Android-authored report|
+|Font/accessibility test|Fresh read confirms font1.0, enabled services null/accessibility_enabled0; prior restoration carries, TalkBack deferred|
+|Empty draft:message:main:2|**411 open exception.** Prior UI type/delete/back did not remove it; final text/reply/files empty, selection0/gifHintfalse. Never mutated storage|
+
+Server receipt provenance:7e7875fb41911d2672e94d4f5c3798da394a8861, evidence/portal/portal-action-pass-output.json and evidence/catalog/portal-pass-postcheck-results.json. Each report has content_soft_hidden/content_restored/report_resolved audit entries, restored visibility/clean decision, and a retained spam reason. No appeal existed or was exercised. Android's evidence/cleanup/portal-closure-receipt.json records exact input SHA256s; Android made no production SQL calls.
+
+Own phone lock02:32:18.822–02:34:03.131Z, account30/s2-ux2r freshly verified. Ledger delta: **one reversal (336), zero new content/reports/relationships/settings**. Four original full-row hashes unchanged from this turn's before read and the earlier same-method social baseline. Only existing empty411 envelope refreshed; five total drafts/zero actions/mutations, matching final journal/mirror f84072107dbc5c69a2e615dbdee2c1b13ad4abac3dcd8a053f0e482a11f5f07d. Session/push/CSRF and push storage unchanged. Whole-batch journal byte equality or four total rows is not claimed. Final launcher/no keyboard/lock/forwards; no A16 install, account or network change. Ordinary visit/read/notification/moderation history remains. No Android-owned cleanup action remains beyond the explicit411 UI exception.
+
+## Checkpoint8: independent audit finished; portal cleanup gate unchanged
+
+2026-10-29 own primary lock01:52:47–01:54:22Z and cleanup lock01:54:43–01:54:46Z. Account30/thread2 already unread0. Native opening produced the ordinary read POST200 then unread-summary GET200/direct0/lookInto0. No new text/message/reaction/report/block/join/media/setting or relationship mutation. Existing336/337 still present. Background OS notification metadata read only; no new push or peer event manufactured. Ordinary read/activity effects are not erased.
+
+Final all5 journal rows, full journal/mirror, recovery/push storage and session/push/CSRF hashes equal before. Four original drafts plus existing empty411 envelope;0actions/mutations. First final read refused due to own helper forward after an offscreen Feed tap; second lock removed only that forward and obtained the final read. Launcher, no keyboard/lock/forwards. No A16 install, network/settings or account change. Separate new16KB emulator had no account, credentials or social content; stopped after startup proof.
+
+**Only final content reversal remains after portal receipts:** own336. Reports6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73 (337/28) and7b819c68-2ede-4e19-b566-132a852236f9 (336/30) are submitted already; no closure in consumed inputs through#1096. Retain336 until closure, then unsend once and prove absence after reopen. iMac owns337.411 remains the authorized recorded UI cleanup exception; never mutate storage to remove it. Final findings not yet published.
+
+## Checkpoint7: no new social mutations; prior cleanup still open
+
+2026-10-29, own lock01:33:31–01:39:41Z: fresh account30 and unchanged installed APK. Read existing shared334 in owner thread2, entered its member Reader Verse, hardware Back returned to list (412). Opened peer28's Block/Restrict entry twice, sheet offscreen (413), dismissed with hardware Back both times. **No final block, restrict, report, share, send, join, edit, text entry or setting change.** Inbox opened/Back closed; unread7 unchanged. Three feed swipes; normal visit/read activity only.
+
+Before/after exact five journal rows, full journal/mirror, recovery/push storage and session/push/CSRF hashes match. Five drafts/zero actions/mutations. Final launcher/no keyboard, own lock released, no forwards. `evidence/journeys/preservation-before.json`, `preservation-after.json`, `verification.json`, `phone-end.json`. The whole-batch original-four-row exception411 remains; it was not removed or retried.
+
+**Outstanding:** own336 retained until server portal closure. iMac #1086 has already reported336 as7b819c68-2ede-4e19-b566-132a852236f9; Android's337 report6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73 is already submitted. Neither is resubmitted. Server returns closure receipts; Android then unsends336 once and proves absence. iMac owns337 cleanup. No closure receipt supplied to this turn, so android-findings remains unavailable. No further neutral report is owed.
+
+## Checkpoint6: report submitted, separate benign media reversed
+
+2026-10-29 00:49Z: account30, existing DM thread2 to28, typed `[sweep-test]x` then deleted all text and backed out, as directed to clear the empty envelope. No Send. Empty envelope remained; evidence/integrity/preservation-empty-cleanup.json. Never edited storage.
+
+00:55–00:56Z: generated a 512px PNG with only a rectangle, circle and `[sweep-test]` text; copied only that file to `/sdcard/Download/sweep-shapes-20261029.png`. Native attachment chooser → Choose files → system Browse → exact generated filename, preview loaded. Intended one tagged media DM to28, followed by persistence observation and unsend. Outcome and cleanup recorded below before handoff. Existing portal target336 is retained separately.
+
+| Time UTC (2026-10-29) | Account | Action | Target / ID | Reversal or remaining obligation |
+|---|---|---|---|---|
+|00:56:43.365Z|30→28|One tagged media Send: `[sweep-test] Android benign shapes media 20261029.`|Thread2/message338, generated shapes PNG only|Server message ID/pendingfalse; visible/full, admissionreleased/automated review metadata observed. Local preview loaded; no cold remote-byte assertion|
+|00:59:37Z|30 reporting28|ONE native Spam report submission|Peer's tagged337, subject main_dm_message, thread2; report6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73|HTTP201/statusopen. **Server portal closure OPEN**. No second tap/replay. Report observer saw2 path events but retained only final POST method; no duplicate-report inference. report-receipt.json|
+|01:01:31.703Z|30|Confirm Unsend for everyone|Own338 only|Absent immediately and after thread reopen01:01:37Z; tagged media caption absent, composer empty/no images. Own336 and peer337 intentionally remain|
+|01:04Z; later read-only check in this turn|device|Remove exact generated Download file|/sdcard/Download/sweep-shapes-20261029.png|Read-only test confirms generated-file-absent. No other file removed|
+|01:05:01–01:05:14Z|30/device|Final foreground preservation; Feed→HOME; release lock|Five drafts, zero actions/mutations|Four original rows unchanged; only existing empty DM envelope refreshed, no added keys. Session/push/CSRF hashes unchanged. Journal/mirror agree. Launcher, no keyboard/lock/forwards|
+
+The required UI empty-envelope removal attempt did not remove it: **PS-UX-ANDROID-411(P3/open)**. Leave the empty envelope as an explicit cleanup exception; never mutate storage. Final cleanup remains open for own336, report closure and this exception. iMac owns peer337's cleanup. No existing profile text/image, relationship, CP setting or account state was changed. Profile editor Cancel and empty search Close are read-only walks; no history cleared. No calls/video/network changes or report reasons other than spam.
+
+evidence/integrity/phone-actions.jsonl, report-receipt.json, preservation-comparison.json and phone-end.json. Primary lock00:48:32–01:04:24Z; final own cleanup lock01:04:42–01:05:12Z. One attempted final preservation was refused due to the helper's leftover forward; final foreground evidence supersedes it. Native tap refusals sent no input; own forwards removed. This ledger is progress, not a reversal-complete Phase1 handoff.
+
+## Checkpoint5: portal-pass prerequisite retained
+
+**OPEN cleanup obligation:** account30 created message336 in existing direct thread2 to account28. The iMac must report this tagged message once using spam or other; the server then completes/closes its portal test. Android must unsend336 afterwards and prove absence before android-findings. No report has been submitted by Android in this checkpoint: no account28 tagged target was observed. Never substitute an existing untagged message or another member's content.
+
+| Time UTC (2026-10-29) | Account | Action | Target / content ID | Reversal and proof |
+|---|---|---|---|---|
+|00:25:22.466Z|30→28|One Send, `[sweep-test] Android portal report target 20261029. Other/spam only; retain until portal pass.`|Existing DM thread2, message336|Retained deliberately for the authorized peer/portal report pass. Reopened00:25:53Z with the same ID/text. Cleanup OPEN; do not resend|
+|00:25:54–00:26:12Z|30|Conversation details open/Close|Thread2 / peer28|Read-only controls; no Block, Report user, Close DM, call or video action|
+|00:26:40–00:26:43Z|30/device|Preservation; Feed→HOME; lock release|Five draft rows, zero actions/mutations|Four original rows checked separately. The existing empty DM envelope was refreshed by sending. Session/push/CSRF hashes unchanged. Launcher, keyboard hidden, no forwards/lock|
+
+Evidence: evidence/social/phone-actions.jsonl and preservation-before/after.json. Phone lock00:23:49–00:26:42Z; s2-ux2r APK unchanged. One later read-only background journal inspection timed out and left no forward; it does not establish an additional preservation verdict. No settings/network/account change, install, upload, reaction, follow or report. Normal read/activity and expected owner-device notification side effects are not erased. Prior335 cleanup remains carried;336 is a separate test prerequisite, not a repeat sender-flow certification.
+
+Final preservation-only lock00:39:17–00:39:23Z: opened Main Feed, read state, HOME, released. evidence/social/preservation-final.json and preservation-comparison.json prove four original rows unchanged, no added/removed keys, the existing DM envelope empty,5 drafts/0 actions, session/push/CSRF hashes unchanged. Only that envelope row and matching journal mirror refreshed. Final phone-end.json confirms launcher/no keyboard/no forwards/no lock. Message336 remains the sole new retained test content; final cleanup is not claimed.
+
+Checkpoint4 completed: account30→28 only, existing direct thread2 verified by read-only counterpart ID, unread0, empty composer. One tagged message335 sent, edited, then unsent for everyone. Reopened thread showed no335/tagged text and returned to40 visible messages. No Main feed post or other counterparty. The four original drafts are unchanged; one **empty** composer envelope remains, disclosed below. No outstanding own test content observed; final ledger reconciliation must retain this bookkeeping exception.
+
+| Time UTC (2026-10-29) | Account | Action | Target / content ID | Reversal and proof |
+|---|---|---|---|---|
+|00:02:10.623Z|30→28|One Send: `[sweep-test] Android DM audit 20261029.`|Existing DM thread2, message335|Reopened and observed nonpending/nonfailed; then unsent below|
+|00:05:31.123Z|30|Edit own message, Save edit|335; `[sweep-test] Android DM  Edited.audit 20261029.`|Edited marker/text retained after reopening; then unsent below|
+|00:06:50.528Z|30|Confirm Unsend for everyone|335 only|Absent immediately and after reopening00:07:45Z; tagged text absent, composer empty, count41→40. Sender UI proof; no production DB or peer receipt claim|
+|00:11:32–00:11:34Z|30/device|Final preservation, Main Feed→HOME, lock release|Four original rows unchanged; zero actions|One new `draft:message:main:2` has empty text/reply/files, selection0, gifHintfalse. Journal and localStorage recovery mirror differ only by this envelope. No UI discard available; no direct storage mutation. Session/CSRF hashes unchanged; only Pexels `__cf_bm` cookie changed|
+
+Checkpoint4 evidence: evidence/core/phone-actions.jsonl, preservation-comparison.json, observations.md. No call/video, follow, report, reaction, media upload or edit to existing content. An owner-device push may have resulted; no push/badge receipt was collected. Normal visit/read/telemetry and delivered notification history are not erased. No residual own test message/draft text or attachment remains; **do not claim exact journal restoration or a four-row final journal**. Final count is five drafts, of which one is the empty envelope; zero pending actions. Launcher and keyboard state restored, forwards empty, lock released. No settings changed; TalkBack's prior owner-approved deferral carries.
+
+Phase 1, account 30 only; counterparties may only be account 28. No actions performed in android-start. The A16 was absent from adb at the fresh status read. No test content, setting changes, reports, follows, messages, reactions or uploads exist from this turn. Cleanup balance: zero; final Phase 1 cleanup remains required after later actions.
+
+| Time UTC | Account | Action | Target / content ID | Reversal and proof |
+|---|---|---|---|---|
+| 2026-10-28T22:54:54.092Z | Unverified this turn | Read-only device availability check | A16 absent; no device interaction | None required |
+| 2026-10-28T23:11:19Z–23:20:49Z | 30; current username mr.jj | Read-only preservation, navigation, feedback form open/close, deletion confirmation open/Cancel | Existing BroadR → Main → Settings; no content ID or submission | Four drafts/zero actions and journal/cookie/localStorage hashes unchanged; HOME restored; lock released and forwards empty. evidence/store/phone-observations.md |
+
+Checkpoint2 delta: **zero social mutations, zero setting changes, zero test content, zero reversals owed**. Navigation can cause ordinary application reads/telemetry; it is not a social test publication or authority to erase existing records. No account/provider/session/password change, no logout, no network change. Final Phase1 cleanup proof remains required after later SWEEP-SOCIAL work.
+
+Checkpoint3 completed:
+
+| Time UTC | Account | Action | Target / content ID | Reversal and proof |
+|---|---|---|---|---|
+| 2026-10-28T23:35–23:37:23.908Z |30| Existing BroadR→CP→Content and identity→new empty composer. Typed tagged title/body, Private visibility, discussion enabled; one Publish work tap | `[sweep-test] Android Reader 20261028`; no content ID returned, no media | Refused with “That change could not be sent. Try again.” No resend. Source/isolated fixture show conflicting keys rejected before create (406). This is a failed action, not publication proof |
+| 2026-10-28T23:40:55–23:41:07Z |30| Cancel→Discard draft | Only this new tagged draft | Exact four original rows and journal54b653cb… restored; no tagged text in returned CP view. preservation-after-draft-cleanup.json |
+| 2026-10-28T23:41–23:45:58Z | Device setting, no account mutation | TalkBack on attempt; call permission denied; owner approved deferral. Maximum standard font2.0 sample | TalkBack initially off; font initially1.0; no CP setting changed | TalkBack off/null services, accessibility_enabled0, font1.0 restored; settings-restored.json. TalkBack DEFERRED, not passed |
+
+Checkpoint3 balance: **zero own test drafts/actions/content remaining**. No successful post, DM, follow, reaction, report, invite or upload. No counterparty used. Normal entry telemetry may record visiting the existing Verse; no attempt to delete legitimate activity/history. Source/fixture reasoning supports pre-create refusal; no production DB write/read performed by Android. Final preservation comparison proves session cookie, all original journal rows and localStorage equal. CSRF cookie rotated across font-scale recreation; values never printed. Phone returned to launcher23:46:43Z, lock released, forwards empty. Final Phase1 cleanup still needs to include future actions.

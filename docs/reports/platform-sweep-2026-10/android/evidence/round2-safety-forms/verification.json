@@ -1,0 +1,45 @@
+{
+  "proof": "source and isolated local fixtures only",
+  "base": "5a839678b814c1d3309162d751796ebdb54ab59a",
+  "mergedServerSource": "fa6070fd54abb53035a4897f15cab73fd41d68a0",
+  "mergeCommit": "ae6672cf92065111f1b0a6e4421b5ac868c45ff6",
+  "serverArtifactsSha256Verified": 4,
+  "tests": {
+    "focused": 21,
+    "publicDocuments": 3,
+    "failures": 0
+  },
+  "eslint": "changed JS/JSX pass",
+  "publicDocumentsBuild": {
+    "source": "ae6672cf92065111f1b0a6e4421b5ac868c45ff6",
+    "exitCode": 0,
+    "modules": 2896,
+    "staticDocuments": 21,
+    "privatePlaneBundleAssertion": "91 assets; 0 forbidden findings; before this turn client edits"
+  },
+  "currentBuild": {
+    "passed": false,
+    "reason": "six new client source bindings need server refresh; zero modules transformed; no bypass"
+  },
+  "browser": {
+    "anonymousForm": true,
+    "csrfPresent": true,
+    "ambiguousReloadPreserved": true,
+    "lookupBeforeExactReplay": true,
+    "receiptClearsPending": true,
+    "readerHeaderMatchesSavedKey": true,
+    "readerCaptionPreserved": true,
+    "refusalCopyAndGuidelinesLink": true,
+    "gateCases": [
+      "birthday",
+      "consent",
+      "deletion"
+    ],
+    "protectedBackgroundMounted": false,
+    "horizontalOverflow320": false,
+    "externalRequests": 0
+  },
+  "phone": "not accessed; unchanged installed build; fresh preservation still required before next install",
+  "socialLedgerDelta": 0,
+  "activationAllowed": false
+}

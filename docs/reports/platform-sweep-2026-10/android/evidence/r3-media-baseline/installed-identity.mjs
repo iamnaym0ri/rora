@@ -1,0 +1,14 @@
+import {execFileSync} from 'node:child_process';
+import {writeFileSync} from 'node:fs';
+const adb=(...args)=>execFileSync('C:/Users/Joshua/AppData/Local/Android/Sdk/platform-tools/adb.exe',['-s','R5GL54K932P',...args],{encoding:'utf8'}).trim();
+const apk=adb('shell','pm','path','com.rorasocial.app').replace(/^package:/,'');
+if(!/^\/data\/app\/[^\s]+\/base\.apk$/.test(apk))throw Error('Unexpected installed APK path');
+const sha256=adb('shell','sha256sum',apk).split(/\s/)[0];
+if(sha256!=='46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b')throw Error('Installed APK changed; inspect before proceeding');
+const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim();
+const release='662e3cf2f48468b657189c424bf9c95a12ab5f41';
+const frontendTrees=Object.fromEntries([release,'ca86a9e1','ccee4b3f'].map(sha=>[sha,git('rev-parse',`${sha}:rora-frontend`)]));
+if(new Set(Object.values(frontendTrees)).size!==1)throw Error('Client differs');
+const result={at:new Date().toISOString(),evidence:'fresh installed APK byte hash + fetched Git tree identity',release,package:'com.rorasocial.app',artifact:'s2-s2-ux2r.apk',installedSource:'ccee4b3f',sha256,frontendTrees,build:false,install:false};
+writeFileSync(new URL(`installed-${process.argv[2]}.json`,import.meta.url),JSON.stringify(result,null,2)+'\n');
+process.stdout.write(JSON.stringify(result,null,2)+'\n');

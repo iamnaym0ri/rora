@@ -92,6 +92,7 @@ export default function ReaderComposer({
     const next = {
       ...draft,
       workFile: file,
+      workFileRefusal: null,
       workFileError: "",
       workFileNote: "This file will be uploaded and attached when the work is published.",
     };
@@ -117,7 +118,7 @@ export default function ReaderComposer({
     }
     onChange?.(next);
   };
-  const canSubmit = String(draft.title || "").trim().length > 0 && !busy && !offline;
+  const canSubmit = String(draft.title || "").trim().length > 0 && !busy && !offline && !draft.workFileRefusal;
 
   return (
     <div className="rd-compose" data-role="reader-composer">
@@ -155,10 +156,10 @@ export default function ReaderComposer({
             </span>
             <span className="pick">{draft.workFile ? "Replace" : "Choose file"}</span>
           </label>
-          {draft.workFile ? (
+          {draft.workFile || draft.workFileRefusal ? (
             <button type="button" className="rd-workfile-remove" disabled={busy}
-              aria-label={`Remove ${draft.workFile.name}`} onClick={() => onChange?.({
-                ...draft, workFile: null, workFileError: "", workFileNote: "",
+              aria-label={draft.workFile ? `Remove ${draft.workFile.name}` : "Remove refused file"} onClick={() => onChange?.({
+                ...draft, workFile: null, workFileRefusal: null, workFileError: "", workFileNote: "",
               })}>
               <Trash2 size={15} strokeWidth={1.8} aria-hidden="true" /> Remove
             </button>

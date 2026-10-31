@@ -1,0 +1,136 @@
+npm notice run rora-frontend@0.0.0 prebuild
+npm notice run npm --prefix ../backend-logic run test:command-panel-phase2
+npm notice run backend-logic@1.0.0 test:command-panel-phase2
+npm notice run node tests/commandPanelOperationsIsolation.mjs && node tests/commandPanelOperationsContract.mjs && node tests/commandPanelFreeze.contract.mjs
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Sheet elimination census — 13 registered, 8 removed, 0 still to move (none), 10 retained for the Verse runtime
+PASS all seven catalog recipes satisfy declared section and control supply
+PASS every recipe declares the four Phase 2 structured value kinds
+PASS declared-but-unsupplied sections fail the build gate
+PASS a hypothetical eighth recipe configures a working panel without panel edits
+PASS a synthetic eighth recipe declares a working control surface with no panel edits
+PASS the frontend preserves request filters and scopes each surface to referenced sources
+PASS Channel Hub declares selectable room and nested channel targets
+PASS Channel Hub editor commands remain selectable without a route target
+PASS a control declaring a section makes that section embedded for that recipe only
+PASS a control surface naming something that does not exist fails the build
+PASS the declared confirmation vocabulary matches the panel's catalogue exactly
+PASS pre-v2 manifests keep platform scopes and their declared account adapter
+PASS section resolution fails closed without actor and insider facts
+PASS the full certification matrix remains 3,024 generated / 1,008 mountable
+PASS retired recipes remain covered by the same supply gate
+PASS the frozen role-gated capability worklist is empty
+PASS schema rejects an unsafe declared attachment endpoint
+PASS declared attachment transports preserve both live routes
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9813/9813 passed
+npm notice run rora-frontend@0.0.0 build
+npm notice run vite build
+vite v6.4.3 building for production...
+transforming...
+✓ 2980 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                       1.45 kB │ gzip:     0.79 kB
+dist/public-legal/community-guidelines.html                           5.46 kB │ gzip:     2.16 kB
+dist/public-legal/legal/upcoming.html                                 5.53 kB │ gzip:     2.30 kB
+dist/public-legal/legal/history.html                                  5.73 kB │ gzip:     1.94 kB
+dist/assets/1-C5gXzlRd.png                                            7.16 kB
+dist/assets/star-Dh0mySMb.png                                         7.84 kB
+dist/public-legal/delete-account.html                                 7.89 kB │ gzip:     3.25 kB
+dist/public-legal/legal/history/privacy-2026-03-12-observed.html      8.45 kB │ gzip:     3.09 kB
+dist/public-legal/legal/history/067c5d437baa43d7.html                 9.36 kB │ gzip:     3.13 kB
+dist/public-legal/legal/history/privacy-2026-09-05-source.html        9.40 kB │ gzip:     3.16 kB
+dist/public-legal/privacy.html                                        9.69 kB │ gzip:     3.54 kB
+dist/public-legal/child-safety.html                                   9.80 kB │ gzip:     3.66 kB
+dist/public-legal/terms.html                                          9.93 kB │ gzip:     3.76 kB
+dist/public-legal/legal/history/terms-2026-03-12-observed.html       10.05 kB │ gzip:     3.73 kB
+dist/public-legal/legal/history/0fd2e027afe65b6a.html                10.57 kB │ gzip:     3.72 kB
+dist/public-legal/legal/history/terms-2026-03-12-source.html         10.61 kB │ gzip:     3.75 kB
+dist/assets/tiktok-CcPZyqEj.png                                      13.98 kB
+dist/public-legal/contact.html                                       14.41 kB │ gzip:     5.45 kB
+dist/assets/RoraSM-BKTRAio9.png                                      30.78 kB
+dist/public-legal/legal/upcoming/d8976c930f732319.html               31.33 kB │ gzip:    10.77 kB
+dist/public-legal/legal/history/d8976c930f732319.html                33.38 kB │ gzip:    10.84 kB
+dist/public-legal/legal/upcoming/6c07fc4c65bec7d8.html               42.23 kB │ gzip:    14.31 kB
+dist/public-legal/legal/history/846bdf702679b580.html                43.13 kB │ gzip:    14.01 kB
+dist/public-legal/legal/history/6c07fc4c65bec7d8.html                44.39 kB │ gzip:    14.41 kB
+dist/public-legal/legal/history/8724ced99a5003a0.html                46.61 kB │ gzip:    15.10 kB
+dist/public-legal/legal/history/fe243316a59ba868.html                49.97 kB │ gzip:    16.18 kB
+dist/assets/messages-pOMm6UA2.png                                   413.90 kB
+dist/assets/feed-msBbOH2-.png                                       630.89 kB
+dist/assets/overview-BaVPC4ei.png                                   635.67 kB
+dist/assets/profile-D4f79lfP.png                                  1,472.38 kB
+dist/assets/verses-6fkRDvQJ.png                                   1,631.91 kB
+dist/assets/DesignStudioRuntime-s-_s0vOR.css                         46.71 kB │ gzip:     8.68 kB
+dist/assets/index-BhZvEWW1.css                                    2,493.29 kB │ gzip:   383.38 kB
+dist/assets/inherit.reset.v1-DsxXADiu.js                              0.10 kB │ gzip:     0.11 kB
+dist/assets/typography.weight.v1-DVNyurGA.js                          0.15 kB │ gzip:     0.14 kB
+dist/assets/typography.family.v1-BpWRxTF1.js                          0.16 kB │ gzip:     0.15 kB
+dist/assets/shadow.preset.v1-BgjMYiE6.js                              0.18 kB │ gzip:     0.16 kB
+dist/assets/resource.image.v1-huUHFSTU.js                             0.18 kB │ gzip:     0.16 kB
+dist/assets/enum.select.v1-DZaFedBi.js                                0.26 kB │ gzip:     0.20 kB
+dist/assets/color.solid.v1-Bi3k0rgn.js                                0.26 kB │ gzip:     0.20 kB
+dist/assets/length.range.v1-DGPtyjXs.js                               0.26 kB │ gzip:     0.20 kB
+dist/assets/number.range.v1-OsF5v4p-.js                               0.26 kB │ gzip:     0.20 kB
+dist/assets/radius.range.v1-D5bfYgxa.js                               0.26 kB │ gzip:     0.20 kB
+dist/assets/boolean.toggle.v1-vy68RE0z.js                             0.26 kB │ gzip:     0.20 kB
+dist/assets/color.palette.v1-C4EAA7oJ.js                              0.26 kB │ gzip:     0.20 kB
+dist/assets/enum.segmented.v1-Bb681VYJ.js                             0.26 kB │ gzip:     0.20 kB
+dist/assets/spacing.range.v1-CA-Bz0IG.js                              0.26 kB │ gzip:     0.20 kB
+dist/assets/seriesPreview-Cz2z-Bfl.js                                 0.27 kB │ gzip:     0.22 kB
+dist/assets/artistPreview-BENlVGp-.js                                 0.27 kB │ gzip:     0.22 kB
+dist/assets/composerPreview-BcDVU6i0.js                               0.27 kB │ gzip:     0.22 kB
+dist/assets/homeRailPreview-BU4rBB92.js                               0.28 kB │ gzip:     0.22 kB
+dist/assets/workPlatePreview-BvEVvdv9.js                              0.28 kB │ gzip:     0.22 kB
+dist/assets/compositionPreview-CrJSsq-X.js                            0.28 kB │ gzip:     0.22 kB
+dist/assets/wallCanvasPreview-D09BC6C2.js                             0.28 kB │ gzip:     0.22 kB
+dist/assets/compositionSurfacePreview-Cf2K_hcJ.js                     0.28 kB │ gzip:     0.22 kB
+dist/assets/railSectionsPreview-Cn8dnAbi.js                           0.28 kB │ gzip:     0.22 kB
+dist/assets/worksHeadingPreview-DXq3_17y.js                           0.28 kB │ gzip:     0.23 kB
+dist/assets/showcaseShellPreview-CehoZeyb.js                          0.29 kB │ gzip:     0.22 kB
+dist/assets/verseIdentityPreview-CJs2Y2Q9.js                          0.29 kB │ gzip:     0.23 kB
+dist/assets/workDiscussionPreview-BhAq-Met.js                         0.29 kB │ gzip:     0.23 kB
+dist/assets/studioMaterialsPreview-0S7o2PtK.js                        0.29 kB │ gzip:     0.23 kB
+dist/assets/featuringHeadingPreview-Dgu4BX_d.js                       0.29 kB │ gzip:     0.23 kB
+dist/assets/workDetailStoryPreview-CSxSYJGX.js                        0.29 kB │ gzip:     0.23 kB
+dist/assets/readerShellPreview-s6TNul3A.js                            0.30 kB │ gzip:     0.23 kB
+dist/assets/floorPreview-D-3jv_eF.js                                  0.30 kB │ gzip:     0.23 kB
+dist/assets/stagePreview-3m-yYfIz.js                                  0.30 kB │ gzip:     0.23 kB
+dist/assets/composerPreview-BPHTrR-V.js                               0.30 kB │ gzip:     0.23 kB
+dist/assets/compositionPreview-z18KScYY.js                            0.30 kB │ gzip:     0.24 kB
+dist/assets/verseShellPreview-DRpcGHmk.js                             0.31 kB │ gzip:     0.24 kB
+dist/assets/domainMastPreview-C-jIpv95.js                             0.31 kB │ gzip:     0.24 kB
+dist/assets/channelNodePreview-BuPSXZ5S.js                            0.31 kB │ gzip:     0.24 kB
+dist/assets/contextPanePreview-CagXF5ht.js                            0.31 kB │ gzip:     0.24 kB
+dist/assets/profileOverlayPreview-BrzuVT79.js                         0.31 kB │ gzip:     0.24 kB
+dist/assets/readerMastPreview-D07u7hqW.js                             0.39 kB │ gzip:     0.29 kB
+dist/assets/readerTopicRailPreview-Coy0HYQ7.js                        0.39 kB │ gzip:     0.30 kB
+dist/assets/readerDiscussionPreview-GH3PkWSz.js                       0.39 kB │ gzip:     0.30 kB
+dist/assets/readerCuratorPreview-CBKKOSAn.js                          0.40 kB │ gzip:     0.30 kB
+dist/assets/readerFeaturedPreview-B25nq4cC.js                         0.40 kB │ gzip:     0.30 kB
+dist/assets/readerWorksPreview-CuPGYNHL.js                            0.41 kB │ gzip:     0.31 kB
+dist/assets/readerIdentityPreview-ByPnylDK.js                         0.50 kB │ gzip:     0.35 kB
+dist/assets/rangeControls-xPTsciZI.js                                 0.69 kB │ gzip:     0.36 kB
+dist/assets/readerCompositionPreview-B2WK-Al-.js                      0.78 kB │ gzip:     0.44 kB
+dist/assets/enumControls-RmBxo0DB.js                                  0.98 kB │ gzip:     0.47 kB
+dist/assets/colorControls-DiEGQ6LW.js                                 1.53 kB │ gzip:     0.83 kB
+dist/assets/typographyControls-CbnnxXl3.js                            1.68 kB │ gzip:     0.87 kB
+dist/assets/controlPrimitives-p-suGT3N.js                             3.15 kB │ gzip:     1.36 kB
+dist/assets/showcasePreviewPrimitives-B4ZWc9uF.js                     5.22 kB │ gzip:     1.77 kB
+dist/assets/paint.surface.v1-CSHv-RQL.js                              6.45 kB │ gzip:     2.64 kB
+dist/assets/channelHubPreviewPrimitives-sLg8-7fB.js                   8.32 kB │ gzip:     2.51 kB
+dist/assets/readerPreviewPrimitives-Bazm125k.js                      12.02 kB │ gzip:     3.55 kB
+dist/assets/DraftPreviewRoute-Dy7CztE8.js                            15.30 kB │ gzip:     5.47 kB
+dist/assets/DesignStudioRuntime-FmjCzeGg.js                         209.62 kB │ gzip:    59.73 kB
+dist/assets/vendor-DWWVsF2D.js                                      908.22 kB │ gzip:   255.95 kB
+dist/assets/index-BbxNmIK1.js                                     4,889.06 kB │ gzip: 1,346.17 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 19.12s
+npm notice run rora-frontend@0.0.0 postbuild
+npm notice run node scripts/assertPrivateDataPlaneBundle.mjs
+Private-data-plane bundle assertion passed: 92 text assets, 9096410 bytes, 0 forbidden findings.

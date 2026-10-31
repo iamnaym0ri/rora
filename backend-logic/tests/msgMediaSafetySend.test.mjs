@@ -57,7 +57,7 @@ vi.mock("../shared/rateLimit.js", () => ({ rateLimit: () => (_req, _res, next) =
 vi.mock("../mediaArch/mediaInvalidation.js", () => ({ requireMediaPurgeCheckpoint: vi.fn(), runMediaRemovalTask: vi.fn(), removeFencedMediaObject: vi.fn() }));
 vi.mock("../shared/resourceStorage.js", async (importOriginal) => ({ ...(await importOriginal()), deleteResourceObject: vi.fn() }));
 vi.mock("../roraArch/services/mainPostAccess.js", () => ({ refreshSharedPostMessages: async (rows, viewer) => h.shareView(rows, viewer), sharedPostId: () => null, accessiblePostReference: async () => true }));
-vi.mock("../roraArch/contracts/directMessagePolicy.js", () => ({ checkDirectMessagePolicy: async () => ({ allowed: true }) }));
+vi.mock("../roraArch/contracts/directMessagePolicy.js", () => ({ checkDirectMessagePolicy: async () => ({ allowed: true }), checkMinorDirectThread: async () => ({ allowed: true }) }));
 vi.mock("../roraArch/models/identityModel.js", () => ({ findUserByIdentifier: async () => null }));
 vi.mock("../roraArch/models/socialModel.js", () => ({ myFriends: async () => [{ friend_id: 30 }] }));
 vi.mock("../roraArch/models/verseHubModel.js", () => ({ getUsersByIds: async () => [] }));

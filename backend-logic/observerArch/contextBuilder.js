@@ -14,7 +14,10 @@ export function numericOperationalSummary(value) {
 }
 
 function boundedJson(value, maxChars) {
-  const redacted = numericOperationalSummary(value);
+  // The contract block is constant text and flags (no observed data); the numeric
+  // redaction below would otherwise drop it, and the provider would never see
+  // that the context is read-only and excludes private Verse content.
+  const redacted = { contract: value.contract, ...numericOperationalSummary(value) };
   const encoded = JSON.stringify(redacted);
   if (encoded.length <= maxChars) return encoded;
   return JSON.stringify({ truncated: true, originalChars: encoded.length, excerpt: encoded.slice(0, maxChars - 100) });

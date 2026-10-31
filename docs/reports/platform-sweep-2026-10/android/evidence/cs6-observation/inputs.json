@@ -1,0 +1,12 @@
+{
+  "client": "304c88cced96229a79e5fdf99519d6cb99c6fd91",
+  "serverReadOnly": "5f24dfaeec7ddb6671b3d4ecddfcd0388dceb412",
+  "artifacts": {
+    "docs/reports/platform-sweep-2026-10/android/r3-in-call-reporting.md": "5bccbdda3041311f0d16f2597dddcee2be4af58376d33328703b36ec40efd0da",
+    "docs/reports/platform-sweep-2026-10/android/evidence/cs2-report/verification.json": "a39513eb52e219c81ebd8f7258131fd912c941c81ecd333caf8c848342008178",
+    "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json": "2bfe1dbc68f29e097fa5f1e35ec2f0a378b3f7b0aa43112f134c44c84e083746"
+  },
+  "verified": true,
+  "serverMerged": false,
+  "inbox": "1475-1478 read once; CS3 has no client wire change"
+}

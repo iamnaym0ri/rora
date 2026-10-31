@@ -92,6 +92,8 @@ export function describeDelivery(viewModel) {
       return { key: DELIVERY_KEY.SETTLED, tone: "settled", label: "Sent", live: "off", pending: false };
     case RELIABLE_SEND_PHASE.CANCELLED:
       return { key: DELIVERY_KEY.CANCELLED, tone: "neutral", label: "Sending stopped", live: "off", pending: false };
+    case RELIABLE_SEND_PHASE.REVIEW_PENDING:
+      return { key: 'review_pending', tone: 'warning', label: 'Waiting for review status', live: 'polite', pending: false };
     case RELIABLE_SEND_PHASE.OFFLINE_BLOCKED:
       return failure?.ambiguous
         ? { key: DELIVERY_KEY.UNKNOWN, tone: "warning", label: "Delivery uncertain — you can retry safely", live: "assertive", pending: false }
@@ -101,7 +103,9 @@ export function describeDelivery(viewModel) {
         ? { key: DELIVERY_KEY.UNKNOWN, tone: "warning", label: "Delivery uncertain — you can retry safely", live: "assertive", pending: false }
         : { key: DELIVERY_KEY.NOT_SENT, tone: "error", label: "Not sent", live: "assertive", pending: false };
     case RELIABLE_SEND_PHASE.FAILED_TERMINAL:
-      return { key: DELIVERY_KEY.NOT_SENT, tone: "error", label: "Not sent", live: "assertive", pending: false };
+      return failure?.ambiguous
+        ? { key: DELIVERY_KEY.UNKNOWN, tone: 'warning', label: 'Delivery uncertain — check status', live: 'assertive', pending: false }
+        : { key: DELIVERY_KEY.NOT_SENT, tone: "error", label: "Not sent", live: "assertive", pending: false };
     default:
       return { key: DELIVERY_KEY.IDLE, tone: "neutral", label: "", live: "off", pending: false };
   }
@@ -239,6 +243,7 @@ export function mapComposerViewModel(viewModel) {
         ambiguous: vm.failure.ambiguous === true,
         retryAfterMs: Number.isFinite(vm.failure.retryAfterMs) ? vm.failure.retryAfterMs : null,
         delivery: vm.failure.delivery === "unknown" ? "unknown" : "not_sent",
+        guidelines: vm.failure.guidelines === true,
       }
     : null;
   const pending = vm.pendingMessage && delivery.pending
@@ -266,6 +271,8 @@ export function mapComposerViewModel(viewModel) {
     attachmentLimit: Number.isSafeInteger(vm.attachmentLimit) && vm.attachmentLimit > 0 ? vm.attachmentLimit : 1,
     pending,
     failure,
+    savedMessage: vm.savedMessage || null,
+    review: vm.review || null,
     delivery,
     postingClosed,
     postingLabel: postingClosed ? (typeof rawSend.reason === "string" ? rawSend.reason : null) : null,

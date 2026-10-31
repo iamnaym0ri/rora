@@ -1,0 +1,13 @@
+{
+  "scope": "server-owned binding refresh; no text or activation change requested",
+  "files": {
+    "rora-frontend/src/pages/Register.jsx": {
+      "previous": "24e597b79db347270847f75be83e355fc33faec44d5258c9f5254241520ce6d1",
+      "required": "f676116c6e4f6000f1f06af90c752b3b2b2edb9ff8389172f60480f0ddc36364"
+    },
+    "rora-frontend/src/pages/RegisterComplete.jsx": {
+      "previous": "f3965c828462a246926931aa4ef16990addde2f845acd34418a850c00ca925c8",
+      "required": "2b4e99bcd41466bb44e6c4b2ce51ca6153937fdbfcad2fb196dbadef63870663"
+    }
+  }
+}

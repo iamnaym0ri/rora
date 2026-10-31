@@ -1,5 +1,13 @@
 import { getPostReviewSnapshot, decideReviewedPost } from "./reviewedPostService.js";
 import { executeReviewedErasure } from "./reviewedErasureService.js";
+import * as deletionReview from "./accountDeletionReviewService.js";
+import * as takedownRequests from "../../roraArch/services/takedownRequestService.js";
+import { findIdenticalCopies, parseNamedSubjects, removeTakedownContent, resolveTakedownSubjectOwner,
+  TAKEDOWN_REASON_CODES, parseManualResolved, parseWithdrawals } from "./takedownCopyRemoval.js";
+import * as heldTexts from "../textSafety/heldTextService.js";
+import { dispatchHeldRelease } from "../textSafety/heldTextRelease.js";
+import { auditedChange } from "./auditedChange.js";
+import * as accountAgeSignals from "../../roraArch/services/accountAgeSignalService.js";
 import { runCaseNoteTask, CASE_NOTES_APPROVED, CASE_NOTES_NOTICE } from "./caseNoteService.js";
 import { lookupTaskContact, CONTACT_LOOKUP_APPROVED } from "./contactAccessService.js";
 import {
@@ -45,7 +53,7 @@ import * as childSafety from "./childSafetyCaseService.js";
 import * as emergencyService from "./emergencyService.js";
 import { assertCan, getAvailableActions, canDo } from "./privilegePolicyGate.js";
 import * as repository from "../moderation/repository.js";
-import { CHILD_SAFETY_REVEAL_TIER, childSafetyReasonCodes, countReportsByReason, describeChildSafetyReports, describeReportContexts,
+import { childSafetyReasonCodes, countReportsByReason, describeChildSafetyReports, describeReportContexts,
   resolveReportSubjectOwner } from "../moderation/reportContext.js";
 import * as policyService from "../moderation/policyService.js";
 import { recordPrivilegedEvent } from "../shared/audit.js";
@@ -1598,20 +1606,13 @@ router.get("/reports/:reportId/media", async (req, res) => {
     assertCan(req.privilegedActor, "review_subject_media");
     const report = await repository.getReport(req.params.reportId);
     if (!report) return res.status(404).json({ code: "report_not_found", error: "Report not found" });
-    const childSafetyReport = hasRestrictedChildSafetyCode([report.reason_code]);
-    const childSafetyReveal = childSafetyReport && req.query.reveal === "child_safety";
-    if (childSafetyReport && !childSafetyReveal) {
-      return res.json({ available: false, reason: "child_safety_blurred", revealTier: CHILD_SAFETY_REVEAL_TIER, items: [] });
-    }
-    if (childSafetyReveal && req.privilegedActor.tier !== CHILD_SAFETY_REVEAL_TIER) {
-      return res.status(403).json({ code: "child_safety_reveal_restricted",
-        error: "Only a root account can reveal child-safety media.", revealTier: CHILD_SAFETY_REVEAL_TIER });
+    // Owner B1 (29 Oct): child-safety media is never revealed, at any tier.
+    if (hasRestrictedChildSafetyCode([report.reason_code])) {
+      return res.json({ available: false, reason: "child_safety_withheld", items: [] });
     }
     const media = await describeSubjectMediaReview({ actor: req.privilegedActor, subjectType: report.subject_type,
-      subjectId: report.subject_id, childSafetyReveal });
-    const suffix = childSafetyReveal ? "?reveal=child_safety" : "";
-    return res.json({ ...media, items: media.items.map((item) => ({ ...item, path: `${item.path}${suffix}` })),
-      ...(childSafetyReport ? { revealTier: CHILD_SAFETY_REVEAL_TIER } : {}) });
+      subjectId: report.subject_id });
+    return res.json(media);
   } catch (err) {
     return res.status(err.status || 500).json({ error: err.message });
   }
@@ -2345,6 +2346,326 @@ router.post("/users/:userId/purge-records", (req,res) => {
     return res.status(409).json({code:"individual_record_review_required",
       error:"Use the restricted legalAdminRecords review task to assess each record, remove or redact it, and respect justified holds. Bulk moderation-record deletion is unavailable."});
   } catch(error){return res.status(error.status||403).json({error:error.message});}
+});
+
+// ─── Root-only: deletion review (PS-DEL-API-008) ─────────────────────
+//
+// The two reviews every purge requires, recorded from the portal by the root
+// account: open the request's privacy_request task, decide each staff record
+// that names the person, and sign the copy-review attestation. Each mutation
+// needs a fresh action-bound intent whose scope binds the exact decisions. The
+// purge itself still runs through the scheduler or /users/:userId/erase.
+
+function deletionReviewError(res, err) {
+  const body = { error: err.message, code: err.code || undefined };
+  if (Number.isInteger(err.applied)) body.applied = err.applied;
+  return res.status(err.status || 500).json(body);
+}
+
+router.get("/deletion-requests", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "review_account_deletion", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+    return res.json({ requests: await deletionReview.listDeletionRequests() });
+  } catch (err) {
+    return deletionReviewError(res, err);
+  }
+});
+
+router.post("/deletion-requests/:requestId/review", async (req, res) => {
+  try {
+    const actor = req.privilegedActor;
+    const requestId = deletionReview.parseRequestId(req.params.requestId);
+    if (!requestId) return res.status(400).json({ code: "invalid_request_id", error: "Invalid deletion request" });
+    assertCan(actor, "review_account_deletion", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+    const gate = await requireExecutionIntentOrStepUp(req, res, {
+      action: "review_account_deletion", targetType: "platform", targetId: `deletion-request:${requestId}`,
+      scope: { requestId, step: "open" },
+    });
+    if (!gate) return;
+    return res.json(await deletionReview.openDeletionReview({ actor, requestId }));
+  } catch (err) {
+    return deletionReviewError(res, err);
+  }
+});
+
+router.get("/deletion-requests/:requestId/review", async (req, res) => {
+  try {
+    const actor = req.privilegedActor;
+    const requestId = deletionReview.parseRequestId(req.params.requestId);
+    const taskId = deletionReview.parseTaskId(req.query.taskId);
+    if (!requestId || !taskId) return res.status(400).json({ code: "invalid_review", error: "A deletion request and its review task are required" });
+    assertCan(actor, "review_account_deletion", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+    const review = await deletionReview.getDeletionReview({ actor, requestId, taskId });
+    // Reading staff records about a person is itself recorded, before they are
+    // returned. Strings only: a numeric value equal to the person's id would
+    // make this row a candidate of the purge it serves.
+    await auditService.recordAuditEventRequired({
+      actorAccountId: actor.id, actorTier: actor.tier, actionType: "account_deletion_review_read",
+      targetType: "platform", targetId: taskId, payload: { step: "status" },
+      ipAddress: req.ip, sessionId: req.privilegedSession.id,
+    });
+    return res.json(review);
+  } catch (err) {
+    return deletionReviewError(res, err);
+  }
+});
+
+router.post("/deletion-requests/:requestId/records", async (req, res) => {
+  try {
+    const actor = req.privilegedActor;
+    const requestId = deletionReview.parseRequestId(req.params.requestId);
+    const taskId = deletionReview.parseTaskId(req.body?.taskId);
+    const reviews = Array.isArray(req.body?.reviews) ? req.body.reviews : null;
+    if (!requestId || !taskId || !reviews) return res.status(400).json({ code: "invalid_review", error: "A request, its review task and record decisions are required" });
+    assertCan(actor, "review_account_deletion", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+    const gate = await requireExecutionIntentOrStepUp(req, res, {
+      action: "review_account_deletion", targetType: "platform", targetId: `deletion-request:${requestId}`,
+      scope: { requestId, taskId, step: "records", reviewsSha256: deletionReview.reviewsDigest(reviews) },
+    });
+    if (!gate) return;
+    return res.json(await deletionReview.applyDeletionReviews({ actor, requestId, taskId, reviews }));
+  } catch (err) {
+    return deletionReviewError(res, err);
+  }
+});
+
+router.post("/deletion-requests/:requestId/copy-review", async (req, res) => {
+  try {
+    const actor = req.privilegedActor;
+    const requestId = deletionReview.parseRequestId(req.params.requestId);
+    const taskId = deletionReview.parseTaskId(req.body?.taskId);
+    if (!requestId || !taskId) return res.status(400).json({ code: "invalid_review", error: "A deletion request and its review task are required" });
+    const outcome = String(req.body?.outcome || "");
+    const reason = String(req.body?.reason ?? "");
+    const nextReviewAt = req.body?.nextReviewAt ? String(req.body.nextReviewAt) : null;
+    assertCan(actor, "review_account_deletion", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+    const gate = await requireExecutionIntentOrStepUp(req, res, {
+      action: "review_account_deletion", targetType: "platform", targetId: `deletion-request:${requestId}`,
+      scope: { requestId, taskId, step: "copy_review", outcome, nextReviewAt, reasonSha256: deletionReview.reasonDigest(reason) },
+    });
+    if (!gate) return;
+    return res.json(await deletionReview.recordDeletionCopyReview({ actor, requestId, taskId, outcome, reason, nextReviewAt }));
+  } catch (err) {
+    return deletionReviewError(res, err);
+  }
+});
+
+// ─── TAKE IT DOWN notices (PS-SAFE-API-012) ──────────────────────────
+//
+// Every open notice with its 48-hour deadline, oldest deadline first. Reading
+// a notice shows the requester's contact and the locations they named, so the
+// read is recorded first (strings only). Removing the content itself uses the
+// ordinary moderation actions; this records the decision on the notice.
+const TAKEDOWN_REFERENCE = /^TD-[A-HJ-NP-Z2-9]{10}$/;
+
+router.get("/takedown-requests", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "view_takedown_requests", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+    const status = req.query.status === "all" ? "all" : "open";
+    // Every open notice (#1392 class); the all-notices view says when it stopped (truncated).
+    return res.json(await takedownRequests.listTakedownRequests({ status }));
+  } catch (err) { return res.status(err.status || 500).json({ error: err.message, code: err.code }); }
+});
+
+router.get("/takedown-requests/:reference", async (req, res) => {
+  try {
+    const actor = req.privilegedActor;
+    assertCan(actor, "view_takedown_requests", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+    if (!TAKEDOWN_REFERENCE.test(req.params.reference)) return res.status(404).json({ code: "takedown_request_not_found", error: "Takedown request not found" });
+    // #1392 R3: `after` continues the outstanding-work list (the item key the previous page ended at).
+    const after = req.query.after == null ? null : String(req.query.after);
+    if (after != null && !takedownRequests.WORK_ITEM_KEY.test(after)) return res.status(400).json({ code: "takedown_work_cursor_invalid", error: "Unknown work cursor" });
+    const request = await takedownRequests.getTakedownRequest(req.params.reference, { after });
+    await auditService.recordAuditEventRequired({
+      actorAccountId: actor.id, actorTier: actor.tier, actionType: "takedown_request_read",
+      targetType: "platform", targetId: req.params.reference, payload: { step: "detail" },
+      ipAddress: req.ip, sessionId: req.privilegedSession.id,
+    });
+    return res.json({ request });
+  } catch (err) { return res.status(err.status || 500).json({ error: err.message, code: err.code }); }
+});
+
+router.post("/takedown-requests/:reference/decision", async (req, res) => {
+  let removal = null;
+  let ran = null;
+  try {
+    const actor = req.privilegedActor;
+    assertCan(actor, "decide_takedown_request", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+    if (!TAKEDOWN_REFERENCE.test(req.params.reference)) return res.status(404).json({ code: "takedown_request_not_found", error: "Takedown request not found" });
+    const reference = req.params.reference;
+    const decision = String(req.body?.decision || "");
+    // PS-ADMIN-API-054 class (the iMac's review of 2c34e54a, A): a required
+    // attempt row before the change, then the decided row only when the
+    // decision was recorded, else a failed row with its code and failed step.
+    //
+    // PS-SAFE-API-012 copy removal: `removed` runs one removal RUN over the
+    // notice's DURABLE work (iMac #1377 R3, #1387 R3): the copy lookup by the
+    // named items and every hash the notice recorded; the work recorded before
+    // anything is removed (plan); every outstanding named item and the next
+    // batch of copies through the ordinary removal (remove_content), each
+    // checked first; the operator's hand-removal attestations and explicit
+    // withdrawals (with reasons). The run is recorded append-only; the notice
+    // closes only when the database counts nothing outstanding. Otherwise it
+    // stays open with its original deadline: 409 takedown_removal_incomplete
+    // with what was done and what is left.
+    const result = await auditedChange({
+      actor, reqContext: { ipAddress: req.ip, sessionId: req.privilegedSession.id },
+      actionType: "takedown_request_decided", targetType: "platform", targetId: reference, payload: { decision },
+    }, async (step) => {
+      takedownRequests.validateTakedownDecision({ decision, note: req.body?.note });
+      if (decision === "removed") {
+        assertCan(actor, "remove_content", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+        const named = parseNamedSubjects(req.body?.subjects);
+        const attested = parseManualResolved(req.body?.manualResolved);
+        const withdrawals = parseWithdrawals(req.body?.withdraw);
+        const notice = await takedownRequests.getTakedownRequest(reference);
+        if (!["received", "in_review"].includes(notice.status)) {
+          throw Object.assign(new Error("This request is already closed"), { status: 409, code: "takedown_request_closed" });
+        }
+        // Every hash the notice recorded (#1392 R3); past the enforced limit the run says so and can't close.
+        const known = await takedownRequests.loadRemovalHashes(reference);
+        removal = await step("remove_takedown_content", () => removeTakedownContent({
+          reference, named, knownHashes: known.hashes, knownHashesComplete: known.complete, attested, withdrawals, note: String(req.body?.note ?? "").trim(),
+          findCopies: (subjects, hashes) => findIdenticalCopies(subjects, { knownHashes: hashes }),
+          plan: ({ hashes, items }) => takedownRequests.planTakedownRemoval({ reference, hashes, items }),
+          removeSubject: (subject) => removeTakedownSubject(req, reference, subject),
+        }));
+        ran = await step("record_takedown_removal", () => takedownRequests.recordTakedownRemoval({
+          reference, actor, record: removal.record, settle: removal.settle, note: req.body?.note }));
+        removal.record = { ...removal.record, namedOutstanding: ran.namedOutstanding, copiesOutstanding: ran.copiesOutstanding, complete: ran.closed };
+        if (!ran.closed) {
+          throw Object.assign(new Error("Removal is not complete. The notice stays open with its deadline; check the outstanding items and decide again."),
+            { status: 409, code: "takedown_removal_incomplete" });
+        }
+        return { result: { reference, status: ran.status, decided_at: ran.decidedAt },
+          auditPayload: { run: ran.run, copiesRemoved: removal.record.copiesRemoved, copiesOutstanding: removal.record.copiesOutstanding } };
+      }
+      const decided = await step("decide_takedown_request", () => takedownRequests.decideTakedownRequest({
+        reference, decision, note: req.body?.note, actor }));
+      return { result: decided, auditPayload: {} };
+    });
+    return res.json({ ok: true, ...result, removal: removal?.record ?? null, run: ran?.run ?? null });
+  } catch (err) {
+    return res.status(err.status || 500).json({ error: err.message, code: err.code, ...(removal ? { removal: removal.record } : {}),
+      ...(ran ? { run: ran.run, noticeStatus: ran.status } : {}) });
+  }
+});
+
+/**
+ * One named item or copy of a TAKE IT DOWN removal. An item no automated check
+ * or report ever touched has no moderation state; create one (never replacing a
+ * row written meanwhile), as the report decision does, then remove it through
+ * the ordinary path. Outcomes: removed, already_removed, not_found (failures throw).
+ */
+async function removeTakedownSubject(req, reference, { subjectType, subjectId }) {
+  const current = await repository.getSubjectState(subjectType, subjectId);
+  if (current?.visibility_state === VISIBILITY_STATES.REMOVED) return { outcome: "already_removed" };
+  if (!current) {
+    const owner = await resolveTakedownSubjectOwner(subjectType, subjectId);
+    if (!owner) return { outcome: "not_found" };
+    await repository.upsertSubjectState({
+      subjectType, subjectId,
+      originArchitecture: owner.originArchitecture || "main", verseType: owner.verseType || null,
+      ownerUserId: owner.ownerUserId, ownerSubaccountId: owner.ownerSubaccountId,
+      visibilityState: VISIBILITY_STATES.VISIBLE, decisionState: DECISION_STATES.PENDING_REVIEW,
+      reasonCodes: [...TAKEDOWN_REASON_CODES], automatic: true,
+    });
+  }
+  await performContentRemoval(req, { subjectType, subjectId,
+    reasonCodes: validateHumanReasonCodes([...TAKEDOWN_REASON_CODES]), note: `TAKE IT DOWN ${reference}` });
+  return { outcome: "removed" };
+}
+
+// ─── Held text (PS-SAFE-API-011 hold tier) ────────────────────────────
+//
+// The queue shows each held text to the moderator (the privacy text says so),
+// so its read is recorded (a count, never text). A release performs the
+// original write as the sender (heldTextRelease.js); a refusal writes nothing.
+// Both decisions are correlated audits (auditedChange): attempted, then the
+// completed row with the outcome (released, or release_failed with the
+// route's code), or a failed row with the code (retry, in doubt, conflict).
+const HELD_TEXT_ID = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+
+router.get("/held-texts", async (req, res) => {
+  try {
+    const actor = req.privilegedActor;
+    assertCan(actor, "view_held_texts", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+    const items = await heldTexts.listHeldQueue({ limit: req.query.limit });
+    await auditService.recordAuditEventRequired({
+      actorAccountId: actor.id, actorTier: actor.tier, actionType: "held_text_queue_read",
+      targetType: PRIV_AUDIT_TARGETS.CONTENT, targetId: null, payload: { count: items.length },
+      ipAddress: req.ip, sessionId: req.privilegedSession.id,
+    });
+    res.set("Cache-Control", "no-store");
+    return res.json({ items });
+  } catch (err) { return res.status(err.status || 500).json({ error: err.message, code: err.code }); }
+});
+
+async function decideHeldText(req, res, decision) {
+  try {
+    const actor = req.privilegedActor;
+    assertCan(actor, "decide_held_text", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+    const heldId = String(req.params.heldId || "");
+    if (!HELD_TEXT_ID.test(heldId)) return res.status(404).json({ code: "held_text_not_found", error: "Held text not found" });
+    const result = await auditedChange({
+      actor, reqContext: { ipAddress: req.ip, sessionId: req.privilegedSession.id },
+      actionType: decision === "release" ? "held_text_release" : "held_text_refusal",
+      targetType: PRIV_AUDIT_TARGETS.CONTENT, targetId: heldId, payload: { decision },
+    }, async (step) => {
+      const outcome = decision === "release"
+        ? await step("release_as_sender", () => heldTexts.releaseHeldText({ heldId, actor }, { dispatch: dispatchHeldRelease }))
+        : await step("refuse", () => heldTexts.refuseHeldText({ heldId, actor }));
+      return { result: outcome, auditPayload: { outcome: outcome.state, detail: outcome.detail, notice: outcome.notice } };
+    });
+    return res.json({ ok: true, ...result });
+  } catch (err) {
+    // An in-doubt release says whether Release may try again (a receipt makes
+    // a repeat write at most one) or it closes unresolved at expiry.
+    return res.status(err.status || 500).json({ error: err.message, code: err.code, detail: err.detail,
+      ...(typeof err.replayable === "boolean" ? { replayable: err.replayable } : {}) });
+  }
+}
+router.post("/held-texts/:heldId/release", (req, res) => decideHeldText(req, res, "release"));
+router.post("/held-texts/:heldId/refuse", (req, res) => decideHeldText(req, res, "refuse"));
+
+// ─── Store age revocations (PS-AGE-API-031) ──────────────────────────
+//
+// Google Play lists revoked parental approvals by installId (Play Console >
+// Age signals > Revoked app approvals, CSV). Root submits the ids; matched
+// Android signals are marked revoked and each account is held. Ids in, counts
+// out: the ids are bound by digest into the intent and the audit, never echoed.
+const STORE_REVOCATION_TARGET = "store-age-revocations";
+router.post("/age-signals/revocations", async (req, res) => {
+  try {
+    const actor = req.privilegedActor;
+    assertCan(actor, "apply_store_age_revocations", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+    const raw = Array.isArray(req.body?.installIds) ? req.body.installIds : null;
+    if (!raw || !raw.length || raw.length > accountAgeSignals.MAX_REVOCATIONS_PER_SUBMIT) {
+      return res.status(400).json({ code: "invalid_revocations", error: `Submit between 1 and ${accountAgeSignals.MAX_REVOCATIONS_PER_SUBMIT} install ids` });
+    }
+    const valid = accountAgeSignals.installIdsDigestInput(raw).split("\n").filter(Boolean);
+    if (valid.length !== new Set(raw).size) {
+      return res.status(400).json({ code: "invalid_install_id", error: "Every entry must be a Play install id", invalid: new Set(raw).size - valid.length });
+    }
+    const installIdsSha256 = accountAgeSignals.installIdsDigest(valid);
+    const gate = await requireExecutionIntentOrStepUp(req, res, {
+      action: "apply_store_age_revocations", targetType: "platform", targetId: STORE_REVOCATION_TARGET,
+      scope: { step: "apply", count: valid.length, installIdsSha256 },
+    });
+    if (!gate) return;
+    // Recorded before the change, so a hold never exists without its audit row.
+    await auditService.recordAuditEventRequired({
+      actorAccountId: actor.id, actorTier: actor.tier, actionType: "store_age_revocations_applied",
+      targetType: "platform", targetId: STORE_REVOCATION_TARGET, payload: { submitted: valid.length, installIdsSha256 },
+      ipAddress: req.ip, sessionId: req.privilegedSession.id,
+    });
+    const result = await accountAgeSignals.applyPlayRevocations(valid);
+    return res.json({ ok: true, ...result });
+  } catch (err) {
+    const body = { code: err.code || "revocations_failed", error: err.status ? err.message : "Revocations could not be applied" };
+    for (const k of ["submitted", "matched", "held"]) if (Number.isInteger(err[k])) body[k] = err[k];
+    return res.status(err.status || 500).json(body);
+  }
 });
 
 // ─── Account Management ─────────────────────────────────────────────

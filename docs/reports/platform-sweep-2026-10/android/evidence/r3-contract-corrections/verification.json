@@ -1,0 +1,66 @@
+{
+  "status": "corrections pass on source and isolated fixtures; ordinary candidate build pending legal bindings",
+  "base": "594b91410a8ec90aecef0d36e07b8c2700669089",
+  "reviewed": "3eef61b3212a2a24bbebf739abd1d13b20a643ce",
+  "reviewSource": "65d05055a12b2ae9a899d9f987c446c437af8a18",
+  "inputHashes": {
+    "docs/reports/platform-sweep-2026-10/server/client-review-3eef61b3.md": "ab5d6dc2129fdc314cb7a81344691e2957845f856d4a32f5bd730eb14014c66a",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r3-client-3eef61b3/data-delete-404.repro.mjs": "e3ba657841bb22384b362f8f66d41ae01a547e1b6ea0a0cc9c0c10c5e61a9482",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r3-client-3eef61b3/data-delete-404.repro.txt": "f94e6bb26b5182457afbdbb9584969f84df952dd52cccb70f05e7f2de8d3611b"
+  },
+  "fixedUnverified": [
+    "R3C-1 / PS-AGE-API-904",
+    "R3C-2 / PS-SAFE-API-014 (PS-LEGAL-API-041 consistency)"
+  ],
+  "optionalUnchanged": "R3C-3: generic 503 error remains truthful; server contract guidance follow-up",
+  "nodeTests": {
+    "pass": 76,
+    "fail": 0
+  },
+  "browser": {
+    "checks": 77,
+    "external": 0,
+    "realApi": 0,
+    "pageErrors": []
+  },
+  "lint": {
+    "files": 5,
+    "errors": 0,
+    "warnings": 0
+  },
+  "screenshots": {
+    "platform-sweep-parent-data-retry-r3c.png": "f94c38eec85e18af6474828a8aefb3945aa9ed302355e16579dfbb33e5e8de2c",
+    "platform-sweep-dm-copy-r3c.png": "05002508060bc99852cef89a4972a0ac0d9826863562226de88932b39d32b006"
+  },
+  "legal": {
+    "total": 349,
+    "matching": 347,
+    "pending": [
+      "rora-frontend/src/blocks/features/settingsBlock.jsx",
+      "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx"
+    ],
+    "integrity": {
+      "code": "legal_artifact_mismatch",
+      "issues": [
+        "source_mismatch:rora-frontend/src/blocks/features/settingsBlock.jsx",
+        "source_mismatch:rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx"
+      ]
+    },
+    "activationAllowed": false,
+    "cumulativeRequestFiles": 8,
+    "newBindingChangesThisTurn": 0
+  },
+  "build": "Not run: read-only ordinary artifact integrity preflight rejects two inherited CS-1 bindings. No bypass. Server owns refresh; publish progress pending the candidate prerequisite.",
+  "changedFiles": {
+    "rora-frontend/src/main/settings/components/ParentDataPanel.jsx": "2809ae677d6ec4050f682b6fa9266c71262d81cb2c87dc34acecaafdcdb09ea3",
+    "rora-frontend/src/main/settings/hooks/useParentData.js": "ef84bbcbf2dec8e3ef3f35edd72d41992ec3d0a2534ade488f1ed5cc1c736ba1",
+    "rora-frontend/src/main/settings/parentData.test.mjs": "7b3dada2fcdebcd332f39c0ccb10aa52a23fcbef0fb9b71d88c20fdb5c81bdb9",
+    "rora-frontend/src/main/settings/parentDataController.js": "9773087e5d8caf1ec4fe298aec67f312396be4d272387a2a3dd9eef1086f5d7a",
+    "rora-frontend/src/main/settings/settingsRegistry.js": "b80a78067b0289ba4f9b92f1211968dfe0125599751fe57d033a896276e7963e"
+  },
+  "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "deployGuards": "three git.deploymentEnabled=false",
+  "serverIncorporation": "none; backend/shared/admin still 1bc24f8a",
+  "phone": "not accessed, installed or changed; no new physical evidence",
+  "socialLedgerDelta": 0
+}

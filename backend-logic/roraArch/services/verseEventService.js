@@ -29,6 +29,7 @@ import {
 } from "./eventInstanceContext.js";
 import { logger } from "../../shared/logger.js";
 import { invalidateSnapshotCache } from "./recommendationService.js";
+import { minorModeOrDefault } from "./minorModeRules.js";
 
 const RANKING_AFFECTING_EVENT_TYPES = new Set([
   "click", "enter", "return", "create", "join", "leave", "like", "unlike", "dismiss", "undismiss",
@@ -268,6 +269,9 @@ export async function recordEvent(userId, params = {}) {
     allowPersonalization = false;
     logger.warn({ err, context: "recordEvent.settings" }, "Settings read failed, denying personalization by policy");
   }
+  // PS-SAFE-API-014 (16-7): no learning for a 16-17 account unless a linked
+  // parent allowed it, whatever its own settings say (unreadable: no learning).
+  if (allowPersonalization && !(await minorModeOrDefault(userId)).tasteLearning) allowPersonalization = false;
 
   // The event log carries the canonical instance context so consumers can
   // re-enter the exact self-verse instance. The base template key stays as

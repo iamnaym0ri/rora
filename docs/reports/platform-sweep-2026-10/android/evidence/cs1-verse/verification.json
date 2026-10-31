@@ -1,0 +1,96 @@
+{
+  "execution": "android-mvvterb1-bqhee",
+  "task": "android-fix-continue",
+  "base": "c17343f76215798a825b0d0a31e8f3b9cfe26da0",
+  "inputHashes": {
+    "r3-cs1-desktop.md": "dc905c027923037d38cc38ac3ffdab9ad735f613c7474d9c8d36904d464432ae",
+    "evidence/cs1-desktop/verification.json": "e2710fa12b33aa2ff814a13810f9c5f2058c5504579bae03e16e75fe0bbedcc5",
+    "legal-binding-request.json": "d62bd445192051c7a4dac79f2c01354863ebcac0894164c79e82cd9dc66a8861"
+  },
+  "register": "PS-SAFE-API-906",
+  "status": "Verse phone/desktop DM/room subset fixed-unverified on source and isolated fixtures; canonical finding open",
+  "criterion": "ASVS5.0.0 L2; Google Play policies28Oct2026; owner CS-1 decision30Oct2026",
+  "contract": {
+    "commit": "60111dd39aab49edb06d8af276060040253514cf",
+    "version": "cs1-scan-2026-10-30.1",
+    "sha256": "a66c844cd3170d130e5c5c317b32d4cd1d6fe87c7dd31f2a252d6ae454b8a8fa"
+  },
+  "browser": {
+    "cs1": {
+      "checks": 239,
+      "errors": [],
+      "external": 0,
+      "realApi": 0
+    },
+    "heldRegression": {
+      "checks": 84,
+      "errors": [],
+      "external": 0,
+      "realApi": 0
+    },
+    "scope": "actual components; mocked Axios; synthetic999/994,Verse9999;generated8pxPNG;localserve only",
+    "harnessCorrections": [
+      "Desktop selectors use actual row class and exclude file input from composer",
+      "Desktop polling uses nonzero interval",
+      "Desktop fixture uses existing Verse surface CSS; no product CSS change"
+    ]
+  },
+  "node": {
+    "command": "node --test src/platform/mediaRefusal.test.mjs src/platform/verseHeldMessages.test.mjs src/platform/recovery.test.mjs src/platform/textScreeningOutcome.test.mjs",
+    "passed": 27,
+    "failed": 0
+  },
+  "lint": {
+    "command": "node node_modules/eslint/bin/eslint.js src/blocks/features/chatBlock.jsx src/verses/aestheticPhone/AestheticPhoneMessages.jsx tests/fixtures/platform-sweep-held-verse.jsx tests/fixtures/platform-sweep-held-verse.browser.mjs tests/fixtures/platform-sweep-cs1-verse.browser.mjs",
+    "files": 5,
+    "exit": 0
+  },
+  "files": {
+    "rora-frontend/src/blocks/features/chatBlock.jsx": "c9f803178bdb9311cc31a73bf27d281859d762b88852ef48808f7de71132a3dd",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneMessages.jsx": "a01616c54f51ffe993327cc387c0cf718114ae43756944d7de5b6025f2ac49a9",
+    "rora-frontend/tests/fixtures/platform-sweep-held-verse.jsx": "4a8c0faf76b6ebbebe1991b67cedf845ccc825b084e8ae05b74b246b3af5f6c8",
+    "rora-frontend/tests/fixtures/platform-sweep-held-verse.browser.mjs": "398e52291a105349a47df4add41763c235667f74f0d9fac6bc1010b7eaf5a0ec",
+    "rora-frontend/tests/fixtures/platform-sweep-cs1-verse.browser.mjs": "5ed3d76798d0b0d600a86550f06e6ae9a68ba9c22442ff37873c982f0a9efe32"
+  },
+  "bindings": {
+    "total": 349,
+    "matched": 346,
+    "mismatches": [
+      "rora-frontend/src/blocks/features/settingsBlock.jsx",
+      "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx",
+      "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx"
+    ],
+    "cumulativeCount": 9,
+    "requiredHashesUnchanged": true,
+    "newBoundEdits": [],
+    "boundFilesFinal": false
+  },
+  "guards": {
+    "activationAllowed": false,
+    "vercel": {
+      "rora-frontend": false,
+      "rora-landing": false,
+      "rora-waitlist": false
+    },
+    "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "backendSharedAdminUnchanged": true,
+    "socialLedgerSha256": "6a93d1563757612f2a93fb55fcb09feb9c8c0a213b2e3393cb81a6d9be0450c9"
+  },
+  "mainUiTouched": "none",
+  "socialLedgerDelta": 0,
+  "phoneActions": 0,
+  "buildInstallDeployActions": 0,
+  "skills": [
+    "playwright"
+  ],
+  "cleanup": {
+    "browserClosed": true,
+    "ownViteStopped": true
+  },
+  "limits": [
+    "No independent review, ordinary build, installed/live or owner acceptance",
+    "Look Into CS-1 and later CS client parts remain",
+    "Existing direct-multipart unknown-outcome recovery unchanged",
+    "File bytes not persisted; no late-unmount fence or concurrent-instance guarantee"
+  ]
+}

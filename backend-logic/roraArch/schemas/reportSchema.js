@@ -34,4 +34,10 @@ export const reportSchema = z.object({
     z.number().int().positive(),
     z.string().min(1).max(64),
   ]).optional().nullable(),
+  // CS-2 / 16-6b (PS-AGE-API-907): a report filed from inside a call names the call session. The database attaches
+  // the call's details only when it proves both people were in that call (migration PLATFORM_SWEEP 17).
+  call_session_id: z.union([
+    z.number().int().positive(),
+    z.string().regex(/^[1-9][0-9]{0,17}$/),
+  ]).optional().nullable(),
 });

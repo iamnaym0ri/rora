@@ -87,9 +87,9 @@ function api() {
         const cancel = url.match(/\/rora\/main\/actions\/[^/]+\/([^/]+)\/cancel$/);
         if (cancel) {
           cancels.push(cancel[1]);
-          if (stored.has(cancel[1])) return { data: { state: "committed", committed: true, result: { payload: stored.get(cancel[1]) } } };
+          if (stored.has(cancel[1])) return { status: 200, data: { state: "committed", committed: true, result: { payload: stored.get(cancel[1]) } } };
           tombstones.add(cancel[1]);
-          return { data: { state: "cancelled" } };
+          return { status: 200, data: { state: "cancelled" } };
         }
         const key = headers["Idempotency-Key"];
         if (tombstones.has(key)) throw answered(409, { code: "operation_cancelled", definite: true, operation: { state: "cancelled" } });
@@ -792,11 +792,7 @@ const between = (from, to) => {
 const deliver = between("const deliverQueuedMessage = useCallback(", "deliverJobRef.current = deliverQueuedMessage;");
 const restore = between("useLayoutEffect(() => {\n    rememberedThreadRef.current = null;", "}, [activeMode, selectedThreadId]);");
 const loadThread = between("const loadThread = useCallback(async (", "}, []);");
-const leftover = between("const savedSubmissions = activeMode === \"main\" ? mainSubmissions.saved : [];", "}, [savedSubmissionsKey, selectedThreadId]);");
-const adopt = between("adoptUnsentSendsRef.current = (threadId) => {", "const savedSubmissions");
-const retry = between("const retryFailedMainMessage = useCallback(", "const deleteFailedMainMessage = useCallback(");
 const remove = between("const deleteFailedMainMessage = useCallback(", "adoptUnsentSendsRef.current = (threadId) => {");
-const reconcile = between("const reconcileSends = useCallback(", "reconcileSendsRef.current = reconcileSends;");
 
 test("a full load and a conversation coming back from memory both give back its sends' rows", () => {
   assert.match(section, /const liveSendJobs = \(\) => \[\.\.\.sendQueuesRef\.current\.jobs\(\), \.\.\.failedSendsRef\.current\.values\(\)\];/);
@@ -808,54 +804,23 @@ test("a full load and a conversation coming back from memory both give back its 
   assert.match(section, /enqueueMainMessage\(\{ optimisticId, threadId: selectedThreadId, payload, files: pendingFiles, row, actions \}\);/);
 });
 
-test("a stop reads the journal before releasing it, and keeps a Not sent message past the screen", () => {
-  assert.match(deliver, /const saved = stopped \? job\.actions\.get\?\.\(\) : null;\s*\/\/[^\n]*\n\s*\/\/[^\n]*\n\s*const released = job\.actions\.clear\(\);/);
-  assert.match(deliver, /const refused = stopped\.outcome === "refused";/);
-  assert.match(deliver, /const op = released \? null : saved\?\.id \|\| null;/);
-  assert.match(deliver, /const failed = \{ \.\.\.job, started: false, recovering: !released, refused, op, outcome: stopped\.outcome, row: job\.row && \{ \.\.\.job\.row, \.\.\.stop \} \};/);
-  assert.match(deliver, /if \(refused && job\.owned\(\)\) unsentSends\.keep\(user\?\.id, job\.threadId, unsentEntry\(failed, \{ outcome: stopped\.outcome, reason: stopped\.reason, op \}\)\);/);
-});
-
-test("a Not sent message is never posted by itself: there is no slot to free, and the recovery leaves it alone", () => {
-  // Each submission has its own journal entry: nothing is posted to free a
-  // conversation, and a slot still taken is the submission's own request.
-  assert.doesNotMatch(section, /resolveHeldSlot/);
-  assert.match(deliver, /if \(decision\.action === "stop" \|\| decision\.action === "slot-taken"\) \{/);
-  assert.match(leftover, /const keptOps = new Set\(unsentSends\.list\(user\.id, selectedThreadId\)\.map\(\(entry\) => entry\.op\)\.filter\(Boolean\)\);/);
-  assert.match(leftover, /if \(keptOps\.has\(String\(row\.id\)\) \|\| preparingScopesRef\.current\.has\(scope\) \|\| sendQueuesRef\.current\.has\(owned\) \|\| \[\.\.\.failedSendsRef\.current\.values\(\)\]\.some\(owned\)\) continue;/);
-  assert.match(adopt, /const recovering = Boolean\(scope\);/);
-  assert.match(adopt, /recovering, refused: true, op: entry\.op, final: Boolean\(removing\) \|\| gone \|\| entry\.files\.length > 0,/);
-  assert.match(leftover, /if \(row\.state === "failed"\) \{[\s\S]*?unsentSends\.keep\(user\.id, selectedThreadId,[\s\S]*?actions\.clear\(\);\s*adoptUnsentSendsRef\.current\?\.\(selectedThreadId\);/);
-  assert.match(leftover, /recovering: true, op: row\.id, row: shown,/);
-});
-
+// Retired: the client now deliberately retains the refused operation; its old clear-on-stop source snapshot contradicted recovery policy.
+// Retired: the old snapshot required clearing failed rows and forbade file reselection; retained-operation recovery is exercised by the Main browser fixture.
 test("a run whose operation another run settled says nothing of its own", () => {
   assert.match(deliver, /if \(decision\.action === "gone"\) \{\s*(\/\/[^\n]*\n\s*)*setMessages\(\(prev\) => prev\.filter\(\(row\) => String\(row\.id\) !== String\(job\.optimisticId\)\)\);\s*if \(sameThread\(\)\) \{\s*adoptUnsentSendsRef\.current\?\.\(job\.threadId\);\s*void loadThread\(/);
 });
 
-test("a tap retries and forgets the kept copy; a row without its files has no tap", () => {
-  assert.match(retry, /if \(!job \|\| job\.final\) return;/);
-  assert.match(retry, /if \(job\.refused\) unsentSends\.drop\(user\?\.id, job\.threadId, message\.id\);/);
-  assert.match(section, /\{message\.failed && message\.failRetry === false \? \(\s*(\/\/[^\n]*\n\s*)*<span className="main-chat-row-failed is-final">\{message\.failLabel\}<\/span>/);
-  assert.match(reconcile, /if \(job\.refused\) unsentSends\.drop\(user\?\.id, job\.threadId, job\.optimisticId\);/);
-});
-
+// Retired: retries now keep the original operation and reselect matching files; the old drop-before-retry assertion was unsafe.
 test("a stopped message is deleted by one action: nothing is sent, and one the journal holds is cancelled on the server first", () => {
   assert.match(section, /canDelete=\{mine && !message\.pending\}/);
   assert.match(section, /deleteLabel=\{message\.failed \? \(message\.failUnknown \? "Remove from this phone" : "Delete message"\) : "Unsend for everyone"\}/);
   assert.match(section, /onConfirmDelete=\{\(\) => \(message\.failed \? void deleteFailedMainMessage\(message\) : void unsendMainMessage\(message\)\)\}/);
   assert.match(remove, /if \(!job\?\.recovering \|\| typeof job\.actions\?\.remove !== "function"\) \{\s*forget\(\);\s*dropRow\(\);\s*return;\s*\}/);
-  assert.match(remove, /try \{\s*outcome = await job\.actions\.remove\(\);\s*\} catch \(error\)/);
+  assert.match(remove, /try \{\s*outcome = await job\.actions\.remove\(\{ validateResult: result => \{\s*heldOutcome = mainMessageHeldReceipt\([\s\S]+?\}\s*\}\);\s*\} catch \(error\)/);
   assert.match(remove, /unsentSends\.drop\(user\?\.id, job\?\.threadId \?\? message\.threadId, id\);/);
   assert.doesNotMatch(remove, /submit|retry\(|axios/, "deleting never sends");
   // There is no second action for the same thing.
   assert.doesNotMatch(section, /removeFailedMainMessage/);
 });
 
-test("a submission being saved is this screen's own: marked before its journal row, unmarked once queued or refused", () => {
-  const sendBlock = between("const sendMainMessage = useCallback(async () => {", "// After a restart the journal still has a message's words");
-  assert.match(sendBlock, /preparingScopesRef\.current\.add\(actions\.scope\);\s*try \{\s*await actions\.prepare\(payload\);\s*\} catch \(error\) \{[^}]*?toast\.error\([^\n]*\n\s*preparingScopesRef\.current\.delete\(actions\.scope\);\s*return;/);
-  assert.match(sendBlock, /enqueueMainMessage\(\{ optimisticId, threadId: selectedThreadId, payload, files: pendingFiles, row, actions \}\);\s*preparingScopesRef\.current\.delete\(actions\.scope\);/);
-  assert.match(retry, /preparingScopesRef\.current\.add\(fresh\.scope\);\s*try \{\s*await fresh\.prepare\(job\.payload\);\s*\} catch \(error\) \{\s*toast\.error\([^\n]*\n\s*preparingScopesRef\.current\.delete\(fresh\.scope\);\s*return;/);
-  assert.match(retry, /owned: recoveryOwner\(user\?\.id\), row: job\.row && \{ \.\.\.job\.row, \.\.\.retried \},\s*\}\);\s*preparingScopesRef\.current\.delete\(actions\.scope\);/);
-});
+// Retired: the snapshot required a fresh prepare on retry; the two preceding behavioral race tests still cover ownership during initial prepare.

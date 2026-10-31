@@ -1,0 +1,119 @@
+{
+  "execution": "android-mvv82x1b-i5cug.a1",
+  "base": "2c4060f151abf52bbe8d9770e1fdb7e884bd0348",
+  "source": "containing commit",
+  "finding": "PS-SAFE-API-011",
+  "proposedState": "client legacy comment chunk implemented; overall fixed-unverified/in_progress",
+  "proof": {
+    "I": {
+      "node": {
+        "tests": 42,
+        "pass": 42,
+        "fail": 0,
+        "new": 16,
+        "command": "node --test src/platform/legacyVerseComments.test.mjs src/platform/heldText.test.mjs src/platform/heldTextV5.test.mjs src/platform/heldTextV6.test.mjs src/platform/textScreeningOutcome.test.mjs"
+      },
+      "browser": {
+        "assertions": 114,
+        "fail": 0,
+        "externalRequests": 0,
+        "realApiRequests": 0,
+        "pageErrors": 0,
+        "command": "npx --no-install --package @playwright/cli playwright-cli -s=sweep-legacy-comments run-code --filename tests/fixtures/platform-sweep-held-legacy-comments.browser.mjs"
+      },
+      "lint": {
+        "files": 10,
+        "errors": 0,
+        "warnings": 17,
+        "baselineWarnings": 17
+      }
+    },
+    "C": {
+      "serverTerritoriesEqual": "eeb1531515f5dc205f9dce9e617fa4d8968caf42",
+      "iosUnchanged": true,
+      "priorSharedCommentFixturesUnchanged": true,
+      "originalUntracked": [
+        "docs/reports/self-verse-variant-layer/",
+        "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-actions.jsonl",
+        "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-identity-single-ring.png",
+        "docs/reports/verse-batch6/stage2/android/cp09-targets-evidence/ordinary-before.png",
+        "output/",
+        "rora-frontend/.playwright-cli/",
+        "rora-frontend/tests/fixtures/.b6-device-generator.mjs",
+        "rora-frontend/tests/fixtures/verse-b6-de-data.json",
+        "rora-frontend/tests/fixtures/verse-b6-device-data.json",
+        "rora-frontend/tests/visual/.b6-de-channel-generator.mjs",
+        "rora-frontend/tests/visual/.b6-de-generator.mjs",
+        "rora-frontend/tests/visual/.b6-de-showcase-generator.mjs"
+      ],
+      "vercelGuards": {
+        "rora-frontend/vercel.json": false,
+        "rora-landing/vercel.json": false,
+        "rora-waitlist/vercel.json": false
+      },
+      "activationAllowed": false,
+      "bindingMismatches": [
+        "rora-frontend/src/Auth.jsx",
+        "rora-frontend/src/blocks/features/settingsBlock.jsx",
+        "rora-frontend/src/main/utils/oauthErrorCopy.js",
+        "rora-frontend/src/pages/Login.jsx",
+        "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+        "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx"
+      ]
+    },
+    "P2": "none",
+    "D": "none",
+    "O": "none"
+  },
+  "socialLedgerDelta": "none",
+  "mainUiTouched": "none; Verse comment panels only",
+  "skills": [
+    "playwright"
+  ],
+  "ownedSessionsClosed": {
+    "browser": [
+      "sweep-comments",
+      "sweep-legacy-comments"
+    ],
+    "vite": [
+      22743,
+      15811
+    ]
+  },
+  "inputArtifacts": {
+    "round2-held-lookinto.md": "81930b5dd454f1375bdcd62e065f38ecba0a4cd28c5a20376dc067b5f0c56a2b",
+    "evidence/round2-held-lookinto/verification.json": "0cae6a902372ace132f7559befa93dfe8ebf21305cb9f979a6932282d7f818aa",
+    "context.md": "0ef34bc3605692c4e6f822e65d0d5dc4b9b3fba8042b7fccc6053c62a94dc291"
+  },
+  "sourceHashes": {
+    "rora-frontend/src/platform/legacyVerseComments.js": "5450eb1599285825f9cf6bfcb31eb71df065667acedfdfb4e760e4f5a6ea9d0e",
+    "rora-frontend/src/platform/legacyVerseComments.test.mjs": "b79776bce87cb4b18a04271aac23ee41500cdf783ee70aebcc46085768f9acfe",
+    "rora-frontend/src/platform/useLegacyVerseComments.js": "0077d36265a32a1a125d401951dace542a3595353950ff034b37273984ff1f9c",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx": "76faafc442f582d8e36c84f9fa2a6774799ec8ea14e07cae2f9c300b0a2582a1",
+    "rora-frontend/src/blocks/features/grunge/postFocusBlock.jsx": "a55751285d08e6ecb2820210e4900b14183ae181eaeea7cff11387b730bb1752",
+    "rora-frontend/src/blocks/features/grunge/aestheticProfileSharedView.jsx": "6cbb68a84a3fa765f4ca47c60b68fec55430acef6cf196f12ec63ced3f80b5c9",
+    "rora-frontend/src/blocks/features/grunge/AestheticProfileExpandedBlock.jsx": "f25a29c46e527af78d85ff3252561de516b722953438ceb3ea2415a7ff09778c",
+    "rora-frontend/tests/fixtures/platform-sweep-held-legacy-comments.jsx": "057ffac1f0fb8591f313ea34c7a72b2bd5d59c888b1f2209f8dace3bdab21ae2",
+    "rora-frontend/tests/fixtures/platform-sweep-held-legacy-comments.html": "9590d874d8731573db811e1f5eb2c190f6b01cc83a6b951ef8881fa5d09724dc",
+    "rora-frontend/tests/fixtures/platform-sweep-held-legacy-comments.vite.mjs": "db57536dbf354da9f33cc7382451ad361738226a8e15ba1c58b5f3d4d2021b85",
+    "rora-frontend/tests/fixtures/platform-sweep-held-legacy-comments.browser.mjs": "bd0d76c28b8686a346cdd4869c07173a6a40ba40758983add8944bdc4a08f3d0"
+  },
+  "evidenceHashes": {
+    "docs/reports/platform-sweep-2026-10/android/round2-held-legacy-comments.md": "494428020e7720cb247f1533f45ed5b9d2ccc264f422e8b8d0226b37b7c6b3e5",
+    "docs/reports/platform-sweep-2026-10/android/context.md": "79e49e92eb2b70a685aac9771d2dddd2d99f0a92c4eabb124bebc462f33e328d",
+    "docs/reports/platform-sweep-2026-10/android/report.md": "e9e9b6516894628a860d034a8b1f2258092bb5c1828b3679a7b17a02c2e03734",
+    "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json": "b5694df5b5537a6f0d4fddba7a861af3415235a8623cbf9bfa199c13ed691878",
+    "docs/reports/platform-sweep-2026-10/android/evidence/round2-held-legacy-comments/browser-results.json": "469ca6238e6c4254e15e7f948e8154e4bc3d9ff734a92901e79c25c598b42843",
+    "docs/reports/platform-sweep-2026-10/android/evidence/round2-held-legacy-comments/held-comments-desktop-412.png": "9679093aa9cd58818231c788aeb5486662bc2ba872d1006bcc24e9cfbba94bd2",
+    "docs/reports/platform-sweep-2026-10/android/evidence/round2-held-legacy-comments/input-artifacts.json": "0b97fa0de633a375c229d148f50913229175dc1a7eac8ca06010dd7dbcf241a0",
+    "docs/reports/platform-sweep-2026-10/android/evidence/round2-held-legacy-comments/lint.json": "efc5e5d6c70042faf2ea5d7f8615937ec146aeed66a5450561ff22612c44d0b1",
+    "docs/reports/platform-sweep-2026-10/android/evidence/round2-held-legacy-comments/node-tests.txt": "2512aeabe72033b71964f98f8bf7037d09ff4c3087a8b71d2cde71e908963881"
+  },
+  "limits": [
+    "No ordinary build, install, phone, live or owner-acceptance claim",
+    "No normal-write durable receipt on unkeyed legacy routes; missing review or equal text does not prove delivery",
+    "Six cumulative bindings deferred to candidate as directed",
+    "904/profile.7 require exact consumable server-source dispatch",
+    "412px desktop screenshot is not phone layout/touch proof"
+  ]
+}

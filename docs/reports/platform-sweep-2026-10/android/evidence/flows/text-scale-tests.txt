@@ -1,0 +1,19 @@
+✔ the scale is what a 16 px probe measured, to two decimals (1.7478ms)
+✔ only text clearly above the design size counts as larger (0.1197ms)
+✔ <html> is marked with the scale while text is larger, and unmarked at the design size (0.2577ms)
+✔ marking writes only the attribute and the custom property, and only when they change; never a font size (1.2419ms)
+✔ measuring reads the probe the platform drew (0.3159ms)
+✔ iOS: the inline text-size-adjust percentage is the scale (0.258ms)
+✔ the scale is counted once: a declared size is not multiplied by the probe that already measures it (0.1792ms)
+✔ iOS: a live size change on <html>'s style is followed, and back to the default unmarks (0.4185ms)
+✔ a size declared before the page's scripts (cold launch) is marked at install (0.3454ms)
+✔ Android: the probe is measured at install and again on resize and on return to the app (0.3972ms)
+✔ no custom event hook: nothing listens for an event no platform sends (0.5749ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 102.6485

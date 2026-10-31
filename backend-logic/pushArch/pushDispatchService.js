@@ -40,6 +40,8 @@ import { checkCurrentEvent } from "./pushEligibility.js";
  * mutable fact is re-read immediately before the send — and a lookup that
  * FAILS causes a retry, never a speculative send.
  */
+import { readEffectiveAgeStatus } from "../roraArch/services/accountAgeSignalService.js";
+import { quietHoursActive } from "../roraArch/contracts/minorQuietHours.js";
 import { supabase } from "../shared/db.js";
 import { logger } from "../shared/logger.js";
 import * as settingsModel from "../roraArch/models/settingsModel.js";
@@ -50,6 +52,7 @@ import {
   isRetryableFailure, retiresRegistration, ttlSecondsFor, withBadge,
 } from "./pushContract.js";
 import * as installationModel from "./pushInstallationModel.js";
+import { currentInstallationTimeZone } from "./pushInstallationModel.js";
 import * as deliveryModel from "./pushDeliveryModel.js";
 import { attachmentTag } from "./pushIdentity.js";
 import { effectiveProtocol, PROTOCOL_V1, PROTOCOL_V2 } from "./pushProtocol.js";
@@ -76,6 +79,8 @@ export const defaultDeps = Object.freeze({
   authority: {
     checkCurrentEvent,
     getSettingsRow: (userId) => settingsModel.getSettingsRow(userId),
+    // PS-AGE-API-903: the account's effective age status (lowest-age rule).
+    ageStatus: (userId) => readEffectiveAgeStatus(userId),
   },
   // Protocol 2 (conversation notifications). With the cohort unset,
   // `protocolFor` answers 1 without a query and nothing below it runs.
@@ -209,6 +214,26 @@ export async function evaluateEligibility({ delivery, installation, event }, dep
   }
   if (!accountPushEnabled(settings)) return { suppress: true, reason: "push_off" };
   if (!accountCategoryEnabled(settings, delivery.category)) return { suppress: true, reason: "category_off" };
+
+  // PS-AGE-API-903 (owner 16-8): no push to a 16-17 account (or one whose age
+  // is unknown) during quiet hours in the device's local time; an unknown
+  // zone is quiet. Only the push is suppressed: the in-app notification stays.
+  // An age status that can't be read retries rather than sends.
+  let age;
+  try {
+    age = await deps.authority.ageStatus(delivery.user_id);
+  } catch (error) {
+    logger.warn({ code: error?.code, context: "push.eligibility" }, "Age status unavailable; retrying rather than sending");
+    return { retry: true, reason: "age_status_unavailable" };
+  }
+  // A restricted or held account (under 16, revoked consent, an unstored
+  // sign-up signal) gets no push at all.
+  if (age?.restricted === true || age?.held === true) return { suppress: true, reason: "age_restricted" };
+  if (age?.minorMode !== false) {
+    // Only a zone recorded by the latest registration counts (a stale one is unknown: quiet).
+    const quiet = quietHoursActive({ now: new Date(deps.now()), timeZone: currentInstallationTimeZone(installation) });
+    if (quiet.quiet) return { suppress: true, reason: "minor_quiet_hours" };
+  }
 
   try {
     return await deps.authority.checkCurrentEvent(event, { db: deps.db, now: deps.now(), mode: 'dispatch' });

@@ -1,8 +1,12 @@
+import { unusableFileError, unusableFileMessage } from '../../../platform/mediaRefusal.js';
 import { useVerse } from '../../../verseContext.js';
 import useRecipePanelReturn from '../../../commands/useRecipePanelReturn.js';
 import useDismissLayer from '../../../platform/useDismissLayer.js';
+import useReaderProfileReview from './useReaderProfileReview.js';
 import { useContext } from 'react';
 import { readerCreateFailure } from './readerCreateFailure.js';
+import { curatorSaveOutcome } from './curatorSaveOutcome.js';
+import { createReaderWork } from './readerCreateRequest.js';
 import { AuthContext } from '../../../authContext.js';
 import { recoveryStore, recoveryOwner } from '../../../platform/browserRecovery.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -504,6 +508,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
   const saveDraft = useCallback(async () => {
     if (!compose || !draft || pending.save || inFlight.current.has("save")) return;
     if (!online) { setDraftError("You are offline. Your draft is still here."); return; }
+    if (draft.workFileRefusal) { setDraftError(unusableFileMessage(draft.workFileRefusal)); return; }
     const title = String(draft.title || "").trim().slice(0, 200);
     if (!title) { setDraftError("A title is required."); return; }
     inFlight.current.add("save");
@@ -534,6 +539,15 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
             file: effectiveDraft.workFile,
           });
         } catch (uploadError) {
+          if (unusableFileError(uploadError)) {
+            // Keep prose and existing references, remove only the rejected bytes.
+            // Require an explicit remove/replace before publishing without them.
+            effectiveDraft = { ...effectiveDraft, workFile: null, workFileNote: '',
+              workFileRefusal: uploadError.response.data.code,
+              workFileError: unusableFileMessage(uploadError.response.data.code) };
+            setDraft(effectiveDraft);
+            draftCache.set(String(verseId), { compose, draft: effectiveDraft, baseline: draftBaseline });
+          }
           setDraftError(resourceErrorInfo(uploadError).message);
           return;
         }
@@ -620,12 +634,8 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
             setDraftError("This device could not preserve the publication request. Nothing was sent. Keep this editor open.");
             return;
           }
-          const form = new FormData();
-          form.append("meta", JSON.stringify(meta));
           createSent = true;
-          const response = await axios.post("/verses/aesthetic/posts/create", form, {
-            headers: { "Content-Type": "multipart/form-data" },
-          });
+          const response = await createReaderWork(axios, meta);
           // A new work held for review is not "published" (8B server checkpoint S).
           accepted = response.data?.review?.status === "unknown"
             ? { outcome: "review_unknown", notice: "Work published. Its current review status could not be checked." }
@@ -1104,7 +1114,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
   }, [curatorEditor?.stagedAvatarResourceId, discardReaderAvatar]);
 
   const saveCuratorProfile = useCallback(async () => {
-    if (!curatorEditor || curatorEditor.busy) return;
+    if (!curatorEditor || curatorEditor.busy || inFlight.current.has('curator')) return;
     const displayName = String(curatorEditor.displayName || "").trim();
     if (!displayName || displayName.length > READER_CURATOR_LIMITS.displayName) {
       setCuratorEditor((value) => ({ ...value, error: "A shorter display name is required." }));
@@ -1127,7 +1137,11 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       setCuratorEditor((value) => ({ ...value, error: `You can show up to ${READER_CURATOR_LIMITS.links} links.` }));
       return;
     }
-    setCuratorEditor((value) => ({ ...value, busy: true, error: "" }));
+    inFlight.current.add('curator');
+    const owned = recoveryOwner(accountId);
+    const startedGeneration = generationRef.current.value;
+    const current = () => mounted.current && owned() && generationRef.current.value === startedGeneration;
+    setCuratorEditor((value) => ({ ...value, busy: true, error: "", guidelinesPath: null }));
     try {
       const [response, favouritesResponse] = await Promise.allSettled([
         axios.patch(`/verses/${encodeURIComponent(verseId)}/reader/curator/me`, {
@@ -1145,10 +1159,13 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
           workIds: (curatorEditor.favouriteWorkIds || []).slice(0, 3),
         }),
       ]);
-      const profileSaved = response.status === "fulfilled";
-      const favouritesSaved = favouritesResponse.status === "fulfilled";
-      const curator = profileSaved ? response.value.data?.curator : null;
-      const favouriteWorkIds = favouritesSaved ? favouritesResponse.value.data?.favouriteWorkIds || [] : null;
+      if (!current()) return;
+      const profileOutcome = curatorSaveOutcome(response, { kind: 'profile', subaccountId: runtime?.identity?.curator?.subaccountId });
+      const favouritesOutcome = curatorSaveOutcome(favouritesResponse, { kind: 'favourites' });
+      const profileSaved = profileOutcome.saved;
+      const favouritesSaved = favouritesOutcome.saved;
+      const curator = profileSaved ? profileOutcome.value : null;
+      const favouriteWorkIds = favouritesSaved ? favouritesOutcome.value : null;
       if (curator) {
 
         setRuntime((value) => {
@@ -1174,25 +1191,21 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
         setCuratorEditor(null);
         raiseNotice("Curator profile saved.", "success");
       } else {
-        const describe = (result, label) => {
-          if (result.status === "fulfilled") return `${label} saved.`;
-          const status = Number(result.reason?.response?.status || 0);
-          if ([400, 401, 403, 404, 409, 413, 415, 422, 429].includes(status)) {
-            return `${label} not saved. ${errorMessage(result.reason, "This change was not accepted. Check the details and try again.")}`;
-          }
-          return `${label} couldn't be confirmed.`;
-        };
         setCuratorEditor(value => ({ ...value, busy: false,
           ...(profileSaved ? { avatarChanged: false, stagedAvatarResourceId: null } : {}),
-          error: `${describe(response, "Profile")} ${describe(favouritesResponse, "Favourite works")} Your edits are kept.`,
+          error: `${profileOutcome.message} ${favouritesOutcome.message} Your edits are kept.`,
+          guidelinesPath: profileOutcome.guidelinesPath || favouritesOutcome.guidelinesPath || null,
         }));
       }
     } catch (err) {
+      if (!current()) return;
       setCuratorEditor((value) => ({
         ...value, busy: false, error: errorMessage(err, "Could not update the curator profile."),
       }));
+    } finally {
+      inFlight.current.delete('curator');
     }
-  }, [curatorEditor, raiseNotice, verseId]);
+  }, [curatorEditor, raiseNotice, verseId, accountId, runtime?.identity?.curator?.subaccountId]);
 
   const loadSavedWorks = useCallback(async () => {
     try {
@@ -1230,25 +1243,15 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     }
   }, [raiseNotice, showToast, verseId]);
 
-  const openProfile = useCallback(async (subaccountId) => {
-    if (!subaccountId) return;
-    setProfileOverlay({ loading: true, error: "", profile: null, canEdit: false, editing: false, draft: null, busy: false });
-    try {
-      const response = await axios.get(`/verses/${encodeURIComponent(verseId)}/reader/profiles/${encodeURIComponent(subaccountId)}`);
-      const profile = response.data?.profile || null;
-      if (mounted.current) setProfileOverlay({
-        loading: false, error: "", profile, canEdit: response.data?.canEdit === true,
-        editing: false, draft: null, busy: false,
-      });
-    } catch (err) {
-      if (mounted.current) setProfileOverlay((value) => ({ ...value, loading: false, error: errorMessage(err, "That profile is unavailable.") }));
-    }
-  }, [verseId]);
+  const profileReview = useReaderProfileReview({ accountId, verseId, overlay: profileOverlay,
+    setOverlay: setProfileOverlay, setRuntime, showToast });
+  const openProfile = profileReview.open;
+  const saveOpenProfile = profileReview.save;
 
   const editOpenProfile = useCallback(() => {
     setProfileOverlay((value) => value?.canEdit ? {
       ...value, editing: true,
-      draft: {
+      draft: profileReview.pending?.draft || {
         displayName: value.profile?.displayName || "",
         avatar: value.profile?.avatar || null,
         avatarChanged: false,
@@ -1258,10 +1261,10 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
         links: (value.profile?.links || []).map((link) => ({ ...link })),
       },
     } : value);
-  }, []);
+  }, [profileReview.pending]);
 
   const selectOpenProfileAvatar = useCallback(async (file) => {
-    if (!profileOverlay?.editing || profileOverlay?.draft?.avatarBusy || profileOverlay.busy) return;
+    if (!profileOverlay?.editing || profileOverlay?.draft?.avatarBusy || profileOverlay.busy || profileReview.hasPending()) return;
     const priorStaged = profileOverlay.draft?.stagedAvatarResourceId;
     setProfileOverlay((value) => value?.editing ? {
       ...value,
@@ -1288,9 +1291,10 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
         draft: { ...value.draft, avatarBusy: false },
       } : value);
     }
-  }, [discardReaderAvatar, profileOverlay, uploadReaderAvatar]);
+  }, [discardReaderAvatar, profileOverlay, uploadReaderAvatar, profileReview]);
 
   const removeOpenProfileAvatar = useCallback(() => {
+    if (profileOverlay?.busy || profileReview.hasPending()) return;
     const staged = profileOverlay?.draft?.stagedAvatarResourceId;
     setProfileOverlay((value) => value?.editing ? {
       ...value,
@@ -1303,68 +1307,22 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       },
     } : value);
     if (staged) void discardReaderAvatar(staged);
-  }, [discardReaderAvatar, profileOverlay?.draft?.stagedAvatarResourceId]);
+  }, [discardReaderAvatar, profileOverlay, profileReview]);
 
-  const cancelOpenProfileEdit = useCallback(() => {
+  const cancelOpenProfileEdit = () => {
+    if (profileOverlay?.busy || profileOverlay?.draft?.avatarBusy) return;
     const staged = profileOverlay?.draft?.stagedAvatarResourceId;
-    setProfileOverlay((value) => value ? { ...value, editing: false, draft: null, error: "" } : value);
-    if (staged) void discardReaderAvatar(staged);
-  }, [discardReaderAvatar, profileOverlay?.draft?.stagedAvatarResourceId]);
+    setProfileOverlay(value => value ? { ...value, editing: false, draft: null, error: '' } : value);
+    if (staged && !profileReview.hasPending()) void discardReaderAvatar(staged);
+  };
 
-  const closeProfile = useCallback(() => {
+  const closeProfile = () => {
+    if (profileOverlay?.busy || profileOverlay?.draft?.avatarBusy) return;
     const staged = profileOverlay?.draft?.stagedAvatarResourceId;
+    profileReview.retire();
     setProfileOverlay(null);
-    if (staged) void discardReaderAvatar(staged);
-  }, [discardReaderAvatar, profileOverlay?.draft?.stagedAvatarResourceId]);
-
-  const saveOpenProfile = useCallback(async () => {
-    if (!profileOverlay?.editing || profileOverlay.busy) return;
-    const displayName = String(profileOverlay.draft?.displayName || "").trim();
-    if (!displayName || displayName.length > 80) {
-      setProfileOverlay((value) => ({ ...value, error: "A shorter display name is required." }));
-      return;
-    }
-    setProfileOverlay((value) => ({ ...value, busy: true, error: "" }));
-    try {
-      const payload = {
-        displayName,
-        bio: String(profileOverlay.draft.bio || ""),
-        links: (profileOverlay.draft.links || []).filter((link) => String(link.url || "").trim()).map((link) => ({
-          label: String(link.label || "").trim(), url: String(link.url || "").trim(),
-        })),
-        ...(profileOverlay.draft.avatarChanged
-          ? { avatar: managedReaderAvatar(profileOverlay.draft.avatar) }
-          : {}),
-      };
-      const response = await axios.patch(`/verses/${encodeURIComponent(verseId)}/reader/profiles/me`, payload);
-      const profile = response.data?.profile;
-      setProfileOverlay((value) => ({
-        ...value,
-        busy: false,
-        editing: false,
-        draft: null,
-        profile: { ...profile, savedWorks: value.profile?.savedWorks || [] },
-      }));
-      setRuntime((value) => {
-        if (!value) return value;
-        const sameCurator = String(value.identity?.curator?.subaccountId || "") === String(profile?.subaccountId || "");
-        return {
-          ...value,
-          viewer: profile,
-          ...(sameCurator ? { identity: { ...value.identity, curator: {
-              ...value.identity.curator,
-              displayName: profile.displayName,
-              avatar: profile.avatar,
-              bio: profile.bio,
-              links: profile.links,
-            } } } : {}),
-        };
-      });
-      showToast("Profile saved");
-    } catch (err) {
-      setProfileOverlay((value) => ({ ...value, busy: false, error: errorMessage(err, "Profile could not be saved.") }));
-    }
-  }, [profileOverlay, showToast, verseId]);
+    if (staged && !profileReview.hasPending()) void discardReaderAvatar(staged);
+  };
 
   const openProfileSavedWork = useCallback(async (workId) => {
     const id = String(workId || "");
@@ -1488,7 +1446,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     semantic: { capabilities, topicPresets, setupTasks },
     presentation: {
       nav, panelOrigin, workListRequest, activeWork, compose, draft, dirty, draftError, pending, discard, confirmAction,
-      identityEditor, curatorEditor, profileOverlay, discussion, setupVisible, textNote, toast, notice,
+      identityEditor, curatorEditor, profileOverlay, profileReview, discussion, setupVisible, textNote, toast, notice,
     },
     actions: {
       returnToPanel,
@@ -1502,7 +1460,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       loadSavedWorks, toggleSave,
       openProfile, closeProfile, setProfileOverlay,
       editOpenProfile, selectOpenProfileAvatar, removeOpenProfileAvatar, cancelOpenProfileEdit,
-      saveOpenProfile, openProfileSavedWork,
+      saveOpenProfile, checkProfileSave: profileReview.check, openProfileSavedWork,
       setSetupVisible, activateSetupTask, refreshResources, openAddReference, shareArchive, shareWork,
       openResource, closeTextNote: () => setTextNote(null), showToast,
       raiseNotice, clearNotice, clearError: () => setError(""),

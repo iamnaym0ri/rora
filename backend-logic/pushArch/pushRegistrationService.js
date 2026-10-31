@@ -40,6 +40,7 @@ import * as settingsModelDefault from "../roraArch/models/settingsModel.js";
 import { validatePatch } from "../roraArch/contracts/mainSettingsSchema.js";
 import { resolveTapDestination } from "./pushContract.js";
 import * as installationModelDefault from "./pushInstallationModel.js";
+import { stampMicros } from "./pushInstallationModel.js";
 import * as deliveryModelDefault from "./pushDeliveryModel.js";
 import { attachmentTag } from "./pushIdentity.js";
 import { pushProviderStatus } from "./providers/providerConfig.js";
@@ -268,9 +269,11 @@ export async function attachInstallation({
           return refused(verdict);
         }
         await confirmOwnWrite(outcome.written, userId, sessionRef, deps);
-        return await negotiateProtocol({ status: outcome.status, installation: outcome.written, userId, capabilities }, deps);
+        return withGeneration(await negotiateProtocol({ status: outcome.status, installation: outcome.written, userId, capabilities }, deps), outcome.written);
       }
-      if (outcome.renewed) return await negotiateProtocol({ status: 200, installation: outcome.renewed, userId, capabilities }, deps);
+      if (outcome.renewed) return withGeneration(await negotiateProtocol({ status: 200, installation: outcome.renewed, userId, capabilities }, deps), outcome.renewed);
+      // No generation: a superseded renewal records no zone (timeZoneRecorded false).
+      if (outcome.superseded) return await negotiateProtocol({ status: 200, installation: outcome.superseded, userId, capabilities }, deps);
       if (outcome.conflict && attempt < 2) continue;
       return { status: 409, body: { code: "registration_conflict", message: "Registration changed while updating; register again." } };
     }
@@ -281,6 +284,30 @@ export async function attachInstallation({
     logger.error({ err: error, code: error?.code || error?.name || null, context: "push.register", userId }, "Push registration failed");
     return { status: 500, body: { code: "push_registration_failed" } };
   }
+}
+
+/** The binding as read is still this account's, under the same revision and session, and was refreshed since the read. */
+function supersededBy(current, read, userId) {
+  return Boolean(current && read)
+    && Number(current.user_id) === Number(userId)
+    && String(current.attachment_revision) === String(read.attachment_revision)
+    && (current.session_ref ?? null) === (read.session_ref ?? null)
+    && !current.disabled_at
+    && stampMicros(current.last_seen_at) > stampMicros(read.last_seen_at);
+}
+
+/**
+ * PS-AGE-API-903 (the iMac's review of 7d5d944b, D): every successful
+ * registration is a write that set `last_seen_at`; that value is this
+ * registration's generation. It rides on the result (never in the response
+ * body) so the zone this registration carried is written ONLY while the row
+ * still carries the same generation (recordInstallationTimeZone).
+ */
+function withGeneration(result, row) {
+  if (result && result.status < 300 && row?.last_seen_at) {
+    Object.defineProperty(result, "registrationGeneration", { value: row.last_seen_at, enumerable: false });
+  }
+  return result;
 }
 
 /**
@@ -493,9 +520,18 @@ async function bindOnce({ userId, platform, token, installationId, provider, con
         // sign-out and a newer sign-in rewrote it matches nothing (decided
         // again), instead of putting this session's label back on it.
         expectedRevision: installation.attachment_revision, expectedLabel: installation.session_ref,
+        expectedSeen: installation.last_seen_at,
       })
       : await installationModel.replaceToken({ installation, token, sessionRef, unconfirmed: relabels });
-    if (!renewed) return { conflict: true };
+    if (!renewed) {
+      // PS-AGE-API-903 (the iMac's review of 35a36bb9, D): a newer registration
+      // of this same binding (same account, revision and session) committed
+      // after this one read it. This renewal is superseded: it writes nothing
+      // and records no zone; the newer registration's state stands.
+      const current = await installationModel.findByInstallationId(installation.installation_id);
+      if (supersededBy(current, installation, userId)) return { superseded: current };
+      return { conflict: true };
+    }
     return relabels || unconfirmed ? { status: 200, written: renewed } : { renewed };
   }
 
@@ -791,15 +827,16 @@ export async function savePushPreferences({ userId, enabled, installationId, dev
       const check = validatePatch("notifications", { push: { enabled: Boolean(enabled) } });
       if (!check.valid) return { status: 400, body: { code: "validation_error", details: check.errors } };
 
-      const row = await settingsModel.getSettingsRow(userId);
-      const settings = row?.settings || {};
-      await settingsModel.upsertSettingsRow(userId, {
+      // Compare-and-set like every other settings writer (iMac #1387 R1): a
+      // blind whole-document write could put back a value a linked parent, or
+      // any other save, changed after this read.
+      await settingsModel.updateSettingsDocument(userId, (settings) => ({
         ...settings,
         notifications: {
           ...(settings.notifications || {}),
           push: { ...(settings.notifications?.push || {}), enabled: Boolean(enabled) },
         },
-      });
+      }));
     }
 
     if (installationId !== undefined && deviceEnabled !== undefined) {
@@ -911,6 +948,25 @@ export const registerInstallation = withUser(async (req, userId, res) => {
     sessionKeyLive: (key) => sessionKeyStillLive(req.sessionStore, key),
   });
   rememberSessionInstallation(req.session, result, { res, sessionId: req.sessionID });
+  // PS-AGE-API-903: every successful registration records the zone it carried
+  // (absent or malformed: unknown), stamped with THIS registration's
+  // generation and written only while the row still carries it. A delayed
+  // write from an older registration therefore matches nothing, and a zone
+  // stamped before the latest refresh reads as unknown
+  // (currentInstallationTimeZone), which suppresses a minor's push until a
+  // registration records one. The registration itself stands (a phone that
+  // cannot register gets no notifications at all) and says so truthfully:
+  // `timeZoneRecorded` is false on a failed or superseded write.
+  const installationId = result?.body?.registration?.installationId;
+  if (result?.status < 300 && typeof installationId === "string") {
+    let recorded = false;
+    if (result.registrationGeneration) {
+      recorded = await installationModelDefault.recordInstallationTimeZone({ installationId, userId, timeZone: req.body.timeZone ?? null, generation: result.registrationGeneration })
+        .then((outcome) => outcome.recorded)
+        .catch((error) => { logger.warn({ code: error?.code, context: "push.timeZone" }, "Installation time zone not recorded; it reads as unknown"); return false; });
+    }
+    result.body.registration.timeZoneRecorded = recorded;
+  }
   return result;
 });
 

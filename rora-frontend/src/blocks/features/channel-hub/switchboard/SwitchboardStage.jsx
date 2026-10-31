@@ -162,6 +162,7 @@ export default function SwitchboardStage({
                 : "No messages yet."
           }
         />
+        {messageActions?.recoveryRows}
       </div>
 
       <SwitchboardSendPending pending={composerState?.composer?.pending} />

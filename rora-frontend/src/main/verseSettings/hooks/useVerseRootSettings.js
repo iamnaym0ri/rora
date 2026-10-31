@@ -1,6 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
+import { rememberSettingRefusal, restoreSettingValue, settingRefusal, settingRestriction, settingsPolicyMeta, settingsChanged } from "../../settings/settingRestrictions.js";
 import axios from "../../../axios.jsx";
+import { nativeSessionBoundary as boundary } from '../../../platform/sessionBoundary.js';
+import { parentLinkChanges } from '../../settings/parentLinkRuntime.js';
+import { reconcileSettingsDraft } from '../../settings/settingsRefresh.js';
 import {
   buildVerseSystemDefaults,
   normalizeJoinedVerses,
@@ -172,15 +176,27 @@ export default function useVerseRootSettings() {
   const [draftVerseSystem, setDraftVerseSystem] = useState(() => buildVerseSystemDefaults());
   const [joinedVerses, setJoinedVerses] = useState([]);
   const [meta, setMeta] = useState(DEFAULT_META);
+  const latest = useRef(null), loadSequence = useRef(0), saveSequence = useRef(0), initialized = useRef(false), savingRef = useRef(false), queuedRefresh = useRef(false), loader = useRef(null);
+  latest.current = { serverVerseSystem, draftVerseSystem, meta };
 
   const loadSettings = useCallback(async () => {
-    setLoading(true);
+    if (savingRef.current) { queuedRefresh.current = true; setMeta(previous => ({ ...previous, policyRefresh: 'pending' })); return; }
+    const sequence = ++loadSequence.current, generation = boundary.capture();
+    const owns = () => sequence === loadSequence.current && boundary.current(generation);
+    const quiet = initialized.current;
+    if (!quiet) setLoading(true);
+    else {
+      latest.current = { ...latest.current, meta: { ...latest.current.meta, policyRefresh: 'pending' } };
+      setMeta(previous => ({ ...previous, policyRefresh: 'pending' }));
+    }
     setLoadError("");
     setUnavailable(false);
 
     try {
       const metadataMap = await fetchMetadataMap();
+      if (!owns()) return;
       const response = await axios.get("/rora/main/verses/settings-root");
+      if (!owns()) return;
       const payload = response?.data || {};
 
       const normalizedSystem = normalizeVerseSystem(payload?.verseSystem);
@@ -195,25 +211,58 @@ export default function useVerseRootSettings() {
         }
       }
 
-      setServerVerseSystem(normalizedSystem);
-      setDraftVerseSystem(deepClone(normalizedSystem));
-      setJoinedVerses(fallbackJoined);
-      setErrors([]);
-      setMeta({
+      if (!owns()) return;
+      const nextMeta = {
+        ...settingsPolicyMeta(payload?.meta), preserveDraftOnReload: true,
         version: payload?.meta?.version || payload?.version || null,
         updatedAt: payload?.meta?.updatedAt || null,
-      });
+      };
+      const previous = latest.current;
+      const merge = initialized.current ? reconcileSettingsDraft(previous.serverVerseSystem, previous.draftVerseSystem, normalizedSystem, nextMeta, 'verseSystem') : { draft: deepClone(normalizedSystem), adjusted: [] };
+      nextMeta.policyAdjusted = merge.adjusted.length > 0;
+      initialized.current = true;
+      setServerVerseSystem(normalizedSystem);
+      setDraftVerseSystem(merge.draft);
+      setJoinedVerses(fallbackJoined);
+      setErrors([]);
+      setMeta(nextMeta);
     } catch (error) {
+      if (!owns()) return;
       const status = Number(error?.response?.status || 0);
-      if (status === 404 || status === 405) {
+      if (quiet) setMeta(previous => ({ ...previous, policyRefresh: 'failed' }));
+      else if (status === 404 || status === 405) {
         setUnavailable(true);
         setLoadError("Verse settings unavailable on this server.");
       } else {
         setLoadError(error?.response?.data?.message || "Failed to load verse settings.");
       }
     } finally {
-      setLoading(false);
+      if (owns()) setLoading(false);
     }
+  }, []);
+  loader.current = loadSettings;
+
+  useEffect(() => {
+    let timer;
+    const invalidateRead = () => { loadSequence.current++; };
+    const invalidateSave = () => { saveSequence.current++; savingRef.current = false; };
+    const subscribeChanges = () => parentLinkChanges.subscribe(boundary.account(), () => {
+      invalidateRead();
+      latest.current = { ...latest.current, meta: { ...latest.current.meta, policyRefresh: 'pending' } };
+      setMeta(previous => ({ ...previous, policyRefresh: 'pending' }));
+      if (savingRef.current) { queuedRefresh.current = true; return; }
+      clearTimeout(timer); timer = setTimeout(() => { void loader.current(); }, 300);
+    });
+    let unchange = subscribeChanges();
+    const unreset = boundary.onReset(() => {
+      invalidateRead(); clearTimeout(timer); queuedRefresh.current = false;
+      invalidateSave(); setSaving(false);
+      unchange(); unchange = subscribeChanges(); initialized.current = false;
+      setServerVerseSystem(buildVerseSystemDefaults()); setDraftVerseSystem(buildVerseSystemDefaults());
+      setJoinedVerses([]); setErrors([]); setMeta(DEFAULT_META); setLoading(true);
+      if (boundary.account()) void loader.current();
+    });
+    return () => { clearTimeout(timer); unchange(); unreset(); invalidateRead(); invalidateSave(); };
   }, []);
 
   useEffect(() => {
@@ -221,6 +270,7 @@ export default function useVerseRootSettings() {
   }, [loadSettings]);
 
   const setVerseSystemField = useCallback((groupKey, fieldKey, nextValue) => {
+    if (loading || saving || !settingRestriction(meta, `verseSystem.${groupKey}.${fieldKey}`).permits(Boolean(nextValue))) return;
     setErrors((prev) => prev.filter((entry) => entry.keyPath !== `verseSystem.${groupKey}.${fieldKey}`));
     setDraftVerseSystem((prev) => ({
       ...(prev || {}),
@@ -229,7 +279,7 @@ export default function useVerseRootSettings() {
         [fieldKey]: Boolean(nextValue),
       },
     }));
-  }, []);
+  }, [meta, loading, saving]);
 
   const discardChanges = useCallback(() => {
     setDraftVerseSystem(deepClone(serverVerseSystem));
@@ -252,17 +302,23 @@ export default function useVerseRootSettings() {
   const hasDirty = dirtyVerseSystemGroups.length > 0;
 
   const saveChanges = useCallback(async () => {
+    if (latest.current.meta?.policyRefresh) { toast.error('Refresh account controls before saving. Your edits are kept.'); return false; }
+    if (savingRef.current || saving || loading) return false;
     if (!hasDirty) return true;
 
-    setSaving(true);
+    const generation = boundary.capture(), save = ++saveSequence.current, owns = () => save === saveSequence.current && boundary.current(generation);
+    loadSequence.current++; savingRef.current = true; setSaving(true);
     setErrors([]);
 
     let nextServerSystem = deepClone(serverVerseSystem);
+    let nextDraft = deepClone(draftVerseSystem);
     let nextMeta = { ...meta };
     const apiErrors = [];
 
     try {
       for (const groupKey of dirtyVerseSystemGroups) {
+        if (!owns()) return false;
+        if (queuedRefresh.current) break;
         const payload = {
           verseSystem: {
             [groupKey]: draftVerseSystem?.[groupKey] || {},
@@ -271,11 +327,13 @@ export default function useVerseRootSettings() {
 
         try {
           const response = await sendVerseRootPatch(payload);
+          if (!owns()) return false;
           const responseSystem = response?.data?.verseSystem;
           nextServerSystem = responseSystem
             ? normalizeVerseSystem(responseSystem)
             : mergePatchIntoVerseSystem(nextServerSystem, payload.verseSystem);
           nextMeta = {
+            ...settingsPolicyMeta(response?.data?.meta, nextMeta),
             version: response?.data?.meta?.version || nextMeta.version,
             updatedAt: response?.data?.meta?.updatedAt || nextMeta.updatedAt,
           };
@@ -283,15 +341,34 @@ export default function useVerseRootSettings() {
           const groupLabel = VERSE_SYSTEM_GROUPS.find((group) => group.key === groupKey)?.label || groupKey;
           toast.success(`Saved ${groupLabel}`);
         } catch (error) {
-          apiErrors.push(...parseApiErrors(error, `verseSystem.${groupKey}`));
+          if (!owns()) return false;
+          if (settingsChanged(error, true)) {
+            queuedRefresh.current = true;
+            toast.error('Settings changed. Your edits are kept; review them before saving again.');
+            break;
+          }
+          const refusal = settingRefusal(error, payload);
+          if (refusal) {
+            nextDraft = restoreSettingValue({ verseSystem: nextDraft }, { verseSystem: nextServerSystem }, refusal.keyPath).verseSystem;
+            nextMeta = rememberSettingRefusal(nextMeta, refusal);
+            apiErrors.push(refusal);
+          } else {
+            apiErrors.push(...parseApiErrors(error, `verseSystem.${groupKey}`));
+          }
         }
       }
 
-      setMeta(nextMeta);
+      if (!owns()) return false;
+      setMeta({ ...nextMeta, ...(queuedRefresh.current ? { policyRefresh: 'pending' } : {}) });
+      setServerVerseSystem(nextServerSystem);
+      setDraftVerseSystem(nextDraft);
+      latest.current = { ...latest.current, serverVerseSystem: nextServerSystem, draftVerseSystem: nextDraft };
+
+      if (queuedRefresh.current) return false;
 
       if (apiErrors.length > 0) {
         setErrors(dedupeErrors(apiErrors));
-        const genericError = apiErrors.find((entry) => !entry.keyPath && entry.message);
+        const genericError = apiErrors.find((entry) => entry.code || (!entry.keyPath && entry.message));
         toast.error(genericError?.message || "Some verse settings were rejected.");
         return false;
       }
@@ -299,7 +376,11 @@ export default function useVerseRootSettings() {
       setErrors([]);
       return true;
     } finally {
-      setSaving(false);
+      if (save === saveSequence.current) savingRef.current = false;
+      if (owns()) {
+        setSaving(false);
+        if (queuedRefresh.current) { queuedRefresh.current = false; void loader.current(); }
+      }
     }
   }, [
     dirtyVerseSystemGroups,
@@ -307,6 +388,8 @@ export default function useVerseRootSettings() {
     hasDirty,
     meta,
     serverVerseSystem,
+    saving,
+    loading,
   ]);
 
   return {

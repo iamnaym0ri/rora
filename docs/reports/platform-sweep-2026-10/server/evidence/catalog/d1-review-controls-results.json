@@ -1,0 +1,53 @@
+{
+ "startedAt": "2026-10-29T17:49:44.873Z",
+ "readOnly": "on",
+ "result": {
+  "controls": {
+   "label": "controls by kind/purpose/state",
+   "ok": true,
+   "rows": [
+    {
+     "record_kind": "audit",
+     "purpose": "security_accountability",
+     "state": "removed",
+     "n": "36",
+     "review_current": "0",
+     "unexpired": "0",
+     "with_clearances": "0"
+    },
+    {
+     "record_kind": "audit",
+     "purpose": "security_accountability",
+     "state": "restricted",
+     "n": "54",
+     "review_current": "25",
+     "unexpired": "54",
+     "with_clearances": "0"
+    }
+   ],
+   "rowCount": 2
+  },
+  "deletionSteps": {
+   "label": "open requests: status, due, last step error codes",
+   "ok": true,
+   "rows": [
+    {
+     "status": "purging",
+     "due": true,
+     "n": "2"
+    }
+   ],
+   "rowCount": 1
+  },
+  "pruneScheduled": {
+   "label": "is prune_reviewed_admin_records_v1 referenced by a cron job",
+   "ok": true,
+   "rows": [
+    {
+     "n": "0"
+    }
+   ],
+   "rowCount": 1
+  }
+ }
+}

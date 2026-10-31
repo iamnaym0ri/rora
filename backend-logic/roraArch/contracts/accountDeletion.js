@@ -30,6 +30,17 @@ export const DELETION_MANIFEST = Object.freeze([
   { table: "self_verse_interest_profiles", columns: ["viewer_user_id"], disposition: DISPOSITION.PURGE },
   { table: "self_verse_signal_events", columns: ["viewer_user_id"], disposition: DISPOSITION.PURGE },
   { table: "moderation_media_jobs", columns: ["user_id"], disposition: DISPOSITION.PURGE },
+  // PLATFORM-SWEEP 07 (PS-AGE-API-031): store age signals are the person's own data.
+  { table: "account_age_signals", columns: ["user_id"], disposition: DISPOSITION.PURGE },
+  { table: "account_age_install_ids", columns: ["user_id"], disposition: DISPOSITION.PURGE },
+  // PLATFORM-SWEEP 11 (PS-SAFE-API-011): held text and its decision record are the person's own data.
+  { table: "held_texts", columns: ["user_id"], disposition: DISPOSITION.PURGE },
+  // PS-AGE-API-904: a parent link and its log end with either account (ON DELETE CASCADE).
+  { table: "parent_links", columns: ["teen_user_id", "parent_user_id"], disposition: DISPOSITION.PURGE },
+  { table: "parent_link_events", columns: ["actor_user_id"], disposition: DISPOSITION.PURGE },
+  { table: "parent_link_controls", columns: ["teen_user_id"], disposition: DISPOSITION.PURGE },
+  { table: "account_usage_days", columns: ["user_id"], disposition: DISPOSITION.PURGE },
+  { table: "account_usage_sessions", columns: ["user_id"], disposition: DISPOSITION.PURGE },
   { table: "verse_config_revisions", columns: ["actor_id"], disposition: DISPOSITION.PURGE },
   { table: "verse_events", columns: ["actor_id"], disposition: DISPOSITION.PURGE },
   { table: "backer_claim_codes", columns: ["claimed_by_user_id"], disposition: DISPOSITION.ANONYMISE },
@@ -47,6 +58,11 @@ export const DELETION_MANIFEST = Object.freeze([
 
   { table: "legal_acceptance_events", columns: ["user_id"], disposition: DISPOSITION.PURGE },
   { table: "media_upload_stages", columns: ["owner_user_id"], disposition: DISPOSITION.CASCADE },
+  // PLATFORM-SWEEP 15 (CS-1, PS-SAFE-API-906): which stored scan-part images belong to which upload.
+  // Transient scan metadata; the parts themselves are owned upload stages (above) and owned objects.
+  { table: "media_scan_part_sets", columns: ["owner_user_id"], disposition: DISPOSITION.CASCADE },
+  // PLATFORM-SWEEP 16 (CS-6, PS-SAFE-API-912): an owner's recent known-content clearances (digests only, 7 days).
+  { table: "known_content_clearances", columns: ["owner_user_id"], disposition: DISPOSITION.CASCADE },
   { table: "owned_media_objects", columns: ["owner_user_id"], disposition: DISPOSITION.PURGE },
   // Individually classified references discovered by the recon FK scan.
   { table: "intelligence_pricing_revisions", columns: ["activated_by_account_id"], disposition: DISPOSITION.ANONYMISE },

@@ -1,4 +1,5 @@
 import { accepted, completed, failed, unavailable, partiallyApplied, isCommandResult } from './commandResult.js';
+import { unusableFileError, unusableFileMessage } from '../platform/mediaRefusal.js';
 
 // C6-S2-RS. Keep the existing six telemetry states; outcomeState is the
 // presentation/recovery classification of this one operation. Never retain a
@@ -26,7 +27,7 @@ const refusalCopy = {
 };
 const partialLabels = {
   resource_created: 'Saved in the library', requested_placement_attached: 'Placement not attached',
-  media_check_queued: 'The upload check has not started',
+  media_check_queued: 'The upload could not be completed',
   removed_role_cleared_from_holders: 'Some member roles still need updating',
 };
 export function commandOutcome({ response, error, navigated = false, message = 'Saved.', now = Date.now() } = {}) {
@@ -36,11 +37,10 @@ export function commandOutcome({ response, error, navigated = false, message = '
   const status = Number(answer?.status || 0);
   const reason = body.reason || body.code || null;
   const invalid = (outcomeState, text) => ({ ...failed(reason || outcomeState, text), outcomeState });
+  if (unusableFileError({ response: answer })) return invalid('refused_invalid', unusableFileMessage(body.code));
   if (status === 503 && body.details?.committed === true && body.details?.held === true
     && ['MEDIA_ADMISSION_UNAVAILABLE', 'MEDIA_ADMISSION_STATE_UNAVAILABLE'].includes(body.code)) {
-    return invalid('uncertain', body.code === 'MEDIA_ADMISSION_UNAVAILABLE'
-      ? 'The file is stored and held, but its check has not started. Check its status, then retry the same upload.'
-      : 'The file is stored and held. We couldn’t confirm its check. Check its status again before retrying.');
+    return invalid('uncertain', 'We couldn’t confirm this upload. Check its status before trying again.');
   }
   if (!answer || status >= 500 && !(status === 503 && body.code)) {
     return invalid('uncertain', 'We couldn’t confirm this change. Keep your input and check its status before trying again.');
@@ -58,12 +58,10 @@ export function commandOutcome({ response, error, navigated = false, message = '
     if (body.admission?.state === 'decided' && body.resource?.moderationStatus !== 'clean') return invalid('refused_invalid', 'This upload was not accepted. Others cannot see it.');
     if (status === 202 || body.pending === true) {
       const admission = body._moderation?.admission || body.resource?._moderation?.admission;
-      const review = body._moderation?.review || body.resource?._moderation?.review;
       if (admission?.state === 'refused') return invalid('refused_invalid', 'This upload was not accepted. Others cannot see it.');
-      return { ...accepted({ message: admission?.state === 'awaiting_review' || review?.stage === 'human'
-        ? 'Uploaded. Awaiting review before others can see it.'
-        : body.admission?.state === 'queued' || admission?.state === 'checking' ? 'Uploaded. Being checked before others can see it.'
-          : 'Uploaded. Awaiting review before others can see it.' }), outcomeState: 'pending_review' };
+      // Keep the internal accepted outcome for receipt/recovery consumers.
+      // CS-6 removes the scanner's state from the sender-facing notice only.
+      return { ...accepted({ message: 'Uploaded.' }), outcomeState: 'pending_review' };
     }
     if (body.available === false) return { ...unavailable(reason || 'dependency_down', 'This is not available right now.'), outcomeState: 'unavailable' };
     return { ...completed({ message }), outcomeState: 'confirmed' };

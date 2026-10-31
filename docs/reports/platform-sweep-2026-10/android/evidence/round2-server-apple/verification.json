@@ -1,0 +1,44 @@
+{
+  "execution": "android-mvtxmmk2-nmop6",
+  "proof": "source and isolated fixtures only",
+  "base": "0dd24a7621ea79c6028bcd377188eef71c91d1dd",
+  "input": "bd51af75259bda440e1f469b8e3637b13f1587bf",
+  "merge": "5cc198735f8184eba81d49e30f6d3d02b8482fd9",
+  "inputArtifactHashesVerified": 2,
+  "focusedTests": { "passed": 15, "failed": 0 },
+  "browser": {
+    "pass": true,
+    "checks": 26,
+    "starts": [
+      { "method": "GET", "intent": "login", "next": "/main?tab=messages" },
+      { "method": "GET", "intent": "signup", "next": "/main?tab=messages" }
+    ],
+    "providerReads": ["ready", "unavailable", "malformed", "failure", "ready", "unavailable", "malformed", "failure", "ready", "ready", "ready"],
+    "eligibilityReads": 2,
+    "unexpected": 0,
+    "blockedExternal": 0,
+    "proof": "actual screens; mocked APIs and web OAuth destination; no native or provider proof"
+  },
+  "eslint": { "errors": 0, "warnings": 0 },
+  "legalArtifactIntegrity": "pass",
+  "activationAllowed": false,
+  "vercelGuards": { "frontend": false, "landing": false, "waitlist": false },
+  "ordinaryBuild": {
+    "checkGo": true,
+    "result": "stopped in prebuild; Vite not reached",
+    "operationsIsolation": "pass",
+    "operationsContract": { "passed": 18, "total": 18 },
+    "freeze": { "passed": 9812, "total": 9813 },
+    "baselineOwner": "server",
+    "baseline": "backend-logic/tests/commandPanelFreeze/frozen/destination-behaviour.json",
+    "key": "embedded.resources.http.viaImportedHelper",
+    "intentionalAdditions": ["externalHttp", "openResourceUrl"],
+    "directAndViaClient": "unchanged"
+  },
+  "socialLedgerDelta": 0,
+  "phoneAccess": false,
+  "productionAccess": false,
+  "ownerAcceptanceClaimed": false,
+  "newFindingStates": [],
+  "remaining": ["server freeze baseline refresh", "review 1194 corrections", "O-15 and native/provider sign-in and revocation", "physical phone checks", "final artifact proof"]
+}

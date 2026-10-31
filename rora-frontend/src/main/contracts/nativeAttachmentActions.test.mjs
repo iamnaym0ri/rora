@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createNativeAttachmentActions } from '../messages/lib/nativeAttachmentActions.js';
+import { createNativeAttachmentActions, nativeAttachmentRefusal, nativeMediaRemoved } from '../messages/lib/nativeAttachmentActions.js';
 import { createRecoveryStore } from '../../platform/recoveryStore.js';
 import { createSessionBoundary } from '../../platform/sessionBoundary.js';
 
@@ -45,6 +45,63 @@ test('native three-file sequential staging binds Verse/thread/operation/source a
   assert.deepEqual(result.data.operation, committed); assert.equal(result.data.message, undefined);
   assert(x.calls.slice(0, -1).every(c => c.url.includes(`/aesthetic_club/threads/${threadId}/uploads/${id}/`)));
   assert.equal(x.actions.get(account, scope).state, 'confirmed');
+});
+
+test('CS1 typed file refusals stop retries across restart but preserve unknown operations and exact status reads', async () => {
+  for (const code of ['file_too_large_to_check', 'unsupported_media_type', 'invalid_media_bytes', 'file_too_large']) {
+    const x = setup({ handler: ({ body }) => { if (body instanceof FormData) throw refusal(400, code); } });
+    const p = await x.actions.prepareAttachments(account, scope, x.input([file()]));
+    await assert.rejects(x.actions.run(account, scope, { files: p.liveFiles }));
+    const saved = x.actions.get(account, scope);
+    assert.equal(saved.state, 'unknown'); assert.equal(saved.stopped, true);
+    assert.equal(nativeAttachmentRefusal(saved), code);
+    assert.deepEqual(saved.snapshot, p.row.snapshot);
+    assert.equal(x.actions.clear(account, scope), false); assert.equal(x.actions.discard(account, scope), false);
+    const resumed = x.restart(), before = x.calls.length;
+    await assert.rejects(resumed.run(account, scope, { files: p.liveFiles }), { code: 'operation_stopped' });
+    assert.equal(x.calls.length, before);
+    assert.equal(await resumed.run(account, scope, { checkOnly: true }), null);
+    assert.equal(x.calls.length, before + 1); assert.deepEqual(x.calls.at(-1).body, p.row.snapshot.fields);
+    assert.equal(nativeAttachmentRefusal(resumed.get(account, scope)), code);
+    x.result(committed);
+    assert.deepEqual((await resumed.run(account, scope, { checkOnly: true })).data.operation, committed);
+    assert.equal(resumed.get(account, scope).state, 'confirmed');
+    assert.equal(x.calls.filter(c => c.body instanceof FormData).length, 1);
+    assert(x.calls.every(c => !c.url.endsWith('/send')));
+  }
+});
+
+test('CS1 body-limit, capacity and network failures retain existing status-first recovery', async () => {
+  for (const error of [Object.assign(refusal(400, 'file_too_large'), { response: { status: 400, data: { code: 'file_too_large', reason: 'request_body_too_large' } } }), refusal(503, 'file_too_large_to_check'), Error('lost')]) {
+    const x = setup({ handler: ({ body }) => { if (body instanceof FormData) throw error; } });
+    const p = await x.actions.prepareAttachments(account, scope, x.input([file()]));
+    await assert.rejects(x.actions.run(account, scope, { files: p.liveFiles }));
+    const saved = x.actions.get(account, scope);
+    assert.equal(saved.state, 'unknown'); assert.equal(saved.stopped, undefined); assert.equal(nativeAttachmentRefusal(saved), '');
+    assert.deepEqual(saved.snapshot, p.row.snapshot);
+  }
+});
+
+test('CS6 only an exact definite native L1 refusal removes the sender display across restart without resend', async () => {
+  for (const extra of [{ definite: true, operation: { state: 'not_committed' } }, {},
+    { definite: false, operation: { state: 'not_committed' } }, { definite: true, operation: { state: 'unknown' } }]) {
+    const error = refusal(400, 'invalid_media_bytes'); Object.assign(error.response.data, extra);
+    const x = setup({ handler: ({ body }) => { if (body instanceof FormData) throw error; } });
+    const p = await x.actions.prepareAttachments(account, scope, x.input([file()]));
+    await assert.rejects(x.actions.run(account, scope, { files: p.liveFiles }));
+    const saved = x.actions.get(account, scope);
+    const removed = extra.definite === true && extra.operation?.state === 'not_committed';
+    assert.equal(nativeMediaRemoved(saved), removed);
+    assert.equal(saved.state, removed ? 'failed' : 'unknown');
+    assert.equal(saved.stopped, true);
+    assert.deepEqual(saved.snapshot, p.row.snapshot);
+    const resumed = x.restart(), count = x.calls.length;
+    assert.equal(nativeMediaRemoved(resumed.get(account, scope)), removed);
+    await assert.rejects(resumed.run(account, scope, { files: p.liveFiles }));
+    assert.equal(x.calls.length, count, 'refusal cannot dispatch another POST');
+    assert.equal(nativeMediaRemoved({ ...saved, state: 'confirmed' }), false);
+    assert.equal(nativeMediaRemoved({ ...saved, committedUnavailable: true }), false);
+  }
 });
 
 test('native five-file order survives restart and an uncertain commit without a second send', async () => {

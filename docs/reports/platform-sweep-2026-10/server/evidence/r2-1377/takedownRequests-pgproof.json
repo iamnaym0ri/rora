@@ -1,0 +1,57 @@
+{
+ "proof": "takedownRequests.pgproof",
+ "image": "postgres:17",
+ "at": "2026-10-30T21:50:13.770Z",
+ "passed": 12,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "the database fixes the clock: due = received + 48h, whatever the caller sent",
+   "ok": true
+  },
+  {
+   "name": "identity, payload and clock are immutable; review fields move; closing needs decided_at",
+   "ok": true
+  },
+  {
+   "name": "bounds hold for NULL, empty, over-size and wrong JSON types",
+   "ok": true
+  },
+  {
+   "name": "one notice per client request id and per reference (unique, 23505)",
+   "ok": true
+  },
+  {
+   "name": "#1377 R3: `removed` only through a complete removal run; an incomplete run is kept and the notice stays open (in_review) with its deadline",
+   "ok": true
+  },
+  {
+   "name": "#1377 R3: a run's `complete` must agree with its record: anything outstanding, truncated, cut short or missing can't be complete; a run with nothing outstanding can't be filed incomplete; closing needs a note",
+   "ok": true
+  },
+  {
+   "name": "#1377 R3: removal runs are append-only: the API role can't update or delete them (no grant), and even the owner is refused by the trigger",
+   "ok": true
+  },
+  {
+   "name": "the copy-lookup indexes exist on the admission-hash columns",
+   "ok": true
+  },
+  {
+   "name": "D-066 runtime read: the API role reads the table; it cannot DELETE; anon and authenticated have nothing",
+   "ok": true
+  },
+  {
+   "name": "rollback refuses while a notice exists",
+   "ok": true
+  },
+  {
+   "name": "rollback refuses while a removal run exists",
+   "ok": true
+  },
+  {
+   "name": "rollback drops the empty tables, their functions and the two indexes (the indexed tables stay)",
+   "ok": true
+  }
+ ]
+}

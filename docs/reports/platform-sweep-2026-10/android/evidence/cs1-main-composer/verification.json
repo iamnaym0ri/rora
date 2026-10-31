@@ -1,0 +1,68 @@
+{
+  "status": "Main composer and shared typed-file-refusal recovery fixed-unverified on source/fixtures; CS-1 overall partial",
+  "base": "53a074b122ff378bf5b7cd6ab0c5b6b0e87e0c1f",
+  "inputHashes": {
+    "docs/reports/platform-sweep-2026-10/android/r3-cs1-showcase.md": "bb99dd8aab2f409b991dd07677edae32e0d75d8a00868359676168d87ee35f9e",
+    "docs/reports/platform-sweep-2026-10/android/evidence/cs1-showcase/verification.json": "0f0d8c0d233fe98104102294bed27ea5573e5dbfe756c3719346dd8641a253f7",
+    "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json": "b4c604d89ac59781dc4b11716806678785c46506b1602ed6d6738ca26e22d3cc"
+  },
+  "fixture": {
+    "version": "cs1-scan-2026-10-30.1",
+    "source": "60111dd39aab49edb06d8af276060040253514cf",
+    "path": "docs/reports/platform-sweep-2026-10/server/contracts/cs1-scan-contract.json",
+    "sha256": "a66c844cd3170d130e5c5c317b32d4cd1d6fe87c7dd31f2a252d6ae454b8a8fa",
+    "use": "fixture only; no incorporation"
+  },
+  "before": {
+    "pass": 2,
+    "fail": 2
+  },
+  "nodeTests": {
+    "pass": 112,
+    "fail": 0
+  },
+  "browser": {
+    "checks": 61,
+    "external": 0,
+    "realApi": 0,
+    "errors": []
+  },
+  "lint": {
+    "files": 6,
+    "errors": 0,
+    "warnings": 0
+  },
+  "inheritedTestCorrection": "heldTextV5 expected .6 despite incorporated contract .7; same test/contract/helper as base reproduced before the one-line pin correction; namespace and ACK assertions unchanged",
+  "browserLimit": "Page runtime errors zero; inherited React key-spread console warning remains. First run blocked a local CSRF fetch; fixture added synthetic CSRF meta then full pass. Isolated component styles are not physical parity.",
+  "screenshots": {
+    "cs1-main-composer-refusal.png": "07a2d94365bc01a6b77f84cc70ad6c00c59a5e04205a20719eb84fc0fb5a1fc6"
+  },
+  "legal": {
+    "total": 349,
+    "matching": 347,
+    "pending": [
+      "rora-frontend/src/blocks/features/settingsBlock.jsx",
+      "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx"
+    ],
+    "activationAllowed": false,
+    "cumulativeRequestFiles": 8,
+    "newBindingChangesThisTurn": 0,
+    "refresh": "server folds latest request at CS server-source, directive243; no intermediate refresh"
+  },
+  "changedFiles": {
+    "rora-frontend/src/main/composer/MainComposerOverlay.jsx": "8357d506a1db0672bf3a8b18e94b047861fe8a9c067c8928c175cc9d49af5bcd",
+    "rora-frontend/src/main/composer/hooks/useComposerState.js": "df6c2a98f660b5e116fef3682bf1dd32e36daeab278a47931d33c899624f95b4",
+    "rora-frontend/src/main/composer/hooks/useContentCreate.js": "7fe1a6b007fdd9dc1ba67fbf21a4bbeab7be50ef0894bf49d41281a5b1639581",
+    "rora-frontend/src/platform/RecoveryActions.jsx": "b0c9b8bc8eaa51fe18be3859b56f13e43e70d10824d41030716c4a02a3d5f5a7",
+    "rora-frontend/src/platform/cs1ReliableRefusal.test.mjs": "06550e823ffdcf5756fd162f88810a2cead2fa0577b252e791ed1b36dd845294",
+    "rora-frontend/src/platform/heldTextV5.test.mjs": "a42ef6783e428b715e7255b293013c2cc46cdd6c7df3a2ae2279bcc4f7854c5d",
+    "rora-frontend/src/platform/reliableActions.js": "b164af2378401533ab11382f55b6322dcfbd0980c998b1647cf63a6f80b60aa1"
+  },
+  "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "deployGuards": "three git.deploymentEnabled=false",
+  "build": "not run; final candidate waits for CS server-source and server binding refresh",
+  "serverIncorporation": "none; backend/shared/admin still1bc24f8a",
+  "mainUiTouched": "CS-1 Main composer safe refusal/removal; shared recovery omits refused-file reselection instruction",
+  "phone": "untouched; no physical evidence",
+  "socialLedgerDelta": 0
+}

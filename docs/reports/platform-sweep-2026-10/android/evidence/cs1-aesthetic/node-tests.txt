@@ -1,0 +1,45 @@
+✔ a held edit is in review, never reported as saved or published (1.9174ms)
+✔ a held new post is in review in its own words, not called an edit (0.5871ms)
+✔ a 200 without review is visible; only the contract's status is held (2.1334ms)
+✔ a refusal by the rules keeps the draft and says what to do (0.6653ms)
+✔ a 422 for another reason is an ordinary failure, not a refusal by the rules (0.7087ms)
+✔ a re-save sends back exactly the stored caption (0.4283ms)
+✔ Reader words a refusal in its own copy table, never as a raw server line (1.2671ms)
+✔ phone composer: a held post or edit stays in place with its notice, and leaves only on Done or close (0.709ms)
+✔ phone composer: a refused post or edit keeps the draft; no Retry or Save until it changes (0.5462ms)
+✔ desktop composer: a held post or edit stays open with its notice; a refusal does not close (0.78ms)
+✔ Atlas composer: tells its block the outcome of a post or edit; a refusal keeps the fields and waits for a change (0.3586ms)
+✔ Discovery Loop composer: tells its block the outcome of a post or edit; a refusal keeps the fields and waits for a change (0.2308ms)
+✔ Atlas and Discovery Loop: a held post or edit is never announced as saved or posted (0.8215ms)
+✔ Atlas and Discovery Loop: a pin or feature re-save sends the stored caption, and says when it is held (0.4836ms)
+✔ Reader: a held work or edit says it is in review; only visible ones say Changes saved or Work published (1.406ms)
+✔ Showcase: the runtime hands the composer the answer's review, not just the work (1.0381ms)
+✔ Showcase: a held work or edit is announced as in review, never as saved (0.855ms)
+✔ Showcase: a refusal keeps the draft and the staged image, says what to do, and waits for a change (1.5415ms)
+✔ the in-app rule holds: these surfaces raise no toasts of their own (0.6687ms)
+✔ fixture is the fetched cs1 .1 contract, never a deployed contract (1.5483ms)
+✔ file_too_large_to_check: sender row and recovered row retain text and never offer resend (2.0816ms)
+✔ file_too_large_to_check: real Channel transport/controller refuses once, no Retry or Send (30.1439ms)
+✔ file_too_large_to_check: resources and Command Panel show only safe refusal copy (0.6557ms)
+✔ file_too_large_to_check: resource recovery stops rejected bytes without declaring the older write absent (1.67ms)
+✔ unsupported_media_type: sender row and recovered row retain text and never offer resend (0.2751ms)
+✔ unsupported_media_type: real Channel transport/controller refuses once, no Retry or Send (1.5318ms)
+✔ unsupported_media_type: resources and Command Panel show only safe refusal copy (0.1995ms)
+✔ unsupported_media_type: resource recovery stops rejected bytes without declaring the older write absent (0.3103ms)
+✔ invalid_media_bytes: sender row and recovered row retain text and never offer resend (0.5175ms)
+✔ invalid_media_bytes: real Channel transport/controller refuses once, no Retry or Send (0.6163ms)
+✔ invalid_media_bytes: resources and Command Panel show only safe refusal copy (0.1179ms)
+✔ invalid_media_bytes: resource recovery stops rejected bytes without declaring the older write absent (0.5699ms)
+✔ 503 scanning uncertainty remains distinct, bounded, retryable; success is unchanged (0.5025ms)
+✔ invalid_media_bytes: definite refusal, no same-file retry now or after recovery (3.0436ms)
+✔ unsupported_media_type: definite refusal, no same-file retry now or after recovery (0.5159ms)
+✔ file_too_large: definite refusal, no same-file retry now or after recovery (0.5661ms)
+✔ unknown/transient failures and whole-body size retain their separate policies (0.785ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 264.0197

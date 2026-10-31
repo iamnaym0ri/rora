@@ -1,0 +1,135 @@
+{
+  "base": "6207a371a07bf741a6a1ef45bdbcbcd637cfd9bb",
+  "inputHashes": {
+    "round2-held-comments.md": "188175889f2adfb00c2d4c39ffa456948da2f7af04cb2455216b0c9f4716ba24",
+    "context.md": "13a40d10aa76b749e9fdcb3789af82d82c2f1975f6bdfddc7243fc6adf7b0606",
+    "evidence/round2-held-comments/verification.json": "1d06dde74e9e3992144030cda203cef90a8d33048fe4c21aa35eeab48f9806e2",
+    "evidence/round2-held-comments/held-comments.png": "bef64b30fa83120e70c5056b095f33f72e7bfab6ca7dbd93a8e7924ba099b2ab"
+  },
+  "contract": {
+    "source": "35a36bb9b3fb7e21618c02456b04a4e56d2aa4c5",
+    "version": "held-text-2026-10-29.1",
+    "sha256": "eee51de153406c45babb49f326c671c157f73dc58dc5c2d2c170d770fe34fc93"
+  },
+  "id": "PS-SAFE-API-011",
+  "status": "open; Main DM held client facet source-implemented; other clients, server, reviews and installed proof remain",
+  "sourceHashes": {
+    "rora-frontend/src/main/messages/MessagesSection.jsx": "a75de815d86c34e69e268c7dfbcebb306cad26be2992b9e3bdb4bc0524f897a6",
+    "rora-frontend/src/main/messages/components/HeldMessages.jsx": "936c96171a5300c1013e11999ac10116bdebfe1f3848bc35d4dfaa8a0e3202f0",
+    "rora-frontend/src/main/messages/lib/heldMainMessage.js": "52532204ef988b78574d42bb90e07b18ac6ff90bc036bfadd87eaa219d4f2e92",
+    "rora-frontend/src/main/messages/lib/heldMainMessage.test.mjs": "0ebc810aaad7c89af8bd4a334a237777c04a887b436716f3a5c0dfa4cfbed375",
+    "rora-frontend/src/platform/useHeldText.js": "c5b03656c4a7c48d188947f5e1b95f3cb7d28bc2197e18c004e6a80cef1418fb",
+    "rora-frontend/src/platform/reliableActions.js": "f595f88ecbf98e0b222b229dfaeff43dac4ff7e5de1c0946f6804648dcc37887",
+    "rora-frontend/src/platform/useReliableAction.js": "b8d0a782d375e3cdcf7856ac711e89fdf7c4de18a7bf5f390152c6f8408496d1",
+    "rora-frontend/src/main/contracts/failedSendsPersist.test.mjs": "51a56fbdf497ff83c2934c80eceaab0117879a459ceacd7c8f068dc3b6f636f0",
+    "rora-frontend/tests/fixtures/platform-sweep-held-messages.html": "bd5fdf49af82e862f11b5afe450db489c08ad79192dba5cf15e848c0101b897c",
+    "rora-frontend/tests/fixtures/platform-sweep-held-messages.jsx": "c37cbee1d7980ab00647020e2fb370ccc9770b590694ca63afc1bcba883b2bee",
+    "rora-frontend/tests/fixtures/platform-sweep-held-messages.vite.mjs": "4bc655a24e493ad2b3df76115594c72ae3abe41a2624815f57bc57d8389f9cd0",
+    "rora-frontend/tests/fixtures/platform-sweep-held-messages.browser.mjs": "b0307c2ccb304f3d938efe31af10572a554bd298d0252cfb8543da942cf789db"
+  },
+  "focused": {
+    "tests": 65,
+    "passed": 65,
+    "failed": 0,
+    "failures": []
+  },
+  "broad": {
+    "tests": 100,
+    "passed": 94,
+    "failed": 6,
+    "failures": [
+      "Verse design images: pending states and an honest upload notice",
+      "a Not sent message is never posted by itself: there is no slot to free, and the recovery leaves it alone",
+      "a stop reads the journal before releasing it, and keeps a Not sent message past the screen",
+      "a submission being saved is this screen's own: marked before its journal row, unmarked once queued or refused",
+      "a tap retries and forgets the kept copy; a row without its files has no tap",
+      "typed server answers map to honest decisions"
+    ]
+  },
+  "baseline": {
+    "tests": 96,
+    "passed": 90,
+    "failed": 6,
+    "failures": [
+      "Verse design images: pending states and an honest upload notice",
+      "a Not sent message is never posted by itself: there is no slot to free, and the recovery leaves it alone",
+      "a stop reads the journal before releasing it, and keeps a Not sent message past the screen",
+      "a submission being saved is this screen's own: marked before its journal row, unmarked once queued or refused",
+      "a tap retries and forgets the kept copy; a row without its files has no tap",
+      "typed server answers map to honest decisions"
+    ]
+  },
+  "browser": {
+    "checks": 64,
+    "external": 0,
+    "realApi": 0,
+    "scope": "Main DM send/edit/reload/receipt/removal"
+  },
+  "commentsRegression": {
+    "checks": 116,
+    "external": 0,
+    "realApi": 0,
+    "surfaces": [
+      "main",
+      "profile",
+      "card",
+      "reader",
+      "showcase_wall"
+    ]
+  },
+  "lint": {
+    "files": 11,
+    "errors": 0,
+    "warnings": 0
+  },
+  "screenshot": {
+    "path": "held-messages.png",
+    "sha256": "f4f0430039a8ede5eb2eca91d597d3e708d3ca567e8b97c670cbabd4f96e00a0"
+  },
+  "guards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "activationAllowed": false,
+  "guardFailure": {
+    "code": "legal_artifact_mismatch",
+    "issues": [
+      "source_mismatch:rora-frontend/src/Auth.jsx",
+      "source_mismatch:rora-frontend/src/axios.jsx",
+      "source_mismatch:rora-frontend/src/main.jsx",
+      "source_mismatch:rora-frontend/src/main/utils/oauthErrorCopy.js",
+      "source_mismatch:rora-frontend/src/pages/Login.jsx",
+      "source_mismatch:rora-frontend/src/pages/Register.jsx",
+      "source_mismatch:rora-frontend/src/pages/RegisterComplete.jsx",
+      "source_mismatch:rora-frontend/src/pages/auth/BirthdayCompletion.jsx",
+      "source_mismatch:rora-frontend/src/pages/auth/signup-layout.css"
+    ]
+  },
+  "bindingRequest": "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json (cumulative; send only with candidate)",
+  "protectedTerritory": "unchanged from base; no merge, migration or production operation",
+  "originalUntracked": [
+    "docs/reports/self-verse-variant-layer/",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-actions.jsonl",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-identity-single-ring.png",
+    "docs/reports/verse-batch6/stage2/android/cp09-targets-evidence/ordinary-before.png",
+    "output/",
+    "rora-frontend/.playwright-cli/",
+    "rora-frontend/tests/fixtures/.b6-device-generator.mjs",
+    "rora-frontend/tests/fixtures/verse-b6-de-data.json",
+    "rora-frontend/tests/fixtures/verse-b6-device-data.json",
+    "rora-frontend/tests/visual/.b6-de-channel-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-showcase-generator.mjs"
+  ],
+  "socialLedgerUnchanged": true,
+  "findingsUnchanged": true,
+  "phone": "untouched; no fresh preservation claim",
+  "limits": [
+    "fixtures only; Chromium, not physical phones",
+    "Main/native unkeyed edit lost-response correlation needs server semantics",
+    "Verse DM/chat/bio and other comment controllers remain",
+    "guarded ordinary build/install and independent review remain",
+    "six inherited broad-test failures reproduced on exact base"
+  ]
+}

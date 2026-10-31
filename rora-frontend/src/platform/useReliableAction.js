@@ -112,7 +112,7 @@ export function submissionHandle(account, scope, kind, endpoint, { method = 'pos
     peek: () => engine().peek(account, scope),
     cancel: () => engine().cancel(account, scope),
     clear: () => engine().clear(account, scope),
-    remove: () => engine().cancelOperation(account, scope),
+    remove: options => engine().cancelOperation(account, scope, options),
   };
 }
 export function useReliableSubmissions(conversationScope, kind, endpoint, accountId) {

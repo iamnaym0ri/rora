@@ -165,6 +165,37 @@ def _run_specialist(adapter, policy, data, sha, mime, attempt) -> Dict[str, Any]
 _CHILD_RANK = {"not_screened": 0, "unknown": 1, "no_match": 1, "suspicion": 2, "match": 3}
 
 
+#: Classes whose own bytes no screen reads; their scanned part images can decide them (PLATFORM-SWEEP 15).
+PART_COVERED_CLASSES = frozenset({"pdf", "audio"})
+
+
+def covered_by_parts(obj: Mapping[str, Any], objects: List[Any]) -> bool:
+    """True when a PDF or audio object's scanned part images are ALL in this admission.
+
+    The database's builder marks such a parent `coveredByParts: n` and appends its n parts as image
+    objects with `partOf` = the parent's sha256 (PLATFORM-SWEEP 15). Anything less (no mark, a wrong
+    count, a part missing or not an image) is not covered: the parent stays an unsupported class and
+    the subject is held for a person, as before.
+    """
+    count = obj.get("coveredByParts")
+    if obj.get("class") not in PART_COVERED_CLASSES or isinstance(count, bool) or not isinstance(count, int) or count < 1:
+        return False
+    parent = str(obj.get("sha256") or "").lower()
+    if not parent:
+        return False
+    parts = {str(o.get("sha256") or "").lower() + ":" + str(o.get("partOrdinal"))
+             for o in objects if isinstance(o, Mapping) and str(o.get("partOf") or "").lower() == parent
+             and o.get("class") == "image" and o.get("sha256") and o.get("partKey") and not o.get("partUnavailable")}
+    return len(parts) >= count
+
+
+def covered_object(obj: Mapping[str, Any]) -> Dict[str, Any]:
+    """The assessment entry of a part-covered parent: no capability of its own; its parts carry them."""
+    return {"objectId": obj.get("objectId"), "sha256": obj.get("sha256"), "mime": obj.get("mime"),
+            "bytes": obj.get("bytes"), "class": obj.get("class"), "required": [], "capabilities": {},
+            "covered": int(obj.get("coveredByParts"))}
+
+
 def decide_subject(objects: List[Mapping[str, Any]], *, attempt: int = 1,
                    max_attempts: int = MAX_ATTEMPTS) -> Dict[str, Any]:
     refuse, hold = set(), set()
@@ -181,6 +212,8 @@ def decide_subject(objects: List[Mapping[str, Any]], *, attempt: int = 1,
         hold.add(mp.SCREENING_UNAVAILABLE)
         complete = False
     for obj in objects:
+        if obj.get("covered"):
+            continue  # a part-covered PDF/audio parent: its parts are assessed as objects of their own
         if obj.get("class") in mp.UNSUPPORTED_CLASSES:
             hold.add(mp.UNSUPPORTED_MEDIA_CLASS)
             complete = False
@@ -240,6 +273,11 @@ def decide_subject(objects: List[Mapping[str, Any]], *, attempt: int = 1,
             else:
                 hold.add(mp.REQUIRED_CAPABILITY_UNAVAILABLE)
 
+    # PLATFORM-SWEEP 20 (CS-6 G2): every hold reason came from retries that ran out (a provider or
+    # configuration failure on the last attempt), and nothing else was found or is still pending. The
+    # database ends such a MESSAGE as admission 'failed' (never delivered; the sender sees "Couldn't be
+    # sent"); anything else it still holds for a person. An older database ignores the flag.
+    only_exhausted = bool(exhausted_failure) and not hold and not refuse and not pending_delays and not failure_retry
     hold |= exhausted_failure
     suitability_refuse = refuse - mp.CHILD_SAFETY_RESTRICTED_CODES
     suitability_hold = hold - mp.CHILD_SAFETY_RESTRICTED_CODES
@@ -265,6 +303,9 @@ def decide_subject(objects: List[Mapping[str, Any]], *, attempt: int = 1,
         child["status"] = "not_screened"
     decision = {"action": action, "complete": complete and not pending_delays,
                 "reasonCodes": sorted(reasons), "suitability": verdict, "childSafety": child}
+    if action == "hold_review" and only_exhausted and child["status"] not in ("match", "suspicion") \
+            and not child.get("restrictedReview"):
+        decision["exhausted"] = True
     if action == "retry":
         decision["retryKind"] = "pending" if pending_delays and not failure_retry else "failure"
         # Whole seconds, at least 5: the database's retry writer casts it to integer.

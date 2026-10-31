@@ -1,0 +1,192 @@
+{
+ "startedAt": "2026-10-29T21:12:07.418Z",
+ "readOnly": "on",
+ "result": {
+  "passed": 36,
+  "failed": 0,
+  "checks": [
+   {
+    "name": "01/04 child_safety_known_content_evidence: exists, RLS on, no privilege for anon/authenticated/service_role",
+    "ok": true
+   },
+   {
+    "name": "01/04 child_safety_evidence_access_log: exists, RLS on, no privilege for anon/authenticated/service_role",
+    "ok": true
+   },
+   {
+    "name": "01/04 child_safety_known_content_alerts: exists, RLS on, no privilege for anon/authenticated/service_role",
+    "ok": true
+   },
+   {
+    "name": "01/04 child_safety_known_content_pending: exists, RLS on, no privilege for anon/authenticated/service_role",
+    "ok": true
+   },
+   {
+    "name": "01/04 record_known_content_match_v1(uuid,bigint,jsonb,jsonb): EXECUTE service_role only",
+    "ok": true
+   },
+   {
+    "name": "01/04 mark_known_content_bytes_preserved_v1(uuid,text): EXECUTE service_role only",
+    "ok": true
+   },
+   {
+    "name": "01/04 known_content_match_status_v1(uuid): EXECUTE service_role only",
+    "ok": true
+   },
+   {
+    "name": "01/04 claim_known_content_alerts_v1(integer): EXECUTE service_role only",
+    "ok": true
+   },
+   {
+    "name": "01/04 finish_known_content_alert_v1(bigint,boolean,text): EXECUTE service_role only",
+    "ok": true
+   },
+   {
+    "name": "01/04 known_content_alert_states_v1(text[]): EXECUTE service_role only",
+    "ok": true
+   },
+   {
+    "name": "01/04 account_child_safety_hold_v1(bigint): EXECUTE service_role only",
+    "ok": true
+   },
+   {
+    "name": "01/04 clear_known_content_pending_v1(uuid,text): EXECUTE service_role only",
+    "ok": true
+   },
+   {
+    "name": "01/04 known_content_evidence_store_ready_v1(): EXECUTE service_role only",
+    "ok": true
+   },
+   {
+    "name": "01/04 list_known_content_pending_v1(integer): EXECUTE service_role only",
+    "ok": true
+   },
+   {
+    "name": "01/04 read_known_content_pending_seal_v1(uuid): EXECUTE service_role only",
+    "ok": true
+   },
+   {
+    "name": "01/04 export_known_content_evidence_v1(uuid,uuid,uuid,text): no API role",
+    "ok": true
+   },
+   {
+    "name": "01/04 child_safety_hold_guard_v1(): no API role",
+    "ok": true
+   },
+   {
+    "name": "01/04 known_content_pending_guard_v1(): no API role",
+    "ok": true
+   },
+   {
+    "name": "01/04 known_content_pending_immutable_v1(): no API role",
+    "ok": true
+   },
+   {
+    "name": "01 known_content_seal_envelope_valid_v1(jsonb): not anon/authenticated",
+    "ok": true
+   },
+   {
+    "name": "01 known_content_seal_digest_v1(jsonb): not anon/authenticated",
+    "ok": true
+   },
+   {
+    "name": "01 child_safety_cases_subject_type_check includes upload_admission",
+    "ok": true
+   },
+   {
+    "name": "01 evidence seal CHECK calls known_content_seal_envelope_valid_v1",
+    "ok": true
+   },
+   {
+    "name": "01/04 triggers: rora_child_safety_hold_guard BEFORE DELETE on rora; pending immutable BEFORE UPDATE; pending guard BEFORE DELETE",
+    "ok": true,
+    "detail": {
+     "hold_guard": 1,
+     "immutable": 1,
+     "guard": 1
+    }
+   },
+   {
+    "name": "01 bucket child-safety-evidence private, 67108864, application/octet-stream",
+    "ok": true
+   },
+   {
+    "name": "02 moderation_events: no UPDATE/DELETE/TRUNCATE for anon/authenticated/service_role; service_role INSERT kept",
+    "ok": true
+   },
+   {
+    "name": "02 privilege_audit_log: no UPDATE/DELETE/TRUNCATE for anon/authenticated/service_role; service_role INSERT kept",
+    "ok": true
+   },
+   {
+    "name": "02 verse_moderation_actions: no UPDATE/DELETE/TRUNCATE for anon/authenticated/service_role; service_role INSERT kept",
+    "ok": true
+   },
+   {
+    "name": "03 platform_heartbeats.components jsonb + platform_heartbeats_components_object",
+    "ok": true
+   },
+   {
+    "name": "essential.known_content_recovery row present, started and succeeded",
+    "ok": true,
+    "detail": {
+     "columns": [
+      "name",
+      "token",
+      "lease_until",
+      "last_started_at",
+      "last_succeeded_at",
+      "next_due_at",
+      "first_failed_at",
+      "error_code",
+      "runs",
+      "summary"
+     ],
+     "started": true,
+     "succeeded": true,
+     "n": 1
+    }
+   },
+   {
+    "name": "aggregate counts read (expected 0 before any upload)",
+    "ok": true,
+    "detail": {
+     "evidence": 0,
+     "pending": 0,
+     "alerts": 0,
+     "access_log": 0
+    }
+   },
+   {
+    "name": "D-066 service_role: current_user, hold(0) NULL, match_status recorded false, evidence_store_ready true, pending list readable",
+    "ok": true,
+    "detail": {
+     "u": "service_role",
+     "ready": true,
+     "pending": 0
+    }
+   },
+   {
+    "name": "D-066 service_role cannot read child_safety_known_content_evidence directly (42501)",
+    "ok": true,
+    "detail": "42501"
+   },
+   {
+    "name": "D-066 service_role cannot read child_safety_evidence_access_log directly (42501)",
+    "ok": true,
+    "detail": "42501"
+   },
+   {
+    "name": "D-066 service_role cannot read child_safety_known_content_alerts directly (42501)",
+    "ok": true,
+    "detail": "42501"
+   },
+   {
+    "name": "D-066 service_role cannot read child_safety_known_content_pending directly (42501)",
+    "ok": true,
+    "detail": "42501"
+   }
+  ],
+  "adminReadForContext": "ok"
+ }
+}

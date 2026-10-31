@@ -1,0 +1,436 @@
+[
+  {
+    "commit": "304c88cced96229a79e5fdf99519d6cb99c6fd91",
+    "path": "rora-frontend/src/main/messages/MessagesSection.jsx",
+    "sha256": "9cfa31bf2461bee511c3503aa1f15bb519480fff8d7c29f074e41693ade75160",
+    "anchors": [
+      {
+        "line": 2729,
+        "text": "const onPickComposerFiles = useCallback((event) => {"
+      },
+      {
+        "line": 3218,
+        "text": "const sendMainMessage = useCallback(async () => {"
+      },
+      {
+        "line": 3263,
+        "text": "setMessages((prev) => [...prev, row]);"
+      },
+      {
+        "line": 3285,
+        "text": "await actions.prepare(payload);"
+      },
+      {
+        "line": 5009,
+        "text": "const heldOwn = mine && !message.pending && [\"checking\", \"awaiting_review\", \"refused\"].includes(admissionOf(message)?.state);"
+      }
+    ]
+  },
+  {
+    "commit": "304c88cced96229a79e5fdf99519d6cb99c6fd91",
+    "path": "rora-frontend/src/main/messages/lib/mainAttachmentActions.js",
+    "sha256": "8863d98e58fead9331ff577efca52ec0c411741e9c8b7d6fc1ff6d7c7257f9c7",
+    "anchors": [
+      {
+        "line": 94,
+        "text": "const status = await http.post(`${route}/status`, { source: ref.source }, { signal: config.signal, timeout: MAIN_STAGE_LIMITS.readTimeoutMs, headers: { 'Cache-Control': 'no-store' } });"
+      },
+      {
+        "line": 114,
+        "text": "return await http.post(MAIN_STAGED_ENDPOINT, fields, { ...config, timeout: MAIN_STAGE_LIMITS.readTimeoutMs });"
+      },
+      {
+        "line": 135,
+        "text": "async prepareAttachments(account, scope, { files, ...fields }) {"
+      },
+      {
+        "line": 152,
+        "text": "const snapshot = { format: FORMAT, fields: payload,"
+      }
+    ]
+  },
+  {
+    "commit": "304c88cced96229a79e5fdf99519d6cb99c6fd91",
+    "path": "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js",
+    "sha256": "a9741e9b3b56115d7182f6a6e091035977ded76e34a1c11e642b73deb2f9fa40",
+    "anchors": [
+      {
+        "line": 13,
+        "text": "function fieldsOf(snapshot) {"
+      },
+      {
+        "line": 14,
+        "text": "if (snapshot?.format !== FORMAT) throw fail('operation_format', 'Unsupported saved native submission.');"
+      },
+      {
+        "line": 15,
+        "text": "const { verseKey, verseId, ...main } = snapshot.fields || {};"
+      },
+      {
+        "line": 21,
+        "text": "return snapshot.fields;"
+      },
+      {
+        "line": 33,
+        "text": "const fields = fieldsOf(row.snapshot);"
+      },
+      {
+        "line": 53,
+        "text": "const fields = fieldsOf(body.snapshot), id = config.headers?.['Idempotency-Key'];"
+      },
+      {
+        "line": 59,
+        "text": "const route = `/rora/main/messages/look-into/${encodeURIComponent(fields.verseKey)}/threads/${fields.threadId}/uploads/${id}/${ref.slot}`;"
+      },
+      {
+        "line": 64,
+        "text": "try { return { data: (await readOperation({ id, snapshot: body.snapshot }, config)).data.result }; }"
+      },
+      {
+        "line": 92,
+        "text": "buildBody: (snapshot, files) => ({ snapshot, files }),"
+      },
+      {
+        "line": 97,
+        "text": "if (options.snapshot || row?.endpoint !== NATIVE_STAGED_ENDPOINT || row?.kind !== 'native_message') throw fail('operation_format', 'No compatible saved native submission was found.');"
+      },
+      {
+        "line": 98,
+        "text": "fieldsOf(row.snapshot);"
+      },
+      {
+        "line": 117,
+        "text": "async prepareAttachments(account, scope, { files, ...fields }) {"
+      },
+      {
+        "line": 131,
+        "text": "const snapshot = { format: FORMAT, fields: { ...fields, stagedAttachments: refs }, files: refs.map(({ source }) => ({ field: 'attachments', name: source.name, type: source.type, size: source.size, digest: source.sha256 })) };"
+      },
+      {
+        "line": 132,
+        "text": "fieldsOf(snapshot);"
+      },
+      {
+        "line": 133,
+        "text": "const row = actions.prepare(account, scope, { snapshot, kind: 'native_message', endpoint: NATIVE_STAGED_ENDPOINT });"
+      }
+    ]
+  },
+  {
+    "commit": "304c88cced96229a79e5fdf99519d6cb99c6fd91",
+    "path": "rora-frontend/src/main/messages/lib/admissionState.js",
+    "sha256": "eea5a2c40eaa6f26250d4afd8422bcbdfc42ba57152345267a582b2918e0a076",
+    "anchors": [
+      {
+        "line": 10,
+        "text": "export function admissionOf(message) {"
+      },
+      {
+        "line": 29,
+        "text": "export function admissionLabel(message, now = Date.now()) {"
+      },
+      {
+        "line": 44,
+        "text": "export function admissionLabelRefreshMs(message, now = Date.now()) {"
+      }
+    ]
+  },
+  {
+    "commit": "304c88cced96229a79e5fdf99519d6cb99c6fd91",
+    "path": "rora-frontend/src/blocks/features/channel-hub/runtime/send/reliableSendController.js",
+    "sha256": "5d965fd76dd6e1ce438624664b90dd1aec33c71de5e4c73ef53f22f11e25b5db",
+    "anchors": [
+      {
+        "line": 718,
+        "text": "async selectAttachments(attachments) {"
+      },
+      {
+        "line": 773,
+        "text": "for (const record of records) receipts.push(await dispatchAttachment(record, scopeKey));"
+      }
+    ]
+  },
+  {
+    "commit": "304c88cced96229a79e5fdf99519d6cb99c6fd91",
+    "path": "rora-frontend/src/main/composer/hooks/useContentCreate.js",
+    "sha256": "7fe1a6b007fdd9dc1ba67fbf21a4bbeab7be50ef0894bf49d41281a5b1639581",
+    "anchors": [
+      {
+        "line": 16,
+        "text": "const createContent = useCallback(async ({"
+      },
+      {
+        "line": 39,
+        "text": "const formData = new FormData();"
+      }
+    ]
+  },
+  {
+    "commit": "304c88cced96229a79e5fdf99519d6cb99c6fd91",
+    "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhoneComposer.jsx",
+    "sha256": "d941c245ab6798cbd35230cb1efb404bf18858ec55239dd6633e443f14d9f831",
+    "anchors": [
+      {
+        "line": 606,
+        "text": "const fd = new FormData();"
+      }
+    ]
+  },
+  {
+    "commit": "5f24dfaeec7ddb6671b3d4ecddfcd0388dceb412",
+    "path": "backend-logic/roraArch/services/mainMessageAttachments.js",
+    "sha256": "66305fd5bda538d1bdccc54fa49f1e20d61e1afa97a5d3744af40f3a3357ff48",
+    "anchors": [
+      {
+        "line": 108,
+        "text": "export async function stageMainMessageAttachment(req, res) {"
+      },
+      {
+        "line": 117,
+        "text": "await stageMessageAttachmentUpload({ file, surface: 'chat', bucket: BUCKET, ownerId: target.userId,"
+      },
+      {
+        "line": 129,
+        "text": "export async function getMainMessageAttachmentStatus(req, res) {"
+      },
+      {
+        "line": 143,
+        "text": "export async function resolveMainMessageAttachments({ userId, threadId, operation, attachments }, db = supabaseAdmin) {"
+      }
+    ]
+  },
+  {
+    "commit": "5f24dfaeec7ddb6671b3d4ecddfcd0388dceb412",
+    "path": "backend-logic/shared/stagedMediaUpload.js",
+    "sha256": "3b72680078ba4a34746f1326725b6eb62e820c83b541d95b0202341816061376",
+    "anchors": [
+      {
+        "line": 56,
+        "text": "export async function stageMessageAttachmentUpload({ surface, ...args }, client = supabaseAdmin) {"
+      },
+      {
+        "line": 89,
+        "text": "const known = await admitKnownContent({"
+      },
+      {
+        "line": 167,
+        "text": "const stored = await storeScanParts({ client, ownerId, bucket, parentKey: stage.object_key, parentSha256: digest, parentClass: mediaClass, parts: known.scanParts });"
+      }
+    ]
+  },
+  {
+    "commit": "5f24dfaeec7ddb6671b3d4ecddfcd0388dceb412",
+    "path": "backend-logic/verseArch/channelHub/attachments/attachmentService.js",
+    "sha256": "5bc7f1eb34460951ff173920690e21c5e543d09115093b0d5b88c46dfe367fd0",
+    "anchors": [
+      {
+        "line": 104,
+        "text": "async stage({ actorUserId, pathVerseId, request, file } = {}) {"
+      },
+      {
+        "line": 155,
+        "text": "known = await admitKnownContent({"
+      },
+      {
+        "line": 245,
+        "text": "stage = await model.markVerified({"
+      }
+    ]
+  },
+  {
+    "commit": "5f24dfaeec7ddb6671b3d4ecddfcd0388dceb412",
+    "path": "backend-logic/mediaArch/knownContent/admissionStage.js",
+    "sha256": "19c1396483c3eeb523abeb2d02bd5cf95f05a3cdbce3dde59d4fec320ba63fd2",
+    "anchors": [
+      {
+        "line": 5,
+        "text": "// asynchronous nudity check (pipeline L2 / D2-L1, Vision via"
+      },
+      {
+        "line": 115,
+        "text": "// failing at match time). Checked together, cached for a minute."
+      }
+    ]
+  },
+  {
+    "commit": "5f24dfaeec7ddb6671b3d4ecddfcd0388dceb412",
+    "path": "backend-logic/moderationArch/moderationHooks.js",
+    "sha256": "4f64631824ce0379182163ff0b25bb014c8b5816e2eebc542cb7e095b21c9d2f",
+    "anchors": [
+      {
+        "line": 48,
+        "text": "async function runWriteModeration(subject, options = {}) {"
+      },
+      {
+        "line": 55,
+        "text": "queueForMediaReview(subject).catch(() => {});"
+      },
+      {
+        "line": 215,
+        "text": "export async function moderateMainDm(row) {"
+      }
+    ]
+  },
+  {
+    "commit": "5f24dfaeec7ddb6671b3d4ecddfcd0388dceb412",
+    "path": "backend-logic/moderationArch/moderation/asyncMediaReview.js",
+    "sha256": "d4077be0d4092181e3d2bef542881477af27442f5ccc02eac826a6a6bc3cb332",
+    "anchors": [
+      {
+        "line": 36,
+        "text": "export async function queueForMediaReview(subject, { throwOnError = false } = {}) {"
+      },
+      {
+        "line": 60,
+        "text": "subject_id: String(subject.subject_id),"
+      },
+      {
+        "line": 79,
+        "text": ".upsert(rows, { onConflict: \"subject_type,subject_id,media_url\", ignoreDuplicates: true });"
+      }
+    ]
+  },
+  {
+    "commit": "5f24dfaeec7ddb6671b3d4ecddfcd0388dceb412",
+    "path": "docs/reports/platform-sweep-2026-10/server/phase3-round3.md",
+    "sha256": "5247cd5b1aa8dc918ff2d25c5fb117fd6741e0756e2e34444afcaecba82dd9a3",
+    "anchors": [
+      {
+        "line": 108,
+        "text": "- **The verdict cache (CS-6 item 3):** after the parts exist, keyed by the server's sha256."
+      },
+      {
+        "line": 268,
+        "text": "3. **Then:** the Discord connector avatar import through admission (coordinator decision: option b), and the verdict cache (CS-6 item 3)."
+      },
+      {
+        "line": 311,
+        "text": "- **CS-6 (latency):** storing parts adds a few small private writes to a PDF, audio or video upload with pictures. Measure it in the CS-6 latency pass."
+      },
+      {
+        "line": 317,
+        "text": "3. **The verdict cache** (CS-6 item 3). **Then:** CS-2, CS-3, CS-5, CS-6, 911 and 025."
+      },
+      {
+        "line": 364,
+        "text": "Then the verdict cache (CS-6 item 3), CS-2, CS-3, CS-5, CS-6, 911 and 025. At the one CS server-source: android's latest cumulative binding request."
+      },
+      {
+        "line": 415,
+        "text": "## 7. CS-6 (PS-SAFE-API-912, P2): what already exists, and the L1 verdict cache (item 3)"
+      },
+      {
+        "line": 424,
+        "text": "| 4. Reuse on forward | Not checked in this chunk; next. |"
+      },
+      {
+        "line": 465,
+        "text": "## 8. CS-2 call rule (PS-AGE-API-907), the CS-5 and 911 audits, and the CS-6 forward question"
+      },
+      {
+        "line": 496,
+        "text": "### 8.4 CS-6 item 4 (forward reuse): a coordinator decision (UNRESOLVED)"
+      },
+      {
+        "line": 498,
+        "text": "**Today** (`messagingService.js` `restageForwardAttachment`, media-safety design M04.6): a forwarded attachment becomes a **new private object owned by the forwarder**. It is admitted like any new upload, deliberately with \"no borrowed assessment\", so L1 and L2 run again (the caches are per owner). That keeps deletion and takedown per owner: the copy-removal-by-hash in 012 covers both copies."
+      },
+      {
+        "line": 502,
+        "text": "**My recommendation:** keep separate objects (ownership, deletion and takedown semantics unchanged), and reuse the **source's verdicts** for a forward of a **released source the forwarder can see**:"
+      },
+      {
+        "line": 506,
+        "text": "That reveals nothing to the forwarder, who already sees the content, so there is no oracle. It gives \"nothing scanned again\" without a shared object. It changes the reviewed M04.6 statement, so it needs a decision first."
+      },
+      {
+        "line": 607,
+        "text": "## 10. CS-6 item 4 (forward reuse, decided) and the CS-2 in-call report call details"
+      },
+      {
+        "line": 609,
+        "text": "### 10.1 CS-6 item 4: a forward reuses the source's verdicts (source, fixture)"
+      },
+      {
+        "line": 611,
+        "text": "**The decision** (coordinator, 31 Oct, accepting \u00a78.4): keep separate objects (M04.6: ownership, deletion and takedown stay per user). For a forward of a released source the forwarder can already see, reuse the source's L1 clearance and L2 result: a server-side copy and no rescan. The owner was told and may override."
+      },
+      {
+        "line": 614,
+        "text": "- A forward was already a server-side copy: `messagingService.restageForwardAttachment` reads the source's stored bytes, so the client uploads nothing."
+      },
+      {
+        "line": 617,
+        "text": "- a forward staged the STORED bytes and decoded them again, which gives a new digest."
+      },
+      {
+        "line": 618,
+        "text": "- L2 rows are keyed by the stored object's digest and owner (`media_screening_results`; live: present, 25 completed rows, service_role SELECT and INSERT; `evidence/catalog/cs6-forward-prereq.mjs`)."
+      },
+      {
+        "line": 621,
+        "text": "- **Proof of source** (`shared/forwardVerdictReuse.js` `verifiedForwardSource`):"
+      },
+      {
+        "line": 624,
+        "text": "- the forwarder already passed the existing gate (the source is visible to them in full; held, removed or quarantined sources are not found)."
+      },
+      {
+        "line": 625,
+        "text": "- **The copy** (`stagedMediaUpload` `forwardCopy`): proven bytes are already the decoder's output, so they are stored unchanged. The copy keeps the source's digest. Any mismatch takes the ordinary path. Only the Main DM forward sets `forwardCopy`, and a source-inventory test pins that."
+      },
+      {
+        "line": 628,
+        "text": "- a proven forward reuses the source owner's derived clearance, with the same rule as every clearance: the same matcher set, the **24-hour** window, and never past a prior match (checked first). Readiness still comes first;"
+      },
+      {
+        "line": 629,
+        "text": "- no clearance is recorded for the forwarder, so a forward of a forward is checked again;"
+      },
+      {
+        "line": 631,
+        "text": "- **L2** (`copySourceScreening`, before the forward and its admission job are written):"
+      },
+      {
+        "line": 632,
+        "text": "- the source owner's completed answers for those bytes, inside the worker's 30-day reuse window, are copied to the forwarder with the **original completion time** (the window is never extended), `ON CONFLICT DO NOTHING`;"
+      },
+      {
+        "line": 635,
+        "text": "- **No oracle:** the forwarder already sees the content, and nothing about anyone else's uploads is read for them."
+      },
+      {
+        "line": 638,
+        "text": "- **Images only.** A PDF, audio or video forward needs its own registered part set for L2 (chunk 2c), so it is checked as today."
+      },
+      {
+        "line": 640,
+        "text": "- **The 24-hour window** is the reviewed cache rule. A forward of an older source is checked against today's lists at the moment of redistribution. Widening it (up to the table's 7 days) is a coordinator option, not taken."
+      },
+      {
+        "line": 641,
+        "text": "- **Look Into and Verse DM forwards** keep today's path."
+      },
+      {
+        "line": 670,
+        "text": "| I `childSafetyCs6ForwardReuse` (new) | **10/10**:<br>- **L1 stage:** a hit asks no matcher and records nothing for the forwarder; a miss is checked and remembered; window, prior match and readiness come first; a PDF is checked with its parts; a malformed derived digest is ignored;<br>- **staging:** a fresh check records the derived clearance; a proven forward is stored unchanged and asks no matcher; the same bytes without proof are decoded again and differ; a wrong proof takes the ordinary path; a cache hit records no derived clearance;<br>- **helpers:** verification (owner, digest, state, key, class, read failure); the L2 copy (window, owner swap, completion time kept, ignore duplicates, failure \u2192 0);<br>- **wiring:** proof \u2192 copy before `addMessage`; `forwardCopy` set by the forward path only |"
+      },
+      {
+        "line": 671,
+        "text": "| Negative controls (forward) | Removing the stage reuse: **2 fail**. Always decoding: **1 fails** (the textured image; a flat colour square is a fixed point of decode and re-encode, so the test now uses a generated gradient with noise). Both restored |"
+      },
+      {
+        "line": 676,
+        "text": "| I forward and staging suites | 24 files, 494/494 |"
+      },
+      {
+        "line": 740,
+        "text": "| Round 3 proofs on the same tree | CS-1 parts SQL 14/14, CS-6 verdict cache 8/8, migration 17 10/10 |"
+      },
+      {
+        "line": 791,
+        "text": "4. Attach the text to the report. Never forward media: it stays sealed."
+      }
+    ]
+  }
+]

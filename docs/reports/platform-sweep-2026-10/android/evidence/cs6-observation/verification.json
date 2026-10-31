@@ -1,0 +1,68 @@
+{
+  "clientBase": "304c88cced96229a79e5fdf99519d6cb99c6fd91",
+  "serverInspected": "5f24dfaeec7ddb6671b3d4ecddfcd0388dceb412",
+  "incorporatedServer": "1bc24f8a6314faf4b74c81ebaba1ac2b0a70f318",
+  "proof": "source/isolated actual-component fixture only",
+  "browser": {
+    "assertions": 87,
+    "runtimeErrors": 0,
+    "externalRequests": 0,
+    "realApiRequests": 0,
+    "artifact": "browser.json",
+    "widths": [
+      1280,
+      412
+    ]
+  },
+  "node": {
+    "passed": 37,
+    "failed": 0,
+    "command": "node --test src/main/contracts/mainAttachmentActions.test.mjs src/main/contracts/attachmentTypes.test.mjs src/platform/cs1ReliableRefusal.test.mjs"
+  },
+  "lint": {
+    "files": 3,
+    "passed": true
+  },
+  "sourceFilesPinned": 14,
+  "inputArtifactHashesVerified": 3,
+  "stagedDiffCheck": "pass",
+  "boundaries": {
+    "productChanged": false,
+    "peerTerritoryChanged": false,
+    "activationAllowed": false,
+    "vercelGuards": {
+      "rora-frontend/vercel.json": false,
+      "rora-landing/vercel.json": false,
+      "rora-waitlist/vercel.json": false
+    },
+    "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "bindings": {
+      "matched": 342,
+      "total": 349,
+      "mismatched": [
+        "rora-frontend/src/blocks/features/settingsBlock.jsx",
+        "rora-frontend/src/main/moderation/ReportUserModal.jsx",
+        "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx",
+        "rora-frontend/src/pages/legal/CurrentPolicy.jsx",
+        "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx",
+        "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js",
+        "rora-frontend/src/main/moderation/reportSubmission.js"
+      ],
+      "cumulativeRequired": 13,
+      "requiredHashesChanged": false
+    },
+    "build": false,
+    "install": false,
+    "phoneActions": 0,
+    "socialLedgerDelta": 0,
+    "productionActions": 0,
+    "ownedBrowserAndViteStopped": true
+  },
+  "limits": [
+    "Recipient visibility, true pick-to-visible latency and scanner behavior not tested.",
+    "DM PDF/audio acceptance unchanged; no physical/native proof in this fixture.",
+    "CS6-PRESEND-1 awaits server contract; current storage status is not combined scan readiness.",
+    "Initial fixture-only selector/CSRF harness issues corrected; blocked localhost CSRF attempts never reached production.",
+    "Canonical912 and PS3.26 remain in progress; no owner acceptance."
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "at": "2026-10-29T02:43:57.302Z",
+  "source": "a22043d57c2c2cc6d3d81ca7487b275f05c7116a",
+  "proof": "evidence consistency/schema and installed preservation; not new functional suite or server purge proof",
+  "findings": 22,
+  "counts": {
+    "P0": 1,
+    "P1": 5,
+    "P2": 13,
+    "P3": 3
+  },
+  "states": {
+    "open": 16,
+    "fixed-unverified": 5,
+    "verified": 1
+  },
+  "onlyP0": "PS-STORE-ANDROID-410 (seal prerequisite after owner registration)",
+  "originalDraftsPreserved": 4,
+  "sameMethodHistoricalBaseline": "evidence/social/preservation-before.json",
+  "totalDrafts": 5,
+  "changedRows": [
+    "draft:message:main:2"
+  ],
+  "emptyEnvelopeException": "PS-UX-ANDROID-411",
+  "pendingActions": 0,
+  "pendingMutations": 0,
+  "sessionPushCsrfUnchanged": true,
+  "pushStorageUnchanged": true,
+  "journalAndMirrorEqual": true,
+  "wholeBatchJournalByteEqual": false,
+  "unsendConfirmCount": 1,
+  "unsentMessageId": 336,
+  "confirmedAt": "2026-10-29T02:33:38.539Z",
+  "reopenReadAt": "2026-10-29T02:33:58.420Z",
+  "own335336338Absent": true,
+  "peer337Untouched": true,
+  "portalReportsClosed": 2,
+  "portalSource": "7e7875fb41911d2672e94d4f5c3798da394a8861",
+  "generatedFileAbsent": true,
+  "settingsRestored": true,
+  "phoneLockReleased": true,
+  "phoneForwardsEmpty": true,
+  "productTree": "d41216028d5c9331694ea911e73a62e1c191ccd7",
+  "guardedSites": 3,
+  "activationAllowed": false,
+  "boundedTextFiles": 18,
+  "boundedSecretPatternHits": 0,
+  "screenshots": {
+    "336-confirm.png": "a5f5d2378ad12323117683128471160236487eec2aefe855ea190d7292c08b1d",
+    "336-reopened-absent.png": "da8807a6d074b48c4fd847f4222e922219b8e8418a797bdec78970781dca33cf"
+  }
+}

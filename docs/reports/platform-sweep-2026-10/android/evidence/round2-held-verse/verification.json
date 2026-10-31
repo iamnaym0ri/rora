@@ -1,0 +1,99 @@
+{
+  "base": "262c5dd82362c7c61bdb7c043b8ccb06b60ba994",
+  "inputs": {
+    "round2-server-signin.md": "37ee82b9eed0875c880a7b9a374380f63b7fad929294e5c234ee3ffd51e3c9eb",
+    "context.md": "47972c9682d346faded29678ecc3e8192b8a2c6329d282081d3bca749c1da5ab",
+    "evidence/round2-server-signin/verification.json": "d7a4d927a1b1d24b8edd512a01850f589f906734172c10090c0e69e4b2f1bb67",
+    "evidence/round2-server-signin/signin-region.png": "c6bd82f780daf370aabd5543b9d3e5a84207f1bffc93227e599d8eb609ec620e"
+  },
+  "contractSource": "cdfc2419ab393505a918ea17f179452c9b986179",
+  "contract": {
+    "version": "held-text-2026-10-30.3",
+    "sha256": "861aad797ff081caa76fb81d48c22d5d99218da5cbfe8f888f5d6380cbf61785",
+    "use": "pinned fixture contract only; NOT merged or independently reviewed here"
+  },
+  "sourceHashes": {
+    "rora-frontend/src/platform/useHeldText.js": "f37689b2b0ecb06928ad30e4dcb1f4a53f90f9715c0da03867761be05801d362",
+    "rora-frontend/src/platform/verseHeldMessages.js": "f5a5314fe97fbddcda7cd46b478b496ce91783d694a6d52f671a2df1bf898021",
+    "rora-frontend/src/platform/verseHeldMessages.test.mjs": "095151fc5fc930402f7b3961710b0108b4e287ccf8cda0dea856d6963b81d23c",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneMessages.jsx": "3e6d133a88cd6fe37035410b7058d4aa1bef94b6e1c6030c818e0e39fdc13dee",
+    "rora-frontend/tests/fixtures/platform-sweep-held-verse.jsx": "8bbadc4a96bce1a3310a26bc7ef16caf8d17916f2aafef5f69ecdd8aa795c22b",
+    "rora-frontend/tests/fixtures/platform-sweep-held-verse.browser.mjs": "23fb7171e6fb67af23ec0b2994b250c00891674e98437ebc53a7703f422e2930",
+    "rora-frontend/tests/fixtures/platform-sweep-held-verse.html": "d591cc8d6c59ad784fecea8a17823a6e77877f11a44c2b5fa61f5bebd39e7da3",
+    "rora-frontend/tests/fixtures/platform-sweep-held-verse.vite.mjs": "58e5dac74a75fa9522825dae66d2d37d28f25177e187e4b46cec52aaabc9b250"
+  },
+  "node": {
+    "pass": 15,
+    "fail": 0
+  },
+  "verse": {
+    "checks": 83,
+    "external": 0,
+    "realApi": 0
+  },
+  "comments": {
+    "checks": 116,
+    "external": 0,
+    "realApi": 0,
+    "surfaces": [
+      "main",
+      "profile",
+      "card",
+      "reader",
+      "showcase_wall"
+    ]
+  },
+  "messages": {
+    "checks": 64,
+    "external": 0,
+    "realApi": 0,
+    "scope": "Main DM send/edit/reload/receipt/removal"
+  },
+  "lint": {
+    "files": 7,
+    "errors": 0,
+    "warnings": 0
+  },
+  "guardFailure": {
+    "code": "legal_artifact_mismatch",
+    "issues": [
+      "source_mismatch:rora-frontend/src/Auth.jsx",
+      "source_mismatch:rora-frontend/src/main/utils/oauthErrorCopy.js",
+      "source_mismatch:rora-frontend/src/pages/Login.jsx"
+    ]
+  },
+  "guards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "activationAllowed": false,
+  "bindingRequest": "unchanged three mismatches; candidate only",
+  "originalUntracked": [
+    "docs/reports/self-verse-variant-layer/",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-actions.jsonl",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-identity-single-ring.png",
+    "docs/reports/verse-batch6/stage2/android/cp09-targets-evidence/ordinary-before.png",
+    "output/",
+    "rora-frontend/.playwright-cli/",
+    "rora-frontend/tests/fixtures/.b6-device-generator.mjs",
+    "rora-frontend/tests/fixtures/verse-b6-de-data.json",
+    "rora-frontend/tests/fixtures/verse-b6-device-data.json",
+    "rora-frontend/tests/visual/.b6-de-channel-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-showcase-generator.mjs"
+  ],
+  "findingsUnchanged": true,
+  "socialLedgerUnchanged": true,
+  "phone": "untouched; no fresh preservation claim",
+  "mainUiTouched": "none",
+  "screenshotSha256": "a9bd91018d2f72cecc48f0e13877221cd6dfe4c15dfb950d23c30a780654edc6",
+  "state": "PS-SAFE-API-011 remains open; Aesthetic phone direct acknowledgement/read subset source implemented",
+  "limits": [
+    "physical and installed proof pending",
+    "held contract .3 not merged yet; .1 responses without context are conservatively rejected",
+    "unkeyed sends/edits still need exact lost-response recovery; no operation key invented",
+    "surface read max 50 may omit older conversation holds; requires context/pagination backend contract",
+    "remaining renderers, bios, legacy comments and .3 common/Main edit adaptation still open"
+  ]
+}

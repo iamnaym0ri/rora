@@ -1,0 +1,95 @@
+{
+ "startedAt": "2026-10-30T14:39:58.619Z",
+ "readOnly": "on",
+ "result": {
+  "keyColumns": {
+   "label": "key column types",
+   "ok": true,
+   "rows": [
+    {
+     "table_name": "channel_hub_send_receipts",
+     "column_name": "action_id",
+     "data_type": "uuid"
+    },
+    {
+     "table_name": "channel_hub_send_receipts",
+     "column_name": "actor_user_id",
+     "data_type": "bigint"
+    },
+    {
+     "table_name": "channel_hub_send_receipts",
+     "column_name": "verse_id",
+     "data_type": "bigint"
+    },
+    {
+     "table_name": "client_operation_receipts",
+     "column_name": "kind",
+     "data_type": "text"
+    },
+    {
+     "table_name": "client_operation_receipts",
+     "column_name": "operation_id",
+     "data_type": "uuid"
+    },
+    {
+     "table_name": "client_operation_receipts",
+     "column_name": "user_id",
+     "data_type": "bigint"
+    },
+    {
+     "table_name": "client_operation_tombstones",
+     "column_name": "kind",
+     "data_type": "text"
+    },
+    {
+     "table_name": "client_operation_tombstones",
+     "column_name": "operation_id",
+     "data_type": "uuid"
+    },
+    {
+     "table_name": "client_operation_tombstones",
+     "column_name": "reason",
+     "data_type": "text"
+    },
+    {
+     "table_name": "client_operation_tombstones",
+     "column_name": "user_id",
+     "data_type": "bigint"
+    },
+    {
+     "table_name": "verse_dm_operation_receipts",
+     "column_name": "operation_id",
+     "data_type": "uuid"
+    },
+    {
+     "table_name": "verse_dm_operation_receipts",
+     "column_name": "user_id",
+     "data_type": "bigint"
+    },
+    {
+     "table_name": "verse_dm_operation_receipts",
+     "column_name": "verse_id",
+     "data_type": "bigint"
+    }
+   ],
+   "rowCount": 13
+  },
+  "triggers": {
+   "label": "existing triggers on the receipt tables",
+   "ok": true,
+   "rows": [],
+   "rowCount": 0
+  },
+  "absent": {
+   "label": "held_texts and the fence functions",
+   "ok": true,
+   "rows": [
+    {
+     "held_texts": null,
+     "fence_functions": 0
+    }
+   ],
+   "rowCount": 1
+  }
+ }
+}

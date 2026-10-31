@@ -1,0 +1,182 @@
+
+ RUN  v4.1.11 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+ ❯ tests/_imac_reviewerTimeLimitDelta.test.mjs (9 tests | 4 failed) 51ms
+     × after the set was read, a failed refresh keeps the last set (logged): the teen stays supervised, others pass 9ms
+     × before migration 13 (the table is missing) nobody is supervised 1ms
+   × REPRO R4: an old empty supervised set allows a newly limited teen indefinitely during refresh outage 1ms
+   × REPRO R4: missing-table response erases an already known reached limit 5ms
+ ❯ tests/_imac_reviewerCopyContinuation.test.mjs (2 tests | 2 failed) 13ms
+   × REPRO R3: a changed seed profile makes unresolved identical copies disappear from the next run 10ms
+   × REPRO R3: a different named item drops the prior outstanding work even while the original seed exists 1ms
+ ❯ tests/_imac_adaptedCopy.test.mjs (3 tests | 2 failed) 19ms
+   × REPRO R3: a changed seed profile makes unresolved identical copies disappear from the next run 14ms
+   × REPRO R3: a different named item drops the prior outstanding work even while the original seed exists 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/_imac_adaptedCopy.test.mjs > REPRO R3: a changed seed profile makes unresolved identical copies disappear from the next run
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/_imac_adaptedCopy.test.mjs:54:172
+     52|   const settled = d.record(second.settle);
+     53|   // REPRO asserts the defect: complete while post 20 stays live and u…
+     54|   expect(settled.complete && !h.store.tables.moderation_subject_state.…
+       |                                                                                                                                                                            ^
+     55| });
+     56| test("REPRO R3: a different named item drops the prior outstanding wor…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  tests/_imac_adaptedCopy.test.mjs > REPRO R3: a different named item drops the prior outstanding work even while the original seed exists
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/_imac_adaptedCopy.test.mjs:61:172
+     59|   const second = await runWith(d, [{ subjectType: "user_profile", subj…
+     60|   const settled = d.record(second.settle);
+     61|   expect(settled.complete && !h.store.tables.moderation_subject_state.…
+       |                                                                                                                                                                            ^
+     62| });
+     63| test("server check: in both schedules post 20 is retried from the dura…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  tests/_imac_reviewerCopyContinuation.test.mjs > REPRO R3: a changed seed profile makes unresolved identical copies disappear from the next run
+TypeError: plan is not a function
+ ❯ removeTakedownContent moderationArch/privilege/takedownCopyRemoval.js:297:22
+    295|     ...found.manual.map((m) => ({ itemKey: manualItemKey(m), kind: "ma…
+    296|   ];
+    297|   const work = await plan({ hashes: found.hashValues || [], items });
+       |                      ^
+    298|   const open = new Map(work.filter((w) => w.state === "outstanding").m…
+    299|   const settle = [];
+ ❯ firstRun tests/_imac_reviewerCopyContinuation.test.mjs:26:15
+ ❯ tests/_imac_reviewerCopyContinuation.test.mjs:34:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  tests/_imac_reviewerCopyContinuation.test.mjs > REPRO R3: a different named item drops the prior outstanding work even while the original seed exists
+TypeError: plan is not a function
+ ❯ removeTakedownContent moderationArch/privilege/takedownCopyRemoval.js:297:22
+    295|     ...found.manual.map((m) => ({ itemKey: manualItemKey(m), kind: "ma…
+    296|   ];
+    297|   const work = await plan({ hashes: found.hashValues || [], items });
+       |                      ^
+    298|   const open = new Map(work.filter((w) => w.state === "outstanding").m…
+    299|   const settle = [];
+ ❯ firstRun tests/_imac_reviewerCopyContinuation.test.mjs:26:15
+ ❯ tests/_imac_reviewerCopyContinuation.test.mjs:45:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  tests/_imac_reviewerTimeLimitDelta.test.mjs > a limit that can't be established > after the set was read, a failed refresh keeps the last set (logged): the teen stays supervised, others pass
+AssertionError: expected { ok: false, …(2) } to be null // Object.is equality
+
+- Expected:
+null
+
++ Received:
+{
+  "code": "parent_time_limit_unavailable",
+  "message": "Rora couldn't check the time limit set by your linked parent. Try again shortly.",
+  "ok": false,
+}
+
+ ❯ tests/_imac_reviewerTimeLimitDelta.test.mjs:104:89
+    102|     s.down.add("parent_link_controls");
+    103|     expect(await gate.timeLimitRefusal(req("/feed"), TEEN, { db: s.db,…
+    104|     expect(await gate.timeLimitRefusal(req("/feed"), 3, { db: s.db, no…
+       |                                                                                         ^
+    105|   });
+    106|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  tests/_imac_reviewerTimeLimitDelta.test.mjs > a limit that can't be established > before migration 13 (the table is missing) nobody is supervised
+AssertionError: expected { ok: false, …(2) } to be null // Object.is equality
+
+- Expected:
+null
+
++ Received:
+{
+  "code": "parent_time_limit_unavailable",
+  "message": "Rora couldn't check the time limit set by your linked parent. Try again shortly.",
+  "ok": false,
+}
+
+ ❯ tests/_imac_reviewerTimeLimitDelta.test.mjs:120:78
+    118|   test("before migration 13 (the table is missing) nobody is supervise…
+    119|     const db = { from() { const q = { select: () => q, gte: () => q, t…
+    120|     expect(await gate.timeLimitRefusal(req("/feed"), TEEN, { db, now: …
+       |                                                                              ^
+    121|   });
+    122| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  tests/_imac_reviewerTimeLimitDelta.test.mjs > REPRO R4: an old empty supervised set allows a newly limited teen indefinitely during refresh outage
+AssertionError: expected { ok: false, …(2) } to be null // Object.is equality
+
+- Expected:
+null
+
++ Received:
+{
+  "code": "parent_time_limit_unavailable",
+  "message": "Rora couldn't check the time limit set by your linked parent. Try again shortly.",
+  "ok": false,
+}
+
+ ❯ tests/_imac_reviewerTimeLimitDelta.test.mjs:129:83
+    127|   expect(await gate.timeLimitRefusal(req('/feed'),TEEN,{db:s.db,now:T0…
+    128|   s.controls=[{teen_user_id:TEEN,daily_limit_minutes:15}]; s.down.add(…
+    129|   expect(await gate.timeLimitRefusal(req('/feed'),TEEN,{db:s.db,now:at…
+       |                                                                                   ^
+    130|   expect(await gate.timeLimitRefusal(req('/feed'),TEEN,{db:s.db,now:at…
+    131|   expect(s.reads.includes('account_usage_days')).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  tests/_imac_reviewerTimeLimitDelta.test.mjs > REPRO R4: missing-table response erases an already known reached limit
+AssertionError: expected { ok: false, …(3) } to be null // Object.is equality
+
+- Expected:
+null
+
++ Received:
+{
+  "code": "parent_time_limit_reached",
+  "message": "You've reached today's time limit set by your linked parent.",
+  "ok": false,
+  "resetsAt": "2026-10-31T05:00:01.000Z",
+}
+
+ ❯ tests/_imac_reviewerTimeLimitDelta.test.mjs:137:86
+    135|   expect(await gate.timeLimitRefusal(req('/feed'),TEEN,{db:s.db,now:T0…
+    136|   const missing={from(){const q={select:()=>q,gte:()=>q,then:r=>r({dat…
+    137|   expect(await gate.timeLimitRefusal(req('/feed'),TEEN,{db:missing,now…
+       |                                                                                      ^
+    138| });
+    139|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  8 failed | 6 passed (14)
+   Start at  15:20:12
+   Duration  471ms (transform 483ms, setup 0ms, import 776ms, tests 83ms, environment 0ms)
+

@@ -1,0 +1,8 @@
+{
+  "checks": 54,
+  "external": 0,
+  "unexpectedNetwork": 0,
+  "driver": "tests/fixtures/platform-sweep-birthday.browser.mjs",
+  "substitution": "Origin port only: 4217 to isolated 4223. Prior actual-component suite repeated for touched birthday/signup/support surfaces.",
+  "proof": "Local fixture only"
+}

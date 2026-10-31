@@ -1,0 +1,24 @@
+{
+  "clientBase": "5a4006b9cd56dd0e0833a8e49d8e06b0f82f2880",
+  "contractSource": {
+    "commit": "7152d52edfce540787acc93c25252961d1aeeed8",
+    "path": "docs/reports/platform-sweep-2026-10/server/contracts/cs6-send-contract.json",
+    "sha256": "08e98dc0ebb45b92c20ec4d85dcd8862799c3279dd1dc295f0bf3ef9e1880e22"
+  },
+  "productAndFixtureHashes": {
+    "rora-frontend/src/components/media/ProtectedImage.jsx": "3318f88e16c5de848d44919ccb87e56639bd921980d665ff084d4861c01a6d87",
+    "rora-frontend/src/components/media/ProtectedVideo.jsx": "a068be0dad0bf0b5b4c29d9b94cb5b14daea6eb6bae0084a4b34291d6a40c0b4",
+    "rora-frontend/src/main/main.css": "9c8ad64a38d33c8ef968663d15048da1f2023e795bc518668dac44c6fd98e47f",
+    "rora-frontend/src/main/messages/MessagesSection.jsx": "e39835aeb052ca5add1f2064a4332c9d0dbdeac00a5fbcafc8a7b5ae285fb8bf",
+    "rora-frontend/src/main/messages/lib/admissionState.js": "a1a2e4556ff50e7ab4e605013ba69b1ce652038dd6379cc68a02b1d479766fd1",
+    "rora-frontend/src/main/messages/lib/unsentSends.js": "1f10bf059b08d1af3deddc0a27e080fd7bd153c3512b93d8eefc0825e74c107c",
+    "rora-frontend/src/platform/mediaAdmissionClient.test.mjs": "e5a316fb05dfeabeaa599bc347cc34da547a8b54742f9e4b0d0a17b99f21e817",
+    "rora-frontend/src/platform/reliableSendPolicy.js": "96c1ca4d6e31ab2ddee4a4fe14903a59b50755f095d2835b780be945782083ba",
+    "rora-frontend/tests/fixtures/platform-sweep-cs6-observation.browser.mjs": "74aadcff7501248988240738e29993324c8bfa4a99e3f595b0b3a5db904371ac",
+    "rora-frontend/tests/fixtures/platform-sweep-cs6-observation.jsx": "55bf4495e3317ced457536a8814c509f9cc87fb7e743bbb7250b550d6f132a54",
+    "rora-frontend/src/main/messages/components/MediaRemoval.jsx": "ccbcb6fb14935f71b04bba842512937a2380af972c4e82e29126aa0b7897e4c3",
+    "rora-frontend/src/main/messages/lib/admissionRetry.js": "b81490a3d8263c746c2a59817b8bae6af6993556f1e8f403eccdb2860f0bfe5f",
+    "rora-frontend/src/main/messages/lib/admissionRetry.test.mjs": "d347364d684ce7ec4d7c453bc4914c4bdbf69a03549b49469cad9692d6ee38d2",
+    "rora-frontend/tests/fixtures/platform-sweep-cs6-send-contract.json": "08e98dc0ebb45b92c20ec4d85dcd8862799c3279dd1dc295f0bf3ef9e1880e22"
+  }
+}

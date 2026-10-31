@@ -1,0 +1,277 @@
+{
+  "execution": "android-mvvs77lv-sy7qh",
+  "task": "android-fix-continue",
+  "base": "9e932be757ab5ac63c296d74c1c24becd8a35f6b",
+  "inputHashes": {
+    "docs/reports/platform-sweep-2026-10/android/r3-cs1-aesthetic.md": "7f092b30149697a41d2bed71eb7bec91e64ec48cd94fce312950fe9d2d1bf7a7",
+    "docs/reports/platform-sweep-2026-10/android/evidence/cs1-aesthetic/verification.json": "bf62105d4f252c2c8500d2d1f3b487363c4a563e33e5bd5096305ec06cbc0441",
+    "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json": "c751eed8de5e76d523c15a810effcb6747571d1a86fc9b93202ebe6edc0911ce"
+  },
+  "status": "PS-UX-IOS-719 shared-client subset fixed-unverified on source and local fixtures; both-phone parity pending",
+  "criterion": "WCAG 2.2 AA; owner-approved 704/407 Settings flow; iMac finding719 at2f5ea072",
+  "before": {
+    "source": "9e932be757ab5ac63c296d74c1c24becd8a35f6b",
+    "reproduced": true,
+    "visibleHeight": 508,
+    "modal": {
+      "x": 3,
+      "y": 154.234375,
+      "width": 408,
+      "height": 587.53125,
+      "bottom": 741.765625
+    },
+    "field": {
+      "x": 20,
+      "y": 489.171875,
+      "width": 398,
+      "height": 93.0625,
+      "bottom": 582.234375
+    },
+    "outerScroll": 0,
+    "host": "main-settings-card-body",
+    "kind": "synthetic visual viewport; actual component and CSS, no physical verdict"
+  },
+  "browser": {
+    "checks": 95,
+    "external": 0,
+    "realApi": 0,
+    "errors": [],
+    "measurements": [
+      {
+        "name": "default",
+        "modal": {
+          "x": 20,
+          "y": 20,
+          "width": 374,
+          "height": 468,
+          "top": 20,
+          "right": 394,
+          "bottom": 488,
+          "left": 20
+        },
+        "field": {
+          "x": 37,
+          "y": 354.9375,
+          "width": 340,
+          "height": 93.0625,
+          "top": 354.9375,
+          "right": 377,
+          "bottom": 448,
+          "left": 37
+        },
+        "scroll": 0,
+        "outer": 0,
+        "closeHit": true,
+        "host": "main-settings-shell is-phone-settings is-phone-settings-detail",
+        "headerInert": true,
+        "bodyInert": true,
+        "active": "TEXTAREA"
+      },
+      {
+        "name": "large",
+        "modal": {
+          "x": 20,
+          "y": 20,
+          "width": 320,
+          "height": 350,
+          "top": 20,
+          "right": 340,
+          "bottom": 370,
+          "left": 20
+        },
+        "field": {
+          "x": 37,
+          "y": 228.125,
+          "width": 286,
+          "height": 133,
+          "top": 228.125,
+          "right": 323,
+          "bottom": 361.125,
+          "left": 37
+        },
+        "scroll": 555,
+        "outer": 0,
+        "closeHit": false,
+        "host": "main-settings-shell is-phone-settings is-phone-settings-detail",
+        "headerInert": true,
+        "bodyInert": true,
+        "active": "TEXTAREA"
+      },
+      {
+        "name": "panned",
+        "modal": {
+          "x": 20,
+          "y": 64,
+          "width": 374,
+          "height": 468,
+          "top": 64,
+          "right": 394,
+          "bottom": 532,
+          "left": 20
+        },
+        "field": {
+          "x": 37,
+          "y": 437.234375,
+          "width": 340,
+          "height": 93.0625,
+          "top": 437.234375,
+          "right": 377,
+          "bottom": 530.296875,
+          "left": 37
+        },
+        "scroll": 0,
+        "outer": 0,
+        "closeHit": true,
+        "host": "main-settings-shell is-phone-settings is-phone-settings-detail",
+        "headerInert": true,
+        "bodyInert": true,
+        "active": "TEXTAREA"
+      },
+      {
+        "name": "email-code",
+        "modal": {
+          "x": 20,
+          "y": 20,
+          "width": 374,
+          "height": 468,
+          "top": 20,
+          "right": 394,
+          "bottom": 488,
+          "left": 20
+        },
+        "field": {
+          "x": 37,
+          "y": 367.765625,
+          "width": 340,
+          "height": 110.75,
+          "top": 367.765625,
+          "right": 377,
+          "bottom": 478.515625,
+          "left": 37
+        },
+        "scroll": 118,
+        "outer": 0,
+        "closeHit": false,
+        "host": "main-settings-shell is-phone-settings is-phone-settings-detail",
+        "headerInert": true,
+        "bodyInert": true,
+        "active": "TEXTAREA"
+      },
+      {
+        "name": "android-native-cover",
+        "modal": {
+          "x": 21.340667724609375,
+          "y": 28.4140625,
+          "width": 369.31866455078125,
+          "height": 464.6266784667969,
+          "top": 28.4140625,
+          "right": 390.6593322753906,
+          "bottom": 493.0407409667969,
+          "left": 21.340667724609375
+        },
+        "field": {
+          "x": 38.21813201904297,
+          "y": 379.0403137207031,
+          "width": 335.563720703125,
+          "height": 92.39169311523438,
+          "top": 379.0403137207031,
+          "right": 373.78185272216797,
+          "bottom": 471.4320068359375,
+          "left": 38.21813201904297
+        },
+        "scroll": 0,
+        "outer": 0,
+        "closeHit": true,
+        "host": "main-settings-shell is-phone-settings is-phone-settings-detail",
+        "headerInert": true,
+        "bodyInert": true,
+        "active": "TEXTAREA"
+      }
+    ],
+    "desktop": {
+      "modal": {
+        "x": 360,
+        "y": 176.96875,
+        "width": 560,
+        "height": 546.0625,
+        "top": 176.96875,
+        "right": 920,
+        "bottom": 723.03125,
+        "left": 360
+      },
+      "field": {
+        "x": 381,
+        "y": 479.4375,
+        "width": 518,
+        "height": 93.0625,
+        "top": 479.4375,
+        "right": 899,
+        "bottom": 572.5,
+        "left": 381
+      },
+      "scroll": 0,
+      "outer": 0,
+      "closeHit": true,
+      "host": "main-settings-card-body",
+      "headerInert": false,
+      "bodyInert": false,
+      "active": "BUTTON"
+    }
+  },
+  "nodeTests": {
+    "pass": 23,
+    "fail": 0,
+    "command": "node --test src/main/contracts/accessibility.test.mjs src/main/contracts/reducedMotion.test.mjs src/platform/lifecycleRecovery.test.mjs"
+  },
+  "lint": {
+    "files": 5,
+    "errors": 0,
+    "warnings": 0
+  },
+  "changedSourceFiles": {
+    "rora-frontend/src/main/main.css": "f72699e49196096881557d640776cbca31c18e5c6b6ca8bc3c18a26f1c84d519",
+    "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx": "14a3781e2e8dfa89aa7873625b4683adb338aa36a35b4b5b48d338b82df671dd",
+    "rora-frontend/src/main/settings/components/SettingsLifecycleDialog.jsx": "c5827c97fa41df48a30a7adfd5f14d1d2062f40e8fa5a369f63f8ec393e3b3ff"
+  },
+  "screenshot": {
+    "path": "settings719-keyboard.png",
+    "sha256": "04304b607b6f56868f80cc8391e0bc066cd6294595f80352a6f52dd9e6c12679"
+  },
+  "legal": {
+    "total": 349,
+    "matching": 346,
+    "pending": [
+      "rora-frontend/src/blocks/features/settingsBlock.jsx",
+      "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx",
+      "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx"
+    ],
+    "activationAllowed": false,
+    "cumulativeRequestFiles": 9,
+    "newBindingChangesThisTurn": 1,
+    "boundFilesFinal": false,
+    "refresh": "Server with final CS source only; directive243"
+  },
+  "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "deployGuards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "serverIncorporation": "none; backend/shared/admin remain1bc24f8a",
+  "build": "not run; final guarded ordinary candidate build after CS source incorporation and bindings",
+  "mainUiTouched": "Approved704/407 Settings lifecycle and handover dialog viewport sizing, focus reveal and portal stacking; no account action logic or copy changed",
+  "phone": "untouched; no physical evidence this turn",
+  "socialLedgerDelta": 0,
+  "skills": [
+    "playwright"
+  ],
+  "limits": [
+    "Synthetic viewport/font/native-cover fixtures are not native keyboard, text-size, touch, VoiceOver or A16 proof.",
+    "Close is reachable at the scroll top; it can scroll out while a lower field is focused. Cancel remains at the end of the same scroller.",
+    "Desktop retains inline host and existing isolation scope; phone escapes to Settings shell.",
+    "CS-1 legacy desktop Aesthetic/VerseDM/LookInto remain open; no CS consumer edited this turn.",
+    "CS2/5/6 and Discord-avatar client work need published contracts; final CS incorporation/reviews/release remain.",
+    "First extended fixture run hit a busy-state render race in its test; explicit wait for committed enabled state corrected the fixture. No product change was needed."
+  ],
+  "noOwnerAcceptance": true
+}

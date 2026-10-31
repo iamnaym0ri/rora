@@ -1,0 +1,112 @@
+{
+  "at": "2026-10-28T22:57:06.314Z",
+  "method": "passive unauthenticated GET",
+  "pages": [
+    {
+      "url": "https://app.rorasocial.com/",
+      "finalUrl": "https://app.rorasocial.com/",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "content-security-policy": null,
+        "content-security-policy-report-only": null,
+        "x-frame-options": null,
+        "x-content-type-options": null,
+        "referrer-policy": null,
+        "permissions-policy": null,
+        "strict-transport-security": "max-age=63072000",
+        "server": "Vercel",
+        "cache-control": "public, max-age=0, must-revalidate"
+      },
+      "bytes": 1447,
+      "sha256": "fad669dcf31aa3da0003542487878d392f6e3909e8da11f1c691626484630f2b",
+      "title": "Rora",
+      "metaCspPresent": false,
+      "scripts": [
+        "https://app.rorasocial.com/assets/index-CtX2Don9.js"
+      ]
+    },
+    {
+      "url": "https://app.rorasocial.com/login",
+      "finalUrl": "https://app.rorasocial.com/login",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "content-security-policy": null,
+        "content-security-policy-report-only": null,
+        "x-frame-options": null,
+        "x-content-type-options": null,
+        "referrer-policy": null,
+        "permissions-policy": null,
+        "strict-transport-security": "max-age=63072000",
+        "server": "Vercel",
+        "cache-control": "public, max-age=0, must-revalidate"
+      },
+      "bytes": 1447,
+      "sha256": "fad669dcf31aa3da0003542487878d392f6e3909e8da11f1c691626484630f2b",
+      "title": "Rora",
+      "metaCspPresent": false,
+      "scripts": [
+        "https://app.rorasocial.com/assets/index-CtX2Don9.js"
+      ]
+    },
+    {
+      "url": "https://app.rorasocial.com/delete-account",
+      "finalUrl": "https://app.rorasocial.com/delete-account",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "content-security-policy": null,
+        "content-security-policy-report-only": null,
+        "x-frame-options": null,
+        "x-content-type-options": null,
+        "referrer-policy": null,
+        "permissions-policy": null,
+        "strict-transport-security": "max-age=63072000",
+        "server": "Vercel",
+        "cache-control": "public, max-age=0, must-revalidate"
+      },
+      "bytes": 1447,
+      "sha256": "fad669dcf31aa3da0003542487878d392f6e3909e8da11f1c691626484630f2b",
+      "title": "Rora",
+      "metaCspPresent": false,
+      "scripts": [
+        "https://app.rorasocial.com/assets/index-CtX2Don9.js"
+      ]
+    },
+    {
+      "url": "https://rorasocial.com/",
+      "finalUrl": "https://rorasocial.com/",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "content-security-policy": null,
+        "content-security-policy-report-only": null,
+        "x-frame-options": null,
+        "x-content-type-options": null,
+        "referrer-policy": null,
+        "permissions-policy": null,
+        "strict-transport-security": "max-age=63072000",
+        "server": "Vercel",
+        "cache-control": "public, max-age=0, must-revalidate"
+      },
+      "bytes": 1447,
+      "sha256": "fad669dcf31aa3da0003542487878d392f6e3909e8da11f1c691626484630f2b",
+      "title": "Rora",
+      "metaCspPresent": false,
+      "scripts": [
+        "https://rorasocial.com/assets/index-CtX2Don9.js"
+      ]
+    }
+  ],
+  "referencedAssets": [
+    {
+      "url": "https://app.rorasocial.com/assets/index-CtX2Don9.js",
+      "status": 200,
+      "bytes": 4430875,
+      "sha256": "c31a84651cb99b96afd3cd12709f3dc4109d4fb62ed941b1c1225115e8f7d3f4",
+      "sourceMapReference": null
+    }
+  ],
+  "limits": "No authentication, browser execution, iframe exploit, API request or map-path guessing. Absence of a source-map reference does not prove no unreferenced map is deployed."
+}

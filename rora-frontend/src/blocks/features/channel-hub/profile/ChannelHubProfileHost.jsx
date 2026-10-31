@@ -1,3 +1,4 @@
+import { unusableFileCode, unusableFileMessage } from '../../../../platform/mediaRefusal.js';
 // Channel Hub Profile Overlay — the single mount point.
 //
 // One host, mounted once inside the Verse runtime. Every existing profile
@@ -212,7 +213,8 @@ export default function ChannelHubProfileHost({ target, onClose, onRosterInvalid
         if (result.status != null) delete mediaAttemptRef.current[slot];
         setMedia((prior) => ({
           ...prior,
-          [slot]: { busy: false, error: "That picture couldn't be uploaded." },
+          [slot]: { busy: false, error: result.status === 400 && unusableFileCode(result.code)
+            ? unusableFileMessage(result.code) : "That picture couldn't be uploaded." },
         }));
         return;
       }

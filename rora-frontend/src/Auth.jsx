@@ -1,6 +1,8 @@
 import { createSessionRefresh } from "./platform/lifecycleRecovery.js";
+import useStoreAgeSignalSync from './platform/useStoreAgeSignalSync.js';
 import DeletionRecovery from "./components/DeletionRecovery.jsx";
 import { shownLegalSubmission } from "./pages/legal/currentLegal.js";
+import { isInfoPath } from "./pages/legal/infoNavigation.js";
 import { createIdempotencyKey } from "./main/utils/createIdempotencyKey.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "./axios.jsx";
@@ -23,6 +25,7 @@ import { nativeSessionBoundary, accountDocumentDestination } from './platform/se
 import { recoveryStore } from './platform/browserRecovery.js';
 import { cancelMobileOAuth } from './platform/mobileOAuth.js';
 import { ACCOUNT_STATUS, classifyAuthFailure, resolveAccountState } from './main/contracts/accountState.js';
+import { confirmSignInRegion, signInRegionRequired } from './pages/auth/signInRegion.js';
 
 function wait(ms) {
   return new Promise((resolve) => {
@@ -217,6 +220,9 @@ export default function AuthProvider({ children }) {
             if (authed) break;
           } catch (error) {
             if (cancelled || !nativeSessionBoundary.current(initialGeneration)) return;
+            // The app update host owns this reply, above Auth. It says nothing
+            // about the session and must not trigger OAuth retries or logout.
+            if (error?.roraAppUpdate) return;
             lastFailure = error;
             if (shouldRetryOAuthSession && import.meta.env.DEV) {
               console.warn("[oauth-session-retry] /me attempt failed", {
@@ -278,7 +284,6 @@ export default function AuthProvider({ children }) {
 
     //login
     const login = async (identifier, password, source = "manual", options = {}) => {
-        try {
             const res = await axios.post("/rora/main/login", {
                 identifier, password,
                 ...(options.oauthLinkToken ? { oauthLinkToken: options.oauthLinkToken } : {}),
@@ -293,19 +298,27 @@ export default function AuthProvider({ children }) {
             setTwoFactorPending(false);
             setAuthedUser(res.data.user, source);
             return res.data;
-        } catch (err) {
-            if (!isNativeTrial()) console.error("Error inside login:", err);
-            throw err; 
-        }
     };
 
     // Second step of a 2FA login. The pending challenge lives in the session
     // cookie, so only the code travels.
     const verifyTwoFactor = async (code, source = "manual") => {
-        const res = await axios.post("/rora/main/auth/2fa/verify", { code }, { withCredentials: true });
+        let res;
+        try { res = await axios.post("/rora/main/auth/2fa/verify", { code }, { withCredentials: true }); }
+        catch (error) { if (signInRegionRequired(error)) setTwoFactorPending(false); throw error; }
         setTwoFactorPending(false);
         setAuthedUser(res.data.user, source);
         return res.data;
+    };
+
+    const confirmRegionLogin = async (region, { signal } = {}) => {
+        const generation = nativeSessionBoundary.capture();
+        const result = await confirmSignInRegion(axios, region, {
+            signal, current: () => nativeSessionBoundary.current(generation),
+        });
+        setTwoFactorPending(false);
+        setAuthedUser(result.user, 'login-region');
+        return result;
     };
 
 
@@ -327,6 +340,7 @@ export default function AuthProvider({ children }) {
         signal => axios.get("/rora/main/me", { withCredentials: true, signal }),
         res => { setAuthedUser(res.data.user, source); return res.data.user; },
         err => {
+            if (err?.roraAppUpdate) return null;
             if (shouldInvalidateAuthedSession(err)) { setAuthedUser(null, source, { reason: sessionLossReason(err) }); return null; }
             const status = classifyAuthFailure(err).status;
             if (status === ACCOUNT_STATUS.BACKEND_UNAVAILABLE) {
@@ -367,6 +381,7 @@ export default function AuthProvider({ children }) {
             return normalized;
         } catch (err) {
             if (!current()) return null;
+            if (err?.roraAppUpdate) return null;
             if (shouldInvalidateAuthedSession(err)) {
                 setAuthedUser(null, "session", { reason: sessionLossReason(err) });
                 return null;
@@ -419,14 +434,18 @@ export default function AuthProvider({ children }) {
         void refreshLegalStatus();
     }, [user?.id, refreshLegalStatus]);
 
+    useStoreAgeSignalSync(user?.id, legalStatus?.acceptedAll === true, refreshUser);
+
     // `delete-account` and `child-safety` join this list for the same reason
     // the others are on it: both stores require them to be reachable, and the
     // people most likely to need them are exactly the ones a gate would stop —
     // someone mid-deletion, or someone who has not accepted a policy update.
-    const onLegalDocRoute = /^\/(?:terms|privacy|contact|delete-account|child-safety)(?:\/|$)/i.test(String(location.pathname || ""))
-        || /^\/legal\/history\/?$/i.test(String(location.pathname || ""));
+    const onLegalDocRoute = isInfoPath(String(location.pathname || ""));
     const legalStatusKnown = Boolean(legalStatus && typeof legalStatus === "object");
-    const shouldShowBirthdayGate = Boolean(user?.birthdayRequired) && !legalStatus?.pendingDeletion && !loading && !onLegalDocRoute;
+    // A pending protective store report is not a missing birthday. If signup's
+    // legal receipt also needs recovery, finish that gate before reporting.
+    const shouldShowBirthdayGate = Boolean(user?.birthdayRequired) && !legalStatus?.pendingDeletion && !loading && !onLegalDocRoute
+        && (user?.eligibilityReviewRequired !== true || legalStatus?.acceptedAll === true);
     const shouldShowRecovery = Boolean(user && legalStatus?.pendingDeletion) && !loading && !onLegalDocRoute;
     const shouldCheckLegalAccess =
         Boolean(user)
@@ -468,6 +487,7 @@ export default function AuthProvider({ children }) {
             user,
             login,
             verifyTwoFactor,
+            confirmRegionLogin,
             logout,
             refreshUser,
             setAuthedUser,
@@ -485,7 +505,9 @@ export default function AuthProvider({ children }) {
             <ServiceNoticeHost />
             {shouldSuspendChildren ? null : children}
             {legalStatusPending && !legalError ? <LoadingState fullScreen label="Loading Rora" /> : null}
-            {Boolean(user?.birthdayRequired) && !legalStatus?.pendingDeletion && !loading ? <div hidden={onLegalDocRoute} inert={onLegalDocRoute}><BirthdayCompletion /></div> : null}
+            {Boolean(user?.birthdayRequired) && !legalStatus?.pendingDeletion && !loading
+              && (user?.eligibilityReviewRequired !== true || legalStatus?.acceptedAll === true)
+              ? <div hidden={onLegalDocRoute} inert={onLegalDocRoute}><BirthdayCompletion /></div> : null}
             {shouldShowRecovery && <DeletionRecovery pending={legalStatus.pendingDeletion} onRestored={refreshLegalStatus} onExit={logout} />}
             {shouldShowLegalError ? <ServiceAccessPlaceholder onRetry={refreshLegalStatus} busy={legalLoading}
                 rateLimited={Number(legalReadFailure?.status) === 429}

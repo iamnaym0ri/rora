@@ -1,0 +1,32 @@
+✔ legacy selection is uncertain, known selection is discardable, pending rows never expire as drafts (2.0083ms)
+✔ upload intent is durable before POST; only resource identity is saved, no URL or bytes (1.9388ms)
+✔ lost response, malformed success and HTTP refusal keep the original key and block another upload/discard (1.3941ms)
+✔ flush failure prevents upload; expired caller prevents a side effect (0.4631ms)
+✔ late upload preserves newer text; changed account or coordinate cannot overwrite another row (0.7147ms)
+✔ text/selected-file draft discard deletes only this row and sends nothing (0.3791ms)
+✔ pending save, legacy upload and unknown discard cannot be forgotten or resent (2.2726ms)
+✔ confirmed staged image removal precedes local discard; upload failure never masquerades as discard (1.4114ms)
+✔ replacement keeps text and rotates upload key only after acknowledged image removal (0.7276ms)
+✔ failed removal flush retains the acknowledged receipt and retries local removal without DELETE (0.6896ms)
+✔ local discard is marked before delayed storage acknowledgement so a reopened editor stays locked (0.476ms)
+✔ held and unreadable review never become plain saved/live (2.8021ms)
+✔ definite refusals allow a new request; mismatch, expiry and ambiguity preserve the original (0.5546ms)
+✔ create recovery reads, never republishes or infers a receipt from a title (0.3713ms)
+✔ edit recovery matches canonical id, every field, visibility and resource identities (0.5476ms)
+✔ feature and delete recover by resource state; denied reads do not claim deletion (0.8432ms)
+✔ local outcome ownership is opt-in and cannot suppress Main notices (1.8019ms)
+✔ registered Showcase V2 launches only for its exact server descriptor; V1 stays the default (57.3083ms)
+✔ create receipt resolves only its canonical native work and marks review unknown (0.9598ms)
+✔ absent, malformed, foreign-key receipts and denied native work never authorize replay (0.4ms)
+✔ receipt-local errors require a separate explicit caller flag; Main defaults never change (0.4122ms)
+✔ legacy Verse image outcomes require opt-in and an exact read/upload path (0.324ms)
+✔ create replay needs a typed absent receipt, fresh exact capability and live durable owner (0.6675ms)
+✔ each ambiguous create replay rechecks the backend; rollback or failed read cannot resend (0.272ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 172.1372

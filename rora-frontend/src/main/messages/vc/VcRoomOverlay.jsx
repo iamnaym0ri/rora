@@ -18,6 +18,8 @@ export default function VcRoomOverlay({
   canChat = false,
   callTitle = "Voice Call",
   profilesByIdentity = null,
+  reportContext = null,
+  onReport,
   backdropUrl = "",
   errorMessage = "",
   showRetry = false,
@@ -118,6 +120,8 @@ export default function VcRoomOverlay({
               participants={participants}
               profilesByIdentity={profilesByIdentity}
               fallbackBackdrop={backdropUrl}
+              reportContext={reportContext}
+              onReport={onReport}
             />
           </section>
           <VcChatPanel

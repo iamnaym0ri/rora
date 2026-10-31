@@ -1,0 +1,39 @@
+{
+  "status": "pass",
+  "at": "2026-10-31T00:07:17.437Z",
+  "base": "3eef61b3212a2a24bbebf739abd1d13b20a643ce",
+  "fixtureSource": "60111dd39aab49edb06d8af276060040253514cf",
+  "contractSha256": "a66c844cd3170d130e5c5c317b32d4cd1d6fe87c7dd31f2a252d6ae454b8a8fa",
+  "proof": "source and isolated fixture only",
+  "nodeTests": 83,
+  "channelContractChecks": 33,
+  "browser": {
+    "checks": 49,
+    "errors": [],
+    "external": 0,
+    "realApi": 0
+  },
+  "legalBindings": 349,
+  "cumulativeBindings": 8,
+  "boundFileChanges": 0,
+  "guardedBuild": "not run for this progress chunk",
+  "changedProductFiles": {
+    "rora-frontend/src/api/verseResourcesCore.js": "910c218d94d675ab47662b660c11e54add7a5e98c5106bff8ea696c2f3b4da87",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/reliableSendController.js": "5d965fd76dd6e1ce438624664b90dd1aec33c71de5e4c73ef53f22f11e25b5db",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/reliableSendTransport.js": "4b1f5714c8b55566150645269be0da4067efc08760f2228550e4491e0c88908f",
+    "rora-frontend/src/blocks/features/commandPanelResourcesSection.jsx": "cc1235efcfbf6ee23217e8a1a0f4d7da6879e15a77e6ef904ac7d444aaff2ac3",
+    "rora-frontend/src/commands/commandOutcome.js": "7c489b9c3d1b94c53afbddb548ed89616436019eaa7bde4fe20e0197e0f2f2bc",
+    "rora-frontend/src/commands/resourceRecovery.js": "580da0d42b97ab316873511db4ad3269de8480ef1d2c8211f13b03c18e672f5a",
+    "rora-frontend/src/main/messages/MessagesSection.jsx": "5d9362dc0768ed15840c7b9706099f38b4ff5f58c5970ba4bdcd26f5b90b443f",
+    "rora-frontend/src/main/messages/lib/unsentSends.js": "4b68341b4016828ad2d54611e4ecdba329002001ad0f07ae44d5ce2a31d0a3e9",
+    "rora-frontend/src/platform/cs1Refusals.test.mjs": "867ffeef28eb283dbea49da1263ee23f4215633cdb86bd50c271cbb3d7b6ee9a",
+    "rora-frontend/src/platform/mediaRefusal.js": "1e92ca0bde5a44727110b13f1b55e8b4e3afe8e1f1cfdee7160d757dde81183d",
+    "rora-frontend/src/platform/reliableSendPolicy.js": "96ae604eaab47a466e0689fdcc3b75e48ee687c44c51cd0d46c3c41dd2f9e8c6"
+  },
+  "limits": [
+    "Remaining Main/Aesthetic/Reader/Showcase/profile/Verse DM refusal consumption needs the next client chunk",
+    "No later server source incorporated; no production or physical proof",
+    "No install/build/deploy/env change/social action",
+    "Canonical PS-SAFE-API-906 remains open; this is partial client implementation"
+  ]
+}

@@ -495,6 +495,89 @@ await check("a no-op save writes nothing but is not an error", async () => {
   equal(model.writeLog.length, 0, "an unchanged patch must not write");
 });
 
+console.log("\nChannel Hub Profile save — PS-SAFE-API-011 text screening (canary only)");
+
+const CANARY = "[sweep-test] zqxv-canary-refuse";
+function screenedSave(model, patch, overrides = {}, deps = {}) {
+  return saveChannelHubMemberProfile({
+    verseId: 41, actorUserId: 501, patch, expectedRevision: 0, idempotencyKey: KEY, ...overrides,
+  }, { model, ...deps });
+}
+
+await check("a refused text in any editable text field is 422 content_refused and NOTHING is written", async () => {
+  for (const patch of [
+    { "content.bio": CANARY },
+    { "identity.displayName": "zqxv-canary-refuse" },
+    { "content.music": { note: CANARY } },
+    { "content.music": { favoriteArtists: ["ok", "zqxv-canary-refuse"] } },
+    { "content.music": { favoriteGenres: ["zqxv-canary-refuse"] } },
+    { "content.bio": "fine", "identity.displayName": "zqxv-canary-refuse" },
+  ]) {
+    const model = makeModel();
+    const result = await screenedSave(model, patch);
+    assert(!result.ok, `refused: ${JSON.stringify(patch)}`);
+    equal(result.code, 422);
+    equal(result.errorCode, "content_refused");
+    equal(result.textScreening, { surface: "verse_profile", guidelinesPath: "/community-guidelines" });
+    equal(model.writeLog.length, 0, "a refused save must not write");
+    equal(model.state.document.bio, "Signal operator.");
+  }
+});
+
+await check("android #1326: a refuse-only surface: hold-tier text is refused (reason hold_refuse_only_surface), never held, and NOTHING is written", async () => {
+  const model = makeModel();
+  const result = await screenedSave(model, { "content.bio": "[sweep-test] zqxv-canary-hold" });
+  equal(result.code, 422);
+  equal(result.errorCode, "content_refused");
+  equal(result.textScreening, { surface: "verse_profile", guidelinesPath: "/community-guidelines", reason: "hold_refuse_only_surface" });
+  equal(model.writeLog.length, 0);
+});
+
+await check("ordinary text saves exactly as before", async () => {
+  const model = makeModel();
+  const result = await screenedSave(model, { "content.bio": "[sweep-test] hello", "content.music": { note: "[sweep-test] tune", favoriteArtists: ["A"] } });
+  assert(result.ok, JSON.stringify(result));
+  equal(model.writeLog.length, 1);
+});
+
+await check("screening that fails is 503 text_screening_unavailable and nothing is written (fail closed)", async () => {
+  const model = makeModel();
+  const result = await screenedSave(model, { "content.bio": "[sweep-test] hello" }, {}, { screen: () => { throw new Error("list unavailable"); } });
+  equal(result.code, 503);
+  equal(result.errorCode, "text_screening_unavailable");
+  equal(model.writeLog.length, 0);
+});
+
+await check("a committed save's retry (same key) replays from its receipt, unscreened: never told it was refused", async () => {
+  const model = makeModel();
+  // Committed before the term was on the list.
+  const first = await screenedSave(model, { "content.bio": CANARY }, {}, { screen: () => ({ decision: "allow" }) });
+  assert(first.ok && first.replayed === false);
+  const replay = await screenedSave(model, { "content.bio": CANARY }, { expectedRevision: 0 });
+  assert(replay.ok, `the replay answers from the receipt: ${JSON.stringify(replay)}`);
+  equal(replay.replayed, true);
+  equal(replay.revision, first.revision);
+  equal(model.writeLog.length, 1, "the replay must NOT write again");
+  // The same key with DIFFERENT text is still the DB's mismatch, not a new screened write.
+  const reused = await screenedSave(model, { "content.bio": "[sweep-test] other" }, { expectedRevision: 1 });
+  equal(reused.errorCode, "IDEMPOTENCY_KEY_REUSED");
+  equal(model.writeLog.length, 1);
+});
+
+await check("authority still comes first: a non-member's canary is 403, not a screening answer", async () => {
+  const model = makeModel({ membershipStatus: "left" });
+  const result = await screenedSave(model, { "content.bio": CANARY });
+  equal(result.code, 403);
+  equal(model.writeLog.length, 0);
+});
+
+await check("a no-op save (unchanged text) is still not a write and not screened", async () => {
+  const model = makeModel({ document: { bio: CANARY } });
+  const result = await screenedSave(model, { "content.bio": CANARY });
+  assert(result.ok && result.noop === true, JSON.stringify(result));
+  equal(model.writeLog.length, 0);
+});
+
 console.log("\nChannel Hub Profile save — public-safe errors");
 
 await check("no error body leaks an internal", async () => {

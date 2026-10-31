@@ -1,5 +1,9 @@
 import { attachmentRules } from "../../../../../main/messages/lib/attachmentTypes.js";
 import { MESSAGE_UPLOAD_TIMEOUT_MS } from "../../../../../main/messages/lib/attachmentRelease.js";
+import { HELD_TEXT_PATH, readHeldOperation, readHeldTextPages } from '../../../../../platform/heldText.js';
+import { textScreeningOutcome } from '../../../../../platform/textScreeningOutcome.js';
+import { unusableFileError } from '../../../../../platform/mediaRefusal.js';
+import { hubReviewScope, hubReviewOperation, hubReviewReceipt, hubReviewItems } from './hubHeldReview.js';
 import {
   HUB_MAX_STAGE_ORDINAL,
   parseHubAttachmentStageReceipt,
@@ -38,7 +42,12 @@ function retryAfterMs(value, now = Date.now()) {
 
 function classifyFailure(error) {
   const status = Number(error?.response?.status || 0);
+  const screening = textScreeningOutcome(error);
+  if (screening) return new ReliableSendTransportError(screening.refused ? 'content_refused' : 'text_screening_unavailable', { status });
   const code = String(error?.response?.data?.code || "").trim().toUpperCase();
+  if (error?.response?.data?.committed === true || code === 'HELD_TEXT_OUTCOME_UNKNOWN') {
+    return new ReliableSendTransportError('network_ambiguous', { status, retryable: true, ambiguous: true });
+  }
   const cancelled = error?.code === "ERR_CANCELED" || error?.name === "CanceledError";
   if (cancelled) {
     return new ReliableSendTransportError("cancelled_ambiguous", {
@@ -67,8 +76,8 @@ function classifyFailure(error) {
       ambiguous: true,
     });
   }
-  if (code === "CHANNEL_HUB_IDEMPOTENCY_CONFLICT") {
-    return new ReliableSendTransportError("idempotency_conflict", { status });
+  if (code === "CHANNEL_HUB_IDEMPOTENCY_CONFLICT" || code === 'IDEMPOTENCY_CONFLICT') {
+    return new ReliableSendTransportError("idempotency_conflict", { status, ambiguous: true });
   }
   if (code === "CHANNEL_HUB_ATTACHMENT_UNAVAILABLE") {
     return new ReliableSendTransportError("attachment_unavailable", { status });
@@ -79,12 +88,14 @@ function classifyFailure(error) {
   if (status === 401) return new ReliableSendTransportError("unauthenticated", { status });
   if (status === 403) return new ReliableSendTransportError("access_denied", { status });
   if (status === 404) return new ReliableSendTransportError("target_unavailable", { status });
+  if (status === 409 || status === 410) return new ReliableSendTransportError('network_ambiguous', { status, retryable: true, ambiguous: true });
   return new ReliableSendTransportError("invalid_or_rejected", { status });
 }
 
 function classifyAttachmentFailure(error) {
   const status = Number(error?.response?.status || 0);
   const code = String(error?.response?.data?.code || "").trim().toUpperCase();
+  if (unusableFileError(error)) return new ReliableSendTransportError(code.toLowerCase(), { status });
   const cancelled = error?.code === "ERR_CANCELED" || error?.name === "CanceledError";
   if (cancelled) return new ReliableSendTransportError("attachment_cancelled", { retryable: false });
   if (!status) return new ReliableSendTransportError("attachment_network_ambiguous", { retryable: true, ambiguous: true });
@@ -122,6 +133,9 @@ export function createReliableSendTransport({ client, formDataFactory = () => ne
           { signal },
         );
         try {
+          if (response?.status === 202 || response?.data?.code === 'content_held') {
+            return { held: hubReviewReceipt(response, action) };
+          }
           return parseHubReliableSendReceipt(response?.data, action);
         } catch {
           throw new ReliableSendTransportError("receipt_invalid", {
@@ -134,6 +148,34 @@ export function createReliableSendTransport({ client, formDataFactory = () => ne
         if (error instanceof ReliableSendTransportError) throw error;
         throw classifyFailure(error);
       }
+    },
+    async readReview(action, { signal } = {}) {
+      try {
+        const item = await readHeldOperation(client, hubReviewOperation(action), hubReviewScope(action.target), { signal });
+        if (item.kind !== 'create' || (action.replyToMessageId && item.context?.replyToMessageId !== action.replyToMessageId)) throw Error('Review target changed.');
+        return item;
+      } catch (error) {
+        if (error?.response?.status === 404 && error.response.data?.code === 'held_operation_not_found') return null;
+        throw error;
+      }
+    },
+    async listReviews(target, { signal } = {}) {
+      const scope = hubReviewScope(target);
+      return hubReviewItems(await readHeldTextPages(client, {
+        surface: scope.surface, targetType: scope.target.type, targetId: scope.target.id, ...scope.context,
+      }, { signal }), target);
+    },
+    async withdrawReview(action, item, { signal } = {}) {
+      // Re-validate the known identity before any mutation; never trust a UI id.
+      const operation = hubReviewOperation(action);
+      hubReviewItems({ ok: true, items: [item] }, action.target);
+      if (item?.operation?.scope !== operation.scope || item?.operation?.id !== operation.id
+        || !/^[0-9a-f-]{36}$/i.test(item?.heldId || '')) throw Error('Review operation changed.');
+      const response = await client.post(`${HELD_TEXT_PATH}/${item.heldId}/withdraw`, {}, { signal });
+      if (response?.status !== 200 || response.data?.ok !== true || response.data?.heldId !== item.heldId
+        || response.data?.operationId !== action.actionKey || !['cancelled', 'committed'].includes(response.data?.state)) throw Error('Withdrawal could not be confirmed.');
+      // A committed race is sent, never recalled. Read the durable .6 decision.
+      return this.readReview(action, { signal });
     },
     async stageAttachment({ actionKey, target, ordinal = 0, file }, { signal, onProgress } = {}) {
       const expected = {

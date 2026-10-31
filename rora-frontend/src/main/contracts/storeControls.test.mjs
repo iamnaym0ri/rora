@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { REPORT_SUBJECT_TYPES, REPORT_REASONS } from "../moderation/reportCatalog.js";
+import { HARD_POLICY_REASONS } from '../../../../backend-logic/moderationArch/shared/contracts.js';
 
 /**
  * The user controls that decide whether this app can be submitted at all.
@@ -29,7 +30,7 @@ import { REPORT_SUBJECT_TYPES, REPORT_REASONS } from "../moderation/reportCatalo
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const routes = read("../../main.jsx");
 const auth = read("../../Auth.jsx");
-const feed = read("../sections/FeedSection.jsx");
+const feed = read("../feed/JoinedVerseMediaTile.jsx");
 const reportSchema = read("../../../../backend-logic/roraArch/schemas/reportSchema.js");
 
 test("every subject type the client can report is one the API accepts", () => {
@@ -61,7 +62,10 @@ test("content can be reported, not only the person who posted it", () => {
 test("the report vocabulary keeps a child-safety reason, and it escalates", () => {
   const csam = REPORT_REASONS.find((reason) => reason.code === "csam");
   assert.ok(csam, "the child safety reason is required by Play's CSAE policy");
-  assert.equal(csam.urgent, true, "it must not wait on a report threshold");
+  // Urgency is server policy, not a client-supplied report flag.
+  assert.equal(HARD_POLICY_REASONS.has(csam.code), true, "it must not wait on a report threshold");
+  const reporting = read('../../../../backend-logic/moderationArch/moderation/reportingService.js');
+  assert.match(reporting, /if \(HARD_POLICY_REASONS\.has\(reasonCode\)\) \{\s*autoActioned = await escalateToQuarantine/);
 });
 
 test("the two pages both stores require are public routes", () => {

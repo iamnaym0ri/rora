@@ -183,5 +183,107 @@ class RetentionTest(unittest.TestCase):
         line = lambda level: formatter.format(logging.LogRecord('r', level, __file__, 1, 'recovery review escalated: backup_failed', None, None))
         self.assertEqual((line(logging.CRITICAL)[:3], line(logging.ERROR)[:3], line(logging.INFO)[:3]), ('<2>', '<3>', '<6>'))
 
+class FakeRclone:
+    """A write-once remote (PS-OPS-INFRA-036): copyto to 'remote:path/name' stores bytes and refuses to change
+    an existing object (--immutable); copyto from the remote reads them back; lsjson lists one object."""
+    def __init__(self, root):
+        self.root = root / 'remote'; self.root.mkdir(); self.calls = []; self.fail = None; self.corrupt = False
+    def path(self, target):
+        remote, rest = target.split(':', 1)
+        return self.root / remote / rest
+    def __call__(self, args, timeout=None):
+        self.calls.append(args)
+        assert args[0] == 'rclone' and '--config' in args and '--cache-dir' in args
+        op = args[args.index('--low-level-retries') + 2]
+        if self.fail == op: raise RuntimeError('rclone exited 1: provider text with "quotes"')
+        if op == 'copyto':
+            rest = args[args.index('copyto') + 1:]
+            immutable = rest[0] == '--immutable'
+            src, dst = rest[1:] if immutable else rest
+            if ':' in dst and not dst.startswith('/'):
+                target = self.path(dst); data = pathlib.Path(src).read_bytes()
+                if target.exists() and target.read_bytes() != data: raise RuntimeError('immutable object differs')
+                target.parent.mkdir(parents=True, exist_ok=True); target.write_bytes(data + (b'!' if self.corrupt else b''))
+            else:
+                pathlib.Path(dst).write_bytes(self.path(src).read_bytes())
+            return b''
+        if op == 'lsjson':
+            target = self.path(args[-1])
+            return json.dumps([{'Name': target.name, 'Size': target.stat().st_size}] if target.exists() else []).encode()
+        raise AssertionError(op)
+
+class OffhostTest(unittest.TestCase):
+    def setUp(self):
+        self.assertEqual(os.getuid(), 0, 'run as root or under `unshare -r`')
+        self.tmp = tempfile.TemporaryDirectory(); self.root = pathlib.Path(self.tmp.name)
+        self.host = Host(self.root, offhost={'rcloneRemote': 'rora-offsite:rora-recovery', 'rcloneConfig': str(self.root / 'rclone.conf')})
+        self.remote = FakeRclone(self.root)
+    def tearDown(self):
+        self.tmp.cleanup()
+    def run_at(self, at, ok=True):
+        self.host.now = at
+        offhost = lambda config, point, clock: recovery.offhost_copy(config, point, clock, runner=self.remote)
+        return recovery.record_run(self.host.config, clock=self.host.clock, attempt=self.host.succeed if ok else self.host.fail, offhost=offhost)
+
+    def test_each_new_point_is_copied_off_host_and_verified_by_reading_it_back(self):
+        status = self.run_at(day(1))
+        self.assertEqual(status['offhost']['state'], 'copied'); self.assertEqual(status['offhost']['verified'], 'download')
+        name = status['point']
+        self.assertEqual((self.remote.root / 'rora-offsite' / 'rora-recovery' / name).read_bytes(), b'sealed synthetic point')
+        self.assertFalse(status['review']['required'])
+        self.assertIn('--immutable', self.remote.calls[0])
+        self.assertEqual(json.loads(self.host.status_file.read_text())['offhost']['lastCopiedPoint'], name)
+
+    def test_list_verification_compares_the_size(self):
+        self.host.config['offhost']['verify'] = 'list'
+        status = self.run_at(day(1))
+        self.assertEqual((status['offhost']['state'], status['offhost']['verified']), ('copied', 'list'))
+        self.assertEqual(self.remote.calls[-1][-2], 'lsjson')
+
+    def test_a_copy_that_reads_back_different_bytes_fails_and_opens_review(self):
+        self.remote.corrupt = True
+        status = self.run_at(day(1))
+        self.assertEqual(status['offhost']['state'], 'failed'); self.assertEqual(status['offhost']['errorCode'], 'offhost_verification_failed')
+        self.assertEqual(status['state'], 'succeeded', 'the local point still counts')
+        self.assertEqual(status['review']['reasons'], ['offhost_copy_failed', 'no_offhost_copy'])
+
+    def test_a_provider_error_is_a_constant_code_never_provider_text(self):
+        self.remote.fail = 'copyto'
+        status = self.run_at(day(1))
+        self.assertEqual(status['offhost']['errorCode'], 'offhost_copy_failed')
+        self.assertNotIn('quotes', self.host.status_file.read_text())
+
+    def test_missed_copies_keep_the_last_good_copy_and_escalate_after_two_days(self):
+        self.run_at(day(1))
+        self.remote.fail = 'copyto'
+        status = self.run_at(day(2))
+        self.assertEqual(status['offhost']['lastCopiedAt'], day(1).isoformat())
+        self.assertEqual(status['review']['reasons'], ['offhost_copy_failed']); self.assertFalse(status['review']['escalated'])
+        status = self.run_at(day(2, 8, 0))  # 27h44m after the last copy
+        self.assertIn('newest_offhost_copy_older_than_a_day', status['review']['reasons']); self.assertFalse(status['review']['escalated'])
+        status = self.run_at(day(2, 17, 0))  # 36h44m
+        self.assertTrue(status['review']['escalated'], 'only the off-host copy survives host loss')
+        self.remote.fail = None
+        status = self.run_at(day(4))
+        self.assertFalse(status['review']['required']); self.assertEqual(status['review']['lastIncident']['escalated'], True)
+
+    def test_a_failed_backup_copies_nothing_and_keeps_the_last_copy(self):
+        self.run_at(day(1))
+        status = self.run_at(day(1, 12, 0), ok=False)
+        self.assertEqual(status['offhost']['state'], 'no_new_point'); self.assertEqual(status['offhost']['lastCopiedAt'], day(1).isoformat())
+        self.assertEqual(len(self.remote.calls), 2)
+
+    def test_an_invalid_remote_is_refused_before_any_call(self):
+        for remote in ('', 'no-colon', '../x:y', 'r:../../etc', 'r:a b', 'r:$(x)'):
+            self.host.config['offhost'] = {'rcloneRemote': remote}
+            status = self.run_at(day(1))
+            self.assertEqual(status['offhost']['errorCode'], 'offhost_remote_invalid', remote)
+        self.assertEqual(self.remote.calls, [])
+
+    def test_an_unconfigured_job_keeps_its_status_shape(self):
+        host = Host(self.root / 'plain')
+        status = recovery.record_run(host.config, clock=host.clock, attempt=host.succeed, offhost=lambda *a: self.fail('not called'))
+        self.assertNotIn('offhost', status)
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

@@ -365,13 +365,14 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
   }, [base]);
 
   const discardMedia = useCallback(async (resourceId) => {
-    if (!resourceId) return;
-    try {
-      await axios.delete(`${base}/media/${encodeURIComponent(String(resourceId))}`, LOCAL_OUTCOME);
-    } catch {
-      // A staged image that could not be discarded is retained server-side with
-      // an explicit cleanup status; it is never authoritative Work state.
-    }
+    if (!resourceId) throw new Error('The staged image receipt is missing.');
+    const res = await axios.delete(`${base}/media/${encodeURIComponent(String(resourceId))}`, LOCAL_OUTCOME);
+    return res.data;
+  }, [base]);
+
+  const readUpload = useCallback(async uploadId => {
+    const res = await axios.get(`${base}/media/uploads/${encodeURIComponent(String(uploadId))}`, LOCAL_OUTCOME);
+    return res.data;
   }, [base]);
 
   // Both answer with the work and, when it is held for review, `review`
@@ -507,7 +508,7 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     loadMore,
     refresh,
     discussion,
-    actions: { checkManagement, readCreateReceipt, readWork, readRuntime, checkWorks, stageMedia, discardMedia, createWork, editWork, deleteWork, featureWork, share },
+    actions: { checkManagement, readCreateReceipt, readWork, readRuntime, checkWorks, stageMedia, discardMedia, readUpload, createWork, editWork, deleteWork, featureWork, share },
     newIdempotencyKey: uuid,
     errorCode,
     pendingManagement: operation.pending,

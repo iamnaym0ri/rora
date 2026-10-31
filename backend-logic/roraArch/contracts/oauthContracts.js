@@ -233,12 +233,19 @@ export function buildDiscordConnectorSnapshot(profile) {
     externalId: String(profile.id),
     username: String(profile.username || "").trim() || null,
     displayName: String(profile.global_name || profile.username || "").trim() || null,
-    avatar: profile.avatar
-      ? `https://cdn.discordapp.com/avatars/${profile.id}/${profile.avatar}.png`
-      : null,
+    // CS-1 (PS-SAFE-API-906): only Discord's avatar HASH is kept, never a cdn.discordapp.com URL. Rora
+    // never shows an external image it hasn't scanned; the card shows an avatar only once one is imported
+    // through admission (connectorContract.js discordIdentity / buildConnectorCardView).
+    avatarHash: discordAvatarHash(profile.avatar),
     accountCreatedAt: discordAccountCreatedAt(profile.id),
     connections: selectPublicDiscordConnections(profile.connections),
   };
+}
+
+/** Discord's avatar hash (32 hex, "a_" when animated), or null for anything else. */
+export function discordAvatarHash(value) {
+  const hash = typeof value === "string" ? value.trim() : "";
+  return /^(?:a_)?[0-9a-f]{32}$/.test(hash) ? hash : null;
 }
 
 /**

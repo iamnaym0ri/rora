@@ -446,18 +446,19 @@ describe("privileged route stress harness", () => {
     expect(mocks.state.runs).toHaveLength(0);
   });
 
-  test("step-up fallback pressure records success and failure run lifecycles", async () => {
+  // The raw step-up fallback was removed from requireExecutionIntentOrStepUp (a
+  // hardening: every high-blast action needs a fresh action-bound intent), so
+  // this pressure case now runs through the required intent path. It still
+  // proves that every success and every failure closes its run.
+  test("intent-bound pressure records success and failure run lifecycles", async () => {
     const app = buildApp();
-    const jobs = Array.from({ length: 20 }, (_, index) => {
+    const jobs = [];
+    for (let index = 0; index < 20; index += 1) {
       const shouldFail = index % 2 === 1;
-      return () => post(app, "/fulfillment/backer-codes/generate", {
-        ...backerBody({
-          count: 1,
-          source: shouldFail ? `fail-${index}` : `ok-${index}`,
-          stepUpToken: "valid-step-up",
-        }),
-      });
-    });
+      const body = backerBody({ count: 1, source: shouldFail ? `fail-${index}` : `ok-${index}` });
+      const intentToken = await issueIntent(app, { action: "generate_backer_code_batch", targetType: "platform", targetId: "backer_claim_codes", scope: backerScope(body) });
+      jobs.push(() => post(app, "/fulfillment/backer-codes/generate", { ...body, intentToken }));
+    }
 
     const { statusCounts } = await runScenario(jobs);
 
@@ -493,8 +494,13 @@ describe("privileged route stress harness", () => {
     const app = buildApp();
     const targetSessionIds = Array.from({ length: 12 }, (_, index) =>
       `44444444-4444-4444-8444-${String(index + 1).padStart(12, "0")}`);
-    const jobs = targetSessionIds.map((sessionId) => () =>
-      post(app, `/sessions/${sessionId}/revoke`, { stepUpToken: "valid-step-up" }));
+    // One action-bound intent per target session (the step-up fallback was removed; see above).
+    const jobs = [];
+    for (const sessionId of targetSessionIds) {
+      const intentToken = await issueIntent(app, { action: "revoke_sessions", targetType: "privileged_session", targetId: sessionId,
+        scope: { targetAccountId: "33333333-3333-4333-8333-333333333333", targetSessionId: sessionId } });
+      jobs.push(() => post(app, `/sessions/${sessionId}/revoke`, { intentToken }));
+    }
 
     const { statusCounts } = await runScenario(jobs);
 

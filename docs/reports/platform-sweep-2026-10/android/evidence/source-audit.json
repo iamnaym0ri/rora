@@ -1,0 +1,24 @@
+{
+  "at": "2026-10-28T23:01:44.035Z",
+  "base": "ca86a9e12a9b201c861f00a720cb6d5dedc5e991",
+  "product": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+  "frontendTree": "d41216028d5c9331694ea911e73a62e1c191ccd7",
+  "productFrontendTree": "d41216028d5c9331694ea911e73a62e1c191ccd7",
+  "trackedProductionFilesSearched": 1109,
+  "matches": [],
+  "deployGuards": [
+    {
+      "file": "rora-frontend/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "file": "rora-landing/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "file": "rora-waitlist/vercel.json",
+      "deploymentEnabled": false
+    }
+  ],
+  "limits": "Pattern inventory plus manually traced auth/storage/native/resource paths. Not whole-program taint analysis; zero pattern matches is not a complete XSS proof. node_modules runtime review limited to Capacitor 8.5.2 bridge/config."
+}

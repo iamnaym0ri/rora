@@ -133,10 +133,11 @@
   "description": "",
   "dependencies": {
     "@anthropic-ai/sdk": "^0.117.1",
+    "@hyzyla/pdfium": "3.0.0",
     "@supabase/supabase-js": "^2.91.1",
-    "axios": "1.18.0",
+    "axios": "1.21.0",
     "bcrypt": "^6.0.0",
-    "body-parser": "2.3.0",
+    "body-parser": "2.4.0",
     "connect-pg-simple": "^10.0.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
@@ -147,7 +148,8 @@
     "ioredis": "^5.10.0",
     "livekit-server-sdk": "^2.15.0",
     "mime-types": "^3.0.2",
-    "multer": "2.3.0",
+    "multer": "2.5.0",
+    "music-metadata": "12.3.2",
     "openai": "^7.10.0",
     "passport": "^0.7.0",
     "passport-discord-auth": "^1.2.0",
@@ -155,7 +157,7 @@
     "pg": "^8.17.2",
     "pino": "^10.3.1",
     "pino-http": "^11.0.0",
-    "sharp": "0.35.4",
+    "sharp": "0.35.5",
     "zod": "^4.3.6"
   },
   "devDependencies": {

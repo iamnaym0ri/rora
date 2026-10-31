@@ -1,0 +1,254 @@
+{
+ "startedAt": "2026-10-30T20:57:13.057Z",
+ "readOnly": "on",
+ "identity": "privileged-fallback",
+ "sessionRole": "postgres",
+ "result": [
+  {
+   "label": "reference_trigger_tables",
+   "ok": true,
+   "rows": [
+    {
+     "table_name": "channel_hub_attachment_stages"
+    },
+    {
+     "table_name": "channel_hub_message_attachments"
+    },
+    {
+     "table_name": "dm_messages"
+    },
+    {
+     "table_name": "main_messages"
+    },
+    {
+     "table_name": "rora_posts"
+    },
+    {
+     "table_name": "user_profiles"
+    },
+    {
+     "table_name": "verse_boards"
+    },
+    {
+     "table_name": "verse_chat_messages"
+    },
+    {
+     "table_name": "verse_resources"
+    },
+    {
+     "table_name": "verse_sub_accounts"
+    },
+    {
+     "table_name": "verses"
+    }
+   ],
+   "rowCount": 11
+  },
+  {
+   "label": "references_by_source",
+   "ok": true,
+   "rows": [
+    {
+     "source_table": "channel_hub_attachment_stages",
+     "active": true,
+     "n": "10"
+    },
+    {
+     "source_table": "channel_hub_message_attachments",
+     "active": true,
+     "n": "8"
+    },
+    {
+     "source_table": "dm_messages",
+     "active": true,
+     "n": "1"
+    },
+    {
+     "source_table": "main_messages",
+     "active": true,
+     "n": "35"
+    },
+    {
+     "source_table": "rora_posts",
+     "active": true,
+     "n": "111"
+    },
+    {
+     "source_table": "user_profiles",
+     "active": true,
+     "n": "13"
+    },
+    {
+     "source_table": "verse_boards",
+     "active": true,
+     "n": "2"
+    },
+    {
+     "source_table": "verse_resources",
+     "active": true,
+     "n": "13"
+    },
+    {
+     "source_table": "verse_sub_accounts",
+     "active": true,
+     "n": "111"
+    },
+    {
+     "source_table": "verses",
+     "active": true,
+     "n": "1"
+    }
+   ],
+   "rowCount": 10
+  },
+  {
+   "label": "owned_objects",
+   "ok": true,
+   "rows": [
+    {
+     "live": "481",
+     "live_uploads": "35",
+     "live_with_stage_hash": "35",
+     "live_uploads_without_stage": "0"
+    }
+   ],
+   "rowCount": 1
+  },
+  {
+   "label": "owned_by_provenance",
+   "ok": true,
+   "rows": [
+    {
+     "provenance_kind": "historical-inventory-classified:2026-09-08/clip-seed-corpus",
+     "live": "298"
+    },
+    {
+     "provenance_kind": "historical-inventory-classified:2026-09-08/dm-attachment-authored-row",
+     "live": "1"
+    },
+    {
+     "provenance_kind": "historical-inventory-classified:2026-09-08/verse-display-asset",
+     "live": "9"
+    },
+    {
+     "provenance_kind": "historical-server-path-and-authored-row:2026-09-07",
+     "live": "133"
+    },
+    {
+     "provenance_kind": "json:owner-requested-verse-display-replacement",
+     "live": "5"
+    },
+    {
+     "provenance_kind": "upload",
+     "live": "35"
+    }
+   ],
+   "rowCount": 6
+  },
+  {
+   "label": "stage_hash_shape",
+   "ok": true,
+   "rows": [
+    {
+     "stages": "55",
+     "with_object": "46",
+     "hex_hash": "55",
+     "distinct_objects": "46"
+    }
+   ],
+   "rowCount": 1
+  },
+  {
+   "label": "stage_status",
+   "ok": true,
+   "rows": [
+    {
+     "status": "cleaned",
+     "n": "1"
+    },
+    {
+     "status": "published",
+     "n": "54"
+    }
+   ],
+   "rowCount": 2
+  },
+  {
+   "label": "stage_indexes",
+   "ok": true,
+   "rows": [
+    {
+     "indexname": "media_upload_expiry"
+    },
+    {
+     "indexname": "media_upload_stages_bucket_object_key_key"
+    },
+    {
+     "indexname": "media_upload_stages_pkey"
+    },
+    {
+     "indexname": "media_upload_stages_request_key_key"
+    }
+   ],
+   "rowCount": 4
+  },
+  {
+   "label": "channel_hub_attachments",
+   "ok": true,
+   "rows": [
+    {
+     "n": "8",
+     "hashed": "8"
+    }
+   ],
+   "rowCount": 1
+  },
+  {
+   "label": "channel_hub_attachment_columns",
+   "ok": true,
+   "rows": [
+    {
+     "attname": "id"
+    },
+    {
+     "attname": "message_id"
+    },
+    {
+     "attname": "stage_id"
+    },
+    {
+     "attname": "ordinal"
+    },
+    {
+     "attname": "display_name"
+    },
+    {
+     "attname": "media_class"
+    },
+    {
+     "attname": "mime_type"
+    },
+    {
+     "attname": "size_bytes"
+    },
+    {
+     "attname": "sha256"
+    },
+    {
+     "attname": "created_at"
+    }
+   ],
+   "rowCount": 10
+  },
+  {
+   "label": "takedown_table_present",
+   "ok": true,
+   "rows": [
+    {
+     "present": false
+    }
+   ],
+   "rowCount": 1
+  }
+ ]
+}

@@ -14,6 +14,19 @@ import {
 } from "../../../main/contracts/editOutcome.js";
 import "../../../verse.css";
 import { useVerse } from "../../../verseContext.js";
+import { useDurableDraft } from "../../../platform/useDurableDraft.js";
+import { nativeSessionBoundary } from "../../../platform/sessionBoundary.js";
+import { unusableFileError, unusableFileMessage } from "../../../platform/mediaRefusal.js";
+
+// Refusal recovery never serializes File objects or temporary preview URLs.
+function recoverablePost(draft) {
+  return {
+    ...draft,
+    media: (draft.media || []).filter(item => !item.file),
+    missingFiles: (draft.media || []).some(item => item.file)
+      ? draft.media.filter(item => item.file).map(item => item.name) : draft.missingFiles || [],
+  };
+}
 
 const DEFAULT_AESTHETICS = [
   { key: "grunge", label: "Grunge" },
@@ -173,6 +186,14 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
   const { emitIntent } = useVerse();
 
   const draftKey = useMemo(() => `rora:aesthetics:postDraft:${verseId}`, [verseId]);
+  const refusalScope = `aesthetic-desktop:${verseId}:${data?.mode === 'edit' ? data?.postId : 'new'}`;
+  const scopeRef = useRef(refusalScope);
+  scopeRef.current = refusalScope;
+  const [savedRefusal, saveRefusal, refusalRecovery] = useDurableDraft(refusalScope, null);
+  const recoveredRef = useRef(savedRefusal);
+  recoveredRef.current = savedRefusal;
+  const fileRefusal = savedRefusal?.code || '';
+  const discardRefusal = refusalRecovery.discard;
   const maxFiles = behavior?.maxFiles ?? 10;
   const verseType = behavior?.verseType || "aesthetics";
 
@@ -195,8 +216,12 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
   const bodyScrollRef = useRef(null);
   const dragStateRef = useRef(null);
   const liveMediaRef = useRef([]);
+  const draftRef = useRef(null);
+  const submittingRef = useRef(false);
+  const loadedScopeRef = useRef(null);
+  const [loadedScope, setLoadedScope] = useState(null);
 
-  const [draft, setDraft] = useState(() => ({
+  const initialDraft = useMemo(() => ({
     mode: data?.mode || "create",
     postId: data?.postId || null,
 
@@ -216,7 +241,9 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
 
     style: { ...DEFAULT_POST_STYLE },
     media: [],
-  }));
+  }), [data?.mode, data?.postId, data?.presetAesthetic]);
+  const [draft, setDraft] = useState(initialDraft);
+  draftRef.current = draft;
 
   const closeImmediately = useCallback(() => {
     emitIntent({ type: "CLOSE_OVERLAY", payload: { from: "postCuration" } });
@@ -247,12 +274,28 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
     const requestedMode = data?.mode || "create";
 
     const load = async () => {
+      if (loadedScopeRef.current !== refusalScope) {
+        for (const item of liveMediaRef.current) {
+          if (item.file && item.url) URL.revokeObjectURL(item.url);
+        }
+      }
+      loadedScopeRef.current = null;
+      setLoadedScope(null);
+      submittingRef.current = false;
+      setDraft(initialDraft);
+      setLoading(false);
+      setInReview(null);
+      setError(null);
+      setRefusedFingerprint(null);
+      setActiveMediaId(null);
+      setStageIndex(0);
       setBooting(true);
       setBootError(null);
       setBaselineFingerprint(null);
+      const recovered = recoveredRef.current?.draft;
       try {
         if (requestedMode === "create") {
-          const raw = localStorage.getItem(draftKey);
+          const raw = recovered ? null : localStorage.getItem(draftKey);
           if (raw) {
             const parsed = JSON.parse(raw);
             if (mounted) {
@@ -266,6 +309,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
               }));
             }
           }
+          if (recovered && mounted) setDraft(recovered);
         }
 
         if (requestedMode === "edit") {
@@ -333,6 +377,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
               contentWarning: post?.contentWarning ?? false,
               style: { ...d.style, ...(post?.style || {}) },
               media: mediaFromServer,
+              ...(recovered || {}),
             }));
 
             const cover = mediaFromServer.find((x) => x.isCover) || mediaFromServer[0] || null;
@@ -353,7 +398,11 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
           setError("Your saved draft could not be restored. You can start a new post.");
         }
       } finally {
-        if (mounted) setBooting(false);
+        if (mounted) {
+          loadedScopeRef.current = refusalScope;
+          setLoadedScope(refusalScope);
+          setBooting(false);
+        }
       }
     };
 
@@ -361,7 +410,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
     return () => {
       mounted = false;
     };
-  }, [behavior?.fetchEndpoint, bootAttempt, data?.mode, data?.postId, draftKey, verseId, verseType]);
+  }, [behavior?.fetchEndpoint, bootAttempt, data?.mode, data?.postId, draftKey, initialDraft, refusalScope, verseId, verseType]);
 
   // Capture the complete post only after bootstrap succeeds. This makes an
   // untouched edit clean while still detecting visibility, safety toggles,
@@ -446,11 +495,21 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
 
   // Save non-file create draft
   useEffect(() => {
+    if (booting || inReview || loadedScope !== refusalScope || loadedScopeRef.current !== refusalScope) return;
+    // Only drafts that met a definite file refusal use this scoped recovery
+    // record. Keep subsequent edits too, including after explicit removal.
+    if (recoveredRef.current) {
+      saveRefusal(previous => ({ ...previous, draft: recoverablePost(draft) }));
+    }
     if (draft.mode !== "create") return;
     const rest = { ...draft };
     delete rest.media;
-    localStorage.setItem(draftKey, JSON.stringify(rest));
-  }, [draft, draftKey]);
+    try {
+      localStorage.setItem(draftKey, JSON.stringify(rest));
+    } catch {
+      setError("This draft cannot be saved on this device. Keep this screen open or copy your text.");
+    }
+  }, [booting, draft, draftKey, inReview, loadedScope, refusalScope, saveRefusal]);
 
   // keep hashtags synced from caption mentions
   useEffect(() => {
@@ -475,6 +534,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
   }, [stageIndex]);
 
   const addFiles = useCallback((files) => {
+    if (fileRefusal || submittingRef.current) return;
     const list = Array.from(files || []);
     if (!list.length) return;
 
@@ -507,9 +567,9 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
         nextMedia[0] = { ...nextMedia[0], isCover: true };
       }
 
-      return { ...d, media: nextMedia };
+      return { ...d, media: nextMedia, missingFiles: [] };
     });
-  }, [maxFiles]);
+  }, [fileRefusal, maxFiles]);
 
   const removeMedia = useCallback((id) => {
     setDraft((d) => {
@@ -534,7 +594,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
         setActiveMediaId(cover?.id || null);
       }
 
-      return { ...d, media: next };
+      return { ...d, media: next, missingFiles: [] };
     });
   }, [activeMediaId]);
 
@@ -735,11 +795,12 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
   const draftFingerprint = useMemo(() => postDraftFingerprint(draft), [draft]);
 
   const canPost = useMemo(() => {
+    if (fileRefusal) return false;
     if (refusedFingerprint !== null && refusedFingerprint === draftFingerprint) return false;
     const hasMedia = (draft.media || []).length > 0;
     const hasCaption = (draft.caption || "").trim().length > 0;
     return hasMedia || hasCaption;
-  }, [draft.caption, draft.media, draftFingerprint, refusedFingerprint]);
+  }, [draft.caption, draft.media, draftFingerprint, fileRefusal, refusedFingerprint]);
 
   const tallestImageRatio = useMemo(() => {
     const ratios = (draft.media || [])
@@ -767,7 +828,10 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
   }, [activeMedia?.id, updateMediaStyle]);
 
   const submit = useCallback(async () => {
-    if (!canPost || loading || inReview) return;
+    if (!canPost || loading || inReview || submittingRef.current) return;
+    const generation = nativeSessionBoundary.capture();
+    const currentSubmission = () => nativeSessionBoundary.current(generation) && scopeRef.current === refusalScope;
+    submittingRef.current = true;
 
     setLoading(true);
     setError(null);
@@ -823,6 +887,8 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
       const res = await axios.post(endpoint, fd, {
         headers: { "Content-Type": "multipart/form-data" },
       });
+      if (!currentSubmission()) return;
+      discardRefusal();
 
       const postId = res?.data?.postId || res?.data?.id || res?.data?.post?.id || null;
       try {
@@ -842,13 +908,35 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
       emitIntent({ type: "POST_CREATED", payload: { postId } });
       closeImmediately();
     } catch (e) {
-      console.error("[PostCuration] submit failed:", e);
+      if (!currentSubmission()) return;
+      if (unusableFileError(e)) {
+        const code = e.response.data.code;
+        const submitted = new Set(draft.media.filter(item => item.file).map(item => item.id));
+        for (const item of draft.media) {
+          if (submitted.has(item.id) && item.url) URL.revokeObjectURL(item.url);
+        }
+        // Fields may have changed while the request was pending. Preserve the
+        // current text/settings and existing media; only refused bytes leave.
+        const current = draftRef.current;
+        const remaining = current.media.filter(item => !submitted.has(item.id));
+        const media = remaining.length && !remaining.some(item => item.isCover)
+          ? remaining.map((item, index) => ({ ...item, isCover: index === 0 })) : remaining;
+        const retained = { ...current, media, missingFiles: [] };
+        saveRefusal({ code, draft: recoverablePost(retained) });
+        setDraft(retained);
+        setActiveMediaId(null);
+        setError(null);
+        return;
+      }
       // A refused post or edit wrote nothing: the draft stays open to be changed.
       const failure = editErrorOutcome(e);
       setRefusedFingerprint(failure.outcome === EDIT_OUTCOME.REFUSED ? draftFingerprint : null);
       setError(failure.notice || e?.response?.data?.error || e?.message || "Failed to publish post");
     } finally {
-      setLoading(false);
+      if (currentSubmission()) {
+        submittingRef.current = false;
+        setLoading(false);
+      }
     }
   }, [
     behavior.createEndpoint,
@@ -872,10 +960,13 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
     draft.visibility,
     draftFingerprint,
     draftKey,
+    discardRefusal,
     emitIntent,
     inReview,
     loading,
     normalizedAspectRatio,
+    refusalScope,
+    saveRefusal,
     verseId,
     verseType,
   ]);
@@ -992,10 +1083,12 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
         </div>
       ) : null}
 
-      {error ? (
+      {fileRefusal || error || refusalRecovery.notice || draft.missingFiles?.length ? (
         <div className="pc-alert pc-alert--error" role="alert">
           <div className="pc-alertTitle">Could not continue</div>
-          <div className="pc-alertMsg">{error}</div>
+          <div className="pc-alertMsg">{fileRefusal ? unusableFileMessage(fileRefusal) : error || refusalRecovery.notice || 'Reselect your files. Your text and settings were restored.'}</div>
+          {fileRefusal && refusalRecovery.notice ? <div className="pc-alertMsg">{refusalRecovery.notice}</div> : null}
+          {fileRefusal ? <button className="pc-btn pc-btn--ghost" type="button" disabled={loading} onClick={() => { saveRefusal(previous => ({ ...previous, code: '' })); setError(null); }}>Remove refused files</button> : null}
         </div>
       ) : null}
 
@@ -1009,7 +1102,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
             <button className="pc-btn pc-btn--ghost" type="button" onClick={() => setDiscardConfirm(false)}>
               Keep editing
             </button>
-            <button className="pc-btn pc-btn--primary" type="button" onClick={closeImmediately}>
+            <button className="pc-btn pc-btn--primary" type="button" onClick={() => { discardRefusal(); closeImmediately(); }}>
               Discard
             </button>
           </div>
@@ -1034,14 +1127,14 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
                     <div className="pc-cardHint">Upload up to {maxFiles} images/videos</div>
                   </div>
 
-                  <label className={`pc-btn pc-btn--ghost pc-fileBtn ${loading ? "is-disabled" : ""}`}>
+                  <label className={`pc-btn pc-btn--ghost pc-fileBtn ${loading || fileRefusal ? "is-disabled" : ""}`}>
                     Add media
                     <NativeFileInput
                       type="file"
                       multiple
                       accept="image/*,video/*"
                       onChange={(e) => addFiles(e.target.files)}
-                      disabled={loading}
+                      disabled={loading || Boolean(fileRefusal)}
                     />
                   </label>
                 </div>

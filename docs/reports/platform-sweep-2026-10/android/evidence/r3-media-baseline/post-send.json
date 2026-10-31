@@ -1,0 +1,1145 @@
+{
+  "at": "2026-10-30T23:17:51.154Z",
+  "evidence": "native + passive CDP network and DOM inspection",
+  "mode": "post",
+  "target": "button[data-role=composer-publish]",
+  "requests": [
+    {
+      "at": 1793402272049,
+      "monotonic": 2105235.222958,
+      "method": "POST",
+      "path": "/verses/aesthetic/posts/create",
+      "httpStatus": 200,
+      "responseAt": 1793402273844,
+      "response": {
+        "ok": true,
+        "postId": 3489,
+        "post": {
+          "id": 3489,
+          "media": [
+            {
+              "id": "ee479f12-84f9-4975-b634-eb15da724cb5"
+            }
+          ],
+          "hashtags": [],
+          "visibility": "public",
+          "metadata": {
+            "style": {},
+            "vibeTags": [],
+            "moderationGate": {
+              "checks": {
+                "text": {},
+                "media": {
+                  "digests": [
+                    null
+                  ],
+                  "objects": [
+                    {}
+                  ]
+                },
+                "policy": {},
+                "hardPolicy": {}
+              },
+              "reasonCodes": []
+            }
+          }
+        },
+        "review": {
+          "status": "in_review"
+        }
+      },
+      "completedAt": 1793402273865
+    },
+    {
+      "at": 1793402274843,
+      "monotonic": 2105238.421094,
+      "method": "GET",
+      "path": "/media/delivery-status/[redacted]",
+      "httpStatus": 200,
+      "responseAt": 1793402275573,
+      "completedAt": 1793402275574
+    },
+    {
+      "at": 1793402280579,
+      "monotonic": 2105244.157379,
+      "method": "GET",
+      "path": "/media/delivery-status/[redacted]",
+      "httpStatus": 200,
+      "responseAt": 1793402280840,
+      "completedAt": 1793402280843
+    },
+    {
+      "at": 1793402285846,
+      "monotonic": 2105249.425122,
+      "method": "GET",
+      "path": "/media/delivery-status/[redacted]",
+      "httpStatus": 200,
+      "responseAt": 1793402286220,
+      "completedAt": 1793402286223
+    },
+    {
+      "at": 1793402291226,
+      "monotonic": 2105254.804316,
+      "method": "GET",
+      "path": "/media/delivery-status/[redacted]",
+      "httpStatus": 200,
+      "responseAt": 1793402291544,
+      "completedAt": 1793402291546
+    },
+    {
+      "at": 1793402296551,
+      "monotonic": 2105260.129297,
+      "method": "GET",
+      "path": "/media/delivery-status/[redacted]",
+      "httpStatus": 200,
+      "responseAt": 1793402296786,
+      "completedAt": 1793402296789
+    },
+    {
+      "at": 1793402301793,
+      "monotonic": 2105265.371625,
+      "method": "GET",
+      "path": "/media/delivery-status/[redacted]"
+    }
+  ],
+  "samples": [
+    {
+      "at": 1793402272056,
+      "route": "/verse/aesthetics/compose",
+      "preview": [
+        {
+          "tag": "IMG",
+          "loaded": true,
+          "local": true
+        }
+      ],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402272295,
+      "route": "/verse/aesthetics/compose",
+      "preview": [
+        {
+          "tag": "IMG",
+          "loaded": true,
+          "local": true
+        }
+      ],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402272517,
+      "route": "/verse/aesthetics/compose",
+      "preview": [
+        {
+          "tag": "IMG",
+          "loaded": true,
+          "local": true
+        }
+      ],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402272734,
+      "route": "/verse/aesthetics/compose",
+      "preview": [
+        {
+          "tag": "IMG",
+          "loaded": true,
+          "local": true
+        }
+      ],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402272948,
+      "route": "/verse/aesthetics/compose",
+      "preview": [
+        {
+          "tag": "IMG",
+          "loaded": true,
+          "local": true
+        }
+      ],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402273170,
+      "route": "/verse/aesthetics/compose",
+      "preview": [
+        {
+          "tag": "IMG",
+          "loaded": true,
+          "local": true
+        }
+      ],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402273387,
+      "route": "/verse/aesthetics/compose",
+      "preview": [
+        {
+          "tag": "IMG",
+          "loaded": true,
+          "local": true
+        }
+      ],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402273603,
+      "route": "/verse/aesthetics/compose",
+      "preview": [
+        {
+          "tag": "IMG",
+          "loaded": true,
+          "local": true
+        }
+      ],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402273822,
+      "route": "/verse/aesthetics/compose",
+      "preview": [
+        {
+          "tag": "IMG",
+          "loaded": true,
+          "local": true
+        }
+      ],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402274040,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402274251,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402274466,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402274686,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402274901,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402275120,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402275340,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402275555,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402275772,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402276004,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402276215,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402276436,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402276656,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402276875,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402277104,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402277320,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402277535,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402277756,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402277984,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402278203,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402278417,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402278638,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402278853,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402279069,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402279297,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402279515,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402279735,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402279954,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402280171,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402280390,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402280603,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402280821,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402281049,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402281276,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402281505,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402281720,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402281932,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402282140,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402282350,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402282565,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402282782,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402283008,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402283220,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402283433,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402283653,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402283868,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402284086,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402284305,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402284514,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402284740,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402284971,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402285187,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402285408,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402285632,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402285858,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402286104,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402286322,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402286538,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402286756,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402286966,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402287184,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402287408,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402287635,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402287856,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402288069,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402288290,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402288504,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402288721,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402288935,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402289162,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402289388,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402289601,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402289822,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402290048,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402290270,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402290486,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402290702,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402290922,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402291138,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402291354,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402291568,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402291779,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402292018,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402292238,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402292456,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402292668,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402292882,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402293104,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402293324,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402293540,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402293753,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402293970,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402294186,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402294406,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402294617,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402294840,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402295056,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402295269,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402295487,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402295706,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402295923,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402296151,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402296370,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402296589,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402296797,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402297013,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402297234,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402297447,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402297669,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402297886,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402298107,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402298321,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402298550,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402298772,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402298985,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402299208,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402299440,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402299659,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402299885,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402300105,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402300322,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402300537,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402300755,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402300983,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402301199,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402301417,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402301636,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793402301852,
+      "route": "/verse/aesthetics/compose",
+      "preview": [],
+      "testRows": [],
+      "alerts": []
+    }
+  ],
+  "recipientObserved": false,
+  "postGuard": {
+    "route": "/verse/aesthetics/compose",
+    "value": "[sweep-test] r3 Aesthetic post timing.",
+    "count": 1
+  },
+  "intentAt": 1793402271411,
+  "targetCheck": {
+    "disabled": false,
+    "onTop": true,
+    "x": 939,
+    "y": 189
+  },
+  "native": {
+    "evidence": "native",
+    "at": [
+      939,
+      189
+    ],
+    "ok": true,
+    "action": "tap",
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  "actionFinishedAt": 1793402272047,
+  "finishedAt": 1793402302113
+}

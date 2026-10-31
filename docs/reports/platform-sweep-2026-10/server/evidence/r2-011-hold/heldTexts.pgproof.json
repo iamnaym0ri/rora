@@ -1,0 +1,77 @@
+{
+ "proof": "heldTexts.pgproof",
+ "image": "postgres:17",
+ "at": "2026-10-30T02:57:44.622Z",
+ "passed": 17,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "migration 11 applies, and applies again (idempotent)",
+   "ok": true
+  },
+  {
+   "name": "catalog: RLS on, no policy; service_role SELECT/INSERT/UPDATE/DELETE only; anon and authenticated have nothing",
+   "ok": true
+  },
+  {
+   "name": "D-066: the REAL store holds a request and reads it back through service_role",
+   "ok": true
+  },
+  {
+   "name": "receipt-first in real SQL (H1): the same request under the operation resolves to the same held id; a different request is a conflict; one row",
+   "ok": true
+  },
+  {
+   "name": "anon and authenticated cannot read or write held text (42501)",
+   "ok": true
+  },
+  {
+   "name": "CHECKs: no text once decided; held always has text; decided rows carry decision time and retention; bad shapes refused",
+   "ok": true
+  },
+  {
+   "name": "H4: a decided row needs BOTH decision timestamps; an undecided row neither (all four NULL combinations, per state class)",
+   "ok": true
+  },
+  {
+   "name": "the reviewer's expiry check: expires_at - (created_at + 14 days) drift is exactly 0 in a daylight-saving zone",
+   "ok": true
+  },
+  {
+   "name": "amended 11: release claim, decision detail and notice marker shapes (every side non-NULL boolean)",
+   "ok": true
+  },
+  {
+   "name": "D-066: the REAL decision path through service_role (claim, fence on the claim time, decided shapes, notice marker, takeover after the stale window)",
+   "ok": true
+  },
+  {
+   "name": "withdrawal in real SQL (contract .5): the real fence first, then the sender's held write becomes withdrawn (CHECK-valid, text cleared, no notice owed); the operation reads cancelled; a second withdrawal is a 409",
+   "ok": true
+  },
+  {
+   "name": "essential.held_texts in real SQL: expiry (CHECK-valid), a stale receiptless release closed unresolved, decision records past their year deleted",
+   "ok": true
+  },
+  {
+   "name": "amended 11 (contract .5): the in-doubt mark never sits on a held, refused or expired row; unresolved is a decided state; place and field receipt are bounded objects",
+   "ok": true
+  },
+  {
+   "name": "R1/R2 in real SQL (the real migration 10 functions): a committed in-doubt write is reconciled from its receipt with no second write; the fence decides cancel and refusal",
+   "ok": true
+  },
+  {
+   "name": "R3/R4 in real SQL: the place and field receipt survive the decision; the exact operation lookup and the context-filtered, cursor-complete list read decided rows through service_role",
+   "ok": true
+  },
+  {
+   "name": "account deletion cascades: deleting the person removes their held text and decision records",
+   "ok": true
+  },
+  {
+   "name": "rollback refuses while any row exists, then drops the table when empty",
+   "ok": true
+  }
+ ]
+}

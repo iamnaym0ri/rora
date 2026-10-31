@@ -1,0 +1,286 @@
+[
+  {
+    "id": "GHSA-vh66-26gq-q6x8",
+    "package": "axios",
+    "severity": "medium",
+    "url": "https://github.com/advisories/GHSA-vh66-26gq-q6x8",
+    "published": "2026-09-30T15:13:16Z",
+    "updated": "2026-09-30T15:13:17Z",
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "axios"
+        },
+        "vulnerable_version_range": ">= 1.7.0, < 1.20.0",
+        "first_patched_version": "1.20.0",
+        "vulnerable_functions": []
+      }
+    ]
+  },
+  {
+    "id": "GHSA-9fr6-4gfg-395g",
+    "package": "axios",
+    "severity": "medium",
+    "url": "https://github.com/advisories/GHSA-9fr6-4gfg-395g",
+    "published": "2026-09-30T15:12:49Z",
+    "updated": "2026-09-30T15:12:50Z",
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "axios"
+        },
+        "vulnerable_version_range": ">= 0.27.2, < 0.34.0",
+        "first_patched_version": "0.34.0",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "axios"
+        },
+        "vulnerable_version_range": ">= 1.0.0, < 1.20.0",
+        "first_patched_version": "1.20.0",
+        "vulnerable_functions": []
+      }
+    ]
+  },
+  {
+    "id": "GHSA-c29m-xwm3-cm6r",
+    "package": "axios",
+    "severity": "high",
+    "url": "https://github.com/advisories/GHSA-c29m-xwm3-cm6r",
+    "published": "2026-09-30T15:03:21Z",
+    "updated": "2026-09-30T15:03:23Z",
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "axios"
+        },
+        "vulnerable_version_range": ">= 1.16.1, < 1.20.0",
+        "first_patched_version": "1.20.0",
+        "vulnerable_functions": []
+      }
+    ]
+  },
+  {
+    "id": "GHSA-mghh-pgcx-3jjj",
+    "package": "axios",
+    "severity": "high",
+    "url": "https://github.com/advisories/GHSA-mghh-pgcx-3jjj",
+    "published": "2026-09-30T15:03:02Z",
+    "updated": "2026-09-30T15:03:03Z",
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "axios"
+        },
+        "vulnerable_version_range": ">= 1.15.0, < 1.20.0",
+        "first_patched_version": "1.20.0",
+        "vulnerable_functions": []
+      }
+    ]
+  },
+  {
+    "id": "GHSA-x97p-jq2g-jp4f",
+    "package": "axios",
+    "severity": "high",
+    "url": "https://github.com/advisories/GHSA-x97p-jq2g-jp4f",
+    "published": "2026-09-30T15:02:45Z",
+    "updated": "2026-09-30T15:02:48Z",
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "axios"
+        },
+        "vulnerable_version_range": ">= 0.28.0, < 0.34.0",
+        "first_patched_version": "0.34.0",
+        "vulnerable_functions": []
+      },
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "axios"
+        },
+        "vulnerable_version_range": ">= 1.15.1, < 1.20.0",
+        "first_patched_version": "1.20.0",
+        "vulnerable_functions": []
+      }
+    ]
+  },
+  {
+    "id": "GHSA-3pq3-5fj3-cg6v",
+    "package": "axios",
+    "severity": "high",
+    "url": "https://github.com/advisories/GHSA-3pq3-5fj3-cg6v",
+    "published": "2026-09-30T15:02:14Z",
+    "updated": "2026-09-30T15:02:15Z",
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "axios"
+        },
+        "vulnerable_version_range": ">= 1.13.0, < 1.20.0",
+        "first_patched_version": "1.20.0",
+        "vulnerable_functions": []
+      }
+    ]
+  },
+  {
+    "id": "GHSA-542g-h47m-68v8",
+    "package": "axios",
+    "severity": "high",
+    "url": "https://github.com/advisories/GHSA-542g-h47m-68v8",
+    "published": "2026-09-30T15:01:07Z",
+    "updated": "2026-09-30T15:01:08Z",
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "axios"
+        },
+        "vulnerable_version_range": ">= 1.13.0, < 1.20.0",
+        "first_patched_version": "1.20.0",
+        "vulnerable_functions": []
+      }
+    ]
+  },
+  {
+    "id": "GHSA-j8rh-479h-cp32",
+    "package": "axios",
+    "severity": "medium",
+    "url": "https://github.com/advisories/GHSA-j8rh-479h-cp32",
+    "published": "2026-09-30T15:35:14Z",
+    "updated": "2026-09-30T15:35:17Z",
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "axios"
+        },
+        "vulnerable_version_range": ">= 1.0.0, < 1.20.0",
+        "first_patched_version": "1.20.0",
+        "vulnerable_functions": []
+      }
+    ]
+  },
+  {
+    "id": "GHSA-4hqw-qxg8-jxx2",
+    "package": "axios",
+    "severity": "medium",
+    "url": "https://github.com/advisories/GHSA-4hqw-qxg8-jxx2",
+    "published": "2026-09-30T15:34:46Z",
+    "updated": "2026-09-30T15:34:47Z",
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "axios"
+        },
+        "vulnerable_version_range": ">= 1.12.0, < 1.20.0",
+        "first_patched_version": "1.20.0",
+        "vulnerable_functions": []
+      }
+    ]
+  },
+  {
+    "id": "GHSA-m8m8-qj5v-23w3",
+    "package": "axios",
+    "severity": "high",
+    "url": "https://github.com/advisories/GHSA-m8m8-qj5v-23w3",
+    "published": "2026-09-30T15:32:51Z",
+    "updated": "2026-09-30T15:32:57Z",
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "axios"
+        },
+        "vulnerable_version_range": ">= 1.15.2, < 1.20.0",
+        "first_patched_version": "1.20.0",
+        "vulnerable_functions": []
+      }
+    ]
+  },
+  {
+    "id": "GHSA-44g4-m2mj-wpvx",
+    "package": "axios",
+    "severity": "medium",
+    "url": "https://github.com/advisories/GHSA-44g4-m2mj-wpvx",
+    "published": "2026-09-30T15:32:30Z",
+    "updated": "2026-09-30T15:32:34Z",
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "axios"
+        },
+        "vulnerable_version_range": ">= 1.15.0, < 1.20.0",
+        "first_patched_version": "1.20.0",
+        "vulnerable_functions": []
+      }
+    ]
+  },
+  {
+    "id": "GHSA-r4gj-5m52-g5wh",
+    "package": "axios",
+    "severity": "high",
+    "url": "https://github.com/advisories/GHSA-r4gj-5m52-g5wh",
+    "published": "2026-09-30T15:31:58Z",
+    "updated": "2026-09-30T15:32:00Z",
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "axios"
+        },
+        "vulnerable_version_range": ">= 1.17.0, < 1.20.0",
+        "first_patched_version": "1.20.0",
+        "vulnerable_functions": []
+      }
+    ]
+  },
+  {
+    "id": "GHSA-q3jh-wrc6-jgq8",
+    "package": "follow-redirects",
+    "severity": "high",
+    "url": "https://github.com/advisories/GHSA-q3jh-wrc6-jgq8",
+    "published": "2026-10-20T17:58:04Z",
+    "updated": "2026-10-20T17:58:08Z",
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "follow-redirects"
+        },
+        "vulnerable_version_range": ">= 1.16.0, < 1.16.1",
+        "first_patched_version": "1.16.1",
+        "vulnerable_functions": []
+      }
+    ]
+  },
+  {
+    "id": "GHSA-8r9p-f939-6h3c",
+    "package": "follow-redirects",
+    "severity": "high",
+    "url": "https://github.com/advisories/GHSA-8r9p-f939-6h3c",
+    "published": "2026-10-20T17:53:05Z",
+    "updated": "2026-10-20T17:53:07Z",
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "npm",
+          "name": "follow-redirects"
+        },
+        "vulnerable_version_range": ">= 1.16.0, < 1.16.1",
+        "first_patched_version": "1.16.1",
+        "vulnerable_functions": []
+      }
+    ]
+  }
+]

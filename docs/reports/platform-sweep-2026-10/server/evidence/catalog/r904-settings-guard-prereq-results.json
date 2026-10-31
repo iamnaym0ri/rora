@@ -1,0 +1,273 @@
+{
+ "startedAt": "2026-10-30T21:33:22.248Z",
+ "readOnly": "on",
+ "identity": "privileged-fallback",
+ "sessionRole": "postgres",
+ "result": [
+  {
+   "label": "settings_triggers",
+   "ok": true,
+   "rows": [
+    {
+     "tgname": "age_privacy_settings",
+     "proname": "guard_age_settings_v1",
+     "tgenabled": "O"
+    },
+    {
+     "tgname": "durable_learning_withdrawal",
+     "proname": "queue_learning_cleanup_v1",
+     "tgenabled": "O"
+    },
+    {
+     "tgname": "media_cache_invalidation",
+     "proname": "media_authority_change_v2",
+     "tgenabled": "O"
+    }
+   ],
+   "rowCount": 3
+  },
+  {
+   "label": "settings_columns",
+   "ok": true,
+   "rows": [
+    {
+     "attname": "user_id",
+     "type": "bigint"
+    },
+    {
+     "attname": "settings",
+     "type": "jsonb"
+    },
+    {
+     "attname": "updated_at",
+     "type": "timestamp with time zone"
+    }
+   ],
+   "rowCount": 3
+  },
+  {
+   "label": "settings_fks",
+   "ok": true,
+   "rows": [
+    {
+     "conname": "rora_main_settings_user_id_fkey",
+     "references": "rora",
+     "confdeltype": "c"
+    }
+   ],
+   "rowCount": 1
+  },
+  {
+   "label": "privacy_choices_columns",
+   "ok": true,
+   "rows": [
+    {
+     "attname": "user_id",
+     "type": "bigint"
+    },
+    {
+     "attname": "path",
+     "type": "text"
+    },
+    {
+     "attname": "value",
+     "type": "jsonb"
+    },
+    {
+     "attname": "chosen_at",
+     "type": "timestamp with time zone"
+    },
+    {
+     "attname": "source",
+     "type": "text"
+    }
+   ],
+   "rowCount": 5
+  },
+  {
+   "label": "privacy_choices_constraints",
+   "ok": true,
+   "rows": [
+    {
+     "conname": "privacy_choices_pkey",
+     "contype": "p",
+     "def": "PRIMARY KEY (user_id, path)"
+    },
+    {
+     "conname": "privacy_choices_user_id_fkey",
+     "contype": "f",
+     "def": "FOREIGN KEY (user_id) REFERENCES rora(id) ON DELETE CASCADE"
+    }
+   ],
+   "rowCount": 2
+  },
+  {
+   "label": "privacy_choices_sources",
+   "ok": true,
+   "rows": [
+    {
+     "source": "settings_explicit_v1",
+     "n": "1"
+    }
+   ],
+   "rowCount": 1
+  },
+  {
+   "label": "guard_functions",
+   "ok": true,
+   "rows": [
+    {
+     "proname": "guard_age_settings_v1",
+     "def_md5": "1a77f1917af0141e5371d2247b1ee41c",
+     "def": "CREATE OR REPLACE FUNCTION public.guard_age_settings_v1()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nDECLARE protected boolean; baseline jsonb; p text; parts text[]; old_value jsonb; next_value jsonb;\nBEGIN\n SELECT public.protective_age_v2(is_minor, birth_date) INTO protected FROM public.rora WHERE id=NEW.user_id;\n protected:=coalesce(protected,true);\n baseline:=public.protective_settings_v1(NEW.settings);\n FOREACH p IN ARRAY ARRAY['privacy.profileVisibility','privacy.linkedAccountsVisibility','privacy.directMessagePolicy','privacy.friendRequestPolicy',\n 'verseSystem.data.allowPersonalization','verseSystem.data.allowTasteLearning','verseSystem.data.allowCooccurrenceLearning'] LOOP\n  IF NOT protected AND p<>'privacy.linkedAccountsVisibility' THEN CONTINUE; END IF;\n  parts:=string_to_array(p,'.');next_value:=NEW.settings #> parts;\n  IF next_value IS NULL OR (TG_OP='INSERT' AND NOT EXISTS(SELECT 1 FROM public.privacy_choices WHERE user_id=NEW.user_id AND path=p AND value=next_value)) THEN\n   IF parts[1]='privacy' THEN NEW.settings:=NEW.settings||jsonb_build_object('privacy',coalesce(NEW.settings->'privacy','{}')||jsonb_build_object(parts[2],baseline #> parts));\n   ELSE NEW.settings:=NEW.settings||jsonb_build_object('verseSystem',coalesce(NEW.settings->'verseSystem','{}')||jsonb_build_object('data',coalesce(NEW.settings #> '{verseSystem,data}','{}')||jsonb_build_object(parts[3],false))); END IF;\n  ELSIF next_value IS DISTINCT FROM (baseline #> parts) AND NOT EXISTS(SELECT 1 FROM public.privacy_choices WHERE user_id=NEW.user_id AND path=p AND value=next_value) THEN\n   IF TG_OP='UPDATE' AND next_value IS DISTINCT FROM (OLD.settings #> parts) THEN RAISE EXCEPTION 'privacy_choice_required' USING ERRCODE='42501'; END IF;\n  END IF;\n END LOOP;\n RETURN NEW;\nEND $function$\n"
+    },
+    {
+     "proname": "protective_age_v1",
+     "def_md5": "99dc26fb0edb8d94e2fce4aabb761648",
+     "def": "CREATE OR REPLACE FUNCTION public.protective_age_v1(b date)\n RETURNS boolean\n LANGUAGE sql\n STABLE\n SET search_path TO 'pg_catalog'\nAS $function$\n SELECT b IS NULL OR b<date '1900-01-01' OR b>(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date OR\n extract(year FROM (CURRENT_TIMESTAMP AT TIME ZONE 'UTC'))-extract(year FROM b)\n -CASE WHEN to_char(CURRENT_TIMESTAMP AT TIME ZONE 'UTC','MM-DD')<to_char(b,'MM-DD') THEN 1 ELSE 0 END <18\n$function$\n"
+    },
+    {
+     "proname": "protective_settings_v1",
+     "def_md5": "dd8fa36355d80afa76eda6081d2b0207",
+     "def": "CREATE OR REPLACE FUNCTION public.protective_settings_v1(doc jsonb)\n RETURNS jsonb\n LANGUAGE sql\n IMMUTABLE\n SET search_path TO 'pg_catalog'\nAS $function$\n SELECT coalesce(doc,'{}')||jsonb_build_object('privacy',coalesce(doc->'privacy','{}')||jsonb_build_object(\n 'profileVisibility',CASE WHEN doc #>> '{privacy,profileVisibility}'='private' THEN 'private' ELSE 'friends' END,\n 'linkedAccountsVisibility','self','directMessagePolicy',CASE WHEN doc #>> '{privacy,directMessagePolicy}'='none' THEN 'none' ELSE 'friends' END,\n 'friendRequestPolicy',CASE WHEN doc #>> '{privacy,friendRequestPolicy}'='none' THEN 'none' ELSE 'friends_of_friends' END),\n 'verseSystem',coalesce(doc->'verseSystem','{}')||jsonb_build_object('data',coalesce(doc #> '{verseSystem,data}','{}')||\n '{\"allowPersonalization\":false,\"allowTasteLearning\":false,\"allowCooccurrenceLearning\":false}'::jsonb))\n$function$\n"
+    },
+    {
+     "proname": "reapply_age_privacy_v1",
+     "def_md5": "d72921e7e1475f008aa546f31e0b7ccd",
+     "def": "CREATE OR REPLACE FUNCTION public.reapply_age_privacy_v1()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nDECLARE changed boolean;\nBEGIN\n changed := (OLD.birth_date IS NOT NULL AND NEW.birth_date IS NOT NULL AND NEW.birth_date IS DISTINCT FROM OLD.birth_date)\n   -- A new envelope alone is not a correction: key rotation and the daily\n   -- transition recheck re-seal the same date. The correction functions mark\n   -- their transaction, and only then does a replaced envelope count.\n   OR (OLD.birth_date_enc IS NOT NULL AND NEW.birth_date_enc IS NOT NULL AND NEW.birth_date_enc IS DISTINCT FROM OLD.birth_date_enc\n       AND current_setting('rora.birthday_correction', true) = 'on')\n   OR (public.protective_age_v2(NEW.is_minor, NEW.birth_date) IS DISTINCT FROM public.protective_age_v2(OLD.is_minor, OLD.birth_date));\n IF changed AND public.protective_age_v2(NEW.is_minor, NEW.birth_date) THEN\n  DELETE FROM public.privacy_choices WHERE user_id=NEW.id;\n  UPDATE public.rora_main_settings SET settings=public.protective_settings_v1(settings),updated_at=clock_timestamp() WHERE user_id=NEW.id;\n END IF;\n RETURN NEW;\nEND $function$\n"
+    },
+    {
+     "proname": "save_main_settings_choices_v1",
+     "def_md5": "f4f6a57fe07e9f20b8e0bfd521b455f0",
+     "def": "CREATE OR REPLACE FUNCTION public.save_main_settings_choices_v1(p_user bigint, p_settings jsonb, p_expected timestamp with time zone, p_choices text[] DEFAULT '{}'::text[])\n RETURNS rora_main_settings\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nDECLARE r public.rora_main_settings; p text; parts text[];\nBEGIN\n IF p_expected IS NULL THEN\n  INSERT INTO public.rora_main_settings(user_id,settings,updated_at) VALUES(p_user,'{}',clock_timestamp()) ON CONFLICT DO NOTHING;\n  SELECT * INTO r FROM public.rora_main_settings WHERE user_id=p_user FOR UPDATE;\n  p_expected:=r.updated_at;\n END IF;\n SELECT * INTO r FROM public.rora_main_settings WHERE user_id=p_user FOR UPDATE;\n IF NOT FOUND OR r.updated_at IS DISTINCT FROM p_expected THEN RAISE EXCEPTION 'settings_changed_reload' USING ERRCODE='40001'; END IF;\n FOREACH p IN ARRAY p_choices LOOP\n  IF p NOT IN ('privacy.profileVisibility','privacy.linkedAccountsVisibility','privacy.directMessagePolicy','privacy.friendRequestPolicy',\n   'verseSystem.data.allowPersonalization','verseSystem.data.allowTasteLearning','verseSystem.data.allowCooccurrenceLearning') THEN CONTINUE; END IF;\n  parts:=string_to_array(p,'.');\n  IF p_settings #> parts IS NOT NULL THEN\n   INSERT INTO public.privacy_choices(user_id,path,value,source) VALUES(p_user,p,p_settings #> parts,'settings_explicit_v1')\n    ON CONFLICT(user_id,path) DO UPDATE SET value=EXCLUDED.value,chosen_at=clock_timestamp(),source=EXCLUDED.source;\n  END IF;\n END LOOP;\n IF 'privacy.linkedAccountsVisibility'=ANY(p_choices) THEN\n  UPDATE public.user_connectors SET metadata=jsonb_set(coalesce(metadata,'{}'),'{importAudience}',p_settings #> '{privacy,linkedAccountsVisibility}')\n   WHERE user_id=p_user AND connector_type='social' AND connector_key='discord';\n END IF;\n UPDATE public.rora_main_settings SET settings=p_settings,updated_at=clock_timestamp() WHERE user_id=p_user RETURNING * INTO r;\n RETURN r;\nEND $function$\n"
+    }
+   ],
+   "rowCount": 5
+  },
+  {
+   "label": "rora_birthday_triggers",
+   "ok": true,
+   "rows": [
+    {
+     "tgname": "age_derivatives_guard",
+     "proname": "rora_age_derivatives_guard_v1"
+    },
+    {
+     "tgname": "corrected_age_privacy",
+     "proname": "reapply_age_privacy_v1"
+    }
+   ],
+   "rowCount": 2
+  },
+  {
+   "label": "guard_functions_2",
+   "ok": true,
+   "rows": [
+    {
+     "proname": "protective_age_v2",
+     "def_md5": "f3df2dc329fb8234b97f3672932d6ace",
+     "def": "CREATE OR REPLACE FUNCTION public.protective_age_v2(p_is_minor boolean, b date)\n RETURNS boolean\n LANGUAGE sql\n STABLE\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\n  SELECT CASE WHEN p_is_minor IS NOT NULL THEN p_is_minor ELSE public.protective_age_v1(b) END;\n$function$\n"
+    },
+    {
+     "proname": "queue_learning_cleanup_v1",
+     "def_md5": "f526422ac15d2e9fa54185cc493d124b",
+     "def": "CREATE OR REPLACE FUNCTION public.queue_learning_cleanup_v1()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nDECLARE p text; withdrawn boolean:=false;\nBEGIN\n FOREACH p IN ARRAY ARRAY['allowPersonalization','allowTasteLearning','allowCooccurrenceLearning'] LOOP\n  IF NEW.settings #>> ARRAY['verseSystem','data',p]='false'\n   AND (TG_OP='INSERT' OR OLD.settings #>> ARRAY['verseSystem','data',p] IS DISTINCT FROM 'false') THEN withdrawn:=true; END IF;\n END LOOP;\n IF withdrawn THEN\n  INSERT INTO public.learning_cleanup_state(user_id) VALUES(NEW.user_id) ON CONFLICT(user_id) DO UPDATE SET\n   erased_before=clock_timestamp(),requested_at=clock_timestamp(),pending=true,next_attempt_at=NULL,completed_at=NULL,error_code=NULL;\n END IF;RETURN NEW;\nEND $function$\n"
+    }
+   ],
+   "rowCount": 2
+  },
+  {
+   "label": "child_safety_hold_fn",
+   "ok": true,
+   "rows": [
+    {
+     "present": true
+    }
+   ],
+   "rowCount": 1
+  },
+  {
+   "label": "media_reference_columns",
+   "ok": true,
+   "rows": [
+    {
+     "attname": "bucket",
+     "type": "text"
+    },
+    {
+     "attname": "object_key",
+     "type": "text"
+    },
+    {
+     "attname": "source_table",
+     "type": "text"
+    },
+    {
+     "attname": "source_id",
+     "type": "text"
+    },
+    {
+     "attname": "owner_user_id",
+     "type": "bigint"
+    },
+    {
+     "attname": "scope_id",
+     "type": "text"
+    },
+    {
+     "attname": "active",
+     "type": "boolean"
+    }
+   ],
+   "rowCount": 7
+  },
+  {
+   "label": "media_reference_indexes",
+   "ok": true,
+   "rows": [
+    {
+     "indexname": "media_storage_references_pkey",
+     "indexdef": "CREATE UNIQUE INDEX media_storage_references_pkey ON public.media_storage_references USING btree (bucket, object_key, source_table, source_id)"
+    },
+    {
+     "indexname": "media_storage_references_source",
+     "indexdef": "CREATE INDEX media_storage_references_source ON public.media_storage_references USING btree (source_table, source_id)"
+    }
+   ],
+   "rowCount": 2
+  },
+  {
+   "label": "rora_fk_cascades_to_settings_tables",
+   "ok": true,
+   "rows": [
+    {
+     "tbl": "privacy_choices",
+     "conname": "privacy_choices_user_id_fkey",
+     "confdeltype": "c"
+    },
+    {
+     "tbl": "rora_main_settings",
+     "conname": "rora_main_settings_user_id_fkey",
+     "confdeltype": "c"
+    },
+    {
+     "tbl": "user_profiles",
+     "conname": "user_profiles_user_id_fkey",
+     "confdeltype": "c"
+    }
+   ],
+   "rowCount": 3
+  },
+  {
+   "label": "parent_tables_present",
+   "ok": true,
+   "rows": [
+    {
+     "links": false,
+     "controls": false
+    }
+   ],
+   "rowCount": 1
+  }
+ ]
+}

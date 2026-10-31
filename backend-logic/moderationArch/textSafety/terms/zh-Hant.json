@@ -1,0 +1,85 @@
+{
+ "_readme": [
+  "PS-SAFE-API-011 curated term list (coordinator decision 29 Oct). Only identity-targeting slurs and threat phrases; general profanity is not filtered.",
+  "Ids are opaque: logs and audits carry ids, never terms. Real terms appear only here and in test fixtures, never in production test traffic.",
+  "Excluded: 阿三, 棒子, 綠綠 (everyday words); 支那 alone (also the Japanese menu word 支那そば; 支那人 is in ja.json and matches in any script); LDNOOBW zh profanity and sexual words."
+ ],
+ "version": "zh-Hant-2026-10-30.1",
+ "sources": [
+  "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13",
+  "operator"
+ ],
+ "licence": "LDNOOBW entries: CC BY 4.0 (THIRD_PARTY_NOTICES); operator entries: Rora",
+ "terms": [
+  {
+   "id": "zh-Hant.refuse.001",
+   "term": "黑鬼",
+   "tier": "refuse",
+   "lang": "zh-Hant",
+   "source": "operator"
+  },
+  {
+   "id": "zh-Hant.refuse.002",
+   "term": "死基佬",
+   "tier": "refuse",
+   "lang": "zh-Hant",
+   "source": "operator"
+  },
+  {
+   "id": "zh-Hant.refuse.003",
+   "term": "日本鬼子",
+   "tier": "refuse",
+   "lang": "zh-Hant",
+   "source": "operator"
+  },
+  {
+   "id": "zh-Hant.refuse.004",
+   "term": "尼哥",
+   "tier": "refuse",
+   "lang": "zh-Hant",
+   "source": "operator"
+  },
+  {
+   "id": "zh-Hant.hold.001",
+   "term": "基佬",
+   "tier": "hold",
+   "lang": "zh-Hant",
+   "source": "operator"
+  },
+  {
+   "id": "zh-Hant.hold.002",
+   "term": "小日本",
+   "tier": "hold",
+   "lang": "zh-Hant",
+   "source": "operator"
+  },
+  {
+   "id": "zh-Hant.refuse.005",
+   "term": "我要殺了你",
+   "tier": "refuse",
+   "lang": "zh-Hant",
+   "source": "operator"
+  },
+  {
+   "id": "zh-Hant.refuse.006",
+   "term": "我會殺了你",
+   "tier": "refuse",
+   "lang": "zh-Hant",
+   "source": "operator"
+  },
+  {
+   "id": "zh-Hant.hold.003",
+   "term": "殺了你",
+   "tier": "hold",
+   "lang": "zh-Hant",
+   "source": "operator"
+  },
+  {
+   "id": "zh-Hant.hold.004",
+   "term": "去死",
+   "tier": "hold",
+   "lang": "zh-Hant",
+   "source": "operator"
+  }
+ ]
+}

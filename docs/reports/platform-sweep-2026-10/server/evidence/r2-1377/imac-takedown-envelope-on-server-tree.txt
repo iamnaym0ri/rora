@@ -1,0 +1,62 @@
+
+ RUN  v4.1.11 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+ ❯ tests/_imacTakedown.test.mjs (2 tests | 2 failed) 18ms
+     × failed and manual copies close permanently with outstanding work 10ms
+     × 201 matching copies: 200 removed, truncated true, outstanding 0; next decision refused 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/_imacTakedown.test.mjs > Reviewer R3 completion boundary (REPRO means defect present) > failed and manual copies close permanently with outstanding work
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/_imacTakedown.test.mjs:69:26
+     67|       findCopies:n=>copies.findIdenticalCopies(n,{objectsOf:objectsOf(…
+     68|       removeSubject:async s=>s.subjectId==='101'?{outcome:'removed'}:{…
+     69|     expect(out.complete).toBe(true);
+       |                          ^
+     70|     expect(out.record.copiesOutstanding).toBe(4);
+     71|     h.store.tables.takedown_requests.push({reference,status:'received'…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/_imacTakedown.test.mjs > Reviewer R3 completion boundary (REPRO means defect present) > 201 matching copies: 200 removed, truncated true, outstanding 0; next decision refused
+AssertionError: expected { complete: false, record: { …(17) } } to match object { complete: true, record: { …(3) } }
+(14 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "complete": true,
++   "complete": false,
+    "record": {
+-     "copiesOutstanding": 0,
++     "copiesOutstanding": 1,
+      "copiesRemoved": 200,
+      "copiesTruncated": true,
+    },
+  }
+
+ ❯ tests/_imacTakedown.test.mjs:80:17
+     78|     const out=await copies.removeTakedownContent({reference,named,
+     79|       findCopies:n=>copies.findIdenticalCopies(n,{objectsOf:objectsOf(…
+     80|     expect(out).toMatchObject({complete:true,record:{copiesTruncated:t…
+       |                 ^
+     81|     h.store.tables.takedown_requests.push({reference,status:'received'…
+     82|     await decideTakedownRequest({reference,decision:'removed',note:'[s…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 1 passed (3)
+   Start at  14:51:16
+   Duration  4.86s (transform 3.69s, setup 0ms, import 441ms, tests 4.70s, environment 0ms)
+

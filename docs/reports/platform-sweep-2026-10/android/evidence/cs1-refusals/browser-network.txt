@@ -1,0 +1,4 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright-cli -s=sweep-cs1 run-code --filename tests/fixtures/platform-sweep-cs1.browser.mjs
+### Error
+Error: zero external/real API requests: ["/rora/main/csrf","/rora/main/csrf","/rora/main/csrf","/rora/main/csrf","/rora/main/csrf","/rora/main/csrf"]

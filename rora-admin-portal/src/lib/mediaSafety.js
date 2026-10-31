@@ -7,6 +7,7 @@
 
 export const CHILD_SAFETY_RESTRICTED_CODES = Object.freeze(new Set([
   "csam",
+  "child_grooming",
   "csam_match",
   "child_safety_match",
   "csam_uncertain",

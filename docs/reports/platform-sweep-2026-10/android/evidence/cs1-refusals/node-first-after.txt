@@ -1,0 +1,19 @@
+✔ fixture is the fetched cs1 .1 contract, never a deployed contract (1.0714ms)
+✔ file_too_large_to_check: sender row and recovered row retain text and never offer resend (1.6047ms)
+✔ file_too_large_to_check: real Channel transport/controller refuses once, no Retry or Send (19.7487ms)
+✔ file_too_large_to_check: resources and Command Panel show only safe refusal copy (0.4872ms)
+✔ unsupported_media_type: sender row and recovered row retain text and never offer resend (0.2014ms)
+✔ unsupported_media_type: real Channel transport/controller refuses once, no Retry or Send (0.5496ms)
+✔ unsupported_media_type: resources and Command Panel show only safe refusal copy (0.1139ms)
+✔ invalid_media_bytes: sender row and recovered row retain text and never offer resend (0.2046ms)
+✔ invalid_media_bytes: real Channel transport/controller refuses once, no Retry or Send (0.5003ms)
+✔ invalid_media_bytes: resources and Command Panel show only safe refusal copy (0.2103ms)
+✔ 503 scanning uncertainty remains distinct, bounded, retryable; success is unchanged (0.8013ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 140.1933

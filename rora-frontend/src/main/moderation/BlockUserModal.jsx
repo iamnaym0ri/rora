@@ -201,6 +201,8 @@ export default function BlockUserModal({ target, onClose, onResolved }) {
     return (
       <MobileBottomSheet
         open={mobileSheetOpen}
+        portalToBody
+        layerClassName="rora-mod-phone-layer"
         className="main-messages-action-sheet main-moderation-action-sheet"
         title="Block or restrict"
         kicker="Conversation"

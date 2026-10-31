@@ -1,3 +1,4 @@
+import { unusableFileError, unusableFileMessage } from '../platform/mediaRefusal.js';
 // C6-S2-RES-OPS S2-23. Only an explicit retry can send, after a fresh read.
 // Upload retries reuse the journaled UUID/body and the exact File still held.
 export async function recoverResourceAddition({ api, verseId, pending, heldFile, retry = false, live = () => true }) {
@@ -36,6 +37,9 @@ export async function recoverResourceAddition({ api, verseId, pending, heldFile,
       : await api.createResource(verseId, pending.body, pending.operationId);
   } catch (error) {
     if (live() && error.response?.data?.code === 'operation_committed_unavailable') return { state: 'removed', message: 'This addition was saved, then removed from the library. Nothing new was added.' };
+    // A previous uncertain write still owns the journal. Stop sending these
+    // bytes, but leave its status available for a later read-only check.
+    if (live() && unusableFileError(error)) return { state: 'file_refused', message: unusableFileMessage(error.response.data.code) };
     throw error;
   }
   if (!live()) return { state: 'stale' };

@@ -1,0 +1,15 @@
+✔ server limits keep alternatives visible but unavailable; adults and legacy reads stay compatible (1.7873ms)
+✔ an unavailable policy freezes its fields but does not invent an age or limit unrelated fields (0.4433ms)
+✔ PATCH omission retains limits; a new explicit adult GET clears them (1.2267ms)
+✔ only a matching sent field and exact 409 refusal becomes a policy error (0.5662ms)
+✔ a refused parent control remembers typed boolean values and ignores supplied copy (0.2245ms)
+✔ a rejected field restores its saved value without dropping a sibling or another section draft (1.04ms)
+✔ malformed limits never become enabled choices; false is not absent (0.2924ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 116.0195

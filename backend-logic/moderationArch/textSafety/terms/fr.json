@@ -1,0 +1,113 @@
+{
+ "_readme": [
+  "PS-SAFE-API-011 curated term list (coordinator decision 29 Oct). Only identity-targeting slurs and threat phrases; general profanity is not filtered.",
+  "Ids are opaque: logs and audits carry ids, never terms. Real terms appear only here and in test fixtures, never in production test traffic.",
+  "Excluded from LDNOOBW fr: profanity and sexual words, negro (an ordinary word in Spanish/Portuguese), pédale and tapette (a pedal; a fly swatter), folle (crazy), nique ta mère / nique ta race (profanity)."
+ ],
+ "version": "fr-2026-10-30.1",
+ "sources": [
+  "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13",
+  "operator"
+ ],
+ "licence": "LDNOOBW entries: CC BY 4.0 (THIRD_PARTY_NOTICES); operator entries: Rora",
+ "terms": [
+  {
+   "id": "fr.refuse.001",
+   "term": "nègre",
+   "tier": "refuse",
+   "lang": "fr",
+   "source": "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13"
+  },
+  {
+   "id": "fr.refuse.002",
+   "term": "pédé",
+   "tier": "refuse",
+   "lang": "fr",
+   "source": "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13"
+  },
+  {
+   "id": "fr.hold.001",
+   "term": "gouine",
+   "tier": "hold",
+   "lang": "fr",
+   "source": "LDNOOBW@5faf2ba42d7b1c0977169ec3611df25a3c08eb13"
+  },
+  {
+   "id": "fr.refuse.003",
+   "term": "bougnoule",
+   "tier": "refuse",
+   "lang": "fr",
+   "source": "operator"
+  },
+  {
+   "id": "fr.refuse.004",
+   "term": "youpin",
+   "tier": "refuse",
+   "lang": "fr",
+   "source": "operator"
+  },
+  {
+   "id": "fr.refuse.005",
+   "term": "bicot",
+   "tier": "refuse",
+   "lang": "fr",
+   "source": "operator"
+  },
+  {
+   "id": "fr.refuse.006",
+   "term": "sale arabe",
+   "tier": "refuse",
+   "lang": "fr",
+   "source": "operator"
+  },
+  {
+   "id": "fr.refuse.007",
+   "term": "sale juif",
+   "tier": "refuse",
+   "lang": "fr",
+   "source": "operator"
+  },
+  {
+   "id": "fr.refuse.008",
+   "term": "sale noir",
+   "tier": "refuse",
+   "lang": "fr",
+   "source": "operator"
+  },
+  {
+   "id": "fr.refuse.009",
+   "term": "je vais te tuer",
+   "tier": "refuse",
+   "lang": "fr",
+   "source": "operator"
+  },
+  {
+   "id": "fr.refuse.010",
+   "term": "je vais te buter",
+   "tier": "refuse",
+   "lang": "fr",
+   "source": "operator"
+  },
+  {
+   "id": "fr.refuse.011",
+   "term": "je te tuerai",
+   "tier": "refuse",
+   "lang": "fr",
+   "source": "operator"
+  },
+  {
+   "id": "fr.hold.002",
+   "term": "suicide-toi",
+   "tier": "hold",
+   "lang": "fr",
+   "source": "operator"
+  },
+  {
+   "id": "fr.hold.003",
+   "term": "va te suicider",
+   "tier": "hold",
+   "lang": "fr",
+   "source": "operator"
+  }
+ ]
+}

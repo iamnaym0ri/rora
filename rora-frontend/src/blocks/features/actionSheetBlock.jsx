@@ -32,6 +32,7 @@ import {
 } from "../../verses/configCore/ownerConfigMutationAdapter.js";
 import "../../verse.css";
 import { DESTRUCTIVE_ACTION, confirmDestructive } from "../../commands/commandConfirmation.js";
+import { REPORT_REASONS as MAIN_REPORT_REASONS } from "../../main/moderation/reportCatalog.js";
 
 // ─── Sheet registry ────────────────────────────────────────────────────────
 // Implementations live below. Each is a small functional component that
@@ -1370,6 +1371,10 @@ const REPORT_REASONS = [
   { value: "harassment",      label: "Harassment" },
   { value: "hate",            label: "Hate" },
   { value: "sexual_content",  label: "Sexual content" },
+  // report-reasons-2026-10-31.2: these two route to Rora's restricted flow,
+  // never the Verse queue. The server resolves the existing local target IDs.
+  ...MAIN_REPORT_REASONS.filter(({ code }) => code === "csam" || code === "child_grooming")
+    .map(({ code, label }) => ({ value: code, label, childSafety: true })),
   { value: "violence",        label: "Violence" },
   { value: "scam",            label: "Scam / fraud" },
   { value: "off_topic",       label: "Off-topic" },
@@ -1378,12 +1383,14 @@ const REPORT_REASONS = [
 
 function ReportTargetSheet({ payload, close, ctx }) {
   const targetType = String(payload?.target_type || "message");
+  const reasons = REPORT_REASONS.filter((item) => !item.childSafety || ["message", "post", "user"].includes(targetType));
   const contextLabel = payload?.contextLabel || null;
   const [reason, setReason]   = useState("spam");
   const [details, setDetails] = useState("");
   const [busy, setBusy]       = useState(false);
   const [error, setError]     = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const childSafety = reasons.some((item) => item.value === reason && item.childSafety);
   // Owner, 28 Oct: a channel report names the channel it is about.
   const channels = targetType !== "channel" ? [] : (Array.isArray(ctx?.verseRooms) ? ctx.verseRooms : []).flatMap((room) => (Array.isArray(room?.channels) ? room.channels : [])
     .filter((channel) => Number(channel?.id) > 0)
@@ -1397,7 +1404,7 @@ function ReportTargetSheet({ payload, close, ctx }) {
   const subject = targetType === "channel" && pickedChannel?.name ? `channel #${pickedChannel.name}` : targetType === "verse" ? "this Verse" : contextLabel || targetType;
 
   const onSubmit = async () => {
-    if (busy || !ctx?.verseId) return;
+    if (busy || submitted || !ctx?.verseId || !reasons.some((item) => item.value === reason)) return;
     setBusy(true);
     setError("");
     try {
@@ -1416,13 +1423,33 @@ function ReportTargetSheet({ payload, close, ctx }) {
       // moderation target stays the resource.
       if (payload?.context && typeof payload.context === "object") body.context = payload.context;
       const res = await axios.post(`/verses/${ctx.verseId}/moderation/reports`, body);
-      if (res.data?.available === false) {
+      if (childSafety) {
+        // A legacy Verse-queue response or an ambiguous 2xx is not a receipt
+        // from the restricted route. Keep the details without confirming it.
+        const receipt = res.data;
+        const hasId = typeof receipt?.reportId === "string" ? Boolean(receipt.reportId.trim())
+          : Number.isSafeInteger(receipt?.reportId) && receipt.reportId > 0;
+        if (res.status === 201 && receipt?.childSafety === true && receipt.available !== false && hasId
+          && ["open", "under_review", "resolved_action", "resolved_no_action", "escalated"].includes(receipt.status)) {
+          setSubmitted("child-safety");
+        } else {
+          setError("Report not confirmed. Your details are kept.");
+        }
+      } else if (res.data?.available === false) {
         setError("Reporting backend is not available in this environment yet.");
       } else {
-        setSubmitted(true);
+        setSubmitted("verse");
       }
     } catch (e) {
-      setError(e?.response?.data?.error || "Failed to submit report");
+      if (childSafety && e?.response?.status === 409 && e.response.data?.code === "report_duplicate") {
+        setSubmitted("child-safety");
+      } else if (childSafety) {
+        // No provider/debug text or Verse-moderator attribution on this path.
+        setError(e?.response?.status === 429 ? "Too many reports. Please try again shortly."
+          : "Report not confirmed. Your details are kept.");
+      } else {
+        setError(e?.response?.data?.error || "Failed to submit report");
+      }
     } finally {
       setBusy(false);
     }
@@ -1432,7 +1459,8 @@ function ReportTargetSheet({ payload, close, ctx }) {
     return (
       <div className="v-sheet-body" data-role="report-target-sheet" data-state="submitted">
         <div className="v-sheet-row" data-role="report-success">
-          Thanks. Your report has been sent to the verse moderators.
+          {submitted === "child-safety" ? "Thanks. Your report has been sent to Rora for child-safety review."
+            : "Thanks. Your report has been sent to the verse moderators."}
         </div>
         <div className="v-sheet-foot">
           <button type="button" className="v-sheet-btn primary" onClick={close}>Close</button>
@@ -1444,7 +1472,9 @@ function ReportTargetSheet({ payload, close, ctx }) {
   return (
     <div className="v-sheet-body" data-role="report-target-sheet" data-target-type={targetType}>
       <p className="v-sheet-row v-sheet-intro">
-        You’re reporting <strong>{subject}</strong>. A moderator of this Verse will review it.
+        You’re reporting <strong>{subject}</strong>. {childSafety
+          ? "Child-safety reports go straight to Rora for child-safety review."
+          : "A moderator of this Verse will review it."}
       </p>
       {channels.length > 0 && (
         <div className="v-sheet-row">
@@ -1456,9 +1486,9 @@ function ReportTargetSheet({ payload, close, ctx }) {
       <div className="v-sheet-row">
         <span className="v-sheet-label" id="report-reason-label">Reason</span>
         <div className="v-sheet-choices" role="radiogroup" aria-labelledby="report-reason-label" data-role="report-reason">
-          {REPORT_REASONS.map((r) => (
+          {reasons.map((r) => (
             <button key={r.value} type="button" role="radio" aria-checked={reason === r.value} disabled={busy}
-              className={`v-sheet-choice${reason === r.value ? " is-selected" : ""}`} onClick={() => setReason(r.value)}>
+              className={`v-sheet-choice${reason === r.value ? " is-selected" : ""}`} onClick={() => { setReason(r.value); setError(""); }}>
               {r.label}
             </button>
           ))}
@@ -1473,7 +1503,7 @@ function ReportTargetSheet({ payload, close, ctx }) {
           rows={4}
           disabled={busy}
           data-role="report-details"
-          placeholder="Add context for the moderator"
+          placeholder={childSafety ? "Add context (optional)" : "Add context for the moderator"}
         />
       </label>
       {error && (

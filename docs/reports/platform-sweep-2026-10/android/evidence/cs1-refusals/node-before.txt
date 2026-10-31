@@ -1,0 +1,170 @@
+✔ fixture is the fetched cs1 .1 contract, never a deployed contract (1.2538ms)
+✖ file_too_large_to_check: sender row and recovered row retain text and never offer resend (1.1106ms)
+✖ file_too_large_to_check: real Channel transport/controller refuses once, no Retry or Send (19.6906ms)
+✖ file_too_large_to_check: resources and Command Panel show only safe refusal copy (0.3118ms)
+✔ unsupported_media_type: sender row and recovered row retain text and never offer resend (1.3895ms)
+✖ unsupported_media_type: real Channel transport/controller refuses once, no Retry or Send (0.5585ms)
+✖ unsupported_media_type: resources and Command Panel show only safe refusal copy (0.1728ms)
+✔ invalid_media_bytes: sender row and recovered row retain text and never offer resend (0.4986ms)
+✖ invalid_media_bytes: real Channel transport/controller refuses once, no Retry or Send (0.7539ms)
+✖ invalid_media_bytes: resources and Command Panel show only safe refusal copy (0.3217ms)
+✔ 503 scanning uncertainty remains distinct, bounded, retryable; success is unchanged (1.1208ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 4
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 142.311
+
+✖ failing tests:
+
+test at src\platform\cs1Refusals.test.mjs:26:3
+✖ file_too_large_to_check: sender row and recovered row retain text and never offer resend (1.1106ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - false
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/platform/cs1Refusals.test.mjs:30:53)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\platform\cs1Refusals.test.mjs:41:3
+✖ file_too_large_to_check: real Channel transport/controller refuses once, no Retry or Send (19.6906ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'retryable_failure'
+  - 'terminal_rejection'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/platform/cs1Refusals.test.mjs:51:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'retryable_failure',
+    expected: 'terminal_rejection',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\platform\cs1Refusals.test.mjs:59:3
+✖ file_too_large_to_check: resources and Command Panel show only safe refusal copy (0.3118ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'private provider detail'
+  - 'This file is too large to check.'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/platform/cs1Refusals.test.mjs:61:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'private provider detail',
+    expected: 'This file is too large to check.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\platform\cs1Refusals.test.mjs:41:3
+✖ unsupported_media_type: real Channel transport/controller refuses once, no Retry or Send (0.5585ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'retryable_failure'
+  - 'terminal_rejection'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/platform/cs1Refusals.test.mjs:51:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'retryable_failure',
+    expected: 'terminal_rejection',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\platform\cs1Refusals.test.mjs:59:3
+✖ unsupported_media_type: resources and Command Panel show only safe refusal copy (0.1728ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'private provider detail'
+  - "this file can't be used"
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/platform/cs1Refusals.test.mjs:61:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'private provider detail',
+    expected: "this file can't be used",
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\platform\cs1Refusals.test.mjs:41:3
+✖ invalid_media_bytes: real Channel transport/controller refuses once, no Retry or Send (0.7539ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'retryable_failure'
+  - 'terminal_rejection'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/platform/cs1Refusals.test.mjs:51:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'retryable_failure',
+    expected: 'terminal_rejection',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\platform\cs1Refusals.test.mjs:59:3
+✖ invalid_media_bytes: resources and Command Panel show only safe refusal copy (0.3217ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'private provider detail'
+  - "this file can't be used"
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/platform/cs1Refusals.test.mjs:61:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'private provider detail',
+    expected: "this file can't be used",
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

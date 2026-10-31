@@ -1,0 +1,2 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run eslint src/main/settings/parentControls.js src/main/settings/parentControlsController.js src/main/settings/parentControls.test.mjs src/main/settings/hooks/useParentControls.js src/main/settings/components/ParentControlsPanel.jsx src/main/settings/components/SettingsParentLink.jsx src/main/settings/parentLinkController.js tests/fixtures/parent-controls-data.mjs tests/fixtures/platform-sweep-parent-link.jsx tests/fixtures/platform-sweep-parent-controls.browser.mjs

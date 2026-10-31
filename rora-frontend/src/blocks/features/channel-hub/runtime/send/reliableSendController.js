@@ -1,5 +1,7 @@
 import { attachmentRules } from "../../../../../main/messages/lib/attachmentTypes.js";
+import { unusableFileCode, unusableFileMessage } from '../../../../../platform/mediaRefusal.js';
 import { CHANNEL_HUB_STAGE_SLOTS } from "../../../../../main/messages/lib/channelHubAttachmentRelease.js";
+import { heldTextDisposition, HELD_TEXT_COPY, HELD_TEXT_UNKNOWN_COPY } from '../../../../../platform/heldText.js';
 import {
   HUB_MAX_ATTACHMENTS,
   HUB_SEND_RECEIPT_STATUS,
@@ -22,6 +24,7 @@ export const RELIABLE_SEND_PHASE = Object.freeze({
   FAILED_TERMINAL: "failed_terminal",
   CANCELLED: "cancelled",
   OFFLINE_BLOCKED: "offline_blocked",
+  REVIEW_PENDING: "review_pending",
 });
 
 export const ATTACHMENT_STAGE_PHASE = Object.freeze({
@@ -46,6 +49,7 @@ const ACTIVE_PHASES = new Set([
   RELIABLE_SEND_PHASE.FAILED_RETRYABLE,
   RELIABLE_SEND_PHASE.FAILED_TERMINAL,
   RELIABLE_SEND_PHASE.OFFLINE_BLOCKED,
+  RELIABLE_SEND_PHASE.REVIEW_PENDING,
 ]);
 const MAX_ACTION_SCOPES = 8;
 const MAX_CANONICAL_IDS = 200;
@@ -86,12 +90,17 @@ function safeFailureReason(category) {
     attachment_unavailable: "The staged attachment is no longer available.",
     invalid_action: "This message is not valid for sending.",
     invalid_or_rejected: "The message was rejected and was not sent.",
+    content_refused: "This message can't be sent",
+    text_screening_unavailable: "This can't be sent right now. Try again.",
+    review_unsent: "This message wasn't sent. Your text is kept here.",
+    review_unavailable: "Couldn't check this message. Your saved text is kept; try checking again.",
     cancelled_local: "Sending was cancelled locally.",
   };
   return reasons[category] || "The message was not sent.";
 }
 
 function safeAttachmentFailureReason(category) {
+  if (unusableFileCode(category)) return unusableFileMessage(category);
   const reasons = {
     attachment_network_ambiguous: "Upload confirmation was interrupted. Retry safely with the same staging identity.",
     attachment_storage_unavailable: "Private attachment storage is temporarily unavailable.",
@@ -177,11 +186,19 @@ export function createReliableSendController({
   // stage slot, and the files in the order they were picked.
   const stagedAttachments = new Map();
   const canonicalIds = new Map();
+  const reviews = new Map();
+  let reviewFlight = null;
   let scope = null;
   let scopeKey = null;
   let online = true;
   let writeAvailable = false;
   let disposed = false;
+
+  function keepReviews(key, value) {
+    reviews.delete(key);
+    reviews.set(key, value);
+    while (reviews.size > MAX_ACTION_SCOPES) reviews.delete(reviews.keys().next().value);
+  }
 
   function actionForCurrentScope() {
     return scopeKey ? actions.get(scopeKey) || null : null;
@@ -242,6 +259,8 @@ export function createReliableSendController({
   function viewModel() {
     const draft = currentDraft();
     const record = actionForCurrentScope();
+    const review = reviews.get(scopeKey) || { items: [], error: '' };
+    const reviewBusy = reviewFlight?.key === scopeKey;
     const attachmentRecords = attachmentsForCurrentScope();
     const retryWaitMs = record?.failure?.retryAt == null
       ? 0
@@ -268,10 +287,11 @@ export function createReliableSendController({
     const validDraft = draft.text.length <= 2000
       && (!!draft.text.trim() || attachmentReady)
       && !attachmentBlocking;
-    const canSubmit = !!scope && writeAvailable && online && validDraft && canStartNew(record);
+    const canSubmit = !!scope && writeAvailable && online && validDraft && canStartNew(record) && !reviewBusy;
     const canRetry = !!record
       && [RELIABLE_SEND_PHASE.FAILED_RETRYABLE, RELIABLE_SEND_PHASE.OFFLINE_BLOCKED].includes(record.phase)
       && online
+      && !reviewBusy
       && retryWaitMs === 0;
     const pending = record && [
       RELIABLE_SEND_PHASE.SUBMITTING,
@@ -292,7 +312,8 @@ export function createReliableSendController({
           ambiguous: record.failure.ambiguous,
           retryAfterMs: retryWaitMs || null,
           delivery: record.failure.ambiguous ? "unknown" : "not_sent",
-          reason: safeFailureReason(record.failure.category),
+          reason: record.failure.ambiguous ? HELD_TEXT_UNKNOWN_COPY : safeFailureReason(record.failure.category),
+          guidelines: record.failure.category === 'content_refused',
         }
       : null;
 
@@ -348,6 +369,22 @@ export function createReliableSendController({
       receipt: cloneReceipt(record?.receipt),
       acceptedStatus: record?.receipt?.status || null,
       failure,
+      review: {
+        items: review.items.map(item => ({ heldId: item.heldId, text: item.text, unconfirmed: item.deliveryUnconfirmed === true })),
+        busy: reviewBusy, error: review.error,
+        notice: review.notice || '',
+        available: !!scope && online && typeof transport.listReviews === 'function',
+      },
+      savedMessage: record && !record.receipt && record.phase !== RELIABLE_SEND_PHASE.SETTLED ? {
+        heldId: record.held?.heldId || null,
+        text: record.request.body,
+        waiting: record.phase === RELIABLE_SEND_PHASE.REVIEW_PENDING,
+        message: record.held?.state === 'held' && !record.held.deliveryUnconfirmed ? HELD_TEXT_COPY : HELD_TEXT_UNKNOWN_COPY,
+        canCheck: online && !reviewBusy && record.phase !== RELIABLE_SEND_PHASE.SUBMITTING && typeof transport.readReview === 'function',
+        canWithdraw: online && !reviewBusy && record.held?.state === 'held' && !record.held.deliveryUnconfirmed,
+        canRevise: !reviewBusy && record.phase === RELIABLE_SEND_PHASE.FAILED_TERMINAL && record.failure?.ambiguous === false && !draft.text,
+        hasAttachments: record.request.attachments.length > 0,
+      } : null,
       attemptCount: record?.attemptCount || 0,
     });
   }
@@ -355,8 +392,8 @@ export function createReliableSendController({
   function persistAction(key, record) {
     if (!actionStore) return true;
     if (record.phase === RELIABLE_SEND_PHASE.SETTLED) { actionStore.remove(key); return true; }
-    const { request, phase, receipt, failure, attemptCount, dispatched, createdAt } = record;
-    return actionStore.save(key, { v: 1, request, phase, receipt, failure, attemptCount, dispatched, createdAt });
+    const { request, phase, receipt, failure, attemptCount, dispatched, createdAt, held } = record;
+    return actionStore.save(key, { v: 1, request, phase, receipt, failure, attemptCount, dispatched, createdAt, held });
   }
   function publish() {
     if (disposed) return;
@@ -392,12 +429,89 @@ export function createReliableSendController({
   }
 
   function clearAllState() {
+    reviewFlight?.abort.abort();
+    reviewFlight = null;
+    reviews.clear();
     for (const record of actions.values()) record.abortController?.abort();
     for (const set of stagedAttachments.values()) abandonAttachmentSet(set);
     actions.clear();
     stagedAttachments.clear();
     canonicalIds.clear();
     draftMemory.clearAll();
+  }
+
+  function applyReview(record, item) {
+    record.held = item;
+    const outcome = heldTextDisposition(item);
+    if (outcome === 'sent') {
+      // The decision proves delivery even after the ordinary receipt expires.
+      // Never fabricate a stage row or resend to obtain a message id.
+      record.phase = RELIABLE_SEND_PHASE.SETTLED;
+      record.failure = null;
+    } else if (outcome === 'unsent') {
+      record.phase = RELIABLE_SEND_PHASE.FAILED_TERMINAL;
+      record.failure = { category: item.state === 'cancelled' ? 'review_unsent' : 'content_refused', retryable: false, ambiguous: false };
+    } else {
+      record.phase = RELIABLE_SEND_PHASE.REVIEW_PENDING;
+      record.failure = null;
+    }
+  }
+
+  // All recovery begins with exact namespace + operation reads. An explicit
+  // missing held record permits a bounded SAME-payload retry only for the
+  // ordinary receipted sender. It never clears a known hold or proves delivery.
+  async function checkReview({ retry = false, withdraw = false } = {}) {
+    if (!scope || !online || reviewFlight) return null;
+    if (!retry && typeof transport.readReview !== 'function' && typeof transport.listReviews !== 'function') return null;
+    const key = scopeKey, record = actionForCurrentScope(), target = { ...scope };
+    if (!record && typeof transport.listReviews !== 'function') return null;
+    if (record?.phase === RELIABLE_SEND_PHASE.SUBMITTING) return null;
+    const run = { key, abort: createAbortController() };
+    reviewFlight = run;
+    const current = () => !disposed && reviewFlight === run && scopeKey === key && (!record || actions.get(key) === record);
+    const previous = reviews.get(key) || { items: [], error: '' };
+    let retryMissing = false;
+    publish();
+    let timer;
+    try {
+      const work = async () => {
+        if (record && !record.receipt && typeof transport.readReview === 'function') {
+          const item = withdraw
+            ? await transport.withdrawReview(record.request, record.held, { signal: run.abort.signal })
+            : await transport.readReview(record.request, { signal: run.abort.signal });
+          if (!current()) return;
+          if (item) {
+            if (record.held?.heldId && record.held.heldId !== item.heldId) throw Error('Review identity changed.');
+            applyReview(record, item);
+            if (heldTextDisposition(item) === 'sent') keepReviews(key, { ...previous, notice: 'Your message was sent.' });
+          }
+          else if (record.held) throw Error('A known review is unavailable.');
+          else retryMissing = retry;
+          publish();
+        } else if (retry) {
+          // No recovery API means there is no status-first retry.
+          throw Error('Review status is unavailable.');
+        }
+        if (typeof transport.listReviews === 'function') {
+          const items = await transport.listReviews(target, { signal: run.abort.signal });
+          if (!current()) return;
+          keepReviews(key, { items, error: '', notice: reviews.get(key)?.notice || '' });
+        }
+      };
+      await Promise.race([work(), new Promise((_, reject) => {
+        timer = setTimeout(() => { run.abort.abort(); reject(Error('Review read interrupted.')); }, attemptTimeoutMs);
+        timer.unref?.();
+      })]);
+    } catch (error) {
+      retryMissing = false;
+      if (current()) keepReviews(key, { ...(reviews.get(key) || previous),
+        ...([401, 403].includes(error?.response?.status) ? { items: [] } : {}), error: safeFailureReason('review_unavailable') });
+    } finally {
+      clearTimeout(timer);
+      if (reviewFlight === run) { reviewFlight = null; publish(); }
+    }
+    if (retryMissing && !disposed && scopeKey === key && actions.get(key) === record) return dispatch(record, key);
+    return null;
   }
 
   async function dispatch(record, key) {
@@ -443,6 +557,13 @@ export function createReliableSendController({
       finally { clearTimeout(timer); abortController.signal.removeEventListener("abort", onAbort); }
       if (disposed || record.generation !== generation || actions.get(key) !== record) return null;
       record.abortController = null;
+      if (receipt?.held) {
+        applyReview(record, receipt.held);
+        const previous = reviews.get(key) || { items: [], error: '' };
+        keepReviews(key, { items: [receipt.held, ...previous.items.filter(item => item.heldId !== receipt.held.heldId)], error: '' });
+        publish();
+        return null;
+      }
       record.receipt = receipt;
       const committedStages = new Set((receipt.attachments || []).map((item) => item.stageId));
       for (const attachment of stagedAttachments.get(key)?.items || []) {
@@ -476,7 +597,9 @@ export function createReliableSendController({
       record.failure = {
         category: String(error?.category || "invalid_or_rejected"),
         retryable,
-        ambiguous: error?.ambiguous === true,
+        // A refusal of a later HTTP attempt cannot disprove the first write.
+        // Only the exact .6 status read may retire that uncertainty.
+        ambiguous: error?.ambiguous === true || record.attemptCount > 1,
         retryAt: Number.isFinite(error?.retryAfterMs)
           ? clock() + Math.max(0, error.retryAfterMs)
           : null,
@@ -537,6 +660,7 @@ export function createReliableSendController({
     bindScope(nextScope, { isOnline = online, canWrite = false } = {}) {
       const normalized = normalizeComposerScope(nextScope);
       const nextKey = composerScopeKey(normalized);
+      if (scopeKey !== nextKey) { reviewFlight?.abort.abort(); reviewFlight = null; }
       const identityChanged = !normalized
         || !scope
         || normalized.accountId !== scope.accountId
@@ -552,8 +676,10 @@ export function createReliableSendController({
         if (saved?.v === 1 && saved.request?.target?.channelId === normalized.channelId
           && saved.request?.target?.verseId === normalized.verseId && saved.request?.target?.roomId === normalized.roomId) {
           touchAction(scopeKey, { ...saved, generation: 0, abortController: null,
-            phase: saved.receipt ? RELIABLE_SEND_PHASE.RECONCILING : RELIABLE_SEND_PHASE.FAILED_RETRYABLE,
-            failure: saved.receipt ? null : { category: 'network_ambiguous', retryable: true, ambiguous: saved.dispatched, retryAt: null } });
+            phase: saved.receipt ? RELIABLE_SEND_PHASE.RECONCILING : saved.held ? RELIABLE_SEND_PHASE.REVIEW_PENDING
+              : saved.phase === RELIABLE_SEND_PHASE.FAILED_TERMINAL && saved.failure?.ambiguous === false ? saved.phase : RELIABLE_SEND_PHASE.FAILED_RETRYABLE,
+            failure: saved.receipt || saved.held ? null : saved.phase === RELIABLE_SEND_PHASE.FAILED_TERMINAL && saved.failure?.ambiguous === false ? saved.failure
+              : { category: 'network_ambiguous', retryable: true, ambiguous: saved.dispatched, retryAt: null } });
         }
       }
       online = isOnline === true;
@@ -671,7 +797,7 @@ export function createReliableSendController({
       return viewModel();
     },
     async send() {
-      if (!scope) return null;
+      if (!scope || reviewFlight) return null;
       const existing = actionForCurrentScope();
       if (existing && ACTIVE_PHASES.has(existing.phase)) return null;
       if (!writeAvailable) return null;
@@ -682,6 +808,7 @@ export function createReliableSendController({
       if (!body && !ready) return null;
       if (body.length > 2000) return null;
       if (staged.length > 0 && !ready) return null;
+      if (reviews.has(scopeKey)) keepReviews(scopeKey, { ...reviews.get(scopeKey), notice: '' });
       const actionKey = (staged.length > 0 ? attachmentSetForCurrentScope().actionKey : null) || uuidGenerator();
       if (!uuid(actionKey)) throw new TypeError("UUID generator returned an invalid action identity");
       const request = freezeAction(createHubSendAction({
@@ -734,7 +861,27 @@ export function createReliableSendController({
         publish();
         return null;
       }
-      return dispatch(record, scopeKey);
+      // A request saved before any dispatch has nothing to recover yet.
+      if (!record.dispatched) return dispatch(record, scopeKey);
+      return checkReview({ retry: true });
+    },
+    checkReview() { return checkReview(); },
+    withdrawReview() {
+      if (!viewModel().savedMessage?.canWithdraw) return null;
+      return checkReview({ withdraw: true });
+    },
+    revise() {
+      if (!scope || !viewModel().savedMessage?.canRevise) return viewModel();
+      const record = actionForCurrentScope();
+      // Copy before retiring the operation. Never overwrite a newer draft.
+      draftMemory.save(scope, { text: record.request.body, replyToMessageId: record.request.replyToMessageId, attachments: [] });
+      if (currentDraft().storageNotice) { publish(); return viewModel(); }
+      actionStore?.remove(scopeKey);
+      actions.delete(scopeKey);
+      abandonAttachmentSet(attachmentSetForCurrentScope());
+      stagedAttachments.delete(scopeKey);
+      publish();
+      return viewModel();
     },
     cancel() {
       const record = actionForCurrentScope();
@@ -754,6 +901,7 @@ export function createReliableSendController({
     },
     abandon() {
       const record = actionForCurrentScope();
+      if (reviewFlight || record?.phase === RELIABLE_SEND_PHASE.REVIEW_PENDING || record?.phase === RELIABLE_SEND_PHASE.SUBMITTING) return viewModel();
       if (record?.dispatched && record?.failure?.ambiguous) return viewModel();
       if (scopeKey) actionStore?.remove(scopeKey);
       record?.abortController?.abort();

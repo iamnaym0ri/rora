@@ -1,0 +1,35 @@
+{
+  "at": "2026-10-29T01:46:04.100Z",
+  "proof": "installed Android/native actions + source + four existing isolated helper tests; docs/preservation checks",
+  "findings": 14,
+  "counts": {
+    "P0": 1,
+    "P1": 5,
+    "P2": 7,
+    "P3": 1
+  },
+  "originalDraftsPreserved": 4,
+  "totalDrafts": 5,
+  "allFiveRowsUnchanged": true,
+  "sessionPushCsrfHashesUnchanged": true,
+  "journalAndMirrorUnchanged": true,
+  "pendingActions": 0,
+  "pendingMutations": 0,
+  "phoneLockReleased": true,
+  "phoneForwardsEmpty": true,
+  "productTree": "d41216028d5c9331694ea911e73a62e1c191ccd7",
+  "guardedSites": 3,
+  "sharedReturnTests": 4,
+  "testCoverageLimit": "Existing helper tests do not cover the failing SharedVersePostDialog route",
+  "boundedTextFiles": 13,
+  "boundedSecretPatternHits": 0,
+  "installedApkSha256": "46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b",
+  "installedIdentityMethod": "Fresh adb shell sha256sum of pm path com.rorasocial.app during own lock; same version/update metadata",
+  "screenshots": {
+    "block-confirmation.png": "ddabac56cf83b41825a1a591c8be212948e23f01a21e4d0240cc945e40bf85e2",
+    "block-recheck.png": "936b837a00dcce6b6b03e843491f372cbfc01a49148760ca7f2fe571ce5f93d3",
+    "feed-scroll.png": "22679c1ad3d9561ce6a776e3ac5b0f8e34d39110b64c87336fc933e5ea502f42",
+    "shared-post.png": "d7790cfb06268f18274718dd98a048f862739652debbebe72d63337a6a787923",
+    "shared-return.png": "8d393ce5c91b5001430d453c4a1113fc6d30f3cd1df23b744857a6554911530a"
+  }
+}

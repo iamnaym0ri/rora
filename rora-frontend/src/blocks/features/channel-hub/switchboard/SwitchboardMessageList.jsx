@@ -24,6 +24,7 @@ import { messageIsTombstone, formatActivityTime } from "./switchboardViewModel.j
 // Track A / A2a — outreach draft preview mode (null for every live Verse).
 import { useDraftPreview } from "../../../../draftPreview/draftPreviewContext.js";
 import DraftPlaceholder from "../../../../draftPreview/DraftPlaceholder.jsx";
+import InfoLink from "../../../../pages/legal/InfoLink.jsx";
 
 function MessageAttachment({
   messageId,
@@ -33,12 +34,16 @@ function MessageAttachment({
   onReleaseAttachmentPreview,
   accessStatus,
   preview,
+  loadingOnError = false,
 }) {
   const isImage = attachment.mediaClass === "image";
   const previewStatus = preview?.status || "idle";
+  const previousLoading = useRef(loadingOnError);
 
   useEffect(() => {
-    if (isImage && previewStatus === "idle" && typeof onLoadAttachmentPreview === "function") {
+    const released = previousLoading.current && !loadingOnError;
+    previousLoading.current = loadingOnError;
+    if (isImage && (previewStatus === "idle" || (released && previewStatus === "error" && preview?.notReady)) && typeof onLoadAttachmentPreview === "function") {
       onLoadAttachmentPreview(messageId, attachment.attachmentId);
     }
   }, [
@@ -47,13 +52,15 @@ function MessageAttachment({
     messageId,
     onLoadAttachmentPreview,
     previewStatus,
+    preview?.notReady,
+    loadingOnError,
   ]);
 
   useEffect(() => () => {
-    if (isImage && typeof onReleaseAttachmentPreview === "function") {
+    if (typeof onReleaseAttachmentPreview === "function") {
       onReleaseAttachmentPreview(attachment.attachmentId);
     }
-  }, [attachment.attachmentId, isImage, onReleaseAttachmentPreview]);
+  }, [attachment.attachmentId, onReleaseAttachmentPreview]);
 
   if (isImage) {
     if (previewStatus === "ready" && preview?.objectUrl) {
@@ -70,8 +77,10 @@ function MessageAttachment({
       );
     }
 
+    const waitingForBytes = loadingOnError && (previewStatus === "idle" || previewStatus === "loading" || preview?.notReady);
     return (
-      <span className="sbw-msg-media sbw-msg-media-placeholder">
+      <span className="sbw-msg-media sbw-msg-media-placeholder" aria-label={waitingForBytes ? attachment.name : undefined}>
+        {!waitingForBytes && <>
         <span className="sbw-msg-media-label">
           {previewStatus === "loading" ? "Loading image…" : "Image preview unavailable"}
         </span>
@@ -85,6 +94,7 @@ function MessageAttachment({
             <RotateCcw size={20} aria-hidden="true" />
           </button>
         )}
+        </>}
       </span>
     );
   }
@@ -148,7 +158,8 @@ export default function SwitchboardMessageList({
     if (editDraft !== (original?.safeText || '')) { setDiscardEdit(true); return; }
     closeEdit();
   };
-  useDismissLayer(Boolean(editingId), () => discardEdit ? keepEditing() : cancelEdit());
+  const editingMessage = list.find(message => String(message.id) === String(editingId));
+  useDismissLayer(Boolean(editingId && editingMessage?.author && !editingMessage.mediaView?.removed && !editingMessage.mediaView?.failed), () => discardEdit ? keepEditing() : cancelEdit());
 
   const saveEdit = async (message) => {
     const value = editDraft.trim();
@@ -183,21 +194,31 @@ export default function SwitchboardMessageList({
   return (
     <ol className="sbw-msglist">
       {list.map((m, i) => {
-        const tomb = messageIsTombstone(m);
+        const tomb = messageIsTombstone(m) || (m.isOwn && m.mediaView?.removed);
         const prev = list[i - 1];
         const grouped = !tomb
           && prev
           && !messageIsTombstone(prev)
+          && !prev.mediaView?.removed
+          && !prev.mediaView?.failed
           && prev.author?.subaccountId === m.author?.subaccountId;
 
         if (tomb) {
           return (
-            <li key={m.id} className="sbw-msg sbw-msg-tomb">
+            <li key={m.id} className="sbw-msg sbw-msg-tomb" data-message-id={String(m.id)}>
               <span className="sbw-msg-tomb-mark" aria-hidden="true" />
-              <span className="sbw-msg-tomb-text">This message was removed.</span>
+              <span className="sbw-msg-tomb-text" role="status">This message was removed.{m.isOwn && m.mediaView?.guidelines ? <> <InfoLink to="/community-guidelines">Community guidelines</InfoLink></> : null}</span>
               <time className="sbw-msg-time" dateTime={m.createdAt}>{formatActivityTime(m.createdAt, nowMs)}</time>
             </li>
           );
+        }
+
+        // Terminal scan failure has no bytes to open/save and no reply/edit
+        // actions. Unmounting MessageAttachment releases its local preview.
+        if (m.isOwn && m.mediaView?.failed) {
+          return <li key={m.id} className="sbw-msg" data-message-id={String(m.id)}>
+            {messageActions?.failureControls ? messageActions.failureControls(m) : <p role="status">Couldn't be sent</p>}
+          </li>;
         }
 
         const isEditing = String(editingId || "") === String(m.id);
@@ -321,6 +342,7 @@ export default function SwitchboardMessageList({
                     onReleaseAttachmentPreview={onReleaseAttachmentPreview}
                     accessStatus={accessState[item.attachmentId]}
                     preview={previewState[item.attachmentId]}
+                    loadingOnError={Boolean(m.isOwn && m.mediaView?.loadingOnError)}
                   />
                 ));
                 return media.length > 1 ? <span className="sbw-msg-media-grid">{views}</span> : views;

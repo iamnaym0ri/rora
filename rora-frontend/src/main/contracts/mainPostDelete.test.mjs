@@ -103,7 +103,10 @@ test("the confirmation removes only after the server, and cannot be dismissed ha
   assert.doesNotMatch(confirm.slice(confirm.indexOf("catch")), /onDeleted/, "a failure never removes");
   assert.match(confirmSource, /if \(busyRef\.current\) return;\s*onCancel\?\.\(\);/);
   assert.match(confirmSource, /dismissible=\{!busy\}/);
-  assert.match(confirmSource, /onMouseDown=\{busy \? undefined : cancel\}/);
+  // Desktop dismissal is explicit; the backdrop no longer cancels the dialog.
+  const backdrop = confirmSource.match(/<div className="rora-mod-overlay main-post-delete-overlay"[^>]*>/)?.[0];
+  assert.ok(backdrop);
+  assert.doesNotMatch(backdrop, /onMouseDown|onClick/);
   assert.match(confirmSource, /role: "alertdialog"/);
   assert.match(confirmSource, /className="rora-mod-error" role="alert"/);
   assert.doesNotMatch(confirmSource, /react-hot-toast/, "no toast: the failure stays in the dialog");

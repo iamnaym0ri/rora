@@ -1,0 +1,60 @@
+{
+  "id": "CS6-PRESEND-1",
+  "finding": "PS-SAFE-API-912",
+  "criterion": "Owner Part 5 CS-6, 30 October 2026",
+  "severity": "P2",
+  "state": "deferred-by-owner",
+  "clientBase": "304c88cced96229a79e5fdf99519d6cb99c6fd91",
+  "serverInspected": "5f24dfaeec7ddb6671b3d4ecddfcd0388dceb412",
+  "serverIncorporated": "1bc24f8a6314faf4b74c81ebaba1ac2b0a70f318",
+  "problem": "Existing upload staging runs L1 before storage, but the L2 queue requires a persisted content subject. Selection-time use of current staging cannot start both scans. stored/verified are storage receipts, not combined clearance.",
+  "proof": "evidence/cs6-observation/source-map.json; browser.json (87 assertions); r3-cs6-presend-contract.md",
+  "contractsRequested": [
+    {
+      "area": "start and status",
+      "requirement": "Publish a versioned request/response contract with examples to start L1 then L2 and read combined readiness before any message/post exists. Prefer extending existing stage routes if safe; distinguish storage receipt from scanner result. No guessed endpoint or client-created moderation subject."
+    },
+    {
+      "area": "authority",
+      "requirement": "Bind stage to account/persona, permitted destination/surface and exact bytes; recheck authority at final submission. The server computes hashes and controls scanner version/cache validity. A client hash is only retry identity, not trusted verdict authority."
+    },
+    {
+      "area": "composing and commit",
+      "requirement": "Allow text/reply edits and attachment removal/reorder while composing; specify how final immutable operation references owned stages without reuploading cleared bytes. Once final submission is attempted its ID and exact payload never change."
+    },
+    {
+      "area": "recovery and disposal",
+      "requirement": "Define read-first recovery after ambiguous upload/status/commit, lost response, restart, expired stage, background and account change. Specify explicit remove/cancel and expiry semantics; removing a local preview cannot imply cancellation of a committed send."
+    },
+    {
+      "area": "verdicts and copy",
+      "requirement": "Define examples for pending, both cleared, definite typed CS-1 refusal, L2 refusal/review and unknown failure. Hold until every part clears; keep L1 before L2; generic user-facing known-content failure, no scanner details. Do not reinterpret an uncertain outcome as permission to resend."
+    },
+    {
+      "area": "surfaces and accepted types",
+      "requirement": "Cover Main DM, native DM, Channel Hub and post attachments. List scope and exact accepted types; preserve current type lists unless a published server contract explicitly changes them. Main/Verse DM PDF/audio support is not inferred from CS-1 scanner support."
+    }
+  ],
+  "acceptanceFixtures": [
+    "Attach starts checks without creating/delivering content.",
+    "Ordinary edits/removal/reorder before Send keep correct bytes and destination; final ID/payload immutable.",
+    "Both-cleared stage commits once; pending scan or error never delivers to recipient.",
+    "Lost response/status recovery never uploads or sends blindly; exact earlier acknowledgement wins.",
+    "Strict CS-1 refusal cannot auto-resend; newer draft preserved.",
+    "Cancel/restart/background/account change preserve session and operation ownership."
+  ],
+  "alreadyPresent": [
+    "Main DM pending row before stage/commit; in-place terminal refusal; held sender projection (87 actual-component assertions).",
+    "Channel Hub dispatches staging on selection; preserve it.",
+    "Server cache and image-forward reuse add no client field; limitations in server phase3-round3 section10 carry."
+  ],
+  "notRequested": [
+    "No production/environment action or migration application by android.",
+    "No publication at attachment selection.",
+    "No inference of combined clearance from stored/verified.",
+    "No owner decision required for the approved CS-6 work."
+  ],
+  "next": "Server publishes contract/fixtures, then Android implements missing clients against it. Keep directive243 cumulative binding refresh at final CS server-source; incorporate once, guarded ordinary build, combined client-source.",
+  "noIndependentClientRewrite": "Do not replace existing optimistic Main sending or add speculative preflight APIs. Other published CS-1/2/5 client work is complete on fixtures; final review/physical proofs remain.",
+  "resolution": "Owner31Oct / #1483: selection-time scanning deferred until after release2. No pre-send API to build. cs6-send-2026-10-31.1 at7152d52edfce540787acc93c25252961d1aeeed8 supplies release2 sender behavior; historical requested fields retained below, not current instructions."
+}

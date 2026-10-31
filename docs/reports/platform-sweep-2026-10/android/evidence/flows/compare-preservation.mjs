@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync} from 'node:fs';
+const read = name => JSON.parse(readFileSync(new URL(name,import.meta.url),'utf8'));
+const a=read('preservation-before.json'), b=read('preservation-after.json');
+assert.deepEqual(a.accountIds,b.accountIds);
+assert.equal(a.journalHash,b.journalHash);
+assert.deepEqual(a.rows,b.rows);
+const stable = x => [...x].sort((a,b)=>a.key.localeCompare(b.key));
+assert.deepEqual(stable(a.localStorage),stable(b.localStorage));
+const cookieChanges=b.cookies.filter(c=>a.cookies.find(x=>x.host===c.host&&x.name===c.name)?.hash!==c.hash).map(({host,name})=>({host,name}));
+assert.deepEqual(cookieChanges,[{host:'api.rorasocial.com',name:'XSRF-TOKEN'}]);
+const result={at:new Date().toISOString(),accountIds:b.accountIds,drafts:b.rows.filter(x=>x.type==='draft').length,actions:b.rows.filter(x=>x.type==='action').length,journalAndAllRowsEqual:true,localStorageEqual:true,sessionCookieEqual:true,cookieChanges,explanation:'CSRF cookie hash changed across font-scale activity recreation; account/session and draft journal stayed equal. No secret values read into evidence.'};
+writeFileSync(new URL('preservation-comparison.json',import.meta.url),JSON.stringify(result,null,2)+'\n');
+process.stdout.write(JSON.stringify(result)+'\n');

@@ -31,7 +31,7 @@ import {
 } from "./shareService.js";
 import { renderPreviewImage, previewVersion, PREVIEW_SIZE } from "./sharePreviewImage.js";
 import { roraApiUrl } from "../mediaArch/mediaReference.js";
-import { buildShareMetaHtml, buildGenericShareHtml, buildVerseCardHtml } from "./shareMetaHtml.js";
+import { buildShareMetaHtml, buildGenericShareHtml, buildVerseCardHtml, shareCardCsp } from "./shareMetaHtml.js";
 import { isBotUserAgent } from "./botDetector.js";
 import { isValidShareType, buildSlug, SHARE_TYPES } from "./shareTypes.js";
 import { publicSiteOrigin } from "./publicOrigin.js";
@@ -69,6 +69,7 @@ function sendShareError(res, err, format = "json") {
       : null;
 
   if (format === "html") {
+    res.set("Content-Security-Policy", shareCardCsp(publicSiteOrigin()));
     res.status(status).type("html").send(`<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>${code} · Rora</title></head>
 <body><h1>${status}</h1><p>${message}</p></body></html>`);
@@ -153,6 +154,8 @@ publicEntryRouter.get("/:type/:id{/:slug}", async (req, res) => {
     recordShareOpen({ type, id }).catch(() => {
       /* attribution must never break a share open */
     });
+    // PS-SEC-WEB-400: no inline script; the redirect script comes only from the public web origin.
+    res.set("Content-Security-Policy", shareCardCsp(publicSiteOrigin()));
     res.status(200).type("html").send(html);
   } catch (err) {
     logger.error({ err, context: "shareController.publicEntry", type, id }, "Public share card failed");

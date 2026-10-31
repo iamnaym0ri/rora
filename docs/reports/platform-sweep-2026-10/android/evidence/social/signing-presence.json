@@ -1,0 +1,25 @@
+{
+  "at": "2026-10-29T00:24:51.8303074Z",
+  "items": [
+    {
+      "name": "RORA_ANDROID_KEYSTORE",
+      "userPresent": true,
+      "processPresent": false
+    },
+    {
+      "name": "RORA_ANDROID_KEYSTORE_PASSWORD",
+      "userPresent": true,
+      "processPresent": false
+    },
+    {
+      "name": "RORA_ANDROID_KEY_ALIAS",
+      "userPresent": true,
+      "processPresent": false
+    },
+    {
+      "name": "RORA_ANDROID_KEY_PASSWORD",
+      "userPresent": true,
+      "processPresent": false
+    }
+  ]
+}

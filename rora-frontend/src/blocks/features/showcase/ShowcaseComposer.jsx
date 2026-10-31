@@ -1,6 +1,10 @@
 import { useDurableDraft } from '../../../platform/useDurableDraft.js';
+import { unusableFileError, unusableFileMessage } from '../../../platform/mediaRefusal.js';
 import { recoveryOwner, recoveryStore } from '../../../platform/browserRecovery.js';
 import { nativeSessionBoundary } from '../../../platform/sessionBoundary.js';
+import { confirmRora } from '../../../platform/confirmRora.js';
+import { discardShowcaseDraft, reconcileShowcaseDraftImage, showcaseDraftStorageType, showcaseImageUnresolved, stageShowcaseDraftImage } from './showcaseDraftRecovery.js';
+import ShowcaseDialog from './presentation/ShowcaseDialog.jsx';
 import NativeFileInput from "../../../platform/NativeFileInput.jsx";
 // SHOWCASE — Work Composer (gallery_showcase.showcase_wall).
 //
@@ -53,8 +57,8 @@ export default function ShowcaseComposer({
   const isEdit = mode === "edit" && seedWork?.id;
 
   const [saved, setSaved, recovery] = useDurableDraft(verseId ? `showcase:1:${verseId}:${seedWork?.id || 'new'}` : null, {
-    draft: initialDraft, attemptId: newIdempotencyKey(), uploadId: newIdempotencyKey(), stagedMedia: null, missingFile: '', attempt: null,
-  }, { storageType: value => value.attempt ? 'mutation' : 'draft' });
+    draft: initialDraft, attemptId: newIdempotencyKey(), uploadId: newIdempotencyKey(), uploadState: 'selected', stagedMedia: null, missingFile: '', attempt: null,
+  }, { storageType: showcaseDraftStorageType });
   const draft = saved.draft;
   const setDraft = next => setSaved(old => ({ ...old, draft: typeof next === 'function' ? next(old.draft) : next }));
   const [file, setFile] = useState(null);
@@ -62,10 +66,18 @@ export default function ShowcaseComposer({
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
   // The draft a refusal was for: Save waits until it changes.
   const [refusedKey, setRefusedKey] = useState(null);
   const stagedMedia = saved.stagedMedia;
-  const setStagedMedia = media => setSaved(old => ({ ...old, stagedMedia: media ? { resourceId: media.resourceId } : null }));
+  const imageUnresolved = showcaseImageUnresolved(saved);
+  const imageLocked = imageUnresolved || Boolean(saved.discardAttempt);
+  const draftKey = `draft:showcase:1:${verseId}:${seedWork?.id || 'new'}`;
+
+  // Upgrade legacy uncertain image rows to non-expiring mutation records.
+  useEffect(() => {
+    if (recovery.hasSaved && showcaseDraftStorageType(saved) === 'mutation') setSaved(old => old);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once for this editor's restored row
 
   // One idempotency coordinate per composer session. A failed save keeps it, so
   // a retry is the SAME attempt rather than a new one.
@@ -99,12 +111,13 @@ export default function ShowcaseComposer({
   const canSubmit = useMemo(() => {
     if (busy) return false;
     if (saved.attempt) return true;
+    if (imageLocked || saved.fileRefusal) return false;
     if (saved.missingFile && !file && !stagedMedia) return false;
     if (refusedKey !== null && refusedKey === contentKey) return false;
     if (!String(draft.title || "").trim()) return false;
     if (!isEdit && !hasImage) return false;
     return true;
-  }, [busy, saved.attempt, saved.missingFile, file, stagedMedia, refusedKey, contentKey, draft.title, isEdit, hasImage]);
+  }, [busy, saved.attempt, saved.missingFile, saved.fileRefusal, imageLocked, file, stagedMedia, refusedKey, contentKey, draft.title, isEdit, hasImage]);
 
   const toggleResource = (id) => {
     const key = String(id);
@@ -115,19 +128,79 @@ export default function ShowcaseComposer({
     });
   };
 
-  const onPickFile = (e) => {
+  const onPickFile = async (e) => {
     const picked = e.target.files && e.target.files[0];
-    if (!picked || busy || saved.attempt) return;
-    setFile(picked);
-    setError("");
-    // Replacing the picture invalidates a previously staged upload; the new one
-    // gets its own key so the two attempts can never collide.
-    if (stagedMedia?.resourceId) {
-      void actions.discardMedia(stagedMedia.resourceId);
-      setStagedMedia(null);
+    e.target.value = '';
+    if (!picked || busy || flight.current || saved.attempt || imageLocked) return;
+    const owned = recoveryOwner(nativeSessionBoundary.account());
+    const nextUploadId = newIdempotencyKey();
+    flight.current = true; setBusy(true); setError('');
+    try {
+      if (stagedMedia?.resourceId) {
+        await discardShowcaseDraft({ store: recoveryStore, account: nativeSessionBoundary.account(), key: draftKey,
+          live: owned, maySend: () => owned() && mounted.current, discardMedia: actions.discardMedia,
+          intent: 'replace', replacementUploadId: nextUploadId });
+      }
+      if (!owned() || !mounted.current) return;
+      uploadKeyRef.current = nextUploadId;
+      setFile(picked);
+      setSaved(old => ({ ...old, stagedMedia: null, uploadAttempt: null, discardAttempt: null,
+        uploadId: nextUploadId, uploadState: 'selected', fileRefusal: '', missingFile: picked.name }));
+    } catch (err) {
+      if (owned() && mounted.current) { syncSavedImage(); setError(err.message); }
+    } finally { flight.current = false; if (owned() && mounted.current) setBusy(false); }
+  };
+
+  const syncSavedImage = () => {
+    const latest = recoveryStore.get(nativeSessionBoundary.account(), draftKey);
+    if (latest?.uploadId === uploadKeyRef.current) setSaved(latest);
+    else if (latest && saved.discardAttempt?.intent === 'replace'
+      && saved.discardAttempt.replacementUploadId === latest.uploadId) {
+      uploadKeyRef.current = latest.uploadId; setFile(null); setSaved(latest);
     }
-    uploadKeyRef.current = newIdempotencyKey();
-    setSaved(old => ({ ...old, uploadId: uploadKeyRef.current, missingFile: picked.name }));
+    return latest;
+  };
+
+  const checkImage = async () => {
+    if (flight.current || saved.attempt) return;
+    const owned = recoveryOwner(nativeSessionBoundary.account());
+    flight.current = true; setBusy(true); setError('');
+    try {
+      const latest = syncSavedImage();
+      // A response received after unmount is already durable locally.
+      if (latest?.stagedMedia && !showcaseImageUnresolved(latest) && !latest.discardAttempt) {
+        setError('Image upload recovered. Review the draft before publishing.'); return;
+      }
+      const result = await reconcileShowcaseDraftImage({ store: recoveryStore, account: nativeSessionBoundary.account(), key: draftKey,
+        readUpload: actions.readUpload, live: owned, mayRead: () => owned() && mounted.current });
+      if (!owned() || !mounted.current) return;
+      const checked = syncSavedImage();
+      if (['selected', 'retired'].includes(checked?.uploadState) && !checked.missingFile) setFile(null);
+      setError(result.notice);
+    } catch (err) {
+      if (owned() && mounted.current) setError(err?.message || 'Image status is unavailable. Your draft is kept.');
+    } finally { flight.current = false; if (owned() && mounted.current) setBusy(false); }
+  };
+
+  const discard = async () => {
+    if (flight.current || saved.attempt || imageUnresolved) return;
+    const owned = recoveryOwner(nativeSessionBoundary.account());
+    flight.current = true; setBusy(true); setError(''); setConfirmDiscard(false);
+    try {
+      const result = await discardShowcaseDraft({ store: recoveryStore, account: nativeSessionBoundary.account(), key: draftKey,
+        live: owned, maySend: () => owned() && mounted.current, discardMedia: actions.discardMedia });
+      if (!owned() || !mounted.current) return;
+      if (result.replaced) {
+        const latest = recoveryStore.get(nativeSessionBoundary.account(), draftKey);
+        uploadKeyRef.current = latest.uploadId; setSaved(latest); setFile(null);
+        setError('Image removed. Choose a replacement image.'); return;
+      }
+      recovery.discard();
+      confirmRora('Draft discarded');
+      onCancel?.();
+    } catch (err) {
+      if (owned() && mounted.current) { syncSavedImage(); setError(err.message); }
+    } finally { flight.current = false; if (owned() && mounted.current) setBusy(false); }
   };
 
   const submit = async () => {
@@ -156,6 +229,8 @@ export default function ShowcaseComposer({
   };
 
   const send = async () => {
+    if (saved.fileRefusal) { setError(unusableFileMessage(saved.fileRefusal)); return; }
+    if (imageLocked) { checkImage(); return; }
     const title = String(draft.title || "").trim().slice(0, LIMITS.title);
     if (!title) { setError("A title is required."); return; }
     if (saved.missingFile && !file && !stagedMedia) { setError(`Reselect ${saved.missingFile}. Your text was restored.`); return; }
@@ -168,29 +243,19 @@ export default function ShowcaseComposer({
     let media = stagedMedia;
     try {
       if (file && !media) {
-        media = await actions.stageMedia(file, uploadKeyRef.current);
+        media = await stageShowcaseDraftImage({ store: recoveryStore, account: nativeSessionBoundary.account(), key: draftKey,
+          file, uploadId: uploadKeyRef.current, stageMedia: actions.stageMedia, live: owned,
+          maySend: () => owned() && mounted.current });
         if (!owned()) return;
-        if (!media?.resourceId) throw new Error('The image upload could not be confirmed.');
-        if (!mounted.current) {
-          // The user may already have reopened and edited this draft. Keep the
-          // receipt on that latest row without replacing newer text or a new
-          // file choice. Leaving during staging never starts a work POST.
-          const account = nativeSessionBoundary.account();
-          const key = `draft:showcase:1:${verseId}:${seedWork?.id || 'new'}`;
-          const current = recoveryStore.get(account, key);
-          if (current?.uploadId === uploadKeyRef.current && !current.attempt) {
-            recoveryStore.put(account, key, { ...current, stagedMedia: { resourceId: media.resourceId } }, 'draft');
-            await recoveryStore.flush();
-          }
-          return;
-        }
-        setStagedMedia(media);
-        if (!await recoveryStore.flush()) throw new Error('The image receipt could not be preserved on this device.');
+        if (!mounted.current) return; // The helper retained the late receipt.
+        syncSavedImage();
       }
     } catch (err) {
-      setBusy(false);
-      // The draft is untouched: only the upload failed.
-      setError(showcaseFailureNotice(err));
+      if (owned() && mounted.current) {
+        const latest = syncSavedImage();
+        if (unusableFileError(err) || latest?.fileRefusal) setFile(null);
+        setBusy(false); setError(unusableFileError(err) ? showcaseFailureNotice(err) : err.message || showcaseFailureNotice(err));
+      }
       return;
     }
 
@@ -246,7 +311,8 @@ export default function ShowcaseComposer({
   const cancel = () => { if (!busy) onCancel?.(); };
 
   const attachable = resources.filter((r) => r && r.id);
-  const errorId = error ? "sw-compose-error" : undefined;
+  const fileRefusalMessage = saved.fileRefusal ? unusableFileMessage(saved.fileRefusal) : '';
+  const errorId = error || fileRefusalMessage ? "sw-compose-error" : undefined;
 
   return (
     <div className="sw-compose" data-role="showcase-composer">
@@ -260,7 +326,7 @@ export default function ShowcaseComposer({
           : "An image and a title are all you need to hang a work. Everything else can be added later."}
       </p>
 
-      <fieldset className="sw-compose-fields" disabled={busy || Boolean(saved.attempt)}>
+      <fieldset className="sw-compose-fields" disabled={busy || Boolean(saved.attempt) || Boolean(saved.discardAttempt)}>
       <div className="sw-cgrid">
         {/* image */}
         <div>
@@ -275,7 +341,7 @@ export default function ShowcaseComposer({
               </>
             )}
           </label>
-          <NativeFileInput id="sw-compose-file" type="file" accept="image/*" onChange={onPickFile}
+          <NativeFileInput id="sw-compose-file" type="file" accept="image/*" onChange={onPickFile} disabled={imageLocked}
             style={{ position: "absolute", width: 1, height: 1, opacity: 0, pointerEvents: "none" }} />
           {previewSrc ? (
             <div style={{ marginTop: 8, textAlign: "center" }}>
@@ -437,17 +503,33 @@ export default function ShowcaseComposer({
 
       </fieldset>
       {saved.attempt && <p className="sw-cmsg" role="status">Your original request is kept while its outcome is checked. Closing keeps this draft.</p>}
-      {(error || recovery.notice || (saved.missingFile && !file && !stagedMedia)) ? <div className="sw-cmsg" id="sw-compose-error" role="alert">{error || recovery.notice || `Reselect ${saved.missingFile}. Your text was restored.`}</div> : null}
+      {imageLocked && <p className="sw-cmsg" role="status">Your image request is kept until its outcome is confirmed. Closing keeps this draft.</p>}
+      {(error || fileRefusalMessage || recovery.notice || (!imageLocked && saved.missingFile && !file && !stagedMedia)) ? <div className="sw-cmsg" id="sw-compose-error" role="alert">{error || fileRefusalMessage || recovery.notice || `Reselect ${saved.missingFile}. Your text was restored.`}</div> : null}
+      {saved.fileRefusal ? <button type="button" className="sw-btn" disabled={busy || imageLocked || Boolean(saved.attempt)} onClick={() => {
+        setFile(null); setError(''); setSaved(old => ({ ...old, fileRefusal: '', uploadState: 'retired', missingFile: '' }));
+      }}>Remove refused image</button> : null}
 
       <div className="sw-cactions">
         <button type="button" className="sw-btn" aria-label="Close editor and keep draft" onClick={cancel} disabled={busy}>
           <X size={20} strokeWidth={1.8} />
         </button>
+        <button type="button" className="sw-btn danger" onClick={() => setConfirmDiscard(true)}
+          disabled={busy || Boolean(saved.attempt) || imageUnresolved || saved.discardAttempt?.state === 'pending'}>Discard draft</button>
         <span className="sp" />
+        {imageLocked ? <button type="button" className="sw-btn" onClick={checkImage} disabled={busy || Boolean(saved.attempt)}>Check image</button> : null}
         <button type="button" className="sw-btn primary" aria-label={saved.attempt ? "Check saved work" : isEdit ? "Save changes" : "Publish work"} onClick={submit} disabled={!canSubmit}>
           {busy ? <Loader2 size={20} className="sw-spin" /> : saved.attempt ? <RotateCcw size={20} /> : <Check size={20} />}
         </button>
       </div>
+      {confirmDiscard ? <ShowcaseDialog title="Discard draft?" onClose={() => setConfirmDiscard(false)} className="sw-delete-dialog">
+        <div className="sw-delete-confirm">
+          <p>This removes this draft from this device{stagedMedia?.resourceId ? ' and discards its unpublished image' : ''}. Published work stays unchanged.</p>
+          <div className="sw-delete-actions">
+            <button type="button" className="sw-btn" data-autofocus onClick={() => setConfirmDiscard(false)}>Keep draft</button>
+            <button type="button" className="sw-btn danger" onClick={discard}>Discard draft permanently</button>
+          </div>
+        </div>
+      </ShowcaseDialog> : null}
     </div>
   );
 }

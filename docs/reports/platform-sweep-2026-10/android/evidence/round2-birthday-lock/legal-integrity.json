@@ -1,0 +1,11 @@
+{
+  "code": "legal_artifact_mismatch",
+  "issues": [
+    "source_mismatch:rora-frontend/src/main/settings/SettingsPage.jsx",
+    "source_mismatch:rora-frontend/src/pages/Contact.jsx",
+    "source_mismatch:rora-frontend/src/pages/Register.jsx",
+    "source_mismatch:rora-frontend/src/pages/RegisterComplete.jsx",
+    "source_mismatch:rora-frontend/src/pages/auth/BirthdayCompletion.jsx",
+    "source_mismatch:rora-frontend/src/pages/auth/BirthdayFields.jsx"
+  ]
+}

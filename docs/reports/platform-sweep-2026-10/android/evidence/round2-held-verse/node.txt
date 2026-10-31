@@ -1,0 +1,23 @@
+✔ Main DM held receipt accepts JSON, multipart and recovered snapshots without delivery data (42.9606ms)
+✔ wrong thread/surface, malformed receipt, and empty text preserve evidence; normal delivery is unchanged (1.6009ms)
+✔ lost acknowledgement restarts with same receipt ID, one POST, exact original payload and reply (6.5403ms)
+✔ malformed cancellation receipt keeps original no-send journal; corrected receipt permits local cleanup only (4.2215ms)
+✔ only the shared comment endpoints map to the published held target kinds (4.0141ms)
+✔ held acknowledgement is scoped, typed and uses submitted text and a fixed link (3.1569ms)
+✔ an operation receipt can restore a hold without inventing a second POST (1.5611ms)
+✔ own held reads reject mixed scopes, decided rows, duplicate IDs and malformed bodies (0.7154ms)
+✔ dm: validates create and edit at distinct identities (7.6962ms)
+✔ dm: rejects foreign, missing, malformed, media and legacy receipts without clearing drafts (0.9941ms)
+✔ dm: list never conflates Verse, lane, conversation or message identities (0.7204ms)
+✔ room: validates create and edit at distinct identities (0.4263ms)
+✔ room: rejects foreign, missing, malformed, media and legacy receipts without clearing drafts (0.4403ms)
+✔ room: list never conflates Verse, lane, conversation or message identities (0.4201ms)
+✔ ordinary response stays on existing delivery path; invalid scope cannot accept a hold (0.312ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 206.8513

@@ -40,6 +40,8 @@ import crypto from "crypto";
 import * as authModel from "../models/authOnboardingModel.js";
 import { sendVerificationEmail } from "./emailSender.js";
 import { ensureStarterVerseMemberships } from "./starterVerseService.js";
+import { beginRegionConfirmation, signInRegionDecision } from "./regionGateService.js";
+import { hiddenFromViewer } from "./minorModeRules.js";
 import {
   normalizeUsernameSearchLimit,
   normalizeUsernameSearchQuery,
@@ -160,6 +162,17 @@ async function establishSession(req, { userRow, profileRow }) {
  * step, which has proved identity by code rather than by password.
  */
 export async function establishSessionForUserId(req, userId) {
+  const loaded = await loadSessionUserForId(userId);
+  if (!loaded) return null;
+  return establishSession(req, { userRow: loaded.userRow, profileRow: loaded.profileRow });
+}
+
+/**
+ * The account row, profile row and session user for a user id, read fresh,
+ * without creating a session. PS-SAFE-API-011: a held write's release runs as
+ * its sender with exactly the session user a sign-in would build.
+ */
+export async function loadSessionUserForId(userId) {
   const userRow = await identityModel.findUserByIdentifier(String(userId));
   if (!userRow) return null;
 
@@ -170,7 +183,7 @@ export async function establishSessionForUserId(req, userId) {
     if (!isMissingProfileRowError(error)) throw error;
   }
 
-  return establishSession(req, { userRow, profileRow });
+  return { userRow, profileRow, sessionUser: buildSessionUser({ userRow, profileRow: profileRow || {} }) };
 }
 
 export async function login(req, res) {
@@ -344,6 +357,14 @@ export async function login(req, res) {
         });
       }
     }
+    // PS-AGE-LEGAL-901: a 16-17 account signing in from a gated US state gets
+    // no session (nor a second-factor challenge). With no known state it must
+    // declare one before a session exists (below, and at the second factor).
+    const regionDecision = await signInRegionDecision(req, foundUser.id);
+    if (regionDecision.outcome === "refused" || regionDecision.outcome === "unavailable") {
+      return res.status(regionDecision.status).json(regionDecision.body);
+    }
+
     confirmOAuthAccountLink(req, foundUser, req.body?.oauthLinkToken);
 
     // ── Second factor ──
@@ -371,6 +392,13 @@ export async function login(req, res) {
         twoFactorRequired: true,
         successful: false,
       });
+    }
+
+    if (regionDecision.outcome === "region_required") {
+      // Every factor succeeded; the session user waits for the declared state
+      // (POST /rora/main/auth/region, the iMac's review of 2c34e54a, S).
+      await beginRegionConfirmation(req, foundUser.id, "password");
+      return res.status(428).json(regionDecision.body);
     }
 
     const sessionUser = await establishSession(req, { userRow: foundUser, profileRow: profile });
@@ -911,6 +939,16 @@ export async function searchUsers(req, res) {
     const friendIds = new Set(
       (relationshipRows.friends || []).map((row) => Number(row.friend_id))
     );
+    // PS-SAFE-API-014 (16-9): a 16-17 account is not shown to adults in
+    // search unless it is their friend (or its parent allowed it). Unreadable
+    // rules show nobody rather than everybody.
+    let hiddenMinors;
+    try {
+      hiddenMinors = await hiddenFromViewer(viewerId, visibleCandidates.map((candidate) => candidate.id), { friendIds });
+    } catch (error) {
+      logger.warn({ code: error?.code, context: "identity.searchUsers.minorMode" }, "User search minor-mode check failed");
+      return res.status(200).json({ message: "Users fetched", users: [] });
+    }
     const outgoingPendingIds = new Set(
       (relationshipRows.outgoingRequests || [])
         .filter((row) => isPendingFriendRequestStatus(row.friend_status))
@@ -922,7 +960,7 @@ export async function searchUsers(req, res) {
         .map((row) => Number(row.sender_id))
     );
 
-    const users = visibleCandidates.map((candidate) => {
+    const users = visibleCandidates.filter((candidate) => !hiddenMinors.has(Number(candidate.id))).map((candidate) => {
       const candidateId = Number(candidate.id);
       const isSelf = candidateId === viewerId;
       const isFriend = friendIds.has(candidateId);

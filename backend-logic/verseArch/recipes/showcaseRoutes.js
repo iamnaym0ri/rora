@@ -1,4 +1,5 @@
 import { sendRecipeCompatibilityFailure } from "../shared/recipeCompatibilityGate.js";
+import { screenTextBeforeWrite, clientOperationReceipt } from "../../middlewares/textScreeningGate.js";
 import { operationError } from "../../roraArch/reliability/operationIdentity.js";
 import { DiscussionOperationError, nativeDiscussionOperation } from "./discussionOperation.js";
 import express from "express";
@@ -17,6 +18,7 @@ import {
   createShowcaseWork,
   deleteShowcaseWork,
   discardShowcaseWorkImage,
+  readShowcaseWorkImageUpload,
   getPublicShowcaseWall,
   getPublicShowcaseWork,
   getPublicShowcaseWorkImageTarget,
@@ -313,6 +315,17 @@ router.post(
   },
 );
 
+// PS-FUNC-IOS-717: status-first recovery for an ambiguous upload. Read-only:
+// absent | in_flight | staged | bound | discarded (upload-status-contract.json).
+router.get("/:id/showcase/media/uploads/:uploadId", requireAuth, rateLimit("showcase-read", 60, 120), async (req, res) => {
+  try {
+    const result = await readShowcaseWorkImageUpload({ verseId: req.params.id, userId: req.user?.id, uploadId: req.params.uploadId });
+    return res.set("Cache-Control", "no-store").json({ ok: true, ...result });
+  } catch (err) {
+    return sendFailure(res, err, "showcase.media.uploadStatus");
+  }
+});
+
 router.delete("/:id/showcase/media/:resourceId", requireAuth, rateLimit("showcase-media-write", 60, 30), async (req, res) => {
   try {
     const result = await discardShowcaseWorkImage({
@@ -410,6 +423,7 @@ router.post(
   "/:id/showcase/works/:workId/discussion",
   requireAuth,
   rateLimit("showcase-comment", 60, 20),
+  screenTextBeforeWrite("showcase_comment", ["text"], { existingOperation: clientOperationReceipt("main_comment") }),
   async (req, res) => {
     try {
       const keys = req.body && typeof req.body === "object" ? Object.keys(req.body) : [];
@@ -435,6 +449,7 @@ router.patch(
   "/:id/showcase/works/:workId/discussion/:commentId",
   requireAuth,
   rateLimit("showcase-comment-mutate", 60, 30),
+  screenTextBeforeWrite("showcase_comment", ["text"]),
   async (req, res) => {
     try {
       const keys = req.body && typeof req.body === "object" ? Object.keys(req.body) : [];

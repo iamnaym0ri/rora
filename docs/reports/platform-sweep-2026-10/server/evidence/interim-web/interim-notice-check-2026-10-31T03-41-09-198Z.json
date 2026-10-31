@@ -1,0 +1,22 @@
+{
+  "checkedAt": "2026-10-31T03:41:09.198Z",
+  "paragraphSha256": "254dba5bdee8eda867ecb48e1546905d02e78b2ca6794790dda6ff23f8633170",
+  "hosts": {
+    "rorasocial.com": {
+      "privacyStatus": 200,
+      "entry": "/assets/index-CtX2Don9.js",
+      "assetsRead": 61,
+      "catalogReached": true,
+      "sectionId": false,
+      "paragraph": false
+    },
+    "app.rorasocial.com": {
+      "privacyStatus": 200,
+      "entry": "/assets/index-CtX2Don9.js",
+      "assetsRead": 61,
+      "catalogReached": true,
+      "sectionId": false,
+      "paragraph": false
+    }
+  }
+}

@@ -1,0 +1,33 @@
+Every iMac reviewer fixture from e5a5b03b (this review, of fc6c3cf7), f1d6e81c, 62b9597a and b1546f84, copied unchanged into backend-logic/tests/, run on this tree with a fixture verifier key exported (as production has one: the reliable layer already requires it), then removed. Fixture-only: no provider, account or production. Logs beside this file are gitignored.
+
+e5a5b03b (this review)
+  reviewerHeldBoundaries.test.mjs (vitest)   7/7 DEFECT assertions now FAIL, each for the behavioural reason:
+    H1 changed text+thread under the held operation   -> 409 idempotency_conflict (not 202 with the old held id)
+    H1 exact held request after a list change          -> 202 the held receipt (not 201 through the writer)
+    H1 ordinary text under the held operation          -> 409 (not 201 through the writer)
+    H2 schema-valid staged attachment                  -> holdable() false (refused, never held)
+    H3 chat edit target                                -> {verse_chat_message, 77} (not {verse_channel, null})
+    H3 Verse comment edit query context                -> stored query {verseType: custom, verseId: 61} (not undefined)
+    H3 predefined profile target                       -> {verse_profile, predefined:aesthetic} (not null)
+  reviewerHeldSql.pgproof.mjs (docker pg17)   harness-level: its raw INSERT omits the corrected migration's new NOT NULL operation_scope (and request_hash, keyed text_digest).
+    ADAPTED copy (adapted-reviewerHeldSql.pgproof.mjs beside this file; only the new required columns added, session America/Chicago):
+    both H4 inserts REFUSED by held_texts_decided_shape (23514); the real store write/read through service_role passes with expiry drift 0.
+  reviewerAuditOutcomes.test.mjs              13/13 PASS (acceptance, carried 054)
+  reviewerStateFallback.test.mjs              3/3 PASS (acceptance, carried 901)
+
+f1d6e81c
+  reviewerStateFallback.test.mjs              3/3 DEFECT assertions FAIL (S fixed, as accepted)
+  reviewerAuditOutcomes.test.mjs              13/13 DEFECT assertions FAIL (A fixed, as accepted)
+  reviewerUploadStatus.test.mjs               2/2 PASS (717 U acceptance)
+  reviewerPushRenewal.mjs (node --test)       1/1 PASS (903 D acceptance)
+  reviewerPushSql.pgproof.mjs (docker pg17)   2/2 PASS (older write fenced, old zone refused; service_role)
+
+62b9597a
+  reviewerAgeRaces.pgproof.mjs                2/2 PASS (protection)
+  reviewerUploadStatus.test.mjs               2 DEFECT assertions FAIL (717 U fixed)
+  reviewerPushRenewal.mjs                     DEFECT precondition unreachable: the older renewal is fenced (null, then TypeError in the fixture)
+
+b1546f84
+  reviewerAgeRaces.pgproof.mjs                0/2 DEFECT assertions hold (031 A fixed)
+  reviewerSignupRecovery.test.mjs             harness-level (its double models only save_user); adapted sequence passes in signupAgeHoldLegalRecovery
+  reviewerPushRace.mjs                        harness-level (zone writes without a generation); adapted sequence passes in pushDispatch

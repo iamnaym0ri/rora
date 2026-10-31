@@ -1,0 +1,128 @@
+{
+  "reviewedSource": "d093fd9f8a28faf7b696fd75aeba4947238a5a80",
+  "proof": "independent offline assertions against fetched Git blobs; no physical or live rerun",
+  "inputHashes": {
+    "findings.json": "2f5e8defd2af4ad6b6d219d3ba6d9dbf01389ac9df86d90efd4848453a547707",
+    "report.md": "0d0f715998d7bc66ee9112d8c332f5e8e2f91cdcf4907e613906e2a223df3077",
+    "final-findings.md": "cf291bfeacaad5bddff1192a46002bba5d5bc0517639d405809c5af7c7b96e81",
+    "social-ledger.md": "eeb34acb4db1e690f63f8f414dd16edae99206b99041ffd24fd5182430f170fe",
+    "evidence/cleanup-final/verification.json": "a8101863ad8296d625aa18b4c06e5f8e9a634c2d67f6f61a074c74eb2ddc83a3",
+    "context.md": "592f6eea221a355d33f636562afbe6866c5b6524253526401f87d239ffefe254"
+  },
+  "assertionsPassed": 74,
+  "checks": [
+    "input SHA256 findings.json",
+    "input SHA256 report.md",
+    "input SHA256 final-findings.md",
+    "input SHA256 social-ledger.md",
+    "input SHA256 evidence/cleanup-final/verification.json",
+    "input SHA256 context.md",
+    "18 unique records and schema",
+    "criterion pins on every record",
+    "severity and status totals",
+    "only open P0 is 703",
+    "supersedes R-016",
+    "supersedes CP09-IOS-SEARCH-FOCUS-01",
+    "supersedes CP09-IOS-LIGHT-ACTION-01",
+    "supersedes CP10-IOS-READ-FAIL-01",
+    "supersedes CP10-IOS-HEALTH-STATE-01",
+    "supersedes PS-UX-ANDROID-413",
+    "715 excluded as owner seal prerequisite",
+    "L1 source fixes remain unverified live",
+    "archive root manifest equals pinned source",
+    "701 four categories absent from three manifests",
+    "700 both targets/configurations retain iPad",
+    "703 installed provider configuration",
+    "704 zero-width close SVG 14-deletion-default.json",
+    "704 zero-width close SVG 11-deletion-largest.json",
+    "705 clear ends on heading",
+    "708 checking observed",
+    "716 dialog below viewport",
+    "source hash rora-frontend/src/axios.jsx",
+    "source hash rora-frontend/src/main/messages/MessagesSection.jsx",
+    "source hash rora-frontend/src/components/threadActions/ThreadMessageActions.jsx",
+    "source hash rora-frontend/src/blocks/features/showcase/ShowcaseComposer.jsx",
+    "source hash rora-frontend/src/blocks/features/showcase/useShowcaseRuntime.js",
+    "source hash rora-frontend/src/blocks/features/showcase/showcaseOperations.js",
+    "source hash rora-frontend/src/platform/useDurableDraft.js",
+    "source hash rora-frontend/src/platform/NativeFileInput.jsx",
+    "source hash rora-frontend/src/platform/lifecycleRecovery.test.mjs",
+    "source hash rora-frontend/src/platform/lifecycleRecovery.js",
+    "source hash rora-frontend/src/platform/sessionBoundary.js",
+    "reviewed migration hash backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_01_known_content_evidence.rollback.sql",
+    "reviewed migration hash backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_01_known_content_evidence.sql",
+    "reviewed migration hash backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_02_moderation_history_append_only.rollback.sql",
+    "reviewed migration hash backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_02_moderation_history_append_only.sql",
+    "reviewed migration hash backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_03_heartbeat_components.rollback.sql",
+    "reviewed migration hash backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_03_heartbeat_components.sql",
+    "reviewed migration hash backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_04_known_content_pending.rollback.sql",
+    "reviewed migration hash backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_04_known_content_pending.sql",
+    "attributed L1 proof pgproof-local.txt",
+    "attributed L1 proof pgproof-null-regression.txt",
+    "account28 and session response retained",
+    "2 drafts 3 failed actions no mutations",
+    "all 5 values preserved",
+    "original 3 failed rows preserved from initial security read",
+    "only empty envelope timestamp changes",
+    "durable journal matches working",
+    "152 installed asset comparisons recorded",
+    "337 exact owner target then absent in reopened thread",
+    "one cleanup DELETE sent and 200 received",
+    "no repeated Showcase upload in cleanup",
+    "717 residue preserved and discard unavailable",
+    "717 exact unresolved upload coordinate",
+    "portal closure source hash",
+    "both reports restored and closed",
+    "23 native taps and 2 swipes recorded",
+    "automation stopped and lock free",
+    "text size restored",
+    "contrast arithmetic inline upload error",
+    "contrast arithmetic Title label",
+    "contrast arithmetic selected Members",
+    "reviewed deploy guard rora-frontend",
+    "reviewed deploy guard rora-landing",
+    "reviewed deploy guard rora-waitlist",
+    "reviewed legal activation remains false",
+    "iMac product unchanged from sweep base rora-frontend/ios",
+    "iMac product unchanged from sweep base rora-frontend/src"
+  ],
+  "findings": {
+    "total": 18,
+    "severity": {
+      "P1": 8,
+      "P2": 7,
+      "P0": 3
+    },
+    "status": {
+      "open": 11,
+      "fixed-unverified": 6,
+      "duplicate": 1
+    }
+  },
+  "contrast": [
+    {
+      "sample": "inline upload error",
+      "ratio": 15.780295331465632
+    },
+    {
+      "sample": "Title label",
+      "ratio": 8.195630149409364
+    },
+    {
+      "sample": "selected Members",
+      "ratio": 16.256803590203752
+    }
+  ],
+  "cleanup": {
+    "message337": "DELETE 200 and native reopen/GET absence supported",
+    "reports": "attributed restored/closed source receipt hash matches",
+    "showcaseDraft": "retained residue; no discard UI",
+    "uploadCa58256e": "UNKNOWN server/storage outcome; no cleanup claim"
+  },
+  "limits": [
+    "Findings review only, not product readiness or full ledger reversal",
+    "Private raw cleanup captures and archive not transferred; sanitized receipts reviewed",
+    "Historical L1 fixture/SQL passes attributed, not rerun",
+    "No owner acceptance; no new phone/build/install/production action"
+  ]
+}

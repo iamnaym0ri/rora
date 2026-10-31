@@ -1,4 +1,5 @@
 import PostOpenView, { postOpenState } from '../feed/PostOpenView.jsx';
+import { isAutomaticPostHold } from '../contracts/postAdmission.js';
 import JoinedFeedPost from '../feed/JoinedFeedPost.jsx';
 import { getPacketAction, normalizeMediaItem, normalizeVerseKey } from '../feed/packetMedia.js';
 import JoinedPostChrome from '../feed/JoinedPostChrome.jsx';
@@ -153,6 +154,7 @@ function resolvePacketVerseKey(packet) {
 
 function resolveAppealMeta(packet, viewerUserId) {
   const moderation = packet?.moderation;
+  if (isAutomaticPostHold(moderation)) return null;
   const moderationState = String(moderation?.moderationState || "").toLowerCase();
   const ownerUserId = Number(packet?.meta?.authorUserId ?? packet?.content?.authorUserId ?? 0);
   const viewerId = Number(viewerUserId || 0);

@@ -5,6 +5,8 @@
 // whether the shelf renders for a given viewer/state, and how to open a
 // resource. The shelf component imports these; no DOM, no axios here.
 
+import { externalHttp } from '../platform/urlPolicy.js';
+
 const FILE_BACKED_TYPES = new Set(["file", "image", "pdf"]);
 
 const MANAGER_ROLES = new Set([
@@ -160,7 +162,7 @@ export function resourceSnapshotHasPrivateClaim(snapshot) {
 export function resourceOpenTarget(resource) {
   const type = resourceType(resource);
   if (type === "link") {
-    const url = resource?.url ? String(resource.url) : "";
+    const url = externalHttp(resource?.url);
     return url ? { kind: "url", url } : { kind: "none" };
   }
   if (type === "text") {
@@ -171,7 +173,7 @@ export function resourceOpenTarget(resource) {
     const store = resource?.storage || {};
     const accessMode = lower(store.accessMode || store.storage_access_mode || "");
     const isPrivate = store.isPrivate === true || accessMode === "private";
-    const url = store.publicUrl ? String(store.publicUrl) : "";
+    const url = externalHttp(store.publicUrl);
     const hasObject = !!(store.objectKey || store.object_key);
     if (isPrivate) return { kind: "access", fileBacked: true, accessMode: "private" };
     if (url) return { kind: "url", url, fileBacked: true, accessMode: "public" };

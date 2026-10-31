@@ -42,7 +42,11 @@ async function browserLoadImageBlob(url, { signal } = {}) {
     cache: "no-store",
     signal,
   });
-  if (!response.ok) throw new Error("Image preview unavailable");
+  if (!response.ok) {
+    const error = new Error("Image preview unavailable");
+    error.status = response.status;
+    throw error;
+  }
   const blob = await response.blob();
   if (!String(blob?.type || "").toLowerCase().startsWith("image/")) {
     throw new TypeError("Attachment preview is not an image");

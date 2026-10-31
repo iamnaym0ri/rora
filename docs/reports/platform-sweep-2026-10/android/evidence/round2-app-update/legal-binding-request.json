@@ -1,0 +1,73 @@
+{
+  "base": "d43b904f8ce7149fb5b0860b2c37629d41ebfd13",
+  "comparedServer": "454708c580a11997e367e5252ae15768ba9b5dcd",
+  "activationAllowed": false,
+  "files": {
+    "rora-frontend/src/Auth.jsx": {
+      "current": "da2e25b65852ca72b2168d2862b20040a3b59c5826596fc9bb3b6e2fcaa0435e",
+      "required": "6e8b5e24b83b34c043ed856c4346a37e8e57f0d9c4d2490a8c204d9e281b503f",
+      "serverAt454708c5": "da2e25b65852ca72b2168d2862b20040a3b59c5826596fc9bb3b6e2fcaa0435e"
+    },
+    "rora-frontend/src/axios.jsx": {
+      "current": "08f2371f006ddb80a9cdce590221e587527128298c25e2079e96bfaed2eed2a1",
+      "required": "312fc983464e1ccb23195055d0e886092b6c2f444e448e66f8f3a364d3b369df",
+      "serverAt454708c5": "08f2371f006ddb80a9cdce590221e587527128298c25e2079e96bfaed2eed2a1"
+    },
+    "rora-frontend/src/main.jsx": {
+      "current": "d8b29063778fda2e38eff312a3b6d1d2ea1bfe53f94b4ebaad128083c5bfa24c",
+      "required": "5c280eaefd2e335ca90815c3b4f9bfeb04a72667a22d303b926a550518214bd3",
+      "serverAt454708c5": "d8b29063778fda2e38eff312a3b6d1d2ea1bfe53f94b4ebaad128083c5bfa24c"
+    },
+    "rora-frontend/src/main/settings/SettingsPage.jsx": {
+      "current": "9a92ca885d7c8cd896fe3c453162f57943154d53daeaf76adef5f0b0e51dd0bf",
+      "required": "f51290fb9422034d38f8e989fca97e9f18b995fdb2d3ad64e4765b608899e664",
+      "serverAt454708c5": "f51290fb9422034d38f8e989fca97e9f18b995fdb2d3ad64e4765b608899e664"
+    },
+    "rora-frontend/src/main/utils/oauthErrorCopy.js": {
+      "current": "23634acdda0c664940446b2b025746ef46fc55cfdeaae52cbecf0ae3e63ea50c",
+      "required": "9fa03bd0f6075655db1a30ea1695f1fcf44412833d6ac46a5511fa09e2021645",
+      "serverAt454708c5": "9fa03bd0f6075655db1a30ea1695f1fcf44412833d6ac46a5511fa09e2021645"
+    },
+    "rora-frontend/src/pages/Contact.jsx": {
+      "current": "ea45a65e09f256fe6e6c7e7ea2a2bd796bb91afb2b011ed68a8b517b4423b6e0",
+      "required": "1f73d001ca84c4f09a517c9c4c16a56f8aa4b1eab084db777364858d1d4fcb6f",
+      "serverAt454708c5": "1f73d001ca84c4f09a517c9c4c16a56f8aa4b1eab084db777364858d1d4fcb6f"
+    },
+    "rora-frontend/src/pages/Login.jsx": {
+      "current": "e47f5f23bf2d3ddbfd81e35b1073bade0720ff373542adceb18e200f0953066a",
+      "required": "c0374ede60c93ca44ea88885b4b8bd37263db01ad6d2a1aa06388b279845a1e9",
+      "serverAt454708c5": "c0374ede60c93ca44ea88885b4b8bd37263db01ad6d2a1aa06388b279845a1e9"
+    },
+    "rora-frontend/src/pages/Register.jsx": {
+      "current": "24e597b79db347270847f75be83e355fc33faec44d5258c9f5254241520ce6d1",
+      "required": "ffa43526ee73c81cb04b68e1c89861e616bbcfdf1b22cb96416ca10b9828f7b3",
+      "serverAt454708c5": "ffa43526ee73c81cb04b68e1c89861e616bbcfdf1b22cb96416ca10b9828f7b3"
+    },
+    "rora-frontend/src/pages/RegisterComplete.jsx": {
+      "current": "f3965c828462a246926931aa4ef16990addde2f845acd34418a850c00ca925c8",
+      "required": "e52f0325f4c30f4f4c67234ee033e6521073578b9240a74d5715cfa607df229e",
+      "serverAt454708c5": "e52f0325f4c30f4f4c67234ee033e6521073578b9240a74d5715cfa607df229e"
+    },
+    "rora-frontend/src/pages/auth/BirthdayCompletion.jsx": {
+      "current": "31d117fbbe09a4dd8937748cac2ff2e7941f037fd70a1fd40c3d96584b6b8eb4",
+      "required": "34684ae634e1eb0e7c4d13d04bd50ca46ecc00974e22ca57e4b0892f6cc2a907",
+      "serverAt454708c5": "34684ae634e1eb0e7c4d13d04bd50ca46ecc00974e22ca57e4b0892f6cc2a907"
+    },
+    "rora-frontend/src/pages/auth/BirthdayFields.jsx": {
+      "current": "191e8bc35f285c5e973ddab734bad1eba8371ae3628da041400686ebbf9df27e",
+      "required": "27c14c12141b5f85d7e7b8faf96cf1d9fabe6df2801618e89de9f53e39b0088e",
+      "serverAt454708c5": "27c14c12141b5f85d7e7b8faf96cf1d9fabe6df2801618e89de9f53e39b0088e"
+    },
+    "rora-frontend/src/pages/auth/signup-layout.css": {
+      "current": "9f38d74f7326f7311d7790a7c04b3dbca0b0f4655427ec81fbdaafdfd6750c15",
+      "required": "ca785859a6953ce085d366d52a55fb39ea77223c45b30689301f175dbdc71efc",
+      "serverAt454708c5": "ca785859a6953ce085d366d52a55fb39ea77223c45b30689301f175dbdc71efc"
+    }
+  },
+  "refreshAgainstLatestServer": [
+    "rora-frontend/src/Auth.jsx",
+    "rora-frontend/src/axios.jsx",
+    "rora-frontend/src/main.jsx"
+  ],
+  "instruction": "Server-owned bindings only. Apply exact required hashes from this client source; previous nine-file request is satisfied at 454708c5. Keep activationAllowed=false. No legal text changed."
+}

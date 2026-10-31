@@ -1,0 +1,455 @@
+[
+  {
+    "id": "PS-SEC-WEB-400",
+    "workstream": "A",
+    "surface": "web",
+    "title": "Live app shell lacks CSP and anti-framing response headers",
+    "criterion": "OWASP ASVS 5.0.0 Level 2 (May 2025), browser security/CSP and clickjacking defenses",
+    "severity": "P1",
+    "evidence": [
+      "Live passive GET 2026-10-28: app.rorasocial.com /, /login and /delete-account all HTTP 200, no CSP or CSP report-only, no X-Frame-Options; HTML has no CSP meta. evidence/passive-web.json",
+      "rora-frontend/vercel.json:2 @ ca86a9e12a9b201c861f00a720cb6d5dedc5e991 configures headers only for association files; rora-frontend/index.html:3 has no CSP",
+      "R-033 in docs/reports/mobile-security-recon-2026-09-11/findings.json already recorded the SPA CSP gap as a limitation; this supersedes that limitation only",
+      "SOURCE/FIXTURE: Round2 containing commit adds enforcing CSP, anti-framing/nosniff/referrer/permissions headers and public/share-card-redirect.js.6focused tests/20browser probes pass; actual server share HTML inline redirect is blocked, proposed external asset passes in a fixture. round2-web-policy.md; evidence/round2-web-policy/verification.json. Not deployed or release-compatible until server integration and origin checks; no compiled/full-app claim."
+    ],
+    "status": "open",
+    "supersedes": [
+      "R-033"
+    ],
+    "proposed_fix": "Partially implemented: keep row open until server shareMetaHtml references/serves the reviewed external redirect asset, deployed API/media/LiveKit origins match the connection policy, the freeze baseline refresh permits the ordinary build, and independent/edge/app verification passes. Legacy R-033 CSP limitation is not closed live.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-ANDROID-401",
+    "workstream": "A",
+    "surface": "android",
+    "title": "Android has no explicit device-transfer data-extraction exclusions",
+    "criterion": "OWASP MASVS v2.1.0 MASVS-STORAGE-2; Android API 31+ backup and device-transfer behavior",
+    "severity": "P2",
+    "evidence": [
+      "rora-frontend/android/app/src/main/AndroidManifest.xml:14 @ ca86a9e12a9b201c861f00a720cb6d5dedc5e991 sets allowBackup=false but no dataExtractionRules",
+      "Retained APK SHA256 46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b merged manifest likewise lacks dataExtractionRules; evidence/apk-manifest.txt:59",
+      "rora-frontend/src/platform/durableRecoveryStorage.js:1 and recoveryStore.js:1 persist private draft/submission metadata in the WebView storage sandbox",
+      "Android official Auto Backup documentation states allowBackup=false may not disable device-to-device transfers on some manufacturers; transfer was not performed",
+      "SOURCE/XML: Round2 containing commit adds fullBackupContent=false and dataExtractionRules excluding all nine domains for cloud, Android device and cross-platform transfer. XML parse confirms27 exclusions/0includes. round2-security.md; evidence/round2-security/android-extraction.json. No compiled artifact, emulator transfer or A16 claim."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "Implemented source exclusions; verify merged manifest/resource in guarded artifact and isolated emulator. Existing allowBackup=false, account data and Keystore handling preserved. Physical/independent review pending.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-WEB-402",
+    "workstream": "A",
+    "surface": "web",
+    "title": "Resource-link validation accepts active and local URL schemes",
+    "criterion": "OWASP ASVS 5.0.0 Level 2 (May 2025), input validation and safe URL handling",
+    "severity": "P2",
+    "evidence": [
+      "rora-frontend/src/api/channelResourceShelf.js:160 @ ca86a9e12a9b201c861f00a720cb6d5dedc5e991 returns link URL without a scheme check; RecipeResourceMaterials.jsx:63 and channelResourceShelf.jsx:67 pass it to window.open",
+      "backend-logic/verseArch/resources/verseResourceSchemas.js:54 and resourceTypeRegistry.js:145 @ ca86a9e12a9b201c861f00a720cb6d5dedc5e991 accept nonempty javascript:, data:, file: values; both blobs equal origin/server/portal-admin-create-policy at this check",
+      "evidence/resource-url-validation.json: pure content-validator/client-target calls accept three unsafe schemes and the HTTPS control; no DB access. Creation schema is source-only; its local import could not run because backend zod is absent",
+      "evidence/resource-url-browser-result.md: local mocked browser window.open with noopener,noreferrer did not execute the harmless javascript payload; exploit and phone behavior remain unproven",
+      "SOURCE/FIXTURE: Round2 containing commit rejects unsafe/credentialed URLs before resource creation, when shaping legacy/public links, and again on permission-gated access response navigation. Shared ChannelHub/recipe shelves and CommandPanel consumers covered.21new unit tests plus browser boundary pass; private access route and native HTTPS-only policy preserved. round2-security.md. Backend056 validation/projection remains server-owned/unconsumed, so row staysopen."
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Client half implemented under Part4; await server056 HTTP(S) creation/projection source, then combined guarded artifact and web/phone verification. No proven stored-XSS exploitation or server closure is claimed.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-ANDROID-403",
+    "workstream": "B",
+    "surface": "android",
+    "title": "Settings index swipes are trapped over the rows, hiding Account Lifecycle",
+    "criterion": "Google Play account-deletion usability pinned 2026-10-28; Material Android scrolling conventions; WCAG 2.2 AA operability review",
+    "severity": "P1",
+    "evidence": [
+      "Installed A16 s2-ux2r SHA256 46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b: repeated native swipes over Settings rows leave body.scrollTop=0; Account Lifecycle top906.71 CSS px exceeds viewport832",
+      "2026-10-28T23:19:13Z: native gutter swipe changes scrollTop to315.38 and reveals Account Lifecycle; no JS scrolling. evidence/store/phone-observations.md and settings-list.png",
+      "rora-frontend/src/main/main.css:32014,32018,32115 @ da50a94c3b94b23503f2e62e11d05d59e0f16748: body scrolls; nonshrinking inner wrapper retains overflow:auto and overscroll:contain. Installed wrapper clientHeight=scrollHeight=841; body706/1021",
+      "Source/fixture Phase3 F round at containing commit: main/main.css gives the phone index one scroll owner (body); wrapper overflow visible and list overflow clip remove both containment traps. Actual SettingsPage browser at390x844/320x568/root-font200% reaches the final row. Old-CSS control stays0; corrected body reaches168/444px. round2-main-f.md; evidence/round2-main-f/verification.json. Native swipe proof remains pending."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "Implemented under owner Part4 F-round approval; complete guarded build, independent review and physical verification before verified. See round2-main-f.md.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-ANDROID-404",
+    "workstream": "B",
+    "surface": "android",
+    "title": "Account deletion entry overlaps Android navigation area at maximum scroll",
+    "criterion": "Material Android touch target48dp and system inset conventions pinned 2026-10-28; WCAG 2.2 AA operability review",
+    "severity": "P2",
+    "evidence": [
+      "Installed A16 max lifecycle scroll253.51: Delete account top770.40 height30.71 CSS px (86.38 physical px, about30.71dp). Center2210px tap did not open dialog; fresh upper-portion native tap2180px did",
+      "evidence/store/lifecycle-bottom.png shows navigation overlap; deletion-confirmation.png proves dialog reached and cancelled with password empty and Schedule deletion disabled",
+      "rora-frontend/src/main/main.css:32134 and main/settings/components/SettingsDangerZone.jsx:452 @ da50a94c3b94b23503f2e62e11d05d59e0f16748. Exact corrective inset rule remains to diagnose"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "After triage, reserve bottom inset in the actual lifecycle scroller and maintain a48dp effective target. Prove center taps, largest text and Back without submitting deletion. Main UI would be touched.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-STORE-ANDROID-405",
+    "workstream": "C",
+    "surface": "android",
+    "title": "Play Age Signals integration has source proof; release and store verification remain",
+    "criterion": "PLATFORM-SWEEP r1 Part2 D3; Play Age Signals official documentation checked 2026-10-28; Google Play policy pin2026-10-28; Phase3 age-signal-2026-10-29.2 / Google Play Age Signals SDK0.0.4 pinned2026-10-29",
+    "severity": "P1",
+    "evidence": [
+      "Tracked Android Java/Kotlin/Gradle and client JS/JSX search for AgeSignals, age-signals, agesignals and declaredAge found no integration; installed APK exact manager class absent in evidence/store/inventory.json",
+      "rora-frontend/src/pages/Register.jsx:157,406,688 and RegisterComplete.jsx:108,149 @ da50a94c3b94b23503f2e62e11d05d59e0f16748 implement declared birthday/server screening without store age-category input",
+      "https://developer.android.com/google/play/age-signals/overview describes signals, significant changes and revoked approvals. Console access: at seal (owner registers); region-specific applicability UNKNOWN (owner supplies); no legal conclusion or runtime test claimed",
+      "C/I source in containing commit: Play0.0.4 native access/read mapping and shared sign-up/launch reporting; docs/reports/platform-sweep-2026-10/android/round2-age-signals.md and evidence/round2-age-signals/verification.json. Native compile plus5JUnit and49Node tests pass. No real minor, Play sandbox or installed proof.",
+      "Source consumes65d3093d andd188eea6 contracts as fixtures. #1209 server protective-state/order, install correlation, signup durability and timezone persistence corrections remain prerequisites. Final ordinary frontend build stops only at2server-owned legal binding mismatches; no bypass.",
+      "C/I source in containing merge commit, exact server35a36bb9 (#1240): held-201 receipt retention, removed503 accountCreated refusal, legal-before-age gate recovery, Auth-owned launch/foreground reporter, accepted-POST/failed-refresh read retry; 52Node and193browser assertions. round2-server-age-recovery.md and evidence/round2-server-age-recovery/verification.json. No native, installed, real-minor or live proof; #1258 D/903 and U/717 remain server corrections."
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Client source bridge/reporting/recovery implemented; keep open until corrected server review, latest legal-binding refresh, iOS native parity, combined release and store sandbox/device proofs. #1258 accepted 031 importer/signup subsets; global 903/717 corrections remain open. Record significant-change notices and owner Round3 registration in release checklist.",
+    "owner_decision_needed": true
+  },
+  {
+    "id": "PS-FUNC-ANDROID-406",
+    "workstream": "B",
+    "surface": "android",
+    "title": "Reader publication sends conflicting idempotency keys and is refused",
+    "criterion": "PLATFORM-SWEEP revision 1 (2026-10-28), Part2 B post create/edit/delete and CP row111; preserved reliable-action contract",
+    "severity": "P1",
+    "evidence": [
+      "Installed s2-ux2r APK46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b; 2026-10-28T23:37:23Z account30 attempted one tagged, private, text-only BroadR work. Inline refusal: That change could not be sent. Try again. evidence/flows/reader-create-refused.png and phone-actions.jsonl",
+      "rora-frontend/src/blocks/features/reader/useReaderRuntime.js:608,626 @ b6ef9e66f56bad5f187dd1aa1c914194a20024ae supplies meta.idempotencyKey but only Content-Type in headers. src/axios.jsx:171 adds a different generated Idempotency-Key for FormData",
+      "backend-logic/verseArch/recipes/readerCreateReplay.js:52 and verseService.js:13874 reject differing header/metadata keys before create. Replay blob bbe9687e329a4a1388da748a8fc59af9bcb41869 equals named live-base76f721a6. readerRuntimeModel.js:33 maps the observed copy to READER_IDEMPOTENCY_KEY_INVALID",
+      "evidence/flows/reader-key-reproduction.json: extracted interceptor/function reproduction rejects mismatched keys before mocked operation boundary; matching-key control accepted (2/2). No network or DB. Real response body not captured; source/fixture attribution is distinguished from native observation",
+      "Own draft cancelled/discarded; four original drafts/zero actions and exact journal hash restored. No post ID received, no resend; no creation/edit/delete success claimed",
+      "SOURCE/FIXTURE: Round2 readerCreateRequest.js sends the durable meta.idempotencyKey as Idempotency-Key; useReaderRuntime.js calls it only after the existing journal flush. Actual shared axios + browser mock transport proves equality and unchanged caption; evidence/round2-safety-forms/verification.json in containing commit. No phone create/edit/delete or live closure yet."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [
+      "LG-R-recipe-01"
+    ],
+    "proposed_fix": "After triage, send one durable operation identity in both header and metadata for initial and recovery requests; inspect other keyed multipart callers and test through the actual interceptor. Keep server mismatch rejection. Reprove create/edit/delete and cleanup on both phones. This moves CP row111's publication remainder from unverified to observed failure; it does not invalidate the carried Back-guard proof.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-ANDROID-407",
+    "workstream": "B",
+    "surface": "android",
+    "title": "Sampled Android controls remain below the 48dp touch-target guidance",
+    "criterion": "Material/Android accessibility guidance checked 2026-10-28; PLATFORM-SWEEP r1 Part2 B target48dp; WCAG2.2AA assessed separately",
+    "severity": "P2",
+    "evidence": [
+      "Installed A16, density450 and devicePixelRatio2.8125: Settings Back measured44x44 CSSpx/dp; Log out95.74x32.42 at font1.0 and144.11x42.38 at font2.0. Profile Open menu40x40. No target expansion established. evidence/flows/phone-actions.jsonl",
+      "rora-frontend/src/main/settings/SettingsPage.jsx:863,887 and main/main.css:31979 @ b6ef9e66f56bad5f187dd1aa1c914194a20024ae; screenshots settings-font-maximum.png and settings-font-restored.png",
+      "https://developer.android.com/guide/topics/ui/accessibility/views/apps-views recommends at least48x48dp. This is not by itself a WCAG2.2AA minimum24px failure",
+      "R-024's earlier auth-page sub24px and VerseHub ARIA findings are carried, not reclosed by this sample; legacy-reconcile.md records the remaining exact old-ID closure",
+      "Owner/coordinator directive #188 (CROSS-CHECKS), supplied with execution android-mvsy8tge-yte6x, explicitly reaffirms TalkBack/VoiceOver deferral; OWNER FACTS (29 Oct), item3 says carry and do not re-ask. TalkBack is excluded by owner scope, not passed.",
+      "Owner Part4 smaller choices: fix407 where it overlaps F round, remainder deferred post-launch. Containing commit makes Settings Back48x48, Log out at least48px high and lifecycle Close48x48 with visible17px SVG; browser default/200% root-font proof in round2-main-f.md. Installed proof pending. Profile40px target and remaining R-024 auth/ARIA carry are explicitly deferred, not fixed."
+    ],
+    "status": "deferred",
+    "supersedes": [
+      "R-024"
+    ],
+    "proposed_fix": "F-round Settings target overlap implemented with fixture proof; verify on phones with F round. Remaining Profile target and R-024 carry deferred post-launch under Part4. R-024 is not closed; TalkBack remains owner-deferred.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-WEB-408",
+    "workstream": "A",
+    "surface": "web",
+    "title": "Frontend Axios and follow-redirects pins have advisories requiring dependency maintenance",
+    "criterion": "OWASP ASVS5.0.0 Level2 dependency/component management; MASVS2.1.0 MASVS-CODE-3; PLATFORM-SWEEP r1 dependency audit",
+    "severity": "P2",
+    "evidence": [
+      "rora-frontend/package.json:45 and package-lock.json @ 3c9fe67482833ed9bffc06b22552e20b7bfd93ea pin axios1.18.0 and resolve follow-redirects1.16.0. Lock blob28b880479212fbea36f9420f21c3dacca65ea59c equals server audit source490ff2e1be35de2e6a2378bb9e31acd8f14b9576",
+      "Server npm-audit-rora-frontend.json reports2 high packages/14 advisories. Copied receipt and official metadata in evidence/core; metadata checked2026-10-29. Package severity is not automatically this app's exploit severity",
+      "Axios browser mapping disables Node HTTP; browser defaults prefer XHR. Bounded source/scripts search found no adapter/maxRedirects/fetchOptions override. src/axios.jsx:170-199 preserves own headers;236 retries original config. capacitor.config.ts:27 disables CapacitorHttp",
+      "evidence/core/dependency-boundary.json:4/4 isolated checks, zero network. Browser Node-adapter rejection and XHR selection; inherited-method gadget reproduced only after deliberately supplying Object.prototype pollution; explicit GET control unaffected. No Rora pollution primitive or data-exposure path established",
+      "evidence/core/observations.md disposes all14 advisories by Node-only, fetch-specific or prerequisite-dependent paths. https://github.com/advisories/GHSA-9fr6-4gfg-395g and stored metadata links",
+      "R-035's2026-09-11 zero-advisory frontend statement is historical and no longer current; its other positive scopes remain separately bounded",
+      "SOURCE/FIXTURE: Round2 containing commit pins axios1.21.0 and resolves follow-redirects1.16.2; only these2 package records change. Production npm audit0vulnerabilities. Real browser Axios/Reader path:15checks preserve XHR/credentials, bounded CSRF recovery, same payload/operation/request identity, multipart boundary, timeout/cancel/no503resend.39focused unit tests pass. round2-security.md; evidence/round2-security/verification.json. No current APK/AAB or native installed proof."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [
+      "R-035"
+    ],
+    "proposed_fix": "Dependency remediation implemented and locally checked; complete guarded build and browser/native regression on release artifact, with independent review. Current dependency portion of R-035 is source-fixed only; historic scopes are unchanged.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-COMPAT-ANDROID-409",
+    "workstream": "A",
+    "surface": "android",
+    "title": "Full-app minimum-version update gate implemented; installed release proof pending",
+    "criterion": "OWASP MASVS v2.1.0 MASVS-CODE-2; PLATFORM-SWEEP r1 legacy R-022 closure",
+    "severity": "P2",
+    "evidence": [
+      "rora-frontend/src/axios.jsx:19,182 @ f13b4f1c485aa4ae6fecab0a69c87b8edb6385db sends X-Rora-Client for bundled clients; src/main/contracts/installedClient.js:80 and verses/VerseUpdateRequired.jsx:16 implement recipe-specific compatibility/update guidance",
+      "backend-logic/roraArch/contracts/installedClient.js:96,120,148 parses appVersion but recipeCompatibility decides by capabilities only. Exact blob ea132ceda38d2578f9673becad2b640848047e5e equals fetched server31fbf8c41362a87ef545b81643f10788c0821d5a; Android did not edit backend",
+      "evidence/social/installed-client-tests.txt:7/7 existing contract tests pass. evidence/social/version-boundary.json:versions0.0.1 and1.0.0 both allow known Reader; both refuse unknown recipe. Pure local source contracts, zero network",
+      "Bounded source search for client-policy/minVersion/minimumVersion in frontend src and backend roraArch found no matches. Current response interceptor has no minimum-build update state. This source finding is not a production enforcement probe",
+      "R-022 requires a below-minimum app to show an update screen. Its former claim that no header exists is obsolete; its minimum-version closure is still unmet. https://mas.owasp.org/MASVS/controls/MASVS-CODE-2/ checked2026-10-29",
+      "Round2 source on base d43b904f8: AppUpdateGate, appVersionPolicy, installedBuild and Axios/Auth/Back integration against server454708c5 app-version-2026-10-29.2. evidence/round2-app-update/verification.json:15 Node tests,38 actual-component browser assertions,0 external/real API requests,focused lint clean. No ordinary build or physical proof; three bindings still need server refresh."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [
+      "R-022"
+    ],
+    "proposed_fix": "Source implementation complete under owner C4. Close R-022 only after server bindings/source incorporation, independent contract/iPhone review, ordinary A16/iPhone mock-signal proof and the final combined release with actual minimum/store version/build/URLs. No live floor change for testing.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-STORE-ANDROID-410",
+    "workstream": "C",
+    "surface": "store",
+    "title": "Seal prerequisite: personal Play account needs closed testing after owner app registration",
+    "criterion": "Google Play Developer Program Policies pinned 2026-10-28; personal-account testing requirement, official help 14151465 checked 2026-10-29",
+    "severity": "P0",
+    "evidence": [
+      "Owner standing directive supplied with android-mvstq9f1-unztk: PERSONAL developer account created in 2026. This resolves the earlier account-type/date unknown",
+      "https://support.google.com/googleplay/android-developer/answer/14151465?hl=en requires at least12 testers continuously opted in for14 days for applicable new personal accounts, followed by an application for production access",
+      "aab-audit.md at 2f3fe89d0e26a60c8152a2a681e9792c111416e6: release-signed audit AAB already available, SHA2568991631048469a905ca4889846cc4721e78d132d61a5e17b4a0022f12a0a767d; no upload or Console acceptance claimed",
+      "Owner directive29October: no Play app exists by choice; app registration and Console-dependent facts are at seal (owner registers). Closed-track enrollment, qualifying completion and production-access approval remain unfulfilled; no Console action performed by Android."
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "At seal, owner registers the Play app, uploads the reviewed signed AAB to a closed-testing track, invites at least12 testers and obtains continuous qualifying14-day participation, then applies for production access and supplies the receipt. Confirm final artifact/versionCode and Play App Signing enrollment. This is a seal/production-distribution prerequisite, not a product-code defect or direction to create a record now; no differently signed A16 install.",
+    "owner_decision_needed": true
+  },
+  {
+    "id": "PS-UX-ANDROID-411",
+    "workstream": "B",
+    "surface": "android",
+    "title": "Empty DM draft envelope has no exposed UI discard path",
+    "criterion": "PLATFORM-SWEEP r1 SWEEP-SOCIAL cleanup and owner 2026-10-29 empty-envelope directive; WCAG2.2 applicability limited to identifiable user action",
+    "severity": "P3",
+    "evidence": [
+      "Installed s2-ux2r, APK46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b: account30/thread2 empty composer typed with tagged temporary text, deleted completely and backed out at00:49Z on2026-10-29; envelope remains",
+      "evidence/integrity/preservation-empty-cleanup.json and preservation-comparison.json: four original rows unchanged, only draft:message:main:2 refreshed, five drafts/zero actions. Envelope text/reply/files empty, selection0/gifHintfalse",
+      "rora-frontend/src/main/messages/MessagesSection.jsx:548,551,3210 @ 2f3fe89d0e26a60c8152a2a681e9792c111416e6 persists cleared fields after send; src/platform/useDurableDraft.js:31 stores even empty values and40 exposes discard, but this composer does not invoke discard for the empty state",
+      "No exposed clear-draft control observed in the composer. No direct storage mutation, account reset or deletion of legitimate drafts attempted",
+      "Final cleanup evidence/cleanup/preservation-after.json: own336 unsent and absent on reopen; four original row hashes unchanged, only existing empty envelope refreshed. Five drafts/zero actions/mutations, matching journal/mirror.411 remains the explicitly permitted UI cleanup exception, not a fixed issue."
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "After triage, safely remove a truly empty composer envelope through the existing account-scoped draft API or expose a UI discard action. Preserve attachment/reply metadata and pending operations. Until then retain this harmless empty-envelope cleanup exception explicitly; never describe the whole-batch journal as byte-identical or four rows.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-ANDROID-412",
+    "workstream": "B",
+    "surface": "android",
+    "title": "Back from a DM shared-post Verse returns to the conversation list",
+    "criterion": "PLATFORM-SWEEP revision1 B core-flow integrity and F-WA7b recheck; Material platform-navigation assessment pinned2026-10-28",
+    "severity": "P2",
+    "evidence": [
+      "Installed s2-ux2r APK46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b, account30/thread2: existing shared message334 -> member Post dialog -> Enter Verse -> /verse/myarchive/feed -> hardware Back. Settled /main/messages shows conversation list, selected2 but phone detail hidden",
+      "evidence/journeys/phone-actions.jsonl native inputs01:35:34–01:36:24Z on2026-10-29; shared-post.png and shared-return.png. Initial mounted-button presence is not visibility proof; settled screenshot and zero-size detail target establish the failure",
+      "rora-frontend/src/main/components/SharedVersePostDialog.jsx:151 @ 8a8e286e806cf057154b9418394f78fd3a08c49d navigates without conversation return state; MessagesSection.jsx:650 initializes phoneThreadOpen from return state/URL while711 and2074 preserve conversation state on other entry paths",
+      "No content/social mutation or product fix. Existing thread can be reopened; iPhone recheck is not part of this Android verdict",
+      "Source/fixture Phase3 F round at containing commit: MessagesSection.jsx remembers conversationReturn before opening the member dialog; SharedVersePostDialog.jsx hands it to existing deepLinkDestinationState. Actual MessagesSection and dialog restore40rows, thread991, anchor1018/1020 and exact offsets via helper return/browser Back; next Back opens list. Verse destination is a fixture, not the complete native runtime. Native Back/iPhone parity remain pending. round2-main-f.md; evidence/round2-main-f/verification.json."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [
+      "F-WA7b"
+    ],
+    "proposed_fix": "Implemented under owner Part4 F-round approval; complete guarded build, independent review and physical verification before verified. See round2-main-f.md.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-ANDROID-413",
+    "workstream": "B",
+    "surface": "android",
+    "title": "DM Block/Restrict sheet opens below the visible Android viewport",
+    "criterion": "PLATFORM-SWEEP revision1 B report/block core-flow integrity; WCAG2.2 AA operability audit and Material phone conventions pinned2026-10-28",
+    "severity": "P1",
+    "evidence": [
+      "Installed s2-ux2r, account30/thread2 peer28: native Conversation details -> Block opens an invisible sheet twice, at01:36:52Z and01:37:35Z on2026-10-29. No Block/Restrict submitted; hardware Back dismisses both",
+      "evidence/journeys/phone-actions.jsonl, block-confirmation.png and block-recheck.png: viewport832 CSSpx, layer y832, dialog y859.38/h801.54, position static; Cancel offscreen around1577. Native Cancel was refused and sent no input",
+      "Installed ancestor chain is layer -> root DIV -> BODY, outside .main-shell-root.is-phone. rora-frontend/src/main.jsx:83 and main/moderation/UserModerationProvider.jsx:81 @ 8a8e286e806cf057154b9418394f78fd3a08c49d mount the modal beside the router; BlockUserModal.jsx:202 uses MobileBottomSheet; MobileOverlayPrimitives.jsx:17-41 falls back inline when its committed anchor has no closest phone shell; main.css:1529 scopes layer styling to Main",
+      "This proves the DM entry is inaccessible on the A16, not that all block entries or server enforcement fail. Phone account/session/drafts preserved; no relationship mutation",
+      "Source/fixture Phase3 F round at containing commit: BlockUserModal opts into committed document.body portal in MobileOverlayPrimitives; moderation.css supplies scoped fixed viewport geometry without moving the provider. 390x844/320x568/root-font200% show controls, contained scrolling, inert background, Tab containment, Escape/Cancel/native-dismiss callback and focus restoration; route retirement preserves sheet. CSS-scope negative control places dialog below viewport. No block write; native phone proof pending. Canonical duplicate iOS716 remains with iMac. round2-main-f.md; evidence/round2-main-f/verification.json."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "Implemented under owner Part4 F-round approval; complete guarded build, independent review and physical verification before verified. See round2-main-f.md.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-ANDROID-414",
+    "workstream": "B",
+    "surface": "android",
+    "title": "F-WA7a own-read refresh fix exists; a new-message badge/push transition remains unverified",
+    "criterion": "PLATFORM-SWEEP revision1 legacy reconciliation; WCAG2.2 and Material conventions audit pin2026-10-28",
+    "severity": "P2",
+    "evidence": [
+      "src/main/messages/useMessagesUnread.js:17,87 and MessagesSection.jsx:1553 @77b3c22183a1df42cfa355ecf2a66a5f7cb544f3: own-read announcement refreshes authoritative unread-summary. Historical C6 fix8ca9fb88 is recorded in docs/reports/phase8b-product-readiness-android-2026-10-05.md:443",
+      "evidence/final-checks/read-badge-sample.json: installed account30/thread2 native open -> POST read200 -> GET unread-summary200/direct0/lookInto0; dock has no badge. Already-read thread; no incoming message or read-mark transition",
+      "44/44 focused badge/push/helper tests pass. push-device-state.json: notification permission granted, app-op default allow, zero active Rora notifications while app backgrounded. No raw notifications/tokens saved",
+      "No fresh background notification was generated; current sample does not prove delivery latency or close the original lag under its trigger"
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [
+      "F-WA7a"
+    ],
+    "proposed_fix": "Carry the existing implementation. Close only with a coordinated new-message/read/background delivery receipt using30/28 or an isolated end-to-end fixture; no extra sender action during this checkpoint.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-ANDROID-415",
+    "workstream": "B",
+    "surface": "android",
+    "title": "Reader About access-label correction is source-reviewed; full setting inventory is outside the narrowed sweep",
+    "criterion": "PLATFORM-SWEEP revision1 legacy reconciliation; WCAG2.2 and Material conventions audit pin2026-10-28",
+    "severity": "P3",
+    "evidence": [
+      "src/commands/commandInformation.js:6 @77b3c22183a1df42cfa355ecf2a66a5f7cb544f3 maps the existing Reader capability to Comment on Reader works; shared descriptors/authority unchanged",
+      "docs/reports/verse-batch6/stage2/android/client-candidate.md:23 and client-candidate-proof.md:15 carry role-derived component checks and A16 reader-about-label fixture",
+      "Independent source review docs/reports/verse-batch6/stage2/imac/client-review-411d40c7.md ate0e0fc47f18579757a72ff34a499e7cacd3639ec confirms the label fix and explicitly does not upgrade whole setting110",
+      "No fresh ordinary-phone label observation in this sweep. Old assertion that the generic label is still current is superseded; no new per-setting work required"
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [
+      "CP09-ABOUT-ACCESS-LABEL-01"
+    ],
+    "proposed_fix": "Carry the narrow label implementation/review. Retain physical ordinary-runtime limit separately; do not reopen the removed142-row/per-setting audit.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-WEB-416",
+    "workstream": "B",
+    "surface": "web",
+    "title": "Legacy predefined-cover GIF path was retired; the old network closure is not newly reproduced",
+    "criterion": "PLATFORM-SWEEP revision1 legacy reconciliation; WCAG2.2 and Material conventions audit pin2026-10-28",
+    "severity": "P3",
+    "evidence": [
+      "src/main/utils/verseVisuals.js:1-58 @77b3c22183a1df42cfa355ecf2a66a5f7cb544f3 no longer imports the four predefined cover GIFs; fallback hero/background/browse URLs are null, using server Verse metadata instead",
+      "Old recon R-005 targeted API-prefixed bundled tech/car/anime/grunge GIF requests. Its exact fallback path no longer exists; current Overview entry evidence does not prove every media request",
+      "Checkpoint6 Overview/Owned/Reader navigation observed; no current four-GIF network replay or blind hostname replacement"
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [
+      "R-005"
+    ],
+    "proposed_fix": "Treat the old bundled-GIF path as retired in source. Preserve the remaining no-blocked-media observation limit; do not reintroduce stand-in heroes or expand this into a redesign.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-ANDROID-417",
+    "workstream": "A",
+    "surface": "android",
+    "title": "Legacy native deep-link and packaging closure remains partial",
+    "criterion": "PLATFORM-SWEEP revision1 legacy reconciliation; OWASP MASVS v2.1.0 / ASVS5.0.0 applicability",
+    "severity": "P2",
+    "evidence": [
+      "evidence/asset-links.json, apk-manifest.txt, source-audit.json and security-tests.tap: current association files, exported-link validation and native URL boundaries exist;50 isolated/config checks passed in checkpoint1",
+      "The original blanket claim that no App Links/Universal Links exist is obsolete. This sweep did not prove physical cold app-link opening or the old web main-chunk size condition",
+      "Emulator offline fallback is observed, not an offline web cache. New PWA/offline features remain outside this batch"
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [
+      "R-020"
+    ],
+    "proposed_fix": "Carry current association/intent implementation and bounded tests. Retain device handoff and legacy bundle-size limits for triage; do not add a PWA as audit work.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-ANDROID-418",
+    "workstream": "A",
+    "surface": "android",
+    "title": "Native system-browser PKCE exists; fresh provider completion is not proven on preserved phones",
+    "criterion": "PLATFORM-SWEEP revision1 legacy reconciliation; OWASP MASVS v2.1.0 / ASVS5.0.0 applicability",
+    "severity": "P2",
+    "evidence": [
+      "Checkpoint1 source audit and50 native boundary/config tests trace system-browser PKCE and checked native return; current product is ccee4b3f, not the September embedded-web-only flow",
+      "Fresh Google/Discord completion from signed-out cold state was not run on account30/28 because logout/account switching is prohibited. Authenticated web is explicitly skipped by owner directive182",
+      "No credentials held/exported, phone cookies copied or owner sessions revoked"
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [
+      "R-021"
+    ],
+    "proposed_fix": "Carry implemented native flow. Use an owner-provisioned isolated login session for final provider completion if triaged; preserve current phone accounts.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-STORE-STORE-419",
+    "workstream": "C",
+    "surface": "store",
+    "title": "Dedicated deletion page exists; Console URL acceptance is an owner seal prerequisite",
+    "criterion": "PLATFORM-SWEEP revision1 legacy reconciliation; Google Play policy pin2026-10-28",
+    "severity": "P2",
+    "evidence": [
+      "evidence/store/public-pages.txt: live /delete-account renders a dedicated request path; in-app confirmation was reached/cancelled on A16. The old missing-web-page assertion is obsolete",
+      "R-018 exact closure is Play Console Data safety deletion URL accepted. At seal (owner registers): no app record exists by owner choice. No Console access or submission performed; absence of a record is not a product defect.",
+      "Actual purge completion is separate server PS-DEL-API-008 at8a34c002ff2d2b73d9966b2699209c658143569e; reaching either UI does not establish account deletion completion"
+    ],
+    "status": "open",
+    "supersedes": [
+      "R-018"
+    ],
+    "proposed_fix": "At seal (owner registers), owner supplies the Console deletion-URL acceptance receipt. Final Data safety form and D1 purge completion must agree; do not create an app record or submit destructive phone deletion now.",
+    "owner_decision_needed": true
+  },
+  {
+    "id": "PS-MON-ANDROID-420",
+    "workstream": "A",
+    "surface": "android",
+    "title": "Native crash-vitals and versioned client-error intake closure is unverified",
+    "criterion": "PLATFORM-SWEEP revision1 legacy reconciliation; OWASP MASVS v2.1.0 / ASVS5.0.0 applicability",
+    "severity": "P2",
+    "evidence": [
+      "AAB bounded SDK scan found FCM/Installations and no exact Crashlytics markers; no Sentry/Crashlytics source integration was identified. This is bounded source/artifact evidence, not absence of all OS crash telemetry",
+      "R-023 requires a crash visible in Play vitals/Organizer plus a versioned JS error intake receipt. Neither was generated on the preserved accounts; Console outcome: at seal (owner registers)",
+      "Server PS-MON-API-034 at8a34c002ff2d2b73d9966b2699209c658143569e owns logger/APM/alert routing; this entry retains the distinct native/client closure evidence instead of declaring that server source sufficient"
+    ],
+    "status": "open",
+    "supersedes": [
+      "R-023"
+    ],
+    "proposed_fix": "Reconcile with server034 and the final signed store test. Use a disposable test crash/error and record Console/intake receipts; never crash or reset the owner phones to fabricate closure.",
+    "owner_decision_needed": true
+  },
+  {
+    "id": "PS-UX-ANDROID-421",
+    "workstream": "B",
+    "surface": "android",
+    "title": "CP filter edge-target defect closed within its reviewed geometry scope",
+    "criterion": "PLATFORM-SWEEP revision1 legacy reconciliation; WCAG2.2 and Material conventions audit pin2026-10-28",
+    "severity": "P2",
+    "evidence": [
+      "evidence/integrity/cp-filter-edge.png and native phone-actions.jsonl: current A16 right-edge tap on46px filter target opens sheet without keyboard; Back/CP/Exit returns work",
+      "Exact iMac1023f9a1f3dbc62a0d32963a267a15183f731a7f review ux-ccee4b3f-review.md passes ccee4b3f; current commandResources.css unchanged from that reviewed source",
+      "Closure is only the original filter geometry defect; broader resource writes, complete setting rows and owner acceptance are not inferred"
+    ],
+    "status": "verified",
+    "supersedes": [
+      "CP-UX-IOS-FILTER-01",
+      "FILTER-01"
+    ],
+    "proposed_fix": "Carry the narrow independent/installed geometry closure; no new fix or owner-acceptance claim.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-ANDROID-422",
+    "workstream": "B",
+    "surface": "android",
+    "title": "Dark phone DM timestamp colour falls below normal-text contrast",
+    "criterion": "WCAG 2.2 AA SC 1.4.3 Contrast (Minimum), PLATFORM-SWEEP revision1 Part2 section6 B contrast spot checks",
+    "severity": "P2",
+    "evidence": [
+      "C source @ bdf97cd4a5df8903d37b65a983d3d501b1e4c605: rora-frontend/src/main/main.css:28277 gives the phone thread background #030405 through theme.css:793; main.css:28509-28510 uses theme.css:398 white alpha0.42 for .main-chat-row-time at .7rem. These are default dark tokens, not a new installed computed-style read.",
+      "C source: rora-frontend/src/main/messages/MessagesSection.jsx:4961 renders the informational timestamp in a normal DM row; the specific phone rule overrides main.css:9696. Normal unselected/non-hover rows have no opaque underlay beyond the thread background.",
+      "I isolated colour arithmetic: evidence/crosscheck-1113/contrast.mjs and contrast.json composite white alpha0.42 over RGB(3,4,5) to RGB(108.84,109.42,110), contrast3.985415688699328:1, below4.5:1. Black/white, equal-colour and alpha controls pass; comparison uses unrounded values.",
+      "crosscheck-response-1113.md scopes this to the default dark source palette; light/selected/hover/custom backgrounds, full cascade and fresh installed rendering were not assessed. Reading small timestamps is affected; no broader content access or assistive-technology failure is asserted.",
+      "Source/fixture Phase3 F round at containing commit: phone timestamp uses existing semantic type-a66. Actual rendered timestamps with bundled fonts/light refinements composite to minimum8.4956:1 across dark/light normal/hover/selected rows (six samples), exceeding4.5:1. Custom backgrounds and installed rendering are not certified. round2-main-f.md; evidence/round2-main-f/verification.json."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "Implemented under owner Part4 F-round approval; complete guarded build, independent review and physical verification before verified. See round2-main-f.md.",
+    "owner_decision_needed": false
+  }
+]

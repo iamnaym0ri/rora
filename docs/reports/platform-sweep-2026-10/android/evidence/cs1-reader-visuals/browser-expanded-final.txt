@@ -1,0 +1,4 @@
+### Error
+TimeoutError: locator.waitFor: Timeout 8000ms exceeded.
+Call log:
+[2m  - waiting for getByText(/The image update could not be confirmed/) to be visible[22m

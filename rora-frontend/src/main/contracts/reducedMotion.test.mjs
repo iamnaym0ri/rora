@@ -99,7 +99,8 @@ test("no new rule can apply to the default presentation", () => {
 
 test("the JavaScript that moves sheets and pages asks first", () => {
   assert.match(sheets, /phase === "closing"\s*\?\s*prefersReducedMotion\(\)\s*\?\s*\{ opacity: 0 \}/);
-  assert.equal((sheets.match(/exitMs\(SHEET_EXIT_MS\)/g) || []).length, 2, "both ways a sheet closes");
+  assert.match(sheets, /exitDuration = SHEET_EXIT_MS/);
+  assert.equal((sheets.match(/exitMs\(exitDuration\)/g) || []).length, 2, "both ways a sheet closes, including a caller-supplied duration");
   assert.match(swipes, /export function settleTranslate\(element, x, after, duration = 220\) \{\s*if \(prefersReducedMotion\(\)\) \{/);
   assert.match(swipes, /endReturning\(0\);\s*if \(prefersReducedMotion\(\)\) return;\s*element\.animate\?\.\(/);
   assert.match(swipeDown, /if \(prefersReducedMotion\(\)\) \{\s*closeRef\.current\?\.\(\);\s*return;\s*\}/);

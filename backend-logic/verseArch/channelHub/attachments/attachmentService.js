@@ -1,6 +1,8 @@
 import { RecipeCompatibilityError } from "../../shared/recipeCompatibilityGate.js";
 import {prepareMessageAttachmentBytes,inspectMessageAttachmentBytes} from '../../../shared/uploadBytes.js';
 import { admitKnownContent } from '../../../mediaArch/knownContent/admissionStage.js';
+import { SCAN_PART_CLASSES } from '../../../mediaArch/knownContent/parts/scanPartStore.js';
+import { admissionClassFor } from '../../../shared/mediaClasses.js';
 import crypto from "node:crypto";
 import {
   ChannelHubChatAuthorityError,
@@ -76,12 +78,20 @@ function receipt(stage) {
   });
 }
 
+/** The default part store: the service-role client the private bucket already uses (loaded on first use). */
+async function storeChannelHubScanParts(args) {
+  const [{ supabaseAdmin }, { storeScanParts }] = await Promise.all([
+    import("../../../shared/supabaseAdmin.js"), import("../../../mediaArch/knownContent/parts/scanPartStore.js")]);
+  return storeScanParts({ client: supabaseAdmin, ...args });
+}
+
 export function createChannelHubAttachmentService({
   resolveAuthority,
   getActiveRecipeInstance,
   model,
   storage,
   moderationFilter = filterVerseChatMessages,
+  scanParts = storeChannelHubScanParts,
 } = {}) {
   if (typeof resolveAuthority !== "function") throw new TypeError("Attachment staging requires chat authority");
   if (typeof getActiveRecipeInstance !== "function") throw new TypeError("Attachment staging requires recipe identity");
@@ -140,8 +150,9 @@ export function createChannelHubAttachmentService({
       try { inspectMessageAttachmentBytes(file,{surface:'channelHub'}); } catch(error) { throw new ChannelHubAttachmentError(error.code||"INVALID_ATTACHMENT",error.status||400,error.message); }
       const originalBytes = file.buffer;
       const originalName = file.originalname || null;
+      let known = null;
       try {
-        await admitKnownContent({
+        known = await admitKnownContent({
           bytes: originalBytes, mime: inspected.mimeType, mediaClass: inspected.mediaClass, uploaderUserId: Number(actorId),
           context: { folder: `verse/${verseId}/channel-hub`, originalName, uploadContext: file.roraUploadContext || null },
         });
@@ -149,6 +160,9 @@ export function createChannelHubAttachmentService({
         if (error?.knownContent === "blocked") {
           throw new AttachmentInspectionError("CHANNEL_HUB_ATTACHMENT_CONTENT_MISMATCH", "Attachment content does not match its declared type");
         }
+        // CS-1 (PS-SAFE-API-906): a file the pipeline can't check (over a limit,
+        // carrying an embedded file, unparseable) is a permanent refusal.
+        if (error?.knownContent === "refused") throw new ChannelHubAttachmentError(error.code, error.status || 400, error.message);
         throw new ChannelHubAttachmentError("CHANNEL_HUB_ATTACHMENT_TEMPORARY_FAILURE", 503, "Attachment service temporarily unavailable", { retryable: true });
       }
       try { await prepareMessageAttachmentBytes(file,{surface:'channelHub'}); inspected=inspectAttachmentBytes({buffer:file.buffer,claimedMimeType:file.mimetype,displayName:file.originalname}); } catch(error) { throw new ChannelHubAttachmentError(error.code||"INVALID_ATTACHMENT",error.status||400,error.message); }
@@ -236,6 +250,20 @@ export function createChannelHubAttachmentService({
           sizeBytes: storedInspection.sizeBytes,
           mimeType: storedInspection.mimeType,
         });
+      } catch (error) {
+        throw mapError(error);
+      }
+      // CS-1 chunk 2b (PS-SAFE-API-906): the parts L1 cleared become transient scan inputs for the nudity
+      // check (L2), registered against this verified stage. It never fails the attachment: without a
+      // registered set the message waits for a person, as before. The class is the database's (from MIME).
+      const partClass = admissionClassFor({ mime: storedInspection.mimeType });
+      if (SCAN_PART_CLASSES.has(String(partClass)) && known?.scanParts?.length) {
+        try {
+          await scanParts({ ownerId: Number(actorId), bucket: stage.bucket, parentKey: stage.objectKey,
+            parentSha256: storedInspection.sha256, parentClass: partClass, parts: known.scanParts });
+        } catch { /* never fails the attachment (the default store never throws) */ }
+      }
+      try {
         return receipt(stage);
       } catch (error) {
         throw mapError(error);
@@ -261,7 +289,7 @@ export function createChannelHubAttachmentService({
         throw mapError(error);
       }
       try {
-        const target = await model.getAccessTarget({ messageId, attachmentId });
+        const target = await model.getAccessTarget({ messageId, attachmentId, viewerUserId: actorId });
         if (!target || target.verseId !== verseId) {
           throw new ChannelHubAttachmentError("CHANNEL_HUB_ATTACHMENT_NOT_FOUND", 404, "Attachment unavailable");
         }
@@ -275,7 +303,12 @@ export function createChannelHubAttachmentService({
         });
         const filtered = await moderationFilter([target.message], actorId);
         const visibility = filtered[0]?._moderation?.viewerVisibility;
-        if (!filtered[0] || !new Set(["full", "full_audit", "own_content"]).has(visibility)) {
+        // PS-SWEEP 19 (CS-6 G1, contract cs6-send-2026-10-31.2): the sender opens their own attachment while
+        // its media check is open, as for any of their own media. Only when the database said so for THIS
+        // viewer (owner_held is returned to the sender alone) and the filter shows the sender's own held view.
+        const ownHeld = target.ownerHeld === true && visibility === "under_review_notice"
+          && target.message.user_id != null && Number(target.message.user_id) === actorId;
+        if (!filtered[0] || !(new Set(["full", "full_audit", "own_content"]).has(visibility) || ownHeld)) {
           throw new ChannelHubAttachmentError("CHANNEL_HUB_ATTACHMENT_NOT_FOUND", 404, "Attachment unavailable");
         }
 

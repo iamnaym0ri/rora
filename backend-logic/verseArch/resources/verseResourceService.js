@@ -51,6 +51,7 @@ import {
   observeContentChange,
 } from "../operationalTelemetry/contentEventEmitter.js";
 import * as model from "./verseResourceModel.js";
+import { uploadRegistryKey } from "../../shared/stagedMediaUpload.js";
 import { readImageIntrinsics } from "./imageIntrinsics.js";
 import {
   getResourceTypeDef,
@@ -58,6 +59,7 @@ import {
   isMimeAllowedForType,
   isPublicSafeOnly,
   validateResourceTypeContent,
+  safeResourceUrl,
   RESOURCE_MAX_SIZE_BYTES,
 } from "./resourceTypeRegistry.js";
 import {
@@ -118,6 +120,8 @@ export const __deps = {
   // Media admission seam: contract tests observe the admission without a
   // database (resourceMediaAdmission.js).
   admitResourceMedia,
+  // PS-FUNC-IOS-717: the storage stage of one upload (status and expiry only).
+  readUploadStage,
 };
 
 // ─── Managed image intake adapters ──────────────────────────────────────────
@@ -319,7 +323,8 @@ export function shapeResource(row, { context = null, link = null } = {}) {
     resourceType: String(row.resource_type),
     title: row.title || null,
     description: row.description || null,
-    url: row.url || null,
+    // PS-SEC-API-056: a legacy row with an unsafe scheme projects no link.
+    url: safeResourceUrl(row.url),
     visibility: row.visibility || "members",
     status: row.status || "active",
     // A Resource still being checked reads `pending`, not `removed`.
@@ -1256,6 +1261,10 @@ export async function createProfileImageResource(
       ownerId: loaded.context.userId, requestKey: intakeKey,
     });
   } catch (err) {
+    // PS-FUNC-IOS-717: an expired upload id is a definite refusal (the stage
+    // expired or was cleaned; this id can never be stored again), not a
+    // transient failure: 410, pick the file again under a new upload id.
+    if (err?.code === "media_upload_expired") return fail("UPLOAD_EXPIRED", "this upload expired; pick the file again", 410);
     logger.error({ err, verseId: loaded.verseId, context: "createProfileImageResource.upload" }, "profile resource upload failed");
     return fail(err?.code === "PRIVATE_STORAGE_UNAVAILABLE" ? err.code : "UPLOAD_FAILED", "could not store profile image", 502);
   }
@@ -1320,6 +1329,95 @@ export async function createProfileImageResource(
     }),
     ...(admission.view ? { pending: true, _moderation: admission.view } : {}),
   };
+}
+
+/**
+ * PS-FUNC-IOS-717: what became of one managed-image upload, by its upload key,
+ * read-only. The Resource id is deterministic (profileIntakeResourceId) and the
+ * storage stage is keyed by uploadRegistryKey, so the exact upload is found
+ * without listing. States (contracts/upload-status-contract.json; the iMac's
+ * review of 35a36bb9, U: "absent" only when proven):
+ *   absent    — no Resource AND no stage row: never received, or cleaned and
+ *               its stage record purged. Nothing is held; the same upload id
+ *               may be sent again;
+ *   in_flight — a live (unexpired) or published stage without a Resource yet:
+ *               retry the SAME upload;
+ *   expired   — a stage that expired before any Resource: the same upload id
+ *               is refused (410 UPLOAD_EXPIRED). cleanupStatus "pending" (the
+ *               server's cleanup job still holds or is removing the bytes and
+ *               retries on its own) or "complete" (removed);
+ *   staged    — a staged Resource (review "pending" while the automatic media
+ *               review holds it);
+ *   bound     — no longer staged: it belongs to saved state (a Work);
+ *   discarded — removed by its owner; cleanupStatus says whether the bytes are
+ *               gone, and media.resourceId is the handle for the idempotent
+ *               DELETE retry (so a client that lost its receipt can retry).
+ * A read that fails, or a stage in an unknown state, is a 503, never "absent".
+ */
+export async function readProfileImageIntake(ctxInput, { idempotencyKey, authority = PROFILE_AUTHORITY } = {}, db = supabase, registry = __deps.readUploadStage) {
+  const loaded = await loadContext({ ...ctxInput, db });
+  if (!loaded.ok) return loaded;
+  if (!loaded.context.isMember || !loaded.context.subaccountId) return fail("FORBIDDEN", "active membership required", 403);
+  const adapter = managedAdapter(authority);
+  if (!adapter) return fail("INVALID_PROFILE_SLOT", "managed image authority is invalid", 422);
+  const intakeKey = String(idempotencyKey || "").trim();
+  if (!PROFILE_INTAKE_KEY.test(intakeKey)) return fail("INVALID_IDEMPOTENCY_KEY", "profile upload key is invalid", 400);
+  const resourceId = profileIntakeResourceId({
+    verseId: loaded.verseId, userId: loaded.context.userId, subaccountId: loaded.context.subaccountId, idempotencyKey: intakeKey, authority,
+  });
+  let row;
+  try { row = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db); }
+  catch { return fail("UPLOAD_STATUS_UNAVAILABLE", "upload status is unavailable", 503); }
+  const owned = row
+    && String(row.metadata?.authority || "") === String(authority)
+    && Number(row.created_by_user_id) === Number(loaded.context.userId)
+    && Number(row.created_by_subaccount_id) === Number(loaded.context.subaccountId);
+  if (owned) {
+    const binding = String(row.metadata?.bindingStatus || "");
+    if (String(row.status) === "deleted") {
+      return { ok: true, state: "discarded", cleanupStatus: row.metadata?.cleanupStatus === "complete" ? "complete" : "retry_required", media: { resourceId } };
+    }
+    if (binding === "staged") {
+      return { ok: true, state: "staged", review: isResourcePendingAdmission(row) ? "pending" : "clear",
+        media: profileImageDescriptor({ verseId: loaded.verseId, resourceId, renditionKey: adapter.slots.main || Object.values(adapter.slots)[0] }) };
+    }
+    return { ok: true, state: "bound" };
+  }
+  let stage;
+  try {
+    stage = await registry({
+      requestKey: uploadRegistryKey({ ownerId: loaded.context.userId, authority: "resource", folder: `verse/${loaded.verseId}/resources/${adapter.folder}`, requestKey: intakeKey }),
+    }, db);
+  } catch { return fail("UPLOAD_STATUS_UNAVAILABLE", "upload status is unavailable", 503); }
+  return uploadStageState(stage);
+}
+
+/**
+ * One stage row (or none) as an upload status, following the stage lifecycle
+ * (2026-09-10_user_media_staging.sql, MEDIA_SAFETY_2026-10-06_15_stage_lifetime.sql):
+ * reserved/stored until expiry, then claimed into "cleanup" (a retry lease;
+ * a failed removal leaves it there and it is claimed again), "cleaned" once
+ * the bytes are removed, and the cleaned row purged after 30 days. Reuse of an
+ * expired, cleanup or cleaned key is refused (media_upload_expired).
+ */
+export function uploadStageState(stage, now = Date.now()) {
+  if (!stage) return { ok: true, state: "absent" };
+  const status = String(stage.status);
+  const expired = new Date(stage.expires_at).getTime() <= now;
+  if (status === "published") return { ok: true, state: "in_flight" };
+  if (status === "reserved" || status === "stored") {
+    return expired ? { ok: true, state: "expired", cleanupStatus: "pending" } : { ok: true, state: "in_flight" };
+  }
+  if (status === "cleanup") return { ok: true, state: "expired", cleanupStatus: "pending" };
+  if (status === "cleaned") return { ok: true, state: "expired", cleanupStatus: "complete" };
+  return fail("UPLOAD_STATUS_UNAVAILABLE", "upload status is unavailable", 503);
+}
+
+/** The storage stage for one request key (status and expiry only), or null. */
+async function readUploadStage({ requestKey }, db = supabase) {
+  const { data, error } = await db.from("media_upload_stages").select("status, expires_at").eq("request_key", requestKey).maybeSingle();
+  if (error) throw Object.assign(new Error("upload_stage_unavailable"), { cause: error });
+  return data || null;
 }
 
 /**
@@ -1790,6 +1888,9 @@ export async function createResource(ctxInput, rawPayload = {}, file = null, db 
           503
         );
       }
+      // CS-1 (PS-SAFE-API-906): a file the pipeline can't check (over a scanning
+      // limit, carrying an embedded file, unparseable) is a permanent, typed refusal.
+      if (err?.knownContent === "refused" && Number(err.status) === 400) return fail(err.code, err.message, 400);
       logger.error({ err, verseId: loaded.verseId, context: "createResource.upload" }, "resource upload failed");
       return fail("UPLOAD_FAILED", "could not store the uploaded file", 502);
     }

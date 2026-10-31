@@ -1,0 +1,86 @@
+{
+  "base": "d24e9f24b674ffed18142fb675702687006752c2",
+  "serverContract": "de0dae8a / held-text-2026-10-30.5; source only, #1301 correction pending",
+  "sourceHashes": {
+    "rora-frontend/src/blocks/features/reader/readerProfileReview.js": "e2875f7d98e795cf8c02d4d635b39a6ea1870cf2c39332f423af6aaf72b89aaf",
+    "rora-frontend/src/blocks/features/reader/readerProfileReview.test.mjs": "7b54d8cb44e907b93770635c3b5f753f121a300b2614b8f634f352695352c3ce",
+    "rora-frontend/src/blocks/features/reader/useReaderProfileReview.js": "88f36dae9965614a9094ea98d6cc69d611b2f97a2841ffddd92dae7a87b002ac",
+    "rora-frontend/src/blocks/features/reader/useReaderRuntime.js": "ba3f5e9af259531b9e95bafb45d8e7b31fead8f51083b448b619eea361a7ea29",
+    "rora-frontend/src/blocks/features/reader/parts/ReaderOverlays.jsx": "78f8ea5c9800a5e2a5fd7d84e8c196a406b78c175e4ab3e01232cc5ab32bd345",
+    "rora-frontend/tests/fixtures/platform-sweep-reader-profile.jsx": "f684c8a94dc38bbfd0d5d5ab5f89108c0030f910177fa3c571c71b92fe35bbf3",
+    "rora-frontend/tests/fixtures/platform-sweep-reader-profile.html": "a6268b3158c0b0f5f4d6ec3e32266765dfc9d53cd10e69683339769d24f63115",
+    "rora-frontend/tests/fixtures/platform-sweep-reader-profile.browser.mjs": "89e5cc8c59477c1a1d49bdfc9240f001f69ff72805f69b788ddfffe4dc65b782",
+    "rora-frontend/tests/fixtures/platform-sweep-reader-profile-edges.browser.mjs": "5a7f74d7fa1dc892b69cea5769153d6b38b19066b3241303d33053844eb94685"
+  },
+  "browsers": {
+    "main": {
+      "checks": 111,
+      "external": 0,
+      "realApi": 0
+    },
+    "edges": {
+      "checks": 20,
+      "external": 0,
+      "realApi": 0
+    }
+  },
+  "node": {
+    "pass": 26,
+    "fail": 0
+  },
+  "lint": {
+    "files": 5,
+    "errors": 0,
+    "warnings": 0
+  },
+  "negativeControl": {
+    "base": "d24e9f24b674ffed18142fb675702687006752c2",
+    "sourceSha256": "8119d2953bed4f064ceb76bc14ab17226ea0c1e05fec26c1e0c0cb80c4301789",
+    "reproduced": "202 held acknowledgement discarded draft, replaced viewer with undefined and reported Profile saved",
+    "proof": "isolated exact original callback; no network"
+  },
+  "evidenceHashes": {
+    "browser.txt": "eaae563bbea4c9561537b3e226186c091a8fac5d03844c954eca193d0a64aa80",
+    "edges-browser.txt": "ad1dee6e3cfc96df9f68848e2ce1e372aff7f75c187e7de01c99309a0a964875",
+    "node.txt": "ced42e21b8166d872d90c1d262da281e8bf056c8cd451823c56d0012d01358ab",
+    "eslint.json": "9ad7c217b5634c9555e6c27a5fb04f851cd2a5c5d6218d23393833e7c09a593a",
+    "negative-control.json": "43072b19e9e9886530a6e3d0a303184ef41ea4c8838e59fce62a1bbf4a8731b5",
+    "negative-control.mjs": "13ea0118d73918bf69e896ea3936f8f4c3ff456f9024f0540b8cf3e210bb329c",
+    "reader-profile.png": "8338a2455392920d44a910a7fd3619c41665ef7144e87a5fd3b66f3b8d187c78"
+  },
+  "legalMismatches": [
+    "rora-frontend/src/Auth.jsx",
+    "rora-frontend/src/main/utils/oauthErrorCopy.js",
+    "rora-frontend/src/pages/Login.jsx"
+  ],
+  "guards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "activationAllowed": false,
+  "originalUntracked": [
+    "docs/reports/self-verse-variant-layer/",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-actions.jsonl",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-identity-single-ring.png",
+    "docs/reports/verse-batch6/stage2/android/cp09-targets-evidence/ordinary-before.png",
+    "output/",
+    "rora-frontend/.playwright-cli/",
+    "rora-frontend/tests/fixtures/.b6-device-generator.mjs",
+    "rora-frontend/tests/fixtures/verse-b6-de-data.json",
+    "rora-frontend/tests/fixtures/verse-b6-device-data.json",
+    "rora-frontend/tests/visual/.b6-de-channel-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-showcase-generator.mjs"
+  ],
+  "state": "PS-SAFE-API-011 open P0; Reader member-profile facet implemented/fixture-verified; PS-3.04 in_progress",
+  "mainUiTouched": "none",
+  "socialLedgerUnchanged": true,
+  "phone": "untouched; no fresh preservation claim",
+  "limits": [
+    "server #1301 correction and delta review pending; terminal uncertainty retained",
+    "other 011 clients remain",
+    "candidate binding refresh, ordinary build and A16/iPhone proof pending",
+    "isolated Reader overlay fixture, not full-shell/physical certification"
+  ]
+}

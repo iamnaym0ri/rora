@@ -1,4 +1,5 @@
 import { requestOperation, readOperationResult, operationError, operationTombstoned } from "../reliability/operationIdentity.js";
+import { textVerdict } from "../../middlewares/textScreeningGate.js";
 import { resolveMainMessageAttachments } from './mainMessageAttachments.js';
 import { refreshSharedPostMessages, sharedPostId, accessiblePostReference } from "./mainPostAccess.js";
 import { requireMediaPurgeCheckpoint, runMediaRemovalTask, removeFencedMediaObject } from '../../mediaArch/mediaInvalidation.js';
@@ -7,13 +8,14 @@ import * as identityModel from "../models/identityModel.js";
 import * as socialModel from "../models/socialModel.js";
 import * as verseHubModel from "../models/verseHubModel.js";
 import * as blockModel from "../models/blockModel.js";
-import { checkDirectMessagePolicy } from "../contracts/directMessagePolicy.js";
+import { checkDirectMessagePolicy, checkMinorDirectThread } from "../contracts/directMessagePolicy.js";
 import * as messageSignalModel from "../models/messageSignalModel.js";
 import fs from "fs/promises";
 import path from "path";
 import crypto from "crypto";
 import { fileURLToPath } from "url";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
+import { copySourceScreening, verifiedForwardSource } from "../../shared/forwardVerdictReuse.js";
 import { deleteResourceObject } from "../../shared/resourceStorage.js";
 import { parseAndValidateGif } from "./gifProxyService.js";
 import { moderateMainDm, filterMainMessages } from "../../moderationArch/moderationHooks.js";
@@ -223,12 +225,12 @@ function attachmentNameFromUrl(url, fallback = "attachment") {
   }
 }
 
-async function uploadMainAttachmentWithFallback({ req, file, folder, requestKey, ownerId = null, extra = null }) {
+async function uploadMainAttachmentWithFallback({ req, file, folder, requestKey, ownerId = null, extra = null, forwardCopy = null }) {
   if (!file) return null;
   const folderSafe = safeFolderPath(folder, "main/messages");
 
   try {
-    const uploaded = await uploadToBucket({ file, folder: folderSafe, requestKey, ownerId });
+    const uploaded = await uploadToBucket({ file, folder: folderSafe, requestKey, ownerId, ...(forwardCopy ? { forwardCopy } : {}) });
     return {
       attachment: {
         name: file.originalname || "attachment",
@@ -364,12 +366,15 @@ function sniffGifMime(bytes) {
 }
 
 /**
- * A forwarded attachment is a NEW private object owned by the forwarder and
- * admitted like any new upload (M04.6): no copy of the source object, no
- * borrowed assessment. Prior results are reused only by the worker, and only
- * for identical bytes, the same owner and the same policy (contract §3.8).
- * An external URL with no screened copy is refused (external_media_unverified);
- * a provider GIF is fetched again from its allowlisted host.
+ * A forwarded attachment is a NEW private object owned by the forwarder (M04.6:
+ * ownership, deletion and takedown stay per user), admitted under its own
+ * admission. CS-6 item 4 (coordinator decision 31 Oct): when the source bytes
+ * are proven to be exactly the source sender's published stored image
+ * (verifiedForwardSource), they are copied unchanged and the source's verdicts
+ * are reused (L1: the source owner's clearance; L2: copySourceScreening in
+ * forwardMessage). Anything else is admitted like any new upload. An external
+ * URL with no screened copy is refused (external_media_unverified); a provider
+ * GIF is fetched again from its allowlisted host.
  */
 async function restageForwardAttachment(attachment, { req, sourceThreadId, sourceUserId, folder, userId, ordinal }) {
   if (!attachment || typeof attachment !== "object") return null;
@@ -386,10 +391,15 @@ async function restageForwardAttachment(attachment, { req, sourceThreadId, sourc
   const mimetype = isGif ? sniffGifMime(bytes) : String(attachment.type || "");
   if (!mimetype) throw mediaError("unsupported_media_type");
   const file = { buffer: bytes, mimetype, originalname: sanitizePathChunk(attachment.name || attachmentNameFromUrl(attachment.url), "attachment"), size: bytes.length };
-  return uploadMainAttachmentWithFallback({
-    req, file, folder, ownerId: userId, requestKey: `forward:${crypto.randomUUID()}:${ordinal}`,
+  const forwardCopy = sanitizeText(attachment.storageProvider).toLowerCase() === "supabase"
+    ? await verifiedForwardSource({ bucket: sanitizeText(attachment.storageBucket), objectKey: sanitizeText(attachment.storageObjectKey), sourceUserId, bytes, mime: mimetype })
+    : null;
+  const staged = await uploadMainAttachmentWithFallback({
+    req, file, folder, ownerId: userId, requestKey: `forward:${crypto.randomUUID()}:${ordinal}`, forwardCopy,
     extra: isGif ? { type: "gif", provider: attachment.provider || null, providerId: attachment.providerId || null, width: attachment.width ?? null, height: attachment.height ?? null } : null,
   });
+  // The copy kept the source's exact bytes only when its stored digest is the proven one.
+  return staged && forwardCopy && staged.object?.sha256 === forwardCopy.sha256 ? { ...staged, reuse: forwardCopy } : staged;
 }
 
 async function enrichThreadsWithUsers(userId, threads = []) {
@@ -902,6 +912,7 @@ export async function sendMessage(req, res) {
     if (!membership) {
       return res.status(403).json({ message: "You are not a participant in this thread" });
     }
+    let dmCounterpartId = null;
     if (membership.thread?.kind === "dm") {
       const counterpart = (membership.thread.participants || []).find(
         (participant) => Number(participant.userId) !== Number(userId)
@@ -918,6 +929,7 @@ export async function sendMessage(req, res) {
             code: "block_check_unavailable",
           });
         }
+        dmCounterpartId = Number(counterpart.userId);
       }
     }
 
@@ -927,6 +939,14 @@ export async function sendMessage(req, res) {
       const view = current ? await ownerMainMessageView(userId, current) : null;
       if (!view) return res.status(410).json({ code: 'operation_committed_unavailable', committed: true });
       return res.status(201).json({ message: 'Message sent', threadId: previous.thread_id, payload: view });
+    }
+    // PS-SAFE-API-014 (16-6): toward a minor-mode account, only its friends
+    // (after the receipt, so a committed send still answers as committed).
+    if (dmCounterpartId) {
+      const minorThread = await checkMinorDirectThread(dmCounterpartId, userId);
+      if (!minorThread.allowed) {
+        return res.status(403).json({ message: minorThread.reason, code: "dm_policy_blocked", policy: minorThread.policy });
+      }
     }
     phase = "prepare";
     if (await operationTombstoned(operation)) throw mediaError("operation_cancelled");
@@ -1134,6 +1154,12 @@ export async function forwardMessage(req, res) {
 
     const postId = sharedPostId(source);
     if (postId && !(await accessiblePostReference(postId, userId))) return res.status(404).json({ message: 'Content not found' });
+    // PS-SAFE-API-011 (011-A): a forward carries no text of its own; it copies
+    // the SOURCE message's text. Screen that text as soon as the source is
+    // authorized: before the destination is resolved (a DM thread may be
+    // created there), before any attachment is staged and before any row.
+    const textRefusal = textVerdict([source.body], "main_dm", { userId });
+    if (textRefusal) return res.status(textRefusal.status).json(textRefusal.body);
     const recipientIds = targetThreadId
       ? await messageSignalModel.directRecipients(targetThreadId, userId)
       : [Number(req.body.targetUserId)];
@@ -1182,6 +1208,7 @@ export async function forwardMessage(req, res) {
     if (sourceAttachments.length) {
       const mode = await assertMediaAdmissionReady({ surface: "main_dm" });
       const folder = `main/messages/${sanitizePathChunk(targetThreadId, "thread")}/${sanitizePathChunk(userId, "user")}`;
+      const reused = [];
       for (const [ordinal, attachment] of sourceAttachments.entries()) {
         const staged = await restageForwardAttachment(attachment, {
           req, sourceThreadId: source.threadId, sourceUserId: source.senderId, folder, userId, ordinal,
@@ -1189,7 +1216,10 @@ export async function forwardMessage(req, res) {
         if (!staged) continue;
         attachments.push(staged.attachment);
         objects.push(staged.object);
+        if (staged.reuse) reused.push(staged.reuse.sha256);
       }
+      // CS-6 item 4: the source's L2 answers for the copied bytes, before the forward (and its admission job) exists.
+      if (reused.length) await copySourceScreening({ sourceOwnerId: Number(source.senderId), forwarderId: userId, sha256s: reused });
       if (objects.length) mediaAdmission = buildMediaAdmission({ objects, mode });
     }
     const held = Boolean(mediaAdmission);

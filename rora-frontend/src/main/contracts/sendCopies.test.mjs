@@ -282,7 +282,8 @@ test("the conversation renders without send copies; its count and newest row are
 test("a new submission is marked as it is posted, a retry of it keeps the mark, and a released stop clears it", () => {
   // Each submission's first POST (attempt 0 of a job that is not resuming an
   // operation); every later try of the same operation keeps the mark.
-  assert.match(deliver, /if \(!job\.owned\(\)\) return undefined;\s*(\/\/[^\n]*\n\s*)*if \(!job\.recovering && job\.attempt === 0\) markPosted\(\);\s*try \{\s*result = await job\.actions\.retry\(/);
+  assert.match(deliver, /if \(!job\.owned\(\)\) return undefined;\s*(\/\/[^\n]*\n\s*)*if \(!job\.recovering && job\.attempt === 0\) markPosted\(\);/);
+  assert.match(deliver, /result = job\.actions\.get\?\.\(\)\?\.state === 'confirmed'\s*\? await job\.actions\.check\(\)\s*: await job\.actions\.retry\(/);
   assert.match(deliver, /if \(loadedThreadRef\.current !== String\(job\.threadId\)\) return;/);
   assert.match(deliver, /postedAfter: newestShown\(prev, job\.threadId\)/);
   assert.match(deliver, /\.\.\.\(released \? \{ postedAfter: null \} : \{\}\)/);

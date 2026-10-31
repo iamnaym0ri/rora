@@ -1,0 +1,59 @@
+{
+  "proof": "source and isolated actual-component fixtures only",
+  "clientBase": "5a4006b9cd56dd0e0833a8e49d8e06b0f82f2880",
+  "contractSource": "7152d52edfce540787acc93c25252961d1aeeed8",
+  "contractVersion": "cs6-send-2026-10-31.1",
+  "contractSha256": "08e98dc0ebb45b92c20ec4d85dcd8862799c3279dd1dc295f0bf3ef9e1880e22",
+  "incorporatedServer": "1bc24f8a6314faf4b74c81ebaba1ac2b0a70f318",
+  "browser": {
+    "assertions": 194,
+    "widths": [
+      1280,
+      412
+    ],
+    "runtimeErrors": 0,
+    "externalRequests": 0,
+    "realApiRequests": 0,
+    "artifact": "browser.json",
+    "nativePicker": "intercepted only in localhost DEV fixture; real onchange runs; not physical proof"
+  },
+  "node": {
+    "passed": 54,
+    "failed": 0,
+    "artifact": "node.txt"
+  },
+  "lint": {
+    "files": 12,
+    "passed": true
+  },
+  "boundaries": {
+    "peerTerritoryChanged": false,
+    "activationAllowed": false,
+    "newBoundEdits": [],
+    "requiredBindingHashes": 13,
+    "bindingMismatches": [
+      "rora-frontend/src/blocks/features/settingsBlock.jsx",
+      "rora-frontend/src/main/moderation/ReportUserModal.jsx",
+      "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx",
+      "rora-frontend/src/pages/legal/CurrentPolicy.jsx",
+      "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx",
+      "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js",
+      "rora-frontend/src/main/moderation/reportSubmission.js"
+    ],
+    "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "build": false,
+    "install": false,
+    "phoneActions": 0,
+    "socialActions": 0,
+    "productionActions": 0,
+    "ownedBrowserAndViteStopped": true
+  },
+  "remaining": [
+    "Verse/Look Into, Channel Hub and post author consumer migration; CP sender-label inventory against published contracts.",
+    "Grooming report reason contract unavailable at dispatch; consume when published.",
+    "One final CS source incorporation, ordinary guarded build, combined client-source and independent/physical/live proofs.",
+    "Main retry refuses when original failed message is absent from its fresh newest-200 history read; older failure recovery remains a follow-up.",
+    "G1/G2 are fixtures, not a claim of live backend behavior.",
+    "No recipient visibility, true pick-to-recipient timing, real media playback, native picker or phone proof."
+  ]
+}

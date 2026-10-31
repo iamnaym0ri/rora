@@ -1,0 +1,26 @@
+.rora-update-layer {
+  position: fixed; inset: 0; z-index: 2147483647;
+  display: grid; place-items: center; box-sizing: border-box;
+  background: #000; color: #fff; font-family: system-ui, sans-serif;
+  padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+}
+.rora-update-screen {
+  position: fixed; inset: 0; margin: auto; border: 0;
+  background: #000; color: #fff; font: inherit;
+  box-sizing: border-box; width: min(100%, 448px); max-width: 100%; max-height: 100%;
+  padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+  display: flex; flex-direction: column; gap: 20px; outline: none;
+}
+.rora-update-screen::backdrop { background: #000; }
+.rora-update-brand { color: #bcbcbc; font-size: 1rem; }
+.rora-update-screen h1 { margin: 0; font-size: 1.75rem; line-height: 1.2; }
+.rora-update-screen p { margin: 0; color: #dedede; font-size: 1rem; line-height: 1.5; }
+.rora-update-screen button {
+  min-height: 48px; width: 100%; padding: 12px 16px; border: 1px solid #fff;
+  border-radius: 12px; background: #fff; color: #000; font: inherit; cursor: pointer;
+}
+.rora-update-screen .rora-update-check { background: #000; color: #fff; border-color: #888; }
+.rora-update-screen button:focus-visible { outline: 3px solid #8bc4ff; outline-offset: 3px; }
+.rora-update-screen button:disabled { cursor: wait; color: #bcbcbc; border-color: #888; }
+.rora-update-status { min-height: 3em; }

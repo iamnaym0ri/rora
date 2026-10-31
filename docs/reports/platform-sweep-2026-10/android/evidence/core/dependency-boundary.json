@@ -1,0 +1,25 @@
+{
+  "at": "2026-10-29T00:13:50.176Z",
+  "proof": "isolated fixture; not an exploit in Rora",
+  "axios": "1.18.0",
+  "followRedirects": "1.16.0",
+  "networkRequests": 0,
+  "results": [
+    {
+      "case": "browser build prefers available XHR",
+      "pass": true
+    },
+    {
+      "case": "Node HTTP adapter unavailable in browser build",
+      "pass": true
+    },
+    {
+      "case": "default-instance inherited method gadget reproduced with mocked adapter",
+      "pass": true
+    },
+    {
+      "case": "explicit GET alias unaffected by method gadget",
+      "pass": true
+    }
+  ]
+}

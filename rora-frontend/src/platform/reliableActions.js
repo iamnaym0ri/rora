@@ -1,3 +1,6 @@
+import { textScreeningOutcome } from './textScreeningOutcome.js';
+import { heldOperationResult, heldTextDisposition } from './heldText.js';
+import { unusableFileError, unusableFileMessage } from './mediaRefusal.js';
 export const ACTION_MAX_AGE = 86400_000;
 export const ACTION_MAX_ATTEMPTS = 6;
 // Answers to the very first POST of an operation that prove the server stored
@@ -52,7 +55,10 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
       save(account, scope, row, version); // Intent must be durable before POST.
     }
     if (!row || row.v !== 1) throw problem('No compatible saved submission was found.', 'operation_format');
+    if (row.fileRefusal) throw problem(unusableFileMessage(row.fileRefusal), 'file_refused');
+    if (row.operationDecided && !checkOnly) throw problem('This submission was not sent. Its saved text is kept; use a new submission to send again.', 'operation_decided');
     if (row.stopped && !checkOnly) throw problem('Further attempts were cancelled on this device. The original outcome can still be checked.', 'operation_stopped');
+    if (row.failureCode === 'held_text_outcome_unknown' && !checkOnly) throw problem('Delivery could not be confirmed. Check the conversation before sending again.', 'held_text_outcome_unknown');
     if (row.removal || row.state === 'remove_pending') throw problem('Removal is pending. Finish removing this saved submission before sending anything under it.', 'operation_removal_pending');
     const controller = new AbortController();
     flights.set(flightKey, controller);
@@ -70,10 +76,11 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
         try {
           const resolved = await read(row, { signal: controller.signal });
           guard();
+          const result = heldOperationResult(resolved, row.id);
           row = { ...row, state: 'confirmed', message: 'Submission confirmed.' };
           save(account, scope, row, version);
           await persist(account, version);
-          return { data: resolved.data.result, reconciled: true };
+          return result;
         } catch (error) {
           guard();
           if (error?.response?.status === 404 && error?.response?.data?.code === 'operation_cancelled') {
@@ -109,6 +116,12 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
       firstPost = row.attempts === 1;
       const response = await http[row.method === 'patch' ? 'patch' : 'post'](row.endpoint, body, { signal: controller.signal, headers: { 'Idempotency-Key': row.id } });
       guard();
+      // The original write exists, but this answer is a decision, not a domain
+      // payload. Reuse the existing committed-unavailable path and reread it.
+      if (response?.data?.code === 'held_text_released' && heldTextDisposition(response.data) === 'sent') {
+        throw Object.assign(Error('Submission committed.'), { response: { status: 410,
+          data: { ...response.data, code: 'operation_committed_unavailable', committed: true } } });
+      }
       save(account, scope, { ...row, state: 'confirmed', message: 'Submission confirmed.' }, version);
       await persist(account, version);
       return response;
@@ -117,7 +130,9 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
       // not recreate its deleted row (or overwrite a server cancellation).
       const liveRow = store.get(account, keyFor(scope));
       if (current(account, version) && liveRow?.id === row.id && !liveRow.stopped && !liveRow.removal && !['confirmed', 'remove_pending'].includes(liveRow.state)) {
-        const committed = error?.response?.data?.committed === true;
+        const disposition = heldTextDisposition(error?.response?.data);
+        const committed = disposition === 'sent';
+        const decided = disposition === 'unsent';
         // A later receipt/access refusal cannot disprove an earlier commit.
         // Only an explicit rejection of this first POST is safely clearable.
         // A typed refusal the server made after checking this operation's
@@ -125,14 +140,18 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
         // receipt check serializes against the commit (media-safety contract).
         const serverDefinite = error?.response?.data?.definite === true
           && (error?.response?.data?.operation?.state === 'not_committed' || error?.response?.data?.code === 'operation_cancelled');
-        const definite = serverDefinite || (allowFirstRefusal && firstPost
-          && DEFINITE_REFUSALS.includes(error?.response?.status));
+        const heldUncertain = !committed && (error?.response?.data?.code === 'held_text_outcome_unknown' || error?.response?.data?.reason === 'operation_committed');
+        const definite = !heldUncertain && (decided || serverDefinite || (allowFirstRefusal && firstPost
+          && (DEFINITE_REFUSALS.includes(error?.response?.status) || Boolean(textScreeningOutcome(error)))));
+        const fileRefusal = definite && !committed && unusableFileError(error) ? error.response.data.code : '';
         const message = committed ? 'This submission committed, but its content is no longer accessible.'
+          : fileRefusal ? unusableFileMessage(fileRefusal)
           : error?.code === 'attachment_reselect' ? error.message
           : definite ? (error?.response?.data?.message || error?.response?.data?.error || 'The server refused this submission. Your draft is preserved.')
+          : heldUncertain ? 'Delivery could not be confirmed. Check the conversation before sending again.'
           : 'The outcome is unknown. Check or retry this saved submission; a new send could duplicate it.';
         save(account, scope, { ...row, state: committed ? 'confirmed' : definite ? 'failed' : 'unknown', message,
-          failureStatus: Number(error?.response?.status || 0), failureCode: error?.response?.data?.code || error?.code || '', committedUnavailable: committed }, version);
+          failureStatus: Number(error?.response?.status || 0), failureCode: error?.response?.data?.code || error?.code || '', ...(fileRefusal ? { fileRefusal } : {}), committedUnavailable: committed, operationDecided: row.operationDecided || decided }, version);
         await persist(account, version);
       }
       throw error;
@@ -158,12 +177,12 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
   // with Send disabled. Only an acknowledged deletion releases it.
   const removalProblem = (row, result) => {
     const detail = row.removal === 'cancelled' ? 'Rora cancelled this message, but this device could not save its removal. It will not be sent again.'
-      : row.removal === 'committed' ? 'This message was already sent, but this device could not save its local cleanup.'
+      : row.removal === 'committed' ? 'Rora already received this submission, but this device could not save its local cleanup.'
       : row.removal === 'unattempted' ? 'This message was not sent, but this device could not save its removal.'
       : 'Could not finish removing this message. Sending stays stopped.';
     return Object.assign(problem(`${detail} Its saved information is still available here. Reopen Rora to finish cleanup.`, 'operation_storage_unavailable'), { removalState: row.removal, result });
   };
-  async function performRemoval(account, scope) {
+  async function performRemoval(account, scope, validateResult) {
     const version = boundary.capture(), row = get(account, scope);
     if (!current(account, version) || !row || row.v !== 1) return { state: 'none' };
     flights.get(`${account}:${scope}`)?.abort();
@@ -182,16 +201,18 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
         try {
           const response = await http.post(`/rora/main/actions/${row.kind}/${row.id}/cancel`, {});
           if (!current(account, version)) throw problem('The active account changed.', 'account_changed');
-          outcome = response?.data?.state === 'committed' ? 'committed' : 'cancelled';
+          if (response?.status !== 200 || !['committed', 'cancelled'].includes(response?.data?.state)
+            || response.data.operationId != null && response.data.operationId !== row.id) throw problem('The cancellation outcome is unconfirmed.', 'held_text_outcome_unknown');
+          outcome = response.data.state;
           result = response?.data?.result;
         } catch (error) {
           if (!current(account, version)) throw error;
           // A lost lookup cannot undo an already established acceptance.
           if (removing.removal === 'committed') throw error;
-          outcome = error?.response?.status === 404 && error?.response?.data?.code !== 'operation_not_found' ? 'discarded' : 'unknown';
+          outcome = error?.response?.status === 404 && error?.response?.data?.code === 'operation_cancelled' ? 'cancelled' : 'unknown';
         }
         removing = { ...removing, removal: outcome, state: outcome === 'committed' ? 'confirmed' : 'remove_pending',
-          message: outcome === 'committed' ? 'This message was already sent. Local cleanup is pending.'
+          message: outcome === 'committed' ? 'Rora already received this submission. Local cleanup is pending.'
             : outcome === 'cancelled' ? 'Rora cancelled this message. Local cleanup is pending.'
             : 'Removal is pending. Sending stays stopped.' };
         if (result) removalResults.set(`${account}:${scope}`, { id: row.id, result });
@@ -199,6 +220,12 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
         await persist(account, version);
       }
       if (removing.removal === 'unknown') return { state: 'remove_pending' };
+      // A surface can require a usable receipt before releasing its evidence.
+      // Failed validation keeps this no-send journal; a later attempt re-reads.
+      if (removing.removal === 'committed') {
+        try { validateResult?.(result); }
+        catch (error) { removalResults.delete(`${account}:${scope}`); throw error; }
+      }
       await removeSaved(account, scope, version);
       removalResults.delete(`${account}:${scope}`);
       if (removing.removal === 'committed') return { state: 'committed', result };
@@ -210,10 +237,10 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
       throw removalProblem(removing, result);
     }
   }
-  function cancelOperation(account, scope) {
+  function cancelOperation(account, scope, { validateResult } = {}) {
     const key = `${account}:${scope}`;
     if (removals.has(key)) return removals.get(key);
-    const pending = performRemoval(account, scope).finally(() => { if (removals.get(key) === pending) removals.delete(key); });
+    const pending = performRemoval(account, scope, validateResult).finally(() => { if (removals.get(key) === pending) removals.delete(key); });
     removals.set(key, pending);
     return pending;
   }
@@ -226,7 +253,7 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
     if (!current(account, version) || !row || row.v !== 1 || !row.attempts) return null;
     try {
       const resolved = await read(row);
-      return current(account, version) ? { data: resolved.data.result, reconciled: true } : null;
+      return current(account, version) ? heldOperationResult(resolved, row.id) : null;
     } catch (error) {
       if (error?.response?.status === 404 && error?.response?.data?.code === 'operation_not_found') return null;
       throw error;

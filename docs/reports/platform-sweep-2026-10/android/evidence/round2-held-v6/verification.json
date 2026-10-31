@@ -1,0 +1,127 @@
+{
+  "base": "278693dcf4da1b18b9cc85977f4f69e335235ee0",
+  "mergedServer": "eeb1531515f5dc205f9dce9e617fa4d8968caf42",
+  "contract": "held-text-2026-10-30.6",
+  "inputs": {
+    "phase3-round2.md": "eaa50ee5d438a51149f3eaa1f475d7bd6932e6e7f363040489a955b0f0975674",
+    "contracts/held-text-contract.json": "daba4abf729b62d7dbca2e5098dcb65bfa4dd7df470e255e3188d82686b1228e",
+    "evidence/r2-review-de0dae8a/heldTexts.pgproof.json": "a2ed039c2aaac683924d04cffddc32eba9d0c9d551ce0ddde3eb66199562ed7a"
+  },
+  "sourceHashes": {
+    "rora-frontend/src/blocks/features/reader/useReaderProfileReview.js": "effc41fceaef1b537e89367046764d01902312fe67c67595ed2f995d9da7638e",
+    "rora-frontend/src/components/discussion/NativeWorkDiscussion.jsx": "90ef1b159455b2c0282bb1727ff1ef74d5599121e9be31d0d46f67a6c57d779d",
+    "rora-frontend/src/components/discussion/useCommentController.js": "6c547caeb88d98e408a2b3e210c486b28fdc8d87be33e9cc2a6f0bc2dc38f4f5",
+    "rora-frontend/src/main/contracts/failedSendsPersist.test.mjs": "25b45171c78b5b8f3f869758f848143412ba127db5c41ad66b70244b0d1a1f32",
+    "rora-frontend/src/main/feed/MainCommentsSheet.jsx": "96b695f7461d826238a624c67202b7f1f0051d9e30075df0d4a1156151b14751",
+    "rora-frontend/src/main/messages/MessagesSection.jsx": "1abd6cedbe9a41cc3487e28061b589237eb9b52148f06b6df1971f06af47c59b",
+    "rora-frontend/src/platform/heldText.js": "efc394905d634643cdbda25edf69f8c2878ccc514e7f02a372d203b1524902b3",
+    "rora-frontend/src/platform/heldTextV5.test.mjs": "6756bf1dd368f4d6b3349d4eabc3995895782d213c59084c6337518562e4704d",
+    "rora-frontend/src/platform/heldTextV6.test.mjs": "445b5547b5cca70854ea26056b1008b3343afc367741a9639c386a1847825575",
+    "rora-frontend/src/platform/reliableActions.js": "57e195f664e15a53196cb2bb0383a613ab3a9eefd8ee8fe7b1d7f3602eb903bc",
+    "rora-frontend/src/platform/reliableSendPolicy.js": "f8846fa0926726354afc380168aa6f3398f1ef1d1a4871aa8f332b80f343245e",
+    "rora-frontend/src/platform/textScreeningOutcome.js": "52bd0f5800655963eb423529f5f45f21c89a2ae357e2d4be2bac725f7433704e",
+    "rora-frontend/tests/fixtures/platform-sweep-held-comments.jsx": "808ed298cb213c3f34a7c68324a8c484fc27a64551387f26d6dabf61a12e834d",
+    "rora-frontend/tests/fixtures/platform-sweep-held-messages.jsx": "0432a9936a225b8bd2b3bec93f39b495e11091e7c78d2a19b14d681d0487d221",
+    "rora-frontend/tests/fixtures/platform-sweep-held-v6.browser.mjs": "045d2374d594a8e32b4020fd6b20848f5e1d1ff491aa4de3c36636c190766abe",
+    "rora-frontend/tests/fixtures/platform-sweep-reader-profile-edges.browser.mjs": "f9758911c8fd521bc86be8d455317f77a318497bfb8a294c8a3fd68b56a3ef30",
+    "rora-frontend/tests/fixtures/platform-sweep-reader-profile.browser.mjs": "6a9da3c68181f38eff9453f11c59d9da5f4aca628afff803bd432931c6e9b3c5",
+    "rora-frontend/tests/fixtures/platform-sweep-reader-profile.jsx": "74e5fef081fb24c2456959c82d295312617ad7b67671b620b75b2dad92077005"
+  },
+  "evidenceHashes": {
+    "main-browser.txt": "02afa6d81e8f1ef4356e3ae4b23ccf30f66c65ffa6678b1219c901c32124b400",
+    "reader-browser.txt": "d56ddeba1706eecf62e0263e6ea475b000bde7e1dd10783ad0ae29506f7ad3dd",
+    "reader-edges-browser.txt": "d82cecef2acbc1f338ba70bc7c365af878b59a8883299894951ba5d0373fc470",
+    "native-browser.txt": "cfc29bc8e38da6c6718e531a3552a367397037ed017d7587259401287b54d115",
+    "node.txt": "432f2106905db7f263c086b6dff154c95e36b13bda52c479baf08131efd21c38",
+    "recovery-node.txt": "cf0e30e985711d3b32fb7e66725ceaa141b8a8075d054553caf336801cd8f7b9",
+    "eslint.json": "a9de90bc7b811d362d69bc0ac26638120eee45dbbc80fd50777894d1957ca0cf",
+    "negative-control.json": "68d38b1855f3068b9cbf20357bedb833694a25e77b0fd75781da277b4da9bd8b",
+    "negative-control.mjs": "282c9056ba3e20ba47c3b531ed2b20f684575501ba50cdbdc3b8db48c02c335e",
+    "reader-run.mjs": "94259f52f33d116c238b96b08d827f917aa016955b5d3324b0f2d08be39476b6",
+    "reader-edges-run.mjs": "77a79748290216d5bc5827a45c252c84462d17a970970d17ad4135a41cae5f47",
+    "native-run.mjs": "fe6e7d29e6127466f22d6639f7476f9a3f8f5433e8e105611b7f673cf662fdff"
+  },
+  "browsers": {
+    "main-browser.txt": {
+      "checks": 28,
+      "external": 0,
+      "realApi": 0
+    },
+    "reader-browser.txt": {
+      "checks": 120,
+      "external": 0,
+      "realApi": 0
+    },
+    "reader-edges-browser.txt": {
+      "checks": 20,
+      "external": 0,
+      "realApi": 0
+    },
+    "native-browser.txt": {
+      "checks": 45,
+      "external": 0,
+      "realApi": 0
+    }
+  },
+  "node": {
+    "pass": 73,
+    "fail": 0
+  },
+  "lint": {
+    "files": 15,
+    "errors": 0,
+    "warnings": 0
+  },
+  "negativeControl": {
+    "base": "278693dcf4da1b18b9cc85977f4f69e335235ee0",
+    "old": {
+      "stateAfterDecision": "unknown",
+      "operationDecided": false,
+      "sends": 2,
+      "reads": 2
+    },
+    "current": {
+      "stateAfterDecision": "failed",
+      "operationDecided": true,
+      "sends": 1,
+      "reads": 1
+    },
+    "scope": "Synthetic local HTTP and storage only; no production or database behavior claimed."
+  },
+  "parentLinkContractRequest": "0fd7490cd851723e7b5629cb19e2aae0be0af8be6cf0dfc7a9c1d9c7d74ca925",
+  "guards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "activationAllowed": false,
+  "legalMismatches": [
+    "rora-frontend/src/Auth.jsx",
+    "rora-frontend/src/main/utils/oauthErrorCopy.js",
+    "rora-frontend/src/pages/Login.jsx"
+  ],
+  "originalUntracked": [
+    "docs/reports/self-verse-variant-layer/",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-actions.jsonl",
+    "docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-identity-single-ring.png",
+    "docs/reports/verse-batch6/stage2/android/cp09-targets-evidence/ordinary-before.png",
+    "output/",
+    "rora-frontend/.playwright-cli/",
+    "rora-frontend/tests/fixtures/.b6-device-generator.mjs",
+    "rora-frontend/tests/fixtures/verse-b6-de-data.json",
+    "rora-frontend/tests/fixtures/verse-b6-device-data.json",
+    "rora-frontend/tests/visual/.b6-de-channel-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-generator.mjs",
+    "rora-frontend/tests/visual/.b6-de-showcase-generator.mjs"
+  ],
+  "state": "011 client facet implemented and fixture-verified; PS-3.04 in_progress, overall 011 still pending remaining clients and release proof. 904 contract requested only.",
+  "mainUiTouched": "Main DM final refusal recovery and restart copy; Main-facing native comment Edit saved text and final decision copy.",
+  "socialLedgerUnchanged": true,
+  "phone": "untouched; historical preservation carried, no fresh claim",
+  "limits": [
+    "remaining 011 clients",
+    "904 server contract/screens",
+    "candidate-only binding refresh, ordinary build and both phone proofs",
+    "fixture/server source is not deployed"
+  ]
+}

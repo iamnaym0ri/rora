@@ -1,0 +1,2 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run eslint src/main/moderation/reportCatalog.js src/main/moderation/reportSubmission.test.mjs tests/fixtures/platform-sweep-grooming-report.jsx tests/fixtures/platform-sweep-grooming-report.browser.mjs

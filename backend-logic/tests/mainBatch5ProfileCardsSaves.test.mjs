@@ -26,10 +26,12 @@ const saved = await import('../roraArch/services/savedContentService.js');
 
 const VIEWER = 30, OPEN = 28, CLOSED = 41, HIDDEN = 42, BLOCKER = 43;
 const hidden = new Set([HIDDEN]);
+// PS-SAFE-API-014: adult accounts (an account without a birthday is in minor mode).
+const ADULT = '1990-01-01';
 function seed() {
   h.store = createMemoryTables({
-    rora: [{ id: VIEWER, username: 'fixture_viewer' }, { id: OPEN, username: 'fixture_open', name: 'Open Person' },
-      { id: CLOSED, username: 'fixture_closed', name: 'Closed Person' }, { id: HIDDEN, username: 'fixture_hidden' }, { id: BLOCKER, username: 'fixture_blocker' }],
+    rora: [{ id: VIEWER, birth_date: ADULT, username: 'fixture_viewer' }, { id: OPEN, birth_date: ADULT, username: 'fixture_open', name: 'Open Person' },
+      { id: CLOSED, birth_date: ADULT, username: 'fixture_closed', name: 'Closed Person' }, { id: HIDDEN, birth_date: ADULT, username: 'fixture_hidden' }, { id: BLOCKER, birth_date: ADULT, username: 'fixture_blocker' }],
     user_profiles: [{ user_id: OPEN, profile_picture: '/media/o/open-pfp', banner_picture: '/media/o/open-banner', privacy_settings: {} },
       { user_id: CLOSED, profile_picture: '/media/o/closed-pfp', banner_picture: '/media/o/closed-banner', privacy_settings: {} }],
     rora_main_settings: [

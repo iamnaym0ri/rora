@@ -1,0 +1,30 @@
+{
+  "proof": "comparison of read-only installed-device snapshots; not server deletion proof",
+  "before": "2026-10-29T00:00:08.180Z",
+  "after": "2026-10-29T00:11:32.561Z",
+  "originalRows": 4,
+  "originalRowsPreserved": true,
+  "localStorageEqual": false,
+  "changedStorageKeys": [
+    "rora.recovery.v1"
+  ],
+  "pendingActions": 0,
+  "journalEqual": false,
+  "addedEmptyRow": {
+    "account": 30,
+    "key": "draft:message:main:2",
+    "value": {
+      "text": "",
+      "reply": null,
+      "files": [],
+      "selection": 0,
+      "gifHint": false
+    }
+  },
+  "changedCookies": [
+    {
+      "host": ".pexels.com",
+      "name": "__cf_bm"
+    }
+  ]
+}

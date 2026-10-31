@@ -516,6 +516,15 @@ export function createProfileController({ transport, now = () => Date.now() }) {
       }
 
       // ── Every failure path below PRESERVES the draft verbatim ──────────
+      if (result.failure === PROFILE_FAILURE.TEXT_SCREENING) {
+        saveError = { field: null, message: result.screening.message,
+          guidelinesPath: result.screening.guidelinesPath || null };
+        state = PROFILE_STATE.SAVE_FAILED;
+        notice = { tone: "assertive", word: "NOT SAVED", text: saveError.message };
+        emit();
+        return;
+      }
+
       if (result.failure === PROFILE_FAILURE.CONFLICT) {
         conflictRevision = result.currentRevision ?? null;
         state = PROFILE_STATE.SAVE_CONFLICT;
@@ -538,11 +547,13 @@ export function createProfileController({ transport, now = () => Date.now() }) {
         return;
       }
 
-      saveError = result.validation
+      saveError = result.failure === PROFILE_FAILURE.MALFORMED
+        ? { field: null, uncertain: true, message: "This profile change couldn't be confirmed. Your edits are kept." }
+        : result.validation
         ? { field: result.validation.field || null, message: result.validation.message }
         : { field: null, message: "Your profile wasn't saved." };
       state = PROFILE_STATE.SAVE_FAILED;
-      notice = { tone: "assertive", word: "NOT SAVED", text: saveError.message };
+      notice = { tone: "assertive", word: saveError.uncertain ? "NOT CONFIRMED" : "NOT SAVED", text: saveError.message };
       emit();
     },
 

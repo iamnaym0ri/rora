@@ -1,0 +1,63 @@
+{
+  "startedAt": "2026-10-29T03:53:24.259Z",
+  "readOnly": "on",
+  "result": {
+    "shape": {
+      "label": "active policy: blocklist element types and thresholds",
+      "ok": true,
+      "rows": [
+        {
+          "version": "1.1.0",
+          "string_entries": 15,
+          "object_entries": 0,
+          "quarantine_score": "0.9",
+          "flag_score": "0.6"
+        }
+      ],
+      "rowCount": 1
+    },
+    "verdicts": {
+      "label": "moderation_subject_state: decision x visibility x subject_type (counts)",
+      "ok": true,
+      "rows": [
+        {
+          "subject_type": "main_dm_message",
+          "decision_state": "pending_review",
+          "visibility_state": "quarantined",
+          "n": 1
+        },
+        {
+          "subject_type": "post",
+          "decision_state": "pending_review",
+          "visibility_state": "quarantined",
+          "n": 13
+        },
+        {
+          "subject_type": "post",
+          "decision_state": "pending_review",
+          "visibility_state": "soft_hidden",
+          "n": 1
+        },
+        {
+          "subject_type": "seed_asset",
+          "decision_state": "pending_review",
+          "visibility_state": "quarantined",
+          "n": 97
+        },
+        {
+          "subject_type": "seed_asset",
+          "decision_state": "pending_review",
+          "visibility_state": "removed",
+          "n": 5
+        },
+        {
+          "subject_type": "verse_profile",
+          "decision_state": "pending_review",
+          "visibility_state": "quarantined",
+          "n": 1
+        }
+      ],
+      "rowCount": 6
+    }
+  }
+}

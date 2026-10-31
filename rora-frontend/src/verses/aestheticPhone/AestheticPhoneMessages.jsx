@@ -1,3 +1,4 @@
+import useNativeDmFailureRecovery from "../../platform/useNativeDmFailureRecovery.jsx";
 import NativeFileInput from "../../platform/NativeFileInput.jsx";
 // AESTHETIC PHONE — Phase 5 Messages.
 // Owner: Verse runtime (phone). Renders ONLY inside
@@ -57,8 +58,18 @@ import {
 } from "lucide-react";
 import axios from "../../axios.jsx";
 import MessageRow from "../../components/threadActions/MessageRow.jsx";
+import ProtectedImage from '../../components/media/ProtectedImage.jsx';
+import InfoLink from '../../pages/legal/InfoLink.jsx';
+import { senderMediaView, MEDIA_REMOVED_MESSAGE } from '../../main/messages/lib/admissionState.js';
+import useRoomFailureRemoval from '../../platform/useRoomFailureRemoval.jsx';
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import AestheticBottomSheet from "./AestheticBottomSheet.jsx";
+import useHeldText from "../../platform/useHeldText.js";
+import { verseHeldScope, verseHeldItems, verseHeldReceipt } from "../../platform/verseHeldMessages.js";
+import { useDurableFields } from "../../platform/useDurableFields.js";
+import { unusableFileError, unusableFileMessage } from "../../platform/mediaRefusal.js";
+import { nativeSessionBoundary } from "../../platform/sessionBoundary.js";
+import HeldMessages from "../../main/messages/components/HeldMessages.jsx";
 
 const ROOM_POLL_MS = 2500;
 const DM_POLL_MS = 2500;
@@ -319,6 +330,7 @@ function normalizeMessage(row) {
     content: m.content || "",
     createdAt: m.createdAt || m.created_at || null,
     editedAt: m.editedAt || m.edited_at || null,
+    _moderation: m._moderation || null,
     attachments,
     replyToId: replyToId != null ? String(replyToId) : null,
   };
@@ -829,7 +841,7 @@ function AestheticPhoneMessagesInbox({
  * CHAT DETAIL — shared full-screen surface for both rooms and DMs.
  * ──────────────────────────────────────────────────────────────── */
 
-function AestheticPhoneChatDetail({
+export function AestheticPhoneChatDetail({
   kind, // "room" | "dm"
   verseType,
   verseId,
@@ -858,7 +870,6 @@ function AestheticPhoneChatDetail({
   const didInitialScrollRef = useRef(false);
   const [messages, setMessages] = useState([]);
   const [threadMeta, setThreadMeta] = useState(null);
-  const [draft, setDraft] = useState("");
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -868,7 +879,6 @@ function AestheticPhoneChatDetail({
   const [pollFailures, setPollFailures] = useState(0);
   const [presenceStatus, setPresenceStatus] = useState("idle"); // idle | online | offline
   // Reply target: { id, name, snippet } of the message being replied to, or null.
-  const [replyTarget, setReplyTarget] = useState(null);
   const [isAtBottom, setIsAtBottom] = useState(true);
   const [newMessageCount, setNewMessageCount] = useState(0);
   // Full-screen image lightbox: { url, alt } or null.
@@ -885,12 +895,23 @@ function AestheticPhoneChatDetail({
   const threadId = thread?.threadId || thread?.id || null;
   const isGroup = !!(threadMeta?.isGroup ?? threadMeta?.is_group ?? thread?.isGroup);
   const conversationKey = [
+    runtime?.userId || "",
     kind,
     verseType || "",
     verseId || "",
     kind === "dm" ? (threadId || "") : (roomId ?? channelKey),
   ].join(":");
   const conversationKeyRef = useRef(conversationKey);
+  const heldScope = verseHeldScope({ kind, verseId, verseType, threadId, channelKey, roomId });
+  const [composer, composerSetters, composerRecovery] = useDurableFields(
+    heldScope ? `verse-phone-message:${JSON.stringify(heldScope)}` : null,
+    { text: '', reply: null, fileRefusal: '' },
+  );
+  const { text: draft, reply: replyTarget, fileRefusal } = composer;
+  const { setText: setDraft, setReply: setReplyTarget, setFileRefusal } = composerSetters;
+  const activeSubmissionKey = JSON.stringify([runtime?.userId, heldScope]);
+  const activeSubmissionRef = useRef(activeSubmissionKey); activeSubmissionRef.current = activeSubmissionKey;
+  const latestDraft = useRef(null); latestDraft.current = { draft, files, replyTarget, editingMessageId, editDraft };
 
   const dmPeer = useMemo(() => {
     if (kind !== "dm") return null;
@@ -992,15 +1013,14 @@ function AestheticPhoneChatDetail({
     hasLoadedMessagesRef.current = false;
     setMessages([]);
     setThreadMeta(null);
-    setDraft("");
     setFiles([]);
     setSendError("");
     setActiveSheet(null);
+    setSending(false);
     setLoading(true);
     setLoadError("");
     setPollFailures(0);
     setPresenceStatus("idle");
-    setReplyTarget(null);
     setLightbox(null);
     setEditingMessageId(null);
     setEditDraft("");
@@ -1105,6 +1125,9 @@ function AestheticPhoneChatDetail({
     }
   }, [kind, channelKey, roomId, threadId, verseType, verseId, conversationKey]);
 
+  const heldMessages = useHeldText(runtime?.userId, heldScope, !loading && !loadError,
+    loadMessages, 'messages', { query: { surface: heldScope?.surface }, read: verseHeldItems });
+
   // One sequential visibility-aware poller. Failures back off instead of
   // feeding state back into this effect and causing an immediate retry storm.
   useEffect(() => {
@@ -1143,6 +1166,12 @@ function AestheticPhoneChatDetail({
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, [kind, loadMessages]);
+
+  const dmFailure = useNativeDmFailureRecovery({ enabled: kind === 'dm', account: runtime?.userId,
+    verseKey: verseType, verseId, threadId, self: runtime?.subaccountId, refresh: loadMessages });
+  const roomFailure = useRoomFailureRemoval({ enabled: kind === 'room' && !loading && !loadError,
+    account: runtime?.userId, self: runtime?.subaccountId, refresh: loadMessages,
+    target: { verseType, verseId: verseId == null ? null : Number(verseId), channelKey, room_id: Number.isFinite(roomId) ? roomId : undefined } });
 
   const retryMessages = useCallback(() => {
     return loadMessages({ showLoading: !hasLoadedMessagesRef.current });
@@ -1205,6 +1234,7 @@ function AestheticPhoneChatDetail({
   }, [enableAttachments]);
 
   const handleFilesPicked = useCallback((event) => {
+    if (sending || fileRefusal) { event.target.value = ''; return; }
     const picked = Array.from(event.target.files || []);
     if (!picked.length) return;
     const drafts = picked.map((file) => ({
@@ -1217,7 +1247,7 @@ function AestheticPhoneChatDetail({
     setFiles((prev) => [...prev, ...drafts]);
     setActiveSheet(null);
     event.target.value = "";
-  }, []);
+  }, [fileRefusal, sending]);
 
   const removeFile = useCallback((id) => {
     setFiles((prev) => {
@@ -1230,12 +1260,11 @@ function AestheticPhoneChatDetail({
   }, []);
 
   useEffect(() => () => {
-    files.forEach((f) => {
+    latestDraft.current.files.forEach((f) => {
       if (f.previewUrl) {
         try { URL.revokeObjectURL(f.previewUrl); } catch { /* ignore */ }
       }
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Index loaded messages by id so a reply quote can resolve the message it
@@ -1247,6 +1276,18 @@ function AestheticPhoneChatDetail({
   }, [messages]);
 
   const selfSubAccId = runtime?.subaccountId != null ? String(runtime.subaccountId) : null;
+  const replyOriginal = replyTarget?.id ? messagesById.get(String(replyTarget.id)) : null;
+  const replyRemoved = replyOriginal && String(replyOriginal.senderSubAccId) === selfSubAccId
+    && senderMediaView(replyOriginal).removed;
+
+  useEffect(() => {
+    if (!lightbox?.messageId) return;
+    const original = messagesById.get(String(lightbox.messageId));
+    if (!original || String(original.senderSubAccId) !== selfSubAccId) return;
+    const view = senderMediaView(original);
+    if (view.removed || view.failed) setLightbox(null);
+    else if (view.loadingOnError !== lightbox.loadingOnError) setLightbox(previous => ({ ...previous, loadingOnError: view.loadingOnError }));
+  }, [lightbox, messagesById, selfSubAccId, kind]);
 
   const scrollToBottom = useCallback((behavior = "smooth") => {
     const el = listRef.current;
@@ -1310,20 +1351,21 @@ function AestheticPhoneChatDetail({
       message.senderSubAccId != null &&
       selfSubAccId != null &&
       String(message.senderSubAccId) === selfSubAccId;
+    if (isSelf && senderMediaView(message).removed) return;
     setReplyTarget({
       id: String(message.id),
       name: isSelf ? "You" : (message.displayName || message.username || "Message"),
       snippet: replySnippetFromMessage(message),
     });
-  }, [selfSubAccId]);
+  }, [selfSubAccId, setReplyTarget]);
 
-  const clearReply = useCallback(() => setReplyTarget(null), []);
+  const clearReply = useCallback(() => setReplyTarget(null), [setReplyTarget]);
 
   const closeLightbox = useCallback(() => {
     setLightbox(null);
   }, []);
 
-  const openLightbox = useCallback((event, attachment) => {
+  const openLightbox = useCallback((event, attachment, message, mediaView) => {
     if (!attachment?.url) return;
     lightboxRestoreFocusRef.current = event?.currentTarget || document.activeElement;
     // The image viewer is the topmost local layer. A previously open chat
@@ -1332,6 +1374,8 @@ function AestheticPhoneChatDetail({
     setLightbox({
       url: attachment.url,
       alt: attachment.name || "attachment",
+      messageId: message.id,
+      loadingOnError: mediaView.loadingOnError,
     });
   }, []);
 
@@ -1382,25 +1426,38 @@ function AestheticPhoneChatDetail({
     if (!messageId || !content || messageMutationId) return;
     setMessageMutationId(String(messageId));
     setMessageMutationError("");
+    const generation = nativeSessionBoundary.capture();
+    const current = () => mountedRef.current && activeSubmissionRef.current === activeSubmissionKey
+      && String(nativeSessionBoundary.account()) === String(runtime?.userId) && nativeSessionBoundary.current(generation);
     try {
       const path = kind === "dm" ? "/verses/dm/messages" : "/verses/chat/messages";
       const response = await axios.patch(`${path}/${encodeURIComponent(String(messageId))}`, {
         ...messageMutationTarget(),
         content,
       });
+      if (!current()) return;
+      const held = verseHeldReceipt(response, heldScope, { text: content, messageId });
+      if (held) {
+        heldMessages.accept(held);
+        if (latestDraft.current.editingMessageId === String(messageId) && latestDraft.current.editDraft === editDraft) {
+          setEditingMessageId(null); setEditDraft("");
+        }
+        return;
+      }
       const editedAt = response.data?.message?.edited_at || response.data?.message?.editedAt || new Date().toISOString();
       setMessages((current) => current.map((message) => String(message.id) === String(messageId)
         ? { ...message, content, editedAt }
         : message));
-      setEditingMessageId(null);
-      setEditDraft("");
+      if (latestDraft.current.editingMessageId === String(messageId) && latestDraft.current.editDraft === editDraft) {
+        setEditingMessageId(null); setEditDraft("");
+      }
       await loadMessages();
     } catch (error) {
-      setMessageMutationError(error?.response?.data?.error || "Could not edit this message.");
+      if (current()) setMessageMutationError(error?.response?.data?.error || error?.message || "Could not edit this message.");
     } finally {
-      setMessageMutationId(null);
+      if (current()) setMessageMutationId(null);
     }
-  }, [editDraft, kind, loadMessages, messageMutationId, messageMutationTarget]);
+  }, [editDraft, kind, loadMessages, messageMutationId, messageMutationTarget, activeSubmissionKey, heldScope, heldMessages, runtime?.userId]);
 
   const removeMessage = useCallback(async (messageId) => {
     if (!messageId || messageMutationId) return;
@@ -1421,12 +1478,12 @@ function AestheticPhoneChatDetail({
     } finally {
       setMessageMutationId(null);
     }
-  }, [kind, loadMessages, messageMutationId, messageMutationTarget]);
+  }, [kind, loadMessages, messageMutationId, messageMutationTarget, setReplyTarget]);
 
   const handleSend = useCallback(async () => {
     const content = draft.trim();
     if (!content && !files.length) return;
-    if (sending) return;
+    if (sending || fileRefusal) return;
 
     const replyToId = replyTarget?.id || null;
     const tempId = `tmp-${Date.now()}`;
@@ -1434,8 +1491,12 @@ function AestheticPhoneChatDetail({
     setSending(true);
     setSendError("");
     setMessages((prev) => [...prev, optimistic]);
+    const generation = nativeSessionBoundary.capture();
+    const current = () => mountedRef.current && activeSubmissionRef.current === activeSubmissionKey
+      && String(nativeSessionBoundary.account()) === String(runtime?.userId) && nativeSessionBoundary.current(generation);
 
     try {
+      let response;
       if (kind === "dm") {
         if (!threadId || !verseType) throw new Error("missing thread");
         if (files.length > 0) {
@@ -1446,9 +1507,9 @@ function AestheticPhoneChatDetail({
           if (content) form.append("content", content);
           if (replyToId) form.append("replyToMessageId", String(replyToId));
           files.forEach((f) => form.append("attachments", f.file, f.name));
-          await axios.post("/verses/dm/message", form);
+          response = await axios.post("/verses/dm/message", form);
         } else {
-          await axios.post("/verses/dm/message", {
+          response = await axios.post("/verses/dm/message", {
             verseType,
             verseId,
             threadId,
@@ -1469,9 +1530,9 @@ function AestheticPhoneChatDetail({
           if (content) form.append("content", content);
           if (replyToId) form.append("replyToId", String(replyToId));
           files.forEach((f) => form.append("attachments", f.file, f.name));
-          await axios.post("/verses/chat/send", form);
+          response = await axios.post("/verses/chat/send", form);
         } else {
-          await axios.post("/verses/chat/send", {
+          response = await axios.post("/verses/chat/send", {
             verseType,
             verseId,
             channelKey,
@@ -1481,19 +1542,31 @@ function AestheticPhoneChatDetail({
           });
         }
       }
-      if (!mountedRef.current) return;
+      if (!current()) return;
+      if (kind === 'dm') dmFailure.remember(response.data?.message?.id, files.map(file => file.file));
+      const held = verseHeldReceipt(response, heldScope, { text: content, hasAttachments: files.length > 0 });
+      if (held) heldMessages.accept(held);
+      setMessages((prev) => prev.filter((m) => m.id !== tempId));
       // Clear draft + previews on success, refetch.
       files.forEach((f) => {
         if (f.previewUrl) {
           try { URL.revokeObjectURL(f.previewUrl); } catch { /* ignore */ }
         }
       });
-      setFiles([]);
-      setDraft("");
-      setReplyTarget(null);
-      await loadMessages();
+      setFiles((latest) => latest.filter(file => !files.includes(file)));
+      if (latestDraft.current.draft === draft) setDraft("");
+      if (latestDraft.current.replyTarget === replyTarget) setReplyTarget(null);
+      if (!held) await loadMessages();
     } catch (err) {
-      if (!mountedRef.current) return;
+      if (!current()) return;
+      if (unusableFileError(err)) {
+        files.forEach(file => { if (file.previewUrl) URL.revokeObjectURL(file.previewUrl); });
+        setFiles(latest => latest.filter(file => !files.includes(file)));
+        setFileRefusal(err.response.data.code);
+        setMessages(prev => prev.filter(message => message.id !== tempId));
+        setSendError('');
+        return;
+      }
       const message =
         err?.response?.data?.error ||
         err?.message ||
@@ -1502,12 +1575,16 @@ function AestheticPhoneChatDetail({
       setMessages((prev) => prev.filter((m) => m.id !== tempId));
       setSendError(String(message));
     } finally {
-      if (mountedRef.current) setSending(false);
+      if (current()) setSending(false);
     }
   }, [
     draft,
     files,
     sending,
+    fileRefusal,
+    setFileRefusal,
+    setDraft,
+    setReplyTarget,
     runtime,
     kind,
     threadId,
@@ -1517,6 +1594,10 @@ function AestheticPhoneChatDetail({
     roomId,
     loadMessages,
     replyTarget,
+    activeSubmissionKey,
+    heldScope,
+    heldMessages,
+    dmFailure,
   ]);
 
   const handleRetry = useCallback(() => {
@@ -1587,7 +1668,7 @@ function AestheticPhoneChatDetail({
 
   const isOfflineBanner = pollFailures >= 2;
   const composerDisabled = sending;
-  const canSend = (!!draft.trim() || files.length > 0) && !sending;
+  const canSend = (!!draft.trim() || files.length > 0) && !sending && !fileRefusal;
   const messageGroups = useMemo(() => {
     const groups = [];
     messages.forEach((message) => {
@@ -1715,6 +1796,9 @@ function AestheticPhoneChatDetail({
           </div>
         ) : null}
 
+        <HeldMessages model={heldMessages} />
+        {dmFailure.recoveryRows}
+
         {!loading && loadError ? (
           <div
             className="av-phone-chat-detail__loadError"
@@ -1747,6 +1831,9 @@ function AestheticPhoneChatDetail({
             <div className="av-phone-chat-day__label">{group.label}</div>
             {group.items.map((m) => {
               const isSelf = m.senderSubAccId && runtime?.subaccountId && String(m.senderSubAccId) === String(runtime.subaccountId);
+              const mediaView = isSelf ? senderMediaView(m) : { removed: false, loadingOnError: false };
+              const mediaFailed = mediaView.failed;
+              const mediaUnavailable = mediaView.removed || mediaFailed;
               const replyParent = m.replyToId ? messagesById.get(String(m.replyToId)) : null;
               const replyParentIsSelf =
                 replyParent?.senderSubAccId != null &&
@@ -1757,7 +1844,8 @@ function AestheticPhoneChatDetail({
                     ? (replyParentIsSelf ? "You" : (replyParent.displayName || replyParent.username || "Message"))
                     : "Message")
                 : null;
-              const replySnippet = replyParent ? replySnippetFromMessage(replyParent) : "Original message";
+              const replySnippet = replyParentIsSelf && senderMediaView(replyParent).removed
+                ? MEDIA_REMOVED_MESSAGE : replyParent ? replySnippetFromMessage(replyParent) : "Original message";
               return (
                 <MessageRow
                   as="article"
@@ -1776,11 +1864,12 @@ function AestheticPhoneChatDetail({
                   // press opens the menu (both on by default), with the
                   // ellipsis as the discoverable fallback.
                   size="compact"
-                  canReply={!m.pending}
-                  canEdit={Boolean(isSelf && !m.pending && m.content && m.content !== "[attachment]" && !m.attachments?.length && String(editingMessageId || "") !== String(m.id))}
-                  canDelete={Boolean(isSelf && !m.pending)}
-                  messageText={m.content === "[attachment]" ? "" : m.content}
-                  attachments={m.attachments || []}
+                  showActions={!mediaUnavailable}
+                  canReply={!m.pending && !mediaUnavailable}
+                  canEdit={Boolean(isSelf && !mediaUnavailable && !m.pending && m.content && m.content !== "[attachment]" && !m.attachments?.length && String(editingMessageId || "") !== String(m.id))}
+                  canDelete={Boolean(isSelf && !mediaUnavailable && !m.pending)}
+                  messageText={mediaUnavailable || m.content === "[attachment]" ? "" : m.content}
+                  attachments={mediaUnavailable ? [] : m.attachments || []}
                   confirmingDelete={String(deleteMessageId || "") === String(m.id)}
                   busy={String(messageMutationId || "") === String(m.id)}
                   deleteLabel="Delete message"
@@ -1827,6 +1916,9 @@ function AestheticPhoneChatDetail({
                       <span className="av-phone-chat-msg__name">{m.displayName}</span>
                       <span className="av-phone-chat-msg__time">{formatTimeLabel(m.createdAt)}</span>
                     </div>
+                    {mediaView.removed ? <p className="av-phone-chat-msg__text" role="status">
+                      {MEDIA_REMOVED_MESSAGE}{mediaView.guidelines ? <> <InfoLink to="/community-guidelines">Community guidelines</InfoLink></> : null}
+                    </p> : mediaFailed ? (kind === 'dm' ? dmFailure.controls(m) : roomFailure(m)) : <>
                     {m.replyToId ? (
                       <button
                         type="button"
@@ -1856,10 +1948,10 @@ function AestheticPhoneChatDetail({
                               type="button"
                               className="av-phone-chat-msg__attach is-image"
                               data-role="phone-chat-image"
-                              onClick={(event) => openLightbox(event, a)}
+                              onClick={(event) => openLightbox(event, a, m, mediaView)}
                               aria-label="Open image full screen"
                             >
-                              <img src={a.url} alt={a.name || "attachment"} loading="lazy" />
+                              <ProtectedImage key={`${a.url}:${mediaView.loadingOnError}`} src={a.url} loadingOnError={mediaView.loadingOnError} alt={a.name || "attachment"} loading="lazy" />
                             </button>
                           ) : (
                             <a
@@ -1910,6 +2002,7 @@ function AestheticPhoneChatDetail({
                       || String(deleteMessageId || "") === String(m.id)
                       || String(messageMutationId || "") === String(m.id)
                     ) ? <p className="av-phone-chat-msg__mutationError" role="alert">{messageMutationError}</p> : null}
+                    </>}
                   </div>
                 </MessageRow>
               );
@@ -1932,16 +2025,17 @@ function AestheticPhoneChatDetail({
         ) : null}
       </div>
 
-      {sendError ? (
+      {fileRefusal || sendError || composerRecovery.notice ? (
         <div
           className="av-phone-chat-detail__sendError"
           data-role="phone-chat-send-error"
           role="alert"
         >
-          <span>{sendError}</span>
-          <button type="button" onClick={handleRetry} data-role="phone-chat-send-retry">
+          <span>{fileRefusal ? unusableFileMessage(fileRefusal) : sendError || composerRecovery.notice}</span>
+          {fileRefusal && composerRecovery.notice ? <span>{composerRecovery.notice}</span> : null}
+          {fileRefusal ? <button type="button" disabled={sending} onClick={() => setFileRefusal('')}>Remove refused files</button> : sendError ? <button type="button" onClick={handleRetry} data-role="phone-chat-send-retry">
             Retry
-          </button>
+          </button> : null}
         </div>
       ) : null}
 
@@ -1971,7 +2065,7 @@ function AestheticPhoneChatDetail({
           <span className="av-phone-chat-detail__replyBarAccent" aria-hidden="true" />
           <div className="av-phone-chat-detail__replyBarCopy">
             <b>Replying to {replyTarget.name}</b>
-            <em>{replyTarget.snippet}</em>
+            <em>{replyRemoved ? MEDIA_REMOVED_MESSAGE : replyTarget.snippet}</em>
           </div>
           <button
             type="button"
@@ -1995,7 +2089,7 @@ function AestheticPhoneChatDetail({
             className="av-phone-chat-detail__iconBtn av-phone-chat-detail__attach"
             data-role="phone-chat-attach"
             aria-label="Add attachment"
-            disabled={composerDisabled}
+            disabled={composerDisabled || Boolean(fileRefusal)}
             onClick={handleAttachClick}
           >
             <Paperclip size={18} />
@@ -2012,6 +2106,7 @@ function AestheticPhoneChatDetail({
           tabIndex={-1}
           aria-hidden="true"
           onChange={handleFilesPicked}
+          disabled={composerDisabled || Boolean(fileRefusal)}
         />
 
         <textarea
@@ -2198,8 +2293,10 @@ function AestheticPhoneChatDetail({
           >
             <ArrowLeft size={22} />
           </button>
-          <img
+          <ProtectedImage
+            key={`${lightbox.url}:${lightbox.loadingOnError}`}
             src={lightbox.url}
+            loadingOnError={lightbox.loadingOnError}
             alt={lightbox.alt || ""}
             onClick={(event) => event.stopPropagation()}
           />

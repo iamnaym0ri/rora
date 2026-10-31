@@ -1,0 +1,75 @@
+{
+  "base": "268a7e428c97dca958a811849411cc64bffabbfa",
+  "mergedServer": "7bff04a5208d3b596a9767588555051c91cccf03",
+  "activationAllowed": false,
+  "files": {
+    "rora-frontend/src/Auth.jsx": {
+      "current": "a96ed64691cc33ed0b1080efe10cf6383ff7ee391bf594ecc1770e03345a4617",
+      "required": "a96ed64691cc33ed0b1080efe10cf6383ff7ee391bf594ecc1770e03345a4617"
+    },
+    "rora-frontend/src/blocks/features/settingsBlock.jsx": {
+      "current": "cde713af30428bb07a6a68435a947a5efc6d8f900eb61ce22544f07aeb34da39",
+      "required": "cde713af30428bb07a6a68435a947a5efc6d8f900eb61ce22544f07aeb34da39"
+    },
+    "rora-frontend/src/main/MainShell.jsx": {
+      "current": "7d555238b8ba3cea86364162f482342dfed87562589443142b2c67487e966ced",
+      "required": "7d555238b8ba3cea86364162f482342dfed87562589443142b2c67487e966ced"
+    },
+    "rora-frontend/src/main/settings/SettingsPage.jsx": {
+      "current": "4d8262cf9bde6eae568829a6db7d5358b23bbe0bf1b0096960fb7622c9c29d4b",
+      "required": "4d8262cf9bde6eae568829a6db7d5358b23bbe0bf1b0096960fb7622c9c29d4b"
+    },
+    "rora-frontend/src/main/utils/oauthErrorCopy.js": {
+      "current": "4c50eff6d85fff36d9ab50bd255b530e4baa833e0bb9f58f213de900e884f53f",
+      "required": "4c50eff6d85fff36d9ab50bd255b530e4baa833e0bb9f58f213de900e884f53f"
+    },
+    "rora-frontend/src/pages/Login.jsx": {
+      "current": "1106d845e269db4d59822bea4baf2e3ca64949b1c1f9ba50a029a02d8a4a531d",
+      "required": "1106d845e269db4d59822bea4baf2e3ca64949b1c1f9ba50a029a02d8a4a531d"
+    },
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx": {
+      "current": "082cdc32eaad344f2ae85acde268f00338f973291b89eb50f0b7e247cdd76058",
+      "required": "082cdc32eaad344f2ae85acde268f00338f973291b89eb50f0b7e247cdd76058"
+    },
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx": {
+      "current": "2f91ac3f47d16e600aecea0c69761fcae08f5a49d7f649c9dcfe1b617c8ef539",
+      "required": "2f91ac3f47d16e600aecea0c69761fcae08f5a49d7f649c9dcfe1b617c8ef539"
+    },
+    "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx": {
+      "current": "14a3781e2e8dfa89aa7873625b4683adb338aa36a35b4b5b48d338b82df671dd",
+      "required": "14a3781e2e8dfa89aa7873625b4683adb338aa36a35b4b5b48d338b82df671dd"
+    },
+    "rora-frontend/src/pages/legal/CurrentPolicy.jsx": {
+      "current": "ef4d35b232a5ea112e3c34479b835c6869e0621b82cd9e628bce56c5978bb8b9",
+      "required": "ef4d35b232a5ea112e3c34479b835c6869e0621b82cd9e628bce56c5978bb8b9"
+    },
+    "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js": {
+      "current": "5b069bd082d577c3840f127967bec975e73a05cb6a5d2e133dbebd9662678c92",
+      "required": "5b069bd082d577c3840f127967bec975e73a05cb6a5d2e133dbebd9662678c92"
+    },
+    "rora-frontend/src/main/moderation/ReportUserModal.jsx": {
+      "current": "cda246af941a612c67dc83a5bbbce9877ce4d515264a021fe09fa90dfadb438a",
+      "required": "cda246af941a612c67dc83a5bbbce9877ce4d515264a021fe09fa90dfadb438a"
+    },
+    "rora-frontend/src/main/moderation/reportSubmission.js": {
+      "current": "d2cb55e1f4c49c9e48e6da79cb623f951bb091be06b4a3022993e6c8072c6157",
+      "required": "d2cb55e1f4c49c9e48e6da79cb623f951bb091be06b4a3022993e6c8072c6157"
+    },
+    "rora-frontend/src/main/sections/FeedSection.jsx": {
+      "current": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4",
+      "required": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4"
+    }
+  },
+  "instruction": "Fulfilled by server-source7bff04a5 and incorporated as1539c867. No refresh requested. Preserve activationAllowed=false. Ordinary exact-lock build passed; complete client-source delta from3eef61b3 is ready for server client-contract and iMac client-parity review.",
+  "candidate": "Complete revision3 client-source: R3C through59b410e4, CS clients including coordinator release2 room/Hub fallbacks,719, global and Verse-local grooming.",
+  "reviewBase": "3eef61b3212a2a24bbebf739abd1d13b20a643ce",
+  "boundFilesFinal": true,
+  "status": "349/349 bindings match;14/14 cumulative requested files current=required. BOUND FILES FINAL: yes. No new bound edit this turn.",
+  "interimPrivacy": {
+    "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
+    "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
+    "file": "rora-frontend/src/pages/legal/CurrentPolicy.jsx",
+    "required": "ef4d35b232a5ea112e3c34479b835c6869e0621b82cd9e628bce56c5978bb8b9",
+    "instruction": "Owner-directed interim web-only assembly: cherry-pick only this two-file renderer/test commit onto the deployed web base; apply server catalog notice and refresh only its renderer binding. Do not cherry-pick the cumulative CS client changes."
+  }
+}

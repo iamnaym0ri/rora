@@ -1,5 +1,6 @@
-import { UNUSABLE_FILE_MESSAGE } from '../../../platform/mediaRefusal.js';
+import { isUnusableFileMessage } from '../../../platform/mediaRefusal.js';
 import { stoppedSendLabel } from "../../../platform/reliableSendPolicy.js";
+import { MEDIA_REMOVED_MESSAGE } from './admissionState.js';
 
 /**
  * Messages that stopped "Not sent" (MessagesSection's DM send queue).
@@ -132,7 +133,8 @@ export function unsentMeta(entry) {
  */
 export function unsentRow(entry, senderId, { retry = true } = {}) {
   const filesLost = entry.files.length > 0;
-  const canRetry = retry && !filesLost && entry.reason !== UNUSABLE_FILE_MESSAGE;
+  const removed = entry.reason === MEDIA_REMOVED_MESSAGE;
+  const canRetry = retry && !removed && !filesLost && !isUnusableFileMessage(entry.reason);
   return {
     id: entry.id,
     threadId: entry.threadId,
@@ -141,7 +143,8 @@ export function unsentRow(entry, senderId, { retry = true } = {}) {
     createdAt: entry.createdAt,
     pending: false,
     failed: true,
-    failLabel: filesLost && entry.reason !== UNUSABLE_FILE_MESSAGE
+    mediaRemoved: removed,
+    failLabel: filesLost && !isUnusableFileMessage(entry.reason)
       ? stoppedSendLabel("refused", FILES_NOT_KEPT, { retry: false })
       : stoppedSendLabel(entry.outcome, entry.reason, { retry: canRetry }),
     failRetry: canRetry,

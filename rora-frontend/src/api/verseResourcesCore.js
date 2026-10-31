@@ -1,3 +1,7 @@
+import { unusableFileError, unusableFileMessage } from '../platform/mediaRefusal.js';
+import { externalHttp } from '../platform/urlPolicy.js';
+import { RESOURCE_URL_ERROR } from './resourceNavigation.js';
+
 export const RESOURCE_TYPES = Object.freeze(["link", "text", "file", "image", "pdf"]);
 export const RESOURCE_VISIBILITIES = Object.freeze(["owner_only", "members", "public"]);
 export const RESOURCE_STATUSES = Object.freeze(["active", "archived"]);
@@ -125,7 +129,10 @@ export function buildCreateResourcePayload(input = {}) {
   };
 
   if (input.description != null) payload.description = String(input.description).slice(0, 5000);
-  if (resourceType === "link") payload.url = cleanString(input.url);
+  if (resourceType === "link") {
+    payload.url = cleanString(input.url);
+    if (!externalHttp(payload.url)) throw new TypeError(RESOURCE_URL_ERROR);
+  }
   if (resourceType === "text") {
     const body = cleanString(input.body ?? input.description);
     payload.description = body;
@@ -179,7 +186,9 @@ export function resourceErrorInfo(error) {
   const permission = status === 401 || status === 403 || code === "FORBIDDEN" || code === "UNAUTHENTICATED";
 
   let copy = message || "Resource request failed.";
-  if (code === "VERSE_RESOURCE_TABLES_ABSENT" || status === 503) {
+  if (unusableFileError(error)) {
+    copy = unusableFileMessage(code);
+  } else if (code === "VERSE_RESOURCE_TABLES_ABSENT" || status === 503) {
     copy = "Shared resources are unavailable right now. Try again later.";
   } else if (status === 413 || code === "FILE_TOO_LARGE") {
     copy = "That file is too large for Verse Resources.";

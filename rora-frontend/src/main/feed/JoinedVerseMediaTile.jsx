@@ -1,10 +1,9 @@
+import { PostImage, PostVideo } from './PostMedia.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUp, Bookmark, ChevronLeft, ChevronRight, ExternalLink, Flag, Heart, MessageCircle, Send } from 'lucide-react';
 import toast from 'react-hot-toast';
 import axios from '../../axios.jsx';
 import CommentTime, { EditedMark } from '../../components/discussion/CommentTime.jsx';
-import ProtectedImage from '../../components/media/ProtectedImage.jsx';
-import ProtectedVideo from '../../components/media/ProtectedVideo.jsx';
 import { isTextEntry } from '../../components/threadActions/menuFocus.js';
 import { toLayoutLength } from '../../displayScale/displayScale.js';
 import { recoveryOwner } from '../../platform/browserRecovery.js';
@@ -132,7 +131,7 @@ function resolveVerseBadgeDecor(verseKey) {
 }
 
 
-function MediaCell({ item, alt = "Verse media", maxHeightClass = "", onLoad, forceHeight, eager = false }) {
+function MediaCell({ packet, item, alt = "Verse media", maxHeightClass = "", onLoad, forceHeight, eager = false }) {
   if (!item?.url) {
     return <div className="main-media-empty-cell" />;
   }
@@ -145,7 +144,7 @@ function MediaCell({ item, alt = "Verse media", maxHeightClass = "", onLoad, for
 
   if (isVideoMedia(item)) {
     return (
-      <ProtectedVideo
+      <PostVideo post={packet}
         src={item.url}
         className={`main-media-asset ${maxHeightClass}`.trim()}
         style={forcedStyle}
@@ -161,7 +160,7 @@ function MediaCell({ item, alt = "Verse media", maxHeightClass = "", onLoad, for
   }
 
   return (
-    <ProtectedImage
+    <PostImage post={packet}
       src={item.url}
       alt={alt}
       className={`main-media-asset ${maxHeightClass}`.trim()}
@@ -593,7 +592,7 @@ export default function JoinedVerseMediaTile({
           >
             {mediaItems.map((item, index) => (
               <div key={`page-${packet?.packetId}-${index}`} className="main-media-carousel-slide">
-                <MediaCell eager={staticPreview}
+                <MediaCell packet={packet} eager={staticPreview}
                   item={item}
                   alt={packet?.payload?.text || "Verse media"}
                   maxHeightClass="is-single"
@@ -633,7 +632,7 @@ export default function JoinedVerseMediaTile({
 
     return (
       <div className="main-media-single" {...mediaInteractionHandlers}>
-        <MediaCell eager={staticPreview} item={mediaItems[0]} alt={packet?.payload?.text || "Verse media"} maxHeightClass="is-single" />
+        <MediaCell packet={packet} eager={staticPreview} item={mediaItems[0]} alt={packet?.payload?.text || "Verse media"} maxHeightClass="is-single" />
       </div>
     );
   };

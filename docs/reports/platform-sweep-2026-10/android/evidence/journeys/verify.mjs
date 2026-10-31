@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+
+const here=new URL('./',import.meta.url), root=new URL('../../',here);
+const read=p=>JSON.parse(readFileSync(new URL(p,here),'utf8').replace(/^\uFEFF/,''));
+const before=read('preservation-before.json'),after=read('preservation-after.json'),end=read('phone-end.json');
+for(const key of ['accounts','drafts','actions','mutations','journalHash','workingHash','rows','dmEnvelope','storage','cookies'])assert.deepEqual(after[key],before[key],key);
+assert.deepEqual(after.accounts,[30]);assert.equal(after.drafts,5);assert.equal(after.actions,0);assert.equal(after.mutations,0);
+assert.equal(after.journalHash,after.workingHash);assert.equal(after.dmEnvelope.textEmpty,true);assert.equal(after.dmEnvelope.files,0);
+assert.equal(end.lock,null);assert.ok(!end.forwards);assert.equal(end.screen.keyboardShown,false);assert.equal(end.rora.foreground,false);
+const findings=JSON.parse(readFileSync(new URL('findings.json',root),'utf8'));
+assert.equal(findings.length,14);assert.equal(new Set(findings.map(f=>f.id)).size,14);
+const required=['id','workstream','surface','title','criterion','severity','evidence','status','supersedes','proposed_fix','owner_decision_needed'];
+for(const f of findings){for(const k of required)assert.ok(Object.hasOwn(f,k),`${f.id}:${k}`);assert.equal(f.status,'open');assert.ok(f.criterion&&f.evidence.length);}
+const counts=Object.fromEntries(['P0','P1','P2','P3'].map(s=>[s,findings.filter(f=>f.severity===s).length]));
+assert.deepEqual(counts,{P0:1,P1:5,P2:7,P3:1});
+const log=readFileSync(new URL('phone-actions.jsonl',here),'utf8').trim().split('\n').map(JSON.parse);
+const values=log.filter(x=>x.result?.ok===true).map(x=>x.result.value).filter(Boolean);
+assert.ok(values.some(v=>v.layers?.some(l=>l.y===832)),'offscreen moderation layer');
+assert.ok(values.some(v=>v.chain?.[0]?.y===832&&v.chain?.[0]?.position==='static'),'inline root confirmed');
+assert.ok(values.some(v=>v.selected?.includes('2')&&v.buttons?.some(b=>b.aria==='Direct messages, 4 open')&&!v.buttons?.some(b=>b.aria==='Conversation details')),'settled list return');
+assert.ok(values.some(v=>v.inbox?.items===18&&v.unread==='Open inbox, 7 unread'));
+const tests=readFileSync(new URL('shared-return-tests.txt',here),'utf8').replace(/\0/g,'');assert.match(tests,/pass 4/);assert.match(tests,/fail 0/);
+const productTree=execFileSync('git',['rev-parse','HEAD:rora-frontend'],{encoding:'utf8'}).trim();assert.equal(productTree,'d41216028d5c9331694ea911e73a62e1c191ccd7');
+for(const site of ['rora-frontend','rora-landing','rora-waitlist'])assert.equal(JSON.parse(readFileSync(`${site}/vercel.json`)).git.deploymentEnabled,false);
+const files=readdirSync(here).filter(n=>/\.(json|jsonl|mjs|txt)$/.test(n)&&n!=='verify.mjs'&&n!=='verification.json').map(n=>new URL(n,here));
+for(const name of ['context.md','journey-audit.md','report.md','social-ledger.md','findings.json','legacy-reconcile.md'])files.push(new URL(name,root));
+const patterns=[/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/,/\bAKIA[A-Z0-9]{16}\b/,/\bAIza[0-9A-Za-z_-]{35}\b/,/\bgh[pousr]_[A-Za-z0-9]{30,}\b/,/\beyJ[A-Za-z0-9_-]{12,}\.[A-Za-z0-9_-]{12,}\.[A-Za-z0-9_-]{12,}\b/];
+const hits=files.filter(p=>patterns.some(r=>r.test(readFileSync(p,'utf8')))).map(p=>p.pathname);assert.deepEqual(hits,[]);
+const screenshots=Object.fromEntries(readdirSync(here).filter(n=>n.endsWith('.png')).map(n=>[n,createHash('sha256').update(readFileSync(new URL(n,here))).digest('hex')]));
+const result={at:new Date().toISOString(),proof:'installed Android/native actions + source + four existing isolated helper tests; docs/preservation checks',findings:findings.length,counts,originalDraftsPreserved:4,totalDrafts:5,allFiveRowsUnchanged:true,sessionPushCsrfHashesUnchanged:true,journalAndMirrorUnchanged:true,pendingActions:0,pendingMutations:0,phoneLockReleased:true,phoneForwardsEmpty:true,productTree,guardedSites:3,sharedReturnTests:4,testCoverageLimit:'Existing helper tests do not cover the failing SharedVersePostDialog route',boundedTextFiles:files.length,boundedSecretPatternHits:0,installedApkSha256:'46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b',installedIdentityMethod:'Fresh adb shell sha256sum of pm path com.rorasocial.app during own lock; same version/update metadata',screenshots};
+writeFileSync(new URL('verification.json',here),JSON.stringify(result,null,2)+'\n');process.stdout.write(JSON.stringify(result,null,2)+'\n');

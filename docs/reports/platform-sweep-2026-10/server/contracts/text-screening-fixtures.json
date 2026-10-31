@@ -1,0 +1,84 @@
+{
+  "contract": "PS-SAFE-API-011 text screening before delivery (server phase3-round2.md section 3)",
+  "canaryTerm": "zqxv-canary-refuse",
+  "surfaces": [
+    "main_comment",
+    "main_dm",
+    "main_profile",
+    "reader_comment",
+    "showcase_comment",
+    "verse_card_comment",
+    "verse_chat",
+    "verse_comment",
+    "verse_dm",
+    "verse_profile"
+  ],
+  "cases": {
+    "refused": {
+      "request": {
+        "method": "POST",
+        "path": "/rora/main/messages/send",
+        "body": {
+          "threadId": 1,
+          "text": "[sweep-test] zqxv-canary-refuse"
+        }
+      },
+      "response": {
+        "status": 422,
+        "body": {
+          "ok": false,
+          "code": "content_refused",
+          "surface": "main_dm",
+          "error": "This message can't be sent",
+          "guidelinesPath": "/community-guidelines"
+        }
+      },
+      "client": "Show 'This message can't be sent' with a link to /community-guidelines. Keep the draft. Nothing was stored or delivered; do not retry automatically."
+    },
+    "unavailable": {
+      "request": {
+        "method": "POST",
+        "path": "/rora/main/messages/send",
+        "body": {
+          "threadId": 1,
+          "text": "[sweep-test] hello"
+        }
+      },
+      "response": {
+        "status": 503,
+        "body": {
+          "ok": false,
+          "code": "text_screening_unavailable",
+          "surface": "main_dm",
+          "error": "This can't be sent right now. Try again."
+        }
+      },
+      "client": "Nothing was stored. Keep the draft; the person may retry (same operation id where the surface has one)."
+    },
+    "allowed": {
+      "request": {
+        "method": "POST",
+        "path": "/rora/main/messages/send",
+        "body": {
+          "threadId": 1,
+          "text": "[sweep-test] hello"
+        }
+      },
+      "response": "the surface's existing success response, unchanged"
+    },
+    "held": {
+      "reserved": true,
+      "response": {
+        "status": 202,
+        "body": {
+          "ok": true,
+          "code": "content_held",
+          "surface": "<surface>",
+          "held": true
+        }
+      },
+      "client": "Reserved code. Not emitted by this source (no term is in the hold tier yet). The full shape (heldId, target, message, guidelines link, the sender's held-items read, release/refusal events) is fixed in held-text-contract.json; it ships with the hold path and the curated term lists."
+    }
+  },
+  "retries": "On a route with an operation id (Idempotency-Key, the Look Into operation id or the Channel Hub actionKey), a retry of an operation that already has a receipt gets the ORIGINAL outcome (committed, conflict or expired) and is never screened again; 422 content_refused therefore always means this operation was never stored. A forward is screened on the source message's text."
+}

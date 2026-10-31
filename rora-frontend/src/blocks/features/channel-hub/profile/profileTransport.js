@@ -1,3 +1,4 @@
+import { unusableFileError } from '../../../../platform/mediaRefusal.js';
 // Channel Hub Profile Overlay — transport.
 //
 // ONE projection request per explicit open. No polling, no heartbeat, no
@@ -8,7 +9,10 @@
 // The transport never interprets authority. It returns the raw envelope and a
 // typed failure; the safe adapter decides what may be rendered.
 
+import { textScreeningOutcome } from '../../../../platform/textScreeningOutcome.js';
+
 export const PROFILE_FAILURE = Object.freeze({
+  TEXT_SCREENING: "text_screening",
   UNAUTHORIZED: "unauthorized",
   DENIED: "denied",
   NOT_FOUND: "not_found",
@@ -96,13 +100,21 @@ export function createProfileTransport(http) {
           { patch, expectedRevision, idempotencyKey },
         );
         const payload = response?.data;
-        if (!payload?.ok) {
+        if (response?.status !== 200 || payload?.ok !== true || payload.held || payload.code
+          || !Number.isSafeInteger(payload.revision) || payload.revision < 0) {
           return { ok: false, failure: PROFILE_FAILURE.MALFORMED, status: response?.status ?? null };
         }
         return { ok: true, payload };
       } catch (error) {
         const status = error?.response?.status ?? null;
         const body = error?.response?.data || null;
+
+        if (body?.committed === true || body?.state === 'released' || body?.reason === 'operation_committed') {
+          return { ok: false, failure: PROFILE_FAILURE.MALFORMED, status };
+        }
+
+        const screening = textScreeningOutcome(error);
+        if (screening) return { ok: false, failure: PROFILE_FAILURE.TEXT_SCREENING, status, screening };
 
         if (status == null) {
           return { ok: false, failure: PROFILE_FAILURE.OFFLINE, status: null };
@@ -170,6 +182,7 @@ export function createProfileTransport(http) {
           return { ok: false, failure: PROFILE_FAILURE.ABORTED };
         }
         const status = error?.response?.status ?? null;
+        if (unusableFileError(error)) return { ok: false, failure: PROFILE_FAILURE.INVALID, status, code: error.response.data.code };
         if (status == null) return { ok: false, failure: PROFILE_FAILURE.OFFLINE };
         return { ok: false, failure: failureForStatus(status), status };
       }

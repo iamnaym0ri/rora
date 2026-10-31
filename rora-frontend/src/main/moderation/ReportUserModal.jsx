@@ -16,7 +16,9 @@ import { REPORT_REASONS, REPORT_SUBJECT_TYPES, describeReportSubject } from './r
 // positioning. The old phone sheet locked Main while rendering below it.
 export default function ReportUserModal({ subject, onClose, onResolved }) {
   const subjectType = subject?.subjectType || REPORT_SUBJECT_TYPES.USER;
-  const subjectLabel = describeReportSubject(subjectType, subject?.displayName || subject?.username);
+  const subjectLabel = subject?.callSessionId != null
+    ? (subject?.displayName || subject?.username || 'this participant')
+    : describeReportSubject(subjectType, subject?.displayName || subject?.username);
   const [reasonCode, setReasonCode] = useState('');
   const [details, setDetails] = useState('');
   const [busy, setBusy] = useState(false);
@@ -76,6 +78,7 @@ export default function ReportUserModal({ subject, onClose, onResolved }) {
           <button type="button" className="rora-mod-close" aria-label="Close report" disabled={busy || closing} onClick={requestClose}><X size={16} /></button>
         </header>
         <div className="rora-mod-body">
+          {subject?.callSessionId != null ? <p className="rora-mod-note">Calls are encrypted in transit and not recorded. Reports can include participant and call details.</p> : null}
           <div className="rora-mod-reasons" role="radiogroup" aria-label="Reason for reporting">
             {REPORT_REASONS.map(option => (
               <label key={option.code} className={`rora-mod-reason${reasonCode === option.code ? ' is-on' : ''}`}>

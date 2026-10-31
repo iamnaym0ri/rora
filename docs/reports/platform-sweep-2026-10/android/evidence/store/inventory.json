@@ -1,0 +1,241 @@
+{
+  "at": "2026-10-28T23:21:39.789Z",
+  "source": "da50a94c3b94b23503f2e62e11d05d59e0f16748",
+  "proof": "retained APK now SHA256-equal to installed A16; source package lock; historical CP table, not fresh setting proofs",
+  "js": {
+    "@capacitor/android": "8.5.2",
+    "@capacitor/app": "8.1.1",
+    "@capacitor/browser": "8.0.4",
+    "@capacitor/camera": "8.0.2",
+    "@capacitor/cli": "8.5.2",
+    "@capacitor/core": "8.5.2",
+    "@capacitor/filesystem": "8.1.3",
+    "@capacitor/ios": "8.5.2",
+    "@capacitor/push-notifications": "8.1.2",
+    "@capacitor/share": "8.0.2",
+    "@capacitor/synapse": "1.0.4",
+    "axios": "1.18.0",
+    "livekit-client": "2.17.2",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "react-router": "8.3.0"
+  },
+  "sdkVersions": [
+    {
+      "file": "firebase-encoders-json.properties",
+      "version": "18.0.0"
+    },
+    {
+      "file": "firebase-encoders-proto.properties",
+      "version": "16.0.0"
+    },
+    {
+      "file": "firebase-encoders.properties",
+      "version": "17.0.0"
+    },
+    {
+      "file": "firebase-iid-interop.properties",
+      "version": "17.1.0"
+    },
+    {
+      "file": "firebase-measurement-connector.properties",
+      "version": "19.0.0"
+    },
+    {
+      "file": "play-services-base.properties",
+      "version": "18.1.0"
+    },
+    {
+      "file": "play-services-basement.properties",
+      "version": "18.3.0"
+    },
+    {
+      "file": "play-services-cloud-messaging.properties",
+      "version": "17.2.0"
+    },
+    {
+      "file": "play-services-stats.properties",
+      "version": "17.0.2"
+    },
+    {
+      "file": "play-services-tasks.properties",
+      "version": "18.1.0"
+    }
+  ],
+  "dexClassPresence": {
+    "com/google/firebase/messaging/FirebaseMessaging;": true,
+    "com/google/firebase/installations/FirebaseInstallations;": true,
+    "com/google/firebase/analytics/FirebaseAnalytics;": false,
+    "com/google/firebase/crashlytics/FirebaseCrashlytics;": false,
+    "com/google/android/gms/ads/identifier/AdvertisingIdClient;": false,
+    "com/google/android/play/agesignals/AgeSignalsManager;": false
+  },
+  "cp": {
+    "total": 142,
+    "full": 123,
+    "partial": [
+      {
+        "row": 8,
+        "setting": "Role revision / concurrent save — SR-ROLES-CAS-01; LG-ALL-members-03/04/05",
+        "android": "P½",
+        "iphone": "P½",
+        "coverage": "met / met / ½",
+        "prerequisite": "migration #2",
+        "limit": "Synthetic stale revision refused and draft kept. **Limit:** Concurrent second-device edit UNVERIFIED; no second device in this fixture."
+      },
+      {
+        "row": 39,
+        "setting": "Check/retry same report decision — UX-ALL-RCPT-01; LG-C-mod-03/05",
+        "android": "P½",
+        "iphone": "P½",
+        "coverage": "part / part / ½",
+        "prerequisite": "migration #4",
+        "limit": "Lost decision auto-reconciled by fresh report GET; one PATCH, no resend. **Limit:** Explicit retry branch and second-device decision conflict unobserved; migration #4 pending."
+      },
+      {
+        "row": 46,
+        "setting": "Open link — LG-ALL-res-02",
+        "android": "P½",
+        "iphone": "—",
+        "coverage": "part / part / ½",
+        "prerequisite": "—",
+        "limit": "Local fixture link opens bundled SVG; native Back returns to detail; fresh detail reopen and Back. **Limit:** Different-origin external browser handoff/return unverified; only the isolated asset URL was opened."
+      },
+      {
+        "row": 47,
+        "setting": "Open stored file — LG-ALL-res-02",
+        "android": "P½",
+        "iphone": "—",
+        "coverage": "part / part / ½",
+        "prerequisite": "—",
+        "limit": "Stored fixture file detail -> access GET -> Back/fresh detail. **Limit:** Data URL does not open a viewer; fixture lacks storage projection. Private signed-byte viewer/return remains unverified, not a product failure attribution."
+      },
+      {
+        "row": 54,
+        "setting": "Managed images — LG-ALL-res-13 / UX-ALL-resources-07",
+        "android": "P½",
+        "iphone": "P",
+        "coverage": "met / met / ½",
+        "prerequisite": "—",
+        "limit": "Managed fixture hero excluded from generic shelf. **Limit:** Direct-route/bytes negatives belong to carried D; owning-feature end-to-end replacement approval not observed."
+      },
+      {
+        "row": 67,
+        "setting": "Design Studio — LG-ALL-design-04",
+        "android": "P½",
+        "iphone": "—",
+        "coverage": "part / part / ½",
+        "prerequisite": "—",
+        "limit": "Studio clean native Back returns to Design. Dirty Back opens guard, Back/Keep retains preview, Discard returns to Design. **Limit:** CP09-A16-STUDIO-BACK-01 source-fixed and native observed. Full legacy/V1/V2 apply/reset remains unverified."
+      },
+      {
+        "row": 68,
+        "setting": "Legacy customize/reset — LG-ALL-design-05/06",
+        "android": "P½",
+        "iphone": "—",
+        "coverage": "part / part / ½",
+        "prerequisite": "—",
+        "limit": "Bound Reader Design page exposes Studio and withdraws legacy Customize, followed by Back. **Limit:** Unbound legacy save/reset/fresh read unverified; current fullhost is bound and does not expose that control."
+      },
+      {
+        "row": 81,
+        "setting": "Old unkeyed pending addition — CP05-RECOVERY-CLIENT-01",
+        "android": "P½",
+        "iphone": "—",
+        "coverage": "part / part / ½",
+        "prerequisite": "—",
+        "limit": "Old unkeyed pending addition cannot safely retry; Check and return to list retain the notice with no POST. **Limit:** No dismissal/retry control is exposed for this legacy pending operation. Full-host remount remains unverified; component launcher reload reseeds its journal, so it cannot prove that path."
+      },
+      {
+        "row": 85,
+        "setting": "Lost Leave — CP05-RECOVERY-CLIENT-01 / LG-ALL-AUD-04",
+        "android": "P½",
+        "iphone": "P",
+        "coverage": "met / met / ½",
+        "prerequisite": "—",
+        "limit": "Lost Leave -> explicit same-body retry -> already-left receipt -> Back. **Limit:** Wrapper cannot prove Main/fresh membership after uncertain path; ordinary fullhost Leave row74 carried."
+      },
+      {
+        "row": 98,
+        "setting": "Quick create — LG-ALL-HOME-02",
+        "android": "P½",
+        "iphone": "—",
+        "coverage": "part / part / ½",
+        "prerequisite": "—",
+        "limit": "Quick create dispatch reaches the runtime task in component fixture. **Limit:** Wrapper has no complete publisher; actual publisher entry is rows111/133. A component dispatch is not publication proof."
+      },
+      {
+        "row": 103,
+        "setting": "Channel activity — LG-C-recipe-03",
+        "android": "P½",
+        "iphone": "—",
+        "coverage": "— / part / ½",
+        "prerequisite": "—",
+        "limit": "Channel activity command destination and native Back. **Limit:** Read-only; exact available data only, no channel mutation."
+      },
+      {
+        "row": 110,
+        "setting": "Your Verse profile / access — LG-ALL-AUD-02, UX-ALL-AUD-02",
+        "android": "P½",
+        "iphone": "P½",
+        "coverage": "— / part / ½",
+        "prerequisite": "—",
+        "limit": "Full-host Reader member About shows Verse identity, membership/role and capability list; Back and re-entry retain the projection. **Limit:** The generic capability label Post in Verse chat appears on Reader. CP09-ABOUT-ACCESS-LABEL-01 is a P3 label/applicability finding for final truth review; no authority change made."
+      },
+      {
+        "row": 111,
+        "setting": "Reader publish — LG-R-recipe-01",
+        "android": "P½",
+        "iphone": "—",
+        "coverage": "— / part / ½",
+        "prerequisite": "—",
+        "limit": "Reader composer opens from panel; fixed clean native Back returns to panel, dirty Back uses existing Keep/Discard guard. **Limit:** CP09-A16-READER-COMPOSE-BACK-01 source-fixed. Fixture has no create-work mutation transport, so successful publication remains unverified. Earlier row111-back is the retained failure."
+      },
+      {
+        "row": 115,
+        "setting": "Curator name / bio / image — LG-R-recipe-03",
+        "android": "P½",
+        "iphone": "P½",
+        "coverage": "part / part / ½",
+        "prerequisite": "—",
+        "limit": "Curator name/bio fields, saved/refused outcomes and panel return carried. **Limit:** Image approval/bytes and all successful field variants are not certified by the mixed-refusal proof."
+      },
+      {
+        "row": 133,
+        "setting": "Showcase new work — LG-S-recipe-01",
+        "android": "P½",
+        "iphone": "P",
+        "coverage": "— / met / ½",
+        "prerequisite": "—",
+        "limit": "Showcase new-work destination from panel, native Back/cancel. **Limit:** Fixture cannot persist new-work upload/publication; no false success claimed."
+      },
+      {
+        "row": 135,
+        "setting": "Showcase work title / statement / details — LG-S-recipe-02",
+        "android": "P½",
+        "iphone": "P",
+        "coverage": "met / met / ½",
+        "prerequisite": "item 14 (existing Verses)",
+        "limit": "Existing work editor, keyboard/save and panel return carried. **Limit:** Not every title/statement/details field has its own native write/reread proof; server D unchanged."
+      },
+      {
+        "row": 139,
+        "setting": "Showcase share wall — LG-S-recipe-02",
+        "android": "P½",
+        "iphone": "—",
+        "coverage": "part / part / ½",
+        "prerequisite": "item 14 (existing Verses)",
+        "limit": "Share wall command invokes the existing operation; missing fixture link response gives Could not create a wall link; Back returns to panel. **Limit:** Fixture lacks the audience link-creation transport, so no share destination opened and none was sent. Successful share/OS handoff remains unverified."
+      },
+      {
+        "row": 140,
+        "setting": "Showcase report / moderation — LG-S-mod-07",
+        "android": "P½",
+        "iphone": "—",
+        "coverage": "part / part / ½",
+        "prerequisite": "—",
+        "limit": "Showcase member report plus shared moderation chain carried. **Limit:** New Showcase target readback/cross-tier whole journey not independently repeated; no second device."
+      }
+    ]
+  }
+}

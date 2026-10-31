@@ -1,0 +1,33 @@
+✖ v5 metadata and exact namespace survive ACK and own reads (3.2134ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 105.9693
+
+✖ failing tests:
+
+test at rora-frontend\src\platform\heldTextV5.test.mjs:18:1
+✖ v5 metadata and exact namespace survive ACK and own reads (3.2134ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'held-text-2026-10-30.7'
+  - 'held-text-2026-10-30.6'
+                          ^
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/platform/heldTextV5.test.mjs:20:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'held-text-2026-10-30.7',
+    expected: 'held-text-2026-10-30.6',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

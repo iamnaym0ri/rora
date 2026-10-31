@@ -1,0 +1,35 @@
+{
+  "at": "2026-10-29T00:59:36.946Z",
+  "evidence": "native-js-located + passive own report response",
+  "requestCount": 2,
+  "target": {
+    "reason": "spam",
+    "subject": "this message",
+    "emptyDetails": true,
+    "disabled": false,
+    "onTop": true,
+    "x": 540,
+    "y": 2004
+  },
+  "tap": {
+    "evidence": "native",
+    "at": [
+      540,
+      2004
+    ],
+    "ok": true,
+    "action": "tap",
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  "request": {
+    "method": "POST",
+    "subjectType": "main_dm_message",
+    "subjectId": "337",
+    "reason": "spam"
+  },
+  "httpStatus": 201,
+  "result": {
+    "reportId": "6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73",
+    "status": "open"
+  }
+}

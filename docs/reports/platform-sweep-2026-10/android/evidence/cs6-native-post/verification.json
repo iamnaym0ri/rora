@@ -1,0 +1,102 @@
+{
+  "base": "667ff366b9fa03f2db914b44882eb1c0cdea07f6",
+  "serverSource": "211f625cf82ed388067048712da408b7095310f4",
+  "repeatMerge": false,
+  "inputsVerified": {
+    "docs/reports/platform-sweep-2026-10/android/r3-cs6-post-view.md": "e50def920b3d987fcefb7b0eaac35d7ccdf23adef8570abf55d2bfab4f9a7442",
+    "docs/reports/platform-sweep-2026-10/android/evidence/cs6-post-view/verification.json": "5a606546326d3ad779d8bf08404997e5b111b2482a41048f9c3d6d92e5f29255",
+    "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json": "5d2ffe335691935424fd83b9a535838dea31bcdeafc16ed62d21fb5f63ceeb95"
+  },
+  "serverPathsEqualSource": true,
+  "contract": {
+    "version": "cs6-send-2026-10-31.3",
+    "sha256": "f410cdff38199e97111e440674218b0d1306158e12cf8f3f603b312de998609c"
+  },
+  "browser": {
+    "assertions": 204,
+    "widths": [
+      412,
+      1280
+    ],
+    "pageExceptions": 0,
+    "externalRequests": 0,
+    "realApiRequests": 0,
+    "draftProof": "phone at both widths; desktop/tablet at1280, their routed layout",
+    "fixturesOnly": true
+  },
+  "node": {
+    "tests": 27,
+    "passed": 27,
+    "failed": 0,
+    "newTests": 4,
+    "files": [
+      "tests/contracts/cs6NativePostProjection.test.mjs",
+      "src/main/contracts/postAdmission.test.mjs",
+      "src/platform/protectedMedia.test.mjs"
+    ]
+  },
+  "negativeControl": "Four new actual-normalizer tests fail on BASE because it drops the moderation projection; current4/4.",
+  "lint": {
+    "files": 8,
+    "errors": 0,
+    "warnings": 2,
+    "baseWarnings": "Same filtersKey and toggleLike warnings reproduced against exact BASE source bodies."
+  },
+  "screenshotsInspected": [
+    "cs6-native-post-phone-focus-removed-412.png",
+    "cs6-native-post-tablet-focus-removed-1280.png",
+    "cs6-native-post-feed-1280.png"
+  ],
+  "legalBindings": {
+    "matching": 347,
+    "total": 349,
+    "pending": {
+      "rora-frontend/src/main/sections/FeedSection.jsx": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4",
+      "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx": "082cdc32eaad344f2ae85acde268f00338f973291b89eb50f0b7e247cdd76058"
+    },
+    "cumulativeFiles": 14,
+    "boundFilesFinal": false
+  },
+  "activationAllowed": false,
+  "deployGuards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "ordinaryBuild": "Await terminal failed recovery and FINAL binding request/fold. No ordinary build or release artifact this turn; guarded serve-only fixture.",
+  "frontendLockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "backendLockSha256": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5",
+  "sourceHashes": {
+    "rora-frontend/src/verses/VersePostNotice.jsx": "68984c301032577ee38adb667a817e3e4c2455ea9818ca2ea3b46f3bc0368adb",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneFeed.jsx": "87da806d8da59fc0cbde2dbe4dd6494af273b9ce3f8ffef5a474ca4904651809",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx": "082cdc32eaad344f2ae85acde268f00338f973291b89eb50f0b7e247cdd76058",
+    "rora-frontend/src/blocks/features/feedBlock.jsx": "7970e334af243a989a9d55500ff9fdd69ca71628ed1f637fedafa721fb872a12",
+    "rora-frontend/src/blocks/features/grunge/postFocusBlock.jsx": "d2d3fd6c7d201a5b88b85fe2a73981d6e1e0c2186eb3fd8d693c45bca01edd59",
+    "rora-frontend/tests/contracts/cs6NativePostProjection.test.mjs": "b1199c03619071e7432f28ac48c3ece3ec6c82e102819d01faa02b9915956cb9",
+    "rora-frontend/tests/fixtures/platform-sweep-cs6-native-post.jsx": "da16028e0e6ab12536910c529c23ee7911dba9181951aab1851821e196dbf5d4",
+    "rora-frontend/tests/fixtures/platform-sweep-cs6-native-post.html": "d5d9cca3402ea17d27c4ef1091e8c8ec263647e0c9d8d9fb0b44395c0f9548e1",
+    "rora-frontend/tests/fixtures/platform-sweep-cs6-native-post.browser.mjs": "2fc12b3680041f61b49a91e6419d763b8b83d2ca5c6fd07654d7ff15b20944c0"
+  },
+  "evidenceHashes": {
+    "browser.json": "3625a0c7e8947f9fe6f59c09570bf8f8677361b7ac2f67e799f41a9425982bce",
+    "cs6-native-post-feed-1280.png": "9d6be583067fd399d7d9f0fb6377011a41585e3eed03ce031ef44a32c2391a5b",
+    "cs6-native-post-feed-412.png": "e74f43555893623680422ec39500021d022ded9ecf944ef64605b69e83d7bbaf",
+    "cs6-native-post-phone-focus-removed-412.png": "975da3faf399c3a22bc0c0274826984407851c5d9a02935db583efc41144d184",
+    "cs6-native-post-tablet-focus-removed-1280.png": "2e4322f0c9d818fda0c59595e554d3879e48f7d93eff59a0e4b9bbd37a58d097",
+    "lint-base.txt": "5cd8decbdd236954c77e4a07453d21ed5534e93a4606c93be352d6d3c5d3e1f0",
+    "lint.txt": "d51cc1617bc129ad942fb4895cec0870fd756a48d5d327b2e0aa7eb7ec7b6fbc",
+    "negative.txt": "4e18db72b895ca4b8a62ebb22e290d0f2fda90cec1eabee3d6246d260885f3c9",
+    "node.txt": "9f296c3bb77beb83810c903a4f1f99e1a27953b8183b4484bad8832fb9f76406",
+    "verify.py": "331a23e50f4fbaae346fc867ef35c8b8b773fb929c450f9cfb8a99b591fd9a6b"
+  },
+  "phoneActions": 0,
+  "socialLedgerDelta": 0,
+  "migrationApplications": 0,
+  "mainUiTouched": "none; native Verse surfaces only",
+  "cleanup": "Owned Playwright sweepnativepost closed and foreground Vite41606 stopped. 12 inherited untracked entries preserved.",
+  "unresolved": [
+    "Look Into/Verse/Hub terminal failed recovery",
+    "Server60d18b34 correction available as peer context; not incorporated or re-reviewed here",
+    "FINAL binding request/fold, guarded build, combined reviews, physical parity, granted release"
+  ]
+}

@@ -16,6 +16,24 @@ export function sanitizeLogText(value) {
   .replace(/(\/)([A-Za-z0-9_-]{32,})(?=[/?#\s"']|$)/g,(match,slash,segment)=>(
    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(segment)?match:`${slash}[credential omitted]`));
 }
+// PS-MON-API-034: an error's message, kept (it was dropped entirely) but
+// scrubbed harder than free log text: quoted literals, e-mail addresses, the
+// database's "Key (column)=(value)" detail, long opaque tokens and long digit
+// runs go; the wording stays. At most 300 characters.
+export function sanitizeErrorMessage(value) {
+ if(value==null||value==='')return undefined;
+ return sanitizeLogText(String(value).slice(0,600))
+  .replace(/\b(?:[a-z_]*token|secret|api[_-]?key|key|password|passwd|pwd)\s*[=:]\s*["']?[^\s,;"']+/gi,'[credential omitted]')
+  .replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g,'[email omitted]')
+  .replace(/\([^()]{0,200}\)=\([^()]{0,400}\)/g,'([key omitted])=([value omitted])')
+  .replace(/(["'`])(?:(?!\1)[^\n]){0,400}\1/g,'$1[value omitted]$1')
+  .replace(/[A-Za-z0-9+/_=-]{24,}/g,'[token omitted]')
+  .replace(/\d{4,}/g,'[number omitted]')
+  .slice(0,300);
+}
+// Lowercase snake_case codes made only of letters (held_text_unavailable,
+// operation_decided): an opaque token (digits, mixed case) never matches.
+const LOWER_CODE=/^[a-z]{2,}(?:_[a-z]{2,}){1,7}$/;
 export function serializeRequest(req={}) {
  const route=typeof req.route?.path==='string'?req.route.path:typeof req.route==='string'?req.route:undefined;
  return {id:req.id||req.requestId,method:req.method,route:route&&!/[?#]/.test(route)?sanitizeLogText(route):undefined};
@@ -26,10 +44,11 @@ export function serializeError(error) {
  const name=error.name||error.type;
  const type=/^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(name||'')?name:'Error';
  const rawCode=String(error.code||'');
- const code=/^(?:[A-Z0-9_]{1,64}|[a-z_]{1,60}(?:failed|pending|unavailable|denied|mismatch|required|disabled|lost))$/.test(rawCode)?rawCode:undefined;
+ const code=/^(?:[A-Z0-9_]{1,64}|[a-z_]{1,60}(?:failed|pending|unavailable|denied|mismatch|required|disabled|lost))$/.test(rawCode)||LOWER_CODE.test(rawCode)?rawCode:undefined;
  const frames=(Array.isArray(error.frames)?error.frames:String(error.stack||'').split('\n').slice(1))
   .flatMap(line=>{const m=String(line).match(/^\s*at\s+(?:([\w.$<>]+)\s+)?\(?(?:[^?\s]*\/)?([\w.-]+\.(?:[cm]?js|tsx?)):(\d+):(\d+)\)?$/);return m?[`at ${m[1]||'<anonymous>'} (${m[2]}:${m[3]}:${m[4]})`]:[];}).slice(0,12);
- return {type,code,frames};
+ const message=sanitizeErrorMessage(error.message);
+ return {type,code,...(message?{message}:{}),frames};
 }
 export function minimizeLogFields(value,depth=0) {
  if(depth>12)return '[omitted]';
@@ -42,7 +61,7 @@ export function minimizeLogFields(value,depth=0) {
   const normalized=normalizedKey(key);
   if(PRIVATE_KEYS.has(normalized)||/(?:url|uri|href)$/.test(normalized)||/(?:sessionid|accesstoken|refreshtoken|oauthstate|oauthcode)$/.test(normalized))continue;
   if(normalized==='state'&&!SAFE_STATES.has(item))continue;
-  if(normalized==='code'&&!/^(?:[A-Z_]{2,40}|[0-9]{3,5})$/.test(String(item)))continue;
+  if(normalized==='code'&&!/^(?:[A-Z_]{2,40}|[0-9]{3,5})$/.test(String(item))&&!LOWER_CODE.test(String(item)))continue;
   if(normalized==='err'||normalized==='error')result[key]=serializeError(item);
   else if(normalized==='req')result[key]=serializeRequest(item);
   else if(normalized==='res')result[key]=serializeResponse(item);

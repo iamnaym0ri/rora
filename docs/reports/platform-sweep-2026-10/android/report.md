@@ -1,0 +1,549 @@
+Phase 3 r3 CS-1 refusal checkpoint: see [r3-cs1-refusals.md](r3-cs1-refusals.md). Partial 906 client implementation, fixture only; 83 Node + 33 Channel checks and 49 browser assertions passed. No build/install/live proof. Canonical 906 remains open; no duplicate finding row.
+
+# PLATFORM-SWEEP Android - Phase 1 findings and Phase 3 progress
+
+## Current revision 3 candidate: Round 2 carry incorporated
+
+[round2-carry-incorporation.md](round2-carry-incorporation.md) is the current buildable delta from 7f1d6b11. Exact server 1bc24f8a merged once; parent-link .5 recovery and stale settings reconciled. 78 Node tests, 327 isolated browser assertions, focused lint and ordinary build pass. All 349 bindings match; the eight-file request is fulfilled. Server review #1405 still requires two 012 read-boundary fixes; no release pass, phone install or owner acceptance. MAIN UI TOUCHED: authorized 904 recovery/settings/data copy and accumulated 904/014 screens. BOUND FILES FINAL: yes. Older sections below are historical checkpoints.
+
+
+## Current revision 3 evidence: CS-6 and encoded transforms
+
+[r3-media-baseline.md](r3-media-baseline.md) records A16 image/video/post timing and unavailable DM PDF selection. Recipient display remains unmeasured; source, acknowledgements and local previews are distinguished. Encoded-transform feature detection passes on WebView 155.0.8059.46; no call/media test. Samples 340/341/3489 removed; four substantive drafts/session/push preserved, old empty DM envelope refreshed. No product change/incorporation/build/install. MAIN UI TOUCHED: none. BOUND FILES FINAL: yes, unchanged eight hashes. Canonical 912/911 stay in progress. Planned Round 2 904/014 fixtures are complete at be9a22ce; historical sections below describe earlier checkpoints, not remaining independent work. Next is separately dispatched Round 2 server incorporation, then guarded build/delta candidate.
+
+
+## Current Phase 3 progress: 904 controls and time use
+
+[round2-parent-controls.md](round2-parent-controls.md) adds parent-approved controls/daily limits, read-only teen view, usage unknown/zero distinctions and durable explicit recovery that distinguishes a recorded change from applied settings. 28 protocol tests and 100 browser assertions pass; focused lint clean. Heartbeat/423, data/events and cross-screen invalidation remain. BOUND FILES FINAL: yes for planned client work; the same eight cumulative hashes must be folded by server immediately before Round 2 server-source. No build, phone, social delta or canonical closure. MAIN UI TOUCHED: authorized 904 controls/time-use and end-link fences.
+
+
+## Current Phase 3 progress: 904 parent-link lifecycle
+
+[round2-parent-link.md](round2-parent-link.md) implements the Settings invitation/link lifecycle and durable status-first recovery against the published .3 fixture contract. Fourteen Node and 53 actual-component/page browser assertions pass; focused lint clean. Parent controls/time/data/events and coordinated teen-settings invalidation remain. Eight cumulative binding mismatches are retained for the eventual delta candidate; no intermediate refresh, build or installation. Prior candidate #1348 now has client-contract pass #1362. MAIN UI TOUCHED: authorized Parent links Settings journey and notice destination. No social delta or canonical closure.
+
+## Current Phase 3 progress: minor-mode settings
+
+[round2-minor-settings.md](round2-minor-settings.md) implements the 014 settings client and 904 teen-side refusal consumer against exact server-work fixture contracts. Seven Node and 99 browser checks pass; focused lint clean. Parent-link screens are next. Current cumulative request has seven binding mismatches (the six submitted with #1348 unchanged, plus SettingsPage.jsx); no intermediate refresh request or build. MAIN UI TOUCHED: authorized settings restrictions/recovery and DM-policy description. No social delta, installed observation or finding closure.
+
+## Previous Phase 3 candidate (revision 2)
+
+Latest parity response: [client-parity-1352-response.md](client-parity-1352-response.md). Review #1352 independently confirms the existing six binding mismatches; the fetched server-work still has the old hashes. Documentation-only progress; existing request unchanged, consumable refresh pending, no new build or device action.
+
+The cumulative source review entry point is [round2-client-candidate.md](round2-client-candidate.md), with [current verification](evidence/round2-client-candidate/verification.json) and [the six-file binding request](legal-binding-request.json). The coordinator requested this candidate before 904/014's later delta. Current 130-file Node suite: 1,003 pass, 0 fail, four macOS-only skips; 24 stale fixture/source assertions corrected without product changes. Ordinary prebuild passes including 9,813 freeze checks, then the legal guard refuses exactly six known bindings. No current artifact, installed parity, live verification or owner acceptance is claimed. Historical checkpoint dependencies below are superseded only where the candidate report explicitly says so.
+
+## Phase 3 revision 2 — upload-status recovery checkpoint
+
+See [round2-upload-status.md](round2-upload-status.md) and [verification](evidence/round2-upload-status/verification.json). 717 consumes the published #1224 upload-status shapes as fixtures, without merging server code. Check image reads the exact upload identity and recovers safe outcomes; failed reads, bound work and missing cleanup identities keep the draft. Cleanup retry preserves its receipt. 38 Node tests and 44 new plus 23 prior browser checks pass; focused lint has no errors/warnings. Original iPhone upload is server-reconciled absent by #1224's read-only evidence; iPhone local cleanup is still unperformed. Canonical 717 stays open pending review/release/phone proof and documented contract limits. Own findings/ledger unchanged. Same six legal binding mismatches; no build/install. MAIN UI TOUCHED: none.
+
+## Phase 3 revision 2 — birthday-lock client checkpoint
+
+See [round2-birthday-lock.md](round2-birthday-lock.md) and [verification](evidence/round2-birthday-lock/verification.json). Canonical 902 client portion implemented: private birthday/support row, signup lock copy, guarded missing-date completion and account-safe delayed responses. 54 actual-component browser checks pass; focused lint has zero errors and one unchanged Settings warning. Canonical 902 stays open for server/review/installed proof; PS-3.14 in_progress. Six server-owned legal bindings now need refresh (four new, two carried). No ordinary build/install/phone/live claim. MAIN UI TOUCHED: approved birthday/support surfaces and new row target. Ledger and own 23 finding states unchanged. Continue against published state/country/min-version contracts; no guessed shapes.
+
+## Phase 3 revision 2 — store age signals and timezone checkpoint
+
+See [round2-age-signals.md](round2-age-signals.md) and [verification](evidence/round2-age-signals/verification.json). Exact 65d3093d and authorized d188eea6 are merged. Android Play 0.0.4 bridge, shared sign-up/launch reporting and 903 IANA timezone refresh are implemented with 49 Node and 5 native JUnit passes; native compile and focused lint pass. 405 stays open/partial; canonical 031/903 await server #1209 corrections and installed/store proof. Final frontend build passes 9813/9813 freeze, then refuses exactly 2 server-owned legal binding mismatches. Required hashes are in the report; guard intact. No install/phone/live or acceptance claim. MAIN UI TOUCHED: approved native age flow at signup/OAuth completion and authenticated launch reporting/existing gating refresh. Ledger and 23 finding states unchanged. One client-work, not complete client-source.
+
+## Phase 3 revision 2 — Showcase recovery checkpoint
+
+See [round2-showcase-drafts.md](round2-showcase-drafts.md) and [verification](evidence/round2-showcase-drafts/verification.json). Canonical iMac 717 stays **open/partial**: explicit safe draft discard, pre-upload durable intent, late local receipt recovery and acknowledged staged-image removal/replacement are implemented. Unknown uploads, saves and removals remain preserved without resend. The original iPhone upload and server status contract remain unresolved. 24 Node tests and 23 actual-composer browser checks pass; ESLint and legal integrity pass. No build/install or physical claim; prior freeze dependency awaits source incorporation. Own 23 finding states and ledger unchanged. MAIN UI TOUCHED:none. One client-work handoff, not a complete client-source.
+
+## Phase 3 revision 2 — web response policy checkpoint
+
+See [round2-web-policy.md](round2-web-policy.md) and [verification](evidence/round2-web-policy/verification.json). 400 is partially implemented and stays **open**: enforcing CSP/supporting headers plus an external share-redirect asset. Six focused tests and 20 browser probes pass, along with framing, route-header, form and mocked OAuth checks. The actual server share renderer reproduces a blocked inline redirect; the proposed external script works in a fixture, but server integration and configured-origin confirmation are required before release. No broad script allowance, build bypass or deployment. Existing ordinary build dependency from #1199 remains. Counts unchanged; MAIN UI TOUCHED:none; ledger unchanged. This is client-work, not release-compatible client-source.
+
+## Phase 3 revision 2 — server incorporation and Apple client checkpoint
+
+See [round2-server-apple.md](round2-server-apple.md) and [verification](evidence/round2-server-apple/verification.json). Exact server-source #1189 (`bd51af75`) is merged; the six source bindings now pass legal artifact integrity. Apple is eligible by default, while server readiness still gates Login/Register and Settings. 15 focused tests and 26 actual-screen browser checks pass. 011 receipt-before-screening is covered without changing the conservative retry policy. 703 remains open for native/provider/revocation proof; #1194 server changes remain unresolved. Ordinary build stops at the server-owned freeze inventory (9812/9813), requiring the two intentional resource helper additions from prior source `0dd24a76`; no bypass or install. MAIN UI TOUCHED: approved Apple eligibility on existing login, signup/completion and connected-account controls. Ledger unchanged; own finding counts unchanged. Context names the next work and exact baseline request.
+
+## Phase 3 revision 2 — client security checkpoint
+
+See [round2-security.md](round2-security.md) and [verification](evidence/round2-security/verification.json).401 extraction exclusions and408 dependency updates move fixed-unverified;402 client validation/navigation is implemented but the row staysopen for server056 and combined proof.39unit tests,15isolated Chromium checks, XML parsing and focused ESLint pass; production dependency audit0vulnerabilities. Totals23:9open/12fixed-unverified/1verified/1deferred. Same six legal-binding mismatches, no new mismatch; no build/install/phone or owner-acceptance claim. MAIN UI TOUCHED:none. Ledger unchanged. Next independent work400/717/703; age/state/country/update contracts await validated server-source.
+
+## Phase 3 revision 2 — Main F round checkpoint
+
+See [round2-main-f.md](round2-main-f.md) and [verification](evidence/round2-main-f/verification.json).403/412/413/422 move fixed-unverified;704 proposed likewise to iMac and716 remains its duplicate of413.407's Settings overlap is implemented; remainder deferred by owner Part4. Totals23:11open/10fixed-unverified/1verified/1deferred. Actual-component browser checks, CSS negative controls and28tests pass. No build/install: the same six server-owned bindings remain mismatched. MAIN UI TOUCHED: approved Settings scrolling/targets, global Block sheet, shared-Verse return, timestamp contrast, lifecycle Close. Ledger unchanged; physical/review proof pending. #1168's server changes-required is recorded as a release dependency, not fixed here.
+
+## Phase 3 revision 2 — safety form and refusal checkpoint
+
+See [round2-safety-forms.md](round2-safety-forms.md). Server fa6070fd consumed; prior030 build passes at merge ae6672cf9. New012 anonymous form,011 shared refusal/draft handling, and406 request identity have source/fixture proof (21+3tests and local browser).406 is fixed-unverified; totals16open/6fixed-unverified/1verified. Current build stops on six new server-owned bindings; no phone/live closure. PS-3.04/3.05/3.07 in_progress. MAIN UI TOUCHED: approved public form/links/exemption and refusal notice/guidelines link. Ledger unchanged. Context contains the current resume point.
+
+## Earlier Phase 3 revision 2 — public-document checkpoint
+
+Owner fix-plan #1146 authorizes Part4. See [round2-public-documents.md](round2-public-documents.md). PS-SAFE-WEB-030 has source/fixture implementation: public guidelines plus21 static legal/safety readers;3/3 focused tests, isolated no-JS/JS web checks and protected-gate/return checks pass. PS-3.07 in_progress. Ordinary artifact build correctly refuses seven stale server-owned legal bindings; exact refresh request is in evidence/round2-public-documents/binding-request.json. No build/install/live/physical pass, no duplicate finding, no social delta. Existing23 own finding states carry. This checkpoint is progress pending binding/build/review, not client-source. Part4 supersedes the old L1 and store timing below: L1 releases first now; store registration is Round3. MAIN UI TOUCHED: authorized public guidelines, legal-footer safety links, document routing/return and exact public exemptions from account gates.
+
+
+**Current checkpoint11 — iMac findings cross-check: review-pass** on exact d093fd9f8a28faf7b696fd75aeba4947238a5a80 (#1140). [Whole-set review](crosscheck-ios-d093fd9f.md) and [verification](evidence/crosscheck-ios-d093fd9f/verification.json):18 findings read,6 input hashes match,74 offline assertions pass. Severities/states/pins/old-ID mappings and shared-client ownership are supported. iMac337 is removed with DELETE200/native reopen/GET proof; both reports closed. Showcase draft and uploadca58256e remain explicit717 residue, so no full ledger-reversal or publishing success claim. Owner scope deferrals remain honored. No new Android finding, product/device/production action or owner acceptance. PS-1.15 verified for all3 findings crosschecks, with #1124 and#1138 carried; coordinator owns phase closure/triage. Skills:none. MAIN UI TOUCHED:none. Earlier checkpoint instructions are historical where superseded here.
+
+**Current checkpoint10 — crosscheck response:** android-address-crosscheck / android-mvsy8tge-yte6x, addressing only server#1113 on bdf97cd4a5df8903d37b65a983d3d501b1e4c605. [Response and contrast sample](crosscheck-response-1113.md) and [final findings](final-findings.md) are current. Source-token contrast covers text and non-text on Feed, DM, Settings and Reader:13 pairs,12 pass; the small dark DM timestamp is3.985:1 against4.5:1, new422P2. This is source/isolated arithmetic evidence, not a new installed-colour or whole-WCAG verdict. TalkBack deferral now cites owner/coordinator directive #188 in all three requested places.
+
+**23 records:17 open/5 fixed-unverified/1 verified;1P0/5P1/14P2/3P3.** All22 prior states/severities carry as reviewed. Sole P0 remains410 (seal prerequisite). Server#1113 now maps R-007→058 and R-036→059 in its register; the mapping gaps are resolved, underlying findings are not closed. Unchanged ledger/cleanup proof carries, with411 disclosed. No phone access, social delta0, no new preservation claim. MAIN UI TOUCHED:none; product unchanged. Skills:none for this source/documentation delta; prior phone evidence carries. PS-1.09 assessment remains implemented and PS-1.15 remains in_progress pending the server's delta verdict. No iMac crosscheck performed here.
+
+Validation: contrast.mjs reproduces the source pairs; crosscheck-1113/verify.mjs checks exact input hashes,23-record schema/counts, prior22 carry-forward, citations, unchanged ledger/cleanup bytes, product and deployment/legal guards, and a bounded credential-pattern scan. Diff checks pass. No functional suite rerun, build/install/deploy or environment change. All checkpoint text below is historical and superseded where it conflicts with this delta.
+
+**Final Phase1 checkpoint9:** android-audit-continue / android-mvswxfep-zgyf1, continued fetched#1105/a22043d57c2c2cc6d3d81ca7487b275f05c7116a. [Final findings and cleanup](final-findings.md) is the current report. Independent assessment and Android ledger cleanup are complete with the explicit411 empty-envelope exception. Ready for server crosscheck; no launch readiness, owner acceptance or Phase1 group completion claimed. MAIN UI TOUCHED:none; product unchanged.
+
+**22 records:16 open/5 fixed-unverified/1 verified; total1P0/5P1/13P2/3P3; open1P0/5P1/9P2/1P3.** Sole Android P0 PS-STORE-ANDROID-410 is the closed-test production-eligibility prerequisite. Owner confirms no Play/ASC app records by choice; registration, Console facts and closed testing are **at seal (owner registers)**, not a code defect or permission to create records now.405/419/420 wording updated accordingly;411 remains open. Other states unchanged.
+
+Portal closure receipt#1107, supporting source7e7875fb41911d2672e94d4f5c3798da394a8861: both reports restored then resolved_no_action, audited. Android native Confirm Unsend336 once02:33:38.539Z; reopened thread2 at02:33:58.420Z shows335/336/338 absent and no own tagged text. Peer337 untouched. Four original row hashes unchanged; only existing empty411 envelope refreshed, five drafts/zero actions/mutations. Session/push/CSRF unchanged; generated file absent; font1.0/accessibilityoff. Final launcher/no keyboard/lock/forwards. Complete balance/provenance in social-ledger.md and evidence/cleanup/.
+
+Previous source/test/runtime boundaries carry: authenticated web skipped per182, TalkBack deferred,414 fresh badge/background delivery unverified,406 posting refused,16KB x86_64 startup only. L1 is assembled but not applied; owner variables and benign phone proof move to final combined release. R-007/R-036 still need server/coordinator mapping. Android next awaits crosscheck-ios on the iMac findings; no repeat audit/phone action requested. All checkpoint text below is historical and superseded where it conflicts.
+
+Final delta validation: cleanup/verify.mjs passes22-record schema/counts, one native unsend/reopen absence, original-four-row preservation, both attributed portal closures, fresh settings/file checks, unchanged product and3 deployment guards/activationAllowed=false.18-file bounded credential-pattern scan0hits; diff checks pass. No unchanged functional suite rerun.
+
+**Current checkpoint8 — ready for findings after portal cleanup.** Continued fetched#1095/77b3c22183a1df42cfa355ecf2a66a5f7cb544f3; execution android-mvsvwy9o-0cv9h. Independent audit work is complete within the owner-directed scope/limits. Register22: **16 open,5 fixed-unverified,1 verified**; total1P0/5P1/13P2/3P3, open subset1P0/5P1/9P2/1P3. New414–421 reconcile legacy IDs and carried implementation/review; they are not eight new regressions. No product fixes. MAIN UI TOUCHED:none.
+
+[Final audit readiness](final-audit-readiness.md) is the current assessment/coverage boundary. A16 normal thread2 read200 → unread-summary200/direct0/lookInto0 matches the empty dock badge. Permission allowed, zero active Rora notifications while backgrounded; no new incoming event, so F-WA7a/background delivery remains fixed-unverified414.44/44 badge/push tests pass with source/fixture limits. All5 draft rows/journal/session hashes unchanged; final launcher/no keyboard/lock/forwards. Social delta0;336 and both report closures remain open.
+
+Official API36 16KB x86_64 emulator booted with PAGE_SIZE16384. Existing derived validation APK installed, hash matched, login rendered, target36/pageSizeCompat0. Unauthenticated startup only; hierarchy capture returned null and no stale-target input was used. Own emulator stopped. Signed AAB unchanged; no A16 install. **Authenticated web is not run under directive182: needs owner sign-in; same shared client is covered on phones within stated bounds. It is not a blocker or a browser-parity claim.**
+
+The58-ID legacy map explicitly preserves every listed old disposition. R-007/R-036 remain server-owned mapping gaps for server/coordinator, not silently closed. PS-1.07/.08/.09/.11 proposed implemented as assessments; PS-1.10 carries implemented. Final android-findings waits only for server portal receipts, one unsend/absence proof for336 and ledger reconciliation with the explicit411 empty-envelope exception. No routine audit continuation, repeat report or authenticated-browser owner step is requested. Prior checkpoint text below is historical and superseded where it conflicts.
+
+Checkpoint8 evidence verification passes:22 schema-complete records,58 legacy mappings, five-row/session equality, artifact/screenshot identity, emulator shutdown, all3 deployment guards false and activationAllowed=false. Bounded26-text-file credential-pattern scan0hits; diff whitespace check passes. See evidence/final-checks/verification.json for the recorded scope.
+
+**Current checkpoint7:** android-audit-continue / android-mvsvb3zt-dawoq; continued fetched #1091, 8a8e286e806cf057154b9418394f78fd3a08c49d. **14 open findings:1P0/5P1/7P2/1P3.** New412P2 reproduces F-WA7b: DM shared-post → Reader Verse → hardware Back returns to the conversation list. New413P1: DM Block/Restrict sheet renders below the A16 viewport, reproduced twice; Back dismisses, no block submitted. No fixes or Main UI edits.
+
+[Journey audit](journey-audit.md) contains the native receipts and source explanations. Main inbox renders18 items/unread7 and closes with Back; three feed swipes scroll normally. Five draft rows, journal/mirror and session/push/CSRF hashes are exactly unchanged from checkpoint6. This does not remove the batch's empty-envelope411 exception. Final launcher/no keyboard/lock/forwards. Social delta zero; retained336 and both test reports still await server portal closure. iMac #1086 already supplied report7b819c68-2ede-4e19-b566-132a852236f9 on336; no further peer report requested.
+
+AAB/fingerprint, emulator offline/tablet limits, public web, CP carry-forward and owner-deferred TalkBack carry without reruns. Authenticated web still requires the dedicated-profile owner sign-in; F-WA7a/background push,16KB runtime and final ledger/legacy reconciliation remain qualified/open. This is an integrity sweep, not per-setting CP work. PS-1.09 advances with these findings; no final android-findings or crosscheck request. Skills: rora-android-phone; Playwright instructions read but no new browser operation. MAIN UI TOUCHED:none. This section supersedes older counts and next-step wording below.
+
+**Current checkpoint6:** android-audit-continue / android-mvstq9f1-unztk; fetched input#1083, 2f3fe89d0e26a60c8152a2a681e9792c111416e6. **12 open findings:1P0/4P1/6P2/1P3.** New410P0 is the confirmed personal-account Play closed-testing prerequisite, with Console fulfillment unknown; new411P3 is the empty DM draft envelope that survives the owner-requested UI cleanup. No product fixes. MAIN UI TOUCHED:none.
+
+[Core integrity evidence](core-integrity.md): peer28's tagged337 arrived in active thread2; Android submitted ONE neutral Spam report, HTTP201/report6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73. Server portal closure is now actionable. A generated shapes image produced own338 with visible/released automated-review metadata, then Unsend and reopen proved absence. Existing336 remains for the peer report/portal pass; no final cleanup claim. Four original drafts preserved, five total/zero actions, only empty envelope refreshed, session/push/CSRF unchanged. Final launcher/no keyboard/lock/forwards. No A16 install, networking change or unsafe media.
+
+Owner scope now supersedes per-setting/18-row work. [CP carry-forward](command-panel-reconcile.md) records the fresh FILTER-01 edge pass and exact prior iPhone review on unchangedccee4b3f; CP09/CP10 open iPhone findings705–708 consumed from fetched ded0da40. No broader write proof inferred. F-WA7a/b remain open. Profile editor/search entry were opened and cancelled only. TalkBack remains owner-deferred.
+
+Signed AAB89916310… and certificate8acea3d4… carry unchanged from checkpoint5. Owner confirms personal Play account created2026; closed testing applies. [Play draft](play-readiness.md) names owner upload/tester/production-access steps. An isolated desktop browser renders login and redirects protected Feed to login; authenticated web needs an owner sign-in in its dedicated profile. Emulator result and exact limits are in evidence/integrity/emulator-result.json. No production deploy, environment change, legal activation or product edit. Proposed PS-1.10 implemented as assessment under revised scope; PS-1.07/.08/.09/.11 continue in_progress. **android-audit only**: portal/ledger cleanup, outstanding core coverage and final crosschecks remain.
+
+The historical checkpoint5 and earlier text below is superseded by this current section where counts, account/testing facts, peer-target availability, per-setting scope or cleanup differ.
+
+**Current checkpoint5:** android-audit-continue / android-mvssu8kc-kzn0b, continued fetched#1076 f13b4f1c485aa4ae6fecab0a69c87b8edb6385db. **10 open findings:0P0/4P1/6P2.** New PS-COMPAT-ANDROID-409(P2/open) supersedes R-022's remaining minimum-version enforcement gap; the header/recipe-compatibility implementation and9 isolated checks do not close its update-screen requirement. No product fixes. MAIN UI TOUCHED:none.
+
+[Signed AAB and phone evidence](aab-audit.md): User-scope signing inputs became available and were imported only into the child build. Authorized local release-signed audit AAB SHA2568991631048469a905ca4889846cc4721e78d132d61a5e17b4a0022f12a0a767d; certificate8acea3d4e80e7b7288ca833f503fb9afe132f08231eae7bcae5b2ba7e5802372. All1,180 payload entries signed; target36/nondebug;152 assets match;4/4 native libraries ELF16KB aligned; bundle config16KB; derived validation APK ZIP16KB/apksigner pass. Bounded789-entry secret scan0hits. Required CP build checks pass. JAR warnings and their verification limits are explicitly retained. No install/upload/deploy; this is not final combined R. Play App Signing/Console/G7 install method and16KB runtime remain unverified.
+
+Fresh A16 still s2-ux2r/account30. **SWEEP-SOCIAL OPEN:** message336 in direct thread2 to28 retained for iMac's required spam/other report and the server portal pass. No peer tagged target observed; Android filed no report. Must unsend336 after portal closure and prove absence before final findings. Four original drafts unchanged; existing empty DM envelope refreshed, total5/0 actions; session/push/CSRF hashes unchanged. Final launcher, no keyboard/lock/forwards. TalkBack owner-approved deferral carries. PS-1.08/.09/.10/.11 remain in_progress with bounded new evidence. Remaining whole flows, authenticated web, CP partial/legacy closures, emulator coverage, cleanup and crosschecks remain open. **android-audit only, not android-findings.**
+
+The checkpoint sections below are historical; this checkpoint supersedes their current counts, missing-signing-input statements and cleanup balance.
+
+**Current checkpoint4:** android-audit-continue / android-mvsryx6v-ym2f9, continuing fetched3c9fe67482833ed9bffc06b22552e20b7bfd93ea (#1067). Nine open findings: **0P0 /4P1 /5P2 /0P3**. New PS-SEC-WEB-408=P2 records frontend Axios/follow-redirects advisories with browser reachability limits. No fixes, build, install or deploy. **MAIN UI TOUCHED:none.** This is progress, not final findings or a crosscheck request.
+
+[Checkpoint4 observations](evidence/core/observations.md): native sender-side DM send/edit/unsend completed for account30→28, existing thread2/message335. Reopened thread proves own tagged text absent. Four original drafts and zero pending actions preserved. Final journal has one additional **empty** composer envelope, also reflected in its localStorage mirror; no direct storage cleanup. Rora session/CSRF hashes unchanged; only Pexels bot cookie changed. Phone returned to launcher, lock released, forwards empty. TalkBack remains **deferred with direct owner approval**. No receiver push/badge or F-WA7a/b pass claimed.
+
+Four isolated dependency checks pass, zero network. The server's audit receipt at490ff2e1 uses the identical frontend lock blob; all14 advisories are dispositioned without calling the scanner's high package label a demonstrated client exploit. R-035's historical zero-advisory frontend subclaim is superseded by408. [Play draft](play-readiness.md) now includes the unreleased L1 disclosure delta and corrections to upload optionality/IP classification. G7 inputs remain absent at00:13Z. PS-1.07/1.09/1.11 remain in_progress; other audit rows unchanged. Remaining flows, CP/legacy closure, authenticated web, emulator coverage, signing/Console facts, final cleanup and crosschecks are still open.
+
+## Checkpoint3 history
+
+**Current checkpoint3:** task android-audit-continue / android-mvsr2vjw-h79pl, continuing fetched b6ef9e66f56bad5f187dd1aa1c914194a20024ae (#1062). Eight open findings: **0P0 /4P1 /4P2 /0P3**. New406P1: Reader publication key mismatch observed on A16 and isolated reproduction. New407P2: sampled Android targets below48dp; R-024 remainder preserved. No product fixes. **MAIN UI TOUCHED:none.** Phase1 remains in progress; no final crosscheck requested.
+
+Phone/source/fixture details and exact boundaries: [checkpoint3 observations](evidence/flows/observations.md). Owner explicitly approved deferring TalkBack during this turn; recorded as **deferred, not passed**, and restored off. Largest standard font2.0 sampled on Settings and restored1.0. All four original drafts/zero actions, localStorage and session cookie preserved; only CSRF cookie hash rotated. Own rejected test draft discarded; ledger balance0. Launcher restored, lock released, no forwards.13 new focused checks pass (2 isolated key cases +11 text-scale); prior50 carry. No build/install/deploy or production env change. G7 inputs still absent, AAB/fingerprint UNKNOWN(owner supplies).
+
+CP reconciliation now joins all142 rows (141 exact labels plus documented row134 correction), retaining every historical evidence level and18 partial limits. Row111 now fails publication; row98 depends on it. [Full per-setting carry table](cp-setting-proof-table.md), [legacy-ID reconciliation](legacy-reconcile.md). PS-1.09/1.10 remain in_progress with this evidence; PS-1.11 signing limit refreshed. Other pinboard items unchanged. Whole A16/media/two-party/social flows, other large-text surfaces, authenticated web, emulator coverage, exact old-ID closure and final crosschecks remain open. No “whole-platform pass” claimed.
+
+The earlier checkpoint sections below are retained historical evidence. Current checkpoint3 statements above and later deltas supersede earlier absent-device/count statements.
+
+## Checkpoint1 history
+
+28 October 2026. Task `android-start`, execution `android-mvspojti-y6lmx`; owner input #1047, `40ac54b0-8baa-49e3-b0d2-e08d89b3973b`. **Progress audit, not final findings or a release.** Three findings: P0 **0**, P1 **1**, P2 **2**, P3 **0**. No product fix, deployment, build, install, social action, independent verdict or owner acceptance occurred.
+
+Source base: fetched `ca86a9e12a9b201c861f00a720cb6d5dedc5e991`, branch `android/platform-sweep`. Product `ccee4b3f49c8df3767257d44e2a45bd81913d373`; complete frontend tree equals the base: `d41216028d5c9331694ea911e73a62e1c191ccd7`. Publication changes only this report directory. The 12 pre-existing untracked entries remain. Vercel automatic Git deployment remains disabled in frontend, landing and waitlist configs; the new branch was pushed with those guards present. No other checkout was edited. Retained APK input was read from the artifact directory only.
+
+**MAIN UI TOUCHED: none.** Legal bindings and `activationAllowed=false` unchanged. No environment variables changed. No build/install/deploy action was attempted, so no `check_go` side effect was needed.
+
+## Scope and proposed states
+
+| Pinboard | This checkpoint | Remaining |
+|---|---|---|
+| PS-1.07 | **in_progress**: live shell headers, source sink inventory, session/storage/redirect traces, focused local boundary checks | Complete remaining URL consumers, authenticated browser observations and legacy-ID reconciliation; no whole-app ASVS certification |
+| PS-1.08 | **in_progress**: Android source/Capacitor trace, retained APK manifest/config, known-secret patterns, association files | Fresh installed-artifact identity and phone storage/links; final release artifact inspection |
+| PS-1.11 | **in_progress**: retained APK target 36/all-library alignment and signer; signing-input availability | Release AAB + fingerprint, Data safety/SDK mapping, Play UGC/child safety/deletion/IARC/reviewer and console checks |
+| PS-1.09 / PS-1.10 | **open**: no physical flow or CP proof added | A16, TalkBack, largest text, web core flows, emulator resilience/tablet and 18 partial CP rows |
+
+**Implemented:** reports and evidence only. **Independently reviewed:** none this batch. **Installed and observed:** no fresh phone evidence. **Owner accepted:** not claimed. The final Phase 1 register, cleanup and cross-check remain outstanding.
+
+## Confirmed findings
+
+### PS-SEC-WEB-400 — P1, open: live shell lacks CSP and anti-framing headers
+
+Passive unauthenticated GETs at 2026-10-28T22:57Z returned HTTP 200 for `https://app.rorasocial.com/`, `/login`, `/delete-account`, and the canonical web root `https://rorasocial.com/`. All four returned the same shell hash, `fad669dcf31aa3da0003542487878d392f6e3909e8da11f1c691626484630f2b`. No CSP, report-only CSP, X-Frame-Options, nosniff, Referrer-Policy or Permissions-Policy header was present; no CSP meta. Existing HSTS was present. [Selected response metadata](evidence/passive-web.json) excludes cookie values and response bodies.
+
+The repo matches the observation: `rora-frontend/vercel.json:2` sets response headers only on association files; `index.html:3` contains no CSP. This leaves the shell without the intended browser restrictions against script injection and framing. It does **not** demonstrate an XSS exploit or an authenticated clickjacking action. CSP is defense in depth, and `frame-ancestors` is the relevant framing control. [OWASP CSP guidance](https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html)
+
+Proposed fix after triage: set a compatible app-shell CSP and supporting headers, test allowed API/media/fonts/OAuth/share behavior locally, then use the owner-controlled web release. Do not relax auth, CSRF or media authority. Earlier **R-033's SPA CSP limitation remains open**, superseded here; its positive source observations are not globally revoked.
+
+### PS-SEC-ANDROID-401 — P2, open: device-transfer exclusions absent
+
+`android/app/src/main/AndroidManifest.xml:14` and the retained APK manifest set `allowBackup=false` but do not declare `dataExtractionRules`. Draft/submission metadata persists in localStorage and IndexedDB (`src/platform/durableRecoveryStorage.js:1`, `recoveryStore.js:1`). Android documents that some manufacturers still allow device-to-device transfer when `allowBackup=false`. Explicit transfer exclusions would make the private-state policy unambiguous. No transfer or data-exposure test was performed. [Android Auto Backup documentation](https://developer.android.com/identity/data/autobackup)
+
+Proposed fix: explicit cloud/transfer exclusions verified on an isolated emulator in the fix phase. Preserve existing private drafts and Keystore protection. This is a hardening gap, not evidence that the A16 leaked data.
+
+### PS-SEC-WEB-402 — P2, open: resource links accept unsafe schemes
+
+`src/api/channelResourceShelf.js:160` returns any nonempty resource URL. `RecipeResourceMaterials.jsx:63` and the shelf component at `channelResourceShelf.jsx:67` pass it to `window.open(..., '_blank', 'noopener,noreferrer')`. The creation schema (`backend-logic/verseArch/resources/verseResourceSchemas.js:54`) is a trimmed string, and the pure type validator (`resourceTypeRegistry.js:145`) checks nonemptiness. Both backend blobs equal the fetched server portal-policy baseline; no backend edits were made.
+
+[Pure helper proof](evidence/resource-url-validation.json): HTTPS and `javascript:`, `data:`, `file:` pass the content validator and client open-target helper. Creation schema validation is **source-only**: importing it locally failed because backend `zod` is absent. A [fully mocked browser/sink fixture](evidence/resource-url-browser-result.md) clicked a harmless JavaScript URL; the synthetic localStorage value stayed unchanged and the new tab was about:blank. **No executable stored-XSS or data-exposure path was demonstrated.** The full app and phone path remain unverified. The native external-link dispatcher also restricts external URLs to HTTPS (`src/platform/urlPolicy.js:75`).
+
+Proposed fix: server and client agree HTTP(S) resource URL semantics; server validates creation/projection, client rejects disallowed schemes before opening. Server remains the writer of its territory. No real resource was created.
+
+## Security evidence and its limits
+
+| Area | Evidence | Conclusion and limit |
+|---|---|---|
+| Raw HTML/code execution | [Source inventory](evidence/source-audit.json): 1,109 tracked production JS/TS files, excluding tests/harnesses; no matches for listed raw HTML/eval/script-insertion/postMessage/service-worker-registration patterns | Scoped source observation only; not whole-program taint analysis. Resource URL gap above is separate |
+| Third-party scripts/source maps | Live shell references one same-origin entry script, hash `c31a84651cb99b96afd3cd12709f3dc4109d4fb62ed941b1c1225115e8f7d3f4`, no sourceMappingURL; index bundles fonts locally. Retained APK contains no `.map` files | Did not enumerate unreferenced deployed map paths, execute the live app, or attest every runtime dependency |
+| Session/CSRF | `src/axios.jsx:28–30,37,187–199`: credentialed requests, XSRF names, memory token cache and mutating-request header. `Auth.jsx` reads server account state | No bearer session token write found in the reviewed storage paths. Live HttpOnly/Secure/SameSite attributes require fresh authenticated read/server evidence; not inferred from old receipts |
+| Signup secrets | `pages/Register.jsx:43`, `RegisterComplete.jsx:19`: volatile form storage; legacy keys removed without migrating values | Source observation, no real signup/login/logout performed |
+| Draft persistence | `recoveryStore.js` scopes rows to account, bounds storage, retains uncertain actions, clears on account boundary; durable adapter acknowledges strict IndexedDB completion | Tests pass; local draft metadata is intentionally stored. No real journal read with the absent phone |
+| Redirects/native OAuth | `main/utils/authNext.js:11`, `safeNavigation.js:35`, `platform/urlPolicy.js`: allowed origins/protocols, duplicate callback-field rejection; `mobileOAuth.js:41–79`: random verifier/state, PKCE challenge, in-memory attempt, system browser and checked redemption | Local tests pass. Historical **R-021** now has implemented source paths; fresh provider round-trip and exact old-ID closure remain to reconcile |
+| Android credential storage | `NotificationCredentialStore.java:40,52,59,99–106`: AES/GCM blob in private preferences; AES-256 key in Android Keystore | Code trace supports encrypted push display credential; runtime storage not inspected |
+| Transport/bridge | Release network config rejects cleartext, trusts system CAs; debug overrides permit user CAs. Capacitor 8.5.2 Bridge.java:587–624 + CapConfig.java:286 bind debugging to app debug state. No app trust-all/SSL-error proceed override found | Retained dev APK is intentionally debuggable. Release runtime and certificate behavior remain unverified; no pinning added or required by this checkpoint |
+| Native platform | Merged manifest: launcher exported; Firebase receiver protected by `com.google.android.c2dm.permission.SEND`; ProfileInstallReceiver by `android.permission.DUMP`; internal services/provider not exported. FileProvider paths limited to `shared/` cache and app-owned Pictures | Manifest inspection, not intent-fuzzing. `RoraDevicePlugin.java:48` checks HTTPS localhost before sensitive plugin operations |
+| App links | [Passive association reads](evidence/asset-links.json) on both web hosts return valid JSON for com.rorasocial.app; include retained dev certificate `2883ac87…` | OS verification state not read. Other listed certificate `4b7cf56f…` is not assumed to be the Play release key; G7 remains UNKNOWN (owner supplies) |
+| Resilience/tamper | Dev APK/debug signer explicitly identified; release Gradle has minify disabled, signing absent unless all supplied inputs exist | Observation only; no resilience certification, root-detection requirement or product change proposed here |
+
+The server owns live API/cookie enforcement and backend security review. This report does not carry forward older server statements as current production fact.
+
+## Retained artifact and Play prerequisites
+
+Read-only artifact: `C:/rw/verse-s2-out/s2-s2-ux2r.apk`, 19,800,029 bytes, SHA256 **`46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b`**. Prior `cp-ux-round2.md:169–187` binds it to `ccee4b3f`; the current frontend tree is equal. The physical phone's current bytes were **not** read.
+
+`aapt2 dump badging`: `com.rorasocial.app`, version 1.0.0 / code 2, minimum API 24, target/compile API 36, debuggable. `apksigner verify --print-certs` succeeds with **Android Debug** certificate SHA256 `2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556`. This is not a Play signing receipt.
+
+[Artifact audit](evidence/apk-audit.json): 1,181 archive entries, 152 packaged web assets; HTTPS localhost, no remote server URL or allowed-navigation expansion, mixed content/cleartext false. 798 text/DEX entries checked for five known credential-pattern families; zero hits, zero forbidden private-data-plane markers. This bounded pattern scan is not proof of absence of every secret.
+
+Every `.so` in this APK is checked:
+
+| Native library | ABI | ELF PT_LOAD minimum | Uncompressed / ZIP offset aligned 16 KB |
+|---|---|---|---|
+| libdatastore_shared_counter.so | arm64-v8a | 0x4000 | yes / yes |
+| libdatastore_shared_counter.so | armeabi-v7a | 0x4000 | yes / yes |
+| libdatastore_shared_counter.so | x86 | 0x4000 | yes / yes |
+| libdatastore_shared_counter.so | x86_64 | 0x4000 | yes / yes |
+
+The final AAB must separately prove bundle alignment config, all libraries, generated APK alignment and runtime behavior on a 16 KB emulator. APK inspection does not replace those checks. [Android 16 KB guidance](https://developer.android.com/guide/practices/page-sizes)
+
+[Signing input presence](evidence/signing-input-presence.json): `RORA_ANDROID_KEYSTORE`, `RORA_ANDROID_KEYSTORE_PASSWORD`, `RORA_ANDROID_KEY_ALIAS`, `RORA_ANDROID_KEY_PASSWORD` are absent at process, user and machine scope. No credential values read or printed. No release AAB attempted; no unsigned/debug-signed substitute. **G7: UNKNOWN (owner supplies)**. Coordinator should obtain the Play App Signing/upload-key state and arrange local signing inputs through the owner's secure provision, never a message or git. This blocks the signed artifact proof, not continued source/store-form auditing. A16 release install remains Phase 4 under the owner's G7 method.
+
+## Verification and audit mismatches
+
+`node --test src/platform/nativeBoundaries.test.mjs src/platform/deviceIntegration.test.mjs src/platform/notificationBinding.test.mjs src/platform/recovery.test.mjs scripts/mobile/config.test.mjs scripts/mobile/releaseProfile.test.mjs`: **50 passed, 0 failed, 0 skipped**, [output](evidence/security-tests.tap). These are isolated JavaScript/config tests, not physical touch or end-to-end server proofs.
+
+`audit-apk.mjs <retained-apk>`: intrinsic artifact checks pass, all four libraries aligned. `resource-url-validation.mjs`: four synthetic helper inputs evaluated as recorded. `source-audit.mjs`: source-tree equality, guard values and bounded pattern inventory recorded. No historical broad suites rerun.
+
+Audit mismatches retained:
+
+- Initial generic artifact CLI implicitly compared the retained APK to this checkout's unrelated existing `dist-mobile`: 61 assets missing and one different. Raw output remains `evidence/apk-artifact.json`. Corrected inspection imports `inspectArtifact(file)` without an unrelated source directory. **No claim of a bad APK or a reproducible fresh build.**
+- Resource creation-schema import failed due to absent backend `zod`; source coverage is explicitly separated from executed helper coverage. No package install or backend runtime credentials used.
+- A local browser result-file redirection used the wrong relative path and failed; the preceding successful fixture observation and its limit are documented. Own browser was closed.
+
+**Fixed:** none; Phase 1. **Partially fixed:** no new implementation. **Deferred:** no new owner decisions. Open findings remain open for triage; audit mismatches are tooling/coverage limits.
+
+## Phone preservation, ledger and continuation
+
+Fresh `phone.mjs status` at 22:54:54Z returned `ok=false`, `device=null`, `devices=[]`: [availability](evidence/phone-availability.json). No lock acquired or gesture attempted; no adb forward, install, storage access, account change or setting change. Account 30, existing drafts/pending work and installed `s2-ux2r` remain **unverified this turn**. The older report's four drafts are historical, not a new preservation result.
+
+Owner action required for physical work: reconnect and USB-authorize the A16, unlock it to a safe stopping point, and leave it available for the managed Android pass. On resumption take the lock under this execution's own holder and read account/drafts/pending/artifact freshly. Do not infer availability from this report.
+
+SWEEP-SOCIAL ledger delta **zero**, reversal balance **zero**; no cleanup owed from this turn. [Ledger](social-ledger.md). No TalkBack/text/network setting changed. No real or simulated sexual/illegal imagery, no reports, calls, messages, shares, uploads or counterparties touched.
+
+Next coherent chunk: Play criteria and field-by-field Data safety/SDK mapping; web deletion/core-flow evidence; reconcile historical IDs and the Command Panel's 18 partial rows using `cp09-final-a16-table.md` and subsequent exact diffs. Phone/TalkBack/text flows wait for connection; emulator-only offline/tablet checks remain pending. Final register must still reconcile R-/SR-/A07/A08/W-6/CP/F-WA items with the responsible roles; this checkpoint closes none by inference.
+
+Skills used: `rora-android-phone` for the availability/preservation boundary; `security-best-practices` with React and JavaScript frontend references for audit structure; `playwright` for an isolated mocked browser fixture. No design-kit decision or product redesign.
+
+Complete restart context: [context.md](context.md), at the same publication commit as this report. Handoff kind: `android-audit`; final `android-findings` is not yet available.
+
+## Checkpoint 2 — Play disclosures and installed store-flow evidence
+
+Continues exact input `da50a94c3b94b23503f2e62e11d05d59e0f16748` / board#1054. Phase1 only. Source product unchanged; prior security/artifact tests carry. Checkpoint1 phone-absent state is superseded by the fresh receipt below.
+
+**New findings:** PS-UX-ANDROID-403 P1 (Settings row-area scroll trap), PS-UX-ANDROID-404 P2 (deletion-entry bottom inset/target), PS-STORE-ANDROID-405 P1 (missing Play Age Signals integration). Proposed **open**, no fixes. Register: **6 open;0 P0 /3 P1 /3 P2 /0 P3**. Server D1/D2 launch blockers remain server findings; this count is not a platform readiness verdict.
+
+- [Play readiness and field-by-field Data safety](play-readiness.md): checklist, SDK inventory, collection/optional/ephemeral/purpose limits, IARC facts and reviewer-account plan. No Console submission. Final processor/retention/sharing reconciliation requires server and owner facts.
+- [A16 receipt](evidence/store/phone-observations.md): account30/current username mr.jj, four drafts/zero actions, installed APK equals retained s2-ux2r. Journal/cookie/localStorage hashes unchanged. Feedback/deletion forms opened/cancelled without submission. Native row swipes fail while gutter swipes reveal lifecycle; deletion button center overlaps navigation, upper-part tap reaches dialog. Screenshots support both findings. Phone returned to launcher; lock released, forwards empty.
+- [Public web reads](evidence/store/public-pages.txt): seven unauthenticated routes HTTP200/rendered, including public deletion email route. Live privacy2026-09-05 and terms2026-03-12 mark September revisions inactive. Anonymous login/signup entry only; authenticated core flows remain pending.
+- [Command Panel reconciliation](command-panel-reconcile.md): all18 partial rows with old IDs and missing proofs.142 total:123 literal P plus row134 corrected-fixture marker explains historical124 headline. No per-setting pass promoted or old ID closed by inference.
+
+Owner/provider facts needed just in time: **G7 signing provision/Play App Signing and safe install method; Play account type/date and closed testing; current app record/Data safety/IARC/Child Safety declarations; Age Signals access; NCMEC ESP/contact; reviewer account; mailbox operation**. UNKNOWN(owner supplies). Coordinator uses owner-input lanes, never requests secrets on board. A16 connection prerequisite resolved by fresh observation; future flow work takes a fresh read.
+
+Docs-only validation: inventory script checks142/18 CP counts and extracts APK SDK metadata/classes; before/after preservation compared equal; seven public pages rendered and own browser closed. Prior50 isolated tests carry. No new broad suite, dependency install, build, signing, migration, deployment or environment change. Initial background IDB read timed out; the later foreground read succeeded. Offscreen tap refusals were no-ops; their own forwards removed. Ledger delta0/balance0.
+
+**MAIN UI TOUCHED: none.** Findings403/404 concern Main Settings and require triaged fixes that name that surface. Skills: rora-android-phone, security-best-practices, playwright. No design skill or product changes.
+
+Pinboard PS-1.09/1.10 → in_progress; PS-1.11 continues in_progress. PS-1.07/1.08 unchanged. Remaining: whole A16/social and cleanup, TalkBack/text, emulator offline/tablet/16KB runtime, authenticated web, full legacy/CP closure, iMac crosscheck and release-signed AAB. Handoff **android-audit**, not android-findings.
+
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/report.md
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/findings.json
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/social-ledger.md
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/play-readiness.md
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/command-panel-reconcile.md
+# Release1 Android verification checkpoint
+
+29October2026: release1 R662e3cf2 Android benign upload proof **blocked** by live Arachnid http_401. Existing APK unchanged. One native Send, same-operation automatic recovery, no publication. Server200/cancelled reversal and complete original-draft/session preservation proven. See [release1-upload-blocked.md](release1-upload-blocked.md) and [verification](evidence/release1/verification.json). No android-installed, release completion or owner acceptance claim. PS-3.11/PS-3.12/PS-U.04 stay in_progress; original Phase1 findings and independent Round2 client work carry.
+
+## Phase3 signup gate checkpoint
+
+Client-work completed on e1c5351a1 (recovered from interrupted ad5b1884 work): 905 country refusal, 901 state fallback and 902 repeated-save handling implemented against published signup-gates-2026-10-29.1 (#1224), confirmed wire-compatible with v2 at#1242. 71 local browser assertions, 54 birthday/support regression assertions and 3 Node tests passed; focused lint clean. Source/fixture only; nine local server-owned binding mismatches (six remaining vs#1240) and backend/independent/installed proof remain. See [round2-signup-gates.md](round2-signup-gates.md). No phone input, production or ledger change. Retry71browser/3Node/lint pass;54birthday regression carries. Read-only background journal attempt timed out; no fresh preservation verdict. Separate Release1 blocker#1235 was superseded by successful receipt#1243/e1c5351a1; see [release1-upload-verified.md](release1-upload-verified.md).
+
+## Phase 3 full-app update checkpoint
+
+PS-COMPAT-ANDROID-409 / R-022 client implementation is fixed-unverified on base d43b904f8, consuming app-version v2 at server454708c5 without merge.15 Node tests and38 actual-component browser assertions pass; no external/real API traffic; focused lint clean. Session/legal state/drafts and operation identity preserved in synthetic fixtures. Three new server-owned binding refreshes block an ordinary build; physical/independent/final-release proof remains. See [round2-app-update.md](round2-app-update.md) and [verification](evidence/round2-app-update/verification.json). MAIN UI TOUCHED: approved full-app update screen and auth/Back/resume handling. No phone or social action.
+
+
+## Phase 3 — exact server incorporation and age recovery
+
+See [round2-server-age-recovery.md](round2-server-age-recovery.md), containing merge commit on client base32f7c44b and exact server35a36bb9 (#1240). Android authored only client/tests/reports. 405/031 held-signup recovery and903 timezone acknowledgement client facets implemented; global findings stay open. #1258 server D/903 and U/717 remain corrections. 52Node tests and193 actual-component browser assertions passed; zero external/real API traffic in final fixture runs. Legal guard rejects nine source mismatches; six need newer hashes than server-work454708c5. No ordinary artifact/install/phone work, ledger delta zero. Main changes and complete limits are in the report and current context. Release1 verification#1254 carries; no repeat upload.
+
+## Phase 3 — held comments
+
+Canonical PS-SAFE-API-011 remains open; common comment client facet implemented on base ec57baee858e54716a8f3036e63999edaaa4d91d (#1267). Main, Profile/Verse cards, Reader and Showcase handle held creates/edits separately from published rows, with own-list reload, stale-read/session isolation and receipt-first recovery. 21 Node tests and 116 actual-component browser assertions passed; zero external/real API requests and clean focused lint. Native unkeyed edit lost-response correlation, other 011 clients, server implementation, review and phone proof remain. Same nine legal mismatches; no new bound source changes. MAIN UI TOUCHED: approved comment review section and recovery copy. Phone and social ledger untouched. See [round2-held-comments.md](round2-held-comments.md) and its [verification](evidence/round2-held-comments/verification.json).
+
+
+## Phase 3 — held Main DM submissions
+
+PS-SAFE-API-011 remains open; Main DM client facet implemented on exact base6207a371a07bf741a6a1ef45bdbcbcd637cfd9bb (#1275). Separate sender review state, original-ID receipt recovery, truthful cancellation cleanup and current-row/edit-draft preservation are fixture-proven.65focusedNode tests,64Messages browser assertions and116comment regression assertions pass;0external/realAPIrequests,11-file lint clean. Broader100tests94pass/6fail, same6failures as exactbase96tests90pass. Known9binding mismatches unchanged; active cumulative request is legal-binding-request.json and is sent only with candidate. No ordinary artifact/install/phone action, social delta0. MAIN UI TOUCHED: approved DM review section/guidelines/status control, edit handling and recovery/removal copy. See [round2-held-messages.md](round2-held-messages.md), [verification](evidence/round2-held-messages/verification.json) and context.md. Other011clients, server action/edit receipt semantics, incorporation, independent/physical proof remain.
+
+## Phase 3 — server incorporation, 901 sign-in fallback and 717 v2
+
+Exact server fc6c3cf7 merged onto 7edbe7bc. The sign-in state picker and fixed session-confirmation path now cover password, second factor and OAuth; Showcase consumes cleanup handles and retires expired IDs. 79 focused Node, 81 sign-in browser and 57 upload browser checks pass; 14-file lint clean. No real API/phone action. Server 011 H1-H4, unkeyed held recovery and final physical/release checks remain. Three current legal bindings are tracked for the candidate only. See round2-server-signin.md and evidence/round2-server-signin/verification.json; full backend OAuth runner remains unrun because backend dependencies are absent.
+
+## Phase 3 — Aesthetic phone held DM and room messages
+
+PS-SAFE-API-011 remains open; its Aesthetic phone direct-acknowledgement/read subset is source implemented on base262c5dd8. Held creates and edits render separately, with exact Verse/thread/lane/message context and original-row preservation. Pinned server cdfc2419 contract .3 is a fixture reference, not merged or reviewed here. 15 Node, 83 actual-component, 116 comment and 64 Main DM browser checks pass; zero external/real API traffic and clean 7-file lint. Lost unkeyed-response recovery, complete context-filtered held reads, remaining renderers, source incorporation/review and physical proof remain. Same three legal mismatches; cumulative request unchanged, candidate only. MAIN UI TOUCHED: none. Phone/social ledger unchanged. See [round2-held-verse.md](round2-held-verse.md), [verification](evidence/round2-held-verse/verification.json) and context.md.
+
+
+## Phase 3 — canonical held edits and operation-status recovery
+
+PS-SAFE-API-011 stays openP0. Common-comment and Main DM canonical edited-item IDs/context, own-list projection and root202 action-status recovery are source implemented on base22dafa0d. Fetched f8835044 contract .4 is a fixture reference only, not incorporated or independently reviewed.39Node,131comment browser and67Main DM browser assertions pass;0external/realAPIrequests;11-file lint clean. MainDM edits require a loaded canonical message because the server omits parent threadId. Uncertain release replay, unkeyed recovery, max50 read completeness, remaining011renderers, incorporation/reviews and phoneproof remain open. Same3legal mismatches; cumulative request unchanged, candidateonly. MAIN UI TOUCHED: approved011 comment/MainDM heldedit/list/original-operation recovery; no layout changes. Phone/social delta0. See [round2-held-identities.md](round2-held-identities.md), [verification](evidence/round2-held-identities/verification.json) and context.md.
+
+
+## Phase 3 — exact held-text server incorporation and Main profile receipts
+
+Exact server f8835044 (#1288, contract .4) merged onto client426e65d0. Main profile holds now render heldFields/notApplied, preserve the open editor, discover own holds and check status by heldId without falsely reporting a completed save. PS-SAFE-API-011 stays openP0.17Node and53actual-component browser assertions pass;0external/realAPI requests.7-file lint has0 errors/0 new warnings;1existing geometry-ref warning matches the base. Server cancellation/replay/final-lookup/field-metadata/context defects in#1293 remain; no unsafe native replay or new withdrawal UI was enabled. Reader/Verse profiles, other011renderers and physical/independent/final-release proof remain. Same3legal mismatches; cumulative request unchanged, candidate only. MAIN UI TOUCHED: approved011 Main profile review/read/save handling. Phone/social delta0. See [round2-server-profile.md](round2-server-profile.md), [verification](evidence/round2-server-profile/verification.json) and context.md.
+
+
+## Phase 3 � ChatBlock held DM and room submissions
+
+PS-SAFE-API-011 remains open P0. Visible ChatBlock DM, named-room and numeric-channel held acknowledgement/read facet is implemented on exact base7aba1f5fea. The headless edit guard no longer projects a held edit as saved; full Channel Hub review UX remains.19Node/185browser assertions pass, zero external/realAPI requests, four-file lint clean. New server de0dae8a/.5 fetched as context only; not merged. Same3legal mismatches; cumulative request unchanged. MAIN UI TOUCHED:none. Phone/social delta0. See [round2-held-chatblock.md](round2-held-chatblock.md) and [verification](evidence/round2-held-chatblock/verification.json). Remaining recovery/renderers, independent and physical/release proof stay open.
+
+
+## Phase 3 held-text .5 incorporation
+
+See [round2-held-v5.md](round2-held-v5.md), exact server de0dae8a merged into the containing client commit. Client metadata/context/cursor handling and native discussion read-only recovery implemented; 62 focused Node and 297 browser assertions pass. Wider persistence: 17 pass, 4 source-pattern failures reproduced at e1a114d9. Canonical011 remains openP0 for server#1301, remaining clients, independent review and physical/release proof. No phone/social action; same3legal mismatches, candidate-only refresh.
+
+
+## Phase 3 Reader member-profile checkpoint
+
+Source/fixture-only client-work on base d24e9f24 (#1307). See round2-reader-profile.md and evidence/round2-reader-profile/verification.json: durable keyed save/review recovery, 26 Node tests and 131 browser assertions; canonical PS-SAFE-API-011 remains open P0, PS-3.04 in_progress. MAIN UI TOUCHED: none. Server #1301 correction and remaining 011 clients/physical review remain. Findings and social ledger unchanged; same three legal-binding mismatches, candidate-only refresh.
+
+
+## Round 2 held-text .6 terminal recovery
+
+See round2-held-v6.md and evidence/round2-held-v6/verification.json. Exact server eeb15315 merged. PS-3.04 remains in_progress: .6 recovery implemented/fixture-verified, remaining 011 clients and release proof open. Four inherited source snapshots retired with reasons; 73 Node tests pass. Parent-link-contract-request.json records 904 option A for coordinator dispatch. MAIN UI TOUCHED: approved 011 Main DM and Main-facing native discussion terminal recovery. Ledger unchanged; no phone/build/install/production claim.
+
+
+## Round 2 Verse settings held-save recovery
+
+See [round2-settings-review.md](round2-settings-review.md) and [verification](evidence/round2-settings-review/verification.json). Both generic Verse settings PATCH editors now keep held/uncertain submissions separate from saved settings, with exact status recovery, durable drafts and no replay. PS-SAFE-API-011 remains partial; PS-3.04 in_progress.26Node/162actual-component browser assertions pass;7-filelint0/0. Exact-base negative controls reproduce both silent202 successes. MAIN UI TOUCHED:none. Five cumulative binding mismatches, candidate-only refresh. No phone/social/production action; remaining011clients,904contract,independent/physical/release proof stay open.
+
+
+## Round 2 curator and Channel Hub profile refusals
+
+See [round2-profile-refusal.md](round2-profile-refusal.md) and [verification](evidence/round2-profile-refusal/verification.json). Exact refusal/outage feedback and safe guidelines preserve editor drafts; valid acknowledgements replace blanket fulfilled-success handling. 76 Node cases and 86 actual-component browser assertions pass, eight-file lint clean. Source-only curator pre-write screening gap sent in profile-screening-followup.json; server owns it. PS-SAFE-API-011 remains open/partial, PS-3.04 in_progress. MAIN UI TOUCHED:none. No phone/social/production action. Same five cumulative binding mismatches; candidate-only refresh.
+
+
+## Round 2 Channel Hub held-message recovery
+
+See [round2-held-hub.md](round2-held-hub.md) and [verification](evidence/round2-held-hub/verification.json). Reliable composer now keeps review outcomes and the original operation/text separate from ordinary delivery and newer drafts; status-first recovery, exact withdrawal outcomes and explicit revision/new IDs implemented. PS-SAFE-API-011 stays open/partial; PS-3.04 in_progress.207Node cases/61browser assertions pass;12-filelint0/0. Exact-base negative controls reproduce missing refusal feedback and held-as-failed behavior. MAIN UI TOUCHED:none. No phone/social/production action. Same five binding mismatches, candidate-only refresh. Remaining MainLookInto/VerseDM/legacycomments, server profile follow-up,904 and independent/physical/release proof remain.
+
+
+## Round 2 Look Into held text checkpoint
+
+PS-SAFE-API-011: direct and ChannelHub sends/edits now show exact own held reviews without a delivered row. Drafts remain on refusal, outage or ambiguous acknowledgement; lost replies recover through reads, not replay. PS-3.04 remains in_progress. 87Node tests,79Chromium assertions,6-filelint pass. MAIN UI TOUCHED:approved011 LookInto review panel and draft/refusal handling. No phone/social/production action. Full report:round2-held-lookinto.md; evidence:evidence/round2-held-lookinto/verification.json. Five known legal bindings remain candidate-only. Legacy comments then904 remain.
+
+
+## Round2 legacy comments (android-mvv82x1b-i5cug)
+
+PS-SAFE-API-011 legacy create/reply/edit hold handling implemented on source/fixtures; overall remains unverified.42Node/114Chromium pass;lint0errors/17unchanged baseline warnings. No Main/phone/social/production action. Exact base2c4060f15. Full report:round2-held-legacy-comments.md; evidence/round2-held-legacy-comments/verification.json. Next904 on exact dispatched server-source; six bindings (new AestheticPhonePostFocus) remain candidate-only.
+
+
+## Round 2 parent time-limit checkpoint
+
+See [round2-parent-time.md](round2-parent-time.md) and [verification](evidence/round2-parent-time/verification.json). PS-AGE-API-904 foreground heartbeat and423screen implemented on source/fixtures; canonical904partial andPS-3.14in_progress.14Node/34actual-runtime browser checks pass;4-filelintclean. Same8bindings,BOUND FILES FINALyes. MAIN UI TOUCHED:approved904global limit/exits and preserving open safety dialogs. No phone/social/build/production action. Data/events/invalidation and coordinated server incorporation remain.
+
+
+## Round 2 parent data and activity checkpoint
+
+See [round2-parent-data.md](round2-parent-data.md) and [verification](evidence/round2-parent-data/verification.json). PS-AGE-API-904 data review/download, scoped deletion and recent recorded activity implemented on source/fixtures. An absent deletion receipt remains unknown; the exact request is retained and never blindly resent. Canonical 904 remains partial and PS-3.14 in_progress. 50 Node tests and 140 browser assertions pass; 15-file lint clean. Same eight bindings; BOUND FILES FINAL yes. MAIN UI TOUCHED: authorized 904 Settings data/activity and pending-operation fences. No phone, social, build or production action. Cross-screen invalidation and the single corrected, reviewed server incorporation remain; #1377/#1379 are changes-required. Details include the source-only event pagination observation.
+
+
+## Round 2 parent-link invalidation checkpoint
+
+See [round2-parent-changes.md](round2-parent-changes.md) and [verification](evidence/round2-parent-changes/verification.json). PS-AGE-API-904 invalidation, draft-preserving Main/Verse reload and detached deletion status implemented on source/fixtures; canonical finding remains unverified across roles, PS-3.14 in_progress. 77 Node tests and 317 browser assertions pass; 27-file lint clean. Same eight bindings; BOUND FILES FINAL yes. MAIN UI TOUCHED: authorized 904 Settings refresh/retry/draft handling, saved-data-request recovery and inbox/time invalidation wiring. No phone, social, build or production action. Independent 904 fixture work is ready for the single corrected reviewed server incorporation, guarded build and delta client-source. No live or physical pass claimed.
+
+
+## CS-1 Reader and visual refusal checkpoint
+
+See [r3-cs1-reader-visuals.md](r3-cs1-reader-visuals.md) and [verification](evidence/cs1-reader-visuals/verification.json). PS-SAFE-API-906 remains partial, PS-3.20 in_progress. Reader file refusal/reload, curator/profile safe copy, design file removal, group/profile visuals and Verse settings consume the pinned CS-1 contract.35Node/3Channel/116browser assertions pass;14-file lint clean. MAIN UI TOUCHED: approved group/profile refusal copy and group draft preservation.347/349bindings match; two contract-required changes kept in cumulative candidate request, no intermediate refresh. Fresh A16 read-only preservation matches preceding receipt; no install/social/production action. Remaining composers and Verse DM/Look Into checks precede the completed CS delta candidate.
+
+
+## R3 client-contract corrections #1426
+
+R3C-1 (PS-AGE-API-904) and R3C-2 (PS-SAFE-API-014 / PS-LEGAL-API-041 consistency) fixed-unverified on source/fixtures: explicit status-first same-id deletion retry and truthful DM setting copy.76/76 Node tests and77 Chromium assertions pass;5-file lint clean. Optional R3C-3 unchanged. No new bound-file edit;347/349 bindings match, two inherited CS-1 hashes need the server-owned candidate refresh before the ordinary build and client-source. Progress handoff only. MAIN UI TOUCHED: approved904 Parent Data retry/recovery and014 DM description. No phone/social/production action. See r3-contract-corrections.md and evidence/r3-contract-corrections/verification.json.
+
+
+## R3 CS-1 Showcase checkpoint
+
+Task android-fix-continue, execution android-mvvqyvv2-danhs, base59b410e4. PS-SAFE-API-906 Showcase refusal subset fixed-unverified on source/fixtures; PS-3.20 and canonical906 remain in progress. Definite typed400 refusals retain prose and durable marker, prevent restage, and require explicit remove/replace. Unknown outcomes keep status-first recovery; held stays held. Before41pass/4fail; after45/45Node,65browser assertions,4-filelint pass; zero runtime errors/external/realAPIrequests. No bound or Main edit. Same347/349bindings; existing#1432candidate prerequisite pending. No build/install/phone/social/production action; ledgerdelta0. RemainingMain/Aesthetic/VerseDM consumers and finalsource/releaseproof pending. Skills:playwright.
+
+Full report: C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-cs1-showcase.md
+Evidence: C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/cs1-showcase/verification.json
+Context: C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md
+
+
+## R3 CS-1 Main composer checkpoint
+
+Task android-fix-continue, execution android-mvvrdyna-8qgyh, base53a074b1. PS-SAFE-API-906 Main composer/shared file-refusal recovery fixed-unverified on source/fixtures; PS-3.20/canonical906 remainin_progress. Durable exact-refusal marker prevents replay/reselection, keeps prose, and Main consumes submitted assets once; explicit removal/replacement required. Unknown outcomes remain status-first.112/112Node,61browser,6-filelint pass. One inherited .6 test pin corrected to incorporated .7, behavioral assertions unchanged. No bound edit,347/349match. Directive243:server folds latest8hashrequest at CS server-source; no intermediate refresh. MAIN UI TOUCHED:Main refusal/removal and shared recovery advice. No phone/build/social/productionaction,ledgerdelta0. Skillsplaywright. RemainingAesthetic/VerseDM/LookInto and finalbuild/parity/liveproof pending.
+
+Full report: C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-cs1-main-composer.md
+Evidence: C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/cs1-main-composer/verification.json
+Context: C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md
+
+
+## Revision 3: Aesthetic phone CS-1 refusal subset
+
+PS-SAFE-API-906 phone create/edit subset fixed-unverified on source/fixtures; canonical906/PS-3.20 remain in progress. Exact typed400 safe copy, durable refusal/no resend, draft/existing edit media preservation, explicit removal and replacement.107 browser assertions and37 focused Node tests pass; four-file lint clean. No Main UI change, phone/build/install or social action. Same two inherited bindings await final CS server-source per243. Remaining desktop Aesthetic/VerseDM/LookInto and approved Settings719 are open. See r3-cs1-aesthetic.md and evidence/cs1-aesthetic/verification.json.
+
+## Revision 3: Settings719 shared-client companion
+
+PS-UX-IOS-719 shared subset is fixed-unverified on source/fixtures; canonical iMac finding remains open for physical parity and independent review. PS-3.17 stays in progress. Lifecycle/handover dialogs use the committed phone overlay host and existing viewport/reveal hooks, keeping focused fields within the visible scrollport and the overlay above the page header.95 browser assertions,23 Node checks and5-file lint pass. No account handler/copy change or phone action. MAIN UI TOUCHED:approved704/407 Settings dialog viewport/focus/stacking. Ledger delta0; skillsplaywright. New SettingsDangerZone binding joins the cumulative request (9files,346/349match); final CS-source refresh only per243. CS-1 remaining consumers and later CS client work are unchanged. See r3-settings719.md and evidence/settings719/verification.json.
+
+
+## Phase3 r3 CS-1 desktop Aesthetic consumer
+
+Containing commit, base4330fa5310c36da3d428e9f7ea30d1b8171d0ba7: desktop create/edit typed-refusal recovery subset proposed fixed-unverified; canonical906 remains open.164 actual-component browser assertions/33Node/3filelint passed. No Main UI/phone/social/build/deploy action. Nine cumulative required binding hashes unchanged;346/349match, server refresh only at finalCSsource per243. Details: r3-cs1-desktop.md; evidence/cs1-desktop/verification.json.
+
+
+## Phase3 r3 CS-1 Verse message consumers
+
+Containing commit, basec17343f76215798a825b0d0a31e8f3b9cfe26da0: phone and desktop Verse DM/room definite-refusal handling proposed fixed-unverified; canonical906 remains open.239 CS1 +84 held regression browser assertions,27Node,5-filelint passed. Draft text/reply and refusal survive reload; refused bytes are removed and never automatically retried. No Main UI/phone/social/build/deploy action. Nine cumulative binding hashes unchanged;346/349match, refresh only at finalCSsource per243. Details:r3-cs1-verse.md;evidence/cs1-verse/verification.json.
+
+
+## Phase3 r3: interim privacy and Main Look Into
+
+Base72a1ac97/#1465. Isolated two-file notice commit c37dee83c176ed08e030405e1a8b5117cf67bf8a is ready for the server interim web assembly; it does not publish the notice. Main Look Into staged native DM and channel refusal subset source/fixture fixed-unverified; canonical042/906 remain open.171newbrowser+79heldregression,60/60Node,10-filelint.344/349bindingsmatch,11cumulativehashes;serverfinalCSrefresh except isolatedinterimwebgrant. No phone/social/build/deploy. Latestfollowdirective:no clientchange. Full details: r3-interim-and-lookinto.md; evidence/cs1-lookinto/verification.json; context.md.
+
+
+## Phase3 r3: call refusal and returning birthday integration
+
+Baseadba6bd8/#1467. PS-AGE-API-907 call refusal subset proposed fixed-unverified; in-call reporting remains open. PS-AGE-API-910 client prompt already exists; new actual AuthProvider/Login/BirthdayCompletion fixtures prove sign-in, support, completion and lock. Canonical907/910 andPS-3.21/24 stay in progress.156call+72birthday browser assertions,28Node,9filelint pass. MAIN UI TOUCHED:approvedCS2 call refusal/actions/roomstate; birthday unchanged. No phone/social/build/deploy.11cumulativehashes unchanged,344/349match. See r3-call-admission-and-birthday.md and evidence/cs2-cs5/verification.json.
+
+
+## Phase3 r3 checkpoint: CS2 in-call reporting
+
+Base d7e03fbcd0166f75f2a555b175230a2836c64a18 (#1473); containing commit is client-work. PS-AGE-API-907 report subset source-fixed-unverified; PS-PRIV-API-911 truthful call-report copy subset. Canonical IDs and PS3.21/25 remain in_progress. Main and Verse typed participant reports include optional call_session_id, never resend due to callContext, and use existing modal/focus/receipt/session guards. Actual-component proof290 assertions, admission regression156, Node21/21, focusedlint13files. No physical/live/independentreview or owneracceptance claimed. MAIN UI TOUCHED:approvedCS2 Report controls/dialog label and transport copy. Socialdelta0,phonesuntouched.13cumulativebindings (prior11unchanged),342/349match;finalCSrefreshonly. Backend/shared/admin1bc24f8a,lockunchanged,activationAllowed=false,3deployguardsfalse. No build/install/deploy. NextCS6 missingclients thenonefinalCSincorporation/build/client-source. Skills:playwright.
+
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-in-call-reporting.md
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/cs2-report/
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/legal-binding-request.json
+
+
+## Phase3 r3 CS6 pre-send contract boundary (31 Oct)
+
+Input304c88cc/#1477: no product change. New r3-cs6-presend-contract.md and cs6-presend-contract-request.json pin the server pre-content L1/L2 gap.87 browser assertions prove existing optimistic Main send/refusal/review states;37Node,3-filelint. Canonical912/PS3.26 remains in progress. Fixtures only; no recipient/live/phoneproof, no socialdelta. MAIN UI TOUCHED:none.13bindinghashes unchanged; finalCSrefresh only.
+
+
+## Phase3 r3 CS6 Main sender checkpoint
+
+Owner #1483, base5a4006b9: Main sender subset implemented on source/fixtures; canonical PS-SAFE-API-912 and PS-3.26 stay in progress. Retired scan labels, ordinary held media/local previews/loading frames, generic L1 removal, L2 removal link, terminal failed-send new-operation retry with durable cleanup fence.194 browser assertions,54Node,12-filelint pass; no phone/social/build/deploy action. MAIN UI TOUCHED: approvedCS6 Main DM rendering and failure/removal controls.13bindinghashes unchanged,342/349match; finalCSrefresh only. Next remaining Verse/Hub/post consumers, old-history retry revalidation, grooming contract then final source incorporation/reviews. See r3-cs6-send-main.md and evidence/cs6-send/verification.json.
+
+
+## Phase3 r3 CS6 recovery checkpoint
+
+Input#1487/base26a377b6: bounded Main older-history revalidation and staged native-DM definite L1 generic removal implemented on source/fixtures. Canonical912/PS-3.26 remain in_progress.92browser,76Node,9-filelint pass; no runtime/external/realAPI, no phone/social/build/deploy. MAIN UI TOUCHED: approvedCS6 unresolved-retry copy and native removal display.13cumulativebindinghashes, nativeAttachmentActions updated, same7mismatches; finalCSrefreshonly. New G1 source164968b3/.2 observed; examples/wire unchanged, not merged/live. Remaining committedVerse/Hub/post sender consumers, groomingcontract then finalCSincorporation/reviews. Full report:r3-cs6-recovery.md; evidence/cs6-recovery/verification.json; context.md.
+
+
+## Phase3 r3 CS6 committed Look Into checkpoint
+
+Basefc15e432/#1491; containing commit is client-work. Look Into DM/channel normal/held/removal subset proposed fixed-unverified on source/fixtures; canonical912/PS-3.26 remain in_progress. Owner projection retained, ordinary held loading, generic/private removal distinction, viewer closes and reply previews stop quoting removed content without clearing newer drafts.148 new browser+76 focused held-text regression,29Node,8-filelint/diffcheck pass. Contractcs6-send.3 hashverified from640a1a0f; no server merge/live claim.13bindinghashes unchanged,342/349match. Main approvedCS6 Look Into display touched; phone/social/build/deploy none. Remaining terminalfailed recovery and in-Verse/Hub/post consumers block combined candidate. See r3-cs6-lookinto.md,evidence/cs6-lookinto/verification.json,context.md.
+
+
+## Phase3 r3 CS incorporation and grooming checkpoint
+
+Own base9f3ce664/#1498; exact server42359007/#1496 incorporated once in774b3ebc. All6 input hashes verified;349/349 legal bindings match;13/13 cumulative folded;activationAllowed=false. Shared Main/Verse child_grooming reason source/fixture fixed-unverified:325browser assertions,8Node,4-filelint;0runtime/external/realAPI. MAIN UI TOUCHED:approved grooming reason. No phone/social/deploy/env/migration;skillsplaywright. Ordinary exact-lockfile build fails server-owned freeze9812/9813 on approvedCS1 unusableFileError helper;noVite/artifact/bypass. Client-work only; remainingCS6 consumers plus precise freeze baseline and legacyVerse-local reporting contract followups precede client-source. BOUND FILES FINAL:no;no intermediate binding request. See r3-cs-incorporation.md,evidence/cs-incorporation/verification.json,cs-incorporation-followups.json andcontext.md.
+
+
+## Phase 3 r3: Verse committed-media display
+
+Client-work from 2957cbd4, detailed report r3-cs6-verse.md. PS-SAFE-API-912 Verse phone/legacy desktop DM-room normal/held/removal subset fixed-unverified; PS-3.26 remains in progress. 167 actual-component browser assertions, 84 held-text regression checks, 21 Node tests, four-file ESLint pass. No real API, phone or social actions. MAIN UI TOUCHED:none. 349/349 bindings match; no bound edit. Native Switchboard/post/CP consumers, terminal failed recovery pending server R4, CS-INC-FREEZE and restricted local Verse grooming mappings remain open. Ordinary build not repeated; no candidate or live claim.
+
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-cs6-verse.md
+
+
+## Phase 3 r3: native Channel Hub committed-media display
+
+Client-work from 66510223; detailed report r3-cs6-hub.md. PS-SAFE-API-912 native Hub normal/held/removal subset fixed-unverified; PS-3.26 in progress. Safe owner projection, removed-content stripping/reply scrubbing, held404 loading and release read, preview disposal/late access cancellation.91browser assertions;11newNode+60existing contract checks;9-filelint pass.349/349bindings;no boundedit. MAIN UI TOUCHED:none;socialdelta0. Post-author/CP consumers, failed recovery after serverR4, narrow server corrections and guarded ordinary build remain open.
+
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-cs6-hub.md
+
+
+## Phase 3 r3 - post confirmations and CP upload copy
+
+Base41743f16 (#1506); containing commit is client-work. PS-SAFE-API-912/PS-3.26 in_progress: post confirmation/automatic appeal notice and CP sender-copy subset fixed-unverified (source/fixture). 177 Node and113 browser assertions pass,18-filelint pass. Post-media consumers and terminal failed recovery remain. FeedSection is one pending legal binding (348/349; cumulative14). Ordinary build awaits server CS-INC-FREEZE. MAIN UI TOUCHED: approvedCS6 automatic-check completion/appeal and chosen-audience wording. Phone/social0. Full report:C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-cs6-post-cp.md; evidence:C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/cs6-post-cp/verification.json.
+
+
+## Phase 3 r3 - narrow CS corrections and Verse-local reporting
+
+Base55e6369c (#1510); server211f625c (#1511) incorporated once in c19d078c. PS-SAFE-API-906/908/912 source incorporation; restricted Verse-local report subset fixed-unverified. 517 browser assertions at412/1280;16Node;4-filelint0errors,1inheritedwarning reproduced onbase. Ordinary prebuild isolation17/operations18/freeze9813 pass. Valid restricted receipts and exact duplicate required; IDs and ordinary reports preserved; unsupported targets omit new reasons. MAIN UI TOUCHED:none. Phone/social0. Prior FeedSection binding alone pending(348/349,cumulative14);no boundedit,activationAllowed=false. Full ordinary build/artifact and remaining post-media/failed recovery consumers precede final candidate. No independent/physical/live/owner-acceptance claim.
+
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-cs-corrections-verse-report.md
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/verse-local-report/verification.json
+
+
+## Phase 3 r3: CS-6 Main post media and removal consumers
+
+PS-SAFE-API-912 Main post-view subset fixed-unverified (source/fixture); complete client remains in progress. Based on2e0c31c9/#1515; server211f625c already incorporated, not merged again. Current-packet media/body refresh, quiet machine hold fallback, human-held media unavailable, safe removal/L2 guidelines, Saved draft preservation.232 browser assertions at412/1280,42/42Node,13-filelint0errors/1inheritedwarning. No new bound edits;348/349match,14-filecumulative request;BOUND FILES FINAL:no. MAIN UI TOUCHED:approvedCS6 Main feed/renderers/Saved/open post views and removal Close. Phone/social0. Native Verse post consumers and native terminal-failed recovery remain before FINAL binding request, fold, guarded build and client-source. Full report: C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-cs6-post-view.md. Evidence: C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/cs6-post-view/verification.json. Skill:playwright.
+
+
+## 31 October 2026 — CS-6 native Verse post consumers
+
+Native phone/shared feeds and phone/desktop/tablet focus retain moderation projections, keep automatic media checks quiet, and remove refused content and open viewers while preserving drafts. PS-SAFE-API-912 subset fixed-unverified; PS-3.26 in_progress.204 browser assertions;27/27 Node;8-file lint0errors/2 inherited warnings;4 expected base normalizer failures. No Main UI/phone/social changes. See r3-cs6-native-post.md and evidence/cs6-native-post/verification.json. BOUND FILES FINAL:no (347/349, cumulative14). Terminal failed recovery and final fold/build/review remain.
+
+
+## 31 October 2026 - reviewed CS correction and Look Into DM failure recovery
+
+Exact server60d18b34 incorporated once (mergee7ebbb06); iMac pass#1523 carried. Look Into DM terminal failure subset of PS-SAFE-API-912 fixed-unverified on source/fixtures; PS-3.26 remains in_progress. New native operation, fresh authority, preserved source/composer, durable replacement receipt before typed owned-delete acknowledgment, status-first reload/lateack recovery. 88new browser +148existing media regression +12target checks;52/52Node;4-filelint0errors/0warnings. MAIN UI TOUCHED: approved CS6 LookIntoDM failure copy/controls and failed-media action/viewer suppression. Phone/social0. 348/349bindings; priorAestheticPhonePostFocus only, no new bound edit; BOUND FILES FINAL:no. Native Verse/Hub terminal recovery and final binding fold/build/reviews remain. Full report:C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-cs6-native-retry.md. Evidence:C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/cs6-native-retry/verification.json.
+
+
+## Phase 3 r3 native Verse DM recovery (31 October 2026)
+
+PS-SAFE-API-912 phone/desktop native DM subset: fixed-unverified (source/local fixtures); PS-3.26 in_progress. Shared native operation journal with Look Into, fresh authority reads, retained/reselected bytes, durable replacement receipt before exact native DELETE, status-first reload recovery. 114 recovery + 167 existing DM/room browser assertions; 52 Node passed; 5-file lint clean. No Main UI, phone or social change. Native rooms/Channel Hub/Look Into channel recovery remains. Bindings348/349, prior AestheticPhonePostFocus only; no new bound edit or intermediate refresh. Detailed report: C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-cs6-verse-dm-retry.md.
+
+
+## Phase 3 CS-6 Channel Hub recovery (31 Oct 2026)
+
+Channel Hub terminal-failure recovery implemented on source/fixtures; see r3-cs6-channel-retry.md and evidence/cs6-channel-retry/verification.json. 55 browser assertions,91 Hub regression assertions,71 Node tests,6-file lint0/0. Source/fixture only; PS-3.26 in_progress. Legacy native room operation contract and released text-hold canonical receipt questions in cs6-room-recovery-request.json; Look Into channel remains. No new bound edit;348/349 match, prior AestheticPhonePostFocus only; no intermediate binding refresh. MAIN UI TOUCHED:none. Phone/social actions0.
+
+
+## Phase3 CS-6 Look Into channel recovery (31 Oct2026)
+
+PS-SAFE-API-912 LookInto channel subset fixed-unverified(source/fixture);PS-3.26in_progress. ActualMessages uses sharedHub nativeUUID/target/journal recovery; no wrongsurface actions, currentcomposer preserved, lateack/unknownstatus/lostsend/lostDELETE/reload protected.102newbrowser +148regression +93Node;5-filelint0/0. C6 protectedmedia prop-order assertions repaired (two stale onbase8d93c44f). MAIN UI TOUCHED:approvedCS6 LookInto channel failure controls/copy and failedmedia/action suppression. Phone/social0.348/349bindings,priorAestheticPhonePostFocus only;no newboundedit,BOUND FILES FINAL:no. Independentconsumers complete;two serverrequests CS6-ROOM-RETRY/CS6-HUB-RELEASE-RECEIPT still required before FINALbindingfold/build/client-source. Fullreport:C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-cs6-lookinto-channel-retry.md. Evidence:C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/cs6-lookinto-channel-retry/verification.json.
+
+
+## Phase3 r3: CS-6 release-2 fallback and final bindings
+
+Base cfd1187b (#1532), execution android-mvw9kk2d-470o3. PS-SAFE-API-912 room/Hub fallback fixed-unverified(source/fixture); PS-3.26 remains in_progress. Native rooms offer Remove only after fresh owned failed source validation; released Hub replacement remains saved, failed original manual Remove only. Both contract requests deferred afterrelease2 by coordinator.119new browser assertions +324regressions,103Node,8-filelint passed. Phone/social0. MAIN UI TOUCHED:approvedCS6 LookInto shared fallback. BOUND FILES FINAL:yes;ONE FINAL14-file request,sole priorAestheticPhonePostFocus mismatch. Serverfold then guardedordinarybuild/fullclient-source delta3eef61b3. Skills:Playwright. Detailed report and evidence:
+
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-cs6-room-fallback.md
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/cs6-room-fallback/verification.json
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/legal-binding-request.json
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md
+
+
+## Phase3 r3: complete client-source after final binding fold
+
+Input7bff04a5 (#1536), merged1539c867; executionandroid-mvwa51mk-c7kmn. Complete candidate delta3eef61b3 includesR3Cthrough59b410e4,CSclients,719,grooming includingVerse-local andcoordinatorroom/Hubfallbacks.349/349bindings,14/14requestfulfilled,BOUND FILES FINALyes,activationfalse,exactlocksunchanged. Ordinarybuild passed17-fileisolation18operations9813freeze2980modules92privateplanetextassets/0findings.186assets indexed;28priorreports carrysource/fixtureproofs. No newfrontendcode,phone/install/social/live/owneracceptance. MAIN UI TOUCHED:none thisturn;cumulativeapprovedchanges named in report. Skills:none thisturn. Servercontract/iMacparity andphysical/livegates remain.
+
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-client-source.md
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/cs-client-source/verification.json
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md

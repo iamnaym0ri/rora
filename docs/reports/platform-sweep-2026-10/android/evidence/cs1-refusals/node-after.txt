@@ -1,0 +1,48 @@
+✔ fixture is the fetched cs1 .1 contract, never a deployed contract (4.056ms)
+✔ file_too_large_to_check: sender row and recovered row retain text and never offer resend (4.6993ms)
+✔ file_too_large_to_check: real Channel transport/controller refuses once, no Retry or Send (29.88ms)
+✔ file_too_large_to_check: resources and Command Panel show only safe refusal copy (0.6374ms)
+✔ unsupported_media_type: sender row and recovered row retain text and never offer resend (0.2753ms)
+✔ unsupported_media_type: real Channel transport/controller refuses once, no Retry or Send (0.7529ms)
+✔ unsupported_media_type: resources and Command Panel show only safe refusal copy (0.1342ms)
+✔ invalid_media_bytes: sender row and recovered row retain text and never offer resend (0.2629ms)
+✔ invalid_media_bytes: real Channel transport/controller refuses once, no Retry or Send (0.5109ms)
+✔ invalid_media_bytes: resources and Command Panel show only safe refusal copy (0.1972ms)
+✔ 503 scanning uncertainty remains distinct, bounded, retryable; success is unchanged (1.0584ms)
+✔ prepare saves durably before any request; the first send makes no status check (6.4733ms)
+✔ two submissions of one conversation are independent; a text is never "operation_pending" behind a media send (2.6623ms)
+✔ the C5 one-slot row of a conversation is listed for recovery (1.5067ms)
+✔ a typed refusal after the receipt check is final on a later attempt; without it a later 400 stays unknown (2.6445ms)
+✔ a prepared submission refused on its first POST is released (C6 integration); a refused check after a lost answer never is (4.6617ms)
+✔ a missing cancel route or operation retains the original uncertain submission (1.9548ms)
+✔ a status check that finds the operation cancelled releases it and hands back its words (0.7869ms)
+✔ Remove from this phone: cancelled, committed (never "recalled") and no answer (1.8873ms)
+✔ typed server answers map to honest decisions (0.969ms)
+✔ per-conversation queues: a failing media send waits off the queue; texts here and elsewhere go on (18.8957ms)
+✔ a waiting send can be woken early (a load showed it committed) (15.4765ms)
+✔ sender labels come from the server fields; a short check reads as ordinary sending (0.9156ms)
+✔ the build declares the media-admission capability without breaking recipe declarations (0.7237ms)
+✔ Verse design images: pending states and an honest upload notice (3.004ms)
+✔ invalid_media_bytes: definite refusal, no same-file retry now or after recovery (3.5132ms)
+✔ unsupported_media_type: definite refusal, no same-file retry now or after recovery (0.4399ms)
+✔ file_too_large: definite refusal, no same-file retry now or after recovery (0.3333ms)
+✔ unknown/transient failures and whole-body size retain their separate policies (0.4732ms)
+✔ C-8.1b whole-body rejection does not blame a single attachment (3.1884ms)
+✔ C-8.1b error copy matches only the published status/code/reason tuple (1.3041ms)
+✔ a first body refusal releases only its own failed operation and preserves the snapshot (2.5019ms)
+✔ later body refusal keeps unknown journal and truthful label even when a resumed queue starts at zero (1.7633ms)
+✔ capacity and body-timeout answers keep status-first recovery and bounded Retry-After (1.6959ms)
+✔ Hub staging classifies new transient answers as ambiguous without sending a message or retrying itself (1.8189ms)
+✔ a first POST answered 413 or 415 is released: the server stored nothing, and no later run posts it (9.2831ms)
+✔ the conversation slot is free after a released refusal: the next message goes at once (2.4301ms)
+✔ 409 and 410 on a first POST are kept: those answers come with a receipt under the operation (3.5335ms)
+✔ a 413 after an unanswered try is kept: the earlier try may have been stored (2.7219ms)
+✔ discard drops a kept operation without a request, never while one of it is in flight (7.3363ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 267.505
