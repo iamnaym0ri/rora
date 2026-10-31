@@ -518,3 +518,8 @@ Exact server60d18b34 incorporated once (mergee7ebbb06); iMac pass#1523 carried. 
 ## Phase 3 r3 native Verse DM recovery (31 October 2026)
 
 PS-SAFE-API-912 phone/desktop native DM subset: fixed-unverified (source/local fixtures); PS-3.26 in_progress. Shared native operation journal with Look Into, fresh authority reads, retained/reselected bytes, durable replacement receipt before exact native DELETE, status-first reload recovery. 114 recovery + 167 existing DM/room browser assertions; 52 Node passed; 5-file lint clean. No Main UI, phone or social change. Native rooms/Channel Hub/Look Into channel recovery remains. Bindings348/349, prior AestheticPhonePostFocus only; no new bound edit or intermediate refresh. Detailed report: C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-cs6-verse-dm-retry.md.
+
+
+## Phase 3 CS-6 Channel Hub recovery (31 Oct 2026)
+
+Channel Hub terminal-failure recovery implemented on source/fixtures; see r3-cs6-channel-retry.md and evidence/cs6-channel-retry/verification.json. 55 browser assertions,91 Hub regression assertions,71 Node tests,6-file lint0/0. Source/fixture only; PS-3.26 in_progress. Legacy native room operation contract and released text-hold canonical receipt questions in cs6-room-recovery-request.json; Look Into channel remains. No new bound edit;348/349 match, prior AestheticPhonePostFocus only; no intermediate binding refresh. MAIN UI TOUCHED:none. Phone/social actions0.

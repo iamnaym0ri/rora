@@ -159,7 +159,7 @@ export default function SwitchboardMessageList({
     closeEdit();
   };
   const editingMessage = list.find(message => String(message.id) === String(editingId));
-  useDismissLayer(Boolean(editingId && editingMessage?.author && !editingMessage.mediaView?.removed), () => discardEdit ? keepEditing() : cancelEdit());
+  useDismissLayer(Boolean(editingId && editingMessage?.author && !editingMessage.mediaView?.removed && !editingMessage.mediaView?.failed), () => discardEdit ? keepEditing() : cancelEdit());
 
   const saveEdit = async (message) => {
     const value = editDraft.trim();
@@ -200,6 +200,7 @@ export default function SwitchboardMessageList({
           && prev
           && !messageIsTombstone(prev)
           && !prev.mediaView?.removed
+          && !prev.mediaView?.failed
           && prev.author?.subaccountId === m.author?.subaccountId;
 
         if (tomb) {
@@ -210,6 +211,14 @@ export default function SwitchboardMessageList({
               <time className="sbw-msg-time" dateTime={m.createdAt}>{formatActivityTime(m.createdAt, nowMs)}</time>
             </li>
           );
+        }
+
+        // Terminal scan failure has no bytes to open/save and no reply/edit
+        // actions. Unmounting MessageAttachment releases its local preview.
+        if (m.isOwn && m.mediaView?.failed) {
+          return <li key={m.id} className="sbw-msg" data-message-id={String(m.id)}>
+            {messageActions?.failureControls ? messageActions.failureControls(m) : <p role="status">Couldn't be sent</p>}
+          </li>;
         }
 
         const isEditing = String(editingId || "") === String(m.id);

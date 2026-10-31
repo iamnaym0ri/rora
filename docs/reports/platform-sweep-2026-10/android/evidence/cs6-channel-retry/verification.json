@@ -1,0 +1,67 @@
+{
+  "base": "edb685a79a394127baa30cecf5f8d4e44b0a6261",
+  "serverCarried": "60d18b34569083fc627427fb400fc525fd3326e5",
+  "inputHashes": {
+    "docs/reports/platform-sweep-2026-10/android/r3-cs6-verse-dm-retry.md": "4e442cbb861ae2eaa39b75639486e697bf8a76379dc273d02938b96db4ddd7aa",
+    "docs/reports/platform-sweep-2026-10/android/evidence/cs6-verse-dm-retry/verification.json": "d5a30797c501fd5185489d2d500fce7953ba3bbf2537c4f1902a4c7f642f643d",
+    "docs/reports/platform-sweep-2026-10/android/context.md": "acdd5ba1027606b46477905d847648dc7a39d2a29846ec59c25e95158e54a86a",
+    "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json": "2a5c65cdc56f4d16a03db4a8dc080717211f2e0e8059eb17750329dfcf6311bc"
+  },
+  "browserAssertions": 55,
+  "regressionAssertions": 91,
+  "node": {
+    "passed": 71,
+    "failed": 0,
+    "newRecoveryTests": 34
+  },
+  "lint": {
+    "files": 6,
+    "errors": 0,
+    "warnings": 0
+  },
+  "ordinaryBuild": false,
+  "serveGate": {
+    "execution": "android-mvw8erwl-caaft",
+    "action": "android-build",
+    "go": true,
+    "purpose": "loopback Vite fixtures only"
+  },
+  "ownedProcessesStopped": true,
+  "phoneActions": 0,
+  "socialActions": 0,
+  "bindings": {
+    "matching": 348,
+    "total": 349,
+    "mismatches": [
+      {
+        "file": "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+        "bound": "76faafc442f582d8e36c84f9fa2a6774799ec8ea14e07cae2f9c300b0a2582a1",
+        "required": "082cdc32eaad344f2ae85acde268f00338f973291b89eb50f0b7e247cdd76058"
+      }
+    ],
+    "newBoundEdits": []
+  },
+  "activationAllowed": false,
+  "locks": {
+    "rora-frontend/package-lock.json": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "backend-logic/package-lock.json": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5"
+  },
+  "guards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "productHashes": {
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/channelAdmissionRetry.js": "c1090ca69bb1f6bbb382dc1bd8cccaa49a6542a586e8d000bb8f7243345cc9d2",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/useChannelFailureRecovery.jsx": "c00819c4e9252241e4e256e8773c60dc574d4ba42310e76e44bf2e3c4ce04483",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/SwitchboardRuntime.jsx": "528ddd5b2d20164e8c2cc780200d20d0ccd249f34dda11c9cf8ce2fb5dd6b70a",
+    "rora-frontend/src/blocks/features/channel-hub/switchboard/SwitchboardStage.jsx": "f8f56054cd5827983007e057704a35e28920ab19d23a8f3ddd4a51b5a7bc9a18",
+    "rora-frontend/src/blocks/features/channel-hub/switchboard/SwitchboardMessageList.jsx": "bca262d40aab946f6c02f7ca4390dcc9cea126168f3b49ad433a9fb6658740e5"
+  },
+  "limitations": [
+    "Native room reliable retry needs a server contract; legacy /verses/chat/send has no operation receipt/status.",
+    "Look Into channel integration is the next client chunk.",
+    "Known text-hold release has no canonical replacement receipt in its read; retained without resend or original deletion.",
+    "OS picker, physical phone and live behavior unverified. File reselection uses original descriptors then exact saved-operation hashes."
+  ]
+}

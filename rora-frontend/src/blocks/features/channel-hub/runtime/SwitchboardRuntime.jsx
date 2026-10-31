@@ -30,6 +30,7 @@ import {
 } from "./semanticNavigation.js";
 import { useWallSummary } from "./useWallSummary.js";
 import { useReliableComposer } from "./send/useReliableComposer.js";
+import useChannelFailureRecovery from './send/useChannelFailureRecovery.jsx';
 import { useAttachmentAccess } from "./send/useAttachmentAccess.js";
 import { apiOrigin } from "../../../../platform/nativeMedia.js";
 
@@ -140,6 +141,11 @@ export default function SwitchboardRuntime({ payload }) {
   // Authorized committed-attachment access (R4B §9.4): deliberate open only,
   // short-lived capability handed straight to the browser, no URL retained.
   const attachmentAccess = useAttachmentAccess({ verseId });
+  const failureRecovery = useChannelFailureRecovery({
+    enabled: Boolean(composerChannel && actorUserId && runtime.subaccountId), account: actorUserId, verseId,
+    roomId: composerChannel?.roomId, channelId: composerChannel?.channelId, self: positiveId(runtime.subaccountId),
+    refresh: messageActions?.showLatest,
+  });
 
   // ── R5B: mount exactly ONE Context Systems controller for this account/Verse/
   // channel/presentation scope. It is lazy — construction issues zero requests;
@@ -525,6 +531,8 @@ export default function SwitchboardRuntime({ payload }) {
   const canReply = semanticState.view === "channel" && composer?.writable === true;
   const stageMessageActions = useMemo(() => (messageActions ? {
     ...messageActions,
+    failureControls: failureRecovery.controls,
+    recoveryRows: failureRecovery.recoveryRows,
     reply: canReply ? (messageId) => composerActions.setReply(messageId) : null,
     attachmentContentUrl: (messageId, attachmentId) => {
       const origin = apiOrigin();
@@ -532,7 +540,7 @@ export default function SwitchboardRuntime({ payload }) {
         ? `${origin}/verses/${Number(verseId)}/channel-hub/messages/${encodeURIComponent(messageId)}/attachments/${encodeURIComponent(attachmentId)}/content`
         : null;
     },
-  } : null), [messageActions, canReply, composerActions, verseId]);
+  } : null), [messageActions, canReply, composerActions, verseId, failureRecovery.controls, failureRecovery.recoveryRows]);
 
   // Owner-only first-run setup cue, derived from already-owned recipe state +
   // manifest (no fourth context endpoint). It is transient — it disappears once
