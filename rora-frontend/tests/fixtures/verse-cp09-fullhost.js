@@ -185,7 +185,7 @@ axios.defaults.adapter=async c=>{
       if(p===base+'/recipeState'&&method==='get'){
         const state=structuredClone(v.responses[p].data),out=state.recipe_state||state;
         out.access_requests=tier==='owner'?v.fixtureAccess:[];
-        if(tier==='owner')Object.assign(out,{channel_grants_available:true,channel_grants_complete:true,channel_grants:v.fixtureGrants.filter(g=>g.status==='active').map(({status,...g})=>g)});
+        if(tier==='owner')Object.assign(out,{channel_grants_available:true,channel_grants_complete:true,channel_grants:v.fixtureGrants.filter(g=>g.status==='active').map(grant=>{const g={...grant};delete g.status;return g;})});
         return ok(state);
       }
       const accessMatch=p.match(/\/accessRequests\/(\d+)$/),grantMatch=p.match(/\/channels\/(\d+)\/grants\/(\d+)$/);

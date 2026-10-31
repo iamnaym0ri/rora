@@ -21,9 +21,6 @@ const SECTION_STATE = {
   STALE_REFRESH: "stale_refresh",
 };
 
-const CONTENT_BEARING = new Set([SECTION_STATE.SUCCESS, SECTION_STATE.STALE_REFRESH]);
-const mayRenderContent = (state) => CONTENT_BEARING.has(state);
-
 function deriveSectionState({ loading, error, items, hasPrevious }) {
   if (error) return SECTION_STATE.ERROR;
   if (loading) return hasPrevious ? SECTION_STATE.STALE_REFRESH : SECTION_STATE.LOADING;
@@ -413,7 +410,7 @@ function ExploreTrending({ loading, items, onOpen, state, reason, onRetry }) {
   );
 }
 
-function ExploreStyles({ loading, items, onPick, title = "Styles", state, onRetry }) {
+function ExploreStyles({ loading, items, onPick, title = "Styles" }) {
   return (
     <div className="af-exploreSection af-ex">
       <div className="af-exploreSectionHead">

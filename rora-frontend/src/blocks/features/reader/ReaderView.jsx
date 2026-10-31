@@ -120,7 +120,6 @@ export default function ReaderView({
   paperMode = false,
   onTogglePaper,
   onEdit,
-  onFeature,
   onArchive,
   onRestore,
   onDelete,

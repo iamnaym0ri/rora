@@ -81,7 +81,7 @@ axios.defaults.adapter = async config => {
 };
 
 function Fixture() {
-  const [revision, setRevision] = useState(0), [payload, setPayload] = useState({ initialSection: q.get('page') || 'overview' }), [runtimeTask, setRuntimeTask] = useState(null);
+  const [, setRevision] = useState(0), [payload, setPayload] = useState({ initialSection: q.get('page') || 'overview' }), [runtimeTask, setRuntimeTask] = useState(null);
   const frame = useRef(null), back = useRef(null);
   useKeyboardInset({ targetRef: frame }); useVerseFieldReveal(frame, true);
   const emitIntent = async intent => {
