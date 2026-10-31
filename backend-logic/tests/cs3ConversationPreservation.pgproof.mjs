@@ -289,20 +289,87 @@ AS $function$ SELECT ARRAY['csam','csam_match','csam_uncertain','csam_suspected_
     await db.query(`INSERT INTO main_messages (id, thread_id, sender_id, body, created_at) VALUES (${groupMsg}, 3, 41, 'group text', now());
       INSERT INTO media_storage_references VALUES ('rora-media', 'main/messages/3/41/c.jpg', 'main_messages', '${groupMsg}', 41, NULL, true);`);
     const r = await report(40, "main_dm_message", groupMsg);
-    assert.equal(await preservationFor(r), undefined);
+    // Review R2: the conversation is kept at once (no media holds yet); only the holds wait for the retry.
+    const snap = await preservationFor(r);
+    assert.ok(snap, "the messages snapshot survives the failure");
+    assert.equal(snap.media_state, "pending"); assert.equal(snap.case_reference, null);
     const f = await one("SELECT * FROM child_safety_conversation_preservation_failures WHERE content_report_id = $1", [r]);
     assert.equal(f.error_state, "42883"); assert.equal(f.resolved_at, null);
+    assert.equal(f.stage, "media"); assert.equal(f.preservation_id, snap.preservation_id);
     assert.equal((await one("SELECT count(*)::int n FROM content_reports WHERE id = $1", [r])).n, 1, "the report stands");
     await db.query("ALTER FUNCTION public.touch_media_fence_v1_hidden(text, text) RENAME TO touch_media_fence_v1");
     const outcome = await asRole("service_role", (c) => retryConversationPreservations({ db: createPgRestSubset(c), log: quiet }));
     assert.deepEqual(outcome, { applied: true });
-    assert.ok(await preservationFor(r));
+    const done = await preservationFor(r);
+    assert.equal(done.preservation_id, snap.preservation_id, "the same preservation, completed");
+    assert.equal(done.media_state, "complete"); assert.ok(done.case_reference, "the message's case is opened");
     assert.ok((await one("SELECT resolved_at FROM child_safety_conversation_preservation_failures WHERE content_report_id = $1", [r])).resolved_at);
+  });
+
+  await check("review R2: failure → edit / delete / purge of the source → retry: the snapshot kept at the report stands; the retry completes it", async () => {
+    await db.query("ALTER FUNCTION public.touch_media_fence_v1(text, text) RENAME TO touch_media_fence_v1_hidden");
+    await db.query("INSERT INTO main_message_participants (thread_id, user_id) VALUES (3, 42)");
+    const msg = 5100;
+    await db.query(`INSERT INTO main_messages (id, thread_id, sender_id, body, created_at) VALUES (${msg}, 3, 41, 'original text', now() - interval '1 minute');
+      INSERT INTO media_storage_references VALUES ('rora-media', 'main/messages/3/41/d.jpg', 'main_messages', '${msg}', 41, NULL, true);`);
+    const r = await report(42, "main_dm_message", msg);
+    const snap = await preservationFor(r);
+    assert.ok(snap); assert.equal(snap.media_state, "pending");
+    const before = await all("SELECT message_id, body FROM child_safety_preserved_messages WHERE preservation_id = $1 ORDER BY message_id", [snap.preservation_id]);
+    assert.ok(before.some((m) => m.message_id === String(msg) && m.body === "original text"));
+    // The sender edits, then the message and the whole thread go (a purge removes them).
+    await db.query(`UPDATE main_messages SET body = 'edited text' WHERE id = ${msg}`);
+    await db.query(`DELETE FROM main_messages WHERE thread_id = 3; DELETE FROM media_storage_references WHERE source_id = '${msg}'`);
+    await db.query("ALTER FUNCTION public.touch_media_fence_v1_hidden(text, text) RENAME TO touch_media_fence_v1");
+    const outcome = await asRole("service_role", (c) => retryConversationPreservations({ db: createPgRestSubset(c), log: quiet }));
+    assert.deepEqual(outcome, { applied: true });
+    const after = await all("SELECT message_id, body FROM child_safety_preserved_messages WHERE preservation_id = $1 ORDER BY message_id", [snap.preservation_id]);
+    assert.deepEqual(after, before, "the preserved copy is the report-time text, unchanged by the edit and the deletion");
+    assert.equal((await preservationFor(r)).media_state, "complete");
+    assert.ok((await one("SELECT resolved_at FROM child_safety_conversation_preservation_failures WHERE content_report_id = $1", [r])).resolved_at);
+  });
+
+  await check("review R2: nothing could be kept (the snapshot failed too) and the source is gone → the retry never resolves it: unrecoverable, open, stuck (alerted); report and match triggers alike", async () => {
+    // Make every preservation insert fail for a moment (the full attempt and the snapshot both fail).
+    await db.query(`CREATE FUNCTION public.__fail_preservation() RETURNS trigger LANGUAGE plpgsql AS $f$ BEGIN RAISE EXCEPTION 'fixture_outage'; END $f$;
+      CREATE TRIGGER __fail BEFORE INSERT ON public.child_safety_preserved_conversations FOR EACH ROW EXECUTE FUNCTION public.__fail_preservation();`);
+    await db.query("INSERT INTO main_message_participants (thread_id, user_id) VALUES (1, 43)");
+    const lost = 6100, kept = 6101;
+    await db.query(`INSERT INTO main_messages (id, thread_id, sender_id, body, created_at) VALUES (${lost}, 1, 28, 'gone later', now()), (${kept}, 1, 28, 'still here', now());`);
+    const rLost = await report(43, "main_dm_message", lost);
+    const rKept = await report(43, "main_dm_message", kept);
+    await db.query(`INSERT INTO main_message_threads (id, kind, updated_at) VALUES (99, 'dm', now());
+      INSERT INTO main_message_participants (thread_id, user_id) VALUES (99, 28), (99, 30);
+      INSERT INTO main_messages (id, thread_id, sender_id, body, created_at) VALUES (6200, 99, 28, 'match thread', now());`);
+    const ev = randomUUID();
+    await db.query("INSERT INTO child_safety_known_content_evidence (evidence_id, uploader_user_id, detected_at, conversation_id) VALUES ($1, 28, now(), '99')", [ev]);
+    const stages = await all("SELECT coalesce(content_report_id, evidence_id)::text k, stage, preservation_id FROM child_safety_conversation_preservation_failures WHERE coalesce(content_report_id, evidence_id) = ANY($1::uuid[])", [[rLost, rKept, ev]]);
+    assert.equal(stages.length, 3);
+    assert.ok(stages.every((x) => x.stage === "snapshot" && x.preservation_id === null));
+    await db.query("DROP TRIGGER __fail ON public.child_safety_preserved_conversations; DROP FUNCTION public.__fail_preservation()");
+    // The reported message and the match's conversation are gone before the retry.
+    await db.query(`DELETE FROM main_messages WHERE id = ${lost}`);
+    await db.query("DELETE FROM main_messages WHERE thread_id = 99; DELETE FROM main_message_participants WHERE thread_id = 99; DELETE FROM main_message_threads WHERE id = 99");
+    const err = await asRole("service_role", (c) => retryConversationPreservations({ db: createPgRestSubset(c), log: quiet }).then(() => null, (e) => e));
+    assert.equal(err?.code, "child_safety_preservation_stuck", "the job fails, so the operator is alerted");
+    const row = async (k) => one("SELECT resolved_at, unrecoverable_at, unrecoverable_reason FROM child_safety_conversation_preservation_failures WHERE coalesce(content_report_id, evidence_id) = $1", [k]);
+    for (const k of [rLost, ev]) {
+      const x = await row(k);
+      assert.equal(x.resolved_at, null, "never resolved without evidence");
+      assert.ok(x.unrecoverable_at); assert.equal(x.unrecoverable_reason, "source_unavailable");
+    }
+    assert.ok((await row(rKept)).resolved_at, "an intact source is preserved and resolved");
+    assert.ok(await preservationFor(rKept));
+    const counts = await asRole("service_role", async (c) => (await c.query("SELECT * FROM retry_child_safety_conversation_preservations_v1(5)")).rows[0]);
+    assert.equal(counts.retried, 0, "an unrecoverable failure is not retried again");
+    assert.ok(counts.open_failures >= 2 && counts.stuck >= 2, "it stays open and stuck");
+    // A person closes them (proof data only), so the later checks start clean.
+    await db.query("UPDATE child_safety_conversation_preservation_failures SET resolved_at = now() WHERE resolved_at IS NULL");
   });
 
   await check("the retry reports a preservation that keeps failing (3 attempts) so the job alerts; before 18 it is a no-op", async () => {
     await db.query(`INSERT INTO child_safety_conversation_preservation_failures (trigger_kind, content_report_id, attempts) VALUES ('child_safety_report', gen_random_uuid(), 3)`);
-    await db.query("DROP FUNCTION public.preserve_child_safety_conversation_v1(text, uuid, uuid)");
+    await db.query("DROP FUNCTION public.preserve_child_safety_conversation_v1(text, uuid, uuid, boolean)");
     const err = await asRole("service_role", (c) => retryConversationPreservations({ db: createPgRestSubset(c), log: quiet }).then(() => null, (e) => e));
     assert.equal(err?.code, "child_safety_preservation_stuck");
     await db.query(m18);
@@ -350,7 +417,7 @@ AS $function$ SELECT ARRAY['csam','csam_match','csam_uncertain','csam_suspected_
     assert.match((await one("SELECT pg_get_constraintdef(oid) d FROM pg_constraint WHERE conname = 'content_reports_reason_code_check'")).d, /child_grooming/);
     assert.equal((await one("SELECT count(*)::int n FROM child_safety_preserved_messages_rolled_back")).n, before);
     assert.equal((await one("SELECT count(*)::int n FROM pg_trigger WHERE NOT tgisinternal AND tgrelid = 'public.content_reports'::regclass")).n, 0);
-    assert.equal((await one("SELECT to_regprocedure('public.preserve_child_safety_conversation_v1(text,uuid,uuid)') f")).f, null);
+    assert.equal((await one("SELECT to_regprocedure('public.preserve_child_safety_conversation_v1(text,uuid,uuid,boolean)') f")).f, null);
     await db.query(m18);
     assert.equal((await one("SELECT count(*)::int n FROM child_safety_preserved_conversations")).n, 0);
   });

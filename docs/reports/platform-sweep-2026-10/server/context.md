@@ -5,17 +5,18 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task (this handoff):** `server-fix-continue` (exec `server-mvw2sli0-0pqla`): **the ONE CS server-source** (`phase3-round3.md` §17), published as server-work and then as server-source (final step, per the KEEP MOVING directive).
-  - It is one delta from the Round 2 carry `1bc24f8a`, and the #1405 facets carry. The §17.1 table lists §1-§16 and migrations 15-20.
-  - LEGAL FACTS (a)-(g) are in §17.2: (b), (c), (d), (e), (f) and (g) carry PROPOSED periods for the owner.
-  - Bindings: android's cumulative request at **`fc15e432`** is folded: 13/13 verified, 7 refreshed. The combined view is 349/349; `activationAllowed=false`. Android's request says `boundFilesFinal: false`, so fold again at the client review or assembly.
-  - Whole vitest 3671/3671.
-- **Handoffs this turn:** server-work #1495 at `da85f78f` (progress), then **server-source at this context-only commit on top** (the reviewable CS source; the tree equals `da85f78f` except this file).
+- **Current task (this handoff):** `server-address-review` (exec `server-mvw3q45r-2p3he`): **the iMac's #1500 R1-R4 on the CS source `42359007`, corrected together** (`phase3-round3.md` §18), published as server-source (the correction delta).
+  - R1: PDF inventory follows references for Subtype and every decoder key; an unfollowable Subtype is refused.
+  - R2: migration 18 keeps a messages snapshot on failure (stage `media`) and resolves only with a durable result; a lost source becomes unrecoverable, stuck and alerted.
+  - R3: migration 16 adds the matched-part digest index, read by prior-match; the stage checks every part digest; the handler indexes before it clears durable copies.
+  - R4: migration 20 fails only a pure operational hold, and merges reason codes instead of replacing them.
+  - Tests: CS-1 36/36 (base: 5 fail); cs3 pgproof 19/19; verdict cache pgproof 9/9; L1 review 18/18; L1 evidence pgproof 28/28; G2 pgproof 10/10; whole vitest 3680/3680. The reviewer reproductions no longer reproduce (`evidence/r3-review-42359007/`).
+  - New hashes: 16 `94c834f0…`, 18 `fa36dc91…`, 20 `5de99954…` (§18.6). No binding changed.
+- **Previous handoffs:** #1495 server-work `da85f78f`; #1496 server-source `42359007` (the CS source; the iMac's #1500 changes-required: R1-R4).
 - **What happens next:**
-  - **The iMac reviews the CS server-source** (`server-review`). On changes-required it goes to `server-address-review` (r3 counters), fixing only those findings.
-  - **Android incorporates it once:** one buildable delta client-source with R3C-1/R3C-2, the CS client parts, `failed` rendering and the grooming reason, plus a cumulative binding request. Then `server-review-client` (delta from `3eef61b3`, my changes-required verdict from exec `server-mvvmngot-kxu2x`, `client-review-3eef61b3.md`: only R3C-1/R3C-2 plus the CS delta).
-  - **Release 2 assembly** when the coordinator approves (context §2).
-  - **No Round 2 or CS server work remains** except review fixes and the optional coordinator decision on `child_grooming` as hard policy. CS-4 waits for NCMEC; CS-6 items 1 and 5 come after release 2.
+  - the iMac reviews this correction delta (`42359007` → this source), and its accepted facets carry;
+  - android incorporates the CS source once (the corrections change no wire and no client contract);
+  - then the server's client review and release 2.
 - **Then (#1493):** `server-fix-continue` (exec `server-mvw2eiya-oog4t`): the `child_grooming` reason + the interim receipt (§16), `5cebeb43`.
 - **Then (#1489):** `server-fix-continue` (exec `server-mvw1rbx5-qujgn`): CS-6 G2 (§15), `640a1a0f`. Migration 20 'failed' + the worker flag; pgproof 9/9. Coordinator: CS-6 items 1 and 5 come after release 2.
 - **Then (#1485):** `server-fix-continue` (exec `server-mvw12ckr-s43ed`): CS-6 G1 (§14), `164968b3`. Migration 19 + Channel Hub v2; pgproof 10/10.
@@ -136,7 +137,7 @@ All of these are owner-granted direct-session steps. Never run them from a relay
    | 13 | `1c87f918…` (§48.6; was `d05c9101…`) | `e979ea95…` | after 12; re-read the guard, save (it refuses on drift) and hold definitions first (§48.6) |
    | 14 | `43405644…` | `56cd35d2…` | any order; §41.1 |
 
-   - **Round 3 additions:** 15 `dab83d6a…` (CS-1 parts), 16 `da7e6456…` (verdict cache), 17 `f1f6219b…` (report call details; rollback `5bbda34f…`), 18 `9262d231…` (CS-3 conversations + the `child_grooming` reason; rollback `798a11f1…`; after 01 and 04; re-read the restricted-set md5 `feff0b11…` first; §12.2, §16.4). 19 `e8fb44ff…` (CS-6 G1 owner media while held; rollback `097b72ae…`; re-read the `authorize_owned_media_v4` md5 `d341e136…` first, verify `1592aaed…` after; §14.3). 20 `bf025426…` (CS-6 G2 failed; rollback `2ed9a181…`; after 19; re-read the six live md5s first; §15.3). Entries: `phase3-round3.md` §5, §7.4, §10.4, §12.2, §14.3, §15.3. The embed worker deploy carries CS-1 parts.
+   - **Round 3 additions:** 15 `dab83d6a…` (CS-1 parts), 16 `94c834f0…` (verdict cache + the matched-part index, §18.3), 17 `f1f6219b…` (report call details; rollback `5bbda34f…`), 18 `fa36dc91…` (CS-3 conversations + `child_grooming` + the R2 durable snapshot; rollback `5a6030d7…`; after 01 and 04; re-read the restricted-set md5 `feff0b11…` first; §12.2, §16.4). 19 `e8fb44ff…` (CS-6 G1 owner media while held; rollback `097b72ae…`; re-read the `authorize_owned_media_v4` md5 `d341e136…` first, verify `1592aaed…` after; §14.3). 20 `5de99954…` (CS-6 G2 failed, pure holds only; rollback `f79daf20…`; after 19; re-read the six live md5s first; §15.3). Entries: `phase3-round3.md` §5, §7.4, §10.4, §12.2, §14.3, §15.3, §18.6 (the latest hashes). The embed worker deploy carries CS-1 parts.
    - The code tolerates 07 and 08 absent. Without 09, a store hold answers 503.
    - After 14: the owner sets the `rora_audit_ro` password and writes `~/.config/rora-sweep/audit-db.env`. Then run `RORA_SWEEP_REQUIRE_AUDIT_ROLE=1 node evidence/catalog/r048-audit-role-verify.mjs` (the D-066 read).
    - **Do NOT remove** `~/projects/rora/backend-logic/.env`: the legal timers on rora-Server need it (§42.4; owner decision pending).
@@ -255,6 +256,10 @@ All of these are owner-granted direct-session steps. Never run them from a relay
 
 ## 5. What not to redo
 
+- **r3 #1500 R1-R4 (31 Oct, §18):** done.
+  - The reviewer proofs run from `backend-logic/tests/` (copy, run, delete); two needed one-line adaptations (README in `evidence/r3-review-42359007/`).
+  - `childSafetyL1Evidence.pgproof` pins the handler's `steps` object exactly: a new step needs it there too.
+  - The G2 fixture carries `privilege_audit_log` (live columns from `d1-review-defs-results.json`).
 - **r3 `child_grooming` (31 Oct, §16):** done.
   - The cs3 pgproof's fixture now carries the LIVE reason constraint and restricted-set function.
   - `mainBatch5ReportReasons.pgproof` compares the B5 list with the vocabulary minus `child_grooming`.

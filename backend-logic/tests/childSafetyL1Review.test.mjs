@@ -61,7 +61,8 @@ function fakeDb(store) {
   const evidence = new Map();
   const alerts = new Map();
   const pending = new Map();
-  const state = { failRecord: 0, ambiguousRecord: 0, pendingDown: false, calls: [] };
+  const state = { failRecord: 0, ambiguousRecord: 0, pendingDown: false, failIndex: 0, calls: [] };
+  const indexed = new Map();
   let alertId = 0;
   const rpc = async (name, args) => {
     state.calls.push([name, structuredClone(args)]);
@@ -119,10 +120,19 @@ function fakeDb(store) {
         pending.delete(id); return { data: true, error: null };
       }
     }
+    // Review R3 (migration 16): the matched-part digests of a RECORDED match.
+    if (name === "index_known_content_matched_digests_v1") {
+      if (state.failIndex > 0) { state.failIndex--; return { data: null, error: { code: "57P01", message: "terminating connection" } }; }
+      if (!evidence.has(args.p_evidence_id)) return { data: null, error: { code: "P0002", message: "known_content_evidence_not_recorded" } };
+      const set = indexed.get(args.p_evidence_id) || new Set();
+      for (const d of args.p_sha256s) set.add(d);
+      indexed.set(args.p_evidence_id, set);
+      return { data: set.size, error: null };
+    }
     if (name === "revoke_user_sessions") return { data: 1, error: null };
     return { data: null, error: { message: `unexpected rpc ${name}` } };
   };
-  return { evidence, alerts, pending, state, db: { rpc, storage: store.storage } };
+  return { evidence, alerts, pending, indexed, state, db: { rpc, storage: store.storage } };
 }
 
 const mails = () => { const sent = []; return { sent, send: async (m) => { sent.push(m); return { sent: true }; } }; };
@@ -386,5 +396,60 @@ describe("PS-SAFE-API-712: alerts are mandatory, durable and alarmed", () => {
     for (let i = 0; i < 10; i++) health.recordNotReady("evidence_store_unavailable");
     await new Promise((r) => setImmediate(r));
     expect(sent).toHaveLength(1);
+  });
+});
+
+describe("review R3 (iMac #1500): a match found on a PART indexes the part's own digest before its durable copy goes", () => {
+  const PART = "b".repeat(64);
+  const recordName = (id) => `known-content/pending/${id}.record.json`;
+  const handlerFor = (fake, spool) => createMatchHandler({ env: ENV, db: fake.db, reporter: createManualCyberTiplineReporter(), send: mails().send, log: silent, endStreams: () => {}, spoolDir: spool });
+
+  test("the operation carries the validated, server-computed part digests; they are indexed right after the record; then the bucket record goes", async () => {
+    const store = fakeStorage();
+    const fake = fakeDb(store);
+    const r = await handlerFor(fake, await tmpSpool())({ bytes: original, mime: "application/pdf", mediaClass: "pdf", uploaderUserId: 7, matches: [MATCH],
+      context: { folder: "verse/1/resources", part: { kind: "pdf_image", index: 0 } }, matchedSha256s: [PART, PART, "not-a-digest"] });
+    expect(fake.evidence.get(r.evidenceId).payload.p_evidence.matchedSha256s).toEqual([PART]);
+    const names = fake.state.calls.map(([n]) => n);
+    expect(names.indexOf("index_known_content_matched_digests_v1")).toBeGreaterThan(names.indexOf("record_known_content_match_v1"));
+    expect([...fake.indexed.get(r.evidenceId)]).toEqual([PART]);
+    expect(store.objects.has(recordName(r.evidenceId))).toBe(false);
+  });
+
+  test("the index write fails: the bucket record is KEPT, and recovery indexes it before removing it (never recorded twice)", async () => {
+    const store = fakeStorage();
+    const fake = fakeDb(store);
+    fake.state.failIndex = 1;
+    const spool = await tmpSpool();
+    const r = await handlerFor(fake, spool)({ bytes: original, mime: "application/pdf", mediaClass: "pdf", uploaderUserId: 7, matches: [MATCH], matchedSha256s: [PART] });
+    expect(r.steps).toMatchObject({ recorded: true, indexed: false });
+    expect(store.objects.has(recordName(r.evidenceId))).toBe(true);
+    await recoverKnownContentMatches({ db: fake.db, env: ENV, send: mails().send, log: silent, spoolDir: spool });
+    expect([...fake.indexed.get(r.evidenceId)]).toEqual([PART]);
+    expect(store.objects.has(recordName(r.evidenceId))).toBe(false);
+    expect(fake.state.calls.filter(([n]) => n === "record_known_content_match_v1")).toHaveLength(1);
+  });
+
+  test("database-held (Storage down): the pending copy is cleared only after the index holds the part digest", async () => {
+    const store = fakeStorage(); store.faults.uploadDown = true; store.faults.downloadDown = true;
+    const fake = fakeDb(store);
+    fake.state.failIndex = 1;
+    const spool = await tmpSpool();
+    const r = await handlerFor(fake, spool)({ bytes: original, mime: "application/pdf", mediaClass: "pdf", uploaderUserId: 7, matches: [MATCH], matchedSha256s: [PART] });
+    expect(r.steps).toMatchObject({ durable: "database", recorded: true, indexed: false });
+    expect(fake.pending.get(r.evidenceId).operation.p_evidence.matchedSha256s).toEqual([PART]);
+    store.faults.uploadDown = false; store.faults.downloadDown = false;
+    await recoverKnownContentMatches({ db: fake.db, env: ENV, send: mails().send, log: silent, spoolDir: spool });
+    expect([...fake.indexed.get(r.evidenceId)]).toEqual([PART]);
+    expect(fake.pending.has(r.evidenceId)).toBe(false);
+  });
+
+  test("a match on the whole file (no part) indexes nothing and settles as before", async () => {
+    const store = fakeStorage();
+    const fake = fakeDb(store);
+    const r = await handlerFor(fake, await tmpSpool())({ bytes: original, mime: "image/png", mediaClass: "image", uploaderUserId: 7, matches: [MATCH] });
+    expect(fake.evidence.get(r.evidenceId).payload.p_evidence.matchedSha256s).toEqual([]);
+    expect(fake.state.calls.some(([n]) => n === "index_known_content_matched_digests_v1")).toBe(false);
+    expect(store.objects.has(recordName(r.evidenceId))).toBe(false);
   });
 });

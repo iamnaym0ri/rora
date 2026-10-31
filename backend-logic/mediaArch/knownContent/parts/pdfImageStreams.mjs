@@ -170,19 +170,63 @@ function streamBytes(bytes, entry, byRef) {
   return bytes.subarray(start, stop);
 }
 
+const UNRESOLVED = Object.freeze({ unresolved: true });
+const MAX_REF_CHAIN = 8;
+
+/** Follow "N G R" to its value (a chain of references included); UNRESOLVED when it can't be followed. */
+function resolveRef(value, byRef) {
+  let v = value;
+  const seen = new Set();
+  for (let i = 0; v?.ref; i += 1) {
+    if (i >= MAX_REF_CHAIN || seen.has(v.ref)) return UNRESOLVED;
+    seen.add(v.ref);
+    const target = byRef.get(v.ref);
+    if (!target) return UNRESOLVED;
+    v = target.value;
+  }
+  return v;
+}
+
+/**
+ * PS-SWEEP review R1 (iMac #1500): an image dictionary may hold ANY value indirectly ("/Subtype 6 0 R",
+ * "/Width 7 0 R", "/Filter [8 0 R]", "/DecodeParms 9 0 R"). Every key the decoder reads is resolved
+ * here, arrays and DecodeParms dictionaries one level deep. ColorSpace keeps its references:
+ * colorChannels resolves those itself, and an ICCBased colour space needs its stream reference.
+ */
+function resolvedImageDict(dict, byRef) {
+  const out = new Map();
+  for (const [key, value] of dict) {
+    if (key === "ColorSpace" || key === "CS" || key === "Length") { out.set(key, value); continue; }
+    let v = resolveRef(value, byRef);
+    if (v?.array) v = { array: v.array.map((item) => { const r = resolveRef(item, byRef); return r?.dict ? { dict: new Map([...r.dict].map(([k, x]) => [k, resolveRef(x, byRef)])) } : r; }) };
+    else if (v?.dict) v = { dict: new Map([...v.dict].map(([k, x]) => [k, resolveRef(x, byRef)])) };
+    out.set(key, v);
+  }
+  return out;
+}
+
 /**
  * Every image stream in the file: [{ ref, dict, raw }] (every revision; a
- * stream whose bytes can't be located is reported with raw null).
+ * stream whose bytes can't be located is reported with raw null). A stream
+ * whose /Subtype is a reference that can't be followed is reported too, with
+ * raw null and `unresolved: true`: the worker can't establish what it is, so the
+ * whole PDF is refused rather than an image going unscanned (review R1).
  */
 export function imageStreams(bytes) {
   const defs = objectDefinitions(bytes);
   const byRef = new Map();
   for (const d of defs) byRef.set(d.ref, d); // the latest definition of each reference
+  const resolve = (ref) => byRef.get(ref)?.value ?? null;
   const images = [];
   for (const d of defs) {
     if (d.streamStart == null) continue;
-    if (nameOf(d.value.dict.get("Subtype")) !== "Image") continue;
-    images.push({ ref: d.ref, dict: d.value.dict, raw: streamBytes(bytes, d, byRef), resolve: (ref) => byRef.get(ref)?.value ?? null });
+    const subtype = resolveRef(d.value.dict.get("Subtype"), byRef);
+    if (subtype === UNRESOLVED) {
+      images.push({ ref: d.ref, dict: d.value.dict, raw: null, unresolved: true, resolve });
+      continue;
+    }
+    if (nameOf(subtype) !== "Image") continue;
+    images.push({ ref: d.ref, dict: resolvedImageDict(d.value.dict, byRef), raw: streamBytes(bytes, d, byRef), resolve });
   }
   return images;
 }
@@ -395,4 +439,4 @@ export function embeddedFileCount(bytes) {
   return count;
 }
 
-export const __test = Object.freeze({ Lexer, objectDefinitions, unpredict, ascii85 });
+export const __test = Object.freeze({ Lexer, objectDefinitions, unpredict, ascii85, resolveRef, resolvedImageDict });

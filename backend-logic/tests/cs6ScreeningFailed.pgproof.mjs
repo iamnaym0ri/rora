@@ -17,6 +17,8 @@
 //      worker's runtime identity ends a message as failed through the job writer
 //   S8 rollback restores every live md5 exactly; with a failed row the constraint keeps 'failed' (no row is
 //      rewritten); without one it returns to the six states; re-apply works
+//   S9 review R4: a text-policy quarantine or removal on the subject is never ended as failed (both writers);
+//      it stays with a person, whose hold and refuse decisions still apply
 //
 //   node tests/cs6ScreeningFailed.pgproof.mjs [--image=postgres:17] [--out=/abs/receipt.json]
 import assert from "node:assert/strict";
@@ -297,6 +299,36 @@ try {
     assertFailed(await view(s), "worker identity");
   });
 
+  await check("S9 review R4: a separate text-policy quarantine or removal is never ended as failed; both writers leave it with a person, whose decisions still apply", async () => {
+    const shapes = { quarantine: ["quarantined", "pending_review", ["adult_policy_violation"]], removal: ["removed", "actioned", ["targeted_harassment"]] };
+    for (const [name, [visibility, decision, codes]] of Object.entries(shapes)) {
+      for (const writer of ["job", "decision"]) {
+        const s = await held("main");
+        // The state moderateAdmissionHeldMessage writes for a non-clean text verdict on an admission-held message.
+        await c.query(`UPDATE moderation_subject_state SET visibility_state=$3, decision_state=$4, reason_codes=$5,
+          metadata = metadata || jsonb_build_object('admissionTextEscalatedAt', now()) WHERE subject_type=$1 AND subject_id=$2`,
+        [s.subjectType, s.subjectId, visibility, decision, JSON.stringify(codes)]);
+        assert.equal((await one("SELECT media_safety_pure_operational_hold_v1($1::uuid) p", [s.admissionId])).p, false, `${name} is not a pure hold`);
+        const outcome = writer === "job" ? await failJob(s, 8) : await apply(s);
+        assert.equal(outcome.outcome, "held_for_review", `${name} via the ${writer} writer`);
+        const v = await view(s);
+        assert.equal(v.state, "awaiting_review", `${name} ${writer}: the held-media queue lists it`);
+        assert.deepEqual(v.reason_codes.filter((x) => codes.includes(x)), codes, `${name} ${writer}: the policy reason stands`);
+        for (const action of ["hold", "refuse"]) {
+          const err = await errorOf(c.query("SELECT media_safety_human_decision_v1($1::uuid, $2::uuid, $3::uuid, $4, $5)", [s.admissionId, ROOT, SESSION, action, s.revision]));
+          assert.equal(err, null, `${name} ${writer}: a person can still ${action} it`);
+        }
+        assert.equal((await view(s)).state, "refused");
+      }
+    }
+    const direct = await held("verse_dm");
+    await c.query("UPDATE moderation_subject_state SET metadata = metadata || jsonb_build_object('admissionTextEscalatedAt', now()) WHERE subject_type=$1 AND subject_id=$2", [direct.subjectType, direct.subjectId]);
+    const raised = await errorOf(c.query("SELECT media_safety_fail_message_admission_v1($1::uuid, 1, 'x', 8, 'x')", [direct.admissionId]));
+    assert.match(raised?.message || "", /screening_failure_policy_hold/, "the writer itself refuses a non-pure hold");
+    const pure = await held("chat");
+    assert.equal((await one("SELECT media_safety_pure_operational_hold_v1($1::uuid) p", [pure.admissionId])).p, true, "the admission's own hold is pure");
+  });
+
   await check("S8 rollback restores every live md5; with a failed row the constraint keeps 'failed'; without, the six states; re-apply works", async () => {
     const failedRows = (await one("SELECT count(*)::int n FROM media_admissions WHERE state='failed'")).n;
     assert.ok(failedRows > 0);
@@ -318,7 +350,7 @@ try {
     for (const s of PATCHED) assert.equal(await md5Of(s), cells.patched[s], `${s}: re-applied`);
   });
 
-  process.stdout.write(`\n${cells.length}/9 checks passed (disposable PostgreSQL ${(await one("SHOW server_version")).server_version})\n`);
+  process.stdout.write(`\n${cells.length}/${cells.length} checks passed (disposable PostgreSQL ${(await one("SHOW server_version")).server_version})\n`);
   if (opts.out) writeFileSync(opts.out, JSON.stringify({ checks: [...cells], patched: cells.patched, live: LIVE_MD5 }, null, 2) + "\n");
 } finally {
   await c.end().catch(() => {});

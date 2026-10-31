@@ -1,0 +1,14 @@
+== adaptedReviewerPartMatchCache (adapted, one line: the stub stores the evidence id as the production writer does)
+file:///home/iamnaym0ri/projects/rora-main-b4/backend-logic/shared/mediaErrors.js:60
+  return Object.assign(new Error(MESSAGES[code]), { code, status: MEDIA_ERROR_STATUS[code], mediaTyped: true, ...extra });
+                       ^
+
+Error: This file could not be safely processed. Use a supported image or attachment.
+  code: 'invalid_media_bytes',
+  status: 400,
+  mediaTyped: true,
+  knownContent: 'blocked'
+}
+
+Node.js v24.14.1
+RESULT: the REPRO step's repeat image upload by owner 9 is refused as knownContent 'blocked' (prior part match), so 'reused=1' no longer reproduces.

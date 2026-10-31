@@ -10,7 +10,11 @@ DROP FUNCTION IF EXISTS public.child_safety_preserve_reported_conversation_v1();
 DROP FUNCTION IF EXISTS public.child_safety_preserve_match_conversation_v1();
 DROP FUNCTION IF EXISTS public.retry_child_safety_conversation_preservations_v1(integer);
 DROP FUNCTION IF EXISTS public.export_child_safety_conversation_v1(uuid, uuid, uuid, text);
+DROP FUNCTION IF EXISTS public.preserve_child_safety_conversation_v1(text, uuid, uuid, boolean);
 DROP FUNCTION IF EXISTS public.preserve_child_safety_conversation_v1(text, uuid, uuid);
+DROP FUNCTION IF EXISTS public.complete_child_safety_preservation_media_v1(uuid);
+DROP FUNCTION IF EXISTS public.child_safety_hold_conversation_media_v1(text, text, text, timestamptz, timestamptz);
+DROP FUNCTION IF EXISTS public.child_safety_message_case_v1(text, text, uuid);
 DO $$
 DECLARE t text;
 BEGIN

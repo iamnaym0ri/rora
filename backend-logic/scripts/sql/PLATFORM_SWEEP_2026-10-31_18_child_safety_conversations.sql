@@ -14,6 +14,12 @@
 --     A trigger never blocks its event: any failure is caught, recorded in
 --     child_safety_conversation_preservation_failures (state code and message only) and retried by
 --     retry_child_safety_conversation_preservations_v1 (the essential known-content recovery job runs it).
+--   * DURABLE ACROSS A FAILURE (review R2, iMac #1500): when the full preservation fails, the trigger keeps the
+--     conversation at once without its media holds (the messages snapshot; media_state 'pending'; failure stage
+--     'media'), so a later edit, deletion or purge of the source cannot lose it; the retry then completes the case
+--     and the holds. If even the snapshot fails (stage 'snapshot'), the retry tries the full preservation again,
+--     then the snapshot; it resolves a failure ONLY with a durable result. A source that is gone by then is marked
+--     unrecoverable (never resolved), stays open and counts as stuck, so the job fails and the operator is alerted.
 --   * WHO MAY CAUSE IT: the reporter (or the uploader, for a match) must be a participant of that conversation,
 --     proven from the database's own rows (a Verse participant through its account's personas). A report on a
 --     conversation the reporter isn't in preserves nothing (the report itself stands as before).
@@ -104,6 +110,8 @@ CREATE TABLE IF NOT EXISTS public.child_safety_preserved_conversations (
   participants jsonb NOT NULL CONSTRAINT cs_preserved_conversations_participants CHECK (jsonb_typeof(participants) = 'array'),
   media jsonb NOT NULL DEFAULT '[]'::jsonb CONSTRAINT cs_preserved_conversations_media CHECK (jsonb_typeof(media) = 'array'),
   message_count integer NOT NULL DEFAULT 0 CONSTRAINT cs_preserved_conversations_count CHECK (message_count >= 0),
+  -- Review R2: 'pending' when the messages were preserved but the media holds still have to be completed.
+  media_state text NOT NULL DEFAULT 'complete' CONSTRAINT cs_preserved_conversations_media_state CHECK (media_state IN ('complete', 'pending')),
   preserved_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   preserve_until timestamptz NOT NULL,
   CONSTRAINT cs_preserved_conversations_one_source CHECK (num_nonnulls(content_report_id, evidence_id) = 1),
@@ -139,6 +147,14 @@ CREATE TABLE IF NOT EXISTS public.child_safety_conversation_preservation_failure
   failed_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   last_attempt_at timestamptz NOT NULL DEFAULT clock_timestamp(),
   resolved_at timestamptz,
+  -- Review R2: 'media' = the conversation is preserved (preservation_id) and only its media holds are left;
+  -- 'snapshot' = nothing could be preserved yet. A snapshot retry whose source is gone is NOT resolved: it is
+  -- marked unrecoverable and stays open (and alerted) for a person.
+  stage text NOT NULL DEFAULT 'snapshot' CONSTRAINT cs_preservation_failures_stage CHECK (stage IN ('snapshot', 'media')),
+  preservation_id uuid REFERENCES public.child_safety_preserved_conversations(preservation_id),
+  unrecoverable_at timestamptz,
+  unrecoverable_reason text CONSTRAINT cs_preservation_failures_unrecoverable CHECK (unrecoverable_reason IS NULL OR length(unrecoverable_reason) <= 80),
+  CONSTRAINT cs_preservation_failures_media_has_preservation CHECK (stage <> 'media' OR preservation_id IS NOT NULL),
   CONSTRAINT cs_preservation_failures_one_source CHECK (num_nonnulls(content_report_id, evidence_id) = 1)
 );
 CREATE UNIQUE INDEX IF NOT EXISTS cs_preservation_failures_one_open
@@ -165,7 +181,61 @@ REVOKE ALL ON SEQUENCE public.child_safety_conversation_preservation_failures_id
 
 -- The preservation itself. Returns the preservation id (a repeat returns the first one unchanged), or NULL when
 -- nothing is to be preserved (another reason or subject type, a conversation the reporter isn't in, none found).
-CREATE OR REPLACE FUNCTION public.preserve_child_safety_conversation_v1(p_kind text, p_report uuid, p_evidence uuid)
+-- The media of a preserved conversation's anchor message: held under its case, each object under its storage fence
+-- (the lock the byte-removal gate takes). An object whose removal began, or that is deleted, is recorded as not held.
+CREATE OR REPLACE FUNCTION public.child_safety_hold_conversation_media_v1(p_kind text, p_anchor text, p_case text,
+  p_now timestamptz, p_until timestamptz)
+ RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER
+ SET search_path TO 'pg_catalog', 'public'
+AS $function$
+DECLARE v_media jsonb := '[]'::jsonb; v_fence text; v_deleted timestamptz; o record;
+BEGIN
+  IF p_anchor IS NULL THEN RETURN v_media; END IF;
+  FOR o IN
+    SELECT DISTINCT ref.bucket, ref.object_key FROM public.media_storage_references ref
+     WHERE ref.source_table = CASE p_kind WHEN 'main' THEN 'main_messages' ELSE 'dm_messages' END AND ref.source_id = p_anchor
+     ORDER BY ref.bucket, ref.object_key
+  LOOP
+    v_fence := public.touch_media_fence_v1(o.bucket, o.object_key);
+    v_deleted := NULL;
+    SELECT m.deleted_at INTO v_deleted FROM public.owned_media_objects m WHERE m.bucket = o.bucket AND m.object_key = o.object_key;
+    IF v_fence = 'live' AND v_deleted IS NULL AND p_case IS NOT NULL THEN
+      INSERT INTO public.child_safety_preserved_media (case_reference, bucket, object_key, preserved_at, preserve_until)
+      VALUES (p_case, o.bucket, o.object_key, p_now, p_until) ON CONFLICT DO NOTHING;
+      v_media := v_media || jsonb_build_array(jsonb_build_object('bucket', o.bucket, 'objectKey', o.object_key, 'held', true));
+    ELSE
+      v_media := v_media || jsonb_build_array(jsonb_build_object('bucket', o.bucket, 'objectKey', o.object_key, 'held', false,
+        'fenceState', v_fence, 'deleted', v_deleted IS NOT NULL));
+    END IF;
+  END LOOP;
+  RETURN v_media;
+END $function$;
+REVOKE ALL ON FUNCTION public.child_safety_hold_conversation_media_v1(text, text, text, timestamptz, timestamptz) FROM PUBLIC, anon, authenticated, service_role;
+
+-- The open (or a newly opened) child-safety case of a reported DM message.
+CREATE OR REPLACE FUNCTION public.child_safety_message_case_v1(p_subject_type text, p_subject_id text, p_report uuid)
+ RETURNS text LANGUAGE plpgsql SECURITY DEFINER
+ SET search_path TO 'pg_catalog', 'public'
+AS $function$
+DECLARE v_case text;
+BEGIN
+  SELECT c.case_reference INTO v_case FROM public.child_safety_cases c
+   WHERE c.subject_type = p_subject_type AND c.subject_id = p_subject_id AND c.state NOT IN ('resolved', 'closed_no_escalation') LIMIT 1;
+  IF v_case IS NULL THEN
+    INSERT INTO public.child_safety_cases (case_reference, subject_type, subject_id, state, origin, assessment_ref, opened_by)
+    VALUES ('RORA-' || gen_random_uuid()::text, p_subject_type, p_subject_id, 'open', 'user_report', left('cs3:child_safety_report:' || coalesce(p_report::text, 'unknown'), 300), NULL)
+    ON CONFLICT DO NOTHING;
+    SELECT c.case_reference INTO v_case FROM public.child_safety_cases c
+     WHERE c.subject_type = p_subject_type AND c.subject_id = p_subject_id AND c.state NOT IN ('resolved', 'closed_no_escalation') LIMIT 1;
+    IF v_case IS NULL THEN RAISE EXCEPTION 'preservation_case_unavailable'; END IF;
+  END IF;
+  RETURN v_case;
+END $function$;
+REVOKE ALL ON FUNCTION public.child_safety_message_case_v1(text, text, uuid) FROM PUBLIC, anon, authenticated, service_role;
+
+-- p_media false (review R2): preserve the messages only (no case opened, no media held): the durable snapshot a
+-- trigger saves when the full preservation fails; complete_child_safety_preservation_media_v1 finishes it later.
+CREATE OR REPLACE FUNCTION public.preserve_child_safety_conversation_v1(p_kind text, p_report uuid, p_evidence uuid, p_media boolean DEFAULT true)
  RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER
  SET search_path TO 'pg_catalog', 'public'
 AS $function$
@@ -190,6 +260,7 @@ DECLARE
   v_id uuid := gen_random_uuid();
   v_participants jsonb;
   v_media jsonb := '[]'::jsonb;
+  v_media_state text := 'complete';
   v_fence text;
   v_deleted timestamptz;
   v_count integer;
@@ -276,40 +347,20 @@ BEGIN
   END IF;
 
   -- A reported DM message: open (or reuse) its child-safety case, so its own stored objects can be held.
+  -- Without p_media (review R2) the messages are preserved now and the case and holds are completed later.
   IF v_subject_type IS NOT NULL THEN
-    SELECT c.case_reference INTO v_case FROM public.child_safety_cases c
-     WHERE c.subject_type = v_subject_type AND c.subject_id = v_subject_id AND c.state NOT IN ('resolved', 'closed_no_escalation') LIMIT 1;
-    IF v_case IS NULL THEN
-      INSERT INTO public.child_safety_cases (case_reference, subject_type, subject_id, state, origin, assessment_ref, opened_by)
-      VALUES ('RORA-' || gen_random_uuid()::text, v_subject_type, v_subject_id, 'open', 'user_report', left('cs3:child_safety_report:' || r.id::text, 300), NULL)
-      ON CONFLICT DO NOTHING;
-      SELECT c.case_reference INTO v_case FROM public.child_safety_cases c
-       WHERE c.subject_type = v_subject_type AND c.subject_id = v_subject_id AND c.state NOT IN ('resolved', 'closed_no_escalation') LIMIT 1;
-      IF v_case IS NULL THEN RAISE EXCEPTION 'preservation_case_unavailable'; END IF;
+    IF p_media THEN
+      v_case := public.child_safety_message_case_v1(v_subject_type, v_subject_id, r.id);
+      v_media := public.child_safety_hold_conversation_media_v1(v_kind, v_anchor, v_case, v_now, v_until);
+    ELSE
+      v_media_state := 'pending';
     END IF;
-    FOR o IN
-      SELECT DISTINCT ref.bucket, ref.object_key FROM public.media_storage_references ref
-       WHERE ref.source_table = CASE v_kind WHEN 'main' THEN 'main_messages' ELSE 'dm_messages' END AND ref.source_id = v_anchor
-       ORDER BY ref.bucket, ref.object_key
-    LOOP
-      v_fence := public.touch_media_fence_v1(o.bucket, o.object_key);
-      v_deleted := NULL;
-      SELECT m.deleted_at INTO v_deleted FROM public.owned_media_objects m WHERE m.bucket = o.bucket AND m.object_key = o.object_key;
-      IF v_fence = 'live' AND v_deleted IS NULL THEN
-        INSERT INTO public.child_safety_preserved_media (case_reference, bucket, object_key, preserved_at, preserve_until)
-        VALUES (v_case, o.bucket, o.object_key, v_now, v_until) ON CONFLICT DO NOTHING;
-        v_media := v_media || jsonb_build_array(jsonb_build_object('bucket', o.bucket, 'objectKey', o.object_key, 'held', true));
-      ELSE
-        v_media := v_media || jsonb_build_array(jsonb_build_object('bucket', o.bucket, 'objectKey', o.object_key, 'held', false,
-          'fenceState', v_fence, 'deleted', v_deleted IS NOT NULL));
-      END IF;
-    END LOOP;
   END IF;
 
   INSERT INTO public.child_safety_preserved_conversations (preservation_id, trigger_kind, content_report_id, evidence_id, case_reference,
-      conversation_kind, conversation_id, anchor_message_id, anchor_at, window_rule, participants, media, preserved_at, preserve_until)
+      conversation_kind, conversation_id, anchor_message_id, anchor_at, window_rule, participants, media, media_state, preserved_at, preserve_until)
   VALUES (v_id, p_kind, p_report, p_evidence, v_case, v_kind, coalesce(v_thread::text, v_dm::text), v_anchor, v_anchor_at, v_rule,
-      v_participants, v_media, v_now, v_until);
+      v_participants, v_media, v_media_state, v_now, v_until);
 
   IF v_kind = 'main' THEN
     WITH ids AS (
@@ -355,22 +406,58 @@ BEGIN
   UPDATE public.child_safety_preserved_conversations SET message_count = v_count WHERE preservation_id = v_id;
   RETURN v_id;
 END $function$;
-REVOKE ALL ON FUNCTION public.preserve_child_safety_conversation_v1(text, uuid, uuid) FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.preserve_child_safety_conversation_v1(text, uuid, uuid, boolean) FROM PUBLIC, anon, authenticated, service_role;
+
+-- Review R2: finish the case and the media holds of a conversation preserved without them.
+CREATE OR REPLACE FUNCTION public.complete_child_safety_preservation_media_v1(p_preservation uuid)
+ RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER
+ SET search_path TO 'pg_catalog', 'public'
+AS $function$
+#variable_conflict use_column
+DECLARE c public.child_safety_preserved_conversations%ROWTYPE; v_case text; v_media jsonb;
+BEGIN
+  SELECT * INTO c FROM public.child_safety_preserved_conversations x WHERE x.preservation_id = p_preservation FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'preservation_not_found'; END IF;
+  IF c.media_state = 'complete' THEN RETURN true; END IF;
+  v_case := c.case_reference;
+  IF c.trigger_kind = 'child_safety_report' AND c.anchor_message_id IS NOT NULL THEN
+    v_case := coalesce(v_case, public.child_safety_message_case_v1(
+      CASE c.conversation_kind WHEN 'main' THEN 'main_dm_message' ELSE 'verse_dm_message' END, c.anchor_message_id, c.content_report_id));
+  END IF;
+  -- A hold made now runs a full year from now (never shorter than the conversation's own term).
+  v_media := public.child_safety_hold_conversation_media_v1(c.conversation_kind, c.anchor_message_id, v_case, clock_timestamp(),
+    greatest(c.preserve_until, clock_timestamp() + interval '1 year'));
+  UPDATE public.child_safety_preserved_conversations x SET case_reference = v_case, media = v_media, media_state = 'complete'
+   WHERE x.preservation_id = p_preservation;
+  RETURN true;
+END $function$;
+REVOKE ALL ON FUNCTION public.complete_child_safety_preservation_media_v1(uuid) FROM PUBLIC, anon, authenticated, service_role;
 
 -- The triggers: never block the report or the match record. A failure is kept (state code and message) for the retry.
 CREATE OR REPLACE FUNCTION public.child_safety_preserve_reported_conversation_v1()
  RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
  SET search_path TO 'pg_catalog', 'public'
 AS $function$
+DECLARE v_state text; v_message text; v_saved uuid; v_stage text;
 BEGIN
   BEGIN
-    PERFORM public.preserve_child_safety_conversation_v1('child_safety_report', NEW.id, NULL);
+    PERFORM public.preserve_child_safety_conversation_v1('child_safety_report', NEW.id, NULL, true);
   EXCEPTION WHEN OTHERS THEN
+    v_state := SQLSTATE; v_message := left(SQLERRM, 300);
+    -- Review R2: keep the conversation now, whatever failed; only the case and media holds wait for the retry.
     BEGIN
-      INSERT INTO public.child_safety_conversation_preservation_failures (trigger_kind, content_report_id, error_state, error_message)
-      VALUES ('child_safety_report', NEW.id, SQLSTATE, left(SQLERRM, 300)) ON CONFLICT DO NOTHING;
-    EXCEPTION WHEN OTHERS THEN NULL;
+      v_saved := public.preserve_child_safety_conversation_v1('child_safety_report', NEW.id, NULL, false);
+      v_stage := CASE WHEN v_saved IS NULL THEN NULL ELSE 'media' END; -- NULL: not eligible (nothing to preserve)
+    EXCEPTION WHEN OTHERS THEN
+      v_saved := NULL; v_stage := 'snapshot';
     END;
+    IF v_stage IS NOT NULL THEN
+      BEGIN
+        INSERT INTO public.child_safety_conversation_preservation_failures (trigger_kind, content_report_id, stage, preservation_id, error_state, error_message)
+        VALUES ('child_safety_report', NEW.id, v_stage, v_saved, v_state, v_message) ON CONFLICT DO NOTHING;
+      EXCEPTION WHEN OTHERS THEN NULL;
+      END;
+    END IF;
   END;
   RETURN NULL;
 END $function$;
@@ -378,15 +465,26 @@ CREATE OR REPLACE FUNCTION public.child_safety_preserve_match_conversation_v1()
  RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER
  SET search_path TO 'pg_catalog', 'public'
 AS $function$
+DECLARE v_state text; v_message text; v_saved uuid; v_stage text;
 BEGIN
   BEGIN
-    PERFORM public.preserve_child_safety_conversation_v1('known_content_match', NULL, NEW.evidence_id);
+    PERFORM public.preserve_child_safety_conversation_v1('known_content_match', NULL, NEW.evidence_id, true);
   EXCEPTION WHEN OTHERS THEN
+    v_state := SQLSTATE; v_message := left(SQLERRM, 300);
+    -- Review R2: keep the conversation now, whatever failed; only the case and media holds wait for the retry.
     BEGIN
-      INSERT INTO public.child_safety_conversation_preservation_failures (trigger_kind, evidence_id, error_state, error_message)
-      VALUES ('known_content_match', NEW.evidence_id, SQLSTATE, left(SQLERRM, 300)) ON CONFLICT DO NOTHING;
-    EXCEPTION WHEN OTHERS THEN NULL;
+      v_saved := public.preserve_child_safety_conversation_v1('known_content_match', NULL, NEW.evidence_id, false);
+      v_stage := CASE WHEN v_saved IS NULL THEN NULL ELSE 'media' END; -- NULL: not eligible (nothing to preserve)
+    EXCEPTION WHEN OTHERS THEN
+      v_saved := NULL; v_stage := 'snapshot';
     END;
+    IF v_stage IS NOT NULL THEN
+      BEGIN
+        INSERT INTO public.child_safety_conversation_preservation_failures (trigger_kind, evidence_id, stage, preservation_id, error_state, error_message)
+        VALUES ('known_content_match', NEW.evidence_id, v_stage, v_saved, v_state, v_message) ON CONFLICT DO NOTHING;
+      EXCEPTION WHEN OTHERS THEN NULL;
+      END;
+    END IF;
   END;
   RETURN NULL;
 END $function$;
@@ -411,25 +509,63 @@ CREATE OR REPLACE FUNCTION public.retry_child_safety_conversation_preservations_
  SET search_path TO 'pg_catalog', 'public'
 AS $function$
 #variable_conflict use_column
-DECLARE f record; v_retried integer := 0; v_resolved integer := 0;
+DECLARE f record; v_retried integer := 0; v_resolved integer := 0; v_id uuid; v_saved uuid; v_state text; v_message text; v_pending boolean;
 BEGIN
-  FOR f IN SELECT x.id, x.trigger_kind, x.content_report_id, x.evidence_id FROM public.child_safety_conversation_preservation_failures x
-            WHERE x.resolved_at IS NULL ORDER BY x.last_attempt_at, x.id LIMIT greatest(1, least(coalesce(p_limit, 20), 100)) FOR UPDATE SKIP LOCKED
+  -- Review R2: a failure is resolved only by a DURABLE result (the media holds completed on a preserved
+  -- conversation, or a full preservation). A snapshot retry whose source is gone is marked unrecoverable and kept
+  -- open: it counts as stuck, so the recovery job fails and the operator is alerted.
+  FOR f IN SELECT x.id, x.trigger_kind, x.content_report_id, x.evidence_id, x.stage, x.preservation_id
+             FROM public.child_safety_conversation_preservation_failures x
+            WHERE x.resolved_at IS NULL AND x.unrecoverable_at IS NULL
+            ORDER BY x.last_attempt_at, x.id LIMIT greatest(1, least(coalesce(p_limit, 20), 100)) FOR UPDATE SKIP LOCKED
   LOOP
     v_retried := v_retried + 1;
     BEGIN
-      PERFORM public.preserve_child_safety_conversation_v1(f.trigger_kind, f.content_report_id, f.evidence_id);
-      UPDATE public.child_safety_conversation_preservation_failures SET resolved_at = clock_timestamp(), last_attempt_at = clock_timestamp() WHERE id = f.id;
-      v_resolved := v_resolved + 1;
+      IF f.stage = 'media' THEN
+        PERFORM public.complete_child_safety_preservation_media_v1(f.preservation_id);
+        UPDATE public.child_safety_conversation_preservation_failures SET resolved_at = clock_timestamp(), last_attempt_at = clock_timestamp() WHERE id = f.id;
+        v_resolved := v_resolved + 1;
+      ELSE
+        v_id := public.preserve_child_safety_conversation_v1(f.trigger_kind, f.content_report_id, f.evidence_id, true);
+        IF v_id IS NULL THEN
+          UPDATE public.child_safety_conversation_preservation_failures
+             SET unrecoverable_at = clock_timestamp(), unrecoverable_reason = 'source_unavailable', attempts = attempts + 1,
+                 last_attempt_at = clock_timestamp()
+           WHERE id = f.id;
+        ELSE
+          SELECT x.media_state = 'pending' INTO v_pending FROM public.child_safety_preserved_conversations x WHERE x.preservation_id = v_id;
+          IF v_pending IS TRUE THEN
+            -- An earlier snapshot exists without its media holds: complete those next, never resolve before.
+            UPDATE public.child_safety_conversation_preservation_failures SET stage = 'media', preservation_id = v_id,
+                   last_attempt_at = clock_timestamp() WHERE id = f.id;
+          ELSE
+            UPDATE public.child_safety_conversation_preservation_failures SET resolved_at = clock_timestamp(), last_attempt_at = clock_timestamp(),
+                   preservation_id = v_id WHERE id = f.id;
+            v_resolved := v_resolved + 1;
+          END IF;
+        END IF;
+      END IF;
     EXCEPTION WHEN OTHERS THEN
+      v_state := SQLSTATE; v_message := left(SQLERRM, 300);
+      -- The full attempt failed again: keep at least the messages now (the media holds wait).
+      v_saved := NULL;
+      IF f.stage = 'snapshot' THEN
+        BEGIN
+          v_saved := public.preserve_child_safety_conversation_v1(f.trigger_kind, f.content_report_id, f.evidence_id, false);
+        EXCEPTION WHEN OTHERS THEN v_saved := NULL;
+        END;
+      END IF;
       UPDATE public.child_safety_conversation_preservation_failures
-         SET attempts = attempts + 1, last_attempt_at = clock_timestamp(), error_state = SQLSTATE, error_message = left(SQLERRM, 300)
+         SET attempts = attempts + 1, last_attempt_at = clock_timestamp(), error_state = v_state, error_message = v_message,
+             stage = CASE WHEN v_saved IS NOT NULL THEN 'media' ELSE stage END,
+             preservation_id = coalesce(v_saved, preservation_id)
        WHERE id = f.id;
     END;
   END LOOP;
   RETURN QUERY SELECT v_retried, v_resolved,
     (SELECT count(*)::integer FROM public.child_safety_conversation_preservation_failures x WHERE x.resolved_at IS NULL),
-    (SELECT count(*)::integer FROM public.child_safety_conversation_preservation_failures x WHERE x.resolved_at IS NULL AND x.attempts >= 3);
+    (SELECT count(*)::integer FROM public.child_safety_conversation_preservation_failures x
+      WHERE x.resolved_at IS NULL AND (x.attempts >= 3 OR x.unrecoverable_at IS NOT NULL));
 END $function$;
 REVOKE ALL ON FUNCTION public.retry_child_safety_conversation_preservations_v1(integer) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.retry_child_safety_conversation_preservations_v1(integer) TO service_role;
