@@ -5,7 +5,25 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task (this handoff):** `server-review-client` (exec `server-mvwahof3-blhw1`, a3; a2 hit the usage limit with nothing done) on android's COMPLETE release-2 client-source `cc2bb412` (#1540), a delta from `3eef61b3` (my CR #1426). **REVIEW-PASS** `client-contract`. Report `client-review-cc2bb412.md`; evidence `evidence/r3-client-cc2bb412/`.
+- **Current task (this handoff):** `server-assemble` (exec `server-mvwaaomz-91j5i`): **RELEASE 2 (Round 3, final) ASSEMBLED.** R = **`68c9945a2bbb320c07738c5d83d2b2013d4376b8`** on `server/platform-sweep-r` (pushed, remote-verified).
+  - **R** = the product commit `b91c9bc0` plus a docs-only proposal commit. R is the deploy SHA because Actions runs on the push head only.
+  - **Inputs:** server `7bff04a5` (#1539), client `cc2bb412` (#1547 contract, #1548 parity), iOS `2f5ea072` (#1442), and the legal v2 files by path from `server/legal-v2-notice-web` `4731119a`. Base: release 1's `ddc9724c`.
+  - **First-parent commits:**
+    - `a89583f8`: merge client; the dist conflict resolved to the source's exact dist;
+    - `99db5fe3`: merge iOS, clean;
+    - `6ecdd5d0`: legal by path (catalog whole from `4731119a`; `release.json` = `7bff04a5`'s plus 6 replacements: selection, hashes, `effectiveDate` 2026-12-02, UpcomingPolicy binding `711c38a0`);
+    - `b91c9bc0`: portal dist rebuilt under `check_go admin-portal-build` go (`index-BLFM0ZT-.js` `181f2ed1`).
+  - **Checks:** bindings 349/349; `activationAllowed=false`; `checkLegalRelease` shows the 4 inherited issues; the client build check passes (go: freeze 9813/9813, 2980 modules, private-plane 0 findings, 23 prerenders); whole vitest 3696/3696 **with the placeholder env**; ciGate 11/11; the 9 CI pgproofs and 8 CS pgproofs pass.
+  - **Proposal:** `release-proposal-2.md` and `release-2/` ON THE R BRANCH (not on this branch).
+  - **Step L (legal notice record after the API deploy):** `legal-notice-record.sql` `8c458637…` / rollback `f7b1afa9…`; disposable proof 10/10. It must set `notice_interval_days=31`: the default 30 derives 2026-12-01, not the noticed 2026-12-02.
+  - **Rollback:** API to Railway `7078c707` (`662e3cf2`); web: promote `dpl_ALwXMC7j…`.
+  - **Next:**
+    - the owner's grant, then `backend-live`, then `server-verify-deploy` (read-only: `/health` = R, catalog upcoming 2026-12-02, portal, headers, G-0 if set);
+    - `prod-pin` → R;
+    - phones install R;
+    - `server-verify-release`.
+  - **UNKNOWN (owner):** the embed worker service's deploy method; O-4; O-15; O-16.
+- **Previous task:** `server-review-client` (exec `server-mvwahof3-blhw1`, a3; a2 hit the usage limit with nothing done) on android's COMPLETE release-2 client-source `cc2bb412` (#1540), a delta from `3eef61b3` (my CR #1426). **REVIEW-PASS** `client-contract` (#1547). Report `client-review-cc2bb412.md`; evidence `evidence/r3-client-cc2bb412/`.
   - **Closed:** R3C-1 (5/5 closure check on the real controller) and R3C-2 (copy checked against `messagingService.js` `:718`, `:898` and `:946`, and `verseService.js` `:8959` and `:9161`). S-1, S-2 and R3C-3 are already in contract `.5`.
   - **Pass:** CS-1 refusal consumers (durable `fileRefusal`); CS-6 item 2 on Main DM, native DM, Hub and rooms (a new operation, the receipt flushed before the failed-copy DELETE, no second replacement, #264 Remove-only for rooms and for released Hub replacements without a receipt); CS-2; grooming, global and Verse-local; 719; the interim renderer (byte-equal to `e3fe4906`); the security sweep.
   - **Mechanical:** server trees equal to `7bff04a5`; 349/349 bindings; `activationAllowed=false`; locks exact; 425/425 node tests on 28 files.
