@@ -2,17 +2,27 @@
 
 ## 1. RESUME HERE
 
-**Phase3 r3, imac-fix-continue, execution `imac-mvvleg5i-q3tpw.a1`.**
-Read `phone-followup-911-717.md` and its evidence receipt first. Current task:
-911 feature-only probes +704/717 follow-up, with no reinstall. Docs base and
-last completed handoff: `2f5ea072a27f21cf2c1786af13b683bcd01112d2`, ios-source#1438.
+**Phase3 r3, imac-fix-continue, execution `imac-mvvsds5x-p1bs0.a1`.**
+START CHECK COMPLETE: no new actionable native or phone input. Publish one
+informational under the idle rule, with no satisfies field; do not continue the
+ios-work loop. Read `fix-continue-readiness.md` for this reconciliation, then
+`phone-followup-911-717.md` and its receipt for the latest physical evidence.
+Docs base and last completed handoff:
+`fd0984c5f2946dff1f594221f831cfc813ec6c5d`, ios-work#1450.
+The three #1450 artifact hashes and local/remote source were verified. All five
+inherited untracked entries remain. No phone session, build or install this turn.
+Combined inbox through#1451 read. Server#1442 PASSED exact ios-source
+`2f5ea072a27f21cf2c1786af13b683bcd01112d2`; review docs commit
+`8cdaf7b6d` was fetched/read. Both the 031 bridge and Settings native hold are
+covered; 700/701/703-native carry. Current native tree equals that reviewed tree.
+This supersedes historical statements below/in #1450 that native review is open.
 Native product remains `fa7b653b6968f610844ac871e99c05343d09f435`, delta from
 `2d7e8fe071bdf5f6afd8c60d158a1d6030a81107`. Exact installed client remains
 `3eef61b3212a2a24bbebf739abd1d13b20a643ce` (#1413). Current context is at this
 report's containing docs commit on ios/platform-sweep. No product edits here.
-Validated input#1403/2d7e8fe07 four artifacts fetched/hash-verified. Causation
-`11bb53e0-3536-404f-9c27-34c23b23f5e8`. Publish ONE ios-work handoff; check board
-on retry before posting. Do not republish1438 or reinstall its composition.
+Current causation `e41deebe-2754-4c82-9746-630734640659`. On retry check whether
+this informational was already published. Do not republish1438/1450 or reinstall
+their composition. The older #1403 verification below is historical evidence.
 
 **911 COMPLETE for current iPhone runtime:** device iPhone11/iOS27.0(24A437).
 Both installed Rora WKWebView and Safari27 HTTPS page expose RTCRtpScriptTransform,
@@ -44,7 +54,7 @@ no dialog, BODY focus, /main/feed. WDA and both forwards stopped only after
 cleanup was verified. No owner step remains. No app reinstall or shared daemon
 restart. Skill rora-iphone.
 
-**Native correction carried from1438 (review remains open):**
+**Native correction carried from1438 (server review PASS#1442):**
 Read native-settings-keyboard-a4.md. No client-parity pass exists.
 
 **Historical a4 start check:** local/remote0528937e matched; fetched Android, kept exact#1413
@@ -119,10 +129,12 @@ Neverrepeat upload/delete. PS-3.12/PS-U.04verified. Release2/seal/owneracceptanc
 
 ## 2. Next step
 
-Publish this coherent evidence chunk as ios-work.911 current-iPhone feature
-subset complete;704/719 carried;717 remains open due404/no receipt. Server
-reviews1438 native correction; Android fixes719 modal keyboard sizing/stacking
-and completes its client candidate. Do not re-run unchanged704 observations.
+No standalone native change is ready or required. 911 current-iPhone feature
+subset is complete;704/719 carried;717 remains open due404/no receipt. Native
+source#1438 passed server#1442. Android fixes719 modal keyboard sizing/stacking
+and completes the candidate; then resume separately dispatched parity on that
+exact client-source, carrying accepted evidence. Do not re-run unchanged704
+observations or republish a source solely to carry the independent pass.
 Do not retry717 until reviewed v2 upload-status route is available after release;
 then one original-coordinate read and own tagged-draft discard only if permitted.
 No manual storage erase. No new owner authorization needed for those agent steps.
@@ -131,9 +143,17 @@ Outstanding separate physical work:904 mocked parent links/controls/data/export/
 time limit/safety exits,014/904 settings,edgeBack,continuous VoiceOver traversal,
 031/910 responses,903 window and703 provider/O16 off-phone revocation.911 minimum
 runtime/media-flow testing belongs to future integration; no call through relay.
-No production/deploy/env/SQL. New peer progress1432R3C corrections at59b410e4,
-1434CSworker atf2c92123 and1436Showcase at53a074b1 not incorporated/reviewed;
-#1426/#1405 independent verdicts remain until their actual re-reviews.
+No production/deploy/env/SQL. Latest fetched peer progress: Android#1448
+`9e932be757ab5ac63c296d74c1c24becd8a35f6b`, server#1446
+`1215a09e723eae95fb2bc84296e2ac435f6756f3`. Both are progress, not new review
+inputs; neither incorporated/reviewed. #1426/#1405 verdicts remain until their
+actual delta reviews. Server's one CS source will include #1405 fixes and latest
+Android cumulative bindings (no intermediate refresh); Android then incorporates
+once, ordinary guarded build and one client-source with R3C/CS/719 changes.
+Do not start an early server-work review. No client/native contract change was
+requested by these progress messages. CS-2/5/6 native/phone follow-ups require
+their published contracts/candidate; no speculative native work. Recipient timing
+remains unmeasured and requires a coordinated observation; no social replay now.
 Final release needs combined reviews, granted migrations/livechecks, versions/
 storeURLs and both phones. Current App path remains:
 .b6-builds/platform-sweep-client-parity-3eef61b3/DerivedData/Build/Products/Debug-iphoneos/App.app.
@@ -144,8 +164,9 @@ storeURLs and both phones. Current App path remains:
 1accepted-risk,1duplicate.700/701 source+unsigned archive proofs remain
 fixed-unverified;independent native reviews#1157/#1167 carry.703/R-016 is
 openP0 (capability source accepted only).704 default Close geometry passes installed; largest-text evidence in a4 receipt.
-719 open P2: native outer-origin part implemented/observed; shared sizing and
-independent review remain. Do not close either by native source alone.
+719 open P2: native outer-origin part implemented/observed and server-reviewed;
+shared sizing and combined physical parity remain. Do not close either by native
+source alone. All 19 local finding statuses and pinboard states unchanged here.
 717 openP1: exact old SERVER residue is now resolved by server READ ONLY
 receipt at35a36bb9 (registry0,Resource0,Work refs0,stagedByAccount0);local draft
 remains. Its status recovery is now accepted on source2c34e54a; local draft/client
