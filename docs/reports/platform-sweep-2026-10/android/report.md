@@ -508,3 +508,8 @@ PS-SAFE-API-912 Main post-view subset fixed-unverified (source/fixture); complet
 ## 31 October 2026 — CS-6 native Verse post consumers
 
 Native phone/shared feeds and phone/desktop/tablet focus retain moderation projections, keep automatic media checks quiet, and remove refused content and open viewers while preserving drafts. PS-SAFE-API-912 subset fixed-unverified; PS-3.26 in_progress.204 browser assertions;27/27 Node;8-file lint0errors/2 inherited warnings;4 expected base normalizer failures. No Main UI/phone/social changes. See r3-cs6-native-post.md and evidence/cs6-native-post/verification.json. BOUND FILES FINAL:no (347/349, cumulative14). Terminal failed recovery and final fold/build/review remain.
+
+
+## 31 October 2026 - reviewed CS correction and Look Into DM failure recovery
+
+Exact server60d18b34 incorporated once (mergee7ebbb06); iMac pass#1523 carried. Look Into DM terminal failure subset of PS-SAFE-API-912 fixed-unverified on source/fixtures; PS-3.26 remains in_progress. New native operation, fresh authority, preserved source/composer, durable replacement receipt before typed owned-delete acknowledgment, status-first reload/lateack recovery. 88new browser +148existing media regression +12target checks;52/52Node;4-filelint0errors/0warnings. MAIN UI TOUCHED: approved CS6 LookIntoDM failure copy/controls and failed-media action/viewer suppression. Phone/social0. 348/349bindings; priorAestheticPhonePostFocus only, no new bound edit; BOUND FILES FINAL:no. Native Verse/Hub terminal recovery and final binding fold/build/reviews remain. Full report:C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-cs6-native-retry.md. Evidence:C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/cs6-native-retry/verification.json.

@@ -21,6 +21,7 @@ import { createSendQueues } from './lib/sendQueues.js';
 import { senderMediaView, MEDIA_REMOVED_MESSAGE } from './lib/admissionState.js';
 import { scanRetrySubmission, scanRetrySource, scanRetryKey, rememberScanRetry } from './lib/admissionRetry.js';
 import { readRetryMessage } from './lib/readRetryMessage.js';
+import { nativeRetrySubmission, nativeRetrySource, nativeRetryKey, readFailedNativeDm, finishNativeDmRetry, deleteNativeFailedCopy } from './lib/nativeDmAdmissionRetry.js';
 import MediaRemoval from './components/MediaRemoval.jsx';
 import { useDismissLayer } from '../../platform/useDismissLayer.js';
 import { recoveryOwner, recoveryStore } from '../../platform/browserRecovery.js';
@@ -584,10 +585,28 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const [nativeLocal, setNativeLocal] = useState({});
   const nativeLocalRef = useRef(nativeLocal); nativeLocalRef.current = nativeLocal;
   const nativeFlights = useRef(new Set());
+  const nativeSentFiles = useRef(new Map());
+  const nativeRetryPicker = useRef(null);
+  const nativeRecoveryActive = useRef(true);
+  const rememberNativeFiles = useCallback((target, id, files) => {
+    if (!nativeRecoveryActive.current || !id || !files?.length) return;
+    const key = nativeRetryKey(target, id);
+    nativeSentFiles.current.set(key, files.map(item => item.file));
+    while (nativeSentFiles.current.size > 8 || [...nativeSentFiles.current.values()].flat().reduce((sum, file) => sum + file.size, 0) > 64 * 1024 * 1024) {
+      nativeSentFiles.current.delete(nativeSentFiles.current.keys().next().value);
+    }
+  }, []);
+  useEffect(() => {
+    const files = nativeSentFiles.current;
+    nativeRecoveryActive.current = true;
+    return () => { nativeRecoveryActive.current = false; files.clear(); nativeRetryPicker.current?.(); };
+  }, []);
+  useEffect(() => () => nativeRetryPicker.current?.(), [draftScope]);
   useEffect(() => () => { Object.values(nativeLocalRef.current).forEach(local => local.files.forEach(revokeComposerDraft)); }, []);
   useEffect(() => nativeSessionBoundary.onReset(() => {
     Object.values(nativeLocalRef.current).forEach(local => local.files.forEach(revokeComposerDraft));
     setNativeLocal({}); nativeFlights.current.clear();
+    nativeSentFiles.current.clear(); nativeRetryPicker.current?.();
   }), []);
   const dropNativeLocal = useCallback(scope => {
     nativeLocalRef.current[scope]?.files.forEach(revokeComposerDraft);
@@ -712,7 +731,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       const row = lookIntoMessages.find(message => String(message.id || message.messageId) === String(old.messageId));
       if (activeMode !== 'lookInto' || !row) return null;
       const view = String(row.senderSubaccountId) === String(lookIntoSelfSubaccountId) ? senderMediaView(row) : null;
-      if (view?.removed) return null;
+      if (view?.removed || view?.failed) return null;
       return view && view.loadingOnError !== old.loadingOnError ? { ...old, loadingOnError: view.loadingOnError } : old;
     });
   }, [activeMode, lookIntoMessages, lookIntoSelfSubaccountId]);
@@ -2938,7 +2957,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     const messageId = message?.id || message?.messageId;
     if (!messageId) return;
     const mine = String(message.senderSubaccountId) === String(lookIntoSelfSubaccountId);
-    if (mine && senderMediaView(message).removed) return;
+    if (mine && (senderMediaView(message).removed || senderMediaView(message).failed)) return;
     const authorName = mine ? "You" : (message?.senderDisplayName || "Unknown");
     const authorHandle = message?.senderHandle ? `@${message.senderHandle}` : "";
     const media = messageMedia(message, "lookInto");
@@ -3009,6 +3028,92 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       setMutatingMessageId(null);
     }
   }, [loadLookInto, loadLookIntoThread, lookIntoReturnPending, setComposerReply]);
+
+  const settleNativeSubmission = useCallback(async (target, handle, result, owned, current) => {
+    const sourceId = nativeRetrySource(handle.scope);
+    const local = nativeLocalRef.current[handle.scope];
+    if (owned()) rememberNativeFiles(target, result?.data?.operation?.resultId, local?.files);
+    if (sourceId) {
+      if (!await finishNativeDmRetry({ http: axios, store: recoveryStore, account: user?.id, target, sourceId, handle, result, owned, current })) return;
+      nativeSentFiles.current.delete(nativeRetryKey(target, sourceId));
+    } else if (owned()) handle.clear();
+    if (!owned()) return;
+    dropNativeLocal(handle.scope);
+    if (current()) await loadLookIntoThread(target, { silent: true, markReadOnLoad: false });
+  }, [user?.id, rememberNativeFiles, dropNativeLocal, loadLookIntoThread]);
+
+  const recoverFailedLookInto = useCallback(async (message, remove = false) => {
+    const target = lookIntoThreadRef.current, sourceId = String(message.id || message.messageId);
+    const owned = recoveryOwner(user?.id), startedScope = draftScope;
+    const current = () => owned() && nativeRecoveryActive.current && draftScopeRef.current === startedScope && sameLookIntoThread(lookIntoThreadRef.current, target);
+    if (!current() || isNativeLookIntoTarget(target) || lookIntoReturnPending || !senderMediaView(message).failed
+      || String(message.senderSubaccountId) !== String(lookIntoSelfSubaccountId)) return;
+    const handle = nativeSubmissions.forSubmission(nativeRetrySubmission(sourceId));
+    if (nativeFlights.current.has(handle.scope)) return;
+    nativeFlights.current.add(handle.scope); setMutatingMessageId(sourceId);
+    try {
+      const key = nativeRetryKey(target, sourceId);
+      if (recoveryStore.get(user?.id, key)) {
+        await settleNativeSubmission(target, handle, null, owned, current);
+        return;
+      }
+      if (handle.get()) { toast('A replacement is already saved. Use its message controls to continue.'); return; }
+      const latest = toLookIntoMessage(await readFailedNativeDm({ http: axios, target, sourceId, self: lookIntoSelfSubaccountId, current }));
+      if (!current()) return;
+      if (remove) {
+        await deleteNativeFailedCopy(axios, target, sourceId);
+        if (!owned()) return;
+        nativeSentFiles.current.delete(key);
+        if (current()) await loadLookIntoThread(target, { silent: true, markReadOnLoad: false });
+        return;
+      }
+      const media = messageMedia(latest, 'lookInto');
+      let files = nativeSentFiles.current.get(key);
+      if (!files?.length) {
+        if (nativeRetryPicker.current) { toast('Finish selecting the previous attachments first.'); return; }
+        files = await new Promise(resolve => {
+          const input = document.createElement('input'); input.type = 'file'; input.multiple = true;
+          input.accept = attachmentAccept('chat'); input.hidden = true; input.dataset.nativeScanRetryPicker = sourceId;
+          let finished = false;
+          const finish = value => { if (finished) return; finished = true; input.remove(); nativeRetryPicker.current = null; resolve(value); };
+          nativeRetryPicker.current = () => finish([]);
+          input.addEventListener('cancel', () => finish([]), { once: true });
+          input.onchange = () => finish([...input.files || []]); document.body.appendChild(input); input.click();
+        });
+      }
+      if (!current() || !files?.length) return;
+      if (!media.length || files.length !== media.length || files.some((file, index) => file.name !== media[index].name
+        || media[index].type && file.type !== media[index].type || media[index].size && file.size !== media[index].size)) {
+        toast.error('Select the original attachments to retry this message.'); return;
+      }
+      // A picker can remain open while an account or moderation state changes.
+      await readFailedNativeDm({ http: axios, target, sourceId, self: lookIntoSelfSubaccountId, current });
+      if (!current() || handle.get()) return;
+      const prepared = await handle.prepare({ verseKey: target.verseKey, verseId: target.verseId == null ? null : Number(target.verseId),
+        threadId: target.threadId, ...(latest.text && latest.text !== '[attachment]' ? { text: latest.text } : {}),
+        ...(latest.replyToMessageId ? { replyToMessageId: latest.replyToMessageId } : {}), files });
+      if (!current()) return; // exact saved operation remains recoverable
+      const local = { files: files.map(makeComposerDraft), preparing: false, row: prepared.row };
+      nativeLocalRef.current[handle.scope] = local;
+      setNativeLocal(old => ({ ...old, [handle.scope]: local }));
+      const result = await handle.send(prepared.liveFiles);
+      await settleNativeSubmission(target, handle, result, owned, current);
+    } catch (error) {
+      const refused = nativeAttachmentRefusal(handle.get());
+      if (owned() && refused) {
+        nativeLocalRef.current[handle.scope]?.files.forEach(revokeComposerDraft);
+        setNativeLocal(old => old[handle.scope] ? { ...old, [handle.scope]: { ...old[handle.scope], files: [] } } : old);
+      }
+      if (current() && !refused) {
+        const screening = lookIntoScreeningOutcome(error);
+        if (screening) showTextScreeningNotice(screening);
+        else toast.error(error?.message || 'The outcome is unknown. Your saved submission is kept.');
+      }
+    } finally {
+      nativeFlights.current.delete(handle.scope);
+      if (current()) setMutatingMessageId(null);
+    }
+  }, [user?.id, draftScope, lookIntoReturnPending, lookIntoSelfSubaccountId, nativeSubmissions, settleNativeSubmission, loadLookIntoThread]);
 
   // Sending a DM (owner, 8B): the message shows at once, greyed, and turns
   // normal when the server has it; no panel and no spinner. Each submission is
@@ -3805,9 +3910,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         if (nativeSendLock.current === handle.scope) { nativeSendLock.current = false; if (current()) setLookIntoSending(false); }
         const result = await handle.send(prepared.liveFiles);
         if (owned() && result?.data) {
-          if (current()) await loadLookIntoThread(target, { silent: true, markReadOnLoad: false });
-          handle.clear();
-          dropNativeLocal(handle.scope);
+          rememberNativeFiles(target, result.data.operation?.resultId, pendingFiles);
+          await settleNativeSubmission(target, handle, result, owned, current);
         }
       } catch (error) {
         if (owned()) {
@@ -3964,19 +4068,23 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       if (nativeSendLock.current === sendFlight) nativeSendLock.current = false;
       if (current()) setLookIntoSending(false);
     }
-  }, [composerCanReply, composerCanSendMedia, composerFiles, composerReply, composerText, loadLookInto, loadLookIntoThread, lookIntoReplyTargetSubaccountId, lookIntoSelfSubaccountId, lookIntoThread, markLookIntoRead, selectedGif, draftScope, setSavedDraft, user?.id, nativeSubmissions, dropNativeLocal, heldLookInto, lookIntoFileRefusal]);
+  }, [composerCanReply, composerCanSendMedia, composerFiles, composerReply, composerText, loadLookInto, loadLookIntoThread, lookIntoReplyTargetSubaccountId, lookIntoSelfSubaccountId, lookIntoThread, markLookIntoRead, selectedGif, draftScope, setSavedDraft, user?.id, nativeSubmissions, rememberNativeFiles, settleNativeSubmission, heldLookInto, lookIntoFileRefusal]);
 
   const recoverNativeSubmission = async (entry, retry = false) => {
     if (nativeFlights.current.has(entry.scope)) return;
-    const owned = recoveryOwner(user?.id), startedScope = draftScope;
-    const current = () => owned() && draftScopeRef.current === startedScope;
+    const owned = recoveryOwner(user?.id), startedScope = draftScope, target = lookIntoThread;
+    const current = () => owned() && nativeRecoveryActive.current && draftScopeRef.current === startedScope && sameLookIntoThread(lookIntoThreadRef.current, target);
     nativeFlights.current.add(entry.scope);
     const handle = nativeSubmissions.forScope(entry.scope);
     try {
       if (!handle.get()) throw Error('This delivery was not saved. Your original selection is still in the composer.');
+      const sourceId = nativeRetrySource(handle.scope);
+      if (sourceId && recoveryStore.get(user?.id, nativeRetryKey(target, sourceId))) {
+        await settleNativeSubmission(target, handle, null, owned, current); return;
+      }
       const result = retry ? await handle.retry((nativeLocalRef.current[entry.scope]?.files || composerFiles).map(draft => draft.file)) : await handle.check();
-      if (!current()) return;
-      if (result?.data) { await loadLookIntoThread(lookIntoThread, { silent: true, markReadOnLoad: false }); handle.clear(); dropNativeLocal(entry.scope); }
+      if (!owned()) return;
+      if (result?.data) await settleNativeSubmission(target, handle, result, owned, current);
       else toast.error("No receipt is visible yet. The original submission is still saved.");
     } catch (error) {
       if (owned() && nativeAttachmentRefusal(handle.get())) {
@@ -5502,10 +5610,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                         return lookIntoMessages.map((message) => {
                           const mine = String(message.senderSubaccountId) === String(lookIntoSelfSubaccountId);
                           const mediaView = mine ? senderMediaView(message) : { removed: false, loadingOnError: false };
-                          const media = mediaView.removed ? [] : messageMedia(message, "lookInto");
+                          const media = mediaView.removed || mediaView.failed ? [] : messageMedia(message, "lookInto");
                           const hideBody = String(message.text || "").trim() === "[attachment]" && media.length > 0;
                           const messageId = message.id || message.messageId;
-                          const canEdit = !mediaView.removed && mine && !message.pending && media.length === 0 && String(message.text || "").trim();
+                          const canEdit = !mediaView.removed && !mediaView.failed && mine && !message.pending && media.length === 0 && String(message.text || "").trim();
                           const isEditing = String(editingMessageId || "") === String(messageId);
                           const isDeleteConfirming = String(deleteConfirmMessageId || "") === String(messageId);
                           const isMutating = String(mutatingMessageId || "") === String(messageId);
@@ -5544,10 +5652,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                 triggerIcon={isPhone ? "vertical" : undefined}
                                 selected={rowSelected}
                                 onSelectedChange={(next) => setSelectedActionMessageId(next ? String(messageId) : null)}
-                                canReply={!mediaView.removed && !message.pending && !message.failed}
+                                canReply={!mediaView.removed && !mediaView.failed && !message.pending && !message.failed}
                                 canEdit={Boolean(canEdit && !isEditing)}
-                                canDelete={!mediaView.removed && mine && !message.pending && !message.failed}
-                                messageText={hideBody || mediaView.removed ? "" : message.text}
+                                canDelete={!mediaView.removed && !mediaView.failed && mine && !message.pending && !message.failed}
+                                messageText={hideBody || mediaView.removed || mediaView.failed ? "" : message.text}
                                 attachments={media}
                                 reportSubject={mine || message.pending || message.failed ? null : {
                                   subjectType: REPORT_SUBJECT_TYPES.VERSE_DM_MESSAGE,
@@ -5603,7 +5711,14 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                     </div>
                                   </div>
                                 ) : null}
-                                {mediaView.removed ? <MediaRemoval guidelines={mediaView.guidelines} /> : isEditing ? (
+                                {mediaView.removed ? <MediaRemoval guidelines={mediaView.guidelines} /> : mediaView.failed ? <div role="status" className="rora-comment-delivery">
+                                  <small>Couldn't be sent</small>
+                                  {message.text && message.text !== '[attachment]' ? <p className="main-chat-text">{linkifyMessage(message.text)}</p> : null}
+                                  <div>
+                                    <button type="button" style={{ minHeight: 48, minWidth: 48 }} disabled={isMutating} onClick={() => void recoverFailedLookInto(message)}>{recoveryStore.get(user?.id, nativeRetryKey(lookIntoThread, String(messageId))) ? 'Finish removal' : 'Retry'}</button>
+                                    <button type="button" style={{ minHeight: 48, minWidth: 48 }} disabled={isMutating} onClick={() => void recoverFailedLookInto(message, true)}>Remove</button>
+                                  </div>
+                                </div> : isEditing ? (
                                   <form className="main-chat-inline-edit" onSubmit={(event) => { event.preventDefault(); void saveLookIntoMessageEdit(message); }}>
                                     <textarea aria-label="Edit message" value={messageEditDraft} onChange={(event) => setMessageEditDraft(event.target.value)} rows={2} maxLength={5000} autoFocus />
                                     <div className="main-chat-inline-edit-actions"><button type="submit" className="main-chat-inline-edit-save" disabled={isMutating || !messageEditDraft.trim()}>{isMutating ? "Saving..." : "Save edit"}</button><button type="button" className="main-chat-inline-edit-cancel" onClick={cancelEditingMainMessage}>Cancel</button></div>

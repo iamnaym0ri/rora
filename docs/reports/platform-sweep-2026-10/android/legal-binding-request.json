@@ -1,6 +1,6 @@
 {
-  "base": "667ff366b9fa03f2db914b44882eb1c0cdea07f6",
-  "mergedServer": "211f625cf82ed388067048712da408b7095310f4",
+  "base": "1a1871905cb093d40e309f39b712b376dc189776",
+  "mergedServer": "60d18b34569083fc627427fb400fc525fd3326e5",
   "activationAllowed": false,
   "files": {
     "rora-frontend/src/Auth.jsx": {
@@ -56,15 +56,15 @@
       "required": "d2cb55e1f4c49c9e48e6da79cb623f951bb091be06b4a3022993e6c8072c6157"
     },
     "rora-frontend/src/main/sections/FeedSection.jsx": {
-      "current": "86405a983cdf525ea41bc8a801788cd4d9efa758915dff152f989b7adf92cc96",
+      "current": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4",
       "required": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4"
     }
   },
   "instruction": "Cumulative only. No intermediate refresh. After all bound-file edits are complete, android publishes one FINAL contract-request with BOUND FILES FINAL: yes; server folds once before the guarded ordinary build and client-source.",
-  "candidate": "Client-work: Main and native Verse post media/removal consumers complete on source and fixtures. Look Into/Verse/Hub terminal failed recovery precedes final candidate.",
+  "candidate": "Client-work: native post consumers carried; Look Into DM terminal failure recovery complete on source/fixtures. Native Verse DM/room and Channel Hub terminal recovery remain before final candidate.",
   "reviewBase": "b5c927f4e56ee2451500688119f70fa7439c4abb",
   "boundFilesFinal": false,
-  "status": "347/349 bindings match. Prior FeedSection and this chunk AestheticPhonePostFocus pending; cumulative request14 files. No intermediate refresh. BOUND FILES FINAL: no.",
+  "status": "348/349 bindings match. Earlier AestheticPhonePostFocus remains pending; no new bound-file edit. Cumulative request14; no intermediate refresh. BOUND FILES FINAL: no.",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
