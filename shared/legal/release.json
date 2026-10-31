@@ -370,7 +370,7 @@
     "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js": "84cdd0f2c37be39b2832510bdca75ef4c6979af13d7909e9ae556a1fc43d7e61",
     "rora-frontend/src/main/moderation/reportSubmission.js": "74edfb6ee7d80b215664821fec211a996825c9cd9ef451ad4803cdd62b78a00e",
     "backend-logic/moderationArch/moderation/reportContext.js": "df9778378b0aaefae672ad3b59424aa4f8b24552cd4b4a6ceb3b901abb738d13",
-    "backend-logic/moderationArch/shared/contracts.js": "2b234a1eea4302c9fc68062f3541e8ba2190406f97a255ed183bac987c60fa02",
+    "backend-logic/moderationArch/shared/contracts.js": "f64f2fd0e57ffc260dd014e8d26036340f54d84ced0861112626c570fc01af07",
     "backend-logic/scripts/sql/MAIN_B5_2026-10-17_report_reason_categories.sql": "1faafbf9b2f08a6503303a7642544789b1bf8f37fe210cd06de2a9037b2300e6",
     "backend-logic/scripts/sql/MAIN_B5_2026-10-17_report_reason_categories.rollback.sql": "eac7707dcc00e03600848098afc876a6ead46d7ee439b87538614adf7a944f47",
     "backend-logic/roraArch/contracts/librarySections.js": "1181afe2c72e200517e6d0d9e536b5cb0638ac438b9d25b98b918a55ffaecc7d",

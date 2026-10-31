@@ -802,7 +802,7 @@ That reveals nothing to the forwarder, who already sees the content, so there is
 
 ### 12.2 Release entries and legal facts
 
-- **Migration 18**, sha256 `79c14387788bb262e292c7cd84bb6d8b41435b9401bf5e95c6c08d71091241aa`; rollback `96d52e21fe14de4e13a6f778500425a2957bb9b0209144251b3683c6f235e891`.
+- **Migration 18**, sha256 `9262d23109a63ed8216639027d31c5d1df7f2a34c96bdc0dae61a52a2589d6e5`; rollback `798a11f13e39dab881432eb3ecee9b76905786cddb71ac4364224b619d0ae6a9` (§16 folded in the `child_grooming` reason; before that `79c14387…` / `96d52e21…`).
   - **Sensitivity:** child-safety evidence and legal hold; two new triggers on existing tables, both exception-guarded; it opens child-safety cases for reported DM messages; no existing table, function, row, RLS or grant changes.
   - **Rollback:** data-preserving (the rows are kept, renamed aside).
   - **Prerequisite reads:** the two `cs3-*` scripts.
@@ -993,3 +993,71 @@ That reveals nothing to the forwarder, who already sees the content, so there is
 - **Bindings refreshed (3):** `readFilter.js` → `3f765f92…`, `embed-worker/rora_embed_worker.py` → `b701d783…`, `moderationArch/shared/contracts.js` → `2b234a1e…`. `checkLegalRelease`: the 4 inherited issues plus android's `rora-frontend` bytes. `activationAllowed=false`.
 
 **Next:** the `child_grooming` report reason (#256), then the ONE CS server-source (LEGAL FACTS a-g; android's latest cumulative binding request, with hashes verified).
+
+## 16. The `child_grooming` report reason (owner decision 31 Oct, CS-3 / PS-SAFE-API-908), and the interim web release receipt
+
+### 16.1 The reason (source, disposable DB)
+
+**The decision:** label "A child is being groomed or exploited", code `child_grooming`. It routes to the child-safety queue like `csam` and triggers the same DM conversation preservation (migration 18: the same window and 1-year hold).
+
+**What changed:**
+- **API vocabulary** (`moderationArch/shared/contracts.js`):
+  - `REASON_CODES.CHILD_GROOMING` is added;
+  - `MAIN_REPORT_REASONS` lists it directly after CSAM (`detailsRequired` false), so `GET /rora/main/moderation/report-reasons` serves it and `POST /report` accepts it;
+  - it joins `CHILD_SAFETY_RESTRICTED_CODES`. The portal therefore pins such reports in the child-safety section (`childSafetyReasonCodes`), the subject goes only through the child-safety workflow, and its owner is never told the reason (`ownerSafeReasonCode` null).
+- **It is NOT added to `HARD_POLICY_REASONS`:** one report doesn't quarantine on arrival (csam does); the ordinary thresholds apply. This is recorded in the contract as a one-line coordinator or owner choice.
+- **Migration 18** (now sha256 `9262d231…`; rollback `798a11f1…`; still source-only, so the reason is folded in rather than added as a new migration):
+  - `content_reports_reason_code_check` accepts it: a superset, NOT VALID then validated (live: 3 reports, all `spam`).
+  - `media_safety_restricted_codes_v1` lists it. The function is replaced only from its live md5 `feff0b11…`. Live, no index, constraint or view uses it; four functions call it.
+  - The report trigger and the preservation function accept `csam` or `child_grooming` (NULL-safe).
+  - The prerequisite check now also requires the restricted set.
+  - **Rollback:** the restricted set returns to its exact live definition. The constraint returns to its live list only when no report uses the code; otherwise it keeps it with a NOTICE and rewrites no row.
+- **The same restricted set in all four places:** API, database, portal (`rora-admin-portal/src/lib/constants.js` reason list and label, `mediaSafety.js`) and the media worker (`media_policy.py`). The portal change ships with the portal dist rebuild, which is already a release-2 grant step.
+- **Contract `report-reasons-2026-10-31.1`** (`contracts/report-reasons-contract.json`). For android: add the entry after csam in `rora-frontend/src/main/moderation/reportCatalog.js`. Before release 2 the live server refuses the code. Never select it on a real account.
+
+### 16.2 Proof
+
+- **`node tests/cs3ConversationPreservation.pgproof.mjs`: 17/17** (2 new checks).
+  - **Before 18:** the LIVE reason constraint refuses `child_grooming` (23514), and the LIVE restricted set is md5-identical and lacks it.
+  - **After 18:** it is accepted and restricted (the exact array). A participant's `child_grooming` report on a Main DM message preserves the conversation exactly as csam does: the anchor, 151 messages, the 1-year hold, the case opened or reused. An outsider's report preserves nothing.
+  - **Rollback:** the restricted set returns to `feff0b11…` exactly; the constraint keeps the code with a NOTICE because reports use it; re-applying works.
+- **`npx vitest run tests/reportReasonsContract.test.mjs`: 5/5.**
+  - The list order and label equal the contract.
+  - It is restricted, child-safety-queued, owner-safe and not hard policy.
+  - The database, portal and worker restricted sets equal the API's. The database list has never carried the API-only L1 code `child_safety_match`, and that stays unchanged.
+  - Migration 18's reason constraint equals the API's reportable vocabulary exactly.
+  - Both preservation conditions name the reason.
+- **Updated pins:**
+  - `mainBatch5Reports` (eleven reasons);
+  - `embed-worker/proofs/media_policy_contract.py` 18/18;
+  - `mainBatch5ReportReasons.pgproof` 9/9: the B5 migration's list is now "the vocabulary without 18's later addition".
+- **Other suites:**
+  - `cs2ReportCallContext.pgproof` 10/10;
+  - **whole vitest 3671/3671, 0 failed files**;
+  - node:test `msgMediaSafetyRelease` 14/14, `msgMediaSafetyUnits` 23/23, `publicationGate.pgproof` 9/9, `seedAssetReports.pgproof` 5/5, `privPortalMount` 10/10;
+  - worker `scan_parts` 18/18, `scan_failed` 8/8.
+- **Live read** (`evidence/catalog/cs3-grooming-prereq.mjs`, read-only, names and counts only):
+  - the report constraints;
+  - report counts by reason (3, all `spam`);
+  - no index, constraint or view on the restricted set (four calling functions);
+  - no trigger on `content_reports`;
+  - the case constraints.
+
+### 16.3 The interim privacy web release: LIVE-VERIFIED (PS-LEGAL-API-042 interim)
+
+- **Applied by the owner-granted direct session, 31 Oct 06:43-06:53Z.**
+  - Vercel `dpl_4Ac9eiFvndW8XD5cXZrmdwqqquXK` from `server/privacy-interim-web` `e3fe4906` serves rorasocial.com, app. and www.
+  - The passive check found section `safety-checks-interim` and its paragraph on both hosts (false before the deploy).
+  - Rollback target: `dpl_5zYtrzG7igbziiHaAMGC8AH2FyUN`. The API is unchanged (`662e3cf2`).
+- **The receipt** is copied verbatim from `a57cfc6d` to `interim-web-deploy-receipt.md` (sha256 `0ef63406…`).
+- **`findings.json` 042:** `interim.state` is live-verified. The finding stays open for the full revision at the seal.
+- **Release 2 carries the same notice:** `shared/legal/catalog.json` here equals `e3fe4906`'s (no diff), and `CurrentPolicy.jsx` (`c37dee83`) is on android's branch. The CS server-source folds its binding.
+
+### 16.4 Release entries (release 2)
+
+- **Migration 18:** the new sha256 and rollback are above (§12.2 is updated). It still runs after 01 and 04. SENSITIVE: a constraint on an existing table plus the restricted set; it only widens what is protected. Pre-approved.
+- **Before applying 18:** confirm `media_safety_restricted_codes_v1` md5 is still `feff0b11…` (18 refuses otherwise).
+- **Verify after applying:** the reason constraint lists `child_grooming`, and the restricted array ends with `child_grooming`.
+- **Binding refreshed (1):** `moderationArch/shared/contracts.js` → `f64f2fd0…`. `checkLegalRelease`: the 4 inherited issues plus android's `rora-frontend` bytes. `activationAllowed=false`.
+
+**Next:** the ONE CS server-source: LEGAL FACTS (a)-(g), plus android's latest cumulative binding request (verify every hash at that commit and name it). The iMac reviews it as one delta from `1bc24f8a` (the #1405 facets carry).

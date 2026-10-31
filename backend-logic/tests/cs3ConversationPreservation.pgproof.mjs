@@ -66,6 +66,14 @@ try {
     CREATE TABLE public.content_reports (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), reporter_user_id bigint, reporter_subaccount_id bigint,
       subject_type text NOT NULL, subject_id text NOT NULL, origin_architecture text NOT NULL, verse_type text, reason_code text NOT NULL, details text,
       status text NOT NULL, resolved_by uuid, created_at timestamptz NOT NULL DEFAULT now(), resolved_at timestamptz);
+    -- LIVE (evidence/catalog/cs3-grooming-prereq-results.json, 31 Oct): the reason constraint and the restricted set.
+    ALTER TABLE ONLY public.content_reports ADD CONSTRAINT content_reports_reason_code_check CHECK ((reason_code = ANY (ARRAY['illegal_content'::text, 'csam'::text, 'credible_threat'::text, 'doxxing'::text, 'targeted_harassment'::text, 'spam'::text, 'coordinated_abuse'::text, 'self_harm'::text, 'misinformation'::text, 'adult_policy_violation'::text, 'impersonation'::text, 'copyright'::text, 'hate_speech'::text, 'violent_content'::text, 'other'::text])));
+    CREATE OR REPLACE FUNCTION public.media_safety_restricted_codes_v1()
+ RETURNS text[]
+ LANGUAGE sql
+ IMMUTABLE PARALLEL SAFE
+ SET search_path TO 'pg_catalog'
+AS $function$ SELECT ARRAY['csam','csam_match','csam_uncertain','csam_suspected_derived','child_safety_review_priority']::text[] $function$;
     CREATE TABLE public.main_message_threads (id bigint PRIMARY KEY, kind text NOT NULL, title text, meta jsonb NOT NULL DEFAULT '{}', created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
     CREATE TABLE public.main_message_participants (thread_id bigint NOT NULL, user_id bigint NOT NULL, joined_at timestamptz NOT NULL DEFAULT now(), last_read_at timestamptz NOT NULL DEFAULT now(), closed_at timestamptz, role text NOT NULL DEFAULT 'member');
     CREATE TABLE public.main_messages (id bigint PRIMARY KEY, thread_id bigint NOT NULL, sender_id bigint NOT NULL, body text NOT NULL, meta jsonb NOT NULL DEFAULT '{}',
@@ -132,6 +140,14 @@ try {
     INSERT INTO owned_media_objects (bucket, object_key, owner_user_id) VALUES ('rora-media', 'main/messages/1/28/a.jpg', 28), ('rora-media', 'main/messages/1/28/b.jpg', 28);
     -- b.jpg's removal had already begun: it must be recorded as not held, never claimed.
     INSERT INTO media_storage_fences (bucket, object_key, state, started_at) VALUES ('rora-media', 'main/messages/1/28/b.jpg', 'removing', now());`);
+
+  const RESTRICTED_LIVE_MD5 = "feff0b113a33b7d8ca4c7504d6901676";
+  const restrictedMd5 = async () => (await one("SELECT md5(pg_get_functiondef('public.media_safety_restricted_codes_v1()'::regprocedure)) m")).m;
+  await check("before 18: the live reason constraint refuses child_grooming; the live restricted set is md5-identical and lacks it", async () => {
+    assert.equal(await restrictedMd5(), RESTRICTED_LIVE_MD5);
+    assert.equal((await refusal(report(30, "main_dm_message", anchor, "child_grooming")))?.code, "23514");
+    assert.equal((await one("SELECT 'child_grooming' = ANY (media_safety_restricted_codes_v1()) x")).x, false);
+  });
 
   await check("apply: 18 applies and re-applies (idempotent); the two triggers exist", async () => {
     await db.query(m18);
@@ -201,6 +217,23 @@ try {
     for (const r of [outsider, spam, missing]) assert.equal(await preservationFor(r), undefined);
     assert.equal((await one("SELECT count(*)::int n FROM content_reports WHERE id = ANY($1::uuid[])", [[outsider, spam, missing]])).n, 3);
     assert.equal((await one("SELECT count(*)::int n FROM child_safety_conversation_preservation_failures")).n, 0);
+  });
+
+  await check("child_grooming (owner, 31 Oct): accepted, restricted, and a participant's report preserves the conversation exactly as csam does", async () => {
+    assert.equal((await one("SELECT 'child_grooming' = ANY (media_safety_restricted_codes_v1()) x")).x, true);
+    assert.deepEqual((await one("SELECT media_safety_restricted_codes_v1() s")).s,
+      ["csam", "csam_match", "csam_uncertain", "csam_suspected_derived", "child_safety_review_priority", "child_grooming"]);
+    const grooming = await report(30, "main_dm_message", anchor, "child_grooming");
+    const p = await preservationFor(grooming);
+    assert.ok(p, "preserved by the report's own transaction");
+    assert.equal(p.trigger_kind, "child_safety_report");
+    assert.equal(p.conversation_kind, "main"); assert.equal(p.anchor_message_id, String(anchor));
+    assert.equal(p.message_count, 151);
+    assert.deepEqual(p.window_rule, { before: 100, daysBefore: 30, after: 50, daysAfter: 7 });
+    assert.ok(p.preserve_until - p.preserved_at >= 365 * 24 * 3600 * 1000, "the same 1-year hold");
+    assert.ok(p.case_reference, "the message's child-safety case is opened or reused");
+    const outsider = await report(40, "main_dm_message", anchor, "child_grooming");
+    assert.equal(await preservationFor(outsider), undefined, "a reporter outside the conversation preserves nothing");
   });
 
   await check("a csam report on an account preserves the reporter's direct Main conversation with it (the report's time is the anchor); none for a self-report or no direct conversation", async () => {
@@ -303,8 +336,18 @@ try {
 
   await check("rollback keeps every preserved row (renamed aside) and removes the triggers and functions; re-apply works", async () => {
     const before = (await one("SELECT count(*)::int n FROM child_safety_preserved_messages")).n;
+    const notices = [];
+    const watcher = new pg.Client({ connectionString: db.connectionString });
+    await watcher.connect();
+    watcher.on("notice", (n) => notices.push(n.message));
+    await watcher.query(m18Rollback);
+    await watcher.end();
     await db.query(m18Rollback);
-    await db.query(m18Rollback);
+    assert.equal(await restrictedMd5(), RESTRICTED_LIVE_MD5, "the restricted set returns to its live definition exactly");
+    const groomingReports = (await one("SELECT count(*)::int n FROM content_reports WHERE reason_code = 'child_grooming'")).n;
+    assert.ok(groomingReports > 0);
+    assert.ok(notices.some((m) => m.includes(`${groomingReports} report(s) use child_grooming`)), "kept with a notice: reports use it");
+    assert.match((await one("SELECT pg_get_constraintdef(oid) d FROM pg_constraint WHERE conname = 'content_reports_reason_code_check'")).d, /child_grooming/);
     assert.equal((await one("SELECT count(*)::int n FROM child_safety_preserved_messages_rolled_back")).n, before);
     assert.equal((await one("SELECT count(*)::int n FROM pg_trigger WHERE NOT tgisinternal AND tgrelid = 'public.content_reports'::regclass")).n, 0);
     assert.equal((await one("SELECT to_regprocedure('public.preserve_child_safety_conversation_v1(text,uuid,uuid)') f")).f, null);

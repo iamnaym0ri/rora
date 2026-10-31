@@ -1,0 +1,44 @@
+{
+  "contract": "report-reasons",
+  "version": "report-reasons-2026-10-31.1",
+  "register": "PS-SAFE-API-908 (CS-3). Owner decision 31 Oct 2026: a user report reason for grooming or enticement of a child.",
+  "status": "Built on server source (migration 18 + the API vocabulary); live with release 2. Before release 2 the live API and database refuse the code (POST answers 400 for an unknown reason).",
+  "decision": "Owner, 31 Oct 2026: label \"A child is being groomed or exploited\", reason code child_grooming. It routes to the child-safety queue like csam and triggers the same DM conversation preservation (migration 18: the same window, the same 1-year legal hold).",
+  "reason": {
+    "code": "child_grooming",
+    "label": "A child is being groomed or exploited",
+    "detailsRequired": false,
+    "position": "directly after csam in the Report overlay list"
+  },
+  "endpoints": {
+    "GET /rora/main/moderation/report-reasons": "now lists the reason (MAIN_REPORT_REASONS, backend-logic/moderationArch/shared/contracts.js), in the owner's order; detailsRequired false",
+    "POST /rora/main/moderation/report": "accepts reasonCode child_grooming for every reportable subject (the same body, typed errors and receipts as any reason; CS-2's optional call_session_id included)"
+  },
+  "listOrder": [
+    "spam",
+    "targeted_harassment",
+    "hate_speech",
+    "violent_content",
+    "adult_policy_violation",
+    "csam",
+    "child_grooming",
+    "self_harm",
+    "copyright",
+    "misinformation",
+    "other"
+  ],
+  "serverEffects": {
+    "queue": "a child-safety report: pinned in the portal's child-safety section, never grouped or paged with ordinary reports (childSafetyReasonCodes = the restricted set)",
+    "restricted": "in the one restricted child-safety set (API, database media_safety_restricted_codes_v1, portal, media worker): a subject carrying it is handled only through the child-safety workflow, its bytes are never shown in the ordinary review viewer, an ordinary moderator cannot clear it, and its owner is never told the reason (ownerSafeReasonCode null)",
+    "preservation": "on a Main DM message, a Verse DM message, an account or a Verse persona reported by a participant: the related conversation is preserved exactly as for csam (the anchor plus up to 100 earlier messages from 30 days and 50 later from 7 days; 1-year hold; restricted export), and a reported message's child-safety case is opened or reused",
+    "notHardPolicy": "one report does not quarantine the content automatically (unlike csam); the ordinary report thresholds still apply. A coordinator or owner decision can make it hard policy (one entry in HARD_POLICY_REASONS)"
+  },
+  "forAndroid": [
+    "Add { code: 'child_grooming', label: 'A child is being groomed or exploited' } directly after csam in rora-frontend/src/main/moderation/reportCatalog.js REPORT_REASONS (and wherever a native or Verse report list mirrors it), detailsRequired false.",
+    "Before release 2 is live, the server refuses the code: if the client must ship first, show the entry only when GET /report-reasons lists it.",
+    "Testing (SWEEP-SOCIAL): never select this reason, or csam, on a real account; prove it with fixtures or a mocked server only."
+  ],
+  "forImac": [
+    "Native report lists, if any, follow the same entry and position; review the server change in the CS server-source."
+  ]
+}

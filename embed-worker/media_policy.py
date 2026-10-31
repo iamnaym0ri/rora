@@ -71,6 +71,8 @@ SUITABILITY_REASON_CODES = frozenset({
 #: One shared set: worker, queue filters, clear guards and byte withholding.
 CHILD_SAFETY_RESTRICTED_CODES = frozenset({
     "csam", "csam_match", "csam_uncertain", "csam_suspected_derived", "child_safety_review_priority",
+    # PLATFORM-SWEEP CS-3 (owner, 31 Oct): a member's report of grooming or enticement of a child.
+    "child_grooming",
 })
 #: Never emitted again. Kept so historic holds stay restricted and on the floor.
 LEGACY_ONLY_CODES = frozenset({"csam_suspected_derived"})

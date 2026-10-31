@@ -5,7 +5,8 @@
 -- Purpose: enticement and trafficking, which the REPORT Act added to the reporting duty, mostly happen in DMs.
 --
 --   * WHEN (database triggers, atomic with the event that starts them):
---       - a report with reason 'csam' on a Main DM message (main_dm_message), a Verse DM message
+--       - a report with reason 'csam' or 'child_grooming' (owner decision 31 Oct: "A child is being groomed or
+--         exploited", the same child-safety queue and the same preservation) on a Main DM message (main_dm_message), a Verse DM message
 --         (verse_dm_message), an account (user_profile: the direct Main conversation between reporter and
 --         reported) or a Verse persona (verse_profile: the direct Verse conversation between them);
 --       - a CHILD-SAFETY-L1 match whose upload belonged to a conversation (evidence.conversation_id: a Main
@@ -32,6 +33,12 @@
 --     child-safety evidence, retention past one year is a later, deliberate owner decision. No column
 --     references rora, so the copy outlives the messages and the accounts (the evidence precedent).
 --
+--   * THE child_grooming REASON (owner, 31 Oct): content_reports_reason_code_check accepts it (a superset, added NOT VALID
+--     then validated; live 31 Oct: 3 reports, all 'spam'), and the one restricted child-safety set
+--     (media_safety_restricted_codes_v1, mirrored in the API, the portal and the media worker) includes it, so a
+--     subject carrying it is handled only through the child-safety workflow and its owner is never told the reason.
+--     The set's function is replaced only from its live definition (md5 feff0b11...) or when it already lists the
+--     code; live 31 Oct no index, constraint or view uses it (four functions call it).
 -- SENSITIVITY: child-safety evidence and legal-hold storage; two new triggers on existing tables
 -- (content_reports, child_safety_known_content_evidence), both exception-guarded so they can never block the
 -- insert; it opens child-safety cases for reported DM messages. Pre-approved (owner A3). No existing table,
@@ -52,10 +59,36 @@ BEGIN
     'child_safety_preserved_media', 'child_safety_known_content_evidence', 'media_storage_references', 'owned_media_objects',
     'privileged_accounts']) n WHERE to_regclass('public.' || n) IS NULL;
   IF missing IS NOT NULL OR to_regprocedure('public.touch_media_fence_v1(text,text)') IS NULL
+     OR to_regprocedure('public.media_safety_restricted_codes_v1()') IS NULL
      OR to_regprocedure('public.child_safety_operator_session_v1(uuid,uuid)') IS NULL THEN
-    RAISE EXCEPTION 'child_safety_conversations prerequisite missing: %', coalesce(missing, 'touch_media_fence_v1 / child_safety_operator_session_v1');
+    RAISE EXCEPTION 'child_safety_conversations prerequisite missing: %', coalesce(missing, 'touch_media_fence_v1 / child_safety_operator_session_v1 / media_safety_restricted_codes_v1');
   END IF;
 END $$;
+
+-- The child_grooming report reason (owner, 31 Oct) and the restricted child-safety set.
+DO $grooming$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'public.content_reports'::regclass
+                  AND conname = 'content_reports_reason_code_check' AND pg_get_constraintdef(oid) LIKE '%''child_grooming''%') THEN
+    ALTER TABLE public.content_reports DROP CONSTRAINT IF EXISTS content_reports_reason_code_check;
+    ALTER TABLE public.content_reports ADD CONSTRAINT content_reports_reason_code_check CHECK (reason_code IN (
+      'illegal_content','csam','child_grooming','credible_threat','doxxing','targeted_harassment','spam','coordinated_abuse',
+      'self_harm','misinformation','adult_policy_violation','impersonation','copyright','hate_speech','violent_content','other')) NOT VALID;
+    ALTER TABLE public.content_reports VALIDATE CONSTRAINT content_reports_reason_code_check;
+  END IF;
+  IF NOT ('child_grooming' = ANY (public.media_safety_restricted_codes_v1())) THEN
+    IF md5(pg_get_functiondef('public.media_safety_restricted_codes_v1()'::regprocedure)) IS DISTINCT FROM 'feff0b113a33b7d8ca4c7504d6901676' THEN
+      RAISE EXCEPTION 'PS-SWEEP 18 refused: media_safety_restricted_codes_v1 drifted from its live definition';
+    END IF;
+    EXECUTE $def$CREATE OR REPLACE FUNCTION public.media_safety_restricted_codes_v1()
+ RETURNS text[]
+ LANGUAGE sql
+ IMMUTABLE PARALLEL SAFE
+ SET search_path TO 'pg_catalog'
+AS $function$ SELECT ARRAY['csam','csam_match','csam_uncertain','csam_suspected_derived','child_safety_review_priority','child_grooming']::text[] $function$$def$;
+  END IF;
+END
+$grooming$;
 
 CREATE TABLE IF NOT EXISTS public.child_safety_preserved_conversations (
   preservation_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -167,7 +200,7 @@ BEGIN
     SELECT x.preservation_id INTO v_existing FROM public.child_safety_preserved_conversations x WHERE x.content_report_id = p_report;
     IF v_existing IS NOT NULL THEN RETURN v_existing; END IF;
     SELECT * INTO r FROM public.content_reports x WHERE x.id = p_report;
-    IF NOT FOUND OR r.reason_code IS DISTINCT FROM 'csam' OR r.reporter_user_id IS NULL THEN RETURN NULL; END IF;
+    IF NOT FOUND OR r.reason_code IS NULL OR r.reason_code NOT IN ('csam', 'child_grooming') OR r.reporter_user_id IS NULL THEN RETURN NULL; END IF;
     v_actor := r.reporter_user_id;
     v_anchor_at := r.created_at;
     IF r.subject_type = 'main_dm_message' THEN
@@ -363,7 +396,7 @@ REVOKE ALL ON FUNCTION public.child_safety_preserve_reported_conversation_v1(), 
 DROP TRIGGER IF EXISTS content_reports_preserve_child_safety_conversation ON public.content_reports;
 CREATE TRIGGER content_reports_preserve_child_safety_conversation
   AFTER INSERT ON public.content_reports
-  FOR EACH ROW WHEN (NEW.reason_code = 'csam' AND NEW.subject_type IN ('main_dm_message', 'verse_dm_message', 'user_profile', 'verse_profile'))
+  FOR EACH ROW WHEN (NEW.reason_code IN ('csam', 'child_grooming') AND NEW.subject_type IN ('main_dm_message', 'verse_dm_message', 'user_profile', 'verse_profile'))
   EXECUTE FUNCTION public.child_safety_preserve_reported_conversation_v1();
 DROP TRIGGER IF EXISTS known_content_evidence_preserve_conversation ON public.child_safety_known_content_evidence;
 CREATE TRIGGER known_content_evidence_preserve_conversation

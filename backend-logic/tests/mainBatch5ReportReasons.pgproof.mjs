@@ -77,7 +77,9 @@ try {
     const row = await reasonCheck();
     assert.equal(row.convalidated, true);
     const codes = [...row.def.matchAll(/'([a-z_]+)'::text/g)].map((match) => match[1]).sort();
-    assert.deepEqual(codes, [...ALL_REASON_CODES].sort());
+    // PLATFORM-SWEEP 18 (CS-3, owner 31 Oct) adds child_grooming on top of this migration; tests/reportReasonsContract
+    // pins 18's list to the whole vocabulary, so this one is the vocabulary without that later addition.
+    assert.deepEqual(codes, [...ALL_REASON_CODES].filter((code) => code !== 'child_grooming').sort());
   });
   await check('after: hate_speech and violent_content are accepted; an unknown code is still refused', async () => {
     await insert(3, 'hate_speech'); await insert(4, 'violent_content');

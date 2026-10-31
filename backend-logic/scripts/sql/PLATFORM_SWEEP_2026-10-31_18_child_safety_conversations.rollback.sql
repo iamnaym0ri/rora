@@ -22,4 +22,27 @@ BEGIN
     END IF;
   END LOOP;
 END $$;
+-- The child_grooming reason: the restricted set returns to its live definition exactly (md5 feff0b11...). The
+-- report constraint returns to its live list only when no report uses the code (rows are never rewritten): with
+-- such reports present it keeps 'child_grooming' and says how many.
+CREATE OR REPLACE FUNCTION public.media_safety_restricted_codes_v1()
+ RETURNS text[]
+ LANGUAGE sql
+ IMMUTABLE PARALLEL SAFE
+ SET search_path TO 'pg_catalog'
+AS $function$ SELECT ARRAY['csam','csam_match','csam_uncertain','csam_suspected_derived','child_safety_review_priority']::text[] $function$;
+DO $$
+DECLARE n int;
+BEGIN
+  SELECT count(*) INTO n FROM public.content_reports WHERE reason_code = 'child_grooming';
+  IF n > 0 THEN
+    RAISE NOTICE 'PS-SWEEP 18 rollback: % report(s) use child_grooming; the reason constraint keeps it (no row is rewritten)', n;
+  ELSIF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'public.content_reports'::regclass
+                 AND conname = 'content_reports_reason_code_check' AND pg_get_constraintdef(oid) LIKE '%''child_grooming''%') THEN
+    ALTER TABLE public.content_reports DROP CONSTRAINT content_reports_reason_code_check;
+    ALTER TABLE public.content_reports ADD CONSTRAINT content_reports_reason_code_check CHECK (reason_code IN (
+      'illegal_content','csam','credible_threat','doxxing','targeted_harassment','spam','coordinated_abuse',
+      'self_harm','misinformation','adult_policy_violation','impersonation','copyright','hate_speech','violent_content','other'));
+  END IF;
+END $$;
 COMMIT;

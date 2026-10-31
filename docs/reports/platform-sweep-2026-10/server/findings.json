@@ -914,7 +914,8 @@
     "evidence": [
       "live GET /rora/main/legal/catalog 28 Oct: documents terms 2026-03-12, privacy 2026-09-05 (plus the r5 drafts)",
       "shared/legal/release.json intendedSelection",
-      "child-safety-l1-disclosures.md (drafts)"
+      "child-safety-l1-disclosures.md (drafts)",
+      "interim-web-deploy-receipt.md: live passive check 31 Oct 06:50Z, both hosts, section and paragraph present (live)"
     ],
     "proof": "live (passive) + source",
     "status": "open",
@@ -926,9 +927,11 @@
     "owner_decision_needed": true,
     "interim": {
       "decision": "owner 31 Oct 2026: interim disclosure section safety-checks-interim on the served privacy text, without activating v2",
-      "state": "server part on source (shared/legal/catalog.json interimNotices; no document, hash, acceptance or database change); android renders it (CurrentPolicy.jsx); shipping is a web-only owner grant that can come before release 2",
-      "report": "privacy-interim-notice-proposal.md; phase3-round3.md §9.2"
-    }
+      "state": "LIVE-VERIFIED (web-only owner grant, server direct session, 31 Oct 2026 06:43-06:53Z): Vercel dpl_4Ac9eiFvndW8XD5cXZrmdwqqquXK from server/privacy-interim-web e3fe4906 on rorasocial.com, app. and www; the passive check found section safety-checks-interim and its paragraph on both hosts (false before the deploy); rollback target dpl_5zYtrzG7igbziiHaAMGC8AH2FyUN; API unchanged (662e3cf2). Release 2 carries the same notice (catalog interimNotices + CurrentPolicy.jsx stay in the CS server-source).",
+      "report": "privacy-interim-notice-proposal.md; phase3-round3.md §9.2",
+      "receipt": "interim-web-deploy-receipt.md (copied verbatim from server/privacy-interim-web a57cfc6d)"
+    },
+    "status_note": "open for the full revision (r5/r6 or successors at the seal); the interim disclosure is live-verified"
   },
   {
     "id": "PS-SAFE-API-043",
