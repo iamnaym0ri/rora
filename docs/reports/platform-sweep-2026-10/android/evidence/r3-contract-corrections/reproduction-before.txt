@@ -1,0 +1,7 @@
+Command: node docs/reports/platform-sweep-2026-10/android/evidence/r3-contract-corrections/server-data-delete-404.repro.mjs rora-frontend/src/main/settings
+Source: 594b91410a8ec90aecef0d36e07b8c2700669089 before the correction (controller equal to reviewed 3eef61b3).
+Exit: 0
+after send failure + 404: {"pending":true,"error":"Deletion is not confirmed. The original request is kept. Check status; do not submit another deletion."}
+after 3 more checks: {"pending":true,"posts":1}
+end link refused on this device: "A parent request is still unconfirmed. Check its status before ending the link."
+REPRODUCED R3C-1

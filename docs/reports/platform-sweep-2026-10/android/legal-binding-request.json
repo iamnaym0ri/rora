@@ -1,5 +1,5 @@
 {
-  "base": "a7e56ba1b2b042c78a9209362d6d8c272d64ec85",
+  "base": "594b91410a8ec90aecef0d36e07b8c2700669089",
   "mergedServer": "1bc24f8a6314faf4b74c81ebaba1ac2b0a70f318",
   "activationAllowed": false,
   "files": {
@@ -36,9 +36,9 @@
       "required": "2f91ac3f47d16e600aecea0c69761fcae08f5a49d7f649c9dcfe1b617c8ef539"
     }
   },
-  "instruction": "Intermediate client-work only: do not refresh yet. Carry this cumulative eight-file request to the next client-source; preserve unrelated bindings and activationAllowed=false. Remaining CS-1 consumers may require another bound edit.",
-  "candidate": "containing client-work commit; CS-1 Reader and visual refusals",
+  "instruction": "Coordinator: arrange the server-owned cumulative binding refresh as the prerequisite to the requested client-source, then schedule the guarded ordinary build. Apply these eight hashes once, preserving unrelated bindings and activationAllowed=false. No further bound-file edits for this narrow candidate; later CS work is a separate delta.",
+  "candidate": "Containing R3C-1/R3C-2 correction commit; ordinary candidate build awaits the two inherited CS-1 bindings.",
   "reviewBase": "b5c927f4e56ee2451500688119f70fa7439c4abb",
-  "boundFilesFinal": false,
-  "status": "Six of eight hashes match; two contract-required CS-1 settings edits pending the cumulative client-source refresh."
+  "boundFilesFinal": true,
+  "status": "Six of eight hashes match; same two inherited CS-1 hashes pending. No new bound-file edit in the R3C correction. Final for this narrow candidate."
 }

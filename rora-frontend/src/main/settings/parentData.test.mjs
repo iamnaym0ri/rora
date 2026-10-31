@@ -34,7 +34,7 @@ function harness({ role = 'parent', store: supplied, owns, emit } = {}) {
   };
   const controller = createParentDataController({ account: role === 'parent' ? 998 : 999, link: { ...link, role }, api, store, owns, emit, newId: () => id,
     exportData: async data => { exports.push(data); return 'download_requested'; }, changed: () => state.changes++, invalidated: () => state.invalidations++ });
-  return { controller, store, state, calls, exports };
+  return { controller, store, state, calls, exports, api };
 }
 test('snapshot is bound to linked teen; known categories only; plain JSON values, never markup', () => {
   const data = parentData(); const snapshot = parentDataSnapshot(data, link);
@@ -87,14 +87,95 @@ test('lost acknowledgement recovers result by status with no second mutation', a
   const h = harness(); h.state.loss = 'after'; await h.controller.delete(['avatar'], true);
   assert.equal(h.state.writes, 1); assert.equal(h.controller.state().pending, null); assert(h.calls.some(c => c[1].includes('/operations/')));
 });
-test('404 is unknown: original request survives checks/remount, never resends', async () => {
+test('404 is unknown: checks/remount retain the original and only offer explicit retry', async () => {
   const h = harness(); h.state.loss = 'before'; await h.controller.delete(['usage'], true);
   const saved = h.store.get(998, dataKey(link.linkId)); assert(saved); assert.match(h.controller.state().error, /not confirmed/);
+  assert.equal(h.controller.state().retryAllowed, true);
   await h.controller.check(); await h.controller.delete(['avatar'], true); assert.equal(h.state.writes, 1);
   h.controller.stop(); const next = harness({ store: h.store }); await next.controller.start();
   assert.equal(next.state.writes, 0); assert.deepEqual(next.controller.state().pending, saved);
+  assert.equal(next.controller.state().retryAllowed, true);
   next.state.record = { operationId: id, kind: 'data_deleted', status: 200, result: { ok: true, operationId: id, deleted: ['usage'], notDeleted: [] } };
   await next.controller.check(); assert.equal(next.controller.state().pending, null); assert.equal(next.state.writes, 0);
+  assert.equal(next.controller.state().retryAllowed, false);
+});
+
+test('explicit retry checks status again and dispatches one identical durable request', async () => {
+  const h = harness(); h.state.loss = 'before'; await h.controller.delete(['avatar', 'usage'], true);
+  const original = h.calls.find(row => row[0] === 'post'); const saved = h.store.get(998, dataKey(link.linkId));
+  h.state.loss = ''; const before = h.calls.length;
+  await Promise.all([h.controller.retry(), h.controller.retry(), h.controller.delete(['profile_text'], true)]);
+  assert.equal(h.calls[before][0], 'get'); assert(h.calls[before][1].endsWith(`/operations/${saved.id}`));
+  const retried = h.calls.filter(row => row[0] === 'post'); assert.equal(retried.length, 2);
+  assert.equal(retried[1][1], original[1]); assert.deepEqual(retried[1][2], original[2]);
+  assert.equal(retried[1][3].headers['Idempotency-Key'], original[3].headers['Idempotency-Key']);
+  assert.deepEqual(h.controller.state().result.deleted, saved.body.scopes);
+  assert.equal(h.store.get(998, dataKey(link.linkId)), null); assert.equal(h.state.changes, 1);
+});
+
+test('a late committed receipt found on retry settles without another POST', async () => {
+  const h = harness(); h.state.loss = 'before'; await h.controller.delete(['usage'], true);
+  h.state.record = { operationId: id, kind: 'data_deleted', status: 200, result: { ok: true, operationId: id, deleted: ['usage'], notDeleted: [] } };
+  await h.controller.retry(); assert.equal(h.state.writes, 1); assert.equal(h.controller.state().pending, null);
+  assert.equal(h.controller.state().retryAllowed, false); assert.equal(h.state.changes, 1);
+});
+
+test('retry status failures, mismatched receipts and nonexact 404 never dispatch or forget the request', async () => {
+  for (const error of [fail(503, 'parent_link_unavailable'), fail(404, 'parent_link_not_found'), fail(409, 'parent_link_not_active'), fail(404, 'unmapped'), fail(403, 'account_restricted'), Error('Timeout'), null]) {
+    const h = harness(); h.state.loss = 'before'; await h.controller.delete(['usage'], true);
+    const saved = h.store.get(998, dataKey(link.linkId));
+    h.state.statusError = error;
+    if (!error) h.state.record = { operationId: id, kind: 'ended', status: 200, result: {} };
+    await h.controller.retry(); assert.equal(h.state.writes, 1); assert.equal(h.controller.state().retryAllowed, false);
+    assert.deepEqual(h.store.get(998, dataKey(link.linkId)), saved); assert.equal(h.controller.state().result, null);
+    await h.controller.retry(); assert.equal(h.state.writes, 1);
+  }
+});
+
+test('exact write refusals settle retry without success or a hold disclosure', async () => {
+  for (const [status, code] of [[409, 'data_deletion_unavailable'], [409, 'parent_link_not_active'], [404, 'parent_link_not_found']]) {
+    const h = harness(); h.state.loss = 'before'; await h.controller.delete(['usage'], true);
+    h.state.refusal = fail(status, code); await h.controller.retry();
+    assert.equal(h.state.writes, 2); assert.equal(h.controller.state().pending, null); assert.equal(h.controller.state().retryAllowed, false);
+    assert.equal(h.store.get(998, dataKey(link.linkId)), null); assert.equal(h.controller.state().result, null); assert.equal(h.state.changes, 0);
+    assert.match(h.controller.state().error, code === 'data_deletion_unavailable' ? /can't be deleted right now/ : /request was refused/);
+    assert.equal(h.state.invalidations, code === 'data_deletion_unavailable' ? 0 : 1);
+    assert(!h.controller.state().error.includes('legal hold'));
+    await h.controller.retry(); await h.controller.check(); assert.equal(h.state.writes, 2);
+  }
+});
+
+test('unmapped retry answers keep the saved identity with no automatic third POST', async () => {
+  for (const [status, code] of [[503, 'parent_link_unavailable'], [409, 'idempotency_conflict'], [403, 'account_restricted'], [400, 'data_deletion_unavailable'], [404, 'parent_link_not_active']]) {
+    const h = harness(); h.state.loss = 'before'; await h.controller.delete(['usage'], true);
+    const saved = h.store.get(998, dataKey(link.linkId)); h.state.refusal = fail(status, code);
+    await h.controller.retry(); await h.controller.check();
+    assert.equal(h.state.writes, 2); assert.deepEqual(h.store.get(998, dataKey(link.linkId)), saved);
+    assert.equal(h.controller.state().result, null); assert.match(h.controller.state().error, /not confirmed/);
+  }
+});
+
+test('retry rechecks durability, exact journal and sibling fences after status', async () => {
+  for (const mutate of [
+    h => { h.store.flush = async () => false; },
+    h => { h.store.put(998, 'mutation:parent-link:lifecycle', { fixture: true }, 'mutation'); },
+    h => { h.store.put(998, `mutation:parent-link:controls:${link.linkId}`, { fixture: true }, 'mutation'); },
+    h => { const saved = h.store.get(998, dataKey(link.linkId)); h.store.put(998, dataKey(link.linkId), { ...saved, body: { scopes: ['avatar'], confirm: true } }, 'mutation'); },
+  ]) {
+    const h = harness(); h.state.loss = 'before'; await h.controller.delete(['usage'], true);
+    const get = h.api.get; h.api.get = async (...args) => { try { return await get(...args); } finally { mutate(h); } };
+    await h.controller.retry(); assert.equal(h.state.writes, 1); assert(h.controller.state().pending); assert.equal(h.controller.state().retryAllowed, false);
+  }
+});
+
+test('stop or account retirement during retry status prevents dispatch', async () => {
+  for (const stop of [false, true]) {
+    let owner = true; const h = harness({ owns: () => owner }); h.state.loss = 'before'; await h.controller.delete(['usage'], true);
+    const get = h.api.get; let release; h.api.get = async (...args) => { await new Promise(r => { release = r; }); return get(...args); };
+    const retry = h.controller.retry(); await new Promise(r => setImmediate(r));
+    if (stop) h.controller.stop(); else owner = false;
+    release(); await retry; assert.equal(h.state.writes, 1); assert(h.store.get(998, dataKey(link.linkId)));
+  }
 });
 test('status 409/503 cannot clear request or report deletion success', async () => {
   for (const status of [409, 503]) {

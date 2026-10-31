@@ -19,7 +19,8 @@ async page => {
   const open = async (query = 'role=parent&active') => {
     await page.evaluate(() => window.fixtureRecovery?.clear());
     await page.goto(`${origin}/tests/fixtures/platform-sweep-parent-link.html?${query}`);
-    await button('Read link activity').waitFor();
+    if (query.includes('section=privacy')) await page.getByRole('combobox', { name: 'Who Can Message You', exact: true }).waitFor();
+    else await button('Read link activity').waitFor();
   };
   const submit = async () => {
     await click(button('Review data deletion'));
@@ -62,15 +63,55 @@ async page => {
   check((await page.getByRole('alert').textContent()).includes('not confirmed'), '404 status remains unknown');
   check(await button('End parent link').isDisabled(), 'unknown deletion fences end');
   check(await button('Review teen data').isDisabled(), 'unknown deletion disables data actions');
-  check(await page.getByRole('button', { name: /Retry.*delet/i }).count() === 0, 'no resend button');
+  check(await button('Retry original deletion').isEnabled(), 'fresh 404 offers explicit original-request retry');
+  check((await page.locator('.parent-data-panel').textContent()).includes('A missing receipt does not mean nothing changed'), 'absence remains unknown');
   const original = (await writes())[0]; await click(button('Check deletion status'));
   await page.evaluate(() => window.fixtureUnmount()); await page.waitForFunction(() => !document.querySelector('[data-settings-section="parentLink"]'));
   await page.evaluate(() => window.fixtureRemount()); await button('Check deletion status').waitFor();
   check((await writes()).length === 1, 'remount and check never resend');
   check(await page.evaluate(() => window.fixtureRecovery.get(998, 'mutation:parent-link:data:22222222-2222-4222-8222-222222222222').id) === original.operationId, 'original operation kept');
-  await page.evaluate(() => window.fixtureDataReceipt()); await click(button('Check deletion status')); await page.getByRole('region', { name: 'Data deletion result' }).waitFor();
+  await page.evaluate(() => window.fixtureDataReceipt()); await click(button('Retry original deletion')); await page.getByRole('region', { name: 'Data deletion result' }).waitFor();
   check((await writes()).length === 1, 'receipt settles without mutation');
   check(await endEnabled(), 'settled receipt releases fence');
+
+  await open(); await page.evaluate(() => { window.fixtureDataUnknown = true; });
+  await click(box('Profile picture reference')); await submit(); await button('Retry original deletion').waitFor();
+  const retryOriginal = (await writes())[0];
+  await page.setViewportSize({ width: 390, height: 844 });
+  await button('Retry original deletion').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: '../output/playwright/platform-sweep-parent-data-retry-r3c.png' });
+  check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'retry fits phone-sized viewport');
+  await page.evaluate(() => { window.fixtureDataUnknown = false; window.fixtureStatusFail = true; });
+  await click(button('Retry original deletion'));
+  await page.waitForFunction(() => ![...document.querySelectorAll('button')].some(b => b.textContent === 'Check deletion status' && b.disabled));
+  check((await writes()).length === 1, 'failed fresh status prevents retry POST');
+  check(await button('Retry original deletion').count() === 0, 'failed status withdraws retry affordance');
+  check(await button('End parent link').isDisabled(), 'uncertain status retains end fence');
+  await page.evaluate(() => { window.fixtureStatusFail = false; }); await click(button('Check deletion status'));
+  await button('Retry original deletion').waitFor();
+  const beforeRetry = await page.evaluate(() => window.fixtureCalls.length);
+  await click(button('Retry original deletion')); await page.getByRole('region', { name: 'Data deletion result' }).waitFor();
+  const retryCalls = await page.evaluate(index => window.fixtureCalls.slice(index), beforeRetry);
+  sent = await writes(); check(sent.length === 2, 'only one explicit retry POST');
+  check(retryCalls[0].method === 'get' && retryCalls[0].url.endsWith(`/operations/${retryOriginal.operationId}`), 'retry begins with fresh status');
+  check(sent[1].operationId === retryOriginal.operationId && JSON.stringify(sent[1].body) === JSON.stringify(retryOriginal.body), 'retry preserves exact id and body');
+  check(sent[1].pendingBeforeSend.id === retryOriginal.operationId, 'retry still durable before dispatch');
+  check(await endEnabled(), 'completed retry releases end fence');
+  check(await page.evaluate(() => window.fixtureRecovery.get(998, 'mutation:parent-link:data:22222222-2222-4222-8222-222222222222')) === null, 'receipt durably clears journal');
+
+  for (const [status, code] of [[409, 'data_deletion_unavailable'], [409, 'parent_link_not_active'], [404, 'parent_link_not_found']]) {
+    await open(); await page.evaluate(() => { window.fixtureDataUnknown = true; });
+    await click(box('Profile picture reference')); await submit(); await button('Retry original deletion').waitFor();
+    const original = (await writes())[0];
+    await page.evaluate(({ status, code }) => { window.fixtureDataUnknown = false; window.fixtureDataRefusal = { status, code }; }, { status, code });
+    await click(button('Retry original deletion')); await page.waitForFunction(() => ![...document.querySelectorAll('button')].some(b => b.textContent === 'Check deletion status'));
+    sent = await writes(); check(sent.length === 2 && sent[1].operationId === original.operationId, `same-id ${code} refusal`);
+    check(await page.getByRole('region', { name: 'Data deletion result' }).count() === 0, 'refusal never claims deletion result');
+    check(await button('Retry original deletion').count() === 0 && await button('Check deletion status').count() === 0, 'refusal settles saved request');
+    check(await endEnabled(), 'terminal refusal releases end fence');
+    check((await page.locator('.parent-data-panel [role="alert"]').textContent()).includes(code === 'data_deletion_unavailable' ? "can't be deleted right now" : 'request was refused'), 'truthful refusal copy');
+    check(await page.evaluate(() => window.fixtureRecovery.get(998, 'mutation:parent-link:data:22222222-2222-4222-8222-222222222222')) === null, 'refusal durably clears journal');
+  }
 
   await open('role=teen&active');
   check(await button('Review teen data').count() === 0 && await button('Download teen data').count() === 0, 'teen has no parent data actions');
@@ -97,8 +138,15 @@ async page => {
   await button('Confirm delete selected data').scrollIntoViewIfNeeded();
   check(await button('Confirm delete selected data').isEnabled(), 'phone-sized Settings confirmation reachable');
   check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no horizontal overflow');
-  await page.screenshot({ path: '../output/playwright/platform-sweep-parent-data.png', fullPage: false });
+  await page.screenshot({ path: '../output/playwright/platform-sweep-parent-data-r3c.png', fullPage: false });
   check((await writes()).length === 0, 'final reviewed deletion not submitted');
+  await open('role=parent&active&settings&section=privacy');
+  const description = page.getByText('Who can start a new conversation with you.', { exact: false }); await description.waitFor();
+  const copy = await description.textContent();
+  check(copy.includes('Existing Rora Main conversations are unaffected by this setting'), 'Main existing-thread exception visible');
+  check(copy.includes('minor mode limits them to friends unless a linked parent allows more'), 'minor and parent exception visible');
+  check(copy.includes('Verse direct messages check this setting on every send'), 'Verse send-time distinction visible');
+  check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'DM setting copy wraps in phone viewport');
   check(external === 0 && realApi === 0, 'zero external/real API requests'); check(pageErrors.length === 0, 'zero runtime errors');
   return { checks, external, realApi, pageErrors };
 }

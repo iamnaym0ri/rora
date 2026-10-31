@@ -384,3 +384,8 @@ See [round2-parent-changes.md](round2-parent-changes.md) and [verification](evid
 ## CS-1 Reader and visual refusal checkpoint
 
 See [r3-cs1-reader-visuals.md](r3-cs1-reader-visuals.md) and [verification](evidence/cs1-reader-visuals/verification.json). PS-SAFE-API-906 remains partial, PS-3.20 in_progress. Reader file refusal/reload, curator/profile safe copy, design file removal, group/profile visuals and Verse settings consume the pinned CS-1 contract.35Node/3Channel/116browser assertions pass;14-file lint clean. MAIN UI TOUCHED: approved group/profile refusal copy and group draft preservation.347/349bindings match; two contract-required changes kept in cumulative candidate request, no intermediate refresh. Fresh A16 read-only preservation matches preceding receipt; no install/social/production action. Remaining composers and Verse DM/Look Into checks precede the completed CS delta candidate.
+
+
+## R3 client-contract corrections #1426
+
+R3C-1 (PS-AGE-API-904) and R3C-2 (PS-SAFE-API-014 / PS-LEGAL-API-041 consistency) fixed-unverified on source/fixtures: explicit status-first same-id deletion retry and truthful DM setting copy.76/76 Node tests and77 Chromium assertions pass;5-file lint clean. Optional R3C-3 unchanged. No new bound-file edit;347/349 bindings match, two inherited CS-1 hashes need the server-owned candidate refresh before the ordinary build and client-source. Progress handoff only. MAIN UI TOUCHED: approved904 Parent Data retry/recovery and014 DM description. No phone/social/production action. See r3-contract-corrections.md and evidence/r3-contract-corrections/verification.json.

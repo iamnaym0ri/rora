@@ -29,5 +29,5 @@ export default function useParentData(account, link, { onChanged, onInvalidated 
   const visible = view?.identity === identity && boundary.current(view.generation) && String(boundary.account()) === String(account);
   return { ...(visible ? view.state : { busy: true, data: null, events: null, nextCursor: null, pending: null, result: null, error: '', notice: '' }),
     review: () => controller.current?.review(), download: () => controller.current?.download(), hide: () => controller.current?.hide(),
-    eventsRead: more => controller.current?.events(more), check: () => controller.current?.check(), delete: (...args) => controller.current?.delete(...args) };
+    eventsRead: more => controller.current?.events(more), check: () => controller.current?.check(), retry: () => controller.current?.retry(), delete: (...args) => controller.current?.delete(...args) };
 }

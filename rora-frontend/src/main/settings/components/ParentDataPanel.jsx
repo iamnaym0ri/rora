@@ -20,6 +20,11 @@ export default function ParentDataPanel({ accountId, link, onWorking, onInvalida
     {model.pending ? <>
       <p>An unconfirmed deletion request is saved on this device. Leaving this page does not undo it. A missing receipt does not mean nothing changed.</p>
       <button className="main-settings-connected-btn" disabled={model.busy} type="button" onClick={() => model.check()}>Check deletion status</button>
+      {parent && model.retryAllowed ? <>
+        <p>Retry checks status again, then uses the original request for only these data:</p>
+        <ul>{model.pending.body.scopes.map(scope => <li key={scope}>{DATA_SCOPES[scope]}</li>)}</ul>
+        <button className="main-settings-connected-btn" disabled={model.busy} type="button" onClick={() => model.retry()}>Retry original deletion</button>
+      </> : null}
       <a href="mailto:rora-contact@rorasocial.com" className="main-settings-inline-link">Contact support</a>
     </> : null}
     {parent ? <>

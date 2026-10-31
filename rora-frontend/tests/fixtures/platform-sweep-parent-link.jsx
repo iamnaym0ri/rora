@@ -74,6 +74,7 @@ axios.defaults.adapter = async config => {
       return answer(window.fixtureData);
     }
     if (config.method !== 'post' || !config.url.endsWith('/data/delete')) throw Error('Unexpected data request');
+    if (window.fixtureDataRefusal) return fail(window.fixtureDataRefusal.status, { code: window.fixtureDataRefusal.code });
     if (window.fixtureDataUnknown) throw new axios.AxiosError('Fixture unknown deletion', 'ECONNABORTED', config);
     const result = { ok: true, operationId, deleted: body.scopes.filter(scope => scope !== 'usage'), notDeleted: body.scopes.includes('usage') ? [{ scope: 'usage', reason: 'legal_hold' }] : [] };
     operation = { operationId, kind: 'data_deleted', status: 200, result };
