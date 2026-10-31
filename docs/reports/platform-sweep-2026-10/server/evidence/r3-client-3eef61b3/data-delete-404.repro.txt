@@ -1,0 +1,4 @@
+after send failure + 404: {"pending":true,"error":"Deletion is not confirmed. The original request is kept. Check status; do not submit another deletion."}
+after 3 more checks: {"pending":true,"posts":1}
+end link refused on this device: "A parent request is still unconfirmed. Check its status before ending the link."
+REPRODUCED R3C-1

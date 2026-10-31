@@ -5,7 +5,16 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task:** `server-address-review` (exec `server-mvvlu8p3-evoto`). The iMac's #1405 on the Round 2 carry `1bc24f8a` is fixed (`phase3-round3.md` §2):
+- **Last task (this handoff):** `server-review-client` (exec `server-mvvmngot-kxu2x`, a3) on android client-source `3eef61b3` (#1413), delta from `7f1d6b11`: **CHANGES-REQUIRED, narrow**. Report `client-review-3eef61b3.md`.
+  - **R3C-1** (904): a data deletion whose request never committed (404 status) has no same-key retry; it blocks end-link and controls saves on that device. Reproduction: `evidence/r3-client-3eef61b3/`.
+  - **R3C-2** (014/041): "Who can send you direct messages." overpromises. Main checks the policy only at thread creation (`messagingService.js:709`, `:889`); Verse 1:1 DMs re-check on every send.
+  - **R3C-3** (P3, optional): the 503 time-limit-unavailable screen.
+  - Every other facet passes and carries. **Next client review:** only the diff fixing R3C-1 and R3C-2.
+  - **Server-owned S-1/S-2:** put them in the NEXT server-source, contract text only (no wire or version change):
+    - S-1: the operation status `kind` is `controls_changed`/`data_deleted`, and controls `result.controls` is the raw row. Document it; don't change the wire, or android's recovery breaks.
+    - S-2: a 404 doesn't exclude a request still in transit; the same-key retry is the safe continuation.
+    - Also soften the changedIn4 503 line to optional unless android implements R3C-3.
+- **Previous task:** `server-address-review` (exec `server-mvvlu8p3-evoto`). The iMac's #1405 on the Round 2 carry `1bc24f8a` is fixed (`phase3-round3.md` §2):
   - **A:** the copy finder's reference reader is a keyset on the primary key (bucket, object_key, source_table, source_id). The offset `paged()` and `stable()` are removed.
   - **B:** the open-notice list is a keyset on (due_at, reference).
   - **Helper:** `shared/keysetFilter.js`.
