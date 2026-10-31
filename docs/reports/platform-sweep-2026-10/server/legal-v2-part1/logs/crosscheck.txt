@@ -1,0 +1,21 @@
+PASS privacy: content equals the draft re-derived independently (20 sections, 179 paragraphs)
+PASS privacy: contentText equals Python compact JSON (ensure_ascii=False), i.e. build-legal-catalog.py form
+PASS privacy: sha256 d71bce016a9188587c8cffe170363c5e2163bcf0b8c0df9bcd2af67188d6f9ee
+PASS privacy: id privacy:2026-10-31.r9:d71bce016a918858 content-addressed and upcoming
+PASS privacy: effectiveDate 2026-12-02 (doc and release)
+PASS privacy: release intendedSelection + documentHashes point at it
+PASS privacy: no character added or lost beyond "- " and "**"
+PASS privacy: straight quotes kept (no typographic substitution)
+PASS terms: content equals the draft re-derived independently (25 sections, 104 paragraphs)
+PASS terms: contentText equals Python compact JSON (ensure_ascii=False), i.e. build-legal-catalog.py form
+PASS terms: sha256 5743ae4fcece141a23c5f4d82fce4506a539b9d6b78ab462e48e71507a1572b9
+PASS terms: id terms:2026-10-31.r9:5743ae4fcece141a content-addressed and upcoming
+PASS terms: effectiveDate 2026-12-02 (doc and release)
+PASS terms: release intendedSelection + documentHashes point at it
+PASS terms: no character added or lost beyond "- " and "**"
+PASS terms: straight quotes kept (no typographic substitution)
+PASS current unchanged
+PASS existing 7 documents unchanged
+PASS exactly the two new documents added
+PASS interimNotices unchanged
+PASS activationAllowed false
