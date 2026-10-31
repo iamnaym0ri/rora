@@ -1,0 +1,34 @@
+Server client-contract delta review of android 6b725e84c5d31cb3cd5bdcda0a0b541f72f93339 against 53483b81 (my CR #1561)
+Task server-review-client, exec server-mvwr5cfp-5smc3, PLATFORM-SWEEP r3, 2026-10-31.
+Scope (coordinator): ONLY R3C-5 and R3C-6. All other facets of #1561 carry.
+Method: git archive 6b725e84 -> /tmp/rv-6b725e84, node_modules symlinked (eslint 10.8.0 = the lock), Node v24.14.1,
+CI placeholder env (SUPABASE_URL=https://example.supabase.co, SUPABASE_SERVICE_ROLE_KEY=ci-test-service-role-key).
+
+DELTA
+- 53483b81 is an ancestor; one commit, 6b725e84c "fix(client): restore Explore guard and Leave recovery source test".
+- Product/test bytes: rora-frontend/src/blocks/features/exploreBlock.jsx (+4/-1) and
+  rora-frontend/tests/contracts/verseCommandPanel.cp05-recovery.test.mjs (1 line, path only). The other 4 files are android docs.
+- Locks, package.json and eslint.config.js: unchanged vs 53483b81. backend-logic, shared, infra, rora-admin-portal and .github: identical to server 7bff04a5.
+- Android artifacts: release2-contract-corrections.md a2eeb6b5fc94…, verification.json 8b15017b4053… (match #1564).
+
+R3C-5 CLOSED
+- exploreBlock.jsx restores `const CONTENT_BEARING = new Set([SECTION_STATE.SUCCESS, SECTION_STATE.STALE_REFRESH]);` and
+  `const mayRenderContent = (state) => CONTENT_BEARING.has(state);`, and uses the guard live in ExploreTrending's items branch:
+  `) : mayRenderContent(state) && items?.length ? (`. This is byte-for-byte the correction proven on scratch in #1561.
+- pipelineReconstructionPhase4.contract: 63 checks passed. verseSettingsDeclaration.contract (also reads exploreBlock): 15/15.
+- Behaviour is equivalent: the branch is reached only after ERROR, SUCCESS_EMPTY and loading are excluded.
+
+R3C-6 CLOSED
+- cp05-recovery test 17: the only change is sourceFunction('commands/pages/useVerseLeave.js' -> 'blocks/features/commandPanelAudienceSections.jsx', 'leave', …).
+  The bindings, the axios stub and all three assertions are byte-identical.
+- verseCommandPanel.cp05-recovery 23/23 (it executes the real moved leave: same-body resend; VERSE_ALREADY_LEFT settles without a replacement receipt).
+
+CARRIED CHECKS RE-RUN ON THE NEW HEAD
+- lint: 0 errors / 115 warnings (the same inventory as 53483b81).
+- test:command-panel-phase6 39/39; verseAuthorityParity 7/7 (61440 paired assertions over 1280 actors); verseAuthorityContract 51/51.
+- test:command-panel-phase2: ops 18/18, freeze 9813/9813.
+- Frontend contracts: candidate 2/2, cp09-journeys 10/10; src/verseContext.test.mjs 5/5.
+- Legal: sourceBindings 349/349; neither changed file is bound; activationAllowed=false.
+- GitHub runs on 6b725e84 (Baseline 41230675056, Secret Scan 41230675052): android-reported. rora-Server cannot read Actions in relay turns.
+  The new R's push runs are gated by rel.mjs at the grant.
+- Not run: the frontend vite build (check_go client-build-check was denied for server-review-client in #1561; no build side effect is allowed in this task).

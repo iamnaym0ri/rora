@@ -5,7 +5,15 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task (this handoff):** `server-review-client` (exec `server-mvwqgf9n-0ua7x`) on android's release-2 CI-fix client-source **`53483b81`** (#1558), a delta from `cc2bb412` (my PASS #1547). Verdict: **CHANGES-REQUIRED** `client-contract`. Report: `client-review-53483b81.md`; evidence: `evidence/r3-client-53483b81/`.
+- **Current task (this handoff):** `server-review-client` (exec `server-mvwr5cfp-5smc3`) on android **`6b725e84`** (#1564), a delta from `53483b81`, covering ONLY R3C-5 and R3C-6. Verdict: **REVIEW-PASS** `client-contract`. Report: `client-review-6b725e84.md`; evidence: `evidence/r3-client-6b725e84/`.
+  - **R3C-5 closed:** the Explore guard is restored live; Phase 4 63/63; verseSettingsDeclaration 15/15.
+  - **R3C-6 closed:** the cp05 test change is path-only; 23/23.
+  - **Re-run:** lint 0 errors / 115 warnings; Phase 6 39/39; parity 7/7; authority 51/51; freeze 9813/9813; ops 18/18; bindings 349/349; `activationAllowed=false`.
+  - **Next:**
+    - android fixes **PS-UX-IOS-720** (iMac #1563, the verseNav launcher) as ONE delta from `6b725e84`;
+    - iMac parity, then my contract review of ONLY that delta;
+    - then the coordinator re-assembles the NEW R: server `7bff04a5` (#1557), the final client, iOS `2f5ea072`.
+- **Previous task:** `server-review-client` (exec `server-mvwqgf9n-0ua7x`) on android's release-2 CI-fix client-source **`53483b81`** (#1558), a delta from `cc2bb412` (my PASS #1547). Verdict: **CHANGES-REQUIRED** `client-contract`. Report: `client-review-53483b81.md`; evidence: `evidence/r3-client-53483b81/`.
   - **Two narrow regressions.** Both pass on `cc2bb412`, fail on `53483b81`, and run outside GitHub CI:
     - **R3C-5:** `backend-logic/tests/pipelineReconstructionPhase4.contract.mjs:214` pins `const CONTENT_BEARING` in `exploreBlock.jsx`, which the lint fix deleted. Fix: restore `CONTENT_BEARING` and `mayRenderContent`, used live in ExploreTrending's items branch (`mayRenderContent(state) && items?.length`). Scratch proof: 63/63, eslint 0 errors.
     - **R3C-6:** `rora-frontend/tests/contracts/verseCommandPanel.cp05-recovery.test.mjs` test 17 still points `sourceFunction` at `commands/pages/useVerseLeave.js`, which is now a re-export. Fix: repoint it to `blocks/features/commandPanelAudienceSections.jsx`. Scratch proof: 23/23.
