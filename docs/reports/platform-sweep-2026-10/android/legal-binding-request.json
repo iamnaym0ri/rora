@@ -1,5 +1,5 @@
 {
-  "base": "15b80762752be54c081c35409858128dcd8b401b",
+  "base": "3eef61b3212a2a24bbebf739abd1d13b20a643ce",
   "mergedServer": "1bc24f8a6314faf4b74c81ebaba1ac2b0a70f318",
   "activationAllowed": false,
   "files": {
@@ -36,9 +36,9 @@
       "required": "79f41a1a43a4342cfb6b23289b9b4386c3cbec5e163542cc4ca73f55574d48d2"
     }
   },
-  "instruction": "Server: carry this latest cumulative eight-hash request into the ONE corrected Round 2 server-source after #1377/#1379 R1-R4, per the updated coordinator order. All eight required hashes remain unchanged; no bound source edit this turn. BOUND FILES FINAL yes. Planned independent 904 fixtures are complete; Android incorporates the corrected reviewed source once, exact lockfile and guarded build, then one buildable delta client-source. No intermediate refresh requested. Preserve unrelated bindings and activationAllowed=false.",
-  "candidate": "containing client-work commit; latest cumulative request before Round 2 server-source",
+  "instruction": "Carry the fulfilled eight hashes from Round 2. No bound file changed in this CS-1 chunk; no refresh requested. Recheck the cumulative request at the next client-source. Preserve unrelated bindings and activationAllowed=false.",
+  "candidate": "containing client-work commit; CS-1 refusal chunk",
   "reviewBase": "b5c927f4e56ee2451500688119f70fa7439c4abb",
   "boundFilesFinal": true,
-  "status": "All eight required hashes are incorporated; no new refresh requested."
+  "status": "All eight required hashes remain incorporated; no new refresh requested."
 }

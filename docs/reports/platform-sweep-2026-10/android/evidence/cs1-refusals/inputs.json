@@ -1,0 +1,20 @@
+[
+  {
+    "commit": "15b80762752be54c081c35409858128dcd8b401b",
+    "path": "docs/reports/platform-sweep-2026-10/android/r3-media-baseline.md",
+    "sha256": "e23d0d1e4f60ba653f2191b3d2f048ef9c3ece6f28e94229c8cc3c9a8646f648",
+    "dispatchHashVerified": true
+  },
+  {
+    "commit": "15b80762752be54c081c35409858128dcd8b401b",
+    "path": "docs/reports/platform-sweep-2026-10/android/evidence/r3-media-baseline/verification.json",
+    "sha256": "22a6525b29ed1a41acd449f7988fa290a4551f649d5500bd33c5bf835da7d055",
+    "dispatchHashVerified": true
+  },
+  {
+    "commit": "60111dd39aab49edb06d8af276060040253514cf",
+    "path": "docs/reports/platform-sweep-2026-10/server/contracts/cs1-scan-contract.json",
+    "sha256": "a66c844cd3170d130e5c5c317b32d4cd1d6fe87c7dd31f2a252d6ae454b8a8fa",
+    "dispatchHashVerified": false
+  }
+]

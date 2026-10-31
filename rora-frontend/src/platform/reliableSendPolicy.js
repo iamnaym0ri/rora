@@ -1,5 +1,5 @@
 import { heldTextDisposition } from './heldText.js';
-import { unusableFileError, UNUSABLE_FILE_MESSAGE } from './mediaRefusal.js';
+import { unusableFileError, unusableFileMessage, isUnusableFileMessage } from './mediaRefusal.js';
 import { textScreeningOutcome } from './textScreeningOutcome.js';
 /**
  * What the DM send queue does after one failed attempt (MessagesSection; owner,
@@ -73,7 +73,7 @@ function retryAfterMs(error, fallback) {
 // C-8.1b distinguishes the complete multipart body from an individual file.
 // Keep legacy per-file copy and unrelated errors on their existing paths.
 export function uploadRequestFailureReason(error) {
-  if (unusableFileError(error)) return UNUSABLE_FILE_MESSAGE;
+  if (unusableFileError(error)) return unusableFileMessage(error.response.data.code);
   const { status, data } = error?.response || {};
   if (status === 400 && data?.code === "file_too_large" && data?.reason === "request_body_too_large") {
     return "This message is too large to send.";
@@ -132,7 +132,7 @@ export function sendFailureDecision(error, attempt, { operationState } = {}) {
     const unknown = operationState === "unknown" || (operationState == null && attempt > 0 && !definite);
     return { action: "stop", outcome: unknown ? "unknown" : "refused", reason: uploadRequestFailureReason(error) };
   }
-  if (unusableFileError(error)) return { action: 'stop', outcome: 'refused', reason: UNUSABLE_FILE_MESSAGE, retry: false };
+  if (unusableFileError(error)) return { action: 'stop', outcome: 'refused', reason: unusableFileMessage(serverCode), retry: false };
   if (REFUSED_STATUSES.has(status)) {
     return {
       action: "stop",
@@ -155,7 +155,7 @@ export function stoppedSendLabel(outcome, reason, { retry = true } = {}) {
   if (outcome === "cancelled") return reason || "Removed before it was sent.";
   const words = [];
   if (reason) words.push(String(reason).trim().replace(/([^.!?…])$/u, "$1."));
-  if (retry && reason !== UNUSABLE_FILE_MESSAGE) words.push(outcome === "unknown" ? "Tap to retry" : "Tap to try again");
+  if (retry && !isUnusableFileMessage(reason)) words.push(outcome === "unknown" ? "Tap to retry" : "Tap to try again");
   const head = outcome === "unknown" ? "Not confirmed" : "Not sent";
   return words.length ? `${head} · ${words.join(" ")}` : head;
 }

@@ -1,4 +1,5 @@
 import { attachmentRules } from "../../../../../main/messages/lib/attachmentTypes.js";
+import { unusableFileCode, unusableFileMessage } from '../../../../../platform/mediaRefusal.js';
 import { CHANNEL_HUB_STAGE_SLOTS } from "../../../../../main/messages/lib/channelHubAttachmentRelease.js";
 import { heldTextDisposition, HELD_TEXT_COPY, HELD_TEXT_UNKNOWN_COPY } from '../../../../../platform/heldText.js';
 import {
@@ -99,6 +100,7 @@ function safeFailureReason(category) {
 }
 
 function safeAttachmentFailureReason(category) {
+  if (unusableFileCode(category)) return unusableFileMessage(category);
   const reasons = {
     attachment_network_ambiguous: "Upload confirmation was interrupted. Retry safely with the same staging identity.",
     attachment_storage_unavailable: "Private attachment storage is temporarily unavailable.",

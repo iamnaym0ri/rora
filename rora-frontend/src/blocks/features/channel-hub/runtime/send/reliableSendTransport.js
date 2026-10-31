@@ -2,6 +2,7 @@ import { attachmentRules } from "../../../../../main/messages/lib/attachmentType
 import { MESSAGE_UPLOAD_TIMEOUT_MS } from "../../../../../main/messages/lib/attachmentRelease.js";
 import { HELD_TEXT_PATH, readHeldOperation, readHeldTextPages } from '../../../../../platform/heldText.js';
 import { textScreeningOutcome } from '../../../../../platform/textScreeningOutcome.js';
+import { unusableFileError } from '../../../../../platform/mediaRefusal.js';
 import { hubReviewScope, hubReviewOperation, hubReviewReceipt, hubReviewItems } from './hubHeldReview.js';
 import {
   HUB_MAX_STAGE_ORDINAL,
@@ -94,6 +95,7 @@ function classifyFailure(error) {
 function classifyAttachmentFailure(error) {
   const status = Number(error?.response?.status || 0);
   const code = String(error?.response?.data?.code || "").trim().toUpperCase();
+  if (unusableFileError(error)) return new ReliableSendTransportError(code.toLowerCase(), { status });
   const cancelled = error?.code === "ERR_CANCELED" || error?.name === "CanceledError";
   if (cancelled) return new ReliableSendTransportError("attachment_cancelled", { retryable: false });
   if (!status) return new ReliableSendTransportError("attachment_network_ambiguous", { retryable: true, ambiguous: true });

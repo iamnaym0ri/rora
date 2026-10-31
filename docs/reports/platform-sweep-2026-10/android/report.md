@@ -1,3 +1,5 @@
+Phase 3 r3 CS-1 refusal checkpoint: see [r3-cs1-refusals.md](r3-cs1-refusals.md). Partial 906 client implementation, fixture only; 83 Node + 33 Channel checks and 49 browser assertions passed. No build/install/live proof. Canonical 906 remains open; no duplicate finding row.
+
 # PLATFORM-SWEEP Android - Phase 1 findings and Phase 3 progress
 
 ## Current revision 3 candidate: Round 2 carry incorporated

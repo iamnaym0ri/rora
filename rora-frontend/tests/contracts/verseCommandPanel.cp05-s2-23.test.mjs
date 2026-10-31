@@ -1,3 +1,4 @@
+import { unusableFileError } from '../../src/platform/mediaRefusal.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -15,7 +16,7 @@ for(const code of ['MEDIA_ADMISSION_UNAVAILABLE','MEDIA_ADMISSION_STATE_UNAVAILA
   const operation=operationHarness(),f=fx('resources.create.admission-unavailable');f.body.code=code;
   const heldFile={current:null},store=stateStore();let sends=0;
   const write=sourceFunction('blocks/features/commandPanelResourcesSection.jsx','write',{operation,selectedId:null,commandOutcome});
-  const create=sourceFunction('blocks/features/commandPanelResourcesSection.jsx','onCreate',{operation,canCreate:true,busy:false,validateForm:()=>'',form:{title:'Moodboard',file,resourceType:'image'},mode:'file',setBusy:noop,setFormError:store.set('message'),setOperationNotice:noop,write,heldFile,verseId:71,commandOutcome,finishAddition:noop,
+  const create=sourceFunction('blocks/features/commandPanelResourcesSection.jsx','onCreate',{unusableFileError,operation,canCreate:true,busy:false,validateForm:()=>'',form:{title:'Moodboard',file,resourceType:'image'},mode:'file',setBusy:noop,setFormError:store.set('message'),setOperationNotice:noop,write,heldFile,verseId:71,commandOutcome,finishAddition:noop,
     verseResourcesClient:{uploadResource:async()=>{sends++;throw err(f)}}});
   await create({preventDefault:noop}); assert.ok(operation.current());assert.equal(heldFile.current.file,file);
   await create({preventDefault:noop});assert.equal(sends,1);

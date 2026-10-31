@@ -1,4 +1,4 @@
-import { UNUSABLE_FILE_MESSAGE } from '../../platform/mediaRefusal.js';
+import { isUnusableFileMessage } from '../../platform/mediaRefusal.js';
 import { openSharedVersePost } from '../components/SharedVersePostDialog.jsx';
 import NativeVerseTitle from '../feed/NativeVerseTitle.jsx';
 import { verseDisplayPacket } from '../utils/verseDisplay.js';
@@ -3464,7 +3464,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       const decided = saved?.operationDecided === true;
       const shown = unsentRow(entry, user.id, { retry: recovering && !removing && !decided });
       if (decided) Object.assign(shown, { failRetry: false, failLabel: "Not sent · Your saved text is kept. Use a new message to send again." });
-      if (recovering && !removing && !decided && entry.files.length && entry.reason !== UNUSABLE_FILE_MESSAGE) Object.assign(shown, { failRetry: true, failLabel: 'Reselect the same files to retry. The original message is kept.' });
+      if (recovering && !removing && !decided && entry.files.length && !isUnusableFileMessage(entry.reason)) Object.assign(shown, { failRetry: true, failLabel: 'Reselect the same files to retry. The original message is kept.' });
       if (removing) Object.assign(shown, { failRetry: false, failUnknown: true, failLabel: saved.message || "Removal is pending. Sending stays stopped." });
       failedSendsRef.current.set(entry.id, {
         optimisticId: entry.id, threadId, payload: unsentPayload(entry), files: [],

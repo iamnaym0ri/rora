@@ -1,3 +1,4 @@
+import { unusableFileError, unusableFileMessage } from '../platform/mediaRefusal.js';
 import { externalHttp } from '../platform/urlPolicy.js';
 import { RESOURCE_URL_ERROR } from './resourceNavigation.js';
 
@@ -185,7 +186,9 @@ export function resourceErrorInfo(error) {
   const permission = status === 401 || status === 403 || code === "FORBIDDEN" || code === "UNAUTHENTICATED";
 
   let copy = message || "Resource request failed.";
-  if (code === "VERSE_RESOURCE_TABLES_ABSENT" || status === 503) {
+  if (unusableFileError(error)) {
+    copy = unusableFileMessage(code);
+  } else if (code === "VERSE_RESOURCE_TABLES_ABSENT" || status === 503) {
     copy = "Shared resources are unavailable right now. Try again later.";
   } else if (status === 413 || code === "FILE_TOO_LARGE") {
     copy = "That file is too large for Verse Resources.";

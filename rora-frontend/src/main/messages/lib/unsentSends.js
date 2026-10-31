@@ -1,4 +1,4 @@
-import { UNUSABLE_FILE_MESSAGE } from '../../../platform/mediaRefusal.js';
+import { isUnusableFileMessage } from '../../../platform/mediaRefusal.js';
 import { stoppedSendLabel } from "../../../platform/reliableSendPolicy.js";
 
 /**
@@ -132,7 +132,7 @@ export function unsentMeta(entry) {
  */
 export function unsentRow(entry, senderId, { retry = true } = {}) {
   const filesLost = entry.files.length > 0;
-  const canRetry = retry && !filesLost && entry.reason !== UNUSABLE_FILE_MESSAGE;
+  const canRetry = retry && !filesLost && !isUnusableFileMessage(entry.reason);
   return {
     id: entry.id,
     threadId: entry.threadId,
@@ -141,7 +141,7 @@ export function unsentRow(entry, senderId, { retry = true } = {}) {
     createdAt: entry.createdAt,
     pending: false,
     failed: true,
-    failLabel: filesLost && entry.reason !== UNUSABLE_FILE_MESSAGE
+    failLabel: filesLost && !isUnusableFileMessage(entry.reason)
       ? stoppedSendLabel("refused", FILES_NOT_KEPT, { retry: false })
       : stoppedSendLabel(entry.outcome, entry.reason, { retry: canRetry }),
     failRetry: canRetry,

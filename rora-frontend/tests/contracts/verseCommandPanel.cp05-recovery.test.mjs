@@ -1,3 +1,4 @@
+import { unusableFileError } from '../../src/platform/mediaRefusal.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -44,6 +45,7 @@ test('actual create callback journals full type/payload before explicit keyed se
   const calls = [], store = stateStore(), operation = operationHarness();
   const write = sourceFunction('blocks/features/commandPanelResourcesSection.jsx', 'write', { operation, selectedId: null, commandOutcome });
   const create = sourceFunction('blocks/features/commandPanelResourcesSection.jsx', 'onCreate', {
+    unusableFileError,
     canCreate: true, busy: false, operation, validateForm: () => '', form: { title: 'Note', description: '', visibility: 'members', attachVerse: true, body: 'Retained text' }, mode: 'text',
     setBusy: store.set('busy'), setFormError: store.set('error'), setOperationNotice: noop, write, heldFile: { current: null }, verseId: 71, commandOutcome,
     verseResourcesClient: { createResource: async (_verse, body) => { assert.deepEqual(operation.current().body, body); calls.push(body); throw new Error('lost'); } }, finishAddition: noop,
@@ -70,7 +72,7 @@ for (const retry of [false, true]) test(`Verse Restore recovery read then ${retr
 test('Leave uncertainty resends original body; already-left settles without replacing it', async () => {
   const op = operationHarness(), body = { verseKey: 'reader', verseId: 71, reason: 'left_from_command_panel' }; await op.begin({ body });
   const store = stateStore(), calls = [];
-  const leave = sourceFunction('blocks/features/commandPanelAudienceSections.jsx', 'leave', { leaving: false, leaveReceipt: null, leaveOperation: op, actor: { hasStanding: true }, facts: { name: 'Fixture' }, setLeaving: noop, setLeaveUncertain: store.set('uncertain'), setLeaveReceipt: store.set('receipt'),
+  const leave = sourceFunction('commands/pages/useVerseLeave.js', 'leave', { leaving: false, leaveReceipt: null, leaveOperation: op, actor: { hasStanding: true }, facts: { name: 'Fixture' }, setLeaving: noop, setLeaveUncertain: store.set('uncertain'), setLeaveReceipt: store.set('receipt'),
     axios: { post: async (url, payload) => { calls.push({ url, payload }); throw Object.assign(new Error('already left'), { response: { data: { code: 'VERSE_ALREADY_LEFT' } } }); } } });
   await leave(true); assert.deepEqual(calls, [{ url: '/rora/main/verses/leave', payload: body }]); assert.equal(op.current(), null); assert.match(store.state.receipt, /already left/);
 });

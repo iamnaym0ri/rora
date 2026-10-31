@@ -1,4 +1,5 @@
 import { accepted, completed, failed, unavailable, partiallyApplied, isCommandResult } from './commandResult.js';
+import { unusableFileError, unusableFileMessage } from '../platform/mediaRefusal.js';
 
 // C6-S2-RS. Keep the existing six telemetry states; outcomeState is the
 // presentation/recovery classification of this one operation. Never retain a
@@ -36,6 +37,7 @@ export function commandOutcome({ response, error, navigated = false, message = '
   const status = Number(answer?.status || 0);
   const reason = body.reason || body.code || null;
   const invalid = (outcomeState, text) => ({ ...failed(reason || outcomeState, text), outcomeState });
+  if (unusableFileError({ response: answer })) return invalid('refused_invalid', unusableFileMessage(body.code));
   if (status === 503 && body.details?.committed === true && body.details?.held === true
     && ['MEDIA_ADMISSION_UNAVAILABLE', 'MEDIA_ADMISSION_STATE_UNAVAILABLE'].includes(body.code)) {
     return invalid('uncertain', body.code === 'MEDIA_ADMISSION_UNAVAILABLE'

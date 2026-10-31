@@ -1,4 +1,5 @@
 import { commandOutcome } from "../../commands/commandOutcome.js";
+import { unusableFileError } from '../../platform/mediaRefusal.js';
 import { externalHttp } from '../../platform/urlPolicy.js';
 import { openResourceUrl, RESOURCE_URL_ERROR } from '../../api/resourceNavigation.js';
 import NativeFileInput from "../../platform/NativeFileInput.jsx";
@@ -220,6 +221,7 @@ export default function CommandPanelResourcesSection({
   const [busy, setBusy] = useState(false);
   const operation = useCommandOperation(`verse:${verseId}:resources`);
   const heldFile = useRef(null);
+  const uploadInput = useRef(null);
   const [retryState, setRetryState] = useState(null);
   const [recoveredDraft, setRecoveredDraft, draftRecovery] = useDurableDraft(`verse:${verseId}:resource-recovered`, null);
   const [leave, setLeave] = useState(false);
@@ -500,6 +502,12 @@ export default function CommandPanelResourcesSection({
         }
         else if (result.state === 'removed') { await operation.settle(pending.operationId); setMode(null); setForm(newForm('link')); setOperationNotice({ tone: 'warning', message: result.message }); setFormError(''); heldFile.current = null; }
         else {
+          if (result.state === 'file_refused') {
+            heldFile.current = null;
+            if (uploadInput.current) uploadInput.current.value = '';
+            setForm(previous => ({ ...previous, file: null }));
+            await draftRecovery.persist(pending.body);
+          }
           if (result.state === 'inaccessible') await loadResources();
           if (result.state === 'stored_no_file') await operation.checkpoint({ ...pending, resourceId: result.resourceId });
           setRetryState(result.state); setFormError(result.message);
@@ -592,6 +600,16 @@ export default function CommandPanelResourcesSection({
       });
       await finishAddition(result);
     } catch (error) {
+      if (unusableFileError(error)) {
+        // Keep title, description and visibility. Only the refused local file
+        // is dropped, so Save cannot upload it again under a new identity.
+        heldFile.current = null;
+        if (uploadInput.current) uploadInput.current.value = '';
+        setForm(previous => ({ ...previous, file: null }));
+        await draftRecovery.persist({ title: form.title, description: form.description,
+          visibility: form.visibility, resource_type: form.resourceType,
+          ...(form.attachVerse ? { scope_type: 'verse' } : {}) });
+      }
       setFormError(error.response?.status >= 500 && commandOutcome({ error }).outcomeState !== 'uncertain'
         ? 'We couldn’t confirm this addition. Keep your input and check its status before retrying.' : commandOutcome({ error }).message);
     } finally {
@@ -817,6 +835,7 @@ export default function CommandPanelResourcesSection({
             <label className="v-command-panel-resource-field">
               <span>File</span>
               <NativeFileInput
+                ref={uploadInput}
                 type="file"
                 onChange={(e) => setFormField("file", e.target.files?.[0] || null)}
                 disabled={busy || !!operation.pending}
