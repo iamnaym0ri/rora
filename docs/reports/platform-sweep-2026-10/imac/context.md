@@ -1,51 +1,57 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — 1 November UTC, parity retry a2 checkpoint
+## 1. RESUME HERE — 1 November, release 2.2.1 server review
 
-Phase3 r3 / imac-parity-client `imac-mvxdqk0f-qpi0y`, attempt a2.
-**ONE install and DM proof completed; full parity BLOCKED on the specific
-instruction to preserve the old722 Aesthetic draft.** No new product defect
-established. No fresh Aesthetic post attempted. Do not reinstall or repeat DM.
-Current client exact9b6e919c8eaa68512aacb5051bcf8b9d3d942e00, native exact
-35b27392b4df3f7147fbccf2111988492968991c. Managed branch ios/platform-sweep is
-docs-only relative to prior checkpointcc753729542220bbf77b73c3871cf1c001bf6b96.
-Input#1673/cause1a082ad4-b291-4eac-90a3-8cc1b9adcd6e. Server contract PASS#1676.
-Last completed handoff#1677 was a1 passcode block atcc753729; that prerequisite
-is resolved. Current a2 ONE blocked handoff is owed at this docs commit; check
-the execution/dedup key `imac-parity-9b6e919c-a2-draft-preservation-r3` on retry.
-Last server review#1666 exact4f170af9 PASS atdocsb0e1756e; do not repeat it.
+Phase 3 r3 / imac-review-server, execution imac-mvybk6z7-e7np9.
+Input #1682 / cause 20c3a2b7-1ea0-4b0b-9141-c91a6cc1abae.
+REVIEW-PASS prepared for exact server e298456f4e6fdee3d46066e6f6bc922e0e666d42,
+ref server/platform-sweep-22-r, delta ONLY from R2.2
+1a3d4bd4c4ca8a4c861b725ea3de61cbe27c542a: 302903ad Hub receipt persona +
+e298456f prescreen required-capability bookkeeping. Read server-review-e298456f.md.
+Last completed handoff on entry: #1679 parity checkpoint, docs ea70c7e7.
+This review handoff is owed at this docs commit: dedup
+imac-server-review-e298456f-r3-live-delta-v1. On retry inspect that exact key;
+if already posted do not re-review. Prior server pass #1666/4f170af9 carries.
 
-Read client-parity-9b6e919c-a2.md and evidence/client-parity-9b6e919c/retry-a2/
-receipt.json FIRST. The a1 report/checkpoint is historical and superseded here.
-Five inherited untracked entries remain; do not clean them.
+Fresh remote fetch reached d2132d35, a newer receipt; review remains bound to
+e298456f. Coordinator/#1682 reports R2.2.1 LIVE under owner authorization,
+receipt d2132d35. No production verification by iMac this turn.
+C/I: candidate Hub13/13, real-authority reviewer7/7, worker6/6 proof files
+(prescreen10/10), both new candidate tests fail old code.349/349bindings;
+only worker hash changed, activationAllowed=false. CI41343625383/41343625400/
+41343625571 exactSHA:10executed jobs success, PublicSchema existing skip.
+Local JS cache differs from lock; exact-lock CI is separate (report).
+No migration/build/install/product edit/phone/production/email/social action.
+PS-3.01/3.11/3.26 in_progress;726 fixed-unverified unchanged. No owner acceptance.
+Five inherited untracked entries untouched. Managed ios/platform-sweep remains
+native35b27392 plus docs; do not replace product files with the server snapshot.
 
-## 2. Next step — owner disposition only, then missing post proof
+## 2. Next step — scheduled release, no repeat parity chain
 
-The coordinator authorizes ONE fresh Only-me Aesthetic post with new bytes,
-and the standing#1632 directive explicitly says keep old722 draft. That row is
-`draft:aesthetic:1:1:new`; exact source AestheticPhoneComposer.jsx:211-217 uses
-the same sole new-post scope and:626 discards it after successful publication.
-No separate new-draft slot exists. No manual journal change or old-draft discard
-was performed. Export alone is not on-phone preservation.
+Coordinator decision after #1679 SUPERSEDES the keep-old722 conflict:
+old722 Aesthetic [sweep-test] draft is test residue; it may be sent as the ONE
+release post attempt (recovery proof), or discarded through ordinary UI before
+ONE fresh generated Only-me Aesthetic post. Only on the authorized ios-release
+turn after its exact combined-source/deploy/phone gates. Record timing, prove
+publication and remove/ledger the post; stop on another timeout, no third try.
+No owner draft-disposition question or admin retry is now needed for this issue.
+No journal edits. Preserve all other legitimate drafts/failed actions.
 
-Owner must authorize retiring ONLY the known-not-received old[sweep-test]722
-draft through the ordinary UI, or approve another isolated post-proof surface.
-Then `admin retry imac imac-mvxdqk0f-qpi0y`; leave unlocked idle Rora with Wi-Fi
-already on. This review has no progress-only handoff, so blocked fallback fits.
-Do not ask for a passcode in text. A physical prompt is handled only on phone.
+Coordinator accepted the previously proved parity facets for assembly: install,
+DM pick-time staging, R3C-4, notices/accessibility. Do not repeat the DM/send344
+or rerun completed parity just to produce another verdict. The missing single
+post belongs to the release task. The current signed installed client remains
+9b6e919c8eaa68512aacb5051bcf8b9d3d942e00 + native35b27392; phone was untouched
+this turn. A release receipt must bind to the exact release source from its
+dispatch, not a guessed newer branch head. No install is authorized by THIS
+review. Fresh preservation/guards are mandatory when a later task permits it.
 
-On retry: first inspect actual board/source/artifact/device/preservation state.
-Reuse installed candidate; NO rebuild/install or new DM. Fresh guard only for
-any needed WDA/build action, with state_verified. If owner explicitly resolves
-722 disposition, perform exactly the missing new benign post/release/removal,
-ledger timing. If it times out, stop, no third attempt. Old attempt1 was only
-preflight, no server write (authoritative#1632). Do not run the old R2.1
-release task separately: this parity supersedes it.
-
-Live backend is R2.1,78a8a608; server2.2 is not deployed. Roomretry/Hubreceipt
-remain source/fixture only, as approved; no live fixture harness. No AppleID
-sign-in/consent, call, minor account, O16 deletion or user email in this task.
-Publish eventual client-parity on CLIENT9b6e919c, not docs/native commit.
+Review handoff goes once to server+android on e298456f with satisfies server-review.
+Server reconciles it with the owner-granted receipt; release/phone scheduling
+belongs to the coordinator. No independent next task is created by this report.
+Current contract shapes stay Hub receipt .3 / room retry .4. No client wire or
+binding request changed in 2.2.1; only the worker's existing legal binding moved.
+Do not redo unchanged 2.2 migrations, source reviews or accepted fixtures.
 
 ## 3. Done — exact source/build and installed facets
 
@@ -94,10 +100,12 @@ commit them. Public scoped evidence resides in retry-a2.
 
 722old fullrow3e514963e01177a853a3719abfd6c5c8918a1d4ec383fce2337db5ed2ea23570
 and original717mutation are intact. No Aesthetic editor entry or fresh post.
-722open/owner_decision_needed true for this scoped preservation conflict.
+722 remains open for the release post/recovery proof; the preservation conflict
+is resolved by the coordinator (section 2). No phone change in this review.
 717previousserverabsence carries; no UIcleanup before exactreceipt permitsit.
 No blind resend, direct journalwrite, legacy test replay, duplicate install.
-PS-3.01/3.11/3.26 in_progress; no full parity or release receipt/owner acceptance.
+PS-3.01/3.11/3.26 in_progress; parity facets accepted for assembly by the
+coordinator; no iMac combined-release receipt or owner acceptance.
 
 ## 5. Other open items and what not to redo
 

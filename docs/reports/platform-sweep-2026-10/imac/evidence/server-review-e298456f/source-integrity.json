@@ -1,0 +1,59 @@
+{
+  "source": "e298456f4e6fdee3d46066e6f6bc922e0e666d42",
+  "base": "1a3d4bd4c4ca8a4c861b725ea3de61cbe27c542a",
+  "binding_changes": [
+    "embed-worker/rora_embed_worker.py"
+  ],
+  "binding_count": 349,
+  "mismatches": [],
+  "other_release_fields_identical": true,
+  "activationAllowed": false,
+  "worker_sha256": "bbe3ca5a59664116dce37269f7b2b3a901942745c98d5a0c0e0a9869b64d9fc4",
+  "guards": [
+    {
+      "rev": "HEAD",
+      "path": "rora-frontend/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "rev": "HEAD",
+      "path": "rora-landing/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "rev": "HEAD",
+      "path": "rora-waitlist/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "rev": "e298456f4e6fdee3d46066e6f6bc922e0e666d42",
+      "path": "rora-frontend/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "rev": "e298456f4e6fdee3d46066e6f6bc922e0e666d42",
+      "path": "rora-landing/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "rev": "e298456f4e6fdee3d46066e6f6bc922e0e666d42",
+      "path": "rora-waitlist/vercel.json",
+      "deploymentEnabled": false
+    }
+  ],
+  "local_dependency_versions": {
+    "vitest": {
+      "lock": "4.1.12",
+      "local": "4.1.11"
+    },
+    "zod": {
+      "lock": "4.6.7",
+      "local": "4.3.6"
+    },
+    "vite": {
+      "lock": "8.3.5",
+      "local": "8.3.0"
+    }
+  },
+  "client_tree_unchanged": true
+}

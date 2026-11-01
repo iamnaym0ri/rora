@@ -816,3 +816,24 @@ of that single saved test draft is needed because source211-217 shares its
 new-post scope and source626 discards it on publication.722 remains open;
 912 physical Main-DM facet moves, not whole-item verification. No product edit.
 See client-parity-9b6e919c-a2.md; context.md is the fresh-session entry point.
+
+
+## 1 November — release 2.2.1 server review
+
+REVIEW-PASS on exact e298456f, delta from R2.2 1a3d4bd4 only. Hub receipt
+lookup now uses the real read authority's validated membership persona;
+missing/mismatched persona refuses. Prescreen bookkeeping counts only required
+capabilities without changing publication authority. Candidate Hub13/13,
+real-authority reviewer7/7, worker6/6 files (prescreen10/10); both new tests fail
+the old implementations.349/349bindings; activationAllowed=false. Exact-commit
+CI has10executed passes and the existing PublicSchema skip. Prior2.2 passes
+carry. No new blocker, production access or phone action; live receipt is owner/
+server-supplied. See [the complete delta review](server-review-e298456f.md).
+
+Coordinator resolved #1679: the old722 test draft may be used or discarded for
+one release post attempt. Completed parity facets carry; the post moves to the
+scheduled ios-release. No repeated owner-disposition request or new phone proof.
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-e298456f.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-e298456f/
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md

@@ -529,7 +529,8 @@
       "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-3bcc2c80/reviewer-vitest.txt",
       "docs/reports/platform-sweep-2026-10/imac/server-review-3bcc2c80.md",
       "C/I/D: 9c0e35bd protects deletions after migration25 (6/6 candidate pgproof, race/negative control accepted), but pre-migration committed-and-deleted actions remain indistinguishable from absent. Exact25 rollout proof plus real lookup returns not_received/exactReplayAllowed=true; replay recreates text. hub-rollout.pgproof.mjs,hub-rollout-pg18.txt,hub-rollout-result.json in evidence/server-review-9c0e35bd.",
-      "C/I/D: 4f170af99548da92c9e8dbce3335fca5f9ac0375 correction accepted. Empty receipt/tombstone/held history returns unknown/unproven_absence and exactReplayAllowed=false. Exact25 rollout with real lookup and disposable PG writes0 during recovery; old9c lookup control writes1. Candidate lookup12/12 and PG9/9. See server-review-4f170af9.md; overall source CI gate remains separate."
+      "C/I/D: 4f170af99548da92c9e8dbce3335fca5f9ac0375 correction accepted. Empty receipt/tombstone/held history returns unknown/unproven_absence and exactReplayAllowed=false. Exact25 rollout with real lookup and disposable PG writes0 during recovery; old9c lookup control writes1. Candidate lookup12/12 and PG9/9. See server-review-4f170af9.md; overall source CI gate remains separate.",
+      "C/I: e298456f4e6fdee3d46066e6f6bc922e0e666d42 post-hoc delta accepted: read authority membership persona restores receipt/tombstone lookup; missing/changed persona still 409, unproved absence still unknown/no replay. Candidate13/13, real-authority reviewer7/7, new regression fails old lookup. server-review-e298456f.md; separate live closure remains."
     ],
     "status": "fixed-unverified",
     "supersedes": [],

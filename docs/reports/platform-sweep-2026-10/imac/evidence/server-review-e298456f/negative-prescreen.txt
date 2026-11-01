@@ -1,0 +1,24 @@
+F
+======================================================================
+FAIL: test_release_221_only_required_capabilities_decide_the_bookkeeping (__main__.PrescreenRuns)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/.b6-builds/review-e298456f/embed-worker/proofs/prescreen_contract.py", line 178, in test_release_221_only_required_capabilities_decide_the_bookkeeping
+    self.assertEqual(finishes(recorder)[0][2:], ("done", "completed"))
+AssertionError: Tuples differ: ('failed', 'incomplete') != ('done', 'completed')
+
+First differing element 0:
+'failed'
+'done'
+
+- ('failed', 'incomplete')
+?   ^^^^ -    --
+
++ ('done', 'completed')
+?   ^^^             +
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.030s
+
+FAILED (failures=1)
