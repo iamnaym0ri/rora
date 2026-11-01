@@ -15,6 +15,8 @@ import { recipeCompatibilityGate } from "./shared/recipeCompatibilityGate.js";
 import { containmentRouterGate } from "../verseSupportArch/verseContainmentGate.js";
 import { ACCESS_CLASS } from "../verseSupportArch/verseAccessRegistry.js";
 import { upload, uploadChat, uploadVerseGeneration, CHAT_ATTACHMENT_LIMITS } from "../middlewares/multer.js";
+import { makeComposerStageHandlers } from "../shared/composerStageHttp.js";
+import { authorizeVerseComposer } from "./media/composerStageAuthority.js";
 import { rateLimitKeyed } from "../shared/rateLimit.js";
 import { logger } from "../shared/logger.js";
 import { validate } from "../middlewares/validate.js";
@@ -523,6 +525,15 @@ router.post("/users/follow/request/respond", requireAuth, validate(respondFollow
 
 //GET chatroom messages
 router.get("/chat/messages", requireAuth, attachVerseRuntimeContext, verseService.getChatMessages);
+
+// PS-FUNC-API-066 (composer-stage-2026-11-01.1): stage a picked file on attach (L1 at stage, L2 prescreen), consumed
+// by the send/create below by reference. Authority runs before multipart bytes are buffered.
+const verseRoomStage = makeComposerStageHandlers({ kind: "verse_room", authorize: authorizeVerseComposer, context: "verseRoomStage" });
+const versePostStage = makeComposerStageHandlers({ kind: "verse_post", authorize: authorizeVerseComposer, context: "versePostStage" });
+router.post("/chat/uploads/:operationId/:slot", requireAuth, rateLimit("vchat-upload", 60, 30), verseRoomStage.preAuthorize, uploadChat.single("file"), verseRoomStage.stage);
+router.post("/chat/uploads/:operationId/:slot/status", requireAuth, rateLimit("vchat-upload-read", 60, 120), verseRoomStage.status);
+router.post("/aesthetic/posts/uploads/:operationId/:slot", requireAuth, rateLimit("vpost-upload", 60, 30), versePostStage.preAuthorize, upload.single("file"), versePostStage.stage);
+router.post("/aesthetic/posts/uploads/:operationId/:slot/status", requireAuth, rateLimit("vpost-upload-read", 60, 120), versePostStage.status);
 
 //POST chatroom messages
 router.post("/chat/send", requireAuth, rateLimit("vchat", 60, 60), uploadChat.array("attachments", CHAT_ATTACHMENT_LIMITS.files), validate(verseChatSendSchema), screenTextBeforeWrite("verse_chat", ["content"], { existingOperation: verseChatOperationReceipt() }), attachVerseRuntimeContext, verseService.sendChatMessage);

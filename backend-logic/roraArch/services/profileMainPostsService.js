@@ -20,7 +20,8 @@ const positiveId = value => /^\d+$/.test(String(value)) && Number.isSafeInteger(
 // This is a management list for the author and a discovery list for everyone
 // else. It uses the same persisted audience, contact, lifecycle, moderation,
 // age and byte authorities as canonical Main references; it never grants a
-// new ability to read held bytes. Withheld owner rows are notices only.
+// new ability to read held bytes (the author's own held media follow the existing G1 owner view). Removed or
+// unavailable owner rows are notices only; the author's own post held for a check carries its content (#286).
 export async function listProfileMainPosts(req, res) {
   const profileUserId = Number(req.params.userId);
   const userId = Number(req.session.user.id);
@@ -75,7 +76,11 @@ export async function listProfileMainPosts(req, res) {
         const readable = visibility === 'visible' && !pending && access.allowed;
         if (!isOwnProfile && !readable) continue;
         const inReview = pending && ['soft_hidden', 'quarantined'].includes(visibility);
-        selected.push({ row, readable, classification,
+        // Owner rule #286 (1 Nov): scanning is invisible. The author's own post that is held for a check (by the
+        // machine or a person) is the author's normal post: its own content, rendered as posted. Only a refusal or
+        // removal is a notice. Everyone else still receives nothing until it clears (skipped above).
+        const ownHeld = isOwnProfile && inReview && access.allowed;
+        selected.push({ row, readable, ownHeld, classification,
           publication: { status: inReview ? 'in_review' : visibility === 'removed' ? 'removed' : readable ? 'published' : 'unavailable', canDelete: isOwnProfile },
           // PS-FUNC-API-065: stage + the owner admission view. Only the author ever
           // reaches a held row (others skip unreadable rows above).
@@ -95,13 +100,15 @@ export async function listProfileMainPosts(req, res) {
       pfp: projectMediaUrl(authorProfile?.profile_picture || ''), profileVisibility: authorProfile?.privacy_settings?.profileVisibility || 'public',
     };
     const liked = await content.checkLikedBatch(chosen.filter(item => item.readable).map(item => item.row.id), userId);
-    const items = chosen.map(({ row, readable, classification, publication, review }) => {
+    const items = chosen.map(({ row, readable, ownHeld, classification, publication, review }) => {
       // Shape an explicit clean row for a notice. Do not spread persisted
       // metadata, mentions, captions or counters into withheld owner content.
-      const source = readable ? row : { id: row.id, user_id: row.user_id, post_type: row.post_type, created_at: row.created_at };
+      // The author's own held post is not withheld from its author (#286).
+      const shown = readable || ownHeld;
+      const source = shown ? row : { id: row.id, user_id: row.user_id, post_type: row.post_type, created_at: row.created_at };
       return { ...toMainContentRow(source, authorInfo, readable && liked.has(row.id)),
-        sensitive: readable && shouldBlur(classification, viewerFor(req), false),
-        publication, ...(review ? { review } : {}), unavailable: !readable,
+        sensitive: shown && shouldBlur(classification, viewerFor(req), false),
+        publication, ...(review ? { review } : {}), unavailable: !shown,
       };
     });
     const more = selected.length > limit || hasMore;

@@ -76,12 +76,14 @@ beforeEach(() => {
 });
 
 describe("PS-FUNC-API-065: the author's profile post list answers the stage and the owner admission view", () => {
-  test("an automated check says automated / checking; the post stays held (in_review, unavailable)", async () => {
+  test("an automated check says automated / checking; the post stays held (in_review) but is the author's own post (#286)", async () => {
     const { statusCode, body } = await list(OWNER);
     expect(statusCode).toBe(200);
     const held = item(body, 3501);
     expect(held.publication.status).toBe("in_review");
-    expect(held.unavailable).toBe(true);
+    // Owner rule #286: the author's held post carries its own content, so it renders as posted.
+    expect(held.unavailable).toBe(false);
+    expect(JSON.stringify(held)).toContain("[sweep-test] 3501");
     expect(held.review).toEqual({ status: "in_review", reason: "uncertain_result", stage: "automated",
       admission: { state: "checking", since: HELD_AT } });
   });
@@ -105,5 +107,22 @@ describe("PS-FUNC-API-065: the author's profile post list answers the stage and 
     expect(other.statusCode).toBe(200);
     expect(other.body.items.map((entry) => String(entry.postId ?? entry.id))).toEqual(["3504"]);
     expect(JSON.stringify(other.body)).not.toMatch(/in_review|checking|awaiting_review|uncertain_result/);
+  });
+  test("#286: every held post of the author (automated, human or escalated) carries its content; others get none of it", async () => {
+    const { body } = await list(OWNER);
+    for (const id of [3501, 3502, 3503]) {
+      expect(item(body, id).unavailable).toBe(false);
+      expect(JSON.stringify(item(body, id))).toContain(`[sweep-test] ${id}`);
+    }
+    const other = await list(OTHER);
+    for (const id of [3501, 3502, 3503]) expect(JSON.stringify(other.body)).not.toContain(`[sweep-test] ${id}`);
+  });
+  test("a removed post of the author stays a notice shell (no caption), unchanged by #286", async () => {
+    mocks.states.set("3504", { visibility_state: "removed", decision_state: "actioned", reason_codes: ["spam"], metadata: {} });
+    const { body } = await list(OWNER);
+    const removed = item(body, 3504);
+    expect(removed.unavailable).toBe(true);
+    expect(removed.publication.status).toBe("removed");
+    expect(JSON.stringify(removed)).not.toContain("[sweep-test] 3504");
   });
 });

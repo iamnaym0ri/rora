@@ -10,9 +10,10 @@ const main = read("roraArch/mainController.js");
 
 describe("cs6-presend contract pins", () => {
   test("version, and the surfaces the contract calls existing vs not pre-staged", () => {
-    expect(contract.version).toBe("cs6-presend-2026-11-01.2");
-    expect(Object.entries(contract.surfaces).filter(([, s]) => s.existing).map(([k]) => k)).toEqual(["main_dm", "look_into", "channel_hub", "showcase_work"]);
-    expect(Object.entries(contract.surfaces).filter(([, s]) => !s.existing).map(([k]) => k)).toEqual(["native_verse_room", "posts"]);
+    expect(contract.version).toBe("cs6-presend-2026-11-01.3");
+    // .3 (PS-FUNC-API-066): rooms and posts are pre-staged by composer-stage-2026-11-01.1; nothing is left unstaged.
+    expect(Object.entries(contract.surfaces).filter(([, s]) => s.existing).map(([k]) => k)).toEqual(["main_dm", "look_into", "channel_hub", "showcase_work", "native_verse_room", "posts"]);
+    expect(Object.entries(contract.surfaces).filter(([, s]) => !s.existing).map(([k]) => k)).toEqual([]);
   });
 
   test("Main DM: stage, status and commit routes exist as cited, behind requireAuth", () => {

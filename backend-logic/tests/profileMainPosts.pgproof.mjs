@@ -107,7 +107,10 @@ test('fresh owner session retrieves clean/private posts and only safe withheld m
   }
   for (const key of ['held', 'quarantined', 'removed', 'prohibited']) {
     const item = response.body.items.find(row => row.id === posts[key].id);
-    assert.equal(item.unavailable, true); assert.equal(item.textContent, null); assert.equal(item.caption, null); assert.deepEqual(item.media, []); assert.deepEqual(item.mentions, []); assert.equal(item.videoMeta, null);
+    // Owner rule #286 (1 Nov): the author's own post held for a check carries its content (rendered as posted);
+    // a removed or unavailable post stays a notice shell.
+    if (['held', 'quarantined'].includes(key)) { assert.equal(item.unavailable, false); assert.equal(item.textContent, `Synthetic ${key}`); }
+    else { assert.equal(item.unavailable, true); assert.equal(item.textContent, null); assert.equal(item.caption, null); assert.deepEqual(item.media, []); assert.deepEqual(item.mentions, []); assert.equal(item.videoMeta, null); }
     assert.equal(item.publication.status, key === 'removed' ? 'removed' : key === 'prohibited' ? 'unavailable' : 'in_review');
     // PS-FUNC-API-065: additive stage + owner admission view (a fixture hold reason is a person's queue).
     if (['held', 'quarantined'].includes(key)) {

@@ -23,6 +23,9 @@ export const createContentSchema = z.object({
   text_content: optionalText,
   caption: optionalText,
   media: z.any().optional(),
+  // PS-FUNC-API-066 (composer-stage-2026-11-01.1): media staged on attach, { operationId, items }. Strictly validated
+  // by shared/composerStagedMedia.js; re-emitted below so the keyed fingerprint covers it.
+  stagedMedia: z.any().optional(),
   visibility: z
     .enum(["public", "friends", "private"])
     .default("public"),
@@ -43,6 +46,7 @@ export const createContentSchema = z.object({
   textContent: value.textContent ?? value.text_content ?? undefined,
   caption: value.caption ?? undefined,
   media: value.media,
+  stagedMedia: value.stagedMedia,
   visibility: value.visibility,
   hashtags: value.hashtags,
   mentions: value.mentions,

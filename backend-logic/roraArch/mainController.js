@@ -17,6 +17,8 @@ import { heldTextReadHandler, heldTextItemHandler, heldTextWithdrawHandler, held
 import { confirmSignInRegion } from "./services/regionGateService.js";
 import express from "express";
 import { upload, uploadProfileImages, uploadGroupAvatar } from "../middlewares/multer.js";
+import { makeComposerStageHandlers } from "../shared/composerStageHttp.js";
+import { authorizeMainComposer } from "../verseArch/media/composerStageAuthority.js";
 import { messageUploadTransport } from "../middlewares/messageUploadTransport.js";
 import requireAuth from "../middlewares/requireAuth.js";
 import checkHeaders from "../middlewares/checkHeaders.js";
@@ -1370,6 +1372,10 @@ router.get("/actions/:kind/:operationId", requireAuth, rateLimit("action-read", 
 // insert and its receipt; answers `cancelled` or the real committed result.
 router.post("/actions/:kind/:operationId/cancel", requireAuth, rateLimit("action-cancel", 60, 30), cancelOperationRequest);
 
+// PS-FUNC-API-066 (composer-stage-2026-11-01.1): stage a picked file on attach; /content/create consumes it by reference.
+const mainPostStage = makeComposerStageHandlers({ kind: "main_post", authorize: authorizeMainComposer, context: "mainPostStage" });
+router.post("/content/uploads/:operationId/:slot", requireAuth, rateLimit("create-upload", 60, 30), mainPostStage.preAuthorize, upload.single("file"), mainPostStage.stage);
+router.post("/content/uploads/:operationId/:slot/status", requireAuth, rateLimit("create-upload-read", 60, 120), mainPostStage.status);
 router.post("/content/create", requireAuth, rateLimit("create", 60, 10), upload.array("media"), validate(createContentSchema), mainContent.createContent);
 router.get("/content/list", requireAuth, mainContent.listContent);
 router.post("/content/delete-batch", requireAuth, rateLimit("delete-batch", 60, 5), validate(deleteContentBatchSchema), mainContent.deleteContentBatch);

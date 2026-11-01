@@ -184,6 +184,8 @@ import { callHandler as callVerseHandlerInProcess } from "./translation/core/req
 import "./services/mediaReleaseEffects.js";
 import { GATE_OUTCOMES, gateBlockFor, screenForPublication } from "../moderationArch/moderation/publicationGate.js";
 import { publicationReviewForHeldBlock } from "../moderationArch/moderation/publicationReview.js";
+import { parseComposerStagedMedia, resolveComposerMedia } from "../shared/composerStagedMedia.js";
+import { composerVerseType } from "./media/composerStageAuthority.js";
 import { EDIT_DECISIONS, metadataWithEditGate, screenPostEdit } from "../moderationArch/moderation/publicationEditGate.js";
 import { logger } from "../shared/logger.js";
 import { beginFeedObservation, FEED_STAGES } from "./shared/feedObservability.js";
@@ -10990,6 +10992,14 @@ export async function sendChatMessage(req, res) {
     const hasRoomCoordinate = rawRoomId != null && rawRoomId !== "";
     const hasChannelCoordinate = rawSendChannelId != null && rawSendChannelId !== "";
     const uploadedFiles = Array.isArray(req.files) ? req.files : [];
+    // PS-FUNC-API-066 (composer-stage-2026-11-01.1): a file staged on attach is consumed by reference, after the
+    // complete authority boundary and the keyed receipt check below. Never both staged and uploaded in one send.
+    let stagedRoomMedia = null;
+    try { stagedRoomMedia = parseComposerStagedMedia("verse_room", req.body?.stagedMedia); }
+    catch (stageErr) { return res.status(stageErr.status || 400).json({ error: "Invalid staged attachment", code: stageErr.code || "invalid_attachment_source", traceId }); }
+    if (stagedRoomMedia && uploadedFiles.length) {
+      return res.status(400).json({ error: "Send the picked file either staged or uploaded, not both.", code: "staged_media_mixed", traceId });
+    }
 
     if (!userId) return res.status(401).json({ error: "Unauthorized" });
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
@@ -11015,14 +11025,15 @@ export async function sendChatMessage(req, res) {
     // served. It is refused with a typed error instead of silently dropped.
     if (uploadedFiles.length > 1) return sendVerseMediaError(res, mediaError("too_many_files"));
     let admissionModeForSend = null;
-    if (uploadedFiles.length) {
+    // A staged file is admitted at Send exactly as an uploaded one: the same readiness check and the same admission.
+    if (uploadedFiles.length || stagedRoomMedia) {
       try {
         admissionModeForSend = await assertVerseMediaAdmissionReady({ surface: VERSE_ADMISSION_SURFACES.VERSE_CHAT });
       } catch (paused) {
         return sendVerseMediaError(res, paused);
       }
     }
-    if (!text && !mediaUrl && uploadedFiles.length === 0) {
+    if (!text && !mediaUrl && uploadedFiles.length === 0 && !stagedRoomMedia) {
       return res.status(400).json({ error: "Missing content" });
     }
 
@@ -11217,6 +11228,24 @@ export async function sendChatMessage(req, res) {
       uploadedMediaUrl = uploaded?.publicUrl || null;
       uploadedMediaType = normalizeStoredChatMediaType(uploaded?.mediaType || primary?.mimetype);
       uploadedStorage = uploaded;
+    } else if (stagedRoomMedia) {
+      let staged;
+      try {
+        [staged] = await resolveComposerMedia({ kind: "verse_room", userId, scope: { verseType: composerVerseType(verseType) }, stagedMedia: stagedRoomMedia });
+      } catch (stageErr) {
+        if (stageErr?.attachmentBoundary) return res.status(stageErr.status).json({ error: "Staged attachment unavailable", code: stageErr.code, traceId });
+        if (sendVerseMediaError(res, stageErr)) return;
+        throw stageErr;
+      }
+      // The same descriptor uploadChatAttachmentWithFallback returns for the multipart path.
+      uploadedStorage = {
+        publicUrl: staged.publicUrl, mediaType: staged.mime, storageProvider: "supabase",
+        storageBucket: staged.bucket, storageObjectKey: staged.objectKey, mediaId: staged.mediaId,
+        sha256: staged.sha256, mime: staged.mime, bytes: staged.bytes, mediaClass: staged.mediaClass,
+        admissionObject: admissionObjectFromUpload(staged),
+      };
+      uploadedMediaUrl = staged.publicUrl;
+      uploadedMediaType = normalizeStoredChatMediaType(staged.mime);
     }
     const finalMediaUrl = uploadedMediaUrl || null;
     const finalMediaType = uploadedMediaType || null;
@@ -14129,11 +14158,41 @@ export async function createAestheticPost(req, res) {
     }
 
     const files = Array.isArray(req.files) ? req.files : [];
-    const media = await buildMediaFromMetaAndFiles(meta.mediaMeta, files, {
-      folder: `verse/${verseType}/posts/${userId}`,
-      // Keyed: a racing retry writes the same object keys, never orphans.
-      requestKey: readerOperation?.id,
-    });
+    // PS-FUNC-API-066 (composer-stage-2026-11-01.1): media the composer staged on attach are consumed by reference
+    // (L1 already ran at stage; the L2 prescreen answer is reused). Never both staged and uploaded in one create.
+    let stagedMedia = null;
+    try { stagedMedia = parseComposerStagedMedia("verse_post", meta.stagedMedia); }
+    catch (stageErr) { return res.status(stageErr.status || 400).json({ ok: false, code: stageErr.code || "invalid_attachment_source" }); }
+    if (stagedMedia && files.length) {
+      return res.status(400).json({ ok: false, error: "Send each picked file either staged or uploaded, not both.", code: "staged_media_mixed" });
+    }
+    let media;
+    if (stagedMedia) {
+      let resolvedStages;
+      try {
+        resolvedStages = await resolveComposerMedia({ kind: "verse_post", userId, scope: { verseType: composerVerseType(verseType) }, stagedMedia });
+      } catch (stageErr) {
+        if (stageErr?.attachmentBoundary) return res.status(stageErr.status).json({ ok: false, code: stageErr.code });
+        if (sendVerseMediaError(res, stageErr)) return;
+        throw stageErr;
+      }
+      media = enforceSingleCover(resolvedStages.map((staged) => ({
+        id: crypto.randomUUID(),
+        alt: staged.alt || "",
+        kind: String(staged.mime).startsWith("video") ? "video" : "image",
+        name: staged.source.name,
+        size: staged.bytes,
+        isCover: !!staged.isCover,
+        url: staged.publicUrl,
+        storagePath: staged.objectKey,
+      })));
+    } else {
+      media = await buildMediaFromMetaAndFiles(meta.mediaMeta, files, {
+        folder: `verse/${verseType}/posts/${userId}`,
+        // Keyed: a racing retry writes the same object keys, never orphans.
+        requestKey: readerOperation?.id,
+      });
+    }
 
     // Showcase Wall recipe (gallery_showcase.showcase_wall): Works are created
     // ONLY through the typed Showcase route, which owns publication authority,

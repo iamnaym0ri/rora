@@ -48,6 +48,10 @@ const mocks = vi.hoisted(() => {
     workRow: null,
     // PS-FUNC-API-065: a fixed gate verdict for one create (null = the real gate).
     gateOverride: null,
+    // PS-FUNC-API-066: the staged media a create consumes (resolveComposerMedia doubled; its rules: composerStagedMedia.test).
+    staged: null,
+    stageCalls: [],
+    stageError: null,
   };
 });
 
@@ -154,6 +158,10 @@ vi.mock("../moderationArch/moderation/publicationGate.js", async (importOriginal
   const real = await importOriginal();
   return { ...real, screenForPublication: vi.fn(async (...args) => (mocks.gateOverride ? structuredClone(mocks.gateOverride) : real.screenForPublication(...args))) };
 });
+vi.mock("../shared/composerStagedMedia.js", async (importOriginal) => ({
+  ...(await importOriginal()),
+  resolveComposerMedia: vi.fn(async (args) => { mocks.stageCalls.push(args); if (mocks.stageError) throw mocks.stageError; return mocks.staged; }),
+}));
 vi.mock("../moderationArch/moderationHooks.js", async (importOriginal) => ({
   ...(await importOriginal()),
   filterPosts: vi.fn(async (rows) => mocks.withheld ? [] : rows),
@@ -213,6 +221,9 @@ beforeEach(() => {
   mocks.workRow = null;
   mocks.policyReads.autoRemove = 0;
   mocks.gateOverride = null;
+  mocks.staged = null;
+  mocks.stageCalls = [];
+  mocks.stageError = null;
   mocks.state = { visibility_state: "visible", decision_state: "clean", actioned_by: null, metadata: {} };
   mocks.existingPost = { id: POST, user_id: USER, text_content: "A harmless caption", media: [ORIGINAL], metadata: { primaryAesthetic: null, allowComments: true } };
   mocks.updates.length = 0;
@@ -729,5 +740,69 @@ describe("PS-FUNC-API-065: a held create answers the stage and the owner admissi
     // An ordinary code stays visible to the author, as before.
     mocks.state = { ...mocks.state, reason_codes: ["targeted_harassment"] };
     expect((await getPostPublicationReview(POST)).admission.reasonCode).toBe("targeted_harassment");
+  });
+});
+
+// PS-FUNC-API-066 (composer-stage-2026-11-01.1): a Verse post create consumes the media staged on attach by
+// reference: no multipart upload, the same media item shape, and the real publication gate on those media.
+describe("PS-FUNC-API-066: a Verse post create consumes staged media", () => {
+  const OP = "1d2c3b4a-5e6f-4a7b-8c9d-0e1f2a3b4c5d";
+  const SOURCE = { name: "[sweep-test] square.png", type: "image/png", size: 1601, sha256: "a".repeat(64) };
+  const STAGED = { slot: 0, source: SOURCE, alt: "a square", isCover: true,
+    publicUrl: "https://storage.edit-gate.invalid/storage/v1/object/public/rora-media/verse/aesthetic_club/posts/7/staged.png",
+    bucket: "rora-media", objectKey: "verse/aesthetic_club/posts/7/staged.png", mediaId: "00000000-0000-4000-8000-0000000000a1",
+    sha256: "b".repeat(64), mime: "image/png", bytes: 1500, mediaClass: "image" };
+  const createPost = async ({ stagedMedia, files = [], verseType = "aesthetic_club" } = {}) => {
+    const response = res();
+    await verseService.createAestheticPost({
+      headers: {}, user: { id: USER }, params: {}, query: {}, files,
+      body: { meta: JSON.stringify({ caption: "[sweep-test] staged", ...(stagedMedia ? { stagedMedia } : {}) }) },
+      verseCtx: { userId: USER, verseId: 41, verseType, subaccount: { id: 9101, user_id: USER }, manifest: { recipe: { key: "discovery_loop" } } },
+    }, response);
+    return response;
+  };
+
+  test("the staged object becomes the post's media item; nothing is uploaded again", async () => {
+    mocks.recipeKey = "discovery_loop";
+    mocks.staged = [STAGED];
+    const response = await createPost({ stagedMedia: { operationId: OP, items: [{ slot: 0, source: SOURCE, alt: "a square", isCover: true }] } });
+    expect(response.statusCode).toBe(200);
+    expect(mocks.uploads).toHaveLength(0);
+    expect(mocks.stageCalls).toHaveLength(1);
+    expect(mocks.stageCalls[0]).toMatchObject({ kind: "verse_post", userId: USER, scope: { verseType: "aesthetic_club" },
+      stagedMedia: { operationId: OP, items: [{ slot: 0, source: SOURCE }] } });
+    expect(mocks.creates[0].media).toEqual([expect.objectContaining({ url: STAGED.publicUrl, storagePath: STAGED.objectKey,
+      kind: "image", name: SOURCE.name, size: 1500, alt: "a square", isCover: true })]);
+  });
+  test("files and stagedMedia together are refused; nothing is resolved or created", async () => {
+    mocks.recipeKey = "discovery_loop";
+    mocks.staged = [STAGED];
+    const file = { originalname: "x.png", mimetype: "image/png", size: 4, buffer: Buffer.from("x") };
+    const response = await createPost({ stagedMedia: { operationId: OP, items: [{ slot: 0, source: SOURCE }] }, files: [file] });
+    expect(response.statusCode).toBe(400);
+    expect(response.body.code).toBe("staged_media_mixed");
+    expect(mocks.stageCalls).toHaveLength(0);
+    expect(mocks.creates).toHaveLength(0);
+  });
+  test("a malformed stagedMedia is refused (400), never ignored", async () => {
+    mocks.recipeKey = "discovery_loop";
+    const response = await createPost({ stagedMedia: { operationId: OP, items: [{ slot: 9, source: SOURCE }] } });
+    expect(response.statusCode).toBe(400);
+    expect(response.body.code).toBe("invalid_attachment_source");
+    expect(mocks.creates).toHaveLength(0);
+  });
+  test("an expired stage answers 410 and creates nothing", async () => {
+    mocks.recipeKey = "discovery_loop";
+    const { mediaError } = await import("../shared/mediaErrors.js");
+    mocks.stageError = mediaError("media_upload_expired");
+    const response = await createPost({ stagedMedia: { operationId: OP, items: [{ slot: 0, source: SOURCE }] } });
+    expect(response.statusCode).toBe(410);
+    expect(mocks.creates).toHaveLength(0);
+  });
+  test("the stage scope uses the kernel verseType normalisation (aesthetic -> aesthetics)", async () => {
+    mocks.recipeKey = "discovery_loop";
+    mocks.staged = [STAGED];
+    await createPost({ stagedMedia: { operationId: OP, items: [{ slot: 0, source: SOURCE }] }, verseType: "aesthetic" });
+    expect(mocks.stageCalls[0]?.scope).toEqual({ verseType: "aesthetics" });
   });
 });

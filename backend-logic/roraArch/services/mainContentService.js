@@ -56,6 +56,8 @@ import { logger } from "../../shared/logger.js";
 import { mutateOwnedComment } from "../../shared/commentMutationModel.js";
 import { deleteResourceObject } from "../../shared/resourceStorage.js";
 import { verseCommentMute, verseCommentMutedBody } from "./verseCommentMute.js";
+import { parseComposerStagedMedia, resolveComposerMedia } from "../../shared/composerStagedMedia.js";
+import { sendMediaError, toTypedMediaError } from "../../shared/mediaErrors.js";
 
 // ─── Helpers ────────────────────────────────────────────────────
 
@@ -151,7 +153,17 @@ export async function createContent(req, res) {
 
     // Media policy enforcement
     const uploadedFiles = Array.isArray(req.files) ? req.files : [];
-    const mediaPolicyError = validateMediaPolicy(uploadedFiles);
+    // PS-FUNC-API-066 (composer-stage-2026-11-01.1): media staged on attach are consumed by reference below, after
+    // the operation receipt check. The same media policy applies to their declared sources. Never both in one create.
+    let stagedMedia = null;
+    try { stagedMedia = parseComposerStagedMedia('main_post', req.body.stagedMedia); }
+    catch (stageErr) { return res.status(stageErr.status || 400).json({ error: 'Invalid staged media', code: stageErr.code || 'invalid_attachment_source' }); }
+    if (stagedMedia && uploadedFiles.length) {
+      return res.status(400).json({ error: 'Send each picked file either staged or uploaded, not both.', code: 'staged_media_mixed' });
+    }
+    const mediaPolicyError = validateMediaPolicy(stagedMedia
+      ? stagedMedia.items.map((item) => ({ mimetype: item.source.type, size: item.source.size, originalname: item.source.name }))
+      : uploadedFiles);
     if (mediaPolicyError) {
       return res.status(400).json({ error: mediaPolicyError });
     }
@@ -163,6 +175,19 @@ export async function createContent(req, res) {
     // Upload media files
     const urls = [];
     const storageObjects = [];
+    if (stagedMedia) {
+      let resolvedStages;
+      try { resolvedStages = await resolveComposerMedia({ kind: 'main_post', userId, scope: {}, stagedMedia }); }
+      catch (stageErr) {
+        if (stageErr?.attachmentBoundary) return res.status(stageErr.status).json({ error: 'Staged media unavailable', code: stageErr.code });
+        if (sendMediaError(res, toTypedMediaError(stageErr))) return;
+        throw stageErr;
+      }
+      for (const staged of resolvedStages) {
+        urls.push(staged.publicUrl);
+        storageObjects.push({ bucket: staged.bucket, objectKey: staged.objectKey, type: staged.mime });
+      }
+    }
     for (const [fileIndex, file] of uploadedFiles.entries()) {
       const up = await uploadToBucket({ file, folder: `shell/posts/${userId}`, requestKey: operation ? `${operation.id}:${fileIndex}` : undefined });
       urls.push(up.publicUrl);

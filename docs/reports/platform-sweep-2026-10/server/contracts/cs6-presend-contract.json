@@ -1,6 +1,6 @@
 {
   "contract": "cs6-presend",
-  "version": "cs6-presend-2026-11-01.2",
+  "version": "cs6-presend-2026-11-01.3",
   "register": "PS-SAFE-API-912 (CS-6 item 1, scan while composing). Answers android CS6-PRESEND-1 (#1603, release22-contract-request.json @ 391f0d4f). Supersedes cs6-send-2026-10-31.3 'deferred.CS6-PRESEND-1' for release 2.2.",
   "decision": "Owner, 30 Oct (CS-6 item 1): start the upload and both checks the moment a file is attached, not when Send is pressed, so they usually finish while the user is still typing. Coordinator, 1 Nov: build it in release 2.2.",
   "status": "SHAPE UNCHANGED from .1; part B BUILT. Part A (stage on selection with the EXISTING stage routes; L1 at stage) is live behaviour today: clients can adopt it now. Part B (the server's L2 prescreen of a stored stage) is built on server/platform-sweep-22 (migration 23, the API enqueue, the worker's prescreen lane) and becomes live when the release 2.2 grant applies migration 23 and deploys the API and the worker. It is invisible to clients (no new field, route or state). Every route, field and limit cited here is pinned to the code by tests/cs6PresendContract.test.mjs.",
@@ -34,7 +34,8 @@
       "status": "POST /rora/main/messages/look-into/:verseKey/threads/:threadId/uploads/:uploadId/:slot/status",
       "commit": "POST /rora/main/messages/look-into/operations/:operationId/send (uploadId = operationId)",
       "selectionRule": "as main_dm: the uploadId is the send operation id, created at first attachment; stage on pick.",
-      "edits": "as main_dm"
+      "edits": "as main_dm",
+      "confirmed": "1 Nov (#290): wired end to end on source: the stage route calls stageMessageAttachmentUpload (L1 at stage, then the prescreen of the stored bytes for the owner), and the send builds the message admission from the stage's stored object, so the subject's L2 screening reuses that answer. Live proof: the 2.2.2 phone install."
     },
     "channel_hub": {
       "existing": true,
@@ -49,16 +50,14 @@
       "l2": "already at selection, no prescreen: a Work image is stored as a held verse_resource whose own L2 admission is queued at intake (createProfileImageResource -> admitResourceMedia), so its screening starts when the file is picked. Showcase is therefore not a prescreen surface (migration 23 refuses it)."
     },
     "native_verse_room": {
-      "existing": false,
-      "today": "multipart at Send (POST /verses/chat/send, one file); retries: cs6-room-retry-2026-11-01.2",
-      "in_2_2": "NOT pre-staged. The checks start when Send uploads the file. Both checks are still reused by content, so a retry or a re-send of the same bytes is not rescanned.",
-      "why": "no stage route or table exists for rooms; adding one is a new write path (owner Part 4: no new features beyond the decided items). Recorded as the remaining gap of CS-6 item 1."
+      "existing": true,
+      "since": "cs6-presend-2026-11-01.3 (release 2.2.2, PS-FUNC-API-066)",
+      "contract": "composer-stage-2026-11-01.1 kinds.verse_room: stage on pick, L1 at stage, the prescreen; the send (keyed retry and replacement included) consumes the stage"
     },
     "posts": {
-      "existing": false,
-      "today": "multipart at create (Main /rora/main/content/create; Verse aesthetic posts)",
-      "in_2_2": "NOT pre-staged. cs6-send .3 already shows the author the post at once; others see it once it clears.",
-      "why": "as native_verse_room"
+      "existing": true,
+      "since": "cs6-presend-2026-11-01.3 (release 2.2.2, PS-FUNC-API-066)",
+      "contract": "composer-stage-2026-11-01.1 kinds.verse_post (Aesthetic, Reader, Atlas, Discovery Loop) and kinds.main_post; Showcase keeps its own pre-Work staging (surfaces.showcase_work)"
     }
   },
   "partB_prescreen": {
@@ -71,7 +70,8 @@
     "surfaces": {
       "message_stage": "shared/stagedMediaUpload.js stageMessageAttachmentUpload (Main DM and Look Into), after the stage is stored",
       "channel_hub": "verseArch/channelHub/attachments/attachmentService.js, after the stored bytes are verified (markVerified)",
-      "not": "showcase_work (already admitted at selection, see surfaces.showcase_work.l2), rooms and posts (not pre-staged)"
+      "not": "showcase_work (already admitted at selection, see surfaces.showcase_work.l2)",
+      "composer_stages": "shared/composerStagedMedia.js stageComposerMedia (Verse posts, Main posts, native rooms): surface 'message_stage' (any media_upload_stages stage), after the stage is stored"
     },
     "queue": {
       "table": "media_prescreen_jobs (migration 23): one row per (owner, sha256); location and class only, never content; RLS on, service_role SELECT/DELETE only",
@@ -107,5 +107,8 @@
     "expired/discarded stage vs committed race": "afterCommitOrDecision + recovery.expired_stage",
     "multiple attachments and every supported surface/type": "surfaces (rooms and posts: not pre-staged in 2.2, see why)"
   },
-  "forImac": "No native change. The stage routes exist; part B is server, migration and worker only."
+  "forImac": "No native change. The stage routes exist; part B is server, migration and worker only.",
+  "changes": {
+    "cs6-presend-2026-11-01.3": "PS-FUNC-API-066: Verse posts, Main posts and native room messages are pre-staged (composer-stage-2026-11-01.1); Look Into confirmed wired (#290). No migration."
+  }
 }

@@ -48,4 +48,7 @@ export const verseChatSendSchema = z.object({
     z.number().int().positive(),
     z.string().regex(/^\d+$/),
   ]).optional().nullable(),
+  // PS-FUNC-API-066 (composer-stage-2026-11-01.1): the file staged on attach, { operationId, items: [{ slot, source }] }.
+  // Validated strictly by shared/composerStagedMedia.js; a keyed send fingerprints it with the rest of the body.
+  stagedMedia: z.any().optional(),
 });
