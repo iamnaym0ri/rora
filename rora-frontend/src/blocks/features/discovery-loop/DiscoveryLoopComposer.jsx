@@ -1,3 +1,4 @@
+import useComposerStages from "../../../platform/useComposerStages.js";
 import { useDurableFields } from '../../../platform/useDurableFields.js';
 import { recoveryOwner } from '../../../platform/browserRecovery.js';
 import { nativeSessionBoundary } from '../../../platform/sessionBoundary.js';
@@ -18,7 +19,6 @@ import NativeFileInput from "../../../platform/NativeFileInput.jsx";
 // metadata-only edit never blanks a cover.
 
 import { useEffect, useMemo, useState } from "react";
-import axios from "../../../axios.jsx";
 import { EDIT_OUTCOME, createResponseOutcome, editErrorOutcome, editResponseOutcome } from "../../../main/contracts/editOutcome.js";
 import { Ico, Seg, resolveMediaUrl } from "./discoveryLoopKit.jsx";
 
@@ -84,6 +84,7 @@ export default function DiscoveryLoopComposer({
   const [showAdvanced, setShowAdvanced] = useState(false);
 
   const [file, setFile] = useState(null);
+  const postStages = useComposerStages({ scope: `discovery:1:${verseId}:new`, target: { kind: "verse_post", verseType, verseId }, files: file ? [file] : [], enabled: !isEdit });
   const [filePreview, setFilePreview] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -180,7 +181,7 @@ export default function DiscoveryLoopComposer({
     if (file) fd.append("media", file);
 
     try {
-      const res = await axios.post(isEdit ? UPDATE_ENDPOINT : CREATE_ENDPOINT, fd, {
+      const res = await postStages.post(isEdit ? UPDATE_ENDPOINT : CREATE_ENDPOINT, fd, {
         headers: { "Content-Type": "multipart/form-data" },
       });
       if (!owned()) return;

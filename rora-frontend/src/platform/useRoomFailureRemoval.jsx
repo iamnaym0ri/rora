@@ -50,7 +50,7 @@ export default function useRoomFailureRemoval({ enabled, account, self, target, 
         const files = retained.current.get(sourceId) || await choose();
         if (!current() || !files.length) return;
         const body = new FormData();
-        for (const [field, value] of Object.entries(saved.fields)) body.append(field, value);
+        for (const [field, value] of Object.entries(saved.fields)) if (field !== 'stagedMedia') body.append(field, value);
         body.append('replacesMessageId', sourceId);
         // Saved SHA-256 identities, not filenames, bind reselected bytes.
         const { describeAttachment, sameAttachmentSource } = await import('../main/messages/lib/mainAttachmentActions.js');
@@ -109,6 +109,7 @@ export default function useRoomFailureRemoval({ enabled, account, self, target, 
     return response;
   };
   render.ack = () => operations.clear(account, roomOperationKey(target));
+  render.stage = files => enabled ? operations.stage(account, roomOperationKey(target), target, files) : Promise.resolve();
   const saved = operations.get(account, roomOperationKey(target));
   render.recoveryRows = enabled && saved ? <section className="verse-dm-failure">
     {roomRecoveryText(saved) && <p>{roomRecoveryText(saved)}</p>}

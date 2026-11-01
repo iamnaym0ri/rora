@@ -783,7 +783,7 @@ test("a kept refusal retried by a real tap is one row while its new submission i
 // ── The wiring lives inside the component; these stop a later edit quietly
 // undoing it. ────────────────────────────────────────────────────────────────
 
-const section = readFileSync(new URL("../messages/MessagesSection.jsx", import.meta.url), "utf8");
+const section = readFileSync(new URL("../messages/MessagesSection.jsx", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const between = (from, to) => {
   const start = section.indexOf(from);
   assert.ok(start > 0, `${from} is where this file says it is`);

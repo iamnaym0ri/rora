@@ -25,7 +25,7 @@ export async function readLinkedMainPost({ get, profileUserId, postId, signal })
     const row = data.items.find(item => String(item?.id) === String(postId));
     if (row) {
       if (Number(row.author?.userId) !== Number(profileUserId) || row.postType !== 'post'
-        || row.unavailable || row.publication?.status !== 'published') {
+        || row.unavailable || !(row.publication?.status === 'published' || data.isOwnProfile === true && row.publication?.status === 'in_review')) {
         throw Object.assign(new Error('Post unavailable'), { code: 'post_missing' });
       }
       // Adapt MainContentRow to the existing Profile renderer, retaining its

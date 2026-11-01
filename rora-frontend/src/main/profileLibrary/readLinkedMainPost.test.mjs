@@ -50,3 +50,9 @@ test('account/route cancellation discards a response received after abort', asyn
   await assert.rejects(readLinkedMainPost({ profileUserId: 880, postId: 42, signal: controller.signal,
     get: async () => { controller.abort(); return { data: page() }; } }), { name: 'AbortError' });
 });
+
+for (const isOwnProfile of [true, false, undefined]) test(`held Main link is author-only: ${isOwnProfile}`, async () => {
+  const data = page({ isOwnProfile, items: [{ ...row, publication: { status: 'in_review' }, review: { status: 'in_review', stage: 'human' } }] });
+  if (isOwnProfile === true) assert.equal((await read(async () => ({ data }))).id, 42);
+  else await assert.rejects(read(async () => ({ data })));
+});

@@ -188,7 +188,7 @@ test("a tap on a control inside a clickable row belongs to that control, never t
 
 test("a Verse chat row is not a button; its avatar opens the profile", () => {
   const chat = read("../../blocks/features/chatBlock.jsx");
-  assert.ok(chat.includes('rowAttrs={{ title: "Open profile" }}'));
+  assert.match(chat, /rowAttrs=\{\{ title: "Open profile", "data-msg-id": m\.id \}\}/);
   assert.doesNotMatch(chat, /rowAttrs=\{\{[^}]*role:/);
   assert.match(chat, /const avatarOpensProfile = m\.senderSubAccId \? \{\s*role: "button",\s*tabIndex: 0,\s*"aria-label": `Open /);
   assert.ok(chat.includes('<div className="v-chat-avatarWrap" {...avatarOpensProfile}>'));

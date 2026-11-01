@@ -1172,6 +1172,11 @@ export function AestheticPhoneChatDetail({
   const roomFailure = useRoomFailureRemoval({ enabled: kind === 'room' && !loading && !loadError,
     account: runtime?.userId, self: runtime?.subaccountId, refresh: loadMessages,
     target: { verseType, verseId: verseId == null ? null : Number(verseId), channelKey, room_id: Number.isFinite(roomId) ? roomId : undefined } });
+  useEffect(() => {
+    if (kind !== 'dm' && files.length) void roomFailure.stage(files.map(item => item.file)).catch(() => {});
+    // The recovery hook owns the current account/room boundary.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [files, kind, verseType, verseId, channelKey, roomId]);
 
   const retryMessages = useCallback(() => {
     return loadMessages({ showLoading: !hasLoadedMessagesRef.current });

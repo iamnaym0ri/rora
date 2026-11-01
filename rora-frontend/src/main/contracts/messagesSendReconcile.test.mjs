@@ -83,7 +83,7 @@ test("every send's actions carry peek and cancel (one journal entry per submissi
 });
 
 test("the composer is cleared only after the submission is saved; an unsaved one keeps the draft", () => {
-  const prepared = sendMain.indexOf("await actions.prepare(payload);");
+  const prepared = sendMain.indexOf("await actions.prepare(payload, composing);");
   const cleared = sendMain.indexOf("setSavedDraft((old) =>");
   assert.ok(prepared > 0 && cleared > prepared, "saved first, cleared after");
   assert.match(sendMain, /catch \(error\) \{\s*setMessages\(\(prev\) => prev\.filter\(\(shown\) => String\(shown\.id\) !== String\(optimisticId\)\)\);\s*toast\.error/);

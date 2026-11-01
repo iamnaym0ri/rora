@@ -1,5 +1,6 @@
 import { describeAttachment, sameAttachmentSource } from '../main/messages/lib/mainAttachmentActions.js';
 import { nativeMessageUuid } from './roomFailureRemoval.js';
+import { createComposerStages } from './composerStages.js';
 
 const VERSION = 'cs6-room-retry-2026-11-01.4';
 const unknown = () => Error('Delivery is not confirmed. The saved message is kept.');
@@ -43,6 +44,8 @@ export async function roomSnapshot(body) {
 }
 export function createRoomOperations({ http, store, boundary, now = Date.now, uuid = () => crypto.randomUUID() }) {
   const flights = new Set();
+  const stages = createComposerStages({ http, store, boundary, now, uuid });
+  const stageTarget = fields => ({ kind: 'verse_room', verseType: String(fields.verseType), ...(fields.verseId != null ? { verseId: String(fields.verseId) } : {}) });
   const get = (account, key) => store.get(account, key);
   async function execute(account, key, { body, files, mode = 'send', current = () => true } = {}) {
     const generation = boundary.capture(), flight = `${account}:${key}`;
@@ -91,11 +94,16 @@ export function createRoomOperations({ http, store, boundary, now = Date.now, uu
         if (!body || mode !== 'send') throw unknown();
         const snapshot = await roomSnapshot(body); guard();
         files = snapshot.files;
-        row = { v: 1, id: uuid(), at: now(), attempts: 0, fields: snapshot.fields, sources: snapshot.sources, state: 'saved' };
+        const stagedMedia = files.length ? await stages.select(account, key, stageTarget(snapshot.fields), files) : null;
+        guard();
+        row = { v: 1, id: stagedMedia?.operationId || uuid(), at: now(), attempts: 0,
+          fields: { ...snapshot.fields, ...(stagedMedia ? { stagedMedia: JSON.stringify(stagedMedia) } : {}) },
+          sources: snapshot.sources, staged: Boolean(stagedMedia), state: 'saved' };
         await save(); // Exact payload and bytes' identities before first write.
       } else if (body) {
         const snapshot = await roomSnapshot(body); guard();
-        if (JSON.stringify(snapshot.fields) !== JSON.stringify(row.fields) || JSON.stringify(snapshot.sources) !== JSON.stringify(row.sources)) throw Error('A previous message is saved. Check it before sending this draft.');
+        const originalFields = { ...row.fields }; if (row.staged) delete originalFields.stagedMedia;
+        if (JSON.stringify(snapshot.fields) !== JSON.stringify(originalFields) || JSON.stringify(snapshot.sources) !== JSON.stringify(row.sources)) throw Error('A previous message is saved. Check it before sending this draft.');
         files = snapshot.files;
       }
       if (row.v !== 1 || !nativeMessageUuid(row.id) || !Array.isArray(row.sources)) throw unknown();
@@ -117,12 +125,12 @@ export function createRoomOperations({ http, store, boundary, now = Date.now, uu
       }
       if (row.held || row.state === 'refused' || /cancelled|expired|unavailable/.test(row.state) || now() - row.at > 86400000 || row.attempts >= 6) throw unknown();
       guard();
-      files = typeof files === 'function' ? await files() : files;
+      files = row.staged ? [] : typeof files === 'function' ? await files() : files;
       files ||= [];
-      if (files.length !== row.sources.length) throw Error('Reselect the original files to retry the saved message.');
+      if (!row.staged && files.length !== row.sources.length) throw Error('Reselect the original files to retry the saved message.');
       const form = new FormData();
       for (const [key, value] of Object.entries(row.fields)) form.append(key, value);
-      for (const [index, source] of row.sources.entries()) {
+      for (const [index, source] of (row.staged ? [] : row.sources).entries()) {
         if (!sameAttachmentSource(await describeAttachment(files[index]), source)) throw Error('Reselect the original files to retry the saved message.');
         form.append('attachments', files[index], source.name);
       }
@@ -147,9 +155,14 @@ export function createRoomOperations({ http, store, boundary, now = Date.now, uu
     } finally { flights.delete(flight); }
   }
   return { get, execute,
+    stage(account, key, target, files) {
+      if (get(account, key)) return Promise.reject(unknown());
+      return stages.select(account, key, stageTarget(target), files);
+    },
     async clear(account, key) {
       const row = get(account, key);
       if (flights.has(`${account}:${key}`) || String(boundary.account()) !== String(account) || !row || !['committed', 'cancelled', 'refused', 'operation_committed_unavailable', 'operation_expired'].includes(row.state)) return false;
+      if (row.staged) await stages.consumed(account, key, stageTarget(row.fields), row.id);
       return store.removeAndFlush(account, key);
     },
   };

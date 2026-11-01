@@ -7,16 +7,16 @@ import { normalizeRuntimeWork } from '../../src/blocks/features/showcase/showcas
 import * as packet from '../../src/main/contracts/contentPacket.js';
 import { responseMetadata } from '../../../docs/reports/platform-sweep-2026-10/android/evidence/release222/responseMetadata.mjs';
 
-// Existing cs6-send.3 response contract (42359007). These cases exercise the
+// cs6-send-2026-11-01.5 author-display contract (069bd899). These cases exercise the
 // real client callbacks; the additive 065 server release is a separate input.
 const machine = { status: 'in_review', stage: 'automated', admission: { state: 'checking' } };
 const cases = [
   ['automated', machine, false],
-  ['human', { ...machine, stage: 'human', admission: { state: 'awaiting_review' } }, true],
-  ['uncertain', { ...machine, stage: 'uncertain', admission: { state: 'checking' } }, true],
-  ['legacy', { status: 'in_review' }, true],
-  ['missing admission', { status: 'in_review', stage: 'automated' }, true],
-  ['conflicting admission', { ...machine, admission: { state: 'awaiting_review' } }, true],
+  ['human', { ...machine, stage: 'human', admission: { state: 'awaiting_review' } }, false],
+  ['uncertain', { ...machine, stage: 'uncertain', admission: { state: 'checking' } }, false],
+  ['legacy', { status: 'in_review' }, false],
+  ['missing admission', { status: 'in_review', stage: 'automated' }, false],
+  ['conflicting admission', { ...machine, admission: { state: 'awaiting_review' } }, false],
 ];
 
 for (const [label, review, held] of cases) for (const mode of ['create', 'edit']) {
@@ -32,7 +32,7 @@ for (const [label, review, held] of cases) for (const mode of ['create', 'edit']
       primaryAesthetic: null, vibeTags: [], derivedHashtags: [], visibility: 'only_me', contentWarning: '',
       mode, postId: mode === 'edit' ? 997 : null,
       UPDATE_ENDPOINT: '/verses/aesthetic/posts/update', CREATE_ENDPOINT: '/verses/aesthetic/posts/create',
-      axios: { post: async (url, form) => { requests.push({ url, meta: JSON.parse(form.get('meta')) }); return { data: { postId: 997, review: structuredClone(review) } }; } },
+      postStages: { post: async (url, form) => { requests.push({ url, meta: JSON.parse(form.get('meta')) }); return { data: { postId: 997, review: structuredClone(review) } }; } },
       discardSavedDraft: () => { changes.discarded = true; },
       createResponseOutcome, editResponseOutcome, EDIT_OUTCOME,
       setInReview: capture('review'), emitIntent: intent => intents.push(intent),

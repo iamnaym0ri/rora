@@ -1,3 +1,5 @@
+import { composerStages } from '../../../platform/useComposerStages.js';
+import { nativeSessionBoundary } from '../../../platform/sessionBoundary.js';
 import { useReliableAction } from '../../../platform/useReliableAction.js';
 import { unusableFileError, unusableFileMessage } from '../../../platform/mediaRefusal.js';
 import { useCallback, useState } from "react";
@@ -61,13 +63,12 @@ export default function useContentCreate() {
       }
 
       const files = Array.isArray(mediaFiles) ? mediaFiles : [];
-      files.forEach((file) => {
-        if (file instanceof File) {
-          formData.append("media", file);
-        }
-      });
+      const account = nativeSessionBoundary.account();
+      const stagedMedia = files.length ? await composerStages.select(account, 'main-composer:1', { kind: 'main_post' }, files) : null;
+      if (stagedMedia) formData.append('stagedMedia', JSON.stringify(stagedMedia));
 
       const response = await action.submit(formData);
+      if (stagedMedia) await composerStages.consumed(account, 'main-composer:1', { kind: 'main_post' }, stagedMedia.operationId);
 
       setProgress((prev) => ({ ...prev, percent: 100 }));
       return response?.data;
@@ -89,6 +90,7 @@ export default function useContentCreate() {
 
   return {
     action,
+    stageFiles: files => !action.saved() && composerStages.select(nativeSessionBoundary.account(), 'main-composer:1', { kind: 'main_post' }, files),
     uploading,
     progress,
     error,

@@ -637,9 +637,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
           createSent = true;
           const response = await createReaderWork(axios, meta);
           // A new work held for review is not "published" (8B server checkpoint S).
-          accepted = response.data?.review?.status === "unknown"
-            ? { outcome: "review_unknown", notice: "Work published. Its current review status could not be checked." }
-            : createResponseOutcome(response.data);
+          accepted = createResponseOutcome(response.data);
           const id = response.data?.postId || response.data?.id || response.data?.post?.id;
           if (!id) throw new Error("Publication could not be confirmed.");
           effectiveDraft = { ...effectiveDraft, publishAttempt: { meta, postId: id, outcome: accepted } };
@@ -655,8 +653,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
         setActiveWork(saved);
         applyUrl({ section: "archive", topic: nav.topic, workId: saved.id }, { replace: true });
       }
-      if (accepted?.outcome === EDIT_OUTCOME.HELD || accepted?.outcome === "review_unknown") raiseNotice(accepted.notice, "review");
-      else raiseNotice(compose.mode === "edit" ? "Changes saved." : accepted?.outcome === "recovered" ? "Publication confirmed." : "Work published.", "success");
+      raiseNotice(compose.mode === "edit" ? "Changes saved." : accepted?.outcome === "recovered" ? "Publication confirmed." : "Work published.", "success");
     } catch (err) {
       const failure = createSent ? readerCreateFailure(err) : null;
       // A typed pre-commit rejection permits editing. Ambiguity keeps the
