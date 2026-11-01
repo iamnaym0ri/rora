@@ -177,7 +177,8 @@ const INVENTORY = [
   ["roraArch/mainController.js", "post", "/messages/look-into/operations/:operationId/send", "verse_dm", ["text"], "verse_dm_operation_receipts"],
   ["verseArch/verseController.js", "post", "/dm/message", "verse_dm", ["content"]],
   ["verseArch/verseController.js", "patch", "/dm/messages/:messageId", "verse_dm", ["content"]],
-  ["verseArch/verseController.js", "post", "/chat/send", "verse_chat", ["content"]],
+  // CS6-ROOM-RETRY (release 2.2): a keyed room send resolves its receipt first (verse_chat_operation_receipts).
+  ["verseArch/verseController.js", "post", "/chat/send", "verse_chat", ["content"], "verse_chat_operation_receipts"],
   ["verseArch/verseController.js", "patch", "/chat/messages/:messageId", "verse_chat", ["content"]],
   ["verseArch/verseController.js", "post", "/posts/:postId/comments", "verse_comment", ["text"]],
   ["verseArch/verseController.js", "patch", "/posts/:postId/comments/:commentId", "verse_comment", ["text"]],

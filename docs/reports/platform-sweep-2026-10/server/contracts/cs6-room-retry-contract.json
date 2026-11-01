@@ -1,8 +1,8 @@
 {
   "contract": "cs6-room-retry",
-  "version": "cs6-room-retry-2026-11-01.1",
+  "version": "cs6-room-retry-2026-11-01.2",
   "register": "PS-SAFE-API-912 (CS-6). Answers android CS6-ROOM-RETRY (#1603, release22-contract-request.json @ 391f0d4f).",
-  "status": "SHAPE FIXED. Database layer BUILT on server source (migration 22 PLATFORM_SWEEP_2026-11-01_22_verse_chat_operations.sql + rollback; tests/verseChatOperations.pgproof.mjs 23/23). The API wiring below (send header, status and cancel routes, held-text durability) is the next server chunk; its response examples will be generated from the code and added as .2. Build the client against this shape.",
+  "status": "BUILT on server source (release 2.2). Database: migration 22 (PLATFORM_SWEEP_2026-11-01_22_verse_chat_operations.sql + rollback; tests/verseChatOperations.pgproof.mjs 23/23). API: POST /verses/chat/send with Idempotency-Key (verseArch/chat/roomOperation.js, verseService.sendChatMessage), GET /verses/chat/operations/:operationId and POST /verses/chat/operations/:operationId/cancel (verseController.js), the text gate's receipt-first probe (verseChatOperationReceipt), the 30-day prune (mobileRetentionService). Every example below is what the handlers answer (tests/cs6RoomRetry.test.mjs; UPDATE_CONTRACT_FIXTURES=1 rewrites them). Changed from .1: the held status read answers 202 { state: 'held', held: <held-text item> } while undecided and 200 { state, held } once decided; the replay answers routing.source 'operation_receipt'.",
   "existingEquivalent": "None for native rooms: the Channel Hub reliable send (cs6-hub-receipt) requires an active channel_hub recipe and must not be used for legacy rooms. This contract makes the existing legacy room send opt-in reliable, with the same Idempotency-Key pattern Main messages, posts and comments already use (roraArch/reliability/operationIdentity.js), and its own receipt table (room message ids are uuid).",
   "send": {
     "method": "POST",
@@ -41,19 +41,6 @@
     "400 replacement_requires_operation": "replacesMessageId without Idempotency-Key",
     "other codes": "today's room-send codes (authority, blocks, media refusals, recipe compatibility) unchanged; each is definite and wrote nothing"
   },
-  "status": {
-    "method": "GET",
-    "path": "/verses/chat/operations/:operationId",
-    "answers": {
-      "200 committed": "{ state: 'committed', committed: true, messageId, replacesMessageId, createdAt, result: { message (owner view) } }",
-      "202 held": "the held-text answer for this operation (content_held), when its text is held",
-      "404 operation_not_found": "AUTHORITATIVE absence at read time: no receipt, no tombstone, no held record. Only then may the client replay the EXACT same request with the same Idempotency-Key (the send is idempotent by key and fingerprint)",
-      "404 operation_cancelled": "{ state: 'cancelled' }",
-      "410 operation_committed_unavailable | operation_expired": "as above: never resend",
-      "503 operation_status_unavailable": "unknown (Retry-After 3): read again later, never resend"
-    },
-    "scope": "the caller's own operations only"
-  },
   "cancel": {
     "method": "POST",
     "path": "/verses/chat/operations/:operationId/cancel",
@@ -82,7 +69,400 @@
   "migration": {
     "file": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_22_verse_chat_operations.sql",
     "rollback": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_22_verse_chat_operations.rollback.sql",
-    "sqlstates": { "RMS10": "operation_cancelled", "RMS11": "replacement_* refusals", "RMS12": "replacement_requires_operation / operation_fingerprint_required / operation_sender_unknown", "23505 on verse_chat_operation_receipts_pkey": "the operation already committed: replay it" }
+    "sqlstates": {
+      "RMS10": "operation_cancelled",
+      "RMS11": "replacement_* refusals",
+      "RMS12": "replacement_requires_operation / operation_fingerprint_required / operation_sender_unknown",
+      "23505 on verse_chat_operation_receipts_pkey": "the operation already committed: replay it"
+    }
   },
-  "forImac": "No native change. Server-only database and API layer."
+  "forImac": "No native change. Server-only database and API layer.",
+  "changes": {
+    "2026-11-01.2": "API built; examples generated from the handlers; held status shape fixed (202 undecided, 200 decided, the held-text own item under `held`)."
+  },
+  "examples": {
+    "unkeyedSend": {
+      "status": 200,
+      "body": {
+        "message": {
+          "id": "9b0e4c71-2f5a-4e8d-b3c6-1d7a9f2e5c40",
+          "verse_type": "anime",
+          "channel_key": "general",
+          "room_id": null,
+          "channel_id": null,
+          "sender_subaccount_id": 501,
+          "content": "[sweep-test] hello",
+          "reply_to_message_id": null,
+          "created_at": "2026-11-01T10:00:00.000Z"
+        },
+        "routing": {
+          "requestedChannelKey": "general",
+          "resolvedChannelKey": "general",
+          "room_id": null,
+          "channel_id": null,
+          "source": "requested",
+          "reason": null
+        }
+      }
+    },
+    "keyedSend": {
+      "status": 200,
+      "body": {
+        "message": {
+          "id": "9b0e4c71-2f5a-4e8d-b3c6-1d7a9f2e5c40",
+          "verse_type": "anime",
+          "channel_key": "general",
+          "room_id": null,
+          "channel_id": null,
+          "sender_subaccount_id": 501,
+          "content": "[sweep-test] hello",
+          "reply_to_message_id": null,
+          "created_at": "2026-11-01T10:00:00.000Z"
+        },
+        "routing": {
+          "requestedChannelKey": "general",
+          "resolvedChannelKey": "general",
+          "room_id": null,
+          "channel_id": null,
+          "source": "requested",
+          "reason": null
+        },
+        "operation": {
+          "kind": "verse_chat_message",
+          "id": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
+          "replayed": false,
+          "replacesMessageId": null
+        }
+      }
+    },
+    "replayed": {
+      "status": 200,
+      "body": {
+        "message": {
+          "id": "9b0e4c71-2f5a-4e8d-b3c6-1d7a9f2e5c40",
+          "verse_type": "anime",
+          "channel_key": "general",
+          "room_id": null,
+          "channel_id": null,
+          "sender_subaccount_id": 501,
+          "content": "[sweep-test] hello",
+          "created_at": "2026-11-01T10:00:00.000Z"
+        },
+        "routing": {
+          "requestedChannelKey": "general",
+          "resolvedChannelKey": "general",
+          "room_id": null,
+          "channel_id": null,
+          "source": "operation_receipt",
+          "reason": null
+        },
+        "operation": {
+          "kind": "verse_chat_message",
+          "id": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
+          "replayed": true,
+          "replacesMessageId": null
+        }
+      }
+    },
+    "idempotencyConflict": {
+      "status": 409,
+      "body": {
+        "code": "idempotency_conflict",
+        "message": "This retry differs from the original submission. Recover the original before sending again."
+      }
+    },
+    "operationExpired": {
+      "status": 410,
+      "body": {
+        "code": "operation_expired",
+        "message": "This submission cannot be retried."
+      }
+    },
+    "committedUnavailable": {
+      "status": 410,
+      "body": {
+        "code": "operation_committed_unavailable",
+        "committed": true,
+        "message": "This submission cannot be retried."
+      }
+    },
+    "replacementWithoutKey": {
+      "status": 400,
+      "body": {
+        "code": "replacement_requires_operation",
+        "message": "A retry needs its own send identity."
+      }
+    },
+    "invalidKey": {
+      "status": 400,
+      "body": {
+        "code": "invalid_operation_identity",
+        "message": "This send cannot be retried."
+      }
+    },
+    "replacementExists": {
+      "status": 409,
+      "body": {
+        "code": "replacement_exists",
+        "message": "This message was already retried."
+      }
+    },
+    "originalNotFailed": {
+      "status": 409,
+      "body": {
+        "code": "replacement_original_not_failed",
+        "message": "Only a message that couldn't be sent can be retried."
+      }
+    },
+    "originalRemoved": {
+      "status": 409,
+      "body": {
+        "code": "replacement_original_removed",
+        "message": "This message was removed and can't be retried."
+      }
+    },
+    "originalNotOwned": {
+      "status": 403,
+      "body": {
+        "code": "replacement_original_not_owned",
+        "message": "Only the sender can retry this message."
+      }
+    },
+    "originalUnavailable": {
+      "status": 404,
+      "body": {
+        "code": "replacement_original_unavailable",
+        "message": "The message to replace no longer exists."
+      }
+    },
+    "targetMismatch": {
+      "status": 409,
+      "body": {
+        "code": "replacement_target_mismatch",
+        "message": "A retry goes to the same room and channel as the original."
+      }
+    },
+    "operationCancelled": {
+      "status": 409,
+      "body": {
+        "code": "operation_cancelled",
+        "message": "This send was cancelled. Nothing was sent."
+      }
+    },
+    "replacementKeyBackstop": {
+      "status": 409,
+      "body": {
+        "code": "replacement_exists",
+        "message": "This message was already retried."
+      }
+    },
+    "concurrentSameOperationReplayed": {
+      "status": 200,
+      "body": {
+        "message": {
+          "id": "9b0e4c71-2f5a-4e8d-b3c6-1d7a9f2e5c40",
+          "verse_type": "anime",
+          "channel_key": "general",
+          "room_id": null,
+          "channel_id": null,
+          "sender_subaccount_id": 501,
+          "content": "[sweep-test] hello",
+          "created_at": "2026-11-01T10:00:00.000Z"
+        },
+        "routing": {
+          "requestedChannelKey": "general",
+          "resolvedChannelKey": "general",
+          "room_id": null,
+          "channel_id": null,
+          "source": "operation_receipt",
+          "reason": null
+        },
+        "operation": {
+          "kind": "verse_chat_message",
+          "id": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
+          "replayed": true,
+          "replacesMessageId": null
+        }
+      }
+    },
+    "statusCommitted": {
+      "status": 200,
+      "body": {
+        "contract": "cs6-room-retry-2026-11-01.2",
+        "state": "committed",
+        "committed": true,
+        "operationId": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
+        "messageId": "9b0e4c71-2f5a-4e8d-b3c6-1d7a9f2e5c40",
+        "replacesMessageId": "2c4e6a80-1b3d-4f57-9a1c-3e5f7a9b1d2f",
+        "createdAt": "2026-11-01T10:00:00.000Z",
+        "result": {
+          "message": {
+            "id": "9b0e4c71-2f5a-4e8d-b3c6-1d7a9f2e5c40",
+            "verse_type": "anime",
+            "channel_key": "general",
+            "room_id": null,
+            "channel_id": null,
+            "sender_subaccount_id": 501,
+            "content": "[sweep-test] hello",
+            "created_at": "2026-11-01T10:00:00.000Z",
+            "_moderation": {
+              "moderationState": "soft_hidden",
+              "reportable": false,
+              "viewerVisibility": "under_review_notice",
+              "removalReasonCode": null,
+              "admission": {
+                "state": "checking",
+                "since": "2026-11-01T10:00:00.000Z"
+              },
+              "review": {
+                "stage": "automated"
+              }
+            }
+          }
+        }
+      }
+    },
+    "statusCommittedUnavailable": {
+      "status": 410,
+      "body": {
+        "code": "operation_committed_unavailable",
+        "committed": true
+      }
+    },
+    "statusExpired": {
+      "status": 410,
+      "body": {
+        "code": "operation_expired"
+      }
+    },
+    "statusCancelled": {
+      "status": 404,
+      "body": {
+        "code": "operation_cancelled",
+        "state": "cancelled",
+        "operationId": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13"
+      }
+    },
+    "statusHeld": {
+      "status": 202,
+      "body": {
+        "contract": "cs6-room-retry-2026-11-01.2",
+        "state": "held",
+        "committed": null,
+        "operationId": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
+        "held": {
+          "heldId": "4e2a9c10-7b3d-4f51-8e6a-0c9d2b7f1a35",
+          "surface": "verse_chat",
+          "kind": "create",
+          "operationId": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
+          "operation": {
+            "scope": "route:verse_chat POST /chat/send",
+            "id": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13"
+          },
+          "target": {
+            "type": "verse_channel",
+            "id": "general"
+          },
+          "context": {
+            "verseType": "anime"
+          },
+          "heldFields": [
+            "content"
+          ],
+          "notApplied": [],
+          "state": "held",
+          "committed": null,
+          "deliveryUnconfirmed": false,
+          "text": null,
+          "createdAt": "2026-11-01T09:58:00.000Z",
+          "expiresAt": "2026-11-08T09:58:00.000Z",
+          "decidedAt": null,
+          "reason": null
+        }
+      }
+    },
+    "statusHeldRefused": {
+      "status": 200,
+      "body": {
+        "contract": "cs6-room-retry-2026-11-01.2",
+        "state": "refused",
+        "committed": false,
+        "operationId": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
+        "held": {
+          "heldId": "4e2a9c10-7b3d-4f51-8e6a-0c9d2b7f1a35",
+          "surface": "verse_chat",
+          "kind": "create",
+          "operationId": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
+          "operation": {
+            "scope": "route:verse_chat POST /chat/send",
+            "id": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13"
+          },
+          "target": {
+            "type": "verse_channel",
+            "id": "general"
+          },
+          "context": {
+            "verseType": "anime"
+          },
+          "heldFields": [
+            "content"
+          ],
+          "notApplied": [],
+          "state": "refused",
+          "committed": false,
+          "deliveryUnconfirmed": false,
+          "text": null,
+          "createdAt": "2026-11-01T09:58:00.000Z",
+          "expiresAt": "2026-11-08T09:58:00.000Z",
+          "decidedAt": "2026-11-01T09:59:00.000Z",
+          "reason": null
+        }
+      }
+    },
+    "statusNotFound": {
+      "status": 404,
+      "body": {
+        "code": "operation_not_found",
+        "operationId": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13"
+      }
+    },
+    "statusInvalid": {
+      "status": 400,
+      "body": {
+        "code": "invalid_operation_identity"
+      }
+    },
+    "statusUnavailable": {
+      "status": 503,
+      "body": {
+        "code": "operation_status_unavailable"
+      }
+    },
+    "cancelCommitted": {
+      "status": 200,
+      "body": {
+        "contract": "cs6-room-retry-2026-11-01.2",
+        "state": "committed",
+        "committed": true,
+        "operationId": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
+        "messageId": "9b0e4c71-2f5a-4e8d-b3c6-1d7a9f2e5c40"
+      }
+    },
+    "cancelCancelled": {
+      "status": 200,
+      "body": {
+        "contract": "cs6-room-retry-2026-11-01.2",
+        "state": "cancelled",
+        "committed": false,
+        "operationId": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
+        "cancelledAt": "2026-11-01T10:00:00.000Z"
+      }
+    },
+    "cancelUnavailable": {
+      "status": 503,
+      "body": {
+        "code": "operation_status_unavailable"
+      }
+    }
+  }
 }

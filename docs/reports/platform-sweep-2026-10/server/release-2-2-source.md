@@ -16,7 +16,7 @@
 |---|---|---|
 | 1a | **FAST-REFRESH-PHASE6-PATH** (android #1603) | **done** (§1) |
 | 1b | **CS6-HUB-RELEASE-RECEIPT** (android #1603) | **done**: contract `cs6-hub-receipt-2026-11-01.1`, route and tests (§2) |
-| 1c | **CS6-ROOM-RETRY** (android #1603) | **contract shape fixed** (`cs6-room-retry-2026-11-01.1`) and **database layer built** (migration 22 + rollback, proof 23/23) (§4); the API wiring is the next chunk |
+| 1c | **CS6-ROOM-RETRY** (android #1603) | **done**: contract **`cs6-room-retry-2026-11-01.2`** (code-generated examples), database layer (migration 22, proof 23/23) and API (§4, §4.1) |
 | 1d | **CS6-PRESEND-1** (android #1603) | open: after 1c |
 | 2 | CS-6 item 5, the rolling re-scan (first full pass OFF until the owner approves it in the 2.2 grant) | open |
 | 3 | PS-OPS-INFRA-036: the off-site copy to R2 `offsite-backups` as data-host grant steps, plus the website-only backup wording (LEGAL-SLIP-1) | open |
@@ -127,6 +127,29 @@
   - rollback refuses with receipts, and waits for an in-flight reliable send, then refuses; rollback when empty removes everything; legacy sends still work; a second rollback refuses; forward again; a second forward refuses.
 - **Deletion manifest:** both tables are PURGE by `user_id` (`roraArch/contracts/accountDeletion.js`). Its legal binding is refreshed (the only binding change on this branch): `2aed2c0b…` → **`6da56339…3f2e`**. The manifest unit test passes 46/46. **At the grant, the live `accountDeletionManifest` proof must run AFTER 22**, because it names the two new tables (as with 15 and 16 in release 2).
 
+### 4.1 The API (chunk 3)
+
+- **`verseArch/chat/roomOperation.js`** (new):
+  - `requestRoomOperation`: the `Idempotency-Key` UUID; the keyed verifier fingerprint over the validated body and each file's name, type, size and SHA-256; `replacesMessageId` only with a key (else 400 `replacement_requires_operation`);
+  - receipt read (409 `idempotency_conflict` on a different request; 410 `operation_expired` after 30 days);
+  - tombstone read; `cancel_verse_chat_operation_v1`;
+  - the SQLSTATE mapping (RMS10/11/12 → codes; 23505 on the receipt key = replay; on the replaces key = `replacement_exists`).
+- **`verseService.sendChatMessage`:**
+  - the operation is parsed right after the coordinate checks;
+  - **receipt-first replay** after the complete authority boundary and BEFORE any upload or write: the same message in the owner's view (current admission), `routing.source` `operation_receipt`, `operation.replayed` true;
+  - the writers get `operationColumns` (empty for an unkeyed send, which writes exactly today's columns);
+  - the catch maps the database's answers; a concurrent first send of the same operation (23505 on the receipt key) is answered as a replay.
+- **New handlers:** `getRoomOperationStatus` (committed with the owner message / 410 / cancelled 404 / held 202 or decided 200 with the held-text item / `operation_not_found` 404 / 503) and `cancelRoomOperationRequest` (the database fence; a held copy is withdrawn as well).
+- **Routes** (`verseController.js`): `GET /verses/chat/operations/:operationId` and `POST /verses/chat/operations/:operationId/cancel` (`requireAuth`, rate limit `vchat-op` 120 a minute). The `/chat/send` text gate gets `existingOperation: verseChatOperationReceipt()`, so a committed keyed send resolves its receipt before any screening (011-B). The held namespace stays today's `route:verse_chat POST /chat/send`.
+- **Schema:** `verseChatSendSchema.replacesMessageId` (uuid, optional).
+- **Retention:** `cleanupReliableActionReceipts` prunes both new tables after 30 days. It skips a database without 22 (42P01/PGRST205) and adds `roomExpired` only when non-zero.
+- **Not changed, on purpose:** migration 11's held-text fences (`held_text_receipt_fence_v1`/`held_text_decision_fence_v1`). A keyed room send's held row keeps today's route namespace, where the held row's own transitions decide; the cancel's tombstone refuses a later release write (RMS10).
+- **Tests:**
+  - `tests/cs6RoomRetry.test.mjs` **9/9**, through the real `verseService` handlers over in-memory tables. The contract's **30 examples** are what the handlers answer (`UPDATE_CONTRACT_FIXTURES=1` regenerates them). It covers: unkeyed unchanged; keyed columns; replay with no write; fingerprint (body and file bytes); every refusal mapping; the gate probe and route wiring; the held cancel withdraws the held row; retention prune and skip.
+  - `textScreeningGate.test.mjs` inventory: `/chat/send` now pins its probe `verse_chat_operation_receipts`.
+- **Bindings refreshed** (bound files changed): `verseService.js` `4e386b14` → `2a7abbe5`, `verseModel.js` `c7faee38` → `08f3e842`, `verseController.js` `f9f2c004` → `c45b78e5`, `mobileRetentionService.js` `32ef596f` → `ad2e4b18`. 349/349, `activationAllowed=false`.
+- **Environmental (identical on the base, in place):** `mobileRetention.proof` (needs the disposable harness), `messagesReadPrivacy`, `mainAcceptanceContent` and `publicationGateEdits` pgproofs (need `RORA_PROOF_STATE`). The other node:test files that import the changed modules pass: `chatAttachmentLimits` 31/31, `designStudioDefaultBindingPolicy` 7/7.
+
 ## 5. Checks on this branch (so far)
 
 - whole backend vitest **3712/3712**, 258 files (3704 + the 8 new);
@@ -134,10 +157,11 @@
 - node:test `channelHubReliableSendHandler.contract` 1/1, `commandPanelOperationalTelemetry` 17/17, `lookIntoCommunicationContract` ok;
 - legal: `assertLegalArtifactIntegrity({verifySources: true})` `{"bound":349,"activationAllowed":false}`. One binding refreshed in chunk 2: `accountDeletion.js` (the manifest entries for migration 22).
 - chunk 2: whole vitest still **3712/3712**; `verseChatOperations` 23/23.
+- chunk 3: whole vitest **3721/3721**, 259 files (+9 room retry); `check:syntax` 0; 349/349 after the four binding refreshes.
 
 ## 6. Next on this branch (order)
 
-1. **CS6-ROOM-RETRY, API chunk** (shape and DB done, §4): wire `Idempotency-Key` and `replacesMessageId` into `sendChatMessage` (replay, error mapping); add the status and cancel routes; map held-text durability (scope `route:verse_chat POST /chat/send` → `verse_chat_operation_receipts`); add the retention prune for both tables; generate the response examples (`.2`). Originally: a native-room idempotent replacement send with exact status and a canonical receipt, covering predefined (verseType/channelKey) and self-Verse (verseId/room/channel) routing. It keeps one durable replacement per failed original, with its text/reply/file identity re-checked, and the replacement receipt is durable before the original is deleted. It needs a durable operation record: reuse `client_operation_receipts` if it fits, otherwise a pre-approved migration with its proof.
+1. ~~**CS6-ROOM-RETRY, API chunk**~~ **done (§4.1).** Was: wire `Idempotency-Key` and `replacesMessageId` into `sendChatMessage` (replay, error mapping); add the status and cancel routes; map held-text durability (scope `route:verse_chat POST /chat/send` → `verse_chat_operation_receipts`); add the retention prune for both tables; generate the response examples (`.2`). Originally: a native-room idempotent replacement send with exact status and a canonical receipt, covering predefined (verseType/channelKey) and self-Verse (verseId/room/channel) routing. It keeps one durable replacement per failed original, with its text/reply/file identity re-checked, and the replacement receipt is durable before the original is deleted. It needs a durable operation record: reuse `client_operation_receipts` if it fits, otherwise a pre-approved migration with its proof.
 2. **CS6-PRESEND-1:** pre-content attachment start, status and disposal, and the commit reference on every listed surface. It reuses the existing stages (Main/native DM staging, Hub selection staging) where possible.
 3. **CS-6 item 5:** the rolling re-scan. It builds the re-check job (visible media first; deleted and held media excluded; low rate; re-check on view without delay; normal L1 handling; invisible to users) with the **first full pass OFF**.
    - **The coordinator's question "can one approval cover both?": yes.** The first full pass of the rolling re-check scans every stored image once, which is what PS-U.05's backfill would do. One grant line can approve "the first full pass of the rolling re-check (which also performs the PS-U.05 backfill)".

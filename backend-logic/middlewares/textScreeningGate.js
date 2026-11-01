@@ -173,6 +173,20 @@ export function clientOperationReceipt(kind, { db = () => supabase } = {}) {
   }, db);
 }
 
+/**
+ * verse_chat_operation_receipts (Idempotency-Key header): the keyed native room send (CS6-ROOM-RETRY,
+ * migration 22). Queried only when the request carries a valid key, so an unkeyed send is unaffected.
+ */
+export function verseChatOperationReceipt({ db = () => supabase } = {}) {
+  return probe("verse_chat_operation_receipts", async (req) => {
+    const key = String(req.get?.("Idempotency-Key") || req.headers?.["idempotency-key"] || "");
+    const userId = Number(req.user?.id ?? req.session?.user?.id);
+    if (!UUID.test(key) || !Number.isFinite(userId)) return false;
+    return exists(db().from("verse_chat_operation_receipts").select("operation_id")
+      .eq("user_id", userId).eq("operation_id", key.toLowerCase()).maybeSingle());
+  }, db);
+}
+
 /** verse_dm_operation_receipts (route :operationId): the staged Look Into send. */
 export function lookIntoOperationReceipt({ db = () => supabase } = {}) {
   return probe("verse_dm_operation_receipts", async (req) => {

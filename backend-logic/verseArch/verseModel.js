@@ -1283,6 +1283,9 @@ export async function sendRoomMessage({
   mediaStorageObjectKey = null,
   // Contract §3.3 insert-hold admission (see insertDmMessage).
   mediaAdmission = null,
+  // CS6-ROOM-RETRY (migration 22): a keyed send's client_operation_id, client_request_hash and
+  // replaces_message_id; empty for an ordinary send, which then writes exactly today's columns.
+  operationColumns = {},
 }) {
   // The envelope is bound to the row id, so the id is chosen here rather
   // than by the database default.
@@ -1290,6 +1293,7 @@ export async function sendRoomMessage({
   const { data, error } = await supabase
     .from("verse_chat_messages")
     .insert([{
+      ...(operationColumns || {}),
       id,
       verse_type: verseType,
       channel_key: channelKey,
@@ -5286,11 +5290,14 @@ export async function sendRoomMessageByRoomId({
   recipeInstanceId = null,
   // Contract §3.3 insert-hold admission (see insertDmMessage).
   mediaAdmission = null,
+  // CS6-ROOM-RETRY (migration 22): see sendRoomMessage.
+  operationColumns = {},
 }) {
   // The envelope is bound to the row id, so the id is chosen here rather
   // than by the database default.
   const id = randomUUID();
   const insertRow = {
+    ...(operationColumns || {}),
     id,
     verse_type: verseType,
     channel_key: channelKey,

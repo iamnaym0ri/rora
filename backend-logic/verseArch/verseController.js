@@ -5,7 +5,7 @@
 // See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
 //      docs/self-verse-rebuild/phase-4/PHASE_4_ORCHESTRATION_MODEL.md
 
-import { screenTextBeforeWrite, profileSettingPathTexts } from "../middlewares/textScreeningGate.js";
+import { screenTextBeforeWrite, profileSettingPathTexts, verseChatOperationReceipt } from "../middlewares/textScreeningGate.js";
 import express from "express";
 import * as verseService from "./verseService.js"
 import requireAuth from "../middlewares/requireAuth.js";
@@ -525,7 +525,10 @@ router.post("/users/follow/request/respond", requireAuth, validate(respondFollow
 router.get("/chat/messages", requireAuth, attachVerseRuntimeContext, verseService.getChatMessages);
 
 //POST chatroom messages
-router.post("/chat/send", requireAuth, rateLimit("vchat", 60, 60), uploadChat.array("attachments", CHAT_ATTACHMENT_LIMITS.files), validate(verseChatSendSchema), screenTextBeforeWrite("verse_chat", ["content"]), attachVerseRuntimeContext, verseService.sendChatMessage);
+router.post("/chat/send", requireAuth, rateLimit("vchat", 60, 60), uploadChat.array("attachments", CHAT_ATTACHMENT_LIMITS.files), validate(verseChatSendSchema), screenTextBeforeWrite("verse_chat", ["content"], { existingOperation: verseChatOperationReceipt() }), attachVerseRuntimeContext, verseService.sendChatMessage);
+// CS6-ROOM-RETRY (cs6-room-retry): the outcome of one keyed room send, and its cancel. Neither writes a message.
+router.get("/chat/operations/:operationId", requireAuth, rateLimit("vchat-op", 60, 120), verseService.getRoomOperationStatus);
+router.post("/chat/operations/:operationId/cancel", requireAuth, rateLimit("vchat-op", 60, 120), verseService.cancelRoomOperationRequest);
 
 router.patch("/chat/messages/:messageId", requireAuth, rateLimit("vchat-mutate", 60, 30), validate(verseChatMessageEditSchema), screenTextBeforeWrite("verse_chat", ["content"]), attachVerseRuntimeContext, verseService.editChatMessage);
 router.delete("/chat/messages/:messageId", requireAuth, rateLimit("vchat-mutate", 60, 30), validate(verseChatMessageDeleteSchema), attachVerseRuntimeContext, verseService.deleteChatMessage);

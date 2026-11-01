@@ -20,7 +20,18 @@ export async function cleanupReliableActionReceipts({ db = supabase, now = Date.
   }
   const native = await db.rpc('expire_verse_dm_operations_v1', { p_limit: boundedLimit(limit) });
   if (native.error) throw native.error;
-  return { completed, nativeExpired: Number(native.data) || 0 };
+  // CS6-ROOM-RETRY (migration 22): keyed room send receipts and tombstones, the same 30 days. A database
+  // without 22 yet has neither table: skipped, never an error for the rest of this tick.
+  let roomExpired = 0;
+  for (const [table, column] of [['verse_chat_operation_receipts', 'created_at'], ['verse_chat_operation_tombstones', 'cancelled_at']]) {
+    const read = await db.from(table).select('user_id,operation_id').lt(column, cutoff).order(column).limit(boundedLimit(limit));
+    if (read.error && ['42P01', 'PGRST205'].includes(String(read.error.code))) continue;
+    for (const row of checked(read)) {
+      roomExpired += checked(await db.from(table).delete()
+        .eq('user_id', row.user_id).eq('operation_id', row.operation_id).lt(column, cutoff).select('operation_id')).length;
+    }
+  }
+  return { completed, nativeExpired: Number(native.data) || 0, ...(roomExpired ? { roomExpired } : {}) };
 }
 
 export async function cleanupPushRetention({ db = supabase, now = Date.now(), limit = 100, env = process.env } = {}) {
