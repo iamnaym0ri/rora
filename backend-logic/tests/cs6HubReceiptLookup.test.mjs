@@ -42,9 +42,13 @@ const attachmentRows = [
     display_name: "notes.pdf", media_class: "document", mime_type: "application/pdf", size_bytes: 4096 },
 ];
 
+const readAuthority = (over = {}) => ({ senderSubaccount: null, membership: { verse_id: VERSE, user_id: USER, subaccount_id: PERSONA, role: "owner" }, ...over });
+
 function harness(seed = {}, { failures = {}, authority, recipe = "channel_hub", onFrom } = {}) {
   const mem = createMemoryTables({ channel_hub_send_receipts: [], channel_hub_send_receipt_tombstones: [], channel_hub_message_attachments: [], held_texts: [], ...seed }, { failures });
-  const resolveAuthority = vi.fn(authority || (async () => ({ senderSubaccount: { id: PERSONA } })));
+  // What the real chat authority returns for action "read" (release 2.2.1, live smoke S4): no senderSubaccount (it is
+  // resolved only for write, presence and access_request); the persona is on the validated active membership.
+  const resolveAuthority = vi.fn(authority || (async () => readAuthority()));
   const db = () => ({ from: (name) => { onFrom?.(name, mem); return mem.client.from(name); } });
   const lookup = createChannelHubReceiptLookup({
     resolveAuthority,
@@ -179,6 +183,23 @@ describe("CS6-HUB-RELEASE-RECEIPT lookup", () => {
     const body = await ask();
     expect(body).toMatchObject({ state: CHANNEL_HUB_RECEIPT_STATE.UNKNOWN, reason: "unproven_absence", exactReplayAllowed: false });
     expect(resolveAuthority).toHaveBeenCalledWith({ requestVerseId: VERSE, actorUserId: USER, roomId: ROOM, channelId: CHANNEL, action: "read", requireChannel: true });
+  });
+
+  test("release 2.2.1 (live S4): the persona is the read authority's membership; a read never carries senderSubaccount; no persona fails closed", async () => {
+    // The live defect: with the real read authority (senderSubaccount null) every receipt and tombstone was 409.
+    const committed = await harness({ channel_hub_send_receipts: [receiptRow()] }).ask();
+    expect(committed.state).toBe(CHANNEL_HUB_RECEIPT_STATE.COMMITTED);
+    const deleted = await harness({ channel_hub_send_receipt_tombstones: [tombstoneRow()] }).ask();
+    expect(deleted).toMatchObject({ state: CHANNEL_HUB_RECEIPT_STATE.COMMITTED_UNAVAILABLE, reason: "message_deleted", exactReplayAllowed: false });
+    // A write-shaped authority still works (senderSubaccount wins when present).
+    const writeShaped = await harness({ channel_hub_send_receipts: [receiptRow()] }, { authority: async () => ({ senderSubaccount: { id: PERSONA } }) }).ask();
+    expect(writeShaped.state).toBe(CHANNEL_HUB_RECEIPT_STATE.COMMITTED);
+    // No persona at all: refused, for a receipt and for a tombstone (never committed, never committed_unavailable).
+    const noPersona = { authority: async () => readAuthority({ membership: { verse_id: VERSE, user_id: USER, subaccount_id: null } }) };
+    expect(await refusal(harness({ channel_hub_send_receipts: [receiptRow()] }, noPersona).ask())).toEqual({ status: 409, code: "CHANNEL_HUB_RECEIPT_SCOPE_MISMATCH" });
+    expect(await refusal(harness({ channel_hub_send_receipt_tombstones: [tombstoneRow()] }, noPersona).ask())).toEqual({ status: 409, code: "CHANNEL_HUB_RECEIPT_SCOPE_MISMATCH" });
+    // A different current persona: refused for a tombstone too.
+    expect(await refusal(harness({ channel_hub_send_receipt_tombstones: [tombstoneRow({ sender_subaccount_id: PERSONA + 1 })] }).ask())).toEqual({ status: 409, code: "CHANNEL_HUB_RECEIPT_SCOPE_MISMATCH" });
   });
 
   test("errors are typed: 400 invalid, 409 target or persona mismatch, 404 not a Channel Hub, 503 when a read fails", async () => {
