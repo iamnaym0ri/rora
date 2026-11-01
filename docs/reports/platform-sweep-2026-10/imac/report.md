@@ -770,3 +770,18 @@ No phone, build, production, product edit or owner acceptance.
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-4f170af9.md
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-4f170af9/
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md
+
+## Carry review — server 4f170af9 under coordinator #283
+
+REVIEW-PASS on unchanged source #1662, superseding #1660's CI-only verdict.
+Both named legal-guard failures are accepted for exactly the three Android
+binding mismatches on the server-only head. Fresh exact-head CI has no other
+failure or pending job; Public Schema retains its existing conditional skip.
+All accepted R1-R5 source/fixture/disposable evidence carries. 723-727 remain
+fixed-unverified; no installed/live or owner acceptance claim. The combined
+assembly must still pass every required CI job. No build, install or production
+work. See [the carry report](server-review-4f170af9-carry-283.md).
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-4f170af9-carry-283.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-4f170af9/carry-ci-283.json
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md

@@ -1,5 +1,9 @@
 # Release 2.2 second correction review — 4f170af9
 
+Superseded verdict: coordinator #283 resolves the CI-only issue on this exact
+source. See [the carry review](server-review-4f170af9-carry-283.md) for REVIEW-PASS.
+The original evidence and historical decision below are preserved.
+
 **CHANGES-REQUIRED solely on the explicit CI gate.** Both remaining product
 corrections, R3/725 and R4/726, are independently accepted and move to
 `fixed-unverified`. No further R3/R4 product change is requested. The exact

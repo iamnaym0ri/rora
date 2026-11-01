@@ -1,34 +1,35 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — 1 November UTC, second correction review
+## 1. RESUME HERE — 1 November UTC, carry review under #283
 
-Phase 3 r3 / imac-review-server `imac-mvxbfhgt-gmwfn` completed source checks.
-Exact server-source #1657: 4f170af99548da92c9e8dbce3335fca5f9ac0375,
-ref server/platform-sweep-22-r. ONLY delta from 9c0e35bd546119a7121a71c249f406db1f63ac47,
-prior CHANGES-REQUIRED #1653, docs cbafe25bff51c1f71055d1ab4780f952eadd6ddf.
-Causation 80fb2442-48b6-4c88-8a99-3902eb7fe141. This docs commit's one verdict
-handoff is owed; obtain its sequence from the board on the next dispatch.
-Read server-review-4f170af9.md and evidence/server-review-4f170af9/ first.
+Phase 3 r3 / imac-review-server `imac-mvxbvek2-r06uz`: REVIEW-PASS for exact
+server-source #1662, 4f170af99548da92c9e8dbce3335fca5f9ac0375, ref
+server/platform-sweep-22-r. Fetched identity is unchanged from #1660 (previous
+review docs 7aee43b82a0fcf4a25902a3285b1812c59d77102). Causation
+`d9ecc612-5800-43b8-8d42-76001c24a2a6`. This docs commit's ONE handoff is owed;
+check its execution on the next dispatch. Dedup key:
+`imac-review-server-4f170af9-coordinator283-carry-r3`.
+Read server-review-4f170af9-carry-283.md and its carry-ci-283.json first.
 
-**CHANGES-REQUIRED solely on the explicit CI gate, not a remaining R3/R4 defect.**
-Both source corrections independently accepted; 725/726 now fixed-unverified.
-The coordinator #282 exception names Legal Artifact Integrity only and requires
-all other CI jobs green. Frontend Lint And Build ALSO fails (job124747045584)
-in its Vite legal guard for the same exact three Android binding mismatches.
-All other executed jobs succeed; conditional Public Schema gate is skipped.
-Do not silently extend the named exception or claim this server-only head built.
+Coordinator #283 explicitly covers BOTH Legal Artifact Integrity and Frontend
+Lint And Build's Vite legal guard, solely for axios.jsx, UpcomingPolicy.jsx and
+nativeAttachmentActions.js on this server-only source. #1660's R3/725 and R4/726
+acceptance carries unchanged; 723-727 remain fixed-unverified. No re-review.
+Fresh CI: 18 completed checks, 13 success, 3 failure instances of those two jobs,
+2 existing Public Schema conditional skips. No other failure or pending job.
+Runs 41272185848/41272185846/41272185902 and other-branch
+41272185269/41272185458. Both input artifact SHA-256 values match.
 
 ## 2. Next step, in order
 
-Coordinator resolves this duplicate CI-gate failure: explicitly extend the
-server-only exception to Frontend Lint And Build's three matching guard errors,
-or authorize a composition containing those exact Android source files. Server
-should not rework R3/R4 or weaken/remove any legal/CI guard. A pure gate decision
-can carry these accepted facets by exact source identity. The eventual combined
-release must still pass EVERY required CI job, including legal and frontend.
-Android separately incorporates room contract .4 and Hub receipt contract .3;
-unknown never grants automatic replay. No phone or assembly permission here.
-No owner physical step is needed. Never wait/poll after the handoff.
+Server/coordinator can consume this server-review pass for release 2.2.
+Android continues incorporating exact 4f170af9 (room .4, Hub .3; unknown never
+permits automatic replay). Client-source contract/parity and the combined
+assembly remain separate gates. Assembly must be green on EVERY required CI
+job; #283 cannot waive either guard there. No new product fix requested.
+Carry all accepted fixtures/disposable evidence below without reruns. No phone,
+install, deployment or production action authorized by this review. The separate
+R2.1 iPhone follow-up remains as in section 4. Never wait/poll after handoff.
 
 ## 3. Accepted state, bindings, proof and limits
 
@@ -57,7 +58,8 @@ New never-sent control stays unknown. PG18.4 loopback, startup-only adapter;
 all3 isolated clusters stopped/removed. Local cached lock differs (Vitest4.1.11,
 zod4.3.6); no exact-lock local-install claim. Exact-head CI whole backend,
 security,worker,syntax,portal,codec,both secret scans green; two named failures
-above. Full receipt in ci.json, failing excerpts separate.
+above now accepted under #283 on this server-only source. Original receipt in
+ci.json; fresh carry-ci-283.json and failing excerpts are separate.
 
 No build/install, phone, production, environment, email/social action. Five
 inherited untracked entries preserved. MAIN UI TOUCHED:none; skills:none.
