@@ -1,6 +1,7 @@
 import { senderMediaView } from '../../../../../main/messages/lib/admissionState.js';
 import { attachmentRules } from '../../../../../main/messages/lib/attachmentTypes.js';
 import { unusableFileCode } from '../../../../../platform/mediaRefusal.js';
+import { hubTerminalState } from './hubTerminalRecovery.js';
 import { createHubSendAction, parseHubAttachmentStageReceipt, parseHubReliableSendReceipt } from '../../contracts/sendRetryContract.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -104,6 +105,13 @@ export async function recoverFailedChannel({ http, transport, store, account, ta
       }) });
     if (row.action && (row.stages.length !== row.files.length || !same(row.action, expectedAction()))) throw unknown();
     if (row.receipt && !row.action) throw unknown();
+    if (mode === 'dismiss') {
+      const terminal = hubTerminalState(row);
+      if (!terminal || !active()) return false;
+      if (terminal !== 'committed_unavailable' && (!await restoreDraft?.({ text: row.body, replyToMessageId: row.replyToMessageId }) || !active())) return false;
+      if (!await store.removeAndFlush(account, key)) throw unknown();
+      onChange(); return active(); // Local only: the failed original still has its separate Remove.
+    }
     if (row.refusal || row.stopped) return false;
     if (!row.receipt) {
       if (!active()) return false;

@@ -6,6 +6,7 @@ import { attachmentAccept, checkAttachment } from '../../../../../main/messages/
 import { unusableFileMessage } from '../../../../../platform/mediaRefusal.js';
 import InfoLink from '../../../../../pages/legal/InfoLink.jsx';
 import HubUnknownChoice from './HubUnknownChoice.jsx';
+import { hubTerminalState } from './hubTerminalRecovery.js';
 import { reliableSendTransport } from './browserReliableSendTransport.js';
 import { channelRetryPrefix, channelRetryKey, recoverFailedChannel, channelReleasedWithoutReceipt } from './channelAdmissionRetry.js';
 import '../../../../../platform/nativeDmFailureRecovery.css';
@@ -48,6 +49,7 @@ export default function useChannelFailureRecovery({ enabled, account, verseId, r
         owned, current, mode, restoreDraft: draft => current() && latestRestore.current?.(draft),
         chooseFiles: () => chooseFiles(sourceId), onChange: () => { if (current()) setRevision(value => value + 1); } });
       if (current() && complete && mode === 'discard') setNotice({ identity, text: 'The earlier message may still appear. Your text is in the draft. The failed original can be removed separately.' });
+      if (current() && complete && mode === 'dismiss') setNotice({ identity, text: 'Saved message dismissed. The failed original can be removed separately.' });
       if (current() && complete) await latestRefresh.current?.();
     } catch (error) {
       if (current()) setNotice({ identity, text: error?.code || error?.response ? 'The outcome is not confirmed. Your saved submission is kept.' : error.message });
@@ -64,20 +66,21 @@ export default function useChannelFailureRecovery({ enabled, account, verseId, r
     return <div className="verse-dm-failure" data-channel-failed={id}>
       {message.safeText && <p>{message.safeText}</p>}<p role="status">Couldn't be sent</p>
       {actionable && <div>{<>
-        {row?.stopped !== 'committed_unavailable' && button(id, row?.receipt ? 'Finish removal' : row ? 'Check delivery' : 'Retry', row ? 'check' : 'retry')}
+        {hubTerminalState(row) ? button(id, 'Dismiss saved message', 'dismiss') : button(id, row?.receipt ? 'Finish removal' : row ? 'Check delivery' : 'Retry', row ? 'check' : 'retry')}
         {!row && button(id, 'Remove', 'remove')}</>}</div>}
     </div>;
   };
   const recoveryRows = enabled ? <>
     {recoveryStore.entries(account, channelRetryPrefix(target)).map(({ value: row }) => <section className="verse-dm-failure" key={row.sourceId} data-channel-recovery={row.sourceId}>
-      {row.body && <p>{row.body}</p>}
-      {!row.refusal && row.files?.map((file, index) => <p key={index}>{file.name}</p>)}
+      {row.stopped !== 'committed_unavailable' && row.body && <p>{row.body}</p>}
+      {row.stopped !== 'committed_unavailable' && !row.refusal && row.files?.map((file, index) => <p key={index}>{file.name}</p>)}
       {row.refusal ? <p>{row.refusal === 'invalid_media_bytes' ? "This upload couldn't be posted." : unusableFileMessage(row.refusal)}</p>
         : row.stopped === 'committed_unavailable' ? <p>This message is no longer available.</p>
         : row.stopped === 'content_refused' ? <p>This message can't be sent. <InfoLink to="/community-guidelines">Community guidelines</InfoLink></p>
+          : hubTerminalState(row) ? <p>This message couldn't be sent. Dismiss to restore the text to your draft.</p>
           : channelReleasedWithoutReceipt(row) ? <p>Your submission is saved.</p>
             : row.review ? <p>This saved message needs a delivery check.</p> : <p>Your original submission is saved.</p>}
-      {row.stopped !== 'committed_unavailable' && <div>{row.receipt ? button(row.sourceId, 'Finish removal', 'check') : <>
+      {hubTerminalState(row) ? <div>{button(row.sourceId, 'Dismiss saved message', 'dismiss')}</div> : <div>{row.receipt ? button(row.sourceId, 'Finish removal', 'check') : <>
         {button(row.sourceId, 'Check delivery', 'check')}
         {!row.action && !row.refusal && !row.stopped && !row.review && button(row.sourceId, 'Retry saved message', 'retry')}
       </>}</div>}

@@ -37,6 +37,15 @@ function harness() {
   return { store, boundary, calls, factory, ops: factory(), mode: value => mode = value, read: value => read = value, flush: value => durable = value, mutate: value => mutate = value };
 }
 const body = () => ({ ...target, content: '[sweep-test] hello' });
+test('expired room operation has a local Dismiss without retry or cancellation', async () => {
+  const h = harness(); await assert.rejects(h.ops.execute(999, key, { body: body() }));
+  assert.equal(await h.ops.clear(999, key), false, 'unknown cannot be locally dismissed');
+  h.read('statusExpired'); await assert.rejects(h.ops.execute(999, key, { mode: 'check' }));
+  const count = h.calls.length;
+  h.flush(false); assert.equal(await h.ops.clear(999, key), false); assert.ok(h.ops.get(999, key));
+  h.flush(true); assert.equal(await h.ops.clear(999, key), true); assert.equal(h.ops.get(999, key), null);
+  assert.equal(h.calls.length, count, 'Dismiss performs no HTTP operation');
+});
 for (const visibility of ['removed_notice', 'stripped', 'under_review_notice', 'own_content']) {
   for (const statusRead of [false, true]) test(`${visibility} ${statusRead ? 'status' : 'send'} projection survives receipt recovery without local text fallback`, async () => {
     const h = harness();

@@ -594,3 +594,8 @@ All three unknown Hub send locks have explicit Discard to draft recovery; the ne
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/ps064-hub-unknown-exit.md
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/ps064/
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md
+
+
+## PS-FUNC-WEB-064 terminal saved records, 1 Nov 2026
+
+Server #1671 narrowed the remaining issue to terminal records. This containing commit adds local Dismiss on native Hub, Look Into Hub media and replacement recovery, plus the approved expired-room P3. See ps064-terminal-dismiss.md and evidence/ps064-terminal/verification.json. Proposed fixed-unverified on source/fixtures; physical review and release remain open. Accepted unknown-exit evidence carries. MAIN UI TOUCHED: approved Look Into and native-room recovery controls. BOUND FILES FINAL: yes; no binding changes. Skills: none.

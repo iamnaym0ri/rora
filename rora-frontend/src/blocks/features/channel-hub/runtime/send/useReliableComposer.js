@@ -82,6 +82,7 @@ export function useReliableComposer({
     withdrawReview: () => sessionRef.current?.withdrawReview(),
     revise: () => sessionRef.current?.revise(),
     discardUnknown: () => sessionRef.current?.discardUnknown(),
+    dismissTerminal: () => sessionRef.current?.dismissTerminal(),
     restoreDraft: draft => sessionRef.current?.restoreDraft(draft),
     selectFiles: (files) => sessionRef.current?.selectFiles(files),
     selectGif: async (gif) => {

@@ -290,6 +290,7 @@ export default function SwitchboardComposerFrame({
           {savedMessage.canWithdraw && <button type="button" onClick={() => actions.withdrawReview?.()}>Withdraw from review</button>}
           {savedMessage.canRevise && <button type="button" onClick={() => actions.revise?.()}>Edit saved message</button>}
           {savedMessage.canDiscardUnknown && <HubUnknownChoice onDiscard={() => actions.discardUnknown?.()} />}
+          {savedMessage.canDismiss && <button type="button" style={{ minHeight: 48, minWidth: 48 }} onClick={() => actions.dismissTerminal?.()}>Dismiss saved message</button>}
           {savedMessage.hasAttachments && <p>Keep this text. To send a revised message, select its attachments again.</p>}
           {!savedMessage.waiting && !failure?.ambiguous && draftText && <p>Your newer draft is kept. Clear or save it before editing this message.</p>}
         </article>}

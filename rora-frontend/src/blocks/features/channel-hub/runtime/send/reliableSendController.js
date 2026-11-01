@@ -1,6 +1,7 @@
 import { describeAttachment, sameAttachmentSource } from '../../../../../main/messages/lib/mainAttachmentActions.js';
 import { attachmentRules } from "../../../../../main/messages/lib/attachmentTypes.js";
 import { unusableFileCode, unusableFileMessage } from '../../../../../platform/mediaRefusal.js';
+import { isHubTerminalState } from './hubTerminalRecovery.js';
 import { CHANNEL_HUB_STAGE_SLOTS } from "../../../../../main/messages/lib/channelHubAttachmentRelease.js";
 import { heldTextDisposition, HELD_TEXT_COPY, HELD_TEXT_UNKNOWN_COPY } from '../../../../../platform/heldText.js';
 import {
@@ -391,12 +392,14 @@ export function createReliableSendController({
       },
       savedMessage: record && !record.receipt && record.phase !== RELIABLE_SEND_PHASE.SETTLED ? {
         heldId: record.held?.heldId || null,
-        text: record.request.body,
+        text: record.failure?.category === 'committed_unavailable' ? '' : record.request.body,
         waiting: record.phase === RELIABLE_SEND_PHASE.REVIEW_PENDING,
         message: record.held?.state === 'held' && !record.held.deliveryUnconfirmed ? HELD_TEXT_COPY : HELD_TEXT_UNKNOWN_COPY,
         canCheck: online && !reviewBusy && record.failure?.category !== 'committed_unavailable' && record.phase !== RELIABLE_SEND_PHASE.SUBMITTING && typeof transport.readReview === 'function',
         canWithdraw: online && !reviewBusy && record.held?.state === 'held' && !record.held.deliveryUnconfirmed,
         canRevise: !reviewBusy && record.phase === RELIABLE_SEND_PHASE.FAILED_TERMINAL && record.failure?.category !== 'committed_unavailable' && record.failure?.ambiguous === false && !draft.text,
+        canDismiss: !reviewBusy && !discardFlight && record.phase === RELIABLE_SEND_PHASE.FAILED_TERMINAL
+          && record.failure?.ambiguous === false && isHubTerminalState(record.failure.category),
         canDiscardUnknown: !reviewBusy && record.dispatched && !record.held && !record.receipt
           && record.failure?.ambiguous === true && [RELIABLE_SEND_PHASE.FAILED_RETRYABLE, RELIABLE_SEND_PHASE.FAILED_TERMINAL, RELIABLE_SEND_PHASE.OFFLINE_BLOCKED].includes(record.phase),
         hasAttachments: record.request.attachments.length > 0,
@@ -718,9 +721,11 @@ export function createReliableSendController({
         if (saved?.v === 1 && saved.request?.target?.channelId === normalized.channelId
           && saved.request?.target?.verseId === normalized.verseId && saved.request?.target?.roomId === normalized.roomId) {
           touchAction(scopeKey, { ...saved, generation: 0, abortController: null,
-            phase: saved.receipt ? RELIABLE_SEND_PHASE.RECONCILING : saved.held ? RELIABLE_SEND_PHASE.REVIEW_PENDING
-              : saved.phase === RELIABLE_SEND_PHASE.FAILED_TERMINAL && saved.failure?.ambiguous === false ? saved.phase : RELIABLE_SEND_PHASE.FAILED_RETRYABLE,
-            failure: saved.receipt || saved.held ? null : saved.phase === RELIABLE_SEND_PHASE.FAILED_TERMINAL && saved.failure?.ambiguous === false ? saved.failure
+            phase: saved.receipt ? RELIABLE_SEND_PHASE.RECONCILING
+              : saved.phase === RELIABLE_SEND_PHASE.FAILED_TERMINAL && saved.failure?.ambiguous === false ? saved.phase
+                : saved.held ? RELIABLE_SEND_PHASE.REVIEW_PENDING : RELIABLE_SEND_PHASE.FAILED_RETRYABLE,
+            failure: saved.receipt ? null : saved.phase === RELIABLE_SEND_PHASE.FAILED_TERMINAL && saved.failure?.ambiguous === false ? saved.failure
+              : saved.held ? null
               : { category: 'network_ambiguous', retryable: true, ambiguous: saved.dispatched, retryAt: null } });
         }
       }
@@ -949,6 +954,33 @@ export function createReliableSendController({
       draftMemory.save(scope, { text, replyToMessageId, attachments: [] });
       const saved = !currentDraft().storageNotice && (!actionStore?.flush || await actionStore.flush());
       publish(); return saved && scopeKey === key && !disposed;
+    },
+    async dismissTerminal() {
+      if (!viewModel().savedMessage?.canDismiss) return false;
+      const key = scopeKey, target = { ...scope }, record = actionForCurrentScope();
+      const current = () => !disposed && scopeKey === key && actions.get(key) === record;
+      discardFlight = key; publish();
+      try {
+        const unavailable = record.failure.category === 'committed_unavailable';
+        if (!unavailable) {
+          const draft = currentDraft();
+          if (draft.text && draft.text !== record.request.body) throw Error('Keep or clear your newer draft before restoring this message.');
+          draftMemory.save(target, { text: record.request.body, replyToMessageId: record.request.replyToMessageId, attachments: [] });
+          if (currentDraft().storageNotice || (actionStore?.flush && !await actionStore.flush()) || !current()) return false;
+        }
+        if (stageStore?.removeAndFlush && !await stageStore.removeAndFlush(key)) return false;
+        if (actionStore?.removeAndFlush && !await actionStore.removeAndFlush(key)) return false;
+        if (!current()) return false;
+        actionStore?.remove(key); stageStore?.remove(key);
+        record.generation += 1; actions.delete(key);
+        abandonAttachmentSet(attachmentSetForCurrentScope()); stagedAttachments.delete(key);
+        keepReviews(key, { ...(reviews.get(key) || { items: [], error: '' }), notice: unavailable
+          ? 'This message is no longer available.' : 'Text restored to draft. Pick attachments again before sending.' });
+        return true;
+      } catch (error) {
+        if (current()) keepReviews(key, { ...(reviews.get(key) || { items: [] }), error: error.message });
+        return false;
+      } finally { discardFlight = null; publish(); }
     },
     async discardUnknown() {
       if (!online || discardFlight || !viewModel().savedMessage?.canDiscardUnknown) return false;

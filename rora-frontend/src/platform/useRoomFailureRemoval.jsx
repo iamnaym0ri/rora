@@ -89,8 +89,8 @@ export default function useRoomFailureRemoval({ enabled, account, self, target, 
       {enabled && nativeMessageUuid(message.id) && !unavailable && <div>
         {(saved || original) && button(message.id, saved?.receipt ? 'Finish removal' : saved ? 'Check delivery' : 'Retry', saved ? 'check' : 'retry')}
         {saved && !saved.receipt && ['unknown', 'saved'].includes(saved.state) && button(message.id, 'Retry saved message', 'retry')}
-        {saved && !saved.receipt && !['cancelled', 'refused'].includes(saved.state) && button(message.id, 'Cancel saved send', 'cancel')}
-        {saved && ['cancelled', 'refused'].includes(saved.state) && button(message.id, 'Dismiss saved message', 'dismiss')}
+        {saved && !saved.receipt && !['cancelled', 'refused', 'operation_expired'].includes(saved.state) && button(message.id, 'Cancel saved send', 'cancel')}
+        {saved && ['cancelled', 'refused', 'operation_expired'].includes(saved.state) && button(message.id, 'Dismiss saved message', 'dismiss')}
         {!saved && button(message.id, 'Remove', 'remove')}
       </div>}
       {notice?.identity === identity && notice.sourceId === String(message.id) && <p role="status">{notice.text}</p>}
@@ -116,8 +116,8 @@ export default function useRoomFailureRemoval({ enabled, account, self, target, 
       <div>{button('', 'Dismiss saved message', 'dismiss')}</div></> : <>
     {saved.state === 'refused' ? <p>Couldn't be sent</p> : null}
     <div>{button('', 'Check delivery', 'check')}{!saved.receipt && !saved.held && saved.state === 'unknown' && button('', 'Retry saved message', 'retry')}
-      {!saved.receipt && button('', 'Cancel saved send', 'cancel')}
-      {['committed', 'cancelled', 'refused'].includes(saved.state) && button('', 'Dismiss saved message', 'dismiss')}</div></>}
+      {!saved.receipt && saved.state !== 'operation_expired' && button('', 'Cancel saved send', 'cancel')}
+      {['committed', 'cancelled', 'refused', 'operation_expired'].includes(saved.state) && button('', 'Dismiss saved message', 'dismiss')}</div></>}
     {notice?.identity === identity && !notice.sourceId && <p role="status">{notice.text}</p>}
   </section> : null;
   return render;

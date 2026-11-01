@@ -149,7 +149,7 @@ export function createRoomOperations({ http, store, boundary, now = Date.now, uu
   return { get, execute,
     async clear(account, key) {
       const row = get(account, key);
-      if (String(boundary.account()) !== String(account) || !row || !['committed', 'cancelled', 'refused', 'operation_committed_unavailable'].includes(row.state)) return false;
+      if (flights.has(`${account}:${key}`) || String(boundary.account()) !== String(account) || !row || !['committed', 'cancelled', 'refused', 'operation_committed_unavailable', 'operation_expired'].includes(row.state)) return false;
       return store.removeAndFlush(account, key);
     },
   };

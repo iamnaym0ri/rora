@@ -1,0 +1,87 @@
+{
+  "source": "containing commit; exact-head CI in relay handoff",
+  "base": "6ea5dd583ebabb511844596b97e3afc6d2c2ad83",
+  "review": "#1671",
+  "finding": "PS-FUNC-WEB-064",
+  "proof": "C/I source and mocked fixtures only",
+  "checks": [
+    {
+      "name": "focused",
+      "exitCode": 0,
+      "command": "node --test rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/attachmentAccessController.contract.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/attachmentAccessTransport.contract.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/channelAdmissionRetry.test.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/composerAdversarial.contract.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/composerBundleIsolation.contract.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/composerPresentationAdapter.contract.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/composerSession.contract.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/hubHeldReview.test.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/hubUnknownExit.test.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/reliableAttachmentController.contract.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/reliableAttachmentIsolation.contract.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/reliableMultiAttachment.contract.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/reliableSendController.contract.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/reliableSendIsolation.contract.mjs rora-frontend/src/main/contracts/attachmentTypes.test.mjs rora-frontend/src/main/contracts/composingAttachments.test.mjs rora-frontend/src/main/contracts/composingHubAttachments.test.mjs rora-frontend/src/main/contracts/hubReceiptAttachments.test.mjs rora-frontend/src/main/contracts/mainAttachmentActions.test.mjs rora-frontend/src/main/contracts/mainAttachmentHandles.test.mjs rora-frontend/src/main/contracts/nativeAttachmentActions.test.mjs rora-frontend/src/main/messages/lib/admissionRetry.test.mjs rora-frontend/src/main/messages/lib/nativeDmAdmissionRetry.test.mjs rora-frontend/src/pages/legal/CurrentPolicy.test.mjs rora-frontend/src/pages/legal/UpcomingPolicy.test.mjs rora-frontend/src/platform/messageUploadRequest.test.mjs rora-frontend/src/platform/multipartDeadline.test.mjs rora-frontend/src/platform/reliableSendPolicy.test.mjs rora-frontend/src/platform/roomFailureRemoval.test.mjs rora-frontend/src/platform/roomOperations.test.mjs rora-frontend/tests/contracts/cs6NativePostProjection.test.mjs"
+    },
+    {
+      "name": "pipeline",
+      "exitCode": 0,
+      "command": "node backend-logic/tests/pipelineReconstructionPhase4.contract.mjs"
+    },
+    {
+      "name": "cp05",
+      "exitCode": 0,
+      "command": "node --test rora-frontend/tests/contracts/verseCommandPanel.cp05-recovery.test.mjs"
+    },
+    {
+      "name": "phase6",
+      "exitCode": 0,
+      "command": "node backend-logic/tests/commandPanelPhase6.contract.mjs"
+    },
+    {
+      "name": "lint",
+      "exitCode": 0,
+      "command": "node C:\\rw\\main-b4\\output\\ps-release-ci-a1\\toolchain\\node_modules\\npm\\bin\\npm-cli.js --prefix rora-frontend run -s lint"
+    }
+  ],
+  "build": {
+    "exitCode": 0,
+    "command": "npm --prefix rora-frontend run -s build",
+    "node": "v22.23.4",
+    "guard": "android-mvxd86tx-q53u1/android-build GO",
+    "ordinary": true
+  },
+  "totals": {
+    "focused": 308,
+    "newTests": 30,
+    "pipeline": 63,
+    "cp05": 23,
+    "phase6": 39,
+    "lintErrors": 0,
+    "lintInheritedWarnings": 114,
+    "buildAssets": 94,
+    "bundleForbiddenFindings": 0
+  },
+  "legal": {
+    "matchingBindings": 349,
+    "matchingRequestEntries": 17,
+    "activationAllowed": false,
+    "boundFilesChanged": false
+  },
+  "snapshot": {
+    "verified": 4014,
+    "missing": [],
+    "mismatched": [],
+    "productHashes": {
+      "rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/hubUnknownExit.test.mjs": "e3120d5145fc78fee0b8304af47bc647a94ef3a36b85b600b7c82874a6b57a61",
+      "rora-frontend/src/blocks/features/channel-hub/runtime/send/channelAdmissionRetry.js": "8a5bea7e29cf8447c710d70eb772363b35d71a00f587680db7a415bdd7abc16f",
+      "rora-frontend/src/blocks/features/channel-hub/runtime/send/composerSession.js": "083b6bea70381fbe3312b3bcaab0bace9cbde1f028b6f1bc57abb800252fcba5",
+      "rora-frontend/src/blocks/features/channel-hub/runtime/send/reliableSendController.js": "1eab6028c96081b861bd74762fb1eac582da26ae469d562a77fea464f8acc8a8",
+      "rora-frontend/src/blocks/features/channel-hub/runtime/send/useChannelFailureRecovery.jsx": "026c690b41bb440b11da3299d07510f6c420d317573d5ddb131f1510730c48e5",
+      "rora-frontend/src/blocks/features/channel-hub/runtime/send/useReliableComposer.js": "e2dad8b52dd7a245d500749bf8d3cc655c3fca9fe520a6d676124fca9c23c46d",
+      "rora-frontend/src/blocks/features/channel-hub/switchboard/SwitchboardComposerFrame.jsx": "69e5984632c8fa5e41a9713f7849f3a66cfe1d40adf261eb5cb18a60efec81f8",
+      "rora-frontend/src/main/messages/components/HubComposerRecovery.jsx": "53e69753dcf01fd18d4460c13f8bcf6cdd9a3a2422fd570d7ca35d45c7584880",
+      "rora-frontend/src/main/messages/lib/composingHubAttachments.js": "1c01c03b021bb77f7d4dbbd11b52a08932af637a766f67cb9ac02bd2888166a1",
+      "rora-frontend/src/platform/roomOperations.js": "af263c1faaf941bf46098315d67816be6f5e1d4835123eaf61a2b78a472e87f6",
+      "rora-frontend/src/platform/roomOperations.test.mjs": "9dcc74e2aae0bf11f3471d5ca4649eb36d3a43afa3abdb9387c63e5a1daa58cf",
+      "rora-frontend/src/platform/useRoomFailureRemoval.jsx": "c092308925ce3ee2c9c88e34240bc77a21397833184d3803f0ace2b073988109",
+      "rora-frontend/src/blocks/features/channel-hub/runtime/send/hubTerminalRecovery.js": "fda897bc38ad337200a6cc97cfbb6fc3051ce0b1a5faf6cfd7e9d31a5f4e856c"
+    }
+  },
+  "lockfiles": {
+    "rora-frontend/package-lock.json": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "backend-logic/package-lock.json": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5"
+  },
+  "limits": [
+    "Not installed or physically tested",
+    "Server delta review and iPhone parity pending",
+    "No production access, migration apply, deploy, environment change or user email"
+  ]
+}

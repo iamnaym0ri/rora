@@ -2,6 +2,7 @@ import { describeAttachment, sameAttachmentSource } from './mainAttachmentAction
 import { createHubSendAction, parseHubReliableSendReceipt, parseHubAttachmentStageReceipt, HUB_MAX_STAGE_ORDINAL } from '../../../blocks/features/channel-hub/contracts/sendRetryContract.js';
 
 import { unusableFileCode } from '../../../platform/mediaRefusal.js';
+import { hubTerminalState, hubTerminalMessage, isHubTerminalState } from '../../../blocks/features/channel-hub/runtime/send/hubTerminalRecovery.js';
 const unknown = () => Error('Delivery is not confirmed. Your saved message is kept.');
 const unavailable = () => Error('This message is no longer available.');
 export function createComposingHubAttachments({ store, boundary, transport, uuid = () => crypto.randomUUID() }) {
@@ -34,7 +35,7 @@ export function createComposingHubAttachments({ store, boundary, transport, uuid
   async function select(account, scope, target, files) {
     const { guard, save, read } = context(account, scope, target); guard();
     let row = read();
-    if (row?.action) return;
+    if (row?.action || hubTerminalState(row)) return;
     if (!row) { row = { id: uuid(), target, slots: [] }; await save(row); }
     const sources = await Promise.all(files.map(describeAttachment)); guard();
     const available = [...row.slots];
@@ -55,7 +56,7 @@ export function createComposingHubAttachments({ store, boundary, transport, uuid
       if (!slot.receipt && !slot.attempted) {
         slot.attempted = true; await save(row);
         try { slot.receipt = await transport.stageAttachment({ actionKey: row.id, target, ordinal: slot.ordinal, file }); await save(row); }
-        catch (error) { if (unusableFileCode(error?.category)) { slot.refused = error.category; await save(row); error.file = file; } throw error; }
+        catch (error) { if (unusableFileCode(error?.category)) { slot.refused = error.category; row.refusal = error.category; await save(row); error.file = file; } throw error; }
       }
     }
   }
@@ -68,6 +69,21 @@ export function createComposingHubAttachments({ store, boundary, transport, uuid
       if (flights.has(flight)) throw unknown();
       flights.add(flight);
       try { return await check(account, scope, target); } finally { flights.delete(flight); }
+    },
+    async dismissTerminal(account, scope, target, restoreDraft) {
+      const flight = `${account}:${scope}`;
+      if (flights.has(flight) || queues.has(flight)) throw unknown();
+      flights.add(flight);
+      try {
+        const { key, guard, read } = context(account, scope, target); guard();
+        const row = read(), terminal = hubTerminalState(row);
+        if (!terminal) return false;
+        if (terminal !== 'committed_unavailable' && row.action
+          && !await restoreDraft({ text: row.action.body, replyToMessageId: row.action.replyToMessageId })) return false;
+        guard();
+        if (!await store.removeAndFlush(account, key)) throw Error('Could not dismiss this saved message. Try again.');
+        guard(); return true;
+      } finally { flights.delete(flight); }
     },
     async discardUnknown(account, scope, target, restoreDraft) {
       const flight = `${account}:${scope}`;
@@ -100,6 +116,8 @@ export function createComposingHubAttachments({ store, boundary, transport, uuid
       await this.select(account, scope, target, files);
       const { guard, save, read } = context(account, scope, target); guard();
       const row = read(), selected = new Set(), attachments = [];
+      const terminal = hubTerminalState(row);
+      if (terminal) throw Error(hubTerminalMessage(terminal));
       const sources = await Promise.all(files.map(describeAttachment)); guard();
       // A recovered receipt belongs to the frozen composer, never to newer text
       // or files that happen to occupy the same draft scope.
@@ -110,7 +128,7 @@ export function createComposingHubAttachments({ store, boundary, transport, uuid
       if (row.action) {
         const status = await transport.readReceipt(row.action); guard();
         if (status.state === 'committed') { row.receipt = status.receipt; await save(row); return status.receipt; }
-        if (status.state === 'committed_unavailable') { row.stopped = status.state; await save(row); throw unavailable(); }
+        if (isHubTerminalState(status.state)) { row.stopped = status.state; await save(row); throw Error(hubTerminalMessage(status.state)); }
         throw unknown(); // Even absent receipt/tombstone evidence cannot authorize replay.
       } else {
         for (const file of files) {
@@ -131,7 +149,7 @@ export function createComposingHubAttachments({ store, boundary, transport, uuid
       let result;
       try { result = await transport.send(row.action); }
       catch (error) {
-        if (error?.category === 'committed_unavailable') { row.stopped = error.category; await save(row); throw unavailable(); }
+        if (isHubTerminalState(error?.category)) { row.stopped = error.category; await save(row); throw Error(hubTerminalMessage(error.category), { cause: error }); }
         throw error;
       }
       if (result.held) { row.held = result.held; await save(row); return result; }
