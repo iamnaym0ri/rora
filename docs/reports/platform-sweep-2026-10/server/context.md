@@ -5,18 +5,24 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task (this handoff):** `server-fix-continue` (exec `server-mvx4dlz2-0wnxa`): **release 2.2 chunk 5** = server-work **`4febca0c196199f8bd7f28de835904c9d4837704`** on `server/platform-sweep-22` (on chunk 4 `24343e5e`).
-  - **CS6-PRESEND-1 is DONE.** Contract **`cs6-presend-2026-11-01.2`** (shape unchanged; part B BUILT). `cs6PresendContract.test` 9/9 also pins the part B call sites.
-  - **Part B, the L2 prescreen:**
-    - migration 23 `PLATFORM_SWEEP_2026-11-01_23_media_prescreen.sql` `50ac3c42…`, rollback `5237e52d…` (lock-first; refuses while queued or claimed). Pre-approved, additive, NOT applied;
-    - `media_prescreen_jobs` keyed (owner, sha256); `enqueue/claim/finish_media_prescreen_v1`; `mediaPrescreen.pgproof` 10/10, in CI;
-    - API `mediaArch/prescreen/enqueuePrescreen.js` (never throws or fails an upload), called after `stageUpload` in `stageMessageAttachmentUpload` (Main DM, Look Into) and after `markVerified` in the Hub stage. `stageUpload` also returns `expiresAt`;
-    - the worker's lowest lane `run_prescreen_job` → `assess_object` into `media_screening_results` only; `proofs/prescreen_contract.py` 9/9 (real adapter reuse, 0 provider calls). Not in any CI workflow.
-  - **Showcase is NOT a prescreen surface:** a Work image is a held `verse_resource` admitted at selection already (`admitCreatedResource`). Migration 23 refuses `showcase_work`.
-  - **Bindings refreshed:** `accountDeletion.js` `24f47473`, `stagedMediaUpload.js` `43ab45a9`, `attachmentService.js` `27afdf0e`, `rora_embed_worker.py` `b92851d8`. 349/349, `activationAllowed=false`. The deletion manifest has PURGE for `media_prescreen_jobs`.
-  - **Checks:** vitest 3737/3737 (261 files); `check:syntax` 0; ciGate 11/11; secret scan passed. The privacy text is consistent: every *uploaded* image is screened, and L1 comes first.
-  - **2.2 deploy units now:** API, embed worker, migrations 22 and 23. Each needs a D-066 runtime read after apply.
-  - **NEXT = CS-6 item 5, the rolling re-scan** (first full pass OFF; name the exact switch the grant flips; one approval covers it and PS-U.05). Then 036 plus LEGAL-SLIP-1 (website-only interim paragraph plus the v2 correction path; no 2 Dec move, no user email), then ONE server-source on `server/platform-sweep-22-r` with CI green on every job (fold android's cumulative `legal-binding-request.json`). Leave `server/platform-sweep-r` alone.
+- **Current task (this handoff):** `server-fix-continue` (exec `server-mvx545l1-wilzt`, attempt a2; a1 stopped at the usage limit after read-only investigation, no change): **release 2.2 chunk 6** = server-work **`40ecb71b6d8fac0d3d0c43f09c90583db6a10265`** on `server/platform-sweep-22` (on chunk 5 `4febca0c`).
+  - **CS-6 item 5 is BUILT and OFF.** Contract **`cs6-recheck-2026-11-01.1`**.
+    - Migration 24 `PLATFORM_SWEEP_2026-11-01_24_media_recheck.sql` `25c97029…`, rollback `5e1a38f3…` (lock-first; it refuses while on, in flight, or once the switch has been used). Pre-approved, additive, NOT applied.
+    - `mediaRecheck.pgproof` 13/13, in CI.
+  - **THE SWITCH (grant line, database owner only):** `SELECT public.set_media_recheck_mode_v1('on', '<grant reference: first full pass approved, covers PS-U.05>');` and off the same way. Cycle 1 = the first full pass = the PS-U.05 backfill.
+    - PROPOSED rate: 4 a minute, 7-day minimum cycle.
+    - OWNER DECISION at the grant: switch on after v2 (2 Dec, whose text already says stored media may be re-checked), or accept the interim notice for an earlier start.
+  - **API:**
+    - the L1 stage's `recheck` (`admit` with `reuse: false`);
+    - the `essential.media_recheck` job (`mediaArch/recheck/mediaRecheck.js`);
+    - re-check on view (`viewNote.js`, called from `storageObjectStream.js`; it makes no call while OFF, because it is gated on the same process's tick seeing ON).
+  - **CI add-on done:** the "Embed Worker Proofs" job (Python 3.12, no install; `run_worker_proofs.py --ci`, 6/6), required by `ciGate.mjs`. The package-backed worker proofs stay local: `check_go` refuses a venv install in this task.
+  - **Bindings refreshed:** `storageObjectStream.js` `90675f92`, `accountLifecycleScheduler.js` `c51d3f04`. 349/349.
+  - **Checks:** vitest 3751/3751 (262 files); `check:syntax` 0; ciGate 11/11; secret scan passed.
+  - **UNRESOLVED (coordinator):** a re-check match on an object with no single owner suspends nobody, so it stays served until the operator removes it. An automatic object fence would be a sensitive byte-authority patch, not built.
+  - **2.2 deploy units now:** API, embed worker, migrations 22, 23 and 24; each needs a D-066 runtime read (24: `SELECT public.media_recheck_status_v1()` as service_role, expect mode off).
+  - **NEXT = 036 plus LEGAL-SLIP-1:** the off-site copy as data-host grant steps; the website-only wording (the current-policy interim paragraph and the v2 correction path; no 2 Dec move, no user email). Then ONE server-source on `server/platform-sweep-22-r` with CI green on every job (now including Embed Worker Proofs). Fold android's cumulative `legal-binding-request.json`. Leave `server/platform-sweep-r` alone.
+- **Previous:** `server-fix-continue` (exec `server-mvx4dlz2-0wnxa`): release 2.2 chunk 5 = `4febca0c` (CS6-PRESEND-1 part B: migration 23 prescreen queue, API enqueue, worker lane; contract `cs6-presend-2026-11-01.2`; vitest 3737/3737).
 - **Previous:** `server-fix-continue` (exec `server-mvx3xeo5-nwwb8`): release 2.2 chunk 4 = `24343e5e` (CS6-PRESEND-1 contract `.1`, part A live, `cs6PresendContract.test` 8/8).
 - **Previous:** `server-verify-deploy` (exec `server-mvx3gqwi-4o899`): **RELEASE 2.1 DEPLOY-VERIFIED** (read-only), bound to R2.1 `78a8a608`. Report: `release-2-1-deploy-verification.md`; evidence: `evidence/release-2-1-verify/`.
   - **Receipt:** `5549b386` on `server/platform-sweep-r`.
