@@ -694,3 +694,7 @@ Full evidence, final CI read and remaining release gates are in the delta report
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-bea6b2a7.md
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-bea6b2a7/
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md
+
+## Release2.1 checkpoint (1 November UTC)
+
+ExactR78a8a608 signed development build verified;15-type manifest includesPhoneNumber. Physical install and upload pending owner safe stopping point. No social action, account/session change, or fresh-preservation claim. Signed-out Simulator capture is separate from physical evidence; details in [release21-iphone-receipt.md](release21-iphone-receipt.md).

@@ -1,0 +1,25 @@
+{
+  "at": "2026-11-01T01:00:54.300222+00:00",
+  "method": "passive public GET; no provider action",
+  "curlExit": 0,
+  "simulatorWebEntry": "/assets/index-BLQ29tDD.js",
+  "screenshot": "signin-simulator-page.png",
+  "providers": {
+    "providers": {
+      "google": {
+        "available": true
+      },
+      "discord": {
+        "available": true
+      },
+      "apple": {
+        "available": true
+      }
+    }
+  },
+  "initialObservation": "Simulator Safari on app.rorasocial.com shows Google and Discord; Apple absent. Cause not established; no deployment performed.",
+  "finalObservation": "Safari subsequently renders all three providers, with white Apple button, Apple logo and Continue with Apple. Initial absence did not persist; cause not established. No provider button or consent tap.",
+  "finalScreenshot": "signin-web-simulator.png",
+  "finalScreenshotSha256": "5b12a9f41279809743e6b97450f5c9b6dfaad5b3c94d2fab5f7fd086e996dfc8",
+  "observedAt": "2026-11-01T01:06:15.600415+00:00"
+}

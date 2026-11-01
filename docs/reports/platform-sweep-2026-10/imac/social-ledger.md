@@ -367,3 +367,7 @@ reconciliation. No other counterparty, message, reaction, report, call, video,
 Main post, user email or settings mutation. Native Settings lifecycle focus and
 Close were read-only, with no text/password/code/submission. Existing717 remains
 untouched. Evidence: release2-iphone-receipt.md and release2-85b10e22/receipt.json.
+
+## R2.1 install checkpoint — imac-mvx4597b-nnbuh (1 November UTC)
+
+Zero social actions. Phone safe stopping point unavailable; no upload, new content ID, or reversal. Existing entries unchanged. See release21-iphone-receipt.md.
