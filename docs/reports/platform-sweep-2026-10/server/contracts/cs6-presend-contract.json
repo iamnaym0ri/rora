@@ -1,9 +1,9 @@
 {
   "contract": "cs6-presend",
-  "version": "cs6-presend-2026-11-01.1",
+  "version": "cs6-presend-2026-11-01.2",
   "register": "PS-SAFE-API-912 (CS-6 item 1, scan while composing). Answers android CS6-PRESEND-1 (#1603, release22-contract-request.json @ 391f0d4f). Supersedes cs6-send-2026-10-31.3 'deferred.CS6-PRESEND-1' for release 2.2.",
   "decision": "Owner, 30 Oct (CS-6 item 1): start the upload and both checks the moment a file is attached, not when Send is pressed, so they usually finish while the user is still typing. Coordinator, 1 Nov: build it in release 2.2.",
-  "status": "SHAPE FIXED. Part A (stage on selection with the EXISTING stage routes; L1 at stage) is live behaviour today: clients can adopt it now. Part B (the server's L2 prescreen of a stored stage) is the next server chunk on server/platform-sweep-22; it is invisible to clients (no new field, route or state). Every route, field and limit cited here is pinned to the code by tests/cs6PresendContract.test.mjs.",
+  "status": "SHAPE UNCHANGED from .1; part B BUILT. Part A (stage on selection with the EXISTING stage routes; L1 at stage) is live behaviour today: clients can adopt it now. Part B (the server's L2 prescreen of a stored stage) is built on server/platform-sweep-22 (migration 23, the API enqueue, the worker's prescreen lane) and becomes live when the release 2.2 grant applies migration 23 and deploys the API and the worker. It is invisible to clients (no new field, route or state). Every route, field and limit cited here is pinned to the code by tests/cs6PresendContract.test.mjs.",
   "principles": [
     "No new pre-send content: a stage is a private object of its owner, never a message, post, activity, notification or anything a recipient can see.",
     "The attachment's identity is its stage; the server computes the SHA-256 of the exact stored bytes (never trusted from the client) and binds the stage to the owner.",
@@ -45,7 +45,8 @@
     "showcase_work": {
       "existing": true,
       "stage": "POST /verses/:verseId/showcase/media (its own pre-Work staging; upload-status-2026-10-30.2 governs identity, status, discard and expiry)",
-      "selectionRule": "unchanged; do not reuse this contract for other surfaces"
+      "selectionRule": "unchanged; do not reuse this contract for other surfaces",
+      "l2": "already at selection, no prescreen: a Work image is stored as a held verse_resource whose own L2 admission is queued at intake (createProfileImageResource -> admitResourceMedia), so its screening starts when the file is picked. Showcase is therefore not a prescreen surface (migration 23 refuses it)."
     },
     "native_verse_room": {
       "existing": false,
@@ -61,12 +62,24 @@
     }
   },
   "partB_prescreen": {
-    "state": "TO BUILD (next server chunk, release 2.2)",
-    "what": "When a stage on main_dm, look_into, channel_hub or showcase_work is stored (L1 already cleared), the server queues one L2 prescreen of that object for its owner. The media worker screens the bytes exactly as it would screen the sent subject and stores the provider's answer in media_screening_results. It decides nothing: no release, hold, removal or notice, and no subject state.",
+    "state": "BUILT (server/platform-sweep-22, release 2.2; live after the grant applies migration 23 and deploys the API and the worker)",
+    "what": "When a Main DM / Look Into message stage or a Channel Hub stage is stored (L1 already cleared), the server queues one L2 prescreen of that object for its owner. The media worker screens the bytes exactly as it would screen the sent subject and stores the provider's answer in media_screening_results. It decides nothing: no release, hold, removal or notice, and no subject state.",
     "effect": "After Send, the subject's normal L2 screening finds the stored answer (same bytes, owner, capability, provider, model, rendition) and decides at once instead of waiting for the provider.",
     "failure": "A prescreen that fails or has not finished changes nothing: the subject's own screening runs as today (fail closed, automatic retries, 'Couldn't be sent' when exhausted).",
-    "limits": "One prescreen per stored stage, deduplicated by (owner, sha256); expired or discarded stages are skipped; bounded rate inside the provider budget; nothing is prescreened for a stage whose L1 did not clear.",
-    "client": "nothing to do: no field, route, status or label"
+    "limits": "One prescreen per (owner, sha256); expired stages are skipped; the lowest claim priority, inside the worker's existing provider budget and lanes; nothing is prescreened for a stage whose L1 did not clear; a queue that fails or is absent never fails an upload (the API logs the code and continues).",
+    "client": "nothing to do: no field, route, status or label",
+    "surfaces": {
+      "message_stage": "shared/stagedMediaUpload.js stageMessageAttachmentUpload (Main DM and Look Into), after the stage is stored",
+      "channel_hub": "verseArch/channelHub/attachments/attachmentService.js, after the stored bytes are verified (markVerified)",
+      "not": "showcase_work (already admitted at selection, see surfaces.showcase_work.l2), rooms and posts (not pre-staged)"
+    },
+    "queue": {
+      "table": "media_prescreen_jobs (migration 23): one row per (owner, sha256); location and class only, never content; RLS on, service_role SELECT/DELETE only",
+      "enqueue": "enqueue_media_prescreen_v1 (service_role): 'queued' | 'duplicate' (same owner and bytes) | 'skipped' (stage already expired); invalid input 22023 media_prescreen_invalid",
+      "claim": "claim_media_prescreen_v1 (rora_media_worker): the LOWEST lane: the worker asks only when admission and legacy have nothing; SKIP LOCKED; expired stages skipped; a stale claim (10 min) re-queued up to 3 attempts; finished rows pruned after 7 days",
+      "finish": "finish_media_prescreen_v1: only the claiming worker records done | failed | skipped",
+      "worker": "embed-worker run_prescreen_job: assess_object with the active policy and the per-owner screening store; an error is a failed prescreen, never a moderation job change"
+    }
   },
   "recovery": {
     "lost_stage_reply": "read the slot status with the same source identity: stored (use it), absent (stage again, same slot, same bytes), media_upload_key_conflict (other bytes in that slot: use a new slot), media_upload_expired (stage again in a new operation or slot).",
@@ -86,7 +99,7 @@
     "drafts": "a failed status read never drops a draft or a stage reference."
   },
   "fixturesFromAndroid": {
-    "attach starts L1 then L2 and creates no content": "part A (L1 at stage, live) + part B (L2 prescreen, next chunk); no subject row is written before Send",
+    "attach starts L1 then L2 and creates no content": "part A (L1 at stage, live) + part B (L2 prescreen of the stored stage, built: tests/cs6Prescreen.test.mjs, embed-worker/proofs/prescreen_contract.py, tests/mediaPrescreen.pgproof.mjs); no subject row is written before Send; Showcase starts its own L2 at selection",
     "editing/removing/reordering across late replies": "surfaces.main_dm.edits; slot status reads",
     "Send before/after clearance, identical sender appearance": "cs6-send-2026-10-31.3 (unchanged)",
     "lost status/commit + reload + account boundary": "recovery",
@@ -94,5 +107,5 @@
     "expired/discarded stage vs committed race": "afterCommitOrDecision + recovery.expired_stage",
     "multiple attachments and every supported surface/type": "surfaces (rooms and posts: not pre-staged in 2.2, see why)"
   },
-  "forImac": "No native change. The stage routes exist; part B is server and worker only."
+  "forImac": "No native change. The stage routes exist; part B is server, migration and worker only."
 }

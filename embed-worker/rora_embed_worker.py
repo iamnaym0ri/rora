@@ -1095,7 +1095,92 @@ def claim_media_jobs(limit: int, lane: Optional[str] = None) -> List[Dict[str, A
     if remaining > 0 and legacy_queue_privileged():
         rows += claim_legacy_jobs(remaining, lane, exclude_admissions=function_mode
                                   and _column_exists("moderation_media_jobs", "admission_id"))
+    if not rows:
+        # CS6-PRESEND-1 part B: prescreens run only when the lane has no real work (lowest priority).
+        rows = claim_prescreen_jobs(limit, lane)
     return rows
+
+
+# ---------------- prescreen (CS6-PRESEND-1 part B, migration 23) ----------------
+# A stage stored before Send and cleared by L1 is screened for its owner while the user is still composing. The
+# provider's answer goes into the same per-owner store the subject's screening reads (media_screening_results), so
+# after Send the subject is decided at once. A prescreen DECIDES NOTHING: it never reads or writes an admission, a
+# subject, a moderation state, a release, a hold or a notice. Its failure changes nothing (fail closed as today).
+
+CLAIM_PRESCREEN_SQL = "SELECT j FROM public.claim_media_prescreen_v1(%s, %s, %s::text[]) AS j"
+FINISH_PRESCREEN_SQL = "SELECT public.finish_media_prescreen_v1(%s::bigint, %s::text, %s::text, %s::text)"
+
+
+def prescreen_available() -> bool:
+    return _function_exists("public.claim_media_prescreen_v1(text,integer,text[])")
+
+
+def claim_prescreen_jobs(limit: int, lane: Optional[str] = None) -> List[Dict[str, Any]]:
+    """Queued prescreens of this lane's classes; never an error for the real lanes."""
+    try:
+        if not prescreen_available():
+            return []
+        with _connect() as conn, conn.cursor() as cur:
+            cur.execute(CLAIM_PRESCREEN_SQL, (WORKER_ID, int(max(1, min(limit, 20))), LANE_CLASSES.get(lane) if lane else None))
+            payloads = [row[0] for row in cur.fetchall() or []]
+    except Exception:  # noqa: BLE001 - a prescreen problem must never stall real work
+        logger.warning("Prescreen claim unavailable")
+        return []
+    claimed_at = time.time()
+    return [{
+        "id": int(p["jobId"]), "attempts": int(p.get("attempt") or 1), "via": "prescreen",
+        "subject_type": "prescreen", "subject_id": str(p["jobId"]), "media_url": f"prescreen:{p['jobId']}",
+        "media_type": "video" if p.get("class") == "video" else None, "verse_type": None, "channel_key": None,
+        "user_id": p.get("ownerUserId"), "subaccount_id": None, "created_at": p.get("createdAt"),
+        "claimed_at": claimed_at, "prescreen": p,
+    } for p in payloads if isinstance(p, dict) and p.get("jobId") is not None]
+
+
+def finish_prescreen_job(row: Dict[str, Any], status: str, outcome: str) -> None:
+    try:
+        with _connect() as conn, conn.cursor() as cur:
+            cur.execute(FINISH_PRESCREEN_SQL, (int(row["id"]), WORKER_ID, status, outcome))
+    except Exception:  # noqa: BLE001 - a stale claim is re-queued by the claim function
+        logger.warning("Prescreen finish not recorded", extra={"extra": {"prescreen_id": row.get("id")}})
+
+
+def run_prescreen_job(row: Dict[str, Any]) -> Dict[str, Any]:
+    """Screen one stored stage for its owner into the screening store; decide nothing. Never raises: a failure is
+    recorded on the prescreen row only (never on moderation_media_jobs, whose ids are a different sequence)."""
+    try:
+        return _run_prescreen_job(row)
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Prescreen failed", extra={"extra": {"prescreen_id": row.get("id"), "error": type(exc).__name__}})
+        finish_prescreen_job(row, "failed", "worker_error")
+        return {"outcome": "skipped", "action": "prescreen", "scanned": 0}
+
+
+def _run_prescreen_job(row: Dict[str, Any]) -> Dict[str, Any]:
+    job = row.get("prescreen") if isinstance(row.get("prescreen"), dict) else {}
+    owner = job.get("ownerUserId")
+    policy = current_policy()
+    if not policy.get("active"):
+        finish_prescreen_job(row, "skipped", "no_active_policy")
+        return {"outcome": "skipped", "action": "prescreen", "scanned": 0}
+    store = screening_store_for(None)
+    if store is None or owner is None:
+        finish_prescreen_job(row, "skipped", "no_store")
+        return {"outcome": "skipped", "action": "prescreen", "scanned": 0}
+    obj = {"objectId": None, "sha256": job.get("sha256"), "mime": job.get("mime"), "class": job.get("class"),
+           "bucket": job.get("bucket"), "objectKey": job.get("objectKey"), "bytes": None}
+    resolved = resolve_admission_object(obj, int(owner), use_database=False)
+    resolved.pop("fetchMs", None)
+    record = media_assessment.assess_object(resolved, policy=policy, owner=int(owner), store=store,
+                                            attempt=int(row.get("attempts") or 1))
+    statuses = [(cap or {}).get("status") for cap in (record.get("capabilities") or {}).values()]
+    if statuses and all(status == "completed" for status in statuses):
+        finish_prescreen_job(row, "done", "completed")
+    elif any(status == "pending" for status in statuses):
+        # A provider operation is in flight (video): the store keeps it, and the subject's screening resumes it.
+        finish_prescreen_job(row, "done", "provider_pending")
+    else:
+        finish_prescreen_job(row, "failed", "incomplete")
+    return {"outcome": "skipped", "action": "prescreen", "scanned": 1 if statuses else 0}
 
 
 def _job_meta(job) -> Dict[str, Any]:
@@ -1195,6 +1280,8 @@ def run_media_job(row: Dict[str, Any]) -> Dict[str, Any]:
     """Scan one claimed job's whole subject and record the outcome."""
     job = (row["id"], row["attempts"], row)
     try:
+        if row.get("via") == "prescreen":
+            return run_prescreen_job(row)
         if row.get("via") == "function":
             return finalize_media_job(row, screen_admission(job, row["admission"], function_mode=True))
         admission = find_admission(row["subject_type"], row["subject_id"]) \

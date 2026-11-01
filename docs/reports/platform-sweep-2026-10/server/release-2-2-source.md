@@ -17,7 +17,7 @@
 | 1a | **FAST-REFRESH-PHASE6-PATH** (android #1603) | **done** (§1) |
 | 1b | **CS6-HUB-RELEASE-RECEIPT** (android #1603) | **done**: contract `cs6-hub-receipt-2026-11-01.1`, route and tests (§2) |
 | 1c | **CS6-ROOM-RETRY** (android #1603) | **done**: contract **`cs6-room-retry-2026-11-01.2`** (code-generated examples), database layer (migration 22, proof 23/23) and API (§4, §4.1) |
-| 1d | **CS6-PRESEND-1** (android #1603) | **contract shape fixed** (`cs6-presend-2026-11-01.1`, §4.2): part A (stage on selection with the existing stage routes, L1 at stage) is live behaviour; **part B (the L2 prescreen of a stored stage) is the next chunk** |
+| 1d | **CS6-PRESEND-1** (android #1603) | **done**: contract **`cs6-presend-2026-11-01.2`** (§4.2, §4.3). Part A (stage on selection with the existing stage routes, L1 at stage) is live behaviour. Part B (the L2 prescreen of a stored stage: migration 23, the API enqueue, the worker lane) is built and goes live with the 2.2 grant |
 | 2 | CS-6 item 5, the rolling re-scan (first full pass OFF until the owner approves it in the 2.2 grant) | open |
 | 3 | PS-OPS-INFRA-036: the off-site copy to R2 `offsite-backups` as data-host grant steps, plus the website-only backup wording (LEGAL-SLIP-1) | open |
 | 4 | **PS-SEC-DB-063** (directive after #1604) | **done** (§3) |
@@ -165,6 +165,45 @@
 - **The server half (part B, next chunk):** when a stage on those four surfaces is stored and L1-cleared, queue one L2 prescreen for its owner. The worker screens it as it would screen the sent subject and stores only the provider answer; it decides nothing. After Send, the subject's screening finds that answer and decides at once. A failed or unfinished prescreen changes nothing (fail-closed as today). It is invisible to clients.
 - **Not pre-staged in 2.2: native Verse rooms and posts** (both multipart at Send). A pre-send stage there would be a new write path. Both checks are still reused by content on a re-send or retry (cs6-room-retry). This is recorded as the remaining gap of CS-6 item 1.
 
+### 4.3 CS6-PRESEND-1 part B (chunk 5): the L2 prescreen of a stored stage
+
+- **Contract `cs6-presend-2026-11-01.2`.** The shape is unchanged from `.1`; `partB_prescreen.state` is now BUILT, with its surfaces, queue and limits. Clients do nothing: no new field, route, status or label. `cs6PresendContract.test` (**9/9**) pins the version, both enqueue call sites, the migration's surface CHECK and owner+sha key, and the Showcase admission path.
+- **Surfaces, corrected from `.1`:**
+  - The prescreen surfaces are **Main DM / Look Into message stages** (`message_stage`) and **Channel Hub stages** (`channel_hub`).
+  - **Showcase is not a prescreen surface.** A Work image is stored as a held `verse_resource` (`createProfileImageResource` → `buildResourceRow` sets `moderation_status` held → `admitCreatedResource` → `admitResourceMedia`). Its own L2 admission is therefore queued at selection already. A prescreen would only screen the same bytes twice. Migration 23 refuses `showcase_work`.
+- **Migration 23 `PLATFORM_SWEEP_2026-11-01_23_media_prescreen.sql`** (sha256 `50ac3c4291e5307df8073a35b72a17dcaca1d04b36d58edbd6145e1d1a03ec34`). It is pre-approved and additive: a new table and three new functions, with nothing existing changed. Not applied; it goes in the 2.2 grant.
+  - `media_prescreen_jobs`: one row per (owner, sha256), keyed by `media_prescreen_jobs_owner_sha_key`. It holds the object's location, MIME type, class, surface, stage expiry and status, never content. Claim and finish shapes are CHECKed. RLS is on; PUBLIC/anon/authenticated are revoked; service_role has SELECT and DELETE only (writes go through the functions).
+  - `enqueue_media_prescreen_v1` (service_role) answers `queued`, `duplicate` (same owner and bytes) or `skipped` (stage already expired). Invalid input is `22023 media_prescreen_invalid`.
+  - `claim_media_prescreen_v1` (rora_media_worker, service_role) first marks expired stages `skipped stage_expired`. It re-queues a claim older than 10 min (after 3 attempts the job fails as `claim_abandoned`), prunes finished rows after 7 days, then claims queued rows of the asked classes with SKIP LOCKED (1..20 per call). The payload is the location, class, owner and attempt.
+  - `finish_media_prescreen_v1`: only the claiming worker can record `done`, `failed` or `skipped`; anyone else gets `stale`.
+  - **Deletion manifest:** `media_prescreen_jobs.owner_user_id` is PURGE (`accountDeletion.js`, binding refreshed).
+- **Rollback `…_23_media_prescreen.rollback.sql`** (sha256 `5237e52df4cea25f5b1cac4f9ebb6b34c0202b64cfacfd881f54a6a297a6a206`), data-preserving:
+  - It runs READ COMMITTED, locks the table ACCESS EXCLUSIVE before the guard (the PS-SEC-DB-721/063 rule) and refuses while a job is queued or claimed.
+  - Finished rows are job bookkeeping only. The provider answers they produced stay in `media_screening_results`.
+- **API** (`mediaArch/prescreen/enqueuePrescreen.js`, new). It never throws and never fails an upload.
+  - Answers: `queued` (wakes the worker through the existing `requestMediaWorkerDispatch`), `duplicate`, `skipped`, `not_applicable` (class or surface not prescreened, or invalid input), `unavailable` (the function is missing, PGRST202/42883) or `error`. Codes only are logged.
+  - **Wiring:**
+    - `shared/stagedMediaUpload.js` `stageMessageAttachmentUpload` enqueues after `stageUpload`. That is after L1 cleared and the stage was stored; L1 throws otherwise. It uses the stored digest and the stage's `expires_at`, which `stageUpload` now also returns as `expiresAt` (additive).
+    - The Hub's `attachmentService.js` enqueues after `markVerified` and the parts scan, with the stored inspection's sha256 (injectable `enqueuePrescreen`).
+  - **Order-independent deploy:** an API without migration 23 gets `unavailable`, and a worker without it finds `prescreen_available()` false.
+- **Worker** (`embed-worker/rora_embed_worker.py`; binding refreshed `8fe285f5` → `b92851d8`):
+  - `claim_media_jobs` asks for prescreens only when admission and legacy returned nothing (the lowest lane, the same per-lane classes).
+  - `run_media_job` routes `via == "prescreen"` to `run_prescreen_job`. That calls `assess_object` with the active policy and the per-owner `screening_store_for`, so the provider answer lands in `media_screening_results` exactly as for the subject.
+  - Results: all completed gives `done completed`; any pending gives `done provider_pending`; anything else gives `failed incomplete`. No policy or no store gives `skipped`.
+  - An exception gives `failed worker_error` and never reaches the moderation-job failure path. No decision writer is called.
+- **Privacy text consistency (checked, no change):**
+  - The current policy says every image and video *uploaded* to Rora, including in direct messages, is checked for nudity. A staged attachment is an upload.
+  - The policy also says Google never receives a file before the known-content check. Both enqueue points come after L1 cleared, and the worker sends the same reduced copy.
+- **Evidence:**
+  - `mediaPrescreen.pgproof` **10/10**, in CI (Security Node Suites): `evidence/release-2-2/media-prescreen-pgproof.txt`. It covers grants, dedupe, no direct DML, the claim payload, two workers with SKIP LOCKED where all six are claimed exactly once, finish ownership, expiry, stale reclaim and prune, a negative control without the key, the rollback refusal including an in-flight enqueue race, and the rollback/forward cycle.
+  - `embed-worker/proofs/prescreen_contract.py` **9/9** (`evidence/release-2-2/prescreen-worker-proof.txt`). Every decision writer is a forbidden stub. It covers the completed, pending, failed, no-policy, no-store and exception cases, claim priority and lanes, and the **real `VisionSafeSearchAdapter` reusing a prescreened answer from the per-owner store with 0 provider calls**; another owner gets no reuse. Benign fixtures only; no image is sent anywhere.
+  - Existing worker proofs unchanged: `scan_parts_contract` 24/24, `scan_failed_contract` 8/8.
+  - `cs6Prescreen.test` **7/7**: the real `stageMessageAttachmentUpload` with in-memory storage and a fake L1 stage. The enqueue arguments equal the stored digest and expiry; a mocked L1 match queues nothing; a failing or missing queue never fails the upload; plus the enqueue units and the Hub wiring pin.
+- **Limits:**
+  - The worker Python proofs are not run by any CI workflow (as before); they are run here.
+  - **D-066 runtime read:** the pgproof proves the grant shape. The read through the backend's runtime identity is a grant step after migration 23 is applied (listed in the 2.2 proposal).
+  - **Deploy units:** 2.2 now includes the embed worker and migration 23.
+
 ## 5. Checks on this branch (so far)
 
 - whole backend vitest **3712/3712**, 258 files (3704 + the 8 new);
@@ -173,12 +212,13 @@
 - legal: `assertLegalArtifactIntegrity({verifySources: true})` `{"bound":349,"activationAllowed":false}`. One binding refreshed in chunk 2: `accountDeletion.js` (the manifest entries for migration 22).
 - chunk 2: whole vitest still **3712/3712**; `verseChatOperations` 23/23.
 - chunk 3: whole vitest **3721/3721**, 259 files (+9 room retry); `check:syntax` 0; 349/349 after the four binding refreshes.
+- chunk 5 (part B): whole vitest **3737/3737**, 261 files (+7 prescreen, +1 presend pin); `check:syntax` 0; `ciGate.test` 11/11; `stagedMediaUpload` 4/4 and `msgMediaSafetyUnits` 23/23 (node:test); 349/349 with `activationAllowed=false` after four refreshes (`accountDeletion.js` `6da56339` → `24f47473`, `stagedMediaUpload.js` `3b726800` → `43ab45a9`, `attachmentService.js` `578a78c4` → `27afdf0e`, `rora_embed_worker.py` `8fe285f5` → `b92851d8`); `checkLegalRelease` shows only the 4 inherited issues; secret scan passed.
 
 ## 6. Next on this branch (order)
 
 1. ~~**CS6-ROOM-RETRY, API chunk**~~ **done (§4.1).** Was: wire `Idempotency-Key` and `replacesMessageId` into `sendChatMessage` (replay, error mapping); add the status and cancel routes; map held-text durability (scope `route:verse_chat POST /chat/send` → `verse_chat_operation_receipts`); add the retention prune for both tables; generate the response examples (`.2`). Originally: a native-room idempotent replacement send with exact status and a canonical receipt, covering predefined (verseType/channelKey) and self-Verse (verseId/room/channel) routing. It keeps one durable replacement per failed original, with its text/reply/file identity re-checked, and the replacement receipt is durable before the original is deleted. It needs a durable operation record: reuse `client_operation_receipts` if it fits, otherwise a pre-approved migration with its proof.
-2. **CS6-PRESEND-1 part B (next):** the L2 prescreen lane: a queue (migration 23), the enqueue at the four stage-stored points, a worker lane that screens into `media_screening_results` only, and the proof that the subject's screening reuses it. Part A and the contract are done (§4.2). Originally: pre-content attachment start, status and disposal, and the commit reference on every listed surface. It reuses the existing stages (Main/native DM staging, Hub selection staging) where possible.
-3. **CS-6 item 5:** the rolling re-scan. It builds the re-check job (visible media first; deleted and held media excluded; low rate; re-check on view without delay; normal L1 handling; invisible to users) with the **first full pass OFF**.
+2. ~~**CS6-PRESEND-1 part B**~~ **done (§4.3).** Was: the L2 prescreen lane: a queue (migration 23), the enqueue at the four stage-stored points, a worker lane that screens into `media_screening_results` only, and the proof that the subject's screening reuses it. Part A and the contract are done (§4.2). Originally: pre-content attachment start, status and disposal, and the commit reference on every listed surface. It reuses the existing stages (Main/native DM staging, Hub selection staging) where possible.
+3. **CS-6 item 5 (next):** the rolling re-scan. It builds the re-check job (visible media first; deleted and held media excluded; low rate; re-check on view without delay; normal L1 handling; invisible to users) with the **first full pass OFF**.
    - **The coordinator's question "can one approval cover both?": yes.** The first full pass of the rolling re-check scans every stored image once, which is what PS-U.05's backfill would do. One grant line can approve "the first full pass of the rolling re-check (which also performs the PS-U.05 backfill)".
    - The owner's 30 Oct no-backfill decision then needs the owner's word to be lifted, in that grant.
 4. **036 and LEGAL-SLIP-1:** the off-site copy (data-host grant steps), the corrected current-policy paragraph (an interim notice), and the lightest correction of the upcoming v2 text. Anything that would move 2 December or need a user email is flagged for the owner, not done.

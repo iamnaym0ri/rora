@@ -140,6 +140,9 @@ export const DELETION_MANIFEST = Object.freeze([
   // receipts and cancelled-operation tombstones: retry bookkeeping, no content.
   { table: "verse_chat_operation_receipts", columns: ["user_id"], disposition: DISPOSITION.PURGE },
   { table: "verse_chat_operation_tombstones", columns: ["user_id"], disposition: DISPOSITION.PURGE },
+  // PLATFORM-SWEEP 23 (2026-11-01, CS6-PRESEND-1 part B): an L2 prescreen of the owner's stored stage
+  // (location and class only, no content): job bookkeeping, gone with the account.
+  { table: "media_prescreen_jobs", columns: ["owner_user_id"], disposition: DISPOSITION.PURGE },
   // Provider screening results cached per owner for reuse of identical bytes
   // (contract §3.8). Owner-scoped by design (part of the primary key, NOT
   // NULL), so it cannot be detached: the cache goes with the account, like

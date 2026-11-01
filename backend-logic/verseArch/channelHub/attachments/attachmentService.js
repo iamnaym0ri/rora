@@ -1,6 +1,7 @@
 import { RecipeCompatibilityError } from "../../shared/recipeCompatibilityGate.js";
 import {prepareMessageAttachmentBytes,inspectMessageAttachmentBytes} from '../../../shared/uploadBytes.js';
 import { admitKnownContent } from '../../../mediaArch/knownContent/admissionStage.js';
+import { enqueueMediaPrescreen } from '../../../mediaArch/prescreen/enqueuePrescreen.js';
 import { SCAN_PART_CLASSES } from '../../../mediaArch/knownContent/parts/scanPartStore.js';
 import { admissionClassFor } from '../../../shared/mediaClasses.js';
 import crypto from "node:crypto";
@@ -92,6 +93,8 @@ export function createChannelHubAttachmentService({
   storage,
   moderationFilter = filterVerseChatMessages,
   scanParts = storeChannelHubScanParts,
+  // CS6-PRESEND-1 part B: the L2 prescreen queue (never throws).
+  enqueuePrescreen = enqueueMediaPrescreen,
 } = {}) {
   if (typeof resolveAuthority !== "function") throw new TypeError("Attachment staging requires chat authority");
   if (typeof getActiveRecipeInstance !== "function") throw new TypeError("Attachment staging requires recipe identity");
@@ -263,6 +266,10 @@ export function createChannelHubAttachmentService({
             parentSha256: storedInspection.sha256, parentClass: partClass, parts: known.scanParts });
         } catch { /* never fails the attachment (the default store never throws) */ }
       }
+      // CS6-PRESEND-1 part B (cs6-presend; migration 23): this stage is stored, verified and L1-cleared before Send:
+      // queue the L2 prescreen of the stored bytes for their owner. Never fails the attachment.
+      await enqueuePrescreen({ ownerId: Number(actorId), sha256: storedInspection.sha256, bucket: stage.bucket, objectKey: stage.objectKey,
+        mime: storedInspection.mimeType, mediaClass: partClass, surface: "channel_hub", stageExpiresAt: stage.expiresAt });
       try {
         return receipt(stage);
       } catch (error) {

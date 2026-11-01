@@ -10,7 +10,7 @@ const main = read("roraArch/mainController.js");
 
 describe("cs6-presend contract pins", () => {
   test("version, and the surfaces the contract calls existing vs not pre-staged", () => {
-    expect(contract.version).toBe("cs6-presend-2026-11-01.1");
+    expect(contract.version).toBe("cs6-presend-2026-11-01.2");
     expect(Object.entries(contract.surfaces).filter(([, s]) => s.existing).map(([k]) => k)).toEqual(["main_dm", "look_into", "channel_hub", "showcase_work"]);
     expect(Object.entries(contract.surfaces).filter(([, s]) => !s.existing).map(([k]) => k)).toEqual(["native_verse_room", "posts"]);
   });
@@ -59,6 +59,20 @@ describe("cs6-presend contract pins", () => {
     const cache = read("scripts/sql/MEDIA_SAFETY_2026-10-06_11_screening_results.sql");
     expect(cache).toMatch(/PRIMARY KEY \(sha256, capability, provider, model, rendition_version, owner_user_id\)/);
     expect(cache).toMatch(/limits\s*\n?--\s*reuse to 30 days|reuse to 30 days/);
+  });
+
+  test("part B (.2): the prescreen is queued from both stage writers, on the two surfaces migration 23 accepts; Showcase starts its own L2 at selection", () => {
+    expect(contract.partB_prescreen.state).toMatch(/^BUILT /);
+    expect(read("shared/stagedMediaUpload.js")).toMatch(/await enqueueMediaPrescreen\(\{[^}]*surface: 'message_stage', stageExpiresAt: staged\.expiresAt \}, \{ db: client \}\)/);
+    expect(read("verseArch/channelHub/attachments/attachmentService.js")).toMatch(/surface: "channel_hub", stageExpiresAt: stage\.expiresAt/);
+    const migration = read("scripts/sql/PLATFORM_SWEEP_2026-11-01_23_media_prescreen.sql");
+    expect(migration).toMatch(/CHECK \(surface IN \('message_stage', 'channel_hub'\)\)/);
+    expect(migration).toMatch(/CONSTRAINT media_prescreen_jobs_owner_sha_key UNIQUE \(owner_user_id, sha256\)/);
+    expect(read("mediaArch/prescreen/enqueuePrescreen.js")).toMatch(/PRESCREEN_SURFACES = Object\.freeze\(new Set\(\["message_stage", "channel_hub"\]\)\)/);
+    const resources = read("verseArch/resources/verseResourceService.js");
+    expect(read("verseArch/recipes/showcaseRuntimeService.js")).toMatch(/const result = await createProfileImageResource\(/);
+    expect(resources).toMatch(/const admission = await admitCreatedResource\(\{ resource: inserted\.resource, loaded, file, storage, db \}\);/);
+    expect(resources).toMatch(/moderation_status: storage\?\.storage_object_key && !trustedRepoAsset \? RESOURCE_HELD_STATUS : "clean",/);
   });
 
   test("rooms and posts are not pre-staged in 2.2: they upload at Send (multipart)", () => {
