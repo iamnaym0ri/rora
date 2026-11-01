@@ -1,4 +1,4 @@
-# Release 2.2 server source (in progress): the final readiness round
+# Release 2.2 server source: the final readiness round (server-source, §7)
 
 - **Task chain:** `server-contract-request` (exec `server-mvx10ydv-jnymf`, input android #1603 `release22-contract-request.json` @ `391f0d4f`, sha256 `52154676…`), then `server-fix-continue` turns. PLATFORM-SWEEP r3, 31 Oct–1 Nov 2026.
 - **Branch and base:** `server/platform-sweep-22`, from the 2.1 release-source **R2.1 `78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd`** (#1608), never earlier.
@@ -257,11 +257,12 @@
 
 The code is on source since round 2 (round2 §41.3; `infra/vps/recovery-backup.py` `offhost`, the runbook, `test_recovery_retention.py` 17/17); nothing in it changes here. Release 2.2 runs it. These steps go into the 2.2 proposal **in this order**; secret values are never typed on a command line, printed or written to a receipt (by name only: `ACCESS_KEY_ID`, `SECRET_ACCESS_KEY`).
 
-1. **Cloudflare (owner):**
+1. **Cloudflare (owner)** (coordinator 2.2 backups decision; the owner confirms at the grant):
    - The bucket `offsite-backups` exists.
-   - **Lifecycle rule: delete objects 30 days after upload.** This must be exactly what the notice says (§4.7).
-   - If the account offers R2 bucket locks, add a lock rule retaining objects for 30 days, so the data host's credential cannot delete or overwrite a copy. Availability is **UNKNOWN (owner supplies)**. Without a lock, an R2 read-and-write token can delete, so a compromised data host could erase the off-site history; the runbook's no-delete credential requirement is then unmet. Record it as an owner decision.
-2. **Web first:** deploy the web build of R2.2, which carries the `backups-interim` notice, **before the first off-site copy**. Passive check: `/privacy` on rorasocial.com shows the section `backups-interim`, whose text hashes to `9328cc8a3f19a304158ab20aafe5b8aa93281bd8f726f60b89aaeb84cd75d1bb` (the check used for `254dba5b`). The web rollback target is the production deployment active at P0.
+   - **Lifecycle rule: delete objects 7 days after upload.** This matches v2's "about seven days" and the notice (§4.7), so the only new fact is where an encrypted copy is kept.
+   - **An R2 API token scoped to that one bucket only** (these are the grant inputs `ACCESS_KEY_ID` / `SECRET_ACCESS_KEY`; the owner confirms the scope).
+   - **A bucket lock rule (R2 bucket settings) retaining objects for 7 days, if the account offers it**, so the data host's credential cannot delete or overwrite a copy first. Availability is **UNKNOWN (owner supplies)**. Without it, a compromised data host could delete the off-site copies; record that as the owner's decision.
+2. **Web first:** deploy the web build of R2.2, which carries the `backups-interim` notice, **before the first off-site copy**. Passive check: `/privacy` on rorasocial.com shows the section `backups-interim`, whose text hashes to `4d97ea259db0726831fdd96ddece48db0707c50a2e4d60a6996dd02d4d4d80f7` (the check used for `254dba5b`). The web rollback target is the production deployment active at P0.
 3. **The data host (the OVH VPS), as root:**
    1. Install rclone from the distribution and record `rclone version` in the receipt.
    2. Create `/etc/rora-recovery/rclone.conf` with mode 600, owned by root, and fill it from the owner's secure input (never echoed):
@@ -293,11 +294,12 @@ The code is on source since round 2 (round2 §41.3; `infra/vps/recovery-backup.p
 - **The slip:**
   - The v2 Privacy Policy (noticed, effective 2 Dec) p10 says the recovery copies are kept for about seven days, on the same server as the database, and "would not survive the loss of that server". Its p8 says OVH holds them. The off-site copy (§4.6) makes those sentences untrue from the day it runs.
   - The served `2026-09-05` policy says nothing about backups.
-- **The wording: one interim notice, `backups-interim`** (`shared/legal/catalog.json`, "Recovery copies kept away from our database server", sha256 `9328cc8a3f19a304158ab20aafe5b8aa93281bd8f726f60b89aaeb84cd75d1bb`). In three paragraphs it says:
-  - the daily encrypted copies of the database, stored files and service configuration are also kept in Cloudflare R2, away from the database server, so the service survives losing that server;
+- **The wording: one interim notice, `backups-interim`** (`shared/legal/catalog.json`, "Recovery copies kept away from our database server", sha256 `4d97ea259db0726831fdd96ddece48db0707c50a2e4d60a6996dd02d4d4d80f7`; chunk 9, after the coordinator's 7-day decision; chunk 7 had 30 days, `9328cc8a…`). It says:
+  - the daily encrypted copies of the database, stored files and service configuration are also kept in Cloudflare R2, away from the database server;
   - Cloudflare cannot read them: each copy is encrypted before it leaves the server, to a key neither that server nor Cloudflare holds;
-  - they are deleted about 30 days after they are made, so removed information can remain in an encrypted copy for up to about 30 days; the copies on the server are still kept about seven days, and a restored copy is checked against deletion and restriction records;
-  - **it corrects the 2 December policy's backup sentences, and a later version of the policy will include it.**
+  - **the copies at Cloudflare are deleted about seven days after they are made, like the copies on the server**, so removed information can remain in an encrypted copy for up to about seven days;
+  - a restored copy is checked against deletion and restriction records;
+  - **it corrects the 2 December policy only where it says the copies are stored only on the database server and that OVH holds them: an encrypted copy is also kept at Cloudflare for about seven days.** A later version of the policy will include it.
 - **The current-policy interim paragraph and the v2 correction path are the same notice.** Its `appliesTo` lists the current policy AND the 2 December policy, so `CurrentPolicy.jsx` shows it now and keeps showing it after 2 December. The two earlier notices list only the current policy and retire then.
   - The v2 text, its id and hash, the owner's review (`reviewedFinalDocuments`) and the 2 December date are untouched.
   - No acceptance and no email. `catalog.json` is not a bound file: 349/349 unchanged.
@@ -308,9 +310,9 @@ The code is on source since round 2 (round2 §41.3; `infra/vps/recovery-backup.p
   - each fact against `recovery-backup.py`, its example config (`keepDaily` 7) and the runbook (public certificate only; the VPS never deletes off-host objects).
   - The client test `CurrentPolicy.test.mjs` uses its own fixture notices and is unaffected.
 - **Owner or coordinator decisions (UNRESOLVED, not blocking):**
-  1. **Is a website notice enough?** The served policy promises in-app notice of a material change. Adding Cloudflare as backup storage, with about 30 days off-site, may count as one. The precedent: the owner made the 31 Oct interim notices website-only. An in-app notice is android's mechanism; any email needs the owner's approval of that specific email.
+  1. **Is a website notice enough?** With 7 days, the retention promise is unchanged and only the place changes, which is the coordinator's reason for a website-only notice. The owner confirms at the grant. The precedent: the owner made the 31 Oct interim notices website-only. An in-app notice is android's mechanism; any email needs the owner's approval of that specific email.
   2. **`/legal/upcoming` shows v2 without the notice until 2 December** (the upcoming reader does not render interim notices). Optional finding for android: render the notices listed for the upcoming document there too.
-  3. **The R2 lifecycle must be 30 days,** to match the text (§4.6 step 1).
+  3. **The R2 lifecycle is 7 days** (coordinator decision), matching v2 and the notice (§4.6 step 1); the runbook says the same.
 
 ### 4.8 PS-FUNC-IOS-722 (priority, read-only)
 
@@ -376,5 +378,59 @@ The code is on source since round 2 (round2 §41.3; `infra/vps/recovery-backup.p
    - The owner's 30 Oct no-backfill decision then needs the owner's word to be lifted, in that grant.
 4. ~~**036 and LEGAL-SLIP-1**~~ **done on source (§4.6, §4.7).** Was: the off-site copy (data-host grant steps), the corrected current-policy paragraph (an interim notice), and the lightest correction of the upcoming v2 text. Anything that would move 2 December or need a user email is flagged for the owner, not done.
 5. **One server-source (next):** the whole delta on `server/platform-sweep-22-r` with full CI, the cumulative android binding request folded, and the iMac's delta review from R2.1.
+
+## 7. The release 2.2 server-source (chunk 9)
+
+**Source:** the head of `server/platform-sweep-22`, pushed identically as **`server/platform-sweep-22-r`** for the full CI run. **Base:** R2.1 `78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd`. `server/platform-sweep-r` is untouched (the owner's 2.1 grant uses it).
+
+### 7.1 What the delta holds (review it as one delta from R2.1)
+
+| Chunk | Commit | Register | Section |
+|---|---|---|---|
+| 1 | `77b472ea` | FAST-REFRESH-PHASE6-PATH, CS6-HUB-RELEASE-RECEIPT (`cs6-hub-receipt-2026-11-01.1`), PS-SEC-DB-063 (lock-first rollbacks 01/04/06/11/12/13) | §1–§3 |
+| 2–3 | `d19bd0b3`, `53bc0027` | CS6-ROOM-RETRY (`cs6-room-retry-2026-11-01.2`), **migration 22** | §4, §4.1 |
+| 4–5 | `24343e5e`, `4febca0c` | CS6-PRESEND-1 (`cs6-presend-2026-11-01.2`), **migration 23** | §4.2, §4.3 |
+| 6, 8 | `40ecb71b`, `833e000a` | CS-6 item 5, the rolling re-check, shipped OFF (`cs6-recheck-2026-11-01.2`) and **THE L1 OBJECT FENCE** (a sensitive byte-authority change), **migration 24**; the Embed Worker Proofs CI job | §4.4, §4.5, §4.9 |
+| 7, 9 | `2cac9960`, this head | PS-OPS-INFRA-036 grant steps; LEGAL-SLIP-1 notice `backups-interim` (7 days, chunk 9) | §4.6, §4.7 |
+| — | `1a7ff143` | PS-FUNC-IOS-722 read-only outcome (no server cause) | §4.8 |
+
+**Migrations** (all pre-approved, additive, not applied; each with a lock-first data-preserving rollback and a CI pgproof; each needs the D-066 runtime read after apply):
+
+| # | File | sha256 | Rollback sha256 | Sensitivity | Proof |
+|---|---|---|---|---|---|
+| 22 | `PLATFORM_SWEEP_2026-11-01_22_verse_chat_operations.sql` | `1cba01a15eb4b445d712d28e8724b85c8cc9a952053151f37779e76fd0be6aaf` | `82564c2291612bb78691add762c3c78d121dd7e7f3966037abc1e13bc5efe286` | SENSITIVE (triggers on `verse_chat_messages`, three nullable columns) | `verseChatOperations` 23/23 |
+| 23 | `PLATFORM_SWEEP_2026-11-01_23_media_prescreen.sql` | `50ac3c4291e5307df8073a35b72a17dcaca1d04b36d58edbd6145e1d1a03ec34` | `5237e52df4cea25f5b1cac4f9ebb6b34c0202b64cfacfd881f54a6a297a6a206` | additive (new table and functions) | `mediaPrescreen` 10/10 |
+| 24 | `PLATFORM_SWEEP_2026-11-01_24_media_recheck.sql` | `4be16a75ef41361322eb9bee104781be945c516e74e625dd8128f22ac98b3e85` | `7593a78de242e28fc3191b9cc132cc81d8fb7156d5c64c71f8dda87b97e1c144` | additive in shape; SENSITIVE in effect once switched on (can suspend accounts; the object fence withholds bytes) | `mediaRecheck` 14/14 |
+
+**Deploy units the delta needs:**
+- the API;
+- the embed worker (the prescreen lane);
+- migrations 22, 23 and 24;
+- the web, for the `backups-interim` notice (`shared/legal/catalog.json`), deployed before the first off-site copy;
+- the data-host steps for 036 (§4.6).
+
+There is no client code change (`rora-frontend`, `ios` and `android` are byte-identical to R2.1), no dependency change and no portal change. The phones pick the notice up with their next build.
+
+**Owner decisions at the 2.2 grant:**
+- the re-check switch line (§4.4), and when to flip it (after 2 December, or on the interim notice);
+- the R2 lifecycle (7 days), a bucket-scoped token and a 7-day bucket lock if offered (§4.6);
+- website-only adequacy of `backups-interim` (§4.7; coordinator: proportionate at 7 days).
+
+### 7.2 Legal bindings and android's request
+
+- **Folded:** android's cumulative `legal-binding-request.json` (`origin/android/platform-sweep`, last changed at `cfb9e32d`, unchanged at the head `36549a7a`). **15/15 entries are already current** in this tree (required = bound = on disk), so no entry changes. Its own instruction says "No further binding refresh requested".
+- **For android:** its branch still carries the pre-v2 `rora-frontend/src/pages/legal/UpcomingPolicy.jsx` (`b051abe1`). R2.1 and this source carry the owner-granted v2 notice version (`711c38a0`, from the 31 Oct legal web release `6ecdd5d0`). Android's next sync should take R2.1's file. No request is needed: the binding already matches it.
+- **Server refreshes in 2.2** (all verified): `verseService`, `verseModel`, `verseController`, `mobileRetentionService`, `accountDeletion`, `stagedMediaUpload`, `attachmentService`, `rora_embed_worker.py`, `storageObjectStream`, `accountLifecycleScheduler`, `resourceStorage`, `verseResourceService`. **349/349, `activationAllowed=false`**; `checkLegalRelease` shows only the 4 inherited issues. `catalog.json` is not bound.
+
+### 7.3 Checks on this exact tree
+
+- whole backend vitest **3768/3768**, 264 files; `check:syntax` 0; `ciGate.test` 11/11;
+- **all 14 CI pgproofs** (the Security Node Suites list): childSafetyL1Evidence 28, heldTexts 20, accountDeletionReview 11, takedownRequests 16, leastPrivilegeGrants 10, auditReaderRole 19, parentLinks 19, parentControls 30, ageSignalSequences 11, migration21OauthIdentities 16, rollbackLockFirst 33, verseChatOperations 23, mediaPrescreen 10, mediaRecheck 14, every one passing;
+- the Embed Worker Proofs job's list: `run_worker_proofs.py --ci` **6/6**;
+- `infra/vps/test_recovery_retention.py` 17/17; `legalInterimNotices` 5/5;
+- the secret scan and its self-test pass.
+- **Not run here:**
+  - the frontend lint and build: `check_go` allows only `admin-portal-build` and `backend-dependency-update` in this task. The client tree is unchanged from R2.1 apart from the valid JSON data in `catalog.json`.
+  - **GitHub CI results:** no token in relay turns. The push of `server/platform-sweep-22-r` starts the full run on the exact head, and `rel.mjs ci` gates on it at P0. If the coordinator can read the run, it confirms every job green before the grant.
 
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-source.md

@@ -34,7 +34,8 @@ A point that lives only on the VPS does not survive the loss of the VPS. The job
 
 - **Destination (owner, O-4):** any key-based rclone remote (S3-compatible object storage, Backblaze B2, Cloudflare R2, SFTP to another machine). OAuth remotes (Google Drive and similar) are not suitable: the unit's `ProtectSystem=strict` stops rclone from refreshing a token in `/etc`.
 - **Credential for the VPS:** it can write new objects and, for `verify: "download"`, read them. It cannot delete or overwrite. With a list-only credential, use `verify: "list"`, which compares sizes. A compromised VPS then cannot erase the off-host history.
-- **Retention there:** the provider's lifecycle rule, at least 30 days. The VPS never deletes off-host objects.
+- **Retention there:** the provider's lifecycle rule: delete objects 7 days after upload, matching the about seven days the privacy notice (`backups-interim`) and the local `keepDaily` give. The VPS never deletes off-host objects. Where the provider offers it, a bucket lock rule for the same 7 days stops a compromised VPS credential from deleting or overwriting a copy first.
+- **Credential scope:** an API token scoped to that one bucket only.
 - **What the job does:**
   - After every successful point, it runs `rclone copyto --immutable` and verifies the copy.
   - The result goes to the status file as `offhost`: `state`, `point`, `copiedAt`, `bytes`, `verified`, `lastCopiedAt` and `lastCopiedPoint`.

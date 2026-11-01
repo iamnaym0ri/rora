@@ -54,12 +54,15 @@ describe("legal interim notices", () => {
     const example = JSON.parse(read("infra/vps/recovery-backup.config.example.json"));
     const runbook = read("infra/vps/recovery-runbook.md");
     expect(example.keepDaily).toBe(7);
-    expect(text).toMatch(/kept for about seven days/);
+    expect(text).toMatch(/kept at Cloudflare for about seven days/);
     expect(runbook).toMatch(/The VPS holds only that public certificate\. It cannot decrypt its own points\./);
     expect(text).toMatch(/encrypted before it leaves our server, to a recovery key that neither that server nor Cloudflare holds/);
     expect(job).toMatch(/'rclone', '--config'/);
     expect(runbook).toMatch(/Cloudflare R2/);
     expect(runbook).toMatch(/The VPS never deletes off-host objects\./);
-    expect(text).toMatch(/deleted automatically about 30 days after they are made/);
+    expect(text).toMatch(/deleted automatically about seven days after they are made, like the copies on the database server/);
+    expect(text).not.toMatch(/30 days/);
+    // The off-site retention the grant sets (lifecycle) is the one the runbook states.
+    expect(runbook).toMatch(/lifecycle rule: delete objects 7 days after upload/);
   });
 });
