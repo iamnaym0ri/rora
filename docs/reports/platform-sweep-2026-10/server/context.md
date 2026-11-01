@@ -5,33 +5,32 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task (this handoff):** `server-fix-continue` (exec `server-mvx837ps-sx97e`): **release 2.2 chunk 8** = server-work **`833e000ad8c09f07f76b19743184f67537797710`** on `server/platform-sweep-22` (on chunk 7 `2cac9960`). The 722 correlation was already done last turn (#1632) and was not redone.
-  - **THE L1 OBJECT FENCE** (coordinator decision on #1630; a sensitive byte-authority change, named for the iMac). Contract **`cs6-recheck-2026-11-01.2`** (`objectFence`). Every re-check match withholds the object at once on every byte path, whoever owns it, fail-closed, reversible only by the operator.
-    - **Migration 24 extended** (`4be16a75…`, rollback `7593a78d…`):
-      - `media_object_withholds`;
-      - `finish_media_recheck_v1(..., 'match', sha256)` writes the withhold in the same transaction and calls `enqueue_media_invalidation_v1()`;
-      - `media_object_withholds_v1` (service_role);
-      - `release_media_withhold_v1(bucket, key, note)`, database owner only.
-      - pgproof 14/14.
-    - **API:** `mediaArch/withheldObjects.js` (15 s refresh, 60 s stale limit then fail closed). Enforced in:
-      - `storageObjectStream.js` (`NOT_FOUND`, or `UPSTREAM_UNAVAILABLE` when unknown);
-      - `shared/resourceStorage.js` `createResourceSignedUrl` (`MEDIA_WITHHELD`, mapped to 404 in `verseResourceService.js`);
-      - Hub `attachmentService.access()` (404, or 503 when unknown);
-      - the CDN purge, dispatched by the runner.
-    - **Test seam:** `vitest.config.mjs` `setupFiles` → `tests/helpers/vitestSetup.mjs` pins an empty set (refuses in production).
-    - **Tests:** `cs6ObjectFence.test` 12/12, both ways with negative controls.
-  - **Bindings refreshed:** `storageObjectStream.js` `f9cb1da8`, `resourceStorage.js` `66687a99`, `attachmentService.js` `c15f75e7`, `verseResourceService.js` `e6d5d70b`. 349/349.
-  - **Checks:** vitest 3768/3768 (264 files); `check:syntax` 0; ciGate 11/11; secret scan passed.
-  - **Still UNRESOLVED (owner/coordinator):**
-    - website-only notice adequacy;
-    - R2 bucket lock UNKNOWN;
-    - the R2 lifecycle must be 30 days.
-  - **NEXT = the ONE 2.2 server-source:**
-    1. Fetch `origin/android/platform-sweep` and read `legal-binding-request.json` at android's latest client-work or client-source; verify every hash against that commit, fold the whole request, and name the commit.
-    2. Run the whole vitest, ciGate, the CI pgproofs (incl. 22, 23, 24), the worker `--ci`, 349/349 and lint.
-    3. Push `server/platform-sweep-22-r` (same head) for full CI. GitHub CI cannot be read here: say so; `rel.mjs ci` gates at P0.
-    4. Publish server-work, then server-source as the final step.
-    5. Leave `server/platform-sweep-r` alone.
+- **Current task (this handoff):** `server-fix-continue` (exec `server-mvx8iw5u-annzq`): **THE RELEASE 2.2 SERVER-SOURCE** = **`3bcc2c8017e6338ce4e90bdb91bbbb353e511a06`** on `server/platform-sweep-22` AND `server/platform-sweep-22-r` (same head; the -r push starts full CI). Base R2.1 `78a8a608`. Published as server-work, then server-source (the final step).
+  - **Chunk 9 (this turn):** `backups-interim` at **7 days** (coordinator 2.2 backups decision; sha256 `4d97ea25…`).
+    - The correction of v2 is now only WHERE an encrypted copy is kept.
+    - Runbook: lifecycle delete after 7 days, a bucket-scoped token, a 7-day bucket lock where offered.
+    - 036 grant steps updated in report §4.6.
+  - **Android binding fold:** cumulative request (last changed at `cfb9e32d`, unchanged at `36549a7a`): **15/15 already current**, nothing changes.
+    - Android's branch still has the pre-v2 `UpcomingPolicy.jsx` (`b051abe1`); R2.1 and 2.2 have the owner-granted one (`711c38a0`). Told android to sync.
+  - **The delta (report §7):**
+    - chunks 1–9;
+    - migrations 22 (`1cba01a1`/`82564c22`), 23 (`50ac3c42`/`5237e52d`), 24 (`4be16a75`/`7593a78d`);
+    - deploy units: API, embed worker, migrations 22–24, web (the notice) and the data-host 036 steps;
+    - no client, dependency or portal change.
+  - **Checks:**
+    - vitest 3768/3768; the 14 CI pgproofs all pass; worker `--ci` 6/6; `test_recovery_retention` 17/17;
+    - syntax 0; ciGate 11/11; 349/349, `activationAllowed=false`; secret scan and its self-test pass.
+    - The frontend build is NOT run here (`check_go`). GitHub CI is NOT readable here: `rel.mjs ci` gates at P0.
+  - **Owner decisions at the 2.2 grant:**
+    - the re-check switch line and its timing;
+    - R2 lifecycle 7 days, bucket-scoped token, bucket lock if offered (UNKNOWN);
+    - website-only notice (coordinator: proportionate at 7 days).
+  - **NEXT:**
+    - the iMac reviews the 2.2 server-source (the object fence §4.9 is the sensitive part);
+    - then `server-continue-after-source`, or address-review;
+    - then the 2.2 assembly with android's 2.2 client-source (android's 391f0d4f client checkpoint).
+    - Do NOT move `server/platform-sweep-r`.
+- **Previous:** `server-fix-continue` (exec `server-mvx837ps-sx97e`): release 2.2 chunk 8 = `833e000a` (THE L1 OBJECT FENCE; contract `cs6-recheck-2026-11-01.2`).
 - **Previous:** `server-fix-continue` (exec `server-mvx7p8sc-d5rov`): release 2.2 chunk 7 = `2cac9960` (722: not received, no write, #1632; 036 grant steps; LEGAL-SLIP-1 notice `backups-interim`).
 - **Previous:** `server-fix-continue` (exec `server-mvx545l1-wilzt`): release 2.2 chunk 6 = `40ecb71b` (CS-6 item 5 rolling re-check built OFF, migration 24; grant switch `set_media_recheck_mode_v1('on', note)`; Embed Worker Proofs CI job).
 - **Previous:** `server-fix-continue` (exec `server-mvx4dlz2-0wnxa`): release 2.2 chunk 5 = `4febca0c` (CS6-PRESEND-1 part B: migration 23 prescreen queue, API enqueue, worker lane; contract `cs6-presend-2026-11-01.2`; vitest 3737/3737).
