@@ -83,7 +83,7 @@ for (const marker of [
 }
 
 // 6 — legacy sender remains reachable and unchanged in shape
-check(legacyChat.includes('axios.post("/verses/chat/send"'), "legacy Channel Hub sender remains reachable");
+check(legacyChat.includes('roomFailure.send(') && read("src/platform/roomOperations.js").includes("http.post('/verses/chat/send'"), "legacy Channel Hub sender remains reachable");
 
 // 7 — R5B mounts exactly ONE context controller at the sanctioned owner; the
 // R5/R7 dormancy for the dock stays truthful. (The R3B `people={null}` dormancy

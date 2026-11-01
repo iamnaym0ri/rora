@@ -1,0 +1,15 @@
+(node:81638) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+postgres (PostgreSQL) 18.4
+PASS defect: without 05 the API role cannot open a privacy_request task
+PASS open: refused for admin, suspended root, missing, cancelled and subjectless requests
+PASS open: root opens a 72h privacy_request task bound to the request's own subject; reused on repeat
+PASS status: refused for another actor, another request's subject and an expired task
+PASS status: before any review, 4 candidates pending, no copy review, not ready; legacy media counted
+PASS agreement: gate and status agree on review_required, cleared, stale hash, lapsed review and erasure_or_hold_required
+PASS agreement: an audience day held as an exception passes only when the copy review lists it
+PASS apply: batch bounds, unsupported actions and a record outside the request are refused
+PASS chain: remove the note, clear the audit row and aggregates, record the copy review → the purge gate passes
+PASS grants: anon and authenticated cannot execute the three functions; service_role can
+PASS rollback: drops exactly the three functions
+11 passed, 0 failed

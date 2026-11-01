@@ -1,0 +1,23 @@
+diff --git a/rora-frontend/ios/App/CapApp-SPM/Package.swift b/rora-frontend/ios/App/CapApp-SPM/Package.swift
+index 149fb2fb3..224c38339 100644
+--- a/rora-frontend/ios/App/CapApp-SPM/Package.swift
++++ b/rora-frontend/ios/App/CapApp-SPM/Package.swift
+@@ -12,12 +12,12 @@ let package = Package(
+     ],
+     dependencies: [
+         .package(url: "https://github.com/ionic-team/capacitor-swift-pm.git", exact: "8.5.2"),
+-        .package(name: "CapacitorApp", path: "../../../node_modules/@capacitor/app"),
+-        .package(name: "CapacitorBrowser", path: "../../../node_modules/@capacitor/browser"),
+-        .package(name: "CapacitorCamera", path: "../../../node_modules/@capacitor/camera"),
+-        .package(name: "CapacitorFilesystem", path: "../../../node_modules/@capacitor/filesystem"),
+-        .package(name: "CapacitorPushNotifications", path: "../../../node_modules/@capacitor/push-notifications"),
+-        .package(name: "CapacitorShare", path: "../../../node_modules/@capacitor/share")
++        .package(name: "CapacitorApp", path: "../../../../../release-9a2ca7cc/rora-frontend/node_modules/@capacitor/app"),
++        .package(name: "CapacitorBrowser", path: "../../../../../release-9a2ca7cc/rora-frontend/node_modules/@capacitor/browser"),
++        .package(name: "CapacitorCamera", path: "../../../../../release-9a2ca7cc/rora-frontend/node_modules/@capacitor/camera"),
++        .package(name: "CapacitorFilesystem", path: "../../../../../release-9a2ca7cc/rora-frontend/node_modules/@capacitor/filesystem"),
++        .package(name: "CapacitorPushNotifications", path: "../../../../../release-9a2ca7cc/rora-frontend/node_modules/@capacitor/push-notifications"),
++        .package(name: "CapacitorShare", path: "../../../../../release-9a2ca7cc/rora-frontend/node_modules/@capacitor/share")
+     ],
+     targets: [
+         .target(

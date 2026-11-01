@@ -911,6 +911,8 @@ export async function resolveDelegatedImageAccess(
   const signed = await __deps.createResourceSignedUrl({
     bucket, objectKey, expiresInSeconds: RESOURCE_SIGNED_URL_TTL_SECONDS,
   });
+  // The L1 object fence: a withheld object answers like a missing one (never a retryable failure).
+  if (signed.code === "MEDIA_WITHHELD") return fail("FILE_UNAVAILABLE", "this file has no stored object", 404);
   if (!signed.ok || !signed.url) {
     return fail("SIGNED_URL_FAILED", "could not create a signed access link for this file", 502);
   }

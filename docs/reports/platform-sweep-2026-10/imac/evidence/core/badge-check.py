@@ -1,0 +1,3 @@
+from phone import *
+v=read("const r=await fetch('https://api.rorasocial.com/rora/main/messages/threads',{credentials:'include',cache:'no-store'});const d=await r.json();const t=(d.threads||[]).find(x=>String(x.id)==='2');return {at:new Date().toISOString(),status:r.status,path:location.pathname,thread2:t?{id:t.id,counterpartId:t.counterpart?.id,unreadCount:t.unreadCount,lastMessageId:t.lastMessage?.id,lastMessageSenderId:t.lastMessage?.senderId}:null,messageNav:[...document.querySelectorAll('button')].map(e=>e.getAttribute('aria-label')).filter(x=>x&&/^Messages/.test(x))};")
+(E/'badge-delayed.json').write_text(json.dumps(v,indent=2)+'\n');print(json.dumps(v))

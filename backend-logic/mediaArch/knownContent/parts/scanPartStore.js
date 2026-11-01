@@ -12,8 +12,11 @@
 //
 // It never fails the upload. Any storage or registry failure leaves the parent without a registered set,
 // which the builder treats exactly as before chunk 2: a PDF waits for a person. Retries are idempotent:
-// the request key is derived from the parent and the part's own digest, and registering again replaces
-// the set.
+// the request key AND the object key are derived from the parent upload (owner, bucket, its object key and
+// bytes) and the part's own digest, and registering again replaces the set. Release 2.1 F2: the object key
+// once omitted the parent upload, so uploading the same bytes again within the stage lifetime asked for a
+// second stage at the first upload's object key and the reservation failed (UNIQUE(bucket, object_key)).
+// Each parent upload now has its own parts; nothing is shared between uploads, and never between owners.
 import crypto from "node:crypto";
 import { logger } from "../../../shared/logger.js";
 
@@ -33,9 +36,14 @@ export function scanPartRequestKey({ ownerId, bucket, parentKey, parentSha256, i
   return sha256(`scan-part:v1:${Number(ownerId)}:${bucket}:${parentKey}:${parentSha256}:${Number(index)}:${digest}`);
 }
 
-/** The object key of one part (private bucket, under the owner, never shown to anyone). */
-export function scanPartObjectKey({ ownerId, parentSha256, index, digest }) {
-  return `scan-parts/${Number(ownerId)}/${parentSha256.slice(0, 16)}/${Number(index)}-${digest.slice(0, 16)}.jpg`;
+/** The parent upload's tag in a part's object key: the owner, bucket and the parent's own object key. */
+export function scanPartParentTag({ ownerId, bucket, parentKey }) {
+  return sha256(`scan-part-parent:v1:${Number(ownerId)}:${bucket}:${parentKey}`).slice(0, 16);
+}
+
+/** The object key of one part (private bucket, under the owner, never shown to anyone), unique per parent upload. */
+export function scanPartObjectKey({ ownerId, bucket, parentKey, parentSha256, index, digest }) {
+  return `scan-parts/${Number(ownerId)}/${parentSha256.slice(0, 16)}/${scanPartParentTag({ ownerId, bucket, parentKey })}/${Number(index)}-${digest.slice(0, 16)}.jpg`;
 }
 
 async function storeOne(client, { ownerId, bucket, parentKey, parentSha256 }, part, position) {
@@ -44,7 +52,7 @@ async function storeOne(client, { ownerId, bucket, parentKey, parentSha256 }, pa
   const digest = sha256(bytes);
   const { data, error } = await settle(client.rpc("reserve_media_upload_v1", {
     p_request_key: scanPartRequestKey({ ownerId, bucket, parentKey, parentSha256, index: position, digest }),
-    p_owner: Number(ownerId), p_bucket: bucket, p_key: scanPartObjectKey({ ownerId, parentSha256, index: position, digest }),
+    p_owner: Number(ownerId), p_bucket: bucket, p_key: scanPartObjectKey({ ownerId, bucket, parentKey, parentSha256, index: position, digest }),
     p_authority: "owned", p_audience: "owner", p_sha256: digest, p_size: bytes.length, p_mime: "image/jpeg",
     p_intent: `scan_part:${parentSha256}`,
   }));

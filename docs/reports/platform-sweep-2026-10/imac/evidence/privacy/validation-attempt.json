@@ -1,0 +1,38 @@
+{
+  "started": "2026-10-29T01:19:50.034885+00:00",
+  "finished": "2026-10-29T01:19:51.662730+00:00",
+  "command": [
+    "xcodebuild",
+    "-exportArchive",
+    "-archivePath",
+    "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-audit/Rora-audit-ccee4b3f.xcarchive",
+    "-exportPath",
+    "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-privacy/validation-export",
+    "-exportOptionsPlist",
+    "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-privacy/ValidationOptions.plist",
+    "-allowProvisioningUpdates"
+  ],
+  "exitCode": 70,
+  "privateRawLog": ".b6-builds/platform-sweep-privacy/private/validation.raw.log",
+  "purpose": "Xcode validation method, destination export; no application upload or symbols upload requested",
+  "checkGo": "ios-build allowed for imac-mvsurvhg-pmoo3",
+  "options": {
+    "destination": "export",
+    "manageAppVersionAndBuildNumber": false,
+    "method": "validation",
+    "signingStyle": "automatic",
+    "teamID": "9W8CN9V8NR",
+    "uploadSymbols": false
+  },
+  "sanitizedError": "error: exportArchive exportOptionsPlist error for key \"destination\": expected one of {upload}, but found export",
+  "stage": "export options validation; no app validation result",
+  "retriedWithUpload": false,
+  "distributionCertificateSelected": null,
+  "distributionProfileSelected": null,
+  "exportProduced": false,
+  "appUploaded": false,
+  "symbolsUploaded": false,
+  "ownerRecordTeamFact": "supplied 29 Oct; not unknown",
+  "remaining": "Organizer Validate App needs owner UI step or macOS automation access; prior AXIsProcessTrusted=false/System Events -1712",
+  "archiveExecutableStillMatches": true
+}

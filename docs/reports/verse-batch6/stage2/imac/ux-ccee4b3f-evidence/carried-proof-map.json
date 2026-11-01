@@ -1,0 +1,40 @@
+{
+  "base": "7da3332d39e904e9d88e579901241e1e1a670a0f",
+  "source": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+  "carried_messages": [
+    1024,
+    1035,
+    1038,
+    1041,
+    1010,
+    1008,
+    1004,
+    950,
+    962,
+    996,
+    1001,
+    1000,
+    983
+  ],
+  "scope": "Only FILTER-01 geometry/activation and neighboring search focus are new. Every unchanged pass and all historical limits carry. Prior failure remains recorded on its prior source. No broad test rerun.",
+  "unchanged_contract_links": [
+    "declaration",
+    "tier/capability",
+    "destination",
+    "request",
+    "server authorization",
+    "persistence",
+    "fresh read",
+    "receipt"
+  ],
+  "new_proof_links": [
+    "installed filter destination",
+    "close/re-entry",
+    "native edge activation",
+    "native search focus/dismiss"
+  ],
+  "limits": [
+    "No filter selection changed. Active/lit state source-only if no filter active.",
+    "18 partial CP09 rows and W dispositions remain; this is not full-batch verification."
+  ]
+}

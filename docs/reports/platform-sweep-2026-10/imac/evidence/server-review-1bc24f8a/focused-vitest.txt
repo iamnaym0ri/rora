@@ -1,0 +1,89 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-1bc24f8a/source/backend-logic
+
+ ✓ tests/parentLinkEventsCursor.test.mjs > parent-link event log keyset cursor (#238) > pages of 4 across a 9-event instant: every event exactly once, in (created_at, id) order; the tie group splits across pages without a skip 5ms
+ ✓ tests/parentLinkEventsCursor.test.mjs > parent-link event log keyset cursor (#238) > a row cap below the page (3 rows for a page of 4) ends no read early, for either side 2ms
+ ✓ tests/parentLinkEventsCursor.test.mjs > parent-link event log keyset cursor (#238) > an exact multiple of the page has no empty last page (the probe finds nothing older); page size 1 walks the tie group one by one 1ms
+ ✓ tests/parentLinkEventsCursor.test.mjs > parent-link event log keyset cursor (#238) > an event added in the instant AFTER a page was read is not repeated or skipped by the cursor; the old timestamp-only cursor and malformed cursors are 400 2ms
+ ✓ tests/takedownCopyRemoval.test.mjs > finding identical copies (read-only) > every live item showing the same image, mapped to its moderation subject; others listed for a person 7ms
+ ✓ tests/takedownCopyRemoval.test.mjs > finding identical copies (read-only) > an object without an admission hash (historical) is counted, never guessed; no hash means no copies 1ms
+ ✓ tests/takedownCopyRemoval.test.mjs > finding identical copies (read-only) > a lookup failure refuses (503), so a removal never runs on a partial copy list 1ms
+ ✓ tests/takedownCopyRemoval.test.mjs > the named items > 1-20 known subjects with ids in their shape, duplicates folded 2ms
+ ✓ tests/takedownCopyRemoval.test.mjs > the named items > owners for a removal's moderation state: messages and profiles read here, posts and comments by the report resolver 4ms
+ ✓ tests/takedownCopyRemoval.test.mjs > the removal and its record > copies are found and the work recorded BEFORE anything is removed; named items first, then copies; a copy a person must remove stays outstanding until attested 5ms
+ ✓ tests/takedownCopyRemoval.test.mjs > the removal and its record > a named item not found stays outstanding until the operator withdraws it with a reason; a copy that no longer exists settles as gone; a failure stays outstanding and is recorded, never hidden 2ms
+ ✓ tests/takedownCopyRemoval.test.mjs > the removal and its record > a `removed` decision never closes a notice directly; the plan and the run go through the database functions 1ms
+ ✓ tests/takedownCopyRemoval.test.mjs > continuation over the durable work (iMac #1377 R3, #1387 R3) > iMac #1387 schedule 1: run 1 removes the named profile but post 20 fails; the profile's image is then cleared; run 2 still finds post 20 by the recorded hash, removes it, and only then is nothing outstanding 2ms
+ ✓ tests/takedownCopyRemoval.test.mjs > continuation over the durable work (iMac #1377 R3, #1387 R3) > iMac #1387 schedule 2: a second decision naming a DIFFERENT item keeps the first notice's work: post 20 is still outstanding and is removed 1ms
+ ✓ tests/takedownCopyRemoval.test.mjs > continuation over the durable work (iMac #1377 R3, #1387 R3) > even with the copy undiscoverable (its upload stage gone too), the outstanding item is retried from the durable work (settled items are never redone) 1ms
+ ✓ tests/takedownCopyRemoval.test.mjs > continuation over the durable work (iMac #1377 R3, #1387 R3) > an interrupted run (its record never written after removals) leaves the work outstanding; the next run checks each item first and removes nothing twice 1ms
+ ✓ tests/takedownCopyRemoval.test.mjs > continuation over the durable work (iMac #1377 R3, #1387 R3) > 201 copies: run 1 removes 200 and leaves 1 outstanding; run 2 moves past the removed ones and finishes 6ms
+ ✓ tests/takedownCopyRemoval.test.mjs > continuation over the durable work (iMac #1377 R3, #1387 R3) > the lookup reads every page (more references than one page), never only the first 10ms
+ ✓ tests/takedownCopyRemoval.test.mjs > continuation over the durable work (iMac #1377 R3, #1387 R3) > the operator's lists: hand removals and withdrawals, bounded and shaped 1ms
+ ✓ tests/takedownCopyRemoval.test.mjs > durable reads (iMac #1392 R3) > reviewer schedule 1, corrected: 5,000 settled items before one outstanding hand-only item: exact counts and the item listed (with its tick), under a 333-row cap 11ms
+ ✓ tests/takedownCopyRemoval.test.mjs > durable reads (iMac #1392 R3) > outstanding pages: exactly 500 has no next page; 501 continues to the last; settling the first page advances it; under a 7-row cap 26ms
+ ✓ tests/takedownCopyRemoval.test.mjs > durable reads (iMac #1392 R3) > reviewer schedule 2, corrected: 10,001 stored hashes, the named profile cleared and post 20 matching ONLY the last one: every hash is read through a 333-row cap, post 20 is found and removed, and only then is the run complete 103ms
+ ✓ tests/reviewerReferenceBoundary.test.mjs > REPRO R3: 2 references, first-page row leaves before empty next page; omitted copy is reported complete 9ms
+ ✓ tests/reviewerReferenceBoundary.test.mjs > REPRO R3: 501 references, first-page row leaves before empty next page; omitted copy is reported complete 9ms
+ ✓ tests/takedownCopyRemoval.test.mjs > durable reads (iMac #1392 R3) > the enforced hash limit is explicit: past `max` the read is incomplete, and the run records knownHashesLimited and scanLimited and can't complete; exactly `max` is complete 1ms
+ ✓ tests/takedownCopyRemoval.test.mjs > durable reads (iMac #1392 R3) > every lookup advances by the rows actually answered: under a 7-row cap the finder answers exactly what it answers without one 102ms
+[18:22:01.354] WARN: Google OAuth not configured - missing GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET
+    service: "rora-backend"
+[18:22:01.355] WARN: Discord OAuth not configured - missing DISCORD_CLIENT_ID / DISCORD_CLIENT_SECRET
+    service: "rora-backend"
+[18:22:01.355] WARN: Apple OAuth not configured - missing APPLE_CLIENT_ID / APPLE_TEAM_ID / APPLE_KEY_ID / APPLE_PRIVATE_KEY (or APPLE_PRIVATE_KEY_PATH) / APPLE_CALLBACK_URL
+    service: "rora-backend"
+ ✓ tests/takedownCopyRemoval.test.mjs > durable reads (iMac #1392 R3) > a reference deleted between two pages of one read (sync_media_reference_v1 deletes and re-inserts) can't hide another: the read is repeated, the two disagree, and the scan says so; an undisturbed multi-page read agrees 22ms
+ ✓ tests/takedownCopyRemoval.test.mjs > durable reads (iMac #1392 R3) > the scan limit is truthful at its boundary: exactly MAX_SCAN_ROWS references is complete; one more says scanLimited 6071ms
+ ✓ tests/takedownRequests.test.mjs > public notice > files without an account: 201 receipt with a reference and the 48-hour deadline; the alert carries no requester data 103ms
+[18:22:03.395] ERROR: TAKE IT DOWN alert failed; the notice is recorded and listed in the portal
+    service: "rora-backend"
+    reference: "TD-KYNMC3Z8ES"
+    context: "takedownRequest.alert"
+    err: {
+      "type": "Error",
+      "message": "smtp down",
+      "frames": [
+        "at <anonymous> (takedownRequests.test.mjs:104:77)",
+        "at Mock (index.js:332:34)",
+        "at alertTakedownReceived (takedownRequestService.js:61:24)",
+        "at Module.submitTakedownRequest (takedownRequestService.js:112:13)",
+        "at <anonymous> (mainController.js:1551:20)"
+      ]
+    }
+ ✓ tests/takedownRequests.test.mjs > public notice > an identical resend returns the same receipt (200 replayed); the same id with a different notice is 409 10ms
+ ✓ tests/takedownRequests.test.mjs > public notice > an ambiguous submit is resolved by lookup: 404 means not received (resend the same notice), 200 is the receipt 9ms
+ ✓ tests/takedownRequests.test.mjs > public notice > status by reference shows status and dates only 9ms
+ ✓ tests/takedownRequests.test.mjs > public notice > schema bounds: honeypot, good-faith, statement version, locations 1-20, email, extra fields 20ms
+ ✓ tests/takedownRequests.test.mjs > public notice > a failed alert never loses the notice; the rate limit answers 429 before anything is stored 23ms
+ ✓ tests/takedownRequests.test.mjs > public notice > the client fixtures equal the real responses (stable fields) 9ms
+ ✓ tests/takedownRequests.test.mjs > portal > the allowlist admits the three takedown shapes only 2ms
+ ✓ tests/takedownRequests.test.mjs > portal > a moderator is refused; an admin sees open notices by deadline with the clock 10ms
+ ✓ tests/takedownRequests.test.mjs > portal > the detail read is audited before it is returned; a decision is a correlated audit (attempted, then decided only when recorded, else failed) and needs a note to close 28ms
+ ✓ tests/takedownRequests.test.mjs > portal > #1392 R3: the detail counts every work item exactly and lists OUTSTANDING items read directly (5,000 settled items hide nothing); `after` continues; an unknown cursor is 400; a row cap below the page ends no read early 60ms
+[18:22:03.579] ERROR: TAKE IT DOWN alert still not accepted; retried next tick
+    service: "rora-backend"
+    reference: "TD-AAAAAAAAA1"
+    context: "takedownRequest.alertRetry"
+    err: {
+      "type": "Error",
+      "message": "route not configured",
+      "frames": [
+        "at alert (takedownRequests.test.mjs:456:155)",
+        "at retryTakedownAlerts (takedownRequestService.js:85:17)",
+        "at <anonymous> (takedownRequests.test.mjs:456:5)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+ ✓ tests/takedownRequests.test.mjs > portal > #1392 class: the open list is EVERY open notice (each has a running clock), by deadline, under a 333-row cap; the all view stops at 1,000 and says so 56ms
+ ✓ tests/takedownRequests.test.mjs > portal > #1392 R3: a decision reads every stored hash through a row cap smaller than the page, so the run searched them all and the database lets it close 5ms
+ ✓ tests/takedownRequests.test.mjs > 012-A: the portal clock is computed from the fixed deadline, not a snapshot > remaining time advances with the current time, turns OVERDUE, and is absent once closed 4ms
+ ✓ tests/takedownRequests.test.mjs > failed alerts are re-sent until accepted > only open, never-alerted notices, oldest first, bounded; no counts in the outcome 1ms
+ ✓ tests/takedownRequests.test.mjs > failed alerts are re-sent until accepted > any alert still refused fails the run (the worker state shows it), after trying the rest; an unreadable table fails too 2ms
+ ✓ tests/takedownRequests.test.mjs > failed alerts are re-sent until accepted > the real alert marks alerted_at only after the provider accepts it, carrying no requester or content details 1ms
+ ✓ tests/takedownRequests.test.mjs > failed alerts are re-sent until accepted > the essential scheduler runs it as essential.takedown_alerts 23ms
+
+ Test Files  4 passed (4)
+      Tests  46 passed (46)
+   Start at  18:21:53
+   Duration  9.94s (transform 5.85s, setup 0ms, import 10.01s, tests 6.79s, environment 1ms)

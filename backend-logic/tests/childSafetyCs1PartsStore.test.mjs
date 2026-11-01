@@ -12,7 +12,7 @@ const files = await import("./helpers/benignMediaFiles.mjs");
 const { createKnownContentStage, __setKnownContentStageForTests } = await import("../mediaArch/knownContent/admissionStage.js");
 const { createKnownContentHealth } = await import("../mediaArch/knownContent/health.js");
 const { MATCH_STATUS } = await import("../mediaArch/knownContent/contract.js");
-const { storeScanParts, scanPartRequestKey, SCAN_PART_SCANNER } = await import("../mediaArch/knownContent/parts/scanPartStore.js");
+const { storeScanParts, scanPartRequestKey, scanPartObjectKey, SCAN_PART_SCANNER } = await import("../mediaArch/knownContent/parts/scanPartStore.js");
 const { buildMediaAdmission, coveredByScanParts } = await import("../shared/mediaAdmission.js");
 
 const sha = (b) => crypto.createHash("sha256").update(b).digest("hex");
@@ -92,7 +92,7 @@ describe("storeScanParts: stored as transient owned stages, then registered", ()
     expect(reserves).toHaveLength(3);
     for (const [i, r] of reserves.entries()) {
       expect(r).toMatchObject({ p_owner: 7, p_bucket: PARENT.bucket, p_authority: "owned", p_audience: "owner", p_mime: "image/jpeg", p_intent: `scan_part:${PARENT.parentSha256}`, p_sha256: sha(parts[i].bytes) });
-      expect(r.p_key).toMatch(/^scan-parts\/7\/a{16}\/\d+-[0-9a-f]{16}\.jpg$/);
+      expect(r.p_key).toMatch(/^scan-parts\/7\/a{16}\/[0-9a-f]{16}\/\d+-[0-9a-f]{16}\.jpg$/);
     }
     const register = client.calls.find(([n]) => n === "register_media_scan_parts_v1")[1];
     expect(register).toMatchObject({ p_owner: 7, p_parent_bucket: PARENT.bucket, p_parent_key: PARENT.parentKey, p_parent_sha256: PARENT.parentSha256, p_parent_class: "pdf", p_scanner: SCAN_PART_SCANNER });
@@ -330,4 +330,74 @@ describe("chunk 2c: a video whose covers could not be stored is held, never deli
       __setKnownContentStageForTests(null);
     }
   }, 60_000);
+});
+
+// Release 2.1 F2 (PS-SAFE-API-906 follow-up, P2): the database keeps UNIQUE(bucket, object_key) on both
+// owned_media_objects and media_upload_stages (2026-09-06 / 2026-09-10 migrations), which the base fake above
+// does not model. This fake does, so a part object key reused by a second upload is refused exactly as live.
+function uniqueKeyClient() {
+  const client = fakeClient();
+  const reserve = client.rpc.bind(client);
+  client.rpc = async (name, args) => {
+    if (name === "reserve_media_upload_v1") {
+      const sameRequest = [...client.stages.values()].find((s) => s.request_key === args.p_request_key);
+      const sameObject = [...client.stages.values()].find((s) => s.bucket === args.p_bucket && s.object_key === args.p_key);
+      if (!sameRequest && sameObject) {
+        client.calls.push([name, args]);
+        return { data: null, error: { code: "23505", message: "duplicate key value violates unique constraint" } };
+      }
+    }
+    return reserve(name, args);
+  };
+  return client;
+}
+
+describe("release 2.1 F2: the same bytes uploaded again keep their own parts (never shared across uploads or owners)", () => {
+  const VIDEO = { ownerId: 7, bucket: "user-media-private", parentSha256: "b".repeat(64), parentClass: "video" };
+  test("a second upload of the same video bytes (a new parent object key) within the stage lifetime registers its own cover", async () => {
+    const client = uniqueKeyClient();
+    const parts = [await part({ r: 120, g: 60, b: 200 }, "video_cover", 0)];
+    const first = await storeScanParts({ client, ...VIDEO, parentKey: "posts/7/one.mp4", parts, log: quiet });
+    const second = await storeScanParts({ client, ...VIDEO, parentKey: "posts/7/two.mp4", parts, log: quiet });
+    expect(first).toEqual({ registered: 1 });
+    expect(second).toEqual({ registered: 1 });
+    const stages = [...client.stages.values()];
+    expect(stages).toHaveLength(2);
+    expect(new Set(stages.map((x) => x.object_key)).size).toBe(2);
+    for (const st of stages) expect(st.object_key.startsWith("scan-parts/7/")).toBe(true);
+    const registers = client.calls.filter(([n]) => n === "register_media_scan_parts_v1").map(([, a]) => a);
+    expect(registers.map((r) => r.p_parent_key)).toEqual(["posts/7/one.mp4", "posts/7/two.mp4"]);
+    expect(registers[0].p_parts[0].stageId).not.toBe(registers[1].p_parts[0].stageId);
+  });
+
+  test("a retry of the SAME upload (same parent object key) reuses its own stage: one stage, one object, registered again", async () => {
+    const client = uniqueKeyClient();
+    const parts = [await part({ r: 120, g: 60, b: 200 }, "video_cover", 0)];
+    await storeScanParts({ client, ...VIDEO, parentKey: "posts/7/one.mp4", parts, log: quiet });
+    await expect(storeScanParts({ client, ...VIDEO, parentKey: "posts/7/one.mp4", parts, log: quiet })).resolves.toEqual({ registered: 1 });
+    expect(client.stages.size).toBe(1);
+    expect(client.calls.filter(([n]) => n === "upload")).toHaveLength(1);
+  });
+
+  test("two owners uploading the same bytes never share a request key, an object key or a stage", async () => {
+    const client = uniqueKeyClient();
+    const parts = [await part({ r: 120, g: 60, b: 200 }, "video_cover", 0)];
+    await storeScanParts({ client, ...VIDEO, ownerId: 7, parentKey: "posts/x.mp4", parts, log: quiet });
+    await storeScanParts({ client, ...VIDEO, ownerId: 8, parentKey: "posts/x.mp4", parts, log: quiet });
+    const stages = [...client.stages.values()];
+    expect(stages).toHaveLength(2);
+    expect(stages.map((x) => x.object_key.split("/")[1]).sort()).toEqual(["7", "8"]);
+    const digest = sha(parts[0].bytes);
+    const keyOf = (ownerId) => scanPartObjectKey({ ownerId, bucket: VIDEO.bucket, parentKey: "posts/x.mp4", parentSha256: VIDEO.parentSha256, index: 0, digest });
+    expect(keyOf(7)).not.toBe(keyOf(8));
+    expect(scanPartRequestKey({ ownerId: 7, bucket: VIDEO.bucket, parentKey: "posts/x.mp4", parentSha256: VIDEO.parentSha256, index: 0, digest }))
+      .not.toBe(scanPartRequestKey({ ownerId: 8, bucket: VIDEO.bucket, parentKey: "posts/x.mp4", parentSha256: VIDEO.parentSha256, index: 0, digest }));
+  });
+
+  test("the unique-key model is real: the same object key under a different request key is refused (what F2 hit live)", async () => {
+    const client = uniqueKeyClient();
+    const a = await client.rpc("reserve_media_upload_v1", { p_request_key: "1".repeat(64), p_bucket: "b", p_key: "k", p_sha256: "c".repeat(64) });
+    const b = await client.rpc("reserve_media_upload_v1", { p_request_key: "2".repeat(64), p_bucket: "b", p_key: "k", p_sha256: "c".repeat(64) });
+    expect(a.error).toBeNull(); expect(b.error?.code).toBe("23505");
+  });
 });

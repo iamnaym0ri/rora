@@ -1,0 +1,18 @@
+{
+  "method": "Projection of native WDA accessibility tree",
+  "rawSha256": "88579b9a198e9e2b8da29c7bac576857bddaaae7fd6bfa30aae8f45114bd1962",
+  "rawLocalPath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-client-parity-3eef61b3/a4/private/raw-voiceover-off-before.json",
+  "controls": [
+    {
+      "type": "Switch",
+      "label": "VoiceOver",
+      "value": "0",
+      "rect": {
+        "y": 132,
+        "x": 40,
+        "width": 334,
+        "height": 28
+      }
+    }
+  ]
+}

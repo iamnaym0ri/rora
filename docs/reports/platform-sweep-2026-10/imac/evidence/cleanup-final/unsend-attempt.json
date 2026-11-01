@@ -1,0 +1,9 @@
+{
+  "at": "2026-10-29T04:33:29.010604+00:00",
+  "account": 28,
+  "messageId": 337,
+  "threadId": 2,
+  "method": "native Confirm: Unsend for everyone",
+  "attemptOverall": 2,
+  "allowance": "coordinator-cleared one additional attempt"
+}

@@ -1,0 +1,8 @@
+{
+  "origin": "capacitor://b6-reader-fixture.local",
+  "route": "/verse/71?reset=1&family=cp05",
+  "focus": "BODY",
+  "keyboardClosed": true,
+  "textAdjust": "auto",
+  "outer": 0
+}

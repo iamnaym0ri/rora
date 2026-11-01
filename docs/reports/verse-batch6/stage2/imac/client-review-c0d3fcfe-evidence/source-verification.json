@@ -1,0 +1,56 @@
+{
+  "source": "c0d3fcfe87218dab71cf06289ac8adc9772bcf5c",
+  "base": "411d40c7490cbd5a4d65026f194eb1ff655f522c",
+  "artifactHashes": {
+    "docs/reports/verse-batch6/stage2/android/client-candidate-corrected.md": "87e2f040f24b4ce8cbb3f9adbc2580a506511a53b7bfb7c8f9f3b92374147651",
+    "docs/reports/verse-batch6/stage2/android/candidate-correction-evidence/android-install-receipt.json": "bd6cefd888af751ea8ebfbd57e70dc0c5e980983a991229769177a9b5ee9d601",
+    "docs/reports/verse-batch6/stage2/android/candidate-correction-evidence/real-entry-after.txt": "1d305fe3f185c015b4eb138767980c4ae6ee3f26c467962b4eeaf7616d95feed",
+    "docs/reports/verse-batch6/stage2/android/candidate-correction-evidence/real-entry-before.txt": "7a1dcaa0ef308c5de5b12c99983d8fe1bb3cd784b9be1b2b6cbcf3cc5239af67",
+    "docs/reports/verse-batch6/stage2/android/cp09-final-a16-table.md": "1950fb69d7021efbaf5f272418189fb8c8d07e42ea4a505cd71e3fe78e8acde2",
+    "docs/batch6/agent-context/android.md": "7f6befc975d89bc3aa24aba18bc4b21309e09244dd81ac015c38735af60fe5e2"
+  },
+  "productPaths": [
+    "rora-frontend/src/blocks/features/showcase/ShowcaseHost.jsx",
+    "rora-frontend/src/blocks/features/showcase/ShowcaseStatementEditor.jsx",
+    "rora-frontend/src/verseNav.jsx"
+  ],
+  "legalDelta": [
+    {
+      "path": "/sourceBindings/rora-frontend/src/verseNav.jsx",
+      "before": "9e10b7e90094b0ea84d7767d1e79024d71dca3a3cee01c40e0c1fb66c85724f8",
+      "after": "6b64024ea37594fcf944c257c3ca5d09c77565dfe4ce88ebd252c89ed33e02bb"
+    }
+  ],
+  "activationAllowed": false,
+  "sourceEquality": {
+    "rora-frontend/ios": {
+      "tree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+      "sameAs": "95ae9d777"
+    },
+    "backend-logic": {
+      "tree": "71a528701efb1c96c8c55d4724a71739c4d76aeb",
+      "sameAs": "5f938b1e"
+    },
+    "shared/contracts": {
+      "tree": "03da7ca8721f99365fac6184517278b521dcda82",
+      "sameAs": "5f938b1e"
+    },
+    "rora-frontend/android": {
+      "tree": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+      "sameAs": "411d40c7490cbd5a4d65026f194eb1ff655f522c"
+    },
+    "rora-frontend/src/main": {
+      "tree": "f9904a6aafc6f5f3f1b004412d82d73ee6c70d34",
+      "sameAs": "411d40c7490cbd5a4d65026f194eb1ff655f522c"
+    }
+  },
+  "sixBackFilesCarried": [
+    "rora-frontend/src/Verse.jsx",
+    "rora-frontend/src/blocks/features/commandPanelBlock.jsx",
+    "rora-frontend/src/blocks/features/designStudioRuntimeHost.jsx",
+    "rora-frontend/src/blocks/features/reader/useReaderRuntime.js",
+    "rora-frontend/src/designStudio/DesignStudioOverlay.jsx",
+    "rora-frontend/src/designStudio/runtime/DesignStudioRuntime.jsx"
+  ],
+  "fixtureResourceAboutTestsCarry": true
+}

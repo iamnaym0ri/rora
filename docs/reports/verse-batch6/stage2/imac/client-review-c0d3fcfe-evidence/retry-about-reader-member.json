@@ -1,0 +1,70 @@
+{
+  "textAdjust": "100%",
+  "at": "2026-10-27T17:44:18.984Z",
+  "method": "Native screenshot paired with read-only Web Inspector geometry",
+  "origin": "capacitor://b6-reader-fixture.local",
+  "path": "/verse/71?reset=1&family=cp0607&page=about&tier=member&recipe=reader",
+  "outer": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 896,
+    "offset": 0,
+    "scale": 1,
+    "cover": ""
+  },
+  "active": {
+    "tag": "DIV",
+    "rect": {
+      "x": 0,
+      "y": 40,
+      "width": 414,
+      "height": 856,
+      "top": 40,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "outline": "2px solid rgb(239, 220, 174)",
+    "boxShadow": "none"
+  },
+  "body": "Command Panel\nAbout\nAbout this Verse\n\nThe shared space, its owner and who can find it.\n\nF\nFixture community\nReader\n\nA place for careful conversations.\n\nACCESS\nPublic\nYour Verse profile\n\nThe identity attached to your membership in this space.\n\nYour account\nMEMBERSHIP\nActive\nROLE\nMember\nPROFILE\nThis Verse only\nYour access\n\nWhat your current Verse role allows you to do.\n\nMember\n4 permissions available\nSee the member roster\nRead Verse resources\nComment on Reader works\nReport content",
+  "statuses": [],
+  "controls": [
+    {
+      "label": "Back to Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 12,
+        "y": 46,
+        "width": 44,
+        "height": 44,
+        "top": 46,
+        "right": 56,
+        "bottom": 90,
+        "left": 12
+      }
+    },
+    {
+      "label": "Close Command Panel",
+      "text": "",
+      "value": "",
+      "disabled": false,
+      "rect": {
+        "x": 358,
+        "y": 46,
+        "width": 44,
+        "height": 44,
+        "top": 46,
+        "right": 402,
+        "bottom": 90,
+        "left": 358
+      }
+    }
+  ],
+  "scrollers": [],
+  "requests": [],
+  "operations": []
+}

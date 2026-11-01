@@ -1,0 +1,6 @@
+{
+  "at": "2026-10-29T01:40:38.133588+00:00",
+  "AXIsProcessTrusted": true,
+  "method": "ApplicationServices via current runner child process; no prompt",
+  "instruction": "If false, carry Validate App to seal, do not block"
+}

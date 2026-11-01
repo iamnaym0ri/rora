@@ -1,0 +1,35 @@
+{
+  "source": {
+    "at": "2026-10-28T22:57:20.816971+00:00",
+    "base": "1023f9a1f3dbc62a0d32963a267a15183f731a7f",
+    "installedClientPin": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+    "nativeTreeBase": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+    "nativeTreeClientPin": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+    "sharedClientTreeBase": "cff5e2ae128a0dcec3bb1538960071d335292a50",
+    "sharedClientTreeClientPin": "e9ad35a38ecef22f12a66a0f5dbe779abbeae72e",
+    "vercelGuards": {
+      "rora-frontend": false,
+      "rora-landing": false,
+      "rora-waitlist": false
+    },
+    "xcode": "Xcode 26.3\nBuild version 17C529",
+    "sdks": "DriverKit SDKs:\n\tDriverKit 25.2                \t-sdk driverkit25.2\n\niOS SDKs:\n\tiOS 26.2                      \t-sdk iphoneos26.2\n\niOS Simulator SDKs:\n\tSimulator - iOS 26.2          \t-sdk iphonesimulator26.2\n\nmacOS SDKs:\n\tmacOS 26.2                    \t-sdk macosx26.2\n\tmacOS 26.2                    \t-sdk macosx26.2\n\ntvOS SDKs:\n\ttvOS 26.2                     \t-sdk appletvos26.2\n\ntvOS Simulator SDKs:\n\tSimulator - tvOS 26.2         \t-sdk appletvsimulator26.2\n\nvisionOS SDKs:\n\tvisionOS 26.2                 \t-sdk xros26.2\n\nvisionOS Simulator SDKs:\n\tSimulator - visionOS 26.2     \t-sdk xrsimulator26.2\n\nwatchOS SDKs:\n\twatchOS 26.2                  \t-sdk watchos26.2\n\nwatchOS Simulator SDKs:\n\tSimulator - watchOS 26.2      \t-sdk watchsimulator26.2"
+  },
+  "artifact": {
+    "label": "local artifact only; historical installation receipt, not fresh installed proof",
+    "zipSha256": "527312c1dc6c12033105447bff10a59efa8f9d326b2a382cd175ae2f4f172c8a",
+    "executableSha256": "a06f76996191df6d3d065f9e4d390f66f3950673257b3655485fc660860b6216",
+    "historicalReceipt": "docs/reports/verse-batch6/stage2/imac/ux-ccee4b3f-evidence/install-receipt.json",
+    "matchesHistoricalZip": true,
+    "bundleId": "com.rorasocial.app",
+    "version": "1.0.0",
+    "build": "1",
+    "deviceFamily": [
+      1,
+      2
+    ],
+    "sdk": "iphoneos26.2",
+    "atsExceptions": null,
+    "exportUsesNonExemptEncryption": false
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "method": "read-only DVT native capture",
+  "observed": "Enable UI Automation prompt absent; ordinary Rora Feed visible; cause of clearance unknown",
+  "sha256": "7b3507da64ba30e5036e8e1859384466090d6e80fae9c47f8fe4a93711256bb6",
+  "privateArtifact": "/Users/josh/Projects/rora-main-b4/.b6-builds/client-review-c0d3fcfe-artifacts/private/prompt-cleared-feed.png",
+  "publication": "Screenshot retained privately because it contains real Feed content; no pixel alteration",
+  "observedAt": "2026-10-27T12:00Z"
+}

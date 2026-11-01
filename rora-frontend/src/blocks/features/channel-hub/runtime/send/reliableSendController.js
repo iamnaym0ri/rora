@@ -1,3 +1,4 @@
+import { describeAttachment, sameAttachmentSource } from '../../../../../main/messages/lib/mainAttachmentActions.js';
 import { attachmentRules } from "../../../../../main/messages/lib/attachmentTypes.js";
 import { unusableFileCode, unusableFileMessage } from '../../../../../platform/mediaRefusal.js';
 import { CHANNEL_HUB_STAGE_SLOTS } from "../../../../../main/messages/lib/channelHubAttachmentRelease.js";
@@ -6,6 +7,7 @@ import {
   HUB_MAX_ATTACHMENTS,
   HUB_SEND_RECEIPT_STATUS,
   createHubSendAction,
+  parseHubAttachmentStageReceipt,
 } from "../../contracts/sendRetryContract.js";
 import {
   composerScopeKey,
@@ -167,6 +169,7 @@ export function createReliableSendController({
   draftMemory = createScopedDraftMemory(),
   clock = () => Date.now(),
   actionStore = null,
+  stageStore = null,
   attemptTimeoutMs = 30000,
   // Attachments one message carries: the release, or a test's own (never
   // above the server's five).
@@ -218,6 +221,15 @@ export function createReliableSendController({
 
   function abandonAttachmentSet(set) {
     for (const record of set?.items || []) abandonAttachment(record);
+  }
+
+  function persistStages(key) {
+    if (!stageStore) return true;
+    const set = stagedAttachments.get(key);
+    if (!set || !set.items.length) { stageStore.remove(key); return true; }
+    if (set.items.some(item => [ATTACHMENT_STAGE_PHASE.COMMITTED, ATTACHMENT_STAGE_PHASE.REPLAYED].includes(item.phase))) { stageStore.remove(key); return true; }
+    return stageStore.save(key, { v: 1, actionKey: set.actionKey, nextSlot: set.nextSlot,
+      items: set.items.map(({ id, actionKey, ordinal, metadata, source, receipt, failure }) => ({ id, actionKey, ordinal, metadata, source, receipt, failure })) });
   }
 
   function touchAttachment(key, set) {
@@ -398,6 +410,7 @@ export function createReliableSendController({
   function publish() {
     if (disposed) return;
     for (const [key, record] of actions) persistAction(key, record);
+    for (const key of stagedAttachments.keys()) persistStages(key);
     const value = viewModel();
     for (const listener of listeners) listener(value);
   }
@@ -553,7 +566,10 @@ export function createReliableSendController({
       let onAbort;
       const timeout = new Promise((_, reject) => { onAbort = () => reject(interrupted()); abortController.signal.addEventListener('abort', onAbort, { once: true }); timer = setTimeout(() => { abortController.abort(); reject(interrupted()); }, attemptTimeoutMs); timer.unref?.(); });
       let receipt;
-      try { receipt = await Promise.race([transport.send(record.request, { signal: abortController.signal }), timeout]); }
+      try {
+        if (actionStore?.flush && !await actionStore.flush()) throw Object.assign(Error('Saved submission unavailable.'), { retryable: true });
+        if (disposed || record.generation !== generation || actions.get(key) !== record || abortController.signal.aborted) return null;
+        receipt = await Promise.race([transport.send(record.request, { signal: abortController.signal }), timeout]); }
       finally { clearTimeout(timer); abortController.signal.removeEventListener("abort", onAbort); }
       if (disposed || record.generation !== generation || actions.get(key) !== record) return null;
       record.abortController = null;
@@ -620,6 +636,11 @@ export function createReliableSendController({
     record.abortController = abortController;
     publish();
     try {
+      if (stageStore) {
+        record.source ||= await describeAttachment(record.file);
+        if (!persistStages(key) || !await stageStore.flush()) throw Object.assign(Error('Attachment could not be saved.'), { category: 'storage_unavailable', retryable: true });
+        if (disposed || record.generation !== generation || !attachmentIsLive(key, record)) return null;
+      }
       const stageReceipt = await transport.stageAttachment({
         actionKey: record.actionKey,
         target: { verseId: scope.verseId, roomId: scope.roomId, channelId: scope.channelId },
@@ -637,6 +658,7 @@ export function createReliableSendController({
       if (disposed || record.generation !== generation || !attachmentIsLive(key, record)) return null;
       record.abortController = null;
       record.receipt = stageReceipt;
+      if (stageStore && (!persistStages(key) || !await stageStore.flush())) throw Object.assign(Error('Attachment receipt could not be saved.'), { category: 'storage_unavailable', retryable: true });
       record.file = null;
       record.progress = 1;
       record.phase = ATTACHMENT_STAGE_PHASE.READY;
@@ -682,6 +704,23 @@ export function createReliableSendController({
               : { category: 'network_ambiguous', retryable: true, ambiguous: saved.dispatched, retryAt: null } });
         }
       }
+      if (scopeKey && !stagedAttachments.has(scopeKey) && !actions.has(scopeKey)) {
+        const saved = stageStore?.load(scopeKey);
+        if (saved?.v === 1 && uuid(saved.actionKey) && Array.isArray(saved.items) && saved.items.length <= maxAttachments
+          && Number.isInteger(saved.nextSlot) && saved.nextSlot <= maxSlot + 1) {
+          const items = saved.items.filter(item => item.actionKey === saved.actionKey && Number.isInteger(item.ordinal) && item.ordinal >= 0 && item.ordinal < saved.nextSlot);
+          if (items.length === saved.items.length && new Set(items.map(item => item.ordinal)).size === items.length) {
+            touchAttachment(scopeKey, { ...saved, items: items.map(item => {
+              let receipt = null;
+              try { receipt = parseHubAttachmentStageReceipt(item.receipt, { actionKey: saved.actionKey, verseId: scope.verseId, roomId: scope.roomId, channelId: scope.channelId, ordinal: item.ordinal }); } catch { /* source identity stays for reselection */ }
+              if (receipt && Date.parse(receipt.expiresAt) <= clock()) receipt = null;
+              return { ...item, receipt, file: null, previewUrl: null, generation: 0, abortController: null,
+                phase: receipt ? ATTACHMENT_STAGE_PHASE.READY : ATTACHMENT_STAGE_PHASE.RETRYABLE_FAILURE,
+                failure: receipt ? null : { category: 'attachment_reselect', retryable: true }, progress: receipt ? 1 : 0 };
+            }) });
+          }
+        }
+      }
       online = isOnline === true;
       writeAvailable = canWrite === true;
       publish();
@@ -720,7 +759,19 @@ export function createReliableSendController({
       if (files.length === 0) return viewModel();
       // With one allowed, a pick replaces the draft's attachment; with more,
       // it adds to them under the same send identity, each in its own slot.
+      const selectedScopeKey = scopeKey;
       const current = attachmentSetForCurrentScope();
+      if (stageStore && current?.items.some(item => !item.receipt && !item.file && item.source)) {
+        for (const file of files) {
+          const source = await describeAttachment(file);
+          if (disposed || selectedScopeKey !== scopeKey || current !== attachmentSetForCurrentScope()) return null;
+          const record = current.items.find(item => !item.receipt && !item.file && sameAttachmentSource(item.source, source));
+          if (!record) throw Error('Reselect the original attachments or remove them first.');
+          record.file = file;
+          await dispatchAttachment(record, scopeKey);
+        }
+        return viewModel();
+      }
       const adds = maxAttachments > 1 && current?.items.length > 0
         && !current.items.some((item) => [ATTACHMENT_STAGE_PHASE.COMMITTED, ATTACHMENT_STAGE_PHASE.REPLAYED].includes(item.phase));
       if (files.length + (adds ? current.items.length : 0) > maxAttachments

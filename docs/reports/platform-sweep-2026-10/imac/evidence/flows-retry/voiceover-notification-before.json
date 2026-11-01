@@ -1,0 +1,24 @@
+{
+  "method": "native WDA tree, visible-control projection",
+  "rawSha256": "7e976e2d68eb837dc45bbeefc800e2df5f515e300cc6a3fec77a75bdd46a75c2",
+  "controls": [
+    {
+      "type": "Alert",
+      "label": "\u201cVoiceOver\u201d Would Like to Send You Notifications",
+      "value": null,
+      "frame": "{{47, 348}, {320, 214}}"
+    },
+    {
+      "type": "Button",
+      "label": "Don\u2019t Allow",
+      "value": null,
+      "frame": "{{63, 498}, {140, 48}}"
+    },
+    {
+      "type": "Button",
+      "label": "Allow",
+      "value": null,
+      "frame": "{{211, 498}, {140, 48}}"
+    }
+  ]
+}

@@ -35,6 +35,8 @@ import {
   contentDispositionHeader,
 } from "./mediaContract.js";
 import { storageOrigin } from "./mediaReference.js";
+import { noteMediaViewed } from "./recheck/viewNote.js";
+import { isMediaObjectWithheld } from "./withheldObjects.js";
 
 const pipelineAsync = promisify(pipeline);
 
@@ -254,7 +256,16 @@ export async function streamStorageObject({
   maxDurationMs = null,
 }) {
   const method = String(req?.method || "GET").toUpperCase() === "HEAD" ? "HEAD" : "GET";
+  // The L1 object fence (withheldObjects.js): an object a known-content re-check matched is never served, on any
+  // path through this streamer, whoever asks. Not a permission check: it is about the object, and it answers exactly
+  // like a missing object. Fail-closed: when the fence cannot answer, nothing is fetched.
+  let withheld;
+  try { withheld = await isMediaObjectWithheld({ bucket, objectKey }); }
+  catch { throw new StorageStreamError(MEDIA_ERROR.UPSTREAM_UNAVAILABLE); }
+  if (withheld) throw new StorageStreamError(MEDIA_ERROR.NOT_FOUND);
   const controller = new AbortController();
+  // CS-6 item 5: re-check on view, in the background (no permission decision; it never changes this response).
+  void noteMediaViewed({ bucket, objectKey });
 
   // Two independent reasons to abort, wired before the request is issued so a
   // client that disconnects during connect is still honoured.

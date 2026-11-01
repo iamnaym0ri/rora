@@ -1,0 +1,83 @@
+{
+  "source": "f9f3b6e0dafe6d237e34ba2b2fa3a7104273d301",
+  "at": "2026-10-28T07:01:21.456303+00:00",
+  "ordinary": true,
+  "installed": true,
+  "configuration": "Debug, existing development signing; ordinary release-channel profile",
+  "appId": "com.rorasocial.app",
+  "version": "1.0.0",
+  "build": "1",
+  "zipSha256": "ffcf0c47490d0d38730b087b70ffc1f5faf731505bdb02f8837244b2aec907b8",
+  "zipBytes": 9822168,
+  "executableSha256": "cce0aecd2704e53568f904182f7aadc826093299cbb66882955d33e735f63de5",
+  "appManifestSha256": "22c09b3aebc5822746958fd469c5feb17c2c28d04b859745c2ea584b897814c7",
+  "assetsCount": 152,
+  "assetsEqualPriorCandidate_notExpected": false,
+  "fixtureMarkers": [],
+  "serverConfig": {
+    "hostname": "localhost",
+    "androidScheme": "https",
+    "iosScheme": "capacitor",
+    "cleartext": false
+  },
+  "nativeWebViewHost": "app.rorasocial.com",
+  "siteOrigin": "https://rorasocial.com",
+  "apiOrigin": "https://api.rorasocial.com",
+  "activationAllowed": false,
+  "generatedStatus": " M rora-frontend/ios/App/CapApp-SPM/Package.swift\n",
+  "appPath": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-f9f3b6e0-artifacts/ordinary.app",
+  "zipPath": "/Users/josh/Projects/rora-main-b4/.b6-builds/ux-f9f3b6e0-artifacts/ordinary.zip",
+  "installation": {
+    "bundleID": "com.rorasocial.app",
+    "databaseSequenceNumber": 5284,
+    "databaseUUID": "C6F80201-F787-47CA-BDB5-4B4BC84F253D",
+    "installationURL": "file:///private/var/containers/Bundle/Application/5700ED72-4B91-462F-AC1A-6178B473E7B4/ordinary.app/",
+    "launchServicesIdentifier": "unknown",
+    "options": {}
+  },
+  "before": "2026-10-28T06:59:10.145Z",
+  "after": "2026-10-28T07:25:04.171Z",
+  "account": 28,
+  "counts": {
+    "drafts": 0,
+    "actions": 3,
+    "mutations": 0
+  },
+  "journalHash": "2d1bd4a73f3e24b840f18dd4a73b6adcc507e5f94bfca283e086c244b20541f8",
+  "allRowsDurablePushUnchanged": true,
+  "independentStorageProof": [
+    "storage-before-build.json",
+    "storage-final.json"
+  ],
+  "installedAssets": {
+    "matched": 152,
+    "expected": 152,
+    "evidence": "ordinary-installed-assets.json"
+  },
+  "physicalVerdict": "changes-required: CP-UX-IOS-FILTER-01 and CP-UX-IOS-SHEET-BACK-02; no native change",
+  "final": {
+    "path": "/main/feed",
+    "focus": "BODY",
+    "dialogs": 0,
+    "keyboard": 0,
+    "osTextSizeChanged": false,
+    "wda": {
+      "ok": false,
+      "wda": null,
+      "forwards": {
+        "8100": null,
+        "9100": null
+      },
+      "runner_pid": null
+    },
+    "lock": {
+      "ok": true,
+      "holder": null
+    }
+  },
+  "sourceIdentity": "source-identity.json",
+  "report": "../ux-f9f3b6e0-review.md",
+  "buildGate": "ios-build go=true",
+  "installGate": "ios-install go=true",
+  "ownerAcceptance": "No iPhone acceptance claimed; A16 acceptance supplied in #1022"
+}

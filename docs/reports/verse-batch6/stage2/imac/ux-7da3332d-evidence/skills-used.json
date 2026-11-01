@@ -1,0 +1,24 @@
+{
+  "rora-iphone": {
+    "section": "native input, fresh target, exclusive device lock and cleanup",
+    "decision": "All physical actions use WDA under imac-managed; Inspector only reads geometry/state. Preserve account and journal before/after install."
+  },
+  "designKit": {
+    "pin": "Impeccable 08d5b470",
+    "sections": [
+      "SKILL",
+      "operate",
+      "adapt.native",
+      "ios",
+      "layout",
+      "typeset",
+      "harden",
+      "audit.native"
+    ],
+    "verification": "123/123 pinned manifest proof carried from unchanged kit",
+    "access": "text only; no launcher, installer or hooks",
+    "decision": "Preserve existing 30pt mark and Verse scheme; require five real boundary activations plus direct field focus. Source semantics alone do not certify touch.",
+    "artifact": "filter-edges.json and search-mid-field.json; verdict in review report"
+  },
+  "nativeUiEdits": false
+}

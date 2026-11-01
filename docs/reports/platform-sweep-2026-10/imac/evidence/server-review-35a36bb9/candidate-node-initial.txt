@@ -1,0 +1,282 @@
+# TAP outcomes retained; routine fixture logger output omitted.
+# Subtest: binding route: active while the binding holds, with the credential's expiry
+ok 1 - binding route: active while the binding holds, with the credential's expiry
+# Subtest: binding route: every revocation class answers credential_revoked, and nothing else leaks
+ok 2 - binding route: every revocation class answers credential_revoked, and nothing else leaks
+# Subtest: binding route: an expired or forged credential is not a revocation
+ok 3 - binding route: an expired or forged credential is not a revocation
+# Subtest: a successful registration records the registering session's row key, never the id
+ok 4 - a successful registration records the registering session's row key, never the id
+# Subtest: logout detaches this session's device by session_ref even when both other carriers are lost
+ok 5 - logout detaches this session's device by session_ref even when both other carriers are lost
+# Subtest: lookup failure throws; absent explicit preference allows, mute denies
+ok 6 - lookup failure throws; absent explicit preference allows, mute denies
+# Subtest: pending join request targets its current owner without requiring a membership
+ok 7 - pending join request targets its current owner without requiring a membership
+# Subtest: blocks, account restrictions, expired/removed targets and failed reads refuse or retry
+ok 8 - blocks, account restrictions, expired/removed targets and failed reads refuse or retry
+# Subtest: public profile Verse engagement uses publication access; changed access and deleted comment refuse
+ok 9 - public profile Verse engagement uses publication access; changed access and deleted comment refuse
+# Subtest: removed Verse notice remains available; ownership offer requires pending recipient and current owner
+ok 10 - removed Verse notice remains available; ownership offer requires pending recipient and current owner
+# Subtest: friend request withdrawal and friendship removal are current target refusals
+ok 11 - friend request withdrawal and friendship removal are current target refusals
+# Subtest: restored Verse comments recheck exact membership and current recipe after access
+ok 12 - restored Verse comments recheck exact membership and current recipe after access
+# Subtest: push is opt-in: an account that never asked is never queued
+ok 13 - push is opt-in: an account that never asked is never queued
+# Subtest: a non-pushable event is never queued, however the account is configured
+ok 14 - a non-pushable event is never queued, however the account is configured
+# Subtest: the enqueued row captures the binding revision it was queued under
+ok 15 - the enqueued row captures the binding revision it was queued under
+# Subtest: enqueue never throws, whatever goes wrong underneath
+ok 16 - enqueue never throws, whatever goes wrong underneath
+# Subtest: a notification queued for account A is never delivered after account B attaches
+ok 17 - a notification queued for account A is never delivered after account B attaches
+# Subtest: a superseded binding on the same account is also suppressed
+ok 18 - a superseded binding on the same account is also suppressed
+# Subtest: a binding its writer has not confirmed is never sent to: retried until the writer or the sweep settles it
+ok 19 - a binding its writer has not confirmed is never sent to: retried until the writer or the sweep settles it
+# Subtest: an account change still wins over a missing confirmation: the old account's delivery is suppressed, not retried
+ok 20 - an account change still wins over a missing confirmation: the old account's delivery is suppressed, not retried
+# Subtest: a notification already read in the app does not buzz the phone
+ok 21 - a notification already read in the app does not buzz the phone
+# Subtest: a category switched off between enqueue and send is honoured
+ok 22 - a category switched off between enqueue and send is honoured
+# Subtest: a Verse muted after enqueue is honoured
+ok 23 - a Verse muted after enqueue is honoured
+# Subtest: membership that ended after enqueue suppresses an in-Verse notification
+ok 24 - membership that ended after enqueue suppresses an in-Verse notification
+# Subtest: a removal notice still reaches someone whose membership has just ended
+ok 25 - a removal notice still reaches someone whose membership has just ended
+# Subtest: a failed lookup retries instead of sending speculatively
+ok 26 - a failed lookup retries instead of sending speculatively
+# Subtest: an expired attachment is suppressed, not sent
+ok 27 - an expired attachment is suppressed, not sent
+# Subtest: a device the person silenced is suppressed
+ok 28 - a device the person silenced is suppressed
+# Subtest: eligibility reports a gone installation and a gone event distinctly
+ok 29 - eligibility reports a gone installation and a gone event distinctly
+# Subtest: an accepted send is recorded as a receipt, not as a delivery
+ok 30 - an accepted send is recorded as a receipt, not as a delivery
+# Subtest: an invalid token retires the registration, conditional on the binding
+ok 31 - an invalid token retires the registration, conditional on the binding
+# Subtest: an invalid-token verdict about a token we have since replaced retires nothing
+ok 32 - an invalid-token verdict about a token we have since replaced retires nothing
+# Subtest: a configuration failure retries and never touches the registration
+ok 33 - a configuration failure retries and never touches the registration
+# Subtest: a bad payload is terminal and retries nothing
+ok 34 - a bad payload is terminal and retries nothing
+# Subtest: an ambiguous outcome is retried and recorded as uncertain
+ok 35 - an ambiguous outcome is retried and recorded as uncertain
+# Subtest: Retry-After raises the backoff floor
+ok 36 - Retry-After raises the backoff floor
+# Subtest: a namespace from another deployment is terminal, missing configuration is not
+ok 37 - a namespace from another deployment is terminal, missing configuration is not
+# Subtest: a token that will not decrypt is suppressed rather than sent as undefined
+ok 38 - a token that will not decrypt is suppressed rather than sent as undefined
+# Subtest: a pass claims nothing while push is disabled
+ok 39 - a pass claims nothing while push is disabled
+# Subtest: a pass claims nothing when no provider is configured
+ok 40 - a pass claims nothing when no provider is configured
+# Subtest: a pass recovers lapsed leases and expires stale rows before claiming
+ok 41 - a pass recovers lapsed leases and expires stale rows before claiming
+# Subtest: one exploding delivery neither abandons the batch nor holds its lease
+ok 42 - one exploding delivery neither abandons the batch nor holds its lease
+# Subtest: 903: a minor's push in quiet hours is suppressed (minor_quiet_hours); the same moment for an adult is sent
+ok 43 - 903: a minor's push in quiet hours is suppressed (minor_quiet_hours); the same moment for an adult is sent
+# Subtest: 903: a minor outside quiet hours is sent; an unknown zone is quiet; an unreadable age status retries, never sends
+ok 44 - 903: a minor outside quiet hours is sent; an unknown zone is quiet; an unreadable age status retries, never sends
+# Subtest: 903 review D: a failed zone refresh never leaves the older zone trusted; the next recorded zone restores dispatch
+ok 45 - 903 review D: a failed zone refresh never leaves the older zone trusted; the next recorded zone restores dispatch
+# Subtest: 903: a restricted or held account gets no push at all (age_restricted), whatever its zone
+ok 46 - 903: a restricted or held account gets no push at all (age_restricted), whatever its zone
+# Subtest: 903 review D (2): a delayed write from an older registration matches nothing; the newer registration's missing zone stays unknown
+ok 47 - 903 review D (2): a delayed write from an older registration matches nothing; the newer registration's missing zone stays unknown
+# Subtest: 903 review D (reviewer sequence): the older registration's delayed write matches nothing; the LA quiet hours hold
+ok 48 - 903 review D (reviewer sequence): the older registration's delayed write matches nothing; the LA quiet hours hold
+# Subtest: count wording: 1-9 as is, then 9+, with proper singular and plural
+ok 49 - count wording: 1-9 as is, then 9+, with proper singular and plural
+# Subtest: iOS hidden previews: the count travels as one of eleven fixed categories, never as a notification count
+ok 50 - iOS hidden previews: the count travels as one of eleven fixed categories, never as a notification count
+# Subtest: a conversation payload carries only opaque keys, numbers and the generic text
+ok 51 - a conversation payload carries only opaque keys, numbers and the generic text
+# Subtest: the privacy assertion refuses anything outside the v2 grammar
+ok 52 - the privacy assertion refuses anything outside the v2 grammar
+# Subtest: protocol 1: the APNs body and FCM message are byte for byte what they were
+ok 53 - protocol 1: the APNs body and FCM message are byte for byte what they were
+# Subtest: protocol 2: APNs carries the alert decision and the badge; FCM is data-only
+ok 54 - protocol 2: APNs carries the alert decision and the badge; FCM is data-only
+# Subtest: APNs on the wire: the conversation key is the collapse id; the body is the v2 body
+ok 55 - APNs on the wire: the conversation key is the collapse id; the body is the v2 body
+# Subtest: FCM on the wire: a v2 message has no notification block and no collapse key
+ok 56 - FCM on the wire: a v2 message has no notification block and no collapse key
+# Subtest: the cohort: unset is off, 'all' is everyone, a list is exactly those accounts
+ok 57 - the cohort: unset is off, 'all' is everyone, a list is exactly those accounts
+# Subtest: a registration asks for at most what the server speaks; anything else is protocol 1
+ok 58 - a registration asks for at most what the server speaks; anything else is protocol 1
+# Subtest: the stored protocol: read, written only on change, and a missing column is protocol 1
+ok 59 - the stored protocol: read, written only on change, and a missing column is protocol 1
+# Subtest: effective protocol: the cohort is checked first, and off costs no query
+ok 60 - effective protocol: the cohort is checked first, and off costs no query
+# Subtest: a credential verifies for its own binding and nothing else
+ok 61 - a credential verifies for its own binding and nothing else
+# Subtest: a credential cannot be forged, edited, carried across secrets, or used past 30 days
+ok 62 - a credential cannot be forged, edited, carried across secrets, or used past 30 days
+# Subtest: the conversation key is opaque, per installation binding, and computable by the app from its secret
+ok 63 - the conversation key is opaque, per installation binding, and computable by the app from its secret
+# Subtest: protocol 2: a DM is sent as the conversation's current notification
+ok 64 - protocol 2: a DM is sent as the conversation's current notification
+# Subtest: protocol 2: a quiet update, an unknown badge, a superseded push and a read conversation
+ok 65 - protocol 2: a quiet update, an unknown badge, a superseded push and a read conversation
+# Subtest: protocol 2: a failed conversation read retries; it never sends a guess
+ok 66 - protocol 2: a failed conversation read retries; it never sends a guess
+# Subtest: protocol 2: a stale binding is suppressed before any conversation work
+ok 67 - protocol 2: a stale binding is suppressed before any conversation work
+# Subtest: protocol 1 (old builds, or activation off): exactly the v1 payload, no conversation reads
+ok 68 - protocol 1 (old builds, or activation off): exactly the v1 payload, no conversation reads
+# Subtest: protocol 2, other categories: v1 copy, plus the badge on an iPhone only
+ok 69 - protocol 2, other categories: v1 copy, plus the badge on an iPhone only
+# Subtest: payloadFor hands the run decision the delivery and the installation
+ok 70 - payloadFor hands the run decision the delivery and the installation
+# Subtest: a capable build in the cohort is answered protocol 2 with the display bundle
+ok 71 - a capable build in the cohort is answered protocol 2 with the display bundle
+# Subtest: protocol 1 answers: cohort off, no capability (a downgrade), no column, a failed write, no key
+ok 72 - protocol 1 answers: cohort off, no capability (a downgrade), no column, a failed write, no key
+# Subtest: relaunch and token rotation keep the revision, so an issued credential stays valid
+ok 73 - relaunch and token rotation keep the revision, so an issued credential stays valid
+# Subtest: an account switch on the phone is a new binding: the old credential is revoked
+ok 74 - an account switch on the phone is a new binding: the old credential is revoked
+# Subtest: negotiateProtocol without protocol dependencies (pre-v2 harness) is protocol 1
+ok 75 - negotiateProtocol without protocol dependencies (pre-v2 harness) is protocol 1
+# Subtest: display details: a DM names the counterpart the way the Messages list does
+ok 76 - display details: a DM names the counterpart the way the Messages list does
+# Subtest: display details: a group uses its own identity and count, never the latest sender
+ok 77 - display details: a group uses its own identity and count, never the latest sender
+# Subtest: display details: read elsewhere is unread 0 with nothing to show
+ok 78 - display details: read elsewhere is unread 0 with nothing to show
+# Subtest: display details: every refusal is the same 404, and a failed authority read is 503
+ok 79 - display details: every refusal is the same 404, and a failed authority read is 503
+# Subtest: avatar objects: only Rora-hosted pictures this viewer may see; never a proxy
+ok 80 - avatar objects: only Rora-hosted pictures this viewer may see; never a proxy
+# Subtest: the badge: one total, unknown when any part fails, never a fake zero
+ok 81 - the badge: one total, unknown when any part fails, never a fake zero
+# Subtest: routes: the credential is required, and its failures are the documented 401s
+ok 82 - routes: the credential is required, and its failures are the documented 401s
+# Subtest: routes: details are answered for the credential's own account only
+ok 83 - routes: details are answered for the credential's own account only
+# Subtest: routes: avatar is 204 without a picture, private bytes with one, and passes refusals through
+ok 84 - routes: avatar is 204 without a picture, private bytes with one, and passes refusals through
+# Subtest: routes: the badge route reads the session account and reports unknown honestly
+ok 85 - routes: the badge route reads the session account and reports unknown honestly
+# Subtest: routes: a store failure is a 503, never a crash
+ok 86 - routes: a store failure is a 503, never a crash
+# Subtest: a token of the wrong shape for its platform is refused
+ok 87 - a token of the wrong shape for its platform is refused
+# Subtest: a first registration mints an installation the client did not choose
+ok 88 - a first registration mints an installation the client did not choose
+# Subtest: registering again with the same token is idempotent and keeps the binding
+ok 89 - registering again with the same token is idempotent and keeps the binding
+# Subtest: a rotated token keeps the binding, so queued work is not invalidated
+ok 90 - a rotated token keeps the binding, so queued work is not invalidated
+# Subtest: a reinstall presenting the same token adopts the existing row
+ok 91 - a reinstall presenting the same token adopts the existing row
+# Subtest: an installation id belonging to another account cannot be taken over
+ok 92 - an installation id belonging to another account cannot be taken over
+# Subtest: account A → B on one device: B attaches, and A's binding is superseded
+ok 93 - account A → B on one device: B attaches, and A's binding is superseded
+# Subtest: A's detach replayed after B attaches changes nothing
+ok 94 - A's detach replayed after B attaches changes nothing
+# Subtest: detaching someone else's installation answers exactly like detaching a missing one
+ok 95 - detaching someone else's installation answers exactly like detaching a missing one
+# Subtest: an unconfigured build says so honestly instead of pretending to register
+ok 96 - an unconfigured build says so honestly instead of pretending to register
+# Subtest: push is off until asked for, and turning it off detaches nothing
+ok 97 - push is off until asked for, and turning it off detaches nothing
+# Subtest: a per-device switch is separate from the account switch
+ok 98 - a per-device switch is separate from the account switch
+# Subtest: push state names devices without naming tokens
+ok 99 - push state names devices without naming tokens
+# Subtest: a tap resolves only for the account the notification was written for
+ok 100 - a tap resolves only for the account the notification was written for
+# Subtest: a successful registration is remembered in the session that made it
+ok 101 - a successful registration is remembered in the session that made it
+# Subtest: signing out of one phone leaves the account's other phone attached
+ok 102 - signing out of one phone leaves the account's other phone attached
+# Subtest: signing out of the website detaches no phone
+ok 103 - signing out of the website detaches no phone
+# Subtest: a session cannot detach a device another account now holds
+ok 104 - a session cannot detach a device another account now holds
+# Subtest: the binding cookie names only this session's installation
+ok 105 - the binding cookie names only this session's installation
+# Subtest: a concurrent request erases the session's copy of the binding (why the cookie exists)
+ok 106 - a concurrent request erases the session's copy of the binding (why the cookie exists)
+# Subtest: signing out still detaches its own phone after the session copy was erased
+ok 107 - signing out still detaches its own phone after the session copy was erased
+# Subtest: without the cookie, the erased session copy would have left the phone attached
+ok 108 - without the cookie, the erased session copy would have left the phone attached
+# Subtest: a request whose session has already ended writes nothing, and the answer is 401
+ok 109 - a request whose session has already ended writes nothing, and the answer is 401
+# Subtest: a binding created by a session that ends before it looks again is undone, and the answer is 401
+ok 110 - a binding created by a session that ends before it looks again is undone, and the answer is 401
+# Subtest: a session that cannot be read: nothing is written before, an attach is undone after, and the answer is 503
+ok 111 - a session that cannot be read: nothing is written before, an attach is undone after, and the answer is 503
+# Subtest: a live session keeps the binding it created, and the binding names that session
+ok 112 - a live session keeps the binding it created, and the binding names that session
+# Subtest: a renewal of a binding this session already names is not looked at (the hot path)
+ok 113 - a renewal of a binding this session already names is not looked at (the hot path)
+# Subtest: re-labelling another session's binding: a live session takes it, looking before and after
+ok 114 - re-labelling another session's binding: a live session takes it, looking before and after
+# Subtest: re-labelling, but this session has ended: a device no live session holds is released (it signed out)
+ok 115 - re-labelling, but this session has ended: a device no live session holds is released (it signed out)
+# Subtest: re-labelling, but this session has ended: a binding a live session holds is left alone (a newer sign-in)
+ok 116 - re-labelling, but this session has ended: a binding a live session holds is left alone (a newer sign-in)
+# Subtest: a re-label whose session ends before it looks again is undone
+ok 117 - a re-label whose session ends before it looks again is undone
+# Subtest: a renewal that loses its row to a sign-out mid-flight is decided again, and the sign-out wins
+ok 118 - a renewal that loses its row to a sign-out mid-flight is decided again, and the sign-out wins
+# Subtest: a token another account's LIVE session still holds answers 409 token_in_use, not 500, and moves nothing
+ok 119 - a token another account's LIVE session still holds answers 409 token_in_use, not 500, and moves nothing
+# Subtest: account replacement after the previous account's session ended: the phone moves to the account signing in
+ok 120 - account replacement after the previous account's session ended: the phone moves to the account signing in
+# Subtest: the previous account's installation id never moves a phone; the token does
+ok 121 - the previous account's installation id never moves a phone; the token does
+# Subtest: a binding that names no session (written before labels existed) does not move on knowledge of the token alone
+ok 122 - a binding that names no session (written before labels existed) does not move on knowledge of the token alone
+# Subtest: a renewal is conditional on the binding as read: one that lands after a newer sign-in rewrote it is decided again and refused
+ok 123 - a renewal is conditional on the binding as read: one that lands after a newer sign-in rewrote it is decided again and refused
+# Subtest: the previous holder's session cannot be checked: nothing moves, and the answer is 503
+ok 124 - the previous holder's session cannot be checked: nothing moves, and the answer is 503
+# Subtest: this request's own session already ended: nothing moves, and the answer is 401
+ok 125 - this request's own session already ended: nothing moves, and the answer is 401
+# Subtest: a move whose session ends before it looks again is undone: nobody holds the phone, not even the previous account
+ok 126 - a move whose session ends before it looks again is undone: nobody holds the phone, not even the previous account
+# Subtest: once moved, a stale request from the previous account cannot take the phone back
+ok 127 - once moved, a stale request from the previous account cannot take the phone back
+# Subtest: a move is conditional on the holder as read: a binding re-labelled in between is decided again
+ok 128 - a move is conditional on the holder as read: a binding re-labelled in between is decided again
+# Subtest: a binding a registration writes is unconfirmed until the look after the write, then confirmed
+ok 129 - a binding a registration writes is unconfirmed until the look after the write, then confirmed
+# Subtest: the undo fails twice: the binding stays, but unconfirmed (never sent to), and the answer is 401
+ok 130 - the undo fails twice: the binding stays, but unconfirmed (never sent to), and the answer is 401
+# Subtest: the confirmation fails twice: the registration still succeeds, and the binding waits for the sweep
+ok 131 - the confirmation fails twice: the registration still succeeds, and the binding waits for the sweep
+# Subtest: a renewal of an unconfirmed binding by the session that wrote it looks after, and confirms
+ok 132 - a renewal of an unconfirmed binding by the session that wrote it looks after, and confirms
+# Subtest: a re-label stores the binding unconfirmed until its look after the write
+ok 133 - a re-label stores the binding unconfirmed until its look after the write
+# Subtest: a sign-out's detach leaves alone a binding a newer session renewed, and takes one that names no session
+ok 134 - a sign-out's detach leaves alone a binding a newer session renewed, and takes one that names no session
+# Subtest: a sign-out never waits on its push detach longer than its bound, and never throws
+not ok 135 - a sign-out never waits on its push detach longer than its bound, and never throws
+  location: '/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-35a36bb9/backend-logic/tests/pushRegistration.test.mjs:867:1'
+  failureType: 'cancelledByParent'
+  error: 'Promise resolution is still pending but the event loop has already resolved'
+1..135
+# tests 135
+# suites 0
+# pass 134
+# fail 0
+# cancelled 1
+# skipped 0
+# todo 0

@@ -1,0 +1,22 @@
+{
+  "source": "de0dae8a0e5e246c455c953cc41ed3e87edc679c",
+  "clientBindingsFrom": "7edbe7bcce84e043a271e4f525ebfa3245a69f1a",
+  "checked": 349,
+  "mismatches": [],
+  "activationAllowed": false,
+  "guards": {
+    "rora-frontend/vercel.json": {
+      "de0dae8a0e5e246c455c953cc41ed3e87edc679c": false,
+      "HEAD": false
+    },
+    "rora-landing/vercel.json": {
+      "de0dae8a0e5e246c455c953cc41ed3e87edc679c": false,
+      "HEAD": false
+    },
+    "rora-waitlist/vercel.json": {
+      "de0dae8a0e5e246c455c953cc41ed3e87edc679c": false,
+      "HEAD": false
+    }
+  },
+  "newerClientNote": "Author reports only 346/349 on Android22dafa0d due to its pending Auth/Login/oauthErrorCopy changes; candidate binding refresh remains separate."
+}

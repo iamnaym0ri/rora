@@ -1,0 +1,44 @@
+{
+  "proof": "offline assertions of installed native/Inspector receipts; not a live rerun",
+  "execution": "imac-mvt0ugoe-mh3ol",
+  "account": 28,
+  "assetsMatching": 152,
+  "inputHashes": "4/4 match adf59359",
+  "allFiveDraftActionValuesPreserved": true,
+  "originalFailedRowsExact": 3,
+  "showcaseDraftRowExact": true,
+  "emptyMessageDraftDelta": "timestamp and row hash only; value unchanged, no text or files",
+  "beforeJournalHash": "891c6e6ae4a0dedb50db0041d6287f7704d6511e696718090e2d057589aa115f",
+  "afterJournalHash": "a29f619e919663ba6da52fccd528d20407bd87722d1845cc7911efed90f3210b",
+  "durableMatchesWorking": true,
+  "counts": {
+    "drafts": 2,
+    "actions": 3,
+    "mutations": 0
+  },
+  "cleanup": {
+    "message337": "DELETE200 once; absent on native reopen and GET200",
+    "showcaseDraft": "retained; no UI discard control",
+    "uploadCa58256e": "UNKNOWN server state; retained original coordinate, no retry"
+  },
+  "nativeTaps": 23,
+  "nativeSwipes": 2,
+  "keyboard": "one native anShow search entry and accessory dismissal; no social text",
+  "finalPhone": "Rora foreground Feed shell, BODY, zero dialogs; captured Feed loading frame",
+  "automation": "stopped; 8100/9100 stopped, lock free",
+  "findings": {
+    "total": 18,
+    "severity": {
+      "P1": 8,
+      "P2": 7,
+      "P0": 3
+    },
+    "status": {
+      "open": 11,
+      "fixed-unverified": 6,
+      "duplicate": 1
+    }
+  },
+  "assertions": "pass",
+  "limits": "No full ledger reversal, staged storage proof, product fix, distribution validation or owner acceptance."
+}

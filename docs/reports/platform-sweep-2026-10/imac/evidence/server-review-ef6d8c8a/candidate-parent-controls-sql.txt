@@ -1,0 +1,28 @@
+postgres (PostgreSQL) 18.4
+(node:5329) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5329) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-ef6d8c8a/source/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/josh/Projects/rora-main-b4/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[16:08:22.462] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+PASS migration 13 refuses without 12; then 12 and 13 apply, and 13 applies again (idempotent)
+PASS catalog: RLS on, no policy, service_role SELECT only on the three tables; EXECUTE on the five callable functions only for service_role; the cleanup trigger exists
+PASS controls read: both sides see revision 0, the teen's effective values, the allowed (more private) values, purchases not offered and the §509.052 items not alterable; an outsider gets 404
+PASS controls write (parent): locks DMs to friends and the profile to private, a 60-minute limit; applied to the teen's settings FIRST, then recorded with its operation; the teen is told
+PASS controls: the same key answers the recorded result; a different body is 409; a stale revision is 409 with the current controls; loosening and bad limits are 422; the teen can't write (404)
+PASS owner decision 30 Oct: the parent LOOSENS Rora's own 16-17 defaults (DMs from everyone, the personalised feed, adult discovery): recorded with restore_on_end FIRST, then applied; the teen is told
+PASS the teen's own settings save: a change to a value the parent set is refused (setting_locked_by_parent); the set value itself is accepted; minor-mode rules are not settings
+PASS heartbeat: credited only for the time since that session's previous heartbeat, capped at 60 s; a repeat adds nothing; a gap over 300 s marks the day; an unsupervised account records nothing
+PASS usage read (both sides): today's seconds, earlier days unknown (null), never 0; the limit and a reset at the next local midnight
+PASS the daily limit at requireAuth: below it nothing; at it, a content request is 423 parent_time_limit_reached; settings read, the parent link and the heartbeat stay open; other accounts are never checked
+PASS data (§509.103): the parent reviews and downloads (each logged for both sides; content as counts only); the teen and an outsider can't (404)
+PASS data delete (parent): profile_text, avatar and usage are deleted, the account stays; recorded with its operation; a repeat answers the record; the teen is told
+PASS rollback 13 refuses while controls exist
+PASS ending the link (any side) RESTORES every loosened setting to the 16-17 default in the same transaction (the real trigger), keeps the tightened ones, and removes the controls and usage: locks gone, the heartbeat records nothing, the limit no longer applies
+PASS retention and rollback: usage older than 30 days is deleted by the retention function; rollback 13 then drops its trigger, functions and tables and leaves 12
+15 passed, 0 failed

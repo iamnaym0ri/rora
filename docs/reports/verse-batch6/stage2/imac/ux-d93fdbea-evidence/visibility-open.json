@@ -1,0 +1,131 @@
+{
+  "at": "2026-10-28T08:06:29.236Z",
+  "path": "/verse/anotherr-r/feed",
+  "outer": 0,
+  "keyboard": 0,
+  "offset": 0,
+  "scale": 1,
+  "headings": [
+    {
+      "text": "Add link",
+      "rect": {
+        "x": 18,
+        "y": 201,
+        "width": 378,
+        "height": 28.59375,
+        "top": 201,
+        "right": 396,
+        "bottom": 229.59375,
+        "left": 18
+      }
+    },
+    {
+      "text": "Visibility",
+      "rect": {
+        "x": 21,
+        "y": 651.40625,
+        "width": 75.109375,
+        "height": 25.1875,
+        "top": 651.40625,
+        "right": 96.109375,
+        "bottom": 676.59375,
+        "left": 21
+      }
+    }
+  ],
+  "scrolls": [
+    {
+      "class": "v-command-panel-body",
+      "top": 0,
+      "height": 703,
+      "scrollHeight": 703,
+      "rect": {
+        "x": 0,
+        "y": 159,
+        "width": 414,
+        "height": 703,
+        "top": 159,
+        "right": 414,
+        "bottom": 862,
+        "left": 0
+      }
+    },
+    {
+      "class": "v-command-panel-content",
+      "top": 0,
+      "height": 703,
+      "scrollHeight": 757,
+      "rect": {
+        "x": 0,
+        "y": 159,
+        "width": 414,
+        "height": 703,
+        "top": 159,
+        "right": 414,
+        "bottom": 862,
+        "left": 0
+      }
+    }
+  ],
+  "reportOpen": false,
+  "choiceLayers": [
+    {
+      "rect": {
+        "x": 0,
+        "y": 589,
+        "width": 414,
+        "height": 307,
+        "top": 589,
+        "right": 414,
+        "bottom": 896,
+        "left": 0
+      },
+      "choices": [
+        {
+          "text": "Owner only",
+          "pressed": "false",
+          "rect": {
+            "x": 21,
+            "y": 702,
+            "width": 372,
+            "height": 53,
+            "top": 702,
+            "right": 393,
+            "bottom": 755,
+            "left": 21
+          }
+        },
+        {
+          "text": "Members",
+          "pressed": "true",
+          "rect": {
+            "x": 21,
+            "y": 755,
+            "width": 372,
+            "height": 53,
+            "top": 755,
+            "right": 393,
+            "bottom": 808,
+            "left": 21
+          }
+        },
+        {
+          "text": "Public",
+          "pressed": "false",
+          "rect": {
+            "x": 21,
+            "y": 808,
+            "width": 372,
+            "height": 53,
+            "top": 808,
+            "right": 393,
+            "bottom": 861,
+            "left": 21
+          }
+        }
+      ]
+    }
+  ],
+  "visibility": "Members",
+  "focus": "Close overlay"
+}

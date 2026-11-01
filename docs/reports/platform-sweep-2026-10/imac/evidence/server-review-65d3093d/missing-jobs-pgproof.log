@@ -1,0 +1,16 @@
+(node:83086) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+postgres (PostgreSQL) 18.4
+[15:06:43.748] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+PASS D-066: the API role calls it; only held subjects with NO job, in keyset order
+PASS keyset: strictly after the cursor; the limit applies after the 'no job' filter
+PASS bounded whatever the caller asks: NULL/0/negative -> 200, above 1000 -> 1000
+PASS the REAL sweep over the real function: repeated bounded ticks reach every missing subject past persistent failures
+PASS anon and authenticated cannot execute it; it is STABLE and SECURITY INVOKER; it runs in a READ ONLY transaction
+PASS callable inside BEGIN TRANSACTION READ ONLY (writes nothing)
+PASS rollback drops the function and changes no row
+7 passed, 0 failed

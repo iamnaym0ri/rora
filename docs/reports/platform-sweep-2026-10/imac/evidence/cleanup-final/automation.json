@@ -1,0 +1,23 @@
+{
+  "execution": "imac-mvt0ugoe-mh3ol",
+  "gate": {
+    "action": "ios-build",
+    "go": true,
+    "use": "existing signed WDA test-without-building; no Rora build/install"
+  },
+  "start": {
+    "ready": true,
+    "runnerPid": 75855,
+    "forward8100": 75853,
+    "forward9100": 75854
+  },
+  "stop": {
+    "ok": true,
+    "runnerPid": 75855,
+    "forward8100": 75853,
+    "forward9100": 75854
+  },
+  "lockHolder": null,
+  "passcodeInputByAgent": false,
+  "settingsChangedByAgent": false
+}

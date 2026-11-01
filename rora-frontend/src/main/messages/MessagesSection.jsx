@@ -1,4 +1,4 @@
-import { isUnusableFileMessage, unusableFileError, unusableFileCode } from '../../platform/mediaRefusal.js';
+import { isUnusableFileMessage, unusableFileError, unusableFileCode, unusableFileMessage } from '../../platform/mediaRefusal.js';
 import { ReliableSendTransportError } from '../../blocks/features/channel-hub/runtime/send/reliableSendTransport.js';
 import { openSharedVersePost } from '../components/SharedVersePostDialog.jsx';
 import NativeVerseTitle from '../feed/NativeVerseTitle.jsx';
@@ -16,7 +16,7 @@ import { NATIVE_STAGED_ENDPOINT, nativeAttachmentRefusal } from './lib/nativeAtt
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import { isMediaActive, observeMediaActivity } from '../../platform/mediaLifecycle.js';
 import { useDurableDraft } from '../../platform/useDurableDraft.js';
-import { useReliableSubmissions } from '../../platform/useReliableAction.js';
+import { composingAttachments, composingHubAttachments, useReliableSubmissions } from '../../platform/useReliableAction.js';
 import { createSendQueues } from './lib/sendQueues.js';
 import { senderMediaView, MEDIA_REMOVED_MESSAGE } from './lib/admissionState.js';
 import { scanRetrySubmission, scanRetrySource, scanRetryKey, rememberScanRetry } from './lib/admissionRetry.js';
@@ -2825,6 +2825,37 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     event.target.value = "";
   }, [composerCanSendMedia, composerUsesSingleNativeMedia, composerFiles, setSavedDraft, lookIntoFileRefusal]);
 
+  const composingTarget = activeMode === 'main' && selectedThreadId
+    ? { threadId: String(selectedThreadId) }
+    : activeMode === 'lookInto' && lookIntoThread && !isNativeLookIntoTarget(lookIntoThread)
+      ? { verseKey: lookIntoThread.verseKey, verseId: lookIntoThread.verseId == null ? null : Number(lookIntoThread.verseId), threadId: String(lookIntoThread.threadId) } : null;
+  const composingTargetKey = JSON.stringify(composingTarget);
+  useEffect(() => {
+    if (!MESSAGE_ATTACHMENT_RELEASE.enabled || !composingTargetKey || composingTargetKey === 'null' || !composerFiles.length) return;
+    const owned = recoveryOwner(user?.id), scope = draftScope;
+    const current = () => owned() && draftScopeRef.current === scope;
+    void composingAttachments.select(user?.id, scope, JSON.parse(composingTargetKey), composerFiles.map(draft => draft.file), (file, code) => {
+      if (!current()) return;
+      setComposerFiles(old => { const removed = old.filter(item => item.file === file); removed.forEach(revokeComposerDraft); return old.filter(item => item.file !== file); });
+      setAttachmentsNotice(unusableFileMessage(code));
+    }).catch(() => { /* Unknown stages stay with the draft; Send reads their status. */ });
+  }, [composerFiles, composingTargetKey, draftScope, user?.id]);
+
+  const composingHubTarget = activeMode === 'lookInto' && lookIntoThread?.surfaceKind === LOOK_INTO_MEDIUM.CHANNEL
+    ? { verseId: Number(lookIntoThread.verseId), roomId: Number(lookIntoThread.roomId), channelId: Number(lookIntoThread.channelId) } : null;
+  const composingHubTargetKey = JSON.stringify(composingHubTarget);
+  useEffect(() => {
+    if (composingHubTargetKey === 'null' || !composerFiles.length) return;
+    void composingHubAttachments.select(user?.id, draftScope, JSON.parse(composingHubTargetKey), composerFiles.map(draft => draft.file))
+      .catch(error => {
+        if (draftScopeRef.current !== draftScope || String(nativeSessionBoundary.account()) !== String(user?.id)) return;
+        if (error.file && unusableFileCode(error.category)) {
+          setComposerFiles(old => old.filter(draft => { if (draft.file !== error.file) return true; revokeComposerDraft(draft); return false; }));
+          setAttachmentsNotice(unusableFileMessage(error.category));
+        }
+      });
+  }, [composerFiles, composingHubTargetKey, draftScope, user?.id]);
+
   const reorderComposerFiles = useCallback((fromId, toId) => {
     const next = reorderAttachments(composerFiles, fromId, toId);
     if (next === composerFiles) return;
@@ -3581,7 +3612,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     preparingSendRef.current = true;
     preparingScopesRef.current.add(actions.scope);
     try {
-      await actions.prepare(payload);
+      const composing = pendingFiles.length ? await composingAttachments.snapshot(user.id, draftScope,
+        { threadId: String(selectedThreadId) }, pendingFiles.map(draft => draft.file)) : null;
+      await actions.prepare(payload, composing);
+      if (composing) await composingAttachments.consumed(user.id, draftScope, composing.id);
     } catch (error) {
       setMessages((prev) => prev.filter((shown) => String(shown.id) !== String(optimisticId)));
       toast.error(error?.message || "This message couldn’t be saved to send. Your draft is kept.");
@@ -3595,7 +3629,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     setSelectedGif((old) => (old === selectedGif ? null : old));
     enqueueMainMessage({ optimisticId, threadId: selectedThreadId, payload, files: pendingFiles, row, actions });
     preparingScopesRef.current.delete(actions.scope);
-  }, [enqueueMainMessage, mainSubmissions, setSavedDraft, composerCanSendMedia, composerFiles, composerReply, composerText, selectedGif, selectedThreadId, user?.id]);
+  }, [enqueueMainMessage, mainSubmissions, setSavedDraft, draftScope, composerCanSendMedia, composerFiles, composerReply, composerText, selectedGif, selectedThreadId, user?.id]);
 
   // After a restart the journal still has a message's words, but not its files
   // (they are never stored): the same files are picked again and verified
@@ -3912,9 +3946,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       setNativeLocal(old => ({ ...old, [handle.scope]: local }));
       nativeFlights.current.add(handle.scope);
       try {
+        const composing = await composingAttachments.snapshot(user.id, draftScope,
+          { verseKey: target.verseKey, verseId: target.verseId == null ? null : Number(target.verseId), threadId: String(target.threadId) }, pendingFiles.map(draft => draft.file));
         const prepared = await handle.prepare({ verseKey: target.verseKey, verseId: target.verseId == null ? null : Number(target.verseId), threadId: String(target.threadId),
           ...(body ? { text: body } : {}), ...(replyToMessageId ? { replyToMessageId: String(replyToMessageId) } : {}),
-          ...(gif ? { gif } : {}), files: pendingFiles.map(draft => draft.file) });
+          ...(gif ? { gif } : {}), files: pendingFiles.map(draft => draft.file) }, composing);
+        if (composing) await composingAttachments.consumed(user.id, draftScope, composing.id);
         submitted(); // The exact text and source descriptors are durable before dispatch.
         setNativeLocal(old => ({ ...old, [handle.scope]: { ...local, preparing: false, row: prepared.row } }));
         if (nativeSendLock.current === handle.scope) { nativeSendLock.current = false; if (current()) setLookIntoSending(false); }
@@ -3979,7 +4016,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
     try {
       if (isNativeLookIntoTarget(target)) {
-        const result = await sendNativeLookIntoReply(axios, target, {
+        const hubMedia = target.surfaceKind === LOOK_INTO_MEDIUM.CHANNEL && pendingFiles.length > 0;
+        const result = hubMedia ? await composingHubAttachments.send(user.id, draftScope,
+          { verseId: Number(target.verseId), roomId: Number(target.roomId), channelId: Number(target.channelId) },
+          { text: body, files: pendingFiles.map(draft => draft.file), replyToMessageId: activeReply?.messageId || null })
+          : await sendNativeLookIntoReply(axios, target, {
           text: body,
           files: pendingFiles,
           gif,
@@ -3999,6 +4040,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
           setUploadPercent(0);
           return;
         }
+        if (hubMedia) await composingHubAttachments.consumed(user.id, draftScope);
         if (!submitted()) return;
         pendingFiles.forEach(revokeComposerDraft);
         await loadLookIntoThread(target, { silent: true, markReadOnLoad: true });

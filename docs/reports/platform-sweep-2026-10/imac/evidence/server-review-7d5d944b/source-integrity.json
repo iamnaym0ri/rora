@@ -1,0 +1,29 @@
+{
+  "reviewedSource": "7d5d944b3b9b56ff5f13778de2a03ded25214138",
+  "base": "65d3093d641aa268ab91f2d24ea5395cd7b51c93",
+  "changedBindingsVerified": {
+    "backend-logic/middlewares/requireAuth.js": "73d10eba82c26c715c05841fda48a263bddb66726d7cf96f34e023120aca5085",
+    "backend-logic/moderationArch/privilege/privilegePolicyGate.js": "1d0582de026a50f76a5d71b1a1610519915af97b9ea101417007d25464bb30d8",
+    "backend-logic/moderationArch/privilege/privilegeRouter.js": "ac7f8d5d9da78c446966b6d84d9a942d61084651df45675b5e41c8dc0146e95d",
+    "backend-logic/roraArch/contracts/accountDeletion.js": "5b51f4bfb8de472cfe29c5095d732925bcc6475af47ae77c0cbfd7045f6628c4",
+    "backend-logic/roraArch/services/accountLifecycleScheduler.js": "4a6f709af1412d2f02693d1e565585a2df4af3c7c12cde156b9ff322e95be7ba",
+    "backend-logic/roraArch/services/authOnboardingService.js": "4ab9f311dfc7addbf4d428fc04ea2e0bb7fb23713b255eb2dd41ec7250e9c967"
+  },
+  "activationAllowed": false,
+  "otherLegalFieldsUnchanged": true,
+  "deployGuards": {
+    "HEAD:rora-frontend/vercel.json": false,
+    "HEAD:rora-landing/vercel.json": false,
+    "HEAD:rora-waitlist/vercel.json": false,
+    "7d5d944b3b9b56ff5f13778de2a03ded25214138:rora-frontend/vercel.json": false,
+    "7d5d944b3b9b56ff5f13778de2a03ded25214138:rora-landing/vercel.json": false,
+    "7d5d944b3b9b56ff5f13778de2a03ded25214138:rora-waitlist/vercel.json": false
+  },
+  "migrationHashes": {
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_09_store_age_hold_reasons.sql": "7a31cf6a00d5a378788ac9c45bb220cd713904998ac870a2f498f79a4f629442",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_07_age_signals_time_zone.rollback.sql": "5722d1fa5f9924d44f942ed7b2f61d384e0ef771af0eb842626d892252f35c5e",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_09_store_age_hold_reasons.rollback.sql": "6d36d199a510aa45380725d319647328d8b3942509816382a3f8f938e7e33f16",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_07_age_signals_time_zone.sql": "7088adc0424d65a5c070af712b8513e4e5daf289a7b7256f8094ca227912a1de"
+  },
+  "exactCandidateBlobComparisons": 2430
+}

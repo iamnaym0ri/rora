@@ -27,6 +27,8 @@ export const verseChatSendSchema = z.object({
     .max(2000, "Message too long")
     .optional()
     .nullable(),
+  // CS6-ROOM-RETRY (cs6-room-retry): the failed original a keyed send replaces. Only with Idempotency-Key.
+  replacesMessageId: z.string().uuid().optional().nullable(),
   replyToId: z.union([
     z.number().int().positive(),
     z.string().min(1),

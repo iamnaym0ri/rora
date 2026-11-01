@@ -1,0 +1,26 @@
+[
+  {
+    "path": "docs/reports/verse-batch6/stage2/android/client-candidate.md",
+    "expected": "68f9288a0ad91fdd1442ab0a2d6f076d0a7f2b6d3a9d8d777254ad49f3760b87",
+    "actual": "68f9288a0ad91fdd1442ab0a2d6f076d0a7f2b6d3a9d8d777254ad49f3760b87",
+    "match": true
+  },
+  {
+    "path": "docs/reports/verse-batch6/stage2/android/client-candidate-proof.md",
+    "expected": "82ede55100653ad1cb14e359bc20fc253f7274fb18faf696ff01e566d22a8e13",
+    "actual": "82ede55100653ad1cb14e359bc20fc253f7274fb18faf696ff01e566d22a8e13",
+    "match": true
+  },
+  {
+    "path": "docs/reports/verse-batch6/stage2/android/candidate-evidence/android-install-receipt.json",
+    "expected": "cfe6222ed3f25d5c691cb04fb475295b68b26898bf5729e8cb275c5991e26495",
+    "actual": "cfe6222ed3f25d5c691cb04fb475295b68b26898bf5729e8cb275c5991e26495",
+    "match": true
+  },
+  {
+    "path": "docs/batch6/agent-context/android.md",
+    "expected": "dea9bd80e508474183836da363aca744de8e466df18f04c6fd0d5bca13de9e1c",
+    "actual": "dea9bd80e508474183836da363aca744de8e466df18f04c6fd0d5bca13de9e1c",
+    "match": true
+  }
+]

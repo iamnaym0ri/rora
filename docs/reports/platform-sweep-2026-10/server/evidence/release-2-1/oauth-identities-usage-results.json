@@ -1,0 +1,211 @@
+{
+  "startedAt": "2026-10-31T23:01:38.891Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "tableAcl": {
+      "label": "acl",
+      "ok": true,
+      "rows": [
+        {
+          "grantee": "anon",
+          "priv": "MAINTAIN"
+        },
+        {
+          "grantee": "anon",
+          "priv": "SELECT"
+        },
+        {
+          "grantee": "authenticated",
+          "priv": "DELETE"
+        },
+        {
+          "grantee": "authenticated",
+          "priv": "MAINTAIN"
+        },
+        {
+          "grantee": "authenticated",
+          "priv": "SELECT"
+        },
+        {
+          "grantee": "postgres",
+          "priv": "DELETE"
+        },
+        {
+          "grantee": "postgres",
+          "priv": "INSERT"
+        },
+        {
+          "grantee": "postgres",
+          "priv": "MAINTAIN"
+        },
+        {
+          "grantee": "postgres",
+          "priv": "REFERENCES"
+        },
+        {
+          "grantee": "postgres",
+          "priv": "SELECT"
+        },
+        {
+          "grantee": "postgres",
+          "priv": "TRIGGER"
+        },
+        {
+          "grantee": "postgres",
+          "priv": "TRUNCATE"
+        },
+        {
+          "grantee": "postgres",
+          "priv": "UPDATE"
+        },
+        {
+          "grantee": "service_role",
+          "priv": "DELETE"
+        },
+        {
+          "grantee": "service_role",
+          "priv": "INSERT"
+        },
+        {
+          "grantee": "service_role",
+          "priv": "MAINTAIN"
+        },
+        {
+          "grantee": "service_role",
+          "priv": "REFERENCES"
+        },
+        {
+          "grantee": "service_role",
+          "priv": "SELECT"
+        },
+        {
+          "grantee": "service_role",
+          "priv": "TRIGGER"
+        },
+        {
+          "grantee": "service_role",
+          "priv": "TRUNCATE"
+        },
+        {
+          "grantee": "service_role",
+          "priv": "UPDATE"
+        }
+      ],
+      "rowCount": 21
+    },
+    "columnAcls": {
+      "label": "colacl",
+      "ok": true,
+      "rows": [
+        {
+          "n": 0
+        }
+      ],
+      "rowCount": 1
+    },
+    "rls": {
+      "label": "rls",
+      "ok": true,
+      "rows": [
+        {
+          "relrowsecurity": true,
+          "relforcerowsecurity": false
+        }
+      ],
+      "rowCount": 1
+    },
+    "policies": {
+      "label": "pol",
+      "ok": true,
+      "rows": [
+        {
+          "policyname": "owner_delete",
+          "roles": "{authenticated}",
+          "cmd": "DELETE"
+        },
+        {
+          "policyname": "owner_select",
+          "roles": "{authenticated}",
+          "cmd": "SELECT"
+        }
+      ],
+      "rowCount": 2
+    },
+    "triggers": {
+      "label": "trg",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "functions": {
+      "label": "fn",
+      "ok": true,
+      "rows": [
+        {
+          "fn": "public.disconnect_oauth_identity_v1",
+          "definer": true,
+          "anon_exec": false,
+          "auth_exec": false
+        },
+        {
+          "fn": "public.protected_fields_copies_progress_v1",
+          "definer": true,
+          "anon_exec": false,
+          "auth_exec": false
+        },
+        {
+          "fn": "public.protected_fields_progress_v1",
+          "definer": true,
+          "anon_exec": false,
+          "auth_exec": false
+        }
+      ],
+      "rowCount": 3
+    },
+    "views": {
+      "label": "views",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "dependents": {
+      "label": "deps",
+      "ok": true,
+      "rows": [
+        {
+          "kind": "pg_policy",
+          "n": 2
+        }
+      ],
+      "rowCount": 1
+    },
+    "publications": {
+      "label": "pub",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "column": {
+      "label": "col",
+      "ok": true,
+      "rows": [
+        {
+          "n": 0
+        }
+      ],
+      "rowCount": 1
+    },
+    "serverVersion": {
+      "label": "ver",
+      "ok": true,
+      "rows": [
+        {
+          "v": "17.6"
+        }
+      ],
+      "rowCount": 1
+    }
+  }
+}

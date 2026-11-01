@@ -1,0 +1,36 @@
+{
+  "at": "2026-10-29T00:08:23.352987+00:00",
+  "method": "native capture; DOM read-only localization",
+  "screenshot": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-flows/private/17-owner-preview.png",
+  "sha256": "8663c47fff564c989485e6f8c24097df37758d7aca685697c7f539091f26a1f1",
+  "view": {
+    "origin": "capacitor://app.rorasocial.com",
+    "path": "/main/verses",
+    "focus": "BUTTON",
+    "dialogs": 1,
+    "outer": 0,
+    "viewport": {
+      "width": 414,
+      "height": 896,
+      "vv": 896
+    },
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Close",
+        "text": "",
+        "type": "button",
+        "rect": {
+          "x": 359,
+          "y": 457.609375,
+          "width": 40,
+          "height": 40,
+          "top": 457.609375,
+          "right": 399,
+          "bottom": 497.609375,
+          "left": 359
+        }
+      }
+    ]
+  }
+}

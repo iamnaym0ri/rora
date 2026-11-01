@@ -1,0 +1,29 @@
+{
+  "scope": [
+    "pgproof-local18.txt",
+    "commandPanelPhase7.contract.mjs.txt",
+    "controlPlaneCore.contract.mjs.txt",
+    "childSafetyAuditCoverage.contract.mjs.txt",
+    "healthProbes.contract.mjs.txt",
+    "operatorMediaUpload.test.mjs.txt",
+    "pgproof-null-boundary.txt",
+    "healthExtension.contract.mjs.txt",
+    "commandPanelPhase4.contract.mjs.txt",
+    "channelHubPrivateAttachmentLifecycle.contract.mjs.txt",
+    "focused-tests.txt",
+    "modMediaSafetyMatureRules.contract.mjs.txt",
+    "stagedMediaUpload.test.mjs.txt",
+    "privilegeContract.mjs.txt",
+    "pgproof-attempt.txt"
+  ],
+  "patterns": {
+    "fixture-key": 0,
+    "BEGIN PRIVATE KEY": 0,
+    "BEGIN RSA PRIVATE KEY": 0,
+    "fixture-agent/1.0": 0,
+    "203.0.113.45": 0,
+    "contentCiphertextSha256": 0,
+    "factsCiphertext": 0
+  },
+  "limit": "bounded literals/field names, not entropy analysis; no production logs read"
+}

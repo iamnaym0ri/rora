@@ -1,0 +1,73 @@
+{
+  "source": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+  "snapshotFiles": [
+    {
+      "path": "rora-frontend/src/index.css",
+      "sha256": "6eee87bff57dad6cd62d36e413a576e9cc4c37298df828944e7845515076ed2c",
+      "snapshotMatchesGit": true
+    },
+    {
+      "path": "rora-frontend/src/main/main.css",
+      "sha256": "89f2841b68cb968f5ea6411537aa5256b9c46dc458fd6c2eba7115070b9181b4",
+      "snapshotMatchesGit": true
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx",
+      "sha256": "2fc6f3f85a87802e1ba15f14b0813ccc932a8ccc83d8992fefe40bb0497b4fbe",
+      "snapshotMatchesGit": true
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsSessionSection.jsx",
+      "sha256": "2bf2f4188d563bd45d0a856e3bf808a37e10571fc4f4e53711e053fe8476a257",
+      "snapshotMatchesGit": true
+    },
+    {
+      "path": "rora-frontend/src/main/settings/SettingsPage.jsx",
+      "sha256": "9a92ca885d7c8cd896fe3c453162f57943154d53daeaf76adef5f0b0e51dd0bf",
+      "snapshotMatchesGit": true
+    },
+    {
+      "path": "rora-frontend/src/commands/pages/CommandTaskPage.jsx",
+      "sha256": "89b7c08730ccdc65db3c823c6043fc841ccb1e6bc407c6ef01d67dda134fd725",
+      "snapshotMatchesGit": true
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/commandPanelBlock.jsx",
+      "sha256": "cf7554eacbec661386e46351219b3e18ae9e07685efd45941e4fe171c1cbaeb7",
+      "snapshotMatchesGit": true
+    },
+    {
+      "path": "rora-frontend/src/verse-showcase.css",
+      "sha256": "b810f4188b5a93b54bccabfeb607681ec37fd62c69c04b73565ab28717b05447",
+      "snapshotMatchesGit": true
+    },
+    {
+      "path": "rora-frontend/src/pages/VersePreviewPage.jsx",
+      "sha256": "8b2356d4ded2dd842e1d6d45c6e813e9d52d67b8de50ad1c9ad501effe83106a",
+      "snapshotMatchesGit": true
+    },
+    {
+      "path": "rora-frontend/src/main/sections/VersesSection.jsx",
+      "sha256": "0b8f9fa33de7b36da4cbe23a51056ff6f78367eae24bc029758ab1c404a205b2",
+      "snapshotMatchesGit": true
+    }
+  ],
+  "previousReview": "c0d3fcfe",
+  "delta": [
+    {
+      "path": "rora-frontend/src/commands/pages/CommandTaskPage.jsx",
+      "diffSha256": "655e97bec27dead79ae0f1a5b6347061d339d5562617dde43f0d2d513673496e",
+      "changed": true
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/commandPanelBlock.jsx",
+      "diffSha256": "c35564ceb41dfb2c002fdd883f8a6562a46bfc15d3dc371b38874b05087e343b",
+      "changed": true
+    },
+    {
+      "path": "rora-frontend/src/verse-showcase.css",
+      "diffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "changed": false
+    }
+  ]
+}

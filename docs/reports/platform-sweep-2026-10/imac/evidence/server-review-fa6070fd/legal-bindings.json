@@ -1,0 +1,61 @@
+{
+  "changedBindings": [
+    {
+      "path": "backend-logic/moderationArch/privilege/privilegePolicyGate.js",
+      "source": "fa6070fd54abb53035a4897f15cab73fd41d68a0",
+      "match": true
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privilegeRouter.js",
+      "source": "fa6070fd54abb53035a4897f15cab73fd41d68a0",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/mainController.js",
+      "source": "fa6070fd54abb53035a4897f15cab73fd41d68a0",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/verseController.js",
+      "source": "fa6070fd54abb53035a4897f15cab73fd41d68a0",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/Auth.jsx",
+      "source": "5a839678b814c1d3309162d751796ebdb54ab59a",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main.jsx",
+      "source": "5a839678b814c1d3309162d751796ebdb54ab59a",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/InfoPageFrame.jsx",
+      "source": "5a839678b814c1d3309162d751796ebdb54ab59a",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/InfoRouteHost.jsx",
+      "source": "5a839678b814c1d3309162d751796ebdb54ab59a",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/LegalDocument.jsx",
+      "source": "5a839678b814c1d3309162d751796ebdb54ab59a",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/infoNavigation.js",
+      "source": "5a839678b814c1d3309162d751796ebdb54ab59a",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/vite.config.js",
+      "source": "5a839678b814c1d3309162d751796ebdb54ab59a",
+      "match": true
+    }
+  ],
+  "otherReleaseFieldsUnchanged": true,
+  "activationAllowed": false
+}

@@ -1,0 +1,69 @@
+PLATFORM-SWEEP release 2, REVISION 2: assembly checks
+Task server-assemble, exec server-mvws1y3e-oesuf, 2026-10-31. Rev 1 (68c9945a) was never deployed (CI red, #1551).
+Product commit: 154619f04ea51290246eb5eff0d6ca9a7f8e81c2 (R = the docs commit on top). Node v24.14.1 locally (CI uses Node 22).
+
+INPUTS
+- server 8736a8b3fb4503856fb1c97f65daf38ebf98f821 (iMac PASS #1575)
+- client cfb9e32d53dfa8cdcbbcb335b7afb422701b31ab (server client-contract #1569 and #1579; iMac parity #1580)
+- iOS 2f5ea072a27f21cf2c1786af13b683bcd01112d2 (server ios-review #1442)
+- legal files by path from 4731119a (as in rev 1); portal dist from b91c9bc0
+- interim note 2: coord/platform-sweep b3524ff2 interim-privacy-note-2.md, sha256 b8e6dfb3667de7a6dedad9dcc7b07c7214f5ab44fc9cb14ef4a35e285536e564
+
+FIRST-PARENT
+68c9945a (rev 1) -> 15143e9d merge cfb9e32d (CLEAN, auto-merged shared/legal/release.json) -> 154619f0 catalog release-2-interim -> R (docs)
+
+TREE EQUALITY (product commit)
+- backend-logic vs 8736a8b3: only tests/legalRelease.test.mjs (== 4731119a) and priv-portal-dist (the 2 files == b91c9bc0; no diff vs b91c9bc0)
+- shared vs 8736a8b3: legal/catalog.json (4731119a + release-2-interim), legal/release.json (+6 v2 replacements:
+  intendedSelection x2, documentHashes x2, effectiveDate 2026-12-02, UpcomingPolicy.jsx 711c38a0)
+- rora-admin-portal, embed-worker, infra, .github, scripts, rora-landing, rora-waitlist vs 8736a8b3: 0 files differ
+- rora-frontend vs cfb9e32d (excluding ios): only src/pages/legal/UpcomingPolicy.jsx (== 4731119a)
+- rora-frontend/ios vs 2f5ea072: 0 differ
+- vs rev 1 b91c9bc0: backend-logic 2 (the freeze JSON), shared 2, rora-frontend 15, everything else 0
+- trees: backend-logic ad7a3f41, shared e3e74a4f, rora-admin-portal 587bf0b6, embed-worker ceeb983f, infra c373a48f, .github c2843634,
+  scripts da2e5c60, rora-frontend 3bc5ff12, rora-frontend/android 67e061c2, rora-frontend/ios 0342c257
+- Vercel guards: rora-frontend, rora-landing, rora-waitlist git.deploymentEnabled false
+- live 662e3cf2 and 76f721a6 are ancestors of the product commit
+
+CATALOG ADDITION (154619f0)
+- interimNotices keys: safety-checks-interim (unchanged), release-2-interim (new)
+- release-2-interim: kind privacy; appliesTo privacy:2026-09-05:067c5d437baa43d7; title "Further changes before 2 December 2026"; 8 paragraphs exact;
+  sha256 a555c602913f1f4a8953677f8b65ba28a06d7a4a4e21f7bdd068e1bdcd0405cb (paragraphs joined by a blank line, UTF-8); acceptance none
+- schemaVersion, documents, current, upcoming: equal to 4731119a
+- rora-frontend src/pages/legal/CurrentPolicy.test.mjs: 4/4
+- the prerendered public-legal/privacy.html contains both interim titles
+
+LEGAL
+- assertLegalArtifactIntegrity({verifySources:true}) -> {"bound":349,"activationAllowed":false}
+- scripts/checkLegalRelease.mjs -> ready false; issues: release_prerequisites_unresolved, terms_selection_mismatch, privacy_selection_mismatch,
+  release_evidence_incomplete (the 4 inherited)
+- step L regenerated from R's catalog: legal-notice-record.sql 8c45863739b84942851b42de5b1b154827e1445a47ff9f5edf02127ef79b3a2b,
+  rollback f7b1afa950abfefe9326e8f5941e89ddab55c8599a2456830edf932631d0d686 (SAME as rev 1); the disposable proof 10/10 carries
+
+CLIENT BUILD CHECK (check_go client-build-check: go; git archive of 154619f0 in /tmp; nothing committed)
+- npm ci: 287 packages, lock 2105a67b
+- prebuild: operations isolation 17 files clean; operations contract 18/18; freeze 9813/9813
+- vite build: 2979 modules (rev 1: 2980; useVerseLeave.js is now a re-export nothing imports); exit 0
+- private-data-plane: 94 text assets, 9419171 bytes, 0 forbidden findings; 23 prerendered pages; 0 source maps
+- note: the first run (vitest running alongside) logged 13 transient vite:dep-scan "Request is outdated" lines, exit 0. Rerun alone: 0 lines,
+  same assets. The rev 1 tree built twice: 0 both times.
+
+CI JOB COMMANDS REPRODUCED (on the product tree)
+- Rora Baseline Checks:
+  - Frontend Lint And Build: lint 0 errors / 115 warnings; build as above
+  - Admin Control Plane: privilege phase1 144/144; phase2 33/33 + 63/63; phase3 4/4 + 20; phase4 15/15 + 30/30; test:privilege 29/29;
+    command-panel-phase6 39/39 + parity 7/7 (61440) + authority 51/51 (CI placeholder SUPABASE env). The portal build is not rerun (the dist is b91c9bc0's)
+  - Backend Syntax Gate: check:syntax exit 0
+  - Protected Data Codec: test:protected-data 80/80
+- Rora Backend Suites:
+  - whole vitest 807 files 3696/3696 (SUPABASE_URL=http://127.0.0.1:9)
+  - Security Node Suites: ciGate.test 11/11; pgproofs on disposable postgres:17: childSafetyL1Evidence 28, heldTexts 20, accountDeletionReview 11,
+    takedownRequests 16, leastPrivilegeGrants 10, auditReaderRole 19, parentLinks 19, parentControls 30, ageSignalSequences 11 (all pass)
+  - Legal Artifact Integrity: as LEGAL above
+- Secret Scan: test-secret-scanner pass; testRegressionDatabaseConfig pass; scan-secrets.mjs --path on the 31 files added or changed since 68c9945a:
+  0 findings. The tracked and history scans of 68c9945a passed in CI (#1551 run 41219661971). The whole-tree scan reads docs/parking*, so it is not run here.
+- GitHub Actions results on R: NOT READ (no token in relay turns, #262). P0 gate: node infra/release/rel.mjs ci R.
+
+CARRIED FROM REV 1 (byte-identical SQL and backend code; backend-logic differs only in the two freeze JSON files)
+- the CS migration proofs: childSafetyCs1PartsSql 14/14, childSafetyCs6VerdictCache 9/9, childSafetyR3Fence 8/8, cs2ReportCallContext 10/10,
+  cs3ConversationPreservation 19/19, cs6OwnerHeldMedia 10/10, cs6ScreeningFailed 10/10, ageSignalsTimeZone 11/11

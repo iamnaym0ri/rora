@@ -535,8 +535,30 @@ await test("[tier] recipe opt-out cannot suppress the audience shell or Exit", (
     || panel.includes("const showSectionControls = (panelTier === PANEL_TIER.OPERATOR || can(actor, VERSE_CAPABILITY.MODERATION_REPORT))"));
   assert.ok(panel.includes('data-role="command-panel-exit-verse"'));
   assert.ok(panel.includes("resolveAudienceCommandPanelSections"));
-  assert.ok(audience.includes('axios.post("/rora/main/verses/leave"'));
-  assert.ok(audience.includes("await confirmDestructive(VERSE_LIFECYCLE_ACTION.VERSE_LEAVE"));
+  // PLATFORM-SWEEP release 2.2 FAST-REFRESH-PHASE6-PATH (android #1603): the Leave
+  // POST and its confirmation may live in the hook-only module the audience file
+  // imports (Fast Refresh, #1561). Either shape passes; the new one must keep the
+  // same POST, the same confirmation and the canonical-owner exclusion in the hook,
+  // AND the audience file must import that hook and call it.
+  const leaveHookPath = resolve(REPO_ROOT, "rora-frontend/src/commands/pages/useVerseLeave.js");
+  const leaveHook = existsSync(leaveHookPath) ? readFileSync(leaveHookPath, "utf8") : "";
+  const leaveCalls = (src) => src.includes('axios.post("/rora/main/verses/leave"')
+    && src.includes("await confirmDestructive(VERSE_LIFECYCLE_ACTION.VERSE_LEAVE");
+  const leaveInHook = (hook, aud) => leaveCalls(hook)
+    && hook.includes("export default function useVerseLeave(")
+    && hook.includes("!actor?.hasStanding || actor?.isCanonicalOwner")
+    && aud.includes('import useVerseLeave from "../../commands/pages/useVerseLeave.js";')
+    && /=\s*useVerseLeave\(\{/.test(aud);
+  assert.ok(leaveCalls(audience) || leaveInHook(leaveHook, audience),
+    "Leave is neither in the audience file nor in an imported, called useVerseLeave hook");
+  if (!leaveCalls(audience)) {
+    // A true absence still fails: the hook without its POST, without the owner
+    // exclusion, or not imported or not called by the audience file.
+    assert.equal(leaveInHook(leaveHook.replace('axios.post("/rora/main/verses/leave"', ""), audience), false);
+    assert.equal(leaveInHook(leaveHook.replace("!actor?.hasStanding || actor?.isCanonicalOwner", ""), audience), false);
+    assert.equal(leaveInHook(leaveHook, audience.replace('import useVerseLeave from "../../commands/pages/useVerseLeave.js";', "")), false);
+    assert.equal(leaveInHook(leaveHook, audience.replace(/=\s*useVerseLeave\(\{/g, "= noop({")), false);
+  }
   // VERSE-B6S2 CP05-PHASE6-01 (android #909, O6): Archive moved out of the audience
   // file into the Danger zone page the audience panel mounts. Either shape passes;
   // the new one is read for its OWNER GATE, not just its path: the page returns

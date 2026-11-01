@@ -1,0 +1,67 @@
+{
+  "task": "imac-review-server",
+  "execution": "imac-mvuad68p-ga0xl",
+  "source": "fc6c3cf7f582ce4fadb6e910a8735023c25b7e8e",
+  "previousVerdictSource": "2c34e54a2c3511da4a0690ec5eaeb777b033e103",
+  "verdict": "changes-required",
+  "acceptedOnSource": [
+    "PS-AGE-LEGAL-901 S",
+    "PS-ADMIN-API-054 A"
+  ],
+  "correctionsRequired": [
+    "PS-SAFE-API-011 H1 receipt identity",
+    "PS-SAFE-API-011 H2 staged attachment holdability",
+    "PS-SAFE-API-011 H3 target/runtime context",
+    "PS-SAFE-API-011 H4 decision timestamps"
+  ],
+  "candidateVitestPassed": 164,
+  "independentAcceptancePassed": 16,
+  "independentHeldDefectAssertionsPassed": 7,
+  "candidateSql": {
+    "passed": 7,
+    "failed": 1,
+    "failure": "expiry exact-duration assertion; runtime write/read succeeded; independent calendar-relative expiry check passes"
+  },
+  "independentSql": {
+    "defectsReproduced": 2,
+    "runtimeStoreReadPassed": 1,
+    "engine": "PostgreSQL 18.4",
+    "timeZone": "America/Chicago",
+    "adapter": "pgRestSubset, not PostgREST"
+  },
+  "termCounts": {
+    "de": 13,
+    "en": 321,
+    "es": 13,
+    "fr": 14,
+    "ja": 9,
+    "ko": 10,
+    "operator": 2,
+    "zh-Hant": 10
+  },
+  "migrationHashes": {
+    "PLATFORM_SWEEP_2026-10-30_11_held_texts.rollback.sql": "24cf33f1c2aac9e3cd2c0d1e99b0fd9b0ac0345db284209f758cd8b93240ed2c",
+    "PLATFORM_SWEEP_2026-10-30_11_held_texts.sql": "1bd65dfd21e86c449a63a1e3fe07a0b11d2ff18026022e0a4674b58d52a0077e"
+  },
+  "files": {
+    "candidate-held-sql.json": "5beb65b6847dc437949996706c9be034abf8bdd6374d0ff157ab99272d0d8275",
+    "candidate-held-sql.txt": "e167bca094485e3379b214860cfebbd66a2431459f1fe6f6ffbcf8e3be0dcf65",
+    "candidate-vitest.txt": "8ebe2dd481292367aa9c112eb5be7d52dedf3f4142515b6680cc680882e85c02",
+    "legal-binding-check.json": "f725faddef847f3f9deed520829c8beb165abeea684edc7997b4703b71b8304b",
+    "pgproof-local.mjs": "7a8aed30e9b48d0aed1dfc9acc38349b7ed9d9944b2692bcf9ec84491c9a8ec3",
+    "reviewer-held-boundaries.txt": "b1e221900d694f0e8002a47f9e31bcdd858dbbbf982c4e77f651a1d06daa5c47",
+    "reviewer-held-sql.json": "7949b93dedf6b4e4957f6aca76fe766095e94e4b9e747db7c5b321b25ac25d78",
+    "reviewer-held-sql.txt": "76ef646165701926d5f992dafba489cb9d914e9d126004ab0c41b8f950089a58",
+    "reviewer-vitest.txt": "04b3e017873d8a659061349715456668a69c12488f242fcf348af630fcffe6af",
+    "reviewerAuditOutcomes.test.mjs": "3c2b33d60cba66c2dd35dbdb42debf1b1548213660dc6679b3787e7a2376f986",
+    "reviewerHeldBoundaries.test.mjs": "5502c93e5bce845f638e868ade46d4b6f1b523dd099607d6ad49c2ef7d0f54a8",
+    "reviewerHeldSql.pgproof.mjs": "0e9f11191230f5260808be23ee8dd8d79ea2d04341c76e3ad5ab732a02f22857",
+    "reviewerStateFallback.test.mjs": "2e50152eac2620f7606829a4d70a0b1afbfe8bdbd222d62cec8fd80efb4d1b20",
+    "snapshot-integrity.json": "8cc7f0842144f773e840e6007df91e9668165c4a8c5c5ebd7ed8cf3081a34c8d"
+  },
+  "physicalEvidence": false,
+  "productionAccess": false,
+  "buildInstall": false,
+  "mainUiTouched": "none",
+  "skillsUsed": []
+}

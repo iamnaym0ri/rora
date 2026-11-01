@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: paired native comment JSON/header survives restart and explicit retry with one identity
+ok 1 - paired native comment JSON/header survives restart and explicit retry with one identity
+  ---
+  duration_ms: 5.043466
+  type: 'test'
+  ...
+# Subtest: removing a submission during its initial checkpoint prevents dispatch and late resurrection
+ok 2 - removing a submission during its initial checkpoint prevents dispatch and late resurrection
+  ---
+  duration_ms: 2.829319
+  type: 'test'
+  ...
+# Subtest: a failed deletion is never acknowledged as a saved cancellation
+ok 3 - a failed deletion is never acknowledged as a saved cancellation
+  ---
+  duration_ms: 0.538125
+  type: 'test'
+  ...
+# Subtest: draft reload, bounded eviction, quota/corruption/future format, expiry and account reset
+ok 4 - draft reload, bounded eviction, quota/corruption/future format, expiry and account reset
+  ---
+  duration_ms: 0.910227
+  type: 'test'
+  ...
+# Subtest: real journal survives committed/lost response; retry after restart resolves without another POST
+ok 5 - real journal survives committed/lost response; retry after restart resolves without another POST
+  ---
+  duration_ms: 0.803467
+  type: 'test'
+  ...
+# Subtest: cancel, current account, durable-before-dispatch, explicit retry and attempt/age bounds
+ok 6 - cancel, current account, durable-before-dispatch, explicit retry and attempt/age bounds
+  ---
+  duration_ms: 1.202777
+  type: 'test'
+  ...
+# Subtest: receipt access refusal after a lost response never makes the uncertain send clearable
+ok 7 - receipt access refusal after a lost response never makes the uncertain send clearable
+  ---
+  duration_ms: 1.089676
+  type: 'test'
+  ...
+# Subtest: peek asks the server by operation ID without the lock, a POST or a journal change
+ok 8 - peek asks the server by operation ID without the lock, a POST or a journal change
+  ---
+  duration_ms: 8.727565
+  type: 'test'
+  ...
+# Subtest: call leave/background closes tracks; late permission completion cannot reopen the old room
+ok 9 - call leave/background closes tracks; late permission completion cannot reopen the old room
+  ---
+  duration_ms: 0.696893
+  type: 'test'
+  ...
+# Subtest: Channel Hub deadline releases a hung send without automatic retry
+ok 10 - Channel Hub deadline releases a hung send without automatic retry
+  ---
+  duration_ms: 20.181992
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 194.862163

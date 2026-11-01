@@ -1,0 +1,24 @@
+(node:89493) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:89493) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-35a36bb9/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/josh/Projects/rora-main-b4/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[19:15:06.974] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+postgres (PostgreSQL) 18.4
+PASS A: a known minor stays a minor after declined, unavailable and error (real merge, real record)
+PASS A: revocation is sticky (and the account held) through a later routine minor report; only the operator's reset clears the record
+PASS A: an older adult report never replaces a newer minor one; strictly newer 18+ evidence is the permitted transition
+PASS A: an under-16 record is never lifted by a report, however new
+PASS A: concurrent reports on two connections both apply; the revision check makes the late one re-merge (real SQL)
+PASS B: a transient Play error keeps the correlation; device B keeps device A correlated; a revocation for A holds the account
+PASS B: retirement keeps the 20 most recently seen installations; deletion removes every association
+PASS C: the creation hold holds through no-evidence and ADULT reports; a stored 16-17 answer releases it
+PASS C: an account created held for a revoked consent is never released by a report
+PASS A: importer vs a report that read first: the report re-merges; revocation and hold stay (real revision check)
+PASS A: the same race with the import's hold FAILING: revocation survives and the racing report re-establishes the hold
+11 passed, 0 failed

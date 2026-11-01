@@ -1,0 +1,13 @@
+{
+  "source": "8a34c002ff2d2b73d9966b2699209c658143569e",
+  "base": "9f0b33fa3bdeb645648eb8bb3354293f14487d54",
+  "artifacts": {
+    "docs/reports/platform-sweep-2026-10/server/child-safety-l1.md": "3a50420f82a74a9370794cdd83506e4909bbc423a06a153a324b07b61f4ce976",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_04_known_content_pending.sql": "5052ba2a09a1e8947bb9998c9f5ae7ba45b30ddcfcef65c84eca97bbb47703f2",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_04_known_content_pending.rollback.sql": "cedabaafc0e4bcf8dda627b256324a0298bcdee758c7b69ea5b219467ff8ed86",
+    "docs/reports/platform-sweep-2026-10/server/evidence/child-safety-l1/childSafetyL1Evidence.pgproof.txt": "d4a2cf5a37d182a1c28e8c90d88c450dc5440cdc0fed41669e6190a4d2430d95",
+    "docs/reports/platform-sweep-2026-10/server/evidence/child-safety-l1/childSafetyL1-review-round-vitest.txt": "646df94f0b1eb261e0397794e836a49215c55ca31447594deaf11b45367c0950",
+    "docs/reports/platform-sweep-2026-10/server/context.md": "d5df701d5b10fd229d72d1c38b07f4447b5be0eef5bb30d23fb1d6216b7b2c59"
+  },
+  "verified": true
+}

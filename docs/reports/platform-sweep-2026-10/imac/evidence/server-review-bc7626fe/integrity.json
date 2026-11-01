@@ -1,0 +1,137 @@
+{
+  "source": "bc7626fee7bf8ebbf9ad60d6c39b3f65cf8497f8",
+  "deltaBase": "ef6d8c8a41a8a14381ee11d22f2653947babc42b",
+  "lastPassingSource": "eeb1531515f5dc205f9dce9e617fa4d8968caf42",
+  "androidBindingRequest": "5cb1ac0740ff28044ce79621b163ba30ed41b7bc",
+  "deltaPaths": [
+    "backend-logic/roraArch/services/parentControlsService.js",
+    "backend-logic/roraArch/services/parentLinkService.js",
+    "backend-logic/tests/parentLinkRoutes.test.mjs",
+    "backend-logic/tests/parentLinks.pgproof.mjs",
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/contracts/parent-link-contract.json",
+    "docs/reports/platform-sweep-2026-10/server/phase3-round2.md"
+  ],
+  "extractedBlobsVerified": 2402,
+  "blobMismatches": [],
+  "inputArtifacts": [
+    {
+      "commit": "bc7626fee7bf8ebbf9ad60d6c39b3f65cf8497f8",
+      "path": "docs/reports/platform-sweep-2026-10/server/contracts/parent-link-contract.json",
+      "sha256": "a739d05d3018ce0154b738f7e65df74e9ead8b1ac13ff21df590708b0fe9fcc3",
+      "matches": true
+    },
+    {
+      "commit": "bc7626fee7bf8ebbf9ad60d6c39b3f65cf8497f8",
+      "path": "docs/reports/platform-sweep-2026-10/server/phase3-round2.md",
+      "sha256": "37322a180fa0fd2412e48dc60b68652e1e431d97f474f0c58a674b8bc1e694d4",
+      "matches": true
+    },
+    {
+      "commit": "225926fdd40c2f2f38e46ccab588ea1b4c6e36b1",
+      "path": "docs/reports/platform-sweep-2026-10/server/phase3-round2.md",
+      "sha256": "33fdaeef19d8f76fb16891108f308334fb391792e35b244dc645fe0e5138d6d6",
+      "matches": true
+    },
+    {
+      "commit": "225926fdd40c2f2f38e46ccab588ea1b4c6e36b1",
+      "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "sha256": "a894969acced08dd865d9821d8d735e46bfc499a858aa6368df345a12fffacd3",
+      "matches": true
+    }
+  ],
+  "bindingsMatched": 349,
+  "bindingCount": 349,
+  "bindingMismatches": [],
+  "requestedBindings": {
+    "rora-frontend/src/Auth.jsx": {
+      "fileMatch": true,
+      "bindingMatch": true
+    },
+    "rora-frontend/src/blocks/features/settingsBlock.jsx": {
+      "fileMatch": true,
+      "bindingMatch": true
+    },
+    "rora-frontend/src/main/MainShell.jsx": {
+      "fileMatch": true,
+      "bindingMatch": true
+    },
+    "rora-frontend/src/main/settings/SettingsPage.jsx": {
+      "fileMatch": true,
+      "bindingMatch": true
+    },
+    "rora-frontend/src/main/utils/oauthErrorCopy.js": {
+      "fileMatch": true,
+      "bindingMatch": true
+    },
+    "rora-frontend/src/pages/Login.jsx": {
+      "fileMatch": true,
+      "bindingMatch": true
+    },
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx": {
+      "fileMatch": true,
+      "bindingMatch": true
+    },
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx": {
+      "fileMatch": true,
+      "bindingMatch": true
+    }
+  },
+  "boundFilesFinal": true,
+  "boundFilesChangedInDelta": [],
+  "activationAllowed": false,
+  "migrations": [
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_06_takedown_requests.rollback.sql",
+      "sha256": "9554242aaee61b578183cdec5f1d4f15122866622feac63141626dae0a7bef74",
+      "unchanged": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_06_takedown_requests.sql",
+      "sha256": "8b1d278bda4f2587f9f62608430fea9e8a2682ec1b8b873a7c97965efa1207ee",
+      "unchanged": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-30_12_parent_links.rollback.sql",
+      "sha256": "87884055e5b73ab8fe2dc27e4cfe224834b444bd029bde55f57f26a08b8d51bb",
+      "unchanged": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-30_12_parent_links.sql",
+      "sha256": "1ebb52d72191df210cc5de67ebb22baa7ca08b3a7a0b8f282ddd689104e78f24",
+      "unchanged": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-30_13_parent_controls.rollback.sql",
+      "sha256": "da9754666581f1b18ead7b5198b54ad8ee38934a410f9c086eb81d536a42ea8b",
+      "unchanged": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-30_13_parent_controls.sql",
+      "sha256": "b878c3038e594deea084f82c08ec18aa9661b679fe02bc8eb23622b8b0fe25de",
+      "unchanged": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-30_14_audit_reader_role.rollback.sql",
+      "sha256": "56cd35d279d0a1665d4d0028c858f05f575db0e728b4ff30bb39c30ece32c3c1",
+      "unchanged": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-30_14_audit_reader_role.sql",
+      "sha256": "4340564455e4b15c4c34ad419ea9597db0d2a73c0d226b91b005c608c451eb9e",
+      "unchanged": true
+    }
+  ],
+  "vercelGuards": {
+    "bc7626fee7bf8ebbf9ad60d6c39b3f65cf8497f8": {
+      "rora-frontend/vercel.json": false,
+      "rora-landing/vercel.json": false,
+      "rora-waitlist/vercel.json": false
+    },
+    "HEAD": {
+      "rora-frontend/vercel.json": false,
+      "rora-landing/vercel.json": false,
+      "rora-waitlist/vercel.json": false
+    }
+  }
+}

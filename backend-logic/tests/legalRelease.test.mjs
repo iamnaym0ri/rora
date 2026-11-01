@@ -7,7 +7,9 @@ import request from 'supertest';
 import { inspectLegalRelease, inspectLegalServing, readLegalRelease, assertLegalReleaseReady, assertLegalServingReady } from '../../shared/legal/releaseGuard.mjs';
 import { legalReleaseBoundary, createLegalReleaseBoundary } from '../middlewares/legalReleaseBoundary.js';
 import { appendCaseSnapshot, intakeCase, readCaseSnapshots } from '../shared/legalCaseWorkflow.js';
-const proposed = JSON.parse(fs.readFileSync(new URL('../../docs/reports/legal-completion-2026-09-06/refinement/release/catalog.next.json', import.meta.url)));
+// The catalog the recorded selection would activate: the real catalog with `current` moved to the
+// release's intendedSelection. Derived rather than a frozen fixture, so the simulation follows the selection.
+const proposed = (() => { const { catalog, release } = readLegalRelease(); return { ...structuredClone(catalog), current: { ...catalog.current, ...release.intendedSelection } }; })();
 function simulatedReady() {
   const catalog = structuredClone(proposed), release = structuredClone(readLegalRelease().release);
   release.activationAllowed = true; release.effectiveDate = '2026-09-01';

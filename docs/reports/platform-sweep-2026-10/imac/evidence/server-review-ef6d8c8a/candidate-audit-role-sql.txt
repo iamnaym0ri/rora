@@ -1,0 +1,34 @@
+postgres (PostgreSQL) 18.4
+(node:5431) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+node:internal/child_process:1120
+    result.error = new ErrnoException(result.error, 'spawnSync ' + options.file);
+                   ^
+
+<ref *1> Error: spawnSync docker ENOENT
+    at Object.spawnSync (node:internal/child_process:1120:20)
+    at spawnSync (node:child_process:902:24)
+    at execFileSync (node:child_process:945:15)
+    at file:///Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-ef6d8c8a/source/backend-logic/tests/auditReaderRole.pgproof.mjs:46:3
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'spawnSync docker',
+  path: 'docker',
+  spawnargs: [
+    'exec',
+    undefined,
+    'sh',
+    '-c',
+    "sed -i '1i host all rora_audit_ro 0.0.0.0/0 scram-sha-256' /tmp/proof/pg_hba.conf"
+  ],
+  error: [Circular *1],
+  status: null,
+  signal: null,
+  output: null,
+  pid: 0,
+  stdout: undefined,
+  stderr: undefined
+}
+
+Node.js v22.23.3

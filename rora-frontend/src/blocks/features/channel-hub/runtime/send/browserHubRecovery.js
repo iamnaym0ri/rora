@@ -30,9 +30,16 @@ export function createBrowserHubRecovery() {
       // common session boundary and must not erase a draft on ordinary unmount.
       clearAll() { failedDrafts.clear(); memory.clearAll(); },
     },
+    stageStore: {
+      load(key) { const account = key.split(':')[0]; return allowed(account) ? recoveryStore.get(account, `draft:hub-stages:${key}`) : null; },
+      save(key, value) { const account = key.split(':')[0]; return allowed(account) && recoveryStore.put(account, `draft:hub-stages:${key}`, value); },
+      flush: () => recoveryStore.flush(),
+      remove(key) { const account = key.split(':')[0]; if (allowed(account)) recoveryStore.remove(account, `draft:hub-stages:${key}`); },
+    },
     actionStore: {
       load(key) { const account = key.split(':')[0]; return allowed(account) ? recoveryStore.get(account, `action:hub:1:${key}`) : null; },
       save(key, value) { const account = key.split(':')[0]; return allowed(account) && recoveryStore.put(account, `action:hub:1:${key}`, value, 'action'); },
+      flush: () => recoveryStore.flush(),
       remove(key) { const account = key.split(':')[0]; if (allowed(account)) recoveryStore.remove(account, `action:hub:1:${key}`); },
     },
   };

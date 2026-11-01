@@ -1,0 +1,31 @@
+{
+  "version": "takedown-removal-2026-10-30.4",
+  "reference": "TD-ABCDEFGH23",
+  "decidedAt": "2026-10-30T23:21:55.363Z",
+  "namedObjects": 0,
+  "imageHashes": 1,
+  "knownHashes": 1,
+  "knownHashesLimited": false,
+  "unhashedObjects": 0,
+  "workItems": 2,
+  "subjects": [
+    {
+      "subjectType": "post",
+      "subjectId": "1000",
+      "via": "copy",
+      "outcome": "not_found"
+    }
+  ],
+  "manual": [],
+  "outstanding": [],
+  "manualResolved": [],
+  "withdrawn": [],
+  "copiesTruncated": false,
+  "scanLimited": false,
+  "copiesRemoved": 0,
+  "copiesAlreadyRemoved": 0,
+  "copiesRemaining": 0,
+  "namedOutstanding": 0,
+  "copiesOutstanding": 0,
+  "complete": true
+}

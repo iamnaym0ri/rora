@@ -1,0 +1,20 @@
+{
+  "at": "2026-10-28T23:11:23.799Z",
+  "method": "installed WebView read-only metadata and normal provider GET",
+  "localStorageKeys": 18,
+  "credentialNamedKeyCount": 0,
+  "sessionStorageKeys": 1,
+  "jsVisibleCookieNames": [],
+  "providerStatus": 200,
+  "providers": {
+    "apple": {
+      "available": false
+    },
+    "google": {
+      "available": true
+    },
+    "discord": {
+      "available": true
+    }
+  }
+}

@@ -1,0 +1,414 @@
+{
+  "at": "2026-10-28T23:09:29.118152+00:00",
+  "source": "ccee4b3f49c8df3767257d44e2a45bd81913d373",
+  "scope": "Phase 1 Release audit archive",
+  "manifests": [
+    {
+      "path": "Frameworks/Capacitor.framework/PrivacyInfo.xcprivacy",
+      "sha256": "1bac827f49b2b8a5358491b9698203bf191791a6f1ba3a3ace3b1285d52d2d17",
+      "data": {
+        "NSPrivacyAccessedAPITypes": [],
+        "NSPrivacyCollectedDataTypes": [],
+        "NSPrivacyTrackingDomains": [],
+        "NSPrivacyTracking": false
+      }
+    },
+    {
+      "path": "Frameworks/Cordova.framework/PrivacyInfo.xcprivacy",
+      "sha256": "5a9b8fc0cddb10201bb47cc2804b3f004c7251476622d25bfc4eb54ed46e1084",
+      "data": {
+        "NSPrivacyCollectedDataTypes": [],
+        "NSPrivacyAccessedAPITypes": [],
+        "NSPrivacyTrackingDomains": [],
+        "NSPrivacyTracking": false
+      }
+    },
+    {
+      "path": "PrivacyInfo.xcprivacy",
+      "sha256": "702115bfa730acbec816685f743b18764f3148067868a3454554c33766973524",
+      "data": {
+        "NSPrivacyTracking": false,
+        "NSPrivacyTrackingDomains": [],
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "C617.1"
+            ]
+          }
+        ],
+        "NSPrivacyCollectedDataTypes": [
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeEmailAddress",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeName",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeUserID",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeDeviceID",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeOtherUserContent",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypePhotosorVideos",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeAudioData",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeProductInteraction",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAnalytics",
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeOtherDataTypes",
+            "NSPrivacyCollectedDataTypeLinked": true,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAppFunctionality"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "nativePackages": [
+    {
+      "name": "@capacitor/ios",
+      "version": "8.5.2",
+      "packageJsonSha256": "1f919db40a10e10216b94ad91a21271b58906b33159e55d18dec0af700742540"
+    },
+    {
+      "name": "@capacitor/app",
+      "version": "8.1.1",
+      "packageJsonSha256": "1682e621c3efdc11ddcc7b48f7386bd3d6ec63987510d89c280c6c0ccd75ef82"
+    },
+    {
+      "name": "@capacitor/browser",
+      "version": "8.0.4",
+      "packageJsonSha256": "cb1325946ea0aae2c0181ecb1cac7c7f2ed45bd10f42b1551e0c44e555d620e5"
+    },
+    {
+      "name": "@capacitor/camera",
+      "version": "8.0.2",
+      "packageJsonSha256": "7204c3f8d39a8d776bb3a58a35c0591483c3bbff6bb9357d6032958bfdefe096"
+    },
+    {
+      "name": "@capacitor/filesystem",
+      "version": "8.1.3",
+      "packageJsonSha256": "ac932596132560aecdafcfd1e0426facff6d819df0d2e5eb8371d6e927df201b"
+    },
+    {
+      "name": "@capacitor/push-notifications",
+      "version": "8.1.2",
+      "packageJsonSha256": "a2793b5eb9393c0db033ba84c9d89986f820530b1ae12dba33815c1209107eb6"
+    },
+    {
+      "name": "@capacitor/share",
+      "version": "8.0.2",
+      "packageJsonSha256": "ae85fd01572a7b443334ffb7b43526f74013db89b2f90369460fff76d2f58a5b"
+    }
+  ],
+  "resolved": {
+    "originHash": "0cc5b3074168bf8b0245f0c2192b4602c269b14c3e66ab8333583351d066d04e",
+    "pins": [
+      {
+        "identity": "capacitor-swift-pm",
+        "kind": "remoteSourceControl",
+        "location": "https://github.com/ionic-team/capacitor-swift-pm.git",
+        "state": {
+          "revision": "0b6882e9a3288342aacf36348e5a94e4f1dd7b13",
+          "version": "8.5.2"
+        }
+      },
+      {
+        "identity": "ion-ios-filesystem",
+        "kind": "remoteSourceControl",
+        "location": "https://github.com/ionic-team/ion-ios-filesystem.git",
+        "state": {
+          "revision": "56bd6f9e77cb4f2269c03f2d92a9fe58fe168a1c",
+          "version": "1.1.4"
+        }
+      }
+    ],
+    "version": 3
+  },
+  "binaries": [
+    {
+      "path": "App",
+      "sha256": "4dc547540a7f64609ef3ed9680e7c83a1362148f869084d8ee4dc201dd7561e9",
+      "nmExit": 0,
+      "imports": {
+        "_SecItemAdd": 1,
+        "_SecItemCopyMatching": 1,
+        "_SecItemUpdate": 1,
+        "_SecItemDelete": 1
+      },
+      "selectorPresence": {
+        "NSUserDefaults": false,
+        "standardUserDefaults": false,
+        "systemUptime": false,
+        "activeInputModes": false,
+        "volumeAvailableCapacity": false,
+        "creationDate": true,
+        "modificationDate": true
+      },
+      "swiftTimingImports": [
+        "_$s8Dispatch0A4TimeV17uptimeNanosecondss6UInt64Vvg",
+        "_$s8Dispatch0A4TimeV3nowACyFZ"
+      ],
+      "linkedLibraries": [
+        "@rpath/Capacitor.framework/Capacitor",
+        "@rpath/Cordova.framework/Cordova",
+        "/System/Library/Frameworks/Foundation.framework/Foundation",
+        "/usr/lib/libobjc.A.dylib",
+        "/usr/lib/libSystem.B.dylib",
+        "/System/Library/Frameworks/AVFoundation.framework/AVFoundation",
+        "/System/Library/Frameworks/AuthenticationServices.framework/AuthenticationServices",
+        "/System/Library/Frameworks/Combine.framework/Combine",
+        "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+        "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
+        "/System/Library/Frameworks/CryptoKit.framework/CryptoKit",
+        "/System/Library/Frameworks/ImageIO.framework/ImageIO",
+        "/System/Library/Frameworks/Intents.framework/Intents",
+        "/System/Library/Frameworks/Photos.framework/Photos",
+        "/System/Library/Frameworks/PhotosUI.framework/PhotosUI",
+        "/System/Library/Frameworks/SafariServices.framework/SafariServices",
+        "/System/Library/Frameworks/Security.framework/Security",
+        "/System/Library/Frameworks/UIKit.framework/UIKit",
+        "/System/Library/Frameworks/UserNotifications.framework/UserNotifications",
+        "/System/Library/Frameworks/WebKit.framework/WebKit",
+        "/usr/lib/libc++.1.dylib",
+        "/usr/lib/swift/libswiftAVFoundation.dylib",
+        "/usr/lib/swift/libswiftCore.dylib",
+        "/usr/lib/swift/libswiftCoreAudio.dylib",
+        "/usr/lib/swift/libswiftCoreFoundation.dylib",
+        "/usr/lib/swift/libswiftCoreImage.dylib",
+        "/usr/lib/swift/libswiftCoreLocation.dylib",
+        "/usr/lib/swift/libswiftCoreMIDI.dylib",
+        "/usr/lib/swift/libswiftCoreMedia.dylib",
+        "/usr/lib/swift/libswiftDarwin.dylib",
+        "/usr/lib/swift/libswiftDispatch.dylib",
+        "/usr/lib/swift/libswiftIntents.dylib",
+        "/usr/lib/swift/libswiftMetal.dylib",
+        "/usr/lib/swift/libswiftOSLog.dylib",
+        "/usr/lib/swift/libswiftObjectiveC.dylib",
+        "/usr/lib/swift/libswiftQuartzCore.dylib",
+        "/usr/lib/swift/libswiftSpatial.dylib",
+        "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+        "/usr/lib/swift/libswiftXPC.dylib",
+        "/usr/lib/swift/libswiftos.dylib",
+        "/usr/lib/swift/libswiftsimd.dylib",
+        "/usr/lib/swift/libswiftFoundation.dylib",
+        "/usr/lib/swift/libswiftNetwork.dylib",
+        "/usr/lib/swift/libswiftPhotosUI.dylib",
+        "/usr/lib/swift/libswiftCoreGraphics.dylib",
+        "/usr/lib/swift/libswiftUIKit.dylib"
+      ]
+    },
+    {
+      "path": "Frameworks/Capacitor.framework/Capacitor",
+      "sha256": "03fe51f92e0eaeeddcf27898400659909c8ea939637bab40042736479c5390ff",
+      "nmExit": 0,
+      "imports": {},
+      "selectorPresence": {
+        "NSUserDefaults": false,
+        "standardUserDefaults": false,
+        "systemUptime": false,
+        "activeInputModes": false,
+        "volumeAvailableCapacity": false,
+        "creationDate": false,
+        "modificationDate": false
+      },
+      "swiftTimingImports": [],
+      "linkedLibraries": [
+        "@rpath/Capacitor.framework/Capacitor",
+        "/System/Library/Frameworks/WebKit.framework/WebKit",
+        "@rpath/Cordova.framework/Cordova",
+        "/System/Library/Frameworks/Foundation.framework/Foundation",
+        "/usr/lib/libobjc.A.dylib",
+        "/usr/lib/libSystem.B.dylib",
+        "/System/Library/Frameworks/Combine.framework/Combine",
+        "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+        "/System/Library/Frameworks/UIKit.framework/UIKit",
+        "/System/Library/Frameworks/UserNotifications.framework/UserNotifications",
+        "/usr/lib/libc++.1.dylib",
+        "/usr/lib/swift/libswiftCore.dylib",
+        "/usr/lib/swift/libswiftCoreFoundation.dylib",
+        "/usr/lib/swift/libswiftCoreImage.dylib",
+        "/usr/lib/swift/libswiftDarwin.dylib",
+        "/usr/lib/swift/libswiftDispatch.dylib",
+        "/usr/lib/swift/libswiftMetal.dylib",
+        "/usr/lib/swift/libswiftOSLog.dylib",
+        "/usr/lib/swift/libswiftObjectiveC.dylib",
+        "/usr/lib/swift/libswiftQuartzCore.dylib",
+        "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib",
+        "/usr/lib/swift/libswiftXPC.dylib",
+        "/usr/lib/swift/libswiftos.dylib",
+        "/usr/lib/swift/libswiftFoundation.dylib",
+        "/usr/lib/swift/libswiftUIKit.dylib"
+      ]
+    },
+    {
+      "path": "Frameworks/Cordova.framework/Cordova",
+      "sha256": "d16dbdb343a51bd3e6d9f82857f7e7705e228df95cde32ebb1171ac205f0a245",
+      "nmExit": 0,
+      "imports": {},
+      "selectorPresence": {
+        "NSUserDefaults": false,
+        "standardUserDefaults": false,
+        "systemUptime": false,
+        "activeInputModes": false,
+        "volumeAvailableCapacity": false,
+        "creationDate": false,
+        "modificationDate": false
+      },
+      "swiftTimingImports": [],
+      "linkedLibraries": [
+        "@rpath/Cordova.framework/Cordova",
+        "/System/Library/Frameworks/Foundation.framework/Foundation",
+        "/usr/lib/libobjc.A.dylib",
+        "/usr/lib/libSystem.B.dylib",
+        "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+        "/System/Library/Frameworks/UIKit.framework/UIKit",
+        "/System/Library/Frameworks/WebKit.framework/WebKit"
+      ]
+    },
+    {
+      "path": "PlugIns/RoraNotificationService.appex/RoraNotificationService",
+      "sha256": "6fdaaead4364a79b79c51ac7a30fd5f38fd8e74dcdf676ab6c9c604ed1b82d44",
+      "nmExit": 0,
+      "imports": {
+        "_SecItemAdd": 1,
+        "_SecItemCopyMatching": 1,
+        "_SecItemUpdate": 1,
+        "_SecItemDelete": 1
+      },
+      "selectorPresence": {
+        "NSUserDefaults": false,
+        "standardUserDefaults": false,
+        "systemUptime": false,
+        "activeInputModes": false,
+        "volumeAvailableCapacity": false,
+        "creationDate": false,
+        "modificationDate": false
+      },
+      "swiftTimingImports": [],
+      "linkedLibraries": [
+        "/System/Library/Frameworks/Foundation.framework/Foundation",
+        "/usr/lib/libobjc.A.dylib",
+        "/usr/lib/libSystem.B.dylib",
+        "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+        "/System/Library/Frameworks/CryptoKit.framework/CryptoKit",
+        "/System/Library/Frameworks/ImageIO.framework/ImageIO",
+        "/System/Library/Frameworks/Intents.framework/Intents",
+        "/System/Library/Frameworks/Security.framework/Security",
+        "/System/Library/Frameworks/UserNotifications.framework/UserNotifications",
+        "/usr/lib/libc++.1.dylib",
+        "/usr/lib/swift/libswiftCore.dylib",
+        "/usr/lib/swift/libswiftCoreFoundation.dylib",
+        "/usr/lib/swift/libswiftCoreLocation.dylib",
+        "/usr/lib/swift/libswiftDarwin.dylib",
+        "/usr/lib/swift/libswiftDispatch.dylib",
+        "/usr/lib/swift/libswiftIntents.dylib",
+        "/usr/lib/swift/libswiftObjectiveC.dylib",
+        "/usr/lib/swift/libswiftXPC.dylib",
+        "/usr/lib/swift/libswift_Concurrency.dylib",
+        "/usr/lib/swift/libswiftos.dylib",
+        "/usr/lib/swift/libswiftFoundation.dylib"
+      ]
+    }
+  ],
+  "signing": {
+    "verifyExit": 0,
+    "entitlements": [
+      {
+        "target": ".",
+        "entitlements": {
+          "application-identifier": "9W8CN9V8NR.com.rorasocial.app",
+          "aps-environment": "development",
+          "com.apple.developer.associated-domains": [
+            "applinks:app.rorasocial.com",
+            "applinks:rorasocial.com"
+          ],
+          "com.apple.developer.team-identifier": "9W8CN9V8NR",
+          "com.apple.developer.usernotifications.communication": true,
+          "get-task-allow": true,
+          "keychain-access-groups": [
+            "9W8CN9V8NR.com.rorasocial.app",
+            "9W8CN9V8NR.com.rorasocial.app.notifications"
+          ]
+        }
+      },
+      {
+        "target": "PlugIns/RoraNotificationService.appex",
+        "entitlements": {
+          "application-identifier": "9W8CN9V8NR.com.rorasocial.app.NotificationService",
+          "com.apple.developer.team-identifier": "9W8CN9V8NR",
+          "get-task-allow": true,
+          "keychain-access-groups": [
+            "9W8CN9V8NR.com.rorasocial.app.notifications"
+          ]
+        }
+      }
+    ]
+  },
+  "secretScan": {
+    "files": 182,
+    "bytes": 17231585,
+    "patternNames": [
+      "private-key",
+      "aws-access-key",
+      "github-token",
+      "stripe-secret",
+      "google-api-key",
+      "jwt-literal",
+      "slack-token"
+    ],
+    "matches": [],
+    "limits": "Pattern scan only; no entropy scan or guarantee of absence. All candidate values suppressed. Embedded provisioning profile and signatures included."
+  }
+}

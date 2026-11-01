@@ -1,0 +1,26 @@
+{
+  "at": "2026-10-29T01:46:13.645755+00:00",
+  "AXIsProcessTrusted": true,
+  "checkGo": "ios-build allowed imac-mvsv8x7q-f1hkf",
+  "archive": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-audit/Rora-audit-ccee4b3f.xcarchive",
+  "bundleId": "com.rorasocial.app",
+  "version": "1.0.0 (1)",
+  "actions": [
+    "Opened exact existing archive",
+    "Pressed Validate App (not Distribute App)",
+    "Selected recommended Validate method",
+    "Stopped at app-registration form and cancelled"
+  ],
+  "title": "Validate with App Store Connect:",
+  "observed": "Your app must be registered with App Store Connect before it can be uploaded. Xcode will create an app record with the following properties.",
+  "result": "Incomplete: Xcode proposed app-record creation despite supplied existing-record/team fact; did not submit Next or create a record",
+  "distributionCertificateSelected": null,
+  "distributionProfileSelected": null,
+  "uploadPressed": false,
+  "distributePressed": false,
+  "appRecordCreated": false,
+  "warningsOrErrorsReturned": [],
+  "limit": "Pre-validation discovery prompt, not an App Store rejection; owner console fact needs reconciliation",
+  "archiveExecutableSha256": "4dc547540a7f64609ef3ed9680e7c83a1362148f869084d8ee4dc201dd7561e9",
+  "archiveExecutableUnchanged": true
+}

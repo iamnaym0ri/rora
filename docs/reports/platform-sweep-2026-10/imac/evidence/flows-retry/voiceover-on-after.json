@@ -1,0 +1,30 @@
+{
+  "method": "native WDA tree, visible-control projection",
+  "rawSha256": "9c7ab123de120d4a59a4cd4c90fd8a6d93cdf1bbe6ef2168c10e23f001127ca6",
+  "controls": [
+    {
+      "type": "Button",
+      "label": "Start VoiceOver Tutorial",
+      "value": null,
+      "frame": "{{63, 453}, {288, 48}}"
+    },
+    {
+      "type": "Button",
+      "label": "Start VoiceOver Tutorial",
+      "value": null,
+      "frame": "{{63, 453}, {288, 48}}"
+    },
+    {
+      "type": "Button",
+      "label": "Use VoiceOver",
+      "value": null,
+      "frame": "{{63, 509}, {288, 48}}"
+    },
+    {
+      "type": "Button",
+      "label": "Cancel",
+      "value": null,
+      "frame": "{{63, 565}, {288, 48}}"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "kind": "long",
+  "method": "P2 fresh-screen native WDA gesture, I state observation",
+  "before": {
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "upper": 1,
+    "report": true,
+    "translate": "",
+    "outer": 0,
+    "keyboard": 0
+  },
+  "native": {
+    "ok": true,
+    "swipe": [
+      3.0,
+      448.0,
+      339.47999999999996,
+      448.0
+    ],
+    "ms": 380,
+    "hold_ms": 80,
+    "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+  },
+  "after": {
+    "report": true,
+    "upper": 1,
+    "translate": "",
+    "settings": false,
+    "outer": 0,
+    "keyboard": 0
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "at": "2026-10-28T09:03:08.028Z",
+  "method": "Web Inspector read-only; not touch proof",
+  "path": "/main/feed",
+  "origin": "capacitor://app.rorasocial.com",
+  "entry": [
+    "capacitor://app.rorasocial.com/assets/index-Bh_ngWL9.js"
+  ],
+  "visibility": "visible",
+  "account": 28,
+  "meStatus": 200,
+  "journalHash": "2d1bd4a73f3e24b840f18dd4a73b6adcc507e5f94bfca283e086c244b20541f8",
+  "rows": [
+    {
+      "account": 28,
+      "key": "action:share:verse-post:2937",
+      "type": "action",
+      "at": 1792263608571,
+      "state": "failed",
+      "valueHash": "ede2914b0299c8ec8659bbc550853f2e0106babc947953e4dd0c1803a8ae9ab5",
+      "rowHash": "7954b775d6777e7581695d95cde8cf1a5737c7706f530bb13b227a85c0ffbdf3",
+      "textChars": null,
+      "files": 0
+    },
+    {
+      "account": 28,
+      "key": "action:share:verse-post:1849",
+      "type": "action",
+      "at": 1792263927386,
+      "state": "failed",
+      "valueHash": "71c9d46561b6f17546880353d984ff4de867e77cb09f559820ec81c2c09839e2",
+      "rowHash": "c7c59f2d216b3a15681f70b44b74930fa39029dc5d1e502d286f5cc950d89bb8",
+      "textChars": null,
+      "files": 0
+    },
+    {
+      "account": 28,
+      "key": "action:share:verse-post:1943",
+      "type": "action",
+      "at": 1792263963601,
+      "state": "failed",
+      "valueHash": "87c4724fac28375c1f41f3063859f8449b520dd59944f1f135f9d51b5184babd",
+      "rowHash": "947396b89f368d69392f28e461ccb5067409e27cf7747c747690310c43790ebf",
+      "textChars": null,
+      "files": 0
+    }
+  ],
+  "durable": {
+    "present": true,
+    "recordPresent": true,
+    "matchesWorking": true,
+    "hash": "2d1bd4a73f3e24b840f18dd4a73b6adcc507e5f94bfca283e086c244b20541f8"
+  },
+  "push": {
+    "rora.push.notificationOwner.v1": "e435f3d2f2d4b5a337001ac9b5103ce393e5e66c9170c1102a1a2daa88bfaf4e",
+    "rora.push.taps.v1": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+    "rora.push.installation.v1": "39d31bd0be68f78079a29058a120a0a6d963dc21905b59eefe80a1364d62b1c3",
+    "rora.push.binding.v1": "bc11c921387900ebeb3caee90ff75f913eed0e3015b47bbc7c218db885d63978"
+  },
+  "counts": {
+    "drafts": 0,
+    "actions": 3,
+    "mutations": 0
+  },
+  "focus": "BODY",
+  "dialogs": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "scale": 1,
+    "vvHeight": 896,
+    "offsetTop": 0
+  }
+}

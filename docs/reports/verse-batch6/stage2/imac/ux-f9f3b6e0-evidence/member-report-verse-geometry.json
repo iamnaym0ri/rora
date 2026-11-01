@@ -1,0 +1,141 @@
+{
+  "method": "I: Web Inspector geometry, paired with native capture",
+  "path": "/verse/paper-two-g6tmc/messages",
+  "outer": 0,
+  "viewport": {
+    "h": 896,
+    "vv": 896,
+    "scale": 1,
+    "offset": 0
+  },
+  "safe": {
+    "top": "48px",
+    "bottom": "34px"
+  },
+  "focus": "BUTTON",
+  "visible": [
+    {
+      "tag": "DIV",
+      "role": null,
+      "label": null,
+      "rect": {
+        "x": 0,
+        "y": 48,
+        "width": 414,
+        "height": 814,
+        "top": 48,
+        "right": 414,
+        "bottom": 862,
+        "left": 0
+      },
+      "font": "16px",
+      "overflow": "hidden",
+      "scrollTop": 0,
+      "clientHeight": 814,
+      "scrollHeight": 814
+    },
+    {
+      "tag": "DIV",
+      "role": null,
+      "label": null,
+      "rect": {
+        "x": 0,
+        "y": 48,
+        "width": 414,
+        "height": 57,
+        "top": 48,
+        "right": 414,
+        "bottom": 105,
+        "left": 0
+      },
+      "font": "16px",
+      "overflow": "visible",
+      "scrollTop": 0,
+      "clientHeight": 56,
+      "scrollHeight": 56
+    },
+    {
+      "tag": "BUTTON",
+      "role": "sheet-close",
+      "label": "Back to Command Panel",
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      },
+      "font": "22.4px",
+      "overflow": "visible",
+      "scrollTop": 0,
+      "clientHeight": 42,
+      "scrollHeight": 42
+    },
+    {
+      "tag": "DIV",
+      "role": "report-target-sheet",
+      "label": null,
+      "rect": {
+        "x": 0,
+        "y": 105,
+        "width": 414,
+        "height": 544,
+        "top": 105,
+        "right": 414,
+        "bottom": 649,
+        "left": 0
+      },
+      "font": "16px",
+      "overflow": "auto",
+      "scrollTop": 0,
+      "clientHeight": 544,
+      "scrollHeight": 544
+    },
+    {
+      "tag": "TEXTAREA",
+      "role": "report-details",
+      "label": null,
+      "rect": {
+        "x": 18,
+        "y": 419,
+        "width": 378,
+        "height": 122,
+        "top": 419,
+        "right": 396,
+        "bottom": 541,
+        "left": 18
+      },
+      "font": "16px",
+      "overflow": "auto",
+      "scrollTop": 0,
+      "clientHeight": 120,
+      "scrollHeight": 120
+    },
+    {
+      "tag": "DIV",
+      "role": null,
+      "label": null,
+      "rect": {
+        "x": 18,
+        "y": 559,
+        "width": 378,
+        "height": 48,
+        "top": 559,
+        "right": 396,
+        "bottom": 607,
+        "left": 18
+      },
+      "font": "16px",
+      "overflow": "visible",
+      "scrollTop": 0,
+      "clientHeight": 48,
+      "scrollHeight": 48
+    }
+  ],
+  "filter": null,
+  "avatars": [],
+  "horizontalOverflow": false
+}

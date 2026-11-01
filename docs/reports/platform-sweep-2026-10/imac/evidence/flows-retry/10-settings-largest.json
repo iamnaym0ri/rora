@@ -1,0 +1,236 @@
+{
+  "path": "/settings",
+  "rootFont": "21.6px",
+  "bodyFont": "21.6px",
+  "textAdjust": "135%",
+  "viewport": {
+    "width": 414,
+    "height": 896
+  },
+  "buttons": [
+    {
+      "label": "Back to Main",
+      "font": "21.6px",
+      "rect": {
+        "x": 18,
+        "y": 69,
+        "width": 44,
+        "height": 44,
+        "top": 69,
+        "right": 62,
+        "bottom": 113,
+        "left": 18
+      }
+    },
+    {
+      "label": "Log out",
+      "font": "16.848px",
+      "rect": {
+        "x": 282.734375,
+        "y": 74.578125,
+        "width": 113.265625,
+        "height": 34.84375,
+        "top": 74.578125,
+        "right": 396,
+        "bottom": 109.421875,
+        "left": 282.734375
+      }
+    },
+    {
+      "label": "Account",
+      "font": "18.9px",
+      "rect": {
+        "x": 29,
+        "y": 135,
+        "width": 356,
+        "height": 56,
+        "top": 135,
+        "right": 385,
+        "bottom": 191,
+        "left": 29
+      }
+    },
+    {
+      "label": "Appearance",
+      "font": "18.9px",
+      "rect": {
+        "x": 29,
+        "y": 191,
+        "width": 356,
+        "height": 56,
+        "top": 191,
+        "right": 385,
+        "bottom": 247,
+        "left": 29
+      }
+    },
+    {
+      "label": "Privacy",
+      "font": "18.9px",
+      "rect": {
+        "x": 29,
+        "y": 247,
+        "width": 356,
+        "height": 56,
+        "top": 247,
+        "right": 385,
+        "bottom": 303,
+        "left": 29
+      }
+    },
+    {
+      "label": "Notifications",
+      "font": "18.9px",
+      "rect": {
+        "x": 29,
+        "y": 303,
+        "width": 356,
+        "height": 56,
+        "top": 303,
+        "right": 385,
+        "bottom": 359,
+        "left": 29
+      }
+    },
+    {
+      "label": "Social & Feed",
+      "font": "18.9px",
+      "rect": {
+        "x": 29,
+        "y": 359,
+        "width": 356,
+        "height": 56,
+        "top": 359,
+        "right": 385,
+        "bottom": 415,
+        "left": 29
+      }
+    },
+    {
+      "label": "Platform",
+      "font": "18.9px",
+      "rect": {
+        "x": 29,
+        "y": 415,
+        "width": 356,
+        "height": 56,
+        "top": 415,
+        "right": 385,
+        "bottom": 471,
+        "left": 29
+      }
+    },
+    {
+      "label": "Verses",
+      "font": "18.9px",
+      "rect": {
+        "x": 29,
+        "y": 471,
+        "width": 356,
+        "height": 56,
+        "top": 471,
+        "right": 385,
+        "bottom": 527,
+        "left": 29
+      }
+    },
+    {
+      "label": "Platform Intelligence",
+      "font": "18.9px",
+      "rect": {
+        "x": 29,
+        "y": 527,
+        "width": 356,
+        "height": 56,
+        "top": 527,
+        "right": 385,
+        "bottom": 583,
+        "left": 29
+      }
+    },
+    {
+      "label": "Backer Badge",
+      "font": "18.9px",
+      "rect": {
+        "x": 29,
+        "y": 583,
+        "width": 356,
+        "height": 56,
+        "top": 583,
+        "right": 385,
+        "bottom": 639,
+        "left": 29
+      }
+    },
+    {
+      "label": "Support",
+      "font": "18.9px",
+      "rect": {
+        "x": 29,
+        "y": 639,
+        "width": 356,
+        "height": 56,
+        "top": 639,
+        "right": 385,
+        "bottom": 695,
+        "left": 29
+      }
+    },
+    {
+      "label": "Legal",
+      "font": "18.9px",
+      "rect": {
+        "x": 29,
+        "y": 695,
+        "width": 356,
+        "height": 56,
+        "top": 695,
+        "right": 385,
+        "bottom": 751,
+        "left": 29
+      }
+    },
+    {
+      "label": "Connected Accounts",
+      "font": "18.9px",
+      "rect": {
+        "x": 29,
+        "y": 751,
+        "width": 356,
+        "height": 56,
+        "top": 751,
+        "right": 385,
+        "bottom": 807,
+        "left": 29
+      }
+    },
+    {
+      "label": "Sessions & Password",
+      "font": "18.9px",
+      "rect": {
+        "x": 29,
+        "y": 807,
+        "width": 356,
+        "height": 56,
+        "top": 807,
+        "right": 385,
+        "bottom": 863,
+        "left": 29
+      }
+    },
+    {
+      "label": "Account Lifecycle",
+      "font": "18.9px",
+      "rect": {
+        "x": 29,
+        "y": 863,
+        "width": 356,
+        "height": 56,
+        "top": 863,
+        "right": 385,
+        "bottom": 919,
+        "left": 29
+      }
+    }
+  ]
+}

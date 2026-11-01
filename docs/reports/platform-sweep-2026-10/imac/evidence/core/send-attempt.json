@@ -1,0 +1,9 @@
+{
+  "at": "2026-10-29T00:55:16.229836+00:00",
+  "account": 28,
+  "counterparty": 30,
+  "threadId": 2,
+  "text": "[sweep-test] iPhone portal report target 20261029. Account 30 may report spam or other; retain until portal pass.",
+  "attempts": 1,
+  "method": "one native Send tap"
+}

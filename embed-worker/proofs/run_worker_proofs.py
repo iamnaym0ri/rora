@@ -2,6 +2,11 @@
 
     python3 embed-worker/proofs/run_worker_proofs.py            all
     python3 embed-worker/proofs/run_worker_proofs.py --offline  no Docker
+    python3 embed-worker/proofs/run_worker_proofs.py --ci       the CI job (Rora Backend Suites,
+                                                                "Embed Worker Proofs"): standard library only
+
+The --ci list needs no package, no network and no credential: those files load the functions they test from
+the worker source themselves. The rest of OFFLINE needs the packages below and runs where they are installed.
 
 Needs: fastapi, pydantic, psycopg[binary], requests, pillow, google-auth, httpx
 (torch and open_clip are NOT needed; the worker imports them lazily).
@@ -22,10 +27,12 @@ OFFLINE = ["media_policy_contract", "google_credentials_contract", "vision_rendi
            "safety_unanswered_contract", "content_tier_contract", "publication_pipeline_contract",
            "verify_tool_contract", "database_url_contract", "scan_parts_contract"]
 DOCKER = ["media_dispatch_pg", "video_e2e_pg", "integration_real_migrations_pg"]
+CI = ["media_policy_contract", "content_tier_contract", "database_url_contract", "scan_parts_contract",
+      "scan_failed_contract", "prescreen_contract"]
 
 
 def main() -> int:
-    names = OFFLINE + ([] if "--offline" in sys.argv else DOCKER)
+    names = CI if "--ci" in sys.argv else OFFLINE + ([] if "--offline" in sys.argv else DOCKER)
     failed = []
     for name in names:
         started = time.monotonic()

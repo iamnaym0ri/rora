@@ -1,0 +1,14 @@
+Exact f9f3b6e0 ordinary build: extracted validation output; full logs retained locally in this evidence directory (gitignored).
+
+ordinary-mobile.log
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9813/9813 passed
+✓ built in 14.77s
+Private-data-plane bundle assertion passed: 67 text assets, 8454851 bytes, 0 forbidden findings.
+
+ordinary-cap.log
+[info] Sync finished in 0.2s
+
+ordinary-xcode.log
+** BUILD SUCCEEDED **

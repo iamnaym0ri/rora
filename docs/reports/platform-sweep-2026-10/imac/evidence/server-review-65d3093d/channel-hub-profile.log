@@ -1,0 +1,144 @@
+
+Channel Hub Profile save — authority
+  ✓ a valid self save writes once and bumps the revision
+  ✓ the save target is DERIVED — a request cannot address another member
+  ✓ an actor with no active membership cannot save
+  ✓ an owner of the Verse who is not this member writes nothing
+  ✓ a cross-Verse save is refused
+  ✓ editability is re-derived at save time, not trusted
+
+Channel Hub Profile save — strict validation, no partial writes
+  ✓ an unknown field is rejected and nothing is written
+  ✓ the identifier can never be written
+  ✓ an over-cap value is rejected, never truncated
+  ✓ a URL in the music note is rejected with a field error
+  ✓ markup is stripped rather than stored
+  ✓ an unsafe picture URL is refused
+  ✓ a client cannot declare a picture 'unavailable' — that is a server verdict
+  ✓ an out-of-range focal point is rejected, never clamped
+  ✓ picture removal actually CLEARS the stored value
+  ✓ new picture writes persist only a Resource Core descriptor
+
+Channel Hub Profile save — paint
+  ✓ a contrast-failing paint cannot be saved
+  ✓ a gradient whose stops pass but whose field fails cannot be saved
+  ✓ an out-of-range angle is rejected, never wrapped
+  ✓ a sanctioned paint saves, and null clears the override
+
+Channel Hub Profile save — concurrency and idempotency
+  ✓ a stale revision conflicts and never overwrites newer data
+  ✓ two concurrent saves produce exactly ONE winner
+  ✓ a retry reusing its key writes ONCE and returns the same revision
+  ✓ a different key after a successful save is a normal new write
+  ✓ a no-op save writes nothing but is not an error
+
+Channel Hub Profile save — PS-SAFE-API-011 text screening (canary only)
+  ✓ a refused text in any editable text field is 422 content_refused and NOTHING is written
+  ✓ ordinary text saves exactly as before
+  ✓ screening that fails is 503 text_screening_unavailable and nothing is written (fail closed)
+  ✓ a committed save's retry (same key) replays from its receipt, unscreened: never told it was refused
+  ✓ authority still comes first: a non-member's canary is 403, not a screening answer
+  ✓ a no-op save (unchanged text) is still not a write and not screened
+
+Channel Hub Profile save — public-safe errors
+  ✓ no error body leaks an internal
+
+32 passed, 0 failed
+(node:83087) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-65d3093d/source/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/josh/Projects/rora-main-b4/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[15:06:44.330] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[15:06:44.482] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[15:06:44.644] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 501
+    context: "textScreeningGate"
+[15:06:44.644] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 501
+    context: "textScreeningGate"
+[15:06:44.645] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 501
+    context: "textScreeningGate"
+[15:06:44.645] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 501
+    context: "textScreeningGate"
+[15:06:44.645] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 501
+    context: "textScreeningGate"
+[15:06:44.645] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 501
+    context: "textScreeningGate"
+[15:06:44.646] ERROR: Text screening unavailable; write refused (fail closed)
+    service: "rora-backend"
+    surface: "verse_profile"
+    context: "textScreeningGate"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at screen (channelHubProfileSave.mjs:536:113)",
+        "at textVerdict (textScreeningGate.js:58:14)",
+        "at saveChannelHubMemberProfile (profileSaveService.js:276:21)",
+        "at async (channelHubProfileSave.mjs:536:18)",
+        "at async (channelHubProfileSave.mjs:534:1)"
+      ]
+    }

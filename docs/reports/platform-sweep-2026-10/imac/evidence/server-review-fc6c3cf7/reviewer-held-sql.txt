@@ -1,0 +1,28 @@
+postgres (PostgreSQL) 18.4
+(node:93660) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[20:26:14.960] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+{
+  "proof": "reviewerHeldSql",
+  "actualEngine": "18.4",
+  "timeZone": "America/Chicago",
+  "checks": [
+    {
+      "name": "DEFECT H4: decided_at is present but retain_until is NULL",
+      "reproduced": true
+    },
+    {
+      "name": "DEFECT H4: retain_until is present but decided_at is NULL",
+      "reproduced": true
+    },
+    {
+      "name": "D-066: real store write/read through service_role; expiry at least 14 calendar days",
+      "accepted": true,
+      "expiryDriftSeconds": "0.000001"
+    }
+  ]
+}

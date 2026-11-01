@@ -1,0 +1,33 @@
+{
+  "source": "f8835044db98f8925e3aa102fede24ea601a6e4e",
+  "baseline": "cdfc2419ab393505a918ea17f179452c9b986179",
+  "verdict": "changes-required",
+  "finding": "PS-SAFE-API-011",
+  "candidateTestsPassed": 76,
+  "reviewerDefectAssertionsPassed": 5,
+  "sqlChecksPassed": 14,
+  "sqlEngine": "PostgreSQL 18.4",
+  "sqlTimezone": "America/Chicago",
+  "sqlAdapter": "pgRestSubset (not PostgREST), prior pgproof-local.mjs",
+  "trackedBlobsVerified": 3895,
+  "legalBindingsVerified": 349,
+  "activationAllowed": false,
+  "unchangedEvidenceCarried": "#1289 R1/R2/R4; prior accepted subsets",
+  "preparationFailures": "Two missing frontend import attempts; final exact-tree comment suite passes 9/9",
+  "live": false,
+  "phone": false,
+  "buildOrInstall": false,
+  "hashes": {
+    "focused-vitest.txt": "109454918d00beb0a9bf61db6fed617e1c82ec195fe767bf9a3bce6c97e86b40",
+    "comment-recovery-vitest.txt": "6c4eb723ee5957fd5375e0c9e276b3e37a82d0727ac09407e075eefa2769dc61",
+    "comment-recovery-final.txt": "53604ab89570beb32fa2491d834a23c97c5bb6b7bdefd348dce323f29b7ce7e4",
+    "reviewerHeldOperations.test.mjs": "7a05919d9377473c6fbe05efb7d3c03c8c89931ac9ccce840fa19cf886111fb4",
+    "candidate-held-sql.txt": "44f6bdcad3bc34720cd5d897fb382ae11e47c3214fa6896d4be8214f536712af",
+    "candidate-held-sql.json": "08101da703506327674d3b3d9ae6bfa5b1d2120edf0639fb03af46c8aa08e9b6",
+    "delta.json": "6718518d88ff6c25c0988f954ffe76abf2f208bad90a0cb6e3d9076861c6f178",
+    "carried-findings-identity.json": "c6983949cc6527357b036830ece7b9f66319ac2e2c938c263b5a573e4699d2e0",
+    "legal-binding-check.json": "5d468fefe292af083b6e790c719bd468b1df0fe2619376c47e5aaf601ba82584",
+    "snapshot-integrity.json": "3f1cee2efaf0e8f1d97b4f8d4aab1a5661886b21d53a623a73bb5d21398287fd"
+  },
+  "logNormalization": "Trailing blank lines removed; log content unchanged."
+}

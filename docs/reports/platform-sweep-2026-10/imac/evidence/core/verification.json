@@ -1,0 +1,18 @@
+{
+  "method": "local docs/schema, receipt consistency, source/asset hashes and guard verification; no live replay",
+  "findingCount": 14,
+  "severities": {
+    "P1": 5,
+    "P2": 6,
+    "P0": 3
+  },
+  "jsonFiles": 29,
+  "pythonAstFiles": 19,
+  "reportPost201Count": 1,
+  "messageSend201Count": 1,
+  "sourceMatches": 12,
+  "installedAssetMatches": 152,
+  "vercelGuards": 3,
+  "deviceStopped": true,
+  "lockFree": true
+}

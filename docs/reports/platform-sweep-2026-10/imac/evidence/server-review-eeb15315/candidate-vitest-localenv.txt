@@ -1,0 +1,55 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-eeb15315/source/backend-logic
+
+ ❯ tests/feedBatch2CommentRecovery.test.mjs (0 test)
+9:48:39 AM [vite] (ssr) warning: invalid import "../${file}". A file extension must be included in the static part of the import. For example: import(`./foo/${bar}.js`).
+  Plugin: vite:dynamic-import-vars
+  File: /Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-eeb15315/source/backend-logic/tests/textScreeningGate.test.mjs
+[09:48:40.582] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[09:48:42.032] WARN: Google OAuth not configured - missing GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET
+    service: "rora-backend"
+[09:48:42.032] WARN: Discord OAuth not configured - missing DISCORD_CLIENT_ID / DISCORD_CLIENT_SECRET
+    service: "rora-backend"
+[09:48:42.033] WARN: Apple OAuth not configured - missing APPLE_CLIENT_ID / APPLE_TEAM_ID / APPLE_KEY_ID / APPLE_PRIVATE_KEY (or APPLE_PRIVATE_KEY_PATH) / APPLE_CALLBACK_URL
+    service: "rora-backend"
+[09:48:43.157] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "main_dm"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-30.2",
+      "en-2026-10-30.1",
+      "es-2026-10-30.1",
+      "fr-2026-10-30.1",
+      "de-2026-10-30.1",
+      "ja-2026-10-30.1",
+      "ko-2026-10-30.1",
+      "zh-Hant-2026-10-30.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/feedBatch2CommentRecovery.test.mjs [ tests/feedBatch2CommentRecovery.test.mjs ]
+Error: Cannot find module '/rora-frontend/src/main/feed/commentModel.js' imported from /Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-eeb15315/source/backend-logic/tests/feedBatch2CommentRecovery.test.mjs
+ ❯ tests/feedBatch2CommentRecovery.test.mjs:29:1
+     27| import { getOperationResult, cancelOperationRequest } from '../roraArc…
+     28| import { cancelOperation } from '../roraArch/reliability/operationIden…
+     29| import { acknowledgedComment, mergeComments } from '../../rora-fronten…
+       | ^
+     30|
+     31| beforeEach(() => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 11 passed (12)
+      Tests  247 passed (247)
+   Start at  09:48:33
+   Duration  13.62s (transform 14.29s, setup 0ms, import 23.21s, tests 11.13s, environment 2ms)

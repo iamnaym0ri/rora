@@ -1,0 +1,27 @@
+{
+  "source": "eeb1531515f5dc205f9dce9e617fa4d8968caf42",
+  "baseline": "de0dae8a0e5e246c455c953cc41ed3e87edc679c",
+  "verdict": "review-pass",
+  "finding": "PS-SAFE-API-011",
+  "proposedState": "fixed-unverified",
+  "candidateTestsPassed": 256,
+  "candidateSqlChecksPassed": 20,
+  "independentCommentSqlChecksPassed": 3,
+  "sqlEngine": "PostgreSQL18.4 America/Chicago; pgRestSubset, not PostgREST",
+  "extractedBlobsVerified": 4071,
+  "boundPathsChanged": 0,
+  "activationAllowed": false,
+  "physicalOrOwnerEvidence": false,
+  "hashes": {
+    "candidate-comment-model.txt": "029ca81d59e814cb5ba38966c6b06f2a725f3f1f4e28402bf180dddd7f1dd714",
+    "candidate-held-sql.txt": "b951886aa9dbf4a22056d1629d16403750152125b1738bef27e7ef627751ef2b",
+    "candidate-vitest-localenv.txt": "6c177318e232d8e5093fd5e834d810114ded4f284c5186be321a5022dae85218",
+    "candidate-vitest.txt": "29a357de31955a67b2b8b2b60164021a4a752b8316d4b9d6fea107fbf979267b",
+    "delta.json": "0ccccff3bca30a09aea42754d60141ae93244d148f17abe7794e2fc3ed969e68",
+    "input-artifacts.json": "4f0b2d5072912da4b57d137c9d82ee4480283c26c399a99c629231dba0823497",
+    "reviewer-comment-sql.txt": "4d8f598b8b557f934e78e2b522ae59c1837b9d965b3d7027143228a2aadc1aaf",
+    "reviewerCommentFence.pgproof.mjs": "ead573c5b97159290ebe02f1d3534ab5044e7aee70681018719750a273ff5c02",
+    "snapshot-integrity.json": "c0b5b6cd8ca4c311ffbb977605e09c8302f7d7d1291c21c452ac4214f169e73a"
+  },
+  "logNormalization": "Trailing blank lines removed; content unchanged."
+}

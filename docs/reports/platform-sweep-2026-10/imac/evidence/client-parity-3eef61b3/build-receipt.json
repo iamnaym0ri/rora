@@ -1,0 +1,42 @@
+{
+  "client": "3eef61b3212a2a24bbebf739abd1d13b20a643ce",
+  "native": "2d7e8fe071bdf5f6afd8c60d158a1d6030a81107",
+  "configuration": "Debug",
+  "xcode": "Xcode 26.3\nBuild version 17C529",
+  "sdk": "iphoneos26.2",
+  "compileExitCode": 0,
+  "codeSigningAllowed": false,
+  "signed": false,
+  "installableOrdinarySignedBuild": false,
+  "installed": false,
+  "appPath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-client-parity-3eef61b3/DerivedData/Build/Products/Debug-iphoneos/App.app",
+  "appId": "com.rorasocial.app",
+  "version": "1.0.0",
+  "build": "1",
+  "deviceFamily": [
+    1
+  ],
+  "minimumOSVersion": "15.0",
+  "webViewHost": "app.rorasocial.com",
+  "appExecutableSha256": "f63b1160f9abbe40c418d0400cdffce41c28f5a5c9166f2ed61e9e2b8dbea36b",
+  "debugDylibSha256": "83ee32fecbd75726c84ba32e858c42555b3053c76a184e175fb85cb36819e8c1",
+  "notificationExtensionSha256": "5ba24ae57d91025ca26f1c49b82bc8feb9e77f799c3327b954873b52fbda8ff3",
+  "indexHtmlSha256": "7df4a62237f9450c1993ca5bb0ef57f7e82c67822a7ba44c443d26b1f67bd335",
+  "mobileAssetCount": 152,
+  "bundledFileCount": 154,
+  "mobileAssetsExact": true,
+  "capacitorGeneratedExtras": [
+    "cordova.js",
+    "cordova_plugins.js"
+  ],
+  "mobileAssetManifestSha256": "db8b0d23e04cd5d67a50d26385a5da90859fe23d37de857443106d2800318699",
+  "privacyManifestPaths": [
+    "PrivacyInfo.xcprivacy",
+    "Frameworks/Capacitor.framework/PrivacyInfo.xcprivacy",
+    "Frameworks/Cordova.framework/PrivacyInfo.xcprivacy"
+  ],
+  "warnings": [
+    "Metadata extraction skipped. No AppIntents.framework dependency found.",
+    "Metadata extraction skipped. No AppIntents.framework dependency found."
+  ]
+}

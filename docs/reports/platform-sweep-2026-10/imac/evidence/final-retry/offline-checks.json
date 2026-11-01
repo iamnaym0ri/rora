@@ -1,0 +1,19 @@
+{
+  "checks": "JSON/schema/AST;18finding counts;715excluded;152assets;4originalrows exact plus1known draft;working/durable;oneunsend/onepublish;noobservedworkPOST;fixture4/4;threeguards",
+  "states": {
+    "duplicate": {
+      "P1": 1
+    },
+    "fixed-unverified": {
+      "P0": 2,
+      "P1": 4
+    },
+    "open": {
+      "P1": 3,
+      "P2": 7,
+      "P0": 1
+    }
+  },
+  "nativeTaps": 29,
+  "cleanupComplete": false
+}

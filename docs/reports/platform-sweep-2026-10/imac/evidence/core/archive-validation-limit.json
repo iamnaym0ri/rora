@@ -1,0 +1,19 @@
+{
+  "at": "2026-10-29T01:08:36.130657+00:00",
+  "ownerFact": "ASC record com.rorasocial.app exists; Xcode Apple ID on same team (29 Oct directive)",
+  "xcode": "26.3",
+  "xcodeBuild": "17C529",
+  "archive": ".b6-builds/platform-sweep-audit/Rora-audit-ccee4b3f.xcarchive",
+  "method": "read-only local toolchain and automation access checks",
+  "automationTrusted": false,
+  "trustProbe": "osascript JavaScript ObjC.import(ApplicationServices); AXIsProcessTrusted()",
+  "systemEventsProbe": "get name of every process whose name is Xcode",
+  "systemEventsOutcome": "AppleEvent timed out (-1712)",
+  "directXcodeNameProbe": "Xcode",
+  "validateAppAttempted": false,
+  "distributionSigningUsed": false,
+  "distributionCertificateUsed": null,
+  "distributionProfileUsed": null,
+  "uploaded": false,
+  "nextOwnerStep": "Run Validate App on the existing archive in Xcode; use authorized automatic distribution signing if requested and record certificate/profile/result. Never upload. Then admin retry imac imac-mvssxn36-us1b0."
+}

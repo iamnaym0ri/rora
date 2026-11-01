@@ -1,0 +1,67 @@
+{
+  "startedAt": "2026-11-01T02:32:20.809Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "control_from_0050": {
+      "media_upload_stages_status": {
+        "label": "stages control_from_0050",
+        "ok": true,
+        "rows": [
+          {
+            "value": "published",
+            "row_count": "1"
+          }
+        ],
+        "rowCount": 1
+      },
+      "media_admissions_state": {
+        "label": "admissions control_from_0050",
+        "ok": true,
+        "rows": [
+          {
+            "value": "released",
+            "row_count": "1"
+          }
+        ],
+        "rowCount": 1
+      },
+      "moderation_media_jobs_status": {
+        "label": "jobs control_from_0050",
+        "ok": true,
+        "rows": [
+          {
+            "value": "done",
+            "row_count": "1"
+          },
+          {
+            "value": "skipped",
+            "row_count": "1"
+          }
+        ],
+        "rowCount": 2
+      }
+    },
+    "post_from_0113": {
+      "media_upload_stages_status": {
+        "label": "stages post_from_0113",
+        "ok": true,
+        "rows": [],
+        "rowCount": 0
+      },
+      "media_admissions_state": {
+        "label": "admissions post_from_0113",
+        "ok": true,
+        "rows": [],
+        "rowCount": 0
+      },
+      "moderation_media_jobs_status": {
+        "label": "jobs post_from_0113",
+        "ok": true,
+        "rows": [],
+        "rowCount": 0
+      }
+    }
+  }
+}

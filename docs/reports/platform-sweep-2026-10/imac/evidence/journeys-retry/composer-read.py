@@ -1,0 +1,3 @@
+from phone import *
+v=read('return {at:new Date().toISOString(),path:location.pathname,composer:!!document.querySelector("[data-role=showcase-composer]"),heading:document.querySelector("[data-role=showcase-composer] h1")?.textContent,fields:[...document.querySelectorAll("[data-role=showcase-composer] input,[data-role=showcase-composer] textarea")].map(e=>({id:e.id,type:e.type,chars:e.value?.length,files:e.files?.length})),publishDisabled:document.querySelector("[aria-label=\\"Publish work\\"]")?.disabled,outer:scrollY};');(E/'composer-open.json').write_text(json.dumps(v,indent=2)+'\n');print(json.dumps(v))
+run(I,'screenshot',str(A/'private/composer-open.png'))

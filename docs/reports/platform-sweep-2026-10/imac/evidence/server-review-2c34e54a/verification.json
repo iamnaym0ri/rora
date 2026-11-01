@@ -1,0 +1,62 @@
+{
+  "at": "2026-10-30T00:55:50.808274+00:00",
+  "source": "2c34e54a2c3511da4a0690ec5eaeb777b033e103",
+  "baseline": "35a36bb9b3fb7e21618c02456b04a4e56d2aa4c5",
+  "verdict": "changes-required",
+  "addressedOnSource": [
+    "PS-AGE-API-903 D: registration write ordering",
+    "PS-FUNC-IOS-717 U: truthful cleanup and lost-receipt handle"
+  ],
+  "correctionsRequired": [
+    {
+      "id": "PS-AGE-LEGAL-901",
+      "severity": "P1",
+      "issue": "sign-in skips missing-state fallback",
+      "fixtureDefectAssertions": 3
+    },
+    {
+      "id": "PS-ADMIN-API-054",
+      "severity": "P2",
+      "issue": "completion-labelled audit before mutation; no result or created account target",
+      "fixtureDefectAssertions": 13
+    }
+  ],
+  "candidateVitest": {
+    "files": 8,
+    "pass": 96
+  },
+  "candidateNode": {
+    "files": 5,
+    "pass": 143
+  },
+  "reviewerAcceptance": {
+    "renewal": 1,
+    "uploadRecovery": 2
+  },
+  "disposable": {
+    "engine": "PostgreSQL 18.4",
+    "migration10Checks": 10,
+    "pushOrderingChecks": 2,
+    "pushTransport": "pgRestSubset, two service_role connections"
+  },
+  "worker": {
+    "authCases": 8,
+    "routeSourceChecks": 9
+  },
+  "sourceIntegrity": {
+    "trackedFiles": 2527,
+    "changed": 0
+  },
+  "legalBindings": {
+    "total": 349,
+    "mismatches": 0,
+    "androidBasis": "32f7c44b64dbbe3ae4a74b53d8b2b559ac2ed604",
+    "activationAllowed": false
+  },
+  "newMigrationInDelta": 10,
+  "migrationWrittenByReviewer": false,
+  "productionAccess": false,
+  "phoneTouched": false,
+  "productEdits": false,
+  "skills": []
+}

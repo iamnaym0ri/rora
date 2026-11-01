@@ -1,0 +1,38 @@
+{
+  "source": "411d40c7490cbd5a4d65026f194eb1ff655f522c",
+  "fixtureKeys": [
+    "id",
+    "previewMode",
+    "name",
+    "tone",
+    "routes",
+    "chatRooms",
+    "manifest"
+  ],
+  "canonical": "Current canonical statement",
+  "initial": "",
+  "unchangedSaveDisabled": false,
+  "unchangedRequests": [
+    {
+      "url": "/verses/9700/admin/config",
+      "body": {
+        "builder_config": {
+          "tagline": ""
+        },
+        "idempotencyKey": "synthetic-statement-key"
+      }
+    }
+  ],
+  "unchangedNotices": [
+    "discarded",
+    "Statement saved"
+  ],
+  "afterSave": {
+    "localValue": "Canonical new statement",
+    "localCanonical": "Current canonical statement",
+    "responseCanonical": "Canonical new statement",
+    "frozenResponse": "FROZEN PRE-CUTOVER"
+  },
+  "afterFreshEntry": "",
+  "staleColumnInitial": "FROZEN PRE-CUTOVER"
+}

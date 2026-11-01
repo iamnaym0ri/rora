@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: statement: confirmed text survives reopen, fresh wall read and unchanged configuration
+ok 1 - statement: confirmed text survives reopen, fresh wall read and unchanged configuration
+  ---
+  duration_ms: 329.587301
+  type: 'test'
+  ...
+# Subtest: statement: confirmed blank survives reopen, fresh wall read and unchanged configuration
+ok 2 - statement: confirmed blank survives reopen, fresh wall read and unchanged configuration
+  ---
+  duration_ms: 266.291745
+  type: 'test'
+  ...
+# Subtest: statement: uncertain PATCH preserves keyed draft and never publishes a saved value
+ok 3 - statement: uncertain PATCH preserves keyed draft and never publishes a saved value
+  ---
+  duration_ms: 136.865447
+  type: 'test'
+  ...
+# Subtest: resource: Edit starts at top, then Back restores detail and original page-2 list anchors separately
+ok 4 - resource: Edit starts at top, then Back restores detail and original page-2 list anchors separately
+  ---
+  duration_ms: 571.147119
+  type: 'test'
+  ...
+# Subtest: Reader About labels the existing member capability without granting it or changing other recipes
+ok 5 - Reader About labels the existing member capability without granting it or changing other recipes
+  ---
+  duration_ms: 375.742958
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2222.157013

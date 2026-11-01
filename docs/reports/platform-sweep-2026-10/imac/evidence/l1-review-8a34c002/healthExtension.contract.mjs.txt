@@ -1,0 +1,46 @@
+PASS a tick is floored to its slot, so a retry is the same slot
+PASS the in-flight slot is not expected, so the newest slot is never permanently missed
+PASS a writer identity is reduced to something the column's CHECK accepts
+PASS the row a writer builds carries the slot, the observation and its retention
+PASS an empty store is unavailable/never_reported, with NO value field
+PASS a failed heartbeat read is unavailable, not a gap
+PASS a window older than the heartbeat itself is unattested, not a frightening percentage
+PASS a fully covered window is complete; a holed one names the gap without shrinking the total
+PASS two instances at one slot are ONE covered slot and TWO writers — §4.2 is not silently widened
+PASS every one of the four measurements gains a coverage qualifier
+PASS a measurement over an uncovered window says so rather than reading as a total
+PASS the status vector is seven elements and states IN THE PAYLOAD that no score was built
+PASS nothing in the payload is a percentage, grade, colour or composite
+PASS the coverage record carries the §4.2 decision as a token AND the one sentence for it
+PASS A VERSE BEHAVING NORMALLY PRODUCES NO CLAIM — the demonstration that matters most
+PASS a rate rule is WITHHELD when coverage is unattested, not evaluated leniently
+PASS a rate rule is WITHHELD without 35 heartbeat-covered baseline days
+PASS write_failure_rate_elevated stands on a real spike, and every number is reconstructible
+PASS a low-volume burst does not trip a rate rule
+PASS read degradation needs COMPLETE CURRENT-HOUR coverage specifically, not the selected window's
+PASS dependency_last_observed_unavailable stands WITHOUT coverage, and never says 'active'
+PASS a recovered dependency stops the claim
+PASS `expected_signal_absent` was NOT built
+PASS every rule reports its own most likely false positive WHERE AN OWNER CAN SEE IT
+PASS prose comes from the declaration, never composed at runtime
+PASS the claims reach the projection, and silence reaches it too
+PASS a failed source read evaluates no rule at all
+PASS an unrestricted member's composer is enabled
+PASS A MUTED MEMBER SEES THE RESTRICTION BEFORE THEY TYPE — the §11 exit clause
+PASS an EXPIRED mute lifts itself, with no sweeper
+PASS a custom role without verse.chat.write renders read_only
+PASS the owner is exempt, because a muted-owner row can only be drift
+PASS a channel policy denial still wins, ahead of everything else
+PASS BOTH recipe services ask the authority, and NEITHER calls the policy helper any more
+PASS the models SELECT the columns the resolver reads — the wrong-column trap, closed
+PASS the exposure classifier refuses a raw grant STRING rather than misreporting it
+PASS a capped read reports its HORIZON instead of under-counting the part it never fetched
+PASS a heartbeat read failure withdraws every coverage answer rather than half of them
+PASS a thrown heartbeat read never propagates into the diagnostics read
+
+Command Panel Phase 7.1 health extension contract — 39/39 checks passed
+[20:46:56.744] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000

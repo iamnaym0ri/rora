@@ -1,0 +1,1 @@
+_check_auth cases 8/8; routes 9: every route except /health calls _check_auth -> ['/debug/imports', '/debug/sys', '/embed/image', '/embed/text', '/moderation/capabilities', '/moderation/dispatch', '/moderation/scan-media', '/process']

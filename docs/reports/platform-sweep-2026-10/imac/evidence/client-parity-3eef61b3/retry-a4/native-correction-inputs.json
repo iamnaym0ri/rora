@@ -1,0 +1,8 @@
+{
+  "client": "3eef61b3212a2a24bbebf739abd1d13b20a643ce",
+  "native": "fa7b653b6968f610844ac871e99c05343d09f435",
+  "exactNativeFiles": 42,
+  "sharedBundleUnchanged": true,
+  "swiftFixturesPassed": 82,
+  "bindingRefresh": []
+}

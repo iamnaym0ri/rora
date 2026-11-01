@@ -1,0 +1,74 @@
+{
+  "contract": "cs6-recheck",
+  "version": "cs6-recheck-2026-11-01.2",
+  "register": "PS-SAFE-API-912 (CS-6 item 5, rolling re-scan of stored media); the first full pass is also PS-U.05 (the L1 backfill of existing images)",
+  "decision": "Owner, 30 Oct (CS-6 item 5): re-check stored media continuously at a low rate, media others can see first, deleted and legally held media excluded, re-check on view without delay, users see nothing, a match goes through the normal L1 match handling, and the owner approves before the first full pass. Owner, 30 Oct (PS-U.05): no backfill of existing media. Coordinator, 1 Nov: build it in release 2.2 with the first full pass OFF; one owner approval can cover the first pass and PS-U.05.",
+  "status": "BUILT, OFF. Migration 24, the essential job and the on-view note ship inert: with the switch off the job makes one database call per tick and does nothing, and the on-view note makes no call at all. Nothing about it reaches any client. .2 adds THE OBJECT FENCE (coordinator decision on #1630): a matched object is withheld on every byte path at once, fail-closed, reversible only by the operator.",
+  "switch": {
+    "where": "public.media_recheck_control.mode ('off' | 'on'; default 'off'), changed only by public.set_media_recheck_mode_v1, which no API role can execute (the database owner only, in the owner's grant session). Every change is logged in media_recheck_mode_log with its note and database user.",
+    "on": "SELECT public.set_media_recheck_mode_v1('on', '<grant reference: first full pass approved, covers PS-U.05>');",
+    "off": "SELECT public.set_media_recheck_mode_v1('off', '<reason>');",
+    "rate": "optional third and fourth arguments: batch size per tick (1..20, default 4) and the minimum time between cycle starts (at least 1 day, default 7 days). PROPOSED defaults: 4 objects a minute stays far inside the provider's limits (no published Arachnid limit, O-11; 429 is retried with backoff).",
+    "effectOfOn": "the next scheduler tick starts cycle 1 = the first full pass: every stored object in the API's media buckets is re-checked once, newest and most visible first. That is the PS-U.05 backfill, so the owner's 30 Oct no-backfill decision is lifted by the same grant line.",
+    "noEnvironmentVariable": "no variable and no deploy are needed to switch it on or off; it takes effect at the next tick (within a minute)"
+  },
+  "cycle": {
+    "first": "cycle 1 starts at the first tick after the switch is on",
+    "next": "a cycle completes when nothing is left to check; the next starts once it has completed and at least min_cycle_interval has passed since it started",
+    "newUploads": "objects stored while a cycle runs are added to the inventory (500 per tick at most) and checked in that cycle; they were also checked at upload"
+  },
+  "order": {
+    "first": "objects opened (re-check on view) since their last check",
+    "othersCanSee": [
+      "user_profiles",
+      "verse_sub_accounts",
+      "rora_posts",
+      "verses",
+      "verse_boards",
+      "verse_resources"
+    ],
+    "then": "objects referenced by messages and created in the last 30 days, then other referenced objects, then unreferenced objects; newest first within each",
+    "source": "media_storage_references (the existing reference index) and storage.objects"
+  },
+  "excluded": {
+    "deleted": "an object no longer in storage (forgotten), a removal fence that is not live, a deleted object record (owned_media_objects.deleted_at), or references that are all inactive",
+    "legalHold": "an object listed in child_safety_preserved_media with preserve_until in the future",
+    "matched": "an object whose re-check matched is never checked again (its case is with the operator)",
+    "evidence": "the child-safety-evidence bucket is never inventoried or noted"
+  },
+  "onView": "the byte streamer (mediaArch/storageObjectStream.js) notes every object it serves in the background (mediaArch/recheck/viewNote.js); an object opened while its last check predates the current cycle moves to the front. It notes only while the same API process's scheduler tick saw the switch ON in the last 5 minutes, once per object per 10 minutes. Display is never delayed and the response never changes.",
+  "matchHandling": {
+    "same": "the L1 stage's own pipeline (recheckKnownContent): readiness, parts, every enabled matcher, prior matches and the fence, with NO clearance reused; a match runs the normal match handling: sealed evidence, the case, the owner's suspension, session revocation, the report and the owner alert",
+    "owner": "the object record's owner; else the single owner of its active references; else none. Never a guess: with no single owner the case and alert are recorded and nobody is suspended (see limits)",
+    "userVisible": "nothing beyond the normal L1 outcome for the matched account (its suspension hides its content); no notice, label or timing change for anyone else"
+  },
+  "outcomes": {
+    "clear": "checked in this cycle",
+    "match": "handled; never checked again",
+    "refused": "a type or size the scan cannot take; checked again next cycle",
+    "held": "not ready, a matcher error or a missing object: retried with backoff (5 minutes doubling, at most 24 hours); a held answer also ends the tick's batch"
+  },
+  "privacyText": "The v2 Privacy Policy (effective 2 December 2026) says: 'Stored images and videos may be re-checked later against updated lists.' The served policy until then (v1 plus the safety-checks-interim notice) describes checks at upload only. OWNER DECISION at the grant: switch on after v2 is in force, or accept the interim notice as sufficient for an earlier start.",
+  "limits": [
+    "objects holding the same bytes elsewhere are withheld when their own re-check matches (prior match), not at the first match",
+    "the claim ranks due objects with reference lookups; fine for the current inventory (hundreds of objects), an index of a stored tier is needed at a much larger scale",
+    "a re-check reads the stored bytes (for images, Rora's re-encoded copy), not the original upload"
+  ],
+  "forAndroid": "nothing: no field, route, status or label",
+  "forImac": "nothing: no native change",
+  "objectFence": {
+    "decision": "Coordinator, on #1630: a re-check (or any L1) match on an object with no single owner must stop that object being served at once, through every byte path, without waiting for the operator: withhold-only, fail-closed, reversible by the operator after review, logged, the case opened and the owner alerted as now.",
+    "scope": "every re-check match, whoever owns the object (with an owner it adds to the suspension's hiding; without one it is the only thing that hides it). An L1 match at upload stores nothing, so nothing there needs a fence.",
+    "record": "media_object_withholds (migration 24): location, the matched bytes' sha256, withheld_at; released_at/released_by/release_note once released. Written by finish_media_recheck_v1(..., 'match', sha256) in the same transaction as the outcome, which also enqueues the durable CDN invalidation (enqueue_media_invalidation_v1).",
+    "bytePaths": {
+      "streamer": "mediaArch/storageObjectStream.js (public media, owned media, Verse resources, Showcase, Channel Hub, content delivery, operator review): a withheld object answers NOT_FOUND exactly like a missing one; nothing is fetched",
+      "resourceSignedUrl": "shared/resourceStorage.js createResourceSignedUrl: no link is minted (MEDIA_WITHHELD; the resource access answers 404 FILE_UNAVAILABLE)",
+      "channelHubAccess": "verseArch/channelHub/attachments/attachmentService.js access(): CHANNEL_HUB_ATTACHMENT_NOT_FOUND 404; nothing is signed",
+      "cdn": "the withhold enqueues the media invalidation, and the runner dispatches it at once (purge of the media namespace)"
+    },
+    "failClosed": "each API process keeps the active list in memory (refreshed at most every 15 s; a process that records a withhold applies it at once). A refresh failure keeps the last good list for at most 60 s, then every byte path answers unavailable (streamer UPSTREAM_UNAVAILABLE, Hub 503 retryable, resource link SIGNED_URL_FAILED) instead of the bytes. A truncated list (10,000 rows) is never trusted. Without migration 24 the function is missing and nothing is withheld (deploy order safe).",
+    "release": "SELECT public.release_media_withhold_v1('<bucket>', '<object key>', '<review note, 8..300 characters>'); executable by no API role (the database owner, after review). The row keeps the release record; a later match withholds the object again.",
+    "delay": "another API process applies a new withhold within its 15 s refresh; a signed URL minted before the withhold stays valid until it expires (Verse resource and Channel Hub links are short-lived)",
+    "userVisible": "nothing new: a withheld object looks exactly like a missing one"
+  }
+}

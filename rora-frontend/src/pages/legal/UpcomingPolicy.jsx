@@ -1,3 +1,4 @@
+import catalog from '../../../../shared/legal/catalog.json';
 import { useLocation } from "react-router";
 import LegalDocument from "./LegalDocument.jsx";
 import InfoLink from "./InfoLink.jsx";
@@ -27,19 +28,26 @@ export default function UpcomingPolicy() {
     : requested === upcomingLegal.privacy.id ? upcomingLegal.privacy : null;
 
   if (document) {
+    const kind = document.id === upcomingLegal.privacy.id ? 'privacy' : 'terms';
+    const sections = [...document.content.sections];
+    const notices = Object.values(catalog.interimNotices || {})
+      .filter(item => item.kind === kind && item.appliesTo?.includes(document.id))
+      .map(({ id, title, paragraphs }) => ({ id, title, paragraphs }));
+    const overview = sections.findIndex(section => section.id === 'overview');
+    sections.splice(overview < 0 ? 0 : overview + 1, 0, ...notices);
     return <LegalDocument title={document.content.title} updated={document.version.slice(0, 10)} documentNotice={<>
       <p>Version {document.version}. Not in effect. {status}</p>
       <p>Reading this does not record agreement or acknowledgment.</p>
       <InfoLink to="/legal/upcoming">Back to the summary</InfoLink>
-    </>} sections={document.content.sections.map((section) => ({ ...section,
+    </>} sections={sections.map((section) => ({ ...section,
       body: <>{section.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</> }))} />;
   }
 
   return <LegalDocument title="Upcoming updates" documentNotice={status} sections={[{
     id: "what-changes", title: "What is changing", body: <>
-      <p>Rora is updating its Terms of Service and Privacy Policy to describe how the beta works today: account and age requirements, Verses, public-media caching, deletion, and the operator’s responsibilities.</p>
-      <p>Section 19 of the upcoming Terms introduces a cap on ordinary contract and ordinary-negligence claims for US residents — the greater of US$100 or payments made in the previous twelve months, per event or related series, with stated exceptions. It does not apply to residents outside the US, and specific duties, mandatory rights and protected remedies are unaffected. Please read that section itself.</p>
-      <p>The updated Privacy Policy adds that a content delivery network keeps temporary copies of publicly accessible media, that clearing your browser does not remove a copy held by that network, and that an audience change or removal request starts a controlled-copy cleanup which is not confirmed complete until it finishes.</p>
+      <p>Rora is updating its Terms of Service and Privacy Policy to describe how the service works today: who can join and from which countries, Verses, direct messages and calls, safety checks, deletion, and the operator's responsibilities.</p>
+      <p>The main changes: uploaded images and videos, including those in PDFs, audio artwork and video covers, are checked for known child sexual abuse material and for nudity; text in messages, comments and profiles is checked before it is delivered or saved; reported conversations can be preserved for child-safety review; accounts aged 16 and 17 have built-in protections and optional parent links; sign-up is open only in listed countries; and deleting an account is described step by step.</p>
+      <p>For users who live in the United States, the updated Terms add a limit on liability for ordinary contract and negligence claims: the greater of US$100 or the amount paid to Rora in the 12 months before the event, with stated exceptions. It does not apply to users outside the United States. Please read the section "Service responsibility and liability" itself.</p>
     </>,
   }, {
     id: "read-them", title: "Read the upcoming documents", body: <>

@@ -159,6 +159,18 @@ export function createReliableSendTransport({ client, formDataFactory = () => ne
         throw error;
       }
     },
+    async readReceipt(action, { signal } = {}) {
+      if (!validateHubSendAction(action).ok) throw new ReliableSendTransportError('invalid_action');
+      const { data } = await client.get(`/verses/${action.target.verseId}/channel-hub/messages/send-receipts/${action.actionKey}`, {
+        signal, params: { roomId: action.target.roomId, channelId: action.target.channelId },
+        timeout: 30000, headers: { 'Cache-Control': 'no-store' },
+      });
+      if (data?.contract !== 'cs6-hub-receipt-2026-11-01.1' || data.version !== 1 || data.actionKey !== action.actionKey
+        || !['committed', 'committed_unavailable', 'held', 'cancelled', 'refused', 'unknown', 'not_received'].includes(data.state)
+        || data.exactReplayAllowed !== (data.state === 'not_received')) throw new ReliableSendTransportError('receipt_invalid');
+      if (data.state === 'committed') return { ...data, receipt: parseHubReliableSendReceipt(data.receipt, action) };
+      return data;
+    },
     async listReviews(target, { signal } = {}) {
       const scope = hubReviewScope(target);
       return hubReviewItems(await readHeldTextPages(client, {

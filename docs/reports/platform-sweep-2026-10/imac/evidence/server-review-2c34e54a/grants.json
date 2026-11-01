@@ -1,0 +1,49 @@
+{
+ "proof": "leastPrivilegeGrants.pgproof",
+ "image": "postgres:17",
+ "at": "2026-10-30T00:48:19.541Z",
+ "passed": 10,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "the rebuilt plan matches the live counts (1014 grants, 89 tables, 6 helpers)",
+   "ok": true
+  },
+  {
+   "name": "migration 10 applies; every listed privilege is gone, every kept one remains, service_role untouched",
+   "ok": true
+  },
+  {
+   "name": "004: no anon/authenticated privilege of any write class remains on the three moderation tables",
+   "ok": true
+  },
+  {
+   "name": "TRUNCATE, REFERENCES and TRIGGER are gone from anon and authenticated on every table",
+   "ok": true
+  },
+  {
+   "name": "016: anon loses EXECUTE on the five id-taking helpers; authenticated and service_role keep it; get_app_user_id unchanged",
+   "ok": true
+  },
+  {
+   "name": "behaviour: anon is refused TRUNCATE and an unbacked INSERT (42501); service_role still writes",
+   "ok": true
+  },
+  {
+   "name": "idempotent: applying migration 10 again changes nothing",
+   "ok": true
+  },
+  {
+   "name": "rollback restores the exact original ACLs (tables and functions)",
+   "ok": true
+  },
+  {
+   "name": "drift guard: a new permissive policy backing a listed write refuses the migration (nothing changes)",
+   "ok": true
+  },
+  {
+   "name": "drift guard: a missing listed table refuses the migration",
+   "ok": true
+  }
+ ]
+}

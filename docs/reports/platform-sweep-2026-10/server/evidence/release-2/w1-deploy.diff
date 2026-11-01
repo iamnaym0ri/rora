@@ -1,0 +1,17 @@
+--- /home/iamnaym0ri/rora-legal-v2/w1/w1-deploy.mjs	2026-10-31 08:46:38.592656093 -0700
++++ w1-deploy.mjs	2026-10-31 13:23:33.459951553 -0700
+@@ -1,10 +1,10 @@
+-// PLATFORM-SWEEP legal v2 notice W1 (owner grant Part 2, 2026-10-31; the interim w1-deploy.mjs with source, ref, rollback and log path changed): one deliberate production deployment of 4731119a's exact rora-frontend source to
++// PLATFORM-SWEEP release 2 step 7 (owner grant 31 Oct + amendment 1; the legal v2 w1-deploy.mjs 01fc3103… with source, ref, rollback and log path changed): one deliberate production deployment of R 85b10e22's exact rora-frontend source to
+ // Vercel project rora, Git-sourced and pinned to the commit; Git deploys stay disabled (vercel.json at R, unchanged since R3). Same method
+ // as docs/reports/codex-c7-website-r7-aesthetic-2026-10-13-evidence/deploy-website.mjs. Never prints the token.
+ import fs from 'node:fs';
+-const out = '/home/iamnaym0ri/rora-legal-v2/w1/logs/';
+-const source = '4731119aa62557c7877c88288c337040789803ab', ref = 'server/legal-v2-notice-web';
+-const project = 'prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0', team = 'team_oBTjV6MZEopkqZ9Bl3BlwVtJ', rollback = 'dpl_4Ac9eiFvndW8XD5cXZrmdwqqquXK';
++const out = '/home/iamnaym0ri/rora-ps-release2/web/logs/';
++const source = '85b10e22ccc7936024b58d116487b95e304f324a', ref = 'server/platform-sweep-r';
++const project = 'prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0', team = 'team_oBTjV6MZEopkqZ9Bl3BlwVtJ', rollback = 'dpl_ALwXMC7jLxMR7LFhEepoQyzqSZpM';
+ if (fs.existsSync(out + 'W1-request.json')) throw new Error('Deployment attempt already recorded; inspect actual state before any further action');
+ const { token } = JSON.parse(fs.readFileSync('/home/iamnaym0ri/.local/share/com.vercel.cli/auth.json'));
+ const headers = { authorization: `Bearer ${token}`, 'content-type': 'application/json' };

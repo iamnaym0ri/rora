@@ -1,0 +1,16 @@
+PASS  media_policy_contract                0.1s  Ran 18 tests in 0.030s | OK
+PASS  content_tier_contract                0.2s  23/23 content-tier mirror checks passed
+PASS  database_url_contract                0.1s  Embedding worker database URL contract — passed
+PASS  scan_parts_contract                  0.6s  Ran 24 tests in 0.465s | OK
+PASS  scan_failed_contract                 0.2s  Ran 8 tests in 0.106s | OK
+PASS  prescreen_contract                   0.4s  Ran 9 tests in 0.298s | OK
+
+6/6 proof files passed
+
+# the same six with site-packages disabled (python3 -S -I), as on a bare CI runner
+media_policy_contract: OK
+content_tier_contract: 23/23 content-tier mirror checks passed
+database_url_contract: Embedding worker database URL contract — passed
+scan_parts_contract: OK
+scan_failed_contract: OK
+prescreen_contract: OK

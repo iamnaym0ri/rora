@@ -1,0 +1,45 @@
+{
+  "activationAllowed": false,
+  "changedSourceMismatches": [
+    {
+      "file": "backend-logic/moderationArch/privilege/privilegeRouter.js",
+      "bound": "60b214f45451ddaa42739c7138154a5cdf4f9ea82d0dd08fdd11c3b2b8ad3f87",
+      "actual": "8f704ec04141e623d71f7284de0aad65102fa7a9601cb626da03c7016547956a"
+    },
+    {
+      "file": "backend-logic/roraArch/services/accountCleanupService.js",
+      "bound": "a80f859ad3f2d95de8011d56d2d555bbc4cca8057b06523e93e67a7ea7b9ee80",
+      "actual": "927884f35e41db6f2fe5b6ba9711687a9bd997bfb9d7e0b7ffa1f394707c4f5f"
+    },
+    {
+      "file": "backend-logic/server.js",
+      "bound": "ccf8a0f9c47b673c82bf60c25984e8788ae2da391d807e5053504f37ea29c686",
+      "actual": "26a68b060d215a165967be7e134c05db467de129634ea03e3f6e813cba585f38"
+    },
+    {
+      "file": "backend-logic/shared/operatorMediaUpload.js",
+      "bound": "03a1f28a51c4ecc1bcd7688c3586188510643f25f66066a79b9f1ec0aac141bc",
+      "actual": "d4e20061db601eaa8389374d830d1a95dd292878a3ae1511c6d1076d8aa4c101"
+    },
+    {
+      "file": "backend-logic/shared/stagedMediaUpload.js",
+      "bound": "4390be346f08e12f5282af51bcc532f8a84387157eafaf1d40055d20c2200f40",
+      "actual": "011a32ff6d406aaae6187b2527adf4092a621bc4323b23fca73196c636b4e1e5"
+    },
+    {
+      "file": "backend-logic/verseArch/channelHub/attachments/attachmentService.js",
+      "bound": "9b255d3559cdd7f8b532eb60d6f43d38dccdfab15bc487b4b53f0ad40df15bf3",
+      "actual": "5a69e96e8f9be4db40f113f23ceec23d8bccc27cb345baf5a9ba14244b815d43"
+    },
+    {
+      "file": "backend-logic/middlewares/messageUploadTransport.js",
+      "bound": "f19c033f2d5815a2d1e15cb4d8c73e984160c3f6870ce10b50b54e2d15b35bb5",
+      "actual": "0e6f235aed2fe08abb8213cbdf62b435630b0e8c2a31b076a2389c9327fc8f72"
+    },
+    {
+      "file": "backend-logic/moderationArch/shared/contracts.js",
+      "bound": "0682a46ab80240637f6aaf1f94dbdd90d32f2411ce83c5ea726c1c945e683d22",
+      "actual": "8c520dd5d087f776dad62ed17d19da94848b4579c5de56d75d8a18fd4e5e51fb"
+    }
+  ]
+}

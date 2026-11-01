@@ -1,0 +1,54 @@
+{
+  "proof": "ageSignalSequences.pgproof",
+  "at": "2026-10-30T00:15:10.275Z",
+  "passed": 11,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "A: a known minor stays a minor after declined, unavailable and error (real merge, real record)",
+      "ok": true
+    },
+    {
+      "name": "A: revocation is sticky (and the account held) through a later routine minor report; only the operator's reset clears the record",
+      "ok": true
+    },
+    {
+      "name": "A: an older adult report never replaces a newer minor one; strictly newer 18+ evidence is the permitted transition",
+      "ok": true
+    },
+    {
+      "name": "A: an under-16 record is never lifted by a report, however new",
+      "ok": true
+    },
+    {
+      "name": "A: concurrent reports on two connections both apply; the revision check makes the late one re-merge (real SQL)",
+      "ok": true
+    },
+    {
+      "name": "B: a transient Play error keeps the correlation; device B keeps device A correlated; a revocation for A holds the account",
+      "ok": true
+    },
+    {
+      "name": "B: retirement keeps the 20 most recently seen installations; deletion removes every association",
+      "ok": true
+    },
+    {
+      "name": "C: the creation hold holds through no-evidence and ADULT reports; a stored 16-17 answer releases it",
+      "ok": true
+    },
+    {
+      "name": "C: an account created held for a revoked consent is never released by a report",
+      "ok": true
+    },
+    {
+      "name": "A: importer vs a report that read first: the report re-merges; revocation and hold stay (real revision check)",
+      "ok": true
+    },
+    {
+      "name": "A: the same race with the import's hold FAILING: revocation survives and the racing report re-establishes the hold",
+      "ok": true
+    }
+  ],
+  "requestedImage": "postgres:17",
+  "actualEngine": "PostgreSQL 18.4; loopback disposable adapter; pgRestSubset, not PostgREST"
+}

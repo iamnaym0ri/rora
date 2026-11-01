@@ -1,0 +1,309 @@
+# iMac SWEEP-SOCIAL ledger
+
+PLATFORM-SWEEP r1. Only this role's actions. **Latest disposition: the final
+cleanup section at the end supersedes earlier pending/stop instructions.** Own
+337 is removed; both reports are restored/closed. The tagged Showcase draft and
+uncertain upload remain disclosed Phase3 residue under717. Ledger reconciled,
+not fully reversed; final ios-findings publication follows this dispatch's
+residue instruction. Account28 preserved; only30/thread2 as counterparty.
+
+| UTC | Actor | Action | Target / receipt | Cleanup and evidence |
+|---|---|---|---|---|
+| Through2026-10-29T00:11:57Z | 28 | No social actions in prior checkpoints | None | Historical evidence/start, security, flows, flows-retry; cleanup0 then |
+| 2026-10-29T00:53:27Z | 28 | One report, reason spam, tagged details | Account30 message336 in thread2; report `7b819c68-2ede-4e19-b566-132a852236f9` | POST201/status open/autoActioned=false; UI Report sent. **Server portal pass and closure pending.** Do not repeat. `evidence/core/network.jsonl`, report-outcome.json |
+| 2026-10-29T00:55:19.456Z | 28 | One tagged text DM | Message337, thread2, counterparty30,0 attachments | GET200 confirms exact text. **Retained for Android's neutral report, then portal pass; iMac unsend and absence proof still due.** send-persisted.json |
+
+Message337 text: `[sweep-test] iPhone portal report target 20261029. Account 30 may report spam or other; retain until portal pass.`
+
+Android's message336 belongs to Android's ledger; iMac never edits/deletes it.
+Message338 from30 later appeared as unread in the normal thread-list projection;
+iMac did not create or open it. Android's corresponding report on337 is not yet
+an iMac-observed receipt. Server may act/appeal/close only these owner-controlled
+test reports/content. No other report reasons or counterparties were touched.
+
+Opening thread2 normally acknowledged the loaded account30 message336; Back
+showed unread0, then the new338 gave unread1. Read acknowledgements cannot be
+reversed as content cleanup; no artificial unread write was made. Existing
+shared-card reads also occurred, including a dismissed connection-timeout dialog.
+Normal navigation/background activity is not an absence-of-telemetry claim.
+
+Native member Enter into existing owner215 used normal app entry/refetch POSTs;
+no Join/request/membership control, role/invite action or CP setting was changed.
+Own Verse search and CP search text were cleared on close/return. Statement
+editor opened empty and closed unchanged; no statement Save or theme change.
+No post, reaction, follow, block, media upload, call or video control activation.
+
+## Preservation and device settings
+
+Current final receipt: `evidence/core/preservation-receipt.json`. Account28,
+3 pre-existing failed actions exact,0 pending mutations. One new **empty** draft
+envelope `draft:message:main:2` remains after ordinary send:0 text/0 files,
+durable copy matches. Owner data was not edited to make the whole-journal hash
+match. Push hashes/entry asset exact. Final Feed/BODY/0 dialogs, WDA stopped,
+lock free. No install/uninstall, data clear, account switch/logout or network change.
+
+Earlier text slider50→100→50, extra accessibility sizes off; VoiceOver off,
+coverage explicitly owner-deferred. First-use VoiceOver system-notification prompt
+was declined in that earlier turn, not a Rora notification preference change.
+No OS/accessibility setting was changed this turn.
+
+Before ios-findings: obtain report closure/portal evidence; reverse own337 once
+its peer report and portal pass are complete; prove the resulting read state.
+Do not remove other accounts' content or any pre-existing recovery row.
+
+## Checkpoint imac-mvsurvhg-pmoo3
+
+Zero new social actions or phone access in this source/privacy checkpoint. The
+prior physical preservation receipt carries historically, not as a fresh read.
+No closure receipt for report7b819c68… or reciprocal report337 was present in the
+combined inputs. Keep337; no repeat report, send or cleanup before portal closure.
+
+## Review checkpoint imac-mvsv8x7q-f1hkf
+
+Zero new social actions or phone access. Android#1091 /8a8e286e supplies its
+ONE spam report on own337/thread2:6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73,
+HTTP201/open. This is attributed peer evidence, not a second iMac report.
+Server can now close both named reports after the authorized portal pass;
+keep337 until closure. The prior instruction to report336 was already fulfilled.
+
+## Checkpoint imac-mvsvinp9-rbenw
+
+Zero new social actions. Native capture shows XCTest Enable UI Automation
+passcode prompt; no tap/typing or fresh Rora preservation read. Prior preservation
+is historical only. Both test-report closures still absent in combined#1095–1098;
+retain337. WDA/owned forwards stopped. No journal/settings/network/account change
+by this execution. Owner completes the prompt on-device before another flow pass.
+
+## Review checkpoint imac-mvswiesv-ppomo
+
+Zero phone/social actions. Server#1100 explicitly keeps both test reports for
+the separate portal pass; no closure receipt. Preserve337 and do not repeat
+report336 or send337. Phone automation prerequisite#1101 remains unresolved.
+
+## Retry checkpoint imac-mvsvinp9-rbenw.a2
+
+XCTest prerequisite resolved. Fresh installed account28/clientccee4b3f audit,
+29 helper-recorded native taps. **Zero new social mutations:** no DM/report,
+follow, block/restrict, profile save, post, media upload, edit or delete submit.
+Opening Block on owner30 reproduced the below-screen dialog; no final action.
+Inspector Escape dismissed only that transient overlay. This cleanup is not
+native touch proof. No other account selected and no thread2 entry this attempt.
+
+Normal existing-member Enter215 emitted two app entry POST200s; runtime/works
+reads200. Navigation also emits ordinary presence/subscription activity, so this
+is not a claim of no server writes whatsoever. The media-menu walk selected0
+files and published0 works; its empty editor closed through native Back to CP.
+No CP setting changed. The hub's single read retry is not a recovery mutation.
+
+Local-only cleanup: new owner query mr.jj was removed through native swipe and
+exact Delete; retained8 search entries have identical before/after hash. Existing
+anShow history retained. Search fields closed empty. No journal storage edited.
+Final preservation in evidence/journeys-retry/verification.json: all7 fields
+match,3 failed rows exact,1 existing empty draft,0 mutations; durable hash equals
+352d81597ffac87d1e0e60c0bbe32ab6988aa13f5c620d59c21b3746bad63bd0.
+Feed/BODY/0 dialogs, WDA/forwards stopped. No install or OS/network/account change.
+
+Combined inputs through#1105 contain no closure for either report. Keep337;
+7b819c68-2ede-4e19-b566-132a852236f9 (28 reporting30/336) and
+6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73 (30 reporting28/337) still need the server
+portal pass/closure before iMac reverses its own337. Do not re-report/re-send.
+
+## Consolidation checkpoint imac-mvsy3dwi-r85qs
+
+Server#1107, supported by fetched7e7875fb41911d2672e94d4f5c3798da394a8861,
+proves both reports restored visible/clean and **resolved_no_action**:
+7b819c68-2ede-4e19-b566-132a852236f9 at02:21:37.649Z and
+6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73 at02:21:40.448Z on29Oct2026.
+Audit: content_soft_hidden,content_restored,report_resolved. Reason spam and
+audit/moderation history remain intentionally; no appeal existed/exercised.
+See evidence/final/portal-closure.json (attributed, no iMac production query).
+Report closure obligation is satisfied. Android#1109 reports own336 removed.
+
+**Own337 cleanup still OPEN:** no native unsend occurred. XCTest Enable UI
+Automation passcode prompt stops this attempt before fresh preservation/input.
+Zero phone taps/typing/social actions/new ledger mutations. No new content to
+reverse, and no repeated report/send. WDA/owned forwards stopped; lock free.
+Prior#1111 preservation carries historically only. Next fresh authorized phone
+pass inspects337, unsends it once, and proves absence after reopen. Both reports
+must remain closed; never remove audit records to make the ledger look empty.
+
+
+## Retry imac-mvsy3dwi-r85qs.a2 — cleanup NOT complete
+
+XCTest prerequisite cleared. Account28/clientccee4b3f/ZIP527312c1 freshly
+verified. Both report closures carry unchanged; no report/send repeated.
+
+| UTC29Oct2026 | Actor | Action / target | Outcome and cleanup |
+|---|---|---|---|
+|03:09:03.735Z|28|ONE native final Unsend confirmation on own337/thread2, exact tagged text verified|Timeout dialog later visible, Close only. GET200 + native reopen03:24:07.932Z still show337. No second attempt; request outcome attribution unknown.718open.|
+|03:18:29Z|28|Own new215 composer, tagged title,403-byte blue/yellow PNG, membersvisibility|File placement Inspector setup, native title/visibility. Only new draft:showcase:1:215:new; existing rows untouched.|
+|03:20:10.760Z|28|ONE native Publish work; POST/verses/215/showcase/media|Cancelled at transport timeout03:20:22.763Z, no HTTP response. UploadIdca58256e-0edb-4d0f-9c3c-009accc9efe6. No media receipt; no workPOST in attached capture. WorksGET200:2original/0tagged. Stagedbytes UNKNOWN; keepdraft/coordinate pendingreconciliation.717open.|
+|03:22–03:24Z|28|Native Close editor and keep draft, CP exit,337status-only reopen, finalFeed|No other content change. Original4journalrows exact; one newtestdraft retained,2drafts/3oldfailedactions/0mutations. Working/durableagree; entry/pushunchanged.|
+
+Evidence/final-retry verification.json, native-events.jsonl,
+unsend-reopened-status.json, media-outcome-read.json and network.jsonl establish
+these limits. No new workID/resourceID was returned. Nothing is described as
+reversed merely because a local request timed out. No stagedimage/draft was
+erased and no uncertainwrite repeated. No comments/reactions/follows/block,
+profile save, call/video or other-member actions. Normal membership-entry,
+read-acknowledgement/presence/subscription traffic is not claimed absent.
+
+FinalFeed/BODY/0dialogs; allsettings unchanged, WDA/ownedforwards stopped and
+lockfree. Owner retry fence requires explicit clearance for status-checked
+cleanup; server status-only correlation requested, no productionwrite requested.
+Do not publish ios-findings until337andthisupload/draft are resolved with proof.
+
+## Retries a3/a4 — zero cleanup attempts, clearance retained
+
+The coordinator explicitly authorizes one further conditional337 unsend and
+UI-only discard of the tagged Showcase draft. No server read is required first.
+If337 survives that one retry, it may remain disclosed Phase3 residue under718;
+staged-byte uncertainty forca58256e remains disclosed under717.
+
+a3 (interrupted before handoff) and a4 each took fresh preservation/build reads,
+then the already-signed WDA runner displayed the XCTest passcode prerequisite.
+No native tap/typing, unsend, report, send, discard or upload occurred. The
+additional337 allowance remains unused. No other member/content was touched.
+
+Before/after evidence in cleanup-a3 and cleanup-a4 proves account28 and all5
+recovery rows unchanged versus a2 final. Latest after04:01:56.059Z on29Oct2026:
+2drafts/3oldfailedactions/0mutations; working/durable hash891c6e6ae4a0dedb50db0041d6287f7704d6511e696718090e2d057589aa115f.
+No new UI reopen of337; its presence remains the prior a2 observation. Tagged
+draft:showcase:1:215:new remains present; staged bytes UNKNOWN. Both report
+closures carry. Automation/ownedforwards stopped; lockfree. Native last capture
+is the OS prerequisite, so the WebView's Feed path is not a visibleFeed claim.
+
+Owner completes the on-device step and tells coordinator done; coordinator
+holds the next phone turn. Normal ios-audit progress, no admin retry command.
+Then perform only the cleared cleanup, fresh preservation and final ledger
+reconciliation. No repeated media test or report cycle is requested.
+
+
+## Final cleanup — imac-mvt0ugoe-mh3ol
+
+This dispatch cleared only the conditional337 retry and UI-only tagged draft
+cleanup, then required ios-findings with named residues. The owner was present
+for XCTest startup. Existing WDA became ready; no agent passcode input, settings
+change, Rora build or install. Prior stop instructions above are historical.
+
+| UTC29Oct2026 | Actor | Action / target | Final proof and disposition |
+|---|---|---|---|
+|04:32:40.234Z|28|Native reopen thread2 and normal GET200|337 still present, author28/counterpart30, exact tagged text. This justified the one cleared additional attempt.|
+|04:33:31.265Z|28|ONE additional native Confirm: Unsend for everyone on337|DELETE337 sent once, HTTP200 at04:33:32.115Z. Native Back/reopen plus GET200 at04:33:50.544Z: no337, zero tagged own messages in loaded results. **337 cleanup complete.** No further attempt or server removal needed.|
+|04:34:48.782Z|28|Opened own215's existing tagged draft through CP|Exact title restored, stagedMedia=null, no saved attempt, Publish disabled, no Discard control. Native Close editor and keep draft; no reselect/upload/publish/erase. **Draft retained residue under717.**|
+|04:35:59.815Z|28|Final preservation/Feed return|Account/entry/push unchanged; all5 row values unchanged. Three old failed rows and tagged Showcase row exact; empty message draft timestamp/row hash refreshed only.2drafts/3oldfailedactions/0mutations; working/durable agree.|
+
+Proof: evidence/cleanup-final/unsend-before.json, unsend-attempt.json,
+network.jsonl, unsend-reopened.json, draft-controls.json, native-events.jsonl,
+after-preservation.json, final-phone.json and verification.json. Raw screen
+captures stay private; target/screenshot-digest receipts are retained.
+
+Final obligations:
+- Own report7b819c68-2ede-4e19-b566-132a852236f9 and peer report
+  6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73 remain resolved_no_action/restored per
+  the carried server receipt. Audit/report history is intentionally retained.
+- Own337 is absent with fresh proof. Android owns336; never touch it.
+- `draft:showcase:1:215:new` remains exact. UI-only discard is unavailable;
+  phase3 must provide safe cleanup. Its title is `[sweep-test] iPhone media audit 20261029`.
+- Upload`ca58256e-0edb-4d0f-9c3c-009accc9efe6` remains UNKNOWN server/storage
+  residue, no returned resourceID. Original coordinate/benign fixture retained.
+  No retry or out-of-release production cleanup is requested.
+- Empty`draft:message:main:2` has0text/0files and no pending send. Its value hash
+  is unchanged; only normal app timestamp/row hash changed. No storage edit.
+
+The journal is now a29f619e919663ba6da52fccd528d20407bd87722d1845cc7911efed90f3210b;
+durable copy matches. 23 native taps,2 navigation swipes and a native anShow
+search/keyboard-dismiss sequence. No new social text, media, report, follow,
+reaction, block, profile/CP save or other-member mutation. Existing-member
+entry/read/presence/subscription activity is not claimed absent. WDA and owned
+forwards stopped; lockfree. Final native Feed shell/BODY/0dialogs; capture was
+a loading frame, not a new feed-content proof. Agent OS/network/account settings
+unchanged. The initial718 failure remains open for triage despite cleanup success.
+
+
+## Phase 3 native metadata increment — 2026-10-29
+
+Execution `imac-mvtu1hxr-0edvm`, fix-plan #1146. **Zero social actions** and
+no device access, flow pass, WDA, install or fresh preservation claim. The
+unsigned local Xcode archive does not touch the phone. Previous account28,
+152/152 ccee4b3f assets, ZIP527312c1 and preservation receipts carry unchanged.
+337 stays removed and both reports stay resolved; no replay. 717's exact
+Showcase draft and upload ca58256e remain outstanding for the decided
+Android/server recovery/discard fix. No direct storage/database cleanup.
+
+
+## Release1 iPhone checkpoint — imac-mvu1jig4-hdels
+
+Release R662e3cf2, task ios-release,29Oct2026. **Zero social actions, uploads,
+taps or typing.** Fresh preservation stopped at no inspectable Rora page;
+starting existing WDA exposed the on-device XCTest Enable UI Automation
+passcode prerequisite. No existing draft or failed action was touched. No
+new contentID, uploadID or cleanup obligation. Historical717 residue retained.
+Owned automation/forwards stopped,lockfree. No Rora build/install/network/
+account/settings change. Retry requires owner present for the on-device prompt.
+
+Report: release1-iphone-checkpoint.md; evidence/release1/blocked-checkpoint.json.
+The planned one benign upload and its reversal remain unperformed.
+
+
+## Release 1 retry — one refused benign upload, local cleanup complete
+
+R662e3cf2, ios-release imac-mvu1jig4-hdels attempt2. Account28; existing joined
+Aesthetic Verse; new draft only; visibility Only me. The owner's SWEEP-SOCIAL
+permission covers this action. No Main post or other-member interaction.
+
+| UTC 29Oct2026 | Action | Result / reversal |
+|---|---|---|
+|21:28:36.007|Typed `[sweep-test] iPhone Release 1 benign upload 20261029`; generated two-colour403-byte PNG placed through ordinary input boundary using Inspector setup|One new Aesthetic draft. Native caption/visibility; file setup is not picker proof.|
+|21:29:23.595|ONE native Post; POST /verses/aesthetic/posts/create|400 at21:29:24.820,ok=false; no uploadId/postId. App generic refusal. No resend.|
+|21:29:40.151|Passive health correlation|scans1,successRate0,matcher_error1,http_401. No success/publication claim.|
+|21:30:22.707|Native Close composer → Discard this exact test draft|New draft absent; prior717 and all original rows preserved. Local discard is not server rollback.|
+|21:30:52.350|Own persona1 posts GET|200,33posts,0matching captions; no matching rendered post. No DELETE needed or sent. Source says matcher errors drop bytes before staging; storage not independently queried.|
+|21:31:06.545 onward|Native return Feed and final preservation|Account28,2drafts/3oldfailed/0mutations; five recovery rows and durable/push hashes exact. WDA/forwards stopped,lockfree.|
+
+Evidence: release1-iphone-auth-failure.md and evidence/release1-retry/verification.json.
+Owner must resolve Shield authentication before one new authorized check.
+No new lasting content/draft residue observed. No change to historical717
+reconciliation or reports. No report,comment,like,follow,DM,call or video action.
+
+
+## Release 1 attempt 3 — benign upload and reversal verified
+
+Execution imac-mvu1jig4-hdels, owner retry, R662e3cf2; account28/persona1,
+already-joined Aesthetic Verse1. Prior attempt2 failed draft was already absent;
+this attempt used a distinct caption and new one-attempt marker. No resend.
+
+| UTC | Action | Result / reversal |
+|---|---|---|
+|30 Oct 00:00:14.823|New caption `[sweep-test] iPhone Release 1 retry3 20261029`, benign two-colour PNG; visibility Only me|Native keyboard/visibility; Inspector ordinary input setup, not picker proof.|
+|00:00:32.502|One native Post|HTTP200 at00:00:34.399,post3488; no separate uploadId returned.|
+|00:00:36.317|Passive health|Ready,scans2,successRate1,holds0; before this upload scans1/holds0. Counters global.|
+|00:02:46.399|Own post read and native image view|GET200,account28/persona1/private,admission released,moderation visible,generated image rendered. Media object8b2ec316-9d51-4ba5-bf81-571552876a5f.|
+|00:04:01.675|One native Remove confirmation for3488|DELETE200 at00:04:02.991; no repeat. Cleanup focus entry used Inspector same-origin route setup.|
+|00:04:15.765|Status-first readback|GET404; own posts GET200,33rows,0matching caption/ID. Cached focus closed natively.|
+|00:05:08.625|Returned Feed and preservation|Original5rows/working+durable journal exact;2drafts/3oldfailed/0mutations. Installation hint hash refreshed through automatic registration; notification-owner/other push hashes unchanged. No direct storage edit.|
+
+No new lasting content/draft residue observed. WDA/forwards stopped and lockfree.
+No Main post,other-member interaction,report,comment,like,follow,DM,call or video.
+717 residue remains untouched and separate. Server owns storage reconciliation;
+normal post DELETE/readback is proved, not physical blob-erasure.
+Evidence: release1-iphone-receipt.md and evidence/release1-attempt3/receipt.json.
+
+
+## Client 3eef61b3 parity checkpoint — no social actions
+
+Execution imac-mvvmng77-ifif9. Passive device lock read only: passcode required.
+No WDA start, app UI access, fresh preservation, install, flow, content write or
+cleanup. Ledger delta zero. Historical717draft/failed actions remain untouched.
+Source/fixture/unsigned-build evidence is separate from phone proof.
+Evidence: client-parity-3eef61b3.md and evidence/client-parity-3eef61b3/.
+
+## Phase3 parity retry a4 — 31 Oct 2026
+
+No new social action. Account28's lifecycle dialog was walked without password,
+code, deletion, deactivation or submission. Temporary `[sweep-test] keyboard check`
+feedback was erased with native backspaces, then Close/Cancel. The old717 draft
+and all five recovery rows remain byte-identical. Native correction installed
+once in place; no unchanged install replay. Text size restored; VoiceOver off;
+phone returned to Feed route and automation stopped. Evidence:
+`evidence/client-parity-3eef61b3/retry-a4/receipt.json` and final-preservation.json.

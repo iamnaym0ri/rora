@@ -1,0 +1,68 @@
+{
+  "at": "2026-10-28T23:08:08.789975+00:00",
+  "method": "native capture; DOM read-only localization",
+  "screenshot": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-audit/private/profile-current.png",
+  "sha256": "790407f1bef9438c71fa809f4b88d0ca572fc158e8a48b0535f8aa77e2724dee",
+  "view": {
+    "origin": "capacitor://app.rorasocial.com",
+    "path": "/profile/iamnaym0ri",
+    "focus": "BODY",
+    "dialogs": 0,
+    "outer": 0,
+    "viewport": {
+      "width": 414,
+      "height": 896,
+      "vv": 896
+    },
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Open menu",
+        "text": "",
+        "type": "button",
+        "rect": {
+          "x": 364,
+          "y": 56,
+          "width": 40,
+          "height": 40,
+          "top": 56,
+          "right": 404,
+          "bottom": 96,
+          "left": 364
+        }
+      },
+      {
+        "tag": "BUTTON",
+        "label": null,
+        "text": "Edit profile",
+        "type": "button",
+        "rect": {
+          "x": 121,
+          "y": 207.703125,
+          "width": 121.859375,
+          "height": 36,
+          "top": 207.703125,
+          "right": 242.859375,
+          "bottom": 243.703125,
+          "left": 121
+        }
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Feed",
+        "text": "",
+        "type": "button",
+        "rect": {
+          "x": 45,
+          "y": 806,
+          "width": 42,
+          "height": 42,
+          "top": 806,
+          "right": 87,
+          "bottom": 848,
+          "left": 45
+        }
+      }
+    ]
+  }
+}

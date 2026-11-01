@@ -1,0 +1,65 @@
+{
+  "source": "144e9fe3e376e7a6164297aee0cd55a27b37173a",
+  "prior": "939c6f37bb9becf993fd24c44153d551ec653ddb",
+  "proof": "offline git/JSON; server saved live receipts inspected, not re-executed",
+  "artifactHashes": {
+    "findings.json": "e557159b0c02fb858168c7d628c8fee1561ca81a4b490e42ae031601b66c969f",
+    "report.md": "562a39f5bc7a9c2b5fb50df95c0cbaf2480787c341eb8f9deb606dccc11788ea",
+    "social-ledger.md": "52b42d7cb15d75184a31f28fbc62ec0ae12ffa641735189908a94366765fbe3b",
+    "context.md": "3924a89ae1c9749fc2f16c36f57620d820e18017e6103d40b0f34ab5a148e596"
+  },
+  "changedPaths": [
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/crosscheck-android-a8356cc8.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/a/csrf-boundary.test.mjs",
+    "docs/reports/platform-sweep-2026-10/server/evidence/catalog/d2-media-gates-results.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/catalog/d2-media-gates.mjs",
+    "docs/reports/platform-sweep-2026-10/server/evidence/catalog/d2-text-policy-results.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/catalog/d2-text-policy.mjs",
+    "docs/reports/platform-sweep-2026-10/server/evidence/d2/text-filter-boundary.test.mjs",
+    "docs/reports/platform-sweep-2026-10/server/evidence/npm-audit-aestheticBuilder.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/npm-audit-root.json",
+    "docs/reports/platform-sweep-2026-10/server/findings.json",
+    "docs/reports/platform-sweep-2026-10/server/report.md"
+  ],
+  "changedFindings": [
+    "PS-SAFE-API-002",
+    "PS-SAFE-API-010",
+    "PS-SAFE-API-011",
+    "PS-SEC-API-015",
+    "PS-SEC-INFRA-024",
+    "PS-SEC-DEP-027",
+    "PS-LEGAL-API-060"
+  ],
+  "recordCount": 60,
+  "severity": {
+    "P1": 13,
+    "P2": 26,
+    "P3": 16,
+    "P0": 5
+  },
+  "status": {
+    "fixed-unverified": 8,
+    "open": 48,
+    "verified": 2,
+    "deferred": 1,
+    "accepted-risk": 1
+  },
+  "ownerDecisionCount": 30,
+  "supersedes": "unchanged",
+  "serverLedger": "unchanged; prior acceptance carries",
+  "newReadOnlyReceipts": 2,
+  "newQueryErrors": 0,
+  "mediaJobCounts": {
+    "done": 49,
+    "skipped": 36
+  },
+  "mediaJobFailed": 0,
+  "strandedHolds": 0,
+  "recordedGateBlocksEnforce": 9,
+  "gateModeLiveValue": "UNKNOWN (owner supplies); counts are not an environment inspection",
+  "guards": 3,
+  "activationAllowed": false,
+  "assertions": "pass",
+  "limits": "Does not certify all paths, current production, phone cleanup, policy activation or owner acceptance."
+}

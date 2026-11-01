@@ -1,0 +1,11 @@
+PASS baseline: the live-shaped record is the r5/r6 pair, 30 days, no events
+PASS counter-case: with the default 30-day interval the function derives 2026-12-01, not the noticed 2026-12-02
+PASS forward step applies: v2 pair, 31-day interval, both events, derived effective date 2026-12-02
+PASS the two v2 documents are stored exactly (sha256 of the stored text equals the column and the catalog)
+PASS runtime identity: service_role reads the record (the public catalog route reads it this way)
+PASS anon and authenticated cannot read the record (unchanged grants)
+PASS re-running the forward step refuses (notice_record_drift) and changes nothing
+PASS rollback restores the previous record exactly; the v2 document rows stay (append-only table)
+PASS rollback re-run refuses (notice_record_not_v2); forward after rollback applies again (the precondition is restored)
+PASS a document id already present with different text refuses (immutable_policy_drift); the record is untouched
+10/10 checks passed (disposable postgres:17; real legal migrations 2026-09-06 assent authority, catalog seed, 2026-09-09 upcoming notice)

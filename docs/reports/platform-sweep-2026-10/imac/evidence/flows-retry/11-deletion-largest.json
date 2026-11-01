@@ -1,0 +1,73 @@
+{
+  "path": "/settings",
+  "dialog": {
+    "x": 20,
+    "y": 68,
+    "width": 374,
+    "height": 760,
+    "top": 68,
+    "right": 394,
+    "bottom": 828,
+    "left": 20
+  },
+  "scrollHeight": 864,
+  "clientHeight": 758,
+  "rootFont": "21.6px",
+  "svg": {
+    "x": 350.09375,
+    "y": 127.078125,
+    "width": 0,
+    "height": 17,
+    "top": 127.078125,
+    "right": 350.09375,
+    "bottom": 144.078125,
+    "left": 350.09375
+  },
+  "svgHTML": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-x\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"></path><path d=\"m6 6 12 12\"></path></svg>",
+  "buttons": [
+    {
+      "label": "Close",
+      "disabled": false,
+      "rect": {
+        "x": 323.1875,
+        "y": 118.578125,
+        "width": 53.8125,
+        "height": 34,
+        "top": 118.578125,
+        "right": 377,
+        "bottom": 152.578125,
+        "left": 323.1875
+      }
+    },
+    {
+      "label": "Cancel",
+      "disabled": false,
+      "rect": {
+        "x": 37,
+        "y": 864.828125,
+        "width": 211.71875,
+        "height": 46,
+        "top": 864.828125,
+        "right": 248.71875,
+        "bottom": 910.828125,
+        "left": 37
+      }
+    },
+    {
+      "label": "Schedule deletion",
+      "disabled": true,
+      "rect": {
+        "x": 262.71875,
+        "y": 858.828125,
+        "width": 114.28125,
+        "height": 58,
+        "top": 858.828125,
+        "right": 377,
+        "bottom": 916.828125,
+        "left": 262.71875
+      }
+    }
+  ],
+  "focus": "BUTTON",
+  "inert": 4
+}

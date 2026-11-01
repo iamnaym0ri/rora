@@ -1,0 +1,21 @@
+{
+  "at": "2026-10-30T23:13:23.155675+00:00",
+  "vercelDeploymentGuards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "activationAllowed": false,
+  "changedBoundFiles": [],
+  "refreshRequired": false,
+  "socialLedgerDelta": 0,
+  "mainUiTouched": "none",
+  "deviceAutomation": {
+    "wda": null,
+    "runnerPid": null,
+    "forwards": {
+      "8100": null,
+      "9100": null
+    }
+  }
+}

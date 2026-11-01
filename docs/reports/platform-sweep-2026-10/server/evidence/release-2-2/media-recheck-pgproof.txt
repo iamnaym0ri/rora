@@ -1,0 +1,16 @@
+PASS apply: RLS tables no API role can read or write, API functions to service_role only, the switch to no API role; D-066 shape: service_role reads the status (off)
+PASS OFF does nothing: a tick returns {mode:'off'}, adds no inventory and claims nothing; on-view is 'off'; the API role cannot flip the switch or write the control row
+PASS the switch (database owner): a note of 8..300 characters and a valid mode are required; each change is logged with the database user
+PASS first tick ON starts cycle 1, inventories only the API's media buckets, and claims in priority order (others can see > recent messages > older > unreferenced; newest first)
+PASS deleted and legally held media are excluded for the cycle and never handed out; a lapsed hold is not an exclusion
+PASS each claimed item carries location, mime, cycle and the owner: the object record's owner, else the only reference owner, else none (never a guess)
+PASS finish: only the claiming worker records it ('stale' otherwise); held backs off; a match is never claimed again; clear completes the item
+PASS THE OBJECT FENCE: a match withholds the object in the same call (with its digest) and enqueues the CDN invalidation; the API reads only the active list; only the database owner releases it, with a note, and the record stays
+PASS cycle: completes when nothing is due, rests for the minimum interval, then cycle 2 re-checks everything except a match
+PASS re-check on view: an object opened before its check this cycle goes first; an unknown stored object is added; absent, evidence bucket and current answers are truthful
+PASS deleted media leaves the inventory: an object removed from storage is forgotten on the next tick
+PASS two API replicas ticking at once serialize on the control row and never claim the same object
+PASS rollback refuses while ON, while a claim is in flight, and once the switch has been used (the off path is the switch; its log is kept)
+PASS before first use the rollback removes everything; a switch-on in flight makes it wait and refuse; without the lock (negative control) the owner's log row is lost
+
+mediaRecheck.pgproof: all checks passed

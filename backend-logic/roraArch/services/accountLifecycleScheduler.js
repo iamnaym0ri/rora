@@ -44,7 +44,10 @@ export function essentialJobs(sweep=runDeletionSweep) {
     try{await recoverKnownContentMatches();}catch(error){failure=error;}
     try{await retryConversationPreservations();}catch(error){failure=failure||error;}
     if(failure)throw failure;
-    return {};}}];
+    return {};}},
+  // CS-6 item 5 (PS-SAFE-API-912; migration PLATFORM_SWEEP 24): the rolling re-check of stored media against the
+  // known-content lists. Does nothing while its switch is OFF (the default until the owner's grant). No counts out.
+  {name:'media_recheck',run:async()=>{const {runMediaRecheck}=await import('../../mediaArch/recheck/mediaRecheck.js');return runMediaRecheck();}}];
 }
 // Operational readiness is exercised by authenticated RPCs, durable leases and
 // each job's schema/storage/claim gates. Failure of one job never disables the

@@ -568,3 +568,8 @@ C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md
 ## Release 2.2 client checkpoint (31 October 2026)
 
 R3C-4 copy and Fast Refresh hook separation implemented locally; scan-on-attach, room retry and Hub canonical-receipt recovery need the consolidated server contracts in release22-contract-request.json. Read release22-client-readiness.md for 128 passing focused tests, 0 tracked-source lint errors, the outstanding Phase 6 source-path assertion and denied ordinary build gate. No client-source, phone change, new social action or installed verification this turn. PS-SAFE-API-912 remains in_progress; earlier findings/review/installed states carry unchanged.
+
+
+## Release 2.2 implementation checkpoint after server3bcc2c80
+
+CS6 presend/room recovery/Hub receipts, PS-FUNC-IOS-722 upload deadline and upcoming interim notices implemented. 236 focused tests, pipeline63/63, cp0523/23, Phase639/39; lint0errors114warnings. Ordinary build stops only at3server-owned legal bindings; final cumulative request, BOUND FILES FINAL:yes. This is client-work pending that fold, independent reviews/physical proof and a green candidate. No device/install/social/production/email. Full report: release22-client-implementation.md; resume: context.md.

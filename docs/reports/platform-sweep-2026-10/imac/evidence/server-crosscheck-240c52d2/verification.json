@@ -1,0 +1,46 @@
+{
+  "source": "240c52d2cf85d59462956ccfa03bd1d5293dc70a",
+  "prior": "144e9fe3e376e7a6164297aee0cd55a27b37173a",
+  "proof": "C: offline git/JSON delta assertions",
+  "artifactHashes": {
+    "findings.json": "66e8fb36a8afea85e18b3c123e87a0dab8c20770df1b113428773408269ca179",
+    "report.md": "2ff33d49ba8b0966d506fec2b2d5f0696dbc0f1485db95e5d4315893953d16b1",
+    "evidence/d2/d2-fixtures.tap": "b6e333b290f71c47aad95c0b325f805649e380d22f4e541d8dea311594c77bb1",
+    "social-ledger.md": "52b42d7cb15d75184a31f28fbc62ec0ae12ffa641735189908a94366765fbe3b",
+    "context.md": "1038b6f9f0e406c3136d17136bd62eabc2e206429d80a579ad663f1034292200"
+  },
+  "changedPaths": [
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/d2/d2-fixtures.tap",
+    "docs/reports/platform-sweep-2026-10/server/evidence/d2/identity-hook-boundary.test.mjs",
+    "docs/reports/platform-sweep-2026-10/server/findings.json",
+    "docs/reports/platform-sweep-2026-10/server/report.md"
+  ],
+  "changedFindings": [
+    "PS-SAFE-API-011"
+  ],
+  "recordCount": 60,
+  "severity": {
+    "P1": 13,
+    "P2": 26,
+    "P3": 16,
+    "P0": 5
+  },
+  "status": {
+    "fixed-unverified": 8,
+    "open": 48,
+    "verified": 2,
+    "deferred": 1,
+    "accepted-risk": 1
+  },
+  "ownerDecisionCount": 30,
+  "supersedes": "unchanged; R-015 retained by 011",
+  "productTrees": "unchanged",
+  "serverLedgerAndReversalReceipt": "byte-identical; prior acceptance carries",
+  "catalogEvidence": "unchanged; no new production read or replay",
+  "serverFixtureReceipt": "6/6 attributed; independent focused checks in boundaries.tap",
+  "guards": 3,
+  "activationAllowed": false,
+  "assertions": "pass",
+  "limits": "Review acceptance is not a product fix, live proof, phone cleanup or owner acceptance."
+}

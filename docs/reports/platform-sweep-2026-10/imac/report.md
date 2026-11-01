@@ -1,0 +1,527 @@
+# PLATFORM-SWEEP — iMac report
+
+**Current native checkpoint (r3, attempt a4): ios-source first; client parity incomplete.**
+[native-settings-keyboard-a4.md](native-settings-keyboard-a4.md) records measured
+PS-UX-IOS-719: the exact phone Settings route now holds the native outer origin
+while typing. 82 Swift assertions and signed build pass; the new composition
+(client3eef61b3/nativefa7b653b) was installed once in place. The shared lifecycle
+modal still needs keyboard-visible sizing and largest-text header stacking.
+Android owns that correction; server reviews the native delta. No client pass.
+
+704's Close glyph has correct48×48/17×17 geometry at both text sizes, but the
+large-text control can still be covered by the page header. Native Cancel works.
+717's old draft is preserved. Account28/session and all5 recovery rows retained;
+text size restored and VoiceOver's original off state confirmed. VoiceOver
+traversal remains unverified. a3 signing/consent stops are resolved. Register:
+19 findings,3P0/8P1/8P2;4open,8fixed-unverified,5deferred,1accepted-risk,1duplicate.
+#1426 client-contract and #1405 separate server release blockers remain.
+
+**Historical server/client checkpoints follow; current context takes precedence.**
+
+**Current server review: changes-required on cd266dfe (#1385).**
+[server-review-cd266dfe.md](server-review-cd266dfe.md) carries accepted earlier
+facets and accepts the original R1-R4 correction schedules. Remaining:
+904 first-settings-save fence, stale/absent supervision cache, truthful503
+outcome wording;012 durable outstanding copies across mutable/replaced seeds.
+50candidate tests and58candidate SQL checks pass;7new boundary reproductions
+show the remaining defects. 349/349combined bindings match Android81f8b06b.
+No phone,production or product change. Last full serverPASS stays#1311.
+
+**Outstanding client-parity: client-parity changes-required on 7f1d6b11 (#1348).**
+[client-parity-7f1d6b11.md](client-parity-7f1d6b11.md) records the independent
+ordinary-build refusal at the six known source bindings. All requested hashes
+match. 102 focused source/fixture checks pass after local snapshot hydration;
+no current artifact, install or physical parity pass. Server must return the
+binding refresh for Android incorporation before iPhone testing. No new owner
+action, product change or register-status closure; prior accepted evidence carries.
+
+**Previous accepted server delta: PASS on eeb15315 (#1309, verdict #1311).**
+[server-review-eeb15315.md](server-review-eeb15315.md) accepts #1301 R2 terminal
+outcome fencing and R2/R3 committed projections.256candidate tests,20candidate
+SQL checks and3independent actual-comment-function SQL proofs pass. Source
+acceptance only;011 proposed fixed-unverified until release/live canary proof.
+No phone,production or product change. Earlier accepted subsets carry.
+
+**Historical native correction to server ios-review#1157.**
+[native-r2-701-correction.md](native-r2-701-correction.md) records the requested
+SearchHistory declaration and ProductInteraction personalization purpose, with
+a rebuilt14-type aggregate. PS-PRIV-IOS-701 stays fixed-unverified pending
+independent delta review/final release.700 and703 native acceptance from#1157
+carry;703 overall stays openP0. No shared-client/runtime change or phone action.
+The preceding native report's search-retention uncertainty is now resolved by
+the server's pinned source evidence. The separate L1 carry publication returned
+a duplicate receipt; coordinator must restore that revision2 review edge, as
+documented in the correction report. No second handoff is sent by this source task.
+
+## Previous native metadata checkpoint
+
+**Phase 3 revision 2: native metadata fix set ready for independent review.**
+Owner fix-plan #1146 supersedes the earlier audit-only instructions. See
+[native-r2-metadata.md](native-r2-metadata.md) and
+[release-age-checklist.md](release-age-checklist.md).
+
+700 and 701 are **fixed-unverified** with source and local unsigned archive
+proof. 703 has the native capability configured but stays **open P0** pending
+provider setup, shared-client integration and end-to-end proof. The archive
+build succeeded; neither distribution signing nor ASC validation is claimed.
+No phone access/install/social action. MAIN UI TOUCHED: none.
+
+Owner triage is reflected in findings.json: 702 accepted-risk;
+705/706/707/708/718 deferred subject to final-smoke reproduction. 704 is allowed
+in Android's Main round; 717 remains open with its preserved draft/upload
+residue. 18 findings: **3 P0 / 8 P1 / 7 P2**; **3 open, 8 fixed-unverified,
+5 deferred, 1 accepted-risk, 1 duplicate**. 16-1/903 native integration remains
+outstanding; the 16-4 release checklist is prepared, not executed.
+
+Part 4 now releases L1 first, superseding historical final-release-only timing.
+The exact #1103 source pass carries. Phase 1 findings cross-check #1142 carries.
+The historical sections below retain provenance; their pending actions and
+states are superseded by this section and context.md.
+
+## Revision 2 L1 review carry
+
+Server-source #1151 is the same full656d99b1 passed in#1103. Both artifact
+hashes and remote ancestry match; no re-review or test rerun. Verdict
+**review-pass / server-review**, bound only to656d99b1. See
+[server-review-656d99b1-r2-carry.md](server-review-656d99b1-r2-carry.md).
+No finding state changed or live release claimed. The new toolchain directive
+is recorded in release-age-checklist.md: stay Xcode26.3/SDK26.2; first version
+needs no significant-change notice; later notices use a newer build route.
+No phone, build, install, production or social action in this review turn.
+
+## Historical Phase 1 consolidation
+
+**Phase 1 evidence finalized for Android cross-check.** Own DM 337 is removed
+with DELETE 200 and native reopen/GET proof. The tagged Showcase draft has no
+UI discard control and remains with upload ca58256e as explicitly disclosed
+Phase 3 residue under 717. The ledger is reconciled, **not fully reversed**.
+This dispatch directs publication of ios-findings with named residue; no
+further owner-step stop or broad audit is requested.
+
+[final-findings.md](final-findings.md) is the current consolidated scope,
+cleanup proof, limitations and next action. Earlier reports below are historical;
+their stop instructions and pending statuses are superseded by this section.
+
+18 findings: **3 P0 / 8 P1 / 7 P2**; **11 open, 6 fixed-unverified,
+1 duplicate**. Open P0: **PS-STORE-IOS-703**, Apple 4.8. Source-fixed P0s
+709/710 still require the final release. 715 is not a defect: registration and
+Validate App are at seal (owner registers). No owner acceptance is claimed.
+
+| IDs | Current disposition |
+|---|---|
+| 700–703 | iPad family, privacy categories, trust/pinning and Apple 4.8 remain open. |
+| 704–708 | Close glyph, CP focus, historical light action, intermittent reads and Health checking remain open with bounded evidence. |
+| 709–714 | Independent L1 source/fixture/disposable-DB passes carry; fixed-unverified live. |
+| 716 | Duplicate iPhone evidence for canonical Android 413 Block/Restrict defect. |
+| 717 | Open P1: uncertain staged upload; final installed editor has no discard control. Tagged draft and upload coordinate remain. |
+| 718 | Open P2 for the initial failed Unsend; cleared later retry succeeds. Message cleanup complete, initial cause unverified; no product fix. |
+
+Only 717/718 evidence and 718's title/fix scope changed in this final cleanup.
+[findings.json](findings.json) retains all criterion pins and supersedes mappings.
+Server findings at240c52d2 passed iMac cross-check#1138;011 is P0,008 deletion
+remains P0. Shared F-WA/FILTER items remain attributed to Android. These are
+canonical peer findings, not iMac production reads or new product closures.
+
+Installed account28 and152/152 assets match clientccee4b3f / ordinary ZIP527312c1.
+No Rora build/install. The existing WDA runner became ready after the allowed
+gate.23 native taps and2 navigation swipes carried fresh screen/target checks.
+One additional own337 unsend returned200; native reopen and GET200 show no337.
+No report, new send, file reselect, upload or publish was repeated.
+
+Final preservation: all5 recovery values unchanged, all3 old failed rows and
+the tagged Showcase draft row exact. The empty thread2 draft only refreshed
+its timestamp/row hash;0text/0files.2drafts/3oldfailedactions/0mutations.
+Working/durable agree at a29f619e919663ba6da52fccd528d20407bd87722d1845cc7911efed90f3210b.
+Rora returned to native Feed shell/BODY/0dialogs (captured while feed loaded),
+WDA/8100/9100 stopped and lock free. No agent OS/network/account change.
+
+[social-ledger.md](social-ledger.md) gives each final disposition. Both neutral
+reports are closed/restored; audit history is intentionally retained. Own337
+is now absent. Draft:showcase:1:215:new remains because only Close-and-keep is
+available. Server state for upload ca58256e-0edb-4d0f-9c3c-009accc9efe6 remains
+UNKNOWN; no storage cleanup or production write is inferred or requested.
+
+Offline final receipts, JSON/JSONL/AST/schema, preservation and guard checks
+pass; git diff checks pass. Prior35/35 security,10/10 recovery and4/4 lifecycle
+fixtures carry. Simulator UI offline/poor-network, cold-start and long-feed
+memory remain unmeasured. VoiceOver is owner-deferred. App Store registration,
+distribution signing/Validate App and final-release L1 proof remain at seal or
+the final release as directed. Unverified coverage is not called a pass.
+
+PS-1.12/.13 assessment implemented; PS-1.14 in_progress through seal validation;
+PS-1.15 in_progress pending Android cross-check. Only iMac docs/evidence changed.
+Five inherited untracked entries and three deploy guards preserved;
+activationAllowed=false. **MAIN UI TOUCHED: none.** Skills used:
+[rora-iphone](/Users/josh/.codex/skills/rora-iphone/SKILL.md) and README.
+Fresh-session entry: context.md at this handoff commit.
+
+## Historical cross-check and cleanup checkpoints
+
+## Server findings cross-check — 29 October 2026
+
+**changes-required** on server findings
+`939c6f37bb9becf993fd24c44153d551ec653ddb` (#1118), first full cross-check.
+[The review](crosscheck-server-939c6f37.md) records three consolidated revisions:
+missing security/portal coverage dispositions; D2 filter coverage and severity
+evidence; D8 policy/code comparison and the missing accepted export P2 record.
+These are report/evidence requests to the server, with no product fix authorized
+by this task and no duplicate iMac register entries.
+
+All59 records have the required keys and unique IDs. Five supplied artifact
+hashes, the published totals,18 read-only receipts and the server ledger reversal
+pass independent offline assertions. The prior L1 source review carries because
+backend/admin/legal trees are unchanged since656d99b1. The server ledger pass
+does not claim iPhone337 unsend: own cleanup and the audit retry fence remain
+open exactly as#1125 records. No phone, production, build or install action here.
+PS-1.15 remains in_progress; skills used:none. MAIN UI TOUCHED:none.
+
+Evidence: [verification.json](evidence/server-crosscheck-939c6f37/verification.json).
+Resume:context.md at the publication commit.
+
+## Cleanup retries a3/a4 — renewed XCTest prerequisite
+
+The coordinator cleared the cleanup fence, including one conditional retry of
+own337 and UI-only discard of the tagged Showcase draft. Neither action was
+attempted in a3 or a4: each existing-runner start reached the on-device XCTest
+Enable UI Automation passcode screen. a3 was interrupted before its handoff;
+a4 recovered its evidence and confirms no cleanup was lost or repeated.
+
+[cleanup-automation-checkpoint.md](cleanup-automation-checkpoint.md) and
+[verification.json](evidence/cleanup-a4/verification.json) record the result.
+Both fresh152/152 asset reads match clientccee4b3f/ZIP527312c1; account28,
+all5 recovery rows, durable journal, entry and push hashes are unchanged.
+2drafts/3pre-existing failedactions/0mutations. Zero native input/social actions.
+Automation/ownedforwards stopped, lockfree; no final foregroundFeed claim over
+the OS prompt. The last337 presence proof and staged-byte UNKNOWN remain a2.
+
+Publish ios-audit progress under the newer owner-step rule, with the physical
+prerequisite for the coordinator to hold; no admin retry command. The cleanup
+clearance persists.18-record register unchanged;717/718open,715not-a-defect.
+PS-1.13in_progress. Skills:rora-iphone/README. MAIN UI TOUCHED:none.
+
+## Server findings delta cross-check — 144e9fe3
+
+**changes-required**, narrowed to one description in PS-SAFE-API-011:
+the Verse identity hook blocks flagged results before saving. The P0 remains
+supported for other text surfaces. [Delta review](crosscheck-server-144e9fe3.md)
+accepts the other coverage, severity and D8 revisions from #1127. Server ledger
+acceptance and unchanged L1 source passes carry.
+
+Four dispatched hashes match;60 findings and totals reconcile; the two new
+saved production receipts are read-only.15/15 isolated boundary checks pass,
+including the identity-hook counterexample. No phone/production action or
+product edit. PS-1.15 remains in_progress. Skills:none. MAIN UI TOUCHED:none.
+
+## Server findings delta cross-check — 240c52d2
+
+**review-pass** on exact server-findings #1136,
+240c52d2cf85d59462956ccfa03bd1d5293dc70a. The one #1134 correction is addressed:
+Verse identity text is refused before saving, while bios use post-save hooks.
+011 remains open P0, including its documented error residual. No product defect
+is closed by this findings review. [Delta review](crosscheck-server-240c52d2.md)
+carries all previous coverage, severity, D8, old-ID and server-cleanup acceptances.
+
+Five artifact hashes match; only011 changed;60 records/totals reconcile. Four
+focused independent fixtures pass, including the identity error residual.
+Ledger/reversal receipt, catalog evidence and product trees are unchanged.
+No phone or production action. Own cleanup remains separate. PS-1.15 stays
+in_progress overall with iMac->server passed. Skills:none. MAIN UI TOUCHED:none.
+
+## Phase 3 Round 2 server review — fa6070fd
+
+Changes required on exact server-source fa6070fd54abb53035a4897f15cab73fd41d68a0,
+delta240c52d2..fa6070fd. The011 forwarding/staged Look Into bypasses and
+pre-receipt refusal regression are independently reproduced. Supplied focused
+fixtures106/106 and disposable PostgreSQL18.4 proofs11/11+7/7 pass; the4
+reviewer checks reproduce defects, not acceptance.011/012 remain open P0s
+with partial implementation.008 source/fixture acceptance carries, and L1
+pass#1162 remains bound to656d99b1. No product, phone, ledger or production
+changes. Full review: server-review-fa6070fd.md; evidence/server-review-fa6070fd/.
+
+## Release1 L1 carry on republish #1176
+
+Exact656d99b1 carries review-pass#1162/#1103 by fetched commit and artifact
+identity; no re-review/test rerun. Current receipt:
+evidence/l1-carry-r2/verification-1176.json; report:
+server-review-656d99b1-r2-carry.md (last section). Newer Round2 work is not
+included. Native#1160 review-pass#1167 recorded as context; states unchanged.
+No product, phone, ledger or production changes.
+
+
+## Phase 3 Round 2 server review — 65d3093d
+
+Changes required on exact65d3093d641aa268ab91f2d24ea5395cd7b51c93 (#1201),
+delta from bd51af75/#1194 including24dd6cee/15057990. The prior011/010/002
+corrections and pinned Play wire mapping pass their bounded review. Four
+new requests under031/903: preserve age/consent protections across reports,
+retain Play revocation correlation across errors/devices, protect sign-up
+when a known minor signal fails to store, and stop trusting stale zones after
+refresh failure. Source/fixture evidence only; canonical031/903 remain open.
+
+158 candidate checks and16 disposable PostgreSQL18.4 checks pass.11 reviewer
+checks reproduce unsafe behavior, including one already-disclosed restriction
+enforcement gap.8changed legal bindings and3deploy guards verified; legal
+activation remains false. No phone, production or product changes. L1pass#1181
+and Release1 proposal remain independent. Full review:
+[server-review-65d3093d.md](server-review-65d3093d.md), evidence beside it;
+context.md at the publication commit. Skills:none. MAIN UI TOUCHED:none.
+
+
+## Phase 3 Round 2 server review — 7d5d944b
+
+Changes required on exact7d5d944b3b9b56ff5f13778de2a03ded25214138 (#1217),
+delta from65d3093d/#1209 including§13–§16. Three remaining P1 corrections:
+031 concurrent importer revocation loss;031 double-failure sign-up legal recovery;
+903 delayed old zone write after newer registration failure.031 B is addressed.
+Accepted subsets carry, including012 alert retry, sequential age/hold/zone fixes,
+and importer authorization.187candidate tests+30disposable PostgreSQL18.4 checks
+pass;5reviewer checks reproduce the defects.6changed legal bindings and3deploy
+guards verified;activationAllowed=false. No product, phone or production changes.
+
+Full review:[server-review-7d5d944b.md](server-review-7d5d944b.md), evidence beside
+it;context.md at the publication commit. Skills:none. MAIN UI TOUCHED:none.
+
+
+## Release1 iPhone checkpoint — 662e3cf2
+
+Blocked at XCTest Enable UI Automation, before any tap or upload. R's client
+and native trees match the current build's source; local ZIP527312c1 rehashed.
+All3 input artifacts match; passive /health200 points toR,knownContent remains
+idle holding/not_checked with0scans/0holds. No fresh on-device preservation
+claim: WI returned no Rora page. Automation/forwards stopped and lockfree.
+No Rora build/install; no ios-installed verdict; no social action or residue.
+
+Owner on-device prerequisite and exact retry command are in
+[release1-iphone-checkpoint.md](release1-iphone-checkpoint.md).
+Skills:rora-iphone/README. MAIN UI TOUCHED:none.
+
+
+## Release 1 iPhone retry (29 Oct, R662e3cf2)
+
+The unchanged ordinary build was verified (152/152 assets,ZIP527312c1), with
+account28 preserved. One native benign Aesthetic private-post upload returned
+400; health recorded Shield http_401,scans1,successRate0,matcher_error1. No
+publication; no ios-installed receipt. New draft discarded natively, own posts
+GET200 showed0matches, original recovery records exact. Returned Feed;
+automation stopped. Owner/provider correction required;709–714 remain
+fixed-unverified and PS-3.11/.12/PS-U.04 in_progress. No product/Main UI change.
+Read release1-iphone-auth-failure.md, evidence/release1-retry/verification.json
+and context.md. The earlier XCTest blocker#1229 is cleared; do not repeat it.
+
+
+## Release 1 iPhone receipt — owner retry attempt 3
+
+Existing ordinary build matches R662e3cf2 exactly:152/152 assets,ZIP527312c1;
+no rebuild/install. One native benign private Aesthetic upload returned200,
+post3488, then admission released and image rendered. Health ready,scans1→2,
+successRate1,holds0. One native removal returned200;GET404/list absence prove
+reversal. Original five recovery rows and durable journal exact;Feed/BODY/0dialogs,
+automation stopped. Automatic registration changed only the installation-hint
+push hash; whole push-record identity is not claimed. File/cleanup route setup
+was Inspector, actual publish/removal native. Earlier401 is historical.
+
+Installed receipt bound toR;PS-3.11/.12/PS-U.04 stayin_progress for server's final
+release reconciliation.709–714 gain evidence, remain fixed-unverified until that
+reconciliation. No product/Main UI change, store action or owner acceptance.
+Read [release1-iphone-receipt.md](release1-iphone-receipt.md),
+evidence/release1-attempt3/receipt.json, social-ledger.md and context.md.
+Skills:rora-iphone/README. MAIN UI TOUCHED:none.
+
+## Phase 3 Round 2 server review — 35a36bb9
+
+Changes-required on exact #1240/source35a36bb9, delta from #1220/7d5d944b.
+031 A (revocation importer revision) and C (durable signup protection) are
+addressed on source; accepted B and prior subsets carry. Remaining P1s:903
+older renewal can restore an older generation, and717 status can claim absence
+while cleanup failed, with no handle for receipt-less retry_required recovery.
+No duplicate register IDs. See server-review-35a36bb9.md and its evidence folder.
+270 unique candidate fixture tests pass across runs,13 disposable SQL checks
+pass;3 reviewer defect reproductions pass. Local engine18.4,SQL subset adapter.
+717 exact old server residue is absent per server read-only receipt; local draft
+remains untouched. No phone,production,build/install or social action.
+Skills:none;MAIN UI TOUCHED:none. Prior ios-installed #1247 is complete.
+
+## Phase 3 Round 2 server review — 2c34e54a
+
+Changes-required on exact #1263/source2c34e54a, delta from #1258/35a36bb9,
+including server-work§19–§23. Prior903 D and717 U are accepted on source.
+Added work needs two corrections:901 P1 missing-state sign-in fallback;
+054 existingP2 completion-labelled audit before mutation, with no result or
+created-account target. No duplicate IDs or severity change. Prior031 A/C/B,
+902 and other accepted subsets carry.717 remains open for client/phone proof.
+
+239 candidate checks pass;3 independent correction acceptance checks;12 checks
+on disposable PostgreSQL18.4;16 independent defect assertions. Worker auth8cases
+plus9route source checks. All2527 extracted tracked files unchanged;349combined
+bindings match Android32f7c44b;activationAllowed=false. Release1#1254 carries;
+no repeat phone/upload/removal. No phone,production,build/install or social action.
+Read [server-review-2c34e54a.md](server-review-2c34e54a.md) and its evidence folder.
+Skills:none;MAIN UI TOUCHED:none.
+
+
+## Phase 3 Round 2 server review — fc6c3cf7
+
+Changes-required on exact#1273/sourcefc6c3cf7, delta#1270/2c34e54a including
+server-work7da87e96/0f38d6b1. Prior901 S and054 A accepted on source;
+16independent acceptance checks pass. New011 hold-path corrections: H1 held
+receipt/payload identity, H2 staged-media holdability, H3 complete target/runtime
+context, H4 both decision timestamps required. Existing011 stays openP0;
+no duplicate IDs or severity changes. All prior accepted subsets carry.
+
+164candidate tests pass;7independent held-defect assertions;2SQL defects.
+Exact migration proof7/8: runtime write/read passed, exact-duration assertion
+failed across localDST/separate timestamps. Independent runtime store/read and
+calendar-relative expiry pass. Engine18.4,pgRestSubset,not PostgREST.
+2500tracked extracted files unchanged;349bindings match server+Androidec57baee;
+activationAllowed=false. No phone,production,build/install or social action.
+Skills:none;MAIN UI TOUCHED:none. Release1#1254 carries.
+Read [server-review-fc6c3cf7.md](server-review-fc6c3cf7.md), its evidence and context.md.
+
+## Phase3 delta review — cdfc2419 (#1283)
+
+Changes required on exact cdfc2419ab393505a918ea17f179452c9b986179. Earlier
+011 H1/H2/H3/H4 corrections accepted at admission/schema; new release path
+needs R1 unknown-outcome classification, R2 durable reconciliation before
+replay/refusal, R3 operation-status recovery, R4 decided context retention.
+PS-SAFE-API-011 stays openP0; no duplicate ID. 054 TAKE IT DOWN audit extension
+accepted. 110focused tests,13disposableSQL checks pass;5reviewer defect cases
+reproduce. No phone/live/build proof. Prior accepted subsets/release1 carry.
+Full report:server-review-cdfc2419.md; receipts:evidence/server-review-cdfc2419/.
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-cdfc2419.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-cdfc2419/
+
+
+## Phase3 delta review — f8835044 (#1288)
+
+Changes required on exact f8835044db98f8925e3aa102fede24ea601a6e4e, delta from
+cdfc2419/#1289. PS-SAFE-API-011 remains openP0. Main held-operation GET accepted;
+new cancellation ignores committed fence results, native operation lookup loses
+final decisions when initial heldId is lost, retry field metadata disappears,
+and deliberate clears are omitted. Prior R1/R2/R4 and accepted subsets carry
+by source identity.76candidate tests,14disposableSQL checks pass;5independent
+defect assertions reproduce.3895blobs/349bindings match;activationAllowed=false.
+No phone/live/build/install/social action. Skills:none;MAIN UI TOUCHED:none.
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-f8835044.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-f8835044/
+
+
+## Phase3 delta review — de0dae8a (#1297)
+
+Changes required on exact de0dae8a0e5e246c455c953cc41ed3e87edc679c, delta from
+f8835044/#1293. PS-SAFE-API-011 stays openP0. R1 classifier/portal/cancellation,
+R2 prior-release reconciliation,R3 exact lookup/fields,R4 context accepted.
+R2 remaining:first release ignores existing receipt on later auth denial;
+refusal/expiry receipt pre-read is unfenced. Superseded committed copy also
+projects refused through held lookup.2independent Vitest and2SQL defect checks
+reproduce.187candidate tests and17SQL checks pass.3896blobs/349bound hashes
+match;newer client binding refresh remains. No phone/live/build action.
+Skills:none;MAIN UI TOUCHED:none. Earlier accepted subsets/Release1 carry.
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-de0dae8a.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-de0dae8a/
+
+
+## Phase3 delta review — eeb15315 (#1309)
+
+Review-pass on exact eeb1531515f5dc205f9dce9e617fa4d8968caf42 from de0dae8a/#1301.
+The database fence serializes terminal decisions and normal receipt-backed
+writes; first release reconciles before dispatch. Superseded committed copies
+read committed across recovery paths.256candidate tests,20disposableSQL checks,
+3independent real comment-function/trigger checks pass;4071blobs exact.
+Migration11/portal build/current client bindings/live proof remain release work.
+Skills:none;MAIN UI TOUCHED:none. No phone/production/build/social action.
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-eeb15315.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-eeb15315/
+
+
+## Phase 3 delta review — ef6d8c8a (#1369)
+
+Changes-required on exact ef6d8c8a41a8a14381ee11d22f2653947babc42b from
+last pass eeb15315/#1311. R1/R2/R4 require parent-control authority, restoration,
+atomic erasure receipts and fail-safe limit handling (904); R3 requires
+resumable takedown copy removal before completion (012). Nine independent
+defect reproductions across four corrections. 97 focused candidate tests,
+61 disposable SQL checks and 11 CI cases plus scanner fixture pass.
+Three input hashes and 2,782 extracted blobs exact;349/349 combined bindings
+with Android dcef3550;activationAllowed=false. Source-only accepted facets
+011/014/400/056/034/041/048/055/021/037 carry into the correction review.
+No new canonical IDs or phone/live/build/social action. Skills:none;
+MAIN UI TOUCHED:none. Earlier accepted source/Release1 evidence carries.
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-ef6d8c8a.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-ef6d8c8a/
+
+
+## Phase 3 correction delta — 69f930c6 (#1390)
+
+Changes-required on exact69f930c6dbd4e17fa1584e84ae5b573baffac4ca, delta from
+cd266dfe. #1387 R1 first-save fence, R2 uncertain503 wording and R4 stale/missing
+supervision are accepted. R3 durable storage/settlement and original retry cases
+pass; remaining truncated work/hash reads are grouped under012. Two fixture
+reproductions and one actual SQL closure reproduction support the correction.
+904 reviewed source facets fixed-unverified;012 remains partiallyfixed/openP0.
+47focusedVitest,7writercontract,49push(with test-lifetime adapter),30controlsSQL,
+12takedownSQL and3old-copyregressions pass. Fourinputhashes/2640blobs exact;
+349combinedbindings withAndroidbe9a22ce,activationAllowedfalse. #238P3carries.
+No phone/build/install/production/social action;skillsnone;MAIN UI TOUCHED:none.
+Server's first r3 turn fixes the R3 read boundary;carry acceptedfacets.
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-69f930c6.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-69f930c6/
+
+
+## Phase 3 revision 3 — native age bridge and 911 readiness
+
+Execution imac-mvvkwtic-sy2bb, base04c83c9f.031 native bridge implemented as
+RoraAgeSignals.read() into unchanged age-signal-2026-10-29.2;910 receives the
+same source contribution.64Swift fixture checks and14/14 exact Android adapter
+interop pass. Unsigned Xcode26.3/SDK26.2 Release archive succeeds;42nativefiles,
+152ordinaryassets,3privacy manifests andiPhone-onlyfamily verified. No install,
+providerresponse ordistributionvalidation claim;canonical031/910stayopen.
+911 WKWebView/Safari results UNKNOWN because iPhone locked;feature-only probe
+prepared,notexecuted.704/717physical follow-up open;703stillO15. Owner unlock
+and safeFeed needed through coordinator; automation stopped. No production,
+socialorMainchange. Skills:rora-iphone;ledgerdelta0. Reviewof#1394separate.
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/native-r3-age-and-capabilities.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/native-r3-age/
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md
+
+
+## Phase 3 revision 3 — Round 2 carry review 1bc24f8a
+
+Changes-required on1bc24f8a6314faf4b74c81ebaba1ac2b0a70f318, delta from
+69f930c6/#1392.012 stored-hash/work corrections and904/#238 cursor accepted;
+R1/R2/R4 and olderacceptedfacets carry. Remaining012R3 group: reference reader
+skips verification afterone nonempty page/emptyprobe; default500-rowfixture
+omitsalivecopy andactualSQLclosesremoved. Newopen-list offsetread also skips
+anopen notice afterpriornoticecloses (lowerimpact,nextrefreshrecovers).
+44candidatetests,14takedownSQL,19parentlinksSQLpass;4fixtureREPROs and2actual
+SQLclosureREPROs confirmremaininggroup.5inputhashes/2725blobs/349bindingsmatch.
+Source/fixture/disposableonly;no phone/build/liveaction. Skillsnone;Mainnone;
+ledgerdelta0. Reportnamesbothremainingfacets together;noownerstepforcodefix.
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-1bc24f8a.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-1bc24f8a/
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md
+
+
+## Phase 3 revision 3 — client 3eef61b3 parity checkpoint
+
+Execution imac-mvvmng77-ifif9, exact client3eef61b3 + native2d7e8fe07, delta
+from7f1d6b11. BLOCKED for physical parity: phone passcode required and current
+development profile lacks Declared Age Range/SIWA. No install/flow/preservation.
+Fresh exact-lock npmci,83Nodefixtures,ordinarymobilebuild,Capacitorsync and
+unsigned Debug compile pass.349bindings/3inputhashesmatch;152ordinaryassets
+plus2Cordova files checked inapp;3privacy manifests;Xcode26.3/SDK26.2.
+Signedbuildexit65 is capability/provisioning,not a client source defect.
+Owner updatesprofile(capabilities,O15SIWA),unlocks/safeFeed,then adminretry
+imac imac-mvvmng77-ifif9. No canonical findingclosed,#1405server012blockerscarry.
+MAIN UI TOUCHED:none by iMac;skill:rora-iphone;socialledgerdelta0.
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/client-parity-3eef61b3.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-3eef61b3/
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md

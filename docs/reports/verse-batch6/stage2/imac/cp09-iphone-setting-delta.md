@@ -146,3 +146,18 @@ Client ce76bc7f; server table at5f938b1e. This is an independent supplement, not
 | 140 | Showcase report / moderation — LG-S-mod-07 | — | S5 member wall report destination; queue operator cases carry separately. |
 | 141 | Recipe panel Back names — CP07-PANEL-BACK-LABEL-01 | P | New R2/R4/S2 nested returns; unchanged root/edge paths carry. |
 | 142 | Pending human upload — CP05-RESOPS-CLIENT-05 | — | No new path tested; carry exact-source evidence and outstanding gaps. |
+
+
+## Corrected candidate c0d3fcfe — 27 October physical supplement
+
+The historical ce76 rows above remain unchanged, including their failures. [The corrected-candidate review](client-review-c0d3fcfe-physical.md) supersedes only these clauses. No historical aggregate or partial-setting reason is promoted. Source/fixture/database/installed links remain separate.
+
+| Setting / IDs | New exact-candidate evidence | Remaining scope |
+|---|---|---|
+| 134 / LG-S-recipe-02, CP07-SHOWCASE-LINKS-01 | P2/I real-shaped entry without builder_config; initial canonical text; disabled unchanged Save/0PATCH; edited1PATCH; stale frozen echo ignored; actual Exit/Enter plus fresh runtime and reopened editor current. C/I source10/10+consumer3/3 carried from#1008. | Blank, missing confirmation, status-first retry C/I only; production transaction evidence still attributed to server. |
+| 45/52 / UX-ALL-resources-02/04, LG-ALL-res-02/05 | P2/I OS50→67→50; entry scroll0/visible heading; field and Save above keyboard; independent detail/list return. Historical offscreen-entry failure corrected. | No new resource write; previous transport/DB proof carries. |
+| 67 / LG-ALL-design-04, UX-ALL-design-02 | P2 clean/dirty Close, Keep/Discard, exact query and Appearance-section return. Edge swipe preserves modal isolation as designed. | Apply/Reset/legacy/V1/V2 breadth remain unverified; Android hardware Back remains attributed. |
+| Reader composer / LG-R-recipe-01 | P2 clean Cancel/edge; dirty edge/Cancel guard; Keep exact text; Discard, query return and empty reopen. | Pending-save absorption C/I; no publication request. |
+| 110 / LG-ALL-AUD-02, UX-ALL-AUD-02 | P2 installed Reader member About says Comment on Reader works. | Label-only delta; full setting remains partial. |
+
+NR-1 changed captures outer0, real keyboard508/896; native and Inspector attributions in review. Deferred unchanged-code search-focus/light-action observations and every18P-half reason remain explicit. This is not owner acceptance or the CP09 completion certificate.

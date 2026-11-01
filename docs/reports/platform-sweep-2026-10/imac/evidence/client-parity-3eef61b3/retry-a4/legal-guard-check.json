@@ -1,0 +1,11 @@
+{
+  "bindings": 349,
+  "mismatches": [],
+  "nativeFilesBound": [],
+  "activationAllowed": false,
+  "guards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  }
+}

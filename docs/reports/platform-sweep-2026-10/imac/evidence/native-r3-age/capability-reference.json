@@ -1,0 +1,13 @@
+{
+  "package": "livekit-client",
+  "cachedVersion": "2.17.2",
+  "predicateSource": "src/e2ee/utils.ts",
+  "predicateSourceSha256": "f358ad538aa984181da22a67b701f279f69dfd3ed6230aa5d79673cbb6ff4701",
+  "reference": "https://github.com/livekit/client-sdk-js/blob/v2.17.2/src/e2ee/utils.ts",
+  "predicate": "RTCRtpScriptTransform exists OR RTCRtpSender.prototype.createEncodedStreams exists",
+  "installedRoraWKWebView": "UNKNOWN: device locked; not evaluated",
+  "currentSafariOnIPhone": "UNKNOWN: device locked; not evaluated",
+  "mediaOrCallsUsed": false,
+  "preparedProbe": "encoded-transform-probe.js",
+  "supportsFutureMediaFlow": "not established by constructor detection"
+}

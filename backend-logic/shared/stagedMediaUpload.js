@@ -6,6 +6,7 @@ import { supabaseAdmin } from './supabaseAdmin.js';
 import { admissionClassFor, extensionForMime, mediaEntry, normalizeMime } from './mediaClasses.js';
 import { mediaError, storageDiagnostics, storageRefusal, typedUploadRefusal } from './mediaErrors.js';
 import { admitKnownContent, recordDerivedKnownContentClearance } from '../mediaArch/knownContent/admissionStage.js';
+import { enqueueMediaPrescreen } from '../mediaArch/prescreen/enqueuePrescreen.js';
 import { storeScanParts, SCAN_PART_CLASSES } from '../mediaArch/knownContent/parts/scanPartStore.js';
 
 const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
@@ -54,7 +55,13 @@ export async function stageMediaUpload(args, client = supabaseAdmin) {
 // The future authenticated route must choose the surface and destination; none
 // of these fields may be copied from untrusted multipart metadata.
 export async function stageMessageAttachmentUpload({ surface, ...args }, client = supabaseAdmin) {
-  return stageUpload(args, client, file => prepareMessageAttachmentBytes(file, { surface }), file => inspectMessageAttachmentBytes(file, { surface }));
+  const staged = await stageUpload(args, client, file => prepareMessageAttachmentBytes(file, { surface }), file => inspectMessageAttachmentBytes(file, { surface }));
+  // CS6-PRESEND-1 part B (cs6-presend; migration 23): the Main DM and Look Into stages are stored before Send, and L1
+  // already cleared them (stageUpload throws otherwise): queue the L2 prescreen of the stored bytes for their owner.
+  // Never fails the upload.
+  await enqueueMediaPrescreen({ ownerId: args.ownerId, sha256: staged.sha256, bucket: staged.bucket, objectKey: staged.objectKey,
+    mime: staged.mime, mediaClass: staged.mediaClass, surface: 'message_stage', stageExpiresAt: staged.expiresAt }, { db: client });
+  return staged;
 }
 
 async function stageUpload({ file, bucket, folder, ownerId, authority = 'owned', audience = 'owner', requestKey, intendedUse, forwardCopy = null }, client, prepare, inspect) {
@@ -172,6 +179,7 @@ async function stageUpload({ file, bucket, folder, ownerId, authority = 'owned',
   return {
     bucket, objectKey: stage.object_key, mediaId: stage.object_id, stageId: stage.id,
     sha256: digest, mime, bytes: file.buffer.length, mediaClass,
+    ...(stage.expires_at ? { expiresAt: stage.expires_at } : {}),
   };
 }
 

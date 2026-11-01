@@ -1,0 +1,21 @@
+{
+  "at": "2026-10-29T00:55:21.018Z",
+  "status": 200,
+  "count": 49,
+  "tagged": [
+    {
+      "id": 336,
+      "senderId": 30,
+      "body": "[sweep-test] Android portal report target 20261029. Other/spam only; retain until portal pass.",
+      "createdAt": "2026-10-29T00:25:24.373+00:00",
+      "attachmentCount": 0
+    },
+    {
+      "id": 337,
+      "senderId": 28,
+      "body": "[sweep-test] iPhone portal report target 20261029. Account 30 may report spam or other; retain until portal pass.",
+      "createdAt": "2026-10-29T00:55:19.456+00:00",
+      "attachmentCount": 0
+    }
+  ]
+}

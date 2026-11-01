@@ -1,0 +1,22 @@
+{
+  "source": "d93fdbeac51881d472f40163ef78a14793559ae5",
+  "base": "f9f3b6e0dafe6d237e34ba2b2fa3a7104273d301",
+  "nativeSource": "5071453b4e949f12408a80eb62628e89bc06d766",
+  "frontendTree": "4ab615c47300e6608f9ba21d5e19a2efbc62df6f",
+  "nativeTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+  "clientNativeTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+  "deltaFiles": [
+    "rora-frontend/src/Verse.jsx",
+    "rora-frontend/src/blocks/features/commandPanelBlock.jsx",
+    "rora-frontend/src/blocks/features/commandPanelResourcesSection.jsx",
+    "rora-frontend/src/commands/pages/commandChoice.css",
+    "rora-frontend/src/commands/pages/commandResources.css"
+  ],
+  "mainUnchanged": true,
+  "verseNavUnchanged": true,
+  "nativeUnchanged": true,
+  "backendUnchanged": true,
+  "sharedUnchanged": true,
+  "deploymentGuards": false,
+  "carriedReview": "#1024 @5071453b4; unchanged rows carried, only four rows new"
+}

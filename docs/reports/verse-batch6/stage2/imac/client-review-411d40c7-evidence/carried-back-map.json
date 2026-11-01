@@ -1,0 +1,26 @@
+{
+  "Verse.jsx": {
+    "3c5c32d3": "f6ce1633673926a8bfc6c1c390d8d6ea6eb358ca",
+    "411d40c7": "f6ce1633673926a8bfc6c1c390d8d6ea6eb358ca"
+  },
+  "blocks/features/commandPanelBlock.jsx": {
+    "3c5c32d3": "945393719f138f0d7b55bad5f31ab933f60290c3",
+    "411d40c7": "945393719f138f0d7b55bad5f31ab933f60290c3"
+  },
+  "blocks/features/designStudioRuntimeHost.jsx": {
+    "3c5c32d3": "942b7a6f6664273dbce996ee387033b594e02160",
+    "411d40c7": "942b7a6f6664273dbce996ee387033b594e02160"
+  },
+  "blocks/features/reader/useReaderRuntime.js": {
+    "3c5c32d3": "c9d8f167c8b1fe26bb776d7cbacce738d19cd5c1",
+    "411d40c7": "c9d8f167c8b1fe26bb776d7cbacce738d19cd5c1"
+  },
+  "designStudio/DesignStudioOverlay.jsx": {
+    "3c5c32d3": "971f5f00bd8fd82c695fbe3ca68936af732d7321",
+    "411d40c7": "971f5f00bd8fd82c695fbe3ca68936af732d7321"
+  },
+  "designStudio/runtime/DesignStudioRuntime.jsx": {
+    "3c5c32d3": "fac29e254264f1d5e4f427483dee057bcf396d19",
+    "411d40c7": "fac29e254264f1d5e4f427483dee057bcf396d19"
+  }
+}

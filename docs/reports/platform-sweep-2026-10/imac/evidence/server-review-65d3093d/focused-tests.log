@@ -1,0 +1,338 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-65d3093d/source/backend-logic
+
+ ✓ tests/minorSignalsContracts.test.mjs > 031: store age signal > 'adult birthday, store 16-17: minor mo…' 5ms
+ ✓ tests/minorSignalsContracts.test.mjs > 031: store age signal > 'store under 16: refused' 1ms
+ ✓ tests/minorSignalsContracts.test.mjs > 031: store age signal > 'minor birthday, store 18+: still mino…' 0ms
+ ✓ tests/minorSignalsContracts.test.mjs > 031: store age signal > 'declined never becomes adult: the bir…' 0ms
+ ✓ tests/minorSignalsContracts.test.mjs > 031: store age signal > 'unavailable and no birthday: unknown,…' 0ms
+ ✓ tests/minorSignalsContracts.test.mjs > 031: store age signal > 'consent revoked: restricted' 0ms
+ ✓ tests/minorSignalsContracts.test.mjs > 031: store age signal > 'android VERIFICATION_REQUIRED over an…' 0ms
+ ✓ tests/minorSignalsContracts.test.mjs > 031: store age signal > 'android shared 13-15 guardian-managed…' 25ms
+ ✓ tests/minorSignalsContracts.test.mjs > 031: store age signal > 'android shared 18+ with a declined si…' 1ms
+ ✓ tests/minorSignalsContracts.test.mjs > 031: store age signal > 'android NOT_SHARED (declined) with a …' 0ms
+ ✓ tests/minorSignalsContracts.test.mjs > 031: store age signal > the schema refuses mismatched platforms, bounds on a non-shared signal, inverted bounds and extra fields 1ms
+ ✓ tests/minorSignalsContracts.test.mjs > 031: store age signal > no non-shared status can ever produce a band, so none can make an account adult 0ms
+ ✓ tests/minorSignalsContracts.test.mjs > 031: store age signal > a birthday under the minimum is under_16 whatever the store says 0ms
+ ✓ tests/minorSignalsContracts.test.mjs > 903: minor push quiet hours > '01:30 Los Angeles, Tuesday: overnight' 36ms
+ ✓ tests/minorSignalsContracts.test.mjs > 903: minor push quiet hours > '10:00 Los Angeles, Tuesday in October…' 1ms
+ ✓ tests/minorSignalsContracts.test.mjs > 903: minor push quiet hours > '10:00 Los Angeles, Saturday: allowed' 0ms
+ ✓ tests/minorSignalsContracts.test.mjs > 903: minor push quiet hours > '10:00 Los Angeles, Tuesday in July: a…' 0ms
+ ✓ tests/minorSignalsContracts.test.mjs > 903: minor push quiet hours > '16:00 Tokyo, Wednesday: allowed' 0ms
+ ✓ tests/minorSignalsContracts.test.mjs > 903: minor push quiet hours > 'no time zone: suppressed' 0ms
+ ✓ tests/minorSignalsContracts.test.mjs > 903: minor push quiet hours > 'invalid time zone: suppressed' 0ms
+ ✓ tests/minorSignalsContracts.test.mjs > 903: minor push quiet hours > the windows' boundaries: 05:59 quiet, 06:00 allowed, 14:59 quiet, 15:00 allowed (Los Angeles, a Tuesday in October) 6ms
+ ✓ tests/minorSignalsContracts.test.mjs > 903: minor push quiet hours > the published windows are the policy object's 1ms
+[15:01:43.033] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[15:01:42.961] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+ ✓ tests/ageSignalService.test.mjs > POST /account/age-signal service > an adult birthday with a store 16-17 signal answers minor mode (lowest age wins); the row is upserted per platform 8ms
+ ✓ tests/ageSignalService.test.mjs > POST /account/age-signal service > a declined signal never makes the account adult: the birthday decides 1ms
+ ✓ tests/ageSignalService.test.mjs > POST /account/age-signal service > a revoked consent restricts; a store under-16 refuses 1ms
+ ✓ tests/ageSignalService.test.mjs > POST /account/age-signal service > a failed write is 503 and nothing is claimed; an unknown account is 404 1ms
+ ✓ tests/ageSignalService.test.mjs > POST /account/age-signal service > before migration 07 (no signal table) the birthday alone decides; any other signal read failure is 503 1ms
+ ✓ tests/ageSignalService.test.mjs > POST /account/age-signal service > the purge manifest classifies the new foreign key (purge guard: unclassified_account_reference otherwise) 1ms
+ ✓ tests/ageSignalService.test.mjs > push time zone (903) > registration accepts timeZone forgivingly: a malformed value is dropped, never a failed registration 2ms
+ ✓ tests/ageSignalService.test.mjs > push time zone (903) > a valid zone is stored on the account's own installation; an invalid one is stored as unknown 21ms
+ ✓ tests/ageSignalService.test.mjs > 031: Play Age Signals 0.0.4 wire mapping and the revocation correlation > the native outcomes map without collapsing a status into an age 2ms
+ ✓ tests/ageSignalService.test.mjs > 031: Play Age Signals 0.0.4 wire mapping and the revocation correlation > the schema keeps Play fields android-only, bounds the installId and refuses a provenance that contradicts the tier 3ms
+ ✓ tests/ageSignalService.test.mjs > 031: Play Age Signals 0.0.4 wire mapping and the revocation correlation > VERIFICATION_REQUIRED keeps minor protections over an adult birthday; a pending/declined significant change is carried, not an age 1ms
+ ✓ tests/ageSignalService.test.mjs > 031: Play Age Signals 0.0.4 wire mapping and the revocation correlation > the installId is stored on the account's Android row, replaced by the next signal, never on the rule's read path; ids correlate back to accounts 1ms
+[15:01:43.847] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+ ✓ tests/signupBirthday.test.mjs > birthday persistence across signup providers > password signup saves the birthday before returning an authenticated session 13ms
+ ✓ tests/signupBirthday.test.mjs > birthday persistence across signup providers > social signup saves the birthday before returning an authenticated session 3ms
+ ✓ tests/signupBirthday.test.mjs > birthday persistence across signup providers > password signup's direct-insert fallback also saves the birthday 2ms
+ ✓ tests/signupBirthday.test.mjs > birthday persistence across signup providers > social signup's direct-insert fallback also saves the birthday 1ms
+ ✓ tests/signupBirthday.test.mjs > birthday persistence across signup providers > password signup cannot create an account without an eligible birthday 3ms
+ ✓ tests/signupBirthday.test.mjs > birthday persistence across signup providers > social signup cannot create an account without an eligible birthday 2ms
+ ✓ tests/signupBirthday.test.mjs > birthday persistence across signup providers > password signup keeps birthdays out of database failure logs 2ms
+ ✓ tests/signupBirthday.test.mjs > birthday persistence across signup providers > social signup keeps birthdays out of database failure logs 1ms
+ ✓ tests/signupBirthday.test.mjs > store age signal at sign-up > password: a signal under 16 refuses an adult birthday before any write, and the rejection sticks 2ms
+ ✓ tests/signupBirthday.test.mjs > store age signal at sign-up > social: a signal under 16 refuses an adult birthday before any write, and the rejection sticks 1ms
+ ✓ tests/signupBirthday.test.mjs > store age signal at sign-up > password: a 16-17, declined or unavailable signal creates the account and is stored for it 3ms
+ ✓ tests/signupBirthday.test.mjs > store age signal at sign-up > social: a 16-17, declined or unavailable signal creates the account and is stored for it 7ms
+ ✓ tests/signupBirthday.test.mjs > store age signal at sign-up > password: no signal stores nothing; a failed store does not undo the account 1ms
+ ✓ tests/signupBirthday.test.mjs > store age signal at sign-up > social: no signal stores nothing; a failed store does not undo the account 1ms
+ ✓ tests/signupBirthday.test.mjs > store age signal at sign-up > the schema accepts the contract's signal and rejects a malformed one 6ms
+ ✓ tests/portalRevealScope.test.mjs > a reveal applies to the item it was pressed on, and nowhere else > navigation: reveal A, open B (another subject, admission or revision): B is blurred until revealed itself 4ms
+ ✓ tests/portalRevealScope.test.mjs > a reveal applies to the item it was pressed on, and nowhere else > keys cannot collide by concatenation 0ms
+ ✓ tests/portalRevealScope.test.mjs > a reveal applies to the item it was pressed on, and nowhere else > both portal surfaces keep the reveal as a scoped key, never a bare flag; the detail screen also clears it on every load 2ms
+[15:01:44.686] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[15:01:44.721] ERROR: RORA_PUBLICATION_GATE=observe is refused in production; the publication gate enforces
+    service: "rora-backend"
+    context: "publicationGate.mode"
+[15:01:44.724] WARN: Missing-job function absent (migration 08); using the rotating bounded scan
+    service: "rora-backend"
+    context: "mediaReviewRecovery"
+ ✓ tests/publicationHoldRecovery.test.mjs > observe is refused in production > production enforces even when observe is requested; observe works only outside production 3ms
+ ✓ tests/publicationHoldRecovery.test.mjs > missing review jobs are re-created for gate-held subjects > only held subjects WITHOUT a job are rebuilt and queued; the query is the gate's media hold 3ms
+ ✓ tests/publicationHoldRecovery.test.mjs > missing review jobs are re-created for gate-held subjects > a subject gone since is skipped; a failed re-queue is reported (the job run fails), the others still go 2ms
+ ✓ tests/publicationHoldRecovery.test.mjs > missing review jobs are re-created for gate-held subjects > bounded paging; an unreadable state table fails the run 1ms
+ ✓ tests/publicationHoldRecovery.test.mjs > missing review jobs are re-created for gate-held subjects > the essential moderation_media job is runModerationMediaMaintenance (re-create, then wake the worker) 1ms
+ ✓ tests/publicationHoldRecovery.test.mjs > 002: bounded ticks reach every missing subject (migration 08's function) > the 'no job' filter applies BEFORE the limit: held subjects with jobs never fill the page 1ms
+ ✓ tests/publicationHoldRecovery.test.mjs > 002: bounded ticks reach every missing subject (migration 08's function) > subjects that keep failing never hold later ones back: the cursor carries across ticks and wraps 1ms
+ ✓ tests/publicationHoldRecovery.test.mjs > 002: bounded ticks reach every missing subject (migration 08's function) > before migration 08 the rotating scan still reaches a subject behind a stable block of held-with-job subjects 1ms
+ ✓ tests/publicationHoldRecovery.test.mjs > 002: the moderation_media run dispatches existing jobs even when re-creation fails > re-creation fails: the dispatch still runs, and the run still fails truthfully with the re-creation error 1ms
+ ✓ tests/publicationHoldRecovery.test.mjs > 002: the moderation_media run dispatches existing jobs even when re-creation fails > the dispatch failing is reported too; success merges the counts 0ms
+[15:01:45.433] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[15:01:47.948] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[15:01:47.950] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[15:01:47.951] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[15:01:47.951] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[15:01:47.952] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[15:01:47.952] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[15:01:47.952] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[15:01:47.953] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[15:01:47.953] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[15:01:47.954] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[15:01:47.954] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[15:01:47.954] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[15:01:47.955] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[15:01:47.956] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[15:01:47.956] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[15:01:47.956] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[15:01:47.956] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[15:01:47.956] INFO: Text refused before delivery
+    service: "rora-backend"
+    surface: "verse_profile"
+    decision: "refuse"
+    terms: [
+      "canary.refuse"
+    ]
+    versions: [
+      "operator-2026-10-29.1"
+    ]
+    userId: 30
+    context: "textScreeningGate"
+[15:01:47.969] ERROR: Moderation hook failed; identity text refused (fail closed)
+    service: "rora-backend"
+    context: "moderationHooks.moderateVerseIdentityField"
+    err: {
+      "type": "Error",
+      "frames": [
+        "at Proxy.<anonymous> (textScreeningProfiles.test.mjs:22:30)",
+        "at Proxy.Mock (index.js:332:34)",
+        "at runWriteModeration (moderationHooks.js:51:38)",
+        "at moderateVerseIdentityField (moderationHooks.js:369:26)",
+        "at <anonymous> (textScreeningProfiles.test.mjs:110:26)",
+        "at <anonymous> (chunk-artifact.js:302:11)",
+        "at <anonymous> (chunk-artifact.js:1903:26)",
+        "at <anonymous> (chunk-artifact.js:2326:20)",
+        "at runWithCancel (chunk-artifact.js:2323:10)"
+      ]
+    }
+ ✓ tests/textScreeningProfiles.test.mjs > the Verse persona bio is screened before the settings write > patch /settings: gate before the runtime context and the handler; canary refused, ordinary text passes 8ms
+ ✓ tests/textScreeningProfiles.test.mjs > the Verse persona bio is screened before the settings write > put /settings: gate before the runtime context and the handler; canary refused, ordinary text passes 1ms
+ ✓ tests/textScreeningProfiles.test.mjs > the Verse persona bio is screened before the settings write > post /settings/path: gate before the runtime context and the handler; canary refused, ordinary text passes 1ms
+ ✓ tests/textScreeningProfiles.test.mjs > the Verse persona bio is screened before the settings write > the path route screens profile paths only 1ms
+ ✓ tests/textScreeningProfiles.test.mjs > the Verse persona bio is screened before the settings write > noncanonical paths are parsed exactly as the writer parses them: screened, and the real gate refuses 2ms
+ ✓ tests/textScreeningProfiles.test.mjs > the Verse persona bio is screened before the settings write > the writer and the gate share one parser; the handler refuses noncanonical paths before any read or write 4ms
+ ✓ tests/textScreeningProfiles.test.mjs > the Verse identity hook fails closed > an engine error refuses (blocked + unavailable) instead of passing the text 11ms
+ ✓ tests/textScreeningProfiles.test.mjs > the Verse identity hook fails closed > empty text still passes without calling the engine 0ms
+
+ Test Files  6 passed (6)
+      Tests  70 passed (70)
+   Start at  15:01:42
+   Duration  5.49s (transform 4.90s, setup 0ms, import 7.90s, tests 231ms, environment 1ms)

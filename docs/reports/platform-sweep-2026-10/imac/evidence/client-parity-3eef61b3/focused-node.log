@@ -1,0 +1,508 @@
+TAP version 13
+# Subtest: notice invalidation clears stale controls immediately, then preserves unsent draft over new revision
+ok 1 - notice invalidation clears stale controls immediately, then preserves unsent draft over new revision
+  ---
+  duration_ms: 13.754705
+  type: 'test'
+  ...
+# Subtest: refresh reconciles a forbidden edited control without dropping an unrelated daily-limit edit
+ok 2 - refresh reconciles a forbidden edited control without dropping an unrelated daily-limit edit
+  ---
+  duration_ms: 1.096721
+  type: 'test'
+  ...
+# Subtest: flat .3 controls shape, typed values and role; missing/extra controls fail closed
+ok 3 - flat .3 controls shape, typed values and role; missing/extra controls fail closed
+  ---
+  duration_ms: 1.016506
+  type: 'test'
+  ...
+# Subtest: patch sends changed fields, keeps false/null distinct and binds exact revision/account/link
+ok 4 - patch sends changed fields, keeps false/null distinct and binds exact revision/account/link
+  ---
+  duration_ms: 0.651236
+  type: 'test'
+  ...
+# Subtest: normal save requires confirmation, flushes before one PUT, rereads current state
+ok 5 - normal save requires confirmation, flushes before one PUT, rereads current state
+  ---
+  duration_ms: 1.969944
+  type: 'test'
+  ...
+# Subtest: 503 after atomic commit recovers through status without another write
+ok 6 - 503 after atomic commit recovers through status without another write
+  ---
+  duration_ms: 1.154656
+  type: 'test'
+  ...
+# Subtest: absent status waits for explicit original request retry; never sends during recovery mount
+ok 7 - absent status waits for explicit original request retry; never sends during recovery mount
+  ---
+  duration_ms: 11.443145
+  type: 'test'
+  ...
+# Subtest: stale revision refreshes saved values and preserves the draft for a new explicit review
+ok 8 - stale revision refreshes saved values and preserves the draft for a new explicit review
+  ---
+  duration_ms: 0.718901
+  type: 'test'
+  ...
+# Subtest: pristine refresh follows saved controls; dirty refresh preserves user edits
+ok 9 - pristine refresh follows saved controls; dirty refresh preserves user edits
+  ---
+  duration_ms: 0.817396
+  type: 'test'
+  ...
+# Subtest: read failure hides private snapshots without erasing an unsent draft on retry
+ok 10 - read failure hides private snapshots without erasing an unsent draft on retry
+  ---
+  duration_ms: 1.175615
+  type: 'test'
+  ...
+# Subtest: operation envelope must match raw event kind, link, teen, revision and submitted values
+ok 11 - operation envelope must match raw event kind, link, teen, revision and submitted values
+  ---
+  duration_ms: 1.036426
+  type: 'test'
+  ...
+# Subtest: unavailable or malformed status never enables replay; unknown pending is kept
+ok 12 - unavailable or malformed status never enables replay; unknown pending is kept
+  ---
+  duration_ms: 0.6169
+  type: 'test'
+  ...
+# Subtest: durability failure forbids dispatch; lifecycle pending blocks a controls write
+ok 13 - durability failure forbids dispatch; lifecycle pending blocks a controls write
+  ---
+  duration_ms: 0.74843
+  type: 'test'
+  ...
+# Subtest: unconfirmed deletion prevents controls save and same-key retry without losing either request
+ok 14 - unconfirmed deletion prevents controls save and same-key retry without losing either request
+  ---
+  duration_ms: 1.52401
+  type: 'test'
+  ...
+# Subtest: teen is read-only and inaccessible link clears controls and usage immediately
+ok 15 - teen is read-only and inaccessible link clears controls and usage immediately
+  ---
+  duration_ms: 0.483486
+  type: 'test'
+  ...
+# Subtest: account fence ignores a late read; no private snapshot remains after stop
+ok 16 - account fence ignores a late read; no private snapshot remains after stop
+  ---
+  duration_ms: 0.237256
+  type: 'test'
+  ...
+# Subtest: usage unknown differs from zero; usage failure does not invent statistics or block valid controls
+ok 17 - usage unknown differs from zero; usage failure does not invent statistics or block valid controls
+  ---
+  duration_ms: 0.4159
+  type: 'test'
+  ...
+# Subtest: snapshot is bound to linked teen; known categories only; plain JSON values, never markup
+ok 18 - snapshot is bound to linked teen; known categories only; plain JSON values, never markup
+  ---
+  duration_ms: 3.281834
+  type: 'test'
+  ...
+# Subtest: durable deletion binds identity, scopes, UUID, explicit confirmation, no extra payload
+ok 19 - durable deletion binds identity, scopes, UUID, explicit confirmation, no extra payload
+  ---
+  duration_ms: 1.260874
+  type: 'test'
+  ...
+# Subtest: detached recovery accepts only this account exact saved request, never profile data or another account
+ok 20 - detached recovery accepts only this account exact saved request, never profile data or another account
+  ---
+  duration_ms: 0.280139
+  type: 'test'
+  ...
+# Subtest: receipt needs positive matching operation and exact scope accounting, including retained data
+ok 21 - receipt needs positive matching operation and exact scope accounting, including retained data
+  ---
+  duration_ms: 0.587428
+  type: 'test'
+  ...
+# Subtest: mount reads no audited data/history; review and export are explicit and not persisted
+ok 22 - mount reads no audited data/history; review and export are explicit and not persisted
+  ---
+  duration_ms: 1.958386
+  type: 'test'
+  ...
+# Subtest: teen cannot review/export/delete; explicit activity stays available
+ok 23 - teen cannot review/export/delete; explicit activity stays available
+  ---
+  duration_ms: 3.618531
+  type: 'test'
+  ...
+# Subtest: deletion requires confirmation, one durable POST, receipt and cleanup before success
+ok 24 - deletion requires confirmation, one durable POST, receipt and cleanup before success
+  ---
+  duration_ms: 1.195468
+  type: 'test'
+  ...
+# Subtest: lost acknowledgement recovers result by status with no second mutation
+ok 25 - lost acknowledgement recovers result by status with no second mutation
+  ---
+  duration_ms: 0.621559
+  type: 'test'
+  ...
+# Subtest: 404 is unknown: original request survives checks/remount, never resends
+ok 26 - 404 is unknown: original request survives checks/remount, never resends
+  ---
+  duration_ms: 1.238714
+  type: 'test'
+  ...
+# Subtest: status 409/503 cannot clear request or report deletion success
+ok 27 - status 409/503 cannot clear request or report deletion success
+  ---
+  duration_ms: 0.961044
+  type: 'test'
+  ...
+# Subtest: durability failure prevents POST; controls/lifecycle pending also fence deletion
+ok 28 - durability failure prevents POST; controls/lifecycle pending also fence deletion
+  ---
+  duration_ms: 0.758935
+  type: 'test'
+  ...
+# Subtest: failed durable removal keeps confirmed response pending for status recovery
+ok 29 - failed durable removal keeps confirmed response pending for status recovery
+  ---
+  duration_ms: 0.467783
+  type: 'test'
+  ...
+# Subtest: authority failure clears in-memory data/activity and invalidates link
+ok 30 - authority failure clears in-memory data/activity and invalidates link
+  ---
+  duration_ms: 0.433975
+  type: 'test'
+  ...
+# Subtest: invalidation clears private data without making another audited GET or replaying a pending request
+ok 31 - invalidation clears private data without making another audited GET or replaying a pending request
+  ---
+  duration_ms: 0.490787
+  type: 'test'
+  ...
+# Subtest: hide and session stop reject late reviewed data and export responses
+ok 32 - hide and session stop reject late reviewed data and export responses
+  ---
+  duration_ms: 23.208458
+  type: 'test'
+  ...
+# Subtest: account boundary crossing suppresses an export and all late output
+ok 33 - account boundary crossing suppresses an export and all late output
+  ---
+  duration_ms: 0.877557
+  type: 'test'
+  ...
+# Subtest: event paging deduplicates IDs, strips arbitrary detail, rejects loops and conflicts
+ok 34 - event paging deduplicates IDs, strips arbitrary detail, rejects loops and conflicts
+  ---
+  duration_ms: 0.946122
+  type: 'test'
+  ...
+# Subtest: typed deletion refusal does not report success, replay or disclose a hold reason
+ok 35 - typed deletion refusal does not report success, replay or disclose a hold reason
+  ---
+  duration_ms: 0.462768
+  type: 'test'
+  ...
+# Subtest: end notice drops private row immediately; a pre-notice read cannot resurrect it
+ok 36 - end notice drops private row immediately; a pre-notice read cannot resurrect it
+  ---
+  duration_ms: 8.946787
+  type: 'test'
+  ...
+# Subtest: a durable controls or deletion request fences ending the same link before any write
+ok 37 - a durable controls or deletion request fences ending the same link before any write
+  ---
+  duration_ms: 1.436061
+  type: 'test'
+  ...
+# Subtest: typed source .1 response is accepted for .3 lifecycle; authority and malformed reads fail closed
+ok 38 - typed source .1 response is accepted for .3 lifecycle; authority and malformed reads fail closed
+  ---
+  duration_ms: 0.520981
+  type: 'test'
+  ...
+# Subtest: operations allow only exact lifecycle paths, explicit payload, account and UUID
+ok 39 - operations allow only exact lifecycle paths, explicit payload, account and UUID
+  ---
+  duration_ms: 0.707699
+  type: 'test'
+  ...
+# Subtest: all five success receipts require matching account, operation, target, state and HTTP status
+ok 40 - all five success receipts require matching account, operation, target, state and HTTP status
+  ---
+  duration_ms: 2.600805
+  type: 'test'
+  ...
+# Subtest: normal invitation is durably saved before exactly one write; no local confirmation means no write
+ok 41 - normal invitation is durably saved before exactly one write; no local confirmation means no write
+  ---
+  duration_ms: 1.113297
+  type: 'test'
+  ...
+# Subtest: known refusal is generic, rereads state and retires the operation; conflicts remain unknown
+ok 42 - known refusal is generic, rereads state and retires the operation; conflicts remain unknown
+  ---
+  duration_ms: 0.858283
+  type: 'test'
+  ...
+# Subtest: lost committed answer recovers by GET, never resends and displays latest state, not historical receipt
+ok 43 - lost committed answer recovers by GET, never resends and displays latest state, not historical receipt
+  ---
+  duration_ms: 2.745461
+  type: 'test'
+  ...
+# Subtest: missing operation checks root and unlocks only explicit same-request retry; reload never sends
+ok 44 - missing operation checks root and unlocks only explicit same-request retry; reload never sends
+  ---
+  duration_ms: 2.317414
+  type: 'test'
+  ...
+# Subtest: no status, mismatched receipt, unavailable snapshot or changed state cannot enable retry
+ok 45 - no status, mismatched receipt, unavailable snapshot or changed state cannot enable retry
+  ---
+  duration_ms: 2.152111
+  type: 'test'
+  ...
+# Subtest: storage flush failure never dispatches; invalid saved operation is not replayed or discarded
+ok 46 - storage flush failure never dispatches; invalid saved operation is not replayed or discarded
+  ---
+  duration_ms: 0.551104
+  type: 'test'
+  ...
+# Subtest: checkpoint retirement failure blocks a second action and recovers the same receipt later
+ok 47 - checkpoint retirement failure blocks a second action and recovers the same receipt later
+  ---
+  duration_ms: 6.561367
+  type: 'test'
+  ...
+# Subtest: account boundary or unmount aborts reads and ignores late mutation replies without removing recovery
+ok 48 - account boundary or unmount aborts reads and ignores late mutation replies without removing recovery
+  ---
+  duration_ms: 5.050831
+  type: 'test'
+  ...
+# Subtest: read failure clears previously visible private relationships
+ok 49 - read failure clears previously visible private relationships
+  ---
+  duration_ms: 0.371006
+  type: 'test'
+  ...
+# Subtest: region fallback is server checked and exact declared value follows the invite
+ok 50 - region fallback is server checked and exact declared value follows the invite
+  ---
+  duration_ms: 0.629105
+  type: 'test'
+  ...
+# Subtest: capacity and role guard prevent wrong-side actions without calling the API
+ok 51 - capacity and role guard prevent wrong-side actions without calling the API
+  ---
+  duration_ms: 0.374117
+  type: 'test'
+  ...
+# Subtest: notice delivery is current-account/current-generation only and payload never supplies authority
+ok 52 - notice delivery is current-account/current-generation only and payload never supplies authority
+  ---
+  duration_ms: 3.665209
+  type: 'test'
+  ...
+# Subtest: unknown notice kind, wrong target and malformed JSON never trigger an invalidation
+ok 53 - unknown notice kind, wrong target and malformed JSON never trigger an invalidation
+  ---
+  duration_ms: 0.433078
+  type: 'test'
+  ...
+# Subtest: data-free hints carry origin for self-loop suppression and unsubscribe retires listeners
+ok 54 - data-free hints carry origin for self-loop suppression and unsubscribe retires listeners
+  ---
+  duration_ms: 0.208595
+  type: 'test'
+  ...
+# Subtest: fresh settings merge preserves dirty siblings and applies fresh untouched values
+ok 55 - fresh settings merge preserves dirty siblings and applies fresh untouched values
+  ---
+  duration_ms: 0.472841
+  type: 'test'
+  ...
+# Subtest: new policy replaces only disallowed dirty fields; known parent lock and minor limits both apply
+ok 56 - new policy replaces only disallowed dirty fields; known parent lock and minor limits both apply
+  ---
+  duration_ms: 0.455034
+  type: 'test'
+  ...
+# Subtest: missing keys do not resurrect old data; policy-refresh pending/failed cannot enable a choice
+ok 57 - missing keys do not resurrect old data; policy-refresh pending/failed cannot enable a choice
+  ---
+  duration_ms: 0.3508
+  type: 'test'
+  ...
+# Subtest: server limits keep alternatives visible but unavailable; adults and legacy reads stay compatible
+ok 58 - server limits keep alternatives visible but unavailable; adults and legacy reads stay compatible
+  ---
+  duration_ms: 1.134093
+  type: 'test'
+  ...
+# Subtest: an unavailable policy freezes its fields but does not invent an age or limit unrelated fields
+ok 59 - an unavailable policy freezes its fields but does not invent an age or limit unrelated fields
+  ---
+  duration_ms: 0.303696
+  type: 'test'
+  ...
+# Subtest: PATCH omission retains limits; a new explicit adult GET clears them
+ok 60 - PATCH omission retains limits; a new explicit adult GET clears them
+  ---
+  duration_ms: 0.193132
+  type: 'test'
+  ...
+# Subtest: only a matching sent field and exact 409 refusal becomes a policy error
+ok 61 - only a matching sent field and exact 409 refusal becomes a policy error
+  ---
+  duration_ms: 0.540591
+  type: 'test'
+  ...
+# Subtest: a refused parent control remembers typed boolean values and ignores supplied copy
+ok 62 - a refused parent control remembers typed boolean values and ignores supplied copy
+  ---
+  duration_ms: 0.228853
+  type: 'test'
+  ...
+# Subtest: a rejected field restores its saved value without dropping a sibling or another section draft
+ok 63 - a rejected field restores its saved value without dropping a sibling or another section draft
+  ---
+  duration_ms: 0.91078
+  type: 'test'
+  ...
+# Subtest: malformed limits never become enabled choices; false is not absent
+ok 64 - malformed limits never become enabled choices; false is not absent
+  ---
+  duration_ms: 0.371284
+  type: 'test'
+  ...
+# Subtest: web download is a JSON Blob with fixed filename; object URL is revoked
+ok 65 - web download is a JSON Blob with fixed filename; object URL is revoked
+  ---
+  duration_ms: 1.747016
+  type: 'test'
+  ...
+# Subtest: native export prepares temp cache, writes UTF8, shares file URI, removes private temporary file
+ok 66 - native export prepares temp cache, writes UTF8, shares file URI, removes private temporary file
+  ---
+  duration_ms: 1.385814
+  type: 'test'
+  ...
+# Subtest: share cancellation and session loss after write still remove cache; loss never opens share
+ok 67 - share cancellation and session loss after write still remove cache; loss never opens share
+  ---
+  duration_ms: 0.83255
+  type: 'test'
+  ...
+# Subtest: already revoked session never accesses file system or browser download
+ok 68 - already revoked session never accesses file system or browser download
+  ---
+  duration_ms: 0.233951
+  type: 'test'
+  ...
+# Subtest: account abort removes temporary file while the system share sheet is still open
+ok 69 - account abort removes temporary file while the system share sheet is still open
+  ---
+  duration_ms: 7.112862
+  type: 'test'
+  ...
+# Subtest: foreground session uses one UUID and server clock, one final sample; hidden has no interval
+ok 70 - foreground session uses one UUID and server clock, one final sample; hidden has no interval
+  ---
+  duration_ms: 7.621306
+  type: 'test'
+  ...
+# Subtest: signed-out and initially hidden documents do not sample; sign-in starts exactly once
+ok 71 - signed-out and initially hidden documents do not sample; sign-in starts exactly once
+  ---
+  duration_ms: 0.926104
+  type: 'test'
+  ...
+# Subtest: limit clears only through a validated fresh authoritative sample, not the local reset clock
+ok 72 - limit clears only through a validated fresh authoritative sample, not the local reset clock
+  ---
+  duration_ms: 1.465214
+  type: 'test'
+  ...
+# Subtest: failed sample keeps a confirmed limit; no blind retry or queue
+ok 73 - failed sample keeps a confirmed limit; no blind retry or queue
+  ---
+  duration_ms: 2.126073
+  type: 'test'
+  ...
+# Subtest: malformed heartbeat cannot clear a limit or masquerade as unlinked
+ok 74 - malformed heartbeat cannot clear a limit or masquerade as unlinked
+  ---
+  duration_ms: 2.488164
+  type: 'test'
+  ...
+# Subtest: 423 is exact-code, own-API and own-session only; failed original operation remains failed
+ok 75 - 423 is exact-code, own-API and own-session only; failed original operation remains failed
+  ---
+  duration_ms: 2.555285
+  type: 'test'
+  ...
+# Subtest: an older successful sample cannot clear a newer 423
+ok 76 - an older successful sample cannot clear a newer 423
+  ---
+  duration_ms: 1.05753
+  type: 'test'
+  ...
+# Subtest: an older 423 cannot replace a newer authoritative clear
+ok 77 - an older 423 cannot replace a newer authoritative clear
+  ---
+  duration_ms: 1.553837
+  type: 'test'
+  ...
+# Subtest: session boundary aborts samples and ignores late same-account 423
+ok 78 - session boundary aborts samples and ignores late same-account 423
+  ---
+  duration_ms: 1.50556
+  type: 'test'
+  ...
+# Subtest: late heartbeat cannot enter the next account; logout leaves no timer or cached limit
+ok 79 - late heartbeat cannot enter the next account; logout leaves no timer or cached limit
+  ---
+  duration_ms: 1.522844
+  type: 'test'
+  ...
+# Subtest: in-flight samples coalesce; resume during flight starts a new foreground sample after it
+ok 80 - in-flight samples coalesce; resume during flight starts a new foreground sample after it
+  ---
+  duration_ms: 1.179152
+  type: 'test'
+  ...
+# Subtest: manual checks and rapid foreground bursts are bounded
+ok 81 - manual checks and rapid foreground bursts are bounded
+  ---
+  duration_ms: 4.138772
+  type: 'test'
+  ...
+# Subtest: unknown zone is omitted for server fallback; stop removes interceptors and any late state change
+ok 82 - unknown zone is omitted for server fallback; stop removes interceptors and any late state change
+  ---
+  duration_ms: 1.070905
+  type: 'test'
+  ...
+# Subtest: only enumerated exit paths bypass the UI screen
+ok 83 - only enumerated exit paths bypass the UI screen
+  ---
+  duration_ms: 0.147804
+  type: 'test'
+  ...
+1..83
+# tests 83
+# suites 0
+# pass 83
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 726.351592

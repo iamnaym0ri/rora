@@ -1,0 +1,271 @@
+{
+  "method": "I: Web Inspector geometry, paired with native capture",
+  "path": "/verse/anotherr-r/feed",
+  "outer": 0,
+  "viewport": {
+    "h": 896,
+    "vv": 508,
+    "scale": 1,
+    "offset": 0
+  },
+  "safe": {
+    "top": "",
+    "bottom": ""
+  },
+  "focus": "INPUT",
+  "visible": [
+    {
+      "tag": "DIV",
+      "role": null,
+      "label": null,
+      "rect": {
+        "x": 0,
+        "y": 48,
+        "width": 414,
+        "height": 460,
+        "top": 48,
+        "right": 414,
+        "bottom": 508,
+        "left": 0
+      },
+      "font": "16px",
+      "overflow": "hidden",
+      "scrollTop": 0,
+      "clientHeight": 460,
+      "scrollHeight": 460
+    },
+    {
+      "tag": "BUTTON",
+      "role": null,
+      "label": "Back to Command Panel",
+      "rect": {
+        "x": 12,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 56,
+        "bottom": 98,
+        "left": 12
+      },
+      "font": "16px",
+      "overflow": "visible",
+      "scrollTop": 0,
+      "clientHeight": 44,
+      "scrollHeight": 44
+    },
+    {
+      "tag": "DIV",
+      "role": null,
+      "label": null,
+      "rect": {
+        "x": 64,
+        "y": 64.59375,
+        "width": 286,
+        "height": 22.796875,
+        "top": 64.59375,
+        "right": 350,
+        "bottom": 87.390625,
+        "left": 64
+      },
+      "font": "19px",
+      "overflow": "hidden",
+      "scrollTop": 0,
+      "clientHeight": 23,
+      "scrollHeight": 24
+    },
+    {
+      "tag": "INPUT",
+      "role": "command-panel-input",
+      "label": null,
+      "rect": {
+        "x": 50,
+        "y": 107,
+        "width": 341,
+        "height": 44,
+        "top": 107,
+        "right": 391,
+        "bottom": 151,
+        "left": 50
+      },
+      "font": "16px",
+      "overflow": "visible",
+      "scrollTop": 0,
+      "clientHeight": 44,
+      "scrollHeight": 44
+    },
+    {
+      "tag": "HEADER",
+      "role": null,
+      "label": null,
+      "rect": {
+        "x": 18,
+        "y": 170,
+        "width": 378,
+        "height": 28.59375,
+        "top": 170,
+        "right": 396,
+        "bottom": 198.59375,
+        "left": 18
+      },
+      "font": "16px",
+      "overflow": "visible",
+      "scrollTop": 0,
+      "clientHeight": 29,
+      "scrollHeight": 29
+    },
+    {
+      "tag": "INPUT",
+      "role": "resource-title-input",
+      "label": null,
+      "rect": {
+        "x": 18,
+        "y": 256.59375,
+        "width": 378,
+        "height": 46,
+        "top": 256.59375,
+        "right": 396,
+        "bottom": 302.59375,
+        "left": 18
+      },
+      "font": "16px",
+      "overflow": "visible",
+      "scrollTop": 0,
+      "clientHeight": 44,
+      "scrollHeight": 44
+    },
+    {
+      "tag": "INPUT",
+      "role": "resource-url-input",
+      "label": null,
+      "rect": {
+        "x": 18,
+        "y": 381.59375,
+        "width": 378,
+        "height": 46,
+        "top": 381.59375,
+        "right": 396,
+        "bottom": 427.59375,
+        "left": 18
+      },
+      "font": "16px",
+      "overflow": "visible",
+      "scrollTop": 0,
+      "clientHeight": 44,
+      "scrollHeight": 44
+    },
+    {
+      "tag": "TEXTAREA",
+      "role": null,
+      "label": null,
+      "rect": {
+        "x": 18,
+        "y": 506.59375,
+        "width": 378,
+        "height": 88.15625,
+        "top": 506.59375,
+        "right": 396,
+        "bottom": 594.75,
+        "left": 18
+      },
+      "font": "16px",
+      "overflow": "auto",
+      "scrollTop": 0,
+      "clientHeight": 86,
+      "scrollHeight": 86
+    },
+    {
+      "tag": "SELECT",
+      "role": "resource-visibility-input",
+      "label": null,
+      "rect": {
+        "x": 18,
+        "y": 673.75,
+        "width": 378,
+        "height": 44,
+        "top": 673.75,
+        "right": 396,
+        "bottom": 717.75,
+        "left": 18
+      },
+      "font": "16px",
+      "overflow": "visible",
+      "scrollTop": 0,
+      "clientHeight": 42,
+      "scrollHeight": 42
+    },
+    {
+      "tag": "INPUT",
+      "role": null,
+      "label": null,
+      "rect": {
+        "x": 18,
+        "y": 745.75,
+        "width": 24,
+        "height": 24,
+        "top": 745.75,
+        "right": 42,
+        "bottom": 769.75,
+        "left": 18
+      },
+      "font": "16px",
+      "overflow": "visible",
+      "scrollTop": 0,
+      "clientHeight": 21,
+      "scrollHeight": 21
+    }
+  ],
+  "filter": {
+    "tag": "BUTTON",
+    "role": "resource-filter-open",
+    "label": "Filters",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    },
+    "font": "16px",
+    "overflow": "visible",
+    "scrollTop": 0,
+    "clientHeight": 0,
+    "scrollHeight": 0,
+    "after": {
+      "inset": "-7px",
+      "width": "auto",
+      "height": "auto"
+    },
+    "hits": [
+      {
+        "x": -6,
+        "y": 15,
+        "filter": false
+      },
+      {
+        "x": 36,
+        "y": 15,
+        "filter": false,
+        "tag": "DIV",
+        "label": null
+      },
+      {
+        "x": 15,
+        "y": -6,
+        "filter": false
+      },
+      {
+        "x": 15,
+        "y": 36,
+        "filter": false,
+        "tag": "DIV",
+        "label": null
+      }
+    ]
+  },
+  "avatars": [],
+  "horizontalOverflow": false
+}

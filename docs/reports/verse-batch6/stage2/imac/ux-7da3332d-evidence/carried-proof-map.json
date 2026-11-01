@@ -1,0 +1,41 @@
+{
+  "source": "7da3332d39e904e9d88e579901241e1e1a670a0f",
+  "base": "76f18436df3feab9fb179ba09204030574534024",
+  "unchangedPasses": [
+    "#1024 all unaffected rows",
+    "#1035 sheet long/flick/short/nested Back, Members start, Setup return, create Visibility",
+    "#1038 actual44x44 and unchanged30pt circle; source-only lit state"
+  ],
+  "newChecks": [
+    "right+21.5pt twice",
+    "left/top/bottom\u00b121.5pt",
+    "mid-field focus and native keyboard dismissal without typing"
+  ],
+  "notNew": [
+    "No request/auth/persistence/fresh-read/receipt changes",
+    "No new write proof",
+    "No whole-batch or owner acceptance"
+  ],
+  "priorFailureRetained": [
+    {
+      "side": "right-1",
+      "tap": [
+        394.5,
+        373.1875
+      ],
+      "passed": false,
+      "keyboard": 388,
+      "outer": 0
+    },
+    {
+      "side": "right-2",
+      "tap": [
+        394.5,
+        373.1875
+      ],
+      "passed": false,
+      "keyboard": 388,
+      "outer": 0
+    }
+  ]
+}

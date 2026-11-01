@@ -1,0 +1,71 @@
+{
+  "release": "662e3cf2f48468b657189c424bf9c95a12ab5f41",
+  "inputs": [
+    {
+      "commit": "1af691b06aa1c700776ac932256ee3c4ba9def5d",
+      "path": "docs/reports/platform-sweep-2026-10/server/release-proposal-1.md",
+      "sha256": "9f318fbd3b8e29ec424e2b400f6a51e63385a400ba4b3a58c1c5a639f1b02c5b",
+      "matched": true
+    },
+    {
+      "commit": "4b36f01d9f0664c42fcb86393be8d2c9a6df6791",
+      "path": "docs/reports/platform-sweep-2026-10/server/release-1-deploy-verification.md",
+      "sha256": "8d598f73b7e3b22b3193595f480c9b6a8612b32afe63549c959956d5272a802d",
+      "matched": true
+    },
+    {
+      "commit": "4b36f01d9f0664c42fcb86393be8d2c9a6df6791",
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/catalog/release-1-postdeploy-results.json",
+      "sha256": "3128b9ed34de7e67a2d71ef2f1c5a8294397867dcb003fcbbdc20391f9dad902",
+      "matched": true
+    }
+  ],
+  "trees": {
+    "ca86a9e1:rora-frontend/src": {
+      "releaseTree": "e9ad35a38ecef22f12a66a0f5dbe779abbeae72e",
+      "baseTree": "e9ad35a38ecef22f12a66a0f5dbe779abbeae72e",
+      "equal": true
+    },
+    "ca86a9e1:rora-frontend/ios": {
+      "releaseTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+      "baseTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+      "equal": true
+    },
+    "ccee4b3f:rora-frontend/src": {
+      "releaseTree": "e9ad35a38ecef22f12a66a0f5dbe779abbeae72e",
+      "baseTree": "e9ad35a38ecef22f12a66a0f5dbe779abbeae72e",
+      "equal": true
+    },
+    "ccee4b3f:rora-frontend/ios": {
+      "releaseTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+      "baseTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+      "equal": true
+    },
+    "1023f9a1:rora-frontend/src": {
+      "releaseTree": "e9ad35a38ecef22f12a66a0f5dbe779abbeae72e",
+      "baseTree": "cff5e2ae128a0dcec3bb1538960071d335292a50",
+      "equal": false
+    },
+    "1023f9a1:rora-frontend/ios": {
+      "releaseTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+      "baseTree": "3c19c1672ae73f92c270ef583e5d9100c39490c8",
+      "equal": true
+    },
+    "ca86a9e1:rora-frontend": {
+      "releaseTree": "d41216028d5c9331694ea911e73a62e1c191ccd7",
+      "baseTree": "d41216028d5c9331694ea911e73a62e1c191ccd7",
+      "equal": true
+    },
+    "ccee4b3f:rora-frontend": {
+      "releaseTree": "d41216028d5c9331694ea911e73a62e1c191ccd7",
+      "baseTree": "d41216028d5c9331694ea911e73a62e1c191ccd7",
+      "equal": true
+    }
+  },
+  "guards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "activationAllowed": false
+}

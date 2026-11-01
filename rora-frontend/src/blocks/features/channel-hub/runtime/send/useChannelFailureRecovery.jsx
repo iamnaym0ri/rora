@@ -59,7 +59,7 @@ export default function useChannelFailureRecovery({ enabled, account, verseId, r
     const row = actionable ? recoveryStore.get(account, channelRetryKey(target, id)) : null;
     return <div className="verse-dm-failure" data-channel-failed={id}>
       {message.safeText && <p>{message.safeText}</p>}<p role="status">Couldn't be sent</p>
-      {actionable && <div>{channelReleasedWithoutReceipt(row) ? button(id, 'Remove', 'remove') : <>
+      {actionable && <div>{<>
         {button(id, row?.receipt ? 'Finish removal' : row ? 'Check delivery' : 'Retry', row ? 'check' : 'retry')}
         {!row && button(id, 'Remove', 'remove')}</>}</div>}
     </div>;
@@ -72,7 +72,7 @@ export default function useChannelFailureRecovery({ enabled, account, verseId, r
         : row.stopped === 'content_refused' ? <p>This message can't be sent. <InfoLink to="/community-guidelines">Community guidelines</InfoLink></p>
           : channelReleasedWithoutReceipt(row) ? <p>Your submission is saved.</p>
             : row.review ? <p>This saved message needs a delivery check.</p> : <p>Your original submission is saved.</p>}
-      {!channelReleasedWithoutReceipt(row) && <div>{row.receipt ? button(row.sourceId, 'Finish removal', 'check') : <>
+      {<div>{row.receipt ? button(row.sourceId, 'Finish removal', 'check') : <>
         {button(row.sourceId, 'Check delivery', 'check')}
         {!row.refusal && !row.stopped && !row.review && button(row.sourceId, 'Retry saved message', 'retry')}
       </>}</div>}

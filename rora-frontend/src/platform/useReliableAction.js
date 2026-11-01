@@ -7,6 +7,12 @@ import { createReliableActions } from './reliableActions.js';
 import { createMainAttachmentActions, mainAttachmentInput, MAIN_STAGED_ENDPOINT } from '../main/messages/lib/mainAttachmentActions.js';
 import { createNativeAttachmentActions, NATIVE_STAGED_ENDPOINT } from '../main/messages/lib/nativeAttachmentActions.js';
 import { MESSAGE_ATTACHMENT_RELEASE } from '../main/messages/lib/attachmentRelease.js';
+import { createComposingAttachments } from '../main/messages/lib/composingAttachments.js';
+export const composingAttachments = createComposingAttachments({ store: recoveryStore, boundary: nativeSessionBoundary, http: axios });
+import { createComposingHubAttachments } from '../main/messages/lib/composingHubAttachments.js';
+import { createReliableSendTransport } from '../blocks/features/channel-hub/runtime/send/reliableSendTransport.js';
+const reliableSendTransport = createReliableSendTransport({ client: axios });
+export const composingHubAttachments = createComposingHubAttachments({ store: recoveryStore, boundary: nativeSessionBoundary, transport: reliableSendTransport });
 const listeners = new Set();
 async function fileDescriptor(field, file) {
   const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
@@ -92,11 +98,11 @@ export function submissionHandle(account, scope, kind, endpoint, { method = 'pos
   return {
     scope,
     get: () => engine().get(account, scope),
-    prepare: async body => {
-      if (endpoint === NATIVE_STAGED_ENDPOINT) return nativeAttachmentActions.prepareAttachments(account, scope, body);
+    prepare: async (body, composing) => {
+      if (endpoint === NATIVE_STAGED_ENDPOINT) return nativeAttachmentActions.prepareAttachments(account, scope, body, composing);
       if (kind === 'main_message' && (endpoint === MAIN_STAGED_ENDPOINT || MESSAGE_ATTACHMENT_RELEASE.enabled
         && body instanceof FormData && body.getAll('attachments').some(file => file instanceof File))) {
-        return mainAttachmentActions.prepareAttachments(account, scope, mainAttachmentInput(body));
+        return mainAttachmentActions.prepareAttachments(account, scope, mainAttachmentInput(body), composing);
       }
       const generation = nativeSessionBoundary.capture();
       const snapshot = await actionSnapshot(body);

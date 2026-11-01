@@ -24,6 +24,13 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { createRequire } from "module";
 import { supabase } from "../shared/db.js";
+import {
+  cancelRoomOperation, isReceiptReplayConflict, isReplacementKeyConflict, isRoomOperationId, readRoomReceipt,
+  readRoomTombstone, requestRoomOperation, roomOperationColumns, roomOperationError, roomOperationReceipt,
+  roomOperationStamp, ROOM_OPERATION_CONTRACT, ROOM_OPERATION_HELD_SCOPE, ROOM_OPERATION_RETENTION_MS,
+} from "./chat/roomOperation.js";
+import { ownerAdmissionView as ownerRoomAdmissionView, withOwnerAdmission as withOwnerRoomAdmission } from "../shared/mediaAdmission.js";
+import { getOwnHeldOperation, withdrawHeldText } from "../moderationArch/textSafety/heldTextService.js";
 import { compatibilityFor } from "./shared/recipeCompatibilityGate.js";
 
 const require = createRequire(import.meta.url);
@@ -10800,6 +10807,105 @@ export async function getChatMessages(req, res) {
   }
 }
 
+// ── CS6-ROOM-RETRY (contract cs6-room-retry; migration 22) ─────────────────────────────────────────────
+
+/** The sender's own view of a room message (with its current admission), or null when it no longer exists. */
+async function ownerRoomOperationMessage(messageId, { db = supabase } = {}) {
+  const row = await verseModel.getVerseChatMessageForMutation({ messageId });
+  if (!row) return null;
+  const { data, error } = await db.from("media_admissions")
+    .select("state, admitted_at, decided_at, released_at, hold_reason, human_decision")
+    .eq("subject_type", "verse_chat_message").eq("subject_id", String(messageId))
+    .order("admitted_at", { ascending: false }).limit(1);
+  if (error) throw error;
+  const view = ownerRoomAdmissionView(Array.isArray(data) ? data[0] : null);
+  const projected = projectVerseMessageForResponse(row);
+  return view ? withOwnerRoomAdmission(projected, view, { held: view.admission.state !== "released" }) : projected;
+}
+
+async function sendRoomOperationReplay(res, operation, receipt, { requestedChannelKey = "", traceId = null } = {}) {
+  let message;
+  try { message = await ownerRoomOperationMessage(receipt.message_id); }
+  catch { return res.status(503).json({ code: "operation_status_unavailable", traceId }); }
+  if (!message) return res.status(410).json({ code: "operation_committed_unavailable", committed: true, message: "This submission cannot be retried.", traceId });
+  return res.json({
+    message,
+    routing: {
+      requestedChannelKey,
+      resolvedChannelKey: message.channel_key ?? null,
+      room_id: message.room_id ?? null,
+      channel_id: message.channel_id ?? null,
+      source: "operation_receipt",
+      reason: null,
+    },
+    operation: roomOperationStamp(operation, receipt, { replayed: true }),
+  });
+}
+
+/**
+ * GET /verses/chat/operations/:operationId — the authoritative outcome of one keyed room send, without
+ * resubmitting anything: committed (the owner's view of the message), held (its held-text record), cancelled,
+ * or not found. Never sends, replays or screens.
+ */
+export async function getRoomOperationStatus(req, res) {
+  const userId = Number(req.user?.id || req.session?.user?.id);
+  const id = String(req.params?.operationId || "").toLowerCase();
+  if (!userId) return res.status(401).json({ code: "unauthenticated" });
+  if (!isRoomOperationId(id)) return res.status(400).json({ code: "invalid_operation_identity" });
+  res.set("Cache-Control", "no-store");
+  try {
+    const receipt = await readRoomReceipt({ userId, id });
+    if (receipt) {
+      if (Date.parse(receipt.created_at) + ROOM_OPERATION_RETENTION_MS <= Date.now()) return res.status(410).json({ code: "operation_expired" });
+      const message = await ownerRoomOperationMessage(receipt.message_id);
+      if (!message) return res.status(410).json({ code: "operation_committed_unavailable", committed: true });
+      return res.json({ contract: ROOM_OPERATION_CONTRACT, state: "committed", committed: true, operationId: id,
+        messageId: receipt.message_id, replacesMessageId: receipt.replaces_message_id ?? null,
+        createdAt: new Date(receipt.created_at).toISOString(), result: { message } });
+    }
+    const tombstone = await readRoomTombstone({ userId, id });
+    if (tombstone) return res.status(404).json({ code: "operation_cancelled", state: "cancelled", operationId: id });
+    const held = await getOwnHeldOperation({ userId, scope: ROOM_OPERATION_HELD_SCOPE, operationId: id });
+    if (held) {
+      const undecided = held.state === "held";
+      return res.status(undecided ? 202 : 200).json({ contract: ROOM_OPERATION_CONTRACT, state: held.state, committed: held.committed ?? null, operationId: id, held });
+    }
+    return res.status(404).json({ code: "operation_not_found", operationId: id });
+  } catch (err) {
+    logger.warn({ code: err?.code, context: "roomOperationStatus" }, "Room send outcome unavailable");
+    res.set("Retry-After", "3");
+    return res.status(503).json({ code: "operation_status_unavailable" });
+  }
+}
+
+/**
+ * POST /verses/chat/operations/:operationId/cancel — the database's fence (cancel_verse_chat_operation_v1):
+ * committed (a cancel never undoes a committed send) or cancelled (any later or in-flight write of this
+ * operation is refused). A held copy of it is withdrawn as well.
+ */
+export async function cancelRoomOperationRequest(req, res) {
+  const userId = Number(req.user?.id || req.session?.user?.id);
+  const id = String(req.params?.operationId || "").toLowerCase();
+  if (!userId) return res.status(401).json({ code: "unauthenticated" });
+  if (!isRoomOperationId(id)) return res.status(400).json({ code: "invalid_operation_identity" });
+  try {
+    const answer = await cancelRoomOperation({ userId, id });
+    if (answer.state === "committed") return res.json({ contract: ROOM_OPERATION_CONTRACT, state: "committed", committed: true, operationId: id, messageId: answer.messageId });
+    const held = await getOwnHeldOperation({ userId, scope: ROOM_OPERATION_HELD_SCOPE, operationId: id });
+    if (held?.state === "held" && held.heldId) {
+      // The tombstone already refuses its release's write; this closes the held record as the sender's withdrawal.
+      await withdrawHeldText({ userId, heldId: held.heldId }).catch((withdrawErr) => {
+        logger.warn({ code: withdrawErr?.code, context: "roomOperationCancel" }, "Held copy left for reconciliation (its write is already refused)");
+      });
+    }
+    return res.json({ contract: ROOM_OPERATION_CONTRACT, state: "cancelled", committed: false, operationId: id, cancelledAt: answer.cancelledAt });
+  } catch (err) {
+    logger.warn({ code: err?.code, context: "roomOperationCancel" }, "Room send cancel unavailable");
+    res.set("Retry-After", "3");
+    return res.status(503).json({ code: "operation_status_unavailable" });
+  }
+}
+
 export async function sendChatMessage(req, res) {
   const traceId = getTraceId(req, res);
   try {
@@ -10840,6 +10946,17 @@ export async function sendChatMessage(req, res) {
     if (!verseType) return res.status(400).json({ error: "Missing verseType" });
     if (!channelKey && !hasRoomCoordinate && !hasChannelCoordinate) {
       return res.status(400).json({ error: "Missing channelKey, room_id, or channel_id" });
+    }
+    // CS6-ROOM-RETRY (contract cs6-room-retry): an Idempotency-Key makes this send reliable. Without one,
+    // nothing below changes (replacesMessageId alone is refused).
+    let roomOperation = null;
+    try {
+      roomOperation = await requestRoomOperation(req, userId);
+      if (roomOperation) Object.defineProperty(req, "__roomOperation", { value: roomOperation, configurable: true });
+    } catch (opErr) {
+      const known = roomOperationError(opErr);
+      if (known) return res.status(known.status).json({ ...known.body, traceId });
+      throw opErr;
     }
 
     const text = String(content || "").trim();
@@ -11019,6 +11136,19 @@ export async function sendChatMessage(req, res) {
     // channel is later renamed or archived.
     const resolvedRecipeInstanceId = resolvedChannelRow?.recipe_instance_id || null;
 
+    // CS6-ROOM-RETRY: a keyed send that already committed answers from its receipt (the same message, no new
+    // write, no upload, no notification). Its target is the receipt's: the room/channel it was written to.
+    if (roomOperation) {
+      let receipt;
+      try { receipt = await roomOperationReceipt(roomOperation); }
+      catch (opErr) {
+        const known = roomOperationError(opErr);
+        if (known) return res.status(known.status).json({ ...known.body, traceId });
+        return res.status(503).json({ code: "operation_status_unavailable", traceId });
+      }
+      if (receipt) return sendRoomOperationReplay(res, roomOperation, receipt, { requestedChannelKey: String(channelKey), traceId });
+    }
+
     // Attachment persistence is deliberately after the complete authority
     // boundary so a denied caller cannot create an orphaned storage object.
     let uploadedMediaUrl = null;
@@ -11071,6 +11201,7 @@ export async function sendChatMessage(req, res) {
           channelId:      resolvedChannelId,
           recipeInstanceId: resolvedRecipeInstanceId,
           mediaAdmission,
+          operationColumns: roomOperationColumns(roomOperation),
         })
       : await verseModel.sendRoomMessage({
           verseType:      effectiveVerseType,
@@ -11084,6 +11215,7 @@ export async function sendChatMessage(req, res) {
           mediaStorageBucket: uploadedStorage?.storageBucket || null,
           mediaStorageObjectKey: uploadedStorage?.storageObjectKey || null,
           mediaAdmission,
+          operationColumns: roomOperationColumns(roomOperation),
         });
 
     if (held) {
@@ -11170,8 +11302,27 @@ export async function sendChatMessage(req, res) {
         source: routing?.source || "requested",
         reason: routing?.reason || null,
       },
+      ...(roomOperation ? { operation: roomOperationStamp(roomOperation, null, { replayed: false }) } : {}),
     });
   } catch (err) {
+    // CS6-ROOM-RETRY: the database's answers for a keyed send. The same operation committed meanwhile
+    // (23505 on its receipt key): replay it. Every refusal is definite and wrote nothing.
+    const roomOperationRequest = req.__roomOperation;
+    if (roomOperationRequest && isReceiptReplayConflict(err)) {
+      try {
+        const receipt = await roomOperationReceipt(roomOperationRequest);
+        if (receipt) return sendRoomOperationReplay(res, roomOperationRequest, receipt, { requestedChannelKey: String(req.body?.channelKey || ""), traceId });
+      } catch (opErr) {
+        const known = roomOperationError(opErr);
+        if (known) return res.status(known.status).json({ ...known.body, traceId });
+      }
+      return res.status(503).json({ code: "operation_status_unavailable", traceId });
+    }
+    if (roomOperationRequest && isReplacementKeyConflict(err)) {
+      return res.status(409).json({ ...roomOperationError({ code: "RMS11", message: "replacement_exists" }).body, traceId });
+    }
+    const roomRefusal = roomOperationRequest ? roomOperationError(err) : null;
+    if (roomRefusal) return res.status(roomRefusal.status).json({ ...roomRefusal.body, traceId });
     if (sendRecipeCompatibilityFailure(res, err)) return;
     const authorityResponse = sendChannelHubChatAuthorityError(res, traceId, err);
     if (authorityResponse) return authorityResponse;

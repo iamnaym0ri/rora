@@ -1,0 +1,10 @@
+{
+  "source": "adf593594b56fe3bc520a3b76041a1d8304462c4",
+  "hashes": {
+    "cleanup-automation-checkpoint.md": "2c34102638ea30ea94cc1658a8fc56a904b9abd20c802339ac9b84e6f2e50a16",
+    "evidence/cleanup-a4/verification.json": "8c61e4245ac4e8bae47fd64a7d27dca44e68697d7e287b6cece76ca6c8d8b088",
+    "social-ledger.md": "f0d0e68e8820e023a1fa83da625bb2a64d610a865358b05c2ac11c1d4e486d6c",
+    "context.md": "b7e5abbff345f5214f50a0c269ae70aaebc8fee0322a120fd36d099e8da204ce"
+  },
+  "allMatch": true
+}

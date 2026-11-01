@@ -1,0 +1,11 @@
+RUN  v4.1.11 /Users/josh/Projects/rora-main-b4
+
+ ✓ docs/reports/platform-sweep-2026-10/imac/evidence/server-review-fa6070fd/text-staged-bypass.test.mjs > REPRO 011-A: real staged Look Into route commits canary text before asynchronous moderation 54ms
+ ✓ docs/reports/platform-sweep-2026-10/imac/evidence/server-review-fa6070fd/text-forward-replay.test.mjs > REPRO 011-A: forward schema rejects text; real body gate passes; actual service copies the refused canary 10ms
+ ✓ docs/reports/platform-sweep-2026-10/imac/evidence/server-review-fa6070fd/text-forward-replay.test.mjs > REPRO 011-B: a previously committed same-id message is 201 in the service but new route gate reports 422 5ms
+ ✓ docs/reports/platform-sweep-2026-10/imac/evidence/server-review-fa6070fd/text-forward-replay.test.mjs > REPRO 011-C: accepted no-id term is returned as plaintext in matched log field 1ms
+
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+   Start at  13:41:44
+   Duration  1.83s (transform 1.40s, setup 0ms, import 2.34s, tests 74ms, environment 0ms)

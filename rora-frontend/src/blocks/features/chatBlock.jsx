@@ -909,9 +909,9 @@ export default function ChatBlock({
           if (content) form.append("content", content);
           if (optimistic.replyToId) form.append("replyToId", String(optimistic.replyToId));
           outgoingFiles.forEach((file) => form.append("attachments", file.file, file.name));
-          response = await axios.post("/verses/chat/send", form);
+          response = await roomFailure.send(form, current);
         } else {
-          response = await axios.post("/verses/chat/send", {
+          response = await roomFailure.send({
             verseType,
             verseId,
             channelKey,
@@ -919,7 +919,7 @@ export default function ChatBlock({
             channel_id: channelId || undefined,
             content,
             replyToId: optimistic.replyToId,
-          });
+          }, current);
         }
       }
 
@@ -932,6 +932,7 @@ export default function ChatBlock({
       setFiles(previous => previous.filter(file => !outgoingFiles.includes(file)));
       if (latestDraft.current.text === text) setText("");
       if (latestDraft.current.replyTo === outgoingReply) setReplyTo(null);
+      if (kind === 'room' && !held) await roomFailure.ack();
       if (!held) await loadMessages();
     } catch (error) {
       if (!current()) return;
@@ -1633,6 +1634,7 @@ export default function ChatBlock({
         })}
 
         {dmFailure.recoveryRows}
+        {kind === 'room' && roomFailure.recoveryRows}
         {!messages.length ? (
           <ChannelEmptyStateBlock
             ui={{

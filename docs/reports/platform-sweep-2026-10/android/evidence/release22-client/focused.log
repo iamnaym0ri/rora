@@ -1,0 +1,1437 @@
+TAP version 13
+# 6 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\attachmentAccessController.contract.mjs
+ok 1 - rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\attachmentAccessController.contract.mjs
+  ---
+  duration_ms: 102.2301
+  type: 'test'
+  ...
+# 6 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\attachmentAccessTransport.contract.mjs
+ok 2 - rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\attachmentAccessTransport.contract.mjs
+  ---
+  duration_ms: 105.3446
+  type: 'test'
+  ...
+# Subtest: released held replacement resolves canonical receipt and flushes before original removal
+ok 3 - released held replacement resolves canonical receipt and flushes before original removal
+  ---
+  duration_ms: 71.6259
+  type: 'test'
+  ...
+# Subtest: held without a canonical receipt cannot remove original
+ok 4 - held without a canonical receipt cannot remove original
+  ---
+  duration_ms: 7.9219
+  type: 'test'
+  ...
+# Subtest: refused without a canonical receipt cannot remove original
+ok 5 - refused without a canonical receipt cannot remove original
+  ---
+  duration_ms: 5.5279
+  type: 'test'
+  ...
+# Subtest: released without a canonical receipt cannot remove original
+ok 6 - released without a canonical receipt cannot remove original
+  ---
+  duration_ms: 3.7265
+  type: 'test'
+  ...
+# Subtest: a bare committed boolean cannot enable manual removal
+ok 7 - a bare committed boolean cannot enable manual removal
+  ---
+  duration_ms: 1.184
+  type: 'test'
+  ...
+# Subtest: replacement keeps original body/reply, saves before writes, exact UUID delete after receipt
+ok 8 - replacement keeps original body/reply, saves before writes, exact UUID delete after receipt
+  ---
+  duration_ms: 9.2193
+  type: 'test'
+  ...
+# Subtest: fresh denied never uploads or sends
+ok 9 - fresh denied never uploads or sends
+  ---
+  duration_ms: 2.0481
+  type: 'test'
+  ...
+# Subtest: fresh routing never uploads or sends
+ok 10 - fresh routing never uploads or sends
+  ---
+  duration_ms: 0.7481
+  type: 'test'
+  ...
+# Subtest: fresh missing never uploads or sends
+ok 11 - fresh missing never uploads or sends
+  ---
+  duration_ms: 0.8092
+  type: 'test'
+  ...
+# Subtest: released is not a terminal failure
+ok 12 - released is not a terminal failure
+  ---
+  duration_ms: 1.344
+  type: 'test'
+  ...
+# Subtest: checking is not a terminal failure
+ok 13 - checking is not a terminal failure
+  ---
+  duration_ms: 0.9813
+  type: 'test'
+  ...
+# Subtest: awaiting_review is not a terminal failure
+ok 14 - awaiting_review is not a terminal failure
+  ---
+  duration_ms: 0.4271
+  type: 'test'
+  ...
+# Subtest: refused is not a terminal failure
+ok 15 - refused is not a terminal failure
+  ---
+  duration_ms: 0.26
+  type: 'test'
+  ...
+# Subtest: foreign sender is not eligible
+ok 16 - foreign sender is not eligible
+  ---
+  duration_ms: 0.3742
+  type: 'test'
+  ...
+# Subtest: empty filtered page follows exact opaque cursor
+ok 17 - empty filtered page follows exact opaque cursor
+  ---
+  duration_ms: 6.3673
+  type: 'test'
+  ...
+# Subtest: picker rechecks state and original text before writes
+ok 18 - picker rechecks state and original text before writes
+  ---
+  duration_ms: 1.5816
+  type: 'test'
+  ...
+# Subtest: wrong source descriptors are rejected
+ok 19 - wrong source descriptors are rejected
+  ---
+  duration_ms: 1.6304
+  type: 'test'
+  ...
+# Subtest: lost stage reuses action and slot, exact bytes required after reload
+ok 20 - lost stage reuses action and slot, exact bytes required after reload
+  ---
+  duration_ms: 7.9026
+  type: 'test'
+  ...
+# Subtest: lost send: check alone never writes; retry reads exact status then same payload, no new upload
+ok 21 - lost send: check alone never writes; retry reads exact status then same payload, no new upload
+  ---
+  duration_ms: 4.5697
+  type: 'test'
+  ...
+# Subtest: readUnknown never means absent
+ok 22 - readUnknown never means absent
+  ---
+  duration_ms: 2.7865
+  type: 'test'
+  ...
+# Subtest: bare404 never means absent
+ok 23 - bare404 never means absent
+  ---
+  duration_ms: 2.6212
+  type: 'test'
+  ...
+# Subtest: deleteLost keeps accepted receipt and only repeats cleanup
+ok 24 - deleteLost keeps accepted receipt and only repeats cleanup
+  ---
+  duration_ms: 5.8739
+  type: 'test'
+  ...
+# Subtest: badDelete keeps accepted receipt and only repeats cleanup
+ok 25 - badDelete keeps accepted receipt and only repeats cleanup
+  ---
+  duration_ms: 4.4037
+  type: 'test'
+  ...
+# Subtest: delete404 keeps accepted receipt and only repeats cleanup
+ok 26 - delete404 keeps accepted receipt and only repeats cleanup
+  ---
+  duration_ms: 3.0879
+  type: 'test'
+  ...
+# Subtest: late acceptance saves receipt without cleanup in a new context
+ok 27 - late acceptance saves receipt without cleanup in a new context
+  ---
+  duration_ms: 3.6994
+  type: 'test'
+  ...
+# Subtest: account boundary during pick causes no write
+ok 28 - account boundary during pick causes no write
+  ---
+  duration_ms: 0.5356
+  type: 'test'
+  ...
+# Subtest: durability failure before upload stops all writes
+ok 29 - durability failure before upload stops all writes
+  ---
+  duration_ms: 1.6194
+  type: 'test'
+  ...
+# Subtest: parallel taps share one operation
+ok 30 - parallel taps share one operation
+  ---
+  duration_ms: 2.6693
+  type: 'test'
+  ...
+# Subtest: same source/result ID never permits removal
+ok 31 - same source/result ID never permits removal
+  ---
+  duration_ms: 1.9867
+  type: 'test'
+  ...
+# Subtest: refusal retained and never resent
+ok 32 - refusal retained and never resent
+  ---
+  duration_ms: 2.0941
+  type: 'test'
+  ...
+# Subtest: contentRefused retained and never resent
+ok 33 - contentRefused retained and never resent
+  ---
+  duration_ms: 2.6238
+  type: 'test'
+  ...
+# Subtest: known text held fences resend and cleanup without canonical receipt
+ok 34 - known text held fences resend and cleanup without canonical receipt
+  ---
+  duration_ms: 7.2025
+  type: 'test'
+  ...
+# Subtest: known text released fences resend and cleanup without canonical receipt
+ok 35 - known text released fences resend and cleanup without canonical receipt
+  ---
+  duration_ms: 4.0926
+  type: 'test'
+  ...
+# Subtest: known text refused fences resend and cleanup without canonical receipt
+ok 36 - known text refused fences resend and cleanup without canonical receipt
+  ---
+  duration_ms: 3.5854
+  type: 'test'
+  ...
+# Subtest: Remove only uses native owned delete, no replacement
+ok 37 - Remove only uses native owned delete, no replacement
+  ---
+  duration_ms: 0.5272
+  type: 'test'
+  ...
+# Subtest: legacy room identity cannot be sent through Hub
+ok 38 - legacy room identity cannot be sent through Hub
+  ---
+  duration_ms: 0.3571
+  type: 'test'
+  ...
+# Subtest: saved action target cannot drift before cleanup
+ok 39 - saved action target cannot drift before cleanup
+  ---
+  duration_ms: 5.7835
+  type: 'test'
+  ...
+# Subtest: receipt disk acknowledgement failure forbids delete until flush succeeds
+ok 40 - receipt disk acknowledgement failure forbids delete until flush succeeds
+  ---
+  duration_ms: 6.2223
+  type: 'test'
+  ...
+# Subtest: expired retry does not upload or send
+ok 41 - expired retry does not upload or send
+  ---
+  duration_ms: 2.6623
+  type: 'test'
+  ...
+# 16 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\composerAdversarial.contract.mjs
+ok 4 - rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\composerAdversarial.contract.mjs
+  ---
+  duration_ms: 235.2888
+  type: 'test'
+  ...
+# 27 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\composerBundleIsolation.contract.mjs
+ok 5 - rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\composerBundleIsolation.contract.mjs
+  ---
+  duration_ms: 115.8929
+  type: 'test'
+  ...
+# 18 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\composerPresentationAdapter.contract.mjs
+ok 6 - rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\composerPresentationAdapter.contract.mjs
+  ---
+  duration_ms: 138.4974
+  type: 'test'
+  ...
+# 11 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\composerSession.contract.mjs
+ok 7 - rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\composerSession.contract.mjs
+  ---
+  duration_ms: 160.3296
+  type: 'test'
+  ...
+# Subtest: 202 keeps text and operation, offers review, never same-key resend or local abandon
+ok 46 - 202 keeps text and operation, offers review, never same-key resend or local abandon
+  ---
+  duration_ms: 11.3698
+  type: 'test'
+  ...
+# Subtest: lost held ACK recovers by exact scope/id before any retry; restart keeps it
+ok 47 - lost held ACK recovers by exact scope/id before any retry; restart keeps it
+  ---
+  duration_ms: 8.2046
+  type: 'test'
+  ...
+# Subtest: refused preserves text, explicit revise uses a new id
+ok 48 - refused preserves text, explicit revise uses a new id
+  ---
+  duration_ms: 3.3379
+  type: 'test'
+  ...
+# Subtest: expired preserves text, explicit revise uses a new id
+ok 49 - expired preserves text, explicit revise uses a new id
+  ---
+  duration_ms: 3.3308
+  type: 'test'
+  ...
+# Subtest: release_failed preserves text, explicit revise uses a new id
+ok 50 - release_failed preserves text, explicit revise uses a new id
+  ---
+  duration_ms: 1.9424
+  type: 'test'
+  ...
+# Subtest: cancelled preserves text, explicit revise uses a new id
+ok 51 - cancelled preserves text, explicit revise uses a new id
+  ---
+  duration_ms: 2.4944
+  type: 'test'
+  ...
+# Subtest: released cannot be revised or resent
+ok 52 - released cannot be revised or resent
+  ---
+  duration_ms: 1.0765
+  type: 'test'
+  ...
+# Subtest: unresolved cannot be revised or resent
+ok 53 - unresolved cannot be revised or resent
+  ---
+  duration_ms: 6.3724
+  type: 'test'
+  ...
+# Subtest: refused: truthful copy, text survives restart
+ok 54 - refused: truthful copy, text survives restart
+  ---
+  duration_ms: 2.3336
+  type: 'test'
+  ...
+# Subtest: unavailable: truthful copy, text survives restart
+ok 55 - unavailable: truthful copy, text survives restart
+  ---
+  duration_ms: 1.6647
+  type: 'test'
+  ...
+# Subtest: a newer draft is never overwritten while deciding or revising the original
+ok 56 - a newer draft is never overwritten while deciding or revising the original
+  ---
+  duration_ms: 2.0494
+  type: 'test'
+  ...
+# Subtest: withdraw committed-race: never locally claims cancellation
+ok 57 - withdraw committed-race: never locally claims cancellation
+  ---
+  duration_ms: 2.031
+  type: 'test'
+  ...
+# Subtest: withdraw held: never locally claims cancellation
+ok 58 - withdraw held: never locally claims cancellation
+  ---
+  duration_ms: 0.9751
+  type: 'test'
+  ...
+# Subtest: withdraw withdraw-unknown: never locally claims cancellation
+ok 59 - withdraw withdraw-unknown: never locally claims cancellation
+  ---
+  duration_ms: 0.9596
+  type: 'test'
+  ...
+# Subtest: a known held operation disappearing or an unavailable read never authorizes resend
+ok 60 - a known held operation disappearing or an unavailable read never authorizes resend
+  ---
+  duration_ms: 2.3756
+  type: 'test'
+  ...
+# Subtest: mismatched held receipt is unknown, never accepted; malformed recovery cannot replace it
+ok 61 - mismatched held receipt is unknown, never accepted; malformed recovery cannot replace it
+  ---
+  duration_ms: 0.9428
+  type: 'test'
+  ...
+# Subtest: a lost ordinary receipt checks the held namespace then retries the identical frozen action
+ok 62 - a lost ordinary receipt checks the held namespace then retries the identical frozen action
+  ---
+  duration_ms: 1.4517
+  type: 'test'
+  ...
+# Subtest: late read cannot leak text across account, Verse, room or channel
+ok 63 - late read cannot leak text across account, Verse, room or channel
+  ---
+  duration_ms: 8.2511
+  type: 'test'
+  ...
+# Subtest: restored terminal hold is re-read; a late send cannot become the next channel hold
+ok 64 - restored terminal hold is re-read; a late send cannot become the next channel hold
+  ---
+  duration_ms: 7.5306
+  type: 'test'
+  ...
+# Subtest: read errors never trigger a POST, and missing recovery API cannot blindly retry
+ok 65 - read errors never trigger a POST, and missing recovery API cannot blindly retry
+  ---
+  duration_ms: 5.261
+  type: 'test'
+  ...
+# Subtest: denied review read removes server rows while keeping the local author draft
+ok 66 - denied review read removes server rows while keeping the local author draft
+  ---
+  duration_ms: 0.9442
+  type: 'test'
+  ...
+# Subtest: withdraw rejects a foreign channel item before writing
+ok 67 - withdraw rejects a foreign channel item before writing
+  ---
+  duration_ms: 0.9808
+  type: 'test'
+  ...
+# Subtest: bounded unresponsive review read leaves the operation pending and ignores its late result
+ok 68 - bounded unresponsive review read leaves the operation pending and ignores its late result
+  ---
+  duration_ms: 36.6704
+  type: 'test'
+  ...
+# Subtest: unknown on POST cannot authorize a fresh send
+ok 69 - unknown on POST cannot authorize a fresh send
+  ---
+  duration_ms: 1.0293
+  type: 'test'
+  ...
+# Subtest: conflict on POST cannot authorize a fresh send
+ok 70 - conflict on POST cannot authorize a fresh send
+  ---
+  duration_ms: 0.8409
+  type: 'test'
+  ...
+# Subtest: refusal of a later attempt cannot disprove an earlier unknown normal write
+ok 71 - refusal of a later attempt cannot disprove an earlier unknown normal write
+  ---
+  duration_ms: 1.356
+  type: 'test'
+  ...
+# 7 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\reliableAttachmentController.contract.mjs
+ok 9 - rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\reliableAttachmentController.contract.mjs
+  ---
+  duration_ms: 199.3116
+  type: 'test'
+  ...
+# 16 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\reliableAttachmentIsolation.contract.mjs
+ok 10 - rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\reliableAttachmentIsolation.contract.mjs
+  ---
+  duration_ms: 127.4397
+  type: 'test'
+  ...
+# Channel Hub multi-attachment controller — 8/8 passed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\reliableMultiAttachment.contract.mjs
+ok 11 - rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\reliableMultiAttachment.contract.mjs
+  ---
+  duration_ms: 158.7953
+  type: 'test'
+  ...
+# 23 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\reliableSendController.contract.mjs
+ok 12 - rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\reliableSendController.contract.mjs
+  ---
+  duration_ms: 212.0982
+  type: 'test'
+  ...
+# 17 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\reliableSendIsolation.contract.mjs
+ok 13 - rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\reliableSendIsolation.contract.mjs
+  ---
+  duration_ms: 153.9941
+  type: 'test'
+  ...
+# Subtest: the client's lists are the server's, verbatim (reads multer.js, or the server's media table)
+ok 77 - the client's lists are the server's, verbatim (reads multer.js, or the server's media table)
+  ---
+  duration_ms: 6.8337
+  type: 'test'
+  ...
+# Subtest: a DM takes the server's types and refuses the rest at the pick
+ok 78 - a DM takes the server's types and refuses the rest at the pick
+  ---
+  duration_ms: 3.6551
+  type: 'test'
+  ...
+# Subtest: a specific type decides; only a missing or generic one falls back to the extension
+ok 79 - a specific type decides; only a missing or generic one falls back to the extension
+  ---
+  duration_ms: 2.9933
+  type: 'test'
+  ...
+# Subtest: the server's spelling of the same formats
+ok 80 - the server's spelling of the same formats
+  ---
+  duration_ms: 0.5845
+  type: 'test'
+  ...
+# Subtest: HEIC, empty and oversized files are left out with their own reason
+ok 81 - HEIC, empty and oversized files are left out with their own reason
+  ---
+  duration_ms: 1.0545
+  type: 'test'
+  ...
+# Subtest: the picker offers the surface's types and extensions, nothing wider
+ok 82 - the picker offers the surface's types and extensions, nothing wider
+  ---
+  duration_ms: 0.9359
+  type: 'test'
+  ...
+# Subtest: the composer's line says why each file was left out, in the surface's limits
+ok 83 - the composer's line says why each file was left out, in the surface's limits
+  ---
+  duration_ms: 2.3826
+  type: 'test'
+  ...
+# Subtest: the composer's picker takes the surface's list, not the old wide one
+ok 84 - the composer's picker takes the surface's list, not the old wide one
+  ---
+  duration_ms: 0.5962
+  type: 'test'
+  ...
+# Subtest: a pick is checked file by file against its surface, in place (no toast)
+ok 85 - a pick is checked file by file against its surface, in place (no toast)
+  ---
+  duration_ms: 0.7568
+  type: 'test'
+  ...
+# Subtest: default release enables the authorized threshold, aggregate bounds and timeout
+ok 86 - default release enables the authorized threshold, aggregate bounds and timeout
+  ---
+  duration_ms: 0.8096
+  type: 'test'
+  ...
+# Subtest: released surfaces have one inclusive decimal threshold without widening counts or types
+ok 87 - released surfaces have one inclusive decimal threshold without widening counts or types
+  ---
+  duration_ms: 0.5904
+  type: 'test'
+  ...
+# Subtest: Hub receipt parsing keeps valid 50 MB receipts readable after the local gate closes
+ok 88 - Hub receipt parsing keeps valid 50 MB receipts readable after the local gate closes
+  ---
+  duration_ms: 6.7308
+  type: 'test'
+  ...
+# Subtest: pick uploads immediately, creates no message; edit/reorder uses original slots and freezes only at Send
+ok 89 - pick uploads immediately, creates no message; edit/reorder uses original slots and freezes only at Send
+  ---
+  duration_ms: 68.3633
+  type: 'test'
+  ...
+# Subtest: removed slot is not reused for new bytes; exhausted slots roll the composing operation
+ok 90 - removed slot is not reused for new bytes; exhausted slots roll the composing operation
+  ---
+  duration_ms: 10.967
+  type: 'test'
+  ...
+# Subtest: lost upload reply then reload checks status and never repeats a stored upload
+ok 91 - lost upload reply then reload checks status and never repeats a stored upload
+  ---
+  duration_ms: 5.7779
+  type: 'test'
+  ...
+# Subtest: bare 404, storage failure and account change never authorize an upload
+ok 92 - bare 404, storage failure and account change never authorize an upload
+  ---
+  duration_ms: 2.9143
+  type: 'test'
+  ...
+# Subtest: definite refusal keeps draft identity, removes only rejected file and never auto-retries it
+ok 93 - definite refusal keeps draft identity, removes only rejected file and never auto-retries it
+  ---
+  duration_ms: 4.5237
+  type: 'test'
+  ...
+# Subtest: Look Into stages only its scoped native route and preserves instance identity
+ok 94 - Look Into stages only its scoped native route and preserves instance identity
+  ---
+  duration_ms: 2.0741
+  type: 'test'
+  ...
+# Subtest: identical files occupy distinct immutable slots
+ok 95 - identical files occupy distinct immutable slots
+  ---
+  duration_ms: 2.5502
+  type: 'test'
+  ...
+# Subtest: Look Into Hub stages at pick; Send edits text without uploading again
+ok 96 - Look Into Hub stages at pick; Send edits text without uploading again
+  ---
+  duration_ms: 20.564
+  type: 'test'
+  ...
+# Subtest: Look Into Hub lost commit reads saved action receipt on reload; never reuploads or resends
+ok 97 - Look Into Hub lost commit reads saved action receipt on reload; never reuploads or resends
+  ---
+  duration_ms: 6.2935
+  type: 'test'
+  ...
+# Subtest: a lost or acknowledged Hub send cannot consume a changed composer
+ok 98 - a lost or acknowledged Hub send cannot consume a changed composer
+  ---
+  duration_ms: 6.6338
+  type: 'test'
+  ...
+# Subtest: native Hub persists pick identity and stage receipt; restart sends that stage without files
+ok 99 - native Hub persists pick identity and stage receipt; restart sends that stage without files
+  ---
+  duration_ms: 11.1309
+  type: 'test'
+  ...
+# Subtest: native Hub disk failure prevents stage dispatch
+ok 100 - native Hub disk failure prevents stage dispatch
+  ---
+  duration_ms: 4.6889
+  type: 'test'
+  ...
+# Subtest: published Hub receipt states are read-only and only not_received permits exact replay
+ok 101 - published Hub receipt states are read-only and only not_received permits exact replay
+  ---
+  duration_ms: 5.8598
+  type: 'test'
+  ...
+# Subtest: wrong operation or canonical destination remains unknown to the Hub client
+ok 102 - wrong operation or canonical destination remains unknown to the Hub client
+  ---
+  duration_ms: 1.1917
+  type: 'test'
+  ...
+# Subtest: closed release gate preserves current transport and makes no journal or network change
+ok 103 - closed release gate preserves current transport and makes no journal or network change
+  ---
+  duration_ms: 6.1858
+  type: 'test'
+  ...
+# Subtest: server capacity refusal at staging stops commit without legacy fallback or lost journal
+ok 104 - server capacity refusal at staging stops commit without legacy fallback or lost journal
+  ---
+  duration_ms: 55.9473
+  type: 'test'
+  ...
+# Subtest: three sequential stages commit one message with the original name, order, payload and ID
+ok 105 - three sequential stages commit one message with the original name, order, payload and ID
+  ---
+  duration_ms: 16.6904
+  type: 'test'
+  ...
+# Subtest: five mixed attachments retain their order and ID after a definite first refusal
+ok 106 - five mixed attachments retain their order and ID after a definite first refusal
+  ---
+  duration_ms: 15.8369
+  type: 'test'
+  ...
+# Subtest: all current size/count/type/name checks precede file hashing
+ok 107 - all current size/count/type/name checks precede file hashing
+  ---
+  duration_ms: 2.9803
+  type: 'test'
+  ...
+# Subtest: hashes an immutable local File once, canonicalizes jpg and supports numeric Main IDs
+ok 108 - hashes an immutable local File once, canonicalizes jpg and supports numeric Main IDs
+  ---
+  duration_ms: 6.7539
+  type: 'test'
+  ...
+# Subtest: durable checkpoint failure prevents uploads and preserves the original snapshot
+ok 109 - durable checkpoint failure prevents uploads and preserves the original snapshot
+  ---
+  duration_ms: 4.1498
+  type: 'test'
+  ...
+# Subtest: lost upload response recovers stored status without the file bytes or another upload
+ok 110 - lost upload response recovers stored status without the file bytes or another upload
+  ---
+  duration_ms: 3.3157
+  type: 'test'
+  ...
+# Subtest: lost commit resolves through operation receipt before expired stages, absent files or rollback gate
+ok 111 - lost commit resolves through operation receipt before expired stages, absent files or rollback gate
+  ---
+  duration_ms: 5.8354
+  type: 'test'
+  ...
+# Subtest: absent/reserved stages require the exact original bytes and filename, never a new operation
+ok 112 - absent/reserved stages require the exact original bytes and filename, never a new operation
+  ---
+  duration_ms: 13.1598
+  type: 'test'
+  ...
+# Subtest: published stage and committed-race response reconcile; a missing receipt remains unknown
+ok 113 - published stage and committed-race response reconcile; a missing receipt remains unknown
+  ---
+  duration_ms: 6.9661
+  type: 'test'
+  ...
+# Subtest: 404/503 on dedicated commit never falls back; later refusal cannot erase an uncertain send
+ok 114 - 404/503 on dedicated commit never falls back; later refusal cannot erase an uncertain send
+  ---
+  duration_ms: 5.8512
+  type: 'test'
+  ...
+# Subtest: account reset during a status read stops the upload and cannot recreate the former journal
+ok 115 - account reset during a status read stops the upload and cannot recreate the former journal
+  ---
+  duration_ms: 2.8796
+  type: 'test'
+  ...
+# Subtest: local stop during upload keeps uncertain operation and prevents commit even after late success
+ok 116 - local stop during upload keeps uncertain operation and prevents commit even after late success
+  ---
+  duration_ms: 3.5005
+  type: 'test'
+  ...
+# Subtest: invalid stage response, wrong source or expiry cannot authorize a commit
+ok 117 - invalid stage response, wrong source or expiry cannot authorize a commit
+  ---
+  duration_ms: 3.7459
+  type: 'test'
+  ...
+# Subtest: explicit cancellation remains available after release rollback
+ok 118 - explicit cancellation remains available after release rollback
+  ---
+  duration_ms: 3.6882
+  type: 'test'
+  ...
+# Subtest: Main adapter refuses legacy, Look Into and native-comment operation rows
+ok 119 - Main adapter refuses legacy, Look Into and native-comment operation rows
+  ---
+  duration_ms: 0.6241
+  type: 'test'
+  ...
+# Subtest: existing composer form preserves ordered attachments/reply/GIF and rejects duplicate or unexpected fields
+ok 120 - existing composer form preserves ordered attachments/reply/GIF and rejects duplicate or unexpected fields
+  ---
+  duration_ms: 0.9736
+  type: 'test'
+  ...
+# Subtest: rollback with no operation receipt keeps saved identity and stops rather than retrying a closed release
+ok 121 - rollback with no operation receipt keeps saved identity and stops rather than retrying a closed release
+  ---
+  duration_ms: 3.7032
+  type: 'test'
+  ...
+# Subtest: saved slot gaps preserve array order and do not choose files by slot number
+ok 122 - saved slot gaps preserve array order and do not choose files by slot number
+  ---
+  duration_ms: 3.5583
+  type: 'test'
+  ...
+# Subtest: an unrelated pending snapshot cannot be overwritten or trigger another file read
+ok 123 - an unrelated pending snapshot cannot be overwritten or trigger another file read
+  ---
+  duration_ms: 1.4357
+  type: 'test'
+  ...
+# Subtest: existing Main handles still prepare/send through legacy transport
+ok 124 - existing Main handles still prepare/send through legacy transport
+  ---
+  duration_ms: 58.3384
+  type: 'test'
+  ...
+# Subtest: staged journal reached through old conversation handle reconciles before any transport and keeps its ID
+ok 125 - staged journal reached through old conversation handle reconciles before any transport and keeps its ID
+  ---
+  duration_ms: 3.5903
+  type: 'test'
+  ...
+# Subtest: unresolved staged journal never rebuilds multipart or falls back through an old handle
+ok 126 - unresolved staged journal never rebuilds multipart or falls back through an old handle
+  ---
+  duration_ms: 3.9826
+  type: 'test'
+  ...
+# Subtest: explicit staged handle cannot activate a rolled-back gate
+ok 127 - explicit staged handle cannot activate a rolled-back gate
+  ---
+  duration_ms: 1.1403
+  type: 'test'
+  ...
+# Subtest: released handle selection stages Main files and routes native journals without affecting text sends
+ok 128 - released handle selection stages Main files and routes native journals without affecting text sends
+  ---
+  duration_ms: 19.7345
+  type: 'test'
+  ...
+# Subtest: native three-file sequential staging binds Verse/thread/operation/source and commits one exact JSON
+ok 129 - native three-file sequential staging binds Verse/thread/operation/source and commits one exact JSON
+  ---
+  duration_ms: 75.2966
+  type: 'test'
+  ...
+# Subtest: CS1 typed file refusals stop retries across restart but preserve unknown operations and exact status reads
+ok 130 - CS1 typed file refusals stop retries across restart but preserve unknown operations and exact status reads
+  ---
+  duration_ms: 19.3376
+  type: 'test'
+  ...
+# Subtest: CS1 body-limit, capacity and network failures retain existing status-first recovery
+ok 131 - CS1 body-limit, capacity and network failures retain existing status-first recovery
+  ---
+  duration_ms: 9.5877
+  type: 'test'
+  ...
+# Subtest: CS6 only an exact definite native L1 refusal removes the sender display across restart without resend
+ok 132 - CS6 only an exact definite native L1 refusal removes the sender display across restart without resend
+  ---
+  duration_ms: 8.3977
+  type: 'test'
+  ...
+# Subtest: native five-file order survives restart and an uncertain commit without a second send
+ok 133 - native five-file order survives restart and an uncertain commit without a second send
+  ---
+  duration_ms: 6.5254
+  type: 'test'
+  ...
+# Subtest: closed gate and persistence failures prevent dispatch and keep the saved text
+ok 134 - closed gate and persistence failures prevent dispatch and keep the saved text
+  ---
+  duration_ms: 1.9415
+  type: 'test'
+  ...
+# Subtest: lost commit is recovered with the exact body before stages/files, even after rollback
+ok 135 - lost commit is recovered with the exact body before stages/files, even after rollback
+  ---
+  duration_ms: 2.8922
+  type: 'test'
+  ...
+# Subtest: lost upload recovery checks operation then stored stage without reuploading bytes
+ok 136 - lost upload recovery checks operation then stored stage without reuploading bytes
+  ---
+  duration_ms: 3.8812
+  type: 'test'
+  ...
+# Subtest: status absence is read-only and keeps uncertainty; explicit retry cannot replace original file or text
+ok 137 - status absence is read-only and keeps uncertainty; explicit retry cannot replace original file or text
+  ---
+  duration_ms: 9.5702
+  type: 'test'
+  ...
+# Subtest: 404/503/403/409/410 never fallback or erase native evidence
+ok 138 - 404/503/403/409/410 never fallback or erase native evidence
+  ---
+  duration_ms: 7.0683
+  type: 'test'
+  ...
+# Subtest: server capacity refusal at native staging keeps the original journal and never commits
+ok 139 - server capacity refusal at native staging keeps the original journal and never commits
+  ---
+  duration_ms: 2.2399
+  type: 'test'
+  ...
+# Subtest: network 404 is never converted into absence or permission to retry
+ok 140 - network 404 is never converted into absence or permission to retry
+  ---
+  duration_ms: 3.2861
+  type: 'test'
+  ...
+# Subtest: published stage requires the native committed receipt and cannot trigger another send
+ok 141 - published stage requires the native committed receipt and cannot trigger another send
+  ---
+  duration_ms: 3.0625
+  type: 'test'
+  ...
+# Subtest: wrong target and malformed acknowledgment fail closed
+ok 142 - wrong target and malformed acknowledgment fail closed
+  ---
+  duration_ms: 11.5257
+  type: 'test'
+  ...
+# Subtest: account reset during stage read prevents upload/commit; attempted local remove keeps evidence and never calls cancel
+ok 143 - account reset during stage read prevents upload/commit; attempted local remove keeps evidence and never calls cancel
+  ---
+  duration_ms: 3.7296
+  type: 'test'
+  ...
+# Subtest: expired or foreign stored stages cannot authorize commit
+ok 144 - expired or foreign stored stages cannot authorize commit
+  ---
+  duration_ms: 4.0172
+  type: 'test'
+  ...
+# Subtest: size, count and MIME rejection precede hashing all files
+ok 145 - size, count and MIME rejection precede hashing all files
+  ---
+  duration_ms: 0.8096
+  type: 'test'
+  ...
+# Subtest: replacement receipt survives reload, is account scoped and refuses a second replacement
+ok 146 - replacement receipt survives reload, is account scoped and refuses a second replacement
+  ---
+  duration_ms: 5.8654
+  type: 'test'
+  ...
+# Subtest: no cleanup authorization when durable checkpoint fails or account changes during flush
+ok 147 - no cleanup authorization when durable checkpoint fails or account changes during flush
+  ---
+  duration_ms: 0.6915
+  type: 'test'
+  ...
+# Subtest: only exact definite L1 refusals become generic non-retryable removals, including reload
+ok 148 - only exact definite L1 refusals become generic non-retryable removals, including reload
+  ---
+  duration_ms: 1.414
+  type: 'test'
+  ...
+# Subtest: native history uses its own authority and creation cursor, bounded and fresh
+ok 149 - native history uses its own authority and creation cursor, bounded and fresh
+  ---
+  duration_ms: 16.3206
+  type: 'test'
+  ...
+# Subtest: released never authorizes replacement
+ok 150 - released never authorizes replacement
+  ---
+  duration_ms: 1.3858
+  type: 'test'
+  ...
+# Subtest: checking never authorizes replacement
+ok 151 - checking never authorizes replacement
+  ---
+  duration_ms: 0.8008
+  type: 'test'
+  ...
+# Subtest: human never authorizes replacement
+ok 152 - human never authorizes replacement
+  ---
+  duration_ms: 0.3434
+  type: 'test'
+  ...
+# Subtest: wrongPersona never authorizes replacement
+ok 153 - wrongPersona never authorizes replacement
+  ---
+  duration_ms: 0.4728
+  type: 'test'
+  ...
+# Subtest: wrongThread never authorizes replacement
+ok 154 - wrongThread never authorizes replacement
+  ---
+  duration_ms: 0.3203
+  type: 'test'
+  ...
+# Subtest: removed never authorizes replacement
+ok 155 - removed never authorizes replacement
+  ---
+  duration_ms: 0.4809
+  type: 'test'
+  ...
+# Subtest: missing history is bounded; permission failure and retired owner do not authorize writes
+ok 156 - missing history is bounded; permission failure and retired owner do not authorize writes
+  ---
+  duration_ms: 1.1603
+  type: 'test'
+  ...
+# Subtest: exact native receipt is durable before cleanup; cleanup settles without another send
+ok 157 - exact native receipt is durable before cleanup; cleanup settles without another send
+  ---
+  duration_ms: 8.5983
+  type: 'test'
+  ...
+# Subtest: lost cleanup retains receipt and recovery repeats DELETE only
+ok 158 - lost cleanup retains receipt and recovery repeats DELETE only
+  ---
+  duration_ms: 5.8117
+  type: 'test'
+  ...
+# Subtest: leaving after receipt stores cleanup without deleting; reentry finishes it
+ok 159 - leaving after receipt stores cleanup without deleting; reentry finishes it
+  ---
+  duration_ms: 1.2542
+  type: 'test'
+  ...
+# Subtest: failed journal flush never deletes; retry must flush again
+ok 160 - failed journal flush never deletes; retry must flush again
+  ---
+  duration_ms: 1.1385
+  type: 'test'
+  ...
+# Subtest: account retirement during persistence suppresses cleanup
+ok 161 - account retirement during persistence suppresses cleanup
+  ---
+  duration_ms: 0.6253
+  type: 'test'
+  ...
+# Subtest: malformed DELETE acknowledgment retains both operation and cleanup receipt
+ok 162 - malformed DELETE acknowledgment retains both operation and cleanup receipt
+  ---
+  duration_ms: 0.8557
+  type: 'test'
+  ...
+# Subtest: a missing or denied cleanup route is not proof of deletion
+ok 163 - a missing or denied cleanup route is not proof of deletion
+  ---
+  duration_ms: 1.199
+  type: 'test'
+  ...
+# Subtest: wrongOperation receipt cannot delete
+ok 164 - wrongOperation receipt cannot delete
+  ---
+  duration_ms: 0.4027
+  type: 'test'
+  ...
+# Subtest: selfReplacement receipt cannot delete
+ok 165 - selfReplacement receipt cannot delete
+  ---
+  duration_ms: 0.2335
+  type: 'test'
+  ...
+# Subtest: mainId receipt cannot delete
+ok 166 - mainId receipt cannot delete
+  ---
+  duration_ms: 0.1919
+  type: 'test'
+  ...
+# Subtest: absent receipt cannot delete
+ok 167 - absent receipt cannot delete
+  ---
+  duration_ms: 0.1961
+  type: 'test'
+  ...
+# Subtest: malformed receipt cannot delete
+ok 168 - malformed receipt cannot delete
+  ---
+  duration_ms: 0.1741
+  type: 'test'
+  ...
+# Subtest: namespaces distinguish native UUIDs, Main IDs and Verse instances
+ok 169 - namespaces distinguish native UUIDs, Main IDs and Verse instances
+  ---
+  duration_ms: 0.383
+  type: 'test'
+  ...
+# Subtest: applicable notice follows Overview as one normal section for contents and anchor rendering
+ok 170 - applicable notice follows Overview as one normal section for contents and anchor rendering
+  ---
+  duration_ms: 157.8977
+  type: 'test'
+  ...
+# Subtest: absent notices and the Terms reader retain their original sections
+ok 171 - absent notices and the Terms reader retain their original sections
+  ---
+  duration_ms: 16.3683
+  type: 'test'
+  ...
+# Subtest: switching current privacy retires the interim notice without editing or activating a document
+ok 172 - switching current privacy retires the interim notice without editing or activating a document
+  ---
+  duration_ms: 6.9212
+  type: 'test'
+  ...
+# Subtest: multiple applicable notices preserve order; missing applicability is excluded
+ok 173 - multiple applicable notices preserve order; missing applicability is excluded
+  ---
+  duration_ms: 8.4329
+  type: 'test'
+  ...
+# Subtest: upcoming privacy carries applicable interim corrections after Overview without changing its document
+ok 174 - upcoming privacy carries applicable interim corrections after Overview without changing its document
+  ---
+  duration_ms: 170.5576
+  type: 'test'
+  ...
+# Subtest: wrong kind and wrong version notices do not enter the upcoming reader
+ok 175 - wrong kind and wrong version notices do not enter the upcoming reader
+  ---
+  duration_ms: 41.7751
+  type: 'test'
+  ...
+# Subtest: C-8.1b whole-body rejection does not blame a single attachment
+ok 176 - C-8.1b whole-body rejection does not blame a single attachment
+  ---
+  duration_ms: 6.8518
+  type: 'test'
+  ...
+# Subtest: C-8.1b error copy matches only the published status/code/reason tuple
+ok 177 - C-8.1b error copy matches only the published status/code/reason tuple
+  ---
+  duration_ms: 0.9072
+  type: 'test'
+  ...
+# Subtest: a first body refusal releases only its own failed operation and preserves the snapshot
+ok 178 - a first body refusal releases only its own failed operation and preserves the snapshot
+  ---
+  duration_ms: 4.2684
+  type: 'test'
+  ...
+# Subtest: later body refusal keeps unknown journal and truthful label even when a resumed queue starts at zero
+ok 179 - later body refusal keeps unknown journal and truthful label even when a resumed queue starts at zero
+  ---
+  duration_ms: 2.717
+  type: 'test'
+  ...
+# Subtest: capacity and body-timeout answers keep status-first recovery and bounded Retry-After
+ok 180 - capacity and body-timeout answers keep status-first recovery and bounded Retry-After
+  ---
+  duration_ms: 2.6371
+  type: 'test'
+  ...
+# Subtest: Hub staging classifies new transient answers as ambiguous without sending a message or retrying itself
+ok 181 - Hub staging classifies new transient answers as ambiguous without sending a message or retrying itself
+  ---
+  duration_ms: 1.8753
+  type: 'test'
+  ...
+# Subtest: mobile multipart progress extends only inactivity; no resend and caller progress survives
+ok 182 - mobile multipart progress extends only inactivity; no resend and caller progress survives
+  ---
+  duration_ms: 3.6028
+  type: 'test'
+  ...
+# Subtest: caller cancel remains linked and cleanup removes timers and listener
+ok 183 - caller cancel remains linked and cleanup removes timers and listener
+  ---
+  duration_ms: 0.6493
+  type: 'test'
+  ...
+# Subtest: no answer is an unknown outcome, retried under the same operation until the budget runs out
+ok 184 - no answer is an unknown outcome, retried under the same operation until the budget runs out
+  ---
+  duration_ms: 3.9575
+  type: 'test'
+  ...
+# Subtest: a server that cannot say is unknown, not a refusal
+ok 185 - a server that cannot say is unknown, not a refusal
+  ---
+  duration_ms: 0.7426
+  type: 'test'
+  ...
+# Subtest: a refusal is never retried automatically, on the first attempt or a later one
+ok 186 - a refusal is never retried automatically, on the first attempt or a later one
+  ---
+  duration_ms: 0.7861
+  type: 'test'
+  ...
+# Subtest: the journal and the queue agree: every status the journal releases is a refusal, and only 409/410 are refusals it keeps
+ok 187 - the journal and the queue agree: every status the journal releases is a refusal, and only 409/410 are refusals it keeps
+  ---
+  duration_ms: 0.4322
+  type: 'test'
+  ...
+# Subtest: a 413 says why: the server's words, or the status's when a proxy answers without them
+ok 188 - a 413 says why: the server's words, or the status's when a proxy answers without them
+  ---
+  duration_ms: 0.8005
+  type: 'test'
+  ...
+# Subtest: known refusal codes are worded for people
+ok 189 - known refusal codes are worded for people
+  ---
+  duration_ms: 0.3853
+  type: 'test'
+  ...
+# Subtest: a committed answer settles, whatever its status
+ok 190 - a committed answer settles, whatever its status
+  ---
+  duration_ms: 0.4213
+  type: 'test'
+  ...
+# Subtest: 401 stops: retrying cannot help until the person signs in
+ok 191 - 401 stops: retrying cannot help until the person signs in
+  ---
+  duration_ms: 0.2269
+  type: 'test'
+  ...
+# Subtest: 429 waits longer, a bounded number of times, then stops saying why
+ok 192 - 429 waits longer, a bounded number of times, then stops saying why
+  ---
+  duration_ms: 2.0008
+  type: 'test'
+  ...
+# Subtest: journal states: another account drops the job, a held slot is resolved first, an exhausted operation is not called unsent
+ok 193 - journal states: another account drops the job, a held slot is resolved first, an exhausted operation is not called unsent
+  ---
+  duration_ms: 0.9296
+  type: 'test'
+  ...
+# Subtest: the row never claims an unknown message was not sent
+ok 194 - the row never claims an unknown message was not sent
+  ---
+  duration_ms: 0.6226
+  type: 'test'
+  ...
+# Subtest: a row that cannot be sent as it stands offers no tap
+ok 195 - a row that cannot be sent as it stands offers no tap
+  ---
+  duration_ms: 0.2692
+  type: 'test'
+  ...
+# Subtest: explicit owned failed-room removal uses exact native UUID and target, never a send
+ok 196 - explicit owned failed-room removal uses exact native UUID and target, never a send
+  ---
+  duration_ms: 4.2004
+  type: 'test'
+  ...
+# Subtest: fresh missing forbids removal
+ok 197 - fresh missing forbids removal
+  ---
+  duration_ms: 0.9632
+  type: 'test'
+  ...
+# Subtest: fresh sender forbids removal
+ok 198 - fresh sender forbids removal
+  ---
+  duration_ms: 0.3
+  type: 'test'
+  ...
+# Subtest: fresh room forbids removal
+ok 199 - fresh room forbids removal
+  ---
+  duration_ms: 0.2619
+  type: 'test'
+  ...
+# Subtest: fresh channel forbids removal
+ok 200 - fresh channel forbids removal
+  ---
+  duration_ms: 0.4144
+  type: 'test'
+  ...
+# Subtest: fresh routing forbids removal
+ok 201 - fresh routing forbids removal
+  ---
+  duration_ms: 0.2723
+  type: 'test'
+  ...
+# Subtest: fresh released forbids removal
+ok 202 - fresh released forbids removal
+  ---
+  duration_ms: 0.3975
+  type: 'test'
+  ...
+# Subtest: fresh checking forbids removal
+ok 203 - fresh checking forbids removal
+  ---
+  duration_ms: 0.2458
+  type: 'test'
+  ...
+# Subtest: fresh refused forbids removal
+ok 204 - fresh refused forbids removal
+  ---
+  duration_ms: 0.87
+  type: 'test'
+  ...
+# Subtest: fresh human forbids removal
+ok 205 - fresh human forbids removal
+  ---
+  duration_ms: 0.9721
+  type: 'test'
+  ...
+# Subtest: legacy predefined key-only target uses authoritative resolved lane
+ok 206 - legacy predefined key-only target uses authoritative resolved lane
+  ---
+  duration_ms: 0.6985
+  type: 'test'
+  ...
+# Subtest: explicit room channel cannot drift
+ok 207 - explicit room channel cannot drift
+  ---
+  duration_ms: 1.5455
+  type: 'test'
+  ...
+# Subtest: account/navigation boundary during history prevents DELETE
+ok 208 - account/navigation boundary during history prevents DELETE
+  ---
+  duration_ms: 0.359
+  type: 'test'
+  ...
+# Subtest: late acknowledged deletion never repaints another view
+ok 209 - late acknowledged deletion never repaints another view
+  ---
+  duration_ms: 0.262
+  type: 'test'
+  ...
+# Subtest: DELETE missing-id is unknown, no resend
+ok 210 - DELETE missing-id is unknown, no resend
+  ---
+  duration_ms: 0.3166
+  type: 'test'
+  ...
+# Subtest: DELETE different-id is unknown, no resend
+ok 211 - DELETE different-id is unknown, no resend
+  ---
+  duration_ms: 0.7105
+  type: 'test'
+  ...
+# Subtest: DELETE no-deleted is unknown, no resend
+ok 212 - DELETE no-deleted is unknown, no resend
+  ---
+  duration_ms: 0.1847
+  type: 'test'
+  ...
+# Subtest: DELETE lost is unknown, no resend
+ok 213 - DELETE lost is unknown, no resend
+  ---
+  duration_ms: 0.3541
+  type: 'test'
+  ...
+# Subtest: DELETE 404 is unknown, no resend
+ok 214 - DELETE 404 is unknown, no resend
+  ---
+  duration_ms: 0.2233
+  type: 'test'
+  ...
+# Subtest: malformed sourceId makes no request
+ok 215 - malformed sourceId makes no request
+  ---
+  duration_ms: 0.2924
+  type: 'test'
+  ...
+# Subtest: malformed self makes no request
+ok 216 - malformed self makes no request
+  ---
+  duration_ms: 0.1881
+  type: 'test'
+  ...
+# Subtest: malformed target makes no request
+ok 217 - malformed target makes no request
+  ---
+  duration_ms: 0.344
+  type: 'test'
+  ...
+# Subtest: keyed initial send saves and flushes exact payload before send and receipt after acceptance
+ok 218 - keyed initial send saves and flushes exact payload before send and receipt after acceptance
+  ---
+  duration_ms: 36.2822
+  type: 'test'
+  ...
+# Subtest: lost reply plus reload checks committed receipt and never sends again
+ok 219 - lost reply plus reload checks committed receipt and never sends again
+  ---
+  duration_ms: 3.846
+  type: 'test'
+  ...
+# Subtest: only explicit operation_not_found permits the exact same request and key
+ok 220 - only explicit operation_not_found permits the exact same request and key
+  ---
+  duration_ms: 2.4471
+  type: 'test'
+  ...
+# Subtest: bare404 never permits a second write
+ok 221 - bare404 never permits a second write
+  ---
+  duration_ms: 1.9252
+  type: 'test'
+  ...
+# Subtest: statusUnavailable never permits a second write
+ok 222 - statusUnavailable never permits a second write
+  ---
+  duration_ms: 1.3093
+  type: 'test'
+  ...
+# Subtest: statusExpired never permits a second write
+ok 223 - statusExpired never permits a second write
+  ---
+  duration_ms: 1.0082
+  type: 'test'
+  ...
+# Subtest: statusCommittedUnavailable never permits a second write
+ok 224 - statusCommittedUnavailable never permits a second write
+  ---
+  duration_ms: 1.1461
+  type: 'test'
+  ...
+# Subtest: statusHeld never permits a second write
+ok 225 - statusHeld never permits a second write
+  ---
+  duration_ms: 1.1139
+  type: 'test'
+  ...
+# Subtest: statusHeldRefused never permits a second write
+ok 226 - statusHeldRefused never permits a second write
+  ---
+  duration_ms: 2.0286
+  type: 'test'
+  ...
+# Subtest: statusCancelled never permits a second write
+ok 227 - statusCancelled never permits a second write
+  ---
+  duration_ms: 1.7601
+  type: 'test'
+  ...
+# Subtest: payload edits, lost durability and account changes refuse before another POST
+ok 228 - payload edits, lost durability and account changes refuse before another POST
+  ---
+  duration_ms: 1.5488
+  type: 'test'
+  ...
+# Subtest: receipt flush failure preserves accepted identity and only flushes again on return
+ok 229 - receipt flush failure preserves accepted identity and only flushes again on return
+  ---
+  duration_ms: 1.0295
+  type: 'test'
+  ...
+# Subtest: cancel losing to commit reads its receipt; a cancelled operation cannot send
+ok 230 - cancel losing to commit reads its receipt; a cancelled operation cannot send
+  ---
+  duration_ms: 3.3195
+  type: 'test'
+  ...
+# Subtest: replacement sends exact original reference and rejects a receipt for another replacement
+ok 231 - replacement sends exact original reference and rejects a receipt for another replacement
+  ---
+  duration_ms: 0.7036
+  type: 'test'
+  ...
+# Subtest: replacement cleanup flushes the bound receipt before delete; lost delete never permits a resend
+ok 232 - replacement cleanup flushes the bound receipt before delete; lost delete never permits a resend
+  ---
+  duration_ms: 0.7558
+  type: 'test'
+  ...
+# Subtest: phone feed: row and packet decisions survive normalization with post/persona identity intact
+ok 233 - phone feed: row and packet decisions survive normalization with post/persona identity intact
+  ---
+  duration_ms: 3.6115
+  type: 'test'
+  ...
+# Subtest: phone focus: row and packet decisions survive normalization with post/persona identity intact
+ok 234 - phone focus: row and packet decisions survive normalization with post/persona identity intact
+  ---
+  duration_ms: 1.2398
+  type: 'test'
+  ...
+# Subtest: desktop feed: row and packet decisions survive normalization with post/persona identity intact
+ok 235 - desktop feed: row and packet decisions survive normalization with post/persona identity intact
+  ---
+  duration_ms: 0.8178
+  type: 'test'
+  ...
+# Subtest: desktop focus: row and packet decisions survive normalization with post/persona identity intact
+ok 236 - desktop focus: row and packet decisions survive normalization with post/persona identity intact
+  ---
+  duration_ms: 0.6752
+  type: 'test'
+  ...
+1..236
+# tests 236
+# suites 0
+# pass 236
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1886.6448

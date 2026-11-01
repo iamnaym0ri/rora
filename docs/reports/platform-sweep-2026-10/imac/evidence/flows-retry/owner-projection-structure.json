@@ -1,0 +1,48 @@
+{
+  "status": 200,
+  "keys": [
+    "owned",
+    "joined",
+    "invited",
+    "scope",
+    "traceId"
+  ],
+  "ownedType": "object",
+  "ownedCount": 36,
+  "firstKeys": [
+    "verse_id",
+    "slug",
+    "template_key",
+    "visibility",
+    "status",
+    "created_at",
+    "name",
+    "routes",
+    "tagline",
+    "description",
+    "showcase",
+    "accent_color",
+    "hero_type",
+    "hero_value",
+    "member_count",
+    "room_count",
+    "total_likes",
+    "is_predefined",
+    "default_surface",
+    "archetype",
+    "recipe_key",
+    "founding_at",
+    "author_description",
+    "isDefault",
+    "isFavourite",
+    "favouritedAt"
+  ],
+  "matches": [
+    {
+      "verse_id": 215,
+      "slug": "anshow",
+      "visibility": "invite_only",
+      "status": "active"
+    }
+  ]
+}

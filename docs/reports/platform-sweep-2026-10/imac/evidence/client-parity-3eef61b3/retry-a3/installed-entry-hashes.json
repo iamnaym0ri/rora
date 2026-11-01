@@ -1,0 +1,16 @@
+{
+  "method": "installed WKWebView read-only local asset hashes",
+  "client": "3eef61b3212a2a24bbebf739abd1d13b20a643ce",
+  "files": [
+    {
+      "path": "index.html",
+      "sha256": "7df4a62237f9450c1993ca5bb0ef57f7e82c67822a7ba44c443d26b1f67bd335",
+      "ok": true
+    },
+    {
+      "path": "assets/index-C-NAvdg4.js",
+      "sha256": "e0c8b5b8e94ca15cb39a186043365cdecb0828e7467b9901e1de19ce975a9da5",
+      "ok": true
+    }
+  ]
+}

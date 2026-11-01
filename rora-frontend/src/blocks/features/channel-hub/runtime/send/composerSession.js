@@ -40,10 +40,11 @@ export function createComposerSession({
   transport,
   draftMemory = createScopedDraftMemory(),
   actionStore = null,
+  stageStore = null,
   setIntervalImpl = (fn, ms) => setInterval(fn, ms),
   clearIntervalImpl = (id) => clearInterval(id),
 } = {}) {
-  const controller = createController({ transport, draftMemory, actionStore });
+  const controller = createController({ transport, draftMemory, actionStore, stageStore });
   const listeners = new Set();
   let raw = controller.getViewModel();
   let snapshot = mapComposerViewModel(raw);

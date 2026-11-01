@@ -1,0 +1,9 @@
+{
+  "verification": "initial verify-artifact.py origin assertion",
+  "result": "FAIL",
+  "expectedIncorrectly": "capacitor.config.json server.hostname == app.rorasocial.com",
+  "observed": "localhost in both R2 and reviewed candidate",
+  "classification": "harness assertion error, not product defect",
+  "source": "SceneDelegate.swift instanceDescriptor uses Info.plist RoraWebViewHost=app.rorasocial.com",
+  "correction": "assert common config localhost plus native override app.rorasocial.com; no build/product change"
+}

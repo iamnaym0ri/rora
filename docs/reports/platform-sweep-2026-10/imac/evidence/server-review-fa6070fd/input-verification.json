@@ -1,0 +1,14 @@
+{
+  "source": "fa6070fd54abb53035a4897f15cab73fd41d68a0",
+  "base": "240c52d2cf85d59462956ccfa03bd1d5293dc70a",
+  "artifactHashes": {
+    "phase3-round2.md": "2189f4d7fd46b3050f8c0e6a578045443a81bbfc0372b5257d7571af721567f3",
+    "contracts/takedown-fixtures.json": "c63f3b315240330b0b040e8b3f02aaf988e1e2a40aed71725b9a5d1a997cdf74",
+    "contracts/text-screening-fixtures.json": "41933f7ac6c064cc19ad6d26ba25eb13374da89ea442d367cc01b10b0afb8504",
+    "context.md": "0283605bbc2a253595e02ec3074eb43059433429cc9e73e13f033f45fd652f54"
+  },
+  "allMatch": true,
+  "snapshot": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-fa6070fd/source",
+  "fileCount": 2499,
+  "environmentFilesExcluded": true
+}

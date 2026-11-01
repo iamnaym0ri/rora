@@ -1,0 +1,61 @@
+[
+  {
+    "version": "takedown-removal-2026-10-30.2",
+    "reference": "TD-ABCDEFGH23",
+    "decidedAt": "2026-10-30T21:59:53.611Z",
+    "namedObjects": 1,
+    "imageHashes": 1,
+    "unhashedObjects": 0,
+    "subjects": [
+      {
+        "subjectType": "user_profile",
+        "subjectId": "10",
+        "via": "named",
+        "outcome": "removed"
+      },
+      {
+        "subjectType": "post",
+        "subjectId": "20",
+        "via": "copy",
+        "outcome": "failed",
+        "code": "fixture_outage"
+      }
+    ],
+    "manual": [],
+    "manualResolved": [],
+    "copiesTruncated": false,
+    "scanLimited": false,
+    "copiesRemoved": 0,
+    "copiesAlreadyRemoved": 0,
+    "copiesRemaining": 0,
+    "namedOutstanding": 0,
+    "copiesOutstanding": 1,
+    "complete": false
+  },
+  {
+    "version": "takedown-removal-2026-10-30.2",
+    "reference": "TD-ABCDEFGH23",
+    "decidedAt": "2026-10-30T21:59:53.614Z",
+    "namedObjects": 0,
+    "imageHashes": 0,
+    "unhashedObjects": 0,
+    "subjects": [
+      {
+        "subjectType": "user_profile",
+        "subjectId": "10",
+        "via": "named",
+        "outcome": "already_removed"
+      }
+    ],
+    "manual": [],
+    "manualResolved": [],
+    "copiesTruncated": false,
+    "scanLimited": false,
+    "copiesRemoved": 0,
+    "copiesAlreadyRemoved": 0,
+    "copiesRemaining": 0,
+    "namedOutstanding": 0,
+    "copiesOutstanding": 0,
+    "complete": true
+  }
+]

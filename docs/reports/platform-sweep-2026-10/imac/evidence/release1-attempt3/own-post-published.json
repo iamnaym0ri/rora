@@ -1,0 +1,32 @@
+{
+  "at": "2026-10-30T00:01:31.769Z",
+  "status": 200,
+  "count": 34,
+  "post": {
+    "id": 3488,
+    "caption": "[sweep-test] iPhone Release 1 retry3 20261029"
+  },
+  "postKeys": [
+    "id",
+    "kind",
+    "caption",
+    "mediaUrl",
+    "media",
+    "likeCount",
+    "commentCount",
+    "viewCount",
+    "saveCount",
+    "createdAt",
+    "subAccId"
+  ],
+  "media": [
+    {
+      "keys": [
+        "url",
+        "type",
+        "alt"
+      ]
+    }
+  ],
+  "taggedRendered": false
+}

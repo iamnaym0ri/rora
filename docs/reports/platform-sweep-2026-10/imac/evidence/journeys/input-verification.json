@@ -1,0 +1,41 @@
+{
+  "source": "e0e0fc47f18579757a72ff34a499e7cacd3639ec",
+  "method": "git fetch origin ios/platform-sweep; hash exact git objects",
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/privacy-storage-audit.md",
+      "sha256": "3a12cb16279a0756cf41b518d270b992c7e22658780f8255686d7233e1c1be60",
+      "matchesValidatedInput": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/findings.json",
+      "sha256": "7af1c0dffcc46efe8a3deca55f352c0cde22f0256e94a902cf5c7d6a7dea0c32",
+      "matchesValidatedInput": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/context.md",
+      "sha256": "50138716d4767a8f82138eb518369a78ec25407dc358eb7356edd70ac7268b08",
+      "matchesValidatedInput": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/social-ledger.md",
+      "sha256": "d4e6c78bd3e194b4d790c2504ae6e352b22b15b76a80bfb3daf047c7f851aa0c",
+      "matchesValidatedInput": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/store-drafts.md",
+      "sha256": "6382212751c61f94a18f29b11662dd5e77044d962de22be3b082ebb9a87ad9a6",
+      "matchesValidatedInput": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/privacy/validation-attempt.json",
+      "sha256": "651fc3f19b0985d6ec5145b9744c0854793cd545736da455d8815965bdcf676f",
+      "matchesValidatedInput": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/privacy/fixture-receipt.json",
+      "sha256": "16fc5206a772608b1177c25b2ec50c9bef20c396f9a674a027079c18b0608e72",
+      "matchesValidatedInput": true
+    }
+  ]
+}

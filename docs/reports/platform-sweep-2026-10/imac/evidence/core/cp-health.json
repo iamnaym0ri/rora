@@ -1,0 +1,48 @@
+{
+  "at": "2026-10-29T01:02:42.992Z",
+  "path": "/verse/anshow/feed",
+  "focus": "H2",
+  "searchChars": 0,
+  "headings": [
+    "anShow Health",
+    "anShow",
+    "Catalogue"
+  ],
+  "controls": [
+    {
+      "tag": "BUTTON",
+      "label": "Back to Command Panel",
+      "text": "",
+      "disabled": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Close Command Panel",
+      "text": "",
+      "disabled": false
+    },
+    {
+      "tag": "INPUT",
+      "label": null,
+      "text": null,
+      "placeholder": "Search commands",
+      "disabled": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "Refresh health",
+      "text": "",
+      "disabled": false
+    },
+    {
+      "tag": "BUTTON",
+      "label": "History window",
+      "text": "Last 24 hours",
+      "disabled": false
+    }
+  ],
+  "healthTerms": [
+    "checking"
+  ],
+  "privateScreenshotSha256": "d76dfcb09ee6db25a41e2b4454f57726d215c02bdf3de42442595fe0073ffdff"
+}

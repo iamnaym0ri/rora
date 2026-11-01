@@ -1,0 +1,32 @@
+{
+  "at": "2026-10-29T21:30:18.534Z",
+  "path": "/verse/aesthetics/compose",
+  "caption": "[sweep-test] iPhone Release 1 benign upload 20261029",
+  "error": "The upload could not be completed right now. Please retry. Retry",
+  "rows": [
+    {
+      "key": "action:share:verse-post:2937",
+      "type": "action"
+    },
+    {
+      "key": "action:share:verse-post:1849",
+      "type": "action"
+    },
+    {
+      "key": "action:share:verse-post:1943",
+      "type": "action"
+    },
+    {
+      "key": "draft:showcase:1:215:new",
+      "type": "draft"
+    },
+    {
+      "key": "draft:message:main:2",
+      "type": "draft"
+    },
+    {
+      "key": "draft:aesthetic:1:1:new",
+      "type": "draft"
+    }
+  ]
+}

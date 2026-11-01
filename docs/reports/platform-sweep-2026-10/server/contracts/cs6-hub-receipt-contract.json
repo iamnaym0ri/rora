@@ -1,0 +1,337 @@
+{
+  "contract": "cs6-hub-receipt",
+  "version": "cs6-hub-receipt-2026-11-01.1",
+  "register": "PS-SAFE-API-912 (CS-6). Answers android CS6-HUB-RELEASE-RECEIPT (#1603, release22-contract-request.json @ 391f0d4f).",
+  "status": "BUILT on server source (release 2.2): verseArch/channelHub/send/sendReceiptLookup.js, the GET in reliableSendRoutes.js. Read-only; no migration; no new table.",
+  "route": {
+    "method": "GET",
+    "path": "/verses/:verseId/channel-hub/messages/send-receipts/:actionKey",
+    "query": {
+      "roomId": "positive integer, required",
+      "channelId": "positive integer, required"
+    },
+    "auth": "the session (requireAuth); the account is the caller",
+    "rateLimit": "120 per minute per account (key vchat-receipt), separate from the send limit",
+    "cacheControl": "no-store",
+    "writes": "none: no insert, update or delete; never screens, never sends, never replays"
+  },
+  "reads": [
+    "channel_hub_send_receipts by (caller, verseId, actionKey): the same row a replay of POST /verses/:verseId/channel-hub/messages/send returns",
+    "channel_hub_message_attachments of that message (the receipt's attachments, in message order)",
+    "held_texts by (caller, operation scope channel_hub:<verseId>, actionKey): only when there is no receipt; re-reads the receipt once when the record says released, so a release that commits between the two reads still answers committed"
+  ],
+  "authority": [
+    "The same target-aware read boundary as the room read: the Channel Hub chat authority with action read for (verseId, roomId, channelId). Access lost gives that authority's own 403/404 code.",
+    "The Verse must have an active channel_hub recipe instance, as for the send (404 CHAT_TARGET_UNAVAILABLE otherwise).",
+    "Account scope: only the caller's own receipts and held records are read. Another account's action reads as not_received.",
+    "Target scope: a receipt or held record for a different room or channel is 409 CHANNEL_HUB_RECEIPT_TARGET_MISMATCH.",
+    "Persona scope: a receipt written by a different Verse persona than the caller's current one is 409 CHANNEL_HUB_RECEIPT_SCOPE_MISMATCH."
+  ],
+  "states": {
+    "committed": "The receipt exists. `receipt` is the canonical reliable-send receipt (channelHubReliableSendReceiptSchema: messageId, createdAt, target, attachments) with status duplicate, replayed true, retryable false, exactly as a POST replay of the same action answers.",
+    "committed_unavailable": "The operation was written (the release, or the sender's own write: reason operation_committed), but its receipt no longer exists because the message was deleted afterwards. Never resend.",
+    "held": "Held for review, or a release is running (deliveryUnconfirmed true when a release attempt's outcome is in doubt). Read again later; never resend.",
+    "cancelled": "The sender withdrew the held send. Never written.",
+    "refused": "Refused, the release failed, or the hold expired. Never written. Definite: no automatic resend of the same text.",
+    "unknown": "The release outcome could not be confirmed (held state unresolved). Never resend; keep the record.",
+    "not_received": "No receipt and no held record for this action at read time. The ONLY state where `exactReplayAllowed` is true: the client may replay the SAME actionKey with the SAME payload (the POST is idempotent by actionKey and fingerprint), nothing else. A client that already holds a known-hold or committed record for this action must treat not_received as unknown."
+  },
+  "fields": {
+    "contract": "this version string",
+    "version": "the Channel Hub send contract version (1)",
+    "actionKey": "the action, lower case",
+    "state": "one of the states above",
+    "exactReplayAllowed": "true only for not_received",
+    "receipt": "committed only",
+    "heldId": "the held record's id, when one was read",
+    "deliveryUnconfirmed": "held only",
+    "reason": "committed_unavailable only, when the sender's own write went through instead of the release (operation_committed)"
+  },
+  "errors": {
+    "400 CHANNEL_HUB_RECEIPT_INVALID": "actionKey is not a UUID, or roomId/channelId/verseId is not a positive integer. Nothing was read.",
+    "401 UNAUTHENTICATED": "no session",
+    "403/404 (chat authority codes)": "the caller may no longer read this channel: keep the record, do not resend",
+    "404 CHAT_TARGET_UNAVAILABLE": "not an active Channel Hub",
+    "409 CHANNEL_HUB_RECEIPT_TARGET_MISMATCH": "the action belongs to another room or channel",
+    "409 CHANNEL_HUB_RECEIPT_SCOPE_MISMATCH": "the action was sent by another Verse persona",
+    "429 RATE_LIMITED": "Retry-After 60",
+    "503 CHANNEL_HUB_RECEIPT_TEMPORARY_FAILURE": "a read failed: the outcome is unknown; read again later, never resend"
+  },
+  "clientRules": [
+    "A released/committed boolean (held-text reads) is never authority for a new send: read this receipt instead.",
+    "Validate `receipt` with the same reliable-send receipt schema used for the POST, store it and flush it durably BEFORE deleting the failed original; keep it if the cleanup fails.",
+    "Only `exactReplayAllowed: true` permits sending, and only the exact same actionKey and payload.",
+    "A bare 404 without one of the codes above, a timeout or a network error is unknown: keep the record and read again later.",
+    "The lookup never changes the current composer or any other message."
+  ],
+  "forAndroid": "Consume as described; the twelve fixtures android listed map to: held then released with receipt (committedAfterRelease, releaseCommittedBetweenReads), release raced ordinary send (releaseRacedOrdinarySend), wrong actionKey/target/UUID (invalidActionKey, wrongRoom, wrongChannelHeld, otherPersona, otherAccountsAction), lost receipt read/403/bare404 (receiptReadFailed, heldReadFailed, accessLost, notChannelHub; a bare 404 is not produced by this route), reload existing saved replacement and disk-flush failure and the original already removed are client-side (the lookup is read-only and repeatable: the same request gives the same answer).",
+  "forImac": "No native change. The route is read-only and reuses the reliable receipt schema.",
+  "examples": {
+    "committedAfterRelease": {
+      "response": {
+        "contract": "cs6-hub-receipt-2026-11-01.1",
+        "version": 1,
+        "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
+        "state": "committed",
+        "exactReplayAllowed": false,
+        "receipt": {
+          "version": 1,
+          "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
+          "status": "duplicate",
+          "messageId": "9b0e4c71-2f5a-4e8d-b3c6-1d7a9f2e5c40",
+          "createdAt": "2026-10-31T21:15:04.512Z",
+          "replayed": true,
+          "retryable": false,
+          "target": {
+            "verseId": 293,
+            "roomId": 11,
+            "channelId": 12
+          }
+        }
+      }
+    },
+    "committedWithAttachments": {
+      "response": {
+        "contract": "cs6-hub-receipt-2026-11-01.1",
+        "version": 1,
+        "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
+        "state": "committed",
+        "exactReplayAllowed": false,
+        "receipt": {
+          "version": 1,
+          "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
+          "status": "duplicate",
+          "messageId": "9b0e4c71-2f5a-4e8d-b3c6-1d7a9f2e5c40",
+          "createdAt": "2026-10-31T21:15:04.512Z",
+          "replayed": true,
+          "retryable": false,
+          "target": {
+            "verseId": 293,
+            "roomId": 11,
+            "channelId": 12
+          },
+          "attachments": [
+            {
+              "id": "b1c2d3e4-9f0a-4b1c-8d2e-3f4051627384",
+              "stageId": "e1f2a3b4-2c3d-4e4f-a051-627384950617",
+              "ordinal": 0,
+              "name": "notes.pdf",
+              "mediaClass": "document",
+              "mimeType": "application/pdf",
+              "sizeBytes": 4096
+            },
+            {
+              "id": "c1d2e3f4-0a1b-4c2d-8e3f-405162738495",
+              "stageId": "d1e2f3a4-1b2c-4d3e-9f40-516273849506",
+              "ordinal": 1,
+              "name": "square.png",
+              "mediaClass": "image",
+              "mimeType": "image/png",
+              "sizeBytes": 2048
+            }
+          ]
+        }
+      }
+    },
+    "releaseRacedOrdinarySend": {
+      "response": {
+        "contract": "cs6-hub-receipt-2026-11-01.1",
+        "version": 1,
+        "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
+        "state": "committed",
+        "exactReplayAllowed": false,
+        "receipt": {
+          "version": 1,
+          "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
+          "status": "duplicate",
+          "messageId": "9b0e4c71-2f5a-4e8d-b3c6-1d7a9f2e5c40",
+          "createdAt": "2026-10-31T21:15:04.512Z",
+          "replayed": true,
+          "retryable": false,
+          "target": {
+            "verseId": 293,
+            "roomId": 11,
+            "channelId": 12
+          }
+        }
+      }
+    },
+    "releaseCommittedBetweenReads": {
+      "response": {
+        "contract": "cs6-hub-receipt-2026-11-01.1",
+        "version": 1,
+        "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
+        "state": "committed",
+        "exactReplayAllowed": false,
+        "receipt": {
+          "version": 1,
+          "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
+          "status": "duplicate",
+          "messageId": "9b0e4c71-2f5a-4e8d-b3c6-1d7a9f2e5c40",
+          "createdAt": "2026-10-31T21:15:04.512Z",
+          "replayed": true,
+          "retryable": false,
+          "target": {
+            "verseId": 293,
+            "roomId": 11,
+            "channelId": 12
+          }
+        }
+      }
+    },
+    "held": {
+      "response": {
+        "contract": "cs6-hub-receipt-2026-11-01.1",
+        "version": 1,
+        "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
+        "state": "held",
+        "exactReplayAllowed": false,
+        "heldId": "4e2a9c10-7b3d-4f51-8e6a-0c9d2b7f1a35",
+        "deliveryUnconfirmed": false
+      }
+    },
+    "releaseInDoubt": {
+      "response": {
+        "contract": "cs6-hub-receipt-2026-11-01.1",
+        "version": 1,
+        "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
+        "state": "held",
+        "exactReplayAllowed": false,
+        "heldId": "4e2a9c10-7b3d-4f51-8e6a-0c9d2b7f1a35",
+        "deliveryUnconfirmed": true
+      }
+    },
+    "committedUnavailable": {
+      "response": {
+        "contract": "cs6-hub-receipt-2026-11-01.1",
+        "version": 1,
+        "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
+        "state": "committed_unavailable",
+        "exactReplayAllowed": false,
+        "heldId": "4e2a9c10-7b3d-4f51-8e6a-0c9d2b7f1a35"
+      }
+    },
+    "cancelled": {
+      "response": {
+        "contract": "cs6-hub-receipt-2026-11-01.1",
+        "version": 1,
+        "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
+        "state": "cancelled",
+        "exactReplayAllowed": false,
+        "heldId": "4e2a9c10-7b3d-4f51-8e6a-0c9d2b7f1a35"
+      }
+    },
+    "refused": {
+      "response": {
+        "contract": "cs6-hub-receipt-2026-11-01.1",
+        "version": 1,
+        "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
+        "state": "refused",
+        "exactReplayAllowed": false,
+        "heldId": "4e2a9c10-7b3d-4f51-8e6a-0c9d2b7f1a35"
+      }
+    },
+    "releaseFailed": {
+      "response": {
+        "contract": "cs6-hub-receipt-2026-11-01.1",
+        "version": 1,
+        "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
+        "state": "refused",
+        "exactReplayAllowed": false,
+        "heldId": "4e2a9c10-7b3d-4f51-8e6a-0c9d2b7f1a35"
+      }
+    },
+    "expired": {
+      "response": {
+        "contract": "cs6-hub-receipt-2026-11-01.1",
+        "version": 1,
+        "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
+        "state": "refused",
+        "exactReplayAllowed": false,
+        "heldId": "4e2a9c10-7b3d-4f51-8e6a-0c9d2b7f1a35"
+      }
+    },
+    "unknown": {
+      "response": {
+        "contract": "cs6-hub-receipt-2026-11-01.1",
+        "version": 1,
+        "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
+        "state": "unknown",
+        "exactReplayAllowed": false,
+        "heldId": "4e2a9c10-7b3d-4f51-8e6a-0c9d2b7f1a35"
+      }
+    },
+    "notReceived": {
+      "response": {
+        "contract": "cs6-hub-receipt-2026-11-01.1",
+        "version": 1,
+        "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
+        "state": "not_received",
+        "exactReplayAllowed": true
+      }
+    },
+    "otherAccountsAction": {
+      "response": {
+        "contract": "cs6-hub-receipt-2026-11-01.1",
+        "version": 1,
+        "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
+        "state": "not_received",
+        "exactReplayAllowed": true
+      }
+    },
+    "wrongRoom": {
+      "response": {
+        "status": 409,
+        "code": "CHANNEL_HUB_RECEIPT_TARGET_MISMATCH"
+      }
+    },
+    "wrongChannelHeld": {
+      "response": {
+        "status": 409,
+        "code": "CHANNEL_HUB_RECEIPT_TARGET_MISMATCH"
+      }
+    },
+    "otherPersona": {
+      "response": {
+        "status": 409,
+        "code": "CHANNEL_HUB_RECEIPT_SCOPE_MISMATCH"
+      }
+    },
+    "invalidActionKey": {
+      "response": {
+        "status": 400,
+        "code": "CHANNEL_HUB_RECEIPT_INVALID"
+      }
+    },
+    "missingTarget": {
+      "response": {
+        "status": 400,
+        "code": "CHANNEL_HUB_RECEIPT_INVALID"
+      }
+    },
+    "notChannelHub": {
+      "response": {
+        "status": 404,
+        "code": "CHAT_TARGET_UNAVAILABLE"
+      }
+    },
+    "accessLost": {
+      "response": {
+        "status": 403,
+        "code": "CHAT_ACCESS_DENIED"
+      }
+    },
+    "receiptReadFailed": {
+      "response": {
+        "status": 503,
+        "code": "CHANNEL_HUB_RECEIPT_TEMPORARY_FAILURE"
+      }
+    },
+    "heldReadFailed": {
+      "response": {
+        "status": 503,
+        "code": "CHANNEL_HUB_RECEIPT_TEMPORARY_FAILURE"
+      }
+    }
+  }
+}

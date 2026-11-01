@@ -1,0 +1,35 @@
+PASS 01: the lock block follows BEGIN ISOLATION LEVEL READ COMMITTED and precedes the guard, naming every guarded table (PLATFORM_SWEEP_2026-10-28_01_known_content_evidence.rollback.sql)
+PASS 01: a write in flight when the exact rollback starts (session read committed): it waits at the lock, the write commits, the guard refuses, table and row kept
+PASS 01: a write in flight when the exact rollback starts (session repeatable read): it waits at the lock, the write commits, the guard refuses, table and row kept
+PASS 01 control A: without the lock block (the 2.1 order) the committed row is dropped with the table
+PASS 01 control B: the lock block with a plain BEGIN under a repeatable-read session also loses the row (READ COMMITTED is load-bearing)
+PASS 01: with the table empty the rollback succeeds; a second run behaves as before (absent tables skipped)
+PASS 04: the lock block follows BEGIN ISOLATION LEVEL READ COMMITTED and precedes the guard, naming every guarded table (PLATFORM_SWEEP_2026-10-28_04_known_content_pending.rollback.sql)
+PASS 04: a write in flight when the exact rollback starts (session read committed): it waits at the lock, the write commits, the guard refuses, table and row kept
+PASS 04: a write in flight when the exact rollback starts (session repeatable read): it waits at the lock, the write commits, the guard refuses, table and row kept
+PASS 04 control A: without the lock block (the 2.1 order) the committed row is dropped with the table
+PASS 04: with the table empty the rollback succeeds; a second run behaves as before (absent tables skipped)
+PASS 06: the lock block follows BEGIN ISOLATION LEVEL READ COMMITTED and precedes the guard, naming every guarded table (PLATFORM_SWEEP_2026-10-29_06_takedown_requests.rollback.sql)
+PASS 06: a write in flight when the exact rollback starts (session read committed): it waits at the lock, the write commits, the guard refuses, table and row kept
+PASS 06: a write in flight when the exact rollback starts (session repeatable read): it waits at the lock, the write commits, the guard refuses, table and row kept
+PASS 06 control A: without the lock block (the 2.1 order) the committed row is dropped with the table
+PASS 06 control B: the lock block with a plain BEGIN under a repeatable-read session also loses the row (READ COMMITTED is load-bearing)
+PASS 06: with the table empty the rollback succeeds; a second run behaves as before (absent tables skipped)
+PASS 11: the lock block follows BEGIN ISOLATION LEVEL READ COMMITTED and precedes the guard, naming every guarded table (PLATFORM_SWEEP_2026-10-30_11_held_texts.rollback.sql)
+PASS 11: a write in flight when the exact rollback starts (session read committed): it waits at the lock, the write commits, the guard refuses, table and row kept
+PASS 11: a write in flight when the exact rollback starts (session repeatable read): it waits at the lock, the write commits, the guard refuses, table and row kept
+PASS 11 control A: without the lock block (the 2.1 order) the committed row is dropped with the table
+PASS 11 control B: the lock block with a plain BEGIN under a repeatable-read session also loses the row (READ COMMITTED is load-bearing)
+PASS 11: with the table empty the rollback succeeds; a second run behaves as before (absent tables skipped)
+PASS 12: the lock block follows BEGIN ISOLATION LEVEL READ COMMITTED and precedes the guard, naming every guarded table (PLATFORM_SWEEP_2026-10-30_12_parent_links.rollback.sql)
+PASS 12: a write in flight when the exact rollback starts (session read committed): it waits at the lock, the write commits, the guard refuses, table and row kept
+PASS 12: a write in flight when the exact rollback starts (session repeatable read): it waits at the lock, the write commits, the guard refuses, table and row kept
+PASS 12 control A: without the lock block (the 2.1 order) the committed row is dropped with the table
+PASS 12: with the table empty the rollback succeeds; a second run behaves as before (absent tables skipped)
+PASS 13: the lock block follows BEGIN ISOLATION LEVEL READ COMMITTED and precedes the guard, naming every guarded table (PLATFORM_SWEEP_2026-10-30_13_parent_controls.rollback.sql)
+PASS 13: a write in flight when the exact rollback starts (session read committed): it waits at the lock, the write commits, the guard refuses, table and row kept
+PASS 13: a write in flight when the exact rollback starts (session repeatable read): it waits at the lock, the write commits, the guard refuses, table and row kept
+PASS 13 control A: without the lock block (the 2.1 order) the committed row is dropped with the table
+PASS 13: with the table empty the rollback succeeds; a second run behaves as before (absent tables skipped)
+
+rollbackLockFirst.pgproof: all checks passed

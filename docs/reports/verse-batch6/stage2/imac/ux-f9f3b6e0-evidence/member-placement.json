@@ -1,0 +1,54 @@
+{
+  "member-about": {
+    "ownProfile": false,
+    "leaveRow": false,
+    "reportRow": false,
+    "sharedResourcesLabel": false,
+    "headings": [
+      "About this Verse",
+      "Your access"
+    ],
+    "outer": 0,
+    "keyboard": 0
+  },
+  "member-overview": {
+    "ownProfile": true,
+    "leaveRow": false,
+    "reportRow": false,
+    "sharedResourcesLabel": false,
+    "headings": [
+      "Your Verse profile",
+      "About this Verse",
+      "Your access"
+    ],
+    "outer": 0,
+    "keyboard": 0
+  },
+  "member-hub-settings": {
+    "ownProfile": false,
+    "leaveRow": true,
+    "reportRow": true,
+    "sharedResourcesLabel": false,
+    "headings": [
+      "Paper Two Settings",
+      "Channel access",
+      "Pinned",
+      "Report",
+      "Membership"
+    ],
+    "outer": 0,
+    "keyboard": 0
+  },
+  "member-resources": {
+    "ownProfile": false,
+    "leaveRow": false,
+    "reportRow": false,
+    "sharedResourcesLabel": true,
+    "headings": [
+      "Paper Two Resources",
+      "Shared Resources Available"
+    ],
+    "outer": 0,
+    "keyboard": 0
+  }
+}

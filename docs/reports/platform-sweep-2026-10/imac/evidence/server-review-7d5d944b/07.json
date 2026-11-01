@@ -1,0 +1,60 @@
+{
+  "proof": "ageSignalsTimeZone.pgproof",
+  "image": "postgres:17",
+  "at": "2026-10-29T20:54:59.378Z",
+  "passed": 11,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "D-066: the API role stores, revises per platform and reads the retained record",
+      "ok": true
+    },
+    {
+      "name": "constraints: platform/source pairing, bounds only when shared, bounds order and range, enums, revision",
+      "ok": true
+    },
+    {
+      "name": "Play 0.0.4: verification_required, tier and significant change on an android record; several installIds per account, correlated back",
+      "ok": true
+    },
+    {
+      "name": "Play fields are refused on an ios record; installId shape is enforced; no installId column on the record",
+      "ok": true
+    },
+    {
+      "name": "anon and authenticated have nothing on the signals, the installIds or the reset",
+      "ok": true
+    },
+    {
+      "name": "the operator's reset clears one record's retained evidence and revocation (revision moves); nothing else changes",
+      "ok": true
+    },
+    {
+      "name": "deleting the account removes its signals and installIds (cascade; the purge manifest classifies both keys as PURGE)",
+      "ok": true
+    },
+    {
+      "name": "push_installations.time_zone and time_zone_reported_at: nullable, bounded, writable by the API role on its row",
+      "ok": true
+    },
+    {
+      "name": "rollback refuses while a signal exists",
+      "ok": true
+    },
+    {
+      "name": "rollback refuses while an installId association exists",
+      "ok": true
+    },
+    {
+      "name": "rollback drops the empty tables and the reset; keeps both zone columns",
+      "ok": true
+    }
+  ],
+  "reviewedSource": "7d5d944b3b9b56ff5f13778de2a03ded25214138",
+  "independentEnvironment": {
+    "postgres": "18.4",
+    "startup": "pgproof-local.mjs",
+    "transport": "pg",
+    "originalImageLabel": "postgres:17 (candidate proof label; local startup substituted)"
+  }
+}

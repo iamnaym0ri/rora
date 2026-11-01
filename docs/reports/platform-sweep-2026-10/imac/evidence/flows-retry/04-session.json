@@ -1,0 +1,157 @@
+{
+  "at": "2026-10-28T23:50:26.693766+00:00",
+  "method": "native capture; DOM read-only localization",
+  "screenshot": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-flows/private/04-session.png",
+  "sha256": "1e0699e9c97dfa08c86de8e19bf78a1e6259cf94ade8663d2dc5d2191634352e",
+  "view": {
+    "origin": "capacitor://app.rorasocial.com",
+    "path": "/settings",
+    "focus": "BODY",
+    "dialogs": 0,
+    "outer": 0,
+    "viewport": {
+      "width": 414,
+      "height": 896,
+      "vv": 896
+    },
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Back to Main",
+        "text": "",
+        "type": "button",
+        "rect": {
+          "x": 18,
+          "y": 70,
+          "width": 44,
+          "height": 44,
+          "top": 70,
+          "right": 62,
+          "bottom": 114,
+          "left": 18
+        }
+      },
+      {
+        "tag": "BUTTON",
+        "label": null,
+        "text": "Log out",
+        "type": "button",
+        "rect": {
+          "x": 299.65625,
+          "y": 75.5,
+          "width": 96.34375,
+          "height": 33,
+          "top": 75.5,
+          "right": 396,
+          "bottom": 108.5,
+          "left": 299.65625
+        }
+      },
+      {
+        "tag": "BUTTON",
+        "label": null,
+        "text": "Account",
+        "type": "button",
+        "rect": {
+          "x": 29,
+          "y": 135,
+          "width": 356,
+          "height": 56,
+          "top": 135,
+          "right": 385,
+          "bottom": 191,
+          "left": 29
+        }
+      },
+      {
+        "tag": "BUTTON",
+        "label": null,
+        "text": "Privacy",
+        "type": "button",
+        "rect": {
+          "x": 29,
+          "y": 247,
+          "width": 356,
+          "height": 56,
+          "top": 247,
+          "right": 385,
+          "bottom": 303,
+          "left": 29
+        }
+      },
+      {
+        "tag": "BUTTON",
+        "label": null,
+        "text": "Notifications",
+        "type": "button",
+        "rect": {
+          "x": 29,
+          "y": 303,
+          "width": 356,
+          "height": 56,
+          "top": 303,
+          "right": 385,
+          "bottom": 359,
+          "left": 29
+        }
+      },
+      {
+        "tag": "BUTTON",
+        "label": null,
+        "text": "Support",
+        "type": "button",
+        "rect": {
+          "x": 29,
+          "y": 639,
+          "width": 356,
+          "height": 56,
+          "top": 639,
+          "right": 385,
+          "bottom": 695,
+          "left": 29
+        }
+      },
+      {
+        "tag": "BUTTON",
+        "label": null,
+        "text": "Legal",
+        "type": "button",
+        "rect": {
+          "x": 29,
+          "y": 695,
+          "width": 356,
+          "height": 56,
+          "top": 695,
+          "right": 385,
+          "bottom": 751,
+          "left": 29
+        }
+      },
+      {
+        "tag": "BUTTON",
+        "label": null,
+        "text": "Sessions & Password",
+        "type": "button",
+        "rect": {
+          "x": 29,
+          "y": 807,
+          "width": 356,
+          "height": 56,
+          "top": 807,
+          "right": 385,
+          "bottom": 863,
+          "left": 29
+        }
+      }
+    ]
+  },
+  "target": "Sessions & Password",
+  "nativeInput": {
+    "ok": true,
+    "tap": [
+      207.0,
+      835.0
+    ],
+    "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+  }
+}

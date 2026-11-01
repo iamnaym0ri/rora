@@ -1,0 +1,10 @@
+{
+  "command": "xcrun devicectl device info lockState --timeout 10",
+  "device": "iPhone \u2026402E",
+  "passcodeRequired": true,
+  "unlockedSinceBoot": true,
+  "freshPreservation": false,
+  "wdaStarted": false,
+  "installAttempted": false,
+  "flowPassAttempted": false
+}

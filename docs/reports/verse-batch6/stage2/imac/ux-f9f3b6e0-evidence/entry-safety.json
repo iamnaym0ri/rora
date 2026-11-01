@@ -1,0 +1,27 @@
+{
+  "method": "own-account API GET; existing memberships/personas before runtime entry",
+  "selected": [
+    {
+      "verseId": 213,
+      "subaccountId": 288,
+      "recipeKey": "reader",
+      "owned": true,
+      "membershipExistedBeforeReview": true
+    },
+    {
+      "verseId": 215,
+      "subaccountId": 290,
+      "recipeKey": "showcase_wall",
+      "owned": true,
+      "membershipExistedBeforeReview": true
+    },
+    {
+      "verseId": 234,
+      "subaccountId": 313,
+      "recipeKey": "channel_hub",
+      "owned": false,
+      "membershipExistedBeforeReview": true
+    }
+  ],
+  "normalEntryTelemetryExpected": true
+}

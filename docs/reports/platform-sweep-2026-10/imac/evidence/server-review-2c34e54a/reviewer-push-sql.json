@@ -1,0 +1,19 @@
+{
+  "passed": 2,
+  "failed": 0,
+  "transport": "pgRestSubset, two service_role connections",
+  "checks": [
+    {
+      "newerZoneFails": false,
+      "olderWriteFenced": true,
+      "oldZoneRefused": true,
+      "runtimeRole": "service_role"
+    },
+    {
+      "newerZoneFails": true,
+      "olderWriteFenced": true,
+      "oldZoneRefused": true,
+      "runtimeRole": "service_role"
+    }
+  ]
+}

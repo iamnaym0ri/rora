@@ -1,0 +1,96 @@
+{
+  "at": "2026-10-31T02:02:38.835Z",
+  "method": "Web Inspector read-only; not touch proof",
+  "path": "/main/feed",
+  "origin": "capacitor://app.rorasocial.com",
+  "entry": [
+    "capacitor://app.rorasocial.com/assets/index-C-NAvdg4.js"
+  ],
+  "visibility": "visible",
+  "account": 28,
+  "meStatus": 200,
+  "journalHash": "a29f619e919663ba6da52fccd528d20407bd87722d1845cc7911efed90f3210b",
+  "rows": [
+    {
+      "account": 28,
+      "key": "action:share:verse-post:2937",
+      "type": "action",
+      "at": 1792263608571,
+      "state": "failed",
+      "valueHash": "ede2914b0299c8ec8659bbc550853f2e0106babc947953e4dd0c1803a8ae9ab5",
+      "rowHash": "7954b775d6777e7581695d95cde8cf1a5737c7706f530bb13b227a85c0ffbdf3",
+      "textChars": null,
+      "files": 0
+    },
+    {
+      "account": 28,
+      "key": "action:share:verse-post:1849",
+      "type": "action",
+      "at": 1792263927386,
+      "state": "failed",
+      "valueHash": "71c9d46561b6f17546880353d984ff4de867e77cb09f559820ec81c2c09839e2",
+      "rowHash": "c7c59f2d216b3a15681f70b44b74930fa39029dc5d1e502d286f5cc950d89bb8",
+      "textChars": null,
+      "files": 0
+    },
+    {
+      "account": 28,
+      "key": "action:share:verse-post:1943",
+      "type": "action",
+      "at": 1792263963601,
+      "state": "failed",
+      "valueHash": "87c4724fac28375c1f41f3063859f8449b520dd59944f1f135f9d51b5184babd",
+      "rowHash": "947396b89f368d69392f28e461ccb5067409e27cf7747c747690310c43790ebf",
+      "textChars": null,
+      "files": 0
+    },
+    {
+      "account": 28,
+      "key": "draft:showcase:1:215:new",
+      "type": "draft",
+      "at": 1793244007382,
+      "state": null,
+      "valueHash": "619533f86524b5731515bebe429420b666db361d1989706a2522ad8edcb58e71",
+      "rowHash": "c86756e54900c016db26ab9a09782d29c5031192d3a9ad2e1c7a604ec62689ec",
+      "textChars": null,
+      "files": 0
+    },
+    {
+      "account": 28,
+      "key": "draft:message:main:2",
+      "type": "draft",
+      "at": 1793248411934,
+      "state": null,
+      "valueHash": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c",
+      "rowHash": "8f8551c2926cb2212b558b037e57891d162168095cfe507345e18c809b34e063",
+      "textChars": 0,
+      "files": 0
+    }
+  ],
+  "durable": {
+    "present": true,
+    "recordPresent": true,
+    "matchesWorking": true,
+    "hash": "a29f619e919663ba6da52fccd528d20407bd87722d1845cc7911efed90f3210b"
+  },
+  "push": {
+    "rora.push.notificationOwner.v1": "e435f3d2f2d4b5a337001ac9b5103ce393e5e66c9170c1102a1a2daa88bfaf4e",
+    "rora.push.taps.v1": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+    "rora.push.installation.v1": "39d31bd0be68f78079a29058a120a0a6d963dc21905b59eefe80a1364d62b1c3",
+    "rora.push.binding.v1": "bc11c921387900ebeb3caee90ff75f913eed0e3015b47bbc7c218db885d63978"
+  },
+  "counts": {
+    "drafts": 2,
+    "actions": 3,
+    "mutations": 0
+  },
+  "focus": "BODY",
+  "dialogs": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "scale": 1,
+    "vvHeight": 896,
+    "offsetTop": 0
+  }
+}

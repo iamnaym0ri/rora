@@ -1,0 +1,30 @@
+{
+  "reviewedSource": "65d3093d641aa268ab91f2d24ea5395cd7b51c93",
+  "base": "bd51af75259bda440e1f469b8e3637b13f1587bf",
+  "changedBindingsVerified": {
+    "backend-logic/roraArch/contracts/accountDeletion.js": "665e4634f0523fb874abc13a97f31773cf9b5f84f92c25053affc2a4a600d10d",
+    "backend-logic/roraArch/mainController.js": "1c5169a9576f0d99902651603f2f1bc7188b5451c2d1b683e1fdecea4bfdb3b0",
+    "backend-logic/roraArch/schemas/signupCompleteProfileSchema.js": "c86742a472e05b17a2bead99712addfdb92bb9b152b165aeb1f1b37bde6f5dba",
+    "backend-logic/roraArch/services/accountLifecycleScheduler.js": "3ad6ad87d1910cee493277778584cf10c43c31165899cc61a14039ff4b7c32a3",
+    "backend-logic/roraArch/services/authOnboardingService.js": "957823e9f1155762ef6fa49a676d389285f136976c974bb91f04e39200402993",
+    "backend-logic/roraArch/services/signupEligibilityService.js": "294cb0dffa0f1975a4568c5f89afede22388e74a570f171a74d5a815ce43d739",
+    "backend-logic/verseArch/verseController.js": "f9f2c00403892536c5fff317d1c108cc66b615de2ce011ec9485f2a9b8430b0c",
+    "backend-logic/verseArch/verseService.js": "e94b027e3fce584292fe1075c43cb4a2469c5f128ad4a55e7ec5e707dbc0cdb4"
+  },
+  "activationAllowed": false,
+  "otherLegalFieldsUnchanged": true,
+  "deployGuards": {
+    "HEAD:rora-frontend/vercel.json": false,
+    "HEAD:rora-landing/vercel.json": false,
+    "HEAD:rora-waitlist/vercel.json": false,
+    "65d3093d641aa268ab91f2d24ea5395cd7b51c93:rora-frontend/vercel.json": false,
+    "65d3093d641aa268ab91f2d24ea5395cd7b51c93:rora-landing/vercel.json": false,
+    "65d3093d641aa268ab91f2d24ea5395cd7b51c93:rora-waitlist/vercel.json": false
+  },
+  "migrationHashes": {
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_07_age_signals_time_zone.sql": "d3e5abe01814ecd3045f6cefff9a36f26226b03b79608faf3c3743d8222d4c3b",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_07_age_signals_time_zone.rollback.sql": "64574250e5e47413aa9125b5d0bb6385ba25d7444c476c9b3c0db0e112d4cd87",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_08_missing_media_jobs.sql": "47ff444050005441e5b3eb02786b16e94722161e566438b36ed05d29f593101b",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_08_missing_media_jobs.rollback.sql": "63c718632c6705d57f6328366f9c9d79640855a5963446a45ad8473b9ec0c915"
+  }
+}

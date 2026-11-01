@@ -1,0 +1,92 @@
+{
+  "source": "76f18436df3feab9fb179ba09204030574534024",
+  "verdict": "changes-required",
+  "finding": "CP-UX-IOS-FILTER-01",
+  "severity": "P2",
+  "registerIds": [
+    "LG-ALL-res-01",
+    "UX-ALL-resources-01"
+  ],
+  "state": "partially-fixed, residual reproduced",
+  "device": "iPhone 11, iOS 27.0, 414x896 points",
+  "method": "P2 native WDA v16.15.0; I Inspector geometry only",
+  "edges": [
+    {
+      "side": "right-1",
+      "tap": [
+        394.5,
+        373.1875
+      ],
+      "passed": false,
+      "keyboard": 388,
+      "outer": 0
+    },
+    {
+      "side": "right-2",
+      "tap": [
+        394.5,
+        373.1875
+      ],
+      "passed": false,
+      "keyboard": 388,
+      "outer": 0
+    },
+    {
+      "side": "left",
+      "tap": [
+        351.5,
+        373.1875
+      ],
+      "passed": true,
+      "keyboard": 0,
+      "outer": 0
+    },
+    {
+      "side": "top",
+      "tap": [
+        373,
+        351.6875
+      ],
+      "passed": true,
+      "keyboard": 0,
+      "outer": 0
+    },
+    {
+      "side": "bottom",
+      "tap": [
+        373,
+        394.6875
+      ],
+      "passed": true,
+      "keyboard": 0,
+      "outer": 0
+    }
+  ],
+  "visual": {
+    "circle": {
+      "x": 358,
+      "y": 358.1875,
+      "width": 30,
+      "height": 30
+    },
+    "equalPreviousCircleBox": true,
+    "actualButton44": true,
+    "afterContent": "none"
+  },
+  "litState": {
+    "activeOnArrival": false,
+    "testedInstalled": false,
+    "reason": "No existing filter active; did not change filters. Active CSS source-reviewed only."
+  },
+  "filters": [
+    "All types",
+    "All visibility",
+    "Active"
+  ],
+  "realMutationActions": 0,
+  "carried": [
+    "#1024 except residual FILTER-01",
+    "#1035 sheet/scroll/picker passes; no rerun",
+    "all earlier source/native/physical proofs and explicit partials"
+  ]
+}

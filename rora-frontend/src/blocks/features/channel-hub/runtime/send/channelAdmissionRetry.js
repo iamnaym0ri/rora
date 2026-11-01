@@ -104,26 +104,26 @@ export async function recoverFailedChannel({ http, transport, store, account, ta
       }) });
     if (row.action && (row.stages.length !== row.files.length || !same(row.action, expectedAction()))) throw unknown();
     if (row.receipt && !row.action) throw unknown();
-    if (mode === 'remove') {
-      if (!channelReleasedWithoutReceipt(row)) throw Error('A replacement is saved. Check its delivery before removing the earlier copy.');
-      // Release 2 fallback: explicit removal of the still-failed original only.
-      // Preserve the saved replacement; committed=true is not its receipt.
-      await readFailedChannel({ http, target, sourceId, self, current: active });
-      if (!active()) return false;
-      await deleteFailedChannel(http, target, sourceId);
-      return active();
-    }
     if (row.refusal || row.stopped) return false;
     if (!row.receipt) {
       if (!active()) return false;
       if (row.action) {
-        // Only an exact held_operation_not_found permits the SAME idempotent
+        // Only the receipt contract's explicit not_received permits the SAME
         // action to be replayed. A known hold never turns absence into a resend.
-        const review = await transport.readReview(row.action);
+        const outcome = await transport.readReceipt(row.action);
         if (!active()) return false;
-        if (review) { row.review = review; await save(); return false; }
-        if (row.review || mode !== 'retry') return false;
+        if (outcome.state === 'committed') {
+          row.receipt = parseHubReliableSendReceipt(outcome.receipt, row.action);
+          if (row.receipt.messageId === sourceId) throw unknown();
+          await save();
+        } else {
+          row.outcome = outcome.state;
+          if (['cancelled', 'refused', 'committed_unavailable'].includes(outcome.state)) row.stopped = outcome.state;
+          await save();
+          if (row.review || outcome.state !== 'not_received' || outcome.exactReplayAllowed !== true || mode !== 'retry') return false;
+        }
       } else if (mode !== 'retry') return false;
+      if (!row.receipt) {
       if (row.attempts >= 6 || now() - row.createdAt > 86400000) throw Error('This saved submission needs support. It has not been sent again.');
       if (row.retryAt && now() < row.retryAt) throw Error('This saved submission cannot be retried yet.');
       if (row.stages.length < row.files.length) {
@@ -152,6 +152,7 @@ export async function recoverFailedChannel({ http, transport, store, account, ta
       row.receipt = parseHubReliableSendReceipt(result, row.action);
       if (row.receipt.messageId === sourceId) throw unknown();
       await save();
+      }
     }
     if (parseHubReliableSendReceipt(row.receipt, row.action).messageId === sourceId) throw unknown();
     // Flush also on reload: an in-memory put whose disk acknowledgement failed

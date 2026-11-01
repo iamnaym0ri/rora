@@ -1,0 +1,10 @@
+{
+  "at": "2026-10-29T00:53:23.373929+00:00",
+  "account": 28,
+  "counterparty": 30,
+  "targetMessageId": 336,
+  "thread": 2,
+  "reason": "spam",
+  "submissionAttempt": "one native tap",
+  "outcome": "pending receipt"
+}

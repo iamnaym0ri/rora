@@ -1,0 +1,22 @@
+{
+  "method": "installed WebView read-only; not native input",
+  "checks": {
+    "account": true,
+    "entry": true,
+    "journalHash": true,
+    "rows": true,
+    "durable": true,
+    "push": true,
+    "counts": true
+  },
+  "unchanged": true,
+  "counts": {
+    "drafts": 2,
+    "actions": 3,
+    "mutations": 0
+  },
+  "nativeInputCount": 0,
+  "unsendAttempts": 0,
+  "draftDiscardAttempts": 0,
+  "screenLimit": "Native capture shows XCTest passcode prompt. WebView path does not certify visible foreground Rora."
+}
