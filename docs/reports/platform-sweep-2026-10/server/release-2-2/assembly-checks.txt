@@ -1,0 +1,66 @@
+# Release 2.2 assembly checks (server-assemble, exec server-mvxbyx73-9e42v, 1 Nov 2026)
+# Product commit 768e7c8535381731e3a53df16aa3512cab793fa5 = commit-tree(9b6e919c^{tree}, -p 4f170af9 -p 9b6e919c). All runs on git archives of 768e7c8535381731e3a53df16aa3512cab793fa5 under /tmp; nothing committed from them.
+
+## Inputs
+server 4f170af99548da92c9e8dbce3335fca5f9ac0375 (iMac #1666); client 9b6e919c8eaa68512aacb5051bcf8b9d3d942e00 (#1676); iOS tree = 35b27392 = R2.1; live R2.1 78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd
+ancestor: 4f170af9 -> 9b6e919c
+ancestor: 78a8a608 -> 9b6e919c
+tree(M) == tree(9b6e919c): yes
+diff 4f170af9..M outside rora-frontend and android docs: 0 files
+
+## Trees (path tree eqServer eqR21 files_vs_R21)
+backend-logic 99902e0770d8 server=y client=y R21=n files=60
+shared 21fe633bcc9d server=y client=y R21=n files=2
+embed-worker 0fad2e6124ed server=y client=y R21=n files=3
+.github 20330c7fb4f8 server=y client=y R21=n files=1
+infra f4f81a22b6cf server=y client=y R21=n files=2
+scripts da2e5c608d9d server=y client=y R21=y files=0
+rora-admin-portal 587bf0b6b102 server=y client=y R21=y files=0
+backend-logic/priv-portal-dist 91e52c028ee5 server=y client=y R21=y files=0
+rora-landing b7f56922943a server=y client=y R21=y files=0
+rora-waitlist fa1f440d3863 server=y client=y R21=y files=0
+rora-frontend/android 67e061c2e7ae server=y client=y R21=y files=0
+rora-frontend f3b7ce066379 server=n client=y R21=n files=46
+rora-frontend/ios 50736967b495 server=y client=y R21=y files=0
+lockfiles changed vs R2.1: 0
+
+## Migrations (sha256)
+9a59dfe717e5fc15f8632df34e8d47eb849dd9f3e33ed6b42f4ddde294975be1 PLATFORM_SWEEP_2026-10-28_01_known_content_evidence.rollback.sql
+e03f68c867b0812429452937679d32a0c2c93545ad7eb2321a3f49f7642e8fca PLATFORM_SWEEP_2026-10-28_04_known_content_pending.rollback.sql
+23109a1df3e74463214f9e60818d4b761d912c6a77be59380ceba1c058445cbf PLATFORM_SWEEP_2026-10-29_06_takedown_requests.rollback.sql
+0d40852b4b8e4b7bb2829354f1e3c971956a02ee07d668785fcf8f9d3fd6b9c4 PLATFORM_SWEEP_2026-10-30_11_held_texts.rollback.sql
+0b519d5c763bc848183039d31f7d1b2ffb154dc6719c2ec06c670910af1ecbd9 PLATFORM_SWEEP_2026-10-30_12_parent_links.rollback.sql
+994324423f3871dc6ad1c22c00f749f0b12b7a71e79b5f13a2b846723fd81b22 PLATFORM_SWEEP_2026-10-30_13_parent_controls.rollback.sql
+82564c2291612bb78691add762c3c78d121dd7e7f3966037abc1e13bc5efe286 PLATFORM_SWEEP_2026-11-01_22_verse_chat_operations.rollback.sql
+1cba01a15eb4b445d712d28e8724b85c8cc9a952053151f37779e76fd0be6aaf PLATFORM_SWEEP_2026-11-01_22_verse_chat_operations.sql
+5237e52df4cea25f5b1cac4f9ebb6b34c0202b64cfacfd881f54a6a297a6a206 PLATFORM_SWEEP_2026-11-01_23_media_prescreen.rollback.sql
+50ac3c4291e5307df8073a35b72a17dcaca1d04b36d58edbd6145e1d1a03ec34 PLATFORM_SWEEP_2026-11-01_23_media_prescreen.sql
+cba9a671da77cb5aa71fce27025af674de9b82d994ae0bbfa8d7948ee88fe0b5 PLATFORM_SWEEP_2026-11-01_24_media_recheck.rollback.sql
+a9611a7201930df75fcbd05338c7b2fe6b697646a371cfa2a80bc1a94395532b PLATFORM_SWEEP_2026-11-01_24_media_recheck.sql
+4d1adc26e16c640903558d6424ce5ab8ef080036628a7f88dff1de059b2c585d PLATFORM_SWEEP_2026-11-01_25_hub_receipt_tombstones.rollback.sql
+a36b728d96be841073c3364c5b169b1ea8f24178fd8d14e37edd42249ddc75ac PLATFORM_SWEEP_2026-11-01_25_hub_receipt_tombstones.sql
+
+## Legal (combined tree)
+checkLegalRelease: {"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}  (the 4 inherited issues only)
+assertLegalArtifactIntegrity({verifySources:true}) PASS
+bindings 349 activationAllowed false
+
+## Client build check (check_go client-build-check: go)
+2105a67b1c584477
+npm ci exit 0
+npm run build exit 0
+added 287 packages in 34s
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9813/9813 passed
+✓ 2987 modules transformed.
+Private-data-plane bundle assertion passed: 94 text assets, 9461334 bytes, 0 forbidden findings.
+privacy.html sections: backups-interim=1 safety-checks-interim=1; source maps=0
+
+## Backend
+whole vitest: suites 834 tests 3785 passed 3785 failed 0
+ciGate.test 11/11; Embed Worker Proofs --ci 6/6; Command Panel Phase 6 39/39
+secret scan (--path, 264 changed files): Secret scan passed: 252 text file(s) checked; 0 local suppression(s) applied; 0 tracked worktree deletion(s) skipped.
+Security Node Suites: see pgproofs-assembly.txt (15/15, 271 checks)
+
+## GitHub CI on R2.2: NOT READ from rora-Server (no token in relay turns); rel.mjs ci R2.2 at P0 is the gate.
