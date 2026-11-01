@@ -1417,7 +1417,8 @@
       "backend-logic/verseArch/recipes/showcaseRuntimeService.js:1335 @ e298456f: the same review shape without stage; roraArch/services/profileMainPostsService.js:79 likewise",
       "live, read-only (server-verify-release, 1 Nov): posts 3494 (iPhone, 21:40:04Z) and 3495 (A16, 21:49:28Z) were automatic publication-gate holds: 'Queued media for safety review' then the worker; moderation subject states created since 21:38Z: 3 visible/clean; media jobs done 3, skipped 1; 0 privilege_audit_log and 0 verse_moderation_actions rows in the window (no person involved); both posts released automatically (iPhone: released read 21:40:49Z device)",
       "installed: both phones showed the in-review notice on create (android #1693 R221-A1; iPhone #1692 receipt line 65); pre-existing: the iPhone showed it for post 3491 on release 2 (release-receipt-2.md §1)",
-      "server half on source 4ab7a75d (server/platform-sweep-22 and -22-r; release 2.2.2): publicationReviewForHeldBlock / publicationReviewFromState; createAestheticPost, createShowcaseWork and the profile posts list answer review { status, reason, stage, admission }; getPostPublicationReview uses the owner view. publicationGateEdits 62/62 (+9), profileMainPostsReviewStage 4/4, cs6SendContract 4/4 (contract cs6-send-2026-11-01.4); negative control on e298456f: 11/13 new tests fail; whole vitest 3800/3800"
+      "server half on source 4ab7a75d (server/platform-sweep-22 and -22-r; release 2.2.2): publicationReviewForHeldBlock / publicationReviewFromState; createAestheticPost, createShowcaseWork and the profile posts list answer review { status, reason, stage, admission }; getPostPublicationReview uses the owner view. publicationGateEdits 62/62 (+9), profileMainPostsReviewStage 4/4, cs6SendContract 4/4 (contract cs6-send-2026-11-01.4); negative control on e298456f: 11/13 new tests fail; whole vitest 3800/3800",
+      "069bd899: owner rule #286 replaces the render rule (cs6-send-2026-11-01.5: every hold renders to its author as posted; only refusal/removal is a notice); the author's profile posts list now returns its own held post's content"
     ],
     "proof": "source + fixture (handler-level) + live classification",
     "status": "fixed-unverified",
@@ -1432,18 +1433,21 @@
     "id": "PS-FUNC-API-066",
     "workstream": "B",
     "surface": "api",
-    "title": "Improvement item: CS-6 item 1 (scan while composing / pre-staging) is built for Main DM, Look Into and Channel Hub only; posts and native room messages still upload and are checked at Send",
+    "title": "CS-6 item 1 (scan while composing / pre-staging) for Verse posts, Main posts and native Verse room messages (was: built for Main DM, Look Into and Channel Hub only); owner 1 Nov #287/#288 moved it into release 2.2.2",
     "criterion": "Owner child-safety addendum 30 Oct 2026 CS-6 item 1; release 2.2 proposal §2.D.1 (owner: ship with the gap recorded)",
     "severity": "P2",
     "evidence": [
       "contract cs6-presend-2026-11-01.2 (surfaces: message_stage, channel_hub); migration 23 media_prescreen_jobs surface CHECK = message_stage, channel_hub (live catalog 1 Nov)",
-      "receipt d2132d35 §13 item 6: owner decision D.1 yes, recorded as an improvement item"
+      "receipt d2132d35 §13 item 6: owner decision D.1 yes, recorded as an improvement item",
+      "source 069bd899 (server/platform-sweep-22 and -22-r): shared/composerStagedMedia.js + composerStageHttp.js + verseArch/media/composerStageAuthority.js; routes /verses/aesthetic/posts/uploads, /verses/chat/uploads, /rora/main/content/uploads; createAestheticPost, Main createContent and sendChatMessage consume stagedMedia by reference; contract composer-stage-2026-11-01.1; cs6-presend-2026-11-01.3. No migration",
+      "fixture: composerStagedMedia 39/39, composerStageRoomSend 8/8 (real sendChatMessage), publicationGateEdits 67/67 (real createAestheticPost); negative control on 4ab7a75d fails the new behaviour; whole vitest 3854/3854"
     ],
-    "proof": "source + live catalog",
-    "status": "deferred",
+    "proof": "source + fixture (handler-level) + disposable-DB (prescreen/room pgproofs unchanged, pass)",
+    "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "post-launch: a prestage contract for posts and native rooms (stage on pick, L1 at stage, L2 prescreen) plus the client pick-time upload; latency only, the send path is already invisible",
-    "owner_decision_needed": false
+    "proposed_fix": "done on source; android: the composers stage on pick and Send/Create carries stagedMedia (composer-stage .1); live proof at the 2.2.2 installs",
+    "owner_decision_needed": false,
+    "release_2_2_2": "MISSING: android's composer client, the iMac review, the 2.2.2 release and installed proofs (a staged post and a staged room message on both phones; Look Into #290)"
   },
   {
     "id": "PS-SEC-API-067",
