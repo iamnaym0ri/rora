@@ -5,31 +5,26 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task (this handoff):** `server-fix-continue` (exec `server-mvx8iw5u-annzq`): **THE RELEASE 2.2 SERVER-SOURCE** = **`3bcc2c8017e6338ce4e90bdb91bbbb353e511a06`** on `server/platform-sweep-22` AND `server/platform-sweep-22-r` (same head; the -r push starts full CI). Base R2.1 `78a8a608`. Published as server-work, then server-source (the final step).
-  - **Chunk 9 (this turn):** `backups-interim` at **7 days** (coordinator 2.2 backups decision; sha256 `4d97ea25…`).
-    - The correction of v2 is now only WHERE an encrypted copy is kept.
-    - Runbook: lifecycle delete after 7 days, a bucket-scoped token, a 7-day bucket lock where offered.
-    - 036 grant steps updated in report §4.6.
-  - **Android binding fold:** cumulative request (last changed at `cfb9e32d`, unchanged at `36549a7a`): **15/15 already current**, nothing changes.
-    - Android's branch still has the pre-v2 `UpcomingPolicy.jsx` (`b051abe1`); R2.1 and 2.2 have the owner-granted one (`711c38a0`). Told android to sync.
-  - **The delta (report §7):**
-    - chunks 1–9;
-    - migrations 22 (`1cba01a1`/`82564c22`), 23 (`50ac3c42`/`5237e52d`), 24 (`4be16a75`/`7593a78d`);
-    - deploy units: API, embed worker, migrations 22–24, web (the notice) and the data-host 036 steps;
-    - no client, dependency or portal change.
-  - **Checks:**
-    - vitest 3768/3768; the 14 CI pgproofs all pass; worker `--ci` 6/6; `test_recovery_retention` 17/17;
-    - syntax 0; ciGate 11/11; 349/349, `activationAllowed=false`; secret scan and its self-test pass.
-    - The frontend build is NOT run here (`check_go`). GitHub CI is NOT readable here: `rel.mjs ci` gates at P0.
-  - **Owner decisions at the 2.2 grant:**
-    - the re-check switch line and its timing;
-    - R2 lifecycle 7 days, bucket-scoped token, bucket lock if offered (UNKNOWN);
-    - website-only notice (coordinator: proportionate at 7 days).
-  - **NEXT:**
-    - the iMac reviews the 2.2 server-source (the object fence §4.9 is the sensitive part);
-    - then `server-continue-after-source`, or address-review;
-    - then the 2.2 assembly with android's 2.2 client-source (android's 391f0d4f client checkpoint).
-    - Do NOT move `server/platform-sweep-r`.
+- **Current task (this handoff):** `server-address-review` (exec `server-mvx97m60-7dujs`) on the iMac's CHANGES-REQUIRED #1643 for `3bcc2c80`. **New 2.2 server-source = `9c0e35bd546119a7121a71c249f406db1f63ac47`** on `server/platform-sweep-22` AND `-22-r`; base R2.1 `78a8a608`. Report §8.
+  - **R1 (P0, 723) — the withhold list:**
+    - `media_object_withholds_v1` returns a scalar jsonb envelope `{contract, complete, count, items}`.
+    - The API trusts only a complete, consistent one. Missing function or malformed answer = unknown (60 s stale limit, then refuse).
+    - No compatibility path: migration 24 goes before the API.
+  - **R2 (P0, 724) — the blur path:** the blur (subject and admission) is fenced before download and before the first byte; the DM forward refuses a withheld source; the download inventory is in `cs6ObjectFence.test`.
+  - **R3 (P1, 725) — room status:**
+    - Content only with current read authority, persona and the moderation filter; otherwise 410 committed-unavailable (no content); 503 when unknown.
+    - Contract `cs6-room-retry-2026-11-01.3`.
+  - **R4 (P1, 726) — Hub receipts:**
+    - **Migration 25** `…_25_hub_receipt_tombstones.sql` `f744e61f` / rollback `4d1adc26`.
+    - The tombstone is written BEFORE DELETE (except in a purge); the BEFORE INSERT guard returns R4A04; one advisory lock per action.
+    - The lookup answers `committed_unavailable` / `message_deleted`; send maps R4A04 to 410.
+    - Contract `cs6-hub-receipt-2026-11-01.2`; pgproof 6/6, in CI; manifest PURGE.
+  - **R5 (P2, 727) — the withhold audit:** append-only `media_object_withhold_events`. Migration 24 is now `a9611a72` / rollback `cba9a671`; pgproof 16/16. Contract `cs6-recheck-2026-11-01.3`.
+  - **Bindings:** `accountDeletion` `724d56af`, `messagingService` `d57dbd67`, `verseService` `dc199cd3`; 349/349.
+  - **Checks:** vitest 3779/3779 (265 files); 15/15 CI pgproofs (268 checks); worker 6/6; `subjectMediaReview` 29/29; syntax 0; ciGate 11/11; secret scan passed.
+  - **Deploy units:** API, worker, migrations 22, 23, 24 and 25 (24 and 25 BEFORE the API), web, and the data-host 036 steps.
+  - **NEXT:** the iMac's delta re-review of `9c0e35bd` against `3bcc2c80` (only R1–R5 and touched surfaces). Then server-continue-after-source / server-complete or assembly with android's 2.2 client-source. Do NOT move `server/platform-sweep-r`.
+- **Previous:** `server-fix-continue` (exec `server-mvx8iw5u-annzq`): the 2.2 server-source `3bcc2c80` (#1638), reviewed CHANGES-REQUIRED #1643.
 - **Previous:** `server-fix-continue` (exec `server-mvx837ps-sx97e`): release 2.2 chunk 8 = `833e000a` (THE L1 OBJECT FENCE; contract `cs6-recheck-2026-11-01.2`).
 - **Previous:** `server-fix-continue` (exec `server-mvx7p8sc-d5rov`): release 2.2 chunk 7 = `2cac9960` (722: not received, no write, #1632; 036 grant steps; LEGAL-SLIP-1 notice `backups-interim`).
 - **Previous:** `server-fix-continue` (exec `server-mvx545l1-wilzt`): release 2.2 chunk 6 = `40ecb71b` (CS-6 item 5 rolling re-check built OFF, migration 24; grant switch `set_media_recheck_mode_v1('on', note)`; Embed Worker Proofs CI job).
