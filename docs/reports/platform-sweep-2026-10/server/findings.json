@@ -1378,5 +1378,23 @@
     "supersedes": [],
     "proposed_fix": "Add LOCK TABLE <each guarded table> IN ACCESS EXCLUSIVE MODE right after BEGIN (or SET LOCAL lock_timeout) in each rollback, before its guard, plus a concurrent-writer step in each file's pgproof (as for migration 21). Rollback-only change, so nothing to apply live. Coordinator schedules it.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-WEB-064",
+    "workstream": "B",
+    "surface": "web",
+    "title": "Shared client: an unresolved (unknown) dispatched Channel Hub send permanently locks the native Hub composer, the Look Into Hub media composer and the Look Into failed-original replacement, with no user-confirmed new-actionKey resend or discard that contract cs6-hub-receipt .3 provides for",
+    "criterion": "Contract cs6-hub-receipt-2026-11-01.3 (unknown: 'The user may choose to send the text again as a NEW message (a new actionKey)'); CS-6 item 2 (owner 30 Oct); Apple HIG/Material error recovery; server client-contract review of android 9259f5cc, 1 Nov 2026",
+    "severity": "P1",
+    "evidence": [
+      "rora-frontend/src/blocks/features/channel-hub/runtime/send/reliableSendController.js @ 9259f5cc: FAILED_RETRYABLE is in ACTIVE_PHASES so send() returns null; abandon() refuses a dispatched ambiguous record (line 973); retry() on a dispatched record only checks (line 933); the action row has no TTL",
+      "rora-frontend/src/main/messages/lib/composingHubAttachments.js @ 9259f5cc: with row.action and unknown, a new media message throws 'Delivery is not confirmed'; select() returns early; consumed() refuses",
+      "rora-frontend/src/blocks/features/channel-hub/runtime/send/useChannelFailureRecovery.jsx:63-78 @ 9259f5cc: only Check delivery once the replacement action is unknown; Remove only without a row",
+      "fixture (I, mocks): server/evidence/r22-client-9259f5cc/probe-results.txt: candidate 1 send, composer refused, phase failed_retryable after two days; base cfb9e32d delivers on retry (2 sends, 1 delivered); Look Into new media message refused"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "android: for an unknown dispatched Hub action on all three surfaces, an explicit user choice (Send as a new message with a NEW actionKey and re-staged attachments, or Discard returning the text to the draft), truthful copy that the earlier one may still appear, never automatic; tests with negative controls. Optional server alternative (coordinator): a Hub action cancel tombstone under migration 25's per-action lock",
+    "owner_decision_needed": false
   }
 ]

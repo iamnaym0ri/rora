@@ -1,0 +1,29 @@
+# Reviewer probe results (server-review-client, exec server-mvxbxevl-y8do9, 1 Nov 2026)
+# Mocked transports only; no network, no production, no real content.
+## hub-composer-unknown.probe.mjs on candidate 9259f5cc
+{
+ "sendsAfterFirst": 1,
+ "totalSends": 1,
+ "receiptReads": 4,
+ "phaseAfterFirst": "failed_retryable",
+ "phaseNow": "failed_retryable",
+ "savedPhase": null,
+ "secondSendResult": "null (refused)",
+ "draftText": "[sweep-test] second, a new message",
+ "canWithdraw": false,
+ "canRevise": false,
+ "retryControl": null
+}
+## hub-recover-base-vs-candidate.probe.mjs (network fails once, then works)
+{"tree":"base-cfb9e32d","sends":2,"delivered":1,"phase":"reconciling","secondSend":"refused"}
+{"tree":"candidate-9259f5cc","sends":1,"delivered":0,"phase":"failed_retryable","secondSend":"refused"}
+## lookinto-hub-media-unknown.probe.mjs on candidate 9259f5cc
+{
+ "first": "network",
+ "checkAgain": "Delivery is not confirmed. Your saved message is kept.",
+ "newMessage": "Delivery is not confirmed. Your saved message is kept.",
+ "consumed": "Delivery is not confirmed. Your saved message is kept.",
+ "sends": 1,
+ "stages": 1,
+ "savedRows": 1
+}
