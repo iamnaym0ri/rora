@@ -1,0 +1,11 @@
+Exact head 4f170af99548da92c9e8dbce3335fca5f9ac0375, GitHub job 124747045338
+2026-11-01T04:14:28.5870133Z   if(issues.length)throw Object.assign(new Error(`Legal artifact integrity failed:\n- ${issues.join('\n- ')}`),{code:'legal_artifact_mismatch',issues});
+2026-11-01T04:14:28.5871443Z                                        ^
+2026-11-01T04:14:28.5871796Z
+2026-11-01T04:14:28.5872100Z Error: Legal artifact integrity failed:
+2026-11-01T04:14:28.5872765Z - source_mismatch:rora-frontend/src/axios.jsx
+2026-11-01T04:14:28.5883991Z - source_mismatch:rora-frontend/src/pages/legal/UpcomingPolicy.jsx
+2026-11-01T04:14:28.5885296Z - source_mismatch:rora-frontend/src/main/messages/lib/nativeAttachmentActions.js
+2026-11-01T04:14:28.5886626Z     at assertLegalArtifactIntegrity (file:///home/runner/work/rora/rora/shared/legal/releaseGuard.mjs:53:40)
+2026-11-01T04:14:28.5887773Z     at file:///home/runner/work/rora/rora/[eval1]:3:19
+2026-11-01T04:14:28.5888553Z     at ModuleJob.run (node:internal/modules/esm/module_job:343:25)

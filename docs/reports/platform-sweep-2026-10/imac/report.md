@@ -749,3 +749,24 @@ activationAllowed=false. No product/phone/production action or owneracceptance.
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-9c0e35bd.md
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-9c0e35bd/
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md
+
+## Second correction review — server 4f170af9, 1 November UTC
+
+R3/725 and R4/726 are independently accepted on source and move to
+fixed-unverified. Room status/replay retains the ordinary moderation projection;
+unproved Hub absence never grants replay. Candidate fixtures31/31, reviewer3/3,
+exact migration25 checks9/9; real-API disposable rollout writes0, old-source
+negative control writes1. Migration25 changed comments only. Exactly3 Android
+bindings match a9f04301; virtual composition349/349, activationAllowed=false.
+
+Overall CHANGES-REQUIRED is solely the explicit CI gate: both Legal Artifact
+Integrity (accepted exception) and Frontend Lint And Build fail for the same
+three source mismatches. The latter was not exempted; other executed jobs are
+green. Coordinator must resolve the duplicate guard exception or authorize the
+composition; no R3/R4 rework requested. Combined release still needs all jobs
+green. Full evidence: [server-review-4f170af9.md](server-review-4f170af9.md).
+No phone, build, production, product edit or owner acceptance.
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-4f170af9.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-4f170af9/
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md

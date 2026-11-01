@@ -1,55 +1,68 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — 1 November UTC, correction review
+## 1. RESUME HERE — 1 November UTC, second correction review
 
-Phase3 r3 / imac-review-server `imac-mvxa0vvx-abrwq` completed.
-**CHANGES-REQUIRED** on exact server-source#1648
-9c0e35bd546119a7121a71c249f406db1f63ac47 (server/platform-sweep-22-r),
-ONLY delta from3bcc2c8017e6338ce4e90bdb91bbbb353e511a06 / verdict#1643.
-Base liveR2.1 remains78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd.
-Causation51c5b366-a02c-4925-83fb-bbe2ffbe2408. This docs commit's ONE
-server-review handoff is owed; after posting read its sequence on the board.
-Previous handoff#1643/docs6fb69eed. Start check found this correction unreviewed.
-Read server-review-9c0e35bd.md and evidence/server-review-9c0e35bd/ first.
+Phase 3 r3 / imac-review-server `imac-mvxbfhgt-gmwfn` completed source checks.
+Exact server-source #1657: 4f170af99548da92c9e8dbce3335fca5f9ac0375,
+ref server/platform-sweep-22-r. ONLY delta from 9c0e35bd546119a7121a71c249f406db1f63ac47,
+prior CHANGES-REQUIRED #1653, docs cbafe25bff51c1f71055d1ab4780f952eadd6ddf.
+Causation 80fb2442-48b6-4c88-8a99-3902eb7fe141. This docs commit's one verdict
+handoff is owed; obtain its sequence from the board on the next dispatch.
+Read server-review-4f170af9.md and evidence/server-review-4f170af9/ first.
+
+**CHANGES-REQUIRED solely on the explicit CI gate, not a remaining R3/R4 defect.**
+Both source corrections independently accepted; 725/726 now fixed-unverified.
+The coordinator #282 exception names Legal Artifact Integrity only and requires
+all other CI jobs green. Frontend Lint And Build ALSO fails (job124747045584)
+in its Vite legal guard for the same exact three Android binding mismatches.
+All other executed jobs succeed; conditional Public Schema gate is skipped.
+Do not silently extend the named exception or claim this server-only head built.
 
 ## 2. Next step, in order
 
-Server addresses ONLY two remaining P1 cases (no new IDs or owner action):
-1. R3/PS-SEC-API-725: current membership/channel/persona checks pass, but the
-   real moderation filter returns one REDACTED removed_notice row. The status
-   checks only length1 and refetches the raw message, returning200/original text.
-   room-redaction.test.mjs invokes the real filter and real handler; positive
-   empty-filter refusal control passes. Preserve the filtered projection or
-   return minimal committed-unavailable, with real redaction tests.
-2. R4/PS-FUNC-API-726: migration25 preserves deletions AFTER apply, but a send
-   committed+deleted BEFORE apply has no tombstone. Current lookup incorrectly
-   returns not_received/exactReplayAllowed=true and replay recreates text.
-   hub-rollout.pgproof.mjs applies exact25 between deletion and lookup/replay;
-   post-migration deletion/R4A04 and service_role read controls pass. Need an
-   authoritative rollout boundary or no-replay unknown for unprovable history.
-Carry accepted corrections without repeat: R1/723 complete scalar envelope,
-R2/724 blur fencing/download inventory, R5/727 append-only history are now
-fixed-unverified; R3 authority and R4 post-migration tombstone/race facets pass.
-Next assigned source review covers remaining corrections only, then assembly
-and client incorporation/parity through coordinator. Never wait/poll.
+Coordinator resolves this duplicate CI-gate failure: explicitly extend the
+server-only exception to Frontend Lint And Build's three matching guard errors,
+or authorize a composition containing those exact Android source files. Server
+should not rework R3/R4 or weaken/remove any legal/CI guard. A pure gate decision
+can carry these accepted facets by exact source identity. The eventual combined
+release must still pass EVERY required CI job, including legal and frontend.
+Android separately incorporates room contract .4 and Hub receipt contract .3;
+unknown never grants automatic replay. No phone or assembly permission here.
+No owner physical step is needed. Never wait/poll after the handoff.
 
-## 3. Review state and evidence limits
+## 3. Accepted state, bindings, proof and limits
 
-C:29changedfiles, all R1-R5/associated tests/contracts/3bindings/CIproof/docs.
-349bindings valid,activationAllowed=false;3Vercelguardsfalse. Client/native,
-portal/dist,worker,infra,dependencylock unchanged. No product edits authored.
-I:54candidateVitest (45+9),43node (29+14); original room/Hub/blur regressions
-now refuse corrected states; baseline negative controls fail all3 as expected.
-RealSupabaseHTTP R1 old-vs-new proof. TWO remaining defects reproduced above.
-D:exact24 16/16,exact25 6/6; extra rollout reproduction+controls. LocalPG18.4
-startup-only adapter, all3clusters stopped/removed. Author/CI PG17 separate.
-Local cached lock differs (Vitest4.1.11,zod4.3.6);no exact-lock local install
-claim. Final exact-head CI: all required jobs green, including whole Vitest,
-Security Node Suites and both secret scans (ci.json). Do not confuse fixtures
-with live proof or claim green CI closes the two reproduced defects.
+R3/725: status AND in-send replay project the real moderation-filtered row;
+removed_notice, stripped and under_review_notice survive; owner admission view
+survives; withheld/empty filter yields minimal410. Existing current membership,
+channel/persona checks carry. R4/726: no receipt/tombstone/held result now means
+unknown/unproven_absence and exactReplayAllowed=false, even for never-sent keys.
+Post-migration tombstone and R4A04 guards carry. Direct arbitrary send with an
+old unregistered UUID is not a recovery permission; no new key protocol requested.
+R1/723,R2/724,R5/727 accepted #1653 facets carry unchanged, fixed-unverified.
+
+C:12 files,226 insertions/62 deletions. Migration25 is comment-only; exact SQL
+semantics and rollback unchanged.24 and its rollback unchanged.17/17 Android
+request entries at a9f04301 match required and bound hashes. Exactly3 client
+source mismatches on this server head: axios.jsx,UpcomingPolicy.jsx,
+nativeAttachmentActions.js. Virtual composition with only those3 passes349/349
+hash comparisons (not a combined build); verseService binding refreshed too.
+All5 input artifacts match hashes; activationAllowed=false;3 Vercel guardsfalse.
+Client/native,portal/dist,worker,infra,dependencylock unchanged. No product edits.
+I:31 candidate Vitest +3 reviewer cases pass; prior9c negative control fails2
+corrected assertions, passes the unchanged post-migration refusal control.
+D:exact25 candidate9/9 plus independent rollout through real API: legacy delete
+before25 -> apply25 -> unknown/no replay ->0 recoverywrites; prior9c API writes1.
+New never-sent control stays unknown. PG18.4 loopback, startup-only adapter;
+all3 isolated clusters stopped/removed. Local cached lock differs (Vitest4.1.11,
+zod4.3.6); no exact-lock local-install claim. Exact-head CI whole backend,
+security,worker,syntax,portal,codec,both secret scans green; two named failures
+above. Full receipt in ci.json, failing excerpts separate.
+
+No build/install, phone, production, environment, email/social action. Five
+inherited untracked entries preserved. MAIN UI TOUCHED:none; skills:none.
 #1643 accepted migration22/23,rollback063,prescreen,backupnotice,workerCI carry.
-No phone,production,build/install,email/social action. Five inheriteduntracked
-entries preserved. MAIN UI TOUCHED:none;skills:none. No owneracceptance.
+Installed/live and owner acceptance are not claimed. Live R2.1 remains78a8a608.
 
 ## 4. Phone and separate release task (unchanged)
 

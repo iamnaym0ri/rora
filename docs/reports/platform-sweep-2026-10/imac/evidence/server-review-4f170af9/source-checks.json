@@ -1,0 +1,68 @@
+{
+  "source": "4f170af99548da92c9e8dbce3335fca5f9ac0375",
+  "base": "9c0e35bd546119a7121a71c249f406db1f63ac47",
+  "android": "a9f0430167c925f5281dff0b3f86a16d86afc026",
+  "artifacts": {
+    "docs/reports/platform-sweep-2026-10/server/release-2-2-source.md": "e49a0b80e9780479f440d9551ebb6b7d03f7cfcd8be767c1ee77ed66d8f22e2a",
+    "docs/reports/platform-sweep-2026-10/server/contracts/cs6-hub-receipt-contract.json": "bafe2615f1b94351d9cabf8c3f6db4b7081162db3a2fb6dfbc5a3d1f066dd016",
+    "docs/reports/platform-sweep-2026-10/server/contracts/cs6-room-retry-contract.json": "0b3026bf630ae2f40fdfd89a2299b0e8f6050282f1431199b595b3f7a626ae96",
+    "shared/legal/release.json": "8407b860941f77045606a46114f3f3c20fd34b5ab7d6bb153f4871321d3f323f",
+    "docs/reports/platform-sweep-2026-10/server/context.md": "cca3b8b73ba788ce40178ba6bbfba2975e8fe859b364d8c51e3714c8d595730a"
+  },
+  "artifactHashesMatch": true,
+  "bindings": 349,
+  "serverMismatches": [
+    "rora-frontend/src/axios.jsx",
+    "rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+    "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js"
+  ],
+  "androidRequiredMatches": 17,
+  "compositionMismatches": [],
+  "activationAllowed": false,
+  "changedBindings": [
+    "backend-logic/verseArch/verseService.js",
+    "rora-frontend/src/axios.jsx",
+    "rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+    "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js"
+  ],
+  "migration25CommentOnly": true,
+  "migration25Sha256": "a36b728d96be841073c3364c5b169b1ea8f24178fd8d14e37edd42249ddc75ac",
+  "unchangedMigrationFiles": [
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_25_hub_receipt_tombstones.rollback.sql",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_24_media_recheck.sql",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_24_media_recheck.rollback.sql"
+  ],
+  "changedFiles": [
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_25_hub_receipt_tombstones.sql",
+    "backend-logic/tests/cs6HubReceiptLookup.test.mjs",
+    "backend-logic/tests/cs6RoomStatusAuthority.test.mjs",
+    "backend-logic/tests/hubReceiptTombstones.pgproof.mjs",
+    "backend-logic/verseArch/channelHub/send/sendReceiptLookup.js",
+    "backend-logic/verseArch/chat/roomOperation.js",
+    "backend-logic/verseArch/verseService.js",
+    "docs/reports/platform-sweep-2026-10/server/contracts/cs6-hub-receipt-contract.json",
+    "docs/reports/platform-sweep-2026-10/server/contracts/cs6-room-retry-contract.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2/hub-receipt-tombstones-pgproof.txt",
+    "docs/reports/platform-sweep-2026-10/server/release-2-2-source.md",
+    "shared/legal/release.json"
+  ],
+  "unchangedTrees": {
+    "rora-frontend": true,
+    "rora-admin-portal": true,
+    "embed-worker": true,
+    "infra": true,
+    "backend-logic/priv-portal-dist": true,
+    "backend-logic/package-lock.json": true
+  },
+  "guards": {
+    "rora-frontend/vercel.json": {
+      "deploymentEnabled": false
+    },
+    "rora-landing/vercel.json": {
+      "deploymentEnabled": false
+    },
+    "rora-waitlist/vercel.json": {
+      "deploymentEnabled": false
+    }
+  }
+}

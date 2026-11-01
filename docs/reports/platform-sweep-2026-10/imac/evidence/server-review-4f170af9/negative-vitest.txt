@@ -1,0 +1,51 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-4f170af9/negative-baseline
+
+[23:19:24.679] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+ ❯ hub-replay.test.mjs (2 tests | 1 failed) 18ms
+   × REGRESSION R4 rollout: absence after a pre-migration deletion is unknown and never safe to replay 9ms
+[23:19:26.521] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+ ❯ room-redaction.test.mjs (1 test | 1 failed) 20ms
+   × REGRESSION R3: real moderation redaction survives status; empty result refuses 18ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  hub-replay.test.mjs > REGRESSION R4 rollout: absence after a pre-migration deletion is unknown and never safe to replay
+AssertionError: expected 'not_received' to be 'unknown' // Object.is equality
+
+Expected: "unknown"
+Received: "not_received"
+
+ ❯ hub-replay.test.mjs:79:23
+     77|  h.mem.tables.channel_hub_send_receipt_tombstones=[];
+     78|  const result=await h.ask();
+     79|  expect(result.state).toBe("unknown");
+       |                       ^
+     80|  expect(result.reason).toBe("unproven_absence");
+     81|  expect(result.exactReplayAllowed).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  room-redaction.test.mjs > REGRESSION R3: real moderation redaction survives status; empty result refuses
+AssertionError: expected '[sweep-test] removed content fixture' not to be '[sweep-test] removed content fixture' // Object.is equality
+ ❯ room-redaction.test.mjs:106:46
+    104|  const res=await status();
+    105|  expect(res.statusCode).toBe(200);
+    106|  expect(res.body.result.message.content).not.toBe(raw.content);
+       |                                              ^
+    107|  expect(res.body.result.message._moderation?.viewerVisibility).toBe("r…
+    108|  expect(res.body.result.message._moderation.admission.state).toBe("che…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 1 passed (3)
+   Start at  23:19:23
+   Duration  4.60s (transform 4.12s, setup 0ms, import 6.49s, tests 38ms, environment 0ms)

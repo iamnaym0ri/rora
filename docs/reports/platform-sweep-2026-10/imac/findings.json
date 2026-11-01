@@ -506,11 +506,12 @@
       "backend-logic/verseArch/verseService.js:10850 @ 3bcc2c8017e6338ce4e90bdb91bbbb353e511a06",
       "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-3bcc2c80/reviewer-vitest.txt",
       "docs/reports/platform-sweep-2026-10/imac/server-review-3bcc2c80.md",
-      "C/I: 9c0e35bd partially fixes current membership/channel/persona checks. Remaining R3: verseService.js10877 accepts a nonempty redacted moderation result, then10900/10814 re-fetch the original. Real readFilter returns removed_notice with text removed; real status returns200 with original fixture text. room-redaction.test.mjs + room-redaction-result.json in evidence/server-review-9c0e35bd."
+      "C/I: 9c0e35bd partially fixes current membership/channel/persona checks. Remaining R3: verseService.js10877 accepts a nonempty redacted moderation result, then10900/10814 re-fetch the original. Real readFilter returns removed_notice with text removed; real status returns200 with original fixture text. room-redaction.test.mjs + room-redaction-result.json in evidence/server-review-9c0e35bd.",
+      "C/I: 4f170af99548da92c9e8dbce3335fca5f9ac0375 correction accepted. Real moderation projection is retained by status and in-send replay, including removed_notice, stripped, under_review_notice and owner admission. Reviewer real-filter reproduction now redacts; empty-filter control is minimal410; candidate authority10/10 and retry9/9. See server-review-4f170af9.md; overall source CI gate remains separate."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "Keep accepted authority checks. Preserve the real moderation-approved projection, or minimal committed-unavailable; do not refetch unfiltered content. Test actual removed/stripped/owner-under-review shapes.",
+    "proposed_fix": "Implemented and independently accepted on source/fixtures; release/live verification remains. No further R3 product correction requested.",
     "owner_decision_needed": false
   },
   {
@@ -524,11 +525,12 @@
       "backend-logic/verseArch/channelHub/send/sendReceiptLookup.js:207 @ 3bcc2c8017e6338ce4e90bdb91bbbb353e511a06",
       "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-3bcc2c80/reviewer-vitest.txt",
       "docs/reports/platform-sweep-2026-10/imac/server-review-3bcc2c80.md",
-      "C/I/D: 9c0e35bd protects deletions after migration25 (6/6 candidate pgproof, race/negative control accepted), but pre-migration committed-and-deleted actions remain indistinguishable from absent. Exact25 rollout proof plus real lookup returns not_received/exactReplayAllowed=true; replay recreates text. hub-rollout.pgproof.mjs,hub-rollout-pg18.txt,hub-rollout-result.json in evidence/server-review-9c0e35bd."
+      "C/I/D: 9c0e35bd protects deletions after migration25 (6/6 candidate pgproof, race/negative control accepted), but pre-migration committed-and-deleted actions remain indistinguishable from absent. Exact25 rollout proof plus real lookup returns not_received/exactReplayAllowed=true; replay recreates text. hub-rollout.pgproof.mjs,hub-rollout-pg18.txt,hub-rollout-result.json in evidence/server-review-9c0e35bd.",
+      "C/I/D: 4f170af99548da92c9e8dbce3335fca5f9ac0375 correction accepted. Empty receipt/tombstone/held history returns unknown/unproven_absence and exactReplayAllowed=false. Exact25 rollout with real lookup and disposable PG writes0 during recovery; old9c lookup control writes1. Candidate lookup12/12 and PG9/9. See server-review-4f170af9.md; overall source CI gate remains separate."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "Keep tombstone/atomic refusal corrections. Add an authoritative rollout boundary or equivalent proof; legacy/unprovable absence is unknown with no replay permission. Test commit/lost-response/delete-before25/apply/status/recovery and new-action control.",
+    "proposed_fix": "Implemented and independently accepted on source/fixtures/disposable database; release/live verification remains. No further R4 product correction requested.",
     "owner_decision_needed": false
   },
   {

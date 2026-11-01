@@ -1,0 +1,13 @@
+ ..._SWEEP_2026-11-01_25_hub_receipt_tombstones.sql |  5 +-
+ backend-logic/tests/cs6HubReceiptLookup.test.mjs   | 20 +++++-
+ .../tests/cs6RoomStatusAuthority.test.mjs          | 71 +++++++++++++++++++++-
+ .../tests/hubReceiptTombstones.pgproof.mjs         | 32 ++++++++--
+ .../verseArch/channelHub/send/sendReceiptLookup.js | 13 ++--
+ backend-logic/verseArch/chat/roomOperation.js      |  2 +-
+ backend-logic/verseArch/verseService.js            | 26 +++++---
+ .../server/contracts/cs6-hub-receipt-contract.json | 51 ++++++++--------
+ .../server/contracts/cs6-room-retry-contract.json  | 15 ++---
+ .../release-2-2/hub-receipt-tombstones-pgproof.txt |  5 +-
+ .../server/release-2-2-source.md                   | 40 ++++++++++++
+ shared/legal/release.json                          |  8 +--
+ 12 files changed, 226 insertions(+), 62 deletions(-)
