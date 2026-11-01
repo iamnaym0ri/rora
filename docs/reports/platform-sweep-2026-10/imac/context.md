@@ -2,81 +2,78 @@
 
 ## 1. RESUME HERE
 
-Phase3 r3 / ios-release `imac-mvx4597b-nnbuh`: **R2.1 built; physical installation
-pending a fresh safe stopping point.** Read release21-iphone-receipt.md and
-`evidence/release21-78a8a608/` first. One BLOCKED handoff is owed after this docs commit; on retry check whether it
-posted. The only remaining prerequisite is the physicalphone safe stopping point. Last completed handoff#1606 passed
-serverbea6b2a7; native35b27392 passed server#1600.
+Phase3 r3 / ios-release `imac-mvx4597b-nnbuh`, retry a2: **exact R2.1 installed;
+image smoke/reversal incomplete (new P1 PS-FUNC-IOS-722).** Read
+release21-iphone-receipt.md and evidence/release21-78a8a608/receipt.json first.
+A2 blocked handoff is owed after this docs commit; check this execution's board
+messages before doing anything. A1 blocked#1624 at docs d9cdb577 is superseded
+for phone availability and installation only. Prior reviews#1606/#1600 carry.
 
-Inputs#1608 release-source and#1617 deploy-verified, R
-78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd, source refserver/platform-sweep-r.
-Causationdc6e6285-317a-4ec4-9610-1eb59475a942; phones-available#1395.
-Exact R fetched; all4 release artifacts and3 deploy artifacts hash verified.
-No review repeated. Release2.2 work is context only; do not incorporate it here.
+Exact R78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd, inputs#1608/#1617/#1395;
+causationdc6e6285-317a-4ec4-9610-1eb59475a942; refserver/platform-sweep-r.
+Fetched exactR; source and all input artifact hashes already verified in a1.
+R2.2 WIP is context only: never incorporate without a new assignment.
 
-Native R tree50736967 =35b27392;42/42 files exact after sync.349bindings valid,
-activationAllowed=false;3Vercel guardsfalse. Only frontend delta from installed
-R85b10e22 is PrivacyInfo.xcprivacy. No product edits this turn.
-Ordinary signed Debug1.0.0(1), Xcode26.3/SDK26.2 build passes. Signature deep/strict,
-family[1], both Apple entitlements.15collected types across3 privacy manifests,
-PhoneNumber included; manifest2d81a646a2ad25324215c00129c823d8cf726f6c4e0c7fe5e0bc349c9673d0ee.
-All154 webassets byte-identical to prior installedR85 build. npm ci exactlock
-2105a67b and ordinary mobile build pass; two inherited AppIntents warnings only.
+Owner retry found unlocked idle Feed/account28, old R85 bundle URL, no prior
+install marker. check_go approved WDA and ios-install with state_verified.
+Saved signed Debug1.0.0(1), Xcode26.3/SDK26.2, family[1], both Apple entitlements,
+ZIP62204098e178e3c311140f966110b68020e3a688c9620da467c648dfaee20cb1 reused;
+ONE in-place install succeeded. No app rebuild. Current bundle URL:
+file:///private/var/containers/Bundle/Application/36E85CD1-3822-4F68-9B1B-BFD6B9CF8CB9/App.app/
+Actual installed manifest read through native Filesystem bridge:15types,
+PhoneNumber present, SHA2d81a646a2ad25324215c00129c823d8cf726f6c4e0c7fe5e0bc349c9673d0ee.
+All154 installed webassets match signedartifact. Native42files equal35b27392,
+349bindings valid,activationAllowed=false,3Vercelguardsfalse. No product changes.
 
-READY ARTIFACT: `.b6-builds/platform-sweep-release21-78a8a608/Rora-78a8a608.app.zip`
-sha62204098e178e3c311140f966110b68020e3a688c9620da467c648dfaee20cb1.
-App00f8b4c541015c7b9638ad7c016e81017097e1c8af1dbacb5eb3915ed34c7259;
+Artifact stays .b6-builds/platform-sweep-release21-78a8a608/Rora-78a8a608.app.zip.
+Appsha00f8b4c541015c7b9638ad7c016e81017097e1c8af1dbacb5eb3915ed34c7259;
 dylibc4fa43b08112d3495cf88cc45c2cadf3af3b06427b42cdcff0a9eae2ecbb9809.
-Source/app/DerivedData in same task-specific build folder. Reuse on retry; do
-not rebuild or repackage a different artifact. verify-build.py refuses if ZIP
-already exists. signed-build.json is the hash/manifest record.
+install-attempt.json/install-receipt.json and publish-attempt.json exist.
+**Never rerun install-once.py or publish-once.py.**
 
-PHONE STOP: first01Nov00:51Z native screenshot was Mail. No safe stopping point;
-background Rora Inspector attempt found no page. No tap/activation/install/flow/
-account or storage/network change. WDA+forwards stopped. Private capture kept
-only in .b6-builds. Asked owner to leave phone unlocked on RoraFeed and confirm
-free; no affirmative answer yet. User asked status; answered, work continued.
-No fresh account/draft read completed. Last installed/confirmed state is R85
-receipt below; never represent historical preservation as today's check.
-No social action, no upload or reversal this turn. No user email. No AppleID,
-provider or consent tap. MAIN UI TOUCHED:none. Skill:rora-iphone.
+722: ONE native POST /verses/aesthetic/posts/create at2026-11-01T01:14:15.822378Z,
+cancelled01:14:27.826468Z, noHTTPresponse/postId/uploadId. Account28/persona1,
+existing AestheticVerse1,Onlyme,caption [sweep-test] iPhone R2.1 20261101.
+Generated144x144 two-colour PNG hash8057b695656a84ae047134e3807b6336c5723dc2ad4b2ce7c96559934214e714.
+UI Can’t reach Rora/Retry. Never pressed Retry; it builds new FormData/new
+Idempotency-Key, without durable Aesthetic operation recovery (Reader-only).
+2own-list reads show33rows/0captionmatches (JS200/wire304); not no-write proof.
+No ID or reversal. Server-side cause unknown. Do not claim duplicate or exposure.
 
-SIGNED-OUT SCREENSHOTS COMPLETE: clean task-owned Simulator
-D2629951-22D9-47A7-980A-A21B9EF6FA6C(iPhone16/iOS26.3) now shut down. Both Safari
-app.rorasocial.com and exactR2.1 ordinary app show all3buttons,whiteApple/logo/
-ContinuewithApple. No provider or consenttap, noAppleID/account. Screenshots
-`signin-web-simulator.png` and `signin-r21-simulator.png`; artifact JSON verifies
-all154simwebassets and15-typemanifest equal signedphysicalartifact. InitialSafari
-2-buttonstate did notpersist; no persistentwebfinding. No physicalphone proof.
-Desktopremoteautomationdisabled;settinguntouched. No uploadorstoreaction.
+## 2. Next step and current phone state
 
-## 2. Next step
+Server read-only correlation by account/Verse/UTC/route/caption/filehash must
+return authoritative object/post/hold IDs or no-write proof before scoped
+cleanup. Coordinator routes722 to server/android (check overlap with R2.2).
+Any production cleanup write belongs in an owner-granted release. Retry this
+execution only for missing authoritative reconciliation/cleanup/benign proof;
+do not reinstall, resend, attach again or manually erase a journal row.
+The required publish/reversal task cannot yet be certified; blocked fallback
+holds ios-installed/release-verification until complete. No new product fix by
+imac in other territories. Owner retry after recovery input, not elapsed time.
 
-Owner leaves iPhone unlocked on RoraFeed and confirms it is free, then retries
-this execution. Before install: skill, fresh screenshot and account28/me200,
-all drafts/failed actions/pending work hash-and-shape read; compare immediately
-preinstall baseline, not stale R85 hash if owner legitimately changed a draft.
-check_go ios-build if starting WDA;check_go ios-install directly before install.
-Use READY artifact above. No uninstall/logout/accountswitch/networkchange.
-Evidence helpers are ready in release21-78a8a608; install-once.py requires
-freshinitial+preinstall reads and oneattempt marker. It has not run.
+Final01Nov01:18:33.545Z Feed/account28/me200/BODY/no dialog. Original5rows and
+push hashes exactly unchanged. Fresh preinstall working=durable
+241c05b48461d8a186eb8ec477ea528a647cdaa22f441384960384dad3360e9f.
+Only extra row is OWN uncertain draft:aesthetic:1:1:new:caption,private,
+missingFiles=[sweep-test-colours.png]. Exact row saved uncertain-draft.json.
+Final working=durable892c1d37e1b2ce7abd10dbaeb795df88eb77c8328e1f621fa53b1bf9120228e3;
+counts2drafts/3failedactions/1original717mutation. Keep this uncertainty intact.
+Used Inspector same-origin returnFeed to avoid dirty-discard handler, then
+nativeFeed tap and fresh read. Not nativeBack proof. File setup was Inspector
+NativeFileInput, not nativepicker. WDA/forwards stopped; Simulator shut down.
 
-Then exact installed manifest/build/asset receipt, one newly generated two-colour
-image in existing AestheticVerse1, account28/persona1,Onlyme,[sweep-test]newcaption;
-status-first once-onlypublish and nativeRemove, prove GET404/listabsence, ledger.
-Use priorR2helpers as pattern; never replay their hardcodedpost3491. Finalaccount
-and recovery hashes equal freshbefore,Feed,no keyboard/modal;stopWDA. PublishONE
-installed/ios-installed boundR2.1 toserver (not ios-source). No realAppleID or
-consent;703provider/revocation remains separateowner-presentO16step.
-
-No owner answer/time passing is permission. If no safe point, preserve built
-artifact and publishblocked; exact ownerstep+adminretryimacimac-mvx4597b-nnbuh.
-PS-3.11/3.16/4.04 remainin_progress; screenshot portion complete; no owneracceptance/storearchive/seal.
-Store record stillownercreated; nevercreate/upload. No useremail withoutspecificyes.
+Signed-out screenshots DONE in a1: signin-web-simulator.png (Safari live) and
+signin-r21-simulator.png (ordinary exactR app), all3providerbuttons,whiteApple/
+logo/ContinuewithApple. No provider/consent taps or AppleID. Don't repeat.
+703 real login/revocation remains separateowner-present O16step. No phone logout,
+accountswitch,networkchange,calls,useremail,storeupload,legalactivation/deploy.
+MAIN UI TOUCHED:none. Skill:rora-iphone. PS-3.11/3.16/4.04 remainin_progress.
+Five inherited untracked entries retained; no reset/clean. No owneracceptance.
 
 ## 3. Open items, decisions, review state
 
-- Local findings21:3P0/10P1/8P2;9fixed-unverified/2open/3verified/5deferred/
+- Local findings22:3P0/11P1/8P2;9fixed-unverified/3open/3verified/5deferred/
   1accepted-risk/1duplicate. JSON is authoritative locally; canonical register
   reconciliation belongs to server/coordinator. No owner acceptance or seal.
 - 704/719/720 scoped iPhone verified as above. Prior implementation/review facets
@@ -87,12 +84,13 @@ Store record stillownercreated; nevercreate/upload. No useremail withoutspecific
   olderclient returned404 without receipt; Publish/Discard disabled. This turn
   did NOT use newly live route or clean this row. Await a separate assigned
   status-first cleanup; never manual erase/reupload/blindretry.
+- 722 OPEN P1: see resume; one Aesthetic create timed out, uncertain own draft retained. No retry/cleanup until server correlation.
 - 721 fixed-unverified/P1: corrected and independently accepted C/D atbea6b2a7; source blocker cleared, release application/receipt still separate.
 - 703 OPEN: native capability signed/present; provider login and O16 deletion
   revocation proof separate. No Apple consent tap this turn. Only owner-created
   O16 disposable account on emulator/isolated browser, owner signs in; never28/30.
 - 700/701 prior source/archive/installed facets carry; newPhoneNumber is now
-  implemented/compiled, independently reviewed#1600 and in the READY R2.1 signed artifact; not installed. Final store
+  installed and actual manifest bytes verified on R2.1; independently reviewed#1600. Final store
   validation remains separate.715 store registration owner-gated.702 accepted.
 - 031/910 native age bridge signed; consent presentation evidenced earlier;
   complete provider/store enforcement unverified. Age/country tests mocks or
@@ -125,21 +123,6 @@ BOUND FILES FINAL:yes;349bindings at installedR. New native manifest path is
 unbound. Reviewed server37f15ac0 changes only the worker binding;349/349 valid.
 No binding or shared/legal edit authored in this review.
 
-## 4. Historical R85 phone preservation (carried; not the current fresh read)
-
-Final31Oct21:54:30.798Z account28/me200, MainFeed, BODY/no dialog/keyboard.
-All5 rows exact before/installed/final:1draft/3failed/1old717mutation.
-Working=durable SHA
-`241c05b48461d8a186eb8ec477ea528a647cdaa22f441384960384dad3360e9f`.
-Push hashes exact. VoiceOver/text-size/network/account settings untouched.
-Automation, runner, both forwards STOPPED; lock free. Initial postinstall route
-was own profile; no owner-use evidence or consent prompt. ReturnedFeed natively.
-
-Artifacts and private captures under `.b6-builds/platform-sweep-release2-85b10e22`.
-Private screens/storage are not committed. Evidence folder has hash/shape-only
-preservation, signed build/install, allasset hashes, network paths/status only,
-Settings keyboard screenshot, generated PNG and one-upload/reversal receipt.
-Five inherited untracked entries remain; do not clean/reset them.
 
 ## 5. What not to redo
 

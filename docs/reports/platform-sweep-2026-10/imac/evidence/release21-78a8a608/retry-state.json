@@ -1,0 +1,26 @@
+{
+  "at": "2026-11-01T01:10:44.704804+00:00",
+  "attempt": "a2",
+  "priorBlockedMessage": 1624,
+  "iosBranch": "d9cdb5772e3ecddb1f39631fc96dc6ed11f95baa",
+  "release": "78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd",
+  "priorInstalled": {
+    "appClip": false,
+    "builtByDeveloper": true,
+    "bundleIdentifier": "com.rorasocial.app",
+    "bundleVersion": "1",
+    "defaultApp": false,
+    "hidden": false,
+    "internalApp": false,
+    "name": "Rora",
+    "removable": true,
+    "url": "file:///private/var/containers/Bundle/Application/B82CAFC9-4130-42D9-BC8D-79A316442C30/App.app/",
+    "version": "1.0.0"
+  },
+  "matchesR85InstallURL": true,
+  "physicalInstallMarkerAbsent": true,
+  "publishMarkerAbsent": true,
+  "savedZipExact": true,
+  "savedSignedAppExact": true,
+  "phoneState": "Fresh idle Feed/account28/no dialog or keyboard; initial preservation confirms five unchanged rows"
+}

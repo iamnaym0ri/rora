@@ -1,7 +1,6 @@
 {
-  "at": "2026-11-01T01:04:17.186583+00:00",
-  "wdaStopped": true,
-  "runnerStopped": true,
-  "forwardsStopped": true,
-  "lockFree": true
+  "wda": null,
+  "forward8100": null,
+  "forward9100": null,
+  "runnerPid": null
 }

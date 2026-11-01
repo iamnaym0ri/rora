@@ -1,0 +1,31 @@
+{
+  "at": "2026-11-01T01:17:42.804Z",
+  "account": 28,
+  "method": "read only exact new sweep draft; original values not exported",
+  "rows": [
+    {
+      "account": 28,
+      "key": "draft:aesthetic:1:1:new",
+      "type": "draft",
+      "at": 1793495646129,
+      "value": {
+        "caption": "[sweep-test] iPhone R2.1 20261101",
+        "vibeTags": [],
+        "vibeInput": "",
+        "visibility": "private",
+        "contentWarning": false,
+        "primaryAesthetic": "",
+        "missingFiles": [
+          "sweep-test-colours.png"
+        ],
+        "fileRefusal": ""
+      }
+    }
+  ],
+  "ui": {
+    "caption": "[sweep-test] iPhone R2.1 20261101",
+    "error": "Can\u2019t reach Rora Retry",
+    "visibility": "Only me",
+    "media": 1
+  }
+}

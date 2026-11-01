@@ -1,0 +1,114 @@
+Exact source 78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd; read-only excerpts; no product edit.
+
+rora-frontend/src/axios.jsx
+24: axios.defaults.xsrfHeaderName = "X-CSRF-Token";
+25: const configuredTimeout = Number(import.meta.env?.VITE_API_REQUEST_TIMEOUT_MS);
+26: const API_REQUEST_TIMEOUT_MS = Number.isFinite(configuredTimeout)
+27:     ? Math.min(60_000, Math.max(3_000, Math.round(configuredTimeout)))
+28:     : 12_000;
+29: axios.defaults.timeout = API_REQUEST_TIMEOUT_MS;
+30: const uploadAttempts = new WeakMap();
+31: let cachedCsrfToken = "";
+173:         operationKey: config.headers?.get?.('Idempotency-Key') || config.headers?.['Idempotency-Key'] || null });
+174:     config.headers = config.headers || {};
+175:     if (typeof FormData !== 'undefined' && config.data instanceof FormData && !config.headers['Idempotency-Key']) {
+176:         if (!uploadAttempts.has(config.data)) uploadAttempts.set(config.data, requestId());
+177:         config.headers['Idempotency-Key'] = uploadAttempts.get(config.data);
+178:     }
+179:     if (!config.headers["X-Requested-With"]) {
+
+rora-frontend/src/verses/aestheticPhone/AestheticPhoneComposer.jsx
+601:     };
+602:
+603:     const isEdit = mode === "edit" && postId;
+604:     if (isEdit) meta.postId = postId;
+605:
+606:     const fd = new FormData();
+607:     fd.append("meta", JSON.stringify(meta));
+608:     for (const m of media) {
+609:       if (m.file && m.status !== "removed") {
+610:         fd.append("media", m.file, m.file.name || "media");
+611:       }
+612:     }
+613:
+614:     const endpoint = isEdit ? UPDATE_ENDPOINT : CREATE_ENDPOINT;
+615:
+616:     try {
+617:       const res = await axios.post(endpoint, fd, {
+618:         headers: { "Content-Type": "multipart/form-data" },
+619:         onUploadProgress: (evt) => {
+620:           if (!evt || !currentSubmission()) return;
+621:           if (evt.total) setUploadProgress(Math.min(1, evt.loaded / evt.total));
+622:           else if (evt.progress != null) setUploadProgress(Math.min(1, Number(evt.progress) || 0));
+623:         },
+624:       });
+625:       if (!currentSubmission()) return;
+674:       setRefusedFingerprint(failure.outcome === EDIT_OUTCOME.REFUSED ? currentFingerprint : null);
+675:       setUploadError(failure.notice || err?.response?.data?.error || err?.message || "Upload failed. Tap retry to try again.");
+676:       setUploading(false);
+677:       return;
+678:     }
+679:     setUploading(false);
+680:   }, [canPost, media, verseId, verseType, caption, primaryAesthetic, vibeTags, derivedHashtags, visibility, contentWarning, mode, postId, currentFingerprint, discardSavedDraft, emitIntent, draftScope, setFileRefusal, setMissingFiles]);
+681:
+682:   const retryFailedSubmit = useCallback(() => {
+683:     setUploadError("");
+684:     setUploadProgress(0);
+685:     submit();
+686:   }, [submit]);
+687:
+
+backend-logic/verseArch/verseService.js
+13811: export async function createAestheticPost(req, res) {
+13812:   // A keyed Reader create (VERSE-B6 SR6-01) and its scope; read by the catch below.
+13813:   let readerOperation = null;
+13814:   let readerScope = null;
+13815:   try {
+13816:     const traceId = getTraceId(req);
+13817:     const meta = safeJsonParse(req.body?.meta, {});
+13848:
+13849:     const subAcc = await ensureSubaccount(ctx);
+13850:     if (!subAcc) throw new Error("No subaccount found for verseType");
+13851:
+13852:     const caption = String(meta.caption || "").trim();
+13853:     const hashtags = normalizeHashtags(meta.hashtags);
+13854:
+13855:     // Verse System V2 — Feed V2 semantic fields. All optional. The DB layer
+13856:     // defaults to image_dominant/masonry/gallery (matching the live Aesthetics
+13857:     // experience) so existing post-creation calls remain valid.
+13858:     const v2 = pickFeedV2Fields(meta);
+13859:
+13860:     // Reader recipe (editorial_journal.reader): preserve metadata.reader for
+13861:     // Reader works behind the server-side manifest guard. Non-Reader posts skip
+13862:     // this entirely and keep the legacy aesthetic-only metadata shape.
+13863:     let readerMeta = null;
+13864:     const readerContext = await isReaderVerseContext(ctx);
+13865:     const rawReaderCreate =
+13866:       meta && typeof meta.reader === "object" && !Array.isArray(meta.reader) ? meta.reader : null;
+13867:     if (readerContext) {
+13868:       const authority = await resolveReaderPublicationAuthority({ verseId: numericVerseId, userId });
+13869:       if (!authority.ok) {
+13870:         return res.status(authority.status).json({
+13871:           ok: false,
+13872:           error: authority.status === 403 ? "Only the Reader owner can publish works." : "Reader not found.",
+13892:         });
+13893:       }
+13894:       // VERSE-B6 C6-OP.1 (SR6-01..03): a keyed create is one durable B5
+13895:       // operation. Recover a committed one FIRST, before any admission check
+13896:       // that only a new create needs (references, body limits, the gate), so a
+13897:       // retry learns the truth about its own earlier submission.
+13898:       const keyed = await readerCreateOperation(req, meta, userId);
+13899:       if (!keyed.ok) {
+13900:         return res.status(400).json({ ok: false, error: "Invalid retry key.", code: keyed.code });
+13901:       }
+13902:       readerOperation = keyed.operation;
+13903:       readerScope = { verseId: numericVerseId, userId };
+13904:       const recovered = await recoverReaderCreate(readerOperation, readerScope);
+13905:       if (recovered) return sendReaderCreateOutcome(res, recovered);
+13906:       const { reader, errors } = normalizeReaderMetadata(rawReaderCreate, { mode: "create" });
+13931:     const files = Array.isArray(req.files) ? req.files : [];
+13932:     const media = await buildMediaFromMetaAndFiles(meta.mediaMeta, files, {
+13933:       folder: `verse/${verseType}/posts/${userId}`,
+13934:       // Keyed: a racing retry writes the same object keys, never orphans.
+13935:       requestKey: readerOperation?.id,
+13936:     });

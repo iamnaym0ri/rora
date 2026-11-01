@@ -1,20 +1,26 @@
-# Release 2.1 iPhone build and installation checkpoint
+# Release 2.1 iPhone installation and incomplete smoke receipt
 
-PLATFORM-SWEEP r3 / ios-release / execution `imac-mvx4597b-nnbuh`.
-Exact release: `78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd`.
-Inputs: release-source #1608, deploy-verified #1617, phones-available #1395;
-causation `dc6e6285-317a-4ec4-9610-1eb59475a942`.
-Report branch ios/platform-sweep, base73465ca1.
+PLATFORM-SWEEP r3 / ios-release / execution `imac-mvx4597b-nnbuh`, retry a2.
+Exact release `78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd`, inputs #1608/#1617/#1395;
+causation `dc6e6285-317a-4ec4-9610-1eb59475a942`. Report base d9cdb577.
 
-**BLOCKED on the phone safe stopping point. Built and independently source-reviewed; physical installation has not happened.** A fresh native
-screen at 01Nov00:51Z showed another application (Mail), not an idle Rora screen.
-No safe stopping point was established. The user later asked for status; that was not confirmation that the phone was free. An account-preservation Inspector read
-found no Rora page and made no mutation. No tap, app activation, install, logout,
-account switch, network change, upload or user email followed. Automation stopped.
-The task's explicit safe-stopping-point rule blocks the physical install until
-the owner leaves the phone unlocked on Rora Feed and confirms it is free.
-Requested action: owner: leave the iPhone unlocked on Rora Feed, confirm it is
-free for the install, then run `admin retry imac imac-mvx4597b-nnbuh`.
+**Installed successfully in place; the required image publish/reversal proof is incomplete.**
+New P1 **PS-FUNC-IOS-722** records one timed-out create with no outcome receipt.
+Do not mark the iPhone release smoke verified or the new ledger entry reversed.
+No reinstall, Retry, discard or reupload is needed until the server reconciles
+that exact attempt. The task's incomplete-work fallback is a blocked handoff;
+the requested next work is server read-only correlation and coordinator routing,
+not another phone install or production deploy.
+
+A1 ended blocked #1624 because the phone was in Mail. On the owner retry, fresh
+state showed an idle unlocked Rora Feed, account28 and the old R85 bundle URL.
+There was no prior R2.1 install marker. The exact saved ZIP and signature matched,
+so no app rebuild occurred. Remote refs, the exact release and board state were
+checked before mutation; check_go approved WDA start and ios-install with that
+state_verified evidence. One devicectl install succeeded. New bundle URL:
+`file:///private/var/containers/Bundle/Application/36E85CD1-3822-4F68-9B1B-BFD6B9CF8CB9/App.app/`.
+No account, network or legitimate owner data was reset. This supersedes the a1
+installation-pending statement retained in checkpoint-receipt.json.
 
 ## Exact source and signed build (C)
 
@@ -44,13 +50,10 @@ Age Range entitlements present. Two inherited AppIntents metadata-skip warnings.
 
 The signed bundle contains three privacy manifests and an aggregate **15 data
 types**, including optional TAKE IT DOWN PhoneNumber (linked, no tracking,
-AppFunctionality). App manifest equals the exact source bytes. The installed
-phone bundle has **not** been updated or verified this turn; this is artifact
-proof only. This is a development build, not an App Store archive or validation.
+AppFunctionality). App manifest equals the exact source bytes. The installed phone manifest was read through the existing native Filesystem bridge at 01Nov01:11:35Z: exact hash,15 types,PhoneNumber present. All154 installed web assets match. This is a development build, not an App Store archive or validation.
 
 ZIP: `/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release21-78a8a608/Rora-78a8a608.app.zip`.
-Do not rebuild on retry: verify this artifact and use it after a fresh account28
-preservation read and check_go ios-install approval.
+This exact artifact was installed once in a2. Do not reinstall on a retry.
 
 ## Signed-out page (I, not physical phone evidence)
 
@@ -77,29 +80,79 @@ AppleScript attempts did not return and were cancelled. Simulator initial URL
 open timed out during first boot; after boot, ordinary open succeeded.
 No screenshot is physical touch proof. The task-owned Simulator was shut down.
 
-## Preservation, social ledger and limits
+## Preservation and physical observations (P2/I)
 
-No fresh account/draft snapshot could be completed because Rora was not open.
-Do not claim today's preservation hashes match. Last confirmed physical receipt
-is #1588/#1591, R85b10e22: account28;1draft/3failed actions/1old717mutation;
-working=durable hash241c05b48461d8a186eb8ec477ea528a647cdaa22f441384960384dad3360e9f.
-That is carried historical evidence, not today's read. No existing recovery row
-was touched. The old717 upload ca58256e remains for a separately assigned cleanup.
+Fresh account28/me200 reads immediately before and after install agree on all
+five original journal rows and push hashes: one message draft, three failed
+shares, and the original717 Showcase mutation. Working and durable before hash:
+`241c05b48461d8a186eb8ec477ea528a647cdaa22f441384960384dad3360e9f`.
+The postinstall app opened its own profile. Native navigation entered existing
+AestheticVerse1/persona1 and an empty composer. Every tap used a fresh screen
+and target. File attachment was Inspector setup at the existing NativeFileInput
+boundary (I); native picker behavior is not claimed. Caption typing, visibility,
+keyboard dismissal and the single Post used native input.
 
-Social ledger delta: zero. No upload ID or reversal exists for R2.1 yet.
-The required one generated Only-me Aesthetic image and its reversal remain
-unperformed. Reuse the R2 flow with a new caption and one-attempt/status-first
-guards only after the phone is free; never replay post3491 or the old717 upload.
+Only-me caption: `[sweep-test] iPhone R2.1 20261101`.
+Generated144×144 PNG:422bytes, two coloured rectangles, SHA256
+`8057b695656a84ae047134e3807b6336c5723dc2ad4b2ce7c96559934214e714`.
+There was no other social action, counterparty or Main post.
 
-PS-3.11 remains in_progress: installation and live benign proof outstanding.
-PS-4.04 remains in_progress:15-type artifact verified; installed/store validation
-separate. PS-3.16/703 remains in_progress/open: provider button observation is not
-provider login or O16 deletion/revocation. Never use accounts28/30 for deletion.
-Unchanged physical704/719/720 and native031 evidence carries by source identity.
-No owner acceptance, final store build, legal activation or seal claim.
-MAIN UI TOUCHED:none. SKILLS USED:rora-iphone
-(`/Users/josh/.codex/skills/rora-iphone/SKILL.md`); batch SWEEP-SOCIAL overrides its
-older social-action prohibition, but no social action occurred here.
+## PS-FUNC-IOS-722 — unresolved create and safe stopping point
+
+| UTC 1 November | Observed result |
+| --- | --- |
+|01:14:15.822378|ONE POST /verses/aesthetic/posts/create sent.|
+|01:14:27.826468|Request cancelled after12.004s; no HTTP response, post ID or upload ID.|
+|01:14:29.771|Composer shows “Can’t reach Rora” with Retry.|
+|01:15:03.314 and01:16:48.518|Two read-only own-list checks:33rows,0 exact-caption matches. JavaScript status200; wire304 cache revalidation both times.|
+|01:18:33.545|Final Feed, account28/me200, BODY,0dialogs; original5rows and push hashes unchanged, one additional own sweep draft retained.|
+
+List absence does not prove there is no staged upload, held post or committed
+write. No authoritative receipt exists. No Retry, reupload, Remove or discard
+was attempted; reversal is **unverified**, not complete. The server-side cause
+is unknown; no duplicate or fail-open publication is claimed.
+
+Source at exact R corroborates the recovery gap: axios.jsx:25-29 sets the
+12-second default; :175-177 gives each FormData object an Idempotency-Key held
+only in a WeakMap. AestheticPhoneComposer.jsx:604 creates fresh FormData and
+:617 posts it; :682-686 Retry calls submit again. The saved draft has no durable
+operation receipt. verseService.js:13813,13898-13905,13931-13935 only establishes
+Reader operation recovery/requestKey; predefined Aesthetic uses the unkeyed
+branch. This is distinct from717 Showcase and707 read failures. No product edit
+was made. Server/client owners must reconcile against any ongoing R2.2 fix.
+
+The exact new row `draft:aesthetic:1:1:new` is retained with caption,private
+visibility and missingFiles=[sweep-test-colours.png]. The generated file is in
+this evidence folder. Reattachment would start a new upload: do not do it until
+reconciliation. Inspector same-origin navigation returned to Feed without
+triggering the dirty-composer discard path; a subsequent native Feed tap and
+preservation read confirmed the safe screen. This is not native Back proof.
+Final working=durable hash:
+`892c1d37e1b2ce7abd10dbaeb795df88eb77c8328e1f621fa53b1bf9120228e3`.
+Counts:2drafts/3failed actions/1original717mutation. The extra row is intentional
+preservation of an uncertain result, not cleanup. WDA and both forwards stopped;
+Simulator already shut down. VoiceOver, text size, networking and account unchanged.
+
+## Next action and limits
+
+Server: correlate the single request read-only using account28,persona1,Verse1,
+the UTC window, route, caption and file hash above. Return authoritative
+post/upload/hold IDs or verified no-write evidence, plus scoped cleanup steps.
+Any production cleanup write must use an owner-granted release. Coordinator:
+route722 to the client/server owners and hold release reconciliation until the
+benign publish/removal proof and ledger cleanup are complete. After authoritative
+recovery input, retry this execution for only the missing work; do not reinstall.
+
+PS-3.11 remains in_progress: physical installation passed, smoke/reversal open.
+PS-4.04 remains in_progress: the15-type manifest is now installed and verified;
+store archive/validation remains separate. PS-3.16/703 remains open: both requested
+signed-out screenshots are complete, no provider or Apple consent tap; login and
+O16 deletion/revocation need the separate owner-present step. Never delete28/30.
+No owner acceptance, legal activation or seal. No call or user email. No production
+SQL/deploy/env change. Unchanged704/719/720 and native031 facets carry by identity.
+MAIN UI TOUCHED: none. SKILLS USED: rora-iphone
+(/Users/josh/.codex/skills/rora-iphone/SKILL.md); batch SWEEP-SOCIAL authorizes the
+single own private generated test image. No store record was created or uploaded.
 
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/release21-iphone-receipt.md
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/release21-78a8a608

@@ -698,3 +698,18 @@ Full evidence, final CI read and remaining release gates are in the delta report
 ## Release2.1 checkpoint (1 November UTC)
 
 ExactR78a8a608 signed development build verified;15-type manifest includesPhoneNumber. Physical install and upload pending owner safe stopping point. No social action, account/session change, or fresh-preservation claim. Signed-out Simulator capture is separate from physical evidence; details in [release21-iphone-receipt.md](release21-iphone-receipt.md).
+
+## 1 November UTC — R2.1 retry a2 installation, smoke incomplete
+
+R78a8a608 installed once in place from saved ordinary signed ZIP62204098; actual
+installed native manifest2d81a646 matches source,15types includingPhoneNumber;
+154/154 installed web assets match. Account28/original5rows/push hashes preserved.
+Signed-out Safari/Simulator three-provider screenshots carry from a1; no login.
+One private generated Aesthetic image create cancelled at12.004s with no receipt;
+new PS-FUNC-IOS-722 P1/open. No Retry, no ID, no reversal. Two own-list reads show
+no caption match but do not establish no-write. Own uncertain sweep draft retained;
+final Feed, original data exact, automation stopped. Task proof incomplete: server
+read-only reconciliation and scoped cleanup needed before release verification.
+Local findings now22:3P0/11P1/8P2;9fixed-unverified/3open/3verified/5deferred/
+1accepted-risk/1duplicate. Full receipt: release21-iphone-receipt.md and
+evidence/release21-78a8a608/receipt.json. MAIN UI TOUCHED:none; skill:rora-iphone.
