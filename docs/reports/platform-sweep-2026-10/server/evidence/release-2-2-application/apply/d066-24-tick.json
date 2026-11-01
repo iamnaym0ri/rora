@@ -1,0 +1,31 @@
+{
+ "at": "2026-11-01T18:13:08.493Z",
+ "case": "24-tick",
+ "role": "service_role",
+ "rolledBack": true,
+ "session": "postgres",
+ "before": {
+  "control": "{\"singleton\":true,\"mode\":\"off\",\"cycle\":0,\"cycle_started_at\":null,\"cycle_completed_at\":null,\"batch_size\":4,\"min_cycle_interval\":\"7 days\",\"updated_at\":\"2026-11-01T18:11:42.602541+00:00\"}",
+  "items": 0,
+  "mode_log": 0,
+  "withholds": 0,
+  "events": 0
+ },
+ "as": "service_role",
+ "result": [
+  {
+   "v": {
+    "mode": "off"
+   }
+  }
+ ],
+ "after": {
+  "control": "{\"singleton\":true,\"mode\":\"off\",\"cycle\":0,\"cycle_started_at\":null,\"cycle_completed_at\":null,\"batch_size\":4,\"min_cycle_interval\":\"7 days\",\"updated_at\":\"2026-11-01T18:11:42.602541+00:00\"}",
+  "items": 0,
+  "mode_log": 0,
+  "withholds": 0,
+  "events": 0
+ },
+ "unchanged": true,
+ "pass": true
+}

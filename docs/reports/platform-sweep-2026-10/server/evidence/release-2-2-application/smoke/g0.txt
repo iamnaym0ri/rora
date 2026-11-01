@@ -1,0 +1,11 @@
+2026-11-01T18:22:22Z
+railway edge (CNAME target necap9ra.up.railway.app) ip: 69.46.46.98
+direct /rora/main/legal/catalog: 403 {"ok":false,"code":"origin_not_allowed","message":"Forbidden."}
+Cloudflare /rora/main/legal/catalog: 200 {"schemaVersion":1,"documents":{"terms:2026-03-12:0fd2e027afe65b6a":{"id":"terms:2026-03-1
+direct /rora/main/auth/signup/mode: 403 {"ok":false,"code":"origin_not_allowed","message":"Forbidden."}
+Cloudflare /rora/main/auth/signup/mode: 200 {"mode":"public","waitlistUrl":"https://join.rorasocial.com","available":true}
+direct /rora/main/auth/providers: 403 {"ok":false,"code":"origin_not_allowed","message":"Forbidden."}
+Cloudflare /rora/main/auth/providers: 200 {"providers":{"google":{"available":true},"discord":{"available":true},"apple":{"available
+direct /health: ok 1a3d4bd4c4ca8a4c861b725ea3de61cbe27c542a
+Cloudflare /health: 200
+cf-ray present through Cloudflare: 1

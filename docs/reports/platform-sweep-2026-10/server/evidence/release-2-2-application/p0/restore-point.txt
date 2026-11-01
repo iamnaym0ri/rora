@@ -1,0 +1,11 @@
+2026-11-01T18:05:15Z
+enabled
+Mon 2026-11-02 04:17:25 UTC  10h Sun 2026-11-01 04:15:20 UTC 13h ago rora-recovery.timer rora-recovery.service
+Result=success
+ExecMainExitTimestamp=Sun 2026-11-01 04:16:16 UTC
+ExecMainStatus=0
+{"state":"succeeded","completedAt":"2026-11-01T04:16:16.179436+00:00","durationSeconds":55.2,"bytes":262228241,"objects":517,"point":"rora-recovery-20261101T041548Z.cms","destinationMode":"same_host","survivesHostLoss":false,"error":null}
+{"keepDaily":7,"windowStartsAt":"2026-10-26T00:00:00+00:00","points":7,"removed":1,"unrecognized":0,"newestPointAt":"2026-11-01T04:15:48+00:00","oldestPointAt":"2026-10-26T04:17:57+00:00","lastUsablePointPastWindow":false}
+{"required":false,"escalated":false,"reasons":[]}
+"(no offhost key)"
+bytes,completedAt,destinationMode,durationSeconds,keyDecryption,objects,point,retention,review,state,survivesHostLoss

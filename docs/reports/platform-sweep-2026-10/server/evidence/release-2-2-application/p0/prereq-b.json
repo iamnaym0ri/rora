@@ -1,0 +1,77 @@
+{
+ "at": "2026-11-01T18:05:06.791Z",
+ "queries": [
+  {
+   "label": "[24] tables present (pg_class by schema and name)",
+   "sql": "SELECT n.nspname||'.'||c.relname AS rel, c.relkind FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace\n     WHERE (n.nspname, c.relname) IN (('storage','objects'),('public','owned_media_objects'),('public','media_storage_references'),('public','media_storage_fences'),('public','child_safety_preserved_media')) ORDER BY 1",
+   "rows": [
+    {
+     "rel": "public.child_safety_preserved_media",
+     "relkind": "r"
+    },
+    {
+     "rel": "public.media_storage_fences",
+     "relkind": "r"
+    },
+    {
+     "rel": "public.media_storage_references",
+     "relkind": "r"
+    },
+    {
+     "rel": "public.owned_media_objects",
+     "relkind": "r"
+    },
+    {
+     "rel": "storage.objects",
+     "relkind": "r"
+    }
+   ]
+  },
+  {
+   "label": "[24] columns the tick and fence read exist (pg_attribute)",
+   "sql": "SELECT n.nspname||'.'||c.relname AS rel, array_agg(a.attname ORDER BY a.attname) cols FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace\n     WHERE NOT a.attisdropped AND a.attnum > 0 AND ((n.nspname = 'storage' AND c.relname = 'objects' AND a.attname IN ('bucket_id','name','created_at','metadata'))\n        OR (n.nspname = 'public' AND c.relname = 'owned_media_objects' AND a.attname IN ('bucket','object_key','owner_user_id','deleted_at'))\n        OR (n.nspname = 'public' AND c.relname = 'media_storage_references' AND a.attname IN ('bucket','object_key','active','source_table','owner_user_id'))\n        OR (n.nspname = 'public' AND c.relname = 'media_storage_fences' AND a.attname IN ('bucket','object_key','state'))\n        OR (n.nspname = 'public' AND c.relname = 'child_safety_preserved_media' AND a.attname IN ('bucket','object_key','preserve_until'))) GROUP BY 1 ORDER BY 1",
+   "rows": [
+    {
+     "rel": "public.child_safety_preserved_media",
+     "cols": "{bucket,object_key,preserve_until}"
+    },
+    {
+     "rel": "public.media_storage_fences",
+     "cols": "{bucket,object_key,state}"
+    },
+    {
+     "rel": "public.media_storage_references",
+     "cols": "{active,bucket,object_key,owner_user_id,source_table}"
+    },
+    {
+     "rel": "public.owned_media_objects",
+     "cols": "{bucket,deleted_at,object_key,owner_user_id}"
+    },
+    {
+     "rel": "storage.objects",
+     "cols": "{bucket_id,created_at,metadata,name}"
+    }
+   ]
+  },
+  {
+   "label": "[25] account_deletion_requests columns cleanup_user_id, status (pg_attribute)",
+   "sql": "SELECT array_agg(attname ORDER BY attname) cols FROM pg_attribute WHERE attrelid = 'public.account_deletion_requests'::regclass AND NOT attisdropped AND attname IN ('cleanup_user_id','status')",
+   "rows": [
+    {
+     "cols": "{cleanup_user_id,status}"
+    }
+   ]
+  },
+  {
+   "label": "[25] channel_hub_send_receipts columns the triggers read (pg_attribute)",
+   "sql": "SELECT array_agg(attname ORDER BY attname) cols FROM pg_attribute WHERE attrelid = 'public.channel_hub_send_receipts'::regclass AND NOT attisdropped AND attname IN ('actor_user_id','verse_id','action_id','room_id','channel_id','sender_subaccount_id','created_at')",
+   "rows": [
+    {
+     "cols": "{action_id,actor_user_id,channel_id,created_at,room_id,sender_subaccount_id,verse_id}"
+    }
+   ]
+  }
+ ],
+ "readOnly": "on",
+ "role": "rora_audit_ro"
+}

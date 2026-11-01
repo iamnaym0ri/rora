@@ -1,0 +1,11 @@
+start 2026-11-01T18:49:26Z
+systemctl exit=0
+Result=success
+ExecMainStartTimestamp=Sun 2026-11-01 18:49:27 UTC
+ExecMainExitTimestamp=Sun 2026-11-01 18:50:35 UTC
+ExecMainStatus=0
+{"state":"succeeded","completedAt":"2026-11-01T18:50:15.001655+00:00","durationSeconds":47.3,"bytes":262188557,"objects":517,"point":"rora-recovery-20261101T184951Z.cms","destinationMode":"same_host","survivesHostLoss":false,"error":null}
+{"state":"copied","point":"rora-recovery-20261101T184951Z.cms","copiedAt":"2026-11-01T18:50:35.518825+00:00","bytes":262188557,"verified":"download","lastCopiedAt":"2026-11-01T18:50:35.518825+00:00","lastCopiedPoint":"rora-recovery-20261101T184951Z.cms"}
+{"required":false,"escalated":false,"reasons":[]}
+{"points":7,"newestPointAt":"2026-11-01T18:49:51+00:00","oldestPointAt":"2026-10-26T04:17:57+00:00","removed":1}
+end 2026-11-01T18:50:35Z

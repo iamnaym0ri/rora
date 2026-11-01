@@ -1,0 +1,4 @@
+2026-11-01T18:24:55Z
+list offhost:offsite-backups -> exit 0, objects 0
+list all buckets (offhost:) -> exit 1, AccessDenied: 4
+list another bucket name -> exit 1, denied/absent: 4

@@ -1,0 +1,7 @@
+2026-11-01T18:24:31Z
+{"ACCESS_KEY_ID":32,"SECRET_ACCESS_KEY":64,"S3_ENDPOINT":65,"shapesOk":true}
+/etc/rora-recovery/rclone.conf mode=600 owner=root:root size=276 lines=/bin/bash: line 1: /etc/rora-recovery/rclone.conf: Permission denied
+/etc/rora-recovery/rclone.conf mode=600 owner=root:root size=276
+7
+section: 1 keys: type provider access_key_id secret_access_key endpoint no_check_bucket 
+type/provider/no_check: type = s3;provider = Cloudflare;no_check_bucket = true;

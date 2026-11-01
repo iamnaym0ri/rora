@@ -1,0 +1,83 @@
+{
+ "label": "before",
+ "checkedAt": "2026-11-01T18:19:10.195Z",
+ "hosts": {
+  "rorasocial.com": {
+   "servedHtml": {
+    "hasBackupsInterim": false,
+    "hasSafetyInterim": true
+   },
+   "privacy": {
+    "sectionCount": 14,
+    "afterOverview": [
+     "safety-checks-interim",
+     "release-2-interim"
+    ],
+    "backups-interim": {
+     "present": false,
+     "match": false
+    },
+    "safety-checks-interim": {
+     "present": true,
+     "title": "Safety checks on images and videos",
+     "paragraphs": 1,
+     "sha256": "254dba5bdee8eda867ecb48e1546905d02e78b2ca6794790dda6ff23f8633170",
+     "match": true
+    }
+   },
+   "upcoming": {
+    "privacyLink": "/legal/upcoming?document=privacy%3A2026-10-31.r9%3A9540fa379d3d13ba",
+    "hasOverview": false,
+    "position": -1,
+    "firstSections": [
+     "p1",
+     "p2",
+     "p3"
+    ],
+    "nextAfterOverview": null,
+    "placed": false,
+    "backupsInterim": null
+   },
+   "pass": false
+  },
+  "app.rorasocial.com": {
+   "servedHtml": {
+    "hasBackupsInterim": false,
+    "hasSafetyInterim": true
+   },
+   "privacy": {
+    "sectionCount": 14,
+    "afterOverview": [
+     "safety-checks-interim",
+     "release-2-interim"
+    ],
+    "backups-interim": {
+     "present": false,
+     "match": false
+    },
+    "safety-checks-interim": {
+     "present": true,
+     "title": "Safety checks on images and videos",
+     "paragraphs": 1,
+     "sha256": "254dba5bdee8eda867ecb48e1546905d02e78b2ca6794790dda6ff23f8633170",
+     "match": true
+    }
+   },
+   "upcoming": {
+    "privacyLink": "/legal/upcoming?document=privacy%3A2026-10-31.r9%3A9540fa379d3d13ba",
+    "hasOverview": false,
+    "position": -1,
+    "firstSections": [
+     "p1",
+     "p2",
+     "p3"
+    ],
+    "nextAfterOverview": null,
+    "placed": false,
+    "backupsInterim": null
+   },
+   "pass": false
+  }
+ },
+ "pass": false
+}

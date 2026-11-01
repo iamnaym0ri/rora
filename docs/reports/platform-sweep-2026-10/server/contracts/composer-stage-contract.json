@@ -1,0 +1,112 @@
+{
+  "contract": "composer-stage",
+  "version": "composer-stage-2026-11-01.1",
+  "register": [
+    "PS-FUNC-API-066",
+    "PS-SAFE-API-912 (CS-6 item 1, scan while composing)"
+  ],
+  "decision": "Owner 1 Nov (#287, #288, #289): release 2.2.2 pre-stages Verse posts, Main posts and native Verse room messages on the existing Main DM / Look Into / Hub machinery: stage on attach, L1 at stage, the per-(owner, sha256) L2 prescreen, and Create/Send consumes the stages instead of a multipart re-upload. No migration: the stages are media_upload_stages rows (prescreen surface 'message_stage' = any media_upload_stages stage).",
+  "invisibility": "Owner rule #286: nothing about a stage or a check is ever shown. Staging is silent; the composer behaves exactly as today; the post or message appears to its author at once as posted (cs6-send posts.authorFeedback .5).",
+  "kinds": {
+    "verse_post": {
+      "surfaces": "createAestheticPost: Aesthetic, Reader, Collection Atlas, Discovery Loop (POST /verses/aesthetic/posts/create)",
+      "stage": "POST /verses/aesthetic/posts/uploads/:operationId/:slot?verseType=&verseId= (multipart: file + source)",
+      "status": "POST /verses/aesthetic/posts/uploads/:operationId/:slot/status?verseType=&verseId= (JSON { source }; read-only)",
+      "commit": "the create's meta.stagedMedia = { operationId, items: [{ slot, source, alt?, isCover? }] } in display order, and NO files",
+      "authority": "an active account with a persona in that Verse (the create's own rule for verseType: a self-verse instance must name it; a predefined Verse is 'aesthetics'); everything else (Reader authority, recipe rules, the publication gate) runs at create",
+      "types": "post: image/jpeg, image/png, image/webp, image/gif, video/mp4, video/webm",
+      "limits": "8 MiB per file (the create route's own limit); slots 0..5",
+      "folder": "verse/<verseType>/posts/<userId> (the multipart create's folder: the same object shape, byte authority and cleanup)"
+    },
+    "main_post": {
+      "surfaces": "POST /rora/main/content/create (Main posts)",
+      "stage": "POST /rora/main/content/uploads/:operationId/:slot (multipart: file + source)",
+      "status": "POST /rora/main/content/uploads/:operationId/:slot/status (JSON { source }; read-only)",
+      "commit": "the create's stagedMedia = { operationId, items: [{ slot, source }] }, and NO files; the Main media policy applies to the declared sources",
+      "authority": "an active Main account",
+      "types": "post (as verse_post), within the Main media policy",
+      "limits": "8 MiB per file; slots 0..5",
+      "folder": "shell/posts/<userId> (the multipart create's folder)"
+    },
+    "verse_room": {
+      "surfaces": "the native Verse room send (POST /verses/chat/send), including the keyed CS6-ROOM-RETRY send and its replacement (replacesMessageId)",
+      "stage": "POST /verses/chat/uploads/:operationId/:slot?verseType=&verseId= (multipart: file + source)",
+      "status": "POST /verses/chat/uploads/:operationId/:slot/status?verseType=&verseId= (JSON { source }; read-only)",
+      "commit": "the send's stagedMedia = { operationId, items: [{ slot: 0, source }] } (rooms carry one file), and NO files",
+      "authority": "stage: an active account with a persona in that Verse. Send: the complete room authority as today (routing, room/channel write policy, membership, blocks, contact boundary), then the keyed receipt check, THEN the stage is consumed",
+      "keyedRetry": "the room operation fingerprint covers the whole body, so stagedMedia is part of a keyed send's identity: the same Idempotency-Key with other staged media is a conflict; a committed key replays its receipt without reading any stage; a replacement send names its own staged media under its own operation",
+      "types": "chat: image/jpeg, image/png, image/webp, image/gif, video/mp4, video/webm, video/quicktime",
+      "limits": "12 MiB (the send route's own limit); slot 0",
+      "folder": "verse/<verseType>/chat/staged-v1/<userId> (under the room media prefix: the delete cleanup prefix and the byte authority, which is object-based, are unchanged)"
+    }
+  },
+  "identity": {
+    "stage": "(account, kind, scope verseType, operation, slot); registry key = uploadRegistryKey(owner, 'owned', folder, 'composer-stage-v1:<kind>:<operationId>:slot:<slot>')",
+    "operationId": "a client UUID created when the composer first gets an attachment; ONE per post or message. For a keyed room send the client may use the same UUID as its Idempotency-Key (recommended)",
+    "source": "{ name, type, size, sha256 } of the picked LOCAL file; the stage request's bytes must match it exactly (else 400 invalid_media_bytes). The server recomputes the stored bytes' SHA-256 itself; images are re-encoded, so the stored digest differs from source.sha256 and the client never sees or sends it",
+    "binding": "intended_use carries the source identity, so a stage is consumed only by the same account, kind, Verse, operation and slot with the same source"
+  },
+  "responses": {
+    "stage201": {
+      "contract": "composer-stage-2026-11-01.1",
+      "state": "stored",
+      "media": {
+        "slot": 0,
+        "source": {
+          "name": "a.png",
+          "type": "image/png",
+          "size": 1601,
+          "sha256": "<64 hex of the local file>"
+        }
+      },
+      "expiresAt": "<timestamp>"
+    },
+    "statusStored": {
+      "contract": "composer-stage-2026-11-01.1",
+      "state": "stored",
+      "media": {
+        "slot": 0,
+        "source": "<as sent>"
+      },
+      "expiresAt": "<timestamp>"
+    },
+    "statusAbsent": {
+      "contract": "composer-stage-2026-11-01.1",
+      "state": "absent"
+    },
+    "statusPublished": {
+      "contract": "composer-stage-2026-11-01.1",
+      "state": "published",
+      "reconciliationRequired": true
+    },
+    "errors": {
+      "400 invalid_attachment_identity": "bad operation id, slot or verseType",
+      "400 invalid_attachment_source": "bad source or stagedMedia shape",
+      "400 invalid_media_bytes": "the bytes do not match the declared source",
+      "400 staged_media_mixed": "a create/send with both files and stagedMedia",
+      "401 unauthenticated / 403 media_owner_unavailable / 403 attachment_target_unavailable": "not allowed to compose there",
+      "409 media_upload_key_conflict": "the slot already holds other bytes, or the stage does not match this account/kind/Verse/operation/source: use a NEW slot",
+      "410 media_upload_expired": "the stage expired or is gone: pick the file again (a new slot)",
+      "503 media_upload_transient": "stage not ready, or already published (attachment_status_required): read the status; never resend blindly",
+      "L1": "the generic upload refusal or hold of the stage (as every upload today)"
+    }
+  },
+  "rules": {
+    "stageOnAttach": "stage each file the moment it is picked, silently; text, captions, order, alt and cover stay editable until Send",
+    "remove": "leave the slot out of stagedMedia; an unreferenced stage expires (24 h) and is cleaned",
+    "replace": "a NEW slot; a slot never holds other bytes",
+    "consume": "Create/Send accepts only stages that are this account's, for this kind, Verse and operation, still 'stored'; a 'published' stage belongs to a committed post or message and is never reused for another",
+    "lostResponse": "a lost stage response: POST .../status with the same source. A lost create/send response: the existing recovery of that surface (keyed receipt / operation status); never a second create with the same stages",
+    "checks": "every existing check is unchanged: L1 runs at stage on the original bytes; the publication gate (posts) and the message admission (rooms) run at commit; L2 screens the subject, reusing the prescreen answer for the same bytes and owner",
+    "noMultipartReupload": "with stagedMedia the create/send carries no file; the stored object is referenced"
+  },
+  "lookInto": "Look Into (Main) already stages on pick (cs6-presend surfaces.look_into: stageMessageAttachmentUpload, which queues the prescreen) and its send consumes the stages (stagedLookIntoMessage.js builds the admission from the stage's stored object). Confirmed wired on source; the live proof is the 2.2.2 phone install (#290).",
+  "showcase": "Showcase Works keep their own pre-Work staging (upload-status-2026-10-30.2): a Work image is admitted with its own L2 at selection, so it is already stage-on-attach and is not a prescreen surface.",
+  "forAndroid": [
+    "Every Verse post composer (Aesthetic, Reader, Atlas, Discovery Loop), the Main post composer and the native room composer: create one operationId per post/message when the first file is attached; stage each file on pick to its kind's stage route with its source; on Send, post the create/send with stagedMedia (in display order) and no files.",
+    "Show nothing about staging or checks (#286). A stage failure surfaces only as the ordinary 'Couldn't upload' state for that file at Send, with the existing retry.",
+    "Rooms: keep CS6-ROOM-RETRY as today; use the operationId as the Idempotency-Key; a replacement send stages under its own new operation.",
+    "Look Into: no change needed; prove it on the phone (#290)."
+  ],
+  "fixtures": "backend-logic/tests/composerStagedMedia.test.mjs (bindings, keys, inspections, consumption) and the handler tests in publicationGateEdits.test.mjs"
+}

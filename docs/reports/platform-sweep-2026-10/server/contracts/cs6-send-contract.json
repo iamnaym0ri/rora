@@ -1,6 +1,6 @@
 {
   "contract": "cs6-send",
-  "version": "cs6-send-2026-10-31.3",
+  "version": "cs6-send-2026-11-01.5",
   "register": "PS-SAFE-API-912 (CS-6 item 2, optimistic sending). Answers android CS6-PRESEND-1 (#1479, 5a4006b9).",
   "decision": "Owner, 31 Oct 2026 (coordinator note on #1479): CS-6 item 1 (scan while composing) is DEFERRED until after release 2: no pre-send API. For release 2, item 2 as follows: no visible scan state anywhere; the sender's media behaves like text; the recipient sees nothing until every check passes, then the message appears at its send-time position; a delivered marker never differs for held media; a block removes the sender's copy like a moderation removal; a scanner error is retried automatically, fails closed, then shows \"Couldn't be sent\"; posts: the author sees it at once, others once it clears.",
   "status": "Contract shape FIXED (wire unchanged since .1). Rules marked exists hold on today's server source (anchors given). G1 (.2: migration 19) and G2 (.3: migration 20 plus the media worker) are BUILT on server source and ship with release 2.",
@@ -76,7 +76,21 @@
   },
   "posts": {
     "rule": "The author sees the post at once; everyone else once it clears.",
-    "status": "exists for visibility (the read filter shows the author's held post; others get nothing); the author's media access during the gate's machine hold is G1 (built on source, release 2)."
+    "status": "exists for visibility (the read filter shows the author's held post; others get nothing); the author's media access during the gate's machine hold is G1 (built on source, release 2).",
+    "authorFeedback": {
+      "since": "cs6-send-2026-11-01.4 (release 2.2.2, PS-FUNC-API-065); render rule replaced in .5 by owner rule #286",
+      "shape": "review: { status: 'in_review', reason, stage: 'automated' | 'human', admission: { state: 'checking' | 'awaiting_review', since, reasonCode? } }",
+      "where": [
+        "POST create of a Verse post (createAestheticPost: Aesthetic, Reader, Collection Atlas, Discovery Loop): the response's review",
+        "Showcase work create (createShowcaseWork): the response's review",
+        "GET the author's own profile main posts list: each held item's review (other viewers never receive a held item)",
+        "unchanged, already carrying stage and admission: Main post create, Reader and Showcase create replays, post and work edits"
+      ],
+      "render": "Owner rule #286 (1 Nov): scanning is invisible. The author's post shows to its author at once as POSTED, for EVERY hold: stage 'automated' or 'human', admission 'checking' or 'awaiting_review', or no stage/admission at all. No review notice, label, Done step or scan state, ever; others see nothing until it clears, then it simply becomes visible to them with no change for the author. Only a refusal or removal (admission.state 'refused', viewerVisibility 'removed_notice', a 422 at create) shows the generic removal notice in place. review.stage and review.admission stay in the wire (additive, truthful) but never change what the author sees.",
+      "ownerSafe": "the admission is the owner view: a restricted child-safety code is never named (MAIN-B5 C5-6.7); an ordinary code such as targeted_harassment may appear for a person's queue.",
+      "unchanged": "additive only: status and reason keep their values; no field is removed; the hold itself is unchanged (everyone else still sees nothing until the post clears).",
+      "authorRead": "The author can always read and render their own held post: Verse feed and Post Focus return its full content to the author (read filter owner view); the author's profile posts list now returns its content too (.5); its media bytes are served to the author by the G1 owner view (migration 19)."
+    }
   },
   "codes": {
     "admissionStates (owner view)": [
@@ -178,6 +192,33 @@
       },
       "render": "\"Couldn't be sent\" with Retry (new operation) and Remove",
       "status": "G2, built on source (migration 20); this is ownerAdmissionView's output"
+    },
+    "postAutomated": {
+      "note": "a Verse post create held for the asynchronous image check (gate holdReason uncertain_result, no reason codes)",
+      "review": {
+        "status": "in_review",
+        "reason": "uncertain_result",
+        "stage": "automated",
+        "admission": {
+          "state": "checking",
+          "since": "2026-10-31T10:00:00.000Z"
+        }
+      },
+      "render": "normal post for the author (#286)"
+    },
+    "postHuman": {
+      "note": "a Verse post create held for a person (text rule hit)",
+      "review": {
+        "status": "in_review",
+        "reason": "awaiting_human_review",
+        "stage": "human",
+        "admission": {
+          "state": "awaiting_review",
+          "since": "2026-10-31T10:00:00.000Z",
+          "reasonCode": "targeted_harassment"
+        }
+      },
+      "render": "normal post for the author (#286); never a review notice"
     }
   },
   "forAndroid": [
@@ -185,13 +226,17 @@
     "Replace the C6 §2 sender labels: checking and awaiting_review render as a normal sent message (no label, media opens); refused / removed_notice render as the ordinary moderation removal; the L1 definite 400 renders as a removal with generic wording; admission.state 'failed' renders as \"Couldn't be sent\" with Retry (new operation, then delete the failed copy) and Remove.",
     "Until release 2 is live (G1 is on source): an own held attachment that answers 404 renders as still loading (local copy first), never 'unavailable' or 'review'. No new field: G1 changes only the byte route's answer.",
     "Recipient side: no change (held items are never returned); keep nextSince verbatim and createdAt ordering in history. Markers: compute as for text.",
-    "G2 (built on source, live with release 2): render admission.state 'failed' as \"Couldn't be sent\" with Retry (a NEW operation; then delete the failed copy with the ordinary owned-message delete) and Remove. It arrives with viewerVisibility 'own_content' and no reasonCode. Nothing else changes."
+    "G2 (built on source, live with release 2): render admission.state 'failed' as \"Couldn't be sent\" with Retry (a NEW operation; then delete the failed copy with the ordinary owned-message delete) and Remove. It arrives with viewerVisibility 'own_content' and no reasonCode. Nothing else changes.",
+    "cs6-send-2026-11-01.4 (PS-FUNC-API-065): keep review.stage and review.admission through the create-response sanitizer and the normalized post/author-feed records; render posts.authorFeedback.render (automated = a normal post, no 'Your post is in review' notice or Done step; human or absent = today's notice). Applies to the Aesthetic/Reader/Atlas/Discovery Loop create, the Showcase create and the profile posts list.",
+    "cs6-send-2026-11-01.5 (owner rule #286): render EVERY held post (automated or human, any stage, or none) to its author as a normal posted post: no 'Your post is in review' notice, no Done step, no scan state. Only a refusal/removal shows the generic removal notice. The author's profile posts list now carries the held post's content (unavailable false) for this."
   ],
   "forImac": [
     "The same rendering on the iPhone (shared client; native views that show admission state follow it). Review G1 (migration 19 + the Channel Hub v2 byte target) and G2 (migration 20, the embed worker's decision.exhausted, the owner view) in the next server-source."
   ],
   "changes": {
     "cs6-send-2026-10-31.2": "G1 built on source (PLATFORM_SWEEP 19 + the Channel Hub v2 byte target); no wire change: the owner's bytes route answers 200 instead of 404 while the check is open. Clients keep the untilG1 rendering until release 2 is live, because the 404 is what production answers until then.",
-    "cs6-send-2026-10-31.3": "G2 built on source (PLATFORM_SWEEP 20 + embed worker decision.exhausted): a MESSAGE whose checks could not be completed after the automatic retries ends as admission.state 'failed' (never delivered; no human queue; not a moderation removal). The owner view now produces 'failed' exactly as the example shows (no reasonCode; review.stage automated; viewerVisibility own_content). No other wire change."
+    "cs6-send-2026-10-31.3": "G2 built on source (PLATFORM_SWEEP 20 + embed worker decision.exhausted): a MESSAGE whose checks could not be completed after the automatic retries ends as admission.state 'failed' (never delivered; no human queue; not a moderation removal). The owner view now produces 'failed' exactly as the example shows (no reasonCode; review.stage automated; viewerVisibility own_content). No other wire change.",
+    "cs6-send-2026-11-01.4": "PS-FUNC-API-065 (release 2.2.2): the Verse post create, the Showcase create and the author's profile posts list now answer review.stage and the owner admission view (additive; status/reason unchanged), as Main create, replays and edits already did. Author feedback (getPostPublicationReview) now uses the owner view, so a restricted child-safety code the worker wrote is never named to the author.",
+    "cs6-send-2026-11-01.5": "Owner rule #286: posts.authorFeedback.render = every hold renders to its author as a normal post; only refusal/removal shows the removal notice. Server: the author's profile main posts list returns its own held post's content (it was a notice shell); other viewers are unchanged (they receive nothing until it clears)."
   }
 }

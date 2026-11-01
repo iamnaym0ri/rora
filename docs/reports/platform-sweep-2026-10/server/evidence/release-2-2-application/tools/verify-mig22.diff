@@ -1,0 +1,157 @@
+1c1
+< // PLATFORM-SWEEP release 2: post-apply verification of one migration (READ ONLY; names, booleans, md5s and counts only).
+---
+> // PLATFORM-SWEEP release 2.2 (release 2 tools/verify-mig.mjs retargeted: R2.2 export, 22..25 extras): post-apply verification of one migration (READ ONLY; names, booleans, md5s and counts only).
+11c11
+< const require = createRequire("/home/iamnaym0ri/projects/rora-main-b4/backend-logic/package.json");
+---
+> const require = createRequire("/home/iamnaym0ri/rora-ps-release22/src/backend-logic/package.json");
+17,18c17,18
+< const DIR = "/home/iamnaym0ri/rora-ps-release2/src/backend-logic/scripts/sql";
+< const file = fs.readdirSync(DIR).find((f) => new RegExp(`^PLATFORM_SWEEP_2026-10-\\d\\d_${NN}_.*(?<!rollback)\\.sql$`).test(f));
+---
+> const DIR = "/home/iamnaym0ri/rora-ps-release22/src/backend-logic/scripts/sql";
+> const file = fs.readdirSync(DIR).find((f) => new RegExp(`^PLATFORM_SWEEP_2026-11-01_${NN}_.*(?<!rollback)\\.sql$`).test(f));
+66,67c66,72
+< // --- extra checks and D-066 reads per migration (from release-proposal-2.md §3.2) ---
+< const md5Of = (sig) => `SELECT md5(pg_get_functiondef(to_regprocedure('${sig}'))) AS v`;
+---
+> // --- extra checks and D-066 reads per migration (release-proposal-2-2.md §3.3) ---
+> // tgtype bits: 1 ROW, 2 BEFORE, 4 INSERT, 8 DELETE, 16 UPDATE.
+> const tg = (name, table, type) => `SELECT tgtype::int t, tgenabled e, tgfoid::regproc::text f FROM pg_trigger WHERE tgname='${name}' AND tgrelid='${table}'::regclass AND NOT tgisinternal`;
+> const definer = (sig) => `SELECT prosecdef d, proconfig c FROM pg_proc WHERE oid = to_regprocedure('${sig}')`;
+> const execGrantees = (sig) => `SELECT coalesce(array_agg(DISTINCT coalesce(g.rolname::text,'PUBLIC') ORDER BY coalesce(g.rolname::text,'PUBLIC')) FILTER (WHERE a.privilege_type='EXECUTE'), '{}'::text[]) AS r FROM pg_proc p CROSS JOIN LATERAL aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a LEFT JOIN pg_roles g ON g.oid = a.grantee WHERE p.oid = to_regprocedure('${sig}')`;
+> const tablePrivs = (role, table) => `SELECT array_agg(p ORDER BY p) FILTER (WHERE has_table_privilege('${role}', '${table}', p)) AS r FROM unnest(ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER','MAINTAIN']) p`;
+> const same = (a, b) => JSON.stringify(a ?? []) === JSON.stringify(b);
+69,127c74,129
+<   "05": async (t) => {},
+<   "06": async (t) => {
+<     await t.svc("D-066 service_role: SELECT count(*) FROM takedown_requests = 0 (GET /takedown-requests is empty)", "SELECT count(*)::int n FROM public.takedown_requests", (r) => r.rows[0].n === 0);
+<     for (const x of ["takedown_removal_runs", "takedown_removal_hashes", "takedown_removal_work"]) await t.svc(`D-066 service_role: SELECT on ${x}`, `SELECT count(*)::int n FROM public.${x}`, (r) => r.rows[0].n === 0);
+<   },
+<   "07": async (t) => {
+<     await t.ro("account_age_signals / account_age_install_ids: 0 unclassified FKs is a backend manifest check; here: both FKs to rora are ON DELETE CASCADE (PURGE)",
+<       `SELECT count(*)::int n, bool_and(confdeltype = 'c') cascade FROM pg_constraint WHERE contype='f' AND confrelid='public.rora'::regclass AND conrelid IN ('public.account_age_signals'::regclass,'public.account_age_install_ids'::regclass)`,
+<       (r) => r.rows[0].n >= 2 && r.rows[0].cascade === true);
+<     for (const x of ["account_age_signals", "account_age_install_ids"]) await t.svc(`D-066 service_role: SELECT count(*) FROM ${x}`, `SELECT count(*)::int n FROM public.${x}`, (r) => r.rows[0].n >= 0);
+<   },
+<   "08": async (t) => { await t.svc("D-066 service_role: held_subjects_missing_media_jobs_v1 callable (keyset page of 1)", "SELECT count(*)::int n FROM public.held_subjects_missing_media_jobs_v1(NULL, NULL, 1)", (r) => r.rows[0].n >= 0); },
+<   "09": async (t) => {
+<     const L8 = "p_reason NOT IN ('self_declared_under_13','self_declared_under_16','confirmed_under_13','confirmed_under_16','invalid_stored_birthday','store_signal_under_16','store_consent_revoked','store_signal_unrecorded')";
+<     const L5 = "p_reason NOT IN ('self_declared_under_13','self_declared_under_16','confirmed_under_13','confirmed_under_16','invalid_stored_birthday')";
+<     await t.ro("hold_account_eligibility_v1: the eight-reason list exactly once, the five-reason list gone",
+<       `SELECT pg_get_functiondef(to_regprocedure('public.hold_account_eligibility_v1(bigint,text)')) d`,
+<       (r) => r.rows[0].d.split(L8).length === 2 && r.rows[0].d.split(L5).length === 1);
+<     await t.ro("release_store_signal_unrecorded_hold_v1 is SECURITY DEFINER", `SELECT prosecdef FROM pg_proc WHERE oid = to_regprocedure('public.release_store_signal_unrecorded_hold_v1(bigint)')`, (r) => r.rows[0]?.prosecdef === true);
+<   },
+<   "10": async (t) => {},
+<   "11": async (t) => { await t.svc("D-066 service_role: SELECT count(*) FROM held_texts = 0", "SELECT count(*)::int n FROM public.held_texts", (r) => r.rows[0].n === 0); },
+<   "12": async (t) => { await t.ro("parent_links / parent_link_events: no RLS policy", "SELECT count(*)::int n FROM pg_policies WHERE schemaname='public' AND tablename IN ('parent_links','parent_link_events')", (r) => r.rows[0].n === 0); for (const x of ["parent_links", "parent_link_events"]) await t.svc(`D-066 service_role: SELECT count(*) FROM ${x} = 0`, `SELECT count(*)::int n FROM public.${x}`, (r) => r.rows[0].n === 0); },
+<   "13": async (t) => {
+<     await t.ro("parent_link_delete_usage_v1 is gone (any signature)", "SELECT count(*)::int n FROM pg_proc WHERE proname='parent_link_delete_usage_v1'", (r) => r.rows[0].n === 0);
+<     for (const x of ["parent_link_controls", "account_usage_days", "account_usage_sessions"]) await t.svc(`D-066 service_role: SELECT count(*) FROM ${x}`, `SELECT count(*)::int n FROM public.${x}`, (r) => r.rows[0].n >= 0);
+<   },
+<   "15": async (t) => {
+<     for (const x of ["media_scan_part_sets", "media_scan_parts"]) await t.svc(`D-066 service_role: SELECT count(*) FROM ${x} = 0`, `SELECT count(*)::int n FROM public.${x}`, (r) => r.rows[0].n === 0);
+<     await t.svc("D-066 service_role: media_safety_expand_parts_v1('[]', 0) executes", "SELECT jsonb_typeof(public.media_safety_expand_parts_v1('[]'::jsonb, 0)) AS v", (r) => r.rows.length === 1);
+<   },
+<   "16": async (t) => {
+<     await t.svc("D-066 service_role: known_content_clearances_v1(50, [zero digest], 'arachnid_shield', 60) answers (0 rows)", `SELECT count(*)::int n FROM public.known_content_clearances_v1(50, ARRAY['${"0".repeat(64)}'], 'arachnid_shield', 60)`, (r) => r.rows[0].n === 0);
+<     await t.svc("D-066 service_role: known_content_prior_match_v1(zero digest) executes", `SELECT count(*)::int n FROM (SELECT public.known_content_prior_match_v1('${"0".repeat(64)}')) s`, (r) => r.rows[0].n >= 0);
+<   },
+<   "17": async (t) => {
+<     await t.svc("D-066 service_role: SELECT count(*) FROM content_report_call_contexts = 0 (readReportCallContexts)", "SELECT count(*)::int n FROM public.content_report_call_contexts", (r) => r.rows[0].n === 0);
+<     await t.svc("D-066 service_role: record_report_call_context_v1(unknown report) -> report_unknown", "SELECT public.record_report_call_context_v1('00000000-0000-0000-0000-000000000000'::uuid, 0)::text AS v", (r) => /report_unknown/.test(r.rows[0].v));
+<   },
+<   "18": async (t) => {
+<     await t.ro("content_reports_reason_code_check lists child_grooming", "SELECT pg_get_constraintdef(oid) d FROM pg_constraint WHERE conrelid='public.content_reports'::regclass AND conname='content_reports_reason_code_check'", (r) => r.rows.length === 1 && r.rows[0].d.includes("'child_grooming'"));
+<     await t.svc("D-066 service_role: retry_child_safety_conversation_preservations_v1(20) answers (counts)", "SELECT public.retry_child_safety_conversation_preservations_v1(20)::text AS v", (r) => typeof r.rows[0].v === "string");
+<     for (const x of ["child_safety_preserved_conversations", "child_safety_preserved_messages", "child_safety_conversation_preservation_failures", "child_safety_conversation_access_log"])
+<       await t.svcDenied(`D-066 service_role: SELECT on ${x} -> 42501`, `SELECT 1 FROM public.${x} LIMIT 1`);
+<   },
+<   "19": async (t) => {
+<     await t.ro("authorize_owned_media_v4 md5 = 1592aaed67aacbe012d5030725b3fbe1", "SELECT md5(pg_get_functiondef(p.oid)) v, count(*) OVER () n FROM pg_proc p WHERE p.proname='authorize_owned_media_v4'", (r) => r.rows.length === 1 && r.rows[0].v === "1592aaed67aacbe012d5030725b3fbe1");
+<     await t.svc("D-066 service_role: get_channel_hub_attachment_access_target_v2(zero ids, 0) executes", "SELECT count(*)::int n FROM (SELECT public.get_channel_hub_attachment_access_target_v2('00000000-0000-0000-0000-000000000000'::uuid,'00000000-0000-0000-0000-000000000000'::uuid,0)) s", (r) => r.rows[0].n >= 0);
+<   },
+<   "20": async (t) => {
+<     await t.ro("media_admissions_state_check lists 'failed'", "SELECT pg_get_constraintdef(oid) d FROM pg_constraint WHERE conrelid='public.media_admissions'::regclass AND conname='media_admissions_state_check'", (r) => r.rows.length === 1 && r.rows[0].d.includes("'failed'"));
+<     for (const [sig, label] of [["media_safety_fail_job_v1(bigint,text,integer,text,integer,integer)", "fail_job"], ["media_safety_apply_automated_decision_v1(bigint,text,integer,uuid,text,uuid,jsonb)", "apply"]])
+<       await t.ro(`${label}: EXECUTE for rora_media_worker (the worker's runtime identity)`, `SELECT has_function_privilege('rora_media_worker', to_regprocedure('public.${sig}'), 'EXECUTE') v`, (r) => r.rows[0].v === true);
+<     await t.ro("media_safety_fail_message_admission_v1 EXECUTE for rora_media_worker", "SELECT has_function_privilege('rora_media_worker', to_regprocedure('public.media_safety_fail_message_admission_v1(uuid,bigint,text,integer,text)'), 'EXECUTE') v", (r) => r.rows[0].v === true);
+<     for (const [sig, pre] of [["media_safety_fail_job_v1(bigint,text,integer,text,integer,integer)", "17d6d2ab"], ["media_safety_apply_automated_decision_v1(bigint,text,integer,uuid,text,uuid,jsonb)", "d1dbb3a6"],
+<       ["media_safety_release_guard_v1()", "268ee550"], ["media_safety_held_target_v1()", "f7b5d3c3"], ["get_channel_hub_attachment_access_target(uuid,uuid)", "0352e18d"],
+<       ["media_safety_human_decision_v1(uuid,uuid,uuid,text,text,text[],boolean,text,text)", "006bfdbe"]])
+<       await t.ro(`${sig} patched: md5 starts ${pre} and carries the PS-SWEEP 20 marker`, `SELECT md5(pg_get_functiondef(to_regprocedure('public.${sig}'))) v, position('PS-SWEEP 20 CS-6 G2' IN pg_get_functiondef(to_regprocedure('public.${sig}'))) > 0 AS marked`, (r) => r.rows[0].v?.startsWith(pre) && r.rows[0].marked === true);
+<     await t.as("rora_media_worker", "D-066 rora_media_worker: media_safety_fail_job_v1 on a non-existent job -> stale", "SELECT public.media_safety_fail_job_v1(-1, 'release2-verify', 1, 'verify')::text AS v", (r) => /stale/.test(r.rows[0].v));
+---
+>   "22": async (t) => {
+>     for (const x of ["verse_chat_operation_receipts", "verse_chat_operation_tombstones"]) {
+>       await t.ro(`service_role holds exactly SELECT, DELETE on ${x}`, tablePrivs("service_role", `public.${x}`), (r) => same(r.rows[0].r, ["DELETE", "SELECT"]));
+>       for (const role of ["anon", "authenticated"]) await t.ro(`${role} holds nothing on ${x}`, tablePrivs(role, `public.${x}`), (r) => r.rows[0].r === null);
+>       await t.svc(`D-066 service_role: SELECT count(*) FROM ${x} = 0`, `SELECT count(*)::int n FROM public.${x}`, (r) => r.rows[0].n === 0);
+>       for (const role of ["anon", "authenticated"]) await t.asDenied(role, `D-066 ${role}: SELECT on ${x} -> 42501`, `SELECT 1 FROM public.${x} LIMIT 0`);
+>     }
+>     await t.ro("verse_chat_messages: client_operation_id uuid, client_request_hash text, replaces_message_id uuid; all nullable, no default",
+>       `SELECT array_agg(attname || ':' || format_type(atttypid, atttypmod) || ':' || (NOT attnotnull)::text || ':' || atthasdef::text ORDER BY attname) v FROM pg_attribute WHERE attrelid='public.verse_chat_messages'::regclass AND NOT attisdropped AND attname IN ('client_operation_id','client_request_hash','replaces_message_id')`,
+>       (r) => same(r.rows[0].v, ["client_operation_id:uuid:true:false", "client_request_hash:text:true:false", "replaces_message_id:uuid:true:false"]));
+>     await t.ro("a_verse_chat_operation_guard: BEFORE INSERT FOR EACH ROW, enabled, verse_chat_operation_guard_v1", tg("a_verse_chat_operation_guard", "public.verse_chat_messages"), (r) => r.rows.length === 1 && r.rows[0].t === 7 && r.rows[0].e === "O" && r.rows[0].f === "verse_chat_operation_guard_v1");
+>     await t.ro("record_verse_chat_operation: AFTER INSERT FOR EACH ROW, enabled, record_verse_chat_operation_v1", tg("record_verse_chat_operation", "public.verse_chat_messages"), (r) => r.rows.length === 1 && r.rows[0].t === 5 && r.rows[0].e === "O" && r.rows[0].f === "record_verse_chat_operation_v1");
+>     for (const s of ["public.verse_chat_operation_guard_v1()", "public.record_verse_chat_operation_v1()", "public.cancel_verse_chat_operation_v1(bigint,uuid,text)"])
+>       await t.ro(`${s}: SECURITY DEFINER, search_path pinned`, definer(s), (r) => r.rows[0]?.d === true && (r.rows[0].c || []).some((c) => c.startsWith("search_path=")));
+>     await t.ro("cancel_verse_chat_operation_v1 EXECUTE: postgres (owner) and service_role only", execGrantees("public.cancel_verse_chat_operation_v1(bigint,uuid,text)"), (r) => same(r.rows[0].r, ["postgres", "service_role"]));
+>     await t.ro("BEFORE INSERT row triggers on verse_chat_messages in firing order (informational)", "SELECT array_agg(tgname ORDER BY tgname COLLATE \"C\") v FROM pg_trigger WHERE tgrelid='public.verse_chat_messages'::regclass AND NOT tgisinternal AND tgtype & 7 = 7", () => true, true);
+>     await t.ro("verse_chat_messages rows with an operation value = 0", "SELECT count(*)::int n FROM public.verse_chat_messages WHERE client_operation_id IS NOT NULL OR client_request_hash IS NOT NULL OR replaces_message_id IS NOT NULL", (r) => r.rows[0].n === 0);
+>   },
+>   "23": async (t) => {
+>     await t.ro("service_role holds exactly SELECT, DELETE on media_prescreen_jobs", tablePrivs("service_role", "public.media_prescreen_jobs"), (r) => same(r.rows[0].r, ["DELETE", "SELECT"]));
+>     for (const role of ["anon", "authenticated", "rora_media_worker"]) await t.ro(`${role} holds nothing on media_prescreen_jobs`, tablePrivs(role, "public.media_prescreen_jobs"), (r) => r.rows[0].r === null);
+>     await t.ro("surface CHECK lists exactly message_stage and channel_hub (refuses showcase_work)", "SELECT pg_get_constraintdef(oid) d FROM pg_constraint WHERE conrelid='public.media_prescreen_jobs'::regclass AND conname='media_prescreen_jobs_surface_check'",
+>       (r) => r.rows.length === 1 && /'message_stage'/.test(r.rows[0].d) && /'channel_hub'/.test(r.rows[0].d) && !/showcase/.test(r.rows[0].d) && (r.rows[0].d.match(/'::text/g) || []).length === 2);
+>     await t.ro("enqueue_media_prescreen_v1 EXECUTE: postgres and service_role only", execGrantees("public.enqueue_media_prescreen_v1(bigint,text,text,text,text,text,text,timestamptz)"), (r) => same(r.rows[0].r, ["postgres", "service_role"]));
+>     for (const s of ["public.claim_media_prescreen_v1(text,integer,text[])", "public.finish_media_prescreen_v1(bigint,text,text,text)"])
+>       await t.ro(`${s.split("(")[0]} EXECUTE: postgres, rora_media_worker, service_role only`, execGrantees(s), (r) => same(r.rows[0].r, ["postgres", "rora_media_worker", "service_role"]));
+>     for (const s of ["public.enqueue_media_prescreen_v1(bigint,text,text,text,text,text,text,timestamptz)", "public.claim_media_prescreen_v1(text,integer,text[])", "public.finish_media_prescreen_v1(bigint,text,text,text)"])
+>       await t.ro(`${s.split("(")[0]}: SECURITY DEFINER, search_path pinned`, definer(s), (r) => r.rows[0]?.d === true && (r.rows[0].c || []).some((c) => c.startsWith("search_path=")));
+>     await t.svc("D-066 service_role: SELECT count(*) FROM media_prescreen_jobs = 0", "SELECT count(*)::int n FROM public.media_prescreen_jobs", (r) => r.rows[0].n === 0);
+>     for (const role of ["anon", "authenticated"]) await t.asDenied(role, `D-066 ${role}: SELECT on media_prescreen_jobs -> 42501`, "SELECT 1 FROM public.media_prescreen_jobs LIMIT 0");
+>   },
+>   "24": async (t) => {
+>     const T5 = ["media_recheck_control", "media_recheck_mode_log", "media_recheck_items", "media_object_withholds", "media_object_withhold_events"];
+>     for (const x of T5) for (const role of ["anon", "authenticated", "service_role", "rora_media_worker"]) await t.ro(`${role} holds nothing on ${x}`, tablePrivs(role, `public.${x}`), (r) => r.rows[0].r === null);
+>     await t.ro("media_recheck_control: one row, mode off, cycle 0, batch 4, interval 7 days", "SELECT count(*)::int n, min(mode) m, min(cycle) c, min(batch_size) b, min(min_cycle_interval::text) i FROM public.media_recheck_control",
+>       (r) => r.rows[0].n === 1 && r.rows[0].m === "off" && r.rows[0].c === 0 && r.rows[0].b === 4 && r.rows[0].i === "7 days");
+>     for (const x of ["media_recheck_mode_log", "media_recheck_items", "media_object_withholds", "media_object_withhold_events"]) await t.ro(`${x}: 0 rows`, `SELECT count(*)::int n FROM public.${x}`, (r) => r.rows[0].n === 0);
+>     for (const s of ["public.media_object_withholds_v1()", "public.media_recheck_tick_v1(text[],text)", "public.finish_media_recheck_v1(text,text,text,integer,text,text)", "public.request_media_recheck_v1(text,text)", "public.media_recheck_status_v1()"])
+>       await t.ro(`${s.split("(")[0]} EXECUTE: postgres and service_role only`, execGrantees(s), (r) => same(r.rows[0].r, ["postgres", "service_role"]));
+>     for (const s of ["public.set_media_recheck_mode_v1(text,text,integer,interval)", "public.release_media_withhold_v1(text,text,text)"])
+>       await t.ro(`${s.split("(")[0]} EXECUTE: the owner postgres only (no API role)`, execGrantees(s), (r) => same(r.rows[0].r, ["postgres"]));
+>     await t.ro("media_object_withhold_events_append_only: BEFORE UPDATE OR DELETE FOR EACH ROW, enabled", tg("media_object_withhold_events_append_only", "public.media_object_withhold_events"), (r) => r.rows.length === 1 && r.rows[0].t === 27 && r.rows[0].e === "O");
+>     await t.svc("D-066 service_role: media_object_withholds_v1() = {contract media-withholds-v1, complete true, count 0, items []}", "SELECT public.media_object_withholds_v1() AS v",
+>       (r) => { const v = r.rows[0].v; return v.contract === "media-withholds-v1" && v.complete === true && v.count === 0 && Array.isArray(v.items) && v.items.length === 0 && Object.keys(v).length === 4; });
+>     await t.svc("D-066 service_role: media_recheck_status_v1() mode off, cycle 0, inventory 0", "SELECT public.media_recheck_status_v1() AS v", (r) => r.rows[0].v.mode === "off" && r.rows[0].v.cycle === 0 && r.rows[0].v.inventory === 0);
+>     for (const role of ["anon", "authenticated"]) await t.asDenied(role, `D-066 ${role}: media_object_withholds_v1() -> 42501`, "SELECT public.media_object_withholds_v1()");
+>   },
+>   "25": async (t) => {
+>     await t.ro("service_role holds exactly SELECT on channel_hub_send_receipt_tombstones", tablePrivs("service_role", "public.channel_hub_send_receipt_tombstones"), (r) => same(r.rows[0].r, ["SELECT"]));
+>     for (const role of ["anon", "authenticated"]) await t.ro(`${role} holds nothing on channel_hub_send_receipt_tombstones`, tablePrivs(role, "public.channel_hub_send_receipt_tombstones"), (r) => r.rows[0].r === null);
+>     await t.ro("channel_hub_send_receipt_tombstone: BEFORE DELETE FOR EACH ROW, enabled, channel_hub_receipt_tombstone_v1", tg("channel_hub_send_receipt_tombstone", "public.channel_hub_send_receipts"), (r) => r.rows.length === 1 && r.rows[0].t === 11 && r.rows[0].e === "O" && r.rows[0].f === "channel_hub_receipt_tombstone_v1");
+>     await t.ro("channel_hub_send_receipt_tombstone_guard: BEFORE INSERT FOR EACH ROW, enabled, channel_hub_receipt_tombstone_guard_v1", tg("channel_hub_send_receipt_tombstone_guard", "public.channel_hub_send_receipts"), (r) => r.rows.length === 1 && r.rows[0].t === 7 && r.rows[0].e === "O" && r.rows[0].f === "channel_hub_receipt_tombstone_guard_v1");
+>     for (const s of ["public.channel_hub_receipt_lock_v1(bigint,bigint,uuid)", "public.channel_hub_receipt_tombstone_v1()", "public.channel_hub_receipt_tombstone_guard_v1()"])
+>       await t.ro(`${s.split("(")[0]} EXECUTE: the owner postgres only (no API role)`, execGrantees(s), (r) => same(r.rows[0].r, ["postgres"]));
+>     await t.svc("D-066 service_role: SELECT count(*) FROM channel_hub_send_receipt_tombstones = 0", "SELECT count(*)::int n FROM public.channel_hub_send_receipt_tombstones", (r) => r.rows[0].n === 0);
+>     for (const role of ["anon", "authenticated"]) await t.asDenied(role, `D-066 ${role}: SELECT on channel_hub_send_receipt_tombstones -> 42501`, "SELECT 1 FROM public.channel_hub_send_receipt_tombstones LIMIT 0");
+132c134
+< const client = new pg.Client({ connectionString: env.DATABASE_URL, application_name: "rora-release2-verify", statement_timeout: 30000 });
+---
+> const client = new pg.Client({ connectionString: env.DATABASE_URL, application_name: "rora-release22-verify", statement_timeout: 30000 });
+145c147,148
+<     ro: async (name, text, pred) => { const r = await q(text); ok(name, r.ok && pred(r), r.ok ? r.rows.slice(0, 3) : r); },
+---
+>     ro: async (name, text, pred, info) => { const r = await q(text); ok(name, r.ok && pred(r), r.ok ? r.rows.slice(0, 3) : r); if (info && r.ok) checks.at(-1).info = r.rows; },
+>     asDenied: async (role, name, text) => { await client.query("SAVEPOINT r"); try { await client.query(`SET LOCAL ROLE ${role}`); const r = await q(text); ok(name, !r.ok && r.code === "42501", r.ok ? { rows: r.rows.length } : { code: r.code }); } finally { await client.query("ROLLBACK TO SAVEPOINT r"); } },
+186,187c189,190
+< fs.mkdirSync("/home/iamnaym0ri/rora-ps-release2/apply", { recursive: true });
+< fs.writeFileSync(`/home/iamnaym0ri/rora-ps-release2/apply/verify-${NN}-${res.mode}.json`, JSON.stringify(res, null, 1) + "\n");
+---
+> fs.mkdirSync("/home/iamnaym0ri/rora-ps-release22/apply", { recursive: true });
+> fs.writeFileSync(`/home/iamnaym0ri/rora-ps-release22/apply/verify-${NN}-${res.mode}.json`, JSON.stringify(res, null, 1) + "\n");

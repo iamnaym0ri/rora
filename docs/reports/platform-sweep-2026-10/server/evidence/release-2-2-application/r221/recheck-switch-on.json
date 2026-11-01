@@ -1,0 +1,11 @@
+{
+ "at": "2026-11-01T20:05:47.278Z",
+ "as": "postgres",
+ "statement": "SELECT public.set_media_recheck_mode_v1('on', 'owner grant 2.2: first full pass approved, covers PS-U.05');",
+ "result": {
+  "mode": "on",
+  "cycle": 0,
+  "batchSize": 4,
+  "minCycleInterval": "7 days"
+ }
+}

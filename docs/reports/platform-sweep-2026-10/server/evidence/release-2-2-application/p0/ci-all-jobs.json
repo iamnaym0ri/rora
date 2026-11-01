@@ -1,0 +1,50 @@
+{
+ "totalRuns": 3,
+ "runs": [
+  {
+   "workflow": "Rora Backend Suites",
+   "id": 41279893643,
+   "event": "push",
+   "attempt": 1,
+   "status": "completed",
+   "conclusion": "success",
+   "branch": "server/platform-sweep-22-r",
+   "jobs": [
+    "Security Node Suites=success",
+    "Legal Artifact Integrity=success",
+    "Backend Vitest (whole suite)=success",
+    "Embed Worker Proofs=success"
+   ]
+  },
+  {
+   "workflow": "Rora Baseline Checks",
+   "id": 41279893656,
+   "event": "push",
+   "attempt": 1,
+   "status": "completed",
+   "conclusion": "success",
+   "branch": "server/platform-sweep-22-r",
+   "jobs": [
+    "Protected Data Codec=success",
+    "Admin Control Plane=success",
+    "Backend Syntax Gate=success",
+    "Frontend Lint And Build=success",
+    "Public Schema Exposure Gate=skipped"
+   ]
+  },
+  {
+   "workflow": "Secret Scan",
+   "id": 41279893659,
+   "event": "push",
+   "attempt": 1,
+   "status": "completed",
+   "conclusion": "success",
+   "branch": "server/platform-sweep-22-r",
+   "jobs": [
+    "Tracked Source Secret Guardrail=success",
+    "History Secret Scan=success"
+   ]
+  }
+ ]
+}
+NON-SUCCESS JOBS: none | SKIPPED: [ 'Rora Baseline Checks: Public Schema Exposure Gate=skipped' ]

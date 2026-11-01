@@ -28,6 +28,7 @@ import { assertRecipeCompatibility } from "../shared/recipeCompatibilityGate.js"
 // Resource visibility claim from the request body.
 
 import { GATE_OUTCOMES, gateBlockFor, screenForPublication } from "../../moderationArch/moderation/publicationGate.js";
+import { publicationReviewForHeldBlock } from "../../moderationArch/moderation/publicationReview.js";
 import { EDIT_DECISIONS, screenPostEdit } from "../../moderationArch/moderation/publicationEditGate.js";
 import crypto from "node:crypto";
 
@@ -1332,7 +1333,8 @@ export async function createShowcaseWork({ verseId, userId, body }) {
     work = featured?.work || null;
   }
   if (!work) work = await getShowcaseWork(context, row.id);
-  return { replayed: false, work, ...(block?.hold ? { review: { status: "in_review", reason: block.holdReason } } : {}) };
+  // PS-FUNC-API-065: stage + the owner admission view, as every later read answers.
+  return { replayed: false, work, ...(block?.hold ? { review: publicationReviewForHeldBlock(block) } : {}) };
 }
 
 // ── VERSE-B6 SC-OP: the keyed create's operation and recovery ───────────────

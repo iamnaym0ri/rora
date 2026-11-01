@@ -1,0 +1,70 @@
+{
+ "migration": "22",
+ "file": "PLATFORM_SWEEP_2026-11-01_22_verse_chat_operations.sql",
+ "mode": "before",
+ "readOnly": "on",
+ "startedAt": "2026-11-01T18:07:56.933Z",
+ "parsed": {
+  "tables": 2,
+  "rls": 2,
+  "indexes": 2,
+  "triggers": 2,
+  "functions": 3,
+  "dropped": 0,
+  "columns": 3,
+  "grants": 62
+ },
+ "unparsed": [],
+ "passed": 12,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "before: table public.verse_chat_operation_receipts absent",
+   "pass": true
+  },
+  {
+   "name": "before: table public.verse_chat_operation_tombstones absent",
+   "pass": true
+  },
+  {
+   "name": "before: index verse_chat_operation_receipts_retention absent",
+   "pass": true
+  },
+  {
+   "name": "before: index verse_chat_operation_tombstones_retention absent",
+   "pass": true
+  },
+  {
+   "name": "before: trigger a_verse_chat_operation_guard on public.verse_chat_messages absent",
+   "pass": true
+  },
+  {
+   "name": "before: trigger record_verse_chat_operation on public.verse_chat_messages absent",
+   "pass": true
+  },
+  {
+   "name": "before: column public.verse_chat_messages.client_operation_id absent",
+   "pass": true
+  },
+  {
+   "name": "before: column public.verse_chat_messages.client_request_hash absent",
+   "pass": true
+  },
+  {
+   "name": "before: column public.verse_chat_messages.replaces_message_id absent",
+   "pass": true
+  },
+  {
+   "name": "before: function public.verse_chat_operation_guard_v1: 0 existing definition(s) (informational: CREATE OR REPLACE)",
+   "pass": true
+  },
+  {
+   "name": "before: function public.record_verse_chat_operation_v1: 0 existing definition(s) (informational: CREATE OR REPLACE)",
+   "pass": true
+  },
+  {
+   "name": "before: function public.cancel_verse_chat_operation_v1: 0 existing definition(s) (informational: CREATE OR REPLACE)",
+   "pass": true
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "deploymentId": "f2b5aab7-3161-429f-ba55-8fb2b23b29e3",
+ "since": "2026-11-01T18:14:00Z",
+ "totalFetched": 103,
+ "firstFetched": "2026-11-01T18:19:15.180394078Z",
+ "lastFetched": "2026-11-01T18:22:26.362007737Z",
+ "linesSince": 103,
+ "bySeverity": {
+  "info": 103
+ },
+ "errorOrWarn": 0,
+ "flagged": [],
+ "patterns": {
+  "42501": 0,
+  "42703": 0,
+  "42883": 0,
+  "media_recheck": 0,
+  "prescreen": 0,
+  "withhold": 0,
+  "tombstone": 0,
+  "R4A04": 0,
+  "RMS1": 0,
+  "PGRST203": 0,
+  "PGRST202": 0
+ }
+}

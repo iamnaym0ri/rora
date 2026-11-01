@@ -1,0 +1,1 @@
+worker lines 30 counts {"rescreen":0,"Prescreen":0,"warning":0,"error":0}

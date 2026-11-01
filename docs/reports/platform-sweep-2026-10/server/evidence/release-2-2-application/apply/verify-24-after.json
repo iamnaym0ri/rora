@@ -1,0 +1,1106 @@
+{
+ "migration": "24",
+ "file": "PLATFORM_SWEEP_2026-11-01_24_media_recheck.sql",
+ "mode": "after",
+ "readOnly": "on",
+ "startedAt": "2026-11-01T18:11:52.462Z",
+ "parsed": {
+  "tables": 5,
+  "rls": 5,
+  "indexes": 2,
+  "triggers": 1,
+  "functions": 8,
+  "dropped": 0,
+  "columns": 0,
+  "grants": 213
+ },
+ "unparsed": [],
+ "passed": 271,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "table public.media_recheck_control exists",
+   "pass": true
+  },
+  {
+   "name": "table public.media_recheck_mode_log exists",
+   "pass": true
+  },
+  {
+   "name": "table public.media_recheck_items exists",
+   "pass": true
+  },
+  {
+   "name": "table public.media_object_withholds exists",
+   "pass": true
+  },
+  {
+   "name": "table public.media_object_withhold_events exists",
+   "pass": true
+  },
+  {
+   "name": "table public.media_recheck_control: RLS on",
+   "pass": true
+  },
+  {
+   "name": "table public.media_recheck_mode_log: RLS on",
+   "pass": true
+  },
+  {
+   "name": "table public.media_recheck_items: RLS on",
+   "pass": true
+  },
+  {
+   "name": "table public.media_object_withholds: RLS on",
+   "pass": true
+  },
+  {
+   "name": "table public.media_object_withhold_events: RLS on",
+   "pass": true
+  },
+  {
+   "name": "index media_recheck_items_due on public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "index media_object_withhold_events_object on public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "trigger media_object_withhold_events_append_only on public.media_object_withhold_events, enabled",
+   "pass": true
+  },
+  {
+   "name": "function public.media_object_withhold_events_append_only_v1 exists",
+   "pass": true
+  },
+  {
+   "name": "function public.set_media_recheck_mode_v1 exists",
+   "pass": true
+  },
+  {
+   "name": "function public.media_recheck_tick_v1 exists",
+   "pass": true
+  },
+  {
+   "name": "function public.finish_media_recheck_v1 exists",
+   "pass": true
+  },
+  {
+   "name": "function public.media_object_withholds_v1 exists",
+   "pass": true
+  },
+  {
+   "name": "function public.release_media_withhold_v1 exists",
+   "pass": true
+  },
+  {
+   "name": "function public.request_media_recheck_v1 exists",
+   "pass": true
+  },
+  {
+   "name": "function public.media_recheck_status_v1 exists",
+   "pass": true
+  },
+  {
+   "name": "public lacks SELECT on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "public lacks INSERT on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "public lacks UPDATE on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "public lacks DELETE on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "public lacks TRUNCATE on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "public lacks REFERENCES on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "public lacks TRIGGER on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "public lacks MAINTAIN on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "public lacks SELECT on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "public lacks INSERT on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "public lacks UPDATE on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "public lacks DELETE on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "public lacks TRUNCATE on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "public lacks REFERENCES on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "public lacks TRIGGER on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "public lacks MAINTAIN on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "public lacks SELECT on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "public lacks INSERT on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "public lacks UPDATE on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "public lacks DELETE on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "public lacks TRUNCATE on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "public lacks REFERENCES on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "public lacks TRIGGER on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "public lacks MAINTAIN on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "public lacks SELECT on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "public lacks INSERT on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "public lacks UPDATE on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "public lacks DELETE on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "public lacks TRUNCATE on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "public lacks REFERENCES on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "public lacks TRIGGER on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "public lacks MAINTAIN on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "public lacks SELECT on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "public lacks INSERT on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "public lacks UPDATE on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "public lacks DELETE on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "public lacks TRUNCATE on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "public lacks REFERENCES on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "public lacks TRIGGER on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "public lacks MAINTAIN on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "anon lacks SELECT on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "anon lacks INSERT on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "anon lacks UPDATE on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "anon lacks DELETE on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "anon lacks TRUNCATE on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "anon lacks REFERENCES on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "anon lacks TRIGGER on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "anon lacks MAINTAIN on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks SELECT on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks INSERT on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks UPDATE on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks DELETE on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks TRUNCATE on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks REFERENCES on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks TRIGGER on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks MAINTAIN on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks SELECT on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks INSERT on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks UPDATE on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks DELETE on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks TRUNCATE on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks REFERENCES on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks TRIGGER on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks MAINTAIN on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "anon lacks SELECT on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "anon lacks INSERT on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "anon lacks UPDATE on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "anon lacks DELETE on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "anon lacks TRUNCATE on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "anon lacks REFERENCES on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "anon lacks TRIGGER on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "anon lacks MAINTAIN on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks SELECT on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks INSERT on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks UPDATE on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks DELETE on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks TRUNCATE on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks REFERENCES on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks TRIGGER on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks MAINTAIN on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks SELECT on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks INSERT on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks UPDATE on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks DELETE on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks TRUNCATE on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks REFERENCES on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks TRIGGER on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks MAINTAIN on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "anon lacks SELECT on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "anon lacks INSERT on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "anon lacks UPDATE on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "anon lacks DELETE on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "anon lacks TRUNCATE on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "anon lacks REFERENCES on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "anon lacks TRIGGER on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "anon lacks MAINTAIN on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks SELECT on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks INSERT on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks UPDATE on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks DELETE on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks TRUNCATE on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks REFERENCES on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks TRIGGER on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks MAINTAIN on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks SELECT on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks INSERT on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks UPDATE on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks DELETE on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks TRUNCATE on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks REFERENCES on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks TRIGGER on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks MAINTAIN on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "anon lacks SELECT on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "anon lacks INSERT on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "anon lacks UPDATE on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "anon lacks DELETE on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "anon lacks TRUNCATE on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "anon lacks REFERENCES on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "anon lacks TRIGGER on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "anon lacks MAINTAIN on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks SELECT on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks INSERT on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks UPDATE on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks DELETE on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks TRUNCATE on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks REFERENCES on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks TRIGGER on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks MAINTAIN on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks SELECT on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks INSERT on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks UPDATE on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks DELETE on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks TRUNCATE on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks REFERENCES on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks TRIGGER on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks MAINTAIN on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "anon lacks SELECT on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "anon lacks INSERT on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "anon lacks UPDATE on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "anon lacks DELETE on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "anon lacks TRUNCATE on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "anon lacks REFERENCES on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "anon lacks TRIGGER on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "anon lacks MAINTAIN on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks SELECT on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks INSERT on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks UPDATE on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks DELETE on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks TRUNCATE on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks REFERENCES on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks TRIGGER on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks MAINTAIN on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks SELECT on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks INSERT on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks UPDATE on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks DELETE on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks TRUNCATE on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks REFERENCES on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks TRIGGER on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks MAINTAIN on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "public lacks USAGE on sequence public.media_object_withhold_events_id_seq",
+   "pass": true
+  },
+  {
+   "name": "public lacks SELECT on sequence public.media_object_withhold_events_id_seq",
+   "pass": true
+  },
+  {
+   "name": "public lacks UPDATE on sequence public.media_object_withhold_events_id_seq",
+   "pass": true
+  },
+  {
+   "name": "anon lacks USAGE on sequence public.media_object_withhold_events_id_seq",
+   "pass": true
+  },
+  {
+   "name": "anon lacks SELECT on sequence public.media_object_withhold_events_id_seq",
+   "pass": true
+  },
+  {
+   "name": "anon lacks UPDATE on sequence public.media_object_withhold_events_id_seq",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks USAGE on sequence public.media_object_withhold_events_id_seq",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks SELECT on sequence public.media_object_withhold_events_id_seq",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks UPDATE on sequence public.media_object_withhold_events_id_seq",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks USAGE on sequence public.media_object_withhold_events_id_seq",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks SELECT on sequence public.media_object_withhold_events_id_seq",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks UPDATE on sequence public.media_object_withhold_events_id_seq",
+   "pass": true
+  },
+  {
+   "name": "public lacks EXECUTE on function public.media_object_withhold_events_append_only_v1()",
+   "pass": true
+  },
+  {
+   "name": "public lacks USAGE on sequence public.media_recheck_mode_log_id_seq",
+   "pass": true
+  },
+  {
+   "name": "public lacks SELECT on sequence public.media_recheck_mode_log_id_seq",
+   "pass": true
+  },
+  {
+   "name": "public lacks UPDATE on sequence public.media_recheck_mode_log_id_seq",
+   "pass": true
+  },
+  {
+   "name": "anon lacks USAGE on sequence public.media_recheck_mode_log_id_seq",
+   "pass": true
+  },
+  {
+   "name": "anon lacks SELECT on sequence public.media_recheck_mode_log_id_seq",
+   "pass": true
+  },
+  {
+   "name": "anon lacks UPDATE on sequence public.media_recheck_mode_log_id_seq",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks USAGE on sequence public.media_recheck_mode_log_id_seq",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks SELECT on sequence public.media_recheck_mode_log_id_seq",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks UPDATE on sequence public.media_recheck_mode_log_id_seq",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks USAGE on sequence public.media_recheck_mode_log_id_seq",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks SELECT on sequence public.media_recheck_mode_log_id_seq",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks UPDATE on sequence public.media_recheck_mode_log_id_seq",
+   "pass": true
+  },
+  {
+   "name": "public lacks EXECUTE on function public.set_media_recheck_mode_v1(text,text,integer,interval)",
+   "pass": true
+  },
+  {
+   "name": "anon lacks EXECUTE on function public.set_media_recheck_mode_v1(text,text,integer,interval)",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks EXECUTE on function public.set_media_recheck_mode_v1(text,text,integer,interval)",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks EXECUTE on function public.set_media_recheck_mode_v1(text,text,integer,interval)",
+   "pass": true
+  },
+  {
+   "name": "public lacks EXECUTE on function public.release_media_withhold_v1(text,text,text)",
+   "pass": true
+  },
+  {
+   "name": "anon lacks EXECUTE on function public.release_media_withhold_v1(text,text,text)",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks EXECUTE on function public.release_media_withhold_v1(text,text,text)",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks EXECUTE on function public.release_media_withhold_v1(text,text,text)",
+   "pass": true
+  },
+  {
+   "name": "public lacks EXECUTE on function public.media_object_withholds_v1()",
+   "pass": true
+  },
+  {
+   "name": "anon lacks EXECUTE on function public.media_object_withholds_v1()",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks EXECUTE on function public.media_object_withholds_v1()",
+   "pass": true
+  },
+  {
+   "name": "service_role has EXECUTE on function public.media_object_withholds_v1()",
+   "pass": true
+  },
+  {
+   "name": "public lacks EXECUTE on function public.media_recheck_tick_v1(text[],text)",
+   "pass": true
+  },
+  {
+   "name": "public lacks EXECUTE on function public.finish_media_recheck_v1(text,text,text,integer,text,text)",
+   "pass": true
+  },
+  {
+   "name": "public lacks EXECUTE on function public.request_media_recheck_v1(text,text)",
+   "pass": true
+  },
+  {
+   "name": "public lacks EXECUTE on function public.media_recheck_status_v1()",
+   "pass": true
+  },
+  {
+   "name": "anon lacks EXECUTE on function public.media_recheck_tick_v1(text[],text)",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks EXECUTE on function public.media_recheck_tick_v1(text[],text)",
+   "pass": true
+  },
+  {
+   "name": "anon lacks EXECUTE on function public.finish_media_recheck_v1(text,text,text,integer,text,text)",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks EXECUTE on function public.finish_media_recheck_v1(text,text,text,integer,text,text)",
+   "pass": true
+  },
+  {
+   "name": "anon lacks EXECUTE on function public.request_media_recheck_v1(text,text)",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks EXECUTE on function public.request_media_recheck_v1(text,text)",
+   "pass": true
+  },
+  {
+   "name": "anon lacks EXECUTE on function public.media_recheck_status_v1()",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks EXECUTE on function public.media_recheck_status_v1()",
+   "pass": true
+  },
+  {
+   "name": "service_role has EXECUTE on function public.media_recheck_tick_v1(text[],text)",
+   "pass": true
+  },
+  {
+   "name": "service_role has EXECUTE on function public.finish_media_recheck_v1(text,text,text,integer,text,text)",
+   "pass": true
+  },
+  {
+   "name": "service_role has EXECUTE on function public.request_media_recheck_v1(text,text)",
+   "pass": true
+  },
+  {
+   "name": "service_role has EXECUTE on function public.media_recheck_status_v1()",
+   "pass": true
+  },
+  {
+   "name": "anon holds nothing on media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "authenticated holds nothing on media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "service_role holds nothing on media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "rora_media_worker holds nothing on media_recheck_control",
+   "pass": true
+  },
+  {
+   "name": "anon holds nothing on media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "authenticated holds nothing on media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "service_role holds nothing on media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "rora_media_worker holds nothing on media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "name": "anon holds nothing on media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "authenticated holds nothing on media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "service_role holds nothing on media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "rora_media_worker holds nothing on media_recheck_items",
+   "pass": true
+  },
+  {
+   "name": "anon holds nothing on media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "authenticated holds nothing on media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "service_role holds nothing on media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "rora_media_worker holds nothing on media_object_withholds",
+   "pass": true
+  },
+  {
+   "name": "anon holds nothing on media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "authenticated holds nothing on media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "service_role holds nothing on media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "rora_media_worker holds nothing on media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "name": "media_recheck_control: one row, mode off, cycle 0, batch 4, interval 7 days",
+   "pass": true
+  },
+  {
+   "name": "media_recheck_mode_log: 0 rows",
+   "pass": true
+  },
+  {
+   "name": "media_recheck_items: 0 rows",
+   "pass": true
+  },
+  {
+   "name": "media_object_withholds: 0 rows",
+   "pass": true
+  },
+  {
+   "name": "media_object_withhold_events: 0 rows",
+   "pass": true
+  },
+  {
+   "name": "public.media_object_withholds_v1 EXECUTE: postgres and service_role only",
+   "pass": true
+  },
+  {
+   "name": "public.media_recheck_tick_v1 EXECUTE: postgres and service_role only",
+   "pass": true
+  },
+  {
+   "name": "public.finish_media_recheck_v1 EXECUTE: postgres and service_role only",
+   "pass": true
+  },
+  {
+   "name": "public.request_media_recheck_v1 EXECUTE: postgres and service_role only",
+   "pass": true
+  },
+  {
+   "name": "public.media_recheck_status_v1 EXECUTE: postgres and service_role only",
+   "pass": true
+  },
+  {
+   "name": "public.set_media_recheck_mode_v1 EXECUTE: the owner postgres only (no API role)",
+   "pass": true
+  },
+  {
+   "name": "public.release_media_withhold_v1 EXECUTE: the owner postgres only (no API role)",
+   "pass": true
+  },
+  {
+   "name": "media_object_withhold_events_append_only: BEFORE UPDATE OR DELETE FOR EACH ROW, enabled",
+   "pass": true
+  },
+  {
+   "name": "D-066 service_role: media_object_withholds_v1() = {contract media-withholds-v1, complete true, count 0, items []}",
+   "pass": true
+  },
+  {
+   "name": "D-066 service_role: media_recheck_status_v1() mode off, cycle 0, inventory 0",
+   "pass": true
+  },
+  {
+   "name": "D-066 anon: media_object_withholds_v1() -> 42501",
+   "pass": true
+  },
+  {
+   "name": "D-066 authenticated: media_object_withholds_v1() -> 42501",
+   "pass": true
+  }
+ ]
+}

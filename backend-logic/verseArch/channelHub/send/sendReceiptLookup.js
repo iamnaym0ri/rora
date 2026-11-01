@@ -112,6 +112,15 @@ function answer(actionKey, state, extra = {}) {
   };
 }
 
+// PLATFORM-SWEEP release 2.2.1 (live smoke S4, 1 Nov): the lookup resolves the READ authority, and the chat authority
+// resolves `senderSubaccount` only for write, presence and access_request (channelHubChatAuthority.js), so on a read
+// it is null and every receipt and tombstone answered 409 SCOPE_MISMATCH. The caller's persona is the validated
+// active membership's subaccount: the same id the write path binds as the sender. No persona: refused (fail closed).
+function callerPersona(authority) {
+  const id = authority?.senderSubaccount?.id ?? authority?.membership?.subaccount_id;
+  return id == null || id === "" ? null : Number(id);
+}
+
 export function createChannelHubReceiptLookup({ resolveAuthority, getActiveRecipeInstance, db = () => supabase } = {}) {
   if (typeof resolveAuthority !== "function") throw new TypeError("Receipt lookup requires chat authority");
   if (typeof getActiveRecipeInstance !== "function") throw new TypeError("Receipt lookup requires recipe identity");
@@ -156,7 +165,7 @@ export function createChannelHubReceiptLookup({ resolveAuthority, getActiveRecip
       if (Number(receiptRow.room_id) !== room || Number(receiptRow.channel_id) !== channel) {
         throw new ChannelHubReceiptLookupError(CHANNEL_HUB_RECEIPT_ERROR_CODE.TARGET_MISMATCH, 409, "This send belongs to a different room or channel");
       }
-      const persona = authority?.senderSubaccount?.id;
+      const persona = callerPersona(authority);
       if (persona == null || Number(receiptRow.sender_subaccount_id) !== Number(persona)) {
         throw new ChannelHubReceiptLookupError(CHANNEL_HUB_RECEIPT_ERROR_CODE.SCOPE_MISMATCH, 409, "This send belongs to a different Verse persona");
       }
@@ -216,7 +225,7 @@ export function createChannelHubReceiptLookup({ resolveAuthority, getActiveRecip
       if (Number(tombstone.room_id) !== room || Number(tombstone.channel_id) !== channel) {
         throw new ChannelHubReceiptLookupError(CHANNEL_HUB_RECEIPT_ERROR_CODE.TARGET_MISMATCH, 409, "This send belongs to a different room or channel");
       }
-      const persona = authority?.senderSubaccount?.id;
+      const persona = callerPersona(authority);
       if (persona == null || Number(tombstone.sender_subaccount_id) !== Number(persona)) {
         throw new ChannelHubReceiptLookupError(CHANNEL_HUB_RECEIPT_ERROR_CODE.SCOPE_MISMATCH, 409, "This send belongs to a different Verse persona");
       }

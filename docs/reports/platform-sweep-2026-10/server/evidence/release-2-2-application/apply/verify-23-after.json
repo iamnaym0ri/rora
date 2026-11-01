@@ -1,0 +1,310 @@
+{
+ "migration": "23",
+ "file": "PLATFORM_SWEEP_2026-11-01_23_media_prescreen.sql",
+ "mode": "after",
+ "readOnly": "on",
+ "startedAt": "2026-11-01T18:10:47.702Z",
+ "parsed": {
+  "tables": 1,
+  "rls": 1,
+  "indexes": 4,
+  "triggers": 0,
+  "functions": 3,
+  "dropped": 0,
+  "columns": 0,
+  "grants": 49
+ },
+ "unparsed": [],
+ "passed": 72,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "table public.media_prescreen_jobs exists",
+   "pass": true
+  },
+  {
+   "name": "table public.media_prescreen_jobs: RLS on",
+   "pass": true
+  },
+  {
+   "name": "index media_prescreen_jobs_queue on public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "index media_prescreen_jobs_claimed on public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "index media_prescreen_jobs_finished on public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "index media_prescreen_jobs_owner on public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "function public.enqueue_media_prescreen_v1 exists",
+   "pass": true
+  },
+  {
+   "name": "function public.claim_media_prescreen_v1 exists",
+   "pass": true
+  },
+  {
+   "name": "function public.finish_media_prescreen_v1 exists",
+   "pass": true
+  },
+  {
+   "name": "public lacks SELECT on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "public lacks INSERT on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "public lacks UPDATE on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "public lacks DELETE on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "public lacks TRUNCATE on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "public lacks REFERENCES on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "public lacks TRIGGER on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "public lacks MAINTAIN on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "anon lacks SELECT on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "anon lacks INSERT on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "anon lacks UPDATE on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "anon lacks DELETE on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "anon lacks TRUNCATE on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "anon lacks REFERENCES on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "anon lacks TRIGGER on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "anon lacks MAINTAIN on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks SELECT on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks INSERT on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks UPDATE on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks DELETE on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks TRUNCATE on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks REFERENCES on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks TRIGGER on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks MAINTAIN on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "service_role has SELECT on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "service_role has DELETE on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "public lacks USAGE on sequence public.media_prescreen_jobs_id_seq",
+   "pass": true
+  },
+  {
+   "name": "public lacks SELECT on sequence public.media_prescreen_jobs_id_seq",
+   "pass": true
+  },
+  {
+   "name": "public lacks UPDATE on sequence public.media_prescreen_jobs_id_seq",
+   "pass": true
+  },
+  {
+   "name": "anon lacks USAGE on sequence public.media_prescreen_jobs_id_seq",
+   "pass": true
+  },
+  {
+   "name": "anon lacks SELECT on sequence public.media_prescreen_jobs_id_seq",
+   "pass": true
+  },
+  {
+   "name": "anon lacks UPDATE on sequence public.media_prescreen_jobs_id_seq",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks USAGE on sequence public.media_prescreen_jobs_id_seq",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks SELECT on sequence public.media_prescreen_jobs_id_seq",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks UPDATE on sequence public.media_prescreen_jobs_id_seq",
+   "pass": true
+  },
+  {
+   "name": "public lacks EXECUTE on function public.enqueue_media_prescreen_v1(bigint,text,text,text,text,text,text,timestamptz)",
+   "pass": true
+  },
+  {
+   "name": "anon lacks EXECUTE on function public.enqueue_media_prescreen_v1(bigint,text,text,text,text,text,text,timestamptz)",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks EXECUTE on function public.enqueue_media_prescreen_v1(bigint,text,text,text,text,text,text,timestamptz)",
+   "pass": true
+  },
+  {
+   "name": "public lacks EXECUTE on function public.claim_media_prescreen_v1(text,integer,text[])",
+   "pass": true
+  },
+  {
+   "name": "anon lacks EXECUTE on function public.claim_media_prescreen_v1(text,integer,text[])",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks EXECUTE on function public.claim_media_prescreen_v1(text,integer,text[])",
+   "pass": true
+  },
+  {
+   "name": "public lacks EXECUTE on function public.finish_media_prescreen_v1(bigint,text,text,text)",
+   "pass": true
+  },
+  {
+   "name": "anon lacks EXECUTE on function public.finish_media_prescreen_v1(bigint,text,text,text)",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks EXECUTE on function public.finish_media_prescreen_v1(bigint,text,text,text)",
+   "pass": true
+  },
+  {
+   "name": "service_role has EXECUTE on function public.enqueue_media_prescreen_v1(bigint,text,text,text,text,text,text,timestamptz)",
+   "pass": true
+  },
+  {
+   "name": "rora_media_worker has EXECUTE on function public.claim_media_prescreen_v1(text,integer,text[])",
+   "pass": true
+  },
+  {
+   "name": "service_role has EXECUTE on function public.claim_media_prescreen_v1(text,integer,text[])",
+   "pass": true
+  },
+  {
+   "name": "rora_media_worker has EXECUTE on function public.finish_media_prescreen_v1(bigint,text,text,text)",
+   "pass": true
+  },
+  {
+   "name": "service_role has EXECUTE on function public.finish_media_prescreen_v1(bigint,text,text,text)",
+   "pass": true
+  },
+  {
+   "name": "service_role holds exactly SELECT, DELETE on media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "anon holds nothing on media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "authenticated holds nothing on media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "rora_media_worker holds nothing on media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "name": "surface CHECK lists exactly message_stage and channel_hub (refuses showcase_work)",
+   "pass": true
+  },
+  {
+   "name": "enqueue_media_prescreen_v1 EXECUTE: postgres and service_role only",
+   "pass": true
+  },
+  {
+   "name": "public.claim_media_prescreen_v1 EXECUTE: postgres, rora_media_worker, service_role only",
+   "pass": true
+  },
+  {
+   "name": "public.finish_media_prescreen_v1 EXECUTE: postgres, rora_media_worker, service_role only",
+   "pass": true
+  },
+  {
+   "name": "public.enqueue_media_prescreen_v1: SECURITY DEFINER, search_path pinned",
+   "pass": true
+  },
+  {
+   "name": "public.claim_media_prescreen_v1: SECURITY DEFINER, search_path pinned",
+   "pass": true
+  },
+  {
+   "name": "public.finish_media_prescreen_v1: SECURITY DEFINER, search_path pinned",
+   "pass": true
+  },
+  {
+   "name": "D-066 service_role: SELECT count(*) FROM media_prescreen_jobs = 0",
+   "pass": true
+  },
+  {
+   "name": "D-066 anon: SELECT on media_prescreen_jobs -> 42501",
+   "pass": true
+  },
+  {
+   "name": "D-066 authenticated: SELECT on media_prescreen_jobs -> 42501",
+   "pass": true
+  }
+ ]
+}

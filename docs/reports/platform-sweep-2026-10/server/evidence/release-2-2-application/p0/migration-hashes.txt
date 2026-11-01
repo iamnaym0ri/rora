@@ -1,0 +1,15 @@
+MATCH PLATFORM_SWEEP_2026-11-01_22_verse_chat_operations.sql 1cba01a15eb4b445
+MATCH PLATFORM_SWEEP_2026-11-01_22_verse_chat_operations.rollback.sql 82564c2291612bb7
+MATCH PLATFORM_SWEEP_2026-11-01_23_media_prescreen.sql 50ac3c4291e5307d
+MATCH PLATFORM_SWEEP_2026-11-01_23_media_prescreen.rollback.sql 5237e52df4cea25f
+MATCH PLATFORM_SWEEP_2026-11-01_24_media_recheck.sql a9611a7201930df7
+MATCH PLATFORM_SWEEP_2026-11-01_24_media_recheck.rollback.sql cba9a671da77cb5a
+MATCH PLATFORM_SWEEP_2026-11-01_25_hub_receipt_tombstones.sql a36b728d96be8410
+MATCH PLATFORM_SWEEP_2026-11-01_25_hub_receipt_tombstones.rollback.sql 4d1adc26e16c6409
+MATCH 063 PLATFORM_SWEEP_2026-10-30_11_held_texts.rollback.sql 0d40852b4b8e4b7b
+MATCH 063 PLATFORM_SWEEP_2026-10-30_12_parent_links.rollback.sql 0b519d5c763bc848
+MATCH 063 PLATFORM_SWEEP_2026-10-30_13_parent_controls.rollback.sql 994324423f3871dc
+MATCH 063 PLATFORM_SWEEP_2026-10-28_01_known_content_evidence.rollback.sql 9a59dfe717e5fc15
+MATCH 063 PLATFORM_SWEEP_2026-10-28_04_known_content_pending.rollback.sql e03f68c867b08124
+MATCH 063 PLATFORM_SWEEP_2026-10-29_06_takedown_requests.rollback.sql 23109a1df3e74463
+063 ALL MATCH

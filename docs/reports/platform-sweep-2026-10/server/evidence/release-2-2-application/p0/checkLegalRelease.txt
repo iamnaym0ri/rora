@@ -1,0 +1,4 @@
+{"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}
+exit=1
+{"integrity":{"effectiveDate":"2026-12-02","activationAllowed":false,"featureProfile":"rora-mvp-16-final-repair"},"activationAllowed":false,"effectiveDate":"2026-12-02","bindingsInRelease":null}
+{"intendedSelection":"object{2}","documentHashes":"object{2}","effectiveDate":"2026-12-02","activationAllowed":false,"requirements":"object{14}","featureProfile":"rora-mvp-16-final-repair","sourceBindings":"object{349}"}

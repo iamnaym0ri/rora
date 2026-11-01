@@ -1,0 +1,78 @@
+{
+ "startedAt": "2026-11-01T20:04:24.337Z",
+ "S2": {
+  "actionKey": "cda8a817-32c6-42e6-9ee7-ca6736ce792a",
+  "stage": {
+   "status": 200,
+   "stageStatus": "verified",
+   "stageId": "cb26283c-07ff-46bc-b7ec-375f01825b94"
+  },
+  "prescreen": {
+   "id": 2,
+   "sha256": "780593c30051cd407725bb2e5c67726dd53b475ad0e855c6584526b42f22cda4",
+   "surface": "channel_hub",
+   "status": "done",
+   "outcome": "completed"
+  },
+  "resultsBeforeSend": 1,
+  "send": {
+   "http": 200,
+   "messageId": "670f3d0f-d474-40a6-b050-ba95ea2ae2d7",
+   "admission": {
+    "subject_type": "verse_chat_message",
+    "state": "released",
+    "hold_reason": null
+   }
+  },
+  "resultsAfterSend": 1,
+  "reused": true
+ },
+ "S4": {
+  "send": 200,
+  "lookupX": "committed",
+  "afterDelete": {
+   "state": "committed_unavailable",
+   "reason": "message_deleted"
+  },
+  "Y": {
+   "state": "unknown",
+   "reason": "unproven_absence",
+   "exactReplayAllowed": false
+  },
+  "replay": {
+   "http": 410,
+   "code": "CHANNEL_HUB_SEND_COMMITTED_UNAVAILABLE",
+   "wroteNothing": true
+  },
+  "tombstonesX": 1
+ },
+ "S5": {
+  "served": {
+   "http": 200,
+   "bytes": 2299,
+   "shaMatch": true
+  },
+  "fence": {
+   "count": 0,
+   "items": [],
+   "complete": true,
+   "contract": "media-withholds-v1"
+  },
+  "withholds": 0,
+  "events": 0
+ },
+ "S6": {
+  "mode": "off",
+  "items": 0
+ },
+ "totals": {
+  "as": "rora_audit_ro",
+  "media_object_withholds": 0,
+  "media_object_withhold_events": 0,
+  "media_recheck_items": 0,
+  "media_prescreen_jobs": 2,
+  "verse_chat_operation_receipts": 1,
+  "channel_hub_send_receipt_tombstones": 3
+ },
+ "leftOver": []
+}

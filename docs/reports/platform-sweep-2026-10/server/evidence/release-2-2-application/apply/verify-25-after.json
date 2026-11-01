@@ -1,0 +1,270 @@
+{
+ "migration": "25",
+ "file": "PLATFORM_SWEEP_2026-11-01_25_hub_receipt_tombstones.sql",
+ "mode": "after",
+ "readOnly": "on",
+ "startedAt": "2026-11-01T18:13:23.658Z",
+ "parsed": {
+  "tables": 1,
+  "rls": 1,
+  "indexes": 0,
+  "triggers": 2,
+  "functions": 3,
+  "dropped": 0,
+  "columns": 0,
+  "grants": 44
+ },
+ "unparsed": [],
+ "passed": 62,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "table public.channel_hub_send_receipt_tombstones exists",
+   "pass": true
+  },
+  {
+   "name": "table public.channel_hub_send_receipt_tombstones: RLS on",
+   "pass": true
+  },
+  {
+   "name": "trigger channel_hub_send_receipt_tombstone on public.channel_hub_send_receipts, enabled",
+   "pass": true
+  },
+  {
+   "name": "trigger channel_hub_send_receipt_tombstone_guard on public.channel_hub_send_receipts, enabled",
+   "pass": true
+  },
+  {
+   "name": "function public.channel_hub_receipt_lock_v1 exists",
+   "pass": true
+  },
+  {
+   "name": "function public.channel_hub_receipt_tombstone_v1 exists",
+   "pass": true
+  },
+  {
+   "name": "function public.channel_hub_receipt_tombstone_guard_v1 exists",
+   "pass": true
+  },
+  {
+   "name": "public lacks SELECT on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "public lacks INSERT on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "public lacks UPDATE on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "public lacks DELETE on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "public lacks TRUNCATE on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "public lacks REFERENCES on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "public lacks TRIGGER on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "public lacks MAINTAIN on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "anon lacks SELECT on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "anon lacks INSERT on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "anon lacks UPDATE on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "anon lacks DELETE on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "anon lacks TRUNCATE on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "anon lacks REFERENCES on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "anon lacks TRIGGER on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "anon lacks MAINTAIN on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks SELECT on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks INSERT on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks UPDATE on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks DELETE on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks TRUNCATE on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks REFERENCES on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks TRIGGER on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks MAINTAIN on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "service_role has SELECT on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks INSERT on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks UPDATE on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks DELETE on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks TRUNCATE on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks REFERENCES on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks TRIGGER on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks MAINTAIN on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "public lacks EXECUTE on function public.channel_hub_receipt_lock_v1(bigint,bigint,uuid)",
+   "pass": true
+  },
+  {
+   "name": "public lacks EXECUTE on function public.channel_hub_receipt_tombstone_v1()",
+   "pass": true
+  },
+  {
+   "name": "public lacks EXECUTE on function public.channel_hub_receipt_tombstone_guard_v1()",
+   "pass": true
+  },
+  {
+   "name": "anon lacks EXECUTE on function public.channel_hub_receipt_lock_v1(bigint,bigint,uuid)",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks EXECUTE on function public.channel_hub_receipt_lock_v1(bigint,bigint,uuid)",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks EXECUTE on function public.channel_hub_receipt_lock_v1(bigint,bigint,uuid)",
+   "pass": true
+  },
+  {
+   "name": "anon lacks EXECUTE on function public.channel_hub_receipt_tombstone_v1()",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks EXECUTE on function public.channel_hub_receipt_tombstone_v1()",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks EXECUTE on function public.channel_hub_receipt_tombstone_v1()",
+   "pass": true
+  },
+  {
+   "name": "anon lacks EXECUTE on function public.channel_hub_receipt_tombstone_guard_v1()",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks EXECUTE on function public.channel_hub_receipt_tombstone_guard_v1()",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks EXECUTE on function public.channel_hub_receipt_tombstone_guard_v1()",
+   "pass": true
+  },
+  {
+   "name": "service_role holds exactly SELECT on channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "anon holds nothing on channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "authenticated holds nothing on channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "name": "channel_hub_send_receipt_tombstone: BEFORE DELETE FOR EACH ROW, enabled, channel_hub_receipt_tombstone_v1",
+   "pass": true
+  },
+  {
+   "name": "channel_hub_send_receipt_tombstone_guard: BEFORE INSERT FOR EACH ROW, enabled, channel_hub_receipt_tombstone_guard_v1",
+   "pass": true
+  },
+  {
+   "name": "public.channel_hub_receipt_lock_v1 EXECUTE: the owner postgres only (no API role)",
+   "pass": true
+  },
+  {
+   "name": "public.channel_hub_receipt_tombstone_v1 EXECUTE: the owner postgres only (no API role)",
+   "pass": true
+  },
+  {
+   "name": "public.channel_hub_receipt_tombstone_guard_v1 EXECUTE: the owner postgres only (no API role)",
+   "pass": true
+  },
+  {
+   "name": "D-066 service_role: SELECT count(*) FROM channel_hub_send_receipt_tombstones = 0",
+   "pass": true
+  },
+  {
+   "name": "D-066 anon: SELECT on channel_hub_send_receipt_tombstones -> 42501",
+   "pass": true
+  },
+  {
+   "name": "D-066 authenticated: SELECT on channel_hub_send_receipt_tombstones -> 42501",
+   "pass": true
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+{
+ "migration": "23",
+ "file": "PLATFORM_SWEEP_2026-11-01_23_media_prescreen.sql",
+ "mode": "before",
+ "readOnly": "on",
+ "startedAt": "2026-11-01T18:08:01.067Z",
+ "parsed": {
+  "tables": 1,
+  "rls": 1,
+  "indexes": 4,
+  "triggers": 0,
+  "functions": 3,
+  "dropped": 0,
+  "columns": 0,
+  "grants": 49
+ },
+ "unparsed": [],
+ "passed": 8,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "before: table public.media_prescreen_jobs absent",
+   "pass": true
+  },
+  {
+   "name": "before: index media_prescreen_jobs_queue absent",
+   "pass": true
+  },
+  {
+   "name": "before: index media_prescreen_jobs_claimed absent",
+   "pass": true
+  },
+  {
+   "name": "before: index media_prescreen_jobs_finished absent",
+   "pass": true
+  },
+  {
+   "name": "before: index media_prescreen_jobs_owner absent",
+   "pass": true
+  },
+  {
+   "name": "before: function public.enqueue_media_prescreen_v1: 0 existing definition(s) (informational: CREATE OR REPLACE)",
+   "pass": true
+  },
+  {
+   "name": "before: function public.claim_media_prescreen_v1: 0 existing definition(s) (informational: CREATE OR REPLACE)",
+   "pass": true
+  },
+  {
+   "name": "before: function public.finish_media_prescreen_v1: 0 existing definition(s) (informational: CREATE OR REPLACE)",
+   "pass": true
+  }
+ ]
+}

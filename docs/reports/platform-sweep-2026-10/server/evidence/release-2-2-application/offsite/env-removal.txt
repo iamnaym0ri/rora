@@ -1,0 +1,5 @@
+--- /home/iamnaym0ri/projects/rora/backend-logic/.env (names only; values never printed)
+-ACCESS_KEY_ID=<removed>   (line 95)
+-SECRET_ACCESS_KEY=<removed>   (line 96)
+-S3_ENDPOINT=<removed>   (line 97)
+{"at":"2026-11-01T18:51:14.900Z","linesBefore":105,"linesAfter":102,"mode":"600","otherLinesUnchanged":true,"stillPresent":[]}
