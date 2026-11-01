@@ -1,0 +1,48 @@
+{
+  "at": "2026-11-01T21:51:59.982Z",
+  "path": "/privacy",
+  "sections": [
+    {
+      "id": "safety-checks-interim",
+      "text": "SECTION 02 / 15\n\nSafety checks on images and videos\n\nTo protect children and our community, every image and video uploaded to Rora is checked before it is stored against lists of known child sexual abuse material, using Arachnid Shield, a service of the Canadian Centre for Child Protection. Uploaded images are also screened for nudity using Google Cloud Vision. If an upload matches known child sexual abuse material, we block it, keep a sealed copy as the law requires, suspend the account, and report it to the National Center for Missing & Exploited Children (NCMEC). Nobody at Rora opens or views the material. These checks are already in place. An updated Privacy Policy describing them in full will follow, with advance notice.",
+      "rect": {
+        "x": 20.6875,
+        "y": 718.671875,
+        "width": 372.625,
+        "height": 491.6875,
+        "top": 718.671875,
+        "right": 393.3125,
+        "bottom": 1210.359375,
+        "left": 20.6875
+      }
+    },
+    {
+      "id": "release-2-interim",
+      "text": "SECTION 03 / 15\n\nFurther changes before 2 December 2026\n\nSome practices in the updated Privacy Policy start before it takes effect on 2 December 2026, because they help keep people on Rora safe. You can read the updated policy now at rorasocial.com/legal/upcoming. Until 2 December, this section and the policy above describe them.\n\nText checks. Before a direct message, chat message, comment, discussion post or profile text is delivered or saved, its text is checked against lists of slurs and threats. Ordinary swearing isn't on these lists. Borderline text is held for review: the operator reads the held text, including a held direct message, and decides whether it is delivered. You are told the outcome.\n\nMore file checks. The checks on images and videos also cover images in PDFs, audio artwork and video covers. While a file you sent in a message is being checked, the people you sent it to receive nothing until it passes.\n\nAges and minor mode. Accounts aged 16 or 17, and accounts whose age we don't know, are in minor mode, with limits on who can message or call them and no personalised recommendations. We use your birthday and, where available, an age signal from Apple (Declared Age Range) or Google (Play Age Signals). In Texas, a parent can link to a teen's account.\n\nWhere you sign up from. Our network provider, Cloudflare, tells us which country, and in the United States which state, your connection appears to come from. We use this to apply the sign-up and age rules for that place.\n\nReports and child safety. When you report a call, who took part and when are kept with the report. When a child-safety report or match involves a direct-message conversation, the reported message and some messages around it are preserved for review under a legal hold of at least one year.\n\nTakedown requests. If you ask us to remove intimate images under the TAKE IT DOWN Act, we keep your request and your contact details as a record of how we handled it.\n\nError reports. When our servers hit an error, they send a minimised error report to Sentry, used only for error monitoring. Passwords, verification codes, tokens, cookies, birthdays, and message and request bodies are removed first. Sentry stores the reports in the United States for 30 days, under a data processing agreement Rora has accepted.",
+      "rect": {
+        "x": 20.6875,
+        "y": 1210.359375,
+        "width": 372.625,
+        "height": 1535.828125,
+        "top": 1210.359375,
+        "right": 393.3125,
+        "bottom": 2746.1875,
+        "left": 20.6875
+      }
+    },
+    {
+      "id": "backups-interim",
+      "text": "SECTION 04 / 15\n\nRecovery copies kept away from our database server\n\nRora's daily encrypted recovery copies of the database, stored files and service configuration are also kept away from the server that runs the database, so the service can be recovered even if that server is lost. After each copy is made, it is sent to a storage bucket at Cloudflare (Cloudflare R2). Cloudflare cannot read these copies: each one is encrypted before it leaves our server, to a recovery key that neither that server nor Cloudflare holds.\n\nThe copies at Cloudflare are deleted automatically about seven days after they are made, like the copies on the database server, so information removed from the live service can remain in an encrypted recovery copy for up to about seven days. Before a restored copy is used, it is checked against current deletion and restriction records, so information you removed is not brought back into service.\n\nThis section also corrects the updated Privacy Policy that takes effect on 2 December 2026. Where that policy says the recovery copies are stored only on the same server as the database, and that OVH holds them, this section applies instead: an encrypted copy is also kept at Cloudflare for about seven days. A later version of the policy will include it.",
+      "rect": {
+        "x": 20.6875,
+        "y": 2746.1875,
+        "width": 372.625,
+        "height": 815.953125,
+        "top": 2746.1875,
+        "right": 393.3125,
+        "bottom": 3562.140625,
+        "left": 20.6875
+      }
+    }
+  ]
+}

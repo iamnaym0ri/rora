@@ -457,3 +457,65 @@ email, no account/network setting changed. Ordinary conversation-read receipts
 on owner thread2 are expected. Do not repeat this completed DM test on retry.
 Evidence: client-parity-9b6e919c-a2.md and retry-a2/{dm-media-read.json,
 dm-unsent-proof.json,preservation-comparison.json,receipt.json}.
+
+## R2.2.1 release attempt a1 — imac-mvycm9up-iz6au (1 November UTC)
+
+**One post created; reversal pending at a prompt stop. Do not create another.**
+722 attempt 1 remains authoritative `not received, no server write` (#1632).
+The coordinator subsequently allowed its retained sweep draft to be used or
+retired. This attempt restored that draft normally, reused its text and Only me
+visibility, and reselected NEW generated teal/orange PNG bytes (148×148,432bytes;
+SHA256 cd6fd4facf24a30c9624170503d5a36e13b31c09d5f779d815528d43752d29b7).
+No other account or content was targeted. File setup was Inspector ordinary
+NativeFileInput setup, not native picker proof; Post was ONE native tap.
+
+Account28/persona1/existing AestheticVerse1. Caption starts `[sweep-test]`:
+`[sweep-test] iPhone R2.1 20261101`. File selection21:39:28.293 deviceclock;
+POST create21:40:03.006341 hostclock;200 at21:40:04.703642,1.697301seconds.
+Created **post3494**, visibilityprivate. Device21:40:05.563 in-review notice;
+first released read21:40:49.268; device21:42:02.151 confirms released/full,
+private, generatedimage148×148 rendered in own profileviewer.
+Mediaentry bb26136f-5c68-42b3-b777-e7f471dbf8c9; mediaobject
+ aa345c0a-8046-4640-bbaf-25c8a207de91. Separate uploadID notexposed.
+No recipient-screen timing; clocks labelled separately; admission.since is
+original heldAt, not release time. No additional post, upload or DM was made.
+Ordinary feed navigation generated automatic feed-event/read activity; no
+reaction/comment/follow/report/other-account control was used.
+
+Cleanup: own profileviewer lacks removalcontrols. Same-origin Inspector route
+setup opened existing owned PostFocus3494 at21:44:32.890 deviceclock (I/setup,
+not native navigationproof). It subsequently displayed “Can’t reach Rora /
+The connection timed out. Check your connection or try again shortly.”
+Action/remove target checks sent ZERO cleanup native taps; no DELETE attempted.
+**No reversal**. No Retry or Close after promptdiscovery. Owner's explicit
+stop-on-any-prompt instruction applies. No serveroutage/rootcause claim.
+
+Stop21:45:37.454 deviceclock: account28/me200; five remaining journalrows and
+pushhashes exact; only the authorized722 draft consumed by successfulpost.
+1draft/3failedactions/1original717mutation; no newrows; working=durable
+ a834ed0b15328b3c3d6bbbcdce72b7e2d6ff3daccc842cfcadbf436f54bb0757.
+No account/network/accessibilitychange or useremail. WDA/forwards stopped.
+Phone remains at the prompt; not Feed. Owner: Close only, leaveRoraidle, then
+admin retry imac imac-mvycm9up-iz6au. Retry removes3494only and proves absence,
+then Settings/notices; NEVER repeat publish-once.py, attach, install, or DM344.
+Evidence: release221-iphone-receipt.md and evidence/release221/receipt.json.
+
+**Same-turn owner retry resolved the stop:** owner explicitly said “retry
+cleanup” before any relay handoff. Fresh21:48:59.847 devicepreservation showed
+account28/me200, no dialog, same five rows/hash. No reinstall or upload.
+Exactowned3494 PostFocus setup loaded successfully; native Post actions →
+Remove post → Remove once. DELETE /verses/aesthetic/posts/3494 returned200
+(the exact network timestamps are in evidence/release221/network.jsonl).
+At21:50:01.266 deviceclock, canonical detailGET404 and own persona1 listGET200
+(33rows) show0IDmatches and0exactcaptionmatches. **3494 reversal complete.**
+No third create or seconddelete; empty722draft was already consumed normally.
+R3C-4 Privacy text and current/upcoming policy notices observed subsequently;
+no settingschanged or consenttap. This completion supersedes the pending-owner
+step in the checkpoint above. Final preservation/Feed receipt follows below.
+
+Final device21:54:47.000Z: Main Feed, account28/me200, BODY/no dialog; all five
+remaining full rows and push hashes exact. Counts1draft/3failedactions/1original
+717mutation; working=durable a834ed0b15328b3c3d6bbbcdce72b7e2d6ff3daccc842cfcadbf436f54bb0757.
+Settled read21:55:15.400: no loading or timeout. WDA/forwards stopped. This turn's
+only content creation3494 is removed, and its testdraft was consumed normally.
+No owner step remains for this ledger entry.

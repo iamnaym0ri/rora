@@ -1,0 +1,89 @@
+{
+  "task": "ios-release",
+  "execution": "imac-mvycm9up-iz6au",
+  "release": "e298456f4e6fdee3d46066e6f6bc922e0e666d42",
+  "state": "installed; scoped smoke complete",
+  "dependencySatisfied": true,
+  "client": "9b6e919c8eaa68512aacb5051bcf8b9d3d942e00",
+  "native": "35b27392b4df3f7147fbccf2111988492968991c",
+  "artifact": {
+    "uri": "receipt://imac/e298456f4e6fdee3d46066e6f6bc922e0e666d42/com.rorasocial.app",
+    "sha256": "13c01515f2b35364b62dbd3c4d2148f4a00c4d54736152fa99f705c722f40730"
+  },
+  "newBuilds": 0,
+  "inPlaceInstalls": 1,
+  "zipEntriesEqualApp": 188,
+  "installedAssetsExact": 154,
+  "guardResults": {
+    "ios-build": "go true; artifact reused",
+    "ios-install": "go true"
+  },
+  "post": {
+    "id": 3494,
+    "account": 28,
+    "persona": 1,
+    "verse": 1,
+    "visibility": "private",
+    "postAttempts": 1,
+    "sourcePngSha256": "cd6fd4facf24a30c9624170503d5a36e13b31c09d5f779d815528d43752d29b7",
+    "uploadId": null,
+    "mediaEntryId": "bb26136f-5c68-42b3-b777-e7f471dbf8c9",
+    "mediaObjectId": "aa345c0a-8046-4640-bbaf-25c8a207de91",
+    "hostRequestSent": "2026-11-01T21:40:03.006341+00:00",
+    "hostResponse200": "2026-11-01T21:40:04.703642+00:00",
+    "hostRequestElapsedSeconds": 1.697301,
+    "deviceFilePickAt": "2026-11-01T21:39:28.293Z",
+    "deviceInReviewVisibleAt": "2026-11-01T21:40:05.563Z",
+    "deviceFirstReleasedReadAt": "2026-11-01T21:40:49.268Z",
+    "deviceImageRenderedAt": "2026-11-01T21:42:02.151Z",
+    "admission": "released",
+    "rendered": true,
+    "removed": true,
+    "reversal": "one native Remove; DELETE200, canonical GET404 and own list absence",
+    "deleteResponseHostAt": "2026-11-01T21:49:51.970089+00:00",
+    "absenceProofDeviceAt": "2026-11-01T21:50:01.266Z"
+  },
+  "limits": [
+    "Only-me owner projection; no recipient-screen latency",
+    "File setup through Inspector ordinary input boundary, not native picker proof",
+    "Post Focus entered using same-origin exact-owned-post route setup, not native navigation proof",
+    "Admission since is original heldAt, not release-decision timestamp",
+    "Network capture exists only while each Inspector helper is connected; no exact failed cleanup request/timeout duration captured",
+    "No store archive, Apple sign-in, consent, calls or owner acceptance",
+    "R3C-4 and applicable current/upcoming notices checked; existing favouriteVerses rejection banner persists unchanged"
+  ],
+  "stop": {
+    "resolved": true,
+    "ownerInput": "retry cleanup",
+    "freshRetryAt": "2026-11-01T21:48:59.847Z",
+    "noPromptDismissalNeededAtRetry": true,
+    "wdaStopped": true,
+    "forwardsStopped": true
+  },
+  "finalPreservationAt": "2026-11-01T21:54:47.000Z",
+  "finalPath": "/main/feed",
+  "finalJournalHash": "a834ed0b15328b3c3d6bbbcdce72b7e2d6ff3daccc842cfcadbf436f54bb0757",
+  "finalAllFiveRemainingRowsExact": true,
+  "finalPushHashesExact": true,
+  "checks": {
+    "R3C-4": "native Settings Privacy copy observed",
+    "currentNotices": [
+      "safety-checks-interim",
+      "release-2-interim",
+      "backups-interim"
+    ],
+    "upcomingNotices": [
+      "backups-interim"
+    ],
+    "upcomingNotInEffect": true,
+    "consentSubmitted": false
+  },
+  "settledFeed": {
+    "at": "2026-11-01T21:55:15.400Z",
+    "path": "/main/feed",
+    "dialogs": 0,
+    "loading": false,
+    "timeoutVisible": false,
+    "focus": "BODY"
+  }
+}

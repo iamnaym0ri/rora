@@ -1,111 +1,100 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — 1 November, release 2.2.1 server review
+## 1. RESUME HERE — release 2.2.1 iPhone receipt, 1 November
 
-Phase 3 r3 / imac-review-server, execution imac-mvybk6z7-e7np9.
-Input #1682 / cause 20c3a2b7-1ea0-4b0b-9141-c91a6cc1abae.
-REVIEW-PASS prepared for exact server e298456f4e6fdee3d46066e6f6bc922e0e666d42,
-ref server/platform-sweep-22-r, delta ONLY from R2.2
-1a3d4bd4c4ca8a4c861b725ea3de61cbe27c542a: 302903ad Hub receipt persona +
-e298456f prescreen required-capability bookkeeping. Read server-review-e298456f.md.
-Last completed handoff on entry: #1679 parity checkpoint, docs ea70c7e7.
-This review handoff is owed at this docs commit: dedup
-imac-server-review-e298456f-r3-live-delta-v1. On retry inspect that exact key;
-if already posted do not re-review. Prior server pass #1666/4f170af9 carries.
+Phase 3 r3 / ios-release, execution imac-mvycm9up-iz6au a1.
+Exact release: e298456f4e6fdee3d46066e6f6bc922e0e666d42,
+ref server/platform-sweep-22-r. Inputs: release-source #1686, owner-live #1687,
+deploy-verified #1689, standing phones #1395. Causation:
+8b04e69b-b16d-4cb6-bbd3-09671a35469b. All eight input hashes verified after fetch.
 
-Fresh remote fetch reached d2132d35, a newer receipt; review remains bound to
-e298456f. Coordinator/#1682 reports R2.2.1 LIVE under owner authorization,
-receipt d2132d35. No production verification by iMac this turn.
-C/I: candidate Hub13/13, real-authority reviewer7/7, worker6/6 proof files
-(prescreen10/10), both new candidate tests fail old code.349/349bindings;
-only worker hash changed, activationAllowed=false. CI41343625383/41343625400/
-41343625571 exactSHA:10executed jobs success, PublicSchema existing skip.
-Local JS cache differs from lock; exact-lock CI is separate (report).
-No migration/build/install/product edit/phone/production/email/social action.
-PS-3.01/3.11/3.26 in_progress;726 fixed-unverified unchanged. No owner acceptance.
-Five inherited untracked entries untouched. Managed ios/platform-sweep remains
-native35b27392 plus docs; do not replace product files with the server snapshot.
+COMPLETED: one reused-artifact install; one benign private post3494 released,
+rendered and removed; R3C-4 Settings copy; current/upcoming policy notices;
+final Feed and preservation. Read release221-iphone-receipt.md and
+ evidence/release221/receipt.json. No product edits.
 
-## 2. Next step — scheduled release, no repeat parity chain
+Last completed board handoff on entry: #1684, server-review PASS e298456f,
+docs173727f58ac83b1c453d46dac83fc0a3d413f843. This turn owes ONE installed
+handoff with dedup imac-ios-installed-e298456f-r3-v1 at this docs commit.
+On retry inspect that key first; never repeat the install, post or cleanup.
+No blocked handoff was sent. The owner said “retry cleanup” within this turn,
+authorizing continuation after the transient Post Focus timeout. That stop is
+resolved; checkpoint-receipt.json is historical. No owner prerequisite remains.
 
-Coordinator decision after #1679 SUPERSEDES the keep-old722 conflict:
-old722 Aesthetic [sweep-test] draft is test residue; it may be sent as the ONE
-release post attempt (recovery proof), or discarded through ordinary UI before
-ONE fresh generated Only-me Aesthetic post. Only on the authorized ios-release
-turn after its exact combined-source/deploy/phone gates. Record timing, prove
-publication and remove/ledger the post; stop on another timeout, no third try.
-No owner draft-disposition question or admin retry is now needed for this issue.
-No journal edits. Preserve all other legitimate drafts/failed actions.
+## 2. Next step — publish once, then scheduled work only
 
-Coordinator accepted the previously proved parity facets for assembly: install,
-DM pick-time staging, R3C-4, notices/accessibility. Do not repeat the DM/send344
-or rerun completed parity just to produce another verdict. The missing single
-post belongs to the release task. The current signed installed client remains
-9b6e919c8eaa68512aacb5051bcf8b9d3d942e00 + native35b27392; phone was untouched
-this turn. A release receipt must bind to the exact release source from its
-dispatch, not a guessed newer branch head. No install is authorized by THIS
-review. Fresh preservation/guards are mandatory when a later task permits it.
+Publish installed/ios-installed to server, source exactly e298456f, with ZIP
+SHA256 13c01515f2b35364b62dbd3c4d2148f4a00c4d54736152fa99f705c722f40730.
+Server reconciles this iPhone facet with Android and live/register evidence.
+No independent new task, build or social test is created by this receipt.
+PS-3.01, PS-3.11 and PS-3.26 remain in_progress; this iPhone release facet is
+complete, not whole-batch verification or owner acceptance. Archive is separate.
 
-Review handoff goes once to server+android on e298456f with satisfies server-review.
-Server reconciles it with the owner-granted receipt; release/phone scheduling
-belongs to the coordinator. No independent next task is created by this report.
-Current contract shapes stay Hub receipt .3 / room retry .4. No client wire or
-binding request changed in 2.2.1; only the worker's existing legal binding moved.
-Do not redo unchanged 2.2 migrations, source reviews or accepted fixtures.
+722: attempt1 was not received/no server write (#1632). Coordinator #285
+resolved the old test-draft restriction. Its text/private setting was restored,
+fresh generated bytes posted once, and success consumed only this test draft.
+The create/restored-draft/removal facet is observed. The distinct durable
+uncertain-outcome/Retry concern remains open; a successful send does not prove
+safe replay after an uncertain commit. Never create another proof post.
+726 remains fixed-unverified; no Hub mutation was included in this phone task.
 
-## 3. Done — exact source/build and installed facets
+Initial cleanup route read timed out. Stopped at the prompt; owner “retry
+cleanup” arrived before handoff. Fresh retry found no dialog. Exact owned
+Post Focus loaded; one native Remove gave DELETE200, canonical detail404 and
+own-list absence. Cause of the initial read timeout is unknown. No outage
+claim. Do not reopen3494 or replay its create/delete scripts.
 
-A1 evidence carries: all4 input hashes,5045snapshot files,42native files exact,
-349bindings/activationAllowed=false,3Vercelguardsfalse;164focused tests;
-CI Baseline41276172658/Secret41276172652 green executed jobs, PublicSchema
-role-push skip. Exact-lock ordinary build and ONE signed Debug Xcode build.
-No rebuild/repackage in a2. SDK26.2/Xcode26.3,1.0.0(1),family[1],normalorigin,
-SIWA+AgeRange entitlements;15privacy types includingPhoneNumber. No store record
-or upload. All154installed assets exact in a2.
+## 3. Installed identity and completed evidence
 
-Saved artifact:
+Entire frontend tree equals client9b6e919c8eaa68512aacb5051bcf8b9d3d942e00;
+native equals35b27392b4df3f7147fbccf2111988492968991c. Both build/install guards
+returned go. No Rora rebuild; one in-place install; all188 ZIP entries equal
+App; strict codesign verifies; all154 installed web assets match. Debug1.0.0(1),
+iPhone family, Xcode26.3/SDK26.2, normal origin, SIWA+AgeRange entitlements,
+15 privacy types including PhoneNumber. No store record/archive/upload.
+Installed83C5C09C-7893-42E4-B2CC-F3439421B2A5/App.app, index-haCxVkmb.js.
+Managed branch remains native35b27392 plus docs; no server/client files copied.
+
+Saved ZIP:
 /Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-client-parity-9b6e919c/Rora-9b6e919c.app.zip
 SHA25613c01515f2b35364b62dbd3c4d2148f4a00c4d54736152fa99f705c722f40730.
 App0beef42e8dde81d48d3e7c24f082ec7080bc438e703cdc81ff14477e39dfab35;
 dylib2688a4256f3b1da835d47702d9e449f5052e8669187fbf43d0ee8b57981f7454.
-Installed bundleE9372172-B15B-4929-AEAA-3CB053E1B14E/App.app,
-index-haCxVkmb.js. Install-attempt/receipt markers are in retry-a2; NEVER rerun.
 
-P2/I complete: native DM typing and Send344 to account30/thread2; one generated
-image, pick-time upload before Send, stored3.140s after selection/deviceclock.
-Operation14a8d375-b41d-4a94-9aa7-ccc8638061a9/slot0; send-staged201; explicit
-released/full projection and mediaGET200. Native Unsend344 DELETE200, UI+GET
-absence. File selection was Inspector ordinary-input setup, not native picker
-proof. Recipient-screen latency not measured. Social ledger complete; NO repeat.
-Native keyboard outer0/composer438-508/vv508; settled edge Back returns list.
-Native labels available for attach/message/send/actions/back. Source/fixtures
-for064 accepted#1676; no 2.2 live-route claim.
+Post3494: account28/persona1/AestheticVerse1/Only me. Fresh432-byte148x148
+teal/orange PNGcd6fd4facf24a30c9624170503d5a36e13b31c09d5f779d815528d43752d29b7.
+One native Post: host21:40:03.006341 sent,21:40:04.703642 response200,
+1.697301seconds. Released/full and148x148 image rendered. Media entry
+bb26136f-5c68-42b3-b777-e7f471dbf8c9; objectaa345c0a-8046-4640-bbaf-25c8a207de91.
+No separate uploadID exposed. One native Remove: DELETE200 host21:49:51.970089;
+canonical404 and list absence device21:50:01.266. File/route setup used
+Inspector, not native picker/navigation proof. No recipient-screen or exact
+scan-latency claim; clocks labelled separately. Social ledger reversal complete.
 
-P2/I complete: R3C-4 copy, upcomingr9 applicablebackups-interim/Notineffect;
-no consent. Default+largest normal text, scoped VoiceOver focus/nextselector;
-all restored. Initial Settings banner verses.favouriteVerses lowercasekeys
-noted outside changed-copy facet, no edit. No product defect/rootcause claim.
-No product change; MAIN UI TOUCHED none authored. Skillrora-iphone.
+R3C-4 paragraph visible in native Settings/Privacy, outer0/width414. Existing
+favouriteVerses lowercase-key banner persists; no setting changed. Current
+privacy shows three interim sections; upcomingr9 shows applicable backups-interim
+and Not in effect. No consent tap. Earlier DM344 pick-stage/send/release/Unsend
+and accessibility proofs carry; never repeat. Exact-source #1684 review and
+#1666/4f170af9 accepted facets carry; no contract/binding request changed.
 
-## 4. Phone, preservation and what NOT to redo
+## 4. Preservation and what NOT to redo
 
-Final fresh read01Nov05:54:12.146Z: account28/me200, MainFeed/BODY/nodialog;
-all6saved VALUES and push hashes exact. Five fullrows exact; emptythread2 draft
-only changed timestamp through the completed send. No new row, stage or pending
-action. Working=durable705f8dbf8e7731e23e9000ee65c1e2474d3d82ef335b86d1b3320fb02864aab6.
-2drafts/3failedactions/1original717mutation. VoiceOverOFF,normaltext50%,larger
-accessibilitysizesOFF. Wi-Fi unchanged. WDA/forwards STOPPED after final read.
-Private raw chat/feed/OS screenshots stay under .b6-builds/.../private; do not
-commit them. Public scoped evidence resides in retry-a2.
+Final device21:54:47.000Z: /main/feed, account28/me200, BODY, no dialog.
+Five remaining FULL ROWS and push hashes exact;1draft/3failedactions/1original
+717mutation; no new row. Only authorized722 test draft consumed normally.
+Working=durable a834ed0b15328b3c3d6bbbcdce72b7e2d6ff3daccc842cfcadbf436f54bb0757.
+Settled read21:55:15.400: no loading or timeout. WDA and both forwards STOPPED.
+No account/network/text-size/VoiceOver change, call, Apple ID, consent or email.
+Main UI untouched. Skill: rora-iphone.
 
-722old fullrow3e514963e01177a853a3719abfd6c5c8918a1d4ec383fce2337db5ed2ea23570
-and original717mutation are intact. No Aesthetic editor entry or fresh post.
-722 remains open for the release post/recovery proof; the preservation conflict
-is resolved by the coordinator (section 2). No phone change in this review.
-717previousserverabsence carries; no UIcleanup before exactreceipt permitsit.
-No blind resend, direct journalwrite, legacy test replay, duplicate install.
-PS-3.01/3.11/3.26 in_progress; parity facets accepted for assembly by the
-coordinator; no iMac combined-release receipt or owner acceptance.
+Private raw captures/logs: .b6-builds/platform-sweep-release221/private;
+do not commit. Scoped evidence/screens are in evidence/release221.
+Do not rerun install-once.py, publish-once.py, remove-once.py, route-retry
+scripts or historical compile-checkpoint.py. Markers bind completed operations.
+No direct journal writes. Do not repeat DM344, oldR1/R85 cleanup, original717
+upload, failed shares2937/1849/1943. Preserve legitimate empty thread2 draft.
+Five inherited untracked entries untouched.
 
 ## 5. Other open items and what not to redo
 
