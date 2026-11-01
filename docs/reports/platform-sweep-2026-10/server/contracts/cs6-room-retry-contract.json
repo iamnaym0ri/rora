@@ -1,6 +1,6 @@
 {
   "contract": "cs6-room-retry",
-  "version": "cs6-room-retry-2026-11-01.2",
+  "version": "cs6-room-retry-2026-11-01.3",
   "register": "PS-SAFE-API-912 (CS-6). Answers android CS6-ROOM-RETRY (#1603, release22-contract-request.json @ 391f0d4f).",
   "status": "BUILT on server source (release 2.2). Database: migration 22 (PLATFORM_SWEEP_2026-11-01_22_verse_chat_operations.sql + rollback; tests/verseChatOperations.pgproof.mjs 23/23). API: POST /verses/chat/send with Idempotency-Key (verseArch/chat/roomOperation.js, verseService.sendChatMessage), GET /verses/chat/operations/:operationId and POST /verses/chat/operations/:operationId/cancel (verseController.js), the text gate's receipt-first probe (verseChatOperationReceipt), the 30-day prune (mobileRetentionService). Every example below is what the handlers answer (tests/cs6RoomRetry.test.mjs; UPDATE_CONTRACT_FIXTURES=1 rewrites them). Changed from .1: the held status read answers 202 { state: 'held', held: <held-text item> } while undecided and 200 { state, held } once decided; the replay answers routing.source 'operation_receipt'.",
   "existingEquivalent": "None for native rooms: the Channel Hub reliable send (cs6-hub-receipt) requires an active channel_hub recipe and must not be used for legacy rooms. This contract makes the existing legacy room send opt-in reliable, with the same Idempotency-Key pattern Main messages, posts and comments already use (roraArch/reliability/operationIdentity.js), and its own receipt table (room message ids are uuid).",
@@ -33,13 +33,14 @@
     "202 content_held": "the text is held for review (held-text contract): the held record is keyed by this operation (scope 'route:verse_chat POST /chat/send', key = the Idempotency-Key); its release writes with the same operation, so the status read then answers committed",
     "409 idempotency_conflict": "the same Idempotency-Key with a different request: recover the original; never resend",
     "409 operation_cancelled": "the operation was cancelled: nothing was or will be written",
-    "410 operation_committed_unavailable": "committed, but the message no longer exists (deleted later): never resend",
+    "410 operation_committed_unavailable": "committed, but the content is not available to this reader now: the message no longer exists (deleted), the reader no longer has current read access (left or removed from the Verse, the room or channel closed or no longer readable, a different current persona), or the moderation read filter hides it (removed or quarantined). Body: {code, committed: true, operationId} and NO content, routing or persona. Never resend. (.3, review R3)",
     "410 operation_expired": "the receipt is older than 30 days: the outcome can no longer be proven; never resend",
     "404 replacement_original_unavailable": "the original does not exist",
     "403 replacement_original_not_owned": "the original is not this sender's",
     "409 replacement_target_mismatch | replacement_original_not_failed | replacement_original_removed | replacement_exists": "definite: nothing written; do not resend the replacement",
     "400 replacement_requires_operation": "replacesMessageId without Idempotency-Key",
-    "other codes": "today's room-send codes (authority, blocks, media refusals, recipe compatibility) unchanged; each is definite and wrote nothing"
+    "other codes": "today's room-send codes (authority, blocks, media refusals, recipe compatibility) unchanged; each is definite and wrote nothing",
+    "503 operation_status_unavailable": "the outcome or the reader's current authority could not be read: unknown; read the status again later (Retry-After), never resend"
   },
   "cancel": {
     "method": "POST",
@@ -78,7 +79,8 @@
   },
   "forImac": "No native change. Server-only database and API layer.",
   "changes": {
-    "2026-11-01.2": "API built; examples generated from the handlers; held status shape fixed (202 undecided, 200 decided, the held-text own item under `held`)."
+    "2026-11-01.2": "API built; examples generated from the handlers; held status shape fixed (202 undecided, 200 decided, the held-text own item under `held`).",
+    "2026-11-01.3": "Review R3 (PS-SEC-API-725): the status read returns a committed message's content only after the same current read checks as an ordinary room read (room/channel read authority with the reader's current persona, or the predefined Verse persona; then the moderation read filter). Otherwise 410 operation_committed_unavailable without content; an authority that cannot answer is 503. The 410 body now names operationId. Client impact: treat 410 as committed (never resend) and show the message as unavailable; no new state."
   },
   "examples": {
     "unkeyedSend": {
@@ -288,7 +290,7 @@
     "statusCommitted": {
       "status": 200,
       "body": {
-        "contract": "cs6-room-retry-2026-11-01.2",
+        "contract": "cs6-room-retry-2026-11-01.3",
         "state": "committed",
         "committed": true,
         "operationId": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
@@ -326,7 +328,8 @@
       "status": 410,
       "body": {
         "code": "operation_committed_unavailable",
-        "committed": true
+        "committed": true,
+        "operationId": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13"
       }
     },
     "statusExpired": {
@@ -346,7 +349,7 @@
     "statusHeld": {
       "status": 202,
       "body": {
-        "contract": "cs6-room-retry-2026-11-01.2",
+        "contract": "cs6-room-retry-2026-11-01.3",
         "state": "held",
         "committed": null,
         "operationId": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
@@ -384,7 +387,7 @@
     "statusHeldRefused": {
       "status": 200,
       "body": {
-        "contract": "cs6-room-retry-2026-11-01.2",
+        "contract": "cs6-room-retry-2026-11-01.3",
         "state": "refused",
         "committed": false,
         "operationId": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
@@ -441,7 +444,7 @@
     "cancelCommitted": {
       "status": 200,
       "body": {
-        "contract": "cs6-room-retry-2026-11-01.2",
+        "contract": "cs6-room-retry-2026-11-01.3",
         "state": "committed",
         "committed": true,
         "operationId": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
@@ -451,7 +454,7 @@
     "cancelCancelled": {
       "status": 200,
       "body": {
-        "contract": "cs6-room-retry-2026-11-01.2",
+        "contract": "cs6-room-retry-2026-11-01.3",
         "state": "cancelled",
         "committed": false,
         "operationId": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",

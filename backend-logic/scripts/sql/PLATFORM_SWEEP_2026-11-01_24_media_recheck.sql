@@ -37,8 +37,12 @@
 -- (enqueue_media_invalidation_v1). Withhold-only: no byte is deleted (the sealed evidence is the preserved copy).
 --   media_object_withholds      one row per withheld object: location, the matched bytes' sha256, when; and, once
 --                               the operator releases it after review, when, by which database user and why.
---   media_object_withholds_v1() (service_role) the active withholds, read by every API byte path
---                               (mediaArch/withheldObjects.js), which refuses a withheld object and fails closed.
+--   media_object_withhold_events append-only history (review R5): one event per withhold and per release, with
+--                               the actor, the digest or note and the time; a later withhold never erases it.
+--   media_object_withholds_v1() (service_role) the active withholds as ONE scalar jsonb envelope (review R1):
+--                               {contract, complete, count, items}; never a row set a gateway could truncate. The API
+--                               (mediaArch/withheldObjects.js) trusts it only when complete and items = count, and
+--                               refuses a withheld object; anything else is unknown and fails closed.
 --   release_media_withhold_v1(bucket, key, note)   the operator's reversal after review: no API role can execute it
 --                               (the database owner, in a direct session); it is recorded on the row.
 --   set_media_recheck_mode_v1(mode, note[, batch, interval])   THE SWITCH. No API role can execute it: only the
@@ -55,7 +59,8 @@ SET LOCAL lock_timeout = '5s';
 
 DO $$
 BEGIN
-  IF to_regclass('public.media_recheck_items') IS NOT NULL OR to_regclass('public.media_object_withholds') IS NOT NULL THEN
+  IF to_regclass('public.media_recheck_items') IS NOT NULL OR to_regclass('public.media_object_withholds') IS NOT NULL
+     OR to_regclass('public.media_object_withhold_events') IS NOT NULL THEN
     RAISE EXCEPTION 'migration 24: media_recheck_items already exists';
   END IF;
   IF to_regclass('storage.objects') IS NULL OR to_regclass('public.owned_media_objects') IS NULL
@@ -124,12 +129,39 @@ CREATE TABLE public.media_object_withholds (
   CONSTRAINT media_object_withholds_release_shape CHECK ((released_at IS NULL) = (released_by IS NULL) AND (released_at IS NULL) = (release_note IS NULL))
 );
 
+-- Review R5: the history of every withhold and release. Append-only: no API role holds any privilege, and an update
+-- or delete is refused for every role (the owner included) by the trigger below.
+CREATE TABLE public.media_object_withhold_events (
+  id bigserial PRIMARY KEY,
+  bucket text NOT NULL,
+  object_key text NOT NULL,
+  event text NOT NULL CONSTRAINT media_object_withhold_events_event_check CHECK (event IN ('withheld', 'released')),
+  content_sha256 text CONSTRAINT media_object_withhold_events_sha_check CHECK (content_sha256 IS NULL OR content_sha256 ~ '^[a-f0-9]{64}$'),
+  actor text NOT NULL CONSTRAINT media_object_withhold_events_actor_check CHECK (length(btrim(actor)) BETWEEN 1 AND 120),
+  note text CONSTRAINT media_object_withhold_events_note_check CHECK (note IS NULL OR length(btrim(note)) BETWEEN 8 AND 300),
+  at timestamptz NOT NULL DEFAULT clock_timestamp(),
+  CONSTRAINT media_object_withhold_events_shape CHECK ((event = 'released') = (note IS NOT NULL))
+);
+CREATE INDEX media_object_withhold_events_object ON public.media_object_withhold_events (bucket, object_key, id);
+
+CREATE FUNCTION public.media_object_withhold_events_append_only_v1() RETURNS trigger
+LANGUAGE plpgsql SET search_path = public AS $$
+BEGIN
+  RAISE EXCEPTION 'media_object_withhold_events is append-only' USING ERRCODE = '42501';
+END $$;
+CREATE TRIGGER media_object_withhold_events_append_only BEFORE UPDATE OR DELETE ON public.media_object_withhold_events
+  FOR EACH ROW EXECUTE FUNCTION public.media_object_withhold_events_append_only_v1();
+
 ALTER TABLE public.media_recheck_control ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.media_recheck_mode_log ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.media_recheck_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.media_object_withholds ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON public.media_recheck_control, public.media_recheck_mode_log, public.media_recheck_items, public.media_object_withholds FROM PUBLIC;
-REVOKE ALL ON public.media_recheck_control, public.media_recheck_mode_log, public.media_recheck_items, public.media_object_withholds FROM anon, authenticated, service_role;
+ALTER TABLE public.media_object_withhold_events ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.media_recheck_control, public.media_recheck_mode_log, public.media_recheck_items, public.media_object_withholds, public.media_object_withhold_events FROM PUBLIC;
+REVOKE ALL ON public.media_recheck_control, public.media_recheck_mode_log, public.media_recheck_items, public.media_object_withholds, public.media_object_withhold_events FROM anon, authenticated, service_role;
+REVOKE ALL ON SEQUENCE public.media_object_withhold_events_id_seq FROM PUBLIC;
+REVOKE ALL ON SEQUENCE public.media_object_withhold_events_id_seq FROM anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.media_object_withhold_events_append_only_v1() FROM PUBLIC;
 REVOKE ALL ON SEQUENCE public.media_recheck_mode_log_id_seq FROM PUBLIC;
 REVOKE ALL ON SEQUENCE public.media_recheck_mode_log_id_seq FROM anon, authenticated, service_role;
 
@@ -299,15 +331,27 @@ BEGIN
     ON CONFLICT (bucket, object_key) DO UPDATE
       SET withheld_at = EXCLUDED.withheld_at, content_sha256 = coalesce(EXCLUDED.content_sha256, media_object_withholds.content_sha256),
           released_at = NULL, released_by = NULL, release_note = NULL;
+    INSERT INTO public.media_object_withhold_events (bucket, object_key, event, content_sha256, actor, at)
+    VALUES (p_bucket, p_key, 'withheld', p_sha256, 'recheck:' || p_worker, v_now);
     PERFORM public.enqueue_media_invalidation_v1();
   END IF;
   RETURN CASE WHEN n = 1 THEN 'recorded' ELSE 'stale' END;
 END $$;
 
+-- Review R1: ONE scalar jsonb value (not a row set a gateway could cap), counted and listed in the same statement
+-- snapshot. Over 10,000 active withholds it says complete:false with no items, and the API refuses every byte path.
 CREATE FUNCTION public.media_object_withholds_v1()
-RETURNS TABLE (bucket text, object_key text) LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT w.bucket, w.object_key FROM public.media_object_withholds w WHERE w.released_at IS NULL
-   ORDER BY w.withheld_at, w.bucket, w.object_key LIMIT 10000
+RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  WITH active AS (SELECT w.bucket, w.object_key FROM public.media_object_withholds w WHERE w.released_at IS NULL),
+       n AS (SELECT count(*)::integer AS count FROM active)
+  SELECT jsonb_build_object(
+    'contract', 'media-withholds-v1',
+    'complete', n.count <= 10000,
+    'count', n.count,
+    'items', CASE WHEN n.count <= 10000
+                  THEN coalesce((SELECT jsonb_agg(jsonb_build_array(a.bucket, a.object_key) ORDER BY a.bucket, a.object_key) FROM active a), '[]'::jsonb)
+                  ELSE '[]'::jsonb END)
+  FROM n
 $$;
 
 CREATE FUNCTION public.release_media_withhold_v1(p_bucket text, p_key text, p_note text)
@@ -321,6 +365,10 @@ BEGIN
      SET released_at = clock_timestamp(), released_by = current_user, release_note = btrim(p_note)
    WHERE bucket = p_bucket AND object_key = p_key AND released_at IS NULL;
   GET DIAGNOSTICS n = ROW_COUNT;
+  IF n = 1 THEN
+    INSERT INTO public.media_object_withhold_events (bucket, object_key, event, actor, note)
+    VALUES (p_bucket, p_key, 'released', current_user, btrim(p_note));
+  END IF;
   RETURN CASE WHEN n = 1 THEN 'released' ELSE 'not_withheld' END;
 END $$;
 

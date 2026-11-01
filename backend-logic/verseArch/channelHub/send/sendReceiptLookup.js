@@ -8,8 +8,10 @@
 // only knows "released, committed=true" without the message UUID.
 //
 // It never writes, never resends and never screens: it reads
-// channel_hub_send_receipts (the same row a replay of the POST would return) and,
-// when there is none, the caller's own held_texts record for that operation.
+// channel_hub_send_receipts (the same row a replay of the POST would return), then
+// (review R4, migration 25) the tombstone a deleted receipt leaves, and, when there
+// is neither, the caller's own held_texts record for that operation. not_received
+// is therefore PROVEN absence: no receipt, no tombstone, no held record.
 // "committed" (a released or committed boolean) is never authority for a send.
 import { z } from "zod";
 import { supabase } from "../../../shared/db.js";
@@ -19,7 +21,7 @@ import {
   channelHubReliableSendReceiptSchema,
 } from "../contracts/sendIdempotencySchemas.js";
 
-export const CHANNEL_HUB_RECEIPT_LOOKUP_CONTRACT = "cs6-hub-receipt-2026-11-01.1";
+export const CHANNEL_HUB_RECEIPT_LOOKUP_CONTRACT = "cs6-hub-receipt-2026-11-01.2";
 
 export const CHANNEL_HUB_RECEIPT_STATE = Object.freeze({
   // The receipt exists: `receipt` is the canonical reliable-send receipt.
@@ -192,6 +194,31 @@ export function createChannelHubReceiptLookup({ resolveAuthority, getActiveRecip
 
     const first = await readReceipt();
     if (first) return committedAnswer(first);
+
+    // Review R4 (PS-FUNC-API-726; migration 25): a receipt deleted with its message leaves a tombstone, so a
+    // committed-then-deleted send is committed_unavailable, never "not received, send again". An unreadable (or
+    // missing) tombstone table is a temporary failure: absence is never inferred from a failed read.
+    let tombstone;
+    try {
+      const { data, error } = await client.from("channel_hub_send_receipt_tombstones")
+        .select("room_id, channel_id, sender_subaccount_id, deleted_at")
+        .eq("actor_user_id", actorId).eq("verse_id", verseId).eq("action_id", action)
+        .maybeSingle();
+      if (error) throw error;
+      tombstone = data || null;
+    } catch (error) {
+      throw temporary(error);
+    }
+    if (tombstone) {
+      if (Number(tombstone.room_id) !== room || Number(tombstone.channel_id) !== channel) {
+        throw new ChannelHubReceiptLookupError(CHANNEL_HUB_RECEIPT_ERROR_CODE.TARGET_MISMATCH, 409, "This send belongs to a different room or channel");
+      }
+      const persona = authority?.senderSubaccount?.id;
+      if (persona == null || Number(tombstone.sender_subaccount_id) !== Number(persona)) {
+        throw new ChannelHubReceiptLookupError(CHANNEL_HUB_RECEIPT_ERROR_CODE.SCOPE_MISMATCH, 409, "This send belongs to a different Verse persona");
+      }
+      return answer(action, CHANNEL_HUB_RECEIPT_STATE.COMMITTED_UNAVAILABLE, { reason: "message_deleted" });
+    }
 
     let heldRow;
     try {

@@ -71,6 +71,7 @@ import { objectsForPost, ownedMediaIdsForPost } from "../../mediaArch/mediaRestr
 import { resolveOwnMediaUrl, resolveTrustedStorageUrl } from "../../mediaArch/mediaReference.js";
 import { CACHE_POLICY, MEDIA_ERROR, bucketEntryForName, isSafeObjectKey } from "../../mediaArch/mediaContract.js";
 import { StorageStreamError, sendMediaFailure, streamStorageObject } from "../../mediaArch/storageObjectStream.js";
+import { isMediaObjectWithheld } from "../../mediaArch/withheldObjects.js";
 
 export const REVIEW_ACTION = "review_subject_media";
 export const REVIEW_AUDIT_ACTION = "subject_media_reviewed";
@@ -156,12 +157,20 @@ export async function renderBlurred(buffer) {
   return sharp(small).resize(480, 480, { fit: "inside", kernel: "cubic" }).blur(6).jpeg({ quality: 60 }).toBuffer();
 }
 
-async function sendBlurred(res, object, { download, render, stillServable }) {
+// The L1 object fence (review R2, PS-SAFE-API-724): true when the object is withheld OR the fence cannot answer.
+async function withheldOrUnknown(object, isWithheld) {
+  try { return (await isWithheld({ bucket: object.bucket, objectKey: object.objectKey })) === true; }
+  catch { return true; }
+}
+
+async function sendBlurred(res, object, { download, render, stillServable, isWithheld = isMediaObjectWithheld }) {
   if (object.kind !== "image") return refuse(res);
+  // A withheld object is never downloaded, rendered or returned, for any reviewer; an unknown answer refuses.
+  if (await withheldOrUnknown(object, isWithheld)) return refuse(res);
   const blurred = await render(await download(object));
   // The download and render are asynchronous: decide again (authority, the
-  // serving mode, the object) before the first byte, as the stream path does.
-  if (!(await stillServable())) return refuse(res);
+  // serving mode, the object, and the fence: a withhold can land meanwhile) before the first byte.
+  if (!(await stillServable()) || await withheldOrUnknown(object, isWithheld)) return refuse(res);
   res.setHeader("Referrer-Policy", "no-referrer");
   res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
   res.setHeader("Cache-Control", "private, no-store");
@@ -453,7 +462,7 @@ function recordRefusal(req, subjectType, subjectId, reason) {
  * The router has already applied the tier gate (`assertCan`).
  */
 export async function serveSubjectMediaForReview(req, res, { db = supabase, stream = streamStorageObject, now = Date.now,
-  download = (object) => downloadForBlur(object, { db }), render = renderBlurred } = {}) {
+  download = (object) => downloadForBlur(object, { db }), render = renderBlurred, isWithheld = isMediaObjectWithheld } = {}) {
   const { subjectType, subjectId } = req.params;
   const index = /^[0-9]{1,2}$/.test(String(req.params.index)) ? Number(req.params.index) : -1;
   const actor = req.privilegedActor;
@@ -513,7 +522,7 @@ export async function serveSubjectMediaForReview(req, res, { db = supabase, stre
       const same = current.items[index];
       return Boolean(same && same.bucket === object.bucket && same.objectKey === object.objectKey);
     };
-    if (nudity === "blurred") return await sendBlurred(res, object, { download, render, stillServable });
+    if (nudity === "blurred") return await sendBlurred(res, object, { download, render, stillServable, isWithheld });
 
     res.setHeader("Referrer-Policy", "no-referrer");
     res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
@@ -643,7 +652,7 @@ export async function describeAdmissionMediaReview({ actor, admission }, { db = 
  * The router has already applied the tier gate (`assertCan`).
  */
 export async function serveAdmissionMediaForReview(req, res, { db = supabase, stream = streamStorageObject, now = Date.now,
-  download = (object) => downloadForBlur(object, { db }), render = renderBlurred } = {}) {
+  download = (object) => downloadForBlur(object, { db }), render = renderBlurred, isWithheld = isMediaObjectWithheld } = {}) {
   const index = /^[0-9]{1,2}$/.test(String(req.params.index)) ? Number(req.params.index) : -1;
   const actor = req.privilegedActor;
   try {
@@ -694,7 +703,7 @@ export async function serveAdmissionMediaForReview(req, res, { db = supabase, st
       const same = (await admissionReviewObjects(current, { db })).items[index];
       return Boolean(same && same.bucket === object.bucket && same.objectKey === object.objectKey);
     };
-    if (nudity === "blurred") return await sendBlurred(res, object, { download, render, stillServable });
+    if (nudity === "blurred") return await sendBlurred(res, object, { download, render, stillServable, isWithheld });
 
     res.setHeader("Referrer-Policy", "no-referrer");
     res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");

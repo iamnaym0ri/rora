@@ -10843,6 +10843,42 @@ async function sendRoomOperationReplay(res, operation, receipt, { requestedChann
 }
 
 /**
+ * Review R3 (PS-SEC-API-725): a committed message's content is returned by the status read only after the same
+ * CURRENT read checks as an ordinary room read: the room/channel read authority (membership, channel access, the
+ * reader's current persona being the message's persona) or, for a predefined Verse, the reader's current persona
+ * there; then the moderation read filter. Otherwise the owner gets the minimal terminal receipt (committed, content
+ * unavailable). Owning the operation is not continuing authority. 'readable' | 'unavailable'; throws when the
+ * authority cannot answer (the status is then unknown, never "send again").
+ */
+async function roomOperationReadState(row, userId, { db = supabase } = {}) {
+  if (!row) return "unavailable";
+  if (row.room_id != null || row.channel_id != null) {
+    let verseId = null;
+    if (row.room_id != null) {
+      const { data, error } = await db.from("verse_chat_rooms").select("verse_id").eq("id", row.room_id).maybeSingle();
+      if (error) throw error;
+      verseId = data?.verse_id ?? null;
+    }
+    if (verseId == null) return "unavailable";
+    let target;
+    try {
+      target = await resolveChannelHubChatAuthority({ requestVerseId: verseId, actorUserId: userId, roomId: row.room_id,
+        channelId: row.channel_id ?? null, action: "read", requireChannel: row.channel_id != null });
+    } catch (error) {
+      if (Number(error?.httpStatus ?? error?.status) >= 500 || !(error instanceof ChannelHubChatAuthorityError)) throw error;
+      return "unavailable";
+    }
+    const persona = target?.membership?.subaccount_id;
+    if (persona == null || String(persona) !== String(row.sender_subaccount_id)) return "unavailable";
+  } else {
+    const sub = await fetchSubAccountUserForRequest({ userId, verseType: row.verse_type, verseId: null, modeOverride: "predefined" });
+    if (!sub || String(sub.id) !== String(row.sender_subaccount_id)) return "unavailable";
+  }
+  const visible = await filterVerseChatMessages([row], userId);
+  return Array.isArray(visible) && visible.length === 1 ? "readable" : "unavailable";
+}
+
+/**
  * GET /verses/chat/operations/:operationId — the authoritative outcome of one keyed room send, without
  * resubmitting anything: committed (the owner's view of the message), held (its held-text record), cancelled,
  * or not found. Never sends, replays or screens.
@@ -10857,8 +10893,12 @@ export async function getRoomOperationStatus(req, res) {
     const receipt = await readRoomReceipt({ userId, id });
     if (receipt) {
       if (Date.parse(receipt.created_at) + ROOM_OPERATION_RETENTION_MS <= Date.now()) return res.status(410).json({ code: "operation_expired" });
+      const row = await verseModel.getVerseChatMessageForMutation({ messageId: receipt.message_id });
+      if ((await roomOperationReadState(row, userId)) !== "readable") {
+        return res.status(410).json({ code: "operation_committed_unavailable", committed: true, operationId: id });
+      }
       const message = await ownerRoomOperationMessage(receipt.message_id);
-      if (!message) return res.status(410).json({ code: "operation_committed_unavailable", committed: true });
+      if (!message) return res.status(410).json({ code: "operation_committed_unavailable", committed: true, operationId: id });
       return res.json({ contract: ROOM_OPERATION_CONTRACT, state: "committed", committed: true, operationId: id,
         messageId: receipt.message_id, replacesMessageId: receipt.replaces_message_id ?? null,
         createdAt: new Date(receipt.created_at).toISOString(), result: { message } });

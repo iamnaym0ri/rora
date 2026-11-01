@@ -19,6 +19,8 @@ export const CHANNEL_HUB_RELIABLE_SEND_ERROR_CODE = Object.freeze({
   // VERSE-B6S2 W-2: a send with 2–5 attachments reached an API whose database
   // doesn't have the multi-attachment migration yet. Nothing was written.
   MULTI_ATTACHMENT_UNAVAILABLE: "CHANNEL_HUB_MULTI_ATTACHMENT_UNAVAILABLE",
+  // PLATFORM-SWEEP 25 (review R4): this send was committed and its message was later deleted. Definite: never resend.
+  COMMITTED_UNAVAILABLE: "CHANNEL_HUB_SEND_COMMITTED_UNAVAILABLE",
 });
 
 // VERSE-B6S2 W-2 (owner, 24 Oct: "Up to 5 in one message").

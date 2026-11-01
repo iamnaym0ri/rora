@@ -12,7 +12,8 @@ import { startDisposablePostgres } from "./helpers/disposablePostgres.mjs";
 const SQL = (name) => readFileSync(new URL(`../scripts/sql/${name}`, import.meta.url), "utf8").replace(/\r/g, "");
 const MIGRATION = SQL("PLATFORM_SWEEP_2026-11-01_24_media_recheck.sql");
 const ROLLBACK = SQL("PLATFORM_SWEEP_2026-11-01_24_media_recheck.rollback.sql");
-const UNLOCKED_ROLLBACK = ROLLBACK.replace(/^LOCK TABLE .*$/m, "-- (negative control: no lock)");
+const UNLOCKED_ROLLBACK = ROLLBACK.replace(/^LOCK TABLE [^;]*;/m, "-- (negative control: no lock)");
+if (UNLOCKED_ROLLBACK === ROLLBACK || /IN ACCESS EXCLUSIVE MODE/.test(UNLOCKED_ROLLBACK)) throw new Error("negative control: the LOCK statement was not removed");
 const BUCKETS = ["rora-media", "rora-resource-private"];
 
 const box = await startDisposablePostgres("media-recheck", { image: "postgres:17" });
@@ -73,7 +74,7 @@ try {
 
   await step("apply: RLS tables no API role can read or write, API functions to service_role only, the switch to no API role; D-066 shape: service_role reads the status (off)", async () => {
     await db.query(MIGRATION);
-    for (const t of ["media_recheck_control", "media_recheck_mode_log", "media_recheck_items", "media_object_withholds"]) {
+    for (const t of ["media_recheck_control", "media_recheck_mode_log", "media_recheck_items", "media_object_withholds", "media_object_withhold_events"]) {
       assert.equal((await db.query("SELECT relrowsecurity r FROM pg_class WHERE oid = $1::regclass", [`public.${t}`])).rows[0].r, true, t);
       for (const role of ["service_role", "anon", "authenticated"]) for (const priv of ["SELECT", "INSERT", "UPDATE", "DELETE"]) {
         assert.equal((await db.query("SELECT has_table_privilege($1, $2, $3) v", [role, `public.${t}`, priv])).rows[0].v, false, `${role} ${priv} ${t}`);
@@ -156,7 +157,12 @@ try {
     let row = (await db.query("SELECT content_sha256, released_at FROM public.media_object_withholds WHERE object_key = 'dm-old.jpg'")).rows[0];
     assert.ok(row, "the match of dm-old.jpg withheld it"); assert.equal(row.released_at, null);
     assert.equal(await invalidations(), 1);
-    const list = async () => (await as(a, "service_role", "SELECT bucket, object_key FROM public.media_object_withholds_v1()")).rows.map((r) => r.object_key);
+    // Review R1: ONE scalar envelope, complete and counted in the same snapshot.
+    const list = async () => {
+      const e = (await as(a, "service_role", "SELECT public.media_object_withholds_v1() AS e")).rows[0].e;
+      assert.equal(e.contract, "media-withholds-v1"); assert.equal(e.complete, true); assert.equal(e.items.length, e.count);
+      return e.items.map(([, key]) => key);
+    };
     assert.deepEqual(await list(), ["dm-old.jpg"]);
     for (const k of ["profile.jpg", "shared.jpg", "unreferenced.pdf", "hold-lapsed.jpg", "dm-recent.jpg"]) assert.ok(!(await list()).includes(k), `${k}: a clear/held outcome withholds nothing`);
     assert.equal((await settle(as(a, "service_role", "SELECT * FROM public.media_object_withholds"))).code, "42501");
@@ -176,6 +182,36 @@ try {
     assert.deepEqual(await list(), ["dm-old.jpg"]);
     assert.equal(await invalidations(), 2);
     assert.equal((await settle(as(a, "service_role", "SELECT public.finish_media_recheck_v1('rora-media', 'x', 'api-1', 1, 'match', 'not-a-digest')"))).code, "22023");
+  });
+
+  await step("review R5: every withhold and release is an append-only event; two complete cycles keep both histories; no API role can read or rewrite them", async () => {
+    // dm-old.jpg so far: withheld (match), released, withheld again (the step above). Release it again: a second full cycle.
+    assert.equal((await db.query("SELECT public.release_media_withhold_v1('rora-media', 'dm-old.jpg', 'operator reviewed: second fixture release') r")).rows[0].r, "released");
+    const events = (await db.query("SELECT event, content_sha256, actor, note FROM public.media_object_withhold_events WHERE object_key = 'dm-old.jpg' ORDER BY id")).rows;
+    assert.deepEqual(events.map((e) => e.event), ["withheld", "released", "withheld", "released"]);
+    assert.deepEqual(events.map((e) => e.actor), ["recheck:api-1", "postgres", "recheck:api-1", "postgres"]);
+    assert.deepEqual(events.map((e) => e.note), [null, "operator reviewed: fixture release", null, "operator reviewed: second fixture release"]);
+    assert.equal(events[2].content_sha256, "b".repeat(64));
+    for (const sql of ["UPDATE public.media_object_withhold_events SET note = 'rewritten history' WHERE event = 'released'", "DELETE FROM public.media_object_withhold_events"]) {
+      const owner = await settle(db.query(sql)); await db.query("ROLLBACK").catch(() => {});
+      assert.equal(owner.ok, false); assert.equal(owner.code, "42501"); assert.match(owner.message, /append-only/);
+    }
+    for (const sql of ["SELECT * FROM public.media_object_withhold_events", "INSERT INTO public.media_object_withhold_events (bucket, object_key, event, actor) VALUES ('b', 'k', 'withheld', 'x')"]) {
+      assert.equal((await settle(as(a, "service_role", sql))).code, "42501", sql);
+    }
+    assert.equal(Number((await db.query("SELECT count(*) n FROM public.media_object_withhold_events")).rows[0].n), 4, "the history is intact");
+    // re-withhold for the steps that follow (the object stays a match)
+    await db.query("UPDATE public.media_recheck_items SET claimed_at = now(), claimed_by = 'api-1', checked_cycle = 0, outcome = NULL WHERE object_key = 'dm-old.jpg'");
+    await as(a, "service_role", "SELECT public.finish_media_recheck_v1('rora-media', 'dm-old.jpg', 'api-1', 1, 'match', $1)", ["b".repeat(64)]);
+  });
+
+  await step("review R1: over 10,000 active withholds the envelope says complete:false with no items (the API then refuses), never a partial list", async () => {
+    await db.query("INSERT INTO public.media_object_withholds (bucket, object_key) SELECT 'rora-media', 'cap-' || g FROM generate_series(1, 10001) g");
+    const e = (await as(a, "service_role", "SELECT public.media_object_withholds_v1() AS e")).rows[0].e;
+    assert.deepEqual([e.complete, e.count, e.items.length], [false, 10002, 0]);
+    await db.query("DELETE FROM public.media_object_withholds WHERE object_key LIKE 'cap-%'");
+    const back = (await as(a, "service_role", "SELECT public.media_object_withholds_v1() AS e")).rows[0].e;
+    assert.deepEqual([back.complete, back.count], [true, 1]);
   });
 
   await step("cycle: completes when nothing is due, rests for the minimum interval, then cycle 2 re-checks everything except a match", async () => {
@@ -245,7 +281,9 @@ try {
     await db.query("UPDATE public.media_recheck_items SET claimed_at = NULL, claimed_by = NULL");
     r = await settle(db.query(ROLLBACK)); await db.query("ROLLBACK").catch(() => {});
     assert.equal(r.ok, false); assert.match(r.message, /has been withheld/);
-    await db.query("DELETE FROM public.media_object_withholds"); // the fixture's own record, to reach the next guard
+    // The fixture's own records, to reach the next guard (the event log is append-only even for the owner: the
+    // fixture disables its trigger for this one cleanup).
+    await db.query("DELETE FROM public.media_object_withholds; ALTER TABLE public.media_object_withhold_events DISABLE TRIGGER media_object_withhold_events_append_only; DELETE FROM public.media_object_withhold_events; ALTER TABLE public.media_object_withhold_events ENABLE TRIGGER media_object_withhold_events_append_only;"); 
     r = await settle(db.query(ROLLBACK)); await db.query("ROLLBACK").catch(() => {});
     assert.equal(r.ok, false); assert.match(r.message, /has been used/);
     assert.equal(Number((await db.query("SELECT count(*) n FROM public.media_recheck_mode_log")).rows[0].n), 2);

@@ -29,6 +29,9 @@ const CREATED = "2026-10-31T21:15:04.512Z";
 
 const receiptRow = (over = {}) => ({ actor_user_id: USER, verse_id: VERSE, action_id: ACTION, room_id: ROOM, channel_id: CHANNEL,
   sender_subaccount_id: PERSONA, message_id: MESSAGE, created_at: CREATED, request_fingerprint: "a".repeat(64), ...over });
+// Review R4 (migration 25): what deleting the message leaves behind its receipt (no message id, no content).
+const tombstoneRow = (over = {}) => ({ actor_user_id: USER, verse_id: VERSE, action_id: ACTION, room_id: ROOM, channel_id: CHANNEL,
+  sender_subaccount_id: PERSONA, receipt_created_at: CREATED, deleted_at: "2026-10-31T21:20:00.000Z", ...over });
 const heldRow = (state, over = {}) => ({ id: "4e2a9c10-7b3d-4f51-8e6a-0c9d2b7f1a35", user_id: USER, surface: "verse_chat", state,
   operation_scope: `channel_hub:${VERSE}`, operation_key: ACTION, target_context: { verseId: String(VERSE), roomId: String(ROOM), channelId: String(CHANNEL) },
   release_in_doubt_at: null, decision_detail: null, ...over });
@@ -40,7 +43,7 @@ const attachmentRows = [
 ];
 
 function harness(seed = {}, { failures = {}, authority, recipe = "channel_hub", onFrom } = {}) {
-  const mem = createMemoryTables({ channel_hub_send_receipts: [], channel_hub_message_attachments: [], held_texts: [], ...seed }, { failures });
+  const mem = createMemoryTables({ channel_hub_send_receipts: [], channel_hub_send_receipt_tombstones: [], channel_hub_message_attachments: [], held_texts: [], ...seed }, { failures });
   const resolveAuthority = vi.fn(authority || (async () => ({ senderSubaccount: { id: PERSONA } })));
   const db = () => ({ from: (name) => { onFrom?.(name, mem); return mem.client.from(name); } });
   const lookup = createChannelHubReceiptLookup({
@@ -75,6 +78,9 @@ async function scenarios() {
   out.expired = await harness({ held_texts: [heldRow("expired")] }).ask();
   out.unknown = await harness({ held_texts: [heldRow("unresolved")] }).ask();
   out.notReceived = await harness().ask();
+  out.committedThenDeleted = await harness({ channel_hub_send_receipt_tombstones: [tombstoneRow()] }).ask();
+  out.committedThenDeletedOtherRoom = await refusal(harness({ channel_hub_send_receipt_tombstones: [tombstoneRow({ room_id: ROOM + 1 })] }).ask());
+  out.tombstoneReadFailed = await refusal(harness({}, { failures: { "channel_hub_send_receipt_tombstones:select": { code: "42P01", message: "relation does not exist" } } }).ask());
   out.otherAccountsAction = await harness({ channel_hub_send_receipts: [receiptRow({ actor_user_id: OTHER })], held_texts: [heldRow("held", { user_id: OTHER })] }).ask();
   out.wrongRoom = await refusal(harness({ channel_hub_send_receipts: [receiptRow({ room_id: ROOM + 1 })] }).ask());
   out.wrongChannelHeld = await refusal(harness({ held_texts: [heldRow("held", { target_context: { verseId: String(VERSE), roomId: String(ROOM), channelId: String(CHANNEL + 5) } })] }).ask());
@@ -87,6 +93,33 @@ async function scenarios() {
   out.heldReadFailed = await refusal(harness({}, { failures: { "held_texts:select": { code: "57014", message: "statement timeout" } } }).ask());
   return out;
 }
+
+describe("review R4: a committed-then-deleted send is never 'safe to resend'", () => {
+  test("the lost response -> deletion -> status sequence: committed, then committed_unavailable (no replay allowed)", async () => {
+    const { mem, ask } = harness({ channel_hub_send_receipts: [receiptRow()] });
+    expect((await ask())).toMatchObject({ state: "committed", exactReplayAllowed: false });
+    const [gone] = mem.tables.channel_hub_send_receipts.splice(0, 1); // the deletion (migration 25 writes the tombstone)
+    mem.tables.channel_hub_send_receipt_tombstones.push(tombstoneRow({ receipt_created_at: gone.created_at }));
+    const after = await ask();
+    expect(after).toMatchObject({ state: "committed_unavailable", reason: "message_deleted", exactReplayAllowed: false });
+    expect(after).not.toHaveProperty("receipt");
+  });
+
+  test("only proven absence allows a replay; an unreadable tombstone table is a temporary failure, never not_received", async () => {
+    expect(await harness().ask()).toMatchObject({ state: "not_received", exactReplayAllowed: true });
+    expect(await refusal(harness({}, { failures: { "channel_hub_send_receipt_tombstones:select": { code: "57014", message: "timeout" } } }).ask()))
+      .toMatchObject({ status: 503 });
+  });
+
+  test("the send path maps the database's refusal of a replay after deletion (R4A04) to a definite 410, never a retry", async () => {
+    const { RELIABLE_SEND_DB_CODE } = await import("../verseArch/channelHub/send/reliableSendDbCodes.js");
+    const { CHANNEL_HUB_RELIABLE_SEND_ERROR_CODE } = await import("../verseArch/channelHub/contracts/sendIdempotencySchemas.js");
+    expect(RELIABLE_SEND_DB_CODE.COMMITTED_UNAVAILABLE).toBe("R4A04");
+    const src = fs.readFileSync(new URL("../verseArch/channelHub/send/reliableSendService.js", import.meta.url), "utf8");
+    expect(src).toMatch(/error\?\.code === RELIABLE_SEND_DB_CODE\.COMMITTED_UNAVAILABLE\) \{\s*return new ReliableSendError\(\s*CHANNEL_HUB_RELIABLE_SEND_ERROR_CODE\.COMMITTED_UNAVAILABLE,\s*410,/);
+    expect(CHANNEL_HUB_RELIABLE_SEND_ERROR_CODE.COMMITTED_UNAVAILABLE).toBe("CHANNEL_HUB_SEND_COMMITTED_UNAVAILABLE");
+  });
+});
 
 describe("CS6-HUB-RELEASE-RECEIPT lookup", () => {
   test("the contract's examples are exactly what the code answers (UPDATE_CONTRACT_FIXTURES=1 rewrites them)", async () => {

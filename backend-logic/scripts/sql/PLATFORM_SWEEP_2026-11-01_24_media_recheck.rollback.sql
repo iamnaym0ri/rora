@@ -13,7 +13,8 @@
 
 BEGIN ISOLATION LEVEL READ COMMITTED;
 SET LOCAL lock_timeout = '5s';
-LOCK TABLE public.media_recheck_control, public.media_recheck_mode_log, public.media_recheck_items, public.media_object_withholds IN ACCESS EXCLUSIVE MODE;
+LOCK TABLE public.media_recheck_control, public.media_recheck_mode_log, public.media_recheck_items, public.media_object_withholds,
+  public.media_object_withhold_events IN ACCESS EXCLUSIVE MODE;
 
 DO $$
 BEGIN
@@ -23,7 +24,7 @@ BEGIN
   IF EXISTS (SELECT 1 FROM public.media_recheck_items WHERE claimed_at IS NOT NULL) THEN
     RAISE EXCEPTION 'migration 24 rollback: a re-check is in flight; roll back the API first and let it finish';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.media_object_withholds) THEN
+  IF EXISTS (SELECT 1 FROM public.media_object_withholds) OR EXISTS (SELECT 1 FROM public.media_object_withhold_events) THEN
     RAISE EXCEPTION 'migration 24 rollback: an object has been withheld; its record (and, while active, the fence) must stay';
   END IF;
   IF EXISTS (SELECT 1 FROM public.media_recheck_mode_log) THEN
@@ -39,6 +40,8 @@ DROP FUNCTION public.media_object_withholds_v1();
 DROP FUNCTION public.finish_media_recheck_v1(text, text, text, integer, text, text);
 DROP FUNCTION public.media_recheck_tick_v1(text[], text);
 DROP FUNCTION public.set_media_recheck_mode_v1(text, text, integer, interval);
+DROP TABLE public.media_object_withhold_events;
+DROP FUNCTION public.media_object_withhold_events_append_only_v1();
 DROP TABLE public.media_object_withholds;
 DROP TABLE public.media_recheck_items;
 DROP TABLE public.media_recheck_mode_log;

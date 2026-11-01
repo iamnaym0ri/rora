@@ -1,6 +1,6 @@
 {
   "contract": "cs6-hub-receipt",
-  "version": "cs6-hub-receipt-2026-11-01.1",
+  "version": "cs6-hub-receipt-2026-11-01.2",
   "register": "PS-SAFE-API-912 (CS-6). Answers android CS6-HUB-RELEASE-RECEIPT (#1603, release22-contract-request.json @ 391f0d4f).",
   "status": "BUILT on server source (release 2.2): verseArch/channelHub/send/sendReceiptLookup.js, the GET in reliableSendRoutes.js. Read-only; no migration; no new table.",
   "route": {
@@ -17,6 +17,7 @@
   },
   "reads": [
     "channel_hub_send_receipts by (caller, verseId, actionKey): the same row a replay of POST /verses/:verseId/channel-hub/messages/send returns",
+    "channel_hub_send_receipt_tombstones by (caller, verseId, actionKey): only when there is no receipt (migration 25; no message id, no content). An unreadable or missing tombstone table is a temporary failure (503), never not_received",
     "channel_hub_message_attachments of that message (the receipt's attachments, in message order)",
     "held_texts by (caller, operation scope channel_hub:<verseId>, actionKey): only when there is no receipt; re-reads the receipt once when the record says released, so a release that commits between the two reads still answers committed"
   ],
@@ -29,12 +30,12 @@
   ],
   "states": {
     "committed": "The receipt exists. `receipt` is the canonical reliable-send receipt (channelHubReliableSendReceiptSchema: messageId, createdAt, target, attachments) with status duplicate, replayed true, retryable false, exactly as a POST replay of the same action answers.",
-    "committed_unavailable": "The operation was written (the release, or the sender's own write: reason operation_committed), but its receipt no longer exists because the message was deleted afterwards. Never resend.",
+    "committed_unavailable": "The operation was written, but its receipt no longer exists because the message was deleted afterwards: reason message_deleted (from the tombstone the deletion left, migration 25) or operation_committed (a held send's release raced the sender's own write). Never resend; a replay of the same actionKey is refused by the database (410 CHANNEL_HUB_SEND_COMMITTED_UNAVAILABLE) and writes nothing.",
     "held": "Held for review, or a release is running (deliveryUnconfirmed true when a release attempt's outcome is in doubt). Read again later; never resend.",
     "cancelled": "The sender withdrew the held send. Never written.",
     "refused": "Refused, the release failed, or the hold expired. Never written. Definite: no automatic resend of the same text.",
     "unknown": "The release outcome could not be confirmed (held state unresolved). Never resend; keep the record.",
-    "not_received": "No receipt and no held record for this action at read time. The ONLY state where `exactReplayAllowed` is true: the client may replay the SAME actionKey with the SAME payload (the POST is idempotent by actionKey and fingerprint), nothing else. A client that already holds a known-hold or committed record for this action must treat not_received as unknown."
+    "not_received": "PROVEN absent: no receipt, no tombstone (a deleted receipt always leaves one, migration 25) and no held record for this action at read time. The ONLY state where `exactReplayAllowed` is true: the client may replay the SAME actionKey with the SAME payload, nothing else. A client that already holds a known-hold or committed record for this action must treat not_received as unknown."
   },
   "fields": {
     "contract": "this version string",
@@ -69,7 +70,7 @@
   "examples": {
     "committedAfterRelease": {
       "response": {
-        "contract": "cs6-hub-receipt-2026-11-01.1",
+        "contract": "cs6-hub-receipt-2026-11-01.2",
         "version": 1,
         "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
         "state": "committed",
@@ -92,7 +93,7 @@
     },
     "committedWithAttachments": {
       "response": {
-        "contract": "cs6-hub-receipt-2026-11-01.1",
+        "contract": "cs6-hub-receipt-2026-11-01.2",
         "version": 1,
         "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
         "state": "committed",
@@ -135,7 +136,7 @@
     },
     "releaseRacedOrdinarySend": {
       "response": {
-        "contract": "cs6-hub-receipt-2026-11-01.1",
+        "contract": "cs6-hub-receipt-2026-11-01.2",
         "version": 1,
         "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
         "state": "committed",
@@ -158,7 +159,7 @@
     },
     "releaseCommittedBetweenReads": {
       "response": {
-        "contract": "cs6-hub-receipt-2026-11-01.1",
+        "contract": "cs6-hub-receipt-2026-11-01.2",
         "version": 1,
         "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
         "state": "committed",
@@ -181,7 +182,7 @@
     },
     "held": {
       "response": {
-        "contract": "cs6-hub-receipt-2026-11-01.1",
+        "contract": "cs6-hub-receipt-2026-11-01.2",
         "version": 1,
         "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
         "state": "held",
@@ -192,7 +193,7 @@
     },
     "releaseInDoubt": {
       "response": {
-        "contract": "cs6-hub-receipt-2026-11-01.1",
+        "contract": "cs6-hub-receipt-2026-11-01.2",
         "version": 1,
         "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
         "state": "held",
@@ -203,7 +204,7 @@
     },
     "committedUnavailable": {
       "response": {
-        "contract": "cs6-hub-receipt-2026-11-01.1",
+        "contract": "cs6-hub-receipt-2026-11-01.2",
         "version": 1,
         "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
         "state": "committed_unavailable",
@@ -213,7 +214,7 @@
     },
     "cancelled": {
       "response": {
-        "contract": "cs6-hub-receipt-2026-11-01.1",
+        "contract": "cs6-hub-receipt-2026-11-01.2",
         "version": 1,
         "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
         "state": "cancelled",
@@ -223,7 +224,7 @@
     },
     "refused": {
       "response": {
-        "contract": "cs6-hub-receipt-2026-11-01.1",
+        "contract": "cs6-hub-receipt-2026-11-01.2",
         "version": 1,
         "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
         "state": "refused",
@@ -233,7 +234,7 @@
     },
     "releaseFailed": {
       "response": {
-        "contract": "cs6-hub-receipt-2026-11-01.1",
+        "contract": "cs6-hub-receipt-2026-11-01.2",
         "version": 1,
         "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
         "state": "refused",
@@ -243,7 +244,7 @@
     },
     "expired": {
       "response": {
-        "contract": "cs6-hub-receipt-2026-11-01.1",
+        "contract": "cs6-hub-receipt-2026-11-01.2",
         "version": 1,
         "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
         "state": "refused",
@@ -253,7 +254,7 @@
     },
     "unknown": {
       "response": {
-        "contract": "cs6-hub-receipt-2026-11-01.1",
+        "contract": "cs6-hub-receipt-2026-11-01.2",
         "version": 1,
         "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
         "state": "unknown",
@@ -263,16 +264,38 @@
     },
     "notReceived": {
       "response": {
-        "contract": "cs6-hub-receipt-2026-11-01.1",
+        "contract": "cs6-hub-receipt-2026-11-01.2",
         "version": 1,
         "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
         "state": "not_received",
         "exactReplayAllowed": true
       }
     },
+    "committedThenDeleted": {
+      "response": {
+        "contract": "cs6-hub-receipt-2026-11-01.2",
+        "version": 1,
+        "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
+        "state": "committed_unavailable",
+        "exactReplayAllowed": false,
+        "reason": "message_deleted"
+      }
+    },
+    "committedThenDeletedOtherRoom": {
+      "response": {
+        "status": 409,
+        "code": "CHANNEL_HUB_RECEIPT_TARGET_MISMATCH"
+      }
+    },
+    "tombstoneReadFailed": {
+      "response": {
+        "status": 503,
+        "code": "CHANNEL_HUB_RECEIPT_TEMPORARY_FAILURE"
+      }
+    },
     "otherAccountsAction": {
       "response": {
-        "contract": "cs6-hub-receipt-2026-11-01.1",
+        "contract": "cs6-hub-receipt-2026-11-01.2",
         "version": 1,
         "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
         "state": "not_received",
@@ -333,5 +356,8 @@
         "code": "CHANNEL_HUB_RECEIPT_TEMPORARY_FAILURE"
       }
     }
+  },
+  "changes": {
+    "2026-11-01.2": "Review R4 (PS-FUNC-API-726): a deleted receipt leaves a tombstone (migration 25), so a committed-then-deleted send answers committed_unavailable (reason message_deleted) and a replay is refused by the database; not_received is proven absence. Client impact: one more committed_unavailable reason, and the send POST can answer 410 CHANNEL_HUB_SEND_COMMITTED_UNAVAILABLE (definite, never resend)."
   }
 }
