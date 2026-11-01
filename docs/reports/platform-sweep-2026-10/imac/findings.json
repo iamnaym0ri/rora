@@ -571,11 +571,14 @@
       "I/D: actual candidate resolver twice before inserts, exact finalizer on disposable PostgreSQL18.4: two committed post references to one stage. Sequential published resolve and expired insert refused. Reference extraction/account availability are fixture doubles; no production/PostgREST claim.",
       "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-069bd899/stage-consumption-probe.mjs",
       "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-069bd899/stage-consumption-probe.txt",
-      "docs/reports/platform-sweep-2026-10/imac/server-review-069bd899.md"
+      "docs/reports/platform-sweep-2026-10/imac/server-review-069bd899.md",
+      "C/I/D: 5872dd539a7e529360b630b3987059211ef3dfc1 correction accepted: migration26 binds one consuming parent atomically. Independent resolver/finalizer probe commits1; baseline069bd899 commits2. Candidate SQL14/14 on disposablePG18.4; focused Vitest121/121. Same-parent, failed insert, competing rollback, room replacement, privileges and lock-first rollback pass. Source/fixtures only; production application and live proof remain.",
+      "docs/reports/platform-sweep-2026-10/imac/server-review-5872dd53.md",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5872dd53/"
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "Atomically bind a new composer stage to its consuming operation/parent in the create/send transaction. Reject a second consumer while preserving same-operation replay, failed-insert rollback, room replacement and legitimate forwards. Add competing full-create proof including unkeyed Aesthetic.",
+    "proposed_fix": "Implemented and independently accepted on source/fixtures/disposable database. Apply migration26 before composer-stage API under the release grant, verify catalog/runtime boundary, then complete client and phone verification. No further R1 product correction requested.",
     "owner_decision_needed": false
   }
 ]

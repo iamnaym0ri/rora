@@ -1,0 +1,704 @@
+{
+  "source": "5872dd539a7e529360b630b3987059211ef3dfc1",
+  "approvedExceptions": [
+    "Legal Artifact Integrity: verseNav.jsx only",
+    "Frontend Lint And Build: POST_CREATED only"
+  ],
+  "baseline": [
+    {
+      "id": 125017081498,
+      "name": "Frontend Lint And Build",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_id": 41362968034,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Checkout",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Setup Node",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Install frontend dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Build frontend",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 5
+        },
+        {
+          "name": "Lint frontend",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6
+        },
+        {
+          "name": "Post Setup Node",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 11
+        },
+        {
+          "name": "Post Checkout",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        }
+      ]
+    },
+    {
+      "id": 125017081559,
+      "name": "Backend Syntax Gate",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 41362968034,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Checkout",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Setup Node",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Install backend dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Verify backend syntax",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Post Setup Node",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Post Checkout",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        }
+      ]
+    },
+    {
+      "id": 125017081599,
+      "name": "Admin Control Plane",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 41362968034,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Checkout",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Setup Node",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Install admin and backend dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run privilege portal contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run control-plane core contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Run control-plane observability contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Run control-plane Verse support contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Run privilege contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Run Verse authority parity",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Build admin portal",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Post Setup Node",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21
+        },
+        {
+          "name": "Post Checkout",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23
+        }
+      ]
+    },
+    {
+      "id": 125017081673,
+      "name": "Protected Data Codec",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 41362968034,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Checkout",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Setup Node",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Install backend dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Protected data contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Post Setup Node",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Post Checkout",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        }
+      ]
+    },
+    {
+      "id": 125017082252,
+      "name": "Public Schema Exposure Gate",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_id": 41362968034,
+      "logs_url": null,
+      "steps": null
+    }
+  ],
+  "backend": [
+    {
+      "id": 125017080371,
+      "name": "Backend Vitest (whole suite)",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 41362967757,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Checkout",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Setup Node",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Install backend and client dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Whole backend vitest",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Post Setup Node",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Post Checkout",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        }
+      ]
+    },
+    {
+      "id": 125017080520,
+      "name": "Security Node Suites",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 41362967757,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Checkout",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Setup Node",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Install backend dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Release CI gate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Migration and security proofs (disposable PostgreSQL 17)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Post Setup Node",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Post Checkout",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        }
+      ]
+    },
+    {
+      "id": 125017080523,
+      "name": "Legal Artifact Integrity",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_id": 41362967757,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Checkout",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Setup Node",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Terms, privacy and every bound source match release.json",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4
+        },
+        {
+          "name": "Post Setup Node",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7
+        },
+        {
+          "name": "Post Checkout",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        }
+      ]
+    },
+    {
+      "id": 125017080544,
+      "name": "Embed Worker Proofs",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 41362967757,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Checkout",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Setup Python",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Worker contract proofs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Post Setup Python",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Post Checkout",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        }
+      ]
+    }
+  ],
+  "secret": [
+    {
+      "id": 125017081924,
+      "name": "History Secret Scan",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 41362968151,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Checkout with full history",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Setup Node",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Verify history scanner detection, redaction and baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Scan the history of the pushed commit",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Post Setup Node",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Post Checkout with full history",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        }
+      ]
+    },
+    {
+      "id": 125017082081,
+      "name": "Tracked Source Secret Guardrail",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 41362968151,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Checkout",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Setup Node",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Verify regression database configuration contract",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Verify scanner detection, redaction, and local suppression",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Scan tracked repository source",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Post Setup Node",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Post Checkout",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        }
+      ]
+    }
+  ],
+  "logExcerpts": [
+    {
+      "job": 125017080371,
+      "lines": [
+        "2026-11-01T23:43:08.3906836Z  Test Files  268 passed (268)",
+        "2026-11-01T23:43:08.3908550Z       Tests  3861 passed (3861)"
+      ]
+    },
+    {
+      "job": 125017080520,
+      "lines": [
+        "2026-11-01T23:38:18.6223011Z   tests/composerStageConsumers.pgproof.mjs; do",
+        "2026-11-01T23:38:30.3432707Z PASS migration 04 (database evidence fallback) applies idempotently; the table is restricted and write-once; functions service_role only; guards no API role; D-066 read as service_role",
+        "2026-11-01T23:38:33.5577374Z PASS D-066: the REAL store holds a request and reads it back through service_role",
+        "2026-11-01T23:38:33.6219483Z PASS D-066: the REAL decision path through service_role (claim, fence on the claim time, decided shapes, notice marker, takeover after the stale window)",
+        "2026-11-01T23:38:33.6815597Z PASS R1/R2 in real SQL (the real migration 10 functions): a committed in-doubt write is reconciled from its receipt with no second write; the fence decides cancel and refusal",
+        "2026-11-01T23:38:37.1020628Z PASS #1387 R3: runs, hashes and work are written only by the functions: the API role reads them (D-066) but can't insert, update or delete; anon and authenticated get nothing",
+        "2026-11-01T23:38:39.6378507Z PASS D-066 runtime read: the API role reads the table; it cannot DELETE; anon and authenticated have nothing",
+        "2026-11-01T23:38:42.9887446Z PASS D-066: the backend's runtime identities have no access; the audit role does",
+        "2026-11-01T23:38:44.6784430Z PASS D-066 + confirmation 1: a 16-17 account in US-TX invites an adult by exact username through the real service as service_role",
+        "2026-11-01T23:38:46.7859676Z PASS R1 guard: the live age guard refuses a minor's looser value without a choice record (42501), so the parent's value persists only through the parent's own choice record",
+        "2026-11-01T23:38:46.8346970Z PASS R1a (iMac schedule 1): the parent sets the profile public, then removes that lock (null), then the teen ends the link: the profile is friends from the unlock on, with no parent choice left",
+        "2026-11-01T23:38:46.8800334Z PASS R1b (iMac schedule 2): the link ends while the controls write waits on the link's lock: the write answers 409 parent_link_not_active and writes nothing (no controls, settings unchanged, no record, the operation reads absent)",
+        "2026-11-01T23:38:46.9340234Z PASS R1c (iMac schedule 3): two revisions race (each read revision 0): the database applies one and refuses the other (409 parent_controls_changed); the stored profile is the winner's value, never the loser's",
+        "2026-11-01T23:38:46.9600973Z PASS R1 teen writer: a teen settings save that read the document before a parent change is refused as stale (40001) by the settings save function, so it can't re-impose old locks; after a re-read it saves with the new locks",
+        "2026-11-01T23:38:46.9995854Z PASS R1d (iMac schedule 4): the PARENT's account purge cascades the active link away: the loosened settings are restored first (the purge trigger), the parent's choice records and the controls go; the teen's own purge deletes everything without restoring and without error",
+        "2026-11-01T23:38:47.1898932Z PASS R1 first save (iMac #1387): a teen with NO settings row reads nothing; the parent's controls then create it (private); the teen's delayed first save with its null expectation is refused 40001 by the amended save function; after a re-read it saves the parent's value; a genuine first save still inserts; a second null-expectation save is refused",
+        "2026-11-01T23:38:50.4815382Z PASS D-066 shape: service_role reads and writes the new column; anon and authenticated are refused (42501)",
+        "2026-11-01T23:38:58.6678599Z PASS D-066 shape: service_role reads both tables; it cannot write a receipt or tombstone directly (42501)",
+        "2026-11-01T23:39:01.7218609Z PASS apply: RLS tables no API role can read or write, API functions to service_role only, the switch to no API role; D-066 shape: service_role reads the status (off)",
+        "2026-11-01T23:39:01.8235628Z PASS review R1: over 10,000 active withholds the envelope says complete:false with no items (the API then refuses), never a partial list",
+        "2026-11-01T23:39:01.9335958Z PASS before first use the rollback removes everything; a switch-on in flight makes it wait and refuse; without the lock (negative control) the owner's log row is lost",
+        "2026-11-01T23:39:03.3811005Z PASS a replay racing the deletion waits on the action lock, then sees the tombstone and is refused; without the lock (negative control) it recreates the receipt",
+        "2026-11-01T23:39:03.5717751Z ##[group]tests/composerStageConsumers.pgproof.mjs",
+        "2026-11-01T23:39:04.7919864Z PASS negative control (before 26): two creates that resolved one stored composer stage BOTH commit (R1 reproduced)",
+        "2026-11-01T23:39:04.8011113Z PASS apply 26: the table (RLS on, no API role privilege), the definer function (no API EXECUTE), two AFTER INSERT OR UPDATE row triggers",
+        "2026-11-01T23:39:04.8186058Z PASS R1 fixed: of two racing creates on one stage, the first commits and the second is refused media_upload_already_used (nothing of it written)",
+        "2026-11-01T23:39:04.8241472Z PASS a later (non-racing) second parent is refused too, including an unkeyed create and another table",
+        "2026-11-01T23:39:04.8559474Z PASS D-066: service_role (the API) writes parents and the guard records consumption through its definer; no API role reads the table",
+        "2026-11-01T23:39:04.8630736Z PASS rollback, lock-first: it waits for a consumption in flight, then keeps the table because it holds rows (guard removed)",
+        "2026-11-01T23:39:05.0362811Z composerStageConsumers.pgproof: all checks passed"
+      ]
+    },
+    {
+      "job": 125017081498,
+      "lines": [
+        "2026-11-01T23:38:23.9480129Z \u2717 [intents] POST_CREATED \u2014 `bodyHash` changed from db683bd781e7c9ad to 8a061a50839579a5",
+        "2026-11-01T23:38:23.9485314Z Command Panel freeze (Phase 0a) \u2014 9812/9813 passed",
+        "2026-11-01T23:38:23.9650178Z ##[error]Process completed with exit code 1."
+      ]
+    },
+    {
+      "job": 125017080523,
+      "lines": [
+        "2026-11-01T23:38:10.2372478Z - source_mismatch:rora-frontend/src/verseNav.jsx",
+        "2026-11-01T23:38:10.2381628Z   issues: [ 'source_mismatch:rora-frontend/src/verseNav.jsx' ]",
+        "2026-11-01T23:38:10.2423604Z ##[error]Process completed with exit code 1."
+      ]
+    }
+  ]
+}

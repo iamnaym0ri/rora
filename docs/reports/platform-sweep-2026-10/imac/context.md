@@ -1,64 +1,70 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — release 2.2.2 server review, 1 November
+## 1. RESUME HERE — release 2.2.2 server correction review, 1 November
 
-Phase3 r3 / imac-review-server, execution imac-mvyg477a-ked2l a1.
-Input #1702 / cd6a21c4-1b20-469d-aa2b-1364ae472e26. Exact candidate
-069bd8995123d3222a6ed0e84b91f75031d4a4d7, server/platform-sweep-22;
-combined delta from accepted e298456f4e6fdee3d46066e6f6bc922e0e666d42 (#1684).
-Remote fetched; all5 artifact hashes match. No product/build/phone/production.
+Phase3 r3 / imac-review-server, execution imac-mvyh0q3w-7tn12 a1.
+Input#1707 /957633ef-09db-4039-aeff-a8fb7b37a586. Exact candidate
+5872dd539a7e529360b630b3987059211ef3dfc1, server/platform-sweep-22;
+ONLY delta from069bd8995123d3222a6ed0e84b91f75031d4a4d7 (#1705).
+Fetched candidate and server context45d6f933; all5artifact hashes match.
+Read server-review-5872dd53.md and evidence/server-review-5872dd53/.
 
-COMPLETED REVIEW: CHANGES-REQUIRED, one P2 R1/PS-FUNC-API-728.
-Read server-review-069bd899.md and evidence/server-review-069bd899/.
-New resolveComposerMedia only reads stored status. Two creates can both resolve
-before insert; exact SQL finalizer accepts published on the second insert.
-Real resolver + exact finalizer on disposablePG18.4: two committed post refs.
-No cross-account disclosure/scanner bypass established. Correction: atomic
-consume tied to operation/parent, preserving legitimate replay/forward/replacement.
+R1/PS-FUNC-API-728 source correction ACCEPTED: migration26 uses stage PK in
+composer_stage_consumers to make consuming parent unique in the insert
+transaction. Second parent gets media_upload_already_used; failed first rolls
+back and second can consume. RLS/noAPIprivilege, definer/pinned search_path,
+lock-first data-preserving rollback accepted. API uses own receipt before409;
+same-key replay and unreadable-receipt safety retained. Contract composer-stage.2.
+Focused Vitest121/121; exact new SQL proof14/14 localPG18.4 startup adapter;
+independent actual JS resolver/exact finalizer probe with26commits1, baseline
+without26commits2. Publication/expiry controls pass. Initial probe expected
+expiry before consumed guard on an already used stage; retained failure log,
+corrected fresh-expired-stage fixture passes. No product issue in that assertion.
 
-Accepted facets carry:065 owner-safe review/held content (#286), no held rows
-for others, removed shells, original-byte L1/decoder/CS1/prescreen ordering,
-strict/mixed input refusals, staged fingerprints and receipt-first room replay.
-133focused tests pass. Negative controls: e298 has17fails/56passes;4ab has
-12fails/69passes plus missing new module. Retained SQL proofs10+23pass locally
-PG18.4 (not PG17/PostgREST). CI all applicable jobs green except approved
-verseNav/POST_CREATED server-only fold; final assembly needs all green.
-349bindings checked; verseNav expected bytes match fetched android75d567ee.
-activationAllowed=false. No migration/dependency/worker change in candidate.
-
-Last completed handoff: iPhone installed#1692, docs e6cd9e2da53f23048db8198f8f887f1808c557e2.
-Server release-verified#1695 reconciled2.2.1; cleanup is complete. Latest server
-PASS#1684 remains e298456f. This turn owes ONE changes-required/server-review,
-dedup imac-server-review-069bd899-r3-v1, source069bd899, recipients server.
-On retry check that key; if published, do not repeat review or post a new verdict.
+Final CI/verdict: REVIEW-PASS. Exact-head all executed jobs green except the
+explicitly approved verseNav legal and POST_CREATED freeze exceptions. Backend
+run41362967757, baseline41362968034, secret41362968151; full details in evidence.
+Public-schema job configured/skipped; assembly still needs EVERY required job green.
+Last completed handoff#1705 CRon069bd899, docs19e2bb4c. This correction not
+previously reviewed. Owed ONE server-review on5872dd53, new dedup
+imac-server-review-5872dd53-r3-v1. Check existing key on retry; never repeat work
+if the handoff already exists. Final CI/verdict is now recorded; publish the owed exact-source review-pass.
 CONTEXT FILE is this path at the docs commit accompanying that handoff.
 
-## 2. Next step and open work
+## 2. Next step, release boundary and open work
 
-Server corrects728 and publishes one new source with concurrent commit proof.
-Review only that correction plus touched boundaries; carry all accepted facets.
-065 proposed fixed-unverified on source/fixtures;066 partially fixed;728openP2.
-PS-3.11/3.26 remain in_progress. No owner action needed for this correction.
-Android's2.2.2 incorporation/client parity and final release remain scheduled;
-no independent install or social action is authorized by this review.
+728 proposed fixed-unverified (source/fixture/disposableDB accepted);
+065/066 server portions accepted; client/assembly/phone proof still pending.
+PS-3.11/3.26 stay in_progress. Accepted#1705 facets carry:065held author content,
+noheld rows for others, removed shells, original-byte inspection/L1/decoder/CS1,
+prescreen ordering, strict input refusal, staged fingerprints/receipt-first room
+replay, Look Into source wiring. Earlier2.2/2.2.1 passes carry. No re-audit.
 
-Owner #286: EVERY held post renders normal/posted to its author, no review/Done/
-scan state; others nothing until clear, generic removal only when refused/removed.
-Owner #287/#288:066 covers Verse/Main posts AND native room sends/replacements.
-Owner #290: Look Into pick-stage + reused prescreen needs physical proof at the
-2.2.2 install. Source wiring accepted, never call it a live or phone pass.
+Migration26sha5a23d17e4a6c366ebccbcda77a5809a0affc49405a4be19f1dc3631785168d58;
+rollback688677d8114a8747d699f8160172cc51f61c67c1220d1ab0eaaf3a40850fa088.
+Must apply beforeAPI at owner-granted release, catalog/runtime proof there;
+rollback API to2.2.1first. Source report§7/contract.migration supersede older
+no-migration prose; consolidate in release proposal. No productionSQL here.
+Two changed legal bindings exactly match;activationAllowed=false.
 
-Review scratch is .b6-builds/review-069bd899; two controls beside it. All test
-sessions exited; disposable clusters stopped/owned dirs removed. Cached local
-Vitest4.1.11/zod4.3.6/Vite8.3.0 differ from lock; exact-lock CI is separate.
-No .env copied. Five inherited untracked entries preserved. Skills:none.
-MAIN UI TOUCHED:none. Managed branch remains native35b27392 plus iMac docs.
+Owner#286 EVERYheld post normal/posted to author, no review/Done/scan state;
+others see nothing until clear, generic removal only if refused/removed.
+#287/#288:066 includes posts AND native room send/replacement, all retry rules.
+#290: Look Into pick-stage + reused prescreen physical proof at2.2.2install.
+Android incorporation/binding request#1709 arrived as context only, not reviewed
+or incorporated in this exact-source task; follow scheduled client chain.
 
-722: attempt1 was not received/no server write (#1632). Coordinator#285 and
-owner retry-cleanup resolved old test residue. One private post3494 created,
-rendered and removed under2.2.1; never repeat. Distinct uncertain-outcome/Retry
-concern stays open; success does not prove safe replay.726 source correction
-carries; server#1695 live reconciliation is separate from this review.
+Review scratch.b6-builds/review-5872dd53; candidate files unchanged, deps use
+existing cache (Vitest4.1.11/zod4.3.6/Vite8.3.0 versus exact lock CI).
+Local test sessions exited; disposablePGclusters stopped/owned dirs removed.
+No.envcopied. No build/install/phone/production action/email. Five inherited
+untracked entries preserved. Skills:none;GitHubconnectorread-only. MainUI:none.
+Managed branch native35b27392 plus iMac docs only. No server/client product copy.
+
+722 resolved#1692/#1695: attempt1 not received/no server write#1632; post3494
+created/rendered/removed under2.2.1; never repeat. Distinct uncertain-outcome
+Retry issue not disproved by successful post. Preserve legitimate original717
+and other recovery rows below. No social action authorized by this review.
 
 ## 3. Installed identity and completed evidence
 
