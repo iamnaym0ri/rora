@@ -18,12 +18,13 @@ const SOURCE = { name: "[sweep-test] square.png", type: "image/png", size: 1601,
 const STAGED = { slot: 0, source: SOURCE, publicUrl: "https://api.invalid/media/owned/00000000-0000-4000-8000-0000000000a1",
   bucket: "rora-media", objectKey: "verse/anime/chat/staged-v1/30/00000000-0000-4000-8000-0000000000a1.png",
   mediaId: "00000000-0000-4000-8000-0000000000a1", sha256: "b".repeat(64), mime: "image/png", bytes: 1500, mediaClass: "image" };
-const mocks = vi.hoisted(() => ({ memory: null, writes: [], messages: new Map(), resolveCalls: [], resolveError: null }));
+const mocks = vi.hoisted(() => ({ memory: null, writes: [], messages: new Map(), resolveCalls: [], resolveError: null, writeError: null, afterWrite: null }));
 
 vi.mock("../shared/db.js", () => ({ supabase: { from: (...a) => mocks.memory.client.from(...a), rpc: (...a) => mocks.memory.client.rpc(...a) } }));
 vi.mock("../verseArch/verseModel.js", () => ({
   sendRoomMessage: vi.fn(async (args) => {
     mocks.writes.push(args);
+    if (mocks.writeError) { const e = mocks.writeError; await mocks.afterWrite?.(); throw e; }
     const row = { id: MESSAGE, verse_type: args.verseType, channel_key: args.channelKey, room_id: null, channel_id: null,
       sender_subaccount_id: args.senderSubAccId, content: args.content, media_url: args.mediaUrl, created_at: "2026-11-01T10:00:00.000Z" };
     mocks.messages.set(MESSAGE, row);
@@ -81,7 +82,7 @@ const request = ({ key = KEY, body = {}, files = [] } = {}) => {
 async function send(args) { const res = response(); await service.sendChatMessage(request(args), res); return res; }
 
 beforeEach(() => {
-  mocks.writes = []; mocks.messages = new Map(); mocks.resolveCalls = []; mocks.resolveError = null;
+  mocks.writes = []; mocks.messages = new Map(); mocks.resolveCalls = []; mocks.resolveError = null; mocks.writeError = null; mocks.afterWrite = null;
   mocks.memory = createMemoryTables({ verse_chat_operation_receipts: [], verse_chat_operation_tombstones: [], media_admissions: [], held_texts: [] });
   vi.mocked(uploadToBucket).mockClear();
   vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(NOW);
@@ -155,4 +156,32 @@ describe("PS-FUNC-API-066: a native room send consumes the staged file by refere
     expect(mocks.resolveCalls).toHaveLength(0);
     expect(mocks.writes[0].mediaUrl).toBeNull();
   });
+  // PS-FUNC-API-728 (migration 26): the insert refuses a stage another parent consumed (two sends raced on one stage).
+  const consumed = () => Object.assign(new Error("media_upload_already_used"), { code: "P0001" });
+  test("728: an unkeyed send refused by the database answers the definite 409 (stage again); nothing is reported sent", async () => {
+    mocks.writeError = consumed();
+    const res = await send({ key: null, body: { stagedMedia: stagedMedia() } });
+    expect(res.statusCode).toBe(409);
+    expect(res.body.code).toBe("media_upload_key_conflict");
+  });
+  test("728: a keyed send whose own original committed meanwhile (same key raced) replays that receipt, never a 409", async () => {
+    mocks.writeError = consumed();
+    mocks.afterWrite = async () => {
+      const operation = await op.requestRoomOperation(request({ body: { stagedMedia: stagedMedia() } }), 30);
+      mocks.messages.set(MESSAGE, { id: MESSAGE, verse_type: "anime", channel_key: "general", room_id: null, channel_id: null, sender_subaccount_id: 501,
+        content: "[sweep-test] staged", created_at: "2026-11-01T10:00:00.000Z" });
+      mocks.memory.tables.verse_chat_operation_receipts.push({ user_id: 30, operation_id: operation.id, request_hash: operation.requestHash,
+        message_id: MESSAGE, replaces_message_id: null, created_at: new Date(NOW).toISOString() });
+    };
+    const res = await send({ body: { stagedMedia: stagedMedia() } });
+    expect(res.statusCode).toBe(200);
+    expect(res.body.operation?.replayed).toBe(true);
+  });
+  test("728: a keyed send with no receipt (the stage went to another send) answers the definite 409", async () => {
+    mocks.writeError = consumed();
+    const res = await send({ body: { stagedMedia: stagedMedia() } });
+    expect(res.statusCode).toBe(409);
+    expect(res.body.code).toBe("media_upload_key_conflict");
+  });
 });
+

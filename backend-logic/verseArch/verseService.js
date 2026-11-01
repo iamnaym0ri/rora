@@ -184,7 +184,7 @@ import { callHandler as callVerseHandlerInProcess } from "./translation/core/req
 import "./services/mediaReleaseEffects.js";
 import { GATE_OUTCOMES, gateBlockFor, screenForPublication } from "../moderationArch/moderation/publicationGate.js";
 import { publicationReviewForHeldBlock } from "../moderationArch/moderation/publicationReview.js";
-import { parseComposerStagedMedia, resolveComposerMedia } from "../shared/composerStagedMedia.js";
+import { composerStageConsumedError, parseComposerStagedMedia, resolveComposerMedia } from "../shared/composerStagedMedia.js";
 import { composerVerseType } from "./media/composerStageAuthority.js";
 import { EDIT_DECISIONS, metadataWithEditGate, screenPostEdit } from "../moderationArch/moderation/publicationEditGate.js";
 import { logger } from "../shared/logger.js";
@@ -11401,6 +11401,23 @@ export async function sendChatMessage(req, res) {
     }
     const roomRefusal = roomOperationRequest ? roomOperationError(err) : null;
     if (roomRefusal) return res.status(roomRefusal.status).json({ ...roomRefusal.body, traceId });
+    // PS-FUNC-API-728: the insert refused a staged file another message or post already consumed; nothing was written.
+    // As for the receipt conflict above: if this keyed send's receipt exists, the holder is this same send (a
+    // lost-response retry raced its original): replay it. Otherwise the refusal is definite.
+    const consumedStage = composerStageConsumedError(err);
+    if (consumedStage) {
+      if (roomOperationRequest) {
+        try {
+          const receipt = await roomOperationReceipt(roomOperationRequest);
+          if (receipt) return sendRoomOperationReplay(res, roomOperationRequest, receipt, { requestedChannelKey: String(req.body?.channelKey || ""), traceId });
+        } catch (opErr) {
+          const known = roomOperationError(opErr);
+          if (known) return res.status(known.status).json({ ...known.body, traceId });
+          return res.status(503).json({ code: "operation_status_unavailable", traceId });
+        }
+      }
+      if (sendVerseMediaError(res, consumedStage)) return;
+    }
     if (sendRecipeCompatibilityFailure(res, err)) return;
     const authorityResponse = sendChannelHubChatAuthorityError(res, traceId, err);
     if (authorityResponse) return authorityResponse;
@@ -14453,6 +14470,22 @@ export async function createAestheticPost(req, res) {
       // an automated check (normal post for the author) or a person's queue.
       ...(gateBlock?.hold ? { review: publicationReviewForHeldBlock(gateBlock) } : {}) });
   } catch (e) {
+    // PS-FUNC-API-728: the insert itself refused a staged file another post already consumed; nothing was written.
+    // The database raises only after that holder committed, and a keyed create commits its receipt with its post:
+    // so if this key has a receipt, the holder is this same create (a lost-response retry raced its original) and
+    // it replays; with no receipt the holder is another create and the refusal is definite. An unreadable receipt
+    // keeps the existing uncertain-outcome answer below.
+    const consumedStage = composerStageConsumedError(e);
+    if (consumedStage) {
+      let recoveredCreate = null;
+      let receiptReadable = true;
+      if (readerOperation) {
+        try { recoveredCreate = await recoverReaderCreate(readerOperation, readerScope); }
+        catch { receiptReadable = false; }
+      }
+      if (recoveredCreate) return sendReaderCreateOutcome(res, recoveredCreate);
+      if (receiptReadable && sendVerseMediaError(res, consumedStage)) return;
+    }
     logger.error({ err: e, context: 'createAestheticPost' }, 'Create aesthetic post failed');
     // A keyed Reader create never answers an ambiguous failure as definitive:
     // a typed operation outcome, or "unknown — resend the same key", which the

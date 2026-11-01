@@ -56,7 +56,7 @@ import { logger } from "../../shared/logger.js";
 import { mutateOwnedComment } from "../../shared/commentMutationModel.js";
 import { deleteResourceObject } from "../../shared/resourceStorage.js";
 import { verseCommentMute, verseCommentMutedBody } from "./verseCommentMute.js";
-import { parseComposerStagedMedia, resolveComposerMedia } from "../../shared/composerStagedMedia.js";
+import { composerStageConsumedError, parseComposerStagedMedia, resolveComposerMedia } from "../../shared/composerStagedMedia.js";
 import { sendMediaError, toTypedMediaError } from "../../shared/mediaErrors.js";
 
 // ─── Helpers ────────────────────────────────────────────────────
@@ -169,6 +169,8 @@ export async function createContent(req, res) {
     }
 
     const operation = await requestOperation(req, userId, 'main_post');
+    // PS-FUNC-API-728: the catch below reads this operation's receipt if the insert refuses a consumed stage.
+    req.__mainPostOperation = operation;
     const previous = await readOperationResult(operation);
     if (previous) return res.status(201).json(await toCreatedContentResponse(previous, { userId, username: req.session.user.username, displayName: req.session.user.name, pfp: req.session.user.pfp }));
 
@@ -333,6 +335,22 @@ export async function createContent(req, res) {
 
     return res.status(201).json(contentRow);
   } catch (err) {
+    // PS-FUNC-API-728: the insert refused a staged file another post already consumed; nothing was written.
+    // If this keyed create's receipt exists, the holder is this same create (a lost-response retry raced its
+    // original): answer its committed result. Otherwise the refusal is definite.
+    const consumedStage = composerStageConsumedError(err);
+    if (consumedStage) {
+      const keyed = req.__mainPostOperation;
+      if (keyed) {
+        try {
+          const committed = await readOperationResult(keyed);
+          if (committed) return res.status(201).json(await toCreatedContentResponse(committed, { userId: req.session.user.id, username: req.session.user.username, displayName: req.session.user.name, pfp: req.session.user.pfp }));
+        } catch {
+          return res.status(503).json({ code: 'operation_status_unavailable' });
+        }
+      }
+      if (sendMediaError(res, consumedStage)) return;
+    }
     const failure = operationError(err);
     if (failure) return res.status(failure.status).json(failure.body);
     logger.error({ err, context: "mainContent.createContent" }, "Failed to create content");

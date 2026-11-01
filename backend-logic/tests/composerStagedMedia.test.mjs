@@ -220,5 +220,22 @@ describe("pins: routes, schemas and Look Into (#290)", () => {
     expect(receipt).toBeGreaterThan(0);
     expect(resolve).toBeGreaterThan(receipt);
   });
+  test("728: the database refusal maps to the definite typed conflict; other errors do not", () => {
+    const typed = stage.composerStageConsumedError(Object.assign(new Error("media_upload_already_used"), { code: "P0001" }));
+    expect(typed).toMatchObject({ code: "media_upload_key_conflict", reason: "media_upload_already_used" });
+    expect(stage.composerStageConsumedError({ message: "x", details: "media_upload_already_used" })?.code).toBe("media_upload_key_conflict");
+    for (const other of [new Error("media_upload_not_ready"), new Error("duplicate key value"), null, undefined]) expect(stage.composerStageConsumedError(other)).toBeNull();
+  });
+  test("728: each consumer answers a same-key race from its receipt BEFORE the definite 409 (Main reads the operation result)", () => {
+    const main = read("roraArch/services/mainContentService.js");
+    expect(main).toMatch(/req\.__mainPostOperation = operation;/);
+    expect(main).toMatch(/const consumedStage = composerStageConsumedError\(err\);[\s\S]{0,400}readOperationResult\(keyed\)[\s\S]{0,400}sendMediaError\(res, consumedStage\)/);
+    const verse = read("verseArch/verseService.js");
+    expect(verse).toMatch(/const consumedStage = composerStageConsumedError\(e\);[\s\S]{0,500}recoverReaderCreate\(readerOperation, readerScope\)[\s\S]{0,300}sendVerseMediaError\(res, consumedStage\)/);
+    expect(verse).toMatch(/const consumedStage = composerStageConsumedError\(err\);[\s\S]{0,300}roomOperationReceipt\(roomOperationRequest\)[\s\S]{0,600}sendVerseMediaError\(res, consumedStage\)/);
+  });
+  test("728: migration 26 is in the CI security proofs", () => {
+    expect(fs.readFileSync(new URL("../../.github/workflows/backend-suites.yml", import.meta.url), "utf8")).toMatch(/tests\/composerStageConsumers\.pgproof\.mjs/);
+  });
 });
 

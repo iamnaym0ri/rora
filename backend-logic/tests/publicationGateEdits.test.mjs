@@ -799,6 +799,15 @@ describe("PS-FUNC-API-066: a Verse post create consumes staged media", () => {
     expect(response.statusCode).toBe(410);
     expect(mocks.creates).toHaveLength(0);
   });
+  test("728: an unkeyed create the database refuses (the stage went to another post) answers the definite 409", async () => {
+    mocks.recipeKey = "discovery_loop";
+    mocks.staged = [STAGED];
+    const { createVersePost } = await import("../verseArch/verseModel.js");
+    vi.mocked(createVersePost).mockImplementationOnce(async () => { throw Object.assign(new Error("media_upload_already_used"), { code: "P0001" }); });
+    const response = await createPost({ stagedMedia: { operationId: OP, items: [{ slot: 0, source: SOURCE }] } });
+    expect(response.statusCode).toBe(409);
+    expect(response.body.code).toBe("media_upload_key_conflict");
+  });
   test("the stage scope uses the kernel verseType normalisation (aesthetic -> aesthetics)", async () => {
     mocks.recipeKey = "discovery_loop";
     mocks.staged = [STAGED];
