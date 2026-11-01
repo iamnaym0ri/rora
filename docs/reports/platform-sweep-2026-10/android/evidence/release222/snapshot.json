@@ -1,0 +1,16 @@
+{
+  "base": "da7e5d6d35a09b27e9aa690955fe11d77668316d",
+  "overlaidFiles": {
+    "docs/reports/platform-sweep-2026-10/android/evidence/release221/observe-once.mjs": "9945d003dda3e56f638c61b17abc0fc5b00933da72a7210bcdc542accad4693f",
+    "rora-frontend/src/main/sections/ProfileSection.jsx": "c676947a788117f09b64a9f67cec4c0c7b53ba1002a0c3a43446c77a5dbc8da5",
+    "rora-frontend/src/verseNav.jsx": "95a9ed3eb8b9344a535dc8ea55ca6c7a05542af12f2390d8e258b6fa99d3d45f",
+    "rora-frontend/src/verses/aestheticPhone/aestheticPhoneUtils.js": "704cbf66beaa2298093c7d475670f37871f9c9a72b7ff1342c6254fb6b508319",
+    "rora-frontend/tests/contracts/aestheticPostDelete.test.mjs": "c86ffa5f7a73e0a6204995f198296ffdc5b6229840cc4365ef934ea0aa9b5a5f",
+    "rora-frontend/tests/contracts/postReviewResponse.test.mjs": "31de0a75fc07f4b83a0caf0af1c6d10b601e6caf0f72c5a0812e44b01d7ab534",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release222/responseMetadata.mjs": "5359bbf50b36f9ff32bb2959086c0846353a47b3f6affb64da4185447eaf055a"
+  },
+  "locks": {
+    "rora-frontend": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "backend-logic": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5"
+  }
+}

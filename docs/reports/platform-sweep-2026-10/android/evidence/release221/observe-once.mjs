@@ -2,6 +2,7 @@
 // No tokens, headers, request bodies, signed media URLs or unrelated text saved.
 import {execFileSync} from 'node:child_process';
 import {writeFileSync,existsSync} from 'node:fs';
+import {responseMetadata as sanitize} from '../release222/responseMetadata.mjs';
 const [name,mode,target,caption='']=process.argv.slice(2);
 if(!/^[a-z0-9-]+$/.test(name)||!['pick','send','unsend','post','remove-post'].includes(mode))throw Error('Bad action');
 const output=new URL(`${name}.json`,import.meta.url);
@@ -9,8 +10,6 @@ if(existsSync(output))throw Error('Existing intent/receipt; never repeat action'
 const adb=(...args)=>execFileSync('C:/Users/Joshua/AppData/Local/Android/Sdk/platform-tools/adb.exe',['-s','R5GL54K932P',...args],{encoding:'utf8'}).trim();
 if(adb('forward','--list'))throw Error('Existing forward');
 const receipt={at:new Date().toISOString(),evidence:'native + passive CDP network and DOM inspection',mode,target,requests:[],samples:[],recipientObserved:false};
-const keep=new Set(['id','postId','uploadId','operationId','messageId','threadId','senderId','slot','state','status','code','createdAt','visibleAt','moderationState','viewerVisibility','admissionStatus','visibility','publicationState','released','pending','failed','ok']);
-const sanitize=v=>Array.isArray(v)?v.map(sanitize):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).flatMap(([k,x])=>keep.has(k)&&['string','number','boolean'].includes(typeof x)?[[k,x]]:x&&typeof x==='object'?[[k,sanitize(x)]]:[])):undefined;
 let ws;
 try{
  const pid=adb('shell','pidof','com.rorasocial.app');adb('forward','tcp:9222',`localabstract:webview_devtools_remote_${pid}`);

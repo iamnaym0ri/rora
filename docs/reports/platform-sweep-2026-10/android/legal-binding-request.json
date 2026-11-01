@@ -1,5 +1,5 @@
 {
-  "base": "cfb9e32d53dfa8cdcbbcb335b7afb422701b31ab",
+  "base": "9b6e919c8eaa68512aacb5051bcf8b9d3d942e00",
   "mergedServer": "4f170af99548da92c9e8dbce3335fca5f9ac0375",
   "activationAllowed": false,
   "files": {
@@ -61,7 +61,7 @@
     },
     "rora-frontend/src/verseNav.jsx": {
       "current": "373856b7ebbe8509d89cca250089cf8df19343acbd7b3ea056621019aaf160d0",
-      "required": "373856b7ebbe8509d89cca250089cf8df19343acbd7b3ea056621019aaf160d0"
+      "required": "95a9ed3eb8b9344a535dc8ea55ca6c7a05542af12f2390d8e258b6fa99d3d45f"
     },
     "rora-frontend/src/axios.jsx": {
       "current": "ba92354f09f386dd70bbc33db7b4cd5b82bf3ec85cd93088b546f35204fc46a9",
@@ -72,11 +72,11 @@
       "required": "1aff83b35d541fbc272bd8205030da50ae6184eba7f7b3762830fc8b0e093900"
     }
   },
-  "instruction": "Structured contract-request: fold ONLY the three mismatching required Git-blob SHA-256 values in this cumulative request. #1648 folded an older 15-entry request, not the final 17-entry request published in #1645. Preserve activationAllowed=false and every unrelated binding. Publish a narrow server-source to unblock the guarded ordinary client build.",
-  "candidate": "Release 2.2 cumulative client: 969d72ad5 plus room-retry .3 / Hub-receipt .2 terminal recovery integration.",
-  "reviewBase": "cfb9e32d53dfa8cdcbbcb335b7afb422701b31ab",
+  "instruction": "Fold ONLY the mismatching required Git-blob SHA-256 for rora-frontend/src/verseNav.jsx from this cumulative request. Keep every unrelated binding and activationAllowed=false. Publish the binding fold with the additive PS-FUNC-API-065 server response source and fixtures; android then incorporates once and reruns the guarded ordinary build before client-source. Also fold the intentional POST_CREATED freeze bodyHash (release222-contract-request.json); the ordinary prebuild stops there before the legal guard.",
+  "candidate": "Release 2.2.2: PS-FUNC-API-065 client response retention and R221-A2 deleted focus.",
+  "reviewBase": "9b6e919c8eaa68512aacb5051bcf8b9d3d942e00",
   "boundFilesFinal": true,
-  "status": "349/349 bindings match after server4f170af9 fold; all17 requested hashes match their exact source. No bound-file edits in this delta. BOUND FILES FINAL: yes.",
+  "status": "348/349 source bindings match; one required verseNav.jsx refresh for R221-A2. The other 16 cumulative requested hashes carry unchanged. BOUND FILES FINAL: yes.",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",

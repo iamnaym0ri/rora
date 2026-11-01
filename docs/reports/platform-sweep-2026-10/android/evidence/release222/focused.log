@@ -1,0 +1,436 @@
+TAP version 13
+# Subtest: a held edit is in review, never reported as saved or published
+ok 1 - a held edit is in review, never reported as saved or published
+  ---
+  duration_ms: 3.2371
+  type: 'test'
+  ...
+# Subtest: a held new post is in review in its own words, not called an edit
+ok 2 - a held new post is in review in its own words, not called an edit
+  ---
+  duration_ms: 0.8634
+  type: 'test'
+  ...
+# Subtest: a 200 without review is visible; only the contract's status is held
+ok 3 - a 200 without review is visible; only the contract's status is held
+  ---
+  duration_ms: 1.8063
+  type: 'test'
+  ...
+# Subtest: a refusal by the rules keeps the draft and says what to do
+ok 4 - a refusal by the rules keeps the draft and says what to do
+  ---
+  duration_ms: 4.7119
+  type: 'test'
+  ...
+# Subtest: a 422 for another reason is an ordinary failure, not a refusal by the rules
+ok 5 - a 422 for another reason is an ordinary failure, not a refusal by the rules
+  ---
+  duration_ms: 0.5277
+  type: 'test'
+  ...
+# Subtest: a re-save sends back exactly the stored caption
+ok 6 - a re-save sends back exactly the stored caption
+  ---
+  duration_ms: 0.6657
+  type: 'test'
+  ...
+# Subtest: Reader words a refusal in its own copy table, never as a raw server line
+ok 7 - Reader words a refusal in its own copy table, never as a raw server line
+  ---
+  duration_ms: 1.7676
+  type: 'test'
+  ...
+# Subtest: phone composer: a held post or edit stays in place with its notice, and leaves only on Done or close
+ok 8 - phone composer: a held post or edit stays in place with its notice, and leaves only on Done or close
+  ---
+  duration_ms: 0.818
+  type: 'test'
+  ...
+# Subtest: phone composer: a refused post or edit keeps the draft; no Retry or Save until it changes
+ok 9 - phone composer: a refused post or edit keeps the draft; no Retry or Save until it changes
+  ---
+  duration_ms: 1.081
+  type: 'test'
+  ...
+# Subtest: desktop composer: a held post or edit stays open with its notice; a refusal does not close
+ok 10 - desktop composer: a held post or edit stays open with its notice; a refusal does not close
+  ---
+  duration_ms: 1.4658
+  type: 'test'
+  ...
+# Subtest: Atlas composer: tells its block the outcome of a post or edit; a refusal keeps the fields and waits for a change
+ok 11 - Atlas composer: tells its block the outcome of a post or edit; a refusal keeps the fields and waits for a change
+  ---
+  duration_ms: 0.6278
+  type: 'test'
+  ...
+# Subtest: Discovery Loop composer: tells its block the outcome of a post or edit; a refusal keeps the fields and waits for a change
+ok 12 - Discovery Loop composer: tells its block the outcome of a post or edit; a refusal keeps the fields and waits for a change
+  ---
+  duration_ms: 0.2557
+  type: 'test'
+  ...
+# Subtest: Atlas and Discovery Loop: a held post or edit is never announced as saved or posted
+ok 13 - Atlas and Discovery Loop: a held post or edit is never announced as saved or posted
+  ---
+  duration_ms: 0.6407
+  type: 'test'
+  ...
+# Subtest: Atlas and Discovery Loop: a pin or feature re-save sends the stored caption, and says when it is held
+ok 14 - Atlas and Discovery Loop: a pin or feature re-save sends the stored caption, and says when it is held
+  ---
+  duration_ms: 0.3755
+  type: 'test'
+  ...
+# Subtest: Reader: a held work or edit says it is in review; only visible ones say Changes saved or Work published
+ok 15 - Reader: a held work or edit says it is in review; only visible ones say Changes saved or Work published
+  ---
+  duration_ms: 0.6753
+  type: 'test'
+  ...
+# Subtest: Showcase: the runtime hands the composer the answer's review, not just the work
+ok 16 - Showcase: the runtime hands the composer the answer's review, not just the work
+  ---
+  duration_ms: 0.4099
+  type: 'test'
+  ...
+# Subtest: Showcase: a held work or edit is announced as in review, never as saved
+ok 17 - Showcase: a held work or edit is announced as in review, never as saved
+  ---
+  duration_ms: 0.5851
+  type: 'test'
+  ...
+# Subtest: Showcase: a refusal keeps the draft and the staged image, says what to do, and waits for a change
+ok 18 - Showcase: a refusal keeps the draft and the staged image, says what to do, and waits for a change
+  ---
+  duration_ms: 0.8835
+  type: 'test'
+  ...
+# Subtest: the in-app rule holds: these surfaces raise no toasts of their own
+ok 19 - the in-app rule holds: these surfaces raise no toasts of their own
+  ---
+  duration_ms: 0.6945
+  type: 'test'
+  ...
+# Subtest: post create/edit and native Showcase: machine
+ok 20 - post create/edit and native Showcase: machine
+  ---
+  duration_ms: 6.6261
+  type: 'test'
+  ...
+# Subtest: post create/edit and native Showcase: human
+ok 21 - post create/edit and native Showcase: human
+  ---
+  duration_ms: 0.3525
+  type: 'test'
+  ...
+# Subtest: post create/edit and native Showcase: legacy
+ok 22 - post create/edit and native Showcase: legacy
+  ---
+  duration_ms: 0.3586
+  type: 'test'
+  ...
+# Subtest: post create/edit and native Showcase: missing stage
+ok 23 - post create/edit and native Showcase: missing stage
+  ---
+  duration_ms: 0.3397
+  type: 'test'
+  ...
+# Subtest: post create/edit and native Showcase: conflicting stage
+ok 24 - post create/edit and native Showcase: conflicting stage
+  ---
+  duration_ms: 0.2668
+  type: 'test'
+  ...
+# Subtest: post create/edit and native Showcase: conflicting admission
+ok 25 - post create/edit and native Showcase: conflicting admission
+  ---
+  duration_ms: 0.208
+  type: 'test'
+  ...
+# Subtest: post create/edit and native Showcase: visible
+ok 26 - post create/edit and native Showcase: visible
+  ---
+  duration_ms: 0.2988
+  type: 'test'
+  ...
+# Subtest: unknown review remains unknown after a status-first Showcase recovery
+ok 27 - unknown review remains unknown after a status-first Showcase recovery
+  ---
+  duration_ms: 0.2115
+  type: 'test'
+  ...
+# Subtest: the real feed appeal selector is quiet only for an explicit machine post hold
+ok 28 - the real feed appeal selector is quiet only for an explicit machine post hold
+  ---
+  duration_ms: 445.6851
+  type: 'test'
+  ...
+# Subtest: post byte fallback only follows the server machine hold; packet and row projections agree
+ok 29 - post byte fallback only follows the server machine hold; packet and row projections agree
+  ---
+  duration_ms: 2.7007
+  type: 'test'
+  ...
+# Subtest: removal takes precedence over stale machine media; only public adult policy adds a link
+ok 30 - removal takes precedence over stale machine media; only public adult policy adds a link
+  ---
+  duration_ms: 1.3329
+  type: 'test'
+  ...
+# Subtest: actual ProtectedImage: post fallback respects known native denial and legacy boolean callers
+ok 31 - actual ProtectedImage: post fallback respects known native denial and legacy boolean callers
+  ---
+  duration_ms: 305.9749
+  type: 'test'
+  ...
+# Subtest: MainContentRow maps caption/counters/media; only typed authorized posts endpoint
+ok 32 - MainContentRow maps caption/counters/media; only typed authorized posts endpoint
+  ---
+  duration_ms: 3.885
+  type: 'test'
+  ...
+# Subtest: empty authorized scan page advances with before, never contentBefore
+ok 33 - empty authorized scan page advances with before, never contentBefore
+  ---
+  duration_ms: 0.3317
+  type: 'test'
+  ...
+# Subtest: Verse library collision cannot satisfy the post link
+ok 34 - Verse library collision cannot satisfy the post link
+  ---
+  duration_ms: 0.4114
+  type: 'test'
+  ...
+# Subtest: wrong profile cannot satisfy the post link
+ok 35 - wrong profile cannot satisfy the post link
+  ---
+  duration_ms: 0.1576
+  type: 'test'
+  ...
+# Subtest: wrong author cannot satisfy the post link
+ok 36 - wrong author cannot satisfy the post link
+  ---
+  duration_ms: 0.1514
+  type: 'test'
+  ...
+# Subtest: restricted cannot satisfy the post link
+ok 37 - restricted cannot satisfy the post link
+  ---
+  duration_ms: 0.1182
+  type: 'test'
+  ...
+# Subtest: missing cannot satisfy the post link
+ok 38 - missing cannot satisfy the post link
+  ---
+  duration_ms: 0.2882
+  type: 'test'
+  ...
+# Subtest: withheld cannot satisfy the post link
+ok 39 - withheld cannot satisfy the post link
+  ---
+  duration_ms: 0.1428
+  type: 'test'
+  ...
+# Subtest: HTTP 401 is an error, never fallback to aggregate/saved content
+ok 40 - HTTP 401 is an error, never fallback to aggregate/saved content
+  ---
+  duration_ms: 0.9165
+  type: 'test'
+  ...
+# Subtest: HTTP 403 is an error, never fallback to aggregate/saved content
+ok 41 - HTTP 403 is an error, never fallback to aggregate/saved content
+  ---
+  duration_ms: 0.4571
+  type: 'test'
+  ...
+# Subtest: HTTP 404 is an error, never fallback to aggregate/saved content
+ok 42 - HTTP 404 is an error, never fallback to aggregate/saved content
+  ---
+  duration_ms: 0.226
+  type: 'test'
+  ...
+# Subtest: HTTP 503 is an error, never fallback to aggregate/saved content
+ok 43 - HTTP 503 is an error, never fallback to aggregate/saved content
+  ---
+  duration_ms: 0.1839
+  type: 'test'
+  ...
+# Subtest: repeated cursor and eight-page budget terminate
+ok 44 - repeated cursor and eight-page budget terminate
+  ---
+  duration_ms: 0.4027
+  type: 'test'
+  ...
+# Subtest: account/route cancellation discards a response received after abort
+ok 45 - account/route cancellation discards a response received after abort
+  ---
+  duration_ms: 0.3153
+  type: 'test'
+  ...
+# Subtest: confirmed delete clears the focused preview and replaces its route immediately
+ok 46 - confirmed delete clears the focused preview and replaces its route immediately
+  ---
+  duration_ms: 1165.5684
+  type: 'test'
+  ...
+# Subtest: failed delete retains the focused post and return path without a refresh or navigation
+ok 47 - failed delete retains the focused post and return path without a refresh or navigation
+  ---
+  duration_ms: 490.2646
+  type: 'test'
+  ...
+# Subtest: late delete success prunes only its stale preview and never closes a different focus
+ok 48 - late delete success prunes only its stale preview and never closes a different focus
+  ---
+  duration_ms: 414.2138
+  type: 'test'
+  ...
+# Subtest: seed content never issues a delete or changes navigation
+ok 49 - seed content never issues a delete or changes navigation
+  ---
+  duration_ms: 376.7411
+  type: 'test'
+  ...
+# Subtest: create keeps its existing success route
+ok 50 - create keeps its existing success route
+  ---
+  duration_ms: 268.6744
+  type: 'test'
+  ...
+# Subtest: edit keeps its existing success route
+ok 51 - edit keeps its existing success route
+  ---
+  duration_ms: 244.6622
+  type: 'test'
+  ...
+# Subtest: phone feed: row and packet decisions survive normalization with post/persona identity intact
+ok 52 - phone feed: row and packet decisions survive normalization with post/persona identity intact
+  ---
+  duration_ms: 8.8004
+  type: 'test'
+  ...
+# Subtest: phone focus: row and packet decisions survive normalization with post/persona identity intact
+ok 53 - phone focus: row and packet decisions survive normalization with post/persona identity intact
+  ---
+  duration_ms: 3.1187
+  type: 'test'
+  ...
+# Subtest: desktop feed: row and packet decisions survive normalization with post/persona identity intact
+ok 54 - desktop feed: row and packet decisions survive normalization with post/persona identity intact
+  ---
+  duration_ms: 14.3115
+  type: 'test'
+  ...
+# Subtest: desktop focus: row and packet decisions survive normalization with post/persona identity intact
+ok 55 - desktop focus: row and packet decisions survive normalization with post/persona identity intact
+  ---
+  duration_ms: 5.7952
+  type: 'test'
+  ...
+# Subtest: real Aesthetic create callback: automated returns directly to the feed
+ok 56 - real Aesthetic create callback: automated returns directly to the feed
+  ---
+  duration_ms: 430.5534
+  type: 'test'
+  ...
+# Subtest: real Aesthetic edit callback: automated returns directly to the feed
+ok 57 - real Aesthetic edit callback: automated returns directly to the feed
+  ---
+  duration_ms: 99.2553
+  type: 'test'
+  ...
+# Subtest: real Aesthetic create callback: human keeps the review step
+ok 58 - real Aesthetic create callback: human keeps the review step
+  ---
+  duration_ms: 117.1964
+  type: 'test'
+  ...
+# Subtest: real Aesthetic edit callback: human keeps the review step
+ok 59 - real Aesthetic edit callback: human keeps the review step
+  ---
+  duration_ms: 55.9517
+  type: 'test'
+  ...
+# Subtest: real Aesthetic create callback: uncertain keeps the review step
+ok 60 - real Aesthetic create callback: uncertain keeps the review step
+  ---
+  duration_ms: 54.9941
+  type: 'test'
+  ...
+# Subtest: real Aesthetic edit callback: uncertain keeps the review step
+ok 61 - real Aesthetic edit callback: uncertain keeps the review step
+  ---
+  duration_ms: 40.244
+  type: 'test'
+  ...
+# Subtest: real Aesthetic create callback: legacy keeps the review step
+ok 62 - real Aesthetic create callback: legacy keeps the review step
+  ---
+  duration_ms: 113.8364
+  type: 'test'
+  ...
+# Subtest: real Aesthetic edit callback: legacy keeps the review step
+ok 63 - real Aesthetic edit callback: legacy keeps the review step
+  ---
+  duration_ms: 51.6783
+  type: 'test'
+  ...
+# Subtest: real Aesthetic create callback: missing admission keeps the review step
+ok 64 - real Aesthetic create callback: missing admission keeps the review step
+  ---
+  duration_ms: 83.4739
+  type: 'test'
+  ...
+# Subtest: real Aesthetic edit callback: missing admission keeps the review step
+ok 65 - real Aesthetic edit callback: missing admission keeps the review step
+  ---
+  duration_ms: 79.4536
+  type: 'test'
+  ...
+# Subtest: real Aesthetic create callback: conflicting admission keeps the review step
+ok 66 - real Aesthetic create callback: conflicting admission keeps the review step
+  ---
+  duration_ms: 38.6103
+  type: 'test'
+  ...
+# Subtest: real Aesthetic edit callback: conflicting admission keeps the review step
+ok 67 - real Aesthetic edit callback: conflicting admission keeps the review step
+  ---
+  duration_ms: 32.6883
+  type: 'test'
+  ...
+# Subtest: Showcase create and edit retain the exact response review through normalization
+ok 68 - Showcase create and edit retain the exact response review through normalization
+  ---
+  duration_ms: 346.279
+  type: 'test'
+  ...
+# Subtest: Main profile normalization retains the server review and visibility without promoting a withheld row
+ok 69 - Main profile normalization retains the server review and visibility without promoting a withheld row
+  ---
+  duration_ms: 195.8718
+  type: 'test'
+  ...
+# Subtest: Aesthetic profile rows retain the same owner moderation as feed and focus
+ok 70 - Aesthetic profile rows retain the same owner moderation as feed and focus
+  ---
+  duration_ms: 20.8366
+  type: 'test'
+  ...
+# Subtest: diagnostic sanitizer preserves the review discriminator while excluding prose and private fields
+ok 71 - diagnostic sanitizer preserves the review discriminator while excluding prose and private fields
+  ---
+  duration_ms: 1.7076
+  type: 'test'
+  ...
+1..71
+# tests 71
+# suites 0
+# pass 71
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4052.5917

@@ -1,0 +1,64 @@
+{
+  "go": true,
+  "action": "android-build",
+  "execution": "android-mvyep8mj-netwt",
+  "deniedWrongAction": "client-build-check; no build ran under refusal",
+  "guards": {
+    "rora-landing/vercel.json": false,
+    "rora-frontend/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "activationAllowed": false,
+  "focused": {
+    "pass": 71,
+    "fail": 0
+  },
+  "oldSourceNegative": {
+    "source": "9b6e919c8eaa68512aacb5051bcf8b9d3d942e00",
+    "pass": 18,
+    "fail": 4,
+    "expectedFailures": [
+      "delete focus",
+      "late delete stack",
+      "Main profile metadata retention",
+      "Aesthetic profile metadata retention"
+    ]
+  },
+  "pipeline": [
+    63,
+    63
+  ],
+  "cp05": [
+    23,
+    23
+  ],
+  "phase6": [
+    39,
+    39
+  ],
+  "lint": {
+    "errors": 0,
+    "inheritedWarnings": 114
+  },
+  "prebuildOperations": [
+    18,
+    18
+  ],
+  "prebuildFreeze": [
+    9812,
+    9813
+  ],
+  "freezeFailure": {
+    "intent": "POST_CREATED",
+    "oldBodyHash": "8a061a50839579a5",
+    "requiredBodyHash": "db683bd781e7c9ad"
+  },
+  "build": "stopped at intact freeze before Vite; no artifact",
+  "legalIntegrity": {
+    "ok": false,
+    "code": "legal_artifact_mismatch",
+    "issues": [
+      "source_mismatch:rora-frontend/src/verseNav.jsx"
+    ]
+  }
+}

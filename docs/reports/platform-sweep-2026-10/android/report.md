@@ -608,3 +608,8 @@ Exact e298456f built with ordinary development signing and installed in place. A
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/release221-installed.md
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/release221/
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md
+
+
+## Release 2.2.2 client checkpoint (1 Nov 2026)
+
+Execution android-mvyep8mj-netwt, release-findings #1696. R221-A2 source fix clears confirmed deleted focus/preview, preserves failed or different focus. PS-FUNC-API-065 client response/normalization and diagnostic retention proven against published cs6-send.3; final additive server fixtures pending. Focused71/71; negative old9b6e919c18pass/4expectedfail; pipeline63/63,CP05 23/23,Phase6 39/39; lint0errors/114warnings. Ordinary guarded prebuild stops at POST_CREATED freeze9812/9813; separate legal guard identifies verseNav only. Server-owned freeze and binding fold requested in one contract-request; no client-source/green-build claim. Details: release222-client.md, release222-contract-request.json, evidence/release222/. MAIN UI TOUCHED: approved065 Main profile normalization metadata only. No phone/install/production/email. Skills:none.
