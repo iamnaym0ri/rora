@@ -19,7 +19,7 @@
 | 1c | **CS6-ROOM-RETRY** (android #1603) | **done**: contract **`cs6-room-retry-2026-11-01.2`** (code-generated examples), database layer (migration 22, proof 23/23) and API (§4, §4.1) |
 | 1d | **CS6-PRESEND-1** (android #1603) | **done**: contract **`cs6-presend-2026-11-01.2`** (§4.2, §4.3). Part A (stage on selection with the existing stage routes, L1 at stage) is live behaviour. Part B (the L2 prescreen of a stored stage: migration 23, the API enqueue, the worker lane) is built and goes live with the 2.2 grant |
 | 2 | CS-6 item 5, the rolling re-scan (first full pass OFF until the owner approves it in the 2.2 grant) | **built, OFF**: contract **`cs6-recheck-2026-11-01.1`**, migration 24, the essential job and re-check on view (§4.4). The grant switch is named there |
-| 3 | PS-OPS-INFRA-036: the off-site copy to R2 `offsite-backups` as data-host grant steps, plus the website-only backup wording (LEGAL-SLIP-1) | open |
+| 3 | PS-OPS-INFRA-036: the off-site copy to R2 `offsite-backups` as data-host grant steps, plus the website-only backup wording (LEGAL-SLIP-1) | **done on source** (§4.6 grant steps; §4.7 the notice `backups-interim` for the current policy and v2) |
 | 4 | **PS-SEC-DB-063** (directive after #1604) | **done** (§3) |
 
 ## 1. FAST-REFRESH-PHASE6-PATH
@@ -253,6 +253,77 @@
   - The Docker ones (`media_dispatch_pg`, `video_e2e_pg`, `integration_real_migrations_pg`) need the rehearsal database.
   - Adding the package-backed list to the job is a one-line follow-up once a session that may install them proves it.
 
+### 4.6 PS-OPS-INFRA-036 (chunk 7): the off-site copy, as data-host grant steps
+
+The code is on source since round 2 (round2 §41.3; `infra/vps/recovery-backup.py` `offhost`, the runbook, `test_recovery_retention.py` 17/17); nothing in it changes here. Release 2.2 runs it. These steps go into the 2.2 proposal **in this order**; secret values are never typed on a command line, printed or written to a receipt (by name only: `ACCESS_KEY_ID`, `SECRET_ACCESS_KEY`).
+
+1. **Cloudflare (owner):**
+   - The bucket `offsite-backups` exists.
+   - **Lifecycle rule: delete objects 30 days after upload.** This must be exactly what the notice says (§4.7).
+   - If the account offers R2 bucket locks, add a lock rule retaining objects for 30 days, so the data host's credential cannot delete or overwrite a copy. Availability is **UNKNOWN (owner supplies)**. Without a lock, an R2 read-and-write token can delete, so a compromised data host could erase the off-site history; the runbook's no-delete credential requirement is then unmet. Record it as an owner decision.
+2. **Web first:** deploy the web build of R2.2, which carries the `backups-interim` notice, **before the first off-site copy**. Passive check: `/privacy` on rorasocial.com shows the section `backups-interim`, whose text hashes to `9328cc8a3f19a304158ab20aafe5b8aa93281bd8f726f60b89aaeb84cd75d1bb` (the check used for `254dba5b`). The web rollback target is the production deployment active at P0.
+3. **The data host (the OVH VPS), as root:**
+   1. Install rclone from the distribution and record `rclone version` in the receipt.
+   2. Create `/etc/rora-recovery/rclone.conf` with mode 600, owned by root, and fill it from the owner's secure input (never echoed):
+
+          [offhost]
+          type = s3
+          provider = Cloudflare
+          access_key_id = <ACCESS_KEY_ID>
+          secret_access_key = <SECRET_ACCESS_KEY>
+          endpoint = https://<account-id>.r2.cloudflarestorage.com
+          no_check_bucket = true
+
+   3. Add to `/etc/rora-recovery/config.json`: `"offhost": {"rcloneRemote": "offhost:offsite-backups", "rcloneConfig": "/etc/rora-recovery/rclone.conf", "verify": "download"}`. Use `"verify": "list"` with a list-only credential.
+   4. Run `sudo infra/vps/install-recovery.sh` from the reviewed R2.2 checkout.
+   5. Run `sudo systemctl start rora-recovery.service`. Then `jq '.offhost.state, .offhost.verified, .review' /var/lib/rora-recovery/status.json` must show `"copied"`, `"download"` and no review.
+   6. **Before the migrations,** record the newest point's name and time as this release's restore point.
+4. **rora-Server:** once step 3.2 is done, remove `ACCESS_KEY_ID` and `SECRET_ACCESS_KEY` from the backend-logic `.env` (the 048 direction in the owner's 31 Oct note).
+5. **The restore proof** on rora-Server (another host), per runbook §4, with the owner's key from the password manager (the key never goes to the VPS).
+   - Credential: a read-only R2 token if the owner has one; otherwise a temporary rclone config with the same token, deleted after the proof.
+   - The receipt records the measured RTO and the recorded RPO.
+   - `keyRecoveryTested: true` only after the proof passes.
+6. **Rollback** (the copy is additive):
+   - Remove `offhost` from `config.json` and rerun `install-recovery.sh`; the job keeps its local-only status shape.
+   - Off-site objects expire through the lifecycle rule.
+   - If the copy is rolled back, also roll the web back to the P0 deployment, so the notice does not describe a copy that no longer runs.
+
+### 4.7 LEGAL-SLIP-1 (chunk 7): the website-only backup wording
+
+- **The slip:**
+  - The v2 Privacy Policy (noticed, effective 2 Dec) p10 says the recovery copies are kept for about seven days, on the same server as the database, and "would not survive the loss of that server". Its p8 says OVH holds them. The off-site copy (§4.6) makes those sentences untrue from the day it runs.
+  - The served `2026-09-05` policy says nothing about backups.
+- **The wording: one interim notice, `backups-interim`** (`shared/legal/catalog.json`, "Recovery copies kept away from our database server", sha256 `9328cc8a3f19a304158ab20aafe5b8aa93281bd8f726f60b89aaeb84cd75d1bb`). In three paragraphs it says:
+  - the daily encrypted copies of the database, stored files and service configuration are also kept in Cloudflare R2, away from the database server, so the service survives losing that server;
+  - Cloudflare cannot read them: each copy is encrypted before it leaves the server, to a key neither that server nor Cloudflare holds;
+  - they are deleted about 30 days after they are made, so removed information can remain in an encrypted copy for up to about 30 days; the copies on the server are still kept about seven days, and a restored copy is checked against deletion and restriction records;
+  - **it corrects the 2 December policy's backup sentences, and a later version of the policy will include it.**
+- **The current-policy interim paragraph and the v2 correction path are the same notice.** Its `appliesTo` lists the current policy AND the 2 December policy, so `CurrentPolicy.jsx` shows it now and keeps showing it after 2 December. The two earlier notices list only the current policy and retire then.
+  - The v2 text, its id and hash, the owner's review (`reviewedFinalDocuments`) and the 2 December date are untouched.
+  - No acceptance and no email. `catalog.json` is not a bound file: 349/349 unchanged.
+- **Checks:** `legalInterimNotices.test` **5/5**. It pins:
+  - every notice's id, kind, listed documents, acceptance `none` and hash, with a changed paragraph failing;
+  - that the earlier notices retire on 2 December;
+  - that the v2 sentences it corrects are still the noticed text;
+  - each fact against `recovery-backup.py`, its example config (`keepDaily` 7) and the runbook (public certificate only; the VPS never deletes off-host objects).
+  - The client test `CurrentPolicy.test.mjs` uses its own fixture notices and is unaffected.
+- **Owner or coordinator decisions (UNRESOLVED, not blocking):**
+  1. **Is a website notice enough?** The served policy promises in-app notice of a material change. Adding Cloudflare as backup storage, with about 30 days off-site, may count as one. The precedent: the owner made the 31 Oct interim notices website-only. An in-app notice is android's mechanism; any email needs the owner's approval of that specific email.
+  2. **`/legal/upcoming` shows v2 without the notice until 2 December** (the upcoming reader does not render interim notices). Optional finding for android: render the notices listed for the upcoming document there too.
+  3. **The R2 lifecycle must be 30 days,** to match the text (§4.6 step 1).
+
+### 4.8 PS-FUNC-IOS-722 (priority, read-only)
+
+- **Outcome (informational #1632 to the iMac):** the cancelled iPhone post never reached the API, and nothing was written.
+  - Only its CORS preflight did: `OPTIONS /verses/aesthetic/posts/create` at 01:14:16.898Z, 204 in 24 ms.
+  - No POST to the route reached Railway's edge in 00:50–02:10Z.
+  - Audit-role counts from 01:13Z: 0 stages, 0 admissions, 0 media jobs (positive control passed).
+  - The persona's post list answered 304 afterwards.
+- **No server cause and no server fix.** The time went between the phone and Railway, after the preflight.
+  - The Cloudflare edge view is UNKNOWN: the O-7 token has no analytics permission.
+  - For android, as a finding: a 12 s total timeout is short for a mobile multipart upload through a proxy that buffers bodies.
+  - Evidence: `evidence/ios722/` (commit `1a7ff143`).
+
 ## 5. Checks on this branch (so far)
 
 - whole backend vitest **3712/3712**, 258 files (3704 + the 8 new);
@@ -263,6 +334,7 @@
 - chunk 3: whole vitest **3721/3721**, 259 files (+9 room retry); `check:syntax` 0; 349/349 after the four binding refreshes.
 - chunk 5 (part B): whole vitest **3737/3737**, 261 files (+7 prescreen, +1 presend pin); `check:syntax` 0; `ciGate.test` 11/11; `stagedMediaUpload` 4/4 and `msgMediaSafetyUnits` 23/23 (node:test); 349/349 with `activationAllowed=false` after four refreshes (`accountDeletion.js` `6da56339` → `24f47473`, `stagedMediaUpload.js` `3b726800` → `43ab45a9`, `attachmentService.js` `578a78c4` → `27afdf0e`, `rora_embed_worker.py` `8fe285f5` → `b92851d8`); `checkLegalRelease` shows only the 4 inherited issues; secret scan passed.
 - chunk 6 (item 5 + worker CI): whole vitest **3751/3751**, 262 files (+14 re-check); `check:syntax` 0; `ciGate.test` 11/11; node:test `msgMediaSafetyUnits` 23/23, `operatorMediaUpload` 1/1, `stagedMediaUpload` 4/4 (`mobileRetention.proof` environmental, as on the base); 349/349 with `activationAllowed=false` after two refreshes (`storageObjectStream.js` `891f4f0b` → `90675f92`, `accountLifecycleScheduler.js` `c6c4779b` → `c51d3f04`); `checkLegalRelease` shows only the 4 inherited issues; secret scan passed.
+- chunk 7 (036 + LEGAL-SLIP-1): `legalInterimNotices` 5/5; whole vitest **3756/3756**, 263 files; 349/349 unchanged (`catalog.json` is not bound); secret scan passed.
 
 ## 6. Next on this branch (order)
 
@@ -271,7 +343,7 @@
 3. ~~**CS-6 item 5**~~ **built, OFF (§4.4).** Was: the rolling re-scan. It builds the re-check job (visible media first; deleted and held media excluded; low rate; re-check on view without delay; normal L1 handling; invisible to users) with the **first full pass OFF**.
    - **The coordinator's question "can one approval cover both?": yes.** The first full pass of the rolling re-check scans every stored image once, which is what PS-U.05's backfill would do. One grant line can approve "the first full pass of the rolling re-check (which also performs the PS-U.05 backfill)".
    - The owner's 30 Oct no-backfill decision then needs the owner's word to be lifted, in that grant.
-4. **036 and LEGAL-SLIP-1 (next):** the off-site copy (data-host grant steps), the corrected current-policy paragraph (an interim notice), and the lightest correction of the upcoming v2 text. Anything that would move 2 December or need a user email is flagged for the owner, not done.
-5. One server-source: the whole delta on `server/platform-sweep-22-r` with full CI, the cumulative android binding request folded, and the iMac's delta review from R2.1.
+4. ~~**036 and LEGAL-SLIP-1**~~ **done on source (§4.6, §4.7).** Was: the off-site copy (data-host grant steps), the corrected current-policy paragraph (an interim notice), and the lightest correction of the upcoming v2 text. Anything that would move 2 December or need a user email is flagged for the owner, not done.
+5. **One server-source (next):** the whole delta on `server/platform-sweep-22-r` with full CI, the cumulative android binding request folded, and the iMac's delta review from R2.1.
 
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-source.md
