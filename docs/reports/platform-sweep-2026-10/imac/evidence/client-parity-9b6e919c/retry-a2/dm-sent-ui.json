@@ -1,0 +1,22 @@
+{
+  "at": "2026-11-01T05:49:52.557Z",
+  "id": "344",
+  "className": "rora-msg-swipe main-chat-row is-self",
+  "text": "You@iamnaym0ri12:49 AM[sweep-test] iPhone R2.2 pick-stage 20261101 a2 Reply Forward Copy text Unsend for everyone",
+  "imageCount": 2,
+  "loaded": [
+    {
+      "alt": "You",
+      "complete": true,
+      "w": 736,
+      "blob": false
+    },
+    {
+      "alt": "sweep-test-dm-r22-a2.png",
+      "complete": true,
+      "w": 160,
+      "blob": true
+    }
+  ],
+  "composerLength": 0
+}

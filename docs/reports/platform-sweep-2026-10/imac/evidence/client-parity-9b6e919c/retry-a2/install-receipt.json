@@ -1,0 +1,37 @@
+{
+  "info" : {
+    "arguments" : [
+      "devicectl",
+      "device",
+      "install",
+      "app",
+      "--device",
+      "2DC98319-C439-5E32-8993-AB992FE43FB9",
+      "--json-output",
+      "/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-9b6e919c/retry-a2/install-receipt.json",
+      "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-client-parity-9b6e919c/DerivedData/Build/Products/Debug-iphoneos/App.app"
+    ],
+    "commandType" : "devicectl.device.install.app",
+    "environment" : {
+      "TERM" : "xterm-256color"
+    },
+    "jsonVersion" : 3,
+    "outcome" : "success",
+    "version" : "506.7"
+  },
+  "result" : {
+    "deviceIdentifier" : "2DC98319-C439-5E32-8993-AB992FE43FB9",
+    "installedApplications" : [
+      {
+        "bundleID" : "com.rorasocial.app",
+        "databaseSequenceNumber" : 5900,
+        "databaseUUID" : "C6F80201-F787-47CA-BDB5-4B4BC84F253D",
+        "installationURL" : "file:///private/var/containers/Bundle/Application/E9372172-B15B-4929-AEAA-3CB053E1B14E/App.app/",
+        "launchServicesIdentifier" : "unknown",
+        "options" : {
+
+        }
+      }
+    ]
+  }
+}

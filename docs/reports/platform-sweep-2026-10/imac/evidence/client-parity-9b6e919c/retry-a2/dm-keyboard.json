@@ -1,0 +1,23 @@
+{
+  "at": "2026-11-01T05:48:52.104Z",
+  "outer": 0,
+  "focus": "Message",
+  "text": "[sweep-test] iPhone R2.2 pick-stage 20",
+  "composer": {
+    "x": 0,
+    "y": 438,
+    "width": 414,
+    "height": 70,
+    "top": 438,
+    "right": 414,
+    "bottom": 508,
+    "left": 0
+  },
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "vv": 508,
+    "offset": 0
+  },
+  "keyboardCover": ""
+}

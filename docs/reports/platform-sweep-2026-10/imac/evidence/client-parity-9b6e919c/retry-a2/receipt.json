@@ -1,0 +1,40 @@
+{
+  "execution": "imac-mvxdqk0f-qpi0y",
+  "attempt": "a2",
+  "client": "9b6e919c8eaa68512aacb5051bcf8b9d3d942e00",
+  "native": "35b27392b4df3f7147fbccf2111988492968991c",
+  "buildZipSha256": "13c01515f2b35364b62dbd3c4d2148f4a00c4d54736152fa99f705c722f40730",
+  "rebuildsThisAttempt": 0,
+  "installsThisAttempt": 1,
+  "installedAssetsMatched": 154,
+  "dm": {
+    "account": 28,
+    "counterparty": 30,
+    "thread": 2,
+    "operation": "14a8d375-b41d-4a94-9aa7-ccc8638061a9",
+    "message": 344,
+    "stageStoredBeforeSend": true,
+    "released": true,
+    "mediaHttp": 200,
+    "unsendHttp": 200,
+    "removedVerified": true,
+    "repeatForbidden": true,
+    "nativePickerProof": false,
+    "recipientScreenTimingMeasured": false
+  },
+  "aestheticPostAttemptsThisExecution": 0,
+  "blocker": "Owner instruction keeps old722 draft, while exact source uses the same sole new-post slot and discards it on success. Owner disposition required; no manual journal edit.",
+  "phoneFinal": {
+    "account": 28,
+    "route": "/main/feed",
+    "sameRecoveryValues": 6,
+    "changedFullRows": [
+      "empty draft:message:main:2 timestamp only"
+    ],
+    "VoiceOver": "off",
+    "normalTextPercent": 50,
+    "largerAccessibilitySizes": false,
+    "wdaStopped": true
+  },
+  "verdict": "blocked; partial physical facets complete; no new product defect established"
+}

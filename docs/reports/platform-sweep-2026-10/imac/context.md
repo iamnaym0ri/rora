@@ -1,117 +1,103 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — 1 November UTC, 2.2 client parity prerequisite
+## 1. RESUME HERE — 1 November UTC, parity retry a2 checkpoint
 
-Phase3 r3 / imac-parity-client `imac-mvxdqk0f-qpi0y`, attempt a1.
-**BLOCKED: iPhone asks Enter iPhone Passcode for XCTest / Enable UI Automation.**
-No install, native input or social action. Host-only signed Debug artifact ready.
-Input #1673 / causation 1a082ad4-b291-4eac-90a3-8cc1b9adcd6e; client
-9b6e919c8eaa68512aacb5051bcf8b9d3d942e00 (android/platform-sweep), cumulative
-from cfb9e32d53dfa8cdcbbcb335b7afb422701b31ab; native EXACT
-35b27392b4df3f7147fbccf2111988492968991c (R2.1 iOS). All4 input hashes match.
-Read client-parity-9b6e919c.md and evidence/client-parity-9b6e919c/checkpoint.json.
-This docs commit's ONE blocked handoff is owed; check execution on retry.
-Dedup key imac-parity-9b6e919c-a1-xctest-prerequisite-r3.
-Last completed server review #1666: exact4f170af9 PASS under coordinator#283,
-docs b0e1756e9a5ed38f95a32610b44a176c6ff82bc2. Do not repeat that review.
+Phase3 r3 / imac-parity-client `imac-mvxdqk0f-qpi0y`, attempt a2.
+**ONE install and DM proof completed; full parity BLOCKED on the specific
+instruction to preserve the old722 Aesthetic draft.** No new product defect
+established. No fresh Aesthetic post attempted. Do not reinstall or repeat DM.
+Current client exact9b6e919c8eaa68512aacb5051bcf8b9d3d942e00, native exact
+35b27392b4df3f7147fbccf2111988492968991c. Managed branch ios/platform-sweep is
+docs-only relative to prior checkpointcc753729542220bbf77b73c3871cf1c001bf6b96.
+Input#1673/cause1a082ad4-b291-4eac-90a3-8cc1b9adcd6e. Server contract PASS#1676.
+Last completed handoff#1677 was a1 passcode block atcc753729; that prerequisite
+is resolved. Current a2 ONE blocked handoff is owed at this docs commit; check
+the execution/dedup key `imac-parity-9b6e919c-a2-draft-preservation-r3` on retry.
+Last server review#1666 exact4f170af9 PASS atdocsb0e1756e; do not repeat it.
 
-Owner action: enable XCTest UI Automation by entering passcode on the PHONE,
-leave unlocked idle Rora Feed with Wi-Fi already on, then
-`admin retry imac imac-mvxdqk0f-qpi0y`; be available for the XCTest prompt if it
-appears again. Never ask for the passcode in a message. WDA and USB forwards
-are stopped; no daemon restart. No client-parity verdict yet.
+Read client-parity-9b6e919c-a2.md and evidence/client-parity-9b6e919c/retry-a2/
+receipt.json FIRST. The a1 report/checkpoint is historical and superseded here.
+Five inherited untracked entries remain; do not clean them.
 
-## 2. Next step — reuse, preserve, install once, scoped physical proof
+## 2. Next step — owner disposition only, then missing post proof
 
-This parity SUPERSEDES blocked R2.1 ios-release (#140 / old exec
-imac-mvx4597b-nnbuh). Its authorized new post doubles as R2.1 phone proof.
-Do not run both task chains. Read this retry's coordinator note first.
+The coordinator authorizes ONE fresh Only-me Aesthetic post with new bytes,
+and the standing#1632 directive explicitly says keep old722 draft. That row is
+`draft:aesthetic:1:1:new`; exact source AestheticPhoneComposer.jsx:211-217 uses
+the same sole new-post scope and:626 discards it after successful publication.
+No separate new-draft slot exists. No manual journal change or old-draft discard
+was performed. Export alone is not on-phone preservation.
 
-1. Verify saved source/native/artifact identities; do not rebuild or repackage
-   an unchanged artifact. Fresh check_go ios-build for WDA/reuse and ios-install
-   before the ONE in-place install. Read rora-iphone skill and device README.
-2. Fresh screen: Rora in front, unlocked/idle, Wi-Fi on. Stop if another app,
-   a call screen, lock or OS prompt is in front. Do not change networking.
-3. Fresh preservation: account28/session, drafts, failed actions, pending work,
-   working AND durable journal, push hashes, installed build. No install until
-   this succeeds. A1 could not get these reads; old state below is historical.
-4. Live backend is R2.1, 78a8a608; server2.2 4f170af9 is NOT deployed.
-   Physical checks ONLY: ONE fresh generated Only-me Aesthetic post with
-   [sweep-test] caption, timing/release/remove/ledger; ONE generated image DM
-   in the existing account30 thread, verify upload starts at selection then
-   send/release/unsend/ledger; Settings R3C-4 copy; upcoming interim notices.
-   If the post times out again, stop, record timing, NEVER a third attempt.
-5. Check touched safe areas/keyboard/edge Back/labels/text size; restore temporary
-   accessibility changes. Finish Feed, preservation comparison, stop WDA.
-6. Room retry and Hub receipt: source/fixture only until2.2 routes live. No
-   synthetic fixtures or retired iframe harness on the owner's phone. No Apple
-   sign-in/consent, call, real minor signal, user email or O16 deletion.
-7. Publish client-parity on exact CLIENT9b6e919c, not native or docs commit.
-   No live or owner-acceptance inference from a build/fixture result.
+Owner must authorize retiring ONLY the known-not-received old[sweep-test]722
+draft through the ordinary UI, or approve another isolated post-proof surface.
+Then `admin retry imac imac-mvxdqk0f-qpi0y`; leave unlocked idle Rora with Wi-Fi
+already on. This review has no progress-only handoff, so blocked fallback fits.
+Do not ask for a passcode in text. A physical prompt is handled only on phone.
+
+On retry: first inspect actual board/source/artifact/device/preservation state.
+Reuse installed candidate; NO rebuild/install or new DM. Fresh guard only for
+any needed WDA/build action, with state_verified. If owner explicitly resolves
+722 disposition, perform exactly the missing new benign post/release/removal,
+ledger timing. If it times out, stop, no third attempt. Old attempt1 was only
+preflight, no server write (authoritative#1632). Do not run the old R2.1
+release task separately: this parity supersedes it.
+
+Live backend is R2.1,78a8a608; server2.2 is not deployed. Roomretry/Hubreceipt
+remain source/fixture only, as approved; no live fixture harness. No AppleID
+sign-in/consent, call, minor account, O16 deletion or user email in this task.
+Publish eventual client-parity on CLIENT9b6e919c, not docs/native commit.
+
+## 3. Done — exact source/build and installed facets
+
+A1 evidence carries: all4 input hashes,5045snapshot files,42native files exact,
+349bindings/activationAllowed=false,3Vercelguardsfalse;164focused tests;
+CI Baseline41276172658/Secret41276172652 green executed jobs, PublicSchema
+role-push skip. Exact-lock ordinary build and ONE signed Debug Xcode build.
+No rebuild/repackage in a2. SDK26.2/Xcode26.3,1.0.0(1),family[1],normalorigin,
+SIWA+AgeRange entitlements;15privacy types includingPhoneNumber. No store record
+or upload. All154installed assets exact in a2.
 
 Saved artifact:
 /Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-client-parity-9b6e919c/Rora-9b6e919c.app.zip
 SHA25613c01515f2b35364b62dbd3c4d2148f4a00c4d54736152fa99f705c722f40730.
 App0beef42e8dde81d48d3e7c24f082ec7080bc438e703cdc81ff14477e39dfab35;
 dylib2688a4256f3b1da835d47702d9e449f5052e8669187fbf43d0ee8b57981f7454.
-Build helpers/logs/source/DerivedData remain in this snapshot and evidence folder.
-No install-attempt marker exists yet. Do not use ANY old install-once.py or
-publish-once.py. create a new execution marker before this install/social work.
+Installed bundleE9372172-B15B-4929-AEAA-3CB053E1B14E/App.app,
+index-haCxVkmb.js. Install-attempt/receipt markers are in retry-a2; NEVER rerun.
 
-## 3. Completed source/build checks and limits
+P2/I complete: native DM typing and Send344 to account30/thread2; one generated
+image, pick-time upload before Send, stored3.140s after selection/deviceclock.
+Operation14a8d375-b41d-4a94-9aa7-ccc8638061a9/slot0; send-staged201; explicit
+released/full projection and mediaGET200. Native Unsend344 DELETE200, UI+GET
+absence. File selection was Inspector ordinary-input setup, not native picker
+proof. Recipient-screen latency not measured. Social ledger complete; NO repeat.
+Native keyboard outer0/composer438-508/vv508; settled edge Back returns list.
+Native labels available for attach/message/send/actions/back. Source/fixtures
+for064 accepted#1676; no 2.2 live-route claim.
 
-C:5045 selected snapshot files,42 native files EXACT35b27392 before/after sync,
-349/349 bindings,activationAllowed=false; all3Vercelguards false. Frontend lock
-2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e.
-Exact-lock npm ci, ordinary build:mobile, cap sync, ONE signed Debug xcodebuild
-all pass under separate ios-build GO. Xcode26.3/SDK26.2, com.rorasocial.app,
-1.0.0(1), family[1], normal site origin https://rorasocial.com. Automatic
-DEV provisioning used -allowProvisioningUpdates; strict codesign passes,
-SIWA+DeclaredAgeRange entitlements present;15collectedtypes/PhoneNumber.
-No store record/upload/archive-validation claim. signed-build.json has assets.
+P2/I complete: R3C-4 copy, upcomingr9 applicablebackups-interim/Notineffect;
+no consent. Default+largest normal text, scoped VoiceOver focus/nextselector;
+all restored. Initial Settings banner verses.favouriteVerses lowercasekeys
+noted outside changed-copy facet, no edit. No product defect/rootcause claim.
+No product change; MAIN UI TOUCHED none authored. Skillrora-iphone.
 
-I:164 focused cases pass (136 initially, room28 after copying the exact contract
-fixture omitted by the snapshot helper). Source setup error, not client defect.
-Hub unknown/terminal/staging, roomops, multipart deadline, upcoming notices.
-No fixture network/phone calls. CI fresh: Baseline41276172658,
-SecretScan41276172652 all executed jobs green, PublicSchema conditionally skipped.
-Source guard and tests are not physical accessibility or navigation proof.
-Server's #1667/#1671 accepted facets carry; latest terminal review is independent.
-064 terminal controls/unknown exit,912 pick-time staging and722 deadline are the
-candidate delta; R3C-4 and UpcomingPolicy included. No imac product edit.
+## 4. Phone, preservation and what NOT to redo
 
-Server4f170af9 accepted #1666: R1/723,R2/724,R3/725,R4/726,R5/727 all remain
-fixed-unverified. Room .4/Hub .3: unknown NEVER authorizes automatic replay.
-349/349 virtual fold from Android a9f04301 and 17request entries carry.
-Coordinator#283 exempts ONLY server-only legal+frontend guards for three named
-binding mismatches. Combined assembly must pass EVERY required CI job.
-No migration change/apply, production access/deploy/env or user email.
-MAIN UI TOUCHED:none authored; approved candidate Main changes named in report.
-Skills:rora-iphone. Five inherited untracked entries preserved.
+Final fresh read01Nov05:54:12.146Z: account28/me200, MainFeed/BODY/nodialog;
+all6saved VALUES and push hashes exact. Five fullrows exact; emptythread2 draft
+only changed timestamp through the completed send. No new row, stage or pending
+action. Working=durable705f8dbf8e7731e23e9000ee65c1e2474d3d82ef335b86d1b3320fb02864aab6.
+2drafts/3failedactions/1original717mutation. VoiceOverOFF,normaltext50%,larger
+accessibilitysizesOFF. Wi-Fi unchanged. WDA/forwards STOPPED after final read.
+Private raw chat/feed/OS screenshots stay under .b6-builds/.../private; do not
+commit them. Public scoped evidence resides in retry-a2.
 
-## 4. Phone / ledger — last known state, not freshly verified
-
-Last physical read 01Nov01:18:33.545Z, R2.1 installed78a8a608 onaccount28,
-MainFeed/BODY/no dialog. Installed bundle URL:
-file:///private/var/containers/Bundle/Application/36E85CD1-3822-4F68-9B1B-BFD6B9CF8CB9/App.app/
-R2.1 ZIP62204098e178e3c311140f966110b68020e3a688c9620da467c648dfaee20cb1.
-Original5saved rows/push exact, plus own722draft. Working=durable
-892c1d37e1b2ce7abd10dbaeb795df88eb77c8328e1f621fa53b1bf9120228e3;
-2drafts/3failedactions/1original717mutation. Original five-row journal hash
-241c05b48461d8a186eb8ec477ea528a647cdaa22f441384960384dad3360e9f.
-No installation in current execution, no new draft or social action.
-
-722 attempt1: authoritative server#1632 says NOT RECEIVED, NO SERVER WRITE:
-only CORS preflight01:14:16.898Z;0stages/admissions/jobs. Ledger now records it.
-No server cleanup required. Keep draft:aesthetic:1:1:new with old caption,
-private visibility/missingFiles; never resend it. New authorized post uses NEW
-benign bytes. Timeout fixtures do not establish durable Aesthetic recovery.
-722 stays open pending physical proof; no duplicate/exposure claim.
-
-717: original ShowcaseVerse215 draft/uploadca58256e-0edb-4d0f-9c3c-009accc9efe6
-retained as non-expiring mutation. Last old-client Checkimage31Oct02:17:35Z was
-404 and controls disabled. Earlier server absence proof accepted, but no UI
-cleanup performed. Keep original; no manual erase/reupload/blind retry.
+722old fullrow3e514963e01177a853a3719abfd6c5c8918a1d4ec383fce2337db5ed2ea23570
+and original717mutation are intact. No Aesthetic editor entry or fresh post.
+722open/owner_decision_needed true for this scoped preservation conflict.
+717previousserverabsence carries; no UIcleanup before exactreceipt permitsit.
+No blind resend, direct journalwrite, legacy test replay, duplicate install.
+PS-3.01/3.11/3.26 in_progress; no full parity or release receipt/owner acceptance.
 
 ## 5. Other open items and what not to redo
 

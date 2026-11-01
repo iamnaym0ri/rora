@@ -801,3 +801,18 @@ No client-parity pass or owner acceptance. Details: [parity checkpoint](client-p
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-9b6e919c/
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/social-ledger.md
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md
+
+
+## 1 November — client9b6e919c parity retry a2
+
+Partial physical parity, full verdict pending the explicit722 keep-draft rule.
+One saved Debug install, all154 assets verified, native35b27392. Main DM pick-time
+stage before Send; message344 released/full with generated-media200, then native
+Unsend200 and absence proof. R3C-4 copy, applicable upcoming backup notice,
+largest normal text and scoped VoiceOver/native labels checked. Native DM
+keyboard outer0 and settled edge Back passed. All six recovery VALUES/push
+hashes preserved; old722 untouched, no fresh Aesthetic post. Owner disposition
+of that single saved test draft is needed because source211-217 shares its
+new-post scope and source626 discards it on publication.722 remains open;
+912 physical Main-DM facet moves, not whole-item verification. No product edit.
+See client-parity-9b6e919c-a2.md; context.md is the fresh-session entry point.

@@ -454,12 +454,13 @@
       "C rora-frontend/src/axios.jsx:25-29 uses default12000ms timeout; :175-177 assigns Idempotency-Key per FormData object in WeakMap. AestheticPhoneComposer.jsx:604 constructs a new FormData; :617 POST inherits timeout; :682-686 Retry calls submit again. Draft has no durable operation/receipt. Exact R source excerpts in 722-source-trace.txt.",
       "C backend-logic/verseArch/verseService.js:13813,13898-13905,13931-13935: durable operation recovery and media requestKey on this create route are Reader-only; predefined Aesthetic does not enter that branch. No live duplicate or server-side cause established.",
       "C authoritative server #1632: only CORS preflight at 01:14:16.898Z; no API create received, zero stages/admissions/jobs, no server write or cleanup. Old draft preserved. Social ledger 2.2 parity entry.",
-      "C/I client9b6e919c adds multipart progress-aware 120-second inactivity / 900-second absolute deadline, without transport retry; focused unit fixtures passed. Native equals35b27392, signed ordinary Debug artifact built but not installed. Physical follow-up blocked by XCTest passcode prompt; evidence/client-parity-9b6e919c/. No durable Aesthetic receipt or live recovery claim."
+      "C/I client9b6e919c adds multipart progress-aware 120-second inactivity / 900-second absolute deadline, without transport retry; focused unit fixtures passed. Native equals35b27392, signed ordinary Debug artifact built but not installed. Physical follow-up blocked by XCTest passcode prompt; evidence/client-parity-9b6e919c/. No durable Aesthetic receipt or live recovery claim.",
+      "P2/I retry a2: client9b6e919c/native35b27392 installed ONCE; all154 installed assets exact. Old722 draft full-row hash3e514963e01177a853a3719abfd6c5c8918a1d4ec383fce2337db5ed2ea23570 retained. No fresh Aesthetic post attempted: AestheticPhoneComposer.jsx:211-217 allocates the same sole new-post scope and :626 discards it on success, conflicting with the specific keep-draft directive. Other authorized DM/copy/accessibility facets complete; see client-parity-9b6e919c-a2.md and retry-a2/preservation-comparison.json. No new timeout/duplicate/server-write claim."
     ],
     "status": "open",
     "supersedes": [],
-    "proposed_fix": "Source timeout mitigation is built at client9b6e919c; complete the coordinator-authorized ONE fresh benign Only-me post and removal after the owner enables XCTest UI Automation. Record timing and stop on another timeout, with no third attempt. Preserve the old draft. Durable recovery and Retry behavior are not established by the timeout unit proof; no blind resend is permitted.",
-    "owner_decision_needed": false
+    "proposed_fix": "Deadline mitigation is installed at client9b6e919c. Owner must resolve the specific keep-old722-draft instruction before a fresh Aesthetic proof: authorize retiring only this reconciled sweep draft through the ordinary UI, or approve another isolated surface. Then ONE fresh benign Only-me post/release/removal with new bytes; stop on another timeout, no third attempt. Reuse the installed build, do not repeat the completed DM proof. Durable recovery and Retry safety remain separate; never blind resend.",
+    "owner_decision_needed": true
   },
   {
     "id": "PS-SAFE-API-723",

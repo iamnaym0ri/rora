@@ -411,3 +411,49 @@ image DM to account30 on the parity retry, each released then removed/unsent and
 ledgered. Neither has been attempted in this execution. Preserve the old722
 draft and original717 mutation. No repeat of earlier publish-once.py or installs.
 Evidence: client-parity-9b6e919c.md and evidence/client-parity-9b6e919c/checkpoint.json.
+
+## R2.2 parity retry a2 — imac-mvxdqk0f-qpi0y (1 November UTC)
+
+One in-place ordinary Debug install completed; account28 and all six saved rows
+were exact before/after. No Aesthetic post attempted: the old722 draft still
+occupies its only new-post slot and remains untouched.
+
+DM test in existing thread2, counterpart account30 (fresh GET200; display
+hack3r, username mr.jj). Native typing starts `[sweep-test] iPhone R2.2 pick-stage`.
+One589-byte code-generated teal/purple PNG, SHA256
+`dc05b80737c9a28567cd1ba900f59443cf98e0db6d3766bfe2083634e4ad7cd7`.
+File setup used Inspector at the ordinary NativeFileInput event boundary; it
+is not proof of native picker selection. Native typing/control input is separate.
+
+| Time / clock | Action and result |
+|---|---|
+|05:47:58.152 device|Read-only thread2 lookup confirms counterpart30; existing empty composer. Opening it can mark that owner's conversation read.|
+|05:48:52.594 device|ONE file selection, operation14a8d375-b41d-4a94-9aa7-ccc8638061a9 slot0.|
+|05:48:51.159 host|App sends stage status POST before Send.|
+|05:48:52.295 host|App starts upload POST before Send;201 at05:48:54.225 host.|
+|05:48:55.734 device|Stored stage confirmed,3.140s after selection on the same device clock.|
+
+Send and reversal are pending at this checkpoint. Never replay selection or
+send without inspecting these attempt markers. Device and host clock values
+are labelled separately; do not subtract across clocks. Evidence:
+`evidence/client-parity-9b6e919c/retry-a2/`.
+
+
+**Retry a2 completed DM reversal:** native Send once created344 (sender28,
+thread2). App send-staged POST201 at05:49:50.642 host, no repeat upload.
+Device05:52:39.881 read: viewerVisibility=full, admissionState=released;
+generated media GET200,image/png,1207bytes. One native Unsend confirmation;
+DELETE /rora/main/messages/344200 at05:53:24.790 host. Device05:53:28.208
+thread GET200 shows344 absent and exact test-text matches0; UI row absent.
+No recipient-screen latency claim; host/device/server clocks are distinct.
+
+Final05:54:12.146 device: Feed/account28/BODY/no dialog. Six saved VALUES and
+push hashes exact, no new rows. Only the already-empty thread2 draft timestamp
+changed; its value hash is exact and it is empty again. All other rows exact,
+including717 and722. Working=durable705f8dbf8e7731e23e9000ee65c1e2474d3d82ef335b86d1b3320fb02864aab6.
+VoiceOver OFF, original normal text50%, larger accessibility sizes OFF. WDA and
+forwards stopped. No Aesthetic post attempted, no other counterparty or user
+email, no account/network setting changed. Ordinary conversation-read receipts
+on owner thread2 are expected. Do not repeat this completed DM test on retry.
+Evidence: client-parity-9b6e919c-a2.md and retry-a2/{dm-media-read.json,
+dm-unsent-proof.json,preservation-comparison.json,receipt.json}.

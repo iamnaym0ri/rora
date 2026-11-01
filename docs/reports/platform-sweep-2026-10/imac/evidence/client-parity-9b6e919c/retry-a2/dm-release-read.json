@@ -1,0 +1,31 @@
+{
+  "at": "2026-11-01T05:50:11.816Z",
+  "status": 200,
+  "present": true,
+  "id": 344,
+  "visibleAt": "2026-11-01T05:49:54.416312+00:00",
+  "moderation": {},
+  "attachmentKeys": [
+    [
+      "url",
+      "name",
+      "size",
+      "type",
+      "storageBucket",
+      "storageProvider",
+      "storageObjectKey"
+    ]
+  ],
+  "attachments": [
+    {
+      "type": "image/png"
+    }
+  ],
+  "loaded": [
+    {
+      "complete": true,
+      "w": 160,
+      "blob": true
+    }
+  ]
+}
