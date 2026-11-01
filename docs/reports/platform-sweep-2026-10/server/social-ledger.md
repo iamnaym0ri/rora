@@ -43,3 +43,20 @@ Detail and proofs: `evidence/release-2-application.md` §6 and §8. Account: the
 | 31 Oct 20:53:23–21:08:34 | 50 | post with a fresh generated MP4 + colour-square cover (attempt 3) | Verse 293 | post 3490, held after screening (finding F1) | **Deleted** 21:08:33 (DELETE 200, then GET 404). Residue: the post's moderation state row (`soft_hidden`/`pending_review`) and its stages (expire 1 Nov 20:53Z) |
 
 **Balance:** no post or message remains; every session was dropped and the portal session signed out.
+
+## Release 2.1 smoke (1 Nov 2026, owner grant step 6)
+
+Detail and proofs: `evidence/release-2-1-application.md` §6.
+- **Account:** the designated test account mr.test (50), through a minted session (dropped after), in its private Verse 293, where it is the only member; visibility private. No other person is a member or a viewer.
+- **Media:** generated only: a test pattern with a colour-square cover, bytes `427647d2…`.
+
+| Time (UTC) | Account | Action | Target | Content ID | Reversed (proof) |
+|---|---|---|---|---|---|
+| 1 Nov 00:15:28–00:15:52 | 50 | post with a generated MP4 + cover (S2, F1) | Verse 293 | post 3492, auto-released (job 105) | **Deleted** 00:16:07 (DELETE 200, then GET 404) |
+| 1 Nov 00:15:53–00:16:07 | 50 | the same MP4 bytes again (S3, F2) | Verse 293 | post 3493, auto-released (job 106) | **Deleted** 00:16:09 (DELETE 200, then GET 404) |
+
+**Balance:** no post remains, and the session was dropped at 00:16:10.
+
+Residue:
+- the two posts' moderation state rows (`visible`/`clean`, with no post behind them);
+- their staged uploads and part stages, which expire through the cleaner (24 h).
