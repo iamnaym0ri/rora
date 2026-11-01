@@ -1,5 +1,21 @@
 # Android PLATFORM-SWEEP context
 
+## RESUME HERE - R2.1 Android receipt COMPLETE
+
+Task android-release,execution android-mvx458lh-701nx,causation dc6e6285-317a-4ec4-9610-1eb59475a942(#1617). Inputs#1608 R78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd,#1617deploy-verified,#1395phones. Complete: fresh installed APK equals release2(8d3d03f7),all2536shared/Android files equal,NO rebuild/install. One benign thread2image30to28 released as343,unsent,cleanup complete. Read release21-installed.md and evidence/release21/verification.json. This containing docscommit owes ONE installed/android-installed bound to R2.1,then stop. On retry check execution result; never repeat upload/post. Prior Android contract-request#1603 at391f0d4f and installed#1589 already posted.
+
+Current branch/productbase391f0d4f1b74fbafbd89b7c2c587efb1a036fa7b; only docs/evidence changed,twelve inherited untracked entries preserved. Installed clientcfb9e32d in R85b10e22 equals R2.1Android. Release2.2edits391f0d4f NOT installed. APKSHA2568d3d03f77077ba010ac409fd3c755d40b0c7b7d8f25a0d8f4c9ab33732fe757c,18520833bytes,development signing. Receipt://android/78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd/rora-85b10e22-debug.apk. Fresh pulled output/release21/installed.apk. Four releaseartifacthashes verified; no build/installgate called.
+
+Phone:startedHome,notDialer;launcherintent. Freshaccount30,5drafts/0actions/0mutations. Final4substantiverows/allcookiesexact,existingemptythread2enveloperefreshed,all5keys,0actions/0mutations; journal/mirror e7257169fdd6036c6c8ad88f923db5ce5c39f75e811d47de75c1f6cf0719d6de. PNG7002bytes512pxshapes/text hash46c90693925026211b5458b32507064e8fcde9e2b457a0b29a6728ddbedd369d. Uploadf742748b-591a-42af-948c-c260e091d782/slot0,one201upload+one201send,message343. Released2026-11-01T00:53:19.437282Z;Unsend20000:54:23.767Z;absence00:54:31.091Z;fixture removed00:55:03Z. No recipientphone/coldremotebyteproof. FinalFeedtap safely refused/left ownforward;freshownlock/removal/launcher allowedfinalpreservation. Final00:55:05.829Z Home/no keyboard/lock/forward. DO NOT repeat socialcleanup.
+
+Next:server reconciles both R2.1phonereceipts. PS-3.11/3.26 stayin_progress;no owneracceptance. Sourcework only separately dispatched. Context-only2.2contracts: HUB-RELEASE-RECEIPT .1+Phase6pathfix at77b472ea(#1610); ROOM-RETRY .2/codegenerated30examples+API at53bc0027(#1615),parentd19bd0b3. Not fetched/incorporated/implemented this turn. Nextauthorized2.2turn fetches exactcommits/hashes,resumes checkpointbelow;PRESEND-1awaited,no client-source untilcoordinatorgate. Bindingsunchanged;knownlocalPhase6path38/39 at391f0d4f remains pending serverfixconsumption(39/39upstream). Notready/live2.2.
+
+MAIN UI TOUCHED:none. Skills:rora-android-phone/README. No productionadministration/deploy/env/migration/useremail/store/call/report/networkchange. LegalactivationAllowed=false. Preserve restrictions/evidence below. Report/ledger/context/evidence same docscommit;handoff cites fullhash/absolutepaths.
+
+## Historical release2.2checkpoint below (ALREADY POSTED #1603; not an owed handoff)
+
+# Android PLATFORM-SWEEP context
+
 ## 1. RESUME HERE — release 2.2 contract checkpoint
 
 Task android-fix-release, execution android-mvx039mx-odf7b, causation b08e382e-f798-4b88-ac76-60f2a10aee23 (#1592). This turn implements the coordinator's release 2.2 final-readiness note. #1592 itself assigns NO client changes for 2.1. Read release22-client-readiness.md and release22-contract-request.json first. Product base cfb9e32d53dfa8cdcbbcb335b7afb422701b31ab, docs base b10b4944241771d91e9a3374f3826da132d303b0. Current source = this containing commit on android/platform-sweep. Last prior Android handoff #1589 installed R85b10e22; completed. This new checkpoint owes ONE changes-required/contract-request to server after push/pinboard. On retry check execution result first; never duplicate it. No client-source until coordinator explicitly allows (2.1 assembly binds first).

@@ -1,3 +1,7 @@
+## Release 2.1 Android receipt - 1 November 2026
+
+R2.1 78a8a608 (#1608/#1617/#1395): fresh APK pull equals release2 SHA2568d3d03f77077ba010ac409fd3c755d40b0c7b7d8f25a0d8f4c9ab33732fe757c; all2536shared/Android files unchanged. No rebuild/install. One benign image in thread2,30to28,uploadf742748b-591a-42af-948c-c260e091d782,message343 released then Unsend200/reopenedabsence. Account/session/four substantive drafts preserved; emptythread2envelope refreshed; no pendingwork/cleanup. PS-3.11/3.26 remain in_progress. No owneracceptance. See [receipt](release21-installed.md), [verification](evidence/release21/verification.json), [context](context.md). Release2.2checkpoint391f0d4f remains separate/uninstalled. Older sections below are historical.
+
 ## Release 2 installed on Android - 31 October 2026
 
 Exact combined R85b10e22ccc7936024b58d116487b95e304f324a installed in place under #1582/#1585/#1395. APK SHA2568d3d03f77077ba010ac409fd3c755d40b0c7b7d8f25a0d8f4c9ab33732fe757c; installed bytes equal. Account30/session and legitimate drafts preserved. One fresh benign image published as342, then successful Unsend and reopened absence proved; ledger reversed. Findings403,412(F-WA7b),413 verified on A16. Android719keyboard component and912sender state observed; wider/cross-platform closure remains separate. No owner acceptance or store-signing claim.

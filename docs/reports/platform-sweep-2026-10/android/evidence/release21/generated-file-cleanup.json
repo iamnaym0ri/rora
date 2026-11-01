@@ -1,0 +1,9 @@
+{
+  "at": "2026-11-01T00:55:03.113Z",
+  "file": "sweep-release21-android-20261101.png",
+  "bytes": 7002,
+  "sha256": "46c90693925026211b5458b32507064e8fcde9e2b457a0b29a6728ddbedd369d",
+  "deviceHash": "46c90693925026211b5458b32507064e8fcde9e2b457a0b29a6728ddbedd369d",
+  "target": "/sdcard/Download/sweep-release21-android-20261101.png",
+  "result": "generated-file-absent"
+}

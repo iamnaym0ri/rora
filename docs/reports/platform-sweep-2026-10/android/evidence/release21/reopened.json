@@ -1,0 +1,56 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-11-01T00:53:56.039Z",
+  "ok": true,
+  "pid": "16517",
+  "value": {
+    "route": "/main/messages",
+    "rows": [
+      {
+        "id": "343",
+        "scanLabel": false,
+        "failed": false,
+        "images": [
+          {
+            "loaded": true,
+            "local": false
+          },
+          {
+            "loaded": true,
+            "local": true
+          }
+        ]
+      }
+    ],
+    "test": [
+      {
+        "id": 343,
+        "senderId": 30,
+        "threadId": 2,
+        "pending": false,
+        "failed": false,
+        "moderation": {
+          "moderationState": "visible",
+          "reportable": true,
+          "reportTarget": {
+            "subject_type": "main_dm_message",
+            "subject_id": "343",
+            "origin_architecture": "main",
+            "verse_type": null
+          },
+          "viewerVisibility": "full",
+          "removalReasonCode": null,
+          "admission": {
+            "state": "released",
+            "since": "2026-11-01T00:53:19.437282+00:00"
+          },
+          "review": {
+            "stage": "automated"
+          }
+        }
+      }
+    ],
+    "composerEmpty": true,
+    "attachments": 0
+  }
+}
