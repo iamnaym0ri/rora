@@ -1,6 +1,62 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE
+## 1. RESUME HERE — 1 November UTC, server review
+
+Phase3 r3 / imac-review-server `imac-mvx8s96h-ja4r8` completed the source review.
+**CHANGES-REQUIRED** on exact server-source #1638
+3bcc2c8017e6338ce4e90bdb91bbbb353e511a06, server/platform-sweep-22-r,
+base liveR2.1 78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd.
+Causation3bab45fc-a4d0-44a4-9003-af15b9a73dc7. This docs commit's one
+server-review handoff is owed; after posting its sequence is on the board.
+Prior phone handoff: ios-release a2 blocked at8ab8ad5e; source pass#1606 carries.
+Read server-review-3bcc2c80.md + evidence/server-review-3bcc2c80/ first.
+
+## 2. Next step
+
+Server addresses the ONE delta verdict: PS-SAFE-API-723 (P0 incomplete/unknown
+withhold list permits bytes),724(P0 moderator blur bypass),PS-SEC-API-725
+(P1 room status lacks current read authority),PS-FUNC-API-726(P1 deleted Hub
+receipt falsely permits resend),PS-SEC-DB-727(P2 re-withhold loses release audit).
+R1-R4 block; R5/P2 is actionable but not independently release-blocking.
+Review only corrections on the next assigned source; no waiting/polling.
+Accepted unchanged facets: migrations22/23/24 guards/ACLs, owner-only OFF switch,
+rollback races including063, optional per-owner prescreen, seven-day backup
+notice wording, workerCI. D80/80 on localPG18.4; I64/64 focused +3 API repros
+and fenceHTTP proof; worker6/6. Recovery suite root/unshare setup unavailable.
+Final exact-head CI all required jobs green. Local dependencies reused from a
+different cached lock (versions in evidence); this is not an exact-lock install.
+349 source bindings all match;12 refreshed,activationAllowed=false. Client/iOS
+identical toR2.1. No backend/shared-client/native changes authored. Five inherited
+untracked entries preserved. No fresh iPhone, production or owner acceptance.
+An exploratory import-path concern was WRONG (missing fixture env), withdrawn;
+defaultDb import is proven valid. Do not turn it into a finding.
+
+## 3. Current phone state and separate next release task
+
+Last actual phone read/install is the historical checkpoint below: exactR2.1,
+account28, original drafts/actions intact plus the uncertain Aesthetic draft.
+No device action this review. IMPORTANT server#1632 authoritative outcome:
+722 attempt1 NEVER reached the API (only CORS preflight);0stages/admissions/jobs,
+no server write, no server cleanup. The old request to correlate it again is
+superseded. Keep the draft. On the separately dispatched ios-release retry,
+record attempt1 as not received/no server write in the ledger, freshly inspect
+preservation and working connectivity WITHOUT changing settings, then ONE new
+generated Only-me post as authorized in the latest directive. If it times out,
+stop (no third attempt) and record client timing; then publish the scoped
+receipt for#1608 as instructed. Never rerun install-once.py or publish-once.py.
+No install needed simply because this review ran.703/O16/provider proof,
+717 scoped cleanup, final store archive/validation/legal gates remain separate.
+
+## 4. What not to redo / preservation
+
+All old review passes and phone preservation details below remain evidence;
+the latest resume above controls task/source/next action. Do not repeat completed
+R2.1 installation or original uploads. No product work outside iOS territory.
+No main/prod-pin push, deploy, env/productionSQL, real child-safety tests, phone
+network/logout/account switch, calls or user email. No new owner step needed
+for this server correction. MAIN UI TOUCHED:none. Skills:none.
+
+## Historical phone checkpoint (superseded by resume above)
 
 Phase3 r3 / ios-release `imac-mvx4597b-nnbuh`, retry a2: **exact R2.1 installed;
 image smoke/reversal incomplete (new P1 PS-FUNC-IOS-722).** Read
@@ -40,7 +96,7 @@ Idempotency-Key, without durable Aesthetic operation recovery (Reader-only).
 2own-list reads show33rows/0captionmatches (JS200/wire304); not no-write proof.
 No ID or reversal. Server-side cause unknown. Do not claim duplicate or exposure.
 
-## 2. Next step and current phone state
+## Historical phone details (last physical read; see current next step above)
 
 Server read-only correlation by account/Verse/UTC/route/caption/filehash must
 return authoritative object/post/hold IDs or no-write proof before scoped

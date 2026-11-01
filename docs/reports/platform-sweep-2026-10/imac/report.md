@@ -713,3 +713,23 @@ read-only reconciliation and scoped cleanup needed before release verification.
 Local findings now22:3P0/11P1/8P2;9fixed-unverified/3open/3verified/5deferred/
 1accepted-risk/1duplicate. Full receipt: release21-iphone-receipt.md and
 evidence/release21-78a8a608/receipt.json. MAIN UI TOUCHED:none; skill:rora-iphone.
+
+## 1 November UTC — release 2.2 server review
+
+CHANGES-REQUIRED on 3bcc2c8017e6338ce4e90bdb91bbbb353e511a06, one delta
+from R2.1 78a8a608. New open findings 723/724 (P0 object-fence gaps), 725/726
+(P1 read authority/replay), 727 (P2 release audit history). Exact descriptions
+and fixes: [server-review-3bcc2c80.md](server-review-3bcc2c80.md).
+Independent focused fixtures 64/64, three reviewer API reproductions plus the
+fence HTTP/state proof, disposable PostgreSQL18.4 checks 80/80 and worker6/6.
+Accepted rollback/migration/prescreen/CI/notice facets carry; source is not
+approved for assembly. Recovery suite requires root/unshare and did not pass
+setup locally; author17/17 is separate.349bindings match,activationAllowed=false.
+No product edit, phone, production, social action or email. MAIN UI TOUCHED:none.
+Skill:none. Authoritative server#1632 resolves prior722 attempt as not received,
+no server write; draft preserved and the authorized fresh attempt is a later
+ios-release task. No owner acceptance or installed/live proof in this review.
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-3bcc2c80.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-3bcc2c80/
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md

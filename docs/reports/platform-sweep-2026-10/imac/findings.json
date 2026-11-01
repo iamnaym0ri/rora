@@ -458,5 +458,90 @@
     "supersedes": [],
     "proposed_fix": "Server first correlates this single attempt read-only by account, Verse, UTC, route, caption and exact file hash; returns authoritative post/upload/hold outcome and scoped cleanup plan. Android/server provide durable Aesthetic create identity, status-first recovery and bounded scan-compatible handling; Retry must retain the same logical operation. Coordinate with ongoing R2.2 work. Preserve the uncertain draft until reconciliation; do not resend.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SAFE-API-723",
+    "workstream": "A",
+    "surface": "api",
+    "title": "Incomplete or unavailable object-withhold lists authorize media bytes",
+    "criterion": "OWASP ASVS 5.0.0 Level 2 (pinned 2026-10-28); PLATFORM-SWEEP r3 CS-6 object authority, private Verse authority and reliable-operation requirements",
+    "severity": "P0",
+    "evidence": [
+      "backend-logic/mediaArch/withheldObjects.js:40 @ 3bcc2c8017e6338ce4e90bdb91bbbb353e511a06",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-3bcc2c80/fence-reproducer.json",
+      "docs/reports/platform-sweep-2026-10/imac/server-review-3bcc2c80.md"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Use an authoritative complete result; fail closed on truncation, malformed data and missing-function transitions; retain known withholds.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SAFE-API-724",
+    "workstream": "A",
+    "surface": "api",
+    "title": "Moderator blurred previews bypass the new object fence",
+    "criterion": "OWASP ASVS 5.0.0 Level 2 (pinned 2026-10-28); PLATFORM-SWEEP r3 CS-6 object authority, private Verse authority and reliable-operation requirements",
+    "severity": "P0",
+    "evidence": [
+      "backend-logic/moderationArch/privilege/subjectMediaReviewService.js:159 @ 3bcc2c8017e6338ce4e90bdb91bbbb353e511a06",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-3bcc2c80/blur-fence.txt",
+      "docs/reports/platform-sweep-2026-10/imac/server-review-3bcc2c80.md"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Fence both subject and admission blur paths before download/render and before response; expand the byte-path completeness proof.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-API-725",
+    "workstream": "A",
+    "surface": "api",
+    "title": "Room operation status returns private content without current read authority",
+    "criterion": "OWASP ASVS 5.0.0 Level 2 (pinned 2026-10-28); PLATFORM-SWEEP r3 CS-6 object authority, private Verse authority and reliable-operation requirements",
+    "severity": "P1",
+    "evidence": [
+      "backend-logic/verseArch/verseService.js:10850 @ 3bcc2c8017e6338ce4e90bdb91bbbb353e511a06",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-3bcc2c80/reviewer-vitest.txt",
+      "docs/reports/platform-sweep-2026-10/imac/server-review-3bcc2c80.md"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Enforce current Verse/channel/persona/moderation read authority before returning message content; keep minimal terminal recovery without replay permission.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-726",
+    "workstream": "B",
+    "surface": "api",
+    "title": "Deleting a committed Hub receipt makes its send appear safe to replay",
+    "criterion": "OWASP ASVS 5.0.0 Level 2 (pinned 2026-10-28); PLATFORM-SWEEP r3 CS-6 object authority, private Verse authority and reliable-operation requirements",
+    "severity": "P1",
+    "evidence": [
+      "backend-logic/verseArch/channelHub/send/sendReceiptLookup.js:207 @ 3bcc2c8017e6338ce4e90bdb91bbbb353e511a06",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-3bcc2c80/reviewer-vitest.txt",
+      "docs/reports/platform-sweep-2026-10/imac/server-review-3bcc2c80.md"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Retain terminal operation evidence across message deletion; return committed-unavailable or unknown, never false not_received replay permission.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-DB-727",
+    "workstream": "A",
+    "surface": "db",
+    "title": "Re-withholding overwrites the operator release audit",
+    "criterion": "OWASP ASVS 5.0.0 Level 2 (pinned 2026-10-28); PLATFORM-SWEEP r3 CS-6 object authority, private Verse authority and reliable-operation requirements",
+    "severity": "P2",
+    "evidence": [
+      "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_24_media_recheck.sql:301 @ 3bcc2c8017e6338ce4e90bdb91bbbb353e511a06",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-3bcc2c80/mediaRecheck-pg18.txt",
+      "docs/reports/platform-sweep-2026-10/imac/server-review-3bcc2c80.md"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Append durable withhold/release events while keeping a separate current-state row; prove two complete cycles retain their history.",
+    "owner_decision_needed": false
   }
 ]

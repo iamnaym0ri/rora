@@ -1,0 +1,158 @@
+test_a_copy_that_reads_back_different_bytes_fails_and_opens_review (__main__.OffhostTest) ... FAIL
+test_a_failed_backup_copies_nothing_and_keeps_the_last_copy (__main__.OffhostTest) ... FAIL
+test_a_provider_error_is_a_constant_code_never_provider_text (__main__.OffhostTest) ... FAIL
+test_an_invalid_remote_is_refused_before_any_call (__main__.OffhostTest) ... FAIL
+test_an_unconfigured_job_keeps_its_status_shape (__main__.OffhostTest) ... FAIL
+test_each_new_point_is_copied_off_host_and_verified_by_reading_it_back (__main__.OffhostTest) ... FAIL
+test_list_verification_compares_the_size (__main__.OffhostTest) ... FAIL
+test_missed_copies_keep_the_last_good_copy_and_escalate_after_two_days (__main__.OffhostTest) ... FAIL
+test_a_failure_never_removes_points_for_an_unapproved_or_unsafe_destination (__main__.RetentionTest) ... FAIL
+test_links_foreign_names_and_pending_files_are_never_removed (__main__.RetentionTest) ... FAIL
+test_no_usable_point_and_future_dated_points_escalate (__main__.RetentionTest) ... FAIL
+test_normal_daily_runs_keep_one_point_for_each_of_the_last_seven_days (__main__.RetentionTest) ... FAIL
+test_repeated_failures_keep_only_the_last_usable_point_past_the_window_then_the_next_success_removes_it (__main__.RetentionTest) ... FAIL
+test_retention_waits_for_a_run_holding_the_lock (__main__.RetentionTest) ... FAIL
+test_several_runs_on_one_day_keep_that_days_newest_point (__main__.RetentionTest) ... FAIL
+test_skipped_days_do_not_extend_retention (__main__.RetentionTest) ... FAIL
+test_status_file_and_journal_priority (__main__.RetentionTest) ... FAIL
+
+======================================================================
+FAIL: test_a_copy_that_reads_back_different_bytes_fails_and_opens_review (__main__.OffhostTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/.b6-builds/review-3bcc2c80/infra/vps/test_recovery_retention.py", line 217, in setUp
+    self.assertEqual(os.getuid(), 0, 'run as root or under `unshare -r`')
+AssertionError: 502 != 0 : run as root or under `unshare -r`
+
+======================================================================
+FAIL: test_a_failed_backup_copies_nothing_and_keeps_the_last_copy (__main__.OffhostTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/.b6-builds/review-3bcc2c80/infra/vps/test_recovery_retention.py", line 217, in setUp
+    self.assertEqual(os.getuid(), 0, 'run as root or under `unshare -r`')
+AssertionError: 502 != 0 : run as root or under `unshare -r`
+
+======================================================================
+FAIL: test_a_provider_error_is_a_constant_code_never_provider_text (__main__.OffhostTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/.b6-builds/review-3bcc2c80/infra/vps/test_recovery_retention.py", line 217, in setUp
+    self.assertEqual(os.getuid(), 0, 'run as root or under `unshare -r`')
+AssertionError: 502 != 0 : run as root or under `unshare -r`
+
+======================================================================
+FAIL: test_an_invalid_remote_is_refused_before_any_call (__main__.OffhostTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/.b6-builds/review-3bcc2c80/infra/vps/test_recovery_retention.py", line 217, in setUp
+    self.assertEqual(os.getuid(), 0, 'run as root or under `unshare -r`')
+AssertionError: 502 != 0 : run as root or under `unshare -r`
+
+======================================================================
+FAIL: test_an_unconfigured_job_keeps_its_status_shape (__main__.OffhostTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/.b6-builds/review-3bcc2c80/infra/vps/test_recovery_retention.py", line 217, in setUp
+    self.assertEqual(os.getuid(), 0, 'run as root or under `unshare -r`')
+AssertionError: 502 != 0 : run as root or under `unshare -r`
+
+======================================================================
+FAIL: test_each_new_point_is_copied_off_host_and_verified_by_reading_it_back (__main__.OffhostTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/.b6-builds/review-3bcc2c80/infra/vps/test_recovery_retention.py", line 217, in setUp
+    self.assertEqual(os.getuid(), 0, 'run as root or under `unshare -r`')
+AssertionError: 502 != 0 : run as root or under `unshare -r`
+
+======================================================================
+FAIL: test_list_verification_compares_the_size (__main__.OffhostTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/.b6-builds/review-3bcc2c80/infra/vps/test_recovery_retention.py", line 217, in setUp
+    self.assertEqual(os.getuid(), 0, 'run as root or under `unshare -r`')
+AssertionError: 502 != 0 : run as root or under `unshare -r`
+
+======================================================================
+FAIL: test_missed_copies_keep_the_last_good_copy_and_escalate_after_two_days (__main__.OffhostTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/.b6-builds/review-3bcc2c80/infra/vps/test_recovery_retention.py", line 217, in setUp
+    self.assertEqual(os.getuid(), 0, 'run as root or under `unshare -r`')
+AssertionError: 502 != 0 : run as root or under `unshare -r`
+
+======================================================================
+FAIL: test_a_failure_never_removes_points_for_an_unapproved_or_unsafe_destination (__main__.RetentionTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/.b6-builds/review-3bcc2c80/infra/vps/test_recovery_retention.py", line 56, in setUp
+    self.assertEqual(os.getuid(), 0, 'run as root or under `unshare -r` (same-host mode requires a root-owned destination)')
+AssertionError: 502 != 0 : run as root or under `unshare -r` (same-host mode requires a root-owned destination)
+
+======================================================================
+FAIL: test_links_foreign_names_and_pending_files_are_never_removed (__main__.RetentionTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/.b6-builds/review-3bcc2c80/infra/vps/test_recovery_retention.py", line 56, in setUp
+    self.assertEqual(os.getuid(), 0, 'run as root or under `unshare -r` (same-host mode requires a root-owned destination)')
+AssertionError: 502 != 0 : run as root or under `unshare -r` (same-host mode requires a root-owned destination)
+
+======================================================================
+FAIL: test_no_usable_point_and_future_dated_points_escalate (__main__.RetentionTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/.b6-builds/review-3bcc2c80/infra/vps/test_recovery_retention.py", line 56, in setUp
+    self.assertEqual(os.getuid(), 0, 'run as root or under `unshare -r` (same-host mode requires a root-owned destination)')
+AssertionError: 502 != 0 : run as root or under `unshare -r` (same-host mode requires a root-owned destination)
+
+======================================================================
+FAIL: test_normal_daily_runs_keep_one_point_for_each_of_the_last_seven_days (__main__.RetentionTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/.b6-builds/review-3bcc2c80/infra/vps/test_recovery_retention.py", line 56, in setUp
+    self.assertEqual(os.getuid(), 0, 'run as root or under `unshare -r` (same-host mode requires a root-owned destination)')
+AssertionError: 502 != 0 : run as root or under `unshare -r` (same-host mode requires a root-owned destination)
+
+======================================================================
+FAIL: test_repeated_failures_keep_only_the_last_usable_point_past_the_window_then_the_next_success_removes_it (__main__.RetentionTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/.b6-builds/review-3bcc2c80/infra/vps/test_recovery_retention.py", line 56, in setUp
+    self.assertEqual(os.getuid(), 0, 'run as root or under `unshare -r` (same-host mode requires a root-owned destination)')
+AssertionError: 502 != 0 : run as root or under `unshare -r` (same-host mode requires a root-owned destination)
+
+======================================================================
+FAIL: test_retention_waits_for_a_run_holding_the_lock (__main__.RetentionTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/.b6-builds/review-3bcc2c80/infra/vps/test_recovery_retention.py", line 56, in setUp
+    self.assertEqual(os.getuid(), 0, 'run as root or under `unshare -r` (same-host mode requires a root-owned destination)')
+AssertionError: 502 != 0 : run as root or under `unshare -r` (same-host mode requires a root-owned destination)
+
+======================================================================
+FAIL: test_several_runs_on_one_day_keep_that_days_newest_point (__main__.RetentionTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/.b6-builds/review-3bcc2c80/infra/vps/test_recovery_retention.py", line 56, in setUp
+    self.assertEqual(os.getuid(), 0, 'run as root or under `unshare -r` (same-host mode requires a root-owned destination)')
+AssertionError: 502 != 0 : run as root or under `unshare -r` (same-host mode requires a root-owned destination)
+
+======================================================================
+FAIL: test_skipped_days_do_not_extend_retention (__main__.RetentionTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/.b6-builds/review-3bcc2c80/infra/vps/test_recovery_retention.py", line 56, in setUp
+    self.assertEqual(os.getuid(), 0, 'run as root or under `unshare -r` (same-host mode requires a root-owned destination)')
+AssertionError: 502 != 0 : run as root or under `unshare -r` (same-host mode requires a root-owned destination)
+
+======================================================================
+FAIL: test_status_file_and_journal_priority (__main__.RetentionTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/josh/Projects/rora-main-b4/.b6-builds/review-3bcc2c80/infra/vps/test_recovery_retention.py", line 56, in setUp
+    self.assertEqual(os.getuid(), 0, 'run as root or under `unshare -r` (same-host mode requires a root-owned destination)')
+AssertionError: 502 != 0 : run as root or under `unshare -r` (same-host mode requires a root-owned destination)
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.006s
+
+FAILED (failures=17)

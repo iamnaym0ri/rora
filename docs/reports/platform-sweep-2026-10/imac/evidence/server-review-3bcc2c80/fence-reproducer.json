@@ -1,0 +1,20 @@
+[
+  {
+    "control": "default database import works with required fixture configuration",
+    "rpcCalls": 1
+  },
+  {
+    "reproduction": "1001 active withholds, HTTP cap 1000",
+    "httpStatus": 206,
+    "contentRange": "0-999/1001",
+    "targetWithheld": false
+  },
+  {
+    "reproduction": "malformed successful list",
+    "targetWithheld": false
+  },
+  {
+    "reproduction": "RPC unavailable in schema cache clears previously known withhold",
+    "targetWithheld": false
+  }
+]

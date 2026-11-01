@@ -1,0 +1,132 @@
+{
+  "source": "3bcc2c8017e6338ce4e90bdb91bbbb353e511a06",
+  "readAt": "2026-11-01T03:09:57.161Z",
+  "checks": [
+    {
+      "id": 124732739730,
+      "name": "Public Schema Exposure Gate",
+      "status": "completed",
+      "conclusion": "skipped",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41267322634/job/124732739730"
+    },
+    {
+      "id": 124732739261,
+      "name": "Tracked Source Secret Guardrail",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41267322669/job/124732739261"
+    },
+    {
+      "id": 124732739075,
+      "name": "Security Node Suites",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41267322628/job/124732739075"
+    },
+    {
+      "id": 124732739074,
+      "name": "History Secret Scan",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41267322669/job/124732739074"
+    },
+    {
+      "id": 124732739067,
+      "name": "Frontend Lint And Build",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41267322634/job/124732739067"
+    },
+    {
+      "id": 124732739050,
+      "name": "Legal Artifact Integrity",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41267322628/job/124732739050"
+    },
+    {
+      "id": 124732739041,
+      "name": "Backend Vitest (whole suite)",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41267322628/job/124732739041"
+    },
+    {
+      "id": 124732739036,
+      "name": "Backend Syntax Gate",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41267322634/job/124732739036"
+    },
+    {
+      "id": 124732739003,
+      "name": "Protected Data Codec",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41267322634/job/124732739003"
+    },
+    {
+      "id": 124732738963,
+      "name": "Embed Worker Proofs",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41267322628/job/124732738963"
+    },
+    {
+      "id": 124732738959,
+      "name": "Admin Control Plane",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41267322634/job/124732738959"
+    },
+    {
+      "id": 124732733191,
+      "name": "Public Schema Exposure Gate",
+      "status": "completed",
+      "conclusion": "skipped",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41267320431/job/124732733191"
+    },
+    {
+      "id": 124732732637,
+      "name": "Protected Data Codec",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41267320431/job/124732732637"
+    },
+    {
+      "id": 124732732614,
+      "name": "Admin Control Plane",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41267320431/job/124732732614"
+    },
+    {
+      "id": 124732732583,
+      "name": "Frontend Lint And Build",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41267320431/job/124732732583"
+    },
+    {
+      "id": 124732732472,
+      "name": "Tracked Source Secret Guardrail",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41267320428/job/124732732472"
+    },
+    {
+      "id": 124732732439,
+      "name": "Backend Syntax Gate",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41267320431/job/124732732439"
+    },
+    {
+      "id": 124732732377,
+      "name": "History Secret Scan",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41267320428/job/124732732377"
+    }
+  ]
+}
