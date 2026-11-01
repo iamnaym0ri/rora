@@ -5,7 +5,13 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task (this handoff):** `server-verify-deploy` (exec `server-mvx3gqwi-4o899`): **RELEASE 2.1 DEPLOY-VERIFIED** (read-only), bound to R2.1 `78a8a608`. Report: `release-2-1-deploy-verification.md`; evidence: `evidence/release-2-1-verify/`.
+- **Current task (this handoff):** `server-fix-continue` (exec `server-mvx3xeo5-nwwb8`): **release 2.2 chunk 4** = server-work **`24343e5e3bcb4e9357b49a9f16dfa7def88b1090`** on `server/platform-sweep-22` (on chunk 3 `53bc0027`).
+  - **CS6-PRESEND-1 contract `cs6-presend-2026-11-01.1`** (SHAPE FIXED); `tests/cs6PresendContract.test.mjs` 8/8 pins its routes and rules to the code.
+  - **Part A, live behaviour:** stage on selection with the EXISTING stage routes (Main DM `/messages/threads/:threadId/uploads/:operationId/:slot` plus `/status` and `send-staged`; Look Into with uploadId = operation id; Hub `/:id/channel-hub/attachments/stage`; Showcase `/:id/showcase/media`). L1 at stage (`admitKnownContent`); 24 h stage life.
+  - **NEXT = part B:** the L2 prescreen lane. A queue migration 23; enqueue when a stage is stored on main_dm/look_into/hub/showcase; a worker lane that runs the provider screening into `media_screening_results` ONLY (keyed by sha256, capability, provider, model, rendition and owner; 30-day reuse) and decides nothing; a proof that the subject's screening reuses it. Rooms and posts are not pre-staged (recorded gap).
+  - **Then:** the rolling re-scan (first full pass OFF), 036 plus LEGAL-SLIP-1, and ONE server-source on `-22-r`.
+  - Whole vitest was not rerun in chunk 4 (only a pin test added); last full run is 3721/3721 at chunk 3.
+- **Previous:** `server-verify-deploy` (exec `server-mvx3gqwi-4o899`): **RELEASE 2.1 DEPLOY-VERIFIED** (read-only), bound to R2.1 `78a8a608`. Report: `release-2-1-deploy-verification.md`; evidence: `evidence/release-2-1-verify/`.
   - **Receipt:** `5549b386` on `server/platform-sweep-r`.
   - **Live:**
     - `/health` ok on R2.1, 18/18 workers, knownContent `ready` (062 verified);
