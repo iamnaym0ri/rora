@@ -5,6 +5,7 @@ PASS first tick ON starts cycle 1, inventories only the API's media buckets, and
 PASS deleted and legally held media are excluded for the cycle and never handed out; a lapsed hold is not an exclusion
 PASS each claimed item carries location, mime, cycle and the owner: the object record's owner, else the only reference owner, else none (never a guess)
 PASS finish: only the claiming worker records it ('stale' otherwise); held backs off; a match is never claimed again; clear completes the item
+PASS THE OBJECT FENCE: a match withholds the object in the same call (with its digest) and enqueues the CDN invalidation; the API reads only the active list; only the database owner releases it, with a note, and the record stays
 PASS cycle: completes when nothing is due, rests for the minimum interval, then cycle 2 re-checks everything except a match
 PASS re-check on view: an object opened before its check this cycle goes first; an unknown stored object is added; absent, evidence bucket and current answers are truthful
 PASS deleted media leaves the inventory: an object removed from storage is forgotten on the next tick

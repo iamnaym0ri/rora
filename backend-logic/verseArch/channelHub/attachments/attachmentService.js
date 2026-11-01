@@ -2,6 +2,7 @@ import { RecipeCompatibilityError } from "../../shared/recipeCompatibilityGate.j
 import {prepareMessageAttachmentBytes,inspectMessageAttachmentBytes} from '../../../shared/uploadBytes.js';
 import { admitKnownContent } from '../../../mediaArch/knownContent/admissionStage.js';
 import { enqueueMediaPrescreen } from '../../../mediaArch/prescreen/enqueuePrescreen.js';
+import { isMediaObjectWithheld } from '../../../mediaArch/withheldObjects.js';
 import { SCAN_PART_CLASSES } from '../../../mediaArch/knownContent/parts/scanPartStore.js';
 import { admissionClassFor } from '../../../shared/mediaClasses.js';
 import crypto from "node:crypto";
@@ -95,6 +96,7 @@ export function createChannelHubAttachmentService({
   scanParts = storeChannelHubScanParts,
   // CS6-PRESEND-1 part B: the L2 prescreen queue (never throws).
   enqueuePrescreen = enqueueMediaPrescreen,
+  isWithheld = isMediaObjectWithheld,
 } = {}) {
   if (typeof resolveAuthority !== "function") throw new TypeError("Attachment staging requires chat authority");
   if (typeof getActiveRecipeInstance !== "function") throw new TypeError("Attachment staging requires recipe identity");
@@ -346,6 +348,12 @@ export function createChannelHubAttachmentService({
     // server-to-server caller; the browser no longer receives one.
     async access({ actorUserId, pathVerseId, messageId, attachmentId } = {}) {
       const target = await service.resolveAccessTarget({ actorUserId, pathVerseId, messageId, attachmentId });
+      // The L1 object fence (mediaArch/withheldObjects.js): a withheld object answers like a missing attachment;
+      // fail-closed when the fence cannot answer (retryable, nothing minted).
+      let withheld;
+      try { withheld = await isWithheld({ bucket: target.bucket, objectKey: target.objectKey }); }
+      catch { throw new ChannelHubAttachmentError("CHANNEL_HUB_ATTACHMENT_STORAGE_UNAVAILABLE", 503, "Attachment storage temporarily unavailable", { retryable: true }); }
+      if (withheld) throw new ChannelHubAttachmentError("CHANNEL_HUB_ATTACHMENT_NOT_FOUND", 404, "Attachment unavailable");
       try {
         return storage.sign({
           bucket: target.bucket,

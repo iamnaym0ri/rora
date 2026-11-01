@@ -25,5 +25,6 @@ function nodeTestFiles(dir) {
 
 export default defineConfig({
   // The whole backend tree (tests/ and the node:test suites beside their modules, e.g. mobileArch).
-  test: { exclude: [...configDefaults.exclude, ...nodeTestFiles(root)] },
+  // setupFiles: the L1 object fence answers from an empty set in suites without a database (tests/helpers/vitestSetup.mjs).
+  test: { exclude: [...configDefaults.exclude, ...nodeTestFiles(root)], setupFiles: ["tests/helpers/vitestSetup.mjs"] },
 });

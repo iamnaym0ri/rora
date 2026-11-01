@@ -13,6 +13,7 @@
 //
 // Users see nothing: no response, label, notice or timing changes. Returns no counts, so the public worker summary
 // never reveals match activity.
+import crypto from "node:crypto";
 import os from "node:os";
 import { logger } from "../../shared/logger.js";
 import { supabaseAdmin } from "../../shared/supabaseAdmin.js";
@@ -21,6 +22,7 @@ import { bucketEntryForAlias, extensionHintForKey } from "../mediaContract.js";
 import { EVIDENCE_BUCKET } from "../knownContent/matchHandling.js";
 import { recheckKnownContent } from "../knownContent/admissionStage.js";
 import { observeRecheckMode } from "./viewNote.js";
+import { noteMediaObjectWithheld } from "../withheldObjects.js";
 
 const MISSING = new Set(["PGRST202", "42883"]);
 const OUTCOMES = new Set(["clear", "match", "refused", "held"]);
@@ -52,8 +54,10 @@ async function bytesOf(data) {
   return null;
 }
 
+const dispatchInvalidation = async () => (await import("../mediaInvalidation.js")).dispatchMediaInvalidation();
+
 export async function runMediaRecheck({ db = supabaseAdmin, recheck = recheckKnownContent, buckets = recheckBuckets(),
-  worker = workerId(), log = logger } = {}) {
+  worker = workerId(), log = logger, invalidate = dispatchInvalidation } = {}) {
   const { data, error } = await db.rpc("media_recheck_tick_v1", { p_buckets: buckets, p_worker: worker });
   observeRecheckMode(error ? "unknown" : data?.mode);
   if (error) {
@@ -64,11 +68,13 @@ export async function runMediaRecheck({ db = supabaseAdmin, recheck = recheckKno
   const cycle = Number(data.cycle);
   for (const item of Array.isArray(data.items) ? data.items : []) {
     let outcome = "held";
+    let digest = null;
     try {
       const { data: blob, error: readError } = await db.storage.from(item.bucket).download(item.objectKey);
       const bytes = readError ? null : await bytesOf(blob);
       const mime = mimeForRecheck(item);
       if (bytes?.length && mime) {
+        digest = crypto.createHash("sha256").update(bytes).digest("hex");
         outcome = await recheck({ bytes, mime, mediaClass: null, ownerUserId: item.ownerUserId ?? null,
           context: { folder: String(item.objectKey).split("/").slice(0, -1).join("/"), surface: item.surface ?? null } });
       } else if (bytes?.length) {
@@ -78,9 +84,17 @@ export async function runMediaRecheck({ db = supabaseAdmin, recheck = recheckKno
       outcome = "held";
     }
     if (!OUTCOMES.has(outcome)) outcome = "held";
+    // The L1 object fence: a matched object is withheld in this process at once, and in the database (every process,
+    // every byte path) by the same call that records the outcome; then the CDN copies are purged.
+    if (outcome === "match") noteMediaObjectWithheld({ bucket: item.bucket, objectKey: item.objectKey });
     const { error: finishError } = await db.rpc("finish_media_recheck_v1", { p_bucket: item.bucket, p_key: item.objectKey,
-      p_worker: worker, p_cycle: cycle, p_outcome: outcome });
-    if (finishError) log.warn({ context: "mediaRecheck.finish", code: finishError.code || null }, "Re-check outcome not recorded; it is claimed again later");
+      p_worker: worker, p_cycle: cycle, p_outcome: outcome, ...(outcome === "match" && digest ? { p_sha256: digest } : {}) });
+    if (finishError) {
+      log.warn({ context: "mediaRecheck.finish", code: finishError.code || null }, "Re-check outcome not recorded; it is claimed again later");
+      if (outcome === "match") throw Object.assign(new Error("media re-check match not recorded"), { code: "media_recheck_withhold_unrecorded" });
+    } else if (outcome === "match") {
+      try { await invalidate(); } catch { log.warn({ context: "mediaRecheck.invalidate" }, "CDN purge after a withhold failed; the durable invalidation retries it"); }
+    }
     if (outcome === "held") break;
   }
   return {};

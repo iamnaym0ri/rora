@@ -21,6 +21,7 @@
 import { stageMediaUpload } from "./stagedMediaUpload.js";
 import { supabaseAdmin } from "./supabaseAdmin.js";
 import { logger } from "./logger.js";
+import { isMediaObjectWithheld } from "../mediaArch/withheldObjects.js";
 
 // ─── Config ──────────────────────────────────────────────────────────────────
 
@@ -150,6 +151,12 @@ export async function createResourceSignedUrl(
 ) {
   if (!bucket || !objectKey) {
     return { ok: false, code: "MISSING_OBJECT", url: null };
+  }
+  // The L1 object fence (mediaArch/withheldObjects.js): no link is minted for a withheld object; fail-closed.
+  try {
+    if (await isMediaObjectWithheld({ bucket, objectKey })) return { ok: false, code: "MEDIA_WITHHELD", url: null };
+  } catch {
+    return { ok: false, code: "SIGNED_URL_FAILED", url: null };
   }
   const ttl = Math.min(TTL_MAX, Math.max(TTL_MIN, Math.trunc(Number(expiresInSeconds) || RESOURCE_SIGNED_URL_TTL_SECONDS)));
   try {

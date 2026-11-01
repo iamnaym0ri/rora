@@ -30,6 +30,17 @@
 --                           predates the current cycle moves to the front. Never delays display (the API calls it in
 --                           the background) and does nothing while OFF.
 --   media_recheck_status_v1()                (service_role) mode, cycle and progress counts; never outcomes.
+--
+-- THE L1 OBJECT FENCE (byte authority; coordinator decision on #1630). A re-check that MATCHES an object withholds
+-- that object at once, in the same transaction that records the outcome (finish_media_recheck_v1), whoever owns it
+-- (also with no single owner, where no suspension hides it), and enqueues the existing durable CDN invalidation
+-- (enqueue_media_invalidation_v1). Withhold-only: no byte is deleted (the sealed evidence is the preserved copy).
+--   media_object_withholds      one row per withheld object: location, the matched bytes' sha256, when; and, once
+--                               the operator releases it after review, when, by which database user and why.
+--   media_object_withholds_v1() (service_role) the active withholds, read by every API byte path
+--                               (mediaArch/withheldObjects.js), which refuses a withheld object and fails closed.
+--   release_media_withhold_v1(bucket, key, note)   the operator's reversal after review: no API role can execute it
+--                               (the database owner, in a direct session); it is recorded on the row.
 --   set_media_recheck_mode_v1(mode, note[, batch, interval])   THE SWITCH. No API role can execute it: only the
 --                           database owner, in the owner's grant session:
 --                             SELECT public.set_media_recheck_mode_v1('on', '<grant reference: first full pass approved, covers PS-U.05>');
@@ -44,13 +55,16 @@ SET LOCAL lock_timeout = '5s';
 
 DO $$
 BEGIN
-  IF to_regclass('public.media_recheck_items') IS NOT NULL THEN
+  IF to_regclass('public.media_recheck_items') IS NOT NULL OR to_regclass('public.media_object_withholds') IS NOT NULL THEN
     RAISE EXCEPTION 'migration 24: media_recheck_items already exists';
   END IF;
   IF to_regclass('storage.objects') IS NULL OR to_regclass('public.owned_media_objects') IS NULL
      OR to_regclass('public.media_storage_references') IS NULL OR to_regclass('public.media_storage_fences') IS NULL
      OR to_regclass('public.child_safety_preserved_media') IS NULL THEN
     RAISE EXCEPTION 'migration 24: a prerequisite table is missing (storage.objects, owned_media_objects, media_storage_references, media_storage_fences, child_safety_preserved_media)';
+  END IF;
+  IF to_regprocedure('public.enqueue_media_invalidation_v1()') IS NULL THEN
+    RAISE EXCEPTION 'migration 24: enqueue_media_invalidation_v1() is missing';
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
     RAISE EXCEPTION 'migration 24: role service_role is missing';
@@ -97,11 +111,25 @@ CREATE TABLE public.media_recheck_items (
 CREATE INDEX media_recheck_items_due ON public.media_recheck_items (checked_cycle, next_attempt_at)
   WHERE outcome IS DISTINCT FROM 'match';
 
+CREATE TABLE public.media_object_withholds (
+  bucket text NOT NULL,
+  object_key text NOT NULL,
+  reason text NOT NULL DEFAULT 'known_content_match' CONSTRAINT media_object_withholds_reason_check CHECK (reason IN ('known_content_match')),
+  content_sha256 text CONSTRAINT media_object_withholds_sha_check CHECK (content_sha256 IS NULL OR content_sha256 ~ '^[a-f0-9]{64}$'),
+  withheld_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+  released_at timestamptz,
+  released_by text,
+  release_note text,
+  PRIMARY KEY (bucket, object_key),
+  CONSTRAINT media_object_withholds_release_shape CHECK ((released_at IS NULL) = (released_by IS NULL) AND (released_at IS NULL) = (release_note IS NULL))
+);
+
 ALTER TABLE public.media_recheck_control ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.media_recheck_mode_log ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.media_recheck_items ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON public.media_recheck_control, public.media_recheck_mode_log, public.media_recheck_items FROM PUBLIC;
-REVOKE ALL ON public.media_recheck_control, public.media_recheck_mode_log, public.media_recheck_items FROM anon, authenticated, service_role;
+ALTER TABLE public.media_object_withholds ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.media_recheck_control, public.media_recheck_mode_log, public.media_recheck_items, public.media_object_withholds FROM PUBLIC;
+REVOKE ALL ON public.media_recheck_control, public.media_recheck_mode_log, public.media_recheck_items, public.media_object_withholds FROM anon, authenticated, service_role;
 REVOKE ALL ON SEQUENCE public.media_recheck_mode_log_id_seq FROM PUBLIC;
 REVOKE ALL ON SEQUENCE public.media_recheck_mode_log_id_seq FROM anon, authenticated, service_role;
 
@@ -243,11 +271,13 @@ BEGIN
   RETURN jsonb_build_object('mode', 'on', 'cycle', c.cycle, 'items', v_out);
 END $$;
 
-CREATE FUNCTION public.finish_media_recheck_v1(p_bucket text, p_key text, p_worker text, p_cycle integer, p_outcome text)
+CREATE FUNCTION public.finish_media_recheck_v1(p_bucket text, p_key text, p_worker text, p_cycle integer, p_outcome text,
+  p_sha256 text DEFAULT NULL)
 RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE v_now timestamptz := clock_timestamp(); n integer;
 BEGIN
-  IF p_outcome IS NULL OR p_outcome NOT IN ('clear', 'match', 'refused', 'held') OR p_cycle IS NULL OR p_cycle < 1 THEN
+  IF p_outcome IS NULL OR p_outcome NOT IN ('clear', 'match', 'refused', 'held') OR p_cycle IS NULL OR p_cycle < 1
+     OR (p_sha256 IS NOT NULL AND p_sha256 !~ '^[a-f0-9]{64}$') THEN
     RAISE EXCEPTION 'media_recheck_invalid' USING ERRCODE = '22023';
   END IF;
   IF p_outcome = 'held' THEN
@@ -262,7 +292,36 @@ BEGIN
      WHERE bucket = p_bucket AND object_key = p_key AND claimed_by = p_worker AND checked_cycle < p_cycle;
   END IF;
   GET DIAGNOSTICS n = ROW_COUNT;
+  -- The object fence: the matched object is withheld in this same transaction (a re-withhold after a release).
+  IF n = 1 AND p_outcome = 'match' THEN
+    INSERT INTO public.media_object_withholds (bucket, object_key, content_sha256, withheld_at)
+    VALUES (p_bucket, p_key, p_sha256, v_now)
+    ON CONFLICT (bucket, object_key) DO UPDATE
+      SET withheld_at = EXCLUDED.withheld_at, content_sha256 = coalesce(EXCLUDED.content_sha256, media_object_withholds.content_sha256),
+          released_at = NULL, released_by = NULL, release_note = NULL;
+    PERFORM public.enqueue_media_invalidation_v1();
+  END IF;
   RETURN CASE WHEN n = 1 THEN 'recorded' ELSE 'stale' END;
+END $$;
+
+CREATE FUNCTION public.media_object_withholds_v1()
+RETURNS TABLE (bucket text, object_key text) LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT w.bucket, w.object_key FROM public.media_object_withholds w WHERE w.released_at IS NULL
+   ORDER BY w.withheld_at, w.bucket, w.object_key LIMIT 10000
+$$;
+
+CREATE FUNCTION public.release_media_withhold_v1(p_bucket text, p_key text, p_note text)
+RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE n integer;
+BEGIN
+  IF p_note IS NULL OR length(btrim(p_note)) NOT BETWEEN 8 AND 300 THEN
+    RAISE EXCEPTION 'media_withhold_note_required' USING ERRCODE = '22023';
+  END IF;
+  UPDATE public.media_object_withholds
+     SET released_at = clock_timestamp(), released_by = current_user, release_note = btrim(p_note)
+   WHERE bucket = p_bucket AND object_key = p_key AND released_at IS NULL;
+  GET DIAGNOSTICS n = ROW_COUNT;
+  RETURN CASE WHEN n = 1 THEN 'released' ELSE 'not_withheld' END;
 END $$;
 
 CREATE FUNCTION public.request_media_recheck_v1(p_bucket text, p_key text)
@@ -301,13 +360,18 @@ $$;
 
 REVOKE ALL ON FUNCTION public.set_media_recheck_mode_v1(text, text, integer, interval) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.set_media_recheck_mode_v1(text, text, integer, interval) FROM anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.release_media_withhold_v1(text, text, text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.release_media_withhold_v1(text, text, text) FROM anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.media_object_withholds_v1() FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.media_object_withholds_v1() FROM anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.media_object_withholds_v1() TO service_role;
 REVOKE ALL ON FUNCTION public.media_recheck_tick_v1(text[], text) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.finish_media_recheck_v1(text, text, text, integer, text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.finish_media_recheck_v1(text, text, text, integer, text, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.request_media_recheck_v1(text, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.media_recheck_status_v1() FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.media_recheck_tick_v1(text[], text), public.finish_media_recheck_v1(text, text, text, integer, text),
+REVOKE ALL ON FUNCTION public.media_recheck_tick_v1(text[], text), public.finish_media_recheck_v1(text, text, text, integer, text, text),
   public.request_media_recheck_v1(text, text), public.media_recheck_status_v1() FROM anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.media_recheck_tick_v1(text[], text), public.finish_media_recheck_v1(text, text, text, integer, text),
+GRANT EXECUTE ON FUNCTION public.media_recheck_tick_v1(text[], text), public.finish_media_recheck_v1(text, text, text, integer, text, text),
   public.request_media_recheck_v1(text, text), public.media_recheck_status_v1() TO service_role;
 
 COMMENT ON TABLE public.media_recheck_control IS 'PLATFORM-SWEEP 24 (CS-6 item 5): the rolling re-check switch. OFF until the owner''s grant runs set_media_recheck_mode_v1(''on'', note).';

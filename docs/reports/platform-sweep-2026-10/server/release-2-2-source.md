@@ -217,7 +217,7 @@
   - The v2 policy (effective 2 Dec) already says "Stored images and videos may be re-checked later against updated lists".
   - The served policy until then (v1 plus the `safety-checks-interim` notice) describes checks at upload only.
   - So either switch on after v2 is in force, or accept the interim notice for an earlier start. No text change is proposed and no email is needed.
-- **Migration 24 `PLATFORM_SWEEP_2026-11-01_24_media_recheck.sql`** (sha256 `25c97029514956b58d725a7aa53f1823d83e00aa9facc0e339e377a539f360aa`; pre-approved; additive, new objects only; sensitive in effect once ON because it can suspend accounts). Not applied.
+- **Migration 24 `PLATFORM_SWEEP_2026-11-01_24_media_recheck.sql`** (sha256 `4be16a75ef41361322eb9bee104781be945c516e74e625dd8128f22ac98b3e85` (chunk 8, with the object fence; was `25c97029…` at chunk 6); pre-approved; additive, new objects only; sensitive in effect once ON because it can suspend accounts). Not applied.
   - **Tables:** `media_recheck_control` (one row: mode default `off`, cycle, batch, interval), `media_recheck_mode_log` (append-only) and `media_recheck_items` (one row per stored object: location, last cycle checked, outcome, retry state, last opened; never content or a digest). RLS is on; nothing is granted on the tables to anon, authenticated or service_role.
   - **`media_recheck_tick_v1` (service_role):** OFF returns `{mode:'off'}` and does nothing. ON, it:
     - starts or advances the cycle;
@@ -227,7 +227,7 @@
     - The owner it hands out is the object record's owner, else the single active reference owner, else none (never a guess).
   - `finish_media_recheck_v1`: only the claiming worker records an outcome; `held` backs off (5 minutes, doubling, at most 24 h).
   - `request_media_recheck_v1`: re-check on view. `media_recheck_status_v1`: mode, cycle and progress, never outcomes.
-- **Rollback `…_24_media_recheck.rollback.sql`** (sha256 `5e1a38f3454fd66a40c05dbef9af6e30acd960fa38d941ea602b7f419292489a`):
+- **Rollback `…_24_media_recheck.rollback.sql`** (sha256 `7593a78de242e28fc3191b9cc132cc81d8fb7156d5c64c71f8dda87b97e1c144` (chunk 8; was `5e1a38f3…`)):
   - lock-first (all three tables ACCESS EXCLUSIVE before the guard; READ COMMITTED);
   - it refuses while ON, while a claim is in flight, and once the switch has ever been used. After first use the off path is the switch, which keeps the approval log.
 - **API:**
@@ -324,6 +324,36 @@ The code is on source since round 2 (round2 §41.3; `infra/vps/recovery-backup.p
   - For android, as a finding: a 12 s total timeout is short for a mobile multipart upload through a proxy that buffers bodies.
   - Evidence: `evidence/ios722/` (commit `1a7ff143`).
 
+### 4.9 THE L1 OBJECT FENCE (chunk 8; coordinator decision on #1630): a sensitive byte-authority change
+
+**For the iMac review, named as such.** A stored object that a known-content re-check matched is **withheld at once, on every byte path, whoever owns it**. This includes the case with no single owner, where no suspension hides it. The fence is withhold-only (no byte is deleted; the sealed evidence is the preserved copy), fail-closed, logged, and reversible only by the operator after review. The case and the owner alert are unchanged. Contract **`cs6-recheck-2026-11-01.2`** (`objectFence`).
+
+- **Database** (migration 24, extended; not applied anywhere, so no new migration is needed):
+  - `media_object_withholds` holds location, the matched bytes' sha256 and `withheld_at`; on release, `released_at`, `released_by` (database user) and `release_note`. RLS is on and no API role has a grant.
+  - `finish_media_recheck_v1(..., 'match', sha256)` writes the withhold **in the same transaction as the outcome** and enqueues the existing durable CDN invalidation (`enqueue_media_invalidation_v1`, now a prerequisite). A later match withholds a released object again.
+  - `media_object_withholds_v1()` (service_role) returns the active list only.
+  - `release_media_withhold_v1(bucket, key, note)` can be executed by no API role (the database owner, after review). The row keeps the release record.
+  - The rollback also refuses once any object has been withheld.
+- **API** (`mediaArch/withheldObjects.js`): each process keeps the active list in memory.
+  - It refreshes at most every 15 s; the process that records a withhold applies it at once.
+  - A failed refresh keeps the last good list for at most 60 s, then **every byte path answers unavailable instead of the bytes**. A truncated list is never trusted. Without migration 24 (the function is missing) nothing is withheld, so the deploy order does not matter.
+- **The byte paths** (a test proves these are all of them: `createSignedUrl` exists only in the two signing modules, and every browser stream goes through the streamer):
+  1. **`storageObjectStream.js`**, the one browser byte streamer: public media, owned media, Verse resources, Showcase, Channel Hub, content delivery and the operator review screens, so nobody at Rora views the material. A withheld object is `NOT_FOUND`, exactly like a missing object, and nothing is fetched; when the fence cannot answer the result is `UPSTREAM_UNAVAILABLE`. It is not a permission check: it is about the object, whoever asks.
+  2. **`shared/resourceStorage.js` `createResourceSignedUrl`:** no link is minted (`MEDIA_WITHHELD`; the resource access answers 404 `FILE_UNAVAILABLE`).
+  3. **Channel Hub `access()`:** `CHANNEL_HUB_ATTACHMENT_NOT_FOUND` 404 and nothing is signed; when the fence cannot answer, a retryable 503.
+  4. **CDN:** the enqueued invalidation, which the runner dispatches at once.
+- **The runner:** on a match it passes the re-checked bytes' sha256, withholds locally first, and dispatches the purge. An outcome it cannot record fails the job, which the scheduler retries and then alerts the operator about.
+- **Test seam:** the vitest setup (`tests/helpers/vitestSetup.mjs`, `vitest.config.mjs` `setupFiles`) pins an empty set for suites without a database. The seam refuses in production, and a test proves no backend source outside tests/ calls it.
+- **Evidence:**
+  - `cs6ObjectFence.test` **12/12**, both ways on every path: withheld refused with nothing fetched, signed or minted; unmatched served or signed; unknown is fail-closed; the runner records the digest, withholds and purges.
+  - **Negative controls:** with the fence line removed from the streamer, or from Hub `access()`, the matching test fails.
+  - `mediaRecheck.pgproof` **14/14** (`evidence/release-2-2/media-recheck-pgproof.txt`). The new step covers: the match withholds with its digest and enqueues one invalidation; the API reads only the active list and cannot read the table or release; the owner releases with a note and the record stays; a later match re-withholds; a bad digest is refused. The rollback now refuses on a withhold record.
+  - `cs6Recheck.test` 14/14 (version `.2`).
+- **Limits:**
+  - Another API process applies a new withhold within its 15 s refresh.
+  - A signed link minted before the withhold stays valid until it expires (short-lived).
+  - Other stored copies of the same bytes are withheld when their own re-check matches (prior match), not at the first match.
+
 ## 5. Checks on this branch (so far)
 
 - whole backend vitest **3712/3712**, 258 files (3704 + the 8 new);
@@ -335,6 +365,7 @@ The code is on source since round 2 (round2 §41.3; `infra/vps/recovery-backup.p
 - chunk 5 (part B): whole vitest **3737/3737**, 261 files (+7 prescreen, +1 presend pin); `check:syntax` 0; `ciGate.test` 11/11; `stagedMediaUpload` 4/4 and `msgMediaSafetyUnits` 23/23 (node:test); 349/349 with `activationAllowed=false` after four refreshes (`accountDeletion.js` `6da56339` → `24f47473`, `stagedMediaUpload.js` `3b726800` → `43ab45a9`, `attachmentService.js` `578a78c4` → `27afdf0e`, `rora_embed_worker.py` `8fe285f5` → `b92851d8`); `checkLegalRelease` shows only the 4 inherited issues; secret scan passed.
 - chunk 6 (item 5 + worker CI): whole vitest **3751/3751**, 262 files (+14 re-check); `check:syntax` 0; `ciGate.test` 11/11; node:test `msgMediaSafetyUnits` 23/23, `operatorMediaUpload` 1/1, `stagedMediaUpload` 4/4 (`mobileRetention.proof` environmental, as on the base); 349/349 with `activationAllowed=false` after two refreshes (`storageObjectStream.js` `891f4f0b` → `90675f92`, `accountLifecycleScheduler.js` `c6c4779b` → `c51d3f04`); `checkLegalRelease` shows only the 4 inherited issues; secret scan passed.
 - chunk 7 (036 + LEGAL-SLIP-1): `legalInterimNotices` 5/5; whole vitest **3756/3756**, 263 files; 349/349 unchanged (`catalog.json` is not bound); secret scan passed.
+- chunk 8 (object fence): whole vitest **3768/3768**, 264 files; `check:syntax` 0; ciGate 11/11; `mediaRecheck.pgproof` 14/14; 349/349 with `activationAllowed=false` after four refreshes (`storageObjectStream.js` `90675f92` → `f9cb1da8`, `resourceStorage.js` `c0d960b5` → `66687a99`, `attachmentService.js` `27afdf0e` → `c15f75e7`, `verseResourceService.js` `63c34cff` → `e6d5d70b`); secret scan passed.
 
 ## 6. Next on this branch (order)
 

@@ -51,7 +51,9 @@ try {
     CREATE TABLE public.owned_media_objects (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), bucket text NOT NULL, object_key text NOT NULL, owner_user_id bigint, deleted_at timestamptz, UNIQUE (bucket, object_key));
     CREATE TABLE public.media_storage_references (bucket text NOT NULL, object_key text NOT NULL, source_table text NOT NULL, source_id text NOT NULL, owner_user_id bigint, scope_id text, active boolean NOT NULL DEFAULT true, PRIMARY KEY (bucket, object_key, source_table, source_id));
     CREATE TABLE public.media_storage_fences (bucket text NOT NULL, object_key text NOT NULL, state text NOT NULL DEFAULT 'live', PRIMARY KEY (bucket, object_key));
-    CREATE TABLE public.child_safety_preserved_media (case_reference text, bucket text, object_key text, preserved_at timestamptz DEFAULT now(), preserve_until timestamptz);`);
+    CREATE TABLE public.child_safety_preserved_media (case_reference text, bucket text, object_key text, preserved_at timestamptz DEFAULT now(), preserve_until timestamptz);
+    CREATE TABLE public.media_invalidation_fixture (n integer NOT NULL); INSERT INTO public.media_invalidation_fixture VALUES (0);
+    CREATE FUNCTION public.enqueue_media_invalidation_v1() RETURNS void LANGUAGE sql AS $$ UPDATE public.media_invalidation_fixture SET n = n + 1 $$;`);
   // The stored media: priorities, exclusions, owners and buckets the inventory must tell apart.
   await object("profile.jpg", { age: "90 days" }); await ref("profile.jpg", "user_profiles", 30);
   await db.query("INSERT INTO public.owned_media_objects (bucket, object_key, owner_user_id) VALUES ('rora-media', 'profile.jpg', 30)");
@@ -71,18 +73,19 @@ try {
 
   await step("apply: RLS tables no API role can read or write, API functions to service_role only, the switch to no API role; D-066 shape: service_role reads the status (off)", async () => {
     await db.query(MIGRATION);
-    for (const t of ["media_recheck_control", "media_recheck_mode_log", "media_recheck_items"]) {
+    for (const t of ["media_recheck_control", "media_recheck_mode_log", "media_recheck_items", "media_object_withholds"]) {
       assert.equal((await db.query("SELECT relrowsecurity r FROM pg_class WHERE oid = $1::regclass", [`public.${t}`])).rows[0].r, true, t);
       for (const role of ["service_role", "anon", "authenticated"]) for (const priv of ["SELECT", "INSERT", "UPDATE", "DELETE"]) {
         assert.equal((await db.query("SELECT has_table_privilege($1, $2, $3) v", [role, `public.${t}`, priv])).rows[0].v, false, `${role} ${priv} ${t}`);
       }
     }
     const fn = async (role, sig) => (await db.query("SELECT has_function_privilege($1, $2, 'EXECUTE') v", [role, sig])).rows[0].v;
-    for (const sig of ["public.media_recheck_tick_v1(text[], text)", "public.finish_media_recheck_v1(text, text, text, integer, text)", "public.request_media_recheck_v1(text, text)", "public.media_recheck_status_v1()"]) {
+    for (const sig of ["public.media_recheck_tick_v1(text[], text)", "public.finish_media_recheck_v1(text, text, text, integer, text, text)", "public.request_media_recheck_v1(text, text)", "public.media_recheck_status_v1()", "public.media_object_withholds_v1()"]) {
       assert.deepEqual([await fn("service_role", sig), await fn("anon", sig), await fn("authenticated", sig)], [true, false, false], sig);
     }
-    const SWITCH = "public.set_media_recheck_mode_v1(text, text, integer, interval)";
-    assert.deepEqual([await fn("service_role", SWITCH), await fn("anon", SWITCH), await fn("authenticated", SWITCH)], [false, false, false]);
+    for (const OWNER_ONLY of ["public.set_media_recheck_mode_v1(text, text, integer, interval)", "public.release_media_withhold_v1(text, text, text)"]) {
+      assert.deepEqual([await fn("service_role", OWNER_ONLY), await fn("anon", OWNER_ONLY), await fn("authenticated", OWNER_ONLY)], [false, false, false], OWNER_ONLY);
+    }
     const s = await status();
     assert.equal(s.mode, "off"); assert.equal(s.cycle, 0); assert.equal(Number(s.inventory), 0);
   });
@@ -146,6 +149,33 @@ try {
     assert.equal(await finish("resource.png", "refused", 1, "api-1", "rora-resource-private"), "recorded");
     const again = await tick();
     assert.deepEqual(again.items.map((i) => i.objectKey), [], "nothing due: the held one waits, the match is done");
+  });
+
+  await step("THE OBJECT FENCE: a match withholds the object in the same call (with its digest) and enqueues the CDN invalidation; the API reads only the active list; only the database owner releases it, with a note, and the record stays", async () => {
+    const invalidations = async () => Number((await db.query("SELECT n FROM public.media_invalidation_fixture")).rows[0].n);
+    let row = (await db.query("SELECT content_sha256, released_at FROM public.media_object_withholds WHERE object_key = 'dm-old.jpg'")).rows[0];
+    assert.ok(row, "the match of dm-old.jpg withheld it"); assert.equal(row.released_at, null);
+    assert.equal(await invalidations(), 1);
+    const list = async () => (await as(a, "service_role", "SELECT bucket, object_key FROM public.media_object_withholds_v1()")).rows.map((r) => r.object_key);
+    assert.deepEqual(await list(), ["dm-old.jpg"]);
+    for (const k of ["profile.jpg", "shared.jpg", "unreferenced.pdf", "hold-lapsed.jpg", "dm-recent.jpg"]) assert.ok(!(await list()).includes(k), `${k}: a clear/held outcome withholds nothing`);
+    assert.equal((await settle(as(a, "service_role", "SELECT * FROM public.media_object_withholds"))).code, "42501");
+    assert.equal((await settle(as(a, "service_role", "SELECT public.release_media_withhold_v1('rora-media', 'dm-old.jpg', 'api tries to release')"))).code, "42501");
+    assert.equal((await settle(db.query("SELECT public.release_media_withhold_v1('rora-media', 'dm-old.jpg', 'short')"))).code, "22023");
+    assert.equal((await db.query("SELECT public.release_media_withhold_v1('rora-media', 'dm-old.jpg', 'operator reviewed: fixture release') r")).rows[0].r, "released");
+    assert.deepEqual(await list(), []);
+    assert.equal((await db.query("SELECT public.release_media_withhold_v1('rora-media', 'dm-old.jpg', 'operator reviewed: fixture release') r")).rows[0].r, "not_withheld");
+    row = (await db.query("SELECT released_by, release_note FROM public.media_object_withholds WHERE object_key = 'dm-old.jpg'")).rows[0];
+    assert.deepEqual(row, { released_by: "postgres", release_note: "operator reviewed: fixture release" });
+    // A digest is recorded with the match, and a later match re-withholds a released object.
+    await db.query("UPDATE public.media_recheck_items SET claimed_at = now(), claimed_by = 'api-1', checked_cycle = 0, outcome = NULL WHERE object_key = 'dm-old.jpg'");
+    const digest = "b".repeat(64);
+    assert.equal(await as(a, "service_role", "SELECT public.finish_media_recheck_v1('rora-media', 'dm-old.jpg', 'api-1', 1, 'match', $1) r", [digest]).then((r) => r.rows[0].r), "recorded");
+    row = (await db.query("SELECT content_sha256, released_at, released_by FROM public.media_object_withholds WHERE object_key = 'dm-old.jpg'")).rows[0];
+    assert.deepEqual(row, { content_sha256: digest, released_at: null, released_by: null });
+    assert.deepEqual(await list(), ["dm-old.jpg"]);
+    assert.equal(await invalidations(), 2);
+    assert.equal((await settle(as(a, "service_role", "SELECT public.finish_media_recheck_v1('rora-media', 'x', 'api-1', 1, 'match', 'not-a-digest')"))).code, "22023");
   });
 
   await step("cycle: completes when nothing is due, rests for the minimum interval, then cycle 2 re-checks everything except a match", async () => {
@@ -214,6 +244,9 @@ try {
     assert.equal(r.ok, false); assert.match(r.message, /in flight/);
     await db.query("UPDATE public.media_recheck_items SET claimed_at = NULL, claimed_by = NULL");
     r = await settle(db.query(ROLLBACK)); await db.query("ROLLBACK").catch(() => {});
+    assert.equal(r.ok, false); assert.match(r.message, /has been withheld/);
+    await db.query("DELETE FROM public.media_object_withholds"); // the fixture's own record, to reach the next guard
+    r = await settle(db.query(ROLLBACK)); await db.query("ROLLBACK").catch(() => {});
     assert.equal(r.ok, false); assert.match(r.message, /has been used/);
     assert.equal(Number((await db.query("SELECT count(*) n FROM public.media_recheck_mode_log")).rows[0].n), 2);
   });
@@ -222,7 +255,7 @@ try {
     await db.query("DELETE FROM public.media_recheck_mode_log"); // the fixture's own rows: the state before any grant used the switch
     let r = await settle(db.query(ROLLBACK));
     assert.equal(r.ok, true, r.message);
-    assert.equal((await db.query("SELECT to_regclass('public.media_recheck_items') IS NULL g")).rows[0].g, true);
+    assert.equal((await db.query("SELECT to_regclass('public.media_recheck_items') IS NULL AND to_regclass('public.media_object_withholds') IS NULL g")).rows[0].g, true);
     assert.equal((await settle(db.query(ROLLBACK))).ok, false); await db.query("ROLLBACK").catch(() => {});
     for (const [file, lock] of [[ROLLBACK, true], [UNLOCKED_ROLLBACK, false]]) {
       await db.query(MIGRATION);
