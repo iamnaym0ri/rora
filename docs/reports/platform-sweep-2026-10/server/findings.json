@@ -1416,15 +1416,17 @@
       "backend-logic/verseArch/verseService.js:14392 @ e298456f (createAestheticPost): review: { status: 'in_review', reason: gateBlock.holdReason } with no stage/admission; compare moderationArch/moderation/publicationEditGate.js:188 (stage: holdStageOf(block)) and publicationReview.js getPostPublicationReview (stage + admission)",
       "backend-logic/verseArch/recipes/showcaseRuntimeService.js:1335 @ e298456f: the same review shape without stage; roraArch/services/profileMainPostsService.js:79 likewise",
       "live, read-only (server-verify-release, 1 Nov): posts 3494 (iPhone, 21:40:04Z) and 3495 (A16, 21:49:28Z) were automatic publication-gate holds: 'Queued media for safety review' then the worker; moderation subject states created since 21:38Z: 3 visible/clean; media jobs done 3, skipped 1; 0 privilege_audit_log and 0 verse_moderation_actions rows in the window (no person involved); both posts released automatically (iPhone: released read 21:40:49Z device)",
-      "installed: both phones showed the in-review notice on create (android #1693 R221-A1; iPhone #1692 receipt line 65); pre-existing: the iPhone showed it for post 3491 on release 2 (release-receipt-2.md §1)"
+      "installed: both phones showed the in-review notice on create (android #1693 R221-A1; iPhone #1692 receipt line 65); pre-existing: the iPhone showed it for post 3491 on release 2 (release-receipt-2.md §1)",
+      "server half on source 4ab7a75d (server/platform-sweep-22 and -22-r; release 2.2.2): publicationReviewForHeldBlock / publicationReviewFromState; createAestheticPost, createShowcaseWork and the profile posts list answer review { status, reason, stage, admission }; getPostPublicationReview uses the owner view. publicationGateEdits 62/62 (+9), profileMainPostsReviewStage 4/4, cs6SendContract 4/4 (contract cs6-send-2026-11-01.4); negative control on e298456f: 11/13 new tests fail; whole vitest 3800/3800"
     ],
-    "proof": "source + live (aggregates) + installed observation",
-    "status": "open",
+    "proof": "source + fixture (handler-level) + live classification",
+    "status": "fixed-unverified",
     "supersedes": [
       "android R221-A1 (server half)"
     ],
     "proposed_fix": "server: add stage: holdStageOf(gateBlock) and the owner admission view to the create review on the Aesthetic, Showcase and profile-main-posts paths (additive, as publicationEditGate). android: keep stage/admission through the sanitizer and render an automated hold as a normal post (no notice); keep the notice for stage human or absent. Fails safe today (truthful notice; no leak)",
-    "owner_decision_needed": false
+    "owner_decision_needed": false,
+    "release_2_2_2": "MISSING: android's client half (keep stage/admission; automated = normal post), the iMac's delta review, the 2.2.2 release and an installed post proof showing no notice for an automated hold"
   },
   {
     "id": "PS-FUNC-API-066",
@@ -1441,6 +1443,24 @@
     "status": "deferred",
     "supersedes": [],
     "proposed_fix": "post-launch: a prestage contract for posts and native rooms (stage on pick, L1 at stage, L2 prescreen) plus the client pick-time upload; latency only, the send path is already invisible",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-API-067",
+    "workstream": "A",
+    "surface": "api",
+    "title": "Verse post create responses echo the stored publication-gate block (post.metadata.moderationGate: hold reason, reason codes, check counts such as the number of terms or patterns) to the author",
+    "criterion": "OWASP ASVS 5.0.0 L2 V8.2 (data minimisation in responses); MAIN-B5 C5-6.7 (owner-safe moderation detail); found while fixing PS-FUNC-API-065, 1 Nov 2026",
+    "severity": "P3",
+    "evidence": [
+      "backend-logic/verseArch/verseService.js projectVersePostForResponse @ 4ab7a75d: returns post.metadata unchanged, including moderationGate",
+      "the gate only ever writes non-restricted codes into a block (publicationGate.js: ILLEGAL_CONTENT is the REJECTED path and is never stored; restricted codes come from L1 admission refusals and worker results, which write subject state), so no child-safety code reaches the author this way today",
+      "fixture: publicationGateEdits.test.mjs (a synthetic restricted code placed in a block appears in post.metadata.moderationGate of the create response; the review object withholds it)"
+    ],
+    "proof": "source + fixture",
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "post-launch: an owner-safe projection of metadata.moderationGate in author responses (hold, holdReason and heldAt only), after checking which clients read the field; not additive, so not in 2.2.2",
     "owner_decision_needed": false
   }
 ]
