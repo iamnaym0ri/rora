@@ -1,0 +1,28 @@
+(node:60105) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+postgres (PostgreSQL) 18.4
+PASS apply: two RLS tables (service_role SELECT+DELETE only, no API role), three nullable columns, two triggers, cancel EXECUTE for service_role only
+PASS a legacy send (no operation) is unchanged: written, no receipt
+PASS a reliable send writes its receipt in the same transaction (user from the persona, the message id)
+PASS the same operation again aborts on the receipt key (23505): still one message
+PASS two connections send the same operation at once: exactly one message
+PASS cancel: before the send writes a tombstone and the send is refused (RMS10); after a commit it answers committed with the message
+PASS a cancel waits for an insert of the same operation still in flight, then answers committed (no tombstone)
+PASS a replacement of my own failed original commits and records replaces_message_id
+PASS two different operations replace the same original at once: exactly one replacement
+PASS refused, nothing written: the original is still checking (replacement_original_not_failed)
+PASS refused, nothing written: the original was released (delivered) (replacement_original_not_failed)
+PASS refused, nothing written: the original awaits a person (replacement_original_not_failed)
+PASS refused, nothing written: the original was removed by moderation (replacement_original_removed)
+PASS refused, nothing written: the original is quarantined (replacement_original_removed)
+PASS refused, nothing written: the original belongs to another account (replacement_original_not_owned)
+PASS refused, nothing written: the original was sent by my other persona (replacement_original_not_owned)
+PASS refused, nothing written: the replacement goes to another room (replacement_target_mismatch)
+PASS refused, nothing written: the replacement goes to another channel (replacement_target_mismatch)
+PASS refused: a replacement of a message that does not exist, and a replacement without an operation (RMS12)
+PASS D-066 shape: service_role reads both tables; it cannot write a receipt or tombstone directly (42501)
+PASS control: with the guard trigger disabled and the replaces key dropped, two replacements of one original both commit (the database rules are what prevent it)
+PASS rollback refuses while receipts exist (keep them), and while a reliable send is in flight it waits at its lock, then refuses
+PASS rollback with nothing stored removes every object 22 added; legacy sends still work; a second rollback refuses; forward works again
+
+verseChatOperations.pgproof: all checks passed

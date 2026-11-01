@@ -1,0 +1,10 @@
+postgres (PostgreSQL) 18.4
+[17:19:44.379] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+REPRODUCED: two pre-commit resolutions, 2 committed post references to one stage; second commit saw published.
+CONTROL PASS: a new resolve after publication is refused.
+CONTROL PASS: expired stage rejected at resolver and finalizer; no third post.
+Exact finalizer sha256 7ca27aaa25c917973771cdc6d885f9cd6628b3b2d5955f14d13b784dc2e3746a

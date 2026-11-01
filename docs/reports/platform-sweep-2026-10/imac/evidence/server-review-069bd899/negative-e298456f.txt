@@ -1,0 +1,509 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/review-069bd899-control-e298456f/backend-logic
+
+ ❯ tests/profileMainPostsReviewStage.test.mjs (6 tests | 4 failed) 23ms
+     × an automated check says automated / checking; the post stays held (in_review) but is the author's own post (#286) 12ms
+     × a person's queue stays human / awaiting_review with the owner-safe reason 4ms
+     × an escalated hold is human and never names a restricted child-safety code 2ms
+     × #286: every held post of the author (automated, human or escalated) carries its content; others get none of it 1ms
+[17:19:44.647] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+ ❯ tests/publicationGateEdits.test.mjs (67 tests | 13 failed) 100ms
+     × Aesthetic/Reader create: an automated check says automated / checking, and the hold is unchanged 14ms
+     × Aesthetic/Reader create: a person's queue stays human / awaiting_review, with the owner-safe reason 2ms
+     × a restricted child-safety code is never named to the author; the stored block keeps it 1ms
+     × an uncertain hold (gate error) is never called automated 2ms
+     × an uncertain hold (required check switched off) is never called automated 1ms
+     × Showcase create: automated says automated / checking; a person's queue stays human 1ms
+     × Showcase create: a restricted code is withheld and an approved create has no review 1ms
+     × author feedback reads (Main create, replays, edits) name no restricted code the worker wrote 1ms
+     × the staged object becomes the post's media item; nothing is uploaded again 1ms
+     × files and stagedMedia together are refused; nothing is resolved or created 5ms
+     × a malformed stagedMedia is refused (400), never ignored 1ms
+     × an expired stage answers 410 and creates nothing 1ms
+     × the stage scope uses the kernel verseType normalisation (aesthetic -> aesthetics) 1ms
+[17:19:46.468] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[17:19:46.470] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[17:19:46.473] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:19:46.475] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:19:46.480] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:19:46.485] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[17:19:46.500] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "feedService.post"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[17:19:46.502] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "createAestheticPost"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[17:19:46.503] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "createAestheticPost"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[17:19:46.504] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "createAestheticPost"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[17:19:46.505] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:19:46.506] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[17:19:46.524] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:19:46.538] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:19:46.540] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:19:46.541] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:19:46.543] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:19:46.544] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:19:46.548] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:19:46.553] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:19:46.554] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:19:46.555] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:19:46.556] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 17 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/profileMainPostsReviewStage.test.mjs > PS-FUNC-API-065: the author's profile post list answers the stage and the owner admission view > an automated check says automated / checking; the post stays held (in_review) but is the author's own post (#286)
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/profileMainPostsReviewStage.test.mjs:85:30
+     83|     expect(held.publication.status).toBe("in_review");
+     84|     // Owner rule #286: the author's held post carries its own content…
+     85|     expect(held.unavailable).toBe(false);
+       |                              ^
+     86|     expect(JSON.stringify(held)).toContain("[sweep-test] 3501");
+     87|     expect(held.review).toEqual({ status: "in_review", reason: "uncert…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/17]⎯
+
+ FAIL  tests/profileMainPostsReviewStage.test.mjs > PS-FUNC-API-065: the author's profile post list answers the stage and the owner admission view > a person's queue stays human / awaiting_review with the owner-safe reason
+AssertionError: expected { status: 'in_review', …(1) } to deeply equal { status: 'in_review', …(3) }
+
+- Expected
++ Received
+
+  {
+-   "admission": {
+-     "reasonCode": "targeted_harassment",
+-     "since": "2026-11-01T21:49:28.000Z",
+-     "state": "awaiting_review",
+-   },
+    "reason": "awaiting_human_review",
+-   "stage": "human",
+    "status": "in_review",
+  }
+
+ ❯ tests/profileMainPostsReviewStage.test.mjs:92:37
+     90|   test("a person's queue stays human / awaiting_review with the owner-…
+     91|     const { body } = await list(OWNER);
+     92|     expect(item(body, 3502).review).toEqual({ status: "in_review", rea…
+       |                                     ^
+     93|       admission: { state: "awaiting_review", since: HELD_AT, reasonCod…
+     94|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/17]⎯
+
+ FAIL  tests/profileMainPostsReviewStage.test.mjs > PS-FUNC-API-065: the author's profile post list answers the stage and the owner admission view > an escalated hold is human and never names a restricted child-safety code
+AssertionError: expected { status: 'in_review', …(1) } to deeply equal { status: 'in_review', …(3) }
+
+- Expected
++ Received
+
+  {
+-   "admission": {
+-     "since": "2026-11-01T21:49:28.000Z",
+-     "state": "awaiting_review",
+-   },
+    "reason": "uncertain_result",
+-   "stage": "human",
+    "status": "in_review",
+  }
+
+ ❯ tests/profileMainPostsReviewStage.test.mjs:98:30
+     96|     const { body } = await list(OWNER);
+     97|     const escalated = item(body, 3503);
+     98|     expect(escalated.review).toEqual({ status: "in_review", reason: "u…
+       |                              ^
+     99|       admission: { state: "awaiting_review", since: HELD_AT } });
+    100|     expect(JSON.stringify(escalated)).not.toContain("child_safety_revi…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/17]⎯
+
+ FAIL  tests/profileMainPostsReviewStage.test.mjs > PS-FUNC-API-065: the author's profile post list answers the stage and the owner admission view > #286: every held post of the author (automated, human or escalated) carries its content; others get none of it
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/profileMainPostsReviewStage.test.mjs:114:42
+    112|     const { body } = await list(OWNER);
+    113|     for (const id of [3501, 3502, 3503]) {
+    114|       expect(item(body, id).unavailable).toBe(false);
+       |                                          ^
+    115|       expect(JSON.stringify(item(body, id))).toContain(`[sweep-test] $…
+    116|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/17]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > PS-FUNC-API-065: a held create answers the stage and the owner admission view > Aesthetic/Reader create: an automated check says automated / checking, and the hold is unchanged
+AssertionError: expected { status: 'in_review', …(1) } to deeply equal { status: 'in_review', …(3) }
+
+- Expected
++ Received
+
+  {
+-   "admission": {
+-     "since": "2026-11-01T23:19:46.523Z",
+-     "state": "checking",
+-   },
+    "reason": "uncertain_result",
+-   "stage": "automated",
+    "status": "in_review",
+  }
+
+ ❯ tests/publicationGateEdits.test.mjs:662:34
+    660|     expect(response.statusCode).toBe(200);
+    661|     expect(stored()).toMatchObject({ hold: true, holdReason: "uncertai…
+    662|     expect(response.body.review).toEqual({ status: "in_review", reason…
+       |                                  ^
+    663|       admission: { state: "checking", since: stored().heldAt } });
+    664|     await agreesWithLaterRead(response.body.review);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/17]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > PS-FUNC-API-065: a held create answers the stage and the owner admission view > Aesthetic/Reader create: a person's queue stays human / awaiting_review, with the owner-safe reason
+AssertionError: expected { status: 'in_review', …(1) } to deeply equal { status: 'in_review', …(3) }
+
+- Expected
++ Received
+
+  {
+-   "admission": {
+-     "reasonCode": "targeted_harassment",
+-     "since": "2026-11-01T23:19:46.538Z",
+-     "state": "awaiting_review",
+-   },
+    "reason": "awaiting_human_review",
+-   "stage": "human",
+    "status": "in_review",
+  }
+
+ ❯ tests/publicationGateEdits.test.mjs:670:34
+    668|     expect(response.statusCode).toBe(200);
+    669|     expect(stored()).toMatchObject({ hold: true, holdReason: "awaiting…
+    670|     expect(response.body.review).toEqual({ status: "in_review", reason…
+       |                                  ^
+    671|       admission: { state: "awaiting_review", since: stored().heldAt, r…
+    672|     await agreesWithLaterRead(response.body.review);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/17]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > PS-FUNC-API-065: a held create answers the stage and the owner admission view > a restricted child-safety code is never named to the author; the stored block keeps it
+AssertionError: expected { status: 'in_review', …(1) } to deeply equal { status: 'in_review', …(3) }
+
+- Expected
++ Received
+
+  {
+-   "admission": {
+-     "since": "2026-11-01T23:19:46.539Z",
+-     "state": "awaiting_review",
+-   },
+    "reason": "awaiting_human_review",
+-   "stage": "human",
+    "status": "in_review",
+  }
+
+ ❯ tests/publicationGateEdits.test.mjs:678:34
+    676|     const response = await createReader();
+    677|     expect(stored().reasonCodes).toEqual(["child_safety_review_priorit…
+    678|     expect(response.body.review).toEqual({ status: "in_review", reason…
+       |                                  ^
+    679|       admission: { state: "awaiting_review", since: stored().heldAt } …
+    680|     // (The post projection echoes metadata.moderationGate, which the …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/17]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > PS-FUNC-API-065: a held create answers the stage and the owner admission view > an uncertain hold (gate error) is never called automated
+ FAIL  tests/publicationGateEdits.test.mjs > PS-FUNC-API-065: a held create answers the stage and the owner admission view > an uncertain hold (required check switched off) is never called automated
+AssertionError: expected { status: 'in_review', …(1) } to match object { status: 'in_review', …(2) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "admission": {
+-     "state": "awaiting_review",
+-   },
+-   "stage": "human",
+    "status": "in_review",
+  }
+
+ ❯ tests/publicationGateEdits.test.mjs:690:36
+    688|       const response = await createReader();
+    689|       expect(stored().hold).toBe(true);
+    690|       expect(response.body.review).toMatchObject({ status: "in_review"…
+       |                                    ^
+    691|       await agreesWithLaterRead(response.body.review);
+    692|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/17]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > PS-FUNC-API-065: a held create answers the stage and the owner admission view > Showcase create: automated says automated / checking; a person's queue stays human
+AssertionError: expected { status: 'in_review', …(1) } to deeply equal { status: 'in_review', …(3) }
+
+- Expected
++ Received
+
+  {
+-   "admission": {
+-     "since": "2026-11-01T23:19:46.544Z",
+-     "state": "checking",
+-   },
+    "reason": "uncertain_result",
+-   "stage": "automated",
+    "status": "in_review",
+  }
+
+ ❯ tests/publicationGateEdits.test.mjs:705:30
+    703|     const automated = await createShowcase();
+    704|     expect(stored().hold).toBe(true);
+    705|     expect(automated.review).toEqual({ status: "in_review", reason: "u…
+       |                              ^
+    706|       admission: { state: "checking", since: stored().heldAt } });
+    707|     await agreesWithLaterRead(automated.review);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/17]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > PS-FUNC-API-065: a held create answers the stage and the owner admission view > Showcase create: a restricted code is withheld and an approved create has no review
+AssertionError: expected { status: 'in_review', …(1) } to deeply equal { status: 'in_review', …(3) }
+
+- Expected
++ Received
+
+  {
+-   "admission": {
+-     "since": "2026-11-01T23:19:46.545Z",
+-     "state": "awaiting_review",
+-   },
+    "reason": "awaiting_human_review",
+-   "stage": "human",
+    "status": "in_review",
+  }
+
+ ❯ tests/publicationGateEdits.test.mjs:722:31
+    720|     mocks.gateOverride = RESTRICTED;
+    721|     const restricted = await createShowcase();
+    722|     expect(restricted.review).toEqual({ status: "in_review", reason: "…
+       |                               ^
+    723|       admission: { state: "awaiting_review", since: stored().heldAt } …
+    724|     mocks.creates.length = 0;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/17]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > PS-FUNC-API-065: a held create answers the stage and the owner admission view > author feedback reads (Main create, replays, edits) name no restricted code the worker wrote
+AssertionError: expected { status: 'in_review', …(3) } to deeply equal { status: 'in_review', …(3) }
+
+- Expected
++ Received
+
+@@ -1,7 +1,8 @@
+  {
+    "admission": {
++     "reasonCode": "child_safety_review_priority",
+      "since": "2026-11-01T00:00:00.000Z",
+      "state": "awaiting_review",
+    },
+    "reason": "uncertain_result",
+    "stage": "human",
+
+ ❯ tests/publicationGateEdits.test.mjs:737:20
+    735|       updated_at: "2026-11-01T00:00:05.000Z" };
+    736|     const review = await getPostPublicationReview(POST);
+    737|     expect(review).toEqual({ status: "in_review", reason: "uncertain_r…
+       |                    ^
+    738|       admission: { state: "awaiting_review", since: "2026-11-01T00:00:…
+    739|     expect(JSON.stringify(review)).not.toContain("child_safety_review_…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/17]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > PS-FUNC-API-066: a Verse post create consumes staged media > the staged object becomes the post's media item; nothing is uploaded again
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/publicationGateEdits.test.mjs:771:30
+    769|     expect(response.statusCode).toBe(200);
+    770|     expect(mocks.uploads).toHaveLength(0);
+    771|     expect(mocks.stageCalls).toHaveLength(1);
+       |                              ^
+    772|     expect(mocks.stageCalls[0]).toMatchObject({ kind: "verse_post", us…
+    773|       stagedMedia: { operationId: OP, items: [{ slot: 0, source: SOURC…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/17]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > PS-FUNC-API-066: a Verse post create consumes staged media > files and stagedMedia together are refused; nothing is resolved or created
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ tests/publicationGateEdits.test.mjs:782:33
+    780|     const file = { originalname: "x.png", mimetype: "image/png", size:…
+    781|     const response = await createPost({ stagedMedia: { operationId: OP…
+    782|     expect(response.statusCode).toBe(400);
+       |                                 ^
+    783|     expect(response.body.code).toBe("staged_media_mixed");
+    784|     expect(mocks.stageCalls).toHaveLength(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/17]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > PS-FUNC-API-066: a Verse post create consumes staged media > a malformed stagedMedia is refused (400), never ignored
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ tests/publicationGateEdits.test.mjs:790:33
+    788|     mocks.recipeKey = "discovery_loop";
+    789|     const response = await createPost({ stagedMedia: { operationId: OP…
+    790|     expect(response.statusCode).toBe(400);
+       |                                 ^
+    791|     expect(response.body.code).toBe("invalid_attachment_source");
+    792|     expect(mocks.creates).toHaveLength(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/17]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > PS-FUNC-API-066: a Verse post create consumes staged media > an expired stage answers 410 and creates nothing
+AssertionError: expected 200 to be 410 // Object.is equality
+
+- Expected
++ Received
+
+- 410
++ 200
+
+ ❯ tests/publicationGateEdits.test.mjs:799:33
+    797|     mocks.stageError = mediaError("media_upload_expired");
+    798|     const response = await createPost({ stagedMedia: { operationId: OP…
+    799|     expect(response.statusCode).toBe(410);
+       |                                 ^
+    800|     expect(mocks.creates).toHaveLength(0);
+    801|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/17]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > PS-FUNC-API-066: a Verse post create consumes staged media > the stage scope uses the kernel verseType normalisation (aesthetic -> aesthetics)
+AssertionError: expected undefined to deeply equal { verseType: 'aesthetics' }
+
+- Expected:
+{
+  "verseType": "aesthetics",
+}
+
++ Received:
+undefined
+
+ ❯ tests/publicationGateEdits.test.mjs:806:40
+    804|     mocks.staged = [STAGED];
+    805|     await createPost({ stagedMedia: { operationId: OP, items: [{ slot:…
+    806|     expect(mocks.stageCalls[0]?.scope).toEqual({ verseType: "aesthetic…
+       |                                        ^
+    807|   });
+    808| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/17]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  17 failed | 56 passed (73)
+   Start at  17:19:40
+   Duration  6.24s (transform 4.56s, setup 91ms, import 6.67s, tests 123ms, environment 0ms)

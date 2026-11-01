@@ -1,5 +1,15 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest server delta: CHANGES-REQUIRED on069bd899 (release2.2.2).**
+[server-review-069bd899.md](server-review-069bd899.md) records one P2,
+PS-FUNC-API-728: two creates resolve one stored stage, then the finalizer accepts
+both references. Real resolver/exact finalizer reproduce on disposablePG18.4.
+065/owner-only held content, admission ordering and retained room guarantees
+accepted;133focused tests and33retained SQL checks pass. CI exceptions match
+the approved verseNav/POST_CREATED fold; final assembly still needs all gates.
+No product, phone or production action. Prior2.2.1 release verification#1695
+and cleanup#1692 carry; no repeated install or social test.
+
 **Latest server delta: CHANGES-REQUIRED on37f15ac0 (release2.1).**
 [server-review-37f15ac0.md](server-review-37f15ac0.md) records one blocking P1,
 PS-SEC-DB-721: rollback misses an in-flight Apple token write, then drops the

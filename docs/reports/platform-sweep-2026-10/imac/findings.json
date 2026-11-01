@@ -556,5 +556,26 @@
     "supersedes": [],
     "proposed_fix": "Implemented and independently accepted on source/disposable database; production application/catalog/runtime receipt remain grant-scoped.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-728",
+    "workstream": "B",
+    "surface": "api",
+    "title": "Competing creates can consume the same composer stage twice",
+    "criterion": "OWASP ASVS 5.0.0 Level 2 (pinned 2026-10-28); PLATFORM-SWEEP r3 PS-FUNC-API-066 composer staging acceptance: published stages are never reused",
+    "severity": "P2",
+    "evidence": [
+      "backend-logic/shared/composerStagedMedia.js:192 @ 069bd8995123d3222a6ed0e84b91f75031d4a4d7",
+      "backend-logic/verseArch/verseService.js:14173 @ 069bd8995123d3222a6ed0e84b91f75031d4a4d7",
+      "backend-logic/scripts/sql/2026-09-13_protected_conversations.sql:621 @ 069bd8995123d3222a6ed0e84b91f75031d4a4d7",
+      "I/D: actual candidate resolver twice before inserts, exact finalizer on disposable PostgreSQL18.4: two committed post references to one stage. Sequential published resolve and expired insert refused. Reference extraction/account availability are fixture doubles; no production/PostgREST claim.",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-069bd899/stage-consumption-probe.mjs",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-069bd899/stage-consumption-probe.txt",
+      "docs/reports/platform-sweep-2026-10/imac/server-review-069bd899.md"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Atomically bind a new composer stage to its consuming operation/parent in the create/send transaction. Reject a second consumer while preserving same-operation replay, failed-insert rollback, room replacement and legitimate forwards. Add competing full-create proof including unkeyed Aesthetic.",
+    "owner_decision_needed": false
   }
 ]
