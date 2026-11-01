@@ -1,0 +1,98 @@
+{
+  "contract": "cs6-presend",
+  "version": "cs6-presend-2026-11-01.1",
+  "register": "PS-SAFE-API-912 (CS-6 item 1, scan while composing). Answers android CS6-PRESEND-1 (#1603, release22-contract-request.json @ 391f0d4f). Supersedes cs6-send-2026-10-31.3 'deferred.CS6-PRESEND-1' for release 2.2.",
+  "decision": "Owner, 30 Oct (CS-6 item 1): start the upload and both checks the moment a file is attached, not when Send is pressed, so they usually finish while the user is still typing. Coordinator, 1 Nov: build it in release 2.2.",
+  "status": "SHAPE FIXED. Part A (stage on selection with the EXISTING stage routes; L1 at stage) is live behaviour today: clients can adopt it now. Part B (the server's L2 prescreen of a stored stage) is the next server chunk on server/platform-sweep-22; it is invisible to clients (no new field, route or state). Every route, field and limit cited here is pinned to the code by tests/cs6PresendContract.test.mjs.",
+  "principles": [
+    "No new pre-send content: a stage is a private object of its owner, never a message, post, activity, notification or anything a recipient can see.",
+    "The attachment's identity is its stage; the server computes the SHA-256 of the exact stored bytes (never trusted from the client) and binds the stage to the owner.",
+    "L1 (known-content check) runs when the stage is stored, synchronously, before the bytes are kept (CHILD-SAFETY-L1). L2 (nudity screening) is prescreened right after (part B) and its answer is kept per owner by content for 30 days (media_screening_results, migration MEDIA_SAFETY 11): the subject's normal screening after Send reuses it instead of calling the provider again.",
+    "Send never waits for a check: cs6-send-2026-10-31.3 is unchanged (the sender sees the message at once with no scan label; the recipient sees it only once every check has passed; a refusal removes the sender's copy like a moderation removal; an exhausted check shows 'Couldn't be sent').",
+    "Nothing about a check (L1, L2, provider, verdict) is ever exposed to the sender or anyone else."
+  ],
+  "surfaces": {
+    "main_dm": {
+      "existing": true,
+      "stage": "POST /rora/main/messages/threads/:threadId/uploads/:operationId/:slot (multipart: one file + its source identity {name, type, size, sha256})",
+      "status": "POST /rora/main/messages/threads/:threadId/uploads/:operationId/:slot/status (the same source identity; read-only)",
+      "commit": "POST /rora/main/messages/send-staged with stagedAttachments [{slot, source}] in display order (+ the message body), under the operation id",
+      "selectionRule": "Create the send operation id when the composer first gets an attachment (or opens), and stage each file into its own slot AS SOON AS IT IS PICKED. The text, reply and slot list are only fixed at Send.",
+      "identity": "A stage is (account, thread, operation, slot). The server recomputes the bytes' SHA-256; the stage key binds the account, so no other account can reference it.",
+      "edits": {
+        "text_or_reply": "free until Send: stages are unaffected",
+        "remove": "leave the slot out of stagedAttachments; the unreferenced stage expires",
+        "reorder": "list the slots in the new order",
+        "replace": "stage the new file in a NEW slot. The same slot with different bytes is refused (media_upload_key_conflict): a slot is never reused for other bytes",
+        "slots": "0 to MESSAGE_ATTACHMENT_MAX_FILES - 1 per operation"
+      },
+      "afterCommitOrDecision": "Once the operation committed (receipt) a new upload into it is 409 operation_already_committed; a cancelled operation refuses uploads. A NEW message needs a NEW operation id. Re-staging the same bytes under a new operation costs an upload but no rescan (both checks are reused by content)."
+    },
+    "look_into": {
+      "existing": true,
+      "stage": "POST /rora/main/messages/look-into/:verseKey/threads/:threadId/uploads/:uploadId/:slot",
+      "status": "POST /rora/main/messages/look-into/:verseKey/threads/:threadId/uploads/:uploadId/:slot/status",
+      "commit": "POST /rora/main/messages/look-into/operations/:operationId/send (uploadId = operationId)",
+      "selectionRule": "as main_dm: the uploadId is the send operation id, created at first attachment; stage on pick.",
+      "edits": "as main_dm"
+    },
+    "channel_hub": {
+      "existing": true,
+      "stage": "POST /verses/:verseId/channel-hub/attachments/stage (unchanged: already staged on selection; clientAttachmentId identifies the file)",
+      "commit": "POST /verses/:verseId/channel-hub/messages/send with attachments [{clientAttachmentId, name, mediaType}] (up to CHANNEL_HUB_MAX_ATTACHMENTS)",
+      "selectionRule": "unchanged"
+    },
+    "showcase_work": {
+      "existing": true,
+      "stage": "POST /verses/:verseId/showcase/media (its own pre-Work staging; upload-status-2026-10-30.2 governs identity, status, discard and expiry)",
+      "selectionRule": "unchanged; do not reuse this contract for other surfaces"
+    },
+    "native_verse_room": {
+      "existing": false,
+      "today": "multipart at Send (POST /verses/chat/send, one file); retries: cs6-room-retry-2026-11-01.2",
+      "in_2_2": "NOT pre-staged. The checks start when Send uploads the file. Both checks are still reused by content, so a retry or a re-send of the same bytes is not rescanned.",
+      "why": "no stage route or table exists for rooms; adding one is a new write path (owner Part 4: no new features beyond the decided items). Recorded as the remaining gap of CS-6 item 1."
+    },
+    "posts": {
+      "existing": false,
+      "today": "multipart at create (Main /rora/main/content/create; Verse aesthetic posts)",
+      "in_2_2": "NOT pre-staged. cs6-send .3 already shows the author the post at once; others see it once it clears.",
+      "why": "as native_verse_room"
+    }
+  },
+  "partB_prescreen": {
+    "state": "TO BUILD (next server chunk, release 2.2)",
+    "what": "When a stage on main_dm, look_into, channel_hub or showcase_work is stored (L1 already cleared), the server queues one L2 prescreen of that object for its owner. The media worker screens the bytes exactly as it would screen the sent subject and stores the provider's answer in media_screening_results. It decides nothing: no release, hold, removal or notice, and no subject state.",
+    "effect": "After Send, the subject's normal L2 screening finds the stored answer (same bytes, owner, capability, provider, model, rendition) and decides at once instead of waiting for the provider.",
+    "failure": "A prescreen that fails or has not finished changes nothing: the subject's own screening runs as today (fail closed, automatic retries, 'Couldn't be sent' when exhausted).",
+    "limits": "One prescreen per stored stage, deduplicated by (owner, sha256); expired or discarded stages are skipped; bounded rate inside the provider budget; nothing is prescreened for a stage whose L1 did not clear.",
+    "client": "nothing to do: no field, route, status or label"
+  },
+  "recovery": {
+    "lost_stage_reply": "read the slot status with the same source identity: stored (use it), absent (stage again, same slot, same bytes), media_upload_key_conflict (other bytes in that slot: use a new slot), media_upload_expired (stage again in a new operation or slot).",
+    "lost_commit_reply": "the operation's status read (Main: the reliable action status for kind main_message; Look Into: POST .../operations/:operationId/status). Never send again under a new operation before the status read answers.",
+    "restart_or_background": "keep the operation id, slot list and source identities durably with the draft; on return, read each slot's status before Send.",
+    "account_or_destination_change": "a stage is bound to its account and thread: a different account or thread needs a new operation and new stages.",
+    "expired_stage": "media_upload_expired is definite: stage again (a new slot or operation). Its checks are reused by content.",
+    "bare_404_or_timeout": "unknown, never 'absent': read the status again; do not resend."
+  },
+  "refusals": {
+    "at_stage": "the CS-1 refusals (cs1-scan contract): a type the pipeline can't scan, and file_too_large_to_check for a file over a scan limit. An L1 match is refused generically (no detail). All are definite: keep the draft text, remove that file; never auto-retry the same bytes.",
+    "after_send": "cs6-send .3: an L2 refusal removes the sender's copy like a moderation removal (with the community-guidelines link); an exhausted check ends 'Couldn't be sent' (failed); for a native room message the retry is cs6-room-retry."
+  },
+  "disposal": {
+    "expiry": "an unreferenced stage lives 24 hours (media_upload_stages.expires_at default), then the cleaner removes its bytes; cleaned records are purged 30 days later.",
+    "explicit": "no discard route for main_dm/look_into stages in 2.2: leaving a slot out of the send is enough, and nothing about it is visible. Channel Hub and Showcase keep their own discard rules.",
+    "drafts": "a failed status read never drops a draft or a stage reference."
+  },
+  "fixturesFromAndroid": {
+    "attach starts L1 then L2 and creates no content": "part A (L1 at stage, live) + part B (L2 prescreen, next chunk); no subject row is written before Send",
+    "editing/removing/reordering across late replies": "surfaces.main_dm.edits; slot status reads",
+    "Send before/after clearance, identical sender appearance": "cs6-send-2026-10-31.3 (unchanged)",
+    "lost status/commit + reload + account boundary": "recovery",
+    "refusal vs exhausted error, kept draft, no blind resend": "refusals",
+    "expired/discarded stage vs committed race": "afterCommitOrDecision + recovery.expired_stage",
+    "multiple attachments and every supported surface/type": "surfaces (rooms and posts: not pre-staged in 2.2, see why)"
+  },
+  "forImac": "No native change. The stage routes exist; part B is server and worker only."
+}

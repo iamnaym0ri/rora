@@ -17,7 +17,7 @@
 | 1a | **FAST-REFRESH-PHASE6-PATH** (android #1603) | **done** (§1) |
 | 1b | **CS6-HUB-RELEASE-RECEIPT** (android #1603) | **done**: contract `cs6-hub-receipt-2026-11-01.1`, route and tests (§2) |
 | 1c | **CS6-ROOM-RETRY** (android #1603) | **done**: contract **`cs6-room-retry-2026-11-01.2`** (code-generated examples), database layer (migration 22, proof 23/23) and API (§4, §4.1) |
-| 1d | **CS6-PRESEND-1** (android #1603) | open: after 1c |
+| 1d | **CS6-PRESEND-1** (android #1603) | **contract shape fixed** (`cs6-presend-2026-11-01.1`, §4.2): part A (stage on selection with the existing stage routes, L1 at stage) is live behaviour; **part B (the L2 prescreen of a stored stage) is the next chunk** |
 | 2 | CS-6 item 5, the rolling re-scan (first full pass OFF until the owner approves it in the 2.2 grant) | open |
 | 3 | PS-OPS-INFRA-036: the off-site copy to R2 `offsite-backups` as data-host grant steps, plus the website-only backup wording (LEGAL-SLIP-1) | open |
 | 4 | **PS-SEC-DB-063** (directive after #1604) | **done** (§3) |
@@ -150,6 +150,21 @@
 - **Bindings refreshed** (bound files changed): `verseService.js` `4e386b14` → `2a7abbe5`, `verseModel.js` `c7faee38` → `08f3e842`, `verseController.js` `f9f2c004` → `c45b78e5`, `mobileRetentionService.js` `32ef596f` → `ad2e4b18`. 349/349, `activationAllowed=false`.
 - **Environmental (identical on the base, in place):** `mobileRetention.proof` (needs the disposable harness), `messagesReadPrivacy`, `mainAcceptanceContent` and `publicationGateEdits` pgproofs (need `RORA_PROOF_STATE`). The other node:test files that import the changed modules pass: `chatAttachmentLimits` 31/31, `designStudioDefaultBindingPolicy` 7/7.
 
+### 4.2 CS6-PRESEND-1 (chunk 4): contract shape
+
+- **What exists** (source, cited and pinned by `tests/cs6PresendContract.test.mjs`, **8/8**):
+  - **Main DM and Look Into already stage per send operation and slot BEFORE Send.**
+    - Main: `POST /rora/main/messages/threads/:threadId/uploads/:operationId/:slot`, its `/status`, then `send-staged` with `stagedAttachments [{slot, source}]`.
+    - Look Into: the same, with `uploadId` = the send operation id.
+    - The stage key binds the account, thread, operation and slot. The server recomputes the SHA-256. The same slot with other bytes is `media_upload_key_conflict`; uploading into a committed or cancelled operation is refused.
+  - **Channel Hub** (`/:id/channel-hub/attachments/stage`) and **Showcase works** (`/:id/showcase/media`) already stage on selection.
+  - **L1 runs at stage time** (`admitKnownContent` in `shared/stagedMediaUpload.js` and the Hub `attachmentService.js`).
+  - A stage lives 24 h; cleaned records are purged after 30 days.
+  - **L2 answers are already kept per owner by content** (`media_screening_results`, keyed by sha256, capability, provider, model, rendition and owner; 30-day reuse).
+- **So the client half (part A) needs no new server API:** create the operation id at first attachment, stage each file when picked, and fix the text and slot list at Send. Removal = leave the slot out; reorder = list order; replace = a new slot. The contract also covers recovery (lost replies, restarts, the account/thread boundary, expiry, bare 404 = unknown), refusals (CS-1 at stage; L1 generic; L2 and exhausted after Send per cs6-send .3) and disposal (24 h expiry; no discard route for DM stages).
+- **The server half (part B, next chunk):** when a stage on those four surfaces is stored and L1-cleared, queue one L2 prescreen for its owner. The worker screens it as it would screen the sent subject and stores only the provider answer; it decides nothing. After Send, the subject's screening finds that answer and decides at once. A failed or unfinished prescreen changes nothing (fail-closed as today). It is invisible to clients.
+- **Not pre-staged in 2.2: native Verse rooms and posts** (both multipart at Send). A pre-send stage there would be a new write path. Both checks are still reused by content on a re-send or retry (cs6-room-retry). This is recorded as the remaining gap of CS-6 item 1.
+
 ## 5. Checks on this branch (so far)
 
 - whole backend vitest **3712/3712**, 258 files (3704 + the 8 new);
@@ -162,7 +177,7 @@
 ## 6. Next on this branch (order)
 
 1. ~~**CS6-ROOM-RETRY, API chunk**~~ **done (§4.1).** Was: wire `Idempotency-Key` and `replacesMessageId` into `sendChatMessage` (replay, error mapping); add the status and cancel routes; map held-text durability (scope `route:verse_chat POST /chat/send` → `verse_chat_operation_receipts`); add the retention prune for both tables; generate the response examples (`.2`). Originally: a native-room idempotent replacement send with exact status and a canonical receipt, covering predefined (verseType/channelKey) and self-Verse (verseId/room/channel) routing. It keeps one durable replacement per failed original, with its text/reply/file identity re-checked, and the replacement receipt is durable before the original is deleted. It needs a durable operation record: reuse `client_operation_receipts` if it fits, otherwise a pre-approved migration with its proof.
-2. **CS6-PRESEND-1:** pre-content attachment start, status and disposal, and the commit reference on every listed surface. It reuses the existing stages (Main/native DM staging, Hub selection staging) where possible.
+2. **CS6-PRESEND-1 part B (next):** the L2 prescreen lane: a queue (migration 23), the enqueue at the four stage-stored points, a worker lane that screens into `media_screening_results` only, and the proof that the subject's screening reuses it. Part A and the contract are done (§4.2). Originally: pre-content attachment start, status and disposal, and the commit reference on every listed surface. It reuses the existing stages (Main/native DM staging, Hub selection staging) where possible.
 3. **CS-6 item 5:** the rolling re-scan. It builds the re-check job (visible media first; deleted and held media excluded; low rate; re-check on view without delay; normal L1 handling; invisible to users) with the **first full pass OFF**.
    - **The coordinator's question "can one approval cover both?": yes.** The first full pass of the rolling re-check scans every stored image once, which is what PS-U.05's backfill would do. One grant line can approve "the first full pass of the rolling re-check (which also performs the PS-U.05 backfill)".
    - The owner's 30 Oct no-backfill decision then needs the owner's word to be lifted, in that grant.
