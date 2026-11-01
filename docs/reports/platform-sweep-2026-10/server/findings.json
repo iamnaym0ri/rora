@@ -1351,10 +1351,11 @@
     "criterion": "ASVS 5.0.0 V16.4 (monitoring truthfulness); brief Part 3 §5 (Shield health in /health)",
     "severity": "P3",
     "evidence": [
-      "release 2 R 85b10e22 (live API 8e384f6c), server-verify-release 31 Oct 2026: after the APPLE_* variable redeploy 8e384f6c (22:03Z), /health knownContent = holding/not_checked with configuration complete (1 matcher, evidence key and alert route present) and holds 0; before the restart the same build showed ready after the smoke upload. backend-logic/mediaArch/knownContent/health.js:29 initial readiness not_checked; admissionStage.js:187 computes it only inside admit()"
+      "release 2 R 85b10e22 (live API 8e384f6c), server-verify-release 31 Oct 2026: after the APPLE_* variable redeploy 8e384f6c (22:03Z), /health knownContent = holding/not_checked with configuration complete (1 matcher, evidence key and alert route present) and holds 0; before the restart the same build showed ready after the smoke upload. backend-logic/mediaArch/knownContent/health.js:29 initial readiness not_checked; admissionStage.js:187 computes it only inside admit()",
+      "release 2.1 (R2.1 78a8a608) deploy-verified 1 Nov 2026: live /health knownContent 'ready' with holds 0/0; the 2.1 receipt (5549b386 on server/platform-sweep-r, section 3) records 'ready' by 00:00:56Z without any upload after the API restart (98264d5f). release-2-1-deploy-verification.md"
     ],
     "proof": "live",
-    "status": "open",
+    "status": "verified",
     "supersedes": [],
     "proposed_fix": "Compute readiness once at startup (and on a timer) instead of only inside admit(), or report a distinct 'unchecked' state that monitors do not treat as holding. Release 2.1 candidate.",
     "owner_decision_needed": false

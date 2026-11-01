@@ -1,0 +1,107 @@
+{
+  "startedAt": "2026-11-01T00:48:00.562Z",
+  "sessionRole": "rora_audit_ro",
+  "identity": "audit",
+  "whoami": {
+    "u": "rora_audit_ro",
+    "ro": "on"
+  },
+  "acl": [
+    "postgres:DELETE",
+    "postgres:INSERT",
+    "postgres:MAINTAIN",
+    "postgres:REFERENCES",
+    "postgres:SELECT",
+    "postgres:TRIGGER",
+    "postgres:TRUNCATE",
+    "postgres:UPDATE",
+    "service_role:DELETE",
+    "service_role:INSERT",
+    "service_role:MAINTAIN",
+    "service_role:REFERENCES",
+    "service_role:SELECT",
+    "service_role:TRIGGER",
+    "service_role:TRUNCATE",
+    "service_role:UPDATE"
+  ],
+  "columnAcls": 0,
+  "rls": {
+    "on": true,
+    "forced": false
+  },
+  "policies": [
+    {
+      "policyname": "owner_delete",
+      "cmd": "DELETE",
+      "roles": "{authenticated}"
+    },
+    {
+      "policyname": "owner_select",
+      "cmd": "SELECT",
+      "roles": "{authenticated}"
+    }
+  ],
+  "column": {
+    "type": "text",
+    "notnull": false,
+    "hasdef": false,
+    "commentMatchesTrackB": true
+  },
+  "privileges": {
+    "anon": {
+      "SELECT": false,
+      "INSERT": false,
+      "UPDATE": false,
+      "DELETE": false,
+      "TRUNCATE": false,
+      "REFERENCES": false,
+      "TRIGGER": false,
+      "MAINTAIN": false,
+      "anyColumnSelect": false
+    },
+    "authenticated": {
+      "SELECT": false,
+      "INSERT": false,
+      "UPDATE": false,
+      "DELETE": false,
+      "TRUNCATE": false,
+      "REFERENCES": false,
+      "TRIGGER": false,
+      "MAINTAIN": false,
+      "anyColumnSelect": false
+    },
+    "service_role": {
+      "SELECT": true,
+      "INSERT": true,
+      "UPDATE": true,
+      "DELETE": true,
+      "TRUNCATE": true,
+      "REFERENCES": true,
+      "TRIGGER": true,
+      "MAINTAIN": true,
+      "anyColumnSelect": true
+    }
+  },
+  "securityDefinerReaders": [
+    {
+      "proname": "disconnect_oauth_identity_v1",
+      "definer": true,
+      "anon_exec": false,
+      "auth_exec": false
+    },
+    {
+      "proname": "protected_fields_copies_progress_v1",
+      "definer": true,
+      "anon_exec": false,
+      "auth_exec": false
+    },
+    {
+      "proname": "protected_fields_progress_v1",
+      "definer": true,
+      "anon_exec": false,
+      "auth_exec": false
+    }
+  ],
+  "serverVersion": "17.6",
+  "pass": true
+}

@@ -5,7 +5,18 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task (this handoff):** `server-fix-continue` (exec `server-mvx3ew16-ig02s`): **release 2.2 chunk 3** = server-work **`53bc002724953877d00d11078fb7747544d54afa`** on `server/platform-sweep-22` (on chunk 2 `d19bd0b3`).
+- **Current task (this handoff):** `server-verify-deploy` (exec `server-mvx3gqwi-4o899`): **RELEASE 2.1 DEPLOY-VERIFIED** (read-only), bound to R2.1 `78a8a608`. Report: `release-2-1-deploy-verification.md`; evidence: `evidence/release-2-1-verify/`.
+  - **Receipt:** `5549b386` on `server/platform-sweep-r`.
+  - **Live:**
+    - `/health` ok on R2.1, 18/18 workers, knownContent `ready` (062 verified);
+    - API: the only SUCCESS is `98264d5f`; worker: the only active one is `99362cd7`;
+    - `prod-pin` = R2.1, `main` unchanged; web not deployed (`dpl_BbpJ62`, passive content; the `vercel` CLI is absent on this host).
+  - **Migration 21 catalog** (audit role): the column and TRACK_B comment are there; anon/auth hold none; service_role unchanged.
+  - **Other checks:** D-066 `/auth/providers` apple true; legal unchanged (v2 effective 2026-12-02); G-0 403/200; version floor null; API logs 0 ERROR/WARN.
+  - **Rollback targets:** API `8e384f6c` (fallback `e192f47f`), worker `853c5a44`.
+  - **Observation:** `b61936ac` (the `prod-pin` move's GitHub build) is REMOVED with no image ("failed to fetch snapshot") and never ran.
+  - **Next:** the phones, then `server-verify-release`. The 2.2 chain continues on `server/platform-sweep-22` (`53bc0027`): CS6-PRESEND-1.
+- **Previous:** `server-fix-continue` (exec `server-mvx3ew16-ig02s`): **release 2.2 chunk 3** = server-work **`53bc002724953877d00d11078fb7747544d54afa`** on `server/platform-sweep-22` (on chunk 2 `d19bd0b3`).
   - **CS6-ROOM-RETRY is DONE.** Contract **`cs6-room-retry-2026-11-01.2`** has 30 code-generated examples (`UPDATE_CONTRACT_FIXTURES=1 npx vitest run tests/cs6RoomRetry.test.mjs`).
   - **API:** `verseArch/chat/roomOperation.js`; `sendChatMessage` replays receipt-first after authority and before upload; `GET /verses/chat/operations/:id` and `POST .../cancel`; the gate probe `verseChatOperationReceipt` (the inventory pins it); the 30-day prune in `cleanupReliableActionReceipts`.
   - **Bindings refreshed:** `verseService`, `verseModel`, `verseController`, `mobileRetentionService` (plus `accountDeletion` in chunk 2). 349/349.
@@ -450,7 +461,7 @@ All of these are owner-granted direct-session steps. Never run them from a relay
 | PS-ADMIN-API-054 (best-effort audit on account and emergency actions) | P2 |
 | PS-SEC-CI-055 (CI gating; GAP 2, GAP 3) | P2, **fixed-unverified on source** (§41.2; Actions availability UNKNOWN) |
 | PS-SEC-API-056 to PS-MEDIA-API-059 (android cross-check) | P2, P2, P2, P3 deferred |
-| PS-MON-API-062 (`/health` unchecked state) | P3, fixed on 2.1 source `37f15ac0` (iMac accepted #1601) |
+| PS-MON-API-062 (`/health` unchecked state) | P3, **verified live** (release 2.1, 1 Nov) |
 | PS-SEC-DB-063 (older rollbacks: emptiness guard before the lock) | P2, **fixed on 2.2 work `77b472ea`** (`server/platform-sweep-22`; rollbackLockFirst 33/33); ships in the 2.2 server-source |
 | iMac PS-SEC-DB-721 (migration 21 rollback race) | P1, fixed on source `bea6b2a7`, **iMac REVIEW-PASS #1606**; ships in R2.1 `78a8a608` |
 | PS-LEGAL-API-060 (operator-only export) | P2 accepted-risk (brief D8) |

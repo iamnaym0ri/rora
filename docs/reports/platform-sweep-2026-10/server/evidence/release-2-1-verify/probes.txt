@@ -1,0 +1,27 @@
+PLATFORM-SWEEP release 2.1 deploy verification: passive probes (server-verify-deploy exec server-mvx3gqwi-4o899, 2026-11-01T00:48:44Z)
+All requests are normal GETs; no credential, no write.
+
+refs (git ls-remote): main b4642c052118e47f296f9373b494e0deb673d1ae (unchanged); prod-pin 78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd (= R2.1, moved by the owner); server/platform-sweep-r 5549b38626219121faa3ba2b663fe2fe47c9be5d (R2.1 + the receipt, docs only)
+/health (Cloudflare): 200 status ok, deployedSha 78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd, 18/18 workers ok, knownContent ready (arachnid_shield enabled; photodna not_configured), window scans 1 successRate 1, holds not_ready 0 matcher_error 0 -> health.json
+worker /health (adorable-analysis-production.up.railway.app): 200 ok true, has_db true
+Railway (railway deployment list, read-only) -> railway-deployments.json:
+  API: SUCCESS only 98264d5f (78a8a608, prod-pin, image). b61936ac (78a8a608, prod-pin, created 00:19:34Z, after the receipt) REMOVED with NO image: the prod-pin move's GitHub build; its build log ends 'failed to fetch snapshot'; it never ran. Rollback 8e384f6c REMOVED with image (85b10e22); e192f47f REMOVED with image (662e3cf2)
+  worker: the only active one is 99362cd7 SLEEPING (78a8a608, image); rollback 853c5a44 REMOVED with image (85b10e22)
+API logs (railway logs 98264d5f -d -n 3000): 636 lines, 0 ERROR, 0 WARN
+/privacy rorasocial.com bytes 12236 safety=2 further=2 x-vercel=1
+/privacy app.rorasocial.com bytes 12236 safety=2 further=2 x-vercel=1
+/privacy www.rorasocial.com bytes 14 safety=0 further=0 x-vercel=1
+catalog current terms:2026-03-12:0fd2e027afe65b6a privacy:2026-09-05:067c5d437baa43d7
+catalog upcoming {'terms': 'terms:2026-10-31.r9:55c1b023719c72cc', 'privacy': 'privacy:2026-10-31.r9:9540fa379d3d13ba', 'effectiveDate': '2026-12-02', 'noticeIntervalDays': 31, 'publishedAt': '2026-10-31T15:47:40+00:00', 'notifiedAt': '2026-10-31T15:49:18+00:00'}
+providers {"providers":{"google":{"available":true},"discord":{"available":true},"apple":{"available":true}}}
+version-policy ios {"ok":true,"platform":"ios","minimumVersion":null,"storeUrl":null,"updateRequired":false}
+version-policy android {"ok":true,"platform":"android","minimumVersion":null,"storeUrl":null,"updateRequired":false}
+signup-mode {"mode":"public","waitlistUrl":"https://join.rorasocial.com","available":true}
+  www.rorasocial.com/privacy: 307 to https://rorasocial.com/privacy (Vercel); followed: both interim titles present
+  legal catalog interimNotices: safety-checks-interim, release-2-interim
+G-0 /health direct=200 railway-hikari body={"status":"ok","checks":{"supabase":"healthy","sessionStore" cloudflare=200 cloudflare
+G-0 /rora/main/legal/catalog direct=403 railway-hikari body={"ok":false,"code":"origin_not_allowed","message":"Forbidden cloudflare=200 cloudflare
+G-0 /rora/main/app/version-policy?platform=ios direct=403 railway-hikari body={"ok":false,"code":"origin_not_allowed","message":"Forbidden cloudflare=200 cloudflare
+G-0 /rora/main/auth/signup/mode direct=403 railway-hikari body={"ok":false,"code":"origin_not_allowed","message":"Forbidden cloudflare=200 cloudflare
+G-0 /rora/main/auth/providers direct=403 railway-hikari body={"ok":false,"code":"origin_not_allowed","message":"Forbidden cloudflare=200 cloudflare
+Vercel CLI: not installed on rora-Server in this session (not installed for a verify turn); web content verified passively above, deployment id carried from the receipt (dpl_BbpJ62dpwnFtaestwzM3c5QRCToQ, not redeployed)
