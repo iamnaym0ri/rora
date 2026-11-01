@@ -5,7 +5,23 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task (this handoff):** `server-assemble` (exec `server-mvx1e4de-kxb59`): **RELEASE 2.1 ASSEMBLED.** R2.1 = **`78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd`** on `server/platform-sweep-r` (pushed, remote-verified).
+- **Current task (this handoff):** `server-contract-request` (exec `server-mvx10ydv-jnymf`, android #1603). This starts the **RELEASE 2.2 server chain** (the coordinator's final readiness round). Published **server-work** = **`77b472ea49382f5d22e0a9b15f99642c86d1ab57`** on **`server/platform-sweep-22`** (from R2.1 `78a8a608`; pushed). Report: `release-2-2-source.md` ON THAT BRANCH.
+  - **Branch rule:** do NOT push `server/platform-sweep-r` until the owner's 2.1 grant is done (its P0 requires head = R2.1). The final 2.2 server-source is pushed ALSO as `server/platform-sweep-22-r`, so full CI runs on its exact head (heavy jobs run only on `*-r`).
+  - **Done (chunk 1):**
+    - FAST-REFRESH-PHASE6-PATH: Phase 6 39/39 on both shapes; old test 38/39 combined with android `391f0d4f`;
+    - CS6-HUB-RELEASE-RECEIPT: read-only `GET /verses/:id/channel-hub/messages/send-receipts/:actionKey?roomId&channelId`, contract `cs6-hub-receipt-2026-11-01.1` (23 code-generated examples; `UPDATE_CONTRACT_FIXTURES=1 npx vitest run tests/cs6HubReceiptLookup.test.mjs` regenerates them), 8/8;
+    - PS-SEC-DB-063: the six rollbacks now use `BEGIN ISOLATION LEVEL READ COMMITTED` plus a lock-first block; `tests/rollbackLockFirst.pgproof.mjs` 33/33 (in CI); the negative control on R2.1's files loses the row in 6/6 races.
+  - **Checks:** vitest 3712/3712; ciGate 11/11; 349/349, `activationAllowed=false`; no bound file changed.
+  - **Next, in order** (`server-fix-continue` on this server-work):
+    1. CS6-ROOM-RETRY (native-room idempotent replacement send; reuse `client_operation_receipts` or a pre-approved migration);
+    2. CS6-PRESEND-1 (pre-content attachment start/status/disposal plus the commit reference on every surface);
+    3. CS-6 item 5, the rolling re-scan, first full pass OFF (one owner approval can also cover PS-U.05);
+    4. 036 off-site copy grant steps plus the LEGAL-SLIP-1 wording (the current-policy interim paragraph; the lightest v2 correction; flag anything that moves 2 Dec or needs user email);
+    5. then ONE server-source on `-22-r` with full CI, folding android's cumulative binding request.
+  - **Proof gotchas:**
+    - `rollbackLockFirst` writes the rollback output to a file. A race that throws must roll the writer back, or the next `DROP SCHEMA` hangs. Run it with `timeout 300` and redirect to a file (killed piped output is lost).
+    - 13's minimal schema needs `rora_main_settings`.
+- **Previous task:** `server-assemble` (exec `server-mvx1e4de-kxb59`): **RELEASE 2.1 ASSEMBLED.** R2.1 = **`78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd`** on `server/platform-sweep-r` (pushed, remote-verified).
   - **Product commit `4c77aa54`:** server-source `bea6b2a7` (iMac #1601 + REVIEW-PASS #1606) plus `rora-frontend/ios/App/App/PrivacyInfo.xcprivacy` from ios-source `35b27392` by path (ios-review #1600). The client is unchanged (R's). R2.1 adds only docs: `release-proposal-2-1.md`, `release-2-1/assembly-checks.txt`, `release-2-1/pgproofs.txt`, `store-forms.md` (PhoneNumber resolved). All are ON THE R BRANCH.
   - **Trees vs R:** backend-logic 8 files, shared 1, embed-worker 2, .github 1, rora-frontend 1 (ios only); everything else equal.
   - **Deploy units:** the API (`rel.mjs deploy R2.1 8e384f6c-50c9-4910-8d6d-733d62256560 85b10e22…`), the worker (`rel-worker.mjs`, prior `853c5a44`) and migration 21 (Apple on within 60 s). No web deploy (the web tree equals R), no portal rebuild, no dependency change.
@@ -413,7 +429,7 @@ All of these are owner-granted direct-session steps. Never run them from a relay
 | PS-SEC-CI-055 (CI gating; GAP 2, GAP 3) | P2, **fixed-unverified on source** (§41.2; Actions availability UNKNOWN) |
 | PS-SEC-API-056 to PS-MEDIA-API-059 (android cross-check) | P2, P2, P2, P3 deferred |
 | PS-MON-API-062 (`/health` unchecked state) | P3, fixed on 2.1 source `37f15ac0` (iMac accepted #1601) |
-| PS-SEC-DB-063 (older rollbacks: emptiness guard before the lock) | **P2, open**, scheduled for the **release 2.2** server-source (coordinator directive after #1604) |
+| PS-SEC-DB-063 (older rollbacks: emptiness guard before the lock) | P2, **fixed on 2.2 work `77b472ea`** (`server/platform-sweep-22`; rollbackLockFirst 33/33); ships in the 2.2 server-source |
 | iMac PS-SEC-DB-721 (migration 21 rollback race) | P1, fixed on source `bea6b2a7`, **iMac REVIEW-PASS #1606**; ships in R2.1 `78a8a608` |
 | PS-LEGAL-API-060 (operator-only export) | P2 accepted-risk (brief D8) |
 
