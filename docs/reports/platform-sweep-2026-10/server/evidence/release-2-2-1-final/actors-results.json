@@ -1,0 +1,29 @@
+{
+  "startedAt": "2026-11-01T22:06:33.363Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "moderation_events": {
+      "timestampColumns": [
+        "created_at"
+      ],
+      "windowColumn": "created_at",
+      "sinceWindow": 3
+    },
+    "privilege_audit_log": {
+      "timestampColumns": [
+        "created_at"
+      ],
+      "windowColumn": "created_at",
+      "sinceWindow": 0
+    },
+    "verse_moderation_actions": {
+      "timestampColumns": [
+        "created_at"
+      ],
+      "windowColumn": "created_at",
+      "sinceWindow": 0
+    }
+  }
+}

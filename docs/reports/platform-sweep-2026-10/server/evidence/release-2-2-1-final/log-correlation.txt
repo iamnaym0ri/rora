@@ -1,0 +1,34 @@
+PLATFORM-SWEEP release 2.2.1 final verification: log correlation for the phone uploads (server-verify-release exec server-mvydj8wk-b8x4m, read 2026-11-01 22:01Z)
+Source: railway logs e5fde932 (API) -d -n 5000 (3,212 lines 19:59:23Z-22:02:25Z, all INFO) and railway logs 8cba9d56 (worker) -d -n 3000 (52 lines, 0 error/warning). Window 21:38-21:57Z: 1164 API lines. Request lines carry no route (PS-MON-API-061). No user ids copied here.
+
+API events naming the uploads (server time):
+  21:40:04.878 Queued media for safety review subjectType="post" subjectId="3494" count=1
+  21:40:10.084 Embed worker /process ok context="triggerEmbedWorkerProcess"
+  21:46:30.261 Media admission context="media.admission" surface="main_dm" op="92b0d7e5" files=1 bytes=15338 mime=["image/png"] outcome="admitted" held=true
+  21:46:30.317 Queued media for safety review subjectType="main_dm_message" subjectId="345" count=1
+  21:46:31.392 Release outbox drained context="media.release" claimed=1 done=1 failed=0 skipped=0
+  21:47:37.768 Object cleanup remains queued for retry code="media_purge_pending"
+  21:48:52.630 Object cleanup remains queued for retry code="media_purge_pending"
+  21:49:16.931 Queued embedding repair for a post with no usable feature context="featureRepair.enqueued" postId="3494" verseType="aesthetics" reason="related_no_embedding"
+  21:49:17.362 Queued embedding repair for a post with no usable feature context="featureRepair.enqueued" postId="3494" verseType="aesthetics" reason="related_no_embedding"
+  21:49:28.506 Queued media for safety review subjectType="post" subjectId="3495" count=1
+  21:49:29.670 Embed worker /process ok context="triggerEmbedWorkerProcess"
+  21:49:52.627 Object cleanup remains queued for retry code="media_purge_pending"
+  21:50:44.039 Queued embedding repair for a post with no usable feature context="featureRepair.enqueued" postId="3495" verseType="aesthetics" reason="related_no_embedding"
+  21:50:44.573 Queued embedding repair for a post with no usable feature context="featureRepair.enqueued" postId="3495" verseType="aesthetics" reason="related_no_embedding"
+  21:51:07.743 Object cleanup remains queued for retry code="media_purge_pending"
+  21:51:37.534 Object cleanup remains queued for retry code="media_purge_pending"
+  21:52:37.757 Object cleanup remains queued for retry code="media_purge_pending"
+
+Worker events (server time):
+  2026-11-01T21:40:09.744 Jobs claimed count=1
+  2026-11-01T21:40:09.744 Processing job job_id=196 post_id=3494 verse_type="aesthetics"
+  2026-11-01T21:40:10.750 Batch complete claimed=1 done=1 errors=0 safety_scanned=0 safety_removed=0 safety_flagged=0 safety_errors=0 safety_released=0
+  2026-11-01T21:46:34.619 Media admission decided job_id=116 subject_type="main_dm_message" action="release" applied="released" reason=null apply_ms=192
+  2026-11-01T21:49:33.351 Processing job job_id=199 post_id=3495 verse_type="aesthetics"
+  2026-11-01T21:49:33.351 Batch complete claimed=2 done=2 errors=0 safety_scanned=0 safety_removed=0 safety_flagged=0 safety_errors=0 safety_released=0
+  2026-11-01T21:49:33.351 Jobs claimed count=2
+  2026-11-01T21:49:33.351 Processing job job_id=196 post_id=3494 verse_type="aesthetics"
+
+Status codes, 21:38-21:57Z: 200 x616; 201 x2; 204 x126; 206 x24; 304 x5; 404 x12; 409 x4; (no 5xx)
+Completed requests over 5 s, 21:40-21:52Z: 0. Aborted by the client: one GET at 21:44:57.918Z after 10,029 ms (req 865, requestId bc2fea95-f25a-4e8f-865f-5bfbd4169d71), the only request in 21:40-21:52Z that ran over 5 s; its route is not logged (061). The other aborts are long-lived GET streams (25-518 s) or under 1.3 s.

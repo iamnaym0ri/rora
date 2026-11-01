@@ -798,10 +798,11 @@
     "criterion": "PLATFORM-SWEEP r1 (28 Oct 2026) Part 2 §6 D4",
     "severity": "P1",
     "evidence": [
-      "infra/vps/recovery-backup.py, rora-recovery.timer, restore-database.sh -> scripts/restoreQuarantine.mjs @ 76f721a6"
+      "infra/vps/recovery-backup.py, rora-recovery.timer, restore-database.sh -> scripts/restoreQuarantine.mjs @ 76f721a6",
+      "release 2.2 grant (receipt d2132d35 §6): offhost.state copied, verified by download, 1 object of 262,188,557 bytes in offsite-backups; 7-day lifecycle and 7-day bucket lock set by the owner. Live read-only 1 Nov 22:0xZ (server-verify-release, unprivileged SSH over the tailnet): rora-recovery.service Result=success, ExecMainStatus 0, 18:49:27-18:50:35Z; rora-recovery.timer enabled, next 2026-11-02 04:17:41Z. status.json is root-only and was not read in the relay turn"
     ],
-    "proof": "source",
-    "status": "open",
+    "proof": "source + grant receipt (owner session) + live service state",
+    "status": "fixed-unverified",
     "supersedes": [
       "A08",
       "R-004"
@@ -814,7 +815,8 @@
       "owner_steps": "O-4: the off-host destination and a write-only VPS credential (read-only one for the restore host), lifecycle retention ≥ 30 days; the backup key in the password manager plus an offline copy. Grant session: install rclone, configure offhost, install the job, one run with offhost.state=copied; then the restore proof on another host per the runbook §4 with the owner key, and the receipt (RTO measured, RPO recorded).",
       "report": "phase3-round2.md §41",
       "state": "partially fixed on source: off-host copy step and runbook built; destination (O-4) and the restore proof run under the release 2 grant"
-    }
+    },
+    "release_2_2_1": "off-site copy live; MISSING: the restore proof on another host with the owner's key (runbook §4; keyRecoveryTested false)"
   },
   {
     "id": "PS-OPS-INFRA-037",
@@ -1371,13 +1373,15 @@
       "backend-logic/scripts/sql rollbacks @ bea6b2a7 (server/platform-sweep-r): PLATFORM_SWEEP_2026-10-28_01_known_content_evidence.rollback.sql (emptiness guards on child_safety_known_content_evidence and child_safety_evidence_access_log), 2026-10-28_04_known_content_pending (child_safety_known_content_pending), 2026-10-29_06_takedown_requests (4 tables), 2026-10-30_11_held_texts, 2026-10-30_12_parent_links (2 tables), 2026-10-30_13_parent_controls (3 tables): each guard reads in its DO block before the first table lock, which is taken at the DROP TABLE",
       "same mechanism as PS-SEC-DB-721, proven on disposable postgres:17 for migration 21 (evidence/release-2-1/m21-721-pgproof.txt control step and m21-721-negative-control.txt @ bea6b2a7); not re-run for these six files",
       "every one runs only as an owner-granted emergency rollback, after the code rollback, so only an insert that started before the code rollback and is still uncommitted is exposed",
-      "fixed on server/platform-sweep-22 77b472ea (release 2.2 work): BEGIN ISOLATION LEVEL READ COMMITTED plus a lock-first block on every guarded table in the six rollbacks; tests/rollbackLockFirst.pgproof.mjs 33/33 on disposable postgres:17 (in CI); the negative control on the R2.1 files loses the in-flight row in all six races (evidence/release-2-2/)"
+      "fixed on server/platform-sweep-22 77b472ea (release 2.2 work): BEGIN ISOLATION LEVEL READ COMMITTED plus a lock-first block on every guarded table in the six rollbacks; tests/rollbackLockFirst.pgproof.mjs 33/33 on disposable postgres:17 (in CI); the negative control on the R2.1 files loses the in-flight row in all six races (evidence/release-2-2/)",
+      "R2.2.1 e298456f: the six fixed rollbacks sha-checked at the 2.2 P0 (receipt d2132d35 §1: 01 9a59dfe7, 04 e03f68c8, 06 23109a1d, 11 0d40852b, 12 0b519d5c, 13 99432442), never run; rollbackLockFirst.pgproof 33/33 in Security Node Suites on the exact SHA (CI 41343625383)"
     ],
-    "proof": "source",
-    "status": "fixed-unverified",
+    "proof": "disposable-DB (CI on the exact release commit) + source; rollback-only files have no live surface",
+    "status": "verified",
     "supersedes": [],
     "proposed_fix": "Add LOCK TABLE <each guarded table> IN ACCESS EXCLUSIVE MODE right after BEGIN (or SET LOCAL lock_timeout) in each rollback, before its guard, plus a concurrent-writer step in each file's pgproof (as for migration 21). Rollback-only change, so nothing to apply live. Coordinator schedules it.",
-    "owner_decision_needed": false
+    "owner_decision_needed": false,
+    "release_2_2_1": "closed by evidence (server-verify-release)"
   },
   {
     "id": "PS-FUNC-WEB-064",
@@ -1392,11 +1396,51 @@
       "rora-frontend/src/blocks/features/channel-hub/runtime/send/useChannelFailureRecovery.jsx:63-78 @ 9259f5cc: only Check delivery once the replacement action is unknown; Remove only without a row",
       "fixture (I, mocks): server/evidence/r22-client-9259f5cc/probe-results.txt: candidate 1 send, composer refused, phase failed_retryable after two days; base cfb9e32d delivers on retry (2 sends, 1 delivered); Look Into new media message refused",
       "re-review of android 6ea5dd58 (1 Nov): the unknown exit (Discard to draft, new actionKey, re-staged) is ACCEPTED on all three surfaces (I probes); still open for TERMINAL saved records: native committed_unavailable FAILED_TERMINAL blocks send(); Look Into stopped row hides recovery and a NEW media message fails 'Delivery is not confirmed'; Look Into replacement stopped/refusal rows leave the failed original unremovable (server/evidence/r22-client-6ea5dd58/probe-results.txt)",
-      "re-review of android 9b6e919c (1 Nov): terminal Dismiss on all three surfaces + expired room Dismiss; probes: zero sends on Dismiss, text restored only where never written, new message accepted under a NEW key, replacement failed original removable; REVIEW-PASS (server/client-review-9b6e919c.md). Proof level: source + fixture; physical proof pending"
+      "re-review of android 9b6e919c (1 Nov): terminal Dismiss on all three surfaces + expired room Dismiss; probes: zero sends on Dismiss, text restored only where never written, new message accepted under a NEW key, replacement failed original removable; REVIEW-PASS (server/client-review-9b6e919c.md). Proof level: source + fixture; physical proof pending",
+      "R2.2.1 e298456f: installed on both phones (android #1693 APK 9a646683, iPhone #1692 ZIP 13c01515; client tree = 9b6e919c = client-contract PASS #1676); the live server answers the states the exits need (grant re-smoke S4 on R2.2.1 e298456f: committed, committed_unavailable/message_deleted, unknown/unproven_absence, replay 410). The fault-path exits are fixture-proven only"
     ],
     "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "android: for an unknown dispatched Hub action on all three surfaces, an explicit user choice (Send as a new message with a NEW actionKey and re-staged attachments, or Discard returning the text to the draft), truthful copy that the earlier one may still appear, never automatic; tests with negative controls. Optional server alternative (coordinator): a Hub action cancel tombstone under migration 25's per-action lock | Remaining after 6ea5dd58: a local Dismiss for terminal saved Hub records (committed_unavailable, cancelled, refused, content_refused, refusal) on all three surfaces; composer usable afterwards with a new key; the failed original removable.",
+    "owner_decision_needed": false,
+    "release_2_2_1": "MISSING: a physical unknown/terminal Hub exit on an installed phone; it needs a lost or ambiguous request, which no production fault injection allows. Proposed: close by evidence (reviewed bytes installed + fixtures + live server states), coordinator's call"
+  },
+  {
+    "id": "PS-FUNC-API-065",
+    "workstream": "B",
+    "surface": "api",
+    "title": "Aesthetic post create (and Showcase work create) answer review {status: in_review, reason} without review.stage or admission, so an automatic check of a post shows the author the human-review notice ('Your post is in review. Only you can see it until it's checked.'), against CS-6 item 2 'no visible scan state' (cs6-send-2026-10-31.3)",
+    "criterion": "Owner decision 31 Oct 2026 (CS-6 item 2, PS-SAFE-API-912): no visible scan state anywhere; contract cs6-send-2026-10-31.3 sender.rule and posts.rule; moderation contract §4.3 (additive review.stage/admission)",
+    "severity": "P2",
+    "evidence": [
+      "backend-logic/verseArch/verseService.js:14392 @ e298456f (createAestheticPost): review: { status: 'in_review', reason: gateBlock.holdReason } with no stage/admission; compare moderationArch/moderation/publicationEditGate.js:188 (stage: holdStageOf(block)) and publicationReview.js getPostPublicationReview (stage + admission)",
+      "backend-logic/verseArch/recipes/showcaseRuntimeService.js:1335 @ e298456f: the same review shape without stage; roraArch/services/profileMainPostsService.js:79 likewise",
+      "live, read-only (server-verify-release, 1 Nov): posts 3494 (iPhone, 21:40:04Z) and 3495 (A16, 21:49:28Z) were automatic publication-gate holds: 'Queued media for safety review' then the worker; moderation subject states created since 21:38Z: 3 visible/clean; media jobs done 3, skipped 1; 0 privilege_audit_log and 0 verse_moderation_actions rows in the window (no person involved); both posts released automatically (iPhone: released read 21:40:49Z device)",
+      "installed: both phones showed the in-review notice on create (android #1693 R221-A1; iPhone #1692 receipt line 65); pre-existing: the iPhone showed it for post 3491 on release 2 (release-receipt-2.md §1)"
+    ],
+    "proof": "source + live (aggregates) + installed observation",
+    "status": "open",
+    "supersedes": [
+      "android R221-A1 (server half)"
+    ],
+    "proposed_fix": "server: add stage: holdStageOf(gateBlock) and the owner admission view to the create review on the Aesthetic, Showcase and profile-main-posts paths (additive, as publicationEditGate). android: keep stage/admission through the sanitizer and render an automated hold as a normal post (no notice); keep the notice for stage human or absent. Fails safe today (truthful notice; no leak)",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-066",
+    "workstream": "B",
+    "surface": "api",
+    "title": "Improvement item: CS-6 item 1 (scan while composing / pre-staging) is built for Main DM, Look Into and Channel Hub only; posts and native room messages still upload and are checked at Send",
+    "criterion": "Owner child-safety addendum 30 Oct 2026 CS-6 item 1; release 2.2 proposal §2.D.1 (owner: ship with the gap recorded)",
+    "severity": "P2",
+    "evidence": [
+      "contract cs6-presend-2026-11-01.2 (surfaces: message_stage, channel_hub); migration 23 media_prescreen_jobs surface CHECK = message_stage, channel_hub (live catalog 1 Nov)",
+      "receipt d2132d35 §13 item 6: owner decision D.1 yes, recorded as an improvement item"
+    ],
+    "proof": "source + live catalog",
+    "status": "deferred",
+    "supersedes": [],
+    "proposed_fix": "post-launch: a prestage contract for posts and native rooms (stage on pick, L1 at stage, L2 prescreen) plus the client pick-time upload; latency only, the send path is already invisible",
     "owner_decision_needed": false
   }
 ]

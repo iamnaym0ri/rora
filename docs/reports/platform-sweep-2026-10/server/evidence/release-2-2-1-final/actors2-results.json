@@ -1,0 +1,95 @@
+{
+  "startedAt": "2026-11-01T22:06:46.833Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "columns": [
+      {
+        "n": "id",
+        "t": "uuid",
+        "is_enum": false
+      },
+      {
+        "n": "subject_type",
+        "t": "text",
+        "is_enum": false
+      },
+      {
+        "n": "subject_id",
+        "t": "text",
+        "is_enum": false
+      },
+      {
+        "n": "event_type",
+        "t": "text",
+        "is_enum": false
+      },
+      {
+        "n": "actor_type",
+        "t": "text",
+        "is_enum": false
+      },
+      {
+        "n": "actor_id",
+        "t": "text",
+        "is_enum": false
+      },
+      {
+        "n": "previous_state",
+        "t": "jsonb",
+        "is_enum": false
+      },
+      {
+        "n": "new_state",
+        "t": "jsonb",
+        "is_enum": false
+      },
+      {
+        "n": "reason_codes",
+        "t": "jsonb",
+        "is_enum": false
+      },
+      {
+        "n": "ip_address",
+        "t": "text",
+        "is_enum": false
+      },
+      {
+        "n": "session_id",
+        "t": "text",
+        "is_enum": false
+      },
+      {
+        "n": "policy_version",
+        "t": "uuid",
+        "is_enum": false
+      },
+      {
+        "n": "created_at",
+        "t": "timestamp with time zone",
+        "is_enum": false
+      },
+      {
+        "n": "verdict_sequence",
+        "t": "integer",
+        "is_enum": false
+      },
+      {
+        "n": "was_overturned",
+        "t": "boolean",
+        "is_enum": false
+      },
+      {
+        "n": "overturned_by_event_id",
+        "t": "bigint",
+        "is_enum": false
+      }
+    ],
+    "counts": {
+      "was_overturned": {
+        "false": 3
+      }
+    }
+  }
+}
