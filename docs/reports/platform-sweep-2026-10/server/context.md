@@ -5,12 +5,19 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task (this handoff):** `server-fix-continue` (exec `server-mvx3xeo5-nwwb8`): **release 2.2 chunk 4** = server-work **`24343e5e3bcb4e9357b49a9f16dfa7def88b1090`** on `server/platform-sweep-22` (on chunk 3 `53bc0027`).
-  - **CS6-PRESEND-1 contract `cs6-presend-2026-11-01.1`** (SHAPE FIXED); `tests/cs6PresendContract.test.mjs` 8/8 pins its routes and rules to the code.
-  - **Part A, live behaviour:** stage on selection with the EXISTING stage routes (Main DM `/messages/threads/:threadId/uploads/:operationId/:slot` plus `/status` and `send-staged`; Look Into with uploadId = operation id; Hub `/:id/channel-hub/attachments/stage`; Showcase `/:id/showcase/media`). L1 at stage (`admitKnownContent`); 24 h stage life.
-  - **NEXT = part B:** the L2 prescreen lane. A queue migration 23; enqueue when a stage is stored on main_dm/look_into/hub/showcase; a worker lane that runs the provider screening into `media_screening_results` ONLY (keyed by sha256, capability, provider, model, rendition and owner; 30-day reuse) and decides nothing; a proof that the subject's screening reuses it. Rooms and posts are not pre-staged (recorded gap).
-  - **Then:** the rolling re-scan (first full pass OFF), 036 plus LEGAL-SLIP-1, and ONE server-source on `-22-r`.
-  - Whole vitest was not rerun in chunk 4 (only a pin test added); last full run is 3721/3721 at chunk 3.
+- **Current task (this handoff):** `server-fix-continue` (exec `server-mvx4dlz2-0wnxa`): **release 2.2 chunk 5** = server-work **`4febca0c196199f8bd7f28de835904c9d4837704`** on `server/platform-sweep-22` (on chunk 4 `24343e5e`).
+  - **CS6-PRESEND-1 is DONE.** Contract **`cs6-presend-2026-11-01.2`** (shape unchanged; part B BUILT). `cs6PresendContract.test` 9/9 also pins the part B call sites.
+  - **Part B, the L2 prescreen:**
+    - migration 23 `PLATFORM_SWEEP_2026-11-01_23_media_prescreen.sql` `50ac3c42…`, rollback `5237e52d…` (lock-first; refuses while queued or claimed). Pre-approved, additive, NOT applied;
+    - `media_prescreen_jobs` keyed (owner, sha256); `enqueue/claim/finish_media_prescreen_v1`; `mediaPrescreen.pgproof` 10/10, in CI;
+    - API `mediaArch/prescreen/enqueuePrescreen.js` (never throws or fails an upload), called after `stageUpload` in `stageMessageAttachmentUpload` (Main DM, Look Into) and after `markVerified` in the Hub stage. `stageUpload` also returns `expiresAt`;
+    - the worker's lowest lane `run_prescreen_job` → `assess_object` into `media_screening_results` only; `proofs/prescreen_contract.py` 9/9 (real adapter reuse, 0 provider calls). Not in any CI workflow.
+  - **Showcase is NOT a prescreen surface:** a Work image is a held `verse_resource` admitted at selection already (`admitCreatedResource`). Migration 23 refuses `showcase_work`.
+  - **Bindings refreshed:** `accountDeletion.js` `24f47473`, `stagedMediaUpload.js` `43ab45a9`, `attachmentService.js` `27afdf0e`, `rora_embed_worker.py` `b92851d8`. 349/349, `activationAllowed=false`. The deletion manifest has PURGE for `media_prescreen_jobs`.
+  - **Checks:** vitest 3737/3737 (261 files); `check:syntax` 0; ciGate 11/11; secret scan passed. The privacy text is consistent: every *uploaded* image is screened, and L1 comes first.
+  - **2.2 deploy units now:** API, embed worker, migrations 22 and 23. Each needs a D-066 runtime read after apply.
+  - **NEXT = CS-6 item 5, the rolling re-scan** (first full pass OFF; name the exact switch the grant flips; one approval covers it and PS-U.05). Then 036 plus LEGAL-SLIP-1 (website-only interim paragraph plus the v2 correction path; no 2 Dec move, no user email), then ONE server-source on `server/platform-sweep-22-r` with CI green on every job (fold android's cumulative `legal-binding-request.json`). Leave `server/platform-sweep-r` alone.
+- **Previous:** `server-fix-continue` (exec `server-mvx3xeo5-nwwb8`): release 2.2 chunk 4 = `24343e5e` (CS6-PRESEND-1 contract `.1`, part A live, `cs6PresendContract.test` 8/8).
 - **Previous:** `server-verify-deploy` (exec `server-mvx3gqwi-4o899`): **RELEASE 2.1 DEPLOY-VERIFIED** (read-only), bound to R2.1 `78a8a608`. Report: `release-2-1-deploy-verification.md`; evidence: `evidence/release-2-1-verify/`.
   - **Receipt:** `5549b386` on `server/platform-sweep-r`.
   - **Live:**
