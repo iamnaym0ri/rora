@@ -86,7 +86,8 @@ jobs:
       # held texts, deletion review, TAKE IT DOWN, least-privilege grants, the
       # audit role, parent links and controls, age-signal sequences, and (release 2.1) migration 21's
       # oauth_identities revoke plus the Apple token column, and (release 2.2, PS-SEC-DB-063) the lock-first
-      # rollbacks of 01, 04, 06, 11, 12 and 13 against a write in flight.
+      # rollbacks of 01, 04, 06, 11, 12 and 13 against a write in flight, and migration 22's reliable
+      # native room sends (CS6-ROOM-RETRY).
       - name: Migration and security proofs (disposable PostgreSQL 17)
         working-directory: backend-logic
         run: |
@@ -102,7 +103,8 @@ jobs:
             tests/parentControls.pgproof.mjs \
             tests/ageSignalSequences.pgproof.mjs \
             tests/migration21OauthIdentities.pgproof.mjs \
-            tests/rollbackLockFirst.pgproof.mjs; do
+            tests/rollbackLockFirst.pgproof.mjs \
+            tests/verseChatOperations.pgproof.mjs; do
             echo "::group::$proof"
             node "$proof"
             echo "::endgroup::"

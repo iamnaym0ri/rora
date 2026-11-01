@@ -16,7 +16,7 @@
 |---|---|---|
 | 1a | **FAST-REFRESH-PHASE6-PATH** (android #1603) | **done** (§1) |
 | 1b | **CS6-HUB-RELEASE-RECEIPT** (android #1603) | **done**: contract `cs6-hub-receipt-2026-11-01.1`, route and tests (§2) |
-| 1c | **CS6-ROOM-RETRY** (android #1603) | open: the next chunk |
+| 1c | **CS6-ROOM-RETRY** (android #1603) | **contract shape fixed** (`cs6-room-retry-2026-11-01.1`) and **database layer built** (migration 22 + rollback, proof 23/23) (§4); the API wiring is the next chunk |
 | 1d | **CS6-PRESEND-1** (android #1603) | open: after 1c |
 | 2 | CS-6 item 5, the rolling re-scan (first full pass OFF until the owner approves it in the 2.2 grant) | open |
 | 3 | PS-OPS-INFRA-036: the off-site copy to R2 `offsite-backups` as data-host grant steps, plus the website-only backup wording (LEGAL-SLIP-1) | open |
@@ -95,16 +95,49 @@
 - **Negative control** (`evidence/release-2-2/rollback-lock-first-negative-control.txt`): the same proof on R2.1's six files. **All six step-2 races fail with "the rollback must refuse"**, so the committed row is lost, which is 063 reproduced. Steps 1, 3 and 5 fail as expected (no markers); control B passes there (the old files lose the row).
 - **The existing proofs still pass** with the new files: `childSafetyL1Evidence` 28 (01, 04), `takedownRequests` 16, `heldTexts` 20, `parentLinks` 19, `parentControls` 30.
 
-## 4. Checks on this branch (so far)
+## 4. CS6-ROOM-RETRY (chunk 2): contract shape and the database layer
+
+- **No existing equivalent for native rooms.** The Hub reliable send requires an active `channel_hub` recipe. Migration 20 already defines the room Retry as a NEW send (the client deletes the failed copy), but the legacy `POST /verses/chat/send` has no operation identity: a lost reply can create a second copy, and the client can't prove the replacement exists before deleting the original.
+- **Design:** make the legacy room send opt-in reliable, with the same `Idempotency-Key` pattern Main messages, posts and comments use (`roraArch/reliability/operationIdentity.js`). It gets its own receipt table, because `client_operation_receipts.result_id` is `bigint` and room message ids are `uuid`. A Retry is a new keyed send carrying `replacesMessageId`. The database enforces at most one replacement per failed original.
+- **Contract:** `contracts/cs6-room-retry-contract.json`, version **`cs6-room-retry-2026-11-01.1`**, SHAPE FIXED. It covers:
+  - the send header, the `replacesMessageId` body field and the fingerprint (body fields plus each file's SHA-256);
+  - created and replayed answers; held (202); the conflict, cancel, expired and committed-unavailable codes; the replacement refusals;
+  - `GET /verses/chat/operations/:operationId` (committed, held, authoritative `operation_not_found`, cancelled, unknown 503);
+  - `POST .../cancel`;
+  - the client rules (store before send; flush the receipt before deleting the original; never resend on unknown).
+  The code-generated response examples come with the API chunk, as `.2`.
+- **Migration 22** (`PLATFORM_SWEEP_2026-11-01_22_verse_chat_operations.sql`, sha256 **`1cba01a1…6aaf`**; rollback **`82564c22…e286`**). One transaction, `BEGIN ISOLATION LEVEL READ COMMITTED`, `lock_timeout 5s`, additive:
+  - `verse_chat_operation_receipts` (PK (user_id, operation_id); UNIQUE message_id; **UNIQUE replaces_message_id**);
+  - `verse_chat_operation_tombstones`;
+  - both RLS-on, service_role SELECT and DELETE (reads and the retention prune), no INSERT; rows are written only by the definer trigger and the cancel function;
+  - three NULLABLE columns on `verse_chat_messages` (catalog only): `client_operation_id`, `client_request_hash`, `replaces_message_id`;
+  - BEFORE INSERT `a_verse_chat_operation_guard`: the advisory lock, the tombstone check (RMS10), and for a replacement, under FOR UPDATE on the original: exists; same account and persona; same verse type, channel key, room and channel; latest admission `failed`; not removed or quarantined; no other operation replaced it (RMS11). A replacement or fingerprint without an operation is RMS12;
+  - AFTER INSERT `record_verse_chat_operation`: the receipt. A second insert of the same operation fails 23505 on `verse_chat_operation_receipts_pkey`, so the API replays;
+  - `cancel_verse_chat_operation_v1(user, op, reason)` under the same lock: committed (with the message id) or a tombstone; service_role EXECUTE only.
+  - **SENSITIVE** (triggers on an existing table on the room write path; new per-user tables). Pre-approved (A3). An insert that sets none of the columns behaves as today.
+- **Rollback:** lock-first (it locks the three tables before its guard). It refuses while any receipt, tombstone or message operation value exists (keep them and roll back the API only: an older API never sets the columns). Otherwise it removes everything 22 added. A re-run refuses.
+- **Proof** `tests/verseChatOperations.pgproof.mjs` (disposable `postgres:17`, minimal live shape, writes as service_role; in CI) passes **23/23**:
+  - apply (grants, RLS, columns, triggers, EXECUTE); a legacy send is unchanged; a reliable send writes its receipt;
+  - the same operation again → 23505, one message; the same operation from two connections at once → one message;
+  - cancel before → tombstone and the send refused RMS10; cancel after → committed; a cancel waits for an in-flight insert → committed;
+  - a replacement of my failed original commits; its exact replay → 23505; another operation → `replacement_exists`; two operations at once → one replacement;
+  - **nine refusals with nothing written:** checking, released, awaiting review, removed, quarantined, another account, my other persona, another room, another channel. Also missing original, unkeyed, short fingerprint;
+  - D-066 shape: service_role reads both tables and cannot write them directly (42501);
+  - **control:** with the guard disabled and the unique key dropped, two replacements commit;
+  - rollback refuses with receipts, and waits for an in-flight reliable send, then refuses; rollback when empty removes everything; legacy sends still work; a second rollback refuses; forward again; a second forward refuses.
+- **Deletion manifest:** both tables are PURGE by `user_id` (`roraArch/contracts/accountDeletion.js`). Its legal binding is refreshed (the only binding change on this branch): `2aed2c0b…` → **`6da56339…3f2e`**. The manifest unit test passes 46/46. **At the grant, the live `accountDeletionManifest` proof must run AFTER 22**, because it names the two new tables (as with 15 and 16 in release 2).
+
+## 5. Checks on this branch (so far)
 
 - whole backend vitest **3712/3712**, 258 files (3704 + the 8 new);
 - `ciGate.test` 11/11; `check:syntax` 0;
 - node:test `channelHubReliableSendHandler.contract` 1/1, `commandPanelOperationalTelemetry` 17/17, `lookIntoCommunicationContract` ok;
-- legal: `assertLegalArtifactIntegrity({verifySources: true})` `{"bound":349,"activationAllowed":false}`. No changed file is bound.
+- legal: `assertLegalArtifactIntegrity({verifySources: true})` `{"bound":349,"activationAllowed":false}`. One binding refreshed in chunk 2: `accountDeletion.js` (the manifest entries for migration 22).
+- chunk 2: whole vitest still **3712/3712**; `verseChatOperations` 23/23.
 
-## 5. Next on this branch (order)
+## 6. Next on this branch (order)
 
-1. **CS6-ROOM-RETRY:** a native-room idempotent replacement send with exact status and a canonical receipt, covering predefined (verseType/channelKey) and self-Verse (verseId/room/channel) routing. It keeps one durable replacement per failed original, with its text/reply/file identity re-checked, and the replacement receipt is durable before the original is deleted. It needs a durable operation record: reuse `client_operation_receipts` if it fits, otherwise a pre-approved migration with its proof.
+1. **CS6-ROOM-RETRY, API chunk** (shape and DB done, §4): wire `Idempotency-Key` and `replacesMessageId` into `sendChatMessage` (replay, error mapping); add the status and cancel routes; map held-text durability (scope `route:verse_chat POST /chat/send` → `verse_chat_operation_receipts`); add the retention prune for both tables; generate the response examples (`.2`). Originally: a native-room idempotent replacement send with exact status and a canonical receipt, covering predefined (verseType/channelKey) and self-Verse (verseId/room/channel) routing. It keeps one durable replacement per failed original, with its text/reply/file identity re-checked, and the replacement receipt is durable before the original is deleted. It needs a durable operation record: reuse `client_operation_receipts` if it fits, otherwise a pre-approved migration with its proof.
 2. **CS6-PRESEND-1:** pre-content attachment start, status and disposal, and the commit reference on every listed surface. It reuses the existing stages (Main/native DM staging, Hub selection staging) where possible.
 3. **CS-6 item 5:** the rolling re-scan. It builds the re-check job (visible media first; deleted and held media excluded; low rate; re-check on view without delay; normal L1 handling; invisible to users) with the **first full pass OFF**.
    - **The coordinator's question "can one approval cover both?": yes.** The first full pass of the rolling re-check scans every stored image once, which is what PS-U.05's backfill would do. One grant line can approve "the first full pass of the rolling re-check (which also performs the PS-U.05 backfill)".

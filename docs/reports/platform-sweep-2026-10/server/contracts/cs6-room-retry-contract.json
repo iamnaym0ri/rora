@@ -1,0 +1,88 @@
+{
+  "contract": "cs6-room-retry",
+  "version": "cs6-room-retry-2026-11-01.1",
+  "register": "PS-SAFE-API-912 (CS-6). Answers android CS6-ROOM-RETRY (#1603, release22-contract-request.json @ 391f0d4f).",
+  "status": "SHAPE FIXED. Database layer BUILT on server source (migration 22 PLATFORM_SWEEP_2026-11-01_22_verse_chat_operations.sql + rollback; tests/verseChatOperations.pgproof.mjs 23/23). The API wiring below (send header, status and cancel routes, held-text durability) is the next server chunk; its response examples will be generated from the code and added as .2. Build the client against this shape.",
+  "existingEquivalent": "None for native rooms: the Channel Hub reliable send (cs6-hub-receipt) requires an active channel_hub recipe and must not be used for legacy rooms. This contract makes the existing legacy room send opt-in reliable, with the same Idempotency-Key pattern Main messages, posts and comments already use (roraArch/reliability/operationIdentity.js), and its own receipt table (room message ids are uuid).",
+  "send": {
+    "method": "POST",
+    "path": "/verses/chat/send (unchanged route, multipart as today)",
+    "header": "Idempotency-Key: a UUID the client creates for ONE deliberate send and reuses for every retry of that send. Without it the route behaves exactly as today (unkeyed, not recoverable).",
+    "bodyAddition": "replacesMessageId (optional UUID): the failed original this send replaces. Allowed only with Idempotency-Key.",
+    "routing": "Both legacy shapes: predefined (verseType + channelKey) and self-Verse (verseId + room_id/channel_id or channelKey). The server resolves the target exactly as today and returns the canonical routing (resolvedChannelKey, room_id, channel_id).",
+    "fingerprint": "Server-computed, keyed (the reliable layer's verifier): the normalized body fields (verseType, verseId, channelKey, room_id, channel_id, content, replyToId, replacesMessageId) and every file's name, type, size and SHA-256 of the exact bytes. The same Idempotency-Key with a different request is a conflict, never a second message.",
+    "durability": "The message and its receipt are one transaction (migration 22's insert triggers): a reply lost after commit leaves a receipt; a second insert of the same operation aborts in the database."
+  },
+  "replacement": {
+    "meaning": "Retry of a room message whose media check ended 'failed' (cs6-send .3, migration 20): a NEW send with a NEW Idempotency-Key and replacesMessageId = the failed original, carrying the original's exact text, reply and file bytes.",
+    "databaseRules": [
+      "the original exists (else replacement_original_unavailable)",
+      "same account AND same Verse persona as the sender (else replacement_original_not_owned)",
+      "same verse type, channel key, room and channel (else replacement_target_mismatch)",
+      "its latest media admission is 'failed' (checking, awaiting review, released, refused: replacement_original_not_failed)",
+      "not removed or quarantined by moderation (else replacement_original_removed)",
+      "no OTHER operation already replaced it (else replacement_exists); at most one replacement per original is also a unique key",
+      "a replacement without Idempotency-Key is refused (replacement_requires_operation)"
+    ],
+    "concurrency": "The original is locked while it is checked: two different retries of one original at the same time give exactly one replacement (proven with two connections).",
+    "originalCleanup": "The server never deletes the original. The client deletes it through the ordinary owned-message delete ONLY after it has stored and flushed the replacement's committed receipt. If that delete fails or its reply is lost, the replacement stands and is never sent again; the original stays hidden (failed is never delivered)."
+  },
+  "responses": {
+    "200 created": "{ message (owner view, canonical id = the native message UUID), routing, operation: { kind: 'verse_chat_message', id, replayed: false, replacesMessageId } }",
+    "200 replayed": "the same operation and the same request again: the SAME message (owner view) with operation.replayed true; no new write, no new notification",
+    "202 content_held": "the text is held for review (held-text contract): the held record is keyed by this operation (scope 'route:verse_chat POST /chat/send', key = the Idempotency-Key); its release writes with the same operation, so the status read then answers committed",
+    "409 idempotency_conflict": "the same Idempotency-Key with a different request: recover the original; never resend",
+    "409 operation_cancelled": "the operation was cancelled: nothing was or will be written",
+    "410 operation_committed_unavailable": "committed, but the message no longer exists (deleted later): never resend",
+    "410 operation_expired": "the receipt is older than 30 days: the outcome can no longer be proven; never resend",
+    "404 replacement_original_unavailable": "the original does not exist",
+    "403 replacement_original_not_owned": "the original is not this sender's",
+    "409 replacement_target_mismatch | replacement_original_not_failed | replacement_original_removed | replacement_exists": "definite: nothing written; do not resend the replacement",
+    "400 replacement_requires_operation": "replacesMessageId without Idempotency-Key",
+    "other codes": "today's room-send codes (authority, blocks, media refusals, recipe compatibility) unchanged; each is definite and wrote nothing"
+  },
+  "status": {
+    "method": "GET",
+    "path": "/verses/chat/operations/:operationId",
+    "answers": {
+      "200 committed": "{ state: 'committed', committed: true, messageId, replacesMessageId, createdAt, result: { message (owner view) } }",
+      "202 held": "the held-text answer for this operation (content_held), when its text is held",
+      "404 operation_not_found": "AUTHORITATIVE absence at read time: no receipt, no tombstone, no held record. Only then may the client replay the EXACT same request with the same Idempotency-Key (the send is idempotent by key and fingerprint)",
+      "404 operation_cancelled": "{ state: 'cancelled' }",
+      "410 operation_committed_unavailable | operation_expired": "as above: never resend",
+      "503 operation_status_unavailable": "unknown (Retry-After 3): read again later, never resend"
+    },
+    "scope": "the caller's own operations only"
+  },
+  "cancel": {
+    "method": "POST",
+    "path": "/verses/chat/operations/:operationId/cancel",
+    "answers": {
+      "200 cancelled": "{ state: 'cancelled', cancelledAt }: a later or in-flight insert of this operation is refused by the database (tombstone under the insert's lock)",
+      "200 committed": "{ state: 'committed', messageId }: it was already written; a cancel cannot undo a committed send",
+      "held": "a held operation is withdrawn through the held-text cancel (state cancelled), or answers committed if its release won"
+    }
+  },
+  "clientRules": [
+    "Store the replacement operation (key, original id, exact payload identity) durably BEFORE the first send.",
+    "A bare 404 without operation_not_found, a timeout or a network error is unknown: read the status; never send a different key for the same retry.",
+    "Delete the failed original only after the replacement's committed receipt is flushed; keep the receipt if the delete fails.",
+    "A refused or definite answer is never auto-resent. Cancel cannot undo a committed send.",
+    "The composer is never changed by a status read or a cancel."
+  ],
+  "fixturesFromAndroid": {
+    "predefined alias routing": "send (unchanged routing) + canonical routing in the answer: API chunk",
+    "self-Verse room/channel routing": "same: API chunk",
+    "lost stage/send response and exact replay": "DB: 'the same operation again aborts on the receipt key', 'two connections send the same operation at once'; API replay answer: API chunk",
+    "held text release/refusal": "API chunk (held durability mapping)",
+    "forbidden or changed source": "DB: the nine refusal cases (not failed, removed, quarantined, other account, other persona, other room, other channel, missing, unkeyed)",
+    "durable receipt before delete": "DB: the receipt is in the message's transaction; client rule above",
+    "delete response lost, never resend replacement": "DB: a second replacement of the same original is replacement_exists, also concurrently"
+  },
+  "migration": {
+    "file": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_22_verse_chat_operations.sql",
+    "rollback": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_22_verse_chat_operations.rollback.sql",
+    "sqlstates": { "RMS10": "operation_cancelled", "RMS11": "replacement_* refusals", "RMS12": "replacement_requires_operation / operation_fingerprint_required / operation_sender_unknown", "23505 on verse_chat_operation_receipts_pkey": "the operation already committed: replay it" }
+  },
+  "forImac": "No native change. Server-only database and API layer."
+}

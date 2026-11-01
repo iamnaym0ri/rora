@@ -136,6 +136,10 @@ export const DELETION_MANIFEST = Object.freeze([
   // Media safety (2026-10-06): a cancelled-submission tombstone is the
   // receipt's twin — client retry bookkeeping, gone with the account.
   { table: "client_operation_tombstones", columns: ["user_id"], disposition: DISPOSITION.PURGE },
+  // PLATFORM-SWEEP 22 (2026-11-01, CS6-ROOM-RETRY): reliable native room send
+  // receipts and cancelled-operation tombstones: retry bookkeeping, no content.
+  { table: "verse_chat_operation_receipts", columns: ["user_id"], disposition: DISPOSITION.PURGE },
+  { table: "verse_chat_operation_tombstones", columns: ["user_id"], disposition: DISPOSITION.PURGE },
   // Provider screening results cached per owner for reuse of identical bytes
   // (contract §3.8). Owner-scoped by design (part of the primary key, NOT
   // NULL), so it cannot be detached: the cache goes with the account, like
