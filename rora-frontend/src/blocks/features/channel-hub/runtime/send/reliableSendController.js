@@ -78,7 +78,7 @@ function safeFailureReason(category) {
     storage_unavailable: "This device cannot save this message safely. Your draft is still here.",
     offline_before_dispatch: "Offline — this message was not sent.",
     offline_after_dispatch: "Connection changed after dispatch; delivery is uncertain. Retry safely after reconnecting.",
-    network_ambiguous: "Delivery is uncertain. Retry uses the same protected send identity.",
+    network_ambiguous: "Delivery was not confirmed. Check delivery before deciding whether to send a new message.",
     cancelled_ambiguous: "The local request stopped; the canonical channel remains final.",
     scope_changed_ambiguous: "The target changed while sending. Return here to retry safely.",
     rate_limited: "Sending is temporarily rate limited.",
@@ -192,6 +192,7 @@ export function createReliableSendController({
   const canonicalIds = new Map();
   const reviews = new Map();
   let reviewFlight = null;
+  let discardFlight = null;
   let scope = null;
   let scopeKey = null;
   let online = true;
@@ -273,7 +274,7 @@ export function createReliableSendController({
     const draft = currentDraft();
     const record = actionForCurrentScope();
     const review = reviews.get(scopeKey) || { items: [], error: '' };
-    const reviewBusy = reviewFlight?.key === scopeKey;
+    const reviewBusy = reviewFlight?.key === scopeKey || discardFlight === scopeKey;
     const attachmentRecords = attachmentsForCurrentScope();
     const retryWaitMs = record?.failure?.retryAt == null
       ? 0
@@ -396,6 +397,8 @@ export function createReliableSendController({
         canCheck: online && !reviewBusy && record.failure?.category !== 'committed_unavailable' && record.phase !== RELIABLE_SEND_PHASE.SUBMITTING && typeof transport.readReview === 'function',
         canWithdraw: online && !reviewBusy && record.held?.state === 'held' && !record.held.deliveryUnconfirmed,
         canRevise: !reviewBusy && record.phase === RELIABLE_SEND_PHASE.FAILED_TERMINAL && record.failure?.category !== 'committed_unavailable' && record.failure?.ambiguous === false && !draft.text,
+        canDiscardUnknown: !reviewBusy && record.dispatched && !record.held && !record.receipt
+          && record.failure?.ambiguous === true && [RELIABLE_SEND_PHASE.FAILED_RETRYABLE, RELIABLE_SEND_PHASE.FAILED_TERMINAL, RELIABLE_SEND_PHASE.OFFLINE_BLOCKED].includes(record.phase),
         hasAttachments: record.request.attachments.length > 0,
       } : null,
       attemptCount: record?.attemptCount || 0,
@@ -475,7 +478,7 @@ export function createReliableSendController({
   // missing held record permits a bounded SAME-payload retry only for the
   // ordinary receipted sender. It never clears a known hold or proves delivery.
   async function checkReview({ retry = false, withdraw = false } = {}) {
-    if (!scope || !online || reviewFlight) return null;
+    if (!scope || !online || reviewFlight || discardFlight) return null;
     if (!retry && typeof transport.readReview !== 'function' && typeof transport.listReviews !== 'function') return null;
     const key = scopeKey, record = actionForCurrentScope(), target = { ...scope };
     if (record?.failure?.category === 'committed_unavailable') return null;
@@ -865,7 +868,7 @@ export function createReliableSendController({
       return viewModel();
     },
     async send() {
-      if (!scope || reviewFlight) return null;
+      if (!scope || reviewFlight || discardFlight) return null;
       const existing = actionForCurrentScope();
       if (existing && ACTIVE_PHASES.has(existing.phase)) return null;
       if (!writeAvailable) return null;
@@ -915,6 +918,7 @@ export function createReliableSendController({
       return dispatch(record, scopeKey);
     },
     async retry() {
+      if (discardFlight) return null;
       const record = actionForCurrentScope();
       if (!record || ![
         RELIABLE_SEND_PHASE.FAILED_RETRYABLE,
@@ -934,6 +938,57 @@ export function createReliableSendController({
       return checkReview({ retry: true });
     },
     checkReview() { return checkReview(); },
+    async restoreDraft({ text, replyToMessageId }) {
+      if (!scope || reviewFlight || discardFlight || !canStartNew(actionForCurrentScope())) return false;
+      if (attachmentsForCurrentScope().some(item => ![ATTACHMENT_STAGE_PHASE.COMMITTED, ATTACHMENT_STAGE_PHASE.REPLAYED].includes(item.phase))) {
+        throw Error('Keep or remove your newer attachments before restoring this message.');
+      }
+      if (currentDraft().text && currentDraft().text !== text) throw Error('Keep or clear your newer draft before restoring this message.');
+      const key = scopeKey;
+      this.setDraftText(text); // Also retires a prior settled composer's attachment previews.
+      draftMemory.save(scope, { text, replyToMessageId, attachments: [] });
+      const saved = !currentDraft().storageNotice && (!actionStore?.flush || await actionStore.flush());
+      publish(); return saved && scopeKey === key && !disposed;
+    },
+    async discardUnknown() {
+      if (!online || discardFlight || !viewModel().savedMessage?.canDiscardUnknown) return false;
+      const key = scopeKey, target = { ...scope }, record = actionForCurrentScope();
+      const current = () => !disposed && scopeKey === key && actions.get(key) === record;
+      discardFlight = key; publish();
+      try {
+        const outcome = await transport.readReceipt(record.request);
+        if (!current()) return false;
+        if (outcome.state === 'committed') {
+          record.receipt = outcome.receipt; record.failure = null;
+          record.phase = RELIABLE_SEND_PHASE.RECONCILING;
+          return false;
+        }
+        if (outcome.state === 'committed_unavailable') {
+          record.phase = RELIABLE_SEND_PHASE.FAILED_TERMINAL;
+          record.failure = { category: 'committed_unavailable', retryable: false, ambiguous: false };
+          return false;
+        }
+        if (outcome.state !== 'unknown') return false;
+        const draft = currentDraft();
+        if (draft.text && draft.text !== record.request.body) throw Error('Keep or clear your newer draft before restoring this message.');
+        draftMemory.save(target, { text: record.request.body, replyToMessageId: record.request.replyToMessageId, attachments: [] });
+        if (currentDraft().storageNotice || (actionStore?.flush && !await actionStore.flush()) || !current()) return false;
+        // This is a user-authorized local discard, never a server cancellation.
+        // Retire the action and its stage identities before another Send is possible.
+        if (stageStore?.removeAndFlush && !await stageStore.removeAndFlush(key)) return false;
+        if (actionStore?.removeAndFlush && !await actionStore.removeAndFlush(key)) return false;
+        if (!current()) return false;
+        actionStore?.remove(key); stageStore?.remove(key);
+        record.generation += 1;
+        actions.delete(key);
+        abandonAttachmentSet(attachmentSetForCurrentScope()); stagedAttachments.delete(key);
+        keepReviews(key, { ...(reviews.get(key) || { items: [], error: '' }), notice: 'Text restored to draft. Pick attachments again. The earlier message may still appear.' });
+        return true;
+      } catch (error) {
+        if (current()) keepReviews(key, { ...(reviews.get(key) || { items: [] }), error: error.message });
+        return false;
+      } finally { discardFlight = null; publish(); }
+    },
     withdrawReview() {
       if (!viewModel().savedMessage?.canWithdraw) return null;
       return checkReview({ withdraw: true });

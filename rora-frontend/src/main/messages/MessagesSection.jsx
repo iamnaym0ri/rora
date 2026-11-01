@@ -70,6 +70,7 @@ import ThreadList from "./components/ThreadList.jsx";
 import LookIntoRail from "./components/LookIntoRail.jsx";
 import LookIntoNativeConversation from "./components/LookIntoNativeConversation.jsx";
 import useChannelFailureRecovery from '../../blocks/features/channel-hub/runtime/send/useChannelFailureRecovery.jsx';
+import HubComposerRecovery from './components/HubComposerRecovery.jsx';
 import LookIntoWorkDiscussion from "./components/LookIntoWorkDiscussion.jsx";
 import MessageComposer from "./components/MessageComposer.jsx";
 import GifPickerModal from "./components/GifPickerModal.jsx";
@@ -1338,12 +1339,24 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     }
   }, [markLookIntoRead]);
 
+  const restoreHubDraft = async ({ text, replyToMessageId }) => {
+    if (composerText && composerText.trim() !== text) throw Error('Keep or clear your newer draft before restoring this message.');
+    const owned = recoveryOwner(user?.id), startedScope = draftScope;
+    const current = () => owned() && draftScopeRef.current === startedScope;
+    const stored = await draftRecovery.persist({ ...savedDraft, text, files: [], gifHint: false,
+      reply: replyToMessageId ? { mode: 'lookInto', messageId: replyToMessageId } : null });
+    if (!stored || !current()) return false;
+    setComposerFiles(old => { if (old !== composerFiles) return old; old.forEach(revokeComposerDraft); return []; }); setSelectedGif(null);
+    setAttachmentsNotice('Pick attachments again before sending a new message.');
+    return true;
+  };
   const channelFailure = useChannelFailureRecovery({
     enabled: activeMode === 'lookInto' && (!isPhone || phoneThreadOpen) && !lookIntoReturnPending && !loadingLookIntoThread && !lookIntoThreadError
       && lookIntoThread?.surfaceKind === LOOK_INTO_MEDIUM.CHANNEL && lookIntoThread?.recipeKey === 'channel_hub',
     account: Number(user?.id), verseId: Number(lookIntoThread?.verseId),
     roomId: Number(lookIntoThread?.roomId), channelId: Number(lookIntoThread?.channelId),
     self: Number(lookIntoSelfSubaccountId),
+    restoreDraft: restoreHubDraft,
     refresh: () => loadLookIntoThread(lookIntoThread, { silent: true, markReadOnLoad: false }),
   });
 
@@ -5832,6 +5845,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                   {activeMode === 'lookInto' ? <NativeSubmissionRows entries={nativeSubmissions.saved}
                     live={Object.fromEntries(Object.entries(nativeLocal).filter(([, local]) => String(local.row.snapshot?.fields?.threadId) === String(lookIntoThread?.threadId)))}
                     onRetry={entry => recoverNativeSubmission(entry, true)} onCheck={entry => recoverNativeSubmission(entry)} /> : null}
+                  {composingHubTarget && (!isPhone || phoneThreadOpen) && !lookIntoReturnPending && !loadingLookIntoThread && !lookIntoThreadError
+                    && <HubComposerRecovery account={user?.id} scope={draftScope} target={composingHubTarget}
+                    sending={lookIntoSending} restoreDraft={restoreHubDraft}
+                    refresh={() => loadLookIntoThread(lookIntoThread, { silent: true, markReadOnLoad: false })} />}
                   <div ref={bottomRef} />
                 </div>
                 {/* Over the bottom of the list, centred on the whole conversation:

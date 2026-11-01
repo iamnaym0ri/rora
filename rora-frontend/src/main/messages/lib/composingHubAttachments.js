@@ -6,6 +6,7 @@ const unknown = () => Error('Delivery is not confirmed. Your saved message is ke
 const unavailable = () => Error('This message is no longer available.');
 export function createComposingHubAttachments({ store, boundary, transport, uuid = () => crypto.randomUUID() }) {
   const queues = new Map();
+  const flights = new Set();
   const keyFor = scope => `draft-hub-media:${scope}`;
   function context(account, scope, target) {
     const generation = boundary.capture(), key = keyFor(scope);
@@ -17,6 +18,18 @@ export function createComposingHubAttachments({ store, boundary, transport, uuid
       return row;
     };
     return { key, guard, save, read };
+  }
+  async function check(account, scope, target) {
+    const { guard, save, read } = context(account, scope, target); guard();
+    const row = read();
+    if (!row?.action) throw unknown();
+    if (row.receipt) return { state: 'committed', receipt: row.receipt };
+    if (row.stopped) return { state: row.stopped };
+    const status = await transport.readReceipt(row.action); guard();
+    if (status.state === 'committed') row.receipt = parseHubReliableSendReceipt(status.receipt, row.action);
+    if (['committed_unavailable', 'cancelled', 'refused'].includes(status.state)) row.stopped = status.state;
+    await save(row);
+    return status;
   }
   async function select(account, scope, target, files) {
     const { guard, save, read } = context(account, scope, target); guard();
@@ -47,6 +60,31 @@ export function createComposingHubAttachments({ store, boundary, transport, uuid
     }
   }
   return {
+    saved(account, scope, target) {
+      const { guard, read } = context(account, scope, target); guard(); return read();
+    },
+    async check(account, scope, target) {
+      const flight = `${account}:${scope}`;
+      if (flights.has(flight)) throw unknown();
+      flights.add(flight);
+      try { return await check(account, scope, target); } finally { flights.delete(flight); }
+    },
+    async discardUnknown(account, scope, target, restoreDraft) {
+      const flight = `${account}:${scope}`;
+      if (flights.has(flight)) throw unknown();
+      flights.add(flight);
+      try {
+        const { key, guard, read } = context(account, scope, target); guard();
+        const row = read();
+        if (!row?.action || row.receipt || row.held || row.stopped) return false;
+        const status = await check(account, scope, target); guard();
+        if (status.state !== 'unknown') return false;
+        if (!await restoreDraft({ text: row.action.body, replyToMessageId: row.action.replyToMessageId })) return false;
+        guard();
+        if (!await store.removeAndFlush(account, key)) throw unknown();
+        guard(); return true;
+      } finally { flights.delete(flight); }
+    },
     select(account, scope, target, files) {
       const key = `${account}:${scope}`;
       const job = (queues.get(key) || Promise.resolve()).catch(() => {}).then(() => select(account, scope, target, files));
@@ -55,6 +93,10 @@ export function createComposingHubAttachments({ store, boundary, transport, uuid
       return job;
     },
     async send(account, scope, target, { files, text, replyToMessageId }) {
+      const flight = `${account}:${scope}`;
+      if (flights.has(flight)) throw unknown();
+      flights.add(flight);
+      try {
       await this.select(account, scope, target, files);
       const { guard, save, read } = context(account, scope, target); guard();
       const row = read(), selected = new Set(), attachments = [];
@@ -94,6 +136,7 @@ export function createComposingHubAttachments({ store, boundary, transport, uuid
       }
       if (result.held) { row.held = result.held; await save(row); return result; }
       row.receipt = parseHubReliableSendReceipt(result, row.action); await save(row); return row.receipt;
+      } finally { flights.delete(flight); }
     },
     async consumed(account, scope) {
       const key = keyFor(scope), row = store.get(account, key);

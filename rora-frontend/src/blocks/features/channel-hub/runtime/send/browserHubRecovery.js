@@ -31,12 +31,14 @@ export function createBrowserHubRecovery() {
       clearAll() { failedDrafts.clear(); memory.clearAll(); },
     },
     stageStore: {
+      removeAndFlush(key) { const account = key.split(':')[0]; return allowed(account) && recoveryStore.removeAndFlush(account, `draft:hub-stages:${key}`); },
       load(key) { const account = key.split(':')[0]; return allowed(account) ? recoveryStore.get(account, `draft:hub-stages:${key}`) : null; },
       save(key, value) { const account = key.split(':')[0]; return allowed(account) && recoveryStore.put(account, `draft:hub-stages:${key}`, value); },
       flush: () => recoveryStore.flush(),
       remove(key) { const account = key.split(':')[0]; if (allowed(account)) recoveryStore.remove(account, `draft:hub-stages:${key}`); },
     },
     actionStore: {
+      removeAndFlush(key) { const account = key.split(':')[0]; return allowed(account) && recoveryStore.removeAndFlush(account, `action:hub:1:${key}`); },
       load(key) { const account = key.split(':')[0]; return allowed(account) ? recoveryStore.get(account, `action:hub:1:${key}`) : null; },
       save(key, value) { const account = key.split(':')[0]; return allowed(account) && recoveryStore.put(account, `action:hub:1:${key}`, value, 'action'); },
       flush: () => recoveryStore.flush(),

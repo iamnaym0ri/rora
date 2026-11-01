@@ -585,3 +585,12 @@ Incoming9c0e35bd integrated from969d72ad5: room.3 minimal terminal authority los
 Server 4f170af9 incorporated; ROOM .4 and HUB .3 recovery, all 349 legal bindings, ordinary build and 256 focused tests pass. See release22-client-source.md and evidence/release22-candidate/. Exact-head CI is recorded in the relay handoff after push. PS-3.26/PS-3.11 remain in_progress; 722 remains source fixed-unverified. No physical or production action; ledger delta 0.
 
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/release22-client-source.md
+
+
+## PS-FUNC-WEB-064 correction after review #1667
+
+All three unknown Hub send locks have explicit Discard to draft recovery; the next deliberate Send uses a new key and re-staged files. 278 focused tests (22 new), pipeline63/63, cp0523/23, Phase639/39, lint0errors and ordinary build PASS. Bindings349/349 unchanged. PS-3.26/3.11 stay in_progress; 064 proposed fixed-unverified. No physical/live proof.
+
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/ps064-hub-unknown-exit.md
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/ps064/
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md

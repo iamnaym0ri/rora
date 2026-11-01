@@ -125,6 +125,8 @@ export function createComposerSession({
     checkReview() { return controller.checkReview(); },
     withdrawReview() { return controller.withdrawReview(); },
     revise() { return controller.revise(); },
+    discardUnknown() { return controller.discardUnknown(); },
+    restoreDraft(draft) { return controller.restoreDraft(draft); },
     selectFiles(files) { return controller.selectAttachments(files); },
     removeAttachment(id) { return controller.removeAttachment(id); },
     retryAttachment(id) { return controller.retryAttachment(id); },

@@ -1,5 +1,6 @@
 import { attachmentRules } from "../../../../main/messages/lib/attachmentTypes.js";
 import NativeFileInput from "../../../../platform/NativeFileInput.jsx";
+import HubUnknownChoice from '../runtime/send/HubUnknownChoice.jsx';
 // Channel Hub Switchboard — composer frame (Phase 4A-R3A visual, R4B interaction).
 //
 // Presentation only. Every control and state is driven by the mapped reliable-
@@ -288,6 +289,7 @@ export default function SwitchboardComposerFrame({
           {savedMessage.waiting && <a href="/community-guidelines" target="_blank" rel="noopener noreferrer">Community guidelines (opens separately)</a>}
           {savedMessage.canWithdraw && <button type="button" onClick={() => actions.withdrawReview?.()}>Withdraw from review</button>}
           {savedMessage.canRevise && <button type="button" onClick={() => actions.revise?.()}>Edit saved message</button>}
+          {savedMessage.canDiscardUnknown && <HubUnknownChoice onDiscard={() => actions.discardUnknown?.()} />}
           {savedMessage.hasAttachments && <p>Keep this text. To send a revised message, select its attachments again.</p>}
           {!savedMessage.waiting && !failure?.ambiguous && draftText && <p>Your newer draft is kept. Clear or save it before editing this message.</p>}
         </article>}

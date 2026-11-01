@@ -1,0 +1,21 @@
+{
+  "source": "349d21aa86928f1cb3d0ba77881d80d388a20fcb",
+  "artifacts": [
+    {
+      "path": "client-review-9259f5cc.md",
+      "sha256": "059cdb5c5f99b4c0dfc25c2603b4d7047c66e166a3fb4e1ac0e1a3358cd6d6f4"
+    },
+    {
+      "path": "evidence/r22-client-9259f5cc/probe-results.txt",
+      "sha256": "394ca7f9590654389403d6c8e7482c66d318d4be5785b94ba2cc25fddeccc07a"
+    },
+    {
+      "path": "findings.json",
+      "sha256": "3ab89452a2a3bf6f5ef9e6847deb36c618c59f86cdc2c204c67c700aae7d7e5c"
+    },
+    {
+      "path": "context.md",
+      "sha256": "bcf38edd7b8269fb40b197e8c6262570a9f00d77a13e1e4daf2fba7cac474f6a"
+    }
+  ]
+}

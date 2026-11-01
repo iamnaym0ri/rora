@@ -5,17 +5,19 @@ import { nativeSessionBoundary } from '../../../../../platform/sessionBoundary.j
 import { attachmentAccept, checkAttachment } from '../../../../../main/messages/lib/attachmentTypes.js';
 import { unusableFileMessage } from '../../../../../platform/mediaRefusal.js';
 import InfoLink from '../../../../../pages/legal/InfoLink.jsx';
+import HubUnknownChoice from './HubUnknownChoice.jsx';
 import { reliableSendTransport } from './browserReliableSendTransport.js';
 import { channelRetryPrefix, channelRetryKey, recoverFailedChannel, channelReleasedWithoutReceipt } from './channelAdmissionRetry.js';
 import '../../../../../platform/nativeDmFailureRecovery.css';
 
-export default function useChannelFailureRecovery({ enabled, account, verseId, roomId, channelId, self, refresh }) {
+export default function useChannelFailureRecovery({ enabled, account, verseId, roomId, channelId, self, refresh, restoreDraft }) {
   enabled = Boolean(enabled && [account, verseId, roomId, channelId, self].every(value => Number.isSafeInteger(value) && value > 0));
   const target = { verseType: 'channel_hub', verseId, roomId, channelId };
   const identity = JSON.stringify([enabled, account, verseId, roomId, channelId, self]);
   const active = useRef(identity); active.current = identity;
   const mounted = useRef(true), picker = useRef(null), flights = useRef(new Set());
   const latestRefresh = useRef(refresh); latestRefresh.current = refresh;
+  const latestRestore = useRef(restoreDraft); latestRestore.current = restoreDraft;
   const [revision, setRevision] = useState(0), [busy, setBusy] = useState(new Set()), [notice, setNotice] = useState(null);
   void revision;
   useEffect(() => {
@@ -43,7 +45,9 @@ export default function useChannelFailureRecovery({ enabled, account, verseId, r
     flights.current.add(flight); setBusy(previous => new Set(previous).add(flight)); setNotice(null);
     try {
       const complete = await recoverFailedChannel({ http: axios, transport: reliableSendTransport, store: recoveryStore, account, target, sourceId, self,
-        owned, current, mode, chooseFiles: () => chooseFiles(sourceId), onChange: () => { if (current()) setRevision(value => value + 1); } });
+        owned, current, mode, restoreDraft: draft => current() && latestRestore.current?.(draft),
+        chooseFiles: () => chooseFiles(sourceId), onChange: () => { if (current()) setRevision(value => value + 1); } });
+      if (current() && complete && mode === 'discard') setNotice({ identity, text: 'The earlier message may still appear. Your text is in the draft. The failed original can be removed separately.' });
       if (current() && complete) await latestRefresh.current?.();
     } catch (error) {
       if (current()) setNotice({ identity, text: error?.code || error?.response ? 'The outcome is not confirmed. Your saved submission is kept.' : error.message });
@@ -77,6 +81,8 @@ export default function useChannelFailureRecovery({ enabled, account, verseId, r
         {button(row.sourceId, 'Check delivery', 'check')}
         {!row.action && !row.refusal && !row.stopped && !row.review && button(row.sourceId, 'Retry saved message', 'retry')}
       </>}</div>}
+      {restoreDraft && row.action && !row.receipt && !row.review && !row.stopped && !row.refusal && <HubUnknownChoice
+        disabled={busy.has(`${identity}:${row.sourceId}`)} onDiscard={() => void run(row.sourceId, 'discard')} />}
     </section>)}
     {notice?.identity === identity && <p className="verse-dm-failure" role="status">{notice.text}</p>}
   </> : null;

@@ -145,6 +145,7 @@ export default function SwitchboardRuntime({ payload }) {
     enabled: Boolean(composerChannel && actorUserId && runtime.subaccountId), account: actorUserId, verseId,
     roomId: composerChannel?.roomId, channelId: composerChannel?.channelId, self: positiveId(runtime.subaccountId),
     refresh: messageActions?.showLatest,
+    restoreDraft: composerActions.restoreDraft,
   });
 
   // ── R5B: mount exactly ONE Context Systems controller for this account/Verse/

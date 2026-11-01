@@ -2,30 +2,32 @@
 
 ## 1. RESUME HERE
 
-Phase 3, release 2.2. Source is this containing commit on android/platform-sweep, C:/rw/main-b4. Task android-incorporate-server, execution android-mvxbfgoo-6oe88, causation 80fb2442-48b6-4c88-8a99-3902eb7fe141 (#1657). Started at a9f0430167c925f5281dff0b3f86a16d86afc026; its contract-request was fulfilled as #1651. Latest input is server 4f170af99548da92c9e8dbce3335fca5f9ac0375. It is incorporated once by clean merge; its five input artifact hashes are verified. No previous work needs repeating.
+Phase 3, release 2.2. android/platform-sweep in C:/rw/main-b4. Current source is this containing commit. Task android-address-contract, execution android-mvxccbdd-jsla2, causation 6608d4f8-810f-4ed4-af8f-8e910ff92a16 (#1667). Started at 9259f5cca7720edd81dc495c197dbd99b9c95121 (client-source #1664). ONLY PS-FUNC-WEB-064 is changed. Four review artifact hashes verified at server 349d21aa. Other accepted #1667 facets carry. Server 4f170af99548da92c9e8dbce3335fca5f9ac0375 stays incorporated unchanged; do not merge again.
 
-Read release22-client-source.md and evidence/release22-candidate/verification.json first. This commit owes ONE cumulative client-source after push and every applicable exact-head CI job succeeds. Check the execution result/handoff before publishing on retry. The handoff is the durable exact-head CI receipt; do not assume CI passed from this pre-push context. No further board wait or polling.
-
-Cumulative review base cfb9e32d53dfa8cdcbbcb335b7afb422701b31ab. Checkpoint 391f0d4f's five frontend files stay byte-identical. All other writers' product trees equal incoming 4f170af9. Both exact locks unchanged. 256/256 focused tests, pipeline 63/63, cp05 23/23, Phase 6 39/39, lint 0 errors, 114 warnings. Guarded ordinary build PASS: prebuild 17 isolation/18 operations/9813 freeze; Vite plus private-plane postbuild 94 assets,0 forbidden findings.
+Read ps064-hub-unknown-exit.md and evidence/ps064/verification.json. This commit owes ONE client-source after push and applicable exact-head CI passes. On retry check the handoff first: do not redo completed work. The handoff carries the exact-head CI receipt; this pre-push context does not claim its result. No board waiting/polling.
 
 ## 2. Next step
 
-Publish cumulative client-source only after exact-head CI passes. Server performs contract/security review; iMac performs parity review, carrying accepted facets. Coordinator controls later device proof and assembly. No phone access/install, production action, social action or email is authorized in this task. Full backend/security release CI belongs to server's combined *-r tree, not this role push; public-schema-exposure is intentionally skipped for role pushes.
+Publish delta from 9259f5cc after CI. Server re-reviews only 064; iMac reviews touched recovery parity and carries accepted facets. Coordinator controls physical proof and assembly. No device access/install or production action here.
 
-All 349 bindings match; all 17 cumulative request entries current=required=source. The server fold changed axios.jsx, UpcomingPolicy.jsx and nativeAttachmentActions.js bindings. No bound file changed here. BOUND FILES FINAL: yes. activationAllowed=false. Do NOT send another binding request or edit shared/legal.
+PASS: 278 focused tests, including 22 new exit tests; pipeline 63/63; cp05 23/23; Phase 6 39/39; lint 0 errors/114 inherited warnings. Guarded ordinary build: 17-file isolation, 18 operations, 9813 freeze, Vite, 94 assets/0 forbidden findings. Node 22.23.4 snapshot output/ps064-a1/source matches product bytes and both exact locks. First snapshot excluded parking-repairs.spec.ts by an overbroad filename filter; restoring the tracked test fixed the build. No guard change. web-build label was denied without execution; android-build GO preceded each actual build.
 
-Ignored tooling: output/release22-client-a1/source is the exact LF snapshot, with exact-lock dependency junctions; check.py runs focused/pipeline/cp05/Phase 6/lint. Node22 at output/ps-release-ci-a1/toolchain/node_modules/node-win-x64/bin/node.exe. System Node24 is not CI. github-ci.py reads PUSH workflows safely with credentials in memory; GitHub plugin commit-workflow listing only supports PR events. Require Baseline applicable jobs and Secret Scan all green. No restart of shared services, no new checkout.
+349/349 bindings and 17/17 cumulative request entries match. No bound file changed; BOUND FILES FINAL: yes. activationAllowed=false. Do not request another fold. Backend/admin/iOS/shared-legal and locks unchanged; all 3 Vercel deploy guards false. Twelve inherited untracked entries preserved.
+
+CI: output/release22-client-a1/github-ci.py <40hex> reads PUSH workflows with credential kept in memory. Exact-head Baseline/Secret Scan must succeed. Public-schema-exposure intentionally skips role pushes; full backend/security release CI is an assembly gate on combined *-r.
 
 ## 3. Implemented and open
 
-- PRESEND .2 unchanged: first-pick operation and staging, immutable slots, stage references on Send, exact-source durable recovery on Main DM/Look Into/Hub. No scanner state. Native room/post prestaging remains outside published contract.
-- ROOM .4: status/send retain current filtered message and moderation metadata. Recovery display never substitutes local draft for removed/stripped or missing projected content. Minimal 410 committed-unavailable remains terminal across reload; no invented receipt, replay, cancel or original deletion. Typed operation_not_found retains only the contract's exact-key replay, never bare404 or unknown.
-- HUB .3: absent receipt/tombstone = unknown, never auto-replay. Transport rejects reserved not_received and any exactReplayAllowed=true. Native controller, Look Into and replacement recoveries keep saved actions. Check delivery replaces Retry after native dispatch. Canonical receipt must be flushed before original cleanup; terminal deletion never means absent. Stage retry before send stays exact-byte only.
-- Cumulative722 progress-aware multipart deadlines and status-first recovery, owner UpcomingPolicy711c38a0 plus interim notices, R3C4 and FastRefresh carry unchanged.
-- PS-SAFE-API-912 client implemented/fixture-verified; PS-3.26 and PS-3.11 remain in_progress. PS-FUNC-IOS-722 source fixed-unverified, physical test pending. No Android closure for server725/726. Device parity and reviews remain unverified for this candidate; no owner acceptance.
-- Unknown dispatched Hub actions stay saved for Check; no new-key manual-send flow invented. Legacy room failures without saved byte identities keep Remove only. Release/rolling-rescan owner gates remain with server/coordinator.
+064 proposed fixed-unverified, source/fixtures only. The chosen explicit alternative is Discard to draft, then reselect attachments and press normal Send. This releases the composer without automatic retransmission. Copy warns that the earlier message may still appear; it never claims server cancellation.
 
-Pinned contracts at 4f170af9: presend .2 ad848235fd3ac694dea8fefdff2fd7f804d34626fab9fa51c8c3db36674cc17e; room .4 0b3026bf630ae2f40fdfd89a2299b0e8f6050282f1431199b595b3f7a626ae96; hub .3 bafe2615f1b94351d9cabf8c3f6db4b7081162db3a2fb6dfbc5a3d1f066dd016. Fixtures are not deployed proof. Prior reports preserve history but their Hub not_received/replay descriptions and binding stop are superseded.
+- Native Hub controller/session/hook/frame: status-first discard, save text before durable action/stage retirement, protect newer drafts. Late receipt reconciles without sending. New Send gets a fresh key and stages.
+- Look Into Hub media: recovery in the conversation scroll area, account/thread scoped, works after reload. Serialized send/check/discard; durable draft restoration. Late delivery is shown truthfully and current draft retained.
+- Failed-original replacement, native Hub and Look Into: save draft before local record removal. Original remains until its separate manual Remove (fresh owned-message read). A late verified receipt retains the existing flush-before-original-delete flow.
+- Negative controls: no choice, late commit, storage/draft failures, changed scope/account, terminal unavailable, newer draft, in-flight send. No same-key Hub replay.
+
+PS-3.26/3.11 remain in_progress. Independent review/phone parity pending; no owner acceptance. Outside-verdict P3s (room operation_expired Dismiss, failed composing cleanup) unchanged. Existing PRESEND .2, ROOM .4, HUB .3, 722 deadlines, R3C-4/Fast Refresh and interim notices carry. No new contract required.
+
+Contracts at 4f170af9: presend .2 ad848235fd3ac694dea8fefdff2fd7f804d34626fab9fa51c8c3db36674cc17e; room .4 0b3026bf630ae2f40fdfd89a2299b595b3f7a626ae96; hub .3 bafe2615f1b94351d9cabf8c3f6db4b7081162db3a2fb6dfbc5a3d1f066dd016. Fixtures are not deployed proof. Prior statements that unknown sends have no exit are superseded by this fix.
 
 ## 4. Phone / preservation
 
@@ -37,9 +39,9 @@ No release2.2client is installed. Owner says idle Dialer is not itself activity;
 
 One handoff, no subagents or board polling. Never push main/prod-pin; no production deploy, environment/write, user email, phone network/calls, logout/account switch/data clear. Never open docs/parking*. Preserve Photo312/event1917, Video323/event1928 and closed recovery. Never author backend/admin/iOS/shared-legal changes. Imported migrations are server work, unapplied here by release design. No fixture install.
 
-MAIN UI TOUCHED: approved Look Into Hub recovery preserves unknown sends. Cumulative MainDM/LookInto staging/recovery,722 multipart,upcoming notices and R3C4 Settings carry. Native room and Hub recovery updated within existing authority. Skills:none. SWEEP-SOCIAL ledger delta 0. All 3 Vercel deployment guards false; 12 inherited untracked entries preserved. Do not repeat binding fold, earlier device cleanup/upload or accepted evidence.
+MAIN UI TOUCHED: approved Look Into Hub recovery now offers explicit Discard to draft. Cumulative MainDM/LookInto staging/recovery,722 multipart,upcoming notices and R3C4 Settings carry. Native room and Hub recovery updated within existing authority. Skills:none. SWEEP-SOCIAL ledger delta 0. All 3 Vercel deployment guards false; 12 inherited untracked entries preserved. Do not repeat binding fold, earlier device cleanup/upload or accepted evidence.
 
-C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/release22-client-source.md
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/ps064-hub-unknown-exit.md
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/legal-binding-request.json
-C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/release22-candidate/
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/ps064/
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md

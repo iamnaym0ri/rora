@@ -66,7 +66,7 @@ const sourceFields = row => ({ body: row.content === '[attachment]' ? '' : row.c
 // receipt is flushed BEFORE deleting that failed source. Late replies may save
 // a receipt in the original account, but cannot continue in a different view.
 export async function recoverFailedChannel({ http, transport, store, account, target, sourceId, self, owned, current,
-  chooseFiles, mode = 'retry', now = Date.now, uuid = () => crypto.randomUUID(), onChange = () => {} }) {
+  chooseFiles, restoreDraft, mode = 'retry', now = Date.now, uuid = () => crypto.randomUUID(), onChange = () => {} }) {
   const key = channelRetryKey(target, sourceId), flight = `${account}:${key}`;
   if (!owned() || !current() || flights.has(flight)) return false;
   flights.add(flight);
@@ -120,6 +120,13 @@ export async function recoverFailedChannel({ http, transport, store, account, ta
           row.outcome = outcome.state;
           if (['cancelled', 'refused', 'committed_unavailable'].includes(outcome.state)) row.stopped = outcome.state;
           await save();
+          if (mode === 'discard' && outcome.state === 'unknown' && !row.review) {
+            // The user chose to forget this uncertain replacement locally.
+            // Preserve text before retiring it; never delete the failed original here.
+            if (!active() || !await restoreDraft?.({ text: row.body, replyToMessageId: row.replyToMessageId }) || !active()) return false;
+            if (!await store.removeAndFlush(account, key)) throw unknown();
+            onChange(); return active();
+          }
           return false;
         }
       } else if (mode !== 'retry') return false;
