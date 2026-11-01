@@ -1,0 +1,104 @@
+TAP version 13
+# Subtest: main_post: pick uploads; Send reuses the exact stored reference
+ok 1 - main_post: pick uploads; Send reuses the exact stored reference
+  ---
+  duration_ms: 42.0416
+  type: 'test'
+  ...
+# Subtest: verse_post: pick uploads; Send reuses the exact stored reference
+ok 2 - verse_post: pick uploads; Send reuses the exact stored reference
+  ---
+  duration_ms: 1.9086
+  type: 'test'
+  ...
+# Subtest: verse_room: pick uploads; Send reuses the exact stored reference
+ok 3 - verse_room: pick uploads; Send reuses the exact stored reference
+  ---
+  duration_ms: 2.0013
+  type: 'test'
+  ...
+# Subtest: reorder/remove preserves slots; changed bytes with the same filename get another slot
+ok 4 - reorder/remove preserves slots; changed bytes with the same filename get another slot
+  ---
+  duration_ms: 4.1101
+  type: 'test'
+  ...
+# Subtest: one-slot room replacement uses a new operation, never overwrites slot zero
+ok 5 - one-slot room replacement uses a new operation, never overwrites slot zero
+  ---
+  duration_ms: 2.2338
+  type: 'test'
+  ...
+# Subtest: lost upload response plus reload reconciles stored bytes without upload
+ok 6 - lost upload response plus reload reconciles stored bytes without upload
+  ---
+  duration_ms: 1.7975
+  type: 'test'
+  ...
+# Subtest: bare404 stage cannot authorize an upload
+ok 7 - bare404 stage cannot authorize an upload
+  ---
+  duration_ms: 0.9812
+  type: 'test'
+  ...
+# Subtest: unknown stage cannot authorize an upload
+not ok 8 - unknown stage cannot authorize an upload
+  ---
+  duration_ms: 1.3573
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222-inc\\source\\rora-frontend\\src\\platform\\composerStages.test.mjs:69:76'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected rejection.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (file:///C:/rw/main-b4/output/release222-inc/source/rora-frontend/src/platform/composerStages.test.mjs:71:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: published stage cannot authorize an upload
+ok 9 - published stage cannot authorize an upload
+  ---
+  duration_ms: 2.0175
+  type: 'test'
+  ...
+# Subtest: wrong-contract stage cannot authorize an upload
+ok 10 - wrong-contract stage cannot authorize an upload
+  ---
+  duration_ms: 1.1279
+  type: 'test'
+  ...
+# Subtest: definite file refusal remains refused across reloads without another request
+ok 11 - definite file refusal remains refused across reloads without another request
+  ---
+  duration_ms: 1.2579
+  type: 'test'
+  ...
+# Subtest: unknown post creation freezes stages across reload, including changed selections
+ok 12 - unknown post creation freezes stages across reload, including changed selections
+  ---
+  duration_ms: 4.5429
+  type: 'test'
+  ...
+# Subtest: storage failure, account change and destination change cannot write uploads
+ok 13 - storage failure, account change and destination change cannot write uploads
+  ---
+  duration_ms: 1.5586
+  type: 'test'
+  ...
+# Subtest: room attachment: pick, keyed send, lost response, committed receipt; no second upload or send
+ok 14 - room attachment: pick, keyed send, lost response, committed receipt; no second upload or send
+  ---
+  duration_ms: 14.5496
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 13
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 395.6134

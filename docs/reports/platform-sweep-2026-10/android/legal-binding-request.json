@@ -1,6 +1,6 @@
 {
   "base": "9b6e919c8eaa68512aacb5051bcf8b9d3d942e00",
-  "mergedServer": "4f170af99548da92c9e8dbce3335fca5f9ac0375",
+  "mergedServer": "069bd8995123d3222a6ed0e84b91f75031d4a4d7",
   "activationAllowed": false,
   "files": {
     "rora-frontend/src/Auth.jsx": {
@@ -60,7 +60,7 @@
       "required": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4"
     },
     "rora-frontend/src/verseNav.jsx": {
-      "current": "373856b7ebbe8509d89cca250089cf8df19343acbd7b3ea056621019aaf160d0",
+      "current": "95a9ed3eb8b9344a535dc8ea55ca6c7a05542af12f2390d8e258b6fa99d3d45f",
       "required": "95a9ed3eb8b9344a535dc8ea55ca6c7a05542af12f2390d8e258b6fa99d3d45f"
     },
     "rora-frontend/src/axios.jsx": {
@@ -102,5 +102,10 @@
       "version": "cs6-hub-receipt-2026-11-01.3",
       "sha256": "bafe2615f1b94351d9cabf8c3f6db4b7081162db3a2fb6dfbc5a3d1f066dd016"
     }
-  }
+  },
+  "newFiles": {
+    "rora-frontend/src/platform/composerStages.js": "9d453f5ffc3df4de6e768f541134883ae2e5cda456eb0df42f49c50176f1930d",
+    "rora-frontend/src/platform/useComposerStages.js": "53a04334bc2d7521bea2ae4e0777542a548fe86ec1899d626c819800c8213770"
+  },
+  "note": "One cumulative request after incorporation of069bd899. #286 accepted posts are normal author UI;066 stages create attachments and room messages. Reader resource staging contract gap is in release222-incorporation-request.json. No source guard bypass. MAIN UI TOUCHED: Main composer staging/completion, profile held-post links. Binding work is server-owned."
 }

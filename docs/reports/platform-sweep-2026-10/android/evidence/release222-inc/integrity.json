@@ -1,0 +1,9 @@
+{
+  "snapshotMatches": 31,
+  "guards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "activationAllowed": false
+}

@@ -613,3 +613,8 @@ C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md
 ## Release 2.2.2 client checkpoint (1 Nov 2026)
 
 Execution android-mvyep8mj-netwt, release-findings #1696. R221-A2 source fix clears confirmed deleted focus/preview, preserves failed or different focus. PS-FUNC-API-065 client response/normalization and diagnostic retention proven against published cs6-send.3; final additive server fixtures pending. Focused71/71; negative old9b6e919c18pass/4expectedfail; pipeline63/63,CP05 23/23,Phase6 39/39; lint0errors/114warnings. Ordinary guarded prebuild stops at POST_CREATED freeze9812/9813; separate legal guard identifies verseNav only. Server-owned freeze and binding fold requested in one contract-request; no client-source/green-build claim. Details: release222-client.md, release222-contract-request.json, evidence/release222/. MAIN UI TOUCHED: approved065 Main profile normalization metadata only. No phone/install/production/email. Skills:none.
+
+
+## Release2.2.2 incorporation — 1 Nov2026
+
+Product412fd2b6 incorporates069bd899; see release222-incorporation.md. #286 quiet author posts,066 covered post/room staging and R221-A2 source are fixture-proven. Reader Resource Core private staging needs server contract R222-READER-RESOURCE-STAGE. Ordinary build/legal checks pass; no install/live claim. PS-3.26 in_progress. One contract request; all evidence in evidence/release222-inc.
