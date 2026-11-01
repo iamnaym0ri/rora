@@ -1,0 +1,21 @@
+{
+ "at": "2026-11-01T18:11:34.768Z",
+ "case": "23-claim-svc",
+ "role": "service_role",
+ "rolledBack": true,
+ "session": "postgres",
+ "before": {
+  "jobs": 0
+ },
+ "as": "service_role",
+ "result": [
+  {
+   "rows": 0
+  }
+ ],
+ "after": {
+  "jobs": 0
+ },
+ "unchanged": true,
+ "pass": true
+}

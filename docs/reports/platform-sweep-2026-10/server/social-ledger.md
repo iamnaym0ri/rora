@@ -43,3 +43,22 @@ Detail and proofs: `evidence/release-2-application.md` §6 and §8. Account: the
 | 31 Oct 20:53:23–21:08:34 | 50 | post with a fresh generated MP4 + colour-square cover (attempt 3) | Verse 293 | post 3490, held after screening (finding F1) | **Deleted** 21:08:33 (DELETE 200, then GET 404). Residue: the post's moderation state row (`soft_hidden`/`pending_review`) and its stages (expire 1 Nov 20:53Z) |
 
 **Balance:** no post or message remains; every session was dropped and the portal session signed out.
+
+## Release 2.2 and 2.2.1 smoke (1 Nov 2026, owner grant step 6)
+
+Detail and proofs: `evidence/release-2-2-application.md` §8 and §10, and `evidence/release-2-2-application/smoke/ledger.jsonl` (every step, ids and statuses only). Account: the designated test account mr.test (50), through a minted session (R2.2's `scripts/intelligence/e2eSession.mjs`, a new session row each time, dropped after), in its private Verse 293 (channel_hub recipe; 50 is the only member), room 164 / channel 225. Media: generated colour-square PNGs only. The release 2.1 smoke rows live on `server/platform-sweep-r` (receipt `5549b386`), which this branch does not contain.
+
+| Time (UTC) | Account | Action | Target | Content ID | Reversed (proof) |
+|---|---|---|---|---|---|
+| 1 Nov 19:00:13 | 50 | session minted (50 min) | — | — | Dropped 19:00:52 |
+| 1 Nov 19:00:16 | 50 | Hub attachment stage of a generated PNG (S2) | Verse 293, room 164 / channel 225 | stage `8c947ea7…`, prescreen job 1 | Stage expires after 24 h (cleaner); job pruned after 7 days |
+| 1 Nov 19:00:26–27 | 50 | keyed room send `[sweep-test]` (S3), then the same key again (replayed) | room 164 / channel 225 | message `6882e42d…`, operation `4433c558…` | **Deleted** 19:00:29 (200); status then 410 `operation_committed_unavailable`. Residue: the room receipt |
+| 1 Nov 19:00:31 | 50 | Hub text send `[sweep-test]` (S4, action `2047d80f…`) | room 164 / channel 225 | message `66fc3914…` | **Deleted** 19:00:32 (200); replay refused 410, nothing written. Residue: its tombstone |
+| 1 Nov 19:00:38 | 50 | Hub send with the staged PNG (S2, action `399f3802…`) | room 164 / channel 225 | message `c49c3138…`, attachment `f2ab0724…` | **Deleted** 19:00:51 (200). Residue: its tombstone |
+| 1 Nov 19:02:12–14 | 50 | read-only probe: two receipt lookups (GET) | — | — | Session dropped 19:02:14 |
+| 1 Nov 20:04:25 | 50 | session minted (2.2.1 re-smoke) | — | — | Dropped 20:04:59 |
+| 1 Nov 20:04:27 | 50 | Hub attachment stage of a fresh generated PNG (S2) | room 164 / channel 225 | stage `cb26283c…`, prescreen job 2 | Stage expires after 24 h; job pruned after 7 days |
+| 1 Nov 20:04:37 | 50 | Hub text send `[sweep-test]` (S4, action `05b758de…`) | room 164 / channel 225 | message `eaefb96d…` | **Deleted** 20:04:38 (200); replay refused 410, nothing written. Residue: its tombstone |
+| 1 Nov 20:04:44 | 50 | Hub send with the staged PNG (S2, action `cda8a817…`) | room 164 / channel 225 | message `670f3d0f…`, attachment `fbf65042…` | **Deleted** 20:04:58 (200). Residue: its tombstone |
+
+**Balance (20:06Z, read-only):** 0 of the 5 messages remain; 0 messages in room 164 / channel 225 since the smoke began; 0 Hub receipts left; every session dropped. Residue, all account 50's and purged with it: 4 Hub tombstones, 1 room operation receipt, 2 prescreen jobs, 2 staged objects (cleaned after 24 h). No person other than 50 saw or received anything; no withhold was written.

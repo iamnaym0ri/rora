@@ -1,0 +1,415 @@
+{
+ "migration": "22",
+ "file": "PLATFORM_SWEEP_2026-11-01_22_verse_chat_operations.sql",
+ "mode": "after",
+ "readOnly": "on",
+ "startedAt": "2026-11-01T18:09:56.743Z",
+ "parsed": {
+  "tables": 2,
+  "rls": 2,
+  "indexes": 2,
+  "triggers": 2,
+  "functions": 3,
+  "dropped": 0,
+  "columns": 3,
+  "grants": 62
+ },
+ "unparsed": [],
+ "passed": 97,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "table public.verse_chat_operation_receipts exists",
+   "pass": true
+  },
+  {
+   "name": "table public.verse_chat_operation_tombstones exists",
+   "pass": true
+  },
+  {
+   "name": "table public.verse_chat_operation_receipts: RLS on",
+   "pass": true
+  },
+  {
+   "name": "table public.verse_chat_operation_tombstones: RLS on",
+   "pass": true
+  },
+  {
+   "name": "index verse_chat_operation_receipts_retention on public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "name": "index verse_chat_operation_tombstones_retention on public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "name": "trigger a_verse_chat_operation_guard on public.verse_chat_messages, enabled",
+   "pass": true
+  },
+  {
+   "name": "trigger record_verse_chat_operation on public.verse_chat_messages, enabled",
+   "pass": true
+  },
+  {
+   "name": "column public.verse_chat_messages.client_operation_id exists",
+   "pass": true
+  },
+  {
+   "name": "column public.verse_chat_messages.client_request_hash exists",
+   "pass": true
+  },
+  {
+   "name": "column public.verse_chat_messages.replaces_message_id exists",
+   "pass": true
+  },
+  {
+   "name": "function public.verse_chat_operation_guard_v1 exists",
+   "pass": true
+  },
+  {
+   "name": "function public.record_verse_chat_operation_v1 exists",
+   "pass": true
+  },
+  {
+   "name": "function public.cancel_verse_chat_operation_v1 exists",
+   "pass": true
+  },
+  {
+   "name": "public lacks SELECT on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "name": "public lacks INSERT on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "name": "public lacks UPDATE on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "name": "public lacks DELETE on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "name": "public lacks TRUNCATE on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "name": "public lacks REFERENCES on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "name": "public lacks TRIGGER on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "name": "public lacks MAINTAIN on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "name": "anon lacks SELECT on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "name": "anon lacks INSERT on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "name": "anon lacks UPDATE on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "name": "anon lacks DELETE on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "name": "anon lacks TRUNCATE on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "name": "anon lacks REFERENCES on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "name": "anon lacks TRIGGER on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "name": "anon lacks MAINTAIN on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks SELECT on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks INSERT on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks UPDATE on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks DELETE on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks TRUNCATE on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks REFERENCES on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks TRIGGER on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks MAINTAIN on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "name": "public lacks SELECT on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "name": "public lacks INSERT on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "name": "public lacks UPDATE on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "name": "public lacks DELETE on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "name": "public lacks TRUNCATE on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "name": "public lacks REFERENCES on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "name": "public lacks TRIGGER on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "name": "public lacks MAINTAIN on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "name": "anon lacks SELECT on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "name": "anon lacks INSERT on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "name": "anon lacks UPDATE on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "name": "anon lacks DELETE on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "name": "anon lacks TRUNCATE on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "name": "anon lacks REFERENCES on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "name": "anon lacks TRIGGER on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "name": "anon lacks MAINTAIN on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks SELECT on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks INSERT on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks UPDATE on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks DELETE on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks TRUNCATE on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks REFERENCES on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks TRIGGER on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks MAINTAIN on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "name": "service_role has SELECT on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "name": "service_role has DELETE on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "name": "service_role has SELECT on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "name": "service_role has DELETE on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "name": "public lacks EXECUTE on function public.verse_chat_operation_guard_v1()",
+   "pass": true
+  },
+  {
+   "name": "anon lacks EXECUTE on function public.verse_chat_operation_guard_v1()",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks EXECUTE on function public.verse_chat_operation_guard_v1()",
+   "pass": true
+  },
+  {
+   "name": "public lacks EXECUTE on function public.record_verse_chat_operation_v1()",
+   "pass": true
+  },
+  {
+   "name": "anon lacks EXECUTE on function public.record_verse_chat_operation_v1()",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks EXECUTE on function public.record_verse_chat_operation_v1()",
+   "pass": true
+  },
+  {
+   "name": "public lacks EXECUTE on function public.cancel_verse_chat_operation_v1(bigint,uuid,text)",
+   "pass": true
+  },
+  {
+   "name": "anon lacks EXECUTE on function public.cancel_verse_chat_operation_v1(bigint,uuid,text)",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks EXECUTE on function public.cancel_verse_chat_operation_v1(bigint,uuid,text)",
+   "pass": true
+  },
+  {
+   "name": "service_role has EXECUTE on function public.cancel_verse_chat_operation_v1(bigint,uuid,text)",
+   "pass": true
+  },
+  {
+   "name": "service_role holds exactly SELECT, DELETE on verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "name": "anon holds nothing on verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "name": "authenticated holds nothing on verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "name": "D-066 service_role: SELECT count(*) FROM verse_chat_operation_receipts = 0",
+   "pass": true
+  },
+  {
+   "name": "D-066 anon: SELECT on verse_chat_operation_receipts -> 42501",
+   "pass": true
+  },
+  {
+   "name": "D-066 authenticated: SELECT on verse_chat_operation_receipts -> 42501",
+   "pass": true
+  },
+  {
+   "name": "service_role holds exactly SELECT, DELETE on verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "name": "anon holds nothing on verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "name": "authenticated holds nothing on verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "name": "D-066 service_role: SELECT count(*) FROM verse_chat_operation_tombstones = 0",
+   "pass": true
+  },
+  {
+   "name": "D-066 anon: SELECT on verse_chat_operation_tombstones -> 42501",
+   "pass": true
+  },
+  {
+   "name": "D-066 authenticated: SELECT on verse_chat_operation_tombstones -> 42501",
+   "pass": true
+  },
+  {
+   "name": "verse_chat_messages: client_operation_id uuid, client_request_hash text, replaces_message_id uuid; all nullable, no default",
+   "pass": true
+  },
+  {
+   "name": "a_verse_chat_operation_guard: BEFORE INSERT FOR EACH ROW, enabled, verse_chat_operation_guard_v1",
+   "pass": true
+  },
+  {
+   "name": "record_verse_chat_operation: AFTER INSERT FOR EACH ROW, enabled, record_verse_chat_operation_v1",
+   "pass": true
+  },
+  {
+   "name": "public.verse_chat_operation_guard_v1(): SECURITY DEFINER, search_path pinned",
+   "pass": true
+  },
+  {
+   "name": "public.record_verse_chat_operation_v1(): SECURITY DEFINER, search_path pinned",
+   "pass": true
+  },
+  {
+   "name": "public.cancel_verse_chat_operation_v1(bigint,uuid,text): SECURITY DEFINER, search_path pinned",
+   "pass": true
+  },
+  {
+   "name": "cancel_verse_chat_operation_v1 EXECUTE: postgres (owner) and service_role only",
+   "pass": true
+  },
+  {
+   "name": "BEFORE INSERT row triggers on verse_chat_messages in firing order (informational)",
+   "pass": true,
+   "info": [
+    {
+     "v": "{a_media_admission,a_thread_commit_order,a_verse_chat_operation_guard,guard_account_content_write,media_reference_fence,risk_block_contact}"
+    }
+   ]
+  },
+  {
+   "name": "verse_chat_messages rows with an operation value = 0",
+   "pass": true
+  }
+ ]
+}

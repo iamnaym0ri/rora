@@ -1,0 +1,31 @@
+2026-11-01T18:48:58Z
+--- copy R2.2 infra/vps to the data host
+e09982b429e75102  recovery-backup.py
+e9032ce668a38e10  install-recovery.sh
+cb98735e0929a36a  rora-recovery.service
+1565f908c7de25fa  rora-recovery.timer
+--- export:
+e09982b429e75102  recovery-backup.py
+e9032ce668a38e10  install-recovery.sh
+cb98735e0929a36a  rora-recovery.service
+1565f908c7de25fa  rora-recovery.timer
+--- config.json: rollback copy, then add offhost
+jq: invalid JSON text passed to --argjson
+Use jq --help for help with command-line options,
+or see the jq manpage, or online docs  at https://jqlang.org
+null
+/etc/rora-recovery/config.json mode=600 owner=root
+/etc/rora-recovery/config.json.pre-offhost-20261101 mode=600 owner=root
+keys before: 12 after: 12; other keys unchanged: yes
+--- install-recovery.sh (R2.2)
+/usr/lib/systemd/system/xfs_scrub_all.service:26: Support for option CPUAccounting= has been removed and it is ignored
+/usr/lib/systemd/system/system-xfs_scrub.slice:15: Support for option CPUAccounting= has been removed and it is ignored
+installed: e09982b429e75102  timer: enabled
+installed script: e09982b429e75102 offhost refs: 23
+enabled
+Mon 2026-11-02 04:17:42 UTC   9h Sun 2026-11-01 04:15:20 UTC 14h ago rora-recovery.timer rora-recovery.service
+2026-11-01T18:49:13Z
+offhost: {"rcloneRemote":"offhost:offsite-backups","rcloneConfig":"/etc/rora-recovery/rclone.conf","verify":"download"}
+/etc/rora-recovery/config.json mode=600 owner=root
+keys before 12 after 13
+every other key unchanged: yes

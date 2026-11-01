@@ -1,0 +1,508 @@
+{
+ "at": "2026-11-01T18:04:22.637Z",
+ "queries": [
+  {
+   "mig": "22",
+   "label": "verse_chat_messages present",
+   "sql": "SELECT to_regclass('public.verse_chat_messages') IS NOT NULL AS present",
+   "rows": [
+    {
+     "present": true
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "label": "verse_chat_messages has none of client_operation_id, client_request_hash, replaces_message_id",
+   "sql": "SELECT count(*)::int n FROM pg_attribute WHERE attrelid = 'public.verse_chat_messages'::regclass AND NOT attisdropped AND attname IN ('client_operation_id','client_request_hash','replaces_message_id')",
+   "rows": [
+    {
+     "n": 0
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "label": "verse_chat_operation_receipts absent",
+   "sql": "SELECT to_regclass('public.verse_chat_operation_receipts') IS NOT NULL AS present",
+   "rows": [
+    {
+     "present": false
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "label": "verse_chat_operation_tombstones absent",
+   "sql": "SELECT to_regclass('public.verse_chat_operation_tombstones') IS NOT NULL AS present",
+   "rows": [
+    {
+     "present": false
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "label": "no trigger a_verse_chat_operation_guard / record_verse_chat_operation",
+   "sql": "SELECT count(*)::int n FROM pg_trigger WHERE NOT tgisinternal AND tgname IN ('a_verse_chat_operation_guard','record_verse_chat_operation')",
+   "rows": [
+    {
+     "n": 0
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "label": "the file's other prerequisites present: verse_sub_accounts, media_admissions, moderation_subject_state",
+   "sql": "SELECT bool_and(to_regclass('public.'||t) IS NOT NULL) AS present FROM unnest(ARRAY['verse_sub_accounts','media_admissions','moderation_subject_state']) t",
+   "rows": [
+    {
+     "present": true
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "label": "none of the three functions exists yet (CREATE FUNCTION, not OR REPLACE)",
+   "sql": "SELECT count(*)::int n FROM pg_proc p JOIN pg_namespace s ON s.oid = p.pronamespace WHERE s.nspname = 'public' AND p.proname IN ('verse_chat_operation_guard_v1','record_verse_chat_operation_v1','cancel_verse_chat_operation_v1')",
+   "rows": [
+    {
+     "n": 0
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "label": "BEFORE INSERT row triggers already on verse_chat_messages (names only, informational)",
+   "sql": "SELECT array_agg(tgname ORDER BY tgname) names FROM pg_trigger WHERE tgrelid = 'public.verse_chat_messages'::regclass AND NOT tgisinternal",
+   "rows": [
+    {
+     "names": "{a_media_admission,a_media_admission_record,a_thread_commit_order,aa_envelope_follows_plaintext,guard_account_content_write,media_cache_invalidation,media_reference_fence,media_reference_index,media_upload_finalize,risk_block_contact}"
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "label": "media_prescreen_jobs absent",
+   "sql": "SELECT to_regclass('public.media_prescreen_jobs') IS NOT NULL AS present",
+   "rows": [
+    {
+     "present": false
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "label": "media_screening_results present",
+   "sql": "SELECT to_regclass('public.media_screening_results') IS NOT NULL AS present",
+   "rows": [
+    {
+     "present": true
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "label": "role rora_media_worker present",
+   "sql": "SELECT count(*)::int n FROM pg_roles WHERE rolname = 'rora_media_worker'",
+   "rows": [
+    {
+     "n": 1
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "label": "none of the three prescreen functions exists yet",
+   "sql": "SELECT count(*)::int n FROM pg_proc p JOIN pg_namespace s ON s.oid = p.pronamespace WHERE s.nspname = 'public' AND p.proname IN ('enqueue_media_prescreen_v1','claim_media_prescreen_v1','finish_media_prescreen_v1')",
+   "rows": [
+    {
+     "n": 0
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "label": "media_recheck_control, media_recheck_mode_log, media_recheck_items, media_object_withholds, media_object_withhold_events absent",
+   "sql": "SELECT bool_and(to_regclass('public.'||t) IS NULL) AS all_absent FROM unnest(ARRAY['media_recheck_control','media_recheck_mode_log','media_recheck_items','media_object_withholds','media_object_withhold_events']) t",
+   "rows": [
+    {
+     "all_absent": true
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "label": "enqueue_media_invalidation_v1() present (prerequisite)",
+   "sql": "SELECT to_regprocedure('public.enqueue_media_invalidation_v1()') IS NOT NULL AS present",
+   "rows": [
+    {
+     "present": true
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "label": "child_safety_preserved_media present",
+   "sql": "SELECT to_regclass('public.child_safety_preserved_media') IS NOT NULL AS present",
+   "rows": [
+    {
+     "present": true
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "label": "the file's other prerequisites present: storage.objects, owned_media_objects, media_storage_references, media_storage_fences",
+   "sql": "SELECT to_regclass('storage.objects') IS NOT NULL AND to_regclass('public.owned_media_objects') IS NOT NULL AND to_regclass('public.media_storage_references') IS NOT NULL AND to_regclass('public.media_storage_fences') IS NOT NULL AS present",
+   "rows": null,
+   "error": {
+    "code": "42501",
+    "message": "permission denied for schema storage"
+   },
+   "pass": false
+  },
+  {
+   "mig": "24",
+   "label": "none of the eight re-check/withhold functions exists yet",
+   "sql": "SELECT count(*)::int n FROM pg_proc p JOIN pg_namespace s ON s.oid = p.pronamespace WHERE s.nspname = 'public' AND p.proname IN ('set_media_recheck_mode_v1','media_recheck_tick_v1','finish_media_recheck_v1','media_object_withholds_v1','release_media_withhold_v1','request_media_recheck_v1','media_recheck_status_v1','media_object_withhold_events_append_only_v1')",
+   "rows": [
+    {
+     "n": 0
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "label": "channel_hub_send_receipts present",
+   "sql": "SELECT to_regclass('public.channel_hub_send_receipts') IS NOT NULL AS present",
+   "rows": [
+    {
+     "present": true
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "label": "channel_hub_send_receipt_tombstones absent",
+   "sql": "SELECT to_regclass('public.channel_hub_send_receipt_tombstones') IS NOT NULL AS present",
+   "rows": [
+    {
+     "present": false
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "label": "no trigger on channel_hub_send_receipts named for tombstones",
+   "sql": "SELECT count(*)::int n FROM pg_trigger WHERE tgrelid = 'public.channel_hub_send_receipts'::regclass AND NOT tgisinternal AND tgname ILIKE '%tombstone%'",
+   "rows": [
+    {
+     "n": 0
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "label": "account_deletion_requests present, with cleanup_user_id and status",
+   "sql": "SELECT count(*)::int n FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'account_deletion_requests' AND column_name IN ('cleanup_user_id','status')",
+   "rows": [
+    {
+     "n": 0
+    }
+   ],
+   "error": null,
+   "pass": false
+  },
+  {
+   "mig": "25",
+   "label": "none of the three receipt functions exists yet",
+   "sql": "SELECT count(*)::int n FROM pg_proc p JOIN pg_namespace s ON s.oid = p.pronamespace WHERE s.nspname = 'public' AND p.proname IN ('channel_hub_receipt_lock_v1','channel_hub_receipt_tombstone_v1','channel_hub_receipt_tombstone_guard_v1')",
+   "rows": [
+    {
+     "n": 0
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "mig": "all",
+   "label": "default privileges in schema public (grantor, object type, grantees and privileges)",
+   "sql": "SELECT pg_get_userbyid(d.defaclrole) AS grantor, d.defaclobjtype AS objtype, coalesce(n.nspname, '(all schemas)') AS schema,\n            array_agg(coalesce(g.rolname, 'PUBLIC') || '=' || a.privilege_type ORDER BY coalesce(g.rolname, 'PUBLIC'), a.privilege_type) AS entries\n       FROM pg_default_acl d LEFT JOIN pg_namespace n ON n.oid = d.defaclnamespace\n       CROSS JOIN LATERAL aclexplode(d.defaclacl) a LEFT JOIN pg_roles g ON g.oid = a.grantee\n      WHERE n.nspname = 'public' OR d.defaclnamespace = 0\n      GROUP BY 1, 2, 3 ORDER BY 1, 2, 3",
+   "rows": [
+    {
+     "grantor": "postgres",
+     "objtype": "S",
+     "schema": "public",
+     "entries": [
+      "postgres=SELECT",
+      "postgres=UPDATE",
+      "postgres=USAGE"
+     ]
+    },
+    {
+     "grantor": "postgres",
+     "objtype": "f",
+     "schema": "(all schemas)",
+     "entries": [
+      "postgres=EXECUTE"
+     ]
+    },
+    {
+     "grantor": "postgres",
+     "objtype": "f",
+     "schema": "public",
+     "entries": [
+      "postgres=EXECUTE"
+     ]
+    },
+    {
+     "grantor": "postgres",
+     "objtype": "r",
+     "schema": "public",
+     "entries": [
+      "postgres=DELETE",
+      "postgres=INSERT",
+      "postgres=MAINTAIN",
+      "postgres=REFERENCES",
+      "postgres=SELECT",
+      "postgres=TRIGGER",
+      "postgres=TRUNCATE",
+      "postgres=UPDATE"
+     ]
+    },
+    {
+     "grantor": "supabase_admin",
+     "objtype": "S",
+     "schema": "public",
+     "entries": [
+      "anon=SELECT",
+      "anon=UPDATE",
+      "anon=USAGE",
+      "authenticated=SELECT",
+      "authenticated=UPDATE",
+      "authenticated=USAGE",
+      "postgres=SELECT",
+      "postgres=UPDATE",
+      "postgres=USAGE",
+      "service_role=SELECT",
+      "service_role=UPDATE",
+      "service_role=USAGE"
+     ]
+    },
+    {
+     "grantor": "supabase_admin",
+     "objtype": "f",
+     "schema": "public",
+     "entries": [
+      "anon=EXECUTE",
+      "authenticated=EXECUTE",
+      "postgres=EXECUTE",
+      "service_role=EXECUTE"
+     ]
+    },
+    {
+     "grantor": "supabase_admin",
+     "objtype": "r",
+     "schema": "public",
+     "entries": [
+      "anon=DELETE",
+      "anon=INSERT",
+      "anon=MAINTAIN",
+      "anon=REFERENCES",
+      "anon=SELECT",
+      "anon=TRIGGER",
+      "anon=TRUNCATE",
+      "anon=UPDATE",
+      "authenticated=DELETE",
+      "authenticated=INSERT",
+      "authenticated=MAINTAIN",
+      "authenticated=REFERENCES",
+      "authenticated=SELECT",
+      "authenticated=TRIGGER",
+      "authenticated=TRUNCATE",
+      "authenticated=UPDATE",
+      "postgres=DELETE",
+      "postgres=INSERT",
+      "postgres=MAINTAIN",
+      "postgres=REFERENCES",
+      "postgres=SELECT",
+      "postgres=TRIGGER",
+      "postgres=TRUNCATE",
+      "postgres=UPDATE",
+      "service_role=DELETE",
+      "service_role=INSERT",
+      "service_role=MAINTAIN",
+      "service_role=REFERENCES",
+      "service_role=SELECT",
+      "service_role=TRIGGER",
+      "service_role=TRUNCATE",
+      "service_role=UPDATE"
+     ]
+    }
+   ],
+   "error": null,
+   "pass": true
+  }
+ ],
+ "readOnly": "on",
+ "sessionRole": "rora_audit_ro",
+ "server": "17.6",
+ "checks": [
+  {
+   "mig": "22",
+   "label": "verse_chat_messages present",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "label": "verse_chat_messages has none of client_operation_id, client_request_hash, replaces_message_id",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "label": "verse_chat_operation_receipts absent",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "label": "verse_chat_operation_tombstones absent",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "label": "no trigger a_verse_chat_operation_guard / record_verse_chat_operation",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "label": "the file's other prerequisites present: verse_sub_accounts, media_admissions, moderation_subject_state",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "label": "none of the three functions exists yet (CREATE FUNCTION, not OR REPLACE)",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "label": "BEFORE INSERT row triggers already on verse_chat_messages (names only, informational)",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "label": "media_prescreen_jobs absent",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "label": "media_screening_results present",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "label": "role rora_media_worker present",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "label": "none of the three prescreen functions exists yet",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "label": "media_recheck_control, media_recheck_mode_log, media_recheck_items, media_object_withholds, media_object_withhold_events absent",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "label": "enqueue_media_invalidation_v1() present (prerequisite)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "label": "child_safety_preserved_media present",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "label": "the file's other prerequisites present: storage.objects, owned_media_objects, media_storage_references, media_storage_fences",
+   "pass": false
+  },
+  {
+   "mig": "24",
+   "label": "none of the eight re-check/withhold functions exists yet",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "label": "channel_hub_send_receipts present",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "label": "channel_hub_send_receipt_tombstones absent",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "label": "no trigger on channel_hub_send_receipts named for tombstones",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "label": "account_deletion_requests present, with cleanup_user_id and status",
+   "pass": false
+  },
+  {
+   "mig": "25",
+   "label": "none of the three receipt functions exists yet",
+   "pass": true
+  },
+  {
+   "mig": "all",
+   "label": "default privileges in schema public (grantor, object type, grantees and privileges)",
+   "pass": true
+  }
+ ],
+ "pass": false
+}

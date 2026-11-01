@@ -1,0 +1,46 @@
+{
+ "migration": "25",
+ "file": "PLATFORM_SWEEP_2026-11-01_25_hub_receipt_tombstones.sql",
+ "mode": "before",
+ "readOnly": "on",
+ "startedAt": "2026-11-01T18:08:09.552Z",
+ "parsed": {
+  "tables": 1,
+  "rls": 1,
+  "indexes": 0,
+  "triggers": 2,
+  "functions": 3,
+  "dropped": 0,
+  "columns": 0,
+  "grants": 44
+ },
+ "unparsed": [],
+ "passed": 6,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "before: table public.channel_hub_send_receipt_tombstones absent",
+   "pass": true
+  },
+  {
+   "name": "before: trigger channel_hub_send_receipt_tombstone on public.channel_hub_send_receipts absent",
+   "pass": true
+  },
+  {
+   "name": "before: trigger channel_hub_send_receipt_tombstone_guard on public.channel_hub_send_receipts absent",
+   "pass": true
+  },
+  {
+   "name": "before: function public.channel_hub_receipt_lock_v1: 0 existing definition(s) (informational: CREATE OR REPLACE)",
+   "pass": true
+  },
+  {
+   "name": "before: function public.channel_hub_receipt_tombstone_v1: 0 existing definition(s) (informational: CREATE OR REPLACE)",
+   "pass": true
+  },
+  {
+   "name": "before: function public.channel_hub_receipt_tombstone_guard_v1: 0 existing definition(s) (informational: CREATE OR REPLACE)",
+   "pass": true
+  }
+ ]
+}

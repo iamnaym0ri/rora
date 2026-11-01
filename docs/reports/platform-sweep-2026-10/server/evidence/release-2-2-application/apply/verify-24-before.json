@@ -1,0 +1,86 @@
+{
+ "migration": "24",
+ "file": "PLATFORM_SWEEP_2026-11-01_24_media_recheck.sql",
+ "mode": "before",
+ "readOnly": "on",
+ "startedAt": "2026-11-01T18:08:04.237Z",
+ "parsed": {
+  "tables": 5,
+  "rls": 5,
+  "indexes": 2,
+  "triggers": 1,
+  "functions": 8,
+  "dropped": 0,
+  "columns": 0,
+  "grants": 213
+ },
+ "unparsed": [],
+ "passed": 16,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "before: table public.media_recheck_control absent",
+   "pass": true
+  },
+  {
+   "name": "before: table public.media_recheck_mode_log absent",
+   "pass": true
+  },
+  {
+   "name": "before: table public.media_recheck_items absent",
+   "pass": true
+  },
+  {
+   "name": "before: table public.media_object_withholds absent",
+   "pass": true
+  },
+  {
+   "name": "before: table public.media_object_withhold_events absent",
+   "pass": true
+  },
+  {
+   "name": "before: index media_recheck_items_due absent",
+   "pass": true
+  },
+  {
+   "name": "before: index media_object_withhold_events_object absent",
+   "pass": true
+  },
+  {
+   "name": "before: trigger media_object_withhold_events_append_only on public.media_object_withhold_events absent",
+   "pass": true
+  },
+  {
+   "name": "before: function public.media_object_withhold_events_append_only_v1: 0 existing definition(s) (informational: CREATE OR REPLACE)",
+   "pass": true
+  },
+  {
+   "name": "before: function public.set_media_recheck_mode_v1: 0 existing definition(s) (informational: CREATE OR REPLACE)",
+   "pass": true
+  },
+  {
+   "name": "before: function public.media_recheck_tick_v1: 0 existing definition(s) (informational: CREATE OR REPLACE)",
+   "pass": true
+  },
+  {
+   "name": "before: function public.finish_media_recheck_v1: 0 existing definition(s) (informational: CREATE OR REPLACE)",
+   "pass": true
+  },
+  {
+   "name": "before: function public.media_object_withholds_v1: 0 existing definition(s) (informational: CREATE OR REPLACE)",
+   "pass": true
+  },
+  {
+   "name": "before: function public.release_media_withhold_v1: 0 existing definition(s) (informational: CREATE OR REPLACE)",
+   "pass": true
+  },
+  {
+   "name": "before: function public.request_media_recheck_v1: 0 existing definition(s) (informational: CREATE OR REPLACE)",
+   "pass": true
+  },
+  {
+   "name": "before: function public.media_recheck_status_v1: 0 existing definition(s) (informational: CREATE OR REPLACE)",
+   "pass": true
+  }
+ ]
+}

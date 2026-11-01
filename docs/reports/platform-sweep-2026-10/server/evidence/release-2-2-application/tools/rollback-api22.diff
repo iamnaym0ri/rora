@@ -1,0 +1,22 @@
+1c1
+< // PLATFORM-SWEEP release 2.1: API rollback to the deployment active at P0 (§5; retargeted from release 2 tools/rollback-api.mjs) (proposal §5 "Railway rollback to the
+---
+> // PLATFORM-SWEEP release 2.2: API rollback to the deployment active at P0 (proposal §5; release 2.1 tools/rollback-api21.mjs retargeted) (proposal §5 "Railway rollback to the
+4,7c4,7
+< // no CI gate is involved (662e3cf2 predates the CI workflows). Guards: the target is 8e384f6c (never 446995f5, 79b56524
+< // or 4d2327da), canRollback, sha 85b10e22; then waits for /health = 85b10e22.
+< //   RAILWAY_PROJECT_TOKEN=… node rollback-api21.mjs 8e384f6c-50c9-4910-8d6d-733d62256560
+< const TARGET = "8e384f6c-50c9-4910-8d6d-733d62256560", SHA = "85b10e22ccc7936024b58d116487b95e304f324a";
+---
+> // no CI gate is involved. Guards: the target is 98264d5f (never 446995f5, 79b56524
+> // or 4d2327da), canRollback, sha 78a8a608 (R2.1); then waits for /health = 78a8a608.
+> //   RAILWAY_PROJECT_TOKEN=… node rollback-api22.mjs 98264d5f-a2ed-42cb-adf9-1ff9b8a7dde0
+> const TARGET = "98264d5f-a2ed-42cb-adf9-1ff9b8a7dde0", SHA = "78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd";
+13c13
+<   const r = await fetch("https://backboard.railway.com/graphql/v2", { method: "POST", headers: { "project-access-token": process.env.RAILWAY_PROJECT_TOKEN, "content-type": "application/json", "user-agent": "Rora-owner-granted-release/2.1" }, body: JSON.stringify({ query, variables }), signal: AbortSignal.timeout(30000) });
+---
+>   const r = await fetch("https://backboard.railway.com/graphql/v2", { method: "POST", headers: { "project-access-token": process.env.RAILWAY_PROJECT_TOKEN, "content-type": "application/json", "user-agent": "Rora-owner-granted-release/2.2" }, body: JSON.stringify({ query, variables }), signal: AbortSignal.timeout(30000) });
+19c19
+<   if (!d.canRollback || d.meta?.commitHash !== SHA) throw Error("refused: target not rollback-capable or not on 85b10e22");
+---
+>   if (!d.canRollback || d.meta?.commitHash !== SHA) throw Error("refused: target not rollback-capable or not on 78a8a608");

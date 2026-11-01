@@ -1,0 +1,34 @@
+2,7c2,7
+< # PLATFORM-SWEEP release 2: apply ONE migration file from R's export (owner grant 31 Oct + amendment 1).
+< #   apply.sh <NN> <expected-sha256>
+< # The file runs exactly as written (its own BEGIN, SET LOCAL lock_timeout = '5s', COMMIT) with psql -X -v ON_ERROR_STOP=1.
+< # Only 14 has no lock_timeout line, so for 14 alone psql first opens the transaction with
+< # "BEGIN; SET LOCAL lock_timeout = '5s';" (the file's own BEGIN then only warns, and its COMMIT ends that one transaction).
+< # The connection string goes from the backend .env into the environment only (never argv, never printed).
+---
+> # PLATFORM-SWEEP release 2.2 §3.3: apply ONE migration file (22..25) from R2.2's export (owner grant 1 Nov 2026).
+> #   apply22.sh <NN> <expected-sha256>
+> # Release 2 tools/apply.sh pattern: sha-check against R2.2's export, then psql -X -v ON_ERROR_STOP=1 -f <file> exactly
+> # as written (each of 22..25 carries its own BEGIN ISOLATION LEVEL READ COMMITTED; SET LOCAL lock_timeout = '5s'; COMMIT),
+> # with the postgres:17 client. The connection string goes from the backend .env into the environment only (never argv,
+> # never printed).
+9,11c9,12
+< NN="$1"; EXP="$2"; D=/home/iamnaym0ri/rora-ps-release2; SQLD="$D/src/backend-logic/scripts/sql"
+< F=$(cd "$SQLD" && ls PLATFORM_SWEEP_2026-10-*_"${NN}"_*.sql | grep -v rollback)
+< LOG="$D/apply/apply-$NN.log"
+---
+> NN="$1"; EXP="$2"; D=/home/iamnaym0ri/rora-ps-release22; SQLD="$D/src/backend-logic/scripts/sql"
+> case "$NN" in 22|23|24|25) ;; *) echo "only 22..25"; exit 2;; esac
+> F=$(cd "$SQLD" && ls PLATFORM_SWEEP_2026-11-01_"${NN}"_*.sql | grep -v rollback)
+> mkdir -p "$D/apply"; LOG="$D/apply/apply-$NN.log"
+13a15
+> grep -q "^SET LOCAL lock_timeout = '5s';" "$SQLD/$F" || { echo "no lock_timeout line in $F; refusing" | tee -a "$LOG"; exit 3; }
+15,16c17
+< PRE=""; [ "$NN" = "14" ] && PRE="-c \"BEGIN; SET LOCAL lock_timeout = '5s';\""
+< { echo "### $(date -u +%FT%T.%3NZ) apply $F sha256 $GOT"; echo "\$ psql -X -v ON_ERROR_STOP=1 $PRE -f /sql/$F   (postgres:17, --network host)"; } | tee -a "$LOG"
+---
+> { echo "### $(date -u +%FT%T.%3NZ) apply $F sha256 $GOT"; echo "\$ psql -X -v ON_ERROR_STOP=1 -f /sql/$F   (postgres:17, --network host)"; } | tee -a "$LOG"
+18c19
+< docker run --rm --network host -e DBURL -e F="$F" -e PRE="$PRE" -v "$SQLD:/sql:ro" postgres:17 sh -c 'eval "psql \"\$DBURL\" -X -v ON_ERROR_STOP=1 $PRE -f /sql/$F"' 2>&1 | tee -a "$LOG"
+---
+> docker run --rm --network host -e DBURL -v "$SQLD:/sql:ro" postgres:17 sh -c "psql \"\$DBURL\" -X -v ON_ERROR_STOP=1 -f /sql/$F" 2>&1 | tee -a "$LOG"

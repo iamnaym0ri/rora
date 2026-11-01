@@ -1,0 +1,22 @@
+{
+ "deploymentId": "98264d5f-a2ed-42cb-adf9-1ff9b8a7dde0",
+ "since": "2026-11-01T18:08:58Z",
+ "totalFetched": 5001,
+ "firstFetched": "2026-11-01T11:53:22.602339992Z",
+ "lastFetched": "2026-11-01T18:10:20.610937896Z",
+ "linesSince": 33,
+ "bySeverity": {
+  "info": 33
+ },
+ "errorOrWarn": 0,
+ "flagged": [],
+ "patterns": {
+  "42501": 0,
+  "42703": 0,
+  "verse_chat": 0,
+  "RMS1": 0,
+  "operation": 0,
+  "PGRST": 0,
+  "trigger": 0
+ }
+}
