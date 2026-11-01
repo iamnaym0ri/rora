@@ -5,7 +5,21 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task (this handoff):** `server-contract-request` (exec `server-mvx10ydv-jnymf`, android #1603). This starts the **RELEASE 2.2 server chain** (the coordinator's final readiness round). Published **server-work** = **`77b472ea49382f5d22e0a9b15f99642c86d1ab57`** on **`server/platform-sweep-22`** (from R2.1 `78a8a608`; pushed). Report: `release-2-2-source.md` ON THAT BRANCH.
+- **Current task (this handoff):** `server-fix-continue` (exec `server-mvx2zbi0-54wio`): **release 2.2 chunk 2** = server-work **`d19bd0b35c153b7510f50180aebf1137e58f8cb0`** on `server/platform-sweep-22` (on chunk 1 `77b472ea`; pushed).
+  - **CS6-ROOM-RETRY:** contract `cs6-room-retry-2026-11-01.1` (SHAPE FIXED); the **database layer is BUILT**:
+    - migration 22 `PLATFORM_SWEEP_2026-11-01_22_verse_chat_operations.sql` `1cba01a1`, rollback `82564c22`;
+    - `verse_chat_operation_receipts`/`_tombstones`, three nullable `verse_chat_messages` columns, guard and receipt triggers, `cancel_verse_chat_operation_v1`;
+    - `tests/verseChatOperations.pgproof.mjs` 23/23, in CI.
+  - **Deletion manifest:** PURGE entries for both tables. The `accountDeletion.js` binding is refreshed to `6da56339` (the only binding change on the branch).
+  - **NEXT = the API chunk:**
+    - `sendChatMessage`: `Idempotency-Key` → a `requestOperation`-style fingerprint (kind `verse_chat_message`, body plus file sha256); a receipt-first replay; pass `client_operation_id`/`client_request_hash`/`replaces_message_id` through `verseModel.sendRoomMessage(ByRoomId)`; map 23505-pkey → replay, RMS10/11/12 → codes; add `replacesMessageId` to `verseChatSendSchema`;
+    - `GET /verses/chat/operations/:id` and `POST .../cancel`;
+    - heldTextService `releaseDurability`: scope `route:verse_chat POST /chat/send` → `verse_chat_operation_receipts`;
+    - the retention prune of both tables (30 d);
+    - the code-generated examples as contract `.2`.
+  - **Then:** CS6-PRESEND-1, the rolling re-scan (first full pass OFF), the 036 grant steps plus LEGAL-SLIP-1, and ONE server-source on `-22-r`.
+  - **At the grant:** the live `accountDeletionManifest` proof must run AFTER 22.
+- **Earlier in the 2.2 chain:** `server-contract-request` (exec `server-mvx10ydv-jnymf`, android #1603). This starts the **RELEASE 2.2 server chain** (the coordinator's final readiness round). Published **server-work** = **`77b472ea49382f5d22e0a9b15f99642c86d1ab57`** on **`server/platform-sweep-22`** (from R2.1 `78a8a608`; pushed). Report: `release-2-2-source.md` ON THAT BRANCH.
   - **Branch rule:** do NOT push `server/platform-sweep-r` until the owner's 2.1 grant is done (its P0 requires head = R2.1). The final 2.2 server-source is pushed ALSO as `server/platform-sweep-22-r`, so full CI runs on its exact head (heavy jobs run only on `*-r`).
   - **Done (chunk 1):**
     - FAST-REFRESH-PHASE6-PATH: Phase 6 39/39 on both shapes; old test 38/39 combined with android `391f0d4f`;
