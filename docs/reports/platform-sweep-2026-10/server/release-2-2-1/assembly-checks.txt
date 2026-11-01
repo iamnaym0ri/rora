@@ -1,0 +1,64 @@
+# Release 2.2.1 release-source checks (server-assemble exec server-mvybr5zc-x14td, 1 Nov 2026, rora-Server)
+# Source R2.2.1 = e298456f4e6fdee3d46066e6f6bc922e0e666d42 (no new product commit; git archive into /tmp/r221)
+
+## Ancestry
+e298456f4e6fdee3d46066e6f6bc922e0e666d42 parent 302903ad7f58a1e3f715aa835e9790548515a771
+302903ad7f58a1e3f715aa835e9790548515a771 parent 1a3d4bd4c4ca8a4c861b725ea3de61cbe27c542a
+1a3d4bd4c4ca8a4c861b725ea3de61cbe27c542a parent 768e7c8535381731e3a53df16aa3512cab793fa5
+
+## git diff --stat 1a3d4bd4 (R2.2) e298456f (R2.2.1)
+ backend-logic/tests/cs6HubReceiptLookup.test.mjs   | 23 +++++++++++++++++-
+ .../verseArch/channelHub/send/sendReceiptLookup.js | 13 +++++++++--
+ embed-worker/proofs/prescreen_contract.py          | 27 ++++++++++++++++++++--
+ embed-worker/rora_embed_worker.py                  |  7 +++++-
+ shared/legal/release.json                          |  2 +-
+ 5 files changed, 65 insertions(+), 7 deletions(-)
+
+## git diff --name-only e298456f d2132d35 (the grant receipt): non-docs paths = 0 of 116
+
+## Trees at e298456f
+backend-logic ea8df0943d04a2cde4e1f1c32b212b86bbd3d395 differs from R2.2
+shared 17ae5d7d09a78a8122c5152f69231e3d833e311c differs from R2.2
+embed-worker f2e7284efcf82903abc6923c55d693e1084069fc differs from R2.2
+.github 20330c7fb4f8657634f2c0e95570d253ef3ff812 = R2.2
+infra f4f81a22b6cf22473c495468a7701255ccfd9c0a = R2.2
+rora-frontend f3b7ce066379610fe40911a0ff90724b521c569f = R2.2
+rora-frontend/ios 50736967b4959a3030f30445692a191f430d2867 = R2.2
+scripts da2e5c608d9d4af508063c8afd51c03c7d389ce3 = R2.2
+rora-admin-portal 587bf0b6b102fc959903b012b442925512f1525f = R2.2
+backend-logic/priv-portal-dist 91e52c028ee524a69f216bea570f1a8515e1fc49 = R2.2
+rora-landing b7f56922943a0b00888009b39ae9ddee55f7d80e = R2.2
+rora-waitlist fa1f440d3863830151daaa5ab0713c968c1fbd18 = R2.2
+rora-frontend/android 67e061c2e7ae1879ca28168083db76b848131e5e = R2.2
+rora-frontend = android 9b6e919c: yes
+rora-frontend/ios = 35b27392: yes
+backend-logic/package-lock.json c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5
+rora-frontend/package-lock.json 2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e
+
+## Legal (on the archive)
+node scripts/checkLegalRelease.mjs (exit 1; not-ready is expected while activationAllowed=false):
+{"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}
+= the 4 inherited issues
+assertLegalArtifactIntegrity({verifySources:true}): PASS; sourceBindings 349; activationAllowed false
+release.json delta vs R2.2: exactly embed-worker/rora_embed_worker.py b92851d8... -> bbe3ca5a59664116dce37269f7b2b3a901942745c98d5a0c0e0a9869b64d9fc4 (= sha256 of the file at e298456f)
+
+## Client build check (check_go client-build-check: go)
+added 287 packages in 8s
+npm ci exit 0
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9813/9813 passed
+✓ 2987 modules transformed.
+✓ built in 15.93s
+Private-data-plane bundle assertion passed: 94 text assets, 9461334 bytes, 0 forbidden findings.
+build exit 0
+dist/public-legal/privacy.html: id=backups-interim x1, id=safety-checks-interim x1; source maps 0. Nothing committed.
+
+## Focused proofs
+backend-logic: npx vitest run tests/cs6HubReceiptLookup.test.mjs (placeholder env as CI): Test Files 1 passed, Tests 13 passed (13)
+embed-worker: python3 -I proofs/run_worker_proofs.py --ci: 6/6 proof files passed (prescreen_contract 10 tests OK)
+
+## Carried, not re-run here
+whole backend vitest 3786/3786 (265 files) on e298456f in the owner-granted session (receipt d2132d35 section 9); 3785/3785 at R2.2 assembly
+GitHub CI on e298456f: Rora Backend Suites 41343625383, Rora Baseline Checks 41343625400, Secret Scan 41343625571: every executed job success (10), Public Schema Exposure Gate skipped by its own if: (receipt section 9 via rel.mjs ci ok=true; iMac REVIEW-PASS #1684). Not readable from rora-Server in a relay turn (no token).
+15/15 security pgproofs (271 checks), ciGate 11/11, Phase 6 39/39 at R2.2 assembly: no SQL, workflow, infra or Command Panel file changed in 2.2.1
