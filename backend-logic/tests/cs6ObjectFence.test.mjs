@@ -23,7 +23,10 @@ const root = new URL("../", import.meta.url);
 const read = (p) => fs.readFileSync(new URL(p, root), "utf8");
 const BAD = { bucket: "rora-media", objectKey: "matched/bad.jpg" };
 const OK = { bucket: "rora-media", objectKey: "clean/ok.jpg" };
-const listing = (rows) => ({ rpc: vi.fn(async (name) => (name === "media_object_withholds_v1" ? { data: rows, error: null } : { data: null, error: { message: name } })) });
+// Review R1: the database answers ONE scalar envelope (migration 24 media_object_withholds_v1).
+const envelope = (rows, over = {}) => ({ contract: "media-withholds-v1", complete: true, count: rows.length, items: rows.map((r) => [r.bucket, r.object_key]), ...over });
+const answering = (data, error = null) => ({ rpc: vi.fn(async (name) => (name === "media_object_withholds_v1" ? { data, error } : { data: null, error: { message: name } })) });
+const listing = (rows) => answering(envelope(rows));
 
 afterEach(() => { fence.__resetWithheldObjectsForTests(); fence.__pinWithheldObjectsForTests([]); vi.unstubAllGlobals(); });
 
@@ -54,11 +57,46 @@ describe("withheldObjects (the fence's answer)", () => {
     await expect(fence.isMediaObjectWithheld(OK, { db: down, now })).rejects.toMatchObject({ code: "media_withhold_unknown" });
   });
 
-  test("a truncated list is never trusted; without migration 24 (missing function) nothing is withheld", async () => {
-    const many = Array.from({ length: 10_000 }, (_, i) => ({ bucket: "rora-media", object_key: `k${i}` }));
-    await expect(fence.isMediaObjectWithheld(OK, { db: listing(many) })).rejects.toMatchObject({ code: "media_withhold_unknown" });
+  test("review R1: only a complete, consistent envelope is trusted; truncated, partial, malformed or foreign answers are unknown", async () => {
+    const rows = [{ bucket: BAD.bucket, object_key: BAD.objectKey }, { bucket: "rora-media", object_key: "two.jpg" }];
+    for (const bad of [
+      envelope(rows, { complete: false }),                       // over the cap: never a partial set
+      envelope(rows, { count: 3 }),                               // fewer items than the count (a clipped answer)
+      { ...envelope(rows), items: rows.slice(0, 1).map((r) => [r.bucket, r.object_key]) },
+      envelope(rows, { contract: "something-else" }),
+      envelope(rows, { items: [[BAD.bucket], ["rora-media", "two.jpg"]] }),
+      envelope([...rows, rows[0]], {}),                           // a duplicate pair: count and set disagree
+      rows,                                                       // a bare row array (a TABLE result a gateway can cap)
+      null, "complete", 7,
+    ]) {
+      fence.__resetWithheldObjectsForTests();
+      await expect(fence.isMediaObjectWithheld(OK, { db: answering(bad) }), JSON.stringify(bad)?.slice(0, 80)).rejects.toMatchObject({ code: "media_withhold_unknown" });
+    }
+  });
+
+  test("review R1: a missing function is unknown, at start AND after a known withhold (no compatibility path); the known set is kept only to the stale limit", async () => {
+    const missing = answering(null, { code: "PGRST202", message: "Could not find the function" });
+    await expect(fence.isMediaObjectWithheld(OK, { db: missing })).rejects.toMatchObject({ code: "media_withhold_unknown" });
+    let t = 3_000_000;
+    const now = () => t;
+    expect(await fence.isMediaObjectWithheld(BAD, { db: listing([{ bucket: BAD.bucket, object_key: BAD.objectKey }]), now })).toBe(true);
+    t += fence.REFRESH_MS;
+    expect(await fence.isMediaObjectWithheld(BAD, { db: missing, now })).toBe(true, "still withheld: never released by a failed lookup");
+    t += fence.STALE_LIMIT_MS;
+    await expect(fence.isMediaObjectWithheld(BAD, { db: missing, now })).rejects.toMatchObject({ code: "media_withhold_unknown" });
+  });
+
+  test("review R1, real Supabase JS over mocked HTTP: the scalar envelope is read whole; a capped row-set response (206, Content-Range) is unknown", async () => {
+    const { createClient } = await import("@supabase/supabase-js");
+    const items = Array.from({ length: 1001 }, (_, i) => ["rora-media", `fixture-${i}`]);
+    const respond = (body, init) => async () => new Response(JSON.stringify(body), { headers: { "content-type": "application/json", ...(init?.headers || {}) }, status: init?.status || 200 });
+    const client = (fetchImpl) => createClient("https://fixture.supabase.invalid", "fixture-key", { auth: { persistSession: false }, global: { fetch: fetchImpl } });
     fence.__resetWithheldObjectsForTests();
-    expect(await fence.isMediaObjectWithheld(BAD, { db: { rpc: async () => ({ data: null, error: { code: "PGRST202" } }) } })).toBe(false);
+    const whole = client(respond({ contract: "media-withholds-v1", complete: true, count: 1001, items }));
+    expect(await fence.isMediaObjectWithheld({ bucket: "rora-media", objectKey: "fixture-1000" }, { db: whole })).toBe(true);
+    fence.__resetWithheldObjectsForTests();
+    const capped = client(respond(items.slice(0, 1000).map(([bucket, object_key]) => ({ bucket, object_key })), { status: 206, headers: { "content-range": "0-999/1001" } }));
+    await expect(fence.isMediaObjectWithheld({ bucket: "rora-media", objectKey: "fixture-1000" }, { db: capped })).rejects.toMatchObject({ code: "media_withhold_unknown" });
   });
 
   test("the process that recorded a withhold applies it at once", async () => {
@@ -172,6 +210,39 @@ describe("every byte path, both ways", () => {
     expect(minted.sort()).toEqual(signers.sort());
     expect(read("verseArch/channelHub/attachments/attachmentService.js").indexOf("withheld = await isWithheld(")).toBeLessThan(read("verseArch/channelHub/attachments/attachmentService.js").indexOf("return storage.sign({"));
   });
+
+  test("review R2: every direct storage download is classified; each one that returns or republishes bytes checks the fence first", () => {
+    // Internal reads (never returned to anyone, never republished): evidence records, the re-check, scan parts and
+    // stage verification. Byte paths: the moderator blur (returns rendered bytes) and the DM forward (copies bytes
+    // into a new message). A new download site fails this test until it is classified.
+    const internal = new Set(["mediaArch/knownContent/matchFence.js", "mediaArch/knownContent/matchHandling.js", "mediaArch/recheck/mediaRecheck.js",
+      "shared/resourceStorage.js", "mediaArch/knownContent/parts/scanPartStore.js", "shared/stagedMediaUpload.js",
+      "verseArch/channelHub/attachments/attachmentService.js", "verseArch/channelHub/attachments/privateAttachmentStorage.js"]);
+    const fenced = { "moderationArch/privilege/subjectMediaReviewService.js": "if (await withheldOrUnknown(object, isWithheld)) return refuse(res);",
+      "roraArch/services/messagingService.js": "try { withheld = await isMediaObjectWithheld({ bucket, objectKey }); }" };
+    const found = [];
+    const walk = (dir) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        if (["node_modules", "tests", "priv-portal-dist", "scripts"].includes(entry.name) || entry.name.startsWith(".")) continue;
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (/\.(m?js)$/.test(entry.name) && /\.download\(/.test(fs.readFileSync(full, "utf8"))) found.push(path.relative(new URL(".", root).pathname, full));
+      }
+    };
+    walk(new URL(".", root).pathname);
+    expect(found.filter((f) => !internal.has(f) && !(f in fenced))).toEqual([]);
+    for (const [file, guard] of Object.entries(fenced)) {
+      const src = read(file);
+      expect(src.indexOf(guard), file).toBeGreaterThan(0);
+    }
+    const blur = read("moderationArch/privilege/subjectMediaReviewService.js");
+    const send = blur.slice(blur.indexOf("async function sendBlurred("), blur.indexOf("function revealAudit("));
+    expect(send.indexOf("if (await withheldOrUnknown(object, isWithheld)) return refuse(res);")).toBeLessThan(send.indexOf("await render(await download(object))"));
+    expect(send).toMatch(/if \(!\(await stillServable\(\)\) \|\| await withheldOrUnknown\(object, isWithheld\)\) return refuse\(res\);/);
+    const forward = read("roraArch/services/messagingService.js");
+    expect(forward.indexOf("withheld = await isMediaObjectWithheld({ bucket, objectKey })")).toBeLessThan(forward.indexOf("downloaded = await supabase.storage.from(bucket).download(objectKey);"));
+    expect(forward).toMatch(/if \(withheld\) throw mediaError\("invalid_media_bytes", \{ reason: "forward_source_unavailable" \}\);/);
+  });
 });
 
 describe("the re-check runner records the withhold", () => {
@@ -183,7 +254,7 @@ describe("the re-check runner records the withhold", () => {
       async rpc(name, args) {
         if (name === "media_recheck_tick_v1") return { data: { mode: "on", cycle: 3, items: [{ ...BAD, cycle: 3, ownerUserId: null, surface: "rora_posts", mime: "image/jpeg" }] }, error: null };
         if (name === "finish_media_recheck_v1") { finished.push(args); return finishError ? { data: null, error: finishError } : { data: "recorded", error: null }; }
-        if (name === "media_object_withholds_v1") return { data: [], error: null };
+        if (name === "media_object_withholds_v1") return { data: envelope([]), error: null };
         return { data: null, error: { message: name } };
       },
       storage: { from: () => ({ async download() { return { data: new Blob([bytes]), error: null }; } }) },

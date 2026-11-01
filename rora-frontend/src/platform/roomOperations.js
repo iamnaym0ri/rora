@@ -1,8 +1,10 @@
 import { describeAttachment, sameAttachmentSource } from '../main/messages/lib/mainAttachmentActions.js';
 import { nativeMessageUuid } from './roomFailureRemoval.js';
 
-const VERSION = 'cs6-room-retry-2026-11-01.2';
+const VERSION = 'cs6-room-retry-2026-11-01.3';
 const unknown = () => Error('Delivery is not confirmed. The saved message is kept.');
+export const roomCommittedUnavailable = row => row?.state === 'operation_committed_unavailable';
+const unavailable = () => Error('This message is no longer available.');
 export async function finishRoomReplacement({ http, store, operations, account, key, target, sourceId, current }) {
   const row = operations.get(account, key);
   if (!nativeMessageUuid(sourceId) || row?.fields?.replacesMessageId !== sourceId || row.receipt?.operation?.id !== row.id
@@ -53,8 +55,12 @@ export function createRoomOperations({ http, store, boundary, now = Date.now, uu
       try { response = await http.get(`/verses/chat/operations/${row.id}`, { timeout: 30000, headers: { 'Cache-Control': 'no-store' } }); }
       catch (error) {
         const data = error?.response?.data;
+        if (error?.response?.status === 410 && data?.code === 'operation_committed_unavailable'
+          && data.committed === true && data.operationId === row.id) {
+          row.state = data.code; await save(); throw unavailable();
+        }
         if (error?.response?.status === 404 && data?.code === 'operation_not_found' && data.operationId === row.id && !row.held && !row.receipt) return null;
-        if ((error?.response?.status === 410 && ['operation_committed_unavailable', 'operation_expired'].includes(data?.code))
+        if ((error?.response?.status === 410 && data?.code === 'operation_expired')
           || error?.response?.status === 404 && data?.code === 'operation_cancelled') {
           row.state = data.code; await save();
         }
@@ -84,6 +90,9 @@ export function createRoomOperations({ http, store, boundary, now = Date.now, uu
         files = snapshot.files;
       }
       if (row.v !== 1 || !nativeMessageUuid(row.id) || !Array.isArray(row.sources)) throw unknown();
+      // A terminal outcome carries no readable content or cleanup receipt.
+      // Keep it across reloads; even a later absent status cannot permit replay.
+      if (roomCommittedUnavailable(row)) { await save(); throw unavailable(); }
       if (row.receipt) { await store.flush().then(ok => { if (!ok) throw unknown(); }); return { status: 200, data: row.receipt }; }
       if (mode === 'cancel') {
         const { data } = await http.post(`/verses/chat/operations/${row.id}/cancel`, {}, { timeout: 30000 });
@@ -113,6 +122,10 @@ export function createRoomOperations({ http, store, boundary, now = Date.now, uu
       try { response = await http.post('/verses/chat/send', form, { timeout: 900000, headers: { 'Idempotency-Key': row.id } }); }
       catch (error) {
         const code = error?.response?.data?.code;
+        if (error?.response?.status === 410 && code === 'operation_committed_unavailable'
+          && error.response.data.committed === true && error.response.data.operationId === row.id) {
+          row.state = code; await save(); throw unavailable();
+        }
         row.state = 'unknown';
         if (code?.startsWith('replacement_') || code === 'operation_cancelled' || code === 'content_refused'
           || row.attempts === 1 && [400, 403, 404, 413, 415, 422].includes(error?.response?.status)) row.state = 'refused';
@@ -127,7 +140,7 @@ export function createRoomOperations({ http, store, boundary, now = Date.now, uu
   return { get, execute,
     async clear(account, key) {
       const row = get(account, key);
-      if (String(boundary.account()) !== String(account) || !row || !['committed', 'cancelled', 'refused'].includes(row.state)) return false;
+      if (String(boundary.account()) !== String(account) || !row || !['committed', 'cancelled', 'refused', 'operation_committed_unavailable'].includes(row.state)) return false;
       return store.removeAndFlush(account, key);
     },
   };

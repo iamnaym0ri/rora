@@ -3,6 +3,7 @@ import { createHubSendAction, parseHubReliableSendReceipt, parseHubAttachmentSta
 
 import { unusableFileCode } from '../../../platform/mediaRefusal.js';
 const unknown = () => Error('Delivery is not confirmed. Your saved message is kept.');
+const unavailable = () => Error('This message is no longer available.');
 export function createComposingHubAttachments({ store, boundary, transport, uuid = () => crypto.randomUUID() }) {
   const queues = new Map();
   const keyFor = scope => `draft-hub-media:${scope}`;
@@ -63,9 +64,11 @@ export function createComposingHubAttachments({ store, boundary, transport, uuid
       if (row.action && (row.action.body !== text.trim() || row.action.replyToMessageId !== (replyToMessageId || null)
         || row.sentSources?.length !== sources.length || sources.some((source, index) => !sameAttachmentSource(source, row.sentSources[index])))) throw unknown();
       if (row.receipt) return parseHubReliableSendReceipt(row.receipt, row.action);
+      if (row.stopped === 'committed_unavailable') throw unavailable();
       if (row.action) {
         const status = await transport.readReceipt(row.action); guard();
         if (status.state === 'committed') { row.receipt = status.receipt; await save(row); return status.receipt; }
+        if (status.state === 'committed_unavailable') { row.stopped = status.state; await save(row); throw unavailable(); }
         if (row.held || status.state !== 'not_received' || status.exactReplayAllowed !== true) throw unknown();
       } else {
         for (const file of files) {
@@ -83,7 +86,12 @@ export function createComposingHubAttachments({ store, boundary, transport, uuid
         await save(row);
       }
       guard();
-      const result = await transport.send(row.action);
+      let result;
+      try { result = await transport.send(row.action); }
+      catch (error) {
+        if (error?.category === 'committed_unavailable') { row.stopped = error.category; await save(row); throw unavailable(); }
+        throw error;
+      }
       if (result.held) { row.held = result.held; await save(row); return result; }
       row.receipt = parseHubReliableSendReceipt(result, row.action); await save(row); return row.receipt;
     },

@@ -4,9 +4,11 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { createReliableSendTransport } from '../../blocks/features/channel-hub/runtime/send/reliableSendTransport.js';
 import { createHubSendAction } from '../../blocks/features/channel-hub/contracts/sendRetryContract.js';
+import { createReliableSendController } from '../../blocks/features/channel-hub/runtime/send/reliableSendController.js';
+import { describeDelivery } from '../../blocks/features/channel-hub/runtime/send/composerPresentationAdapter.js';
 
 const text = readFileSync(new URL('../../../../docs/reports/platform-sweep-2026-10/server/contracts/cs6-hub-receipt-contract.json', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-assert.equal(createHash('sha256').update(text).digest('hex'), 'cec54f4bd1b84dfeac6d7a0d8f2e5b68102ab3a524091358474cfeb6eb0035b7');
+assert.equal(createHash('sha256').update(text).digest('hex'), '194d60bd9b6d79e6ea3f15a3d5988d5267bb0181dd3c5451d229632c6e06b24e');
 const fixtures = JSON.parse(text).examples;
 const first = fixtures.committedAfterRelease.response;
 const action = createHubSendAction({ actionKey: first.actionKey, ...first.receipt.target, body: '[sweep-test] fixture', attachments: [] });
@@ -33,5 +35,51 @@ test('wrong operation or canonical destination remains unknown to the Hub client
     const response = structuredClone(first); change(response);
     const transport = createReliableSendTransport({ client: { post: () => assert.fail('never resend'), get: async () => ({ data: response }) } });
     await assert.rejects(transport.readReceipt(action));
+  }
+});
+
+for (const direct of [false, true]) test(`${direct ? 'send 410' : 'deleted receipt lookup'} remains terminal through reload and never resends`, async () => {
+  let posts = 0, reads = 0; const saved = new Map();
+  const transport = createReliableSendTransport({ client: {
+    async post() {
+      posts++;
+      if (direct) throw Object.assign(Error('fixture'), { response: { status: 410, data: { code: 'CHANNEL_HUB_SEND_COMMITTED_UNAVAILABLE' } } });
+      throw Error('lost acknowledgement');
+    },
+    async get(path) {
+      reads++; assert.ok(path.includes('/send-receipts/'));
+      return { data: structuredClone(fixtures.committedThenDeleted.response) };
+    },
+  } });
+  const make = () => {
+    const controller = createReliableSendController({ transport, uuidGenerator: () => action.actionKey,
+      actionStore: { load: key => structuredClone(saved.get(key)), save: (key, value) => { saved.set(key, structuredClone(value)); return true; }, remove: key => saved.delete(key) } });
+    controller.bindScope({ accountId: 999, ...action.target }, { canWrite: true }); return controller;
+  };
+  const controller = make(); controller.setDraftText(action.body); await controller.send();
+  if (!direct) await controller.retry();
+  assert.equal(posts, 1); assert.equal(reads, direct ? 0 : 1);
+  for (const current of [controller, make()]) {
+    assert.equal(current.getViewModel().failure.delivery, 'sent_unavailable');
+    assert.equal(describeDelivery(current.getViewModel()).label, 'This message is no longer available.');
+    assert.equal(current.getViewModel().savedMessage.canRevise, false);
+    await current.retry(); await current.checkReview(); current.revise(); await current.send();
+    assert.equal(posts, 1); assert.equal(reads, direct ? 0 : 1);
+  }
+});
+
+test('unreadable tombstones and unknown receipt versions never authorize native Hub replay', async () => {
+  for (const fixture of ['tombstoneReadFailed', 'unknownVersion']) {
+    let posts = 0;
+    const transport = createReliableSendTransport({ client: {
+      async post() { posts++; throw Error('lost'); },
+      async get() {
+        if (fixture === 'tombstoneReadFailed') throw Object.assign(Error('fixture'), { response: { status: 503, data: fixtures[fixture].response } });
+        return { data: { ...fixtures.notReceived.response, contract: 'unknown' } };
+      },
+    } });
+    const controller = createReliableSendController({ transport, uuidGenerator: () => action.actionKey });
+    controller.bindScope({ accountId: 999, ...action.target }, { canWrite: true }); controller.setDraftText(action.body);
+    await controller.send(); await controller.retry(); assert.equal(posts, 1);
   }
 });

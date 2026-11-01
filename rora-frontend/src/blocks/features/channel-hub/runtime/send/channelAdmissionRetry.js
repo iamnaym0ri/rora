@@ -166,6 +166,7 @@ export async function recoverFailedChannel({ http, transport, store, account, ta
     if (row && owned() && error?.retryAfterMs > 0) { row.retryAt = now() + error.retryAfterMs; await save(); }
     if (row && owned() && unusableFileCode(error?.category)) { row.refusal = error.category; await save(); }
     if (row && owned() && error?.category === 'content_refused') { row.stopped = 'content_refused'; await save(); }
+    if (row && owned() && error?.category === 'committed_unavailable') { row.stopped = 'committed_unavailable'; await save(); }
     throw error;
   } finally { flights.delete(flight); }
 }

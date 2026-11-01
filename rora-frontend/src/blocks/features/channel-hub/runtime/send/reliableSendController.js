@@ -88,6 +88,7 @@ function safeFailureReason(category) {
     csrf_rejected: "The request could not be verified.",
     access_denied: "You cannot post to this channel.",
     target_unavailable: "This channel is no longer available.",
+    committed_unavailable: "This message is no longer available.",
     idempotency_conflict: "This send identity conflicts with its original message.",
     attachment_unavailable: "The staged attachment is no longer available.",
     invalid_action: "This message is not valid for sending.",
@@ -323,7 +324,7 @@ export function createReliableSendController({
           retryable: record.failure.retryable,
           ambiguous: record.failure.ambiguous,
           retryAfterMs: retryWaitMs || null,
-          delivery: record.failure.ambiguous ? "unknown" : "not_sent",
+          delivery: record.failure.category === 'committed_unavailable' ? 'sent_unavailable' : record.failure.ambiguous ? "unknown" : "not_sent",
           reason: record.failure.ambiguous ? HELD_TEXT_UNKNOWN_COPY : safeFailureReason(record.failure.category),
           guidelines: record.failure.category === 'content_refused',
         }
@@ -392,9 +393,9 @@ export function createReliableSendController({
         text: record.request.body,
         waiting: record.phase === RELIABLE_SEND_PHASE.REVIEW_PENDING,
         message: record.held?.state === 'held' && !record.held.deliveryUnconfirmed ? HELD_TEXT_COPY : HELD_TEXT_UNKNOWN_COPY,
-        canCheck: online && !reviewBusy && record.phase !== RELIABLE_SEND_PHASE.SUBMITTING && typeof transport.readReview === 'function',
+        canCheck: online && !reviewBusy && record.failure?.category !== 'committed_unavailable' && record.phase !== RELIABLE_SEND_PHASE.SUBMITTING && typeof transport.readReview === 'function',
         canWithdraw: online && !reviewBusy && record.held?.state === 'held' && !record.held.deliveryUnconfirmed,
-        canRevise: !reviewBusy && record.phase === RELIABLE_SEND_PHASE.FAILED_TERMINAL && record.failure?.ambiguous === false && !draft.text,
+        canRevise: !reviewBusy && record.phase === RELIABLE_SEND_PHASE.FAILED_TERMINAL && record.failure?.category !== 'committed_unavailable' && record.failure?.ambiguous === false && !draft.text,
         hasAttachments: record.request.attachments.length > 0,
       } : null,
       attemptCount: record?.attemptCount || 0,
@@ -477,6 +478,7 @@ export function createReliableSendController({
     if (!scope || !online || reviewFlight) return null;
     if (!retry && typeof transport.readReview !== 'function' && typeof transport.listReviews !== 'function') return null;
     const key = scopeKey, record = actionForCurrentScope(), target = { ...scope };
+    if (record?.failure?.category === 'committed_unavailable') return null;
     if (!record && typeof transport.listReviews !== 'function') return null;
     if (record?.phase === RELIABLE_SEND_PHASE.SUBMITTING) return null;
     const run = { key, abort: createAbortController() };
@@ -484,10 +486,31 @@ export function createReliableSendController({
     const current = () => !disposed && reviewFlight === run && scopeKey === key && (!record || actions.get(key) === record);
     const previous = reviews.get(key) || { items: [], error: '' };
     let retryMissing = false;
+    let receiptRead = false;
     publish();
     let timer;
     try {
       const work = async () => {
+        if (record && !record.receipt && !withdraw && typeof transport.readReceipt === 'function') {
+          const outcome = await transport.readReceipt(record.request, { signal: run.abort.signal });
+          if (!current()) return;
+          receiptRead = true;
+          if (outcome.state === 'committed_unavailable') {
+            record.held = null;
+            record.phase = RELIABLE_SEND_PHASE.FAILED_TERMINAL;
+            record.failure = { category: 'committed_unavailable', retryable: false, ambiguous: false };
+            publish(); return;
+          }
+          if (outcome.state === 'committed') {
+            record.receipt = outcome.receipt; record.held = null; record.failure = null;
+            record.phase = RELIABLE_SEND_PHASE.RECONCILING;
+            publish(); return;
+          }
+          if (outcome.state === 'unknown' || outcome.state === 'not_received' && record.held) throw Error('Delivery is not confirmed.');
+          // Proven absence may allow only the same frozen action below. Held
+          // decisions still use the existing scoped review/withdraw contract.
+          if (outcome.state === 'not_received') { retryMissing = retry; return; }
+        }
         if (record && !record.receipt && typeof transport.readReview === 'function') {
           const item = withdraw
             ? await transport.withdrawReview(record.request, record.held, { signal: run.abort.signal })
@@ -499,7 +522,7 @@ export function createReliableSendController({
             if (heldTextDisposition(item) === 'sent') keepReviews(key, { ...previous, notice: 'Your message was sent.' });
           }
           else if (record.held) throw Error('A known review is unavailable.');
-          else retryMissing = retry;
+          else retryMissing = retry && !receiptRead;
           publish();
         } else if (retry) {
           // No recovery API means there is no status-first retry.
@@ -615,7 +638,7 @@ export function createReliableSendController({
         retryable,
         // A refusal of a later HTTP attempt cannot disprove the first write.
         // Only the exact .6 status read may retire that uncertainty.
-        ambiguous: error?.ambiguous === true || record.attemptCount > 1,
+        ambiguous: error?.category !== 'committed_unavailable' && (error?.ambiguous === true || record.attemptCount > 1),
         retryAt: Number.isFinite(error?.retryAfterMs)
           ? clock() + Math.max(0, error.retryAfterMs)
           : null,

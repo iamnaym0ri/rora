@@ -2,6 +2,8 @@
 
 Task `android-incorporate-server`, execution `android-mvx8s8ip-r3n2w`, input #1638 (`3bab45fc-a4d0-44a4-9003-af15b9a73dc7`). Source is this report's containing commit on `android/platform-sweep`. Cumulative client review base: `cfb9e32d53dfa8cdcbbcb335b7afb422701b31ab`; carried checkpoint: `391f0d4f`; starting documentation head: `36549a7aeb04d79419364f943ed212485709ffa1`.
 
+Latest correction: `release22-terminal-integration.md` incorporates server9c0e35bd and the ROOM .3 / HUB .2 contracts. The evidence below describes the earlier #1645 checkpoint; the later report governs the current terminal behavior and remaining same-three-binding gate.
+
 ## Outcome
 
 The requested shared-client work is implemented and passes the focused suites. This is a **client-work checkpoint**, not the requested green client-source: the guarded ordinary build stops on exactly three changed frontend legal bindings, which the server owns. `legal-binding-request.json` is final and cumulative. It requests those three hashes only; its other fourteen entries carry unchanged satisfied hashes. **BOUND FILES FINAL: yes.** No build guard was bypassed and no candidate or whole-item verification is claimed.

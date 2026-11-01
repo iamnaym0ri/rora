@@ -27,6 +27,10 @@ mock.module("../moderationArch/privilege/privilegeAuditService.js", { namedExpor
 } });
 
 const review = await import("../moderationArch/privilege/subjectMediaReviewService.js");
+// The L1 object fence reads the database before any byte; this file has none, so it answers from an empty set
+// (the R2 tests below inject their own answer).
+const fence = await import("../mediaArch/withheldObjects.js");
+fence.__pinWithheldObjectsForTests([]);
 
 // ─── An in-memory PostgREST-shaped client ─────────────────────────────────
 let tables;
@@ -333,6 +337,47 @@ test("B1: only root may reveal; every reveal is audited (required, no window) be
   assert.equal(streamed, 2, "no audit, no bytes");
 });
 
+// Review R2 (PS-SAFE-API-724): the blur path downloads and renders the original itself, so the L1 object fence is
+// checked before the download and again before the first byte; an unknown answer refuses.
+test("R2: a withheld object is refused on the blur path (subject review): no download, no render, no bytes", async () => {
+  nudityPost1();
+  const log = [];
+  const res = fakeRes();
+  await review.serveSubjectMediaForReview(reqFor(MOD_A, 1), res, { db, stream: async () => { log.push("stream"); }, ...blurDeps(log),
+    isWithheld: async ({ bucket, objectKey }) => bucket === "rora-media" && objectKey === "p/1/a.png" });
+  assert.equal(res.statusCode, 404); assert.notEqual(String(res.body), "blurred");
+  assert.deepEqual(log, [], "nothing downloaded, rendered or streamed");
+});
+
+test("R2: the fence that cannot answer refuses the blur path (fail-closed)", async () => {
+  nudityPost1();
+  const log = [];
+  const res = fakeRes();
+  await review.serveSubjectMediaForReview(reqFor(MOD_A, 1), res, { db, stream: async () => { log.push("stream"); }, ...blurDeps(log),
+    isWithheld: async () => { throw new fence.MediaWithholdUnknownError(); } });
+  assert.equal(res.statusCode, 404); assert.deepEqual(log, []);
+});
+
+test("R2: a withhold that lands while the blur renders stops the bytes (in-flight)", async () => {
+  nudityPost1();
+  const log = [];
+  let calls = 0;
+  const res = fakeRes();
+  await review.serveSubjectMediaForReview(reqFor(MOD_A, 1), res, { db, stream: async () => { log.push("stream"); }, ...blurDeps(log),
+    isWithheld: async () => { calls += 1; return calls > 1; } });
+  assert.equal(calls, 2, "checked before the download and again before the first byte");
+  assert.equal(res.statusCode, 404); assert.notEqual(String(res.body), "blurred");
+});
+
+test("R2 control: an object that is not withheld is still served blurred, with the same checks", async () => {
+  nudityPost1();
+  const log = [];
+  const res = fakeRes();
+  await review.serveSubjectMediaForReview(reqFor(MOD_A, 1), res, { db, stream: async () => {}, ...blurDeps(log), isWithheld: async () => false });
+  assert.equal(res.statusCode, 200); assert.equal(String(res.body), "blurred");
+  assert.deepEqual(log, [["download", "p/1/a.png"], ["render", "original"]]);
+});
+
 test("B1: a quarantined video has no blurred preview: withheld until root reveals it", async () => {
   nudityPost1();
   tables.rora_posts[0].media = [{ url: url("p/1/a.mp4"), storagePath: "p/1/a.mp4", type: "video" }];
@@ -488,4 +533,16 @@ test("010 race (admission): a blurred held image is refused when authority or mo
   await review.serveAdmissionMediaForReview(admissionReq(MOD_A), res, { db, download: async () => Buffer.from("x"), render: async () => Buffer.from("blurred") });
   assert.equal(res.statusCode, 200);
   assert.equal(String(res.body), "blurred");
+});
+
+test("R2 (admission review): a withheld held image is refused on the blur path; unknown refuses; not withheld is blurred", async () => {
+  for (const [isWithheld, served] of [[async () => true, false], [async () => { throw new fence.MediaWithholdUnknownError(); }, false], [async () => false, true]]) {
+    seedAdmission(["adult_policy_violation"]);
+    review.resetReviewAuditWindow();
+    const log = [];
+    const res = fakeRes();
+    await review.serveAdmissionMediaForReview(admissionReq(MOD_A), res, { db, stream: async () => { log.push("stream"); }, ...blurDeps(log), isWithheld });
+    if (served) { assert.equal(res.statusCode, 200); assert.equal(String(res.body), "blurred"); }
+    else { assert.equal(res.statusCode, 404); assert.deepEqual(log, []); }
+  }
 });

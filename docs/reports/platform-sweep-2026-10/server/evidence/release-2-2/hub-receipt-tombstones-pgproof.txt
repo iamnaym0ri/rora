@@ -1,0 +1,8 @@
+PASS apply: RLS table with SELECT for service_role only; both triggers on channel_hub_send_receipts; no API role can call the functions
+PASS lost response, deletion from another session, status, attempted replay (text-only): committed, then committed_unavailable, and the replay writes NOTHING
+PASS another action is unaffected, and an action never sent is not_received (proven absent: no receipt, no tombstone)
+PASS an account in its purge leaves no tombstone (nobody is left to ask; the manifest purges older ones)
+PASS a replay racing the deletion waits on the action lock, then sees the tombstone and is refused; without the lock (negative control) it recreates the receipt
+PASS rollback refuses while a tombstone exists; with none it removes everything and leaves channel_hub_send_receipts as it was; forward works again
+
+hubReceiptTombstones.pgproof: all checks passed

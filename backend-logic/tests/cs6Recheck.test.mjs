@@ -198,7 +198,7 @@ describe("re-check on view", () => {
 describe("cs6-recheck contract pins", () => {
   const migration = read("scripts/sql/PLATFORM_SWEEP_2026-11-01_24_media_recheck.sql");
   test("version, the OFF default, the exact switch and its defaults", () => {
-    expect(contract.version).toBe("cs6-recheck-2026-11-01.2");
+    expect(contract.version).toBe("cs6-recheck-2026-11-01.3");
     expect(contract.switch.on).toBe("SELECT public.set_media_recheck_mode_v1('on', '<grant reference: first full pass approved, covers PS-U.05>');");
     expect(migration).toContain(contract.switch.on);
     expect(migration).toMatch(/mode text NOT NULL DEFAULT 'off'/);

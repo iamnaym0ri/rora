@@ -46,6 +46,10 @@ function harness() {
       if (readGate) await readGate.promise;
       if (mode === 'read-unavailable') throw fail(503, 'held_text_unavailable');
       if (mode === 'read-denied') throw fail(403, 'forbidden');
+      if (path.includes('/send-receipts/')) return { status: 200, data: {
+        contract: 'cs6-hub-receipt-2026-11-01.2', version: 1, actionKey: path.split('/').at(-1),
+        state: record ? 'held' : 'not_received', exactReplayAllowed: !record,
+      } };
       if (path.endsWith('/operation')) {
         if (!record) throw fail(404, 'held_operation_not_found');
         return { status: 200, data: { ok: true, item: record } };

@@ -2,31 +2,29 @@
 
 ## 1. RESUME HERE
 
-Phase 3 release 2.2. Current source: this containing commit on android/platform-sweep (C:/rw/main-b4). Task android-incorporate-server, execution android-mvx8s8ip-r3n2w, causation3bab45fc-a4d0-44a4-9003-af15b9a73dc7 (#1638). Previous HEAD36549a7a was completed R2.1 receipt documentation, not an owed source handoff. This checkpoint owes ONE client-work with the final legal-binding request after push/pinboard; on retry inspect the execution result before publishing again. The board assigns its sequence; the report/context are bound to the exact containing commit.
+Phase 3 release 2.2. Current source: this containing commit on android/platform-sweep, C:/rw/main-b4. Task android-incorporate-server, execution android-mvxa0v4p-k1il6, causation51c5b366-a02c-4925-83fb-bbe2ffbe2408 (#1648). Start HEAD969d72ad5b5fbd602c188599a13fcbc2f35125f1. Previous implementation handoff #1645 is fulfilled; #1647 was an idle informational. This checkpoint owes ONE changes-required/contract-request after push/pinboard, as the coordinator now requires for binding folds; inspect execution result on retry before posting again.
 
-Fetched and merged exact server3bcc2c8017e6338ce4e90bdb91bbbb353e511a06 (server/platform-sweep-22-r) ONCE. Cumulative review basecfb9e32d53dfa8cdcbbcb335b7afb422701b31ab; carried391f0d4f. No conflict, no discarded work. Other writers' product trees equal incoming source; migration imports are server work, not application authorization.
+Fetched and merged exact server9c0e35bd546119a7121a71c249f406db1f63ac47 ONCE, a correction from3bcc2c80, no conflict. Cumulative review basecfb9e32d53dfa8cdcbbcb335b7afb422701b31ab; five frontend files from391f0d4f preserved exactly. Backend/admin/iOS/legal trees equal incoming source. Server migration imports are not Android-authored or applied migrations.
 
-Read release22-client-implementation.md, legal-binding-request.json and evidence/release22-client/source-integrity.json. The required client consumers are implemented. Final tests236/236, pipeline63/63, cp0523/23, Phase639/39, lint0errors114warnings. Guarded ordinary prebuild passes17isolation/18operations/9813freeze; build then stops ONLY at3 legal source mismatches. Not a green candidate. Do not rerun historical suites or phone receipts.
+Read release22-terminal-integration.md and evidence/release22-terminal/verification.json first, then release22-client-implementation.md for the cumulative client. 244/244 full focused run plus final58/58 subset with one new case (245 distinct covered); pipeline63/63,cp0523/23,Phase639/39; lint0errors114warnings, final changed files0/0. Ordinary prebuild17/18/9813 passes; build stops ONLY at the SAME3legal source mismatches. Not a green candidate.
 
 ## 2. Next step
 
-Server folds3requiredhashes from final cumulative request: axios.jsx, UpcomingPolicy.jsx, nativeAttachmentActions.js. The other14entries match. BOUND FILES FINAL:yes; activationAllowed=false; Android does NOT edit shared/legal/release.json. No intermediate binding ping after this final request. Agent dependency, no owner action/blocked needed.
+Server folds ONLY3required hashes in legal-binding-request.json: axios.jsx, UpcomingPolicy.jsx, nativeAttachmentActions.js. Other14entries match. The3required hashes are IDENTICAL to #1645; no bound-file edit in this turn. BOUND FILES FINAL:yes. #1648 reports the old15-entry request, so it has not folded our final17-entry request. Structured changes-required/contract-request starts that fold; do not repeat the ineffective client-work-only request. Android does NOT edit shared/legal/release.json. activationAllowed=false.
 
-After the narrow server fold: incorporate only that correction, use exact locks and check_go before ordinary build; keep guards intact; push candidate and require all exact-head CI jobs green. Then ONE client-source cumulative fromcfb9e32d with R3C-4/FastRefresh/CS6/722/upcoming. Independent server contract/security and iMac parity follow, then authorized physical parity/release. No install, live write, social action or email is authorized by this task.
+After narrow server-source: incorporate just the correction, exact locks, check_go before ordinary build; keep guards intact. Push and require all exact-head CI jobs green, then ONE cumulative client-source fromcfb9e32d. Independent server contract/security + iMac parity and later authorized physical proof remain. No install, live action, social action or email in this task. No board polling or keep-alive posts; runner wakes the next task.
 
-Local ignored tooling: output/release22-client-a1/source is a Git-blob LF snapshot with exact-lock node_modules junctions. output/release22-client-a1/check.py runs focused/pipeline/cp05/Phase6/lint. Pinned Node22 is output/ps-release-ci-a1/toolchain/node_modules/node-win-x64/bin/node.exe. System Node24 is not CI. Snapshot bindings must include historical report files; never copy/open docs/parking*. Use git cat-file --batch for exact blob refresh. Checks/build logs in evidence directory; no ordinary build bypass.
+Local ignored tooling: output/release22-client-a1/source is an LF Git-blob snapshot with exact-lock dependency junctions; check.py runs focused/pipeline/cp05/Phase6/lint. Node22: output/ps-release-ci-a1/toolchain/node_modules/node-win-x64/bin/node.exe. System Node24 is not CI. Include bound historical reports in snapshots; never read/copy docs/parking*. Use git cat-file batch. github-ci.py reads CI with credentials kept in memory, never printed. Ordinary build logs and new verification are in evidence/release22-terminal; earlier evidence/release22-client carries.
 
 ## 3. Implemented / open
 
-- CS6-PRESEND-1 .2: operation on first pick; Main and native Look Into DM stage/status; immutable slots and ordered refs; slots/expires rollover; text/reply only freeze on Send. Look Into Hub stage-on-pick; full frozen composer/source validation. Native Hub persistent stage identity/receipts and exact reselection. No scan UI.
-- CS6-ROOM-RETRY .2: durable keyed native-room sends, status-first exact recovery, cancel/commit race; replacement receipt flush before original owned deletion. Native chatBlock and AestheticPhoneMessages wired. Legacy failed messages without saved source hashes stay Remove only (safe limitation).
-- CS6-HUB-RELEASE-RECEIPT .1: canonical read-only release receipt with target/key validation; saved/flush before original cleanup; never resend unknown or known held/committed.
-- PS-FUNC-IOS-722: multipart120s progress-reset idle /900s absolute; durable wrapper allows upload budget; no new transport retry. Physical outcome unverified.
-- UpcomingPolicy takes owner-granted file hash711c38a091abff89be1f88ff69b8475ad04175318ba94c980189ba92f6d70ad0 (a FILE HASH, not a commit), renders matching interim sections after Overview. Catalog/acceptance unchanged.
--391f0d4f's5frontendfiles preserved exactly; server Phase6 hook-path assertion now39/39.
-- Required checks above pass; build and exact-head all-green CI blocked on3bindings. No independent pass, installation or owner acceptance for this delta. PS-3.26/3.11 remain in_progress;722sourcefixed-unverified.
+- PRESEND .2 unchanged: pick-time operation/staging for Main DM/native Look Into/Hub; immutable ordered slots; exact-source durable recovery; text/reply frozen only on Send. No scan UI.
+- ROOM-RETRY .3 integrated: minimal410 committed-unavailable needs matching operationId and committed=true; durable terminal, no receipt fabricated, no retry/cancel after it or on reload. Unavailable replacement keeps original/recovery with no cleanup; ordinary draft terminal has local Dismiss. Unknown authority or bad identity never authorizes resend.
+- HUB-RECEIPT .2 integrated: deleted-message terminal receipt and send410 are definite no-resend. Native composer canonical status precedes recovery; Look Into and replacements persist terminal evidence. No revise of terminal action, no invented receipt or original deletion. Unknown/tombstone failure/version mismatch no resend.
+- Prior complete source: 722multipart120s progress-reset idle /900s absolute, wrappers preserve budget without transport retry; UpcomingPolicy ownerfile711c38a0 + interimNotices; R3C4/FastRefresh5files exact; serverPhase6path39/39.
+- Required hashes unchanged;3bindings block build/candidate. Independent client review, exact-head all-green CI and physical evidence pending. PS-3.26/3.11in_progress;722sourcefixed-unverified. Do not close server725/726 based on Android integration.
 
-Contract hashes: presend ad848235fd3ac694dea8fefdff2fd7f804d34626fab9fa51c8c3db36674cc17e; room3daf84b144590102c63b24773a56ea7e518bb7579b61157f919b9ec05bc4dab4; hubcec54f4bd1b84dfeac6d7a0d8f2e5b68102ab3a524091358474cfeb6eb0035b7. Fixtures are source evidence, never live facts. Room/post pre-staging explicitly remains outside2.2contract; Showcase distinct route unchanged.
+Contracts (Git blobs at9c0e35bd): presend .2 ad848235fd3ac694dea8fefdff2fd7f804d34626fab9fa51c8c3db36674cc17e; room .3 87d309ad601d9b7fbc1b71f9381e7b01c985625a824e37ce79167890202b2e20; hub .2 194d60bd9b6d79e6ea3f15a3d5988d5267bb0181dd3c5451d229632c6e06b24e. Fixtures are never live proof. Legacy room failures without saved source hashes remain Remove only; room/post prestaging remains outside2.2contract. Showcase separate route unchanged.
 
 ## 4. Phone / preservation
 
@@ -36,10 +34,11 @@ No release2.2client is installed. Owner says idle Dialer is not itself activity;
 
 ## 5. Guardrails / do not redo
 
-One post per turn; no board polling or subagents. No main/prod-pin push or production deploy/env/write; no user email unless the owner approved that exact email. No account switch/logout/data clear/network/calls. No illegal/sexual imagery, no real minor tests. SWEEP-SOCIAL only in separately authorized device task and only accounts30/28. Never open docs/parking*. Preserve Photo312/event1917,Video323/event1928 and closed recovery. No iOS/backend/admin/legal edits; only import peers' exact source.
+One post per turn, no subagents. No main/prod-pin push or production deploy/env/write, no user email. No account switch/logout/data clear/network/calls. No illegal/sexual imagery or real minor tests. SWEEP-SOCIAL only in separately authorized device task, only30/28. Never open docs/parking*. Preserve Photo312/event1917,Video323/event1928 and closed recovery. Never author iOS/backend/admin/legal changes. No fixture installs or phone access in this task.
 
-MAIN UI TOUCHED this checkpoint: approved MainDM/LookInto attachment timing/recovery, multipart timeout incl.post, upcoming legal notices; cumulative SettingsR3C4 and FastRefresh carry. Skills:none. All3Vercelguardsfalse;12inheriteduntrackedentries preserved. Do not clean/reset other checkouts or ignored fixtures.
+MAIN UI TOUCHED this delta: approved Look Into Hub terminal recovery. Native room/Hub recovery likewise. Cumulative#1645approved MainDM/LookInto,722multipart,upcoming notices,SettingsR3C4/FastRefresh carry. Skills:none. All3Vercelguardsfalse;12inheriteduntrackedentries preserved. Never reset/clean other checkouts or ignored fixtures. Carry tests and phone receipts; rerun only changed boundaries and the missing guarded build after binding fold.
 
-C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/release22-client-implementation.md
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/release22-terminal-integration.md
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/legal-binding-request.json
-C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/release22-client/
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/release22-terminal/
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md

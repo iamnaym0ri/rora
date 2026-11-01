@@ -11,13 +11,15 @@
 // media_object_withholds).
 //
 // The active set is tiny (usually empty), so each API process keeps it in memory, refreshed at most every
-// REFRESH_MS. A refresh failure keeps the last good set for STALE_LIMIT_MS, then refuses. Without migration 24
-// (the function is missing) the set is empty, so the deploy order never blocks media. No static imports: the
-// database client loads on first use, so the streamer's import graph is unchanged.
+// REFRESH_MS. Review R1 (PS-SAFE-API-723): the database answers ONE scalar envelope {contract, complete, count,
+// items}; the set is trusted only when the contract matches, complete is true and items holds exactly count
+// well-formed pairs. Anything else (an error, a missing function, a truncated, malformed or non-object answer) is
+// UNKNOWN: the last good set is kept for at most STALE_LIMIT_MS, then every byte path refuses. There is no
+// pre-migration compatibility path: migration 24 is applied before this API is deployed, and the API is rolled
+// back before the migration. No static imports: the database client loads on first use.
 export const REFRESH_MS = 15_000;
 export const STALE_LIMIT_MS = 60_000;
-const MISSING = new Set(["PGRST202", "42883"]);
-const LIMIT = 10_000;
+export const WITHHOLDS_CONTRACT = "media-withholds-v1";
 
 let withheld = new Set();
 let lastOkAt = 0;
@@ -37,16 +39,26 @@ export class MediaWithholdUnknownError extends Error {
   }
 }
 
+/** The set from one envelope, or null when the envelope is not a complete, consistent answer. */
+export function withholdSetFromEnvelope(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) return null;
+  if (data.contract !== WITHHOLDS_CONTRACT || data.complete !== true) return null;
+  if (!Number.isSafeInteger(data.count) || data.count < 0 || !Array.isArray(data.items) || data.items.length !== data.count) return null;
+  const set = new Set();
+  for (const item of data.items) {
+    if (!Array.isArray(item) || item.length !== 2 || typeof item[0] !== "string" || typeof item[1] !== "string" || !item[0] || !item[1]) return null;
+    set.add(keyOf(item[0], item[1]));
+  }
+  return set.size === data.count ? set : null;
+}
+
 async function refresh(db, now) {
   const client = db || (await defaultDb());
-  const { data, error } = await client.rpc("media_object_withholds_v1");
-  if (error) {
-    if (MISSING.has(String(error.code || ""))) { withheld = new Set(); lastOkAt = now(); return; }
-    throw new MediaWithholdUnknownError();
-  }
-  const rows = Array.isArray(data) ? data : [];
-  if (rows.length >= LIMIT) throw new MediaWithholdUnknownError(); // never trust a truncated set
-  withheld = new Set(rows.map((row) => keyOf(row.bucket, row.object_key)));
+  const { data, error } = (await client.rpc("media_object_withholds_v1")) || {};
+  const set = error ? null : withholdSetFromEnvelope(data);
+  if (!set) throw new MediaWithholdUnknownError();
+  // The database's list replaces the set: a withhold the runner recorded is in it (same transaction as its outcome).
+  withheld = set;
   lastOkAt = now();
 }
 

@@ -10,7 +10,7 @@ import { supabase } from "../../shared/db.js";
 import { verifierDigest, parseVerifier, constantTimeEqual } from "../../shared/protectedData.js";
 
 export const ROOM_OPERATION_KIND = "verse_chat_message";
-export const ROOM_OPERATION_CONTRACT = "cs6-room-retry-2026-11-01.2";
+export const ROOM_OPERATION_CONTRACT = "cs6-room-retry-2026-11-01.3";
 export const ROOM_OPERATION_RETENTION_MS = 30 * 24 * 3600_000;
 // The held-text namespace of a keyed room send (heldTextService.heldOperation's route branch).
 export const ROOM_OPERATION_HELD_SCOPE = "route:verse_chat POST /chat/send";

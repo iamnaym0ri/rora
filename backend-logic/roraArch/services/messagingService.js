@@ -50,6 +50,7 @@ import { admitSlotMedia, latestAdmission } from "../models/mediaAdmissionModel.j
 import { mediaClassForMime } from "../../shared/mediaClasses.js";
 import { noteMediaAdmissionPending } from "./mediaReleaseDrainer.js";
 import { MESSAGE_ATTACHMENT_MAX_FILES } from "../schemas/messageAttachmentSchema.js";
+import { isMediaObjectWithheld } from '../../mediaArch/withheldObjects.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -339,6 +340,12 @@ async function readForwardSourceBytes(attachment, { sourceThreadId, sourceUserId
     const bucket = sanitizeText(attachment.storageBucket);
     const expectedBucket = process.env.SUPABASE_MEDIA_BUCKET || "rora-media";
     if (bucket !== expectedBucket || !objectKey.startsWith(expectedSourcePrefix)) return null;
+    // The L1 object fence (review R2): a withheld source is never copied into a forward (a definite refusal);
+    // when the fence cannot answer, the forward is retryable and nothing is read.
+    let withheld;
+    try { withheld = await isMediaObjectWithheld({ bucket, objectKey }); }
+    catch (cause) { throw mediaError("media_upload_transient", { cause, reason: "forward_source_unavailable" }); }
+    if (withheld) throw mediaError("invalid_media_bytes", { reason: "forward_source_unavailable" });
     let downloaded;
     try {
       downloaded = await supabase.storage.from(bucket).download(objectKey);

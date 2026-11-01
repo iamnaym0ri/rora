@@ -25,7 +25,7 @@ function harness() {
         if (mode === 'denied') throw fail(403, 'forbidden');
         const action = store.get(999, key).action;
         const state = row?.state === 'released' ? 'committed_unavailable' : row?.state || 'not_received';
-        const data = { contract: 'cs6-hub-receipt-2026-11-01.1', version: 1, actionKey: action.actionKey,
+        const data = { contract: 'cs6-hub-receipt-2026-11-01.2', version: 1, actionKey: action.actionKey,
           state, exactReplayAllowed: state === 'not_received' };
         if (mode === 'releasedReceipt') Object.assign(data, { state: 'committed', exactReplayAllowed: false, receipt: {
           version: 1, actionKey: action.actionKey, target: action.target, messageId: id(2), status: 'duplicate',
@@ -54,6 +54,7 @@ function harness() {
       }
       if (gate) await gate;
       if (mode === 'sendLost') throw fail(0, 'lost');
+      if (mode === 'committedDeleted') throw fail(410, 'CHANNEL_HUB_SEND_COMMITTED_UNAVAILABLE');
       if (mode === 'contentRefused') throw fail(422, 'content_refused');
       if (mode === 'held') {
         row = { heldId: id(4), ...hubReviewScope(data.target), operation: hubReviewOperation(data), kind: 'create', state: 'held', committed: null,
@@ -79,6 +80,14 @@ function harness() {
 const sends = h => h.calls.filter(call => call.path.endsWith('/send'));
 const stages = h => h.calls.filter(call => call.path.endsWith('/stage'));
 const deletes = h => h.calls.filter(call => call.method === 'delete');
+
+test('committed-deleted send keeps a terminal replacement without deleting or retrying', async () => {
+  const h = harness(); h.mode('committedDeleted'); await assert.rejects(h.run());
+  assert.equal(h.saved().stopped, 'committed_unavailable'); assert.equal(h.saved().receipt, undefined);
+  h.mode('sendLost');
+  for (const mode of ['retry', 'check', 'remove']) assert.equal(await h.run({ mode }), false);
+  assert.equal(sends(h).length, 1); assert.equal(stages(h).length, 1); assert.equal(deletes(h).length, 0);
+});
 
 test('released held replacement resolves canonical receipt and flushes before original removal', async () => {
   const h = harness(); h.mode('held'); await h.run(); h.decide('released'); h.mode('releasedReceipt');

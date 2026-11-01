@@ -573,3 +573,8 @@ R3C-4 copy and Fast Refresh hook separation implemented locally; scan-on-attach,
 ## Release 2.2 implementation checkpoint after server3bcc2c80
 
 CS6 presend/room recovery/Hub receipts, PS-FUNC-IOS-722 upload deadline and upcoming interim notices implemented. 236 focused tests, pipeline63/63, cp0523/23, Phase639/39; lint0errors114warnings. Ordinary build stops only at3server-owned legal bindings; final cumulative request, BOUND FILES FINAL:yes. This is client-work pending that fold, independent reviews/physical proof and a green candidate. No device/install/social/production/email. Full report: release22-client-implementation.md; resume: context.md.
+
+
+## Release 2.2 corrected contracts and structured binding request
+
+Incoming9c0e35bd integrated from969d72ad5: room.3 minimal terminal authority loss and Hub.2 deleted-action terminal receipts. No resend/cleanup receipt invented; durable terminal survives reload. 244full focused +58final subset (245distinct), pipeline63/63,cp0523/23,Phase639/39; lint0errors114warnings/finalchanged0/0. Ordinary build still stopped by the SAME3legal bindings; no new bound-file edit. Publish changes-required/contract-request with the cumulative17-entry request; this is not candidate-ready. PS-3.26/3.11 remain in_progress. No phone/social/production/email. Full report: release22-terminal-integration.md; resume: context.md.

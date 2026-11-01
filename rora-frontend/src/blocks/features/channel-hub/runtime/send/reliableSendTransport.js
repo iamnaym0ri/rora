@@ -45,6 +45,9 @@ function classifyFailure(error) {
   const screening = textScreeningOutcome(error);
   if (screening) return new ReliableSendTransportError(screening.refused ? 'content_refused' : 'text_screening_unavailable', { status });
   const code = String(error?.response?.data?.code || "").trim().toUpperCase();
+  if (status === 410 && code === 'CHANNEL_HUB_SEND_COMMITTED_UNAVAILABLE') {
+    return new ReliableSendTransportError('committed_unavailable', { status });
+  }
   if (error?.response?.data?.committed === true || code === 'HELD_TEXT_OUTCOME_UNKNOWN') {
     return new ReliableSendTransportError('network_ambiguous', { status, retryable: true, ambiguous: true });
   }
@@ -165,7 +168,7 @@ export function createReliableSendTransport({ client, formDataFactory = () => ne
         signal, params: { roomId: action.target.roomId, channelId: action.target.channelId },
         timeout: 30000, headers: { 'Cache-Control': 'no-store' },
       });
-      if (data?.contract !== 'cs6-hub-receipt-2026-11-01.1' || data.version !== 1 || data.actionKey !== action.actionKey
+      if (data?.contract !== 'cs6-hub-receipt-2026-11-01.2' || data.version !== 1 || data.actionKey !== action.actionKey
         || !['committed', 'committed_unavailable', 'held', 'cancelled', 'refused', 'unknown', 'not_received'].includes(data.state)
         || data.exactReplayAllowed !== (data.state === 'not_received')) throw new ReliableSendTransportError('receipt_invalid');
       if (data.state === 'committed') return { ...data, receipt: parseHubReliableSendReceipt(data.receipt, action) };

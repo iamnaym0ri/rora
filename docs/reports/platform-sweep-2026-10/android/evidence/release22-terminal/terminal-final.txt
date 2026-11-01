@@ -1,0 +1,358 @@
+TAP version 13
+# Subtest: committed-deleted send keeps a terminal replacement without deleting or retrying
+ok 1 - committed-deleted send keeps a terminal replacement without deleting or retrying
+  ---
+  duration_ms: 35.5357
+  type: 'test'
+  ...
+# Subtest: released held replacement resolves canonical receipt and flushes before original removal
+ok 2 - released held replacement resolves canonical receipt and flushes before original removal
+  ---
+  duration_ms: 6.2994
+  type: 'test'
+  ...
+# Subtest: held without a canonical receipt cannot remove original
+ok 3 - held without a canonical receipt cannot remove original
+  ---
+  duration_ms: 4.2598
+  type: 'test'
+  ...
+# Subtest: refused without a canonical receipt cannot remove original
+ok 4 - refused without a canonical receipt cannot remove original
+  ---
+  duration_ms: 3.0445
+  type: 'test'
+  ...
+# Subtest: released without a canonical receipt cannot remove original
+ok 5 - released without a canonical receipt cannot remove original
+  ---
+  duration_ms: 4.3638
+  type: 'test'
+  ...
+# Subtest: a bare committed boolean cannot enable manual removal
+ok 6 - a bare committed boolean cannot enable manual removal
+  ---
+  duration_ms: 0.4515
+  type: 'test'
+  ...
+# Subtest: replacement keeps original body/reply, saves before writes, exact UUID delete after receipt
+ok 7 - replacement keeps original body/reply, saves before writes, exact UUID delete after receipt
+  ---
+  duration_ms: 3.6698
+  type: 'test'
+  ...
+# Subtest: fresh denied never uploads or sends
+ok 8 - fresh denied never uploads or sends
+  ---
+  duration_ms: 0.8084
+  type: 'test'
+  ...
+# Subtest: fresh routing never uploads or sends
+ok 9 - fresh routing never uploads or sends
+  ---
+  duration_ms: 1.0664
+  type: 'test'
+  ...
+# Subtest: fresh missing never uploads or sends
+ok 10 - fresh missing never uploads or sends
+  ---
+  duration_ms: 1.0928
+  type: 'test'
+  ...
+# Subtest: released is not a terminal failure
+ok 11 - released is not a terminal failure
+  ---
+  duration_ms: 0.8047
+  type: 'test'
+  ...
+# Subtest: checking is not a terminal failure
+ok 12 - checking is not a terminal failure
+  ---
+  duration_ms: 0.4964
+  type: 'test'
+  ...
+# Subtest: awaiting_review is not a terminal failure
+ok 13 - awaiting_review is not a terminal failure
+  ---
+  duration_ms: 0.3499
+  type: 'test'
+  ...
+# Subtest: refused is not a terminal failure
+ok 14 - refused is not a terminal failure
+  ---
+  duration_ms: 0.2579
+  type: 'test'
+  ...
+# Subtest: foreign sender is not eligible
+ok 15 - foreign sender is not eligible
+  ---
+  duration_ms: 0.2627
+  type: 'test'
+  ...
+# Subtest: empty filtered page follows exact opaque cursor
+ok 16 - empty filtered page follows exact opaque cursor
+  ---
+  duration_ms: 4.6614
+  type: 'test'
+  ...
+# Subtest: picker rechecks state and original text before writes
+ok 17 - picker rechecks state and original text before writes
+  ---
+  duration_ms: 2.0447
+  type: 'test'
+  ...
+# Subtest: wrong source descriptors are rejected
+ok 18 - wrong source descriptors are rejected
+  ---
+  duration_ms: 1.4856
+  type: 'test'
+  ...
+# Subtest: lost stage reuses action and slot, exact bytes required after reload
+ok 19 - lost stage reuses action and slot, exact bytes required after reload
+  ---
+  duration_ms: 3.0757
+  type: 'test'
+  ...
+# Subtest: lost send: check alone never writes; retry reads exact status then same payload, no new upload
+ok 20 - lost send: check alone never writes; retry reads exact status then same payload, no new upload
+  ---
+  duration_ms: 2.3542
+  type: 'test'
+  ...
+# Subtest: readUnknown never means absent
+ok 21 - readUnknown never means absent
+  ---
+  duration_ms: 1.3716
+  type: 'test'
+  ...
+# Subtest: bare404 never means absent
+ok 22 - bare404 never means absent
+  ---
+  duration_ms: 1.8776
+  type: 'test'
+  ...
+# Subtest: deleteLost keeps accepted receipt and only repeats cleanup
+ok 23 - deleteLost keeps accepted receipt and only repeats cleanup
+  ---
+  duration_ms: 2.7084
+  type: 'test'
+  ...
+# Subtest: badDelete keeps accepted receipt and only repeats cleanup
+ok 24 - badDelete keeps accepted receipt and only repeats cleanup
+  ---
+  duration_ms: 1.449
+  type: 'test'
+  ...
+# Subtest: delete404 keeps accepted receipt and only repeats cleanup
+ok 25 - delete404 keeps accepted receipt and only repeats cleanup
+  ---
+  duration_ms: 1.5143
+  type: 'test'
+  ...
+# Subtest: late acceptance saves receipt without cleanup in a new context
+ok 26 - late acceptance saves receipt without cleanup in a new context
+  ---
+  duration_ms: 1.4307
+  type: 'test'
+  ...
+# Subtest: account boundary during pick causes no write
+ok 27 - account boundary during pick causes no write
+  ---
+  duration_ms: 0.2678
+  type: 'test'
+  ...
+# Subtest: durability failure before upload stops all writes
+ok 28 - durability failure before upload stops all writes
+  ---
+  duration_ms: 1.1765
+  type: 'test'
+  ...
+# Subtest: parallel taps share one operation
+ok 29 - parallel taps share one operation
+  ---
+  duration_ms: 1.3595
+  type: 'test'
+  ...
+# Subtest: same source/result ID never permits removal
+ok 30 - same source/result ID never permits removal
+  ---
+  duration_ms: 1.0744
+  type: 'test'
+  ...
+# Subtest: refusal retained and never resent
+ok 31 - refusal retained and never resent
+  ---
+  duration_ms: 1.5
+  type: 'test'
+  ...
+# Subtest: contentRefused retained and never resent
+ok 32 - contentRefused retained and never resent
+  ---
+  duration_ms: 1.2999
+  type: 'test'
+  ...
+# Subtest: known text held fences resend and cleanup without canonical receipt
+ok 33 - known text held fences resend and cleanup without canonical receipt
+  ---
+  duration_ms: 1.5556
+  type: 'test'
+  ...
+# Subtest: known text released fences resend and cleanup without canonical receipt
+ok 34 - known text released fences resend and cleanup without canonical receipt
+  ---
+  duration_ms: 1.2528
+  type: 'test'
+  ...
+# Subtest: known text refused fences resend and cleanup without canonical receipt
+ok 35 - known text refused fences resend and cleanup without canonical receipt
+  ---
+  duration_ms: 0.8672
+  type: 'test'
+  ...
+# Subtest: Remove only uses native owned delete, no replacement
+ok 36 - Remove only uses native owned delete, no replacement
+  ---
+  duration_ms: 0.2436
+  type: 'test'
+  ...
+# Subtest: legacy room identity cannot be sent through Hub
+ok 37 - legacy room identity cannot be sent through Hub
+  ---
+  duration_ms: 0.1819
+  type: 'test'
+  ...
+# Subtest: saved action target cannot drift before cleanup
+ok 38 - saved action target cannot drift before cleanup
+  ---
+  duration_ms: 2.4952
+  type: 'test'
+  ...
+# Subtest: receipt disk acknowledgement failure forbids delete until flush succeeds
+ok 39 - receipt disk acknowledgement failure forbids delete until flush succeeds
+  ---
+  duration_ms: 1.1834
+  type: 'test'
+  ...
+# Subtest: expired retry does not upload or send
+ok 40 - expired retry does not upload or send
+  ---
+  duration_ms: 1.1753
+  type: 'test'
+  ...
+# Subtest: keyed initial send saves and flushes exact payload before send and receipt after acceptance
+ok 41 - keyed initial send saves and flushes exact payload before send and receipt after acceptance
+  ---
+  duration_ms: 22.973
+  type: 'test'
+  ...
+# Subtest: lost reply plus reload checks committed receipt and never sends again
+ok 42 - lost reply plus reload checks committed receipt and never sends again
+  ---
+  duration_ms: 2.6979
+  type: 'test'
+  ...
+# Subtest: only explicit operation_not_found permits the exact same request and key
+ok 43 - only explicit operation_not_found permits the exact same request and key
+  ---
+  duration_ms: 1.203
+  type: 'test'
+  ...
+# Subtest: bare404 never permits a second write
+ok 44 - bare404 never permits a second write
+  ---
+  duration_ms: 0.5917
+  type: 'test'
+  ...
+# Subtest: statusUnavailable never permits a second write
+ok 45 - statusUnavailable never permits a second write
+  ---
+  duration_ms: 0.6687
+  type: 'test'
+  ...
+# Subtest: statusExpired never permits a second write
+ok 46 - statusExpired never permits a second write
+  ---
+  duration_ms: 0.4558
+  type: 'test'
+  ...
+# Subtest: statusCommittedUnavailable never permits a second write
+ok 47 - statusCommittedUnavailable never permits a second write
+  ---
+  duration_ms: 0.4411
+  type: 'test'
+  ...
+# Subtest: statusHeld never permits a second write
+ok 48 - statusHeld never permits a second write
+  ---
+  duration_ms: 0.4369
+  type: 'test'
+  ...
+# Subtest: statusHeldRefused never permits a second write
+ok 49 - statusHeldRefused never permits a second write
+  ---
+  duration_ms: 0.623
+  type: 'test'
+  ...
+# Subtest: statusCancelled never permits a second write
+ok 50 - statusCancelled never permits a second write
+  ---
+  duration_ms: 0.777
+  type: 'test'
+  ...
+# Subtest: payload edits, lost durability and account changes refuse before another POST
+ok 51 - payload edits, lost durability and account changes refuse before another POST
+  ---
+  duration_ms: 0.6029
+  type: 'test'
+  ...
+# Subtest: minimal committed-unavailable status is durable without content, resend, cancel or original deletion
+ok 52 - minimal committed-unavailable status is durable without content, resend, cancel or original deletion
+  ---
+  duration_ms: 2.525
+  type: 'test'
+  ...
+# Subtest: wrong or incomplete terminal identity stays unknown, never authorizes a send
+ok 53 - wrong or incomplete terminal identity stays unknown, never authorizes a send
+  ---
+  duration_ms: 1.1472
+  type: 'test'
+  ...
+# Subtest: committed-unavailable status flush failure keeps terminal evidence and stops later writes
+ok 54 - committed-unavailable status flush failure keeps terminal evidence and stops later writes
+  ---
+  duration_ms: 0.4247
+  type: 'test'
+  ...
+# Subtest: receipt flush failure preserves accepted identity and only flushes again on return
+ok 55 - receipt flush failure preserves accepted identity and only flushes again on return
+  ---
+  duration_ms: 0.3704
+  type: 'test'
+  ...
+# Subtest: cancel losing to commit reads its receipt; a cancelled operation cannot send
+ok 56 - cancel losing to commit reads its receipt; a cancelled operation cannot send
+  ---
+  duration_ms: 0.6958
+  type: 'test'
+  ...
+# Subtest: replacement sends exact original reference and rejects a receipt for another replacement
+ok 57 - replacement sends exact original reference and rejects a receipt for another replacement
+  ---
+  duration_ms: 0.349
+  type: 'test'
+  ...
+# Subtest: replacement cleanup flushes the bound receipt before delete; lost delete never permits a resend
+ok 58 - replacement cleanup flushes the bound receipt before delete; lost delete never permits a resend
+  ---
+  duration_ms: 0.4101
+  type: 'test'
+  ...
+1..58
+# tests 58
+# suites 0
+# pass 58
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 269.9503

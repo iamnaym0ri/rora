@@ -38,6 +38,20 @@ test('Look Into Hub lost commit reads saved action receipt on reload; never reup
   assert.deepEqual(h.calls.map(call => Object.keys(call)[0]), ['stage', 'send', 'read']);
 });
 
+for (const direct of [false, true]) test(`Look Into Hub terminal ${direct ? 'send' : 'status'} stops even a later absent answer`, async () => {
+  const h = harness(), files = [file()]; let writes = 0, reads = 0;
+  h.transport.send = async () => { writes++; throw Object.assign(Error('fixture'), { category: direct ? 'committed_unavailable' : 'network_ambiguous' }); };
+  h.transport.readReceipt = async () => { reads++; return { state: 'committed_unavailable', exactReplayAllowed: false, reason: 'message_deleted' }; };
+  const send = () => h.factory().send(999, 'fixture', target, { files, text: 'saved' });
+  await assert.rejects(send());
+  if (!direct) await assert.rejects(send(), /no longer available/);
+  h.transport.readReceipt = () => assert.fail('terminal record cannot become absent');
+  await assert.rejects(send(), /no longer available/);
+  assert.equal(writes, 1); assert.equal(reads, direct ? 0 : 1);
+  assert.equal(h.store.get(999, 'draft-hub-media:fixture').stopped, 'committed_unavailable');
+  assert.equal(h.store.get(999, 'draft-hub-media:fixture').receipt, undefined);
+});
+
 test('a lost or acknowledged Hub send cannot consume a changed composer', async () => {
   for (const lost of [true, false]) {
     const h = harness(), files = [file()]; h.lost(lost);

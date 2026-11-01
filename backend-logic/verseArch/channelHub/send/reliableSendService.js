@@ -61,6 +61,13 @@ function mapCommitError(error) {
       "This send action conflicts with its original content",
     );
   }
+  if (error?.code === RELIABLE_SEND_DB_CODE.COMMITTED_UNAVAILABLE) {
+    return new ReliableSendError(
+      CHANNEL_HUB_RELIABLE_SEND_ERROR_CODE.COMMITTED_UNAVAILABLE,
+      410,
+      "This message was sent and is no longer available",
+    );
+  }
   if (error?.code === RELIABLE_SEND_DB_CODE.AUTHORITY_DENIED) {
     return new ReliableSendError("CHAT_TARGET_UNAVAILABLE", 404, "Chat target unavailable");
   }

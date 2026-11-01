@@ -3,7 +3,7 @@ import axios from '../axios.jsx';
 import { recoveryOwner, recoveryStore } from './browserRecovery.js';
 import { nativeSessionBoundary } from './sessionBoundary.js';
 import { nativeMessageUuid, readFailedRoom, removeFailedRoom, ROOM_REMOVAL_UNKNOWN } from './roomFailureRemoval.js';
-import { createRoomOperations, roomOperationKey, finishRoomReplacement } from './roomOperations.js';
+import { createRoomOperations, roomOperationKey, finishRoomReplacement, roomCommittedUnavailable } from './roomOperations.js';
 import { attachmentAccept } from '../main/messages/lib/attachmentTypes.js';
 import './nativeDmFailureRecovery.css';
 
@@ -33,6 +33,9 @@ export default function useRoomFailureRemoval({ enabled, account, self, target, 
     try {
       const key = roomOperationKey(target, sourceId || 'draft');
       let row = operations.get(account, key);
+      if (sourceId && roomCommittedUnavailable(row)) {
+        return;
+      }
       if (mode === 'dismiss') { await operations.clear(account, key); return; }
       if (sourceId && !row) {
         if (mode === 'remove') {
@@ -78,10 +81,12 @@ export default function useRoomFailureRemoval({ enabled, account, self, target, 
   const render = message => {
     const saved = operations.get(account, roomOperationKey(target, message.id));
     const original = recoveryStore.get(account, originalKey(message.id));
+    const unavailable = roomCommittedUnavailable(saved);
     return <div className="verse-dm-failure" data-room-failed={message.id}>
       {message.content && message.content !== '[attachment]' ? <p>{message.content}</p> : null}
       <p role="status">Couldn't be sent</p>
-      {enabled && nativeMessageUuid(message.id) && <div>
+      {unavailable && <p role="status">The replacement message is no longer available.</p>}
+      {enabled && nativeMessageUuid(message.id) && !unavailable && <div>
         {(saved || original) && button(message.id, saved?.receipt ? 'Finish removal' : saved ? 'Check delivery' : 'Retry', saved ? 'check' : 'retry')}
         {saved && !saved.receipt && ['unknown', 'saved'].includes(saved.state) && button(message.id, 'Retry saved message', 'retry')}
         {saved && !saved.receipt && !['cancelled', 'refused'].includes(saved.state) && button(message.id, 'Cancel saved send', 'cancel')}
@@ -107,10 +112,12 @@ export default function useRoomFailureRemoval({ enabled, account, self, target, 
   const saved = operations.get(account, roomOperationKey(target));
   render.recoveryRows = enabled && saved ? <section className="verse-dm-failure">
     <p>{saved.fields.content}</p>
+    {roomCommittedUnavailable(saved) ? <><p role="status">This message is no longer available.</p>
+      <div>{button('', 'Dismiss saved message', 'dismiss')}</div></> : <>
     {saved.state === 'refused' ? <p>Couldn't be sent</p> : null}
     <div>{button('', 'Check delivery', 'check')}{!saved.receipt && !saved.held && saved.state === 'unknown' && button('', 'Retry saved message', 'retry')}
       {!saved.receipt && button('', 'Cancel saved send', 'cancel')}
-      {['committed', 'cancelled', 'refused'].includes(saved.state) && button('', 'Dismiss saved message', 'dismiss')}</div>
+      {['committed', 'cancelled', 'refused'].includes(saved.state) && button('', 'Dismiss saved message', 'dismiss')}</div></>}
     {notice?.identity === identity && !notice.sourceId && <p role="status">{notice.text}</p>}
   </section> : null;
   return render;

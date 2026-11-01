@@ -60,7 +60,7 @@ export default function useChannelFailureRecovery({ enabled, account, verseId, r
     return <div className="verse-dm-failure" data-channel-failed={id}>
       {message.safeText && <p>{message.safeText}</p>}<p role="status">Couldn't be sent</p>
       {actionable && <div>{<>
-        {button(id, row?.receipt ? 'Finish removal' : row ? 'Check delivery' : 'Retry', row ? 'check' : 'retry')}
+        {row?.stopped !== 'committed_unavailable' && button(id, row?.receipt ? 'Finish removal' : row ? 'Check delivery' : 'Retry', row ? 'check' : 'retry')}
         {!row && button(id, 'Remove', 'remove')}</>}</div>}
     </div>;
   };
@@ -69,10 +69,11 @@ export default function useChannelFailureRecovery({ enabled, account, verseId, r
       {row.body && <p>{row.body}</p>}
       {!row.refusal && row.files?.map((file, index) => <p key={index}>{file.name}</p>)}
       {row.refusal ? <p>{row.refusal === 'invalid_media_bytes' ? "This upload couldn't be posted." : unusableFileMessage(row.refusal)}</p>
+        : row.stopped === 'committed_unavailable' ? <p>This message is no longer available.</p>
         : row.stopped === 'content_refused' ? <p>This message can't be sent. <InfoLink to="/community-guidelines">Community guidelines</InfoLink></p>
           : channelReleasedWithoutReceipt(row) ? <p>Your submission is saved.</p>
             : row.review ? <p>This saved message needs a delivery check.</p> : <p>Your original submission is saved.</p>}
-      {<div>{row.receipt ? button(row.sourceId, 'Finish removal', 'check') : <>
+      {row.stopped !== 'committed_unavailable' && <div>{row.receipt ? button(row.sourceId, 'Finish removal', 'check') : <>
         {button(row.sourceId, 'Check delivery', 'check')}
         {!row.refusal && !row.stopped && !row.review && button(row.sourceId, 'Retry saved message', 'retry')}
       </>}</div>}

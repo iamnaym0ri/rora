@@ -400,7 +400,7 @@ The code is on source since round 2 (round2 §41.3; `infra/vps/recovery-backup.p
 |---|---|---|---|---|---|
 | 22 | `PLATFORM_SWEEP_2026-11-01_22_verse_chat_operations.sql` | `1cba01a15eb4b445d712d28e8724b85c8cc9a952053151f37779e76fd0be6aaf` | `82564c2291612bb78691add762c3c78d121dd7e7f3966037abc1e13bc5efe286` | SENSITIVE (triggers on `verse_chat_messages`, three nullable columns) | `verseChatOperations` 23/23 |
 | 23 | `PLATFORM_SWEEP_2026-11-01_23_media_prescreen.sql` | `50ac3c4291e5307df8073a35b72a17dcaca1d04b36d58edbd6145e1d1a03ec34` | `5237e52df4cea25f5b1cac4f9ebb6b34c0202b64cfacfd881f54a6a297a6a206` | additive (new table and functions) | `mediaPrescreen` 10/10 |
-| 24 | `PLATFORM_SWEEP_2026-11-01_24_media_recheck.sql` | `4be16a75ef41361322eb9bee104781be945c516e74e625dd8128f22ac98b3e85` | `7593a78de242e28fc3191b9cc132cc81d8fb7156d5c64c71f8dda87b97e1c144` | additive in shape; SENSITIVE in effect once switched on (can suspend accounts; the object fence withholds bytes) | `mediaRecheck` 14/14 |
+| 24 | `PLATFORM_SWEEP_2026-11-01_24_media_recheck.sql` | `a9611a7201930df75fcbd05338c7b2fe6b697646a371cfa2a80bc1a94395532b` (§8; was `4be16a75`) | `cba9a671da77cb5aa71fce27025af674de9b82d994ae0bbfa8d7948ee88fe0b5` (§8) | additive in shape; SENSITIVE in effect once switched on (can suspend accounts; the object fence withholds bytes) | `mediaRecheck` 14/14 |
 
 **Deploy units the delta needs:**
 - the API;
@@ -432,5 +432,86 @@ There is no client code change (`rora-frontend`, `ios` and `android` are byte-id
 - **Not run here:**
   - the frontend lint and build: `check_go` allows only `admin-portal-build` and `backend-dependency-update` in this task. The client tree is unchanged from R2.1 apart from the valid JSON data in `catalog.json`.
   - **GitHub CI results:** no token in relay turns. The push of `server/platform-sweep-22-r` starts the full run on the exact head, and `rel.mjs ci` gates on it at P0. If the coordinator can read the run, it confirms every job green before the grant.
+
+## 8. Review response: the iMac's CHANGES-REQUIRED on `3bcc2c80` (#1643; register PS-SAFE-API-723/724, PS-SEC-API-725, PS-FUNC-API-726, PS-SEC-DB-727)
+
+This addresses exactly the five findings (`imac/server-review-3bcc2c80.md` @ `6fb69eed`, sha256 `cd502f19…`). Every accepted facet the review carries is unchanged except where a fix touches it, as named below. The new source is pushed to `server/platform-sweep-22` and `server/platform-sweep-22-r` (same head). This head is not assembled.
+
+### R1 (P0, PS-SAFE-API-723): an incomplete or unavailable withhold list authorized bytes. FIXED
+
+- **Database (migration 24):** `media_object_withholds_v1()` now returns **one scalar jsonb envelope** `{contract: "media-withholds-v1", complete, count, items: [[bucket, key]]}`. The count and the list come from the same statement snapshot. It is never a row set, so a gateway cap cannot clip it. Over 10,000 active withholds it answers `complete: false` with no items.
+- **API (`withheldObjects.js`):** the set is trusted only when the contract matches, `complete` is true, and `items` holds exactly `count` distinct, well-formed pairs.
+  - Anything else is **unknown**: an error, a missing function, a non-object or bare row array (the 206/Content-Range case), a clipped list, a contract mismatch or a malformed pair.
+  - The last good set is kept for at most 60 s; then every byte path refuses.
+- **The compatibility path is removed:** a missing function is unknown both at start and after a known withhold.
+  - **The explicit boundary:** migration 24 is applied before the 2.2 API deploys, and the API is rolled back before migration 24. A pre-migration API never runs this code.
+- **Tests (`cs6ObjectFence.test`):** every invalid envelope shape; a missing function before and after a known withhold, which stays withheld until the stale limit and then refuses; and **real Supabase JS over mocked HTTP**, where 1,001 items in the envelope are read whole while a capped 206 row set (`0-999/1001`) is unknown.
+- **Database proof (`mediaRecheck.pgproof`):** the envelope shape, and the cap (10,002 active → complete false, no items).
+
+### R2 (P0, PS-SAFE-API-724): the moderator blur path bypassed the fence. FIXED
+
+- **`subjectMediaReviewService.js` `sendBlurred`** (both subject and admission review):
+  - the fence is checked **before the download and render**, and **again before the first byte**, after `stillServable()`, so a withhold that lands during the render stops the bytes;
+  - an unknown answer refuses;
+  - the root-only reveal and the child-safety denial rules are unchanged (reveal streams through the fenced streamer).
+- **The inventory found one more byte path:** the DM forward (`messagingService.js` `readForwardSourceBytes`) copies a source attachment's bytes into a new message. A withheld source is now a definite refusal (`invalid_media_bytes`); unknown is retryable (`media_upload_transient`) with nothing read.
+- **Tests:**
+  - `subjectMediaReview.test` (node:test) **29/29**, including withheld (no download, render or stream), unknown, in-flight withhold (checked twice, refused), a not-withheld control (served blurred) and the admission blur path with all three answers.
+  - **Negative control:** with the two fence lines removed, the 4 refusal tests fail.
+  - `cs6ObjectFence.test` gains a **download inventory**: every direct storage `.download(` in the backend is classified. Internal sites: evidence, re-check, scan parts, stage verification and `readResourceObject`. Byte paths: blur and forward, each checked to call the fence before the download. An unclassified new site fails the test.
+
+### R3 (P1, PS-SEC-API-725): room status returned private content without current read authority. FIXED
+
+- **`getRoomOperationStatus`** returns a committed message's content only after the **same current read checks as an ordinary room read** (`roomOperationReadState`):
+  - room or channel coordinates: `resolveChannelHubChatAuthority(action: "read")`, with the reader's current membership persona equal to the message's persona;
+  - a predefined Verse: the reader's current persona there equal to the message's;
+  - then the moderation read filter.
+- Otherwise: **410 `operation_committed_unavailable`** `{code, committed: true, operationId}` with no content, routing or persona (never resend).
+- An authority that cannot answer is **503** (`operation_status_unavailable`, Retry-After), never "not found".
+- Cancel and the in-send replay (after the send authority) are unchanged.
+- **Contract `cs6-room-retry-2026-11-01.3`** (410 meaning extended; `operationId` added; examples regenerated). Client impact: treat 410 as committed and unavailable. No new state.
+- **Tests (`cs6RoomStatusAuthority.test`, 5/5):** a control (predefined and room); left or kicked, closed channel and lost access; wrong persona (room and predefined) and no persona; a removed or quarantined message; authority unavailable (503).
+  - **Negative control:** with the gate disabled, all 5 fail.
+
+### R4 (P1, PS-FUNC-API-726): a deleted Hub receipt became permission to resend. FIXED
+
+- **Migration 25 `PLATFORM_SWEEP_2026-11-01_25_hub_receipt_tombstones.sql`** (sha256 `f744e61fa19a80bffa393e150a826486ca216364913d9a5251e7fd67659cb3f7`; rollback `4d1adc26e16c640903558d6424ce5ab8ef080036628a7f88dff1de059b2c585d`). Pre-approved; **SENSITIVE**: two triggers on the existing `channel_hub_send_receipts`, and no existing row, column, grant or RLS changes.
+  - `channel_hub_send_receipt_tombstones` holds actor, Verse, action, room, channel, persona and times; no message id, no content. RLS is on; service_role has SELECT only.
+  - **BEFORE DELETE** writes the tombstone in the deleting transaction, for every deletion path (message delete, Verse cascade). The exception is an account in its purge (`account_deletion_requests.status = 'purging'`), and the deletion manifest purges that account's tombstones.
+  - **BEFORE INSERT** refuses a receipt for a tombstoned action (`R4A04`), so the send function's whole transaction rolls back and the deleted text is never written again.
+  - Both triggers take one advisory lock per (actor, Verse, action), which orders a deletion against a concurrent replay.
+  - The rollback is lock-first and refuses once any tombstone exists.
+- **API:**
+  - `sendReceiptLookup.js` reads the tombstone after the receipt. A tombstone answers **`committed_unavailable`, reason `message_deleted`** (`exactReplayAllowed: false`), after the target and persona checks.
+  - An unreadable or missing tombstone table is a temporary 503. `not_received` is now **proven absence**: no receipt, no tombstone, no held record.
+  - The send path maps `R4A04` to **410 `CHANNEL_HUB_SEND_COMMITTED_UNAVAILABLE`** (definite).
+  - The deletion manifest gains PURGE for the tombstones.
+- **Contract `cs6-hub-receipt-2026-11-01.2`**, with 26 code-generated examples (3 new).
+- **Database proof (`hubReceiptTombstones.pgproof`, 6/6, in CI):** the lost response → deletion from another session → status → attempted replay sequence, text-only, where the replay writes **nothing**; another action is unaffected; never-sent is not_received; a purge leaves no tombstone; **the race** (a replay waiting on the action lock, then refused); a **negative control** without the lock that recreates the receipt; and the rollback refusal and cycle.
+- **API tests (`cs6HubReceiptLookup.test`, 11/11):** the deletion sequence over the lookup, only proven absence allows a replay, and the `R4A04` mapping.
+
+### R5 (P2, PS-SEC-DB-727): re-withholding erased the release audit. FIXED
+
+- **Migration 24** adds `media_object_withhold_events`, which is **append-only**: a trigger refuses UPDATE or DELETE for every role, the owner included, and no API role has any privilege.
+  - `finish_media_recheck_v1(..., 'match')` appends a `withheld` event (actor `recheck:<worker>`, digest).
+  - `release_media_withhold_v1` appends a `released` event (database user, note).
+  - The current-state row stays as it was.
+- **Database proof:** two complete withhold and release cycles leave 4 events in order, with actors, notes and digest. Owner UPDATE and DELETE are refused (42501, append-only), and service_role can neither read nor insert. The rollback also refuses once events exist.
+
+### Migration 24 after the corrections
+
+- sha256 `a9611a7201930df75fcbd05338c7b2fe6b697646a371cfa2a80bc1a94395532b`; rollback `cba9a671da77cb5aa71fce27025af674de9b82d994ae0bbfa8d7948ee88fe0b5`. It was `4be16a75`/`7593a78d` at `3bcc2c80`.
+- `mediaRecheck.pgproof` **16/16** (R1 and R5 steps added; the negative control's LOCK removal now covers the two-line statement and asserts it).
+
+### Bindings and checks
+
+- **Refreshed** (changed bound files only): `accountDeletion.js` `24f47473` → `724d56af`, `messagingService.js` `5769292b` → `d57dbd67`, `verseService.js` `2a7abbe5` → `dc199cd3`. **349/349, `activationAllowed=false`**; `checkLegalRelease` shows only the 4 inherited issues. Android's request is unchanged (15/15 current; §7.2).
+- **Checks:**
+  - whole vitest **3779/3779**, 265 files; `check:syntax` 0; `ciGate.test` 11/11;
+  - **all 15 CI pgproofs** (268 checks), including `mediaRecheck` 16 and `hubReceiptTombstones` 6;
+  - worker `--ci` 6/6; node:test `subjectMediaReview` 29/29, `accountDeletionReauth` 7/7, `msgMediaSafetyRelease` 14/14, `modMediaSafetyNormalizer` 11/11;
+  - environmental node:tests identical on `3bcc2c80` (`phase8bClosureFixes` 6/1 and `phase6DmStack` 0/1 checked on a git archive of `3bcc2c80`; `mobileRetention.proof`, `mainAcceptanceContent`, `publicationGateEdits` and `verseReadRule` are the known environmental ones);
+  - secret scan passed.
+- **Deploy units now:** the API, the embed worker, **migrations 22, 23, 24 and 25** (24 before the API; 25 before the API), the web (the notice) and the data-host 036 steps. Migration 25 needs its D-066 runtime read (service_role SELECT on the tombstones).
 
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-source.md

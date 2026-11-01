@@ -5,19 +5,20 @@ import { createHash } from 'node:crypto';
 import { createRoomOperations, roomOperationKey, finishRoomReplacement } from './roomOperations.js';
 import { createRecoveryStore } from './recoveryStore.js';
 import { createSessionBoundary } from './sessionBoundary.js';
-const raw = readFileSync(new URL('../../../docs/reports/platform-sweep-2026-10/server/contracts/cs6-room-retry-contract.json', import.meta.url));
-assert.equal(createHash('sha256').update(raw).digest('hex'), '3daf84b144590102c63b24773a56ea7e518bb7579b61157f919b9ec05bc4dab4');
+const raw = readFileSync(new URL('../../../docs/reports/platform-sweep-2026-10/server/contracts/cs6-room-retry-contract.json', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+assert.equal(createHash('sha256').update(raw).digest('hex'), '87d309ad601d9b7fbc1b71f9381e7b01c985625a824e37ce79167890202b2e20');
 const fixtures = JSON.parse(raw).examples;
 const operationId = fixtures.keyedSend.body.operation.id;
 const sourceId = fixtures.statusCommitted.body.replacesMessageId;
 const target = { verseType: 'anime', channelKey: 'general' }, key = roomOperationKey(target);
 function harness() {
-  let disk, durable = true, mode = 'lost', read = 'statusNotFound';
+  let disk, durable = true, mode = 'lost', read = 'statusNotFound', mutate = () => {};
   const calls = [], boundary = createSessionBoundary(); boundary.reset(999);
   const store = createRecoveryStore({ storage: { getItem: () => disk, setItem: (_, value) => disk = value, flush: async () => durable } });
   const answer = name => {
     const fixture = fixtures[name], body = structuredClone(fixture.body);
     if (name === 'statusCommitted') { body.replacesMessageId = null; }
+    mutate(body);
     if (fixture.status >= 400) throw Object.assign(Error('fixture'), { response: { status: fixture.status, data: body } });
     return { status: fixture.status, data: body };
   };
@@ -33,7 +34,7 @@ function harness() {
     async get(url) { calls.push({ url }); if (read === 'bare404') throw Object.assign(Error('unknown'), { response: { status: 404, data: {} } }); return answer(read); },
   };
   const factory = () => createRoomOperations({ store, boundary, http, uuid: () => operationId });
-  return { store, boundary, calls, factory, ops: factory(), mode: value => mode = value, read: value => read = value, flush: value => durable = value };
+  return { store, boundary, calls, factory, ops: factory(), mode: value => mode = value, read: value => read = value, flush: value => durable = value, mutate: value => mutate = value };
 }
 const body = () => ({ ...target, content: '[sweep-test] hello' });
 test('keyed initial send saves and flushes exact payload before send and receipt after acceptance', async () => {
@@ -66,6 +67,34 @@ test('payload edits, lost durability and account changes refuse before another P
   await assert.rejects(h.ops.execute(999, key, { body: { ...body(), content: 'edited' } })); assert.equal(h.calls.length, 1);
   h.boundary.reset(998); await assert.rejects(h.ops.execute(999, key, { mode: 'check' })); assert.equal(h.calls.length, 1);
   const noDisk = harness(); noDisk.flush(false); await assert.rejects(noDisk.ops.execute(999, key, { body: body() })); assert.equal(noDisk.calls.length, 0);
+});
+
+test('minimal committed-unavailable status is durable without content, resend, cancel or original deletion', async () => {
+  const h = harness(); await assert.rejects(h.ops.execute(999, key, { body: { ...body(), replacesMessageId: sourceId } }));
+  h.read('statusCommittedUnavailable');
+  await assert.rejects(h.ops.execute(999, key, { mode: 'check' }), /no longer available/);
+  const row = h.store.get(999, key);
+  assert.equal(row.state, 'operation_committed_unavailable'); assert.equal(row.receipt, undefined);
+  h.read('statusNotFound');
+  for (const mode of ['send', 'check', 'cancel']) await assert.rejects(h.factory().execute(999, key, { mode }), /no longer available/);
+  assert.equal(h.calls.length, 2, 'terminal reload never sends or asks a later absent status');
+  await assert.rejects(finishRoomReplacement({ http: { delete: () => assert.fail('no receipt, no delete') }, store: h.store,
+    operations: h.ops, account: 999, key, target, sourceId, current: () => true }));
+});
+
+test('wrong or incomplete terminal identity stays unknown, never authorizes a send', async () => {
+  for (const change of [data => { delete data.operationId; }, data => { data.operationId = sourceId; }, data => { data.committed = false; }]) {
+    const h = harness(); await assert.rejects(h.ops.execute(999, key, { body: body() }));
+    h.read('statusCommittedUnavailable'); h.mutate(change);
+    await assert.rejects(h.ops.execute(999, key, { mode: 'check' }), /not confirmed/);
+    assert.equal(h.store.get(999, key).state, 'unknown'); assert.equal(h.calls.filter(call => call.body).length, 1);
+  }
+});
+
+test('committed-unavailable status flush failure keeps terminal evidence and stops later writes', async () => {
+  const h = harness(); await assert.rejects(h.ops.execute(999, key, { body: body() })); h.flush(false); h.read('statusCommittedUnavailable');
+  await assert.rejects(h.ops.execute(999, key, { mode: 'check' })); h.flush(true);
+  await assert.rejects(h.factory().execute(999, key), /no longer available/); assert.equal(h.calls.length, 2);
 });
 test('receipt flush failure preserves accepted identity and only flushes again on return', async () => {
   const h = harness(); h.mode('receiptFlushFailure'); await assert.rejects(h.ops.execute(999, key, { body: body() }));

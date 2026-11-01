@@ -1,6 +1,6 @@
 {
   "base": "cfb9e32d53dfa8cdcbbcb335b7afb422701b31ab",
-  "mergedServer": "3bcc2c8017e6338ce4e90bdb91bbbb353e511a06",
+  "mergedServer": "9c0e35bd546119a7121a71c249f406db1f63ac47",
   "activationAllowed": false,
   "files": {
     "rora-frontend/src/Auth.jsx": {
@@ -72,11 +72,11 @@
       "required": "1aff83b35d541fbc272bd8205030da50ae6184eba7f7b3762830fc8b0e093900"
     }
   },
-  "instruction": "Server: refresh only the three mismatching client sourceBindings to the required Git-blob SHA-256 values. All other cumulative entries are current. Preserve activationAllowed=false and every unrelated binding. Android has not edited release.json.",
-  "candidate": "Release 2.2 checkpoint: R3C-4 and Fast Refresh carried from391f0d4f; CS6-PRESEND-1 .2, ROOM-RETRY .2, HUB-RELEASE-RECEIPT .1, PS-FUNC-IOS-722 multipart deadline and upcoming interim notices.",
+  "instruction": "Structured contract-request: fold ONLY the three mismatching required Git-blob SHA-256 values in this cumulative request. #1648 folded an older 15-entry request, not the final 17-entry request published in #1645. Preserve activationAllowed=false and every unrelated binding. Publish a narrow server-source to unblock the guarded ordinary client build.",
+  "candidate": "Release 2.2 cumulative client: 969d72ad5 plus room-retry .3 / Hub-receipt .2 terminal recovery integration.",
   "reviewBase": "cfb9e32d53dfa8cdcbbcb335b7afb422701b31ab",
   "boundFilesFinal": true,
-  "status": "346/349 bindings match. 3 require the server refresh before ordinary build and candidate. BOUND FILES FINAL: yes.",
+  "status": "346/349 bindings match. Same 3 required hashes as #1645; no bound-file edit in this delta. BOUND FILES FINAL: yes.",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
@@ -88,5 +88,19 @@
     "file": "rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
     "instruction": "Owner source incorporated via3bcc2c80; matching catalog interimNotices added after Overview. This is release2.2 work; no standalone web deployment authorized.",
     "ownerFileSha256": "711c38a091abff89be1f88ff69b8475ad04175318ba94c980189ba92f6d70ad0"
+  },
+  "contracts": {
+    "presend": {
+      "version": "cs6-presend-2026-11-01.2",
+      "sha256": "ad848235fd3ac694dea8fefdff2fd7f804d34626fab9fa51c8c3db36674cc17e"
+    },
+    "room-retry": {
+      "version": "cs6-room-retry-2026-11-01.3",
+      "sha256": "87d309ad601d9b7fbc1b71f9381e7b01c985625a824e37ce79167890202b2e20"
+    },
+    "hub-receipt": {
+      "version": "cs6-hub-receipt-2026-11-01.2",
+      "sha256": "194d60bd9b6d79e6ea3f15a3d5988d5267bb0181dd3c5451d229632c6e06b24e"
+    }
   }
 }

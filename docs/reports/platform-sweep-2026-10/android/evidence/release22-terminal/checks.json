@@ -1,0 +1,27 @@
+[
+  {
+    "name": "focused",
+    "exitCode": 0,
+    "command": "node --test rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/attachmentAccessController.contract.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/attachmentAccessTransport.contract.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/channelAdmissionRetry.test.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/composerAdversarial.contract.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/composerBundleIsolation.contract.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/composerPresentationAdapter.contract.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/composerSession.contract.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/hubHeldReview.test.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/reliableAttachmentController.contract.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/reliableAttachmentIsolation.contract.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/reliableMultiAttachment.contract.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/reliableSendController.contract.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/reliableSendIsolation.contract.mjs rora-frontend/src/main/contracts/attachmentTypes.test.mjs rora-frontend/src/main/contracts/composingAttachments.test.mjs rora-frontend/src/main/contracts/composingHubAttachments.test.mjs rora-frontend/src/main/contracts/hubReceiptAttachments.test.mjs rora-frontend/src/main/contracts/mainAttachmentActions.test.mjs rora-frontend/src/main/contracts/mainAttachmentHandles.test.mjs rora-frontend/src/main/contracts/nativeAttachmentActions.test.mjs rora-frontend/src/main/messages/lib/admissionRetry.test.mjs rora-frontend/src/main/messages/lib/nativeDmAdmissionRetry.test.mjs rora-frontend/src/pages/legal/CurrentPolicy.test.mjs rora-frontend/src/pages/legal/UpcomingPolicy.test.mjs rora-frontend/src/platform/messageUploadRequest.test.mjs rora-frontend/src/platform/multipartDeadline.test.mjs rora-frontend/src/platform/reliableSendPolicy.test.mjs rora-frontend/src/platform/roomFailureRemoval.test.mjs rora-frontend/src/platform/roomOperations.test.mjs rora-frontend/tests/contracts/cs6NativePostProjection.test.mjs"
+  },
+  {
+    "name": "pipeline",
+    "exitCode": 0,
+    "command": "node backend-logic/tests/pipelineReconstructionPhase4.contract.mjs"
+  },
+  {
+    "name": "cp05",
+    "exitCode": 0,
+    "command": "node --test rora-frontend/tests/contracts/verseCommandPanel.cp05-recovery.test.mjs"
+  },
+  {
+    "name": "phase6",
+    "exitCode": 0,
+    "command": "node backend-logic/tests/commandPanelPhase6.contract.mjs"
+  },
+  {
+    "name": "lint",
+    "exitCode": 0,
+    "command": "node C:\\rw\\main-b4\\output\\ps-release-ci-a1\\toolchain\\node_modules\\npm\\bin\\npm-cli.js --prefix rora-frontend run -s lint"
+  }
+]

@@ -175,6 +175,8 @@ export const DELETION_MANIFEST = Object.freeze([
   { table: "rora_post_views",                 columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "verse_chat_channel_reads",        columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   { table: "channel_hub_send_receipts",       columns: ["actor_user_id"],  disposition: DISPOSITION.PURGE },
+  // PLATFORM-SWEEP 25 (review R4): the tombstone a deleted receipt leaves (actor, Verse, action; no content).
+  { table: "channel_hub_send_receipt_tombstones", columns: ["actor_user_id"], disposition: DISPOSITION.PURGE },
   { table: "channel_hub_attachment_stages",   columns: ["actor_user_id"],  disposition: DISPOSITION.PURGE },
 
   // ── Their authored content and reactions ──
