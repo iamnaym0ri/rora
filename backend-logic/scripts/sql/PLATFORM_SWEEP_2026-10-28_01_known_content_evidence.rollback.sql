@@ -10,8 +10,21 @@
 -- evidence exists this rollback refuses, so the database-level hold guard
 -- (rora_child_safety_hold_guard) stays in force for every code version.
 -- Order: 04's rollback first (this one refuses while 04's table exists).
-BEGIN;
+BEGIN ISOLATION LEVEL READ COMMITTED;
 SET LOCAL lock_timeout = '5s';
+-- PS-SEC-DB-063 lock-first: begin
+-- Every table the guard below reads is locked ACCESS EXCLUSIVE first and held until COMMIT, so a write
+-- still in flight must finish before the guard reads (it then sees the row and refuses), or the lock is
+-- not obtained within lock_timeout and nothing changes. READ COMMITTED (forced above) gives the guard a
+-- fresh snapshot after the locks are held. A table that is absent is skipped, as the guard skips it.
+DO $$
+DECLARE t text;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['public.child_safety_known_content_evidence', 'public.child_safety_evidence_access_log', 'public.child_safety_cases'] LOOP
+    IF to_regclass(t) IS NOT NULL THEN EXECUTE format('LOCK TABLE %s IN ACCESS EXCLUSIVE MODE', t); END IF;
+  END LOOP;
+END $$;
+-- PS-SEC-DB-063 lock-first: end
 DO $$
 BEGIN
   IF to_regclass('public.child_safety_known_content_pending') IS NOT NULL THEN

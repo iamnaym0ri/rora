@@ -4,8 +4,21 @@
 -- The teen settings documents and privacy choice records the functions wrote stay as
 -- they are (a rollback rewrites no row). save_main_settings_choices_v1 returns to its
 -- reviewed live text (md5 f4f6a57fe07e9f20b8e0bfd521b455f0, read 30 Oct); grants are kept.
-BEGIN;
+BEGIN ISOLATION LEVEL READ COMMITTED;
 SET LOCAL lock_timeout = '5s';
+-- PS-SEC-DB-063 lock-first: begin
+-- Every table the guard below reads is locked ACCESS EXCLUSIVE first and held until COMMIT, so a write
+-- still in flight must finish before the guard reads (it then sees the row and refuses), or the lock is
+-- not obtained within lock_timeout and nothing changes. READ COMMITTED (forced above) gives the guard a
+-- fresh snapshot after the locks are held. A table that is absent is skipped, as the guard skips it.
+DO $$
+DECLARE t text;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['public.parent_link_controls', 'public.account_usage_days', 'public.account_usage_sessions'] LOOP
+    IF to_regclass(t) IS NOT NULL THEN EXECUTE format('LOCK TABLE %s IN ACCESS EXCLUSIVE MODE', t); END IF;
+  END LOOP;
+END $$;
+-- PS-SEC-DB-063 lock-first: end
 DO $$
 BEGIN
   IF (to_regclass('public.parent_link_controls') IS NOT NULL AND EXISTS (SELECT 1 FROM public.parent_link_controls))

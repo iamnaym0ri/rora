@@ -8,8 +8,21 @@
 -- exists). Code from 04 onward probes known_content_evidence_store_ready_v1, so
 -- after this rollback that code holds uploads (fail closed) until the API is
 -- rolled back too.
-BEGIN;
+BEGIN ISOLATION LEVEL READ COMMITTED;
 SET LOCAL lock_timeout = '5s';
+-- PS-SEC-DB-063 lock-first: begin
+-- Every table the guard below reads is locked ACCESS EXCLUSIVE first and held until COMMIT, so a write
+-- still in flight must finish before the guard reads (it then sees the row and refuses), or the lock is
+-- not obtained within lock_timeout and nothing changes. READ COMMITTED (forced above) gives the guard a
+-- fresh snapshot after the locks are held. A table that is absent is skipped, as the guard skips it.
+DO $$
+DECLARE t text;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['public.child_safety_known_content_pending'] LOOP
+    IF to_regclass(t) IS NOT NULL THEN EXECUTE format('LOCK TABLE %s IN ACCESS EXCLUSIVE MODE', t); END IF;
+  END LOOP;
+END $$;
+-- PS-SEC-DB-063 lock-first: end
 DO $$
 BEGIN
   IF to_regclass('public.child_safety_known_content_pending') IS NOT NULL

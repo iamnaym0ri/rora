@@ -1,8 +1,21 @@
 -- Rollback for PLATFORM_SWEEP_2026-10-29_06_takedown_requests.sql. Data-preserving:
 -- refuses while any notice, removal run, hash or work item is recorded (each is a legal record;
 -- export it under the owner's decision first). On empty tables it drops them.
-BEGIN;
+BEGIN ISOLATION LEVEL READ COMMITTED;
 SET LOCAL lock_timeout = '5s';
+-- PS-SEC-DB-063 lock-first: begin
+-- Every table the guard below reads is locked ACCESS EXCLUSIVE first and held until COMMIT, so a write
+-- still in flight must finish before the guard reads (it then sees the row and refuses), or the lock is
+-- not obtained within lock_timeout and nothing changes. READ COMMITTED (forced above) gives the guard a
+-- fresh snapshot after the locks are held. A table that is absent is skipped, as the guard skips it.
+DO $$
+DECLARE t text;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['public.takedown_requests', 'public.takedown_removal_runs', 'public.takedown_removal_work', 'public.takedown_removal_hashes'] LOOP
+    IF to_regclass(t) IS NOT NULL THEN EXECUTE format('LOCK TABLE %s IN ACCESS EXCLUSIVE MODE', t); END IF;
+  END LOOP;
+END $$;
+-- PS-SEC-DB-063 lock-first: end
 DO $$
 BEGIN
   IF to_regclass('public.takedown_requests') IS NOT NULL AND EXISTS (SELECT 1 FROM public.takedown_requests) THEN

@@ -9,6 +9,11 @@ import {
 } from "../../services/channelHubChatAuthority.js";
 import { reliableSendModel } from "./reliableSendModel.js";
 import { createReliableSendService, ReliableSendError } from "./reliableSendService.js";
+import {
+  CHANNEL_HUB_RECEIPT_ERROR_CODE,
+  ChannelHubReceiptLookupError,
+  createChannelHubReceiptLookup,
+} from "./sendReceiptLookup.js";
 
 function durationBucket(startedAt) {
   const elapsed = Date.now() - startedAt;
@@ -89,3 +94,41 @@ export function createReliableSendHandler({ service = productionService } = {}) 
 }
 
 export const sendReliableChannelHubMessage = createReliableSendHandler();
+
+// PLATFORM-SWEEP release 2.2 CS6-HUB-RELEASE-RECEIPT: the read-only canonical
+// receipt of one reliable send (sendReceiptLookup.js). Never writes or resends.
+const productionReceiptLookup = createChannelHubReceiptLookup({
+  resolveAuthority: createChannelHubChatAuthority({ model: verseModel }),
+  getActiveRecipeInstance: getActiveRecipeInstanceForVerse,
+});
+
+export function createReceiptLookupHandler({ lookup = productionReceiptLookup } = {}) {
+  return async function receiptLookupHandler(req, res) {
+    const actorUserId = req.verseCtx?.userId ?? req.user?.id;
+    if (!actorUserId) {
+      return res.status(401).json({ code: "UNAUTHENTICATED", error: "Unauthorized" });
+    }
+    res.setHeader("Cache-Control", "no-store");
+    try {
+      const body = await lookup({
+        actorUserId,
+        pathVerseId: req.params?.id,
+        actionKey: req.params?.actionKey,
+        roomId: req.query?.roomId,
+        channelId: req.query?.channelId,
+      });
+      logger.info({ outcome: "receipt_lookup", state: body.state }, "Reliable chat receipt lookup");
+      return res.status(200).json(body);
+    } catch (error) {
+      if (sendRecipeCompatibilityFailure(res, error)) return;
+      if (error instanceof ChannelHubChatAuthorityError || error instanceof ChannelHubReceiptLookupError) {
+        logger.info({ outcome: "receipt_lookup_rejected", category: error.code }, "Reliable chat receipt lookup rejected");
+        return res.status(error.httpStatus).json({ code: error.code, error: error.publicMessage || error.message });
+      }
+      logger.error({ outcome: "receipt_lookup_failed" }, "Reliable chat receipt lookup failed");
+      return res.status(503).json({ code: CHANNEL_HUB_RECEIPT_ERROR_CODE.TEMPORARY_FAILURE, error: "Receipt lookup temporarily unavailable" });
+    }
+  };
+}
+
+export const lookupReliableChannelHubReceipt = createReceiptLookupHandler();
