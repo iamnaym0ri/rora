@@ -1530,16 +1530,16 @@ export function AestheticPhoneChatDetail({
           if (content) form.append("content", content);
           if (replyToId) form.append("replyToId", String(replyToId));
           files.forEach((f) => form.append("attachments", f.file, f.name));
-          response = await axios.post("/verses/chat/send", form);
+          response = await roomFailure.send(form, current);
         } else {
-          response = await axios.post("/verses/chat/send", {
+          response = await roomFailure.send({
             verseType,
             verseId,
             channelKey,
             room_id: Number.isFinite(roomId) ? roomId : undefined,
             content,
             ...(replyToId ? { replyToId } : {}),
-          });
+          }, current);
         }
       }
       if (!current()) return;
@@ -1556,6 +1556,7 @@ export function AestheticPhoneChatDetail({
       setFiles((latest) => latest.filter(file => !files.includes(file)));
       if (latestDraft.current.draft === draft) setDraft("");
       if (latestDraft.current.replyTarget === replyTarget) setReplyTarget(null);
+      if (kind === 'room' && !held) await roomFailure.ack();
       if (!held) await loadMessages();
     } catch (err) {
       if (!current()) return;
@@ -1598,6 +1599,7 @@ export function AestheticPhoneChatDetail({
     heldScope,
     heldMessages,
     dmFailure,
+    roomFailure,
   ]);
 
   const handleRetry = useCallback(() => {
@@ -1798,6 +1800,7 @@ export function AestheticPhoneChatDetail({
 
         <HeldMessages model={heldMessages} />
         {dmFailure.recoveryRows}
+        {kind === 'room' && roomFailure.recoveryRows}
 
         {!loading && loadError ? (
           <div

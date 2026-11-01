@@ -1,0 +1,34 @@
+{
+  "release": "85b10e22ccc7936024b58d116487b95e304f324a",
+  "releaseSource": 1582,
+  "deployVerified": 1585,
+  "phonesAvailable": 1395,
+  "profile": {
+    "channel": "release",
+    "appId": "com.rorasocial.app",
+    "version": "1.0.0",
+    "build": 2,
+    "api": "https://api.rorasocial.com",
+    "site": "https://app.rorasocial.com",
+    "linkHost": "rorasocial.com",
+    "variant": "assembleDebug",
+    "signing": "existing development key"
+  },
+  "sourceSnapshot": "C:/rw/main-b4/output/release2-a1/source",
+  "locks": {
+    "rora-frontend": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "backend-logic": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5"
+  },
+  "initialApk": {
+    "sha256": "46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b",
+    "certificateSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556"
+  },
+  "buildGates": [
+    {
+      "action": "android-build",
+      "go": true,
+      "execution": "android-mvwxfnlb-vk554",
+      "reason": "not paused, batch active, action allowed for this task"
+    }
+  ]
+}

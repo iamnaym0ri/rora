@@ -62,7 +62,7 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
     if (row.removal || row.state === 'remove_pending') throw problem('Removal is pending. Finish removing this saved submission before sending anything under it.', 'operation_removal_pending');
     const controller = new AbortController();
     flights.set(flightKey, controller);
-    const timer = setTimeout(() => controller.abort(), attemptTimeoutMs);
+    const timer = setTimeout(() => controller.abort(), row.snapshot?.files?.length ? Math.max(attemptTimeoutMs, 900_000) : attemptTimeoutMs);
     const guard = () => { if (!current(account, version) || controller.signal.aborted) throw problem('Submission interrupted. Check its outcome before sending again.', 'operation_interrupted'); };
     // Whether this call is making the operation's very first POST: saved by
     // this call or beforehand (prepare, or a saved submission resumed after a
@@ -162,11 +162,11 @@ export function createReliableActions({ store, boundary, http, now = Date.now, u
   }
   // Stage without sending. The caller must await persist() before clearing
   // the composer; run() independently checkpoints the attempt before POST.
-  function prepare(account, scope, { snapshot, kind, endpoint, method = 'post' }) {
+  function prepare(account, scope, { snapshot, kind, endpoint, method = 'post', operationId }) {
     const version = boundary.capture();
     if (!current(account, version)) throw problem('Sign in again before sending.', 'account_changed');
     if (get(account, scope)) throw problem('Recover or clear the previous submission first. Your new draft is separate.', 'operation_pending');
-    const row = { v: 1, id: uuid(), at: now(), attempts: 0, state: 'pending', kind, endpoint, snapshot, ...(method === 'patch' ? { method } : {}) };
+    const row = { v: 1, id: operationId || uuid(), at: now(), attempts: 0, state: 'pending', kind, endpoint, snapshot, ...(method === 'patch' ? { method } : {}) };
     save(account, scope, row, version);
     return row;
   }

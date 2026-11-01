@@ -1,0 +1,128 @@
+{
+  "command": "npm --prefix rora-frontend run lint",
+  "result": "2247 errors, 131 warnings; every error belongs to ignored/generated output, no tracked source errors",
+  "errorFiles": [
+    {
+      "path": "rora-frontend/android/app/build/intermediates/assets/debug/mergeDebugAssets/native-bridge.js",
+      "errors": 8,
+      "warnings": 1,
+      "tracked": false
+    },
+    {
+      "path": "rora-frontend/android/app/build/intermediates/assets/debug/mergeDebugAssets/public/assets/DesignStudioRuntime-C8ENQVo_.js",
+      "errors": 2,
+      "warnings": 0,
+      "tracked": false
+    },
+    {
+      "path": "rora-frontend/android/app/build/intermediates/assets/debug/mergeDebugAssets/public/assets/index-BwUIp1ut.js",
+      "errors": 242,
+      "warnings": 0,
+      "tracked": false
+    },
+    {
+      "path": "rora-frontend/android/app/build/intermediates/assets/debug/mergeDebugAssets/public/assets/vendor-CZEX1ts1.js",
+      "errors": 309,
+      "warnings": 0,
+      "tracked": false
+    },
+    {
+      "path": "rora-frontend/android/app/build/intermediates/assets/release/mergeReleaseAssets/native-bridge.js",
+      "errors": 8,
+      "warnings": 1,
+      "tracked": false
+    },
+    {
+      "path": "rora-frontend/android/app/build/intermediates/assets/release/mergeReleaseAssets/public/assets/DesignStudioRuntime--F6Vdqrn.js",
+      "errors": 2,
+      "warnings": 0,
+      "tracked": false
+    },
+    {
+      "path": "rora-frontend/android/app/build/intermediates/assets/release/mergeReleaseAssets/public/assets/index-C63ccIO0.js",
+      "errors": 243,
+      "warnings": 0,
+      "tracked": false
+    },
+    {
+      "path": "rora-frontend/android/app/build/intermediates/assets/release/mergeReleaseAssets/public/assets/vendor-BRPyGYLA.js",
+      "errors": 312,
+      "warnings": 0,
+      "tracked": false
+    },
+    {
+      "path": "rora-frontend/android/app/src/main/assets/public/assets/DesignStudioRuntime--F6Vdqrn.js",
+      "errors": 2,
+      "warnings": 0,
+      "tracked": false
+    },
+    {
+      "path": "rora-frontend/android/app/src/main/assets/public/assets/index-C63ccIO0.js",
+      "errors": 243,
+      "warnings": 0,
+      "tracked": false
+    },
+    {
+      "path": "rora-frontend/android/app/src/main/assets/public/assets/vendor-BRPyGYLA.js",
+      "errors": 312,
+      "warnings": 0,
+      "tracked": false
+    },
+    {
+      "path": "rora-frontend/dist-mobile/assets/DesignStudioRuntime--F6Vdqrn.js",
+      "errors": 2,
+      "warnings": 0,
+      "tracked": false
+    },
+    {
+      "path": "rora-frontend/dist-mobile/assets/index-C63ccIO0.js",
+      "errors": 243,
+      "warnings": 0,
+      "tracked": false
+    },
+    {
+      "path": "rora-frontend/dist-mobile/assets/vendor-BRPyGYLA.js",
+      "errors": 312,
+      "warnings": 0,
+      "tracked": false
+    },
+    {
+      "path": "rora-frontend/output/playwright/main-batch4-comments/profile-fixture.jsx",
+      "errors": 1,
+      "warnings": 1,
+      "tracked": false
+    },
+    {
+      "path": "rora-frontend/output/playwright/main-batch4-ios7/exact/docs/reports/main-batch4/ios/unit-1-native/preservation.js",
+      "errors": 1,
+      "warnings": 0,
+      "tracked": false
+    },
+    {
+      "path": "rora-frontend/output/playwright/main-batch4-ios7/exact/docs/reports/main-batch4/ios/unit-5-attachments/settled-cleanup.js",
+      "errors": 1,
+      "warnings": 0,
+      "tracked": false
+    },
+    {
+      "path": "rora-frontend/output/playwright/main-batch4-ios7/exact/docs/reports/main-batch4/ios/unit-9-selection-isolation-resume/state.js",
+      "errors": 1,
+      "warnings": 0,
+      "tracked": false
+    },
+    {
+      "path": "rora-frontend/output/playwright/main-batch4-ios7/exact/docs/reports/main-batch4/ios/unit-9-selection-isolation/modal-state.js",
+      "errors": 1,
+      "warnings": 0,
+      "tracked": false
+    },
+    {
+      "path": "rora-frontend/output/playwright/main-batch4-replies/feed.jsx",
+      "errors": 2,
+      "warnings": 1,
+      "tracked": false
+    }
+  ],
+  "retained": true,
+  "rulesChanged": false
+}

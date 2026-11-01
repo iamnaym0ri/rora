@@ -81,6 +81,9 @@ export function useReliableComposer({
     checkReview: () => sessionRef.current?.checkReview(),
     withdrawReview: () => sessionRef.current?.withdrawReview(),
     revise: () => sessionRef.current?.revise(),
+    discardUnknown: () => sessionRef.current?.discardUnknown(),
+    dismissTerminal: () => sessionRef.current?.dismissTerminal(),
+    restoreDraft: draft => sessionRef.current?.restoreDraft(draft),
     selectFiles: (files) => sessionRef.current?.selectFiles(files),
     selectGif: async (gif) => {
       const startedScope = scopeRef.current;

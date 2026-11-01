@@ -1,0 +1,365 @@
+{
+  "at": "2026-10-31T21:59:56.192Z",
+  "evidence": "native + passive CDP network and DOM inspection",
+  "mode": "pick",
+  "target": "sweep-release2-android-20261031.png",
+  "requests": [
+    {
+      "at": 1793484000596,
+      "monotonic": 2186963.749896,
+      "method": "GET",
+      "path": "/rora/main/messages/unread-summary",
+      "httpStatus": 200,
+      "responseAt": 1793484001116,
+      "completedAt": 1793484001116
+    },
+    {
+      "at": 1793484000804,
+      "monotonic": 2186963.963622,
+      "method": "GET",
+      "path": "/rora/main/messages/threads/2",
+      "httpStatus": 200,
+      "responseAt": 1793484002575,
+      "completedAt": 1793484002601
+    },
+    {
+      "at": 1793484000989,
+      "monotonic": 2186964.149825,
+      "method": "GET",
+      "path": "/rora/main/messages/threads",
+      "httpStatus": 200,
+      "responseAt": 1793484002372,
+      "completedAt": 1793484002396
+    },
+    {
+      "at": 1793484000992,
+      "monotonic": 2186964.15032,
+      "method": "GET",
+      "path": "/rora/main/messages/look-into",
+      "httpStatus": 200,
+      "responseAt": 1793484002594,
+      "completedAt": 1793484002641
+    },
+    {
+      "at": 1793484003006,
+      "monotonic": 2186966.162876,
+      "method": "GET",
+      "path": "/rora/main/messages/threads",
+      "httpStatus": 200,
+      "responseAt": 1793484004058,
+      "completedAt": 1793484004059
+    },
+    {
+      "at": 1793484003007,
+      "monotonic": 2186966.163503,
+      "method": "GET",
+      "path": "/rora/main/messages/look-into",
+      "httpStatus": 200,
+      "responseAt": 1793484004229,
+      "completedAt": 1793484004247
+    }
+  ],
+  "samples": [
+    {
+      "at": 1793484000140,
+      "route": "/main/messages",
+      "preview": [
+        {
+          "tag": "IMG",
+          "loaded": false,
+          "local": true
+        }
+      ],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793484000390,
+      "route": "/main/messages",
+      "preview": [
+        {
+          "tag": "IMG",
+          "loaded": true,
+          "local": true
+        }
+      ],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793484000598,
+      "route": "/main/messages",
+      "preview": [
+        {
+          "tag": "IMG",
+          "loaded": true,
+          "local": true
+        }
+      ],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793484000847,
+      "route": "/main/messages",
+      "preview": [
+        {
+          "tag": "IMG",
+          "loaded": true,
+          "local": true
+        }
+      ],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793484001069,
+      "route": "/main/messages",
+      "preview": [
+        {
+          "tag": "IMG",
+          "loaded": true,
+          "local": true
+        }
+      ],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793484001289,
+      "route": "/main/messages",
+      "preview": [
+        {
+          "tag": "IMG",
+          "loaded": true,
+          "local": true
+        }
+      ],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793484001507,
+      "route": "/main/messages",
+      "preview": [
+        {
+          "tag": "IMG",
+          "loaded": true,
+          "local": true
+        }
+      ],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793484001748,
+      "route": "/main/messages",
+      "preview": [
+        {
+          "tag": "IMG",
+          "loaded": true,
+          "local": true
+        }
+      ],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793484002001,
+      "route": "/main/messages",
+      "preview": [
+        {
+          "tag": "IMG",
+          "loaded": true,
+          "local": true
+        }
+      ],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793484002217,
+      "route": "/main/messages",
+      "preview": [
+        {
+          "tag": "IMG",
+          "loaded": true,
+          "local": true
+        }
+      ],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793484002458,
+      "route": "/main/messages",
+      "preview": [
+        {
+          "tag": "IMG",
+          "loaded": true,
+          "local": true
+        }
+      ],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793484002676,
+      "route": "/main/messages",
+      "preview": [
+        {
+          "tag": "IMG",
+          "loaded": true,
+          "local": true
+        }
+      ],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793484002927,
+      "route": "/main/messages",
+      "preview": [
+        {
+          "tag": "IMG",
+          "loaded": true,
+          "local": true
+        }
+      ],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793484003144,
+      "route": "/main/messages",
+      "preview": [
+        {
+          "tag": "IMG",
+          "loaded": true,
+          "local": true
+        }
+      ],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793484003368,
+      "route": "/main/messages",
+      "preview": [
+        {
+          "tag": "IMG",
+          "loaded": true,
+          "local": true
+        }
+      ],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793484003587,
+      "route": "/main/messages",
+      "preview": [
+        {
+          "tag": "IMG",
+          "loaded": true,
+          "local": true
+        }
+      ],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793484003846,
+      "route": "/main/messages",
+      "preview": [
+        {
+          "tag": "IMG",
+          "loaded": true,
+          "local": true
+        }
+      ],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793484004083,
+      "route": "/main/messages",
+      "preview": [
+        {
+          "tag": "IMG",
+          "loaded": true,
+          "local": true
+        }
+      ],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793484004301,
+      "route": "/main/messages",
+      "preview": [
+        {
+          "tag": "IMG",
+          "loaded": true,
+          "local": true
+        }
+      ],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793484004514,
+      "route": "/main/messages",
+      "preview": [
+        {
+          "tag": "IMG",
+          "loaded": true,
+          "local": true
+        }
+      ],
+      "testRows": [],
+      "alerts": []
+    },
+    {
+      "at": 1793484004735,
+      "route": "/main/messages",
+      "preview": [
+        {
+          "tag": "IMG",
+          "loaded": true,
+          "local": true
+        }
+      ],
+      "testRows": [],
+      "alerts": []
+    }
+  ],
+  "recipientObserved": false,
+  "intentAt": 1793483996523,
+  "native": {
+    "evidence": "native",
+    "at": "2026-10-31T21:59:59.886Z",
+    "ok": true,
+    "action": "tapnode",
+    "node": {
+      "text": "sweep-release2-android-20261031.png",
+      "desc": "",
+      "id": "title",
+      "cls": "TextView",
+      "pkg": "com.google.android.documentsui",
+      "at": [
+        352,
+        1197
+      ],
+      "size": [
+        287,
+        53
+      ]
+    },
+    "alternatives": 0,
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  "actionFinishedAt": 1793483999898,
+  "finishedAt": 1793484004978,
+  "minimisation": "Unrelated media references removed; no credentials or media URLs retained."
+}

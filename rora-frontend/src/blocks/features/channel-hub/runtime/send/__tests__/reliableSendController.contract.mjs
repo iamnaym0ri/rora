@@ -56,7 +56,7 @@ function harness({ send, uuids = [ACTION_A, ACTION_B], clock } = {}) {
   const uuidQueue = [...uuids];
   const controller = createReliableSendController({
     transport: {
-      // New status-first contract: no held record in these ordinary receipt cases.
+      // Empty held status does not prove an ordinary send is absent (receipt .3).
       async readReview() { return null; },
       async send(action, options) {
         calls.push({ action, options });
@@ -121,7 +121,7 @@ await test("the in-flight payload is frozen while subsequent typing becomes a ne
   await pending;
 });
 
-await test("ambiguous failure and Retry reuse the same frozen action identity", async () => {
+await test("ambiguous failure keeps its frozen action when status cannot prove a receipt", async () => {
   const { controller, calls } = harness({
     send: async (action, _options, attempt) => {
       if (attempt === 1) throw new ReliableSendTransportError("network_ambiguous", { retryable: true, ambiguous: true });
@@ -132,13 +132,13 @@ await test("ambiguous failure and Retry reuse the same frozen action identity", 
   await controller.send();
   assert.equal(controller.getViewModel().phase, RELIABLE_SEND_PHASE.FAILED_RETRYABLE);
   await controller.retry();
-  assert.equal(calls.length, 2);
-  assert.equal(calls[0].action, calls[1].action);
-  assert.equal(calls[1].action.actionKey, ACTION_A);
-  assert.equal(controller.getViewModel().acceptedStatus, "duplicate");
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].action.actionKey, ACTION_A);
+  assert.equal(controller.getViewModel().savedMessage.text, 'retry me');
+  assert.equal(controller.getViewModel().savedMessage.canRevise, false);
 });
 
-await test("Retry-After blocks same-key retry until the injected clock reaches the deadline", async () => {
+await test("Retry-After gates recovery checks; elapsed delay never proves permission to resend", async () => {
   let now = 1_000;
   const { controller, calls } = harness({
     clock: () => now,
@@ -164,8 +164,8 @@ await test("Retry-After blocks same-key retry until the injected clock reaches t
   controller.refreshTime();
   assert.equal(controller.getViewModel().retryControl.truth, "real");
   await controller.retry();
-  assert.equal(calls.length, 2);
-  assert.equal(calls[0].action, calls[1].action);
+  assert.equal(calls.length, 1);
+  assert.equal(controller.getViewModel().savedMessage.text, 'wait and retry');
 });
 
 await test("created receipts pass through accepted-created then reconcile against canonical stage", async () => {

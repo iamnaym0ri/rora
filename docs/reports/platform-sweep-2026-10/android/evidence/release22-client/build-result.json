@@ -1,0 +1,7 @@
+[
+  {
+    "name": "build",
+    "exitCode": 1,
+    "command": "node C:\\rw\\main-b4\\output\\ps-release-ci-a1\\toolchain\\node_modules\\npm\\bin\\npm-cli.js --prefix rora-frontend run -s build"
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "account": 30,
+  "allFiveRowsExact": true,
+  "journalExact": true,
+  "pushStorageExact": true,
+  "sessionExact": true,
+  "pushCookieExact": true,
+  "csrfRefreshed": true,
+  "oldThirdPartyCookieAbsent": true,
+  "notes": "Early startup read refused localStorage while document initialised; settled read proved preservation. No storage-clearing action."
+}

@@ -1,0 +1,7 @@
+
+Command Panel Phase 6 contract — 38 passed, 1 FAILED
+
+  ✗ [tier] recipe opt-out cannot suppress the audience shell or Exit
+    The expression evaluated to a falsy value:
+
+  assert.ok(audience.includes('axios.post("/rora/main/verses/leave"'))

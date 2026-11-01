@@ -19,6 +19,19 @@ function harness() {
   const http = {
     async get(path, { params }) {
       calls.push({ method: 'get', path, params });
+      if (path.includes('/send-receipts/')) {
+        if (mode === 'readUnknown') throw fail(503, 'unavailable');
+        if (mode === 'bare404') throw fail(404, 'not_found');
+        if (mode === 'denied') throw fail(403, 'forbidden');
+        const action = store.get(999, key).action;
+        const state = row?.state === 'released' ? 'committed_unavailable' : row?.state || 'unknown';
+        const data = { contract: 'cs6-hub-receipt-2026-11-01.3', version: 1, actionKey: action.actionKey,
+          state, exactReplayAllowed: false };
+        if (mode === 'releasedReceipt') Object.assign(data, { state: 'committed', exactReplayAllowed: false, receipt: {
+          version: 1, actionKey: action.actionKey, target: action.target, messageId: id(2), status: 'duplicate',
+          createdAt: '2026-10-31T00:00:00Z', replayed: true, retryable: false } });
+        return { data };
+      }
       if (path.endsWith('/operation')) {
         if (mode === 'readUnknown') throw fail(503, 'unavailable');
         if (mode === 'bare404') throw fail(404, 'not_found');
@@ -41,6 +54,7 @@ function harness() {
       }
       if (gate) await gate;
       if (mode === 'sendLost') throw fail(0, 'lost');
+      if (mode === 'committedDeleted') throw fail(410, 'CHANNEL_HUB_SEND_COMMITTED_UNAVAILABLE');
       if (mode === 'contentRefused') throw fail(422, 'content_refused');
       if (mode === 'held') {
         row = { heldId: id(4), ...hubReviewScope(data.target), operation: hubReviewOperation(data), kind: 'create', state: 'held', committed: null,
@@ -67,21 +81,23 @@ const sends = h => h.calls.filter(call => call.path.endsWith('/send'));
 const stages = h => h.calls.filter(call => call.path.endsWith('/stage'));
 const deletes = h => h.calls.filter(call => call.method === 'delete');
 
-test('released held replacement permits manual original removal only, retaining saved replacement', async () => {
-  const h = harness(); h.mode('held'); await h.run(); h.decide('released'); await h.run({ mode: 'check' });
-  const saved = structuredClone(h.saved()); assert.equal(channelReleasedWithoutReceipt(saved), true);
-  assert.equal(deletes(h).length, 0); assert.equal(await h.run({ mode: 'remove' }), true);
-  assert.deepEqual(h.saved(), saved); assert.equal(deletes(h).length, 1); assert.equal(sends(h).length, 1); assert.equal(stages(h).length, 1);
-  await h.run(); assert.equal(sends(h).length, 1); assert.equal(deletes(h).length, 1);
+test('committed-deleted send keeps a terminal replacement without deleting or retrying', async () => {
+  const h = harness(); h.mode('committedDeleted'); await assert.rejects(h.run());
+  assert.equal(h.saved().stopped, 'committed_unavailable'); assert.equal(h.saved().receipt, undefined);
+  h.mode('sendLost');
+  for (const mode of ['retry', 'check', 'remove']) assert.equal(await h.run({ mode }), false);
+  assert.equal(sends(h).length, 1); assert.equal(stages(h).length, 1); assert.equal(deletes(h).length, 0);
 });
-for (const state of ['held', 'refused']) test(`${state} replacement cannot remove original`, async () => {
-  const h = harness(); h.mode('held'); await h.run(); if (state !== 'held') h.decide(state); await h.run({ mode: 'check' });
-  await assert.rejects(h.run({ mode: 'remove' })); assert.equal(deletes(h).length, 0); assert.ok(h.saved());
+
+test('released held replacement resolves canonical receipt and flushes before original removal', async () => {
+  const h = harness(); h.mode('held'); await h.run(); h.decide('released'); h.mode('releasedReceipt');
+  assert.equal(await h.run({ mode: 'check' }), true);
+  assert.equal(deletes(h).length, 1); assert.equal(sends(h).length, 1); assert.equal(stages(h).length, 1); assert.equal(h.saved(), null);
 });
-for (const mode of ['denied', 'missing', 'routing', 'delete404', 'deleteLost', 'badDelete']) test(`released original removal ${mode} retains saved replacement`, async () => {
-  const h = harness(); h.mode('held'); await h.run(); h.decide('released'); await h.run({ mode: 'check' });
-  const saved = structuredClone(h.saved()); h.mode(mode); await assert.rejects(h.run({ mode: 'remove' }));
-  assert.deepEqual(h.saved(), saved); assert.equal(sends(h).length, 1); assert.equal(stages(h).length, 1);
+for (const state of ['held', 'refused', 'released']) test(`${state} without a canonical receipt cannot remove original`, async () => {
+  const h = harness(); h.mode('held'); await h.run(); if (state !== 'held') h.decide(state);
+  await h.run({ mode: 'check' }); await h.run({ mode: 'remove' });
+  assert.equal(deletes(h).length, 0); assert.equal(sends(h).length, 1); assert.ok(h.saved());
 });
 test('a bare committed boolean cannot enable manual removal', () => {
   assert.equal(channelReleasedWithoutReceipt({ action: {}, review: { committed: true } }), false);
@@ -113,11 +129,12 @@ test('lost stage reuses action and slot, exact bytes required after reload', asy
   await assert.rejects(h.run({ chooseFiles: async () => [new File(['x'.repeat(h.file.size)], h.file.name, { type: h.file.type })] }));
   assert.equal(stages(h).length, 1); await h.run(); assert.equal(stages(h)[1].data.get('actionKey'), saved.actionKey); assert.equal(stages(h)[1].data.get('ordinal'), '0');
 });
-test('lost send: check alone never writes; retry reads exact status then same payload, no new upload', async () => {
+test('lost send: absent receipt remains unknown on repeated checks; no resend, upload or cleanup', async () => {
   const h = harness(); h.mode('sendLost'); await assert.rejects(h.run()); const action = sends(h)[0].data; h.mode('');
   await h.run({ mode: 'check' }); assert.equal(sends(h).length, 1);
-  await h.run(); assert.deepEqual(sends(h)[1].data, action); assert.equal(stages(h).length, 1);
-  assert.deepEqual(h.calls.find(c => c.path.endsWith('/operation')).params, { scope: 'channel_hub:99', operationId: action.actionKey });
+  await h.run(); await h.run(); assert.equal(sends(h).length, 1); assert.deepEqual(h.saved().action, action);
+  assert.equal(stages(h).length, 1); assert.equal(deletes(h).length, 0);
+  assert.deepEqual(h.calls.find(c => c.path.includes('/send-receipts/')).params, { roomId: 88, channelId: 77 });
 });
 for (const mode of ['readUnknown', 'bare404']) test(`${mode} never means absent`, async () => {
   const h = harness(); h.mode('sendLost'); await assert.rejects(h.run()); h.mode(mode); await assert.rejects(h.run()); assert.equal(sends(h).length, 1); assert.ok(h.saved());

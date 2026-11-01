@@ -1,11 +1,14 @@
+import { describeAttachment, sameAttachmentSource } from '../../../../../main/messages/lib/mainAttachmentActions.js';
 import { attachmentRules } from "../../../../../main/messages/lib/attachmentTypes.js";
 import { unusableFileCode, unusableFileMessage } from '../../../../../platform/mediaRefusal.js';
+import { isHubTerminalState } from './hubTerminalRecovery.js';
 import { CHANNEL_HUB_STAGE_SLOTS } from "../../../../../main/messages/lib/channelHubAttachmentRelease.js";
 import { heldTextDisposition, HELD_TEXT_COPY, HELD_TEXT_UNKNOWN_COPY } from '../../../../../platform/heldText.js';
 import {
   HUB_MAX_ATTACHMENTS,
   HUB_SEND_RECEIPT_STATUS,
   createHubSendAction,
+  parseHubAttachmentStageReceipt,
 } from "../../contracts/sendRetryContract.js";
 import {
   composerScopeKey,
@@ -76,7 +79,7 @@ function safeFailureReason(category) {
     storage_unavailable: "This device cannot save this message safely. Your draft is still here.",
     offline_before_dispatch: "Offline — this message was not sent.",
     offline_after_dispatch: "Connection changed after dispatch; delivery is uncertain. Retry safely after reconnecting.",
-    network_ambiguous: "Delivery is uncertain. Retry uses the same protected send identity.",
+    network_ambiguous: "Delivery was not confirmed. Check delivery before deciding whether to send a new message.",
     cancelled_ambiguous: "The local request stopped; the canonical channel remains final.",
     scope_changed_ambiguous: "The target changed while sending. Return here to retry safely.",
     rate_limited: "Sending is temporarily rate limited.",
@@ -86,6 +89,7 @@ function safeFailureReason(category) {
     csrf_rejected: "The request could not be verified.",
     access_denied: "You cannot post to this channel.",
     target_unavailable: "This channel is no longer available.",
+    committed_unavailable: "This message is no longer available.",
     idempotency_conflict: "This send identity conflicts with its original message.",
     attachment_unavailable: "The staged attachment is no longer available.",
     invalid_action: "This message is not valid for sending.",
@@ -167,6 +171,7 @@ export function createReliableSendController({
   draftMemory = createScopedDraftMemory(),
   clock = () => Date.now(),
   actionStore = null,
+  stageStore = null,
   attemptTimeoutMs = 30000,
   // Attachments one message carries: the release, or a test's own (never
   // above the server's five).
@@ -188,6 +193,7 @@ export function createReliableSendController({
   const canonicalIds = new Map();
   const reviews = new Map();
   let reviewFlight = null;
+  let discardFlight = null;
   let scope = null;
   let scopeKey = null;
   let online = true;
@@ -218,6 +224,15 @@ export function createReliableSendController({
 
   function abandonAttachmentSet(set) {
     for (const record of set?.items || []) abandonAttachment(record);
+  }
+
+  function persistStages(key) {
+    if (!stageStore) return true;
+    const set = stagedAttachments.get(key);
+    if (!set || !set.items.length) { stageStore.remove(key); return true; }
+    if (set.items.some(item => [ATTACHMENT_STAGE_PHASE.COMMITTED, ATTACHMENT_STAGE_PHASE.REPLAYED].includes(item.phase))) { stageStore.remove(key); return true; }
+    return stageStore.save(key, { v: 1, actionKey: set.actionKey, nextSlot: set.nextSlot,
+      items: set.items.map(({ id, actionKey, ordinal, metadata, source, receipt, failure }) => ({ id, actionKey, ordinal, metadata, source, receipt, failure })) });
   }
 
   function touchAttachment(key, set) {
@@ -260,7 +275,7 @@ export function createReliableSendController({
     const draft = currentDraft();
     const record = actionForCurrentScope();
     const review = reviews.get(scopeKey) || { items: [], error: '' };
-    const reviewBusy = reviewFlight?.key === scopeKey;
+    const reviewBusy = reviewFlight?.key === scopeKey || discardFlight === scopeKey;
     const attachmentRecords = attachmentsForCurrentScope();
     const retryWaitMs = record?.failure?.retryAt == null
       ? 0
@@ -311,7 +326,7 @@ export function createReliableSendController({
           retryable: record.failure.retryable,
           ambiguous: record.failure.ambiguous,
           retryAfterMs: retryWaitMs || null,
-          delivery: record.failure.ambiguous ? "unknown" : "not_sent",
+          delivery: record.failure.category === 'committed_unavailable' ? 'sent_unavailable' : record.failure.ambiguous ? "unknown" : "not_sent",
           reason: record.failure.ambiguous ? HELD_TEXT_UNKNOWN_COPY : safeFailureReason(record.failure.category),
           guidelines: record.failure.category === 'content_refused',
         }
@@ -349,7 +364,7 @@ export function createReliableSendController({
         ? { truth: canSubmit ? "real" : "honestly_unavailable", event: "send", reason: canSubmit ? null : "A valid draft and settled prior action are required." }
         : { truth: "honestly_unavailable", event: null, reason: "Posting is unavailable for this channel." },
       retryControl: canRetry
-        ? { truth: "real", event: "retry", reason: null }
+        ? { truth: "real", event: "retry", reason: null, checkOnly: record.dispatched === true }
         : { truth: "honestly_unavailable", event: null, reason: "No retryable send is ready." },
       attachControl: typeof transport.stageAttachment === "function" && writeAvailable
         ? {
@@ -377,12 +392,16 @@ export function createReliableSendController({
       },
       savedMessage: record && !record.receipt && record.phase !== RELIABLE_SEND_PHASE.SETTLED ? {
         heldId: record.held?.heldId || null,
-        text: record.request.body,
+        text: record.failure?.category === 'committed_unavailable' ? '' : record.request.body,
         waiting: record.phase === RELIABLE_SEND_PHASE.REVIEW_PENDING,
         message: record.held?.state === 'held' && !record.held.deliveryUnconfirmed ? HELD_TEXT_COPY : HELD_TEXT_UNKNOWN_COPY,
-        canCheck: online && !reviewBusy && record.phase !== RELIABLE_SEND_PHASE.SUBMITTING && typeof transport.readReview === 'function',
+        canCheck: online && !reviewBusy && record.failure?.category !== 'committed_unavailable' && record.phase !== RELIABLE_SEND_PHASE.SUBMITTING && typeof transport.readReview === 'function',
         canWithdraw: online && !reviewBusy && record.held?.state === 'held' && !record.held.deliveryUnconfirmed,
-        canRevise: !reviewBusy && record.phase === RELIABLE_SEND_PHASE.FAILED_TERMINAL && record.failure?.ambiguous === false && !draft.text,
+        canRevise: !reviewBusy && record.phase === RELIABLE_SEND_PHASE.FAILED_TERMINAL && record.failure?.category !== 'committed_unavailable' && record.failure?.ambiguous === false && !draft.text,
+        canDismiss: !reviewBusy && !discardFlight && record.phase === RELIABLE_SEND_PHASE.FAILED_TERMINAL
+          && record.failure?.ambiguous === false && isHubTerminalState(record.failure.category),
+        canDiscardUnknown: !reviewBusy && record.dispatched && !record.held && !record.receipt
+          && record.failure?.ambiguous === true && [RELIABLE_SEND_PHASE.FAILED_RETRYABLE, RELIABLE_SEND_PHASE.FAILED_TERMINAL, RELIABLE_SEND_PHASE.OFFLINE_BLOCKED].includes(record.phase),
         hasAttachments: record.request.attachments.length > 0,
       } : null,
       attemptCount: record?.attemptCount || 0,
@@ -398,6 +417,7 @@ export function createReliableSendController({
   function publish() {
     if (disposed) return;
     for (const [key, record] of actions) persistAction(key, record);
+    for (const key of stagedAttachments.keys()) persistStages(key);
     const value = viewModel();
     for (const listener of listeners) listener(value);
   }
@@ -461,20 +481,38 @@ export function createReliableSendController({
   // missing held record permits a bounded SAME-payload retry only for the
   // ordinary receipted sender. It never clears a known hold or proves delivery.
   async function checkReview({ retry = false, withdraw = false } = {}) {
-    if (!scope || !online || reviewFlight) return null;
+    if (!scope || !online || reviewFlight || discardFlight) return null;
     if (!retry && typeof transport.readReview !== 'function' && typeof transport.listReviews !== 'function') return null;
     const key = scopeKey, record = actionForCurrentScope(), target = { ...scope };
+    if (record?.failure?.category === 'committed_unavailable') return null;
     if (!record && typeof transport.listReviews !== 'function') return null;
     if (record?.phase === RELIABLE_SEND_PHASE.SUBMITTING) return null;
     const run = { key, abort: createAbortController() };
     reviewFlight = run;
     const current = () => !disposed && reviewFlight === run && scopeKey === key && (!record || actions.get(key) === record);
     const previous = reviews.get(key) || { items: [], error: '' };
-    let retryMissing = false;
     publish();
     let timer;
     try {
       const work = async () => {
+        if (record && !record.receipt && !withdraw && typeof transport.readReceipt === 'function') {
+          const outcome = await transport.readReceipt(record.request, { signal: run.abort.signal });
+          if (!current()) return;
+          if (outcome.state === 'committed_unavailable') {
+            record.held = null;
+            record.phase = RELIABLE_SEND_PHASE.FAILED_TERMINAL;
+            record.failure = { category: 'committed_unavailable', retryable: false, ambiguous: false };
+            publish(); return;
+          }
+          if (outcome.state === 'committed') {
+            record.receipt = outcome.receipt; record.held = null; record.failure = null;
+            record.phase = RELIABLE_SEND_PHASE.RECONCILING;
+            publish(); return;
+          }
+          if (outcome.state === 'unknown' || outcome.state === 'not_received') throw Error('Delivery is not confirmed.');
+          // Held decisions still use the scoped review/withdraw contract.
+          // No receipt state authorizes replay of a dispatched action.
+        }
         if (record && !record.receipt && typeof transport.readReview === 'function') {
           const item = withdraw
             ? await transport.withdrawReview(record.request, record.held, { signal: run.abort.signal })
@@ -486,7 +524,7 @@ export function createReliableSendController({
             if (heldTextDisposition(item) === 'sent') keepReviews(key, { ...previous, notice: 'Your message was sent.' });
           }
           else if (record.held) throw Error('A known review is unavailable.');
-          else retryMissing = retry;
+          else throw Error('Delivery is not confirmed.');
           publish();
         } else if (retry) {
           // No recovery API means there is no status-first retry.
@@ -503,14 +541,12 @@ export function createReliableSendController({
         timer.unref?.();
       })]);
     } catch (error) {
-      retryMissing = false;
       if (current()) keepReviews(key, { ...(reviews.get(key) || previous),
         ...([401, 403].includes(error?.response?.status) ? { items: [] } : {}), error: safeFailureReason('review_unavailable') });
     } finally {
       clearTimeout(timer);
       if (reviewFlight === run) { reviewFlight = null; publish(); }
     }
-    if (retryMissing && !disposed && scopeKey === key && actions.get(key) === record) return dispatch(record, key);
     return null;
   }
 
@@ -553,7 +589,10 @@ export function createReliableSendController({
       let onAbort;
       const timeout = new Promise((_, reject) => { onAbort = () => reject(interrupted()); abortController.signal.addEventListener('abort', onAbort, { once: true }); timer = setTimeout(() => { abortController.abort(); reject(interrupted()); }, attemptTimeoutMs); timer.unref?.(); });
       let receipt;
-      try { receipt = await Promise.race([transport.send(record.request, { signal: abortController.signal }), timeout]); }
+      try {
+        if (actionStore?.flush && !await actionStore.flush()) throw Object.assign(Error('Saved submission unavailable.'), { retryable: true });
+        if (disposed || record.generation !== generation || actions.get(key) !== record || abortController.signal.aborted) return null;
+        receipt = await Promise.race([transport.send(record.request, { signal: abortController.signal }), timeout]); }
       finally { clearTimeout(timer); abortController.signal.removeEventListener("abort", onAbort); }
       if (disposed || record.generation !== generation || actions.get(key) !== record) return null;
       record.abortController = null;
@@ -599,7 +638,7 @@ export function createReliableSendController({
         retryable,
         // A refusal of a later HTTP attempt cannot disprove the first write.
         // Only the exact .6 status read may retire that uncertainty.
-        ambiguous: error?.ambiguous === true || record.attemptCount > 1,
+        ambiguous: error?.category !== 'committed_unavailable' && (error?.ambiguous === true || record.attemptCount > 1),
         retryAt: Number.isFinite(error?.retryAfterMs)
           ? clock() + Math.max(0, error.retryAfterMs)
           : null,
@@ -620,6 +659,11 @@ export function createReliableSendController({
     record.abortController = abortController;
     publish();
     try {
+      if (stageStore) {
+        record.source ||= await describeAttachment(record.file);
+        if (!persistStages(key) || !await stageStore.flush()) throw Object.assign(Error('Attachment could not be saved.'), { category: 'storage_unavailable', retryable: true });
+        if (disposed || record.generation !== generation || !attachmentIsLive(key, record)) return null;
+      }
       const stageReceipt = await transport.stageAttachment({
         actionKey: record.actionKey,
         target: { verseId: scope.verseId, roomId: scope.roomId, channelId: scope.channelId },
@@ -637,6 +681,7 @@ export function createReliableSendController({
       if (disposed || record.generation !== generation || !attachmentIsLive(key, record)) return null;
       record.abortController = null;
       record.receipt = stageReceipt;
+      if (stageStore && (!persistStages(key) || !await stageStore.flush())) throw Object.assign(Error('Attachment receipt could not be saved.'), { category: 'storage_unavailable', retryable: true });
       record.file = null;
       record.progress = 1;
       record.phase = ATTACHMENT_STAGE_PHASE.READY;
@@ -676,10 +721,29 @@ export function createReliableSendController({
         if (saved?.v === 1 && saved.request?.target?.channelId === normalized.channelId
           && saved.request?.target?.verseId === normalized.verseId && saved.request?.target?.roomId === normalized.roomId) {
           touchAction(scopeKey, { ...saved, generation: 0, abortController: null,
-            phase: saved.receipt ? RELIABLE_SEND_PHASE.RECONCILING : saved.held ? RELIABLE_SEND_PHASE.REVIEW_PENDING
-              : saved.phase === RELIABLE_SEND_PHASE.FAILED_TERMINAL && saved.failure?.ambiguous === false ? saved.phase : RELIABLE_SEND_PHASE.FAILED_RETRYABLE,
-            failure: saved.receipt || saved.held ? null : saved.phase === RELIABLE_SEND_PHASE.FAILED_TERMINAL && saved.failure?.ambiguous === false ? saved.failure
+            phase: saved.receipt ? RELIABLE_SEND_PHASE.RECONCILING
+              : saved.phase === RELIABLE_SEND_PHASE.FAILED_TERMINAL && saved.failure?.ambiguous === false ? saved.phase
+                : saved.held ? RELIABLE_SEND_PHASE.REVIEW_PENDING : RELIABLE_SEND_PHASE.FAILED_RETRYABLE,
+            failure: saved.receipt ? null : saved.phase === RELIABLE_SEND_PHASE.FAILED_TERMINAL && saved.failure?.ambiguous === false ? saved.failure
+              : saved.held ? null
               : { category: 'network_ambiguous', retryable: true, ambiguous: saved.dispatched, retryAt: null } });
+        }
+      }
+      if (scopeKey && !stagedAttachments.has(scopeKey) && !actions.has(scopeKey)) {
+        const saved = stageStore?.load(scopeKey);
+        if (saved?.v === 1 && uuid(saved.actionKey) && Array.isArray(saved.items) && saved.items.length <= maxAttachments
+          && Number.isInteger(saved.nextSlot) && saved.nextSlot <= maxSlot + 1) {
+          const items = saved.items.filter(item => item.actionKey === saved.actionKey && Number.isInteger(item.ordinal) && item.ordinal >= 0 && item.ordinal < saved.nextSlot);
+          if (items.length === saved.items.length && new Set(items.map(item => item.ordinal)).size === items.length) {
+            touchAttachment(scopeKey, { ...saved, items: items.map(item => {
+              let receipt = null;
+              try { receipt = parseHubAttachmentStageReceipt(item.receipt, { actionKey: saved.actionKey, verseId: scope.verseId, roomId: scope.roomId, channelId: scope.channelId, ordinal: item.ordinal }); } catch { /* source identity stays for reselection */ }
+              if (receipt && Date.parse(receipt.expiresAt) <= clock()) receipt = null;
+              return { ...item, receipt, file: null, previewUrl: null, generation: 0, abortController: null,
+                phase: receipt ? ATTACHMENT_STAGE_PHASE.READY : ATTACHMENT_STAGE_PHASE.RETRYABLE_FAILURE,
+                failure: receipt ? null : { category: 'attachment_reselect', retryable: true }, progress: receipt ? 1 : 0 };
+            }) });
+          }
         }
       }
       online = isOnline === true;
@@ -720,7 +784,19 @@ export function createReliableSendController({
       if (files.length === 0) return viewModel();
       // With one allowed, a pick replaces the draft's attachment; with more,
       // it adds to them under the same send identity, each in its own slot.
+      const selectedScopeKey = scopeKey;
       const current = attachmentSetForCurrentScope();
+      if (stageStore && current?.items.some(item => !item.receipt && !item.file && item.source)) {
+        for (const file of files) {
+          const source = await describeAttachment(file);
+          if (disposed || selectedScopeKey !== scopeKey || current !== attachmentSetForCurrentScope()) return null;
+          const record = current.items.find(item => !item.receipt && !item.file && sameAttachmentSource(item.source, source));
+          if (!record) throw Error('Reselect the original attachments or remove them first.');
+          record.file = file;
+          await dispatchAttachment(record, scopeKey);
+        }
+        return viewModel();
+      }
       const adds = maxAttachments > 1 && current?.items.length > 0
         && !current.items.some((item) => [ATTACHMENT_STAGE_PHASE.COMMITTED, ATTACHMENT_STAGE_PHASE.REPLAYED].includes(item.phase));
       if (files.length + (adds ? current.items.length : 0) > maxAttachments
@@ -797,7 +873,7 @@ export function createReliableSendController({
       return viewModel();
     },
     async send() {
-      if (!scope || reviewFlight) return null;
+      if (!scope || reviewFlight || discardFlight) return null;
       const existing = actionForCurrentScope();
       if (existing && ACTIVE_PHASES.has(existing.phase)) return null;
       if (!writeAvailable) return null;
@@ -847,6 +923,7 @@ export function createReliableSendController({
       return dispatch(record, scopeKey);
     },
     async retry() {
+      if (discardFlight) return null;
       const record = actionForCurrentScope();
       if (!record || ![
         RELIABLE_SEND_PHASE.FAILED_RETRYABLE,
@@ -866,6 +943,84 @@ export function createReliableSendController({
       return checkReview({ retry: true });
     },
     checkReview() { return checkReview(); },
+    async restoreDraft({ text, replyToMessageId }) {
+      if (!scope || reviewFlight || discardFlight || !canStartNew(actionForCurrentScope())) return false;
+      if (attachmentsForCurrentScope().some(item => ![ATTACHMENT_STAGE_PHASE.COMMITTED, ATTACHMENT_STAGE_PHASE.REPLAYED].includes(item.phase))) {
+        throw Error('Keep or remove your newer attachments before restoring this message.');
+      }
+      if (currentDraft().text && currentDraft().text !== text) throw Error('Keep or clear your newer draft before restoring this message.');
+      const key = scopeKey;
+      this.setDraftText(text); // Also retires a prior settled composer's attachment previews.
+      draftMemory.save(scope, { text, replyToMessageId, attachments: [] });
+      const saved = !currentDraft().storageNotice && (!actionStore?.flush || await actionStore.flush());
+      publish(); return saved && scopeKey === key && !disposed;
+    },
+    async dismissTerminal() {
+      if (!viewModel().savedMessage?.canDismiss) return false;
+      const key = scopeKey, target = { ...scope }, record = actionForCurrentScope();
+      const current = () => !disposed && scopeKey === key && actions.get(key) === record;
+      discardFlight = key; publish();
+      try {
+        const unavailable = record.failure.category === 'committed_unavailable';
+        if (!unavailable) {
+          const draft = currentDraft();
+          if (draft.text && draft.text !== record.request.body) throw Error('Keep or clear your newer draft before restoring this message.');
+          draftMemory.save(target, { text: record.request.body, replyToMessageId: record.request.replyToMessageId, attachments: [] });
+          if (currentDraft().storageNotice || (actionStore?.flush && !await actionStore.flush()) || !current()) return false;
+        }
+        if (stageStore?.removeAndFlush && !await stageStore.removeAndFlush(key)) return false;
+        if (actionStore?.removeAndFlush && !await actionStore.removeAndFlush(key)) return false;
+        if (!current()) return false;
+        actionStore?.remove(key); stageStore?.remove(key);
+        record.generation += 1; actions.delete(key);
+        abandonAttachmentSet(attachmentSetForCurrentScope()); stagedAttachments.delete(key);
+        keepReviews(key, { ...(reviews.get(key) || { items: [], error: '' }), notice: unavailable
+          ? 'This message is no longer available.' : 'Text restored to draft. Pick attachments again before sending.' });
+        return true;
+      } catch (error) {
+        if (current()) keepReviews(key, { ...(reviews.get(key) || { items: [] }), error: error.message });
+        return false;
+      } finally { discardFlight = null; publish(); }
+    },
+    async discardUnknown() {
+      if (!online || discardFlight || !viewModel().savedMessage?.canDiscardUnknown) return false;
+      const key = scopeKey, target = { ...scope }, record = actionForCurrentScope();
+      const current = () => !disposed && scopeKey === key && actions.get(key) === record;
+      discardFlight = key; publish();
+      try {
+        const outcome = await transport.readReceipt(record.request);
+        if (!current()) return false;
+        if (outcome.state === 'committed') {
+          record.receipt = outcome.receipt; record.failure = null;
+          record.phase = RELIABLE_SEND_PHASE.RECONCILING;
+          return false;
+        }
+        if (outcome.state === 'committed_unavailable') {
+          record.phase = RELIABLE_SEND_PHASE.FAILED_TERMINAL;
+          record.failure = { category: 'committed_unavailable', retryable: false, ambiguous: false };
+          return false;
+        }
+        if (outcome.state !== 'unknown') return false;
+        const draft = currentDraft();
+        if (draft.text && draft.text !== record.request.body) throw Error('Keep or clear your newer draft before restoring this message.');
+        draftMemory.save(target, { text: record.request.body, replyToMessageId: record.request.replyToMessageId, attachments: [] });
+        if (currentDraft().storageNotice || (actionStore?.flush && !await actionStore.flush()) || !current()) return false;
+        // This is a user-authorized local discard, never a server cancellation.
+        // Retire the action and its stage identities before another Send is possible.
+        if (stageStore?.removeAndFlush && !await stageStore.removeAndFlush(key)) return false;
+        if (actionStore?.removeAndFlush && !await actionStore.removeAndFlush(key)) return false;
+        if (!current()) return false;
+        actionStore?.remove(key); stageStore?.remove(key);
+        record.generation += 1;
+        actions.delete(key);
+        abandonAttachmentSet(attachmentSetForCurrentScope()); stagedAttachments.delete(key);
+        keepReviews(key, { ...(reviews.get(key) || { items: [], error: '' }), notice: 'Text restored to draft. Pick attachments again. The earlier message may still appear.' });
+        return true;
+      } catch (error) {
+        if (current()) keepReviews(key, { ...(reviews.get(key) || { items: [] }), error: error.message });
+        return false;
+      } finally { discardFlight = null; publish(); }
+    },
     withdrawReview() {
       if (!viewModel().savedMessage?.canWithdraw) return null;
       return checkReview({ withdraw: true });

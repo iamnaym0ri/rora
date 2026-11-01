@@ -1,6 +1,7 @@
 import { senderMediaView } from '../../../../../main/messages/lib/admissionState.js';
 import { attachmentRules } from '../../../../../main/messages/lib/attachmentTypes.js';
 import { unusableFileCode } from '../../../../../platform/mediaRefusal.js';
+import { hubTerminalState } from './hubTerminalRecovery.js';
 import { createHubSendAction, parseHubAttachmentStageReceipt, parseHubReliableSendReceipt } from '../../contracts/sendRetryContract.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -66,7 +67,7 @@ const sourceFields = row => ({ body: row.content === '[attachment]' ? '' : row.c
 // receipt is flushed BEFORE deleting that failed source. Late replies may save
 // a receipt in the original account, but cannot continue in a different view.
 export async function recoverFailedChannel({ http, transport, store, account, target, sourceId, self, owned, current,
-  chooseFiles, mode = 'retry', now = Date.now, uuid = () => crypto.randomUUID(), onChange = () => {} }) {
+  chooseFiles, restoreDraft, mode = 'retry', now = Date.now, uuid = () => crypto.randomUUID(), onChange = () => {} }) {
   const key = channelRetryKey(target, sourceId), flight = `${account}:${key}`;
   if (!owned() || !current() || flights.has(flight)) return false;
   flights.add(flight);
@@ -104,26 +105,40 @@ export async function recoverFailedChannel({ http, transport, store, account, ta
       }) });
     if (row.action && (row.stages.length !== row.files.length || !same(row.action, expectedAction()))) throw unknown();
     if (row.receipt && !row.action) throw unknown();
-    if (mode === 'remove') {
-      if (!channelReleasedWithoutReceipt(row)) throw Error('A replacement is saved. Check its delivery before removing the earlier copy.');
-      // Release 2 fallback: explicit removal of the still-failed original only.
-      // Preserve the saved replacement; committed=true is not its receipt.
-      await readFailedChannel({ http, target, sourceId, self, current: active });
-      if (!active()) return false;
-      await deleteFailedChannel(http, target, sourceId);
-      return active();
+    if (mode === 'dismiss') {
+      const terminal = hubTerminalState(row);
+      if (!terminal || !active()) return false;
+      if (terminal !== 'committed_unavailable' && (!await restoreDraft?.({ text: row.body, replyToMessageId: row.replyToMessageId }) || !active())) return false;
+      if (!await store.removeAndFlush(account, key)) throw unknown();
+      onChange(); return active(); // Local only: the failed original still has its separate Remove.
     }
     if (row.refusal || row.stopped) return false;
     if (!row.receipt) {
       if (!active()) return false;
       if (row.action) {
-        // Only an exact held_operation_not_found permits the SAME idempotent
-        // action to be replayed. A known hold never turns absence into a resend.
-        const review = await transport.readReview(row.action);
+        // Receipt lookup never proves that a previous send did not commit.
+        // Preserve unknown submissions; no same-key replay or original cleanup.
+        const outcome = await transport.readReceipt(row.action);
         if (!active()) return false;
-        if (review) { row.review = review; await save(); return false; }
-        if (row.review || mode !== 'retry') return false;
+        if (outcome.state === 'committed') {
+          row.receipt = parseHubReliableSendReceipt(outcome.receipt, row.action);
+          if (row.receipt.messageId === sourceId) throw unknown();
+          await save();
+        } else {
+          row.outcome = outcome.state;
+          if (['cancelled', 'refused', 'committed_unavailable'].includes(outcome.state)) row.stopped = outcome.state;
+          await save();
+          if (mode === 'discard' && outcome.state === 'unknown' && !row.review) {
+            // The user chose to forget this uncertain replacement locally.
+            // Preserve text before retiring it; never delete the failed original here.
+            if (!active() || !await restoreDraft?.({ text: row.body, replyToMessageId: row.replyToMessageId }) || !active()) return false;
+            if (!await store.removeAndFlush(account, key)) throw unknown();
+            onChange(); return active();
+          }
+          return false;
+        }
       } else if (mode !== 'retry') return false;
+      if (!row.receipt) {
       if (row.attempts >= 6 || now() - row.createdAt > 86400000) throw Error('This saved submission needs support. It has not been sent again.');
       if (row.retryAt && now() < row.retryAt) throw Error('This saved submission cannot be retried yet.');
       if (row.stages.length < row.files.length) {
@@ -152,6 +167,7 @@ export async function recoverFailedChannel({ http, transport, store, account, ta
       row.receipt = parseHubReliableSendReceipt(result, row.action);
       if (row.receipt.messageId === sourceId) throw unknown();
       await save();
+      }
     }
     if (parseHubReliableSendReceipt(row.receipt, row.action).messageId === sourceId) throw unknown();
     // Flush also on reload: an in-memory put whose disk acknowledgement failed
@@ -165,6 +181,7 @@ export async function recoverFailedChannel({ http, transport, store, account, ta
     if (row && owned() && error?.retryAfterMs > 0) { row.retryAt = now() + error.retryAfterMs; await save(); }
     if (row && owned() && unusableFileCode(error?.category)) { row.refusal = error.category; await save(); }
     if (row && owned() && error?.category === 'content_refused') { row.stopped = 'content_refused'; await save(); }
+    if (row && owned() && error?.category === 'committed_unavailable') { row.stopped = 'committed_unavailable'; await save(); }
     throw error;
   } finally { flights.delete(flight); }
 }

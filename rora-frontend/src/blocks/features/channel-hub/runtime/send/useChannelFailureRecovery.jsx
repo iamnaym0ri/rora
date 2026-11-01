@@ -5,17 +5,20 @@ import { nativeSessionBoundary } from '../../../../../platform/sessionBoundary.j
 import { attachmentAccept, checkAttachment } from '../../../../../main/messages/lib/attachmentTypes.js';
 import { unusableFileMessage } from '../../../../../platform/mediaRefusal.js';
 import InfoLink from '../../../../../pages/legal/InfoLink.jsx';
+import HubUnknownChoice from './HubUnknownChoice.jsx';
+import { hubTerminalState } from './hubTerminalRecovery.js';
 import { reliableSendTransport } from './browserReliableSendTransport.js';
 import { channelRetryPrefix, channelRetryKey, recoverFailedChannel, channelReleasedWithoutReceipt } from './channelAdmissionRetry.js';
 import '../../../../../platform/nativeDmFailureRecovery.css';
 
-export default function useChannelFailureRecovery({ enabled, account, verseId, roomId, channelId, self, refresh }) {
+export default function useChannelFailureRecovery({ enabled, account, verseId, roomId, channelId, self, refresh, restoreDraft }) {
   enabled = Boolean(enabled && [account, verseId, roomId, channelId, self].every(value => Number.isSafeInteger(value) && value > 0));
   const target = { verseType: 'channel_hub', verseId, roomId, channelId };
   const identity = JSON.stringify([enabled, account, verseId, roomId, channelId, self]);
   const active = useRef(identity); active.current = identity;
   const mounted = useRef(true), picker = useRef(null), flights = useRef(new Set());
   const latestRefresh = useRef(refresh); latestRefresh.current = refresh;
+  const latestRestore = useRef(restoreDraft); latestRestore.current = restoreDraft;
   const [revision, setRevision] = useState(0), [busy, setBusy] = useState(new Set()), [notice, setNotice] = useState(null);
   void revision;
   useEffect(() => {
@@ -43,7 +46,10 @@ export default function useChannelFailureRecovery({ enabled, account, verseId, r
     flights.current.add(flight); setBusy(previous => new Set(previous).add(flight)); setNotice(null);
     try {
       const complete = await recoverFailedChannel({ http: axios, transport: reliableSendTransport, store: recoveryStore, account, target, sourceId, self,
-        owned, current, mode, chooseFiles: () => chooseFiles(sourceId), onChange: () => { if (current()) setRevision(value => value + 1); } });
+        owned, current, mode, restoreDraft: draft => current() && latestRestore.current?.(draft),
+        chooseFiles: () => chooseFiles(sourceId), onChange: () => { if (current()) setRevision(value => value + 1); } });
+      if (current() && complete && mode === 'discard') setNotice({ identity, text: 'The earlier message may still appear. Your text is in the draft. The failed original can be removed separately.' });
+      if (current() && complete && mode === 'dismiss') setNotice({ identity, text: 'Saved message dismissed. The failed original can be removed separately.' });
       if (current() && complete) await latestRefresh.current?.();
     } catch (error) {
       if (current()) setNotice({ identity, text: error?.code || error?.response ? 'The outcome is not confirmed. Your saved submission is kept.' : error.message });
@@ -59,23 +65,27 @@ export default function useChannelFailureRecovery({ enabled, account, verseId, r
     const row = actionable ? recoveryStore.get(account, channelRetryKey(target, id)) : null;
     return <div className="verse-dm-failure" data-channel-failed={id}>
       {message.safeText && <p>{message.safeText}</p>}<p role="status">Couldn't be sent</p>
-      {actionable && <div>{channelReleasedWithoutReceipt(row) ? button(id, 'Remove', 'remove') : <>
-        {button(id, row?.receipt ? 'Finish removal' : row ? 'Check delivery' : 'Retry', row ? 'check' : 'retry')}
+      {actionable && <div>{<>
+        {hubTerminalState(row) ? button(id, 'Dismiss saved message', 'dismiss') : button(id, row?.receipt ? 'Finish removal' : row ? 'Check delivery' : 'Retry', row ? 'check' : 'retry')}
         {!row && button(id, 'Remove', 'remove')}</>}</div>}
     </div>;
   };
   const recoveryRows = enabled ? <>
     {recoveryStore.entries(account, channelRetryPrefix(target)).map(({ value: row }) => <section className="verse-dm-failure" key={row.sourceId} data-channel-recovery={row.sourceId}>
-      {row.body && <p>{row.body}</p>}
-      {!row.refusal && row.files?.map((file, index) => <p key={index}>{file.name}</p>)}
+      {row.stopped !== 'committed_unavailable' && row.body && <p>{row.body}</p>}
+      {row.stopped !== 'committed_unavailable' && !row.refusal && row.files?.map((file, index) => <p key={index}>{file.name}</p>)}
       {row.refusal ? <p>{row.refusal === 'invalid_media_bytes' ? "This upload couldn't be posted." : unusableFileMessage(row.refusal)}</p>
+        : row.stopped === 'committed_unavailable' ? <p>This message is no longer available.</p>
         : row.stopped === 'content_refused' ? <p>This message can't be sent. <InfoLink to="/community-guidelines">Community guidelines</InfoLink></p>
+          : hubTerminalState(row) ? <p>This message couldn't be sent. Dismiss to restore the text to your draft.</p>
           : channelReleasedWithoutReceipt(row) ? <p>Your submission is saved.</p>
             : row.review ? <p>This saved message needs a delivery check.</p> : <p>Your original submission is saved.</p>}
-      {!channelReleasedWithoutReceipt(row) && <div>{row.receipt ? button(row.sourceId, 'Finish removal', 'check') : <>
+      {hubTerminalState(row) ? <div>{button(row.sourceId, 'Dismiss saved message', 'dismiss')}</div> : <div>{row.receipt ? button(row.sourceId, 'Finish removal', 'check') : <>
         {button(row.sourceId, 'Check delivery', 'check')}
-        {!row.refusal && !row.stopped && !row.review && button(row.sourceId, 'Retry saved message', 'retry')}
+        {!row.action && !row.refusal && !row.stopped && !row.review && button(row.sourceId, 'Retry saved message', 'retry')}
       </>}</div>}
+      {restoreDraft && row.action && !row.receipt && !row.review && !row.stopped && !row.refusal && <HubUnknownChoice
+        disabled={busy.has(`${identity}:${row.sourceId}`)} onDiscard={() => void run(row.sourceId, 'discard')} />}
     </section>)}
     {notice?.identity === identity && <p className="verse-dm-failure" role="status">{notice.text}</p>}
   </> : null;

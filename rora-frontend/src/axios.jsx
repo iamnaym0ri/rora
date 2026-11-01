@@ -1,3 +1,4 @@
+import { multipartDeadline } from './platform/multipartDeadline.js';
 import { ownsShowcaseOutcome, ownsVerseDesignOutcome } from './platform/verseRequestOutcome.js';
 import { ownsTakedownOutcome } from './pages/legal/takedownSubmission.js';
 import { textScreeningOutcome } from './platform/textScreeningOutcome.js';
@@ -203,11 +204,16 @@ axios.interceptors.request.use(async (config) => {
         config.headers["X-CSRF-Token"] = csrfToken;
     }
 
+    if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
+        config.roraUploadDone?.();
+        config.roraUploadDone = multipartDeadline(config);
+    }
     return config;
 });
 
 axios.interceptors.response.use(
     res => {
+        res.config?.roraUploadDone?.();
         if (changesVerseHub(res.config)) notifyVerseHubChanged();
         serviceNotices.succeed(res.config?.roraServiceTicket);
         // An existing same-ID receipt proves this action's service answered.
@@ -220,6 +226,7 @@ axios.interceptors.response.use(
         return res;
     },
     async err => {
+        err?.config?.roraUploadDone?.();
         // A response can fail after a durable mutation; still follow its receipt.
         trackMediaDelivery(err?.response?.headers?.['x-rora-media-delivery']);
         const status = Number(err?.response?.status || 0);

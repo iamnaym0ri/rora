@@ -1,0 +1,18 @@
+[
+  {
+    "path": "docs/reports/platform-sweep-2026-10/server/client-review-6ea5dd58.md",
+    "sha256": "729ae115d44283133caa48a03d1252fe49774e564d66b3e28cab2add88557ff1"
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/r22-client-6ea5dd58/probe-results.txt",
+    "sha256": "f1ec010c066b0e9d060cba18c64bd537a47ded44fb4ce1ad4353d6ae8f66e361"
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/server/findings.json",
+    "sha256": "c45ef76cfd494fb502222e71426b52e68a85936624c157a7896a027b1bdc1c2a"
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+    "sha256": "8f3afcdcf827b177627c053e7991125ecbc9222c81d679584bd8e471f3961f2c"
+  }
+]

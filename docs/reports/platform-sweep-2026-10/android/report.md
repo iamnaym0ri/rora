@@ -1,3 +1,13 @@
+## Release 2.1 Android receipt - 1 November 2026
+
+R2.1 78a8a608 (#1608/#1617/#1395): fresh APK pull equals release2 SHA2568d3d03f77077ba010ac409fd3c755d40b0c7b7d8f25a0d8f4c9ab33732fe757c; all2536shared/Android files unchanged. No rebuild/install. One benign image in thread2,30to28,uploadf742748b-591a-42af-948c-c260e091d782,message343 released then Unsend200/reopenedabsence. Account/session/four substantive drafts preserved; emptythread2envelope refreshed; no pendingwork/cleanup. PS-3.11/3.26 remain in_progress. No owneracceptance. See [receipt](release21-installed.md), [verification](evidence/release21/verification.json), [context](context.md). Release2.2checkpoint391f0d4f remains separate/uninstalled. Older sections below are historical.
+
+## Release 2 installed on Android - 31 October 2026
+
+Exact combined R85b10e22ccc7936024b58d116487b95e304f324a installed in place under #1582/#1585/#1395. APK SHA2568d3d03f77077ba010ac409fd3c755d40b0c7b7d8f25a0d8f4c9ab33732fe757c; installed bytes equal. Account30/session and legitimate drafts preserved. One fresh benign image published as342, then successful Unsend and reopened absence proved; ledger reversed. Findings403,412(F-WA7b),413 verified on A16. Android719keyboard component and912sender state observed; wider/cross-platform closure remains separate. No owner acceptance or store-signing claim.
+
+Detailed receipt: [release2-installed.md](release2-installed.md). Evidence: [verification.json](evidence/release2/verification.json). No product changes. Existing review passes carry; server reconciles both phones. Full context: [context.md](context.md).
+
 Current Phase 3 candidate: PS-UX-IOS-720 server fold incorporated from8736a8b3; ordinary build/freeze9813/9813/bindings349/349 and requested tests/lint pass. See ps720-fold-candidate.md and evidence/ps720-fold/verification.json. Physical parity and new-R gates remain.
 
 Current release-2 correction: [PS-UX-IOS-720 launcher](ps720-launcher-correction.md), base 6b725e84, iMac #1567/#1563. Source/runtime22/22; required regression suites and lint pass. Server-owned legal binding and129 intentional freeze hash updates are required before the buildable candidate. R3C-5/R3C-6 accepted by server#1569. MAIN UI TOUCHED:none.
@@ -553,3 +563,39 @@ Input7bff04a5 (#1536), merged1539c867; executionandroid-mvwa51mk-c7kmn. Complete
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/r3-client-source.md
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/cs-client-source/verification.json
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md
+
+
+## Release 2.2 client checkpoint (31 October 2026)
+
+R3C-4 copy and Fast Refresh hook separation implemented locally; scan-on-attach, room retry and Hub canonical-receipt recovery need the consolidated server contracts in release22-contract-request.json. Read release22-client-readiness.md for 128 passing focused tests, 0 tracked-source lint errors, the outstanding Phase 6 source-path assertion and denied ordinary build gate. No client-source, phone change, new social action or installed verification this turn. PS-SAFE-API-912 remains in_progress; earlier findings/review/installed states carry unchanged.
+
+
+## Release 2.2 implementation checkpoint after server3bcc2c80
+
+CS6 presend/room recovery/Hub receipts, PS-FUNC-IOS-722 upload deadline and upcoming interim notices implemented. 236 focused tests, pipeline63/63, cp0523/23, Phase639/39; lint0errors114warnings. Ordinary build stops only at3server-owned legal bindings; final cumulative request, BOUND FILES FINAL:yes. This is client-work pending that fold, independent reviews/physical proof and a green candidate. No device/install/social/production/email. Full report: release22-client-implementation.md; resume: context.md.
+
+
+## Release 2.2 corrected contracts and structured binding request
+
+Incoming9c0e35bd integrated from969d72ad5: room.3 minimal terminal authority loss and Hub.2 deleted-action terminal receipts. No resend/cleanup receipt invented; durable terminal survives reload. 244full focused +58final subset (245distinct), pipeline63/63,cp0523/23,Phase639/39; lint0errors114warnings/finalchanged0/0. Ordinary build still stopped by the SAME3legal bindings; no new bound-file edit. Publish changes-required/contract-request with the cumulative17-entry request; this is not candidate-ready. PS-3.26/3.11 remain in_progress. No phone/social/production/email. Full report: release22-terminal-integration.md; resume: context.md.
+
+
+## Release 2.2 cumulative client candidate
+
+Server 4f170af9 incorporated; ROOM .4 and HUB .3 recovery, all 349 legal bindings, ordinary build and 256 focused tests pass. See release22-client-source.md and evidence/release22-candidate/. Exact-head CI is recorded in the relay handoff after push. PS-3.26/PS-3.11 remain in_progress; 722 remains source fixed-unverified. No physical or production action; ledger delta 0.
+
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/release22-client-source.md
+
+
+## PS-FUNC-WEB-064 correction after review #1667
+
+All three unknown Hub send locks have explicit Discard to draft recovery; the next deliberate Send uses a new key and re-staged files. 278 focused tests (22 new), pipeline63/63, cp0523/23, Phase639/39, lint0errors and ordinary build PASS. Bindings349/349 unchanged. PS-3.26/3.11 stay in_progress; 064 proposed fixed-unverified. No physical/live proof.
+
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/ps064-hub-unknown-exit.md
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/ps064/
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md
+
+
+## PS-FUNC-WEB-064 terminal saved records, 1 Nov 2026
+
+Server #1671 narrowed the remaining issue to terminal records. This containing commit adds local Dismiss on native Hub, Look Into Hub media and replacement recovery, plus the approved expired-room P3. See ps064-terminal-dismiss.md and evidence/ps064-terminal/verification.json. Proposed fixed-unverified on source/fixtures; physical review and release remain open. Accepted unknown-exit evidence carries. MAIN UI TOUCHED: approved Look Into and native-room recovery controls. BOUND FILES FINAL: yes; no binding changes. Skills: none.

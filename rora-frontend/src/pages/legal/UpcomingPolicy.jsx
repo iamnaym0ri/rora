@@ -1,3 +1,4 @@
+import catalog from '../../../../shared/legal/catalog.json';
 import { useLocation } from "react-router";
 import LegalDocument from "./LegalDocument.jsx";
 import InfoLink from "./InfoLink.jsx";
@@ -27,11 +28,18 @@ export default function UpcomingPolicy() {
     : requested === upcomingLegal.privacy.id ? upcomingLegal.privacy : null;
 
   if (document) {
+    const kind = document.id === upcomingLegal.privacy.id ? 'privacy' : 'terms';
+    const sections = [...document.content.sections];
+    const notices = Object.values(catalog.interimNotices || {})
+      .filter(item => item.kind === kind && item.appliesTo?.includes(document.id))
+      .map(({ id, title, paragraphs }) => ({ id, title, paragraphs }));
+    const overview = sections.findIndex(section => section.id === 'overview');
+    sections.splice(overview < 0 ? 0 : overview + 1, 0, ...notices);
     return <LegalDocument title={document.content.title} updated={document.version.slice(0, 10)} documentNotice={<>
       <p>Version {document.version}. Not in effect. {status}</p>
       <p>Reading this does not record agreement or acknowledgment.</p>
       <InfoLink to="/legal/upcoming">Back to the summary</InfoLink>
-    </>} sections={document.content.sections.map((section) => ({ ...section,
+    </>} sections={sections.map((section) => ({ ...section,
       body: <>{section.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</> }))} />;
   }
 

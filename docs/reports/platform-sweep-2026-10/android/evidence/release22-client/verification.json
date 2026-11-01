@@ -1,0 +1,74 @@
+{
+  "source": "containing commit",
+  "server": "3bcc2c8017e6338ce4e90bdb91bbbb353e511a06",
+  "carriedCheckpoint": "391f0d4f",
+  "checkpointFilesEqual": [
+    "rora-frontend/src/blocks/features/commandPanelAudienceSections.jsx",
+    "rora-frontend/src/commands/pages/CommandMemberSettingsPage.jsx",
+    "rora-frontend/src/commands/pages/useVerseLeave.js",
+    "rora-frontend/src/main/settings/settingsRegistry.js",
+    "rora-frontend/tests/contracts/verseCommandPanel.cp05-recovery.test.mjs"
+  ],
+  "otherWriterProductTreesEqual": true,
+  "authoredClientPaths": [
+    "rora-frontend/src/axios.jsx",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/channelAdmissionRetry.test.mjs",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/composerBundleIsolation.contract.mjs",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/reliableSendIsolation.contract.mjs",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/browserHubRecovery.js",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/channelAdmissionRetry.js",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/composerSession.js",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/reliableSendController.js",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/reliableSendTransport.js",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/useChannelFailureRecovery.jsx",
+    "rora-frontend/src/blocks/features/chatBlock.jsx",
+    "rora-frontend/src/blocks/features/commandPanelAudienceSections.jsx",
+    "rora-frontend/src/commands/pages/CommandMemberSettingsPage.jsx",
+    "rora-frontend/src/commands/pages/useVerseLeave.js",
+    "rora-frontend/src/main/contracts/composingAttachments.test.mjs",
+    "rora-frontend/src/main/contracts/composingHubAttachments.test.mjs",
+    "rora-frontend/src/main/contracts/hubReceiptAttachments.test.mjs",
+    "rora-frontend/src/main/messages/MessagesSection.jsx",
+    "rora-frontend/src/main/messages/lib/composingAttachments.js",
+    "rora-frontend/src/main/messages/lib/composingHubAttachments.js",
+    "rora-frontend/src/main/messages/lib/mainAttachmentActions.js",
+    "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js",
+    "rora-frontend/src/main/settings/settingsRegistry.js",
+    "rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+    "rora-frontend/src/pages/legal/UpcomingPolicy.test.mjs",
+    "rora-frontend/src/platform/multipartDeadline.js",
+    "rora-frontend/src/platform/multipartDeadline.test.mjs",
+    "rora-frontend/src/platform/reliableActions.js",
+    "rora-frontend/src/platform/roomFailureRemoval.js",
+    "rora-frontend/src/platform/roomOperations.js",
+    "rora-frontend/src/platform/roomOperations.test.mjs",
+    "rora-frontend/src/platform/useReliableAction.js",
+    "rora-frontend/src/platform/useRoomFailureRemoval.jsx",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneMessages.jsx",
+    "rora-frontend/tests/contracts/verseCommandPanel.cp05-recovery.test.mjs"
+  ],
+  "bindingRequestEntries": 17,
+  "locks": {
+    "rora-frontend/package-lock.json": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "backend-logic/package-lock.json": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5"
+  },
+  "focused": {
+    "passed": 236,
+    "failed": 0
+  },
+  "pipeline": "63/63",
+  "cp05": "23/23",
+  "phase6": "39/39",
+  "lint": {
+    "errors": 0,
+    "warnings": 114
+  },
+  "ordinaryBuild": "blocked_only_on_three_legal_bindings",
+  "checkGo": {
+    "action": "android-build",
+    "go": true
+  },
+  "githubCI": "receipt captured after push; not claimed green",
+  "installed": false,
+  "ownerAccepted": false
+}

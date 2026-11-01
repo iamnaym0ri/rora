@@ -103,6 +103,7 @@ export function describeDelivery(viewModel) {
         ? { key: DELIVERY_KEY.UNKNOWN, tone: "warning", label: "Delivery uncertain — you can retry safely", live: "assertive", pending: false }
         : { key: DELIVERY_KEY.NOT_SENT, tone: "error", label: "Not sent", live: "assertive", pending: false };
     case RELIABLE_SEND_PHASE.FAILED_TERMINAL:
+      if (failure?.category === 'committed_unavailable') return { key: 'sent_unavailable', tone: 'neutral', label: 'This message is no longer available.', live: 'polite', pending: false };
       return failure?.ambiguous
         ? { key: DELIVERY_KEY.UNKNOWN, tone: 'warning', label: 'Delivery uncertain — check status', live: 'assertive', pending: false }
         : { key: DELIVERY_KEY.NOT_SENT, tone: "error", label: "Not sent", live: "assertive", pending: false };
@@ -191,6 +192,7 @@ function mapControl(control) {
     available: truth === "real",
     event: truth === "real" ? (control?.event || null) : null,
     reason: typeof control?.reason === "string" ? control.reason : null,
+    checkOnly: control?.checkOnly === true,
   };
 }
 

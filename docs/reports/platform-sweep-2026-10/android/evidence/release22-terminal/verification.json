@@ -1,0 +1,89 @@
+{
+  "source": "containing commit",
+  "previousClient": "969d72ad5b5fbd602c188599a13fcbc2f35125f1",
+  "serverSource": "9c0e35bd546119a7121a71c249f406db1f63ac47",
+  "reviewBase": "cfb9e32d53dfa8cdcbbcb335b7afb422701b31ab",
+  "contracts": {
+    "presend": {
+      "version": "cs6-presend-2026-11-01.2",
+      "sha256": "ad848235fd3ac694dea8fefdff2fd7f804d34626fab9fa51c8c3db36674cc17e"
+    },
+    "room-retry": {
+      "version": "cs6-room-retry-2026-11-01.3",
+      "sha256": "87d309ad601d9b7fbc1b71f9381e7b01c985625a824e37ce79167890202b2e20"
+    },
+    "hub-receipt": {
+      "version": "cs6-hub-receipt-2026-11-01.2",
+      "sha256": "194d60bd9b6d79e6ea3f15a3d5988d5267bb0181dd3c5451d229632c6e06b24e"
+    }
+  },
+  "boundTotal": 349,
+  "boundMatch": 346,
+  "mismatches": {
+    "rora-frontend/src/axios.jsx": {
+      "current": "312fc983464e1ccb23195055d0e886092b6c2f444e448e66f8f3a364d3b369df",
+      "required": "ba92354f09f386dd70bbc33db7b4cd5b82bf3ec85cd93088b546f35204fc46a9"
+    },
+    "rora-frontend/src/pages/legal/UpcomingPolicy.jsx": {
+      "current": "711c38a091abff89be1f88ff69b8475ad04175318ba94c980189ba92f6d70ad0",
+      "required": "1aff83b35d541fbc272bd8205030da50ae6184eba7f7b3762830fc8b0e093900"
+    },
+    "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js": {
+      "current": "5b069bd082d577c3840f127967bec975e73a05cb6a5d2e133dbebd9662678c92",
+      "required": "03324afc3d6a8b41a5900257f232a0410a473c8c0d1036e5f78fe3550820508e"
+    }
+  },
+  "activationAllowed": false,
+  "boundFilesEditedThisTurn": [],
+  "otherWriterProductTreesEqual": [
+    "backend-logic",
+    "rora-admin-portal",
+    "rora-frontend/ios",
+    "shared/legal"
+  ],
+  "checkpointFilesEqual": [
+    "rora-frontend/src/blocks/features/commandPanelAudienceSections.jsx",
+    "rora-frontend/src/commands/pages/CommandMemberSettingsPage.jsx",
+    "rora-frontend/src/commands/pages/useVerseLeave.js",
+    "rora-frontend/src/main/settings/settingsRegistry.js",
+    "rora-frontend/tests/contracts/verseCommandPanel.cp05-recovery.test.mjs"
+  ],
+  "locks": {
+    "rora-frontend/package-lock.json": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "backend-logic/package-lock.json": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5"
+  },
+  "vercelGuards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "focusedFullRun": {
+    "passed": 244,
+    "failed": 0
+  },
+  "finalTerminalRun": {
+    "passed": 58,
+    "failed": 0,
+    "note": "Includes the one subsequently added deleted-Hub replacement test; 245 distinct focused cases across the final source."
+  },
+  "pipeline": "63/63",
+  "cp05": "23/23",
+  "phase6": "39/39",
+  "lint": {
+    "trackedErrors": 0,
+    "trackedWarnings": 114,
+    "finalChangedErrors": 0,
+    "finalChangedWarnings": 0
+  },
+  "build": {
+    "name": "build",
+    "exitCode": 1,
+    "command": "node22 npm --prefix rora-frontend run -s build",
+    "checkGo": "android-mvxa0v4p-k1il6 android-build GO"
+  },
+  "buildGate": "stopped only on same three bindings; no bypass",
+  "physical": "not observed",
+  "githubCI": "read after push; no green claim while legal build blocked",
+  "socialLedgerDelta": 0,
+  "ownerAccepted": false
+}

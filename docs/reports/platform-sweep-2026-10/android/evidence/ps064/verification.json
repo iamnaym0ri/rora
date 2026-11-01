@@ -1,0 +1,74 @@
+{
+  "source": "containing commit; exact-head CI in relay handoff",
+  "base": "9259f5cca7720edd81dc495c197dbd99b9c95121",
+  "review": "#1667",
+  "finding": "PS-FUNC-WEB-064",
+  "proof": "C/I source and isolated fixture only",
+  "checks": [
+    {
+      "name": "focused",
+      "exitCode": 0,
+      "command": "node --test rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/attachmentAccessController.contract.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/attachmentAccessTransport.contract.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/channelAdmissionRetry.test.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/composerAdversarial.contract.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/composerBundleIsolation.contract.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/composerPresentationAdapter.contract.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/composerSession.contract.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/hubHeldReview.test.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/hubUnknownExit.test.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/reliableAttachmentController.contract.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/reliableAttachmentIsolation.contract.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/reliableMultiAttachment.contract.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/reliableSendController.contract.mjs rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/reliableSendIsolation.contract.mjs rora-frontend/src/main/contracts/attachmentTypes.test.mjs rora-frontend/src/main/contracts/composingAttachments.test.mjs rora-frontend/src/main/contracts/composingHubAttachments.test.mjs rora-frontend/src/main/contracts/hubReceiptAttachments.test.mjs rora-frontend/src/main/contracts/mainAttachmentActions.test.mjs rora-frontend/src/main/contracts/mainAttachmentHandles.test.mjs rora-frontend/src/main/contracts/nativeAttachmentActions.test.mjs rora-frontend/src/main/messages/lib/admissionRetry.test.mjs rora-frontend/src/main/messages/lib/nativeDmAdmissionRetry.test.mjs rora-frontend/src/pages/legal/CurrentPolicy.test.mjs rora-frontend/src/pages/legal/UpcomingPolicy.test.mjs rora-frontend/src/platform/messageUploadRequest.test.mjs rora-frontend/src/platform/multipartDeadline.test.mjs rora-frontend/src/platform/reliableSendPolicy.test.mjs rora-frontend/src/platform/roomFailureRemoval.test.mjs rora-frontend/src/platform/roomOperations.test.mjs rora-frontend/tests/contracts/cs6NativePostProjection.test.mjs"
+    },
+    {
+      "name": "pipeline",
+      "exitCode": 0,
+      "command": "node backend-logic/tests/pipelineReconstructionPhase4.contract.mjs"
+    },
+    {
+      "name": "cp05",
+      "exitCode": 0,
+      "command": "node --test rora-frontend/tests/contracts/verseCommandPanel.cp05-recovery.test.mjs"
+    },
+    {
+      "name": "phase6",
+      "exitCode": 0,
+      "command": "node backend-logic/tests/commandPanelPhase6.contract.mjs"
+    },
+    {
+      "name": "lint",
+      "exitCode": 0,
+      "command": "node C:\\rw\\main-b4\\output\\ps-release-ci-a1\\toolchain\\node_modules\\npm\\bin\\npm-cli.js --prefix rora-frontend run -s lint"
+    }
+  ],
+  "build": {
+    "exitCode": 0,
+    "command": "npm --prefix rora-frontend run -s build",
+    "node": "v22.23.4",
+    "guard": "android-mvxccbdd-jsla2/android-build GO",
+    "ordinary": true
+  },
+  "totals": {
+    "focused": 278,
+    "newRecovery": 22,
+    "pipeline": 63,
+    "cp05": 23,
+    "phase6": 39,
+    "lintErrors": 0,
+    "lintWarnings": 114,
+    "sourceBindings": 349,
+    "cumulativeBindingRequest": 17
+  },
+  "activationAllowed": false,
+  "boundFilesChanged": [],
+  "sourceSha256LF": {
+    "rora-frontend/src/blocks/features/channel-hub/runtime/SwitchboardRuntime.jsx": "dd0100b5d4a9f0afae6981e9ae406d29fa216c69a786c5ab65a5ab2891110137",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/browserHubRecovery.js": "7c3102225ff1833326ef3253c5e35d5ddce5857cbf9caccd7bc62f67a8417c09",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/channelAdmissionRetry.js": "2b55ed3d29d9087aef49b0883a50e8a20be4b6bdaafbcf82df26bfb98f5694d4",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/composerSession.js": "e5c659c34a9756c12a939b6ec22ead2fe1cd3e96ebbd6cc1eb9741a078913f25",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/reliableSendController.js": "e6afeade160c9f48ed2ccf4cc67d8fa4a8857e42670bb17456364aa73fc86103",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/useChannelFailureRecovery.jsx": "646c18eeea456401978813d08779458f85a3597a41e0b9e6de803bf2877ca7aa",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/useReliableComposer.js": "726fd78e73aa36356e5e3f081c1dcee1c7a47a1eacb0cc1a021acfa0c27b9b68",
+    "rora-frontend/src/blocks/features/channel-hub/switchboard/SwitchboardComposerFrame.jsx": "17fa66eaeac52522169fec09ba517667c80de31aa6445416c3cfeee86fd214a4",
+    "rora-frontend/src/main/messages/MessagesSection.jsx": "6a6972a39d09c6f1c24d83d704401aa15dbbfe1d71a2a13c21579ee1619c6a5d",
+    "rora-frontend/src/main/messages/lib/composingHubAttachments.js": "41ea3f7868df5e69db054e0d6166ab139163a615b2fa100dbe8b9758fffe83bc",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/HubUnknownChoice.jsx": "2f3620d2e9824f5667cfc920654d24548d6521267d2414dbce9c9babffea43df",
+    "rora-frontend/src/main/messages/components/HubComposerRecovery.jsx": "bbdf798e0a7e1a0b440ba9cedcce029226441d8a552de5cee10b99cbdd0f3297",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/hubUnknownExit.test.mjs": "8a1f006f853d81d9ebfadac2ebe0360e6ecf1efb82f264802f3b444919618590"
+  },
+  "notes": [
+    "Initial web-build label denied; no build used that label. Allowed android-build GO used before each actual ordinary build.",
+    "First build stopped only on an overbroad snapshot exclusion of tests/visual/parking-repairs.spec.ts. Restored exact HEAD fixture; ordinary build passed with no guard change.",
+    "No phone access/install, production action, social action or email."
+  ]
+}

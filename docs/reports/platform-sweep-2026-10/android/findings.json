@@ -68,11 +68,12 @@
       "Installed A16 s2-ux2r SHA256 46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b: repeated native swipes over Settings rows leave body.scrollTop=0; Account Lifecycle top906.71 CSS px exceeds viewport832",
       "2026-10-28T23:19:13Z: native gutter swipe changes scrollTop to315.38 and reveals Account Lifecycle; no JS scrolling. evidence/store/phone-observations.md and settings-list.png",
       "rora-frontend/src/main/main.css:32014,32018,32115 @ da50a94c3b94b23503f2e62e11d05d59e0f16748: body scrolls; nonshrinking inner wrapper retains overflow:auto and overscroll:contain. Installed wrapper clientHeight=scrollHeight=841; body706/1021",
-      "Source/fixture Phase3 F round at containing commit: main/main.css gives the phone index one scroll owner (body); wrapper overflow visible and list overflow clip remove both containment traps. Actual SettingsPage browser at390x844/320x568/root-font200% reaches the final row. Old-CSS control stays0; corrected body reaches168/444px. round2-main-f.md; evidence/round2-main-f/verification.json. Native swipe proof remains pending."
+      "Source/fixture Phase3 F round at containing commit: main/main.css gives the phone index one scroll owner (body); wrapper overflow visible and list overflow clip remove both containment traps. Actual SettingsPage browser at390x844/320x568/root-font200% reaches the final row. Old-CSS control stays0; corrected body reaches168/444px. round2-main-f.md; evidence/round2-main-f/verification.json. Native swipe proof remains pending.",
+      "Installed/live R85b10e22, APK8d3d03f7, account30 at21:56:50Z31Oct: native swipe over Settings rows moved body.scrollTop0 to375.47px and exposed Account Lifecycle; native entry worked. Exact trapped-swipe defect verified. release2-installed.md; evidence/release2/phone-actions.jsonl and settings-before.png. Source reviews#1579/#1580 carry."
     ],
-    "status": "fixed-unverified",
+    "status": "verified",
     "supersedes": [],
-    "proposed_fix": "Implemented under owner Part4 F-round approval; complete guarded build, independent review and physical verification before verified. See round2-main-f.md.",
+    "proposed_fix": "Implemented, independently reviewed in the cumulative client, and verified on installed release R85b10e22 for this exact Android defect. Whole-release reconciliation and owner acceptance remain separate.",
     "owner_decision_needed": false
   },
   {
@@ -250,13 +251,14 @@
       "evidence/journeys/phone-actions.jsonl native inputs01:35:34–01:36:24Z on2026-10-29; shared-post.png and shared-return.png. Initial mounted-button presence is not visibility proof; settled screenshot and zero-size detail target establish the failure",
       "rora-frontend/src/main/components/SharedVersePostDialog.jsx:151 @ 8a8e286e806cf057154b9418394f78fd3a08c49d navigates without conversation return state; MessagesSection.jsx:650 initializes phoneThreadOpen from return state/URL while711 and2074 preserve conversation state on other entry paths",
       "No content/social mutation or product fix. Existing thread can be reopened; iPhone recheck is not part of this Android verdict",
-      "Source/fixture Phase3 F round at containing commit: MessagesSection.jsx remembers conversationReturn before opening the member dialog; SharedVersePostDialog.jsx hands it to existing deepLinkDestinationState. Actual MessagesSection and dialog restore40rows, thread991, anchor1018/1020 and exact offsets via helper return/browser Back; next Back opens list. Verse destination is a fixture, not the complete native runtime. Native Back/iPhone parity remain pending. round2-main-f.md; evidence/round2-main-f/verification.json."
+      "Source/fixture Phase3 F round at containing commit: MessagesSection.jsx remembers conversationReturn before opening the member dialog; SharedVersePostDialog.jsx hands it to existing deepLinkDestinationState. Actual MessagesSection and dialog restore40rows, thread991, anchor1018/1020 and exact offsets via helper return/browser Back; next Back opens list. Verse destination is a fixture, not the complete native runtime. Native Back/iPhone parity remain pending. round2-main-f.md; evidence/round2-main-f/verification.json.",
+      "Installed/live R85b10e22, APK8d3d03f7, account30/thread2: existing owner28 shared334 -> actual post preview -> Enter Verse /verse/myarchive/feed -> hardware Back22:06:40Z31Oct returned to open conversation. Subsequent successful native Conversation details tap proves visible detail, not merely mounted controls. OldF-WA7b closed by this Android proof. release2-installed.md; evidence/release2/phone-actions.jsonl and shared-verse-entered.png."
     ],
-    "status": "fixed-unverified",
+    "status": "verified",
     "supersedes": [
       "F-WA7b"
     ],
-    "proposed_fix": "Implemented under owner Part4 F-round approval; complete guarded build, independent review and physical verification before verified. See round2-main-f.md.",
+    "proposed_fix": "Implemented, independently reviewed in the cumulative client, and verified on installed release R85b10e22 for this exact Android defect. Whole-release reconciliation and owner acceptance remain separate.",
     "owner_decision_needed": false
   },
   {
@@ -271,11 +273,12 @@
       "evidence/journeys/phone-actions.jsonl, block-confirmation.png and block-recheck.png: viewport832 CSSpx, layer y832, dialog y859.38/h801.54, position static; Cancel offscreen around1577. Native Cancel was refused and sent no input",
       "Installed ancestor chain is layer -> root DIV -> BODY, outside .main-shell-root.is-phone. rora-frontend/src/main.jsx:83 and main/moderation/UserModerationProvider.jsx:81 @ 8a8e286e806cf057154b9418394f78fd3a08c49d mount the modal beside the router; BlockUserModal.jsx:202 uses MobileBottomSheet; MobileOverlayPrimitives.jsx:17-41 falls back inline when its committed anchor has no closest phone shell; main.css:1529 scopes layer styling to Main",
       "This proves the DM entry is inaccessible on the A16, not that all block entries or server enforcement fail. Phone account/session/drafts preserved; no relationship mutation",
-      "Source/fixture Phase3 F round at containing commit: BlockUserModal opts into committed document.body portal in MobileOverlayPrimitives; moderation.css supplies scoped fixed viewport geometry without moving the provider. 390x844/320x568/root-font200% show controls, contained scrolling, inert background, Tab containment, Escape/Cancel/native-dismiss callback and focus restoration; route retirement preserves sheet. CSS-scope negative control places dialog below viewport. No block write; native phone proof pending. Canonical duplicate iOS716 remains with iMac. round2-main-f.md; evidence/round2-main-f/verification.json."
+      "Source/fixture Phase3 F round at containing commit: BlockUserModal opts into committed document.body portal in MobileOverlayPrimitives; moderation.css supplies scoped fixed viewport geometry without moving the provider. 390x844/320x568/root-font200% show controls, contained scrolling, inert background, Tab containment, Escape/Cancel/native-dismiss callback and focus restoration; route retirement preserves sheet. CSS-scope negative control places dialog below viewport. No block write; native phone proof pending. Canonical duplicate iOS716 remains with iMac. round2-main-f.md; evidence/round2-main-f/verification.json.",
+      "Installed/live R85b10e22, APK8d3d03f7, account30/peer28: Conversation details -> Block entry22:07:00Z31Oct opened visible bottom sheet (y183.04,h648.96 in832px layout); native Cancel22:07:11 worked and thread stayed open. No relationship write. Android defect verified; iOS716 state remains with iMac. release2-installed.md; evidence/release2/block-sheet.png and phone-actions.jsonl."
     ],
-    "status": "fixed-unverified",
+    "status": "verified",
     "supersedes": [],
-    "proposed_fix": "Implemented under owner Part4 F-round approval; complete guarded build, independent review and physical verification before verified. See round2-main-f.md.",
+    "proposed_fix": "Implemented, independently reviewed in the cumulative client, and verified on installed release R85b10e22 for this exact Android defect. Whole-release reconciliation and owner acceptance remain separate.",
     "owner_decision_needed": false
   },
   {

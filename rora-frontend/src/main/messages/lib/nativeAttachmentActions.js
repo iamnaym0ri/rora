@@ -121,7 +121,7 @@ export function createNativeAttachmentActions({ store, boundary, http, isRelease
       return { state: 'remove_pending' };
     },
     discard(account, scope) { return actions.get(account, scope)?.attempts ? false : actions.discard(account, scope); },
-    async prepareAttachments(account, scope, { files, ...fields }) {
+    async prepareAttachments(account, scope, { files, ...fields }, composing) {
       released();
       const version = boundary.capture();
       const guard = () => { if (!boundary.current(version) || String(boundary.account()) !== String(account)) throw fail('account_changed', 'The active account changed.'); };
@@ -134,10 +134,13 @@ export function createNativeAttachmentActions({ store, boundary, http, isRelease
         return value.file;
       });
       const refs = [];
-      for (const [slot, file] of checked.entries()) { refs.push({ slot, source: await describeAttachment(file) }); guard(); }
+      if (composing && (!UUID.test(composing.id) || composing.refs?.length !== checked.length)) throw fail('invalid_attachment_identity', 'Invalid composing operation.');
+      for (const [slot, file] of checked.entries()) { const source = await describeAttachment(file); guard();
+        if (composing && !sameAttachmentSource(composing.refs[slot]?.source, source)) throw fail('invalid_attachment_source', 'Attachment selection changed.');
+        refs.push({ slot: composing?.refs[slot]?.slot ?? slot, source }); }
       const snapshot = { format: FORMAT, fields: { ...fields, stagedAttachments: refs }, files: refs.map(({ source }) => ({ field: 'attachments', name: source.name, type: source.type, size: source.size, digest: source.sha256 })) };
       fieldsOf(snapshot);
-      const row = actions.prepare(account, scope, { snapshot, kind: 'native_message', endpoint: NATIVE_STAGED_ENDPOINT });
+      const row = actions.prepare(account, scope, { snapshot, kind: 'native_message', endpoint: NATIVE_STAGED_ENDPOINT, operationId: composing?.id });
       await actions.persist(account, version);
       return { row, liveFiles: checked };
     },

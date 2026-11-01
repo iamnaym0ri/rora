@@ -1,0 +1,29 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-10-31T22:01:19.718Z",
+  "ok": true,
+  "pid": "16517",
+  "value": {
+    "route": "/main/messages",
+    "rows": [
+      {
+        "id": "342",
+        "scanLabel": false,
+        "failed": false,
+        "images": [
+          {
+            "loaded": true,
+            "local": false
+          },
+          {
+            "loaded": true,
+            "local": true
+          }
+        ]
+      }
+    ],
+    "test": [],
+    "composerEmpty": true,
+    "attachments": 0
+  }
+}

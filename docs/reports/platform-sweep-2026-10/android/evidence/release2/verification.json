@@ -1,0 +1,20 @@
+{
+  "release": "85b10e22ccc7936024b58d116487b95e304f324a",
+  "apkSha256": "8d3d03f77077ba010ac409fd3c755d40b0c7b7d8f25a0d8f4c9ab33732fe757c",
+  "installed": true,
+  "account30Preserved": true,
+  "originalFourDraftRowsExact": true,
+  "emptyDmEnvelopeRefreshed": true,
+  "oneUpload": true,
+  "operation": "54ed300d-23c8-4938-8681-37b9d0a7cc66",
+  "messageId": 342,
+  "releasedAt": "2026-10-31T22:00:53.186796+00:00",
+  "reversalHttp": 200,
+  "absentAfterReopen": true,
+  "fixtureRemoved": true,
+  "settingsScrollAndKeyboard": true,
+  "sharedVerseBack": true,
+  "blockSheetCancel": true,
+  "phoneLockAndForwardReleased": true,
+  "ownerAccepted": false
+}

@@ -1,0 +1,53 @@
+{
+  "release": "78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd",
+  "apkSha256": "8d3d03f77077ba010ac409fd3c755d40b0c7b7d8f25a0d8f4c9ab33732fe757c",
+  "artifactReused": true,
+  "rebuild": false,
+  "reinstall": false,
+  "account30Preserved": true,
+  "originalFourDraftRowsExact": true,
+  "emptyDmEnvelopeRefreshed": true,
+  "allFiveKeysPreserved": true,
+  "allCookieHashesUnchanged": true,
+  "actions": 0,
+  "mutations": 0,
+  "uploadId": "f742748b-591a-42af-948c-c260e091d782",
+  "messageId": 343,
+  "threadId": 2,
+  "sender": 30,
+  "recipient": 28,
+  "oneUpload": true,
+  "oneSend": true,
+  "sendIntentAt": "2026-11-01T00:53:10.869Z",
+  "uploadResponseAt": "2026-11-01T00:53:14.605Z",
+  "sendResponseAt": "2026-11-01T00:53:16.028Z",
+  "serverCreatedAt": "2026-11-01T00:53:17.249+00:00",
+  "releasedAt": "2026-11-01T00:53:19.437282+00:00",
+  "releaseObservedAt": "2026-11-01T00:53:56.039Z",
+  "unsendIntentAt": "2026-11-01T00:54:22.650Z",
+  "unsendResponseAt": "2026-11-01T00:54:23.767Z",
+  "unsendHttpStatus": 200,
+  "absentObservedAt": "2026-11-01T00:54:31.091Z",
+  "fixtureSha256": "46c90693925026211b5458b32507064e8fcde9e2b457a0b29a6728ddbedd369d",
+  "fixtureRemoved": true,
+  "phoneRestoredAt": "2026-11-01T00:55:05.829Z",
+  "recipientDeviceObserved": false,
+  "screenshots": [
+    {
+      "path": "C:/rw/main-b4/output/release21/before.png",
+      "sha256": "b3a4bce9271be8111271e926799f2bc8fdea2aa843371438fb26c953170cd670",
+      "localOnly": true
+    },
+    {
+      "path": "C:/rw/main-b4/output/release21/before-send.png",
+      "sha256": "54c850767450efd52220ee2e64cdfdc1c8e4520e46df50608baa5915469719ca",
+      "localOnly": true
+    },
+    {
+      "path": "C:/rw/main-b4/output/release21/released.png",
+      "sha256": "ba552eac022b8879c12c3ddd698c5cfc69a8d7b173a7874da842cd0d4b4485e3",
+      "localOnly": true
+    }
+  ],
+  "ownerAccepted": false
+}

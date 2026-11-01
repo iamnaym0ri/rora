@@ -1,0 +1,28 @@
+{
+  "serverSource": "3bcc2c8017e6338ce4e90bdb91bbbb353e511a06",
+  "reviewBase": "cfb9e32d53dfa8cdcbbcb335b7afb422701b31ab",
+  "activationAllowed": false,
+  "boundTotal": 349,
+  "boundMatch": 346,
+  "mismatches": {
+    "rora-frontend/src/axios.jsx": {
+      "current": "312fc983464e1ccb23195055d0e886092b6c2f444e448e66f8f3a364d3b369df",
+      "required": "ba92354f09f386dd70bbc33db7b4cd5b82bf3ec85cd93088b546f35204fc46a9"
+    },
+    "rora-frontend/src/pages/legal/UpcomingPolicy.jsx": {
+      "current": "711c38a091abff89be1f88ff69b8475ad04175318ba94c980189ba92f6d70ad0",
+      "required": "1aff83b35d541fbc272bd8205030da50ae6184eba7f7b3762830fc8b0e093900"
+    },
+    "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js": {
+      "current": "5b069bd082d577c3840f127967bec975e73a05cb6a5d2e133dbebd9662678c92",
+      "required": "03324afc3d6a8b41a5900257f232a0410a473c8c0d1036e5f78fe3550820508e"
+    }
+  },
+  "contracts": {
+    "docs/reports/platform-sweep-2026-10/server/contracts/cs6-presend-contract.json": "ad848235fd3ac694dea8fefdff2fd7f804d34626fab9fa51c8c3db36674cc17e",
+    "docs/reports/platform-sweep-2026-10/server/contracts/cs6-room-retry-contract.json": "3daf84b144590102c63b24773a56ea7e518bb7579b61157f919b9ec05bc4dab4",
+    "docs/reports/platform-sweep-2026-10/server/contracts/cs6-hub-receipt-contract.json": "cec54f4bd1b84dfeac6d7a0d8f2e5b68102ab3a524091358474cfeb6eb0035b7"
+  },
+  "phone": "Not used this turn; no physical claim",
+  "sourceEvidence": "All hashes are Git index blobs, not Windows CRLF copies."
+}

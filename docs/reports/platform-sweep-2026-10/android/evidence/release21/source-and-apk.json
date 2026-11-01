@@ -1,0 +1,33 @@
+{
+  "at": "2026-11-01T00:51:29.510Z",
+  "release": "78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd",
+  "previous": "85b10e22ccc7936024b58d116487b95e304f324a",
+  "inputs": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/release-proposal-2-1.md",
+      "sha256": "d02979287d10008e7761c2a64471bd18f82722149ac66c8e22a6f72dded2270b"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/release-2-1/assembly-checks.txt",
+      "sha256": "3146fe33485c2ff7a7c2bbcd33e8cb1862a37792a5904ff087f09ec67d724512"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/release-2-1/pgproofs.txt",
+      "sha256": "c080bcb9a9d0e78874bdd398f448209bad0e1c9a94cf6b1fd310f20a09261959"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/store-forms.md",
+      "sha256": "956c71c1245e2094d0e8b028ec5b250b6c707837b610d93ab2ee6c173257ac67"
+    }
+  ],
+  "sharedAndroidFilesEqual": 2536,
+  "treeDigest": "d8d408085de332222f67667af8980291510f0f0e36e84f8bb541234ee2997e3a",
+  "frontendDiff": [
+    "rora-frontend/ios/App/App/PrivacyInfo.xcprivacy"
+  ],
+  "apkHash": "8d3d03f77077ba010ac409fd3c755d40b0c7b7d8f25a0d8f4c9ab33732fe757c",
+  "previousApkHash": "8d3d03f77077ba010ac409fd3c755d40b0c7b7d8f25a0d8f4c9ab33732fe757c",
+  "apkBytes": 18520833,
+  "rebuild": false,
+  "reinstall": false
+}

@@ -1,0 +1,112 @@
+{
+  "id": "RELEASE22-CLIENT-CONTRACTS",
+  "finding": "PS-SAFE-API-912",
+  "criterion": "Owner PLATFORM-SWEEP r3 Part 5 CS-6; release 2.2 final-readiness coordinator note, 31 October 2026",
+  "state": "changes-required; work in progress, not a client-source candidate",
+  "clientProductBase": "cfb9e32d53dfa8cdcbbcb335b7afb422701b31ab",
+  "clientDocsBase": "b10b4944241771d91e9a3374f3826da132d303b0",
+  "serverInspected": "85b10e22ccc7936024b58d116487b95e304f324a",
+  "server21InspectedWithoutIncorporation": "37f15ac04699ea33df04853db99265b97496b17b",
+  "supersedesForRelease22": [
+    "cs6-presend-contract-request.json deferred status",
+    "cs6-room-recovery-request.json deferred status"
+  ],
+  "fixtureManifest": "evidence/release22/source-hashes.json",
+  "fixtureMeaning": "Four exact published contracts and twelve source hashes verified against fetched release 2 and unchanged in server 2.1. These are current constraints, NOT proposed or live pre-send/retry APIs.",
+  "requests": [
+    {
+      "id": "CS6-PRESEND-1",
+      "status": "required before implementation",
+      "observed": "Main/native DM storage staging occurs within the immutable send operation; stored is not L2 clearance. Hub already stages on selection; verified is storage only. Subject-keyed L2 jobs are queued after content writes. Showcase has a separate pre-Work staged/pending/clear contract; do not reuse it for other surfaces.",
+      "need": [
+        "Publish versioned start, status and disposal contracts for pre-content attachments: start L1 then L2 immediately on selection, without creating a message/post, activity, notification or recipient-visible row. Include server-computed exact-byte hash and scanner/cache revision semantics.",
+        "Define supported surface/type matrix: Main DM, native DM/Look Into, native Verse rooms, Channel Hub, supported post/work composers. Preserve current accepted types unless explicitly extended. Explain reused existing stages versus new adapters.",
+        "Separate attachment identity from final immutable send ID/body: editing text/reply, removing/reordering/replacing attachments must not invalidate unrelated cleared bytes or reuse a key for different bytes. Final Send references owned stages and rechecks destination authority.",
+        "Define Send while checks are unfinished: immediate sender copy with no scan label, normal once server has bytes, recipient held; author post appears immediately. Grey is upload-only. Do not make sender wait for clearance or expose L1/L2/provider details.",
+        "Exact status-first recovery: lost start/commit replies, concurrent tabs, restart/background, account/persona/destination changes, expired stages and bounded retry/backoff. Bare 404/timeout is unknown unless specifically defined otherwise. Cancellation cannot undo a committed send.",
+        "Give definite CS-1 refusal, generic L1 removal, L2 guidelines removal and exhausted failure examples. Specify status without leaking scanner information. No auto-resend of refused bytes.",
+        "Abandoned composing uploads: owner-only disposal, idempotency, expiry and retention; no lost draft when a status read fails. Reuse clearance at commit instead of re-uploading or rescanning identical owned bytes."
+      ],
+      "fixturesRequired": [
+        "attach starts L1 then L2 and creates no content",
+        "editing/removing/reordering across late replies",
+        "Send before/after clearance, identical sender appearance",
+        "lost status/commit + reload + account boundary",
+        "refusal vs exhausted error, kept draft, no blind resend",
+        "expired/discarded stage vs committed race",
+        "multiple attachments and every supported surface/type"
+      ]
+    },
+    {
+      "id": "CS6-ROOM-RETRY",
+      "status": "required before implementation",
+      "observed": "Legacy /verses/chat/send schema has no durable operation identity; the Hub reliable service requires active channel_hub recipe. Routing legacy rooms through Hub is invalid. Current failed room is Remove only.",
+      "need": [
+        "Publish a native-room idempotent replacement send/stage/exact-status/receipt contract, or identify an existing equivalent. Cover predefined verseType/channelKey and self-Verse verseId/room/channel routing; return canonical routing and native message UUID.",
+        "Keep one durable replacement per failed original, exact original text/reply/file identities. Recheck sender ownership and terminal failed state. Reject checking/released/removed/other sender and wrong room.",
+        "Prove ambiguous send never creates a second replacement; fresh authoritative absence can permit only exact ID/payload replay. Canonical accepted replacement receipt must be durably flushed before deleting the failed original. Define text-hold release receipt, cancellation and tombstones."
+      ],
+      "fixturesRequired": [
+        "predefined alias routing",
+        "self-Verse room/channel routing",
+        "lost stage/send response and exact replay",
+        "held text release/refusal",
+        "forbidden or changed source",
+        "durable receipt before delete",
+        "delete response lost, never resend replacement"
+      ]
+    },
+    {
+      "id": "CS6-HUB-RELEASE-RECEIPT",
+      "status": "required before implementation",
+      "observed": "Known held replacement eventually returns released/committed=true without canonical message receipt. Client retains replacement and only permits manual Remove of failed original; never POSTs it again.",
+      "need": [
+        "Publish a read-only authoritative canonical receipt lookup for the SAME Hub actionKey and target, including message UUID, creation timestamp, status/replay semantics and attachment receipts where applicable; prefer the existing reliable receipt schema.",
+        "Specify exact distinction between never received, known hold, committed, expired/unavailable, cancelled and unknown. A released/committed boolean is never authority for a new send.",
+        "Scope to account/persona and target. Preserve release/moderator races. Client stores and flushes validated receipt before old-message cleanup, keeps it on cleanup failure, and never changes the current composer."
+      ],
+      "fixturesRequired": [
+        "held then released with canonical receipt",
+        "release raced ordinary send",
+        "wrong actionKey/target/UUID",
+        "lost receipt read/403/bare404",
+        "reload existing saved replacement",
+        "disk flush failure before deletion",
+        "failed original already manually removed"
+      ]
+    },
+    {
+      "id": "FAST-REFRESH-PHASE6-PATH",
+      "status": "server-owned test path update needed",
+      "observed": "Fixing #1561 Fast Refresh warning moves the unchanged useVerseLeave body from commandPanelAudienceSections.jsx into commands/pages/useVerseLeave.js. Existing Phase6 source assertion now fails at the old file; all 23 executable cp05 recovery tests pass against the new location.",
+      "need": [
+        "Update backend-logic/tests/commandPanelPhase6.contract.mjs to read commands/pages/useVerseLeave.js for the SAME Leave POST and confirmation assertions; also assert that the audience component imports/calls this hook. Keep all operator opt-out, audience Exit, canonical-owner and lifecycle assertions unchanged. Do not remove or relax the assertions."
+      ],
+      "fixturesRequired": [
+        "Phase6 39/39 on combined source",
+        "cp05 recovery 23/23",
+        "exact unchanged Leave hook body evidence/release22/verify.mjs"
+      ]
+    }
+  ],
+  "measurement": {
+    "freshDevice": "Read-only status at 2026-10-31T23:13:53.798Z: Dialer foreground, Rora background, keyboard false, lock/forward absent. No lock acquired or WebView/session inspection; no taps. Possible owner use: device work stopped.",
+    "baseline": "evidence/release22/verification.json derives release-2 A16 account30 historical measurement without new social action: 492ms picker receipt to loaded preview, 3268ms upload to storage ACK, 5859ms native send receipt to commit ACK, 3509ms server creation to release; no recipient observation. Earlier video/post/PDF baseline r3-media-baseline.md carries.",
+    "remaining": "Fresh true pick-to-recipient-visible measurement requires a coordinated authorized social proof on available devices. This turn permits read-only only; no new upload is claimed."
+  },
+  "preserved": [
+    "CS6 item2 invisible sender states",
+    "48px recovery controls",
+    "original session/drafts/pending work",
+    "current Remove-only fallbacks until contracts exist",
+    "no API/backend/native/iOS/legal binding edits",
+    "no client-source until coordinator releases 2.1 assembly gate"
+  ],
+  "buildGate": {
+    "action": "client-build-check",
+    "go": false,
+    "reason": "not in android-fix-release.allowed_side_effects [android-build, android-install]",
+    "disposition": "No build and no alternative action used to bypass denial. Coordinator must permit the ordinary client build before candidate."
+  },
+  "next": "Server supplies all four items in one versioned contract/change source after 2.1 assembly. Android then implements scan-on-attach and both recoveries, verifies fixtures and both phones under appropriate permissions, runs permitted ordinary build, and publishes client-source only when coordinator says so."
+}

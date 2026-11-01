@@ -1,0 +1,6 @@
+{
+  "name": "build",
+  "exitCode": 1,
+  "command": "node22 npm --prefix rora-frontend run -s build",
+  "checkGo": "android-mvxa0v4p-k1il6 android-build GO"
+}

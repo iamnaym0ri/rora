@@ -1,0 +1,44 @@
+{
+  "incoming": "4f170af99548da92c9e8dbce3335fca5f9ac0375",
+  "otherTerritoryDifferences": {
+    "backend-logic": [],
+    "rora-admin-portal": [],
+    "rora-frontend/ios": [],
+    "shared/legal": []
+  },
+  "checkpoint": {
+    "rora-frontend/src/blocks/features/commandPanelAudienceSections.jsx": true,
+    "rora-frontend/src/commands/pages/CommandMemberSettingsPage.jsx": true,
+    "rora-frontend/src/commands/pages/useVerseLeave.js": true,
+    "rora-frontend/src/main/settings/settingsRegistry.js": true,
+    "rora-frontend/tests/contracts/verseCommandPanel.cp05-recovery.test.mjs": true
+  },
+  "locks": {
+    "rora-frontend/package-lock.json": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "backend-logic/package-lock.json": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5"
+  },
+  "guards": {
+    "rora-landing/vercel.json": false,
+    "rora-frontend/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "bindingCount": 349,
+  "bindingMismatches": [],
+  "activationAllowed": false,
+  "contracts": {
+    "presend": {
+      "version": "cs6-presend-2026-11-01.2",
+      "sha256": "ad848235fd3ac694dea8fefdff2fd7f804d34626fab9fa51c8c3db36674cc17e"
+    },
+    "room-retry": {
+      "version": "cs6-room-retry-2026-11-01.4",
+      "sha256": "0b3026bf630ae2f40fdfd89a2299b0e8f6050282f1431199b595b3f7a626ae96"
+    },
+    "hub-receipt": {
+      "version": "cs6-hub-receipt-2026-11-01.3",
+      "sha256": "bafe2615f1b94351d9cabf8c3f6db4b7081162db3a2fb6dfbc5a3d1f066dd016"
+    }
+  },
+  "ordinarySnapshotExactClientFiles": 1594,
+  "ordinarySnapshotMismatches": []
+}
