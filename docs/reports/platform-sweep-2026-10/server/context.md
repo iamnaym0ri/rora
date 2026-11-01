@@ -5,7 +5,15 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task (this handoff):** `server-fix-continue` (exec `server-mvx2zbi0-54wio`): **release 2.2 chunk 2** = server-work **`d19bd0b35c153b7510f50180aebf1137e58f8cb0`** on `server/platform-sweep-22` (on chunk 1 `77b472ea`; pushed).
+- **Current task (this handoff):** `server-fix-continue` (exec `server-mvx3ew16-ig02s`): **release 2.2 chunk 3** = server-work **`53bc002724953877d00d11078fb7747544d54afa`** on `server/platform-sweep-22` (on chunk 2 `d19bd0b3`).
+  - **CS6-ROOM-RETRY is DONE.** Contract **`cs6-room-retry-2026-11-01.2`** has 30 code-generated examples (`UPDATE_CONTRACT_FIXTURES=1 npx vitest run tests/cs6RoomRetry.test.mjs`).
+  - **API:** `verseArch/chat/roomOperation.js`; `sendChatMessage` replays receipt-first after authority and before upload; `GET /verses/chat/operations/:id` and `POST .../cancel`; the gate probe `verseChatOperationReceipt` (the inventory pins it); the 30-day prune in `cleanupReliableActionReceipts`.
+  - **Bindings refreshed:** `verseService`, `verseModel`, `verseController`, `mobileRetentionService` (plus `accountDeletion` in chunk 2). 349/349.
+  - **Checks:** vitest 3721/3721.
+  - **Environmental node:tests (identical on the base, in place):** `mobileRetention.proof`, `messagesReadPrivacy`, `mainAcceptanceContent`, `publicationGateEdits`.
+  - **Held text:** a keyed room send keeps the `route:verse_chat POST /chat/send` held scope; migration 11's fences are deliberately NOT patched.
+  - **NEXT:** CS6-PRESEND-1 (pre-content attachment start/status/disposal, the commit reference on every surface; reuse the existing stages: Main/native DM staging, Hub selection staging), then the rolling re-scan (first full pass OFF; name the exact switch), then 036 plus LEGAL-SLIP-1, then ONE server-source on `-22-r`.
+- **Earlier:** `server-fix-continue` (exec `server-mvx2zbi0-54wio`): **release 2.2 chunk 2** = server-work **`d19bd0b35c153b7510f50180aebf1137e58f8cb0`** on `server/platform-sweep-22` (on chunk 1 `77b472ea`; pushed).
   - **CS6-ROOM-RETRY:** contract `cs6-room-retry-2026-11-01.1` (SHAPE FIXED); the **database layer is BUILT**:
     - migration 22 `PLATFORM_SWEEP_2026-11-01_22_verse_chat_operations.sql` `1cba01a1`, rollback `82564c22`;
     - `verse_chat_operation_receipts`/`_tombstones`, three nullable `verse_chat_messages` columns, guard and receipt triggers, `cancel_verse_chat_operation_v1`;
