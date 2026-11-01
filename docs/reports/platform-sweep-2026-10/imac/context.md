@@ -1,60 +1,73 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — 1 November UTC, server review
+## 1. RESUME HERE — 1 November UTC, correction review
 
-Phase3 r3 / imac-review-server `imac-mvx8s96h-ja4r8` completed the source review.
-**CHANGES-REQUIRED** on exact server-source #1638
-3bcc2c8017e6338ce4e90bdb91bbbb353e511a06, server/platform-sweep-22-r,
-base liveR2.1 78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd.
-Causation3bab45fc-a4d0-44a4-9003-af15b9a73dc7. This docs commit's one
-server-review handoff is owed; after posting its sequence is on the board.
-Prior phone handoff: ios-release a2 blocked at8ab8ad5e; source pass#1606 carries.
-Read server-review-3bcc2c80.md + evidence/server-review-3bcc2c80/ first.
+Phase3 r3 / imac-review-server `imac-mvxa0vvx-abrwq` completed.
+**CHANGES-REQUIRED** on exact server-source#1648
+9c0e35bd546119a7121a71c249f406db1f63ac47 (server/platform-sweep-22-r),
+ONLY delta from3bcc2c8017e6338ce4e90bdb91bbbb353e511a06 / verdict#1643.
+Base liveR2.1 remains78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd.
+Causation51c5b366-a02c-4925-83fb-bbe2ffbe2408. This docs commit's ONE
+server-review handoff is owed; after posting read its sequence on the board.
+Previous handoff#1643/docs6fb69eed. Start check found this correction unreviewed.
+Read server-review-9c0e35bd.md and evidence/server-review-9c0e35bd/ first.
 
-## 2. Next step
+## 2. Next step, in order
 
-Server addresses the ONE delta verdict: PS-SAFE-API-723 (P0 incomplete/unknown
-withhold list permits bytes),724(P0 moderator blur bypass),PS-SEC-API-725
-(P1 room status lacks current read authority),PS-FUNC-API-726(P1 deleted Hub
-receipt falsely permits resend),PS-SEC-DB-727(P2 re-withhold loses release audit).
-R1-R4 block; R5/P2 is actionable but not independently release-blocking.
-Review only corrections on the next assigned source; no waiting/polling.
-Accepted unchanged facets: migrations22/23/24 guards/ACLs, owner-only OFF switch,
-rollback races including063, optional per-owner prescreen, seven-day backup
-notice wording, workerCI. D80/80 on localPG18.4; I64/64 focused +3 API repros
-and fenceHTTP proof; worker6/6. Recovery suite root/unshare setup unavailable.
-Final exact-head CI all required jobs green. Local dependencies reused from a
-different cached lock (versions in evidence); this is not an exact-lock install.
-349 source bindings all match;12 refreshed,activationAllowed=false. Client/iOS
-identical toR2.1. No backend/shared-client/native changes authored. Five inherited
-untracked entries preserved. No fresh iPhone, production or owner acceptance.
-An exploratory import-path concern was WRONG (missing fixture env), withdrawn;
-defaultDb import is proven valid. Do not turn it into a finding.
+Server addresses ONLY two remaining P1 cases (no new IDs or owner action):
+1. R3/PS-SEC-API-725: current membership/channel/persona checks pass, but the
+   real moderation filter returns one REDACTED removed_notice row. The status
+   checks only length1 and refetches the raw message, returning200/original text.
+   room-redaction.test.mjs invokes the real filter and real handler; positive
+   empty-filter refusal control passes. Preserve the filtered projection or
+   return minimal committed-unavailable, with real redaction tests.
+2. R4/PS-FUNC-API-726: migration25 preserves deletions AFTER apply, but a send
+   committed+deleted BEFORE apply has no tombstone. Current lookup incorrectly
+   returns not_received/exactReplayAllowed=true and replay recreates text.
+   hub-rollout.pgproof.mjs applies exact25 between deletion and lookup/replay;
+   post-migration deletion/R4A04 and service_role read controls pass. Need an
+   authoritative rollout boundary or no-replay unknown for unprovable history.
+Carry accepted corrections without repeat: R1/723 complete scalar envelope,
+R2/724 blur fencing/download inventory, R5/727 append-only history are now
+fixed-unverified; R3 authority and R4 post-migration tombstone/race facets pass.
+Next assigned source review covers remaining corrections only, then assembly
+and client incorporation/parity through coordinator. Never wait/poll.
 
-## 3. Current phone state and separate next release task
+## 3. Review state and evidence limits
 
-Last actual phone read/install is the historical checkpoint below: exactR2.1,
-account28, original drafts/actions intact plus the uncertain Aesthetic draft.
-No device action this review. IMPORTANT server#1632 authoritative outcome:
-722 attempt1 NEVER reached the API (only CORS preflight);0stages/admissions/jobs,
-no server write, no server cleanup. The old request to correlate it again is
-superseded. Keep the draft. On the separately dispatched ios-release retry,
-record attempt1 as not received/no server write in the ledger, freshly inspect
-preservation and working connectivity WITHOUT changing settings, then ONE new
-generated Only-me post as authorized in the latest directive. If it times out,
-stop (no third attempt) and record client timing; then publish the scoped
-receipt for#1608 as instructed. Never rerun install-once.py or publish-once.py.
-No install needed simply because this review ran.703/O16/provider proof,
-717 scoped cleanup, final store archive/validation/legal gates remain separate.
+C:29changedfiles, all R1-R5/associated tests/contracts/3bindings/CIproof/docs.
+349bindings valid,activationAllowed=false;3Vercelguardsfalse. Client/native,
+portal/dist,worker,infra,dependencylock unchanged. No product edits authored.
+I:54candidateVitest (45+9),43node (29+14); original room/Hub/blur regressions
+now refuse corrected states; baseline negative controls fail all3 as expected.
+RealSupabaseHTTP R1 old-vs-new proof. TWO remaining defects reproduced above.
+D:exact24 16/16,exact25 6/6; extra rollout reproduction+controls. LocalPG18.4
+startup-only adapter, all3clusters stopped/removed. Author/CI PG17 separate.
+Local cached lock differs (Vitest4.1.11,zod4.3.6);no exact-lock local install
+claim. Final exact-head CI: all required jobs green, including whole Vitest,
+Security Node Suites and both secret scans (ci.json). Do not confuse fixtures
+with live proof or claim green CI closes the two reproduced defects.
+#1643 accepted migration22/23,rollback063,prescreen,backupnotice,workerCI carry.
+No phone,production,build/install,email/social action. Five inheriteduntracked
+entries preserved. MAIN UI TOUCHED:none;skills:none. No owneracceptance.
 
-## 4. What not to redo / preservation
+## 4. Phone and separate release task (unchanged)
 
-All old review passes and phone preservation details below remain evidence;
-the latest resume above controls task/source/next action. Do not repeat completed
-R2.1 installation or original uploads. No product work outside iOS territory.
-No main/prod-pin push, deploy, env/productionSQL, real child-safety tests, phone
-network/logout/account switch, calls or user email. No new owner step needed
-for this server correction. MAIN UI TOUCHED:none. Skills:none.
+ExactR2.1 installed onaccount28; no device action during this review.
+Server#1632:722attempt1 NEVER reached API (only preflight);0stages/admissions/
+jobs,no serverwrite/cleanup. Keep draft. On separately dispatched ios-release
+retry record that outcome, freshly inspect preservation and working connectivity
+WITHOUT changing settings, then ONE new generatedOnly-me post as authorized.
+If timeout stop:no thirdattempt,recordclienttiming;publish scopedreceipt#1608
+as instructed. Never rerun install-once.py/publish-once.py. No reinstall needed.
+703/O16/provider proof,717cleanup,finalstorearchive/validation/legal gates are
+separate. No owner-account deletion/login/logout/network/calls; no user email.
+No main/prod-pin push,productionSQL/env/deploy or realchildsafetytest. Never
+replay0947aa67/20dcb1ce;preservePhoto312/event1917/Video323/event1928.
+Current native35b27392 PASS#1600; earliernative2f5ea072 PASS#1442. Current
+combined78a8a608,clientcfb9e32d contract#1579/parity#1580,serverbea6b2a7#1606.
+Exact historicalphonepreservation follows. Its resume text is superseded by
+sections1-4 above; do not rerun completed releases or source reviews.
 
 ## Historical phone checkpoint (superseded by resume above)
 

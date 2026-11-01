@@ -733,3 +733,19 @@ ios-release task. No owner acceptance or installed/live proof in this review.
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-3bcc2c80.md
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-3bcc2c80/
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md
+
+## Correction review — server9c0e35bd, 1 November UTC
+
+CHANGES-REQUIRED on#1648, only3bcc2c80..9c0e35bd. R1/723,R2/724,R5/727
+accepted source corrections (fixed-unverified). R3/725 andR4/726 remainopen:
+real moderation redaction discarded on room status; pre-migration deleted Hub
+actions falsely receive replay permission after migration25. Membership/channel/
+persona and post-migration tombstone/race facets pass and carry. Detailed proof:
+[server-review-9c0e35bd.md](server-review-9c0e35bd.md).54candidateVitest,43node,
+22 candidate PG checks; two remaining defects reproduced with controls.
+All required exact-head CI jobs green. 349 bindings valid,
+activationAllowed=false. No product/phone/production action or owneracceptance.
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-9c0e35bd.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-9c0e35bd/
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md

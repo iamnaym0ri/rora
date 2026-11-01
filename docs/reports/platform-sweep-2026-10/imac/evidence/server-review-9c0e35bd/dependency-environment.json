@@ -1,0 +1,22 @@
+{
+  "candidateLock": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5",
+  "cachedLock": "9e8bda3121120e79fcabc8e48bbfc78d612f3430ef2715f87b9e4e640405ad95",
+  "packages": {
+    "vitest": {
+      "candidate": "4.1.12",
+      "local": "4.1.11"
+    },
+    "@supabase/supabase-js": {
+      "candidate": "2.91.1",
+      "local": "2.91.1"
+    },
+    "pg": {
+      "candidate": "8.17.2",
+      "local": "8.17.2"
+    },
+    "zod": {
+      "candidate": "4.6.7",
+      "local": "4.3.6"
+    }
+  }
+}

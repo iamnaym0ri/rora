@@ -469,11 +469,12 @@
     "evidence": [
       "backend-logic/mediaArch/withheldObjects.js:40 @ 3bcc2c8017e6338ce4e90bdb91bbbb353e511a06",
       "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-3bcc2c80/fence-reproducer.json",
-      "docs/reports/platform-sweep-2026-10/imac/server-review-3bcc2c80.md"
+      "docs/reports/platform-sweep-2026-10/imac/server-review-3bcc2c80.md",
+      "C/I/D: 9c0e35bd correction accepted. Scalar complete/count envelope rejects capped206, malformed and missing RPC; known withhold remains then becomes unknown after stale limit. See server-review-9c0e35bd.md and evidence/server-review-9c0e35bd/{fence-current.json,mediaRecheck-pg18.txt}."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "Use an authoritative complete result; fail closed on truncation, malformed data and missing-function transitions; retain known withholds.",
+    "proposed_fix": "Implemented and independently accepted on source; live application and byte-path verification remain.",
     "owner_decision_needed": false
   },
   {
@@ -486,11 +487,12 @@
     "evidence": [
       "backend-logic/moderationArch/privilege/subjectMediaReviewService.js:159 @ 3bcc2c8017e6338ce4e90bdb91bbbb353e511a06",
       "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-3bcc2c80/blur-fence.txt",
-      "docs/reports/platform-sweep-2026-10/imac/server-review-3bcc2c80.md"
+      "docs/reports/platform-sweep-2026-10/imac/server-review-3bcc2c80.md",
+      "C/I: 9c0e35bd correction accepted. Subject/admission blur fence before download and response;29/29 candidate tests plus original reproduction now refuses. Baseline negative control still downloads. Download/render inventory expanded. See server-review-9c0e35bd.md."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "Fence both subject and admission blur paths before download/render and before response; expand the byte-path completeness proof.",
+    "proposed_fix": "Implemented and independently accepted on source; release/live evidence remains.",
     "owner_decision_needed": false
   },
   {
@@ -503,11 +505,12 @@
     "evidence": [
       "backend-logic/verseArch/verseService.js:10850 @ 3bcc2c8017e6338ce4e90bdb91bbbb353e511a06",
       "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-3bcc2c80/reviewer-vitest.txt",
-      "docs/reports/platform-sweep-2026-10/imac/server-review-3bcc2c80.md"
+      "docs/reports/platform-sweep-2026-10/imac/server-review-3bcc2c80.md",
+      "C/I: 9c0e35bd partially fixes current membership/channel/persona checks. Remaining R3: verseService.js10877 accepts a nonempty redacted moderation result, then10900/10814 re-fetch the original. Real readFilter returns removed_notice with text removed; real status returns200 with original fixture text. room-redaction.test.mjs + room-redaction-result.json in evidence/server-review-9c0e35bd."
     ],
     "status": "open",
     "supersedes": [],
-    "proposed_fix": "Enforce current Verse/channel/persona/moderation read authority before returning message content; keep minimal terminal recovery without replay permission.",
+    "proposed_fix": "Keep accepted authority checks. Preserve the real moderation-approved projection, or minimal committed-unavailable; do not refetch unfiltered content. Test actual removed/stripped/owner-under-review shapes.",
     "owner_decision_needed": false
   },
   {
@@ -520,11 +523,12 @@
     "evidence": [
       "backend-logic/verseArch/channelHub/send/sendReceiptLookup.js:207 @ 3bcc2c8017e6338ce4e90bdb91bbbb353e511a06",
       "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-3bcc2c80/reviewer-vitest.txt",
-      "docs/reports/platform-sweep-2026-10/imac/server-review-3bcc2c80.md"
+      "docs/reports/platform-sweep-2026-10/imac/server-review-3bcc2c80.md",
+      "C/I/D: 9c0e35bd protects deletions after migration25 (6/6 candidate pgproof, race/negative control accepted), but pre-migration committed-and-deleted actions remain indistinguishable from absent. Exact25 rollout proof plus real lookup returns not_received/exactReplayAllowed=true; replay recreates text. hub-rollout.pgproof.mjs,hub-rollout-pg18.txt,hub-rollout-result.json in evidence/server-review-9c0e35bd."
     ],
     "status": "open",
     "supersedes": [],
-    "proposed_fix": "Retain terminal operation evidence across message deletion; return committed-unavailable or unknown, never false not_received replay permission.",
+    "proposed_fix": "Keep tombstone/atomic refusal corrections. Add an authoritative rollout boundary or equivalent proof; legacy/unprovable absence is unknown with no replay permission. Test commit/lost-response/delete-before25/apply/status/recovery and new-action control.",
     "owner_decision_needed": false
   },
   {
@@ -537,11 +541,12 @@
     "evidence": [
       "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_24_media_recheck.sql:301 @ 3bcc2c8017e6338ce4e90bdb91bbbb353e511a06",
       "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-3bcc2c80/mediaRecheck-pg18.txt",
-      "docs/reports/platform-sweep-2026-10/imac/server-review-3bcc2c80.md"
+      "docs/reports/platform-sweep-2026-10/imac/server-review-3bcc2c80.md",
+      "C/D: 9c0e35bd correction accepted. Exact migration24 appends4events across2cycles; actor/digest/note/chronology survive. UPDATE/DELETE and API privileges refused; rollback retains history.16/16 mediaRecheck-pg18 checks. See server-review-9c0e35bd.md."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "Append durable withhold/release events while keeping a separate current-state row; prove two complete cycles retain their history.",
+    "proposed_fix": "Implemented and independently accepted on source/disposable database; production application/catalog/runtime receipt remain grant-scoped.",
     "owner_decision_needed": false
   }
 ]

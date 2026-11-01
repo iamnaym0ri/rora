@@ -1,0 +1,68 @@
+{
+  "source": "9c0e35bd546119a7121a71c249f406db1f63ac47",
+  "base": "3bcc2c8017e6338ce4e90bdb91bbbb353e511a06",
+  "bindings": 349,
+  "mismatches": [],
+  "activationAllowed": false,
+  "changedBindings": [
+    "backend-logic/roraArch/contracts/accountDeletion.js",
+    "backend-logic/roraArch/services/messagingService.js",
+    "backend-logic/verseArch/verseService.js"
+  ],
+  "changedFiles": [
+    ".github/workflows/backend-suites.yml",
+    "backend-logic/mediaArch/withheldObjects.js",
+    "backend-logic/moderationArch/privilege/subjectMediaReviewService.js",
+    "backend-logic/roraArch/contracts/accountDeletion.js",
+    "backend-logic/roraArch/services/messagingService.js",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_24_media_recheck.rollback.sql",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_24_media_recheck.sql",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_25_hub_receipt_tombstones.rollback.sql",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_25_hub_receipt_tombstones.sql",
+    "backend-logic/tests/cs6HubReceiptLookup.test.mjs",
+    "backend-logic/tests/cs6ObjectFence.test.mjs",
+    "backend-logic/tests/cs6Recheck.test.mjs",
+    "backend-logic/tests/cs6RoomStatusAuthority.test.mjs",
+    "backend-logic/tests/hubReceiptTombstones.pgproof.mjs",
+    "backend-logic/tests/mediaRecheck.pgproof.mjs",
+    "backend-logic/tests/subjectMediaReview.test.mjs",
+    "backend-logic/verseArch/channelHub/contracts/sendIdempotencySchemas.js",
+    "backend-logic/verseArch/channelHub/send/reliableSendDbCodes.js",
+    "backend-logic/verseArch/channelHub/send/reliableSendService.js",
+    "backend-logic/verseArch/channelHub/send/sendReceiptLookup.js",
+    "backend-logic/verseArch/chat/roomOperation.js",
+    "backend-logic/verseArch/verseService.js",
+    "docs/reports/platform-sweep-2026-10/server/contracts/cs6-hub-receipt-contract.json",
+    "docs/reports/platform-sweep-2026-10/server/contracts/cs6-recheck-contract.json",
+    "docs/reports/platform-sweep-2026-10/server/contracts/cs6-room-retry-contract.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2/hub-receipt-tombstones-pgproof.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2/media-recheck-pgproof.txt",
+    "docs/reports/platform-sweep-2026-10/server/release-2-2-source.md",
+    "shared/legal/release.json"
+  ],
+  "unchangedTrees": {
+    "rora-frontend": true,
+    "rora-admin-portal": true,
+    "embed-worker": true,
+    "infra": true,
+    "backend-logic/priv-portal-dist": true,
+    "backend-logic/package-lock.json": true
+  },
+  "guards": {
+    "rora-frontend/vercel.json": {
+      "deploymentEnabled": false
+    },
+    "rora-landing/vercel.json": {
+      "deploymentEnabled": false
+    },
+    "rora-waitlist/vercel.json": {
+      "deploymentEnabled": false
+    }
+  },
+  "migrationHashes": {
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_24_media_recheck.rollback.sql": "cba9a671da77cb5aa71fce27025af674de9b82d994ae0bbfa8d7948ee88fe0b5",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_24_media_recheck.sql": "a9611a7201930df75fcbd05338c7b2fe6b697646a371cfa2a80bc1a94395532b",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_25_hub_receipt_tombstones.rollback.sql": "4d1adc26e16c640903558d6424ce5ab8ef080036628a7f88dff1de059b2c585d",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_25_hub_receipt_tombstones.sql": "f744e61fa19a80bffa393e150a826486ca216364913d9a5251e7fd67659cb3f7"
+  }
+}

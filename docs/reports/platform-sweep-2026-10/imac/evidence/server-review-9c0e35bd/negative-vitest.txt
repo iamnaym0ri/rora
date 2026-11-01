@@ -1,0 +1,58 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-9c0e35bd/negative-baseline
+
+[22:37:31.812] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+ ❯ hub-replay.test.mjs (1 test | 1 failed) 17ms
+   × REGRESSION: deleted receipt plus migration25 tombstone cannot authorize resend 15ms
+[22:37:33.387] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+ ❯ room-authority.test.mjs (1 test | 1 failed) 15ms
+   × REGRESSION: private room with no current authority returns minimal terminal receipt 14ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  hub-replay.test.mjs > REGRESSION: deleted receipt plus migration25 tombstone cannot authorize resend
+AssertionError: expected 'not_received' to be 'committed_unavailable' // Object.is equality
+
+Expected: "committed_unavailable"
+Received: "not_received"
+
+ ❯ hub-replay.test.mjs:68:23
+     66|  h.mem.tables.channel_hub_send_receipt_tombstones=[{...receiptRow(), d…
+     67|  const result=await h.ask();
+     68|  expect(result.state).toBe("committed_unavailable");
+       |                       ^
+     69|  expect(result.exactReplayAllowed).toBe(false);
+     70| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  room-authority.test.mjs > REGRESSION: private room with no current authority returns minimal terminal receipt
+AssertionError: expected 200 to be 410 // Object.is equality
+
+- Expected
++ Received
+
+- 410
++ 200
+
+ ❯ room-authority.test.mjs:95:25
+     93|  mocks.messages.set(MESSAGE,{id:MESSAGE,verse_type:"self_verse",channe…
+     94|  const res=await status();
+     95|  expect(res.statusCode).toBe(410);
+       |                         ^
+     96|  expect(res.body).toEqual({code:"operation_committed_unavailable",comm…
+     97|  expect(substrate.fetchSubAccountUserForRequest).not.toHaveBeenCalled(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed (2)
+   Start at  22:37:30
+   Duration  3.85s (transform 3.37s, setup 0ms, import 5.38s, tests 32ms, environment 0ms)
