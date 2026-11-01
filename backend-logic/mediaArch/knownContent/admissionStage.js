@@ -178,7 +178,9 @@ export function createKnownContentStage({
     }));
   }
 
-  async function admit({ bytes, mime, mediaClass, uploaderUserId, context = {}, reuseFrom = null }) {
+  // `reuse: false` (CS-6 item 5, the re-check of stored media): every matcher is asked; no clearance and no forward
+  // reuse applies. A known prior match still blocks, as for any admission.
+  async function admit({ bytes, mime, mediaClass, uploaderUserId, context = {}, reuseFrom = null, reuse = true }) {
     const plan = scanPlanFor(mime);
     if (!plan) throw PART_REFUSALS.unsupported();
     if (!Buffer.isBuffer(bytes) || !bytes.length) throw knownContentHeld();
@@ -252,14 +254,14 @@ export function createKnownContentStage({
     // window as any clearance, never past a prior match (checked above); images only (a file with parts needs
     // its own registered part set). No clearance is recorded for the forwarder, so a forward of a forward is
     // checked again. A miss, or any failure, means the ordinary check below.
-    if (reuseFrom && plan === "direct" && items.length === 1 && lookup !== null) {
+    if (reuse && reuseFrom && plan === "direct" && items.length === 1 && lookup !== null) {
       const source = Number(reuseFrom.ownerId);
       if ((await clearedDigests(source, [items[0].sha256])).has(items[0].sha256) && (await reuseConfirmed())) {
         log.info({ context: "knownContent.admission", reusedFrom: "released_source" }, "Known-content verdict reused for a forward");
         return { scanned: true, providers: registry.enabled.map((m) => m.id), parts: 0, latencyMs: 0, reused: 1, reusedFrom: "released_source" };
       }
     }
-    const cleared = lookup === null ? new Set() : await clearedDigests(uploaderUserId, items.map((item) => item.sha256));
+    const cleared = !reuse || lookup === null ? new Set() : await clearedDigests(uploaderUserId, items.map((item) => item.sha256));
     if (cleared.size && !(await reuseConfirmed())) cleared.clear();
     const toScan = items.filter((item) => !cleared.has(item.sha256));
     const scanPartsOf = () => items.filter((i) => i.part).map((i) => Object.freeze({ bytes: i.bytes, mime: i.mime, kind: i.part.kind, index: i.part.index }));
@@ -366,7 +368,27 @@ export function createKnownContentStage({
     return snapshot;
   }
 
-  return Object.freeze({ admit, recordDerivedClearance, healthSnapshot });
+  /**
+   * CS-6 item 5 (PS-SAFE-API-912; migration PLATFORM_SWEEP 24, contract cs6-recheck-2026-11-01.1): re-check STORED
+   * bytes against the providers' current lists. The same pipeline as admission (readiness, parts, every enabled
+   * matcher, prior matches, the fence) with no clearance reused, and on a match the NORMAL match handling: sealed
+   * evidence, the case, the owner's suspension (the ban layer then hides the account's content and the byte
+   * authority refuses its media), the report and the owner alert. Nothing is said to any user. It answers instead
+   * of throwing: 'clear' | 'match' | 'refused' (a type or size the scan cannot take) | 'held' (not ready, a matcher
+   * error or a missing parts worker: retry later).
+   */
+  async function recheck({ bytes, mime, mediaClass = null, ownerUserId = null, context = {} }) {
+    try {
+      await admit({ bytes, mime, mediaClass, uploaderUserId: ownerUserId, context: { ...context, recheck: true }, reuse: false });
+      return "clear";
+    } catch (error) {
+      if (error?.knownContent === "blocked") return "match";
+      if (error?.knownContent === "refused") return "refused";
+      return "held";
+    }
+  }
+
+  return Object.freeze({ admit, recheck, recordDerivedClearance, healthSnapshot });
 }
 
 let defaultStage = null;
@@ -412,6 +434,13 @@ export async function recordDerivedKnownContentClearance(args) {
   const current = stage();
   if (typeof current.recordDerivedClearance !== "function") return;
   try { await current.recordDerivedClearance(args); } catch { /* the next forward is checked again */ }
+}
+
+/** CS-6 item 5: re-check stored bytes ('clear' | 'match' | 'refused' | 'held'); see createKnownContentStage. */
+export async function recheckKnownContent(args) {
+  const current = stage();
+  if (typeof current.recheck !== "function") return "held";
+  try { return await current.recheck(args); } catch { return "held"; }
 }
 
 /** The compact summary each platform heartbeat tick carries (public-safe). */

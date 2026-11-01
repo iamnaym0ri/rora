@@ -35,6 +35,7 @@ import {
   contentDispositionHeader,
 } from "./mediaContract.js";
 import { storageOrigin } from "./mediaReference.js";
+import { noteMediaViewed } from "./recheck/viewNote.js";
 
 const pipelineAsync = promisify(pipeline);
 
@@ -255,6 +256,8 @@ export async function streamStorageObject({
 }) {
   const method = String(req?.method || "GET").toUpperCase() === "HEAD" ? "HEAD" : "GET";
   const controller = new AbortController();
+  // CS-6 item 5: re-check on view, in the background (no permission decision; it never changes this response).
+  void noteMediaViewed({ bucket, objectKey });
 
   // Two independent reasons to abort, wired before the request is issued so a
   // client that disconnects during connect is still honoured.

@@ -13,7 +13,7 @@ export const REPOSITORY = 'iamnaym0ri/rora';
 export const REQUIRED = Object.freeze([
   { workflow: 'Rora Baseline Checks', jobs: ['Frontend Lint And Build', 'Backend Syntax Gate', 'Protected Data Codec', 'Admin Control Plane'] },
   { workflow: 'Secret Scan', jobs: ['Tracked Source Secret Guardrail', 'History Secret Scan'] },
-  { workflow: 'Rora Backend Suites', jobs: ['Backend Vitest (whole suite)', 'Security Node Suites', 'Legal Artifact Integrity'] },
+  { workflow: 'Rora Backend Suites', jobs: ['Backend Vitest (whole suite)', 'Security Node Suites', 'Embed Worker Proofs', 'Legal Artifact Integrity'] },
 ]);
 
 const SHA = /^[0-9a-f]{40}$/;

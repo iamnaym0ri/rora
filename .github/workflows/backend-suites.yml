@@ -87,7 +87,8 @@ jobs:
       # audit role, parent links and controls, age-signal sequences, and (release 2.1) migration 21's
       # oauth_identities revoke plus the Apple token column, and (release 2.2, PS-SEC-DB-063) the lock-first
       # rollbacks of 01, 04, 06, 11, 12 and 13 against a write in flight, and migration 22's reliable
-      # native room sends (CS6-ROOM-RETRY), and migration 23's L2 prescreen queue (CS6-PRESEND-1 part B).
+      # native room sends (CS6-ROOM-RETRY), migration 23's L2 prescreen queue (CS6-PRESEND-1 part B),
+      # and migration 24's rolling re-check of stored media (CS-6 item 5; ships OFF).
       - name: Migration and security proofs (disposable PostgreSQL 17)
         working-directory: backend-logic
         run: |
@@ -105,11 +106,30 @@ jobs:
             tests/migration21OauthIdentities.pgproof.mjs \
             tests/rollbackLockFirst.pgproof.mjs \
             tests/verseChatOperations.pgproof.mjs \
-            tests/mediaPrescreen.pgproof.mjs; do
+            tests/mediaPrescreen.pgproof.mjs \
+            tests/mediaRecheck.pgproof.mjs; do
             echo "::group::$proof"
             node "$proof"
             echo "::endgroup::"
           done
+
+  worker-proofs:
+    name: Embed Worker Proofs
+    # Release 2.2 (coordinator, after #1626): the media worker's contract proofs gate worker changes like the
+    # backend's. Standard library only: no package install, no network, no secret (run_worker_proofs.py --ci).
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Worker contract proofs
+        run: python embed-worker/proofs/run_worker_proofs.py --ci
 
   legal:
     name: Legal Artifact Integrity

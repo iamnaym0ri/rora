@@ -18,7 +18,7 @@
 | 1b | **CS6-HUB-RELEASE-RECEIPT** (android #1603) | **done**: contract `cs6-hub-receipt-2026-11-01.1`, route and tests (§2) |
 | 1c | **CS6-ROOM-RETRY** (android #1603) | **done**: contract **`cs6-room-retry-2026-11-01.2`** (code-generated examples), database layer (migration 22, proof 23/23) and API (§4, §4.1) |
 | 1d | **CS6-PRESEND-1** (android #1603) | **done**: contract **`cs6-presend-2026-11-01.2`** (§4.2, §4.3). Part A (stage on selection with the existing stage routes, L1 at stage) is live behaviour. Part B (the L2 prescreen of a stored stage: migration 23, the API enqueue, the worker lane) is built and goes live with the 2.2 grant |
-| 2 | CS-6 item 5, the rolling re-scan (first full pass OFF until the owner approves it in the 2.2 grant) | open |
+| 2 | CS-6 item 5, the rolling re-scan (first full pass OFF until the owner approves it in the 2.2 grant) | **built, OFF**: contract **`cs6-recheck-2026-11-01.1`**, migration 24, the essential job and re-check on view (§4.4). The grant switch is named there |
 | 3 | PS-OPS-INFRA-036: the off-site copy to R2 `offsite-backups` as data-host grant steps, plus the website-only backup wording (LEGAL-SLIP-1) | open |
 | 4 | **PS-SEC-DB-063** (directive after #1604) | **done** (§3) |
 
@@ -204,6 +204,55 @@
   - **D-066 runtime read:** the pgproof proves the grant shape. The read through the backend's runtime identity is a grant step after migration 23 is applied (listed in the 2.2 proposal).
   - **Deploy units:** 2.2 now includes the embed worker and migration 23.
 
+### 4.4 CS-6 item 5 (chunk 6): the rolling re-check of stored media, shipped OFF
+
+- **Contract `cs6-recheck-2026-11-01.1`** (`contracts/cs6-recheck-contract.json`); `cs6Recheck.test` (**14/14**) pins the switch, its defaults, the priority tables and the exclusions to the code. Clients do nothing.
+- **THE SWITCH (the grant line):** run as the database owner in the owner's grant session (no API role can execute it):
+  - **On:** `SELECT public.set_media_recheck_mode_v1('on', '<grant reference: first full pass approved, covers PS-U.05>');`
+  - **Off, at any time:** `SELECT public.set_media_recheck_mode_v1('off', '<reason>');`
+  - It takes effect at the next scheduler tick, within a minute. No variable and no deploy are involved. Every change is logged (`media_recheck_mode_log`: mode, note, database user).
+  - Switching on starts **cycle 1 = the first full pass**. Every stored object in the API's media buckets is re-checked once, most visible and newest first. **That is the PS-U.05 backfill, so the same grant line lifts the owner's 30 Oct no-backfill decision.**
+  - **Rate:** the optional 3rd/4th arguments set the batch per tick (1..20, **default 4 a minute, PROPOSED**) and the minimum time between cycle starts (at least 1 day, **default 7 days, PROPOSED**). There is no published Arachnid limit (O-11), and a 429 is retried with backoff.
+- **OWNER DECISION at the grant: when to switch on.**
+  - The v2 policy (effective 2 Dec) already says "Stored images and videos may be re-checked later against updated lists".
+  - The served policy until then (v1 plus the `safety-checks-interim` notice) describes checks at upload only.
+  - So either switch on after v2 is in force, or accept the interim notice for an earlier start. No text change is proposed and no email is needed.
+- **Migration 24 `PLATFORM_SWEEP_2026-11-01_24_media_recheck.sql`** (sha256 `25c97029514956b58d725a7aa53f1823d83e00aa9facc0e339e377a539f360aa`; pre-approved; additive, new objects only; sensitive in effect once ON because it can suspend accounts). Not applied.
+  - **Tables:** `media_recheck_control` (one row: mode default `off`, cycle, batch, interval), `media_recheck_mode_log` (append-only) and `media_recheck_items` (one row per stored object: location, last cycle checked, outcome, retry state, last opened; never content or a digest). RLS is on; nothing is granted on the tables to anon, authenticated or service_role.
+  - **`media_recheck_tick_v1` (service_role):** OFF returns `{mode:'off'}` and does nothing. ON, it:
+    - starts or advances the cycle;
+    - inventories new objects (500 a tick, the API's buckets only, never `child-safety-evidence`) and forgets deleted ones;
+    - claims a batch with SKIP LOCKED under the control-row lock. Order: opened since the last check; then media others can see (`user_profiles`, `verse_sub_accounts`, `rora_posts`, `verses`, `verse_boards`, `verse_resources`); then messages from the last 30 days; then other referenced objects; then unreferenced objects; newest first in each;
+    - **excludes** deleted media (a non-live removal fence, a deleted object record, all references inactive) and media under a legal hold (`child_safety_preserved_media` in force). An object that matched is never claimed again.
+    - The owner it hands out is the object record's owner, else the single active reference owner, else none (never a guess).
+  - `finish_media_recheck_v1`: only the claiming worker records an outcome; `held` backs off (5 minutes, doubling, at most 24 h).
+  - `request_media_recheck_v1`: re-check on view. `media_recheck_status_v1`: mode, cycle and progress, never outcomes.
+- **Rollback `…_24_media_recheck.rollback.sql`** (sha256 `5e1a38f3454fd66a40c05dbef9af6e30acd960fa38d941ea602b7f419292489a`):
+  - lock-first (all three tables ACCESS EXCLUSIVE before the guard; READ COMMITTED);
+  - it refuses while ON, while a claim is in flight, and once the switch has ever been used. After first use the off path is the switch, which keeps the approval log.
+- **API:**
+  - The L1 stage gains `recheck` (`admit` with `reuse: false`). Every matcher is asked and no clearance is reused; prior matches and the fence still apply. A match runs the normal match handling: seal, case, suspension (the ban layer then hides the account's content and the byte authority refuses its media), session revocation, report and owner alert. It answers `clear` / `match` / `refused` / `held` instead of throwing. Uploads are unchanged: clearance reuse is pinned both ways.
+  - `mediaArch/recheck/mediaRecheck.js` is the essential job `essential.media_recheck`, run once a minute under its lease. It reads each claimed object's bytes, takes the type from storage metadata or else the extension, re-checks, then records the outcome. A `held` answer ends the batch. No counts out.
+  - `mediaArch/recheck/viewNote.js` holds re-check on view. The byte streamer (`storageObjectStream.js`, the one browser byte path) notes each served object in the background. It notes only while the same process's tick saw ON within 5 minutes, once per object per 10 minutes. **With the switch OFF it makes no call at all.**
+  - The operator alert hint is `essential.media_recheck`.
+- **Evidence:**
+  - `mediaRecheck.pgproof` **13/13** (`evidence/release-2-2/media-recheck-pgproof.txt`), in CI. It covers grants and the D-066 shape; OFF does nothing; the switch is owner-only and logged; the inventory takes media buckets only; priority order; exclusions (fence, deleted record, inactive refs, hold in force vs lapsed); owner resolution; finish ownership, backoff and matches never again; cycle completion, rest and cycle 2; on view; deleted objects forgotten; two replicas never claiming the same object; rollback refusals; and the rollback race with a negative control (without the lock the owner's log row is lost).
+  - `cs6Recheck.test` **14/14**: the real stage with a mocked match (no real or simulated imagery; benign generated squares), the runner over an in-memory database and storage, the view-note gating, and the contract pins.
+  - `mainBatch4ShareAvatars` caught an early version of the view note that called the database while OFF; the version above makes none.
+- **Limits (UNRESOLVED for the coordinator, none blocks):**
+  - A match on an object with **no single owner** (shared or seed media) opens the case and alerts the owner but suspends nobody, so the object stays served until the operator removes it. An automatic object fence would change the byte authority (sensitive live patch); it is not built.
+  - Ranking uses reference lookups per due object: fine for hundreds of objects, but a stored tier index is needed at a much larger scale.
+  - Images are re-checked as stored (Rora's re-encoded copy), not as originally uploaded.
+
+### 4.5 Embed-worker proofs in CI (coordinator add-on after #1626)
+
+- **New job "Embed Worker Proofs"** in Rora Backend Suites: Python 3.12, no package install, no network, no secret. It runs `embed-worker/proofs/run_worker_proofs.py --ci`. `infra/release/ciGate.mjs` now requires it (ciGate 11/11).
+- **The `--ci` list:** `media_policy_contract`, `content_tier_contract`, `database_url_contract`, `scan_parts_contract`, `scan_failed_contract`, `prescreen_contract`, **6/6**. Each also passes with site-packages disabled (`python3 -S -I`), as on a bare runner (`evidence/release-2-2/worker-proofs-ci.txt`).
+- **Kept local, and why** (no provider credential needed for any of them):
+  - `google_credentials_contract`, `vision_rendition_contract`, `video_adapter_contract`, `specialist_and_result_contract`, `safety_providers_contract`, `safety_unanswered_contract`, `publication_pipeline_contract` and `verify_tool_contract` need the worker's packages (fastapi, pillow, google-auth, requests, httpx). `check_go` refuses a package install in this relay task, so they cannot be proved here before being made required.
+  - The Docker ones (`media_dispatch_pg`, `video_e2e_pg`, `integration_real_migrations_pg`) need the rehearsal database.
+  - Adding the package-backed list to the job is a one-line follow-up once a session that may install them proves it.
+
 ## 5. Checks on this branch (so far)
 
 - whole backend vitest **3712/3712**, 258 files (3704 + the 8 new);
@@ -213,15 +262,16 @@
 - chunk 2: whole vitest still **3712/3712**; `verseChatOperations` 23/23.
 - chunk 3: whole vitest **3721/3721**, 259 files (+9 room retry); `check:syntax` 0; 349/349 after the four binding refreshes.
 - chunk 5 (part B): whole vitest **3737/3737**, 261 files (+7 prescreen, +1 presend pin); `check:syntax` 0; `ciGate.test` 11/11; `stagedMediaUpload` 4/4 and `msgMediaSafetyUnits` 23/23 (node:test); 349/349 with `activationAllowed=false` after four refreshes (`accountDeletion.js` `6da56339` → `24f47473`, `stagedMediaUpload.js` `3b726800` → `43ab45a9`, `attachmentService.js` `578a78c4` → `27afdf0e`, `rora_embed_worker.py` `8fe285f5` → `b92851d8`); `checkLegalRelease` shows only the 4 inherited issues; secret scan passed.
+- chunk 6 (item 5 + worker CI): whole vitest **3751/3751**, 262 files (+14 re-check); `check:syntax` 0; `ciGate.test` 11/11; node:test `msgMediaSafetyUnits` 23/23, `operatorMediaUpload` 1/1, `stagedMediaUpload` 4/4 (`mobileRetention.proof` environmental, as on the base); 349/349 with `activationAllowed=false` after two refreshes (`storageObjectStream.js` `891f4f0b` → `90675f92`, `accountLifecycleScheduler.js` `c6c4779b` → `c51d3f04`); `checkLegalRelease` shows only the 4 inherited issues; secret scan passed.
 
 ## 6. Next on this branch (order)
 
 1. ~~**CS6-ROOM-RETRY, API chunk**~~ **done (§4.1).** Was: wire `Idempotency-Key` and `replacesMessageId` into `sendChatMessage` (replay, error mapping); add the status and cancel routes; map held-text durability (scope `route:verse_chat POST /chat/send` → `verse_chat_operation_receipts`); add the retention prune for both tables; generate the response examples (`.2`). Originally: a native-room idempotent replacement send with exact status and a canonical receipt, covering predefined (verseType/channelKey) and self-Verse (verseId/room/channel) routing. It keeps one durable replacement per failed original, with its text/reply/file identity re-checked, and the replacement receipt is durable before the original is deleted. It needs a durable operation record: reuse `client_operation_receipts` if it fits, otherwise a pre-approved migration with its proof.
 2. ~~**CS6-PRESEND-1 part B**~~ **done (§4.3).** Was: the L2 prescreen lane: a queue (migration 23), the enqueue at the four stage-stored points, a worker lane that screens into `media_screening_results` only, and the proof that the subject's screening reuses it. Part A and the contract are done (§4.2). Originally: pre-content attachment start, status and disposal, and the commit reference on every listed surface. It reuses the existing stages (Main/native DM staging, Hub selection staging) where possible.
-3. **CS-6 item 5 (next):** the rolling re-scan. It builds the re-check job (visible media first; deleted and held media excluded; low rate; re-check on view without delay; normal L1 handling; invisible to users) with the **first full pass OFF**.
+3. ~~**CS-6 item 5**~~ **built, OFF (§4.4).** Was: the rolling re-scan. It builds the re-check job (visible media first; deleted and held media excluded; low rate; re-check on view without delay; normal L1 handling; invisible to users) with the **first full pass OFF**.
    - **The coordinator's question "can one approval cover both?": yes.** The first full pass of the rolling re-check scans every stored image once, which is what PS-U.05's backfill would do. One grant line can approve "the first full pass of the rolling re-check (which also performs the PS-U.05 backfill)".
    - The owner's 30 Oct no-backfill decision then needs the owner's word to be lifted, in that grant.
-4. **036 and LEGAL-SLIP-1:** the off-site copy (data-host grant steps), the corrected current-policy paragraph (an interim notice), and the lightest correction of the upcoming v2 text. Anything that would move 2 December or need a user email is flagged for the owner, not done.
+4. **036 and LEGAL-SLIP-1 (next):** the off-site copy (data-host grant steps), the corrected current-policy paragraph (an interim notice), and the lightest correction of the upcoming v2 text. Anything that would move 2 December or need a user email is flagged for the owner, not done.
 5. One server-source: the whole delta on `server/platform-sweep-22-r` with full CI, the cumulative android binding request folded, and the iMac's delta review from R2.1.
 
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-source.md
