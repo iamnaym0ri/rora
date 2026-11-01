@@ -109,7 +109,12 @@ test('fresh owner session retrieves clean/private posts and only safe withheld m
     const item = response.body.items.find(row => row.id === posts[key].id);
     assert.equal(item.unavailable, true); assert.equal(item.textContent, null); assert.equal(item.caption, null); assert.deepEqual(item.media, []); assert.deepEqual(item.mentions, []); assert.equal(item.videoMeta, null);
     assert.equal(item.publication.status, key === 'removed' ? 'removed' : key === 'prohibited' ? 'unavailable' : 'in_review');
-    if (['held', 'quarantined'].includes(key)) assert.deepEqual(item.review, { status: 'in_review', reason: 'fixture_review' });
+    // PS-FUNC-API-065: additive stage + owner admission view (a fixture hold reason is a person's queue).
+    if (['held', 'quarantined'].includes(key)) {
+      const { since, ...admission } = item.review.admission;
+      assert.deepEqual({ ...item.review, admission }, { status: 'in_review', reason: 'fixture_review', stage: 'human', admission: { state: 'awaiting_review' } });
+      assert.ok(Number.isFinite(Date.parse(since)));
+    }
   }
   const media = response.body.items.find(row => row.id === posts.public.id).media;
   assert.ok(media.length); assert.ok(JSON.stringify(media).includes('https://api.rorasocial.com/media/')); assert.ok(!JSON.stringify(media).includes('storage.profile-posts.invalid'));

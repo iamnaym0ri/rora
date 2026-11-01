@@ -183,6 +183,7 @@ import { callHandler as callVerseHandlerInProcess } from "./translation/core/req
 // Registers the Verse release effects with the outbox drainer (side effect).
 import "./services/mediaReleaseEffects.js";
 import { GATE_OUTCOMES, gateBlockFor, screenForPublication } from "../moderationArch/moderation/publicationGate.js";
+import { publicationReviewForHeldBlock } from "../moderationArch/moderation/publicationReview.js";
 import { EDIT_DECISIONS, metadataWithEditGate, screenPostEdit } from "../moderationArch/moderation/publicationEditGate.js";
 import { logger } from "../shared/logger.js";
 import { beginFeedObservation, FEED_STAGES } from "./shared/feedObservability.js";
@@ -14389,7 +14390,9 @@ export async function createAestheticPost(req, res) {
       }
     }
     res.json({ ok: true, postId: post.id, post: projectVersePostForResponse(post),
-      ...(gateBlock?.hold ? { review: { status: "in_review", reason: gateBlock.holdReason } } : {}) });
+      // PS-FUNC-API-065: the stage and the owner admission view say whether this is
+      // an automated check (normal post for the author) or a person's queue.
+      ...(gateBlock?.hold ? { review: publicationReviewForHeldBlock(gateBlock) } : {}) });
   } catch (e) {
     logger.error({ err: e, context: 'createAestheticPost' }, 'Create aesthetic post failed');
     // A keyed Reader create never answers an ambiguous failure as definitive:

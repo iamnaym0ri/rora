@@ -10,6 +10,7 @@ import { buildCursor, toMainContentRow } from '../contracts/mainContentContract.
 import { classifyContent, mayAccess, shouldBlur } from '../contracts/contentEligibility.js';
 import { viewerFor } from './contentAccessService.js';
 import { getSubjectStatesBatch } from '../../moderationArch/moderation/repository.js';
+import { publicationReviewFromState } from '../../moderationArch/moderation/publicationReview.js';
 import { projectMediaUrl } from '../../mediaArch/mediaProjection.js';
 
 const SCAN_PAGE = 80;
@@ -76,7 +77,9 @@ export async function listProfileMainPosts(req, res) {
         const inReview = pending && ['soft_hidden', 'quarantined'].includes(visibility);
         selected.push({ row, readable, classification,
           publication: { status: inReview ? 'in_review' : visibility === 'removed' ? 'removed' : readable ? 'published' : 'unavailable', canDelete: isOwnProfile },
-          review: inReview ? { status: 'in_review', reason: state.metadata?.publicationGate?.holdReason || 'awaiting_human_review' } : null,
+          // PS-FUNC-API-065: stage + the owner admission view. Only the author ever
+          // reaches a held row (others skip unreadable rows above).
+          review: inReview && isOwnProfile ? publicationReviewFromState(state) : null,
         });
         if (selected.length > limit) break;
       }

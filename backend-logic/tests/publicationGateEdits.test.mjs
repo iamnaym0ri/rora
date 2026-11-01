@@ -46,6 +46,8 @@ const mocks = vi.hoisted(() => {
     rpcCalls: [],
     legacyUploads: [],
     workRow: null,
+    // PS-FUNC-API-065: a fixed gate verdict for one create (null = the real gate).
+    gateOverride: null,
   };
 });
 
@@ -146,6 +148,12 @@ vi.mock("../roraArch/models/feedModel.js", async (importOriginal) => ({
     return { id: 77001, user_id: userId, metadata: metadata ?? {} };
   }),
 }));
+// PS-FUNC-API-065: an automated hold needs a media verdict this harness cannot
+// stage, so one test at a time may fix the verdict; everything else runs the real gate.
+vi.mock("../moderationArch/moderation/publicationGate.js", async (importOriginal) => {
+  const real = await importOriginal();
+  return { ...real, screenForPublication: vi.fn(async (...args) => (mocks.gateOverride ? structuredClone(mocks.gateOverride) : real.screenForPublication(...args))) };
+});
 vi.mock("../moderationArch/moderationHooks.js", async (importOriginal) => ({
   ...(await importOriginal()),
   filterPosts: vi.fn(async (rows) => mocks.withheld ? [] : rows),
@@ -162,6 +170,7 @@ const feedService = await import("../roraArch/services/feedService.js");
 // Worker parity and stale-metadata release are separately proven by
 // recipePublication.contract.mjs against the real Python functions.
 const { sourceRevisionFor } = await import("../moderationArch/moderation/publicationGate.js");
+const { getPostPublicationReview } = await import("../moderationArch/moderation/publicationReview.js");
 const { mediaUrlForObject, resetMediaReferenceKeys } = await import("../mediaArch/mediaReference.js");
 
 const USER = 7;
@@ -203,6 +212,7 @@ beforeEach(() => {
   mocks.creates.length = 0;
   mocks.workRow = null;
   mocks.policyReads.autoRemove = 0;
+  mocks.gateOverride = null;
   mocks.state = { visibility_state: "visible", decision_state: "clean", actioned_by: null, metadata: {} };
   mocks.existingPost = { id: POST, user_id: USER, text_content: "A harmless caption", media: [ORIGINAL], metadata: { primaryAesthetic: null, allowComments: true } };
   mocks.updates.length = 0;
@@ -598,5 +608,126 @@ describe("Showcase typed writer", () => {
     const response = await mutate({ title: "New harmless title" });
     expect(response.review.reason).toBe("provider_unavailable");
     expect(mocks.rpcCalls[0].args.p_patch.moderationGate).toMatchObject({ hold: true });
+  });
+});
+
+// PS-FUNC-API-065 (release 2.2.2; live classification #1695): a create answered
+// `review: { status, reason }` only, so the author's app could not tell an
+// automated check (released by the machine in seconds) from a person's queue and
+// showed the review notice for both. The create now answers the stage and the
+// owner admission view, exactly as every later read of the same state does.
+// Additive: status and reason are unchanged; the hold itself never changes.
+describe("PS-FUNC-API-065: a held create answers the stage and the owner admission view", () => {
+  const COVER = "00000000-0000-4000-8000-000000000012";
+  const AUTOMATED = Object.freeze({ outcome: "held", holdReason: "uncertain_result", reasonCodes: [], checks: {} });
+  const RESTRICTED = Object.freeze({ outcome: "held", holdReason: "awaiting_human_review", reasonCodes: ["child_safety_review_priority"], checks: {} });
+  const GATE_ERROR = Object.freeze({ outcome: "held", holdReason: "uncertain_result", reasonCodes: [], checks: {}, operationalError: "gate_error" });
+  const UNCONFIGURED = Object.freeze({ outcome: "held", holdReason: "provider_unavailable", reasonCodes: [], checks: {}, operationalError: "required_capability_unavailable" });
+  const createReader = async (excerpt = "A harmless excerpt") => {
+    const response = res();
+    await verseService.createAestheticPost({
+      headers: {}, user: { id: USER }, params: {}, query: {}, files: [],
+      body: { meta: JSON.stringify({ caption: "A harmless body", reader: { title: "Harmless title", excerpt } }) },
+      verseCtx: { userId: USER, verseId: 41, verseType: "aesthetic_club", subaccount: { id: 9101, user_id: USER }, manifest: { recipe: { key: "reader" } } },
+    }, response);
+    return response;
+  };
+  const createShowcase = (title = "Harmless title") => showcase.createShowcaseWork({ verseId: 41, userId: USER, body: {
+    idempotencyKey: "00000000-0000-4000-8000-0000000000a1", showcase: { title, coverResourceId: COVER } } });
+  // The row the publication-gate insert trigger writes for a held block (TRACK_B_2026-09-23).
+  const materialised = (block) => ({ visibility_state: "soft_hidden", decision_state: "pending_review",
+    reason_codes: block.reasonCodes || [], metadata: { publicationGate: block }, updated_at: "2026-11-01T00:00:00.000Z" });
+  const stored = () => mocks.creates[0].metadata.moderationGate;
+  const agreesWithLaterRead = async (review) => {
+    mocks.state = materialised(stored());
+    expect(await getPostPublicationReview(POST)).toEqual(review);
+  };
+
+  test("Aesthetic/Reader create: an automated check says automated / checking, and the hold is unchanged", async () => {
+    mocks.gateOverride = AUTOMATED;
+    const response = await createReader();
+    expect(response.statusCode).toBe(200);
+    expect(stored()).toMatchObject({ hold: true, holdReason: "uncertain_result", reasonCodes: [] });
+    expect(response.body.review).toEqual({ status: "in_review", reason: "uncertain_result", stage: "automated",
+      admission: { state: "checking", since: stored().heldAt } });
+    await agreesWithLaterRead(response.body.review);
+  });
+  test("Aesthetic/Reader create: a person's queue stays human / awaiting_review, with the owner-safe reason", async () => {
+    const response = await createReader("edit-gate-held-fixture");
+    expect(response.statusCode).toBe(200);
+    expect(stored()).toMatchObject({ hold: true, holdReason: "awaiting_human_review", reasonCodes: ["targeted_harassment"] });
+    expect(response.body.review).toEqual({ status: "in_review", reason: "awaiting_human_review", stage: "human",
+      admission: { state: "awaiting_review", since: stored().heldAt, reasonCode: "targeted_harassment" } });
+    await agreesWithLaterRead(response.body.review);
+  });
+  test("a restricted child-safety code is never named to the author; the stored block keeps it", async () => {
+    mocks.gateOverride = RESTRICTED;
+    const response = await createReader();
+    expect(stored().reasonCodes).toEqual(["child_safety_review_priority"]);
+    expect(response.body.review).toEqual({ status: "in_review", reason: "awaiting_human_review", stage: "human",
+      admission: { state: "awaiting_review", since: stored().heldAt } });
+    // (The post projection echoes metadata.moderationGate, which the gate only ever
+    // fills with non-restricted codes; recorded separately, out of this scope.)
+    expect(JSON.stringify(response.body.review)).not.toContain("child_safety_review_priority");
+    await agreesWithLaterRead(response.body.review);
+  });
+  test.each([["gate error", GATE_ERROR], ["required check switched off", UNCONFIGURED]])(
+    "an uncertain hold (%s) is never called automated", async (_label, verdict) => {
+      mocks.gateOverride = verdict;
+      const response = await createReader();
+      expect(stored().hold).toBe(true);
+      expect(response.body.review).toMatchObject({ status: "in_review", stage: "human", admission: { state: "awaiting_review" } });
+      await agreesWithLaterRead(response.body.review);
+    });
+  test("an approved create still answers no review", async () => {
+    const response = await createReader();
+    expect(response.statusCode).toBe(200);
+    expect(stored()).toBeUndefined();
+    expect(response.body.review).toBeUndefined();
+  });
+  test("Showcase create: automated says automated / checking; a person's queue stays human", async () => {
+    mocks.recipeKey = "showcase_wall";
+    mocks.workRow = null;
+    mocks.gateOverride = AUTOMATED;
+    const automated = await createShowcase();
+    expect(stored().hold).toBe(true);
+    expect(automated.review).toEqual({ status: "in_review", reason: "uncertain_result", stage: "automated",
+      admission: { state: "checking", since: stored().heldAt } });
+    await agreesWithLaterRead(automated.review);
+
+    mocks.creates.length = 0;
+    mocks.workRow = null;
+    mocks.gateOverride = null;
+    const human = await createShowcase("edit-gate-held-fixture");
+    expect(human.review).toEqual({ status: "in_review", reason: "awaiting_human_review", stage: "human",
+      admission: { state: "awaiting_review", since: stored().heldAt, reasonCode: "targeted_harassment" } });
+    await agreesWithLaterRead(human.review);
+  });
+  test("Showcase create: a restricted code is withheld and an approved create has no review", async () => {
+    mocks.recipeKey = "showcase_wall";
+    mocks.workRow = null;
+    mocks.gateOverride = RESTRICTED;
+    const restricted = await createShowcase();
+    expect(restricted.review).toEqual({ status: "in_review", reason: "awaiting_human_review", stage: "human",
+      admission: { state: "awaiting_review", since: stored().heldAt } });
+    mocks.creates.length = 0;
+    mocks.workRow = null;
+    mocks.gateOverride = null;
+    expect((await createShowcase()).review).toBeUndefined();
+  });
+  test("author feedback reads (Main create, replays, edits) name no restricted code the worker wrote", async () => {
+    // A post the machine check escalated: the state carries a restricted code
+    // (only privileged viewers may see it). getPostPublicationReview answers
+    // the author, so it uses the owner view.
+    mocks.state = { visibility_state: "quarantined", decision_state: "pending_review", reason_codes: ["child_safety_review_priority"],
+      metadata: { publicationGate: { hold: true, holdReason: "uncertain_result", reasonCodes: [], heldAt: "2026-11-01T00:00:00.000Z" } },
+      updated_at: "2026-11-01T00:00:05.000Z" };
+    const review = await getPostPublicationReview(POST);
+    expect(review).toEqual({ status: "in_review", reason: "uncertain_result", stage: "human",
+      admission: { state: "awaiting_review", since: "2026-11-01T00:00:00.000Z" } });
+    expect(JSON.stringify(review)).not.toContain("child_safety_review_priority");
+    // An ordinary code stays visible to the author, as before.
+    mocks.state = { ...mocks.state, reason_codes: ["targeted_harassment"] };
+    expect((await getPostPublicationReview(POST)).admission.reasonCode).toBe("targeted_harassment");
   });
 });
