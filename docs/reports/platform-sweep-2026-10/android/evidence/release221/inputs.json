@@ -1,0 +1,37 @@
+{
+  "release": "e298456f4e6fdee3d46066e6f6bc922e0e666d42",
+  "artifacts": [
+    {
+      "commit": "93ff98f657b10948eaef49e6e63e41c67a014245",
+      "path": "release-proposal-2-2-1.md",
+      "sha256": "559b8dec8b0a3bf22714d233a295e807a7bbab2543c8e1591b026dc800d6fd94"
+    },
+    {
+      "commit": "93ff98f657b10948eaef49e6e63e41c67a014245",
+      "path": "release-2-2-1/assembly-checks.txt",
+      "sha256": "df7b1278dc7fbda3074924cad174cac4feae09d10e11521047de181f592cc778"
+    },
+    {
+      "commit": "93ff98f657b10948eaef49e6e63e41c67a014245",
+      "path": "evidence/release-2-2-application.md",
+      "sha256": "8291e0d20ab8ddaebe21b49d8c5e805eb4768140cbe9dc5ffd0f2ee687a8027b"
+    },
+    {
+      "commit": "0925e290c1addd3aea402588710208d759ea13a7",
+      "path": "release-2-2-1-deploy-verification.md",
+      "sha256": "2d8e9baaf91a6a45b4d67bb9c7faa5668532450a84994e5987467fb21c5ec38e"
+    },
+    {
+      "commit": "0925e290c1addd3aea402588710208d759ea13a7",
+      "path": "evidence/release-2-2-1-verify/probes.txt",
+      "sha256": "9d00c600d7e95810f9e2ee7dbd8e516b5674ba529b246817b9ecded3ec2b82e7"
+    },
+    {
+      "commit": "0925e290c1addd3aea402588710208d759ea13a7",
+      "path": "evidence/release-2-2-1-verify/catalog-verify-results.json",
+      "sha256": "a391e51c883c1cffb7277c8db31fc248e62af38652659635fb17dcf5618ad682"
+    }
+  ],
+  "clientMatches": "9b6e919c",
+  "deploymentGuards": false
+}

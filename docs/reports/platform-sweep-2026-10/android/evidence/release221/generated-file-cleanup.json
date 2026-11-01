@@ -1,0 +1,18 @@
+[
+  {
+    "at": "2026-11-01T21:54:25.614Z",
+    "file": "sweep-release221-dm-20261101.png",
+    "sha256": "cc0def8e92ba6ad059304203d81a652b58abc8ebed258e25c13c4c66094aaaad",
+    "deviceHash": "cc0def8e92ba6ad059304203d81a652b58abc8ebed258e25c13c4c66094aaaad",
+    "bytes": 11634,
+    "absence": "absent"
+  },
+  {
+    "at": "2026-11-01T21:54:25.890Z",
+    "file": "sweep-release221-post-20261101.png",
+    "sha256": "f779240b7d5fd51b350c54bad3670dd216092ad8c93c3a8b4f44b8082c515640",
+    "deviceHash": "f779240b7d5fd51b350c54bad3670dd216092ad8c93c3a8b4f44b8082c515640",
+    "bytes": 11813,
+    "absence": "absent"
+  }
+]

@@ -599,3 +599,12 @@ C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md
 ## PS-FUNC-WEB-064 terminal saved records, 1 Nov 2026
 
 Server #1671 narrowed the remaining issue to terminal records. This containing commit adds local Dismiss on native Hub, Look Into Hub media and replacement recovery, plus the approved expired-room P3. See ps064-terminal-dismiss.md and evidence/ps064-terminal/verification.json. Proposed fixed-unverified on source/fixtures; physical review and release remain open. Accepted unknown-exit evidence carries. MAIN UI TOUCHED: approved Look Into and native-room recovery controls. BOUND FILES FINAL: yes; no binding changes. Skills: none.
+
+
+## Release 2.2.1 installed, 1 November 2026
+
+Exact e298456f built with ordinary development signing and installed in place. APKsha2569a64668356749d07fe5c1897a2b3311bcf979117acb3fe9358c390a3ecd7dd7c; installed bytes match. Account30/session/drafts preserved. One pick-time staged DM345 released and was unsent; one private Aesthetic post3495 created and was removed; both generated files removed. R3C-4 Settings copy and upcoming backup notice physically observed. Receipt verifier passes. PS-3.11/3.26/3.17 stay in_progress: Aesthetic review notice and stale focus after deletion remain open reconciliation observations, post automatic release/recipient view unverified. No live fault injection for064, no owner acceptance or store signing claim. Full evidence and next step in the current context.
+
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/release221-installed.md
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/release221/
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md

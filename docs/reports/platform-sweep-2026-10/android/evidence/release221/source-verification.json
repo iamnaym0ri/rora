@@ -1,0 +1,11 @@
+{
+  "release": "e298456f4e6fdee3d46066e6f6bc922e0e666d42",
+  "count": 5124,
+  "mismatches": [
+    "rora-frontend/android/gradlew.bat"
+  ],
+  "lineEndingOnly": [
+    "rora-frontend/android/gradlew.bat"
+  ],
+  "substantiveMismatches": []
+}
