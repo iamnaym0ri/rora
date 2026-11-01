@@ -105,10 +105,24 @@ describe("review R4: a committed-then-deleted send is never 'safe to resend'", (
     expect(after).not.toHaveProperty("receipt");
   });
 
-  test("only proven absence allows a replay; an unreadable tombstone table is a temporary failure, never not_received", async () => {
-    expect(await harness().ask()).toMatchObject({ state: "not_received", exactReplayAllowed: true });
+  test("review R4 round 2, the rollout: a send committed and deleted BEFORE migration 25 (no tombstone) is unknown, never safe to resend", async () => {
+    const { mem, ask } = harness({ channel_hub_send_receipts: [receiptRow()] });
+    expect(await ask()).toMatchObject({ state: "committed" });
+    mem.tables.channel_hub_send_receipts.splice(0, 1); // deleted before the migration: no tombstone is written
+    const after = await ask();
+    expect(after).toMatchObject({ state: "unknown", reason: "unproven_absence", exactReplayAllowed: false });
+    // a contract-following recovery replays only when exactReplayAllowed: nothing is sent
+    const recovery = after.exactReplayAllowed ? "replayed" : "kept";
+    expect(recovery).toBe("kept");
+  });
+
+  test("control: a genuinely new action the server never saw is unknown too (absence is never proof); unreadable tables are 503", async () => {
+    expect(await harness().ask()).toMatchObject({ state: "unknown", reason: "unproven_absence", exactReplayAllowed: false });
     expect(await refusal(harness({}, { failures: { "channel_hub_send_receipt_tombstones:select": { code: "57014", message: "timeout" } } }).ask()))
       .toMatchObject({ status: 503 });
+    for (const answer of Object.values(await scenarios())) {
+      if (answer && typeof answer === "object" && "exactReplayAllowed" in answer) expect(answer.exactReplayAllowed).toBe(false);
+    }
   });
 
   test("the send path maps the database's refusal of a replay after deletion (R4A04) to a definite 410, never a retry", async () => {
@@ -163,7 +177,7 @@ describe("CS6-HUB-RELEASE-RECEIPT lookup", () => {
   test("the target and persona are re-checked through the read authority; another account's action is invisible", async () => {
     const { ask, resolveAuthority } = harness({ channel_hub_send_receipts: [receiptRow({ actor_user_id: OTHER })] });
     const body = await ask();
-    expect(body.state).toBe(CHANNEL_HUB_RECEIPT_STATE.NOT_RECEIVED);
+    expect(body).toMatchObject({ state: CHANNEL_HUB_RECEIPT_STATE.UNKNOWN, reason: "unproven_absence", exactReplayAllowed: false });
     expect(resolveAuthority).toHaveBeenCalledWith({ requestVerseId: VERSE, actorUserId: USER, roomId: ROOM, channelId: CHANNEL, action: "read", requireChannel: true });
   });
 

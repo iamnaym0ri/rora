@@ -10809,9 +10809,18 @@ export async function getChatMessages(req, res) {
 
 // ── CS6-ROOM-RETRY (contract cs6-room-retry; migration 22) ─────────────────────────────────────────────
 
-/** The sender's own view of a room message (with its current admission), or null when it no longer exists. */
-async function ownerRoomOperationMessage(messageId, { db = supabase } = {}) {
-  const row = await verseModel.getVerseChatMessageForMutation({ messageId });
+/**
+ * The sender's own CURRENT view of a room message (review R3, PS-SEC-API-725): the moderation read filter's
+ * projection, exactly what an ordinary room read gives this viewer (a removed message is the filter's redacted
+ * removed_notice, a stripped row stays stripped, an owner's message under review is the under_review_notice), with
+ * the owner's admission view added on top. The raw row is never projected after the check. null when the message no
+ * longer exists or the filter withholds it.
+ */
+async function ownerRoomOperationMessage(messageId, userId, { db = supabase, row: knownRow = undefined } = {}) {
+  const raw = knownRow === undefined ? await verseModel.getVerseChatMessageForMutation({ messageId }) : knownRow;
+  if (!raw) return null;
+  const visible = await filterVerseChatMessages([raw], userId);
+  const row = Array.isArray(visible) && visible.length === 1 && visible[0] && String(visible[0].id) === String(raw.id) ? visible[0] : null;
   if (!row) return null;
   const { data, error } = await db.from("media_admissions")
     .select("state, admitted_at, decided_at, released_at, hold_reason, human_decision")
@@ -10825,7 +10834,7 @@ async function ownerRoomOperationMessage(messageId, { db = supabase } = {}) {
 
 async function sendRoomOperationReplay(res, operation, receipt, { requestedChannelKey = "", traceId = null } = {}) {
   let message;
-  try { message = await ownerRoomOperationMessage(receipt.message_id); }
+  try { message = await ownerRoomOperationMessage(receipt.message_id, operation.userId); }
   catch { return res.status(503).json({ code: "operation_status_unavailable", traceId }); }
   if (!message) return res.status(410).json({ code: "operation_committed_unavailable", committed: true, message: "This submission cannot be retried.", traceId });
   return res.json({
@@ -10846,8 +10855,8 @@ async function sendRoomOperationReplay(res, operation, receipt, { requestedChann
  * Review R3 (PS-SEC-API-725): a committed message's content is returned by the status read only after the same
  * CURRENT read checks as an ordinary room read: the room/channel read authority (membership, channel access, the
  * reader's current persona being the message's persona) or, for a predefined Verse, the reader's current persona
- * there; then the moderation read filter. Otherwise the owner gets the minimal terminal receipt (committed, content
- * unavailable). Owning the operation is not continuing authority. 'readable' | 'unavailable'; throws when the
+ * there. The moderation read filter is then applied by ownerRoomOperationMessage, whose projection is the answer
+ * (never the raw row). Otherwise the owner gets the minimal terminal receipt (committed, content unavailable). Owning the operation is not continuing authority. 'readable' | 'unavailable'; throws when the
  * authority cannot answer (the status is then unknown, never "send again").
  */
 async function roomOperationReadState(row, userId, { db = supabase } = {}) {
@@ -10874,8 +10883,7 @@ async function roomOperationReadState(row, userId, { db = supabase } = {}) {
     const sub = await fetchSubAccountUserForRequest({ userId, verseType: row.verse_type, verseId: null, modeOverride: "predefined" });
     if (!sub || String(sub.id) !== String(row.sender_subaccount_id)) return "unavailable";
   }
-  const visible = await filterVerseChatMessages([row], userId);
-  return Array.isArray(visible) && visible.length === 1 ? "readable" : "unavailable";
+  return "readable";
 }
 
 /**
@@ -10897,7 +10905,7 @@ export async function getRoomOperationStatus(req, res) {
       if ((await roomOperationReadState(row, userId)) !== "readable") {
         return res.status(410).json({ code: "operation_committed_unavailable", committed: true, operationId: id });
       }
-      const message = await ownerRoomOperationMessage(receipt.message_id);
+      const message = await ownerRoomOperationMessage(receipt.message_id, userId, { row });
       if (!message) return res.status(410).json({ code: "operation_committed_unavailable", committed: true, operationId: id });
       return res.json({ contract: ROOM_OPERATION_CONTRACT, state: "committed", committed: true, operationId: id,
         messageId: receipt.message_id, replacesMessageId: receipt.replaces_message_id ?? null,

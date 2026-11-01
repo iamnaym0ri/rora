@@ -1,6 +1,6 @@
 {
   "contract": "cs6-room-retry",
-  "version": "cs6-room-retry-2026-11-01.3",
+  "version": "cs6-room-retry-2026-11-01.4",
   "register": "PS-SAFE-API-912 (CS-6). Answers android CS6-ROOM-RETRY (#1603, release22-contract-request.json @ 391f0d4f).",
   "status": "BUILT on server source (release 2.2). Database: migration 22 (PLATFORM_SWEEP_2026-11-01_22_verse_chat_operations.sql + rollback; tests/verseChatOperations.pgproof.mjs 23/23). API: POST /verses/chat/send with Idempotency-Key (verseArch/chat/roomOperation.js, verseService.sendChatMessage), GET /verses/chat/operations/:operationId and POST /verses/chat/operations/:operationId/cancel (verseController.js), the text gate's receipt-first probe (verseChatOperationReceipt), the 30-day prune (mobileRetentionService). Every example below is what the handlers answer (tests/cs6RoomRetry.test.mjs; UPDATE_CONTRACT_FIXTURES=1 rewrites them). Changed from .1: the held status read answers 202 { state: 'held', held: <held-text item> } while undecided and 200 { state, held } once decided; the replay answers routing.source 'operation_receipt'.",
   "existingEquivalent": "None for native rooms: the Channel Hub reliable send (cs6-hub-receipt) requires an active channel_hub recipe and must not be used for legacy rooms. This contract makes the existing legacy room send opt-in reliable, with the same Idempotency-Key pattern Main messages, posts and comments already use (roraArch/reliability/operationIdentity.js), and its own receipt table (room message ids are uuid).",
@@ -80,7 +80,8 @@
   "forImac": "No native change. Server-only database and API layer.",
   "changes": {
     "2026-11-01.2": "API built; examples generated from the handlers; held status shape fixed (202 undecided, 200 decided, the held-text own item under `held`).",
-    "2026-11-01.3": "Review R3 (PS-SEC-API-725): the status read returns a committed message's content only after the same current read checks as an ordinary room read (room/channel read authority with the reader's current persona, or the predefined Verse persona; then the moderation read filter). Otherwise 410 operation_committed_unavailable without content; an authority that cannot answer is 503. The 410 body now names operationId. Client impact: treat 410 as committed (never resend) and show the message as unavailable; no new state."
+    "2026-11-01.3": "Review R3 (PS-SEC-API-725): the status read returns a committed message's content only after the same current read checks as an ordinary room read (room/channel read authority with the reader's current persona, or the predefined Verse persona; then the moderation read filter). Otherwise 410 operation_committed_unavailable without content; an authority that cannot answer is 503. The 410 body now names operationId. Client impact: treat 410 as committed (never resend) and show the message as unavailable; no new state.",
+    "2026-11-01.4": "Review R3 round 2 (PS-SEC-API-725): the committed status (200 result.message) and the in-send replay (200 message) are the moderation read filter's projection for the sender, exactly what an ordinary room read gives them: a removed message is the redacted removed_notice, a stripped row stays stripped, a message under review is the owner's under_review_notice; the raw row is never projected after the check. The filter withholding it is 410 operation_committed_unavailable. Client impact: read `message._moderation.viewerVisibility` as on the room read; never expect original text for a removed message."
   },
   "examples": {
     "unkeyedSend": {
@@ -290,7 +291,7 @@
     "statusCommitted": {
       "status": 200,
       "body": {
-        "contract": "cs6-room-retry-2026-11-01.3",
+        "contract": "cs6-room-retry-2026-11-01.4",
         "state": "committed",
         "committed": true,
         "operationId": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
@@ -349,7 +350,7 @@
     "statusHeld": {
       "status": 202,
       "body": {
-        "contract": "cs6-room-retry-2026-11-01.3",
+        "contract": "cs6-room-retry-2026-11-01.4",
         "state": "held",
         "committed": null,
         "operationId": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
@@ -387,7 +388,7 @@
     "statusHeldRefused": {
       "status": 200,
       "body": {
-        "contract": "cs6-room-retry-2026-11-01.3",
+        "contract": "cs6-room-retry-2026-11-01.4",
         "state": "refused",
         "committed": false,
         "operationId": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
@@ -444,7 +445,7 @@
     "cancelCommitted": {
       "status": 200,
       "body": {
-        "contract": "cs6-room-retry-2026-11-01.3",
+        "contract": "cs6-room-retry-2026-11-01.4",
         "state": "committed",
         "committed": true,
         "operationId": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
@@ -454,7 +455,7 @@
     "cancelCancelled": {
       "status": 200,
       "body": {
-        "contract": "cs6-room-retry-2026-11-01.3",
+        "contract": "cs6-room-retry-2026-11-01.4",
         "state": "cancelled",
         "committed": false,
         "operationId": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
