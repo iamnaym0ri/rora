@@ -1,0 +1,23 @@
+{
+  "client": "9b6e919c8eaa68512aacb5051bcf8b9d3d942e00",
+  "command": [
+    "/Users/josh/.local/share/rora-relay/node-v22.23.3-darwin-x64/bin/node",
+    "--test",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/hubUnknownExit.test.mjs",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/channelAdmissionRetry.test.mjs",
+    "rora-frontend/src/blocks/features/channel-hub/runtime/send/__tests__/hubHeldReview.test.mjs",
+    "rora-frontend/src/main/contracts/composingAttachments.test.mjs",
+    "rora-frontend/src/main/contracts/composingHubAttachments.test.mjs",
+    "rora-frontend/src/platform/roomOperations.test.mjs",
+    "rora-frontend/src/platform/multipartDeadline.test.mjs",
+    "rora-frontend/src/pages/legal/UpcomingPolicy.test.mjs"
+  ],
+  "exitCode": 1,
+  "label": "I: real controller/unit fixtures, no phone or live requests",
+  "initialResult": "136 tests passed; room suite could not load omitted snapshot contract fixture",
+  "correctiveAction": "Copied the exact client commit cs6-room-retry-contract.json into snapshot; reran room suite only",
+  "rerunLog": "room-tests.txt",
+  "roomPassed": 28,
+  "totalPassed": 164,
+  "remainingTestFailures": 0
+}

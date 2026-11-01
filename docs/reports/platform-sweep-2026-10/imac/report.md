@@ -785,3 +785,19 @@ work. See [the carry report](server-review-4f170af9-carry-283.md).
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-4f170af9-carry-283.md
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-4f170af9/carry-ci-283.json
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md
+
+## 2.2 client parity — 9b6e919c, 1 November UTC
+
+BLOCKED by the iPhone XCTest Enable UI Automation passcode prompt before a
+fresh preservation read. No install or social action. One ordinary signed Debug
+artifact is saved/verified (client9b6e919c, native35b27392);164focused fixtures
+pass;349bindings match; applicable exact-head CI green. Physical flows and
+accessibility remain unverified. This parity supersedes the old2.1 smoke task.
+722attempt1 is ledgered as not received/no server write per server#1632; old
+draft retained. Reuse artifact on owner retry after fresh preservation/guards.
+No client-parity pass or owner acceptance. Details: [parity checkpoint](client-parity-9b6e919c.md).
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/client-parity-9b6e919c.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-9b6e919c/
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/social-ledger.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md
