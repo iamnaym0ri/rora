@@ -1172,7 +1172,12 @@ def _run_prescreen_job(row: Dict[str, Any]) -> Dict[str, Any]:
     resolved.pop("fetchMs", None)
     record = media_assessment.assess_object(resolved, policy=policy, owner=int(owner), store=store,
                                             attempt=int(row.get("attempts") or 1))
-    statuses = [(cap or {}).get("status") for cap in (record.get("capabilities") or {}).values()]
+    # Release 2.2.1 (live smoke S2): only the capabilities the policy REQUIRES decide this bookkeeping. assess_object
+    # also records every specialist the policy does not require ("unavailable_not_required"), which is never a
+    # provider answer, so counting it made every live image prescreen "failed/incomplete". A required capability
+    # with no result counts as not completed (fails closed).
+    capabilities = record.get("capabilities") or {}
+    statuses = [(capabilities.get(cap) or {}).get("status") for cap in (record.get("required") or [])]
     if statuses and all(status == "completed" for status in statuses):
         finish_prescreen_job(row, "done", "completed")
     elif any(status == "pending" for status in statuses):

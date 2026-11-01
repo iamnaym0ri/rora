@@ -82,7 +82,7 @@ class Conn:
 
 
 def worker(recorder, *, capability=None, assess_error=None, policy=None, store=True, rows=None, db_fail=None,
-           prescreen_fn=True, admission_rows=None, legacy_rows=None):
+           prescreen_fn=True, admission_rows=None, legacy_rows=None, required=None):
     with open(os.path.join(HERE, "rora_embed_worker.py"), encoding="utf-8") as handle:
         tree = ast.parse(handle.read())
     wanted = {"claim_media_jobs", "prescreen_available", "claim_prescreen_jobs", "finish_prescreen_job",
@@ -99,7 +99,9 @@ def worker(recorder, *, capability=None, assess_error=None, policy=None, store=T
         recorder["assessed"] = {"resolved": resolved, **kwargs}
         if assess_error:
             raise assess_error
-        return {"objectId": None, "sha256": SHA, "class": "image", "capabilities": capability or {}}
+        # As the real assess_object: "required" lists the policy's required capabilities (by default, those given).
+        return {"objectId": None, "sha256": SHA, "class": "image", "capabilities": capability or {},
+                "required": sorted(capability or {}) if required is None else list(required)}
 
     def resolve(obj, owner, use_database=True):
         recorder["resolve"] = {"obj": dict(obj), "owner": owner, "use_database": use_database}
@@ -165,6 +167,27 @@ class PrescreenRuns(unittest.TestCase):
             with self.subTest(cap=cap):
                 recorder, _ = self.run_one(capability=cap)
                 self.assertEqual(finishes(recorder)[0][2:], ("failed", "incomplete"))
+
+    def test_release_221_only_required_capabilities_decide_the_bookkeeping(self):
+        # Live smoke S2 (1 Nov): the image check completed, but a specialist the policy does not require is recorded
+        # as unavailable_not_required, and counting it made the job failed/incomplete.
+        not_required = {"status": "unavailable_not_required", "reason": "not_activated_by_policy"}
+        recorder, _ = self.run_one(capability={mp.CAP_IMAGE: {"status": "completed", "outcome": "pass"},
+                                               mp.CAP_KNOWN_IMAGE: not_required, mp.CAP_PRIORITY: not_required},
+                                   required=[mp.CAP_IMAGE])
+        self.assertEqual(finishes(recorder)[0][2:], ("done", "completed"))
+        # A required video still in flight beside an unrequired specialist: provider_pending, as before.
+        recorder, _ = self.run_one(capability={mp.CAP_VIDEO: {"status": "pending"}, mp.CAP_KNOWN_VIDEO: not_required},
+                                   required=[mp.CAP_VIDEO])
+        self.assertEqual(finishes(recorder)[0][2:], ("done", "provider_pending"))
+        # Fails closed: a required capability with no result, or a failed one, is incomplete whatever else completed.
+        for cap in ({mp.CAP_KNOWN_IMAGE: {"status": "completed"}}, {mp.CAP_IMAGE: {"status": "failed"}, mp.CAP_KNOWN_IMAGE: {"status": "completed"}}):
+            with self.subTest(cap=cap):
+                recorder, _ = self.run_one(capability=cap, required=[mp.CAP_IMAGE])
+                self.assertEqual(finishes(recorder)[0][2:], ("failed", "incomplete"))
+        # No required capability at all (an unsupported class): never "done".
+        recorder, _ = self.run_one(capability={mp.CAP_KNOWN_IMAGE: {"status": "completed"}}, required=[])
+        self.assertEqual(finishes(recorder)[0][2:], ("failed", "incomplete"))
 
     def test_no_policy_or_no_store_is_skipped_without_screening(self):
         recorder, _ = self.run_one(policy={"active": False})
