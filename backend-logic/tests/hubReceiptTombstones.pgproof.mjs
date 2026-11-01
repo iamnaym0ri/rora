@@ -34,12 +34,16 @@ async function waitForLock(pid) {
   }
   return false;
 }
-// The status read the API does (sendReceiptLookup.js), as SQL: receipt, else tombstone, else nothing.
+// The status read the API does (sendReceiptLookup.js, contract .3), as SQL: receipt, else tombstone, else nothing,
+// and nothing is UNKNOWN (absence is never proof: review R4 round 2). A contract-following recovery replays only when
+// exactReplayAllowed, which is now never.
 const status = async (action) => {
   if (await count("channel_hub_send_receipts", `actor_user_id = 30 AND verse_id = 140 AND action_id = '${action}'`)) return "committed";
   if (await count("channel_hub_send_receipt_tombstones", `actor_user_id = 30 AND verse_id = 140 AND action_id = '${action}'`)) return "committed_unavailable";
-  return "not_received";
+  return "unknown";
 };
+const recover = async (client, action) => ((await status(action)) === "not_received" ? send(client, action) : "kept");
+const LEGACY = "44444444-4444-4444-8444-444444444444", NEVER = "55555555-5555-4555-8555-555555555555";
 
 try {
   for (const c of clients) await c.connect();
@@ -72,6 +76,12 @@ try {
       DELETE FROM public.messages_fixture WHERE id = m;
     END $$;`);
 
+  await step("rollout, before migration 25: a text-only send is committed, its response lost, and its message deleted from another session (no tombstone yet)", async () => {
+    assert.equal(await send(a, LEGACY), "created");
+    await b.query("SELECT public.delete_message_fixture_v1($1)", [LEGACY]);
+    assert.equal(await count("channel_hub_send_receipts", `action_id = '${LEGACY}'`), 0);
+  });
+
   await step("apply: RLS table with SELECT for service_role only; both triggers on channel_hub_send_receipts; no API role can call the functions", async () => {
     await db.query(MIGRATION);
     assert.equal((await db.query("SELECT relrowsecurity r FROM pg_class WHERE oid = 'public.channel_hub_send_receipt_tombstones'::regclass")).rows[0].r, true);
@@ -102,8 +112,22 @@ try {
     assert.equal(await count("channel_hub_send_receipts", `action_id = '${A1}'`), 0);
   });
 
-  await step("another action is unaffected, and an action never sent is not_received (proven absent: no receipt, no tombstone)", async () => {
-    assert.equal(await status(A2), "not_received");
+  await step("rollout, after migration 25: the pre-migration deletion is UNKNOWN (no tombstone exists for it), and the recovery writes nothing", async () => {
+    assert.equal(await count("channel_hub_send_receipt_tombstones", `action_id = '${LEGACY}'`), 0, "the new table starts empty");
+    assert.equal(await status(LEGACY), "unknown");
+    const messages = await count("messages_fixture");
+    assert.equal(await recover(a, LEGACY), "kept");
+    assert.equal(await count("messages_fixture"), messages, "the deleted text is not recreated");
+    assert.equal(await count("channel_hub_send_receipts", `action_id = '${LEGACY}'`), 0);
+  });
+
+  await step("control: a genuinely new action the server never saw is unknown too (no false proof either way)", async () => {
+    assert.equal(await status(NEVER), "unknown");
+    assert.equal(await recover(a, NEVER), "kept");
+  });
+
+  await step("another action is unaffected, and an action never sent is unknown (absence is never proof)", async () => {
+    assert.equal(await status(A2), "unknown");
     assert.equal(await send(a, A2), "created");
     assert.equal(await status(A2), "committed");
   });

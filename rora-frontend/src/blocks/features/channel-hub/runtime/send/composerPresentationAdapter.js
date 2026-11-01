@@ -192,6 +192,7 @@ function mapControl(control) {
     available: truth === "real",
     event: truth === "real" ? (control?.event || null) : null,
     reason: typeof control?.reason === "string" ? control.reason : null,
+    checkOnly: control?.checkOnly === true,
   };
 }
 

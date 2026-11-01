@@ -16,7 +16,8 @@ const MESSAGE = "9b0e4c71-2f5a-4e8d-b3c6-1d7a9f2e5c40";
 const ORIGINAL = "2c4e6a80-1b3d-4f57-9a1c-3e5f7a9b1d2f";
 const KEY = "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13";
 const NOW = Date.parse("2026-11-01T10:00:00.000Z");
-const mocks = vi.hoisted(() => ({ memory: null, writes: [], writeError: null, afterWrite: null, messages: new Map(), authority: null, sub: null, visible: true }));
+const mocks = vi.hoisted(() => ({ memory: null, writes: [], writeError: null, afterWrite: null, messages: new Map(), authority: null, sub: null, visible: true,
+  realFilter: false, modStates: new Map() }));
 
 vi.mock("../shared/db.js", () => ({ supabase: { from: (...a) => mocks.memory.client.from(...a), rpc: (...a) => mocks.memory.client.rpc(...a) } }));
 vi.mock("../verseArch/verseModel.js", () => ({
@@ -34,13 +35,23 @@ vi.mock("../verseArch/shared/verseContentSubstrate.js", () => ({
   fetchSubAccountUserForRequest: vi.fn(async () => mocks.sub),
   fetchSelfVerseFeedPool: vi.fn(), verseIsPredefined: vi.fn(), fetchAuthorizedSelfVersePost: vi.fn(), resolveSelfVersePostVerseId: vi.fn(),
 }));
+// Review R3 round 2: the REAL read filter over a mocked moderation repository (its redaction is the contract).
+vi.mock("../moderationArch/moderation/repository.js", () => ({
+  getSubjectModerationMap: vi.fn(async (_type, ids) => new Map(ids.filter((id) => mocks.modStates.has(id)).map((id) => [id, mocks.modStates.get(id)]))),
+  getUserReportedSubjectIds: vi.fn(async () => new Set()),
+}));
+vi.mock("../roraArch/services/contactBoundary.js", () => ({ filterContactContent: vi.fn(async (x) => x) }));
+vi.mock("../roraArch/models/lifecycleVisibility.js", () => ({ filterLifecycleContent: vi.fn(async (x) => x) }));
 vi.mock("../verseArch/services/channelHubChatAuthority.js", async (importOriginal) => {
   const actual = await importOriginal();
   return { ...actual, createChannelHubChatAuthority: () => async (args) => mocks.authority(args) };
 });
 vi.mock("../moderationArch/moderationHooks.js", () => ({
   moderateVerseChatMessage: vi.fn(async () => ({})), moderateVerseDm: vi.fn(), moderateVerseIdentityField: vi.fn(),
-  invalidateVerseInternalModerationCache: vi.fn(), filterVerseDmMessages: vi.fn(async (x) => x), filterVerseChatMessages: vi.fn(async (x) => (mocks.visible ? x : [])),
+  invalidateVerseInternalModerationCache: vi.fn(), filterVerseDmMessages: vi.fn(async (x) => x), filterVerseChatMessages: vi.fn(async (x, viewer) => {
+    if (mocks.realFilter) return (await import("../moderationArch/moderation/readFilter.js")).filterContentList(x, { subjectType: "verse_chat_message", viewerUserId: viewer });
+    return mocks.visible ? x : [];
+  }),
   filterComments: vi.fn(async (x) => x), filterSinglePost: vi.fn(async (x) => x), moderateComment: vi.fn(), moderateVerseProfile: vi.fn(async () => ({})),
 }));
 
@@ -83,7 +94,7 @@ const noContent = (res) => {
 
 beforeEach(() => {
   mocks.sub = { id: 501, user_id: 30, acc_settings: {} };
-  mocks.visible = true;
+  mocks.visible = true; mocks.realFilter = false; mocks.modStates = new Map();
   mocks.authority = async () => ({ verseId: 140, room: { id: 61 }, channel: { id: 71 }, membership: { subaccount_id: 501 } });
   vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(NOW);
 });
@@ -138,3 +149,57 @@ describe("room operation status: content only with current read authority (revie
     expect(res.headers["Retry-After"]).toBe("3");
   });
 });
+
+const RAW_TEXT = "[sweep-test] private";
+const modState = (over) => ({ subject_type: "verse_chat_message", subject_id: MESSAGE, owner_user_id: 30, visibility_state: "visible",
+  decision_state: "none", reason_codes: [], metadata: {}, ...over });
+
+describe("room operation status keeps the moderation read filter's projection (review R3, round 2)", () => {
+  beforeEach(() => { mocks.realFilter = true; });
+
+  test("a removed message: the owner gets the filter's redacted removed_notice, never the original text", async () => {
+    await seed(PREDEFINED);
+    mocks.modStates.set(MESSAGE, modState({ visibility_state: "removed", decision_state: "actioned", reason_codes: ["spam"] }));
+    const res = await status();
+    expect(res.statusCode).toBe(200);
+    expect(res.body.result.message._moderation.viewerVisibility).toBe("removed_notice");
+    expect(JSON.stringify(res.body)).not.toContain(RAW_TEXT);
+  });
+
+  test("a stripped row (removed content seen by someone the filter does not treat as owner) stays stripped", async () => {
+    await seed(PREDEFINED);
+    mocks.modStates.set(MESSAGE, modState({ visibility_state: "removed", decision_state: "actioned", owner_user_id: 99 }));
+    const res = await status();
+    expect(res.statusCode).toBe(200);
+    expect(res.body.result.message._moderation.viewerVisibility).toBe("stripped");
+    expect(JSON.stringify(res.body)).not.toContain(RAW_TEXT);
+  });
+
+  test("the owner's message under review is the under_review_notice the room read gives the owner", async () => {
+    await seed(ROOM);
+    mocks.modStates.set(MESSAGE, modState({ visibility_state: "quarantined", decision_state: "pending_review" }));
+    const res = await status();
+    expect(res.statusCode).toBe(200);
+    expect(res.body.result.message._moderation.viewerVisibility).toBe("under_review_notice");
+  });
+
+  test("normal content is unchanged (no moderation state: full content)", async () => {
+    await seed(PREDEFINED);
+    const res = await status();
+    expect(res.statusCode).toBe(200);
+    expect(res.body.result.message.content).toBe(RAW_TEXT);
+  });
+
+  test("the in-send replay of the same key after removal also returns the filter's projection, never the original", async () => {
+    await seed(PREDEFINED);
+    mocks.modStates.set(MESSAGE, modState({ visibility_state: "removed", decision_state: "actioned" }));
+    const res = response();
+    await service.sendChatMessage(request(), res);
+    expect(mocks.writes).toEqual([]);
+    expect(JSON.stringify(res.body)).not.toContain(RAW_TEXT);
+    expect(res.statusCode).toBe(200);
+    expect(res.body.operation).toMatchObject({ replayed: true });
+    expect(res.body.message._moderation.viewerVisibility).toBe("removed_notice");
+  });
+});
+

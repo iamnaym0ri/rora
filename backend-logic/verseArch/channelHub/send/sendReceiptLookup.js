@@ -10,8 +10,11 @@
 // It never writes, never resends and never screens: it reads
 // channel_hub_send_receipts (the same row a replay of the POST would return), then
 // (review R4, migration 25) the tombstone a deleted receipt leaves, and, when there
-// is neither, the caller's own held_texts record for that operation. not_received
-// is therefore PROVEN absence: no receipt, no tombstone, no held record.
+// is neither, the caller's own held_texts record for that operation. Review R4
+// round 2: absence of all three is NOT proof the action never arrived (a receipt
+// deleted before migration 25 left nothing behind, and the action key is the
+// client's), so it answers unknown (reason unproven_absence), never not_received:
+// no exact replay is authorized by a missing record.
 // "committed" (a released or committed boolean) is never authority for a send.
 import { z } from "zod";
 import { supabase } from "../../../shared/db.js";
@@ -21,7 +24,7 @@ import {
   channelHubReliableSendReceiptSchema,
 } from "../contracts/sendIdempotencySchemas.js";
 
-export const CHANNEL_HUB_RECEIPT_LOOKUP_CONTRACT = "cs6-hub-receipt-2026-11-01.2";
+export const CHANNEL_HUB_RECEIPT_LOOKUP_CONTRACT = "cs6-hub-receipt-2026-11-01.3";
 
 export const CHANNEL_HUB_RECEIPT_STATE = Object.freeze({
   // The receipt exists: `receipt` is the canonical reliable-send receipt.
@@ -231,7 +234,9 @@ export function createChannelHubReceiptLookup({ resolveAuthority, getActiveRecip
     } catch (error) {
       throw temporary(error);
     }
-    if (!heldRow) return answer(action, CHANNEL_HUB_RECEIPT_STATE.NOT_RECEIVED);
+    // Review R4 round 2 (PS-FUNC-API-726): no receipt, tombstone or held record is not proof of absence across the
+    // rollout (a receipt deleted before migration 25 left no tombstone). Unknown; never "safe to resend".
+    if (!heldRow) return answer(action, CHANNEL_HUB_RECEIPT_STATE.UNKNOWN, { reason: "unproven_absence" });
 
     const context = heldRow.target_context && typeof heldRow.target_context === "object" ? heldRow.target_context : {};
     if ((context.roomId != null && Number(context.roomId) !== room) || (context.channelId != null && Number(context.channelId) !== channel)) {

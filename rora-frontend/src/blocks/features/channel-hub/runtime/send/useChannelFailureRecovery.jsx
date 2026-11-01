@@ -75,7 +75,7 @@ export default function useChannelFailureRecovery({ enabled, account, verseId, r
             : row.review ? <p>This saved message needs a delivery check.</p> : <p>Your original submission is saved.</p>}
       {row.stopped !== 'committed_unavailable' && <div>{row.receipt ? button(row.sourceId, 'Finish removal', 'check') : <>
         {button(row.sourceId, 'Check delivery', 'check')}
-        {!row.refusal && !row.stopped && !row.review && button(row.sourceId, 'Retry saved message', 'retry')}
+        {!row.action && !row.refusal && !row.stopped && !row.review && button(row.sourceId, 'Retry saved message', 'retry')}
       </>}</div>}
     </section>)}
     {notice?.identity === identity && <p className="verse-dm-failure" role="status">{notice.text}</p>}

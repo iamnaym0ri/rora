@@ -101,8 +101,8 @@ await test("editing the draft after dispatch does not mutate the in-flight paylo
   s.dispose();
 });
 
-// 4 + 25 — retry reuses identity; created vs replayed are distinct
-await test("retry reuses the same action key; created→replayed is a success not a duplicate", async () => {
+// Receipt .3: a missing held record cannot prove the ordinary send was absent.
+await test("recovery retains the frozen action without replay when the held namespace is empty", async () => {
   const t = makeTransport([{ kind: "fail", category: "network_ambiguous", retryable: true, ambiguous: true }, { kind: "duplicate" }]);
   const s = session(t);
   s.update({ ...CH_A, online: true, canWrite: true });
@@ -110,10 +110,11 @@ await test("retry reuses the same action key; created→replayed is a success no
   await s.send();
   assert.equal(s.getRawViewModel().phase, RELIABLE_SEND_PHASE.FAILED_RETRYABLE);
   assert.equal(s.getSnapshot().failure.delivery, "unknown");
+  assert.equal(s.getSnapshot().retryControl.checkOnly, true);
   await s.retry();
-  assert.equal(t.calls.length, 2);
-  assert.equal(t.calls[0].actionKey, t.calls[1].actionKey, "same identity on retry");
-  assert.equal(s.getRawViewModel().phase, RELIABLE_SEND_PHASE.RECONCILING); // replayed → reconciling
+  assert.equal(t.calls.length, 1);
+  assert.equal(s.getSnapshot().savedMessage.text, 'hello');
+  assert.equal(s.getRawViewModel().phase, RELIABLE_SEND_PHASE.FAILED_RETRYABLE);
   s.dispose();
 });
 

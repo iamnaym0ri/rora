@@ -8,12 +8,12 @@ import { createReliableSendController } from '../../blocks/features/channel-hub/
 import { describeDelivery } from '../../blocks/features/channel-hub/runtime/send/composerPresentationAdapter.js';
 
 const text = readFileSync(new URL('../../../../docs/reports/platform-sweep-2026-10/server/contracts/cs6-hub-receipt-contract.json', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-assert.equal(createHash('sha256').update(text).digest('hex'), '194d60bd9b6d79e6ea3f15a3d5988d5267bb0181dd3c5451d229632c6e06b24e');
+assert.equal(createHash('sha256').update(text).digest('hex'), 'bafe2615f1b94351d9cabf8c3f6db4b7081162db3a2fb6dfbc5a3d1f066dd016');
 const fixtures = JSON.parse(text).examples;
 const first = fixtures.committedAfterRelease.response;
 const action = createHubSendAction({ actionKey: first.actionKey, ...first.receipt.target, body: '[sweep-test] fixture', attachments: [] });
 
-test('published Hub receipt states are read-only and only not_received permits exact replay', async () => {
+test('published Hub receipt states are read-only and never permit exact replay', async () => {
   for (const { response } of Object.values(fixtures)) {
     if (!response.state || response.receipt?.attachments) continue;
     const transport = createReliableSendTransport({ client: {
@@ -26,7 +26,7 @@ test('published Hub receipt states are read-only and only not_received permits e
     } });
     const result = await transport.readReceipt(action);
     assert.equal(result.state, response.state);
-    assert.equal(result.exactReplayAllowed, response.state === 'not_received');
+    assert.equal(result.exactReplayAllowed, false);
   }
 });
 
@@ -34,6 +34,14 @@ test('wrong operation or canonical destination remains unknown to the Hub client
   for (const change of [value => { value.actionKey = '00000000-0000-4000-8000-000000000001'; }, value => { value.receipt.target.channelId++; }]) {
     const response = structuredClone(first); change(response);
     const transport = createReliableSendTransport({ client: { post: () => assert.fail('never resend'), get: async () => ({ data: response }) } });
+    await assert.rejects(transport.readReceipt(action));
+  }
+});
+
+test('reserved not_received or any claimed replay permission is rejected under receipt .3', async () => {
+  for (const change of [{ state: 'not_received', exactReplayAllowed: true }, { state: 'not_received', exactReplayAllowed: false }, { exactReplayAllowed: true }]) {
+    const response = { ...fixtures.notReceived.response, ...change };
+    const transport = createReliableSendTransport({ client: { post: () => assert.fail('no write'), get: async () => ({ data: response }) } });
     await assert.rejects(transport.readReceipt(action));
   }
 });

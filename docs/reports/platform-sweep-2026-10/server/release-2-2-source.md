@@ -514,4 +514,44 @@ This addresses exactly the five findings (`imac/server-review-3bcc2c80.md` @ `6f
   - secret scan passed.
 - **Deploy units now:** the API, the embed worker, **migrations 22, 23, 24 and 25** (24 before the API; 25 before the API), the web (the notice) and the data-host 036 steps. Migration 25 needs its D-066 runtime read (service_role SELECT on the tombstones).
 
+## 9. Second review response (iMac #1653 on `9c0e35bd`) and android's binding fold (#1651)
+
+The iMac's second review (`imac/server-review-9c0e35bd.md` @ `cbafe25b`, sha256 `6cb5b1de…`) accepted R1, R2 and R5 and left two P1 defects open: R3 (725) and R4 (726). This addresses exactly those two, and finishes the binding fold the interrupted contract-request turn (#143) had started. The working tree was verified first: the fold was complete, exactly three entries and nothing else.
+
+### The binding fold (android #1651, `a9f04301`)
+
+- android's cumulative 17-entry `legal-binding-request.json` (sha256 `32dc8c37…`) at `a9f0430167c925f5281dff0b3f86a16d86afc026`: **17/17 entries now equal bound = required = the file at that commit.**
+- **Three entries changed:** `rora-frontend/src/axios.jsx` `312fc983` → `ba92354f`, `rora-frontend/src/pages/legal/UpcomingPolicy.jsx` `711c38a0` → `1aff83b3`, `rora-frontend/src/main/messages/lib/nativeAttachmentActions.js` `5b069bd0` → `03324afc`. Nothing else changed; `activationAllowed=false`.
+- `UpcomingPolicy.jsx` (android's change) renders the interim notices listed for the upcoming document (the optional finding from §4.7). The owner-granted v2 summary text is unchanged.
+- **Integrity:**
+  - The **combined tree** (this source plus android's three files at `a9f04301`) gives **349/349**, `activationAllowed=false`.
+  - **The server-only tree reports exactly those three source mismatches.** The server does not carry android's client files; the single-writer rule applies and the instruction was bindings only. **The Legal Artifact Integrity CI job on this server-only `-22-r` head therefore fails on exactly those three files**, and is green on the combined tree (assembly). See UNRESOLVED.
+
+### R3 (725), round 2: the moderation redaction was discarded. FIXED
+
+- `ownerRoomOperationMessage(messageId, userId)` now returns **the moderation read filter's projection**: exactly what an ordinary room read gives that viewer (`removed_notice` redacted for the owner, `stripped` for anyone else, the owner's `under_review_notice`), with the owner's admission view added on top. **The raw row is never projected after the check.** The filter withholding the message gives 410 committed-unavailable.
+- Both callers use it: the status read **and the in-send replay** of the same key. The current authority and persona checks from round 1 are unchanged.
+- **Contract `cs6-room-retry-2026-11-01.4`** (examples regenerated). Client impact: read `message._moderation.viewerVisibility` as on the room read.
+- **Tests (`cs6RoomStatusAuthority.test` 10/10)** run through the **real** read filter with a mocked moderation repository: removed (owner) is `removed_notice` with the original text absent from the whole body; stripped; under review; normal content; and the replay after removal (redacted, nothing written). **Negative control:** projecting the raw row again fails 4 of 10.
+
+### R4 (726), round 2: actions deleted before migration 25 were "safe to resend". FIXED
+
+- **No server-side boundary can prove "never received" for a client-generated action key.** A receipt deleted before migration 25 left no evidence, and even a post-migration attempt journal cannot exclude a key committed and deleted before it.
+- So **absence answers `unknown` (reason `unproven_absence`) and never `not_received`.** `exactReplayAllowed` is now always false. Tombstones (`committed_unavailable`, `message_deleted`) and the `R4A04` refusal after migration 25 are unchanged.
+- **Contract `cs6-hub-receipt-2026-11-01.3`:** `not_received` is reserved and no longer answered (examples regenerated). Client impact: a lost send whose status is unknown is never replayed automatically; the client may offer the user to send it again as a NEW message.
+- **Tests:**
+  - `cs6HubReceiptLookup.test` 12/12: the rollout sequence (committed → deleted without a tombstone → unknown, recovery kept); the never-sent control (unknown); unreadable tables 503; and no scenario allowing a replay. **Negative control:** with absence answering `not_received`, 4 of 12 fail.
+  - `hubReceiptTombstones.pgproof` **9/9**, with the exact migration and rollback files. **Before migration 25:** commit, lost response, delete from another session. **After:** the table is empty for it, status is unknown and the recovery writes nothing. The genuinely-new never-sent control is unknown, and every post-migration step is kept (tombstone and replay refused, race and negative control, purge, rollback).
+- Migration 25's header comment was corrected (comments only). It is now sha256 `a36b728d96be841073c3364c5b169b1ea8f24178fd8d14e37edd42249ddc75ac`; the rollback is unchanged (`4d1adc26…`).
+- **Option for the coordinator (not built, not needed for safety):** if automatic exact replay is wanted later, the only authoritative boundary is **server-issued action keys** (a key minted by the server after the migration is provably fresh). That is a protocol change for android.
+
+### Bindings and checks
+
+- **Refreshed:** `verseService.js` `dc199cd3` → `e84645e9` (R3), plus the three-entry fold above. `sendReceiptLookup.js` and `roomOperation.js` are not bound.
+- **Checks:**
+  - whole vitest **3785/3785**, 265 files; `check:syntax` 0; ciGate 11/11;
+  - **15/15 CI pgproofs (271 checks)**, including `hubReceiptTombstones` 9 and `mediaRecheck` 16; worker `--ci` 6/6;
+  - node:test `subjectMediaReview` 29/29, `msgMediaSafetyRelease` 14/14, `accountDeletionReauth` 7/7.
+- **Accepted and unchanged facets:** R1, R2 and R5; migration 24 (`a9611a72`); migrations 22 and 23; the post-migration tombstone and race facets.
+
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-source.md

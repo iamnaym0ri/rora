@@ -1,6 +1,6 @@
 {
   "base": "cfb9e32d53dfa8cdcbbcb335b7afb422701b31ab",
-  "mergedServer": "9c0e35bd546119a7121a71c249f406db1f63ac47",
+  "mergedServer": "4f170af99548da92c9e8dbce3335fca5f9ac0375",
   "activationAllowed": false,
   "files": {
     "rora-frontend/src/Auth.jsx": {
@@ -44,7 +44,7 @@
       "required": "ef4d35b232a5ea112e3c34479b835c6869e0621b82cd9e628bce56c5978bb8b9"
     },
     "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js": {
-      "current": "5b069bd082d577c3840f127967bec975e73a05cb6a5d2e133dbebd9662678c92",
+      "current": "03324afc3d6a8b41a5900257f232a0410a473c8c0d1036e5f78fe3550820508e",
       "required": "03324afc3d6a8b41a5900257f232a0410a473c8c0d1036e5f78fe3550820508e"
     },
     "rora-frontend/src/main/moderation/ReportUserModal.jsx": {
@@ -64,11 +64,11 @@
       "required": "373856b7ebbe8509d89cca250089cf8df19343acbd7b3ea056621019aaf160d0"
     },
     "rora-frontend/src/axios.jsx": {
-      "current": "312fc983464e1ccb23195055d0e886092b6c2f444e448e66f8f3a364d3b369df",
+      "current": "ba92354f09f386dd70bbc33db7b4cd5b82bf3ec85cd93088b546f35204fc46a9",
       "required": "ba92354f09f386dd70bbc33db7b4cd5b82bf3ec85cd93088b546f35204fc46a9"
     },
     "rora-frontend/src/pages/legal/UpcomingPolicy.jsx": {
-      "current": "711c38a091abff89be1f88ff69b8475ad04175318ba94c980189ba92f6d70ad0",
+      "current": "1aff83b35d541fbc272bd8205030da50ae6184eba7f7b3762830fc8b0e093900",
       "required": "1aff83b35d541fbc272bd8205030da50ae6184eba7f7b3762830fc8b0e093900"
     }
   },
@@ -76,7 +76,7 @@
   "candidate": "Release 2.2 cumulative client: 969d72ad5 plus room-retry .3 / Hub-receipt .2 terminal recovery integration.",
   "reviewBase": "cfb9e32d53dfa8cdcbbcb335b7afb422701b31ab",
   "boundFilesFinal": true,
-  "status": "346/349 bindings match. Same 3 required hashes as #1645; no bound-file edit in this delta. BOUND FILES FINAL: yes.",
+  "status": "349/349 bindings match after server4f170af9 fold; all17 requested hashes match their exact source. No bound-file edits in this delta. BOUND FILES FINAL: yes.",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
@@ -95,12 +95,12 @@
       "sha256": "ad848235fd3ac694dea8fefdff2fd7f804d34626fab9fa51c8c3db36674cc17e"
     },
     "room-retry": {
-      "version": "cs6-room-retry-2026-11-01.3",
-      "sha256": "87d309ad601d9b7fbc1b71f9381e7b01c985625a824e37ce79167890202b2e20"
+      "version": "cs6-room-retry-2026-11-01.4",
+      "sha256": "0b3026bf630ae2f40fdfd89a2299b0e8f6050282f1431199b595b3f7a626ae96"
     },
     "hub-receipt": {
-      "version": "cs6-hub-receipt-2026-11-01.2",
-      "sha256": "194d60bd9b6d79e6ea3f15a3d5988d5267bb0181dd3c5451d229632c6e06b24e"
+      "version": "cs6-hub-receipt-2026-11-01.3",
+      "sha256": "bafe2615f1b94351d9cabf8c3f6db4b7081162db3a2fb6dfbc5a3d1f066dd016"
     }
   }
 }

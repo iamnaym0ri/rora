@@ -3,7 +3,7 @@ import axios from '../axios.jsx';
 import { recoveryOwner, recoveryStore } from './browserRecovery.js';
 import { nativeSessionBoundary } from './sessionBoundary.js';
 import { nativeMessageUuid, readFailedRoom, removeFailedRoom, ROOM_REMOVAL_UNKNOWN } from './roomFailureRemoval.js';
-import { createRoomOperations, roomOperationKey, finishRoomReplacement, roomCommittedUnavailable } from './roomOperations.js';
+import { createRoomOperations, roomOperationKey, finishRoomReplacement, roomCommittedUnavailable, roomRecoveryText } from './roomOperations.js';
 import { attachmentAccept } from '../main/messages/lib/attachmentTypes.js';
 import './nativeDmFailureRecovery.css';
 
@@ -111,7 +111,7 @@ export default function useRoomFailureRemoval({ enabled, account, self, target, 
   render.ack = () => operations.clear(account, roomOperationKey(target));
   const saved = operations.get(account, roomOperationKey(target));
   render.recoveryRows = enabled && saved ? <section className="verse-dm-failure">
-    <p>{saved.fields.content}</p>
+    {roomRecoveryText(saved) && <p>{roomRecoveryText(saved)}</p>}
     {roomCommittedUnavailable(saved) ? <><p role="status">This message is no longer available.</p>
       <div>{button('', 'Dismiss saved message', 'dismiss')}</div></> : <>
     {saved.state === 'refused' ? <p>Couldn't be sent</p> : null}

@@ -1,0 +1,148 @@
+TAP version 13
+# Subtest: a pre-contract journal UUID was not sent to the server: never reuse it as proof of noncommit
+ok 1 - a pre-contract journal UUID was not sent to the server: never reuse it as proof of noncommit
+  ---
+  duration_ms: 1.5569
+  type: 'test'
+  ...
+# Subtest: resource text explicit UUID transport, exact same body after read-first retry
+ok 2 - resource text explicit UUID transport, exact same body after read-first retry
+  ---
+  duration_ms: 18.6075
+  type: 'test'
+  ...
+# Subtest: resource link explicit UUID transport, exact same body after read-first retry
+ok 3 - resource link explicit UUID transport, exact same body after read-first retry
+  ---
+  duration_ms: 0.8289
+  type: 'test'
+  ...
+# Subtest: resource image explicit UUID transport, exact same body after read-first retry
+ok 4 - resource image explicit UUID transport, exact same body after read-first retry
+  ---
+  duration_ms: 2.9827
+  type: 'test'
+  ...
+# Subtest: settlement committed never sends automatically, including missing upload bytes
+ok 5 - settlement committed never sends automatically, including missing upload bytes
+  ---
+  duration_ms: 0.3257
+  type: 'test'
+  ...
+# Subtest: settlement committed_removed never sends automatically, including missing upload bytes
+ok 6 - settlement committed_removed never sends automatically, including missing upload bytes
+  ---
+  duration_ms: 0.0998
+  type: 'test'
+  ...
+# Subtest: settlement not_found never sends automatically, including missing upload bytes
+ok 7 - settlement not_found never sends automatically, including missing upload bytes
+  ---
+  duration_ms: 0.0876
+  type: 'test'
+  ...
+# Subtest: a denied operation read cannot authorize resend
+ok 8 - a denied operation read cannot authorize resend
+  ---
+  duration_ms: 0.4091
+  type: 'test'
+  ...
+# Subtest: a unavailable operation read cannot authorize resend
+ok 9 - a unavailable operation read cannot authorize resend
+  ---
+  duration_ms: 0.3837
+  type: 'test'
+  ...
+# Subtest: a wrong_id operation read cannot authorize resend
+ok 10 - a wrong_id operation read cannot authorize resend
+  ---
+  duration_ms: 0.3116
+  type: 'test'
+  ...
+# Subtest: a stale operation read cannot authorize resend
+ok 11 - a stale operation read cannot authorize resend
+  ---
+  duration_ms: 0.1186
+  type: 'test'
+  ...
+# Subtest: actual create callback journals full type/payload before explicit keyed send
+ok 12 - actual create callback journals full type/payload before explicit keyed send
+  ---
+  duration_ms: 256.8073
+  type: 'test'
+  ...
+# Subtest: removed detail settles without inaccessible placement read; 404 is never deletion
+ok 13 - removed detail settles without inaccessible placement read; 404 is never deletion
+  ---
+  duration_ms: 0.3011
+  type: 'test'
+  ...
+# Subtest: a concurrent removal between not_found and retry is reported as removed
+ok 14 - a concurrent removal between not_found and retry is reported as removed
+  ---
+  duration_ms: 0.3548
+  type: 'test'
+  ...
+# Subtest: Verse Restore recovery read then no send
+ok 15 - Verse Restore recovery read then no send
+  ---
+  duration_ms: 15.0825
+  type: 'test'
+  ...
+# Subtest: Verse Restore recovery read then explicit same-body retry
+ok 16 - Verse Restore recovery read then explicit same-body retry
+  ---
+  duration_ms: 16.9844
+  type: 'test'
+  ...
+# Subtest: Leave uncertainty resends original body; already-left settles without replacing it
+ok 17 - Leave uncertainty resends original body; already-left settles without replacing it
+  ---
+  duration_ms: 12.6938
+  type: 'test'
+  ...
+# Subtest: lost visual upload settles from changed pending slot: checking
+ok 18 - lost visual upload settles from changed pending slot: checking
+  ---
+  duration_ms: 36.6754
+  type: 'test'
+  ...
+# Subtest: lost visual upload settles from changed pending slot: awaiting_review
+ok 19 - lost visual upload settles from changed pending slot: awaiting_review
+  ---
+  duration_ms: 28.2803
+  type: 'test'
+  ...
+# Subtest: lost visual upload settles from changed pending slot: refused
+ok 20 - lost visual upload settles from changed pending slot: refused
+  ---
+  duration_ms: 33.931
+  type: 'test'
+  ...
+# Subtest: quiet visual labels do not settle an unchanged upload read
+ok 21 - quiet visual labels do not settle an unchanged upload read
+  ---
+  duration_ms: 25.9488
+  type: 'test'
+  ...
+# Subtest: quiet visual labels do not settle an unknown upload read
+ok 22 - quiet visual labels do not settle an unknown upload read
+  ---
+  duration_ms: 44.2351
+  type: 'test'
+  ...
+# Subtest: quiet visual labels do not settle an absent upload read
+ok 23 - quiet visual labels do not settle an absent upload read
+  ---
+  duration_ms: 44.5959
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1197.6676

@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { createRoomOperations, roomOperationKey, finishRoomReplacement } from './roomOperations.js';
+import { createRoomOperations, roomOperationKey, finishRoomReplacement, roomRecoveryText } from './roomOperations.js';
 import { createRecoveryStore } from './recoveryStore.js';
 import { createSessionBoundary } from './sessionBoundary.js';
 const raw = readFileSync(new URL('../../../docs/reports/platform-sweep-2026-10/server/contracts/cs6-room-retry-contract.json', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-assert.equal(createHash('sha256').update(raw).digest('hex'), '87d309ad601d9b7fbc1b71f9381e7b01c985625a824e37ce79167890202b2e20');
+assert.equal(createHash('sha256').update(raw).digest('hex'), '0b3026bf630ae2f40fdfd89a2299b0e8f6050282f1431199b595b3f7a626ae96');
 const fixtures = JSON.parse(raw).examples;
 const operationId = fixtures.keyedSend.body.operation.id;
 const sourceId = fixtures.statusCommitted.body.replacesMessageId;
@@ -37,6 +37,32 @@ function harness() {
   return { store, boundary, calls, factory, ops: factory(), mode: value => mode = value, read: value => read = value, flush: value => durable = value, mutate: value => mutate = value };
 }
 const body = () => ({ ...target, content: '[sweep-test] hello' });
+for (const visibility of ['removed_notice', 'stripped', 'under_review_notice', 'own_content']) {
+  for (const statusRead of [false, true]) test(`${visibility} ${statusRead ? 'status' : 'send'} projection survives receipt recovery without local text fallback`, async () => {
+    const h = harness();
+    if (statusRead) await assert.rejects(h.ops.execute(999, key, { body: body() }));
+    else h.mode('keyedSend');
+    h.read('statusCommitted');
+    const projected = visibility === 'own_content' ? '[sweep-test] approved projection' : '';
+    h.mutate(data => {
+      const message = data.result?.message || data.message;
+      if (message) { message.content = projected; message._moderation = { viewerVisibility: visibility }; }
+    });
+    const result = await h.ops.execute(999, key, statusRead ? { mode: 'check' } : { body: body() });
+    assert.equal(result.data.message.content, projected);
+    assert.equal(result.data.message._moderation.viewerVisibility, visibility);
+    assert.equal(roomRecoveryText(h.store.get(999, key)), projected);
+    const restored = await h.factory().execute(999, key, { mode: 'check' });
+    assert.deepEqual(restored.data.message, result.data.message);
+    assert.equal(h.calls.filter(call => call.body).length, 1);
+  });
+}
+test('terminal recovery hides saved text, and an empty projected receipt never falls back to the draft', () => {
+  const fields = body();
+  assert.equal(roomRecoveryText({ fields, state: 'unknown' }), fields.content);
+  assert.equal(roomRecoveryText({ fields, state: 'operation_committed_unavailable' }), '');
+  assert.equal(roomRecoveryText({ fields, receipt: { message: {} } }), '');
+});
 test('keyed initial send saves and flushes exact payload before send and receipt after acceptance', async () => {
   const h = harness(); h.mode('keyedSend');
   const result = await h.ops.execute(999, key, { body: body() });

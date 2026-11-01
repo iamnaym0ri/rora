@@ -19,8 +19,9 @@
 --   Both triggers take one transaction advisory lock per (actor, Verse, action) BEFORE they read or write, so a
 --   deletion and a concurrent replay are ordered: the replay waits, then sees the tombstone.
 --
--- The lookup (verseArch/channelHub/send/sendReceiptLookup.js) answers committed_unavailable from a tombstone, so
--- "not_received" (exact replay allowed) now means proven absent: no receipt, no tombstone, no held record.
+-- The lookup (verseArch/channelHub/send/sendReceiptLookup.js, contract .3) answers committed_unavailable from a
+-- tombstone. Absence of a receipt, a tombstone and a held record is NOT proof the action never arrived (a receipt
+-- deleted before this migration left nothing), so it answers unknown and never authorizes an exact replay.
 -- Locks: SHARE ROW EXCLUSIVE on channel_hub_send_receipts while the triggers are created; lock_timeout 5s.
 -- Rollback: ..._25_hub_receipt_tombstones.rollback.sql (lock-first; refuses once any tombstone exists).
 

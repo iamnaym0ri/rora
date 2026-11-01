@@ -578,3 +578,10 @@ CS6 presend/room recovery/Hub receipts, PS-FUNC-IOS-722 upload deadline and upco
 ## Release 2.2 corrected contracts and structured binding request
 
 Incoming9c0e35bd integrated from969d72ad5: room.3 minimal terminal authority loss and Hub.2 deleted-action terminal receipts. No resend/cleanup receipt invented; durable terminal survives reload. 244full focused +58final subset (245distinct), pipeline63/63,cp0523/23,Phase639/39; lint0errors114warnings/finalchanged0/0. Ordinary build still stopped by the SAME3legal bindings; no new bound-file edit. Publish changes-required/contract-request with the cumulative17-entry request; this is not candidate-ready. PS-3.26/3.11 remain in_progress. No phone/social/production/email. Full report: release22-terminal-integration.md; resume: context.md.
+
+
+## Release 2.2 cumulative client candidate
+
+Server 4f170af9 incorporated; ROOM .4 and HUB .3 recovery, all 349 legal bindings, ordinary build and 256 focused tests pass. See release22-client-source.md and evidence/release22-candidate/. Exact-head CI is recorded in the relay handoff after push. PS-3.26/PS-3.11 remain in_progress; 722 remains source fixed-unverified. No physical or production action; ledger delta 0.
+
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/release22-client-source.md

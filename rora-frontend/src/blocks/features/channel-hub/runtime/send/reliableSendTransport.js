@@ -168,9 +168,9 @@ export function createReliableSendTransport({ client, formDataFactory = () => ne
         signal, params: { roomId: action.target.roomId, channelId: action.target.channelId },
         timeout: 30000, headers: { 'Cache-Control': 'no-store' },
       });
-      if (data?.contract !== 'cs6-hub-receipt-2026-11-01.2' || data.version !== 1 || data.actionKey !== action.actionKey
-        || !['committed', 'committed_unavailable', 'held', 'cancelled', 'refused', 'unknown', 'not_received'].includes(data.state)
-        || data.exactReplayAllowed !== (data.state === 'not_received')) throw new ReliableSendTransportError('receipt_invalid');
+      if (data?.contract !== 'cs6-hub-receipt-2026-11-01.3' || data.version !== 1 || data.actionKey !== action.actionKey
+        || !['committed', 'committed_unavailable', 'held', 'cancelled', 'refused', 'unknown'].includes(data.state)
+        || data.exactReplayAllowed !== false) throw new ReliableSendTransportError('receipt_invalid');
       if (data.state === 'committed') return { ...data, receipt: parseHubReliableSendReceipt(data.receipt, action) };
       return data;
     },

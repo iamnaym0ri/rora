@@ -1,0 +1,238 @@
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\blocks\features\actionSheetBlock.jsx
+  1550:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\blocks\features\channel-hub\presentation\layouts\communityMap\CommunityMapLayoutRoot.jsx
+  62:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\blocks\features\channel-hub\presentation\layouts\stageRail\StageRailLayoutRoot.jsx
+  75:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\blocks\features\channel-hub\switchboard\SwitchboardContextPane.jsx
+  43:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\blocks\features\channel-hub\switchboard\SwitchboardLayoutRoot.jsx
+  43:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\blocks\features\collection-atlas\atlasKit.jsx
+  87:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\blocks\features\commandPanelTelemetry.jsx
+   18:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  107:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  115:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  125:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  129:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  165:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\blocks\features\commandPanelTelemetrySections.jsx
+  73:9  warning  The 'dimensions' conditional could make the dependencies of useMemo Hook (at line 76) change on every render. Move it inside the useMemo callback. Alternatively, wrap the initialization of 'dimensions' in its own useMemo() Hook  react-hooks/exhaustive-deps
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\blocks\features\discoverRooms.jsx
+  57:6  warning  React Hook useEffect has a missing dependency: 'selectedRoom'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\blocks\features\discovery-loop\discoveryLoopKit.jsx
+  110:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  120:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\blocks\features\feedBlock.jsx
+  679:5  warning  React Hook useCallback has an unnecessary dependency: 'filtersKey'. Either exclude it or remove the dependency array  react-hooks/exhaustive-deps
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\blocks\features\grunge\aestheticProfileSharedView.jsx
+   14:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+   24:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+   51:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+   79:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  111:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  118:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  137:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  280:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  300:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  304:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  308:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  312:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  316:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  320:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  330:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  342:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\blocks\features\grunge\aestheticTabletViewerBlock.jsx
+  59:9  warning  The 'items' conditional could make the dependencies of useMemo Hook (at line 73) change on every render. To fix this, wrap the initialization of 'items' in its own useMemo() Hook  react-hooks/exhaustive-deps
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\blocks\features\grunge\outfitRegistryBlock.jsx
+  35:9  warning  The 'registry' conditional could make the dependencies of useMemo Hook (at line 76) change on every render. To fix this, wrap the initialization of 'registry' in its own useMemo() Hook  react-hooks/exhaustive-deps
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\blocks\features\grunge\postFocusBlock.jsx
+  998:9  warning  The 'toggleLike' function makes the dependencies of useCallback Hook (at line 1065) change on every render. To fix this, wrap the definition of 'toggleLike' in its own useCallback() Hook  react-hooks/exhaustive-deps
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\blocks\features\navBarBlock.jsx
+  108:9  warning  The 'handle' function makes the dependencies of useCallback Hook (at line 194) change on every render. To fix this, wrap the definition of 'handle' in its own useCallback() Hook                  react-hooks/exhaustive-deps
+  108:9  warning  The 'handle' function makes the dependencies of useCallback Hook (at line 217) change on every render. To fix this, wrap the definition of 'handle' in its own useCallback() Hook                  react-hooks/exhaustive-deps
+  466:9  warning  The 'renderBtn' function makes the dependencies of useCallback Hook (at line 877) change on every render. To fix this, wrap the definition of 'renderBtn' in its own useCallback() Hook            react-hooks/exhaustive-deps
+  563:9  warning  The 'TitleNode' conditional could make the dependencies of useCallback Hook (at line 877) change on every render. To fix this, wrap the initialization of 'TitleNode' in its own useMemo() Hook    react-hooks/exhaustive-deps
+  578:9  warning  The 'SearchNode' conditional could make the dependencies of useCallback Hook (at line 877) change on every render. To fix this, wrap the initialization of 'SearchNode' in its own useMemo() Hook  react-hooks/exhaustive-deps
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\blocks\features\reader\parts\ReaderParts.jsx
+   43:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+   58:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+   66:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  789:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\components\BackerBadge.jsx
+  14:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\designStudio\DesignStudioOverlay.jsx
+  628:6  warning  React Hook useEffect has a missing dependency: 'rootRef'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\designStudio\DraftActionBar.jsx
+  31:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\designStudio\PresetBrowser.jsx
+  47:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\designStudio\PreviewStage.jsx
+  48:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  55:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\designStudio\RegistryPreviewBoundary.jsx
+  17:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\designStudio\StudioHeader.jsx
+   9:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  41:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\designStudio\StudioPlate.jsx
+   15:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+   26:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+   37:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+   84:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  185:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\designStudio\controls\paintSurfaceEditor.jsx
+  347:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\designStudio\previews\channelHub\channelHubPreviewPrimitives.jsx
+   38:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+   42:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+   46:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+   55:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  110:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\designStudio\previews\reader\readerPreviewPrimitives.jsx
+   36:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+   40:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+   49:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  102:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\designStudio\previews\switchboard\switchboardPreviewPrimitives.jsx
+  20:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  24:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  28:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  32:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\main\MainContext.jsx
+  10:14  warning  Fast refresh only works when a file only exports components. Move your React context(s) to a separate file  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\main\components\SharedVersePostDialog.jsx
+  23:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\main\composer\components\ImageEditor.jsx
+  74:9  warning  The 'overlays' conditional could make the dependencies of useMemo Hook (at line 77) change on every render. To fix this, wrap the initialization of 'overlays' in its own useMemo() Hook  react-hooks/exhaustive-deps
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\main\feed\PostOpenView.jsx
+  17:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\main\profileActivity\hooks\useConnectorActivity.js
+  144:5  warning  React Hook useMemo has a missing dependency: 'activity'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\main\profileActivity\hooks\useFriendsActivity.js
+  56:5  warning  React Hook useMemo has a missing dependency: 'activity'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\main\sections\ProfileSection.jsx
+  1241:49  warning  The ref value 'profileStreamGeometryRef.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'profileStreamGeometryRef.current' to a variable inside the effect, and use that variable in the cleanup function  react-hooks/exhaustive-deps
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\main\support\MainSupportContext.jsx
+  428:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\main\verseSettings\components\SettingsToastErrors.jsx
+   3:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+  22:17  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\src\verseNav.jsx
+   355:40  warning  The ref value 'triggerRef.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'triggerRef.current' to a variable inside the effect, and use that variable in the cleanup function                                                                                                                                                     react-hooks/exhaustive-deps
+  5624:6   warning  React Hook useCallback has missing dependencies: 'defaultSurface', 'refreshVerseRooms', 'resolveRoomPayload', 'routeState?.activeDmThreadId', 'routeState?.activeDmThreadLabel', 'routeState?.activeRoom', 'routeState?.activeRoomId', 'routeState?.activeRoomKey', 'routeState?.activeRoomLabel', 'routeState?.chatMode', and 'routeState?.overlayOverride?.type'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+  5774:6   warning  React Hook useEffect has a missing dependency: 'canonicalVerseType'. Either include it or remove the dependency array                                                                                                                                                                                                                                                                                                   react-hooks/exhaustive-deps
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\tests\fixtures\batch4-report-overview.jsx
+  26:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\tests\fixtures\batch5-comments.jsx
+  61:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\tests\fixtures\batch5-links.jsx
+  58:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+  70:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\tests\fixtures\batch5-media-sections.jsx
+  21:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\tests\fixtures\batch5-owner-extras.jsx
+  49:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\tests\fixtures\batch5-post-chrome.jsx
+  39:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\tests\fixtures\batch5-round2-cards.jsx
+  49:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\tests\fixtures\batch5-round2-engagement.jsx
+  72:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\tests\fixtures\batch5-round2-links.jsx
+  59:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+  72:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\tests\fixtures\batch5-round2-share.jsx
+  55:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\tests\fixtures\batch5-round3-cards.jsx
+  85:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\tests\fixtures\batch5-round3-contracts.jsx
+  89:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+  95:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+  96:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\tests\fixtures\batch5-round3-overlays.jsx
+  62:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\tests\fixtures\batch5-round3-saved.jsx
+  50:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\tests\fixtures\batch5-share.jsx
+  51:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\tests\fixtures\phase4-device.jsx
+  9:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\tests\fixtures\platform-sweep-f.jsx
+  60:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\tests\fixtures\service-notice.jsx
+  10:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+  18:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\tests\fixtures\verse-cp02-prototype.jsx
+  124:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+  139:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\tests\fixtures\verse-cp04-family.jsx
+  85:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\tests\fixtures\verse-cp05-family.jsx
+  182:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+
+C:\rw\main-b4\output\release22-client-a1\source\rora-frontend\tests\fixtures\verse-cp0607-family.jsx
+  83:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+
+✖ 114 problems (0 errors, 114 warnings)

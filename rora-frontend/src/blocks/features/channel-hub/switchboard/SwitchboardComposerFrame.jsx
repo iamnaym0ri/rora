@@ -271,9 +271,9 @@ export default function SwitchboardComposerFrame({
               onClick={() => actions.retry?.()}
               disabled={!canRetry}
               aria-disabled={!canRetry}
-              aria-label={retrySeconds > 0 ? `Retry available in ${retrySeconds} seconds` : "Retry the same message safely"}
+              aria-label={retrySeconds > 0 ? `Check available in ${retrySeconds} seconds` : retryControl.checkOnly ? "Check delivery" : "Retry the same message safely"}
             >
-              {retrySeconds > 0 ? `Retry in ${retrySeconds}s` : "Retry"}
+              {retrySeconds > 0 ? `Check in ${retrySeconds}s` : retryControl.checkOnly ? "Check delivery" : "Retry"}
             </button>
           )}
         </div>

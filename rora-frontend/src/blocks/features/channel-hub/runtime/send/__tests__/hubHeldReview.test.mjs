@@ -47,8 +47,8 @@ function harness() {
       if (mode === 'read-unavailable') throw fail(503, 'held_text_unavailable');
       if (mode === 'read-denied') throw fail(403, 'forbidden');
       if (path.includes('/send-receipts/')) return { status: 200, data: {
-        contract: 'cs6-hub-receipt-2026-11-01.2', version: 1, actionKey: path.split('/').at(-1),
-        state: record ? 'held' : 'not_received', exactReplayAllowed: !record,
+        contract: 'cs6-hub-receipt-2026-11-01.3', version: 1, actionKey: path.split('/').at(-1),
+        state: record ? 'held' : 'unknown', exactReplayAllowed: false,
       } };
       if (path.endsWith('/operation')) {
         if (!record) throw fail(404, 'held_operation_not_found');
@@ -129,10 +129,12 @@ test('mismatched held receipt is unknown, never accepted; malformed recovery can
   assert.equal(c.getViewModel().failure.ambiguous, true); await c.retry();
   assert.ok(c.getViewModel().review.error); assert.equal(writes(h).length, 1);
 });
-test('a lost ordinary receipt checks the held namespace then retries the identical frozen action', async () => {
+test('an absent ordinary receipt cannot authorize a repeat write, including after restart', async () => {
   const h = harness(); h.setMode('lost'); const c = await sent(h); h.forget(); h.setMode('success'); await c.retry();
-  assert.equal(writes(h).length, 2); assert.equal(writes(h)[0].action, writes(h)[1].action);
-  assert.equal(h.calls[1].method, 'get'); assert.equal(c.getViewModel().phase, 'reconciling');
+  c.dispose(); const restored = h.start(); await restored.retry(); await restored.checkReview();
+  assert.equal(writes(h).length, 1); assert.equal(h.calls[1].method, 'get');
+  assert.equal(restored.getViewModel().savedMessage.text, 'zqxv-canary-hold');
+  assert.equal(restored.getViewModel().savedMessage.canRevise, false);
 });
 test('late read cannot leak text across account, Verse, room or channel', async () => {
   for (const changed of [{ accountId: 1000 }, { verseId: 10000 }, { roomId: 89 }, { channelId: 78 }]) {
@@ -182,8 +184,8 @@ for (const mode of ['unknown', 'conflict']) test(`${mode} on POST cannot authori
   assert.equal(c.getViewModel().failure.ambiguous, true); assert.equal(c.getViewModel().savedMessage.canRevise, false);
   c.revise(); c.abandon(); assert.equal(c.getViewModel().savedMessage.text, 'zqxv-canary-hold');
 });
-test('refusal of a later attempt cannot disprove an earlier unknown normal write', async () => {
+test('unknown normal write never reaches a later attempt or permits revision', async () => {
   const h = harness(); h.setMode('lost'); const c = await sent(h); h.forget(); h.setMode('refused'); await c.retry();
-  assert.equal(writes(h).length, 2); assert.equal(c.getViewModel().failure.ambiguous, true);
+  assert.equal(writes(h).length, 1); assert.equal(c.getViewModel().failure.ambiguous, true);
   assert.equal(c.getViewModel().savedMessage.canRevise, false); assert.match(c.getViewModel().failure.reason, /could not be confirmed/);
 });

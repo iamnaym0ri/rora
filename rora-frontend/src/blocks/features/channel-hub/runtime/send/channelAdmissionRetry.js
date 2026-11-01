@@ -108,8 +108,8 @@ export async function recoverFailedChannel({ http, transport, store, account, ta
     if (!row.receipt) {
       if (!active()) return false;
       if (row.action) {
-        // Only the receipt contract's explicit not_received permits the SAME
-        // action to be replayed. A known hold never turns absence into a resend.
+        // Receipt lookup never proves that a previous send did not commit.
+        // Preserve unknown submissions; no same-key replay or original cleanup.
         const outcome = await transport.readReceipt(row.action);
         if (!active()) return false;
         if (outcome.state === 'committed') {
@@ -120,7 +120,7 @@ export async function recoverFailedChannel({ http, transport, store, account, ta
           row.outcome = outcome.state;
           if (['cancelled', 'refused', 'committed_unavailable'].includes(outcome.state)) row.stopped = outcome.state;
           await save();
-          if (row.review || outcome.state !== 'not_received' || outcome.exactReplayAllowed !== true || mode !== 'retry') return false;
+          return false;
         }
       } else if (mode !== 'retry') return false;
       if (!row.receipt) {

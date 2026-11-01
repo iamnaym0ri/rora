@@ -362,7 +362,7 @@ export function createReliableSendController({
         ? { truth: canSubmit ? "real" : "honestly_unavailable", event: "send", reason: canSubmit ? null : "A valid draft and settled prior action are required." }
         : { truth: "honestly_unavailable", event: null, reason: "Posting is unavailable for this channel." },
       retryControl: canRetry
-        ? { truth: "real", event: "retry", reason: null }
+        ? { truth: "real", event: "retry", reason: null, checkOnly: record.dispatched === true }
         : { truth: "honestly_unavailable", event: null, reason: "No retryable send is ready." },
       attachControl: typeof transport.stageAttachment === "function" && writeAvailable
         ? {
@@ -485,8 +485,6 @@ export function createReliableSendController({
     reviewFlight = run;
     const current = () => !disposed && reviewFlight === run && scopeKey === key && (!record || actions.get(key) === record);
     const previous = reviews.get(key) || { items: [], error: '' };
-    let retryMissing = false;
-    let receiptRead = false;
     publish();
     let timer;
     try {
@@ -494,7 +492,6 @@ export function createReliableSendController({
         if (record && !record.receipt && !withdraw && typeof transport.readReceipt === 'function') {
           const outcome = await transport.readReceipt(record.request, { signal: run.abort.signal });
           if (!current()) return;
-          receiptRead = true;
           if (outcome.state === 'committed_unavailable') {
             record.held = null;
             record.phase = RELIABLE_SEND_PHASE.FAILED_TERMINAL;
@@ -506,10 +503,9 @@ export function createReliableSendController({
             record.phase = RELIABLE_SEND_PHASE.RECONCILING;
             publish(); return;
           }
-          if (outcome.state === 'unknown' || outcome.state === 'not_received' && record.held) throw Error('Delivery is not confirmed.');
-          // Proven absence may allow only the same frozen action below. Held
-          // decisions still use the existing scoped review/withdraw contract.
-          if (outcome.state === 'not_received') { retryMissing = retry; return; }
+          if (outcome.state === 'unknown' || outcome.state === 'not_received') throw Error('Delivery is not confirmed.');
+          // Held decisions still use the scoped review/withdraw contract.
+          // No receipt state authorizes replay of a dispatched action.
         }
         if (record && !record.receipt && typeof transport.readReview === 'function') {
           const item = withdraw
@@ -522,7 +518,7 @@ export function createReliableSendController({
             if (heldTextDisposition(item) === 'sent') keepReviews(key, { ...previous, notice: 'Your message was sent.' });
           }
           else if (record.held) throw Error('A known review is unavailable.');
-          else retryMissing = retry && !receiptRead;
+          else throw Error('Delivery is not confirmed.');
           publish();
         } else if (retry) {
           // No recovery API means there is no status-first retry.
@@ -539,14 +535,12 @@ export function createReliableSendController({
         timer.unref?.();
       })]);
     } catch (error) {
-      retryMissing = false;
       if (current()) keepReviews(key, { ...(reviews.get(key) || previous),
         ...([401, 403].includes(error?.response?.status) ? { items: [] } : {}), error: safeFailureReason('review_unavailable') });
     } finally {
       clearTimeout(timer);
       if (reviewFlight === run) { reviewFlight = null; publish(); }
     }
-    if (retryMissing && !disposed && scopeKey === key && actions.get(key) === record) return dispatch(record, key);
     return null;
   }
 

@@ -38,6 +38,18 @@ test('Look Into Hub lost commit reads saved action receipt on reload; never reup
   assert.deepEqual(h.calls.map(call => Object.keys(call)[0]), ['stage', 'send', 'read']);
 });
 
+test('Look Into Hub unproven absence preserves the exact saved draft across repeated recovery without another send', async () => {
+  const h = harness(), files = [file()]; h.lost(true);
+  const send = () => h.factory().send(999, 'fixture', target, { files, text: 'saved' });
+  await assert.rejects(send());
+  const original = h.store.get(999, 'draft-hub-media:fixture').action;
+  h.transport.readReceipt = async () => ({ state: 'unknown', reason: 'unproven_absence', exactReplayAllowed: false });
+  for (let i = 0; i < 3; i++) await assert.rejects(send(), /not confirmed/);
+  assert.equal(h.calls.filter(call => call.send).length, 1);
+  assert.equal(h.calls.filter(call => call.stage).length, 1);
+  assert.deepEqual(h.store.get(999, 'draft-hub-media:fixture').action, original);
+});
+
 for (const direct of [false, true]) test(`Look Into Hub terminal ${direct ? 'send' : 'status'} stops even a later absent answer`, async () => {
   const h = harness(), files = [file()]; let writes = 0, reads = 0;
   h.transport.send = async () => { writes++; throw Object.assign(Error('fixture'), { category: direct ? 'committed_unavailable' : 'network_ambiguous' }); };

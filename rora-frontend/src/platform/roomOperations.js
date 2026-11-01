@@ -1,9 +1,18 @@
 import { describeAttachment, sameAttachmentSource } from '../main/messages/lib/mainAttachmentActions.js';
 import { nativeMessageUuid } from './roomFailureRemoval.js';
 
-const VERSION = 'cs6-room-retry-2026-11-01.3';
+const VERSION = 'cs6-room-retry-2026-11-01.4';
 const unknown = () => Error('Delivery is not confirmed. The saved message is kept.');
 export const roomCommittedUnavailable = row => row?.state === 'operation_committed_unavailable';
+// A receipt supersedes the local draft. Never reconstruct content that the
+// server's current moderation/read projection withheld.
+export function roomRecoveryText(row) {
+  if (roomCommittedUnavailable(row)) return '';
+  if (!row?.receipt) return row?.fields?.content || '';
+  const message = row.receipt.message;
+  if (['removed_notice', 'stripped'].includes(message?._moderation?.viewerVisibility)) return '';
+  return message?.content || '';
+}
 const unavailable = () => Error('This message is no longer available.');
 export async function finishRoomReplacement({ http, store, operations, account, key, target, sourceId, current }) {
   const row = operations.get(account, key);

@@ -69,7 +69,7 @@ export function createComposingHubAttachments({ store, boundary, transport, uuid
         const status = await transport.readReceipt(row.action); guard();
         if (status.state === 'committed') { row.receipt = status.receipt; await save(row); return status.receipt; }
         if (status.state === 'committed_unavailable') { row.stopped = status.state; await save(row); throw unavailable(); }
-        if (row.held || status.state !== 'not_received' || status.exactReplayAllowed !== true) throw unknown();
+        throw unknown(); // Even absent receipt/tombstone evidence cannot authorize replay.
       } else {
         for (const file of files) {
           const source = await describeAttachment(file); guard();

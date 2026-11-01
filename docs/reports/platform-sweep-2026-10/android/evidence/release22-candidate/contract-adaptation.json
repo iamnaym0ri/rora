@@ -1,0 +1,28 @@
+{
+  "room": {
+    "contract": {
+      "version": "cs6-room-retry-2026-11-01.4",
+      "sha256": "0b3026bf630ae2f40fdfd89a2299b0e8f6050282f1431199b595b3f7a626ae96"
+    },
+    "behavior": "Preserve result.message and _moderation on both send and status; terminal minimal410 never fabricates a receipt; recovery text never reconstructs redacted content."
+  },
+  "hub": {
+    "contract": {
+      "version": "cs6-hub-receipt-2026-11-01.3",
+      "sha256": "bafe2615f1b94351d9cabf8c3f6db4b7081162db3a2fb6dfbc5a3d1f066dd016"
+    },
+    "behavior": "All exactReplayAllowed must be false; reserved not_received rejected. Native controller, Look Into composer and failed replacement never replay a dispatched action when status is unknown."
+  },
+  "presend": {
+    "version": "cs6-presend-2026-11-01.2",
+    "sha256": "ad848235fd3ac694dea8fefdff2fd7f804d34626fab9fa51c8c3db36674cc17e"
+  },
+  "snapshot": "LF index blobs with unchanged exact-lock dependency junctions; no fixture install or deployment",
+  "testExpectationChanges": [
+    "channelAdmissionRetry: lost send now stays saved without a second write or cleanup",
+    "hubHeldReview: absent ordinary receipt and later hypothetical refusal cannot authorize resend",
+    "composerAdversarial: empty held namespace preserves the action instead of replaying",
+    "reliableSendController: ambiguity and elapsed Retry-After allow checks only, not replay"
+  ],
+  "privatePlane": "94 text assets, 9450369 bytes, 0 forbidden findings"
+}

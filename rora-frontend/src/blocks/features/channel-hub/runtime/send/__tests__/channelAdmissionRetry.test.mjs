@@ -24,9 +24,9 @@ function harness() {
         if (mode === 'bare404') throw fail(404, 'not_found');
         if (mode === 'denied') throw fail(403, 'forbidden');
         const action = store.get(999, key).action;
-        const state = row?.state === 'released' ? 'committed_unavailable' : row?.state || 'not_received';
-        const data = { contract: 'cs6-hub-receipt-2026-11-01.2', version: 1, actionKey: action.actionKey,
-          state, exactReplayAllowed: state === 'not_received' };
+        const state = row?.state === 'released' ? 'committed_unavailable' : row?.state || 'unknown';
+        const data = { contract: 'cs6-hub-receipt-2026-11-01.3', version: 1, actionKey: action.actionKey,
+          state, exactReplayAllowed: false };
         if (mode === 'releasedReceipt') Object.assign(data, { state: 'committed', exactReplayAllowed: false, receipt: {
           version: 1, actionKey: action.actionKey, target: action.target, messageId: id(2), status: 'duplicate',
           createdAt: '2026-10-31T00:00:00Z', replayed: true, retryable: false } });
@@ -129,10 +129,11 @@ test('lost stage reuses action and slot, exact bytes required after reload', asy
   await assert.rejects(h.run({ chooseFiles: async () => [new File(['x'.repeat(h.file.size)], h.file.name, { type: h.file.type })] }));
   assert.equal(stages(h).length, 1); await h.run(); assert.equal(stages(h)[1].data.get('actionKey'), saved.actionKey); assert.equal(stages(h)[1].data.get('ordinal'), '0');
 });
-test('lost send: check alone never writes; retry reads exact status then same payload, no new upload', async () => {
+test('lost send: absent receipt remains unknown on repeated checks; no resend, upload or cleanup', async () => {
   const h = harness(); h.mode('sendLost'); await assert.rejects(h.run()); const action = sends(h)[0].data; h.mode('');
   await h.run({ mode: 'check' }); assert.equal(sends(h).length, 1);
-  await h.run(); assert.deepEqual(sends(h)[1].data, action); assert.equal(stages(h).length, 1);
+  await h.run(); await h.run(); assert.equal(sends(h).length, 1); assert.deepEqual(h.saved().action, action);
+  assert.equal(stages(h).length, 1); assert.equal(deletes(h).length, 0);
   assert.deepEqual(h.calls.find(c => c.path.includes('/send-receipts/')).params, { roomId: 88, channelId: 77 });
 });
 for (const mode of ['readUnknown', 'bare404']) test(`${mode} never means absent`, async () => {
