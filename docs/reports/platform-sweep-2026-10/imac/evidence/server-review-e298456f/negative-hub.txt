@@ -44,4 +44,3 @@ Serialized Error: { code: 'CHANNEL_HUB_RECEIPT_SCOPE_MISMATCH', httpStatus: 409,
       Tests  1 failed | 12 skipped (13)
    Start at  15:07:27
    Duration  1.42s (transform 791ms, setup 44ms, import 1.15s, tests 12ms, environment 0ms)
-
