@@ -1,0 +1,49 @@
+PLATFORM-SWEEP release 2.2.1 deploy verification: passive probes (server-verify-deploy exec server-mvyc3lc0-idnoe, 2026-11-01 21:21-21:40Z)
+All requests are normal GETs or read-only CLI listings; no credential sent, no write.
+
+refs (git ls-remote):
+  b4642c052118e47f296f9373b494e0deb673d1ae	refs/heads/main
+  e298456f4e6fdee3d46066e6f6bc922e0e666d42	refs/heads/prod-pin
+  4f170af99548da92c9e8dbce3335fca5f9ac0375	refs/heads/server/platform-sweep-22
+  93ff98f657b10948eaef49e6e63e41c67a014245	refs/heads/server/platform-sweep-22-r
+  5549b38626219121faa3ba2b663fe2fe47c9be5d	refs/heads/server/platform-sweep-r
+
+/health (Cloudflare, 2026-11-01T21:21:44Z): 200 status ok, deployedSha e298456f4e6fdee3d46066e6f6bc922e0e666d42, 19/19 workers ok (incl. essential.media_recheck 41/41, drift 5/5; essential.account_deletion status ok, 39/41), knownContent ready (arachnid_shield enabled; photodna not_configured), window scans 150 successRate 1 p95 433 ms, holds not_ready 0 matcher_error 0, configuration evidenceKey present alertRoute present
+worker /health (adorable-analysis-production.up.railway.app): 200 {"ok":true,"worker_id":"rora-embed-4178153e","device":"unknown","has_db":true,"model_loaded":false,"aesthetic_match_thresh":0.2,"aesthetic_topk":3,"emb_version":1,"label_version":1}
+
+Railway (railway deployment list, read-only) -> railway-deployments.json:
+  API: the only SUCCESS is e5fde932-bf87-413e-b88e-4d4589892014 (e298456f, prod-pin, image). f8361b53 SKIPPED ('No changes to watched files': the prod-pin move). Rollback targets keep their images: f2b5aab7 (1a3d4bd4, REMOVED, image), 98264d5f (78a8a608, REMOVED, image)
+  worker: the only active one is 8cba9d56-433e-4431-b69b-ceab29cd781c SLEEPING (e298456f, image). Rollback targets: 00334ee5 (1a3d4bd4, REMOVED, image), 99362cd7 (78a8a608, REMOVED, image)
+API logs (railway logs e5fde932 -d -n 3000): 1488 lines 19:59:23Z-21:22:07Z, all [INFO]: 0 ERROR, 0 WARN; 0 lines for withhold/fence/media_withhold_unknown; 4 INFO lines 'Cleanup incomplete ... copy_review_required' (the known deletion copy-review wait, requests 3/4); 41 'Essential maintenance completed worker=essential.media_recheck'
+worker logs (railway logs 8cba9d56 -d -n 2000): 27 lines (two wake/sleep cycles), 0 error/warning/traceback; one 'Media admission decided' at 20:04:46Z (the re-smoke)
+
+Web (vercel inspect, cached CLI, read-only):
+  rorasocial.com, app.rorasocial.com, www.rorasocial.com -> dpl_3NQNSjGc6T4wBfoS8GbD7g2G4h3g, target production, Ready (created 2026-11-01 18:44:12Z)
+  rollback target dpl_BbpJ62dpwnFtaestwzM3c5QRCToQ: target production, Ready (created 2026-10-31 20:47:41Z)
+/privacy (static HTML, page-hash.py: paragraphs of each interim <section>, join('\n\n'), sha256):
+  privacy-rorasocial.com:safety-checks-interim 1 paragraphs 254dba5bdee8eda8... matchesCatalog True
+  privacy-rorasocial.com:release-2-interim 8 paragraphs a555c602913f1f4a... matchesCatalog True
+  privacy-rorasocial.com:backups-interim 3 paragraphs 4d97ea259db07268... matchesCatalog True
+  privacy-app.rorasocial.com:safety-checks-interim 1 paragraphs 254dba5bdee8eda8... matchesCatalog True
+  privacy-app.rorasocial.com:release-2-interim 8 paragraphs a555c602913f1f4a... matchesCatalog True
+  privacy-app.rorasocial.com:backups-interim 3 paragraphs 4d97ea259db07268... matchesCatalog True
+  www.rorasocial.com/privacy: 307 to the apex, same page (13727 bytes on all three)
+
+legal catalog (GET /rora/main/legal/catalog): current {'terms': 'terms:2026-03-12:0fd2e027afe65b6a', 'privacy': 'privacy:2026-09-05:067c5d437baa43d7'}
+  upcoming {'terms': 'terms:2026-10-31.r9:55c1b023719c72cc', 'privacy': 'privacy:2026-10-31.r9:9540fa379d3d13ba', 'effectiveDate': '2026-12-02', 'noticeIntervalDays': 31, 'publishedAt': '2026-10-31T15:47:40+00:00', 'notifiedAt': '2026-10-31T15:49:18+00:00'}
+  interimNotices: safety-checks-interim 254dba5b, release-2-interim a555c602, backups-interim 4d97ea25 (each catalog sha256 recomputed from its own paragraphs: true)
+  release.json at e298456f: activationAllowed=false, 349 sourceBindings (release-source checks)
+
+  providers {"providers":{"google":{"available":true},"discord":{"available":true},"apple":{"available":true}}}
+  version-policy ios {"ok":true,"platform":"ios","minimumVersion":null,"storeUrl":null,"updateRequired":false}
+  version-policy android {"ok":true,"platform":"android","minimumVersion":null,"storeUrl":null,"updateRequired":false}
+  signup-mode {"mode":"public","waitlistUrl":"https://join.rorasocial.com","available":true}
+
+G-0 (direct = --resolve api.rorasocial.com:443:69.46.46.98, the Railway edge for necap9ra.up.railway.app):
+  G-0 /health direct=200 railway-hikari body={"status":"ok","checks":{"supabase":"healthy","sessionStore":"healthy" cloudflare=200 cloudflare
+  G-0 /rora/main/legal/catalog direct=403 railway-hikari body={"ok":false,"code":"origin_not_allowed","message":"Forbidden."} cloudflare=200 cloudflare
+  G-0 /rora/main/app/version-policy?platform=ios direct=403 railway-hikari body={"ok":false,"code":"origin_not_allowed","message":"Forbidden."} cloudflare=200 cloudflare
+  G-0 /rora/main/auth/signup/mode direct=403 railway-hikari body={"ok":false,"code":"origin_not_allowed","message":"Forbidden."} cloudflare=200 cloudflare
+  G-0 /rora/main/auth/providers direct=403 railway-hikari body={"ok":false,"code":"origin_not_allowed","message":"Forbidden."} cloudflare=200 cloudflare
+
+Off-site backup (036): NOT re-read in this turn. The only readers are the data host's status.json (root, over the tailnet) and the R2 bucket (credentials only in the data host's rclone.conf); neither is among the batch's relay read-only reads. Carried from receipt d2132d35 section 6.

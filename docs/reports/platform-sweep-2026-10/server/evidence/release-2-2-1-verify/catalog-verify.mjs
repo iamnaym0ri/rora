@@ -1,0 +1,160 @@
+// PLATFORM-SWEEP release 2.2.1 deploy verification (server-verify-deploy exec server-mvyc3lc0-idnoe, 1 Nov 2026, read-only).
+// Migrations 22-25 on the live catalog through ONE READ ONLY transaction as the audit role rora_audit_ro
+// (../catalog/ro-client.mjs with RORA_SWEEP_REQUIRE_AUDIT_ROLE=1: the privileged fallback is refused).
+// The expected objects are derived from the migration files at R2.2.1 e298456f (the statement parser is the one in the
+// grant session's tools/verify-mig22.mjs, receipt d2132d35). Catalog facts only (pg_catalog, has_*_privilege, ACLs),
+// plus whole-table counts and time-window counts through sweep_audit.row_count. No row is read; no value is printed.
+// The audit role cannot SET ROLE service_role, so the D-066 runtime reads are the receipt's (service_role) plus the live
+// backend's own use, recorded beside this file (health.json, api-logs summary).
+// Run: RORA_SWEEP_REQUIRE_AUDIT_ROLE=1 node catalog-verify.mjs <dir>, where <dir> holds the four forward files exported with
+//   git show e298456f:backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_2N_<name>.sql (sha256 1cba01a1, 50ac3c42, a9611a72, a36b728d).
+import fs from "node:fs";
+import { withReadOnly } from "../catalog/ro-client.mjs";
+
+const SQL_DIR = process.argv[2];
+const SWITCH_AT = "2026-11-01T20:05:47Z"; // receipt d2132d35 §11: set_media_recheck_mode_v1('on', ...)
+// --- top-level statement split (strings, quoted identifiers, dollar quotes, comments) ---
+function statements(text) {
+  const out = []; let cur = ""; let i = 0;
+  while (i < text.length) {
+    const c = text[i], n = text[i + 1];
+    if (c === "-" && n === "-") { const j = text.indexOf("\n", i); i = j < 0 ? text.length : j; cur += " "; continue; }
+    if (c === "/" && n === "*") { const j = text.indexOf("*/", i + 2); i = j < 0 ? text.length : j + 2; cur += " "; continue; }
+    if (c === "'") { const j = text.indexOf("'", i + 1); cur += text.slice(i, j + 1); i = j + 1; continue; }
+    if (c === '"') { const j = text.indexOf('"', i + 1); cur += text.slice(i, j + 1); i = j + 1; continue; }
+    if (c === "$") { const m = /^\$[A-Za-z_]*\$/.exec(text.slice(i)); if (m) { const j = text.indexOf(m[0], i + m[0].length); cur += "$BODY$"; i = j + m[0].length; continue; } }
+    if (c === ";") { if (cur.trim()) out.push(cur.replace(/\s+/g, " ").trim()); cur = ""; i++; continue; }
+    cur += c; i++;
+  }
+  if (cur.trim()) out.push(cur.replace(/\s+/g, " ").trim());
+  return out;
+}
+const splitTop = (s) => { const parts = []; let d = 0, cur = ""; for (const ch of s) { if (ch === "(") d++; if (ch === ")") d--; if (ch === "," && d === 0) { parts.push(cur.trim()); cur = ""; } else cur += ch; } if (cur.trim()) parts.push(cur.trim()); return parts; };
+const qual = (o) => (o.includes(".") ? o : `public.${o}`);
+const PRIVS = { table: ["SELECT", "INSERT", "UPDATE", "DELETE", "TRUNCATE", "REFERENCES", "TRIGGER", "MAINTAIN"], function: ["EXECUTE"], sequence: ["USAGE", "SELECT", "UPDATE"], schema: ["USAGE", "CREATE"] };
+function parse(sql) {
+const exp = { tables: [], rls: [], indexes: [], triggers: [], functions: [], dropped: [], columns: [], grants: new Map(), unparsed: [] };
+for (const st of statements(sql)) {
+  let m;
+  if ((m = /^CREATE TABLE (?:IF NOT EXISTS )?([\w.]+)/i.exec(st))) exp.tables.push(qual(m[1]));
+  else if ((m = /^ALTER TABLE (?:ONLY )?([\w.]+) ENABLE ROW LEVEL SECURITY$/i.exec(st))) exp.rls.push(qual(m[1]));
+  else if ((m = /^CREATE (?:UNIQUE )?INDEX (?:IF NOT EXISTS )?(\w+) ON (?:ONLY )?([\w.]+)/i.exec(st))) exp.indexes.push({ name: m[1], table: qual(m[2]) });
+  else if ((m = /^CREATE (?:OR REPLACE )?TRIGGER (\w+) (?:BEFORE|AFTER|INSTEAD OF) .*? ON ([\w.]+)/i.exec(st))) exp.triggers.push({ name: m[1], table: qual(m[2]) });
+  else if ((m = /^CREATE (?:OR REPLACE )?FUNCTION ([\w.]+)\s*\(/i.exec(st))) { if (!/^pg_temp\./i.test(m[1])) exp.functions.push(qual(m[1])); }
+  else if ((m = /^DROP FUNCTION (?:IF EXISTS )?([\w.]+\(.*\))$/i.exec(st))) { if (!/^pg_temp\./i.test(m[1])) exp.dropped.push(qual(m[1])); }
+  else if ((m = /^ALTER TABLE (?:ONLY )?([\w.]+) (ADD COLUMN .*)$/i.exec(st))) { for (const a of splitTop(m[2])) { const c = /^ADD COLUMN (?:IF NOT EXISTS )?(\w+)/i.exec(a); if (c) exp.columns.push({ table: qual(m[1]), column: c[1] }); } }
+  else if ((m = /^(GRANT|REVOKE) (.+?) ON (TABLE |FUNCTION |SEQUENCE |SCHEMA |ALL FUNCTIONS IN SCHEMA )?(.+) (TO|FROM) ([\w, ]+?)(?: CASCADE| RESTRICT| WITH GRANT OPTION)?$/i.exec(st))) {
+    const grant = m[1].toUpperCase() === "GRANT";
+    const kw = (m[3] || "").trim().toUpperCase();
+    const kind = kw === "FUNCTION" ? "function" : kw === "SEQUENCE" ? "sequence" : kw === "SCHEMA" ? "schema" : kw === "ALL FUNCTIONS IN SCHEMA" ? "allfunctions" : "table";
+    const privText = m[2].trim().toUpperCase();
+    if (/\(/.test(privText)) { exp.unparsed.push(st.slice(0, 160)); continue; }
+    const pk = kind === "allfunctions" ? "function" : kind;
+    const privs = /^ALL( PRIVILEGES)?$/.test(privText) ? PRIVS[pk] : privText.split(",").map((p) => p.trim());
+    const objs = splitTop(m[4]).map((o) => (kind === "schema" ? o : qual(o.replace(/\s*\(\s*/, "(").replace(/\s*,\s*/g, ","))));
+    const roles = m[6].split(",").map((r) => r.trim().toLowerCase());
+    for (const o of objs) for (const r of roles) for (const p of privs) exp.grants.set(`${kind}|${o}|${r}|${p}`, grant);
+  } else if (/^(GRANT|REVOKE|ALTER|CREATE|DROP)\b/i.test(st) && !/^DROP TRIGGER IF EXISTS/i.test(st) && !/^ALTER TABLE .* VALIDATE CONSTRAINT/i.test(st)) exp.unparsed.push(st.slice(0, 160));
+}
+  return exp;
+}
+
+const tg = (name, table) => `SELECT tgtype::int t, tgenabled e, tgfoid::regproc::text f FROM pg_trigger WHERE tgname='${name}' AND tgrelid='${table}'::regclass AND NOT tgisinternal`;
+const definer = (sig) => `SELECT prosecdef d, proconfig c FROM pg_proc WHERE oid = to_regprocedure('${sig}')`;
+const execGrantees = (sig) => `SELECT coalesce(array_agg(DISTINCT coalesce(g.rolname::text,'PUBLIC') ORDER BY coalesce(g.rolname::text,'PUBLIC')) FILTER (WHERE a.privilege_type='EXECUTE'), '{}'::text[]) AS r FROM pg_proc p CROSS JOIN LATERAL aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a LEFT JOIN pg_roles g ON g.oid = a.grantee WHERE p.oid = to_regprocedure('${sig}')`;
+const tablePrivs = (role, table) => `SELECT array_agg(p ORDER BY p) FILTER (WHERE has_table_privilege('${role}', '${table}', p)) AS r FROM unnest(ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER','MAINTAIN']) p`;
+const same = (a, b) => JSON.stringify(a ?? []) === JSON.stringify(b);
+const count = (table, col, since) => col ? [`SELECT sweep_audit.row_count('${table}'::regclass, '${col}', '${since}'::timestamptz)::bigint AS n`] : [`SELECT sweep_audit.row_count('${table}'::regclass)::bigint AS n`];
+
+const files = fs.readdirSync(SQL_DIR).filter((f) => /^PLATFORM_SWEEP_2026-11-01_2[2-5]_.*(?<!rollback)\.sql$/.test(f)).sort();
+const session = await withReadOnly(async (raw) => {
+  const checks = []; const counts = {};
+  const ok = (mig, name, pass, detail) => checks.push({ mig, name, pass: !!pass, ...(pass ? {} : { detail }) });
+  const ro = async (mig, name, text, pred, params = []) => { const r = await raw(name, text, params); ok(mig, name, r.ok && pred(r), r.ok ? r.rows.slice(0, 3) : { code: r.code, message: r.message }); return r; };
+  const n = async (label, table, col, since) => { const r = await raw(label, ...count(table, col, since)); counts[label] = r.ok ? Number(r.rows[0].n) : { code: r.code }; return counts[label]; };
+  const whoami = (await raw("whoami", "SELECT current_user AS u, current_setting('transaction_read_only') AS ro, current_setting('server_version') AS v")).rows[0];
+  const parsed = {};
+  for (const file of files) {
+    const mig = file.match(/_(2[2-5])_/)[1];
+    const exp = parse(fs.readFileSync(`${SQL_DIR}/${file}`, "utf8"));
+    parsed[mig] = { file, tables: exp.tables.length, rls: exp.rls.length, indexes: exp.indexes.length, triggers: exp.triggers.length, functions: new Set(exp.functions).size, columns: exp.columns.length, grants: exp.grants.size, unparsed: exp.unparsed };
+    for (const x of exp.tables) await ro(mig, `table ${x} exists`, "SELECT to_regclass($1) IS NOT NULL AS e", (r) => r.rows[0].e === true, [x]);
+    for (const x of exp.rls) await ro(mig, `table ${x}: RLS on`, "SELECT relrowsecurity v FROM pg_class WHERE oid=to_regclass($1)", (r) => r.rows[0]?.v === true, [x]);
+    for (const x of exp.indexes) await ro(mig, `index ${x.name} on ${x.table}`, "SELECT (SELECT indrelid FROM pg_index WHERE indexrelid=to_regclass($1)) = to_regclass($2) AS e", (r) => r.rows[0].e === true, [x.table.split(".")[0] + "." + x.name, x.table]);
+    for (const x of exp.triggers) await ro(mig, `trigger ${x.name} on ${x.table}, enabled`, "SELECT tgenabled FROM pg_trigger WHERE tgname=$1 AND tgrelid=to_regclass($2) AND NOT tgisinternal", (r) => r.rows.length === 1 && r.rows[0].tgenabled === "O", [x.name, x.table]);
+    for (const x of exp.columns) await ro(mig, `column ${x.table}.${x.column} exists`, "SELECT count(*)::int n FROM pg_attribute WHERE attrelid=to_regclass($1) AND attname=$2 AND NOT attisdropped", (r) => r.rows[0].n === 1, [x.table, x.column]);
+    for (const f of new Set(exp.functions)) await ro(mig, `function ${f} exists`, "SELECT count(*)::int n FROM pg_proc p JOIN pg_namespace s ON s.oid=p.pronamespace WHERE s.nspname||'.'||p.proname=$1", (r) => r.rows[0].n >= 1, [f]);
+    for (const [k, want] of exp.grants) {
+      const [kind, obj, role, priv] = k.split("|");
+      let targets = [obj];
+      if (kind === "allfunctions") { const r = await raw("allfn", "SELECT p.oid::regprocedure::text s FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname=$1", [obj]); targets = r.ok ? r.rows.map((x) => x.s) : []; }
+      for (const t of targets) {
+        if (role === "public") { // PUBLIC: read the ACL (has_*_privilege takes no PUBLIC role)
+          const relkind = kind === "table" ? "r" : "f";
+          const sqlAcl = kind === "table"
+            ? "SELECT EXISTS (SELECT 1 FROM pg_class c CROSS JOIN LATERAL aclexplode(coalesce(c.relacl, acldefault('r', c.relowner))) a WHERE c.oid=to_regclass($1) AND a.grantee=0 AND a.privilege_type=$2) AS v"
+            : "SELECT EXISTS (SELECT 1 FROM pg_proc p CROSS JOIN LATERAL aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a WHERE p.oid=to_regprocedure($1) AND a.grantee=0 AND a.privilege_type=$2) AS v";
+          await ro(mig, `PUBLIC ${want ? "has" : "lacks"} ${priv} on ${kind} ${t} (ACL)`, sqlAcl, (r) => r.rows[0].v === want, [t, priv]); void relkind;
+          continue;
+        }
+        const fn = kind === "table" ? "has_table_privilege" : kind === "sequence" ? "has_sequence_privilege" : kind === "schema" ? "has_schema_privilege" : "has_function_privilege";
+        await ro(mig, `${role} ${want ? "has" : "lacks"} ${priv} on ${kind === "allfunctions" ? "function" : kind} ${t}`, `SELECT ${fn}($1, $2, $3) AS v`, (r) => r.rows[0].v === want, [role, t, priv]);
+      }
+    }
+  }
+  // --- the proposal's §3.3 extra checks that need no row read (as in the grant verifier, live-state version) ---
+  for (const x of ["verse_chat_operation_receipts", "verse_chat_operation_tombstones"]) {
+    await ro("22", `service_role holds exactly SELECT, DELETE on ${x}`, tablePrivs("service_role", `public.${x}`), (r) => same(r.rows[0].r, ["DELETE", "SELECT"]));
+    for (const role of ["anon", "authenticated"]) await ro("22", `${role} holds nothing on ${x}`, tablePrivs(role, `public.${x}`), (r) => r.rows[0].r === null);
+  }
+  await ro("22", "verse_chat_messages: client_operation_id uuid, client_request_hash text, replaces_message_id uuid; nullable, no default",
+    "SELECT array_agg(attname || ':' || format_type(atttypid, atttypmod) || ':' || (NOT attnotnull)::text || ':' || atthasdef::text ORDER BY attname) v FROM pg_attribute WHERE attrelid='public.verse_chat_messages'::regclass AND NOT attisdropped AND attname IN ('client_operation_id','client_request_hash','replaces_message_id')",
+    (r) => same(r.rows[0].v, ["client_operation_id:uuid:true:false", "client_request_hash:text:true:false", "replaces_message_id:uuid:true:false"]));
+  await ro("22", "a_verse_chat_operation_guard: BEFORE INSERT ROW, enabled", tg("a_verse_chat_operation_guard", "public.verse_chat_messages"), (r) => r.rows.length === 1 && r.rows[0].t === 7 && r.rows[0].e === "O" && r.rows[0].f === "verse_chat_operation_guard_v1");
+  await ro("22", "record_verse_chat_operation: AFTER INSERT ROW, enabled", tg("record_verse_chat_operation", "public.verse_chat_messages"), (r) => r.rows.length === 1 && r.rows[0].t === 5 && r.rows[0].e === "O" && r.rows[0].f === "record_verse_chat_operation_v1");
+  for (const s of ["public.verse_chat_operation_guard_v1()", "public.record_verse_chat_operation_v1()", "public.cancel_verse_chat_operation_v1(bigint,uuid,text)"])
+    await ro("22", `${s}: SECURITY DEFINER, search_path pinned`, definer(s), (r) => r.rows[0]?.d === true && (r.rows[0].c || []).some((c) => c.startsWith("search_path=")));
+  await ro("22", "cancel_verse_chat_operation_v1 EXECUTE: postgres and service_role only", execGrantees("public.cancel_verse_chat_operation_v1(bigint,uuid,text)"), (r) => same(r.rows[0].r, ["postgres", "service_role"]));
+
+  await ro("23", "service_role holds exactly SELECT, DELETE on media_prescreen_jobs", tablePrivs("service_role", "public.media_prescreen_jobs"), (r) => same(r.rows[0].r, ["DELETE", "SELECT"]));
+  for (const role of ["anon", "authenticated", "rora_media_worker"]) await ro("23", `${role} holds nothing on media_prescreen_jobs`, tablePrivs(role, "public.media_prescreen_jobs"), (r) => r.rows[0].r === null);
+  await ro("23", "surface CHECK = message_stage, channel_hub only", "SELECT pg_get_constraintdef(oid) d FROM pg_constraint WHERE conrelid='public.media_prescreen_jobs'::regclass AND conname='media_prescreen_jobs_surface_check'",
+    (r) => r.rows.length === 1 && /'message_stage'/.test(r.rows[0].d) && /'channel_hub'/.test(r.rows[0].d) && !/showcase/.test(r.rows[0].d) && (r.rows[0].d.match(/'::text/g) || []).length === 2);
+  await ro("23", "enqueue_media_prescreen_v1 EXECUTE: postgres and service_role only", execGrantees("public.enqueue_media_prescreen_v1(bigint,text,text,text,text,text,text,timestamptz)"), (r) => same(r.rows[0].r, ["postgres", "service_role"]));
+  for (const s of ["public.claim_media_prescreen_v1(text,integer,text[])", "public.finish_media_prescreen_v1(bigint,text,text,text)"])
+    await ro("23", `${s.split("(")[0]} EXECUTE: postgres, rora_media_worker, service_role only`, execGrantees(s), (r) => same(r.rows[0].r, ["postgres", "rora_media_worker", "service_role"]));
+
+  const T5 = ["media_recheck_control", "media_recheck_mode_log", "media_recheck_items", "media_object_withholds", "media_object_withhold_events"];
+  for (const x of T5) for (const role of ["anon", "authenticated", "service_role", "rora_media_worker"]) await ro("24", `${role} holds nothing on ${x}`, tablePrivs(role, `public.${x}`), (r) => r.rows[0].r === null);
+  for (const s of ["public.media_object_withholds_v1()", "public.media_recheck_tick_v1(text[],text)", "public.finish_media_recheck_v1(text,text,text,integer,text,text)", "public.request_media_recheck_v1(text,text)", "public.media_recheck_status_v1()"])
+    await ro("24", `${s.split("(")[0]} EXECUTE: postgres and service_role only`, execGrantees(s), (r) => same(r.rows[0].r, ["postgres", "service_role"]));
+  for (const s of ["public.set_media_recheck_mode_v1(text,text,integer,interval)", "public.release_media_withhold_v1(text,text,text)"])
+    await ro("24", `${s.split("(")[0]} EXECUTE: postgres only (no API role)`, execGrantees(s), (r) => same(r.rows[0].r, ["postgres"]));
+  await ro("24", "media_object_withhold_events_append_only: BEFORE UPDATE OR DELETE ROW, enabled", tg("media_object_withhold_events_append_only", "public.media_object_withhold_events"), (r) => r.rows.length === 1 && r.rows[0].t === 27 && r.rows[0].e === "O");
+
+  await ro("25", "service_role holds exactly SELECT on channel_hub_send_receipt_tombstones", tablePrivs("service_role", "public.channel_hub_send_receipt_tombstones"), (r) => same(r.rows[0].r, ["SELECT"]));
+  for (const role of ["anon", "authenticated"]) await ro("25", `${role} holds nothing on channel_hub_send_receipt_tombstones`, tablePrivs(role, "public.channel_hub_send_receipt_tombstones"), (r) => r.rows[0].r === null);
+  await ro("25", "channel_hub_send_receipt_tombstone: BEFORE DELETE ROW, enabled", tg("channel_hub_send_receipt_tombstone", "public.channel_hub_send_receipts"), (r) => r.rows.length === 1 && r.rows[0].t === 11 && r.rows[0].e === "O" && r.rows[0].f === "channel_hub_receipt_tombstone_v1");
+  await ro("25", "channel_hub_send_receipt_tombstone_guard: BEFORE INSERT ROW, enabled", tg("channel_hub_send_receipt_tombstone_guard", "public.channel_hub_send_receipts"), (r) => r.rows.length === 1 && r.rows[0].t === 7 && r.rows[0].e === "O" && r.rows[0].f === "channel_hub_receipt_tombstone_guard_v1");
+  for (const s of ["public.channel_hub_receipt_lock_v1(bigint,bigint,uuid)", "public.channel_hub_receipt_tombstone_v1()", "public.channel_hub_receipt_tombstone_guard_v1()"])
+    await ro("25", `${s.split("(")[0]} EXECUTE: postgres only (no API role)`, execGrantees(s), (r) => same(r.rows[0].r, ["postgres"]));
+
+  // --- counts only (sweep_audit.row_count, SECURITY DEFINER; whole tables or a time window) ---
+  for (const x of ["verse_chat_operation_receipts", "verse_chat_operation_tombstones", "media_prescreen_jobs", "channel_hub_send_receipt_tombstones", "channel_hub_send_receipts", ...T5]) await n(x, `public.${x}`);
+  await n("media_recheck_mode_log changed since the switch", "public.media_recheck_mode_log", "changed_at", "2026-11-01T20:05:00Z");
+  await n("media_recheck_control cycle started since the switch", "public.media_recheck_control", "cycle_started_at", SWITCH_AT);
+  await n("media_recheck_control cycle completed since the switch", "public.media_recheck_control", "cycle_completed_at", SWITCH_AT);
+  await n("media_recheck_items checked since the switch", "public.media_recheck_items", "checked_at", SWITCH_AT);
+  await n("media_recheck_items checked in the last 15 minutes", "public.media_recheck_items", "checked_at", new Date(Date.now() - 15 * 60 * 1000).toISOString());
+  await n("media_object_withholds since the switch", "public.media_object_withholds", "withheld_at", SWITCH_AT);
+  await n("media_object_withhold_events since the switch", "public.media_object_withhold_events", "at", SWITCH_AT);
+  return { whoami, parsed, checks, counts };
+});
+
+const out = { startedAt: session.startedAt, identity: session.identity, sessionRole: session.sessionRole, ...session.result };
+out.passed = out.checks.filter((c) => c.pass).length; out.failed = out.checks.filter((c) => !c.pass).length;
+out.pass = out.failed === 0 && out.whoami?.ro === "on" && out.whoami?.u === "rora_audit_ro";
+fs.writeFileSync(new URL("./catalog-verify-results.json", import.meta.url), `${JSON.stringify(out, null, 1)}\n`);
+for (const c of out.checks) if (!c.pass) console.log("FAIL", c.mig, c.name, JSON.stringify(c.detail));
+const byMig = {}; for (const c of out.checks) { byMig[c.mig] ??= [0, 0]; byMig[c.mig][c.pass ? 0 : 1]++; }
+console.log(JSON.stringify({ pass: out.pass, who: out.whoami, passed: out.passed, failed: out.failed, byMig, parsed: Object.fromEntries(Object.entries(out.parsed).map(([k, v]) => [k, { ...v, file: undefined, unparsed: v.unparsed.length }])), counts: out.counts }, null, 1));
