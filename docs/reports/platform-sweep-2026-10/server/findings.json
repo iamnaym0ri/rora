@@ -1440,14 +1440,15 @@
       "contract cs6-presend-2026-11-01.2 (surfaces: message_stage, channel_hub); migration 23 media_prescreen_jobs surface CHECK = message_stage, channel_hub (live catalog 1 Nov)",
       "receipt d2132d35 §13 item 6: owner decision D.1 yes, recorded as an improvement item",
       "source 069bd899 (server/platform-sweep-22 and -22-r): shared/composerStagedMedia.js + composerStageHttp.js + verseArch/media/composerStageAuthority.js; routes /verses/aesthetic/posts/uploads, /verses/chat/uploads, /rora/main/content/uploads; createAestheticPost, Main createContent and sendChatMessage consume stagedMedia by reference; contract composer-stage-2026-11-01.1; cs6-presend-2026-11-01.3. No migration",
-      "fixture: composerStagedMedia 39/39, composerStageRoomSend 8/8 (real sendChatMessage), publicationGateEdits 67/67 (real createAestheticPost); negative control on 4ab7a75d fails the new behaviour; whole vitest 3854/3854"
+      "fixture: composerStagedMedia 39/39, composerStageRoomSend 8/8 (real sendChatMessage), publicationGateEdits 67/67 (real createAestheticPost); negative control on 4ab7a75d fails the new behaviour; whole vitest 3854/3854",
+      "5872dd53: iMac R1 / PS-FUNC-API-728 (stage consumption was a read; two racing creates could share one stage) fixed by migration 26 composer_stage_consumers (one consuming parent per composer stage, atomic with the insert; sha256 5a23d17e, rollback 688677d8; SENSITIVE, pre-approved #289); composerStageConsumers.pgproof 14/14 incl. the R1 negative control; the iMac probe ADAPTED now stops at its defect line; same-key races replay; contract composer-stage-2026-11-01.2"
     ],
     "proof": "source + fixture (handler-level) + disposable-DB (prescreen/room pgproofs unchanged, pass)",
     "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "done on source; android: the composers stage on pick and Send/Create carries stagedMedia (composer-stage .1); live proof at the 2.2.2 installs",
     "owner_decision_needed": false,
-    "release_2_2_2": "MISSING: android's composer client, the iMac review, the 2.2.2 release and installed proofs (a staged post and a staged room message on both phones; Look Into #290)"
+    "release_2_2_2": "MISSING: the iMac's delta review of 069bd899..5872dd53, android's composer client, the 2.2.2 release (migration 26 under the grant, before the API) and installed proofs (a staged post, a staged room message, Look Into on both phones)"
   },
   {
     "id": "PS-SEC-API-067",
