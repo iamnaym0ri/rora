@@ -1,6 +1,6 @@
 {
   "base": "9b6e919c8eaa68512aacb5051bcf8b9d3d942e00",
-  "mergedServer": "3a0ffaad2f5df0b82ad53ea7aca84083d0c91b9d",
+  "mergedServer": "700de4fbc9f708463312800ded2b92878ac5b102",
   "activationAllowed": false,
   "files": {
     "rora-frontend/src/Auth.jsx": {
@@ -76,15 +76,15 @@
       "required": "9692dd8c3cd78ee47fdf8ce657e0b51202bf2c35d32a7630fbbc43f491d74d66"
     },
     "rora-frontend/src/blocks/features/reader/readerWorkFileStage.js": {
-      "current": "13fbec63d7b433b45c29badf7e9faabc126c3e02b7dd333d2c7a40c3057f8076",
+      "current": "66f2bbae3d0b3c6e9e3d3928760b0e54b65c01c8d434583bc16f4c232313a0e2",
       "required": "66f2bbae3d0b3c6e9e3d3928760b0e54b65c01c8d434583bc16f4c232313a0e2"
     }
   },
-  "instruction": "Fold ONE existing binding: readerWorkFileStage.js changes only its wire version from .1 to .2, required by the server 3a0ffaad runtime. The previous #1717 composerStages.js fold and all other bindings now match. Keep activationAllowed=false; do not carry client files on the server branch. Android will incorporate the fold, run the ordinary guarded build and exact-head CI, then publish the cumulative final client-source.",
+  "instruction": "Resolved: every requested binding matches the final incorporated server source and client git blobs. No further fold requested. Keep activationAllowed=false.",
   "candidate": "Release 2.2.2 complete client implementation: Reader stage .2 and quiet rollback retention; cumulative 065/066/#286/Look Into/R221-A2",
   "reviewBase": "9b6e919c8eaa68512aacb5051bcf8b9d3d942e00",
   "boundFilesFinal": true,
-  "status": "351/352 bindings match. ONE required Reader contract-version hash refresh (13fbec63 -> 66f2bbae). BOUND FILES FINAL: yes.",
+  "status": "RESOLVED: 19/19 cumulative entries match; all352 source bindings pass the ordinary build. BOUND FILES FINAL: yes.",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
@@ -100,7 +100,7 @@
   "contracts": {
     "reader-work-file-stage": {
       "version": "reader-work-file-stage-2026-11-01.2",
-      "sha256": "b8abd152df191bdbc4ee73c3ab1fea76d0228624e3fa636542c251188b3eeebe"
+      "sha256": "c430824c597b320c1a99199ab215a1c6d7c11de4848964fae3eb46a0e193cb1c"
     },
     "composer-stage": {
       "version": "composer-stage-2026-11-01.2",
@@ -124,5 +124,5 @@
     }
   },
   "newFiles": {},
-  "note": "No wire field was added, but the server changed the returned contract discriminator to .2. Keeping .1 would refuse every stage answer. This is why a further fold is necessary. Missing or unavailable stage routes keep the local file and identity quietly while composing; explicit Publish retries status and reports only an ordinary save error if unavailable. No generic/public upload fallback."
+  "note": "Final cumulative 2.2.2 source includes the reviewed 6923ae85 Reader release guard and 700de4fb binding fold. Reader wire .2 unchanged; no client edits during final incorporation. Prior request history is retained in git."
 }

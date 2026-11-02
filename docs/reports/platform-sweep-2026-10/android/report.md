@@ -627,3 +627,8 @@ Exact79172fd4 incorporated. Reader private stage, recovery/discard, reference-on
 ## Release 2.2.2 Reader .2 incorporation (android-mvyk6xx5-c5tki)
 
 Server 3a0ffaad incorporated. Reader .2 and quiet rollback retention implemented; focused117/117, wider861/861, lint0errors. Guarded build stops only at the newly bound Reader discriminator hash (.1 -> .2). One cumulative binding request; no final client-source or live claim. Full report: release222-reader2.md. PS-3.26 remains in_progress.
+
+
+## Final cumulative release 2.2.2 client source (android-mvyloy0r-dz2kt)
+
+Server700de4fb incorporated once, including reviewed729 guard and final Reader binding. All352 legal hashes match; activationAllowed=false. Ordinary build PASS, focused117/117, lint0errors. Candidate from9b6e919c covers065/#286/066/all composers/Reader/Look Into/R221-A2. Full review packet: release222-final-client.md. Exact-head CI verdict accompanies client-source handoff; physical/live proof still pending.
