@@ -1488,5 +1488,26 @@
     "supersedes": [],
     "proposed_fix": "android: status-first reconciliation of a frozen row before refusing, never an automatic resend. All slots published -> the earlier Create landed: clear (consumed), confirm quietly (refresh; posted per #286), send nothing. All stored -> unfreeze; the member may post again with the same stagedMedia; a raced 409 media_upload_already_used / 503 attachment_status_required on a frozen operation leads back to the status read, never to a new slot. absent/410 -> unfreeze (new operation). Mixed/503/timeout -> keep the fence with truthful copy and Check again (optional explicit exit under a new operation with copy that the earlier post may still appear). Negative controls for each; Main, rooms, Reader and text-only unchanged. No server change.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-ADMIN-069",
+    "workstream": "B",
+    "surface": "admin",
+    "title": "A Reader work held only for its claimed files (migration 27 holdReason awaiting_attached_file) is projected as review stage 'human' / admission 'awaiting_review', so the moderator portal queues it as 'Awaiting human review - a person decides this item' while it is waiting on the automated file check and is released by 27's rule with no person",
+    "criterion": "Owner rule #286 (1 Nov 2026: scanning invisible; holds released by the checks need no person); moderation contract §4.3 stage semantics (automated = a machine check not answered yet); found in the release 2.2.2 deploy verification (receipt c0ec4b4a S6), 2 Nov 2026. OWASP ASVS 5.0.0 L2 not engaged (no authorization or data effect)",
+    "severity": "P3",
+    "evidence": [
+      "backend-logic/moderationArch/moderation/publicationGate.js:524-543 @ a69e9868: holdStageOf -> 'automated' only for AUTOMATED_HOLD_REASONS (uncertain_result, provider_unavailable, unsupported_format; the worker's SQL auto-release); awaiting_attached_file -> 'human'",
+      "backend-logic/moderationArch/moderation/readFilter.js:340 @ a69e9868: a gate hold that is not automated -> admission 'awaiting_review', stage 'human' (author view; publicationReview.js)",
+      "receipt c0ec4b4a §6 S6 (live): work 3499 created with review {reason: awaiting_attached_file, stage: human, admission: awaiting_review}; released by 27's rule ~6 s later with no person (1 system 'cleared' event)",
+      "rora-admin-portal/src/lib/mediaSafety.js:73 admissionStageOf (same three automated reasons) + src/screens/QueueScreen.jsx:84 (HOLD_REASON_LABEL has no awaiting_attached_file: raw code shown) + src/components/QueueActionPanel.jsx:147 ('Awaiting human review - a person decides this item.') @ a69e9868; GET /queue/pending lists every pending_review state row (repository.listByDecisionState)",
+      "authors unaffected (source @ a69e9868): useReaderRuntime.js:681 createResponseOutcome -> always VISIBLE; postMediaView unavailable only when removed/refused; VersePostNotice only when unavailable (feedBlock.jsx:1013, postFocusBlock.jsx:1833): #286 holds",
+      "safety unaffected: a moderator Clear while the file checks is refused by 27's release guard (409 reader_work_file_release_required; live S6 RMS01 probe); a refused file removes the work",
+      "proof label: source + live receipt observation; no fix built"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Server, next fix round: treat a pure files hold (holdReason awaiting_attached_file, no reason codes, no person, no operationalError) as stage 'automated' / admission 'checking' in the owner and moderator projections (readFilter.describeAdmissionView, publicationReviewForHeldBlock) WITHOUT adding it to the worker auto-release list; portal: label it 'Waiting for its attached file's check', point to the file's Held-media item, and keep it out of the person's pending count (or mark it not actionable).",
+    "owner_decision_needed": false
   }
 ]

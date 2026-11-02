@@ -1,0 +1,25 @@
+{
+ "rora_posts since 26": 0,
+ "verse_resources since 26": 2,
+ "verse_chat_messages since 26": 0,
+ "verse_chat_operation_receipts since 26": 1,
+ "moderation_subject_state since 26": 4,
+ "media_admissions since 26": {
+  "code": "42804",
+  "message": "sweep_audit: the window column must be a timestamp or date of the relation"
+ },
+ "verse_resources.status since 26": {
+  "code": "42501",
+  "message": "sweep_audit: the column is not an enum, a boolean or a listed status column"
+ },
+ "moderation_subject_state.visibility_state since 26": [
+  {
+   "value": "visible",
+   "row_count": "4"
+  }
+ ],
+ "media_admissions.state since 26": {
+  "code": "42804",
+  "message": "sweep_audit: the window column must be a timestamp or date of the relation"
+ }
+}

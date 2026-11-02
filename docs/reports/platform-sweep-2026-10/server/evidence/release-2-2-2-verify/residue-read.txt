@@ -1,0 +1,26 @@
+{
+ "who": {
+  "u": "rora_audit_ro",
+  "ro": "on"
+ },
+ "fns": [
+  "sweep_audit.countable_relation(regclass)",
+  "sweep_audit.row_count(regclass,name,timestamp with time zone)",
+  "sweep_audit.value_counts(regclass,name,name,timestamp with time zone)",
+  "sweep_audit.window_predicate(regclass,name,timestamp with time zone)"
+ ],
+ "media_upload_stages.status since 26": [
+  {
+   "value": "published",
+   "row_count": "5"
+  }
+ ],
+ "media_upload_stages.authority since 26": {
+  "code": "42501",
+  "message": "sweep_audit: the column is not an enum, a boolean or a listed status column"
+ },
+ "media_prescreen_jobs.status since 26": {
+  "code": "42501",
+  "message": "sweep_audit: the column is not an enum, a boolean or a listed status column"
+ }
+}

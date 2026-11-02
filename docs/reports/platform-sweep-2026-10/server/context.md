@@ -5,7 +5,17 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
 ## 1. RESUME HERE
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
-- **Current task (this handoff):** `server-assemble` (exec `server-mvynne3i-829vz`, 2 Nov), input iMac #1750 + coordinator approval: **RELEASE-SOURCE 2.2.2 = `a69e98682a25c5ad6f5e21218ba994c8e9228e5b`** on `server/platform-sweep-22-r`.
+- **Current task (this handoff):** `server-verify-deploy` (exec `server-mvyt44e9-262jl`, 2 Nov), inputs release-source #1757 (R2.2.2 `a69e9868`) + the owner's backend-live #1758 + grant receipt `c0ec4b4a` (`-22-r`, docs only): **DEPLOY-VERIFIED, bound to `a69e9868`.**
+  - **Live (read-only):** `/health` `a69e9868` 19/19, knownContent `ready`, holds 0/0. API only `3cd52db2` (SUCCESS); `d4c9b717` SKIPPED = the owner's `prod-pin` move. Worker only `8cba9d56` (unchanged). `prod-pin` = `a69e9868`; `main` = `b4642c05`.
+  - **Web:** `dpl_BkGhTMSN…` on all three hosts. The six legal pages are byte-equal to my R2.2.2 build (bundle name normalised); the `/privacy` notice hashes are unchanged.
+  - **Catalog (audit role):** **576/576** (22-25 476 unchanged; 26 50/50; 27 50/50). D-066 = the receipt's service_role reads + the 2.2.2 API's own writes (3 consumption rows).
+  - **Other live state:** re-check ON with cycle 1 complete (511 checked, withholds 0); off-site run success 04:18Z (`offhost.state` carried from the receipt); Apple true; G-0 403/200; version null; signup available; legal current unchanged, v2 effective 2026-12-02, `activationAllowed=false`.
+  - **Rollback chain present:** 27 rb → API `e5fde932` (→ `f2b5aab7` → `98264d5f`, all with images) → web `dpl_3NQNSjGc` (Ready) → 26 rb.
+  - **Audit mismatch (docs):** the receipt's residue list omits 2 Reader storage stages, 2 Reader resource rows (discarded/deleted) and 4 subjectless state rows. All are inert account-50 bookkeeping; nothing visible remains.
+  - **NEW P3 PS-FUNC-ADMIN-069:** the `awaiting_attached_file` hold is projected as stage `human`, so the portal queues it as "Awaiting human review — a person decides" while 27's rule releases it with no person. Authors are unaffected (#286 holds in every 2.2.2 client); safety is unaffected (the guard refuses a premature Clear). Fix proposed for the next round.
+  - **Records:** `release-2-2-2-deploy-verification.md`, `evidence/release-2-2-2-verify/`.
+  - **NEXT:** both phones build R2.2.2 in place (`phones-available`): the Look Into presend live proof (#290), a staged post shown as posted, R221-A2; then `server-verify-release` bound to `a69e9868`.
+- **Previous:** `server-assemble` (exec `server-mvynne3i-829vz`, 2 Nov), input iMac #1750 + coordinator approval: **RELEASE-SOURCE 2.2.2 = `a69e98682a25c5ad6f5e21218ba994c8e9228e5b`** on `server/platform-sweep-22-r`.
   - **What it is:** R2.2.2 = product `67452fb5` = `commit-tree(65c5bb7a^{tree}, -p 85990d77 -p 65c5bb7a)`, plus one docs commit.
   - **Inputs:** server `85990d77` (iMac #1711 #1731 #1738 #1750); client `65c5bb7a` (client-contract #1754; parity #1744 + #1755); iOS `35b27392` unchanged; live R2.2.1 `e298456f`.
   - **Trees:** equal to their inputs. Lockfiles unchanged. Worker, infra, portal and iOS = R2.2.1.

@@ -1,0 +1,2989 @@
+{
+ "startedAt": "2026-11-02T05:18:58.503Z",
+ "identity": "audit",
+ "sessionRole": "rora_audit_ro",
+ "whoami": {
+  "u": "rora_audit_ro",
+  "ro": "on",
+  "v": "17.6"
+ },
+ "parsed": {
+  "22": {
+   "file": "PLATFORM_SWEEP_2026-11-01_22_verse_chat_operations.sql",
+   "tables": 2,
+   "rls": 2,
+   "indexes": 2,
+   "triggers": 2,
+   "functions": 3,
+   "columns": 3,
+   "grants": 62,
+   "unparsed": []
+  },
+  "23": {
+   "file": "PLATFORM_SWEEP_2026-11-01_23_media_prescreen.sql",
+   "tables": 1,
+   "rls": 1,
+   "indexes": 4,
+   "triggers": 0,
+   "functions": 3,
+   "columns": 0,
+   "grants": 49,
+   "unparsed": []
+  },
+  "24": {
+   "file": "PLATFORM_SWEEP_2026-11-01_24_media_recheck.sql",
+   "tables": 5,
+   "rls": 5,
+   "indexes": 2,
+   "triggers": 1,
+   "functions": 8,
+   "columns": 0,
+   "grants": 213,
+   "unparsed": []
+  },
+  "25": {
+   "file": "PLATFORM_SWEEP_2026-11-01_25_hub_receipt_tombstones.sql",
+   "tables": 1,
+   "rls": 1,
+   "indexes": 0,
+   "triggers": 2,
+   "functions": 3,
+   "columns": 0,
+   "grants": 44,
+   "unparsed": []
+  },
+  "26": {
+   "file": "PLATFORM_SWEEP_2026-11-01_26_composer_stage_consumers.sql",
+   "tables": 1,
+   "rls": 1,
+   "indexes": 0,
+   "triggers": 2,
+   "functions": 1,
+   "columns": 0,
+   "grants": 36,
+   "unparsed": []
+  },
+  "27": {
+   "file": "PLATFORM_SWEEP_2026-11-01_27_reader_work_file_stages.sql",
+   "tables": 0,
+   "rls": 0,
+   "indexes": 0,
+   "triggers": 3,
+   "functions": 6,
+   "columns": 0,
+   "grants": 24,
+   "unparsed": []
+  }
+ },
+ "checks": [
+  {
+   "mig": "22",
+   "name": "table public.verse_chat_operation_receipts exists",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "table public.verse_chat_operation_tombstones exists",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "table public.verse_chat_operation_receipts: RLS on",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "table public.verse_chat_operation_tombstones: RLS on",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "index verse_chat_operation_receipts_retention on public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "index verse_chat_operation_tombstones_retention on public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "trigger a_verse_chat_operation_guard on public.verse_chat_messages, enabled",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "trigger record_verse_chat_operation on public.verse_chat_messages, enabled",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "column public.verse_chat_messages.client_operation_id exists",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "column public.verse_chat_messages.client_request_hash exists",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "column public.verse_chat_messages.replaces_message_id exists",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "function public.verse_chat_operation_guard_v1 exists",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "function public.record_verse_chat_operation_v1 exists",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "function public.cancel_verse_chat_operation_v1 exists",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "PUBLIC lacks SELECT on table public.verse_chat_operation_receipts (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "PUBLIC lacks INSERT on table public.verse_chat_operation_receipts (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "PUBLIC lacks UPDATE on table public.verse_chat_operation_receipts (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "PUBLIC lacks DELETE on table public.verse_chat_operation_receipts (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "PUBLIC lacks TRUNCATE on table public.verse_chat_operation_receipts (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "PUBLIC lacks REFERENCES on table public.verse_chat_operation_receipts (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "PUBLIC lacks TRIGGER on table public.verse_chat_operation_receipts (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "PUBLIC lacks MAINTAIN on table public.verse_chat_operation_receipts (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "anon lacks SELECT on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "anon lacks INSERT on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "anon lacks UPDATE on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "anon lacks DELETE on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "anon lacks TRUNCATE on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "anon lacks REFERENCES on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "anon lacks TRIGGER on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "anon lacks MAINTAIN on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "authenticated lacks SELECT on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "authenticated lacks INSERT on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "authenticated lacks UPDATE on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "authenticated lacks DELETE on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "authenticated lacks TRUNCATE on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "authenticated lacks REFERENCES on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "authenticated lacks TRIGGER on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "authenticated lacks MAINTAIN on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "PUBLIC lacks SELECT on table public.verse_chat_operation_tombstones (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "PUBLIC lacks INSERT on table public.verse_chat_operation_tombstones (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "PUBLIC lacks UPDATE on table public.verse_chat_operation_tombstones (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "PUBLIC lacks DELETE on table public.verse_chat_operation_tombstones (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "PUBLIC lacks TRUNCATE on table public.verse_chat_operation_tombstones (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "PUBLIC lacks REFERENCES on table public.verse_chat_operation_tombstones (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "PUBLIC lacks TRIGGER on table public.verse_chat_operation_tombstones (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "PUBLIC lacks MAINTAIN on table public.verse_chat_operation_tombstones (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "anon lacks SELECT on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "anon lacks INSERT on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "anon lacks UPDATE on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "anon lacks DELETE on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "anon lacks TRUNCATE on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "anon lacks REFERENCES on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "anon lacks TRIGGER on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "anon lacks MAINTAIN on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "authenticated lacks SELECT on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "authenticated lacks INSERT on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "authenticated lacks UPDATE on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "authenticated lacks DELETE on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "authenticated lacks TRUNCATE on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "authenticated lacks REFERENCES on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "authenticated lacks TRIGGER on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "authenticated lacks MAINTAIN on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "service_role has SELECT on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "service_role has DELETE on table public.verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "service_role has SELECT on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "service_role has DELETE on table public.verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "PUBLIC lacks EXECUTE on function public.verse_chat_operation_guard_v1() (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "anon lacks EXECUTE on function public.verse_chat_operation_guard_v1()",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "authenticated lacks EXECUTE on function public.verse_chat_operation_guard_v1()",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "PUBLIC lacks EXECUTE on function public.record_verse_chat_operation_v1() (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "anon lacks EXECUTE on function public.record_verse_chat_operation_v1()",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "authenticated lacks EXECUTE on function public.record_verse_chat_operation_v1()",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "PUBLIC lacks EXECUTE on function public.cancel_verse_chat_operation_v1(bigint,uuid,text) (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "anon lacks EXECUTE on function public.cancel_verse_chat_operation_v1(bigint,uuid,text)",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "authenticated lacks EXECUTE on function public.cancel_verse_chat_operation_v1(bigint,uuid,text)",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "service_role has EXECUTE on function public.cancel_verse_chat_operation_v1(bigint,uuid,text)",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "table public.media_prescreen_jobs exists",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "table public.media_prescreen_jobs: RLS on",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "index media_prescreen_jobs_queue on public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "index media_prescreen_jobs_claimed on public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "index media_prescreen_jobs_finished on public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "index media_prescreen_jobs_owner on public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "function public.enqueue_media_prescreen_v1 exists",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "function public.claim_media_prescreen_v1 exists",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "function public.finish_media_prescreen_v1 exists",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "PUBLIC lacks SELECT on table public.media_prescreen_jobs (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "PUBLIC lacks INSERT on table public.media_prescreen_jobs (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "PUBLIC lacks UPDATE on table public.media_prescreen_jobs (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "PUBLIC lacks DELETE on table public.media_prescreen_jobs (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "PUBLIC lacks TRUNCATE on table public.media_prescreen_jobs (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "PUBLIC lacks REFERENCES on table public.media_prescreen_jobs (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "PUBLIC lacks TRIGGER on table public.media_prescreen_jobs (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "PUBLIC lacks MAINTAIN on table public.media_prescreen_jobs (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "anon lacks SELECT on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "anon lacks INSERT on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "anon lacks UPDATE on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "anon lacks DELETE on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "anon lacks TRUNCATE on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "anon lacks REFERENCES on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "anon lacks TRIGGER on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "anon lacks MAINTAIN on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "authenticated lacks SELECT on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "authenticated lacks INSERT on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "authenticated lacks UPDATE on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "authenticated lacks DELETE on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "authenticated lacks TRUNCATE on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "authenticated lacks REFERENCES on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "authenticated lacks TRIGGER on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "authenticated lacks MAINTAIN on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "service_role has SELECT on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "service_role has DELETE on table public.media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "PUBLIC lacks USAGE on sequence public.media_prescreen_jobs_id_seq (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "PUBLIC lacks SELECT on sequence public.media_prescreen_jobs_id_seq (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "PUBLIC lacks UPDATE on sequence public.media_prescreen_jobs_id_seq (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "anon lacks USAGE on sequence public.media_prescreen_jobs_id_seq",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "anon lacks SELECT on sequence public.media_prescreen_jobs_id_seq",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "anon lacks UPDATE on sequence public.media_prescreen_jobs_id_seq",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "authenticated lacks USAGE on sequence public.media_prescreen_jobs_id_seq",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "authenticated lacks SELECT on sequence public.media_prescreen_jobs_id_seq",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "authenticated lacks UPDATE on sequence public.media_prescreen_jobs_id_seq",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "PUBLIC lacks EXECUTE on function public.enqueue_media_prescreen_v1(bigint,text,text,text,text,text,text,timestamptz) (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "anon lacks EXECUTE on function public.enqueue_media_prescreen_v1(bigint,text,text,text,text,text,text,timestamptz)",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "authenticated lacks EXECUTE on function public.enqueue_media_prescreen_v1(bigint,text,text,text,text,text,text,timestamptz)",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "PUBLIC lacks EXECUTE on function public.claim_media_prescreen_v1(text,integer,text[]) (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "anon lacks EXECUTE on function public.claim_media_prescreen_v1(text,integer,text[])",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "authenticated lacks EXECUTE on function public.claim_media_prescreen_v1(text,integer,text[])",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "PUBLIC lacks EXECUTE on function public.finish_media_prescreen_v1(bigint,text,text,text) (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "anon lacks EXECUTE on function public.finish_media_prescreen_v1(bigint,text,text,text)",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "authenticated lacks EXECUTE on function public.finish_media_prescreen_v1(bigint,text,text,text)",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "service_role has EXECUTE on function public.enqueue_media_prescreen_v1(bigint,text,text,text,text,text,text,timestamptz)",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "rora_media_worker has EXECUTE on function public.claim_media_prescreen_v1(text,integer,text[])",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "service_role has EXECUTE on function public.claim_media_prescreen_v1(text,integer,text[])",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "rora_media_worker has EXECUTE on function public.finish_media_prescreen_v1(bigint,text,text,text)",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "service_role has EXECUTE on function public.finish_media_prescreen_v1(bigint,text,text,text)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "table public.media_recheck_control exists",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "table public.media_recheck_mode_log exists",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "table public.media_recheck_items exists",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "table public.media_object_withholds exists",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "table public.media_object_withhold_events exists",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "table public.media_recheck_control: RLS on",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "table public.media_recheck_mode_log: RLS on",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "table public.media_recheck_items: RLS on",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "table public.media_object_withholds: RLS on",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "table public.media_object_withhold_events: RLS on",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "index media_recheck_items_due on public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "index media_object_withhold_events_object on public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "trigger media_object_withhold_events_append_only on public.media_object_withhold_events, enabled",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "function public.media_object_withhold_events_append_only_v1 exists",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "function public.set_media_recheck_mode_v1 exists",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "function public.media_recheck_tick_v1 exists",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "function public.finish_media_recheck_v1 exists",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "function public.media_object_withholds_v1 exists",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "function public.release_media_withhold_v1 exists",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "function public.request_media_recheck_v1 exists",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "function public.media_recheck_status_v1 exists",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks SELECT on table public.media_recheck_control (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks INSERT on table public.media_recheck_control (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks UPDATE on table public.media_recheck_control (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks DELETE on table public.media_recheck_control (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks TRUNCATE on table public.media_recheck_control (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks REFERENCES on table public.media_recheck_control (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks TRIGGER on table public.media_recheck_control (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks MAINTAIN on table public.media_recheck_control (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks SELECT on table public.media_recheck_mode_log (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks INSERT on table public.media_recheck_mode_log (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks UPDATE on table public.media_recheck_mode_log (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks DELETE on table public.media_recheck_mode_log (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks TRUNCATE on table public.media_recheck_mode_log (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks REFERENCES on table public.media_recheck_mode_log (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks TRIGGER on table public.media_recheck_mode_log (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks MAINTAIN on table public.media_recheck_mode_log (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks SELECT on table public.media_recheck_items (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks INSERT on table public.media_recheck_items (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks UPDATE on table public.media_recheck_items (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks DELETE on table public.media_recheck_items (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks TRUNCATE on table public.media_recheck_items (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks REFERENCES on table public.media_recheck_items (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks TRIGGER on table public.media_recheck_items (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks MAINTAIN on table public.media_recheck_items (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks SELECT on table public.media_object_withholds (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks INSERT on table public.media_object_withholds (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks UPDATE on table public.media_object_withholds (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks DELETE on table public.media_object_withholds (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks TRUNCATE on table public.media_object_withholds (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks REFERENCES on table public.media_object_withholds (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks TRIGGER on table public.media_object_withholds (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks MAINTAIN on table public.media_object_withholds (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks SELECT on table public.media_object_withhold_events (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks INSERT on table public.media_object_withhold_events (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks UPDATE on table public.media_object_withhold_events (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks DELETE on table public.media_object_withhold_events (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks TRUNCATE on table public.media_object_withhold_events (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks REFERENCES on table public.media_object_withhold_events (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks TRIGGER on table public.media_object_withhold_events (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks MAINTAIN on table public.media_object_withhold_events (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks SELECT on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks INSERT on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks UPDATE on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks DELETE on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks TRUNCATE on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks REFERENCES on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks TRIGGER on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks MAINTAIN on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks SELECT on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks INSERT on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks UPDATE on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks DELETE on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks TRUNCATE on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks REFERENCES on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks TRIGGER on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks MAINTAIN on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks SELECT on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks INSERT on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks UPDATE on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks DELETE on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks TRUNCATE on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks REFERENCES on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks TRIGGER on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks MAINTAIN on table public.media_recheck_control",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks SELECT on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks INSERT on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks UPDATE on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks DELETE on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks TRUNCATE on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks REFERENCES on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks TRIGGER on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks MAINTAIN on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks SELECT on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks INSERT on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks UPDATE on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks DELETE on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks TRUNCATE on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks REFERENCES on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks TRIGGER on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks MAINTAIN on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks SELECT on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks INSERT on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks UPDATE on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks DELETE on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks TRUNCATE on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks REFERENCES on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks TRIGGER on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks MAINTAIN on table public.media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks SELECT on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks INSERT on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks UPDATE on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks DELETE on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks TRUNCATE on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks REFERENCES on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks TRIGGER on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks MAINTAIN on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks SELECT on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks INSERT on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks UPDATE on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks DELETE on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks TRUNCATE on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks REFERENCES on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks TRIGGER on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks MAINTAIN on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks SELECT on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks INSERT on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks UPDATE on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks DELETE on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks TRUNCATE on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks REFERENCES on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks TRIGGER on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks MAINTAIN on table public.media_recheck_items",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks SELECT on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks INSERT on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks UPDATE on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks DELETE on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks TRUNCATE on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks REFERENCES on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks TRIGGER on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks MAINTAIN on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks SELECT on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks INSERT on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks UPDATE on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks DELETE on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks TRUNCATE on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks REFERENCES on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks TRIGGER on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks MAINTAIN on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks SELECT on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks INSERT on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks UPDATE on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks DELETE on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks TRUNCATE on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks REFERENCES on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks TRIGGER on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks MAINTAIN on table public.media_object_withholds",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks SELECT on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks INSERT on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks UPDATE on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks DELETE on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks TRUNCATE on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks REFERENCES on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks TRIGGER on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks MAINTAIN on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks SELECT on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks INSERT on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks UPDATE on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks DELETE on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks TRUNCATE on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks REFERENCES on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks TRIGGER on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks MAINTAIN on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks SELECT on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks INSERT on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks UPDATE on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks DELETE on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks TRUNCATE on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks REFERENCES on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks TRIGGER on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks MAINTAIN on table public.media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks USAGE on sequence public.media_object_withhold_events_id_seq (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks SELECT on sequence public.media_object_withhold_events_id_seq (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks UPDATE on sequence public.media_object_withhold_events_id_seq (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks USAGE on sequence public.media_object_withhold_events_id_seq",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks SELECT on sequence public.media_object_withhold_events_id_seq",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks UPDATE on sequence public.media_object_withhold_events_id_seq",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks USAGE on sequence public.media_object_withhold_events_id_seq",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks SELECT on sequence public.media_object_withhold_events_id_seq",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks UPDATE on sequence public.media_object_withhold_events_id_seq",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks USAGE on sequence public.media_object_withhold_events_id_seq",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks SELECT on sequence public.media_object_withhold_events_id_seq",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks UPDATE on sequence public.media_object_withhold_events_id_seq",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks EXECUTE on function public.media_object_withhold_events_append_only_v1() (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks USAGE on sequence public.media_recheck_mode_log_id_seq (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks SELECT on sequence public.media_recheck_mode_log_id_seq (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks UPDATE on sequence public.media_recheck_mode_log_id_seq (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks USAGE on sequence public.media_recheck_mode_log_id_seq",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks SELECT on sequence public.media_recheck_mode_log_id_seq",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks UPDATE on sequence public.media_recheck_mode_log_id_seq",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks USAGE on sequence public.media_recheck_mode_log_id_seq",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks SELECT on sequence public.media_recheck_mode_log_id_seq",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks UPDATE on sequence public.media_recheck_mode_log_id_seq",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks USAGE on sequence public.media_recheck_mode_log_id_seq",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks SELECT on sequence public.media_recheck_mode_log_id_seq",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks UPDATE on sequence public.media_recheck_mode_log_id_seq",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks EXECUTE on function public.set_media_recheck_mode_v1(text,text,integer,interval) (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks EXECUTE on function public.set_media_recheck_mode_v1(text,text,integer,interval)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks EXECUTE on function public.set_media_recheck_mode_v1(text,text,integer,interval)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks EXECUTE on function public.set_media_recheck_mode_v1(text,text,integer,interval)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks EXECUTE on function public.release_media_withhold_v1(text,text,text) (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks EXECUTE on function public.release_media_withhold_v1(text,text,text)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks EXECUTE on function public.release_media_withhold_v1(text,text,text)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role lacks EXECUTE on function public.release_media_withhold_v1(text,text,text)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks EXECUTE on function public.media_object_withholds_v1() (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks EXECUTE on function public.media_object_withholds_v1()",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks EXECUTE on function public.media_object_withholds_v1()",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role has EXECUTE on function public.media_object_withholds_v1()",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks EXECUTE on function public.media_recheck_tick_v1(text[],text) (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks EXECUTE on function public.finish_media_recheck_v1(text,text,text,integer,text,text) (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks EXECUTE on function public.request_media_recheck_v1(text,text) (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "PUBLIC lacks EXECUTE on function public.media_recheck_status_v1() (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks EXECUTE on function public.media_recheck_tick_v1(text[],text)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks EXECUTE on function public.media_recheck_tick_v1(text[],text)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks EXECUTE on function public.finish_media_recheck_v1(text,text,text,integer,text,text)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks EXECUTE on function public.finish_media_recheck_v1(text,text,text,integer,text,text)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks EXECUTE on function public.request_media_recheck_v1(text,text)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks EXECUTE on function public.request_media_recheck_v1(text,text)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon lacks EXECUTE on function public.media_recheck_status_v1()",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated lacks EXECUTE on function public.media_recheck_status_v1()",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role has EXECUTE on function public.media_recheck_tick_v1(text[],text)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role has EXECUTE on function public.finish_media_recheck_v1(text,text,text,integer,text,text)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role has EXECUTE on function public.request_media_recheck_v1(text,text)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role has EXECUTE on function public.media_recheck_status_v1()",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "table public.channel_hub_send_receipt_tombstones exists",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "table public.channel_hub_send_receipt_tombstones: RLS on",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "trigger channel_hub_send_receipt_tombstone on public.channel_hub_send_receipts, enabled",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "trigger channel_hub_send_receipt_tombstone_guard on public.channel_hub_send_receipts, enabled",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "function public.channel_hub_receipt_lock_v1 exists",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "function public.channel_hub_receipt_tombstone_v1 exists",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "function public.channel_hub_receipt_tombstone_guard_v1 exists",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "PUBLIC lacks SELECT on table public.channel_hub_send_receipt_tombstones (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "PUBLIC lacks INSERT on table public.channel_hub_send_receipt_tombstones (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "PUBLIC lacks UPDATE on table public.channel_hub_send_receipt_tombstones (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "PUBLIC lacks DELETE on table public.channel_hub_send_receipt_tombstones (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "PUBLIC lacks TRUNCATE on table public.channel_hub_send_receipt_tombstones (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "PUBLIC lacks REFERENCES on table public.channel_hub_send_receipt_tombstones (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "PUBLIC lacks TRIGGER on table public.channel_hub_send_receipt_tombstones (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "PUBLIC lacks MAINTAIN on table public.channel_hub_send_receipt_tombstones (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "anon lacks SELECT on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "anon lacks INSERT on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "anon lacks UPDATE on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "anon lacks DELETE on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "anon lacks TRUNCATE on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "anon lacks REFERENCES on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "anon lacks TRIGGER on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "anon lacks MAINTAIN on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "authenticated lacks SELECT on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "authenticated lacks INSERT on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "authenticated lacks UPDATE on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "authenticated lacks DELETE on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "authenticated lacks TRUNCATE on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "authenticated lacks REFERENCES on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "authenticated lacks TRIGGER on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "authenticated lacks MAINTAIN on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "service_role has SELECT on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "service_role lacks INSERT on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "service_role lacks UPDATE on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "service_role lacks DELETE on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "service_role lacks TRUNCATE on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "service_role lacks REFERENCES on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "service_role lacks TRIGGER on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "service_role lacks MAINTAIN on table public.channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "PUBLIC lacks EXECUTE on function public.channel_hub_receipt_lock_v1(bigint,bigint,uuid) (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "PUBLIC lacks EXECUTE on function public.channel_hub_receipt_tombstone_v1() (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "PUBLIC lacks EXECUTE on function public.channel_hub_receipt_tombstone_guard_v1() (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "anon lacks EXECUTE on function public.channel_hub_receipt_lock_v1(bigint,bigint,uuid)",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "authenticated lacks EXECUTE on function public.channel_hub_receipt_lock_v1(bigint,bigint,uuid)",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "service_role lacks EXECUTE on function public.channel_hub_receipt_lock_v1(bigint,bigint,uuid)",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "anon lacks EXECUTE on function public.channel_hub_receipt_tombstone_v1()",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "authenticated lacks EXECUTE on function public.channel_hub_receipt_tombstone_v1()",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "service_role lacks EXECUTE on function public.channel_hub_receipt_tombstone_v1()",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "anon lacks EXECUTE on function public.channel_hub_receipt_tombstone_guard_v1()",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "authenticated lacks EXECUTE on function public.channel_hub_receipt_tombstone_guard_v1()",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "service_role lacks EXECUTE on function public.channel_hub_receipt_tombstone_guard_v1()",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "table public.composer_stage_consumers exists",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "table public.composer_stage_consumers: RLS on",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "trigger composer_stage_single_parent on public.rora_posts, enabled",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "trigger composer_stage_single_parent on public.verse_chat_messages, enabled",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "function public.composer_stage_single_parent_v1 exists",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "PUBLIC lacks SELECT on table public.composer_stage_consumers (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "PUBLIC lacks INSERT on table public.composer_stage_consumers (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "PUBLIC lacks UPDATE on table public.composer_stage_consumers (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "PUBLIC lacks DELETE on table public.composer_stage_consumers (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "PUBLIC lacks TRUNCATE on table public.composer_stage_consumers (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "PUBLIC lacks REFERENCES on table public.composer_stage_consumers (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "PUBLIC lacks TRIGGER on table public.composer_stage_consumers (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "PUBLIC lacks MAINTAIN on table public.composer_stage_consumers (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "anon lacks SELECT on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "anon lacks INSERT on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "anon lacks UPDATE on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "anon lacks DELETE on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "anon lacks TRUNCATE on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "anon lacks REFERENCES on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "anon lacks TRIGGER on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "anon lacks MAINTAIN on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "authenticated lacks SELECT on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "authenticated lacks INSERT on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "authenticated lacks UPDATE on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "authenticated lacks DELETE on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "authenticated lacks TRUNCATE on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "authenticated lacks REFERENCES on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "authenticated lacks TRIGGER on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "authenticated lacks MAINTAIN on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "service_role lacks SELECT on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "service_role lacks INSERT on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "service_role lacks UPDATE on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "service_role lacks DELETE on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "service_role lacks TRUNCATE on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "service_role lacks REFERENCES on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "service_role lacks TRIGGER on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "service_role lacks MAINTAIN on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "PUBLIC lacks EXECUTE on function public.composer_stage_single_parent_v1() (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "anon lacks EXECUTE on function public.composer_stage_single_parent_v1()",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "authenticated lacks EXECUTE on function public.composer_stage_single_parent_v1()",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "service_role lacks EXECUTE on function public.composer_stage_single_parent_v1()",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "trigger rora_posts_reader_work_files on public.rora_posts, enabled",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "trigger reader_work_file_verdict on public.media_admissions, enabled",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "trigger reader_work_file_release_guard on public.moderation_subject_state, enabled",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "function public.reader_work_file_parent_v1 exists",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "function public.reader_work_file_settle_v1 exists",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "function public.reader_work_file_stage_consume_v1 exists",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "function public.reader_work_file_verdict_v1 exists",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "function public.reader_work_file_waiting_v1 exists",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "function public.reader_work_file_release_guard_v1 exists",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "PUBLIC lacks EXECUTE on function public.reader_work_file_parent_v1(bigint) (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "anon lacks EXECUTE on function public.reader_work_file_parent_v1(bigint)",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "authenticated lacks EXECUTE on function public.reader_work_file_parent_v1(bigint)",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "service_role lacks EXECUTE on function public.reader_work_file_parent_v1(bigint)",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "PUBLIC lacks EXECUTE on function public.reader_work_file_settle_v1(bigint) (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "anon lacks EXECUTE on function public.reader_work_file_settle_v1(bigint)",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "authenticated lacks EXECUTE on function public.reader_work_file_settle_v1(bigint)",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "service_role lacks EXECUTE on function public.reader_work_file_settle_v1(bigint)",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "PUBLIC lacks EXECUTE on function public.reader_work_file_stage_consume_v1() (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "anon lacks EXECUTE on function public.reader_work_file_stage_consume_v1()",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "authenticated lacks EXECUTE on function public.reader_work_file_stage_consume_v1()",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "service_role lacks EXECUTE on function public.reader_work_file_stage_consume_v1()",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "PUBLIC lacks EXECUTE on function public.reader_work_file_verdict_v1() (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "anon lacks EXECUTE on function public.reader_work_file_verdict_v1()",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "authenticated lacks EXECUTE on function public.reader_work_file_verdict_v1()",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "service_role lacks EXECUTE on function public.reader_work_file_verdict_v1()",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "PUBLIC lacks EXECUTE on function public.reader_work_file_waiting_v1(bigint) (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "anon lacks EXECUTE on function public.reader_work_file_waiting_v1(bigint)",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "authenticated lacks EXECUTE on function public.reader_work_file_waiting_v1(bigint)",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "service_role lacks EXECUTE on function public.reader_work_file_waiting_v1(bigint)",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "PUBLIC lacks EXECUTE on function public.reader_work_file_release_guard_v1() (ACL)",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "anon lacks EXECUTE on function public.reader_work_file_release_guard_v1()",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "authenticated lacks EXECUTE on function public.reader_work_file_release_guard_v1()",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "service_role lacks EXECUTE on function public.reader_work_file_release_guard_v1()",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "service_role holds exactly SELECT, DELETE on verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "anon holds nothing on verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "authenticated holds nothing on verse_chat_operation_receipts",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "service_role holds exactly SELECT, DELETE on verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "anon holds nothing on verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "authenticated holds nothing on verse_chat_operation_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "verse_chat_messages: client_operation_id uuid, client_request_hash text, replaces_message_id uuid; nullable, no default",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "a_verse_chat_operation_guard: BEFORE INSERT ROW, enabled",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "record_verse_chat_operation: AFTER INSERT ROW, enabled",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "public.verse_chat_operation_guard_v1(): SECURITY DEFINER, search_path pinned",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "public.record_verse_chat_operation_v1(): SECURITY DEFINER, search_path pinned",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "public.cancel_verse_chat_operation_v1(bigint,uuid,text): SECURITY DEFINER, search_path pinned",
+   "pass": true
+  },
+  {
+   "mig": "22",
+   "name": "cancel_verse_chat_operation_v1 EXECUTE: postgres and service_role only",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "service_role holds exactly SELECT, DELETE on media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "anon holds nothing on media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "authenticated holds nothing on media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "rora_media_worker holds nothing on media_prescreen_jobs",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "surface CHECK = message_stage, channel_hub only",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "enqueue_media_prescreen_v1 EXECUTE: postgres and service_role only",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "public.claim_media_prescreen_v1 EXECUTE: postgres, rora_media_worker, service_role only",
+   "pass": true
+  },
+  {
+   "mig": "23",
+   "name": "public.finish_media_prescreen_v1 EXECUTE: postgres, rora_media_worker, service_role only",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon holds nothing on media_recheck_control",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated holds nothing on media_recheck_control",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role holds nothing on media_recheck_control",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "rora_media_worker holds nothing on media_recheck_control",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon holds nothing on media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated holds nothing on media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role holds nothing on media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "rora_media_worker holds nothing on media_recheck_mode_log",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon holds nothing on media_recheck_items",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated holds nothing on media_recheck_items",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role holds nothing on media_recheck_items",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "rora_media_worker holds nothing on media_recheck_items",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon holds nothing on media_object_withholds",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated holds nothing on media_object_withholds",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role holds nothing on media_object_withholds",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "rora_media_worker holds nothing on media_object_withholds",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "anon holds nothing on media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "authenticated holds nothing on media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "service_role holds nothing on media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "rora_media_worker holds nothing on media_object_withhold_events",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "public.media_object_withholds_v1 EXECUTE: postgres and service_role only",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "public.media_recheck_tick_v1 EXECUTE: postgres and service_role only",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "public.finish_media_recheck_v1 EXECUTE: postgres and service_role only",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "public.request_media_recheck_v1 EXECUTE: postgres and service_role only",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "public.media_recheck_status_v1 EXECUTE: postgres and service_role only",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "public.set_media_recheck_mode_v1 EXECUTE: postgres only (no API role)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "public.release_media_withhold_v1 EXECUTE: postgres only (no API role)",
+   "pass": true
+  },
+  {
+   "mig": "24",
+   "name": "media_object_withhold_events_append_only: BEFORE UPDATE OR DELETE ROW, enabled",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "service_role holds exactly SELECT on channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "anon holds nothing on channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "authenticated holds nothing on channel_hub_send_receipt_tombstones",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "channel_hub_send_receipt_tombstone: BEFORE DELETE ROW, enabled",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "channel_hub_send_receipt_tombstone_guard: BEFORE INSERT ROW, enabled",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "public.channel_hub_receipt_lock_v1 EXECUTE: postgres only (no API role)",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "public.channel_hub_receipt_tombstone_v1 EXECUTE: postgres only (no API role)",
+   "pass": true
+  },
+  {
+   "mig": "25",
+   "name": "public.channel_hub_receipt_tombstone_guard_v1 EXECUTE: postgres only (no API role)",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "anon holds nothing on composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "authenticated holds nothing on composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "service_role holds nothing on composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "rora_media_worker holds nothing on composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "composer_stage_consumers: PK stage_id, FK stage_id -> media_upload_stages(id) ON DELETE CASCADE, the parent_table and parent_id CHECKs",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "composer_stage_single_parent_v1: SECURITY DEFINER, search_path=pg_catalog, public",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "composer_stage_single_parent_v1 EXECUTE: postgres only (no API role)",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "composer_stage_single_parent on public.rora_posts: AFTER INSERT OR UPDATE ROW, enabled",
+   "pass": true
+  },
+  {
+   "mig": "26",
+   "name": "composer_stage_single_parent on public.verse_chat_messages: AFTER INSERT OR UPDATE ROW, enabled",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "reader_work_file_stage_consume_v1: SECURITY DEFINER, search_path=pg_catalog, public",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "reader_work_file_stage_consume_v1 EXECUTE: postgres only (no PUBLIC/anon/authenticated/service_role)",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "reader_work_file_parent_v1: SECURITY DEFINER, search_path=pg_catalog, public",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "reader_work_file_parent_v1 EXECUTE: postgres only (no PUBLIC/anon/authenticated/service_role)",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "reader_work_file_settle_v1: SECURITY DEFINER, search_path=pg_catalog, public",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "reader_work_file_settle_v1 EXECUTE: postgres only (no PUBLIC/anon/authenticated/service_role)",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "reader_work_file_verdict_v1: SECURITY DEFINER, search_path=pg_catalog, public",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "reader_work_file_verdict_v1 EXECUTE: postgres only (no PUBLIC/anon/authenticated/service_role)",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "reader_work_file_waiting_v1: SECURITY DEFINER, search_path=pg_catalog, public",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "reader_work_file_waiting_v1 EXECUTE: postgres only (no PUBLIC/anon/authenticated/service_role)",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "reader_work_file_release_guard_v1: SECURITY DEFINER, search_path=pg_catalog, public",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "reader_work_file_release_guard_v1 EXECUTE: postgres only (no PUBLIC/anon/authenticated/service_role)",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "rora_posts_reader_work_files: AFTER INSERT OR UPDATE OF metadata ROW, enabled",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "rora_posts_publication_hold present (AFTER INSERT ROW) and sorts before rora_posts_reader_work_files",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "reader_work_file_verdict: AFTER INSERT OR UPDATE OF state ROW on media_admissions, enabled",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "reader_work_file_release_guard: BEFORE UPDATE ROW on moderation_subject_state, enabled",
+   "pass": true
+  },
+  {
+   "mig": "27",
+   "name": "the rollback-only closing guard is absent (trigger reader_work_file_stage_closed, function reader_work_file_stage_closed_v1)",
+   "pass": true
+  }
+ ],
+ "counts": {
+  "verse_chat_operation_receipts": 2,
+  "verse_chat_operation_tombstones": 0,
+  "media_prescreen_jobs": 6,
+  "channel_hub_send_receipt_tombstones": 4,
+  "channel_hub_send_receipts": 23,
+  "media_recheck_control": 1,
+  "media_recheck_mode_log": 1,
+  "media_recheck_items": 511,
+  "media_object_withholds": 0,
+  "media_object_withhold_events": 0,
+  "media_recheck_mode_log changed since the switch": 1,
+  "media_recheck_control cycle started since the switch": 1,
+  "media_recheck_control cycle completed since the switch": 1,
+  "media_recheck_items checked since the switch": 511,
+  "media_recheck_items checked in the last 15 minutes": 0,
+  "media_object_withholds since the switch": 0,
+  "media_object_withhold_events since the switch": 0,
+  "composer_stage_consumers": 3,
+  "composer_stage_consumers since 26": 3,
+  "media_prescreen_jobs since 26": 3,
+  "media_upload_stages since 26": 5,
+  "media_recheck_control cycle completed since the switch (now)": 1,
+  "media_recheck_items checked since cycle 1 completed (2026-11-02T00:24:23Z)": 0,
+  "moderation_events since 26": 5
+ },
+ "passed": 576,
+ "failed": 0,
+ "pass": true
+}
