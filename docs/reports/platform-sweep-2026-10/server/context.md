@@ -101,6 +101,8 @@ Read this first after any fresh session or retry. Then do the start-of-turn chec
   4. the 2.2.3 assembly only on the coordinator's approval: R = this line + android's client-source, green on EVERY job; release proposal = §6 + §9.7 (migrations 28, 29; API guarded SHA; both phones rebuild; live proofs: room image on both phones, the author's Post Focus of a fresh post, the other phone not seeing a held/Only-me post; `prod-pin` move after deploy-verified).
 - **Open (not this turn):** PS-SEC-API-067 (P3, create response echoes `metadata.moderationGate`); §9.2 P3 notes (`listProfileBoards` itemCount/postIds count every item; Verse aggregate stats count every post).
 
+- **Fuller earlier RESUME history** (release 2.1 to 2.2.3 delta 1, exec by exec) is in the previous copy of this file at `7f16fce2:docs/reports/platform-sweep-2026-10/server/context.md` §1h; this copy keeps the condensed §1h2/§1h.
+
 ## 1h2. History: release 2.2.2 (superseded by §1)
 
 (updated 1 Nov, exec `server-mvynabnw-o2nk1`)
@@ -360,6 +362,9 @@ All of these are owner-granted direct-session steps. Never run them from a relay
 | PS-ADMIN-API-054 (best-effort audit on account and emergency actions) | P2 |
 | PS-SEC-CI-055 (CI gating; GAP 2, GAP 3) | P2, **fixed-unverified on source** (§41.2; Actions availability UNKNOWN) |
 | PS-SEC-API-056 to PS-MEDIA-API-059 (android cross-check) | P2, P2, P2, P3 deferred |
+| PS-MON-API-062 (`/health` unchecked state) | P3, **verified live** (release 2.1, 1 Nov) |
+| PS-SEC-DB-063 (older rollbacks: emptiness guard before the lock) | P2, **fixed on 2.2 work `77b472ea`** (`server/platform-sweep-22`; rollbackLockFirst 33/33); ships in the 2.2 server-source |
+| iMac PS-SEC-DB-721 (migration 21 rollback race) | P1, fixed on source `bea6b2a7`, **iMac REVIEW-PASS #1606**; ships in R2.1 `78a8a608` |
 | PS-LEGAL-API-060 (operator-only export) | P2 accepted-risk (brief D8) |
 
 - **Pinboard:**
@@ -386,6 +391,7 @@ All of these are owner-granted direct-session steps. Never run them from a relay
 
 ## 5. What not to redo
 
+- **2.2.2 part 3 (1 Nov, `79172fd4`, report §8):** done. `backend-logic/.env` is no longer on rora-Server (moved at the 2.2 grant): run the whole vitest as CI does, `SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=ci-fixture-key npx vitest run` (3893/3893); without it 59 files fail on "supabaseUrl is required" on ANY tree. 10 older node contracts outside CI (Resource R1 core 129/131, Reader participation 11/14, packs, adapters, channel cleanup, private storage, moderation, end-to-end, Reader canonical runtime) fail identically on `5872dd53` (live DB/network); not ours. Memory-table service tests: membership roles that manage Resources are `owner` and `mod` only (not `cohost`).
 - **r3 #1517 R3-A/R3-B (31 Oct, §20):** done.
   - The new proof shares the L1 base schema through `tests/helpers/childSafetyL1Base.mjs` (moved verbatim from `childSafetyL1Evidence.pgproof`; fixture rows stay in each proof).
   - **Any fake stage db that should reuse a clearance needs `storage.from()` with `list` + `download`** (an empty pending folder). Without it, reuse is refused by design.
