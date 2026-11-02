@@ -1445,7 +1445,8 @@
       "5872dd53: iMac R1 / PS-FUNC-API-728 (stage consumption was a read; two racing creates could share one stage) fixed by migration 26 composer_stage_consumers (one consuming parent per composer stage, atomic with the insert; sha256 5a23d17e, rollback 688677d8; SENSITIVE, pre-approved #289); composerStageConsumers.pgproof 14/14 incl. the R1 negative control; the iMac probe ADAPTED now stops at its defect line; same-key races replay; contract composer-stage-2026-11-01.2",
       "79172fd4 (server/platform-sweep-22 and -22-r; android #1709 R222-READER-RESOURCE-STAGE): Reader work files (PDF/text/Markdown/CSV/JSON/images, 12 MiB) stage on pick as a private Resource Core row (managed authority reader.work_file; owner_only, private storage, listed nowhere, 404 on every generic route); POST/GET/DELETE /verses/:id/reader/work-files/:operationId; create/edit consume by reference (server-owned reader.stageClaims); migration 27 reader_work_file_stage_consume_v1 (sha256 451e4913, rollback 799e0495; SENSITIVE, pre-approved #289): one work consumes a stage atomically with the work write; contract reader-work-file-stage-2026-11-01.1; readerWorkFileStages.pgproof 15/15 (negative control first), readerWorkFileStage 24/24, publicationGateEdits 76/76, whole vitest 3893/3893",
       "e9bbc8a4 (iMac #1715 on 79172fd4: R1 PS-FUNC-API-729, R2 PS-FUNC-DB-730): a still-checking claimed Reader file holds the whole work (files hold awaiting_attached_file in the create's insert; migration 27 .2 reader_work_file_parent_v1 releases it when every file clears, removes it when one is refused, on the work write and on every decided admission via trigger reader_work_file_verdict on media_admissions; races serialised on the stage row); the rollback fences never-published stages instead of retiring them (re-apply restores); migration 27 sha256 7b6b1b19, rollback 03a2b7bb; contract reader-work-file-stage-2026-11-01.2; pgproof 28/28 (14 fail on 79172fd4's migration), readerWorkFileParentRead 4/4 (real read filter), publicationGateEdits 79/79, whole vitest 3900/3900",
-      "live on R2.2.2 a69e9868 (release-receipt-2-2-2.md (server-verify-release exec server-mvyven9v-rcq0o, 2 Nov 2026) §5-§6): both phones staged at pick and stored before Create/Send (posts 3500/3501, rooms fb50206e/236decfd); consumed with no re-upload; composer_stage_consumers 4 for the 4 parents; 7 screening results for 7 images from 6 prescreen jobs (no second provider answer). Room image DISPLAY is refused by the byte authority (PS-FUNC-IOS-732, root cause in authorize_owned_media_v4's room branch, not staging)"
+      "live on R2.2.2 a69e9868 (release-receipt-2-2-2.md (server-verify-release exec server-mvyven9v-rcq0o, 2 Nov 2026) §5-§6): both phones staged at pick and stored before Create/Send (posts 3500/3501, rooms fb50206e/236decfd); consumed with no re-upload; composer_stage_consumers 4 for the 4 parents; 7 screening results for 7 images from 6 prescreen jobs (no second provider answer). Room image DISPLAY is refused by the byte authority (PS-FUNC-IOS-732, root cause in authorize_owned_media_v4's room branch, not staging)",
+      "2.2.3: the room image display defect PS-FUNC-IOS-732 (not staging) is fixed on source by migration 28 in server-source 73bce26d (release 2.2.3 server half; release-2-2-3-source.md on server/platform-sweep-22)"
     ],
     "proof": "source + fixture (handler-level) + disposable-DB (migrations 26 and 27 pgproofs; prescreen/room pgproofs unchanged, pass)",
     "status": "verified",
@@ -1507,9 +1508,11 @@
       "authors unaffected (source @ a69e9868): useReaderRuntime.js:681 createResponseOutcome -> always VISIBLE; postMediaView unavailable only when removed/refused; VersePostNotice only when unavailable (feedBlock.jsx:1013, postFocusBlock.jsx:1833): #286 holds",
       "safety unaffected: a moderator Clear while the file checks is refused by 27's release guard (409 reader_work_file_release_required; live S6 RMS01 probe); a refused file removes the work",
       "proof label: source + live receipt observation; no fix built",
-      "extension, live read-only (release-receipt-2-2-2.md (server-verify-release exec server-mvyven9v-rcq0o, 2 Nov 2026) §2/§4): media_admissions holds 1 'awaiting_review' / hold_reason 'screening_unavailable' admitted in the grant smoke window (04:29-05:30Z), consistent with S6's work 3499 (released by 27's rule, later deleted; row identity not read): the hold's admission is never closed when the rule releases or the work is removed, so it stays in the pending queue"
+      "extension, live read-only (release-receipt-2-2-2.md (server-verify-release exec server-mvyven9v-rcq0o, 2 Nov 2026) §2/§4): media_admissions holds 1 'awaiting_review' / hold_reason 'screening_unavailable' admitted in the grant smoke window (04:29-05:30Z), consistent with S6's work 3499 (released by 27's rule, later deleted; row identity not read): the hold's admission is never closed when the rule releases or the work is removed, so it stays in the pending queue",
+      "CORRECTION (2 Nov, release-2-2-3-source.md §3): the stale awaiting_review / screening_unavailable admission was admitted 04:51:56-04:52:03Z = grant smoke S5's Reader stage (discarded 04:52:02Z), NOT S6's work 3499 (which left no open admission). Cause: nothing settles a deleted resource's admission",
+      "FIX server-source 73bce26d (release 2.2.3 server half; release-2-2-3-source.md on server/platform-sweep-22): holdStageOf -> 'automated' for a pure files hold (FILE_CHECK_HOLD_REASONS; AUTOMATED_HOLD_REASONS unchanged); portal admissionStageOf 'checking' + QueueScreen label; priv-portal-dist rebuilt (index-DYLFmCtH.js); migration 29 settle trigger + backfill (expected 1). Proofs: gate contract 11/11, resourceDeletionCompletes.pgproof C4-C6, .test 8/8"
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Server, next fix round: treat a pure files hold (holdReason awaiting_attached_file, no reason codes, no person, no operationalError) as stage 'automated' / admission 'checking' in the owner and moderator projections (readFilter.describeAdmissionView, publicationReviewForHeldBlock) WITHOUT adding it to the worker auto-release list; portal: label it 'Waiting for its attached file's check', point to the file's Held-media item, and keep it out of the person's pending count (or mark it not actionable). Also close (release or retire) the work's admission when 27's rule releases the work or the work is removed, so no stale pending item remains.",
     "owner_decision_needed": false
@@ -1526,11 +1529,32 @@
       "railway logs 3cd52db2 (R2.2.2 API): 'Media cleanup will retry' kind=resource code=media_cleanup_failed 161 times from 04:54:43Z (grant smoke S11) to 06:25Z, ~16 per 10 min rising to ~24 after ~06:10Z; 0 'Storage deletion remains pending' lines; railway logs e5fde932 (R2.2.1 API to 04:23Z): 0 such lines",
       "backend-logic/mediaArch/mediaInvalidation.js:72-90 @ a69e9868: runMediaRemovalTask keeps only the error code (the failing step is not logged); backend-logic/verseArch/resources/verseResourceService.js completeResourceMediaRemoval: state check (status 'deleted'), deleteResourceObject, requireMediaPurgeCheckpoint, deleteResourceLinks, the final row patch",
       "fails safe for visibility: the resource rows are soft-deleted (hidden); whether the bytes remain stored is NOT established",
-      "proof label: live counts + logs + source; cause not established (no row reads under the audit role)"
+      "proof label: live counts + logs + source; cause not established (no row reads under the audit role)",
+      "CAUSE (live catalog, 2 Nov): verse_resources_content_chk requires file/image/pdf rows to keep storage_object_key, link rows url, text rows description or metadata.body, whatever the status; completeResourceMediaRemoval's final scrub nulls them -> 23514 on every attempt (no resource deletion ever completed; the bytes step runs first and succeeds)",
+      "FIX server-source 73bce26d (release 2.2.3 server half; release-2-2-3-source.md on server/platform-sweep-22): migration 29 (6c0e95a3; rollback 7361df0e) CHECK (<live expression>) OR status='deleted'; step codes logged (codes only); tests/resourceDeletionCompletes.pgproof.mjs 9/9 (live CHECK + live admission write guard), .test 8/8 (the live failure reproduced as step resource_row_scrub_failed / 23514). Missing: the grant applies 29; the 3 open steps then complete (verified at the release)"
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "Applied in server-source 73bce26d (release 2.2.3 server half; release-2-2-3-source.md on server/platform-sweep-22); grant: migration 29 before or with the API; verify open media_removal_steps 0.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-API-071",
+    "workstream": "A",
+    "surface": "api",
+    "title": "The Verse persona profile post list (GET /verses/users/subacc/:subAccId/posts) returns every post of the persona to any viewer allowed to see the profile, with no visibility, moderation or lifecycle filter: Only-me, held and moderation-removed posts' text and media references reach other members",
+    "criterion": "OWASP ASVS 5.0.0 V8.2 (data-level access control) L2; owner rule #286 (1 Nov: everyone else sees nothing until it clears); Only-me visibility; found in the release 2.2.3 server cross-check of R222-A1/A2, 2 Nov 2026",
+    "severity": "P1",
+    "evidence": [
+      "backend-logic/verseArch/verseService.js getSubAccountPosts @ 73bce26d: after the account-private check only, returns verseModel.listSubAccountPosts(...).map(projectVersePostForResponse)",
+      "backend-logic/verseArch/verseModel.js:3220 listSubAccountPosts @ 73bce26d: selects rora_posts by verse_type + verse_subaccount_id with no visibility, moderation_subject_state or lifecycle predicate; _boardPostToItem caption = text_content, media and mediaUrl",
+      "callers: rora-frontend/src/blocks/features/grunge/AestheticProfile.jsx:301,322; AestheticProfileExpandedBlock.jsx:740,761; overlays/userDisplayOverlayBlock.jsx:269",
+      "bytes stay protected (authorize_owned_media_v4 posts branch refuses others for private/held/removed), so the leak is the text, the existence and the media references",
+      "pre-existing (verseModel lines from Feb 2026); proof label: source only (no fixture or live read yet)"
     ],
     "status": "open",
     "supersedes": [],
-    "proposed_fix": "Server, release 2.2.3: log the failing step as a code (no values); reproduce on the disposable DB with the real completeResourceMediaRemoval for a discarded Reader work-file stage, a published work's file deleted after the work, and library removal; make removal complete idempotently (bytes already gone -> complete) or end in a truthful terminal state; both-ways proof; the 3 open steps then drain by themselves (no manual production write).",
+    "proposed_fix": "Server: for a viewer who is not the persona's owner, apply the post read filter (visibility: public, or verse_only/followers with membership, never private; moderation: only visible; lifecycle) to getSubAccountPosts (and its count); the owner keeps every own post (owner view). Fixture proof both ways. Recommended for release 2.2.3 before assembly (coordinator decision).",
     "owner_decision_needed": false
   }
 ]

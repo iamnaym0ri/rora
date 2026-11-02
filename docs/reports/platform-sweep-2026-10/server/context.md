@@ -2,47 +2,36 @@
 
 Read this first after any fresh session or retry. Then do the start-of-turn check: if the task's work is already committed and pushed, publish the owed handoff and stop.
 
-## 1. RESUME HERE (updated 2 Nov, exec `server-mvyven9v-rcq0o`)
+## 1. RESUME HERE (updated 2 Nov, exec `server-mvyw2q0i-htwhd`)
 
 - **Phase:** Phase 3 under manifest **revision 3** (brief Parts 4 and 5 override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`).
-- **Live production (never touch):** **R2.2.2 `a69e98682a25c5ad6f5e21218ba994c8e9228e5b`** (API `3cd52db2`, rollback `e5fde932`; worker `8cba9d56` unchanged; web `dpl_BkGhTMSN`; migrations 26 + 27 applied; `prod-pin` = `a69e9868`). Grant receipt `c0ec4b4a` (on `server/platform-sweep-22-r`); deploy-verified #1760 (`release-2-2-2-deploy-verification.md`). Installed in place on both phones: Android #1764 (APK `128471d1…`), iPhone #1763.
-- **This handoff:** `server-verify-release` on R2.2.2 = **CHANGES-REQUIRED `release-findings`** (= release 2.2.3). Receipt `release-receipt-2-2-2.md` (evidence `evidence/release-2-2-2-final/`). Both install receipts bind to R and preserve accounts 30/28; the live state matches.
-- **2.2.3 work (server first, in this order):**
-  1. **PS-FUNC-IOS-732 (P1, server):** the room branch of `authorize_owned_media_v4` (live lines 100-113, md5 `1592aaed…`) joins `verse_chat_channels` on the sender persona's raw `verse_id`. That is NULL for predefined-Verse seats, so every room image in Verses 1-4 is refused to everyone incl. the sender (staged or multipart, any client). Disposable proof `evidence/release-2-2-2-final/room-media-732.pgproof.mjs` 13/13.
-     - **Fix:** a guarded live-md5 migration (pre-approved class):
-       - bind the channel via the message's room/channel and the room's Verse;
-       - check the sender persona with `media_resolve_verse_v1`;
-       - keep the viewer rule = the API room read (`channelHubChatAuthority.js` fetchActiveMembership + channel policy + private room + grants);
-       - keep the migration 19 owner view.
-     - Lock-first rollback.
-     - Both-ways proof: the 732 cells flip; strangers, anon, non-members, held and fenced stay refused; custom Verses unchanged.
-     - D-066 read.
-  2. **PS-FUNC-API-070 (P2, server, new):** Reader resource removal steps never complete: 3 open since the grant, `media_cleanup_failed` every ~30-40 s, 0 on R2.2.1.
-     - Log the failing step code.
-     - Reproduce with the real `completeResourceMediaRemoval`: a discarded stage; a work file deleted after its work; library removal.
-     - Make it complete idempotently and prove both ways.
-  3. **PS-FUNC-ADMIN-069 (P3) + extension:**
-     - the files-hold label and stage;
-     - close the work's admission when 27's rule releases or the work is removed (1 stale `awaiting_review`/`screening_unavailable` admission live, S6's work).
-  4. A server fixture cross-check for R222-A1: the feed/profile read returns the author's own held Only-me post.
-  5. The receipt residue amendment (docs): 2 stages + 2 resources + 4 state rows (#1760) + the stale admission + the 3 open removal steps.
-- **Android owns:**
-  - PS-UX-IOS-733 (P2): the room composer's keyboard inset on iOS (the iMac verifies);
-  - R222-A1/A2 (P2): #286 author-at-once;
-  - 731, R222-A3, R222-A4 and the #1754 P3s.
-- **Register:**
-  - Server rows updated: 065 verified; 066 verified for staging (display = 732); 068 fixed-unverified (propose close by evidence); 069 open + extension; 070 new, open.
-  - Proposed for other owners: Look Into presend (912 item 1) verified on both phones; R221-A2 verified (Android in-app); 728/729 verified live; 730 closed by evidence; PS-U.05 verified (cycle 1: 511 checked, 0 withholds; the next cycle starts ≥ 7 days after cycle 1's start, by design).
-  - The store-build gate is NOT met (732 P1).
-- **Branches:**
-  - The 2.2.2 line: `server/platform-sweep-22` = `85990d77`, `-22-r` = `c0ec4b4a`.
-  - Build 2.2.3 server work on `server/platform-sweep-22`, or on a `-23` line if the coordinator says so; never `main`.
-  - Reports go on `server/platform-sweep`.
-  - `server/platform-sweep-r` holds the 2.1 receipt: don't touch it.
-- **Read method this turn:**
-  - `railway logs` works only from `/home/iamnaym0ri/projects/rora/backend-logic` (the linked dir).
-  - The audit role goes through `evidence/catalog/ro-client.mjs` with `RORA_SWEEP_REQUIRE_AUDIT_ROLE=1`: counts only, and text columns only if listed in `sweep_audit.countable_columns`.
-- **Open (not this turn):** PS-SEC-API-067 (P3), PS-MON-API-061 (P3, route-less logs).
+- **Live production (never touch):** **R2.2.2 `a69e9868`** (API `3cd52db2`, rollback `e5fde932`; worker `8cba9d56`; web `dpl_BkGhTMSN`; migrations 26 + 27 live; `prod-pin` = `a69e9868`). Installed on both phones (#1763, #1764). My release-findings #1766 opened 2.2.3.
+- **This handoff:** `server-fix-release` → **server-source `73bce26d5e376b37fd4cc7bfb8260de890df593e`** on `server/platform-sweep-22` = `-22-r` (both pushed). It is a delta from R2.2.2 `a69e9868`: the line was fast-forwarded to `c0ec4b4a` first. Report: `release-2-2-3-source.md` (on the -22 line); evidence: `evidence/release-2-2-3/`.
+  - **732 (P1):** migration 28 (`83414ca8`, rollback `a90c92ec`).
+    - It patches the v4 room join and the legacy viewer clause; v4 md5 `1592aaed` → `24efe4de`.
+    - `roomMediaSeatBinding.pgproof` 10/10.
+  - **070 (P2):** cause = `verse_resources_content_chk` refuses the scrub.
+    - Migration 29 (`6c0e95a3`, rollback `7361df0e`) adds the `deleted` exemption, the settle trigger and a backfill (SENSITIVE, expected 1).
+    - Code: `resourceCleanupPatch.js`, plus step codes in the removal log.
+    - `resourceDeletionCompletes.pgproof` 9/9 and `.test` 8/8.
+  - **069 (P3):** the files hold now shows as automated/checking (server, portal) and `priv-portal-dist` is rebuilt (`index-DYLFmCtH.js`). The extension's stale admission is S5's (corrected), settled by 29.
+  - **R222-A1/A2:** answered. The ranked feed is not an author path (contract `cs6-send-2026-11-02.6`); android inserts the create response's post. No server refusal.
+  - **Docs:** the 2.2.2 residue amendment in `evidence/release-2-2-2-application.md`.
+  - **Bindings:** `mediaInvalidation.js` and `verseResourceService.js` refreshed (352, `activationAllowed=false`).
+  - **Checks:** vitest 3910/3910 (271 files); CI pgproofs 19/19; ciGate 11/11; freeze 9813/9813.
+- **NEW P1, not fixed (coordinator decision): PS-SEC-API-071.** The persona profile post list (`getSubAccountPosts` → `listSubAccountPosts`, `verseModel.js:3220`) has no visibility, moderation or lifecycle filter: Only-me, held and removed posts' text reach other viewers. Recommended for 2.2.3 before assembly.
+- **Next, in order:**
+  1. The iMac reviews `a69e9868..73bce26d` (server delta).
+  2. Android builds its 2.2.3 client-source (733, R222-A1/A2, 731, R222-A3/A4, the #1754 P3s) on this head.
+  3. My client-contract review, then iMac parity.
+  4. The 2.2.3 assembly on coordinator approval. Proposal inputs are in `release-2-2-3-source.md` §6:
+     - migrations 28 then 29, with prereq reads (v4 md5; constraint md5; 3 open steps; 1 stale admission; the 3 keys' storage objects and fences: privileged, read-only);
+     - the API by the guarded SHA method (backend bytes changed incl. `priv-portal-dist`);
+     - the web only if android changes it; both phones rebuild;
+     - prove a room image renders from the server URL on both phones.
+- **Branches:** the 2.2.x line is `server/platform-sweep-22` = `-22-r` = `73bce26d`. Reports go on `server/platform-sweep`. `server/platform-sweep-r` holds the 2.1 receipt: don't touch it.
+- **Read method:** `railway logs` from `/home/iamnaym0ri/projects/rora/backend-logic` (the linked dir). The audit role goes through `evidence/catalog/ro-client.mjs` with `RORA_SWEEP_REQUIRE_AUDIT_ROLE=1`: counts only, and text columns only if listed. Catalog bodies (`pg_get_functiondef`, `pg_get_constraintdef`) are readable.
+- **Open (not this turn):** PS-SEC-API-067 (P3), PS-MON-API-061 (P3).
 
 ## 1h. Earlier RESUME entries (superseded by §1 above)
 

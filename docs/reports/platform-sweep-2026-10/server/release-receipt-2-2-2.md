@@ -205,6 +205,12 @@
 
 **Not claimed:** owner acceptance, store submission, and recipient-device rendering.
 
+
+## Correction (2 Nov, `server-fix-release` exec `server-mvyw2q0i-htwhd`)
+
+- **§2 and §4 (069 extension):** the one `awaiting_review` / `screening_unavailable` admission was admitted 04:51:56–04:52:03Z (`evidence/release-2-2-3/stale-admission.mjs` on the 2.2.3 line). That is **grant smoke S5's Reader stage** (discarded at 04:52:02Z), not S6's work 3499. The discard removed the file before it could be screened, and nothing settled the admission. Migration 29 settles it (2.2.3 server-source `73bce26d`).
+- **§3.2 (070):** the cause is now established. `verse_resources_content_chk` refuses the deleted-row scrub (23514) on every attempt, and the bytes step before it succeeds. Fixed on source by migration 29.
+
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-receipt-2-2-2.md
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-2-final/
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/findings.json
