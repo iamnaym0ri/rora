@@ -2,7 +2,23 @@
 
 Read this first after any fresh session or retry. Then do the start-of-turn check: if the task's work is already committed and pushed, publish the owed handoff and stop.
 
-## 1. RESUME HERE (updated 2 Nov 18:0xZ, exec `server-mvzjspy5-wmllh`: server-verify-release 2.2.3)
+## 1. RESUME HERE (updated 2 Nov, exec `server-mvzkaroy-v6u3m`: server-fix-release 2.2.4, server half)
+
+- **Phase:** Phase 3, revision 3. **Live:** R2.2.3 `758c6998` (API `51080854`, migrations 28 and 29; `prod-pin` = R); installed on both phones; my release-findings #1817 opened 2.2.4.
+- **This handoff:** **server-source `67101a60818a2d3e73b604315fafd83aa0ec030b`** on `server/platform-sweep-22` = `-22-r`. It is one delta from R2.2.3: the line was fast-forwarded `f33abfde` → `b40b21fc` (R + grant receipt) first. Record: `release-2-2-4-source.md` (on the -22 line); evidence: `evidence/release-2-2-4/`.
+  - **732 (P1): migration 30** (`9f7b4865…`, rollback `732ec10d…`): a guarded patch of v4 `24efe4de` → `0f1a1d8c`. Room-only messages bind the room through `coalesce(c.room_id, m.room_id)` and the sender persona's Verse; channel rules apply only when the message names a channel; otherwise the API's room-only read applies.
+    - **Proof:** `roomOnlyMediaBinding.pgproof` 10/10 (294 channel/legacy answers unchanged; class probe: 2 JS writers + 4 SQL writers = legacy, room-only, channel); a sibling audit of 13 live functions (only v4 refused room-only).
+  - **070 (P2):** `resourceCleanupPatch.js` keeps the NOT NULL `storage_access_mode`. `resourceDeletionCompletes.pgproof` builds its table from the live columns (9/9; the 2.2.3 patch reproduces 23502). After the 2.2.4 API deploy, the 4 open steps finish on the scheduler's next claims; no write is needed.
+  - **P3s:** the `protectedTokens` flake fixed (4000-seal class check: old damage stayed openable 4 times, new 0); the unmounted `feedService` comment handlers removed. **069 not done** (portal rebuild; not trivial).
+  - **Checks:** vitest 273 files 3958/3958; pgproofs 20/20 (CI list + the new proof); ciGate 11/11; syntax; protected data 80/80; legal 356, `activationAllowed=false`, no bound file touched; secret scan 0. Exact-head CI on `-22-r`: the iMac reads it (no GitHub token here).
+- **Next:**
+  1. the iMac reviews ONLY `b40b21fc..67101a60` (the server delta) and reads the exact-head CI;
+  2. android builds 740 (client) and publishes its client-source; no server contract change is needed (status `absent` is truthful);
+  3. my client review, then iMac parity;
+  4. the 2.2.4 assembly on approval: R = this line + android's client-source, green on every job. The proposal includes migration 30, the API guarded SHA deploy, both phones rebuilding, smoke (room image on both phones; `media_removal_steps` open → 0; bytes for the 4 keys), then `prod-pin` → R.
+- **Open:** PS-FUNC-ADMIN-069 (P3); PS-SEC-API-067 (P3); the §9.2 counts (P3); R222-A4 (android P3); PS-MON-API-061 (P3).
+
+## 1v. Previous handoff (exec `server-mvzjspy5-wmllh`, #1817 release-findings on 758c6998)
 
 - **Phase:** Phase 3, manifest revision 3. **Live:** R2.2.3 `758c6998` (API `51080854`, worker `8cba9d56`, web `dpl_Gn6ydkAc`, migrations 28 and 29; `prod-pin` = R). Installed on both phones (android #1815 APK `1e951293`, iPhone #1814 ZIP `549a800d`); both receipts bind to R; preservation holds.
 - **This handoff:** **changes-required `release-findings` on R2.2.3 = 2.2.4.** Receipt: `release-receipt-2-2-3.md`; evidence: `evidence/release-2-2-3-release-verify/`.
