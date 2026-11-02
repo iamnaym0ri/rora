@@ -1,0 +1,39 @@
+{
+  "product": "e7f4c266779585a44557a2c56f874f68eb0bd382",
+  "proofClass": "local source export; no production mutations",
+  "node": "22.23.4",
+  "npm": "10.9.9",
+  "clientBuild": "PASS ordinary npm run build; operations18/18, freeze9813/9813,2993 modules,94 text assets,0 forbidden findings",
+  "frontendLint": {
+    "errors": 0,
+    "warnings": 114
+  },
+  "backendVitest": {
+    "files": 273,
+    "passed": 3958,
+    "failed": 0
+  },
+  "ciGate": {
+    "passed": 11,
+    "failed": 0
+  },
+  "legalArtifactIntegrity": {
+    "bindings": 357,
+    "activationAllowed": false
+  },
+  "legalActivationCheck": {
+    "exit": 1,
+    "expectedIssues": [
+      "release_prerequisites_unresolved",
+      "terms_selection_mismatch",
+      "privacy_selection_mismatch",
+      "release_evidence_incomplete"
+    ]
+  },
+  "migrationProofs": "10/10 roomOnlyMediaBinding and 9/9 resourceDeletionCompletes carried from reviewed source; exact R security CI must repeat the full20 proofs",
+  "initialExportLimits": "First build/tests omitted bound report/contract/workflow inputs; exact blobs restored, then final checks passed; no product/guard/test edit",
+  "remoteCI": "Required on final docs commit, every required job green; final IDs/results in release-source handoff",
+  "railwayMetadata": "CLI Not Authorized; P0 live active/canRollback verification mandatory before any write",
+  "productionWrites": 0,
+  "temporaryBuildRemoved": true
+}

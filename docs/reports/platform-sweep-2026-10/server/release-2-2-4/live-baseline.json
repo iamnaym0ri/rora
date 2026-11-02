@@ -1,0 +1,37 @@
+{
+  "at": "2026-11-02T20:09:06.347Z",
+  "productionWrites": 0,
+  "health": {
+    "httpStatus": 200,
+    "status": "ok",
+    "deployedSha": "758c6998ea84b949c58b2170a53b20fbe8b2620d",
+    "workers": {
+      "essential.legal_expired_records": "ok",
+      "essential.signup_eligibility": "ok",
+      "essential.reviewed_admin_records": "ok",
+      "essential.closed_rights_records": "ok",
+      "essential.audience_snapshots": "ok",
+      "essential.safety_media_holds": "ok",
+      "essential.account_deletion": "ok",
+      "essential.blocked_calls": "ok",
+      "essential.learning_cleanup": "ok",
+      "essential.action_receipts": "ok",
+      "essential.push_retention": "ok",
+      "essential.moderation_media": "ok",
+      "essential.takedown_alerts": "ok",
+      "essential.held_texts": "ok",
+      "essential.parent_links": "ok",
+      "essential.known_content_recovery": "ok",
+      "essential.media_recheck": "ok",
+      "poller": "ok",
+      "drift": "ok"
+    }
+  },
+  "railway": {
+    "verified": false,
+    "reason": "CLI credential Not Authorized",
+    "expectedApiDeploymentFromReceipt": "51080854-0fe6-44ec-a706-c3ebb9664274",
+    "expectedWorkerFromReceipt": "8cba9d56-433e-4431-b69b-ceab29cd781c",
+    "p0Requirement": "Re-read active deployments and canRollback in the owner-granted direct session before any production write."
+  }
+}

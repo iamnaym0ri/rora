@@ -2,48 +2,57 @@
 
 Read this first after any fresh session or retry. Then do the start-of-turn check: if the task's work is already committed and pushed, publish the owed handoff and stop.
 
-## 1. RESUME HERE (2 Nov, server-mvzloxpq-q4c7n: 2.2.4 binding fold)
+## 1. RESUME HERE (2 Nov, server-mvzmgd15-5o7qi: release 2.2.4 assembly)
 
-- Phase 3, PLATFORM-SWEEP manifest revision 3. Server now runs Codex; no subagents.
-- Current task: `server-contract-request`, input android #1825, commit
-  `3b01193147298def40419770b18b569e76111a3b`; approved scope = ONLY its six legal
-  bindings plus server reports. Base `67101a60818a2d3e73b604315fafd83aa0ec030b`
-  already passed iMac #1824. Prior server handoff #1822; this execution owes ONE
-  `server-source` handoff (causation `9a9b002b-e37e-4931-92a5-0abd1941a824`).
-- Current source = the commit containing this section, fast-forward from 67101a60
-  on `server/platform-sweep-22`; `server/platform-sweep-22-r` also carries the
-  exact source for full push CI. Read the board by execution ID before retrying:
-  if posted, do not repeat the fold or build. No main/prod-pin push.
-- Completed: exactly five existing binding hashes and new `stageTransport.js`;
-  357 bindings, activationAllowed=false. Four input artifact hashes and all 25
-  client request hashes verified; 19 unchanged. No backend/client/migration or
-  other release.json field change. Report: `release-2-2-4-source.md` section 6;
-  evidence: `evidence/release-2-2-4-bindings/` (request, receipt, runnable verifier).
-- Checks: combined legal PASS 357, freeze 9813/9813, ciGate 11/11 on Node22.23.4.
-  Server-only legal fails exactly the five changed hashes + missing new module.
-  Exact-head CI is read after push; its result and IDs belong to this handoff.
-  Only those fold failures in legal/frontend guard are excepted on server-only
-  source. Final client/release CI must be fully green.
-- Local client-build-check denied by check_go (not an allowed action for this
-  task). No local build or bypass. SSH dry-run push passed; disk free 785 GiB.
-- Next: Android incorporates once, ordinary guarded build and exact-head CI,
-  ONE cumulative client-source from f147a603. iMac binding-only delta review
-  carries #1824. Coordinator now reviews client contract/security. Assembly
-  happens only when dispatched; no deploy, variable, production write or email.
-- Release 2.2.4 server repairs already in 67101a60: 732 room-only authority
-  (migration 30; apply only at grant), 070 cleanup preserves storage_access_mode,
-  protectedTokens fixture flake and two unused comment writers removed.
-  Do not redo these proofs: section 1-5 of source report and #1824 carry.
-- Open: 740 native-picker and installed/live proof; 732 room image on both phones;
-  070 cleanup completion live at 2.2.4; P3 portal hold label 069. No new fix in this
-  binding task. PS-3.26 in_progress; no verified/accepted claim for 740.
-- Production per receipts (no new live read): R2.2.3
-  `758c6998e` (full SHA available via git), application receipt b40b21fc;
-  owner backend-live #1807, deploy-verified #1809, both phones installed #1814/#1815.
-  Preserve account 28/30, drafts and social ledgers. No phone action this turn.
-- Legal v2 notice and acceptance stay as recorded; activationAllowed=false until
-  the separate activation grant. Never read the release-only credentials in
-  backend-logic/.env. No user email without specific owner approval.
+- Phase 3, PLATFORM-SWEEP r3. Current task `server-assemble`; approved sources:
+  live R2.2.3 `758c6998ea84b949c58b2170a53b20fbe8b2620d` + FINAL server
+  `f6b4e0fb6f0203abf59449f00b6d90758b623fa8` (#1827, iMac passes #1824/#1830)
+  + FINAL client `d90d4f0196a3e44322a6c674221ba878b47995a3` (product 938dbc1c,
+  #1833, coordinator PASS, iPhone parity #1837) + unchanged native 35b27392.
+- Product merge **e7f4c266779585a44557a2c56f874f68eb0bd382** has both sources as
+  parents and tree 141089e68d6f393a78ea080a7d8e08d1f03c7293, identical to d90's
+  complete tree. R2.2.4 is this context's containing docs-only commit on
+  `server/platform-sweep-22-r`. `server/platform-sweep-22` stays f6b4e0fb.
+  Final full R SHA and exact-head CI IDs are in this execution's release-source
+  handoff. Prior handoff #1827 was the binding fold; the current causation is
+  b6b8d87a-b700-419e-b0c0-29ab3cd54ffd (#1830). One handoff per turn.
+- Start/retry check: read the board by execution ID before repeating anything.
+  If R is already pushed and the handoff posted, do not rebuild/reassemble.
+  If delivery is owed, verify R's parent and docs-only diff and exact CI first.
+- Completed locally: four server-review artifact hashes; source ancestry/tree
+  equality; ordinary guarded client build (GO), operations 18/18, freeze 9813/9813,
+  357 bindings, frontend lint 0 errors / 114 warnings, backend Vitest 3958/3958,
+  ciGate 11/11. All locks equal live. Temporary exact-source export removed.
+  Its first attempts omitted bound reports and test contracts/workflows; exact
+  Git blobs restored, no product/guard/test change; initial/final logs retained.
+- `release-proposal-2-2-4.md` is the only release proposal; evidence `release-2-2-4/`.
+  Migration 30 sha 9f7b4865, rollback 732ec10d, preimage 24efe4de, postimage 0f1a1d8c.
+  Apply ONLY at owner grant, BEFORE API, then catalog+D-066, API+web, smoke and
+  reversal. No Python worker deploy: 070 cleanup runs in API server scheduler.
+  No env/portal/dependency/legal-text/email change. activationAllowed=false.
+- Publication requires **all 10 required exact-head CI jobs green**, including
+  frontend/legal; no server-only binding exception. P0 repeats rel.mjs ci R.
+  No production action in this turn; no main/prod-pin push.
+- Live read this turn: /health 200/ok exact 758c6998, 19/19 workers ok; remote
+  prod-pin 758c6998. Railway CLI returns Not Authorized: cannot independently
+  read active/canRollback. Expected API prior/rollback from latest receipt
+  51080854-0fe6-44ec-a706-c3ebb9664274; web dpl_Gn6ydkAcNNfzZFeZEY5kcD6Vhs9Z;
+  worker 8cba9d56-433e-4431-b69b-ceab29cd781c unchanged. Grant P0 must refresh
+  operator login if needed and re-read before any write; never guess targets.
+- Next: owner grants ONE direct release session following proposal, then
+  backend-live for R; read-only deploy verification; owner moves prod-pin;
+  both phones install same R under phones-available and verify/reverse room
+  image server URLs. 070 four steps must complete via normal scheduler counts.
+- Findings: 732/070 source and disposable acceptance carry; live closure pending.
+  740 scoped iPhone candidate parity passed #1837 (no native cause claimed);
+  combined release installation and owner acceptance remain separate.
+  P3 portal label 069, legal/store/deletion gates stay outside this assembly.
+- Phone preservation: A16 installed R2.2.3; iPhone candidate d90+native 35b27392,
+  post 3508 removed by iMac, old draft/stage discarded, seven recovery rows and
+  push hashes preserved. No phone/social action by server here; never recreate
+  that test. Later cleanup reconciliation is read-only, not new mutation.
+- Never read backend-logic/.env release-only credentials. No user email without
+  specific owner approval. Keep all deploy guards and legal activation false.
 
 ## Historical context below (superseded where section 1 differs)
 
