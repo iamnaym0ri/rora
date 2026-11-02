@@ -1,0 +1,258 @@
+{
+ "migration": "27",
+ "file": "PLATFORM_SWEEP_2026-11-01_27_reader_work_file_stages.sql",
+ "mode": "after",
+ "readOnly": "on",
+ "startedAt": "2026-11-02T04:29:52.957Z",
+ "parsed": {
+  "tables": 0,
+  "rls": 0,
+  "indexes": 0,
+  "triggers": 3,
+  "functions": 6,
+  "dropped": 3,
+  "columns": 0,
+  "grants": 24
+ },
+ "unparsed": [],
+ "passed": 56,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "trigger rora_posts_reader_work_files on public.rora_posts, enabled",
+   "pass": true
+  },
+  {
+   "name": "trigger reader_work_file_verdict on public.media_admissions, enabled",
+   "pass": true
+  },
+  {
+   "name": "trigger reader_work_file_release_guard on public.moderation_subject_state, enabled",
+   "pass": true
+  },
+  {
+   "name": "function public.reader_work_file_parent_v1 exists",
+   "pass": true
+  },
+  {
+   "name": "function public.reader_work_file_settle_v1 exists",
+   "pass": true
+  },
+  {
+   "name": "function public.reader_work_file_stage_consume_v1 exists",
+   "pass": true
+  },
+  {
+   "name": "function public.reader_work_file_verdict_v1 exists",
+   "pass": true
+  },
+  {
+   "name": "function public.reader_work_file_waiting_v1 exists",
+   "pass": true
+  },
+  {
+   "name": "function public.reader_work_file_release_guard_v1 exists",
+   "pass": true
+  },
+  {
+   "name": "dropped public.reader_work_file_stage_closed_v1() is gone",
+   "pass": true
+  },
+  {
+   "name": "public lacks EXECUTE on function public.reader_work_file_parent_v1(bigint)",
+   "pass": true
+  },
+  {
+   "name": "anon lacks EXECUTE on function public.reader_work_file_parent_v1(bigint)",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks EXECUTE on function public.reader_work_file_parent_v1(bigint)",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks EXECUTE on function public.reader_work_file_parent_v1(bigint)",
+   "pass": true
+  },
+  {
+   "name": "public lacks EXECUTE on function public.reader_work_file_settle_v1(bigint)",
+   "pass": true
+  },
+  {
+   "name": "anon lacks EXECUTE on function public.reader_work_file_settle_v1(bigint)",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks EXECUTE on function public.reader_work_file_settle_v1(bigint)",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks EXECUTE on function public.reader_work_file_settle_v1(bigint)",
+   "pass": true
+  },
+  {
+   "name": "public lacks EXECUTE on function public.reader_work_file_stage_consume_v1()",
+   "pass": true
+  },
+  {
+   "name": "anon lacks EXECUTE on function public.reader_work_file_stage_consume_v1()",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks EXECUTE on function public.reader_work_file_stage_consume_v1()",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks EXECUTE on function public.reader_work_file_stage_consume_v1()",
+   "pass": true
+  },
+  {
+   "name": "public lacks EXECUTE on function public.reader_work_file_verdict_v1()",
+   "pass": true
+  },
+  {
+   "name": "anon lacks EXECUTE on function public.reader_work_file_verdict_v1()",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks EXECUTE on function public.reader_work_file_verdict_v1()",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks EXECUTE on function public.reader_work_file_verdict_v1()",
+   "pass": true
+  },
+  {
+   "name": "public lacks EXECUTE on function public.reader_work_file_waiting_v1(bigint)",
+   "pass": true
+  },
+  {
+   "name": "anon lacks EXECUTE on function public.reader_work_file_waiting_v1(bigint)",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks EXECUTE on function public.reader_work_file_waiting_v1(bigint)",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks EXECUTE on function public.reader_work_file_waiting_v1(bigint)",
+   "pass": true
+  },
+  {
+   "name": "public lacks EXECUTE on function public.reader_work_file_release_guard_v1()",
+   "pass": true
+  },
+  {
+   "name": "anon lacks EXECUTE on function public.reader_work_file_release_guard_v1()",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks EXECUTE on function public.reader_work_file_release_guard_v1()",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks EXECUTE on function public.reader_work_file_release_guard_v1()",
+   "pass": true
+  },
+  {
+   "name": "public.reader_work_file_stage_consume_v1(): SECURITY DEFINER, search_path = pg_catalog, public",
+   "pass": true
+  },
+  {
+   "name": "public.reader_work_file_stage_consume_v1() EXECUTE: the owner postgres only (no PUBLIC, anon, authenticated or service_role)",
+   "pass": true
+  },
+  {
+   "name": "public.reader_work_file_parent_v1(bigint): SECURITY DEFINER, search_path = pg_catalog, public",
+   "pass": true
+  },
+  {
+   "name": "public.reader_work_file_parent_v1(bigint) EXECUTE: the owner postgres only (no PUBLIC, anon, authenticated or service_role)",
+   "pass": true
+  },
+  {
+   "name": "public.reader_work_file_settle_v1(bigint): SECURITY DEFINER, search_path = pg_catalog, public",
+   "pass": true
+  },
+  {
+   "name": "public.reader_work_file_settle_v1(bigint) EXECUTE: the owner postgres only (no PUBLIC, anon, authenticated or service_role)",
+   "pass": true
+  },
+  {
+   "name": "public.reader_work_file_verdict_v1(): SECURITY DEFINER, search_path = pg_catalog, public",
+   "pass": true
+  },
+  {
+   "name": "public.reader_work_file_verdict_v1() EXECUTE: the owner postgres only (no PUBLIC, anon, authenticated or service_role)",
+   "pass": true
+  },
+  {
+   "name": "public.reader_work_file_waiting_v1(bigint): SECURITY DEFINER, search_path = pg_catalog, public",
+   "pass": true
+  },
+  {
+   "name": "public.reader_work_file_waiting_v1(bigint) EXECUTE: the owner postgres only (no PUBLIC, anon, authenticated or service_role)",
+   "pass": true
+  },
+  {
+   "name": "public.reader_work_file_release_guard_v1(): SECURITY DEFINER, search_path = pg_catalog, public",
+   "pass": true
+  },
+  {
+   "name": "public.reader_work_file_release_guard_v1() EXECUTE: the owner postgres only (no PUBLIC, anon, authenticated or service_role)",
+   "pass": true
+  },
+  {
+   "name": "rora_posts_reader_work_files: AFTER INSERT OR UPDATE OF metadata, row, enabled, reader_work_file_stage_consume_v1",
+   "pass": true
+  },
+  {
+   "name": "rora_posts_reader_work_files fires after rora_posts_publication_hold (both AFTER INSERT row triggers; name order, C collation)",
+   "pass": true,
+   "info": [
+    {
+     "n": [
+      "rora_posts_publication_hold",
+      "rora_posts_reader_work_files"
+     ],
+     "t": [
+      5,
+      21
+     ]
+    }
+   ]
+  },
+  {
+   "name": "reader_work_file_verdict: AFTER INSERT OR UPDATE OF state, row, enabled, on media_admissions",
+   "pass": true
+  },
+  {
+   "name": "reader_work_file_release_guard: BEFORE UPDATE, row, enabled, on moderation_subject_state",
+   "pass": true
+  },
+  {
+   "name": "reader_work_file_stage_closed (trigger) and reader_work_file_stage_closed_v1 absent (the rollback's closing guard; first apply)",
+   "pass": true
+  },
+  {
+   "name": "verse_resources with authority reader.work_file: 0 (the re-apply UPDATE touched nothing)",
+   "pass": true
+  },
+  {
+   "name": "D-066 service_role (READ ONLY) sees the 3 triggers enabled",
+   "pass": true
+  },
+  {
+   "name": "D-066 service_role: SELECT public.reader_work_file_waiting_v1(1) -> 42501 (no API role executes the definers)",
+   "pass": true
+  },
+  {
+   "name": "D-066 service_role: SELECT public.reader_work_file_parent_v1(1) -> 42501 (no API role executes the definers)",
+   "pass": true
+  },
+  {
+   "name": "D-066 service_role: SELECT public.reader_work_file_settle_v1(1) -> 42501 (no API role executes the definers)",
+   "pass": true
+  }
+ ]
+}

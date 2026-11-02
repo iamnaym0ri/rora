@@ -1,0 +1,58 @@
+{
+ "migration": "27",
+ "file": "PLATFORM_SWEEP_2026-11-01_27_reader_work_file_stages.sql",
+ "mode": "before",
+ "readOnly": "on",
+ "startedAt": "2026-11-02T04:28:52.577Z",
+ "parsed": {
+  "tables": 0,
+  "rls": 0,
+  "indexes": 0,
+  "triggers": 3,
+  "functions": 6,
+  "dropped": 3,
+  "columns": 0,
+  "grants": 24
+ },
+ "unparsed": [],
+ "passed": 9,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "before: trigger rora_posts_reader_work_files on public.rora_posts absent",
+   "pass": true
+  },
+  {
+   "name": "before: trigger reader_work_file_verdict on public.media_admissions absent",
+   "pass": true
+  },
+  {
+   "name": "before: trigger reader_work_file_release_guard on public.moderation_subject_state absent",
+   "pass": true
+  },
+  {
+   "name": "before: function public.reader_work_file_parent_v1: 0 existing definition(s) (informational: CREATE OR REPLACE)",
+   "pass": true
+  },
+  {
+   "name": "before: function public.reader_work_file_settle_v1: 0 existing definition(s) (informational: CREATE OR REPLACE)",
+   "pass": true
+  },
+  {
+   "name": "before: function public.reader_work_file_stage_consume_v1: 0 existing definition(s) (informational: CREATE OR REPLACE)",
+   "pass": true
+  },
+  {
+   "name": "before: function public.reader_work_file_verdict_v1: 0 existing definition(s) (informational: CREATE OR REPLACE)",
+   "pass": true
+  },
+  {
+   "name": "before: function public.reader_work_file_waiting_v1: 0 existing definition(s) (informational: CREATE OR REPLACE)",
+   "pass": true
+  },
+  {
+   "name": "before: function public.reader_work_file_release_guard_v1: 0 existing definition(s) (informational: CREATE OR REPLACE)",
+   "pass": true
+  }
+ ]
+}

@@ -1,0 +1,758 @@
+{
+ "at": "2026-11-02T04:26:33.158Z",
+ "queries": [
+  {
+   "part": "26",
+   "as": "rora_audit_ro",
+   "label": "composer_stage_consumers absent",
+   "sql": "SELECT to_regclass('public.composer_stage_consumers') IS NULL AS a",
+   "params": [],
+   "rows": [
+    {
+     "a": true
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "26",
+   "as": "rora_audit_ro",
+   "label": "composer_stage_single_parent_v1 absent",
+   "sql": "SELECT count(*)::int n FROM pg_proc p JOIN pg_namespace s ON s.oid = p.pronamespace WHERE s.nspname = 'public' AND p.proname = ANY($1)",
+   "params": [
+    [
+     "composer_stage_single_parent_v1"
+    ]
+   ],
+   "rows": [
+    {
+     "n": 0
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "26",
+   "as": "rora_audit_ro",
+   "label": "no trigger composer_stage_single_parent on rora_posts or verse_chat_messages",
+   "sql": "SELECT coalesce(array_agg(c.relname || '.' || t.tgname ORDER BY 1), '{}') AS t FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid WHERE NOT t.tgisinternal AND t.tgname = ANY($1)",
+   "params": [
+    [
+     "composer_stage_single_parent"
+    ]
+   ],
+   "rows": [
+    {
+     "t": []
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "26",
+   "as": "rora_audit_ro",
+   "label": "media_upload_stages present with id uuid, intended_use, status, bucket, object_key",
+   "sql": "SELECT coalesce(array_agg(attname::text || ':' || format_type(atttypid, atttypmod) ORDER BY attname), '{}') AS c FROM pg_attribute WHERE attrelid = to_regclass($1) AND NOT attisdropped AND attname = ANY($2)",
+   "params": [
+    "public.media_upload_stages",
+    [
+     "id",
+     "intended_use",
+     "status",
+     "bucket",
+     "object_key"
+    ]
+   ],
+   "rows": [
+    {
+     "c": [
+      "bucket:text",
+      "id:uuid",
+      "intended_use:text",
+      "object_key:text",
+      "status:text"
+     ]
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "26",
+   "as": "rora_audit_ro",
+   "label": "finalize_media_upload_reference_v1 present",
+   "sql": "SELECT count(*)::int n FROM pg_proc p JOIN pg_namespace s ON s.oid = p.pronamespace WHERE s.nspname = 'public' AND p.proname = ANY($1)",
+   "params": [
+    [
+     "finalize_media_upload_reference_v1"
+    ]
+   ],
+   "rows": [
+    {
+     "n": 1
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "26",
+   "as": "rora_audit_ro",
+   "label": "media_upload_finalize triggers on rora_posts and verse_chat_messages",
+   "sql": "SELECT coalesce(array_agg(c.relname || '.' || t.tgname ORDER BY 1), '{}') AS t FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid WHERE NOT t.tgisinternal AND t.tgname = ANY($1)",
+   "params": [
+    [
+     "media_upload_finalize"
+    ]
+   ],
+   "rows": [
+    {
+     "t": [
+      "rora_posts.media_upload_finalize",
+      "user_profiles.media_upload_finalize",
+      "verse_sub_accounts.media_upload_finalize",
+      "verse_boards.media_upload_finalize",
+      "verses.media_upload_finalize",
+      "verse_resources.media_upload_finalize",
+      "main_messages.media_upload_finalize",
+      "dm_messages.media_upload_finalize",
+      "verse_chat_messages.media_upload_finalize"
+     ]
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "26",
+   "as": "rora_audit_ro",
+   "label": "the functions 26 calls are present: protected_representation_only_v1, media_reference_row_v1, media_reference_keys_v1",
+   "sql": "SELECT array_agg(DISTINCT proname::text ORDER BY proname::text) n FROM pg_proc p JOIN pg_namespace s ON s.oid = p.pronamespace WHERE s.nspname = 'public' AND proname IN ('protected_representation_only_v1','media_reference_row_v1','media_reference_keys_v1')",
+   "params": [],
+   "rows": [
+    {
+     "n": [
+      "media_reference_keys_v1",
+      "media_reference_row_v1",
+      "protected_representation_only_v1"
+     ]
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "27",
+   "as": "rora_audit_ro",
+   "label": "the six functions absent",
+   "sql": "SELECT count(*)::int n FROM pg_proc p JOIN pg_namespace s ON s.oid = p.pronamespace WHERE s.nspname = 'public' AND p.proname = ANY($1)",
+   "params": [
+    [
+     "reader_work_file_stage_consume_v1",
+     "reader_work_file_parent_v1",
+     "reader_work_file_settle_v1",
+     "reader_work_file_verdict_v1",
+     "reader_work_file_waiting_v1",
+     "reader_work_file_release_guard_v1"
+    ]
+   ],
+   "rows": [
+    {
+     "n": 0
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "27",
+   "as": "rora_audit_ro",
+   "label": "triggers rora_posts_reader_work_files, reader_work_file_verdict, reader_work_file_release_guard, reader_work_file_stage_closed absent",
+   "sql": "SELECT coalesce(array_agg(c.relname || '.' || t.tgname ORDER BY 1), '{}') AS t FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid WHERE NOT t.tgisinternal AND t.tgname = ANY($1)",
+   "params": [
+    [
+     "rora_posts_reader_work_files",
+     "reader_work_file_verdict",
+     "reader_work_file_release_guard",
+     "reader_work_file_stage_closed"
+    ]
+   ],
+   "rows": [
+    {
+     "t": []
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "27",
+   "as": "rora_audit_ro",
+   "label": "reader_work_file_stage_closed_v1 absent",
+   "sql": "SELECT count(*)::int n FROM pg_proc p JOIN pg_namespace s ON s.oid = p.pronamespace WHERE s.nspname = 'public' AND p.proname = ANY($1)",
+   "params": [
+    [
+     "reader_work_file_stage_closed_v1"
+    ]
+   ],
+   "rows": [
+    {
+     "n": 0
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "27",
+   "as": "rora_audit_ro",
+   "label": "rora_posts_publication_hold present on rora_posts",
+   "sql": "SELECT coalesce(array_agg(c.relname || '.' || t.tgname ORDER BY 1), '{}') AS t FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid WHERE NOT t.tgisinternal AND t.tgname = ANY($1)",
+   "params": [
+    [
+     "rora_posts_publication_hold"
+    ]
+   ],
+   "rows": [
+    {
+     "t": [
+      "rora_posts.rora_posts_publication_hold"
+     ]
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "27",
+   "as": "rora_audit_ro",
+   "label": "account_is_hidden present (the re-apply branch calls it)",
+   "sql": "SELECT count(*)::int n FROM pg_proc p JOIN pg_namespace s ON s.oid = p.pronamespace WHERE s.nspname = 'public' AND p.proname = ANY($1)",
+   "params": [
+    [
+     "account_is_hidden"
+    ]
+   ],
+   "rows": [
+    {
+     "n": 1
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "27",
+   "as": "rora_audit_ro",
+   "label": "rora_posts columns 27 reads: id, metadata, verse_id, user_id, visibility",
+   "sql": "SELECT coalesce(array_agg(attname::text || ':' || format_type(atttypid, atttypmod) ORDER BY attname), '{}') AS c FROM pg_attribute WHERE attrelid = to_regclass($1) AND NOT attisdropped AND attname = ANY($2)",
+   "params": [
+    "public.rora_posts",
+    [
+     "id",
+     "metadata",
+     "verse_id",
+     "user_id",
+     "visibility"
+    ]
+   ],
+   "rows": [
+    {
+     "c": [
+      "id:bigint",
+      "metadata:jsonb",
+      "user_id:integer",
+      "verse_id:text",
+      "visibility:text"
+     ]
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "27",
+   "as": "rora_audit_ro",
+   "label": "verse_resources columns 27 reads: id, verse_id, created_by_user_id, status, moderation_status, metadata, visibility, updated_at",
+   "sql": "SELECT coalesce(array_agg(attname::text || ':' || format_type(atttypid, atttypmod) ORDER BY attname), '{}') AS c FROM pg_attribute WHERE attrelid = to_regclass($1) AND NOT attisdropped AND attname = ANY($2)",
+   "params": [
+    "public.verse_resources",
+    [
+     "id",
+     "verse_id",
+     "created_by_user_id",
+     "status",
+     "moderation_status",
+     "metadata",
+     "visibility",
+     "updated_at"
+    ]
+   ],
+   "rows": [
+    {
+     "c": [
+      "created_by_user_id:bigint",
+      "id:uuid",
+      "metadata:jsonb",
+      "moderation_status:text",
+      "status:text",
+      "updated_at:timestamp with time zone",
+      "verse_id:bigint",
+      "visibility:text"
+     ]
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "27",
+   "as": "rora_audit_ro",
+   "label": "media_admissions columns the guard reads: subject_type, subject_id, state, admitted_at, updated_at",
+   "sql": "SELECT coalesce(array_agg(attname::text || ':' || format_type(atttypid, atttypmod) ORDER BY attname), '{}') AS c FROM pg_attribute WHERE attrelid = to_regclass($1) AND NOT attisdropped AND attname = ANY($2)",
+   "params": [
+    "public.media_admissions",
+    [
+     "subject_type",
+     "subject_id",
+     "state",
+     "admitted_at",
+     "updated_at"
+    ]
+   ],
+   "rows": [
+    {
+     "c": [
+      "admitted_at:timestamp with time zone",
+      "state:text",
+      "subject_id:text",
+      "subject_type:text",
+      "updated_at:timestamp with time zone"
+     ]
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "27",
+   "as": "rora_audit_ro",
+   "label": "moderation_subject_state columns the guard and the parent rule read: id, subject_type, subject_id, visibility_state, decision_state, actioned_by, reason_codes, metadata, updated_at",
+   "sql": "SELECT coalesce(array_agg(attname::text || ':' || format_type(atttypid, atttypmod) ORDER BY attname), '{}') AS c FROM pg_attribute WHERE attrelid = to_regclass($1) AND NOT attisdropped AND attname = ANY($2)",
+   "params": [
+    "public.moderation_subject_state",
+    [
+     "id",
+     "subject_type",
+     "subject_id",
+     "visibility_state",
+     "decision_state",
+     "actioned_by",
+     "reason_codes",
+     "metadata",
+     "updated_at"
+    ]
+   ],
+   "rows": [
+    {
+     "c": [
+      "actioned_by:uuid",
+      "decision_state:text",
+      "id:uuid",
+      "metadata:jsonb",
+      "reason_codes:jsonb",
+      "subject_id:text",
+      "subject_type:text",
+      "updated_at:timestamp with time zone",
+      "visibility_state:text"
+     ]
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "27",
+   "as": "rora_audit_ro",
+   "label": "moderation_events columns the parent rule writes",
+   "sql": "SELECT coalesce(array_agg(attname::text || ':' || format_type(atttypid, atttypmod) ORDER BY attname), '{}') AS c FROM pg_attribute WHERE attrelid = to_regclass($1) AND NOT attisdropped AND attname = ANY($2)",
+   "params": [
+    "public.moderation_events",
+    [
+     "subject_type",
+     "subject_id",
+     "event_type",
+     "actor_type",
+     "actor_id",
+     "previous_state",
+     "new_state",
+     "reason_codes",
+     "created_at"
+    ]
+   ],
+   "rows": [
+    {
+     "c": [
+      "actor_id:text",
+      "actor_type:text",
+      "created_at:timestamp with time zone",
+      "event_type:text",
+      "new_state:jsonb",
+      "previous_state:jsonb",
+      "reason_codes:jsonb",
+      "subject_id:text",
+      "subject_type:text"
+     ]
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "27",
+   "as": "rora_audit_ro",
+   "label": "mutate_reader_work_v1: live body (prosrc) = TRACK_B_2026-10-03_publication_gate_edits.sql (md5 29ff601c6446…, 10985 chars)",
+   "sql": "SELECT count(*)::int n, min(md5(prosrc)) m, min(length(prosrc)) l FROM pg_proc p JOIN pg_namespace s ON s.oid = p.pronamespace WHERE s.nspname = 'public' AND p.proname = $1",
+   "params": [
+    "mutate_reader_work_v1"
+   ],
+   "rows": [
+    {
+     "n": 1,
+     "m": "29ff601c6446c9df6e91cd2db93c9afe",
+     "l": 10985
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "27",
+   "as": "rora_audit_ro",
+   "label": "post_review_version_v1: live body (prosrc) = TRACK_B_2026-10-05_reviewed_post_decisions.sql (md5 161cde33ae20…, 625 chars)",
+   "sql": "SELECT count(*)::int n, min(md5(prosrc)) m, min(length(prosrc)) l FROM pg_proc p JOIN pg_namespace s ON s.oid = p.pronamespace WHERE s.nspname = 'public' AND p.proname = $1",
+   "params": [
+    "post_review_version_v1"
+   ],
+   "rows": [
+    {
+     "n": 1,
+     "m": "161cde33ae200dcdf78b32e59ca492e9",
+     "l": 625
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "27",
+   "as": "rora_audit_ro",
+   "label": "decide_reviewed_post_v1: live body (prosrc) = MEDIA_SAFETY_2026-10-06_09_human_decisions.sql (md5 35d83cb6496b…, 11443 chars)",
+   "sql": "SELECT count(*)::int n, min(md5(prosrc)) m, min(length(prosrc)) l FROM pg_proc p JOIN pg_namespace s ON s.oid = p.pronamespace WHERE s.nspname = 'public' AND p.proname = $1",
+   "params": [
+    "decide_reviewed_post_v1"
+   ],
+   "rows": [
+    {
+     "n": 1,
+     "m": "35d83cb6496be54eb3b80a2c680844b6",
+     "l": 11443
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "27",
+   "as": "rora_audit_ro",
+   "label": "rora_post_publication_hold_v1: live body (prosrc) = TRACK_B_2026-09-23_publication_gate.sql (md5 162279d568a5…, 2206 chars)",
+   "sql": "SELECT count(*)::int n, min(md5(prosrc)) m, min(length(prosrc)) l FROM pg_proc p JOIN pg_namespace s ON s.oid = p.pronamespace WHERE s.nspname = 'public' AND p.proname = $1",
+   "params": [
+    "rora_post_publication_hold_v1"
+   ],
+   "rows": [
+    {
+     "n": 1,
+     "m": "162279d568a5a1440e75d010702db488",
+     "l": 2206
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "26",
+   "as": "postgres",
+   "label": "composer stages before 2.2.2 (intended_use starts verse_post-/main_post-/verse_room-media-v1:) = 0",
+   "sql": "SELECT count(*)::int n FROM public.media_upload_stages WHERE intended_use ~ '^(verse_post|main_post|verse_room)-media-v1:'",
+   "params": [],
+   "rows": [
+    {
+     "n": 0
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "27",
+   "as": "postgres",
+   "label": "verse_resources with authority reader.work_file = 0",
+   "sql": "SELECT count(*)::int n FROM public.verse_resources WHERE metadata @> '{\"authority\": \"reader.work_file\"}'::jsonb",
+   "params": [],
+   "rows": [
+    {
+     "n": 0
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "27",
+   "as": "postgres",
+   "label": "fenced stages (negative verse_id) = 0",
+   "sql": "SELECT count(*)::int n FROM public.verse_resources WHERE verse_id < 0",
+   "params": [],
+   "rows": [
+    {
+     "n": 0
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "D.1",
+   "as": "postgres",
+   "label": "Reader Verses (active reader recipe) owned by account 50 (ids only)",
+   "sql": "SELECT coalesce(array_agg(v.id ORDER BY v.id), '{}') ids FROM public.verses v JOIN public.verse_recipe_instances i ON i.verse_id = v.id AND i.status = 'active' AND i.recipe_key = 'reader' WHERE v.owner_user_id = 50",
+   "params": [],
+   "rows": [
+    {
+     "ids": [
+      217,
+      218,
+      219,
+      220,
+      221,
+      222,
+      223,
+      227,
+      228,
+      229,
+      238,
+      291
+     ]
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "S7",
+   "as": "postgres",
+   "label": "Look Into threads of account 50 (count only; none is created)",
+   "sql": "SELECT to_regclass('public.look_into_threads') IS NOT NULL AS has_table",
+   "params": [],
+   "rows": [
+    {
+     "has_table": false
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "recheck",
+   "as": "service_role",
+   "label": "media_recheck_status_v1() (recorded only)",
+   "sql": "SELECT public.media_recheck_status_v1() v",
+   "params": [],
+   "rows": [
+    {
+     "v": {
+      "due": 0,
+      "mode": "on",
+      "cycle": 1,
+      "batchSize": 4,
+      "inventory": 511,
+      "cycleStartedAt": "2026-11-01T20:06:23.465988+00:00",
+      "checkedThisCycle": 511,
+      "cycleCompletedAt": "2026-11-02T00:24:23.658966+00:00",
+      "minCycleInterval": "7 days"
+     }
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "recheck",
+   "as": "service_role",
+   "label": "withholds / events (recorded only)",
+   "sql": "SELECT (SELECT public.media_object_withholds_v1()) w",
+   "params": [],
+   "rows": [
+    {
+     "w": {
+      "count": 0,
+      "items": [],
+      "complete": true,
+      "contract": "media-withholds-v1"
+     }
+    }
+   ],
+   "error": null,
+   "pass": true
+  }
+ ],
+ "checks": [
+  {
+   "part": "26",
+   "label": "composer_stage_consumers absent",
+   "pass": true
+  },
+  {
+   "part": "26",
+   "label": "composer_stage_single_parent_v1 absent",
+   "pass": true
+  },
+  {
+   "part": "26",
+   "label": "no trigger composer_stage_single_parent on rora_posts or verse_chat_messages",
+   "pass": true
+  },
+  {
+   "part": "26",
+   "label": "media_upload_stages present with id uuid, intended_use, status, bucket, object_key",
+   "pass": true
+  },
+  {
+   "part": "26",
+   "label": "finalize_media_upload_reference_v1 present",
+   "pass": true
+  },
+  {
+   "part": "26",
+   "label": "media_upload_finalize triggers on rora_posts and verse_chat_messages",
+   "pass": true
+  },
+  {
+   "part": "26",
+   "label": "the functions 26 calls are present: protected_representation_only_v1, media_reference_row_v1, media_reference_keys_v1",
+   "pass": true
+  },
+  {
+   "part": "27",
+   "label": "the six functions absent",
+   "pass": true
+  },
+  {
+   "part": "27",
+   "label": "triggers rora_posts_reader_work_files, reader_work_file_verdict, reader_work_file_release_guard, reader_work_file_stage_closed absent",
+   "pass": true
+  },
+  {
+   "part": "27",
+   "label": "reader_work_file_stage_closed_v1 absent",
+   "pass": true
+  },
+  {
+   "part": "27",
+   "label": "rora_posts_publication_hold present on rora_posts",
+   "pass": true
+  },
+  {
+   "part": "27",
+   "label": "account_is_hidden present (the re-apply branch calls it)",
+   "pass": true
+  },
+  {
+   "part": "27",
+   "label": "rora_posts columns 27 reads: id, metadata, verse_id, user_id, visibility",
+   "pass": true
+  },
+  {
+   "part": "27",
+   "label": "verse_resources columns 27 reads: id, verse_id, created_by_user_id, status, moderation_status, metadata, visibility, updated_at",
+   "pass": true
+  },
+  {
+   "part": "27",
+   "label": "media_admissions columns the guard reads: subject_type, subject_id, state, admitted_at, updated_at",
+   "pass": true
+  },
+  {
+   "part": "27",
+   "label": "moderation_subject_state columns the guard and the parent rule read: id, subject_type, subject_id, visibility_state, decision_state, actioned_by, reason_codes, metadata, updated_at",
+   "pass": true
+  },
+  {
+   "part": "27",
+   "label": "moderation_events columns the parent rule writes",
+   "pass": true
+  },
+  {
+   "part": "27",
+   "label": "mutate_reader_work_v1: live body (prosrc) = TRACK_B_2026-10-03_publication_gate_edits.sql (md5 29ff601c6446…, 10985 chars)",
+   "pass": true
+  },
+  {
+   "part": "27",
+   "label": "post_review_version_v1: live body (prosrc) = TRACK_B_2026-10-05_reviewed_post_decisions.sql (md5 161cde33ae20…, 625 chars)",
+   "pass": true
+  },
+  {
+   "part": "27",
+   "label": "decide_reviewed_post_v1: live body (prosrc) = MEDIA_SAFETY_2026-10-06_09_human_decisions.sql (md5 35d83cb6496b…, 11443 chars)",
+   "pass": true
+  },
+  {
+   "part": "27",
+   "label": "rora_post_publication_hold_v1: live body (prosrc) = TRACK_B_2026-09-23_publication_gate.sql (md5 162279d568a5…, 2206 chars)",
+   "pass": true
+  },
+  {
+   "part": "26",
+   "label": "composer stages before 2.2.2 (intended_use starts verse_post-/main_post-/verse_room-media-v1:) = 0",
+   "pass": true
+  },
+  {
+   "part": "27",
+   "label": "verse_resources with authority reader.work_file = 0",
+   "pass": true
+  },
+  {
+   "part": "27",
+   "label": "fenced stages (negative verse_id) = 0",
+   "pass": true
+  },
+  {
+   "part": "D.1",
+   "label": "Reader Verses (active reader recipe) owned by account 50 (ids only)",
+   "pass": true
+  },
+  {
+   "part": "S7",
+   "label": "Look Into threads of account 50 (count only; none is created)",
+   "pass": true
+  },
+  {
+   "part": "recheck",
+   "label": "media_recheck_status_v1() (recorded only)",
+   "pass": true
+  },
+  {
+   "part": "recheck",
+   "label": "withholds / events (recorded only)",
+   "pass": true
+  }
+ ],
+ "audit": "rora_audit_ro",
+ "privileged": "postgres",
+ "pass": true
+}

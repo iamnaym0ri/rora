@@ -1,0 +1,12 @@
+1c1
+< // MAIN-B5 round 3 W1 (owner grant 2026-10-20; round 2b w1-deploy.mjs with source, rollback and paths changed): one deliberate production deployment of R's exact rora-frontend source to
+---
+> // PLATFORM-SWEEP release 2.2.2 §3.6 (owner grant 2 Nov 2026; the round 3 w1-deploy.mjs 953375b0… with source, ref, rollback and log path changed): one deliberate production deployment of R2.2.2's exact rora-frontend source to
+5,7c5,7
+< const out = '/tmp/claude-1000/-home-iamnaym0ri-projects/97df10e6-ac15-4276-9e60-deea7fa20f5a/scratchpad/b5-round3/logs/';
+< const source = '1805fe28588588fc8b744c73ba0c0ca0f8d701da', ref = 'server/main-batch5-r';
+< const project = 'prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0', team = 'team_oBTjV6MZEopkqZ9Bl3BlwVtJ', rollback = 'dpl_EMF5SaHSRMuSiyk2x1c5eTtpth8W';
+---
+> const out = '/home/iamnaym0ri/rora-ps-release222/web/logs/';
+> const source = 'a69e98682a25c5ad6f5e21218ba994c8e9228e5b', ref = 'server/platform-sweep-22-r';
+> const project = 'prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0', team = 'team_oBTjV6MZEopkqZ9Bl3BlwVtJ', rollback = 'dpl_3NQNSjGc6T4wBfoS8GbD7g2G4h3g';

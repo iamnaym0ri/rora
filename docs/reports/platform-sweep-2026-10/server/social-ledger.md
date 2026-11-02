@@ -62,3 +62,21 @@ Detail and proofs: `evidence/release-2-2-application.md` §8 and §10, and `evid
 | 1 Nov 20:04:44 | 50 | Hub send with the staged PNG (S2, action `cda8a817…`) | room 164 / channel 225 | message `670f3d0f…`, attachment `fbf65042…` | **Deleted** 20:04:58 (200). Residue: its tombstone |
 
 **Balance (20:06Z, read-only):** 0 of the 5 messages remain; 0 messages in room 164 / channel 225 since the smoke began; 0 Hub receipts left; every session dropped. Residue, all account 50's and purged with it: 4 Hub tombstones, 1 room operation receipt, 2 prescreen jobs, 2 staged objects (cleaned after 24 h). No person other than 50 saw or received anything; no withhold was written.
+
+## Release 2.2.2 smoke (2 Nov 2026, owner grant step 5)
+
+Detail and proofs: `evidence/release-2-2-2-application.md` §6 and `evidence/release-2-2-2-application/smoke/ledger.jsonl` (every step, ids and statuses only). Account: the designated test account mr.test (50), through one minted session (R2.2.2's `scripts/intelligence/e2eSession.mjs`, dropped after). Verse 293 (channel_hub recipe; 50 the only member; room 164 / channel 225) and, for D.1, Verse **229**, an existing private (invite-only) Reader Verse of account 50 with 50 its only member: no Verse was created. Generated colour-square PNGs only. No other account was used; "another viewer" was an unauthenticated request.
+
+| Time (UTC) | Account | Action | Target | Content ID | Reversed (proof) |
+|---|---|---|---|---|---|
+| 2 Nov 04:51:16 | 50 | session minted (50 min) | — | — | Dropped 04:52:51 |
+| 2 Nov 04:51:19 | 50 | Verse post composer stage of a generated PNG (S2) | Verse 293 | stage `c38e7501…` (op `ee39fe51…`), prescreen job 4 | Stage published by the post; cleaned by the stage cleaner |
+| 2 Nov 04:51:28 | 50 | post with the staged file (S2) | Verse 293 | post **3496** | **Deleted** 04:52:49 (200), then GET 404 |
+| 2 Nov 04:51:41 | 50 | a second create naming the same stage (S3 i) | Verse 293 | none: 503 `attachment_status_required` | Nothing written |
+| 2 Nov 04:51:42–47 | 50 | a fresh stage, then two concurrent creates on it (S3 ii, the race) | Verse 293 | post **3497** (the winner); the other refused 409 `media_upload_already_used` | **Deleted** 04:52:50 (200), then GET 404 |
+| 2 Nov 04:51:48–52 | 50 | room composer stage, then a keyed room send `[sweep-test]` with it, then the same key again (S4) | Verse 293, room 164 / channel 225 | message `b425180b…` (op `a458bc80…`) | **Deleted** 04:52:48 (200). Residue: the room receipt |
+| 2 Nov 04:51:56–52:02 | 50 | Reader work-file stage A (S5), then discarded | Verse 229 | resource `c51ea882…` (op `6eb67e33…`) | **Discarded** 04:52:02 (200, `discarded`); the row is `deleted` |
+| 2 Nov 04:52:35 | 50 | Reader work-file stage B, then a work publishing it (S6) | Verse 229 | resource `44838202…`, work **3499** | Work **deleted** 04:52:46 (200, then GET 404); resource **deleted** 04:52:47 (200) |
+| 2 Nov 04:52:36 | database owner (this session) | the S6 guard probe: one UPDATE of work 3499's `moderation_subject_state`, refused (`RMS01`) | — | — | The transaction was rolled back; nothing changed |
+
+**Balance (04:53Z, read-only):** posts 3496, 3497 and 3499 and message `b425180b…` are gone; both Reader resources are `deleted`; Verse 229 holds 0 posts and 0 active resources again, as before the smoke. Residue, all account 50's and purged with it: 3 composer-stage consumption rows (they go with their stages), 3 published composer stages (cleaner), 3 prescreen jobs (`done/completed`, pruned after 7 days), 1 room operation receipt. No withhold was written. S7 (Look Into) did not run: account 50 has no Look Into thread, and none was created.
