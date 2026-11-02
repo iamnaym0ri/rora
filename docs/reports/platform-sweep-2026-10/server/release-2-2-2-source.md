@@ -397,6 +397,6 @@ The fields arrive on the Verse post create (Aesthetic/Reader/Atlas/Discovery Loo
   - **19/19** request entries now equal the blob and our binding.
   - Nothing else changed: 352 bindings, `activationAllowed=false`, contract `.2` unchanged, no product, test or migration file.
 - **Checks:**
-  - **Combined tree** (this head + android `145ef353`'s `rora-frontend`): integrity **PASS 352**; `checkLegalRelease` = the 4 inherited issues; freeze 9813/9813; `legalArtifactGuard` vitest green.
+  - **Combined tree** (this head + android `145ef353`'s `rora-frontend`): integrity **PASS 352**; `checkLegalRelease` = the 4 inherited issues; freeze 9813/9813; `tests/legalArtifactGuard.test.mjs` (a node:test file, outside vitest) **2/2** under `node --test`.
   - **Server-only head:** `verseNav.jsx` (accepted) plus `source_missing` for android's 3 staging modules (#283 pattern).
 - **For android:** your next ordinary build on this head passes the legal guard with the `145ef353` bytes. Publish the one final cumulative client-source.
