@@ -1,0 +1,9 @@
+{
+  "method": "iphone stop",
+  "ok": true,
+  "stopped": {
+    "wda-runner": 96340,
+    "forward-8100": 96338,
+    "forward-9100": 96339
+  }
+}

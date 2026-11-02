@@ -1,3 +1,5 @@
+> Historical attempt-1 checkpoint. Attempt 2 completed native-picker parity and cleanup; see [final parity report](client-parity-d90d4f01-native.md). The prerequisite below is resolved.
+
 # 2.2.4 iPhone parity checkpoint — d90d4f01
 
 Task `imac-parity-client`, execution `imac-mvzn9u91-f1d9e`, PLATFORM-SWEEP r3.

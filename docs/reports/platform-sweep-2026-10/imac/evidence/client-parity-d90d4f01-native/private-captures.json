@@ -1,0 +1,45 @@
+{
+  "purpose": "Native screenshot evidence kept private; no unrelated Photos or user images published.",
+  "captures": [
+    {
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity224-d90d4f01/private/retry-a2/initial.png",
+      "sha256": "fc7079d700b9dcd7b4ba513544f4c9aeed26135faf03a905ff5360a73dc91d75"
+    },
+    {
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity224-d90d4f01/private/retry-a2/caption-keyboard.png",
+      "sha256": "78d7fb7146e56876b5c709d40558b157ade2ead3ea5bad0adbd56852efa01455"
+    },
+    {
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity224-d90d4f01/private/retry-a2/picker-presented.png",
+      "sha256": "30997accd53d2632ab394bc453cc5929880229264576a41a1b99bca5613f6405"
+    },
+    {
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity224-d90d4f01/private/retry-a2/selected-generated.png",
+      "sha256": "a5a794b84877ce60ca6a0d555a4b990babb20522614a27cd96796c8c95180a1d"
+    },
+    {
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity224-d90d4f01/private/retry-a2/upload-outcome.png",
+      "sha256": "d22154a43db256a9cf88ba797911c46a8a24095aa8654c41f75e72173c41f8a6"
+    },
+    {
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity224-d90d4f01/private/retry-a2/published-post.png",
+      "sha256": "e8c1ebfeaef0a316f53f09044d3dedd2f64d8b9de321e27079d3003212eac999"
+    },
+    {
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity224-d90d4f01/private/retry-a2/own-focus.png",
+      "sha256": "d5f7d51ab9a6f04f8b33e87843322946fee875ab8fdc96699a1a4da47083fe4e"
+    },
+    {
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity224-d90d4f01/private/retry-a2/before-delete-confirm.png",
+      "sha256": "653da5f925d40aab0295cfaa5dd87f9b5edb83b51aa2cd536a1121a33bcc86dd"
+    },
+    {
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity224-d90d4f01/private/retry-a2/after-delete.png",
+      "sha256": "09a9047053926a19102a392c4c038411bbe25ea469cd8747b376272b37557b66"
+    },
+    {
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity224-d90d4f01/private/retry-a2/final.png",
+      "sha256": "31ed3451917796632f41489040fa343efc28d357f6572650eaf8df0f97aa7562"
+    }
+  ]
+}

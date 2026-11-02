@@ -847,11 +847,12 @@
       "docs/reports/platform-sweep-2026-10/imac/evidence/release223/post-not-created.json",
       "docs/reports/platform-sweep-2026-10/imac/release223-iphone-receipt.md",
       "Server reconciliation#1817 @c354fd80: operation2ee830cb/0 never reachedAPI; no stage/object/prescreen/post. Native-picker follow-up imac-mvzkaqle-z45j7 opened/cancelled PhotoLibrary but selected no file; foregroundguard stopped cleanup before Discard. 740-native-picker-checkpoint.md; no native upload pass/fail or native cause established.",
-      "d90d4f0196a3e44322a6c674221ba878b47995a3: independent source/fixture191/191; ordinary candidate installed ZIP10d79e4a,154/154 assets; native discard19:32:19.865336Z removes caption-only draft and old unsubmitted stage, other7 rows exact. Native-picker upload not attempted: fixture Photos unconfirmed; SpringBoard guard stop19:33:31.581408Z. client-parity-d90d4f01.md; no client-parity pass or native cause claimed."
+      "d90d4f0196a3e44322a6c674221ba878b47995a3: independent source/fixture191/191; ordinary candidate installed ZIP10d79e4a,154/154 assets; native discard19:32:19.865336Z removes caption-only draft and old unsubmitted stage, other7 rows exact. Native-picker upload not attempted: fixture Photos unconfirmed; SpringBoard guard stop19:33:31.581408Z. client-parity-d90d4f01.md; no client-parity pass or native cause claimed.",
+      "P2/I/live attempt2 on exact d90d4f019/native35b27392 and backend758c6998: native PhotoLibrary returned exact generated PNG e68c25b7/525bytes; stage a3a4f6b7-12dd-47c8-8c96-9d0fa5156b60/0 status absent -> ONE upload201/stored,958 multipart bytes sent,UI terminal9.033s including input guard. Send status stored; ONE Create200 post3508; image rendered in Feed/own Focus without scan UI (initial blob URL). ONE native Remove200,own list200 zero matches; final account28/MainFeed,all7rows+pushhashes exact,working=durableffb8532e,no testdraft/stage,WDA stopped. Scoped candidate parity verified; combined release/remote-media/forced live failure proof separate. client-parity-d90d4f01-native.md; evidence/client-parity-d90d4f01-native/receipt.json."
     ],
-    "status": "fixed-unverified",
+    "status": "verified",
     "supersedes": [],
-    "proposed_fix": "Android: bounded terminal outcome and normal discard cleanup including non-submitted composer-stage metadata; typed absent is proven absent. iMac: one native-picker reproduction after generated fixture is saved to Photos and phone is foreground-ready; no Inspector file injection or blind replay. Native changes only if a native cause is proven.",
+    "proposed_fix": "Android shared-client bounds and discard cleanup independently reviewed/tested (191/191); installed candidate native-picker success and both old/new test cleanup verified. No iOS-native cause or fix established. Carry to final combined release verification; do not replay test3508 or stagea3a4f6b7.",
     "owner_decision_needed": false
   }
 ]

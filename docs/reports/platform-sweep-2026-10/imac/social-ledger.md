@@ -626,3 +626,28 @@ At19:33:31.581408Z SpringBoard foregroundguard refused ExitVerse input; no input
 afterward, WDA/forwards stopped. LastDOM AestheticFeed, not MainFeed. Fixture
 Photos prerequisite unconfirmed. Evidence client-parity-d90d4f01.md and
 evidence/client-parity-d90d4f01/{receipt,discard-proof}.json.
+
+
+## 2 November 2026 — d90d4f01 native-picker parity retry a2
+
+Account28/persona1, already-joined AestheticVerse1, Only me. Owner confirmed
+fixture saved to Photos. One native picker selection of generated PNG e68c25b7
+(192×192,525bytes), no other photo selected; no Inspector file/change injection.
+Caption `[sweep-test] iPhone 740 native picker d90 20261102`.
+Stage a3a4f6b7-12dd-47c8-8c96-9d0fa5156b60/0: status200 absent, ONE upload201
+stored at19:49:53.315222Z host;958multipart bytes sent;UI stored9.033s from
+Done-script start including guard. Native Post checked same stage stored,
+ONE Create20019:50:44.106107Z host -> post3508. Native Post actions/Remove
+post/Remove -> ONE DELETE20019:55:15.561278Z host. `Post removed`, focus
+closed/cardabsent; ownlist200/zeroID+captionmatches19:55:27.108Z device.
+No retry or second binary upload. No report, mention, message, reaction or
+interaction with another account's content. Ordinary automatic activity may
+occur on viewing; no claim of zero ancillary server activity.
+
+Final19:56:04.997Z device account28/MainFeed,7rows all exact versusbefore,
+working=durableffb8532e,allpushhashesexact. Newtestdraft+stageabsent. Old
+caption-onlydraft/2ee830cbstage cleanup fromattempt1 carries; not repeated.
+No new test content/local cleanup remains. Generated Photos fixture retained;
+no photo-library deletion. Server storage purge completion is separate from
+successful post removal. WDA/runner/forwards stopped. Evidence:
+client-parity-d90d4f01-native.md and evidence/client-parity-d90d4f01-native/.

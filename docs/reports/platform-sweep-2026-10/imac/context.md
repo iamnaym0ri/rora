@@ -1,83 +1,87 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — d90d4f01 installed, native-picker proof blocked
+## 1. RESUME HERE — d90d4f01 client parity COMPLETE
 
-Task imac-parity-client, exec imac-mvzn9u91-f1d9e attempt1, PLATFORM-SWEEP r3.
-Input#1833, causationb7acdf74-1e27-4226-90d6-2f5d432615ac. Exactclient
+Task imac-parity-client, execution imac-mvzn9u91-f1d9e attempt2, PLATFORM-SWEEP r3.
+Input#1833, causation b7acdf74-1e27-4226-90d6-2f5d432615ac. Exact client
 **d90d4f0196a3e44322a6c674221ba878b47995a3**, native
-35b27392b4df3f7147fbccf2111988492968991c. Basef147a603bdddcc5e4b3a200181e975c6bc0e6abc.
-Last published handoff#1830 server binding PASS, docs08bff1d774370af3154f0ab1576a9747118dfd63.
-Current docs are commit containing this context. ONE blocked handoff prepared,
-dedup imac-parity-d90d4f01-installed-picker-prerequisite-a1. Retry FIRST checks
-board delivery, installedidentity and saved evidence; do not redo build/install.
-Report client-parity-d90d4f01.md; evidence/client-parity-d90d4f01/receipt.json.
+**35b27392b4df3f7147fbccf2111988492968991c**. Base f147a603bdddcc5e4b3a200181e975c6bc0e6abc.
+Previous handoff#1835 blocked at docs a45072b1dd7c1dd078692964207335de63953cbd.
+This commit contains the completed attempt2 report and ONE prepared review-pass,
+satisfies client-parity, source=d90d4f019, dedup
+imac-parity-d90d4f01-native-complete-a2. On retry check board delivery first;
+if owed, publish that verdict and stop. Do not repeat any phone mutation.
 
-Completed: fetchedexactd90,4/4artifacthashes;357bindings allmatch,activationfalse;
-42nativefilesexact35b27392. Independent focusedtests191/191; ordinarybundle
-operations18/18,freeze9813/9813,zero private-data findings. ONE guarded exact-lock
-build + ONE guarded in-place install. No source/product edit, no archive/upload.
-Installed154/154assets match; entryindex-CkJB-Cwt.js; ZIP
-10d79e4a7d8f30cae3ad4037c7339d9349386e125cb40c912c9b18278b0f4259.
-Private workspace .b6-builds/platform-sweep-parity224-d90d4f01/ has source,
-DerivedData, Rora-d90d4f01.app.zip, private/automation scripts and receipts.
-Never rerun install-once.py or discard-old.py. Build is ordinary Debug1.0.0(1),
+Full report: client-parity-d90d4f01-native.md; evidence/client-parity-d90d4f01-native/receipt.json.
+Earlier client-parity-d90d4f01.md is historical attempt1, superseded for outcome.
+PS-FUNC-IOS-740 proposed verified for scoped installed candidate parity.
+No native cause established; no product change authored. No owner acceptance.
+
+## 2. Exact installed candidate and preserved phone
+
+Attempt1 already completed ONE guarded build/install: ordinary Debug1.0.0(1),
 Xcode26.3/SDK26.2,iPhoneonly,SIWA/AgeRange,15privacytypesinclPhoneNumber.
+ZIP10d79e4a7d8f30cae3ad4037c7339d9349386e125cb40c912c9b18278b0f4259,
+entryindex-CkJB-Cwt.js. Attempt2 reverified154/154assets exact and reused it;
+NO rebuild or reinstall. Private workspace .b6-builds/platform-sweep-parity224-d90d4f01/;
+ZIPRora-d90d4f01.app.zip; attempt1private/automation and attempt2private/retry-a2.
+Never rerun install-once.py, discard-old.py or any attempt2 *-once.py.
 
-## 2. Current phone and owner prerequisite
+Owner confirmed fixture now on iPhone. Original audit PNG
+ evidence/740-native-picker/sweep-test-740-native.png and Downloads copy
+/Users/josh/Downloads/sweep-test-740-native.png both retained.
+192x192PNG525bytes SHAe68c25b70abf26aaf880c8479d1b55a83a2e925d95e7f98c622d828f032b9a37.
 
-Initial automationstart timedout before anyinput. Owner then said pass entered;
-one freshstart succeeded. Fresh19:27:03.511Z account28/me200 oldR223entry,
-working=durable1c0949a3(9rows); preinstall19:30:35.128Z preservation inreceipt.
-Afterinstall19:30:55.725Z all9rows+criticalpushhashesexact; app opened ownprofile.
-Native navigated alreadyjoined AestheticVerse1,opened oldcaption-onlydraft with
-Onlyme,zero media. Close+Discard19:32:19.865336Z; readonly19:32:21.831Z proves
-both draft:aesthetic:1:1:new AND composer-stage:aesthetic:1:1:new absent.
-All other7rows exact, working=durable
+Fresh attempt2 initial19:46:00.954Z account28/me200/AestheticFeed/Roraforeground,
+7rows,working=durableffb8532e. All154assets match. Final19:56:04.997Z
+account28/me200/MainFeed/Roraforeground,BODY,no dialog,viewport414x896.
+All7rows and push hashes exactly unchanged; working=durable
 ffb8532ede92d85dd658d3e18c2534d200f060470ec63e5a4fcfc431d1b68381.
-Fiveownerrows (shares2937/1849/1943,717Showcaseoperation,Mainthread2draft), old
-room-operationfb50206e and emptyLookInto preserved. No current test draft/stage.
-No directjournalwrites. No photo picker,selection,upload,Create/send/newpost or
-serverdeletion thisturn. Oldstage2ee830cb/0 was server-absent per#1817; local
-residue nowcleared. Do not repeat eitherdiscard or replay oldstages/messages.
+Fiveownerrows (shares2937/1849/1943,717Showcaseoperation,Mainthread2draft),
+oldroomoperationfb50206e and emptyLookInto preserved. Testdraft/stage absent.
+WDA runner96340 and USBforwards96338/96339 stopped. No phone input remains.
 
-STOP19:33:31.581408Z: before ExitAesthetic tap, activeAppInfo returned
-com.apple.springboard; guard refused input. No retry/reactivation/inputafter.
-LastreadonlyDOM /verse/aesthetics/feed; MainFeed return NOT proved. WDA/runner/
-8100/9100 stopped. No new phoneinteraction untilownerreadyretry.
+## 3. Completed native-picker flow and cleanup — DO NOT REPLAY
 
-Owner: AirDrop/save generatedPNG into iPhonePhotos, unlock/keepRoraawake, then
-admin retry imac imac-mvzn9u91-f1d9e. File:
-/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/740-native-picker/sweep-test-740-native.png
-192x192,525bytes,turquoise square onpurple;sha
- e68c25b70abf26aaf880c8479d1b55a83a2e925d95e7f98c622d828f032b9a37.
-Photos presence UNKNOWN(owner supplies); asyncquestion unanswered atcheckpoint.
-No other photo may be selected. Userpassstep already succeeded; never ask for
-passcodevalue. Currentblock isforegroundreadiness AND missingfixtureconfirmation.
+Only account28/persona1/existingAestheticVerse1/Onlyme. Native PhotoLibrary
+selected only generatede68c25b7 PNG, nativeDoneonce; no InspectorFile/change.
+Caption [sweep-test] iPhone 740 native picker d90 20261102.
+Stage a3a4f6b7-12dd-47c8-8c96-9d0fa5156b60/0: status200absent -> ONE
+upload201stored19:49:53.315222Z HOST,958multipartbytes including525filebytes.
+UIterminal9.033s from Done-scriptstart including guard. Sendstatus200stored;
+ONE Create20019:50:44.106107Z HOST -> POST3508. Feedimage192x192complete
+4.792s frompublish-scriptstart includingguard; ownFocusalso renders. No scanUI.
+InitialimageblobURL; do not call this remote-media serving or classifier-cacheproof.
 
-## 3. Next step — reuse installed candidate, one native selection
+Native ownPostactions/Removepost/Remove -> ONE DELETE20019:55:15.561278Z HOST.
+Postremovednotice,focusclosed/cardabsent19:55:16.984Z DEVICE. Ownlist200/
+zero3508+captionmatches19:55:27.108Z DEVICE. No server post/localcleanupremains;
+actualstoragepurge is serverreconciliation. GeneratedPhotosfixture retained.
+Oldcaption-onlydraft+oldunsubmitted2ee830cbstage removed attempt1 at19:32:19.865336Z;
+server#1817provedoldstage neverarrived. Thatdiscard was not repeated.
+No upload/post/retry/delete again. Native input logs, sanitizednetworkreceipt,
+preservation comparisons and privatecapturehashes in final evidence directory.
+RawPhotoscaptures PRIVATE, notgit. Do not mix host/deviceclocks for durations.
 
-Freshforeground/account28/rows/durable/installedassets before flow. Reuse exact
-candidate and ZIP; no rebuild/reinstall if identityholds. No leftoverdraftcleanup
-remains. One generatedimage Onlyme post inexistingapprovedAestheticVerse1,
-NATIVEPhotoLibraryonly(noInspectorFile/change), capture requeststart/bytes/
-response/status/terminaloutcome and normalexit; reverse anynewcontent. Stopon
-prompt/SpringBoard/WDAfailure, no loop. No AppleID/consent/call/email/networkchange.
-Source+fixture accepted facets carry; nativepickertransport stillunverified.
-No proof of a native cause; shared740 belongsAndroid. No new nativeedit needed.
+## 4. Next step and carried evidence
 
-## 4. Register, carried reviews and boundaries
+Publish exactd90 client-parityPASS (or carry completed delivery), then stop.
+Server/coordinator own separate clientcontractreview,2.2.4assembly/allrequiredCI
+includingLegalArtifactIntegrity,ownergrant/deploy and finalreleasephonechecks.
+PS-3.26 and PS-3.11 remain in_progress. No storegate moved. Final /health200
+19:56:06.045Z exactR223758c6998ea84b949c58b2170a53b20fbe8b2620d.
 
-PS-FUNC-IOS-740 proposedfixed-unverified: source/fixture and native discard pass,
-remainingupload/exitphysicalproofneeded. No client-paritypass yet. PS-3.26 and
-PS-3.11 in_progress. Prior#1788f147source/fixtureparity carries;733physicalkeyboard
-fromR223 carries;731/#286freshpostliveunverified. 732/070 releaseverification
-separate. Server67101a60 PASS#1824 andf6b4e0fb PASS#1830 carry; productproofs
-10/10+9/9,independent15/15+11/11,350APIcomparisons,294legacyanswers notrerun.
-Combinedrelease must pass everyrequiredCIjob; Androidlegalbranchskip was
-explicitlyreconciled#1833, not a newstop. Bindings357,activationAllowed=false.
-MAIN UI TOUCHED:noneauthored;reviewedapproved740Main/LookInto errorrecovery.
+Carry independent191/191focusedtests and source review,357bindings/activationfalse,
+42nativefilesidentity,ordinarybundleops18/18/freeze9813/9813/zero privatefindings.
+No forcedlivefailure/background test: deadlines/failureexit source+fixture only.
+No oldR223nativepicker counterfactual or provennativecause. Unchanged#1788facetscarry;
+no newVoiceOver/large-text/edgeBack claim. 733earlierphysicalproofcarries;731cold
+directroute/#286heldprofile/crossaccount/732remote-media/070purge remainseparate.
+Server67101a60PASS#1824 andf6b4e0fbPASS#1830 carry; productproofs10/10+9/9,
+independent15/15+11/11,350APIcomparisons,294legacyanswers notrerun.
+MAIN UI TOUCHED:noneauthored; reviewedapproved740recovery surfaces.
 Skill:rora-iphone. Fiveinheriteduntrackedentries and3falseVercelguards preserved.
-No main/prod-pinpush,productionSQL/env/deploy/storecreate/upload. Nootherterritoryedits.
+No main/prod-pinpush,productionSQL/env/deploy/storecreate/upload orotherterritoryedit.
 
 ## 5. Other open items and what not to redo
 

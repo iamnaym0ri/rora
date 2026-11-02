@@ -1,0 +1,23 @@
+{
+  "automation-stop.json": "02b6f9f8e40957045b53b08b7f4f7a3e5fea3a90fce5f46aa00e6d387183c780",
+  "delete-attempt.json": "b624539e02163521f2c44ee1372c2e731d8bf635c68112e8a0093f4a34b8284d",
+  "delete-ui.json": "8fabdf2dbb0001d3cc0937e6d6b887bb3a38f6b06b78c2b1e0ea4e02be401a0e",
+  "final-preservation.json": "5e7fb26654317b50010c3909a3e6d452ef547e6be37f3dbdbd27e7dcd6626017",
+  "health.json": "e6b7d9f244de304391226b856f5a87a67846177789e8e34e78ec6eb774b2ccfe",
+  "initial-preservation.json": "240e9fad5c89ed3384193879bb4f39afccfdfb2e2720a8bb1ed4b1aa77fa6efe",
+  "installed-all-assets.json": "001dfbdec14da8672d3846275536d75afa71c004e03d1f2c2b310c78362f2582",
+  "native-input-events.jsonl": "978ddccaaa804400694ca622b64ac3a47ecb34c430d99a4fd3451f7f8cf5a45a",
+  "native-selection-attempt.json": "b3b0334e21565f82d48e6d54609c33fcd01eefe95703e85920560107df109ea8",
+  "own-after-delete.json": "71f43062bec4ef7a8922beab185fc03cdd4436bb59e3fb388fb3b0b3e6cf6d02",
+  "own-before-delete.json": "a244d01e2c84ff271609b1169611f4ef6c5c62d506080106ea58a4b2040866d2",
+  "own-focus.json": "f39bbd3d8e618579d4f66d748a4abb38df1d36dee6a84186ffb2f5c2eb2faf56",
+  "picker-done-attempt.json": "6509e1161cfbc86495760de2070f26eab622cded6e7902d50d889aa689e4bcf0",
+  "post-draft-prepared.json": "6a753d08479fac622a04a44f1269bc2e8bb069099d26e76b7c158561d84631b0",
+  "preservation-comparison.json": "f2fe7d917f3a86141da7a6eaedb01d68e02cc439c0c6528fb9b07ce1fd910298",
+  "private-captures.json": "a6f49dcee19abc2ebbcc45477029d6946b325d00aa45d2ba270c9656640265e5",
+  "publish-attempt.json": "2da724b532293b82639a65cf955602087e03ed82033ceaebd22ad82690fba0ad",
+  "publish-outcome.json": "f2f9248d40b6141506eeb14ad4e456992ea100d7ca35af0033bfc4dade68669f",
+  "receipt.json": "f10d3387c568dd63b10298591d9c24919aade4be9b5ba48ed64ad2eac6bb97cf",
+  "test-network.jsonl": "fd2ed2ee5d2e232327823baaa3995f9cb775132292e2e14da1ee4b5ba3273d6e",
+  "upload-outcome.json": "981de5b6e0500462ddebf9e49ba4d667ebc69ea0c9cb37f45b2c0a85b260ece7"
+}

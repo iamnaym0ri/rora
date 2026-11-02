@@ -1070,3 +1070,15 @@ Retrya2 installed exactR758c6998 once; ZIP549a800d;154/154assets.733verified nat
 ## 740 native-picker checkpoint, 2 November 2026
 
 Task imac-mvzkaqle-z45j7 blocked before file selection. Native Photo Library opened/cancelled; no generated device fixture identified, local PNG prepared. Old visible draft discarded; stage recovery row remains. New caption-only draft's Discard input refused by foreground guard (SpringBoard18:09:24Z); no retry. No upload/Create, no native cause established. Five owner rows/push preserved; phone left discard confirmation, automation stopped. Server#1817 confirms old2ee830cb never reachedAPI. 740 staysopen. See740-native-picker-checkpoint.md and evidence/740-native-picker/.
+
+
+## 2 November 2026 — PS-FUNC-IOS-740 candidate parity verified
+
+Exact client d90d4f019/native35b27392, installed once in prior attempt and reused.
+Native Photo Library selected only generated e68c25b7 PNG; one stage upload201,
+stored UI9.033s including guard, one Create200/post3508 and normal image render.
+Native removal200; own list has zero matches. All seven existing recovery rows
+and push hashes intact; test draft/stage absent; MainFeed and WDA stopped.
+740 proposed verified for scoped candidate parity. Combined release and store
+verification remain separate; no native cause established or product edit.
+See [final report](client-parity-d90d4f01-native.md) and its evidence directory.
