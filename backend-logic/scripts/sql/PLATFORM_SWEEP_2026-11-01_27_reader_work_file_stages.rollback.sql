@@ -18,12 +18,15 @@
 -- 3. Works already published keep everything: consumed files are ordinary library Resources and are untouched.
 --    A work still held for its files is decided once more from the current verdicts (released when every file
 --    cleared, removed when one was refused); one still waiting stays held for a person (counted below).
--- 4. The consumption rule and the verdict coupling are removed. The closing guard stays until 27 is re-applied.
+-- 4. The consumption rule and the verdict coupling are removed. Two guards STAY until 27 is re-applied: the closing
+--    guard (no new stage) and the release guard (reader_work_file_release_guard: no path makes a work published
+--    under 2.2.2 readable before every file it claims has cleared), so a work still waiting stays held for a
+--    person and that person can release it once its files cleared.
 -- Counts are reported (NOTICE) before anything is dropped. No bytes, rows or admissions are deleted, so no
 -- backup is needed for this step.
 BEGIN ISOLATION LEVEL READ COMMITTED;
 SET LOCAL lock_timeout = '5s';
-LOCK TABLE public.rora_posts, public.verse_resources, public.media_admissions IN SHARE ROW EXCLUSIVE MODE;
+LOCK TABLE public.rora_posts, public.verse_resources, public.media_admissions, public.moderation_subject_state IN SHARE ROW EXCLUSIVE MODE;
 
 CREATE OR REPLACE FUNCTION public.reader_work_file_stage_closed_v1() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public AS $$

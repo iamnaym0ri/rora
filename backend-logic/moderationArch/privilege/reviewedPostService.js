@@ -14,6 +14,9 @@ const REFUSALS = {
   // cleared on this ordinary path, for any tier; an open admission is released
   // only through media_safety_release_v1, which may refuse.
   restricted_review_required: 403, media_admission_release_refused: 409,
+  // PS-FUNC-API-729 (migration 27): a Reader work is not made readable before every work file it claims has
+  // cleared its own media review; that review decides the file, and the work follows it.
+  reader_work_file_release_required: 409,
 };
 export function reviewError(error) {
   const code = Object.keys(REFUSALS).find((value) => String(error?.message || "").includes(value));
@@ -21,7 +24,9 @@ export function reviewError(error) {
   return Object.assign(new Error(code === "review_conflict"
     ? "Content or its moderation decision changed. Reload and review it before trying again."
     : code === "review_precondition_required" ? "Open the current content detail before approving it."
-      : code || "Review state is unavailable."), { code: code || "review_unavailable", status: REFUSALS[code] || 503 });
+      : code === "reader_work_file_release_required"
+        ? "A file attached to this work has not cleared its own media review yet. Decide the file first; the work follows it."
+        : code || "Review state is unavailable."), { code: code || "review_unavailable", status: REFUSALS[code] || 503 });
 }
 
 export async function getPostReviewSnapshot(postId, { db = supabase } = {}) {

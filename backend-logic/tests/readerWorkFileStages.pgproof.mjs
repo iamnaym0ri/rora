@@ -29,6 +29,13 @@ const VERSE = 701;
 const FILES_HOLD = (awaitingResources, extra = {}) => ({ hold: true, holdReason: "awaiting_attached_file", reasonCodes: [], checks: {}, awaitingResources,
   heldAt: "2026-11-02T00:00:00.000Z", ...extra });
 
+const REVIEW_VERSION = /CREATE OR REPLACE FUNCTION public\.post_review_version_v1[\s\S]*?\$\$;/.exec(SQL("TRACK_B_2026-10-05_reviewed_post_decisions.sql"))?.[0];
+const DECIDE_REVIEWED = /CREATE OR REPLACE FUNCTION "public"\."decide_reviewed_post_v1"[\s\S]*?END \$_\$;/.exec(SQL("MEDIA_SAFETY_2026-10-06_09_human_decisions.sql"))?.[0];
+if (!REVIEW_VERSION || !DECIDE_REVIEWED) throw new Error("reviewed-post decision definitions not found");
+const REVIEW_ACTOR = "10000000-0000-4000-8000-000000000001";
+const REVIEW_SESSION = "10000000-0000-4000-8000-000000000002";
+const HUMAN_HOLD = (awaitingResources) => ({ hold: true, holdReason: "awaiting_human_review", reasonCodes: ["targeted_harassment"], checks: {}, awaitingResources });
+
 const box = await startDisposablePostgres("reader-work-file-stage", { image: "postgres:17" });
 const clients = Array.from({ length: 3 }, () => new pg.Client({ connectionString: box.connectionString }));
 const [db, a, b] = clients;
@@ -83,6 +90,12 @@ const refused = async (fn, message) => {
 const row = (id) => one("SELECT verse_id, visibility, status, moderation_status, storage_object_key, metadata FROM public.verse_resources WHERE id = $1", [id]);
 const stateOf = (postId) => one("SELECT visibility_state v, decision_state d, reason_codes rc, metadata m FROM public.moderation_subject_state WHERE subject_type = 'post' AND subject_id = $1", [String(postId)]);
 const events = async (postId) => (await db.query("SELECT event_type e, actor_type a FROM public.moderation_events WHERE subject_id = $1 ORDER BY created_at", [String(postId)])).rows.map((r) => `${r.e}/${r.a}`);
+/** The moderator's ordinary reviewed decision through the real RPC, as the API calls it (service_role). */
+async function reviewed(client, postId, action = "clear") {
+  const { v } = await one(`SELECT public.post_review_version_v1(to_jsonb(p), to_jsonb(s)) v FROM public.rora_posts p
+    JOIN public.moderation_subject_state s ON s.subject_type = 'post' AND s.subject_id = p.id::text WHERE p.id = $1`, [postId]);
+  return client.query("SELECT public.decide_reviewed_post_v1($1, $2, $3, $4, $5) AS result", [postId, action, v, REVIEW_ACTOR, REVIEW_SESSION]);
+}
 async function waitingOn(client) {
   const pid = (await client.query("SELECT pg_backend_pid() AS p")).rows[0].p;
   return async () => {
@@ -157,6 +170,29 @@ try {
     CREATE TRIGGER queue_deleted_resource_media AFTER UPDATE OF status ON public.verse_resources FOR EACH ROW EXECUTE FUNCTION public.queue_deleted_resource_media_v1();
     GRANT SELECT, INSERT, UPDATE, DELETE ON public.rora_posts, public.verse_resources, public.media_admissions TO service_role;
     GRANT USAGE ON SEQUENCE public.rora_posts_id_seq TO service_role;`);
+  // The REAL reviewed-post decision (decide_reviewed_post_v1, MEDIA_SAFETY_2026-10-06_09_human_decisions.sql) and its
+  // review version (post_review_version_v1, TRACK_B_2026-10-05_reviewed_post_decisions.sql), both = the live bodies
+  // (catalog read 2 Nov). The narrow fixture its branches read is the iMac's (#1723 reviewer-review-clear.patch).
+  await db.query(`
+    ALTER TABLE public.rora_posts ADD COLUMN media jsonb DEFAULT '[]';
+    ALTER TABLE public.moderation_events ADD COLUMN ip_address text, ADD COLUMN session_id text;
+    ALTER TABLE public.media_admissions ADD COLUMN revision bigint DEFAULT 1, ADD COLUMN human_decision jsonb, ADD COLUMN decided_at timestamptz;
+    CREATE TABLE public.privileged_accounts(id uuid PRIMARY KEY, tier text, status text);
+    CREATE TABLE public.privileged_sessions(id uuid PRIMARY KEY, account_id uuid, invalidated_at timestamptz, expires_at timestamptz);
+    CREATE TABLE public.appeal_submissions(id uuid, subject_type text, subject_id text, status text, reviewed_by uuid, review_notes text, resolved_at timestamptz, updated_at timestamptz);
+    CREATE TABLE public.appeal_events(appeal_id uuid, event_type text, actor_account_id uuid, notes text);
+    CREATE TABLE public.privilege_audit_log(id uuid DEFAULT gen_random_uuid(), actor_kind text, actor_account_id uuid, actor_tier text,
+      action_type text, target_type text, target_id text, payload jsonb, ip_address text, session_id uuid, created_at timestamptz DEFAULT now());
+    CREATE FUNCTION public.media_safety_restricted_subject_v1(text, text) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
+    CREATE FUNCTION public.media_safety_admission_restricted_v1(uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
+    ALTER TABLE public.moderation_events DROP CONSTRAINT moderation_events_event_type_check;
+    ALTER TABLE public.moderation_events ADD CONSTRAINT moderation_events_event_type_check CHECK (event_type IN
+      ('auto_flagged','auto_removed','auto_quarantined','reported','reviewed','cleared','soft_hidden','quarantined','removed','escalated','appealed','restored'));`);
+  await db.query("INSERT INTO public.privileged_accounts VALUES ($1, 'mod', 'active')", [REVIEW_ACTOR]);
+  await db.query("INSERT INTO public.privileged_sessions VALUES ($1, $2, NULL, now() + interval '1 hour')", [REVIEW_SESSION, REVIEW_ACTOR]);
+  await db.query(REVIEW_VERSION); await db.query(DECIDE_REVIEWED);
+  await db.query(`REVOKE ALL ON FUNCTION public.decide_reviewed_post_v1(bigint,text,text,uuid,uuid,text,text[],jsonb,text,uuid) FROM PUBLIC;
+    GRANT EXECUTE ON FUNCTION public.decide_reviewed_post_v1(bigint,text,text,uuid,uuid,text,text[],jsonb,text,uuid) TO service_role;`);
 
   await step("negative control (before 27): two works that claim one stage BOTH commit and the stage stays a stage", async () => {
     const s = await stage();
@@ -171,17 +207,19 @@ try {
     await db.query("TRUNCATE public.rora_posts");
   });
 
-  await step("apply 27: four definer functions (pinned search_path, no API EXECUTE); the post trigger fires AFTER the hold trigger; the verdict trigger on media_admissions", async () => {
+  await step("apply 27: six definer functions (pinned search_path, no API EXECUTE); the post trigger fires AFTER the hold trigger; the verdict trigger on media_admissions; the release guard BEFORE UPDATE on moderation_subject_state (every column)", async () => {
     await db.query(MIGRATION);
-    for (const fn of ["reader_work_file_stage_consume_v1()", "reader_work_file_verdict_v1()", "reader_work_file_parent_v1(bigint)", "reader_work_file_settle_v1(bigint)"]) {
+    for (const fn of ["reader_work_file_stage_consume_v1()", "reader_work_file_verdict_v1()", "reader_work_file_parent_v1(bigint)", "reader_work_file_settle_v1(bigint)",
+      "reader_work_file_waiting_v1(bigint)", "reader_work_file_release_guard_v1()"]) {
       const f = await one("SELECT prosecdef d, proconfig c FROM pg_proc WHERE oid = $1::regprocedure", [`public.${fn}`]);
       assert.equal(f.d, true, fn); assert.ok(f.c.some((c) => c === "search_path=pg_catalog, public"), `${fn} ${f.c}`);
       for (const role of ["anon", "authenticated", "service_role"])
         assert.equal((await one("SELECT has_function_privilege($1, $2, 'EXECUTE') v", [role, `public.${fn}`])).v, false, `${role} ${fn}`);
     }
     const tg = (await db.query(`SELECT tgrelid::regclass::text t, tgname n, tgtype::int ty, tgenabled e, array_length(tgattr::int2[], 1) cols
-      FROM pg_trigger WHERE tgname IN ('rora_posts_reader_work_files', 'reader_work_file_verdict') ORDER BY 2`)).rows;
-    assert.deepEqual(tg.map((r) => [r.t, r.n, r.ty, r.e, r.cols]), [["media_admissions", "reader_work_file_verdict", 21, "O", 1], ["rora_posts", "rora_posts_reader_work_files", 21, "O", 1]]);
+      FROM pg_trigger WHERE tgname IN ('rora_posts_reader_work_files', 'reader_work_file_verdict', 'reader_work_file_release_guard') ORDER BY 2`)).rows;
+    assert.deepEqual(tg.map((r) => [r.t, r.n, r.ty, r.e, r.cols]), [["moderation_subject_state", "reader_work_file_release_guard", 19, "O", 0],
+      ["media_admissions", "reader_work_file_verdict", 21, "O", 1], ["rora_posts", "rora_posts_reader_work_files", 21, "O", 1]]);
     // Same timing and event fire in name order: the hold row exists before the files decide it.
     const order = (await db.query(`SELECT tgname FROM pg_trigger WHERE tgrelid = 'public.rora_posts'::regclass AND NOT tgisinternal AND tgtype & 4 = 4 ORDER BY tgname`)).rows.map((r) => r.tgname);
     assert.ok(order.indexOf("rora_posts_publication_hold") < order.indexOf("rora_posts_reader_work_files"), order.join(","));
@@ -438,6 +476,69 @@ try {
     assert.equal((await stateOf(id)).v, "soft_hidden");
   });
 
+  // ── 729, the rest (iMac #1723/#1725): no path publishes the work before every claimed file clears ──────────────
+  await step("729 the real reviewed Clear (decide_reviewed_post_v1, as service_role) is refused while a claimed file is checking or awaiting a person: RMS01, nothing changes", async () => {
+    for (const fileState of ["checking", "awaiting_review"]) {
+      const s = await pendingStage(fileState);
+      const id = await commitOne((c) => work(c, readerMeta({ refs: [s], claims: [s], gate: FILES_HOLD([s]) })));
+      const before = (await one("SELECT count(*)::int n FROM public.privilege_audit_log")).n;
+      const out = await settle(commitOne((c) => reviewed(c, id)));
+      assert.equal(out.ok, false, fileState); assert.equal(out.code, "RMS01"); assert.equal(out.message, "reader_work_file_release_required");
+      const st = await stateOf(id);
+      assert.deepEqual([st.v, st.d], ["soft_hidden", "pending_review"], fileState);
+      assert.equal((await one("SELECT count(*)::int n FROM public.privilege_audit_log")).n, before, "no audit row for a refused decision");
+      assert.equal((await one("SELECT state FROM public.media_admissions WHERE subject_id = $1", [s])).state, fileState, "the file stays undecided");
+    }
+  });
+
+  await step("729 a person's Clear is allowed once every claimed file cleared (moderator authority unchanged); a refused file still removes the work", async () => {
+    const s = await pendingStage("checking");
+    const id = await commitOne((c) => work(c, readerMeta({ refs: [s], claims: [s], gate: HUMAN_HOLD([s]) })));
+    assert.equal((await settle(commitOne((c) => reviewed(c, id)))).ok, false);
+    await commitOne((c) => verdict(c, s, "released"));
+    assert.equal((await stateOf(id)).v, "soft_hidden", "the gate's own hold still waits for the person");
+    const out = await settle(commitOne((c) => reviewed(c, id)));
+    assert.equal(out.ok, true, out.message);
+    assert.deepEqual([(await stateOf(id)).v, (await stateOf(id)).d], ["visible", "clean"]);
+    const r = await pendingStage("checking");
+    const id2 = await commitOne((c) => work(c, readerMeta({ refs: [r], claims: [r], gate: HUMAN_HOLD([r]) })));
+    assert.equal((await settle(commitOne((c) => reviewed(c, id2)))).ok, false);
+    await commitOne((c) => verdict(c, r, "refused"));
+    assert.equal((await stateOf(id2)).v, "removed");
+  });
+
+  await step("729 every other release path is guarded too: a direct state write (portal, worker, appeal), a restore of a removed work; ordinary posts and already-readable writes are unaffected", async () => {
+    const s = await pendingStage("checking");
+    const id = await commitOne((c) => work(c, readerMeta({ refs: [s], claims: [s], gate: FILES_HOLD([s]) })));
+    for (const [v, d] of [["visible", "clean"], ["visible", "flagged"], ["visible", "actioned"]]) {
+      const out = await settle(db.query("UPDATE public.moderation_subject_state SET visibility_state = $2, decision_state = $3 WHERE subject_id = $1", [String(id), v, d]));
+      assert.equal(out.ok, false, `${v}/${d}`); assert.equal(out.code, "RMS01");
+    }
+    // Still hidden to others: visible but pending_review is not readable, so that write passes.
+    await db.query("UPDATE public.moderation_subject_state SET visibility_state = 'visible' WHERE subject_id = $1", [String(id)]);
+    assert.deepEqual([(await stateOf(id)).v, (await stateOf(id)).d], ["visible", "pending_review"]);
+    const r = await pendingStage("checking");
+    const removedWork = await commitOne((c) => work(c, readerMeta({ refs: [r], claims: [r], gate: FILES_HOLD([r]) })));
+    await commitOne((c) => verdict(c, r, "refused"));
+    const restore = await settle(db.query("UPDATE public.moderation_subject_state SET visibility_state = 'visible', decision_state = 'clean' WHERE subject_id = $1", [String(removedWork)]));
+    assert.equal(restore.ok, false, "a refused file keeps its work from being restored"); assert.equal(restore.code, "RMS01");
+    const plain = await commitOne((c) => work(c, { caption: "[sweep-test] no recipe", moderationGate: HUMAN_HOLD([]) }));
+    await db.query("UPDATE public.moderation_subject_state SET visibility_state = 'visible', decision_state = 'clean' WHERE subject_id = $1", [String(plain)]);
+    assert.equal((await stateOf(plain)).v, "visible");
+    await db.query("UPDATE public.moderation_subject_state SET decision_state = 'flagged' WHERE subject_id = $1", [String(plain)]);
+  });
+
+  await step("729 a release verdict and a moderator's Clear on the same work serialise on its state row: the work becomes readable only after its file cleared", async () => {
+    const s = await pendingStage("checking");
+    const id = await commitOne((c) => work(c, readerMeta({ refs: [s], claims: [s], gate: FILES_HOLD([s]) })));
+    const { first, second } = await race((c) => verdict(c, s, "released"), (c) => reviewed(c, id));
+    assert.equal(first.ok, true);
+    // The Clear waited for the verdict's row; the work was then already released (the Clear sees a changed state).
+    assert.ok(second.ok || /review_conflict/.test(second.message), second.message);
+    assert.equal((await stateOf(id)).v, "visible");
+    assert.equal((await one("SELECT state FROM public.media_admissions WHERE subject_id = $1", [s])).state, "released");
+  });
+
   // ── R2 / PS-FUNC-DB-730: the rollback keeps every never-published pick ──────────────────────────────────────
   let fencedOpen, fencedPending, fencedDiscarded, hiddenPick, consumedFile, heldWaiting, heldClear;
   await step("730 rollback (before the API rollback): every never-published stage is FENCED out of every Verse with its row, status, bytes key and admission unchanged; nothing is queued for removal", async () => {
@@ -484,6 +585,10 @@ try {
       assert.equal((await one("SELECT count(*)::int n FROM pg_trigger WHERE tgname = $1", [name])).n, 0, name);
     for (const fn of ["reader_work_file_stage_consume_v1", "reader_work_file_verdict_v1", "reader_work_file_parent_v1", "reader_work_file_settle_v1"])
       assert.equal((await one("SELECT count(*)::int n FROM pg_proc WHERE proname = $1", [fn])).n, 0, fn);
+    // The release guard stays: a work published under 2.2.2 is never made readable before its files cleared.
+    assert.equal((await one("SELECT count(*)::int n FROM pg_trigger WHERE tgname = 'reader_work_file_release_guard'")).n, 1);
+    const stillGuarded = await settle(db.query("UPDATE public.moderation_subject_state SET visibility_state = 'visible', decision_state = 'clean' WHERE subject_id = $1", [String(heldWaiting)]));
+    assert.equal(stillGuarded.code, "RMS01");
   });
 
   await step("730 a fenced stage is out of every Verse-scoped read; no stage can appear or come back while rolled back; its own check still completes", async () => {
@@ -504,6 +609,7 @@ try {
       assert.equal(Number(r.verse_id), VERSE, id); assert.equal(r.metadata.stageFence, undefined);
     }
     assert.equal((await one("SELECT count(*)::int n FROM pg_trigger WHERE tgname = 'reader_work_file_stage_closed'")).n, 0);
+    assert.equal((await one("SELECT count(*)::int n FROM pg_trigger WHERE tgname = 'reader_work_file_release_guard'")).n, 1);
     const id = await commitOne((c) => work(c, readerMeta({ refs: [fencedOpen], claims: [fencedOpen] })));
     assert.equal((await row(fencedOpen)).metadata.stage.consumedBy, String(id));
     await stage();

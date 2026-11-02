@@ -342,7 +342,7 @@ The fields arrive on the Verse post create (Aesthetic/Reader/Atlas/Discovery Loo
 
 ### 9.6 Limits
 
-- A person may still release a work held for its files from the moderation queue before its file clears; moderator authority is unchanged. The file itself is still served only once clear. A refused file still removes the work.
+- ~~A person may still release a work held for its files from the moderation queue before its file clears.~~ Closed in §11: a release guard now refuses that.
 - If deciding the work fails in a rare race (deadlock or serialization), the work stays held until the next verdict or edit, or a person. That is fail closed.
 - CI on this head isn't readable here. The expected server-only failures are the accepted pattern.
 
@@ -359,3 +359,30 @@ The fields arrive on the Verse post create (Aesthetic/Reader/Atlas/Discovery Loo
   - **Server-only head:** `verseNav.jsx` (accepted) plus `source_missing` for exactly android's three staging modules. Same root cause as #283; no client file on the server branch.
   - Whole backend vitest 3900/3900 (CI env); secret scan 0.
 - **For android:** your next build on this head passes the legal guard with the `02be939b` bytes. Android `02be939b` was built against `79172fd4`; also incorporate §9 (contract `reader-work-file-stage-2026-11-01.2`; no new field: a Publish with a still-checking file answers `review.reason` `awaiting_attached_file`, render as posted). If that changes a bound file again, send it in the cumulative request with the client-source.
+
+## 11. Correction (exec `server-mvykkckt-tzeka`): the rest of R1 / PS-FUNC-API-729 (iMac #1723 on `e9bbc8a4`, #1725 on `3a0ffaad`)
+
+- **The finding:** the database decided a held Reader work from its files' verdicts, but nothing stopped any other path from releasing it first. The iMac showed that the moderator's ordinary reviewed Clear (`decide_reviewed_post_v1`, its no-post-admission branch) makes the work visible while its file is still `checking`. The existing release guard checks only the post's own admissions, not the files it claims. §9.6 recorded this as a limit; it conflicts with #286.
+- **The fix (database, every path at once):** migration 27 now also installs `reader_work_file_release_guard` (BEFORE UPDATE on `moderation_subject_state`, function `reader_work_file_release_guard_v1` with helper `reader_work_file_waiting_v1`).
+  - **The rule:** it refuses ANY write that makes a post readable by other people (`visible` and not `pending_review`, the read filter's rule) while a work file the post claims and still references hasn't cleared (latest admission `released`, or a clean row).
+  - **Paths covered:** the reviewed Clear, Restore and Overturn, the portal's guarded decisions, the worker's media release and appeals. The rule's own release only runs when every file cleared, so it passes.
+  - **The refusal:** SQLSTATE `RMS01` (the existing admission guard's code), message `reader_work_file_release_required`. Every caller already turns `RMS01` into a typed 409. The reviewed path maps it to 409 `reader_work_file_release_required`, with copy telling the moderator to decide the file first (`reviewedPostService.js`; not a bound file).
+  - **Unchanged:** a person's authority once the files have cleared, and a refused file still removes the work.
+  - **Serialisation:** the guard runs while the write holds the post's state row; a verdict decides the parent only after taking the same row; and a release is final. It takes no further lock, so it can't deadlock with a verdict.
+  - **Rollback:** the rollback KEEPS the guard (together with the closing guard), so a work published under 2.2.2 is never made readable before its files cleared, even on the older API. Re-applying 27 replaces it.
+- **Not guarded:** deleting a state row. No code path deletes post state rows, and guarding DELETE could block an account-deletion purge.
+
+| Proof | Result |
+|---|---|
+| `tests/readerWorkFileStages.pgproof.mjs` (in CI) | **32/32** (+4) on disposable postgres:17. The real `decide_reviewed_post_v1` and `post_review_version_v1` (= live) run as `service_role`, with the iMac's fixture for its branches:<br>- **Clear refused** while a file is `checking` or `awaiting_review`: RMS01, no state change, no audit row;<br>- **allowed** once the file cleared, and a refused file still removes the work;<br>- **direct writes** (visible/clean, flagged, actioned) and the restore of a removed work are refused; visible + pending_review and ordinary posts are unaffected;<br>- **a verdict racing a Clear** serialises: readable only after the file cleared;<br>- the guard is in the catalog pin, survives the rollback (still refuses) and is recreated on re-apply |
+| Negative controls | the proof on `3a0ffaad`'s migration: **6/32 fail** (catalog pin, reviewed Clear reproduces #1723, person's Clear, other paths, the 2 guard-kept 730 checks; the race step is a control). Mutations: letting a removed work be restored (1 step fails); counting a file as cleared by its row only (5 steps fail: the verdict's own release would be refused) |
+| vitest | `readerWorkFileStage` 26/26 (+2: the reviewed path's 409 and copy; RMS01 → the generic 409); whole backend **3902/3902**, 270 files (CI env) |
+| Other | ciGate 11/11; syntax ok; no bound file changed (352, `activationAllowed=false`; combined PASS carries from §10); secret scan 0 |
+
+- **Migration 27 for the grant:** sha256 `73112ee452d45d2104e2301d12e4e839999155d5b2c91df67226a7d8496ecb21`, rollback `ebfd23aea116d6327e2149a535e05f08e5925913bc23b3a5b743db21e0632023`.
+  - **Objects:** 6 functions, plus triggers `rora_posts_reader_work_files`, `reader_work_file_verdict` and `reader_work_file_release_guard`.
+  - **Locks:** SHARE ROW EXCLUSIVE on `rora_posts`, `verse_resources`, `media_admissions` and `moderation_subject_state`.
+  - **Grant catalog check:** add the guard (BEFORE UPDATE, row, every column, enabled) and its two functions (definer, config, no API EXECUTE).
+  - **Order unchanged:** 27's rollback BEFORE any API rollback.
+- **Contract:** `reader-work-file-stage-2026-11-01.2` gains a `moderation` paragraph and updated digests. There's no version change, because nothing changes for the client.
+- **For android:** nothing.

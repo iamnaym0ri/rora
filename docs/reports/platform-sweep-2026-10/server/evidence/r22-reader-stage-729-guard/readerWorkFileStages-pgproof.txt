@@ -1,0 +1,35 @@
+PASS negative control (before 27): two works that claim one stage BOTH commit and the stage stays a stage
+PASS apply 27: six definer functions (pinned search_path, no API EXECUTE); the post trigger fires AFTER the hold trigger; the verdict trigger on media_admissions; the release guard BEFORE UPDATE on moderation_subject_state (every column)
+PASS create consumes its own clean stage in the same transaction: library row, visibility public, consumedBy = the work
+PASS visibility mapping is the upload-at-Publish one: private -> owner_only, followers -> members
+PASS a stage still in its first check is consumable and STAYS held (removed + pending) until its own admission releases it
+PASS race: of two works claiming one stage the first commits, the second is refused reader_work_file_stage_used (nothing of it written)
+PASS race with a rollback: if the first work rolls back, the waiting second consumes the stage
+PASS refused, nothing written: another account's stage, another Verse's, a discarded one, a refused file, an unreferenced, null or malformed claim
+PASS a stage is never an ordinary reference: unclaimed in Reader, Atlas, Discovery Loop or as a cover is reader_work_file_stage_unclaimed
+PASS ordinary references pass unchanged: library rows and an already consumed work file (a later work may reference it)
+PASS edit (UPDATE): adding a claim consumes; a later save that keeps it, and an unrelated metadata write, consume nothing new
+PASS discard vs publish: the owner's Remove (conditional update on a stage) wins the lock, the waiting publish is refused unavailable
+PASS publish vs discard: a publish that holds the lock wins; the Remove then matches no stage (0 rows) and the work keeps its file
+PASS 729 automated pending: the work is held for its files (its author's only); the release of its file publishes it, with a system 'cleared' event
+PASS 729 human pending: held while a person reviews the file; released when the person releases it
+PASS 729 all clear at Publish: no files hold is written, no state row, the work is visible at once
+PASS 729 one refused among several: one released keeps it held; the other refused removes it (actioned, attached_file_refused, auto_removed); later verdicts change nothing
+PASS 729 a verdict that landed before the write (the API saw it pending): the insert itself releases, or removes, the work
+PASS 729 race, Publish first: the verdict waits on the stage row and releases the committed work
+PASS 729 race, verdict first: the Publish waits on the stage row and releases at its own commit (and a refusal removes)
+PASS 729 any other hold is never released by the files (the gate's own hold, a later edit hold, reason codes, a person's action); a refused file still removes
+PASS 729 an edit that drops the waited-for file releases a files-only hold; one that keeps it does not
+PASS 729 fail closed: deciding the work never fails the verdict; an error leaves the work held and raises a WARNING
+PASS 729 unrelated verdicts change nothing: a Resource no work consumed, another subject type, an undecided state
+PASS 729 the real reviewed Clear (decide_reviewed_post_v1, as service_role) is refused while a claimed file is checking or awaiting a person: RMS01, nothing changes
+PASS 729 a person's Clear is allowed once every claimed file cleared (moderator authority unchanged); a refused file still removes the work
+PASS 729 every other release path is guarded too: a direct state write (portal, worker, appeal), a restore of a removed work; ordinary posts and already-readable writes are unaffected
+PASS 729 a release verdict and a moderator's Clear on the same work serialise on its state row: the work becomes readable only after its file cleared
+PASS 730 rollback (before the API rollback): every never-published stage is FENCED out of every Verse with its row, status, bytes key and admission unchanged; nothing is queued for removal
+PASS 730 a fenced stage is out of every Verse-scoped read; no stage can appear or come back while rolled back; its own check still completes
+PASS 730 re-applying 27 restores every fenced stage to its Verse and reopens staging; a restored pick is published normally
+PASS the rollback's lock comes first: a work write in flight holds it off until it commits
+
+all steps passed
+exit=0
