@@ -208,14 +208,20 @@ async function computeBadges(verseKey, subaccountId) {
 // ─── Panel Data Resolvers ───────────────────────────────────────────
 
 const PANEL_RESOLVERS = {
-  "verse.feed.recent": async (verseKey, subaccountId) => {
+  "verse.feed.recent": async (verseKey, subaccountId, { userId } = {}) => {
     const posts = await listSubAccountPosts({
       verseType: verseKey,
       subAccId: subaccountId,
       limit: 6,
       offset: 0,
     });
-    return { posts, count: posts.length };
+    // PS-FUNC-API-735 (#286): the owner's own persona posts (both callers check that the subaccount is the
+    // viewer's) through the common owner projection: a removed post carries the removal notice with no caption,
+    // media or mediaUrl; a held post stays normal. No viewer, no posts (fail closed).
+    if (userId == null) return { posts: [], count: 0 };
+    const { projectOwnPosts } = await import("../../verseArch/verseService.js");
+    const owned = await projectOwnPosts(posts, userId);
+    return { posts: owned, count: owned.length };
   },
 
   "verse.messaging.summary": async (verseKey, subaccountId) => {
@@ -255,7 +261,7 @@ const PANEL_RESOLVERS = {
 /**
  * Load data for a specific panel based on its dataSourceKey.
  */
-async function loadPanelData(verseKey, panelKey, subaccountId) {
+async function loadPanelData(verseKey, panelKey, subaccountId, { userId = null } = {}) {
   const panel = getPanel(verseKey, panelKey);
   if (!panel) {
     return buildPanelDataSlice({
@@ -284,7 +290,7 @@ async function loadPanelData(verseKey, panelKey, subaccountId) {
   }
 
   try {
-    const data = await resolver(verseKey, subaccountId);
+    const data = await resolver(verseKey, subaccountId, { userId });
     return buildPanelDataSlice({ panelKey, dataSourceKey, capability, data });
   } catch (err) {
     logger.error({ err, verseKey, panelKey, subaccountId, context: "loadPanelData" }, "Overview panel data load failed");
@@ -333,7 +339,7 @@ export async function getOverviewPoll(req, res) {
     const [badgeMap, activePanelData, mainUnreadCount, membershipPayloadRows] = await Promise.all([
       computeBadgesForSlots(allActive),
       selectedSlot
-        ? loadPanelData(selectedSlot.verseKey, selectedPanelKey, selectedSubId)
+        ? loadPanelData(selectedSlot.verseKey, selectedPanelKey, selectedSubId, { userId })
         : Promise.resolve(null),
       unreadCountPromise,
       membershipPayloadPromise,
@@ -419,7 +425,7 @@ export async function getPanelDataDirect(req, res) {
       return res.status(400).json({ error: "Verse key mismatch with subaccount" });
     }
 
-    const panelData = await loadPanelData(verseKey, panelKey, subaccountId);
+    const panelData = await loadPanelData(verseKey, panelKey, subaccountId, { userId });
     return res.json(projectMediaDeep(panelData));
   } catch (err) {
     logger.error({ err, context: "getPanelDataDirect" }, "Failed to load overview panel data");

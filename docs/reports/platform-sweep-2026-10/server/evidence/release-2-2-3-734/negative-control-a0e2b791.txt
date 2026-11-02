@@ -1,0 +1,25 @@
+     × board previews (GET /boards): own removed redacted, own held as posted; another viewer gets neither
+     × board detail (GET /boards/:id): same projection, same denial
+     × saved posts (GET /users/subacc/:id/saved): the author's own saved removed post is redacted; held as posted
+     × one shape: a board item, a saved item and the profile list item for the same removed post agree
+     × 071 sibling, GET /verses/posts (the template pool): other viewers get only readable posts; the author gets the projection
+     × 071 sibling, the tracker's community pool goes through the same read (source)
+     × the fixture android consumes is exactly what the handlers answer
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ 5001, 5002, 5003, 5004, 5005, …(4) ] to deeply equal [ 5001, 5007, 8001 ]
+AssertionError: expected 'import { isFirstGenerationVerse, hasE…' to match /const allPostsRaw = await verseModel\…/
+  if (labels.length >= 2) return `${labels[0]} × ${labels[1]}`;
+      Tests  7 failed | 11 passed (18)
+AssertionError: expected '{\n "contract": "cs6-send-2026-11-02.…' to be '{\n "contract": "cs6-send-2026-11-02.…' // Object.is equality
+PS-FUNC-API-734: the author's own posts in boards and saved lists carry the profile list's owner projection > board previews (GET /boards): own removed redacted, own held as posted; another viewer gets neither
+TypeError: Cannot read properties of undefined (reading 'viewerVisibility')
+PS-FUNC-API-734: the author's own posts in boards and saved lists carry the profile list's owner projection > board detail (GET /boards/:id): same projection, same denial
+TypeError: Cannot read properties of undefined (reading 'viewerVisibility')
+PS-FUNC-API-734: the author's own posts in boards and saved lists carry the profile list's owner projection > saved posts (GET /users/subacc/:id/saved): the author's own saved removed post is redacted; held as posted
+TypeError: Cannot read properties of undefined (reading 'viewerVisibility')
+PS-FUNC-API-734: the author's own posts in boards and saved lists carry the profile list's owner projection > one shape: a board item, a saved item and the profile list item for the same removed post agree
+TypeError: Cannot read properties of undefined (reading 'viewerVisibility')
+PS-FUNC-API-734: the author's own posts in boards and saved lists carry the profile list's owner projection > 071 sibling, GET /verses/posts (the template pool): other viewers get only readable posts; the author gets the projection
+AssertionError: expected [ 5001, 5002, 5003, 5004, 5005, …(4) ] to deeply equal [ 5001, 5007, 8001 ]
+PS-FUNC-API-734: the author's own posts in boards and saved lists carry the profile list's owner projection > 071 sibling, the tracker's community pool goes through the same read (source)
+AssertionError: expected 'import { isFirstGenerationVerse, hasE…' to match /const allPostsRaw = await verseModel\…/

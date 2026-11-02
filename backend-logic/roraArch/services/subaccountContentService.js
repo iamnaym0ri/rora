@@ -11,7 +11,6 @@
 import { supabase } from "../../shared/db.js";
 import { getVerseMetadata } from "../contracts/verseMetadataRegistry.js";
 import { getCapability } from "../contracts/verseCapabilityGate.js";
-import { filterPosts } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
 import { projectMediaDeep } from "../../mediaArch/mediaProjection.js";
 import { deriveBackerBadgeDisplayState, normalizeBackerBadgeEntitlement } from "../contracts/backerBadge.js";
@@ -29,6 +28,25 @@ const DATA_SOURCE_MAP = {
   boards: "verse.boards.list",
   activity: "verse.activity.recent",
 };
+
+const BOARD_INDEX = Symbol("board index");
+
+/** PS-SEC-API-737: the board previews of the owner's persona, after the full reader authority (one pass). */
+async function readableBoardPreviews(boards, viewerSubAcc) {
+  const list = Array.isArray(boards) ? boards : [];
+  const previews = list.flatMap((board, index) => (Array.isArray(board?.items) ? board.items : [])
+    .map((item) => ({ ...item, [BOARD_INDEX]: index })));
+  if (!previews.length) return list;
+  const { readPostItemsWithAuthority } = await import("../../verseArch/verseService.js");
+  const readable = await readPostItemsWithAuthority(previews, viewerSubAcc, { verseType: viewerSubAcc.versetype });
+  const byBoard = new Map();
+  for (const item of readable) {
+    const { [BOARD_INDEX]: index, ...clean } = item;
+    if (!byBoard.has(index)) byBoard.set(index, []);
+    byBoard.get(index).push(clean);
+  }
+  return list.map((board, index) => (Array.isArray(board?.items) ? { ...board, items: byBoard.get(index) || [] } : board));
+}
 
 /**
  * GET /rora/main/overview/subaccount/:subaccountId/content
@@ -53,10 +71,11 @@ export async function getSubaccountContent(req, res) {
       });
     }
 
-    // Validate ownership
+    // Validate ownership. acc_settings carries the persona's follow graph, which the board-preview reader
+    // authority (PS-SEC-API-737) needs for account privacy.
     const { data: sa, error: saErr } = await supabase
       .from("verse_sub_accounts")
-      .select("id, user_id, versetype")
+      .select("id, user_id, versetype, acc_settings")
       .eq("id", subaccountId)
       .eq("user_id", userId)
       .is("deactivated_at", null)
@@ -92,8 +111,11 @@ export async function getSubaccountContent(req, res) {
         offset,
       });
       hasMore = posts.length > limit;
-      const visiblePosts = await filterPosts(hasMore ? posts.slice(0, limit) : posts, userId);
-      items = visiblePosts;
+      // PS-FUNC-API-735 (#286): the owner's own persona posts through the common owner projection, the persona
+      // profile list's shape (a removed post carries the removal notice with no caption, media or mediaUrl; a held
+      // post stays normal). Every row here is the owner's: the persona's ownership was checked above.
+      const { projectOwnPosts } = await import("../../verseArch/verseService.js");
+      items = await projectOwnPosts(hasMore ? posts.slice(0, limit) : posts, userId);
     } else if (contentType === "boards") {
       // Owner profile boards include private boards + itemCount + preview items.
       // This must match the native Aesthetic profile surface contract.
@@ -105,7 +127,11 @@ export async function getSubaccountContent(req, res) {
       });
       const page = boards.slice(offset, offset + limit + 1);
       hasMore = page.length > limit;
-      items = hasMore ? page.slice(0, limit) : page;
+      // PS-SEC-API-737 (P1) + PS-FUNC-API-735: owning a board is not owning the posts saved to it. Every preview
+      // passes the full Verse reader authority first (moderation, visibility, lifecycle, blocks, account privacy:
+      // others' held, Only-me, removed and blocked posts never appear); only then do the owner's own previews get
+      // the owner projection. Ownership comes from the post rows, never from the preview item.
+      items = await readableBoardPreviews(hasMore ? page.slice(0, limit) : page, sa);
     } else if (contentType === "activity") {
       const activities = await listActivities({
         verseType: verseKey,

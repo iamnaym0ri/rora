@@ -1,0 +1,529 @@
+{
+ "at": "2026-11-02T15:46:29.034Z",
+ "queries": [
+  {
+   "part": "28",
+   "as": "rora_audit_ro",
+   "label": "md5(pg_get_functiondef(authorize_owned_media_v4(uuid,bigint))) = 1592aaed67aacbe012d5030725b3fbe1",
+   "sql": "SELECT md5(pg_get_functiondef('public.authorize_owned_media_v4(uuid,bigint)'::regprocedure)) m",
+   "params": [],
+   "rows": [
+    {
+     "m": "1592aaed67aacbe012d5030725b3fbe1"
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "28",
+   "as": "rora_audit_ro",
+   "label": "the 28 marker '/* PS-SWEEP 28 732 */' is absent",
+   "sql": "SELECT position('/* PS-SWEEP 28 732 */' IN pg_get_functiondef('public.authorize_owned_media_v4(uuid,bigint)'::regprocedure)) p",
+   "params": [],
+   "rows": [
+    {
+     "p": 0
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "28",
+   "as": "rora_audit_ro",
+   "label": "anchor 1 occurs exactly once (the file's own guard)",
+   "sql": "SELECT (length(pg_get_functiondef('public.authorize_owned_media_v4(uuid,bigint)'::regprocedure)) - length(replace(pg_get_functiondef('public.authorize_owned_media_v4(uuid,bigint)'::regprocedure), 'LEFT JOIN verse_chat_channels c ON c.id=m.channel_id AND c.room_id=m.room_id AND c.verse_id=a.verse_id', ''))) / 102 AS n",
+   "params": [],
+   "rows": [
+    {
+     "n": 1
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "28",
+   "as": "rora_audit_ro",
+   "label": "anchor 2 occurs exactly once (the file's own guard)",
+   "sql": "SELECT (length(pg_get_functiondef('public.authorize_owned_media_v4(uuid,bigint)'::regprocedure)) - length(replace(pg_get_functiondef('public.authorize_owned_media_v4(uuid,bigint)'::regprocedure), 'JOIN verse_memberships m ON m.subaccount_id=a.id AND m.user_id=a.user_id AND m.verse_id=a.verse_id AND m.status=''active''', ''))) / 120 AS n",
+   "params": [],
+   "rows": [
+    {
+     "n": 1
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "28",
+   "as": "rora_audit_ro",
+   "label": "anchor 3 occurs exactly once (the file's own guard)",
+   "sql": "SELECT (length(pg_get_functiondef('public.authorize_owned_media_v4(uuid,bigint)'::regprocedure)) - length(replace(pg_get_functiondef('public.authorize_owned_media_v4(uuid,bigint)'::regprocedure), 'AND a.user_id=p_viewer AND a.verse_id=r.verse_id AND a.deactivated_at IS NULL', ''))) / 77 AS n",
+   "params": [],
+   "rows": [
+    {
+     "n": 1
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "28",
+   "as": "rora_audit_ro",
+   "label": "media_resolve_verse_v1 present",
+   "sql": "SELECT count(*)::int n FROM pg_proc p JOIN pg_namespace s ON s.oid = p.pronamespace WHERE s.nspname = 'public' AND p.proname = $1",
+   "params": [
+    "media_resolve_verse_v1"
+   ],
+   "rows": [
+    {
+     "n": 1
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "28",
+   "as": "rora_audit_ro",
+   "label": "authorize_owned_media calls v4 (and not v2/v3)",
+   "sql": "SELECT bool_and(position('authorize_owned_media_v4(' IN prosrc) > 0) v4, bool_or(position('authorize_owned_media_v2(' IN prosrc) > 0 OR position('authorize_owned_media_v3(' IN prosrc) > 0) older, count(*)::int n FROM pg_proc p JOIN pg_namespace s ON s.oid = p.pronamespace WHERE s.nspname = 'public' AND p.proname = 'authorize_owned_media'",
+   "params": [],
+   "rows": [
+    {
+     "v4": true,
+     "older": false,
+     "n": 1
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "28",
+   "as": "rora_audit_ro",
+   "label": "v4 now: owner, SECURITY DEFINER, proconfig (recorded; 28 keeps them)",
+   "sql": "SELECT pg_get_userbyid(proowner) owner, prosecdef d, proconfig c FROM pg_proc WHERE oid = 'public.authorize_owned_media_v4(uuid,bigint)'::regprocedure",
+   "params": [],
+   "rows": [
+    {
+     "owner": "postgres",
+     "d": true,
+     "c": [
+      "search_path=public"
+     ]
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "28",
+   "as": "rora_audit_ro",
+   "label": "v4 EXECUTE now (recorded)",
+   "sql": "SELECT coalesce(array_agg(DISTINCT coalesce(g.rolname::text,'PUBLIC') ORDER BY coalesce(g.rolname::text,'PUBLIC')) FILTER (WHERE a.privilege_type='EXECUTE'), '{}'::text[]) AS r FROM pg_proc p CROSS JOIN LATERAL aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a LEFT JOIN pg_roles g ON g.oid = a.grantee WHERE p.oid = to_regprocedure('public.authorize_owned_media_v4(uuid,bigint)')",
+   "params": [],
+   "rows": [
+    {
+     "r": [
+      "postgres",
+      "service_role"
+     ]
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "29",
+   "as": "rora_audit_ro",
+   "label": "md5(pg_get_constraintdef(verse_resources_content_chk)) = e3cc54e42e29517b4b218b103459d1bf",
+   "sql": "SELECT md5(pg_get_constraintdef(oid)) m, convalidated v FROM pg_constraint WHERE conrelid = 'public.verse_resources'::regclass AND conname = 'verse_resources_content_chk'",
+   "params": [],
+   "rows": [
+    {
+     "m": "e3cc54e42e29517b4b218b103459d1bf",
+     "v": true
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "29",
+   "as": "rora_audit_ro",
+   "label": "the constraint does not yet exempt deleted rows",
+   "sql": "SELECT position('''deleted''::text' IN pg_get_constraintdef(oid)) p FROM pg_constraint WHERE conrelid = 'public.verse_resources'::regclass AND conname = 'verse_resources_content_chk'",
+   "params": [],
+   "rows": [
+    {
+     "p": 0
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "29",
+   "as": "rora_audit_ro",
+   "label": "trigger settle_deleted_resource_admission absent",
+   "sql": "SELECT count(*)::int n FROM pg_trigger WHERE tgname = 'settle_deleted_resource_admission'",
+   "params": [],
+   "rows": [
+    {
+     "n": 0
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "29",
+   "as": "rora_audit_ro",
+   "label": "function settle_deleted_resource_admission_v1 absent",
+   "sql": "SELECT count(*)::int n FROM pg_proc p JOIN pg_namespace s ON s.oid = p.pronamespace WHERE s.nspname = 'public' AND p.proname = $1",
+   "params": [
+    "settle_deleted_resource_admission_v1"
+   ],
+   "rows": [
+    {
+     "n": 0
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "29",
+   "as": "rora_audit_ro",
+   "label": "media_safety_admission_restricted_v1 present (the settle calls it)",
+   "sql": "SELECT count(*)::int n FROM pg_proc p JOIN pg_namespace s ON s.oid = p.pronamespace WHERE s.nspname = 'public' AND p.proname = $1",
+   "params": [
+    "media_safety_admission_restricted_v1"
+   ],
+   "rows": [
+    {
+     "n": 1
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "29",
+   "as": "rora_audit_ro",
+   "label": "media_removal_steps present",
+   "sql": "SELECT to_regclass('public.media_removal_steps') IS NOT NULL p",
+   "params": [],
+   "rows": [
+    {
+     "p": true
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "29",
+   "as": "postgres",
+   "label": "open media_removal_steps for resources (kind resource, completed_at NULL) = 3",
+   "sql": "SELECT entity_id, attempts, last_error_code, requested_at FROM public.media_removal_steps WHERE kind = 'resource' AND completed_at IS NULL ORDER BY requested_at",
+   "params": [],
+   "rows": [
+    {
+     "entity_id": "c51ea882-0965-5ad6-a0ce-51f90633e169",
+     "attempts": 525,
+     "last_error_code": "media_cleanup_failed",
+     "requested_at": "2026-11-02T04:52:01.660Z"
+    },
+    {
+     "entity_id": "44838202-05a9-51d7-b465-a419df5ee0d2",
+     "attempts": 524,
+     "last_error_code": "media_cleanup_failed",
+     "requested_at": "2026-11-02T04:52:47.326Z"
+    },
+    {
+     "entity_id": "46b2756c-a178-5375-88db-97596f84b2bf",
+     "attempts": 464,
+     "last_error_code": "media_cleanup_failed",
+     "requested_at": "2026-11-02T06:08:22.584Z"
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "29",
+   "as": "postgres",
+   "label": "the 3 open steps' resources: status deleted, storage key still present (the scrub never ran)",
+   "sql": "SELECT id, status, resource_type, (storage_object_key IS NOT NULL) has_key FROM public.verse_resources WHERE id::text = ANY($1) ORDER BY id",
+   "params": [
+    [
+     "c51ea882-0965-5ad6-a0ce-51f90633e169",
+     "44838202-05a9-51d7-b465-a419df5ee0d2",
+     "46b2756c-a178-5375-88db-97596f84b2bf"
+    ]
+   ],
+   "rows": [
+    {
+     "id": "44838202-05a9-51d7-b465-a419df5ee0d2",
+     "status": "deleted",
+     "resource_type": "image",
+     "has_key": true
+    },
+    {
+     "id": "46b2756c-a178-5375-88db-97596f84b2bf",
+     "status": "deleted",
+     "resource_type": "image",
+     "has_key": true
+    },
+    {
+     "id": "c51ea882-0965-5ad6-a0ce-51f90633e169",
+     "status": "deleted",
+     "resource_type": "image",
+     "has_key": true
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "29",
+   "as": "postgres",
+   "label": "storage objects present for the 3 open steps' keys = 0 (the bytes are already gone)",
+   "sql": "SELECT count(*)::int n FROM storage.objects o JOIN public.verse_resources r ON r.storage_bucket = o.bucket_id AND r.storage_object_key = o.name WHERE r.id::text = ANY($1)",
+   "params": [
+    [
+     "c51ea882-0965-5ad6-a0ce-51f90633e169",
+     "44838202-05a9-51d7-b465-a419df5ee0d2",
+     "46b2756c-a178-5375-88db-97596f84b2bf"
+    ]
+   ],
+   "rows": [
+    {
+     "n": 0
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "29",
+   "as": "postgres",
+   "label": "fence states of the 3 open steps' keys (expect removed)",
+   "sql": "SELECT coalesce(f.state, '(no fence)') state, count(*)::int n FROM public.verse_resources r LEFT JOIN public.media_storage_fences f ON f.bucket = r.storage_bucket AND f.object_key = r.storage_object_key WHERE r.id::text = ANY($1) GROUP BY 1",
+   "params": [
+    [
+     "c51ea882-0965-5ad6-a0ce-51f90633e169",
+     "44838202-05a9-51d7-b465-a419df5ee0d2",
+     "46b2756c-a178-5375-88db-97596f84b2bf"
+    ]
+   ],
+   "rows": [
+    {
+     "state": "removed",
+     "n": 3
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "29",
+   "as": "postgres",
+   "label": "operational awaiting_review (or checking) verse_resource admissions on deleted resources, not restricted = 1 (the backfill's expected count)",
+   "sql": "SELECT ma.id, ma.state, ma.hold_reason FROM public.media_admissions ma JOIN public.verse_resources r ON r.id::text = ma.subject_id\n      WHERE ma.subject_type = 'verse_resource' AND r.status = 'deleted'\n        AND (ma.state = 'checking' OR (ma.state = 'awaiting_review' AND ma.human_decision IS NULL AND ma.hold_reason IN ('screening_unavailable','required_capability_unavailable','coverage_incomplete','unsupported_media_class','external_media_unverified')))\n        AND NOT coalesce(public.media_safety_admission_restricted_v1(ma.id), true)",
+   "params": [],
+   "rows": [
+    {
+     "id": "7c1f0cca-4069-4838-892e-589036576b44",
+     "state": "awaiting_review",
+     "hold_reason": "screening_unavailable"
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "29",
+   "as": "postgres",
+   "label": "pending media jobs of that admission (recorded)",
+   "sql": "SELECT count(*)::int n FROM public.moderation_media_jobs j WHERE j.status = 'pending' AND j.admission_id IN (SELECT ma.id FROM public.media_admissions ma JOIN public.verse_resources r ON r.id::text = ma.subject_id\n      WHERE ma.subject_type = 'verse_resource' AND r.status = 'deleted' AND ma.state = 'awaiting_review' AND ma.human_decision IS NULL AND ma.hold_reason IN ('screening_unavailable','required_capability_unavailable','coverage_incomplete','unsupported_media_class','external_media_unverified'))",
+   "params": [],
+   "rows": [
+    {
+     "n": 0
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "recheck",
+   "as": "service_role",
+   "label": "media_recheck_status_v1() (recorded only)",
+   "sql": "SELECT public.media_recheck_status_v1() v",
+   "params": [],
+   "rows": [
+    {
+     "v": {
+      "due": 0,
+      "mode": "on",
+      "cycle": 1,
+      "batchSize": 4,
+      "inventory": 511,
+      "cycleStartedAt": "2026-11-01T20:06:23.465988+00:00",
+      "checkedThisCycle": 511,
+      "cycleCompletedAt": "2026-11-02T00:24:23.658966+00:00",
+      "minCycleInterval": "7 days"
+     }
+    }
+   ],
+   "error": null,
+   "pass": true
+  },
+  {
+   "part": "recheck",
+   "as": "service_role",
+   "label": "withholds (recorded only)",
+   "sql": "SELECT public.media_object_withholds_v1() w",
+   "params": [],
+   "rows": [
+    {
+     "w": {
+      "count": 0,
+      "items": [],
+      "complete": true,
+      "contract": "media-withholds-v1"
+     }
+    }
+   ],
+   "error": null,
+   "pass": true
+  }
+ ],
+ "checks": [
+  {
+   "part": "28",
+   "label": "md5(pg_get_functiondef(authorize_owned_media_v4(uuid,bigint))) = 1592aaed67aacbe012d5030725b3fbe1",
+   "pass": true
+  },
+  {
+   "part": "28",
+   "label": "the 28 marker '/* PS-SWEEP 28 732 */' is absent",
+   "pass": true
+  },
+  {
+   "part": "28",
+   "label": "anchor 1 occurs exactly once (the file's own guard)",
+   "pass": true
+  },
+  {
+   "part": "28",
+   "label": "anchor 2 occurs exactly once (the file's own guard)",
+   "pass": true
+  },
+  {
+   "part": "28",
+   "label": "anchor 3 occurs exactly once (the file's own guard)",
+   "pass": true
+  },
+  {
+   "part": "28",
+   "label": "media_resolve_verse_v1 present",
+   "pass": true
+  },
+  {
+   "part": "28",
+   "label": "authorize_owned_media calls v4 (and not v2/v3)",
+   "pass": true
+  },
+  {
+   "part": "28",
+   "label": "v4 now: owner, SECURITY DEFINER, proconfig (recorded; 28 keeps them)",
+   "pass": true
+  },
+  {
+   "part": "28",
+   "label": "v4 EXECUTE now (recorded)",
+   "pass": true
+  },
+  {
+   "part": "29",
+   "label": "md5(pg_get_constraintdef(verse_resources_content_chk)) = e3cc54e42e29517b4b218b103459d1bf",
+   "pass": true
+  },
+  {
+   "part": "29",
+   "label": "the constraint does not yet exempt deleted rows",
+   "pass": true
+  },
+  {
+   "part": "29",
+   "label": "trigger settle_deleted_resource_admission absent",
+   "pass": true
+  },
+  {
+   "part": "29",
+   "label": "function settle_deleted_resource_admission_v1 absent",
+   "pass": true
+  },
+  {
+   "part": "29",
+   "label": "media_safety_admission_restricted_v1 present (the settle calls it)",
+   "pass": true
+  },
+  {
+   "part": "29",
+   "label": "media_removal_steps present",
+   "pass": true
+  },
+  {
+   "part": "29",
+   "label": "open media_removal_steps for resources (kind resource, completed_at NULL) = 3",
+   "pass": true
+  },
+  {
+   "part": "29",
+   "label": "the 3 open steps' resources: status deleted, storage key still present (the scrub never ran)",
+   "pass": true
+  },
+  {
+   "part": "29",
+   "label": "storage objects present for the 3 open steps' keys = 0 (the bytes are already gone)",
+   "pass": true
+  },
+  {
+   "part": "29",
+   "label": "fence states of the 3 open steps' keys (expect removed)",
+   "pass": true
+  },
+  {
+   "part": "29",
+   "label": "operational awaiting_review (or checking) verse_resource admissions on deleted resources, not restricted = 1 (the backfill's expected count)",
+   "pass": true
+  },
+  {
+   "part": "29",
+   "label": "pending media jobs of that admission (recorded)",
+   "pass": true
+  },
+  {
+   "part": "recheck",
+   "label": "media_recheck_status_v1() (recorded only)",
+   "pass": true
+  },
+  {
+   "part": "recheck",
+   "label": "withholds (recorded only)",
+   "pass": true
+  }
+ ],
+ "audit": "rora_audit_ro",
+ "privileged": "postgres",
+ "pass": true
+}

@@ -1,0 +1,22 @@
+1c1
+< // PLATFORM-SWEEP release 2.2.2: API rollback to the deployment active at P0 (proposal §5 step 2; 2.2.1 tools/rollback-api221.mjs retargeted) (proposal §5 "Railway rollback to the
+---
+> // PLATFORM-SWEEP release 2.2.3: API rollback to the deployment active at P0 (proposal §5 step 1; 2.2.2 tools/rollback-api222.mjs retargeted) (proposal §5 "Railway rollback to the
+4,7c4,7
+< // no CI gate is involved. Guards: the target is e5fde932 (never 446995f5, 79b56524
+< // or 4d2327da), canRollback, sha e298456f (R2.2.1); then waits for /health = e298456f.
+< //   RAILWAY_PROJECT_TOKEN=… node rollback-api222.mjs e5fde932-bf87-413e-b88e-4d4589892014
+< const TARGET = "e5fde932-bf87-413e-b88e-4d4589892014", SHA = "e298456f4e6fdee3d46066e6f6bc922e0e666d42";
+---
+> // no CI gate is involved. Guards: the target is 3cd52db2 (never 446995f5, 79b56524
+> // or 4d2327da), canRollback, sha a69e9868 (R2.2.2); then waits for /health = a69e9868.
+> //   RAILWAY_PROJECT_TOKEN=… node rollback-api223.mjs 3cd52db2-d3d7-4741-ad88-9c9680db3c9c
+> const TARGET = "3cd52db2-d3d7-4741-ad88-9c9680db3c9c", SHA = "a69e98682a25c5ad6f5e21218ba994c8e9228e5b";
+13c13
+<   const r = await fetch("https://backboard.railway.com/graphql/v2", { method: "POST", headers: { "project-access-token": process.env.RAILWAY_PROJECT_TOKEN, "content-type": "application/json", "user-agent": "Rora-owner-granted-release/2.2.2" }, body: JSON.stringify({ query, variables }), signal: AbortSignal.timeout(30000) });
+---
+>   const r = await fetch("https://backboard.railway.com/graphql/v2", { method: "POST", headers: { "project-access-token": process.env.RAILWAY_PROJECT_TOKEN, "content-type": "application/json", "user-agent": "Rora-owner-granted-release/2.2.3" }, body: JSON.stringify({ query, variables }), signal: AbortSignal.timeout(30000) });
+19c19
+<   if (!d.canRollback || d.meta?.commitHash !== SHA) throw Error("refused: target not rollback-capable or not on e298456f");
+---
+>   if (!d.canRollback || d.meta?.commitHash !== SHA) throw Error("refused: target not rollback-capable or not on a69e9868");

@@ -1,0 +1,29 @@
+file:///home/iamnaym0ri/projects/rora-main-b4/shared/legal/releaseGuard.mjs:53
+  if(issues.length)throw Object.assign(new Error(`Legal artifact integrity failed:\n- ${issues.join('\n- ')}`),{code:'legal_artifact_mismatch',issues});
+                                       ^
+
+Error: Legal artifact integrity failed:
+- source_mismatch:rora-frontend/src/main/messages/lib/nativeAttachmentActions.js
+- source_mismatch:rora-frontend/src/platform/composerStages.js
+- source_mismatch:rora-frontend/src/platform/useComposerStages.js
+- source_mismatch:rora-frontend/src/blocks/features/reader/readerWorkFileStage.js
+- source_mismatch:rora-frontend/src/platform/ComposerRecoveryExit.jsx
+- source_missing:rora-frontend/src/platform/stageTransport.js
+    at assertLegalArtifactIntegrity (file:///home/iamnaym0ri/projects/rora-main-b4/shared/legal/releaseGuard.mjs:53:40)
+    at file:///home/iamnaym0ri/projects/rora-main-b4/[eval1]:1:87
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:282:26)
+    at async ModuleLoader.executeModuleJob (node:internal/modules/esm/loader:278:20)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  code: 'legal_artifact_mismatch',
+  issues: [
+    'source_mismatch:rora-frontend/src/main/messages/lib/nativeAttachmentActions.js',
+    'source_mismatch:rora-frontend/src/platform/composerStages.js',
+    'source_mismatch:rora-frontend/src/platform/useComposerStages.js',
+    'source_mismatch:rora-frontend/src/blocks/features/reader/readerWorkFileStage.js',
+    'source_mismatch:rora-frontend/src/platform/ComposerRecoveryExit.jsx',
+    'source_missing:rora-frontend/src/platform/stageTransport.js'
+  ]
+}
+
+Node.js v22.23.4

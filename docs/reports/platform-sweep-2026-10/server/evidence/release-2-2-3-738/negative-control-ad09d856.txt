@@ -1,0 +1,8 @@
+# The new heldPostReads.test.mjs (this delta) copied into a git archive of ad09d856 (backend-logic, shared, rora-admin-portal; node_modules symlinked), placeholder env.
+     × PS-FUNC-API-072: every allowed watch read answers 200 with the post (was a 500 ReferenceError) 5ms
+     × another viewer gets 404 and no comment for a held, removed, review, pending, Only-me or 'followers' post 3ms
+     × fails closed: an unreadable moderation state answers 500 and no comment 1ms
+     × create: nobody comments on a post they may not read (no write, 404); the author and readers still can 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  4 failed | 38 passed (42)

@@ -1,0 +1,3 @@
+{"ok":true,"platform":"ios","minimumVersion":null,"storeUrl":null,"updateRequired":false}
+{"ok":true,"platform":"android","minimumVersion":null,"storeUrl":null,"updateRequired":false}
+signup mode via Cloudflare: {"mode":"public","waitlistUrl":"https://join.rorasocial.com","available":true}

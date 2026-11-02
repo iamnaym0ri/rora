@@ -115,6 +115,7 @@ jobs:
             tests/composerStageConsumers.pgproof.mjs \
             tests/readerWorkFileStages.pgproof.mjs \
             tests/roomMediaSeatBinding.pgproof.mjs \
+            tests/roomOnlyMediaBinding.pgproof.mjs \
             tests/resourceDeletionCompletes.pgproof.mjs; do
             echo "::group::$proof"
             node "$proof"

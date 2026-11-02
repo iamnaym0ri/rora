@@ -1,0 +1,50 @@
+# Release 2.2.3 assembly checks (server-assemble, exec server-mvz7dsqb-9bl0g a2, 2 Nov 2026)
+# Every check ran on a git archive of the product commit 2b3db113f25dcb81883471688cde23828d7ac4de in /tmp
+# (backend-logic/node_modules symlinked from the worktree, same lock c71cf5a5; rora-frontend npm ci in the archive).
+# Nothing was committed from the archive. No production read beyond GET https://api.rorasocial.com/health.
+
+## State verified first (retry a2 of the interrupted a1)
+disk: / and /tmp 791G free (18% used); /tmp emptied by the host restart (none of my a1 exports remained)
+remote (last good fetch, coordinator-confirmed 14:20Z): server/platform-sweep-22 = -22-r = f33abfde; android/platform-sweep = f147a603; prod-pin = a69e9868; nothing pushed by a1
+live /health: status ok, deployedSha a69e98682a25c5ad6f5e21218ba994c8e9228e5b (R2.2.2), 19 workers
+SSH agent (~/.ssh/rora-agent.sock): EMPTY after the restart -> git fetch/push refused; R built locally only (push = owner step)
+product commit 2b3db113 (from a1, unpushed): tree 5802dfeb = a fresh 'git merge-tree --write-tree f33abfde f147a603'; parents f33abfde, f147a603
+
+## Assembly
+git merge-tree --write-tree f33abfde f147a603 -> 5802dfeb, exit 0, no conflict
+paths changed a0e2b791..f147a603 (android, 120) vs a0e2b791..f33abfde (server, 37): overlap 0
+merged vs f33abfde outside rora-frontend and docs/reports/platform-sweep-2026-10/android: 0 files
+merged vs f147a603: 37 files = exactly the server delta a0e2b791..f33abfde
+git commit-tree 5802dfeb -p f33abfde -p f147a603 -> 2b3db113f25dcb81883471688cde23828d7ac4de
+
+## Trees (product commit) vs inputs and R2.2.2 a69e9868
+backend-logic           89f41c94 = f33abfde   files vs R2.2.2: 31
+shared                  5738bfc0 = f33abfde   1 (legal/release.json, bindings only)
+.github                 40b691e6 = f33abfde   1
+rora-admin-portal       44ae2b9c = f33abfde   2 (069 stage label; source rebuilt in delta 1 under check_go GO)
+backend-logic/priv-portal-dist 2f5d266f = f33abfde 2 (index-DYLFmCtH.js)
+rora-frontend           2ad3fc79 = f147a603   33 (src/** and client tests)
+rora-frontend/ios       50736967 = 35b27392 = R2.2.2   0
+rora-frontend/android   67e061c2 = R2.2.2   0
+embed-worker f2e7284e, infra f4f81a22, scripts da2e5c60, rora-landing b7f56922, rora-waitlist fa1f440d = R2.2.2   0
+locks: backend c71cf5a5, frontend 2105a67b, portal 3181c4b5 (all = R2.2.2)
+vercel git.deploymentEnabled false x3 (rora-frontend, rora-landing, rora-waitlist)
+infra/release/rel.mjs 83ab9619, ciGate.mjs 91201d7b (= R2.2.2)
+SQL changed since R2.2.2: exactly 4 files (28, 29 forward + rollback)
+  28 forward  83414ca804a8b4ecd0238c7fbc5b3bf39a38f37c819372e6af26f2e7373dc3f0
+  28 rollback a90c92ec78c4301a4ae4039f07c1ffa29fec7795d589da0d2be326a9f845b747
+  29 forward  6c0e95a345eefc3de09a8ae13642f0cfafb9dae774b2b10965a1887ad607e6e6
+  29 rollback 7361df0e962f90ac38142f5c0554c3235edb07d8cf76a0002cea4a90dada06c0
+
+## CI jobs (ciGate.REQUIRED), run locally the way CI runs them
+Frontend Lint And Build: check_go client-build-check GO; npm ci 287 packages; npm run build exit 0 (prebuild: isolation 17 files clean, operations 18/18, freeze 9813/9813; Vite legal guard; 2992 modules; private-data-plane 94 text assets, 9477187 bytes, 0 forbidden findings); 0 source maps; dist/public-legal/privacy.html carries backups-interim and safety-checks-interim; lint exit 0 (0 errors, 114 inherited warnings)
+  note: the build log shows 'Failed to scan for dependencies ... The server is being restarted or closed' (vite:dep-scan) from scripts/publicDocumentsPlugin.mjs's temporary Vite server being closed while its optimizer scan runs; the build config is unchanged since R2.2.2 (whose CI passed this job) and the output is complete. Log noise, not a failure (P3 note for android)
+Backend Syntax Gate: check:syntax exit 0
+Protected Data Codec: test:protected-data exit 0
+Admin Control Plane: phase1 144/144, phase2 33/33, phase3 4/4, phase4 15/15, test:privilege 29/29, command-panel-phase6 39/39 + Verse authority 51/51. The portal build step: same portal tree and lock as f33abfde, whose exact-head run 41439065546 passed this job (job 125256071293)
+Backend Vitest (whole suite): files 273 (failed files 0), suites 875, tests 3958/3958 passed, failed 0 (CI placeholder env)
+Security Node Suites: ciGate.test 11/11; the workflow's 19 proofs on disposable postgres:17: 19/19 exit 0, 336 checks (pgproofs-assembly.txt)
+Embed Worker Proofs: python3 -I embed-worker/proofs/run_worker_proofs.py --ci: 6/6 (worker tree = R2.2.2)
+Legal Artifact Integrity: assertLegalArtifactIntegrity({verifySources:true}) PASS, bound 356, activationAllowed false; legalArtifactGuard node:test 2/2; checkLegalRelease: only the 4 inherited issues (release_prerequisites_unresolved, terms_selection_mismatch, privacy_selection_mismatch, release_evidence_incomplete)
+Secret Scan: regression-config contract exit 0; scanner self-test exit 0; history scanner self-test exit 0; scan-secrets.mjs --path over the 261 files changed since R2.2.2 (parking files excluded by name): 0 findings. The tracked and history scans run in CI
+GitHub CI on R2.2.3: NOT READ from rora-Server (no token; and not pushed yet). rel.mjs ci at P0 is the gate, every required job, no exception

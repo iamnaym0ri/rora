@@ -1,0 +1,21 @@
+OK tests/childSafetyL1Evidence.pgproof.mjs
+OK tests/heldTexts.pgproof.mjs
+OK tests/accountDeletionReview.pgproof.mjs
+OK tests/takedownRequests.pgproof.mjs
+OK tests/leastPrivilegeGrants.pgproof.mjs
+OK tests/auditReaderRole.pgproof.mjs
+OK tests/parentLinks.pgproof.mjs
+OK tests/parentControls.pgproof.mjs
+OK tests/ageSignalSequences.pgproof.mjs
+OK tests/migration21OauthIdentities.pgproof.mjs
+OK tests/rollbackLockFirst.pgproof.mjs
+OK tests/verseChatOperations.pgproof.mjs
+OK tests/mediaPrescreen.pgproof.mjs
+OK tests/mediaRecheck.pgproof.mjs
+OK tests/hubReceiptTombstones.pgproof.mjs
+OK tests/composerStageConsumers.pgproof.mjs
+OK tests/readerWorkFileStages.pgproof.mjs
+OK tests/roomMediaSeatBinding.pgproof.mjs
+OK tests/roomOnlyMediaBinding.pgproof.mjs
+OK tests/resourceDeletionCompletes.pgproof.mjs
+TOTAL pass=20 fail=0

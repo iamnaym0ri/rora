@@ -1,0 +1,20 @@
+# Security Node Suites proofs on the archive of 2b3db113 (disposable postgres:17, the workflow list in order); 19/19 exit 0, 336 checks
+  tests/childSafetyL1Evidence.pgproof.mjs :: exit=0 :: PASS-lines=28 :: childSafetyL1Evidence.pgproof: 28 checks passed
+  tests/heldTexts.pgproof.mjs :: exit=0 :: PASS-lines=20 :: 20 passed, 0 failed
+  tests/accountDeletionReview.pgproof.mjs :: exit=0 :: PASS-lines=11 :: 11 passed, 0 failed
+  tests/takedownRequests.pgproof.mjs :: exit=0 :: PASS-lines=16 :: 16 passed, 0 failed
+  tests/leastPrivilegeGrants.pgproof.mjs :: exit=0 :: PASS-lines=10 :: 10 passed, 0 failed
+  tests/auditReaderRole.pgproof.mjs :: exit=0 :: PASS-lines=19 :: 19/19 checks passed
+  tests/parentLinks.pgproof.mjs :: exit=0 :: PASS-lines=19 :: 19 passed, 0 failed
+  tests/parentControls.pgproof.mjs :: exit=0 :: PASS-lines=30 :: 30 passed, 0 failed
+  tests/ageSignalSequences.pgproof.mjs :: exit=0 :: PASS-lines=11 :: 11 passed, 0 failed
+  tests/migration21OauthIdentities.pgproof.mjs :: exit=0 :: PASS-lines=16 :: migration21OauthIdentities.pgproof: all checks passed
+  tests/rollbackLockFirst.pgproof.mjs :: exit=0 :: PASS-lines=33 :: rollbackLockFirst.pgproof: all checks passed
+  tests/verseChatOperations.pgproof.mjs :: exit=0 :: PASS-lines=23 :: verseChatOperations.pgproof: all checks passed
+  tests/mediaPrescreen.pgproof.mjs :: exit=0 :: PASS-lines=10 :: mediaPrescreen.pgproof: all checks passed
+  tests/mediaRecheck.pgproof.mjs :: exit=0 :: PASS-lines=16 :: mediaRecheck.pgproof: all checks passed
+  tests/hubReceiptTombstones.pgproof.mjs :: exit=0 :: PASS-lines=9 :: hubReceiptTombstones.pgproof: all checks passed
+  tests/composerStageConsumers.pgproof.mjs :: exit=0 :: PASS-lines=14 :: composerStageConsumers.pgproof: all checks passed
+  tests/readerWorkFileStages.pgproof.mjs :: exit=0 :: PASS-lines=32 :: all steps passed
+  tests/roomMediaSeatBinding.pgproof.mjs :: exit=0 :: PASS-lines=10 :: 10/10 cells passed
+  tests/resourceDeletionCompletes.pgproof.mjs :: exit=0 :: PASS-lines=9 :: 9/9 cells passed

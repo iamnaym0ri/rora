@@ -1,0 +1,66 @@
+{
+ "startedAt": "2026-11-02T18:08:01.204Z",
+ "sessionRole": "rora_audit_ro",
+ "triggers": [
+  {
+   "n": "guard_account_content_write",
+   "ty": 23,
+   "f": "guard_account_content_write",
+   "cols": [],
+   "m": "e9b00b7ed3eaa571d0db7ec0e49f911f",
+   "d": "CREATE OR REPLACE FUNCTION public.guard_account_content_write()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nDECLARE uid bigint; row_json jsonb:=to_jsonb(NEW);\nBEGIN\n IF TG_OP='UPDATE' AND public.protected_representation_only_v1(TG_TABLE_NAME,to_jsonb(OLD),row_json) THEN\n  RETURN NEW; -- Sealing or retiring the readable copy of existing content is not a content write.\n END IF;\n IF TG_OP='UPDATE' AND public.content_free_detachment_v1(to_jsonb(OLD),row_json) THEN\n  RETURN NEW; -- Content-free structural detachment during another user's purge.\n END IF;\n IF TG_ARGV[0]='persona' THEN\n  SELECT user_id INTO uid FROM verse_sub_accounts WHERE id=(row_json->>TG_ARGV[1])::bigint;\n ELSE uid:=(row_json->>TG_ARGV[1])::bigint;\n END IF;\n -- Serialize with the deletion request transaction; checking without the lock\n -- admits a writer that began just before acceptance.\n PERFORM 1 FROM rora WHERE id=uid FOR KEY SHARE;\n IF account_is_hidden(uid) THEN RAISE EXCEPTION 'account_pending_deletion'; END IF;\n RETURN NEW;\nEND;\n$function$\n"
+  },
+  {
+   "n": "media_cache_invalidation",
+   "ty": 29,
+   "f": "media_authority_change_v2",
+   "cols": [],
+   "m": "f53600c68fe32a0cd9070a7630e4ef91",
+   "d": "CREATE OR REPLACE FUNCTION public.media_authority_change_v2()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nDECLARE ignore_fields text[]:=ARRAY['updated_at','last_active_at','last_accessed_at','like_count','comment_count','share_count','view_count','save_count','last_read_at'];\nBEGIN\n IF TG_OP='UPDATE' AND public.protected_representation_only_v1(TG_TABLE_NAME,to_jsonb(OLD),to_jsonb(NEW)) THEN RETURN NULL; END IF;\n IF TG_OP='UPDATE' AND (to_jsonb(NEW)-ignore_fields) IS NOT DISTINCT FROM (to_jsonb(OLD)-ignore_fields) THEN RETURN NULL; END IF;\n IF TG_OP='INSERT' AND TG_TABLE_NAME NOT IN ('moderation_subject_state','account_deactivation_requests','account_deletion_requests',\n  'account_erasure_ledger','media_erasure_ledger','user_profiles','rora_main_settings','verse_user_settings','media_delivery_reviews',\n  'media_content_restrictions','verse_platform_containment') THEN RETURN NULL; END IF;\n PERFORM enqueue_media_invalidation_v1();RETURN NULL;\nEND $function$\n"
+  },
+  {
+   "n": "media_reference_fence",
+   "ty": 31,
+   "f": "media_reference_guard_v1",
+   "cols": [],
+   "m": "d342a0c9f854356cc47dfe63a84e3fcc",
+   "d": "CREATE OR REPLACE FUNCTION public.media_reference_guard_v1()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nBEGIN\n PERFORM guard_media_reference_values_v1(TG_TABLE_NAME,CASE WHEN TG_OP<>'INSERT' THEN to_jsonb(OLD) END,CASE WHEN TG_OP<>'DELETE' THEN to_jsonb(NEW) END);\n RETURN CASE WHEN TG_OP='DELETE' THEN OLD ELSE NEW END;\nEND $function$\n"
+  },
+  {
+   "n": "media_reference_index",
+   "ty": 29,
+   "f": "media_reference_write_v1",
+   "cols": [],
+   "m": "aad9074328b81ec4dc414359c0f3218e",
+   "d": "CREATE OR REPLACE FUNCTION public.media_reference_write_v1()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nBEGIN\n PERFORM sync_media_reference_v1(TG_TABLE_NAME,CASE WHEN TG_OP<>'INSERT' THEN to_jsonb(OLD) END,CASE WHEN TG_OP<>'DELETE' THEN to_jsonb(NEW) END);\n RETURN CASE WHEN TG_OP='DELETE' THEN OLD ELSE NEW END;\nEND $function$\n"
+  },
+  {
+   "n": "media_upload_finalize",
+   "ty": 21,
+   "f": "finalize_media_upload_reference_v1",
+   "cols": [],
+   "m": "f6987f7140d9688f2ddcae112616e62a",
+   "d": "CREATE OR REPLACE FUNCTION public.finalize_media_upload_reference_v1()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nDECLARE r jsonb; s media_upload_stages;\nBEGIN\n IF TG_OP='UPDATE' AND public.protected_representation_only_v1(TG_TABLE_NAME,to_jsonb(OLD),to_jsonb(NEW)) THEN RETURN NEW; END IF;\n r:=media_reference_row_v1(TG_TABLE_NAME,to_jsonb(NEW));\n IF NOT coalesce((r->>'active')::boolean,false) THEN RETURN NEW; END IF;\n FOR s IN SELECT st.* FROM media_reference_keys_v1(r->'media') k JOIN media_upload_stages st USING(bucket,object_key) ORDER BY st.id FOR UPDATE OF st LOOP\n  IF s.status IN ('cleanup','cleaned') THEN RAISE EXCEPTION 'media_upload_expired'; END IF;\n  IF s.status='published' THEN CONTINUE; END IF;\n  IF s.status<>'stored' OR s.expires_at<=clock_timestamp() THEN RAISE EXCEPTION 'media_upload_not_ready'; END IF;\n  IF (r->>'owner')::bigint IS DISTINCT FROM s.owner_user_id THEN RAISE EXCEPTION 'media_upload_owner_mismatch'; END IF;\n  IF (s.authority='resource') IS DISTINCT FROM (TG_TABLE_NAME='verse_resources') THEN RAISE EXCEPTION 'media_upload_parent_mismatch'; END IF;\n  IF NOT EXISTS(SELECT 1 FROM storage.objects WHERE bucket_id=s.bucket AND name=s.object_key AND (metadata->>'size')::bigint=s.size_bytes) THEN RAISE EXCEPTION 'media_upload_bytes_missing'; END IF;\n  UPDATE media_upload_stages SET status='published',published_at=clock_timestamp() WHERE id=s.id;\n END LOOP;\n RETURN NEW;\nEND $function$\n"
+  },
+  {
+   "n": "queue_deleted_resource_media",
+   "ty": 17,
+   "f": "queue_deleted_resource_media_v1",
+   "cols": [
+    "status"
+   ],
+   "m": "83be6ebb2edaeb55d9932c8e5b317255",
+   "d": "CREATE OR REPLACE FUNCTION public.queue_deleted_resource_media_v1()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nBEGIN IF NEW.status='deleted' AND OLD.status IS DISTINCT FROM NEW.status THEN\n PERFORM request_media_removal_v1('resource',NEW.id::text); END IF; RETURN NEW; END $function$\n"
+  },
+  {
+   "n": "settle_deleted_resource_admission",
+   "ty": 17,
+   "f": "settle_deleted_resource_admission_v1",
+   "cols": [
+    "status"
+   ],
+   "m": "b66b58389b179dee88456e1e3cd21650",
+   "d": "CREATE OR REPLACE FUNCTION public.settle_deleted_resource_admission_v1()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nDECLARE\n  writer text := coalesce(current_setting('rora.media_safety_writer', true), '');\n  a record;\nBEGIN\n  IF NEW.status IS DISTINCT FROM 'deleted' OR OLD.status IS NOT DISTINCT FROM 'deleted' THEN RETURN NULL; END IF;\n  FOR a IN SELECT ma.id FROM public.media_admissions ma\n            WHERE ma.subject_type = 'verse_resource' AND ma.subject_id = NEW.id::text\n              AND (ma.state = 'checking'\n                   OR (ma.state = 'awaiting_review' AND ma.human_decision IS NULL\n                       AND ma.hold_reason IN ('screening_unavailable','required_capability_unavailable','coverage_incomplete',\n                                              'unsupported_media_class','external_media_unverified')))\n            FOR UPDATE LOOP\n    -- Child-safety restricted checks stay open for the case (L4); nothing here touches them.\n    IF coalesce(public.media_safety_admission_restricted_v1(a.id), true) THEN CONTINUE; END IF;\n    PERFORM set_config('rora.media_safety_writer', 'release', true);\n    UPDATE public.media_admissions SET state = 'cancelled', decided_at = coalesce(decided_at, clock_timestamp()) WHERE id = a.id;\n    UPDATE public.moderation_media_jobs SET status = 'skipped', updated_at = now(),\n           result = coalesce(result, '{}'::jsonb) || jsonb_build_object('reason', 'subject_deleted')\n     WHERE admission_id = a.id AND status = 'pending';\n    PERFORM set_config('rora.media_safety_writer', writer, true);\n  END LOOP;\n  RETURN NULL;\nEND\n$function$\n"
+  }
+ ]
+}

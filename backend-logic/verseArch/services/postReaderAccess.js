@@ -125,14 +125,24 @@ export async function filterPostRowsForReader(rows, { viewerSubAcc } = {}) {
 }
 
 /**
- * The reader rule over list items of any shape (board items, saved posts): their access columns are read by id.
- * Keeps the order; drops items whose post no longer exists.
+ * The reader rule over list items of any shape (board items, saved posts, post pools): their access columns are
+ * read by id. Keeps the order; drops items whose post no longer exists. `ownIds` names the readable items the
+ * viewer wrote (PS-FUNC-API-734: the caller gives those the owner projection).
  */
-export async function filterPostItemsForReader(items, { viewerSubAcc, getId = (item) => item?.id } = {}) {
+export async function readPostItemsForViewer(items, { viewerSubAcc, getId = (item) => item?.id } = {}) {
   const list = Array.isArray(items) ? items : [];
-  if (!list.length) return [];
+  if (!list.length) return { readable: [], ownIds: new Set() };
   const rows = await fetchPostAccessRows(list.map(getId));
-  const readable = await filterPostRowsForReader([...rows.values()], { viewerSubAcc });
-  const keep = new Set(readable.map((row) => String(row.id)));
-  return list.filter((item) => keep.has(String(getId(item))));
+  const readableRows = await filterPostRowsForReader([...rows.values()], { viewerSubAcc });
+  const keep = new Set(readableRows.map((row) => String(row.id)));
+  const viewerUserId = viewerUserIdOf(viewerSubAcc);
+  const ownIds = new Set(readableRows
+    .filter((row) => viewerUserId != null && Number(row.user_id) === viewerUserId)
+    .map((row) => String(row.id)));
+  return { readable: list.filter((item) => keep.has(String(getId(item)))), ownIds };
+}
+
+/** readPostItemsForViewer without the ownership answer. */
+export async function filterPostItemsForReader(items, options = {}) {
+  return (await readPostItemsForViewer(items, options)).readable;
 }

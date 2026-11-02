@@ -1,0 +1,20 @@
+   × quarantined work stays with its author only (#286)
+     × only Verse posts the viewer may read are returned; Main rows are unchanged
+     × the moderation filter runs after the authority, on permitted rows only
+     × fails closed: an authority error answers 500 with no posts
+     × another author's held post saved to the owner's board never appears
+     × another author's Only-me post saved to the owner's board never appears
+     × another author's removed post saved to the owner's board never appears
+     × another author's blocked post saved to the owner's board never appears
+     × the owner's own previews get the owner projection; a readable other-author preview stays as it was
+     × fails closed: an unreadable moderation state yields no preview content (an error for other authors' items, nothing for own)
+     × verse.feed.recent (GET /overview/panel-data/:verseKey/:panelKey): own removed redacted, own held normal
+     × subaccount content=posts: own removed redacted with mediaUrl null; own held normal
+     × subaccount content=boards: the owner's own removed preview redacted
+     × the author keeps the automated hold (5003) and the person's review (5005); removed 5004 stays absent
+     × Post Focus on a self-Verse: another member never opens an owner_only or archived post by id
+     × watch page: another viewer gets no held, removed, review or Only-me post; the author's held post opens
+     × GET /verses/aesthetic/posts/get: another account never opens a predefined Only-me post; the author still does
+     × ranked feed on a self-Verse (GET /verses/feed): candidates carry no visibility, the reader rule drops owner_only/archived
+⎯⎯⎯⎯⎯⎯ Failed Tests 18 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  18 failed | 29 passed (47)

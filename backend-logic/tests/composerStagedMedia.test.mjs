@@ -17,7 +17,10 @@ const sha = (value) => createHash("sha256").update(value).digest("hex");
 const OP = "1d2c3b4a-5e6f-4a7b-8c9d-0e1f2a3b4c5d";
 const BYTES = Buffer.from("[sweep-test] a generated square");
 const SOURCE = { name: "square.png", type: "image/png", size: BYTES.length, sha256: sha(BYTES) };
-const FUTURE = "2026-11-02T10:00:00.000Z";
+// PS-TEST-API-739 (release 2.2.3): a live stage's expiry, relative to the clock. It was the fixed
+// "2026-11-02T10:00:00.000Z", so from that moment every tree's whole suite failed 4 tests here ("This upload
+// expired"). Expired stages keep their fixed past date (2020-01-01), so the expiry rule is still tested both ways.
+const FUTURE = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
 const intent = (kind, source = SOURCE) => `${kind}-media-v1:${sha(JSON.stringify([source.name, source.type, source.size, source.sha256]))}:`;
 
 function rowFor(target, { kind = target.kind, source = SOURCE, status = "stored", owner = target.userId, objectKey, expires = FUTURE, mime = "image/png" } = {}) {

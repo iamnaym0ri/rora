@@ -1,0 +1,165 @@
+{
+ "S2": {
+  "a_only_me": {
+   "focus": {
+    "http": 200,
+    "listsIt": true,
+    "moderation": null,
+    "mediaInBody": null
+   },
+   "profileList": {
+    "http": 200,
+    "listsIt": true,
+    "moderation": null,
+    "mediaInBody": null
+   },
+   "watch": {
+    "http": 200,
+    "listsIt": true,
+    "moderation": null,
+    "mediaInBody": null
+   },
+   "comments": {
+    "http": 200,
+    "listsIt": false,
+    "moderation": null,
+    "mediaInBody": null
+   },
+   "overview": {
+    "http": 200,
+    "listsIt": false,
+    "moderation": null,
+    "mediaInBody": null
+   },
+   "pool": {
+    "http": 200,
+    "listsIt": true,
+    "moderation": null,
+    "mediaInBody": null
+   }
+  },
+  "b_staged": {
+   "focus": {
+    "http": 200,
+    "listsIt": true,
+    "moderation": null,
+    "mediaInBody": true
+   },
+   "profileList": {
+    "http": 200,
+    "listsIt": true,
+    "moderation": null,
+    "mediaInBody": true
+   },
+   "watch": {
+    "http": 200,
+    "listsIt": true,
+    "moderation": null,
+    "mediaInBody": true
+   },
+   "comments": {
+    "http": 200,
+    "listsIt": false,
+    "moderation": null,
+    "mediaInBody": false
+   },
+   "overview": {
+    "http": 200,
+    "listsIt": false,
+    "moderation": null,
+    "mediaInBody": false
+   },
+   "pool": {
+    "http": 200,
+    "listsIt": true,
+    "moderation": null,
+    "mediaInBody": true
+   }
+  },
+  "b_released": {
+   "http": 200,
+   "admission": null,
+   "viewerVisibility": null
+  }
+ },
+ "S3": {
+  "a_only_me": {
+   "focus": {
+    "http": 401,
+    "leaksContent": false
+   },
+   "profileList": {
+    "http": 401,
+    "leaksContent": false
+   },
+   "watch": {
+    "http": 401,
+    "leaksContent": false
+   },
+   "comments": {
+    "http": 401,
+    "leaksContent": false
+   },
+   "overview": {
+    "http": 401,
+    "leaksContent": false
+   },
+   "pool": {
+    "http": 401,
+    "leaksContent": false
+   },
+   "shareResolver": {
+    "http": 403,
+    "code": "verse_post_not_public",
+    "leaksContent": false
+   }
+  },
+  "b_staged": {
+   "focus": {
+    "http": 401,
+    "leaksContent": false
+   },
+   "profileList": {
+    "http": 401,
+    "leaksContent": false
+   },
+   "watch": {
+    "http": 401,
+    "leaksContent": false
+   },
+   "comments": {
+    "http": 401,
+    "leaksContent": false
+   },
+   "overview": {
+    "http": 401,
+    "leaksContent": false
+   },
+   "pool": {
+    "http": 401,
+    "leaksContent": false
+   },
+   "shareResolver": {
+    "http": 403,
+    "code": "verse_post_not_public",
+    "leaksContent": false
+   }
+  }
+ },
+ "S4": {
+  "openResourceSteps": 3,
+  "storageObjects": 0
+ },
+ "S5": {
+  "admission": {
+   "state": "cancelled",
+   "decided": true
+  },
+  "pendingJobs": 0,
+  "operationalHoldsOnDeleted": 0
+ },
+ "made": [
+  3503,
+  3504
+ ]
+}

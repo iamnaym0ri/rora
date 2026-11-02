@@ -1,0 +1,19 @@
+{
+  "proof": "resourceDeletionCompletes",
+  "migration": "PLATFORM_SWEEP_2026-11-02_29_resource_deletion_completes.sql",
+  "liveContentMd5": "e3cc54e42e29517b4b218b103459d1bf",
+  "liveGuardMd5": "48e02fa463eacf1b54258b3112ddc2e7",
+  "appliedDefinition": "CHECK ((((resource_type = 'link'::text) AND (url IS NOT NULL) AND (length(TRIM(BOTH FROM url)) > 0)) OR ((resource_type = 'text'::text) AND (((description IS NOT NULL) AND (length(TRIM(BOTH FROM description)) > 0)) OR (metadata ? 'body'::text))) OR ((resource_type = ANY (ARRAY['file'::text, 'image'::text, 'pdf'::text])) AND (storage_object_key IS NOT NULL) AND (length(TRIM(BOTH FROM storage_object_key)) > 0)) OR (status = 'deleted'::text)))",
+  "passed": 9,
+  "cells": [
+    "C0 the disposable shapes equal production: the live columns, content_chk and the write guard md5",
+    "C1 before 29 (070 reproduced): the API's scrub fails 23514 for every deleted type; a deletion leaves its check open",
+    "C2 29 refuses a drifted constraint and changes nothing; applies once; a re-run changes nothing",
+    "C3 after 29: the scrub passes for every deleted type and keeps the access mode; an active or archived row still cannot be content-free; the 2.2.3 patch fails 23502",
+    "C4 settle: a deleted resource's checking or operational hold is cancelled; everything else is untouched",
+    "C5 the live write guard still refuses a direct state change (RMS02)",
+    "C6 the backfill settled exactly the already-deleted operational hold",
+    "C7 catalog: SECURITY DEFINER, EXECUTE for no API role; D-066: as service_role a deletion settles and the scrub passes",
+    "C8 rollback: NOT VALID with scrubbed rows kept; trigger gone; cancelled stays; second rollback no-op; re-apply; clean restore = live md5"
+  ]
+}

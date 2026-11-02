@@ -1,0 +1,4 @@
+The iMac's reviewer extension (#1791 artifact reviewer-extension.txt, sha256 cc4d4249...), appended unchanged to a temporary
+copy of this tree's tests/heldPostReads.test.mjs (fixture write disabled) and run with the placeholder env:
+  56 passed / 56  (this tree's 34 + the reviewer's 22, including the 8 that failed on c7b10e88: 735 x3, 736 x1, 737 x4)
+The temporary copy was deleted after the run.

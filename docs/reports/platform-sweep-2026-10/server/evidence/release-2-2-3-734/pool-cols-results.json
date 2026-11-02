@@ -1,0 +1,23 @@
+{
+ "startedAt": "2026-11-02T08:31:40.613Z",
+ "readOnly": "on",
+ "identity": "audit",
+ "sessionRole": "rora_audit_ro",
+ "result": {
+  "cols": {
+   "label": "cols",
+   "ok": true,
+   "rows": [
+    {
+     "proname": "all_verse_posts_with_users_and_likes",
+     "res": "TABLE(id integer, user_id integer, verse_subaccount_id integer, post_type text, text_content text, media jsonb, hashtags text[], created_at timestamp with time zone, like_count integer, comment_count integer, view_count integer, save_count integer, liked_by_me boolean, user_profile jsonb, content_family text, layout_family text, focus_mode text, composition_mode text, video_duration_class text)"
+    },
+    {
+     "proname": "all_verse_posts_with_users_and_likes_v2",
+     "res": "TABLE(id integer, user_id integer, verse_subaccount_id integer, post_type text, text_content text, media jsonb, hashtags text[], created_at timestamp with time zone, like_count integer, comment_count integer, view_count integer, save_count integer, liked_by_me boolean, user_profile jsonb, content_family text, layout_family text, focus_mode text, composition_mode text, video_duration_class text)"
+    }
+   ],
+   "rowCount": 2
+  }
+ }
+}

@@ -161,6 +161,7 @@ import {
   PERSONA_POST_SCAN_CAP,
   filterPostItemsForReader,
   filterPostRowsForReader,
+  readPostItemsForViewer,
 } from "./services/postReaderAccess.js";
 import { mutateOwnedComment } from "../shared/commentMutationModel.js";
 import { applyContentAccess, guardSingleContent } from "../roraArch/services/contentAccessService.js";
@@ -4480,8 +4481,10 @@ async function buildTrackerDetails({
     });
 
     const allPostsRaw = await verseModel.getVersePostsForSubaccount(userId, subAcc.id);
+    // PS-SEC-API-071 sibling: the tracker's community posts come from the same unfiltered template pool (no
+    // moderation, no visibility); the reader rule applies, and the viewer's own posts get the owner projection.
     const allPosts = await filterPostsByPrivateAccess({
-      posts: allPostsRaw,
+      posts: await readablePostItemsForViewer(allPostsRaw, subAcc, { getId: pickPostIdFromPost }),
       viewerSubAcc: subAcc,
       verseType,
     });
@@ -8589,8 +8592,11 @@ export async function getVersePosts(req, res) {
       return sendError(res, traceId, 500, "Failed to load verse posts");
     }
 
+    // PS-SEC-API-071 sibling (corrects a0e2b791 §9.2): the pool RPCs (all_verse_posts_with_users_and_likes, _v2)
+    // read no moderation state and, on the predefined path, no visibility. The reader rule applies; the viewer's
+    // own posts get the owner projection (PS-FUNC-API-734).
     const visiblePosts = await filterPostsByPrivateAccess({
-      posts,
+      posts: await readablePostItemsForViewer(posts, subAcc, { getId: pickPostIdFromPost }),
       viewerSubAcc: subAcc,
       verseType,
     });
@@ -12239,7 +12245,7 @@ async function serveFeedFromCandidates({
     // Account privacy and mutual-follow live here and only here.
     accepted = await obs.track(
       FEED_STAGES.VISIBILITY,
-      () => filterPostsByPrivateAccess({ posts: rows, viewerSubAcc: subAcc, verseType }),
+      async () => filterPostsByPrivateAccess({ posts: await readableCandidateRows(rows, subAcc), viewerSubAcc: subAcc, verseType }),
       { roundTrips: 2, rows: (r) => (Array.isArray(r) ? r.length : 0) },
     );
 
@@ -13365,7 +13371,7 @@ async function fetchBoundedRelated({
   }
 
   const authorized = await filterPostsByPrivateAccess({
-    posts: rows,
+    posts: await readableCandidateRows(rows, subAcc),
     viewerSubAcc: subAcc,
     verseType,
   });
@@ -13437,7 +13443,8 @@ async function servePostFocusFromPrimitives({
   const [authorized, relatedResult] = await Promise.all([
     obs.track(
       FEED_STAGES.VISIBILITY,
-      () => filterPostsByPrivateAccess({ posts: [detail], viewerSubAcc: subAcc, verseType }),
+      // PS-SEC-API-737 audit: the reader rule first (on a self-Verse the detail RPC applies no visibility).
+      async () => filterPostsByPrivateAccess({ posts: await readableCandidateRows([detail], subAcc), viewerSubAcc: subAcc, verseType }),
       { roundTrips: 2 },
     ),
     fetchBoundedRelated({
@@ -13703,7 +13710,9 @@ export async function getPostFocusBoardMatches(req, res) {
     if (!detail) return sendError(res, traceId, 404, "Post not found");
 
     // Authority still applies: board matches describe a post, so a viewer who
-    // may not see the post may not see them either.
+    // may not see the post may not see them either. PS-SEC-API-737 audit: the reader rule first (self-Verse
+    // visibility, pending decisions).
+    if (!(await readableCandidateRows([detail], subAcc)).length) return sendError(res, traceId, 404, "Post not found");
     const authorized = await filterPostsByPrivateAccess({
       posts: [detail], viewerSubAcc: subAcc, verseType,
     });
@@ -13769,6 +13778,13 @@ export async function getWatchPostItem(req, res) {
       if (access.visibilityDenied) return sendError(res, traceId, 404, "Post not found");
       return res.status(403).json({ error: "Account is private", traceId, privacy: access.access });
     }
+    // PS-SEC-API-737 audit: the watch page read the raw row (get_verse_post) behind contact, self-Verse and privacy
+    // checks only, so another viewer received a held, removed or (predefined) Only-me post in full. The reader rule
+    // (the author keeps their own; a removed post stays not found, as in Post Focus) and the age rule apply.
+    const [readable] = await readablePostItemsForViewer([post], viewerSubAcc);
+    if (!readable || readable._moderation?.viewerVisibility === "removed_notice") return sendError(res, traceId, 404, "Post not found");
+    const ageGuard = await guardSingleContent(post, req, { metadataOf: (row) => row?.metadata ?? null });
+    if (!ageGuard.item) return sendError(res, traceId, 404, "Post not found");
 
     const [comments, likedByMe] = await Promise.all([
       verseModel.getInteractionsForPost({
@@ -13781,7 +13797,10 @@ export async function getWatchPostItem(req, res) {
 
     const filteredComments = await filterComments(comments || [], userId);
 
-    const username = pickUserHandle(post);
+    // PS-FUNC-API-072 (release 2.2.3): this handler called getFeedItem's local pickUserHandle / pickCaption, so
+    // every read that passed the checks above answered 500 (ReferenceError). The module-level helpers are the same
+    // functions; the reader rule and the age rule above still decide who gets here.
+    const username = pickUserHandleFromPost(post);
 
     return res.json({
       traceId,
@@ -13789,7 +13808,7 @@ export async function getWatchPostItem(req, res) {
         id: post.id,
         post_type: post.post_type || "post",
         text_content: post.text_content ?? null,
-        caption: pickCaption(post),
+        caption: pickCaptionFromPost(post),
         media: post.media ?? null,
 
         user_id: post.user_id ?? null,
@@ -15041,6 +15060,12 @@ export async function getAestheticPost(req, res) {
       if (access.visibilityDenied) return res.status(404).json({ ok: false, error: "Post not found" });
       return res.status(403).json({ ok: false, error: "Account is private", privacy: access.access });
     }
+    // PS-SEC-API-737 audit: resolvePostPrivateAccess skips post visibility on the predefined path, so another account
+    // opened a predefined Only-me post by id here. The reader rule first (the author keeps their own; the read filter
+    // below still gives the author their owner view).
+    if (!(await readPostItemsForViewer([postRow], { viewerSubAcc })).readable.length) {
+      return res.status(404).json({ ok: false, error: "Post not found" });
+    }
 
     const filteredPost = await filterSinglePost(postRow, userId);
     if (!filteredPost) return res.status(404).json({ ok: false, error: "Post not found" });
@@ -15250,6 +15275,15 @@ export async function likeVersePost(req, res) {
   }
 }
 
+/**
+ * PS-SEC-API-071 class: may this viewer read this one post (the reader rule of postReaderAccess.js)? The author
+ * always may; anyone else only when its moderation state is visible and released and its visibility admits them.
+ * Throws when the moderation state or the post row cannot be read (the caller answers 500, never the comments).
+ */
+async function viewerMayReadPost(post, viewerSubAcc) {
+  return (await filterPostItemsForReader([post], { viewerSubAcc })).length > 0;
+}
+
 export async function getVersePostComments(req, res) {
   const traceId = getTraceId(req, res);
 
@@ -15282,6 +15316,11 @@ export async function getVersePostComments(req, res) {
       if (postAccess.visibilityDenied) return sendError(res, traceId, 404, "Post not found");
       return res.status(403).json({ error: "Account is private", traceId, privacy: postAccess.access });
     }
+    // PS-SEC-API-071 class (release 2.2.3): the comments of a post follow the post's reader rule. A viewer who may
+    // not read the post (held by its checks, removed, Only-me, outside its self-Verse audience) gets the same 404 as
+    // Post Focus, and no comment. The author and every permitted reader are unchanged. Fails closed (an unreadable
+    // moderation state answers 500).
+    if (!(await viewerMayReadPost(postForAccess, viewerSubAcc))) return sendError(res, traceId, 404, "Post not found");
 
     const comments = await verseModel.getInteractionsForPost({
       postId,
@@ -15342,6 +15381,9 @@ export async function createVersePostComment(req, res) {
       if (postAccess.visibilityDenied) return sendError(res, traceId, 404, "Post not found");
       return res.status(403).json({ error: "Account is private", traceId, privacy: postAccess.access });
     }
+    // PS-SEC-API-071 class (release 2.2.3): nobody comments on a post they may not read (and so never learns, by a
+    // 201, that a held or Only-me post exists, or notifies its author through it). Same rule and 404 as the read.
+    if (!(await viewerMayReadPost(post, viewerSubAcc))) return sendError(res, traceId, 404, "Post not found");
 
     let md = post?.metadata;
     if (typeof md === "string") {
@@ -15666,7 +15708,7 @@ async function buildTrendingSection({ ctx, subAcc, obs, limit }) {
   );
 
   const authorized = await filterPostsByPrivateAccess({
-    posts: rows, viewerSubAcc: subAcc, verseType,
+    posts: await readableCandidateRows(rows, subAcc), viewerSubAcc: subAcc, verseType,
   });
 
   const items = authorized.slice(0, limit).map((row) => ({
@@ -15725,7 +15767,14 @@ async function buildBoundedEmergentPool({ ctx, subAcc, obs, poolSize }) {
 
   if (!rows.length) return { posts: [], featsByPostId: new Map() };
 
-  const ids = rows.map((r) => r.id);
+  // PS-SEC-API-737 audit: the explore seeds expose each chosen post's cover image and id, and this pool had no
+  // authority pass at all (no privacy, blocks or self-Verse visibility). The same reads as the feed.
+  const readable = await filterPostsByPrivateAccess({
+    posts: await readableCandidateRows(rows, subAcc), viewerSubAcc: subAcc, verseType: ctx.verseType,
+  });
+  if (!readable.length) return { posts: [], featsByPostId: new Map() };
+
+  const ids = readable.map((r) => r.id);
   const feats = await obs.track(
     "emergent.features",
     () => chunkedGetFeedPostFeatures(ids, ctx.verseType),
@@ -15733,7 +15782,7 @@ async function buildBoundedEmergentPool({ ctx, subAcc, obs, poolSize }) {
   );
 
   return {
-    posts: rows,
+    posts: readable,
     featsByPostId: new Map((feats || []).map((f) => [String(f.post_id), f])),
   };
 }
@@ -16900,19 +16949,29 @@ export async function listBoards(req, res) {
       ? boards
       : (boards || []).filter((b) => !b?.isPrivate);
 
-    // PS-SEC-API-071 sibling: the reader rule once over every preview item (the viewer's own posts are kept).
-    const readableItemIds = new Set((await filterPostItemsForReader(
-      (safeBoards || []).flatMap((board) => (Array.isArray(board?.items) ? board.items : [])),
-      { viewerSubAcc },
-    )).map((item) => String(item.id)));
+    // PS-SEC-API-071 sibling + PS-FUNC-API-734: the reader rule once over every preview item; the viewer's own
+    // posts get the owner projection. Each item keeps its board through a private tag.
+    const BOARD_INDEX = Symbol("board index");
+    const readablePreviews = await readablePostItemsForViewer(
+      (safeBoards || []).flatMap((board, index) => (Array.isArray(board?.items) ? board.items : [])
+        .map((item) => ({ ...item, [BOARD_INDEX]: index }))),
+      viewerSubAcc,
+    );
+    const previewsByBoard = new Map();
+    for (const item of readablePreviews) {
+      const index = item[BOARD_INDEX];
+      const { [BOARD_INDEX]: _index, ...clean } = item;
+      if (!previewsByBoard.has(index)) previewsByBoard.set(index, []);
+      previewsByBoard.get(index).push(clean);
+    }
 
     const boardsWithVisibleItems = await Promise.all(
-      (safeBoards || []).map(async (board) => {
+      (safeBoards || []).map(async (board, index) => {
         const items = Array.isArray(board?.items) ? board.items : [];
         if (!items.length) return board;
 
         const visibleItems = await filterPostsByPrivateAccess({
-          posts: items.filter((item) => readableItemIds.has(String(item?.id))),
+          posts: previewsByBoard.get(index) || [],
           viewerSubAcc,
           verseType,
         });
@@ -17015,9 +17074,10 @@ export async function getBoard(req, res) {
 
     let safeBoard = board;
     if (Array.isArray(board?.items) && board.items.length) {
-      // PS-SEC-API-071 sibling: the reader rule for every board item (the viewer's own posts are kept).
+      // PS-SEC-API-071 sibling + PS-FUNC-API-734: the reader rule for every board item; the viewer's own posts
+      // get the owner projection.
       const visibleItems = await filterPostsByPrivateAccess({
-        posts: await filterPostItemsForReader(board.items, { viewerSubAcc }),
+        posts: await readablePostItemsForViewer(board.items, viewerSubAcc),
         viewerSubAcc,
         verseType,
       });
@@ -17479,6 +17539,83 @@ export async function getMyBoardSavesForPost(req, res) {
   }
 }
 
+/**
+ * PS-FUNC-API-734 (#286): the author's OWN posts in any list, through the read filter's owner view, in ONE shape:
+ * every own post carries `_moderation`; a held post keeps its content (it renders as posted); a removed post is
+ * redacted (caption/text "[This content has been removed]", media [], mediaUrl null, viewerVisibility
+ * "removed_notice"), so the app shows its generic removal notice. `user_id` is supplied for the owner check when an
+ * item shape lacks it, and removed again. Fails closed like every read-filter list (an unreadable moderation state
+ * yields no own items).
+ */
+export async function projectOwnPosts(items, viewerUserId) {
+  const list = Array.isArray(items) ? items : [];
+  if (!list.length) return [];
+  const lacking = new Set(list.filter((item) => item?.user_id == null).map((item) => String(item?.id)));
+  const viewed = await filterPosts(
+    list.map((item) => (item?.user_id == null ? { ...item, user_id: viewerUserId } : item)),
+    viewerUserId,
+  );
+  return viewed.map((post) => {
+    let out = post;
+    if (lacking.has(String(post?.id))) {
+      const { user_id: _supplied, ...rest } = post;
+      out = rest;
+    }
+    return out?._moderation?.viewerVisibility === "removed_notice" && "mediaUrl" in out ? { ...out, mediaUrl: null } : out;
+  });
+}
+
+/**
+ * PS-SEC-API-737 audit (071 class): the feed candidate SQL (verse_feed_candidates_v1, verse_post_detail_v1) keeps
+ * only moderation-visible rows and, on the PREDEFINED path only, public-or-own visibility; on a self-Verse it applies
+ * no visibility at all and defers to Node, but its consumers ran only the privacy pass (filterPostsByPrivateAccess),
+ * which never applies the self-Verse rule. So another member's owner_only or Reader-archived post reached the ranked
+ * feed, Post Focus by id, the related strip, trending and the explore seeds. Every candidate consumer passes its rows
+ * through the reader rule first (no own projection: candidate rows are already visible).
+ */
+async function readableCandidateRows(rows, viewerSubAcc) {
+  return (await readPostItemsForViewer(rows, { viewerSubAcc })).readable;
+}
+
+/**
+ * PS-SEC-API-737 (release 2.2.3): the full Verse post reader authority for callers outside this module (Main
+ * Overview board previews): the reader rule, the viewer's own items through projectOwnPosts, then lifecycle,
+ * contact and account privacy (filterPostsByPrivateAccess). Never a mixed-author list straight into
+ * projectOwnPosts: ownership comes from the post rows, not from the item.
+ */
+export async function readPostItemsWithAuthority(items, viewerSubAcc, { verseType, getId } = {}) {
+  return filterPostsByPrivateAccess({
+    posts: await readablePostItemsForViewer(items, viewerSubAcc, getId ? { getId } : {}),
+    viewerSubAcc,
+    verseType,
+  });
+}
+
+/**
+ * PS-SEC-API-071 + PS-FUNC-API-734: the one read for a list of posts a viewer did not necessarily write (board
+ * items, saved posts, a Verse post pool). The reader rule (postReaderAccess.js) drops what the viewer may not read;
+ * the viewer's own items then go through projectOwnPosts. Order is kept. Lifecycle, contact and privacy follow at
+ * the caller (filterPostsByPrivateAccess), as before.
+ */
+async function readablePostItemsForViewer(items, viewerSubAcc, { getId = (item) => item?.id } = {}) {
+  const { readable, ownIds } = await readPostItemsForViewer(items, { viewerSubAcc, getId });
+  if (!ownIds.size) return readable;
+  const viewerUserId = Number(viewerSubAcc?.user_id ?? viewerSubAcc?.userId);
+  const isOwn = (item) => ownIds.has(String(getId(item)));
+  const projected = await projectOwnPosts(readable.filter(isOwn), viewerUserId);
+  const byPosition = new Map();
+  for (const post of projected) {
+    const key = String(getId(post));
+    if (!byPosition.has(key)) byPosition.set(key, []);
+    byPosition.get(key).push(post);
+  }
+  return readable.flatMap((item) => {
+    if (!isOwn(item)) return [item];
+    const next = byPosition.get(String(getId(item)))?.shift();
+    return next ? [next] : [];
+  });
+}
+
 function isOwnPersona(viewerSubAcc, targetSubAcc) {
   if (viewerSubAcc?.id == null || targetSubAcc?.id == null) return false;
   return String(viewerSubAcc.id) === String(targetSubAcc.id);
@@ -17585,8 +17722,7 @@ export async function getSubAccountPosts(req, res) {
 
     // The author's own list (#286): every own post, through the read filter's owner view, so a held post renders
     // as posted and only a removed one carries its notice (`_moderation`, as on every other owner read).
-    const ownView = (await filterPosts(posts, userId)).map((post) => (
-      post?._moderation?.viewerVisibility === "removed_notice" ? { ...post, mediaUrl: null } : post));
+    const ownView = await projectOwnPosts(posts, userId);
 
     return res.json({
       ok: true,
@@ -17649,7 +17785,7 @@ export async function getSubAccountSavedPosts(req, res) {
     // PS-SEC-API-071 sibling: a saved post is another person's post; the reader rule applies (the viewer's own
     // posts are kept).
     const visiblePosts = await filterPostsByPrivateAccess({
-      posts: await filterPostItemsForReader(savedPosts, { viewerSubAcc: me }),
+      posts: await readablePostItemsForViewer(savedPosts, me),
       viewerSubAcc: me,
       verseType,
     });

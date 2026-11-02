@@ -1,0 +1,62 @@
+{
+ "migration": "28",
+ "file": "PLATFORM_SWEEP_2026-11-02_28_room_media_seat_binding.sql",
+ "mode": "after",
+ "readOnly": "on",
+ "startedAt": "2026-11-02T15:48:20.099Z",
+ "parsed": {
+  "tables": 0,
+  "rls": 0,
+  "indexes": 0,
+  "triggers": 0,
+  "functions": 0,
+  "dropped": 0,
+  "columns": 0,
+  "grants": 0
+ },
+ "unparsed": [],
+ "passed": 10,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "md5(pg_get_functiondef(authorize_owned_media_v4)) = 24efe4ded642666129bc61c2e184ef2d (the patched md5)",
+   "pass": true
+  },
+  {
+   "name": "the marker '/* PS-SWEEP 28 732 */' occurs 3 times",
+   "pass": true
+  },
+  {
+   "name": "none of the three original anchors remains",
+   "pass": true
+  },
+  {
+   "name": "v4 kept: owner postgres, SECURITY DEFINER, search_path=public (as before 28)",
+   "pass": true
+  },
+  {
+   "name": "v4 EXECUTE: postgres and service_role only (as before 28)",
+   "pass": true
+  },
+  {
+   "name": "authorize_owned_media EXECUTE: postgres and service_role only",
+   "pass": true
+  },
+  {
+   "name": "v2 and v3 unchanged in their callers: authorize_owned_media still calls v4 only",
+   "pass": true
+  },
+  {
+   "name": "D-066 service_role (READ ONLY): authorize_owned_media(<random uuid>, 0) executes (no 42501) and grants nothing for an object that does not exist (0 rows: it returns a set)",
+   "pass": true
+  },
+  {
+   "name": "D-066 anon: authorize_owned_media -> 42501",
+   "pass": true
+  },
+  {
+   "name": "D-066 authenticated: authorize_owned_media -> 42501",
+   "pass": true
+  }
+ ]
+}

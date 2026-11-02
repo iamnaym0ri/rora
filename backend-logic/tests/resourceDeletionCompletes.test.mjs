@@ -57,9 +57,11 @@ describe("PS-FUNC-API-070: the removal names its step, codes only, and finishes 
   test("the scrub is the one shared patch: no content, no storage pointer, the cleanup record", () => {
     expect(resourceCleanupPatch("removed")).toEqual({
       title: "[deleted]", description: null, url: null, storage_bucket: null, storage_object_key: null,
-      storage_public_url: null, storage_access_mode: null, mime_type: null, size_bytes: null,
+      storage_public_url: null, mime_type: null, size_bytes: null,
       original_filename: null, checksum: null, metadata: { cleanupStatus: "complete", bytesDisposition: "removed" },
     });
+    // 2.2.4 (070): storage_access_mode is NOT NULL live; the scrub keeps it (never nulls a NOT NULL column).
+    expect(Object.prototype.hasOwnProperty.call(resourceCleanupPatch("removed"), "storage_access_mode")).toBe(false);
     expect(read("../verseArch/resources/verseResourceService.js")).toMatch(/patch: resourceCleanupPatch\(bytesDisposition\)/);
   });
 

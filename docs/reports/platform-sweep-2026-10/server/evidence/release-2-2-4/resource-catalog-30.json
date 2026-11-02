@@ -1,0 +1,283 @@
+{
+ "startedAt": "2026-11-02T18:07:33.044Z",
+ "sessionRole": "rora_audit_ro",
+ "columns": [
+  {
+   "c": "id",
+   "t": "uuid",
+   "nn": true,
+   "def": "gen_random_uuid()"
+  },
+  {
+   "c": "verse_id",
+   "t": "bigint",
+   "nn": true,
+   "def": null
+  },
+  {
+   "c": "recipe_instance_id",
+   "t": "uuid",
+   "nn": false,
+   "def": null
+  },
+  {
+   "c": "resource_type",
+   "t": "text",
+   "nn": true,
+   "def": null
+  },
+  {
+   "c": "title",
+   "t": "text",
+   "nn": true,
+   "def": null
+  },
+  {
+   "c": "description",
+   "t": "text",
+   "nn": false,
+   "def": null
+  },
+  {
+   "c": "url",
+   "t": "text",
+   "nn": false,
+   "def": null
+  },
+  {
+   "c": "storage_bucket",
+   "t": "text",
+   "nn": false,
+   "def": null
+  },
+  {
+   "c": "storage_object_key",
+   "t": "text",
+   "nn": false,
+   "def": null
+  },
+  {
+   "c": "storage_public_url",
+   "t": "text",
+   "nn": false,
+   "def": null
+  },
+  {
+   "c": "mime_type",
+   "t": "text",
+   "nn": false,
+   "def": null
+  },
+  {
+   "c": "size_bytes",
+   "t": "bigint",
+   "nn": false,
+   "def": null
+  },
+  {
+   "c": "original_filename",
+   "t": "text",
+   "nn": false,
+   "def": null
+  },
+  {
+   "c": "checksum",
+   "t": "text",
+   "nn": false,
+   "def": null
+  },
+  {
+   "c": "created_by_user_id",
+   "t": "bigint",
+   "nn": false,
+   "def": null
+  },
+  {
+   "c": "created_by_subaccount_id",
+   "t": "bigint",
+   "nn": false,
+   "def": null
+  },
+  {
+   "c": "visibility",
+   "t": "text",
+   "nn": true,
+   "def": "'members'::text"
+  },
+  {
+   "c": "status",
+   "t": "text",
+   "nn": true,
+   "def": "'active'::text"
+  },
+  {
+   "c": "moderation_status",
+   "t": "text",
+   "nn": true,
+   "def": "'clean'::text"
+  },
+  {
+   "c": "metadata",
+   "t": "jsonb",
+   "nn": true,
+   "def": "'{}'::jsonb"
+  },
+  {
+   "c": "created_at",
+   "t": "timestamp with time zone",
+   "nn": true,
+   "def": "now()"
+  },
+  {
+   "c": "updated_at",
+   "t": "timestamp with time zone",
+   "nn": true,
+   "def": "now()"
+  },
+  {
+   "c": "archived_at",
+   "t": "timestamp with time zone",
+   "nn": false,
+   "def": null
+  },
+  {
+   "c": "deleted_at",
+   "t": "timestamp with time zone",
+   "nn": false,
+   "def": null
+  },
+  {
+   "c": "storage_access_mode",
+   "t": "text",
+   "nn": true,
+   "def": "'public'::text"
+  },
+  {
+   "c": "client_operation_id",
+   "t": "uuid",
+   "nn": false,
+   "def": null
+  },
+  {
+   "c": "client_request_hash",
+   "t": "text",
+   "nn": false,
+   "def": null
+  },
+  {
+   "c": "client_requested_placement",
+   "t": "jsonb",
+   "nn": false,
+   "def": null
+  }
+ ],
+ "checks": [
+  {
+   "n": "verse_resources_content_chk",
+   "k": "c",
+   "v": true,
+   "d": "CHECK ((((resource_type = 'link'::text) AND (url IS NOT NULL) AND (length(TRIM(BOTH FROM url)) > 0)) OR ((resource_type = 'text'::text) AND (((description IS NOT NULL) AND (length(TRIM(BOTH FROM description)) > 0)) OR (metadata ? 'body'::text))) OR ((resource_type = ANY (ARRAY['file'::text, 'image'::text, 'pdf'::text])) AND (storage_object_key IS NOT NULL) AND (length(TRIM(BOTH FROM storage_object_key)) > 0)) OR (status = 'deleted'::text)))",
+   "m": "ea9eee9aad69c05f2b17d6caac94e2b7"
+  },
+  {
+   "n": "verse_resources_moderation_chk",
+   "k": "c",
+   "v": true,
+   "d": "CHECK ((moderation_status = ANY (ARRAY['clean'::text, 'removed'::text])))",
+   "m": "25cafb7396d55889b9d7b9dd0e763548"
+  },
+  {
+   "n": "verse_resources_pkey",
+   "k": "p",
+   "v": true,
+   "d": "PRIMARY KEY (id)",
+   "m": "4c6419b3704337bbfe50f018842a9ad3"
+  },
+  {
+   "n": "verse_resources_recipe_instance_fk",
+   "k": "f",
+   "v": true,
+   "d": "FOREIGN KEY (recipe_instance_id) REFERENCES verse_recipe_instances(id) ON DELETE SET NULL",
+   "m": "46feb3497d460e64b825c94c806eae0c"
+  },
+  {
+   "n": "verse_resources_status_chk",
+   "k": "c",
+   "v": true,
+   "d": "CHECK ((status = ANY (ARRAY['active'::text, 'archived'::text, 'deleted'::text])))",
+   "m": "3743eacf034b7f194c144ef82b07a7bd"
+  },
+  {
+   "n": "verse_resources_storage_access_mode_chk",
+   "k": "c",
+   "v": true,
+   "d": "CHECK ((storage_access_mode = ANY (ARRAY['public'::text, 'private'::text])))",
+   "m": "8f65b3f43c6bd03d1e9edfea8c334b22"
+  },
+  {
+   "n": "verse_resources_title_chk",
+   "k": "c",
+   "v": true,
+   "d": "CHECK ((length(TRIM(BOTH FROM title)) > 0))",
+   "m": "953f706e843f3b28f0c455ea33e32275"
+  },
+  {
+   "n": "verse_resources_type_chk",
+   "k": "c",
+   "v": true,
+   "d": "CHECK ((resource_type = ANY (ARRAY['link'::text, 'text'::text, 'file'::text, 'image'::text, 'pdf'::text])))",
+   "m": "7f7818e7b9e5f6db09f7241c269a9b49"
+  },
+  {
+   "n": "verse_resources_visibility_chk",
+   "k": "c",
+   "v": true,
+   "d": "CHECK ((visibility = ANY (ARRAY['owner_only'::text, 'members'::text, 'public'::text])))",
+   "m": "1c53551716631fd0e6b99f599cf92b20"
+  }
+ ],
+ "triggers": [
+  {
+   "n": "guard_account_content_write",
+   "t": 23,
+   "e": "O",
+   "f": "guard_account_content_write"
+  },
+  {
+   "n": "media_cache_invalidation",
+   "t": 29,
+   "e": "O",
+   "f": "media_authority_change_v2"
+  },
+  {
+   "n": "media_reference_fence",
+   "t": 31,
+   "e": "O",
+   "f": "media_reference_guard_v1"
+  },
+  {
+   "n": "media_reference_index",
+   "t": 29,
+   "e": "O",
+   "f": "media_reference_write_v1"
+  },
+  {
+   "n": "media_upload_finalize",
+   "t": 21,
+   "e": "O",
+   "f": "finalize_media_upload_reference_v1"
+  },
+  {
+   "n": "queue_deleted_resource_media",
+   "t": 17,
+   "e": "O",
+   "f": "queue_deleted_resource_media_v1"
+  },
+  {
+   "n": "settle_deleted_resource_admission",
+   "t": 17,
+   "e": "O",
+   "f": "settle_deleted_resource_admission_v1"
+  }
+ ]
+}

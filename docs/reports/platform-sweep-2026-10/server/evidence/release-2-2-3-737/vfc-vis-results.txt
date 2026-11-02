@@ -1,0 +1,6 @@
+_vfc_candidates d069ac2f667c5ae1951f3a3bcaa039c9 null
+_vfc_candidates_latest f832099beebde4f68fbe67d4fd022e91 null
+_vfc_candidates_trending dabce857584eb74c3cb89da12ec50b7f null
+_vfc_candidates_vector 5f75297368fee4690ceb9fc9d315bef2 null
+verse_feed_candidates_v1 e581b49963e609fefee10889016d484c ["p.visibility = 'public'","p.visibility IS NULL"]
+identity audit on

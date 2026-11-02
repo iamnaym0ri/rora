@@ -1,0 +1,40 @@
+[
+ {
+  "workflow": "Secret Scan",
+  "id": 41468420153,
+  "event": "push",
+  "attempt": 1,
+  "conclusion": "success",
+  "jobs": [
+   "History Secret Scan=success@a1",
+   "Tracked Source Secret Guardrail=success@a1"
+  ]
+ },
+ {
+  "workflow": "Rora Backend Suites",
+  "id": 41468419831,
+  "event": "push",
+  "attempt": 1,
+  "conclusion": "success",
+  "jobs": [
+   "Backend Vitest (whole suite)=success@a1",
+   "Embed Worker Proofs=success@a1",
+   "Legal Artifact Integrity=success@a1",
+   "Security Node Suites=success@a1"
+  ]
+ },
+ {
+  "workflow": "Rora Baseline Checks",
+  "id": 41468419663,
+  "event": "push",
+  "attempt": 2,
+  "conclusion": "success",
+  "jobs": [
+   "Protected Data Codec=success@a2",
+   "Backend Syntax Gate=success@a2",
+   "Public Schema Exposure Gate=skipped@a2",
+   "Admin Control Plane=success@a2",
+   "Frontend Lint And Build=success@a2"
+  ]
+ }
+]

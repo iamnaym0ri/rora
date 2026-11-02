@@ -2,7 +2,110 @@
 
 Read this first after any fresh session or retry. Then do the start-of-turn check: if the task's work is already committed and pushed, publish the owed handoff and stop.
 
-## 1. RESUME HERE (updated 2 Nov, exec `server-mvyxipa1-v3xhy` a2)
+## 1. RESUME HERE (2 Nov, server-mvzloxpq-q4c7n: 2.2.4 binding fold)
+
+- Phase 3, PLATFORM-SWEEP manifest revision 3. Server now runs Codex; no subagents.
+- Current task: `server-contract-request`, input android #1825, commit
+  `3b01193147298def40419770b18b569e76111a3b`; approved scope = ONLY its six legal
+  bindings plus server reports. Base `67101a60818a2d3e73b604315fafd83aa0ec030b`
+  already passed iMac #1824. Prior server handoff #1822; this execution owes ONE
+  `server-source` handoff (causation `9a9b002b-e37e-4931-92a5-0abd1941a824`).
+- Current source = the commit containing this section, fast-forward from 67101a60
+  on `server/platform-sweep-22`; `server/platform-sweep-22-r` also carries the
+  exact source for full push CI. Read the board by execution ID before retrying:
+  if posted, do not repeat the fold or build. No main/prod-pin push.
+- Completed: exactly five existing binding hashes and new `stageTransport.js`;
+  357 bindings, activationAllowed=false. Four input artifact hashes and all 25
+  client request hashes verified; 19 unchanged. No backend/client/migration or
+  other release.json field change. Report: `release-2-2-4-source.md` section 6;
+  evidence: `evidence/release-2-2-4-bindings/` (request, receipt, runnable verifier).
+- Checks: combined legal PASS 357, freeze 9813/9813, ciGate 11/11 on Node22.23.4.
+  Server-only legal fails exactly the five changed hashes + missing new module.
+  Exact-head CI is read after push; its result and IDs belong to this handoff.
+  Only those fold failures in legal/frontend guard are excepted on server-only
+  source. Final client/release CI must be fully green.
+- Local client-build-check denied by check_go (not an allowed action for this
+  task). No local build or bypass. SSH dry-run push passed; disk free 785 GiB.
+- Next: Android incorporates once, ordinary guarded build and exact-head CI,
+  ONE cumulative client-source from f147a603. iMac binding-only delta review
+  carries #1824. Coordinator now reviews client contract/security. Assembly
+  happens only when dispatched; no deploy, variable, production write or email.
+- Release 2.2.4 server repairs already in 67101a60: 732 room-only authority
+  (migration 30; apply only at grant), 070 cleanup preserves storage_access_mode,
+  protectedTokens fixture flake and two unused comment writers removed.
+  Do not redo these proofs: section 1-5 of source report and #1824 carry.
+- Open: 740 native-picker and installed/live proof; 732 room image on both phones;
+  070 cleanup completion live at 2.2.4; P3 portal hold label 069. No new fix in this
+  binding task. PS-3.26 in_progress; no verified/accepted claim for 740.
+- Production per receipts (no new live read): R2.2.3
+  `758c6998e` (full SHA available via git), application receipt b40b21fc;
+  owner backend-live #1807, deploy-verified #1809, both phones installed #1814/#1815.
+  Preserve account 28/30, drafts and social ledgers. No phone action this turn.
+- Legal v2 notice and acceptance stay as recorded; activationAllowed=false until
+  the separate activation grant. Never read the release-only credentials in
+  backend-logic/.env. No user email without specific owner approval.
+
+## Historical context below (superseded where section 1 differs)
+
+## History: interrupted 2.2.3 assembly checkpoint
+
+- **Task:** `server-assemble` for release 2.2.3 (coordinator approval: live R2.2.2 `a69e9868` + server-source `f33abfde` (iMac PASS #1772, #1799) + android client-source `f147a603` (client-contract PASS #1789; parity #1788 source/fixture) + iOS native unchanged `35b27392`). Proposal: `release-proposal-2-2-3.md`; checks: `release-2-2-3/assembly-checks.txt`, `release-2-2-3/pgproofs-assembly.txt`.
+- **Built (this exec, a2, after a1 was interrupted by the host outage):**
+  - product commit **`2b3db113f25dcb81883471688cde23828d7ac4de`** = `git commit-tree <merge-tree f33abfde f147a603 = 5802dfeb> -p f33abfde -p f147a603` (no conflict, disjoint paths);
+  - R2.2.3 = one docs-only commit on top: this context file, the proposal and the checks. **Its sha is in the local ref `refs/heads/server/platform-sweep-22-r`** (not checked out).
+  - All CI jobs reproduced locally on an archive of `2b3db113`, all green: frontend build (GO) + lint, syntax, protected data, admin control plane, vitest 3958/3958, 19 pgproofs (336 checks), ciGate 11/11, worker 6/6, legal PASS 356, secret scan 0 findings over 261 files.
+- **NOT PUSHED:** the SSH agent (`~/.ssh/rora-agent.sock`) was empty after the restart, so `git fetch` and `push` were refused. Remote at the last good fetch: `-22` = `-22-r` = `f33abfde`.
+- **Next (on the owner's admin retry, after the agent is reloaded):**
+  1. confirm `origin/server/platform-sweep-22-r` is still `f33abfde`;
+  2. confirm the local R's parent is `2b3db113` and its diff from it is docs-only;
+  3. `git push origin <R>:refs/heads/server/platform-sweep-22-r` (fast-forward from `f33abfde`);
+  4. publish source-ready `release-source` (task `server-assemble`, exec `server-mvz7dsqb-9bl0g`, causation `54bd15eb-a18e-43a4-bd50-cee88586c85c`) with the proposal as the body. Do not rebuild or re-run the checks unless something differs.
+- **Live:** R2.2.2 `a69e9868` (API `3cd52db2`, worker `8cba9d56`, web `dpl_BkGhTMSN…`), `prod-pin` = `a69e9868`. Never touch production in relay turns.
+
+## 1s. Previous handoff (exec `server-mvz693zt-dwgrz`, #1797 `f33abfde`)
+
+- **This handoff:** `server-address-review` for iMac #1795 (CHANGES-REQUIRED on `ad09d856`: PS-TEST-API-738 only) with the coordinator's 2.2.3 decisions (directive 09:21Z). ONE server-source = **delta 5** of 2.2.3, ff from `ad09d856`. Record: `release-2-2-3-source.md` §12.
+  - **738 (test only):** `essentialScheduler.test.mjs` waits on the persisted lease transitions (failure, then success; bounded, throws), tracks and settles in-flight fixture work before cleanup, and keeps every assertion. Adds a no-DB boundary test. Slow-job negative control: the old wait fails as CI did, the new one passes.
+  - **072:** the watch page uses `pickUserHandleFromPost` / `pickCaptionFromPost`, so every allowed read answers 200.
+  - **Comments by post id:** `GET`/`POST /verses/posts/:postId/comments` apply the post's reader rule (`viewerMayReadPost` → `filterPostItemsForReader`). Not readable → 404, no comment, no write. Author and readers are unchanged; fails closed. Edit/delete of one's own comment is unchanged. Main comment routes are already under `visiblePostReferences`.
+  - **739 (new, test only):** `composerStagedMedia.test.mjs` had a fixed expiry `2026-11-02T10:00Z`, so every tree went 4 red from 10:00Z today. It is now relative to the clock, and the class probe found no other time bomb.
+  - Contract `cs6-send-2026-11-02.10`; fixture unchanged (`f3a1ada4`); binding `verseService.js` → `17c2a9a0` (only); 356; `activationAllowed=false`.
+  - Whole vitest **273 files, 3958/3958**; ciGate 11/11; combined (android `f147a603`): legal PASS 356, freeze 9813/9813, operations 18/18; server-only: android's 8 files + POST_CREATED (the #282/#283 pattern).
+  - **Android: nothing to change.**
+- **Server line before this delta:** `-22` = `-22-r` = `ad09d856` (#1793). The client review of android `f147a603` passed (#1789).
+- **Next:**
+  1. the iMac reviews ONLY `ad09d856..head` and reads exact-head CI (rora-Server has no GitHub token);
+  2. android incorporates once (no client change; the fixture pin stays);
+  3. my next client review, then iMac parity (#1788's physical part waits for the 2.2.3 `ios-release`);
+  4. the 2.2.3 assembly on approval: green on EVERY job, combined.
+- **Open (not this turn):**
+  - PS-SEC-API-067 (P3);
+  - the §9.2 P3 notes;
+  - the unmounted `feedService.getPostInteractions` / `createPostInteraction` (P3: delete or gate them if anyone wires them).
+
+## 1q. Previous handoff (exec `server-mvz0ycgs-bsppi`, #1793 `ad09d856`)
+
+- **This handoff:** `server-address-review` for iMac #1791 (CHANGES-REQUIRED on `c7b10e88`). ONE server-source = **delta 4** of 2.2.3, ff from `c7b10e88`. Record: `release-2-2-3-source.md` §11.
+  - **737 (P1):** Overview board previews go through `readPostItemsWithAuthority` (new `verseService` export: reader rule → own projection → lifecycle/blocks/privacy) before anything is returned.
+  - **735:** the Overview `verse.feed.recent` panel, `contentType=posts` and own previews use `projectOwnPosts`.
+  - **736:** `filterRecipePublicationRows` keeps the author's own quarantined work for the author only.
+  - **The 071 audit redone** (§11.4 table). Gaps fixed: self-Verse visibility on every feed-candidate consumer (feed, Post Focus, related, trending, explore seeds, board matches); the watch page (latent); `getAestheticPost` predefined Only-me; the legacy `GET /rora/main/posts` Verse rows.
+  - Tests: `essentialScheduler` de-flaked (bounded poll plus a ≥55 s gap assertion); `recipePublicationRead` updated to 736.
+  - Contract `cs6-send-2026-11-02.9`; fixture unchanged (`f3a1ada4`); binding `verseService.js` → `36875228` (only).
+  - New finding PS-FUNC-API-072 (P2): the watch page answers 500 on every allowed read (`ReferenceError: pickUserHandle`). Not fixed; one-line proposal in §11.4. P3: comments of an unreadable post stay readable by id.
+- **Server line before this delta:** `-22` = `-22-r` = `c7b10e88` (#1786). The client review of android `f147a603` passed (#1789, report on `server/platform-sweep` @ `7f16fce2`).
+- **Next:** the iMac reviews `c7b10e88..head`; android incorporates once (no client change; the fixture pin stays); my next client review; iMac parity (#1788 waits on an owner iPhone step); the 2.2.3 assembly on approval.
+
+## 1r. Previous handoff (exec `server-mvyzss5c-nnymp`, #1786 `c7b10e88`)
+
+- **This handoff:** `server-address-review` for iMac #1780 (CHANGES-REQUIRED on `a0e2b791`: PS-FUNC-API-734). ONE server-source = **delta 3** of 2.2.3, ff from `a0e2b791`. Record: `release-2-2-3-source.md` §10.
+  - **734 fixed:** `projectOwnPosts` (one owner-projection shape) + `readablePostItemsForViewer` (reader rule, then own projection) in board previews, board detail and saved; the persona profile list uses the same `projectOwnPosts`.
+  - **071 correction:** `GET /verses/posts` and the aesthetic tracker's community pool read the unfiltered pool RPCs (no moderation; predefined: no visibility) and now pass through `readablePostItemsForViewer`. §9.2's claim was wrong and is marked corrected.
+  - Contract `cs6-send-2026-11-02.8`; fixture regenerated (+`authorBoardPreviews`); binding `verseService.js` → `081dd53f` (only); 356; `activationAllowed=false`.
+  - UNRESOLVED for the coordinator: the two Main Overview own-post projections (MAIN UI CHANGE PROPOSED, §10.3); Reader/Showcase recipe lists hide the author's own quarantined works (#286 question).
+- **Next:** the iMac reviews ONLY `a0e2b791..head`; android incorporates once (no client change needed for 734) and publishes ONE cumulative client-source from `65c5bb7a`; then my client review, iMac parity, and the 2.2.3 assembly on approval (all CI green on the combined head).
+
+## 1p. Previous handoff (exec `server-mvyxipa1-v3xhy` a2, #1777 `a0e2b791`)
 
 - **Phase:** Phase 3, manifest **revision 3** (brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`; Parts 4-5 override 1-3). **Release 2.2.3 is being built.**
 - **Live production (never touch):** **R2.2.2 `a69e9868`** (grant receipt `c0ec4b4a`; installed in place on both phones, iOS #1763, android #1764). My release-findings #1766 on it opened 2.2.3.
