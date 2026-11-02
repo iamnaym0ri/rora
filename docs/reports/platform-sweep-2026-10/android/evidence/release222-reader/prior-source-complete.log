@@ -1,0 +1,240 @@
+TAP version 13
+# Subtest: actual Reader create publishes a pending private stage immediately without upload-at-Publish
+not ok 1 - actual Reader create publishes a pending private stage immediately without upload-at-Publish
+  ---
+  duration_ms: 201.3393
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222-reader\\source\\rora-frontend\\tests\\contracts\\readerFileComposer.test.mjs:38:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/tests/contracts/readerFileComposer.test.mjs:40:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: actual Reader recovery follows consumed workId without create or deletion
+not ok 2 - actual Reader recovery follows consumed workId without create or deletion
+  ---
+  duration_ms: 102.2559
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222-reader\\source\\rora-frontend\\tests\\contracts\\readerFileComposer.test.mjs:47:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   'old-upload',
+    +   {
+    +     body: FormData {
+    +       [Symbol(state)]: [
+    +         {
+    +           name: 'meta',
+    +           value: '{"verseId":99,"verseType":"anime","idempotencyKey":"immutable-key","caption":"Original prose","hashtags":[],"contentFamily":"text_only","layoutFamily":"column","focusMode":"reader","reader":{"kind":"work","title":"Fixture","excerpt":"","topic":"","topicKey":"","sourceLabel":"","resourceIds":["existing","old"],"discussionEnabled":false}}'
+    +         }
+    +       ]
+    +     },
+    +     url: '/verses/aesthetic/posts/create'
+    +   },
+    -   'prepare',
+        'read:55'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'prepare'
+    1: 'read:55'
+  actual:
+    0: 'old-upload'
+    1:
+      url: '/verses/aesthetic/posts/create'
+      body:
+    2: 'read:55'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/tests/contracts/readerFileComposer.test.mjs:49:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: known publication receipt reads the work before any file status, even after later file removal
+not ok 3 - known publication receipt reads the work before any file status, even after later file removal
+  ---
+  duration_ms: 94.8828
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222-reader\\source\\rora-frontend\\tests\\contracts\\readerFileComposer.test.mjs:51:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   'old-upload',
+        'read:55'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'read:55'
+  actual:
+    0: 'old-upload'
+    1: 'read:55'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/tests/contracts/readerFileComposer.test.mjs:55:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: actual edit references the stage, keeps expected version and idempotency key
+not ok 4 - actual edit references the stage, keeps expected version and idempotency key
+  ---
+  duration_ms: 76.8034
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222-reader\\source\\rora-frontend\\tests\\contracts\\readerFileComposer.test.mjs:57:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        'existing',
+    +   'old'
+    -   'resource-1'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'existing'
+    1: 'resource-1'
+  actual:
+    0: 'existing'
+    1: 'old'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/tests/contracts/readerFileComposer.test.mjs:59:49)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: actual edit pending handler waits for status, reuses identical version/key/payload and closes normally
+not ok 5 - actual edit pending handler waits for status, reuses identical version/key/payload and closes normally
+  ---
+  duration_ms: 74.3034
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222-reader\\source\\rora-frontend\\tests\\contracts\\readerFileComposer.test.mjs:63:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/tests/contracts/readerFileComposer.test.mjs:72:26)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: typed create refusal frees editing, retains prose and marks only the file
+not ok 6 - typed create refusal frees editing, retains prose and marks only the file
+  ---
+  duration_ms: 71.8153
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222-reader\\source\\rora-frontend\\tests\\contracts\\readerFileComposer.test.mjs:75:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + {
+    +   meta: {
+    +     caption: 'Original prose',
+    +     contentFamily: 'text_only',
+    +     focusMode: 'reader',
+    +     hashtags: [],
+    +     idempotencyKey: 'immutable-key',
+    +     layoutFamily: 'column',
+    +     reader: {
+    +       discussionEnabled: false,
+    +       excerpt: '',
+    +       kind: 'work',
+    +       resourceIds: [
+    +         'existing',
+    +         'old'
+    +       ],
+    +       sourceLabel: '',
+    +       title: 'Fixture',
+    +       topic: '',
+    +       topicKey: ''
+    +     },
+    +     verseId: 99,
+    +     verseType: 'anime',
+    +     visibility: undefined
+    +   }
+    + }
+    - null
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ~
+  actual:
+    meta:
+      verseId: 99
+      verseType: 'anime'
+      idempotencyKey: 'immutable-key'
+      caption: 'Original prose'
+      hashtags:
+      contentFamily: 'text_only'
+      layoutFamily: 'column'
+      focusMode: 'reader'
+      reader:
+        kind: 'work'
+        title: 'Fixture'
+        excerpt: ''
+        topic: ''
+        topicKey: ''
+        sourceLabel: ''
+        resourceIds:
+          0: 'existing'
+          1: 'old'
+        discussionEnabled: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/tests/contracts/readerFileComposer.test.mjs:78:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: lost create retains the exact publication request and file identity
+ok 7 - lost create retains the exact publication request and file identity
+  ---
+  duration_ms: 73.1087
+  type: 'test'
+  ...
+# Subtest: Reader source starts stages on pick and exposes no review notice
+ok 8 - Reader source starts stages on pick and exposes no review notice
+  ---
+  duration_ms: 1.8261
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 2
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1140.2754

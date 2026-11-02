@@ -1,0 +1,132 @@
+TAP version 13
+# Subtest: pick persists before upload; pending file publishes as a reference, no multipart file or client claim
+ok 1 - pick persists before upload; pending file publishes as a reference, no multipart file or client claim
+  ---
+  duration_ms: 30.5722
+  type: 'test'
+  ...
+# Subtest: lost response plus reload reads status, reuses resource, never uploads again
+ok 2 - lost response plus reload reads status, reuses resource, never uploads again
+  ---
+  duration_ms: 2.0162
+  type: 'test'
+  ...
+# Subtest: absent: only same saved bytes replay under the same id
+not ok 3 - absent: only same saved bytes replay under the same id
+  ---
+  duration_ms: 2.2229
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222-reader\\source\\rora-frontend\\src\\blocks\\features\\reader\\readerWorkFileStage.test.mjs:46:46'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected rejection.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/src/blocks/features/reader/readerWorkFileStage.test.mjs:48:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: in_flight: only same saved bytes replay under the same id
+not ok 4 - in_flight: only same saved bytes replay under the same id
+  ---
+  duration_ms: 2.8929
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222-reader\\source\\rora-frontend\\src\\blocks\\features\\reader\\readerWorkFileStage.test.mjs:46:46'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected rejection.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/src/blocks/features/reader/readerWorkFileStage.test.mjs:48:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: reserved cannot authorize upload or publish
+ok 5 - reserved cannot authorize upload or publish
+  ---
+  duration_ms: 1.1969
+  type: 'test'
+  ...
+# Subtest: unknown cannot authorize upload or publish
+ok 6 - unknown cannot authorize upload or publish
+  ---
+  duration_ms: 0.5843
+  type: 'test'
+  ...
+# Subtest: expired cannot authorize upload or publish
+ok 7 - expired cannot authorize upload or publish
+  ---
+  duration_ms: 0.6769
+  type: 'test'
+  ...
+# Subtest: discarded cannot authorize upload or publish
+ok 8 - discarded cannot authorize upload or publish
+  ---
+  duration_ms: 0.5266
+  type: 'test'
+  ...
+# Subtest: 503, missing contract and wrong identity never mean absent
+ok 9 - 503, missing contract and wrong identity never mean absent
+  ---
+  duration_ms: 1.5876
+  type: 'test'
+  ...
+# Subtest: consumed status reconciles workId and cannot DELETE or upload
+ok 10 - consumed status reconciles workId and cannot DELETE or upload
+  ---
+  duration_ms: 0.87
+  type: 'test'
+  ...
+# Subtest: discard checks status first; incomplete cleanup keeps identity for idempotent removal
+ok 11 - discard checks status first; incomplete cleanup keeps identity for idempotent removal
+  ---
+  duration_ms: 1.9917
+  type: 'test'
+  ...
+# Subtest: refusal is per-file, generic; pending is never a refusal
+ok 12 - refusal is per-file, generic; pending is never a refusal
+  ---
+  duration_ms: 1.6055
+  type: 'test'
+  ...
+# Subtest: disk failure or changed session makes no network request
+ok 13 - disk failure or changed session makes no network request
+  ---
+  duration_ms: 2.0386
+  type: 'test'
+  ...
+# Subtest: overlapping pick and Publish share one upload
+ok 14 - overlapping pick and Publish share one upload
+  ---
+  duration_ms: 0.8263
+  type: 'test'
+  ...
+# Subtest: edit pending waits quietly for clear then retries the exact send once
+ok 15 - edit pending waits quietly for clear then retries the exact send once
+  ---
+  duration_ms: 1.2159
+  type: 'test'
+  ...
+# Subtest: edit read failure is bounded and never permits another PATCH
+ok 16 - edit read failure is bounded and never permits another PATCH
+  ---
+  duration_ms: 0.7794
+  type: 'test'
+  ...
+# Subtest: edit unknown PATCH, other 409 and failed clear retry are never blindly resent
+ok 17 - edit unknown PATCH, other 409 and failed clear retry are never blindly resent
+  ---
+  duration_ms: 0.3539
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 15
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 291.4013

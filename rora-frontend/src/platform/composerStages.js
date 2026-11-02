@@ -1,6 +1,6 @@
 import { describeAttachment, sameAttachmentSource } from '../main/messages/lib/mainAttachmentActions.js';
 
-export const COMPOSER_STAGE_VERSION = 'composer-stage-2026-11-01.1';
+export const COMPOSER_STAGE_VERSION = 'composer-stage-2026-11-01.2';
 export const composerStageKey = scope => `composer-stage:${scope}`;
 const failed = () => Error('Attachment delivery is not confirmed. Your draft is kept.');
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;

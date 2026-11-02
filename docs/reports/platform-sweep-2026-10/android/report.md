@@ -618,3 +618,7 @@ Execution android-mvyep8mj-netwt, release-findings #1696. R221-A2 source fix cle
 ## Release2.2.2 incorporation — 1 Nov2026
 
 Product412fd2b6 incorporates069bd899; see release222-incorporation.md. #286 quiet author posts,066 covered post/room staging and R221-A2 source are fixture-proven. Reader Resource Core private staging needs server contract R222-READER-RESOURCE-STAGE. Ordinary build/legal checks pass; no install/live claim. PS-3.26 in_progress. One contract request; all evidence in evidence/release222-inc.
+
+## Release 2.2.2 Reader integration - 1 Nov 2026
+
+Exact79172fd4 incorporated. Reader private stage, recovery/discard, reference-only Publish, pending-edit wait/retry, and composer-stage .2 implemented. Focused111/111; wider858/858; five mutations caught; prior57bb2008 six expected assertion failures/two controls. Pipeline63/63,CP05 23/23,Phase6 39/39; lint0errors114warnings. Guarded build reaches legal guard after operations18/18/freeze9813/9813, stops ONLY at composerStages.js binding (.1 -> .2). One cumulative binding contract-request before final client-source. BOUND FILES FINAL: yes. PS-3.26 in_progress; no live/installed/owner-accepted claim. Details: release222-reader.md and evidence/release222-reader/. No new Main visual change; cumulative approved Main staging/completion/profile links/deleted focus. No phone/production/email; skills:none.

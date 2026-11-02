@@ -1,0 +1,27 @@
+[
+  {
+    "name": "unknown-allows-upload",
+    "exitCode": 1,
+    "assertionCaught": true
+  },
+  {
+    "name": "changed-bytes-replay",
+    "exitCode": 1,
+    "assertionCaught": true
+  },
+  {
+    "name": "delete-consumed",
+    "exitCode": 1,
+    "assertionCaught": true
+  },
+  {
+    "name": "edit-before-clear",
+    "exitCode": 1,
+    "assertionCaught": true
+  },
+  {
+    "name": "old-composer-contract",
+    "exitCode": 1,
+    "assertionCaught": true
+  }
+]

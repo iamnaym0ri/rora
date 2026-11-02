@@ -1,6 +1,6 @@
 {
   "base": "9b6e919c8eaa68512aacb5051bcf8b9d3d942e00",
-  "mergedServer": "069bd8995123d3222a6ed0e84b91f75031d4a4d7",
+  "mergedServer": "79172fd4c37003c61d6a5a75ef8f09c28481602f",
   "activationAllowed": false,
   "files": {
     "rora-frontend/src/Auth.jsx": {
@@ -70,13 +70,17 @@
     "rora-frontend/src/pages/legal/UpcomingPolicy.jsx": {
       "current": "1aff83b35d541fbc272bd8205030da50ae6184eba7f7b3762830fc8b0e093900",
       "required": "1aff83b35d541fbc272bd8205030da50ae6184eba7f7b3762830fc8b0e093900"
+    },
+    "rora-frontend/src/platform/composerStages.js": {
+      "current": "9d453f5ffc3df4de6e768f541134883ae2e5cda456eb0df42f49c50176f1930d",
+      "required": "9692dd8c3cd78ee47fdf8ce657e0b51202bf2c35d32a7630fbbc43f491d74d66"
     }
   },
-  "instruction": "Fold ONLY the mismatching required Git-blob SHA-256 for rora-frontend/src/verseNav.jsx from this cumulative request. Keep every unrelated binding and activationAllowed=false. Publish the binding fold with the additive PS-FUNC-API-065 server response source and fixtures; android then incorporates once and reruns the guarded ordinary build before client-source. Also fold the intentional POST_CREATED freeze bodyHash (release222-contract-request.json); the ordinary prebuild stops there before the legal guard.",
-  "candidate": "Release 2.2.2: PS-FUNC-API-065 client response retention and R221-A2 deleted focus.",
+  "instruction": "Fold the ONE changed existing binding: rora-frontend/src/platform/composerStages.js (.1 to the incorporated .2 contract). Assess/bind the new Reader stage controller if required. Every other existing hash matches. Keep activationAllowed=false and all unrelated bindings. Android will incorporate the fold and publish the final cumulative client-source after ordinary build and exact-head CI.",
+  "candidate": "Release 2.2.2 complete client implementation: Reader work-file staging, composer-stage .2, cumulative 065/066/#286/Look Into/R221-A2",
   "reviewBase": "9b6e919c8eaa68512aacb5051bcf8b9d3d942e00",
   "boundFilesFinal": true,
-  "status": "348/349 source bindings match; one required verseNav.jsx refresh for R221-A2. The other 16 cumulative requested hashes carry unchanged. BOUND FILES FINAL: yes.",
+  "status": "350/351 existing bindings match. One existing hash refresh required for composerStages.js. BOUND FILES FINAL: yes.",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
@@ -90,22 +94,33 @@
     "ownerFileSha256": "711c38a091abff89be1f88ff69b8475ad04175318ba94c980189ba92f6d70ad0"
   },
   "contracts": {
-    "presend": {
-      "version": "cs6-presend-2026-11-01.2",
-      "sha256": "ad848235fd3ac694dea8fefdff2fd7f804d34626fab9fa51c8c3db36674cc17e"
+    "reader-work-file-stage": {
+      "version": "reader-work-file-stage-2026-11-01.1",
+      "sha256": "17966797b25fe14dac820b145ec3ca2a61e6e072ba2fa1ab070294e314284125"
     },
-    "room-retry": {
+    "composer-stage": {
+      "version": "composer-stage-2026-11-01.2",
+      "sha256": "f329af40929d36e9e74bebbc6127547f7ef41f21adc2070df0409a36a6f90b2f"
+    },
+    "cs6-send": {
+      "version": "cs6-send-2026-11-01.5",
+      "sha256": "8dcb034f8336c7e5e3e55b673e68526412e256c5df30e35a1c05cb4b72fbf204"
+    },
+    "cs6-presend": {
+      "version": "cs6-presend-2026-11-01.3",
+      "sha256": "cee00e3e9d0445dc5d613749f2654abc0943b06a29d7e827f904cd11a9662958"
+    },
+    "cs6-room-retry": {
       "version": "cs6-room-retry-2026-11-01.4",
       "sha256": "0b3026bf630ae2f40fdfd89a2299b0e8f6050282f1431199b595b3f7a626ae96"
     },
-    "hub-receipt": {
+    "cs6-hub-receipt": {
       "version": "cs6-hub-receipt-2026-11-01.3",
       "sha256": "bafe2615f1b94351d9cabf8c3f6db4b7081162db3a2fb6dfbc5a3d1f066dd016"
     }
   },
   "newFiles": {
-    "rora-frontend/src/platform/composerStages.js": "9d453f5ffc3df4de6e768f541134883ae2e5cda456eb0df42f49c50176f1930d",
-    "rora-frontend/src/platform/useComposerStages.js": "53a04334bc2d7521bea2ae4e0777542a548fe86ec1899d626c819800c8213770"
+    "rora-frontend/src/blocks/features/reader/readerWorkFileStage.js": "13fbec63d7b433b45c29badf7e9faabc126c3e02b7dd333d2c7a40c3057f8076"
   },
-  "note": "One cumulative request after incorporation of069bd899. #286 accepted posts are normal author UI;066 stages create attachments and room messages. Reader resource staging contract gap is in release222-incorporation-request.json. No source guard bypass. MAIN UI TOUCHED: Main composer staging/completion, profile held-post links. Binding work is server-owned."
+  "note": "Reader uses its private Resource Core stage, never generic post-media staging. Publish consumes resourceIds only. Pending edits wait using ordinary Saving copy and only retry after a clear status. No installation or live claim; one cumulative request for the server-owned fold."
 }

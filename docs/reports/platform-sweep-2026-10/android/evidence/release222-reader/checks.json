@@ -1,0 +1,70 @@
+[
+  {
+    "name": "ci-backend-logic",
+    "exitCode": 0
+  },
+  {
+    "name": "ci-rora-frontend",
+    "exitCode": 0
+  },
+  {
+    "name": "focused",
+    "exitCode": 1
+  },
+  {
+    "name": "prior-source",
+    "exitCode": 1
+  },
+  {
+    "name": "wider",
+    "exitCode": 1
+  },
+  {
+    "name": "pipeline",
+    "exitCode": 0
+  },
+  {
+    "name": "cp05",
+    "exitCode": 0
+  },
+  {
+    "name": "phase6",
+    "exitCode": 0
+  },
+  {
+    "name": "lint",
+    "exitCode": 0
+  },
+  {
+    "name": "build",
+    "exitCode": 1
+  },
+  {
+    "name": "focused-final",
+    "exitCode": 0
+  },
+  {
+    "name": "prior-source-final",
+    "exitCode": 1
+  },
+  {
+    "name": "wider-final",
+    "exitCode": 1
+  },
+  {
+    "name": "lint-final",
+    "exitCode": 0
+  },
+  {
+    "name": "focused-complete",
+    "exitCode": 0
+  },
+  {
+    "name": "prior-source-complete",
+    "exitCode": 1
+  },
+  {
+    "name": "wider-complete",
+    "exitCode": 0
+  }
+]

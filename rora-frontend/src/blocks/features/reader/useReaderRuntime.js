@@ -1,4 +1,7 @@
-import { unusableFileError, unusableFileMessage } from '../../../platform/mediaRefusal.js';
+import { unusableFileMessage } from '../../../platform/mediaRefusal.js';
+import { nativeSessionBoundary } from '../../../platform/sessionBoundary.js';
+import { describeAttachment, sameAttachmentSource } from '../../../main/messages/lib/mainAttachmentActions.js';
+import { createReaderWorkFileStages, readerFileFailure, saveReaderEditWithFile } from './readerWorkFileStage.js';
 import { useVerse } from '../../../verseContext.js';
 import useRecipePanelReturn from '../../../commands/useRecipePanelReturn.js';
 import useDismissLayer from '../../../platform/useDismissLayer.js';
@@ -12,7 +15,7 @@ import { recoveryStore, recoveryOwner } from '../../../platform/browserRecovery.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import axios from "../../../axios.jsx";
-import { createVerseResourcesClient, resourceErrorInfo } from "../../../api/verseResourcesCore.js";
+import { createVerseResourcesClient } from "../../../api/verseResourcesCore.js";
 import {
   generateIdempotencyKey,
   structuredConfigRoutesEnabled,
@@ -58,19 +61,6 @@ function managedReaderAvatar(value) {
   return { resourceId: String(value.resourceId), renditionKey: "avatar.sq" };
 }
 
-function resourceVisibilityForWork(visibility) {
-  if (visibility === "public") return "public";
-  if (visibility === "private") return "owner_only";
-  return "members";
-}
-
-function resourceTypeForWorkFile(file) {
-  const mime = String(file?.type || "").toLowerCase();
-  if (mime === "application/pdf") return "pdf";
-  if (mime.startsWith("image/")) return "image";
-  return "file";
-}
-
 function viewerCanManageResources(viewer) {
   // Resource Core's canonical shape is `canManage`; older Reader fixtures and
   // transitional payloads used `viewerCanManage`. Read both, write neither.
@@ -91,7 +81,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
         if (!owned()) return;
         const work = entry.compose?.work;
         const draft = { ...entry.draft, workFile: null };
-        if (entry.draft?.workFile) draft.workFileNote = `Reselect ${entry.draft.workFile.name}. The file is no longer available after a restart.`;
+        if (entry.draft?.workFile && !entry.draft?.workFileStage) draft.workFileNote = `Reselect ${entry.draft.workFile.name}. The file is no longer available after a restart.`;
         const saved = recoveryStore.put(accountId, key, { v: 1, compose: { ...entry.compose, work: work ? { id: work.id, updatedAt: work.updatedAt } : null }, draft: packReaderDraft(draft), baseline: '' }, draft.publishAttempt ? 'mutation' : 'draft');
         if (!saved) setDraftError('This draft cannot be saved on this device. Copy your text before leaving.');
         return saved;
@@ -136,7 +126,12 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
   const [notice, setNotice] = useState(null);
   const [pending, setPending] = useState({});
   const [compose, setCompose] = useState(null);
-  const [draft, setDraft] = useState(null);
+  const [draft, setDraftState] = useState(null);
+  const draftRef = useRef(null);
+  const setDraft = useCallback(value => {
+    const next = typeof value === 'function' ? value(draftRef.current) : value;
+    draftRef.current = next; setDraftState(next);
+  }, []);
   const [draftBaseline, setDraftBaseline] = useState("");
   const [draftError, setDraftError] = useState("");
   const [discard, setDiscard] = useState(null);
@@ -158,6 +153,68 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
   // React state updates are asynchronous, so a second click can land before
   // `pending` re-renders. The in-flight set is the duplicate-submission fence.
   const inFlight = useRef(new Set());
+
+  const composeRef = useRef(compose);
+  composeRef.current = compose;
+  const fileStages = useMemo(() => {
+    const session = nativeSessionBoundary.capture();
+    const guard = () => {
+      if (!mounted.current || !nativeSessionBoundary.current(session)
+        || String(nativeSessionBoundary.account()) !== String(accountId)) throw Error('The saved file belongs to another session.');
+    };
+    return createReaderWorkFileStages({ http: axios, verseId, guard,
+      persist: async stage => {
+        guard();
+        if (draftRef.current?.workFileStage?.operationId !== stage.operationId) throw Error('The file selection changed.');
+        const next = { ...draftRef.current, workFileStage: stage };
+        setDraft(next);
+        if (!draftCache.set(String(verseId), { compose: composeRef.current, draft: next }) || !await recoveryStore.flush()) {
+          throw Error('This device could not keep the file request. Nothing more was sent.');
+        }
+        guard();
+      },
+    });
+  }, [accountId, draftCache, setDraft, verseId]);
+  const fileGuard = useCallback(() => {
+    if (!mounted.current || !recoveryOwner(accountId)()) throw Error('Saving was interrupted. Your draft is kept.');
+  }, [accountId]);
+  const markFileError = useCallback((err, id) => {
+    if (draftRef.current?.workFileStage?.operationId !== id) return;
+    const failure = readerFileFailure(err);
+    setDraft(current => ({ ...current, workFileError: failure?.message || err.message || 'The file could not be saved.',
+      workFileRefusal: failure?.code || null, workFileNote: '' }));
+  }, [setDraft]);
+  const updateDraft = useCallback(async next => {
+    if (inFlight.current.has('save') || inFlight.current.has('file-change')) return;
+    const current = draftRef.current;
+    if (current?.publishAttempt) return;
+    const changedFile = next.workFile !== current?.workFile || (current?.workFileStage && next.workFileStage === null);
+    if (!changedFile) { setDraft(next); return; }
+    inFlight.current.add('file-change');
+    setPending(value => ({ ...value, save: true }));
+    try {
+      let stage = current?.workFileStage;
+      const resume = next.workFile && !current.workFile && stage?.source && !current.workFileRefusal
+        && sameAttachmentSource(stage.source, await describeAttachment(next.workFile));
+      fileGuard();
+      if (stage && !resume) {
+        const removed = await fileStages.discard(stage);
+        if (removed.state === 'consumed') throw Error('This file belongs to a saved work. Check publication first.');
+        stage = null;
+      }
+      next = { ...next, workFileStage: next.workFile ? (stage || { operationId: crypto.randomUUID() }) : null,
+        workFileRefusal: null, workFileError: '' };
+      setDraft(next);
+    } catch (err) { setDraftError(err.message || 'The file could not be changed. Your draft is kept.'); }
+    finally { inFlight.current.delete('file-change'); setPending(value => ({ ...value, save: false })); }
+  }, [fileGuard, fileStages, setDraft]);
+  // Pick starts private staging while composing. Restored drafts read status
+  // without the original File. Save shares the same single flight.
+  useEffect(() => {
+    const current = draftRef.current;
+    if (!compose || !current?.workFileStage || current.publishAttempt || current.workFileRefusal) return;
+    void fileStages.prepare(current.workFileStage, current.workFile).catch(err => markFileError(err, current.workFileStage.operationId));
+  }, [compose, draft?.workFileStage?.operationId, draft?.workFile, fileStages, markFileError]);
 
   const dirty = Boolean(draft && draftFingerprint(draft) !== draftBaseline);
 
@@ -219,7 +276,18 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     return false;
   }, [dirty]);
 
-  const confirmDiscard = useCallback(() => {
+  const confirmDiscard = useCallback(async () => {
+    if (inFlight.current.has('save') || inFlight.current.has('file-change')) return;
+    const current = draftRef.current;
+    if (current?.publishAttempt) { setDiscard(null); setDraftError('Check the saved publication before discarding this draft.'); return; }
+    inFlight.current.add('file-change');
+    try {
+      if (current?.workFileStage) {
+        const result = await fileStages.discard(current.workFileStage);
+        if (result.state === 'consumed') { setDiscard(null); setDraftError('This file belongs to a saved work. Check publication first.'); return; }
+      }
+    } catch (err) { setDraftError(err.message); setDiscard(null); return; }
+    finally { inFlight.current.delete('file-change'); }
     const run = discard?.run;
     setDiscard(null);
     draftCache.delete(String(verseId));
@@ -228,7 +296,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     setDraftBaseline("");
     setDraftError("");
     if (typeof run === "function") run();
-  }, [discard?.run, draftCache, verseId]);
+  }, [discard?.run, draftCache, fileStages, setDraft, verseId]);
 
   const cancelDiscard = useCallback(() => setDiscard(null), []);
 
@@ -379,7 +447,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       setDraft(cached.draft);
       setDraftBaseline(cached.baseline);
     }
-  }, [draftCache, verseId]);
+  }, [draftCache, setDraft, verseId]);
 
   useEffect(() => {
     if (draft && dirty) draftCache.set(String(verseId), { compose, draft, baseline: draftBaseline });
@@ -479,12 +547,12 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     if (compose && dirty) return requestTransition(start, "Discard this draft and start another work?");
     start();
     return true;
-  }, [capabilities.canManageWorks, compose, dirty, draftCache, requestTransition, verseId]);
+  }, [capabilities.canManageWorks, compose, dirty, draftCache, requestTransition, setDraft, verseId]);
 
   const closeCompose = useCallback(() => requestTransition(() => {
     setCompose(null); setDraft(null); setDraftBaseline(""); setDraftError("");
     draftCache.delete(String(verseId));
-  }), [draftCache, requestTransition, verseId]);
+  }), [draftCache, requestTransition, setDraft, verseId]);
 
   // Native Back uses the composer's existing draft guard, just like Cancel.
   // Keep the layer while a save is pending so Back cannot leave the Verse.
@@ -506,7 +574,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
   }, []);
 
   const saveDraft = useCallback(async () => {
-    if (!compose || !draft || pending.save || inFlight.current.has("save")) return;
+    if (!compose || !draft || pending.save || inFlight.current.has("save") || inFlight.current.has("file-change")) return;
     if (!online) { setDraftError("You are offline. Your draft is still here."); return; }
     if (draft.workFileRefusal) { setDraftError(unusableFileMessage(draft.workFileRefusal)); return; }
     const title = String(draft.title || "").trim().slice(0, 200);
@@ -515,60 +583,30 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     setPending((value) => ({ ...value, save: true }));
     setDraftError("");
     let effectiveDraft = draft;
-    let uploadedWorkFile = false;
+    let stagedFile = null;
     let createSent = false;
     try {
-      // The work and its file retain separate canonical records: first create a
-      // protected Resource Core item, then put that same-verse id in Reader
-      // metadata. If publication later fails, the uploaded resource remains
-      // selected in the preserved draft, so Retry never uploads duplicate bytes.
-      if (effectiveDraft.workFile) {
-        const currentIds = [...new Set((effectiveDraft.resourceIds || []).map(String))];
-        if (currentIds.length >= 50) {
-          setDraftError("This work already has the maximum of 50 attached references. Remove one before uploading a work file.");
-          return;
+      if (effectiveDraft.workFileStage && !effectiveDraft.publishAttempt?.postId) {
+        stagedFile = await fileStages.prepare(effectiveDraft.workFileStage, effectiveDraft.workFile);
+        fileGuard();
+        effectiveDraft = { ...effectiveDraft, workFileStage: stagedFile };
+        if (stagedFile.state === 'consumed') {
+          const saved = await fetchWork(stagedFile.workId); fileGuard();
+          if (!saved) throw Error('The saved work is not available. Your draft is kept.');
+          setWorks(current => mergeReaderPages([saved], current));
+          setCompose(null); setDraft(null); setDraftBaseline('');
+          draftCache.delete(String(verseId), { confirmed: true });
+          setActiveWork(saved); applyUrl({ section: 'archive', topic: nav.topic, workId: saved.id }, { replace: true });
+          raiseNotice('Publication confirmed.', 'success'); return;
         }
-        let output;
-        try {
-          output = await resourceClient.uploadResource(verseId, {
-            resource_type: resourceTypeForWorkFile(effectiveDraft.workFile),
-            title: String(effectiveDraft.workFile.name || title).trim().slice(0, 200),
-            description: `Full work file for “${title}”.`,
-            visibility: resourceVisibilityForWork(effectiveDraft.visibility),
-            scope_type: "verse",
-            file: effectiveDraft.workFile,
-          });
-        } catch (uploadError) {
-          if (unusableFileError(uploadError)) {
-            // Keep prose and existing references, remove only the rejected bytes.
-            // Require an explicit remove/replace before publishing without them.
-            effectiveDraft = { ...effectiveDraft, workFile: null, workFileNote: '',
-              workFileRefusal: uploadError.response.data.code,
-              workFileError: unusableFileMessage(uploadError.response.data.code) };
-            setDraft(effectiveDraft);
-            draftCache.set(String(verseId), { compose, draft: effectiveDraft, baseline: draftBaseline });
-          }
-          setDraftError(resourceErrorInfo(uploadError).message);
-          return;
-        }
-        const created = output?.resource;
-        if (!created?.id) {
-          setDraftError("The file upload did not return a usable reference. Your draft was kept; try again.");
-          return;
-        }
-        uploadedWorkFile = true;
-        effectiveDraft = {
-          ...effectiveDraft,
-          workFile: null,
-          workFileError: "",
-          workFileNote: "The file is uploaded and attached to this draft.",
-          resourceIds: [...currentIds, String(created.id)],
-        };
-        setDraft(effectiveDraft);
-        setResources((current) => [created, ...current.filter((resource) => String(resource?.id) !== String(created.id))]);
-        setLoaded((value) => ({ ...value, resources: true }));
-        draftCache.set(String(verseId), { compose, draft: effectiveDraft, baseline: draftBaseline });
+      } else if (effectiveDraft.workFile && !effectiveDraft.workFileStage) {
+        const stage = { operationId: crypto.randomUUID() };
+        effectiveDraft = { ...effectiveDraft, workFileStage: stage }; setDraft(effectiveDraft);
+        stagedFile = await fileStages.prepare(stage, effectiveDraft.workFile);
+        effectiveDraft = { ...effectiveDraft, workFileStage: stagedFile };
       }
+      const resourceIds = [...new Set([...(effectiveDraft.resourceIds || []).map(String), ...(stagedFile?.file?.resourceId ? [stagedFile.file.resourceId] : [])])];
+      if (resourceIds.length > 50) throw Error('Remove a reference before adding this file. Your draft is kept.');
 
       const topic = String(effectiveDraft.topic || "").trim().slice(0, 80);
       const reader = {
@@ -577,14 +615,14 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
         topic,
         topicKey: topic ? slugifyTopic(topic) : "",
         sourceLabel: String(effectiveDraft.sourceLabel || "").trim().slice(0, 120),
-        resourceIds: (effectiveDraft.resourceIds || []).map(String).slice(0, 50),
+        resourceIds,
       };
       let saved;
       let accepted = null;
       if (compose.mode === "edit") {
         const retryCoordinate = `edit:${compose.work.id}:${compose.work.updatedAt}:${draftFingerprint(effectiveDraft)}`;
         if (!mutationKeys.current.has(retryCoordinate)) mutationKeys.current.set(retryCoordinate, generateIdempotencyKey());
-        const response = await axios.patch(`/verses/${encodeURIComponent(verseId)}/reader/works/${encodeURIComponent(compose.work.id)}`, {
+        const send = () => axios.patch(`/verses/${encodeURIComponent(verseId)}/reader/works/${encodeURIComponent(compose.work.id)}`, {
           expectedUpdatedAt: compose.work.updatedAt,
           idempotencyKey: mutationKeys.current.get(retryCoordinate),
           changes: {
@@ -593,9 +631,9 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
             reader,
           },
         });
+        const response = await saveReaderEditWithFile({ send, stage: stagedFile, stages: fileStages, guard: fileGuard });
         saved = normalizeWork(response.data?.work);
-        // Saved, but hidden from everyone else until it is checked (8B, the
-        // edit gate): not "Changes saved", which reads as published.
+        // Accepted edits complete normally for their author (#286).
         accepted = editResponseOutcome(response.data);
         mutationKeys.current.delete(retryCoordinate);
         replaceWork(saved);
@@ -636,7 +674,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
           }
           createSent = true;
           const response = await createReaderWork(axios, meta);
-          // A new work held for review is not "published" (8B server checkpoint S).
+          // Every accepted work completes normally for its author (#286).
           accepted = createResponseOutcome(response.data);
           const id = response.data?.postId || response.data?.id || response.data?.post?.id;
           if (!id) throw new Error("Publication could not be confirmed.");
@@ -655,7 +693,13 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       }
       raiseNotice(compose.mode === "edit" ? "Changes saved." : accepted?.outcome === "recovered" ? "Publication confirmed." : "Work published.", "success");
     } catch (err) {
-      const failure = createSent ? readerCreateFailure(err) : null;
+      const fileFailure = readerFileFailure(err);
+      const failure = fileFailure ? { editable: true, notice: fileFailure.message } : createSent ? readerCreateFailure(err) : null;
+      if (fileFailure) {
+        effectiveDraft = { ...effectiveDraft, workFileRefusal: fileFailure.code, workFileError: fileFailure.message, workFileNote: '' };
+        setDraft(effectiveDraft);
+        draftCache.set(String(verseId), { compose, draft: effectiveDraft, baseline: draftBaseline });
+      }
       // A typed pre-commit rejection permits editing. Ambiguity keeps the
       // exact request; a later click checks, never blindly republishes it.
       if (createSent && effectiveDraft.publishAttempt && !effectiveDraft.publishAttempt.postId
@@ -669,14 +713,12 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
         draftCache.set(String(verseId), { compose, draft: effectiveDraft, baseline: draftBaseline });
       }
       // Rejection, conflict, and dependency failure all keep the draft.
-      setDraftError(failure?.notice || errorMessage(err, uploadedWorkFile
-        ? "The file was uploaded and remains attached, but this work could not be saved. Your draft was kept."
-        : "This work could not be saved. Your draft was kept."));
+      setDraftError(failure?.notice || err.message || errorMessage(err, "This work could not be saved. Your draft was kept."));
     } finally {
       inFlight.current.delete("save");
       if (mounted.current) setPending((value) => ({ ...value, save: false }));
     }
-  }, [applyUrl, compose, draft, draftBaseline, draftCache, fetchWork, nav.topic, online, pending.save, raiseNotice, replaceWork, resourceClient, verseId, verseType]);
+  }, [applyUrl, compose, draft, draftBaseline, draftCache, fetchWork, nav.topic, online, pending.save, raiseNotice, replaceWork, fileGuard, fileStages, setDraft, verseId, verseType]);
 
   const mutateWork = useCallback(async (work, operation, extra = {}) => {
     if (!work || !capabilities.canManageWorks) return;
@@ -1450,7 +1492,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       exitToMain: () => requestTransition(() => emitIntent?.({ type: "EXIT_VERSE", from: "ReaderFrame" }), "Discard this draft and exit the Verse?"),
       load, loadMore, loadMoreArchived, loadMoreResources, retryWorks, retryResources, retryAll,
       setSection, setTopic, openWork, closeWork, beginCompose, closeCompose,
-      setDraft, saveDraft, featureWork, requestArchive, requestRestore, requestDelete,
+      setDraft: updateDraft, saveDraft, featureWork, requestArchive, requestRestore, requestDelete,
       confirmDiscard, cancelDiscard, acceptConfirm, cancelConfirm: () => setConfirmAction(null),
       setIdentityEditor, openIdentityEditor, closeIdentityEditor, saveIdentity,
       setCuratorEditor, openCuratorEditor, closeCuratorEditor, selectCuratorAvatar, removeCuratorAvatar, saveCuratorProfile,

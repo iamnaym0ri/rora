@@ -1,9 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createComposerStages, COMPOSER_STAGE_VERSION as contract, composerStageKey } from './composerStages.js';
 import { createRoomOperations, roomOperationKey } from './roomOperations.js';
 import { createRecoveryStore } from './recoveryStore.js';
 import { createSessionBoundary } from './sessionBoundary.js';
+
+test('client consumes the incorporated server contract version, including the 728 correction', () => {
+  const spec = JSON.parse(readFileSync(new URL('../../../docs/reports/platform-sweep-2026-10/server/contracts/composer-stage-contract.json', import.meta.url), 'utf8'));
+  assert.equal(contract, spec.version);
+  assert.equal(spec.version, 'composer-stage-2026-11-01.2');
+});
 
 const image = (name = 'shapes.png', text = 'benign fixture bytes') => new File([text], name, { type: 'image/png' });
 function harness(kind = 'verse_post') {

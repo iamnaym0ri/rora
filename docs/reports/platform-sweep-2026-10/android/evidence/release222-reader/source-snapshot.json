@@ -1,0 +1,29 @@
+{
+  "base": "b003cdc68bf0054ef75c7628d43577f0e65981cd",
+  "overlays": {
+    "rora-frontend/src/blocks/features/reader/ReaderComposer.jsx": "0463bdc48f8f467761f509ed4712d3078d1cc88b8e70b87a357c60a410a197c8",
+    "rora-frontend/src/blocks/features/reader/ReaderView.jsx": "2393d071a07a197dda1ae1157dacfe70dd57b6d689b49c5254e8c2c5df4a8cc9",
+    "rora-frontend/src/blocks/features/reader/readerRuntimeModel.js": "efff6710f4ea281973a293da133883993eebd3e6b3edbad588f8e6957554d082",
+    "rora-frontend/src/blocks/features/reader/useReaderRuntime.js": "e25579e581d2bc05c765e0ef2130337ec85ca92fb19b46c5f55b2e0f3a541542",
+    "rora-frontend/src/platform/composerStages.js": "9692dd8c3cd78ee47fdf8ce657e0b51202bf2c35d32a7630fbbc43f491d74d66",
+    "rora-frontend/src/blocks/features/reader/readerWorkFileStage.js": "13fbec63d7b433b45c29badf7e9faabc126c3e02b7dd333d2c7a40c3057f8076",
+    "rora-frontend/src/blocks/features/reader/readerWorkFileStage.test.mjs": "541075d05ffa39f29139d8758a0da89cecc993abcb750e5a2ee9a3cf18a6938f",
+    "rora-frontend/tests/contracts/readerFileComposer.test.mjs": "9e42110a610fed1ffc27ea19cafa1a67f78b19a998d19e41c3be5bbc348e43b5",
+    "rora-frontend/src/platform/composerStages.test.mjs": "363b91c472a4eff1438208271f76dbffc21b4728ef975d5d0f1c29354b51e51e"
+  },
+  "locks": {
+    "rora-frontend": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "backend-logic": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5"
+  },
+  "vercelGuards": {
+    "rora-frontend/vercel.json": {
+      "deploymentEnabled": false
+    },
+    "rora-landing/vercel.json": {
+      "deploymentEnabled": false
+    },
+    "rora-waitlist/vercel.json": {
+      "deploymentEnabled": false
+    }
+  }
+}

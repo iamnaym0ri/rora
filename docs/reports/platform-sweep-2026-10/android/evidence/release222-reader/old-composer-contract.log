@@ -1,0 +1,121 @@
+TAP version 13
+# Subtest: client consumes the incorporated server contract version, including the 728 correction
+not ok 1 - client consumes the incorporated server contract version, including the 728 correction
+  ---
+  duration_ms: 4.8692
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222-reader\\source\\rora-frontend\\src\\platform\\composerStages.test.mjs:9:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'composer-stage-2026-11-01.1'
+    - 'composer-stage-2026-11-01.2'
+                                 ^
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'composer-stage-2026-11-01.2'
+  actual: 'composer-stage-2026-11-01.1'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/src/platform/composerStages.test.mjs:11:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: main_post: pick uploads; Send reuses the exact stored reference
+ok 2 - main_post: pick uploads; Send reuses the exact stored reference
+  ---
+  duration_ms: 33.1269
+  type: 'test'
+  ...
+# Subtest: verse_post: pick uploads; Send reuses the exact stored reference
+ok 3 - verse_post: pick uploads; Send reuses the exact stored reference
+  ---
+  duration_ms: 1.4986
+  type: 'test'
+  ...
+# Subtest: verse_room: pick uploads; Send reuses the exact stored reference
+ok 4 - verse_room: pick uploads; Send reuses the exact stored reference
+  ---
+  duration_ms: 2.0446
+  type: 'test'
+  ...
+# Subtest: reorder/remove preserves slots; changed bytes with the same filename get another slot
+ok 5 - reorder/remove preserves slots; changed bytes with the same filename get another slot
+  ---
+  duration_ms: 2.4215
+  type: 'test'
+  ...
+# Subtest: one-slot room replacement uses a new operation, never overwrites slot zero
+ok 6 - one-slot room replacement uses a new operation, never overwrites slot zero
+  ---
+  duration_ms: 1.3874
+  type: 'test'
+  ...
+# Subtest: lost upload response plus reload reconciles stored bytes without upload
+ok 7 - lost upload response plus reload reconciles stored bytes without upload
+  ---
+  duration_ms: 1.2186
+  type: 'test'
+  ...
+# Subtest: bare404 stage cannot authorize an upload
+ok 8 - bare404 stage cannot authorize an upload
+  ---
+  duration_ms: 0.6157
+  type: 'test'
+  ...
+# Subtest: unknown stage cannot authorize an upload
+ok 9 - unknown stage cannot authorize an upload
+  ---
+  duration_ms: 0.711
+  type: 'test'
+  ...
+# Subtest: published stage cannot authorize an upload
+ok 10 - published stage cannot authorize an upload
+  ---
+  duration_ms: 0.8692
+  type: 'test'
+  ...
+# Subtest: wrong-contract stage cannot authorize an upload
+ok 11 - wrong-contract stage cannot authorize an upload
+  ---
+  duration_ms: 2.0031
+  type: 'test'
+  ...
+# Subtest: definite file refusal remains refused across reloads without another request
+ok 12 - definite file refusal remains refused across reloads without another request
+  ---
+  duration_ms: 1.32
+  type: 'test'
+  ...
+# Subtest: unknown post creation freezes stages across reload, including changed selections
+ok 13 - unknown post creation freezes stages across reload, including changed selections
+  ---
+  duration_ms: 1.115
+  type: 'test'
+  ...
+# Subtest: storage failure, account change and destination change cannot write uploads
+ok 14 - storage failure, account change and destination change cannot write uploads
+  ---
+  duration_ms: 0.8261
+  type: 'test'
+  ...
+# Subtest: room attachment: pick, keyed send, lost response, committed receipt; no second upload or send
+ok 15 - room attachment: pick, keyed send, lost response, committed receipt; no second upload or send
+  ---
+  duration_ms: 10.5195
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 14
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 234.4323
