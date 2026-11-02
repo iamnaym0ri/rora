@@ -4,7 +4,9 @@
 - **Input:** release-findings #1696 on R2.2.1 `e298456f`. The server's assignment there is exactly PS-FUNC-API-065. android owns the client half and R221-A2; iOS has nothing.
 - **Coordinator approval:** one server-source delta on top of the live R2.2.1, additive only. The rules: never weaken a hold, never expose another user's moderation detail, and keep every existing field.
 - **Base:** `server/platform-sweep-22-r` @ `93ff98f6`, which is R2.2.1 `e298456f` plus two docs-only commits (the 2.2 grant receipt `d2132d35` and the 2.2.1 release-source record). Every non-docs path equals `e298456f`. `server/platform-sweep-22` is fast-forwarded to the same line (it was `4f170af9`, an ancestor).
-- **No migration, no dependency change, no client or iOS file.**
+- **No migration, no dependency change, no client or iOS file** in this part (065). Superseded for the release: see the consolidation note below.
+
+> **Consolidated at assembly (2 Nov, exec `server-mvynne3i-829vz`):** the "no migration" statements in §1-§6 below describe each part when it was written. **Release 2.2.2 as assembled carries two migrations: 26 (§7) and 27 (§8, §9, §11), both applied BEFORE the API.** It has no variable, dependency or worker change. The order and checks are in `release-proposal-2-2-2.md` §3.3, and the rollback order (27, then the API, then the web, then 26) is in its §5.
 
 ## 1. What changed and why
 
@@ -66,7 +68,7 @@ The fields arrive on the Verse post create (Aesthetic/Reader/Atlas/Discovery Loo
 ## 5. Release
 
 - **2.2.2 = this server-source plus android's client half.** One API deploy by the guarded SHA method; the web and both phones rebuild for the client half.
-- No migration, no variable, no worker change: `embed-worker` is unchanged.
+- No migration, no variable, no worker change in this part: `embed-worker` is unchanged. (Superseded: 2.2.2 carries migrations 26 and 27; see the consolidation note.)
 - Rollback: API to `e5fde932` (R2.2.1).
 - The assembly and proposal come after the iMac's delta review of `e298456f..head` (non-docs) and android's client-source.
 
@@ -154,7 +156,7 @@ The fields arrive on the Verse post create (Aesthetic/Reader/Atlas/Discovery Loo
 ### 6.7 Release 2.2.2
 
 - **Deploy:** API only (the guarded SHA method); web and both phones rebuild for the client half.
-- **Unchanged:** no migration, no variable, no worker change.
+- **Unchanged in part 2:** no migration, no variable, no worker change. (Superseded: migrations 26 (§7) and 27 (§8-§11) came later.)
 - **Rollback:** API `e5fde932` (R2.2.1). Stages written under 2.2.2 expire harmlessly with an older API.
 
 ## 7. Correction (exec `server-mvygjk9s-kw8jt`): iMac review R1 of `069bd899` — PS-FUNC-API-728, one consuming parent per stage
