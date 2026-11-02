@@ -196,7 +196,7 @@ Lifecycle, blocks and account privacy stay with `filterPostsByPrivateAccess`; th
 | `GET /verses/users/subacc/:id/saved` | lifecycle, contact, privacy, age; **no moderation or visibility** | + the rule (the viewer's own posts kept) |
 | `GET /verses/boards` (preview items) | same gap | + the rule, once over all previews |
 | `GET /verses/boards/:id` (items) | same gap | + the rule |
-| `GET /verses/posts` (self-Verse pool), `/verses/feed`, `/verses/feed/item` | filtered (SQL moderation + visibility; Node privacy) | unchanged |
+| `GET /verses/posts` (self-Verse pool), `/verses/feed`, `/verses/feed/item` | filtered (SQL moderation + visibility; Node privacy) | unchanged. **CORRECTED in §10.2: true for `/verses/feed` and `/verses/feed/item` only; the `GET /verses/posts` pools read no moderation state (fixed in delta 3)** |
 | `GET /rora/main/overview/subaccount/:id/content`, overview panel `verse.feed.recent` | owner-only (ownership checked) | unchanged: not a gap |
 | Showcase/Reader recipe lists | `filterRecipePublicationRows` + `evaluateSelfVersePostVisibility` | unchanged: not a gap |
 
@@ -253,5 +253,78 @@ Not changed, recorded: `listProfileBoards` `itemCount` and `postIds` (when reque
 - **Fixtures:** `tests/fixtures/heldPostReads-2026-11-02.json` (the handlers' own answers) and the contract `.7`.
 
 **MAIN UI TOUCHED: none** (server, contract and docs only).
+
+## 10. Delta 3: PS-FUNC-API-734 and the 071 pool correction (server-address-review)
+
+- **Task:** `server-address-review`, exec `server-mvyzss5c-nnymp`, input iMac #1780 (CHANGES-REQUIRED on `a0e2b791`, review `server-review-a0e2b791.md` sha `6857ae47…`). Coordinator note: ONE ff delta on `server/platform-sweep-22` fixing 734 in all three paths, both ways, with negative controls; audit other paths that return an author's own posts. Every other facet the iMac accepted (071 persona list, the fold, the Post Focus fallback, #1772) carries.
+- **Start state:** clean tree at `a0e2b791` = both remote refs; SSH agent holds the key.
+- **No SQL, no migration, no client byte, no production write, deploy, variable or user email.**
+
+### 10.1 PS-FUNC-API-734 (P2): one owner projection for every list
+
+**Cause (confirmed):** `a0e2b791` gave board previews, board detail and saved posts the reader rule for OTHER viewers but returned the author's own items as the model shaped them (`_boardPostToItem`: original caption, `mediaUrl`, `media`), with no `_moderation`. So the author's own removed post showed its original content and no removal notice (#286).
+
+**Fix (`verseService.js`):**
+- `projectOwnPosts(items, viewerUserId)`: the author's own items through the read filter's owner view (`filterPosts`), in ONE shape. Every own item carries `_moderation`; a held post keeps its content (`under_review_notice`: it renders as posted); a removed post is redacted: caption/text `[This content has been removed]`, `media: []`, `mediaUrl: null` where the item has that key, `viewerVisibility: "removed_notice"`. It supplies `user_id` for the owner check when an item shape lacks it, and removes it again.
+- `readablePostItemsForViewer(items, viewerSubAcc)`: the reader rule (`postReaderAccess.js` `readPostItemsForViewer`, which now also names the viewer's own readable items), then `projectOwnPosts` for those. Order and per-item fields (`boardItemId`, `postId`, `savedAt`…) are kept.
+- **The persona profile list now uses the same `projectOwnPosts`**, so all four paths answer one shape. The fixture proves it (the "one shape" case).
+- Applied to board previews (`listBoards`: one pass over every preview; each item keeps its board through a private Symbol tag), board detail (`getBoard`) and saved posts (`getSubAccountSavedPosts`).
+
+**For android: nothing to change.** `postMediaView` already reports `removed_notice` as removed, so the generic notice appears. Own held items arrive with content and `_moderation`, as on the profile list. Other viewers' items are unchanged from `.7`.
+
+### 10.2 071 correction: the Verse post pools were unfiltered
+
+Auditing "every path that returns posts" found that §9.2 was **wrong about `GET /verses/posts`**. The live pool RPCs `all_verse_posts_with_users_and_likes` and `_v2` read **no moderation state**, and on the predefined path no visibility (catalog read §10.4). So:
+- `GET /verses/posts?verseId=1` (predefined Aesthetic) returned the whole template pool to any signed-in member: other members' Only-me, held and removed posts with their text and media references;
+- on a self-Verse, the visibility rule applied but moderation did not (held and removed posts of others);
+- the aesthetic tracker (`GET /verses/aesthetic/tracker`, `buildTrackerDetails`) ranks community posts from the same template pool and returns their `post` objects.
+- The current client calls neither route (no caller in android `588531a3`). Both are reachable by any signed-in account, so the leak is real at the API.
+
+**Fix:** both pool consumers pass the pool through `readablePostItemsForViewer` before `filterPostsByPrivateAccess` (the reader rule; the viewer's own posts get the owner projection). It is the same 071 class, under directive #292 ("fix any found").
+
+### 10.3 Audit: other paths that return an author's own posts
+
+| Path | Own removed post | Disposition |
+|---|---|---|
+| persona profile list, board previews, board detail, saved, `GET /verses/posts`, tracker | owner projection (one shape) | **fixed here** |
+| Post Focus (`/verses/feed/item`) | 404 (the detail RPC and the held fallback both refuse removed) | unchanged: no content |
+| `GET /verses/aesthetic/posts/get` | read-filter owner view on the raw row (`text_content`, `media` redacted; no `mediaUrl` key) | unchanged: already projected |
+| Reader/Showcase recipe lists (`filterRecipePublicationRows`) | own removed **and quarantined** works are dropped, not shown with a notice | unchanged; **UNRESOLVED** (coordinator): quarantined own works hidden from their author differs from #286's "every hold renders as posted" |
+| Main Overview panel `verse.feed.recent` (`overviewService` → `listSubAccountPosts`) | raw: original caption and media, no `_moderation` (owner-only read) | **not changed, MAIN UI CHANGE PROPOSED** (V14): route it through `projectOwnPosts`; the alternative is to leave it as is (the owner sees their own content; bytes stay refused by the byte authority) |
+| Main Overview subaccount content (`subaccountContentService`) | read-filter owner view, but a removed item keeps `mediaUrl` | **not changed, MAIN UI CHANGE PROPOSED**: null `mediaUrl` as `projectOwnPosts` does |
+
+### 10.4 Production reads (audit role `rora_audit_ro`, READ ONLY, catalog only)
+
+- `pool-fn.mjs`: `all_verse_posts_with_users_and_likes` and `_v2` mention neither `moderation_subject_state` nor `visibility_state`; `verse_feed_candidates_v1` does.
+- `pool-cols.mjs`: both pool RPCs return `(id, user_id, verse_subaccount_id, post_type, text_content, media, hashtags, created_at, counts, liked_by_me, user_profile, feed fields)`: no `visibility`, no `verse_id`, so the rule reads the access columns by id.
+- The pool WHERE clauses were read from the function definitions (code only): `p_verse_id_filter IS NULL OR p.verse_id = p_verse_id_filter` and no other predicate.
+
+### 10.5 Tests
+
+- **`tests/heldPostReads.test.mjs`: 18/18** (12 carried; 6 new). The new cases:
+  - board previews, board detail and saved posts, each both ways: own removed redacted (no original caption or image key anywhere in the item); own held keeps content and `under_review_notice`; Only-me kept for the author; another viewer gets only 5001 with no `_moderation`; board fields survive;
+  - "one shape": the board, saved and profile items for the same removed post agree;
+  - `GET /verses/posts`, both ways on both paths: predefined other viewer gets only 5001, 5007 and its own 8001; the author gets the projection and never B's held post; a self-Verse member gets 6001 and 6002; a non-member gets nothing;
+  - the tracker's pool read (source assertion; the tracker handler itself is not driven).
+  - The in-memory double models the pool RPCs exactly as read from the catalog (no moderation or visibility predicate). The fixture gains `authorBoardPreviews`.
+- **Negative control on `a0e2b791`:** 7 of 18 fail: the three 734 paths and "one shape" (no `_moderation`, original content), `GET /verses/posts` (all 9 raw posts to another viewer), the tracker source, the fixture. The 11 carried cases pass (`evidence/release-2-2-3-734/negative-control-a0e2b791.txt`).
+- `cs6SendContract` 4/4 (`.8`), `publicationGateEdits` 80/80, `profileMainPostsReviewStage` 6/6, `pipelineReconstructionPhase3.contract` 60/60.
+
+### 10.6 Checks on this tree
+
+| Check | Result |
+|---|---|
+| whole backend vitest (placeholder env) | **272 files, 3929/3929** (3923 + 6 new) on a run with nothing else on the host. A first run, concurrent with the combined-tree checks, missed one real-time case (`essentialScheduler`: it sleeps 62 s for a 60 s retry tick; got 1 run, expected 2); this delta does not touch that file or the scheduler (`evidence/release-2-2-3-734/vitest-whole.txt`) |
+| CI pgproofs (19) + `cs6OwnerHeldMedia` | **20/20 pass** (`evidence/release-2-2-3-734/pgproofs.txt`) |
+| `infra/release/ciGate.test.mjs` | 11/11 |
+| combined (android `588531a3` + this tree) | freeze 9813/9813; operations 18/18; legal integrity PASS 356; `checkLegalRelease` only the 4 inherited |
+| server-only | legal: exactly android's 8 files; freeze 9812/9813 = POST_CREATED only (unchanged from §9.5) |
+| bindings touched | `backend-logic/verseArch/verseService.js` `c85fb4c5` → `081dd53f` (only). `postReaderAccess.js` is unbound; `verseModel.js` unchanged. 356; `activationAllowed=false` |
+
+**Contract `cs6-send-2026-11-02.8`:** `authorRead` (3b) names the four own-post list paths and their one shape; `readerRule` adds `GET /verses/posts` and the tracker; `changes` and `forAndroid` entries.
+
+**Release inputs (adds to §9.7):** backend bytes only. At the install, a read-only check: the author's removed post (if one exists) shows the notice on a board.
+
+**MAIN UI TOUCHED: none.** MAIN UI CHANGE PROPOSED: the two Main Overview projections in §10.3 (for the coordinator and owner).
 
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-3-source.md

@@ -1,0 +1,39 @@
+{
+ "startedAt": "2026-11-02T08:31:39.216Z",
+ "readOnly": "on",
+ "identity": "audit",
+ "sessionRole": "rora_audit_ro",
+ "result": {
+  "pool": {
+   "label": "pool",
+   "ok": true,
+   "rows": [
+    {
+     "proname": "_vfc_candidates",
+     "md5": "d069ac2f667c5ae1951f3a3bcaa039c9",
+     "reads_moderation": false,
+     "tests_visibility_state": false
+    },
+    {
+     "proname": "all_verse_posts_with_users_and_likes",
+     "md5": "deb2e2a4cfd07a1fddff1409609aa7a9",
+     "reads_moderation": false,
+     "tests_visibility_state": false
+    },
+    {
+     "proname": "all_verse_posts_with_users_and_likes_v2",
+     "md5": "234c27243e32203e4bd93e854f2b34c9",
+     "reads_moderation": false,
+     "tests_visibility_state": false
+    },
+    {
+     "proname": "verse_feed_candidates_v1",
+     "md5": "e581b49963e609fefee10889016d484c",
+     "reads_moderation": true,
+     "tests_visibility_state": true
+    }
+   ],
+   "rowCount": 4
+  }
+ }
+}

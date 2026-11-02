@@ -2,7 +2,16 @@
 
 Read this first after any fresh session or retry. Then do the start-of-turn check: if the task's work is already committed and pushed, publish the owed handoff and stop.
 
-## 1. RESUME HERE (updated 2 Nov, exec `server-mvyxipa1-v3xhy` a2)
+## 1. RESUME HERE (updated 2 Nov, exec `server-mvyzss5c-nnymp`)
+
+- **This handoff:** `server-address-review` for iMac #1780 (CHANGES-REQUIRED on `a0e2b791`: PS-FUNC-API-734). ONE server-source = **delta 3** of 2.2.3, ff from `a0e2b791`. Record: `release-2-2-3-source.md` §10.
+  - **734 fixed:** `projectOwnPosts` (one owner-projection shape) + `readablePostItemsForViewer` (reader rule, then own projection) in board previews, board detail and saved; the persona profile list uses the same `projectOwnPosts`.
+  - **071 correction:** `GET /verses/posts` and the aesthetic tracker's community pool read the unfiltered pool RPCs (no moderation; predefined: no visibility) and now pass through `readablePostItemsForViewer`. §9.2's claim was wrong and is marked corrected.
+  - Contract `cs6-send-2026-11-02.8`; fixture regenerated (+`authorBoardPreviews`); binding `verseService.js` → `081dd53f` (only); 356; `activationAllowed=false`.
+  - UNRESOLVED for the coordinator: the two Main Overview own-post projections (MAIN UI CHANGE PROPOSED, §10.3); Reader/Showcase recipe lists hide the author's own quarantined works (#286 question).
+- **Next:** the iMac reviews ONLY `a0e2b791..head`; android incorporates once (no client change needed for 734) and publishes ONE cumulative client-source from `65c5bb7a`; then my client review, iMac parity, and the 2.2.3 assembly on approval (all CI green on the combined head).
+
+## 1p. Previous handoff (exec `server-mvyxipa1-v3xhy` a2, #1777 `a0e2b791`)
 
 - **Phase:** Phase 3, manifest **revision 3** (brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`; Parts 4-5 override 1-3). **Release 2.2.3 is being built.**
 - **Live production (never touch):** **R2.2.2 `a69e9868`** (grant receipt `c0ec4b4a`; installed in place on both phones, iOS #1763, android #1764). My release-findings #1766 on it opened 2.2.3.
