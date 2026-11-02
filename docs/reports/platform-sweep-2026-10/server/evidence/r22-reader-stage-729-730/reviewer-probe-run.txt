@@ -1,0 +1,10 @@
+# reviewer probe EXACT (iMac reviewer-publication.patch applied to publicationGateEdits.test.mjs @79172fd4), on this tree
+{"case":"pending-resource","visibility":"public","hold":true,"recipientRows":1,"recipientProjection":"full"}
+{"case":"clean-resource-control","recipientRows":1}
+     × REVIEWER #286: pending Reader file keeps the WHOLE work held for nonauthors 21ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 1 passed | 76 skipped (78)
+# reviewer probe ADAPTED (1 marked line: the state map returns what rora_post_publication_hold_v1 writes for the stored block)
+{"case":"pending-resource","visibility":"public","hold":true,"recipientRows":0}
+{"case":"clean-resource-control","recipientRows":1}
+      Tests  2 passed | 76 skipped (78)

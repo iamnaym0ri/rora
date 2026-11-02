@@ -276,12 +276,22 @@ import { readContentWarning } from "./contracts/contentWarning.js";
 // archived/deleted its channel-scoped resource links must be cleaned up
 // (resource rows are preserved). Imported as a NON-FATAL side effect, mirroring
 // how recipe services emit audit events on lifecycle changes.
-import { READER_WORK_FILE_AUTHORITY, noteReaderWorkFilesPublished, readerWorkFileStageError, removeResourceLinksForScope,
+import { READER_WORK_FILE_AUTHORITY, READER_WORK_FILE_HOLD_REASON, noteReaderWorkFilesPublished, readerWorkFileStageError, removeResourceLinksForScope,
   resolveReaderWorkFileClaims } from "./resources/verseResourceService.js";
 
 // R222-READER-RESOURCE-STAGE: an unpublished Reader work-file stage is never an ordinary reference (Reader, Collection
 // Atlas or Discovery Loop): the resolvers below see the library without stage rows; only the owner's own claim at
 // Reader create/edit may consume one (and migration 27 refuses anything else in the write itself).
+// PS-FUNC-API-729: the gate block of a Reader work whose claimed files are still being checked. The gate's own hold,
+// if any, stays (a person, or the worker for media, decides it) and names the files it also waits for; otherwise the
+// work is held for the files alone (READER_WORK_FILE_HOLD_REASON), enforced whatever the gate mode, so the database
+// can release it when the last file clears. Either way a refused file removes the work (migration 27).
+function readerWorkFileHold(gateBlock, gate, awaitingResources) {
+  if (gateBlock?.hold === true) return { ...gateBlock, awaitingResources };
+  return { hold: true, holdReason: READER_WORK_FILE_HOLD_REASON, reasonCodes: [], checks: gate?.checks || {},
+    awaitingResources, ...(gateBlock ? { observedGate: gateBlock } : {}), heldAt: new Date().toISOString() };
+}
+
 function listResourcesWithoutStages(args = {}) {
   return verseResourceModel.listResourcesForVerse({ ...args,
     excludeMetadataAuthorities: [...new Set([...(args.excludeMetadataAuthorities || []), READER_WORK_FILE_AUTHORITY])] });
@@ -14379,6 +14389,17 @@ export async function createAestheticPost(req, res) {
     // this Verse's admitted (`clean`) Resources only; the gate records them as
     // gated media. Media items are classified by their staged MIME and bound
     // to their digests (stage lookup scoped to this author).
+    // PS-FUNC-API-729 (iMac review of 79172fd4, R1): a work published while a claimed work file is still being
+    // checked is HELD FOR ITS FILES: posted to its author (#286), nobody else's until every claimed file clears.
+    // The database releases it when the last file clears and removes it if one is refused (migration 27,
+    // reader_work_file_parent_v1). Post media on the same create would let the worker's media release publish it
+    // first, so that combination waits for the files instead (retryable; nothing written).
+    const pendingWorkFiles = readerStageClaims
+      ? [...readerStageClaims.statuses].filter(([, status]) => status === "pending").map(([id]) => id) : [];
+    if (pendingWorkFiles.length && Array.isArray(media) && media.length) {
+      return res.status(409).json({ ok: false, code: "READER_WORK_FILE_PENDING", details: { retryable: true },
+        error: "The work file isn't ready yet. Nothing was changed; publish again shortly." });
+    }
     const referencedResourceIds = [
       ...(readerMeta?.resourceIds || []), readerMeta?.coverResourceId,
       ...(collectionAtlasMeta?.resourceIds || []), collectionAtlasMeta?.coverResourceId,
@@ -14400,7 +14421,7 @@ export async function createAestheticPost(req, res) {
         "Publication refused by the gate");
       return res.status(422).json({ ok: false, error: gate.safeReason, code: "content_refused" });
     }
-    const gateBlock = gateBlockFor(gate);
+    const gateBlock = pendingWorkFiles.length ? readerWorkFileHold(gateBlockFor(gate), gate, pendingWorkFiles) : gateBlockFor(gate);
 
     const post = await verseModel.createVersePost({
       userId,

@@ -273,3 +273,75 @@ The fields arrive on the Verse post create (Aesthetic/Reader/Atlas/Discovery Loo
 - Text/Markdown/CSV/JSON files (and PDFs without parts) wait for a person, as today. On create the work now posts at once and the file follows when cleared.
 - An owner who never stages again keeps their expired, never-published stages until they remove them or the account is deleted (bytes private, readable by nobody). A scheduled sweep would be a later item.
 - `profileMainPosts.pgproof` is still not run here (it needs the Docker proof-template stack).
+
+## 9. Correction (exec `server-mvyj31y0-2im91`): iMac review of `79172fd4` — R1 / PS-FUNC-API-729 and R2 / PS-FUNC-DB-730
+
+- **Input:** iMac #1715 CHANGES-REQUIRED on `79172fd4` (review `imac/server-review-79172fd4.md` @ `51a8aadf`, sha256 `1936336e…`). Delta `79172fd4..<this commit>`; the accepted facets (#1705, #1711 and the #1715 list) carry. Contract `reader-work-file-stage-2026-11-01.2`.
+
+### 9.1 R1 / PS-FUNC-API-729 (P1): a still-checking file now holds its whole work
+
+**The defect:** a Reader create with a claimed file still being checked was approved by the gate (pending Resources never hold), so the work was visible to everyone while its file was unchecked.
+
+**The fix, in two places that agree:**
+- **API (`createAestheticPost`):** when a claimed file is pending, the work's gate block is a hold **for its files**: `{hold: true, holdReason: "awaiting_attached_file", reasonCodes: [], awaitingResources}`. It is written in the same insert, so `rora_post_publication_hold_v1` materialises it in that transaction (soft_hidden / pending_review). There is never a visible intermediate parent.
+  - The author gets the work as posted (#286; `review.reason` `awaiting_attached_file`, never shown).
+  - The hold is enforced in every gate mode.
+  - If the gate itself also held the work (text for a person), that hold stays, waits for the person, and names the files too.
+  - A create with post media AND a still-checking file is 409 `READER_WORK_FILE_PENDING` (retryable). Otherwise the worker's media release, which knows nothing of the files, could publish the work first. The Reader composer sends no post media, so this is a guard, not a flow change.
+- **Database (migration 27 .2):** `reader_work_file_parent_v1` decides such a work from the verdicts of the files it claims and still references: the latest `media_admissions` state, or a clean row.
+  - **Any file refused, failed, cancelled or gone:** the work is removed (removed / actioned, reason code `attached_file_refused`, a system `auto_removed` event). The author sees the ordinary removal notice; others get a stripped shell. This applies in any state except already removed.
+  - **Every file released, and the hold is still exactly the files hold** (no reason codes, no person, no later edit hold): the work is released (visible / clean, system `cleared` event).
+  - **Otherwise** it stays held. Any other hold waits for a person.
+  - **It runs** at the end of every work write that carries claims, and after every decided admission of a consumed file (new trigger `reader_work_file_verdict` on `media_admissions`).
+  - **Ordering:** the post trigger is renamed `rora_posts_reader_work_files`, so it fires after `rora_posts_publication_hold` and the hold row exists when the files decide it.
+  - **Races:** both paths lock the stage row first and the post's state row second, so a verdict racing a Publish is always applied.
+  - **Failure:** deciding the work never fails the write or the verdict. An error leaves it held (fail closed) and raises a WARNING.
+
+### 9.2 R2 / PS-FUNC-DB-730 (P2): the rollback preserves every never-published pick
+
+- **New order:** 27's rollback runs **before** the API rollback (27 rollback, then API `e5fde932`, then 26's rollback).
+  1. It **closes staging:** a trigger refuses any new `reader.work_file` row, or a move back into a Verse.
+  2. It **fences** every never-published stage, whatever its status: `verse_id` becomes negative and `metadata.stageFence` records the Verse.
+     - **Nothing else changes:** status, bytes, storage stage, admission and media reference are untouched, and nothing is queued for removal. No backup is needed.
+     - **Out of reach:** every API read is Verse-scoped, and the public byte authority joins `verses`. So no route of any API version, no list, resolver or byte path can reach a fenced stage, and the older API can't show it to managers.
+     - **Exceptions:** an account pending deletion is skipped; the lifecycle filter already hides it and its purge erases it.
+  3. It decides each work still held for its files once more: released when all cleared, removed when one was refused. One still waiting stays held for a person.
+  4. It drops the consumption and verdict rules. The closing guard stays.
+- **Re-applying 27** reopens staging and puts every fenced stage back in its Verse (section 3 of the migration); a restored pick publishes normally.
+
+### 9.3 Migration 27 (.2) for the 2.2.2 grant (replaces §8.3's rows)
+
+| | |
+|---|---|
+| File | `PLATFORM_SWEEP_2026-11-01_27_reader_work_file_stages.sql`, sha256 `7b6b1b1980aceed981b651bbcfce0dfb10f4dac5ea6e39af9927b3778b4ef18a` |
+| Rollback | `…_27_reader_work_file_stages.rollback.sql`, sha256 `03a2b7bb04c01080f860a2b621f3881337910744234d64978f73c520bea951a5`. **Run BEFORE the API rollback.** Data-preserving (fence, no deletion) |
+| Objects | functions `reader_work_file_stage_consume_v1()`, `reader_work_file_parent_v1(bigint)`, `reader_work_file_settle_v1(bigint)`, `reader_work_file_verdict_v1()` (all SECURITY DEFINER, `search_path=pg_catalog, public`, EXECUTE revoked from PUBLIC/anon/authenticated/service_role); triggers `rora_posts_reader_work_files` (AFTER INSERT OR UPDATE OF metadata on `rora_posts`) and `reader_work_file_verdict` (AFTER INSERT OR UPDATE OF state on `media_admissions`). No table, no column, no backfill |
+| Locks | SHARE ROW EXCLUSIVE on `rora_posts`, `verse_resources`, `media_admissions` (lock_timeout 5s) |
+| Sensitivity | SENSITIVE (triggers on a post write path and on the admission ledger that update `verse_resources` and `moderation_subject_state` through definer functions); pre-approved #289; before the API |
+| Grant checks | the catalog check (4 functions: definer, config, ACL; 2 triggers: type, column list, enabled; trigger order on `rora_posts`), then the D-066 read: a `service_role` session sees both triggers and has no EXECUTE |
+| Inert for R2.2.1 | yes (no stage rows; the older API writes neither `stageClaims` nor the files hold) |
+
+### 9.4 Tests (both ways) and checks
+
+| Proof | Result |
+|---|---|
+| `tests/readerWorkFileStages.pgproof.mjs` (in CI) | **28/28** on disposable postgres:17. It uses the real 27 and its rollback, the real `rora_post_publication_hold_v1` (= live) and the live `media_safety_release_guard_v1`; writes and verdicts run as `service_role` with no privilege on the moderation tables. 13 carried consumption steps, plus:<br>- **729:** automated pending (held, then cleared with a `cleared` event); human pending; all clear (no hold); one refused among three (released + refused + released; and failed / cancelled); a verdict before the write (released and refused); both race orders; other holds never released by files (the gate's own, a later edit hold, a person's action), and a refused file still removes; an edit dropping the file releases; fail closed with a WARNING (audit insert forced to fail: the verdict commits, the work stays held); unrelated verdicts;<br>- **730:** fence preserves (row, status, bytes key and admission unchanged, nothing queued; a hidden account skipped; consumed untouched; held works settled; rules dropped); closed (insert and move-back refused; the fenced file's own check still completes); re-apply restores and a restored pick publishes;<br>- the rollback lock comes first; a double apply refuses |
+| `tests/publicationGateEdits.test.mjs` | **79/79** (+3, 1 changed): the files hold on create (block and `review`); a clean file writes none; the gate's own hold stays and names the files; enforced in observe mode; post media + pending is 409 with nothing written |
+| `tests/readerWorkFileParentRead.test.mjs` (new) | **4/4**: the real `filterContentList` / `filterSingleItem` over the exact held / released / removed states. Held: another reader gets nothing, the author gets the body. Released: full to all. Removed: the author gets a removal notice without the body, another reader a stripped shell. Plus the no-state control (the reviewer's case reads full) |
+| Negative controls | the new proof on `79172fd4`'s migration: **14/28 fail** (every 729 and 730 behaviour step; the 2 passing 729 steps are unchanged-path controls). SQL mutations caught: verdict without the row lock (both races), no edit-hold condition, post trigger before the hold trigger. The changed handler tests on `79172fd4`'s sources: **4/4 fail** |
+| The iMac's probe | EXACT: `hold` now `true` (was `null`), but its empty state map still reads `full`. It doesn't model the insert trigger. ADAPTED (+1 marked line, the trigger's state): `recipientRows: 0`; clean control 1 (`evidence/r22-reader-stage-729-730/`) |
+| Whole backend vitest | **3900/3900**, 270 files (CI env) |
+| Other gates | ciGate 11/11; syntax ok; Phase 6 39/39 + 51/51 + parity 7/7; operations 18/18; freeze combined (android `57bb2008`) 9813/9813; legal combined PASS **351**, 4 inherited, `activationAllowed=false`; bindings refreshed for exactly `verseService.js` `c8f69787…` and `verseResourceService.js` `2eab5e63…`. Server-only head: `verseNav.jsx` + the two new modules (accepted pattern) |
+
+### 9.5 For android
+
+- No new field. A Publish with a still-checking file now returns `review {status: in_review, reason: awaiting_attached_file}`; render the work as posted, like every own held post (#286).
+- Other readers get nothing until its files clear. A later removal arrives as the ordinary removal notice.
+- Never send post media together with a still-checking work file. If it happens: 409 `READER_WORK_FILE_PENDING`; publish again when status reads clear.
+- While rolled back, the stage routes return a retryable error (2.2.2 API) or don't exist (older API), and a fenced stage reads as not found: keep the local file and add it again later.
+
+### 9.6 Limits
+
+- A person may still release a work held for its files from the moderation queue before its file clears; moderator authority is unchanged. The file itself is still served only once clear. A refused file still removes the work.
+- If deciding the work fails in a rare race (deadlock or serialization), the work stays held until the next verdict or edit, or a person. That is fail closed.
+- CI on this head isn't readable here. The expected server-only failures are the accepted pattern.
