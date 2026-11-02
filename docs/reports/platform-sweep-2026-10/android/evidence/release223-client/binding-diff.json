@@ -1,0 +1,44 @@
+[
+  {
+    "path": "rora-frontend/src/axios.jsx",
+    "binding": "ba92354f09f386dd70bbc33db7b4cd5b82bf3ec85cd93088b546f35204fc46a9",
+    "git": "ba92354f09f386dd70bbc33db7b4cd5b82bf3ec85cd93088b546f35204fc46a9",
+    "working": "653ecbf29a571660decb773a0b2082a5a4feb46208e0af20961dd60c25db8713"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+    "binding": "1aff83b35d541fbc272bd8205030da50ae6184eba7f7b3762830fc8b0e093900",
+    "git": "1aff83b35d541fbc272bd8205030da50ae6184eba7f7b3762830fc8b0e093900",
+    "working": "fb707f81828b26f705a5d206c4492bcad308d0158d1049ecf3491ce853f6b1f0"
+  },
+  {
+    "path": "rora-frontend/src/verseNav.jsx",
+    "binding": "95a9ed3eb8b9344a535dc8ea55ca6c7a05542af12f2390d8e258b6fa99d3d45f",
+    "git": "95a9ed3eb8b9344a535dc8ea55ca6c7a05542af12f2390d8e258b6fa99d3d45f",
+    "working": "8aed18b75b115ac8f6a0416968933135c3b4680c79b5df0646edd2c28d15590f"
+  },
+  {
+    "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+    "binding": "082cdc32eaad344f2ae85acde268f00338f973291b89eb50f0b7e247cdd76058",
+    "git": "082cdc32eaad344f2ae85acde268f00338f973291b89eb50f0b7e247cdd76058",
+    "working": "048b5edc5fca30b1bef3150325f55c1166e99a34e0a687f79b43d7486d230aef"
+  },
+  {
+    "path": "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js",
+    "binding": "03324afc3d6a8b41a5900257f232a0410a473c8c0d1036e5f78fe3550820508e",
+    "git": "03324afc3d6a8b41a5900257f232a0410a473c8c0d1036e5f78fe3550820508e",
+    "working": "1e52de982cd7fd5995d8cfec6740248c82bb04e96a43b46ac583dd4110ffb96a"
+  },
+  {
+    "path": "rora-frontend/src/platform/composerStages.js",
+    "binding": "92d7955bc1c75756acb422ada8b850df131cac6c0ffbbaa563aa10523ef6617b",
+    "git": "92d7955bc1c75756acb422ada8b850df131cac6c0ffbbaa563aa10523ef6617b",
+    "working": "250ff88546b43df3842f143244c2b7d55b7f767c3c15dab75c45e8833ad668b1"
+  },
+  {
+    "path": "rora-frontend/src/platform/useComposerStages.js",
+    "binding": "cc16f8cd1bf9853706441ab555261250123a0f17ebb67a27aa84504466545085",
+    "git": "cc16f8cd1bf9853706441ab555261250123a0f17ebb67a27aa84504466545085",
+    "working": "cd4e1817ec0d38a0831dda37a8e39f21b8440a955d966857de648b2ba1064a80"
+  }
+]

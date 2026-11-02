@@ -1,4 +1,5 @@
-import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
+import { PostImage, PostVideo } from '../../main/feed/PostMedia.jsx';
+import useAuthoredPosts from '../useAuthoredPosts.js';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -122,7 +123,7 @@ export default function AestheticPhoneProfile({
   const [profilePayload, setProfilePayload] = useState(null);
   const [profileLoading, setProfileLoading] = useState(true);
   const [profileError, setProfileError] = useState("");
-  const [posts, setPosts] = useState([]);
+  const [serverPosts, setPosts] = useState([]);
   const [postsLoading, setPostsLoading] = useState(false);
   const [postsError, setPostsError] = useState("");
   const [boards, setBoards] = useState([]);
@@ -256,6 +257,8 @@ export default function AestheticPhoneProfile({
     : (runtime.subaccountId || userSubAccount?.id || null);
   const profileSubAccId = profileReady ? (profilePayload?.user?.id || targetSubAccId || null) : null;
   const isSelf = profileSubAccId != null && viewerId != null && String(profileSubAccId) === String(viewerId);
+  const posts = useAuthoredPosts({ account: runtime.userId, verseId: resolvedVerseId, persona: viewerId },
+    serverPosts.map(post => post.raw), isSelf && !postsError && !profileError).map(normalizePost);
 
   const identity = useMemo(() => (
     buildProfileIdentity({
@@ -1337,9 +1340,9 @@ function ProfilePostNativeCarousel({ post }) {
             return (
               <div key={`profile-post-media-${post?.id || "post"}-${index}`} className="av-phone-profile-post__slide">
                 {isVideo ? (
-                  <ProtectedVideo src={entry.url} controls playsInline preload="metadata" />
+                  <PostVideo post={post.raw} src={entry.url} controls playsInline preload="metadata" />
                 ) : (
-                  <img
+                  <PostImage post={post.raw}
                     src={entry.url}
                     alt={profilePostImageAlt(post, entry, index, media.length)}
                     loading="lazy"
@@ -1494,7 +1497,7 @@ function ProfileGrid({
               onClick={() => onOpenPost?.(post, items)}
             >
               {post.mediaUrl ? (
-                <img
+                <PostImage post={post.raw}
                   src={post.mediaUrl}
                   alt={profilePostImageAlt(post, mediaEntry, 0, 1)}
                   loading="lazy"

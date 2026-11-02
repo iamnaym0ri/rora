@@ -1,3 +1,7 @@
+## Release 2.2.3 client correction checkpoint - 2 November 2026
+
+[Release 2.2.3 client corrections](release223-client.md): R222-A1/A2/A3/A4, 731, 733 and the #1754 recovery P3 clients implemented on fixtures. 133 focused tests, 14 browser checks, required regressions and source lint zero errors. Ordinary build stopped at the approved POST_CREATED frozen hash; four existing bindings need the server fold. ONE cumulative contract-request; no buildable candidate, install or live verification claimed. Current context and evidence/release223-client/verification.json define the resume point.
+
 ## Release 2.1 Android receipt - 1 November 2026
 
 R2.1 78a8a608 (#1608/#1617/#1395): fresh APK pull equals release2 SHA2568d3d03f77077ba010ac409fd3c755d40b0c7b7d8f25a0d8f4c9ab33732fe757c; all2536shared/Android files unchanged. No rebuild/install. One benign image in thread2,30to28,uploadf742748b-591a-42af-948c-c260e091d782,message343 released then Unsend200/reopenedabsence. Account/session/four substantive drafts preserved; emptythread2envelope refreshed; no pendingwork/cleanup. PS-3.11/3.26 remain in_progress. No owneracceptance. See [receipt](release21-installed.md), [verification](evidence/release21/verification.json), [context](context.md). Release2.2checkpoint391f0d4f remains separate/uninstalled. Older sections below are historical.

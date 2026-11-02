@@ -77,6 +77,7 @@ import {
 } from "../../main/contracts/contentPacket.js";
 import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
+import { authoredPosts } from '../authoredPosts.js';
 import AestheticBottomSheet from "./AestheticBottomSheet.jsx";
 
 const FEED_ITEM_ENDPOINT = "/verses/feed/item";
@@ -809,6 +810,7 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
       await axios.delete(`/verses/aesthetic/posts/${encodeURIComponent(post.id)}`, {
         params: { verseType, verseId },
       });
+      authoredPosts.forget({ account: runtime.userId, verseId, persona: runtime.subaccountId }, post.id);
       toast.success("Post removed");
       setActiveSheet(null);
       emitIntent({
@@ -820,7 +822,7 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
     } catch (error) {
       toast.error(error?.response?.data?.error || "Could not remove this post.");
     }
-  }, [emitIntent, post, verseId, verseType]);
+  }, [emitIntent, post, verseId, verseType, runtime.userId, runtime.subaccountId]);
 
   const handleCopyLink = useCallback(() => {
     if (typeof navigator === "undefined" || !post?.id) return;

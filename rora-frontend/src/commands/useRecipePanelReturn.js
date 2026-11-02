@@ -5,6 +5,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 export default function useRecipePanelReturn({ verseId, emitIntent, refreshRecipeState, editorOpen }) {
   const [origin, setOrigin] = useState(null);
   const enteredEditor = useRef(false);
+  const completeToContent = useCallback(() => {
+    setOrigin(null); enteredEditor.current = false;
+  }, []);
   const returnToPanel = useCallback(() => {
     if (!origin) return;
     setOrigin(null); enteredEditor.current = false;
@@ -24,5 +27,5 @@ export default function useRecipePanelReturn({ verseId, emitIntent, refreshRecip
     if (editorOpen) enteredEditor.current = true;
     else if (enteredEditor.current) returnToPanel();
   }, [editorOpen, origin, returnToPanel]);
-  return { panelOrigin: origin, rememberPanel, returnToPanel };
+  return { panelOrigin: origin, rememberPanel, returnToPanel, completeToContent };
 }

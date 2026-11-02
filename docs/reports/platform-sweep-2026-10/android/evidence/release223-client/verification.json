@@ -1,0 +1,133 @@
+{
+  "task": "android-fix-release",
+  "execution": "android-mvyw2o5b-j1lmg",
+  "input": "#1766",
+  "base": "65c5bb7a531aeea579dd32947528dc7ada789c1c",
+  "parent": "eaa5665274fac246af9927edb3c608dddfe68f11",
+  "proof": "source/fixture only; not buildable yet, not installed",
+  "focused": {
+    "passed": 133,
+    "failed": 0
+  },
+  "browser": {
+    "checks": 14,
+    "external": 0,
+    "errors": [],
+    "geometry": [
+      {
+        "name": "closed",
+        "top": 0,
+        "inset": 0,
+        "box": {
+          "x": 0,
+          "y": 781,
+          "width": 390,
+          "height": 63
+        }
+      },
+      {
+        "name": "Android",
+        "top": 0,
+        "inset": 330,
+        "box": {
+          "x": 0,
+          "y": 451,
+          "width": 390,
+          "height": 63
+        }
+      },
+      {
+        "name": "iOS-pan",
+        "top": 44,
+        "inset": 286,
+        "box": {
+          "x": 0,
+          "y": 495,
+          "width": 390,
+          "height": 63
+        }
+      }
+    ],
+    "proof": "browser fixture; physical WebView pending release install"
+  },
+  "regression": {
+    "pipelineReconstructionPhase4": 63,
+    "cp05Recovery": 23,
+    "commandPanelPhase6": 39
+  },
+  "negativeControl": {
+    "source": "65c5bb7a531aeea579dd32947528dc7ada789c1c",
+    "test": "aestheticPostDelete.test.mjs",
+    "passed": 6,
+    "failedExpected": 1
+  },
+  "lint": {
+    "files": 1432,
+    "errors": 0,
+    "warnings": 86,
+    "scope": "all src + new JSX fixture; generated output/build assets excluded"
+  },
+  "build": {
+    "checkGo": true,
+    "node": "22.23.4",
+    "npmCiPackages": 287,
+    "ordinary": false,
+    "operations": 18,
+    "freezePassed": 9812,
+    "freezeTotal": 9813,
+    "stop": "POST_CREATED bodyHash db683bd781e7c9ad -> 14969fcfa376221a; server-owned baseline; no bypass"
+  },
+  "bindings": {
+    "activationAllowed": false,
+    "currentCount": 352,
+    "changed": [
+      {
+        "path": "rora-frontend/src/verseNav.jsx",
+        "current": "95a9ed3eb8b9344a535dc8ea55ca6c7a05542af12f2390d8e258b6fa99d3d45f",
+        "required": "8aed18b75b115ac8f6a0416968933135c3b4680c79b5df0646edd2c28d15590f"
+      },
+      {
+        "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+        "current": "082cdc32eaad344f2ae85acde268f00338f973291b89eb50f0b7e247cdd76058",
+        "required": "048b5edc5fca30b1bef3150325f55c1166e99a34e0a687f79b43d7486d230aef"
+      },
+      {
+        "path": "rora-frontend/src/platform/composerStages.js",
+        "current": "92d7955bc1c75756acb422ada8b850df131cac6c0ffbbaa563aa10523ef6617b",
+        "required": "250ff88546b43df3842f143244c2b7d55b7f767c3c15dab75c45e8833ad668b1"
+      },
+      {
+        "path": "rora-frontend/src/platform/useComposerStages.js",
+        "current": "cc16f8cd1bf9853706441ab555261250123a0f17ebb67a27aa84504466545085",
+        "required": "cd4e1817ec0d38a0831dda37a8e39f21b8440a955d966857de648b2ba1064a80"
+      }
+    ],
+    "newFiles": {
+      "rora-frontend/src/platform/ComposerRecoveryExit.jsx": "ec78fc8930d41d1ae7c9b20c918849e139b580c9958a91f52a1bc665e0b19321",
+      "rora-frontend/src/platform/emptyMessageDraft.js": "e5bb5317cf51013832f6dc711b3dcc964bebbb04243523bcfcfcf00d6aaca7c0",
+      "rora-frontend/src/verses/authoredPosts.js": "44085f1008b306f9798e752aec4f82d479f5fafff2eeb2dd19e7c2a24b2627c0",
+      "rora-frontend/src/verses/useAuthoredPosts.js": "80fb479ad90af60d15013328e73027aac909b661a23a4ee39f240043d95894b7"
+    }
+  },
+  "unresolved": [
+    "server 2.2.3 source and held-post read fixture",
+    "exact freeze + binding fold",
+    "ordinary build and exact-head CI",
+    "independent reviews",
+    "both-phone physical proof under future release grant"
+  ],
+  "phone": "No device action. R2.2.2 a69e9868/account30 untouched; existing local retry seed stays until authorized on-device cleanup.",
+  "mainUiTouched": "approved Look Into empty-draft cleanup only; no layout/copy change",
+  "skills": [
+    "playwright"
+  ],
+  "locks": {
+    "rora-frontend/package-lock.json": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "backend-logic/package-lock.json": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5"
+  },
+  "guards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  }
+}

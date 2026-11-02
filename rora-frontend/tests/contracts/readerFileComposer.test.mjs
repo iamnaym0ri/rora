@@ -25,7 +25,8 @@ function harness({ state = 'staged', mode = 'create', failure = null } = {}) {
     fetchWork: async id => { calls.push(`read:${id}`); return { id }; }, normalizeWork: x => x,
     setWorks: () => {}, setResources: () => {}, setLoaded: () => {}, replaceWork: () => {}, mergeReaderPages: (_a, b) => b,
     setCompose: value => { if (!value) closed = true; }, setDraftBaseline: () => {},
-    setActiveWork: () => {}, applyUrl: () => {}, nav: { topic: 'all' }, raiseNotice: value => notices.push(value),
+    completeToContent: () => calls.push('complete-to-content'),
+    setActiveWork: () => calls.push('selected-work'), applyUrl: () => {}, nav: { topic: 'all' }, raiseNotice: value => notices.push(value),
     mounted: { current: true }, mutationKeys: { current: keys }, draftFingerprint: () => 'same',
     unusableFileError: () => false, unusableFileMessage: () => 'refused', errorMessage: (_e, fallback) => fallback,
     resourceVisibilityForWork: () => 'owner_only', resourceTypeForWorkFile: () => 'file', resourceErrorInfo: () => ({}),
@@ -87,13 +88,13 @@ test('pick-time unavailability stays quiet; a definite refusal is shown only on 
 });
 test('actual Reader recovery follows consumed workId without create or deletion', async () => {
   const h = harness({ state: 'consumed' }); await h.save();
-  assert.deepEqual(h.calls, ['prepare', 'read:55']); assert.equal(h.closed(), true);
+  assert.deepEqual(h.calls, ['prepare', 'read:55', 'complete-to-content', 'selected-work']); assert.equal(h.closed(), true);
 });
 test('known publication receipt reads the work before any file status, even after later file removal', async () => {
   const h = harness();
   h.draft.publishAttempt = { postId: '55', meta: { reader: { title: 'Fixture' } }, outcome: { outcome: 'saved' } };
   await h.save();
-  assert.deepEqual(h.calls, ['read:55']); assert.equal(h.closed(), true);
+  assert.deepEqual(h.calls, ['read:55', 'complete-to-content', 'selected-work']); assert.equal(h.closed(), true);
 });
 test('actual edit references the stage, keeps expected version and idempotency key', async () => {
   const h = harness({ mode: 'edit' }); await h.save();

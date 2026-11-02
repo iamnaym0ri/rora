@@ -1,6 +1,7 @@
 import { PostImage, PostVideo } from "../../main/feed/PostMedia.jsx";
 import { postMediaView } from "../../main/contracts/postAdmission.js";
 import VersePostNotice from "../VersePostNotice.jsx";
+import useAuthoredPosts from '../useAuthoredPosts.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { Columns2, EyeOff, Heart, MessageCircle, Search, X } from "lucide-react";
@@ -209,7 +210,7 @@ export default function AestheticPhoneFeed({
   getScrollContainer = null,
   onBeforeOpenPostFocus = null,
 }) {
-  const { emitIntent, routeState, setRouteState, verseSettings } = useVerse();
+  const { emitIntent, routeState, setRouteState, verseSettings, userSubAccount } = useVerse();
   const runtime = useVerseRuntime();
   const rootRef = useRef(null);
   const cursorRef = useRef(null);
@@ -231,9 +232,11 @@ export default function AestheticPhoneFeed({
   const feedSeed = routeState?.feedSeed || null;
   const feedNonce = routeState?.feedNonce || 0;
   const hiddenSet = useMemo(() => new Set(hiddenIds.map(String)), [hiddenIds]);
+  const authored = useAuthoredPosts({ account: runtime.userId, verseId, persona: runtime.subaccountId || userSubAccount?.id },
+    items.map(item => item.raw), !error);
   const visibleItems = useMemo(
-    () => items.filter((item) => item?.id && !hiddenSet.has(String(item.id))),
-    [hiddenSet, items]
+    () => authored.map(normalizeItem).filter((item) => item?.id && !hiddenSet.has(String(item.id))),
+    [hiddenSet, authored]
   );
   const feedSeedChipStyle = useMemo(() => searchChipStyle(feedSeed), [feedSeed]);
 

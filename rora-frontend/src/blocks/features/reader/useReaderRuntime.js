@@ -270,7 +270,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     setNav(normalized);
   }, []);
 
-  const { panelOrigin, rememberPanel, returnToPanel } = useRecipePanelReturn({ verseId, emitIntent,
+  const { panelOrigin, rememberPanel, returnToPanel, completeToContent } = useRecipePanelReturn({ verseId, emitIntent,
     refreshRecipeState: verse.refreshRecipeState, editorOpen: Boolean(compose || identityEditor || curatorEditor) });
 
   const requestTransition = useCallback((run, reason = "Leave the editor?") => {
@@ -597,6 +597,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
           const saved = await fetchWork(stagedFile.workId); fileGuard();
           if (!saved) throw Error('The saved work is not available. Your draft is kept.');
           setWorks(current => mergeReaderPages([saved], current));
+          completeToContent();
           setCompose(null); setDraft(null); setDraftBaseline('');
           draftCache.delete(String(verseId), { confirmed: true });
           setActiveWork(saved); applyUrl({ section: 'archive', topic: nav.topic, workId: saved.id }, { replace: true });
@@ -688,6 +689,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
         }
         if (saved) setWorks((current) => mergeReaderPages([saved], current));
       }
+      if (saved) completeToContent();
       setCompose(null); setDraft(null); setDraftBaseline("");
       draftCache.delete(String(verseId), { confirmed: true });
       if (saved) {
@@ -723,7 +725,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       inFlight.current.delete("save");
       if (mounted.current) setPending((value) => ({ ...value, save: false }));
     }
-  }, [applyUrl, compose, draft, draftBaseline, draftCache, fetchWork, nav.topic, online, pending.save, raiseNotice, replaceWork, fileGuard, fileStages, setDraft, verseId, verseType]);
+  }, [applyUrl, compose, draft, draftBaseline, draftCache, fetchWork, nav.topic, online, pending.save, raiseNotice, replaceWork, fileGuard, fileStages, setDraft, verseId, verseType, completeToContent]);
 
   const mutateWork = useCallback(async (work, operation, extra = {}) => {
     if (!work || !capabilities.canManageWorks) return;

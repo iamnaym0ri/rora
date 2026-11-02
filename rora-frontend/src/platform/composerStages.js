@@ -51,7 +51,7 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
     }
     guard();
     const state = states.length && states.every(value => value === states[0]) ? states[0] : 'unknown';
-    return { state, operationId: row.id, items };
+    return { state, operationId: row.id, items, draftSnapshot: row.draftSnapshot };
   }
   async function ensure(account, scope, target, files) {
     const { guard, save, load } = context(account, scope, target);
@@ -60,7 +60,7 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
     let row = load();
     if (row?.submitted) {
       const result = await inspectFrozen(account, scope, target);
-      if (result.state === 'published') return { recovered: true, operationId: row.id };
+      if (result.state === 'published') return { ...result, recovered: true };
       if (result.state === 'expired') {
         if (!await store.removeAndFlush(account, composerStageKey(scope))) throw failed(); guard(); row = null;
       } else if (result.state === 'stored') {
@@ -123,14 +123,30 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
   return {
     select,
     reconcile: inspectFrozen,
-    async freeze(account, scope, target, id, items) {
+    async freeze(account, scope, target, id, items, draftSnapshot) {
       const { load, save } = context(account, scope, target); const row = load();
       if (!row || row.id !== id) throw failed();
       const frozen = row.submittedItems || row.slots;
       if (row.submitted && (!items || items.length !== frozen.length
         || items.some((item, i) => item.slot !== frozen[i].slot || !sameAttachmentSource(item.source, frozen[i].source)))) throw failed();
       row.submittedItems = items || row.slots.map(({ slot, source }) => ({ slot, source }));
+      if (!row.submitted) row.draftSnapshot = draftSnapshot;
       row.submitted = true; await save(row);
+    },
+    async separate(account, scope, target, expectedId) {
+      // An explicit user choice, not a retry. Preserve the uncertain original
+      // before retiring its fence. No request is resent and no stage is reused.
+      const { guard, load, key } = context(account, scope, target);
+      await queues.get(`${account}:${scope}`)?.catch(() => {}); guard();
+      const row = load();
+      if (!expectedId || row?.id !== expectedId || !row.submitted) throw composerRecoveryError();
+      const result = await inspectFrozen(account, scope, target); guard();
+      if (result.state === 'published') return result;
+      if (!store.put(account, `${key}:unconfirmed:${row.id}`, { ...row, separated: true }, 'action')
+        || !await store.flush()) throw failed();
+      guard();
+      if (!await store.removeAndFlush(account, key)) throw failed(); guard();
+      return { state: 'separate' };
     },
     async refused(account, scope, target, id) {
       const { load, save } = context(account, scope, target); const row = load();

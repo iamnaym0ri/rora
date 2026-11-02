@@ -1,4 +1,5 @@
 import useComposerStages from "../../../platform/useComposerStages.js";
+import ComposerRecoveryExit from '../../../platform/ComposerRecoveryExit.jsx';
 import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
 import NativeFileInput from "../../../platform/NativeFileInput.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -237,7 +238,8 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
     media: [],
   }), [data?.mode, data?.postId, data?.presetAesthetic]);
   const [draft, setDraft] = useState(initialDraft);
-  const postStages = useComposerStages({ scope: draftKey, target: { kind: "verse_post", verseType, verseId }, files: draft.media.filter(m => m.file).map(m => m.file), enabled: draft.mode !== "edit" });
+  const postStages = useComposerStages({ scope: draftKey, target: { kind: "verse_post", verseType, verseId }, files: draft.media.filter(m => m.file).map(m => m.file), enabled: draft.mode !== "edit",
+    draftSnapshot: postDraftFingerprint(draft), onRecovered: () => { discardRefusal(); localStorage.removeItem(draftKey); } });
   draftRef.current = draft;
 
   const closeImmediately = useCallback(() => {
@@ -1041,6 +1043,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
       </div>
 
 
+      <ComposerRecoveryExit stages={postStages} disabled={loading} className="pc-btn pc-btn--ghost" onRecovered={() => { emitIntent({ type: 'POST_CREATED', payload: { postId: null } }); closeImmediately(); }} />
       {postStages.recovery || fileRefusal || error || refusalRecovery.notice || draft.missingFiles?.length ? (
         <div className="pc-alert pc-alert--error" role="alert">
           <div className="pc-alertTitle">Could not continue</div>

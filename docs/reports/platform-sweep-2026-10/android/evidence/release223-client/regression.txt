@@ -1,0 +1,35 @@
+Command Panel Phase 6 contract — 39/39 passed
+✔ backend-logic\tests\commandPanelPhase6.contract.mjs (182.1198ms)
+pipelineReconstructionPhase4.contract: 63 checks passed
+✔ backend-logic\tests\pipelineReconstructionPhase4.contract.mjs (89.9198ms)
+✔ a pre-contract journal UUID was not sent to the server: never reuse it as proof of noncommit (0.9904ms)
+✔ resource text explicit UUID transport, exact same body after read-first retry (19.5495ms)
+✔ resource link explicit UUID transport, exact same body after read-first retry (1.8406ms)
+✔ resource image explicit UUID transport, exact same body after read-first retry (2.2357ms)
+✔ settlement committed never sends automatically, including missing upload bytes (0.2418ms)
+✔ settlement committed_removed never sends automatically, including missing upload bytes (0.0938ms)
+✔ settlement not_found never sends automatically, including missing upload bytes (0.1173ms)
+✔ a denied operation read cannot authorize resend (0.3877ms)
+✔ a unavailable operation read cannot authorize resend (0.1962ms)
+✔ a wrong_id operation read cannot authorize resend (0.2537ms)
+✔ a stale operation read cannot authorize resend (0.0977ms)
+✔ actual create callback journals full type/payload before explicit keyed send (145.8197ms)
+✔ removed detail settles without inaccessible placement read; 404 is never deletion (0.2039ms)
+✔ a concurrent removal between not_found and retry is reported as removed (0.1776ms)
+✔ Verse Restore recovery read then no send (9.63ms)
+✔ Verse Restore recovery read then explicit same-body retry (7.9948ms)
+✔ Leave uncertainty resends original body; already-left settles without replacing it (8.865ms)
+✔ lost visual upload settles from changed pending slot: checking (16.5444ms)
+✔ lost visual upload settles from changed pending slot: awaiting_review (14.4779ms)
+✔ lost visual upload settles from changed pending slot: refused (15.7455ms)
+✔ quiet visual labels do not settle an unchanged upload read (13.3546ms)
+✔ quiet visual labels do not settle an unknown upload read (14.0126ms)
+✔ quiet visual labels do not settle an absent upload read (11.1473ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 664.5034

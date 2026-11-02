@@ -5142,7 +5142,9 @@ export default function VerseNav() {
             const baseState = stripEphemeral(routeStateRef.current || {});
             if (payload?.mode === "delete" && payload?.postId) {
               const deletedId = String(payload.postId);
-              const focusedId = String(baseState.postFocus?.postId || "");
+              const directFocusId = /\/feed\/item\/?$/.test(location.pathname)
+                ? new URLSearchParams(location.search).get("postId") : null;
+              const focusedId = String(directFocusId || baseState.postFocus?.postId || "");
               const nextState = {
                 ...baseState,
                 feedNonce: Date.now(),
