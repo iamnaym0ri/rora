@@ -605,7 +605,8 @@
       "C @ 6923ae857630da4f0073e7715f15b0be84d41b07: reader_work_file_release_guard BEFORE UPDATE refuses a hidden-to-readable transition while a claimed, referenced file is not clear; pinned definer functions, no API EXECUTE; 409 mapping.",
       "D: exact migration + rollback 32/32; reviewer real Clear/Restore/Overturn and ordinary/mixed-file controls 36/36 on disposable PostgreSQL18.4. Prior 3a0ffaad migration negative: 27 pass/9 fail; original Clear yields visible parent, checking file, auditDelta=1. Candidate yields RMS01, hidden parent, auditDelta=0.",
       "docs/reports/platform-sweep-2026-10/imac/server-review-6923ae85.md",
-      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-6923ae85/reviewer-rpc.txt"
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-6923ae85/reviewer-rpc.txt",
+      "C @ 700de4fbc9f708463312800ded2b92878ac5b102: only one Android source binding and report wording differ from 6923ae85. Backend/test/migration tree identical; #1731 source pass carries. Status fixed-unverified; no live claim. See imac/server-review-700de4fb.md."
     ],
     "status": "fixed-unverified",
     "supersedes": [],
@@ -630,7 +631,8 @@
       "docs/reports/platform-sweep-2026-10/imac/server-review-e9bbc8a4.md",
       "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-e9bbc8a4/pgproof.txt",
       "C @ 3a0ffaad2f5df0b82ad53ea7aca84083d0c91b9d: backend/migration tree identical to e9bbc8a4; #1723 source acceptance carries. No live verification.",
-      "D @ 6923ae857630da4f0073e7715f15b0be84d41b07: data-preserving rollback and reapply pass; the new Reader parent-release guard survives rollback and refuses a premature release. Forward SHA256 73112ee452d45d2104e2301d12e4e839999155d5b2c91df67226a7d8496ecb21; rollback ebfd23aea116d6327e2149a535e05f08e5925913bc23b3a5b743db21e0632023."
+      "D @ 6923ae857630da4f0073e7715f15b0be84d41b07: data-preserving rollback and reapply pass; the new Reader parent-release guard survives rollback and refuses a premature release. Forward SHA256 73112ee452d45d2104e2301d12e4e839999155d5b2c91df67226a7d8496ecb21; rollback ebfd23aea116d6327e2149a535e05f08e5925913bc23b3a5b743db21e0632023.",
+      "C @ 700de4fbc9f708463312800ded2b92878ac5b102: only one Android source binding and report wording differ from 6923ae85. Backend/test/migration tree identical; #1731 source pass carries. Status fixed-unverified; no live claim. See imac/server-review-700de4fb.md."
     ],
     "status": "fixed-unverified",
     "supersedes": [],

@@ -1,0 +1,34 @@
+diff --git a/docs/reports/platform-sweep-2026-10/server/release-2-2-2-source.md b/docs/reports/platform-sweep-2026-10/server/release-2-2-2-source.md
+index f69cdacbc..a445a1bc8 100644
+--- a/docs/reports/platform-sweep-2026-10/server/release-2-2-2-source.md
++++ b/docs/reports/platform-sweep-2026-10/server/release-2-2-2-source.md
+@@ -386,3 +386,17 @@ The fields arrive on the Verse post create (Aesthetic/Reader/Atlas/Discovery Loo
+   - **Order unchanged:** 27's rollback BEFORE any API rollback.
+ - **Contract:** `reader-work-file-stage-2026-11-01.2` gains a `moderation` paragraph and updated digests. There's no version change, because nothing changes for the client.
+ - **For android:** nothing.
++
++## 12. Binding fold (exec `server-mvylkymk-6md3d`, android #1733 = the reissued #1727): bindings only, on top of §11
++
++- **Base:** `6923ae85` (the 729 release guard; iMac **REVIEW-PASS #1731**).
++- **Input:** android checkpoint `145ef353`'s cumulative `legal-binding-request.json` (sha256 `2339a4e0…`, unchanged since #1727; merged server `3a0ffaad`).
++- **The interrupted turn:** it applied exactly this one change locally and pushed nothing. This turn re-verified it and committed it.
++- **The change:** `rora-frontend/src/blocks/features/reader/readerWorkFileStage.js` `13fbec63…` → **`66f2bbae…`**, because the client now uses `reader-work-file-stage .2`.
++  - Verified: the new hash equals the blob at `145ef353`.
++  - **19/19** request entries now equal the blob and our binding.
++  - Nothing else changed: 352 bindings, `activationAllowed=false`, contract `.2` unchanged, no product, test or migration file.
++- **Checks:**
++  - **Combined tree** (this head + android `145ef353`'s `rora-frontend`): integrity **PASS 352**; `checkLegalRelease` = the 4 inherited issues; freeze 9813/9813; `tests/legalArtifactGuard.test.mjs` (a node:test file, outside vitest) **2/2** under `node --test`.
++  - **Server-only head:** `verseNav.jsx` (accepted) plus `source_missing` for android's 3 staging modules (#283 pattern).
++- **For android:** your next ordinary build on this head passes the legal guard with the `145ef353` bytes. Publish the one final cumulative client-source.
+diff --git a/shared/legal/release.json b/shared/legal/release.json
+index e41967af7..3e3d4d351 100644
+--- a/shared/legal/release.json
++++ b/shared/legal/release.json
+@@ -378,6 +378,6 @@
+     "backend-logic/scripts/sql/MAIN_B5_2026-10-18_aesthetic_public.rollback.sql": "c25fb00b3ebea2cd07204059e95bf5d6f7514b6a403a0a9f0c44ce3d6f4121a0",
+     "rora-frontend/src/platform/composerStages.js": "9692dd8c3cd78ee47fdf8ce657e0b51202bf2c35d32a7630fbbc43f491d74d66",
+     "rora-frontend/src/platform/useComposerStages.js": "53a04334bc2d7521bea2ae4e0777542a548fe86ec1899d626c819800c8213770",
+-    "rora-frontend/src/blocks/features/reader/readerWorkFileStage.js": "13fbec63d7b433b45c29badf7e9faabc126c3e02b7dd333d2c7a40c3057f8076"
++    "rora-frontend/src/blocks/features/reader/readerWorkFileStage.js": "66f2bbae3d0b3c6e9e3d3928760b0e54b65c01c8d434583bc16f4c232313a0e2"
+   }
+ }

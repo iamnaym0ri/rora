@@ -915,3 +915,18 @@ action, no owner acceptance. See the complete report and CI receipt.
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-6923ae85/
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/findings.json
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md
+
+
+## 1 November — final Reader binding fold reviewed
+
+REVIEW-PASS on700de4fbc9f708463312800ded2b92878ac5b102, only6923ae85..700de4fb.
+One Reader controller binding matches Android145ef353;19/19request entries and
+352/352virtual combined bindings match exact Git bytes. All other manifest
+fields unchanged, activationAllowed=false. Product/tests/contracts/migrations
+identical;#1731 carries without rerun.729/730 stay fixed-unverified. Client build,
+exact-head CI, assembly and physical/live verification remain. No new blocker.
+No phone or production action. Full report and hash evidence:
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-700de4fb.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-700de4fb/
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md

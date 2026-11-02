@@ -1,72 +1,66 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — release 2.2.2 Reader release guard accepted
+## 1. RESUME HERE — release 2.2.2 final Reader binding fold accepted
 
-Phase 3 r3 / imac-review-server, execution imac-mvykxj0u-dsojt a1.
-Input #1728 / db0f3a74-0bae-431e-b088-e395c1117ee7. Exact reviewed source
-6923ae857630da4f0073e7715f15b0be84d41b07, server/platform-sweep-22;
-ONLY 3a0ffaad..6923ae85. Exact source fetched; 6/6 artifact hashes match.
-11-file delta: release guard + helper in migration27, retained through rollback,
-reviewedPostService typed409, tests, contract docs and evidence. No client,
-native, dependency, workflow or bound source changed.352bindings unchanged;
-activationAllowed=false. Contract reader-work-file-stage-2026-11-01.2 unchanged
-on wire. Android#1727 binding-only fold remains its own next small source.
+Phase3 r3 / imac-review-server, execution imac-mvyloz92-t7gpc a1.
+Input#1735 / c7c6058c-1412-4956-bae1-1d4557262f22. Exact reviewed source
+700de4fbc9f708463312800ded2b92878ac5b102, server/platform-sweep-22.
+ONLY6923ae85..700de4fb: release.json one binding line and report section12.
+Backend/product/tests/contracts/migrations/workflows unchanged. Both supplied
+artifact hashes match. Android145ef3535c734bf8384685a7f6e96da3a5690ab8 fetched.
+Reader controller binding13fbec63 ->66f2bbae equals its Android blob.19/19
+cumulative request entries and352/352 virtual combined bindings match exact raw
+Git bytes. Every other release.json field unchanged; activationAllowed=false.
+Contract reader-work-file-stage-2026-11-01.2 unchanged. No client code copied.
 
-VERDICT: REVIEW-PASS. PS-FUNC-API-729 fixed-unverified on source: the new
-reader_work_file_release_guard BEFORE UPDATE on moderation_subject_state
-refuses a hidden-to-readable post while any claimed, referenced file is not clear.
-Actual moderator Clear now RMS01; parent hidden, file checking, no audit.
-Real Restore/Overturn refused for checking/awaiting_review, succeed after clear;
-appeals untouched on refusal. Ordinary posts unchanged. One clear file cannot
-hide a pending second file. 730 fixed-unverified carries; rollback keeps the
-release guard and closes staging, preserves picks, and reapply restores them.
-Prior accepted #1705/#1711/#1715/#1723/#1725 facets carry; do not re-review.
+VERDICT: REVIEW-PASS carrying#1731 by unchanged product identity.729/730 remain
+fixed-unverified; no new defect. Read server-review-700de4fb.md and evidence/
+server-review-700de4fb. No product test rerun, build, install or new-head CI claim.
+Previous#1731 evidence at d0a93ebfb991181d8cc482cdc8e145c2d859edb9 carries:
+Dexact32/32, reviewer36/36, prior-migration negative27pass/9fail, I26/26;
+CI3902/3902,270files at6923ae85; every executed non-exempt job green.
+Server-only legal differences remain verseNav +3missing staging modules;
+previous frontend intent-freeze stopped before Vite; schema jobs skipped.
+New exact-head CI belongs to Android/combined assembly; every required job
+must pass there. No test bypass. LocalPG18.4/cache limits remain documented.
 
-D exact32/32; reviewer extension36/36. Same extension with 3a0ffaad SQL:
-27pass/9fail, original reviewedClear shows parentvisible/filechecking/audit1;
-ordinary control passes. I readerWorkFileStage26/26. Local cached Vitest4.1.11,
-PG18.4; server/CI PG17 separate. All scratch SQL restored to exact reviewed bytes.
-Read server-review-6923ae85.md and evidence/server-review-6923ae85 for commands,
-patch, hashes, CI jobs and limits. No P2 physical/O live proof this turn.
-Exact-head CI whole3902/3902,270files; securityNode+PG17, worker, portal, syntax,
-protected data, source/history secrets green. Only the approved server-only
-legal/intent-freeze failures; schema skips. Runs41372542976/41372542752/
-41372543016/41372542754/41372543055. Assembly requires every job green.
-
-Last completed handoff #1725 changes-required on3a0ffaad, docs58bc48174542099800086a68b09f29d8dc4d36d5.
-ONE owed handoff this turn: review-pass/server-review on6923ae85, dedup
-imac-server-review-6923ae85-r3-v1. If retry, check whether this was posted and
-stop if complete. This context/report is in that handoff's new docs commit.
+Last completed handoff#1731 review-pass on6923ae85, docs d0a93ebfb991181d8cc482cdc8e145c2d859edb9.
+ONE owed handoff this turn: review-pass/server-review on700de4fb, dedup
+imac-server-review-700de4fb-r3-v1. On retry check whether posted; stop if complete.
+This report/context accompanies its new docs commit; no separate context turn.
 
 ## 2. Next step and release boundaries
 
-Server folds Android#1727's single Reader controller binding. Carry this source
-pass if that delta is truly bindings/docs only; review exact identity as assigned.
-Android incorporates once, ordinary guarded build on exact lockfile, cumulative
-client-source; server client-contract + iMac physical parity then combined
-assembly. All required CI jobs must pass on the assembly. Server-only accepted
-failures are legal verseNav +3missing Android staging modules and POST_CREATED
-intent-freeze; frontend stops before Vite, public-schema skipped. No bypass.
-PS-3.11/3.26 and066/912 remain in_progress; no source proof closes live behavior.
+Android incorporates700de4fb once, ordinary guarded build on exact lockfile,
+exact-head CI and ONE cumulative client-source. Then server client-contract +
+iMac parity and combined assembly. PS-3.11/3.26 and066/912 remain in_progress;
+source evidence does not close physical/live behavior. Binding request#1727/
+#1733 satisfied. All prior accepted#1705/#1711/#1715/#1723/#1725 facets carry.
+
+729 source fix: reader_work_file_release_guard BEFORE UPDATE on
+moderation_subject_state refuses hidden-to-readable transitions while any
+claimed, referenced file is not clear. Actual Clear/Restore/Overturn refused
+for checking/awaiting_review; no audit/appeal mutation; succeed once clear.
+Ordinary posts unchanged; refused file removes; mixed-file/race controls pass.
+730 preserving rollback keeps releaseguard + stageclosing fence; reapply
+restores picks. Never rerun accepted proofs absent a relevant delta.
 
 Migration27 forward73112ee452d45d2104e2301d12e4e839999155d5b2c91df67226a7d8496ecb21;
 rollbackebfd23aea116d6327e2149a535e05f08e5925913bc23b3a5b743db21e0632023.
-Grant catalog adds BEFORE UPDATE releaseguard and its2definer functions, no API
-EXECUTE, pinned path. Table locks now include moderation_subject_state.
-Rollback27 BEFORE APIe5fde932, then rollback26. Pick fence and release guard
-persist until reapply27. Live catalog/runtime checks belong to owner grant.
-No new table; disposable runtime service_role proof passed.
+Grant catalog includes BEFORE UPDATE releaseguard,2helper/guard definer
+functions, pinned path/no APIEXECUTE; lock includes moderation_subject_state.
+Rollback27 BEFORE APIe5fde932, then rollback26. Catalog/runtime under owner grant.
+No new table; disposable service_role proof carried.
 
-Owner#286: held posts look normally posted to author; other readers see nothing
-until all checks clear; refusal/removal only gets generic notice. #287/#288:066
-covers posts AND native rooms, keeping retry guarantees. #290:LookInto pick-time
-staging/prescreen reuse/reversal need physical proof at2.2.2 install.722/post3494
-resolved#1692/#1695; never replay. No user email without specific owner approval.
-
-Managed branch ios/platform-sweep: native35b27392 plus iMac docs. Five inherited
-untracked entries preserved. No product edit/build/install/phone/production read
-or write/env/deploy/email. Skills:none; GitHub connector read-only.
-MAIN UI TOUCHED:none. Installed identity and preservation below are unchanged.
+Owner#286: held posts appear normally posted to author; everyone else sees
+nothing until all checks clear; only refusal/removal gets generic notice.
+#287/#288:066 covers posts AND native rooms, retaining retry guarantees.
+#290:LookInto pick-time staging/prescreen reuse/reversal needs physical proof
+at2.2.2 install.722/post3494 resolved#1692/#1695; never replay. No user email
+without specific owner approval.
+Managed ios/platform-sweep: native35b27392 plus iMac docs. Five inherited
+untracked entries preserved. No product edit/build/install/phone/production/
+env/deploy/email. Skills:none. MAIN UI TOUCHED:none. Phone state below carries.
 
 ## 3. Installed identity and completed evidence
 
