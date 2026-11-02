@@ -1,0 +1,22 @@
+[
+  {
+    "path": "rora-frontend/src/main/settings/settingsRegistry.js",
+    "equalToAccepted9b6e919c": true,
+    "sha256": "3868ba5b857a58be2686237ed2c7431b84125b43ef3411978c93724a9e3adbdc"
+  },
+  {
+    "path": "rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+    "equalToAccepted9b6e919c": true,
+    "sha256": "1aff83b35d541fbc272bd8205030da50ae6184eba7f7b3762830fc8b0e093900"
+  },
+  {
+    "path": "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js",
+    "equalToAccepted9b6e919c": true,
+    "sha256": "03324afc3d6a8b41a5900257f232a0410a473c8c0d1036e5f78fe3550820508e"
+  },
+  {
+    "path": "rora-frontend/src/main/messages/MessagesSection.jsx",
+    "equalToAccepted9b6e919c": true,
+    "sha256": "6a6972a39d09c6f1c24d83d704401aa15dbbfe1d71a2a13c21579ee1619c6a5d"
+  }
+]

@@ -1,118 +1,104 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — release 2.2.2 final Reader binding fold accepted
+## 1. RESUME HERE — 2.2.2 cumulative client parity accepted
 
-Phase3 r3 / imac-review-server, execution imac-mvyloz92-t7gpc a1.
-Input#1735 / c7c6058c-1412-4956-bae1-1d4557262f22. Exact reviewed source
-700de4fbc9f708463312800ded2b92878ac5b102, server/platform-sweep-22.
-ONLY6923ae85..700de4fb: release.json one binding line and report section12.
-Backend/product/tests/contracts/migrations/workflows unchanged. Both supplied
-artifact hashes match. Android145ef3535c734bf8384685a7f6e96da3a5690ab8 fetched.
-Reader controller binding13fbec63 ->66f2bbae equals its Android blob.19/19
-cumulative request entries and352/352 virtual combined bindings match exact raw
-Git bytes. Every other release.json field unchanged; activationAllowed=false.
-Contract reader-work-file-stage-2026-11-01.2 unchanged. No client code copied.
+Phase3 r3 / imac-parity-client, execution imac-mvym3ilf-xyl8y a1.
+Input#1739 / fb15f159-118a-46a4-a949-af78ed96d106. Exact reviewed client:
+7dfa382b983809ab185d643ccb4bc4066b3ffba0, android/platform-sweep.
+Cumulative delta base9b6e919c8eaa68512aacb5051bcf8b9d3d942e00.
+Native EXACT35b27392b4df3f7147fbccf2111988492968991c, all42tracked files
+unchanged after sync. Managed ios/platform-sweep contains native35b27392 + docs;
+no shared-client/backend file was edited or checked out here.
 
-VERDICT: REVIEW-PASS carrying#1731 by unchanged product identity.729/730 remain
-fixed-unverified; no new defect. Read server-review-700de4fb.md and evidence/
-server-review-700de4fb. No product test rerun, build, install or new-head CI claim.
-Previous#1731 evidence at d0a93ebfb991181d8cc482cdc8e145c2d859edb9 carries:
-Dexact32/32, reviewer36/36, prior-migration negative27pass/9fail, I26/26;
-CI3902/3902,270files at6923ae85; every executed non-exempt job green.
-Server-only legal differences remain verseNav +3missing staging modules;
-previous frontend intent-freeze stopped before Vite; schema jobs skipped.
-New exact-head CI belongs to Android/combined assembly; every required job
-must pass there. No test bypass. LocalPG18.4/cache limits remain documented.
+VERDICT: REVIEW-PASS for coordinator's limited physical parity scope. One
+signed Debug build + one in-place install completed. Four supplied hashes match;
+352/352bindings match; activationAllowed=false. Independent154tests pass
+(72staging/rendering,70touchedcontracts,12accessibility source/helpers).
+Ordinarymobilebuild PASS operations18/18,freeze9813/9813,legalguard,privatebundle
+69textassets/8955815bytes/0forbidden. Exact candidate CI supplied runs41374966633
+and41374966627:6executedjobs succeed, PublicSchema conditionally skipped.
+Full combined-release CI still required. See client-parity-7dfa382b.md and
+its evidence folder; these are the complete current-turn receipts.
 
-Last completed handoff#1731 review-pass on6923ae85, docs d0a93ebfb991181d8cc482cdc8e145c2d859edb9.
-ONE owed handoff this turn: review-pass/server-review on700de4fb, dedup
-imac-server-review-700de4fb-r3-v1. On retry check whether posted; stop if complete.
-This report/context accompanies its new docs commit; no separate context turn.
+Last completed relay handoff#1738 review-pass server700de4fb, docs
+c4478de7674c08ea913078471d96b996a4b2f84e. ONE owed handoff this turn:
+review-pass/client-parity on7dfa382b, dedup imac-client-parity-7dfa382b-r3-v1.
+On retry check whether already posted and stop if complete. Do NOT rebuild or
+reinstall: install-attempt.json and successful receipt are durable.
+This context/report is committed with the handoff; no separate context turn.
 
-## 2. Next step and release boundaries
+## 2. Next step, reviewed behavior and boundaries
 
-Android incorporates700de4fb once, ordinary guarded build on exact lockfile,
-exact-head CI and ONE cumulative client-source. Then server client-contract +
-iMac parity and combined assembly. PS-3.11/3.26 and066/912 remain in_progress;
-source evidence does not close physical/live behavior. Binding request#1727/
-#1733 satisfied. All prior accepted#1705/#1711/#1715/#1723/#1725 facets carry.
+Server finishes client-contract review then assembles reviewed sources with
+full release CI/proposal. Production remains R2.2.1 e298456f; installed client
+is now the candidate, NOT a final combined release. At2.2.2 ios-release after
+the owner grant: fresh preservation; final combined identity/install as directed;
+prove post/room/Reader staging and #286 author-normal/other-reader hold behavior,
+recovery and R221-A2. Look Into MUST prove generated image begins upload at pick,
+server-correlated prescreen reuse on Send, then reversal. Current source/fixture
+proof is not physical/live verification. No new post/message was sent here.
+065/066/912/R221-A2 remain fixed-unverified live; PS-3.11/3.26 in_progress.
 
-729 source fix: reader_work_file_release_guard BEFORE UPDATE on
-moderation_subject_state refuses hidden-to-readable transitions while any
-claimed, referenced file is not clear. Actual Clear/Restore/Overturn refused
-for checking/awaiting_review; no audit/appeal mutation; succeed once clear.
-Ordinary posts unchanged; refused file removes; mixed-file/race controls pass.
-730 preserving rollback keeps releaseguard + stageclosing fence; reapply
-restores picks. Never rerun accepted proofs absent a relevant delta.
+#286 author sees accepted held posts as normally posted, including human and
+unknown holds; no review notice/Done state. Others see nothing until cleared;
+refusal/removal alone gets generic notice.066 covers posts AND native rooms,
+retaining exact-byte/idempotency/receipt-first/no-resend-on-unknown guarantees.
+Reader uses private ResourceCore and contract reader-work-file-stage-2026-11-01.2;
+pending creates text_only/resourceIds, no public fallback; local File/prose
+preserved on missing/fenced routes; edits retry only documented no-write state.
 
+Server700de4fb incorporates final Reader binding66f2bbae (#1738). #1731 on
+6923ae85 carries: real Clear/Restore/Overturn releaseguard,32/32exactSQL,
+36/36reviewer controls, old-migration27pass/9fail,26/26unit.729/730 fixed-unverified.
 Migration27 forward73112ee452d45d2104e2301d12e4e839999155d5b2c91df67226a7d8496ecb21;
 rollbackebfd23aea116d6327e2149a535e05f08e5925913bc23b3a5b743db21e0632023.
-Grant catalog includes BEFORE UPDATE releaseguard,2helper/guard definer
-functions, pinned path/no APIEXECUTE; lock includes moderation_subject_state.
-Rollback27 BEFORE APIe5fde932, then rollback26. Catalog/runtime under owner grant.
-No new table; disposable service_role proof carried.
+Rollback27 retains releaseguard+stageclosing fence; before APIe5fde932 then26.
+Live catalog/runtime proof belongs to grant. No SQL or production action here.
 
-Owner#286: held posts appear normally posted to author; everyone else sees
-nothing until all checks clear; only refusal/removal gets generic notice.
-#287/#288:066 covers posts AND native rooms, retaining retry guarantees.
-#290:LookInto pick-time staging/prescreen reuse/reversal needs physical proof
-at2.2.2 install.722/post3494 resolved#1692/#1695; never replay. No user email
-without specific owner approval.
-Managed ios/platform-sweep: native35b27392 plus iMac docs. Five inherited
-untracked entries preserved. No product edit/build/install/phone/production/
-env/deploy/email. Skills:none. MAIN UI TOUCHED:none. Phone state below carries.
+## 3. Installed identity and physical evidence
 
-## 3. Installed identity and completed evidence
+Client7dfa382b + native35b27392; Xcode26.3/SDK26.2, iPhone only, Debug1.0.0(1),
+ordinary development signing. Strictdeep codesign verifies; SIWA+DeclaredAgeRange
+entitlements;15privacytypes includingPhoneNumber. ManifestSHA
+2d81a646a2ad25324215c00129c823d8cf726f6c4e0c7fe5e0bc349c9673d0ee.
+Both guards returnedgo, one installreceipt succeeded. Container
+3F427D26-8A23-4544-8531-DE73CB264CCE/App.app;154/154installedassets match;
+index-BvQG5IQV.js. Source snapshot, DerivedData and ZIP:
+/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-client-parity-7dfa382b/
+ZIP Rora-7dfa382b.app.zip SHA256
+be416a427e1cbdd1a1d01878659db3e55a3dd87721c275f99c541cd7f2e855c1.
+App90b082eb5c228ac39d8b5581ad1260fe72ffd1aec6f54feb74f3b7a37f6dc628;
+dylibfd0e5e11fc39357d70f680482b07cab2be44bbfc3615612ed3c62d77934ea30d.
 
-Entire frontend tree equals client9b6e919c8eaa68512aacb5051bcf8b9d3d942e00;
-native equals35b27392b4df3f7147fbccf2111988492968991c. Both build/install guards
-returned go. No Rora rebuild; one in-place install; all188 ZIP entries equal
-App; strict codesign verifies; all154 installed web assets match. Debug1.0.0(1),
-iPhone family, Xcode26.3/SDK26.2, normal origin, SIWA+AgeRange entitlements,
-15 privacy types including PhoneNumber. No store record/archive/upload.
-Installed83C5C09C-7893-42E4-B2CC-F3439421B2A5/App.app, index-haCxVkmb.js.
-Managed branch remains native35b27392 plus docs; no server/client files copied.
-
-Saved ZIP:
-/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-client-parity-9b6e919c/Rora-9b6e919c.app.zip
-SHA25613c01515f2b35364b62dbd3c4d2148f4a00c4d54736152fa99f705c722f40730.
-App0beef42e8dde81d48d3e7c24f082ec7080bc438e703cdc81ff14477e39dfab35;
-dylib2688a4256f3b1da835d47702d9e449f5052e8669187fbf43d0ee8b57981f7454.
-
-Post3494: account28/persona1/AestheticVerse1/Only me. Fresh432-byte148x148
-teal/orange PNGcd6fd4facf24a30c9624170503d5a36e13b31c09d5f779d815528d43752d29b7.
-One native Post: host21:40:03.006341 sent,21:40:04.703642 response200,
-1.697301seconds. Released/full and148x148 image rendered. Media entry
-bb26136f-5c68-42b3-b777-e7f471dbf8c9; objectaa345c0a-8046-4640-bbaf-25c8a207de91.
-No separate uploadID exposed. One native Remove: DELETE200 host21:49:51.970089;
-canonical404 and list absence device21:50:01.266. File/route setup used
-Inspector, not native picker/navigation proof. No recipient-screen or exact
-scan-latency claim; clocks labelled separately. Social ledger reversal complete.
-
-R3C-4 paragraph visible in native Settings/Privacy, outer0/width414. Existing
-favouriteVerses lowercase-key banner persists; no setting changed. Current
-privacy shows three interim sections; upcomingr9 shows applicable backups-interim
-and Not in effect. No consent tap. Earlier DM344 pick-stage/send/release/Unsend
-and accessibility proofs carry; never repeat. Exact-source #1684 review and
-#1666/4f170af9 accepted facets carry; no contract/binding request changed.
+P2native menu/Settings/Privacy/Legal navigation and Back observed. R3C-4 full
+paragraph visible width414/outer0. Inherited favouriteVerses lowercase-key
+validation banner persists; no setting change. UpcomingPrivacyr9 shows Not in
+effect, reading does not record consent, backups interim visible. NativeAX
+labels expose Back/contents/status/heading; not a freshVoiceOver traversal.
+DOM geometry/localasset hashing are I. One scroll transport error: freshscreen
+showed completedscroll, no prompt; nextlinklocatedafresh, no mutationreplay.
+MainDM/Settings/UpcomingPolicy source unchanged; acceptedDM344 staged/send/Unsend,
+keyboard/edgeBack/VoiceOver/largesttext proofs carry. Did NOT repeat socialsend
+or change systemsettings. #286/posts/rooms/LookInto remain source+fixture only.
 
 ## 4. Preservation and what NOT to redo
 
-Final device21:54:47.000Z: /main/feed, account28/me200, BODY, no dialog.
-Five remaining FULL ROWS and push hashes exact;1draft/3failedactions/1original
-717mutation; no new row. Only authorized722 test draft consumed normally.
-Working=durable a834ed0b15328b3c3d6bbbcdce72b7e2d6ff3daccc842cfcadbf436f54bb0757.
-Settled read21:55:15.400: no loading or timeout. WDA and both forwards STOPPED.
-No account/network/text-size/VoiceOver change, call, Apple ID, consent or email.
-Main UI untouched. Skill: rora-iphone.
+Final device2026-11-02T02:18:13.372Z: /main/feed,account28/me200,BODY,no dialog.
+All FIVE FULL ROWS and pushhashes equal initial/preinstall/installed:
+1draft/3failedactions/1original717mutation. Working=durable
+ a834ed0b15328b3c3d6bbbcdce72b7e2d6ff3daccc842cfcadbf436f54bb0757.
+WDA and bothforwards STOPPED. No new socialactions/residue;3494removal and722
+cleanup remain closed. Preserve legitimate emptythread2 draft and original717.
+No AppleID/consent/call/accountswitch/network/textsize/VoiceOver/email/production
+change. MainUI authored:none; cumulative approved shared changes reviewed.
+Skill:rora-iphone. Five inherited untracked entries untouched.
 
-Private raw captures/logs: .b6-builds/platform-sweep-release221/private;
-do not commit. Scoped evidence/screens are in evidence/release221.
-Do not rerun install-once.py, publish-once.py, remove-once.py, route-retry
-scripts or historical compile-checkpoint.py. Markers bind completed operations.
-No direct journal writes. Do not repeat DM344, oldR1/R85 cleanup, original717
-upload, failed shares2937/1849/1943. Preserve legitimate empty thread2 draft.
-Five inherited untracked entries untouched.
+Private screenshots andrawlogs: .b6-builds/platform-sweep-client-parity-7dfa382b/private;
+never commit. Scoped Settings/Legal screenshots are in evidence/client-parity-7dfa382b.
+Never rerun install-once.py or oldpublish/remove/DMscripts. No directjournalwrites.
+Do not repeat DM344, post3494, historicalR1/R85 actions, failedshares2937/1849/1943,
+original717upload, or retired live-origin iframe harness. These are closed or
+preserved. No new findings added by this turn; no ownerstep pending for parity.
 
 ## 5. Other open items and what not to redo
 

@@ -1,0 +1,29 @@
+{
+  "focused": {
+    "passed": 72,
+    "failed": 0
+  },
+  "touchedContracts": {
+    "passed": 70,
+    "failed": 0
+  },
+  "mobileBuild": {
+    "passed": true,
+    "commandPanelOperations": 18,
+    "commandPanelFreeze": 9813,
+    "bundleTextAssets": 69,
+    "bundleBytes": 8955815,
+    "forbiddenFindings": 0
+  },
+  "nativeTrackedFiles": 42,
+  "nativeChangedAfterSync": 0,
+  "guard": "ios-build and ios-install allowed for imac-mvym3ilf-xyl8y",
+  "signedDebugBuilds": 1,
+  "testSetupNote": "One initial fixture run missed the extracted responseMetadata fixture; corrected the isolated snapshot path and reran successfully. No product edit.",
+  "accessibility": {
+    "passed": 12,
+    "failed": 0,
+    "proof": "source/helper assertions; physical prior VoiceOver and largest standard text proofs carry"
+  },
+  "navigationNote": "The first upcoming capture reached the summary page; selected the specific Privacy r9 document afterward. One native scroll returned a transport error; fresh screenshot showed the completed scroll and no prompt, and the newly visible link was located afresh. No mutation replay."
+}

@@ -1,0 +1,430 @@
+TAP version 13
+# Subtest: a 200 without review is visible; only the contract's status is held
+ok 1 - a 200 without review is visible; only the contract's status is held
+  ---
+  duration_ms: 3.152414
+  type: 'test'
+  ...
+# Subtest: a refusal by the rules keeps the draft and says what to do
+ok 2 - a refusal by the rules keeps the draft and says what to do
+  ---
+  duration_ms: 0.478714
+  type: 'test'
+  ...
+# Subtest: a 422 for another reason is an ordinary failure, not a refusal by the rules
+ok 3 - a 422 for another reason is an ordinary failure, not a refusal by the rules
+  ---
+  duration_ms: 0.284752
+  type: 'test'
+  ...
+# Subtest: a re-save sends back exactly the stored caption
+ok 4 - a re-save sends back exactly the stored caption
+  ---
+  duration_ms: 0.213544
+  type: 'test'
+  ...
+# Subtest: Reader words a refusal in its own copy table, never as a raw server line
+ok 5 - Reader words a refusal in its own copy table, never as a raw server line
+  ---
+  duration_ms: 5.193549
+  type: 'test'
+  ...
+# Subtest: phone composer: a refused post or edit keeps the draft; no Retry or Save until it changes
+ok 6 - phone composer: a refused post or edit keeps the draft; no Retry or Save until it changes
+  ---
+  duration_ms: 0.500675
+  type: 'test'
+  ...
+# Subtest: Atlas composer: tells its block the outcome of a post or edit; a refusal keeps the fields and waits for a change
+ok 7 - Atlas composer: tells its block the outcome of a post or edit; a refusal keeps the fields and waits for a change
+  ---
+  duration_ms: 0.303374
+  type: 'test'
+  ...
+# Subtest: Discovery Loop composer: tells its block the outcome of a post or edit; a refusal keeps the fields and waits for a change
+ok 8 - Discovery Loop composer: tells its block the outcome of a post or edit; a refusal keeps the fields and waits for a change
+  ---
+  duration_ms: 0.149085
+  type: 'test'
+  ...
+# Subtest: Showcase: the runtime hands the composer the answer's review, not just the work
+ok 9 - Showcase: the runtime hands the composer the answer's review, not just the work
+  ---
+  duration_ms: 1.373797
+  type: 'test'
+  ...
+# Subtest: Showcase: a held work or edit is announced as in review, never as saved
+ok 10 - Showcase: a held work or edit is announced as in review, never as saved
+  ---
+  duration_ms: 0.683464
+  type: 'test'
+  ...
+# Subtest: Showcase: a refusal keeps the draft and the staged image, says what to do, and waits for a change
+ok 11 - Showcase: a refusal keeps the draft and the staged image, says what to do, and waits for a change
+  ---
+  duration_ms: 0.564036
+  type: 'test'
+  ...
+# Subtest: the in-app rule holds: these surfaces raise no toasts of their own
+ok 12 - the in-app rule holds: these surfaces raise no toasts of their own
+  ---
+  duration_ms: 0.38637
+  type: 'test'
+  ...
+# Subtest: all accepted Main holds are normal posts, with no review or Done branch
+ok 13 - all accepted Main holds are normal posts, with no review or Done branch
+  ---
+  duration_ms: 8.073046
+  type: 'test'
+  ...
+# Subtest: post create/edit and native Showcase: machine
+ok 14 - post create/edit and native Showcase: machine
+  ---
+  duration_ms: 1.808385
+  type: 'test'
+  ...
+# Subtest: post create/edit and native Showcase: human
+ok 15 - post create/edit and native Showcase: human
+  ---
+  duration_ms: 0.236145
+  type: 'test'
+  ...
+# Subtest: post create/edit and native Showcase: legacy
+ok 16 - post create/edit and native Showcase: legacy
+  ---
+  duration_ms: 0.123574
+  type: 'test'
+  ...
+# Subtest: post create/edit and native Showcase: missing stage
+ok 17 - post create/edit and native Showcase: missing stage
+  ---
+  duration_ms: 0.182151
+  type: 'test'
+  ...
+# Subtest: post create/edit and native Showcase: conflicting stage
+ok 18 - post create/edit and native Showcase: conflicting stage
+  ---
+  duration_ms: 0.21864
+  type: 'test'
+  ...
+# Subtest: post create/edit and native Showcase: conflicting admission
+ok 19 - post create/edit and native Showcase: conflicting admission
+  ---
+  duration_ms: 0.116171
+  type: 'test'
+  ...
+# Subtest: post create/edit and native Showcase: visible
+ok 20 - post create/edit and native Showcase: visible
+  ---
+  duration_ms: 0.176893
+  type: 'test'
+  ...
+# Subtest: unknown review remains unknown after a status-first Showcase recovery
+ok 21 - unknown review remains unknown after a status-first Showcase recovery
+  ---
+  duration_ms: 0.158032
+  type: 'test'
+  ...
+# Subtest: the real feed appeal selector is quiet only for an explicit machine post hold
+ok 22 - the real feed appeal selector is quiet only for an explicit machine post hold
+  ---
+  duration_ms: 281.63818
+  type: 'test'
+  ...
+# Subtest: post byte fallback only follows the server machine hold; packet and row projections agree
+ok 23 - post byte fallback only follows the server machine hold; packet and row projections agree
+  ---
+  duration_ms: 1.276926
+  type: 'test'
+  ...
+# Subtest: removal takes precedence over stale machine media; only public adult policy adds a link
+ok 24 - removal takes precedence over stale machine media; only public adult policy adds a link
+  ---
+  duration_ms: 0.30245
+  type: 'test'
+  ...
+# Subtest: actual ProtectedImage: post fallback respects known native denial and legacy boolean callers
+ok 25 - actual ProtectedImage: post fallback respects known native denial and legacy boolean callers
+  ---
+  duration_ms: 26.010849
+  type: 'test'
+  ...
+# Subtest: MainContentRow maps caption/counters/media; only typed authorized posts endpoint
+ok 26 - MainContentRow maps caption/counters/media; only typed authorized posts endpoint
+  ---
+  duration_ms: 18.273614
+  type: 'test'
+  ...
+# Subtest: empty authorized scan page advances with before, never contentBefore
+ok 27 - empty authorized scan page advances with before, never contentBefore
+  ---
+  duration_ms: 0.394764
+  type: 'test'
+  ...
+# Subtest: Verse library collision cannot satisfy the post link
+ok 28 - Verse library collision cannot satisfy the post link
+  ---
+  duration_ms: 0.445817
+  type: 'test'
+  ...
+# Subtest: wrong profile cannot satisfy the post link
+ok 29 - wrong profile cannot satisfy the post link
+  ---
+  duration_ms: 0.203097
+  type: 'test'
+  ...
+# Subtest: wrong author cannot satisfy the post link
+ok 30 - wrong author cannot satisfy the post link
+  ---
+  duration_ms: 0.309139
+  type: 'test'
+  ...
+# Subtest: restricted cannot satisfy the post link
+ok 31 - restricted cannot satisfy the post link
+  ---
+  duration_ms: 0.155054
+  type: 'test'
+  ...
+# Subtest: missing cannot satisfy the post link
+ok 32 - missing cannot satisfy the post link
+  ---
+  duration_ms: 0.385048
+  type: 'test'
+  ...
+# Subtest: withheld cannot satisfy the post link
+ok 33 - withheld cannot satisfy the post link
+  ---
+  duration_ms: 0.194169
+  type: 'test'
+  ...
+# Subtest: HTTP 401 is an error, never fallback to aggregate/saved content
+ok 34 - HTTP 401 is an error, never fallback to aggregate/saved content
+  ---
+  duration_ms: 0.897907
+  type: 'test'
+  ...
+# Subtest: HTTP 403 is an error, never fallback to aggregate/saved content
+ok 35 - HTTP 403 is an error, never fallback to aggregate/saved content
+  ---
+  duration_ms: 0.462076
+  type: 'test'
+  ...
+# Subtest: HTTP 404 is an error, never fallback to aggregate/saved content
+ok 36 - HTTP 404 is an error, never fallback to aggregate/saved content
+  ---
+  duration_ms: 0.229545
+  type: 'test'
+  ...
+# Subtest: HTTP 503 is an error, never fallback to aggregate/saved content
+ok 37 - HTTP 503 is an error, never fallback to aggregate/saved content
+  ---
+  duration_ms: 0.205272
+  type: 'test'
+  ...
+# Subtest: repeated cursor and eight-page budget terminate
+ok 38 - repeated cursor and eight-page budget terminate
+  ---
+  duration_ms: 0.409608
+  type: 'test'
+  ...
+# Subtest: account/route cancellation discards a response received after abort
+ok 39 - account/route cancellation discards a response received after abort
+  ---
+  duration_ms: 0.344078
+  type: 'test'
+  ...
+# Subtest: held Main link is author-only: true
+ok 40 - held Main link is author-only: true
+  ---
+  duration_ms: 0.20526
+  type: 'test'
+  ...
+# Subtest: held Main link is author-only: false
+ok 41 - held Main link is author-only: false
+  ---
+  duration_ms: 0.149913
+  type: 'test'
+  ...
+# Subtest: held Main link is author-only: undefined
+ok 42 - held Main link is author-only: undefined
+  ---
+  duration_ms: 0.169436
+  type: 'test'
+  ...
+# Subtest: expired room operation has a local Dismiss without retry or cancellation
+ok 43 - expired room operation has a local Dismiss without retry or cancellation
+  ---
+  duration_ms: 34.303976
+  type: 'test'
+  ...
+# Subtest: removed_notice send projection survives receipt recovery without local text fallback
+ok 44 - removed_notice send projection survives receipt recovery without local text fallback
+  ---
+  duration_ms: 1.891354
+  type: 'test'
+  ...
+# Subtest: removed_notice status projection survives receipt recovery without local text fallback
+ok 45 - removed_notice status projection survives receipt recovery without local text fallback
+  ---
+  duration_ms: 0.949177
+  type: 'test'
+  ...
+# Subtest: stripped send projection survives receipt recovery without local text fallback
+ok 46 - stripped send projection survives receipt recovery without local text fallback
+  ---
+  duration_ms: 0.880741
+  type: 'test'
+  ...
+# Subtest: stripped status projection survives receipt recovery without local text fallback
+ok 47 - stripped status projection survives receipt recovery without local text fallback
+  ---
+  duration_ms: 0.930106
+  type: 'test'
+  ...
+# Subtest: under_review_notice send projection survives receipt recovery without local text fallback
+ok 48 - under_review_notice send projection survives receipt recovery without local text fallback
+  ---
+  duration_ms: 0.743173
+  type: 'test'
+  ...
+# Subtest: under_review_notice status projection survives receipt recovery without local text fallback
+ok 49 - under_review_notice status projection survives receipt recovery without local text fallback
+  ---
+  duration_ms: 0.681002
+  type: 'test'
+  ...
+# Subtest: own_content send projection survives receipt recovery without local text fallback
+ok 50 - own_content send projection survives receipt recovery without local text fallback
+  ---
+  duration_ms: 10.582985
+  type: 'test'
+  ...
+# Subtest: own_content status projection survives receipt recovery without local text fallback
+ok 51 - own_content status projection survives receipt recovery without local text fallback
+  ---
+  duration_ms: 0.932835
+  type: 'test'
+  ...
+# Subtest: terminal recovery hides saved text, and an empty projected receipt never falls back to the draft
+ok 52 - terminal recovery hides saved text, and an empty projected receipt never falls back to the draft
+  ---
+  duration_ms: 0.502659
+  type: 'test'
+  ...
+# Subtest: keyed initial send saves and flushes exact payload before send and receipt after acceptance
+ok 53 - keyed initial send saves and flushes exact payload before send and receipt after acceptance
+  ---
+  duration_ms: 0.521395
+  type: 'test'
+  ...
+# Subtest: lost reply plus reload checks committed receipt and never sends again
+ok 54 - lost reply plus reload checks committed receipt and never sends again
+  ---
+  duration_ms: 0.663831
+  type: 'test'
+  ...
+# Subtest: only explicit operation_not_found permits the exact same request and key
+ok 55 - only explicit operation_not_found permits the exact same request and key
+  ---
+  duration_ms: 1.707214
+  type: 'test'
+  ...
+# Subtest: bare404 never permits a second write
+ok 56 - bare404 never permits a second write
+  ---
+  duration_ms: 0.895222
+  type: 'test'
+  ...
+# Subtest: statusUnavailable never permits a second write
+ok 57 - statusUnavailable never permits a second write
+  ---
+  duration_ms: 0.384364
+  type: 'test'
+  ...
+# Subtest: statusExpired never permits a second write
+ok 58 - statusExpired never permits a second write
+  ---
+  duration_ms: 0.489014
+  type: 'test'
+  ...
+# Subtest: statusCommittedUnavailable never permits a second write
+ok 59 - statusCommittedUnavailable never permits a second write
+  ---
+  duration_ms: 0.423136
+  type: 'test'
+  ...
+# Subtest: statusHeld never permits a second write
+ok 60 - statusHeld never permits a second write
+  ---
+  duration_ms: 0.445393
+  type: 'test'
+  ...
+# Subtest: statusHeldRefused never permits a second write
+ok 61 - statusHeldRefused never permits a second write
+  ---
+  duration_ms: 0.442653
+  type: 'test'
+  ...
+# Subtest: statusCancelled never permits a second write
+ok 62 - statusCancelled never permits a second write
+  ---
+  duration_ms: 0.478267
+  type: 'test'
+  ...
+# Subtest: payload edits, lost durability and account changes refuse before another POST
+ok 63 - payload edits, lost durability and account changes refuse before another POST
+  ---
+  duration_ms: 0.605911
+  type: 'test'
+  ...
+# Subtest: minimal committed-unavailable status is durable without content, resend, cancel or original deletion
+ok 64 - minimal committed-unavailable status is durable without content, resend, cancel or original deletion
+  ---
+  duration_ms: 1.236582
+  type: 'test'
+  ...
+# Subtest: wrong or incomplete terminal identity stays unknown, never authorizes a send
+ok 65 - wrong or incomplete terminal identity stays unknown, never authorizes a send
+  ---
+  duration_ms: 1.363199
+  type: 'test'
+  ...
+# Subtest: committed-unavailable status flush failure keeps terminal evidence and stops later writes
+ok 66 - committed-unavailable status flush failure keeps terminal evidence and stops later writes
+  ---
+  duration_ms: 0.633192
+  type: 'test'
+  ...
+# Subtest: receipt flush failure preserves accepted identity and only flushes again on return
+ok 67 - receipt flush failure preserves accepted identity and only flushes again on return
+  ---
+  duration_ms: 0.443103
+  type: 'test'
+  ...
+# Subtest: cancel losing to commit reads its receipt; a cancelled operation cannot send
+ok 68 - cancel losing to commit reads its receipt; a cancelled operation cannot send
+  ---
+  duration_ms: 12.896285
+  type: 'test'
+  ...
+# Subtest: replacement sends exact original reference and rejects a receipt for another replacement
+ok 69 - replacement sends exact original reference and rejects a receipt for another replacement
+  ---
+  duration_ms: 0.496351
+  type: 'test'
+  ...
+# Subtest: replacement cleanup flushes the bound receipt before delete; lost delete never permits a resend
+ok 70 - replacement cleanup flushes the bound receipt before delete; lost delete never permits a resend
+  ---
+  duration_ms: 0.476118
+  type: 'test'
+  ...
+1..70
+# tests 70
+# suites 0
+# pass 70
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1403.986881

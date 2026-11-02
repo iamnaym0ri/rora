@@ -519,3 +519,17 @@ remaining full rows and push hashes exact. Counts1draft/3failedactions/1original
 Settled read21:55:15.400: no loading or timeout. WDA/forwards stopped. This turn's
 only content creation3494 is removed, and its testdraft was consumed normally.
 No owner step remains for this ledger entry.
+
+
+## 1 November — client7dfa382b parity (imac-mvym3ilf-xyl8y)
+
+No social action, upload, test content, setting mutation or user email. One
+authorized development install in place; read-only Settings and legal navigation.
+MainDM prior staging/reversal carried unchanged; posts/rooms/LookInto reserved
+for2.2.2 afterdeploy. Existing3494 removal/722 cleanup remain closed.
+Final device2026-11-02T02:18:13.372Z: account28,/main/feed,/me200,BODY,no dialog.
+All five full journalrows and pushhashes identical; counts1draft/3failedactions/
+1original717mutation; working=durable
+a834ed0b15328b3c3d6bbbcdce72b7e2d6ff3daccc842cfcadbf436f54bb0757.
+WDA/forwards stopped. Nothing newly created needs reversal.
+Evidence: evidence/client-parity-7dfa382b/preservation-comparison.json.

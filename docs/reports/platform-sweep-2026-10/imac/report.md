@@ -930,3 +930,20 @@ No phone or production action. Full report and hash evidence:
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-700de4fb.md
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-700de4fb/
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md
+
+
+## 1 November — release 2.2.2 cumulative client parity
+
+REVIEW-PASS on7dfa382b983809ab185d643ccb4bc4066b3ffba0 under the coordinator's
+limited R2.2.1-compatible physical scope. One guarded signed Debug build with
+native35b27392 and one in-place install;154/154 installed assets match. Account28,
+five journalrows and pushhashes preserved; Feed restored, automation stopped.
+Independent154focused/source tests pass. R3C-4 and upcomingPrivacyr9 interim
+notice observed; inherited favouriteVerse validation banner persists unchanged.
+New#286/posts/rooms/Reader/LookInto behavior is source+fixture only until2.2.2
+deploy and physical release proof. MainDM/accessibility accepted facets carry
+by unchanged source. No social content or production change; no new defect.
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/client-parity-7dfa382b.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-7dfa382b/
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md
