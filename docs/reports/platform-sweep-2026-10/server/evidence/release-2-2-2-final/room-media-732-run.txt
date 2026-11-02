@@ -1,0 +1,15 @@
+fixture + 19 v4 md5 1592aaed67aacbe012d5030725b3fbe1; live 1592aaed67aacbe012d5030725b3fbe1
+PASS P0 disposable v4 = live md5: 1592aaed67aacbe012d5030725b3fbe1
+PASS R1 predefined seat sender, released, staged key: sender: false
+PASS R1 predefined seat sender, released, multipart key: sender (not staging-specific): false
+PASS R1 predefined seat sender: another Verse 1 member: false
+PASS R2 + memberships: seat sender still refused (channel join on NULL verse_id): false
+PASS R2 + memberships: member still refused: false
+PASS R3 verse_id-set sender, members: sender: false
+PASS R3 verse_id-set sender + its membership: sender: true
+PASS R3 verse_id-set sender: member with a membership: true
+PASS R3 verse_id-set sender: seat-only viewer (no verse_memberships row): false
+PASS R4 custom Verse 140: sender: true
+PASS R4 custom Verse 140: member: true
+PASS R4 custom Verse 140: anonymous: false
+13/13 cells as expected

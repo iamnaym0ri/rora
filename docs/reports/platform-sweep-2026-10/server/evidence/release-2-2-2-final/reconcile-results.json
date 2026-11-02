@@ -1,0 +1,572 @@
+{
+  "startedAt": "2026-11-02T06:32:37.148Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "phones": {
+      "stages_by_status": {
+        "label": "stages",
+        "ok": true,
+        "rows": [
+          {
+            "value": "published",
+            "row_count": "7"
+          }
+        ],
+        "rowCount": 1
+      },
+      "stages_published": {
+        "label": "stages.published",
+        "ok": true,
+        "rows": [
+          {
+            "n": "7"
+          }
+        ],
+        "rowCount": 1
+      },
+      "composer_consumers": {
+        "label": "consumers",
+        "ok": true,
+        "rows": [
+          {
+            "n": "4"
+          }
+        ],
+        "rowCount": 1
+      },
+      "admissions_by_state": {
+        "label": "admissions",
+        "ok": true,
+        "rows": [
+          {
+            "value": "released",
+            "row_count": "5"
+          }
+        ],
+        "rowCount": 1
+      },
+      "admissions_hold_reason": {
+        "label": "admissions.hold",
+        "ok": true,
+        "rows": [
+          {
+            "value": null,
+            "row_count": "5"
+          }
+        ],
+        "rowCount": 1
+      },
+      "moderation_visibility": {
+        "label": "mod.vis",
+        "ok": true,
+        "rows": [
+          {
+            "value": "visible",
+            "row_count": "7"
+          }
+        ],
+        "rowCount": 1
+      },
+      "moderation_decision": {
+        "label": "mod.dec",
+        "ok": true,
+        "rows": [
+          {
+            "value": "clean",
+            "row_count": "7"
+          }
+        ],
+        "rowCount": 1
+      },
+      "media_jobs_by_status": {
+        "label": "jobs",
+        "ok": true,
+        "rows": [
+          {
+            "value": "done",
+            "row_count": "7"
+          },
+          {
+            "value": "skipped",
+            "row_count": "4"
+          }
+        ],
+        "rowCount": 2
+      },
+      "scan_part_sets": {
+        "label": "partsets",
+        "ok": true,
+        "rows": [
+          {
+            "n": "0"
+          }
+        ],
+        "rowCount": 1
+      },
+      "screening_results": {
+        "label": "screening",
+        "ok": true,
+        "rows": [
+          {
+            "n": "7"
+          }
+        ],
+        "rowCount": 1
+      },
+      "prescreen_jobs": {
+        "label": "prescreen",
+        "ok": true,
+        "rows": [
+          {
+            "n": "6"
+          }
+        ],
+        "rowCount": 1
+      },
+      "removal_steps_requested": {
+        "label": "removal.req",
+        "ok": true,
+        "rows": [
+          {
+            "n": "1"
+          }
+        ],
+        "rowCount": 1
+      },
+      "removal_steps_completed": {
+        "label": "removal.done",
+        "ok": true,
+        "rows": [
+          {
+            "n": "0"
+          }
+        ],
+        "rowCount": 1
+      },
+      "object_cleanup_requested": {
+        "label": "cleanup.req",
+        "ok": true,
+        "rows": [
+          {
+            "n": "6"
+          }
+        ],
+        "rowCount": 1
+      },
+      "object_cleanup_completed": {
+        "label": "cleanup.done",
+        "ok": true,
+        "rows": [
+          {
+            "n": "6"
+          }
+        ],
+        "rowCount": 1
+      },
+      "release_outbox_created": {
+        "label": "outbox.new",
+        "ok": true,
+        "rows": [
+          {
+            "n": "5"
+          }
+        ],
+        "rowCount": 1
+      },
+      "release_outbox_done": {
+        "label": "outbox.done",
+        "ok": true,
+        "rows": [
+          {
+            "n": "5"
+          }
+        ],
+        "rowCount": 1
+      },
+      "rora_posts_created": {
+        "label": "posts",
+        "ok": true,
+        "rows": [
+          {
+            "n": "0"
+          }
+        ],
+        "rowCount": 1
+      },
+      "verse_resources_created": {
+        "label": "resources",
+        "ok": true,
+        "rows": [
+          {
+            "n": "1"
+          }
+        ],
+        "rowCount": 1
+      },
+      "verse_chat_messages_created": {
+        "label": "room",
+        "ok": true,
+        "rows": [
+          {
+            "n": "0"
+          }
+        ],
+        "rowCount": 1
+      },
+      "dm_messages_created": {
+        "label": "verse.dm",
+        "ok": true,
+        "rows": [
+          {
+            "n": "0"
+          }
+        ],
+        "rowCount": 1
+      },
+      "main_messages_created": {
+        "label": "main.dm",
+        "ok": true,
+        "rows": [
+          {
+            "n": "0"
+          }
+        ],
+        "rowCount": 1
+      },
+      "room_receipts_created": {
+        "label": "room.rcpt",
+        "ok": true,
+        "rows": [
+          {
+            "n": "2"
+          }
+        ],
+        "rowCount": 1
+      },
+      "held_texts_created": {
+        "label": "held",
+        "ok": true,
+        "rows": [
+          {
+            "n": "0"
+          }
+        ],
+        "rowCount": 1
+      },
+      "privilege_audit": {
+        "label": "priv",
+        "ok": true,
+        "rows": [
+          {
+            "n": "0"
+          }
+        ],
+        "rowCount": 1
+      },
+      "verse_mod_actions": {
+        "label": "vmod",
+        "ok": true,
+        "rows": [
+          {
+            "n": "0"
+          }
+        ],
+        "rowCount": 1
+      }
+    },
+    "since_grant": {
+      "stages_by_status": {
+        "label": "g.stages",
+        "ok": true,
+        "rows": [
+          {
+            "value": "published",
+            "row_count": "12"
+          }
+        ],
+        "rowCount": 1
+      },
+      "composer_consumers": {
+        "label": "g.consumers",
+        "ok": true,
+        "rows": [
+          {
+            "n": "7"
+          }
+        ],
+        "rowCount": 1
+      },
+      "verse_resources_created": {
+        "label": "g.resources",
+        "ok": true,
+        "rows": [
+          {
+            "n": "3"
+          }
+        ],
+        "rowCount": 1
+      },
+      "removal_steps_requested": {
+        "label": "g.removal.req",
+        "ok": true,
+        "rows": [
+          {
+            "n": "3"
+          }
+        ],
+        "rowCount": 1
+      },
+      "removal_steps_completed": {
+        "label": "g.removal.done",
+        "ok": true,
+        "rows": [
+          {
+            "n": "0"
+          }
+        ],
+        "rowCount": 1
+      },
+      "object_cleanup_requested": {
+        "label": "g.cleanup.req",
+        "ok": true,
+        "rows": [
+          {
+            "n": "9"
+          }
+        ],
+        "rowCount": 1
+      },
+      "object_cleanup_completed": {
+        "label": "g.cleanup.done",
+        "ok": true,
+        "rows": [
+          {
+            "n": "9"
+          }
+        ],
+        "rowCount": 1
+      }
+    },
+    "queues": {
+      "held_texts_by_state": {
+        "label": "held.state",
+        "ok": true,
+        "rows": [],
+        "rowCount": 0
+      },
+      "takedown_by_status": {
+        "label": "takedown.status",
+        "ok": true,
+        "rows": [],
+        "rowCount": 0
+      },
+      "child_safety_cases_by_state": {
+        "label": "cs.state",
+        "ok": true,
+        "rows": [
+          {
+            "value": "closed_no_escalation",
+            "row_count": "2"
+          }
+        ],
+        "rowCount": 1
+      },
+      "child_safety_cases_report_status": {
+        "label": "cs.report",
+        "ok": true,
+        "rows": [
+          {
+            "value": "not_reported",
+            "row_count": "2"
+          }
+        ],
+        "rowCount": 1
+      },
+      "child_safety_cases_opened_since_oct31": {
+        "label": "cs.since31",
+        "ok": true,
+        "rows": [
+          {
+            "n": "0"
+          }
+        ],
+        "rowCount": 1
+      },
+      "admissions_all_by_state": {
+        "label": "adm.all",
+        "ok": true,
+        "rows": [
+          {
+            "value": "awaiting_review",
+            "row_count": "1"
+          },
+          {
+            "value": "released",
+            "row_count": "51"
+          }
+        ],
+        "rowCount": 2
+      },
+      "deletion_requests_by_status": {
+        "label": "del.status",
+        "ok": true,
+        "rows": [
+          {
+            "value": "purging",
+            "row_count": "2"
+          }
+        ],
+        "rowCount": 1
+      },
+      "content_reports_by_status": {
+        "label": "reports.status",
+        "ok": true,
+        "rows": [
+          {
+            "value": "open",
+            "row_count": "1"
+          },
+          {
+            "value": "resolved_no_action",
+            "row_count": "2"
+          }
+        ],
+        "rowCount": 2
+      },
+      "upload_stages_by_status": {
+        "label": "stages.all",
+        "ok": true,
+        "rows": [
+          {
+            "value": "cleaned",
+            "row_count": "7"
+          },
+          {
+            "value": "published",
+            "row_count": "79"
+          }
+        ],
+        "rowCount": 2
+      },
+      "composer_consumers_all": {
+        "label": "consumers.all",
+        "ok": true,
+        "rows": [
+          {
+            "n": "7"
+          }
+        ],
+        "rowCount": 1
+      },
+      "media_jobs_all_by_status": {
+        "label": "jobs.all",
+        "ok": true,
+        "rows": [
+          {
+            "value": "done",
+            "row_count": "78"
+          },
+          {
+            "value": "skipped",
+            "row_count": "50"
+          }
+        ],
+        "rowCount": 2
+      },
+      "removal_steps_all": {
+        "label": "removal.all",
+        "ok": true,
+        "rows": [
+          {
+            "n": "3"
+          }
+        ],
+        "rowCount": 1
+      },
+      "removal_steps_open": {
+        "label": "removal.open",
+        "ok": true,
+        "rows": [
+          {
+            "n": "3"
+          }
+        ],
+        "rowCount": 1
+      }
+    },
+    "recheck": {
+      "items": {
+        "label": "rc.items",
+        "ok": true,
+        "rows": [
+          {
+            "n": "511"
+          }
+        ],
+        "rowCount": 1
+      },
+      "checked_since_phones": {
+        "label": "rc.checked.phones",
+        "ok": true,
+        "rows": [
+          {
+            "n": "0"
+          }
+        ],
+        "rowCount": 1
+      },
+      "cycle_completed_since_grant": {
+        "label": "rc.cycle.done",
+        "ok": true,
+        "rows": [
+          {
+            "n": "0"
+          }
+        ],
+        "rowCount": 1
+      },
+      "cycle_started_since_grant": {
+        "label": "rc.cycle",
+        "ok": true,
+        "rows": [
+          {
+            "n": "0"
+          }
+        ],
+        "rowCount": 1
+      },
+      "mode_log": {
+        "label": "rc.log",
+        "ok": true,
+        "rows": [
+          {
+            "n": "1"
+          }
+        ],
+        "rowCount": 1
+      },
+      "withholds": {
+        "label": "rc.withholds",
+        "ok": true,
+        "rows": [
+          {
+            "n": "0"
+          }
+        ],
+        "rowCount": 1
+      },
+      "withhold_events": {
+        "label": "rc.events",
+        "ok": true,
+        "rows": [
+          {
+            "n": "0"
+          }
+        ],
+        "rowCount": 1
+      }
+    }
+  }
+}

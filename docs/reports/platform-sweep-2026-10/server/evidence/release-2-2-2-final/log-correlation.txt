@@ -1,0 +1,59 @@
+PLATFORM-SWEEP release 2.2.2 final verification: log correlation for the phone uploads (server-verify-release exec server-mvyven9v-rcq0o, read 2026-11-02 06:25-06:35Z)
+Source: railway logs 3cd52db2 (API, R2.2.2) -d -n 5000: 4364 lines Starting Container..2026-11-02T06:25:36.5540; railway logs 8cba9d56 (worker) -d -n 3000: 173 lines; railway logs e5fde932 (API, R2.2.1, for the resource-cleanup baseline): 5000 lines. Request lines carry no route (PS-MON-API-061). Only owner test accounts 28/30 appear.
+
+API events naming the phone uploads, 05:30-06:15Z (server time):
+Queued media for safety review time="2026-11-02T05:38:09.595Z" subjectType="post" subjectId="3500" count=1
+Queued media for safety review time="2026-11-02T05:43:35.199Z" subjectType="post" subjectId="3501" count=1
+aestheticTracker time="2026-11-02T05:44:05.444Z" event="chat_routing" endpoint="sendChatMessage" userId=28 verseType="aesthetics" requestedChannelKey="main" resolvedChannelKey="1:main" resolvedRoomId=2 source="room_id" reason="authoritative_target"
+Media admission time="2026-11-02T05:44:05.615Z" context="media.admission" surface="verse_chat" op=null files=1 bytes=1171 mime=["image/png"] outcome="admitted" held=true
+Queued media for safety review time="2026-11-02T05:44:06.064Z" subjectType="verse_chat_message" subjectId="fb50206e-619a-4715-92de-7c4737334b95" count=1
+Verse media release effects applied time="2026-11-02T05:44:07.893Z" admissionId="0f7067ef-5b43-4e43-ae0e-2928964e32d1" subjectType="verse_chat_message" delivery="first_delivery" effects=["publication","doorbell"] skipped=null
+Release outbox drained time="2026-11-02T05:44:07.922Z" context="media.release" claimed=1 done=1 failed=0 skipped=0
+Queued media for safety review time="2026-11-02T05:49:42.093Z" subjectType="verse_dm_message" subjectId="d7847118-a9c8-479b-99fe-b9d0375c7d59" count=1
+Release outbox drained time="2026-11-02T05:49:43.131Z" context="media.release" claimed=1 done=1 failed=0 skipped=0
+Queued media for safety review time="2026-11-02T05:54:12.280Z" subjectType="verse_dm_message" subjectId="de144e99-e079-4841-b123-e54ec718cdfa" count=1
+Release outbox drained time="2026-11-02T05:54:14.553Z" context="media.release" claimed=1 done=1 failed=0 skipped=0
+Media admission time="2026-11-02T05:56:17.052Z" context="media.admission" surface="verse_chat" op=null files=1 bytes=13749 mime=["image/png"] outcome="admitted" held=true
+Queued media for safety review time="2026-11-02T05:56:17.355Z" subjectType="verse_chat_message" subjectId="236decfd-e8a3-43b3-8f0c-ddb68e3749cd" count=1
+aestheticTracker time="2026-11-02T05:56:16.864Z" event="chat_routing" endpoint="sendChatMessage" userId=30 verseType="aesthetics" requestedChannelKey="main" resolvedChannelKey="1:main" resolvedRoomId=2 source="room_id" reason="authoritative_target"
+Verse media release effects applied time="2026-11-02T05:56:18.298Z" admissionId="5fda84eb-4491-4bb1-b5ed-88992a2e1522" subjectType="verse_chat_message" delivery="first_delivery" effects=["publication","doorbell"] skipped=null
+Release outbox drained time="2026-11-02T05:56:18.328Z" context="media.release" claimed=1 done=1 failed=0 skipped=0
+Media admission time="2026-11-02T06:01:31.257Z" context="media.admission" surface="verse_resource" op=null files=1 bytes=13894 mime=["image/png"] outcome="admitted" held=true
+Verse media release effects applied time="2026-11-02T06:01:36.498Z" admissionId="06cfdcf6-2495-4c2f-a92e-14562227398f" subjectType="verse_resource" delivery="slot" effects=["resource_marker_released","media_invalidation"] skipped=null
+Release outbox drained time="2026-11-02T06:01:36.528Z" context="media.release" claimed=1 done=1 failed=0 skipped=0
+
+API 4xx/5xx GETs 05:43-05:57Z (route not logged):
+  2026-11-02T05:44:07.223Z req 1158 GET 404 308ms
+  2026-11-02T05:44:09.227Z req 1172 GET 404 340ms
+  2026-11-02T05:45:02.279Z req 1230 GET 404 350ms
+  2026-11-02T05:45:40.526Z req 1284 GET 404 362ms
+  2026-11-02T05:46:17.736Z req 1322 GET 404 254ms
+  2026-11-02T05:46:21.620Z req 1369 GET 404 391ms
+  2026-11-02T05:54:05.067Z req 1841 GET 404 184ms
+  2026-11-02T05:54:15.483Z req 1859 POST 409 227ms
+  2026-11-02T05:56:18.516Z req 2035 GET 404 307ms
+  2026-11-02T05:56:19.834Z req 2037 GET 404 311ms
+
+Worker admission decisions 05:30-06:15Z:
+Processing job timestamp="2026-11-02T05:38:09" job_id=205 post_id=3500 verse_type="aesthetics"
+Processing job timestamp="2026-11-02T05:43:35" job_id=207 post_id=3501 verse_type="aesthetics"
+Media admission decided timestamp="2026-11-02T05:44:07" job_id=127 subject_type="verse_chat_message" action="release" applied="released" reason=null apply_ms=173
+Media admission decided timestamp="2026-11-02T05:49:42" job_id=129 subject_type="verse_dm_message" action="release" applied="released" reason=null apply_ms=174
+Media admission decided timestamp="2026-11-02T05:54:13" job_id=131 subject_type="verse_dm_message" action="release" applied="released" reason=null apply_ms=190
+Media admission decided timestamp="2026-11-02T05:56:18" job_id=133 subject_type="verse_chat_message" action="release" applied="released" reason=null apply_ms=168
+Processing job timestamp="2026-11-02T06:01:32" job_id=210 post_id=3502 verse_type="self_verse"
+Media admission decided timestamp="2026-11-02T06:01:35" job_id=135 subject_type="verse_resource" action="release" applied="released" reason=null apply_ms=198
+
+Resource removal retries (kind=resource code=media_cleanup_failed), per 10 min, R2.2.2 API:
+  2026-11-02T04:5x: 9
+  2026-11-02T05:0x: 16
+  2026-11-02T05:1x: 16
+  2026-11-02T05:2x: 16
+  2026-11-02T05:3x: 16
+  2026-11-02T05:4x: 16
+  2026-11-02T05:5x: 16
+  2026-11-02T06:0x: 17
+  2026-11-02T06:1x: 24
+  2026-11-02T06:2x: 15
+  first 2026-11-02T04:54:49.6396; total 161; 'Storage deletion remains pending' lines: 0
+  R2.2.1 API (e5fde932, 2026-11-01T23:58:23...04:23Z): kind=resource media_cleanup_failed lines: 0

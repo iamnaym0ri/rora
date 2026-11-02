@@ -1,0 +1,47 @@
+{
+  "startedAt": "2026-11-02T06:33:39.577Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "since_2026-10-01": {
+      "awaiting_review": 1,
+      "released": 51
+    },
+    "since_2026-10-01.hold_reason": {
+      "adult_policy_violation": 3,
+      "screening_unavailable": 1,
+      "null": 48
+    },
+    "since_2026-11-01": {
+      "awaiting_review": 1,
+      "released": 12
+    },
+    "since_2026-11-01.hold_reason": {
+      "screening_unavailable": 1,
+      "null": 12
+    },
+    "since_r221_19:56Z": {
+      "awaiting_review": 1,
+      "released": 9
+    },
+    "since_r221_19:56Z.hold_reason": {
+      "screening_unavailable": 1,
+      "null": 9
+    },
+    "since_grant_04:29Z": {
+      "awaiting_review": 1,
+      "released": 7
+    },
+    "since_grant_04:29Z.hold_reason": {
+      "screening_unavailable": 1,
+      "null": 7
+    },
+    "since_phones_05:30Z": {
+      "released": 5
+    },
+    "since_phones_05:30Z.hold_reason": {
+      "null": 5
+    }
+  }
+}

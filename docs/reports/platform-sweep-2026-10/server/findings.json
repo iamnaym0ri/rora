@@ -1418,10 +1418,11 @@
       "live, read-only (server-verify-release, 1 Nov): posts 3494 (iPhone, 21:40:04Z) and 3495 (A16, 21:49:28Z) were automatic publication-gate holds: 'Queued media for safety review' then the worker; moderation subject states created since 21:38Z: 3 visible/clean; media jobs done 3, skipped 1; 0 privilege_audit_log and 0 verse_moderation_actions rows in the window (no person involved); both posts released automatically (iPhone: released read 21:40:49Z device)",
       "installed: both phones showed the in-review notice on create (android #1693 R221-A1; iPhone #1692 receipt line 65); pre-existing: the iPhone showed it for post 3491 on release 2 (release-receipt-2.md §1)",
       "server half on source 4ab7a75d (server/platform-sweep-22 and -22-r; release 2.2.2): publicationReviewForHeldBlock / publicationReviewFromState; createAestheticPost, createShowcaseWork and the profile posts list answer review { status, reason, stage, admission }; getPostPublicationReview uses the owner view. publicationGateEdits 62/62 (+9), profileMainPostsReviewStage 4/4, cs6SendContract 4/4 (contract cs6-send-2026-11-01.4); negative control on e298456f: 11/13 new tests fail; whole vitest 3800/3800",
-      "069bd899: owner rule #286 replaces the render rule (cs6-send-2026-11-01.5: every hold renders to its author as posted; only refusal/removal is a notice); the author's profile posts list now returns its own held post's content"
+      "069bd899: owner rule #286 replaces the render rule (cs6-send-2026-11-01.5: every hold renders to its author as posted; only refusal/removal is a notice); the author's profile posts list now returns its own held post's content",
+      "installed + live on R2.2.2 a69e9868 (release-receipt-2-2-2.md (server-verify-release exec server-mvyven9v-rcq0o, 2 Nov 2026) §6): iPhone post 3500 (#1763) and Android post 3501 (#1764) closed with no review notice, scan label or Done on an automated hold; both visible/clean with media jobs done and 0 privilege_audit_log / 0 verse_moderation_actions rows in the window (no person)"
     ],
     "proof": "source + fixture (handler-level) + live classification",
-    "status": "fixed-unverified",
+    "status": "verified",
     "supersedes": [
       "android R221-A1 (server half)"
     ],
@@ -1443,10 +1444,11 @@
       "fixture: composerStagedMedia 39/39, composerStageRoomSend 8/8 (real sendChatMessage), publicationGateEdits 67/67 (real createAestheticPost); negative control on 4ab7a75d fails the new behaviour; whole vitest 3854/3854",
       "5872dd53: iMac R1 / PS-FUNC-API-728 (stage consumption was a read; two racing creates could share one stage) fixed by migration 26 composer_stage_consumers (one consuming parent per composer stage, atomic with the insert; sha256 5a23d17e, rollback 688677d8; SENSITIVE, pre-approved #289); composerStageConsumers.pgproof 14/14 incl. the R1 negative control; the iMac probe ADAPTED now stops at its defect line; same-key races replay; contract composer-stage-2026-11-01.2",
       "79172fd4 (server/platform-sweep-22 and -22-r; android #1709 R222-READER-RESOURCE-STAGE): Reader work files (PDF/text/Markdown/CSV/JSON/images, 12 MiB) stage on pick as a private Resource Core row (managed authority reader.work_file; owner_only, private storage, listed nowhere, 404 on every generic route); POST/GET/DELETE /verses/:id/reader/work-files/:operationId; create/edit consume by reference (server-owned reader.stageClaims); migration 27 reader_work_file_stage_consume_v1 (sha256 451e4913, rollback 799e0495; SENSITIVE, pre-approved #289): one work consumes a stage atomically with the work write; contract reader-work-file-stage-2026-11-01.1; readerWorkFileStages.pgproof 15/15 (negative control first), readerWorkFileStage 24/24, publicationGateEdits 76/76, whole vitest 3893/3893",
-      "e9bbc8a4 (iMac #1715 on 79172fd4: R1 PS-FUNC-API-729, R2 PS-FUNC-DB-730): a still-checking claimed Reader file holds the whole work (files hold awaiting_attached_file in the create's insert; migration 27 .2 reader_work_file_parent_v1 releases it when every file clears, removes it when one is refused, on the work write and on every decided admission via trigger reader_work_file_verdict on media_admissions; races serialised on the stage row); the rollback fences never-published stages instead of retiring them (re-apply restores); migration 27 sha256 7b6b1b19, rollback 03a2b7bb; contract reader-work-file-stage-2026-11-01.2; pgproof 28/28 (14 fail on 79172fd4's migration), readerWorkFileParentRead 4/4 (real read filter), publicationGateEdits 79/79, whole vitest 3900/3900"
+      "e9bbc8a4 (iMac #1715 on 79172fd4: R1 PS-FUNC-API-729, R2 PS-FUNC-DB-730): a still-checking claimed Reader file holds the whole work (files hold awaiting_attached_file in the create's insert; migration 27 .2 reader_work_file_parent_v1 releases it when every file clears, removes it when one is refused, on the work write and on every decided admission via trigger reader_work_file_verdict on media_admissions; races serialised on the stage row); the rollback fences never-published stages instead of retiring them (re-apply restores); migration 27 sha256 7b6b1b19, rollback 03a2b7bb; contract reader-work-file-stage-2026-11-01.2; pgproof 28/28 (14 fail on 79172fd4's migration), readerWorkFileParentRead 4/4 (real read filter), publicationGateEdits 79/79, whole vitest 3900/3900",
+      "live on R2.2.2 a69e9868 (release-receipt-2-2-2.md (server-verify-release exec server-mvyven9v-rcq0o, 2 Nov 2026) §5-§6): both phones staged at pick and stored before Create/Send (posts 3500/3501, rooms fb50206e/236decfd); consumed with no re-upload; composer_stage_consumers 4 for the 4 parents; 7 screening results for 7 images from 6 prescreen jobs (no second provider answer). Room image DISPLAY is refused by the byte authority (PS-FUNC-IOS-732, root cause in authorize_owned_media_v4's room branch, not staging)"
     ],
     "proof": "source + fixture (handler-level) + disposable-DB (migrations 26 and 27 pgproofs; prescreen/room pgproofs unchanged, pass)",
-    "status": "fixed-unverified",
+    "status": "verified",
     "supersedes": [],
     "proposed_fix": "done on source; android: the composers stage on pick and Send/Create carries stagedMedia (composer-stage .2); the Reader composer stages its work file (reader-work-file-stage .1) and publishes by resourceId; live proof at the 2.2.2 installs",
     "owner_decision_needed": false,
@@ -1482,7 +1484,8 @@
       "rora-frontend/src/platform/composerStages.js:31 @ 7dfa382b: a frozen row makes every select() throw before any status read or the 24 h renewal, whatever the files",
       "scopes shared by every new post: AestheticPhoneComposer.jsx:194, postCuration.jsx:184, AtlasComposer.jsx:80, DiscoveryLoopComposer.jsx:87; recoveryStore.js:4 RECOVERY_TTL 7 days",
       "fixture (I, real createComposerStages + createRecoveryStore): server/evidence/r22-client-7dfa382b/lockout.out.txt: lost response -> next post with NEW media refused, 0 status reads, still refused at 6 days, allowed only after the TTL; a definite 429 (slot still stored) locks the same way; text-only posts unaffected",
-      "FIX android 65c5bb7a (b5fa62d1 + server merge 85990d77): composerStages.js inspectFrozen/reconcile status-reads every frozen slot (published -> recovered, 0 creates; stored -> same items, one explicit Create; raced 409/503 -> status read; absent/410 -> new operation; mixed/unknown/503 -> fence + Check again); frozen rows non-evictable 'action'. Server client-contract REVIEW-PASS 2 Nov: independent probe on the REAL hook C0-C11 pass, negative controls (7dfa382b C0, mutation M1 C1, M2 C7) fail as expected; android tests 46/46 (evidence/r22-client-65c5bb7a/, client-review-65c5bb7a.md). Proof: source + fixture; release/phone proof pending (2.2.2)"
+      "FIX android 65c5bb7a (b5fa62d1 + server merge 85990d77): composerStages.js inspectFrozen/reconcile status-reads every frozen slot (published -> recovered, 0 creates; stored -> same items, one explicit Create; raced 409/503 -> status read; absent/410 -> new operation; mixed/unknown/503 -> fence + Check again); frozen rows non-evictable 'action'. Server client-contract REVIEW-PASS 2 Nov: independent probe on the REAL hook C0-C11 pass, negative controls (7dfa382b C0, mutation M1 C1, M2 C7) fail as expected; android tests 46/46 (evidence/r22-client-65c5bb7a/, client-review-65c5bb7a.md). Proof: source + fixture; release/phone proof pending (2.2.2)",
+      "installed on both phones in 65c5bb7a (R2.2.2, #1763/#1764); fixture-only as instructed (no live fault injection). Proposed: close by evidence, coordinator's call (release-receipt-2-2-2.md (server-verify-release exec server-mvyven9v-rcq0o, 2 Nov 2026) §6)"
     ],
     "status": "fixed-unverified",
     "supersedes": [],
@@ -1503,11 +1506,31 @@
       "rora-admin-portal/src/lib/mediaSafety.js:73 admissionStageOf (same three automated reasons) + src/screens/QueueScreen.jsx:84 (HOLD_REASON_LABEL has no awaiting_attached_file: raw code shown) + src/components/QueueActionPanel.jsx:147 ('Awaiting human review - a person decides this item.') @ a69e9868; GET /queue/pending lists every pending_review state row (repository.listByDecisionState)",
       "authors unaffected (source @ a69e9868): useReaderRuntime.js:681 createResponseOutcome -> always VISIBLE; postMediaView unavailable only when removed/refused; VersePostNotice only when unavailable (feedBlock.jsx:1013, postFocusBlock.jsx:1833): #286 holds",
       "safety unaffected: a moderator Clear while the file checks is refused by 27's release guard (409 reader_work_file_release_required; live S6 RMS01 probe); a refused file removes the work",
-      "proof label: source + live receipt observation; no fix built"
+      "proof label: source + live receipt observation; no fix built",
+      "extension, live read-only (release-receipt-2-2-2.md (server-verify-release exec server-mvyven9v-rcq0o, 2 Nov 2026) §2/§4): media_admissions holds 1 'awaiting_review' / hold_reason 'screening_unavailable' admitted in the grant smoke window (04:29-05:30Z), consistent with S6's work 3499 (released by 27's rule, later deleted; row identity not read): the hold's admission is never closed when the rule releases or the work is removed, so it stays in the pending queue"
     ],
     "status": "open",
     "supersedes": [],
-    "proposed_fix": "Server, next fix round: treat a pure files hold (holdReason awaiting_attached_file, no reason codes, no person, no operationalError) as stage 'automated' / admission 'checking' in the owner and moderator projections (readFilter.describeAdmissionView, publicationReviewForHeldBlock) WITHOUT adding it to the worker auto-release list; portal: label it 'Waiting for its attached file's check', point to the file's Held-media item, and keep it out of the person's pending count (or mark it not actionable).",
+    "proposed_fix": "Server, next fix round: treat a pure files hold (holdReason awaiting_attached_file, no reason codes, no person, no operationalError) as stage 'automated' / admission 'checking' in the owner and moderator projections (readFilter.describeAdmissionView, publicationReviewForHeldBlock) WITHOUT adding it to the worker auto-release list; portal: label it 'Waiting for its attached file's check', point to the file's Held-media item, and keep it out of the person's pending count (or mark it not actionable). Also close (release or retire) the work's admission when 27's rule releases the work or the work is removed, so no stale pending item remains.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-070",
+    "workstream": "B",
+    "surface": "api",
+    "title": "Reader resource byte removal never completes on R2.2.2: every Reader resource deletion since the 2.2.2 grant (3 of 3) leaves its media_removal_steps row open, retried every ~30-40 s with code media_cleanup_failed",
+    "criterion": "Owner deletion promise (privacy v2: deleted media is removed) and D1 account purge completeness; ASVS 5.0.0 V14.2 (data removal) L2; found in the release 2.2.2 release verification, 2 Nov 2026",
+    "severity": "P2",
+    "evidence": [
+      "live, read-only (audit role, counts only): media_removal_steps 3 open, 0 completed since the grant (04:29Z); 1 requested since the phones (Android Reader resource 46b2756c), 0 completed; object cleanup 9/9 completed since the grant (other kinds unaffected)",
+      "railway logs 3cd52db2 (R2.2.2 API): 'Media cleanup will retry' kind=resource code=media_cleanup_failed 161 times from 04:54:43Z (grant smoke S11) to 06:25Z, ~16 per 10 min rising to ~24 after ~06:10Z; 0 'Storage deletion remains pending' lines; railway logs e5fde932 (R2.2.1 API to 04:23Z): 0 such lines",
+      "backend-logic/mediaArch/mediaInvalidation.js:72-90 @ a69e9868: runMediaRemovalTask keeps only the error code (the failing step is not logged); backend-logic/verseArch/resources/verseResourceService.js completeResourceMediaRemoval: state check (status 'deleted'), deleteResourceObject, requireMediaPurgeCheckpoint, deleteResourceLinks, the final row patch",
+      "fails safe for visibility: the resource rows are soft-deleted (hidden); whether the bytes remain stored is NOT established",
+      "proof label: live counts + logs + source; cause not established (no row reads under the audit role)"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Server, release 2.2.3: log the failing step as a code (no values); reproduce on the disposable DB with the real completeResourceMediaRemoval for a discarded Reader work-file stage, a published work's file deleted after the work, and library removal; make removal complete idempotently (bytes already gone -> complete) or end in a truthful terminal state; both-ways proof; the 3 open steps then drain by themselves (no manual production write).",
     "owner_decision_needed": false
   }
 ]
