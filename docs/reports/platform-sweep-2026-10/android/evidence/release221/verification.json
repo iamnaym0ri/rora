@@ -1,0 +1,184 @@
+{
+  "release": "e298456f4e6fdee3d46066e6f6bc922e0e666d42",
+  "apkSha256": "9a64668356749d07fe5c1897a2b3311bcf979117acb3fe9358c390a3ecd7dd7c",
+  "installedMatchesArtifact": true,
+  "allFiveRowsExactAfterInstall": true,
+  "allFourSubstantiveRowsExactAfterSocial": true,
+  "finalDraftKeys": [
+    "draft:hub:1:30:211:62:84",
+    "draft:comment:195:showcase_wall:3484",
+    "draft:comment:195:showcase_wall:3484:reply",
+    "draft:hub:1:30:151:30:35",
+    "draft:message:main:2"
+  ],
+  "sessionAndExistingPushStatePreserved": true,
+  "newStartupStorageKey": "rora.push.installation.v1",
+  "csrfRefreshedOnlyAtStartup": true,
+  "finalJournal": "a791c6f5ad049e7117be9b0b2f332e027350c05744a39d26189e141fafe97205",
+  "timings": {
+    "dm-pick": {
+      "intentUTC": "2026-11-01T21:45:54.823000+00:00",
+      "nativeCompletedUTC": "2026-11-01T21:45:58.146000+00:00",
+      "responses": [
+        {
+          "path": "/rora/main/messages/threads/2/uploads/92b0d7e5-1b49-4f0f-868b-f88f878b2191/0/status",
+          "httpStatus": 200,
+          "requestUTC": "2026-11-01T21:45:59.333000+00:00",
+          "responseUTC": "2026-11-01T21:46:00.627000+00:00",
+          "requestToResponseMs": 1294
+        },
+        {
+          "path": "/rora/main/messages/threads/2/uploads/92b0d7e5-1b49-4f0f-868b-f88f878b2191/0",
+          "httpStatus": 201,
+          "requestUTC": "2026-11-01T21:46:00.630000+00:00",
+          "responseUTC": "2026-11-01T21:46:02.414000+00:00",
+          "requestToResponseMs": 1784
+        }
+      ]
+    },
+    "dm-send": {
+      "intentUTC": "2026-11-01T21:46:26.367000+00:00",
+      "nativeCompletedUTC": "2026-11-01T21:46:26.994000+00:00",
+      "responses": [
+        {
+          "path": "/rora/main/messages/threads/2/uploads/92b0d7e5-1b49-4f0f-868b-f88f878b2191/0/status",
+          "httpStatus": 200,
+          "requestUTC": "2026-11-01T21:46:27.275000+00:00",
+          "responseUTC": "2026-11-01T21:46:27.794000+00:00",
+          "requestToResponseMs": 519
+        },
+        {
+          "path": "/rora/main/messages/send-staged",
+          "httpStatus": 201,
+          "requestUTC": "2026-11-01T21:46:27.797000+00:00",
+          "responseUTC": "2026-11-01T21:46:28.991000+00:00",
+          "requestToResponseMs": 1194
+        }
+      ]
+    },
+    "dm-unsend": {
+      "intentUTC": "2026-11-01T21:47:26.218000+00:00",
+      "nativeCompletedUTC": "2026-11-01T21:47:26.809000+00:00",
+      "responses": [
+        {
+          "path": "/rora/main/messages/345",
+          "httpStatus": 200,
+          "requestUTC": "2026-11-01T21:47:26.811000+00:00",
+          "responseUTC": "2026-11-01T21:47:27.297000+00:00",
+          "requestToResponseMs": 486
+        }
+      ]
+    },
+    "post-pick": {
+      "intentUTC": "2026-11-01T21:48:56.641000+00:00",
+      "nativeCompletedUTC": "2026-11-01T21:49:01.162000+00:00",
+      "responses": []
+    },
+    "post-send": {
+      "intentUTC": "2026-11-01T21:49:24.818000+00:00",
+      "nativeCompletedUTC": "2026-11-01T21:49:25.425000+00:00",
+      "responses": [
+        {
+          "path": "/verses/aesthetic/posts/create",
+          "httpStatus": 200,
+          "requestUTC": "2026-11-01T21:49:25.428000+00:00",
+          "responseUTC": "2026-11-01T21:49:27.363000+00:00",
+          "requestToResponseMs": 1935
+        }
+      ]
+    },
+    "post-remove": {
+      "intentUTC": "2026-11-01T21:51:26.485000+00:00",
+      "nativeCompletedUTC": "2026-11-01T21:51:27.093000+00:00",
+      "responses": [
+        {
+          "path": "/verses/aesthetic/posts/3495",
+          "httpStatus": 200,
+          "requestUTC": "2026-11-01T21:51:27.095000+00:00",
+          "responseUTC": "2026-11-01T21:51:27.691000+00:00",
+          "requestToResponseMs": 596
+        }
+      ]
+    }
+  },
+  "dmPickCompletedToStoredMs": 4268,
+  "dmSendIntentToResponseMs": 2624,
+  "dmServerReleaseUTC": "2026-11-01T21:46:31.009613+00:00",
+  "postPickCompletedToCreateResponseMs": 26201,
+  "postSubmitIntentToResponseMs": 2545,
+  "postMediaId": "0986e0e4-b6b4-45a1-a14a-dc0ec980d9bd",
+  "observations": [
+    "Post composer displayed review notice; server classification/reconciliation required.",
+    "Deleted post focus retained stale local preview until ordinary Close."
+  ],
+  "recipientObserved": false,
+  "postAutomaticReleaseProved": false,
+  "postRemovedAndFreshFeedAbsent": true,
+  "settingsCopyObserved": true,
+  "upcomingNoticeParagraphsMatchCatalog": true,
+  "phoneEnd": {
+    "evidence": "observation",
+    "at": "2026-11-01T21:54:28.823Z",
+    "ok": true,
+    "host": "JOSH-LAPTOP",
+    "adb": "C:/Users/Joshua/AppData/Local/Android/Sdk/platform-tools/adb.exe",
+    "adbVersion": "Version 37.0.1-15733141",
+    "serial": "R5GL54K932P",
+    "device": "R5GL54K932P device product:a16xsq model:SM_A166U device:a16x transport_id:2",
+    "model": "SM-A166U",
+    "android": "17",
+    "size": "Physical size: 1080x2340",
+    "density": "Physical density: 450",
+    "screen": {
+      "awake": true,
+      "keyguard": false,
+      "focus": "com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity",
+      "keyboardShown": false,
+      "ime": null
+    },
+    "rora": {
+      "pid": "14769",
+      "foreground": false,
+      "versionName": "1.0.0",
+      "versionCode": "2",
+      "lastUpdateTime": "2026-11-01 15:44:39"
+    },
+    "topActivity": "com.sec.android.app.launcher/.activities.LauncherActivity",
+    "forwards": null,
+    "lock": null
+  },
+  "screenshots": [
+    {
+      "path": "C:\\rw\\main-b4\\output\\release221\\before.png",
+      "sha256": "3b9de8953409a250757aec755cef1bdfd8de0bb14e3ab695a09cdc0b3797f96e"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release221\\current-privacy.png",
+      "sha256": "7c27406cbf2faf116a090b281589608ab6ee755dc1d135c42ad8c256861f63b6"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release221\\dm-released.png",
+      "sha256": "8aa23ba9dd3d1127fc0610d8ecaffc40b8ccbff4127dae63f565233b255e0279"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release221\\post-result.png",
+      "sha256": "e678b0eef83e668c1610b0ff7263a1b34f72a5d07ae89f686b76c66a69e0ddef"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release221\\preinstall.png",
+      "sha256": "ec28f0d1d0e7dcaf5f8a2cb3d71970bd70c360867f1c3c8415222b760019e722"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release221\\settings-copy.png",
+      "sha256": "585bd90e743a7ecabfa436d2e13804cc9708bfcf4671d239697d29405dd0532a"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release221\\upcoming-notice-anchor.png",
+      "sha256": "e1622c857374272c6cde56760e3150403b02c034ce5523f57e00cc8b2a7d7f74"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release221\\upcoming-privacy-top.png",
+      "sha256": "e9d7f8928c532c8563c9a6592f3ac36d14c7cebbe9ec7f24fee5630d0588f455"
+    }
+  ]
+}

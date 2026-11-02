@@ -1,0 +1,286 @@
+TAP version 13
+# Subtest: client consumes the incorporated server contract version, including the 728 correction
+ok 1 - client consumes the incorporated server contract version, including the 728 correction
+  ---
+  duration_ms: 2.235
+  type: 'test'
+  ...
+# Subtest: main_post: pick uploads; Send reuses the exact stored reference
+ok 2 - main_post: pick uploads; Send reuses the exact stored reference
+  ---
+  duration_ms: 36.3101
+  type: 'test'
+  ...
+# Subtest: verse_post: pick uploads; Send reuses the exact stored reference
+ok 3 - verse_post: pick uploads; Send reuses the exact stored reference
+  ---
+  duration_ms: 1.6996
+  type: 'test'
+  ...
+# Subtest: verse_room: pick uploads; Send reuses the exact stored reference
+ok 4 - verse_room: pick uploads; Send reuses the exact stored reference
+  ---
+  duration_ms: 3.2349
+  type: 'test'
+  ...
+# Subtest: reorder/remove preserves slots; changed bytes with the same filename get another slot
+ok 5 - reorder/remove preserves slots; changed bytes with the same filename get another slot
+  ---
+  duration_ms: 2.8085
+  type: 'test'
+  ...
+# Subtest: one-slot room replacement uses a new operation, never overwrites slot zero
+ok 6 - one-slot room replacement uses a new operation, never overwrites slot zero
+  ---
+  duration_ms: 1.6834
+  type: 'test'
+  ...
+# Subtest: lost upload response plus reload reconciles stored bytes without upload
+ok 7 - lost upload response plus reload reconciles stored bytes without upload
+  ---
+  duration_ms: 2.2576
+  type: 'test'
+  ...
+# Subtest: bare404 stage cannot authorize an upload
+ok 8 - bare404 stage cannot authorize an upload
+  ---
+  duration_ms: 1.1561
+  type: 'test'
+  ...
+# Subtest: unknown stage cannot authorize an upload
+ok 9 - unknown stage cannot authorize an upload
+  ---
+  duration_ms: 1.1764
+  type: 'test'
+  ...
+# Subtest: published stage cannot authorize an upload
+ok 10 - published stage cannot authorize an upload
+  ---
+  duration_ms: 1.2638
+  type: 'test'
+  ...
+# Subtest: wrong-contract stage cannot authorize an upload
+ok 11 - wrong-contract stage cannot authorize an upload
+  ---
+  duration_ms: 0.8815
+  type: 'test'
+  ...
+# Subtest: definite file refusal remains refused across reloads without another request
+ok 12 - definite file refusal remains refused across reloads without another request
+  ---
+  duration_ms: 2.9687
+  type: 'test'
+  ...
+# Subtest: unknown post creation freezes stages across reload, including changed selections
+ok 13 - unknown post creation freezes stages across reload, including changed selections
+  ---
+  duration_ms: 3.3767
+  type: 'test'
+  ...
+# Subtest: storage failure, account change and destination change cannot write uploads
+ok 14 - storage failure, account change and destination change cannot write uploads
+  ---
+  duration_ms: 1.1969
+  type: 'test'
+  ...
+# Subtest: room attachment: pick, keyed send, lost response, committed receipt; no second upload or send
+ok 15 - room attachment: pick, keyed send, lost response, committed receipt; no second upload or send
+  ---
+  duration_ms: 13.8948
+  type: 'test'
+  ...
+# Subtest: actual post hook starts at pick, then creates with refs only; lost creation retries only on explicit same-slot Publish
+ok 16 - actual post hook starts at pick, then creates with refs only; lost creation retries only on explicit same-slot Publish
+  ---
+  duration_ms: 135.8027
+  type: 'test'
+  ...
+# Subtest: actual Main create callback journals staged refs and no file before accepting a held author post
+ok 17 - actual Main create callback journals staged refs and no file before accepting a held author post
+  ---
+  duration_ms: 27.0393
+  type: 'test'
+  ...
+# Subtest: image-edit cache reuses identical baked bytes and changes bytes only for another edit
+ok 18 - image-edit cache reuses identical baked bytes and changes bytes only for another edit
+  ---
+  duration_ms: 25.8006
+  type: 'test'
+  ...
+# Subtest: published frozen slots reconcile across reload: zero creates/uploads, consumed once, current draft not sent
+ok 19 - published frozen slots reconcile across reload: zero creates/uploads, consumed once, current draft not sent
+  ---
+  duration_ms: 147.1321
+  type: 'test'
+  ...
+# Subtest: stored frozen slots: one explicit create uses identical refs and never stages another slot
+ok 20 - stored frozen slots: one explicit create uses identical refs and never stages another slot
+  ---
+  duration_ms: 42.2691
+  type: 'test'
+  ...
+# Subtest: 400 Create then status-first explicit retry: no automatic create or new slot
+ok 21 - 400 Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 24.3722
+  type: 'test'
+  ...
+# Subtest: 403 Create then status-first explicit retry: no automatic create or new slot
+ok 22 - 403 Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 25.0629
+  type: 'test'
+  ...
+# Subtest: 429 Create then status-first explicit retry: no automatic create or new slot
+ok 23 - 429 Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 24.7736
+  type: 'test'
+  ...
+# Subtest: 409 Create then status-first explicit retry: no automatic create or new slot
+ok 24 - 409 Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 19.8439
+  type: 'test'
+  ...
+# Subtest: 503 Create then status-first explicit retry: no automatic create or new slot
+ok 25 - 503 Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 26.6858
+  type: 'test'
+  ...
+# Subtest: lost Create then status-first explicit retry: no automatic create or new slot
+ok 26 - lost Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 24.0459
+  type: 'test'
+  ...
+# Subtest: published-lost: catch reconciles committed slots without a second create
+ok 27 - published-lost: catch reconciles committed slots without a second create
+  ---
+  duration_ms: 17.9032
+  type: 'test'
+  ...
+# Subtest: published-race: catch reconciles committed slots without a second create
+ok 28 - published-race: catch reconciles committed slots without a second create
+  ---
+  duration_ms: 13.1569
+  type: 'test'
+  ...
+# Subtest: mixed: every frozen slot read, fence preserved; zero creates/uploads
+ok 29 - mixed: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 13.0228
+  type: 'test'
+  ...
+# Subtest: 503: every frozen slot read, fence preserved; zero creates/uploads
+ok 30 - 503: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 11.6221
+  type: 'test'
+  ...
+# Subtest: bare410: every frozen slot read, fence preserved; zero creates/uploads
+ok 31 - bare410: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 9.5629
+  type: 'test'
+  ...
+# Subtest: wrong-contract: every frozen slot read, fence preserved; zero creates/uploads
+ok 32 - wrong-contract: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 13.7118
+  type: 'test'
+  ...
+# Subtest: reserved: every frozen slot read, fence preserved; zero creates/uploads
+ok 33 - reserved: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 9.4389
+  type: 'test'
+  ...
+# Subtest: wrong-source: every frozen slot read, fence preserved; zero creates/uploads
+ok 34 - wrong-source: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 17.2357
+  type: 'test'
+  ...
+# Subtest: absent: read-only Check retires old operation; next explicit Publish stages a new one
+ok 35 - absent: read-only Check retires old operation; next explicit Publish stages a new one
+  ---
+  duration_ms: 10.3454
+  type: 'test'
+  ...
+# Subtest: expired: read-only Check retires old operation; next explicit Publish stages a new one
+ok 36 - expired: read-only Check retires old operation; next explicit Publish stages a new one
+  ---
+  duration_ms: 7.7942
+  type: 'test'
+  ...
+# Subtest: only slots frozen for Create are read; removed unused stage does not make a false mixed result
+ok 37 - only slots frozen for Create are read; removed unused stage does not make a false mixed result
+  ---
+  duration_ms: 6.82
+  type: 'test'
+  ...
+# Subtest: stored read followed by different files cannot allocate slots or bypass a late original Create
+ok 38 - stored read followed by different files cannot allocate slots or bypass a late original Create
+  ---
+  duration_ms: 12.1383
+  type: 'test'
+  ...
+# Subtest: reload without local file bytes still exposes read-only Check; no TTL eviction of unresolved submission
+ok 39 - reload without local file bytes still exposes read-only Check; no TTL eviction of unresolved submission
+  ---
+  duration_ms: 13.5671
+  type: 'test'
+  ...
+# Subtest: text-only and disabled edit bypass the Verse media recovery as before
+ok 40 - text-only and disabled edit bypass the Verse media recovery as before
+  ---
+  duration_ms: 18.0391
+  type: 'test'
+  ...
+# Subtest: verses/aestheticPhone/AestheticPhoneComposer.jsx: actual Check again callback refreshes only on confirmed publication
+ok 41 - verses/aestheticPhone/AestheticPhoneComposer.jsx: actual Check again callback refreshes only on confirmed publication
+  ---
+  duration_ms: 1.1311
+  type: 'test'
+  ...
+# Subtest: blocks/features/overlays/postCuration.jsx: actual Check again callback refreshes only on confirmed publication
+ok 42 - blocks/features/overlays/postCuration.jsx: actual Check again callback refreshes only on confirmed publication
+  ---
+  duration_ms: 0.7129
+  type: 'test'
+  ...
+# Subtest: blocks/features/collection-atlas/AtlasComposer.jsx: actual Check again callback refreshes only on confirmed publication
+ok 43 - blocks/features/collection-atlas/AtlasComposer.jsx: actual Check again callback refreshes only on confirmed publication
+  ---
+  duration_ms: 0.5548
+  type: 'test'
+  ...
+# Subtest: blocks/features/discovery-loop/DiscoveryLoopComposer.jsx: actual Check again callback refreshes only on confirmed publication
+ok 44 - blocks/features/discovery-loop/DiscoveryLoopComposer.jsx: actual Check again callback refreshes only on confirmed publication
+  ---
+  duration_ms: 0.3496
+  type: 'test'
+  ...
+# Subtest: an account change during the status read cannot acknowledge or consume the old submission
+ok 45 - an account change during the status read cannot acknowledge or consume the old submission
+  ---
+  duration_ms: 9.0704
+  type: 'test'
+  ...
+# Subtest: a late Check after unmount cannot refresh or consume the former composer
+ok 46 - a late Check after unmount cannot refresh or consume the former composer
+  ---
+  duration_ms: 7.1094
+  type: 'test'
+  ...
+1..46
+# tests 46
+# suites 0
+# pass 46
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2197.4284

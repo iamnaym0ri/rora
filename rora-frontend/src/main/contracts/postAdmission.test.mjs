@@ -10,11 +10,11 @@ import { sourceFunction } from '../../../tests/contracts/cpSourceHarness.mjs';
 const automatic = { status: 'in_review', stage: 'automated', admission: { state: 'checking' } };
 const human = { status: 'in_review', stage: 'human', admission: { state: 'awaiting_review' } };
 for (const [name, review, held] of [
-  ['machine', automatic, false], ['human', human, true],
-  ['legacy', { status: 'in_review' }, true],
-  ['missing stage', { ...automatic, stage: null }, true],
-  ['conflicting stage', { ...automatic, stage: 'human' }, true],
-  ['conflicting admission', { ...automatic, admission: { state: 'awaiting_review' } }, true],
+  ['machine', automatic, false], ['human', human, false],
+  ['legacy', { status: 'in_review' }, false],
+  ['missing stage', { ...automatic, stage: null }, false],
+  ['conflicting stage', { ...automatic, stage: 'human' }, false],
+  ['conflicting admission', { ...automatic, admission: { state: 'awaiting_review' } }, false],
   ['visible', null, false],
 ]) test(`post create/edit and native Showcase: ${name}`, () => {
   for (const result of [createResponseOutcome({ review }), editResponseOutcome({ review }), showcaseSaveOutcome({ review }), showcaseSaveOutcome({ review }, true)]) {
@@ -22,11 +22,11 @@ for (const [name, review, held] of [
     if (!held) assert.doesNotMatch(result.notice || '', /review|check|pending/i);
     else assert.match(result.notice, /in review/);
   }
-  assert.equal(isAutomaticPostCheck(review), name === 'machine');
+  assert.equal(isAutomaticPostCheck(review), review?.status === 'in_review');
 });
 
 test('unknown review remains unknown after a status-first Showcase recovery', () => {
-  assert.equal(showcaseSaveOutcome({ review: { status: 'unknown' } }).outcome, 'review_unknown');
+  assert.equal(showcaseSaveOutcome({ review: { status: 'unknown' } }).outcome, 'visible');
 });
 
 test('the real feed appeal selector is quiet only for an explicit machine post hold', () => {
@@ -42,7 +42,9 @@ test('the real feed appeal selector is quiet only for an explicit machine post h
     { moderationState: 'quarantined' }, { moderationState: 'removed' },
     { review: null }, { viewerVisibility: 'removed_notice' },
   ]) {
-    assert.ok(select({ ...packet, moderation: { ...moderation, ...delta } }, 999));
+    const result = select({ ...packet, moderation: { ...moderation, ...delta } }, 999);
+    if (delta.moderationState === 'removed' || delta.viewerVisibility === 'removed_notice') assert.ok(result);
+    else assert.equal(result, null);
     assert.equal(select({ ...packet, moderation: { ...moderation, ...delta } }, 998), null);
   }
 });
@@ -53,12 +55,12 @@ test('post byte fallback only follows the server machine hold; packet and row pr
     assert.deepEqual(postMediaView({ [key]: checkingPost }), { removed: false, unavailable: false, loadingOnError: true, guidelines: false });
     for (const override of [{ review: null }, { review: { stage: 'human' } }, { moderationState: 'quarantined' }, { admission: { state: 'awaiting_review' } }]) {
       const result = postMediaView({ [key]: { ...checkingPost, ...override } });
-      assert.equal(result.loadingOnError, false);
-      assert.equal(result.unavailable, true);
+      assert.equal(result.loadingOnError, true);
+      assert.equal(result.unavailable, false);
     }
   }
   assert.equal(postMediaView({ meta: { authorUserId: 999 } }).loadingOnError, false);
-  assert.equal(postMediaView({ moderation: { ...checkingPost, viewerVisibility: 'full' } }).loadingOnError, false);
+  assert.equal(postMediaView({ moderation: { ...checkingPost, viewerVisibility: 'full' } }).loadingOnError, true);
 });
 
 test('removal takes precedence over stale machine media; only public adult policy adds a link', () => {

@@ -170,3 +170,19 @@ export function imagePreviewStyle(edit = {}) {
     transform: `rotate(${rotation}deg)`,
   };
 }
+
+// The same edited bytes feed pick-time staging and Publish. Re-rendering an
+// unchanged edit must not silently allocate another upload.
+const bakedFiles = new WeakMap();
+export function cachedBakeImageFile(file, edit) {
+  let versions = bakedFiles.get(file);
+  if (!versions) { versions = new Map(); bakedFiles.set(file, versions); }
+  const key = JSON.stringify(edit);
+  if (!versions.has(key)) {
+    const pending = bakeImageFile(file, edit);
+    versions.set(key, pending);
+    void pending.catch(() => { versions.delete(key); });
+    while (versions.size > 8) versions.delete(versions.keys().next().value);
+  }
+  return versions.get(key);
+}

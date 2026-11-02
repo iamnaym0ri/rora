@@ -1,0 +1,25 @@
+{
+  "baseClient": "9b6e919c8eaa68512aacb5051bcf8b9d3d942e00",
+  "releaseFindings": "1696",
+  "items": [
+    {
+      "id": "R222-FREEZE",
+      "file": "backend-logic/tests/commandPanelFreeze/frozen/intent-surface.json",
+      "intent": "POST_CREATED",
+      "oldBodyHash": "8a061a50839579a5",
+      "requiredBodyHash": "db683bd781e7c9ad",
+      "reason": "Approved R221-A2 deletes matching focus/preview only after successful DELETE; executable callbacks + previous-source negatives prove change."
+    },
+    {
+      "id": "R222-BINDING",
+      "request": "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+      "onlyChangedFile": "rora-frontend/src/verseNav.jsx",
+      "requiredSha256": "95a9ed3eb8b9344a535dc8ea55ca6c7a05542af12f2390d8e258b6fa99d3d45f"
+    },
+    {
+      "id": "PS-FUNC-API-065",
+      "request": "Publish additive stage/admission response source and hash-verifiable fixtures with these two baseline folds; current client tests are against published cs6-send.3, not an invented new contract."
+    }
+  ],
+  "instruction": "One narrow server-source. Do not copy client files onto the server branch or weaken guards. Android incorporates once then publishes the cumulative client-source after full green build/CI."
+}

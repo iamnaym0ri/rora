@@ -1,0 +1,287 @@
+TAP version 13
+# Subtest: confirmed delete clears the focused preview and replaces its route immediately
+not ok 1 - confirmed delete clears the focused preview and replaces its route immediately
+  ---
+  duration_ms: 896.7125
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222\\source\\rora-frontend\\tests\\contracts\\aestheticPostDelete.test.mjs:33:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + {
+    +   post: {
+    +     id: 997,
+    +     media: [
+    +       '/fixture.svg'
+    +     ],
+    +     text: '[sweep-test] deleted preview'
+    +   },
+    +   postId: '997'
+    + }
+    - null
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ~
+  actual:
+    postId: '997'
+    post:
+      id: 997
+      text: '[sweep-test] deleted preview'
+      media:
+        0: '/fixture.svg'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/output/release222/source/rora-frontend/tests/contracts/aestheticPostDelete.test.mjs:40:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: failed delete retains the focused post and return path without a refresh or navigation
+ok 2 - failed delete retains the focused post and return path without a refresh or navigation
+  ---
+  duration_ms: 515.3805
+  type: 'test'
+  ...
+# Subtest: late delete success prunes only its stale preview and never closes a different focus
+not ok 3 - late delete success prunes only its stale preview and never closes a different focus
+  ---
+  duration_ms: 365.2371
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222\\source\\rora-frontend\\tests\\contracts\\aestheticPostDelete.test.mjs:62:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        {
+          post: {
+            id: 996
+          },
+          postId: '996'
+        },
+    +   {
+    +     post: {
+    +       id: 997,
+    +       media: [
+    +         '/fixture.svg'
+    +       ],
+    +       text: '[sweep-test] deleted preview'
+    +     },
+    +     postId: '997'
+    +   }
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      postId: '996'
+      post:
+        id: 996
+  actual:
+    0:
+      postId: '996'
+      post:
+        id: 996
+    1:
+      postId: '997'
+      post:
+        id: 997
+        text: '[sweep-test] deleted preview'
+        media:
+          0: '/fixture.svg'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/output/release222/source/rora-frontend/tests/contracts/aestheticPostDelete.test.mjs:68:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: seed content never issues a delete or changes navigation
+ok 4 - seed content never issues a delete or changes navigation
+  ---
+  duration_ms: 352.3843
+  type: 'test'
+  ...
+# Subtest: create keeps its existing success route
+ok 5 - create keeps its existing success route
+  ---
+  duration_ms: 329.9998
+  type: 'test'
+  ...
+# Subtest: edit keeps its existing success route
+ok 6 - edit keeps its existing success route
+  ---
+  duration_ms: 339.5607
+  type: 'test'
+  ...
+# Subtest: real Aesthetic create callback: automated returns directly to the feed
+ok 7 - real Aesthetic create callback: automated returns directly to the feed
+  ---
+  duration_ms: 341.5237
+  type: 'test'
+  ...
+# Subtest: real Aesthetic edit callback: automated returns directly to the feed
+ok 8 - real Aesthetic edit callback: automated returns directly to the feed
+  ---
+  duration_ms: 150.3466
+  type: 'test'
+  ...
+# Subtest: real Aesthetic create callback: human keeps the review step
+ok 9 - real Aesthetic create callback: human keeps the review step
+  ---
+  duration_ms: 128.005
+  type: 'test'
+  ...
+# Subtest: real Aesthetic edit callback: human keeps the review step
+ok 10 - real Aesthetic edit callback: human keeps the review step
+  ---
+  duration_ms: 133.4511
+  type: 'test'
+  ...
+# Subtest: real Aesthetic create callback: uncertain keeps the review step
+ok 11 - real Aesthetic create callback: uncertain keeps the review step
+  ---
+  duration_ms: 144.7497
+  type: 'test'
+  ...
+# Subtest: real Aesthetic edit callback: uncertain keeps the review step
+ok 12 - real Aesthetic edit callback: uncertain keeps the review step
+  ---
+  duration_ms: 128.4101
+  type: 'test'
+  ...
+# Subtest: real Aesthetic create callback: legacy keeps the review step
+ok 13 - real Aesthetic create callback: legacy keeps the review step
+  ---
+  duration_ms: 135.995
+  type: 'test'
+  ...
+# Subtest: real Aesthetic edit callback: legacy keeps the review step
+ok 14 - real Aesthetic edit callback: legacy keeps the review step
+  ---
+  duration_ms: 143.7906
+  type: 'test'
+  ...
+# Subtest: real Aesthetic create callback: missing admission keeps the review step
+ok 15 - real Aesthetic create callback: missing admission keeps the review step
+  ---
+  duration_ms: 104.778
+  type: 'test'
+  ...
+# Subtest: real Aesthetic edit callback: missing admission keeps the review step
+ok 16 - real Aesthetic edit callback: missing admission keeps the review step
+  ---
+  duration_ms: 98.5288
+  type: 'test'
+  ...
+# Subtest: real Aesthetic create callback: conflicting admission keeps the review step
+ok 17 - real Aesthetic create callback: conflicting admission keeps the review step
+  ---
+  duration_ms: 103.2973
+  type: 'test'
+  ...
+# Subtest: real Aesthetic edit callback: conflicting admission keeps the review step
+ok 18 - real Aesthetic edit callback: conflicting admission keeps the review step
+  ---
+  duration_ms: 90.6374
+  type: 'test'
+  ...
+# Subtest: Showcase create and edit retain the exact response review through normalization
+ok 19 - Showcase create and edit retain the exact response review through normalization
+  ---
+  duration_ms: 1012.0225
+  type: 'test'
+  ...
+# Subtest: Main profile normalization retains the server review and visibility without promoting a withheld row
+not ok 20 - Main profile normalization retains the server review and visibility without promoting a withheld row
+  ---
+  duration_ms: 204.2365
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222\\source\\rora-frontend\\tests\\contracts\\postReviewResponse.test.mjs:72:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - {
+    -   admission: {
+    -     state: 'checking'
+    -   },
+    -   stage: 'automated',
+    -   status: 'in_review'
+    - }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    status: 'in_review'
+    stage: 'automated'
+    admission:
+      state: 'checking'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/output/release222/source/rora-frontend/tests/contracts/postReviewResponse.test.mjs:81:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Aesthetic profile rows retain the same owner moderation as feed and focus
+not ok 21 - Aesthetic profile rows retain the same owner moderation as feed and focus
+  ---
+  duration_ms: 76.8171
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222\\source\\rora-frontend\\tests\\contracts\\postReviewResponse.test.mjs:89:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - {
+    -   admission: {
+    -     state: 'checking'
+    -   },
+    -   review: {
+    -     stage: 'automated'
+    -   }
+    - }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    review:
+      stage: 'automated'
+    admission:
+      state: 'checking'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/output/release222/source/rora-frontend/tests/contracts/postReviewResponse.test.mjs:96:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: diagnostic sanitizer preserves the review discriminator while excluding prose and private fields
+ok 22 - diagnostic sanitizer preserves the review discriminator while excluding prose and private fields
+  ---
+  duration_ms: 1.5397
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 18
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3903.1774

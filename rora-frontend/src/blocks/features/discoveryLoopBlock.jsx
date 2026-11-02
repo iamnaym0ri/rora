@@ -31,7 +31,7 @@ import axios from "../../axios.jsx";
 import { useVerse, useVerseManifest, useVerseRuntime } from "../../verseContext.js";
 import { createVerseResourcesClient } from "../../api/verseResourcesCore.js";
 import {
-  CREATE_IN_REVIEW, EDIT_IN_REVIEW, EDIT_OUTCOME, editResponseOutcome, storedPostText,
+  storedPostText,
 } from "../../main/contracts/editOutcome.js";
 import {
   normalizeSignals, normalizeSignal, laneSignalsFor, readoutFor, DL_LANES,
@@ -652,9 +652,8 @@ export default function DiscoveryLoopBlock({ verseId: verseIdProp, ui = {}, data
         discoveryLoop: patch,
         mediaMeta: preserveMediaMeta(signal),
       }));
-      const res = await axios.post(UPDATE_ENDPOINT, fd, { headers: { "Content-Type": "multipart/form-data" } });
-      if (editResponseOutcome(res?.data).outcome === EDIT_OUTCOME.HELD) showToast(EDIT_IN_REVIEW);
-      else if (okMsg) showToast(okMsg);
+      await axios.post(UPDATE_ENDPOINT, fd, { headers: { "Content-Type": "multipart/form-data" } });
+      if (okMsg) showToast(okMsg);
     } catch {
       // Unchanged content is never screened, so a pin is never refused by the
       // rules: an ordinary failure, said in the loop's one line.
@@ -720,12 +719,10 @@ export default function DiscoveryLoopBlock({ verseId: verseIdProp, ui = {}, data
     showToast("Open a post, then Feature or Pin it from the detail view.");
   }, [canManage, toggleFeature, goToLane, showToast]);
 
-  const onComposerSaved = useCallback(async ({ postId, outcome, mode } = {}) => {
+  const onComposerSaved = useCallback(async ({ postId, mode } = {}) => {
     // A post or edit held for review is saved but hidden from everyone else
     // (the loop's notice is one line, so the short forms).
-    const savedMsg = outcome === EDIT_OUTCOME.HELD
-      ? (mode === "edit" ? EDIT_IN_REVIEW : CREATE_IN_REVIEW)
-      : mode === "edit" ? "Post updated" : "Posted to the loop";
+    const savedMsg = mode === "edit" ? "Post updated" : "Posted to the loop";
     await fetchSignals();
     setComposeSeed(null);
     if (postId) {

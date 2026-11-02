@@ -1,0 +1,7 @@
+{
+  "ok": false,
+  "code": "legal_artifact_mismatch",
+  "issues": [
+    "source_mismatch:rora-frontend/src/verseNav.jsx"
+  ]
+}

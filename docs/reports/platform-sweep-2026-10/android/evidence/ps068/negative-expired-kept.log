@@ -1,0 +1,170 @@
+TAP version 13
+# Subtest: absent: read-only Check retires old operation; next explicit Publish stages a new one
+not ok 1 - absent: read-only Check retires old operation; next explicit Publish stages a new one
+  ---
+  duration_ms: 121.6598
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222-reader\\source\\rora-frontend\\tests\\contracts\\composerStageRecovery.test.mjs:109:42'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + {
+    +   at: 1793586606449,
+    +   id: '00000000-0000-4000-8000-000000000001',
+    +   slots: [
+    +     {
+    +       slot: 0,
+    +       source: {
+    +         name: 'shape.png',
+    +         sha256: '1917921c69b5fc4768bab94b0c452d6e9cdd6946fa11b629b41cb7bf16f49b34',
+    +         size: 16,
+    +         type: 'image/png'
+    +       },
+    +       stored: true
+    +     }
+    +   ],
+    +   submitted: true,
+    +   submittedItems: [
+    +     {
+    +       slot: 0,
+    +       source: {
+    +         name: 'shape.png',
+    +         sha256: '1917921c69b5fc4768bab94b0c452d6e9cdd6946fa11b629b41cb7bf16f49b34',
+    +         size: 16,
+    +         type: 'image/png'
+    +       }
+    +     }
+    +   ],
+    +   target: {
+    +     kind: 'verse_post',
+    +     verseId: '5',
+    +     verseType: 'anime'
+    +   }
+    + }
+    - null
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ~
+  actual:
+    id: '00000000-0000-4000-8000-000000000001'
+    target:
+      kind: 'verse_post'
+      verseType: 'anime'
+      verseId: '5'
+    slots:
+      0:
+        slot: 0
+        source:
+          name: 'shape.png'
+          type: 'image/png'
+          size: 16
+          sha256: '1917921c69b5fc4768bab94b0c452d6e9cdd6946fa11b629b41cb7bf16f49b34'
+        stored: true
+    at: 1793586606449
+    submittedItems:
+      0:
+        slot: 0
+        source:
+          name: 'shape.png'
+          type: 'image/png'
+          size: 16
+          sha256: '1917921c69b5fc4768bab94b0c452d6e9cdd6946fa11b629b41cb7bf16f49b34'
+    submitted: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/tests/contracts/composerStageRecovery.test.mjs:112:80)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: expired: read-only Check retires old operation; next explicit Publish stages a new one
+not ok 2 - expired: read-only Check retires old operation; next explicit Publish stages a new one
+  ---
+  duration_ms: 25.2377
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222-reader\\source\\rora-frontend\\tests\\contracts\\composerStageRecovery.test.mjs:109:42'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + {
+    +   at: 1793586606571,
+    +   id: '00000000-0000-4000-8000-000000000001',
+    +   slots: [
+    +     {
+    +       slot: 0,
+    +       source: {
+    +         name: 'shape.png',
+    +         sha256: '1917921c69b5fc4768bab94b0c452d6e9cdd6946fa11b629b41cb7bf16f49b34',
+    +         size: 16,
+    +         type: 'image/png'
+    +       },
+    +       stored: true
+    +     }
+    +   ],
+    +   submitted: true,
+    +   submittedItems: [
+    +     {
+    +       slot: 0,
+    +       source: {
+    +         name: 'shape.png',
+    +         sha256: '1917921c69b5fc4768bab94b0c452d6e9cdd6946fa11b629b41cb7bf16f49b34',
+    +         size: 16,
+    +         type: 'image/png'
+    +       }
+    +     }
+    +   ],
+    +   target: {
+    +     kind: 'verse_post',
+    +     verseId: '5',
+    +     verseType: 'anime'
+    +   }
+    + }
+    - null
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ~
+  actual:
+    id: '00000000-0000-4000-8000-000000000001'
+    target:
+      kind: 'verse_post'
+      verseType: 'anime'
+      verseId: '5'
+    slots:
+      0:
+        slot: 0
+        source:
+          name: 'shape.png'
+          type: 'image/png'
+          size: 16
+          sha256: '1917921c69b5fc4768bab94b0c452d6e9cdd6946fa11b629b41cb7bf16f49b34'
+        stored: true
+    at: 1793586606571
+    submittedItems:
+      0:
+        slot: 0
+        source:
+          name: 'shape.png'
+          type: 'image/png'
+          size: 16
+          sha256: '1917921c69b5fc4768bab94b0c452d6e9cdd6946fa11b629b41cb7bf16f49b34'
+    submitted: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/tests/contracts/composerStageRecovery.test.mjs:112:80)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 653.4096

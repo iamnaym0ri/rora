@@ -1,0 +1,41 @@
+{
+  "head": "5cfc822c57e73630dc7651452b801d581269eedc",
+  "server": "069bd8995123d3222a6ed0e84b91f75031d4a4d7",
+  "overlays": {
+    "rora-frontend/src/blocks/features/chatBlock.jsx": "925f979ee97649dbe463780d15f2db94493b2de612da26ac446a683476a9b4c6",
+    "rora-frontend/src/blocks/features/collection-atlas/AtlasComposer.jsx": "a4a7d4799727974a83307c32a83093c9434ba2ba7acd956de45dec4fe6a9e364",
+    "rora-frontend/src/blocks/features/collectionAtlasBlock.jsx": "3f8589bd36ad5d4c15cd41eb072eb0725744cb7b998bf7081b781c3433b74ac1",
+    "rora-frontend/src/blocks/features/discovery-loop/DiscoveryLoopComposer.jsx": "f90090e52ec066313b8661c24e1531443a34bf6bdd650fb056cb7f9319555f8a",
+    "rora-frontend/src/blocks/features/discoveryLoopBlock.jsx": "b60d5325bfc2c0b1a197e624bbdf75f750c9ee29292b0de31722303597ad9235",
+    "rora-frontend/src/blocks/features/overlays/postCuration.jsx": "12e06845e338043addb3ffcf8b49bdbb03fd6ceaee91dd6bc19e62de5ee60e5a",
+    "rora-frontend/src/blocks/features/reader/useReaderRuntime.js": "9869426cc54372695218ca1176a1692e3659d7c0eb8fc2098c65bf7a66207b58",
+    "rora-frontend/src/blocks/features/showcase/showcaseOperations.js": "9e2160782975e735d08a599d7913068bc992ae60d6cb62ce172145a9a5e0dba1",
+    "rora-frontend/src/main/composer/MainComposerOverlay.jsx": "eaf9ae84a7175a2ccbd74b320301526c3e4e5f83a8b4130af8a4b5e505e827a1",
+    "rora-frontend/src/main/composer/hooks/useContentCreate.js": "0fff1715f5ce066e6920a6caf595af5fb117316bf82020c91c68908807c8e6a6",
+    "rora-frontend/src/main/composer/lib/mediaBake.js": "9c92321f0ffc39f65031589182aeda2a9c3e43b344e36775e5cdb7d909aad71a",
+    "rora-frontend/src/main/contracts/accessibility.test.mjs": "f487cc6c748acab20a510942975e528d7ab6622d8d9a12667bdf8c9cd6e4706e",
+    "rora-frontend/src/main/contracts/editOutcome.js": "c02734b2c974d3ed54111f019d0849b748e56284b41501bcc27e9e69849d7275",
+    "rora-frontend/src/main/contracts/editOutcome.test.mjs": "9c02b9539412a794c0984a6fe0641111e94912ebf561307ab3f7ab1591a176f8",
+    "rora-frontend/src/main/contracts/failedSendsPersist.test.mjs": "3d8bf59168b4de8d48dce0ce0301d10a31cafc9dc8afcd38b667f455322df421",
+    "rora-frontend/src/main/contracts/mainCreateReview.test.mjs": "db44cb95c731b32d12d177cb94acee395cc89aa5cad52487a2538786eba727ae",
+    "rora-frontend/src/main/contracts/mainPostDelete.test.mjs": "82d97199de0806324e27af8bfdf03cc7a3c91f5a4b0159dde8fc71bcd9ba76e6",
+    "rora-frontend/src/main/contracts/messagesSendReconcile.test.mjs": "5afe82f19f862b3ec41294d81231d865fb17177667f63d0e5411f7548841bbe5",
+    "rora-frontend/src/main/contracts/postAdmission.js": "14242b3066c5b06b6307cff57c1586b8fa90363bec1c155f3b3b76dea64f729d",
+    "rora-frontend/src/main/contracts/postAdmission.test.mjs": "b2b9bb6948c3d988ad8ddc6e29f277986d95f0dbf1d5cce08f4445280c9fe3d3",
+    "rora-frontend/src/main/profileLibrary/readLinkedMainPost.js": "351553b28b3024f6e755d64531368f1e736b13a5cd7b6302ecba9d63a597d6f1",
+    "rora-frontend/src/main/profileLibrary/readLinkedMainPost.test.mjs": "cc7b6660bd5ea107a8e8a16aa8418c0ab6fda8c74a2ebacd83d638de2c3cb12f",
+    "rora-frontend/src/platform/roomOperations.js": "659a40eb4b69bd1ce8b9a4fb8fe23fdf6ed1251c55bd4eb05eba86f0647e78de",
+    "rora-frontend/src/platform/useRoomFailureRemoval.jsx": "267d95ce480f1f9c75a1b1ef872d064a0e9baccf7bc8f40e2f4d4dbdc544dbe0",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneComposer.jsx": "9b1e3f44cffb7564411e4d52849c6d87f3fe768f31858fe6f48dedd12225517d",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneMessages.jsx": "d28855a71e8d3d1860c46263a5236a4630f063a439f6698409abb4d03345307e",
+    "rora-frontend/tests/contracts/postReviewResponse.test.mjs": "7790713295f54b546c0b6021941661b97035ed161d3c5bb4e8a68b00e14d0d28",
+    "rora-frontend/src/platform/composerStages.js": "9d453f5ffc3df4de6e768f541134883ae2e5cda456eb0df42f49c50176f1930d",
+    "rora-frontend/src/platform/composerStages.test.mjs": "03e7e22e6e0098b0a0646b0e3fd5bf36ab6859d7aadbf1fe35116ddcea9eb0f6",
+    "rora-frontend/src/platform/useComposerStages.js": "53a04334bc2d7521bea2ae4e0777542a548fe86ec1899d626c819800c8213770",
+    "rora-frontend/tests/contracts/composerStageConsumers.test.mjs": "fe5afa5eb3483788f104f4d0d9bcf2500b6c9db5865e3dc402e3f9041f65a620"
+  },
+  "locks": {
+    "rora-frontend": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "backend-logic": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5"
+  }
+}

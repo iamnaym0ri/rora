@@ -1,0 +1,49 @@
+{
+  "input": "3a0ffaad2f5df0b82ad53ea7aca84083d0c91b9d",
+  "merge": "d8082edc29e1dffb991939b8b56b1a9930c9976d",
+  "artifactHashesVerified": true,
+  "bindings": {
+    "total": 352,
+    "matching": 351,
+    "mismatch": {
+      "rora-frontend/src/blocks/features/reader/readerWorkFileStage.js": {
+        "current": "13fbec63d7b433b45c29badf7e9faabc126c3e02b7dd333d2c7a40c3057f8076",
+        "required": "66f2bbae3d0b3c6e9e3d3928760b0e54b65c01c8d434583bc16f4c232313a0e2"
+      }
+    }
+  },
+  "focused": "117/117",
+  "wider": "861/861",
+  "readerAfterNegativeControls": "32/32",
+  "pipeline": "63/63",
+  "cp05": "23/23",
+  "phase6": "39/39",
+  "lint": "0 errors, 114 inherited warnings",
+  "build": "check_go(android-build) go; operations18/18; freeze9813/9813; STOP source_mismatch Reader stage .1 -> .2",
+  "negativeControls": [
+    {
+      "name": "prior-wire-version",
+      "exitCode": 1,
+      "assertionCaught": true
+    },
+    {
+      "name": "pick-error-leaks",
+      "exitCode": 1,
+      "assertionCaught": true
+    },
+    {
+      "name": "awaiting-file-exposed",
+      "exitCode": 1,
+      "assertionCaught": true
+    }
+  ],
+  "exactLockfileDependencies": "retained from prior verified npm ci; both lockfile hashes unchanged",
+  "installed": false,
+  "productionActions": false,
+  "testedFiles": {
+    "rora-frontend/src/blocks/features/reader/readerWorkFileStage.js": "66f2bbae3d0b3c6e9e3d3928760b0e54b65c01c8d434583bc16f4c232313a0e2",
+    "rora-frontend/src/blocks/features/reader/readerWorkFileStage.test.mjs": "20c908c712f8c075886870a9bf11d8e2297e6beedaa22e0d29ad8662f5de9f1f",
+    "rora-frontend/src/blocks/features/reader/useReaderRuntime.js": "634ebbcad4040423383d372180badbbbf69f411bc2fde95232b78e716db5adf1",
+    "rora-frontend/tests/contracts/readerFileComposer.test.mjs": "f8c76c311aa03f8ee4d526aa63ec1b097299521b3347445a39dd573212e61ce3"
+  }
+}

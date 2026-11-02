@@ -1,0 +1,26 @@
+TAP version 13
+# Subtest: text-only and disabled edit bypass the Verse media recovery as before
+not ok 1 - text-only and disabled edit bypass the Verse media recovery as before
+  ---
+  duration_ms: 120.8664
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222-reader\\source\\rora-frontend\\tests\\contracts\\composerStageRecovery.test.mjs:138:1'
+  failureType: 'testCodeFailure'
+  error: 'Publication is not confirmed. Your draft is kept. Check again before posting.'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    composerRecoveryError (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/src/platform/composerStages.js:6:58)
+    Object.post (eval at sourceFunction (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/tests/contracts/cpSourceHarness.mjs:33:10), <anonymous>:85:23)
+    TestContext.<anonymous> (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/tests/contracts/composerStageRecovery.test.mjs:141:22)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 590.1797

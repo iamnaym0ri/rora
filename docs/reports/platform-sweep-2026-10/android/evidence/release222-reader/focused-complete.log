@@ -1,0 +1,676 @@
+TAP version 13
+# Subtest: pick persists before upload; pending file publishes as a reference, no multipart file or client claim
+ok 1 - pick persists before upload; pending file publishes as a reference, no multipart file or client claim
+  ---
+  duration_ms: 66.7792
+  type: 'test'
+  ...
+# Subtest: lost response plus reload reads status, reuses resource, never uploads again
+ok 2 - lost response plus reload reads status, reuses resource, never uploads again
+  ---
+  duration_ms: 3.0681
+  type: 'test'
+  ...
+# Subtest: absent: only same saved bytes replay under the same id
+ok 3 - absent: only same saved bytes replay under the same id
+  ---
+  duration_ms: 5.3511
+  type: 'test'
+  ...
+# Subtest: in_flight: only same saved bytes replay under the same id
+ok 4 - in_flight: only same saved bytes replay under the same id
+  ---
+  duration_ms: 4.7008
+  type: 'test'
+  ...
+# Subtest: reserved cannot authorize upload or publish
+ok 5 - reserved cannot authorize upload or publish
+  ---
+  duration_ms: 2.2617
+  type: 'test'
+  ...
+# Subtest: unknown cannot authorize upload or publish
+ok 6 - unknown cannot authorize upload or publish
+  ---
+  duration_ms: 1.2367
+  type: 'test'
+  ...
+# Subtest: expired cannot authorize upload or publish
+ok 7 - expired cannot authorize upload or publish
+  ---
+  duration_ms: 2.9979
+  type: 'test'
+  ...
+# Subtest: discarded cannot authorize upload or publish
+ok 8 - discarded cannot authorize upload or publish
+  ---
+  duration_ms: 1.5575
+  type: 'test'
+  ...
+# Subtest: 503, missing contract and wrong identity never mean absent
+ok 9 - 503, missing contract and wrong identity never mean absent
+  ---
+  duration_ms: 4.2653
+  type: 'test'
+  ...
+# Subtest: consumed status reconciles workId and cannot DELETE or upload
+ok 10 - consumed status reconciles workId and cannot DELETE or upload
+  ---
+  duration_ms: 2.5382
+  type: 'test'
+  ...
+# Subtest: discard checks status first; incomplete cleanup keeps identity for idempotent removal
+ok 11 - discard checks status first; incomplete cleanup keeps identity for idempotent removal
+  ---
+  duration_ms: 2.1385
+  type: 'test'
+  ...
+# Subtest: refusal is per-file, generic; pending is never a refusal
+ok 12 - refusal is per-file, generic; pending is never a refusal
+  ---
+  duration_ms: 1.8397
+  type: 'test'
+  ...
+# Subtest: disk failure or changed session makes no network request
+ok 13 - disk failure or changed session makes no network request
+  ---
+  duration_ms: 1.9221
+  type: 'test'
+  ...
+# Subtest: overlapping pick and Publish share one upload
+ok 14 - overlapping pick and Publish share one upload
+  ---
+  duration_ms: 1.7166
+  type: 'test'
+  ...
+# Subtest: edit pending waits quietly for clear then retries the exact send once
+ok 15 - edit pending waits quietly for clear then retries the exact send once
+  ---
+  duration_ms: 3.1328
+  type: 'test'
+  ...
+# Subtest: edit read failure is bounded and never permits another PATCH
+ok 16 - edit read failure is bounded and never permits another PATCH
+  ---
+  duration_ms: 1.7936
+  type: 'test'
+  ...
+# Subtest: edit unknown PATCH, other 409 and failed clear retry are never blindly resent
+ok 17 - edit unknown PATCH, other 409 and failed clear retry are never blindly resent
+  ---
+  duration_ms: 0.5334
+  type: 'test'
+  ...
+# Subtest: a 200 without review is visible; only the contract's status is held
+ok 18 - a 200 without review is visible; only the contract's status is held
+  ---
+  duration_ms: 3.5352
+  type: 'test'
+  ...
+# Subtest: a refusal by the rules keeps the draft and says what to do
+ok 19 - a refusal by the rules keeps the draft and says what to do
+  ---
+  duration_ms: 0.9069
+  type: 'test'
+  ...
+# Subtest: a 422 for another reason is an ordinary failure, not a refusal by the rules
+ok 20 - a 422 for another reason is an ordinary failure, not a refusal by the rules
+  ---
+  duration_ms: 0.3322
+  type: 'test'
+  ...
+# Subtest: a re-save sends back exactly the stored caption
+ok 21 - a re-save sends back exactly the stored caption
+  ---
+  duration_ms: 0.213
+  type: 'test'
+  ...
+# Subtest: Reader words a refusal in its own copy table, never as a raw server line
+ok 22 - Reader words a refusal in its own copy table, never as a raw server line
+  ---
+  duration_ms: 1.433
+  type: 'test'
+  ...
+# Subtest: phone composer: a refused post or edit keeps the draft; no Retry or Save until it changes
+ok 23 - phone composer: a refused post or edit keeps the draft; no Retry or Save until it changes
+  ---
+  duration_ms: 0.5214
+  type: 'test'
+  ...
+# Subtest: Atlas composer: tells its block the outcome of a post or edit; a refusal keeps the fields and waits for a change
+ok 24 - Atlas composer: tells its block the outcome of a post or edit; a refusal keeps the fields and waits for a change
+  ---
+  duration_ms: 0.4939
+  type: 'test'
+  ...
+# Subtest: Discovery Loop composer: tells its block the outcome of a post or edit; a refusal keeps the fields and waits for a change
+ok 25 - Discovery Loop composer: tells its block the outcome of a post or edit; a refusal keeps the fields and waits for a change
+  ---
+  duration_ms: 0.2297
+  type: 'test'
+  ...
+# Subtest: Showcase: the runtime hands the composer the answer's review, not just the work
+ok 26 - Showcase: the runtime hands the composer the answer's review, not just the work
+  ---
+  duration_ms: 0.6623
+  type: 'test'
+  ...
+# Subtest: Showcase: a held work or edit is announced as in review, never as saved
+ok 27 - Showcase: a held work or edit is announced as in review, never as saved
+  ---
+  duration_ms: 1.8054
+  type: 'test'
+  ...
+# Subtest: Showcase: a refusal keeps the draft and the staged image, says what to do, and waits for a change
+ok 28 - Showcase: a refusal keeps the draft and the staged image, says what to do, and waits for a change
+  ---
+  duration_ms: 0.9638
+  type: 'test'
+  ...
+# Subtest: the in-app rule holds: these surfaces raise no toasts of their own
+ok 29 - the in-app rule holds: these surfaces raise no toasts of their own
+  ---
+  duration_ms: 0.6552
+  type: 'test'
+  ...
+# Subtest: post create/edit and native Showcase: machine
+ok 30 - post create/edit and native Showcase: machine
+  ---
+  duration_ms: 2.378
+  type: 'test'
+  ...
+# Subtest: post create/edit and native Showcase: human
+ok 31 - post create/edit and native Showcase: human
+  ---
+  duration_ms: 0.2444
+  type: 'test'
+  ...
+# Subtest: post create/edit and native Showcase: legacy
+ok 32 - post create/edit and native Showcase: legacy
+  ---
+  duration_ms: 0.277
+  type: 'test'
+  ...
+# Subtest: post create/edit and native Showcase: missing stage
+ok 33 - post create/edit and native Showcase: missing stage
+  ---
+  duration_ms: 0.2939
+  type: 'test'
+  ...
+# Subtest: post create/edit and native Showcase: conflicting stage
+ok 34 - post create/edit and native Showcase: conflicting stage
+  ---
+  duration_ms: 0.2141
+  type: 'test'
+  ...
+# Subtest: post create/edit and native Showcase: conflicting admission
+ok 35 - post create/edit and native Showcase: conflicting admission
+  ---
+  duration_ms: 0.1563
+  type: 'test'
+  ...
+# Subtest: post create/edit and native Showcase: visible
+ok 36 - post create/edit and native Showcase: visible
+  ---
+  duration_ms: 0.2631
+  type: 'test'
+  ...
+# Subtest: unknown review remains unknown after a status-first Showcase recovery
+ok 37 - unknown review remains unknown after a status-first Showcase recovery
+  ---
+  duration_ms: 0.1785
+  type: 'test'
+  ...
+# Subtest: the real feed appeal selector is quiet only for an explicit machine post hold
+ok 38 - the real feed appeal selector is quiet only for an explicit machine post hold
+  ---
+  duration_ms: 251.295
+  type: 'test'
+  ...
+# Subtest: post byte fallback only follows the server machine hold; packet and row projections agree
+ok 39 - post byte fallback only follows the server machine hold; packet and row projections agree
+  ---
+  duration_ms: 2.1341
+  type: 'test'
+  ...
+# Subtest: removal takes precedence over stale machine media; only public adult policy adds a link
+ok 40 - removal takes precedence over stale machine media; only public adult policy adds a link
+  ---
+  duration_ms: 0.5043
+  type: 'test'
+  ...
+# Subtest: actual ProtectedImage: post fallback respects known native denial and legacy boolean callers
+ok 41 - actual ProtectedImage: post fallback respects known native denial and legacy boolean callers
+  ---
+  duration_ms: 50.6074
+  type: 'test'
+  ...
+# Subtest: MainContentRow maps caption/counters/media; only typed authorized posts endpoint
+ok 42 - MainContentRow maps caption/counters/media; only typed authorized posts endpoint
+  ---
+  duration_ms: 4.0023
+  type: 'test'
+  ...
+# Subtest: empty authorized scan page advances with before, never contentBefore
+ok 43 - empty authorized scan page advances with before, never contentBefore
+  ---
+  duration_ms: 0.4438
+  type: 'test'
+  ...
+# Subtest: Verse library collision cannot satisfy the post link
+ok 44 - Verse library collision cannot satisfy the post link
+  ---
+  duration_ms: 0.6325
+  type: 'test'
+  ...
+# Subtest: wrong profile cannot satisfy the post link
+ok 45 - wrong profile cannot satisfy the post link
+  ---
+  duration_ms: 0.2356
+  type: 'test'
+  ...
+# Subtest: wrong author cannot satisfy the post link
+ok 46 - wrong author cannot satisfy the post link
+  ---
+  duration_ms: 0.2598
+  type: 'test'
+  ...
+# Subtest: restricted cannot satisfy the post link
+ok 47 - restricted cannot satisfy the post link
+  ---
+  duration_ms: 0.2095
+  type: 'test'
+  ...
+# Subtest: missing cannot satisfy the post link
+ok 48 - missing cannot satisfy the post link
+  ---
+  duration_ms: 1.1703
+  type: 'test'
+  ...
+# Subtest: withheld cannot satisfy the post link
+ok 49 - withheld cannot satisfy the post link
+  ---
+  duration_ms: 0.2963
+  type: 'test'
+  ...
+# Subtest: HTTP 401 is an error, never fallback to aggregate/saved content
+ok 50 - HTTP 401 is an error, never fallback to aggregate/saved content
+  ---
+  duration_ms: 1.5538
+  type: 'test'
+  ...
+# Subtest: HTTP 403 is an error, never fallback to aggregate/saved content
+ok 51 - HTTP 403 is an error, never fallback to aggregate/saved content
+  ---
+  duration_ms: 1.074
+  type: 'test'
+  ...
+# Subtest: HTTP 404 is an error, never fallback to aggregate/saved content
+ok 52 - HTTP 404 is an error, never fallback to aggregate/saved content
+  ---
+  duration_ms: 1.3181
+  type: 'test'
+  ...
+# Subtest: HTTP 503 is an error, never fallback to aggregate/saved content
+ok 53 - HTTP 503 is an error, never fallback to aggregate/saved content
+  ---
+  duration_ms: 0.3719
+  type: 'test'
+  ...
+# Subtest: repeated cursor and eight-page budget terminate
+ok 54 - repeated cursor and eight-page budget terminate
+  ---
+  duration_ms: 0.875
+  type: 'test'
+  ...
+# Subtest: account/route cancellation discards a response received after abort
+ok 55 - account/route cancellation discards a response received after abort
+  ---
+  duration_ms: 0.4607
+  type: 'test'
+  ...
+# Subtest: held Main link is author-only: true
+ok 56 - held Main link is author-only: true
+  ---
+  duration_ms: 1.4092
+  type: 'test'
+  ...
+# Subtest: held Main link is author-only: false
+ok 57 - held Main link is author-only: false
+  ---
+  duration_ms: 0.1769
+  type: 'test'
+  ...
+# Subtest: held Main link is author-only: undefined
+ok 58 - held Main link is author-only: undefined
+  ---
+  duration_ms: 0.0925
+  type: 'test'
+  ...
+# Subtest: client consumes the incorporated server contract version, including the 728 correction
+ok 59 - client consumes the incorporated server contract version, including the 728 correction
+  ---
+  duration_ms: 4.2815
+  type: 'test'
+  ...
+# Subtest: main_post: pick uploads; Send reuses the exact stored reference
+ok 60 - main_post: pick uploads; Send reuses the exact stored reference
+  ---
+  duration_ms: 60.7413
+  type: 'test'
+  ...
+# Subtest: verse_post: pick uploads; Send reuses the exact stored reference
+ok 61 - verse_post: pick uploads; Send reuses the exact stored reference
+  ---
+  duration_ms: 2.6609
+  type: 'test'
+  ...
+# Subtest: verse_room: pick uploads; Send reuses the exact stored reference
+ok 62 - verse_room: pick uploads; Send reuses the exact stored reference
+  ---
+  duration_ms: 2.8321
+  type: 'test'
+  ...
+# Subtest: reorder/remove preserves slots; changed bytes with the same filename get another slot
+ok 63 - reorder/remove preserves slots; changed bytes with the same filename get another slot
+  ---
+  duration_ms: 5.4696
+  type: 'test'
+  ...
+# Subtest: one-slot room replacement uses a new operation, never overwrites slot zero
+ok 64 - one-slot room replacement uses a new operation, never overwrites slot zero
+  ---
+  duration_ms: 2.1538
+  type: 'test'
+  ...
+# Subtest: lost upload response plus reload reconciles stored bytes without upload
+ok 65 - lost upload response plus reload reconciles stored bytes without upload
+  ---
+  duration_ms: 2.3068
+  type: 'test'
+  ...
+# Subtest: bare404 stage cannot authorize an upload
+ok 66 - bare404 stage cannot authorize an upload
+  ---
+  duration_ms: 1.3762
+  type: 'test'
+  ...
+# Subtest: unknown stage cannot authorize an upload
+ok 67 - unknown stage cannot authorize an upload
+  ---
+  duration_ms: 1.5025
+  type: 'test'
+  ...
+# Subtest: published stage cannot authorize an upload
+ok 68 - published stage cannot authorize an upload
+  ---
+  duration_ms: 1.7797
+  type: 'test'
+  ...
+# Subtest: wrong-contract stage cannot authorize an upload
+ok 69 - wrong-contract stage cannot authorize an upload
+  ---
+  duration_ms: 1.1667
+  type: 'test'
+  ...
+# Subtest: definite file refusal remains refused across reloads without another request
+ok 70 - definite file refusal remains refused across reloads without another request
+  ---
+  duration_ms: 2.3923
+  type: 'test'
+  ...
+# Subtest: unknown post creation freezes stages across reload, including changed selections
+ok 71 - unknown post creation freezes stages across reload, including changed selections
+  ---
+  duration_ms: 4.0546
+  type: 'test'
+  ...
+# Subtest: storage failure, account change and destination change cannot write uploads
+ok 72 - storage failure, account change and destination change cannot write uploads
+  ---
+  duration_ms: 1.6396
+  type: 'test'
+  ...
+# Subtest: room attachment: pick, keyed send, lost response, committed receipt; no second upload or send
+ok 73 - room attachment: pick, keyed send, lost response, committed receipt; no second upload or send
+  ---
+  duration_ms: 20.4337
+  type: 'test'
+  ...
+# Subtest: confirmed delete clears the focused preview and replaces its route immediately
+ok 74 - confirmed delete clears the focused preview and replaces its route immediately
+  ---
+  duration_ms: 916.1358
+  type: 'test'
+  ...
+# Subtest: failed delete retains the focused post and return path without a refresh or navigation
+ok 75 - failed delete retains the focused post and return path without a refresh or navigation
+  ---
+  duration_ms: 379.4289
+  type: 'test'
+  ...
+# Subtest: late delete success prunes only its stale preview and never closes a different focus
+ok 76 - late delete success prunes only its stale preview and never closes a different focus
+  ---
+  duration_ms: 329.6685
+  type: 'test'
+  ...
+# Subtest: seed content never issues a delete or changes navigation
+ok 77 - seed content never issues a delete or changes navigation
+  ---
+  duration_ms: 207.1799
+  type: 'test'
+  ...
+# Subtest: create keeps its existing success route
+ok 78 - create keeps its existing success route
+  ---
+  duration_ms: 126.86
+  type: 'test'
+  ...
+# Subtest: edit keeps its existing success route
+ok 79 - edit keeps its existing success route
+  ---
+  duration_ms: 112.647
+  type: 'test'
+  ...
+# Subtest: actual post hook starts at pick, then creates with refs only; lost creation never resends
+ok 80 - actual post hook starts at pick, then creates with refs only; lost creation never resends
+  ---
+  duration_ms: 343.2398
+  type: 'test'
+  ...
+# Subtest: actual Main create callback journals staged refs and no file before accepting a held author post
+ok 81 - actual Main create callback journals staged refs and no file before accepting a held author post
+  ---
+  duration_ms: 99.504
+  type: 'test'
+  ...
+# Subtest: image-edit cache reuses identical baked bytes and changes bytes only for another edit
+ok 82 - image-edit cache reuses identical baked bytes and changes bytes only for another edit
+  ---
+  duration_ms: 35.3437
+  type: 'test'
+  ...
+# Subtest: phone feed: row and packet decisions survive normalization with post/persona identity intact
+ok 83 - phone feed: row and packet decisions survive normalization with post/persona identity intact
+  ---
+  duration_ms: 5.741
+  type: 'test'
+  ...
+# Subtest: phone focus: row and packet decisions survive normalization with post/persona identity intact
+ok 84 - phone focus: row and packet decisions survive normalization with post/persona identity intact
+  ---
+  duration_ms: 2.1384
+  type: 'test'
+  ...
+# Subtest: desktop feed: row and packet decisions survive normalization with post/persona identity intact
+ok 85 - desktop feed: row and packet decisions survive normalization with post/persona identity intact
+  ---
+  duration_ms: 1.8749
+  type: 'test'
+  ...
+# Subtest: desktop focus: row and packet decisions survive normalization with post/persona identity intact
+ok 86 - desktop focus: row and packet decisions survive normalization with post/persona identity intact
+  ---
+  duration_ms: 8.2369
+  type: 'test'
+  ...
+# Subtest: real Aesthetic create callback: automated returns directly to the feed
+ok 87 - real Aesthetic create callback: automated returns directly to the feed
+  ---
+  duration_ms: 375.0763
+  type: 'test'
+  ...
+# Subtest: real Aesthetic edit callback: automated returns directly to the feed
+ok 88 - real Aesthetic edit callback: automated returns directly to the feed
+  ---
+  duration_ms: 106.1124
+  type: 'test'
+  ...
+# Subtest: real Aesthetic create callback: human returns directly to the feed
+ok 89 - real Aesthetic create callback: human returns directly to the feed
+  ---
+  duration_ms: 66.2245
+  type: 'test'
+  ...
+# Subtest: real Aesthetic edit callback: human returns directly to the feed
+ok 90 - real Aesthetic edit callback: human returns directly to the feed
+  ---
+  duration_ms: 41.8595
+  type: 'test'
+  ...
+# Subtest: real Aesthetic create callback: uncertain returns directly to the feed
+ok 91 - real Aesthetic create callback: uncertain returns directly to the feed
+  ---
+  duration_ms: 157.1394
+  type: 'test'
+  ...
+# Subtest: real Aesthetic edit callback: uncertain returns directly to the feed
+ok 92 - real Aesthetic edit callback: uncertain returns directly to the feed
+  ---
+  duration_ms: 99.5661
+  type: 'test'
+  ...
+# Subtest: real Aesthetic create callback: legacy returns directly to the feed
+ok 93 - real Aesthetic create callback: legacy returns directly to the feed
+  ---
+  duration_ms: 37.2778
+  type: 'test'
+  ...
+# Subtest: real Aesthetic edit callback: legacy returns directly to the feed
+ok 94 - real Aesthetic edit callback: legacy returns directly to the feed
+  ---
+  duration_ms: 30.1531
+  type: 'test'
+  ...
+# Subtest: real Aesthetic create callback: missing admission returns directly to the feed
+ok 95 - real Aesthetic create callback: missing admission returns directly to the feed
+  ---
+  duration_ms: 64.3968
+  type: 'test'
+  ...
+# Subtest: real Aesthetic edit callback: missing admission returns directly to the feed
+ok 96 - real Aesthetic edit callback: missing admission returns directly to the feed
+  ---
+  duration_ms: 59.2644
+  type: 'test'
+  ...
+# Subtest: real Aesthetic create callback: conflicting admission returns directly to the feed
+ok 97 - real Aesthetic create callback: conflicting admission returns directly to the feed
+  ---
+  duration_ms: 57.2066
+  type: 'test'
+  ...
+# Subtest: real Aesthetic edit callback: conflicting admission returns directly to the feed
+ok 98 - real Aesthetic edit callback: conflicting admission returns directly to the feed
+  ---
+  duration_ms: 34.648
+  type: 'test'
+  ...
+# Subtest: Showcase create and edit retain the exact response review through normalization
+ok 99 - Showcase create and edit retain the exact response review through normalization
+  ---
+  duration_ms: 195.9607
+  type: 'test'
+  ...
+# Subtest: Main profile normalization retains the server review and visibility without promoting a withheld row
+ok 100 - Main profile normalization retains the server review and visibility without promoting a withheld row
+  ---
+  duration_ms: 121.459
+  type: 'test'
+  ...
+# Subtest: Aesthetic profile rows retain the same owner moderation as feed and focus
+ok 101 - Aesthetic profile rows retain the same owner moderation as feed and focus
+  ---
+  duration_ms: 7.5453
+  type: 'test'
+  ...
+# Subtest: diagnostic sanitizer preserves the review discriminator while excluding prose and private fields
+ok 102 - diagnostic sanitizer preserves the review discriminator while excluding prose and private fields
+  ---
+  duration_ms: 0.9495
+  type: 'test'
+  ...
+# Subtest: actual Reader create publishes a pending private stage immediately without upload-at-Publish
+ok 103 - actual Reader create publishes a pending private stage immediately without upload-at-Publish
+  ---
+  duration_ms: 341.0092
+  type: 'test'
+  ...
+# Subtest: actual Reader recovery follows consumed workId without create or deletion
+ok 104 - actual Reader recovery follows consumed workId without create or deletion
+  ---
+  duration_ms: 246.4242
+  type: 'test'
+  ...
+# Subtest: known publication receipt reads the work before any file status, even after later file removal
+ok 105 - known publication receipt reads the work before any file status, even after later file removal
+  ---
+  duration_ms: 188.9951
+  type: 'test'
+  ...
+# Subtest: actual edit references the stage, keeps expected version and idempotency key
+ok 106 - actual edit references the stage, keeps expected version and idempotency key
+  ---
+  duration_ms: 92.7119
+  type: 'test'
+  ...
+# Subtest: actual edit pending handler waits for status, reuses identical version/key/payload and closes normally
+ok 107 - actual edit pending handler waits for status, reuses identical version/key/payload and closes normally
+  ---
+  duration_ms: 56.2429
+  type: 'test'
+  ...
+# Subtest: typed create refusal frees editing, retains prose and marks only the file
+ok 108 - typed create refusal frees editing, retains prose and marks only the file
+  ---
+  duration_ms: 67.062
+  type: 'test'
+  ...
+# Subtest: lost create retains the exact publication request and file identity
+ok 109 - lost create retains the exact publication request and file identity
+  ---
+  duration_ms: 132.923
+  type: 'test'
+  ...
+# Subtest: Reader source starts stages on pick and exposes no review notice
+ok 110 - Reader source starts stages on pick and exposes no review notice
+  ---
+  duration_ms: 5.1747
+  type: 'test'
+  ...
+# Subtest: replacing/removing uses status-aware discard; consumed or failed removal keeps the original draft
+ok 111 - replacing/removing uses status-aware discard; consumed or failed removal keeps the original draft
+  ---
+  duration_ms: 139.9528
+  type: 'test'
+  ...
+1..111
+# tests 111
+# suites 0
+# pass 111
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3223.403

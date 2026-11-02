@@ -435,7 +435,7 @@ export default function ReaderView({
 
   const published = formatWorkDate(work.publishedAt);
   const mins = readingMinutes(work);
-  const attached = Array.isArray(resources) ? resources : [];
+    const attached = Array.isArray(resources) ? resources.filter(resource => resource?.unavailable !== true) : [];
   const filePublishedWork = bodyParas.length === 0 && attached.some((resource) =>
     ["pdf", "file", "image"].includes(resourceType(resource)));
   const presenceCopy = readerPresenceCopy(work.presence);

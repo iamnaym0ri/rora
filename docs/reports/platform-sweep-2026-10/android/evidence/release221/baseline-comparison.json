@@ -1,0 +1,11 @@
+{
+  "previous": "release21/preservation-final.json",
+  "rowsExact": true,
+  "journalExact": true,
+  "accounts": [
+    30
+  ],
+  "drafts": 5,
+  "actions": 0,
+  "mutations": 0
+}

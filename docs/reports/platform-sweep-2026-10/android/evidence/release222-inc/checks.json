@@ -1,0 +1,48 @@
+[
+  {
+    "name": "ci-backend-logic",
+    "exitCode": 0
+  },
+  {
+    "name": "ci-rora-frontend",
+    "exitCode": 0
+  },
+  {
+    "name": "focused",
+    "exitCode": 0
+  },
+  {
+    "name": "wider",
+    "exitCode": 1
+  },
+  {
+    "name": "pipeline",
+    "exitCode": 0
+  },
+  {
+    "name": "cp05",
+    "exitCode": 0
+  },
+  {
+    "name": "phase6",
+    "exitCode": 0
+  },
+  {
+    "name": "lint",
+    "exitCode": 0
+  },
+  {
+    "name": "build",
+    "exitCode": 0
+  },
+  {
+    "name": "legal",
+    "exitCode": 0
+  },
+  {
+    "name": "wider-final",
+    "exitCode": 0,
+    "tests": 826,
+    "initialFailure": "Test snapshot omitted cs1-refusals fixture; fetched exact tracked JSON and reran. No product change."
+  }
+]

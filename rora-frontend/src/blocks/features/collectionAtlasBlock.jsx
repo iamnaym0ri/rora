@@ -29,7 +29,7 @@ import axios from "../../axios.jsx";
 import { useVerse, useVerseManifest, useVerseRuntime } from "../../verseContext.js";
 import { createVerseResourcesClient } from "../../api/verseResourcesCore.js";
 import {
-  CREATE_IN_REVIEW_NOTICE, EDIT_IN_REVIEW_NOTICE, EDIT_OUTCOME, editResponseOutcome, storedPostText,
+  storedPostText,
 } from "../../main/contracts/editOutcome.js";
 import {
   normalizeAtlasEntries, normalizeAtlasEntry, buildRegions, pickKeystone,
@@ -398,9 +398,8 @@ export default function CollectionAtlasBlock({ verseId: verseIdProp, ui = {}, da
         collectionAtlas: patch,
         mediaMeta: preserveMediaMeta(entry),
       }));
-      const res = await axios.post(UPDATE_ENDPOINT, fd, { headers: { "Content-Type": "multipart/form-data" } });
-      if (editResponseOutcome(res?.data).outcome === EDIT_OUTCOME.HELD) showToast(EDIT_IN_REVIEW_NOTICE);
-      else if (okMsg) showToast(okMsg);
+      await axios.post(UPDATE_ENDPOINT, fd, { headers: { "Content-Type": "multipart/form-data" } });
+      if (okMsg) showToast(okMsg);
     } catch {
       // Unchanged content is never screened, so a pin is never refused by the
       // rules: an ordinary failure.
@@ -417,11 +416,9 @@ export default function CollectionAtlasBlock({ verseId: verseIdProp, ui = {}, da
     patchEntryMeta(entry, { featured: !entry.featured }, !entry.featured ? "Entry featured" : "Entry unfeatured", "Could not update feature.");
   }, [patchEntryMeta]);
 
-  const onComposerSaved = useCallback(async ({ postId, outcome, mode } = {}) => {
+  const onComposerSaved = useCallback(async ({ postId } = {}) => {
     // An entry or edit held for review is saved but hidden from everyone else.
-    const savedMsg = outcome === EDIT_OUTCOME.HELD
-      ? (mode === "edit" ? EDIT_IN_REVIEW_NOTICE : CREATE_IN_REVIEW_NOTICE)
-      : "Entry saved";
+    const savedMsg = "Entry saved";
     await fetchEntries();
     setComposeSeed(null);
     if (postId) {

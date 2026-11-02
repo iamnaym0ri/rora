@@ -1,16 +1,12 @@
+import useComposerStages from "../../../platform/useComposerStages.js";
 import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
 import NativeFileInput from "../../../platform/NativeFileInput.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "../../../axios.jsx";
 import LoadingState from "../../../components/LoadingState.jsx";
 import {
-  CREATE_IN_REVIEW,
-  EDIT_IN_REVIEW,
-  EDIT_IN_REVIEW_DETAIL,
   EDIT_OUTCOME,
-  createResponseOutcome,
   editErrorOutcome,
-  editResponseOutcome,
 } from "../../../main/contracts/editOutcome.js";
 import "../../../verse.css";
 import { useVerse } from "../../../verseContext.js";
@@ -194,7 +190,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
   recoveredRef.current = savedRefusal;
   const fileRefusal = savedRefusal?.code || '';
   const discardRefusal = refusalRecovery.discard;
-  const maxFiles = behavior?.maxFiles ?? 10;
+  const maxFiles = Math.min(6, behavior?.maxFiles ?? 6);
   const verseType = behavior?.verseType || "aesthetics";
 
   const [loading, setLoading] = useState(false);
@@ -204,8 +200,6 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
   const [baselineFingerprint, setBaselineFingerprint] = useState(null);
   const [discardConfirm, setDiscardConfirm] = useState(false);
   const [error, setError] = useState(null);
-  // A post or edit saved but held for review: { postId, create } until Done.
-  const [inReview, setInReview] = useState(null);
   // The draft a refusal was for: Save waits until it changes.
   const [refusedFingerprint, setRefusedFingerprint] = useState(null);
   const [stageIndex, setStageIndex] = useState(0);
@@ -243,6 +237,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
     media: [],
   }), [data?.mode, data?.postId, data?.presetAesthetic]);
   const [draft, setDraft] = useState(initialDraft);
+  const postStages = useComposerStages({ scope: draftKey, target: { kind: "verse_post", verseType, verseId }, files: draft.media.filter(m => m.file).map(m => m.file), enabled: draft.mode !== "edit" });
   draftRef.current = draft;
 
   const closeImmediately = useCallback(() => {
@@ -284,7 +279,6 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
       submittingRef.current = false;
       setDraft(initialDraft);
       setLoading(false);
-      setInReview(null);
       setError(null);
       setRefusedFingerprint(null);
       setActiveMediaId(null);
@@ -421,36 +415,18 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
   }, [baselineFingerprint, bootError, booting, draft]);
 
   const dirty = useMemo(() => (
-    !inReview
-    && baselineFingerprint != null
+    baselineFingerprint != null
     && postDraftFingerprint(draft) !== baselineFingerprint
-  ), [baselineFingerprint, draft, inReview]);
-
-  // Leaving after a post or edit held for review: the same refresh and close as
-  // any saved one (POST_CREATED), once the person has read why. The post is
-  // saved, so no create draft is left behind for next time.
-  const finishReview = useCallback(() => {
-    try {
-      localStorage.removeItem(draftKey);
-    } catch {
-      // no-op
-    }
-    emitIntent({ type: "POST_CREATED", payload: { postId: inReview?.postId || null } });
-    closeImmediately();
-  }, [closeImmediately, draftKey, emitIntent, inReview]);
+  ), [baselineFingerprint, draft]);
 
   const requestClose = useCallback(() => {
     if (loading) return;
-    if (inReview) {
-      finishReview();
-      return;
-    }
     if (dirty) {
       setDiscardConfirm(true);
       return;
     }
     closeImmediately();
-  }, [closeImmediately, dirty, finishReview, inReview, loading]);
+  }, [closeImmediately, dirty, loading]);
 
   const retryBoot = useCallback(() => {
     setBootAttempt((attempt) => attempt + 1);
@@ -495,7 +471,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
 
   // Save non-file create draft
   useEffect(() => {
-    if (booting || inReview || loadedScope !== refusalScope || loadedScopeRef.current !== refusalScope) return;
+    if (booting || loadedScope !== refusalScope || loadedScopeRef.current !== refusalScope) return;
     // Only drafts that met a definite file refusal use this scoped recovery
     // record. Keep subsequent edits too, including after explicit removal.
     if (recoveredRef.current) {
@@ -509,7 +485,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
     } catch {
       setError("This draft cannot be saved on this device. Keep this screen open or copy your text.");
     }
-  }, [booting, draft, draftKey, inReview, loadedScope, refusalScope, saveRefusal]);
+  }, [booting, draft, draftKey, loadedScope, refusalScope, saveRefusal]);
 
   // keep hashtags synced from caption mentions
   useEffect(() => {
@@ -828,7 +804,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
   }, [activeMedia?.id, updateMediaStyle]);
 
   const submit = useCallback(async () => {
-    if (!canPost || loading || inReview || submittingRef.current) return;
+    if (!canPost || loading || submittingRef.current) return;
     const generation = nativeSessionBoundary.capture();
     const currentSubmission = () => nativeSessionBoundary.current(generation) && scopeRef.current === refusalScope;
     submittingRef.current = true;
@@ -884,26 +860,21 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
         if (m.file) fd.append("media", m.file, m.file.name);
       });
 
-      const res = await axios.post(endpoint, fd, {
+      const res = await postStages.post(endpoint, fd, {
         headers: { "Content-Type": "multipart/form-data" },
       });
       if (!currentSubmission()) return;
-      discardRefusal();
+      if (!res?.data?.composerRecovered) discardRefusal();
 
       const postId = res?.data?.postId || res?.data?.id || res?.data?.post?.id || null;
       try {
-        localStorage.removeItem(draftKey);
+        if (!res?.data?.composerRecovered) localStorage.removeItem(draftKey);
       } catch {
         // no-op
       }
 
       // Saved, but hidden from everyone else until it is checked (8B, the
       // publication gate): say so here, in place, before closing.
-      const accepted = isEdit ? editResponseOutcome(res?.data) : createResponseOutcome(res?.data);
-      if (accepted.outcome === EDIT_OUTCOME.HELD) {
-        setInReview({ postId, create: !isEdit });
-        return;
-      }
 
       emitIntent({ type: "POST_CREATED", payload: { postId } });
       closeImmediately();
@@ -939,6 +910,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
       }
     }
   }, [
+    postStages,
     behavior.createEndpoint,
     behavior.updateEndpoint,
     canPost,
@@ -962,7 +934,6 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
     draftKey,
     discardRefusal,
     emitIntent,
-    inReview,
     loading,
     normalizedAspectRatio,
     refusalScope,
@@ -1060,7 +1031,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
             <button
               className="pc-btn pc-btn--primary"
               onClick={submit}
-              disabled={!canPost || loading || Boolean(inReview)}
+              disabled={!canPost || loading}
               type="button"
             >
               {loading ? "Posting..." : draft.mode === "edit" ? "Save" : "Post"}
@@ -1069,24 +1040,15 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
         </div>
       </div>
 
-      {inReview ? (
-        <div className="pc-alert" role="status" data-role="post-curation-edit-review">
-          <div>
-            <div className="pc-alertTitle">{inReview.create ? CREATE_IN_REVIEW : EDIT_IN_REVIEW}</div>
-            <div className="pc-alertMsg">{EDIT_IN_REVIEW_DETAIL}</div>
-          </div>
-          <div className="pc-actions">
-            <button className="pc-btn pc-btn--primary" type="button" onClick={finishReview} autoFocus>
-              Done
-            </button>
-          </div>
-        </div>
-      ) : null}
 
-      {fileRefusal || error || refusalRecovery.notice || draft.missingFiles?.length ? (
+      {postStages.recovery || fileRefusal || error || refusalRecovery.notice || draft.missingFiles?.length ? (
         <div className="pc-alert pc-alert--error" role="alert">
           <div className="pc-alertTitle">Could not continue</div>
-          <div className="pc-alertMsg">{fileRefusal ? unusableFileMessage(fileRefusal) : error || refusalRecovery.notice || 'Reselect your files. Your text and settings were restored.'}</div>
+          <div className="pc-alertMsg">{postStages.recovery || (fileRefusal ? unusableFileMessage(fileRefusal) : error || refusalRecovery.notice || 'Reselect your files. Your text and settings were restored.')}</div>
+          {postStages.recovery ? <button className="pc-btn pc-btn--ghost" type="button" disabled={loading} style={{ minHeight: 48, minWidth: 48 }} onClick={async () => {
+            const res = await postStages.check();
+            if (res) { emitIntent({ type: 'POST_CREATED', payload: { postId: null } }); closeImmediately(); }
+          }}>Check again</button> : null}
           {fileRefusal && refusalRecovery.notice ? <div className="pc-alertMsg">{refusalRecovery.notice}</div> : null}
           {fileRefusal ? <button className="pc-btn pc-btn--ghost" type="button" disabled={loading} onClick={() => { saveRefusal(previous => ({ ...previous, code: '' })); setError(null); }}>Remove refused files</button> : null}
         </div>
@@ -1109,7 +1071,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
         </div>
       ) : null}
 
-      <div className="pc-body" ref={bodyScrollRef} style={inReview ? { display: "none" } : undefined}>
+      <div className="pc-body" ref={bodyScrollRef}>
         <div className="pc-col">
           {stageIndex === 0 ? (
             <>

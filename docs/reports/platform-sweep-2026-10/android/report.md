@@ -599,3 +599,46 @@ C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md
 ## PS-FUNC-WEB-064 terminal saved records, 1 Nov 2026
 
 Server #1671 narrowed the remaining issue to terminal records. This containing commit adds local Dismiss on native Hub, Look Into Hub media and replacement recovery, plus the approved expired-room P3. See ps064-terminal-dismiss.md and evidence/ps064-terminal/verification.json. Proposed fixed-unverified on source/fixtures; physical review and release remain open. Accepted unknown-exit evidence carries. MAIN UI TOUCHED: approved Look Into and native-room recovery controls. BOUND FILES FINAL: yes; no binding changes. Skills: none.
+
+
+## Release 2.2.1 installed, 1 November 2026
+
+Exact e298456f built with ordinary development signing and installed in place. APKsha2569a64668356749d07fe5c1897a2b3311bcf979117acb3fe9358c390a3ecd7dd7c; installed bytes match. Account30/session/drafts preserved. One pick-time staged DM345 released and was unsent; one private Aesthetic post3495 created and was removed; both generated files removed. R3C-4 Settings copy and upcoming backup notice physically observed. Receipt verifier passes. PS-3.11/3.26/3.17 stay in_progress: Aesthetic review notice and stale focus after deletion remain open reconciliation observations, post automatic release/recipient view unverified. No live fault injection for064, no owner acceptance or store signing claim. Full evidence and next step in the current context.
+
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/release221-installed.md
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/release221/
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md
+
+
+## Release 2.2.2 client checkpoint (1 Nov 2026)
+
+Execution android-mvyep8mj-netwt, release-findings #1696. R221-A2 source fix clears confirmed deleted focus/preview, preserves failed or different focus. PS-FUNC-API-065 client response/normalization and diagnostic retention proven against published cs6-send.3; final additive server fixtures pending. Focused71/71; negative old9b6e919c18pass/4expectedfail; pipeline63/63,CP05 23/23,Phase6 39/39; lint0errors/114warnings. Ordinary guarded prebuild stops at POST_CREATED freeze9812/9813; separate legal guard identifies verseNav only. Server-owned freeze and binding fold requested in one contract-request; no client-source/green-build claim. Details: release222-client.md, release222-contract-request.json, evidence/release222/. MAIN UI TOUCHED: approved065 Main profile normalization metadata only. No phone/install/production/email. Skills:none.
+
+
+## Release2.2.2 incorporation — 1 Nov2026
+
+Product412fd2b6 incorporates069bd899; see release222-incorporation.md. #286 quiet author posts,066 covered post/room staging and R221-A2 source are fixture-proven. Reader Resource Core private staging needs server contract R222-READER-RESOURCE-STAGE. Ordinary build/legal checks pass; no install/live claim. PS-3.26 in_progress. One contract request; all evidence in evidence/release222-inc.
+
+## Release 2.2.2 Reader integration - 1 Nov 2026
+
+Exact79172fd4 incorporated. Reader private stage, recovery/discard, reference-only Publish, pending-edit wait/retry, and composer-stage .2 implemented. Focused111/111; wider858/858; five mutations caught; prior57bb2008 six expected assertion failures/two controls. Pipeline63/63,CP05 23/23,Phase6 39/39; lint0errors114warnings. Guarded build reaches legal guard after operations18/18/freeze9813/9813, stops ONLY at composerStages.js binding (.1 -> .2). One cumulative binding contract-request before final client-source. BOUND FILES FINAL: yes. PS-3.26 in_progress; no live/installed/owner-accepted claim. Details: release222-reader.md and evidence/release222-reader/. No new Main visual change; cumulative approved Main staging/completion/profile links/deleted focus. No phone/production/email; skills:none.
+
+
+## Release 2.2.2 Reader .2 incorporation (android-mvyk6xx5-c5tki)
+
+Server 3a0ffaad incorporated. Reader .2 and quiet rollback retention implemented; focused117/117, wider861/861, lint0errors. Guarded build stops only at the newly bound Reader discriminator hash (.1 -> .2). One cumulative binding request; no final client-source or live claim. Full report: release222-reader2.md. PS-3.26 remains in_progress.
+
+
+## Final cumulative release 2.2.2 client source (android-mvyloy0r-dz2kt)
+
+Server700de4fb incorporated once, including reviewed729 guard and final Reader binding. All352 legal hashes match; activationAllowed=false. Ordinary build PASS, focused117/117, lint0errors. Candidate from9b6e919c covers065/#286/066/all composers/Reader/Look Into/R221-A2. Full review packet: release222-final-client.md. Exact-head CI verdict accompanies client-source handoff; physical/live proof still pending.
+
+
+## PS-FUNC-WEB-068 frozen Verse post recovery
+
+Input#1742 on7dfa382b: source/fixture fix complete; focused145/145, restored46/46, nine negative runs caught, lint0errors. Ordinary build stops on two changed platform legal bindings; cumulative request sent for server fold before buildable client-source. All other accepted facets carry. See ps068-stage-recovery.md and evidence/ps068. No installed/live claim, Main UI change or production action.
+
+
+## Release2.2.2 PS-FUNC-WEB-068 final incorporation
+
+Server85990d77 folded both068 bindings. Ordinary build now passes with352bindings,activationAllowed=false;175focused tests and lint0errors. Optional Showcase recovery wording corrected. All accepted facets carry. See ps068-final-client.md and evidence/ps068-final. Final exact-head CI verdict is in the client-source handoff; review/install/live proof remain distinct.

@@ -1,0 +1,34 @@
+{
+  "register": [
+    "PS-FUNC-API-065",
+    "PS-FUNC-API-066",
+    "PS-SAFE-API-912",
+    "R221-A2"
+  ],
+  "baseClient": "9b6e919c8eaa68512aacb5051bcf8b9d3d942e00",
+  "incorporatedServer": "069bd8995123d3222a6ed0e84b91f75031d4a4d7",
+  "contracts": {
+    "composer-stage": "composer-stage-2026-11-01.1",
+    "cs6-send": "cs6-send-2026-11-01.5",
+    "cs6-presend": "cs6-presend-2026-11-01.3"
+  },
+  "requests": [
+    {
+      "id": "R222-READER-RESOURCE-STAGE",
+      "severity": "P1",
+      "blocks": "Complete066 client-source for all named post composers",
+      "evidence": [
+        "ReaderComposer.jsx:WORK_FILE_ACCEPT accepts PDF, text/plain, text/markdown, CSV, JSON and images; WORK_FILE_MAX_BYTES=12MiB.",
+        "useReaderRuntime.js:saveDraft uploads workFile with resourceClient.uploadResource before creating the text-only Reader work; resourceIds are the existing ownership contract.",
+        "composer-stage .1 verse_post accepts only images/video at8MiB; creates post media, not a Resource Core item.",
+        "verseResourcesCore.js:buildUploadResourceFormData includes selected visibility and verse scope. Starting that existing mutation at pick could expose a resource before the author publishes; not used as private staging."
+      ],
+      "requestedContract": "Publish a private pick-time stage and status contract for Reader work files, preserving their Resource Core identity, accepted MIME/size policy, owner/Verse authority, bounded recovery and no promotion before publish. Define how create/edit consumes or links a stored stage into reader.resourceIds, and safe discard/expiry. Alternatively explicitly document a supported existing private resource-stage route with these guarantees. Do not route a PDF or resource as generic post media.",
+      "clientState": "Reader normal author display updated; its existing work-file upload-at-Publish remains unchanged until this contract. Aesthetic/Atlas/Discovery/Main/rooms stage on attach; Showcase keeps its existing resource upload recovery."
+    }
+  ],
+  "bindingRequest": "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+  "sourceBindingNote": "No existing bound source mismatch after069bd899 fold. Two new staging modules supplied as newFiles for server assessment; no shared/legal edit by android.",
+  "authority": "No migration/deploy/env/install/email or production action. Fixtures only. One combined release2.2.2 remains required.",
+  "clientProduct": "412fd2b6ef707e0132f21b47d1541fb8a8749125"
+}

@@ -1,0 +1,28 @@
+{
+  "incorporatedServer": "85990d77da000e29e3323805effcc92604307da8",
+  "merge": "bd537b89a8eb6e5a061c8df7a0a57562e1ddcc39",
+  "clientDeltaBase": "7dfa382b983809ab185d643ccb4bc4066b3ffba0",
+  "clientCumulativeBase": "9b6e919c8eaa68512aacb5051bcf8b9d3d942e00",
+  "bindings": {
+    "bound": 352,
+    "activationAllowed": false,
+    "cumulativeRequestResolved": 20
+  },
+  "focused": 175,
+  "pipeline": 63,
+  "cp05": 23,
+  "phase6": 39,
+  "lint": {
+    "errors": 0,
+    "inheritedWarnings": 114
+  },
+  "ordinaryBuild": "PASS",
+  "operations": 18,
+  "freeze": 9813,
+  "negativeControls": "9 runs carried from b5fa62d12 (bound module bytes unchanged); restored46/46",
+  "ci": "exact-head verdict and run IDs recorded in client-source handoff",
+  "artifactHashes": {
+    "release.json": "df043fae08586fac5252f811ced9bb80f1e9716c886dfbd6aac8b727763c19ca",
+    "serverReport": "f0b6031059437355a9cceba7860239a67bfe6f263fda4659fccedac67174f6a7"
+  }
+}

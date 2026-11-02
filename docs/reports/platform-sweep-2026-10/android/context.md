@@ -2,43 +2,42 @@
 
 ## 1. RESUME HERE
 
-Phase 3, release 2.2. Worktree C:/rw/main-b4; branch android/platform-sweep. Current source is this containing commit. Task android-address-contract, execution android-mvxd86tx-q53u1, causation 59057cbe-30fc-4c34-ae27-5e08db157175 (#1671). Previous client-source #1669 was successfully published at 6ea5dd583ebabb511844596b97e3afc6d2c2ad83; its exact-head Baseline/Secret Scan passed. Do not republish #1669.
+Phase3/release2.2.2 FINAL cumulative candidate with PS-FUNC-WEB-068. Task android-incorporate-server, execution android-mvynh5ou-j51jj, input#1747(7db18dfb-444d-4c87-9fc5-7fe7517c6ae1). Managed branch android/platform-sweep, C:/rw/main-b4. Read ps068-final-client.md. This context's commit is the final candidate; exact-head CI verdict/run IDs and final source SHA are in its client-source handoff. Last completed handoff#1745(856385cd-fc0b-4933-87b6-09202ffb8a8d) requested the two068 bindings at b5fa62d1210453d6cc5ad7d14bcbd085352f9460. That fold is NOW RESOLVED.
 
-Start check: #1671 remains open only for terminal saved Hub records (PS-FUNC-WEB-064). Its unknown-delivery exit is accepted and carries. Four review artifacts at 26b30102 were fetched and hash-verified. This containing commit finishes that narrow delta, plus the coordinator-authorized expired room row Dismiss. Server 4f170af99548da92c9e8dbce3335fca5f9ac0375 stays incorporated unchanged; do not merge again.
-
-Read ps064-terminal-dismiss.md and evidence/ps064-terminal/verification.json. This commit owes ONE client-source after push and applicable exact-head CI succeeds. On retry check whether the handoff already exists before doing anything. Exact-head CI belongs in that handoff; this pre-push context does not claim its outcome. No board waiting/polling.
+Fetched exact85990d77da000e29e3323805effcc92604307da8; both artifact hashes verified; incorporated ONCE at bd537b89a8eb6e5a061c8df7a0a57562e1ddcc39. Two binding lines+server docs only. No bound source changed this turn. Coordinator-permitted unbound Showcase copy now says Image upload recovered, not awaiting review. All other product bytes equal b5fa62d12. Current delta review base7dfa382b983809ab185d643ccb4bc4066b3ffba0; cumulative base9b6e919c8eaa68512aacb5051bcf8b9d3d942e00 includes75d567ee,57bb2008,02be939b,145ef353,7dfa382b,b5fa62d12. Owes ONE client-source after exact-head CI passes; on retry check the receipt first.
 
 ## 2. Next step
 
-Server re-reviews only 6ea5dd58..this commit (064 terminal dismissal). iMac reviews the touched recovery controls and carries accepted facets. Coordinator controls phone parity and combined release assembly. No device access/install or production action in this turn.
+Server068-only contract re-review and iMac delta parity from7dfa382b. Server#1742 accepted other facets; iMac#1744 passed7dfa382b in its limited physical scope; carry those receipts. After reviews, server assembles2.2.2 with full release CI/proposal; owner grant controls production/install. No further binding request:20/20 cumulative entries resolved,352/352bound,activationAllowed=false,BOUND FILES FINAL:yes.
 
-Verification receipt records focused 308/308 (30 new tests), pipeline63/63, cp05 23/23, Phase6 39/39, lint0 errors/114 inherited warnings and guarded ordinary build. Node22.23.4; existing snapshot output/ps064-a1/source, current verification output/ps064-terminal. 4,014 tracked frontend/shared/backend-test/script files matched before verification. Both exact dependency locks unchanged. Initial lint missing-cause error fixed; no guard weakened.
+Both phones later prove author-normal completion/stages/room guarantees/R221-A2. Look Into MUST prove upload starts on pick AND server-correlated prescreen reuse onSend, then reverse generated test content; storage receipt alone is insufficient. All store/legal/age/SIWA/owner gates carry. No phone/production action authorized in this task.
 
-349/349 legal bindings and 17/17 cumulative request entries match; no bound files changed. BOUND FILES FINAL: yes. activationAllowed=false. No refresh needed. Backend/admin/iOS/shared-legal and locks unchanged; all three Vercel guards false. Twelve inherited untracked entries preserved.
+## 3. Done, evidence and open IDs
 
-CI: output/release22-client-a1/github-ci.py <40hex> reads PUSH workflows while keeping credentials in memory. Exact-head Baseline/Secret Scan must succeed. Public-schema-exposure intentionally skips role pushes; full backend/security release CI remains an assembly gate on the combined *-r.
+068 is source/fixtureimplemented, proposed fixed-unverified pending independent delta review/live proof. Exact frozen slot/source status before retry; published completes without Create, stored permits user-requested same-ref retry, absent/typed410 retires oldoperation, mixed/unknown keeps fence+Check again. Non-422errors including400/403/429/409/503/lost read status immediately, never autoresend/newslot. Submitted subset excludesunusedslots; legacy conservativelyuses savedslots. Submittedrowsnon-evictable. FourVersecomposers48px Check, restorednoFilebytes, account/unmount/destination guards. Recoveredearlierpostrefreshesnormally whilechangedcurrentdraftkept. Main/rooms/Reader/text-onlyunchanged. Details ps068-stage-recovery.md.
 
-## 3. Implemented and open
+Rerun175/175focused (includesShowcase30),pipeline63/63,CP05 23/23,Phase6 39/39,lint0errors114inheritedwarnings. Nine negative runs/restored46/46 carry because068bytesidentical. check_go(android-build)=go; ORDINARY BUILD PASS operations18/18,freeze9813/9813,legal352/352,Vite/prerender; privateplane0forbidden. Exact-head CI must pass beforehandoff; receiptthere. FullBackendSuites onlycombinedreleasebranch. Evidence/ps068-final. PS-3.26/PS-3.11in_progress, noinstalled/live2.2.2orowneracceptance.
 
-064 proposed fixed-unverified, source/fixtures only. Local Dismiss for native Hub, Look Into Hub media and failed-original replacement. It performs zero transport operations. Definitely unsent text/reply is saved before action/stage retirement; committed_unavailable remains unavailable and is not restored. Newer drafts/storage failure/account and scope changes are protected. New ordinary Send gets a new key and re-stages files. Failed original Remove becomes available only after dismissal and remains a separate owned-message action. No cancellation claim or server tombstone.
+Contracts unchanged:Reader.2,composer.2,cs6-send.5,presend.3,room.4,Hub.3. Accepted065/066/#286/Reader/LookInto/R221-A2 carry. OptionalShowcaseP3copyaddressed; deadVersePostNoticebranchunchanged. MAIN UI TOUCHED:none in delta; cumulativeapprovedMainchangescarry. Skills:none.
 
-Terminal held-text decisions survive reload. Look Into shows terminal recovery and evaluates known terminal state before new-draft mismatch. Typed stage-only refusal dismisses without changing the current draft. Actual held/in-flight/unknown/readable receipt records cannot use terminal Dismiss. The accepted unknown status-first Discard to draft path remains intact.
+## 4. Phone / preservation state (unchanged this turn)
 
-P3: operation_expired room row now has local Dismiss; no retry/cancel performed. Unknown room recovery unchanged. PS-3.26/3.11 remain in_progress. Independent review and physical parity pending; no owner acceptance. PRESEND .2, ROOM .4, HUB .3, 722 deadlines, R3C-4/Fast Refresh, interim notices and earlier accepted findings carry.
+Last installed: exact R2.2.1 e298456f4e6fdee3d46066e6f6bc922e0e666d42, client9b6e919c. APK output/release221/rora-e298456f-debug.apk,18534953bytes,SHA2569a64668356749d07fe5c1897a2b3311bcf979117acb3fe9358c390a3ecd7dd7c. Development signing cert2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556. Packagecom.rorasocial.app1.0.0/build2,target36/min24. Receipt#1693; server#1695 release-verified; iPhone#1692. PS-3.11 remains in_progress; this turn adds no installation evidence.
 
-## 4. Phone / preservation
+A16 account30/hack3r preserved. Final1Nov21:54:28.823Z Home, no keyboard, lock or forward. Original5draftkeys intact; all5exact afterinstall. Final4substantive rows exact, pre-existing emptyDMthread2 bookkeeping only refreshed;0actions/0mutations. Journal/mirror a791c6f5ad049e7117be9b0b2f332e027350c05744a39d26189e141fafe97205. Existingpush/session stable, startupadded rora.push.installation.v1 and refreshedCSRF. No phone work this turn.
 
-NO phone access this turn; no fresh preservation claim. Last completed R2.1Android receipt: exact R78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd client equals installed R85b10e22/cfb9e32d, so no rebuild/install was needed. APKsha2568d3d03f77077ba010ac409fd3c755d40b0c7b7d8f25a0d8f4c9ab33732fe757c,18520833bytes,devsigning. Account30 last observed with5drafts,0actions/0mutations. Final prior Home/no keyboard/lock/forward2026-11-01T00:55:05.829Z. Benign uploadf742748b-591a-42af-948c-c260e091d782/slot0,message343 released then unsent and absence proved; fixture removed. DO NOT repeat cleanup or upload. Read release21-android receipt/report/social-ledger for exact historical evidence; doc HEAD36549a7a preserves the earlier full context. Recipient visibility was not proved.
+COMPLETED AND REVERSED, NEVER REPLAY:
+- MainDMthread2,30->28, upload92b0d7e5-1b49-4f0f-868b-f88f878b2191/slot0 staged atpick, stored beforeSend, exactlyone send-staged201/message345. Released21:46:31.009613Z; unsentDELETE20021:47:27.297Z; reopenedabsence21:47:44.560Z.
+- AestheticOnlyme post3495/media0986e0e4-b6b4-45a1-a14a-dc0ec980d9bd: create20021:49:27Z, RemoveDELETE20021:51:27Z, freshfeedabsence21:52:19Z. The stalefocus was manuallyclosed only aftercleanup and is now source-fixed. Server#1695 established its hold wasautomated.
+- Both generatedshape PNGs removed fromDownloads withhash/absenceproof21:54:25Z. No Aesthetic draft remains. Allsocialledger reversed. Earlier342/343 and fixtures reversed too.
 
-No release2.2client is installed. Owner says idle Dialer is not itself activity; at any later authorized device step inspect freshly, never tap call UI, launcherintent only, stop if active call/dial screen, fresh account30draft/session read and own lock. No install without fresh grant/check_go. Store-signing install remains separately controlled.
+## 5. Controls / do not redo
 
-## 5. Guardrails / do not redo
+Onlyandroid/platform-sweep;all3Vercelguardsfalsebeforepush. No main/prod-pin push,deploy,productionenv/write/SQL,migration,useremail,storeaction,phoneinstall orshared-daemonchange. Neveropendocs/parking*. PreservePhoto312/event1917,Video323/event1928/closedrecovery. Neverreplay0947aa67/20dcb1ce. Nosubagentsorboardwaiting/polling. Onehandoffthenend. Twelveinheriteduntrackedentriespreserved.
 
-One handoff then stop, no subagents or board polling. Never push main/prod-pin; no production deploy/environment/write, user email, phone network/calls, logout/account switch/data clear. Never open docs/parking*. Preserve Photo312/event1917, Video323/event1928 and closed recovery. Never author backend/admin/iOS/shared-legal changes. Imported migrations remain server release work, unapplied here. No fixture install.
+Snapshotoutput/release222-reader/source is85990d77+currentfrontend;runneroutput/ps068-final. Exact-lockdependenciespreserved;Node22.23.4/npm10.9.9underoutput/ps-release-ci-a1/toolchain. No native artifact built. Localordinarywebdist only,notdeployed.
 
-MAIN UI TOUCHED: approved Look Into Hub terminal Dismiss and expired native-room recovery. Native Hub terminal Dismiss also wired. No other Main changes this delta. Skills:none. SWEEP-SOCIAL delta0. Do not repeat binding fold, source incorporation, earlier device cleanup/upload or accepted unknown-exit evidence.
-
-C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/ps064-terminal-dismiss.md
-C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/ps064-terminal/
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/ps068-final-client.md
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/ps068-final/
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/legal-binding-request.json
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md

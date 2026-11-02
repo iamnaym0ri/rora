@@ -258,6 +258,7 @@ export function normalizePost(row) {
     authorUsername: username || "user",
     likeCount: Number(counts?.likes ?? row?.likeCount ?? row?.like_count) || 0,
     commentCount: Number(counts?.comments ?? row?.commentCount ?? row?.comment_count) || 0,
+    moderation: row?.moderation || row?._moderation,
     raw: row,
   };
 }

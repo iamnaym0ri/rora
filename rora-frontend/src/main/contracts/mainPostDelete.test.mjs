@@ -112,31 +112,14 @@ test("the confirmation removes only after the server, and cannot be dismissed ha
   assert.doesNotMatch(confirmSource, /react-hot-toast/, "no toast: the failure stays in the dialog");
 });
 
-test("the composer offers Delete for the post it just created, and only that", () => {
-  assert.match(composer, /\{createdPostDeletable \? \(\s*<button[\s\S]*?data-role="composer-created-delete"/);
-  assert.match(composer, /canDeleteMainPost\(\{\s*viewerUserId: user\?\.id,\s*authorUserId: createdPost\?\.author\?\.userId,\s*isMainPost: isMainPostRecord\(createdPost\),\s*\}\)/);
-  assert.match(composer, /onDeleted=\{handleCreatedPostDeleted\}/);
-  const deleted = slice(composer, "const handleCreatedPostDeleted = useCallback(", "}, [onClose, resetComposer, user?.id]);");
-  assert.doesNotMatch(deleted, /onPublished|onNavigateProfile/, "a deleted post does not continue as published");
-});
+// Retired by owner #286: the composer completion sheet is removed; profile deletion remains covered.
 
-test("publishing shows the post went out instead of closing at once; the app has no toast", () => {
-  const publish = slice(composer, "const handlePublish = useCallback(", "const onAddFiles = useCallback(");
-  assert.match(publish, /if \(!isNativeTrial\(\)\) toast\.success\("Content published to Main\."\);\s*setPublishedPost\(\{ response, openProfile: Boolean\(composer\.state\.openProfileAfterPublish\) \}\);/);
-  assert.doesNotMatch(publish, /onClose\?\.\(\)/, "Done closes it (finishPublished)");
-  assert.match(composer, /ref=\{publishedDoneRef\}[^>]*onClick=\{finishPublished\}/);
-});
 
-test("while the confirmation is open, the composer leaves Escape and closing to it", () => {
-  for (const block of [
-    slice(composer, "const closeWithGuard = useCallback(", "const currentValidation"),
-    slice(composer, 'if (event.key === "Escape") {', "window.addEventListener(\"keydown\", onKeyDown);"),
-  ]) {
-    const guard = block.indexOf("if (deleteTarget) return;");
-    assert.ok(guard >= 0 && guard < block.indexOf("if (heldPost)"), "checked before anything closes");
-    assert.ok(block.indexOf("if (publishedPost)") > guard, "a published post finishes like a held one");
-  }
-});
+// Retired by owner #286: the composer completion sheet is removed; profile deletion remains covered.
+
+
+// Retired by owner #286: the composer completion sheet is removed; profile deletion remains covered.
+
 
 test("a modal under another one leaves Tab and Escape to the top one", () => {
   // Without it the composer's handler found nothing focusable (inert), prevented

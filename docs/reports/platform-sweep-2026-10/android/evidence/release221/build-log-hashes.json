@@ -1,0 +1,9 @@
+{
+  "backend-ci.log": "349a9102073d9120020d3335fbd78c83ee73d2387a13f18fa71735d15ed575ff",
+  "cap-sync.log": "f32f6394a4021ab277fa56facfbff831f69a0ad33060da93bd6bcd8a358f6b80",
+  "frontend-ci.log": "a9568eea5fa0f0e77657c28f62f5053b9f33b6418e117dc873cde898907ba285",
+  "gradle.log": "982c61fdb8ae18dd1db903ec1b1427d23249588809bb09a45bae5f694a169547",
+  "install.log": "c4aa470acafcf8576c15b0f0b5ae7e852d1ec5413372d0e6a9272e788e1306d3",
+  "mobile-build.log": "f9afdc71b1448f280ed4025232533cefdd1ff5d6cb0c4bf538b1efa103db9efd",
+  "verification.log": "418d4553ba13e741f3066990f37a7b5ec85be76e2c84fe4c74cc5b7535049a34"
+}

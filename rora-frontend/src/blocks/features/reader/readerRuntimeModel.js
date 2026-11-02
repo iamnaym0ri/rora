@@ -214,9 +214,9 @@ export function draftForWork(work = null) {
     sourceLabel: work?.sourceLabel || "",
     resourceIds: Array.isArray(work?.resourceIds) ? work.resourceIds.map(String) : [],
     discussionEnabled: work?.discussionEnabled === true,
-    // A newly selected file stays browser-local until Publish/Save. Existing
-    // works only carry durable Resource Core ids, never a reconstructed File.
+    // The private stage keeps its Resource Core id when Publish consumes it.
     workFile: null,
+    workFileStage: null,
     workFileError: "",
     workFileNote: "",
   };
@@ -235,6 +235,7 @@ export function draftFingerprint(value) {
     // coordinates make selecting/removing a work file participate in the same
     // dirty-draft guard as every text field without persisting its bytes.
     workFileRefusal: draft.workFileRefusal || null,
+    workFileOperation: draft.workFileStage?.operationId || null,
     workFile: file ? {
       name: String(file.name || ""),
       type: String(file.type || ""),

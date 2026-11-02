@@ -1,0 +1,14 @@
+[
+  {
+    "content": "generated rectangle, circle and test text only",
+    "bytes": 11634,
+    "sha256": "cc0def8e92ba6ad059304203d81a652b58abc8ebed258e25c13c4c66094aaaad",
+    "file": "sweep-release221-dm-20261101.png"
+  },
+  {
+    "content": "generated rectangle, circle and test text only",
+    "bytes": 11813,
+    "sha256": "f779240b7d5fd51b350c54bad3670dd216092ad8c93c3a8b4f44b8082c515640",
+    "file": "sweep-release221-post-20261101.png"
+  }
+]

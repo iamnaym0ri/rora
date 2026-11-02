@@ -1,0 +1,27 @@
+[
+  {
+    "mutant": "human-visible",
+    "exitCode": 1,
+    "expected": "nonzero assertion failure"
+  },
+  {
+    "mutant": "pick-time",
+    "exitCode": 1,
+    "expected": "nonzero assertion failure"
+  },
+  {
+    "mutant": "multipart-resend",
+    "exitCode": 1,
+    "expected": "nonzero assertion failure"
+  },
+  {
+    "mutant": "unknown-stage",
+    "exitCode": 1,
+    "expected": "nonzero assertion failure"
+  },
+  {
+    "mutant": "room-receipt-first",
+    "exitCode": 1,
+    "expected": "nonzero assertion failure"
+  }
+]

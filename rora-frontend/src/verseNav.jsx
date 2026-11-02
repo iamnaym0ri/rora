@@ -5140,6 +5140,32 @@ export default function VerseNav() {
           // overlayOverride (the phone path never used it).
           if (isAestheticPhone) {
             const baseState = stripEphemeral(routeStateRef.current || {});
+            if (payload?.mode === "delete" && payload?.postId) {
+              const deletedId = String(payload.postId);
+              const focusedId = String(baseState.postFocus?.postId || "");
+              const nextState = {
+                ...baseState,
+                feedNonce: Date.now(),
+                lastCreatedPostId: null,
+                postFocusStack: (baseState.postFocusStack || []).filter(
+                  (entry) => String(entry?.postId || entry?.id || "") !== deletedId
+                ),
+                ...(focusedId === deletedId ? {
+                  postFocus: null,
+                  postFocusStack: [],
+                  postFocusReturnTo: null,
+                  phoneTab: "feed",
+                } : {}),
+              };
+              routeStateRef.current = nextState;
+              setRouteState(nextState);
+              // A late successful delete must not close a different post. Replace
+              // the deleted focus entry so Back cannot restore its saved preview.
+              if (focusedId === deletedId) {
+                navigate(`/verse/${verseName}/feed`, { replace: true, state: nextState });
+              }
+              break;
+            }
             const nextState = {
               ...baseState,
               verseId: resolvedVerseId,

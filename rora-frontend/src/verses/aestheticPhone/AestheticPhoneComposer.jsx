@@ -1,3 +1,4 @@
+import useComposerStages from "../../platform/useComposerStages.js";
 import { useDurableFields } from '../../platform/useDurableFields.js';
 import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import NativeFileInput from "../../platform/NativeFileInput.jsx";
@@ -11,28 +12,10 @@ import NativeFileInput from "../../platform/NativeFileInput.jsx";
 // MainContext, and does NOT reuse the desktop / tablet `postCuration`
 // overlay layout — only its data contract (endpoints + request shape).
 //
-// Endpoints (existing — no API changes):
-//   POST   /verses/aesthetic/posts/create   multipart {meta, media[]}
-//   POST   /verses/aesthetic/posts/update   multipart {meta, media[]}
-//   GET    /verses/aesthetic/posts/get      ?verseId&postId&verseType
-//
-// Submit contract mirrors `blocks/features/overlays/postCuration.jsx`:
-//   FormData
-//     meta:  JSON.stringify({
-//              verseId, verseType, caption, vibeTags, hashtags, visibility,
-//              contentWarning, allowComments, showLikes, allowRemix,
-//              location, mood, primaryAesthetic, style, coverIndex, mediaMeta
-//            })
-//     media: <File> per staged file (newly added only)
-//
-// State machine: create | edit-loading | edit-loaded | uploading |
-// upload-error | success. Per-file retry note: the existing
-// create/update endpoint takes a single multipart submit, so per-file
-// retry is implemented at the *staging* layer (remove/replace + full
-// re-submit). Network-level per-file progress is not exposed by the
-// existing axios adapter, so we surface aggregate upload progress and
-// per-file status/error chips. The blueprint allows this honest
-// fallback — see §13 PER-FILE RETRY.
+// Creates stage picked files privately through composer-stage .1, then send
+// meta.stagedMedia with no multipart media. Updates retain their published
+// multipart contract. The upload may finish while the author composes; the
+// server's checks never become a sender-visible status or a completion sheet.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
@@ -53,7 +36,7 @@ import {
 import axios from "../../axios.jsx";
 import { unusableFileError, unusableFileMessage } from "../../platform/mediaRefusal.js";
 import { nativeSessionBoundary } from "../../platform/sessionBoundary.js";
-import { EDIT_OUTCOME, createResponseOutcome, editErrorOutcome, editResponseOutcome } from "../../main/contracts/editOutcome.js";
+import { EDIT_OUTCOME, editErrorOutcome } from "../../main/contracts/editOutcome.js";
 import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import { pickProfileAvatar, safeUrl } from "./aestheticPhoneUtils.js";
@@ -62,7 +45,7 @@ import AestheticBottomSheet from "./AestheticBottomSheet.jsx";
 const CREATE_ENDPOINT = "/verses/aesthetic/posts/create";
 const UPDATE_ENDPOINT = "/verses/aesthetic/posts/update";
 const GET_ENDPOINT = "/verses/aesthetic/posts/get";
-const MAX_FILES = 10;
+const MAX_FILES = 6;
 const CAPTION_MAX = 2200;
 
 const VISIBILITY_OPTIONS = [
@@ -218,6 +201,7 @@ export default function AestheticPhoneComposer({ verseName }) {
   const recoveredAtMount = useRef(recovery.hasSaved);
   const [showVisibilitySheet, setShowVisibilitySheet] = useState(false);
   const [media, setMedia] = useState([]); // staged + existing
+  const postStages = useComposerStages({ scope: draftScope, target: { kind: "verse_post", verseType, verseId }, files: media.filter(m => m.file && m.status !== "removed").map(m => m.file), enabled: mode !== "edit" });
   const [activeMediaId, setActiveMediaId] = useState(null);
 
   const [editLoading, setEditLoading] = useState(mode === "edit");
@@ -236,8 +220,6 @@ export default function AestheticPhoneComposer({ verseName }) {
   // and no Save until it changes.
   const [refusedFingerprint, setRefusedFingerprint] = useState(null);
   // A post or edit saved but held for review: { notice, postId, mode } until Done.
-  const [inReview, setInReview] = useState(null);
-  const reviewDoneRef = useRef(null);
   const [discardConfirm, setDiscardConfirm] = useState(false);
   const fileInputRef = useRef(null);
   const objectUrlRef = useRef(new Set());
@@ -399,14 +381,14 @@ export default function AestheticPhoneComposer({ verseName }) {
   const editorAvailable = mode !== "edit" || editReady;
 
   const canPost = useMemo(() => {
-    if (uploading || inReview || fileRefusal) return false;
+    if (uploading || fileRefusal) return false;
     if (refusedFingerprint !== null && refusedFingerprint === currentFingerprint) return false;
     if (editLoading) return false;
     if (!editorAvailable || editError) return false;
     const hasMedia = media.some((m) => m.status !== "removed");
     const hasCaption = caption.trim().length > 0;
     return hasMedia || hasCaption;
-  }, [uploading, inReview, fileRefusal, refusedFingerprint, currentFingerprint, editLoading, editorAvailable, editError, media, caption]);
+  }, [uploading, fileRefusal, refusedFingerprint, currentFingerprint, editLoading, editorAvailable, editError, media, caption]);
 
   // ---- Media handlers ----
   const addFiles = useCallback((files) => {
@@ -517,29 +499,14 @@ export default function AestheticPhoneComposer({ verseName }) {
     navigate(`/verse/${verseName}/feed`, { replace: true });
   }, [navigate, discardSavedDraft, setRouteState, verseName]);
 
-  // Leaving after a post or edit held for review: the same return to a
-  // refreshed feed as any saved one (POST_CREATED), once the person has read why.
-  const finishReview = useCallback(() => {
-    emitIntent({
-      type: "POST_CREATED",
-      from: "AestheticPhoneComposer",
-      payload: { postId: inReview?.postId || postId || null, mode: inReview?.mode || "edit" },
-      meta: { source: "phone_composer" },
-    });
-  }, [emitIntent, inReview, postId]);
-
   const onClose = useCallback(() => {
     if (uploading) return;
-    if (inReview) {
-      finishReview();
-      return;
-    }
     if (dirty) {
       setDiscardConfirm(true);
       return;
     }
     goBackToFeed();
-  }, [uploading, inReview, finishReview, dirty, goBackToFeed]);
+  }, [uploading, dirty, goBackToFeed]);
 
   const confirmDiscard = useCallback(() => {
     setDiscardConfirm(false);
@@ -614,7 +581,7 @@ export default function AestheticPhoneComposer({ verseName }) {
     const endpoint = isEdit ? UPDATE_ENDPOINT : CREATE_ENDPOINT;
 
     try {
-      const res = await axios.post(endpoint, fd, {
+      const res = await postStages.post(endpoint, fd, {
         headers: { "Content-Type": "multipart/form-data" },
         onUploadProgress: (evt) => {
           if (!evt || !currentSubmission()) return;
@@ -623,17 +590,9 @@ export default function AestheticPhoneComposer({ verseName }) {
         },
       });
       if (!currentSubmission()) return;
-      discardSavedDraft();
+      if (!res?.data?.composerRecovered) discardSavedDraft();
       const respPostId =
         res?.data?.postId || res?.data?.id || res?.data?.post?.id || postId || null;
-      // Saved, but hidden from everyone else until it is checked (8B, the
-      // publication gate): say so here, in place, before going back to the feed.
-      const accepted = isEdit ? editResponseOutcome(res?.data) : createResponseOutcome(res?.data);
-      if (accepted.outcome === EDIT_OUTCOME.HELD) {
-        setInReview({ notice: accepted.notice, postId: respPostId, mode: isEdit ? "edit" : "create" });
-        setUploading(false);
-        return;
-      }
       // Phone branch of POST_CREATED in verseNav.jsx handles feed
       // nonce + return-to-feed navigation. Composer just emits.
       emitIntent({
@@ -677,7 +636,7 @@ export default function AestheticPhoneComposer({ verseName }) {
       return;
     }
     setUploading(false);
-  }, [canPost, media, verseId, verseType, caption, primaryAesthetic, vibeTags, derivedHashtags, visibility, contentWarning, mode, postId, currentFingerprint, discardSavedDraft, emitIntent, draftScope, setFileRefusal, setMissingFiles]);
+  }, [canPost, postStages, media, verseId, verseType, caption, primaryAesthetic, vibeTags, derivedHashtags, visibility, contentWarning, mode, postId, currentFingerprint, discardSavedDraft, emitIntent, draftScope, setFileRefusal, setMissingFiles]);
 
   const retryFailedSubmit = useCallback(() => {
     setUploadError("");
@@ -693,9 +652,6 @@ export default function AestheticPhoneComposer({ verseName }) {
   );
 
   // The Save that was tapped is disabled now; its answer gets the focus.
-  useEffect(() => {
-    if (inReview) reviewDoneRef.current?.focus();
-  }, [inReview]);
 
   // ---- Disable Escape during dirty close confirm ----
   useEffect(() => {
@@ -764,9 +720,7 @@ export default function AestheticPhoneComposer({ verseName }) {
       data-state={
         uploading
           ? "uploading"
-          : inReview
-            ? "in-review"
-            : uploadError || fileRefusal
+          : uploadError || fileRefusal
               ? "error"
               : editLoading
                 ? "edit-loading"
@@ -833,19 +787,14 @@ export default function AestheticPhoneComposer({ verseName }) {
         </div>
       ) : null}
 
-      {inReview ? (
-        <div className="av-phone-composer__alert av-phone-composer__alert--review" role="status" data-role="composer-edit-review">
-          <span>{inReview.notice}</span>
-          <button type="button" ref={reviewDoneRef} onClick={finishReview} data-role="composer-review-done">
-            Done
-          </button>
-        </div>
-      ) : null}
 
-      {(fileRefusal || uploadError || recovery.notice || missingFiles.length > 0 && !media.some(item => item.file)) ? (
+      {(postStages.recovery || fileRefusal || uploadError || recovery.notice || missingFiles.length > 0 && !media.some(item => item.file)) ? (
         <div className="av-phone-composer__alert av-phone-composer__alert--error" role="alert" data-role="composer-upload-error">
-          <span>{fileRefusal ? unusableFileMessage(fileRefusal) : uploadError || recovery.notice || `Reselect your files: ${missingFiles.join(", ")}. Your text and settings were restored.`}</span>
-          {fileRefusal ? <button type="button" disabled={uploading} onClick={() => { setFileRefusal(''); setUploadError(''); }}>Remove refused files</button> : refusedFingerprint !== null ? null : (
+          <span>{postStages.recovery || (fileRefusal ? unusableFileMessage(fileRefusal) : uploadError || recovery.notice || `Reselect your files: ${missingFiles.join(", ")}. Your text and settings were restored.`)}</span>
+          {postStages.recovery ? <button type="button" disabled={uploading} style={{ minHeight: 48, minWidth: 48 }} onClick={async () => {
+            const res = await postStages.check();
+            if (res) emitIntent({ type: 'POST_CREATED', from: 'AestheticPhoneComposer', payload: { postId: null, mode: 'create' }, meta: { source: 'phone_composer' } });
+          }}>Check again</button> : fileRefusal ? <button type="button" disabled={uploading} onClick={() => { setFileRefusal(''); setUploadError(''); }}>Remove refused files</button> : refusedFingerprint !== null ? null : (
             <button type="button" onClick={retryFailedSubmit} data-role="composer-retry-all">
               <RefreshCcw size={14} /> Retry
             </button>
@@ -881,7 +830,7 @@ export default function AestheticPhoneComposer({ verseName }) {
           </div>
         ) : null}
 
-        {!editLoading && editorAvailable && !inReview ? (
+        {!editLoading && editorAvailable ? (
           <>
             <section className="av-phone-composer__stage" data-role="media-stage">
               <div className="av-phone-composer__stageHeader">

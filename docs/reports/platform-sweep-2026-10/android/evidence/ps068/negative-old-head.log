@@ -1,0 +1,220 @@
+TAP version 13
+# Subtest: published frozen slots reconcile across reload: zero creates/uploads, consumed once, current draft not sent
+not ok 1 - published frozen slots reconcile across reload: zero creates/uploads, consumed once, current draft not sent
+  ---
+  duration_ms: 99.3024
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222-reader\\source\\rora-frontend\\tests\\contracts\\composerStageRecovery.test.mjs:60:1'
+  failureType: 'testCodeFailure'
+  error: 'Publication is not confirmed. Check the saved post before sending again.'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    ensure (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/src/platform/composerStages.js:31:31)
+    file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/src/platform/composerStages.js:74:54
+  ...
+# Subtest: stored frozen slots: one explicit create uses identical refs and never stages another slot
+not ok 2 - stored frozen slots: one explicit create uses identical refs and never stages another slot
+  ---
+  duration_ms: 16.7364
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222-reader\\source\\rora-frontend\\tests\\contracts\\composerStageRecovery.test.mjs:68:1'
+  failureType: 'testCodeFailure'
+  error: 'Publication is not confirmed. Check the saved post before sending again.'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    ensure (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/src/platform/composerStages.js:31:31)
+    file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/src/platform/composerStages.js:74:54
+  ...
+# Subtest: 400 Create then status-first explicit retry: no automatic create or new slot
+not ok 3 - 400 Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 22.9162
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222-reader\\source\\rora-frontend\\tests\\contracts\\composerStageRecovery.test.mjs:77:60'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(h.reads().length >= 2)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/tests/contracts/composerStageRecovery.test.mjs:80:47)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: 403 Create then status-first explicit retry: no automatic create or new slot
+not ok 4 - 403 Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 12.9648
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222-reader\\source\\rora-frontend\\tests\\contracts\\composerStageRecovery.test.mjs:77:60'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(h.reads().length >= 2)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/tests/contracts/composerStageRecovery.test.mjs:80:47)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: 429 Create then status-first explicit retry: no automatic create or new slot
+not ok 5 - 429 Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 11.7142
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222-reader\\source\\rora-frontend\\tests\\contracts\\composerStageRecovery.test.mjs:77:60'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(h.reads().length >= 2)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/tests/contracts/composerStageRecovery.test.mjs:80:47)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: 409 Create then status-first explicit retry: no automatic create or new slot
+not ok 6 - 409 Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 13.2926
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222-reader\\source\\rora-frontend\\tests\\contracts\\composerStageRecovery.test.mjs:77:60'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(h.reads().length >= 2)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/tests/contracts/composerStageRecovery.test.mjs:80:47)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: 503 Create then status-first explicit retry: no automatic create or new slot
+not ok 7 - 503 Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 12.4734
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222-reader\\source\\rora-frontend\\tests\\contracts\\composerStageRecovery.test.mjs:77:60'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(h.reads().length >= 2)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/tests/contracts/composerStageRecovery.test.mjs:80:47)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: lost Create then status-first explicit retry: no automatic create or new slot
+not ok 8 - lost Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 10.9834
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222-reader\\source\\rora-frontend\\tests\\contracts\\composerStageRecovery.test.mjs:77:60'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(h.reads().length >= 2)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/tests/contracts/composerStageRecovery.test.mjs:80:47)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: mixed: every frozen slot read, fence preserved; zero creates/uploads
+not ok 9 - mixed: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 17.8496
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222-reader\\source\\rora-frontend\\tests\\contracts\\composerStageRecovery.test.mjs:95:90'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/tests/contracts/composerStageRecovery.test.mjs:105:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: absent: read-only Check retires old operation; next explicit Publish stages a new one
+not ok 10 - absent: read-only Check retires old operation; next explicit Publish stages a new one
+  ---
+  duration_ms: 8.5762
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222-reader\\source\\rora-frontend\\tests\\contracts\\composerStageRecovery.test.mjs:109:42'
+  failureType: 'testCodeFailure'
+  error: 'api.check is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/tests/contracts/composerStageRecovery.test.mjs:112:57)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: expired: read-only Check retires old operation; next explicit Publish stages a new one
+not ok 11 - expired: read-only Check retires old operation; next explicit Publish stages a new one
+  ---
+  duration_ms: 14.2505
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222-reader\\source\\rora-frontend\\tests\\contracts\\composerStageRecovery.test.mjs:109:42'
+  failureType: 'testCodeFailure'
+  error: 'api.check is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/tests/contracts/composerStageRecovery.test.mjs:112:57)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 0
+# fail 11
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 750.7619

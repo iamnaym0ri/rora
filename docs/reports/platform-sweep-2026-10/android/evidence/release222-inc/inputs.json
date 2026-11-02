@@ -1,0 +1,10 @@
+{
+  "source": "069bd8995123d3222a6ed0e84b91f75031d4a4d7",
+  "hashVerified": {
+    "docs/reports/platform-sweep-2026-10/server/release-2-2-2-source.md": "0d0ca5db68737a9faaa4958aaf5bd5d11e586c632c85824db0cbbb2464c99164",
+    "docs/reports/platform-sweep-2026-10/server/contracts/composer-stage-contract.json": "0fae16aacbde70d5045e28d8b43653621c9610f4ef0a3a8c8bc95994b1cba929",
+    "docs/reports/platform-sweep-2026-10/server/contracts/cs6-send-contract.json": "8dcb034f8336c7e5e3e55b673e68526412e256c5df30e35a1c05cb4b72fbf204",
+    "docs/reports/platform-sweep-2026-10/server/contracts/cs6-presend-contract.json": "cee00e3e9d0445dc5d613749f2654abc0943b06a29d7e827f904cd11a9662958"
+  },
+  "contextCommit": "6947c94113b29a2863e011a76f8c2d28d459b261"
+}

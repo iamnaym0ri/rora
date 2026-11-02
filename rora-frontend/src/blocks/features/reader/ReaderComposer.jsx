@@ -56,6 +56,7 @@ export default function ReaderComposer({
   const attachable = useMemo(() => resources.filter((resource) => resource?.id), [resources]);
   if (!draft) return null;
 
+  const chosenFile = draft.workFile || draft.workFileStage?.source || null;
   const field = (name) => `${uid}-${name}`;
   const messageIds = [offline ? field("offline") : null, error ? field("error") : null].filter(Boolean).join(" ");
   const patch = (key, value) => onChange?.({ ...draft, [key]: value });
@@ -94,7 +95,7 @@ export default function ReaderComposer({
       workFile: file,
       workFileRefusal: null,
       workFileError: "",
-      workFileNote: "This file will be uploaded and attached when the work is published.",
+      workFileNote: "This file will be attached to the work.",
     };
     if (!String(next.title || "").trim()) next.title = titleFromFilename(file.name);
 
@@ -141,25 +142,25 @@ export default function ReaderComposer({
 
       <div className="rd-cfield">
         <span className="cl" id={field("work-file-label")}>Work file <span className="opt">instead of pasting</span></span>
-        <div className={`rd-workfile${draft.workFile ? " has-file" : ""}`}>
+        <div className={`rd-workfile${chosenFile ? " has-file" : ""}`}>
           <label className="rd-workfile-pick" htmlFor={field("work-file")}>
             <NativeFileInput id={field("work-file")} type="file" accept={WORK_FILE_ACCEPT} disabled={busy}
               aria-labelledby={field("work-file-label")} aria-describedby={field("work-file-hint")}
               onChange={chooseWorkFile} data-role="reader-work-file-input" />
-            {draft.workFile ? <FileText size={20} strokeWidth={1.7} aria-hidden="true" />
+            {chosenFile ? <FileText size={20} strokeWidth={1.7} aria-hidden="true" />
               : <Upload size={20} strokeWidth={1.7} aria-hidden="true" />}
             <span className="info">
-              <span className="t">{draft.workFile ? draft.workFile.name : "Choose a PDF, text file, or image"}</span>
-              <span className="d">{draft.workFile
-                ? `${String(draft.workFile.type || "file")} · ${formatFileSize(draft.workFile.size)}`
+              <span className="t">{chosenFile ? chosenFile.name : "Choose a PDF, text file, or image"}</span>
+              <span className="d">{chosenFile
+                ? `${String(chosenFile.type || "file")} · ${formatFileSize(chosenFile.size)}`
                 : "PDF, TXT, Markdown, CSV, JSON, JPG, PNG, WebP, or GIF · 12 MB max"}</span>
             </span>
-            <span className="pick">{draft.workFile ? "Replace" : "Choose file"}</span>
+            <span className="pick">{chosenFile ? "Replace" : "Choose file"}</span>
           </label>
-          {draft.workFile || draft.workFileRefusal ? (
+          {chosenFile || draft.workFileRefusal ? (
             <button type="button" className="rd-workfile-remove" disabled={busy}
-              aria-label={draft.workFile ? `Remove ${draft.workFile.name}` : "Remove refused file"} onClick={() => onChange?.({
-                ...draft, workFile: null, workFileRefusal: null, workFileError: "", workFileNote: "",
+              aria-label={chosenFile ? `Remove ${chosenFile.name}` : "Remove refused file"} onClick={() => onChange?.({
+                ...draft, workFile: null, workFileStage: null, workFileRefusal: null, workFileError: "", workFileNote: "",
               })}>
               <Trash2 size={15} strokeWidth={1.8} aria-hidden="true" /> Remove
             </button>
@@ -167,7 +168,7 @@ export default function ReaderComposer({
         </div>
         <p className="hint" id={field("work-file-hint")}>
           {draft.visibility === "public"
-            ? "Public work files use a permanent public link. Only publish files that are safe to share openly."
+            ? "Only publish files that are safe to share openly. Work files open through an access link."
             : "Member and private work files use permission-gated, short-lived access links."}
         </p>
         {draft.workFileError ? <p className="rd-cmsg" role="alert">{draft.workFileError}</p> : null}

@@ -1,0 +1,73 @@
+{
+  "sourceBase": "7dfa382b983809ab185d643ccb4bc4066b3ffba0",
+  "serverBase": "700de4fbc9f708463312800ded2b92878ac5b102",
+  "inputReport": "c30f811fac3fab1aae5de055dc444b12705d15b0",
+  "focused": 145,
+  "restoredStageRecovery": 46,
+  "pipeline": 63,
+  "cp05": 23,
+  "phase6": 39,
+  "lint": {
+    "errors": 0,
+    "inheritedWarnings": 114
+  },
+  "negativeControls": [
+    {
+      "name": "negative-old-head",
+      "exitCode": 1,
+      "caught": true
+    },
+    {
+      "name": "negative-published",
+      "exitCode": 1,
+      "caught": true
+    },
+    {
+      "name": "negative-stored-new-operation",
+      "exitCode": 1,
+      "caught": true
+    },
+    {
+      "name": "negative-raced-new-slot",
+      "exitCode": 1,
+      "caught": true
+    },
+    {
+      "name": "negative-mixed-published",
+      "exitCode": 1,
+      "caught": true
+    },
+    {
+      "name": "negative-unknown-expired",
+      "exitCode": 1,
+      "caught": true
+    },
+    {
+      "name": "negative-expired-kept",
+      "exitCode": 1,
+      "caught": true
+    },
+    {
+      "name": "negative-source-mismatch",
+      "exitCode": 1,
+      "caught": true
+    },
+    {
+      "name": "negative-text-only",
+      "exitCode": 1,
+      "caught": true
+    }
+  ],
+  "build": {
+    "exitCode": 1,
+    "operations": 18,
+    "freeze": 9813,
+    "stoppedAt": "legal source_mismatch",
+    "files": [
+      "rora-frontend/src/platform/composerStages.js",
+      "rora-frontend/src/platform/useComposerStages.js"
+    ]
+  },
+  "ci": "not claimed; binding fold required",
+  "phone": "untouched"
+}

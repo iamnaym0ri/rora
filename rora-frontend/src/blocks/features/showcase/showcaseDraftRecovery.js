@@ -171,8 +171,7 @@ export async function reconcileShowcaseDraftImage({ store, account, key, readUpl
     next = { ...next, uploadAttempt: null, uploadState: 'staged', stagedMedia: { resourceId: reply.media.resourceId } };
     if (current.discardAttempt) next.discardAttempt = { ...current.discardAttempt, resourceId: reply.media.resourceId, state: 'retry_ready' };
     notice = current.discardAttempt ? 'The image is still staged. Retry Discard draft to finish removal.'
-      : reply.review === 'pending' ? 'Image recovered and awaiting review. Review your draft before publishing.'
-        : 'Image upload recovered. Review your draft before publishing.';
+      : 'Image upload recovered. Review your draft before publishing.';
   } else if (reply.state === 'absent' || (reply.state === 'discarded' && reply.cleanupStatus === 'complete')) {
     next = { ...next, uploadAttempt: null, stagedMedia: null, missingFile: '', uploadState: reply.state === 'absent' ? 'selected' : 'retired' };
     if (current.discardAttempt) next.discardAttempt = { ...current.discardAttempt, state: 'acknowledged', cleanupStatus: 'complete' };

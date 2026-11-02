@@ -1,0 +1,8 @@
+{
+  "docs/reports/platform-sweep-2026-10/server/contracts/reader-work-file-stage-contract.json": "17966797b25fe14dac820b145ec3ca2a61e6e072ba2fa1ab070294e314284125",
+  "docs/reports/platform-sweep-2026-10/server/release-2-2-2-source.md": "bc0edfb8f49195af534350d52c818d952a3652dfb0a2329052a5d7ed1ee570cb",
+  "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_27_reader_work_file_stages.sql": "451e4913cc07c12737a2dbbf1442996e3e0247eb33dfb2f92ef9b5d09b44235c",
+  "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_27_reader_work_file_stages.rollback.sql": "799e0495ad216df2e01cdf95d9de9d8a388ec93e3ca0cb88e77d69b2884dfac2",
+  "shared/legal/release.json": "4a834cde2acc56aef2920c7819c7164a74f67e9889f3db900f178a09a0047fa6",
+  "docs/reports/platform-sweep-2026-10/server/evidence/r22-reader-stage/readerWorkFileStages-pgproof.txt": "64078e8756ddec7ee944b9c9be7779ff0621e4098d05f56198d56f41d9ba972a"
+}

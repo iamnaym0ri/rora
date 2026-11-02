@@ -1,3 +1,4 @@
+import useComposerStages from "../../../platform/useComposerStages.js";
 import { useDurableFields } from '../../../platform/useDurableFields.js';
 import { recoveryOwner } from '../../../platform/browserRecovery.js';
 import { nativeSessionBoundary } from '../../../platform/sessionBoundary.js';
@@ -16,7 +17,6 @@ import NativeFileInput from "../../../platform/NativeFileInput.jsx";
 // metadata-only edit never blanks a cover.
 
 import { useEffect, useMemo, useState } from "react";
-import axios from "../../../axios.jsx";
 import { EDIT_OUTCOME, createResponseOutcome, editErrorOutcome, editResponseOutcome } from "../../../main/contracts/editOutcome.js";
 import { Ico, Seg, resolveMediaUrl } from "./atlasKit.jsx";
 
@@ -77,6 +77,7 @@ export default function AtlasComposer({
   const [showAdvanced, setShowAdvanced] = useState(false);
 
   const [file, setFile] = useState(null);
+  const postStages = useComposerStages({ scope: `atlas:1:${verseId}:new`, target: { kind: "verse_post", verseType, verseId }, files: file ? [file] : [], enabled: !isEdit });
   const [filePreview, setFilePreview] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -170,11 +171,11 @@ export default function AtlasComposer({
     if (file) fd.append("media", file);
 
     try {
-      const res = await axios.post(isEdit ? UPDATE_ENDPOINT : CREATE_ENDPOINT, fd, {
+      const res = await postStages.post(isEdit ? UPDATE_ENDPOINT : CREATE_ENDPOINT, fd, {
         headers: { "Content-Type": "multipart/form-data" },
       });
       if (!owned()) return;
-      recovery.discard();
+      if (!res?.data?.composerRecovered) recovery.discard();
       const postId = res?.data?.postId || res?.data?.id || res?.data?.post?.id || (isEdit ? seedEntry.id : null);
       setBusy(false);
       // Published (or showing as before), or held for review; `mode` says
@@ -188,6 +189,7 @@ export default function AtlasComposer({
       // and Save waits until something changes.
       const failure = editErrorOutcome(err);
       if (failure.outcome === EDIT_OUTCOME.REFUSED) { setRefusedKey(contentKey); setError(failure.notice); return; }
+      if (err?.composerRecovery) { setError(err.message); return; }
       setError((!err?.response ? "The result is unknown. Check the Verse before trying again. " : "") + (err?.response?.data?.error || "Could not save this entry. Please try again."));
     }
   };
@@ -316,6 +318,10 @@ export default function AtlasComposer({
             ) : null}
           </div>
 
+          {postStages.recovery ? <div className="ca-cmsg">{postStages.recovery}<button type="button" className="ca-btn" disabled={busy} style={{ minHeight: 48, minWidth: 48 }} onClick={async () => {
+            const res = await postStages.check();
+            if (res) onSaved?.({ postId: null, post: null, outcome: EDIT_OUTCOME.VISIBLE, mode: 'create' });
+          }}>Check again</button></div> : null}
           {(error || recovery.notice || (missingFile && !file)) ? <div className="ca-cmsg">{error || recovery.notice || `Reselect ${missingFile}. Your text and settings were restored.`}</div> : null}
 
           <div style={{ display: "flex", gap: 9, marginTop: 8, flexWrap: "wrap" }}>
