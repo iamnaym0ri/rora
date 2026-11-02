@@ -1,0 +1,180 @@
+{
+ "startedAt": "2026-11-02T04:51:14.449Z",
+ "S2": {
+  "stage": "stored",
+  "contract": "composer-stage-2026-11-01.2",
+  "prescreen": {
+   "status": "done",
+   "outcome": "completed",
+   "surface": "message_stage"
+  },
+  "create": {
+   "http": 200,
+   "review": {
+    "status": "in_review",
+    "reason": "uncertain_result",
+    "stage": "automated",
+    "admission": {
+     "state": "checking",
+     "since": "2026-11-02T04:51:28.306Z"
+    }
+   }
+  },
+  "authorJustAfter": {
+   "http": 200,
+   "moderationState": "soft_hidden",
+   "viewerVisibility": "under_review_notice",
+   "admission": "checking",
+   "reviewStage": "automated"
+  },
+  "authorReleased": {
+   "http": 200,
+   "moderationState": "visible",
+   "viewerVisibility": "full",
+   "admission": "released",
+   "reviewStage": "automated"
+  },
+  "unauthenticated": [
+   {
+    "http": 403,
+    "code": "verse_post_not_public"
+   },
+   {
+    "http": 403,
+    "code": "verse_post_not_public"
+   }
+  ],
+  "stageAfter": "published",
+  "reconciliationRequired": true,
+  "consumptionRows": 1,
+  "reused": true
+ },
+ "S3": {
+  "sequential": {
+   "http": 503,
+   "code": "media_upload_transient",
+   "reason": "attachment_status_required",
+   "newPosts": 0
+  },
+  "race": {
+   "answers": [
+    [
+     200,
+     null,
+     null
+    ],
+    [
+     409,
+     "media_upload_key_conflict",
+     "media_upload_already_used"
+    ]
+   ],
+   "newPosts": 1
+  }
+ },
+ "S4": {
+  "stage": "stored",
+  "send": 200,
+  "replayed": true,
+  "rows": {
+   "as": "postgres",
+   "msgs": 1,
+   "receipts": 1
+  },
+  "consumptionRows": 1,
+  "admission": "released"
+ },
+ "S5": {
+  "stage": "staged",
+  "statusRead": "staged",
+  "inLibraryList": false,
+  "inReferenceShelf": false,
+  "owner": {
+   "/": 404,
+   "/access": 404,
+   "/content": 404
+  },
+  "anon": {
+   "/": 401,
+   "/access": 401,
+   "/content": 401
+  },
+  "row": {
+   "visibility": "owner_only",
+   "moderation_status": "removed",
+   "authority": "reader.work_file",
+   "binding": "staged"
+  },
+  "discarded": true
+ },
+ "S6": {
+  "publish": {
+   "http": 200,
+   "review": {
+    "status": "in_review",
+    "reason": "awaiting_attached_file",
+    "stage": "human",
+    "admission": {
+     "state": "awaiting_review",
+     "since": "2026-11-02T04:52:35.250Z"
+    }
+   }
+  },
+  "probe": {
+   "at": "2026-11-02T04:52:36.033Z",
+   "waiting": 1,
+   "before": {
+    "visibility_state": "soft_hidden",
+    "decision_state": "pending_review"
+   },
+   "result": {
+    "code": "RMS01",
+    "message": "reader_work_file_release_required"
+   },
+   "afterInTx": {
+    "visibility_state": "soft_hidden",
+    "decision_state": "pending_review"
+   },
+   "rolledBack": true
+  },
+  "released": {
+   "http": 200,
+   "moderationState": "visible",
+   "viewerVisibility": "full",
+   "admission": "released",
+   "reviewStage": "automated"
+  },
+  "db": {
+   "as": "postgres",
+   "s": {
+    "visibility_state": "visible",
+    "decision_state": "clean",
+    "decision": "released"
+   },
+   "cleared": 1,
+   "res": {
+    "visibility": "owner_only",
+    "authority": null,
+    "binding": null,
+    "consumed_by": "3499"
+   }
+  },
+  "stage": "consumed"
+ },
+ "made": {
+  "posts": [
+   3496,
+   3497
+  ],
+  "messages": [
+   "b425180b-d713-454f-8df9-010345bf4e73"
+  ],
+  "works": [
+   3499
+  ],
+  "resources": [
+   "44838202-05a9-51d7-b465-a419df5ee0d2"
+  ],
+  "readerStages": []
+ }
+}

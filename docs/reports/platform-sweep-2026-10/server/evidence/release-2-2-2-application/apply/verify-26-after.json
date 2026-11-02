@@ -1,0 +1,252 @@
+{
+ "migration": "26",
+ "file": "PLATFORM_SWEEP_2026-11-01_26_composer_stage_consumers.sql",
+ "mode": "after",
+ "readOnly": "on",
+ "startedAt": "2026-11-02T04:29:10.627Z",
+ "parsed": {
+  "tables": 1,
+  "rls": 1,
+  "indexes": 0,
+  "triggers": 2,
+  "functions": 1,
+  "dropped": 0,
+  "columns": 0,
+  "grants": 36
+ },
+ "unparsed": [],
+ "passed": 55,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "table public.composer_stage_consumers exists",
+   "pass": true
+  },
+  {
+   "name": "table public.composer_stage_consumers: RLS on",
+   "pass": true
+  },
+  {
+   "name": "trigger composer_stage_single_parent on public.rora_posts, enabled",
+   "pass": true
+  },
+  {
+   "name": "trigger composer_stage_single_parent on public.verse_chat_messages, enabled",
+   "pass": true
+  },
+  {
+   "name": "function public.composer_stage_single_parent_v1 exists",
+   "pass": true
+  },
+  {
+   "name": "public lacks SELECT on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "public lacks INSERT on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "public lacks UPDATE on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "public lacks DELETE on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "public lacks TRUNCATE on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "public lacks REFERENCES on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "public lacks TRIGGER on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "public lacks MAINTAIN on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "anon lacks SELECT on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "anon lacks INSERT on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "anon lacks UPDATE on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "anon lacks DELETE on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "anon lacks TRUNCATE on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "anon lacks REFERENCES on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "anon lacks TRIGGER on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "anon lacks MAINTAIN on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks SELECT on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks INSERT on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks UPDATE on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks DELETE on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks TRUNCATE on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks REFERENCES on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks TRIGGER on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks MAINTAIN on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks SELECT on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks INSERT on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks UPDATE on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks DELETE on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks TRUNCATE on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks REFERENCES on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks TRIGGER on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks MAINTAIN on table public.composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "public lacks EXECUTE on function public.composer_stage_single_parent_v1()",
+   "pass": true
+  },
+  {
+   "name": "anon lacks EXECUTE on function public.composer_stage_single_parent_v1()",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks EXECUTE on function public.composer_stage_single_parent_v1()",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks EXECUTE on function public.composer_stage_single_parent_v1()",
+   "pass": true
+  },
+  {
+   "name": "public holds nothing on composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "anon holds nothing on composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "authenticated holds nothing on composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "service_role holds nothing on composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "rora_media_worker holds nothing on composer_stage_consumers",
+   "pass": true
+  },
+  {
+   "name": "composer_stage_consumers: PK (stage_id); FK stage_id -> media_upload_stages(id) ON DELETE CASCADE; parent_table CHECK (rora_posts, verse_chat_messages); parent_id CHECK length 1..64",
+   "pass": true,
+   "info": [
+    {
+     "d": [
+      "c:CHECK (((length(parent_id) >= 1) AND (length(parent_id) <= 64)))",
+      "c:CHECK ((parent_table = ANY (ARRAY['rora_posts'::text, 'verse_chat_messages'::text])))",
+      "f:FOREIGN KEY (stage_id) REFERENCES media_upload_stages(id) ON DELETE CASCADE",
+      "p:PRIMARY KEY (stage_id)"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "composer_stage_consumers: 0 rows",
+   "pass": true
+  },
+  {
+   "name": "composer_stage_single_parent_v1: SECURITY DEFINER, search_path = pg_catalog, public",
+   "pass": true
+  },
+  {
+   "name": "composer_stage_single_parent_v1 EXECUTE: the owner postgres only (no API role)",
+   "pass": true
+  },
+  {
+   "name": "composer_stage_single_parent on public.rora_posts: AFTER INSERT OR UPDATE, row, enabled, composer_stage_single_parent_v1",
+   "pass": true
+  },
+  {
+   "name": "composer_stage_single_parent on public.verse_chat_messages: AFTER INSERT OR UPDATE, row, enabled, composer_stage_single_parent_v1",
+   "pass": true
+  },
+  {
+   "name": "D-066 service_role: SELECT on composer_stage_consumers -> 42501 (by design no API role reads it)",
+   "pass": true
+  },
+  {
+   "name": "D-066 anon: SELECT on composer_stage_consumers -> 42501",
+   "pass": true
+  },
+  {
+   "name": "D-066 authenticated: SELECT on composer_stage_consumers -> 42501",
+   "pass": true
+  }
+ ]
+}

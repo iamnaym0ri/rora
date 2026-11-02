@@ -1,0 +1,1 @@
+whole backend vitest (placeholder env SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=fixture-key): files 272, tests 3923, passed 3923, failed 0, success True

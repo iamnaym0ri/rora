@@ -1,0 +1,38 @@
+{
+ "migration": "26",
+ "file": "PLATFORM_SWEEP_2026-11-01_26_composer_stage_consumers.sql",
+ "mode": "before",
+ "readOnly": "on",
+ "startedAt": "2026-11-02T04:28:50.458Z",
+ "parsed": {
+  "tables": 1,
+  "rls": 1,
+  "indexes": 0,
+  "triggers": 2,
+  "functions": 1,
+  "dropped": 0,
+  "columns": 0,
+  "grants": 36
+ },
+ "unparsed": [],
+ "passed": 4,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "before: table public.composer_stage_consumers absent",
+   "pass": true
+  },
+  {
+   "name": "before: trigger composer_stage_single_parent on public.rora_posts absent",
+   "pass": true
+  },
+  {
+   "name": "before: trigger composer_stage_single_parent on public.verse_chat_messages absent",
+   "pass": true
+  },
+  {
+   "name": "before: function public.composer_stage_single_parent_v1: 0 existing definition(s) (informational: CREATE OR REPLACE)",
+   "pass": true
+  }
+ ]
+}

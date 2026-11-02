@@ -15,7 +15,7 @@ const view = (example) => ({ admission: example._moderation.admission, review: e
 describe("cs6-send contract examples", () => {
   test("checking, awaiting_review, released, refused and a child-safety refusal match the owner projection", () => {
     const ex = contract.examples;
-    expect(contract.version).toBe("cs6-send-2026-11-01.5");
+    expect(contract.version).toBe("cs6-send-2026-11-02.7");
     expect(ownerAdmissionView({ state: "checking", admitted_at: T })).toEqual(view(ex.checking));
     expect(ownerAdmissionView({ state: "awaiting_review", admitted_at: T, decided_at: T, hold_reason: "adult_policy_violation" })).toEqual(view(ex.awaitingReview));
     expect(ownerAdmissionView({ state: "released", admitted_at: T, released_at: T })).toEqual(view(ex.released));

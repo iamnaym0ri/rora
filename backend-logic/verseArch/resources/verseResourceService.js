@@ -53,6 +53,7 @@ import {
 import * as model from "./verseResourceModel.js";
 import { uploadRegistryKey } from "../../shared/stagedMediaUpload.js";
 import { readImageIntrinsics } from "./imageIntrinsics.js";
+import { RESOURCE_CLEANUP_STEPS, cleanupStepError, resourceCleanupPatch } from "./resourceCleanupPatch.js";
 import {
   getResourceTypeDef,
   isKnownResourceType,
@@ -2489,24 +2490,29 @@ export async function deleteResource(ctxInput, resourceId, db = supabase) {
 }
 // A soft-deleted row is the durable pointer inventory. A failed/unconfigured
 // purge keeps it intact; the worker retries without another library action.
+// PS-FUNC-API-070: every failure names its step (codes only, resourceCleanupPatch.js); each step is safe to repeat
+// (the byte removal of an already-removed object answers 'removing' again; links already gone delete nothing), so a
+// retry finishes where the last attempt stopped. The scrub needs migration 29 (deleted rows exempt from
+// verse_resources_content_chk); before it, the scrub step fails with pgCode 23514.
 export async function completeResourceMediaRemoval(resourceId, db = supabase) {
   const { data: existing, error } = await db.from('verse_resources').select('*').eq('id', resourceId).maybeSingle();
-  if (error || !existing || existing.status !== 'deleted') throw new Error('Resource cleanup state invalid');
+  if (error || !existing || existing.status !== 'deleted') throw cleanupStepError(RESOURCE_CLEANUP_STEPS.STATE, error);
   let bytesDisposition = 'removed';
   if (existing.storage_bucket && existing.storage_object_key) {
     const removed = await __deps.deleteResourceObject({ bucket: existing.storage_bucket, objectKey: existing.storage_object_key });
-    if (!removed?.ok) throw new Error('Resource bytes remain');
+    if (!removed?.ok) throw cleanupStepError(RESOURCE_CLEANUP_STEPS.BYTES);
     bytesDisposition = removed.disposition || 'removed';
   }
   await requireMediaPurgeCheckpoint('resource', resourceId, db);
-  const links = await model.deleteResourceLinks({ resourceId, verseId: existing.verse_id }, db);
-  if (!links.ok) throw new Error('Resource links remain');
-  const updated = await model.updateResourceRow({ resourceId, verseId: existing.verse_id,
-    patch: { title: '[deleted]', description: null, url: null, storage_bucket: null, storage_object_key: null,
-      storage_public_url: null, storage_access_mode: null, mime_type: null, size_bytes: null,
-      original_filename: null, checksum: null, metadata: { cleanupStatus: 'complete', bytesDisposition } },
-  }, db);
-  if (!updated) throw new Error('Resource cleanup incomplete');
+  let links;
+  try { links = await model.deleteResourceLinks({ resourceId, verseId: existing.verse_id }, db); }
+  catch (linkError) { throw cleanupStepError(RESOURCE_CLEANUP_STEPS.LINKS, linkError); }
+  if (!links.ok) throw cleanupStepError(RESOURCE_CLEANUP_STEPS.LINKS);
+  let updated;
+  try {
+    updated = await model.updateResourceRow({ resourceId, verseId: existing.verse_id, patch: resourceCleanupPatch(bytesDisposition) }, db);
+  } catch (rowError) { throw cleanupStepError(RESOURCE_CLEANUP_STEPS.ROW, rowError); }
+  if (!updated) throw cleanupStepError(RESOURCE_CLEANUP_STEPS.ROW);
 }
 
 // ─── Links / scopes ─────────────────────────────────────────────────────────

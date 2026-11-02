@@ -1,0 +1,164 @@
+{
+  "startedAt": "2026-11-02T06:46:26.367Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "grant": {
+      "owned_objects_deleted": {
+        "label": "grant.ood",
+        "ok": true,
+        "rows": [
+          {
+            "n": "9"
+          }
+        ],
+        "rowCount": 1
+      },
+      "object_cleanup_completed": {
+        "label": "grant.occ",
+        "ok": true,
+        "rows": [
+          {
+            "n": "9"
+          }
+        ],
+        "rowCount": 1
+      },
+      "removal_steps_requested": {
+        "label": "grant.rsr",
+        "ok": true,
+        "rows": [
+          {
+            "n": "3"
+          }
+        ],
+        "rowCount": 1
+      },
+      "removal_steps_completed": {
+        "label": "grant.rsc",
+        "ok": true,
+        "rows": [
+          {
+            "n": "0"
+          }
+        ],
+        "rowCount": 1
+      },
+      "storage_fences_updated": {
+        "label": "grant.sfu",
+        "ok": true,
+        "rows": [
+          {
+            "n": "14"
+          }
+        ],
+        "rowCount": 1
+      }
+    },
+    "phones": {
+      "owned_objects_deleted": {
+        "label": "phones.ood",
+        "ok": true,
+        "rows": [
+          {
+            "n": "6"
+          }
+        ],
+        "rowCount": 1
+      },
+      "object_cleanup_completed": {
+        "label": "phones.occ",
+        "ok": true,
+        "rows": [
+          {
+            "n": "6"
+          }
+        ],
+        "rowCount": 1
+      },
+      "removal_steps_requested": {
+        "label": "phones.rsr",
+        "ok": true,
+        "rows": [
+          {
+            "n": "1"
+          }
+        ],
+        "rowCount": 1
+      },
+      "removal_steps_completed": {
+        "label": "phones.rsc",
+        "ok": true,
+        "rows": [
+          {
+            "n": "0"
+          }
+        ],
+        "rowCount": 1
+      },
+      "storage_fences_updated": {
+        "label": "phones.sfu",
+        "ok": true,
+        "rows": [
+          {
+            "n": "11"
+          }
+        ],
+        "rowCount": 1
+      }
+    },
+    "androidReader": {
+      "owned_objects_deleted": {
+        "label": "androidReader.ood",
+        "ok": true,
+        "rows": [
+          {
+            "n": "0"
+          }
+        ],
+        "rowCount": 1
+      },
+      "object_cleanup_completed": {
+        "label": "androidReader.occ",
+        "ok": true,
+        "rows": [
+          {
+            "n": "1"
+          }
+        ],
+        "rowCount": 1
+      },
+      "removal_steps_requested": {
+        "label": "androidReader.rsr",
+        "ok": true,
+        "rows": [
+          {
+            "n": "1"
+          }
+        ],
+        "rowCount": 1
+      },
+      "removal_steps_completed": {
+        "label": "androidReader.rsc",
+        "ok": true,
+        "rows": [
+          {
+            "n": "0"
+          }
+        ],
+        "rowCount": 1
+      },
+      "storage_fences_updated": {
+        "label": "androidReader.sfu",
+        "ok": true,
+        "rows": [
+          {
+            "n": "4"
+          }
+        ],
+        "rowCount": 1
+      }
+    }
+  }
+}

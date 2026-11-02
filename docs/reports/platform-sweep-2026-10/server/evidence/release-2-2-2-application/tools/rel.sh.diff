@@ -1,0 +1,8 @@
+2c2
+< # PLATFORM-SWEEP release 2.2: run R2.2's infra/release/rel.mjs (sha256 83ab9619…, unchanged since R2.1) and its
+---
+> # PLATFORM-SWEEP release 2.2.2 (2.2 tools/rel.sh retargeted to the R2.2.2 export): run R2.2.2's infra/release/rel.mjs (sha256 83ab9619…, unchanged since R2.1) and its
+7c7
+< S=/home/iamnaym0ri/rora-ps-release22/src/infra/release
+---
+> S=/home/iamnaym0ri/rora-ps-release222/src/infra/release

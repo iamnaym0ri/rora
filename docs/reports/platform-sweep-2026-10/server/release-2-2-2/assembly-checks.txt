@@ -1,0 +1,66 @@
+# Release 2.2.2 assembly checks (server-assemble, exec server-mvynne3i-829vz, 2 Nov 2026)
+# Product commit 67452fb5218532aedc713e2710cc535545b0a69f = commit-tree(65c5bb7a^{tree}, -p 85990d77 -p 65c5bb7a). All runs on a git archive of 67452fb5218532aedc713e2710cc535545b0a69f under /tmp; nothing committed from them.
+
+## Inputs
+server 85990d77da000e29e3323805effcc92604307da8 (iMac #1711 #1731 #1738 #1750); client 65c5bb7a531aeea579dd32947528dc7ada789c1c (client-contract #1754; iPhone parity #1744 + #1755); iOS tree = 35b27392 = R2.2.1; live R2.2.1 e298456f4e6fdee3d46066e6f6bc922e0e666d42
+ancestor: 85990d77 -> 65c5bb7a
+ancestor: e298456f -> 65c5bb7a
+ancestor: e298456f -> 85990d77
+tree(M) == tree(65c5bb7a): yes
+diff 85990d77..M outside rora-frontend and android docs: 0 files
+
+## Trees (path tree eqServer eqClient eqR221 files_vs_R221)
+backend-logic 8a482415cad4 server=y client=y R221=n files=34
+shared 74a1449e949e server=y client=y R221=n files=1
+embed-worker f2e7284efcf8 server=y client=y R221=y files=0
+.github 699fa62a6d1a server=y client=y R221=n files=1
+infra f4f81a22b6cf server=y client=y R221=y files=0
+scripts da2e5c608d9d server=y client=y R221=y files=0
+rora-admin-portal 587bf0b6b102 server=y client=y R221=y files=0
+backend-logic/priv-portal-dist 91e52c028ee5 server=y client=y R221=y files=0
+rora-landing b7f56922943a server=y client=y R221=y files=0
+rora-waitlist fa1f440d3863 server=y client=y R221=y files=0
+rora-frontend/android 67e061c2e7ae server=y client=y R221=y files=0
+rora-frontend 64be33188ae8 server=n client=y R221=n files=43
+rora-frontend/ios 50736967b495 server=y client=y R221=y files=0
+lockfiles changed vs R2.2.1: backend c71cf5a5 (R2.2.1 c71cf5a5); frontend 2105a67b (R2.2.1 2105a67b); portal 3181c4b5 (R2.2.1 3181c4b5)
+vercel guards: rora-frontend/vercel.json=False rora-landing/vercel.json=False rora-waitlist/vercel.json=False 
+infra/release/rel.mjs sha256 83ab9619739f1b2fda407d0d4a08cce08b6b7f0606b8b5861fedd7393bbb51be
+
+## Migrations new since R2.2.1 (sha256)
+688677d8114a8747d699f8160172cc51f61c67c1220d1ab0eaaf3a40850fa088 PLATFORM_SWEEP_2026-11-01_26_composer_stage_consumers.rollback.sql
+5a23d17e4a6c366ebccbcda77a5809a0affc49405a4be19f1dc3631785168d58 PLATFORM_SWEEP_2026-11-01_26_composer_stage_consumers.sql
+ebfd23aea116d6327e2149a535e05f08e5925913bc23b3a5b743db21e0632023 PLATFORM_SWEEP_2026-11-01_27_reader_work_file_stages.rollback.sql
+73112ee452d45d2104e2301d12e4e839999155d5b2c91df67226a7d8496ecb21 PLATFORM_SWEEP_2026-11-01_27_reader_work_file_stages.sql
+
+## Legal (combined tree)
+checkLegalRelease: {"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}  (the 4 inherited issues only)
+assertLegalArtifactIntegrity({verifySources:true}) PASS: {"bound":352,"activationAllowed":false}
+release.json == server 85990d77: yes
+legalArtifactGuard node:test: # pass 2 # fail 0 
+
+## Client build check (check_go client-build-check: go)  = CI 'Frontend Lint And Build'
+lock 2105a67b1c584477
+added 287 packages in 7s
+npm ci exit 0
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9813/9813 passed
+✓ 2988 modules transformed.
+Private-data-plane bundle assertion passed: 94 text assets, 9470585 bytes, 0 forbidden findings.
+npm run build exit 0
+Vite legal guard: vite.config buildStart assertLegalArtifactIntegrity() ran (build exit 0)
+privacy.html sections: backups-interim=1 safety-checks-interim=1; source maps=0
+lint: ✖ 114 problems (0 errors, 114 warnings) ; lint exit 0
+
+## Backend (CI env SUPABASE_URL/SERVICE_ROLE_KEY placeholders)
+whole vitest (Backend Vitest): suites 860 tests 3902 passed 3902 failed 0 files 270
+ciGate.test (Security Node Suites step 1): 11/11
+Security Node Suites pgproofs: see pgproofs-assembly.txt (17/17, 317 checks)
+Embed Worker Proofs: 6/6 proof files passed
+Backend Syntax Gate: syntax exit 0
+Protected Data Codec: protected exit 0
+Admin Control Plane: privilege phase1 144/144, phase2 33/33, phase3 4/4, phase4 15/15, test:privilege 29/29, Command Panel Phase 6 39/39 + Verse authority 51/51; the portal build step not re-run (rora-admin-portal tree and lock = R2.2.1, whose CI run passed it)
+Secret Scan: regression db config tests passed; scanner self-test passed; scan-secrets.mjs --path on the 368 files changed since R2.2.1: Secret scan passed: 356 text file(s) checked; 0 local suppression(s) applied; 0 tracked worktree deletion(s) skipped.
+
+## GitHub CI on R2.2.2: NOT READ from rora-Server (no token in relay turns); rel.mjs ci R2.2.2 at P0 is the gate (ciGate.REQUIRED: 10 jobs in 3 workflows; push runs of the exact sha).

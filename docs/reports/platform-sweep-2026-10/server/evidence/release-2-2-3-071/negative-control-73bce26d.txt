@@ -1,0 +1,23 @@
+     × predefined: another member gets only released public posts; page and total count readable posts only
+     × self-Verse: a member gets public + members; the Verse owner also owner_only; never held or archived
+     × self-Verse: a viewer with no active membership gets nothing
+     × a blocked viewer gets nothing; a private account still answers 403 as before
+     × fails closed: an unreadable moderation state answers an error, never an unfiltered list
+     × the profile postsCount: another viewer's count is their readable count; the author's is the raw count
+     × GET /users/subacc/:id/saved: B's own held post kept for B, withheld from D; A's removed post withheld
+     × GET /boards and GET /boards/:id: A's Only-me and held items only for A
+     × own profile list: every own post through the owner view; held renders as posted; removed carries its notice
+     × Post Focus: the author opens their own held post (200, owner view); others and a removed post stay 404
+     × the fixture android consumes is exactly what the handlers answer
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  11 failed | 1 passed (12)
+AssertionError: expected [ 5007, 5008, 5006, 5005, 5004, …(3) ] to deeply equal [ 5007, 5001 ]
+AssertionError: expected [ 6006, 6005, 6004, 6003, 6002, 6001 ] to deeply equal [ 6002, 6001 ]
+AssertionError: expected [ …(6) ] to deeply equal []
+AssertionError: expected [ 5007, 5008, 5006, 5005, 5004, …(3) ] to deeply equal []
+AssertionError: expected 200 to be 500 // Object.is equality
+AssertionError: expected 8 to be 2 // Object.is equality
+AssertionError: expected [ 5001, 5004, 8001 ] to deeply equal [ 5001, 8001 ]
+AssertionError: expected [ 5001, 5002, 5003 ] to deeply equal [ 5001 ]
+AssertionError: expected 404 to be 200 // Object.is equality
+AssertionError: expected '{\n "contract": "cs6-send-2026-11-02.…' to be '{\n "contract": "cs6-send-2026-11-02.…' // Object.is equality

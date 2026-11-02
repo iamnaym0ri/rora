@@ -1,0 +1,127 @@
+1c1
+< // PLATFORM-SWEEP release 2.2 (release 2 tools/verify-mig.mjs retargeted: R2.2 export, 22..25 extras): post-apply verification of one migration (READ ONLY; names, booleans, md5s and counts only).
+---
+> // PLATFORM-SWEEP release 2.2.2 (2.2 tools/verify-mig22.mjs retargeted: R2.2.2 export, 26/27 extras): post-apply verification of one migration (READ ONLY; names, booleans, md5s and counts only).
+11c11
+< const require = createRequire("/home/iamnaym0ri/rora-ps-release22/src/backend-logic/package.json");
+---
+> const require = createRequire("/home/iamnaym0ri/rora-ps-release222/src/backend-logic/package.json");
+17c17
+< const DIR = "/home/iamnaym0ri/rora-ps-release22/src/backend-logic/scripts/sql";
+---
+> const DIR = "/home/iamnaym0ri/rora-ps-release222/src/backend-logic/scripts/sql";
+66c66
+< // --- extra checks and D-066 reads per migration (release-proposal-2-2.md §3.3) ---
+---
+> // --- extra checks and D-066 reads per migration (release-proposal-2-2-2.md §3.3) ---
+68c68
+< const tg = (name, table, type) => `SELECT tgtype::int t, tgenabled e, tgfoid::regproc::text f FROM pg_trigger WHERE tgname='${name}' AND tgrelid='${table}'::regclass AND NOT tgisinternal`;
+---
+> const tg = (name, table) => `SELECT t.tgtype::int t, t.tgenabled e, t.tgfoid::regproc::text f, coalesce((SELECT array_agg(a.attname::text ORDER BY a.attname) FROM pg_attribute a WHERE a.attrelid = t.tgrelid AND a.attnum = ANY (t.tgattr::int2[])), '{}') cols FROM pg_trigger t WHERE t.tgname='${name}' AND t.tgrelid='${table}'::regclass AND NOT t.tgisinternal`;
+72a73
+> const PINNED = ["search_path=pg_catalog, public"];
+74,103c75,89
+<   "22": async (t) => {
+<     for (const x of ["verse_chat_operation_receipts", "verse_chat_operation_tombstones"]) {
+<       await t.ro(`service_role holds exactly SELECT, DELETE on ${x}`, tablePrivs("service_role", `public.${x}`), (r) => same(r.rows[0].r, ["DELETE", "SELECT"]));
+<       for (const role of ["anon", "authenticated"]) await t.ro(`${role} holds nothing on ${x}`, tablePrivs(role, `public.${x}`), (r) => r.rows[0].r === null);
+<       await t.svc(`D-066 service_role: SELECT count(*) FROM ${x} = 0`, `SELECT count(*)::int n FROM public.${x}`, (r) => r.rows[0].n === 0);
+<       for (const role of ["anon", "authenticated"]) await t.asDenied(role, `D-066 ${role}: SELECT on ${x} -> 42501`, `SELECT 1 FROM public.${x} LIMIT 0`);
+<     }
+<     await t.ro("verse_chat_messages: client_operation_id uuid, client_request_hash text, replaces_message_id uuid; all nullable, no default",
+<       `SELECT array_agg(attname || ':' || format_type(atttypid, atttypmod) || ':' || (NOT attnotnull)::text || ':' || atthasdef::text ORDER BY attname) v FROM pg_attribute WHERE attrelid='public.verse_chat_messages'::regclass AND NOT attisdropped AND attname IN ('client_operation_id','client_request_hash','replaces_message_id')`,
+<       (r) => same(r.rows[0].v, ["client_operation_id:uuid:true:false", "client_request_hash:text:true:false", "replaces_message_id:uuid:true:false"]));
+<     await t.ro("a_verse_chat_operation_guard: BEFORE INSERT FOR EACH ROW, enabled, verse_chat_operation_guard_v1", tg("a_verse_chat_operation_guard", "public.verse_chat_messages"), (r) => r.rows.length === 1 && r.rows[0].t === 7 && r.rows[0].e === "O" && r.rows[0].f === "verse_chat_operation_guard_v1");
+<     await t.ro("record_verse_chat_operation: AFTER INSERT FOR EACH ROW, enabled, record_verse_chat_operation_v1", tg("record_verse_chat_operation", "public.verse_chat_messages"), (r) => r.rows.length === 1 && r.rows[0].t === 5 && r.rows[0].e === "O" && r.rows[0].f === "record_verse_chat_operation_v1");
+<     for (const s of ["public.verse_chat_operation_guard_v1()", "public.record_verse_chat_operation_v1()", "public.cancel_verse_chat_operation_v1(bigint,uuid,text)"])
+<       await t.ro(`${s}: SECURITY DEFINER, search_path pinned`, definer(s), (r) => r.rows[0]?.d === true && (r.rows[0].c || []).some((c) => c.startsWith("search_path=")));
+<     await t.ro("cancel_verse_chat_operation_v1 EXECUTE: postgres (owner) and service_role only", execGrantees("public.cancel_verse_chat_operation_v1(bigint,uuid,text)"), (r) => same(r.rows[0].r, ["postgres", "service_role"]));
+<     await t.ro("BEFORE INSERT row triggers on verse_chat_messages in firing order (informational)", "SELECT array_agg(tgname ORDER BY tgname COLLATE \"C\") v FROM pg_trigger WHERE tgrelid='public.verse_chat_messages'::regclass AND NOT tgisinternal AND tgtype & 7 = 7", () => true, true);
+<     await t.ro("verse_chat_messages rows with an operation value = 0", "SELECT count(*)::int n FROM public.verse_chat_messages WHERE client_operation_id IS NOT NULL OR client_request_hash IS NOT NULL OR replaces_message_id IS NOT NULL", (r) => r.rows[0].n === 0);
+<   },
+<   "23": async (t) => {
+<     await t.ro("service_role holds exactly SELECT, DELETE on media_prescreen_jobs", tablePrivs("service_role", "public.media_prescreen_jobs"), (r) => same(r.rows[0].r, ["DELETE", "SELECT"]));
+<     for (const role of ["anon", "authenticated", "rora_media_worker"]) await t.ro(`${role} holds nothing on media_prescreen_jobs`, tablePrivs(role, "public.media_prescreen_jobs"), (r) => r.rows[0].r === null);
+<     await t.ro("surface CHECK lists exactly message_stage and channel_hub (refuses showcase_work)", "SELECT pg_get_constraintdef(oid) d FROM pg_constraint WHERE conrelid='public.media_prescreen_jobs'::regclass AND conname='media_prescreen_jobs_surface_check'",
+<       (r) => r.rows.length === 1 && /'message_stage'/.test(r.rows[0].d) && /'channel_hub'/.test(r.rows[0].d) && !/showcase/.test(r.rows[0].d) && (r.rows[0].d.match(/'::text/g) || []).length === 2);
+<     await t.ro("enqueue_media_prescreen_v1 EXECUTE: postgres and service_role only", execGrantees("public.enqueue_media_prescreen_v1(bigint,text,text,text,text,text,text,timestamptz)"), (r) => same(r.rows[0].r, ["postgres", "service_role"]));
+<     for (const s of ["public.claim_media_prescreen_v1(text,integer,text[])", "public.finish_media_prescreen_v1(bigint,text,text,text)"])
+<       await t.ro(`${s.split("(")[0]} EXECUTE: postgres, rora_media_worker, service_role only`, execGrantees(s), (r) => same(r.rows[0].r, ["postgres", "rora_media_worker", "service_role"]));
+<     for (const s of ["public.enqueue_media_prescreen_v1(bigint,text,text,text,text,text,text,timestamptz)", "public.claim_media_prescreen_v1(text,integer,text[])", "public.finish_media_prescreen_v1(bigint,text,text,text)"])
+<       await t.ro(`${s.split("(")[0]}: SECURITY DEFINER, search_path pinned`, definer(s), (r) => r.rows[0]?.d === true && (r.rows[0].c || []).some((c) => c.startsWith("search_path=")));
+<     await t.svc("D-066 service_role: SELECT count(*) FROM media_prescreen_jobs = 0", "SELECT count(*)::int n FROM public.media_prescreen_jobs", (r) => r.rows[0].n === 0);
+<     for (const role of ["anon", "authenticated"]) await t.asDenied(role, `D-066 ${role}: SELECT on media_prescreen_jobs -> 42501`, "SELECT 1 FROM public.media_prescreen_jobs LIMIT 0");
+---
+>   "26": async (t) => {
+>     const T = "public.composer_stage_consumers";
+>     for (const role of ["public", "anon", "authenticated", "service_role", "rora_media_worker"]) await t.ro(`${role} holds nothing on composer_stage_consumers`, tablePrivs(role, T), (r) => r.rows[0].r === null);
+>     await t.ro("composer_stage_consumers: PK (stage_id); FK stage_id -> media_upload_stages(id) ON DELETE CASCADE; parent_table CHECK (rora_posts, verse_chat_messages); parent_id CHECK length 1..64",
+>       `SELECT array_agg(contype::text || ':' || pg_get_constraintdef(oid) ORDER BY contype, conname) d FROM pg_constraint WHERE conrelid = '${T}'::regclass`,
+>       (r) => { const d = r.rows[0].d || []; return d.length === 4 && d.some((x) => x === "p:PRIMARY KEY (stage_id)") && d.some((x) => /^f:FOREIGN KEY \(stage_id\) REFERENCES media_upload_stages\(id\) ON DELETE CASCADE$/.test(x))
+>         && d.some((x) => /^c:CHECK .*parent_table.*'rora_posts'.*'verse_chat_messages'/.test(x)) && d.some((x) => /^c:CHECK .*length\(parent_id\) >= 1.*length\(parent_id\) <= 64/.test(x)); }, true);
+>     await t.ro("composer_stage_consumers: 0 rows", `SELECT count(*)::int n FROM ${T}`, (r) => r.rows[0].n === 0);
+>     await t.ro("composer_stage_single_parent_v1: SECURITY DEFINER, search_path = pg_catalog, public", definer("public.composer_stage_single_parent_v1()"), (r) => r.rows[0]?.d === true && same(r.rows[0].c, PINNED));
+>     await t.ro("composer_stage_single_parent_v1 EXECUTE: the owner postgres only (no API role)", execGrantees("public.composer_stage_single_parent_v1()"), (r) => same(r.rows[0].r, ["postgres"]));
+>     for (const tb of ["public.rora_posts", "public.verse_chat_messages"])
+>       await t.ro(`composer_stage_single_parent on ${tb}: AFTER INSERT OR UPDATE, row, enabled, composer_stage_single_parent_v1`, tg("composer_stage_single_parent", tb),
+>         (r) => r.rows.length === 1 && r.rows[0].t === 21 && r.rows[0].e === "O" && r.rows[0].f === "composer_stage_single_parent_v1" && r.rows[0].cols.length === 0);
+>     await t.svcDenied("D-066 service_role: SELECT on composer_stage_consumers -> 42501 (by design no API role reads it)", `SELECT 1 FROM ${T} LIMIT 0`);
+>     for (const role of ["anon", "authenticated"]) await t.asDenied(role, `D-066 ${role}: SELECT on composer_stage_consumers -> 42501`, `SELECT 1 FROM ${T} LIMIT 0`);
+105,129c91,111
+<   "24": async (t) => {
+<     const T5 = ["media_recheck_control", "media_recheck_mode_log", "media_recheck_items", "media_object_withholds", "media_object_withhold_events"];
+<     for (const x of T5) for (const role of ["anon", "authenticated", "service_role", "rora_media_worker"]) await t.ro(`${role} holds nothing on ${x}`, tablePrivs(role, `public.${x}`), (r) => r.rows[0].r === null);
+<     await t.ro("media_recheck_control: one row, mode off, cycle 0, batch 4, interval 7 days", "SELECT count(*)::int n, min(mode) m, min(cycle) c, min(batch_size) b, min(min_cycle_interval::text) i FROM public.media_recheck_control",
+<       (r) => r.rows[0].n === 1 && r.rows[0].m === "off" && r.rows[0].c === 0 && r.rows[0].b === 4 && r.rows[0].i === "7 days");
+<     for (const x of ["media_recheck_mode_log", "media_recheck_items", "media_object_withholds", "media_object_withhold_events"]) await t.ro(`${x}: 0 rows`, `SELECT count(*)::int n FROM public.${x}`, (r) => r.rows[0].n === 0);
+<     for (const s of ["public.media_object_withholds_v1()", "public.media_recheck_tick_v1(text[],text)", "public.finish_media_recheck_v1(text,text,text,integer,text,text)", "public.request_media_recheck_v1(text,text)", "public.media_recheck_status_v1()"])
+<       await t.ro(`${s.split("(")[0]} EXECUTE: postgres and service_role only`, execGrantees(s), (r) => same(r.rows[0].r, ["postgres", "service_role"]));
+<     for (const s of ["public.set_media_recheck_mode_v1(text,text,integer,interval)", "public.release_media_withhold_v1(text,text,text)"])
+<       await t.ro(`${s.split("(")[0]} EXECUTE: the owner postgres only (no API role)`, execGrantees(s), (r) => same(r.rows[0].r, ["postgres"]));
+<     await t.ro("media_object_withhold_events_append_only: BEFORE UPDATE OR DELETE FOR EACH ROW, enabled", tg("media_object_withhold_events_append_only", "public.media_object_withhold_events"), (r) => r.rows.length === 1 && r.rows[0].t === 27 && r.rows[0].e === "O");
+<     await t.svc("D-066 service_role: media_object_withholds_v1() = {contract media-withholds-v1, complete true, count 0, items []}", "SELECT public.media_object_withholds_v1() AS v",
+<       (r) => { const v = r.rows[0].v; return v.contract === "media-withholds-v1" && v.complete === true && v.count === 0 && Array.isArray(v.items) && v.items.length === 0 && Object.keys(v).length === 4; });
+<     await t.svc("D-066 service_role: media_recheck_status_v1() mode off, cycle 0, inventory 0", "SELECT public.media_recheck_status_v1() AS v", (r) => r.rows[0].v.mode === "off" && r.rows[0].v.cycle === 0 && r.rows[0].v.inventory === 0);
+<     for (const role of ["anon", "authenticated"]) await t.asDenied(role, `D-066 ${role}: media_object_withholds_v1() -> 42501`, "SELECT public.media_object_withholds_v1()");
+<   },
+<   "25": async (t) => {
+<     await t.ro("service_role holds exactly SELECT on channel_hub_send_receipt_tombstones", tablePrivs("service_role", "public.channel_hub_send_receipt_tombstones"), (r) => same(r.rows[0].r, ["SELECT"]));
+<     for (const role of ["anon", "authenticated"]) await t.ro(`${role} holds nothing on channel_hub_send_receipt_tombstones`, tablePrivs(role, "public.channel_hub_send_receipt_tombstones"), (r) => r.rows[0].r === null);
+<     await t.ro("channel_hub_send_receipt_tombstone: BEFORE DELETE FOR EACH ROW, enabled, channel_hub_receipt_tombstone_v1", tg("channel_hub_send_receipt_tombstone", "public.channel_hub_send_receipts"), (r) => r.rows.length === 1 && r.rows[0].t === 11 && r.rows[0].e === "O" && r.rows[0].f === "channel_hub_receipt_tombstone_v1");
+<     await t.ro("channel_hub_send_receipt_tombstone_guard: BEFORE INSERT FOR EACH ROW, enabled, channel_hub_receipt_tombstone_guard_v1", tg("channel_hub_send_receipt_tombstone_guard", "public.channel_hub_send_receipts"), (r) => r.rows.length === 1 && r.rows[0].t === 7 && r.rows[0].e === "O" && r.rows[0].f === "channel_hub_receipt_tombstone_guard_v1");
+<     for (const s of ["public.channel_hub_receipt_lock_v1(bigint,bigint,uuid)", "public.channel_hub_receipt_tombstone_v1()", "public.channel_hub_receipt_tombstone_guard_v1()"])
+<       await t.ro(`${s.split("(")[0]} EXECUTE: the owner postgres only (no API role)`, execGrantees(s), (r) => same(r.rows[0].r, ["postgres"]));
+<     await t.svc("D-066 service_role: SELECT count(*) FROM channel_hub_send_receipt_tombstones = 0", "SELECT count(*)::int n FROM public.channel_hub_send_receipt_tombstones", (r) => r.rows[0].n === 0);
+<     for (const role of ["anon", "authenticated"]) await t.asDenied(role, `D-066 ${role}: SELECT on channel_hub_send_receipt_tombstones -> 42501`, "SELECT 1 FROM public.channel_hub_send_receipt_tombstones LIMIT 0");
+---
+>   "27": async (t) => {
+>     const FNS = ["public.reader_work_file_stage_consume_v1()", "public.reader_work_file_parent_v1(bigint)", "public.reader_work_file_settle_v1(bigint)", "public.reader_work_file_verdict_v1()", "public.reader_work_file_waiting_v1(bigint)", "public.reader_work_file_release_guard_v1()"];
+>     for (const s of FNS) {
+>       await t.ro(`${s}: SECURITY DEFINER, search_path = pg_catalog, public`, definer(s), (r) => r.rows[0]?.d === true && same(r.rows[0].c, PINNED));
+>       await t.ro(`${s} EXECUTE: the owner postgres only (no PUBLIC, anon, authenticated or service_role)`, execGrantees(s), (r) => same(r.rows[0].r, ["postgres"]));
+>     }
+>     await t.ro("rora_posts_reader_work_files: AFTER INSERT OR UPDATE OF metadata, row, enabled, reader_work_file_stage_consume_v1", tg("rora_posts_reader_work_files", "public.rora_posts"),
+>       (r) => r.rows.length === 1 && r.rows[0].t === 21 && r.rows[0].e === "O" && r.rows[0].f === "reader_work_file_stage_consume_v1" && same(r.rows[0].cols, ["metadata"]));
+>     await t.ro("rora_posts_reader_work_files fires after rora_posts_publication_hold (both AFTER INSERT row triggers; name order, C collation)",
+>       `SELECT array_agg(tgname::text ORDER BY tgname COLLATE "C") n, array_agg(tgtype::int ORDER BY tgname COLLATE "C") t FROM pg_trigger WHERE tgrelid = 'public.rora_posts'::regclass AND NOT tgisinternal AND tgname IN ('rora_posts_publication_hold', 'rora_posts_reader_work_files')`,
+>       (r) => same(r.rows[0].n, ["rora_posts_publication_hold", "rora_posts_reader_work_files"]) && r.rows[0].t.every((x) => (x & 2) === 0 && (x & 4) === 4 && (x & 1) === 1), true);
+>     await t.ro("reader_work_file_verdict: AFTER INSERT OR UPDATE OF state, row, enabled, on media_admissions", tg("reader_work_file_verdict", "public.media_admissions"),
+>       (r) => r.rows.length === 1 && r.rows[0].t === 21 && r.rows[0].e === "O" && r.rows[0].f === "reader_work_file_verdict_v1" && same(r.rows[0].cols, ["state"]));
+>     await t.ro("reader_work_file_release_guard: BEFORE UPDATE, row, enabled, on moderation_subject_state", tg("reader_work_file_release_guard", "public.moderation_subject_state"),
+>       (r) => r.rows.length === 1 && r.rows[0].t === 19 && r.rows[0].e === "O" && r.rows[0].f === "reader_work_file_release_guard_v1" && r.rows[0].cols.length === 0);
+>     await t.ro("reader_work_file_stage_closed (trigger) and reader_work_file_stage_closed_v1 absent (the rollback's closing guard; first apply)",
+>       "SELECT (SELECT count(*)::int FROM pg_trigger WHERE tgname = 'reader_work_file_stage_closed') + (SELECT count(*)::int FROM pg_proc WHERE proname = 'reader_work_file_stage_closed_v1') n", (r) => r.rows[0].n === 0);
+>     await t.ro("verse_resources with authority reader.work_file: 0 (the re-apply UPDATE touched nothing)", `SELECT count(*)::int n FROM public.verse_resources WHERE metadata @> '{"authority": "reader.work_file"}'::jsonb OR verse_id < 0`, (r) => r.rows[0].n === 0);
+>     await t.svc("D-066 service_role (READ ONLY) sees the 3 triggers enabled", "SELECT count(*)::int n FROM pg_trigger WHERE NOT tgisinternal AND tgenabled = 'O' AND tgname IN ('rora_posts_reader_work_files', 'reader_work_file_verdict', 'reader_work_file_release_guard')", (r) => r.rows[0].n === 3);
+>     for (const call of ["SELECT public.reader_work_file_waiting_v1(1)", "SELECT public.reader_work_file_parent_v1(1)", "SELECT public.reader_work_file_settle_v1(1)"])
+>       await t.svcDenied(`D-066 service_role: ${call} -> 42501 (no API role executes the definers)`, call);
+134c116
+< const client = new pg.Client({ connectionString: env.DATABASE_URL, application_name: "rora-release22-verify", statement_timeout: 30000 });
+---
+> const client = new pg.Client({ connectionString: env.DATABASE_URL, application_name: "rora-release222-verify", statement_timeout: 30000 });
+189,190c171,172
+< fs.mkdirSync("/home/iamnaym0ri/rora-ps-release22/apply", { recursive: true });
+< fs.writeFileSync(`/home/iamnaym0ri/rora-ps-release22/apply/verify-${NN}-${res.mode}.json`, JSON.stringify(res, null, 1) + "\n");
+---
+> fs.mkdirSync("/home/iamnaym0ri/rora-ps-release222/apply", { recursive: true });
+> fs.writeFileSync(`/home/iamnaym0ri/rora-ps-release222/apply/verify-${NN}-${res.mode}.json`, JSON.stringify(res, null, 1) + "\n");

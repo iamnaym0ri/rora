@@ -1,0 +1,12 @@
+2026-11-02T04:27:34Z
+enabled
+Tue 2026-11-03 04:15:17 UTC  23h Mon 2026-11-02 04:18:06 UTC 9min ago rora-recovery.timer rora-recovery.service
+Result=success
+ExecMainExitTimestamp=Mon 2026-11-02 04:19:16 UTC
+ExecMainStatus=0
+{"state":"succeeded","completedAt":"2026-11-02T04:18:51.749775+00:00","durationSeconds":45.06,"bytes":261965852,"objects":513,"point":"rora-recovery-20261102T041828Z.cms","destinationMode":"same_host","error":null}
+{"state":"copied","point":"rora-recovery-20261102T041828Z.cms","copiedAt":"2026-11-02T04:19:16.585967+00:00","bytes":261965852,"verified":"download","lastCopiedAt":"2026-11-02T04:19:16.585967+00:00","lastCopiedPoint":"rora-recovery-20261102T041828Z.cms"}
+{"required":false,"escalated":false,"reasons":[]}
+{"points":7,"newestPointAt":"2026-11-02T04:18:28+00:00","oldestPointAt":"2026-10-27T04:15:58+00:00"}
+--- off-site listing:
+[{"Name":"rora-recovery-20261101T184951Z.cms","Size":262188557},{"Name":"rora-recovery-20261102T041828Z.cms","Size":261965852}]

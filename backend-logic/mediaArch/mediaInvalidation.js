@@ -76,6 +76,7 @@ export async function runMediaRemovalTask({ kind = null, id = null, db = supabas
   const [claim] = await mediaRpc('claim_media_removal_v1', { p_kind: kind, p_id: id === null ? null : String(id) }, db) || [];
   if (!claim) return { completed: false, skipped: true };
   let errorCode = null;
+  let failure = {};
   try {
     const run = handlers?.[claim.kind] || (claim.kind === 'main_thread'
       ? (await import('../roraArch/services/messagingService.js')).completeThreadMediaRemoval
@@ -83,12 +84,17 @@ export async function runMediaRemovalTask({ kind = null, id = null, db = supabas
     await run(claim.entity_id, db);
   } catch (error) {
     errorCode = error?.code === 'media_purge_pending' ? error.code : 'media_cleanup_failed';
+    // PS-FUNC-API-070: which step failed, as fixed codes only (resourceCleanupPatch.js); never a message or value.
+    failure = {
+      ...(typeof error?.step === 'string' && /^[a-z_]{1,64}$/.test(error.step) ? { step: error.step } : {}),
+      ...(typeof error?.pgCode === 'string' && /^[0-9A-Z]{5}$/.test(error.pgCode) ? { pgCode: error.pgCode } : {}),
+    };
   }
   await mediaRpc('finish_media_removal_v1', {
     p_kind: claim.kind, p_id: claim.entity_id, p_token: claim.claim_token, p_error: errorCode,
   }, db);
-  if (errorCode) logger.warn({ kind: claim.kind, code: errorCode }, 'Media cleanup will retry');
-  return { completed: !errorCode, code: errorCode };
+  if (errorCode) logger.warn({ kind: claim.kind, code: errorCode, ...failure }, 'Media cleanup will retry');
+  return { completed: !errorCode, code: errorCode, ...failure };
 }
 export async function runMediaCleanupSweep({ limit = 10 } = {}) {
   const { cleanupStagedMediaUploads } = await import('../shared/stagedMediaUpload.js');

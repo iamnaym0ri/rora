@@ -70,6 +70,7 @@ const HOLD_REASON_LABEL = {
   unsupported_format: "Not screened — no classifier for this format",
   uncertain_result: "Awaiting scan result",
   awaiting_human_review: "Sent for human review",
+  awaiting_attached_file: "Waiting for its attached file check",
 };
 
 function holdReasonOf(item) {

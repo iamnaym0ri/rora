@@ -154,8 +154,14 @@ import {
   filterVerseChatMessages,
   filterComments,
   filterSinglePost,
+  filterPosts,
   moderateComment,
 } from "../moderationArch/moderationHooks.js";
+import {
+  PERSONA_POST_SCAN_CAP,
+  filterPostItemsForReader,
+  filterPostRowsForReader,
+} from "./services/postReaderAccess.js";
 import { mutateOwnedComment } from "../shared/commentMutationModel.js";
 import { applyContentAccess, guardSingleContent } from "../roraArch/services/contentAccessService.js";
 import { classifyContent, readEnforcedClassification } from "../roraArch/contracts/contentEligibility.js";
@@ -9908,13 +9914,18 @@ export async function getVerseUserProfile(req, res) {
       showBackerBadge: target.show_backer_badge !== false,
     });
 
-    // Authoritative post total (DB COUNT) for the profile "Posts" stat.
+    // Authoritative post total (DB COUNT) for the profile "Posts" stat. PS-SEC-API-071 sibling: another viewer's
+    // count is the number of posts they may read (the persona list's own total), never the raw COUNT, which
+    // counted Only-me, held and removed posts.
     let postsCount = 0;
     try {
-      postsCount = await verseModel.countSubAccountPosts({
-        verseType,
-        subAccId: target.id,
-      });
+      postsCount = isOwnPersona(me, target)
+        ? await verseModel.countSubAccountPosts({
+          verseType,
+          subAccId: target.id,
+        })
+        : await readablePersonaPostRows({ viewerSubAcc: me, targetSubAcc: target, verseType, accountPrivacy: false })
+          .then(({ visible, capped }) => (capped ? PERSONA_POST_SCAN_CAP : visible.length));
     } catch (countErr) {
       logger.warn(
         { err: countErr, context: "getVerseUserProfile.postsCount" },
@@ -13367,6 +13378,29 @@ async function fetchBoundedRelated({
  *
  * @returns {Promise<object|null>} the response body, or null to decline.
  */
+/**
+ * PS-SEC-API-071 / #286 (release 2.2.3): the AUTHOR's Post Focus read of their own held post.
+ *
+ * verse_post_detail_v1 keeps only rows whose moderation state is visible, so a post under a publication hold
+ * (soft_hidden / pending_review) or a person's review was unfindable by identity, its author included ("Post not
+ * found"), although cs6-send .5 lists Post Focus as an author read. When the detail answers nothing, the author,
+ * through their own persona in this Verse and the same Verse scope as the RPC, gets the row through the read
+ * filter's owner view. A removed post stays not found. Anyone else: unchanged (not found).
+ */
+async function fetchAuthorHeldPostDetail({ postId, userId, subAcc, verseType, verseId }) {
+  if (subAcc?.id == null || userId == null) return null;
+  const raw = await verseModel.getVersePost({ userId, postId: Number(postId) });
+  const row = Array.isArray(raw) ? raw[0] : raw;
+  if (!row?.id) return null;
+  if (Number(row.user_id) !== Number(userId) || String(row.verse_subaccount_id) !== String(subAcc.id)) return null;
+  if (verseId != null && String(row.verse_id) !== String(verseId)) return null;
+  const own = await filterSinglePost(row, userId);
+  const seen = own?._moderation?.viewerVisibility;
+  if (!own || seen === "removed_notice" || seen === "stripped") return null;
+  const parts = await verseModel.fetchOwnPostDetailParts({ postId: row.id, userId, verseType });
+  return { ...own, ...parts, moderation_state: own._moderation?.moderationState ?? null };
+}
+
 async function servePostFocusFromPrimitives({
   ctx, obs, traceId, subAcc, postId, relatedLimit,
 }) {
@@ -13378,11 +13412,11 @@ async function servePostFocusFromPrimitives({
   // predefined verse's row id would make a real post unfindable by identity.
   const verseId = await resolveCandidateVerseId(ctx.verseId ?? null);
 
-  const detail = await obs.track(
+  const detail = (await obs.track(
     "postDetail",
     () => verseModel.fetchPostDetail({ postId, userId, verseType, verseId }),
     { roundTrips: 1 },
-  );
+  )) || await fetchAuthorHeldPostDetail({ postId, userId, subAcc, verseType, verseId });
   if (!detail) return { notFound: true };
 
   // THE AUTHORITY PASS. The SQL applied moderation and the predefined-path
@@ -13457,6 +13491,8 @@ async function servePostFocusFromPrimitives({
       focus_mode: post.focus_mode ?? null,
       composition_mode: post.composition_mode ?? null,
       video_duration_class: post.video_duration_class ?? null,
+      // Only on the author's own held post (fetchAuthorHeldPostDetail): the read filter's owner annotation.
+      ...(post._moderation ? { _moderation: post._moderation } : {}),
     }),
     breakdown,
     related: related.map((row) => projectVersePostForResponse(projectRelatedItem(row))),
@@ -16864,13 +16900,19 @@ export async function listBoards(req, res) {
       ? boards
       : (boards || []).filter((b) => !b?.isPrivate);
 
+    // PS-SEC-API-071 sibling: the reader rule once over every preview item (the viewer's own posts are kept).
+    const readableItemIds = new Set((await filterPostItemsForReader(
+      (safeBoards || []).flatMap((board) => (Array.isArray(board?.items) ? board.items : [])),
+      { viewerSubAcc },
+    )).map((item) => String(item.id)));
+
     const boardsWithVisibleItems = await Promise.all(
       (safeBoards || []).map(async (board) => {
         const items = Array.isArray(board?.items) ? board.items : [];
         if (!items.length) return board;
 
         const visibleItems = await filterPostsByPrivateAccess({
-          posts: items,
+          posts: items.filter((item) => readableItemIds.has(String(item?.id))),
           viewerSubAcc,
           verseType,
         });
@@ -16973,8 +17015,9 @@ export async function getBoard(req, res) {
 
     let safeBoard = board;
     if (Array.isArray(board?.items) && board.items.length) {
+      // PS-SEC-API-071 sibling: the reader rule for every board item (the viewer's own posts are kept).
       const visibleItems = await filterPostsByPrivateAccess({
-        posts: board.items,
+        posts: await filterPostItemsForReader(board.items, { viewerSubAcc }),
         viewerSubAcc,
         verseType,
       });
@@ -17436,6 +17479,44 @@ export async function getMyBoardSavesForPost(req, res) {
   }
 }
 
+function isOwnPersona(viewerSubAcc, targetSubAcc) {
+  if (viewerSubAcc?.id == null || targetSubAcc?.id == null) return false;
+  return String(viewerSubAcc.id) === String(targetSubAcc.id);
+}
+
+/**
+ * PS-SEC-API-071: a persona's posts as another viewer may read them. The reader rule (postReaderAccess.js:
+ * moderation visible and released, visibility admits the viewer), then lifecycle, contact and privacy
+ * (filterPostsByPrivateAccess), run over the persona's WHOLE list before the page is cut, so the page, its offset
+ * and the total count only readable posts: a short page never ends paging early and the total never counts a post
+ * the viewer can't see. Beyond PERSONA_POST_SCAN_CAP posts the total is not claimed.
+ */
+async function readablePersonaPostRows({ viewerSubAcc, targetSubAcc, verseType, accountPrivacy = true }) {
+  const keys = await verseModel.listSubAccountPostAccessKeys({
+    verseType,
+    subAccId: targetSubAcc.id,
+    cap: PERSONA_POST_SCAN_CAP + 1,
+  });
+  const capped = keys.length > PERSONA_POST_SCAN_CAP;
+  const readable = await filterPostRowsForReader(capped ? keys.slice(0, PERSONA_POST_SCAN_CAP) : keys, { viewerSubAcc });
+  // The list also applies account privacy; the profile's "Posts" count does not (a private account's count stays
+  // the number of its released public posts, as before for its public ones), but lifecycle and blocks still apply.
+  const visible = accountPrivacy
+    ? await filterPostsByPrivateAccess({ posts: readable, viewerSubAcc, verseType })
+    : await filterContactContent(await filterLifecycleContent(readable, "post"), viewerSubAcc?.user_id, "post");
+  return { visible, capped };
+}
+
+async function listPersonaPostsForReader({ viewerSubAcc, targetSubAcc, verseType, limit, offset }) {
+  const lim = Math.max(1, Math.min(Number(limit) || 50, 200));
+  const off = Math.max(0, Number(offset) || 0);
+  const { visible, capped } = await readablePersonaPostRows({ viewerSubAcc, targetSubAcc, verseType });
+  const { items, metadataById } = await verseModel.listSubAccountPostsByIds({
+    ids: visible.slice(off, off + lim).map((row) => row.id),
+  });
+  return { items, metadataById, total: capped ? undefined : visible.length };
+}
+
 export async function getSubAccountPosts(req, res) {
   try {
     // PHASE-4: kernel-provided runtime context.
@@ -17474,6 +17555,21 @@ export async function getSubAccountPosts(req, res) {
       return res.status(403).json({ error: "Account is private", privacy: access });
     }
 
+    // PS-SEC-API-071: another viewer gets only what the feed and Post Focus would give them.
+    if (!isOwnPersona(me, target)) {
+      const page = await listPersonaPostsForReader({ viewerSubAcc: me, targetSubAcc: target, verseType, limit, offset });
+      const { items: permittedPosts } = await applyContentAccess(
+        page.items.map(projectVersePostForResponse), req,
+        { metadataOf: (post) => page.metadataById.get(String(post?.id)) ?? null },
+      );
+      return res.json({
+        ok: true,
+        posts: permittedPosts,
+        total: offset ? undefined : page.total,
+        privacy: access,
+      });
+    }
+
     const posts = await verseModel.listSubAccountPosts({ verseType, subAccId, limit, offset });
 
     // Authoritative total for the "Posts" stat — only on the first page so
@@ -17487,9 +17583,14 @@ export async function getSubAccountPosts(req, res) {
       }
     }
 
+    // The author's own list (#286): every own post, through the read filter's owner view, so a held post renders
+    // as posted and only a removed one carries its notice (`_moderation`, as on every other owner read).
+    const ownView = (await filterPosts(posts, userId)).map((post) => (
+      post?._moderation?.viewerVisibility === "removed_notice" ? { ...post, mediaUrl: null } : post));
+
     return res.json({
       ok: true,
-      posts: posts.map(projectVersePostForResponse),
+      posts: ownView.map(projectVersePostForResponse),
       total,
       privacy: access,
     });
@@ -17545,8 +17646,10 @@ export async function getSubAccountSavedPosts(req, res) {
       limit,
       offset,
     });
+    // PS-SEC-API-071 sibling: a saved post is another person's post; the reader rule applies (the viewer's own
+    // posts are kept).
     const visiblePosts = await filterPostsByPrivateAccess({
-      posts: savedPosts,
+      posts: await filterPostItemsForReader(savedPosts, { viewerSubAcc: me }),
       viewerSubAcc: me,
       verseType,
     });

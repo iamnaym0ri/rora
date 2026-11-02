@@ -1,0 +1,19 @@
+# Security Node Suites on 67452fb5218532aedc713e2710cc535545b0a69f (as CI: disposable postgres:17, backend-logic/tests/*.pgproof.mjs, the workflow's list in order)
+childSafetyL1Evidence rc=0 pass=28 fail=0 :: childSafetyL1Evidence.pgproof: 28 checks passed
+heldTexts rc=0 pass=20 fail=0 :: 20 passed, 0 failed
+accountDeletionReview rc=0 pass=11 fail=0 :: 11 passed, 0 failed
+takedownRequests rc=0 pass=16 fail=0 :: 16 passed, 0 failed
+leastPrivilegeGrants rc=0 pass=10 fail=0 :: 10 passed, 0 failed
+auditReaderRole rc=0 pass=19 fail=0 :: 19/19 checks passed
+parentLinks rc=0 pass=19 fail=0 :: 19 passed, 0 failed
+parentControls rc=0 pass=30 fail=0 :: 30 passed, 0 failed
+ageSignalSequences rc=0 pass=11 fail=0 :: 11 passed, 0 failed
+migration21OauthIdentities rc=0 pass=16 fail=0 :: migration21OauthIdentities.pgproof: all checks passed
+rollbackLockFirst rc=0 pass=33 fail=0 :: rollbackLockFirst.pgproof: all checks passed
+verseChatOperations rc=0 pass=23 fail=0 :: verseChatOperations.pgproof: all checks passed
+mediaPrescreen rc=0 pass=10 fail=0 :: mediaPrescreen.pgproof: all checks passed
+mediaRecheck rc=0 pass=16 fail=0 :: mediaRecheck.pgproof: all checks passed
+hubReceiptTombstones rc=0 pass=9 fail=0 :: hubReceiptTombstones.pgproof: all checks passed
+composerStageConsumers rc=0 pass=14 fail=0 :: composerStageConsumers.pgproof: all checks passed
+readerWorkFileStages rc=0 pass=32 fail=0 :: all steps passed
+total checks 317; 17/17 rc=0 fail=0

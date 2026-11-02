@@ -533,11 +533,20 @@ export const AUTOMATED_HOLD_REASONS = Object.freeze([
  * releasable_v1`: only a block the worker could release is `automated`;
  * anything with reason codes, a gate error or a human hold reason is `human`.
  */
+/**
+ * Hold reasons released by the database with no person, other than by the worker (PS-FUNC-ADMIN-069): a Reader work
+ * held only for its claimed files (migration 27, `awaiting_attached_file`) is released by 27's rule when every file
+ * clears and removed when one is refused. It is "checking" for its stage, NOT a worker auto-release reason, so it is
+ * deliberately absent from AUTOMATED_HOLD_REASONS (which mirrors the worker's SQL).
+ */
+export const FILE_CHECK_HOLD_REASONS = Object.freeze(["awaiting_attached_file"]);
+
 export function holdStageOf(block) {
   if (!block || typeof block !== "object") return "human";
   const codes = Array.isArray(block.reasonCodes) ? block.reasonCodes : [];
   // A gate error, or a required check this deployment has switched off, waits
   // for a person: no worker will complete it.
   if (codes.length || ["gate_error", "required_capability_unavailable"].includes(block.operationalError)) return "human";
+  if (FILE_CHECK_HOLD_REASONS.includes(block.holdReason)) return "automated";
   return AUTOMATED_HOLD_REASONS.includes(block.holdReason) ? "automated" : "human";
 }

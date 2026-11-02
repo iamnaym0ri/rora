@@ -1,0 +1,28 @@
+{
+  "startedAt": "2026-11-02T06:51:24.513Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "since 2026-11-02T04:51:00Z": {
+      "awaiting_review": 1,
+      "released": 7
+    },
+    "since 2026-11-02T04:51:56Z": {
+      "awaiting_review": 1,
+      "released": 6
+    },
+    "since 2026-11-02T04:52:03Z": {
+      "released": 6
+    },
+    "since 2026-11-02T04:52:35Z": {
+      "released": 5
+    },
+    "since 2026-11-02T04:52:46Z": {
+      "released": 5
+    },
+    "since 2026-11-02T04:53:00Z": {
+      "released": 5
+    }
+  }
+}

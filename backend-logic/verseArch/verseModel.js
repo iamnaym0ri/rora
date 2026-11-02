@@ -1720,6 +1720,37 @@ export async function fetchPostDetail({ postId, userId, verseType, verseId = nul
   return Array.isArray(data) ? data[0] || null : data || null;
 }
 
+/**
+ * PS-SEC-API-071 / #286 (release 2.2.3): the parts of a verse_post_detail_v1 row that are not on rora_posts, for
+ * the AUTHOR's Post Focus read of their own held post (verseService fetchAuthorHeldPostDetail). The same values
+ * the RPC builds: the author's account card, the like count and the viewer's like, the top-level comment count and
+ * the post's feature row (label and embedding presence).
+ */
+export async function fetchOwnPostDetailParts({ postId, userId, verseType }) {
+  const id = Number(postId);
+  const [account, picture, likes, mine, comments, feature] = await Promise.all([
+    supabase.from("rora").select("id, username, name").eq("id", userId).maybeSingle(),
+    supabase.from("user_profiles").select("profile_picture").eq("user_id", userId).limit(1),
+    supabase.from("rora_post_likes").select("user_id", { count: "exact", head: true }).eq("post_id", id),
+    supabase.from("rora_post_likes").select("user_id", { count: "exact", head: true }).eq("post_id", id).eq("user_id", userId),
+    supabase.from("rora_comments").select("id", { count: "exact", head: true }).eq("post_id", id).is("parent_comment_id", null),
+    supabase.from("verse_feed_post_features").select("top_aesthetic, top_aesthetic_sim, img_emb, txt_emb")
+      .eq("post_id", id).eq("verse_type", verseType).maybeSingle(),
+  ]);
+  for (const result of [account, picture, likes, mine, comments, feature]) if (result.error) throw result.error;
+  const user = account.data || null;
+  return {
+    user_profile: { id: user?.id ?? Number(userId), username: user?.username ?? null,
+      pfp: picture.data?.[0]?.profile_picture ?? null, name: user?.name ?? null },
+    like_count: Number(likes.count || 0),
+    liked_by_me: Number(mine.count || 0) > 0,
+    comment_count: Number(comments.count || 0),
+    top_aesthetic: feature.data?.top_aesthetic ?? null,
+    top_aesthetic_sim: feature.data?.top_aesthetic_sim ?? null,
+    has_embedding: (feature.data?.img_emb ?? feature.data?.txt_emb) != null,
+  };
+}
+
 export async function getFeedPostFeatures(postIds, verseType) {
   if (!postIds?.length) return [];
   const { data, error } = await supabase
@@ -3251,6 +3282,55 @@ export async function countSubAccountPosts({ verseType, subAccId }) {
   if (q.error) throw q.error;
 
   return Math.max(0, Number(q.count || 0));
+}
+
+/**
+ * PS-SEC-API-071 (release 2.2.3): the access keys of EVERY post of a persona, newest first with a stable
+ * tie-break, for a reader who is not the persona. Only the columns the reader rule needs (no text, no media), so
+ * the rule can run over the whole list before a page is cut: a page and its total then count only what that
+ * reader may see. Reads at most `cap` rows.
+ */
+export async function listSubAccountPostAccessKeys({ verseType, subAccId, cap = 5001 }) {
+  const max = Math.max(1, Number(cap) || 1);
+  const rows = [];
+  for (let off = 0; off < max; off += 1000) {
+    const q = await supabase
+      .from("rora_posts")
+      .select("id, user_id, verse_id, verse_subaccount_id, visibility, created_at")
+      .eq("verse_type", verseType)
+      .eq("verse_subaccount_id", subAccId)
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(off, Math.min(off + 1000, max) - 1);
+    if (q.error) throw q.error;
+    const page = q.data || [];
+    rows.push(...page);
+    if (page.length < Math.min(1000, max - off)) break;
+  }
+  return rows;
+}
+
+/**
+ * PS-SEC-API-071: one page of a persona's posts by id, in the order given, in the same item shape as
+ * listSubAccountPosts. `metadataById` carries each row's metadata for the age check only; it is never part of an
+ * item.
+ */
+export async function listSubAccountPostsByIds({ ids = [] }) {
+  const order = (ids || []).map(String);
+  if (!order.length) return { items: [], metadataById: new Map() };
+  const q = await supabase
+    .from("rora_posts")
+    .select(
+      "id, verse_type, verse_subaccount_id, post_type, text_content, media, like_count, comment_count, view_count, save_count, created_at, metadata"
+    )
+    .in("id", order);
+  if (q.error) throw q.error;
+  const byId = new Map((q.data || []).map((row) => [String(row.id), row]));
+  const rows = order.map((id) => byId.get(id)).filter(Boolean);
+  return {
+    items: rows.map(_boardPostToItem),
+    metadataById: new Map(rows.map((row) => [String(row.id), row.metadata ?? null])),
+  };
 }
 
 /**
