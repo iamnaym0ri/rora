@@ -671,3 +671,7 @@ Source/fixture implementation complete: stage deadlines, no-progress watchdog, s
 ## Release2.2.4 final client, server fold #1827
 
 See release224-final-client.md and evidence/release224-final. Server f6b4e0fb incorporated once;357bindings pass. Added explicit #1821 Aesthetic discard-stage cleanup and reconciled11stale test files. Focused237pass;whole2112pass/4existingmacOS skips/0fail;lint0errors114warnings;ordinary build PASS. Exact-head CI receipt is in the final relay handoff.740 stays fixed-unverified, PS-3.26 in_progress; no phone or production action.
+
+Publication update: candidate938dbc1ce is client-work only. Backend workflow legal job is conditionally skipped on this role branch even manual dispatch (backend-suites.yml:148); exact CI receipt is evidence/release224-final/ci-exact-head.json. Local357binding guard passes. Coordinator CI scheduling decision needed; no product work remains, no owner action needed, no bypass or extra branch pushed.
+
+Final CI receipt on product938dbc1ce:9 jobs successful, Legal Artifact Integrity skipped by condition; Public Schema Exposure also conditionally skipped. Backend Vitest completed successfully. No known failing test carried.

@@ -2,11 +2,13 @@
 
 ## 1. RESUME HERE
 
-Phase 3, release2.2.4. Task android-incorporate-server, execution android-mvzm7bmc-vdka5, causation e62cab5f-726e-4da6-b78f-8e1aa91b3ab6 (#1827). Managed C:/rw/main-b4, android/platform-sweep. Prior handoff #1825 was the 3b011931 contract request. Exact server f6b4e0fb6f0203abf59449f00b6d90758b623fa8 incorporated ONCE at merge1e9175477682e536d680e4153bd0d975afd14002. Final cumulative client-source is the commit containing this context; exact head/CI URLs and handoff sequence are in this execution's relay receipt. On retry first check that receipt; never duplicate a published handoff.
+Phase 3, release2.2.4. Task android-incorporate-server, execution android-mvzm7bmc-vdka5, causation e62cab5f-726e-4da6-b78f-8e1aa91b3ab6 (#1827). Managed C:/rw/main-b4, android/platform-sweep. Prior handoff #1825 was the 3b011931 contract request. Exact server f6b4e0fb6f0203abf59449f00b6d90758b623fa8 incorporated ONCE at merge1e9175477682e536d680e4153bd0d975afd14002. Product candidate938dbc1ce7eb0a5fed53ca2bfb52729c2456c78b is pushed. This later context/receipt commit changes docs only. Handoff is client-work, NOT finalclient-source: CI scheduling gate below remains. Exact handoff sequence is in this execution's relay receipt. On retry first check that receipt; never duplicate a published handoff.
 
 ## 2. Next step
 
-Review ONE cumulative client delta from f147a603bdddcc5e4b3a200181e975c6bc0e6abc, then iMac physical parity by the coordinator's release2.2.4 scheduling. All357 legal bindings match, activationAllowed=false, BOUND FILES FINAL: yes; no further fold requested. Check exact-head CI receipt before publication (every required job must be green); do not infer CI from local checks. No more incorporation of f6b4e0fb. Keep heldPostReads fixture f3a1ada4 unchanged.
+COORDINATOR DECISION NEEDED (no owner action): backend-suites.yml:148 skips Legal Artifact Integrity on android/platform-sweep, even workflow_dispatch. Final source gate explicitly requires that job green. On candidate938dbc1ce: Baseline41507738077 and Secret41507737826 pass; Backend dispatch41507866804 has Legal job125491688508 skipped, Security Node, Embed Worker and Vitest all passed (nine jobs green; do not rerun them blindly). Local ordinary build verifies all357bindings, but is not substituted for the missing CI job. Coordinator must schedule an authorized CI path on the exact candidate or reconcile role-branch versus assembly CI requirement; server owns workflow changes if needed. Do not change workflows, push another branch, merge more server code or repeat product work. Hold the next fix turn until that decision. Publish one client-work with this unresolved gate, not blocked or finalclient-source.
+
+Once resolved: review ONE cumulative client delta from f147a603bdddcc5e4b3a200181e975c6bc0e6abc, then iMac physical parity. All357 legal bindings match, activationAllowed=false, BOUND FILES FINAL: yes; no further fold requested. Keep heldPostReads fixture f3a1ada4 unchanged. Exact CI results/URLs in evidence/release224-final/ci-exact-head.json and release224-final-client.md; do not infer later-head CI from this product-head result.
 
 ## 3. Done / open
 
@@ -32,7 +34,7 @@ All3generatedDownloads hasheschecked, removedandabsent17:30:01â€“02. No new
 
 Onlyandroid/platform-sweep, all Vercel deploymentEnabled=false. Twelve inherited untracked entries preserved; exact-index snapshot excludes them. No main/prod-pin push, production deploy/env/SQL/migration application, email, phone, store action, other checkout/session/daemon, subagent or board polling. No rebuild/reinstall oldR or social replay. Snapshot/logs output/release224-client/source and output/release224-final. No guard bypass. Phone preservation and social ledger unchanged.
 
-MAIN UI TOUCHED: carried740 Main/Look Into recovery; this turn only requested Aesthetic discard cleanup. Skills: none newly applied. Source/fixture, independent review, installed/live and owner acceptance remain separate. Update pinboardPS-3.26 in_progress; publish exactly ONE client-source after green exact-head CI, then end.
+MAIN UI TOUCHED: carried740 Main/Look Into recovery; this turn only requested Aesthetic discard cleanup. Skills: none newly applied. Source/fixture, independent review, installed/live and owner acceptance remain separate. Update pinboardPS-3.26 in_progress; publish exactly ONE client-work carrying the CI scheduling stop, then end.
 
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/release224-final-client.md
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/release224-final/

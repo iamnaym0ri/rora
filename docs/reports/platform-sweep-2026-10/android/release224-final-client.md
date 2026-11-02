@@ -1,8 +1,14 @@
 # Release 2.2.4 final client source
 
-Task `android-incorporate-server`, execution `android-mvzm7bmc-vdka5`, input #1827 (`e62cab5f-726e-4da6-b78f-8e1aa91b3ab6`). Review delta base: `f147a603bdddcc5e4b3a200181e975c6bc0e6abc`. The final source is the commit containing this report; its exact SHA and exact-head CI receipt are in the relay handoff.
+Task `android-incorporate-server`, execution `android-mvzm7bmc-vdka5`, input #1827 (`e62cab5f-726e-4da6-b78f-8e1aa91b3ab6`). Review delta base: `f147a603bdddcc5e4b3a200181e975c6bc0e6abc`. Product candidate: `938dbc1ce7eb0a5fed53ca2bfb52729c2456c78b`. This later receipt changes documentation only. Publication remains **client-work**, pending the coordinator's CI scheduling decision below.
 
 ## Outcome and scope
+
+**Unresolved CI scheduling gate:** `.github/workflows/backend-suites.yml:148` runs Legal Artifact Integrity only on a pull request, main/master, or a ref ending `-r`. Dispatching the test-only workflow on the authorized `android/platform-sweep` branch still skips that job. Candidate 938dbc1ce passes Frontend Lint And Build (including its 357-binding guard), Backend Syntax, Protected Data, Admin, both Secret Scan jobs, Security Node Suites and Embed Worker Proofs. Backend Vitest also passed: all nine jobs that ran are green. See `evidence/release224-final/ci-exact-head.json` for the completed exact-product-head receipt. Legal job 125491688508 is **skipped**, never claimed green. The separately conditionally skipped Public Schema Exposure job is also not claimed as a pass.
+
+The coordinator explicitly requires the Legal Artifact Integrity CI job green on the exact client head. Local legal/build success is not substituted for that requirement. Requested action: coordinator schedules an authorized CI path for this exact product candidate or explicitly reconciles the role-branch versus assembly CI requirement; server owns workflow changes if needed. No workflow, release guard, extra branch or production path was changed to work around the condition. No owner action is needed, so this is normal progress, not blocked. Hold another client fix turn until that scheduling decision; no product work remains from this input.
+
+CI runs on 938dbc1ce: [Baseline 41507738077](https://github.com/iamnaym0ri/rora/actions/runs/41507738077), [Secret Scan 41507737826](https://github.com/iamnaym0ri/rora/actions/runs/41507737826), [Backend dispatch 41507866804](https://github.com/iamnaym0ri/rora/actions/runs/41507866804). The dispatch is test-only and does not satisfy the release tool's requirement for push-run CI on the later assembly commit.
 
 Merged only the requested server source `f6b4e0fb6f0203abf59449f00b6d90758b623fa8` into client `3b01193147298def40419770b18b569e76111a3b`, in merge `1e9175477682e536d680e4153bd0d975afd14002`. Four input artifacts match the supplied hashes. The merge itself preserves the complete frontend tree of 3b011931. The fold resolves all 357 legal bindings; `activationAllowed=false`. No guard bypass or additional binding refresh.
 
