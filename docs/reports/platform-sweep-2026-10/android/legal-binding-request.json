@@ -73,18 +73,22 @@
     },
     "rora-frontend/src/platform/composerStages.js": {
       "current": "9692dd8c3cd78ee47fdf8ce657e0b51202bf2c35d32a7630fbbc43f491d74d66",
-      "required": "9692dd8c3cd78ee47fdf8ce657e0b51202bf2c35d32a7630fbbc43f491d74d66"
+      "required": "92d7955bc1c75756acb422ada8b850df131cac6c0ffbbaa563aa10523ef6617b"
     },
     "rora-frontend/src/blocks/features/reader/readerWorkFileStage.js": {
       "current": "66f2bbae3d0b3c6e9e3d3928760b0e54b65c01c8d434583bc16f4c232313a0e2",
       "required": "66f2bbae3d0b3c6e9e3d3928760b0e54b65c01c8d434583bc16f4c232313a0e2"
+    },
+    "rora-frontend/src/platform/useComposerStages.js": {
+      "current": "53a04334bc2d7521bea2ae4e0777542a548fe86ec1899d626c819800c8213770",
+      "required": "cc16f8cd1bf9853706441ab555261250123a0f17ebb67a27aa84504466545085"
     }
   },
-  "instruction": "Resolved: every requested binding matches the final incorporated server source and client git blobs. No further fold requested. Keep activationAllowed=false.",
-  "candidate": "Release 2.2.2 complete client implementation: Reader stage .2 and quiet rollback retention; cumulative 065/066/#286/Look Into/R221-A2",
+  "instruction": "Fold only the two changed platform module hashes for PS-FUNC-WEB-068 into the reviewed server source. All other cumulative entries carry. Keep activationAllowed=false.",
+  "candidate": "Release 2.2.2 PS-FUNC-WEB-068 delta from reviewed client7dfa382b; all accepted facets carry.",
   "reviewBase": "9b6e919c8eaa68512aacb5051bcf8b9d3d942e00",
   "boundFilesFinal": true,
-  "status": "RESOLVED: 19/19 cumulative entries match; all352 source bindings pass the ordinary build. BOUND FILES FINAL: yes.",
+  "status": "REQUESTED: two changed bound files; ordinary build stops on exactly those two source_mismatch entries. BOUND FILES FINAL: yes.",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
@@ -124,5 +128,6 @@
     }
   },
   "newFiles": {},
-  "note": "Final cumulative 2.2.2 source includes the reviewed 6923ae85 Reader release guard and 700de4fb binding fold. Reader wire .2 unchanged; no client edits during final incorporation. Prior request history is retained in git."
+  "note": "Server client-contract #1742 requires status-first recovery for frozen Verse post stages. No server API change is requested; composer-stage .2 remains the wire contract. Current server700de4fb, client review base7dfa382b.",
+  "deltaReviewBase": "7dfa382b983809ab185d643ccb4bc4066b3ffba0"
 }

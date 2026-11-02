@@ -1,0 +1,6 @@
+{"case":"next post with NEW media, same Verse composer","outcome":"Publication is not confirmed. Check the saved post before sending again.","statusReadsOfFrozenSlot":0}
+{"case":"six days later","outcome":"Publication is not confirmed. Check the saved post before sending again."}
+{"case":"after the 7-day draft TTL","outcome":"allowed"}
+{"case":"definite 429 at Create (nothing written; server slot still stored)","fenceReleased":false,"serverSlot":"stored","sameFileRetry":"Publication is not confirmed. Check the saved post before sending again.","newFilePost":"Publication is not confirmed. Check the saved post before sending again."}
+{"case":"negative control: text-only post","path":"useComposerStages.post line 26: no File in media -> axios.post directly (no select/freeze)"}
+PROBE OK

@@ -1,0 +1,47 @@
+[
+  {
+    "name": "negative-old-head",
+    "exitCode": 1,
+    "caught": true
+  },
+  {
+    "name": "negative-published",
+    "exitCode": 1,
+    "caught": true
+  },
+  {
+    "name": "negative-stored-new-operation",
+    "exitCode": 1,
+    "caught": true
+  },
+  {
+    "name": "negative-raced-new-slot",
+    "exitCode": 1,
+    "caught": true
+  },
+  {
+    "name": "negative-mixed-published",
+    "exitCode": 1,
+    "caught": true
+  },
+  {
+    "name": "negative-unknown-expired",
+    "exitCode": 1,
+    "caught": true
+  },
+  {
+    "name": "negative-expired-kept",
+    "exitCode": 1,
+    "caught": true
+  },
+  {
+    "name": "negative-source-mismatch",
+    "exitCode": 1,
+    "caught": true
+  },
+  {
+    "name": "negative-text-only",
+    "exitCode": 1,
+    "caught": true
+  }
+]

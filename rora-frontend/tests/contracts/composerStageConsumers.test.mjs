@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sourceFunction } from './cpSourceHarness.mjs';
-import { createComposerStages, COMPOSER_STAGE_VERSION as contract } from '../../src/platform/composerStages.js';
+import { createComposerStages, COMPOSER_STAGE_VERSION as contract, composerRecoveryError } from '../../src/platform/composerStages.js';
 import { createRecoveryStore } from '../../src/platform/recoveryStore.js';
 import { createSessionBoundary } from '../../src/platform/sessionBoundary.js';
 
@@ -25,10 +25,10 @@ function fixture() {
   const composerStages = createComposerStages({ store, boundary: nativeSessionBoundary, http: axios });
   return { nativeSessionBoundary, composerStages, calls, axios, uploadFinished, fail: () => { createFailure = true; } };
 }
-test('actual post hook starts at pick, then creates with refs only; lost creation never resends', async () => {
+test('actual post hook starts at pick, then creates with refs only; lost creation retries only on explicit same-slot Publish', async () => {
   const h = fixture(), effects = [], file = new File(['benign'], 'shape.png', { type: 'image/png' });
   const hook = sourceFunction('platform/useComposerStages.js', 'useComposerStages', {
-    ...h, useRef: () => ({ current: null }), useEffect: effect => effects.push(effect),
+    ...h, composerRecoveryError, useState: value => [value, () => {}], useRef: () => ({ current: null }), useEffect: effect => effects.push(effect),
   });
   const selected = hook({ scope: 'fixture', target: { kind: 'verse_post', verseType: 'anime', verseId: '5' }, files: [file] });
   effects.forEach(effect => effect());
@@ -40,7 +40,9 @@ test('actual post hook starts at pick, then creates with refs only; lost creatio
   assert.equal(sent.body.get('media'), null);
   assert.equal(JSON.parse(sent.body.get('meta')).stagedMedia.items[0].alt, 'shape');
   const count = h.calls.length;
-  await assert.rejects(selected.post('/verses/aesthetic/posts/create', form())); assert.equal(h.calls.length, count);
+  await assert.rejects(selected.post('/verses/aesthetic/posts/create', form()));
+  assert.equal(h.calls.length, count + 3, 'status, one explicit same-slot create, then status; no upload');
+  assert.equal(h.calls.filter(call => call.url.endsWith('/create')).length, 2);
 });
 test('actual Main create callback journals staged refs and no file before accepting a held author post', async () => {
   const h = fixture(), file = new File(['benign'], 'shape.png', { type: 'image/png' });

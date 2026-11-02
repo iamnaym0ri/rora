@@ -1,0 +1,54 @@
+TAP version 13
+# Subtest: 409 Create then status-first explicit retry: no automatic create or new slot
+not ok 1 - 409 Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 120.4327
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222-reader\\source\\rora-frontend\\tests\\contracts\\composerStageRecovery.test.mjs:77:60'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    2 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/tests/contracts/composerStageRecovery.test.mjs:80:81)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: 503 Create then status-first explicit retry: no automatic create or new slot
+not ok 2 - 503 Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 30.1467
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222-reader\\source\\rora-frontend\\tests\\contracts\\composerStageRecovery.test.mjs:77:60'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    2 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/tests/contracts/composerStageRecovery.test.mjs:80:81)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 615.1148

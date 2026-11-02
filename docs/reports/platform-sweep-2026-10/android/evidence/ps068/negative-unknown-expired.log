@@ -1,0 +1,92 @@
+TAP version 13
+# Subtest: 503: every frozen slot read, fence preserved; zero creates/uploads
+not ok 1 - 503: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 158.0516
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222-reader\\source\\rora-frontend\\tests\\contracts\\composerStageRecovery.test.mjs:95:90'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Publication is not confirmed/. Input:
+    
+    'Error: unreadable'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'unreadable'
+  stack: |-
+    file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/tests/contracts/composerStageRecovery.test.mjs:58:58
+    file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/tests/contracts/composerStageRecovery.test.mjs:99:92
+    Object.post (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/tests/contracts/composerStageRecovery.test.mjs:27:34)
+    ensure (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/src/platform/composerStages.js:97:34)
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/tests/contracts/composerStageRecovery.test.mjs:104:35)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: bare410: every frozen slot read, fence preserved; zero creates/uploads
+not ok 2 - bare410: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 40.1399
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222-reader\\source\\rora-frontend\\tests\\contracts\\composerStageRecovery.test.mjs:95:90'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Publication is not confirmed/. Input:
+    
+    'Error: unreadable'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'unreadable'
+  stack: |-
+    file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/tests/contracts/composerStageRecovery.test.mjs:58:58
+    file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/tests/contracts/composerStageRecovery.test.mjs:99:92
+    Object.post (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/tests/contracts/composerStageRecovery.test.mjs:27:34)
+    ensure (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/src/platform/composerStages.js:97:34)
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/tests/contracts/composerStageRecovery.test.mjs:104:35)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: reserved: every frozen slot read, fence preserved; zero creates/uploads
+not ok 3 - reserved: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 29.5259
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\output\\release222-reader\\source\\rora-frontend\\tests\\contracts\\composerStageRecovery.test.mjs:95:90'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /Publication is not confirmed/. Input:
+    
+    'Error: Attachment delivery is not confirmed. Your draft is kept.'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: 'Attachment delivery is not confirmed. Your draft is kept.'
+  stack: |-
+    failed (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/src/platform/composerStages.js:5:22)
+    ensure (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/src/platform/composerStages.js:104:116)
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (file:///C:/rw/main-b4/output/release222-reader/source/rora-frontend/tests/contracts/composerStageRecovery.test.mjs:104:35)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 0
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 767.0849

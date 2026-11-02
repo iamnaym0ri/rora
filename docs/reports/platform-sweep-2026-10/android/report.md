@@ -632,3 +632,8 @@ Server 3a0ffaad incorporated. Reader .2 and quiet rollback retention implemented
 ## Final cumulative release 2.2.2 client source (android-mvyloy0r-dz2kt)
 
 Server700de4fb incorporated once, including reviewed729 guard and final Reader binding. All352 legal hashes match; activationAllowed=false. Ordinary build PASS, focused117/117, lint0errors. Candidate from9b6e919c covers065/#286/066/all composers/Reader/Look Into/R221-A2. Full review packet: release222-final-client.md. Exact-head CI verdict accompanies client-source handoff; physical/live proof still pending.
+
+
+## PS-FUNC-WEB-068 frozen Verse post recovery
+
+Input#1742 on7dfa382b: source/fixture fix complete; focused145/145, restored46/46, nine negative runs caught, lint0errors. Ordinary build stops on two changed platform legal bindings; cumulative request sent for server fold before buildable client-source. All other accepted facets carry. See ps068-stage-recovery.md and evidence/ps068. No installed/live claim, Main UI change or production action.

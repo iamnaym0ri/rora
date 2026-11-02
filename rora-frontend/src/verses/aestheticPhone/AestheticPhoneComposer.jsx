@@ -590,7 +590,7 @@ export default function AestheticPhoneComposer({ verseName }) {
         },
       });
       if (!currentSubmission()) return;
-      discardSavedDraft();
+      if (!res?.data?.composerRecovered) discardSavedDraft();
       const respPostId =
         res?.data?.postId || res?.data?.id || res?.data?.post?.id || postId || null;
       // Phone branch of POST_CREATED in verseNav.jsx handles feed
@@ -788,10 +788,13 @@ export default function AestheticPhoneComposer({ verseName }) {
       ) : null}
 
 
-      {(fileRefusal || uploadError || recovery.notice || missingFiles.length > 0 && !media.some(item => item.file)) ? (
+      {(postStages.recovery || fileRefusal || uploadError || recovery.notice || missingFiles.length > 0 && !media.some(item => item.file)) ? (
         <div className="av-phone-composer__alert av-phone-composer__alert--error" role="alert" data-role="composer-upload-error">
-          <span>{fileRefusal ? unusableFileMessage(fileRefusal) : uploadError || recovery.notice || `Reselect your files: ${missingFiles.join(", ")}. Your text and settings were restored.`}</span>
-          {fileRefusal ? <button type="button" disabled={uploading} onClick={() => { setFileRefusal(''); setUploadError(''); }}>Remove refused files</button> : refusedFingerprint !== null ? null : (
+          <span>{postStages.recovery || (fileRefusal ? unusableFileMessage(fileRefusal) : uploadError || recovery.notice || `Reselect your files: ${missingFiles.join(", ")}. Your text and settings were restored.`)}</span>
+          {postStages.recovery ? <button type="button" disabled={uploading} style={{ minHeight: 48, minWidth: 48 }} onClick={async () => {
+            const res = await postStages.check();
+            if (res) emitIntent({ type: 'POST_CREATED', from: 'AestheticPhoneComposer', payload: { postId: null, mode: 'create' }, meta: { source: 'phone_composer' } });
+          }}>Check again</button> : fileRefusal ? <button type="button" disabled={uploading} onClick={() => { setFileRefusal(''); setUploadError(''); }}>Remove refused files</button> : refusedFingerprint !== null ? null : (
             <button type="button" onClick={retryFailedSubmit} data-role="composer-retry-all">
               <RefreshCcw size={14} /> Retry
             </button>

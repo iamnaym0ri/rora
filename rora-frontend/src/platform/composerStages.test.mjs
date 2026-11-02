@@ -87,9 +87,9 @@ test('definite file refusal remains refused across reloads without another reque
 test('unknown post creation freezes stages across reload, including changed selections', async () => {
   const h = harness(), picked = await h.stages.select(999, 'draft', h.target, [image()]);
   await h.stages.freeze(999, 'draft', h.target, picked.operationId);
-  const count = h.calls.length;
+  const count = h.calls.length; h.status('unknown');
   await assert.rejects(h.factory().select(999, 'draft', h.target, [image('new.png')]));
-  assert.equal(h.calls.length, count);
+  assert.equal(h.calls.length, count + 1); h.status('normal');
   await h.stages.refused(999, 'draft', h.target, picked.operationId);
   await h.stages.select(999, 'draft', h.target, [image('new.png')]);
 });

@@ -864,11 +864,11 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
         headers: { "Content-Type": "multipart/form-data" },
       });
       if (!currentSubmission()) return;
-      discardRefusal();
+      if (!res?.data?.composerRecovered) discardRefusal();
 
       const postId = res?.data?.postId || res?.data?.id || res?.data?.post?.id || null;
       try {
-        localStorage.removeItem(draftKey);
+        if (!res?.data?.composerRecovered) localStorage.removeItem(draftKey);
       } catch {
         // no-op
       }
@@ -1041,10 +1041,14 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
       </div>
 
 
-      {fileRefusal || error || refusalRecovery.notice || draft.missingFiles?.length ? (
+      {postStages.recovery || fileRefusal || error || refusalRecovery.notice || draft.missingFiles?.length ? (
         <div className="pc-alert pc-alert--error" role="alert">
           <div className="pc-alertTitle">Could not continue</div>
-          <div className="pc-alertMsg">{fileRefusal ? unusableFileMessage(fileRefusal) : error || refusalRecovery.notice || 'Reselect your files. Your text and settings were restored.'}</div>
+          <div className="pc-alertMsg">{postStages.recovery || (fileRefusal ? unusableFileMessage(fileRefusal) : error || refusalRecovery.notice || 'Reselect your files. Your text and settings were restored.')}</div>
+          {postStages.recovery ? <button className="pc-btn pc-btn--ghost" type="button" disabled={loading} style={{ minHeight: 48, minWidth: 48 }} onClick={async () => {
+            const res = await postStages.check();
+            if (res) { emitIntent({ type: 'POST_CREATED', payload: { postId: null } }); closeImmediately(); }
+          }}>Check again</button> : null}
           {fileRefusal && refusalRecovery.notice ? <div className="pc-alertMsg">{refusalRecovery.notice}</div> : null}
           {fileRefusal ? <button className="pc-btn pc-btn--ghost" type="button" disabled={loading} onClick={() => { saveRefusal(previous => ({ ...previous, code: '' })); setError(null); }}>Remove refused files</button> : null}
         </div>

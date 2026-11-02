@@ -175,7 +175,7 @@ export default function AtlasComposer({
         headers: { "Content-Type": "multipart/form-data" },
       });
       if (!owned()) return;
-      recovery.discard();
+      if (!res?.data?.composerRecovered) recovery.discard();
       const postId = res?.data?.postId || res?.data?.id || res?.data?.post?.id || (isEdit ? seedEntry.id : null);
       setBusy(false);
       // Published (or showing as before), or held for review; `mode` says
@@ -189,6 +189,7 @@ export default function AtlasComposer({
       // and Save waits until something changes.
       const failure = editErrorOutcome(err);
       if (failure.outcome === EDIT_OUTCOME.REFUSED) { setRefusedKey(contentKey); setError(failure.notice); return; }
+      if (err?.composerRecovery) { setError(err.message); return; }
       setError((!err?.response ? "The result is unknown. Check the Verse before trying again. " : "") + (err?.response?.data?.error || "Could not save this entry. Please try again."));
     }
   };
@@ -317,6 +318,10 @@ export default function AtlasComposer({
             ) : null}
           </div>
 
+          {postStages.recovery ? <div className="ca-cmsg">{postStages.recovery}<button type="button" className="ca-btn" disabled={busy} style={{ minHeight: 48, minWidth: 48 }} onClick={async () => {
+            const res = await postStages.check();
+            if (res) onSaved?.({ postId: null, post: null, outcome: EDIT_OUTCOME.VISIBLE, mode: 'create' });
+          }}>Check again</button></div> : null}
           {(error || recovery.notice || (missingFile && !file)) ? <div className="ca-cmsg">{error || recovery.notice || `Reselect ${missingFile}. Your text and settings were restored.`}</div> : null}
 
           <div style={{ display: "flex", gap: 9, marginTop: 8, flexWrap: "wrap" }}>
