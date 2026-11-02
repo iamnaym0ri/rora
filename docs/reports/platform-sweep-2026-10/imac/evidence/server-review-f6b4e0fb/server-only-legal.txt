@@ -1,0 +1,7 @@
+Expected guard exit 1; exactly six pending Android files:
+source_mismatch:rora-frontend/src/blocks/features/reader/readerWorkFileStage.js
+source_mismatch:rora-frontend/src/main/messages/lib/nativeAttachmentActions.js
+source_mismatch:rora-frontend/src/platform/ComposerRecoveryExit.jsx
+source_mismatch:rora-frontend/src/platform/composerStages.js
+source_mismatch:rora-frontend/src/platform/useComposerStages.js
+source_missing:rora-frontend/src/platform/stageTransport.js

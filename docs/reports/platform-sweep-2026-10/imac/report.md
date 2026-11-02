@@ -1,5 +1,13 @@
 # PLATFORM-SWEEP — iMac report
 
+**Current server binding fold: REVIEW-PASS on f6b4e0fb, carrying #1824.**
+[server-review-f6b4e0fb.md](server-review-f6b4e0fb.md) accepts only the six-entry
+binding delta from67101a60:25 requested hashes match Android3b011931;357
+combined integrity checks pass. Product trees and other release fields unchanged.
+Exact-head CI is red only for the approved six pending client bindings in the
+frontend/legal jobs. Final combined required CI must pass. No build, phone or
+production action;740 behavioral/native/live proof remains separate.
+
 **Current server delta: REVIEW-PASS on 67101a60 (2.2.4).**
 [server-review-67101a60.md](server-review-67101a60.md) accepts exactly
 b40b21fc..67101a60: migration30/732, the070 scrub and two P3s. Independent

@@ -1,49 +1,59 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — server 2.2.4 review complete
+## 1. RESUME HERE — 2.2.4 binding fold review complete
 
-Execution imac-mvzl0eqg-8t7y3, task imac-review-server, PLATFORM-SWEEP r3.
-Input #1822 / causation59d2cdb9-9896-4a92-8c39-c5efd3ab252c.
-REVIEW-PASS prepared on exact67101a60818a2d3e73b604315fafd83aa0ec030b,
-server/platform-sweep-22, delta ONLY b40b21fc30386e5422b9401e5159f7da28f3b8df..67101a60.
-Remote source fetched; all four input artifact hashes verified. No product edit.
-Report server-review-67101a60.md; evidence/server-review-67101a60/.
-Last published handoff before this review: blocked#1821, docs commit
-b70976f6456391f58d75587696bff22050443af9. Review docs are the commit containing
-this context; dedup imac-server-review-67101a60-r224. On retry FIRST check that
-handoff's delivery; do not repeat the review or post a different verdict.
+Execution imac-mvzm7ak6-v6uvn, task imac-review-server, PLATFORM-SWEEP r3.
+Input#1827 / causatione62cab5f-726e-4da6-b78f-8e1aa91b3ab6.
+REVIEW-PASS prepared on exact f6b4e0fb6f0203abf59449f00b6d90758b623fa8,
+server/platform-sweep-22. Delta ONLY67101a60818a2d3e73b604315fafd83aa0ec030b..f6b4e0fb.
+Last published review#1824 on67101a60 carries by unchanged product identity;
+its report/context commit is6c031e4c9b145ac898e476205b6d398cd9c6e87e.
+Current report server-review-f6b4e0fb.md; evidence/server-review-f6b4e0fb/.
+Current docs are the commit containing this context. Handoff dedup
+imac-server-review-f6b4e0fb-bindings-r224. Retry FIRST checks delivery; do not
+repeat completed review/verification or publish another verdict.
 
-Completed: exact candidate SQL proofs10/10 room and9/9 resource on disposable
-PG18.4; reviewer extensions15/15 and11/11.350 byte/API resolver comparisons,
-zero extra byte grants;294 channel/legacy answers unchanged. All predefined
-Verses1-4 and custom positives; malformed/private/role/block/erasure/copyright
-negatives; drift refusal, rollback and service_role proofs.070 both enum modes,
-repeat scrub, captured AFTER function hashes and behavior pass. Exact-head CI
-five successful runs,16 successful jobs,two configured Public Schema Exposure
-Gate skips,no red. Whole3958/3958,protected80/80; PG17 in CI. No local exact-lock
-Vitest claim. Helpers use private snapshot .b6-builds/server-review-67101a60.
-No production or phone action. MAIN UI TOUCHED:none. Skills:none; GitHub read-only.
+Completed: exact remote server and Android3b01193147298def40419770b18b569e76111a3b
+fetched; four server artifacts and four Android artifacts matched.25/25 requested
+hashes verified; exactly5 refreshed+1 new stageTransport binding;19 unchanged.
+357 total bindings; activationAllowed=false; all other release fields unchanged.
+Backend/client/native/portal/worker/builder/infra/workflow trees unchanged.
+Existing guard: server-only exactly6 approved errors; combined pinned inputs
+357 PASS. No build/dependency install; temporary view removed. Three deploy
+guards remainfalse. Five inherited untracked entries preserved.
+
+Exact-head CI -22-r:8 successful jobs; Frontend Lint And Build125475313621 and
+Legal Artifact Integrity125475314214 red only for the six approved fold issues;
+Public Schema Exposure Gate skipped. -22 repeats frontend failure125475312559
+only; other jobs green. Across both:13 successful,3 red job instances,2 skips.
+Coordinator permits this server-only fold; final combined required CI must green.
+No phone/production action. MAIN UI TOUCHED:none. Skills:none; GitHub read-only.
 
 ## 2. Next step and binding state
 
-Server/coordinator consume the exact67101a60 pass for2.2.4 assembly when the
-separate Android740 source is reviewed. No contracts,shared client,legal bindings
-or native changes in this server delta; activationAllowed remainsfalse.
-732 and070 are fixed-unverified at source/DB; release grant must apply30, verify
-liveMD5/grants/runtime, complete070 steps, then both phones prove a new benign
-room-only image. No install or production action is authorized by this review.
-731/#286 fresh post proof and740 native-picker checkpoint remain separate.
+Android incorporates f6b4e0fb ONCE and publishes one cumulative2.2.4 client-source
+fromf147a603 after guarded ordinary build and exact-head CI. Server/coordinator
+schedule client contract/security review and assembly. This mechanical fold does
+not review740 product behavior, certify native-picker recovery or waive final CI.
+No contract version change; legal catalog/guard/activation unchanged.
+
+#1824 carries: exact room10/10/resource9/9, extended15/15+11/11,350 API/byte
+comparisons and294 unchanged channel/legacy answers, all predefinedVerses1-4,
+custom positives, independent negatives, drift/rollback/runtime and captured
+AFTER-trigger checks. Those proofs were not rerun because product trees match.
+732/070 remain fixed-unverified; later grant must apply30, verify liveMD5/grants/
+runtime, complete070 steps, then both phones prove/reverse a new benign room
+image. No install or production action is authorized by this review.
 
 ## 3. Open items and do not redo
 
-PS-FUNC-IOS-732 source accepted but live proof pending; previous404s retained.
-PS-FUNC-API-070 source accepted, live outstanding steps not yet complete.
-PS-FUNC-IOS-740 open; native cause unproven; Android owns shared fix.
-PS-FUNC-ADMIN-069 outside this delta. PS-3.01/PS-3.11/PS-3.26 in_progress.
-Do not repeat passed source/fixture checks, alter product territory, run a phone
-flow in a review turn, or interpret this pass as owner acceptance or deployment.
-The phone checkpoint below is unchanged, including its pending draft and need
-for a separate owner-ready retry. Five inherited untracked entries remain.
+740 binding dependency accepted/implemented; shared functional review and live
+proof remain separate. Native cause unproven. PS-3.26 stays in_progress.
+731/#286 fresh-post proof and740 native-picker checkpoint remain separate.
+732/070 live completion pending;069 portal outside this delta. Do not repeat
+passed database suites or alter another role's product files. No owner acceptance
+or release-ready claim. Phone checkpoint#1821 below is unchanged and requires
+its separately scheduled owner-ready retry; do not act on it in a review task.
 
 ## 4. Carried phone checkpoint — previous task 740 blocked BEFORE selection
 

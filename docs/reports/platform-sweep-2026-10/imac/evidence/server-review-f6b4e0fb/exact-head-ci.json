@@ -1,0 +1,194 @@
+{
+  "source": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
+  "observedAt": "2026-11-02T18:54:51.192Z",
+  "method": "GitHub connector GET only; no rerun or mutation.",
+  "runs": [
+    {
+      "id": 41503086655,
+      "name": "Rora Baseline Checks",
+      "branch": "server/platform-sweep-22-r",
+      "sha": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/41503086655",
+      "jobs": [
+        {
+          "id": 125475313129,
+          "name": "Admin Control Plane",
+          "status": "completed",
+          "conclusion": "success",
+          "failedSteps": []
+        },
+        {
+          "id": 125475313621,
+          "name": "Frontend Lint And Build",
+          "status": "completed",
+          "conclusion": "failure",
+          "failedSteps": [
+            "Build frontend"
+          ]
+        },
+        {
+          "id": 125475313627,
+          "name": "Backend Syntax Gate",
+          "status": "completed",
+          "conclusion": "success",
+          "failedSteps": []
+        },
+        {
+          "id": 125475313659,
+          "name": "Protected Data Codec",
+          "status": "completed",
+          "conclusion": "success",
+          "failedSteps": []
+        },
+        {
+          "id": 125475315461,
+          "name": "Public Schema Exposure Gate",
+          "status": "completed",
+          "conclusion": "skipped",
+          "failedSteps": []
+        }
+      ]
+    },
+    {
+      "id": 41503086366,
+      "name": "Rora Baseline Checks",
+      "branch": "server/platform-sweep-22",
+      "sha": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/41503086366",
+      "jobs": [
+        {
+          "id": 125475312559,
+          "name": "Frontend Lint And Build",
+          "status": "completed",
+          "conclusion": "failure",
+          "failedSteps": [
+            "Build frontend"
+          ]
+        },
+        {
+          "id": 125475312787,
+          "name": "Backend Syntax Gate",
+          "status": "completed",
+          "conclusion": "success",
+          "failedSteps": []
+        },
+        {
+          "id": 125475312833,
+          "name": "Admin Control Plane",
+          "status": "completed",
+          "conclusion": "success",
+          "failedSteps": []
+        },
+        {
+          "id": 125475313016,
+          "name": "Protected Data Codec",
+          "status": "completed",
+          "conclusion": "success",
+          "failedSteps": []
+        },
+        {
+          "id": 125475314836,
+          "name": "Public Schema Exposure Gate",
+          "status": "completed",
+          "conclusion": "skipped",
+          "failedSteps": []
+        }
+      ]
+    },
+    {
+      "id": 41503086601,
+      "name": "Rora Backend Suites",
+      "branch": "server/platform-sweep-22-r",
+      "sha": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/41503086601",
+      "jobs": [
+        {
+          "id": 125475313644,
+          "name": "Backend Vitest (whole suite)",
+          "status": "completed",
+          "conclusion": "success",
+          "failedSteps": []
+        },
+        {
+          "id": 125475314126,
+          "name": "Embed Worker Proofs",
+          "status": "completed",
+          "conclusion": "success",
+          "failedSteps": []
+        },
+        {
+          "id": 125475314214,
+          "name": "Legal Artifact Integrity",
+          "status": "completed",
+          "conclusion": "failure",
+          "failedSteps": [
+            "Terms, privacy and every bound source match release.json"
+          ]
+        },
+        {
+          "id": 125475314365,
+          "name": "Security Node Suites",
+          "status": "completed",
+          "conclusion": "success",
+          "failedSteps": []
+        }
+      ]
+    },
+    {
+      "id": 41503086374,
+      "name": "Secret Scan",
+      "branch": "server/platform-sweep-22",
+      "sha": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/41503086374",
+      "jobs": [
+        {
+          "id": 125475314022,
+          "name": "History Secret Scan",
+          "status": "completed",
+          "conclusion": "success",
+          "failedSteps": []
+        },
+        {
+          "id": 125475314427,
+          "name": "Tracked Source Secret Guardrail",
+          "status": "completed",
+          "conclusion": "success",
+          "failedSteps": []
+        }
+      ]
+    },
+    {
+      "id": 41503086607,
+      "name": "Secret Scan",
+      "branch": "server/platform-sweep-22-r",
+      "sha": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/41503086607",
+      "jobs": [
+        {
+          "id": 125475313342,
+          "name": "History Secret Scan",
+          "status": "completed",
+          "conclusion": "success",
+          "failedSteps": []
+        },
+        {
+          "id": 125475313718,
+          "name": "Tracked Source Secret Guardrail",
+          "status": "completed",
+          "conclusion": "success",
+          "failedSteps": []
+        }
+      ]
+    }
+  ]
+}
