@@ -862,7 +862,7 @@ describe("R222-READER-RESOURCE-STAGE: Reader create and edit claim the owner's w
     body: { expectedUpdatedAt: "2026-10-03T12:00:00.000001+00:00", idempotencyKey: "00000000-0000-4000-8000-0000000000b1",
       changes: { body: "A harmless body", visibility: "public", reader: { title: "Fixture work", resourceIds } } } });
 
-  test("create: a stage still being checked is claimed (stageClaims written with the work), gated as pending, and the work posts", async () => {
+  test("create: a stage still being checked is claimed (stageClaims written with the work) and the WORK is held for it (729)", async () => {
     mocks.claims = claimed([STAGE], "pending");
     const response = await createReader([STAGE.toUpperCase()]);
     expect(response.statusCode).toBe(200);
@@ -870,8 +870,54 @@ describe("R222-READER-RESOURCE-STAGE: Reader create and edit claim the owner's w
     expect(mocks.creates[0].metadata.reader).toMatchObject({ resourceIds: [STAGE], stageClaims: [STAGE] });
     const [{ resources }] = (await gateCalls()).at(-1);
     expect(resources).toEqual([{ id: STAGE, moderationStatus: "pending" }]);
-    expect(response.body.review).toBeUndefined();
+    // PS-FUNC-API-729: held for its files in the same insert (the hold trigger materialises it; migration 27 decides it).
+    expect(mocks.creates[0].metadata.moderationGate).toMatchObject({ hold: true, holdReason: "awaiting_attached_file", reasonCodes: [], awaitingResources: [STAGE] });
+    expect(response.body.review).toMatchObject({ status: "in_review", reason: "awaiting_attached_file" });
     expect(mocks.noted).toEqual([{ resourceIds: [STAGE], workId: POST }]);
+  });
+  test("729: a clean claimed file writes no hold; the gate's own hold stays and names the files it also waits for", async () => {
+    mocks.claims = claimed([STAGE], "clean");
+    let response = await createReader([STAGE]);
+    expect(response.statusCode).toBe(200);
+    expect(mocks.creates[0].metadata.moderationGate).toBeUndefined();
+    mocks.creates.length = 0;
+    mocks.claims = claimed([STAGE], "pending");
+    response = res();
+    await verseService.createAestheticPost({
+      headers: {}, user: { id: USER }, params: {}, query: {}, files: [],
+      body: { meta: JSON.stringify({ caption: "A harmless body", reader: { title: "Harmless title", excerpt: "edit-gate-held-fixture", resourceIds: [STAGE] } }) },
+      verseCtx: { userId: USER, verseId: 41, verseType: "aesthetic_club", subaccount: { id: 9101, user_id: USER }, manifest: { recipe: { key: "reader" } } },
+    }, response);
+    expect(response.statusCode).toBe(200);
+    expect(mocks.creates[0].metadata.moderationGate).toMatchObject({ hold: true, holdReason: "awaiting_human_review",
+      reasonCodes: ["targeted_harassment"], awaitingResources: [STAGE] });
+  });
+  test("729: the files hold is enforced whatever the gate mode (observe records, never publishes unchecked files)", async () => {
+    process.env.RORA_PUBLICATION_GATE = "observe";
+    try {
+      mocks.claims = claimed([STAGE], "pending");
+      const response = await createReader([STAGE]);
+      expect(response.statusCode).toBe(200);
+      expect(mocks.creates[0].metadata.moderationGate).toMatchObject({ hold: true, holdReason: "awaiting_attached_file", awaitingResources: [STAGE] });
+    } finally { delete process.env.RORA_PUBLICATION_GATE; }
+  });
+  test("729: a still-checking file with post media waits (409 READER_WORK_FILE_PENDING, nothing written), so no media release can publish the work first", async () => {
+    mocks.claims = claimed([STAGE], "pending");
+    const source = { name: "[sweep-test] square.png", type: "image/png", size: 1601, sha256: "a".repeat(64) };
+    mocks.staged = [{ slot: 0, source, alt: "", isCover: false,
+      publicUrl: "https://storage.edit-gate.invalid/storage/v1/object/public/rora-media/verse/aesthetic_club/posts/7/staged.png",
+      bucket: "rora-media", objectKey: "verse/aesthetic_club/posts/7/staged.png", mediaId: "00000000-0000-4000-8000-0000000000a1",
+      sha256: "b".repeat(64), mime: "image/png", bytes: 1500, mediaClass: "image" }];
+    const response = res();
+    await verseService.createAestheticPost({
+      headers: {}, user: { id: USER }, params: {}, query: {}, files: [],
+      body: { meta: JSON.stringify({ caption: "A harmless body", reader: { title: "Harmless title", resourceIds: [STAGE] },
+        stagedMedia: { operationId: "1d2c3b4a-5e6f-4a7b-8c9d-0e1f2a3b4c5d", items: [{ slot: 0, source }] } }) },
+      verseCtx: { userId: USER, verseId: 41, verseType: "aesthetic_club", subaccount: { id: 9101, user_id: USER }, manifest: { recipe: { key: "reader" } } },
+    }, response);
+    expect(response.statusCode).toBe(409);
+    expect(response.body).toMatchObject({ ok: false, code: "READER_WORK_FILE_PENDING", details: { retryable: true } });
+    expect(mocks.creates).toHaveLength(0);
   });
   test("create without stages writes no stageClaims and is unchanged", async () => {
     const response = await createReader([]);

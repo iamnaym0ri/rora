@@ -1,10 +1,11 @@
 {
   "contract": "reader-work-file-stage",
-  "version": "reader-work-file-stage-2026-11-01.1",
+  "version": "reader-work-file-stage-2026-11-01.2",
   "register": [
     "PS-FUNC-API-066 (every Verse post pre-scans on attach: the Reader work file)",
     "PS-SAFE-API-912 (CS-6 item 1, scan while composing)",
-    "R222-READER-RESOURCE-STAGE (android #1709)"
+    "R222-READER-RESOURCE-STAGE (android #1709)",
+    "PS-FUNC-API-729 (iMac review of 79172fd4 R1: a still-checking file must hold its whole work) and PS-FUNC-DB-730 (R2: the rollback keeps every never-published pick)"
   ],
   "decision": "Coordinator, release 2.2.2 part 3 (owner intent #287): a PRIVATE stage for Reader work files via Resource Core: stage on pick, status, consume at Publish, discard and recovery, actor + Verse authority, never readable or linkable by anyone before publication, today's Publish-path checks, one consumer per stage (the migration-26 pattern), the #286 invisibility rule. Migration 27 (additive, pre-approved #289).",
   "invisibility": "Owner rule #286: nothing about the stage or its check is shown. The composer stages silently on pick; Publish posts the work at once; 'review' below is for the client's own logic (may Publish use it yet), never for display. A refused file surfaces only as the ordinary 'This file can't be used' state for that file.",
@@ -41,7 +42,7 @@
       "answers": {
         "201": {
           "ok": true,
-          "contract": "reader-work-file-stage-2026-11-01.1",
+          "contract": "reader-work-file-stage-2026-11-01.2",
           "operationId": "<uuid>",
           "state": "staged",
           "review": "pending",
@@ -73,7 +74,7 @@
         "absent": {
           "body": {
             "ok": true,
-            "contract": "reader-work-file-stage-2026-11-01.1",
+            "contract": "reader-work-file-stage-2026-11-01.2",
             "state": "absent",
             "operationId": "<uuid>"
           },
@@ -166,10 +167,10 @@
     }
   },
   "publish": {
-    "create": "POST /verses/aesthetic/posts/create as today, with the stage's file.resourceId in meta.reader.resourceIds (and NO multipart work file). The server recognises the owner's own stages among the references and claims them (server-owned metadata.reader.stageClaims; a client-sent stageClaims is refused as an unsupported Reader field). A stage whose check is still running is accepted: the work posts at once (#286) and its file serves to readers once its own check clears (the gate treats it as pending gated media, as a Showcase work image). A refused stage is 409 READER_WORK_FILE_REFUSED; another's/discarded is 409 READER_WORK_FILE_UNAVAILABLE; expired is 410 UPLOAD_EXPIRED; nothing is written for any of them.",
+    "create": "POST /verses/aesthetic/posts/create as today, with the stage's file.resourceId in meta.reader.resourceIds (and NO multipart work file). The server recognises the owner's own stages among the references and claims them (server-owned metadata.reader.stageClaims; a client-sent stageClaims is refused as an unsupported Reader field). A stage whose check is still running is accepted and the WHOLE WORK is held for it (since .2, PS-FUNC-API-729): the work is posted to its author at once (#286; the create answers review {status: in_review, reason: awaiting_attached_file}, never shown), and NOBODY ELSE sees the work until every claimed file has cleared. The database then releases it by itself (migration 27, when the last file clears) or removes it (when any claimed file is refused, fails or is cancelled: the author sees the ordinary removal notice in place of the work, others nothing). A work the gate itself also held (text for a person) keeps that hold, waits for the person, and is still removed if a file is refused. A create that carries post media as well as a still-checking file is 409 READER_WORK_FILE_PENDING (retryable): publish again once status reads review clear. A refused stage is 409 READER_WORK_FILE_REFUSED; another's/discarded is 409 READER_WORK_FILE_UNAVAILABLE; expired is 410 UPLOAD_EXPIRED; nothing is written for any of them.",
     "edit": "PATCH /verses/:id/reader/works/:workId as today, adding the stage's file.resourceId to changes.reader.resourceIds. Only references the edit ADDS are claimed. The edit authority (mutate_reader_work_v1, unchanged) accepts only clean references, so a stage whose check is still running is 409 READER_WORK_FILE_PENDING (details.retryable): nothing was changed; save again when status reads review clear (images and PDFs with parts are usually clear before the composer is closed).",
-    "atomic": "The database consumes each claimed stage in the SAME transaction as the work write (migration 27): it promotes the row to an ordinary library Resource (visibility from the work: public -> public, private -> owner_only, else members; private storage stays private, opened through the access endpoint) and records consumedBy. Exactly one work consumes a stage: a second work claiming it waits and is refused once the first commits (409 READER_WORK_FILE_STAGE_USED); if the first rolls back the second consumes it. A same-key create retry replays the first create's receipt instead (receipt first). A stage referenced without a claim, or a claim that is not a usable stage, refuses the whole write (409 READER_WORK_FILE_UNAVAILABLE).",
-    "after": "the consumed Resource is the work file exactly as an upload-at-Publish one: same Resource Core id, title, type, Reference Shelf behaviour and owner audit event (resource_created, now at publication). Later works may reference it as any library item."
+    "atomic": "The database consumes each claimed stage in the SAME transaction as the work write (migration 27): it promotes the row to an ordinary library Resource (visibility from the work: public -> public, private -> owner_only, else members; private storage stays private, opened through the access endpoint) and records consumedBy. Exactly one work consumes a stage: a second work claiming it waits and is refused once the first commits (409 READER_WORK_FILE_STAGE_USED); if the first rolls back the second consumes it. A same-key create retry replays the first create's receipt instead (receipt first). A stage referenced without a claim, or a claim that is not a usable stage, refuses the whole write (409 READER_WORK_FILE_UNAVAILABLE). Since .2 the database also decides the held work from its files' verdicts: at the end of the work write (a verdict that landed meanwhile is applied there) and after every decided admission of a consumed file; both lock the stage row first, so a verdict racing a Publish is always applied. Deciding the work never fails the write or the verdict: on an error the work stays held (fail closed).",
+    "after": "the consumed Resource is the work file exactly as an upload-at-Publish one: same Resource Core id, title, type, Reference Shelf behaviour and owner audit event (resource_created, now at publication). Later works may reference it as any library item. A work held for its files is released with no change for the author."
   },
   "errors": {
     "400": [
@@ -212,25 +213,29 @@
   "forAndroid": [
     "Reader composer: on pick, create an operationId, persist it with the draft BEFORE the request, and POST the file to the stage route silently. Store file.resourceId. Show nothing about staging or checks.",
     "Publish (create): put file.resourceId in reader.resourceIds and send NO multipart work file. Never send stageClaims. Any 409/410 above: keep the draft, mark only that file unusable or ask to add it again (new operationId); never resend blindly.",
+    "Publish with a still-checking file: the work appears to its author at once as posted (render it like every held own post: no notice, #286); other readers get nothing until all its files clear. A later removal arrives as the ordinary removal notice. Never render 'awaiting_attached_file'.",
+    "A Reader create never sends post media together with a still-checking work file; if it does, 409 READER_WORK_FILE_PENDING: keep the draft and publish again once status reads review clear.",
     "Edit: same, adding the resourceId; on 409 READER_WORK_FILE_PENDING keep the edit, read status until review is clear, then save again (same idempotency rules as today).",
     "Reload/recovery: status first by operationId; absent -> re-stage the same bytes under the same operationId; in_flight -> retry the same request; consumed -> reconcile with workId; discarded/expired/refused -> add the file again; 503 -> ask again later, never absent.",
     "Remove or replace the file before Publish: DELETE the stage (a replacement gets a new operationId). Never DELETE a consumed stage.",
-    "Do not route a Reader work file through composer-stage (posts/rooms) or generic post media. composer-stage stays composer-stage-2026-11-01.2, unchanged.",
-    "Readers other than the author: a work file still in its first check is not served yet (the reference reads unavailable); render nothing for it, no notice."
+    "Do not route a Reader work file through composer-stage (posts/rooms) or generic post media. composer-stage stays composer-stage-2026-11-01.2, unchanged."
   ],
   "fixtures": {
     "service": "backend-logic/tests/readerWorkFileStage.test.mjs (stage, replay, requeue, shared-bytes race, the generic routes' 404s, library/attach refusals, status states, discard, sweep, claims, refusal mapping, route order)",
     "handlers": "backend-logic/tests/publicationGateEdits.test.mjs (describe R222-READER-RESOURCE-STAGE: create and edit claims, gate status, typed refusals, the database refusal as 409)",
-    "database": "backend-logic/tests/readerWorkFileStages.pgproof.mjs (disposable postgres:17; in CI)"
+    "database": "backend-logic/tests/readerWorkFileStages.pgproof.mjs (disposable postgres:17; in CI)",
+    "readPath": "backend-logic/tests/readerWorkFileParentRead.test.mjs (the real read filter over the held / released / removed states the database writes)"
   },
   "migration": {
     "file": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_27_reader_work_file_stages.sql",
-    "sha256": "451e4913cc07c12737a2dbbf1442996e3e0247eb33dfb2f92ef9b5d09b44235c",
+    "sha256": "7b6b1b1980aceed981b651bbcfce0dfb10f4dac5ea6e39af9927b3778b4ef18a",
     "rollback": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_27_reader_work_file_stages.rollback.sql",
-    "rollbackSha256": "799e0495ad216df2e01cdf95d9de9d8a388ec93e3ca0cb88e77d69b2884dfac2",
-    "sensitivity": "SENSITIVE (a trigger on rora_posts that updates verse_resources through a definer function); pre-approved #289; applied by the owner's 2.2.2 grant before the API; no table, no column, no backfill."
+    "rollbackSha256": "03a2b7bb04c01080f860a2b621f3881337910744234d64978f73c520bea951a5",
+    "sensitivity": "SENSITIVE (triggers on rora_posts and on the admission ledger media_admissions that update verse_resources and moderation_subject_state through definer functions); pre-approved #289; applied by the owner's 2.2.2 grant before the API; no table, no column, no backfill."
   },
   "changes": {
-    "reader-work-file-stage-2026-11-01.1": "First version (R222-READER-RESOURCE-STAGE)."
-  }
+    "reader-work-file-stage-2026-11-01.1": "First version (R222-READER-RESOURCE-STAGE).",
+    "reader-work-file-stage-2026-11-01.2": "PS-FUNC-API-729: a still-checking claimed file holds the whole work for everyone but its author; the database releases it when every file clears and removes it when one is refused (migration 27 parent rule and verdict trigger); post media + a still-checking file is 409 pending. PS-FUNC-DB-730: the rollback fences never-published stages instead of retiring them, and re-applying 27 restores them. No new client field; review.reason may be awaiting_attached_file."
+  },
+  "rollback": "Migration 27's rollback runs BEFORE the API rollback (order: 27 rollback, API e5fde932, 26 rollback). It never deletes a pick: staging is closed (no new stage, none moved back), and every never-published stage is fenced out of every Verse (verse_id negated, metadata.stageFence = its Verse) with its row, status, bytes, storage stage and admission unchanged, so no API route of any version, list, resolver or byte authority can reach it. Works still held for files are decided once from the current verdicts; one still waiting stays held for a person. Re-applying 27 puts every fenced stage back in its Verse. For the client: while rolled back, the stage routes answer a retryable error (2.2.2 API) or do not exist (older API); a fenced stage reads as not found, so keep the local file and add it again later."
 }

@@ -1514,7 +1514,9 @@ export async function discardProfileImageResource(ctxInput, resourceId, db = sup
 // reader_work_file_stage_consume_v1) promotes it to an ordinary library
 // Resource of the work's visibility in the SAME transaction as the work write,
 // for exactly one work. Until then nobody can read, list or link it.
-export const READER_WORK_FILE_STAGE_CONTRACT = "reader-work-file-stage-2026-11-01.1";
+export const READER_WORK_FILE_STAGE_CONTRACT = "reader-work-file-stage-2026-11-01.2";
+/** PS-FUNC-API-729: the hold reason of a Reader work held for its claimed files (released/removed by migration 27). */
+export const READER_WORK_FILE_HOLD_REASON = "awaiting_attached_file";
 export const READER_WORK_FILE_STAGE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const READER_WORK_FILE_STAGE_KIND = "reader_work_file";
 const READER_WORK_FILE_SWEEP_LIMIT = 10;
