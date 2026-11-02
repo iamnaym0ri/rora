@@ -23,8 +23,12 @@ test('durable leases, scheduled ticks, failure retry and restart operate with le
  await sleep(500);expect(runs).toBe(1);
  const failed=(await db.query('SELECT * FROM essential_worker_state')).rows[0];expect(failed.first_failed_at).toBeTruthy();expect(failed.last_succeeded_at).toBeNull();expect(failed.error_code).toBe('storage_unavailable');
  a.stop();b.stop();a=startAccountLifecycleScheduler(args); // process-local state discarded; DB owns retry intent
- await sleep(62000);expect(runs).toBe(2);
- const recovered=(await db.query('SELECT * FROM essential_worker_state')).rows[0];expect(recovered.runs).toBe('2');expect(recovered.last_succeeded_at).toBeTruthy();expect(recovered.first_failed_at).toBeNull();expect(recovered.next_due_at>recovered.last_succeeded_at).toBe(true);
+ // The DB-owned retry is due 60 s after the failure. Poll for the second run (bounded) instead of one fixed 62 s
+ // sleep, which missed the tick when the whole suite loaded the host (2.2.3: 1 run seen at 62 s twice).
+ for(let waited=0;runs<2&&waited<80000;waited+=250)await sleep(250);expect(runs).toBe(2);
+ const recovered=(await db.query('SELECT * FROM essential_worker_state')).rows[0];expect(recovered.runs).toBe('2');
+ // The poll must not hide an early retry: the second run starts no sooner than the 60 s backoff (5 s slack).
+ expect(new Date(recovered.last_started_at)-new Date(failed.last_started_at)).toBeGreaterThanOrEqual(55000);expect(recovered.last_succeeded_at).toBeTruthy();expect(recovered.first_failed_at).toBeNull();expect(recovered.next_due_at>recovered.last_succeeded_at).toBe(true);
  for(const role of ['anon','authenticated'])expect((await db.query("SELECT has_function_privilege($1,'essential_worker_v1(text,text,uuid,jsonb)','EXECUTE') allowed",[role])).rows[0].allowed).toBe(false);
  // Restart recovery for a crashed holder: a live claim cannot be stolen; only expiry permits a new token.
  const p={p_name:'essential.crash',p_action:'claim'},first=await lease('',p);expect(await lease('',p)).toBeNull();
@@ -33,4 +37,4 @@ test('durable leases, scheduled ticks, failure retry and restart operate with le
  await expect(lease('',{...p,p_action:'succeeded',p_token:first.token})).rejects.toThrow('worker_claim_lost');
  process.stdout.write(JSON.stringify({proof:'two scheduled ticks, durable retry/restart and concurrent exclusion',runs,first:failed.last_started_at,second:recovered.last_started_at})+'\n');
  }finally{a?.stop();b?.stop();await db?.end();await engine.stop();fs.rmSync(dir,{recursive:true,force:true});}
-},80000);
+},110000);

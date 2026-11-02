@@ -136,19 +136,36 @@ vi.mock("../verseArch/verseModel.js", async (importOriginal) => {
   return {
     ...real,
     fetchSubAccountById: vi.fn(async ({ subAccId }) => sub(subAccId)),
+    // The dual-mode persona lookup: a predefined Verse (numeric id 1 included) resolves by versetype; a self-Verse by id.
+    fetchSubAccountUser: vi.fn(async (userId, versetype, verseId = null) => (world.tables.verse_sub_accounts || []).find((x) =>
+      Number(x.user_id) === Number(userId) && x.versetype === versetype
+      && (verseId == null || verse(verseId)?.is_predefined === true ? x.verse_id == null : String(x.verse_id) === String(verseId))) || null),
     fetchSubAccountsByIds: vi.fn(async ({ subAccIds }) => subAccIds.map(sub).filter(Boolean)),
     getVerseSettingsForSubAccId: vi.fn(async ({ subAccId }) => world.settings.get(String(subAccId)) || {}),
     getVerseSettingsRowsForUsers: vi.fn(async () => []),
     fetchVerseById: vi.fn(async (id) => verse(id)),
     fetchActiveMembership: vi.fn(async (verseId, userId) => member(verseId, (m) => Number(m.user_id) === Number(userId))),
     fetchActiveMembershipBySubAccId: vi.fn(async ({ verseId, subAccId }) => member(verseId, (m) => String(m.subaccount_id) === String(subAccId))),
-    fetchFeedCandidates: vi.fn(async () => []),
+    // The candidate RPC as the live SQL decides (2026-09-02_verse_feed_candidates.sql, catalog read 2 Nov):
+    // moderation-visible rows only; visibility public/NULL/own on the PREDEFINED path only; none on an instance.
+    fetchFeedCandidates: vi.fn(async ({ userId, verseType, verseId }) => (world.candidates ? (world.tables.rora_posts || [])
+      .filter((p) => (world.tables.verse_sub_accounts || []).find((x) => String(x.id) === String(p.verse_subaccount_id))?.versetype === verseType)
+      .filter((p) => verseId == null || String(p.verse_id) === String(verseId))
+      .filter((p) => { const m = (world.tables.moderation_subject_state || []).find((x) => String(x.subject_id) === String(p.id)); return !m || m.visibility_state === "visible"; })
+      .filter((p) => verseId != null || p.visibility == null || p.visibility === "public" || Number(p.user_id) === Number(userId))
+      .map((p) => ({ ...p, score: 1, user_profile: { id: p.user_id, username: `user${p.user_id}` } })) : [])),
     findDirectDmThreadIdBetweenRpc: vi.fn(async () => null),
+    getInteractionsForPost: vi.fn(async () => []),
+    hasUserLikedPost: vi.fn(async () => false),
+    batchInsertImpressions: vi.fn(async () => {}),
     upsertEmbeddingJob: vi.fn(async () => {}),
   };
 });
 
 const verseService = await import("../verseArch/verseService.js");
+const overviewService = await import("../roraArch/services/overviewService.js");
+const subaccountContent = await import("../roraArch/services/subaccountContentService.js");
+const recipeRead = await import("../verseArch/recipes/recipePublicationRead.js");
 
 // ── The fixture world ──
 const A = 7, B = 8, C = 9, D = 10;              // author, another member, the self-Verse owner, a non-member
@@ -165,7 +182,7 @@ const held = (id, extra = {}) => ({ subject_type: "post", subject_id: String(id)
   updated_at: T(30), ...extra });
 
 function seed() {
-  world.failing.clear(); world.blocked.clear(); world.settings.clear(); world.calls.length = 0;
+  world.failing.clear(); world.blocked.clear(); world.settings.clear(); world.calls.length = 0; world.candidates = false;
   world.tables = {
     verses: [{ verse_id: 1, is_predefined: true, owner_user_id: null }, { verse_id: 41, is_predefined: false, owner_user_id: C }],
     verse_sub_accounts: [persona(PA, A, "aesthetics"), persona(PB, B, "aesthetics"), persona(PD, D, "aesthetics"),
@@ -404,6 +421,151 @@ describe("PS-FUNC-API-734: the author's own posts in boards and saved lists carr
     const src = fs.readFileSync(new URL("../verseArch/verseService.js", import.meta.url), "utf8");
     expect(src).toMatch(/const allPostsRaw = await verseModel\.getVersePostsForSubaccount\(userId, subAcc\.id\);[\s\S]{0,400}posts: await readablePostItemsForViewer\(allPostsRaw, subAcc, \{ getId: pickPostIdFromPost \}\)/);
     expect(src).toMatch(/posts: await readablePostItemsForViewer\(posts, subAcc, \{ getId: pickPostIdFromPost \}\)/);
+  });
+});
+
+describe("PS-SEC-API-737 (P1): Overview board previews apply the full reader authority before the owner projection", () => {
+  const overviewBoards = (viewer) => call(subaccountContent.getSubaccountContent, { viewer, params: { subaccountId: String(viewer) }, query: { contentType: "boards" } });
+  const onlyItem = (boardId, postId) => {
+    world.tables.verse_board_items = world.tables.verse_board_items.filter((row) => row.board_id !== boardId);
+    world.tables.verse_board_items.push({ id: 33, board_id: boardId, post_id: postId, sort_index: 0, added_at: T(49) });
+  };
+  test.each([["held", PA, 91, 8001], ["Only-me", PB, 92, 5002], ["removed", PB, 92, 5004], ["blocked", PB, 92, 5001]])(
+    "another author's %s post saved to the owner's board never appears", async (state, viewer, boardId, postId) => {
+      onlyItem(boardId, postId);
+      if (state === "blocked") world.blocked.add(`${B}:${A}`);
+      const r = await overviewBoards(viewer);
+      expect(r.statusCode).toBe(200);
+      expect(JSON.stringify(r.body)).not.toContain(`[sweep-test] post ${postId}`);
+      expect(r.body.items.flatMap((board) => ids(board.items))).not.toContain(postId);
+    });
+  test("the owner's own previews get the owner projection; a readable other-author preview stays as it was", async () => {
+    // The Overview reads one preview per board (previewPerBoard: 1), so each case is its own board of A's.
+    world.tables.verse_board_items = world.tables.verse_board_items.filter((row) => row.board_id !== 91);
+    for (const [i, postId] of [8001, 5001, 5003, 5004].entries()) {
+      world.tables.verse_boards.push({ ...world.tables.verse_boards[0], id: 100 + i, name: `A ${postId}` });
+      world.tables.verse_board_items.push({ id: 60 + i, board_id: 100 + i, post_id: postId, sort_index: 0, added_at: T(50 + i) });
+    }
+    world.tables.moderation_subject_state = world.tables.moderation_subject_state.filter((row) => row.subject_id !== "8001");
+    const r = await overviewBoards(PA);
+    const items = new Map(r.body.items.flatMap((board) => board.items || []).map((item) => [Number(item.id), item]));
+    expect([...items.keys()].sort()).toEqual([5001, 5003, 5004, 8001]);
+    expect(items.get(5004)._moderation.viewerVisibility).toBe("removed_notice");
+    expect(items.get(5004).mediaUrl).toBeNull();
+    expect(JSON.stringify(items.get(5004))).not.toMatch(/post 5004|5004\.png/);
+    expect(items.get(5003).caption).toBe("[sweep-test] post 5003");
+    expect(items.get(8001)._moderation).toBeUndefined();          // B's released post: not projected as A's
+    expect(items.get(8001).caption).toBe("[sweep-test] post 8001");
+    expect(Object.getOwnPropertySymbols(items.get(5003))).toEqual([]);
+  });
+  test("fails closed: an unreadable moderation state yields no preview content (an error for other authors' items, nothing for own)", async () => {
+    world.failing.add("moderation_subject_state");
+    const own = await overviewBoards(PA);                         // board 91's first preview is A's own 5001
+    expect([200, 500]).toContain(own.statusCode);
+    expect(JSON.stringify(own.body)).not.toContain("[sweep-test]");
+    const other = await overviewBoards(PB);                       // board 92's first preview is A's 5001
+    expect(other.statusCode).toBe(500);
+    expect(JSON.stringify(other.body)).not.toContain("[sweep-test]");
+  });
+});
+
+describe("PS-FUNC-API-735: the Main Overview's own-post reads use the common owner projection", () => {
+  const removed = (item) => {
+    expect(item._moderation?.viewerVisibility).toBe("removed_notice");
+    expect(item.mediaUrl).toBeNull();
+    expect(JSON.stringify(item)).not.toMatch(/post 5004|5004\.png/);
+  };
+  test("verse.feed.recent (GET /overview/panel-data/:verseKey/:panelKey): own removed redacted, own held normal", async () => {
+    const r = await call(overviewService.getPanelDataDirect, { viewer: PA, params: { verseKey: "aesthetics", panelKey: "feed" }, query: { subaccountId: String(PA) } });
+    expect(r.statusCode).toBe(200);
+    const posts = new Map(r.body.data.posts.map((post) => [Number(post.id), post]));
+    removed(posts.get(5004));
+    if (posts.has(5003)) expect(posts.get(5003).caption).toBe("[sweep-test] post 5003");
+  });
+  test("subaccount content=posts: own removed redacted with mediaUrl null; own held normal", async () => {
+    const r = await call(subaccountContent.getSubaccountContent, { viewer: PA, params: { subaccountId: String(PA) }, query: { contentType: "posts" } });
+    expect(r.statusCode).toBe(200);
+    const items = new Map(r.body.items.map((item) => [Number(item.id), item]));
+    removed(items.get(5004));
+    expect(items.get(5003).caption).toBe("[sweep-test] post 5003");
+    expect(items.get(5003).mediaUrl).toBe(`verse-posts/${A}/5003.png`);
+  });
+  test("subaccount content=boards: the owner's own removed preview redacted", async () => {
+    world.tables.verse_board_items = world.tables.verse_board_items.filter((row) => row.board_id !== 91 || row.post_id === 5004);
+    const r = await call(subaccountContent.getSubaccountContent, { viewer: PA, params: { subaccountId: String(PA) }, query: { contentType: "boards" } });
+    removed(r.body.items.find((board) => Number(board.id) === 91).items.find((item) => Number(item.id) === 5004));
+  });
+  test("the owner-only gates still deny another account", async () => {
+    for (const [handler, params, query] of [
+      [overviewService.getPanelDataDirect, { verseKey: "aesthetics", panelKey: "feed" }, { subaccountId: String(PA) }],
+      [subaccountContent.getSubaccountContent, { subaccountId: String(PA) }, { contentType: "posts" }],
+      [subaccountContent.getSubaccountContent, { subaccountId: String(PA) }, { contentType: "boards" }]]) {
+      const r = await call(handler, { viewer: PB, params, query });
+      expect(r.statusCode).toBe(403);
+      expect(JSON.stringify(r.body)).not.toContain("[sweep-test]");
+    }
+  });
+});
+
+describe("PS-FUNC-API-736: Reader/Showcase keep the author's own held and quarantined works, for the author only", () => {
+  const rows = (...wanted) => world.tables.rora_posts.filter((post) => wanted.includes(post.id));
+  test("the author keeps the automated hold (5003) and the person's review (5005); removed 5004 stays absent", async () => {
+    const own = await recipeRead.filterRecipePublicationRows(rows(5003, 5004, 5005), A);
+    expect(ids(own)).toEqual([5003, 5005]);
+    expect(JSON.stringify(own)).not.toContain("post 5004");
+  });
+  test("another viewer gets none of them", async () => {
+    expect(await recipeRead.filterRecipePublicationRows(rows(5003, 5004, 5005), B)).toEqual([]);
+  });
+  test("a released work is unchanged for everyone; a failed moderation read returns nothing", async () => {
+    expect(ids(await recipeRead.filterRecipePublicationRows(rows(5001), B))).toEqual([5001]);
+    world.failing.add("moderation_subject_state");
+    expect(await recipeRead.filterRecipePublicationRows(rows(5001, 5003), A)).toEqual([]);
+  });
+});
+
+describe("PS-SEC-API-737 audit: every post reader applies the reader rule (self-Verse visibility, holds, removals)", () => {
+  const focus = (viewer, postId, scope = PRE) => call(verseService.getFeedItem, { viewer, scope, query: { postId: String(postId) } });
+  const watch = (viewer, postId, scope = PRE) => call(verseService.getWatchPostItem, { viewer, scope, params: { postId: String(postId) } });
+  test("Post Focus on a self-Verse: another member never opens an owner_only or archived post by id", async () => {
+    for (const postId of [6003, 6005, 6006]) expect([postId, (await focus(SB, postId, SELF)).statusCode]).toEqual([postId, 404]);
+    expect((await focus(SB, 6001, SELF)).statusCode).toBe(200);
+    expect((await focus(SB, 6002, SELF)).statusCode).toBe(200);
+    expect((await focus(SC, 6003, SELF)).statusCode).toBe(200);     // the Verse owner (central rule)
+    expect((await focus(SA, 6003, SELF)).statusCode).toBe(200);     // the author
+  });
+  test("watch page: another viewer gets no held, removed, review or Only-me post; the author's held post opens", async () => {
+    for (const postId of [5002, 5003, 5004, 5005, 5006]) {
+      const r = await watch(PB, postId);
+      expect([postId, r.statusCode]).toEqual([postId, 404]);
+      expect(JSON.stringify(r.body)).not.toContain("[sweep-test]");
+    }
+    // Allowed reads pass the authority and reach the body, which answers a PRE-EXISTING 500 (PS-FUNC-API-072:
+    // getWatchPostItem calls getFeedItem's local pickUserHandle/pickCaption; ReferenceError). Not 404 = authorized.
+    expect((await watch(PB, 5001)).statusCode).not.toBe(404);
+    expect((await watch(PA, 5003)).statusCode).not.toBe(404);
+    expect((await watch(PA, 5004)).statusCode).toBe(404);           // removed: not found, as in Post Focus
+    expect((await watch(SB, 6003, SELF)).statusCode).toBe(404);
+  });
+  test("GET /verses/aesthetic/posts/get: another account never opens a predefined Only-me post; the author still does", async () => {
+    const get = (viewer, postId) => call(verseService.getAestheticPost, { viewer, query: { postId: String(postId) } });
+    const other = await get(PB, 5002);
+    expect(other.statusCode).toBe(404);
+    expect(JSON.stringify(other.body)).not.toContain("[sweep-test]");
+    expect((await get(PB, 5008)).statusCode).toBe(404);             // 'followers': not a predefined-path audience
+    expect((await get(PB, 5003)).statusCode).toBe(404);             // held (unchanged)
+    const own = await get(PA, 5002);
+    expect(own.statusCode).toBe(200);
+    expect(own.body.post.text_content).toBe("[sweep-test] post 5002");
+    expect((await get(PB, 5001)).statusCode).toBe(200);
+  });
+  test("ranked feed on a self-Verse (GET /verses/feed): candidates carry no visibility, the reader rule drops owner_only/archived", async () => {
+    world.candidates = true;
+    const r = await call(verseService.getFeed, { viewer: SB, scope: SELF, query: {} });
+    expect(r.statusCode).toBe(200);
+    const shown = JSON.stringify(r.body);
+    for (const postId of [6003, 6004, 6005, 6006]) expect(shown).not.toContain(`[sweep-test] post ${postId}`);
+    expect(shown).toContain("[sweep-test] post 6001");
   });
 });
 

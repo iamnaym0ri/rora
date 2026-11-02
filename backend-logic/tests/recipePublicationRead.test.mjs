@@ -31,9 +31,19 @@ test('author management retains existing under-review notice and accepted data',
   expect(shown.metadata).toEqual(row.metadata);
   expect(shown._moderation.viewerVisibility).toBe('under_review_notice');
 });
-test.each(['removed', 'quarantined'])('%s metadata cannot survive as a recipe title or facet even to author', async (visibility) => {
-  state.disposition.visibility_state = visibility;
+test('removed metadata cannot survive as a recipe title or facet even to author', async () => {
+  state.disposition.visibility_state = 'removed';
   expect(await filterRecipePublicationRows([row], 7)).toEqual([]);
+});
+// PS-FUNC-API-736 (release 2.2.3, owner rule #286): a quarantined work (a person's review) is the author's own
+// held work: the author keeps it, rendered as posted; nobody else receives it. (It was dropped for its author too.)
+test('quarantined work stays with its author only (#286)', async () => {
+  state.disposition.visibility_state = 'quarantined';
+  const [shown] = await filterRecipePublicationRows([row], 7);
+  expect(shown.metadata).toEqual(row.metadata);
+  expect(shown._moderation.viewerVisibility).toBe('under_review_notice');
+  expect(await filterRecipePublicationRows([row], 8)).toEqual([]);
+  expect(await filterRecipePublicationRows([row], null)).toEqual([]);
 });
 test('unavailable required moderation lookup withholds all metadata', async () => {
   state.unavailable = true;

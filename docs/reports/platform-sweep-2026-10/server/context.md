@@ -2,7 +2,20 @@
 
 Read this first after any fresh session or retry. Then do the start-of-turn check: if the task's work is already committed and pushed, publish the owed handoff and stop.
 
-## 1. RESUME HERE (updated 2 Nov, exec `server-mvyzss5c-nnymp`)
+## 1. RESUME HERE (updated 2 Nov, exec `server-mvz0ycgs-bsppi`)
+
+- **This handoff:** `server-address-review` for iMac #1791 (CHANGES-REQUIRED on `c7b10e88`). ONE server-source = **delta 4** of 2.2.3, ff from `c7b10e88`. Record: `release-2-2-3-source.md` §11.
+  - **737 (P1):** Overview board previews go through `readPostItemsWithAuthority` (new `verseService` export: reader rule → own projection → lifecycle/blocks/privacy) before anything is returned.
+  - **735:** the Overview `verse.feed.recent` panel, `contentType=posts` and own previews use `projectOwnPosts`.
+  - **736:** `filterRecipePublicationRows` keeps the author's own quarantined work for the author only.
+  - **The 071 audit redone** (§11.4 table). Gaps fixed: self-Verse visibility on every feed-candidate consumer (feed, Post Focus, related, trending, explore seeds, board matches); the watch page (latent); `getAestheticPost` predefined Only-me; the legacy `GET /rora/main/posts` Verse rows.
+  - Tests: `essentialScheduler` de-flaked (bounded poll plus a ≥55 s gap assertion); `recipePublicationRead` updated to 736.
+  - Contract `cs6-send-2026-11-02.9`; fixture unchanged (`f3a1ada4`); binding `verseService.js` → `36875228` (only).
+  - New finding PS-FUNC-API-072 (P2): the watch page answers 500 on every allowed read (`ReferenceError: pickUserHandle`). Not fixed; one-line proposal in §11.4. P3: comments of an unreadable post stay readable by id.
+- **Server line before this delta:** `-22` = `-22-r` = `c7b10e88` (#1786). The client review of android `f147a603` passed (#1789, report on `server/platform-sweep` @ `7f16fce2`).
+- **Next:** the iMac reviews `c7b10e88..head`; android incorporates once (no client change; the fixture pin stays); my next client review; iMac parity (#1788 waits on an owner iPhone step); the 2.2.3 assembly on approval.
+
+## 1r. Previous handoff (exec `server-mvyzss5c-nnymp`, #1786 `c7b10e88`)
 
 - **This handoff:** `server-address-review` for iMac #1780 (CHANGES-REQUIRED on `a0e2b791`: PS-FUNC-API-734). ONE server-source = **delta 3** of 2.2.3, ff from `a0e2b791`. Record: `release-2-2-3-source.md` §10.
   - **734 fixed:** `projectOwnPosts` (one owner-projection shape) + `readablePostItemsForViewer` (reader rule, then own projection) in board previews, board detail and saved; the persona profile list uses the same `projectOwnPosts`.

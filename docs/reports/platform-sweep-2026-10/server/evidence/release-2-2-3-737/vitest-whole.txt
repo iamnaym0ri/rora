@@ -1,0 +1,3 @@
+whole backend vitest (placeholder env SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=fixture-key)
+final run (nothing else on the host): files 273, tests 3950, passed 3950, failed 0, success True
+earlier run (before the getAestheticPost fix and the two test updates): 3947/3949; failed: essentialScheduler (fixed 62 s sleep, 1 run seen) and recipePublicationRead (pinned the pre-736 rule); both test files updated, see report 11.5

@@ -6,6 +6,7 @@ import { emitPostLiked, emitPostUnliked, emitCommentCreated } from "./inboxServi
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
 import { filterPosts, moderateMainPost } from "../../moderationArch/moderationHooks.js";
+import { visiblePostReferences } from "./mainPostAccess.js";
 import { GATE_OUTCOMES, gateBlockFor, screenForPublication } from "../../moderationArch/moderation/publicationGate.js";
 
 function resolveAuthorId(post) {
@@ -157,11 +158,20 @@ export async function fetchPosts(req, res) {
         .filter((id) => Number.isFinite(id))
     );
 
+    // PS-SEC-API-737 audit (071 class): this legacy feed's query includes EVERY Verse post (restrictMainPostQuery
+    // includeVerse: only Main posts get the audience predicate), and the moderation filter alone let any signed-in
+    // account read Verse posts of Verses it doesn't belong to, including Only-me ones. Verse rows now pass the
+    // central Main-side Verse authority (visiblePostReferences: Verse seat and visibility, lifecycle, blocks,
+    // moderation, age) first; Main rows keep their audience predicate. Fails closed (an error answers 500).
+    const versePostIds = (posts || []).filter((post) => post?.verse_type != null).map((post) => post.id);
+    const readableVerse = versePostIds.length ? await visiblePostReferences(versePostIds, userId) : new Map();
+    const permittedPosts = (posts || []).filter((post) => post?.verse_type == null || readableVerse.has(String(post.id)));
+
     const prioritizeFriends =
       settingsRow?.settings?.social?.prioritizeFriendsInFeed !== false;
     const rankedPayload = prioritizeFriends
-      ? prioritizeFriendsFirst(posts || [], friendIds)
-      : sortByRecencyDesc(posts || []);
+      ? prioritizeFriendsFirst(permittedPosts, friendIds)
+      : sortByRecencyDesc(permittedPosts);
     const visiblePayload = await filterPosts(rankedPayload, userId);
     const friendPostCount = countFriendPosts(visiblePayload, friendIds);
 

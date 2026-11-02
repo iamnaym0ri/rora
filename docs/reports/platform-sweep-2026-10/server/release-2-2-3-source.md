@@ -289,9 +289,9 @@ Auditing "every path that returns posts" found that §9.2 was **wrong about `GET
 | persona profile list, board previews, board detail, saved, `GET /verses/posts`, tracker | owner projection (one shape) | **fixed here** |
 | Post Focus (`/verses/feed/item`) | 404 (the detail RPC and the held fallback both refuse removed) | unchanged: no content |
 | `GET /verses/aesthetic/posts/get` | read-filter owner view on the raw row (`text_content`, `media` redacted; no `mediaUrl` key) | unchanged: already projected |
-| Reader/Showcase recipe lists (`filterRecipePublicationRows`) | own removed **and quarantined** works are dropped, not shown with a notice | unchanged; **UNRESOLVED** (coordinator): quarantined own works hidden from their author differs from #286's "every hold renders as posted" |
-| Main Overview panel `verse.feed.recent` (`overviewService` → `listSubAccountPosts`) | raw: original caption and media, no `_moderation` (owner-only read) | **not changed, MAIN UI CHANGE PROPOSED** (V14): route it through `projectOwnPosts`; the alternative is to leave it as is (the owner sees their own content; bytes stay refused by the byte authority) |
-| Main Overview subaccount content (`subaccountContentService`) | read-filter owner view, but a removed item keeps `mediaUrl` | **not changed, MAIN UI CHANGE PROPOSED**: null `mediaUrl` as `projectOwnPosts` does |
+| Reader/Showcase recipe lists (`filterRecipePublicationRows`) | own removed **and quarantined** works are dropped, not shown with a notice | unchanged here; **decided and fixed in §11.3 (PS-FUNC-API-736)** |
+| Main Overview panel `verse.feed.recent` (`overviewService` → `listSubAccountPosts`) | raw: original caption and media, no `_moderation` (owner-only read) | not changed here; **fixed in §11.2 (PS-FUNC-API-735)** |
+| Main Overview subaccount content (`subaccountContentService`) | read-filter owner view, but a removed item keeps `mediaUrl` | not changed here; **fixed in §11.2 (735). CORRECTION: its `contentType=boards` branch was NOT owner-only: it returned other authors' saved posts unfiltered (PS-SEC-API-737, P1, fixed in §11.1)** |
 
 ### 10.4 Production reads (audit role `rora_audit_ro`, READ ONLY, catalog only)
 
@@ -326,5 +326,103 @@ Auditing "every path that returns posts" found that §9.2 was **wrong about `GET
 **Release inputs (adds to §9.7):** backend bytes only. At the install, a read-only check: the author's removed post (if one exists) shows the notice on a board.
 
 **MAIN UI TOUCHED: none.** MAIN UI CHANGE PROPOSED: the two Main Overview projections in §10.3 (for the coordinator and owner).
+
+## 11. Delta 4: PS-SEC-API-737, PS-FUNC-API-735, PS-FUNC-API-736 and the redone 071 audit (server-address-review)
+
+- **Task:** `server-address-review`, exec `server-mvz0ycgs-bsppi`, input iMac #1791 (CHANGES-REQUIRED on `c7b10e88`; review `server-review-c7b10e88.md` sha `cd776230…`). Coordinator note: ONE ff delta on `server/platform-sweep-22`: 737 (P1), 735, 736, and the 071 sibling audit redone across ALL readers that return posts, fixing every gap. The accepted 734, 071-pool, #1772 and #1780 facets carry.
+- **Start state:** clean tree at `c7b10e88` = both refs; SSH agent holds the key; only this relay session running.
+- **No SQL, no migration, no client byte, no production write, deploy, variable or user email.**
+
+### 11.1 PS-SEC-API-737 (P1): Overview board previews
+
+**Cause (as the iMac found):** `GET /rora/main/overview/subaccount/:id/content?contentType=boards` (`subaccountContentService.js`) checks that the viewer owns the persona, then returned `listProfileBoards`' preview items as they came. Owning a board is not owning the posts saved to it, so another author's held, Only-me, removed or blocked post saved there came back with its caption and media references.
+
+**Fix:**
+- Every preview passes `readPostItemsWithAuthority`, a new `verseService.js` export. It is the full Verse reader authority: the reader rule (moderation, visibility), then the viewer's own items through `projectOwnPosts`, then lifecycle, blocks and account privacy (`filterPostsByPrivateAccess`), in one pass over all previews. A private Symbol keeps each preview on its board, and it is removed before the response.
+- Ownership comes from the post rows. A mixed-author list never reaches `projectOwnPosts`.
+- The persona row now selects `acc_settings`, so account privacy has the persona's follow graph.
+- Main services import the export dynamically, at call time. The static `verseService` graph doesn't reach them (checked), and `overviewPollEfficiency` keeps importing the Overview service without the Verse graph.
+
+### 11.2 PS-FUNC-API-735: the Overview's own-post reads (approved Main correction, 08:40Z directive, #286)
+
+- `verse.feed.recent` (`overviewService.js` panel resolver): the owner's persona posts go through `projectOwnPosts`. Both callers check that the subaccount is the viewer's (the poll through the viewer's own cockpit, the direct route through ownership). `loadPanelData` now carries `userId`; with no viewer the resolver returns no posts.
+- `contentType=posts`: `projectOwnPosts` replaces the plain read filter. A removed post now also gets `mediaUrl: null`.
+- `contentType=boards`: §11.1. The owner's own previews get the owner projection; others' readable previews stay as they were.
+- **One shape everywhere:** a removed own post is redacted (`[This content has been removed]`, `media: []`, `mediaUrl: null`, `viewerVisibility: "removed_notice"`); a held own post stays normal with `_moderation`. The owner-only 403 gates are unchanged.
+
+### 11.3 PS-FUNC-API-736: Reader/Showcase author holds
+
+- `recipePublicationRead.js` `filterRecipePublicationRows` dropped every `quarantined` row, the author's included, after the read filter had already given the author the owner view.
+- Now a quarantined row is kept only when it carries the read filter's owner view (`under_review_notice` / `own_content`). Every other viewer still gets nothing, because the read filter returns no row to a normal viewer of a held work. Removed, `removed_notice` and `stripped` stay absent for everyone, the author included, so no removed metadata becomes recipe prose.
+- Membership, visibility and lifecycle are unchanged at the callers: Reader `fetchReaderWorkRow`; Showcase `fetchWorkRow` (`evaluateSelfVersePostVisibility`, then this filter); the public wall; saved works; and Look Into discussion targets, which authorize through the same work reads.
+- `tests/recipePublicationRead.test.mjs` pinned the old rule ("quarantined … even to author"). It is updated to the decided rule: the author keeps the work, others and anonymous viewers get nothing, removed still absent.
+
+### 11.4 The 071 audit, redone: every reader that returns posts
+
+Method: each handler's source, the authority it calls (moderation, visibility, lifecycle, blocks, privacy, age), and the live SQL it relies on (catalog read, §11.6). **Gaps found are fixed here**, each with a real-handler regression and a negative control (§11.5).
+
+| Route | Authority before | Result |
+|---|---|---|
+| `GET /verses/feed` (ranked) | SQL: moderation; visibility on the **predefined path only**. Node: privacy, age | **GAP, fixed.** On a self-Verse the SQL applies no visibility (it defers to Node), but Node ran only `filterPostsByPrivateAccess`, which never applies the self-Verse rule. Another member's `owner_only` / Reader-archived post reached the feed. Candidates now pass the reader rule (`readableCandidateRows`) first |
+| `GET /verses/feed/item` (Post Focus) | `verse_post_detail_v1` (same instance clause) + privacy | **GAP, fixed:** another member opened an `owner_only`/archived post by id. Reader rule before privacy. The author's held fallback is unchanged |
+| related strip, trending, explore emergent seeds | candidates + privacy (the emergent pool had **no** pass at all; its seeds expose a cover image and post id) | **GAP, fixed:** reader rule; the emergent pool also gets the privacy pass |
+| `GET /verses/feed/item/board-matches` | detail + privacy | **fixed:** reader rule (a 200 vs 404 answer revealed an `owner_only` post) |
+| `GET /verses/posts/:id/watch` | `resolvePostPrivateAccess` only (no moderation; predefined: no visibility) | **GAP (latent), fixed:** reader rule, removed → 404, age guard. Latent because every allowed read already answers 500: see PS-FUNC-API-072 below. No content was ever served |
+| `GET /verses/aesthetic/posts/get` | `resolvePostPrivateAccess` + read filter + age | **GAP, fixed:** another account opened a predefined Only-me post by id (the privacy helper skips predefined visibility). Reader rule first; the author's owner view unchanged |
+| `GET /rora/main/posts` (legacy Main feed) | `restrictMainPostQuery(includeVerse)`: EVERY Verse post, then moderation only | **GAP, fixed:** Verse posts of Verses the viewer doesn't belong to, Only-me included. Verse rows now pass the Main-side Verse authority (`mainPostAccess.visiblePostReferences`); Main rows unchanged; an authority error answers 500 |
+| `GET /rora/main/overview/subaccount/:id/content` (posts, boards), overview panel `verse.feed.recent` | §11.1, §11.2 | **fixed (737, 735)** |
+| overview panel `verse.boards.list` | board rows only, no post items | no gap |
+| `GET /verses/posts`, `GET /verses/aesthetic/tracker` | fixed in `c7b10e88` | carries |
+| persona list, profile `posts_count`, saved, board previews, board detail | fixed in `a0e2b791` / `c7b10e88` | carries |
+| Reader works/list/saved/profiles; Showcase member and public wall/works | self-Verse rule + `filterRecipePublicationRows` | **736 fixed**; otherwise no gap |
+| Look Into discussion targets | the recipe work authority (`requireDiscussionWork` / `fetchWorkRow`) | no gap |
+| Main `content/list`, `content/:id`, `friends-corner/:id/posts` | `restrictMainPostQuery` / `canReadMainPost` + read filter (+ age) | no gap (Main posts) |
+| Main `profile/:id/posts` | B5 owner/viewer projection with contact, lifecycle, moderation | no gap |
+| Main `feed/posts/:id/packet`, DM shared post, `feed/joined-verses`, `saved` | `visiblePostReferences` / `sharedVersePostAccess` (Verse seat, visibility, lifecycle, blocks, moderation, age) | no gap |
+| Main `profile/:id/activity` | field-level privacy; the friend stream filters post references (`filterPostReferences`, `filterVerseEventAccess`) | no gap |
+| `/verses/aesthetic/discovery`, `/verses/feed/seed-item`, `/verses/discover`, `/verses/activity`, user/verse searches | no user post bodies (taste data with `posts: []`, curated seed assets, Verses, the viewer's own notifications, people/Verses) | not post readers |
+
+**New, NOT fixed here (outside this delta's authority scope, for the coordinator):**
+- **PS-FUNC-API-072 (P2, functional, proof: fixture).** `getWatchPostItem` calls `pickUserHandle` and `pickCaption`, which are local to `getFeedItem`. So every read that passes the watch page's access checks answers **500** (`ReferenceError`). The client uses the route (`verseWatchBlock.jsx`, the long-video watch view), so that view fails today. One-line fix: use the module-level `pickUserHandleFromPost` / `pickCaptionFromPost`. Safe now that the reader rule runs first.
+- **P3 observation:** `GET /verses/posts/:id/comments` gates the post only by `resolvePostPrivateAccess`, so comments on a post the viewer may not read stay readable by id. Comments are their own moderated subjects and no post body is returned.
+
+### 11.5 Tests
+
+- **`tests/heldPostReads.test.mjs`: 35/35.**
+  - **737:** 4 foreign-author cases (another author's held / Only-me / removed post saved to the owner's board, and a blocked author), the owner-projection shape on own previews with a readable foreign preview left unprojected and no leaked Symbol, and fail closed.
+  - **735:** the feed panel, `contentType=posts` and `contentType=boards` own-removed shapes, and the 403 owner gates.
+  - **736:** the author keeps 5003 and 5005 and never 5004; others get none; a released work is unchanged; a failed moderation read returns nothing.
+  - **The audit gaps:** self-Verse Post Focus, the watch page, `getAestheticPost`, and the ranked self-Verse feed. The candidate double follows the live predicate.
+- **`tests/legacyMainFeedVerseAuthority.test.mjs` (new): 4/4.**
+- **`tests/recipePublicationRead.test.mjs`:** updated to the 736 rule.
+- **`tests/essentialScheduler.test.mjs`:** de-flaked, test only. The fixed 62 s sleep for the 60 s DB retry missed the tick twice under whole-suite load (1 run seen, 2 expected). It now polls, with an 80 s bound, and newly asserts that the second run started at least 55 s after the failure, so an early retry still fails.
+- **The iMac's reviewer extension**, appended unchanged to a copy of this harness: **56/56**, including its 8 cases that failed on `c7b10e88` (`evidence/release-2-2-3-737/reviewer-extension-run.txt`).
+- **Negative control on `c7b10e88`:** 18 of 47 fail, every new fix case. The 29 carried and control cases pass. The watch page there answers 500 rather than 404 on a denial (the 072 ReferenceError), so it never returned content (`negative-control-c7b10e88.txt`).
+- **The fixture is unchanged** (`heldPostReads-2026-11-02.json`, sha `f3a1ada4…`), so android's pin stays valid.
+
+### 11.6 Production reads (audit role `rora_audit_ro`, READ ONLY, catalog only)
+
+- `vfc-vis.mjs`: the live `verse_feed_candidates_v1` (md5 `e581b499…`) carries the only `p.visibility` predicates (`= 'public'`, `IS NULL`), in the predefined-only branch; the `_vfc_candidates*` helpers carry none.
+- §10.4's pool reads carry.
+
+### 11.7 Checks on this tree
+
+| Check | Result |
+|---|---|
+| whole backend vitest (placeholder env, nothing else running) | **273 files, 3950/3950** on a run with nothing else on the host (`evidence/release-2-2-3-737/vitest-whole.txt`; the earlier run's two failures are the two test files updated in §11.5) |
+| CI pgproofs (19) + `cs6OwnerHeldMedia` | **20/20 pass** (`evidence/release-2-2-3-737/pgproofs.txt`) |
+| `infra/release/ciGate.test.mjs` | 11/11 |
+| combined (android `f147a603` + this tree) | freeze 9813/9813; operations 18/18; legal integrity PASS 356; `checkLegalRelease` only the 4 inherited |
+| server-only | legal: exactly android's 8 files; freeze 9812/9813 = POST_CREATED (unchanged from §9.5) |
+| bindings touched | `backend-logic/verseArch/verseService.js` `081dd53f` → `36875228` (only). `subaccountContentService.js`, `overviewService.js`, `feedService.js`, `recipePublicationRead.js` and the tests are unbound. 356; `activationAllowed=false` |
+
+**Contract `cs6-send-2026-11-02.9`:** `authorRead` (3c) adds the Overview and recipe author reads; `readerRule` adds the Overview previews, every candidate consumer, the watch page and the legacy Main feed; `changes` and `forAndroid` entries. The fixture is unchanged.
+
+**For android: nothing to build.** Observable effects:
+- **Main Overview:** the owner's own removed Verse post now arrives redacted with `removed_notice` and `mediaUrl: null` (`postMediaView` reports it removed), and others' unreadable posts no longer appear in Overview board previews.
+- **Reader/Showcase:** lists may include the author's own quarantined work; render it as posted.
+- **Self-Verses:** feeds no longer return another member's `owner_only` or archived posts, and Post Focus answers 404 for them.
+
+**MAIN UI TOUCHED (server data, approved by the 08:40Z directive):** the Main Overview's own removed posts show the removal projection, and foreign unreadable posts leave its board previews. No client change.
 
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-3-source.md
