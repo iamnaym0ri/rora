@@ -580,5 +580,44 @@
     "supersedes": [],
     "proposed_fix": "Implemented and independently accepted on source/fixtures/disposable database. Apply migration26 before composer-stage API under the release grant, verify catalog/runtime boundary, then complete client and phone verification. No further R1 product correction requested.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-729",
+    "workstream": "B",
+    "surface": "api",
+    "title": "A pending Reader work file does not hold its parent work from other readers",
+    "criterion": "PLATFORM-SWEEP r3 owner directive #286 (1 November 2026), PS-FUNC-API-066 and PS-SAFE-API-912; Apple 1.2 (pinned 28 October 2026)",
+    "severity": "P1",
+    "evidence": [
+      "backend-logic/verseArch/verseService.js:14172 @ 79172fd4c37003c61d6a5a75ef8f09c28481602f",
+      "backend-logic/verseArch/verseService.js:14394 @ 79172fd4c37003c61d6a5a75ef8f09c28481602f",
+      "backend-logic/moderationArch/moderation/publicationGate.js:360 @ 79172fd4c37003c61d6a5a75ef8f09c28481602f",
+      "I: real handler/gate/read-filter fixture: pending Resource, public parent, no moderationGate hold, nonauthor receives one full row. Clean Resource control passes; unchecked file bytes were not shown.",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-79172fd4/reviewer-publication-read.txt",
+      "docs/reports/platform-sweep-2026-10/imac/server-review-79172fd4.md"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Bind parent recipient visibility to all claimed-resource verdicts; normal immediate author view, no nonauthor work until all clear, refusal/removal propagated. Prove pending/human/all-clear/refused and concurrent verdict boundaries; update the contract.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-DB-730",
+    "workstream": "B",
+    "surface": "db",
+    "title": "Migration 27 rollback queues unpublished Reader draft files for destructive removal",
+    "criterion": "PLATFORM-SWEEP r3 migration data-preserving rollback and draft-preservation rules (brief Part 1 A3 / Part 4 release grant); OWASP ASVS 5.0.0 Level 2 (pinned 28 October 2026)",
+    "severity": "P2",
+    "evidence": [
+      "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_27_reader_work_file_stages.rollback.sql:21 @ 79172fd4c37003c61d6a5a75ef8f09c28481602f",
+      "D: exact rollback on disposable PostgreSQL18.4: never-consumed stage becomes deleted/cleanup pending, removal queued. Expected preservation assertion fails.",
+      "C: existing queue_deleted_resource_media_v1 schedules resource removal; completeResourceMediaRemoval removes bytes then clears pointers. Cited pre-grant database backup cannot cover later picked files.",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-79172fd4/reviewer-rollback.txt",
+      "docs/reports/platform-sweep-2026-10/imac/server-review-79172fd4.md"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Keep unconsumed private bytes and recovery inventory through rollback, or fail safely before destructive changes unless verified recovery covers all affected current files. Keep old-API privacy and lock ordering; prove preservation or no-change refusal.",
+    "owner_decision_needed": false
   }
 ]

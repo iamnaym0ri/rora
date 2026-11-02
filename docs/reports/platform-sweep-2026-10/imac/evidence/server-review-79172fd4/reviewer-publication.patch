@@ -1,0 +1,34 @@
+--- publicationGateEdits.test.mjs
++++ reviewerReaderPublication.test.mjs
+@@ -79,0 +80,2 @@
++  getSubjectModerationMap: async () => new Map(),
++  getUserReportedSubjectIds: async () => new Set(),
+@@ -186,0 +189,2 @@
++vi.mock("../roraArch/services/contactBoundary.js", async (real) => ({ ...(await real()), filterContactContent: async (rows) => rows }));
++vi.mock("../roraArch/models/lifecycleVisibility.js", async (real) => ({ ...(await real()), filterLifecycleContent: async (rows) => rows }));
+@@ -864,0 +869,25 @@
++
++  test("REVIEWER #286: pending Reader file keeps the WHOLE work held for nonauthors", async () => {
++    mocks.claims = claimed([STAGE], "pending");
++    const response = await createReader([STAGE]);
++    expect(response.statusCode).toBe(200);
++    expect(mocks.creates[0].visibility).toBe("public");
++    const {filterContentList} = await import("../moderationArch/moderation/readFilter.js");
++    const created = mocks.creates[0];
++    const row = {id: POST, user_id: USER, visibility: created.visibility, text_content: created.caption, metadata: created.metadata};
++    const recipient = await filterContentList([row], {subjectType: "post", viewerUserId: 9});
++    process.stdout.write(JSON.stringify({case: "pending-resource", visibility: created.visibility,
++      hold: created.metadata.moderationGate?.hold ?? null, recipientRows: recipient.length,
++      recipientProjection: recipient[0]?._moderation?.viewerVisibility}) + "\n");
++    expect(recipient).toHaveLength(0);
++  });
++  test("REVIEWER control: clean Reader file has no pending-file hold", async () => {
++    mocks.claims = claimed([STAGE], "clean");
++    const response = await createReader([STAGE]);
++    expect(response.statusCode).toBe(200);
++    expect(mocks.creates[0].metadata.moderationGate?.hold).not.toBe(true);
++    const {filterContentList} = await import("../moderationArch/moderation/readFilter.js");
++    const recipient = await filterContentList([{id: POST, user_id: USER, visibility: "public", metadata: mocks.creates[0].metadata}], {subjectType: "post", viewerUserId: 9});
++    expect(recipient).toHaveLength(1);
++    process.stdout.write(JSON.stringify({case: "clean-resource-control", recipientRows: recipient.length}) + "\n");
++  });

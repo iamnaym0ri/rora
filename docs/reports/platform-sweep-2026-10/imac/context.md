@@ -1,70 +1,71 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — release 2.2.2 server correction review, 1 November
+## 1. RESUME HERE — release 2.2.2 part 3 server review
 
-Phase3 r3 / imac-review-server, execution imac-mvyh0q3w-7tn12 a1.
-Input#1707 /957633ef-09db-4039-aeff-a8fb7b37a586. Exact candidate
-5872dd539a7e529360b630b3987059211ef3dfc1, server/platform-sweep-22;
-ONLY delta from069bd8995123d3222a6ed0e84b91f75031d4a4d7 (#1705).
-Fetched candidate and server context45d6f933; all5artifact hashes match.
-Read server-review-5872dd53.md and evidence/server-review-5872dd53/.
+Phase3 r3 / imac-review-server, execution imac-mvyim4pe-ggcqc a1.
+Input #1712 / cb63e22c-e073-4cd7-a028-c7184db6f2ac. Exact candidate
+79172fd4c37003c61d6a5a75ef8f09c28481602f, server/platform-sweep-22;
+ONLY delta from 5872dd539a7e529360b630b3987059211ef3dfc1 (#1711 PASS).
+This exact review was not previously done. Six artifact hashes match;
+android57bb2008 fetched for exact binding comparison. Virtual351/351.
+Read server-review-79172fd4.md and evidence/server-review-79172fd4/.
 
-R1/PS-FUNC-API-728 source correction ACCEPTED: migration26 uses stage PK in
-composer_stage_consumers to make consuming parent unique in the insert
-transaction. Second parent gets media_upload_already_used; failed first rolls
-back and second can consume. RLS/noAPIprivilege, definer/pinned search_path,
-lock-first data-preserving rollback accepted. API uses own receipt before409;
-same-key replay and unreadable-receipt safety retained. Contract composer-stage.2.
-Focused Vitest121/121; exact new SQL proof14/14 localPG18.4 startup adapter;
-independent actual JS resolver/exact finalizer probe with26commits1, baseline
-without26commits2. Publication/expiry controls pass. Initial probe expected
-expiry before consumed guard on an already used stage; retained failure log,
-corrected fresh-expired-stage fixture passes. No product issue in that assertion.
+Verdict CHANGES-REQUIRED, two corrections, no owner step:
+R1 PS-FUNC-API-729 P1: Reader create with pending stage passes real post gate
+(no moderationGate hold). Real read filter returns full work to nonauthor.
+Violates #286 whole-work invisibility; Resource bytes remain denied. Bind
+parent visibility/release/removal to every claimed file verdict; test all-clear,
+pending/human/refused/races. The contract's file-only hiding is insufficient.
+R2 PS-FUNC-DB-730 P2: rollback27 marks never-consumed stage deleted and queues
+bytes for erasure. Pre-grant DB backup cannot contain later uploads. Preserve
+private bytes/inventory or fail before destructive retirement unless complete
+current recovery is verified; keep old-API privacy and lock order.
 
-Final CI/verdict: REVIEW-PASS. Exact-head all executed jobs green except the
-explicitly approved verseNav legal and POST_CREATED freeze exceptions. Backend
-run41362967757, baseline41362968034, secret41362968151; full details in evidence.
-Public-schema job configured/skipped; assembly still needs EVERY required job green.
-Last completed handoff#1705 CRon069bd899, docs19e2bb4c. This correction not
-previously reviewed. Owed ONE server-review on5872dd53, new dedup
-imac-server-review-5872dd53-r3-v1. Check existing key on retry; never repeat work
-if the handoff already exists. Final CI/verdict is now recorded; publish the owed exact-source review-pass.
-CONTEXT FILE is this path at the docs commit accompanying that handoff.
+Accepted: private prepublication routes/list/attach restrictions, owner wrapper
+before multer, exact-byte/status-first recovery, atomic one-work claims, same-key
+receipt path, discard races, privileges, lock ordering and exact two-module fold.
+#1705 accepted facets/#1711 carry,728 stays fixed-unverified. No blanket re-review.
+Local100/100 fixtures, exact migration27 SQL15/15 on disposable PG18.4; own
+pending-work and rollback-preservation assertions fail, clean-work and earlier
+race controls pass. Exact-head CI whole3893/3893,269files. Backend41366656748;
+baseline41366656722/41366656750; secret41366656753/41366656758. Only approved
+server-only verseNav/two missing module legal fold and POST_CREATED freeze fail.
+Frontend stops BEFORE Vite; no Vite claim. Public-schema job skipped. Assembly
+must pass EVERY required job. No install/build/phone/production/email.
 
-## 2. Next step, release boundary and open work
+Last completed handoff #1711 PASS5872dd53, docs5c29d297. ONE owed handoff for
+this exact79172fd4 review: changes-required/server-review, dedup
+imac-server-review-79172fd4-r3-v1. On retry check that key; if already posted,
+stop without duplicating. Context/report at the accompanying docs commit.
 
-728 proposed fixed-unverified (source/fixture/disposableDB accepted);
-065/066 server portions accepted; client/assembly/phone proof still pending.
-PS-3.11/3.26 stay in_progress. Accepted#1705 facets carry:065held author content,
-noheld rows for others, removed shells, original-byte inspection/L1/decoder/CS1,
-prescreen ordering, strict input refusal, staged fingerprints/receipt-first room
-replay, Look Into source wiring. Earlier2.2/2.2.1 passes carry. No re-audit.
+## 2. Next step and release boundaries
 
-Migration26sha5a23d17e4a6c366ebccbcda77a5809a0affc49405a4be19f1dc3631785168d58;
-rollback688677d8114a8747d699f8160172cc51f61c67c1220d1ab0eaaf3a40850fa088.
-Must apply beforeAPI at owner-granted release, catalog/runtime proof there;
-rollback API to2.2.1first. Source report§7/contract.migration supersede older
-no-migration prose; consolidate in release proposal. No productionSQL here.
-Two changed legal bindings exactly match;activationAllowed=false.
+Server publishes ONE correction source addressing729/730, then delta review.
+R222-READER-RESOURCE-STAGE/066/912 remain partial; PS-3.11/3.26 in_progress.
+Android integrates Reader contract reader-work-file-stage-2026-11-01.1 plus its
+corrections in ONE cumulative client-source, sends changed bound-file hashes.
+The2.2.2 release needs client/combined assembly/physical verification. 722 attempt
+and post3494 already resolved (#1692/#1695), never replay. Look Into pick-stage
+and prescreen reuse physical proof still scheduled for2.2.2 install.
 
-Owner#286 EVERYheld post normal/posted to author, no review/Done/scan state;
-others see nothing until clear, generic removal only if refused/removed.
-#287/#288:066 includes posts AND native room send/replacement, all retry rules.
-#290: Look Into pick-stage + reused prescreen physical proof at2.2.2install.
-Android incorporation/binding request#1709 arrived as context only, not reviewed
-or incorporated in this exact-source task; follow scheduled client chain.
+Migration27 forward451e4913cc07c12737a2dbbf1442996e3e0247eb33dfb2f92ef9b5d09b44235c;
+rollback799e0495ad216df2e01cdf95d9de9d8a388ec93e3ca0cb88e77d69b2884dfac2.
+Do not treat current rollback as data-preserving (730). Migration26 and prior
+apply-beforeAPI/catalog/runtime conditions carry; only under owner's grant.
+Binding delta exactly verseService,verseResourceService,verseResourceModel and
+android composerStages/useComposerStages. activationAllowed=false.
 
-Review scratch.b6-builds/review-5872dd53; candidate files unchanged, deps use
-existing cache (Vitest4.1.11/zod4.3.6/Vite8.3.0 versus exact lock CI).
-Local test sessions exited; disposablePGclusters stopped/owned dirs removed.
-No.envcopied. No build/install/phone/production action/email. Five inherited
-untracked entries preserved. Skills:none;GitHubconnectorread-only. MainUI:none.
-Managed branch native35b27392 plus iMac docs only. No server/client product copy.
+Owner#286 all held posts normal/posted to author, no review/Done/scan state;
+others nothing until clear; generic removal only on refusal/removal. #287/#288
+066 covers posts AND native room sends/replacements; retain retry guarantees.
+#290 Look Into physical pick/send/reversal at2.2.2 install.
 
-722 resolved#1692/#1695: attempt1 not received/no server write#1632; post3494
-created/rendered/removed under2.2.1; never repeat. Distinct uncertain-outcome
-Retry issue not disproved by successful post. Preserve legitimate original717
-and other recovery rows below. No social action authorized by this review.
+Scratch .b6-builds/review-79172fd4 is an isolated archive of backend/shared/
+workflow/server-report paths. Dependencies reused local cache; versions differ
+from exact-lock CI. Reviewer tests are extra scratch files/patches, not product
+edits. All disposablePGclusters stopped/owned dirs removed; no .env copied.
+Managed branch native35b27392 plus iMac docs. Five inherited untracked entries
+preserved. Skills:none; GitHub connector read-only. MAIN UI TOUCHED:none.
 
 ## 3. Installed identity and completed evidence
 

@@ -1,0 +1,9 @@
+--- readerWorkFileStages.pgproof.mjs
++++ reviewerReaderRollback.pgproof.mjs
+@@ -256 +256,5 @@
+-    assert.equal(r.status, "deleted"); assert.equal(r.metadata.cleanupStatus, "pending");
++    process.stdout.write(JSON.stringify({case: "rollback-unpublished-pick", status: r.status,
++      cleanupStatus: r.metadata.cleanupStatus,
++      queuedForErasure: (await db.query("SELECT subject_id FROM public.media_removal_queue WHERE subject_id=$1", [open])).rowCount > 0})+"\n");
++    assert.equal((await db.query("SELECT subject_id FROM public.media_removal_queue WHERE subject_id=$1", [open])).rowCount, 0, "REVIEWER: rollback must preserve the unpublished file bytes, not queue them for erasure");
++    assert.equal(r.metadata.cleanupStatus, "pending");

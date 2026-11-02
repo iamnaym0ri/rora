@@ -1,0 +1,21 @@
+Job 125028119623
+2026-11-02T00:22:52.7009860Z - source_mismatch:rora-frontend/src/verseNav.jsx
+2026-11-02T00:22:52.7010545Z - source_missing:rora-frontend/src/platform/composerStages.js
+2026-11-02T00:22:52.7011272Z - source_missing:rora-frontend/src/platform/useComposerStages.js
+2026-11-02T00:22:52.7017580Z     'source_mismatch:rora-frontend/src/verseNav.jsx',
+2026-11-02T00:22:52.7018216Z     'source_missing:rora-frontend/src/platform/composerStages.js',
+2026-11-02T00:22:52.7018897Z     'source_missing:rora-frontend/src/platform/useComposerStages.js'
+2026-11-02T00:22:52.7052265Z ##[error]Process completed with exit code 1.
+
+Job 125028120026
+2026-11-02T00:22:47.5368348Z ✗ [intents] POST_CREATED — `bodyHash` changed from db683bd781e7c9ad to 8a061a50839579a5
+2026-11-02T00:22:47.5389932Z Command Panel freeze (Phase 0a) — 9812/9813 passed
+2026-11-02T00:22:47.5841535Z ##[error]Process completed with exit code 1.
+
+Whole-suite job125028119561
+2026-11-02T00:22:39.7480961Z  ✓ tests/publicationGateEdits.test.mjs (76 tests) 80ms
+2026-11-02T00:23:05.7214411Z         "at Object.service.__deps.admitResourceMedia (readerWorkFileStage.test.mjs:149:61)",
+2026-11-02T00:23:05.7216206Z         "at <anonymous> (readerWorkFileStage.test.mjs:150:12)",
+2026-11-02T00:23:05.9402759Z  ✓ tests/readerWorkFileStage.test.mjs (24 tests) 300ms
+2026-11-02T00:26:30.8824228Z  Test Files  269 passed (269)
+2026-11-02T00:26:30.8911946Z       Tests  3893 passed (3893)

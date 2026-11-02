@@ -1,0 +1,41 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/review-79172fd4/backend-logic
+
+[18:28:29.358] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+ ❯ tests/reviewerReaderPublication.test.mjs (78 tests | 1 failed | 76 skipped) 22ms
+     × REVIEWER #286: pending Reader file keeps the WHOLE work held for nonauthors 18ms
+[18:28:30.725] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[18:28:30.736] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/reviewerReaderPublication.test.mjs > R222-READER-RESOURCE-STAGE: Reader create and edit claim the owner's work-file stages > REVIEWER #286: pending Reader file keeps the WHOLE work held for nonauthors
+AssertionError: expected undefined to be true // Object.is equality
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ tests/reviewerReaderPublication.test.mjs:871:60
+    869|     expect(response.statusCode).toBe(200);
+    870|     expect(mocks.creates[0].visibility).toBe("public");
+    871|     expect(mocks.creates[0].metadata.moderationGate?.hold).toBe(true);
+       |                                                            ^
+    872|   });
+    873|   test("REVIEWER control: clean Reader file has no pending-file hold",…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 76 skipped (78)
+   Start at  18:28:26
+   Duration  4.10s (transform 2.84s, setup 40ms, import 3.81s, tests 22ms, environment 0ms)

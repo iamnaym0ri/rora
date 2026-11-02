@@ -866,3 +866,17 @@ closure or owner acceptance. See [installation receipt](release221-iphone-receip
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/release221/
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/social-ledger.md
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md
+
+## 1 November — release 2.2.2 part 3 server review
+
+CHANGES-REQUIRED on exact 79172fd4 (delta from 5872dd53), two findings:
+PS-FUNC-API-729 P1: pending Reader Resource does not hold its public parent;
+real handler/gate/read-filter returns full work to a nonauthor. PS-FUNC-DB-730
+P2: rollback queues unpublished picks for byte removal; pre-grant backup does
+not cover later files. Source corrections requested, no owner step. Other
+staging/authority/atomic-consumption and binding facets accepted; #1705/#1711
+carry. Local100/100, SQL15/15, exact CI3893/3893; reviewer defect assertions
+fail with passing controls. No production or phone action.
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-79172fd4.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-79172fd4/

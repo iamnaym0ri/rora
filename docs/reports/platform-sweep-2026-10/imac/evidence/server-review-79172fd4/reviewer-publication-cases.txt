@@ -1,0 +1,14 @@
+
+  test("REVIEWER #286: pending Reader file keeps the WHOLE work held for nonauthors", async () => {
+    mocks.claims = claimed([STAGE], "pending");
+    const response = await createReader([STAGE]);
+    expect(response.statusCode).toBe(200);
+    expect(mocks.creates[0].visibility).toBe("public");
+    expect(mocks.creates[0].metadata.moderationGate?.hold).toBe(true);
+  });
+  test("REVIEWER control: clean Reader file has no pending-file hold", async () => {
+    mocks.claims = claimed([STAGE], "clean");
+    const response = await createReader([STAGE]);
+    expect(response.statusCode).toBe(200);
+    expect(mocks.creates[0].metadata.moderationGate?.hold).not.toBe(true);
+  });
