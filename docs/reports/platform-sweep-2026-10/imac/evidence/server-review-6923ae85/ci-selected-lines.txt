@@ -1,0 +1,24 @@
+Frontend job 125045881576
+2026-11-02T01:28:58.3048516Z ✗ [intents] POST_CREATED — `bodyHash` changed from db683bd781e7c9ad to 8a061a50839579a5
+2026-11-02T01:28:58.3056559Z Command Panel freeze (Phase 0a) — 9812/9813 passed
+Legal job 125045882517
+2026-11-02T01:28:16.9167036Z   if(issues.length)throw Object.assign(new Error(`Legal artifact integrity failed:\n- ${issues.join('\n- ')}`),{code:'legal_artifact_mismatch',issues});
+2026-11-02T01:28:16.9168920Z Error: Legal artifact integrity failed:
+2026-11-02T01:28:16.9169568Z - source_mismatch:rora-frontend/src/verseNav.jsx
+2026-11-02T01:28:16.9170411Z - source_missing:rora-frontend/src/platform/composerStages.js
+2026-11-02T01:28:16.9171307Z - source_missing:rora-frontend/src/platform/useComposerStages.js
+2026-11-02T01:28:16.9172354Z - source_missing:rora-frontend/src/blocks/features/reader/readerWorkFileStage.js
+2026-11-02T01:28:16.9180987Z     'source_mismatch:rora-frontend/src/verseNav.jsx',
+2026-11-02T01:28:16.9181745Z     'source_missing:rora-frontend/src/platform/composerStages.js',
+2026-11-02T01:28:16.9182600Z     'source_missing:rora-frontend/src/platform/useComposerStages.js',
+2026-11-02T01:28:16.9183600Z     'source_missing:rora-frontend/src/blocks/features/reader/readerWorkFileStage.js'
+Security Node job 125045882503
+2026-11-02T01:28:30.0166195Z # tests 11
+2026-11-02T01:28:30.0180781Z # pass 11
+2026-11-02T01:28:30.0181269Z # fail 0
+2026-11-02T01:28:30.0903225Z   tests/readerWorkFileStages.pgproof.mjs; do
+2026-11-02T01:29:24.8878736Z ##[group]tests/readerWorkFileStages.pgproof.mjs
+2026-11-02T01:29:26.6157252Z all steps passed
+Backend Vitest job 125045882363
+2026-11-02T01:33:06.8796961Z  Test Files  270 passed (270)
+2026-11-02T01:33:06.8957399Z       Tests  3902 passed (3902)

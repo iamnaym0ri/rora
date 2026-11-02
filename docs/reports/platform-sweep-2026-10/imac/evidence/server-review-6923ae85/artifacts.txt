@@ -1,0 +1,6 @@
+73112ee452d45d2104e2301d12e4e839999155d5b2c91df67226a7d8496ecb21  backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_27_reader_work_file_stages.sql
+ebfd23aea116d6327e2149a535e05f08e5925913bc23b3a5b743db21e0632023  backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_27_reader_work_file_stages.rollback.sql
+10d03fb63fca47d280db3f59b29a8f11fc74059e4c4b7e2da79d7c52a7ff5f87  docs/reports/platform-sweep-2026-10/server/release-2-2-2-source.md
+c430824c597b320c1a99199ab215a1c6d7c11de4848964fae3eb46a0e193cb1c  docs/reports/platform-sweep-2026-10/server/contracts/reader-work-file-stage-contract.json
+eb5484bdbd9c46ab89d4b6866b0f202bb623388edb085314e77bda0f2a1acabb  docs/reports/platform-sweep-2026-10/server/evidence/r22-reader-stage-729-guard/readerWorkFileStages-pgproof.txt
+517d4af21d4ab4a7476adb954df12bede00dddff1a927a7a3db954bc99955fb7  docs/reports/platform-sweep-2026-10/server/evidence/r22-reader-stage-729-guard/negative-controls.md

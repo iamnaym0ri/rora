@@ -896,3 +896,22 @@ fail with passing controls. No production or phone action.
 
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-79172fd4.md
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-79172fd4/
+
+
+## 1 November — release 2.2.2 Reader release guard accepted
+
+REVIEW-PASS on exact 6923ae857630da4f0073e7715f15b0be84d41b07, delta only
+from 3a0ffaad. PS-FUNC-API-729 is fixed-unverified on source: the database now
+refuses all reviewed parent-release transitions until claimed files clear.
+Exact SQL proof32/32; independent real Clear/Restore/Overturn, ordinary-post and
+mixed-file controls36/36. Old-migration control27pass/9fail reproduces the
+original visible parent/checking file/audit-written bypass. Unit26/26.730's
+preserving rollback carries and now retains the release guard. Six artifact
+hashes match; no bound file changed. Android#1727 binding fold, cumulative client,
+combined CI and2.2.2 physical/live proof remain separate. No production or phone
+action, no owner acceptance. See the complete report and CI receipt.
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-6923ae85.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-6923ae85/
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/findings.json
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md
