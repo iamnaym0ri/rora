@@ -1,70 +1,73 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — 2.2.3 server delta reviewed; phone remains 2.2.2
+## 1. RESUME HERE — 2.2.3 server delta needs one owner-view correction
 
-Phase3 r3 / imac-review-server, execution imac-mvyx5a0f-9yxmh.
-Input#1769, causation32a35b4b-450e-4619-9d9b-2a28d69a5ca3.
-Reviewed EXACT73bce26d5e376b37fd4cc7bfb8260de890df593e from
-origin/server/platform-sweep-22, only delta from R2.2.2
- a69e98682a25c5ad6f5e21218ba994c8e9228e5b. Four artifact hashes exact.
-Prepared ONE REVIEW-PASS/server-review on that exact source, dedup
-imac-server-review-73bce26d-r3-v1; recipients server+android. On retry first
-check whether the owed handoff already exists. Do not repeat completed proofs.
-Last delivered phone handoff#1763 installed R2.2.2; last prior source pass#1750.
-Reports are committed on ios/platform-sweep (five inherited untracked entries
-preserved). No tracked product change this turn; no merge of server source.
+Phase3 r3 / imac-review-server, execution imac-mvyzb3do-rlw0d.
+Input#1777, causation20036cad-0e0f-4edd-bd35-0d85510a3aa6.
+Reviewed EXACTa0e2b791954248302678fa06d100cd6604259201 from
+origin/server/platform-sweep-22, ONLY73bce26d..a0e2b791. Five artifact hashes exact.
+Prepared ONE CHANGES-REQUIRED/server-review, source=a0e2b791, recipientserver,
+dedup imac-server-review-a0e2b791-r3-v1. On retry first check if that handoff
+already exists; do not repeat completed work. Last delivered source verdict
+#1772 PASS73bce26d at iMac docs commitd4482eb2; last phone handoff#1763 R2.2.2.
+This report/context commit is on ios/platform-sweep; no product code changed.
+All five inherited untracked entries preserved. No server-source merge.
 
-732 now fixed-unverified (independently reviewed source; NOT live verified).
-Migration28 binds predefined sender seat to channel Verse; viewer rules retained.
-Proof10/10 + reviewer13groups:104actualAPI/byte comparisons,18grants,zero grants
-outside API read; all1-4positive,custom78unchanged,private/removed/left/blocked/
-otherVerse/anon negatives,grants,held author all pass. Drift/reapply/rollback and
-service_role pass. D exact live fixture; localPG18.4/CI PG17.
-070 deletion CHECK/scrub fix and069 files-stage/operational-deleted-admission
-settling accepted:proof9/9+reviewer11groups;L4cases,unknownrestriction,crosssubject,
-all-fieldrollbackpreservation. Initial reviewer harness parameter-name mismatch
-fixed; evidence kept. Owner-held byteproof10/10. Focused16/16Vitest;gate11/11;
-portalmount10/10. No build/install/prodSQL/env/deploy/socialaction/useremail.
-Exact-headCI16executedjobsGREEN,2configuredpublicschemasKIPs;271files3910/3910;
-19PGproofs.352bindingsexact,only2backendhasheschanged,activationAllowedfalse.
+NEW REQUIRED correction: PS-FUNC-API-734 P2/open. Own removed post5004 added to
+own board91 returns raw caption+media with no removal annotation on all3:
+listBoards, getBoard, getSubAccountSavedPosts. postReaderAccess exempts ownrows
+but callers omit the owner moderation projection. Fix all3, keeping ownheld
+posts renderable, others excluded. Fixture synthetic, no new foreign-viewer
+leak or byte-authorization claim. Independent extension16pass/3fail; source
+focused102/102pass. First reviewer anon401 assertion corrected (publicboard
+may200); final anon hidden-content negative passes. Initial output retained.
 
-FULL REPORT: server-review-73bce26d.md.
-Evidence: evidence/server-review-73bce26d/ (adapter/extensions/outputs/ci/legal).
-Extracted candidate: .b6-builds/server-review-73bce26d/source. Cached dependency
-symlink only, no install. DisposablePG automatically stopped/removed. No phone
-activity; WDA remains stopped. Skills:none;GitHubconnector read-only.
-MAIN UI TOUCHED:none. No owner acceptance or release completion claimed.
+071 nonauthor privacy ACCEPTED source/fixtures, proposedfixed-unverified, NOT
+liveverified. Ownprofile and PostFocus held-owner rules accepted. All5inputhashes
+exact.356bindings match exactserver+8offeredclientblobs at588531a3 (4changed,
+4new),2serverbindingupdates,remaining16requestentriesexact;releasefieldsunchanged,
+activationAllowedfalse. FreezeonlyPOST_CREATED db683bd7->14969fcf. cs6-send.7.
+No new client field. Existing customVerseowner-only centralpolicy preserved.
+
+Exact-head CI:13green,3failure,2configuredpublicschemaSKIPs. Wholebackend
+272files3923/3923;SecurityNode/PGworkflow,embed,portal,protected,syntax,tracked+
+historysecretsgreen. Legal fails exactly8clientfoldpaths;frontendbothrefs fail
+onlyPOST_CREATED9812/9813 pendingclientbytes. No CIexception granted by review;
+combinedsource MUSTbeallgreen. ci.json capturesrun/jobIDs andexactfailurelines.
+
+CARRY #1772 unchanged:732/070/069,migrations28/29,rollback/runtimeproofs and
+portalartifact. No newmigration inthisdelta.732 remainsfixed-unverified.
+Local source .b6-builds/server-review-a0e2b791/source; dependencycache symlink,
+no install/build. No prodSQL/env/deploy/useremail/socialaction/phoneflow.
+Full report server-review-a0e2b791.md; evidence/server-review-a0e2b791/.
+Skills:none;GitHubconnectorread-only. MAIN UI TOUCHED:none. PhoneWDAstopped.
 
 ## 2. Next steps and open delivery work
 
-Coordinator must resolve server-disclosed PS-SEC-API-071(P1) before2.2.3assembly:
-getSubAccountPosts/listSubAccountPosts leaks nonauthor private/held/removed post
-text. Independently confirmed source path; outsideapprovedfixdelta,NOTfixed or
-riskacceptedbythispass. Exact reviewed source can proceed to its normal gates;
-any071fix needs delta review. Do not falsely use profile's ownerread as privacyproof.
+Server fixes734 on all3owner projections, explicit removal annotation/redaction
+fixtures plus heldownretention+nonauthordenials,refreshesaffectedbindings,
+publishesoneexactdelta. Accepted071privacy/fold/focus facets carry unless touched.
+Do not rerun732/070/069migrationreview without a change. Noownerstep needed.
+PS-3.01/3.11/3.26 remainin_progress. Sourceacceptance is not installed/liveclosure.
 
-Android2.2.3 fixes:731direct-focusdeletion;733native-roomkeyboard;R222-A1 insert
-create-responsepost into authorfeedstate (rankedfeed waitsforfeatures);A2render
-media/mediaUrl;A3/A4 and routedP3s. Review next exactclient-source when dispatched.
-cs6-send contract version2026-11-02.6,wireunchanged,authorReadcorrected. Preserve
-#286:EVERYhold looksnormalposted toauthor;othersnothing untilclear.066posts+rooms
-andLookIntopresend continue. Do not edit sharedclient/backendterritory.
+Android incorporatesserver+offeredclient588531a3. Review cumulativeclient-source
+only when dispatched; combinedCIallgreen,ownergrant/deployverified,thenphones.
+731direct-focusdeletion,733keyboard,R222-A1authorfeedinsertion/A2mediarendering
+and A3/A4 remain awaitingthatphysicalverification. No install inthisreview.
+Preserve#286:everyholdnormalpostedtoauthor,othersnothinguntilclear;removedown
+showsgenericnotice.066posts+rooms+LookIntopresend carry. Singlewriterterritories.
 
-Server2.2.3grant inputs:migration28 then29 (sensitive,prereqhashes/counts/storage
-read,1expectedoperationalbackfill);guardedAPI;webandphonesasassembled. Ownergrant
-anddeployverificationrequired. No agentprodwrite. Live732proof:onebenignroomimage
-frommintedserverURLrenderedonbothphones.070schedulercomplete+catalogreceipt;
-069operationalrowsettled. PS-3.01/3.11/3.26remainin_progress. Sourcepassdoesnot
-satisfyinstalled/liveorowneracceptedfacets. No ownerstepneededforthisreview.
+Server2.2.3grant:migrations28then29,sensitive/prereqhashes+counts+storageproof,
+expectedoperationalbackfill;guardedAPI,web,phonesasassembled. Onlyownergrant
+permitsprodwrites. Live732proof:onebenignroomimagefrommintedserverURLonbothphones.
+070schedulercomplete+catalogreceipt;069operationalrowsettled. No replayofdeleted
+smokecontent. No owneracceptance or releasecompletionclaimed.
 
-R2.2.2liveproof already completed (DO NOTREPEAT): generatedpost3500,
+R2.2.2phoneproofalreadydone:generatedpost3500,
 roomfb50206e-619a-4715-92de-7c4737334b95,LookIntode144e99-e079-4841-b123-e54ec718cdfa
-createdonce anddeletedonce; no timeout/resend. StageIDs andtimestampdetail in
-release222-iphone-receipt.md+evidence/release222. Allstagedatpick/consumedwithout
-reupload. LookIntoPNG200;roomimage404caused732.731staledirectfocus and733keyboard
-are still open pendingclientfix. Serverrelease-findings#1766corrrelates smoke.
-722 fixed-unverified:successfulstagedcreate/sourcefixtures; noforcedunknownretry.
-No newphoneaccessor socialcontent needed to finishthisreview.
+createdonce/deletedonce;notimeout/resend. release222-iphone-receipt.md+evidence
+recordpickstaging+consumptionwithoutreupload. LookIntoPNG200;room404caused732.
+722fixed-unverified(noforcedunknownretry). No newphoneaccessneededforthisreview.
 
 ## 3. Installed artifact and preservation
 

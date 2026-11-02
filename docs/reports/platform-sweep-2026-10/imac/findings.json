@@ -703,5 +703,25 @@
     "supersedes": [],
     "proposed_fix": "Android/iMac: investigate shared room composer keyboard viewport placement; preserve native outer-scroll hold and verify actual native focus/typing/dismissal. This is separate from verified Settings719.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-734",
+    "workstream": "B",
+    "surface": "api",
+    "title": "Author board and saved-post reads return removed content without the removal notice",
+    "criterion": "PLATFORM-SWEEP r3 owner directive #286 (1 November 2026), removed/refused posts show the generic removal notice; WCAG 2.2 AA status clarity where applicable; review pinned 2 November 2026",
+    "severity": "P2",
+    "evidence": [
+      "C/source: backend-logic/verseArch/services/postReaderAccess.js:118,131 @ a0e2b791954248302678fa06d100cd6604259201: own rows bypass non-author exclusion; shaped original items returned without owner moderation projection.",
+      "C/source: backend-logic/verseArch/verseService.js:16904,17019,17650 @ a0e2b791954248302678fa06d100cd6604259201: board previews/detail/saved paths retain those raw items after lifecycle/contact/account privacy.",
+      "C/fixture: reviewerHeldPostReads test extension: same-author removed post 5004 on board91 yields HTTP200 original caption and media fields with no removal annotation on all three handlers; 3 failures, 16 passes. Synthetic fixture only; no production or byte-access claim.",
+      "docs/reports/platform-sweep-2026-10/imac/server-review-a0e2b791.md",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-a0e2b791/reviewer-extension.txt",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-a0e2b791/reviewer-fixtures.txt"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Server applies the moderation owner projection to board previews, board detail and saved posts: redact removed caption/media and include the generic removal annotation, while keeping every held own post normally renderable and excluding forbidden content for other viewers. Prove all three boundaries and refresh affected bindings.",
+    "owner_decision_needed": false
   }
 ]

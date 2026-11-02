@@ -1,0 +1,43 @@
+
+describe('Independent reviewer boundaries for 071 and held reads', () => {
+  test('anonymous requests cannot receive hidden post content', async () => {
+    for (const handler of [verseService.getSubAccountPosts,verseService.getSubAccountSavedPosts,verseService.listBoards,verseService.getBoard,verseService.getFeedItem]) {
+      const req={params:{subAccId:String(PA),boardId:'91'},query:{postId:'5003',subAccId:String(PA)},headers:{},verseCtx:{userId:null,verseType:'aesthetics',verseId:null},user:null,session:{}};
+      const res={statusCode:200,body:null,status(c){this.statusCode=c;return this;},json(x){this.body=x;return this;},setHeader(){},getHeader(){},set(){return this;}};
+      await handler(req,res);
+      expect([200,401]).toContain(res.statusCode);for(const id of [5002,5003,5004,5005,5006,5008,8001])expect(JSON.stringify(res.body)).not.toContain(`[sweep-test] post ${id}`);
+    }
+  });
+  test('missing/deleted posts and blocked authors are omitted from every sibling', async () => {
+    world.tables.rora_posts=world.tables.rora_posts.filter(p=>p.id!==5001);
+    for(const r of [await list(PB,PA),await call(verseService.getBoard,{viewer:PB,params:{boardId:'91'}}),await call(verseService.getSubAccountSavedPosts,{viewer:PD,params:{subAccId:String(PB)}})]) {
+      expect(r.statusCode).toBe(200);expect(JSON.stringify(r.body)).not.toContain('[sweep-test] post 5001');
+    }
+    seed();world.blocked.add(`${B}:${A}`);
+    const responses=[await call(verseService.listBoards,{viewer:PB,query:{subAccId:String(PA)}}),await call(verseService.getBoard,{viewer:PB,params:{boardId:'91'}}),await call(verseService.getSubAccountSavedPosts,{viewer:PB,params:{subAccId:String(PB)}})];
+    for(const r of responses) expect(JSON.stringify(r.body)).not.toContain('[sweep-test] post 5001');
+  });
+  test('database failure cannot return content through boards, saved or author fallback', async () => {
+    world.failing.add('moderation_subject_state');
+    for(const r of [await call(verseService.listBoards,{viewer:PB,query:{subAccId:String(PA)}}),await call(verseService.getBoard,{viewer:PB,params:{boardId:'91'}}),await call(verseService.getSubAccountSavedPosts,{viewer:PD,params:{subAccId:String(PB)}}),await call(verseService.getFeedItem,{viewer:PA,query:{postId:'5003'}})]) {
+      expect(r.statusCode).toBeGreaterThanOrEqual(400);expect(JSON.stringify(r.body)).not.toContain('[sweep-test]');
+    }
+  });
+  test('other persona and cross-Verse coordinates cannot use the held-author fallback', async () => {
+    for(const [viewer,scope,id] of [[PB,PRE,5003],[SA,SELF,5003],[PA,PRE,6004],[SB,SELF,6004]]) {
+      const r=await call(verseService.getFeedItem,{viewer,scope,query:{postId:String(id)}});
+      expect(r.statusCode).toBe(404);expect(JSON.stringify(r.body)).not.toContain('[sweep-test]');
+    }
+    const control=await call(verseService.getFeedItem,{viewer:SA,scope:SELF,query:{postId:'6004'}});
+    expect(control.statusCode).toBe(200);expect(control.body.post._moderation.viewerVisibility).toBe('under_review_notice');
+  });
+  test.each(['listBoards','getBoard','getSubAccountSavedPosts'])('same-author removed post is redacted on %s', async (name) => {
+    world.tables.verse_board_items.push({id:77,board_id:91,post_id:5004,sort_index:3,added_at:T(48)});
+    const args={listBoards:{viewer:PA,query:{subAccId:String(PA),previewPerBoard:'8'}},getBoard:{viewer:PA,params:{boardId:'91'}},getSubAccountSavedPosts:{viewer:PA,params:{subAccId:String(PA)}}}; const replies=[await call(verseService[name],args[name])];
+    for(const r of replies) {
+      expect(r.statusCode).toBe(200);
+      expect(JSON.stringify(r.body)).not.toContain('[sweep-test] post 5004');
+      expect(JSON.stringify(r.body)).not.toContain('verse-posts/7/5004.png');
+    }
+  });
+});
