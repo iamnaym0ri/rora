@@ -1,0 +1,32 @@
+{
+ "startedAt": "2026-11-02T08:06:52.543Z",
+ "readOnly": "on",
+ "identity": "audit",
+ "sessionRole": "rora_audit_ro",
+ "result": {
+  "sig": {
+   "label": "sig",
+   "ok": true,
+   "rows": [
+    {
+     "proname": "get_verse_post",
+     "res": "rora_posts",
+     "args": "p_user_id integer, p_post_id bigint"
+    }
+   ],
+   "rowCount": 1
+  },
+  "body": {
+   "label": "body",
+   "ok": true,
+   "rows": [
+    {
+     "mod": false,
+     "vis": false,
+     "len": 112
+    }
+   ],
+   "rowCount": 1
+  }
+ }
+}

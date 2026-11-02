@@ -135,7 +135,7 @@
 - **Phones:** android's client-source (733, R222-A1/A2, P3s) → both rebuild.
 - **No variable, worker or dependency change.**
 
-## 7. New finding, NOT fixed here (outside the approved scope): coordinator decision
+## 7. New finding (delta 1): PS-SEC-API-071, fixed in delta 2 (§9, directive #292)
 
 - **PS-SEC-API-071 (P1, privacy; proof label: source).** `GET /verses/users/subacc/:subAccId/posts` (`getSubAccountPosts`, the Aesthetic profile grid and the user overlay) returns `listSubAccountPosts` (`verseModel.js:3220`), which selects **every** post of the persona with **no visibility, moderation or lifecycle filter**. The only gate is the account-private check.
   - **Effect:** another viewer of the profile receives the persona's **Only-me** posts, **held** posts (before their checks clear) and **moderation-removed** posts, with their text (`caption` = `text_content`) and media references. The bytes stay refused to them by the byte authority.
@@ -160,5 +160,98 @@
 | CI on the exact head | **not readable here.** The heavy jobs run on `-22-r`, and `rel.mjs ci` gates the grant at P0 |
 
 **MAIN UI TOUCHED: none** (server, portal and docs only).
+
+## 9. Delta 2: the #1771 fold, PS-SEC-API-071 and the held-post reads (server-contract-request)
+
+- **Task:** `server-contract-request`, exec `server-mvyxipa1-v3xhy` (retry a2 after the interrupted a1 pushed nothing), input android #1775 (= #1771, client `588531a3`). Coordinator note: ONE ff server-source on `server/platform-sweep-22` from `73bce26d` (iMac PASS #1772): (1) the fold, (2) PS-SEC-API-071 with its sibling audit, (3) the held-post read fixtures android needs.
+- **Start state:** worktree clean at `73bce26d`, both branches at `73bce26d`, no partial local work, the SSH agent holds the key.
+- **No client byte on the server branch, no SQL, no migration, no production write, deploy, variable or user email.** Production reads: catalog only, as the audit role (§9.6).
+
+### 9.1 The fold (android `588531a3`, request sha `4a88e013…`)
+
+- **Four changed bindings**, each equal to its blob at `588531a3`: `verseNav.jsx` `95a9ed3e` → `8aed18b7`, `AestheticPhonePostFocus.jsx` `082cdc32` → `048b5edc`, `composerStages.js` `92d7955b` → `250ff885`, `useComposerStages.js` `cc16f8cd` → `cd4e1817`.
+- **Four new bindings** (android's `newFiles`, blob-verified): `platform/ComposerRecoveryExit.jsx` `ec78fc89…`, `platform/emptyMessageDraft.js` `e5bb5317…`, `verses/authoredPosts.js` `44085f10…`, `verses/useAuthoredPosts.js` `80fb479a…`.
+- The other 16 request entries already equal our bindings. The three CRLF working-tree differences android names are NOT rebound (Git blobs used).
+- **Freeze:** `tests/commandPanelFreeze/frozen/intent-surface.json` POST_CREATED `bodyHash` `db683bd781e7c9ad` → `14969fcfa376221a`, nothing else.
+- **Server bindings refreshed** for exactly the two bound files this delta changes: `verseService.js` → `c85fb4c5…`, `verseModel.js` → `51d2ac45…`. **356 bindings**, `activationAllowed=false`.
+
+### 9.2 PS-SEC-API-071 (P1): the reader rule
+
+**One rule, `verseArch/services/postReaderAccess.js` (new):** for a post list another person can open, the post's author keeps every own post; anyone else gets a post only when
+- its moderation state is visible and not waiting for a decision (removed, quarantined, soft_hidden and pending_review are withheld: the read filter's normal-viewer rule and the byte authority's);
+- its visibility admits them: on a self-Verse the central membership rule (`filterSelfVersePostsByVisibility`: public; members/followers for active members; owner_only/private for the author and the Verse owner; a Reader soft-archive hidden), on the predefined path only public or NULL (exactly `verse_post_detail_v1`'s predicate);
+- the post still exists.
+Lifecycle, blocks and account privacy stay with `filterPostsByPrivateAccess`; the age rule with `applyContentAccess`. **Fails closed:** an unreadable moderation state or post row throws, so the route answers an error, never an unfiltered list.
+
+**`GET /verses/users/subacc/:id/posts`, another viewer:** the access keys of the persona's whole list (newest first, id tie-break; at most 5,000) pass the rule, then lifecycle/contact/privacy, BEFORE the page is cut. The page, its offset and the first page's `total` therefore count readable posts only, so the clients' "offset = items received" paging stays exact and the "Posts" stat never counts a hidden post. Then the age rule (as `GET /verses/posts`). Beyond 5,000 posts the total is not claimed.
+
+**The author's own list:** every own post, through the read filter's owner view (`_moderation`, as on Main lists and messages): held posts keep their content (#286: rendered as posted), a removed own post is redacted with `removed_notice` and `mediaUrl: null`. Total: the raw count, unchanged.
+
+**Sibling audit (every list that returns another persona's posts):**
+
+| Endpoint | Before | Now |
+|---|---|---|
+| `GET /verses/users/subacc/:id/posts` | no visibility/moderation/lifecycle/contact/age filter | the rule (above) |
+| `GET /verses/users/subacc/:id` `acc_settings.posts_count` | raw COUNT (counted Only-me, held, removed) | another viewer: readable released posts (lifecycle and blocks applied; account privacy deliberately not, so a private account's count stays its public count); the author: raw COUNT |
+| `GET /verses/users/subacc/:id/saved` | lifecycle, contact, privacy, age; **no moderation or visibility** | + the rule (the viewer's own posts kept) |
+| `GET /verses/boards` (preview items) | same gap | + the rule, once over all previews |
+| `GET /verses/boards/:id` (items) | same gap | + the rule |
+| `GET /verses/posts` (self-Verse pool), `/verses/feed`, `/verses/feed/item` | filtered (SQL moderation + visibility; Node privacy) | unchanged |
+| `GET /rora/main/overview/subaccount/:id/content`, overview panel `verse.feed.recent` | owner-only (ownership checked) | unchanged: not a gap |
+| Showcase/Reader recipe lists | `filterRecipePublicationRows` + `evaluateSelfVersePostVisibility` | unchanged: not a gap |
+
+Not changed, recorded: `listProfileBoards` `itemCount` and `postIds` (when requested) still count/name every item of a board (ids and counts only, no content; P3); Verse-level aggregate stats (`countVersePosts`, `sumVersePostLikes`) count every post of a Verse (P3).
+
+### 9.3 The held-post reads android asked for (R222-A1/A2, #286; cs6-send `.7`)
+
+| Author read | Before | Now | Proof |
+|---|---|---|---|
+| Post Focus `GET /verses/feed/item` of the author's own held post | **404**: `verse_post_detail_v1` keeps visible rows only (live md5 `335defae…`), so the cs6-send .5/.6 "Post Focus" author read was not true | the author (own persona, same Verse scope) gets the row through the read filter's owner view, with `_moderation`; related empty until features exist; a removed post stays 404; everyone else unchanged (404) | `heldPostReads.test` |
+| Own persona profile list | raw rows, no annotation | owner view (§9.2) | `heldPostReads.test` |
+| Feed insertion from the create response | (the response is the stored row, projected) | unchanged; proven | `publicationGateEdits.test` (+1) |
+| Media bytes during the automated hold | G1 owner view (migration 19) | unchanged | `cs6OwnerHeldMedia.pgproof` 10/10 (G6: members, strangers, anonymous refused) |
+| Non-author | (leaked on the list and boards) | withheld everywhere | `heldPostReads.test` |
+
+**Fixture for android:** `backend-logic/tests/fixtures/heldPostReads-2026-11-02.json`, generated by the real handlers on the fixture world (the test fails if the handlers' answers drift from it).
+
+**Contract `cs6-send-2026-11-02.7`:** `posts.authorFeedback.authorRead` corrected (Post Focus and the persona list now true, with their shapes), `posts.authorFeedback.readerRule` added, `changes` and `forAndroid` entries. Request shapes, routes and status codes unchanged.
+
+### 9.4 Tests
+
+- **`tests/heldPostReads.test.mjs` (new): 12/12.** The real handlers (`getSubAccountPosts`, `getFeedItem`, `getVerseUserProfile`, `getSubAccountSavedPosts`, `listBoards`, `getBoard`), the real model queries and the real rule, over an in-memory table double modelling the `verse_post_detail_v1` predicate. Persona, membership and settings lookups and the related strip are doubled. Cases: predefined other viewer (only 5007, 5001; total 2; paging 1/1/0 exact); a raw-list negative control; self-Verse member, Verse owner and non-member; a block; a private account (403 unchanged); fail closed (500, no text); postsCount (2 vs 8, private account 2); saved; boards and board detail; the author's own list; Post Focus both ways (author 200 on held, a person's review and own Only-me; 404 on removed; other viewers 404 on held, review, Only-me and removed; an ordinary post unchanged); the fixture.
+- **Negative control on base `73bce26d`:** 11 of 12 fail, each for the defect itself (raw lists with the hidden posts, count 8, author focus 404, fail-open 200); only the raw-model control passes (`evidence/release-2-2-3-071/negative-control-73bce26d.txt`).
+- `publicationGateEdits.test` **80/80** (+1: the create response is the author's post); `cs6SendContract` 4/4 (version `.7`); `profileMainPostsReviewStage` 6/6 (unchanged); `pipelineReconstructionPhase3.contract` 60/60 (the focus shell's contract).
+
+### 9.5 Checks on this tree
+
+| Check | Result |
+|---|---|
+| whole backend vitest (placeholder env) | **272 files, 3923/3923** (3910 + 13 new) |
+| CI pgproofs (the workflow's 19) + `cs6OwnerHeldMedia` | **20/20 pass** (`evidence/release-2-2-3-071/pgproofs.txt`) |
+| `infra/release/ciGate.test.mjs` | 11/11 |
+| freeze | **combined (android `588531a3` + this tree) 9813/9813**; server-only 9812/9813, the one line being POST_CREATED (the server tree carries the old client) |
+| operations (combined) | isolation ok; contract 18/18 |
+| legal | **combined `assertLegalArtifactIntegrity` PASS, 356**, `checkLegalRelease` only the 4 inherited issues; server-only: exactly android's 8 files (4 `source_mismatch`, 4 `source_missing`) + the 4 inherited |
+| CI on the exact head | not readable on rora-Server. Expected per #282/#283 (same root cause, now 8 files plus the freeze line): the server-only head is red only in Legal Artifact Integrity and Frontend Lint And Build (Vite legal guard, freeze prebuild); every other job green. The combined 2.2.3 assembly must be green on every job |
+
+### 9.6 Production reads (audit role `rora_audit_ro`, READ ONLY transaction, names/md5/counts only)
+
+- `persona-sizes.mjs`: posts per persona: **refused** (42501, the audit role has no `rora_posts` grant), so the 5,000 scan cap is a bound, not a measured size.
+- `detail-fn.mjs`: `verse_post_detail_v1` md5 `335defae…` contains `visibility_state = 'visible'`; `rora_post_publication_hold_v1` writes `soft_hidden`; `get_verse_post` has no moderation or visibility filter.
+- `getpost-fn.mjs`: `get_verse_post(p_user_id integer, p_post_id bigint) RETURNS rora_posts`.
+
+### 9.7 Release-proposal inputs (adds to §6)
+
+- **API:** backend bytes change (`verseService.js`, `verseModel.js`, new `postReaderAccess.js`). Same guarded SHA deploy as §6; no migration, variable or worker change.
+- **Live proof at the 2.2.3 install:** the author opens their own fresh post in Post Focus (200); the other phone does not see a held/Only-me post on that persona's profile (read-only observation).
+- **Rollback:** the API rollback alone restores the earlier reads; nothing to undo in the database.
+
+### 9.8 For android (one incorporation)
+
+- **Bindings and freeze:** exactly as requested; nothing else in `release.json`.
+- **No new client field to build.** Post Focus of the author's own held post now answers 200 with `_moderation`: render it as a normal post (#286); `postMediaView` already reads `_moderation`. The author's own Verse profile list items carry `_moderation`; a removed own post arrives redacted (`removed_notice`): your removal-wins merge applies. Another viewer's lists omit unreadable posts and page/total count readable posts only.
+- **Fixtures:** `tests/fixtures/heldPostReads-2026-11-02.json` (the handlers' own answers) and the contract `.7`.
+
+**MAIN UI TOUCHED: none** (server, contract and docs only).
 
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-3-source.md

@@ -112,7 +112,7 @@ vi.mock("../shared/db.js", () => {
 
 vi.mock("../verseArch/verseModel.js", async (importOriginal) => ({
   ...(await importOriginal()),
-  createVersePost: vi.fn(async (args) => { if (mocks.createError) throw mocks.createError; mocks.creates.push(args); const row = { id: 501, user_id: args.userId, verse_id: args.verseId, visibility: args.visibility, metadata: args.metadata, media: args.media, updated_at: "2026-10-03T12:00:00.000001+00:00" }; if (args.metadata?.showcase) mocks.workRow = row; return row; }),
+  createVersePost: vi.fn(async (args) => { if (mocks.createError) throw mocks.createError; mocks.creates.push(args); const row = { id: 501, user_id: args.userId, verse_subaccount_id: args.verseSubaccountId, verse_id: args.verseId, text_content: args.caption ?? null, visibility: args.visibility, metadata: args.metadata, media: args.media, updated_at: "2026-10-03T12:00:00.000001+00:00" }; if (args.metadata?.showcase) mocks.workRow = row; return row; }),
   upsertEmbeddingJob: vi.fn(async () => {}),
   getVersePost: vi.fn(async () => mocks.existingPost),
   updateVersePost: vi.fn(async (args) => { mocks.updates.push(args); return { id: args.postId, text_content: args.caption || null, media: args.media, metadata: args.metadata }; }),
@@ -711,6 +711,19 @@ describe("PS-FUNC-API-065: a held create answers the stage and the owner admissi
       expect(response.body.review).toMatchObject({ status: "in_review", stage: "human", admission: { state: "awaiting_review" } });
       await agreesWithLaterRead(response.body.review);
     });
+  test("R222-A1 (cs6-send .7): a held create's response IS the author's post (the feed-insertion source), with its review", async () => {
+    mocks.gateOverride = AUTOMATED;
+    const response = await createReader();
+    expect(response.statusCode).toBe(200);
+    // The stored row as the model returned it, projected: id, author persona, text, visibility and media.
+    expect(response.body.postId).toBe(POST);
+    expect(response.body.post).toMatchObject({ id: POST, user_id: USER, verse_subaccount_id: 9101, verse_id: "41",
+      text_content: "A harmless body", visibility: "public" });
+    expect(Array.isArray(response.body.post.media)).toBe(true);
+    // The hold is in the response (review), and nothing in it tells the author to wait (#286: render as posted).
+    expect(response.body.review).toMatchObject({ status: "in_review", stage: "automated" });
+    expect(stored()).toMatchObject({ hold: true });
+  });
   test("an approved create still answers no review", async () => {
     const response = await createReader();
     expect(response.statusCode).toBe(200);

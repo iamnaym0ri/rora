@@ -1,0 +1,14 @@
+{
+ "startedAt": "2026-11-02T08:06:37.539Z",
+ "readOnly": "on",
+ "identity": "audit",
+ "sessionRole": "rora_audit_ro",
+ "result": {
+  "sizes": {
+   "label": "sizes",
+   "ok": false,
+   "code": "42501",
+   "message": "permission denied for table rora_posts"
+  }
+ }
+}

@@ -2,7 +2,28 @@
 
 Read this first after any fresh session or retry. Then do the start-of-turn check: if the task's work is already committed and pushed, publish the owed handoff and stop.
 
-## 1. RESUME HERE (updated 1 Nov, exec `server-mvynabnw-o2nk1`)
+## 1. RESUME HERE (updated 2 Nov, exec `server-mvyxipa1-v3xhy` a2)
+
+- **Phase:** Phase 3, manifest **revision 3** (brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`; Parts 4-5 override 1-3). **Release 2.2.3 is being built.**
+- **Live production (never touch):** **R2.2.2 `a69e9868`** (grant receipt `c0ec4b4a`; installed in place on both phones, iOS #1763, android #1764). My release-findings #1766 on it opened 2.2.3.
+- **Branches:** the 2.2.3 server line is `server/platform-sweep-22` = `server/platform-sweep-22-r` (kept equal; never `main`). `server/platform-sweep-r` = the 2.1 receipt: don't touch.
+- **This handoff:** `server-contract-request` (android #1775 = #1771, client `588531a3`), ONE server-source = delta 2 of 2.2.3 from `73bce26d` (iMac PASS #1772 on delta 1). Record: `release-2-2-3-source.md` §9. Contents:
+  - fold: 4 bindings refreshed + 4 new client bindings (android `newFiles`) + freeze POST_CREATED `db683bd7` → `14969fcf`; server bindings `verseService.js` `c85fb4c5`, `verseModel.js` `51d2ac45`; **356**, `activationAllowed=false`;
+  - **PS-SEC-API-071 (P1)** fixed with the sibling audit (saved, boards list/detail, profile postsCount): `verseArch/services/postReaderAccess.js`;
+  - held-post reads: Post Focus author fallback (`fetchAuthorHeldPostDetail`; `verse_post_detail_v1` kept held posts out for the author too), own persona list through the read filter's owner view; contract **`cs6-send-2026-11-02.7`**; fixture `backend-logic/tests/fixtures/heldPostReads-2026-11-02.json`.
+  - Checks: vitest 272 files 3923/3923; pgproofs 20/20; ciGate 11/11; combined freeze 9813/9813 and legal PASS 356 (server-only: android's 8 files + POST_CREATED, the #282/#283 pattern).
+- **2.2.3 line:** `73bce26d` delta 1 (732 migration 28, 070/069 migration 29, 069 stage, R222-A1 .6; §1-8) → this delta 2 (§9).
+- **Migrations for the 2.2.3 grant:** 28 `83414ca8…` (rollback `a90c92ec…`), 29 `6c0e95a3…` (rollback `7361df0e…`), both SENSITIVE pre-approved; delta 2 adds none. Portal dist `index-DYLFmCtH.js` (rebuilt in delta 1).
+- **Next, in order:**
+  1. the iMac reviews ONLY `73bce26d..head` (this delta);
+  2. android incorporates this source once, runs its guarded ordinary build + exact-head CI, publishes ONE cumulative client-source from `65c5bb7a`;
+  3. my client-contract review of that client-source (delta from `65c5bb7a`) and the iMac's parity;
+  4. the 2.2.3 assembly only on the coordinator's approval: R = this line + android's client-source, green on EVERY job; release proposal = §6 + §9.7 (migrations 28, 29; API guarded SHA; both phones rebuild; live proofs: room image on both phones, the author's Post Focus of a fresh post, the other phone not seeing a held/Only-me post; `prod-pin` move after deploy-verified).
+- **Open (not this turn):** PS-SEC-API-067 (P3, create response echoes `metadata.moderationGate`); §9.2 P3 notes (`listProfileBoards` itemCount/postIds count every item; Verse aggregate stats count every post).
+
+## 1h2. History: release 2.2.2 (superseded by §1)
+
+(updated 1 Nov, exec `server-mvynabnw-o2nk1`)
 
 - **Phase:** Phase 3 under manifest **revision 3** (brief Parts 4 and 5 override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Release 2.2.2 is being built.
 - **Live production (never touch):** **R2.2.1 `e298456f`** (owner Backend live #1687; installed in place on both phones, iOS #1692, android #1693). My release-findings #1696 on it opened 2.2.2 (065 server half; android's client half and R221-A2).
