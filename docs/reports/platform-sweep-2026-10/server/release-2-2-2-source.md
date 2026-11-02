@@ -345,3 +345,17 @@ The fields arrive on the Verse post create (Aesthetic/Reader/Atlas/Discovery Loo
 - A person may still release a work held for its files from the moderation queue before its file clears; moderator authority is unchanged. The file itself is still served only once clear. A refused file still removes the work.
 - If deciding the work fails in a rare race (deadlock or serialization), the work stays held until the next verdict or edit, or a person. That is fail closed.
 - CI on this head isn't readable here. The expected server-only failures are the accepted pattern.
+
+## 10. Binding fold (exec `server-mvyjdqtc-7ux4h`, android #1717): bindings only, on top of §9
+
+- **Input:** android #1717, checkpoint `02be939b`, cumulative `legal-binding-request.json` (sha256 `c3e1f7c4…`; base `9b6e919c`, merged server `79172fd4`). Coordinator: fold it ON TOP of the 729/730 corrections; bindings only.
+- **Verified against the blobs at `02be939b`:** 17 of 18 entries already equal (current = required = blob = our binding).
+- **Changed:**
+  - **Refreshed:** `rora-frontend/src/platform/composerStages.js` `9d453f5f…` → **`9692dd8c…`** (the client now consumes composer-stage .2).
+  - **Added:** `rora-frontend/src/blocks/features/reader/readerWorkFileStage.js` **`13fbec63…`** (the Reader client's private work-file stage, the client half of `reader-work-file-stage`). It's bound for the same reason as the composer staging modules: it is the upload path the served privacy text describes (every file checked before it is stored).
+- **Count: 352** (351 + the new Reader module). `activationAllowed=false`. Nothing else changed: no product, test, contract or migration file.
+- **Checks:**
+  - **Combined tree** (this head + android `02be939b`'s `rora-frontend`): integrity **PASS 352**; `checkLegalRelease` = the 4 inherited issues; freeze 9813/9813.
+  - **Server-only head:** `verseNav.jsx` (accepted) plus `source_missing` for exactly android's three staging modules. Same root cause as #283; no client file on the server branch.
+  - Whole backend vitest 3900/3900 (CI env); secret scan 0.
+- **For android:** your next build on this head passes the legal guard with the `02be939b` bytes. Android `02be939b` was built against `79172fd4`; also incorporate §9 (contract `reader-work-file-stage-2026-11-01.2`; no new field: a Publish with a still-checking file answers `review.reason` `awaiting_attached_file`, render as posted). If that changes a bound file again, send it in the cumulative request with the client-source.
