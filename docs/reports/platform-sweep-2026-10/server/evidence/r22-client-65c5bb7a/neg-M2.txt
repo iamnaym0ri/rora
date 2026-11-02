@@ -1,0 +1,2 @@
+{"case":"C7 mixed published/stored","again":{"ok":true,"recovered":false},"check":null,"creates":2,"uploads":4,"copy":"Your draft is kept. You can post it."}
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:

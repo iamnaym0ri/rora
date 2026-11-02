@@ -1,0 +1,4 @@
+{"case":"C0 lost response, post committed, status readable","result":{"error":"Network Error"},"creates":1,"statusReads":1,"rowAfter":{"id":"4b1056d6-e4f1-4851-ba7c-caaf2d8f39f5","target":{"kind":"verse_post","verseType":"aesthetics","verseId":"1"},"slots":[{"slot":0,"source":{"name":"z.png","type":"image/png","size":5,"sha256":"8f1f3e5bd5749ae092ec4f9b7219e7645a5305bc8e53ab1cee5473adea825cbb"},"stored":true}],"at":1793588248532,"submitted":true}}
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++   error: 'Network Error'
+  actual: { error: 'Network Error' },

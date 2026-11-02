@@ -1,0 +1,15 @@
+{"case":"C0 lost response, post committed, status readable","result":{"composerRecovered":true},"creates":1,"statusReads":2,"rowAfter":null}
+{"case":"C1 lost response, post existed, Post again","first":{"ok":false,"recovery":true,"message":"Publication is not confirmed. Your draft is kept. Check again before posting."},"again":{"ok":true,"recovered":true},"newCreates":0,"newUploads":0,"statusReads":1,"rowAfter":null,"frozenOp":"7647b00d-d994-4e77-8413-f0ec555f2739"}
+{"case":"C2 lost response, post existed, Post with NEW files","again":{"ok":true,"recovered":true},"creates":1,"newUploads":0,"rowAfter":null}
+{"case":"C3 definite 429, then Post with the same file","first":{"ok":false,"recovery":true,"message":"Publication is not confirmed. Your draft is kept. Check again before posting."},"frozenSubmitted":true,"again":{"ok":true,"recovered":false},"creates":[{"op":"1b68d097-506f-4b1f-80c6-20c730bab3ff","slots":[0],"files":0},{"op":"1b68d097-506f-4b1f-80c6-20c730bab3ff","slots":[0],"files":0}],"uploads":1,"rowAfter":null}
+{"case":"C4 stored, Post with different files","again":{"ok":false,"recovery":true,"message":"The earlier post was not confirmed. Reselect the same files to retry it, or check again."},"creates":1,"uploads":1,"stillFrozen":true}
+{"case":"C5 explicit retry races the original: 409","again":{"ok":true,"recovered":true},"creates":2,"uploads":1,"opUnchanged":true,"rowAfter":null}
+{"case":"C5b explicit retry races the original: 503, original still in flight","again":{"ok":false,"recovery":true,"message":"Publication is not confirmed. Your draft is kept. Check again before posting."},"creates":2,"uploads":1,"stillFrozen":true}
+{"case":"C5c explicit retry races the original: 503, original committed","again":{"ok":true,"recovered":true},"creates":2,"uploads":1,"rowAfter":null}
+{"case":"C6 frozen stage expired (410), Post again","again":{"ok":true,"recovered":false},"creates":2,"newOperation":true,"uploads":2,"rowAfter":null}
+{"case":"C7 mixed published/stored","again":{"ok":false,"recovery":true,"message":"Publication is not confirmed. Your draft is kept. Check again before posting."},"check":null,"creates":1,"uploads":2,"stillFrozen":true,"copy":"Publication is not confirmed. Your draft is kept. Check again before posting."}
+{"case":"C8 status 503 then Check again","again":{"ok":false,"recovery":true,"message":"Publication is not confirmed. Your draft is kept. Check again before posting."},"stillFrozen":true,"check":{"data":{"composerRecovered":true}},"creates":1,"rowAfter":null}
+{"case":"C9 text-only post with a frozen media row","r":{"ok":true,"recovered":false},"statusReads":0,"lastCreate":{"textOnly":true,"files":0},"stillFrozen":true}
+{"case":"C10 8 days later","rowKept":true,"again":{"ok":true,"recovered":true},"creates":1}
+{"case":"C11 account switch during the status read","again":{"ok":false,"recovery":false,"message":"Attachment delivery is not confirmed. Your draft is kept."},"creates":1,"rowKeptForAccount30":true}
+PROBE OK
