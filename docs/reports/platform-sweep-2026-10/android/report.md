@@ -622,3 +622,8 @@ Product412fd2b6 incorporates069bd899; see release222-incorporation.md. #286 quie
 ## Release 2.2.2 Reader integration - 1 Nov 2026
 
 Exact79172fd4 incorporated. Reader private stage, recovery/discard, reference-only Publish, pending-edit wait/retry, and composer-stage .2 implemented. Focused111/111; wider858/858; five mutations caught; prior57bb2008 six expected assertion failures/two controls. Pipeline63/63,CP05 23/23,Phase6 39/39; lint0errors114warnings. Guarded build reaches legal guard after operations18/18/freeze9813/9813, stops ONLY at composerStages.js binding (.1 -> .2). One cumulative binding contract-request before final client-source. BOUND FILES FINAL: yes. PS-3.26 in_progress; no live/installed/owner-accepted claim. Details: release222-reader.md and evidence/release222-reader/. No new Main visual change; cumulative approved Main staging/completion/profile links/deleted focus. No phone/production/email; skills:none.
+
+
+## Release 2.2.2 Reader .2 incorporation (android-mvyk6xx5-c5tki)
+
+Server 3a0ffaad incorporated. Reader .2 and quiet rollback retention implemented; focused117/117, wider861/861, lint0errors. Guarded build stops only at the newly bound Reader discriminator hash (.1 -> .2). One cumulative binding request; no final client-source or live claim. Full report: release222-reader2.md. PS-3.26 remains in_progress.

@@ -181,7 +181,10 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
   const markFileError = useCallback((err, id) => {
     if (draftRef.current?.workFileStage?.operationId !== id) return;
     const failure = readerFileFailure(err);
-    setDraft(current => ({ ...current, workFileError: failure?.message || err.message || 'The file could not be saved.',
+    // A rolled-back or temporarily unavailable stage route keeps the local
+    // selection quietly. Publish checks status again; never use a public upload
+    // fallback or interpret a missing route as a proven-absent operation.
+    setDraft(current => ({ ...current, workFileError: failure?.message || '',
       workFileRefusal: failure?.code || null, workFileNote: '' }));
   }, [setDraft]);
   const updateDraft = useCallback(async next => {
@@ -713,7 +716,9 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
         draftCache.set(String(verseId), { compose, draft: effectiveDraft, baseline: draftBaseline });
       }
       // Rejection, conflict, and dependency failure all keep the draft.
-      setDraftError(failure?.notice || err.message || errorMessage(err, "This work could not be saved. Your draft was kept."));
+      const fileSaveUnavailable = !createSent && !stagedFile && effectiveDraft.workFileStage && err?.response;
+      setDraftError(failure?.notice || (fileSaveUnavailable ? 'The file could not be saved. Your draft is kept. Try again.' : err.message)
+        || errorMessage(err, "This work could not be saved. Your draft was kept."));
     } finally {
       inFlight.current.delete("save");
       if (mounted.current) setPending((value) => ({ ...value, save: false }));

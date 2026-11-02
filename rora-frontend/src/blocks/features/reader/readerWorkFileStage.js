@@ -1,7 +1,7 @@
 import { describeAttachment, sameAttachmentSource } from '../../../main/messages/lib/mainAttachmentActions.js';
 import { unusableFileError, unusableFileMessage } from '../../../platform/mediaRefusal.js';
 
-export const READER_FILE_CONTRACT = 'reader-work-file-stage-2026-11-01.1';
+export const READER_FILE_CONTRACT = 'reader-work-file-stage-2026-11-01.2';
 const unknown = () => Error('The file could not be saved. Your draft is kept. Try again.');
 const reselect = () => Object.assign(Error('Add the file again. Your draft is kept.'), { fileRefusal: 'file_unavailable' });
 export function readerFileFailure(error) {

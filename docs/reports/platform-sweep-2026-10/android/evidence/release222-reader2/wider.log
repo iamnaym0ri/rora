@@ -1,0 +1,5176 @@
+TAP version 13
+# Subtest: confirmed profile and favourite writes retain their separate canonical values
+ok 1 - confirmed profile and favourite writes retain their separate canonical values
+  ---
+  duration_ms: 3.7017
+  type: 'test'
+  ...
+# Subtest: a 202, wrong owner, missing projection, or unacknowledged success cannot clear edits
+ok 2 - a 202, wrong owner, missing projection, or unacknowledged success cannot clear edits
+  ---
+  duration_ms: 2.4799
+  type: 'test'
+  ...
+# Subtest: unknown favourite outcomes cannot turn into an empty canonical list
+ok 3 - unknown favourite outcomes cannot turn into an empty canonical list
+  ---
+  duration_ms: 0.8887
+  type: 'test'
+  ...
+# Subtest: only the exact refused contract gets fixed safe copy and local guidelines
+ok 4 - only the exact refused contract gets fixed safe copy and local guidelines
+  ---
+  duration_ms: 1.7484
+  type: 'test'
+  ...
+# Subtest: screening outage and transport uncertainty remain distinct
+ok 5 - screening outage and transport uncertainty remain distinct
+  ---
+  duration_ms: 0.8084
+  type: 'test'
+  ...
+# Subtest: Retry-After seconds and dates are respected without granting resend
+ok 6 - Retry-After seconds and dates are respected without granting resend
+  ---
+  duration_ms: 2.7015
+  type: 'test'
+  ...
+# Subtest: only definite typed noncommit permits correcting a rejected upload
+ok 7 - only definite typed noncommit permits correcting a rejected upload
+  ---
+  duration_ms: 0.5028
+  type: 'test'
+  ...
+# Subtest: long publication retains exact draft/payload once and outlives draft expiry
+ok 8 - long publication retains exact draft/payload once and outlives draft expiry
+  ---
+  duration_ms: 13.4214
+  type: 'test'
+  ...
+# Subtest: legacy drafts and nonmatching captions are retained without conversion
+ok 9 - legacy drafts and nonmatching captions are retained without conversion
+  ---
+  duration_ms: 0.3631
+  type: 'test'
+  ...
+# Subtest: only pinned pre-write validation/rate refusal allows an explicit corrected save
+ok 10 - only pinned pre-write validation/rate refusal allows an explicit corrected save
+  ---
+  duration_ms: 2.139
+  type: 'test'
+  ...
+# Subtest: Reader holds every sent text field, including clears, and excludes even an avatar clear
+ok 11 - Reader holds every sent text field, including clears, and excludes even an avatar clear
+  ---
+  duration_ms: 6.7156
+  type: 'test'
+  ...
+# Subtest: wrong namespace, place, operation, missing clears or unsupported fields cannot clear the draft
+ok 12 - wrong namespace, place, operation, missing clears or unsupported fields cannot clear the draft
+  ---
+  duration_ms: 9.7452
+  type: 'test'
+  ...
+# Subtest: Reader list isolates settings holds and retains legacy unkeyed Reader metadata
+ok 13 - Reader list isolates settings holds and retains legacy unkeyed Reader metadata
+  ---
+  duration_ms: 1.846
+  type: 'test'
+  ...
+# Subtest: canonical proof needs the requested persona; recovery stores only author input and stable media IDs
+ok 14 - canonical proof needs the requested persona; recovery stores only author input and stable media IDs
+  ---
+  duration_ms: 1.2926
+  type: 'test'
+  ...
+# Subtest: Reader stage consumes the incorporated .2 wire contract
+ok 15 - Reader stage consumes the incorporated .2 wire contract
+  ---
+  duration_ms: 3.1074
+  type: 'test'
+  ...
+# Subtest: pick persists before upload; pending file publishes as a reference, no multipart file or client claim
+ok 16 - pick persists before upload; pending file publishes as a reference, no multipart file or client claim
+  ---
+  duration_ms: 79.536
+  type: 'test'
+  ...
+# Subtest: lost response plus reload reads status, reuses resource, never uploads again
+ok 17 - lost response plus reload reads status, reuses resource, never uploads again
+  ---
+  duration_ms: 7.9893
+  type: 'test'
+  ...
+# Subtest: absent: only same saved bytes replay under the same id
+ok 18 - absent: only same saved bytes replay under the same id
+  ---
+  duration_ms: 10.1466
+  type: 'test'
+  ...
+# Subtest: in_flight: only same saved bytes replay under the same id
+ok 19 - in_flight: only same saved bytes replay under the same id
+  ---
+  duration_ms: 8.4669
+  type: 'test'
+  ...
+# Subtest: reserved cannot authorize upload or publish
+ok 20 - reserved cannot authorize upload or publish
+  ---
+  duration_ms: 3.1092
+  type: 'test'
+  ...
+# Subtest: unknown cannot authorize upload or publish
+ok 21 - unknown cannot authorize upload or publish
+  ---
+  duration_ms: 1.8218
+  type: 'test'
+  ...
+# Subtest: expired cannot authorize upload or publish
+ok 22 - expired cannot authorize upload or publish
+  ---
+  duration_ms: 9.1603
+  type: 'test'
+  ...
+# Subtest: discarded cannot authorize upload or publish
+ok 23 - discarded cannot authorize upload or publish
+  ---
+  duration_ms: 6.4303
+  type: 'test'
+  ...
+# Subtest: 503, missing contract and wrong identity never mean absent
+ok 24 - 503, missing contract and wrong identity never mean absent
+  ---
+  duration_ms: 6.8526
+  type: 'test'
+  ...
+# Subtest: rollback route errors preserve the exact stage identity and bytes; recovery reads first
+ok 25 - rollback route errors preserve the exact stage identity and bytes; recovery reads first
+  ---
+  duration_ms: 12.0614
+  type: 'test'
+  ...
+# Subtest: a .1 answer or unknown future version cannot authorize a stage or publication
+ok 26 - a .1 answer or unknown future version cannot authorize a stage or publication
+  ---
+  duration_ms: 1.7999
+  type: 'test'
+  ...
+# Subtest: consumed status reconciles workId and cannot DELETE or upload
+ok 27 - consumed status reconciles workId and cannot DELETE or upload
+  ---
+  duration_ms: 1.4734
+  type: 'test'
+  ...
+# Subtest: discard checks status first; incomplete cleanup keeps identity for idempotent removal
+ok 28 - discard checks status first; incomplete cleanup keeps identity for idempotent removal
+  ---
+  duration_ms: 1.84
+  type: 'test'
+  ...
+# Subtest: refusal is per-file, generic; pending is never a refusal
+ok 29 - refusal is per-file, generic; pending is never a refusal
+  ---
+  duration_ms: 1.8284
+  type: 'test'
+  ...
+# Subtest: disk failure or changed session makes no network request
+ok 30 - disk failure or changed session makes no network request
+  ---
+  duration_ms: 2.0704
+  type: 'test'
+  ...
+# Subtest: overlapping pick and Publish share one upload
+ok 31 - overlapping pick and Publish share one upload
+  ---
+  duration_ms: 3.4559
+  type: 'test'
+  ...
+# Subtest: edit pending waits quietly for clear then retries the exact send once
+ok 32 - edit pending waits quietly for clear then retries the exact send once
+  ---
+  duration_ms: 2.5802
+  type: 'test'
+  ...
+# Subtest: edit read failure is bounded and never permits another PATCH
+ok 33 - edit read failure is bounded and never permits another PATCH
+  ---
+  duration_ms: 1.4691
+  type: 'test'
+  ...
+# Subtest: edit unknown PATCH, other 409 and failed clear retry are never blindly resent
+ok 34 - edit unknown PATCH, other 409 and failed clear retry are never blindly resent
+  ---
+  duration_ms: 0.5181
+  type: 'test'
+  ...
+# Subtest: the message actions trigger is hidden from sight, never from the accessibility tree
+ok 35 - the message actions trigger is hidden from sight, never from the accessibility tree
+  ---
+  duration_ms: 2.2396
+  type: 'test'
+  ...
+# Subtest: focus from a key or assistive technology reveals the trigger; focus after a tap does not
+ok 36 - focus from a key or assistive technology reveals the trigger; focus after a tap does not
+  ---
+  duration_ms: 1.5303
+  type: 'test'
+  ...
+# Subtest: a message row carries no aria-selected and reads its message before its actions
+ok 37 - a message row carries no aria-selected and reads its message before its actions
+  ---
+  duration_ms: 0.2466
+  type: 'test'
+  ...
+# Subtest: an overlay gives focus back to what had it, while that is still there
+ok 38 - an overlay gives focus back to what had it, while that is still there
+  ---
+  duration_ms: 1.4576
+  type: 'test'
+  ...
+# Subtest: when it has gone, focus falls back to the menu's trigger or the nearest surviving control
+ok 39 - when it has gone, focus falls back to the menu's trigger or the nearest surviving control
+  ---
+  duration_ms: 0.7675
+  type: 'test'
+  ...
+# Subtest: focus never goes back into a region another overlay has made inert, and nothing is invented
+ok 40 - focus never goes back into a region another overlay has made inert, and nothing is invented
+  ---
+  duration_ms: 0.3516
+  type: 'test'
+  ...
+# Subtest: the message menu keeps focus on its own items and leaves a text field alone
+ok 41 - the message menu keeps focus on its own items and leaves a text field alone
+  ---
+  duration_ms: 2.6468
+  type: 'test'
+  ...
+# Subtest: the message menu is on the back stack and hands focus back before an item runs
+ok 42 - the message menu is on the back stack and hands focus back before an item runs
+  ---
+  duration_ms: 0.5197
+  type: 'test'
+  ...
+# Subtest: a delete confirmation takes focus and says what it confirms; its visible text is unchanged
+ok 43 - a delete confirmation takes focus and says what it confirms; its visible text is unchanged
+  ---
+  duration_ms: 34.3433
+  type: 'test'
+  ...
+# Subtest: a tap on a control inside a clickable row belongs to that control, never to the row
+ok 44 - a tap on a control inside a clickable row belongs to that control, never to the row
+  ---
+  duration_ms: 1.7485
+  type: 'test'
+  ...
+# Subtest: a Verse chat row is not a button; its avatar opens the profile
+ok 45 - a Verse chat row is not a button; its avatar opens the profile
+  ---
+  duration_ms: 49.6802
+  type: 'test'
+  ...
+# Subtest: the Feed's phone comments sheet is a dialog only while it is open
+ok 46 - the Feed's phone comments sheet is a dialog only while it is open
+  ---
+  duration_ms: 0.7528
+  type: 'test'
+  ...
+# Subtest: an unresolved probe renders a loading state, never content and never login
+ok 47 - an unresolved probe renders a loading state, never content and never login
+  ---
+  duration_ms: 3.3152
+  type: 'test'
+  ...
+# Subtest: an active account renders the route with no banner
+ok 48 - an active account renders the route with no banner
+  ---
+  duration_ms: 0.3404
+  type: 'test'
+  ...
+# Subtest: a COLD START that cannot reach the backend is an offline screen, not a sign-out
+ok 49 - a COLD START that cannot reach the backend is an offline screen, not a sign-out
+  ---
+  duration_ms: 0.4918
+  type: 'test'
+  ...
+# Subtest: a WARM session that loses the backend keeps its screen and gets an inline retry
+ok 50 - a WARM session that loses the backend keeps its screen and gets an inline retry
+  ---
+  duration_ms: 0.3489
+  type: 'test'
+  ...
+# Subtest: a 5xx and a 429 are both unavailable, not restrictions
+ok 51 - a 5xx and a 429 are both unavailable, not restrictions
+  ---
+  duration_ms: 0.5766
+  type: 'test'
+  ...
+# Subtest: no session redirects to sign-in and carries the destination
+ok 52 - no session redirects to sign-in and carries the destination
+  ---
+  duration_ms: 0.2621
+  type: 'test'
+  ...
+# Subtest: an expired session says so on the way to sign-in
+ok 53 - an expired session says so on the way to sign-in
+  ---
+  duration_ms: 0.545
+  type: 'test'
+  ...
+# Subtest: a session that names a deleted account goes to sign-in, not to an offline screen
+ok 54 - a session that names a deleted account goes to sign-in, not to an offline screen
+  ---
+  duration_ms: 0.3281
+  type: 'test'
+  ...
+# Subtest: a pending OAuth intent redirects with the guard bucket and asks for the intent to be cleared
+ok 55 - a pending OAuth intent redirects with the guard bucket and asks for the intent to be cleared
+  ---
+  duration_ms: 0.992
+  type: 'test'
+  ...
+# Subtest: every named restriction becomes a restricted screen that keeps its code
+ok 56 - every named restriction becomes a restricted screen that keeps its code
+  ---
+  duration_ms: 1.1994
+  type: 'test'
+  ...
+# Subtest: a two-factor challenge or an unfinished signup is not protected content
+ok 57 - a two-factor challenge or an unfinished signup is not protected content
+  ---
+  duration_ms: 0.4577
+  type: 'test'
+  ...
+# Subtest: an unreachable backend is not a logout
+ok 58 - an unreachable backend is not a logout
+  ---
+  duration_ms: 3.0575
+  type: 'test'
+  ...
+# Subtest: a connection that drops mid-session does not blank the screen
+ok 59 - a connection that drops mid-session does not blank the screen
+  ---
+  duration_ms: 0.2337
+  type: 'test'
+  ...
+# Subtest: the server's own unavailable code maps to the same retryable state
+ok 60 - the server's own unavailable code maps to the same retryable state
+  ---
+  duration_ms: 0.1828
+  type: 'test'
+  ...
+# Subtest: only an actual 401 signs the account out
+ok 61 - only an actual 401 signs the account out
+  ---
+  duration_ms: 0.1784
+  type: 'test'
+  ...
+# Subtest: a 5xx or a rate limit is never mistaken for a sign-out
+ok 62 - a 5xx or a rate limit is never mistaken for a sign-out
+  ---
+  duration_ms: 0.2189
+  type: 'test'
+  ...
+# Subtest: an unrecognised restriction is a restriction, not a logout
+ok 63 - an unrecognised restriction is a restriction, not a logout
+  ---
+  duration_ms: 0.1799
+  type: 'test'
+  ...
+# Subtest: each restriction code keeps its own identity and payload
+ok 64 - each restriction code keeps its own identity and payload
+  ---
+  duration_ms: 0.4069
+  type: 'test'
+  ...
+# Subtest: a pending challenge is never an authenticated session
+ok 65 - a pending challenge is never an authenticated session
+  ---
+  duration_ms: 0.1665
+  type: 'test'
+  ...
+# Subtest: an unfinished signup does not reach protected content
+ok 66 - an unfinished signup does not reach protected content
+  ---
+  duration_ms: 0.5103
+  type: 'test'
+  ...
+# Subtest: gates are read from the server's answer, in the order requireAuth applies them
+ok 67 - gates are read from the server's answer, in the order requireAuth applies them
+  ---
+  duration_ms: 0.8249
+  type: 'test'
+  ...
+# Subtest: an outstanding legal answer is not evidence that acceptance is missing
+ok 68 - an outstanding legal answer is not evidence that acceptance is missing
+  ---
+  duration_ms: 0.3328
+  type: 'test'
+  ...
+# Subtest: only a fully cleared account renders protected content
+ok 69 - only a fully cleared account renders protected content
+  ---
+  duration_ms: 0.2553
+  type: 'test'
+  ...
+# Subtest: an unsettled probe reveals nothing
+ok 70 - an unsettled probe reveals nothing
+  ---
+  duration_ms: 0.6306
+  type: 'test'
+  ...
+# Subtest: classifyAuthFailure separates transport from verdict
+ok 71 - classifyAuthFailure separates transport from verdict
+  ---
+  duration_ms: 0.4017
+  type: 'test'
+  ...
+# Subtest: the client's lists are the server's, verbatim (reads multer.js, or the server's media table)
+ok 72 - the client's lists are the server's, verbatim (reads multer.js, or the server's media table)
+  ---
+  duration_ms: 122.664
+  type: 'test'
+  ...
+# Subtest: a DM takes the server's types and refuses the rest at the pick
+ok 73 - a DM takes the server's types and refuses the rest at the pick
+  ---
+  duration_ms: 2.829
+  type: 'test'
+  ...
+# Subtest: a specific type decides; only a missing or generic one falls back to the extension
+ok 74 - a specific type decides; only a missing or generic one falls back to the extension
+  ---
+  duration_ms: 1.2621
+  type: 'test'
+  ...
+# Subtest: the server's spelling of the same formats
+ok 75 - the server's spelling of the same formats
+  ---
+  duration_ms: 0.4113
+  type: 'test'
+  ...
+# Subtest: HEIC, empty and oversized files are left out with their own reason
+ok 76 - HEIC, empty and oversized files are left out with their own reason
+  ---
+  duration_ms: 0.5643
+  type: 'test'
+  ...
+# Subtest: the picker offers the surface's types and extensions, nothing wider
+ok 77 - the picker offers the surface's types and extensions, nothing wider
+  ---
+  duration_ms: 0.5847
+  type: 'test'
+  ...
+# Subtest: the composer's line says why each file was left out, in the surface's limits
+ok 78 - the composer's line says why each file was left out, in the surface's limits
+  ---
+  duration_ms: 2.4899
+  type: 'test'
+  ...
+# Subtest: the composer's picker takes the surface's list, not the old wide one
+ok 79 - the composer's picker takes the surface's list, not the old wide one
+  ---
+  duration_ms: 0.5229
+  type: 'test'
+  ...
+# Subtest: a pick is checked file by file against its surface, in place (no toast)
+ok 80 - a pick is checked file by file against its surface, in place (no toast)
+  ---
+  duration_ms: 0.6069
+  type: 'test'
+  ...
+# Subtest: default release enables the authorized threshold, aggregate bounds and timeout
+ok 81 - default release enables the authorized threshold, aggregate bounds and timeout
+  ---
+  duration_ms: 0.7682
+  type: 'test'
+  ...
+# Subtest: released surfaces have one inclusive decimal threshold without widening counts or types
+ok 82 - released surfaces have one inclusive decimal threshold without widening counts or types
+  ---
+  duration_ms: 0.4315
+  type: 'test'
+  ...
+# Subtest: Hub receipt parsing keeps valid 50 MB receipts readable after the local gate closes
+ok 83 - Hub receipt parsing keeps valid 50 MB receipts readable after the local gate closes
+  ---
+  duration_ms: 37.1758
+  type: 'test'
+  ...
+# Subtest: the frontend flag permits showing a provider; it never establishes readiness
+ok 84 - the frontend flag permits showing a provider; it never establishes readiness
+  ---
+  duration_ms: 3.1441
+  type: 'test'
+  ...
+# Subtest: an unresolved server answer offers only the providers live by default; Apple waits
+ok 85 - an unresolved server answer offers only the providers live by default; Apple waits
+  ---
+  duration_ms: 0.5321
+  type: 'test'
+  ...
+# Subtest: a provider the server reports unavailable is withheld even when live by default
+ok 86 - a provider the server reports unavailable is withheld even when live by default
+  ---
+  duration_ms: 0.3805
+  type: 'test'
+  ...
+# Subtest: the projection is one boolean per known provider and ignores anything else
+ok 87 - the projection is one boolean per known provider and ignores anything else
+  ---
+  duration_ms: 2.5947
+  type: 'test'
+  ...
+# Subtest: the Messages badge re-reads when this device reads a conversation
+ok 88 - the Messages badge re-reads when this device reads a conversation
+  ---
+  duration_ms: 1.4379
+  type: 'test'
+  ...
+# Subtest: (edited) ends the message's words, never a line of its own above them
+ok 89 - (edited) ends the message's words, never a line of its own above them
+  ---
+  duration_ms: 0.9308
+  type: 'test'
+  ...
+# Subtest: the edit is black; Save a subtle green, Cancel a subtle red
+ok 90 - the edit is black; Save a subtle green, Cancel a subtle red
+  ---
+  duration_ms: 1.4507
+  type: 'test'
+  ...
+# Subtest: the down button: one smooth scroll all the way down, centred
+ok 91 - the down button: one smooth scroll all the way down, centred
+  ---
+  duration_ms: 2.8962
+  type: 'test'
+  ...
+# Subtest: inbox: a section's scroll place waits for its own rows
+ok 92 - inbox: a section's scroll place waits for its own rows
+  ---
+  duration_ms: 0.4413
+  type: 'test'
+  ...
+# Subtest: DM pictures, their viewer and Look Into pictures go through ProtectedImage
+ok 93 - DM pictures, their viewer and Look Into pictures go through ProtectedImage
+  ---
+  duration_ms: 1.7434
+  type: 'test'
+  ...
+# Subtest: DM videos play in the conversation through ProtectedVideo, not as a file link
+ok 94 - DM videos play in the conversation through ProtectedVideo, not as a file link
+  ---
+  duration_ms: 1.0529
+  type: 'test'
+  ...
+# Subtest: the launcher button opens the panel from its own click
+ok 95 - the launcher button opens the panel from its own click
+  ---
+  duration_ms: 1.8008
+  type: 'test'
+  ...
+# Subtest: a press is never opened twice: pointerup only ends a drag, keyboard uses the button's native click
+ok 96 - a press is never opened twice: pointerup only ends a drag, keyboard uses the button's native click
+  ---
+  duration_ms: 0.5078
+  type: 'test'
+  ...
+# Subtest: only the click that follows a real drag is swallowed, briefly
+ok 97 - only the click that follows a real drag is swallowed, briefly
+  ---
+  duration_ms: 1.4295
+  type: 'test'
+  ...
+# Subtest: the launcher keeps its accessible name and dialog semantics
+ok 98 - the launcher keeps its accessible name and dialog semantics
+  ---
+  duration_ms: 0.5412
+  type: 'test'
+  ...
+# Subtest: pick uploads immediately, creates no message; edit/reorder uses original slots and freezes only at Send
+ok 99 - pick uploads immediately, creates no message; edit/reorder uses original slots and freezes only at Send
+  ---
+  duration_ms: 56.183
+  type: 'test'
+  ...
+# Subtest: removed slot is not reused for new bytes; exhausted slots roll the composing operation
+ok 100 - removed slot is not reused for new bytes; exhausted slots roll the composing operation
+  ---
+  duration_ms: 11.2427
+  type: 'test'
+  ...
+# Subtest: lost upload reply then reload checks status and never repeats a stored upload
+ok 101 - lost upload reply then reload checks status and never repeats a stored upload
+  ---
+  duration_ms: 3.4159
+  type: 'test'
+  ...
+# Subtest: bare 404, storage failure and account change never authorize an upload
+ok 102 - bare 404, storage failure and account change never authorize an upload
+  ---
+  duration_ms: 2.0331
+  type: 'test'
+  ...
+# Subtest: definite refusal keeps draft identity, removes only rejected file and never auto-retries it
+ok 103 - definite refusal keeps draft identity, removes only rejected file and never auto-retries it
+  ---
+  duration_ms: 3.5061
+  type: 'test'
+  ...
+# Subtest: Look Into stages only its scoped native route and preserves instance identity
+ok 104 - Look Into stages only its scoped native route and preserves instance identity
+  ---
+  duration_ms: 1.9871
+  type: 'test'
+  ...
+# Subtest: identical files occupy distinct immutable slots
+ok 105 - identical files occupy distinct immutable slots
+  ---
+  duration_ms: 1.6765
+  type: 'test'
+  ...
+# Subtest: Look Into Hub stages at pick; Send edits text without uploading again
+ok 106 - Look Into Hub stages at pick; Send edits text without uploading again
+  ---
+  duration_ms: 23.2538
+  type: 'test'
+  ...
+# Subtest: Look Into Hub lost commit reads saved action receipt on reload; never reuploads or resends
+ok 107 - Look Into Hub lost commit reads saved action receipt on reload; never reuploads or resends
+  ---
+  duration_ms: 7.4902
+  type: 'test'
+  ...
+# Subtest: Look Into Hub unproven absence preserves the exact saved draft across repeated recovery without another send
+ok 108 - Look Into Hub unproven absence preserves the exact saved draft across repeated recovery without another send
+  ---
+  duration_ms: 4.7015
+  type: 'test'
+  ...
+# Subtest: Look Into Hub terminal status stops even a later absent answer
+ok 109 - Look Into Hub terminal status stops even a later absent answer
+  ---
+  duration_ms: 3.5911
+  type: 'test'
+  ...
+# Subtest: Look Into Hub terminal send stops even a later absent answer
+ok 110 - Look Into Hub terminal send stops even a later absent answer
+  ---
+  duration_ms: 2.9801
+  type: 'test'
+  ...
+# Subtest: a lost or acknowledged Hub send cannot consume a changed composer
+ok 111 - a lost or acknowledged Hub send cannot consume a changed composer
+  ---
+  duration_ms: 6.1805
+  type: 'test'
+  ...
+# Subtest: native Hub persists pick identity and stage receipt; restart sends that stage without files
+ok 112 - native Hub persists pick identity and stage receipt; restart sends that stage without files
+  ---
+  duration_ms: 13.6473
+  type: 'test'
+  ...
+# Subtest: native Hub disk failure prevents stage dispatch
+ok 113 - native Hub disk failure prevents stage dispatch
+  ---
+  duration_ms: 3.3128
+  type: 'test'
+  ...
+# Subtest: the conversation open last comes back with every loaded page, its paging and its since cursor
+ok 114 - the conversation open last comes back with every loaded page, its paging and its since cursor
+  ---
+  duration_ms: 4.4427
+  type: 'test'
+  ...
+# Subtest: a legacy timestamp cursor is kept as it came (cursors are opaque here)
+ok 115 - a legacy timestamp cursor is kept as it came (cursors are opaque here)
+  ---
+  duration_ms: 0.5988
+  type: 'test'
+  ...
+# Subtest: opening another conversation leaves the previous one its newest page and no paging
+ok 116 - opening another conversation leaves the previous one its newest page and no paging
+  ---
+  duration_ms: 1.5097
+  type: 'test'
+  ...
+# Subtest: only the server's rows are remembered; two identical messages stay two
+ok 117 - only the server's rows are remembered; two identical messages stay two
+  ---
+  duration_ms: 2.0384
+  type: 'test'
+  ...
+# Subtest: another account never reads it, and remembering for another account forgets the first
+ok 118 - another account never reads it, and remembering for another account forgets the first
+  ---
+  duration_ms: 1.1937
+  type: 'test'
+  ...
+# Subtest: a session reset (logout, account change, session end) forgets everything
+ok 119 - a session reset (logout, account change, session end) forgets everything
+  ---
+  duration_ms: 1.1009
+  type: 'test'
+  ...
+# Subtest: memory is bounded: twelve conversations, the least recent out first
+ok 120 - memory is bounded: twelve conversations, the least recent out first
+  ---
+  duration_ms: 3.6839
+  type: 'test'
+  ...
+# Subtest: the reread after coming back covers what is shown and keeps every page
+ok 121 - the reread after coming back covers what is shown and keeps every page
+  ---
+  duration_ms: 1.6768
+  type: 'test'
+  ...
+# Subtest: the anchor is the first message at least partly in view, with its offset
+ok 122 - the anchor is the first message at least partly in view, with its offset
+  ---
+  duration_ms: 1.1781
+  type: 'test'
+  ...
+# Subtest: the scroll offset that puts the anchor back
+ok 123 - the scroll offset that puts the anchor back
+  ---
+  duration_ms: 5.5843
+  type: 'test'
+  ...
+# Subtest: the device defect: 80 loaded, parked at 500, back on the newest 40 lands at the top
+ok 124 - the device defect: 80 loaded, parked at 500, back on the newest 40 lands at the top
+  ---
+  duration_ms: 1.8278
+  type: 'test'
+  ...
+# Subtest: back whole: the anchor puts the message being read exactly where it was
+ok 125 - back whole: the anchor puts the message being read exactly where it was
+  ---
+  duration_ms: 0.5392
+  type: 'test'
+  ...
+# Subtest: back whole with messages that arrived meanwhile: the anchor holds, a distance alone does not
+ok 126 - back whole with messages that arrived meanwhile: the anchor holds, a distance alone does not
+  ---
+  duration_ms: 0.4735
+  type: 'test'
+  ...
+# Subtest: an anchor message that left the list (unsent meanwhile) restores nothing
+ok 127 - an anchor message that left the list (unsent meanwhile) restores nothing
+  ---
+  duration_ms: 0.522
+  type: 'test'
+  ...
+# Subtest: Messages keeps its memory in conversationMemory.js and no copy of its own
+ok 128 - Messages keeps its memory in conversationMemory.js and no copy of its own
+  ---
+  duration_ms: 0.6605
+  type: 'test'
+  ...
+# Subtest: a conversation back whole holds its rows, its older cursor and its since cursor, and its load rereads them
+ok 129 - a conversation back whole holds its rows, its older cursor and its since cursor, and its load rereads them
+  ---
+  duration_ms: 0.5309
+  type: 'test'
+  ...
+# Subtest: the way to a profile carries the reading anchor, and the way back hands it to the scroll
+ok 130 - the way to a profile carries the reading anchor, and the way back hands it to the scroll
+  ---
+  duration_ms: 0.5273
+  type: 'test'
+  ...
+# Subtest: the scroll restores by the anchor, holds it while settling, and only a new newest message of ours pulls down
+ok 131 - the scroll restores by the anchor, holds it while settling, and only a new newest message of ours pulls down
+  ---
+  duration_ms: 0.2806
+  type: 'test'
+  ...
+# Subtest: Look Into detours retain only the exact account/token and forget on session reset
+ok 132 - Look Into detours retain only the exact account/token and forget on session reset
+  ---
+  duration_ms: 0.4235
+  type: 'test'
+  ...
+# Subtest: Overview: the glance subtitle wraps at its own size instead of ending in an ellipsis
+ok 133 - Overview: the glance subtitle wraps at its own size instead of ending in an ellipsis
+  ---
+  duration_ms: 2.9078
+  type: 'test'
+  ...
+# Subtest: Overview: the Aesthetics script title gets room past its line box without moving anything
+ok 134 - Overview: the Aesthetics script title gets room past its line box without moving anything
+  ---
+  duration_ms: 1.3021
+  type: 'test'
+  ...
+# Subtest: Profile: a button label takes a second line, and a deck tab is never narrower than its label
+ok 135 - Profile: a button label takes a second line, and a deck tab is never narrower than its label
+  ---
+  duration_ms: 1.2876
+  type: 'test'
+  ...
+# Subtest: Settings: the phone index scrolls at every text size
+ok 136 - Settings: the phone index scrolls at every text size
+  ---
+  duration_ms: 3.2533
+  type: 'test'
+  ...
+# Subtest: a 200 without review is visible; only the contract's status is held
+ok 137 - a 200 without review is visible; only the contract's status is held
+  ---
+  duration_ms: 3.0581
+  type: 'test'
+  ...
+# Subtest: a refusal by the rules keeps the draft and says what to do
+ok 138 - a refusal by the rules keeps the draft and says what to do
+  ---
+  duration_ms: 0.646
+  type: 'test'
+  ...
+# Subtest: a 422 for another reason is an ordinary failure, not a refusal by the rules
+ok 139 - a 422 for another reason is an ordinary failure, not a refusal by the rules
+  ---
+  duration_ms: 0.3245
+  type: 'test'
+  ...
+# Subtest: a re-save sends back exactly the stored caption
+ok 140 - a re-save sends back exactly the stored caption
+  ---
+  duration_ms: 0.3067
+  type: 'test'
+  ...
+# Subtest: Reader words a refusal in its own copy table, never as a raw server line
+ok 141 - Reader words a refusal in its own copy table, never as a raw server line
+  ---
+  duration_ms: 1.3972
+  type: 'test'
+  ...
+# Subtest: phone composer: a refused post or edit keeps the draft; no Retry or Save until it changes
+ok 142 - phone composer: a refused post or edit keeps the draft; no Retry or Save until it changes
+  ---
+  duration_ms: 0.5442
+  type: 'test'
+  ...
+# Subtest: Atlas composer: tells its block the outcome of a post or edit; a refusal keeps the fields and waits for a change
+ok 143 - Atlas composer: tells its block the outcome of a post or edit; a refusal keeps the fields and waits for a change
+  ---
+  duration_ms: 0.4839
+  type: 'test'
+  ...
+# Subtest: Discovery Loop composer: tells its block the outcome of a post or edit; a refusal keeps the fields and waits for a change
+ok 144 - Discovery Loop composer: tells its block the outcome of a post or edit; a refusal keeps the fields and waits for a change
+  ---
+  duration_ms: 0.9059
+  type: 'test'
+  ...
+# Subtest: Showcase: the runtime hands the composer the answer's review, not just the work
+ok 145 - Showcase: the runtime hands the composer the answer's review, not just the work
+  ---
+  duration_ms: 0.8056
+  type: 'test'
+  ...
+# Subtest: Showcase: a held work or edit is announced as in review, never as saved
+ok 146 - Showcase: a held work or edit is announced as in review, never as saved
+  ---
+  duration_ms: 0.9831
+  type: 'test'
+  ...
+# Subtest: Showcase: a refusal keeps the draft and the staged image, says what to do, and waits for a change
+ok 147 - Showcase: a refusal keeps the draft and the staged image, says what to do, and waits for a change
+  ---
+  duration_ms: 0.8217
+  type: 'test'
+  ...
+# Subtest: the in-app rule holds: these surfaces raise no toasts of their own
+ok 148 - the in-app rule holds: these surfaces raise no toasts of their own
+  ---
+  duration_ms: 0.5675
+  type: 'test'
+  ...
+# Subtest: the A16 case: a text refused with 413 stays through another conversation, Messages left and a restart, and is never posted by itself
+ok 149 - the A16 case: a text refused with 413 stays through another conversation, Messages left and a restart, and is never posted by itself
+  ---
+  duration_ms: 57.507
+  type: 'test'
+  ...
+# Subtest: the owner's case: a refused video does not hold back the text after it, and both stay where they were sent
+ok 150 - the owner's case: a refused video does not hold back the text after it, and both stay where they were sent
+  ---
+  duration_ms: 7.5624
+  type: 'test'
+  ...
+# Subtest: a refusal the journal keeps (409) says Not sent after a restart, is never posted by itself, holds nothing back, and a delete cancels it
+ok 151 - a refusal the journal keeps (409) says Not sent after a restart, is never posted by itself, holds nothing back, and a delete cancels it
+  ---
+  duration_ms: 4.5185
+  type: 'test'
+  ...
+# Subtest: a stopped message whose outcome is unknown, removed from this phone: committed shows as sent, never "recalled"
+ok 152 - a stopped message whose outcome is unknown, removed from this phone: committed shows as sent, never "recalled"
+  ---
+  duration_ms: 6.0398
+  type: 'test'
+  ...
+# Subtest: a kept refusal retried by its tap goes under its own operation, so it can never arrive twice
+ok 153 - a kept refusal retried by its tap goes under its own operation, so it can never arrive twice
+  ---
+  duration_ms: 3.0292
+  type: 'test'
+  ...
+# Subtest: an unknown outcome stays visible, and after a restart it is checked and resumed once under the same operation
+ok 154 - an unknown outcome stays visible, and after a restart it is checked and resumed once under the same operation
+  ---
+  duration_ms: 2.6372
+  type: 'test'
+  ...
+# Subtest: an answer lost after the server stored it: the resume finds it by its operation and posts nothing
+ok 155 - an answer lost after the server stored it: the resume finds it by its operation and posts nothing
+  ---
+  duration_ms: 1.7565
+  type: 'test'
+  ...
+# Subtest: rows of sends still on their way or stopped come back whenever their conversation's rows are replaced
+ok 156 - rows of sends still on their way or stopped come back whenever their conversation's rows are replaced
+  ---
+  duration_ms: 5.2057
+  type: 'test'
+  ...
+# Subtest: another run of the same operation settled it (Messages left mid-send): this run's row stands for nothing, and the kept row shows once
+ok 157 - another run of the same operation settled it (Messages left mid-send): this run's row stands for nothing, and the kept row shows once
+  ---
+  duration_ms: 4.1458
+  type: 'test'
+  ...
+# Subtest: account boundaries: another account never reads a kept message, and a switch forgets it
+ok 158 - account boundaries: another account never reads a kept message, and a switch forgets it
+  ---
+  duration_ms: 2.3728
+  type: 'test'
+  ...
+# Subtest: a conversation keeps its latest stopped messages, one per operation
+ok 159 - a conversation keeps its latest stopped messages, one per operation
+  ---
+  duration_ms: 5.934
+  type: 'test'
+  ...
+# Subtest: what is kept: words, reply, GIF and file names, and a GIF or text message is sent again as it was
+ok 160 - what is kept: words, reply, GIF and file names, and a GIF or text message is sent again as it was
+  ---
+  duration_ms: 1.0764
+  type: 'test'
+  ...
+# Subtest: a text sent by a real tap is one row while it is saved: the recovery effect leaves this screen's own new submission alone
+ok 161 - a text sent by a real tap is one row while it is saved: the recovery effect leaves this screen's own new submission alone
+  ---
+  duration_ms: 1.2539
+  type: 'test'
+  ...
+# Subtest: a kept refusal retried by a real tap is one row while its new submission is saved
+ok 162 - a kept refusal retried by a real tap is one row while its new submission is saved
+  ---
+  duration_ms: 1.6166
+  type: 'test'
+  ...
+# Subtest: a full load and a conversation coming back from memory both give back its sends' rows
+ok 163 - a full load and a conversation coming back from memory both give back its sends' rows
+  ---
+  duration_ms: 0.4592
+  type: 'test'
+  ...
+# Subtest: a run whose operation another run settled says nothing of its own
+ok 164 - a run whose operation another run settled says nothing of its own
+  ---
+  duration_ms: 0.2567
+  type: 'test'
+  ...
+# Subtest: a stopped message is deleted by one action: nothing is sent, and one the journal holds is cancelled on the server first
+ok 165 - a stopped message is deleted by one action: nothing is sent, and one the journal holds is cancelled on the server first
+  ---
+  duration_ms: 0.7179
+  type: 'test'
+  ...
+# Subtest: published Hub receipt states are read-only and never permit exact replay
+ok 166 - published Hub receipt states are read-only and never permit exact replay
+  ---
+  duration_ms: 7.0601
+  type: 'test'
+  ...
+# Subtest: wrong operation or canonical destination remains unknown to the Hub client
+ok 167 - wrong operation or canonical destination remains unknown to the Hub client
+  ---
+  duration_ms: 1.2669
+  type: 'test'
+  ...
+# Subtest: reserved not_received or any claimed replay permission is rejected under receipt .3
+ok 168 - reserved not_received or any claimed replay permission is rejected under receipt .3
+  ---
+  duration_ms: 1.1307
+  type: 'test'
+  ...
+# Subtest: deleted receipt lookup remains terminal through reload and never resends
+ok 169 - deleted receipt lookup remains terminal through reload and never resends
+  ---
+  duration_ms: 9.319
+  type: 'test'
+  ...
+# Subtest: send 410 remains terminal through reload and never resends
+ok 170 - send 410 remains terminal through reload and never resends
+  ---
+  duration_ms: 1.1832
+  type: 'test'
+  ...
+# Subtest: unreadable tombstones and unknown receipt versions never authorize native Hub replay
+ok 171 - unreadable tombstones and unknown receipt versions never authorize native Hub replay
+  ---
+  duration_ms: 2.4528
+  type: 'test'
+  ...
+# Subtest: ack: actual closure refreshes expiry without fresh-token replay
+ok 172 - ack: actual closure refreshes expiry without fresh-token replay
+  ---
+  duration_ms: 6.584
+  type: 'test'
+  ...
+# Subtest: read: actual closure refreshes expiry without fresh-token replay
+ok 173 - read: actual closure refreshes expiry without fresh-token replay
+  ---
+  duration_ms: 1.6099
+  type: 'test'
+  ...
+# Subtest: read-all: actual closure refreshes expiry without fresh-token replay
+ok 174 - read-all: actual closure refreshes expiry without fresh-token replay
+  ---
+  duration_ms: 0.6469
+  type: 'test'
+  ...
+# Subtest: dismiss: actual closure refreshes expiry without fresh-token replay
+ok 175 - dismiss: actual closure refreshes expiry without fresh-token replay
+  ---
+  duration_ms: 0.7677
+  type: 'test'
+  ...
+# Subtest: b864faaa hidden-message counterexample: unchanged visible rows/counts cannot cause replay
+ok 176 - b864faaa hidden-message counterexample: unchanged visible rows/counts cannot cause replay
+  ---
+  duration_ms: 2.5234
+  type: 'test'
+  ...
+# Subtest: mixed snapshots keep their original tokens and stop after rejection
+ok 177 - mixed snapshots keep their original tokens and stop after rejection
+  ---
+  duration_ms: 0.7811
+  type: 'test'
+  ...
+# Subtest: dismissal animation preserves the clicked snapshot when rows refresh while exiting
+ok 178 - dismissal animation preserves the clicked snapshot when rows refresh while exiting
+  ---
+  duration_ms: 1.3106
+  type: 'test'
+  ...
+# Subtest: partial-batch expiry explains the first group succeeded without claiming nothing changed
+ok 179 - partial-batch expiry explains the first group succeeded without claiming nothing changed
+  ---
+  duration_ms: 1.408
+  type: 'test'
+  ...
+# Subtest: account switch stops remaining groups and discards a late action result
+ok 180 - account switch stops remaining groups and discards a late action result
+  ---
+  duration_ms: 1.1207
+  type: 'test'
+  ...
+# Subtest: batch dismissal captures displayed rows before its exit timer
+ok 181 - batch dismissal captures displayed rows before its exit timer
+  ---
+  duration_ms: 1.6933
+  type: 'test'
+  ...
+# Subtest: a captured dismissal never starts after an account switch during its exit timer
+ok 182 - a captured dismissal never starts after an account switch during its exit timer
+  ---
+  duration_ms: 0.8281
+  type: 'test'
+  ...
+# Subtest: batch expiry preserves selection for an explicit renewed action
+ok 183 - batch expiry preserves selection for an explicit renewed action
+  ---
+  duration_ms: 0.9253
+  type: 'test'
+  ...
+# Subtest: v2: the list, its cursor and its filter go to /inbox/v2; the answer is checked against the account
+ok 184 - v2: the list, its cursor and its filter go to /inbox/v2; the answer is checked against the account
+  ---
+  duration_ms: 4.443
+  type: 'test'
+  ...
+# Subtest: v2: counts come from /inbox/v2/unread-count, for this account only
+ok 185 - v2: counts come from /inbox/v2/unread-count, for this account only
+  ---
+  duration_ms: 0.6077
+  type: 'test'
+  ...
+# Subtest: v2: actions carry the snapshot token and the row ids; Mark all read carries only the token
+ok 186 - v2: actions carry the snapshot token and the row ids; Mark all read carries only the token
+  ---
+  duration_ms: 0.9747
+  type: 'test'
+  ...
+# Subtest: v2 errors reach the caller (an expired token is the hook's to renew, never retried here)
+ok 187 - v2 errors reach the caller (an expired token is the hook's to renew, never retried here)
+  ---
+  duration_ms: 0.2823
+  type: 'test'
+  ...
+# Subtest: a server without v2 (404): the legacy routes, from the top, with their event-only meanings
+ok 188 - a server without v2 (404): the legacy routes, from the top, with their event-only meanings
+  ---
+  duration_ms: 0.9565
+  type: 'test'
+  ...
+# Subtest: an answer is never accepted without an account to check it against
+ok 189 - an answer is never accepted without an account to check it against
+  ---
+  duration_ms: 0.2593
+  type: 'test'
+  ...
+# Subtest: a v2 answer for this account becomes rows, counts and the action token
+ok 190 - a v2 answer for this account becomes rows, counts and the action token
+  ---
+  duration_ms: 4.0184
+  type: 'test'
+  ...
+# Subtest: an answer naming another account, or not v2, is dropped (late reply across an account switch)
+ok 191 - an answer naming another account, or not v2, is dropped (late reply across an account switch)
+  ---
+  duration_ms: 4.0174
+  type: 'test'
+  ...
+# Subtest: counts are the server's (count is activity + messages, never a row count)
+ok 192 - counts are the server's (count is activity + messages, never a row count)
+  ---
+  duration_ms: 0.598
+  type: 'test'
+  ...
+# Subtest: 1, 2 and 10 messages read as one row with 1, 2 and 9+
+ok 193 - 1, 2 and 10 messages read as one row with 1, 2 and 9+
+  ---
+  duration_ms: 1.4106
+  type: 'test'
+  ...
+# Subtest: a direct message names its authorized peer with their picture; no message text anywhere
+ok 194 - a direct message names its authorized peer with their picture; no message text anywhere
+  ---
+  duration_ms: 0.7115
+  type: 'test'
+  ...
+# Subtest: a group names itself and its authorized senders, never crediting the last sender with every message
+ok 195 - a group names itself and its authorized senders, never crediting the last sender with every message
+  ---
+  duration_ms: 0.5408
+  type: 'test'
+  ...
+# Subtest: an unavailable identity says so, with the default avatar and no profile to open
+ok 196 - an unavailable identity says so, with the default avatar and no profile to open
+  ---
+  duration_ms: 0.4157
+  type: 'test'
+  ...
+# Subtest: the server's order: activity time to the microsecond, then activity id, newest first
+ok 197 - the server's order: activity time to the microsecond, then activity id, newest first
+  ---
+  duration_ms: 0.8335
+  type: 'test'
+  ...
+# Subtest: pages and re-reads merge to one row per conversation, the newer answer winning and moving up
+ok 198 - pages and re-reads merge to one row per conversation, the newer answer winning and moving up
+  ---
+  duration_ms: 1.1499
+  type: 'test'
+  ...
+# Subtest: request actions keep the numeric event id; conversations have none
+ok 199 - request actions keep the numeric event id; conversations have none
+  ---
+  duration_ms: 1.0747
+  type: 'test'
+  ...
+# Subtest: a tap acknowledges: an event is read, a conversation keeps its unread messages
+ok 200 - a tap acknowledges: an event is read, a conversation keeps its unread messages
+  ---
+  duration_ms: 2.241
+  type: 'test'
+  ...
+# Subtest: explicit Mark read reads a conversation (to the message seen) and leaves requests actionable
+ok 201 - explicit Mark read reads a conversation (to the message seen) and leaves requests actionable
+  ---
+  duration_ms: 0.7653
+  type: 'test'
+  ...
+# Subtest: an expired or rejected snapshot is recognised; other failures are not
+ok 202 - an expired or rejected snapshot is recognised; other failures are not
+  ---
+  duration_ms: 0.4316
+  type: 'test'
+  ...
+# Subtest: every row keeps the snapshot it was shown from; an action is sent per snapshot, never under a newer one
+ok 203 - every row keeps the snapshot it was shown from; an action is sent per snapshot, never under a newer one
+  ---
+  duration_ms: 1.8633
+  type: 'test'
+  ...
+# Subtest: server counterexample b864faaa-expiry-review: an expired Mark all read is never resent under a fresh snapshot
+ok 204 - server counterexample b864faaa-expiry-review: an expired Mark all read is never resent under a fresh snapshot
+  ---
+  duration_ms: 2.3609
+  type: 'test'
+  ...
+# Subtest: a legacy answer (no v2 on the server) keeps the same row ids, event-only
+ok 205 - a legacy answer (no v2 on the server) keeps the same row ids, event-only
+  ---
+  duration_ms: 0.3884
+  type: 'test'
+  ...
+# Subtest: the hook: one account's answers, tokens and counts never reach another; late answers never replace the section shown
+ok 206 - the hook: one account's answers, tokens and counts never reach another; late answers never replace the section shown
+  ---
+  duration_ms: 1.1008
+  type: 'test'
+  ...
+# Subtest: the shell: a tap acknowledges and navigates; the explicit button reads
+ok 207 - the shell: a tap acknowledges and navigates; the explicit button reads
+  ---
+  duration_ms: 35.8197
+  type: 'test'
+  ...
+# Subtest: left brings the next section, right the previous one, and the ends stop
+ok 208 - left brings the next section, right the previous one, and the ends stop
+  ---
+  duration_ms: 2.0227
+  type: 'test'
+  ...
+# Subtest: a swipe never starts in the strips the back gestures own
+ok 209 - a swipe never starts in the strips the back gestures own
+  ---
+  duration_ms: 0.3785
+  type: 'test'
+  ...
+# Subtest: the list follows the finger, and only a little past the first or last section
+ok 210 - the list follows the finger, and only a little past the first or last section
+  ---
+  duration_ms: 0.3062
+  type: 'test'
+  ...
+# Subtest: with Reduce Motion nothing slides, but a long swipe still changes section
+ok 211 - with Reduce Motion nothing slides, but a long swipe still changes section
+  ---
+  duration_ms: 1.8573
+  type: 'test'
+  ...
+# Subtest: a short slow swipe settles back; a long one or a flick changes section
+ok 212 - a short slow swipe settles back; a long one or a flick changes section
+  ---
+  duration_ms: 0.5272
+  type: 'test'
+  ...
+# Subtest: swiping past either end changes nothing
+ok 213 - swiping past either end changes nothing
+  ---
+  duration_ms: 0.4813
+  type: 'test'
+  ...
+# Subtest: the tabs answer arrow keys, Home and End without swiping
+ok 214 - the tabs answer arrow keys, Home and End without swiping
+  ---
+  duration_ms: 0.2681
+  type: 'test'
+  ...
+# Subtest: the overlay swipes through the shared sideways tracker and keeps the tabs as tabs
+ok 215 - the overlay swipes through the shared sideways tracker and keeps the tabs as tabs
+  ---
+  duration_ms: 0.5497
+  type: 'test'
+  ...
+# Subtest: Reduce Motion: no slide in the script or the styles
+ok 216 - Reduce Motion: no slide in the script or the styles
+  ---
+  duration_ms: 0.9067
+  type: 'test'
+  ...
+# Subtest: the keys Reader, Showcase and Channel Hub Verses are stored with are supported by the app
+ok 217 - the keys Reader, Showcase and Channel Hub Verses are stored with are supported by the app
+  ---
+  duration_ms: 4.9168
+  type: 'test'
+  ...
+# Subtest: creation-retired recipes stay unsupported in the app
+ok 218 - creation-retired recipes stay unsupported in the app
+  ---
+  duration_ms: 0.7257
+  type: 'test'
+  ...
+# Subtest: the header this build sends is read by the server's own parser to the same verdicts
+ok 219 - the header this build sends is read by the server's own parser to the same verdicts
+  ---
+  duration_ms: 2.7148
+  type: 'test'
+  ...
+# Subtest: the web build declares nothing and supports everything
+ok 220 - the web build declares nothing and supports everything
+  ---
+  duration_ms: 0.3388
+  type: 'test'
+  ...
+# Subtest: a bundled build supports exactly the families it shipped, by family or exact key
+ok 221 - a bundled build supports exactly the families it shipped, by family or exact key
+  ---
+  duration_ms: 0.3895
+  type: 'test'
+  ...
+# Subtest: a Verse with no recipe key (predefined, legacy) is always supported
+ok 222 - a Verse with no recipe key (predefined, legacy) is always supported
+  ---
+  duration_ms: 0.1894
+  type: 'test'
+  ...
+# Subtest: a server verdict wins over the build's own reading, and never widens mutations
+ok 223 - a server verdict wins over the build's own reading, and never widens mutations
+  ---
+  duration_ms: 0.3593
+  type: 'test'
+  ...
+# Subtest: legacy: newer denial cannot be undone by older successful refresh
+ok 224 - legacy: newer denial cannot be undone by older successful refresh
+  ---
+  duration_ms: 8.7523
+  type: 'test'
+  ...
+# Subtest: legacy: session reset retires an in-flight restore
+ok 225 - legacy: session reset retires an in-flight restore
+  ---
+  duration_ms: 2.6879
+  type: 'test'
+  ...
+# Subtest: legacy: same thread identifier in another Verse cannot receive stale rows
+ok 226 - legacy: same thread identifier in another Verse cannot receive stale rows
+  ---
+  duration_ms: 2.7444
+  type: 'test'
+  ...
+# Subtest: legacy: refresh 403 feedback and authorization gate
+ok 227 - legacy: refresh 403 feedback and authorization gate
+  ---
+  duration_ms: 2.5737
+  type: 'test'
+  ...
+# Subtest: legacy: refresh 404 feedback and authorization gate
+ok 228 - legacy: refresh 404 feedback and authorization gate
+  ---
+  duration_ms: 2.1167
+  type: 'test'
+  ...
+# Subtest: legacy: refresh 500 feedback and authorization gate
+ok 229 - legacy: refresh 500 feedback and authorization gate
+  ---
+  duration_ms: 1.857
+  type: 'test'
+  ...
+# Subtest: legacy: navigation retires stale failure and current successful refresh unlocks
+ok 230 - legacy: navigation retires stale failure and current successful refresh unlocks
+  ---
+  duration_ms: 3.6427
+  type: 'test'
+  ...
+# Subtest: legacy: poll cannot supersede a full restore, then polling resumes
+ok 231 - legacy: poll cannot supersede a full restore, then polling resumes
+  ---
+  duration_ms: 8.2582
+  type: 'test'
+  ...
+# Subtest: legacy: unmount retires a late error without clearing a newer return memory
+ok 232 - legacy: unmount retires a late error without clearing a newer return memory
+  ---
+  duration_ms: 6.1896
+  type: 'test'
+  ...
+# Subtest: legacy: account change retires stale denied response
+ok 233 - legacy: account change retires stale denied response
+  ---
+  duration_ms: 4.6465
+  type: 'test'
+  ...
+# Subtest: native: newer denial cannot be undone by older successful refresh
+ok 234 - native: newer denial cannot be undone by older successful refresh
+  ---
+  duration_ms: 2.5639
+  type: 'test'
+  ...
+# Subtest: native: session reset retires an in-flight restore
+ok 235 - native: session reset retires an in-flight restore
+  ---
+  duration_ms: 1.7314
+  type: 'test'
+  ...
+# Subtest: native: same thread identifier in another Verse cannot receive stale rows
+ok 236 - native: same thread identifier in another Verse cannot receive stale rows
+  ---
+  duration_ms: 1.7158
+  type: 'test'
+  ...
+# Subtest: native: refresh 403 feedback and authorization gate
+ok 237 - native: refresh 403 feedback and authorization gate
+  ---
+  duration_ms: 2.0778
+  type: 'test'
+  ...
+# Subtest: native: refresh 404 feedback and authorization gate
+ok 238 - native: refresh 404 feedback and authorization gate
+  ---
+  duration_ms: 2.9944
+  type: 'test'
+  ...
+# Subtest: native: refresh 500 feedback and authorization gate
+ok 239 - native: refresh 500 feedback and authorization gate
+  ---
+  duration_ms: 2.2024
+  type: 'test'
+  ...
+# Subtest: native: navigation retires stale failure and current successful refresh unlocks
+ok 240 - native: navigation retires stale failure and current successful refresh unlocks
+  ---
+  duration_ms: 2.6359
+  type: 'test'
+  ...
+# Subtest: native: poll cannot supersede a full restore, then polling resumes
+ok 241 - native: poll cannot supersede a full restore, then polling resumes
+  ---
+  duration_ms: 2.8168
+  type: 'test'
+  ...
+# Subtest: native: unmount retires a late error without clearing a newer return memory
+ok 242 - native: unmount retires a late error without clearing a newer return memory
+  ---
+  duration_ms: 1.8911
+  type: 'test'
+  ...
+# Subtest: native: account change retires stale denied response
+ok 243 - native: account change retires stale denied response
+  ---
+  duration_ms: 1.7993
+  type: 'test'
+  ...
+# Subtest: actual send/edit/delete handlers perform no mutation before return validation
+ok 244 - actual send/edit/delete handlers perform no mutation before return validation
+  ---
+  duration_ms: 7.2232
+  type: 'test'
+  ...
+# Subtest: canonical coordinates use explicit native ids and supported recipe only
+ok 245 - canonical coordinates use explicit native ids and supported recipe only
+  ---
+  duration_ms: 1.7622
+  type: 'test'
+  ...
+# Subtest: mismatched work or explicit Verse cannot render media
+ok 246 - mismatched work or explicit Verse cannot render media
+  ---
+  duration_ms: 0.7017
+  type: 'test'
+  ...
+# Subtest: Showcase preserves canonical image descriptor and metadata without inventing a resource URL
+ok 247 - Showcase preserves canonical image descriptor and metadata without inventing a resource URL
+  ---
+  duration_ms: 0.6527
+  type: 'test'
+  ...
+# Subtest: Reader preserves authorized media and text projection without inferring cover URLs
+ok 248 - Reader preserves authorized media and text projection without inferring cover URLs
+  ---
+  duration_ms: 2.0096
+  type: 'test'
+  ...
+# Subtest: closed release gate preserves current transport and makes no journal or network change
+ok 249 - closed release gate preserves current transport and makes no journal or network change
+  ---
+  duration_ms: 5.5821
+  type: 'test'
+  ...
+# Subtest: server capacity refusal at staging stops commit without legacy fallback or lost journal
+ok 250 - server capacity refusal at staging stops commit without legacy fallback or lost journal
+  ---
+  duration_ms: 49.655
+  type: 'test'
+  ...
+# Subtest: three sequential stages commit one message with the original name, order, payload and ID
+ok 251 - three sequential stages commit one message with the original name, order, payload and ID
+  ---
+  duration_ms: 9.234
+  type: 'test'
+  ...
+# Subtest: five mixed attachments retain their order and ID after a definite first refusal
+ok 252 - five mixed attachments retain their order and ID after a definite first refusal
+  ---
+  duration_ms: 11.0973
+  type: 'test'
+  ...
+# Subtest: all current size/count/type/name checks precede file hashing
+ok 253 - all current size/count/type/name checks precede file hashing
+  ---
+  duration_ms: 1.3692
+  type: 'test'
+  ...
+# Subtest: hashes an immutable local File once, canonicalizes jpg and supports numeric Main IDs
+ok 254 - hashes an immutable local File once, canonicalizes jpg and supports numeric Main IDs
+  ---
+  duration_ms: 4.5627
+  type: 'test'
+  ...
+# Subtest: durable checkpoint failure prevents uploads and preserves the original snapshot
+ok 255 - durable checkpoint failure prevents uploads and preserves the original snapshot
+  ---
+  duration_ms: 5.3751
+  type: 'test'
+  ...
+# Subtest: lost upload response recovers stored status without the file bytes or another upload
+ok 256 - lost upload response recovers stored status without the file bytes or another upload
+  ---
+  duration_ms: 6.3501
+  type: 'test'
+  ...
+# Subtest: lost commit resolves through operation receipt before expired stages, absent files or rollback gate
+ok 257 - lost commit resolves through operation receipt before expired stages, absent files or rollback gate
+  ---
+  duration_ms: 5.047
+  type: 'test'
+  ...
+# Subtest: absent/reserved stages require the exact original bytes and filename, never a new operation
+ok 258 - absent/reserved stages require the exact original bytes and filename, never a new operation
+  ---
+  duration_ms: 21.4873
+  type: 'test'
+  ...
+# Subtest: published stage and committed-race response reconcile; a missing receipt remains unknown
+ok 259 - published stage and committed-race response reconcile; a missing receipt remains unknown
+  ---
+  duration_ms: 6.7823
+  type: 'test'
+  ...
+# Subtest: 404/503 on dedicated commit never falls back; later refusal cannot erase an uncertain send
+ok 260 - 404/503 on dedicated commit never falls back; later refusal cannot erase an uncertain send
+  ---
+  duration_ms: 8.2827
+  type: 'test'
+  ...
+# Subtest: account reset during a status read stops the upload and cannot recreate the former journal
+ok 261 - account reset during a status read stops the upload and cannot recreate the former journal
+  ---
+  duration_ms: 2.2632
+  type: 'test'
+  ...
+# Subtest: local stop during upload keeps uncertain operation and prevents commit even after late success
+ok 262 - local stop during upload keeps uncertain operation and prevents commit even after late success
+  ---
+  duration_ms: 2.6003
+  type: 'test'
+  ...
+# Subtest: invalid stage response, wrong source or expiry cannot authorize a commit
+ok 263 - invalid stage response, wrong source or expiry cannot authorize a commit
+  ---
+  duration_ms: 2.3688
+  type: 'test'
+  ...
+# Subtest: explicit cancellation remains available after release rollback
+ok 264 - explicit cancellation remains available after release rollback
+  ---
+  duration_ms: 4.0531
+  type: 'test'
+  ...
+# Subtest: Main adapter refuses legacy, Look Into and native-comment operation rows
+ok 265 - Main adapter refuses legacy, Look Into and native-comment operation rows
+  ---
+  duration_ms: 0.4984
+  type: 'test'
+  ...
+# Subtest: existing composer form preserves ordered attachments/reply/GIF and rejects duplicate or unexpected fields
+ok 266 - existing composer form preserves ordered attachments/reply/GIF and rejects duplicate or unexpected fields
+  ---
+  duration_ms: 0.6097
+  type: 'test'
+  ...
+# Subtest: rollback with no operation receipt keeps saved identity and stops rather than retrying a closed release
+ok 267 - rollback with no operation receipt keeps saved identity and stops rather than retrying a closed release
+  ---
+  duration_ms: 4.0771
+  type: 'test'
+  ...
+# Subtest: saved slot gaps preserve array order and do not choose files by slot number
+ok 268 - saved slot gaps preserve array order and do not choose files by slot number
+  ---
+  duration_ms: 4.6508
+  type: 'test'
+  ...
+# Subtest: an unrelated pending snapshot cannot be overwritten or trigger another file read
+ok 269 - an unrelated pending snapshot cannot be overwritten or trigger another file read
+  ---
+  duration_ms: 3.1525
+  type: 'test'
+  ...
+# Subtest: existing Main handles still prepare/send through legacy transport
+ok 270 - existing Main handles still prepare/send through legacy transport
+  ---
+  duration_ms: 54.8847
+  type: 'test'
+  ...
+# Subtest: staged journal reached through old conversation handle reconciles before any transport and keeps its ID
+ok 271 - staged journal reached through old conversation handle reconciles before any transport and keeps its ID
+  ---
+  duration_ms: 2.896
+  type: 'test'
+  ...
+# Subtest: unresolved staged journal never rebuilds multipart or falls back through an old handle
+ok 272 - unresolved staged journal never rebuilds multipart or falls back through an old handle
+  ---
+  duration_ms: 3.3009
+  type: 'test'
+  ...
+# Subtest: explicit staged handle cannot activate a rolled-back gate
+ok 273 - explicit staged handle cannot activate a rolled-back gate
+  ---
+  duration_ms: 1.12
+  type: 'test'
+  ...
+# Subtest: released handle selection stages Main files and routes native journals without affecting text sends
+ok 274 - released handle selection stages Main files and routes native journals without affecting text sends
+  ---
+  duration_ms: 20.01
+  type: 'test'
+  ...
+# Subtest: pinch keeps the image point under the moving midpoint, away from page origin
+ok 275 - pinch keeps the image point under the moving midpoint, away from page origin
+  ---
+  duration_ms: 2.512
+  type: 'test'
+  ...
+# Subtest: authoritative library shelf wins over generation and admission remains unchanged
+ok 276 - authoritative library shelf wins over generation and admission remains unchanged
+  ---
+  duration_ms: 1.7613
+  type: 'test'
+  ...
+# Subtest: owner and dormant controls fail closed and persona error codes stay friendly
+ok 277 - owner and dormant controls fail closed and persona error codes stay friendly
+  ---
+  duration_ms: 1.163
+  type: 'test'
+  ...
+# Subtest: private-author send refusal is explicit
+ok 278 - private-author send refusal is explicit
+  ---
+  duration_ms: 0.3836
+  type: 'test'
+  ...
+# Subtest: attachment reorder preserves the exact file objects and fails closed for missing IDs
+ok 279 - attachment reorder preserves the exact file objects and fails closed for missing IDs
+  ---
+  duration_ms: 1.1141
+  type: 'test'
+  ...
+# Subtest: server-assigned catalog shelves are alphabetic without inventing placement or admission
+ok 280 - server-assigned catalog shelves are alphabetic without inventing placement or admission
+  ---
+  duration_ms: 29.5896
+  type: 'test'
+  ...
+# Subtest: all accepted Main holds are normal posts, with no review or Done branch
+ok 281 - all accepted Main holds are normal posts, with no review or Done branch
+  ---
+  duration_ms: 2.6555
+  type: 'test'
+  ...
+# Subtest: list swipe order has one destination per gesture and no wrap
+ok 282 - list swipe order has one destination per gesture and no wrap
+  ---
+  duration_ms: 2.1628
+  type: 'test'
+  ...
+# Subtest: history recognizes actual Main pages and excludes route-backed detours
+ok 283 - history recognizes actual Main pages and excludes route-backed detours
+  ---
+  duration_ms: 1.2325
+  type: 'test'
+  ...
+# Subtest: Settings, preview and profile returns do not replace the previous actual page
+ok 284 - Settings, preview and profile returns do not replace the previous actual page
+  ---
+  duration_ms: 2.0306
+  type: 'test'
+  ...
+# Subtest: Main query/state snapshots survive the return and overlay state is not captured
+ok 285 - Main query/state snapshots survive the return and overlay state is not captured
+  ---
+  duration_ms: 0.3554
+  type: 'test'
+  ...
+# Subtest: known POP retires forward entries before a new Messages visit
+ok 286 - known POP retires forward entries before a new Messages visit
+  ---
+  duration_ms: 0.2664
+  type: 'test'
+  ...
+# Subtest: fresh Messages uses the safe home and replacing return does not add a back loop
+ok 287 - fresh Messages uses the safe home and replacing return does not add a back loop
+  ---
+  duration_ms: 0.2657
+  type: 'test'
+  ...
+# Subtest: actual own Profile is a valid previous page
+ok 288 - actual own Profile is a valid previous page
+  ---
+  duration_ms: 1.0705
+  type: 'test'
+  ...
+# Subtest: account changes and absent user cannot expose another account history
+ok 289 - account changes and absent user cannot expose another account history
+  ---
+  duration_ms: 0.3889
+  type: 'test'
+  ...
+# Subtest: session boundary clears module history, including same-account reauthentication
+ok 290 - session boundary clears module history, including same-account reauthentication
+  ---
+  duration_ms: 1.0993
+  type: 'test'
+  ...
+# Subtest: long sessions retain only the latest 24 pages
+ok 291 - long sessions retain only the latest 24 pages
+  ---
+  duration_ms: 1.2786
+  type: 'test'
+  ...
+# Subtest: only the author of a Main post is offered Delete
+ok 292 - only the author of a Main post is offered Delete
+  ---
+  duration_ms: 2.0367
+  type: 'test'
+  ...
+# Subtest: a Verse post or recipe work is never a Main post
+ok 293 - a Verse post or recipe work is never a Main post
+  ---
+  duration_ms: 0.3102
+  type: 'test'
+  ...
+# Subtest: a 200 removes it, by the Main route
+ok 294 - a 200 removes it, by the Main route
+  ---
+  duration_ms: 1.7372
+  type: 'test'
+  ...
+# Subtest: a 404 after a lost answer is gone, not a failure
+ok 295 - a 404 after a lost answer is gone, not a failure
+  ---
+  duration_ms: 0.5383
+  type: 'test'
+  ...
+# Subtest: anything else keeps the post, with words to act on
+ok 296 - anything else keeps the post, with words to act on
+  ---
+  duration_ms: 2.1535
+  type: 'test'
+  ...
+# Subtest: no id, no request
+ok 297 - no id, no request
+  ---
+  duration_ms: 0.5555
+  type: 'test'
+  ...
+# Subtest: the confirmation removes only after the server, and cannot be dismissed halfway
+ok 298 - the confirmation removes only after the server, and cannot be dismissed halfway
+  ---
+  duration_ms: 1.6441
+  type: 'test'
+  ...
+# Subtest: a modal under another one leaves Tab and Escape to the top one
+ok 299 - a modal under another one leaves Tab and Escape to the top one
+  ---
+  duration_ms: 0.3275
+  type: 'test'
+  ...
+# Subtest: list tabs retain separate identity anchors without changing conversation contents
+ok 300 - list tabs retain separate identity anchors without changing conversation contents
+  ---
+  duration_ms: 3.5016
+  type: 'test'
+  ...
+# Subtest: only the two tab keys are stored and only position metadata is retained
+ok 301 - only the two tab keys are stored and only position metadata is retained
+  ---
+  duration_ms: 0.7364
+  type: 'test'
+  ...
+# Subtest: saved snapshots and returned anchors do not share mutable references
+ok 302 - saved snapshots and returned anchors do not share mutable references
+  ---
+  duration_ms: 0.3221
+  type: 'test'
+  ...
+# Subtest: another account never inherits tab position and claiming it retires prior memory
+ok 303 - another account never inherits tab position and claiming it retires prior memory
+  ---
+  duration_ms: 0.2718
+  type: 'test'
+  ...
+# Subtest: same-account session reset, logout and explicit forget clear both tab positions
+ok 304 - same-account session reset, logout and explicit forget clear both tab positions
+  ---
+  duration_ms: 0.646
+  type: 'test'
+  ...
+# Subtest: loadThread is where this file says it is
+ok 305 - loadThread is where this file says it is
+  ---
+  duration_ms: 3.6769
+  type: 'test'
+  ...
+# Subtest: a superseded full load's answer is dropped
+ok 306 - a superseded full load's answer is dropped
+  ---
+  duration_ms: 0.4484
+  type: 'test'
+  ...
+# Subtest: only the newest full load ends the conversation's loading state
+ok 307 - only the newest full load ends the conversation's loading state
+  ---
+  duration_ms: 0.6817
+  type: 'test'
+  ...
+# Subtest: a conversation opened with nothing remembered is loading from its first paint
+ok 308 - a conversation opened with nothing remembered is loading from its first paint
+  ---
+  duration_ms: 2.2792
+  type: 'test'
+  ...
+# Subtest: a superseded full load shows no error over the newer one
+ok 309 - a superseded full load shows no error over the newer one
+  ---
+  duration_ms: 0.7035
+  type: 'test'
+  ...
+# Subtest: a load showing one of ours asks by operation ID, never by text
+ok 310 - a load showing one of ours asks by operation ID, never by text
+  ---
+  duration_ms: 1.9589
+  type: 'test'
+  ...
+# Subtest: only a send that has started (or waits to retry), or one stopped unconfirmed, is asked about
+ok 311 - only a send that has started (or waits to retry), or one stopped unconfirmed, is asked about
+  ---
+  duration_ms: 1.3866
+  type: 'test'
+  ...
+# Subtest: found committed: a waiting retry wakes, a hung request is let go, a stopped send finishes its journal
+ok 312 - found committed: a waiting retry wakes, a hung request is let go, a stopped send finishes its journal
+  ---
+  duration_ms: 0.6075
+  type: 'test'
+  ...
+# Subtest: the retry wait can be cut short, and a confirmed send retries once at once (the retry checks first)
+ok 313 - the retry wait can be cut short, and a confirmed send retries once at once (the retry checks first)
+  ---
+  duration_ms: 0.4581
+  type: 'test'
+  ...
+# Subtest: loads report our newly shown messages, and a full load keeps only live pending rows
+ok 314 - loads report our newly shown messages, and a full load keeps only live pending rows
+  ---
+  duration_ms: 0.344
+  type: 'test'
+  ...
+# Subtest: every send's actions carry peek and cancel (one journal entry per submission)
+ok 315 - every send's actions carry peek and cancel (one journal entry per submission)
+  ---
+  duration_ms: 0.8494
+  type: 'test'
+  ...
+# Subtest: the composer is cleared only after the submission is saved; an unsaved one keeps the draft
+ok 316 - the composer is cleared only after the submission is saved; an unsaved one keeps the draft
+  ---
+  duration_ms: 0.3484
+  type: 'test'
+  ...
+# Subtest: native three-file sequential staging binds Verse/thread/operation/source and commits one exact JSON
+ok 317 - native three-file sequential staging binds Verse/thread/operation/source and commits one exact JSON
+  ---
+  duration_ms: 68.1997
+  type: 'test'
+  ...
+# Subtest: CS1 typed file refusals stop retries across restart but preserve unknown operations and exact status reads
+ok 318 - CS1 typed file refusals stop retries across restart but preserve unknown operations and exact status reads
+  ---
+  duration_ms: 21.7562
+  type: 'test'
+  ...
+# Subtest: CS1 body-limit, capacity and network failures retain existing status-first recovery
+ok 319 - CS1 body-limit, capacity and network failures retain existing status-first recovery
+  ---
+  duration_ms: 8.2867
+  type: 'test'
+  ...
+# Subtest: CS6 only an exact definite native L1 refusal removes the sender display across restart without resend
+ok 320 - CS6 only an exact definite native L1 refusal removes the sender display across restart without resend
+  ---
+  duration_ms: 13.258
+  type: 'test'
+  ...
+# Subtest: native five-file order survives restart and an uncertain commit without a second send
+ok 321 - native five-file order survives restart and an uncertain commit without a second send
+  ---
+  duration_ms: 7.8715
+  type: 'test'
+  ...
+# Subtest: closed gate and persistence failures prevent dispatch and keep the saved text
+ok 322 - closed gate and persistence failures prevent dispatch and keep the saved text
+  ---
+  duration_ms: 1.863
+  type: 'test'
+  ...
+# Subtest: lost commit is recovered with the exact body before stages/files, even after rollback
+ok 323 - lost commit is recovered with the exact body before stages/files, even after rollback
+  ---
+  duration_ms: 3.7493
+  type: 'test'
+  ...
+# Subtest: lost upload recovery checks operation then stored stage without reuploading bytes
+ok 324 - lost upload recovery checks operation then stored stage without reuploading bytes
+  ---
+  duration_ms: 2.6018
+  type: 'test'
+  ...
+# Subtest: status absence is read-only and keeps uncertainty; explicit retry cannot replace original file or text
+ok 325 - status absence is read-only and keeps uncertainty; explicit retry cannot replace original file or text
+  ---
+  duration_ms: 5.9918
+  type: 'test'
+  ...
+# Subtest: 404/503/403/409/410 never fallback or erase native evidence
+ok 326 - 404/503/403/409/410 never fallback or erase native evidence
+  ---
+  duration_ms: 7.5949
+  type: 'test'
+  ...
+# Subtest: server capacity refusal at native staging keeps the original journal and never commits
+ok 327 - server capacity refusal at native staging keeps the original journal and never commits
+  ---
+  duration_ms: 3.0025
+  type: 'test'
+  ...
+# Subtest: network 404 is never converted into absence or permission to retry
+ok 328 - network 404 is never converted into absence or permission to retry
+  ---
+  duration_ms: 2.1366
+  type: 'test'
+  ...
+# Subtest: published stage requires the native committed receipt and cannot trigger another send
+ok 329 - published stage requires the native committed receipt and cannot trigger another send
+  ---
+  duration_ms: 1.9802
+  type: 'test'
+  ...
+# Subtest: wrong target and malformed acknowledgment fail closed
+ok 330 - wrong target and malformed acknowledgment fail closed
+  ---
+  duration_ms: 11.4419
+  type: 'test'
+  ...
+# Subtest: account reset during stage read prevents upload/commit; attempted local remove keeps evidence and never calls cancel
+ok 331 - account reset during stage read prevents upload/commit; attempted local remove keeps evidence and never calls cancel
+  ---
+  duration_ms: 4.2147
+  type: 'test'
+  ...
+# Subtest: expired or foreign stored stages cannot authorize commit
+ok 332 - expired or foreign stored stages cannot authorize commit
+  ---
+  duration_ms: 7.8481
+  type: 'test'
+  ...
+# Subtest: size, count and MIME rejection precede hashing all files
+ok 333 - size, count and MIME rejection precede hashing all files
+  ---
+  duration_ms: 1.9805
+  type: 'test'
+  ...
+# Subtest: within about a screen of the top, the next older page is asked for
+ok 334 - within about a screen of the top, the next older page is asked for
+  ---
+  duration_ms: 3.3166
+  type: 'test'
+  ...
+# Subtest: never twice at once, never while the view is held, never when there is nothing older
+ok 335 - never twice at once, never while the view is held, never when there is nothing older
+  ---
+  duration_ms: 0.3231
+  type: 'test'
+  ...
+# Subtest: the message being read is put back only when it actually moved
+ok 336 - the message being read is put back only when it actually moved
+  ---
+  duration_ms: 0.3925
+  type: 'test'
+  ...
+# Subtest: no Load older button in a conversation
+ok 337 - no Load older button in a conversation
+  ---
+  duration_ms: 4.3214
+  type: 'test'
+  ...
+# Subtest: an older page that fails keeps the conversation on screen
+ok 338 - an older page that fails keeps the conversation on screen
+  ---
+  duration_ms: 5.4223
+  type: 'test'
+  ...
+# Subtest: the hook asks with the message being read remembered, and puts it back when the page lands
+ok 339 - the hook asks with the message being read remembered, and puts it back when the page lands
+  ---
+  duration_ms: 0.9684
+  type: 'test'
+  ...
+# Subtest: the phone menu offers no tweet or post composer
+ok 340 - the phone menu offers no tweet or post composer
+  ---
+  duration_ms: 2.3402
+  type: 'test'
+  ...
+# Subtest: the phone menu has no Log out; signing out stays in Settings
+ok 341 - the phone menu has no Log out; signing out stays in Settings
+  ---
+  duration_ms: 56.8155
+  type: 'test'
+  ...
+# Subtest: no top-bar Create and no tablet pill opens the composer
+ok 342 - no top-bar Create and no tablet pill opens the composer
+  ---
+  duration_ms: 0.9366
+  type: 'test'
+  ...
+# Subtest: post create/edit and native Showcase: machine
+ok 343 - post create/edit and native Showcase: machine
+  ---
+  duration_ms: 2.7735
+  type: 'test'
+  ...
+# Subtest: post create/edit and native Showcase: human
+ok 344 - post create/edit and native Showcase: human
+  ---
+  duration_ms: 0.2946
+  type: 'test'
+  ...
+# Subtest: post create/edit and native Showcase: legacy
+ok 345 - post create/edit and native Showcase: legacy
+  ---
+  duration_ms: 0.3554
+  type: 'test'
+  ...
+# Subtest: post create/edit and native Showcase: missing stage
+ok 346 - post create/edit and native Showcase: missing stage
+  ---
+  duration_ms: 0.3154
+  type: 'test'
+  ...
+# Subtest: post create/edit and native Showcase: conflicting stage
+ok 347 - post create/edit and native Showcase: conflicting stage
+  ---
+  duration_ms: 0.2261
+  type: 'test'
+  ...
+# Subtest: post create/edit and native Showcase: conflicting admission
+ok 348 - post create/edit and native Showcase: conflicting admission
+  ---
+  duration_ms: 0.1867
+  type: 'test'
+  ...
+# Subtest: post create/edit and native Showcase: visible
+ok 349 - post create/edit and native Showcase: visible
+  ---
+  duration_ms: 0.3059
+  type: 'test'
+  ...
+# Subtest: unknown review remains unknown after a status-first Showcase recovery
+ok 350 - unknown review remains unknown after a status-first Showcase recovery
+  ---
+  duration_ms: 0.2183
+  type: 'test'
+  ...
+# Subtest: the real feed appeal selector is quiet only for an explicit machine post hold
+ok 351 - the real feed appeal selector is quiet only for an explicit machine post hold
+  ---
+  duration_ms: 257.6234
+  type: 'test'
+  ...
+# Subtest: post byte fallback only follows the server machine hold; packet and row projections agree
+ok 352 - post byte fallback only follows the server machine hold; packet and row projections agree
+  ---
+  duration_ms: 2.8957
+  type: 'test'
+  ...
+# Subtest: removal takes precedence over stale machine media; only public adult policy adds a link
+ok 353 - removal takes precedence over stale machine media; only public adult policy adds a link
+  ---
+  duration_ms: 0.5735
+  type: 'test'
+  ...
+# Subtest: actual ProtectedImage: post fallback respects known native denial and legacy boolean callers
+ok 354 - actual ProtectedImage: post fallback respects known native denial and legacy boolean callers
+  ---
+  duration_ms: 32.5847
+  type: 'test'
+  ...
+# Subtest: a 403 consults the viewer's own block list, never the other person's
+ok 355 - a 403 consults the viewer's own block list, never the other person's
+  ---
+  duration_ms: 2.2868
+  type: 'test'
+  ...
+# Subtest: the blocked view says so and unblocks through the block dialog, then reloads
+ok 356 - the blocked view says so and unblocks through the block dialog, then reloads
+  ---
+  duration_ms: 2.3049
+  type: 'test'
+  ...
+# Subtest: the phone sheet carries Block and Report on every other member's profile
+ok 357 - the phone sheet carries Block and Report on every other member's profile
+  ---
+  duration_ms: 1.989
+  type: 'test'
+  ...
+# Subtest: signed in, every profile has the "…" that opens the sheet
+ok 358 - signed in, every profile has the "…" that opens the sheet
+  ---
+  duration_ms: 0.5328
+  type: 'test'
+  ...
+# Subtest: "Delete posts" is offered only for Main posts, never over the Verse library
+ok 359 - "Delete posts" is offered only for Main posts, never over the Verse library
+  ---
+  duration_ms: 0.5895
+  type: 'test'
+  ...
+# Subtest: the reduced-motion block is at the end of main.css, after everything it overrides
+ok 360 - the reduced-motion block is at the end of main.css, after everything it overrides
+  ---
+  duration_ms: 2.2251
+  type: 'test'
+  ...
+# Subtest: every Main sheet fades in, settles at once and fades out
+ok 361 - every Main sheet fades in, settles at once and fades out
+  ---
+  duration_ms: 0.5098
+  type: 'test'
+  ...
+# Subtest: the rising, sliding and zooming entrances are covered
+ok 362 - the rising, sliding and zooming entrances are covered
+  ---
+  duration_ms: 0.5362
+  type: 'test'
+  ...
+# Subtest: the phone comment sheet and inbox panel, which are not MobileBottomSheets, do not slide either
+ok 363 - the phone comment sheet and inbox panel, which are not MobileBottomSheets, do not slide either
+  ---
+  duration_ms: 0.5767
+  type: 'test'
+  ...
+# Subtest: larger text: the labels that clipped wrap or fit, and nothing in the block truncates
+ok 364 - larger text: the labels that clipped wrap or fit, and nothing in the block truncates
+  ---
+  duration_ms: 0.7377
+  type: 'test'
+  ...
+# Subtest: no new rule can apply to the default presentation
+ok 365 - no new rule can apply to the default presentation
+  ---
+  duration_ms: 1.1176
+  type: 'test'
+  ...
+# Subtest: the JavaScript that moves sheets and pages asks first
+ok 366 - the JavaScript that moves sheets and pages asks first
+  ---
+  duration_ms: 0.5599
+  type: 'test'
+  ...
+# Subtest: the re-pick input is in the document before the picker opens
+ok 367 - the re-pick input is in the document before the picker opens
+  ---
+  duration_ms: 2.6968
+  type: 'test'
+  ...
+# Subtest: it leaves the document once the picker answers, either way
+ok 368 - it leaves the document once the picker answers, either way
+  ---
+  duration_ms: 0.8933
+  type: 'test'
+  ...
+# Subtest: what it offers and what a choice does are unchanged
+ok 369 - what it offers and what a choice does are unchanged
+  ---
+  duration_ms: 0.4818
+  type: 'test'
+  ...
+# Subtest: each saved submission is read from the journal as it is now
+ok 370 - each saved submission is read from the journal as it is now
+  ---
+  duration_ms: 2.1402
+  type: 'test'
+  ...
+# Subtest: one that is gone or has moved on since the render is left alone
+ok 371 - one that is gone or has moved on since the render is left alone
+  ---
+  duration_ms: 0.334
+  type: 'test'
+  ...
+# Subtest: the decisions after it still use the live row
+ok 372 - the decisions after it still use the live row
+  ---
+  duration_ms: 0.5126
+  type: 'test'
+  ...
+# Subtest: a lost answer: the reread's copy is not shown beside the pending row, which keeps its place and state
+ok 373 - a lost answer: the reread's copy is not shown beside the pending row, which keeps its place and state
+  ---
+  duration_ms: 6.3035
+  type: 'test'
+  ...
+# Subtest: a late answer: one row while it is held, after the check settles it, and after the answer lands
+ok 374 - a late answer: one row while it is held, after the check settles it, and after the answer lands
+  ---
+  duration_ms: 1.0981
+  type: 'test'
+  ...
+# Subtest: since loads and the stream add the copy after the pending row: still one row, in the pending row's place
+ok 375 - since loads and the stream add the copy after the pending row: still one row, in the pending row's place
+  ---
+  duration_ms: 1.2494
+  type: 'test'
+  ...
+# Subtest: twins (two operations, both answered) stay two at every step
+ok 376 - twins (two operations, both answered) stay two at every step
+  ---
+  duration_ms: 0.5735
+  type: 'test'
+  ...
+# Subtest: twins with the first answer lost: the queued twin stands for nothing, and never hides the first
+ok 377 - twins with the first answer lost: the queued twin stands for nothing, and never hides the first
+  ---
+  duration_ms: 1.4403
+  type: 'test'
+  ...
+# Subtest: an attachment message: one row, and the row shown keeps its own attachment until the send settles
+ok 378 - an attachment message: one row, and the row shown keeps its own attachment until the send settles
+  ---
+  duration_ms: 0.5949
+  type: 'test'
+  ...
+# Subtest: only a message of ours with the same words and reply, newer than the posting, stands in
+ok 379 - only a message of ours with the same words and reply, newer than the posting, stands in
+  ---
+  duration_ms: 0.9088
+  type: 'test'
+  ...
+# Subtest: nothing is dropped: a send refused outright stands for nothing, and one settled as another message shows both
+ok 380 - nothing is dropped: a send refused outright stands for nothing, and one settled as another message shows both
+  ---
+  duration_ms: 0.7034
+  type: 'test'
+  ...
+# Subtest: a row stands in for one copy at most, oldest first; without a posting the list is as it is
+ok 381 - a row stands in for one copy at most, oldest first; without a posting the list is as it is
+  ---
+  duration_ms: 0.8993
+  type: 'test'
+  ...
+# Subtest: what a send is posted after: the newest server row of its conversation, in the server's order
+ok 382 - what a send is posted after: the newest server row of its conversation, in the server's order
+  ---
+  duration_ms: 1.1616
+  type: 'test'
+  ...
+# Subtest: twins on their way at once (a text goes on while the first waits out a retry): a copy settled to its own send is never taken by the other
+ok 383 - twins on their way at once (a text goes on while the first waits out a retry): a copy settled to its own send is never taken by the other
+  ---
+  duration_ms: 0.8103
+  type: 'test'
+  ...
+# Subtest: the conversation renders without send copies; its count and newest row are what it shows
+ok 384 - the conversation renders without send copies; its count and newest row are what it shows
+  ---
+  duration_ms: 1.7855
+  type: 'test'
+  ...
+# Subtest: a new submission is marked as it is posted, a retry of it keeps the mark, and a released stop clears it
+ok 385 - a new submission is marked as it is posted, a retry of it keeps the mark, and a released stop clears it
+  ---
+  duration_ms: 2.1665
+  type: 'test'
+  ...
+# Subtest: settleSentMessage records the copy it settled, so no other send stands for it
+ok 386 - settleSentMessage records the copy it settled, so no other send stands for it
+  ---
+  duration_ms: 0.2417
+  type: 'test'
+  ...
+# Subtest: settleSentMessage and the full reread are the state changes these cases replay
+ok 387 - settleSentMessage and the full reread are the state changes these cases replay
+  ---
+  duration_ms: 0.5183
+  type: 'test'
+  ...
+# Subtest: one snapshot step, shared by every way out of a conversation
+ok 388 - one snapshot step, shared by every way out of a conversation
+  ---
+  duration_ms: 1.7952
+  type: 'test'
+  ...
+# Subtest: a shared Verse post: the Verse's Main deep-link origin carries the conversation's snapshot
+ok 389 - a shared Verse post: the Verse's Main deep-link origin carries the conversation's snapshot
+  ---
+  duration_ms: 11.3312
+  type: 'test'
+  ...
+# Subtest: a shared Verse: the preview returns to this conversation with its snapshot
+ok 390 - a shared Verse: the preview returns to this conversation with its snapshot
+  ---
+  duration_ms: 1.6755
+  type: 'test'
+  ...
+# Subtest: a shared Main post: the owner's profile returns to this conversation
+ok 391 - a shared Main post: the owner's profile returns to this conversation
+  ---
+  duration_ms: 0.443
+  type: 'test'
+  ...
+# Subtest: a sideways swipe on the list is followed to its release (unchanged)
+ok 392 - a sideways swipe on the list is followed to its release (unchanged)
+  ---
+  duration_ms: 8.4107
+  type: 'test'
+  ...
+# Subtest: the section's rows landing under the finger mid-swipe no longer lose it
+ok 393 - the section's rows landing under the finger mid-swipe no longer lose it
+  ---
+  duration_ms: 1.2172
+  type: 'test'
+  ...
+# Subtest: rows landing before the direction is known still leave a sideways swipe
+ok 394 - rows landing before the direction is known still leave a sideways swipe
+  ---
+  duration_ms: 0.4413
+  type: 'test'
+  ...
+# Subtest: a vertical start is still let go, rows landing or not, and nothing stays attached
+ok 395 - a vertical start is still let go, rows landing or not, and nothing stays attached
+  ---
+  duration_ms: 0.8538
+  type: 'test'
+  ...
+# Subtest: each event is handled once, and where it always was while its element is on the page
+ok 396 - each event is handled once, and where it always was while its element is on the page
+  ---
+  duration_ms: 1.6827
+  type: 'test'
+  ...
+# Subtest: a touch is followed only while it lasts
+ok 397 - a touch is followed only while it lasts
+  ---
+  duration_ms: 0.6859
+  type: 'test'
+  ...
+# Subtest: a touch that may not start a swipe is never followed
+ok 398 - a touch that may not start a swipe is never followed
+  ---
+  duration_ms: 0.3189
+  type: 'test'
+  ...
+# Subtest: a second finger or a cancelled touch after the rows landed settles the list back
+ok 399 - a second finger or a cancelled touch after the rows landed settles the list back
+  ---
+  duration_ms: 0.7644
+  type: 'test'
+  ...
+# Subtest: swipe-back never goes back from a page that has already left
+ok 400 - swipe-back never goes back from a page that has already left
+  ---
+  duration_ms: 7.9082
+  type: 'test'
+  ...
+# Subtest: every subject type the client can report is one the API accepts
+ok 401 - every subject type the client can report is one the API accepts
+  ---
+  duration_ms: 2.1669
+  type: 'test'
+  ...
+# Subtest: the reporter's Verse subaccount survives validation
+ok 402 - the reporter's Verse subaccount survives validation
+  ---
+  duration_ms: 0.4447
+  type: 'test'
+  ...
+# Subtest: content can be reported, not only the person who posted it
+ok 403 - content can be reported, not only the person who posted it
+  ---
+  duration_ms: 0.3881
+  type: 'test'
+  ...
+# Subtest: the report vocabulary keeps a child-safety reason, and it escalates
+ok 404 - the report vocabulary keeps a child-safety reason, and it escalates
+  ---
+  duration_ms: 33.2908
+  type: 'test'
+  ...
+# Subtest: the two pages both stores require are public routes
+ok 405 - the two pages both stores require are public routes
+  ---
+  duration_ms: 0.5747
+  type: 'test'
+  ...
+# Subtest: the gates let someone reach those pages mid-deletion or mid-policy-change
+ok 406 - the gates let someone reach those pages mid-deletion or mid-policy-change
+  ---
+  duration_ms: 0.3616
+  type: 'test'
+  ...
+# Subtest: the deletion page offers a route that does not send you back to the app
+ok 407 - the deletion page offers a route that does not send you back to the app
+  ---
+  duration_ms: 18.0945
+  type: 'test'
+  ...
+# Subtest: the child safety page prohibits CSAE by name and points at an in-app report
+ok 408 - the child safety page prohibits CSAE by name and points at an in-app report
+  ---
+  duration_ms: 23.9317
+  type: 'test'
+  ...
+# Subtest: a since answer with fewer new rows leaves older history and its cursor alone
+ok 409 - a since answer with fewer new rows leaves older history and its cursor alone
+  ---
+  duration_ms: 4.5323
+  type: 'test'
+  ...
+# Subtest: an empty since answer changes nothing
+ok 410 - an empty since answer changes nothing
+  ---
+  duration_ms: 0.4143
+  type: 'test'
+  ...
+# Subtest: a since answer that says more newer rows wait does not invent older history either
+ok 411 - a since answer that says more newer rows wait does not invent older history either
+  ---
+  duration_ms: 0.3183
+  type: 'test'
+  ...
+# Subtest: full and older answers own older history
+ok 412 - full and older answers own older history
+  ---
+  duration_ms: 1.6229
+  type: 'test'
+  ...
+# Subtest: where Load older asks from
+ok 413 - where Load older asks from
+  ---
+  duration_ms: 0.2887
+  type: 'test'
+  ...
+# Subtest: an opening load is one page; a reread covers what the view shows, up to the server's cap
+ok 414 - an opening load is one page; a reread covers what the view shows, up to the server's cap
+  ---
+  duration_ms: 0.2477
+  type: 'test'
+  ...
+# Subtest: a reread that cannot reach back keeps the older rows shown, oldest first
+ok 415 - a reread that cannot reach back keeps the older rows shown, oldest first
+  ---
+  duration_ms: 1.3226
+  type: 'test'
+  ...
+# Subtest: a reread that covers everything keeps nothing extra; one row on an equal instant is ordered by id
+ok 416 - a reread that covers everything keeps nothing extra; one row on an equal instant is ordered by id
+  ---
+  duration_ms: 0.3589
+  type: 'test'
+  ...
+# Subtest: loadThread merges paging through pagingAfter only, and keeps the older state when it kept older rows
+ok 417 - loadThread merges paging through pagingAfter only, and keeps the older state when it kept older rows
+  ---
+  duration_ms: 0.8558
+  type: 'test'
+  ...
+# Subtest: a full load asks for fullLoadLimit; an older page that lost its cursor is dropped; a reread keeps older rows
+ok 418 - a full load asks for fullLoadLimit; an older page that lost its cursor is dropped; a reread keeps older rows
+  ---
+  duration_ms: 0.8034
+  type: 'test'
+  ...
+# Subtest: a whole-number total is applied, and so is 0: it clears the badge
+ok 419 - a whole-number total is applied, and so is 0: it clears the badge
+  ---
+  duration_ms: 4.9054
+  type: 'test'
+  ...
+# Subtest: an unknown total leaves the badge as it is, never a made-up 0
+ok 420 - an unknown total leaves the badge as it is, never a made-up 0
+  ---
+  duration_ms: 0.8662
+  type: 'test'
+  ...
+# Subtest: a failed ask (offline, or a server without the route) leaves the badge, and never rejects
+ok 421 - a failed ask (offline, or a server without the route) leaves the badge, and never rejects
+  ---
+  duration_ms: 0.7537
+  type: 'test'
+  ...
+# Subtest: a shell without setBadgeCount does not reject either
+ok 422 - a shell without setBadgeCount does not reject either
+  ---
+  duration_ms: 0.5623
+  type: 'test'
+  ...
+# Subtest: an answer that lands after a logout or account change is dropped
+ok 423 - an answer that lands after a logout or account change is dropped
+  ---
+  duration_ms: 0.4841
+  type: 'test'
+  ...
+# Subtest: answers that land in order are each applied
+ok 424 - answers that land in order are each applied
+  ---
+  duration_ms: 0.6643
+  type: 'test'
+  ...
+# Subtest: an older answer that lands after a newer one was applied is dropped
+ok 425 - an older answer that lands after a newer one was applied is dropped
+  ---
+  duration_ms: 0.6462
+  type: 'test'
+  ...
+# Subtest: an older answer that lands while a newer one is still being applied is dropped
+ok 426 - an older answer that lands while a newer one is still being applied is dropped
+  ---
+  duration_ms: 12.7917
+  type: 'test'
+  ...
+# Subtest: a newer ask that fails or has no total applies nothing, so an older answer still lands
+ok 427 - a newer ask that fails or has no total applies nothing, so an older answer still lands
+  ---
+  duration_ms: 1.913
+  type: 'test'
+  ...
+# Subtest: a foreground refresh waits out the cooldown; a read does not
+ok 428 - a foreground refresh waits out the cooldown; a read does not
+  ---
+  duration_ms: 1.6773
+  type: 'test'
+  ...
+# Subtest: an answer that lands after a logout is dropped, with its outcome named
+ok 429 - an answer that lands after a logout is dropped, with its outcome named
+  ---
+  duration_ms: 0.3991
+  type: 'test'
+  ...
+# Subtest: r5: an answer the server attributes to another account, or to none, is never applied
+ok 430 - r5: an answer the server attributes to another account, or to none, is never applied
+  ---
+  duration_ms: 0.3776
+  type: 'test'
+  ...
+# Subtest: r5: signed out, nothing is asked and the badge is left to the boundary's clear
+ok 431 - r5: signed out, nothing is asked and the badge is left to the boundary's clear
+  ---
+  duration_ms: 0.1751
+  type: 'test'
+  ...
+# Subtest: outcomes are named: unknown for an error or a bad total, older for a superseded answer
+ok 432 - outcomes are named: unknown for an error or a bad total, older for a superseded answer
+  ---
+  duration_ms: 0.2939
+  type: 'test'
+  ...
+# Subtest: the record is kept before the camera opens and read back while fresh, naming a place and nothing else
+ok 433 - the record is kept before the camera opens and read back while fresh, naming a place and nothing else
+  ---
+  duration_ms: 3.5137
+  type: 'test'
+  ...
+# Subtest: a record expires after ten minutes and is removed on reading
+ok 434 - a record expires after ten minutes and is removed on reading
+  ---
+  duration_ms: 0.5856
+  type: 'test'
+  ...
+# Subtest: a record that cannot be kept leaves no older record to claim the photo
+ok 435 - a record that cannot be kept leaves no older record to claim the photo
+  ---
+  duration_ms: 0.933
+  type: 'test'
+  ...
+# Subtest: the decision: the camera's getPhoto only; a photo only for a fresh record of the signed-in account
+ok 436 - the decision: the camera's getPhoto only; a photo only for a fresh record of the signed-in account
+  ---
+  duration_ms: 0.4329
+  type: 'test'
+  ...
+# Subtest: a fresh record for the signed-in account reopens its conversation and gives the photo to that composer once
+ok 437 - a fresh record for the signed-in account reopens its conversation and gives the photo to that composer once
+  ---
+  duration_ms: 14.0526
+  type: 'test'
+  ...
+# Subtest: the photo waits for the session, whichever comes first, and lands after the opening conversation's effects
+ok 438 - the photo waits for the session, whichever comes first, and lands after the opening conversation's effects
+  ---
+  duration_ms: 1.3891
+  type: 'test'
+  ...
+# Subtest: another account's record: the photo and the record are discarded, nothing opens
+ok 439 - another account's record: the photo and the record are discarded, nothing opens
+  ---
+  duration_ms: 1.6771
+  type: 'test'
+  ...
+# Subtest: no record, an expired record, or nobody signed in: discarded, nothing opens
+ok 440 - no record, an expired record, or nobody signed in: discarded, nothing opens
+  ---
+  duration_ms: 1.9979
+  type: 'test'
+  ...
+# Subtest: a cancelled or failed camera only clears the record
+ok 441 - a cancelled or failed camera only clears the record
+  ---
+  duration_ms: 3.4432
+  type: 'test'
+  ...
+# Subtest: another plugin's restored result tidies the camera's files, as the old listener did
+ok 442 - another plugin's restored result tidies the camera's files, as the old listener did
+  ---
+  duration_ms: 1.9025
+  type: 'test'
+  ...
+# Subtest: leaving the account drops a photo not yet taken; a session starting keeps it
+ok 443 - leaving the account drops a photo not yet taken; a session starting keeps it
+  ---
+  duration_ms: 1.053
+  type: 'test'
+  ...
+# Subtest: a conversation that cannot be opened keeps no photo for later
+ok 444 - a conversation that cannot be opened keeps no photo for later
+  ---
+  duration_ms: 1.8753
+  type: 'test'
+  ...
+# Subtest: capturePhoto keeps only this capture's record, written just before the camera, cleared on every return it sees
+ok 445 - capturePhoto keeps only this capture's record, written just before the camera, cleared on every return it sees
+  ---
+  duration_ms: 0.8406
+  type: 'test'
+  ...
+# Subtest: the bridge listens as the app loads, keeps the camera's file while a photo may come back, and waits for an answer
+ok 446 - the bridge listens as the app loads, keeps the camera's file while a photo may come back, and waits for an answer
+  ---
+  duration_ms: 0.4048
+  type: 'test'
+  ...
+# Subtest: a DM composer names its conversation; the input takes the photo as a camera return
+ok 447 - a DM composer names its conversation; the input takes the photo as a camera return
+  ---
+  duration_ms: 0.5323
+  type: 'test'
+  ...
+# Subtest: a burst of requests makes one run in flight and one trailing run
+ok 448 - a burst of requests makes one run in flight and one trailing run
+  ---
+  duration_ms: 10.0249
+  type: 'test'
+  ...
+# Subtest: the trailing run starts after the first ends, so its answer is the newest
+ok 449 - the trailing run starts after the first ends, so its answer is the newest
+  ---
+  duration_ms: 2.7189
+  type: 'test'
+  ...
+# Subtest: a run that no longer applies stops the trailing run
+ok 450 - a run that no longer applies stops the trailing run
+  ---
+  duration_ms: 0.4097
+  type: 'test'
+  ...
+# Subtest: keys are independent, and a failed run does not wedge its key
+ok 451 - keys are independent, and a failed run does not wedge its key
+  ---
+  duration_ms: 1.0209
+  type: 'test'
+  ...
+# Subtest: requests after a run has finished start a new run
+ok 452 - requests after a run has finished start a new run
+  ---
+  duration_ms: 0.5147
+  type: 'test'
+  ...
+# Subtest: with a leading wait, requests that ring together share the first run
+ok 453 - with a leading wait, requests that ring together share the first run
+  ---
+  duration_ms: 0.46
+  type: 'test'
+  ...
+# Subtest: a run that throws still lets the trailing run happen, and only a final failure is reported
+ok 454 - a run that throws still lets the trailing run happen, and only a final failure is reported
+  ---
+  duration_ms: 1.1453
+  type: 'test'
+  ...
+# Subtest: client consumes the incorporated server contract version, including the 728 correction
+ok 455 - client consumes the incorporated server contract version, including the 728 correction
+  ---
+  duration_ms: 4.3269
+  type: 'test'
+  ...
+# Subtest: main_post: pick uploads; Send reuses the exact stored reference
+ok 456 - main_post: pick uploads; Send reuses the exact stored reference
+  ---
+  duration_ms: 63.1818
+  type: 'test'
+  ...
+# Subtest: verse_post: pick uploads; Send reuses the exact stored reference
+ok 457 - verse_post: pick uploads; Send reuses the exact stored reference
+  ---
+  duration_ms: 3.1393
+  type: 'test'
+  ...
+# Subtest: verse_room: pick uploads; Send reuses the exact stored reference
+ok 458 - verse_room: pick uploads; Send reuses the exact stored reference
+  ---
+  duration_ms: 3.0574
+  type: 'test'
+  ...
+# Subtest: reorder/remove preserves slots; changed bytes with the same filename get another slot
+ok 459 - reorder/remove preserves slots; changed bytes with the same filename get another slot
+  ---
+  duration_ms: 5.649
+  type: 'test'
+  ...
+# Subtest: one-slot room replacement uses a new operation, never overwrites slot zero
+ok 460 - one-slot room replacement uses a new operation, never overwrites slot zero
+  ---
+  duration_ms: 2.512
+  type: 'test'
+  ...
+# Subtest: lost upload response plus reload reconciles stored bytes without upload
+ok 461 - lost upload response plus reload reconciles stored bytes without upload
+  ---
+  duration_ms: 2.9508
+  type: 'test'
+  ...
+# Subtest: bare404 stage cannot authorize an upload
+ok 462 - bare404 stage cannot authorize an upload
+  ---
+  duration_ms: 2.3347
+  type: 'test'
+  ...
+# Subtest: unknown stage cannot authorize an upload
+ok 463 - unknown stage cannot authorize an upload
+  ---
+  duration_ms: 2.0241
+  type: 'test'
+  ...
+# Subtest: published stage cannot authorize an upload
+ok 464 - published stage cannot authorize an upload
+  ---
+  duration_ms: 2.4164
+  type: 'test'
+  ...
+# Subtest: wrong-contract stage cannot authorize an upload
+ok 465 - wrong-contract stage cannot authorize an upload
+  ---
+  duration_ms: 1.9128
+  type: 'test'
+  ...
+# Subtest: definite file refusal remains refused across reloads without another request
+ok 466 - definite file refusal remains refused across reloads without another request
+  ---
+  duration_ms: 2.9579
+  type: 'test'
+  ...
+# Subtest: unknown post creation freezes stages across reload, including changed selections
+ok 467 - unknown post creation freezes stages across reload, including changed selections
+  ---
+  duration_ms: 11.5109
+  type: 'test'
+  ...
+# Subtest: storage failure, account change and destination change cannot write uploads
+ok 468 - storage failure, account change and destination change cannot write uploads
+  ---
+  duration_ms: 1.9324
+  type: 'test'
+  ...
+# Subtest: room attachment: pick, keyed send, lost response, committed receipt; no second upload or send
+ok 469 - room attachment: pick, keyed send, lost response, committed receipt; no second upload or send
+  ---
+  duration_ms: 40.6872
+  type: 'test'
+  ...
+# Subtest: all four content types dispatch cold/warm separately from OAuth and acknowledge exact account/target
+ok 470 - all four content types dispatch cold/warm separately from OAuth and acknowledge exact account/target
+  ---
+  duration_ms: 5.6345
+  type: 'test'
+  ...
+# Subtest: malformed handoffs never enter product routing or OAuth
+ok 471 - malformed handoffs never enter product routing or OAuth
+  ---
+  duration_ms: 0.5766
+  type: 'test'
+  ...
+# Subtest: authenticated destinations use published routes; no signed-out profile mode or guessed Verse slug
+ok 472 - authenticated destinations use published routes; no signed-out profile mode or guessed Verse slug
+  ---
+  duration_ms: 0.5006
+  type: 'test'
+  ...
+# Subtest: DM-bound reads never fall back to a by-ID route when message binding is malformed
+ok 473 - DM-bound reads never fall back to a by-ID route when message binding is malformed
+  ---
+  duration_ms: 0.8393
+  type: 'test'
+  ...
+# Subtest: inner scroll only cancels native movement at an edge, not within its scroll range
+ok 474 - inner scroll only cancels native movement at an edge, not within its scroll range
+  ---
+  duration_ms: 0.3122
+  type: 'test'
+  ...
+# Subtest: iOS X retains prefilled web composer and copies before handoff; completion is not delivery
+ok 475 - iOS X retains prefilled web composer and copies before handoff; completion is not delivery
+  ---
+  duration_ms: 2.345
+  type: 'test'
+  ...
+# Subtest: conversation key: the contract vector (32 bytes of 0x01, thread "812")
+ok 476 - conversation key: the contract vector (32 bytes of 0x01, thread "812")
+  ---
+  duration_ms: 19.9635
+  type: 'test'
+  ...
+# Subtest: conversation key: differs per thread and per secret
+ok 477 - conversation key: differs per thread and per secret
+  ---
+  duration_ms: 5.3011
+  type: 'test'
+  ...
+# Subtest: conversation key: nothing it cannot compute faithfully
+ok 478 - conversation key: nothing it cannot compute faithfully
+  ---
+  duration_ms: 13.8392
+  type: 'test'
+  ...
+# Subtest: fixture is the fetched cs1 .1 contract, never a deployed contract
+ok 479 - fixture is the fetched cs1 .1 contract, never a deployed contract
+  ---
+  duration_ms: 2.7811
+  type: 'test'
+  ...
+# Subtest: file_too_large_to_check: sender row and recovered row retain text and never offer resend
+ok 480 - file_too_large_to_check: sender row and recovered row retain text and never offer resend
+  ---
+  duration_ms: 5.225
+  type: 'test'
+  ...
+# Subtest: file_too_large_to_check: real Channel transport/controller refuses once, no Retry or Send
+ok 481 - file_too_large_to_check: real Channel transport/controller refuses once, no Retry or Send
+  ---
+  duration_ms: 64.0129
+  type: 'test'
+  ...
+# Subtest: file_too_large_to_check: resources and Command Panel show only safe refusal copy
+ok 482 - file_too_large_to_check: resources and Command Panel show only safe refusal copy
+  ---
+  duration_ms: 1.7087
+  type: 'test'
+  ...
+# Subtest: file_too_large_to_check: resource recovery stops rejected bytes without declaring the older write absent
+ok 483 - file_too_large_to_check: resource recovery stops rejected bytes without declaring the older write absent
+  ---
+  duration_ms: 2.3774
+  type: 'test'
+  ...
+# Subtest: unsupported_media_type: sender row and recovered row retain text and never offer resend
+ok 484 - unsupported_media_type: sender row and recovered row retain text and never offer resend
+  ---
+  duration_ms: 0.7771
+  type: 'test'
+  ...
+# Subtest: unsupported_media_type: real Channel transport/controller refuses once, no Retry or Send
+ok 485 - unsupported_media_type: real Channel transport/controller refuses once, no Retry or Send
+  ---
+  duration_ms: 3.5929
+  type: 'test'
+  ...
+# Subtest: unsupported_media_type: resources and Command Panel show only safe refusal copy
+ok 486 - unsupported_media_type: resources and Command Panel show only safe refusal copy
+  ---
+  duration_ms: 0.756
+  type: 'test'
+  ...
+# Subtest: unsupported_media_type: resource recovery stops rejected bytes without declaring the older write absent
+ok 487 - unsupported_media_type: resource recovery stops rejected bytes without declaring the older write absent
+  ---
+  duration_ms: 0.8536
+  type: 'test'
+  ...
+# Subtest: invalid_media_bytes: sender row and recovered row retain text and never offer resend
+ok 488 - invalid_media_bytes: sender row and recovered row retain text and never offer resend
+  ---
+  duration_ms: 0.9844
+  type: 'test'
+  ...
+# Subtest: invalid_media_bytes: real Channel transport/controller refuses once, no Retry or Send
+ok 489 - invalid_media_bytes: real Channel transport/controller refuses once, no Retry or Send
+  ---
+  duration_ms: 1.0008
+  type: 'test'
+  ...
+# Subtest: invalid_media_bytes: resources and Command Panel show only safe refusal copy
+ok 490 - invalid_media_bytes: resources and Command Panel show only safe refusal copy
+  ---
+  duration_ms: 0.1977
+  type: 'test'
+  ...
+# Subtest: invalid_media_bytes: resource recovery stops rejected bytes without declaring the older write absent
+ok 491 - invalid_media_bytes: resource recovery stops rejected bytes without declaring the older write absent
+  ---
+  duration_ms: 0.5191
+  type: 'test'
+  ...
+# Subtest: 503 scanning uncertainty remains distinct, bounded, retryable; success is unchanged
+ok 492 - 503 scanning uncertainty remains distinct, bounded, retryable; success is unchanged
+  ---
+  duration_ms: 0.497
+  type: 'test'
+  ...
+# Subtest: exact first-upload refusals retain safe durable copy and cannot replay after restart
+ok 493 - exact first-upload refusals retain safe durable copy and cannot replay after restart
+  ---
+  duration_ms: 19.9391
+  type: 'test'
+  ...
+# Subtest: later typed refusal cannot retire an earlier uncertain send without server definite receipt
+ok 494 - later typed refusal cannot retire an earlier uncertain send without server definite receipt
+  ---
+  duration_ms: 2.5582
+  type: 'test'
+  ...
+# Subtest: lookalike status, proxy reason, and receipt reads do not acquire a file-refusal marker
+ok 495 - lookalike status, proxy reason, and receipt reads do not acquire a file-refusal marker
+  ---
+  duration_ms: 2.7415
+  type: 'test'
+  ...
+# Subtest: late refusal after account retirement never changes another account journal
+ok 496 - late refusal after account retirement never changes another account journal
+  ---
+  duration_ms: 11.8657
+  type: 'test'
+  ...
+# Subtest: attachment destinations are exact API byte routes, never credentials, arbitrary API JSON or traversal
+ok 497 - attachment destinations are exact API byte routes, never credentials, arbitrary API JSON or traversal
+  ---
+  duration_ms: 4.6269
+  type: 'test'
+  ...
+# Subtest: exports include cookies, refuse redirects, stream bounded chunks and validate actual response type/length
+ok 498 - exports include cookies, refuse redirects, stream bounded chunks and validate actual response type/length
+  ---
+  duration_ms: 62.7346
+  type: 'test'
+  ...
+# Subtest: HTML, expired access, interrupted/oversize bodies and cancellation delete partial files
+ok 499 - HTML, expired access, interrupted/oversize bodies and cancellation delete partial files
+  ---
+  duration_ms: 10.1284
+  type: 'test'
+  ...
+# Subtest: video interruption detaches bytes, resume restores seek position without autoplay; account reset prevents another load
+ok 500 - video interruption detaches bytes, resume restores seek position without autoplay; account reset prevents another load
+  ---
+  duration_ms: 1.7674
+  type: 'test'
+  ...
+# Subtest: cold/warm duplicate links are coalesced; OAuth is isolated and read-only preview uses canonical browser fallback
+ok 501 - cold/warm duplicate links are coalesced; OAuth is isolated and read-only preview uses canonical browser fallback
+  ---
+  duration_ms: 6.599
+  type: 'test'
+  ...
+# Subtest: a link on the associated app host is delivered as the same in-app destination as the website link
+ok 502 - a link on the associated app host is delivered as the same in-app destination as the website link
+  ---
+  duration_ms: 2.0177
+  type: 'test'
+  ...
+# Subtest: iOS opaque origin retains an authenticated link through login and registration without accepting other custom origins
+ok 503 - iOS opaque origin retains an authenticated link through login and registration without accepting other custom origins
+  ---
+  duration_ms: 65.6359
+  type: 'test'
+  ...
+# Subtest: the iOS document served from the configured app host is the bundled origin; no other custom host is
+ok 504 - the iOS document served from the configured app host is the bundled origin; no other custom host is
+  ---
+  duration_ms: 0.881
+  type: 'test'
+  ...
+# Subtest: camera cancellation and denial map to distinct normal outcomes without widening accepted files
+ok 505 - camera cancellation and denial map to distinct normal outcomes without widening accepted files
+  ---
+  duration_ms: 42.9321
+  type: 'test'
+  ...
+# Subtest: Main picker enforces the existing six-file, 8 MiB and MIME upload contract before creating previews
+ok 506 - Main picker enforces the existing six-file, 8 MiB and MIME upload contract before creating previews
+  ---
+  duration_ms: 80.673
+  type: 'test'
+  ...
+# Subtest: fresh IANA zone and UTC are retained; missing, invalid or failed detection returns null
+ok 507 - fresh IANA zone and UTC are retained; missing, invalid or failed detection returns null
+  ---
+  duration_ms: 48.7893
+  type: 'test'
+  ...
+# Subtest: a layer registered while open is dismissed once and leaves the stack clean
+ok 508 - a layer registered while open is dismissed once and leaves the stack clean
+  ---
+  duration_ms: 4.8486
+  type: 'test'
+  ...
+# Subtest: releasing an inner layer never disturbs an outer one
+ok 509 - releasing an inner layer never disturbs an outer one
+  ---
+  duration_ms: 0.3308
+  type: 'test'
+  ...
+# Subtest: Escape is addressed to the TOPMOST aria-modal dialog, and bubbles to the document
+ok 510 - Escape is addressed to the TOPMOST aria-modal dialog, and bubbles to the document
+  ---
+  duration_ms: 2.1136
+  type: 'test'
+  ...
+# Subtest: with no modal open, the fallback reports nothing to address
+ok 511 - with no modal open, the fallback reports nothing to address
+  ---
+  duration_ms: 0.3979
+  type: 'test'
+  ...
+# Subtest: a dialog that is mounted but not showing is never addressed: Back reaches the open one, or history
+ok 512 - a dialog that is mounted but not showing is never addressed: Back reaches the open one, or history
+  ---
+  duration_ms: 0.6402
+  type: 'test'
+  ...
+# Subtest: without checkVisibility (an older WebView), a hidden or unrendered dialog is still passed over
+ok 513 - without checkVisibility (an older WebView), a hidden or unrendered dialog is still passed over
+  ---
+  duration_ms: 0.4362
+  type: 'test'
+  ...
+# Subtest: a required update consumes Back before fullscreen or navigation
+ok 514 - a required update consumes Back before fullscreen or navigation
+  ---
+  duration_ms: 7.9606
+  type: 'test'
+  ...
+# Subtest: actual bridge consumes fullscreen before its conversation/layer and history
+ok 515 - actual bridge consumes fullscreen before its conversation/layer and history
+  ---
+  duration_ms: 8.8611
+  type: 'test'
+  ...
+# Subtest: rapid Back stays consumed through asynchronous exit, including early element clearing
+ok 516 - rapid Back stays consumed through asynchronous exit, including early element clearing
+  ---
+  duration_ms: 1.4208
+  type: 'test'
+  ...
+# Subtest: rejection is handled, reports failure, retains the layer and allows another exit attempt
+ok 517 - rejection is handled, reports failure, retains the layer and allows another exit attempt
+  ---
+  duration_ms: 1.6615
+  type: 'test'
+  ...
+# Subtest: synchronous failure or missing API does not navigate underneath fullscreen
+ok 518 - synchronous failure or missing API does not navigate underneath fullscreen
+  ---
+  duration_ms: 1.4033
+  type: 'test'
+  ...
+# Subtest: ordinary layers, modal escape, history and root minimize retain their priorities
+ok 519 - ordinary layers, modal escape, history and root minimize retain their priorities
+  ---
+  duration_ms: 1.7676
+  type: 'test'
+  ...
+# Subtest: on-screen/browser fullscreen exit leaves a later Back available and remount state is independent
+ok 520 - on-screen/browser fullscreen exit leaves a later Back available and remount state is independent
+  ---
+  duration_ms: 3.8647
+  type: 'test'
+  ...
+# Subtest: the screen a Verse was left to steps back past the Verse, after every layer
+ok 521 - the screen a Verse was left to steps back past the Verse, after every layer
+  ---
+  duration_ms: 2.4126
+  type: 'test'
+  ...
+# Subtest: only the shared comment endpoints map to the published held target kinds
+ok 522 - only the shared comment endpoints map to the published held target kinds
+  ---
+  duration_ms: 4.0366
+  type: 'test'
+  ...
+# Subtest: comment edit holds use canonical edited ID and exact parent context, including Verse
+ok 523 - comment edit holds use canonical edited ID and exact parent context, including Verse
+  ---
+  duration_ms: 6.1939
+  type: 'test'
+  ...
+# Subtest: root 202 action status is bound to the original operation; decided/malformed statuses cannot confirm it
+ok 524 - root 202 action status is bound to the original operation; decided/malformed statuses cannot confirm it
+  ---
+  duration_ms: 0.6295
+  type: 'test'
+  ...
+# Subtest: held acknowledgement is scoped, typed and uses submitted text and a fixed link
+ok 525 - held acknowledgement is scoped, typed and uses submitted text and a fixed link
+  ---
+  duration_ms: 0.5682
+  type: 'test'
+  ...
+# Subtest: an operation receipt can restore a hold without inventing a second POST
+ok 526 - an operation receipt can restore a hold without inventing a second POST
+  ---
+  duration_ms: 0.542
+  type: 'test'
+  ...
+# Subtest: own held reads reject mixed scopes, decided rows, duplicate IDs and malformed bodies
+ok 527 - own held reads reject mixed scopes, decided rows, duplicate IDs and malformed bodies
+  ---
+  duration_ms: 1.4311
+  type: 'test'
+  ...
+# Subtest: v5 metadata and exact namespace survive ACK and own reads
+ok 528 - v5 metadata and exact namespace survive ACK and own reads
+  ---
+  duration_ms: 52.1414
+  type: 'test'
+  ...
+# Subtest: complete contextual pages, including ties beyond limit, retain all identities
+ok 529 - complete contextual pages, including ties beyond limit, retain all identities
+  ---
+  duration_ms: 2.6635
+  type: 'test'
+  ...
+# Subtest: incomplete, looping, duplicate, denied and retired pages never produce a partial success
+ok 530 - incomplete, looping, duplicate, denied and retired pages never produce a partial success
+  ---
+  duration_ms: 3.4968
+  type: 'test'
+  ...
+# Subtest: exact read-only recovery binds namespace, operation and parent context for every state
+ok 531 - exact read-only recovery binds namespace, operation and parent context for every state
+  ---
+  duration_ms: 2.4164
+  type: 'test'
+  ...
+# Subtest: Main edits with kept thread context render without loading the older canonical message
+ok 532 - Main edits with kept thread context render without loading the older canonical message
+  ---
+  duration_ms: 1.2024
+  type: 'test'
+  ...
+# Subtest: unresolved outcome persists without automatic or explicit resend; read-only check remains possible
+ok 533 - unresolved outcome persists without automatic or explicit resend; read-only check remains possible
+  ---
+  duration_ms: 7.5647
+  type: 'test'
+  ...
+# Subtest: cancellation accepts only explicit cancelled/committed outcomes and preserves uncertainty
+ok 534 - cancellation accepts only explicit cancelled/committed outcomes and preserves uncertainty
+  ---
+  duration_ms: 6.5034
+  type: 'test'
+  ...
+# Subtest: .6 retains tri-state outcomes and rejects contradictory or malformed records
+ok 535 - .6 retains tri-state outcomes and rejects contradictory or malformed records
+  ---
+  duration_ms: 3.7082
+  type: 'test'
+  ...
+# Subtest: RMS11 route failure then refused: read first, preserve draft, no replay across restart
+ok 536 - RMS11 route failure then refused: read first, preserve draft, no replay across restart
+  ---
+  duration_ms: 6.8411
+  type: 'test'
+  ...
+# Subtest: RMS11 route failure then release_failed: read first, preserve draft, no replay across restart
+ok 537 - RMS11 route failure then release_failed: read first, preserve draft, no replay across restart
+  ---
+  duration_ms: 4.3711
+  type: 'test'
+  ...
+# Subtest: RMS11 route failure then expired: read first, preserve draft, no replay across restart
+ok 538 - RMS11 route failure then expired: read first, preserve draft, no replay across restart
+  ---
+  duration_ms: 2.7917
+  type: 'test'
+  ...
+# Subtest: write won the race: status reports committed, never Not sent or a second write
+ok 539 - write won the race: status reports committed, never Not sent or a second write
+  ---
+  duration_ms: 2.091
+  type: 'test'
+  ...
+# Subtest: released ACK without a domain receipt uses committed-unavailable, never fabricated content
+ok 540 - released ACK without a domain receipt uses committed-unavailable, never fabricated content
+  ---
+  duration_ms: 1.3305
+  type: 'test'
+  ...
+# Subtest: queue terminal decisions prohibit retry; unknown or superseded legacy outcomes never imply refusal
+ok 541 - queue terminal decisions prohibit retry; unknown or superseded legacy outcomes never imply refusal
+  ---
+  duration_ms: 0.6367
+  type: 'test'
+  ...
+# Subtest: React Router entries: back while there is an entry behind, minimize at the start
+ok 542 - React Router entries: back while there is an entry behind, minimize at the start
+  ---
+  duration_ms: 1.6403
+  type: 'test'
+  ...
+# Subtest: an entry without an index (a self-Verse's back guard) steps back instead of minimizing
+ok 543 - an entry without an index (a self-Verse's back guard) steps back instead of minimizing
+  ---
+  duration_ms: 0.336
+  type: 'test'
+  ...
+# Subtest: an entry React Router numbered on top of one without an index (idx NaN) steps back too
+ok 544 - an entry React Router numbered on top of one without an index (idx NaN) steps back too
+  ---
+  duration_ms: 0.306
+  type: 'test'
+  ...
+# Subtest: the bridge asks the helper
+ok 545 - the bridge asks the helper
+  ---
+  duration_ms: 1.2951
+  type: 'test'
+  ...
+# Subtest: explicit instance and predefined contexts match server .6 route context
+ok 546 - explicit instance and predefined contexts match server .6 route context
+  ---
+  duration_ms: 3.8289
+  type: 'test'
+  ...
+# Subtest: create receipt retains review state without a delivery claim
+ok 547 - create receipt retains review state without a delivery claim
+  ---
+  duration_ms: 2.4539
+  type: 'test'
+  ...
+# Subtest: wrong instance cannot clear a submitted draft
+ok 548 - wrong instance cannot clear a submitted draft
+  ---
+  duration_ms: 0.9225
+  type: 'test'
+  ...
+# Subtest: wrong post cannot clear a submitted draft
+ok 549 - wrong post cannot clear a submitted draft
+  ---
+  duration_ms: 0.2317
+  type: 'test'
+  ...
+# Subtest: wrong archetype cannot clear a submitted draft
+ok 550 - wrong archetype cannot clear a submitted draft
+  ---
+  duration_ms: 0.4013
+  type: 'test'
+  ...
+# Subtest: wrong target cannot clear a submitted draft
+ok 551 - wrong target cannot clear a submitted draft
+  ---
+  duration_ms: 0.1822
+  type: 'test'
+  ...
+# Subtest: wrong kind cannot clear a submitted draft
+ok 552 - wrong kind cannot clear a submitted draft
+  ---
+  duration_ms: 0.4678
+  type: 'test'
+  ...
+# Subtest: wrong reply cannot clear a submitted draft
+ok 553 - wrong reply cannot clear a submitted draft
+  ---
+  duration_ms: 0.2298
+  type: 'test'
+  ...
+# Subtest: wrong edit cannot clear a submitted draft
+ok 554 - wrong edit cannot clear a submitted draft
+  ---
+  duration_ms: 0.65
+  type: 'test'
+  ...
+# Subtest: wrong committed cannot clear a submitted draft
+ok 555 - wrong committed cannot clear a submitted draft
+  ---
+  duration_ms: 0.7304
+  type: 'test'
+  ...
+# Subtest: wrong malformed cannot clear a submitted draft
+ok 556 - wrong malformed cannot clear a submitted draft
+  ---
+  duration_ms: 0.3262
+  type: 'test'
+  ...
+# Subtest: reply ACK must match parent and own list groups replies with the post
+ok 557 - reply ACK must match parent and own list groups replies with the post
+  ---
+  duration_ms: 1.3177
+  type: 'test'
+  ...
+# Subtest: edit ACK and own read match both canonical comment and parent post
+ok 558 - edit ACK and own read match both canonical comment and parent post
+  ---
+  duration_ms: 0.5204
+  type: 'test'
+  ...
+# Subtest: cross-post and cross-instance reads are excluded; duplicate records rejected
+ok 559 - cross-post and cross-instance reads are excluded; duplicate records rejected
+  ---
+  duration_ms: 0.369
+  type: 'test'
+  ...
+# Subtest: predefined ACK cannot accept a custom instance omitted by its request
+ok 560 - predefined ACK cannot accept a custom instance omitted by its request
+  ---
+  duration_ms: 0.2451
+  type: 'test'
+  ...
+# Subtest: normal create/edit keep original comment envelope, arbitrary 202/empty responses stay unknown
+ok 561 - normal create/edit keep original comment envelope, arbitrary 202/empty responses stay unknown
+  ---
+  duration_ms: 0.3828
+  type: 'test'
+  ...
+# Subtest: rapid resumes coalesce; background cancels late completion; next foreground recovers
+ok 562 - rapid resumes coalesce; background cancels late completion; next foreground recovers
+  ---
+  duration_ms: 10.9916
+  type: 'test'
+  ...
+# Subtest: a hung task releases the flight slot; account reset prevents stale resources
+ok 563 - a hung task releases the flight slot; account reset prevents stale resources
+  ---
+  duration_ms: 41.6173
+  type: 'test'
+  ...
+# Subtest: offline and invalid session never resume; a successful reconnect does
+ok 564 - offline and invalid session never resume; a successful reconnect does
+  ---
+  duration_ms: 1.1597
+  type: 'test'
+  ...
+# Subtest: session refresh shares requests, rejects stale results, and aborts a hung transport
+ok 565 - session refresh shares requests, rejects stale results, and aborts a hung transport
+  ---
+  duration_ms: 15.963
+  type: 'test'
+  ...
+# Subtest: prepare saves durably before any request; the first send makes no status check
+ok 566 - prepare saves durably before any request; the first send makes no status check
+  ---
+  duration_ms: 9.6213
+  type: 'test'
+  ...
+# Subtest: two submissions of one conversation are independent; a text is never "operation_pending" behind a media send
+ok 567 - two submissions of one conversation are independent; a text is never "operation_pending" behind a media send
+  ---
+  duration_ms: 2.4087
+  type: 'test'
+  ...
+# Subtest: the C5 one-slot row of a conversation is listed for recovery
+ok 568 - the C5 one-slot row of a conversation is listed for recovery
+  ---
+  duration_ms: 2.5161
+  type: 'test'
+  ...
+# Subtest: a typed refusal after the receipt check is final on a later attempt; without it a later 400 stays unknown
+ok 569 - a typed refusal after the receipt check is final on a later attempt; without it a later 400 stays unknown
+  ---
+  duration_ms: 4.2758
+  type: 'test'
+  ...
+# Subtest: a prepared submission refused on its first POST is released (C6 integration); a refused check after a lost answer never is
+ok 570 - a prepared submission refused on its first POST is released (C6 integration); a refused check after a lost answer never is
+  ---
+  duration_ms: 6.5646
+  type: 'test'
+  ...
+# Subtest: a missing cancel route or operation retains the original uncertain submission
+ok 571 - a missing cancel route or operation retains the original uncertain submission
+  ---
+  duration_ms: 3.8883
+  type: 'test'
+  ...
+# Subtest: a status check that finds the operation cancelled releases it and hands back its words
+ok 572 - a status check that finds the operation cancelled releases it and hands back its words
+  ---
+  duration_ms: 2.8226
+  type: 'test'
+  ...
+# Subtest: Remove from this phone: cancelled, committed (never "recalled") and no answer
+ok 573 - Remove from this phone: cancelled, committed (never "recalled") and no answer
+  ---
+  duration_ms: 5.0446
+  type: 'test'
+  ...
+# Subtest: typed server answers map to honest decisions
+ok 574 - typed server answers map to honest decisions
+  ---
+  duration_ms: 1.8994
+  type: 'test'
+  ...
+# Subtest: per-conversation queues: a failing media send waits off the queue; texts here and elsewhere go on
+ok 575 - per-conversation queues: a failing media send waits off the queue; texts here and elsewhere go on
+  ---
+  duration_ms: 35.739
+  type: 'test'
+  ...
+# Subtest: a waiting send can be woken early (a load showed it committed)
+ok 576 - a waiting send can be woken early (a load showed it committed)
+  ---
+  duration_ms: 15.2223
+  type: 'test'
+  ...
+# Subtest: CS6 owner projections keep successful sends ordinary and removals generic
+ok 577 - CS6 owner projections keep successful sends ordinary and removals generic
+  ---
+  duration_ms: 24.9065
+  type: 'test'
+  ...
+# Subtest: the build declares the media-admission capability without breaking recipe declarations
+ok 578 - the build declares the media-admission capability without breaking recipe declarations
+  ---
+  duration_ms: 0.8677
+  type: 'test'
+  ...
+# Subtest: Verse design images: pending states and an honest upload notice
+ok 579 - Verse design images: pending states and an honest upload notice
+  ---
+  duration_ms: 33.5467
+  type: 'test'
+  ...
+# Subtest: invalid_media_bytes: definite refusal, no same-file retry now or after recovery
+ok 580 - invalid_media_bytes: definite refusal, no same-file retry now or after recovery
+  ---
+  duration_ms: 6.5331
+  type: 'test'
+  ...
+# Subtest: unsupported_media_type: definite refusal, no same-file retry now or after recovery
+ok 581 - unsupported_media_type: definite refusal, no same-file retry now or after recovery
+  ---
+  duration_ms: 1.0822
+  type: 'test'
+  ...
+# Subtest: file_too_large: definite refusal, no same-file retry now or after recovery
+ok 582 - file_too_large: definite refusal, no same-file retry now or after recovery
+  ---
+  duration_ms: 0.2492
+  type: 'test'
+  ...
+# Subtest: unknown/transient failures and whole-body size retain their separate policies
+ok 583 - unknown/transient failures and whole-body size retain their separate policies
+  ---
+  duration_ms: 0.4226
+  type: 'test'
+  ...
+# Subtest: C-8.1b whole-body rejection does not blame a single attachment
+ok 584 - C-8.1b whole-body rejection does not blame a single attachment
+  ---
+  duration_ms: 3.4575
+  type: 'test'
+  ...
+# Subtest: C-8.1b error copy matches only the published status/code/reason tuple
+ok 585 - C-8.1b error copy matches only the published status/code/reason tuple
+  ---
+  duration_ms: 0.7614
+  type: 'test'
+  ...
+# Subtest: a first body refusal releases only its own failed operation and preserves the snapshot
+ok 586 - a first body refusal releases only its own failed operation and preserves the snapshot
+  ---
+  duration_ms: 5.2556
+  type: 'test'
+  ...
+# Subtest: later body refusal keeps unknown journal and truthful label even when a resumed queue starts at zero
+ok 587 - later body refusal keeps unknown journal and truthful label even when a resumed queue starts at zero
+  ---
+  duration_ms: 6.5856
+  type: 'test'
+  ...
+# Subtest: capacity and body-timeout answers keep status-first recovery and bounded Retry-After
+ok 588 - capacity and body-timeout answers keep status-first recovery and bounded Retry-After
+  ---
+  duration_ms: 3.3877
+  type: 'test'
+  ...
+# Subtest: Hub staging classifies new transient answers as ambiguous without sending a message or retrying itself
+ok 589 - Hub staging classifies new transient answers as ambiguous without sending a message or retrying itself
+  ---
+  duration_ms: 1.793
+  type: 'test'
+  ...
+# Subtest: reads prefers-reduced-motion, and is off whenever it cannot tell
+ok 590 - reads prefers-reduced-motion, and is off whenever it cannot tell
+  ---
+  duration_ms: 2.7801
+  type: 'test'
+  ...
+# Subtest: with motion allowed every duration is exactly the default
+ok 591 - with motion allowed every duration is exactly the default
+  ---
+  duration_ms: 0.5636
+  type: 'test'
+  ...
+# Subtest: with motion reduced nothing slides, and an overlay leaves within the short fade
+ok 592 - with motion reduced nothing slides, and an overlay leaves within the short fade
+  ---
+  duration_ms: 0.4499
+  type: 'test'
+  ...
+# Subtest: mobile multipart progress extends only inactivity; no resend and caller progress survives
+ok 593 - mobile multipart progress extends only inactivity; no resend and caller progress survives
+  ---
+  duration_ms: 4.931
+  type: 'test'
+  ...
+# Subtest: caller cancel remains linked and cleanup removes timers and listener
+ok 594 - caller cancel remains linked and cleanup removes timers and listener
+  ---
+  duration_ms: 0.9371
+  type: 'test'
+  ...
+# Subtest: OS links allow product destinations, strip credentials and never accept external routes
+ok 595 - OS links allow product destinations, strip credentials and never accept external routes
+  ---
+  duration_ms: 5.7088
+  type: 'test'
+  ...
+# Subtest: the associated app host routes like the website; no other host, scheme or malformed origin is accepted
+ok 596 - the associated app host routes like the website; no other host, scheme or malformed origin is accepted
+  ---
+  duration_ms: 2.7695
+  type: 'test'
+  ...
+# Subtest: OAuth return accepts only the exact callback and unambiguous one-use proof
+ok 597 - OAuth return accepts only the exact callback and unambiguous one-use proof
+  ---
+  duration_ms: 1.8561
+  type: 'test'
+  ...
+# Subtest: account change invalidates delayed work and clears every registered private resource
+ok 598 - account change invalidates delayed work and clears every registered private resource
+  ---
+  duration_ms: 0.6154
+  type: 'test'
+  ...
+# Subtest: leaving an account retires module caches through a fresh trusted document
+ok 599 - leaving an account retires module caches through a fresh trusted document
+  ---
+  duration_ms: 0.3213
+  type: 'test'
+  ...
+# Subtest: Android back dismisses nested surfaces before navigation and unregisters safely
+ok 600 - Android back dismisses nested surfaces before navigation and unregisters safely
+  ---
+  duration_ms: 1.6346
+  type: 'test'
+  ...
+# Subtest: the outreach preview link opens in the app, read-only
+ok 601 - the outreach preview link opens in the app, read-only
+  ---
+  duration_ms: 0.4315
+  type: 'test'
+  ...
+# Subtest: a preview link is rejected unless the token is exactly the agreed shape
+ok 602 - a preview link is rejected unless the token is exactly the agreed shape
+  ---
+  duration_ms: 0.4274
+  type: 'test'
+  ...
+# Subtest: the privilege portal path on the API host is never a deep-link target
+ok 603 - the privilege portal path on the API host is never a deep-link target
+  ---
+  duration_ms: 0.7788
+  type: 'test'
+  ...
+# Subtest: a preview link carries no consequential query state
+ok 604 - a preview link carries no consequential query state
+  ---
+  duration_ms: 1.0405
+  type: 'test'
+  ...
+# Subtest: a mail link goes to the phone; nothing else is widened
+ok 605 - a mail link goes to the phone; nothing else is widened
+  ---
+  duration_ms: 0.7482
+  type: 'test'
+  ...
+# Subtest: the native link handler lets a mail link through before refusing anything else
+ok 606 - the native link handler lets a mail link through before refusing anything else
+  ---
+  duration_ms: 1.4391
+  type: 'test'
+  ...
+# Subtest: a fitted Reader scrollport reveals its field without doubling keyboard space
+ok 607 - a fitted Reader scrollport reveals its field without doubling keyboard space
+  ---
+  duration_ms: 4.5369
+  type: 'test'
+  ...
+# Subtest: Main and a not-yet-fitted scrollport retain the established reveal and cleanup
+ok 608 - Main and a not-yet-fitted scrollport retain the established reveal and cleanup
+  ---
+  duration_ms: 6.309
+  type: 'test'
+  ...
+# Subtest: LINK-02 post query survives both validation passes, remains an opaque string, and invalid IDs fail closed
+ok 609 - LINK-02 post query survives both validation passes, remains an opaque string, and invalid IDs fail closed
+  ---
+  duration_ms: 8.3105
+  type: 'test'
+  ...
+# Subtest: event before delayed launch snapshot: one native listener, one launch read, no replay on bridge remount
+ok 610 - event before delayed launch snapshot: one native listener, one launch read, no replay on bridge remount
+  ---
+  duration_ms: 11.0813
+  type: 'test'
+  ...
+# Subtest: launch first and alias duplicate, then remount, keep one pending target until its exact content acknowledges
+ok 611 - launch first and alias duplicate, then remount, keep one pending target until its exact content acknowledges
+  ---
+  duration_ms: 3.3415
+  type: 'test'
+  ...
+# Subtest: profile/read errors keep an explicit retry screen, retry invalidates stale completion, session change cannot release it
+ok 612 - profile/read errors keep an explicit retry screen, retry invalidates stale completion, session change cannot release it
+  ---
+  duration_ms: 1.139
+  type: 'test'
+  ...
+# Subtest: unrestored auth does not consume the read deadline; a settled read times out safely
+ok 613 - unrestored auth does not consume the read deadline; a settled read times out safely
+  ---
+  duration_ms: 71.6129
+  type: 'test'
+  ...
+# Subtest: browser escape and OAuth stay in their own delivery paths; no link can choose an untrusted origin
+ok 614 - browser escape and OAuth stay in their own delivery paths; no link can choose an untrusted origin
+  ---
+  duration_ms: 1.5167
+  type: 'test'
+  ...
+# Subtest: native evidence requires fresh OS no-path and browser offline together
+ok 615 - native evidence requires fresh OS no-path and browser offline together
+  ---
+  duration_ms: 4.5635
+  type: 'test'
+  ...
+# Subtest: completed HTTP response and intentional cancel never consult offline hints
+ok 616 - completed HTTP response and intentional cancel never consult offline hints
+  ---
+  duration_ms: 0.3432
+  type: 'test'
+  ...
+# Subtest: missing/denied/unknown native bridge evidence stays uncertain
+ok 617 - missing/denied/unknown native bridge evidence stays uncertain
+  ---
+  duration_ms: 5.704
+  type: 'test'
+  ...
+# Subtest: a reconnect while the native observation is pending retires offline evidence
+ok 618 - a reconnect while the native observation is pending retires offline evidence
+  ---
+  duration_ms: 0.5807
+  type: 'test'
+  ...
+# Subtest: unresponsive native method has a bounded unknown result
+ok 619 - unresponsive native method has a bounded unknown result
+  ---
+  duration_ms: 1002.9554
+  type: 'test'
+  ...
+# Subtest: r5: only a revoked binding is cleared; active, expired, none and unknown keep everything
+ok 620 - r5: only a revoked binding is cleared; active, expired, none and unknown keep everything
+  ---
+  duration_ms: 2.3335
+  type: 'test'
+  ...
+# Subtest: r5: an answer that is not in the table, or a native failure, changes nothing
+ok 621 - r5: an answer that is not in the table, or a native failure, changes nothing
+  ---
+  duration_ms: 1.9974
+  type: 'test'
+  ...
+# Subtest: r5: a shell without the method cannot tell expiry from revocation, so it clears (the r4 rule)
+ok 622 - r5: a shell without the method cannot tell expiry from revocation, so it clears (the r4 rule)
+  ---
+  duration_ms: 0.4809
+  type: 'test'
+  ...
+# Subtest: r5: an answer that lands after a sign-in is stale and clears nothing
+ok 623 - r5: an answer that lands after a sign-in is stale and clears nothing
+  ---
+  duration_ms: 0.434
+  type: 'test'
+  ...
+# Subtest: the doorbell right after our own read is the echo, once
+ok 624 - the doorbell right after our own read is the echo, once
+  ---
+  duration_ms: 2.2556
+  type: 'test'
+  ...
+# Subtest: a new message ringing before the echo is still fetched, and the echo then rereads
+ok 625 - a new message ringing before the echo is still fetched, and the echo then rereads
+  ---
+  duration_ms: 1.7808
+  type: 'test'
+  ...
+# Subtest: a resync is never folded and leaves the expected echo armed
+ok 626 - a resync is never folded and leaves the expected echo armed
+  ---
+  duration_ms: 0.4171
+  type: 'test'
+  ...
+# Subtest: nothing is folded without a read, for another thread, after the window, or after a failed read
+ok 627 - nothing is folded without a read, for another thread, after the window, or after a failed read
+  ---
+  duration_ms: 0.5539
+  type: 'test'
+  ...
+# Subtest: a read confirmed to have moved the mark keeps its fold, whichever lands first
+ok 628 - a read confirmed to have moved the mark keeps its fold, whichever lands first
+  ---
+  duration_ms: 0.3379
+  type: 'test'
+  ...
+# Subtest: an unconfirmed read rereads a doorbell it already folded: it may have been an edit or a delete
+ok 629 - an unconfirmed read rereads a doorbell it already folded: it may have been an edit or a delete
+  ---
+  duration_ms: 0.5122
+  type: 'test'
+  ...
+# Subtest: an unconfirmed read closes the window: a doorbell after its answer is a full reread
+ok 630 - an unconfirmed read closes the window: a doorbell after its answer is a full reread
+  ---
+  duration_ms: 0.2352
+  type: 'test'
+  ...
+# Subtest: a failed read rereads a doorbell it folded, and a new read starts clean
+ok 631 - a failed read rereads a doorbell it folded, and a new read starts clean
+  ---
+  duration_ms: 0.3728
+  type: 'test'
+  ...
+# Subtest: window edges: folded at exactly the window, not one millisecond after
+ok 632 - window edges: folded at exactly the window, not one millisecond after
+  ---
+  duration_ms: 0.6548
+  type: 'test'
+  ...
+# Subtest: web download is a JSON Blob with fixed filename; object URL is revoked
+ok 633 - web download is a JSON Blob with fixed filename; object URL is revoked
+  ---
+  duration_ms: 7.4588
+  type: 'test'
+  ...
+# Subtest: native export prepares temp cache, writes UTF8, shares file URI, removes private temporary file
+ok 634 - native export prepares temp cache, writes UTF8, shares file URI, removes private temporary file
+  ---
+  duration_ms: 4.8502
+  type: 'test'
+  ...
+# Subtest: share cancellation and session loss after write still remove cache; loss never opens share
+ok 635 - share cancellation and session loss after write still remove cache; loss never opens share
+  ---
+  duration_ms: 1.5209
+  type: 'test'
+  ...
+# Subtest: already revoked session never accesses file system or browser download
+ok 636 - already revoked session never accesses file system or browser download
+  ---
+  duration_ms: 0.4563
+  type: 'test'
+  ...
+# Subtest: account abort removes temporary file while the system share sheet is still open
+ok 637 - account abort removes temporary file while the system share sheet is still open
+  ---
+  duration_ms: 30.6324
+  type: 'test'
+  ...
+# Subtest: foreground session uses one UUID and server clock, one final sample; hidden has no interval
+ok 638 - foreground session uses one UUID and server clock, one final sample; hidden has no interval
+  ---
+  duration_ms: 8.9454
+  type: 'test'
+  ...
+# Subtest: signed-out and initially hidden documents do not sample; sign-in starts exactly once
+ok 639 - signed-out and initially hidden documents do not sample; sign-in starts exactly once
+  ---
+  duration_ms: 0.8767
+  type: 'test'
+  ...
+# Subtest: limit clears only through a validated fresh authoritative sample, not the local reset clock
+ok 640 - limit clears only through a validated fresh authoritative sample, not the local reset clock
+  ---
+  duration_ms: 3.5909
+  type: 'test'
+  ...
+# Subtest: failed sample keeps a confirmed limit; no blind retry or queue
+ok 641 - failed sample keeps a confirmed limit; no blind retry or queue
+  ---
+  duration_ms: 2.1511
+  type: 'test'
+  ...
+# Subtest: malformed heartbeat cannot clear a limit or masquerade as unlinked
+ok 642 - malformed heartbeat cannot clear a limit or masquerade as unlinked
+  ---
+  duration_ms: 2.0299
+  type: 'test'
+  ...
+# Subtest: 423 is exact-code, own-API and own-session only; failed original operation remains failed
+ok 643 - 423 is exact-code, own-API and own-session only; failed original operation remains failed
+  ---
+  duration_ms: 2.9983
+  type: 'test'
+  ...
+# Subtest: an older successful sample cannot clear a newer 423
+ok 644 - an older successful sample cannot clear a newer 423
+  ---
+  duration_ms: 1.6546
+  type: 'test'
+  ...
+# Subtest: an older 423 cannot replace a newer authoritative clear
+ok 645 - an older 423 cannot replace a newer authoritative clear
+  ---
+  duration_ms: 1.8408
+  type: 'test'
+  ...
+# Subtest: session boundary aborts samples and ignores late same-account 423
+ok 646 - session boundary aborts samples and ignores late same-account 423
+  ---
+  duration_ms: 1.5887
+  type: 'test'
+  ...
+# Subtest: late heartbeat cannot enter the next account; logout leaves no timer or cached limit
+ok 647 - late heartbeat cannot enter the next account; logout leaves no timer or cached limit
+  ---
+  duration_ms: 1.6077
+  type: 'test'
+  ...
+# Subtest: in-flight samples coalesce; resume during flight starts a new foreground sample after it
+ok 648 - in-flight samples coalesce; resume during flight starts a new foreground sample after it
+  ---
+  duration_ms: 1.1834
+  type: 'test'
+  ...
+# Subtest: manual checks and rapid foreground bursts are bounded
+ok 649 - manual checks and rapid foreground bursts are bounded
+  ---
+  duration_ms: 5.8977
+  type: 'test'
+  ...
+# Subtest: unknown zone is omitted for server fallback; stop removes interceptors and any late state change
+ok 650 - unknown zone is omitted for server fallback; stop removes interceptors and any late state change
+  ---
+  duration_ms: 2.4896
+  type: 'test'
+  ...
+# Subtest: only enumerated exit paths bypass the UI screen
+ok 651 - only enumerated exit paths bypass the UI screen
+  ---
+  duration_ms: 0.2478
+  type: 'test'
+  ...
+# Subtest: Main profile holds identify only the bio; image URL changes remain unsubmitted to release
+ok 652 - Main profile holds identify only the bio; image URL changes remain unsubmitted to release
+  ---
+  duration_ms: 52.6184
+  type: 'test'
+  ...
+# Subtest: incomplete .4 metadata, empty clears, unknown fields and ambiguous receipts keep the draft
+ok 653 - incomplete .4 metadata, empty clears, unknown fields and ambiguous receipts keep the draft
+  ---
+  duration_ms: 1.1323
+  type: 'test'
+  ...
+# Subtest: a response cannot silently drop locally selected media or report a hold as a normal save
+ok 654 - a response cannot silently drop locally selected media or report a hold as a normal save
+  ---
+  duration_ms: 0.61
+  type: 'test'
+  ...
+# Subtest: own item status matches profile and held ID; terminal responses trigger reads, never fabricated updates
+ok 655 - own item status matches profile and held ID; terminal responses trigger reads, never fabricated updates
+  ---
+  duration_ms: 0.7418
+  type: 'test'
+  ...
+# Subtest: only URLs the API serves are gated; the document's own and external ones stay plain
+ok 656 - only URLs the API serves are gated; the document's own and external ones stay plain
+  ---
+  duration_ms: 2.5054
+  type: 'test'
+  ...
+# Subtest: a protected load hands back a revocable object URL and revokes exactly once
+ok 657 - a protected load hands back a revocable object URL and revokes exactly once
+  ---
+  duration_ms: 1.6871
+  type: 'test'
+  ...
+# Subtest: a refused byte route and a mislabelled object both fail closed, holding nothing
+ok 658 - a refused byte route and a mislabelled object both fail closed, holding nothing
+  ---
+  duration_ms: 1.1393
+  type: 'test'
+  ...
+# Subtest: the controller releases what it holds on the next request and on release()
+ok 659 - the controller releases what it holds on the next request and on release()
+  ---
+  duration_ms: 0.6667
+  type: 'test'
+  ...
+# Subtest: an account change revokes every held blob and drops a late response from the old account
+ok 660 - an account change revokes every held blob and drops a late response from the old account
+  ---
+  duration_ms: 0.9964
+  type: 'test'
+  ...
+# Subtest: release() aborts the in-flight fetch
+ok 661 - release() aborts the in-flight fetch
+  ---
+  duration_ms: 8.2358
+  type: 'test'
+  ...
+# Subtest: twenty-five consumers of one URL share one fetch and one object URL
+ok 662 - twenty-five consumers of one URL share one fetch and one object URL
+  ---
+  duration_ms: 55.208
+  type: 'test'
+  ...
+# Subtest: a remount inside the grace period reuses the bytes; after it, they are fetched again
+ok 663 - a remount inside the grace period reuses the bytes; after it, they are fetched again
+  ---
+  duration_ms: 93.5734
+  type: 'test'
+  ...
+# Subtest: a failure is not cached, so a retry fetches again
+ok 664 - a failure is not cached, so a retry fetches again
+  ---
+  duration_ms: 16.3428
+  type: 'test'
+  ...
+# Subtest: one consumer giving up does not cancel the fetch the others still wait for
+ok 665 - one consumer giving up does not cancel the fetch the others still wait for
+  ---
+  duration_ms: 15.3816
+  type: 'test'
+  ...
+# Subtest: an account change drops every shared object at once
+ok 666 - an account change drops every shared object at once
+  ---
+  duration_ms: 32.2142
+  type: 'test'
+  ...
+# Subtest: a payload is read strictly, or not at all
+ok 667 - a payload is read strictly, or not at all
+  ---
+  duration_ms: 4.9574
+  type: 'test'
+  ...
+# Subtest: a tap asks Rora where to go; the payload never says
+ok 668 - a tap asks Rora where to go; the payload never says
+  ---
+  duration_ms: 1.6344
+  type: 'test'
+  ...
+# Subtest: a notification for the previous account on this phone is ignored, not routed
+ok 669 - a notification for the previous account on this phone is ignored, not routed
+  ---
+  duration_ms: 0.579
+  type: 'test'
+  ...
+# Subtest: a duplicate tap navigates exactly once
+ok 670 - a duplicate tap navigates exactly once
+  ---
+  duration_ms: 0.4045
+  type: 'test'
+  ...
+# Subtest: a tap arriving before the session resolves is held, then replayed
+ok 671 - a tap arriving before the session resolves is held, then replayed
+  ---
+  duration_ms: 1.7112
+  type: 'test'
+  ...
+# Subtest: a cold start with no registration yet holds the tap rather than dropping it
+ok 672 - a cold start with no registration yet holds the tap rather than dropping it
+  ---
+  duration_ms: 0.4082
+  type: 'test'
+  ...
+# Subtest: a failed resolve does not consume a legitimate tap
+ok 673 - a failed resolve does not consume a legitimate tap
+  ---
+  duration_ms: 0.6728
+  type: 'test'
+  ...
+# Subtest: a notification that is gone says so truthfully and discloses nothing
+ok 674 - a notification that is gone says so truthfully and discloses nothing
+  ---
+  duration_ms: 0.983
+  type: 'test'
+  ...
+# Subtest: the dedupe memory is bounded and never becomes a read-receipt store
+ok 675 - the dedupe memory is bounded and never becomes a read-receipt store
+  ---
+  duration_ms: 4.8003
+  type: 'test'
+  ...
+# Subtest: an account change invalidates a registration in flight
+ok 676 - an account change invalidates a registration in flight
+  ---
+  duration_ms: 1.9132
+  type: 'test'
+  ...
+# Subtest: the client payload version matches the server contract
+ok 677 - the client payload version matches the server contract
+  ---
+  duration_ms: 40.1186
+  type: 'test'
+  ...
+# Subtest: registration sends a fresh zone; travel or unknown bypasses the same-token cooldown
+ok 678 - registration sends a fresh zone; travel or unknown bypasses the same-token cooldown
+  ---
+  duration_ms: 8.821
+  type: 'test'
+  ...
+# Subtest: timezone detection failure explicitly clears the prior zone in the request
+ok 679 - timezone detection failure explicitly clears the prior zone in the request
+  ---
+  duration_ms: 3.1797
+  type: 'test'
+  ...
+# Subtest: false zone acknowledgement keeps enrollment, retries boundedly, and never claims zone success
+ok 680 - false zone acknowledgement keeps enrollment, retries boundedly, and never claims zone success
+  ---
+  duration_ms: 2.882
+  type: 'test'
+  ...
+# Subtest: an older server without zone acknowledgement reports unknown, not true
+ok 681 - an older server without zone acknowledgement reports unknown, not true
+  ---
+  duration_ms: 25.2675
+  type: 'test'
+  ...
+# Subtest: a superseded zone write preserves the protocol 2 display credential
+ok 682 - a superseded zone write preserves the protocol 2 display credential
+  ---
+  duration_ms: 1.335
+  type: 'test'
+  ...
+# Subtest: timezone changed during registration is refreshed on the next foreground, not treated as acknowledged
+ok 683 - timezone changed during registration is refreshed on the next foreground, not treated as acknowledged
+  ---
+  duration_ms: 14.7606
+  type: 'test'
+  ...
+# Subtest: listeners precede registration; rapid reconciliation is one request, rotation retains identity
+ok 684 - listeners precede registration; rapid reconciliation is one request, rotation retains identity
+  ---
+  duration_ms: 51.4766
+  type: 'test'
+  ...
+# Subtest: sync never prompts; hung native task times out and another sync can run
+ok 685 - sync never prompts; hung native task times out and another sync can run
+  ---
+  duration_ms: 22.4024
+  type: 'test'
+  ...
+# Subtest: late listener setup after account switch removes its own handle and cannot attach
+ok 686 - late listener setup after account switch removes its own handle and cannot attach
+  ---
+  duration_ms: 30.5593
+  type: 'test'
+  ...
+# Subtest: a foreground notification is recognised in the APNs (r) and FCM (flat) shapes, and only for this attachment
+ok 687 - a foreground notification is recognised in the APNs (r) and FCM (flat) shapes, and only for this attachment
+  ---
+  duration_ms: 2.2284
+  type: 'test'
+  ...
+# Subtest: v2: the native answer is advertised, and a protocol 2 display goes to the native side only
+ok 688 - v2: the native answer is advertised, and a protocol 2 display goes to the native side only
+  ---
+  duration_ms: 1.991
+  type: 'test'
+  ...
+# Subtest: v2: a shell without the native method sends no capability at all
+ok 689 - v2: a shell without the native method sends no capability at all
+  ---
+  duration_ms: 0.8274
+  type: 'test'
+  ...
+# Subtest: v2: protocol 1, or a server without the field, drops any native credential
+ok 690 - v2: protocol 1, or a server without the field, drops any native credential
+  ---
+  duration_ms: 1.4756
+  type: 'test'
+  ...
+# Subtest: v2: logout or another account clears the native notification state
+ok 691 - v2: logout or another account clears the native notification state
+  ---
+  duration_ms: 6.8481
+  type: 'test'
+  ...
+# Subtest: v2: an account change while the credential is being stored clears it again
+ok 692 - v2: an account change while the credential is being stored clears it again
+  ---
+  duration_ms: 16.2182
+  type: 'test'
+  ...
+# Subtest: v2: the foreground listener takes v1 and v2 pushes for this attachment only
+ok 693 - v2: the foreground listener takes v1 and v2 pushes for this attachment only
+  ---
+  duration_ms: 1.6478
+  type: 'test'
+  ...
+# Subtest: r5 reset policy: a session end checks the binding; a session start keeps; real boundaries clear
+ok 694 - r5 reset policy: a session end checks the binding; a session start keeps; real boundaries clear
+  ---
+  duration_ms: 0.3013
+  type: 'test'
+  ...
+# Subtest: r5: launches, session ends and sign-ins by the owner keep the state; a revoked binding, another account and logout do not
+ok 695 - r5: launches, session ends and sign-ins by the owner keep the state; a revoked binding, another account and logout do not
+  ---
+  duration_ms: 30.7983
+  type: 'test'
+  ...
+# Subtest: r5: a binding answer that lands after a sign-in changes nothing; an r4 shell clears
+ok 696 - r5: a binding answer that lands after a sign-in changes nothing; an r4 shell clears
+  ---
+  duration_ms: 33.2412
+  type: 'test'
+  ...
+# Subtest: r5: signed out after a session end, each foreground asks again (cooldown); signed in, never
+ok 697 - r5: signed out after a session end, each foreground asks again (cooldown); signed in, never
+  ---
+  duration_ms: 2.383
+  type: 'test'
+  ...
+# Subtest: r5: a confirmed registration is announced once; a run retired by a boundary is not
+ok 698 - r5: a confirmed registration is announced once; a run retired by a boundary is not
+  ---
+  duration_ms: 43.8258
+  type: 'test'
+  ...
+# Subtest: v2: logout and sign-in in quick succession while registering: nothing of the first run lands
+ok 699 - v2: logout and sign-in in quick succession while registering: nothing of the first run lands
+  ---
+  duration_ms: 32.7423
+  type: 'test'
+  ...
+# Subtest: v2: rapid token rotations register one after another and the newest answer is the one kept
+ok 700 - v2: rapid token rotations register one after another and the newest answer is the one kept
+  ---
+  duration_ms: 95.9163
+  type: 'test'
+  ...
+# Subtest: duplicate before and after reload; a later intentional action works after expiry
+ok 701 - duplicate before and after reload; a later intentional action works after expiry
+  ---
+  duration_ms: 3.3258
+  type: 'test'
+  ...
+# Subtest: auth interruption persists and reload recovers processing; pending expiry is bounded
+ok 702 - auth interruption persists and reload recovers processing; pending expiry is bounded
+  ---
+  duration_ms: 2.2175
+  type: 'test'
+  ...
+# Subtest: overlapping callbacks coalesce; reset during auth cannot dispatch or recreate old state
+ok 703 - overlapping callbacks coalesce; reset during auth cannot dispatch or recreate old state
+  ---
+  duration_ms: 0.4896
+  type: 'test'
+  ...
+# Subtest: failed dispatch stays retryable; quota/corrupt/unknown storage never grants a destination
+ok 704 - failed dispatch stays retryable; quota/corrupt/unknown storage never grants a destination
+  ---
+  duration_ms: 0.6278
+  type: 'test'
+  ...
+# Subtest: account B cannot consume account A binding; every resumed route needs current server authority
+ok 705 - account B cannot consume account A binding; every resumed route needs current server authority
+  ---
+  duration_ms: 0.9516
+  type: 'test'
+  ...
+# Subtest: an iOS tap carries the fields under r and navigates exactly like the flat FCM shape
+ok 706 - an iOS tap carries the fields under r and navigates exactly like the flat FCM shape
+  ---
+  duration_ms: 1.6673
+  type: 'test'
+  ...
+# Subtest: paired native comment JSON/header survives restart and explicit retry with one identity
+ok 707 - paired native comment JSON/header survives restart and explicit retry with one identity
+  ---
+  duration_ms: 5.5887
+  type: 'test'
+  ...
+# Subtest: removing a submission during its initial checkpoint prevents dispatch and late resurrection
+ok 708 - removing a submission during its initial checkpoint prevents dispatch and late resurrection
+  ---
+  duration_ms: 5.08
+  type: 'test'
+  ...
+# Subtest: a failed deletion is never acknowledged as a saved cancellation
+ok 709 - a failed deletion is never acknowledged as a saved cancellation
+  ---
+  duration_ms: 1.0482
+  type: 'test'
+  ...
+# Subtest: draft reload, bounded eviction, quota/corruption/future format, expiry and account reset
+ok 710 - draft reload, bounded eviction, quota/corruption/future format, expiry and account reset
+  ---
+  duration_ms: 1.3157
+  type: 'test'
+  ...
+# Subtest: real journal survives committed/lost response; retry after restart resolves without another POST
+ok 711 - real journal survives committed/lost response; retry after restart resolves without another POST
+  ---
+  duration_ms: 1.0003
+  type: 'test'
+  ...
+# Subtest: cancel, current account, durable-before-dispatch, explicit retry and attempt/age bounds
+ok 712 - cancel, current account, durable-before-dispatch, explicit retry and attempt/age bounds
+  ---
+  duration_ms: 2.3526
+  type: 'test'
+  ...
+# Subtest: receipt access refusal after a lost response never makes the uncertain send clearable
+ok 713 - receipt access refusal after a lost response never makes the uncertain send clearable
+  ---
+  duration_ms: 1.7503
+  type: 'test'
+  ...
+# Subtest: peek asks the server by operation ID without the lock, a POST or a journal change
+ok 714 - peek asks the server by operation ID without the lock, a POST or a journal change
+  ---
+  duration_ms: 11.832
+  type: 'test'
+  ...
+# Subtest: call leave/background closes tracks; late permission completion cannot reopen the old room
+ok 715 - call leave/background closes tracks; late permission completion cannot reopen the old room
+  ---
+  duration_ms: 1.1909
+  type: 'test'
+  ...
+# Subtest: Channel Hub deadline releases a hung send without automatic retry
+ok 716 - Channel Hub deadline releases a hung send without automatic retry
+  ---
+  duration_ms: 20.6746
+  type: 'test'
+  ...
+# Subtest: no answer is an unknown outcome, retried under the same operation until the budget runs out
+ok 717 - no answer is an unknown outcome, retried under the same operation until the budget runs out
+  ---
+  duration_ms: 4.3194
+  type: 'test'
+  ...
+# Subtest: a server that cannot say is unknown, not a refusal
+ok 718 - a server that cannot say is unknown, not a refusal
+  ---
+  duration_ms: 0.5969
+  type: 'test'
+  ...
+# Subtest: a refusal is never retried automatically, on the first attempt or a later one
+ok 719 - a refusal is never retried automatically, on the first attempt or a later one
+  ---
+  duration_ms: 0.5875
+  type: 'test'
+  ...
+# Subtest: the journal and the queue agree: every status the journal releases is a refusal, and only 409/410 are refusals it keeps
+ok 720 - the journal and the queue agree: every status the journal releases is a refusal, and only 409/410 are refusals it keeps
+  ---
+  duration_ms: 0.303
+  type: 'test'
+  ...
+# Subtest: a 413 says why: the server's words, or the status's when a proxy answers without them
+ok 721 - a 413 says why: the server's words, or the status's when a proxy answers without them
+  ---
+  duration_ms: 0.6207
+  type: 'test'
+  ...
+# Subtest: known refusal codes are worded for people
+ok 722 - known refusal codes are worded for people
+  ---
+  duration_ms: 0.3314
+  type: 'test'
+  ...
+# Subtest: a committed answer settles, whatever its status
+ok 723 - a committed answer settles, whatever its status
+  ---
+  duration_ms: 0.6402
+  type: 'test'
+  ...
+# Subtest: 401 stops: retrying cannot help until the person signs in
+ok 724 - 401 stops: retrying cannot help until the person signs in
+  ---
+  duration_ms: 0.2304
+  type: 'test'
+  ...
+# Subtest: 429 waits longer, a bounded number of times, then stops saying why
+ok 725 - 429 waits longer, a bounded number of times, then stops saying why
+  ---
+  duration_ms: 2.8272
+  type: 'test'
+  ...
+# Subtest: journal states: another account drops the job, a held slot is resolved first, an exhausted operation is not called unsent
+ok 726 - journal states: another account drops the job, a held slot is resolved first, an exhausted operation is not called unsent
+  ---
+  duration_ms: 0.9035
+  type: 'test'
+  ...
+# Subtest: the row never claims an unknown message was not sent
+ok 727 - the row never claims an unknown message was not sent
+  ---
+  duration_ms: 0.5642
+  type: 'test'
+  ...
+# Subtest: a row that cannot be sent as it stands offers no tap
+ok 728 - a row that cannot be sent as it stands offers no tap
+  ---
+  duration_ms: 0.2448
+  type: 'test'
+  ...
+# Subtest: waits for a measurable list, then stops observing
+ok 729 - waits for a measurable list, then stops observing
+  ---
+  duration_ms: 2.0527
+  type: 'test'
+  ...
+# Subtest: a new gesture cancels restoration; late content cannot overwrite movement
+ok 730 - a new gesture cancels restoration; late content cannot overwrite movement
+  ---
+  duration_ms: 0.6665
+  type: 'test'
+  ...
+# Subtest: cleanup of a detached route cannot restore onto a replacement element
+ok 731 - cleanup of a detached route cannot restore onto a replacement element
+  ---
+  duration_ms: 1.3186
+  type: 'test'
+  ...
+# Subtest: Main shell capture retains precise Hub offset and account scope through exit
+ok 732 - Main shell capture retains precise Hub offset and account scope through exit
+  ---
+  duration_ms: 1.1039
+  type: 'test'
+  ...
+# Subtest: explicit owned failed-room removal uses exact native UUID and target, never a send
+ok 733 - explicit owned failed-room removal uses exact native UUID and target, never a send
+  ---
+  duration_ms: 2.4742
+  type: 'test'
+  ...
+# Subtest: fresh missing forbids removal
+ok 734 - fresh missing forbids removal
+  ---
+  duration_ms: 0.5239
+  type: 'test'
+  ...
+# Subtest: fresh sender forbids removal
+ok 735 - fresh sender forbids removal
+  ---
+  duration_ms: 0.144
+  type: 'test'
+  ...
+# Subtest: fresh room forbids removal
+ok 736 - fresh room forbids removal
+  ---
+  duration_ms: 0.1316
+  type: 'test'
+  ...
+# Subtest: fresh channel forbids removal
+ok 737 - fresh channel forbids removal
+  ---
+  duration_ms: 0.2192
+  type: 'test'
+  ...
+# Subtest: fresh routing forbids removal
+ok 738 - fresh routing forbids removal
+  ---
+  duration_ms: 0.1328
+  type: 'test'
+  ...
+# Subtest: fresh released forbids removal
+ok 739 - fresh released forbids removal
+  ---
+  duration_ms: 0.2053
+  type: 'test'
+  ...
+# Subtest: fresh checking forbids removal
+ok 740 - fresh checking forbids removal
+  ---
+  duration_ms: 0.1317
+  type: 'test'
+  ...
+# Subtest: fresh refused forbids removal
+ok 741 - fresh refused forbids removal
+  ---
+  duration_ms: 0.5167
+  type: 'test'
+  ...
+# Subtest: fresh human forbids removal
+ok 742 - fresh human forbids removal
+  ---
+  duration_ms: 0.5049
+  type: 'test'
+  ...
+# Subtest: legacy predefined key-only target uses authoritative resolved lane
+ok 743 - legacy predefined key-only target uses authoritative resolved lane
+  ---
+  duration_ms: 0.3709
+  type: 'test'
+  ...
+# Subtest: explicit room channel cannot drift
+ok 744 - explicit room channel cannot drift
+  ---
+  duration_ms: 0.9773
+  type: 'test'
+  ...
+# Subtest: account/navigation boundary during history prevents DELETE
+ok 745 - account/navigation boundary during history prevents DELETE
+  ---
+  duration_ms: 0.2051
+  type: 'test'
+  ...
+# Subtest: late acknowledged deletion never repaints another view
+ok 746 - late acknowledged deletion never repaints another view
+  ---
+  duration_ms: 0.1429
+  type: 'test'
+  ...
+# Subtest: DELETE missing-id is unknown, no resend
+ok 747 - DELETE missing-id is unknown, no resend
+  ---
+  duration_ms: 0.2171
+  type: 'test'
+  ...
+# Subtest: DELETE different-id is unknown, no resend
+ok 748 - DELETE different-id is unknown, no resend
+  ---
+  duration_ms: 0.0988
+  type: 'test'
+  ...
+# Subtest: DELETE no-deleted is unknown, no resend
+ok 749 - DELETE no-deleted is unknown, no resend
+  ---
+  duration_ms: 0.087
+  type: 'test'
+  ...
+# Subtest: DELETE lost is unknown, no resend
+ok 750 - DELETE lost is unknown, no resend
+  ---
+  duration_ms: 0.1464
+  type: 'test'
+  ...
+# Subtest: DELETE 404 is unknown, no resend
+ok 751 - DELETE 404 is unknown, no resend
+  ---
+  duration_ms: 0.0973
+  type: 'test'
+  ...
+# Subtest: malformed sourceId makes no request
+ok 752 - malformed sourceId makes no request
+  ---
+  duration_ms: 0.9497
+  type: 'test'
+  ...
+# Subtest: malformed self makes no request
+ok 753 - malformed self makes no request
+  ---
+  duration_ms: 0.2383
+  type: 'test'
+  ...
+# Subtest: malformed target makes no request
+ok 754 - malformed target makes no request
+  ---
+  duration_ms: 0.3244
+  type: 'test'
+  ...
+# Subtest: expired room operation has a local Dismiss without retry or cancellation
+ok 755 - expired room operation has a local Dismiss without retry or cancellation
+  ---
+  duration_ms: 53.6659
+  type: 'test'
+  ...
+# Subtest: removed_notice send projection survives receipt recovery without local text fallback
+ok 756 - removed_notice send projection survives receipt recovery without local text fallback
+  ---
+  duration_ms: 2.4713
+  type: 'test'
+  ...
+# Subtest: removed_notice status projection survives receipt recovery without local text fallback
+ok 757 - removed_notice status projection survives receipt recovery without local text fallback
+  ---
+  duration_ms: 1.791
+  type: 'test'
+  ...
+# Subtest: stripped send projection survives receipt recovery without local text fallback
+ok 758 - stripped send projection survives receipt recovery without local text fallback
+  ---
+  duration_ms: 1.329
+  type: 'test'
+  ...
+# Subtest: stripped status projection survives receipt recovery without local text fallback
+ok 759 - stripped status projection survives receipt recovery without local text fallback
+  ---
+  duration_ms: 1.3849
+  type: 'test'
+  ...
+# Subtest: under_review_notice send projection survives receipt recovery without local text fallback
+ok 760 - under_review_notice send projection survives receipt recovery without local text fallback
+  ---
+  duration_ms: 1.8537
+  type: 'test'
+  ...
+# Subtest: under_review_notice status projection survives receipt recovery without local text fallback
+ok 761 - under_review_notice status projection survives receipt recovery without local text fallback
+  ---
+  duration_ms: 1.5085
+  type: 'test'
+  ...
+# Subtest: own_content send projection survives receipt recovery without local text fallback
+ok 762 - own_content send projection survives receipt recovery without local text fallback
+  ---
+  duration_ms: 1.3786
+  type: 'test'
+  ...
+# Subtest: own_content status projection survives receipt recovery without local text fallback
+ok 763 - own_content status projection survives receipt recovery without local text fallback
+  ---
+  duration_ms: 2.779
+  type: 'test'
+  ...
+# Subtest: terminal recovery hides saved text, and an empty projected receipt never falls back to the draft
+ok 764 - terminal recovery hides saved text, and an empty projected receipt never falls back to the draft
+  ---
+  duration_ms: 1.0227
+  type: 'test'
+  ...
+# Subtest: keyed initial send saves and flushes exact payload before send and receipt after acceptance
+ok 765 - keyed initial send saves and flushes exact payload before send and receipt after acceptance
+  ---
+  duration_ms: 1.0621
+  type: 'test'
+  ...
+# Subtest: lost reply plus reload checks committed receipt and never sends again
+ok 766 - lost reply plus reload checks committed receipt and never sends again
+  ---
+  duration_ms: 2.512
+  type: 'test'
+  ...
+# Subtest: only explicit operation_not_found permits the exact same request and key
+ok 767 - only explicit operation_not_found permits the exact same request and key
+  ---
+  duration_ms: 1.4172
+  type: 'test'
+  ...
+# Subtest: bare404 never permits a second write
+ok 768 - bare404 never permits a second write
+  ---
+  duration_ms: 1.9147
+  type: 'test'
+  ...
+# Subtest: statusUnavailable never permits a second write
+ok 769 - statusUnavailable never permits a second write
+  ---
+  duration_ms: 1.209
+  type: 'test'
+  ...
+# Subtest: statusExpired never permits a second write
+ok 770 - statusExpired never permits a second write
+  ---
+  duration_ms: 1.1854
+  type: 'test'
+  ...
+# Subtest: statusCommittedUnavailable never permits a second write
+ok 771 - statusCommittedUnavailable never permits a second write
+  ---
+  duration_ms: 0.9663
+  type: 'test'
+  ...
+# Subtest: statusHeld never permits a second write
+ok 772 - statusHeld never permits a second write
+  ---
+  duration_ms: 1.0655
+  type: 'test'
+  ...
+# Subtest: statusHeldRefused never permits a second write
+ok 773 - statusHeldRefused never permits a second write
+  ---
+  duration_ms: 0.9549
+  type: 'test'
+  ...
+# Subtest: statusCancelled never permits a second write
+ok 774 - statusCancelled never permits a second write
+  ---
+  duration_ms: 0.7201
+  type: 'test'
+  ...
+# Subtest: payload edits, lost durability and account changes refuse before another POST
+ok 775 - payload edits, lost durability and account changes refuse before another POST
+  ---
+  duration_ms: 0.9261
+  type: 'test'
+  ...
+# Subtest: minimal committed-unavailable status is durable without content, resend, cancel or original deletion
+ok 776 - minimal committed-unavailable status is durable without content, resend, cancel or original deletion
+  ---
+  duration_ms: 2.2834
+  type: 'test'
+  ...
+# Subtest: wrong or incomplete terminal identity stays unknown, never authorizes a send
+ok 777 - wrong or incomplete terminal identity stays unknown, never authorizes a send
+  ---
+  duration_ms: 2.4651
+  type: 'test'
+  ...
+# Subtest: committed-unavailable status flush failure keeps terminal evidence and stops later writes
+ok 778 - committed-unavailable status flush failure keeps terminal evidence and stops later writes
+  ---
+  duration_ms: 1.0198
+  type: 'test'
+  ...
+# Subtest: receipt flush failure preserves accepted identity and only flushes again on return
+ok 779 - receipt flush failure preserves accepted identity and only flushes again on return
+  ---
+  duration_ms: 0.7275
+  type: 'test'
+  ...
+# Subtest: cancel losing to commit reads its receipt; a cancelled operation cannot send
+ok 780 - cancel losing to commit reads its receipt; a cancelled operation cannot send
+  ---
+  duration_ms: 1.7624
+  type: 'test'
+  ...
+# Subtest: replacement sends exact original reference and rejects a receipt for another replacement
+ok 781 - replacement sends exact original reference and rejects a receipt for another replacement
+  ---
+  duration_ms: 0.7766
+  type: 'test'
+  ...
+# Subtest: replacement cleanup flushes the bound receipt before delete; lost delete never permits a resend
+ok 782 - replacement cleanup flushes the bound receipt before delete; lost delete never permits a resend
+  ---
+  duration_ms: 0.658
+  type: 'test'
+  ...
+# Subtest: a first POST answered 413 or 415 is released: the server stored nothing, and no later run posts it
+ok 783 - a first POST answered 413 or 415 is released: the server stored nothing, and no later run posts it
+  ---
+  duration_ms: 9.2146
+  type: 'test'
+  ...
+# Subtest: the conversation slot is free after a released refusal: the next message goes at once
+ok 784 - the conversation slot is free after a released refusal: the next message goes at once
+  ---
+  duration_ms: 1.5371
+  type: 'test'
+  ...
+# Subtest: 409 and 410 on a first POST are kept: those answers come with a receipt under the operation
+ok 785 - 409 and 410 on a first POST are kept: those answers come with a receipt under the operation
+  ---
+  duration_ms: 2.7492
+  type: 'test'
+  ...
+# Subtest: a 413 after an unanswered try is kept: the earlier try may have been stored
+ok 786 - a 413 after an unanswered try is kept: the earlier try may have been stored
+  ---
+  duration_ms: 1.8654
+  type: 'test'
+  ...
+# Subtest: discard drops a kept operation without a request, never while one of it is in flight
+ok 787 - discard drops a kept operation without a request, never while one of it is in flight
+  ---
+  duration_ms: 8.8069
+  type: 'test'
+  ...
+# Subtest: share URL refuses credentials, fragments, foreign origins and oversized input
+ok 788 - share URL refuses credentials, fragments, foreign origins and oversized input
+  ---
+  duration_ms: 2.7317
+  type: 'test'
+  ...
+# Subtest: every social target copies, toasts and paints before opening on both phones
+ok 789 - every social target copies, toasts and paints before opening on both phones
+  ---
+  duration_ms: 3.9562
+  type: 'test'
+  ...
+# Subtest: failed copy offers native sheet without opening an app; cancellation is not Sent
+ok 790 - failed copy offers native sheet without opening an app; cancellation is not Sent
+  ---
+  duration_ms: 1.6085
+  type: 'test'
+  ...
+# Subtest: failure report excludes message content and narrows diagnostic metadata
+ok 791 - failure report excludes message content and narrows diagnostic metadata
+  ---
+  duration_ms: 1.2764
+  type: 'test'
+  ...
+# Subtest: Android launcher fallback copies and paints first; absent/failed apps use native share sheet
+ok 792 - Android launcher fallback copies and paints first; absent/failed apps use native share sheet
+  ---
+  duration_ms: 0.948
+  type: 'test'
+  ...
+# Subtest: lost edit response retries PATCH only after typed absence with same ID and payload
+ok 793 - lost edit response retries PATCH only after typed absence with same ID and payload
+  ---
+  duration_ms: 3.423
+  type: 'test'
+  ...
+# Subtest: status unavailable blocks edit resend; committed status returns receipt without another PATCH
+ok 794 - status unavailable blocks edit resend; committed status returns receipt without another PATCH
+  ---
+  duration_ms: 3.5848
+  type: 'test'
+  ...
+# Subtest: fixture contract: adult birthday, store 16-17: minor mode (lowest wins)
+ok 795 - fixture contract: adult birthday, store 16-17: minor mode (lowest wins)
+  ---
+  duration_ms: 8.356
+  type: 'test'
+  ...
+# Subtest: fixture contract: store under 16: refused
+ok 796 - fixture contract: store under 16: refused
+  ---
+  duration_ms: 0.9615
+  type: 'test'
+  ...
+# Subtest: fixture contract: minor birthday, store 18+: still minor (lowest wins)
+ok 797 - fixture contract: minor birthday, store 18+: still minor (lowest wins)
+  ---
+  duration_ms: 0.4044
+  type: 'test'
+  ...
+# Subtest: fixture contract: declined never becomes adult: the birthday decides
+ok 798 - fixture contract: declined never becomes adult: the birthday decides
+  ---
+  duration_ms: 0.2582
+  type: 'test'
+  ...
+# Subtest: fixture contract: unavailable and no birthday: unknown, protected
+ok 799 - fixture contract: unavailable and no birthday: unknown, protected
+  ---
+  duration_ms: 0.199
+  type: 'test'
+  ...
+# Subtest: fixture contract: consent revoked: restricted
+ok 800 - fixture contract: consent revoked: restricted
+  ---
+  duration_ms: 0.4096
+  type: 'test'
+  ...
+# Subtest: fixture contract: android VERIFICATION_REQUIRED over an adult birthday: protected, not an age
+ok 801 - fixture contract: android VERIFICATION_REQUIRED over an adult birthday: protected, not an age
+  ---
+  duration_ms: 0.3181
+  type: 'test'
+  ...
+# Subtest: fixture contract: android shared 13-15 guardian-managed (TIER_B) with installId: refused
+ok 802 - fixture contract: android shared 13-15 guardian-managed (TIER_B) with installId: refused
+  ---
+  duration_ms: 0.558
+  type: 'test'
+  ...
+# Subtest: fixture contract: android shared 18+ with a declined significant change: adult, change carried
+ok 803 - fixture contract: android shared 18+ with a declined significant change: adult, change carried
+  ---
+  duration_ms: 1.0337
+  type: 'test'
+  ...
+# Subtest: fixture contract: android NOT_SHARED (declined) with a 16-17 birthday: the birthday decides
+ok 804 - fixture contract: android NOT_SHARED (declined) with a 16-17 birthday: the birthday decides
+  ---
+  duration_ms: 0.7729
+  type: 'test'
+  ...
+# Subtest: allowlisted fields only; installID retained for server correlation, no inferred consent
+ok 805 - allowlisted fields only; installID retained for server correlation, no inferred consent
+  ---
+  duration_ms: 0.5456
+  type: 'test'
+  ...
+# Subtest: malformed native responses never supply an age
+ok 806 - malformed native responses never supply an age
+  ---
+  duration_ms: 0.554
+  type: 'test'
+  ...
+# Subtest: one read/report across foreground caused by the access UI and React remounts
+ok 807 - one read/report across foreground caused by the access UI and React remounts
+  ---
+  duration_ms: 12.051
+  type: 'test'
+  ...
+# Subtest: network loss retries the same signal once on the next invocation, never a prompt/resend loop
+ok 808 - network loss retries the same signal once on the next invocation, never a prompt/resend loop
+  ---
+  duration_ms: 0.4602
+  type: 'test'
+  ...
+# Subtest: a late native response cannot be posted as a different account
+ok 809 - a late native response cannot be posted as a different account
+  ---
+  duration_ms: 3.5035
+  type: 'test'
+  ...
+# Subtest: account boundary aborts outstanding POST and discards its late result
+ok 810 - account boundary aborts outstanding POST and discards its late result
+  ---
+  duration_ms: 1.1621
+  type: 'test'
+  ...
+# Subtest: signed out never reads; a fresh authenticated generation reports again
+ok 811 - signed out never reads; a fresh authenticated generation reports again
+  ---
+  duration_ms: 0.5691
+  type: 'test'
+  ...
+# Subtest: eligibility refusal refreshes existing account gates; other failed responses stay retryable
+ok 812 - eligibility refusal refreshes existing account gates; other failed responses stay retryable
+  ---
+  duration_ms: 0.9882
+  type: 'test'
+  ...
+# Subtest: no bridge result makes no request; unavailable result is still reported honestly
+ok 813 - no bridge result makes no request; unavailable result is still reported honestly
+  ---
+  duration_ms: 0.6727
+  type: 'test'
+  ...
+# Subtest: known held signup retries its exact signal without opening the store prompt again
+ok 814 - known held signup retries its exact signal without opening the store prompt again
+  ---
+  duration_ms: 1.4525
+  type: 'test'
+  ...
+# Subtest: retaining signup retires an older same-account read and rejects a different account
+ok 815 - retaining signup retires an older same-account read and rejects a different account
+  ---
+  duration_ms: 6.9741
+  type: 'test'
+  ...
+# Subtest: retained signup never crosses an account boundary
+ok 816 - retained signup never crosses an account boundary
+  ---
+  duration_ms: 0.7232
+  type: 'test'
+  ...
+# Subtest: failed account refresh retries the read without resending an accepted report
+ok 817 - failed account refresh retries the read without resending an accepted report
+  ---
+  duration_ms: 0.4467
+  type: 'test'
+  ...
+# Subtest: actual native adapter includes signup ageSignal and posts the bare launch contract
+ok 818 - actual native adapter includes signup ageSignal and posts the bare launch contract
+  ---
+  duration_ms: 135.2173
+  type: 'test'
+  ...
+# Subtest: web adapter never opens native or adds a store signal
+ok 819 - web adapter never opens native or adds a store signal
+  ---
+  duration_ms: 16.9051
+  type: 'test'
+  ...
+# Subtest: missing iOS bridge is unavailable, never a fabricated shared result
+ok 820 - missing iOS bridge is unavailable, never a fabricated shared result
+  ---
+  duration_ms: 16.4762
+  type: 'test'
+  ...
+# Subtest: native failure reports only a generic error, never provider details
+ok 821 - native failure reports only a generic error, never provider details
+  ---
+  duration_ms: 15.7724
+  type: 'test'
+  ...
+# Subtest: signup cannot submit a late age answer after its auth boundary changes
+ok 822 - signup cannot submit a late age answer after its auth boundary changes
+  ---
+  duration_ms: 22.4823
+  type: 'test'
+  ...
+# Subtest: only an exact held 201 for the established account retains the signup signal
+ok 823 - only an exact held 201 for the established account retains the signup signal
+  ---
+  duration_ms: 16.4103
+  type: 'test'
+  ...
+# Subtest: the scale is what a 16 px probe measured, to two decimals
+ok 824 - the scale is what a 16 px probe measured, to two decimals
+  ---
+  duration_ms: 2.9857
+  type: 'test'
+  ...
+# Subtest: only text clearly above the design size counts as larger
+ok 825 - only text clearly above the design size counts as larger
+  ---
+  duration_ms: 0.3171
+  type: 'test'
+  ...
+# Subtest: <html> is marked with the scale while text is larger, and unmarked at the design size
+ok 826 - <html> is marked with the scale while text is larger, and unmarked at the design size
+  ---
+  duration_ms: 0.5902
+  type: 'test'
+  ...
+# Subtest: marking writes only the attribute and the custom property, and only when they change; never a font size
+ok 827 - marking writes only the attribute and the custom property, and only when they change; never a font size
+  ---
+  duration_ms: 2.2947
+  type: 'test'
+  ...
+# Subtest: measuring reads the probe the platform drew
+ok 828 - measuring reads the probe the platform drew
+  ---
+  duration_ms: 0.4009
+  type: 'test'
+  ...
+# Subtest: iOS: the inline text-size-adjust percentage is the scale
+ok 829 - iOS: the inline text-size-adjust percentage is the scale
+  ---
+  duration_ms: 0.4152
+  type: 'test'
+  ...
+# Subtest: the scale is counted once: a declared size is not multiplied by the probe that already measures it
+ok 830 - the scale is counted once: a declared size is not multiplied by the probe that already measures it
+  ---
+  duration_ms: 0.5331
+  type: 'test'
+  ...
+# Subtest: iOS: a live size change on <html>'s style is followed, and back to the default unmarks
+ok 831 - iOS: a live size change on <html>'s style is followed, and back to the default unmarks
+  ---
+  duration_ms: 0.8334
+  type: 'test'
+  ...
+# Subtest: a size declared before the page's scripts (cold launch) is marked at install
+ok 832 - a size declared before the page's scripts (cold launch) is marked at install
+  ---
+  duration_ms: 0.497
+  type: 'test'
+  ...
+# Subtest: Android: the probe is measured at install and again on resize and on return to the app
+ok 833 - Android: the probe is measured at install and again on resize and on return to the app
+  ---
+  duration_ms: 0.886
+  type: 'test'
+  ...
+# Subtest: no custom event hook: nothing listens for an event no platform sends
+ok 834 - no custom event hook: nothing listens for an event no platform sends
+  ---
+  duration_ms: 0.793
+  type: 'test'
+  ...
+# Subtest: exact refusal copy and local guidelines link, with no automatic send retry
+ok 835 - exact refusal copy and local guidelines link, with no automatic send retry
+  ---
+  duration_ms: 3.4351
+  type: 'test'
+  ...
+# Subtest: first screening-unavailable preserves the payload as failed, later refusal cannot erase an uncertain commit
+ok 836 - first screening-unavailable preserves the payload as failed, later refusal cannot erase an uncertain commit
+  ---
+  duration_ms: 4.5272
+  type: 'test'
+  ...
+# Subtest: existing committed receipt wins after restart without sending or re-screening
+ok 837 - existing committed receipt wins after restart without sending or re-screening
+  ---
+  duration_ms: 1.4522
+  type: 'test'
+  ...
+# Subtest: receipt 409/idempotency_conflict preserves the uncertain operation and never posts
+ok 838 - receipt 409/idempotency_conflict preserves the uncertain operation and never posts
+  ---
+  duration_ms: 0.9617
+  type: 'test'
+  ...
+# Subtest: receipt 410/operation_expired preserves the uncertain operation and never posts
+ok 839 - receipt 410/operation_expired preserves the uncertain operation and never posts
+  ---
+  duration_ms: 2.9058
+  type: 'test'
+  ...
+# Subtest: receipt 503/text_screening_unavailable preserves the uncertain operation and never posts
+ok 840 - receipt 503/text_screening_unavailable preserves the uncertain operation and never posts
+  ---
+  duration_ms: 0.7067
+  type: 'test'
+  ...
+# Subtest: a since load's new message survives an older full load that lands after it
+ok 841 - a since load's new message survives an older full load that lands after it
+  ---
+  duration_ms: 2.902
+  type: 'test'
+  ...
+# Subtest: a full load that started after the since load wins, deletions included
+ok 842 - a full load that started after the since load wins, deletions included
+  ---
+  duration_ms: 0.3364
+  type: 'test'
+  ...
+# Subtest: rows a since load brought are forgotten once a full load covers them
+ok 843 - rows a since load brought are forgotten once a full load covers them
+  ---
+  duration_ms: 0.3014
+  type: 'test'
+  ...
+# Subtest: loads in order move the cursor in order; a reset forgets everything
+ok 844 - loads in order move the cursor in order; a reset forgets everything
+  ---
+  duration_ms: 1.3233
+  type: 'test'
+  ...
+# Subtest: dm: validates create and edit at distinct identities
+ok 845 - dm: validates create and edit at distinct identities
+  ---
+  duration_ms: 6.5186
+  type: 'test'
+  ...
+# Subtest: dm: rejects foreign, missing, malformed, media and legacy receipts without clearing drafts
+ok 846 - dm: rejects foreign, missing, malformed, media and legacy receipts without clearing drafts
+  ---
+  duration_ms: 1.3864
+  type: 'test'
+  ...
+# Subtest: dm: list never conflates Verse, lane, conversation or message identities
+ok 847 - dm: list never conflates Verse, lane, conversation or message identities
+  ---
+  duration_ms: 0.77
+  type: 'test'
+  ...
+# Subtest: room: validates create and edit at distinct identities
+ok 848 - room: validates create and edit at distinct identities
+  ---
+  duration_ms: 0.617
+  type: 'test'
+  ...
+# Subtest: room: rejects foreign, missing, malformed, media and legacy receipts without clearing drafts
+ok 849 - room: rejects foreign, missing, malformed, media and legacy receipts without clearing drafts
+  ---
+  duration_ms: 0.3746
+  type: 'test'
+  ...
+# Subtest: room: list never conflates Verse, lane, conversation or message identities
+ok 850 - room: list never conflates Verse, lane, conversation or message identities
+  ---
+  duration_ms: 0.5831
+  type: 'test'
+  ...
+# Subtest: ordinary response stays on existing delivery path; invalid scope cannot accept a hold
+ok 851 - ordinary response stays on existing delivery path; invalid scope cannot accept a hold
+  ---
+  duration_ms: 0.4807
+  type: 'test'
+  ...
+# Subtest: Back on the Hub a Verse was left to skips the Verse and the Hub it was entered from
+ok 852 - Back on the Hub a Verse was left to skips the Verse and the Hub it was entered from
+  ---
+  duration_ms: 3.3706
+  type: 'test'
+  ...
+# Subtest: with nothing before the Verse but the same screen, Back leaves the app
+ok 853 - with nothing before the Verse but the same screen, Back leaves the app
+  ---
+  duration_ms: 1.1327
+  type: 'test'
+  ...
+# Subtest: a Verse left earlier, under the Hub, is skipped as well
+ok 854 - a Verse left earlier, under the Hub, is skipped as well
+  ---
+  duration_ms: 0.2907
+  type: 'test'
+  ...
+# Subtest: only the arrival entry skips; anywhere else Back is unchanged
+ok 855 - only the arrival entry skips; anywhere else Back is unchanged
+  ---
+  duration_ms: 0.2927
+  type: 'test'
+  ...
+# Subtest: a Verse home absorbs Back and stops the edge swipe; a page above it does not
+ok 856 - a Verse home absorbs Back and stops the edge swipe; a page above it does not
+  ---
+  duration_ms: 0.5288
+  type: 'test'
+  ...
+# Subtest: Back between focus and the first IME report preserves search and consumes only the keyboard request
+ok 857 - Back between focus and the first IME report preserves search and consumes only the keyboard request
+  ---
+  duration_ms: 3.0172
+  type: 'test'
+  ...
+# Subtest: OS dismissal consumes no later Menu Back even though Android leaves the input focused
+ok 858 - OS dismissal consumes no later Menu Back even though Android leaves the input focused
+  ---
+  duration_ms: 0.4038
+  type: 'test'
+  ...
+# Subtest: an open keyboard delivered to the app precedes its underlying layer
+ok 859 - an open keyboard delivered to the app precedes its underlying layer
+  ---
+  duration_ms: 0.2487
+  type: 'test'
+  ...
+# Subtest: Main, non-text inputs and other platforms retain their existing Back behavior
+ok 860 - Main, non-text inputs and other platforms retain their existing Back behavior
+  ---
+  duration_ms: 1.318
+  type: 'test'
+  ...
+# Subtest: retired listeners and a field that left the Verse cannot consume Back
+ok 861 - retired listeners and a field that left the Verse cannot consume Back
+  ---
+  duration_ms: 0.3601
+  type: 'test'
+  ...
+1..861
+# tests 861
+# suites 0
+# pass 861
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8033.0829

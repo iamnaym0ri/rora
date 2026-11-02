@@ -1,15 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createReaderWorkFileStages, READER_FILE_CONTRACT as contract, readerFileFailure, saveReaderEditWithFile } from './readerWorkFileStage.js';
 import { createReaderWork } from './readerCreateRequest.js';
 
 const id = '00000000-0000-4000-8000-000000000001';
 const file = () => new File(['benign generated text'], 'notes.txt', { type: 'text/plain' });
 const error = (status, code) => Object.assign(Error(code), { response: { status, data: { code } } });
+const published = JSON.parse(readFileSync(new URL('../../../../../docs/reports/platform-sweep-2026-10/server/contracts/reader-work-file-stage-contract.json', import.meta.url)));
+test('Reader stage consumes the incorporated .2 wire contract', () => {
+  assert.equal(contract, published.version);
+  assert.equal(contract, published.routes.stage.answers['201'].contract);
+  assert.equal(contract, published.routes.status.states.absent.body.contract);
+});
 function fixture() {
   let disk, state = 'absent', review = 'pending', lost = false, readable = true, durable = true, current = true, cleanup = 'complete';
   const calls = [];
-  const body = () => ({ ok: true, contract, operationId: id, state, review, cleanupStatus: cleanup,
+  const body = () => ({ ok: true, contract: published.version, operationId: id, state, review, cleanupStatus: cleanup,
     expiresAt: new Date(Date.now() + 86400000).toISOString(), file: { resourceId: 'resource-1' }, ...(state === 'consumed' ? { workId: '55' } : {}) });
   const http = {
     async get(url) { calls.push(['get', url]); if (!readable) throw error(503, 'UPLOAD_STATUS_UNAVAILABLE'); return { data: body() }; },
@@ -59,8 +66,34 @@ test('503, missing contract and wrong identity never mean absent', async () => {
   for (const mode of ['503', 'contract', 'identity']) {
     const h = fixture();
     if (mode === '503') h.readable(false);
-    else h.http.get = async () => ({ data: { ok: true, contract: mode === 'contract' ? null : contract, operationId: 'other', state: 'absent' } });
+    else h.http.get = async () => ({ data: { ok: true, contract: mode === 'contract' ? null : contract, operationId: mode === 'identity' ? 'other' : id, state: 'absent' } });
     await assert.rejects(h.stages.prepare(h.row(), file())); assert.equal(h.calls.filter(c => c[0] === 'post').length, 0);
+  }
+});
+
+test('rollback route errors preserve the exact stage identity and bytes; recovery reads first', async () => {
+  for (const cause of [error(404, 'READER_NOT_FOUND'), error(503, 'UPLOAD_STATUS_UNAVAILABLE'), Error('network')]) {
+    const h = fixture(); await h.stages.prepare(h.row(), file());
+    const saved = structuredClone(h.row()), read = h.http.get;
+    h.http.get = async () => { h.calls.push(['get-failed']); throw cause; };
+    await assert.rejects(h.make().prepare(h.row(), file()));
+    assert.deepEqual(h.row(), saved);
+    assert.equal(h.calls.filter(c => c[0] === 'post').length, 1);
+    assert.equal(h.calls.filter(c => c[0] === 'delete').length, 0);
+    h.http.get = read;
+    const resumed = await h.make().prepare(h.row(), file());
+    assert.equal(resumed.file.resourceId, saved.file.resourceId);
+    assert.equal(h.calls.at(-1)[0], 'get');
+    assert.equal(h.calls.filter(c => c[0] === 'post').length, 1);
+  }
+});
+
+test('a .1 answer or unknown future version cannot authorize a stage or publication', async () => {
+  for (const wire of ['reader-work-file-stage-2026-11-01.1', 'reader-work-file-stage-unknown']) {
+    const h = fixture();
+    h.http.get = async () => ({ data: { ...published.routes.status.states.absent.body, operationId: id, contract: wire } });
+    await assert.rejects(h.stages.prepare(h.row(), file()));
+    assert.equal(h.calls.filter(c => c[0] === 'post').length, 0);
   }
 });
 test('consumed status reconciles workId and cannot DELETE or upload', async () => {

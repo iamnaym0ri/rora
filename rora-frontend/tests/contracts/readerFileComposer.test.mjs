@@ -5,12 +5,13 @@ import { readFileSync } from 'node:fs';
 const source = path => readFileSync(new URL(`../../src/${path}`, import.meta.url), 'utf8');
 import { createReaderWork } from '../../src/blocks/features/reader/readerCreateRequest.js';
 import { readerFileFailure, saveReaderEditWithFile } from '../../src/blocks/features/reader/readerWorkFileStage.js';
+import { createResponseOutcome, editResponseOutcome } from '../../src/main/contracts/editOutcome.js';
 
 function harness({ state = 'staged', mode = 'create', failure = null } = {}) {
   const file = new File(['benign'], 'notes.txt', { type: 'text/plain' });
   const stage = { operationId: 'fixture-id', state, review: 'pending', file: { resourceId: 'resource-1' }, ...(state === 'consumed' ? { workId: '55' } : {}) };
   const draft = { title: 'Fixture', body: 'Original prose', resourceIds: ['existing'], workFile: file, workFileStage: stage };
-  let latest = draft, closed = false; const calls = [], errors = [], writes = [], keys = new Map();
+  let latest = draft, closed = false; const calls = [], errors = [], writes = [], notices = [], keys = new Map();
   const env = {
     compose: { mode, work: { id: '55', updatedAt: 'fixture-version' } }, draft, pending: {}, online: true,
     inFlight: { current: new Set() }, setPending: () => {}, setDraftError: value => errors.push(value),
@@ -20,11 +21,11 @@ function harness({ state = 'staged', mode = 'create', failure = null } = {}) {
     recoveryStore: { flush: async () => true }, resourceClient: { uploadResource: async () => { calls.push('old-upload'); return { resource: { id: 'old' } }; } },
     verseId: 99, verseType: 'anime', generateIdempotencyKey: () => 'immutable-key',
     slugifyTopic: value => value, createReaderWork, readerFileFailure, readerCreateFailure: () => null,
-    createResponseOutcome: () => ({ outcome: 'saved' }), editResponseOutcome: () => ({ outcome: 'saved' }),
+    createResponseOutcome, editResponseOutcome,
     fetchWork: async id => { calls.push(`read:${id}`); return { id }; }, normalizeWork: x => x,
     setWorks: () => {}, setResources: () => {}, setLoaded: () => {}, replaceWork: () => {}, mergeReaderPages: (_a, b) => b,
     setCompose: value => { if (!value) closed = true; }, setDraftBaseline: () => {},
-    setActiveWork: () => {}, applyUrl: () => {}, nav: { topic: 'all' }, raiseNotice: () => {},
+    setActiveWork: () => {}, applyUrl: () => {}, nav: { topic: 'all' }, raiseNotice: value => notices.push(value),
     mounted: { current: true }, mutationKeys: { current: keys }, draftFingerprint: () => 'same',
     unusableFileError: () => false, unusableFileMessage: () => 'refused', errorMessage: (_e, fallback) => fallback,
     resourceVisibilityForWork: () => 'owner_only', resourceTypeForWorkFile: () => 'file', resourceErrorInfo: () => ({}),
@@ -32,7 +33,7 @@ function harness({ state = 'staged', mode = 'create', failure = null } = {}) {
     axios: { post: async (url, body) => { calls.push({ url, body }); if (failure) throw failure; return { data: { postId: '55' } }; },
       patch: async (url, body) => { calls.push({ url, body }); return { data: { work: { id: '55' } } }; } },
   };
-  return { ...env, calls, errors, writes, latest: () => latest, closed: () => closed,
+  return { ...env, calls, errors, writes, notices, latest: () => latest, closed: () => closed,
     save: sourceFunction('blocks/features/reader/useReaderRuntime.js', 'saveDraft', env) };
 }
 test('actual Reader create publishes a pending private stage immediately without upload-at-Publish', async () => {
@@ -41,8 +42,48 @@ test('actual Reader create publishes a pending private stage immediately without
   const call = h.calls.find(c => c.url); assert.ok(call);
   assert.deepEqual([...call.body.keys()], ['meta']);
   const meta = JSON.parse(call.body.get('meta')); assert.deepEqual(meta.reader.resourceIds, ['existing', 'resource-1']);
+  assert.equal(meta.contentFamily, 'text_only'); assert.equal(meta.media, undefined);
   assert.equal(meta.reader.stageClaims, undefined); assert.equal(h.closed(), true);
   assert.equal(h.writes[0].draft.publishAttempt.meta.idempotencyKey, 'immutable-key');
+});
+
+test('awaiting_attached_file completes as a normal published work, without a review step', async () => {
+  const h = harness();
+  h.axios.post = async () => ({ data: { postId: '55', review: { status: 'in_review', reason: 'awaiting_attached_file' } } });
+  await h.save();
+  assert.equal(h.closed(), true); assert.deepEqual(h.notices, ['Work published.']);
+  assert.ok(h.calls.includes('read:55'));
+  assert.equal(h.writes.at(-1).draft.publishAttempt.outcome.outcome, 'visible');
+});
+
+test('rollback at Publish keeps the file, prose and operation; no generic upload or publication', async () => {
+  for (const status of [404, 503]) {
+    const h = harness();
+    h.fileStages.prepare = async () => { throw Object.assign(Error('internal stage fence'), { response: { status } }); };
+    await h.save();
+    assert.equal(h.closed(), false); assert.equal(h.latest().workFile, h.draft.workFile);
+    assert.equal(h.latest().workFileStage.operationId, 'fixture-id'); assert.equal(h.latest().body, 'Original prose');
+    assert.equal(h.latest().publishAttempt, undefined); assert.deepEqual(h.calls, []);
+    assert.equal(h.errors.at(-1), 'The file could not be saved. Your draft is kept. Try again.');
+  }
+});
+
+test('pick-time unavailability stays quiet; a definite refusal is shown only on the selected file', () => {
+  const file = new File(['benign'], 'notes.txt');
+  const original = { workFile: file, workFileStage: { operationId: 'op' }, body: 'draft' };
+  let latest = original;
+  const mark = sourceFunction('blocks/features/reader/useReaderRuntime.js', 'markFileError', {
+    draftRef: { current: original }, readerFileFailure, setDraft: update => { latest = update(latest); },
+  });
+  for (const error of [Error('network'), { response: { status: 404 } }, { response: { status: 503 } }]) {
+    mark(error, 'op');
+    assert.equal(latest.workFile, file); assert.equal(latest.workFileStage, original.workFileStage);
+    assert.equal(latest.body, 'draft'); assert.equal(latest.workFileError, ''); assert.equal(latest.workFileRefusal, null);
+  }
+  mark({ response: { status: 409, data: { code: 'READER_WORK_FILE_REFUSED' } } }, 'op');
+  assert.equal(latest.workFileRefusal, 'READER_WORK_FILE_REFUSED'); assert.match(latest.workFileError, /can't be used/);
+  const refused = latest;
+  mark(Error('stale selection'), 'other'); assert.equal(latest, refused);
 });
 test('actual Reader recovery follows consumed workId without create or deletion', async () => {
   const h = harness({ state: 'consumed' }); await h.save();
