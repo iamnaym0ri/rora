@@ -1,0 +1,21 @@
+2026-11-02T16:58:26Z
+== rorasocial.com
+    id		dpl_Gn6ydkAcNNfzZFeZEY5kcD6Vhs9Z
+    target	production
+    status	● Ready
+    url		https://rora-gkzcuqvna-joshua-nyamoris-projects.vercel.app
+== app.rorasocial.com
+    id		dpl_Gn6ydkAcNNfzZFeZEY5kcD6Vhs9Z
+    target	production
+    status	● Ready
+    url		https://rora-gkzcuqvna-joshua-nyamoris-projects.vercel.app
+== www.rorasocial.com
+    id		dpl_Gn6ydkAcNNfzZFeZEY5kcD6Vhs9Z
+    target	production
+    status	● Ready
+    url		https://rora-gkzcuqvna-joshua-nyamoris-projects.vercel.app
+== dpl_BkGhTMSNtLjex8VdPnVpJymb5bp9
+    id		dpl_BkGhTMSNtLjex8VdPnVpJymb5bp9
+    target	production
+    status	● Ready
+    url		https://rora-b7xohj8c8-joshua-nyamoris-projects.vercel.app

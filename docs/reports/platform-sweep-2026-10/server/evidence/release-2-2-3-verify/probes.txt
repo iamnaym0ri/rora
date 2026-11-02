@@ -1,0 +1,17 @@
+2026-11-02T16:51:22Z
+railway edge (getaddrinfo necap9ra.up.railway.app): ['69.46.46.98']
+G-0 /health direct=200 code=758c6998ea84b949c58b2170a53b20fbe8b2620d cloudflare=200
+G-0 /rora/main/legal/catalog direct=403 code=origin_not_allowed cloudflare=200
+G-0 /rora/main/app/version-policy?platform=ios direct=403 code=origin_not_allowed cloudflare=200
+G-0 /rora/main/auth/signup/mode direct=403 code=origin_not_allowed cloudflare=200
+G-0 /rora/main/auth/providers direct=403 code=origin_not_allowed cloudflare=200
+version-policy ios: http=200 {'minimumVersion': None, 'updateRequired': False, 'storeUrl': None}
+version-policy android: http=200 {'minimumVersion': None, 'updateRequired': False, 'storeUrl': None}
+signup/mode: 200 {'mode': 'public', 'available': True}
+auth/providers: 200 {'google': {'available': True}, 'discord': {'available': True}, 'apple': {'available': True}}
+legal catalog http 200 current {'terms': 'terms:2026-03-12:0fd2e027afe65b6a', 'privacy': 'privacy:2026-09-05:067c5d437baa43d7'}
+legal catalog upcoming {'terms': 'terms:2026-10-31.r9:55c1b023719c72cc', 'privacy': 'privacy:2026-10-31.r9:9540fa379d3d13ba', 'path': '/legal/upcoming', 'noticeIntervalDays': 31, 'publishedAt': '2026-10-31T15:47:40+00:00', 'notifiedAt': '2026-10-31T15:49:18+00:00', 'effectiveDate': '2026-12-02'}
+interim notices ['safety-checks-interim', 'release-2-interim', 'backups-interim']
+unauthenticated post 3503: {"focus": {"http": 401, "code": "unauthorized", "leaks": false}, "profileList": {"http": 401, "code": "unauthorized", "leaks": false}, "watch": {"http": 401, "code": "unauthorized", "leaks": false}, "comments": {"http": 401, "code": "unauthorized", "leaks": false}, "overview": {"http": 401, "code": "unauthorized", "leaks": false}, "pool": {"http": 401, "code": "unauthorized", "leaks": false}, "aestheticGet": {"http": 401, "code": "unauthorized", "leaks": false}, "shareResolver": {"http": 404, "code": "verse_post_not_found", "leaks": false}}
+unauthenticated post 3504: {"focus": {"http": 401, "code": "unauthorized", "leaks": false}, "profileList": {"http": 401, "code": "unauthorized", "leaks": false}, "watch": {"http": 401, "code": "unauthorized", "leaks": false}, "comments": {"http": 401, "code": "unauthorized", "leaks": false}, "overview": {"http": 401, "code": "unauthorized", "leaks": false}, "pool": {"http": 401, "code": "unauthorized", "leaks": false}, "aestheticGet": {"http": 401, "code": "unauthorized", "leaks": false}, "shareResolver": {"http": 404, "code": "verse_post_not_found", "leaks": false}}
+unauthenticated post 3505: {"focus": {"http": 401, "code": "unauthorized", "leaks": false}, "profileList": {"http": 401, "code": "unauthorized", "leaks": false}, "watch": {"http": 401, "code": "unauthorized", "leaks": false}, "comments": {"http": 401, "code": "unauthorized", "leaks": false}, "overview": {"http": 401, "code": "unauthorized", "leaks": false}, "pool": {"http": 401, "code": "unauthorized", "leaks": false}, "aestheticGet": {"http": 401, "code": "unauthorized", "leaks": false}, "shareResolver": {"http": 404, "code": "verse_post_not_found", "leaks": false}}

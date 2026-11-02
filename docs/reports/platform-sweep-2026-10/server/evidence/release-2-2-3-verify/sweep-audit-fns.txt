@@ -1,0 +1,24 @@
+{
+ "who": {
+  "u": "rora_audit_ro",
+  "ro": "on"
+ },
+ "fns": [
+  {
+   "sig": "sweep_audit.countable_relation(regclass)"
+  },
+  {
+   "sig": "sweep_audit.row_count(regclass,name,timestamp with time zone)"
+  },
+  {
+   "sig": "sweep_audit.value_counts(regclass,name,name,timestamp with time zone)"
+  },
+  {
+   "sig": "sweep_audit.window_predicate(regclass,name,timestamp with time zone)"
+  }
+ ],
+ "defs": [
+  "CREATE OR REPLACE FUNCTION sweep_audit.row_count(p_table regclass, p_since_column name DEFAULT NULL::name, p_since timestamp with time zone DEFAULT NULL::timestamp with time zone)\n RETURNS bigint\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO 'pg_catalog'\nAS $function$\nDECLARE\n  v_where text;\n  v_n bigint;\nBEGIN\n  PERFORM sweep_audit.countable_relation(p_table);\n  v_where := sweep_audit.window_predicate(p_table, p_since_column, p_since);\n  IF v_where = '' THEN\n    EXECUTE format('SELECT count(*) FROM %s', p_table) INTO v_n;\n  ELSE\n    EXECUTE format('SELECT count(*) FROM %s', p_table) || v_where INTO v_n USING p_since;\n  END IF;\n  RETURN v_n;\nEND\n$function$\n",
+  "CREATE OR REPLACE FUNCTION sweep_audit.value_counts(p_table regclass, p_column name, p_since_column name DEFAULT NULL::name, p_since timestamp with time zone DEFAULT NULL::timestamp with time zone)\n RETURNS TABLE(value text, row_count bigint)\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO 'pg_catalog'\nAS $function$\nDECLARE\n  v_type oid;\n  v_typtype \"char\";\n  v_schema name;\n  v_table name;\n  v_where text;\n  v_sql text;\n  v_values text[] := '{}';\n  v_counts bigint[] := '{}';\n  r record;\nBEGIN\n  PERFORM sweep_audit.countable_relation(p_table);\n  IF p_column IS NULL THEN\n    RAISE EXCEPTION 'sweep_audit: a column is required' USING ERRCODE = '22004';\n  END IF;\n  SELECT a.atttypid, t.typtype INTO v_type, v_typtype\n    FROM pg_attribute a JOIN pg_type t ON t.oid = a.atttypid\n   WHERE a.attrelid = p_table AND a.attname = p_column AND a.attnum > 0 AND NOT a.attisdropped;\n  IF v_type IS NULL THEN\n    RAISE EXCEPTION 'sweep_audit: no such column' USING ERRCODE = '42703';\n  END IF;\n  SELECT n.nspname, c.relname INTO v_schema, v_table\n    FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE c.oid = p_table;\n  IF v_typtype IS DISTINCT FROM 'e' AND v_type IS DISTINCT FROM 'boolean'::regtype::oid THEN\n    IF v_type NOT IN ('text'::regtype::oid, 'character varying'::regtype::oid, 'character'::regtype::oid)\n       OR NOT EXISTS (SELECT 1 FROM sweep_audit.countable_columns cc\n                       WHERE cc.table_schema = v_schema AND cc.table_name = v_table AND cc.column_name = p_column) THEN\n      RAISE EXCEPTION 'sweep_audit: the column is not an enum, a boolean or a listed status column' USING ERRCODE = '42501';\n    END IF;\n  END IF;\n  v_where := sweep_audit.window_predicate(p_table, p_since_column, p_since);\n  v_sql := format('SELECT %I::text AS v, count(*) AS n FROM %s', p_column, p_table) || v_where || ' GROUP BY 1 ORDER BY 1 LIMIT 101';\n  FOR r IN EXECUTE v_sql USING p_since LOOP\n    IF coalesce(length(r.v), 0) > 64 THEN\n      RAISE EXCEPTION 'sweep_audit: a value is longer than a status code; refusing' USING ERRCODE = '22001';\n    END IF;\n    v_values := v_values || r.v;\n    v_counts := v_counts || r.n;\n  END LOOP;\n  IF coalesce(array_length(v_values, 1), 0) > 100 THEN\n    RAISE EXCEPTION 'sweep_audit: more than 100 distinct values; not a status column' USING ERRCODE = '54000';\n  END IF;\n  RETURN QUERY SELECT u.v, u.n FROM unnest(v_values, v_counts) AS u(v, n);\nEND\n$function$\n"
+ ]
+}

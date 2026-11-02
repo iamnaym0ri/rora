@@ -1,0 +1,24 @@
+API 51080854: 1215 lines 2026-11-02T16:16:41.503153670Z .. 2026-11-02T16:55:58.634418464Z; levels {'other': 1, 'INFO': 1214}
+  'media_cleanup_failed': 96
+  '23502': 96
+  '23514': 0
+  'authorize_owned_media': 0
+  'reader_work_file': 0
+  '42501': 0
+  '42883': 0
+  'PGRST': 0
+  'WARNING': 0
+  'copy_review_required': 4
+  'media_withhold': 0
+  'origin_not_allowed': 0
+  'Essential maintenance completed': 336
+  'essential.media_recheck': 20
+  'media removal': 0
+  'removal': 0
+  cleanup-failure lines by entity prefix: {}
+worker 8cba9d56: 210 lines 2026-11-01T20:04:47.543462951Z .. 2026-11-02T16:30:29.307728133Z; levels {'other': 158, 'INFO': 44, 'ERRO': 8}
+  '[ERROR]': 0
+  '[WARN]': 0
+  'Traceback': 0
+  'Media admission decided': 10
+  worker lines since the 2.2.3 deploy (16:13:03Z): 166; ERROR/WARN/Traceback among them: 0

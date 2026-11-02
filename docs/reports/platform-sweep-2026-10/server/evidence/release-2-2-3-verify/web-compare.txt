@@ -1,0 +1,11 @@
+2026-11-02T16:58:39Z
+local tree check: diff -rq (excluding node_modules, dist) of git archive 2b3db113:rora-frontend vs /tmp/r223asm/x/rora-frontend: exit 0
+/privacy served=050ac736e5f9edf8 local=650fed8ab17da807 normalised=EQUAL
+/terms served=52a86d38f0b33efd local=eb754a8b677ea919 normalised=EQUAL
+/child-safety served=64a3700a94d735ac local=298e5a3c22fe8f45 normalised=EQUAL
+/community-guidelines served=fcd8c153d9198230 local=8bc29d36d594572b normalised=EQUAL
+/contact served=785e70edd80cb8ff local=5c16a5015bfdab76 normalised=EQUAL
+/delete-account served=f4f6e363a1356e28 local=e5905a3d9a96a921 normalised=EQUAL
+rorasocial.com /privacy 200 13727B final=https://rorasocial.com/privacy
+app.rorasocial.com /privacy 200 13727B final=https://app.rorasocial.com/privacy
+www.rorasocial.com /privacy 200 13727B final=https://rorasocial.com/privacy

@@ -1,0 +1,22 @@
+2026-11-02T16:58:51Z
+# git ls-remote origin (read-only)
+f147a603bdddcc5e4b3a200181e975c6bc0e6abc	refs/heads/android/platform-sweep
+3b62c0bb68e13b31a49a426a065c5eaea0b4de7d	refs/heads/ios/platform-sweep
+b4642c052118e47f296f9373b494e0deb673d1ae	refs/heads/main
+758c6998ea84b949c58b2170a53b20fbe8b2620d	refs/heads/prod-pin
+f33abfdedc98b6bd307a2a4e164f3131d8ec65c2	refs/heads/server/platform-sweep-22
+b40b21fc30386e5422b9401e5159f7da28f3b8df	refs/heads/server/platform-sweep-22-r
+5549b38626219121faa3ba2b663fe2fe47c9be5d	refs/heads/server/platform-sweep-r
+# trees
+embed-worker R2.2.3 f2e7284efcf82903abc6923c55d693e1084069fc = R2.2.1 e298456f f2e7284efcf82903abc6923c55d693e1084069fc
+backend-logic R2.2.3 89f41c94ab8f95463af534cfa1201eed62a8cdf2 f33abfde 89f41c94ab8f95463af534cfa1201eed62a8cdf2
+shared R2.2.3 5738bfc0b64263a12630e874a48ffa1c63e6495d f33abfde 5738bfc0b64263a12630e874a48ffa1c63e6495d
+rora-admin-portal R2.2.3 44ae2b9c9a8d9d9d312395521fa6e1b9c5e2cbb3 f33abfde 44ae2b9c9a8d9d9d312395521fa6e1b9c5e2cbb3
+rora-frontend R2.2.3 2ad3fc79247973e844c0d3adaebc5b2c85ba1bf4 f147a603 2ad3fc79247973e844c0d3adaebc5b2c85ba1bf4
+receipt b40b21fc vs R: 0 files outside docs/ (63 total)
+SQL R2.2.2..R2.2.3: backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-02_28_room_media_seat_binding.rollback.sql backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-02_28_room_media_seat_binding.sql backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-02_29_resource_deletion_completes.rollback.sql backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-02_29_resource_deletion_completes.sql 
+migration sha256 at R2.2.3:
+a90c92ec78c4301a4ae4039f07c1ffa29fec7795d589da0d2be326a9f845b747  PLATFORM_SWEEP_2026-11-02_28_room_media_seat_binding.rollback.sql
+83414ca804a8b4ecd0238c7fbc5b3bf39a38f37c819372e6af26f2e7373dc3f0  PLATFORM_SWEEP_2026-11-02_28_room_media_seat_binding.sql
+7361df0e962f90ac38142f5c0554c3235edb07d8cf76a0002cea4a90dada06c0  PLATFORM_SWEEP_2026-11-02_29_resource_deletion_completes.rollback.sql
+6c0e95a345eefc3de09a8ae13642f0cfafb9dae774b2b10965a1887ad607e6e6  PLATFORM_SWEEP_2026-11-02_29_resource_deletion_completes.sql

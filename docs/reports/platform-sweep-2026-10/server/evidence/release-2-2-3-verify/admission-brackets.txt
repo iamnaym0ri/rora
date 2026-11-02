@@ -1,0 +1,51 @@
+{
+ "startedAt": "2026-11-02T16:55:45.774Z",
+ "identity": "audit",
+ "sessionRole": "rora_audit_ro",
+ "who": {
+  "u": "rora_audit_ro",
+  "ro": "on"
+ },
+ "cols": [
+  {
+   "c": "admitted_at",
+   "t": "timestamp with time zone",
+   "nn": true
+  },
+  {
+   "c": "decided_at",
+   "t": "timestamp with time zone",
+   "nn": false
+  },
+  {
+   "c": "released_at",
+   "t": "timestamp with time zone",
+   "nn": false
+  },
+  {
+   "c": "updated_at",
+   "t": "timestamp with time zone",
+   "nn": true
+  }
+ ],
+ "counts": {
+  "state, whole table": {
+   "cancelled": 1,
+   "released": 51
+  },
+  "state, admitted_at >= 2026-11-02T15:48:00Z": {},
+  "state, admitted_at >= 2026-11-02T15:49:00Z": {},
+  "state, admitted_at >= 2026-11-02T16:13:03Z": {},
+  "state, decided_at >= 2026-11-02T15:48:00Z": {},
+  "state, decided_at >= 2026-11-02T15:49:00Z": {},
+  "state, decided_at >= 2026-11-02T16:13:03Z": {},
+  "state, released_at >= 2026-11-02T15:48:00Z": {},
+  "state, released_at >= 2026-11-02T15:49:00Z": {},
+  "state, released_at >= 2026-11-02T16:13:03Z": {},
+  "state, updated_at >= 2026-11-02T15:48:00Z": {
+   "cancelled": 1
+  },
+  "state, updated_at >= 2026-11-02T15:49:00Z": {},
+  "state, updated_at >= 2026-11-02T16:13:03Z": {}
+ }
+}

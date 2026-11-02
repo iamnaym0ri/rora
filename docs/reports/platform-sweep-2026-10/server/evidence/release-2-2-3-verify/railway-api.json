@@ -1,0 +1,1432 @@
+[
+  {
+    "id": "a06a51da-01e3-4039-bee0-22948db69811",
+    "status": "SKIPPED",
+    "createdAt": "2026-11-02T16:41:58.215Z",
+    "meta": {
+      "branch": "prod-pin",
+      "buildOnly": false,
+      "commitAuthor": "iamnaym0ri",
+      "commitHash": "758c6998ea84b949c58b2170a53b20fbe8b2620d",
+      "commitMessage": "docs(platform-sweep-2.2.3): release 2.2.3 proposal and assembly checks (docs only; R2.2.3 = 2b3db113 + this commit)\n\nRelease proposal 2.2.3 (migrations 28 then 29 before the API, each sha-checked, catalog + D-066;\nAPI by the guarded SHA method incl. the portal dist; web; worker unchanged; rollback API = the P0\nactive deployment, expected 3cd52db2) and the local reproduction of every ciGate.REQUIRED job on\nthe archive of 2b3db113: frontend build + lint, syntax, protected data, admin control plane,\nvitest 3958/3958, 19/19 pgproofs (336 checks), ciGate 11/11, worker 6/6, legal PASS 356\n(activationAllowed=false), secret scan 0 findings over 261 changed files. Nothing deployed or applied.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "fileServiceManifest": {},
+      "logsV2": true,
+      "nixpacksProviders": [],
+      "plan": "hobby",
+      "propertyFileMapping": {},
+      "reason": "deploy",
+      "repo": "iamnaym0ri/rora",
+      "rootDirectory": "/",
+      "runtime": "V2",
+      "serviceManifest": {
+        "build": {
+          "buildCommand": null,
+          "buildEnvironment": "V3",
+          "builder": "DOCKERFILE",
+          "dockerfilePath": "infra/legal-release/backend.Dockerfile",
+          "nixpacksConfigPath": null,
+          "nixpacksPlan": null,
+          "watchPatterns": [
+            "/backend-logic/**",
+            "/shared/**",
+            "/infra/legal-release/**"
+          ]
+        },
+        "deploy": {
+          "cronSchedule": null,
+          "drainingSeconds": null,
+          "healthcheckPath": null,
+          "healthcheckTimeout": null,
+          "ipv6EgressEnabled": false,
+          "limitOverride": {
+            "containers": {
+              "cpu": 5,
+              "memoryBytes": 5000000000
+            }
+          },
+          "multiRegionConfig": {
+            "us-west2": {
+              "numReplicas": 1,
+              "stackerAssignment": null
+            }
+          },
+          "numReplicas": 1,
+          "overlapSeconds": null,
+          "preDeployCommand": null,
+          "preDeployTimeoutSeconds": null,
+          "region": null,
+          "registryCredentials": null,
+          "requiredMountPath": null,
+          "restartPolicyMaxRetries": 10,
+          "restartPolicyType": "ON_FAILURE",
+          "runtime": "V2",
+          "sleepApplication": false,
+          "startCommand": "node server.js",
+          "useLegacyStacker": false
+        }
+      },
+      "skippedReason": "No changes to watched files",
+      "volumeMounts": []
+    }
+  },
+  {
+    "id": "51080854-0fe6-44ec-a706-c3ebb9664274",
+    "status": "SUCCESS",
+    "createdAt": "2026-11-02T16:13:02.393Z",
+    "meta": {
+      "branch": "prod-pin",
+      "buildOnly": false,
+      "commitAuthor": "iamnaym0ri",
+      "commitHash": "758c6998ea84b949c58b2170a53b20fbe8b2620d",
+      "commitMessage": "docs(platform-sweep-2.2.3): release 2.2.3 proposal and assembly checks (docs only; R2.2.3 = 2b3db113 + this commit)\n\nRelease proposal 2.2.3 (migrations 28 then 29 before the API, each sha-checked, catalog + D-066;\nAPI by the guarded SHA method incl. the portal dist; web; worker unchanged; rollback API = the P0\nactive deployment, expected 3cd52db2) and the local reproduction of every ciGate.REQUIRED job on\nthe archive of 2b3db113: frontend build + lint, syntax, protected data, admin control plane,\nvitest 3958/3958, 19/19 pgproofs (336 checks), ciGate 11/11, worker 6/6, legal PASS 356\n(activationAllowed=false), secret scan 0 findings over 261 changed files. Nothing deployed or applied.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "fileServiceManifest": {},
+      "ignoreWatchPatterns": true,
+      "imageDigest": "sha256:78be58aa55d4c78673bb56097cfe0f743e3f2f6a889c776b44f17a3ef66d4bc4",
+      "logsV2": true,
+      "nixpacksProviders": [],
+      "plan": "hobby",
+      "propertyFileMapping": {},
+      "reason": "deploy",
+      "repo": "iamnaym0ri/rora",
+      "rootDirectory": "/",
+      "runtime": "V2",
+      "serviceManifest": {
+        "build": {
+          "buildCommand": null,
+          "buildEnvironment": "V3",
+          "builder": "DOCKERFILE",
+          "dockerfilePath": "infra/legal-release/backend.Dockerfile",
+          "nixpacksConfigPath": null,
+          "nixpacksPlan": null,
+          "watchPatterns": [
+            "/backend-logic/**",
+            "/shared/**",
+            "/infra/legal-release/**"
+          ]
+        },
+        "deploy": {
+          "cronSchedule": null,
+          "drainingSeconds": null,
+          "healthcheckPath": null,
+          "healthcheckTimeout": null,
+          "ipv6EgressEnabled": false,
+          "limitOverride": {
+            "containers": {
+              "cpu": 5,
+              "memoryBytes": 5000000000
+            }
+          },
+          "multiRegionConfig": {
+            "us-west2": {
+              "numReplicas": 1,
+              "stackerAssignment": null
+            }
+          },
+          "numReplicas": 1,
+          "overlapSeconds": null,
+          "preDeployCommand": null,
+          "preDeployTimeoutSeconds": null,
+          "region": null,
+          "registryCredentials": null,
+          "requiredMountPath": null,
+          "restartPolicyMaxRetries": 10,
+          "restartPolicyType": "ON_FAILURE",
+          "runtime": "V2",
+          "sleepApplication": false,
+          "startCommand": "node server.js",
+          "useLegacyStacker": false
+        }
+      },
+      "skipBuildCache": true,
+      "volumeMounts": []
+    }
+  },
+  {
+    "id": "d4c9b717-2cac-48d5-9e7d-ee0373cc3a9f",
+    "status": "SKIPPED",
+    "createdAt": "2026-11-02T05:09:40.249Z",
+    "meta": {
+      "branch": "prod-pin",
+      "buildOnly": false,
+      "commitAuthor": "iamnaym0ri",
+      "commitHash": "a69e98682a25c5ad6f5e21218ba994c8e9228e5b",
+      "commitMessage": "docs(platform-sweep-2.2.2): release 2.2.2 proposal and assembly checks (docs only; R2.2.2 = 67452fb5 + this commit)\n\nProposal: P0 (rel.mjs ci on the exact head, prior/rollback = the active API\ndeployment, expected e5fde932; prod-pin = R2.2.1), migrations 26 (5a23d17e)\nthen 27 (73112ee4) before the API with catalog checks and D-066 reads, API\nand web deploys (no worker or portal change), smoke as account 50, rollback\n27 -> API -> web -> 26. Assembly checks: legal 352 PASS, activationAllowed\nfalse; client build 9813/9813; whole vitest 3902/3902; 17/17 pgproofs (317\nchecks); every CI job run locally green. The old \"no migration\" lines in\nrelease-2-2-2-source.md are consolidated.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "fileServiceManifest": {},
+      "logsV2": true,
+      "nixpacksProviders": [],
+      "plan": "hobby",
+      "propertyFileMapping": {},
+      "reason": "deploy",
+      "repo": "iamnaym0ri/rora",
+      "rootDirectory": "/",
+      "runtime": "V2",
+      "serviceManifest": {
+        "build": {
+          "buildCommand": null,
+          "buildEnvironment": "V3",
+          "builder": "DOCKERFILE",
+          "dockerfilePath": "infra/legal-release/backend.Dockerfile",
+          "nixpacksConfigPath": null,
+          "nixpacksPlan": null,
+          "watchPatterns": [
+            "/backend-logic/**",
+            "/shared/**",
+            "/infra/legal-release/**"
+          ]
+        },
+        "deploy": {
+          "cronSchedule": null,
+          "drainingSeconds": null,
+          "healthcheckPath": null,
+          "healthcheckTimeout": null,
+          "ipv6EgressEnabled": false,
+          "limitOverride": {
+            "containers": {
+              "cpu": 5,
+              "memoryBytes": 5000000000
+            }
+          },
+          "multiRegionConfig": {
+            "us-west2": {
+              "numReplicas": 1,
+              "stackerAssignment": null
+            }
+          },
+          "numReplicas": 1,
+          "overlapSeconds": null,
+          "preDeployCommand": null,
+          "preDeployTimeoutSeconds": null,
+          "region": null,
+          "registryCredentials": null,
+          "requiredMountPath": null,
+          "restartPolicyMaxRetries": 10,
+          "restartPolicyType": "ON_FAILURE",
+          "runtime": "V2",
+          "sleepApplication": false,
+          "startCommand": "node server.js",
+          "useLegacyStacker": false
+        }
+      },
+      "skippedReason": "No changes to watched files",
+      "volumeMounts": []
+    }
+  },
+  {
+    "id": "3cd52db2-d3d7-4741-ad88-9c9680db3c9c",
+    "status": "REMOVED",
+    "createdAt": "2026-11-02T04:30:52.050Z",
+    "meta": {
+      "branch": "prod-pin",
+      "buildOnly": false,
+      "commitAuthor": "iamnaym0ri",
+      "commitHash": "a69e98682a25c5ad6f5e21218ba994c8e9228e5b",
+      "commitMessage": "docs(platform-sweep-2.2.2): release 2.2.2 proposal and assembly checks (docs only; R2.2.2 = 67452fb5 + this commit)\n\nProposal: P0 (rel.mjs ci on the exact head, prior/rollback = the active API\ndeployment, expected e5fde932; prod-pin = R2.2.1), migrations 26 (5a23d17e)\nthen 27 (73112ee4) before the API with catalog checks and D-066 reads, API\nand web deploys (no worker or portal change), smoke as account 50, rollback\n27 -> API -> web -> 26. Assembly checks: legal 352 PASS, activationAllowed\nfalse; client build 9813/9813; whole vitest 3902/3902; 17/17 pgproofs (317\nchecks); every CI job run locally green. The old \"no migration\" lines in\nrelease-2-2-2-source.md are consolidated.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "duration": 42153,
+      "fileServiceManifest": {},
+      "ignoreWatchPatterns": true,
+      "imageDigest": "sha256:f6aea561e9b10b857448e472524b9ce8b5ce3d3bd469c8e209f8aa2bacfc71ad",
+      "logsV2": true,
+      "nixpacksProviders": [],
+      "plan": "hobby",
+      "propertyFileMapping": {},
+      "reason": "deploy",
+      "repo": "iamnaym0ri/rora",
+      "rootDirectory": "/",
+      "runtime": "V2",
+      "serviceManifest": {
+        "build": {
+          "buildCommand": null,
+          "buildEnvironment": "V3",
+          "builder": "DOCKERFILE",
+          "dockerfilePath": "infra/legal-release/backend.Dockerfile",
+          "nixpacksConfigPath": null,
+          "nixpacksPlan": null,
+          "watchPatterns": [
+            "/backend-logic/**",
+            "/shared/**",
+            "/infra/legal-release/**"
+          ]
+        },
+        "deploy": {
+          "cronSchedule": null,
+          "drainingSeconds": null,
+          "healthcheckPath": null,
+          "healthcheckTimeout": null,
+          "ipv6EgressEnabled": false,
+          "limitOverride": {
+            "containers": {
+              "cpu": 5,
+              "memoryBytes": 5000000000
+            }
+          },
+          "multiRegionConfig": {
+            "us-west2": {
+              "numReplicas": 1,
+              "stackerAssignment": null
+            }
+          },
+          "numReplicas": 1,
+          "overlapSeconds": null,
+          "preDeployCommand": null,
+          "preDeployTimeoutSeconds": null,
+          "region": null,
+          "registryCredentials": null,
+          "requiredMountPath": null,
+          "restartPolicyMaxRetries": 10,
+          "restartPolicyType": "ON_FAILURE",
+          "runtime": "V2",
+          "sleepApplication": false,
+          "startCommand": "node server.js",
+          "useLegacyStacker": false
+        }
+      },
+      "skipBuildCache": true,
+      "volumeMounts": []
+    }
+  },
+  {
+    "id": "f8361b53-212c-48f2-8487-f129567585e4",
+    "status": "SKIPPED",
+    "createdAt": "2026-11-01T20:09:36.683Z",
+    "meta": {
+      "branch": "prod-pin",
+      "buildOnly": false,
+      "commitAuthor": "iamnaym0ri",
+      "commitHash": "e298456f4e6fdee3d46066e6f6bc922e0e666d42",
+      "commitMessage": "fix(platform-sweep-2.2.1): prescreen bookkeeping counts only the policy's required capabilities; re-bind the worker source\n\nLive smoke S2 (owner grant 2.2, 1 Nov): a Hub-staged PNG's L2 prescreen stored its provider answer\n(suitability.image / google.vision / completed) and the Send reused it (media_screening_results for\n(owner, sha256): 1 before, 1 after; released in ~6 s), but the job finished `failed/incomplete`, not\n`done/completed`. assess_object also records every specialist the policy does not require\n(\"unavailable_not_required\", specialist_providers.py), which is never a provider answer, and\n_run_prescreen_job required EVERY recorded capability to be completed. Now only record[\"required\"]\ndecides; a required capability with no result counts as not completed (fails closed). Bookkeeping only:\nthe prescreen decides nothing, and nothing reads the job's status (enqueue and the deletion manifest only).\n\nProof (embed-worker/proofs/prescreen_contract.py): the stub assess_object now returns \"required\" like the\nreal one (default: the capabilities given, so the existing cases are unchanged); a new case covers the live\nshape (completed + unrequired specialists -> done/completed; pending video -> provider_pending; a missing\nor failed required capability, or none required -> failed/incomplete). Against the R2.2 worker the new case\nfails with ('failed','incomplete') != ('done','completed'); with this fix 10/10; run_worker_proofs.py --ci 6/6.\n\nLegal: embed-worker/rora_embed_worker.py is a bound source, so its sourceBindings hash in\nshared/legal/release.json moves from b92851d8... (R2.2's file) to bbe3ca5a... (this file). Exactly that\none entry changes; 349 bindings; every other key byte-identical; activationAllowed=false; checkLegalRelease\n= the 4 inherited issues. The web build reads release.json only in its build-time guard (vite.config.js);\nno app source imports it. Whole backend vitest 3786/3786.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "fileServiceManifest": {},
+      "logsV2": true,
+      "nixpacksProviders": [],
+      "plan": "hobby",
+      "propertyFileMapping": {},
+      "reason": "deploy",
+      "repo": "iamnaym0ri/rora",
+      "rootDirectory": "/",
+      "runtime": "V2",
+      "serviceManifest": {
+        "build": {
+          "buildCommand": null,
+          "buildEnvironment": "V3",
+          "builder": "DOCKERFILE",
+          "dockerfilePath": "infra/legal-release/backend.Dockerfile",
+          "nixpacksConfigPath": null,
+          "nixpacksPlan": null,
+          "watchPatterns": [
+            "/backend-logic/**",
+            "/shared/**",
+            "/infra/legal-release/**"
+          ]
+        },
+        "deploy": {
+          "cronSchedule": null,
+          "drainingSeconds": null,
+          "healthcheckPath": null,
+          "healthcheckTimeout": null,
+          "ipv6EgressEnabled": false,
+          "limitOverride": {
+            "containers": {
+              "cpu": 5,
+              "memoryBytes": 5000000000
+            }
+          },
+          "multiRegionConfig": {
+            "us-west2": {
+              "numReplicas": 1,
+              "stackerAssignment": null
+            }
+          },
+          "numReplicas": 1,
+          "overlapSeconds": null,
+          "preDeployCommand": null,
+          "preDeployTimeoutSeconds": null,
+          "region": null,
+          "registryCredentials": null,
+          "requiredMountPath": null,
+          "restartPolicyMaxRetries": 10,
+          "restartPolicyType": "ON_FAILURE",
+          "runtime": "V2",
+          "sleepApplication": false,
+          "startCommand": "node server.js",
+          "useLegacyStacker": false
+        }
+      },
+      "skippedReason": "No changes to watched files",
+      "volumeMounts": []
+    }
+  },
+  {
+    "id": "e5fde932-bf87-413e-b88e-4d4589892014",
+    "status": "REMOVED",
+    "createdAt": "2026-11-01T19:56:00.657Z",
+    "meta": {
+      "branch": "prod-pin",
+      "buildOnly": false,
+      "commitAuthor": "iamnaym0ri",
+      "commitHash": "e298456f4e6fdee3d46066e6f6bc922e0e666d42",
+      "commitMessage": "fix(platform-sweep-2.2.1): prescreen bookkeeping counts only the policy's required capabilities; re-bind the worker source\n\nLive smoke S2 (owner grant 2.2, 1 Nov): a Hub-staged PNG's L2 prescreen stored its provider answer\n(suitability.image / google.vision / completed) and the Send reused it (media_screening_results for\n(owner, sha256): 1 before, 1 after; released in ~6 s), but the job finished `failed/incomplete`, not\n`done/completed`. assess_object also records every specialist the policy does not require\n(\"unavailable_not_required\", specialist_providers.py), which is never a provider answer, and\n_run_prescreen_job required EVERY recorded capability to be completed. Now only record[\"required\"]\ndecides; a required capability with no result counts as not completed (fails closed). Bookkeeping only:\nthe prescreen decides nothing, and nothing reads the job's status (enqueue and the deletion manifest only).\n\nProof (embed-worker/proofs/prescreen_contract.py): the stub assess_object now returns \"required\" like the\nreal one (default: the capabilities given, so the existing cases are unchanged); a new case covers the live\nshape (completed + unrequired specialists -> done/completed; pending video -> provider_pending; a missing\nor failed required capability, or none required -> failed/incomplete). Against the R2.2 worker the new case\nfails with ('failed','incomplete') != ('done','completed'); with this fix 10/10; run_worker_proofs.py --ci 6/6.\n\nLegal: embed-worker/rora_embed_worker.py is a bound source, so its sourceBindings hash in\nshared/legal/release.json moves from b92851d8... (R2.2's file) to bbe3ca5a... (this file). Exactly that\none entry changes; 349 bindings; every other key byte-identical; activationAllowed=false; checkLegalRelease\n= the 4 inherited issues. The web build reads release.json only in its build-time guard (vite.config.js);\nno app source imports it. Whole backend vitest 3786/3786.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "fileServiceManifest": {},
+      "ignoreWatchPatterns": true,
+      "imageDigest": "sha256:61488b46169ade1aa37ce6aa2db54db10e3ad5a286263a1b10025b0f9115c55d",
+      "logsV2": true,
+      "nixpacksProviders": [],
+      "plan": "hobby",
+      "propertyFileMapping": {},
+      "reason": "deploy",
+      "repo": "iamnaym0ri/rora",
+      "rootDirectory": "/",
+      "runtime": "V2",
+      "serviceManifest": {
+        "build": {
+          "buildCommand": null,
+          "buildEnvironment": "V3",
+          "builder": "DOCKERFILE",
+          "dockerfilePath": "infra/legal-release/backend.Dockerfile",
+          "nixpacksConfigPath": null,
+          "nixpacksPlan": null,
+          "watchPatterns": [
+            "/backend-logic/**",
+            "/shared/**",
+            "/infra/legal-release/**"
+          ]
+        },
+        "deploy": {
+          "cronSchedule": null,
+          "drainingSeconds": null,
+          "healthcheckPath": null,
+          "healthcheckTimeout": null,
+          "ipv6EgressEnabled": false,
+          "limitOverride": {
+            "containers": {
+              "cpu": 5,
+              "memoryBytes": 5000000000
+            }
+          },
+          "multiRegionConfig": {
+            "us-west2": {
+              "numReplicas": 1,
+              "stackerAssignment": null
+            }
+          },
+          "numReplicas": 1,
+          "overlapSeconds": null,
+          "preDeployCommand": null,
+          "preDeployTimeoutSeconds": null,
+          "region": null,
+          "registryCredentials": null,
+          "requiredMountPath": null,
+          "restartPolicyMaxRetries": 10,
+          "restartPolicyType": "ON_FAILURE",
+          "runtime": "V2",
+          "sleepApplication": false,
+          "startCommand": "node server.js",
+          "useLegacyStacker": false
+        }
+      },
+      "skipBuildCache": true,
+      "volumeMounts": []
+    }
+  },
+  {
+    "id": "f2b5aab7-3161-429f-ba55-8fb2b23b29e3",
+    "status": "REMOVED",
+    "createdAt": "2026-11-01T18:14:38.714Z",
+    "meta": {
+      "branch": "prod-pin",
+      "buildOnly": false,
+      "commitAuthor": "iamnaym0ri",
+      "commitHash": "1a3d4bd4c4ca8a4c861b725ea3de61cbe27c542a",
+      "commitMessage": "docs(platform-sweep-2.2): release 2.2 proposal and assembly checks (docs only; R2.2 = 768e7c85 + this commit)\n\nNothing deployed or applied. Migrations 22-25, API, worker, web and the 036 off-site steps are the owner grant (release-proposal-2-2.md).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "fileServiceManifest": {},
+      "ignoreWatchPatterns": true,
+      "imageDigest": "sha256:73d8bfd211735a4b268bbf7e9aad27fcecb179797936cfcb957d26ee3d6281aa",
+      "logsV2": true,
+      "nixpacksProviders": [],
+      "plan": "hobby",
+      "propertyFileMapping": {},
+      "reason": "deploy",
+      "repo": "iamnaym0ri/rora",
+      "rootDirectory": "/",
+      "runtime": "V2",
+      "serviceManifest": {
+        "build": {
+          "buildCommand": null,
+          "buildEnvironment": "V3",
+          "builder": "DOCKERFILE",
+          "dockerfilePath": "infra/legal-release/backend.Dockerfile",
+          "nixpacksConfigPath": null,
+          "nixpacksPlan": null,
+          "watchPatterns": [
+            "/backend-logic/**",
+            "/shared/**",
+            "/infra/legal-release/**"
+          ]
+        },
+        "deploy": {
+          "cronSchedule": null,
+          "drainingSeconds": null,
+          "healthcheckPath": null,
+          "healthcheckTimeout": null,
+          "ipv6EgressEnabled": false,
+          "limitOverride": {
+            "containers": {
+              "cpu": 5,
+              "memoryBytes": 5000000000
+            }
+          },
+          "multiRegionConfig": {
+            "us-west2": {
+              "numReplicas": 1,
+              "stackerAssignment": null
+            }
+          },
+          "numReplicas": 1,
+          "overlapSeconds": null,
+          "preDeployCommand": null,
+          "preDeployTimeoutSeconds": null,
+          "region": null,
+          "registryCredentials": null,
+          "requiredMountPath": null,
+          "restartPolicyMaxRetries": 10,
+          "restartPolicyType": "ON_FAILURE",
+          "runtime": "V2",
+          "sleepApplication": false,
+          "startCommand": "node server.js",
+          "useLegacyStacker": false
+        }
+      },
+      "skipBuildCache": true,
+      "volumeMounts": []
+    }
+  },
+  {
+    "id": "b61936ac-acf6-404a-84ed-4cd9a48aeb24",
+    "status": "REMOVED",
+    "createdAt": "2026-11-01T00:19:34.099Z",
+    "meta": {
+      "branch": "prod-pin",
+      "buildOnly": false,
+      "commitAuthor": "iamnaym0ri",
+      "commitHash": "78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd",
+      "commitMessage": "docs(platform-sweep-r): Release 2.1 proposal - R2.1 = this commit (product 4c77aa54 = server-source bea6b2a7 (iMac #1601 + REVIEW-PASS #1606: F1, F2, 062, migration 21 fa181832 with the 721-fixed rollback 9df8429a) + rora-frontend/ios PrivacyInfo.xcprivacy from ios-source 35b27392 (ios-review PASS #1600); client unchanged = R); deploy units API + embed worker + migration 21 (Apple on); no web deploy (web tree == R), no portal rebuild, no dependency change; P0 prior/rollback = the API deployment active at P0 (expected 8e384f6c), worker 853c5a44; smoke as test account 50 in private Verse 293 (F1 cover auto-release, F2 same-bytes re-upload, /health knownContent), ledgered and reversed; F3 add-ons (nvm node 22 for both legal timers, one test alert to rora-contact@rorasocial.com); store-forms PhoneNumber resolved; checks: 349/349, activationAllowed=false, client build 9813/9813 2979 modules 0 private-data findings, vitest 3704/3704, ciGate 11/11, 10 CI pgproofs incl. migration21 16/16, worker 24/24, delta secret scan 0; GitHub CI not readable here, rel.mjs ci R2.1 gates at P0; nothing deployed or applied\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "fileServiceManifest": {},
+      "logsV2": true,
+      "nixpacksProviders": [],
+      "plan": "hobby",
+      "propertyFileMapping": {},
+      "reason": "deploy",
+      "repo": "iamnaym0ri/rora",
+      "rootDirectory": "/",
+      "runtime": "V2",
+      "serviceManifest": {
+        "build": {
+          "buildCommand": null,
+          "buildEnvironment": "V3",
+          "builder": "DOCKERFILE",
+          "dockerfilePath": "infra/legal-release/backend.Dockerfile",
+          "nixpacksConfigPath": null,
+          "nixpacksPlan": null,
+          "watchPatterns": [
+            "/backend-logic/**",
+            "/shared/**",
+            "/infra/legal-release/**"
+          ]
+        },
+        "deploy": {
+          "cronSchedule": null,
+          "drainingSeconds": null,
+          "healthcheckPath": null,
+          "healthcheckTimeout": null,
+          "ipv6EgressEnabled": false,
+          "limitOverride": {
+            "containers": {
+              "cpu": 5,
+              "memoryBytes": 5000000000
+            }
+          },
+          "multiRegionConfig": {
+            "us-west2": {
+              "numReplicas": 1,
+              "stackerAssignment": null
+            }
+          },
+          "numReplicas": 1,
+          "overlapSeconds": null,
+          "preDeployCommand": null,
+          "preDeployTimeoutSeconds": null,
+          "region": null,
+          "registryCredentials": null,
+          "requiredMountPath": null,
+          "restartPolicyMaxRetries": 10,
+          "restartPolicyType": "ON_FAILURE",
+          "runtime": "V2",
+          "sleepApplication": false,
+          "startCommand": "node server.js",
+          "useLegacyStacker": false
+        }
+      },
+      "volumeMounts": []
+    }
+  },
+  {
+    "id": "98264d5f-a2ed-42cb-adf9-1ff9b8a7dde0",
+    "status": "REMOVED",
+    "createdAt": "2026-10-31T23:57:30.018Z",
+    "meta": {
+      "branch": "prod-pin",
+      "buildOnly": false,
+      "commitAuthor": "iamnaym0ri",
+      "commitHash": "78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd",
+      "commitMessage": "docs(platform-sweep-r): Release 2.1 proposal - R2.1 = this commit (product 4c77aa54 = server-source bea6b2a7 (iMac #1601 + REVIEW-PASS #1606: F1, F2, 062, migration 21 fa181832 with the 721-fixed rollback 9df8429a) + rora-frontend/ios PrivacyInfo.xcprivacy from ios-source 35b27392 (ios-review PASS #1600); client unchanged = R); deploy units API + embed worker + migration 21 (Apple on); no web deploy (web tree == R), no portal rebuild, no dependency change; P0 prior/rollback = the API deployment active at P0 (expected 8e384f6c), worker 853c5a44; smoke as test account 50 in private Verse 293 (F1 cover auto-release, F2 same-bytes re-upload, /health knownContent), ledgered and reversed; F3 add-ons (nvm node 22 for both legal timers, one test alert to rora-contact@rorasocial.com); store-forms PhoneNumber resolved; checks: 349/349, activationAllowed=false, client build 9813/9813 2979 modules 0 private-data findings, vitest 3704/3704, ciGate 11/11, 10 CI pgproofs incl. migration21 16/16, worker 24/24, delta secret scan 0; GitHub CI not readable here, rel.mjs ci R2.1 gates at P0; nothing deployed or applied\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "fileServiceManifest": {},
+      "ignoreWatchPatterns": true,
+      "imageDigest": "sha256:03a3f75b33cb6c389a7e9a2ab72bbdd33b7e86da728539303aee4c4a3e84ebdc",
+      "logsV2": true,
+      "nixpacksProviders": [],
+      "plan": "hobby",
+      "propertyFileMapping": {},
+      "reason": "deploy",
+      "repo": "iamnaym0ri/rora",
+      "rootDirectory": "/",
+      "runtime": "V2",
+      "serviceManifest": {
+        "build": {
+          "buildCommand": null,
+          "buildEnvironment": "V3",
+          "builder": "DOCKERFILE",
+          "dockerfilePath": "infra/legal-release/backend.Dockerfile",
+          "nixpacksConfigPath": null,
+          "nixpacksPlan": null,
+          "watchPatterns": [
+            "/backend-logic/**",
+            "/shared/**",
+            "/infra/legal-release/**"
+          ]
+        },
+        "deploy": {
+          "cronSchedule": null,
+          "drainingSeconds": null,
+          "healthcheckPath": null,
+          "healthcheckTimeout": null,
+          "ipv6EgressEnabled": false,
+          "limitOverride": {
+            "containers": {
+              "cpu": 5,
+              "memoryBytes": 5000000000
+            }
+          },
+          "multiRegionConfig": {
+            "us-west2": {
+              "numReplicas": 1,
+              "stackerAssignment": null
+            }
+          },
+          "numReplicas": 1,
+          "overlapSeconds": null,
+          "preDeployCommand": null,
+          "preDeployTimeoutSeconds": null,
+          "region": null,
+          "registryCredentials": null,
+          "requiredMountPath": null,
+          "restartPolicyMaxRetries": 10,
+          "restartPolicyType": "ON_FAILURE",
+          "runtime": "V2",
+          "sleepApplication": false,
+          "startCommand": "node server.js",
+          "useLegacyStacker": false
+        }
+      },
+      "skipBuildCache": true,
+      "volumeMounts": []
+    }
+  },
+  {
+    "id": "8e384f6c-50c9-4910-8d6d-733d62256560",
+    "status": "REMOVED",
+    "createdAt": "2026-10-31T22:03:08.169Z",
+    "meta": {
+      "branch": "prod-pin",
+      "buildOnly": false,
+      "commitAuthor": "iamnaym0ri",
+      "commitHash": "85b10e22ccc7936024b58d116487b95e304f324a",
+      "commitMessage": "docs(platform-sweep-r): Release 2 proposal REVISION 2 - R = this commit (product 154619f0: server 8736a8b3 #1575 + client cfb9e32d #1579/#1580 (CI fix, R3C-5/6, PS-UX-IOS-720) + iOS 2f5ea072 #1442 + legal v2 by path from 4731119a + portal dist b91c9bc0 + catalog interimNotices release-2-interim from coord b3524ff2); rev 1 68c9945a never deployed (CI red #1551); P0 rollback = the API deployment active at P0; off-host backup to offsite-backups per runbook; LEGAL-SLIP-1 (v2 backup text) for decision; store-forms.md; checks: 349/349, activationAllowed=false, build 9813/9813, lint 0 errors, Phase 6 39/39, vitest 3696/3696, security node 11/11 + 9 pgproofs, step L unchanged; GitHub CI not readable here, rel.mjs ci R gates at P0; nothing deployed or applied\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "fileServiceManifest": {},
+      "ignoreWatchPatterns": true,
+      "imageDigest": "sha256:13710c003b8eb1b61f3bd7bf6f4d15af1f63dd73530aa9f71a48a05f86af17e6",
+      "logsV2": true,
+      "nixpacksProviders": [],
+      "patchId": "c2b8c7cc-f867-4be3-9082-5b6182840ce5",
+      "plan": "hobby",
+      "propertyFileMapping": {},
+      "reason": "deploy",
+      "repo": "iamnaym0ri/rora",
+      "rootDirectory": "/",
+      "runtime": "V2",
+      "serviceManifest": {
+        "build": {
+          "buildCommand": null,
+          "buildEnvironment": "V3",
+          "builder": "DOCKERFILE",
+          "dockerfilePath": "infra/legal-release/backend.Dockerfile",
+          "nixpacksConfigPath": null,
+          "nixpacksPlan": null,
+          "watchPatterns": [
+            "/backend-logic/**",
+            "/shared/**",
+            "/infra/legal-release/**"
+          ]
+        },
+        "deploy": {
+          "cronSchedule": null,
+          "drainingSeconds": null,
+          "healthcheckPath": null,
+          "healthcheckTimeout": null,
+          "ipv6EgressEnabled": false,
+          "limitOverride": {
+            "containers": {
+              "cpu": 5,
+              "memoryBytes": 5000000000
+            }
+          },
+          "multiRegionConfig": {
+            "us-west2": {
+              "numReplicas": 1,
+              "stackerAssignment": null
+            }
+          },
+          "numReplicas": 1,
+          "overlapSeconds": null,
+          "preDeployCommand": null,
+          "preDeployTimeoutSeconds": null,
+          "region": null,
+          "registryCredentials": null,
+          "requiredMountPath": null,
+          "restartPolicyMaxRetries": 10,
+          "restartPolicyType": "ON_FAILURE",
+          "runtime": "V2",
+          "sleepApplication": false,
+          "startCommand": "node server.js",
+          "useLegacyStacker": false
+        }
+      },
+      "volumeMounts": []
+    }
+  },
+  {
+    "id": "12122ddd-eab9-4dd8-b194-16d02cc7b31a",
+    "status": "REMOVED",
+    "createdAt": "2026-10-31T22:01:20.133Z",
+    "meta": {
+      "branch": "prod-pin",
+      "buildOnly": false,
+      "commitAuthor": "iamnaym0ri",
+      "commitHash": "85b10e22ccc7936024b58d116487b95e304f324a",
+      "commitMessage": "docs(platform-sweep-r): Release 2 proposal REVISION 2 - R = this commit (product 154619f0: server 8736a8b3 #1575 + client cfb9e32d #1579/#1580 (CI fix, R3C-5/6, PS-UX-IOS-720) + iOS 2f5ea072 #1442 + legal v2 by path from 4731119a + portal dist b91c9bc0 + catalog interimNotices release-2-interim from coord b3524ff2); rev 1 68c9945a never deployed (CI red #1551); P0 rollback = the API deployment active at P0; off-host backup to offsite-backups per runbook; LEGAL-SLIP-1 (v2 backup text) for decision; store-forms.md; checks: 349/349, activationAllowed=false, build 9813/9813, lint 0 errors, Phase 6 39/39, vitest 3696/3696, security node 11/11 + 9 pgproofs, step L unchanged; GitHub CI not readable here, rel.mjs ci R gates at P0; nothing deployed or applied\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "fileServiceManifest": {},
+      "ignoreWatchPatterns": true,
+      "imageDigest": "sha256:52218ab845ce06006bbaacfefbecff763f5ac4c5886e936f88fecbb9c60d0ab1",
+      "logsV2": true,
+      "nixpacksProviders": [],
+      "patchId": "f630efdd-91c3-4121-a78c-888cecd49ddf",
+      "plan": "hobby",
+      "propertyFileMapping": {},
+      "reason": "deploy",
+      "repo": "iamnaym0ri/rora",
+      "rootDirectory": "/",
+      "runtime": "V2",
+      "serviceManifest": {
+        "build": {
+          "buildCommand": null,
+          "buildEnvironment": "V3",
+          "builder": "DOCKERFILE",
+          "dockerfilePath": "infra/legal-release/backend.Dockerfile",
+          "nixpacksConfigPath": null,
+          "nixpacksPlan": null,
+          "watchPatterns": [
+            "/backend-logic/**",
+            "/shared/**",
+            "/infra/legal-release/**"
+          ]
+        },
+        "deploy": {
+          "cronSchedule": null,
+          "drainingSeconds": null,
+          "healthcheckPath": null,
+          "healthcheckTimeout": null,
+          "ipv6EgressEnabled": false,
+          "limitOverride": {
+            "containers": {
+              "cpu": 5,
+              "memoryBytes": 5000000000
+            }
+          },
+          "multiRegionConfig": {
+            "us-west2": {
+              "numReplicas": 1,
+              "stackerAssignment": null
+            }
+          },
+          "numReplicas": 1,
+          "overlapSeconds": null,
+          "preDeployCommand": null,
+          "preDeployTimeoutSeconds": null,
+          "region": null,
+          "registryCredentials": null,
+          "requiredMountPath": null,
+          "restartPolicyMaxRetries": 10,
+          "restartPolicyType": "ON_FAILURE",
+          "runtime": "V2",
+          "sleepApplication": false,
+          "startCommand": "node server.js",
+          "useLegacyStacker": false
+        }
+      },
+      "volumeMounts": []
+    }
+  },
+  {
+    "id": "bdcb62f2-92b8-4b96-9bbd-1be134fbba48",
+    "status": "SKIPPED",
+    "createdAt": "2026-10-31T21:29:02.789Z",
+    "meta": {
+      "branch": "prod-pin",
+      "buildOnly": false,
+      "commitAuthor": "iamnaym0ri",
+      "commitHash": "85b10e22ccc7936024b58d116487b95e304f324a",
+      "commitMessage": "docs(platform-sweep-r): Release 2 proposal REVISION 2 - R = this commit (product 154619f0: server 8736a8b3 #1575 + client cfb9e32d #1579/#1580 (CI fix, R3C-5/6, PS-UX-IOS-720) + iOS 2f5ea072 #1442 + legal v2 by path from 4731119a + portal dist b91c9bc0 + catalog interimNotices release-2-interim from coord b3524ff2); rev 1 68c9945a never deployed (CI red #1551); P0 rollback = the API deployment active at P0; off-host backup to offsite-backups per runbook; LEGAL-SLIP-1 (v2 backup text) for decision; store-forms.md; checks: 349/349, activationAllowed=false, build 9813/9813, lint 0 errors, Phase 6 39/39, vitest 3696/3696, security node 11/11 + 9 pgproofs, step L unchanged; GitHub CI not readable here, rel.mjs ci R gates at P0; nothing deployed or applied\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "fileServiceManifest": {},
+      "logsV2": true,
+      "nixpacksProviders": [],
+      "plan": "hobby",
+      "propertyFileMapping": {},
+      "reason": "deploy",
+      "repo": "iamnaym0ri/rora",
+      "rootDirectory": "/",
+      "runtime": "V2",
+      "serviceManifest": {
+        "build": {
+          "buildCommand": null,
+          "buildEnvironment": "V3",
+          "builder": "DOCKERFILE",
+          "dockerfilePath": "infra/legal-release/backend.Dockerfile",
+          "nixpacksConfigPath": null,
+          "nixpacksPlan": null,
+          "watchPatterns": [
+            "/backend-logic/**",
+            "/shared/**",
+            "/infra/legal-release/**"
+          ]
+        },
+        "deploy": {
+          "cronSchedule": null,
+          "drainingSeconds": null,
+          "healthcheckPath": null,
+          "healthcheckTimeout": null,
+          "ipv6EgressEnabled": false,
+          "limitOverride": {
+            "containers": {
+              "cpu": 5,
+              "memoryBytes": 5000000000
+            }
+          },
+          "multiRegionConfig": {
+            "us-west2": {
+              "numReplicas": 1,
+              "stackerAssignment": null
+            }
+          },
+          "numReplicas": 1,
+          "overlapSeconds": null,
+          "preDeployCommand": null,
+          "preDeployTimeoutSeconds": null,
+          "region": null,
+          "registryCredentials": null,
+          "requiredMountPath": null,
+          "restartPolicyMaxRetries": 10,
+          "restartPolicyType": "ON_FAILURE",
+          "runtime": "V2",
+          "sleepApplication": false,
+          "startCommand": "node server.js",
+          "useLegacyStacker": false
+        }
+      },
+      "skippedReason": "No changes to watched files",
+      "volumeMounts": []
+    }
+  },
+  {
+    "id": "63caf485-0b0b-4f20-b5f2-c2adbb2e8b56",
+    "status": "REMOVED",
+    "createdAt": "2026-10-31T20:37:44.595Z",
+    "meta": {
+      "branch": "prod-pin",
+      "buildOnly": false,
+      "commitAuthor": "iamnaym0ri",
+      "commitHash": "85b10e22ccc7936024b58d116487b95e304f324a",
+      "commitMessage": "docs(platform-sweep-r): Release 2 proposal REVISION 2 - R = this commit (product 154619f0: server 8736a8b3 #1575 + client cfb9e32d #1579/#1580 (CI fix, R3C-5/6, PS-UX-IOS-720) + iOS 2f5ea072 #1442 + legal v2 by path from 4731119a + portal dist b91c9bc0 + catalog interimNotices release-2-interim from coord b3524ff2); rev 1 68c9945a never deployed (CI red #1551); P0 rollback = the API deployment active at P0; off-host backup to offsite-backups per runbook; LEGAL-SLIP-1 (v2 backup text) for decision; store-forms.md; checks: 349/349, activationAllowed=false, build 9813/9813, lint 0 errors, Phase 6 39/39, vitest 3696/3696, security node 11/11 + 9 pgproofs, step L unchanged; GitHub CI not readable here, rel.mjs ci R gates at P0; nothing deployed or applied\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "duration": 5041,
+      "fileServiceManifest": {},
+      "ignoreWatchPatterns": true,
+      "imageDigest": "sha256:239194561d6e6c66703df88530cf1f04253819818ab734ba86745aaa5ed2609d",
+      "logsV2": true,
+      "nixpacksProviders": [],
+      "plan": "hobby",
+      "propertyFileMapping": {},
+      "reason": "deploy",
+      "repo": "iamnaym0ri/rora",
+      "rootDirectory": "/",
+      "runtime": "V2",
+      "serviceManifest": {
+        "build": {
+          "buildCommand": null,
+          "buildEnvironment": "V3",
+          "builder": "DOCKERFILE",
+          "dockerfilePath": "infra/legal-release/backend.Dockerfile",
+          "nixpacksConfigPath": null,
+          "nixpacksPlan": null,
+          "watchPatterns": [
+            "/backend-logic/**",
+            "/shared/**",
+            "/infra/legal-release/**"
+          ]
+        },
+        "deploy": {
+          "cronSchedule": null,
+          "drainingSeconds": null,
+          "healthcheckPath": null,
+          "healthcheckTimeout": null,
+          "ipv6EgressEnabled": false,
+          "limitOverride": {
+            "containers": {
+              "cpu": 5,
+              "memoryBytes": 5000000000
+            }
+          },
+          "multiRegionConfig": {
+            "us-west2": {
+              "numReplicas": 1,
+              "stackerAssignment": null
+            }
+          },
+          "numReplicas": 1,
+          "overlapSeconds": null,
+          "preDeployCommand": null,
+          "preDeployTimeoutSeconds": null,
+          "region": null,
+          "registryCredentials": null,
+          "requiredMountPath": null,
+          "restartPolicyMaxRetries": 10,
+          "restartPolicyType": "ON_FAILURE",
+          "runtime": "V2",
+          "sleepApplication": false,
+          "startCommand": "node server.js",
+          "useLegacyStacker": false
+        }
+      },
+      "skipBuildCache": true,
+      "volumeMounts": []
+    }
+  },
+  {
+    "id": "e192f47f-944f-4daa-a917-90f943774d8b",
+    "status": "REMOVED",
+    "createdAt": "2026-10-31T17:56:30.654Z",
+    "meta": {
+      "branch": "prod-pin",
+      "buildOnly": false,
+      "commitAuthor": "iamnaym0ri",
+      "commitHash": "662e3cf2f48468b657189c424bf9c95a12ab5f41",
+      "commitMessage": "build(platform-sweep-r): Release 1 admin portal dist rebuilt from the reviewed L1 portal source (656d99b1) under check_go admin-portal-build\n\nnpm ci + vite build in rora-admin-portal; only backend-logic/priv-portal-dist\nchanges (node_modules ignored).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "fileServiceManifest": {},
+      "ignoreWatchPatterns": true,
+      "imageDigest": "sha256:3b91303eba0df050a2d3fde33a56da0018543377a404c1923df181413cf0d1a4",
+      "logsV2": true,
+      "nixpacksProviders": [],
+      "patchId": "95708dc7-765c-44a7-8c86-f2dcec260f6f",
+      "plan": "hobby",
+      "propertyFileMapping": {},
+      "reason": "deploy",
+      "repo": "iamnaym0ri/rora",
+      "rootDirectory": "/",
+      "runtime": "V2",
+      "serviceManifest": {
+        "build": {
+          "buildCommand": null,
+          "buildEnvironment": "V3",
+          "builder": "DOCKERFILE",
+          "dockerfilePath": "infra/legal-release/backend.Dockerfile",
+          "nixpacksConfigPath": null,
+          "nixpacksPlan": null,
+          "watchPatterns": [
+            "/backend-logic/**",
+            "/shared/**",
+            "/infra/legal-release/**"
+          ]
+        },
+        "deploy": {
+          "cronSchedule": null,
+          "drainingSeconds": null,
+          "healthcheckPath": null,
+          "healthcheckTimeout": null,
+          "ipv6EgressEnabled": false,
+          "limitOverride": {
+            "containers": {
+              "cpu": 5,
+              "memoryBytes": 5000000000
+            }
+          },
+          "multiRegionConfig": {
+            "us-west2": {
+              "numReplicas": 1,
+              "stackerAssignment": null
+            }
+          },
+          "numReplicas": 1,
+          "overlapSeconds": null,
+          "preDeployCommand": null,
+          "preDeployTimeoutSeconds": null,
+          "region": null,
+          "registryCredentials": null,
+          "requiredMountPath": null,
+          "restartPolicyMaxRetries": 10,
+          "restartPolicyType": "ON_FAILURE",
+          "runtime": "V2",
+          "sleepApplication": false,
+          "startCommand": "node server.js",
+          "useLegacyStacker": false
+        }
+      },
+      "volumeMounts": []
+    }
+  },
+  {
+    "id": "724afc3a-8ad4-41ea-8872-2db45dbd4218",
+    "status": "REMOVED",
+    "createdAt": "2026-10-29T23:52:56.858Z",
+    "meta": {
+      "branch": "prod-pin",
+      "buildOnly": false,
+      "commitAuthor": "iamnaym0ri",
+      "commitHash": "662e3cf2f48468b657189c424bf9c95a12ab5f41",
+      "commitMessage": "build(platform-sweep-r): Release 1 admin portal dist rebuilt from the reviewed L1 portal source (656d99b1) under check_go admin-portal-build\n\nnpm ci + vite build in rora-admin-portal; only backend-logic/priv-portal-dist\nchanges (node_modules ignored).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "fileServiceManifest": {},
+      "ignoreWatchPatterns": true,
+      "imageDigest": "sha256:3b91303eba0df050a2d3fde33a56da0018543377a404c1923df181413cf0d1a4",
+      "logsV2": true,
+      "nixpacksProviders": [],
+      "patchId": "5b95bd18-28be-47c9-ad31-479d1fa5c408",
+      "plan": "hobby",
+      "propertyFileMapping": {},
+      "reason": "deploy",
+      "repo": "iamnaym0ri/rora",
+      "rootDirectory": "/",
+      "runtime": "V2",
+      "serviceManifest": {
+        "build": {
+          "buildCommand": null,
+          "buildEnvironment": "V3",
+          "builder": "DOCKERFILE",
+          "dockerfilePath": "infra/legal-release/backend.Dockerfile",
+          "nixpacksConfigPath": null,
+          "nixpacksPlan": null,
+          "watchPatterns": [
+            "/backend-logic/**",
+            "/shared/**",
+            "/infra/legal-release/**"
+          ]
+        },
+        "deploy": {
+          "cronSchedule": null,
+          "drainingSeconds": null,
+          "healthcheckPath": null,
+          "healthcheckTimeout": null,
+          "ipv6EgressEnabled": false,
+          "limitOverride": {
+            "containers": {
+              "cpu": 5,
+              "memoryBytes": 5000000000
+            }
+          },
+          "multiRegionConfig": {
+            "us-west2": {
+              "numReplicas": 1,
+              "stackerAssignment": null
+            }
+          },
+          "numReplicas": 1,
+          "overlapSeconds": null,
+          "preDeployCommand": null,
+          "preDeployTimeoutSeconds": null,
+          "region": null,
+          "registryCredentials": null,
+          "requiredMountPath": null,
+          "restartPolicyMaxRetries": 10,
+          "restartPolicyType": "ON_FAILURE",
+          "runtime": "V2",
+          "sleepApplication": false,
+          "startCommand": "node server.js",
+          "useLegacyStacker": false
+        }
+      },
+      "volumeMounts": []
+    }
+  },
+  {
+    "id": "a2063235-bf8c-438b-8f43-84d37ac0edab",
+    "status": "SKIPPED",
+    "createdAt": "2026-10-29T20:33:31.921Z",
+    "meta": {
+      "branch": "prod-pin",
+      "buildOnly": false,
+      "commitAuthor": "iamnaym0ri",
+      "commitHash": "662e3cf2f48468b657189c424bf9c95a12ab5f41",
+      "commitMessage": "build(platform-sweep-r): Release 1 admin portal dist rebuilt from the reviewed L1 portal source (656d99b1) under check_go admin-portal-build\n\nnpm ci + vite build in rora-admin-portal; only backend-logic/priv-portal-dist\nchanges (node_modules ignored).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "fileServiceManifest": {},
+      "logsV2": true,
+      "nixpacksProviders": [],
+      "plan": "hobby",
+      "propertyFileMapping": {},
+      "reason": "deploy",
+      "repo": "iamnaym0ri/rora",
+      "rootDirectory": "/",
+      "runtime": "V2",
+      "serviceManifest": {
+        "build": {
+          "buildCommand": null,
+          "buildEnvironment": "V3",
+          "builder": "DOCKERFILE",
+          "dockerfilePath": "infra/legal-release/backend.Dockerfile",
+          "nixpacksConfigPath": null,
+          "nixpacksPlan": null,
+          "watchPatterns": [
+            "/backend-logic/**",
+            "/shared/**",
+            "/infra/legal-release/**"
+          ]
+        },
+        "deploy": {
+          "cronSchedule": null,
+          "drainingSeconds": null,
+          "healthcheckPath": null,
+          "healthcheckTimeout": null,
+          "ipv6EgressEnabled": false,
+          "limitOverride": {
+            "containers": {
+              "cpu": 5,
+              "memoryBytes": 5000000000
+            }
+          },
+          "multiRegionConfig": {
+            "us-west2": {
+              "numReplicas": 1,
+              "stackerAssignment": null
+            }
+          },
+          "numReplicas": 1,
+          "overlapSeconds": null,
+          "preDeployCommand": null,
+          "preDeployTimeoutSeconds": null,
+          "region": null,
+          "registryCredentials": null,
+          "requiredMountPath": null,
+          "restartPolicyMaxRetries": 10,
+          "restartPolicyType": "ON_FAILURE",
+          "runtime": "V2",
+          "sleepApplication": false,
+          "startCommand": "node server.js",
+          "useLegacyStacker": false
+        }
+      },
+      "skippedReason": "No changes to watched files",
+      "volumeMounts": []
+    }
+  },
+  {
+    "id": "7078c707-b0ad-4a88-8f7a-5bcdfd9a5c1b",
+    "status": "REMOVED",
+    "createdAt": "2026-10-29T20:12:35.599Z",
+    "meta": {
+      "branch": "prod-pin",
+      "buildOnly": false,
+      "commitAuthor": "iamnaym0ri",
+      "commitHash": "662e3cf2f48468b657189c424bf9c95a12ab5f41",
+      "commitMessage": "build(platform-sweep-r): Release 1 admin portal dist rebuilt from the reviewed L1 portal source (656d99b1) under check_go admin-portal-build\n\nnpm ci + vite build in rora-admin-portal; only backend-logic/priv-portal-dist\nchanges (node_modules ignored).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "fileServiceManifest": {},
+      "ignoreWatchPatterns": true,
+      "imageDigest": "sha256:3b91303eba0df050a2d3fde33a56da0018543377a404c1923df181413cf0d1a4",
+      "logsV2": true,
+      "nixpacksProviders": [],
+      "plan": "hobby",
+      "propertyFileMapping": {},
+      "reason": "deploy",
+      "repo": "iamnaym0ri/rora",
+      "rootDirectory": "/",
+      "runtime": "V2",
+      "serviceManifest": {
+        "build": {
+          "buildCommand": null,
+          "buildEnvironment": "V3",
+          "builder": "DOCKERFILE",
+          "dockerfilePath": "infra/legal-release/backend.Dockerfile",
+          "nixpacksConfigPath": null,
+          "nixpacksPlan": null,
+          "watchPatterns": [
+            "/backend-logic/**",
+            "/shared/**",
+            "/infra/legal-release/**"
+          ]
+        },
+        "deploy": {
+          "cronSchedule": null,
+          "drainingSeconds": null,
+          "healthcheckPath": null,
+          "healthcheckTimeout": null,
+          "ipv6EgressEnabled": false,
+          "limitOverride": {
+            "containers": {
+              "cpu": 5,
+              "memoryBytes": 5000000000
+            }
+          },
+          "multiRegionConfig": {
+            "us-west2": {
+              "numReplicas": 1,
+              "stackerAssignment": null
+            }
+          },
+          "numReplicas": 1,
+          "overlapSeconds": null,
+          "preDeployCommand": null,
+          "preDeployTimeoutSeconds": null,
+          "region": null,
+          "registryCredentials": null,
+          "requiredMountPath": null,
+          "restartPolicyMaxRetries": 10,
+          "restartPolicyType": "ON_FAILURE",
+          "runtime": "V2",
+          "sleepApplication": false,
+          "startCommand": "node server.js",
+          "useLegacyStacker": false
+        }
+      },
+      "skipBuildCache": true,
+      "volumeMounts": []
+    }
+  },
+  {
+    "id": "c2a5d425-dece-4a08-8ce6-0e93f4e743aa",
+    "status": "REMOVED",
+    "createdAt": "2026-10-29T19:59:02.329Z",
+    "meta": {
+      "branch": "prod-pin",
+      "buildOnly": false,
+      "commitAuthor": "iamnaym0ri",
+      "commitHash": "76f721a63c5261de555501afd6469f12a494b2bb",
+      "commitMessage": "fix(portal): refuse a weak password before the admin step-up, not after\n\nCreating an Admin from the portal failed four times on 2026-10-28\n(22:04-22:06Z, runs 120-123) with \"Password must contain a number;\nPassword must contain a symbol\". The create form never stated the\npolicy, and the server checks it only after the root operator's\npassword + TOTP step-up and the execution intent have been spent.\nrunCreateAccount also swallowed the refusal, so the step-up panel\ncleared its fields as if the account had been made, and the message\nlanded below it.\n\n- Mirror PASSWORD_POLICY / validatePasswordPolicy (backend contracts,\n  messages included) in src/lib/passwordPolicy.js; check it before the\n  step-up opens, and before a credential reset is armed.\n- Show the policy under both password fields (outside the label, linked\n  with aria-describedby, so the field's name stays \"Password\").\n- Rethrow the create refusal so the step-up panel shows it in place and\n  keeps the reason and acknowledgement.\n- Rebuild priv-portal-dist. An unmodified build of 87ede232 reproduced\n  the shipped bundle byte for byte, so the new bundle carries only this\n  change.\n\nThe server-side order (policy checked after the intent is consumed) is\nunchanged: privilegeRouter.js is legally bound, and the portal now keeps\na weak password from reaching it. No file in shared/legal/release.json\nsourceBindings is touched.\n\nTests: accounts-create-admin.spec.ts gains two cases, both failing on\nthe old screen and passing on the new; full portal visual suite 29/29.\nPortal policy matches validatePasswordPolicy on 11 inputs.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "fileServiceManifest": {},
+      "ignoreWatchPatterns": true,
+      "imageDigest": "sha256:26e96ba3f5736af4f01517cd3f7514742711031587019721bee1ce665edd719c",
+      "logsV2": true,
+      "nixpacksProviders": [],
+      "patchId": "87f524c6-d3a5-4d43-9dc3-eb1a607d5832",
+      "plan": "hobby",
+      "propertyFileMapping": {},
+      "reason": "deploy",
+      "repo": "iamnaym0ri/rora",
+      "rootDirectory": "/",
+      "runtime": "V2",
+      "serviceManifest": {
+        "build": {
+          "buildCommand": null,
+          "buildEnvironment": "V3",
+          "builder": "DOCKERFILE",
+          "dockerfilePath": "infra/legal-release/backend.Dockerfile",
+          "nixpacksConfigPath": null,
+          "nixpacksPlan": null,
+          "watchPatterns": [
+            "/backend-logic/**",
+            "/shared/**",
+            "/infra/legal-release/**"
+          ]
+        },
+        "deploy": {
+          "cronSchedule": null,
+          "drainingSeconds": null,
+          "healthcheckPath": null,
+          "healthcheckTimeout": null,
+          "ipv6EgressEnabled": false,
+          "limitOverride": {
+            "containers": {
+              "cpu": 5,
+              "memoryBytes": 5000000000
+            }
+          },
+          "multiRegionConfig": {
+            "us-west2": {
+              "numReplicas": 1,
+              "stackerAssignment": null
+            }
+          },
+          "numReplicas": 1,
+          "overlapSeconds": null,
+          "preDeployCommand": null,
+          "preDeployTimeoutSeconds": null,
+          "region": null,
+          "registryCredentials": null,
+          "requiredMountPath": null,
+          "restartPolicyMaxRetries": 10,
+          "restartPolicyType": "ON_FAILURE",
+          "runtime": "V2",
+          "sleepApplication": false,
+          "startCommand": "node server.js",
+          "useLegacyStacker": false
+        }
+      },
+      "volumeMounts": []
+    }
+  },
+  {
+    "id": "8bb1a0cd-e29c-45a2-b881-a1c11fc3105e",
+    "status": "REMOVED",
+    "createdAt": "2026-10-28T22:23:24.528Z",
+    "meta": {
+      "branch": "main",
+      "buildOnly": false,
+      "commitAuthor": "iamnaym0ri",
+      "commitHash": "76f721a63c5261de555501afd6469f12a494b2bb",
+      "commitMessage": "fix(portal): refuse a weak password before the admin step-up, not after\n\nCreating an Admin from the portal failed four times on 2026-10-28\n(22:04-22:06Z, runs 120-123) with \"Password must contain a number;\nPassword must contain a symbol\". The create form never stated the\npolicy, and the server checks it only after the root operator's\npassword + TOTP step-up and the execution intent have been spent.\nrunCreateAccount also swallowed the refusal, so the step-up panel\ncleared its fields as if the account had been made, and the message\nlanded below it.\n\n- Mirror PASSWORD_POLICY / validatePasswordPolicy (backend contracts,\n  messages included) in src/lib/passwordPolicy.js; check it before the\n  step-up opens, and before a credential reset is armed.\n- Show the policy under both password fields (outside the label, linked\n  with aria-describedby, so the field's name stays \"Password\").\n- Rethrow the create refusal so the step-up panel shows it in place and\n  keeps the reason and acknowledgement.\n- Rebuild priv-portal-dist. An unmodified build of 87ede232 reproduced\n  the shipped bundle byte for byte, so the new bundle carries only this\n  change.\n\nThe server-side order (policy checked after the intent is consumed) is\nunchanged: privilegeRouter.js is legally bound, and the portal now keeps\na weak password from reaching it. No file in shared/legal/release.json\nsourceBindings is touched.\n\nTests: accounts-create-admin.spec.ts gains two cases, both failing on\nthe old screen and passing on the new; full portal visual suite 29/29.\nPortal policy matches validatePasswordPolicy on 11 inputs.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "fileServiceManifest": {},
+      "ignoreWatchPatterns": true,
+      "imageDigest": "sha256:26e96ba3f5736af4f01517cd3f7514742711031587019721bee1ce665edd719c",
+      "logsV2": true,
+      "nixpacksProviders": [],
+      "plan": "hobby",
+      "propertyFileMapping": {},
+      "reason": "deploy",
+      "repo": "iamnaym0ri/rora",
+      "rootDirectory": "/",
+      "runtime": "V2",
+      "serviceManifest": {
+        "build": {
+          "buildCommand": null,
+          "buildEnvironment": "V3",
+          "builder": "DOCKERFILE",
+          "dockerfilePath": "infra/legal-release/backend.Dockerfile",
+          "nixpacksConfigPath": null,
+          "nixpacksPlan": null,
+          "watchPatterns": [
+            "/backend-logic/**",
+            "/shared/**",
+            "/infra/legal-release/**"
+          ]
+        },
+        "deploy": {
+          "cronSchedule": null,
+          "drainingSeconds": null,
+          "healthcheckPath": null,
+          "healthcheckTimeout": null,
+          "ipv6EgressEnabled": false,
+          "limitOverride": {
+            "containers": {
+              "cpu": 5,
+              "memoryBytes": 5000000000
+            }
+          },
+          "multiRegionConfig": {
+            "us-west2": {
+              "numReplicas": 1,
+              "stackerAssignment": null
+            }
+          },
+          "numReplicas": 1,
+          "overlapSeconds": null,
+          "preDeployCommand": null,
+          "preDeployTimeoutSeconds": null,
+          "region": null,
+          "registryCredentials": null,
+          "requiredMountPath": null,
+          "restartPolicyMaxRetries": 10,
+          "restartPolicyType": "ON_FAILURE",
+          "runtime": "V2",
+          "sleepApplication": false,
+          "startCommand": "node server.js",
+          "useLegacyStacker": false
+        }
+      },
+      "skipBuildCache": true,
+      "volumeMounts": []
+    }
+  },
+  {
+    "id": "c4ee5334-20d9-4b64-872c-07b17f99f1ee",
+    "status": "REMOVED",
+    "createdAt": "2026-10-28T06:40:37.789Z",
+    "meta": {
+      "branch": "main",
+      "buildOnly": false,
+      "commitAuthor": "iamnaym0ri",
+      "commitHash": "87ede2323246258f94a8b6c5f22a38c820ee956f",
+      "commitMessage": "fix(verse-members): roster pictures go through the Media Gateway\n\nThe Command Panel's People list and the Channel Hub member rail read\nlistVerseMembershipsForRail, which returned profiledata.pfp as stored. A Verse\nprofile saved before Storage went private holds the direct Storage URL, which\nno longer loads, so older Verses (Another Lay, anShow, arch, caser, chatC,\nMyArchive, shower and others) showed the default picture for everyone.\n\nThe roster now projects each picture the way every other profile picture is\nprojected: Resource descriptors become the rendition gate, Storage URLs become\nMedia Gateway URLs (resolveProfilePicture), and the retired Pinterest default\nbecomes null so the client draws Rora's default. No stored row changes.\n\nLegal binding for verseModel.js refreshed (349 bindings, activationAllowed\nfalse, only the 4 inherited issues).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+      "duration": 56564,
+      "fileServiceManifest": {},
+      "ignoreWatchPatterns": true,
+      "imageDigest": "sha256:c854428691b8bf27330a10993884046731913cc8463101c60095fdb1a21bd02d",
+      "logsV2": true,
+      "nixpacksProviders": [],
+      "plan": "hobby",
+      "propertyFileMapping": {},
+      "reason": "deploy",
+      "repo": "iamnaym0ri/rora",
+      "rootDirectory": "/",
+      "runtime": "V2",
+      "serviceManifest": {
+        "build": {
+          "buildCommand": null,
+          "buildEnvironment": "V3",
+          "builder": "DOCKERFILE",
+          "dockerfilePath": "infra/legal-release/backend.Dockerfile",
+          "nixpacksConfigPath": null,
+          "nixpacksPlan": null,
+          "watchPatterns": [
+            "/backend-logic/**",
+            "/shared/**",
+            "/infra/legal-release/**"
+          ]
+        },
+        "deploy": {
+          "cronSchedule": null,
+          "drainingSeconds": null,
+          "healthcheckPath": null,
+          "healthcheckTimeout": null,
+          "ipv6EgressEnabled": false,
+          "limitOverride": {
+            "containers": {
+              "cpu": 5,
+              "memoryBytes": 5000000000
+            }
+          },
+          "multiRegionConfig": {
+            "us-west2": {
+              "numReplicas": 1,
+              "stackerAssignment": null
+            }
+          },
+          "numReplicas": 1,
+          "overlapSeconds": null,
+          "preDeployCommand": null,
+          "preDeployTimeoutSeconds": null,
+          "region": null,
+          "registryCredentials": null,
+          "requiredMountPath": null,
+          "restartPolicyMaxRetries": 10,
+          "restartPolicyType": "ON_FAILURE",
+          "runtime": "V2",
+          "sleepApplication": false,
+          "startCommand": "node server.js",
+          "useLegacyStacker": false
+        }
+      },
+      "skipBuildCache": true,
+      "volumeMounts": []
+    }
+  }
+]

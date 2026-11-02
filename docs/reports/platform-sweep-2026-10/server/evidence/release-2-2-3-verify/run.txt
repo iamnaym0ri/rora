@@ -1,0 +1,169 @@
+{
+ "pass": true,
+ "who": {
+  "u": "rora_audit_ro",
+  "ro": "on",
+  "v": "17.6"
+ },
+ "passed": 597,
+ "failed": 0,
+ "byMig": {
+  "22": [
+   89,
+   0
+  ],
+  "23": [
+   66,
+   0
+  ],
+  "24": [
+   262,
+   0
+  ],
+  "25": [
+   59,
+   0
+  ],
+  "26": [
+   50,
+   0
+  ],
+  "27": [
+   50,
+   0
+  ],
+  "28": [
+   8,
+   0
+  ],
+  "29": [
+   13,
+   0
+  ]
+ },
+ "parsed": {
+  "22": {
+   "tables": 2,
+   "rls": 2,
+   "indexes": 2,
+   "triggers": 2,
+   "functions": 3,
+   "columns": 3,
+   "grants": 62,
+   "unparsed": 0
+  },
+  "23": {
+   "tables": 1,
+   "rls": 1,
+   "indexes": 4,
+   "triggers": 0,
+   "functions": 3,
+   "columns": 0,
+   "grants": 49,
+   "unparsed": 0
+  },
+  "24": {
+   "tables": 5,
+   "rls": 5,
+   "indexes": 2,
+   "triggers": 1,
+   "functions": 8,
+   "columns": 0,
+   "grants": 213,
+   "unparsed": 0
+  },
+  "25": {
+   "tables": 1,
+   "rls": 1,
+   "indexes": 0,
+   "triggers": 2,
+   "functions": 3,
+   "columns": 0,
+   "grants": 44,
+   "unparsed": 0
+  },
+  "26": {
+   "tables": 1,
+   "rls": 1,
+   "indexes": 0,
+   "triggers": 2,
+   "functions": 1,
+   "columns": 0,
+   "grants": 36,
+   "unparsed": 0
+  },
+  "27": {
+   "tables": 0,
+   "rls": 0,
+   "indexes": 0,
+   "triggers": 3,
+   "functions": 6,
+   "columns": 0,
+   "grants": 24,
+   "unparsed": 0
+  },
+  "28": {
+   "tables": 0,
+   "rls": 0,
+   "indexes": 0,
+   "triggers": 0,
+   "functions": 0,
+   "columns": 0,
+   "grants": 0,
+   "unparsed": 0
+  },
+  "29": {
+   "tables": 0,
+   "rls": 0,
+   "indexes": 0,
+   "triggers": 1,
+   "functions": 1,
+   "columns": 0,
+   "grants": 4,
+   "unparsed": 0
+  }
+ },
+ "counts": {
+  "media_removal_steps total": 3,
+  "media_removal_steps completed (completed_at >= 1970)": 0,
+  "media_removal_steps requested since the 2.2.3 deploy": 0,
+  "media_removal_steps completed since the 2.2.3 deploy": 0,
+  "media_removal_steps requested since 29": 0,
+  "media_removal_steps completed since 29": 0,
+  "media_removal_steps next attempt within the last 10 minutes or later (retrying)": 3,
+  "media_removal_steps requested since 2026-11-02T00:00Z": 3,
+  "media_admissions state, decided since 15:48:00Z (29's backfill bracket)": {},
+  "media_admissions state, decided since 15:49:00Z (29's backfill bracket)": {},
+  "media_admissions state, decided since the 2.2.3 deploy": {},
+  "moderation_media_jobs status (whole table)": {
+   "done": 79,
+   "skipped": 51
+  },
+  "media_recheck_items checked since the 2.2.3 deploy": 0,
+  "media_object_withholds since the 2.2.3 deploy": 0,
+  "verse_chat_operation_receipts": 4,
+  "verse_chat_operation_tombstones": 0,
+  "media_prescreen_jobs": 14,
+  "channel_hub_send_receipt_tombstones": 4,
+  "channel_hub_send_receipts": 23,
+  "media_recheck_control": 1,
+  "media_recheck_mode_log": 1,
+  "media_recheck_items": 511,
+  "media_object_withholds": 0,
+  "media_object_withhold_events": 0,
+  "media_recheck_mode_log changed since the switch": 1,
+  "media_recheck_control cycle started since the switch": 1,
+  "media_recheck_control cycle completed since the switch": 1,
+  "media_recheck_items checked since the switch": 511,
+  "media_recheck_items checked in the last 15 minutes": 0,
+  "media_object_withholds since the switch": 0,
+  "media_object_withhold_events since the switch": 0,
+  "composer_stage_consumers": 9,
+  "composer_stage_consumers since 26": 9,
+  "media_prescreen_jobs since 26": 11,
+  "media_upload_stages since 26": 14,
+  "media_recheck_control cycle completed since the switch (now)": 1,
+  "media_recheck_items checked since cycle 1 completed (2026-11-02T00:24:23Z)": 0,
+  "moderation_events since 26": 15
+ }
+}

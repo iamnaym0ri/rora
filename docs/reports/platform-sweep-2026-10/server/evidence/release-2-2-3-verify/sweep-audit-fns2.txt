@@ -1,0 +1,95 @@
+{
+ "wp": "CREATE OR REPLACE FUNCTION sweep_audit.window_predicate(p_table regclass, p_since_column name, p_since timestamp with time zone)\n RETURNS text\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO 'pg_catalog'\nAS $function$\nDECLARE\n  v_type regtype;\nBEGIN\n  IF p_since_column IS NULL AND p_since IS NULL THEN\n    RETURN '';\n  END IF;\n  IF p_since_column IS NULL OR p_since IS NULL THEN\n    RAISE EXCEPTION 'sweep_audit: a time window needs both a column and a start' USING ERRCODE = '22023';\n  END IF;\n  SELECT a.atttypid::regtype INTO v_type\n    FROM pg_attribute a\n   WHERE a.attrelid = p_table AND a.attname = p_since_column AND a.attnum > 0 AND NOT a.attisdropped;\n  IF v_type IS NULL OR v_type NOT IN ('timestamp with time zone'::regtype, 'timestamp without time zone'::regtype, 'date'::regtype) THEN\n    RAISE EXCEPTION 'sweep_audit: the window column must be a timestamp or date of the relation' USING ERRCODE = '42804';\n  END IF;\n  RETURN format(' WHERE %I >= $1', p_since_column);\nEND\n$function$\n",
+ "cc": [
+  {
+   "table_name": "media_admissions",
+   "column_name": "hold_reason"
+  },
+  {
+   "table_name": "media_admissions",
+   "column_name": "state"
+  },
+  {
+   "table_name": "media_upload_stages",
+   "column_name": "rights_status"
+  },
+  {
+   "table_name": "media_upload_stages",
+   "column_name": "status"
+  },
+  {
+   "table_name": "moderation_media_jobs",
+   "column_name": "status"
+  },
+  {
+   "table_name": "moderation_subject_state",
+   "column_name": "decision_state"
+  },
+  {
+   "table_name": "moderation_subject_state",
+   "column_name": "visibility_state"
+  }
+ ],
+ "cols": [
+  {
+   "t": "media_removal_steps",
+   "c": "kind",
+   "ty": "text",
+   "nn": true
+  },
+  {
+   "t": "media_removal_steps",
+   "c": "entity_id",
+   "ty": "text",
+   "nn": true
+  },
+  {
+   "t": "media_removal_steps",
+   "c": "requested_at",
+   "ty": "timestamp with time zone",
+   "nn": true
+  },
+  {
+   "t": "media_removal_steps",
+   "c": "purge_generation",
+   "ty": "bigint",
+   "nn": false
+  },
+  {
+   "t": "media_removal_steps",
+   "c": "completed_at",
+   "ty": "timestamp with time zone",
+   "nn": false
+  },
+  {
+   "t": "media_removal_steps",
+   "c": "claim_token",
+   "ty": "uuid",
+   "nn": false
+  },
+  {
+   "t": "media_removal_steps",
+   "c": "claimed_until",
+   "ty": "timestamp with time zone",
+   "nn": false
+  },
+  {
+   "t": "media_removal_steps",
+   "c": "next_attempt_at",
+   "ty": "timestamp with time zone",
+   "nn": true
+  },
+  {
+   "t": "media_removal_steps",
+   "c": "attempts",
+   "ty": "integer",
+   "nn": true
+  },
+  {
+   "t": "media_removal_steps",
+   "c": "last_error_code",
+   "ty": "text",
+   "nn": false
+  }
+ ]
+}
