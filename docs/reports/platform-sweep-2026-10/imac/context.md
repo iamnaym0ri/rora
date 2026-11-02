@@ -1,85 +1,64 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — server f33abfde delta review complete
+## 1. RESUME HERE — release2.2.3 blocked before build/install
 
-Phase 3 r3 / imac-review-server, execution imac-mvz6yfgm-52vsh.
-Input #1797, causation 04d5f376-0454-48cb-aea0-cd4c18762ca1.
-Exact source f33abfdedc98b6bd307a2a4e164f3131d8ec65c2 fetched from
-origin/server/platform-sweep-22. Reviewed ONLY ad09d856..f33abfde under the
-current coordinator note. Docs checkpoint on ios/platform-sweep.
+Phase3 r3 / ios-release, execution imac-mvzibx96-2zu0j attempt1.
+Input#1804 R758c6998ea84b949c58b2170a53b20fbe8b2620d,
+deploy-verified#1809 (causation eb8cb4d8-1fa9-44b6-bdcd-1913e89a1337),
+phones-available#1395. Managed branch ios/platform-sweep.
+ONE blocked handoff prepared, dedup imac-release223-automation-stop-a1.
+On retry first check whether already delivered; don't duplicate completed work.
+Previous delivered review f33abfde has docs3b62c0bb; accepted source/fixture
+client parity#1788 f147a603 stays accepted for this release.
 
-ONE REVIEW-PASS prepared for this head, satisfies server-review, dedup
-imac-server-f33abfde-pass-r3-v1. On retry check delivery first; if owed,
-publish it without repeating completed checks. Last prior delivered verdict
-#1795 CR ad09d856 (docs f912412b). Accepted facets #1772/#1780/#1791/#1795
-carry. No new blocking defect. Report server-review-f33abfde.md; evidence/
-server-review-f33abfde/. Five inherited untracked entries preserved.
+At17:04:58UTC Xcode's existing WDA runner failed: "The test runner failed to
+initialize for UI testing. (Underlying Error: Timed out while enabling automation
+mode.)" Owner had reportedly accepted UI Automation, but this attempt still
+failed. No fresh screen/foreground/account28/preservation/installed-assets read.
+No Rora dependency install/build/archive/install/phoneinput/socialaction.
+Killed only the waiting local startup wrapper after Xcode failed; iphone stop
+stopped8100/9100. Finalstatus: runner/WDA/forwards allnull. Phonecurrent screen
+unknown; no Feed-return claim. No secrets or owner passcode acquired.
 
-COMPLETED:
-- 738 verified (test only): bounded waits on persisted failure/success, tracked
-  fixture cleanup; all assertions retained. Exact test on disposable PostgreSQL
-  2/2; prior reviewer scheduler boundary unchanged 1/1. Source scheduler unchanged.
-- 739 verified on fixture/CI (test only): clock-relative live-stage expiry;
-  42/42 real clock and 42/42 with Date at 2027-01-15. Explicit expiry controls kept.
-- 072 and 071-class comment gate proposed fixed-unverified LIVE, independently
-  reviewed source/fixture. Watch returns 200 on permitted reads; denials unchanged.
-  GET/POST comments apply parent reader rule before comments/write. Author and
-  permitted controls, missing/failed authority, block/private/disabled controls pass.
-- C focused 89/89 plus independent comment boundaries 6/6. Initial extraction
-  omitted workflow file; initial private-account fixture used wrong nesting.
-  Both harness errors corrected, initial evidence kept; no product defect.
-- Exact-head CI COMPLETE: 13 successful jobs, 3 known split-client failures,
-  2 configured public-schema skips. Backend whole suite 273 files/3958 tests
-  PASS (run41439065546/job125256070902); Security Node Suites PASS. NO other red.
-  Legal failure exactly 8 Android bytes; both Frontend failures POST_CREATED
-  bodyHash fold. Current note carries #282/#283 exceptions; combined assembly
-  must pass every required job. No guard weakened.
-- Seven artifact hashes exact. 356 bindings match server + 8 reviewed Android
-  blobs at f147a603; only verseService binding changes (17c2a9a0). activation false.
-  Contract cs6-send-2026-11-02.10; heldPostReads fixture unchanged f3a1ada4.
-- No migration, build, dependency install, product/native/shared edit, phone,
-  production access, environment change, deploy, social action or user email.
-  Skills none; GitHub connector read-only. MAIN UI TOUCHED: none.
+COMPLETED source preparation: release and report commit3d5d0dae fetched;
+8inputartifact hashes exact;356legalbindings exact;activationfalse;42nativefiles
+exact35b27392. Selected5111files snapshot prepared at
+.b6-builds/platform-sweep-release223-758c6998/source.
+Frontendtree2ad3fc79247973e844c0d3adaebc5b2c85ba1bf4;
+nativetree50736967b4959a3030f30445692a191f430d2867;
+locksha2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e.
+Build/preparation helpers in private/automation under that build directory.
+NO new artifact exists; do not rerun prepare-source over a future built tree.
+No check_go build/install called because sideeffects not reached.
+Report release223-iphone-prerequisite.md, evidence/release223/.
+Five inherited untrackedentries unchanged. MAIN UI TOUCHED:none.
+Skill:rora-iphone. No new product edits or social residue.
 
-UNRESOLVED: no delta blocker. 067 and prior out-of-scope observations carry.
-Product072/comments/071/734/735/736/737 and earlier732/070/069 need combined
-release/live closure. No installed/live/owner-accepted claim for these changes.
-PS-3.01/PS-3.11/PS-3.26 stay in_progress. Test738 verified is not a product
-scheduler claim. Phone state below carried unchanged from receipt#1763.
+## 2. Next step — owner device prerequisite, then exact combined release
 
-## 2. Next steps — assembly, then one combined release install
+Required: owner leaves Rora open/unlocked and completes any pending Enable UI
+Automation/passcode prompt ONDEVICE; then relay admin retry imac
+imac-mvzibx96-2zu0j. Never request passcode intext. Actual currentprompt unknown.
+Retry first inspects currentstate, no blind build/install replay. Establish
+fresh account28/session/ALLdrafts/failedactions/pendingwork/installedbuild,
+foreground and owner-usecheck before build. check_go("ios-build") then ordinary
+build of exactR758c6998 and native35b27392 (already equal in R), Xcode26.3/SDK26.2,
+sitehttps://rorasocial.com. Fresh preservation then check_go("ios-install") and
+ONEin-placeinstall. No uninstall/data-clear/logout/switch/network/AppleID/call.
+Stop on anotherapp or unclearedprompt. EarlierparityZIP f147a603 is NOT Rartifact.
 
-Android incorporates f33abfde once with no client wire change, keeps fixture
-pin f3a1ada4. Server assembles reviewed combined source under coordinator
-schedule, proves all required CI jobs green and publishes proposal. No deploy,
-environment or migration apply via this review. Release only combined R after
-owner grant/deploy-verified/phones-available, check_go before build/install.
-
-IMPORTANT coordinator08:44Z: client source/fixture parity#1788 on f147a603 is
-ACCEPTED for2.2.3assembly. Do NOT retry physical now. 733 empty-room keyboard
-and731 direct-focus deletion move into2.2.3ios-release after deploy (oneinstall).
-WDA last attempt at08:30:25Z failed: Timed out while enabling automation mode.
-No fresh screen/preservation established then; no install. Runner and8100/9100
-stopped. Owner offered to enter code ON DEVICE when prompted; never ask intext.
-
-Reviewed client f147a603bdddcc5e4b3a200181e975c6bc0e6abc and native
-35b27392b4df3f7147fbccf2111988492968991c had focused55/55/browser14/14,
-zero external requests, source CI9 executed passes/2 configured skips.
-Prepared client-only development ZIP is HISTORICAL, NOT combinedR artifact:
-.b6-builds/parity223-f147a603/Rora-f147a603.app.zip
-sha25634f60c1f2d0e83ee5b7bb334295cdc3068864eb4d50e208cbbbd38bb8fc1bed9.
-Xcode26.3/SDK26.2/iPhoneonly1.0.0(1), https://rorasocial.com, SIWA+AgeRange,
-15privacytypes,154assets. Report client-parity-f147a603.md.
-
-Next authorizedrelease: fresh account28/session/installedassets and ALLdrafts,
-failedactions/journal/push/pendingwork; foreground/owner-usecheck. check_go
-build/install, ordinary in-place only. Check733 native-room keyboard and731
-own benign testpost/direct-focusdelete plus requested author-held732 proof.
-Existing joined surfaces only,[sweep-test],generatedfiles,ledger/reverse.
-No Mainpost,AppleID,consent,call,accountswitch,networkchange. Stop onprompt or
-otherapp. ReturnFeed,stopWDA. API/lastknownphone remainsR2.2.2a69e9868.
-Never replay post3500, roomfb50206e-619a-4715-92de-7c4737334b95,
-LookIntode144e99-e079-4841-b123-e54ec718cdfa; alreadyremoved once.
+Coordinator scope: (1)732 one generated benign room image in existing Verse1-4
+room renders fromserverURL, delete; (2)#286 one newOnly-mepost immediateauthor
+Feed ANDownprofile withimage, remove and see removalnotice; (3)733 emptyroom
+nativekeyboard composer visible abovevisualViewport; (4)731 deletedpostdirect
+focus closes. Ledgerandreversals. Generatedimagesonly, [sweep-test], account28
+only; no unrelatedcounterpartycontent. One combinedinstall afterdeploy.
+733/731 physical parity was intentionally deferred to THIS release percoordinator;
+no clientparityturnneeded. 732serverhalflive#1809. 070knownopen for2.2.4, notpart
+ofthisphonefix. No findingclosedthisattempt. PS-3.11/3.26 remainin_progress.
+No reportclaimsowneracceptance. Afterproofs returnFeed, stopWDA.
+Neverreplay post3500, roomfb50206e-619a-4715-92de-7c4737334b95 or LookInto
+de144e99-e079-4841-b123-e54ec718cdfa; alreadyremoved. Historicalpreservationbelow.
 
 ## 3. Last known installed artifact and preservation (prior receipt; fresh read pending)
 

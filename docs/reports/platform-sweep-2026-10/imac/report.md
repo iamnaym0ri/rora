@@ -1038,3 +1038,8 @@ Full report: `server-review-ad09d856.md`; evidence `evidence/server-review-ad09d
 REVIEW-PASS on f33abfdedc98b6bd307a2a4e164f3131d8ec65c2, ONLY ad09d856..head. 738 verified test-only: durable scheduler waits and preserved assertions, disposable PostgreSQL 2/2, prior boundary 1/1, exact-head whole CI 3958/3958. 739 clock-relative expiry independently passes 42/42 at the real clock and 2027 clock. 072 watch and 071-class comment gates independently accepted source/fixture, live-unverified: focused 89/89 and six additional boundary cases pass. Exact-head CI 13success/3 known client-fold failures/2 configured skips; no other red. Seven hashes and356 composed bindings exact; activationfalse; contract.10, fixtureunchanged. Accepted prior facets carry. No phone, production, build or migration. Next combined assembly must pass all required jobs; physical731/733 await the single combined release install.
 
 Full report: `server-review-f33abfde.md`; evidence `evidence/server-review-f33abfde/`.
+
+
+## 2 November 2026 — release2.2.3 device prerequisite
+
+Exact R758c6998 fetched; eight input hashes,356bindings,42nativefiles verified. WDA startup failed17:04:58UTC: Timed out while enabling automation mode. No fresh preservation, Rora build, install or social action. Runner/forwards stopped. 731/732/733/#286 live proof remains pending; PS-3.11/3.26 in_progress. Required owner device step and retry in release223-iphone-prerequisite.md. No source-fix or installed claim.

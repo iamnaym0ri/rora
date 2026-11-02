@@ -564,3 +564,8 @@ These local rows need normal product cleanup if the coordinator requires it;
 no new production removal is necessary for the three social objects.
 WDA and both forwards stopped. Evidence/limits: release222-iphone-receipt.md,
 evidence/release222/{receipt,post-removal-proof,room-deleted,lookinto-deleted}.json.
+
+
+## 2 November 2026 — release2.2.3 attempt1, no social action
+
+Execution imac-mvzibx96-2zu0j: automation initialization timed out before a fresh screen or preservation read. No create/send/remove, file pick, new draft or phone gesture attempted. No new reversal required; prior release222 cleanup remains historical evidence. See release223-iphone-prerequisite.md.

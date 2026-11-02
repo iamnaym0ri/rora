@@ -1,0 +1,50 @@
+[
+  {
+    "commit": "758c6998ea84b949c58b2170a53b20fbe8b2620d",
+    "path": "docs/reports/platform-sweep-2026-10/server/release-proposal-2-2-3.md",
+    "sha256": "411e3e7b08f84f90392b9566c86f0bb0c98161dfd200775146c2dcaf144a20de",
+    "match": true
+  },
+  {
+    "commit": "758c6998ea84b949c58b2170a53b20fbe8b2620d",
+    "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-3/assembly-checks.txt",
+    "sha256": "20eb3024fa51a7b93f6ad56ef9ea463bd95013de5114a93c7d412b595fafed13",
+    "match": true
+  },
+  {
+    "commit": "758c6998ea84b949c58b2170a53b20fbe8b2620d",
+    "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-3/pgproofs-assembly.txt",
+    "sha256": "e7d35d01018ada26cdac972cd08e38b89c5af9fac944982b531c62709c5db400",
+    "match": true
+  },
+  {
+    "commit": "758c6998ea84b949c58b2170a53b20fbe8b2620d",
+    "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+    "sha256": "5a2970181d66c06d1da44bb48affbf5b233bfcbaca5c3c2044ad9f322677aafd",
+    "match": true
+  },
+  {
+    "commit": "3d5d0dae4905dab25e58750340774d916fff961b",
+    "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-3-deploy-verification.md",
+    "sha256": "486e97debd7b16119386fb2d59d47c2b70fd53a786cbf25fca4dc85b1487fb62",
+    "match": true
+  },
+  {
+    "commit": "3d5d0dae4905dab25e58750340774d916fff961b",
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-3-verify/catalog-verify-results.json",
+    "sha256": "1c6644e1fcd0cd32d4b6456a57084ff6e4fbb199f713bb8ab84d58f6b71061cd",
+    "match": true
+  },
+  {
+    "commit": "3d5d0dae4905dab25e58750340774d916fff961b",
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-3-verify/probes.txt",
+    "sha256": "99f898f46b5f4845e35c764431557522030f77ea263add9ce420c75c933e5111",
+    "match": true
+  },
+  {
+    "commit": "3d5d0dae4905dab25e58750340774d916fff961b",
+    "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+    "sha256": "ca27cac47830f4b2f5daaf04f82ac99914095c2eb1530360297ec69e218515d8",
+    "match": true
+  }
+]
