@@ -1,5 +1,6 @@
 import { createReliableActions } from '../../../platform/reliableActions.js';
 import { ATTACHMENT_RULES, checkAttachment } from './attachmentTypes.js';
+import { boundedStageTask, stageTransport } from '../../../platform/stageTransport.js';
 
 // C-8.2a is wired behind the shared attachment release gate. Only matching
 // backend/operator receipts permit its source-bound activation.
@@ -22,8 +23,8 @@ const validName = validAttachmentName;
 const sameSource = sameAttachmentSource;
 const descriptors = new WeakMap();
 export async function describeAttachment(file) {
-  if (!descriptors.has(file)) descriptors.set(file, (async () => ({ name: file.name, type: canonicalType(file.type), size: file.size,
-    sha256: Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer())), b => b.toString(16).padStart(2, '0')).join('') }))());
+  if (!descriptors.has(file)) descriptors.set(file, boundedStageTask(async () => ({ name: file.name, type: canonicalType(file.type), size: file.size,
+    sha256: Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer())), b => b.toString(16).padStart(2, '0')).join('') })));
   try { return { ...await descriptors.get(file) }; } catch (error) { descriptors.delete(file); throw error; }
 }
 const describe = describeAttachment;
@@ -65,6 +66,7 @@ export function mainAttachmentInput(body) {
  * from a 200 response, arbitrary environment flag or another surface's route.
  */
 export function createMainAttachmentActions({ store, boundary, http, isReleased = () => false, now = Date.now, uuid, notify }) {
+  http = stageTransport(http);
   const released = () => { if (!isReleased()) throw fail('attachment_release_pending', 'Attachment delivery is not available in this version. Your saved submission is kept.'); };
   const reconcile = async (id, config) => {
     try {
@@ -95,7 +97,7 @@ export function createMainAttachmentActions({ store, boundary, http, isReleased 
           guard();
           if (status.data?.state === 'published') return await reconcile(id, config);
           let stage = status.data;
-          if (['absent', 'reserved'].includes(stage?.state)) {
+          if (stage?.state === 'absent' && !http.stageInFlight(route)) {
             files ??= typeof body.files === 'function' ? await body.files() : body.files;
             guard();
             const file = files?.[index];

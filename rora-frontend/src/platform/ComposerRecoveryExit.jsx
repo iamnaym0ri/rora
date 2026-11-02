@@ -6,6 +6,13 @@ export default function ComposerRecoveryExit({ stages, disabled, className = '',
   const [busy, setBusy] = useState(false);
   if (!stages.recovery) return null;
   const style = { minHeight: 48, minWidth: 48 };
+  if (stages.uploadRecovery) return <div role="status">
+    <p>Keep this draft or remove the file using its remove control.</p>
+    {stages.uploadCanRetry ? <button type="button" className={className} style={style} disabled={disabled || busy} onClick={async () => {
+      setBusy(true);
+      try { await stages.retryUpload(); } finally { setBusy(false); }
+    }}>Retry upload</button> : null}
+  </div>;
   return confirm ? <div role="alertdialog" aria-label="Use this draft for a new post?">
     <p>Publication was not confirmed. The earlier post may still appear. This does not cancel it. Your draft will be kept for a separate post with a new upload.</p>
     <button type="button" className={className} style={style} disabled={disabled || busy} onClick={() => setConfirm(false)}>Keep checking</button>

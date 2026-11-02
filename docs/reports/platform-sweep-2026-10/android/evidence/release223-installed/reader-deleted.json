@@ -1,0 +1,16 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-11-02T17:28:27.594Z",
+  "ok": true,
+  "pid": "13599",
+  "value": {
+    "route": "/verse/broadr/feed",
+    "query": "?section=archive",
+    "test": [],
+    "scopes": [],
+    "tagPresent": false,
+    "scanNotice": false,
+    "inputs": [],
+    "testDom": []
+  }
+}

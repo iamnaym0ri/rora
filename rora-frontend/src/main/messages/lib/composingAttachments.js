@@ -1,3 +1,4 @@
+import { stageTransport, stageFailure } from '../../../platform/stageTransport.js';
 import { describeAttachment, sameAttachmentSource, MAIN_STAGE_LIMITS } from './mainAttachmentActions.js';
 import { unusableFileError } from '../../../platform/mediaRefusal.js';
 
@@ -7,6 +8,7 @@ export const composingAttachmentKey = scope => `draft-media:${scope}`;
 // A composing operation is separate from the immutable submission journal.
 // Only the slot allocation is fixed at pick time. Text/reply/order freeze at Send.
 export function createComposingAttachments({ store, boundary, http, uuid = () => crypto.randomUUID(), now = Date.now }) {
+  http = stageTransport(http);
   const queues = new Map();
   function context(account, scope, target) {
     const generation = boundary.capture(), key = composingAttachmentKey(scope);
@@ -51,7 +53,9 @@ export function createComposingAttachments({ store, boundary, http, uuid = () =>
         // Also after reload: a bare 404/timeout is unknown, never an upload.
         let stage = (await http.post(`${path}/status`, { source }, { params, timeout: MAIN_STAGE_LIMITS.readTimeoutMs, headers: { 'Cache-Control': 'no-store' } })).data;
         guard();
-        if (stage?.state === 'absent' || stage?.state === 'reserved') {
+        if (stage?.state === 'absent') {
+          if (ref.attempted || http.stageInFlight(path)) throw stageFailure(!http.stageInFlight(path));
+          ref.attempted = true; await save(row);
           const form = new FormData(); form.append('source', JSON.stringify(source)); form.append('attachment', files[index], source.name);
           stage = (await http.post(path, form, { params, timeout: MAIN_STAGE_LIMITS.uploadTimeoutMs })).data;
           guard();

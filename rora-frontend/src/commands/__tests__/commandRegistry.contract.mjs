@@ -42,6 +42,9 @@ function ok(label, value) {
 const ALL_CAPS = {
   navigation: true, communication: true, owner: true, moderation: true,
   resources: true, support: true, stats: true, design: true, setup: true, diagnostics: true,
+  // Current registry requires stored governance declarations, not recipe names.
+  sections: [{ key: 'moderation', status: 'available' }],
+  operationalControls: [{ commandIds: ['owner:access-requests', 'comms:invite', 'access:invite-links'] }],
 };
 
 function manifestFor(recipeKey, archetype, capabilities = ALL_CAPS) {
@@ -110,7 +113,7 @@ ok("registry: label never returns aesthetic_club", recipeUserFacingLabel("aesthe
   ok("channel_hub owner: design customize (enabled)", hasEnabled(owner, "design:customize"));
   ok("channel_hub owner: moderation queue (enabled)", hasEnabled(owner, "moderation:queue"));
   ok("channel_hub owner: verse stats (enabled)", hasEnabled(owner, "stats:verse-overview"));
-  ok("channel_hub owner: support status (enabled)", hasEnabled(owner, "support:status"));
+  ok("channel_hub owner: retired support sheet remains absent", !byId(owner, "support:status"));
   ok("channel_hub owner: audit history (enabled)", hasEnabled(owner, "audit:history"));
   ok("channel_hub owner: resource library (enabled)", hasEnabled(owner, "resources:open-library"));
   ok("channel_hub owner: add link resource (enabled)", hasEnabled(owner, "resources:add-link"));
@@ -183,13 +186,13 @@ ok("registry: label never returns aesthetic_club", recipeUserFacingLabel("aesthe
     "hearth:pinned-drop",   // pins
     "hearth:host-steward",  // host steward
     "stats:hearth",         // analytics
-    "support:status",       // support
     "setup:open-checklist", // setup
     "diagnostics:recipe",   // diagnostics
     "design:customize",     // design
     "comms:invite",         // invite
   ];
   for (const id of ownerMustHave) ok(`hearth owner: ${id} enabled`, hasEnabled(owner, id));
+  ok("hearth owner: retired support sheet remains absent", !byId(owner, "support:status"));
   ok("hearth owner: no duplicate ids", noDupIds(owner));
   ok("hearth owner: archetype chat_community commands absent (no leakage)",
     !byId(owner, "comms:focus-composer") && !byId(owner, "nav:open-rules"));
@@ -226,13 +229,13 @@ ok("registry: label never returns aesthetic_club", recipeUserFacingLabel("aesthe
     "openhours:streak",            // streak
     "openhours:feature-response",  // featured response
     "stats:open-hours",            // analytics
-    "support:status",              // support / scheduler-reminder truth surface
     "setup:open-checklist",        // setup
     "diagnostics:recipe",          // diagnostics
     "design:customize",            // design
     "comms:invite",                // invite
   ];
   for (const id of ownerMustHave) ok(`open_hours owner: ${id} enabled`, hasEnabled(owner, id));
+  ok("open_hours owner: retired support sheet remains absent", !byId(owner, "support:status"));
   ok("open_hours owner: no duplicate ids", noDupIds(owner));
 
   const ownerOnly = [
@@ -457,6 +460,13 @@ ok("registry: label never returns aesthetic_club", recipeUserFacingLabel("aesthe
 }
 
 // ── Summary ──────────────────────────────────────────────────────────────────
+// Role and recipe alone must never invent governance authority/declarations.
+for (const id of ['owner:access-requests', 'comms:invite', 'access:invite-links', 'members:report']) {
+  const undeclared = commandsFor('channel_hub', 'chat_community', 'owner', {
+    capabilities: { ...ALL_CAPS, sections: [], operationalControls: [] },
+  });
+  ok(`undeclared governance stays absent: ${id}`, !byId(undeclared, id));
+}
 console.log(`\nCommand provider architecture contract: ${passed} passed, ${failed} failed`);
 if (failures.length) {
   console.log(failures.join("\n"));

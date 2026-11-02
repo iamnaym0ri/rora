@@ -1,0 +1,1037 @@
+{
+  "at": "2026-11-02T17:19:55.144Z",
+  "evidence": "native + passive CDP network + read-only DOM",
+  "mode": "tap",
+  "target": "document.querySelector(\"[data-msg-id=\\\"3d853a86-bef2-4c9e-afd4-019f7824eab8\\\"] button[aria-label=\\\"Confirm: Delete message\\\"]\")",
+  "requests": [
+    {
+      "at": 1793639995999,
+      "monotonic": 124307.386032,
+      "method": "GET",
+      "path": "/verses/chat/messages",
+      "httpStatus": 200,
+      "responseAt": 1793639996214,
+      "completedAt": 1793639996217
+    },
+    {
+      "at": 1793639996001,
+      "monotonic": 124307.583035,
+      "method": "DELETE",
+      "path": "/verses/chat/messages/3d853a86-bef2-4c9e-afd4-019f7824eab8",
+      "payload": {
+        "verseId": 1
+      },
+      "tagged": false,
+      "httpStatus": 200,
+      "responseAt": 1793639996729,
+      "response": {
+        "ok": true,
+        "messageId": "3d853a86-bef2-4c9e-afd4-019f7824eab8"
+      },
+      "completedAt": 1793639996748
+    },
+    {
+      "at": 1793639996746,
+      "monotonic": 124308.722681,
+      "method": "GET",
+      "path": "/verses/chat/messages",
+      "httpStatus": 200,
+      "responseAt": 1793639997445,
+      "completedAt": 1793639997447
+    },
+    {
+      "at": 1793639998726,
+      "monotonic": 124310.699275,
+      "method": "GET",
+      "path": "/verses/chat/messages",
+      "httpStatus": 200,
+      "responseAt": 1793639999510,
+      "completedAt": 1793639999512
+    },
+    {
+      "at": 1793640002018,
+      "monotonic": 124313.995357,
+      "method": "GET",
+      "path": "/verses/chat/messages",
+      "httpStatus": 200,
+      "responseAt": 1793640002772,
+      "completedAt": 1793640002775
+    },
+    {
+      "at": 1793640005285,
+      "monotonic": 124317.262834,
+      "method": "GET",
+      "path": "/verses/chat/messages",
+      "httpStatus": 200,
+      "responseAt": 1793640006066,
+      "completedAt": 1793640006068
+    },
+    {
+      "at": 1793640008572,
+      "monotonic": 124320.549917,
+      "method": "GET",
+      "path": "/verses/chat/messages",
+      "httpStatus": 200,
+      "responseAt": 1793640009445,
+      "completedAt": 1793640009447
+    }
+  ],
+  "samples": [
+    {
+      "at": 1793639996004,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793639996275,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793639996540,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793639996842,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793639997107,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793639997376,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793639997645,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793639997919,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793639998190,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793639998471,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793639998744,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793639999012,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793639999298,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793639999573,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793639999843,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640000110,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640000381,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640000649,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640000925,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640001202,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640001478,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640001753,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640002022,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640002301,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640002567,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640002846,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640003120,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640003397,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640003670,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640003948,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640004225,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640004498,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640004768,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640005048,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640005321,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640005599,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640005884,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640006162,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640006432,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640006700,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640006977,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640007256,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640007527,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640007801,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640008066,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640008343,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640008613,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640008893,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640009169,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640009449,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640009715,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640009988,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640010265,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640010536,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640010811,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    }
+  ],
+  "recipientObserved": false,
+  "targetCheck": {
+    "guard": true,
+    "disabled": false,
+    "onTop": true,
+    "x": 776,
+    "y": 1787
+  },
+  "intentAt": 1793639995404,
+  "native": {
+    "evidence": "native",
+    "at": [
+      776,
+      1787
+    ],
+    "ok": true,
+    "action": "tap",
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  "actionFinishedAt": 1793639995997,
+  "finishedAt": 1793640011106
+}

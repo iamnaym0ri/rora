@@ -1,0 +1,25 @@
+✖ verse_post ignored abort: bounded UI outcome but flight remains; absent never authorizes retry (1008.0678ms)
+✖ verse_room ignored abort: bounded UI outcome but flight remains; absent never authorizes retry (1001.3112ms)
+✖ main_post ignored abort: bounded UI outcome but flight remains; absent never authorizes retry (1005.4639ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 3
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3125.3643
+
+✖ failing tests:
+
+test at src\platform\stageTransport.test.mjs:65:3
+✖ verse_post ignored abort: bounded UI outcome but flight remains; absent never authorizes retry (1008.0678ms)
+  'test timed out after 1000ms'
+
+test at src\platform\stageTransport.test.mjs:65:3
+✖ verse_room ignored abort: bounded UI outcome but flight remains; absent never authorizes retry (1001.3112ms)
+  'test timed out after 1000ms'
+
+test at src\platform\stageTransport.test.mjs:65:3
+✖ main_post ignored abort: bounded UI outcome but flight remains; absent never authorizes retry (1005.4639ms)
+  'test timed out after 1000ms'

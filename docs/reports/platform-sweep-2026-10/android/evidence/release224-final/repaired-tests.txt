@@ -1,0 +1,761 @@
+TAP version 13
+# Command provider architecture contract: 158 passed, 0 failed
+# Subtest: src\\commands\\__tests__\\commandRegistry.contract.mjs
+ok 1 - src\\commands\\__tests__\\commandRegistry.contract.mjs
+  ---
+  duration_ms: 238.8598
+  type: 'test'
+  ...
+# Verse Resources frontend contract passed (34 passed)
+# Subtest: src\\commands\\__tests__\\verseResources.contract.mjs
+ok 2 - src\\commands\\__tests__\\verseResources.contract.mjs
+  ---
+  duration_ms: 204.3103
+  type: 'test'
+  ...
+#   PASS  an empty or failed answer is unknown and never opens the tour
+#   PASS  a new account on a Main section gets the welcome; a tour left part-way gets 'resume'
+#   PASS  the tour never opens by itself off Main, or for an ineligible or answered account
+#   PASS  the front door: the hub while the tour is due, the person's own profile from then on
+#   PASS  launch paths are exactly the Main sections
+#   PASS  tasks the server did not report render as open, not done
+#   PASS  an answer without tasks is not news about the tasks
+#   PASS  answering the tour locally closes auto-start for the rest of the visit
+#   PASS  a tour offered afresh opens again even where this device answered before
+#   PASS  the first-steps list appears once the tour is answered, and leaves only two ways
+#   PASS  steps done before the list appeared are acknowledged, never applauded
+#   PASS  a step observed done is celebrated once, in the list's order
+#   PASS  the step that completes the set is folded into the last bow
+#   PASS  nothing is celebrated before the tour is answered, while switched off, once finished, or unobserved
+#   PASS  celebrated steps only ever accumulate, whichever side saw them first
+#   PASS  every step says what was done, and the celebration offers the next open one
+#   PASS  Rora's confetti is its own: the logo's palette, no library, silent under reduced motion
+#   PASS  the button starts in the bottom-left corner, above the dock only where they would meet
+#   PASS  it goes where it is dragged, stays on screen, and never covers the dock or a phone's top bar
+#   PASS  the list opens out of the button's corner, moved in only as far as it needs
+#   PASS  a list hanging from the top never comes down on the dock
+#   PASS  run ids satisfy the server's pattern
+#   PASS  the story opens with the welcome in the Verse Hub and closes with the finale
+#   PASS  the story starts at the heart: the first chapter is about Verses
+#   PASS  every step is well formed
+#   PASS  no step says too much: at most two short paragraphs
+#   PASS  one named comparison carries the core idea; the rest of the tour describes Rora, not other products
+#   PASS  a word Rora invented is defined, on the real thing, before anything else uses it
+#   PASS  every chapter has at least one step
+#   PASS  the tour visits every Main section it explains
+#   PASS  the copy uses the product's own words
+#   PASS  resuming an unknown step restarts at the first story step
+#   PASS  progress counts story steps, not the welcome
+#   PASS  every anchor the story and the hints point at is rendered by a component
+#   PASS  every rendered anchor is one the tutorial knows (no strays)
+#   PASS  the tour draws nothing of its own: its one image is Rora's original logo
+#   PASS  nothing is bold: emphasis comes from the display face
+#   PASS  the highlight is one line with a glow: nothing stacked on the hole
+#   PASS  the light traces a shaped target and squares the corners it was cut at
+#   PASS  a whole page is lit entire, never sliced: the card floats over its corner
+#   PASS  a Verse card too big to show whole keeps its signed end lit
+#   PASS  every art key a step names exists
+#   PASS  every first step opens the real thing, not a page to go looking on
+#   PASS  the surfaces where a step gets done say so, so the celebration is immediate
+#   PASS  a task that needs another only names tasks that exist
+#   PASS  inviting is blocked until there is a Verse to invite into
+#   PASS  the card sits below a target near the top
+#   PASS  the card sits above a target near the bottom (the dock)
+#   PASS  the card is laid out at the width it was given, never a measured leftover
+#   PASS  a whole column gets the card under it and the light ends before the card
+#   PASS  a tall column on a short screen puts the card beside the lit part
+#   PASS  no target means a centred card
+#   PASS  on a phone the card docks at the bottom, or at the top for a target down low
+#   PASS  on a phone a whole list stays lit down to a gap before the card
+#   PASS  the phone's free strip counts the home-indicator inset
+#   PASS  a target that fits nowhere is reported as covered, never silently
+#   PASS  the highlight never spills outside the viewport
+# 57/57 checks passed
+# Subtest: src\\main\\tutorial\\__tests__\\tutorial.contract.mjs
+ok 3 - src\\main\\tutorial\\__tests__\\tutorial.contract.mjs
+  ---
+  duration_ms: 1062.4697
+  type: 'test'
+  ...
+# Verse recommendation activation contract — passed
+# Subtest: src\\main\\utils\\__tests__\\verseRecommendation.contract.mjs
+ok 4 - src\\main\\utils\\__tests__\\verseRecommendation.contract.mjs
+  ---
+  duration_ms: 153.0721
+  type: 'test'
+  ...
+# Subtest: real Aesthetic create callback: automated returns directly to the feed
+ok 5 - real Aesthetic create callback: automated returns directly to the feed
+  ---
+  duration_ms: 391.3176
+  type: 'test'
+  ...
+# Subtest: real Aesthetic edit callback: automated returns directly to the feed
+ok 6 - real Aesthetic edit callback: automated returns directly to the feed
+  ---
+  duration_ms: 142.7033
+  type: 'test'
+  ...
+# Subtest: real Aesthetic create callback: human returns directly to the feed
+ok 7 - real Aesthetic create callback: human returns directly to the feed
+  ---
+  duration_ms: 198.7646
+  type: 'test'
+  ...
+# Subtest: real Aesthetic edit callback: human returns directly to the feed
+ok 8 - real Aesthetic edit callback: human returns directly to the feed
+  ---
+  duration_ms: 82.7147
+  type: 'test'
+  ...
+# Subtest: real Aesthetic create callback: uncertain returns directly to the feed
+ok 9 - real Aesthetic create callback: uncertain returns directly to the feed
+  ---
+  duration_ms: 125.475
+  type: 'test'
+  ...
+# Subtest: real Aesthetic edit callback: uncertain returns directly to the feed
+ok 10 - real Aesthetic edit callback: uncertain returns directly to the feed
+  ---
+  duration_ms: 134.2284
+  type: 'test'
+  ...
+# Subtest: real Aesthetic create callback: legacy returns directly to the feed
+ok 11 - real Aesthetic create callback: legacy returns directly to the feed
+  ---
+  duration_ms: 64.5109
+  type: 'test'
+  ...
+# Subtest: real Aesthetic edit callback: legacy returns directly to the feed
+ok 12 - real Aesthetic edit callback: legacy returns directly to the feed
+  ---
+  duration_ms: 117.5534
+  type: 'test'
+  ...
+# Subtest: real Aesthetic create callback: missing admission returns directly to the feed
+ok 13 - real Aesthetic create callback: missing admission returns directly to the feed
+  ---
+  duration_ms: 86.3375
+  type: 'test'
+  ...
+# Subtest: real Aesthetic edit callback: missing admission returns directly to the feed
+ok 14 - real Aesthetic edit callback: missing admission returns directly to the feed
+  ---
+  duration_ms: 91.0649
+  type: 'test'
+  ...
+# Subtest: real Aesthetic create callback: conflicting admission returns directly to the feed
+ok 15 - real Aesthetic create callback: conflicting admission returns directly to the feed
+  ---
+  duration_ms: 81.0018
+  type: 'test'
+  ...
+# Subtest: real Aesthetic edit callback: conflicting admission returns directly to the feed
+ok 16 - real Aesthetic edit callback: conflicting admission returns directly to the feed
+  ---
+  duration_ms: 74.2748
+  type: 'test'
+  ...
+# Subtest: Showcase create and edit retain the exact response review through normalization
+ok 17 - Showcase create and edit retain the exact response review through normalization
+  ---
+  duration_ms: 239.2899
+  type: 'test'
+  ...
+# Subtest: Main profile normalization retains the server review and visibility without promoting a withheld row
+ok 18 - Main profile normalization retains the server review and visibility without promoting a withheld row
+  ---
+  duration_ms: 208.6296
+  type: 'test'
+  ...
+# Subtest: Aesthetic profile rows retain the same owner moderation as feed and focus
+ok 19 - Aesthetic profile rows retain the same owner moderation as feed and focus
+  ---
+  duration_ms: 12.6518
+  type: 'test'
+  ...
+# Subtest: diagnostic sanitizer preserves the review discriminator while excluding prose and private fields
+ok 20 - diagnostic sanitizer preserves the review discriminator while excluding prose and private fields
+  ---
+  duration_ms: 1.0408
+  type: 'test'
+  ...
+# Subtest: actual Reader create publishes a pending private stage immediately without upload-at-Publish
+ok 21 - actual Reader create publishes a pending private stage immediately without upload-at-Publish
+  ---
+  duration_ms: 864.8913
+  type: 'test'
+  ...
+# Subtest: awaiting_attached_file completes as a normal published work, without a review step
+ok 22 - awaiting_attached_file completes as a normal published work, without a review step
+  ---
+  duration_ms: 255.9681
+  type: 'test'
+  ...
+# Subtest: rollback at Publish keeps the file, prose and operation; no generic upload or publication
+ok 23 - rollback at Publish keeps the file, prose and operation; no generic upload or publication
+  ---
+  duration_ms: 338.253
+  type: 'test'
+  ...
+# Subtest: 740 pick-time failure offers recovery without scan state; selected file and draft stay intact
+ok 24 - 740 pick-time failure offers recovery without scan state; selected file and draft stay intact
+  ---
+  duration_ms: 58.1346
+  type: 'test'
+  ...
+# Subtest: actual Reader recovery follows consumed workId without create or deletion
+ok 25 - actual Reader recovery follows consumed workId without create or deletion
+  ---
+  duration_ms: 71.9563
+  type: 'test'
+  ...
+# Subtest: known publication receipt reads the work before any file status, even after later file removal
+ok 26 - known publication receipt reads the work before any file status, even after later file removal
+  ---
+  duration_ms: 76.1487
+  type: 'test'
+  ...
+# Subtest: actual edit references the stage, keeps expected version and idempotency key
+ok 27 - actual edit references the stage, keeps expected version and idempotency key
+  ---
+  duration_ms: 70.271
+  type: 'test'
+  ...
+# Subtest: actual edit pending handler waits for status, reuses identical version/key/payload and closes normally
+ok 28 - actual edit pending handler waits for status, reuses identical version/key/payload and closes normally
+  ---
+  duration_ms: 79.2525
+  type: 'test'
+  ...
+# Subtest: typed create refusal frees editing, retains prose and marks only the file
+ok 29 - typed create refusal frees editing, retains prose and marks only the file
+  ---
+  duration_ms: 56.6249
+  type: 'test'
+  ...
+# Subtest: lost create retains the exact publication request and file identity
+ok 30 - lost create retains the exact publication request and file identity
+  ---
+  duration_ms: 61.4617
+  type: 'test'
+  ...
+# Subtest: Reader source starts stages on pick and exposes no review notice
+ok 31 - Reader source starts stages on pick and exposes no review notice
+  ---
+  duration_ms: 2.7229
+  type: 'test'
+  ...
+# Subtest: replacing/removing uses status-aware discard; consumed or failed removal keeps the original draft
+ok 32 - replacing/removing uses status-aware discard; consumed or failed removal keeps the original draft
+  ---
+  duration_ms: 108.0351
+  type: 'test'
+  ...
+# Subtest: consumes the exact published cs6-send .7 fixture
+ok 33 - consumes the exact published cs6-send .7 fixture
+  ---
+  duration_ms: 15.7544
+  type: 'test'
+  ...
+# Subtest: Post Focus 200 retains held author media with normal display; nonauthor response has no post
+ok 34 - Post Focus 200 retains held author media with normal display; nonauthor response has no post
+  ---
+  duration_ms: 2.1921
+  type: 'test'
+  ...
+# Subtest: all server-projected author holds stay ordinary; removed profile row revokes cached bytes
+ok 35 - all server-projected author holds stay ordinary; removed profile row revokes cached bytes
+  ---
+  duration_ms: 7.4303
+  type: 'test'
+  ...
+# Subtest: blocks/features/grunge/AestheticProfile.jsx: pagination advances by received rows even when deduplicating
+ok 36 - blocks/features/grunge/AestheticProfile.jsx: pagination advances by received rows even when deduplicating
+  ---
+  duration_ms: 70.0945
+  type: 'test'
+  ...
+# Subtest: blocks/features/grunge/AestheticProfileExpandedBlock.jsx: pagination advances by received rows even when deduplicating
+ok 37 - blocks/features/grunge/AestheticProfileExpandedBlock.jsx: pagination advances by received rows even when deduplicating
+  ---
+  duration_ms: 82.4208
+  type: 'test'
+  ...
+# Subtest: provenance: all 27 files retain the published server bytes
+ok 38 - provenance: all 27 files retain the published server bytes
+  ---
+  duration_ms: 9.2513
+  type: 'test'
+  ...
+# Subtest: CP03 M4 / LG-ALL-TERM-02: intent keeps permission refusal, never manufactures Done
+ok 39 - CP03 M4 / LG-ALL-TERM-02: intent keeps permission refusal, never manufactures Done
+  ---
+  duration_ms: 589.8304
+  type: 'test'
+  ...
+# Subtest: CP03 M4 / LG-ALL-TERM-02: intent keeps unavailable destination, never manufactures Done
+ok 40 - CP03 M4 / LG-ALL-TERM-02: intent keeps unavailable destination, never manufactures Done
+  ---
+  duration_ms: 118.3148
+  type: 'test'
+  ...
+# Subtest: CP03 M4 / LG-ALL-TERM-02: intent keeps partial save, never manufactures Done
+ok 41 - CP03 M4 / LG-ALL-TERM-02: intent keeps partial save, never manufactures Done
+  ---
+  duration_ms: 98.7503
+  type: 'test'
+  ...
+# Subtest: CP03 C6-S2-RS / LG-ALL-res-04: HTTP resources.create.pdf.pending-review is awaiting review
+ok 42 - CP03 C6-S2-RS / LG-ALL-res-04: HTTP resources.create.pdf.pending-review is awaiting review
+  ---
+  duration_ms: 140.2237
+  type: 'test'
+  ...
+# Subtest: CP03 C6-S2-RS / LG-ALL-res-04: HTTP resources.create.image.pending-review is awaiting review
+ok 43 - CP03 C6-S2-RS / LG-ALL-res-04: HTTP resources.create.image.pending-review is awaiting review
+  ---
+  duration_ms: 102.0283
+  type: 'test'
+  ...
+# Subtest: CP03 C6-S2-RS: partial HTTP response keeps both outcomes without declaration-specific hints
+ok 44 - CP03 C6-S2-RS: partial HTTP response keeps both outcomes without declaration-specific hints
+  ---
+  duration_ms: 131.7391
+  type: 'test'
+  ...
+# Subtest: CP03 confirmed control: a saved text entity receives success and one request
+ok 45 - CP03 confirmed control: a saved text entity receives success and one request
+  ---
+  duration_ms: 96.7784
+  type: 'test'
+  ...
+# Subtest: CP03 definite refusal control: resources.refused.managed remains in place, never uncertain or success
+ok 46 - CP03 definite refusal control: resources.refused.managed remains in place, never uncertain or success
+  ---
+  duration_ms: 59.8068
+  type: 'test'
+  ...
+# Subtest: CP03 definite refusal control: resources.refused.narrowing remains in place, never uncertain or success
+ok 47 - CP03 definite refusal control: resources.refused.narrowing remains in place, never uncertain or success
+  ---
+  duration_ms: 88.5247
+  type: 'test'
+  ...
+# Subtest: CP03 definite refusal control: resources.refused.reserved-metadata remains in place, never uncertain or success
+ok 48 - CP03 definite refusal control: resources.refused.reserved-metadata remains in place, never uncertain or success
+  ---
+  duration_ms: 35.375
+  type: 'test'
+  ...
+# Subtest: CP03 definite refusal control: resources.refused.permission remains in place, never uncertain or success
+ok 49 - CP03 definite refusal control: resources.refused.permission remains in place, never uncertain or success
+  ---
+  duration_ms: 69.5729
+  type: 'test'
+  ...
+# Subtest: CP03 definite refusal control: roles.refused.in-use remains in place, never uncertain or success
+ok 50 - CP03 definite refusal control: roles.refused.in-use remains in place, never uncertain or success
+  ---
+  duration_ms: 46.2368
+  type: 'test'
+  ...
+# Subtest: CP03 controls stop a late response after unmount
+ok 51 - CP03 controls stop a late response after unmount
+  ---
+  duration_ms: 45.7508
+  type: 'test'
+  ...
+# Subtest: CP03 C6-S2-RS: a lost write response is uncertain, with no automatic resend
+ok 52 - CP03 C6-S2-RS: a lost write response is uncertain, with no automatic resend
+  ---
+  duration_ms: 48.4816
+  type: 'test'
+  ...
+# Subtest: CP03 a 500 error body cannot conceal an uncertain write outcome
+ok 53 - CP03 a 500 error body cannot conceal an uncertain write outcome
+  ---
+  duration_ms: 41.9379
+  type: 'test'
+  ...
+# Subtest: CP02-IOS-01: unknown HTTP operation retains its identity and exact body independently of receipt
+ok 54 - CP02-IOS-01: unknown HTTP operation retains its identity and exact body independently of receipt
+  ---
+  duration_ms: 30.8875
+  type: 'test'
+  ...
+# Subtest: CP03 changing the form subject discards an older operation receipt
+ok 55 - CP03 changing the form subject discards an older operation receipt
+  ---
+  duration_ms: 31.068
+  type: 'test'
+  ...
+# Subtest: CP05 / LG-ALL-res-04: resource form names awaiting_review
+ok 56 - CP05 / LG-ALL-res-04: resource form names awaiting_review
+  ---
+  duration_ms: 108.5147
+  type: 'test'
+  ...
+# Subtest: CP05 / LG-ALL-res-04: resource form names checking
+ok 57 - CP05 / LG-ALL-res-04: resource form names checking
+  ---
+  duration_ms: 74.4375
+  type: 'test'
+  ...
+# Subtest: CP05 C6-S2-RS / UX-ALL-STATE-01: partial receipt says what saved and what did not
+ok 58 - CP05 C6-S2-RS / UX-ALL-STATE-01: partial receipt says what saved and what did not
+  ---
+  duration_ms: 68.4701
+  type: 'test'
+  ...
+# Subtest: CP05 denied creation control: no transport or receipt
+ok 59 - CP05 denied creation control: no transport or receipt
+  ---
+  duration_ms: 69.2383
+  type: 'test'
+  ...
+# Subtest: CP05 / LG-ALL-res-08: attach refreshes the shelf named by changedScopes
+ok 60 - CP05 / LG-ALL-res-08: attach refreshes the shelf named by changedScopes
+  ---
+  duration_ms: 80.5499
+  type: 'test'
+  ...
+# Subtest: CP05 / LG-ALL-res-04: first page retains the uploader pendingMine projection
+ok 61 - CP05 / LG-ALL-res-04: first page retains the uploader pendingMine projection
+  ---
+  duration_ms: 16.4031
+  type: 'test'
+  ...
+# Subtest: C6-S2-RES-PENDING: failed held-upload read stays unavailable, not empty
+ok 62 - C6-S2-RES-PENDING: failed held-upload read stays unavailable, not empty
+  ---
+  duration_ms: 23.0246
+  type: 'test'
+  ...
+# Subtest: CP05 / LG-ALL-res-01: resource page sends search to the server
+ok 63 - CP05 / LG-ALL-res-01: resource page sends search to the server
+  ---
+  duration_ms: 20.9291
+  type: 'test'
+  ...
+# Subtest: CP05 / LG-ALL-res-01: a short page retains nextCursor for continuation
+ok 64 - CP05 / LG-ALL-res-01: a short page retains nextCursor for continuation
+  ---
+  duration_ms: 25.1426
+  type: 'test'
+  ...
+# Subtest: CP05 revoked read control: clear previously displayed privileged data
+ok 65 - CP05 revoked read control: clear previously displayed privileged data
+  ---
+  duration_ms: 19.6377
+  type: 'test'
+  ...
+# Subtest: CP05 API control: preserve pendingMine and q/cursor without flattening
+ok 66 - CP05 API control: preserve pendingMine and q/cursor without flattening
+  ---
+  duration_ms: 1.1263
+  type: 'test'
+  ...
+# Subtest: CP03 M1 / LG-ALL-AUD-03: declared staff surface cannot swallow member Report intent
+ok 67 - CP03 M1 / LG-ALL-AUD-03: declared staff surface cannot swallow member Report intent
+  ---
+  duration_ms: 23.644
+  type: 'test'
+  ...
+# Subtest: CP03 O17 / UX-ALL-RCPT-01: pure embedded navigation leaves no outcome receipt
+ok 68 - CP03 O17 / UX-ALL-RCPT-01: pure embedded navigation leaves no outcome receipt
+  ---
+  duration_ms: 18.1289
+  type: 'test'
+  ...
+# Subtest: CP03 / LG-ALL-RCPT-07: changing panel page clears the old operation receipt
+ok 69 - CP03 / LG-ALL-RCPT-07: changing panel page clears the old operation receipt
+  ---
+  duration_ms: 31.1294
+  type: 'test'
+  ...
+# Subtest: CP03 / LG-ALL-RCPT-07: a previous page operation cannot publish into the new page
+ok 70 - CP03 / LG-ALL-RCPT-07: a previous page operation cannot publish into the new page
+  ---
+  duration_ms: 46.068
+  type: 'test'
+  ...
+# Subtest: CP03 denied command control: no navigation or handler call
+ok 71 - CP03 denied command control: no navigation or handler call
+  ---
+  duration_ms: 18.8192
+  type: 'test'
+  ...
+# Subtest: CP03 tier-inaccessible declared destination is unavailable, without fallback
+ok 72 - CP03 tier-inaccessible declared destination is unavailable, without fallback
+  ---
+  duration_ms: 12.8463
+  type: 'test'
+  ...
+# Subtest: CP03 authorized embedded navigation is silent and goes to the declared page
+ok 73 - CP03 authorized embedded navigation is silent and goes to the declared page
+  ---
+  duration_ms: 11.4401
+  type: 'test'
+  ...
+# Subtest: CP03 M3 / LG-ALL-SETUP-01m: missing declared Setup id does not fall through to unrelated intent
+ok 74 - CP03 M3 / LG-ALL-SETUP-01m: missing declared Setup id does not fall through to unrelated intent
+  ---
+  duration_ms: 8.1011
+  type: 'test'
+  ...
+# Subtest: CP06 / LG-ALL-DIAG-02: stale monitoring outranks a legacy nothing_unusual claim
+ok 75 - CP06 / LG-ALL-DIAG-02: stale monitoring outranks a legacy nothing_unusual claim
+  ---
+  duration_ms: 61.984
+  type: 'test'
+  ...
+# Subtest: CP06 C6-S2-CHA / LG-C-recipe-03: channel activity reads channel.analytics.summary.ok
+ok 76 - CP06 C6-S2-CHA / LG-C-recipe-03: channel activity reads channel.analytics.summary.ok
+  ---
+  duration_ms: 10.0606
+  type: 'test'
+  ...
+# Subtest: CP06 C6-S2-CHA / LG-C-recipe-03: channel activity reads channel.analytics.summary.read-failed
+ok 77 - CP06 C6-S2-CHA / LG-C-recipe-03: channel activity reads channel.analytics.summary.read-failed
+  ---
+  duration_ms: 6.6017
+  type: 'test'
+  ...
+# Subtest: CP06 M5 control: not_applicable stays hidden; measured zero and unavailable remain distinct
+ok 78 - CP06 M5 control: not_applicable stays hidden; measured zero and unavailable remain distinct
+  ---
+  duration_ms: 0.2372
+  type: 'test'
+  ...
+# Subtest: Setup launches an editor with a return origin; returning restores the task and consumes that origin
+ok 79 - Setup launches an editor with a return origin; returning restores the task and consumes that origin
+  ---
+  duration_ms: 830.0424
+  type: 'test'
+  ...
+# Subtest: Resource Back returns to Setup without a library stop
+ok 80 - Resource Back returns to Setup without a library stop
+  ---
+  duration_ms: 147.1103
+  type: 'test'
+  ...
+# Subtest: Resource Back leaves edit for detail
+ok 81 - Resource Back leaves edit for detail
+  ---
+  duration_ms: 50.7749
+  type: 'test'
+  ...
+# Subtest: Resource Back preserves pending/draft guards (busy=true, dirty=false)
+ok 82 - Resource Back preserves pending/draft guards (busy=true, dirty=false)
+  ---
+  duration_ms: 55.8751
+  type: 'test'
+  ...
+# Subtest: Resource Back preserves pending/draft guards (busy=false, dirty=true)
+ok 83 - Resource Back preserves pending/draft guards (busy=false, dirty=true)
+  ---
+  duration_ms: 38.6509
+  type: 'test'
+  ...
+# Subtest: Resource Back preserves pending/draft guards (busy=false, dirty=false)
+ok 84 - Resource Back preserves pending/draft guards (busy=false, dirty=false)
+  ---
+  duration_ms: 46.424
+  type: 'test'
+  ...
+# Subtest: S2-28 CHANNEL_FIELD_INVALID is a refusal with the server reason, never saved
+ok 85 - S2-28 CHANNEL_FIELD_INVALID is a refusal with the server reason, never saved
+  ---
+  duration_ms: 1.938
+  type: 'test'
+  ...
+# Subtest: S2-28 declared kind values and default stay in the server vocabulary
+ok 86 - S2-28 declared kind values and default stay in the server vocabulary
+  ---
+  duration_ms: 1.5543
+  type: 'test'
+  ...
+# Subtest: S2-28 declared writePolicy values and default stay in the server vocabulary
+ok 87 - S2-28 declared writePolicy values and default stay in the server vocabulary
+  ---
+  duration_ms: 0.6941
+  type: 'test'
+  ...
+# Subtest: S2-28 declared readPolicy values and default stay in the server vocabulary
+ok 88 - S2-28 declared readPolicy values and default stay in the server vocabulary
+  ---
+  duration_ms: 1.3523
+  type: 'test'
+  ...
+# Subtest: S2-28 declared postingMode values and default stay in the server vocabulary
+ok 89 - S2-28 declared postingMode values and default stay in the server vocabulary
+  ---
+  duration_ms: 0.7487
+  type: 'test'
+  ...
+# Subtest: CP07-IOS-CURATOR-01: profile 422, favourites 503 keep independent outcomes
+ok 90 - CP07-IOS-CURATOR-01: profile 422, favourites 503 keep independent outcomes
+  ---
+  duration_ms: 666.31
+  type: 'test'
+  ...
+# Subtest: CP07-IOS-CURATOR-01: profile 503, favourites 422 keep independent outcomes
+ok 91 - CP07-IOS-CURATOR-01: profile 503, favourites 422 keep independent outcomes
+  ---
+  duration_ms: 165.0073
+  type: 'test'
+  ...
+# Subtest: CP07-IOS-CURATOR-01: profile 403, favourites 200 keep independent outcomes
+ok 92 - CP07-IOS-CURATOR-01: profile 403, favourites 200 keep independent outcomes
+  ---
+  duration_ms: 115.6009
+  type: 'test'
+  ...
+# Subtest: CP07-IOS-CURATOR-01: profile 200, favourites 422 keep independent outcomes
+ok 93 - CP07-IOS-CURATOR-01: profile 200, favourites 422 keep independent outcomes
+  ---
+  duration_ms: 102.5874
+  type: 'test'
+  ...
+# Subtest: CP07-IOS-CURATOR-01: profile 200, favourites 503 keep independent outcomes
+ok 94 - CP07-IOS-CURATOR-01: profile 200, favourites 503 keep independent outcomes
+  ---
+  duration_ms: 78.0007
+  type: 'test'
+  ...
+# Subtest: CP07-IOS-CURATOR-01: profile 503, favourites 200 keep independent outcomes
+ok 95 - CP07-IOS-CURATOR-01: profile 503, favourites 200 keep independent outcomes
+  ---
+  duration_ms: 42.9959
+  type: 'test'
+  ...
+# Subtest: CP07-IOS-CURATOR-01: profile 408, favourites 503 keep independent outcomes
+ok 96 - CP07-IOS-CURATOR-01: profile 408, favourites 503 keep independent outcomes
+  ---
+  duration_ms: 49.3225
+  type: 'test'
+  ...
+# Subtest: CP07-IOS-CURATOR-01: profile 422, favourites 422 keep independent outcomes
+ok 97 - CP07-IOS-CURATOR-01: profile 422, favourites 422 keep independent outcomes
+  ---
+  duration_ms: 68.4978
+  type: 'test'
+  ...
+# Subtest: CP07-IOS-CURATOR-01: profile 200, favourites 200 keep independent outcomes
+ok 98 - CP07-IOS-CURATOR-01: profile 200, favourites 200 keep independent outcomes
+  ---
+  duration_ms: 65.9875
+  type: 'test'
+  ...
+# Subtest: CP07-IOS-HUB-SCROLL-01: phone heading entry
+ok 99 - CP07-IOS-HUB-SCROLL-01: phone heading entry
+  ---
+  duration_ms: 53.9845
+  type: 'test'
+  ...
+# Subtest: CP07-IOS-HUB-SCROLL-01: desktop surface entry
+ok 100 - CP07-IOS-HUB-SCROLL-01: desktop surface entry
+  ---
+  duration_ms: 34.8542
+  type: 'test'
+  ...
+# Subtest: CS-1 typed refusals show safe exact copy instead of transport or provider detail
+ok 101 - CS-1 typed refusals show safe exact copy instead of transport or provider detail
+  ---
+  duration_ms: 2.5291
+  type: 'test'
+  ...
+# Subtest: owner rule 286: accepted saves use ordinary author display for every hold, without recipient authority claims
+ok 102 - owner rule 286: accepted saves use ordinary author display for every hold, without recipient authority claims
+  ---
+  duration_ms: 1.5921
+  type: 'test'
+  ...
+# Subtest: definite refusals allow a new request; mismatch, expiry and ambiguity preserve the original
+ok 103 - definite refusals allow a new request; mismatch, expiry and ambiguity preserve the original
+  ---
+  duration_ms: 0.7705
+  type: 'test'
+  ...
+# Subtest: create recovery reads, never republishes or infers a receipt from a title
+ok 104 - create recovery reads, never republishes or infers a receipt from a title
+  ---
+  duration_ms: 0.5576
+  type: 'test'
+  ...
+# Subtest: edit recovery matches canonical id, every field, visibility and resource identities
+ok 105 - edit recovery matches canonical id, every field, visibility and resource identities
+  ---
+  duration_ms: 0.9689
+  type: 'test'
+  ...
+# Subtest: feature and delete recover by resource state; denied reads do not claim deletion
+ok 106 - feature and delete recover by resource state; denied reads do not claim deletion
+  ---
+  duration_ms: 1.1618
+  type: 'test'
+  ...
+# Subtest: local outcome ownership is opt-in and cannot suppress Main notices
+ok 107 - local outcome ownership is opt-in and cannot suppress Main notices
+  ---
+  duration_ms: 3.3022
+  type: 'test'
+  ...
+# Subtest: registered Showcase V2 launches only for its exact server descriptor; V1 stays the default
+ok 108 - registered Showcase V2 launches only for its exact server descriptor; V1 stays the default
+  ---
+  duration_ms: 245.7906
+  type: 'test'
+  ...
+# Subtest: create receipt resolves only its canonical native work and marks review unknown
+ok 109 - create receipt resolves only its canonical native work and marks review unknown
+  ---
+  duration_ms: 0.9955
+  type: 'test'
+  ...
+# Subtest: absent, malformed, foreign-key receipts and denied native work never authorize replay
+ok 110 - absent, malformed, foreign-key receipts and denied native work never authorize replay
+  ---
+  duration_ms: 2.9843
+  type: 'test'
+  ...
+# Subtest: receipt-local errors require a separate explicit caller flag; Main defaults never change
+ok 111 - receipt-local errors require a separate explicit caller flag; Main defaults never change
+  ---
+  duration_ms: 0.8555
+  type: 'test'
+  ...
+# Subtest: Showcase upload status owns only an explicitly opted-in exact GET path
+ok 112 - Showcase upload status owns only an explicitly opted-in exact GET path
+  ---
+  duration_ms: 0.4765
+  type: 'test'
+  ...
+# Subtest: legacy Verse image outcomes require opt-in and an exact read/upload path
+ok 113 - legacy Verse image outcomes require opt-in and an exact read/upload path
+  ---
+  duration_ms: 0.5171
+  type: 'test'
+  ...
+# Subtest: create replay needs a typed absent receipt, fresh exact capability and live durable owner
+ok 114 - create replay needs a typed absent receipt, fresh exact capability and live durable owner
+  ---
+  duration_ms: 3.0762
+  type: 'test'
+  ...
+# Subtest: each ambiguous create replay rechecks the backend; rollback or failed read cannot resend
+ok 115 - each ambiguous create replay rechecks the backend; rollback or failed read cannot resend
+  ---
+  duration_ms: 0.734
+  type: 'test'
+  ...
+1..115
+# tests 115
+# suites 0
+# pass 115
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4026.0519

@@ -94,7 +94,7 @@ export function createRoomOperations({ http, store, boundary, now = Date.now, uu
         if (!body || mode !== 'send') throw unknown();
         const snapshot = await roomSnapshot(body); guard();
         files = snapshot.files;
-        const stagedMedia = files.length ? await stages.select(account, key, stageTarget(snapshot.fields), files) : null;
+        const stagedMedia = files.length ? await stages.select(account, key, stageTarget(snapshot.fields), files, { retry: true }) : null;
         guard();
         row = { v: 1, id: stagedMedia?.operationId || uuid(), at: now(), attempts: 0,
           fields: { ...snapshot.fields, ...(stagedMedia ? { stagedMedia: JSON.stringify(stagedMedia) } : {}) },

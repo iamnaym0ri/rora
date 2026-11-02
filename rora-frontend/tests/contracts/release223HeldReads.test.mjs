@@ -18,7 +18,8 @@ const helpers = Object.fromEntries(['isSeedAssetLikePost', 'extractSeedAssetId',
 const normalizeFocus = sourceFunction(focusFile, 'normalizePost', { ...common, ...helpers });
 
 test('consumes the exact published cs6-send .7 fixture', () => {
-  assert.equal(createHash('sha256').update(bytes).digest('hex'), '8f5cb157dd968510a51ed322e4b0d69a9bc9540fb57dd1f88c89f1a381bb398e');
+  // The reviewed correction f3a1ada4 stays pinned through server-only .10 changes.
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), 'f3a1ada44cd125674e8d9b92a7a27245667f52c9f50ab7fbd4c7ef51e7e56f15');
 });
 
 test('Post Focus 200 retains held author media with normal display; nonauthor response has no post', () => {

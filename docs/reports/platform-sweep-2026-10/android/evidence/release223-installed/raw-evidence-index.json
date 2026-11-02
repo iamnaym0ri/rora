@@ -1,0 +1,87 @@
+[
+  {
+    "file": "output/release223-installed/backend-ci.log",
+    "sha256": "349a9102073d9120020d3335fbd78c83ee73d2387a13f18fa71735d15ed575ff",
+    "bytes": 28
+  },
+  {
+    "file": "output/release223-installed/before.png",
+    "sha256": "ce46831e1c68ee143b802b7a8a9f7b6b21a1699b86e1ad3251a4eb5e776c76fc",
+    "bytes": 135370
+  },
+  {
+    "file": "output/release223-installed/cap-sync.log",
+    "sha256": "bbe308f14e570ac53ceb1acbebcf09d1ba0a769f7edc927776b8a46911304bb2",
+    "bytes": 553
+  },
+  {
+    "file": "output/release223-installed/empty-room-keyboard.png",
+    "sha256": "cec9b3515b52831797467d0884b6b494ff0841738d1e4768b6862af1ec1ca043",
+    "bytes": 267964
+  },
+  {
+    "file": "output/release223-installed/frontend-ci.log",
+    "sha256": "6d329eada8e137826025ff2f6d2ff28f83a0c370eb19dc4b7643133cc592013e",
+    "bytes": 246
+  },
+  {
+    "file": "output/release223-installed/gradle.log",
+    "sha256": "b20de150781347df6e82a81716c97773f265e4e18161850f238f8dcfa6308838",
+    "bytes": 21294
+  },
+  {
+    "file": "output/release223-installed/install.log",
+    "sha256": "c4aa470acafcf8576c15b0f0b5ae7e852d1ec5413372d0e6a9272e788e1306d3",
+    "bytes": 38
+  },
+  {
+    "file": "output/release223-installed/mobile-build.log",
+    "sha256": "e7e7800fc9fb1057c767f4f39da8f8b32d4b2954fcd9ecd9d4049efd68e8a0dc",
+    "bytes": 10718
+  },
+  {
+    "file": "output/release223-installed/phone-actions-raw.jsonl",
+    "sha256": "accbdda9f8189e8981e3ece1d71e35e93915526bfbe9575e39c1d76892c14102",
+    "bytes": 77456
+  },
+  {
+    "file": "output/release223-installed/post-created.png",
+    "sha256": "d983455d1eda8a9391e6010a4ebc60888338d4b706163ec3d99fbcb13d5742a3",
+    "bytes": 1505363
+  },
+  {
+    "file": "output/release223-installed/post-deleted.png",
+    "sha256": "6fdb6289cb3535974aac5e41a3d43e06a7bf1f0d16984ea680e2facc9b7831bf",
+    "bytes": 1964318
+  },
+  {
+    "file": "output/release223-installed/post-profile-viewer.png",
+    "sha256": "c4c1e8c0f361d749edfbdcdf6b56447bd1c6dce27c5ac03fda54edde925c3efe",
+    "bytes": 378238
+  },
+  {
+    "file": "output/release223-installed/reader-created.png",
+    "sha256": "bdfe7fa6a7c50ec486407a49f6c85f392f4e70a1fae024e50592dbb6feaec417",
+    "bytes": 289602
+  },
+  {
+    "file": "output/release223-installed/room-keyboard.png",
+    "sha256": "7667f88a07e39edc41e45225f44655c416d670ca2acf677d8adecc0129309442",
+    "bytes": 278614
+  },
+  {
+    "file": "output/release223-installed/room-sent.png",
+    "sha256": "8494f37b9793f5125e8103dbaf7a511a5ad4b346f96fddbc6c109c2c94bbd33d",
+    "bytes": 223548
+  },
+  {
+    "file": "output/release223-installed/signature.txt",
+    "sha256": "85c0cbb3ffd24d15bbdff386750484031ea04a0f571ded724e733dbb97448800",
+    "bytes": 311
+  },
+  {
+    "file": "output/release223-installed/softgirl-keyboard.png",
+    "sha256": "47bb8a1b6973be294b6815e1dbdb51d3ec65ce7b599ca0a2efbd0307fdac7a4b",
+    "bytes": 281849
+  }
+]

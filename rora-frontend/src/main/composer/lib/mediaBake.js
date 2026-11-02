@@ -1,3 +1,5 @@
+import { boundedStageTask } from '../../../platform/stageTransport.js';
+
 function clamp(value, min, max) {
   const next = Number(value);
   if (!Number.isFinite(next)) return min;
@@ -179,7 +181,7 @@ export function cachedBakeImageFile(file, edit) {
   if (!versions) { versions = new Map(); bakedFiles.set(file, versions); }
   const key = JSON.stringify(edit);
   if (!versions.has(key)) {
-    const pending = bakeImageFile(file, edit);
+    const pending = boundedStageTask(() => bakeImageFile(file, edit));
     versions.set(key, pending);
     void pending.catch(() => { versions.delete(key); });
     while (versions.size > 8) versions.delete(versions.keys().next().value);

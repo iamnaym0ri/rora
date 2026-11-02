@@ -29,6 +29,8 @@ for (const [label, review, held] of cases) for (const mode of ['create', 'edit']
       setUploading: capture('uploading'), setUploadError: capture('error'),
       setRefusedFingerprint: capture('refused'), setUploadProgress: capture('progress'),
       media: [], verseId: 998, verseType: 'aesthetics', caption: '[sweep-test] fixture',
+      runtime: { userId: 999, subaccountId: 996 }, userSubAccount: { id: 996 }, visibleMedia: [],
+      authoredPosts: { remember: (scope, post) => { changes.authored = { scope, post }; } },
       primaryAesthetic: null, vibeTags: [], derivedHashtags: [], visibility: 'only_me', contentWarning: '',
       mode, postId: mode === 'edit' ? 997 : null,
       UPDATE_ENDPOINT: '/verses/aesthetic/posts/update', CREATE_ENDPOINT: '/verses/aesthetic/posts/create',
@@ -43,6 +45,8 @@ for (const [label, review, held] of cases) for (const mode of ['create', 'edit']
     assert.equal(changes.discarded, true, 'server accepted the save');
     assert.equal(changes.uploading, false);
     assert.equal(changes.error, '');
+    assert.equal(changes.authored?.post.id, mode === 'create' ? 997 : undefined);
+    if (mode === 'create') assert.deepEqual(changes.authored.scope, { account: 999, verseId: 998, persona: 996 });
     assert.equal(intents.length, held ? 0 : 1);
     if (held) assert.match(changes.review.notice, /in review/);
     else {

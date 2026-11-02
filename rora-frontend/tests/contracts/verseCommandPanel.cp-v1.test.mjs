@@ -67,7 +67,7 @@ for (const name of ['resources.create.pdf.pending-review', 'resources.create.ima
     const h = controlHarness({ answer: fixture(name) });
     await h.run(submit);
     assert.notEqual(h.state.receipt.state, 'completed', 'stored pending media is not a completed publication');
-    assert.match(h.state.receipt.message, /check|review/i);
+    assert.equal(h.state.receipt.message, 'Uploaded.', 'owner rule 286 hides scan state while retaining internal publication state');
   });
 }
 test('CP03 C6-S2-RS: partial HTTP response keeps both outcomes without declaration-specific hints', async () => {
@@ -170,7 +170,7 @@ for (const name of ['resources.create.pdf.pending-review', 'resources.create.ima
   test(`CP05 / LG-ALL-res-04: resource form names ${fixture(name).body._moderation.admission.state}`, async () => {
     const h = resourceHarness(fixture(name));
     await h.run({ preventDefault: noop });
-    assert.match(h.state.notices.message, /check|review/i);
+    assert.equal(h.state.notices.message, 'Uploaded.', 'owner rule 286 keeps scan state invisible');
     assert.doesNotMatch(h.state.notices.message, /resource created|published/i);
   });
 }
@@ -201,7 +201,7 @@ function listHarness(answer, overrides = {}) {
   const { state, set } = stateStore({ resources: [], pendingMine: [], nextCursor: null, calls: [] });
   const deps = {
     verseId: 91, role: 'owner', typeFilter: '', visibilityFilter: '', statusFilter: 'active', query: 'guide', search: 'guide', cursor: null,
-    readGeneration: { current: 0 }, resourceErrorInfo,
+    readGeneration: { current: 0 }, loadedRange: { current: { key: null, pages: 1 } }, resourceErrorInfo,
     verseResourcesClient: { listResources: async (_id, filters) => { state.calls.push(filters); return structuredClone(answer.body); } },
     setResources: set('resources'), setPendingMine: set('pendingMine'), setPendingMineState: set('pendingMineState'), setNextCursor: set('nextCursor'),
     setViewer: set('viewer'), setStatus: set('status'), setNotice: set('notice'),
@@ -283,6 +283,7 @@ test('CP03 O17 / UX-ALL-RCPT-01: pure embedded navigation leaves no outcome rece
 test('CP03 / LG-ALL-RCPT-07: changing panel page clears the old operation receipt', () => {
   const { state, set } = stateStore({ result: commandResults.completed({ message: 'Old save' }) });
   sourceFunction(panelPath, 'applyEmbeddedNavigation', {
+    phonePage: false, phoneSection: false, effectiveActiveSection: 'overview', setupOrigin: { current: null }, sectionOrigin: { current: [] },
     operationView: { current: 0 }, setActiveSection: set('section'), setPhoneSection: set('phone'), setActiveSectionPayload: set('payload'),
     setQuery: set('query'), setTerminalResult: set('result'),
     resolveInitialSection: sourceFunction(panelPath, 'resolveInitialSection'),
@@ -296,6 +297,7 @@ test('CP03 / LG-ALL-RCPT-07: a previous page operation cannot publish into the n
   const running = h.run(h.command);
   assert.equal(h.state.emitted.length, 1, 'the source actually reached the awaited handler');
   sourceFunction(panelPath, 'applyEmbeddedNavigation', {
+    phonePage: false, phoneSection: false, effectiveActiveSection: 'overview', setupOrigin: { current: null }, sectionOrigin: { current: [] },
     operationView: h.operationView, setActiveSection: value => { h.state.page = value; }, setPhoneSection: noop,
     setActiveSectionPayload: noop, setQuery: noop, setTerminalResult: value => { h.state.result = value; },
     resolveInitialSection: sourceFunction(panelPath, 'resolveInitialSection'),

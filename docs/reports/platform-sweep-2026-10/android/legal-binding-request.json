@@ -1,6 +1,6 @@
 {
-  "base": "65c5bb7a531aeea579dd32947528dc7ada789c1c",
-  "mergedServer": "a0e2b791954248302678fa06d100cd6604259201",
+  "base": "f147a603bdddcc5e4b3a200181e975c6bc0e6abc",
+  "mergedServer": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
   "activationAllowed": false,
   "files": {
     "rora-frontend/src/Auth.jsx": {
@@ -44,8 +44,8 @@
       "required": "ef4d35b232a5ea112e3c34479b835c6869e0621b82cd9e628bce56c5978bb8b9"
     },
     "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js": {
-      "current": "03324afc3d6a8b41a5900257f232a0410a473c8c0d1036e5f78fe3550820508e",
-      "required": "03324afc3d6a8b41a5900257f232a0410a473c8c0d1036e5f78fe3550820508e"
+      "current": "1c6bdaf3778d601725d225d9c52d9cd4cf53e2e8842c3f82bc5489f2d0d2d78a",
+      "required": "1c6bdaf3778d601725d225d9c52d9cd4cf53e2e8842c3f82bc5489f2d0d2d78a"
     },
     "rora-frontend/src/main/moderation/ReportUserModal.jsx": {
       "current": "cda246af941a612c67dc83a5bbbce9877ce4d515264a021fe09fa90dfadb438a",
@@ -72,23 +72,27 @@
       "required": "1aff83b35d541fbc272bd8205030da50ae6184eba7f7b3762830fc8b0e093900"
     },
     "rora-frontend/src/platform/composerStages.js": {
-      "current": "250ff88546b43df3842f143244c2b7d55b7f767c3c15dab75c45e8833ad668b1",
-      "required": "250ff88546b43df3842f143244c2b7d55b7f767c3c15dab75c45e8833ad668b1"
+      "current": "91e505ca677f8be878d984f637b5d46da2f0d1f8070a544ab320d2987fce5236",
+      "required": "91e505ca677f8be878d984f637b5d46da2f0d1f8070a544ab320d2987fce5236"
     },
     "rora-frontend/src/blocks/features/reader/readerWorkFileStage.js": {
-      "current": "66f2bbae3d0b3c6e9e3d3928760b0e54b65c01c8d434583bc16f4c232313a0e2",
-      "required": "66f2bbae3d0b3c6e9e3d3928760b0e54b65c01c8d434583bc16f4c232313a0e2"
+      "current": "26e0a9146a091ed406f5b0e74e403e0659f7136d8c7cf2f7a004a5bf03df4cc9",
+      "required": "26e0a9146a091ed406f5b0e74e403e0659f7136d8c7cf2f7a004a5bf03df4cc9"
     },
     "rora-frontend/src/platform/useComposerStages.js": {
-      "current": "cd4e1817ec0d38a0831dda37a8e39f21b8440a955d966857de648b2ba1064a80",
-      "required": "cd4e1817ec0d38a0831dda37a8e39f21b8440a955d966857de648b2ba1064a80"
+      "current": "66bbede93e7433083da3028449ce2f658850272aa8415dee2f53bd4e7a74035a",
+      "required": "66bbede93e7433083da3028449ce2f658850272aa8415dee2f53bd4e7a74035a"
+    },
+    "rora-frontend/src/platform/ComposerRecoveryExit.jsx": {
+      "current": "b390ff54de74d8f85b7250cdd01c717f28e5e0578d32bfe1865dc602e62511cf",
+      "required": "b390ff54de74d8f85b7250cdd01c717f28e5e0578d32bfe1865dc602e62511cf"
     }
   },
   "instruction": "No further fold requested. Keep activationAllowed=false.",
   "candidate": "Release 2.2.3 final cumulative candidate from65c5bb7a; product bytes unchanged from588531a3.",
   "reviewBase": "9b6e919c8eaa68512aacb5051bcf8b9d3d942e00",
   "boundFilesFinal": true,
-  "status": "RESOLVED: four changed and four new bindings folded; all356 source bindings match Git bytes.",
+  "status": "FOLDED_RELEASE224",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
@@ -125,11 +129,12 @@
     }
   },
   "newFiles": {
-    "rora-frontend/src/platform/ComposerRecoveryExit.jsx": "ec78fc8930d41d1ae7c9b20c918849e139b580c9958a91f52a1bc665e0b19321",
+    "rora-frontend/src/platform/ComposerRecoveryExit.jsx": "b390ff54de74d8f85b7250cdd01c717f28e5e0578d32bfe1865dc602e62511cf",
     "rora-frontend/src/platform/emptyMessageDraft.js": "e5bb5317cf51013832f6dc711b3dcc964bebbb04243523bcfcfcf00d6aaca7c0",
     "rora-frontend/src/verses/authoredPosts.js": "44085f1008b306f9798e752aec4f82d479f5fafff2eeb2dd19e7c2a24b2627c0",
-    "rora-frontend/src/verses/useAuthoredPosts.js": "80fb479ad90af60d15013328e73027aac909b661a23a4ee39f240043d95894b7"
+    "rora-frontend/src/verses/useAuthoredPosts.js": "80fb479ad90af60d15013328e73027aac909b661a23a4ee39f240043d95894b7",
+    "rora-frontend/src/platform/stageTransport.js": "3838c714e6e946c45bb73d3f2e612e8fe0ed657cac80361e812c1d3533734a68"
   },
-  "note": "Folded a0e2b791 exactly. POST_CREATED14969fcfa376221a passes9813/9813. All four newFiles are bound. cs6-send .7 and published held-post reads consumed; no product or wire change on incorporation. Windows CRLF differences are handled by an exact-Git build snapshot, never by rebinding.",
-  "deltaReviewBase": "65c5bb7a531aeea579dd32947528dc7ada789c1c"
+  "note": "Server fold incorporated;357bindings match. Product delta after3b011931 only AestheticPhoneComposer.jsx for coordinator18:17Z/#1821 discard cleanup (not bound). Added its regression test and reconciled11stale test fixtures/assertions; no additional product change or binding refresh.",
+  "deltaReviewBase": "f147a603bdddcc5e4b3a200181e975c6bc0e6abc"
 }

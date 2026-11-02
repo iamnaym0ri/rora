@@ -1,0 +1,20 @@
+{
+  "initialDrafts": 8,
+  "afterInstallDrafts": 8,
+  "finalDrafts": 7,
+  "allInstallRowsExact": true,
+  "unchangedFinalRows": 7,
+  "removedKnownEmptyRow": {
+    "account": 30,
+    "key": "draft:verse-phone-message:{\"surface\":\"verse_chat\",\"target\":{\"type\":\"verse_channel\",\"id\":\"main\"},\"context\":{\"verseId\":\"1\",\"verseType\":\"aesthetics\",\"channelKey\":\"main\",\"roomId\":\"2\"}}",
+    "type": "draft",
+    "valueHash": "2b611d4aa1accaa1eec9d8a29976b8fe36d79a626879a12d3fc86fd395961ee4"
+  },
+  "addedRows": 0,
+  "actions": 0,
+  "mutations": 0,
+  "sessionPreserved": true,
+  "pushPreserved": true,
+  "initialJournal": "8f843a7edc0db08fbe4974aa6c11d9031449d6135c5aff6160f8dc2458861cbd",
+  "finalJournal": "9b055edbae2578809815bcd76799577a90ced4679005b000ab4a11c4134500d2"
+}

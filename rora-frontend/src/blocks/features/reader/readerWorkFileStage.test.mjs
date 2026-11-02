@@ -46,19 +46,19 @@ test('pick persists before upload; pending file publishes as a reference, no mul
   assert.equal(h.calls.filter(c => c[0] === 'post').length, 1);
 });
 test('lost response plus reload reads status, reuses resource, never uploads again', async () => {
-  const h = fixture(); h.lost(); await assert.rejects(h.stages.prepare(h.row(), file()));
+  const h = fixture(); h.lost(); assert.equal((await h.stages.prepare(h.row(), file())).state, 'staged');
   assert.equal((await h.make().prepare(h.row())).file.resourceId, 'resource-1');
   assert.equal(h.calls.filter(c => c[0] === 'post').length, 1);
 });
-for (const state of ['absent', 'in_flight']) test(`${state}: only same saved bytes replay under the same id`, async () => {
+for (const state of ['absent']) test(`${state}: only same saved bytes replay under the same id`, async () => {
   const h = fixture(); await h.stages.prepare(h.row(), file()); h.state(state);
   await assert.rejects(h.make().prepare(h.row(), new File(['changed'], 'notes.txt', { type: 'text/plain' })));
-  await assert.rejects(h.make().prepare(h.row()), /Reselect/);
-  await h.make().prepare(h.row(), file());
+  await assert.rejects(h.make().prepare(h.row(), undefined, { retry: true }), /Reselect/);
+  await h.make().prepare(h.row(), file(), { retry: true });
   const posts = h.calls.filter(c => c[0] === 'post'); assert.equal(posts.length, 2); assert.equal(posts[0][1], posts[1][1]);
   assert.equal(await posts[0][2].get('file').text(), await posts[1][2].get('file').text());
 });
-for (const state of ['reserved', 'unknown', 'expired', 'discarded']) test(`${state} cannot authorize upload or publish`, async () => {
+for (const state of ['in_flight', 'reserved', 'unknown', 'expired', 'discarded']) test(`${state} cannot authorize upload or publish`, async () => {
   const h = fixture(); h.state(state); await assert.rejects(h.stages.prepare(h.row(), file()));
   assert.equal(h.calls.filter(c => c[0] === 'post').length, 0);
 });

@@ -1,3 +1,4 @@
+import { stageTransport, stageFailure } from '../../../platform/stageTransport.js';
 import { describeAttachment, sameAttachmentSource } from '../../../main/messages/lib/mainAttachmentActions.js';
 import { unusableFileError, unusableFileMessage } from '../../../platform/mediaRefusal.js';
 
@@ -19,6 +20,7 @@ export function readerFileFailure(error) {
 // The draft owns the operation id and byte descriptor. Persist it before any
 // request; read authority/state before a replay. Nothing here presents a check.
 export function createReaderWorkFileStages({ http, verseId, persist, guard = () => {}, now = Date.now }) {
+  http = stageTransport(http);
   const flights = new Map();
   const route = row => `/verses/${encodeURIComponent(verseId)}/reader/work-files/${encodeURIComponent(row.operationId)}`;
   const keep = async row => { guard(); await persist(row); guard(); return row; };
@@ -35,7 +37,7 @@ export function createReaderWorkFileStages({ http, verseId, persist, guard = () 
     if (!(Date.parse(row.expiresAt) > now())) throw reselect();
     return row;
   }
-  async function prepareOnce(initial, file) {
+  async function prepareOnce(initial, file, { retry = false } = {}) {
     let row = initial;
     if (!row?.operationId) throw unknown();
     if (file) {
@@ -45,19 +47,21 @@ export function createReaderWorkFileStages({ http, verseId, persist, guard = () 
     }
     await keep(row);
     row = await inspect(row);
-    if (['absent', 'in_flight'].includes(row.state)) {
+    if (row.state === 'absent') {
+      if (http.stageInFlight(route(row)) || row.uploadAttempted && !retry) throw stageFailure(!http.stageInFlight(route(row)));
       if (!file || !row.source) throw Error('Reselect the same file to finish saving it. Your draft is kept.');
-      // Both states explicitly permit same-id, same-bytes staging. Never turn
-      // a read error, an unknown state or a consumed resource into permission.
+      // Only a proven absence with no active upload permits staging. An explicit
+      // retry retains the same identity and bytes; in_flight is never absence.
+      row = await keep({ ...row, uploadAttempted: true });
       const body = new FormData(); body.append('file', file, row.source.name);
       body.append('title', row.source.name.slice(0, 200));
-      row = await keep(answer(row, (await http.post(route(row), body, { timeout: 240000 })).data));
+      row = await keep(answer(row, (await http.post(route(row), body, { timeout: 240000, roraStageContract: READER_FILE_CONTRACT })).data));
     }
     return usable(row);
   }
-  function prepare(row, file) {
+  function prepare(row, file, options) {
     if (flights.has(row?.operationId)) return flights.get(row.operationId);
-    const task = prepareOnce(row, file); flights.set(row?.operationId, task);
+    const task = prepareOnce(row, file, options); flights.set(row?.operationId, task);
     void task.finally(() => { if (flights.get(row?.operationId) === task) flights.delete(row?.operationId); }).catch(() => {});
     return task;
   }

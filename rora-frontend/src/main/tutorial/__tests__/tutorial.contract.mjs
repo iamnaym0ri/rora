@@ -523,7 +523,9 @@ check("nothing is bold: emphasis comes from the display face", () => {
   const title = css.slice(css.indexOf(".rora-tour .rora-tour-card__title {"));
   assert.ok(/font-family:\s*var\(--tour-display\)/.test(title.slice(0, title.indexOf("}"))), "the card title uses the display face");
   const index = read(join(SRC, "../index.html"));
-  assert.ok(index.includes("Cormorant+Garamond"), "…which index.html loads");
+  assert.ok(index.includes('href="/fonts/rora-fonts.css"'), "index.html loads the self-hosted font sheet");
+  const fonts = read(join(SRC, "../public/fonts/rora-fonts.css"));
+  assert.match(fonts, /font-family:\s*'Cormorant Garamond'/, "the self-hosted sheet declares the display face");
 });
 
 check("the highlight is one line with a glow: nothing stacked on the hole", () => {

@@ -1,0 +1,971 @@
+{
+  "at": "2026-11-02T17:27:19.053Z",
+  "evidence": "native + passive CDP network + read-only DOM",
+  "mode": "reader-pick-publish",
+  "target": "sweep-r223-reader.png",
+  "requests": [
+    {
+      "at": 1793640442664,
+      "monotonic": 124754.487484,
+      "method": "GET",
+      "path": "/verses/313/reader/work-files/be3c07e4-4851-43a0-9859-250f42cff324",
+      "httpStatus": 200,
+      "responseAt": 1793640443761,
+      "response": {
+        "ok": true,
+        "contract": "reader-work-file-stage-2026-11-01.2",
+        "state": "absent",
+        "operationId": "be3c07e4-4851-43a0-9859-250f42cff324"
+      },
+      "completedAt": 1793640444375
+    },
+    {
+      "at": 1793640443762,
+      "monotonic": 124755.518594,
+      "method": "POST",
+      "path": "/verses/313/reader/work-files/be3c07e4-4851-43a0-9859-250f42cff324",
+      "httpStatus": 201,
+      "responseAt": 1793640445528,
+      "response": {
+        "ok": true,
+        "contract": "reader-work-file-stage-2026-11-01.2",
+        "operationId": "be3c07e4-4851-43a0-9859-250f42cff324",
+        "state": "staged",
+        "review": "pending",
+        "file": {
+          "resourceId": "86be813c-44de-5f2d-8c5f-9cfbd089d0ba"
+        }
+      },
+      "completedAt": 1793640445549
+    },
+    {
+      "at": 1793640444376,
+      "monotonic": 124756.235511,
+      "method": "GET",
+      "path": "/verses/313/config-core/invalidation-capability",
+      "httpStatus": 200,
+      "responseAt": 1793640444828,
+      "completedAt": 1793640444829
+    },
+    {
+      "at": 1793640444376,
+      "monotonic": 124756.244597,
+      "method": "GET",
+      "path": "/verses/settings",
+      "httpStatus": 200,
+      "responseAt": 1793640444818,
+      "completedAt": 1793640444823
+    },
+    {
+      "at": 1793640445580,
+      "monotonic": 124757.57043,
+      "method": "POST",
+      "path": "/verses/aesthetic/posts/create",
+      "multipart": true,
+      "httpStatus": 200,
+      "responseAt": 1793640446670,
+      "response": {
+        "ok": true,
+        "postId": 3507,
+        "post": {
+          "id": 3507,
+          "media": [],
+          "hashtags": [],
+          "visibility": "private",
+          "metadata": {
+            "style": {},
+            "reader": {
+              "resourceIds": [
+                null
+              ],
+              "stageClaims": [
+                null
+              ]
+            },
+            "vibeTags": [],
+            "moderationGate": {
+              "checks": {
+                "text": {},
+                "media": {
+                  "digests": [],
+                  "objects": []
+                },
+                "policy": {
+                  "version": "1.1.0"
+                },
+                "resources": {},
+                "hardPolicy": {}
+              },
+              "reasonCodes": [],
+              "awaitingResources": [
+                null
+              ]
+            }
+          }
+        },
+        "review": {
+          "status": "in_review",
+          "reason": "awaiting_attached_file",
+          "stage": "automated",
+          "admission": {
+            "state": "checking"
+          }
+        }
+      },
+      "completedAt": 1793640446686
+    },
+    {
+      "at": 1793640446672,
+      "monotonic": 124758.662695,
+      "method": "GET",
+      "path": "/verses/313/reader/works/3507",
+      "httpStatus": 200,
+      "responseAt": 1793640447607,
+      "completedAt": 1793640447609
+    },
+    {
+      "at": 1793640447645,
+      "monotonic": 124759.63455,
+      "method": "POST",
+      "path": "/verses/313/reader/works/3507/presence",
+      "payload": {},
+      "tagged": false,
+      "httpStatus": 200,
+      "responseAt": 1793640448609,
+      "response": {
+        "ok": true,
+        "workId": "3507",
+        "presence": {
+          "members": []
+        }
+      },
+      "completedAt": 1793640448620
+    }
+  ],
+  "samples": [
+    {
+      "at": 1793640444380,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640444649,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640444916,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640445188,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640445459,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640445729,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640445996,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640446267,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640446533,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640446794,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640447067,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640447333,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640447591,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793640447849,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640448117,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640448399,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640448663,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640448921,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640449200,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640449479,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640449750,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640450023,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640450298,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640450569,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640450848,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640451119,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640451395,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640451667,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640451928,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640452198,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640452453,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640452716,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640452985,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640453255,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640453531,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640453799,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640454070,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640454353,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640454630,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640454909,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640455183,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640455456,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640455729,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640456006,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640456276,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640456549,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640456819,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640457088,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640457365,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640457636,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640457898,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640458174,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640458445,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640458719,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640458990,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793640459270,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3507",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    }
+  ],
+  "recipientObserved": false,
+  "intentAt": 1793640439318,
+  "native": {
+    "evidence": "native",
+    "at": "2026-11-02T17:27:22.596Z",
+    "ok": true,
+    "action": "tapnode",
+    "node": {
+      "text": "sweep-r223-reader.png",
+      "desc": "",
+      "id": "title",
+      "cls": "TextView",
+      "pkg": "com.google.android.documentsui",
+      "at": [
+        352,
+        1826
+      ],
+      "size": [
+        287,
+        53
+      ]
+    },
+    "alternatives": 0,
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  "scroll": {
+    "evidence": "native",
+    "at": "2026-11-02T17:27:23.737Z",
+    "ok": true,
+    "action": "swipe",
+    "from": [
+      540,
+      1740
+    ],
+    "to": [
+      540,
+      720
+    ],
+    "ms": 300,
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  "publishIntentAt": 1793640443790,
+  "publishTarget": {
+    "route": "/verse/broadr/feed",
+    "title": "[sweep-test] R223 Android Reader file",
+    "private": true,
+    "disabled": false,
+    "y": 638.2833251953125,
+    "h": 44,
+    "onTop": true,
+    "x": 811,
+    "tapY": 1857
+  },
+  "publishNative": {
+    "evidence": "native",
+    "at": [
+      811,
+      1857
+    ],
+    "ok": true,
+    "action": "tap",
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  "actionFinishedAt": 1793640444374,
+  "finishedAt": 1793640459566
+}

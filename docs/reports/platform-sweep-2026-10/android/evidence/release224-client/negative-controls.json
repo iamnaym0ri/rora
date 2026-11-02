@@ -1,0 +1,22 @@
+[
+  {
+    "mutation": "deadline",
+    "result": "caught",
+    "exit": 1
+  },
+  {
+    "mutation": "no-replay-fence",
+    "result": "caught",
+    "exit": 1
+  },
+  {
+    "mutation": "no-flight-fence",
+    "result": "caught",
+    "exit": 1
+  },
+  {
+    "mutation": "drop-stored-recovery",
+    "result": "caught",
+    "exit": 1
+  }
+]

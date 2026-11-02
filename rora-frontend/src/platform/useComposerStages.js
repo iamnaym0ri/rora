@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { stageFailure } from './stageTransport.js';
 import axios from '../axios.jsx';
 import { recoveryStore } from './browserRecovery.js';
 import { nativeSessionBoundary } from './sessionBoundary.js';
@@ -32,6 +33,8 @@ export default function useComposerStages({ scope, target, files, enabled = true
   };
   const statusCopy = result => {
     lastStatus.current = result;
+    if (result.state === 'upload_stored') return null;
+    if (result.state?.startsWith('upload_')) return stageFailure(result.state === 'upload_absent').message;
     return result.state === 'published' ? 'The earlier post was published. Check again to return to the Verse.'
       : result.state === 'stored' ? 'The earlier post has not been confirmed. You can retry with the same files.'
         : result.state === 'expired' ? 'The earlier upload has expired. Your draft is kept; you can post it.'
@@ -65,17 +68,42 @@ export default function useComposerStages({ scope, target, files, enabled = true
     previous.current = { account, scope, identity, enabled, files };
     const current = captureView();
     if (enabled && files.length) void composerStages.select(account, scope, JSON.parse(identity), files)
-      .then(result => { if (current() && result?.recovered) setRecovery(statusCopy(result)); })
-      .catch(async error => {
-        if (!current() || !error.composerRecovery) return;
+      .then(result => { if (current()) setRecovery(statusCopy(result?.recovered ? result : { state: 'upload_stored' })); })
+      .catch(async () => {
+        if (!current()) return;
         const result = await composerStages.reconcile(account, scope, JSON.parse(identity)).catch(() => ({ state: 'unknown' }));
-        if (current()) setRecovery(statusCopy(result));
+        if (current()) setRecovery(statusCopy(result.state === 'none' ? { state: 'upload_unknown' } : result));
       });
+    else if (enabled && last?.account === account && last.scope === scope && last.identity === identity && last.files.length) {
+      void composerStages.removeUnsubmitted(account, scope, JSON.parse(identity),
+        () => previous.current?.account === account && previous.current.scope === scope
+          && previous.current.identity === identity && previous.current.files.length === 0).then(async () => {
+        if (!current()) return;
+        const result = await composerStages.reconcile(account, scope, JSON.parse(identity));
+        if (current()) setRecovery(statusCopy(result));
+      }).catch(() => { if (current()) setRecovery(stageFailure().message); });
+    }
     else if (enabled) void composerStages.reconcile(account, scope, JSON.parse(identity))
       .then(result => { if (current()) setRecovery(statusCopy(result)); }).catch(() => {});
   }, [account, scope, identity, files, enabled]);
   return {
     recovery, check,
+    uploadRecovery: lastStatus.current?.state?.startsWith('upload_') || false,
+    uploadCanRetry: lastStatus.current?.state === 'upload_absent',
+    async retryUpload() {
+      if (!enabled || running.current || lastStatus.current?.state !== 'upload_absent') return;
+      running.current = true;
+      const current = captureView();
+      try {
+        await composerStages.select(account, scope, target, files, { retry: true });
+        if (current()) { lastStatus.current = null; setRecovery(null); }
+      } catch (error) {
+        if (current()) {
+          lastStatus.current = { state: error.stageRetryAllowed ? 'upload_absent' : 'upload_unknown' };
+          setRecovery(error.message || stageFailure().message);
+        }
+      } finally { running.current = false; }
+    },
     async separate() {
       if (!enabled || running.current || !lastStatus.current?.operationId) return null;
       running.current = true;
@@ -98,7 +126,7 @@ export default function useComposerStages({ scope, target, files, enabled = true
       if (running.current) throw composerRecoveryError();
       running.current = true;
       try {
-        const stagedMedia = await composerStages.select(account, scope, target, selected);
+        const stagedMedia = await composerStages.select(account, scope, target, selected, { retry: true });
         if (stagedMedia.recovered) return await recovered(stagedMedia);
         const meta = JSON.parse(form.get('meta'));
         stagedMedia.items = stagedMedia.items.map((item, index) => ({ ...item, alt: meta.mediaMeta?.[index]?.alt || '', isCover: index === (meta.coverIndex || 0) }));
@@ -127,6 +155,10 @@ export default function useComposerStages({ scope, target, files, enabled = true
         return response;
       } catch (error) {
         if (error.composerRecovery) setRecovery(error.message);
+        else if (error.stageRecovery) {
+          lastStatus.current = { state: error.stageRetryAllowed ? 'upload_absent' : 'upload_unknown' };
+          setRecovery(error.message);
+        }
         throw error;
       } finally { running.current = false; }
     },

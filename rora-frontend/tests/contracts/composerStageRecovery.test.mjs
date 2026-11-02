@@ -1,3 +1,4 @@
+import { stageFailure } from '../../src/platform/stageTransport.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as module from '../../src/platform/composerStages.js';
@@ -35,7 +36,7 @@ function fixture() {
   const hook = (files = [], enabled = true, options = {}) => {
     const effects = [];
     const use = sourceFunction('platform/useComposerStages.js', 'useComposerStages', {
-      composerStages, nativeSessionBoundary, axios, composerRecoveryError: module.composerRecoveryError || (() => Error('unknown')),
+      composerStages, nativeSessionBoundary, axios, stageFailure, composerRecoveryError: module.composerRecoveryError || (() => Error('unknown')),
       useRef: v => ({ current: v }), useState: v => [v, x => { notice = x; }], useEffect: f => effects.push(f),
     });
     return { api: use({ scope, target, files, enabled, ...options }), effects };
@@ -210,4 +211,16 @@ test('separate choice rechecks publication and rejects stale operation or accoun
   await assert.rejects(h.factory().separate(999, scope, target, old.operationId));
   h.status(null); await h.stage([image()]); h.boundary.reset(998);
   await assert.rejects(h.factory().separate(999, scope, target, old.operationId));
+});
+
+
+test('pick-time stage failure is visible; Check performs no upload/Create, then explicit Publish recovers', async () => {
+  const h = fixture(), files = [image()]; h.status(failStatus(503));
+  const { api, effects } = h.hook(files); effects.forEach(effect => effect());
+  for (let i = 0; i < 50 && !h.notice(); i++) await new Promise(resolve => setTimeout(resolve, 2));
+  assert.match(h.notice(), /file upload is not confirmed/);
+  assert.equal(h.uploads().length, 0); assert.equal(h.creates().length, 0);
+  h.status(null); await api.check(); assert.equal(h.uploads().length, 0); assert.equal(h.creates().length, 0);
+  await api.post('/verses/aesthetic/posts/create', h.form(files));
+  assert.equal(h.uploads().length, 1); assert.equal(h.creates().length, 1);
 });

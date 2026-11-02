@@ -4,6 +4,7 @@ import { sourceFunction } from './cpSourceHarness.mjs';
 import { createComposerStages, COMPOSER_STAGE_VERSION as contract, composerRecoveryError } from '../../src/platform/composerStages.js';
 import { createRecoveryStore } from '../../src/platform/recoveryStore.js';
 import { createSessionBoundary } from '../../src/platform/sessionBoundary.js';
+import { boundedStageTask, stageFailure } from '../../src/platform/stageTransport.js';
 
 function fixture() {
   const nativeSessionBoundary = createSessionBoundary(); nativeSessionBoundary.reset(999);
@@ -61,10 +62,36 @@ test('actual Main create callback journals staged refs and no file before accept
 test('image-edit cache reuses identical baked bytes and changes bytes only for another edit', async () => {
   let bakes = 0;
   const bake = sourceFunction('main/composer/lib/mediaBake.js', 'cachedBakeImageFile', {
-    bakedFiles: new WeakMap(), bakeImageFile: async () => { bakes++; return new File([String(bakes)], 'baked.jpg', { type: 'image/jpeg' }); },
+    boundedStageTask, bakedFiles: new WeakMap(), bakeImageFile: async () => { bakes++; return new File([String(bakes)], 'baked.jpg', { type: 'image/jpeg' }); },
   });
   const raw = new File(['benign'], 'shape.png');
   const first = await bake(raw, { rotation: 0 });
   assert.equal(await bake(raw, { rotation: 0 }), first); assert.equal(bakes, 1);
   assert.notEqual(await bake(raw, { rotation: 90 }), first); assert.equal(bakes, 2);
+});
+
+test('Main Publish explicitly requests status-first upload recovery; a refusal never reaches create and preserves honest copy', async () => {
+  let selection, submitted = 0, notice;
+  const fault = stageFailure(true);
+  const create = sourceFunction('main/composer/hooks/useContentCreate.js', 'createContent', {
+    composerStages: { select: async (...args) => { selection = args; throw fault; } },
+    nativeSessionBoundary: { account: () => 999 }, safeString: value => String(value ?? '').trim(),
+    setUploading: () => {}, setError: value => { notice = value; }, setProgress: () => {},
+    action: { submit: () => { submitted++; } },
+  });
+  await assert.rejects(create({ mediaFiles: [new File(['shape'], 'shape.png')] }), fault);
+  assert.deepEqual(selection[4], { retry: true });
+  assert.equal(submitted, 0); assert.equal(notice, fault.message);
+});
+
+test('native image decode that never finishes is bounded, rejects the cache, and permits a fresh local read', async () => {
+  let hang = true, reads = 0;
+  const bake = sourceFunction('main/composer/lib/mediaBake.js', 'cachedBakeImageFile', {
+    boundedStageTask: task => boundedStageTask(task, { timeout: 20 }), bakedFiles: new WeakMap(),
+    bakeImageFile: () => { reads++; return hang ? new Promise(() => {}) : Promise.resolve('decoded'); },
+  });
+  const raw = new File(['shape'], 'shape.png');
+  await assert.rejects(bake(raw, {}), error => error.stageRecovery === true);
+  hang = false;
+  assert.equal(await bake(raw, {}), 'decoded'); assert.equal(reads, 2);
 });
