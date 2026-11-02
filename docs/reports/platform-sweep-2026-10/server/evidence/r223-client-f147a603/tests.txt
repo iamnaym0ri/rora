@@ -1,0 +1,14 @@
+Client-contract review of android f147a603 (delta 65c5bb7a..f147a603), server exec server-mvz0010l-5om1u a2. Full-tree git archives; node --test --test-reporter=tap.
+CANDIDATE f147a603:
+  rora-frontend/tests/contracts/release223Client.test.mjs       pass 8  fail 0
+  rora-frontend/tests/contracts/release223HeldReads.test.mjs    pass 5  fail 0
+  rora-frontend/tests/contracts/composerStageRecovery.test.mjs  pass 35 fail 0
+  rora-frontend/tests/contracts/aestheticPostDelete.test.mjs    pass 7  fail 0
+  rora-frontend/tests/contracts/readerFileComposer.test.mjs     pass 12 fail 0
+NEGATIVE CONTROL, base 65c5bb7a with the candidate's tests copied in:
+  release223Client        pass 0  fail 1 (authoredPosts/emptyMessageDraft modules absent)
+  release223HeldReads     pass 0  fail 1 (modules absent)
+  composerStageRecovery   pass 29 fail 6 (the #1754 P3 cases: status copy, separate exit, draft snapshot)
+  aestheticPostDelete     pass 6  fail 1 (731: the direct /feed/item?postId route)
+COMPATIBILITY with server c7b10e88 (734 delta, cs6-send .8; fixture sha f3a1ada4...): release223HeldReads with only the fixture sha pin updated: pass 5 fail 0.
+COMBINED candidate tree (contains server a0e2b791): assertLegalArtifactIntegrity PASS 356, activationAllowed=false; checkLegalRelease only the 4 inherited issues; commandPanelFreeze 9813/9813; commandPanelOperationsContract 18/18.

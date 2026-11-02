@@ -1,0 +1,19 @@
+{
+ "ownScopeSees": [
+  9001
+ ],
+ "otherPersonaSees": [],
+ "otherVerseSees": [],
+ "otherAccountSees": [],
+ "heldMergeKeepsLocalBytes": true,
+ "removedServerWins": true,
+ "removedRevokesBlob": true,
+ "cacheAfterRemoval": [],
+ "feedWithoutServerRow": [
+  9002
+ ],
+ "feedAfterExpiry": [],
+ "blobsAfterExpiry": 0,
+ "afterSessionReset": [],
+ "blobsAfterReset": 0
+}
