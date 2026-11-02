@@ -1,0 +1,1 @@
+{"seals":4000,"oldDamageStillOpened":4,"oldDamageIdenticalString":4,"newDamageStillOpened":0}

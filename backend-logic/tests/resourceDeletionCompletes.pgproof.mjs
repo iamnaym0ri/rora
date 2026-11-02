@@ -1,16 +1,20 @@
 // PLATFORM-SWEEP 29 (release 2.2.3; PS-FUNC-API-070 P2 + the PS-FUNC-ADMIN-069 extension): a deleted resource's
 // cleanup finishes, and its open media check settles, on a disposable PostgreSQL 17 with the LIVE shapes:
 //   * verse_resources with its live CHECK constraints (definitions read from the catalog on 2 Nov 2026,
-//     evidence/release-2-2-3/resource-catalog-results.json; content_chk md5 e3cc54e4…);
+//     evidence/release-2-2-3/resource-catalog-results.json; content_chk md5 e3cc54e4…) and, since 2.2.4, its LIVE
+//     COLUMNS: every name, type, NOT NULL and default exactly as the catalog has them (read 2 Nov 2026 after 29,
+//     evidence/release-2-2-4/resource-catalog-30.json). 2.2.3's hand-built table had no NOT NULL on
+//     storage_access_mode, which is how the scrub's second blocker (23502) hid from this proof (070, release-receipt-2-2-3);
 //   * media_admissions and the restriction functions from tests/fixtures/cs6OwnerHeldMediaLive-2026-10-31.sql, and the
 //     LIVE write guard tests/fixtures/mediaAdmissionWriteGuardLive-2026-11-02.sql (md5 48e02fa4…);
 //   * the scrub is the API's own patch (verseArch/resources/resourceCleanupPatch.js).
 //
-//   C0 the disposable shapes equal production (constraint and guard md5)
+//   C0 the disposable shapes equal production (live columns, constraint and guard md5)
 //   C1 before 29 (070 reproduced): the API's scrub of a deleted file, image, pdf, link and text row fails 23514; a
 //      deletion leaves its open check open
 //   C2 29 refuses a drifted constraint and changes nothing; it applies once; a re-run changes nothing
-//   C3 after 29: the scrub passes for every deleted type; an active or archived row still cannot be content-free
+//   C3 after 29: the scrub passes for every deleted type and keeps storage_access_mode; an active or archived row still
+//      cannot be content-free; the 2.2.3 patch (storage_access_mode null) fails 23502 against the live NOT NULL
 //   C4 the settle trigger: a deleted resource's checking or operationally held check is cancelled (pending jobs
 //      skipped); a classifier hold, a person's hold, a refusal, a child-safety restricted check, a non-deletion, a
 //      repeated deletion and another resource's check are untouched; the writer setting is restored
@@ -36,6 +40,39 @@ const migration = read("../scripts/sql/PLATFORM_SWEEP_2026-11-02_29_resource_del
 const rollback = read("../scripts/sql/PLATFORM_SWEEP_2026-11-02_29_resource_deletion_completes.rollback.sql");
 const CONTENT_MD5 = "e3cc54e42e29517b4b218b103459d1bf";
 const GUARD_MD5 = "48e02fa463eacf1b54258b3112ddc2e7";
+const CONTENT_AFTER_29_MD5 = "ea9eee9aad69c05f2b17d6caac94e2b7"; // live content_chk after 29 (2 Nov, audit-role read)
+// The live verse_resources columns, verbatim from pg_attribute / pg_attrdef (2 Nov 2026, after 29): [name, type, NOT NULL, default].
+// The foreign key on recipe_instance_id is not modelled (every row here leaves it NULL).
+const LIVE_COLUMNS = [
+  ["id", "uuid", true, "gen_random_uuid()"],
+  ["verse_id", "bigint", true, null],
+  ["recipe_instance_id", "uuid", false, null],
+  ["resource_type", "text", true, null],
+  ["title", "text", true, null],
+  ["description", "text", false, null],
+  ["url", "text", false, null],
+  ["storage_bucket", "text", false, null],
+  ["storage_object_key", "text", false, null],
+  ["storage_public_url", "text", false, null],
+  ["mime_type", "text", false, null],
+  ["size_bytes", "bigint", false, null],
+  ["original_filename", "text", false, null],
+  ["checksum", "text", false, null],
+  ["created_by_user_id", "bigint", false, null],
+  ["created_by_subaccount_id", "bigint", false, null],
+  ["visibility", "text", true, "'members'::text"],
+  ["status", "text", true, "'active'::text"],
+  ["moderation_status", "text", true, "'clean'::text"],
+  ["metadata", "jsonb", true, "'{}'::jsonb"],
+  ["created_at", "timestamp with time zone", true, "now()"],
+  ["updated_at", "timestamp with time zone", true, "now()"],
+  ["archived_at", "timestamp with time zone", false, null],
+  ["deleted_at", "timestamp with time zone", false, null],
+  ["storage_access_mode", "text", true, "'public'::text"],
+  ["client_operation_id", "uuid", false, null],
+  ["client_request_hash", "text", false, null],
+  ["client_requested_placement", "jsonb", false, null],
+];
 // The live verse_resources CHECK constraints, verbatim from pg_get_constraintdef (2 Nov 2026).
 const LIVE_CHECKS = {
   verse_resources_content_chk: "CHECK ((((resource_type = 'link'::text) AND (url IS NOT NULL) AND (length(TRIM(BOTH FROM url)) > 0)) OR ((resource_type = 'text'::text) AND (((description IS NOT NULL) AND (length(TRIM(BOTH FROM description)) > 0)) OR (metadata ? 'body'::text))) OR ((resource_type = ANY (ARRAY['file'::text, 'image'::text, 'pdf'::text])) AND (storage_object_key IS NOT NULL) AND (length(TRIM(BOTH FROM storage_object_key)) > 0))))",
@@ -102,10 +139,7 @@ try {
   await db.query(fixture);
   await db.query(guard);
   await db.query(`
-    CREATE TABLE public.verse_resources (id uuid PRIMARY KEY, verse_id bigint, resource_type text, title text, description text, url text,
-      storage_bucket text, storage_object_key text, storage_public_url text, storage_access_mode text, mime_type text, size_bytes bigint,
-      original_filename text, checksum text, metadata jsonb NOT NULL DEFAULT '{}', status text NOT NULL DEFAULT 'active',
-      deleted_at timestamptz, updated_at timestamptz DEFAULT now(), visibility text, moderation_status text);
+    CREATE TABLE public.verse_resources (${LIVE_COLUMNS.map(([name, type, notNull, def]) => `${name} ${type}${notNull ? " NOT NULL" : ""}${def ? ` DEFAULT ${def}` : ""}`).join(", ")}, PRIMARY KEY (id));
     ${Object.entries(LIVE_CHECKS).map(([name, def]) => `ALTER TABLE public.verse_resources ADD CONSTRAINT ${name} ${def};`).join("\n    ")}
     CREATE TABLE public.moderation_media_jobs (id bigserial PRIMARY KEY, admission_id uuid, status text, updated_at timestamptz DEFAULT now(), result jsonb);
     CREATE TRIGGER media_safety_write_guard BEFORE INSERT OR UPDATE ON public.media_admissions
@@ -121,7 +155,11 @@ try {
   pre.activeOperational = await resource();
   pre.activeOperationalAdmission = await admission(pre.activeOperational, { state: "awaiting_review", holdReason: "screening_unavailable" });
 
-  await check("C0 the disposable shapes equal production: content_chk and the write guard md5", async () => {
+  await check("C0 the disposable shapes equal production: the live columns, content_chk and the write guard md5", async () => {
+    const built = (await db.query(`SELECT a.attname::text c, format_type(a.atttypid, a.atttypmod) t, a.attnotnull nn, pg_get_expr(d.adbin, d.adrelid) def
+        FROM pg_attribute a LEFT JOIN pg_attrdef d ON d.adrelid = a.attrelid AND d.adnum = a.attnum
+       WHERE a.attrelid = 'public.verse_resources'::regclass AND a.attnum > 0 AND NOT a.attisdropped ORDER BY a.attnum`)).rows.map((r) => [r.c, r.t, r.nn, r.def]);
+    assert.deepEqual(built, LIVE_COLUMNS);
     assert.equal(await md5(await contentDef()), CONTENT_MD5);
     assert.equal((await one("SELECT md5(pg_get_functiondef('public.media_safety_admission_write_guard_v1()'::regprocedure)) m")).m, GUARD_MD5);
   });
@@ -152,17 +190,22 @@ try {
     // PostgreSQL flattens the OR chain: the live expression with the one exemption appended, nothing else.
     assert.ok(applied.endsWith(" OR (status = 'deleted'::text)))"), applied);
     assert.equal(applied.replace(" OR (status = 'deleted'::text)", ""), LIVE_CHECKS.verse_resources_content_chk);
+    assert.equal(await md5(applied), CONTENT_AFTER_29_MD5, "29 here yields exactly the live constraint after 29");
     await db.query(migration);
     assert.equal(await contentDef(), applied, "second run: nothing changed");
     cells.appliedDef = applied;
   });
 
-  await check("C3 after 29: the scrub passes for every deleted type; an active or archived row still cannot be content-free", async () => {
+  await check("C3 after 29: the scrub passes for every deleted type and keeps the access mode; an active or archived row still cannot be content-free; the 2.2.3 patch fails 23502", async () => {
     for (const type of ["file", "image", "pdf", "link", "text"]) {
       const id = await resource({ type, status: "deleted" });
       await scrub(id);
-      const row = await one("SELECT title, storage_object_key, url, description, metadata FROM verse_resources WHERE id=$1", [id]);
-      assert.deepEqual(row, { title: "[deleted]", storage_object_key: null, url: null, description: null, metadata: { cleanupStatus: "complete", bytesDisposition: "removed" } }, type);
+      const row = await one("SELECT title, storage_object_key, url, description, metadata, storage_access_mode FROM verse_resources WHERE id=$1", [id]);
+      assert.deepEqual(row, { title: "[deleted]", storage_object_key: null, url: null, description: null, metadata: { cleanupStatus: "complete", bytesDisposition: "removed" }, storage_access_mode: "private" }, type);
+      // Negative control: the 2.2.3 patch nulled storage_access_mode; against the live NOT NULL it fails 23502, as live.
+      const old = await resource({ type, status: "deleted" });
+      const e = await errorOf(db.query("UPDATE verse_resources SET storage_access_mode = NULL, title = '[deleted]', storage_object_key = NULL, url = NULL, description = NULL WHERE id = $1", [old]));
+      assert.equal(e?.code, "23502", `${type}: the 2.2.3 scrub's NOT NULL failure is reproduced`);
       for (const status of ["active", "archived"]) {
         const live = await resource({ type, status });
         assert.equal((await errorOf(scrub(live)))?.code, "23514", `${type} ${status}`);

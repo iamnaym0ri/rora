@@ -130,7 +130,14 @@ describe("inbox invite events", () => {
     const served = inbox.revealInviteForRecipient(event, 43, { headers: {} });
     expect(served.action_payload.token).toBeUndefined();
     expect(served.nav_target.token).toBeUndefined();
-    const damaged = { ...event, action_payload: { ...event.action_payload, tokenEnc: `${event.action_payload.tokenEnc.slice(0, -2)}AA` } };
+    // Damage one data character in the MIDDLE of the sealed payload (nonce || ciphertext || tag), always to a different
+    // character. 2.2.4 (P3 flake, release-receipt-2-2-3): the old damage replaced the last two characters with "AA",
+    // which by chance left the bytes unchanged (the final base64url character can carry only padding bits).
+    const sealed = event.action_payload.tokenEnc;
+    const at = sealed.lastIndexOf(".") + 1 + Math.floor((sealed.length - sealed.lastIndexOf(".") - 1) / 2);
+    const tamperedSeal = `${sealed.slice(0, at)}${sealed[at] === "A" ? "B" : "A"}${sealed.slice(at + 1)}`;
+    expect(tamperedSeal).not.toBe(sealed);
+    const damaged = { ...event, action_payload: { ...event.action_payload, tokenEnc: tamperedSeal } };
     expect(inbox.revealInviteToken(damaged, 42)).toBeNull();
   });
 

@@ -2,7 +2,7 @@ import * as feedModel from "../models/feedModel.js";
 import * as socialModel from "../models/socialModel.js";
 import * as settingsModel from "../models/settingsModel.js";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
-import { emitPostLiked, emitPostUnliked, emitCommentCreated } from "./inboxService.js";
+import { emitPostLiked, emitPostUnliked } from "./inboxService.js";
 import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
 import { filterPosts, moderateMainPost } from "../../moderationArch/moderationHooks.js";
@@ -194,80 +194,9 @@ export async function fetchPosts(req, res) {
   }
 }
 
-export async function getPostInteractions(req, res) {
-  try {
-    const { postId } = req.params;
-    if (!postId) return res.status(400).json({ message: "Missing postId" });
-
-    const comments = await feedModel.getInteractionsForPost(postId);
-
-    if (comments) {
-      return res.status(200).json({ message: "Comments fetched", payload: comments });
-    } else {
-      return res.status(500).json({ message: "feedModel did not fetch posts" });
-    }
-  } catch (err) {
-    logger.error({ err, context: 'getPostInteractions' }, 'Failed to fetch comments');
-    res.status(500).json({ message: "Failed to fetch comments" });
-  }
-}
-
-export async function createPostInteraction(req, res) {
-  try {
-    const { postId } = req.params;
-    const { text, parent_comment_id = null } = req.body;
-    const userId = req.user.id;
-
-    if (!userId) {
-      return res.status(401).json({ message: "Unauthorized" });
-    }
-
-    if (!text || !text.trim()) {
-      return res.status(400).json({ message: "Comment text required" });
-    }
-
-    const comment = await feedModel.createInteraction({
-      postId,
-      userId,
-      text,
-      parent_comment_id,
-    });
-
-    if (comment) {
-      // Emit inbox event (fire-and-forget)
-      try {
-        const { data: post } = await supabase
-          .from("rora_posts")
-          .select("user_id, post_type")
-          .eq("id", postId)
-          .maybeSingle();
-
-        if (post && post.user_id !== userId) {
-          emitCommentCreated({
-            commenterId: userId,
-            commenterUsername: req.user.username,
-            commenterPfp: req.user.pfp,
-            postId,
-            postType: post.post_type,
-            postAuthorId: post.user_id,
-            commentId: comment.id,
-            commentPreview: text,
-            parentCommentId: parent_comment_id,
-          }).catch((e) => logger.error({ err: e, context: 'createPostInteraction.inbox' }, 'emitCommentCreated failed'));
-        }
-      } catch (inboxErr) {
-        logger.error({ err: inboxErr, context: 'createPostInteraction.inbox' }, 'Comment event emission failed');
-      }
-
-      return res.status(201).json({ message: "Comment created", payload: comment });
-    } else {
-      return res.status(500).json({ message: "feedModel did not create comment" });
-    }
-  } catch (err) {
-    logger.error({ err, context: 'createPostInteraction' }, 'Failed to create comment');
-    res.status(500).json({ message: "Failed to create comment" });
-  }
-}
+// 2.2.4 (P3, release-receipt-2-2-3 §2.5): the unmounted getPostInteractions / createPostInteraction handlers were
+// removed. No route reached them (Main comments are mainContent.* and feedInteraction.*, screened before write), and
+// a future mount would have written comments without the 011 text screen.
 
 export async function togglePostLike(req, res) {
   try {
