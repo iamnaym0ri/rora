@@ -89,7 +89,8 @@ jobs:
       # rollbacks of 01, 04, 06, 11, 12 and 13 against a write in flight, and migration 22's reliable
       # native room sends (CS6-ROOM-RETRY), migration 23's L2 prescreen queue (CS6-PRESEND-1 part B),
       # migration 24's rolling re-check of stored media (CS-6 item 5; ships OFF), and migration 25's Channel Hub
-      # receipt tombstones (review R4).
+      # receipt tombstones (review R4), and (release 2.2.2, PS-FUNC-API-728) migration 26's one consuming parent per
+      # composer stage.
       - name: Migration and security proofs (disposable PostgreSQL 17)
         working-directory: backend-logic
         run: |
@@ -109,7 +110,9 @@ jobs:
             tests/verseChatOperations.pgproof.mjs \
             tests/mediaPrescreen.pgproof.mjs \
             tests/mediaRecheck.pgproof.mjs \
-            tests/hubReceiptTombstones.pgproof.mjs; do
+            tests/hubReceiptTombstones.pgproof.mjs \
+            tests/composerStageConsumers.pgproof.mjs \
+            tests/readerWorkFileStages.pgproof.mjs; do
             echo "::group::$proof"
             node "$proof"
             echo "::endgroup::"

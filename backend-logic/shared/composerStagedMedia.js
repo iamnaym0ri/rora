@@ -39,7 +39,7 @@ export const COMPOSER_STAGE_KINDS = Object.freeze({
     folder: ({ userId, scope }) => `verse/${scope.verseType}/chat/staged-v1/${userId}` }),
 });
 
-export const COMPOSER_STAGE_CONTRACT = 'composer-stage-2026-11-01.1';
+export const COMPOSER_STAGE_CONTRACT = 'composer-stage-2026-11-01.2';
 
 function kindOf(kind) {
   const spec = COMPOSER_STAGE_KINDS[kind];
@@ -213,3 +213,17 @@ export async function resolveComposerMedia({ kind, userId, scope, stagedMedia },
     };
   });
 }
+
+/**
+ * PS-FUNC-API-728 (migration 26): the database gives each composer stage exactly one consuming parent, atomically
+ * with the parent insert. A create/send whose insert references a stage another post or message already consumed
+ * (two creates raced on one stage) is refused by the insert itself, so nothing of it was written: answer the
+ * definite typed conflict (409, stage the file again). Anything else is not this refusal.
+ */
+export function composerStageConsumedError(error) {
+  const text = [error?.message, error?.details, error?.cause?.message].filter(Boolean).join(' ');
+  return /\bmedia_upload_already_used\b/.test(text)
+    ? mediaError('media_upload_key_conflict', { cause: error, reason: 'media_upload_already_used' })
+    : null;
+}
+

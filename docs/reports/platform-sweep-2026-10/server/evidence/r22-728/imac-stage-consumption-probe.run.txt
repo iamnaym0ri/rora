@@ -1,0 +1,35 @@
+postgres (PostgreSQL) 18.4
+[15:35:18.052] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+/home/iamnaym0ri/projects/rora-main-b4/backend-logic/node_modules/pg/lib/client.js:588
+          Error.captureStackTrace(err)
+                ^
+
+error: media_upload_already_used
+    at /home/iamnaym0ri/projects/rora-main-b4/backend-logic/node_modules/pg/lib/client.js:588:17
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///tmp/r223probe/probe.mjs:87:3 {
+  length: 228,
+  severity: 'ERROR',
+  code: 'P0001',
+  detail: undefined,
+  hint: 'A staged upload belongs to one post or message. Stage the file again.',
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: 'PL/pgSQL function composer_stage_single_parent_v1() line 28 at RAISE',
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'pl_exec.c',
+  line: '3923',
+  routine: 'exec_stmt_raise'
+}
+
+Node.js v24.14.1
+exit 1

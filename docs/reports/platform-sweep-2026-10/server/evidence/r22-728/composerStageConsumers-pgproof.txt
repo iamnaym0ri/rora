@@ -1,0 +1,16 @@
+PASS negative control (before 26): two creates that resolved one stored composer stage BOTH commit (R1 reproduced)
+PASS apply 26: the table (RLS on, no API role privilege), the definer function (no API EXECUTE), two AFTER INSERT OR UPDATE row triggers
+PASS R1 fixed: of two racing creates on one stage, the first commits and the second is refused media_upload_already_used (nothing of it written)
+PASS a later (non-racing) second parent is refused too, including an unkeyed create and another table
+PASS the first create rolls back: the stage stays stored and the racing second create becomes its one consumer
+PASS a failed insert (sequential) leaves nothing behind: a retry consumes the stage
+PASS the same parent passes: an edit of its caption and a re-save of the same media
+PASS room replacement: a replacement with its own stage commits; one reusing the original's stage is refused
+PASS unchanged scope: a multipart upload stage or a forward's server copy may be referenced by two parents (shared finalizer untouched)
+PASS the shared finalizer still refuses an expired stage first (no consumption recorded)
+PASS D-066: service_role (the API) writes parents and the guard records consumption through its definer; no API role reads the table
+PASS the stage's deletion cascades its consumption row
+PASS rollback, lock-first: it waits for a consumption in flight, then keeps the table because it holds rows (guard removed)
+PASS forward again over the kept table, then an empty rollback drops it; a second rollback refuses; forward works again
+
+composerStageConsumers.pgproof: all checks passed

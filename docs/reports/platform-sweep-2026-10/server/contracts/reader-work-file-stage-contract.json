@@ -1,0 +1,236 @@
+{
+  "contract": "reader-work-file-stage",
+  "version": "reader-work-file-stage-2026-11-01.1",
+  "register": [
+    "PS-FUNC-API-066 (every Verse post pre-scans on attach: the Reader work file)",
+    "PS-SAFE-API-912 (CS-6 item 1, scan while composing)",
+    "R222-READER-RESOURCE-STAGE (android #1709)"
+  ],
+  "decision": "Coordinator, release 2.2.2 part 3 (owner intent #287): a PRIVATE stage for Reader work files via Resource Core: stage on pick, status, consume at Publish, discard and recovery, actor + Verse authority, never readable or linkable by anyone before publication, today's Publish-path checks, one consumer per stage (the migration-26 pattern), the #286 invisibility rule. Migration 27 (additive, pre-approved #289).",
+  "invisibility": "Owner rule #286: nothing about the stage or its check is shown. The composer stages silently on pick; Publish posts the work at once; 'review' below is for the client's own logic (may Publish use it yet), never for display. A refused file surfaces only as the ordinary 'This file can't be used' state for that file.",
+  "what": "A stage is a Resource Core row of the managed authority 'reader.work_file' (bindingStatus 'staged'): PRIVATE storage, visibility 'owner_only', listed nowhere (library, pendingMine, scope shelves), 404 on every generic Resource route (detail, access, content, renditions, operations) for everyone including its uploader, refused by attach/edit/archive/delete (409 RESOURCE_MANAGED_ELSEWHERE, managedBy 'reader_work_file_stage'), and never an ordinary reference (Reader, Collection Atlas, Discovery Loop, covers). It keeps its Resource Core identity: the stage's resourceId IS the work file's Resource id after publication.",
+  "checks": "Exactly today's upload-at-Publish checks, now at pick: stageMediaUpload (type/size/signature, L1 known content on the original bytes, the safe decoder, CS-1 PDF page/image parts) then the Resource admission (images: automatic L2; a PDF with registered parts: L2 on its parts; text, Markdown, CSV, JSON and a PDF without parts: a person). No new check, no check skipped.",
+  "authority": "Only the Reader's owner (the only account that publishes or edits Reader works): the route proves it BEFORE multer reads any bytes, the service re-proves it, and Resource Core re-checks its own create authority (owner/mod). A stage belongs to (Verse, account, persona, operationId).",
+  "identity": {
+    "operationId": "a client UUID created when a file is picked; ONE file per operationId (a replacement file gets a new one). Same operationId + same bytes = the same stage (replayed: true); other bytes = 409 STAGE_KEY_REUSED.",
+    "resourceId": "deterministic from (Verse, account, persona, operationId); returned as file.resourceId. Put it in reader.resourceIds at Publish."
+  },
+  "limits": {
+    "mime": [
+      "application/pdf",
+      "text/plain",
+      "text/markdown",
+      "text/csv",
+      "application/json",
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/gif"
+    ],
+    "maxBytes": 12582912,
+    "types": {
+      "application/pdf": "pdf",
+      "image/*": "image",
+      "text/plain|text/markdown|text/csv|application/json": "file"
+    },
+    "lifetime": "7 days from staging (expiresAt); an expired stage can't be published (410 UPLOAD_EXPIRED: add the file again) and is swept when the same owner stages again in that Verse"
+  },
+  "routes": {
+    "stage": {
+      "request": "POST /verses/:id/reader/work-files/:operationId (multipart: file; optional field title, max 200 chars, default the file name). Signed in; Cache-Control no-store.",
+      "answers": {
+        "201": {
+          "ok": true,
+          "contract": "reader-work-file-stage-2026-11-01.1",
+          "operationId": "<uuid>",
+          "state": "staged",
+          "review": "pending",
+          "expiresAt": "<timestamp>",
+          "file": {
+            "resourceId": "<uuid>",
+            "resourceType": "pdf",
+            "title": "notes.pdf",
+            "mimeType": "application/pdf",
+            "sizeBytes": 1601,
+            "originalFilename": "notes.pdf"
+          }
+        },
+        "200 (replay)": {
+          "ok": true,
+          "contract": "reader-work-file-stage-2026-11-01.1",
+          "operationId": "<uuid>",
+          "replayed": true,
+          "state": "staged",
+          "review": "pending | clear | refused",
+          "expiresAt": "<timestamp>",
+          "file": "<as above>"
+        }
+      }
+    },
+    "status": {
+      "request": "GET /verses/:id/reader/work-files/:operationId (read-only, no-store)",
+      "states": {
+        "absent": {
+          "body": {
+            "ok": true,
+            "contract": "reader-work-file-stage-2026-11-01.1",
+            "state": "absent",
+            "operationId": "<uuid>"
+          },
+          "means": "proven: no stage row and no storage stage for this operation. Nothing is held.",
+          "client": "stage again under the SAME operationId with the same bytes, or drop it."
+        },
+        "in_flight": {
+          "body": {
+            "ok": true,
+            "state": "in_flight",
+            "operationId": "<uuid>"
+          },
+          "means": "the bytes reached storage but the stage row is not there yet (a request still running or cut off).",
+          "client": "retry the SAME stage request (same operationId and bytes)."
+        },
+        "expired": {
+          "body": {
+            "ok": true,
+            "state": "expired",
+            "cleanupStatus": "pending | complete",
+            "operationId": "<uuid>"
+          },
+          "means": "the storage stage, or the stage itself, expired before publication.",
+          "client": "add the file again (a NEW operationId); optionally DELETE the old one."
+        },
+        "staged": {
+          "body": {
+            "ok": true,
+            "state": "staged",
+            "review": "pending | clear | refused",
+            "expiresAt": "<timestamp>",
+            "file": "<as stage>"
+          },
+          "means": "stored and private. review pending: its check is still running; clear: released; refused: it can never be used.",
+          "client": "pending or clear: Publish (create) may use it; an EDIT needs clear (see publish.edit). refused: drop it (DELETE) and say only that the file can't be used."
+        },
+        "consumed": {
+          "body": {
+            "ok": true,
+            "state": "consumed",
+            "workId": "<post id>",
+            "file": {
+              "resourceId": "<uuid>"
+            }
+          },
+          "means": "a work was published with it; it is now that work's ordinary library Resource.",
+          "client": "reconcile the draft with that work; never publish it again, never DELETE it."
+        },
+        "discarded": {
+          "body": {
+            "ok": true,
+            "state": "discarded",
+            "cleanupStatus": "complete | retry_required",
+            "file": {
+              "resourceId": "<uuid>"
+            }
+          },
+          "means": "removed by its owner (or by the stale sweep).",
+          "client": "add the file again under a new operationId; for retry_required, DELETE again (idempotent)."
+        }
+      },
+      "unreadable": "503 UPLOAD_STATUS_UNAVAILABLE: the stage or its check couldn't be read. Never treat as absent; ask again."
+    },
+    "discard": {
+      "request": "DELETE /verses/:id/reader/work-files/:operationId (no-store)",
+      "answers": {
+        "200": {
+          "ok": true,
+          "state": "discarded",
+          "discarded": true,
+          "cleanupStatus": "complete | retry_required",
+          "file": {
+            "resourceId": "<uuid>"
+          }
+        },
+        "200 (nothing held)": {
+          "ok": true,
+          "state": "absent | in_flight | expired",
+          "discarded": false
+        },
+        "409": {
+          "ok": false,
+          "code": "STAGE_ALREADY_CONSUMED",
+          "details": {
+            "workId": "<post id>"
+          }
+        }
+      },
+      "rule": "only a still-staged row is removed; a concurrent Publish that consumed it wins (the database serialises the two on the row)."
+    }
+  },
+  "publish": {
+    "create": "POST /verses/aesthetic/posts/create as today, with the stage's file.resourceId in meta.reader.resourceIds (and NO multipart work file). The server recognises the owner's own stages among the references and claims them (server-owned metadata.reader.stageClaims; a client-sent stageClaims is refused as an unsupported Reader field). A stage whose check is still running is accepted: the work posts at once (#286) and its file serves to readers once its own check clears (the gate treats it as pending gated media, as a Showcase work image). A refused stage is 409 READER_WORK_FILE_REFUSED; another's/discarded is 409 READER_WORK_FILE_UNAVAILABLE; expired is 410 UPLOAD_EXPIRED; nothing is written for any of them.",
+    "edit": "PATCH /verses/:id/reader/works/:workId as today, adding the stage's file.resourceId to changes.reader.resourceIds. Only references the edit ADDS are claimed. The edit authority (mutate_reader_work_v1, unchanged) accepts only clean references, so a stage whose check is still running is 409 READER_WORK_FILE_PENDING (details.retryable): nothing was changed; save again when status reads review clear (images and PDFs with parts are usually clear before the composer is closed).",
+    "atomic": "The database consumes each claimed stage in the SAME transaction as the work write (migration 27): it promotes the row to an ordinary library Resource (visibility from the work: public -> public, private -> owner_only, else members; private storage stays private, opened through the access endpoint) and records consumedBy. Exactly one work consumes a stage: a second work claiming it waits and is refused once the first commits (409 READER_WORK_FILE_STAGE_USED); if the first rolls back the second consumes it. A same-key create retry replays the first create's receipt instead (receipt first). A stage referenced without a claim, or a claim that is not a usable stage, refuses the whole write (409 READER_WORK_FILE_UNAVAILABLE).",
+    "after": "the consumed Resource is the work file exactly as an upload-at-Publish one: same Resource Core id, title, type, Reference Shelf behaviour and owner audit event (resource_created, now at publication). Later works may reference it as any library item."
+  },
+  "errors": {
+    "400": [
+      "invalid_operation_identity",
+      "CS-1 typed refusals (a file the pipeline can't check)"
+    ],
+    "403": [
+      "FORBIDDEN / READER_PUBLICATION_FORBIDDEN (not the Reader owner)"
+    ],
+    "404": [
+      "READER_NOT_FOUND"
+    ],
+    "409": [
+      "STAGE_KEY_REUSED",
+      "STAGE_ALREADY_CONSUMED",
+      "READER_WORK_FILE_REFUSED",
+      "READER_WORK_FILE_UNAVAILABLE",
+      "READER_WORK_FILE_PENDING (edit only; retryable)",
+      "READER_WORK_FILE_STAGE_USED"
+    ],
+    "410": [
+      "UPLOAD_EXPIRED"
+    ],
+    "413": [
+      "FILE_TOO_LARGE"
+    ],
+    "415": [
+      "UNSUPPORTED_MIME"
+    ],
+    "422": [
+      "FILE_REQUIRED"
+    ],
+    "502/503": [
+      "UPLOAD_FAILED",
+      "PRIVATE_STORAGE_UNAVAILABLE",
+      "MEDIA_ADMISSION_UNAVAILABLE (committed: the same stage request re-queues the check)",
+      "UPLOAD_STATUS_UNAVAILABLE"
+    ]
+  },
+  "forAndroid": [
+    "Reader composer: on pick, create an operationId, persist it with the draft BEFORE the request, and POST the file to the stage route silently. Store file.resourceId. Show nothing about staging or checks.",
+    "Publish (create): put file.resourceId in reader.resourceIds and send NO multipart work file. Never send stageClaims. Any 409/410 above: keep the draft, mark only that file unusable or ask to add it again (new operationId); never resend blindly.",
+    "Edit: same, adding the resourceId; on 409 READER_WORK_FILE_PENDING keep the edit, read status until review is clear, then save again (same idempotency rules as today).",
+    "Reload/recovery: status first by operationId; absent -> re-stage the same bytes under the same operationId; in_flight -> retry the same request; consumed -> reconcile with workId; discarded/expired/refused -> add the file again; 503 -> ask again later, never absent.",
+    "Remove or replace the file before Publish: DELETE the stage (a replacement gets a new operationId). Never DELETE a consumed stage.",
+    "Do not route a Reader work file through composer-stage (posts/rooms) or generic post media. composer-stage stays composer-stage-2026-11-01.2, unchanged.",
+    "Readers other than the author: a work file still in its first check is not served yet (the reference reads unavailable); render nothing for it, no notice."
+  ],
+  "fixtures": {
+    "service": "backend-logic/tests/readerWorkFileStage.test.mjs (stage, replay, requeue, shared-bytes race, the generic routes' 404s, library/attach refusals, status states, discard, sweep, claims, refusal mapping, route order)",
+    "handlers": "backend-logic/tests/publicationGateEdits.test.mjs (describe R222-READER-RESOURCE-STAGE: create and edit claims, gate status, typed refusals, the database refusal as 409)",
+    "database": "backend-logic/tests/readerWorkFileStages.pgproof.mjs (disposable postgres:17; in CI)"
+  },
+  "migration": {
+    "file": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_27_reader_work_file_stages.sql",
+    "sha256": "451e4913cc07c12737a2dbbf1442996e3e0247eb33dfb2f92ef9b5d09b44235c",
+    "rollback": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_27_reader_work_file_stages.rollback.sql",
+    "rollbackSha256": "799e0495ad216df2e01cdf95d9de9d8a388ec93e3ca0cb88e77d69b2884dfac2",
+    "sensitivity": "SENSITIVE (a trigger on rora_posts that updates verse_resources through a definer function); pre-approved #289; applied by the owner's 2.2.2 grant before the API; no table, no column, no backfill."
+  },
+  "changes": {
+    "reader-work-file-stage-2026-11-01.1": "First version (R222-READER-RESOURCE-STAGE)."
+  }
+}

@@ -52,6 +52,13 @@ const mocks = vi.hoisted(() => {
     staged: null,
     stageCalls: [],
     stageError: null,
+    // R222-READER-RESOURCE-STAGE: the claim resolver's answer (null = the real one), its calls, the publication
+    // events, and a database refusal raised by the work write (migration 27's rule, as its message).
+    claims: null,
+    claimCalls: [],
+    noted: [],
+    createError: null,
+    rpcError: null,
   };
 });
 
@@ -94,6 +101,7 @@ vi.mock("../shared/db.js", () => {
       rpc: async (name, args) => {
         mocks.rpcCalls.push({ name, args });
         if (!["mutate_reader_work_v1", "mutate_showcase_work_v1"].includes(name)) throw new Error(`unexpected rpc ${name}`);
+        if (mocks.rpcError) return { data: null, error: mocks.rpcError };
         return { data: [{ outcome: "accepted", replayed: mocks.replayed, current_updated_at: "2026-10-03T12:00:01.000001+00:00",
           work: { id: "41001", body: args.p_patch.body, visibility: args.p_patch.visibility, reader: args.p_patch.reader, showcase: args.p_patch.showcase, updatedAt: "2026-10-03T12:00:01.000001+00:00" } }], error: null };
       },
@@ -104,7 +112,7 @@ vi.mock("../shared/db.js", () => {
 
 vi.mock("../verseArch/verseModel.js", async (importOriginal) => ({
   ...(await importOriginal()),
-  createVersePost: vi.fn(async (args) => { mocks.creates.push(args); const row = { id: 501, user_id: args.userId, verse_id: args.verseId, visibility: args.visibility, metadata: args.metadata, media: args.media, updated_at: "2026-10-03T12:00:00.000001+00:00" }; if (args.metadata?.showcase) mocks.workRow = row; return row; }),
+  createVersePost: vi.fn(async (args) => { if (mocks.createError) throw mocks.createError; mocks.creates.push(args); const row = { id: 501, user_id: args.userId, verse_id: args.verseId, visibility: args.visibility, metadata: args.metadata, media: args.media, updated_at: "2026-10-03T12:00:00.000001+00:00" }; if (args.metadata?.showcase) mocks.workRow = row; return row; }),
   upsertEmbeddingJob: vi.fn(async () => {}),
   getVersePost: vi.fn(async () => mocks.existingPost),
   updateVersePost: vi.fn(async (args) => { mocks.updates.push(args); return { id: args.postId, text_content: args.caption || null, media: args.media, metadata: args.metadata }; }),
@@ -123,12 +131,20 @@ vi.mock("../verseArch/health/healthSignalRecorder.js", async (importOriginal) =>
   ...(await importOriginal()),
   notePostPublication: () => {},
 }));
-vi.mock("../verseArch/resources/verseResourceService.js", async (importOriginal) => ({
-  ...(await importOriginal()),
-  validateProfileImageResources: vi.fn(async () => ({ ok: true })),
-  describeDelegatedImages: vi.fn(async () => new Map()),
-  commitProfileImageResourceChange: vi.fn(async () => ({ ok: true })),
-}));
+vi.mock("../verseArch/resources/verseResourceService.js", async (importOriginal) => {
+  const real = await importOriginal();
+  return {
+    ...real,
+    validateProfileImageResources: vi.fn(async () => ({ ok: true })),
+    describeDelegatedImages: vi.fn(async () => new Map()),
+    commitProfileImageResourceChange: vi.fn(async () => ({ ok: true })),
+    resolveReaderWorkFileClaims: vi.fn(async (ctx, args) => {
+      mocks.claimCalls.push({ ctx, args });
+      return mocks.claims ? mocks.claims(args) : real.resolveReaderWorkFileClaims(ctx, args);
+    }),
+    noteReaderWorkFilesPublished: vi.fn(async (_ctx, args) => { mocks.noted.push(args); }),
+  };
+});
 
 vi.mock("../shared/mediaUpload.js", () => ({
   uploadToBucket: vi.fn(async ({ file, folder }) => {
@@ -224,6 +240,11 @@ beforeEach(() => {
   mocks.staged = null;
   mocks.stageCalls = [];
   mocks.stageError = null;
+  mocks.claims = null;
+  mocks.claimCalls = [];
+  mocks.noted = [];
+  mocks.createError = null;
+  mocks.rpcError = null;
   mocks.state = { visibility_state: "visible", decision_state: "clean", actioned_by: null, metadata: {} };
   mocks.existingPost = { id: POST, user_id: USER, text_content: "A harmless caption", media: [ORIGINAL], metadata: { primaryAesthetic: null, allowComments: true } };
   mocks.updates.length = 0;
@@ -799,10 +820,123 @@ describe("PS-FUNC-API-066: a Verse post create consumes staged media", () => {
     expect(response.statusCode).toBe(410);
     expect(mocks.creates).toHaveLength(0);
   });
+  test("728: an unkeyed create the database refuses (the stage went to another post) answers the definite 409", async () => {
+    mocks.recipeKey = "discovery_loop";
+    mocks.staged = [STAGED];
+    const { createVersePost } = await import("../verseArch/verseModel.js");
+    vi.mocked(createVersePost).mockImplementationOnce(async () => { throw Object.assign(new Error("media_upload_already_used"), { code: "P0001" }); });
+    const response = await createPost({ stagedMedia: { operationId: OP, items: [{ slot: 0, source: SOURCE }] } });
+    expect(response.statusCode).toBe(409);
+    expect(response.body.code).toBe("media_upload_key_conflict");
+  });
   test("the stage scope uses the kernel verseType normalisation (aesthetic -> aesthetics)", async () => {
     mocks.recipeKey = "discovery_loop";
     mocks.staged = [STAGED];
     await createPost({ stagedMedia: { operationId: OP, items: [{ slot: 0, source: SOURCE }] }, verseType: "aesthetic" });
     expect(mocks.stageCalls[0]?.scope).toEqual({ verseType: "aesthetics" });
+  });
+});
+
+// R222-READER-RESOURCE-STAGE (release 2.2.2; reader-work-file-stage-2026-11-01.1): a Reader work names the owner's own
+// work-file stages in its server-owned `stageClaims`, written with the work (migration 27 consumes them in that write;
+// tests/readerWorkFileStages.pgproof.mjs). The claim rules themselves: tests/readerWorkFileStage.test.mjs.
+describe("R222-READER-RESOURCE-STAGE: Reader create and edit claim the owner's work-file stages", () => {
+  const STAGE = "c93cec57-af28-50db-ab98-48caaffffc1a";
+  const PRIOR = "0e1f2a3b-4c5d-5e6f-8a7b-9c0d1e2f3a4b";
+  const claimed = (ids, status = "clean") => () => ({ ok: true, stageIds: ids, statuses: new Map(ids.map((id) => [id, status])) });
+  const refusal = (code, httpStatus = 409) => () => ({ ok: false, code, error: "fixture refusal", httpStatus });
+  const createReader = async (resourceIds) => {
+    const response = res();
+    await verseService.createAestheticPost({
+      headers: {}, user: { id: USER }, params: {}, query: {}, files: [],
+      body: { meta: JSON.stringify({ caption: "A harmless body", reader: { title: "Harmless title", resourceIds } }) },
+      verseCtx: { userId: USER, verseId: 41, verseType: "aesthetic_club", subaccount: { id: 9101, user_id: USER }, manifest: { recipe: { key: "reader" } } },
+    }, response);
+    return response;
+  };
+  const gateCalls = async () => (await import("../moderationArch/moderation/publicationGate.js")).screenForPublication.mock.calls;
+  const workRow = (reader) => ({ id: 41001, user_id: USER, verse_id: "41", verse_subaccount_id: 9101, text_content: "A harmless body", media: [], hashtags: [],
+    visibility: "public", metadata: { reader: { kind: "work", title: "Fixture work", publishedAt: "2026-10-01T00:00:00.000Z", ...reader } },
+    created_at: "2026-10-01T00:00:00.000Z", updated_at: "2026-10-03T12:00:00.000001+00:00" });
+  const edit = (resourceIds) => reader.mutateReaderWork({ verseId: 41, userId: USER, workId: 41001, operation: "edit",
+    body: { expectedUpdatedAt: "2026-10-03T12:00:00.000001+00:00", idempotencyKey: "00000000-0000-4000-8000-0000000000b1",
+      changes: { body: "A harmless body", visibility: "public", reader: { title: "Fixture work", resourceIds } } } });
+
+  test("create: a stage still being checked is claimed (stageClaims written with the work), gated as pending, and the work posts", async () => {
+    mocks.claims = claimed([STAGE], "pending");
+    const response = await createReader([STAGE.toUpperCase()]);
+    expect(response.statusCode).toBe(200);
+    expect(mocks.claimCalls[0].args).toEqual({ resourceIds: [STAGE.toUpperCase()], allowPending: true });
+    expect(mocks.creates[0].metadata.reader).toMatchObject({ resourceIds: [STAGE], stageClaims: [STAGE] });
+    const [{ resources }] = (await gateCalls()).at(-1);
+    expect(resources).toEqual([{ id: STAGE, moderationStatus: "pending" }]);
+    expect(response.body.review).toBeUndefined();
+    expect(mocks.noted).toEqual([{ resourceIds: [STAGE], workId: POST }]);
+  });
+  test("create without stages writes no stageClaims and is unchanged", async () => {
+    const response = await createReader([]);
+    expect(response.statusCode).toBe(200);
+    expect(mocks.creates[0].metadata.reader.stageClaims).toBeUndefined();
+    expect(mocks.noted).toEqual([]);
+  });
+  test("create: a refused, unavailable or expired stage is answered as typed and nothing is written", async () => {
+    for (const [code, status] of [["READER_WORK_FILE_REFUSED", 409], ["READER_WORK_FILE_UNAVAILABLE", 409], ["UPLOAD_EXPIRED", 410]]) {
+      mocks.claims = refusal(code, status);
+      const response = await createReader([STAGE]);
+      expect(response.statusCode, code).toBe(status);
+      expect(response.body).toMatchObject({ ok: false, code });
+    }
+    expect(mocks.creates).toHaveLength(0);
+  });
+  test("create: the database refusing the claim (another work consumed it) is a definite 409, never a 400/500, and no events", async () => {
+    mocks.claims = claimed([STAGE]);
+    mocks.createError = Object.assign(new Error("reader_work_file_stage_used"), { code: "P0001" });
+    const response = await createReader([STAGE]);
+    expect(response.statusCode).toBe(409);
+    expect(response.body).toMatchObject({ ok: false, code: "READER_WORK_FILE_STAGE_USED", details: { reason: "reader_work_file_stage_used" } });
+    expect(mocks.noted).toEqual([]);
+  });
+  test("edit: only references the edit ADDS are offered; a clean stage is claimed next to earlier claims, in the one RPC write", async () => {
+    mocks.workRow = workRow({ resourceIds: [PRIOR], stageClaims: [PRIOR] });
+    mocks.claims = claimed([STAGE]);
+    await edit([PRIOR, STAGE]);
+    expect(mocks.claimCalls[0].args).toEqual({ resourceIds: [STAGE], allowPending: false });
+    expect(mocks.rpcCalls).toHaveLength(1);
+    expect(mocks.rpcCalls[0].args.p_patch.reader).toMatchObject({ resourceIds: [PRIOR, STAGE], stageClaims: [PRIOR, STAGE] });
+    expect(mocks.noted).toEqual([{ resourceIds: [STAGE], workId: 41001 }]);
+  });
+  test("edit: a stage still being checked is 409 READER_WORK_FILE_PENDING before any write; no new reference sends no claim", async () => {
+    mocks.workRow = workRow({ resourceIds: [] });
+    mocks.claims = refusal("READER_WORK_FILE_PENDING");
+    await expect(edit([STAGE])).rejects.toMatchObject({ code: "READER_WORK_FILE_PENDING", httpStatus: 409 });
+    expect(mocks.rpcCalls).toHaveLength(0);
+    mocks.claims = null;
+    mocks.workRow = workRow({ resourceIds: [PRIOR] });
+    await edit([PRIOR]);
+    expect(mocks.claimCalls.at(-1).args.resourceIds).toEqual([]);
+    expect(mocks.rpcCalls[0].args.p_patch.reader.stageClaims).toBeUndefined();
+  });
+  test("stageClaims is server-owned: a client that sends it is refused on create (400) and edit, and nothing is written", async () => {
+    const response = res();
+    await verseService.createAestheticPost({
+      headers: {}, user: { id: USER }, params: {}, query: {}, files: [],
+      body: { meta: JSON.stringify({ caption: "A harmless body", reader: { title: "Harmless title", resourceIds: [STAGE], stageClaims: [STAGE] } }) },
+      verseCtx: { userId: USER, verseId: 41, verseType: "aesthetic_club", subaccount: { id: 9101, user_id: USER }, manifest: { recipe: { key: "reader" } } },
+    }, response);
+    expect(response.statusCode).toBe(400);
+    expect(response.body).toMatchObject({ code: "READER_METADATA_INVALID", fields: ["stageClaims"] });
+    mocks.workRow = workRow({ resourceIds: [] });
+    await expect(reader.mutateReaderWork({ verseId: 41, userId: USER, workId: 41001, operation: "edit",
+      body: { expectedUpdatedAt: "2026-10-03T12:00:00.000001+00:00", idempotencyKey: "00000000-0000-4000-8000-0000000000b2",
+        changes: { body: "A harmless body", visibility: "public", reader: { title: "Fixture work", resourceIds: [STAGE], stageClaims: [STAGE] } } } }))
+      .rejects.toMatchObject({ httpStatus: 400 });
+    expect(mocks.creates).toHaveLength(0); expect(mocks.rpcCalls).toHaveLength(0); expect(mocks.claimCalls).toHaveLength(0);
+  });
+  test("edit: the database refusing the claim inside the RPC write is a typed 409 (nothing was written)", async () => {
+    mocks.workRow = workRow({ resourceIds: [] });
+    mocks.claims = claimed([STAGE]);
+    mocks.rpcError = { code: "P0001", message: "reader_work_file_stage_used" };
+    await expect(edit([STAGE])).rejects.toMatchObject({ code: "READER_WORK_FILE_STAGE_USED", httpStatus: 409 });
+    expect(mocks.noted).toEqual([]);
   });
 });

@@ -184,7 +184,7 @@ import { callHandler as callVerseHandlerInProcess } from "./translation/core/req
 import "./services/mediaReleaseEffects.js";
 import { GATE_OUTCOMES, gateBlockFor, screenForPublication } from "../moderationArch/moderation/publicationGate.js";
 import { publicationReviewForHeldBlock } from "../moderationArch/moderation/publicationReview.js";
-import { parseComposerStagedMedia, resolveComposerMedia } from "../shared/composerStagedMedia.js";
+import { composerStageConsumedError, parseComposerStagedMedia, resolveComposerMedia } from "../shared/composerStagedMedia.js";
 import { composerVerseType } from "./media/composerStageAuthority.js";
 import { EDIT_DECISIONS, metadataWithEditGate, screenPostEdit } from "../moderationArch/moderation/publicationEditGate.js";
 import { logger } from "../shared/logger.js";
@@ -276,7 +276,16 @@ import { readContentWarning } from "./contracts/contentWarning.js";
 // archived/deleted its channel-scoped resource links must be cleaned up
 // (resource rows are preserved). Imported as a NON-FATAL side effect, mirroring
 // how recipe services emit audit events on lifecycle changes.
-import { removeResourceLinksForScope } from "./resources/verseResourceService.js";
+import { READER_WORK_FILE_AUTHORITY, noteReaderWorkFilesPublished, readerWorkFileStageError, removeResourceLinksForScope,
+  resolveReaderWorkFileClaims } from "./resources/verseResourceService.js";
+
+// R222-READER-RESOURCE-STAGE: an unpublished Reader work-file stage is never an ordinary reference (Reader, Collection
+// Atlas or Discovery Loop): the resolvers below see the library without stage rows; only the owner's own claim at
+// Reader create/edit may consume one (and migration 27 refuses anything else in the write itself).
+function listResourcesWithoutStages(args = {}) {
+  return verseResourceModel.listResourcesForVerse({ ...args,
+    excludeMetadataAuthorities: [...new Set([...(args.excludeMetadataAuthorities || []), READER_WORK_FILE_AUTHORITY])] });
+}
 import {
   PROFILE_MEDIA_RENDITIONS,
   parseStoredProfileResourceDescriptor,
@@ -11401,6 +11410,23 @@ export async function sendChatMessage(req, res) {
     }
     const roomRefusal = roomOperationRequest ? roomOperationError(err) : null;
     if (roomRefusal) return res.status(roomRefusal.status).json({ ...roomRefusal.body, traceId });
+    // PS-FUNC-API-728: the insert refused a staged file another message or post already consumed; nothing was written.
+    // As for the receipt conflict above: if this keyed send's receipt exists, the holder is this same send (a
+    // lost-response retry raced its original): replay it. Otherwise the refusal is definite.
+    const consumedStage = composerStageConsumedError(err);
+    if (consumedStage) {
+      if (roomOperationRequest) {
+        try {
+          const receipt = await roomOperationReceipt(roomOperationRequest);
+          if (receipt) return sendRoomOperationReplay(res, roomOperationRequest, receipt, { requestedChannelKey: String(req.body?.channelKey || ""), traceId });
+        } catch (opErr) {
+          const known = roomOperationError(opErr);
+          if (known) return res.status(known.status).json({ ...known.body, traceId });
+          return res.status(503).json({ code: "operation_status_unavailable", traceId });
+        }
+      }
+      if (sendVerseMediaError(res, consumedStage)) return;
+    }
     if (sendRecipeCompatibilityFailure(res, err)) return;
     const authorityResponse = sendChannelHubChatAuthorityError(res, traceId, err);
     if (authorityResponse) return authorityResponse;
@@ -14041,6 +14067,8 @@ export async function createAestheticPost(req, res) {
   // A keyed Reader create (VERSE-B6 SR6-01) and its scope; read by the catch below.
   let readerOperation = null;
   let readerScope = null;
+  // R222-READER-RESOURCE-STAGE: the work-file stages this create claims (read after the insert and by the catch).
+  let readerStageClaims = null;
   try {
     const traceId = getTraceId(req);
     const meta = safeJsonParse(req.body?.meta, {});
@@ -14138,9 +14166,20 @@ export async function createAestheticPost(req, res) {
           .status(400)
           .json({ ok: false, error: errors.join("; "), code: "READER_METADATA_INVALID" });
       }
+      // R222-READER-RESOURCE-STAGE (reader-work-file-stage-2026-11-01.1): the owner's own work-file stages among
+      // the references are claimed for this work (the database consumes them with the insert, migration 27). A
+      // stage still being checked is accepted: the work posts, and its file serves once its own check clears.
+      const claims = await resolveReaderWorkFileClaims({ verseId: numericVerseId, userId },
+        { resourceIds: reader.resourceIds, allowPending: true });
+      if (!claims.ok) {
+        return res.status(claims.httpStatus || 409).json({ ok: false, error: claims.error, code: claims.code,
+          ...(claims.details ? { details: claims.details } : {}) });
+      }
+      const claimed = new Set(claims.stageIds);
+      const ordinaryIds = reader.resourceIds.filter((id) => !claimed.has(String(id).toLowerCase()));
       const resolved = await resolveReaderResourceIds(
-        { verseId: numericVerseId, resourceIds: reader.resourceIds, coverResourceId: reader.coverResourceId },
-        { listResourcesForVerse: verseResourceModel.listResourcesForVerse }
+        { verseId: numericVerseId, resourceIds: ordinaryIds, coverResourceId: reader.coverResourceId },
+        { listResourcesForVerse: listResourcesWithoutStages }
       );
       if (resolved.droppedResourceIds.length || resolved.coverDropped) {
         return res.status(400).json({
@@ -14149,8 +14188,14 @@ export async function createAestheticPost(req, res) {
           code: "READER_RESOURCE_INVALID",
         });
       }
-      reader.resourceIds = resolved.resourceIds;
+      const kept = new Set(resolved.resourceIds.map(String));
+      reader.resourceIds = reader.resourceIds.filter((id) => kept.has(String(id)) || claimed.has(String(id).toLowerCase()))
+        .map((id) => (claimed.has(String(id).toLowerCase()) ? String(id).toLowerCase() : String(id)));
       reader.coverResourceId = resolved.coverResourceId;
+      if (claims.stageIds.length) {
+        reader.stageClaims = claims.stageIds;
+        readerStageClaims = claims;
+      }
       readerMeta = reader;
       if (caption.length > 250000) {
         return res.status(400).json({ ok: false, error: "Reader work body is too long.", code: "READER_BODY_INVALID" });
@@ -14244,7 +14289,7 @@ export async function createAestheticPost(req, res) {
       }
       const resolved = await resolveCollectionAtlasResourceIds(
         { verseId: numericVerseId, resourceIds: collectionAtlas.resourceIds, coverResourceId: collectionAtlas.coverResourceId },
-        { listResourcesForVerse: verseResourceModel.listResourcesForVerse }
+        { listResourcesForVerse: listResourcesWithoutStages }
       );
       // Fail closed: Collection Atlas rejects any foreign/missing/archived/
       // unverifiable resource reference rather than silently persisting the safe
@@ -14286,7 +14331,7 @@ export async function createAestheticPost(req, res) {
       }
       const resolved = await resolveDiscoveryLoopResourceIds(
         { verseId: numericVerseId, resourceIds: discoveryLoop.resourceIds, coverResourceId: discoveryLoop.coverResourceId },
-        { listResourcesForVerse: verseResourceModel.listResourcesForVerse }
+        { listResourcesForVerse: listResourcesWithoutStages }
       );
       // Fail closed: reject any foreign/missing/archived/unverifiable resource
       // reference rather than silently persisting the safe subset (same posture
@@ -14346,7 +14391,9 @@ export async function createAestheticPost(req, res) {
         vibeTags: Array.isArray(meta.vibeTags) ? meta.vibeTags.slice(0, 24) : [] },
       surface: "verse_post",
       ownerUserId: userId,
-      resources: [...new Set(referencedResourceIds)].map((id) => ({ id, moderationStatus: "clean" })),
+      // A claimed work-file stage still being checked is gated media in its own admission ("pending").
+      resources: [...new Set(referencedResourceIds)].map((id) => ({ id,
+        moderationStatus: readerStageClaims?.statuses?.get(String(id).toLowerCase()) || "clean" })),
     });
     if (gate.outcome === GATE_OUTCOMES.REJECTED) {
       logger.warn({ context: "createAestheticPost", userId, reasonCodes: gate.reasonCodes },
@@ -14448,11 +14495,37 @@ export async function createAestheticPost(req, res) {
         logger.warn({ err, context: 'createAestheticPost' }, 'Discovery Loop feature enqueue failed (non-blocking)');
       }
     }
+    if (readerStageClaims?.stageIds?.length) {
+      void noteReaderWorkFilesPublished({ verseId: numericVerseId, userId }, { resourceIds: readerStageClaims.stageIds, workId: post.id });
+    }
     res.json({ ok: true, postId: post.id, post: projectVersePostForResponse(post),
       // PS-FUNC-API-065: the stage and the owner admission view say whether this is
       // an automated check (normal post for the author) or a person's queue.
       ...(gateBlock?.hold ? { review: publicationReviewForHeldBlock(gateBlock) } : {}) });
   } catch (e) {
+    // PS-FUNC-API-728: the insert itself refused a staged file another post already consumed; nothing was written.
+    // The database raises only after that holder committed, and a keyed create commits its receipt with its post:
+    // so if this key has a receipt, the holder is this same create (a lost-response retry raced its original) and
+    // it replays; with no receipt the holder is another create and the refusal is definite. An unreadable receipt
+    // keeps the existing uncertain-outcome answer below.
+    // R222-READER-RESOURCE-STAGE: the same rule for a claimed Reader work-file stage (migration 27): another work
+    // consumed it, or it was discarded meanwhile. Receipt first; with no receipt the 409 is definite.
+    const consumedStage = composerStageConsumedError(e);
+    const workFileRefusal = consumedStage ? null : readerWorkFileStageError(e);
+    if (consumedStage || workFileRefusal) {
+      let recoveredCreate = null;
+      let receiptReadable = true;
+      if (readerOperation) {
+        try { recoveredCreate = await recoverReaderCreate(readerOperation, readerScope); }
+        catch { receiptReadable = false; }
+      }
+      if (recoveredCreate) return sendReaderCreateOutcome(res, recoveredCreate);
+      if (receiptReadable && consumedStage && sendVerseMediaError(res, consumedStage)) return;
+      if (receiptReadable && workFileRefusal) {
+        return res.status(workFileRefusal.httpStatus).json({ ok: false, error: workFileRefusal.error, code: workFileRefusal.code,
+          ...(workFileRefusal.details ? { details: workFileRefusal.details } : {}) });
+      }
+    }
     logger.error({ err: e, context: 'createAestheticPost' }, 'Create aesthetic post failed');
     // A keyed Reader create never answers an ambiguous failure as definitive:
     // a typed operation outcome, or "unknown — resend the same key", which the
@@ -14611,7 +14684,7 @@ export async function updateAestheticPost(req, res) {
       }
       const resolved = await resolveCollectionAtlasResourceIds(
         { verseId: numericVerseId, resourceIds: collectionAtlas.resourceIds, coverResourceId: collectionAtlas.coverResourceId },
-        { listResourcesForVerse: verseResourceModel.listResourcesForVerse }
+        { listResourcesForVerse: listResourcesWithoutStages }
       );
       // Fail closed on any invalid resource reference (see create path).
       if (resolved.droppedResourceIds.length || resolved.coverDropped) {
@@ -14668,7 +14741,7 @@ export async function updateAestheticPost(req, res) {
       }
       const resolved = await resolveDiscoveryLoopResourceIds(
         { verseId: numericVerseId, resourceIds: discoveryLoop.resourceIds, coverResourceId: discoveryLoop.coverResourceId },
-        { listResourcesForVerse: verseResourceModel.listResourcesForVerse }
+        { listResourcesForVerse: listResourcesWithoutStages }
       );
       // Fail closed on any invalid resource reference (see create path).
       if (resolved.droppedResourceIds.length || resolved.coverDropped) {
