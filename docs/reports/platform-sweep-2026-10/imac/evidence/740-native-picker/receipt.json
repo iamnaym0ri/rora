@@ -1,0 +1,20 @@
+{
+  "task": "imac-fix-release",
+  "execution": "imac-mvzkaqle-z45j7",
+  "release": "758c6998ea84b949c58b2170a53b20fbe8b2620d",
+  "native": "35b27392b4df3f7147fbccf2111988492968991c",
+  "builds": 0,
+  "installs": 0,
+  "inputReportCommit": "c354fd80d561ce265cf104e7157ca3253aa4fcfd",
+  "inputHashesVerified": 4,
+  "outcome": "blocked before native file selection",
+  "foregroundGuardStop": "2026-11-02T18:09:24.080502Z com.apple.springboard; no Discard input",
+  "oldVisibleDraftDiscarded": true,
+  "oldStageRecoveryRowRetained": true,
+  "newCaptionOnlyDraftRetained": true,
+  "newFileSelections": 0,
+  "newUploads": 0,
+  "newPosts": 0,
+  "ownerDataPreserved": true,
+  "automationStopped": true
+}

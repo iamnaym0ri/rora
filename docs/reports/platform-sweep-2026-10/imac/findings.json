@@ -844,11 +844,12 @@
       "docs/reports/platform-sweep-2026-10/imac/evidence/release223/post-stall.json",
       "docs/reports/platform-sweep-2026-10/imac/evidence/release223/test-network.jsonl",
       "docs/reports/platform-sweep-2026-10/imac/evidence/release223/post-not-created.json",
-      "docs/reports/platform-sweep-2026-10/imac/release223-iphone-receipt.md"
+      "docs/reports/platform-sweep-2026-10/imac/release223-iphone-receipt.md",
+      "Server reconciliation#1817 @c354fd80: operation2ee830cb/0 never reachedAPI; no stage/object/prescreen/post. Native-picker follow-up imac-mvzkaqle-z45j7 opened/cancelled PhotoLibrary but selected no file; foregroundguard stopped cleanup before Discard. 740-native-picker-checkpoint.md; no native upload pass/fail or native cause established."
     ],
     "status": "open",
     "supersedes": [],
-    "proposed_fix": "Server correlate preflight/API/stage receipt for2ee830cb; Android examine this exact staged-upload transport and bounded recovery. Do not infer a server write or absent receipt from the phone. Preserve the tagged draft and stage; no blind replay. Re-run the author-post/direct-focus proof only after reconciliation and coordinator scheduling.",
+    "proposed_fix": "Android: bounded terminal outcome and normal discard cleanup including non-submitted composer-stage metadata; typed absent is proven absent. iMac: one native-picker reproduction after generated fixture is saved to Photos and phone is foreground-ready; no Inspector file injection or blind replay. Native changes only if a native cause is proven.",
     "owner_decision_needed": false
   }
 ]

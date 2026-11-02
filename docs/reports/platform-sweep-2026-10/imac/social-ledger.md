@@ -592,3 +592,22 @@ no further outgoing message or post was attempted.
 Original722attempt remains server#1632 not received/no serverwrite; this NEW
 stage is740 withunknownreceipt. Evidence:release223-iphone-receipt.md and
  evidence/release223/{test-network,post-stall,room-deleted,preservation-comparison}.
+
+
+## 2 November 2026 — 740 native-picker prerequisite checkpoint
+
+Execution imac-mvzkaqle-z45j7; account28/persona1,existingAestheticVerse1.
+Server#1817/c354fd80 proves oldstage2ee830cb/0 never reachedAPI (no stage,
+object,prescreen orpost). This supersedes prior unknown serverreceipt above.
+Oldvisible draft Discard native18:05:10.076913Z; absent18:05:21.532Z.
+Its composer-stage recoveryrow remains unchanged; no directjournalcleanup.
+
+Newcaption-onlyOnlyme draft `[sweep-test] iPhone native picker 740 20261102`
+prepared18:05:46.133Z. NativePhotoLibraryopened/cancelled withzeroitemselected.
+No newupload/status/create/send/post. Generated525bytePNGpreparedlocallyonly.
+NewdraftClose openedDiscarddialog, but foregroundguardcom.apple.springboard
+18:09:24.080502Z stoppedbeforeDiscardtap. Cleanupincomplete; no furthernative
+input. Finalaccount28,9rows,all5ownerrows/pushhashesexact; onlytestcaptionrow
+changed. Ownpostlist200/zeroexactold+newcaptionmatches18:10:26.503Z.
+Phoneleftdiscardconfirmation,nokeyboard; WDA/forwardsstopped. NoFeedclaim.
+Evidence740-native-picker-checkpoint.md and evidence/740-native-picker/.

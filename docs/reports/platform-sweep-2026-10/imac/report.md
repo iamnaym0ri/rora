@@ -1048,3 +1048,8 @@ Exact R758c6998 fetched; eight input hashes,356bindings,42nativefiles verified. 
 ## 2 November 2026 — release2.2.3 installed, findings remain
 
 Retrya2 installed exactR758c6998 once; ZIP549a800d;154/154assets.733verified nativekeyboard (bottom464<vv508,outer0).732reproduces releasedroomimage404; controlledmessage44ddcf1d deleted/listabsent. NewP1 PS-FUNC-IOS-740: singlepoststage2ee830cb unstored beyond observationcutoff whileAPI200; noCreate/Retry. #286/731liveunverified. Originalfiveownerrowsunchanged;7/8baseline rows unchanged,emptyroomdraftconsumed normally; uncertainpostdraft/stageretained. Phoneleftcomposer becauseexitrequiredDiscard;WDAstopped. See release223-iphone-receipt.md,evidence/release223/.
+
+
+## 740 native-picker checkpoint, 2 November 2026
+
+Task imac-mvzkaqle-z45j7 blocked before file selection. Native Photo Library opened/cancelled; no generated device fixture identified, local PNG prepared. Old visible draft discarded; stage recovery row remains. New caption-only draft's Discard input refused by foreground guard (SpringBoard18:09:24Z); no retry. No upload/Create, no native cause established. Five owner rows/push preserved; phone left discard confirmation, automation stopped. Server#1817 confirms old2ee830cb never reachedAPI. 740 staysopen. See740-native-picker-checkpoint.md and evidence/740-native-picker/.
