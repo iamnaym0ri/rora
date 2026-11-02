@@ -1,0 +1,52 @@
+{
+  "execution": "android-mvyzb3fr-pkwur",
+  "input": "#1777",
+  "server": "a0e2b791954248302678fa06d100cd6604259201",
+  "clientProduct": "588531a357ad7aa771a45c7cd7622235638ae762",
+  "merge": "8df91e6c909eb27d4d35b58a87f76907123e4109",
+  "reviewBase": "65c5bb7a531aeea579dd32947528dc7ada789c1c",
+  "inputHashesMatched": 5,
+  "newFixtureTests": 5,
+  "focusedPassed": 86,
+  "focusedFailed": 0,
+  "carriedFrom1771": {
+    "focused": 133,
+    "browser": 14,
+    "pipelinePhase4": 63,
+    "cp05Recovery": 23,
+    "phase6": 39
+  },
+  "build": {
+    "checkGo": true,
+    "ordinary": true,
+    "node": "24.21.0",
+    "npm": "12.2.0",
+    "npmCiPackages": 287,
+    "isolation": 17,
+    "operations": 18,
+    "freeze": 9813,
+    "modules": 2992,
+    "privatePlaneFindings": 0,
+    "sourceMaps": 0,
+    "fixtureEntrypointsInBundle": 0
+  },
+  "lint": {
+    "command": "npm run lint",
+    "errors": 0,
+    "warnings": 114
+  },
+  "bindings": {
+    "count": 356,
+    "mismatches": [],
+    "activationAllowed": false
+  },
+  "productionAudit": {
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "ci": "Exact final pushed head must pass before client-source; handoff contains final run IDs and conclusions.",
+  "installed": "unchanged a69e9868/account30; no phone action",
+  "productDeltaThisTurn": "none; merged server, added fixture-consumer tests and reports",
+  "mainUiTouched": "none this incorporation; cumulative approved Look Into empty-draft cleanup from588531a3"
+}
