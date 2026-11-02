@@ -600,7 +600,8 @@
       "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_27_reader_work_file_stages.sql:293 @ e9bbc8a4b23324b2e99797e73ae0e9a48dee99f0",
       "backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_09_human_decisions.sql:281 @ e9bbc8a4b23324b2e99797e73ae0e9a48dee99f0",
       "docs/reports/platform-sweep-2026-10/imac/server-review-e9bbc8a4.md",
-      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-e9bbc8a4/reviewer-sql.txt"
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-e9bbc8a4/reviewer-sql.txt",
+      "C @ 3a0ffaad2f5df0b82ad53ea7aca84083d0c91b9d: bindings-only delta; backend tree identical to e9bbc8a4. #1723 reviewed-Clear bypass and disposable proof carry unchanged. docs/reports/platform-sweep-2026-10/imac/server-review-3a0ffaad.md"
     ],
     "status": "open",
     "supersedes": [],
@@ -623,7 +624,8 @@
       "D @ e9bbc8a4: real migration 27 .2 rollback/reapply on disposable PostgreSQL18.4 preserves active never-consumed pick status, storage key, admission and original Verse inventory; zero removal queue entries; closes stage writes; restores and publishes a fenced pick; waits for in-flight writes. Exact candidate 28/28.",
       "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_27_reader_work_file_stages.rollback.sql:24 @ e9bbc8a4b23324b2e99797e73ae0e9a48dee99f0",
       "docs/reports/platform-sweep-2026-10/imac/server-review-e9bbc8a4.md",
-      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-e9bbc8a4/pgproof.txt"
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-e9bbc8a4/pgproof.txt",
+      "C @ 3a0ffaad2f5df0b82ad53ea7aca84083d0c91b9d: backend/migration tree identical to e9bbc8a4; #1723 source acceptance carries. No live verification."
     ],
     "status": "fixed-unverified",
     "supersedes": [],

@@ -1,5 +1,12 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest server binding fold: CHANGES-REQUIRED on 3a0ffaad, carrying #1723.**
+[server-review-3a0ffaad.md](server-review-3a0ffaad.md) accepts exactly two Android
+binding entries (352 total, activation false), each verified at02be939b. Product
+trees are identical to e9bbc8a4: 729's reviewed-Clear bypass remains unchanged;
+730 stays fixed-unverified. Exact-head CI whole3900/3900, expected server-only
+fold/freeze failures only. No tests rerun, build, install or production action.
+
 **Latest server correction: CHANGES-REQUIRED on e9bbc8a4.**
 [server-review-e9bbc8a4.md](server-review-e9bbc8a4.md) accepts the normal pending
 Reader parent hold and data-preserving rollback (730 fixed-unverified). 729 stays

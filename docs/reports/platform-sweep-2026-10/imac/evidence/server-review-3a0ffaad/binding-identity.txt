@@ -1,0 +1,8 @@
+PASS rora-frontend/src/platform/composerStages.js 9692dd8c3cd78ee47fdf8ce657e0b51202bf2c35d32a7630fbbc43f491d74d66 = Android 02be939bdfc7a51f3d761b716bbe527c28ba7174 blob
+PASS rora-frontend/src/blocks/features/reader/readerWorkFileStage.js 13fbec63d7b433b45c29badf7e9faabc126c3e02b7dd333d2c7a40c3057f8076 = Android 02be939bdfc7a51f3d761b716bbe527c28ba7174 blob
+PASS artifact shared/legal/release.json a66197f107c4592d178f6271ff67769081dc39ed60e7f4ab759dca288031bdd4
+PASS artifact docs/reports/platform-sweep-2026-10/server/release-2-2-2-source.md 5c03c22011dfa1ebcfeab5cca012ed2fb96b943162037d7d34d470512cf379f3
+IDENTICAL tree backend-logic 62bb26a8db44d4ce974dc57380bf77d16f86ff83
+IDENTICAL tree rora-frontend f3b7ce066379610fe40911a0ff90724b521c569f
+IDENTICAL tree rora-admin-portal 587bf0b6b102fc959903b012b442925512f1525f
+PASS all non-binding legal fields identical; bindings351->352; activationAllowed=false; no removed binding
