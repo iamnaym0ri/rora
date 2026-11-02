@@ -1,0 +1,106 @@
+[
+  {
+    "path": "rora-frontend/src/blocks/features/reader/readerWorkFileStage.js",
+    "sha256": "26e0a9146a091ed406f5b0e74e403e0659f7136d8c7cf2f7a004a5bf03df4cc9"
+  },
+  {
+    "path": "rora-frontend/src/blocks/features/reader/readerWorkFileStage.test.mjs",
+    "sha256": "7494009d2fe8ba94cb77aa62ea4325195ba3034a215d6a567ebcb725d81e0af8"
+  },
+  {
+    "path": "rora-frontend/src/blocks/features/reader/useReaderRuntime.js",
+    "sha256": "b738c12026be2b8fed757d12e50cee8981ea3373c8a5426c30657fd75f79ee70"
+  },
+  {
+    "path": "rora-frontend/src/main/composer/MainComposerOverlay.jsx",
+    "sha256": "f31860955ce7f8bcbcc1409062d33ebf4f33c7727e9a6b0d4d6c93511373aa27"
+  },
+  {
+    "path": "rora-frontend/src/main/composer/hooks/useContentCreate.js",
+    "sha256": "6698ea06128270eefc1efeec0eb59ac6a2d8a414a54753dd2c29775fbd1121ce"
+  },
+  {
+    "path": "rora-frontend/src/main/composer/lib/mediaBake.js",
+    "sha256": "0f178bfb59f519faed55f6354e12726c9ea778728f5e62d541c9f60d3d85f06d"
+  },
+  {
+    "path": "rora-frontend/src/main/contracts/composingAttachments.test.mjs",
+    "sha256": "467e5e491977c5885be18b009fe15887f2836276634f156eb08e4f0c7071d302"
+  },
+  {
+    "path": "rora-frontend/src/main/contracts/mainAttachmentActions.test.mjs",
+    "sha256": "179ca376873ae3d9050e991f1b744735db7984f45fb37556b5019e9b3c993fa1"
+  },
+  {
+    "path": "rora-frontend/src/main/contracts/nativeAttachmentActions.test.mjs",
+    "sha256": "21f2d004bc2c2486fad95a6f70c0b1568361b703959a568a3d2eda9fbefe2817"
+  },
+  {
+    "path": "rora-frontend/src/main/messages/MessagesSection.jsx",
+    "sha256": "3e9a1204439017fa5ed36495721cc95dc3d4faadf04ff3d85e265331e36a87a5"
+  },
+  {
+    "path": "rora-frontend/src/main/messages/lib/composingAttachments.js",
+    "sha256": "69ff31d59e45ab3753e5c5172d81f816cffb3222c01b8bbd2f636ad915b5728c"
+  },
+  {
+    "path": "rora-frontend/src/main/messages/lib/mainAttachmentActions.js",
+    "sha256": "b3858d585a844e3a524f0c55339a88d078892e7e0d50e15c630fd52c30affda8"
+  },
+  {
+    "path": "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js",
+    "sha256": "1c6bdaf3778d601725d225d9c52d9cd4cf53e2e8842c3f82bc5489f2d0d2d78a"
+  },
+  {
+    "path": "rora-frontend/src/platform/ComposerRecoveryExit.jsx",
+    "sha256": "b390ff54de74d8f85b7250cdd01c717f28e5e0578d32bfe1865dc602e62511cf"
+  },
+  {
+    "path": "rora-frontend/src/platform/composerStages.js",
+    "sha256": "91e505ca677f8be878d984f637b5d46da2f0d1f8070a544ab320d2987fce5236"
+  },
+  {
+    "path": "rora-frontend/src/platform/composerStages.test.mjs",
+    "sha256": "8dc7a3e5a12ed817555bf9de774e077c7b17b06f466fa7e030a2938ce970972b"
+  },
+  {
+    "path": "rora-frontend/src/platform/multipartDeadline.js",
+    "sha256": "c66546b1676962b9670390db2e4191221b597b56053481f178b6cd47d568c99d"
+  },
+  {
+    "path": "rora-frontend/src/platform/multipartDeadline.test.mjs",
+    "sha256": "a65cd976a6530373a1ef9ff55f4036dda06fb1daff8599b67cf86211eb601c9f"
+  },
+  {
+    "path": "rora-frontend/src/platform/roomOperations.js",
+    "sha256": "107c2fceccead8e340be93971f85f4ef2c1ba6ca4c6c49d287df371f91bb98a8"
+  },
+  {
+    "path": "rora-frontend/src/platform/stageTransport.js",
+    "sha256": "3838c714e6e946c45bb73d3f2e612e8fe0ed657cac80361e812c1d3533734a68"
+  },
+  {
+    "path": "rora-frontend/src/platform/stageTransport.test.mjs",
+    "sha256": "5a4cde5430e54f4f591629238b5fb7f46692d95c703645aa7e8d197b8bf84cb1"
+  },
+  {
+    "path": "rora-frontend/src/platform/useComposerStages.js",
+    "sha256": "66bbede93e7433083da3028449ce2f658850272aa8415dee2f53bd4e7a74035a"
+  },
+  {
+    "path": "rora-frontend/src/platform/useRoomFailureRemoval.jsx",
+    "sha256": "b33a7ad547f2679cde1798794e9a6a024ba2106360a1061b2f92a6b7f27b9365"
+  },
+  {
+    "path": "rora-frontend/tests/contracts/composerStageConsumers.test.mjs",
+    "sha256": "1a7c4dee4e7464a1be81df6743d313a1c9f314cb6f95af78fd73a9d05853a0d4"
+  },
+  {
+    "path": "rora-frontend/tests/contracts/composerStageRecovery.test.mjs",
+    "sha256": "06cd06c519d318afab865f2e4d838200171d6ffe91defdcdd2c1b9f3b4d8165c"
+  },
+  {
+    "path": "rora-frontend/tests/contracts/stageRecoveryUI.test.mjs",
+    "sha256": "afe783bdedb758116a85de12373654e8b74a73c13eaa179c934af16a5fe39477"
+  }
+]

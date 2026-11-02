@@ -1,0 +1,23 @@
+✖ two controllers cannot start the same stage concurrently before the first adapter microtask (84.4637ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 207.6029
+
+✖ failing tests:
+
+test at rora-frontend\src\platform\stageTransport.test.mjs:98:1
+✖ two controllers cannot start the same stage concurrently before the first adapter microtask (84.4637ms)
+  Error: The file upload is not confirmed. Check again or remove the file. Your draft is kept.
+      at stageFailure (file:///C:/rw/main-b4/rora-frontend/src/platform/stageTransport.js:9:3)
+      at file:///C:/rw/main-b4/rora-frontend/src/platform/stageTransport.js:137:23
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at listOnTimeout (node:internal/timers:644:9)
+      at process.processTimers (node:internal/timers:618:7) {
+    stageRecovery: true,
+    stageRetryAllowed: false
+  }

@@ -64,7 +64,7 @@ export default function useContentCreate() {
 
       const files = Array.isArray(mediaFiles) ? mediaFiles : [];
       const account = nativeSessionBoundary.account();
-      const stagedMedia = files.length ? await composerStages.select(account, 'main-composer:1', { kind: 'main_post' }, files) : null;
+      const stagedMedia = files.length ? await composerStages.select(account, 'main-composer:1', { kind: 'main_post' }, files, { retry: true }) : null;
       if (stagedMedia) formData.append('stagedMedia', JSON.stringify(stagedMedia));
 
       const response = await action.submit(formData);
@@ -73,7 +73,7 @@ export default function useContentCreate() {
       setProgress((prev) => ({ ...prev, percent: 100 }));
       return response?.data;
     } catch (err) {
-      const message = unusableFileError(err) ? unusableFileMessage(err.response.data.code) : err?.response?.data?.error
+      const message = err.stageRecovery ? err.message : unusableFileError(err) ? unusableFileMessage(err.response.data.code) : err?.response?.data?.error
         || err?.response?.data?.message
         || "Failed to publish content.";
       setError(message);
@@ -90,6 +90,7 @@ export default function useContentCreate() {
 
   return {
     action,
+    uploadFailed: err => setError(err.stageRecovery ? err.message : "The file upload is not confirmed. Publish checks again; you can also remove the file. Your draft is kept."),
     stageFiles: files => !action.saved() && composerStages.select(nativeSessionBoundary.account(), 'main-composer:1', { kind: 'main_post' }, files),
     uploading,
     progress,

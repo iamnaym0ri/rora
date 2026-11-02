@@ -69,7 +69,7 @@ test('one-slot room replacement uses a new operation, never overwrites slot zero
 });
 test('lost upload response plus reload reconciles stored bytes without upload', async () => {
   const h = harness(), file = image(); h.upload('lost');
-  await assert.rejects(h.stages.select(999, 'draft', h.target, [file]));
+  assert.equal((await h.stages.select(999, 'draft', h.target, [file])).operationId.length, 36);
   const refs = await h.factory().select(999, 'draft', h.target, [file]);
   assert.equal(refs.items.length, 1); assert.equal(h.calls.filter(c => c.body instanceof FormData).length, 1);
 });

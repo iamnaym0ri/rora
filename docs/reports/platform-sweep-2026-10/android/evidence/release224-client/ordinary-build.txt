@@ -1,0 +1,54 @@
+
+> rora-frontend@0.0.0 prebuild
+> npm --prefix ../backend-logic run test:command-panel-phase2
+
+
+> backend-logic@1.0.0 test:command-panel-phase2
+> node tests/commandPanelOperationsIsolation.mjs && node tests/commandPanelOperationsContract.mjs && node tests/commandPanelFreeze.contract.mjs
+
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Sheet elimination census — 13 registered, 8 removed, 0 still to move (none), 10 retained for the Verse runtime
+PASS all seven catalog recipes satisfy declared section and control supply
+PASS every recipe declares the four Phase 2 structured value kinds
+PASS declared-but-unsupplied sections fail the build gate
+PASS a hypothetical eighth recipe configures a working panel without panel edits
+PASS a synthetic eighth recipe declares a working control surface with no panel edits
+PASS the frontend preserves request filters and scopes each surface to referenced sources
+PASS Channel Hub declares selectable room and nested channel targets
+PASS Channel Hub editor commands remain selectable without a route target
+PASS a control declaring a section makes that section embedded for that recipe only
+PASS a control surface naming something that does not exist fails the build
+PASS the declared confirmation vocabulary matches the panel's catalogue exactly
+PASS pre-v2 manifests keep platform scopes and their declared account adapter
+PASS section resolution fails closed without actor and insider facts
+PASS the full certification matrix remains 3,024 generated / 1,008 mountable
+PASS retired recipes remain covered by the same supply gate
+PASS the frozen role-gated capability worklist is empty
+PASS schema rejects an unsafe declared attachment endpoint
+PASS declared attachment transports preserve both live routes
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9813/9813 passed
+
+> rora-frontend@0.0.0 build
+> vite build
+
+vite v6.4.3 building for production...
+✓ 0 modules transformed.
+✗ Build failed in 68ms
+error during build:
+[coordinated-legal-release-check] Legal artifact integrity failed:
+- source_mismatch:rora-frontend/src/main/messages/lib/nativeAttachmentActions.js
+- source_mismatch:rora-frontend/src/platform/composerStages.js
+- source_mismatch:rora-frontend/src/platform/useComposerStages.js
+- source_mismatch:rora-frontend/src/blocks/features/reader/readerWorkFileStage.js
+- source_mismatch:rora-frontend/src/platform/ComposerRecoveryExit.jsx
+    at assertLegalArtifactIntegrity (file:///C:/rw/main-b4/output/release224-client/source/rora-frontend/node_modules/.vite-temp/vite.config.js.timestamp-1793644280919-85343b836cfd2.mjs:37:42)
+    at Object.buildStart (file:///C:/rw/main-b4/output/release224-client/source/rora-frontend/node_modules/.vite-temp/vite.config.js.timestamp-1793644280919-85343b836cfd2.mjs:216:37)
+    at Object.handler (file:///C:/rw/main-b4/output/release224-client/source/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:46688:15)
+    at file:///C:/rw/main-b4/output/release224-client/source/rora-frontend/node_modules/rollup/dist/es/shared/node-entry.js:22626:40
+    at async Promise.all (index 5)
+    at async PluginDriver.hookParallel (file:///C:/rw/main-b4/output/release224-client/source/rora-frontend/node_modules/rollup/dist/es/shared/node-entry.js:22536:9)
+    at async file:///C:/rw/main-b4/output/release224-client/source/rora-frontend/node_modules/rollup/dist/es/shared/node-entry.js:23508:13
+    at async catchUnfinishedHookActions (file:///C:/rw/main-b4/output/release224-client/source/rora-frontend/node_modules/rollup/dist/es/shared/node-entry.js:22980:16)
+    at async rollupInternal (file:///C:/rw/main-b4/output/release224-client/source/rora-frontend/node_modules/rollup/dist/es/shared/node-entry.js:23505:5)
+    at async buildEnvironment (file:///C:/rw/main-b4/output/release224-client/source/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:46365:14)

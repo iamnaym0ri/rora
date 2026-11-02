@@ -1,0 +1,22 @@
+[
+  {
+    "source": "c354fd80d561ce265cf104e7157ca3253aa4fcfd",
+    "path": "docs/reports/platform-sweep-2026-10/server/release-receipt-2-2-3.md",
+    "sha256": "495cbd10876f06033617c518c5c62bb5fb464402dfdd1da1578b9c46e9526d6c"
+  },
+  {
+    "source": "c354fd80d561ce265cf104e7157ca3253aa4fcfd",
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-3-release-verify/reconcile.txt",
+    "sha256": "058af3f541cc6b0803fe099e2c4e79411fc5d75e38ca07563db81f5bda4dd0a2"
+  },
+  {
+    "source": "c354fd80d561ce265cf104e7157ca3253aa4fcfd",
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-3-release-verify/logs-extract.txt",
+    "sha256": "e1acfc89263dc57353f949ef6c133695c422a2f0452afedb56b3ce4af9e94898"
+  },
+  {
+    "source": "c354fd80d561ce265cf104e7157ca3253aa4fcfd",
+    "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+    "sha256": "f82bb318e767b63a8f960f25b41aa54365e594f4fed31f72822e910d26ecd276"
+  }
+]

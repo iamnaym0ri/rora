@@ -50,7 +50,7 @@ test('removed slot is not reused for new bytes; exhausted slots roll the composi
 });
 test('lost upload reply then reload checks status and never repeats a stored upload', async () => {
   const h = harness(), a = file(1); h.mode('lost');
-  await assert.rejects(h.controller.select(999, 'fixture', target, [a]));
+  await h.controller.select(999, 'fixture', target, [a]);
   h.mode(''); const reloaded = h.factory(); await reloaded.select(999, 'fixture', target, [a]);
   assert.equal(h.calls.filter(c => !c.path.endsWith('/status')).length, 1);
 });

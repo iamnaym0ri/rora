@@ -1,3 +1,4 @@
+import { stageTransport } from '../../../platform/stageTransport.js';
 import { createReliableActions } from '../../../platform/reliableActions.js';
 import { checkAttachment } from './attachmentTypes.js';
 import { unusableFileCode, unusableFileError } from '../../../platform/mediaRefusal.js';
@@ -35,6 +36,7 @@ function receipt(data, id) {
   return { operation: data, refreshThread: true };
 }
 export function createNativeAttachmentActions({ store, boundary, http, isReleased = () => false, now = Date.now, uuid, notify }) {
+  http = stageTransport(http);
   const released = () => { if (!isReleased()) throw fail('attachment_release_pending', 'Attachment delivery is not available in this version. Your saved submission is kept.'); };
   const readOperation = async (row, config = {}) => {
     const fields = fieldsOf(row.snapshot);
@@ -71,7 +73,7 @@ export function createNativeAttachmentActions({ store, boundary, http, isRelease
           try { return { data: (await readOperation({ id, snapshot: body.snapshot }, config)).data.result }; }
           catch { throw fail('attachment_reconciliation_required', 'The published attachment needs message reconciliation. Keep this submission.'); }
         }
-        if (['absent', 'reserved'].includes(stage?.state)) {
+        if (stage?.state === 'absent' && !http.stageInFlight(route)) {
           files ??= typeof body.files === 'function' ? await body.files() : body.files;
           guard();
           const file = files?.[index];

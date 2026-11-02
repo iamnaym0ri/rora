@@ -124,7 +124,16 @@ export default function useRoomFailureRemoval({ enabled, account, self, target, 
   };
   render.ack = () => operations.clear(account, roomOperationKey(target));
   render.removed = removed;
-  render.stage = files => enabled ? operations.stage(account, roomOperationKey(target), target, files) : Promise.resolve();
+  render.stage = async files => {
+    if (!enabled) return;
+    const owned = recoveryOwner(account), started = identity;
+    try { return await operations.stage(account, roomOperationKey(target), target, files); }
+    catch (error) {
+      if (owned() && mounted.current && active.current === started) setNotice({ identity, sourceId: '', stage: true,
+        text: error.message || 'The file upload is not confirmed. Send checks its status; you can also remove the file.' });
+      throw error;
+    }
+  };
   const saved = operations.get(account, roomOperationKey(target));
   render.recoveryRows = enabled && saved ? <section className="verse-dm-failure">
     {roomRecoveryText(saved) && <p>{roomRecoveryText(saved)}</p>}
@@ -135,6 +144,8 @@ export default function useRoomFailureRemoval({ enabled, account, self, target, 
       {!saved.receipt && saved.state !== 'operation_expired' && button('', 'Cancel saved send', 'cancel')}
       {['committed', 'cancelled', 'refused', 'operation_expired'].includes(saved.state) && button('', 'Dismiss saved message', 'dismiss')}</div></>}
     {notice?.identity === identity && !notice.sourceId && <p role="status">{notice.text}</p>}
+  </section> : enabled && notice?.identity === identity && notice.stage ? <section className="verse-dm-failure" role="alert">
+    <p>{notice.text}</p><p>Send checks the upload again. You can remove the file or keep your draft.</p>
   </section> : null;
   return render;
 }

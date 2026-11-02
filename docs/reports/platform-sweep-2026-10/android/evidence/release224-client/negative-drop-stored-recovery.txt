@@ -1,0 +1,22 @@
+✖ verse_post 5xx after storage: status recovers without second upload (35.8708ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 167.5012
+
+✖ failing tests:
+
+test at rora-frontend\src\platform\stageTransport.test.mjs:60:48
+✖ verse_post 5xx after storage: status recovers without second upload (35.8708ms)
+  Error: The file upload is not confirmed. Check again or remove the file. Your draft is kept.
+      at stageFailure (file:///C:/rw/main-b4/rora-frontend/src/platform/stageTransport.js:9:3)
+      at file:///C:/rw/main-b4/rora-frontend/src/platform/stageTransport.js:147:27
+      at async ensure (file:///C:/rw/main-b4/rora-frontend/src/platform/composerStages.js:122:21) {
+    stageRecovery: true,
+    stageRetryAllowed: false,
+    response: { status: 503 }
+  }

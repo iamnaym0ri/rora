@@ -111,9 +111,9 @@ test('lost upload response recovers stored status without the file bytes or anot
     if (body instanceof FormData && !lost) { lost = true; stages.set(url, { state: 'stored', attachment: { slot: 0, source: JSON.parse(body.get('source')) }, expiresAt: new Date(Date.now() + 3600000).toISOString() }); throw Error('lost completion'); }
   } });
   const p = await x.actions.prepareAttachments(account, scope, x.prepare([file()]));
-  await assert.rejects(x.actions.run(account, scope, { files: p.liveFiles }));
-  const resumed = x.restart(); await resumed.run(account, scope);
-  assert.deepEqual(x.events.map(r => r.method), ['POST', 'POST', 'GET', 'POST', 'POST']);
+  await x.actions.run(account, scope, { files: p.liveFiles });
+  const resumed = x.restart();
+  assert.deepEqual(x.events.map(r => r.method), ['POST', 'POST', 'POST', 'POST']);
   assert.equal(x.events.filter(r => r.body instanceof FormData).length, 1);
   assert.equal(resumed.get(account, scope).id, operation);
 });
@@ -135,7 +135,7 @@ test('absent/reserved stages require the exact original bytes and filename, neve
     const x = setup({ handler: ({ url }) => url.endsWith('/status') ? { data: { state } } : undefined });
     const p = await x.actions.prepareAttachments(account, scope, x.prepare([file()]));
     for (const files of [[], [file('different.png')], [file('original.png', 'changed')]]) {
-      await assert.rejects(x.actions.run(account, scope, { files }), { code: 'attachment_reselect' });
+      await assert.rejects(x.actions.run(account, scope, { files }), { code: state === 'reserved' ? 'attachment_stage_invalid' : 'attachment_reselect' });
       assert.equal(x.actions.get(account, scope).id, operation); assert.deepEqual(x.actions.get(account, scope).snapshot, p.row.snapshot);
     }
     assert.equal(x.events.filter(r => r.body instanceof FormData || r.url === MAIN_STAGED_ENDPOINT).length, 0);
@@ -176,7 +176,8 @@ test('local stop during upload keeps uncertain operation and prevents commit eve
   const flight = x.actions.run(account, scope, { files: p.liveFiles }); await waiting;
   await x.actions.stop(account, scope); finish(); await assert.rejects(flight);
   assert(x.actions.get(account, scope).stopped); assert.equal(x.actions.get(account, scope).state, 'unknown');
-  assert.equal(x.events.length, 2);
+  assert.equal(x.events.length, 3); assert.ok(x.events.at(-1).url.endsWith('/status'));
+  assert.equal(x.events.filter(event => event.url === MAIN_STAGED_ENDPOINT).length, 0);
 });
 test('invalid stage response, wrong source or expiry cannot authorize a commit', async () => {
   for (const answer of [{ state: 'absent' }, { state: 'stored', attachment: { slot: 2, source: {} }, expiresAt: '2000-01-01' }]) {

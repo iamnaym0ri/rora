@@ -1,0 +1,25 @@
+{
+  "execution": "android-mvzkarnj-zu1j0",
+  "sourceBase": "34dc9dd8c634aec57fbb275dd2cdeb8be90c76bd",
+  "reviewBase": "f147a603bdddcc5e4b3a200181e975c6bc0e6abc",
+  "focused": {
+    "pass": 229,
+    "fail": 0
+  },
+  "negativeControlsCaught": 4,
+  "lint": {
+    "errors": 0,
+    "warnings": 114
+  },
+  "ordinaryBuild": {
+    "exit": 1,
+    "stop": "five server-owned legal binding hashes",
+    "operations": 18,
+    "freeze": 9813
+  },
+  "exactHeadGreenCI": false,
+  "installed": false,
+  "boundFilesFinal": true,
+  "guard": "unchanged",
+  "activationAllowed": false
+}

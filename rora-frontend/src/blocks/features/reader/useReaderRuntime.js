@@ -184,7 +184,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     // A rolled-back or temporarily unavailable stage route keeps the local
     // selection quietly. Publish checks status again; never use a public upload
     // fallback or interpret a missing route as a proven-absent operation.
-    setDraft(current => ({ ...current, workFileError: failure?.message || '',
+    setDraft(current => ({ ...current, workFileError: failure?.message || 'The file upload is not confirmed. Retry Publish or remove the file.',
       workFileRefusal: failure?.code || null, workFileNote: '' }));
   }, [setDraft]);
   const updateDraft = useCallback(async next => {
@@ -590,7 +590,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     let createSent = false;
     try {
       if (effectiveDraft.workFileStage && !effectiveDraft.publishAttempt?.postId) {
-        stagedFile = await fileStages.prepare(effectiveDraft.workFileStage, effectiveDraft.workFile);
+        stagedFile = await fileStages.prepare(effectiveDraft.workFileStage, effectiveDraft.workFile, { retry: true });
         fileGuard();
         effectiveDraft = { ...effectiveDraft, workFileStage: stagedFile };
         if (stagedFile.state === 'consumed') {
@@ -606,7 +606,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       } else if (effectiveDraft.workFile && !effectiveDraft.workFileStage) {
         const stage = { operationId: crypto.randomUUID() };
         effectiveDraft = { ...effectiveDraft, workFileStage: stage }; setDraft(effectiveDraft);
-        stagedFile = await fileStages.prepare(stage, effectiveDraft.workFile);
+        stagedFile = await fileStages.prepare(stage, effectiveDraft.workFile, { retry: true });
         effectiveDraft = { ...effectiveDraft, workFileStage: stagedFile };
       }
       const resourceIds = [...new Set([...(effectiveDraft.resourceIds || []).map(String), ...(stagedFile?.file?.resourceId ? [stagedFile.file.resourceId] : [])])];

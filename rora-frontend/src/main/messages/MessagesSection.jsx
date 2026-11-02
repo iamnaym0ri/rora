@@ -2853,7 +2853,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       if (!current()) return;
       setComposerFiles(old => { const removed = old.filter(item => item.file === file); removed.forEach(revokeComposerDraft); return old.filter(item => item.file !== file); });
       setAttachmentsNotice(unusableFileMessage(code));
-    }).catch(() => { /* Unknown stages stay with the draft; Send reads their status. */ });
+    }).catch(() => { if (current()) setAttachmentsNotice('The file upload is not confirmed. Send checks its status; you can also remove the file.'); });
   }, [composerFiles, composingTargetKey, draftScope, user?.id]);
 
   const composingHubTarget = activeMode === 'lookInto' && lookIntoThread?.surfaceKind === LOOK_INTO_MEDIUM.CHANNEL

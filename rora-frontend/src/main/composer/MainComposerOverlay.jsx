@@ -77,7 +77,7 @@ export default function MainComposerOverlay({
     void Promise.all(composer.state.mediaAssets.map(asset => asset.kind === 'image'
       ? bakeImageFile(asset.file, mediaEdits.getEdit(asset.id)) : asset.file))
       .then(files => { if (current && nativeSessionBoundary.current(generation)) return contentCreate.stageFiles(files); })
-      .catch(() => {}); // Publish reports upload failure in place; no scan UI.
+      .catch(error => { if (current && nativeSessionBoundary.current(generation)) contentCreate.uploadFailed(error); });
     return () => { current = false; };
     // Edit bytes and selected assets, not the hook wrapper's render identity.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -305,11 +305,12 @@ export default function MainComposerOverlay({
       onClose?.();
     } catch (error) {
       if (!nativeSessionBoundary.current(generation)) return;
-      const message = unusableFileError(error) ? unusableFileMessage(error.response.data.code) : error?.response?.data?.error
+      const message = error.stageRecovery ? error.message : unusableFileError(error) ? unusableFileMessage(error.response.data.code) : error?.response?.data?.error
         || error?.response?.data?.message
         || "Failed to publish content.";
       const issue = parseMediaPolicyIssue(message, composer.state.mediaAssets);
       setMediaPolicyIssue(issue);
+      if (error.stageRecovery) contentCreate.uploadFailed(error);
       toast.error(message);
     } finally {
       setPublishBusy(false);
@@ -426,6 +427,7 @@ export default function MainComposerOverlay({
 
         <div className="main-composer-body">
           {composer.recoveryNotice ? <p role="status">{composer.recoveryNotice}</p> : null}
+          {contentCreate.error && composer.state.stepIndex !== maxStepIndex ? <p role="alert" className="rora-recovery">{contentCreate.error}</p> : null}
           {composer.state.fileRefusal ? <div role="alert" className="rora-recovery">
             <p>{unusableFileMessage(composer.state.fileRefusal)}</p>
             <button type="button" disabled={publishBusy || contentCreate.uploading} onClick={() => {

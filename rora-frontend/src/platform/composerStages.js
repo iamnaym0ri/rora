@@ -1,3 +1,4 @@
+import { stageTransport, stageFailure } from './stageTransport.js';
 import { describeAttachment, sameAttachmentSource } from '../main/messages/lib/mainAttachmentActions.js';
 
 export const COMPOSER_STAGE_VERSION = 'composer-stage-2026-11-01.2';
@@ -9,6 +10,7 @@ const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}
 // Durable slot identities belong to a composing draft. A submission freezes
 // its own exact refs in the existing surface journal before it sends anything.
 export function createComposerStages({ store, boundary, http, uuid = () => crypto.randomUUID(), now = Date.now }) {
+  http = stageTransport(http);
   const queues = new Map();
   function context(account, scope, target) {
     const generation = boundary.capture(), key = composerStageKey(scope);
@@ -27,7 +29,24 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
   const paramsFor = target => target.kind === 'main_post' ? {} : { verseType: target.verseType, verseId: target.verseId };
   async function inspectFrozen(account, scope, target) {
     const { guard, load, save } = context(account, scope, target), row = load();
-    if (!row?.submitted) return { state: 'none' };
+    if (!row?.submitted) {
+      if (!row?.slots.some(ref => ref.attempted)) return { state: 'none' };
+      let ready = true, retry = true;
+      for (const ref of row.slots.filter(item => item.attempted)) {
+        const route = path(target, row.id, ref.slot);
+        try {
+          const { data } = await http.post(`${route}/status`, { source: ref.source },
+            { params: paramsFor(target), timeout: 30000, headers: { 'Cache-Control': 'no-store' } });
+          guard();
+          const stored = data?.contract === COMPOSER_STAGE_VERSION && data.state === 'stored'
+            && data.media?.slot === ref.slot && sameAttachmentSource(data.media?.source, ref.source)
+            && Date.parse(data.expiresAt) > now();
+          ready &&= stored;
+          retry &&= stored || data?.contract === COMPOSER_STAGE_VERSION && data.state === 'absent' && !http.stageInFlight(route);
+        } catch { guard(); ready = false; retry = false; }
+      }
+      return { state: ready ? 'upload_stored' : retry ? 'upload_absent' : 'upload_unknown', operationId: row.id };
+    }
     if (target.kind !== 'verse_post') throw failed();
     // Migrate old freezes to non-evictable recovery rows before any read.
     await save(row);
@@ -53,7 +72,7 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
     const state = states.length && states.every(value => value === states[0]) ? states[0] : 'unknown';
     return { state, operationId: row.id, items, draftSnapshot: row.draftSnapshot };
   }
-  async function ensure(account, scope, target, files) {
+  async function ensure(account, scope, target, files, { retry = false } = {}) {
     const { guard, save, load } = context(account, scope, target);
     const max = target.kind === 'verse_room' ? 1 : 6;
     if (!['main_post', 'verse_post', 'verse_room'].includes(target.kind) || files.length > max) throw failed();
@@ -97,8 +116,10 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
         let result = (await http.post(`${route}/status`, { source }, { params, timeout: 30000, headers: { 'Cache-Control': 'no-store' } })).data;
         guard();
         if (result?.contract === COMPOSER_STAGE_VERSION && result.state === 'absent') {
+          if (http.stageInFlight(route) || ref.attempted && !retry) throw stageFailure(!http.stageInFlight(route));
+          ref.attempted = true; await save(row);
           const form = new FormData(); form.append('source', JSON.stringify(source)); form.append('file', files[index], source.name);
-          result = (await http.post(route, form, { params, timeout: 240000 })).data; guard();
+          result = (await http.post(route, form, { params, timeout: 240000, roraStageContract: COMPOSER_STAGE_VERSION })).data; guard();
         }
         if (result?.contract !== COMPOSER_STAGE_VERSION || result.state !== 'stored' || result.media?.slot !== ref.slot
           || !sameAttachmentSource(result.media?.source, source) || !(Date.parse(result.expiresAt) > now())) throw failed();
@@ -113,9 +134,10 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
     }
     return { operationId: row.id, items };
   }
-  const select = (account, scope, target, files) => {
+  const select = (account, scope, target, files, options) => {
     const key = `${account}:${scope}`, previous = queues.get(key) || Promise.resolve();
-    const next = previous.catch(() => {}).then(() => ensure(account, scope, target, files));
+    const intent = queues.has(key) ? { ...options, retry: false } : options;
+    const next = previous.catch(() => {}).then(() => ensure(account, scope, target, files, intent));
     queues.set(key, next);
     void next.finally(() => { if (queues.get(key) === next) queues.delete(key); }).catch(() => {});
     return next;
@@ -123,6 +145,20 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
   return {
     select,
     reconcile: inspectFrozen,
+    async removeUnsubmitted(account, scope, target, isCurrent = () => true) {
+      const pending = queues.get(`${account}:${scope}`);
+      await pending?.catch(() => {});
+      // Removing every file retires only a composing row. A concurrent new
+      // selection or an uncertain Create keeps its existing recovery fence.
+      const next = queues.get(`${account}:${scope}`);
+      if (next && next !== pending || !isCurrent()) return;
+      const { load, key, guard } = context(account, scope, target);
+      const row = load();
+      if (row && !row.submitted) {
+        if (!await store.removeAndFlush(account, key)) throw failed();
+        guard();
+      }
+    },
     async freeze(account, scope, target, id, items, draftSnapshot) {
       const { load, save } = context(account, scope, target); const row = load();
       if (!row || row.id !== id) throw failed();

@@ -138,10 +138,10 @@ test('lost upload recovery checks operation then stored stage without reuploadin
     if (body instanceof FormData && !once) { once = true; stages.set(url, { state: 'stored', attachment: { slot: 0, source: JSON.parse(body.get('source')) }, expiresAt: new Date(Date.now() + 3600000).toISOString() }); throw Error('lost upload reply'); }
   } });
   const p = await x.actions.prepareAttachments(account, scope, x.input([file()]));
-  await assert.rejects(x.actions.run(account, scope, { files: p.liveFiles }));
-  await x.restart().run(account, scope);
+  await x.actions.run(account, scope, { files: p.liveFiles });
   assert.equal(x.calls.filter(c => c.body instanceof FormData).length, 1);
-  assert(x.calls[2].url.includes('/operations/')); assert.equal(x.calls.length, 5);
+  assert(x.calls[2].url.endsWith('/status')); assert.equal(x.calls.length, 4);
+  assert.equal(x.calls.filter(c => c.url.endsWith('/send')).length, 1);
 });
 test('status absence is read-only and keeps uncertainty; explicit retry cannot replace original file or text', async () => {
   const x = setup(); const p = await x.actions.prepareAttachments(account, scope, x.input([file()]));

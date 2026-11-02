@@ -12,8 +12,13 @@ export function multipartDeadline(config, { idleMs = MULTIPART_IDLE_MS, maxMs = 
   const arm = () => { unschedule(idle); idle = schedule(abort, idleMs); };
   upstream?.addEventListener('abort', abort, { once: true });
   if (upstream?.aborted) abort();
-  arm(); maximum = schedule(abort, maxMs);
+  arm();
   config.signal = controller.signal;
+  // Stage transport owns a shorter bound. Other multipart callers retain the
+  // established policy rather than inheriting Axios's short JSON default.
+  const requested = Number(config.timeout);
+  if (config.roraStageDeadline && Number.isFinite(requested) && requested > 0) maxMs = Math.min(maxMs, requested);
+  maximum = schedule(abort, maxMs);
   config.timeout = maxMs;
   config.onUploadProgress = event => {
     if (!closed && Number.isFinite(event.loaded) && event.loaded > loaded) { loaded = event.loaded; arm(); }
