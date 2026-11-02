@@ -4,7 +4,7 @@
     "workstream": "C",
     "surface": "ios",
     "title": "App and notification extension still target iPad despite the iPhone-only launch scope",
-    "criterion": "PLATFORM-SWEEP revision 1 Part 2 \u00a72 iPhone-only scope; App Store audit pinned 2026-10-28 (scope mismatch, not an Apple ban on iPad)",
+    "criterion": "PLATFORM-SWEEP revision 1 Part 2 §2 iPhone-only scope; App Store audit pinned 2026-10-28 (scope mismatch, not an Apple ban on iPad)",
     "severity": "P1",
     "evidence": [
       "rora-frontend/ios/App/App.xcodeproj/project.pbxproj:472,495,520,545 @ 1023f9a1f3dbc62a0d32963a267a15183f731a7f: all four target/configuration settings declare TARGETED_DEVICE_FAMILY=1,2",
@@ -93,7 +93,7 @@
     "workstream": "B",
     "surface": "ios",
     "title": "Account-deletion dialog close icon collapses to zero width at default and largest standard text",
-    "criterion": "Apple HIG button affordances, pinned 2026-10-28; PLATFORM-SWEEP r1 Part 2 \u00a76 B accessibility review against WCAG 2.2 AA (visible affordance defect; no contrast-ratio conformance claim)",
+    "criterion": "Apple HIG button affordances, pinned 2026-10-28; PLATFORM-SWEEP r1 Part 2 §6 B accessibility review against WCAG 2.2 AA (visible affordance defect; no contrast-ratio conformance claim)",
     "severity": "P2",
     "evidence": [
       "docs/reports/platform-sweep-2026-10/imac/evidence/flows-retry/14-deletion-default.json/png: installed iPhone11, account28, close SVG width0 height17, button40.375x34, padding9.6px19.2px; Cancel reachable",
@@ -112,7 +112,7 @@
     "workstream": "B",
     "surface": "ios",
     "title": "Command Panel clearing a restored search moves focus to the page heading",
-    "criterion": "WCAG 2.2 AA focus/keyboard review; PLATFORM-SWEEP r1 Part 2 \u00a76 B CP recheck; Apple HIG pinned 2026-10-28",
+    "criterion": "WCAG 2.2 AA focus/keyboard review; PLATFORM-SWEEP r1 Part 2 §6 B CP recheck; Apple HIG pinned 2026-10-28",
     "severity": "P2",
     "evidence": [
       "docs/reports/verse-batch6/stage2/imac/client-review-c0d3fcfe-physical.md:49 @ 1023f9a1f3dbc62a0d32963a267a15183f731a7f: historical installed-fixture native clearing of restored statement search focused Overview heading; following typing empty until re-tap",
@@ -133,7 +133,7 @@
     "workstream": "B",
     "surface": "ios",
     "title": "Carried White Cube statement Save glyph polarity lacks a current installed closure",
-    "criterion": "WCAG 2.2 AA non-text control visibility review; Apple HIG pinned 2026-10-28; PLATFORM-SWEEP r1 Part 2 \u00a76 B",
+    "criterion": "WCAG 2.2 AA non-text control visibility review; Apple HIG pinned 2026-10-28; PLATFORM-SWEEP r1 Part 2 §6 B",
     "severity": "P2",
     "evidence": [
       "docs/reports/verse-batch6/stage2/imac/client-review-c0d3fcfe-physical.md:50 @ 1023f9a1f3dbc62a0d32963a267a15183f731a7f: historical enabled statement Save dark glyph on White Cube dark button; accessible action still worked",
@@ -154,7 +154,7 @@
     "workstream": "B",
     "surface": "ios",
     "title": "Intermittent Verse read failures remain unresolved despite recovered Showcase entry and members reads",
-    "criterion": "PLATFORM-SWEEP r1 Part 2 \u00a76 B whole-platform flow and CP10 recheck; Apple HIG error/recovery review pinned 2026-10-28; WCAG 2.2 AA review scope",
+    "criterion": "PLATFORM-SWEEP r1 Part 2 §6 B whole-platform flow and CP10 recheck; Apple HIG error/recovery review pinned 2026-10-28; WCAG 2.2 AA review scope",
     "severity": "P2",
     "evidence": [
       "docs/reports/verse-batch6/stage2/imac/release-f02d252d-installed.md:68 @ 1023f9a1f3dbc62a0d32963a267a15183f731a7f: historical ordinary-release Hub211 entry/Health/member read failures; partial recovery, no established root cause",
@@ -176,7 +176,7 @@
     "workstream": "B",
     "surface": "ios",
     "title": "Carried recipe Health checking-versus-current release mismatch remains unreconciled",
-    "criterion": "PLATFORM-SWEEP r1 Part 2 \u00a76 B Command Panel register reconcile and \u00a76 D5 monitoring; Apple HIG status clarity pinned 2026-10-28",
+    "criterion": "PLATFORM-SWEEP r1 Part 2 §6 B Command Panel register reconcile and §6 D5 monitoring; Apple HIG status clarity pinned 2026-10-28",
     "severity": "P2",
     "evidence": [
       "docs/reports/verse-batch6/stage2/imac/release-f02d252d-installed.md:70 @ 1023f9a1f3dbc62a0d32963a267a15183f731a7f: Reader213 and Showcase215 checking despite expected current; UI distinguished check-in from feature check",
@@ -196,7 +196,7 @@
     "workstream": "D",
     "surface": "api",
     "title": "Original image bytes are replaced before known-content scanning and evidence preservation",
-    "criterion": "PLATFORM-SWEEP r1 Part 3 \u00a71 pipeline order; \u00a74.2 original evidence; pinned 2026-10-28; OWASP ASVS 5.0.0 L2",
+    "criterion": "PLATFORM-SWEEP r1 Part 3 §1 pipeline order; §4.2 original evidence; pinned 2026-10-28; OWASP ASVS 5.0.0 L2",
     "severity": "P0",
     "evidence": [
       "backend-logic/shared/stagedMediaUpload.js:57; shared/uploadBytes.js:49; shared/operatorMediaUpload.js:12; verseArch/channelHub/attachments/attachmentService.js:135 @ 9f0b33fa3bdeb645648eb8bb3354293f14487d54",
@@ -216,7 +216,7 @@
     "workstream": "D",
     "surface": "api",
     "title": "Match-record failure leaves unrecoverable ciphertext without a durable case, hold or suspension",
-    "criterion": "PLATFORM-SWEEP r1 Part 3 \u00a74.2\u20134.7 preservation/suspension/reporting/audit; \u00a77 truthful outcomes; pinned 2026-10-28; OWASP ASVS 5.0.0 L2",
+    "criterion": "PLATFORM-SWEEP r1 Part 3 §4.2–4.7 preservation/suspension/reporting/audit; §7 truthful outcomes; pinned 2026-10-28; OWASP ASVS 5.0.0 L2",
     "severity": "P0",
     "evidence": [
       "backend-logic/mediaArch/knownContent/matchHandling.js:96,156,175,193; admissionStage.js:103 @ 9f0b33fa3bdeb645648eb8bb3354293f14487d54",
@@ -236,7 +236,7 @@
     "workstream": "D",
     "surface": "api",
     "title": "A lost evidence-upload response discards the committed ciphertext object locator",
-    "criterion": "PLATFORM-SWEEP r1 Part 3 \u00a74.2 preservation; standing reliable-action status-first recovery; pinned 2026-10-28; OWASP ASVS 5.0.0 L2",
+    "criterion": "PLATFORM-SWEEP r1 Part 3 §4.2 preservation; standing reliable-action status-first recovery; pinned 2026-10-28; OWASP ASVS 5.0.0 L2",
     "severity": "P1",
     "evidence": [
       "backend-logic/mediaArch/knownContent/matchHandling.js:110,150; scripts/sql/PLATFORM_SWEEP_2026-10-28_01_known_content_evidence.sql:215 @ 9f0b33fa3bdeb645648eb8bb3354293f14487d54",
@@ -256,7 +256,7 @@
     "workstream": "D",
     "surface": "api",
     "title": "Required match and readiness-failure alerts can be absent or lost without durable recovery",
-    "criterion": "PLATFORM-SWEEP r1 Part 3 \u00a74.5 owner alert; \u00a75 sustained-failure alert; pinned 2026-10-28; OWASP ASVS 5.0.0 L2",
+    "criterion": "PLATFORM-SWEEP r1 Part 3 §4.5 owner alert; §5 sustained-failure alert; pinned 2026-10-28; OWASP ASVS 5.0.0 L2",
     "severity": "P1",
     "evidence": [
       "backend-logic/mediaArch/knownContent/admissionStage.js:70; matchHandling.js:185; health.js:30,60 @ 9f0b33fa3bdeb645648eb8bb3354293f14487d54",
@@ -276,10 +276,10 @@
     "workstream": "D",
     "surface": "api",
     "title": "Audited evidence export omits the reporting metadata required by its runbook",
-    "criterion": "PLATFORM-SWEEP r1 Part 3 \u00a74.2\u20134.6 restricted audited evidence/reporting path; pinned 2026-10-28; OWASP ASVS 5.0.0 L2",
+    "criterion": "PLATFORM-SWEEP r1 Part 3 §4.2–4.6 restricted audited evidence/reporting path; pinned 2026-10-28; OWASP ASVS 5.0.0 L2",
     "severity": "P1",
     "evidence": [
-      "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_01_known_content_evidence.sql:258; moderationArch/privilege/childSafetyCaseService.js:38,120; docs/reports/platform-sweep-2026-10/server/child-safety-l1.md \u00a78 @ 9f0b33fa3bdeb645648eb8bb3354293f14487d54",
+      "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_01_known_content_evidence.sql:258; moderationArch/privilege/childSafetyCaseService.js:38,120; docs/reports/platform-sweep-2026-10/server/child-safety-l1.md §8 @ 9f0b33fa3bdeb645648eb8bb3354293f14487d54",
       "C/source: docs/reports/platform-sweep-2026-10/imac/server-review-9f0b33fa.md",
       "Independent delta review @ 8a34c002ff2d2b73d9966b2699209c658143569e: server-review-8a34c002.md; 76/76 local fixtures, 27/27 adapted disposable PostgreSQL18.4 proof; exact PostgreSQL17 transcript author evidence. Source/fixture fix passes; production/phone release proof remains. New SQL null-boundary finding714 remains open separately.",
       "L/P2 release retry R662e3cf2: release1-iphone-auth-failure.md and evidence/release1-retry/verification.json. One benign native upload rejected400; knownContent scans1/successRate0/matcher_error1/http_401. Source pass carries; successful phone publication remains blocked by owner/provider authentication. Local test draft removed; original account28 recovery records exact.",
@@ -295,7 +295,7 @@
     "workstream": "D",
     "surface": "db",
     "title": "Missing seal digests bypass pending-evidence integrity and cleanup gates",
-    "criterion": "PLATFORM-SWEEP r1 Part3 coordinator note \u00a73 and \u00a7\u00a74,5,10 pinned 2026-10-28; owner database-fallback decision 2026-10-29; ASVS 5.0.0 L2",
+    "criterion": "PLATFORM-SWEEP r1 Part3 coordinator note §3 and §§4,5,10 pinned 2026-10-28; owner database-fallback decision 2026-10-29; ASVS 5.0.0 L2",
     "severity": "P1",
     "evidence": [
       "C/source: backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-28_04_known_content_pending.sql:71,106 @ 8a34c002ff2d2b73d9966b2699209c658143569e: missing envelope digest produces NULL accepted by CHECK and skipped by IF refusal",
@@ -306,7 +306,7 @@
       "D/disposable independent: evidence/l1-review-656d99b1/pgproof-local.txt, exact candidate SQL/script with only Docker starter replaced by existing local PostgreSQL18.4 adapter:28/28; rollback refusal, restoration/reapply, runtime-role grants/reads and legal hold pass",
       "D/disposable independent: pgproof-null-regression.txt:39 malformed-envelope shapes refused/valid control accepted; original service_role empty-envelope hold now23514, record evidence_envelope_invalid, NULL mark evidence_digest_invalid;0 rows written; transaction rolled back;28/28 base proof also passes",
       "D/attributed server: PostgreSQL17 docker28/28 and old8a34c002 negative control fails first714 case after21 prior checks; not rerun locally on17",
-      "Independent server-review pass at656d99b1; fixed-unverified pending granted live migration/catalog+D-066 and release verification. Prior709\u2013713/043/044 passes carry.",
+      "Independent server-review pass at656d99b1; fixed-unverified pending granted live migration/catalog+D-066 and release verification. Prior709–713/043/044 passes carry.",
       "L/P2 release retry R662e3cf2: release1-iphone-auth-failure.md and evidence/release1-retry/verification.json. One benign native upload rejected400; knownContent scans1/successRate0/matcher_error1/http_401. Source pass carries; successful phone publication remains blocked by owner/provider authentication. Local test draft removed; original account28 recovery records exact.",
       "L/P2 successful release1 owner retry attempt3 on R662e3cf2: release1-iphone-receipt.md and evidence/release1-attempt3/receipt.json. One benign upload200/post3488, released admission and native rendered image; ready/scans1->2/successRate1/holds0. DELETE200 and GET404/list absence prove reversal; original five recovery rows/durable journal exact. Existing app unchanged152/152assets/ZIP527312c1. Prior401 historical. Source/mock/disposable passes carry; fixed-unverified awaits server release reconciliation, not a live match-path test."
     ],
@@ -340,7 +340,7 @@
     "workstream": "B",
     "surface": "ios",
     "title": "Showcase image upload timeout leaves an unresolved staged-image outcome without a receipt check",
-    "criterion": "PLATFORM-SWEEP r1 Part2 \u00a76 B media upload/publish and resilience, pinned 2026-10-28; owner integrity-sweep scope 2026-10-29; owner Part4 decided fix 2026-10-29",
+    "criterion": "PLATFORM-SWEEP r1 Part2 §6 B media upload/publish and resilience, pinned 2026-10-28; owner integrity-sweep scope 2026-10-29; owner Part4 decided fix 2026-10-29",
     "severity": "P1",
     "evidence": [
       "I/installed: docs/reports/platform-sweep-2026-10/imac/evidence/final-retry/publish-attempt.json, publish-outcome.json, network.jsonl: one native Publish work on account28, existing owner Verse215, members visibility, generated403-byte PNG. POST /verses/215/showcase/media sent2026-10-29T03:20:10.760Z; transport cancelled after12 seconds with no HTTP response recorded. No work POST followed in the continuously attached attempt capture.",
@@ -351,7 +351,7 @@
       "Server-provided live READ ONLY reconciliation 2026-10-29T20:56:43.757Z @ 35a36bb9: evidence/catalog/r717-upload-reconcile-results.json has registry0, Resource0, Work references0, stagedByAccount0 for the exact old upload. Server residue resolved by evidence; local draft cleanup still pending. No new iMac phone/production action.",
       "C/I source review @ 35a36bb9, server-review-35a36bb9.md section U and evidence/server-review-35a36bb9/reviewerUploadStatus.test.mjs: 2/2 reproduce false absent after failed storage cleanup and discarded/retry_required without Resource cleanup handle. New status-first recovery is not yet accepted. State remains open P1.",
       "C/I/D source review @ 2c34e54a: server-review-2c34e54a.md U accepts the corrected expired/pending/complete states and authorized media.resourceId cleanup handle. Two prior independent fixture assertions now pass as acceptance; candidate status suite passes. Exact old server absence carries. Local iPhone draft/client parity unverified; status remains open.",
-      "I/installed 2026-10-31T02:17:35Z: exact client3eef61b3/nativefa7b653b, original own Verse215 tagged draft and uploadca58256e restored; new Discard control exists but is disabled. One native Check image GET /verses/215/showcase/media/uploads/ca58256e-0edb-4d0f-9c3c-009accc9efe6 returns404 without usable receipt. Publish/Discard stay disabled; no upload/delete/resend. Client promotes legacy row draft\u2192mutation to prevent expiry, preserving its value hash. Other4rows exact. See phone-followup-911-717.md, evidence/phone-followup-911-717/draft-status-outcome.json and network.jsonl. Canonical state stays open; no live-v2 cleanup claim."
+      "I/installed 2026-10-31T02:17:35Z: exact client3eef61b3/nativefa7b653b, original own Verse215 tagged draft and uploadca58256e restored; new Discard control exists but is disabled. One native Check image GET /verses/215/showcase/media/uploads/ca58256e-0edb-4d0f-9c3c-009accc9efe6 returns404 without usable receipt. Publish/Discard stay disabled; no upload/delete/resend. Client promotes legacy row draft→mutation to prevent expiry, preserving its value hash. Other4rows exact. See phone-followup-911-717.md, evidence/phone-followup-911-717/draft-status-outcome.json and network.jsonl. Canonical state stays open; no live-v2 cleanup claim."
     ],
     "status": "open",
     "supersedes": [],
@@ -363,7 +363,7 @@
     "workstream": "B",
     "surface": "ios",
     "title": "First DM Unsend did not complete; the cleared later retry succeeds, cause unverified",
-    "criterion": "PLATFORM-SWEEP r1 Part2 \u00a76 B DM integrity and \u00a75 SWEEP-SOCIAL cleanup, pinned 2026-10-28",
+    "criterion": "PLATFORM-SWEEP r1 Part2 §6 B DM integrity and §5 SWEEP-SOCIAL cleanup, pinned 2026-10-28",
     "severity": "P2",
     "evidence": [
       "I/installed: docs/reports/platform-sweep-2026-10/imac/evidence/final-retry/unsend-attempt.json and native-events.jsonl: one native Confirm: Unsend for everyone on account28 message337/thread2 at2026-10-29T03:09:03.735Z, after exact target text/owner checks. Connection-timeout dialog subsequently visible; Close used without retry.",
@@ -388,10 +388,10 @@
     "evidence": [
       "I/installed: client3eef61b3212a2a24bbebf739abd1d13b20a643ce + native2d7e8fe071bdf5f6afd8c60d158a1d6030a81107, iPhone11/iOS27. Native Settings > Account Lifecycle > Delete account > optional feedback focus/type pans outer to291 and dialog top to-145.765625; header/Close hidden. retry-a4/05-deletion-keyboard.png and native-events.jsonl. No destructive confirmation.",
       "C/I/native partial fix: fa7b653b6968f610844ac871e99c05343d09f435 adds exact trusted phone/settings outer hold, 82 route fixture assertions and signed build pass. Installed native type leaves outer0 and header/Close visible; Settings inner scroll still moves254.",
-      "I/installed remaining shared gap: retry-a4/fixed-keyboard-default.json and10-fixed-keyboard.png show dialog y145.234375,height605.515625,bottom750.75 versus visualViewport.height508; textarea498.34375\u2013591.28125 is obscured. Largest standard text: dialog y68,height760,bottom828; textarea634.109375\u2013751.921875. See largest-keyboard.json and17-largest-keyboard.png.",
+      "I/installed remaining shared gap: retry-a4/fixed-keyboard-default.json and10-fixed-keyboard.png show dialog y145.234375,height605.515625,bottom750.75 versus visualViewport.height508; textarea498.34375–591.28125 is obscured. Largest standard text: dialog y68,height760,bottom828; textarea634.109375–751.921875. See largest-keyboard.json and17-largest-keyboard.png.",
       "C/source: rora-frontend/src/main/main.css:36036 and following lifecycle modal rules @3eef61b3 center fixed inset overlay and use100dvh; installed layoutviewport stays896 when keyboard visualviewport is508. Native fix alone does not resolve shared modal sizing/reveal.",
       "I/installed largest standard text: Settings header covers dialog Close even after keyboard dismissal; fresh hit test refuses it.18-largest-exit-state.png. Native inner scroll and Cancel succeeds; text size restored50%, Larger Accessibility Sizes off. This shared stacking gap remains alongside keyboard sizing.",
-      "P2/C installed cc2bb412 + native2f5ea072, iPhone11/iOS27: outer0 at default/largest text; modal bottom474 vs keyboard viewport508; feedback bottom465/466; largest title ends315 and Close begins329. Ordinary Close and Settings edge Back observed. client-parity-cc2bb412.md; retry-a2/01\u201304,edge-page.json. Accepted development-phone delta; final combined release smoke remains.",
+      "P2/C installed cc2bb412 + native2f5ea072, iPhone11/iOS27: outer0 at default/largest text; modal bottom474 vs keyboard viewport508; feedback bottom465/466; largest title ends315 and Close begins329. Ordinary Close and Settings edge Back observed. client-parity-cc2bb412.md; retry-a2/01–04,edge-page.json. Accepted development-phone delta; final combined release smoke remains.",
       "C/P2/I installed R85b10e22ccc7936024b58d116487b95e304f324a, 31Oct2026: all154 installed assets match; all42 native files equal reviewed2f5ea072. Settings native focus/Close leaves outer0, feedback bottom465.05 within508 viewport. Actual unchanged source hashes carry #1548 largest-text and #1580 opt-out physical facets; no new live opt-out change. See release2-iphone-receipt.md and evidence/release2-85b10e22/receipt.json. Server final-release reconciliation remains separate."
     ],
     "status": "verified",
@@ -449,7 +449,7 @@
     "criterion": "PLATFORM-SWEEP r3 reliable-actions rule: same operation ID and exact payload, status-first bounded recovery, never blind resend; Apple HIG action feedback pinned 2026-10-28",
     "severity": "P1",
     "evidence": [
-      "P2/I exact installed R78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd, iPhone11/iOS27/account28/AestheticVerse1/persona1. ONE native Post of generated 144x144 two-colour PNG, Only me, caption [sweep-test] iPhone R2.1 20261101. Request sent 2026-11-01T01:14:15.822378Z; cancelled at01:14:27.826468Z with no HTTP response. UI says Can\u2019t reach Rora / Retry. evidence/release21-78a8a608/network.jsonl, publish-attempt.json, publish-outcome.json, publish-timeout.png.",
+      "P2/I exact installed R78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd, iPhone11/iOS27/account28/AestheticVerse1/persona1. ONE native Post of generated 144x144 two-colour PNG, Only me, caption [sweep-test] iPhone R2.1 20261101. Request sent 2026-11-01T01:14:15.822378Z; cancelled at01:14:27.826468Z with no HTTP response. UI says Can’t reach Rora / Retry. evidence/release21-78a8a608/network.jsonl, publish-attempt.json, publish-outcome.json, publish-timeout.png.",
       "I two own-list checks return 33 rows and zero exact-caption matches; JS200/wire304 revalidation, not an authoritative operation or storage receipt. No post/upload ID, no reversal, no Retry. Original five journal rows and push hashes preserved; new sweep draft retained. final-preservation.json, uncertain-draft.json, receipt.json.",
       "C rora-frontend/src/axios.jsx:25-29 uses default12000ms timeout; :175-177 assigns Idempotency-Key per FormData object in WeakMap. AestheticPhoneComposer.jsx:604 constructs a new FormData; :617 POST inherits timeout; :682-686 Retry calls submit again. Draft has no durable operation/receipt. Exact R source excerpts in 722-source-trace.txt.",
       "C backend-logic/verseArch/verseService.js:13813,13898-13905,13931-13935: durable operation recovery and media requestKey on this create route are Reader-only; predefined Aesthetic does not enter that branch. No live duplicate or server-side cause established.",
@@ -675,11 +675,14 @@
       "docs/reports/platform-sweep-2026-10/imac/evidence/release222/room-media-result.json",
       "docs/reports/platform-sweep-2026-10/imac/evidence/release222/room-deleted.json",
       "backend-logic/shared/composerStagedMedia.js:38 @ a69e98682a25c5ad6f5e21218ba994c8e9228e5b",
-      "docs/reports/platform-sweep-2026-10/imac/release222-iphone-receipt.md @ report commit"
+      "docs/reports/platform-sweep-2026-10/imac/release222-iphone-receipt.md @ report commit",
+      "D/I/C: migration28 independently accepted @73bce26d5e376b37fd4cc7bfb8260de890df593e, server review base a69e9868. Exact proof10/10; reviewer extension13groups (104 byte/API comparisons, all predefined Verses1-4, custom equivalence and independent negatives); PG18.4 local, PG17 CI. Live/phone fix not yet verified.",
+      "docs/reports/platform-sweep-2026-10/imac/server-review-73bce26d.md",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-73bce26d/"
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "Server: correlate stored object and room media projection/gateway lookup for the exact stage/message; establish the cause and fix in writer territory. Android checks any projection assumption. Do not resend the deleted test message.",
+    "proposed_fix": "Source fix independently reviewed: guarded migration28 resolves predefined sender seats while retaining room membership/private-room/channel-policy and hold authority. Apply only under the release grant; verify original server-minted benign room image renders on both phones. Never replay the deleted smoke message.",
     "owner_decision_needed": false
   },
   {

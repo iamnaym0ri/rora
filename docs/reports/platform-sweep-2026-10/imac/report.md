@@ -987,3 +987,20 @@ staged create, no forced timeout/replay. Reader/068 carry #1755 fixture parity.
 Exact prescreen worker/cache correlation awaits server. Three inert local
 bookkeeping rows remain; all social content reversed. WDA stopped, Feed restored.
 Full receipt: [release222-iphone-receipt.md](release222-iphone-receipt.md).
+
+
+## 2 November — release 2.2.3 server delta independently reviewed
+
+REVIEW-PASS on73bce26d5e376b37fd4cc7bfb8260de890df593e, onlya69e9868..head.
+732 proposed fixed-unverified: migration28 restores predefined room media without
+new authority outside the real API room resolver (104 independent comparisons).
+070/069 accepted on source, fixtures and disposableDB: deletion completes, safety
+holds remain, rollback preserves rows. 16executed exact-headCI jobs green;2public
+schema skips; whole3910/3910 and19PGproofs.352bindings exact/activationfalse.
+Known071profile-postprivacy remains open; coordinator resolution beforeassembly.
+No production/phone/build/social action; no owneracceptance. PS-3.01/3.11/3.26
+remainin_progress; live verification and client731/733/A1/A2 remain separate.
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-73bce26d.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-73bce26d/
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md

@@ -1,0 +1,91 @@
+TAP version 13
+# Subtest: dotted system ids reach their handlers over real HTTP (F-02)
+    # Subtest: the document request serves the SPA shell
+    ok 1 - the document request serves the SPA shell
+      ---
+      duration_ms: 55.72713
+      type: 'test'
+      ...
+    # Subtest: the API request reaches the privilege router
+    ok 2 - the API request reaches the privilege router
+      ---
+      duration_ms: 24.08702
+      type: 'test'
+      ...
+    1..2
+ok 1 - dotted system ids reach their handlers over real HTTP (F-02)
+  ---
+  duration_ms: 87.133308
+  type: 'suite'
+  ...
+# Subtest: static assets
+    # Subtest: a real asset is served from disk, not by the router or the shell
+    ok 1 - a real asset is served from disk, not by the router or the shell
+      ---
+      duration_ms: 5.335148
+      type: 'test'
+      ...
+    # Subtest: a MISSING asset 404s and is never answered with the shell
+    ok 2 - a MISSING asset 404s and is never answered with the shell
+      ---
+      duration_ms: 9.039714
+      type: 'test'
+      ...
+    1..2
+ok 2 - static assets
+  ---
+  duration_ms: 14.664572
+  type: 'suite'
+  ...
+# Subtest: boundaries that must hold
+    # Subtest: raw traversal never escapes the dist directory or reaches the router
+    ok 1 - raw traversal never escapes the dist directory or reaches the router
+      ---
+      duration_ms: 11.454309
+      type: 'test'
+      ...
+    # Subtest: a path outside the allowlist never reaches the privilege router
+    ok 2 - a path outside the allowlist never reaches the privilege router
+      ---
+      duration_ms: 6.002929
+      type: 'test'
+      ...
+    # Subtest: a mutating call on an allowlisted path reaches the router
+    ok 3 - a mutating call on an allowlisted path reaches the router
+      ---
+      duration_ms: 6.158044
+      type: 'test'
+      ...
+    # Subtest: an ordinary SPA route still serves the shell
+    ok 4 - an ordinary SPA route still serves the shell
+      ---
+      duration_ms: 7.969551
+      type: 'test'
+      ...
+    # Subtest: a request to a different token is not served by this mount
+    ok 5 - a request to a different token is not served by this mount
+      ---
+      duration_ms: 2.477475
+      type: 'test'
+      ...
+    # Subtest: a non-GET navigation to an unallowlisted path is not given the shell
+    ok 6 - a non-GET navigation to an unallowlisted path is not given the shell
+      ---
+      duration_ms: 1.996316
+      type: 'test'
+      ...
+    1..6
+ok 3 - boundaries that must hold
+  ---
+  duration_ms: 36.677997
+  type: 'suite'
+  ...
+1..3
+# tests 10
+# suites 3
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 692.916369

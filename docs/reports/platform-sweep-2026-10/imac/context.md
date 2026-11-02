@@ -1,78 +1,70 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — release 2.2.2 installed; three live findings
+## 1. RESUME HERE — 2.2.3 server delta reviewed; phone remains 2.2.2
 
-Phase3 r3 / ios-release, execution imac-mvytl00z-diuzv a1.
-Inputs release-source#1757 and deploy-verified#1760, causation
- ae956c9b-1bcb-4dfa-9aa9-1f6e362d60cb; standing phones#1395.
-Exact release a69e98682a25c5ad6f5e21218ba994c8e9228e5b from
-origin/server/platform-sweep-22-r, frontend65c5bb7a531aeea579dd32947528dc7ada789c1c,
-native35b27392b4df3f7147fbccf2111988492968991c. API /health exactR200 on phone.
-Six input artifact hashes verified; 352bindings exact/activationfalse;42nativefiles
-exact. One ordinary guarded build and ONE in-place install complete;154/154
-actual installedassets exact. No product edit. Managed ios/platform-sweep is
-native35b27392 plus iMac docs; five inherited untracked entries preserved.
+Phase3 r3 / imac-review-server, execution imac-mvyx5a0f-9yxmh.
+Input#1769, causation32a35b4b-450e-4619-9d9b-2a28d69a5ca3.
+Reviewed EXACT73bce26d5e376b37fd4cc7bfb8260de890df593e from
+origin/server/platform-sweep-22, only delta from R2.2.2
+ a69e98682a25c5ad6f5e21218ba994c8e9228e5b. Four artifact hashes exact.
+Prepared ONE REVIEW-PASS/server-review on that exact source, dedup
+imac-server-review-73bce26d-r3-v1; recipients server+android. On retry first
+check whether the owed handoff already exists. Do not repeat completed proofs.
+Last delivered phone handoff#1763 installed R2.2.2; last prior source pass#1750.
+Reports are committed on ios/platform-sweep (five inherited untracked entries
+preserved). No tracked product change this turn; no merge of server source.
 
-User said passcode entered; routine WDA input then worked. No owner step pending.
-THREE generated live objects created once and deleted: post3500, room
-fb50206e-619a-4715-92de-7c4737334b95, LookInto de144e99-e079-4841-b123-e54ec718cdfa.
-No timeout and no resend. Native confirmations + API absence prove reversals.
-New findings:731P2 direct-focus stale post (R221-A2);732P1 released room image404;
-733P2 native room composer covered by keyboard. No shared/backend/native fix
-made.722 proposed fixed-unverified (staging/recovery source+fixtures accepted,
-successful livecreate; no forced uncertain-operation proof). PS-3.11/3.26 remain
-in_progress. Do not mark release or batch fully verified from this install.
+732 now fixed-unverified (independently reviewed source; NOT live verified).
+Migration28 binds predefined sender seat to channel Verse; viewer rules retained.
+Proof10/10 + reviewer13groups:104actualAPI/byte comparisons,18grants,zero grants
+outside API read; all1-4positive,custom78unchanged,private/removed/left/blocked/
+otherVerse/anon negatives,grants,held author all pass. Drift/reapply/rollback and
+service_role pass. D exact live fixture; localPG18.4/CI PG17.
+070 deletion CHECK/scrub fix and069 files-stage/operational-deleted-admission
+settling accepted:proof9/9+reviewer11groups;L4cases,unknownrestriction,crosssubject,
+all-fieldrollbackpreservation. Initial reviewer harness parameter-name mismatch
+fixed; evidence kept. Owner-held byteproof10/10. Focused16/16Vitest;gate11/11;
+portalmount10/10. No build/install/prodSQL/env/deploy/socialaction/useremail.
+Exact-headCI16executedjobsGREEN,2configuredpublicschemasKIPs;271files3910/3910;
+19PGproofs.352bindingsexact,only2backendhasheschanged,activationAllowedfalse.
 
-Last previous handoff#1755 client-parity on65c5bb7a (docs118d57357ef2cdc0b593aa1e2bce6e0e00c856ed).
-This turn owes exactly ONE installed/ios-installed to server, source=R above,
-dedup imac-ios-installed-a69e9868-r3-v1. Report/context/evidence committed together.
-On retry first check whether this exact handoff was delivered; if yes stop.
-Never repeat install or social actions merely because this context says owed.
-Report: release222-iphone-receipt.md; evidence/release222/receipt.json; social-ledger.md.
+FULL REPORT: server-review-73bce26d.md.
+Evidence: evidence/server-review-73bce26d/ (adapter/extensions/outputs/ci/legal).
+Extracted candidate: .b6-builds/server-review-73bce26d/source. Cached dependency
+symlink only, no install. DisposablePG automatically stopped/removed. No phone
+activity; WDA remains stopped. Skills:none;GitHubconnector read-only.
+MAIN UI TOUCHED:none. No owner acceptance or release completion claimed.
 
-## 2. Next actions and exact proof boundaries
+## 2. Next steps and open delivery work
 
-Server: correlate stage IDs and prescreen reuse, investigate released room image404,
-then release reconciliation. Coordinator routes731/733 to Android and groups fixes.
-No extra post/install is needed for completed smoke. No new grant or user command
-is needed for code investigation. Do not create a new upload just to repeat proof.
+Coordinator must resolve server-disclosed PS-SEC-API-071(P1) before2.2.3assembly:
+getSubAccountPosts/listSubAccountPosts leaks nonauthor private/held/removed post
+text. Independently confirmed source path; outsideapprovedfixdelta,NOTfixed or
+riskacceptedbythispass. Exact reviewed source can proceed to its normal gates;
+any071fix needs delta review. Do not falsely use profile's ownerread as privacyproof.
 
-Stage IDs / slot0:
-- Post96229ebc-3ebc-456a-82bb-204a789b89f6 ->3500, Verse1/persona1/private Onlyme.
-  Pick05:37:33.856; upload1.821s; Create1.371s; released/full05:39:27.096.
-  DELETE20005:40:24.735359Mac; detail404/list0matches05:40:45.127device.
-  Direct-focus route was Inspector setup; native Remove succeeded but focus stayed.
-  Source verseNav.jsx5144 checks only baseState.postFocus.postId, not query identity.
-- Room0aba5344-ec45-48b4-aa35-9f72954c5fa4 ->fb50206e-619a-4715-92de-7c4737334b95,
-  existing Aesthetic1/room2/#main. Pick05:42:50.384; stored05:42:53.498;
-  actualSend20005:44:05.435808Mac; released/full05:44:32.144device.
-  Original server-minted media URL unchanged returns40405:45:02.353; Image unavailable.
-  DELETE20005:46:00.641852Mac; roomread0ID/captionmatches05:46:02.087device.
-  Empty native focus after deletion reproduces keyboard coverage: input808.89..852,
-  visualviewport508/layout896/outer0. No File injection or typing in that reproduction.
-- LookInto fd41b502-de6f-4101-91d3-df53a14d9f6c ->de144e99-e079-4841-b123-e54ec718cdfa,
-  existing Aesthetic thread50a596f5-9edb-40b9-8550-f450a7908417 to owner30/persona12.
-  Fresh account30 profile/Verseprofile match. Pick05:53:39.827/stored05:53:43.588;
-  oneSend20005:54:11.737482Mac; released/full05:54:46.548device. RemotePNG200,
-  1166bytes05:55:08.563. DELETE20005:55:17.116822Mac; thread0matches05:55:19.009.
+Android2.2.3 fixes:731direct-focusdeletion;733native-roomkeyboard;R222-A1 insert
+create-responsepost into authorfeedstate (rankedfeed waitsforfeatures);A2render
+media/mediaUrl;A3/A4 and routedP3s. Review next exactclient-source when dispatched.
+cs6-send contract version2026-11-02.6,wireunchanged,authorReadcorrected. Preserve
+#286:EVERYhold looksnormalposted toauthor;othersnothing untilclear.066posts+rooms
+andLookIntopresend continue. Do not edit sharedclient/backendterritory.
 
-All three upload at pick and consume stored stage at Send/Create without reupload.
-Exact live worker/L2 cache-hit must be server-correlated; phone alone cannot prove it.
-No recipient-device rendering proof. No exact clearance time inferred from admission.since.
-Normal author post no review/Done/scan state at observed completion; first instant
-held transition not continuously captured. Human-held variant carries source/fixtures.
-File picks were Inspector File/change-boundary setup, NOT native picker proof.
-Native typing/send/delete/back and screenshots are P2; DOM/hash/API reads are I.
-Helper full-screen role=dialog stops were ordinary composer false positives, not
-native prompts; no secondaction. Room locator failed before any Send; one actualSend.
+Server2.2.3grant inputs:migration28 then29 (sensitive,prereqhashes/counts/storage
+read,1expectedoperationalbackfill);guardedAPI;webandphonesasassembled. Ownergrant
+anddeployverificationrequired. No agentprodwrite. Live732proof:onebenignroomimage
+frommintedserverURLrenderedonbothphones.070schedulercomplete+catalogreceipt;
+069operationalrowsettled. PS-3.01/3.11/3.26remainin_progress. Sourcepassdoesnot
+satisfyinstalled/liveorowneracceptedfacets. No ownerstepneededforthisreview.
 
-Reader/068 source+fixture parity carries#1755:76/76Node,31/31desktopWebKit, zero
-externalnetwork. Android proves Reader live including human awaiting_attached_file.
-Current server85990d77 sourcepass#1750; client65c5bb7a contract#1754/parity#1755.
-No binding request; release assembled those trees. #1760 verifies catalog576/576
-including26/27; no iMac productionSQL. Do not re-review accepted unchanged deltas.
-Owner#286 applies to every hold: author normalposted, others nothing untilclear,
-only refused/removed genericnotice.066 posts+native rooms,LookInto presend included.
+R2.2.2liveproof already completed (DO NOTREPEAT): generatedpost3500,
+roomfb50206e-619a-4715-92de-7c4737334b95,LookIntode144e99-e079-4841-b123-e54ec718cdfa
+createdonce anddeletedonce; no timeout/resend. StageIDs andtimestampdetail in
+release222-iphone-receipt.md+evidence/release222. Allstagedatpick/consumedwithout
+reupload. LookIntoPNG200;roomimage404caused732.731staledirectfocus and733keyboard
+are still open pendingclientfix. Serverrelease-findings#1766corrrelates smoke.
+722 fixed-unverified:successfulstagedcreate/sourcefixtures; noforcedunknownretry.
+No newphoneaccessor socialcontent needed to finishthisreview.
 
 ## 3. Installed artifact and preservation
 
