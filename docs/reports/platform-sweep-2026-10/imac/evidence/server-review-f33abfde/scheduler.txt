@@ -1,0 +1,9 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-f33abfde/source/backend-logic
+
+{"proof":"two scheduled ticks, durable retry/restart and concurrent exclusion","runs":2,"first":"2026-11-02T11:47:57.813Z","second":"2026-11-02T11:48:58.158Z"}
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  05:47:54
+   Duration  64.99s (transform 255ms, setup 38ms, import 471ms, tests 64.26s, environment 0ms)

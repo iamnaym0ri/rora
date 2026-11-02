@@ -815,11 +815,15 @@
       "C/fixture independent actual scheduler with deferred job and mocked lease: runs===2 while last_succeeded_at null; success recorded only after job resolves;1/1.",
       "docs/reports/platform-sweep-2026-10/imac/server-review-ad09d856.md",
       "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-ad09d856/ci.json",
-      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-ad09d856/scheduler-boundary-run.txt"
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-ad09d856/scheduler-boundary-run.txt",
+      "C/D independent review @ f33abfdedc98b6bd307a2a4e164f3131d8ec65c2: bounded persisted failure/success waits; every assertion retained; exact scheduler proof 2/2 on disposable PostgreSQL, prior reviewer deferred-job boundary 1/1. Server slow-second-job negative control reproduces old failure and new pass.",
+      "C exact-head CI: run41439065546 job125256070902 Backend Vitest success, 273 files/3958 tests; no failure outside carried client-fold exceptions. Test-only finding verified; no production scheduler change claimed.",
+      "docs/reports/platform-sweep-2026-10/imac/server-review-f33abfde.md",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-f33abfde/ci.json"
     ],
-    "status": "open",
+    "status": "verified",
     "supersedes": [],
-    "proposed_fix": "Wait boundedly for durable completion or await the success transition, retaining backoff/count/recovery/lease/grant assertions and settling in-flight fixture work before cleanup. Publish corrected source with exact-head whole-suite CI green; no gate weakening. Product735/736/737/071 facets accepted and carry.",
+    "proposed_fix": "Verified test-only correction at f33abfde: durable-transition waits with preserved assertions and tracked fixture cleanup. Local disposable-DB proof and exact-head whole-suite CI pass. Prior product facets and live-release gates carry separately.",
     "owner_decision_needed": false
   }
 ]

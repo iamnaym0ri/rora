@@ -1,0 +1,210 @@
+{
+  "source": "f33abfdedc98b6bd307a2a4e164f3131d8ec65c2",
+  "runs": [
+    {
+      "id": 41439065546,
+      "name": "Rora Backend Suites",
+      "head_sha": "f33abfdedc98b6bd307a2a4e164f3131d8ec65c2",
+      "head_branch": "server/platform-sweep-22-r",
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41439065546",
+      "jobs": [
+        {
+          "id": 125256070520,
+          "name": "Embed Worker Proofs",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125256070798,
+          "name": "Legal Artifact Integrity",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "id": 125256070897,
+          "name": "Security Node Suites",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125256070902,
+          "name": "Backend Vitest (whole suite)",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 41439065564,
+      "name": "Secret Scan",
+      "head_sha": "f33abfdedc98b6bd307a2a4e164f3131d8ec65c2",
+      "head_branch": "server/platform-sweep-22-r",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41439065564",
+      "jobs": [
+        {
+          "id": 125256070826,
+          "name": "History Secret Scan",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125256070862,
+          "name": "Tracked Source Secret Guardrail",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 41439065549,
+      "name": "Rora Baseline Checks",
+      "head_sha": "f33abfdedc98b6bd307a2a4e164f3131d8ec65c2",
+      "head_branch": "server/platform-sweep-22-r",
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41439065549",
+      "jobs": [
+        {
+          "id": 125256070733,
+          "name": "Frontend Lint And Build",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "id": 125256071076,
+          "name": "Backend Syntax Gate",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125256071266,
+          "name": "Protected Data Codec",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125256071293,
+          "name": "Admin Control Plane",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125256072391,
+          "name": "Public Schema Exposure Gate",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "id": 41439062877,
+      "name": "Secret Scan",
+      "head_sha": "f33abfdedc98b6bd307a2a4e164f3131d8ec65c2",
+      "head_branch": "server/platform-sweep-22",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41439062877",
+      "jobs": [
+        {
+          "id": 125256061580,
+          "name": "Tracked Source Secret Guardrail",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125256061942,
+          "name": "History Secret Scan",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 41439062867,
+      "name": "Rora Baseline Checks",
+      "head_sha": "f33abfdedc98b6bd307a2a4e164f3131d8ec65c2",
+      "head_branch": "server/platform-sweep-22",
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41439062867",
+      "jobs": [
+        {
+          "id": 125256062166,
+          "name": "Backend Syntax Gate",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125256062206,
+          "name": "Protected Data Codec",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125256062396,
+          "name": "Admin Control Plane",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125256062518,
+          "name": "Frontend Lint And Build",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "id": 125256064372,
+          "name": "Public Schema Exposure Gate",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    }
+  ],
+  "failureExcerpts": {
+    "125256070798": [
+      "2026-11-02T11:44:55.6528727Z - source_mismatch:rora-frontend/src/verseNav.jsx",
+      "2026-11-02T11:44:55.6529363Z - source_mismatch:rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+      "2026-11-02T11:44:55.6530004Z - source_mismatch:rora-frontend/src/platform/composerStages.js",
+      "2026-11-02T11:44:55.6530516Z - source_mismatch:rora-frontend/src/platform/useComposerStages.js",
+      "2026-11-02T11:44:55.6531052Z - source_missing:rora-frontend/src/platform/ComposerRecoveryExit.jsx",
+      "2026-11-02T11:44:55.6531602Z - source_missing:rora-frontend/src/platform/emptyMessageDraft.js",
+      "2026-11-02T11:44:55.6532094Z - source_missing:rora-frontend/src/verses/authoredPosts.js",
+      "2026-11-02T11:44:55.6532583Z - source_missing:rora-frontend/src/verses/useAuthoredPosts.js",
+      "2026-11-02T11:44:55.6539027Z     'source_mismatch:rora-frontend/src/verseNav.jsx',",
+      "2026-11-02T11:44:55.6539932Z     'source_mismatch:rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx',",
+      "2026-11-02T11:44:55.6540921Z     'source_mismatch:rora-frontend/src/platform/composerStages.js',",
+      "2026-11-02T11:44:55.6541782Z     'source_mismatch:rora-frontend/src/platform/useComposerStages.js',",
+      "2026-11-02T11:44:55.6542674Z     'source_missing:rora-frontend/src/platform/ComposerRecoveryExit.jsx',",
+      "2026-11-02T11:44:55.6543567Z     'source_missing:rora-frontend/src/platform/emptyMessageDraft.js',",
+      "2026-11-02T11:44:55.6544421Z     'source_missing:rora-frontend/src/verses/authoredPosts.js',",
+      "2026-11-02T11:44:55.6544972Z     'source_missing:rora-frontend/src/verses/useAuthoredPosts.js'",
+      "2026-11-02T11:44:55.6559515Z ##[error]Process completed with exit code 1."
+    ],
+    "125256070733": [
+      "2026-11-02T11:45:06.7303723Z ✗ [intents] POST_CREATED — `bodyHash` changed from 14969fcfa376221a to db683bd781e7c9ad",
+      "2026-11-02T11:45:06.7518420Z ##[error]Process completed with exit code 1."
+    ],
+    "125256062518": [
+      "2026-11-02T11:45:32.4110543Z ✗ [intents] POST_CREATED — `bodyHash` changed from 14969fcfa376221a to db683bd781e7c9ad",
+      "2026-11-02T11:45:32.4326449Z ##[error]Process completed with exit code 1."
+    ]
+  },
+  "counts": {
+    "success": 13,
+    "failure": 3,
+    "skipped": 2
+  },
+  "backendSummary": [
+    "2026-11-02T11:45:58.4439573Z  ✓ tests/heldPostReads.test.mjs (42 tests) 159ms",
+    "2026-11-02T11:47:04.0472687Z  ✓ tests/composerStagedMedia.test.mjs (42 tests) 70ms",
+    "2026-11-02T11:49:34.1412169Z  ✓ tests/essentialScheduler.test.mjs (2 tests) 62220ms",
+    "2026-11-02T11:50:10.5518668Z  ✓ tests/cs6SendContract.test.mjs (4 tests) 9ms",
+    "2026-11-02T11:50:31.9711021Z  Test Files  273 passed (273)",
+    "2026-11-02T11:50:31.9783618Z       Tests  3958 passed (3958)"
+  ]
+}

@@ -1,0 +1,93 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-f33abfde/source/backend-logic
+
+[05:50:20.475] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[05:50:22.022] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1793620221982_c5c59798c8a4b"
+    where: "getVersePostComments.unhandled"
+    userId: 8
+    extra: {}
+    ts: "2026-11-02T11:50:22.021Z"
+    err: {
+      "type": "Error",
+      "message": "Post access cannot be verified",
+      "frames": [
+        "at fetchPostAccessRows (postReaderAccess.js:77:36)",
+        "at readPostItemsForViewer (postReaderAccess.js:135:16)",
+        "at filterPostItemsForReader (postReaderAccess.js:147:11)",
+        "at viewerMayReadPost (verseService.js:15284:11)",
+        "at getVersePostComments (verseService.js:15323:11)",
+        "at <anonymous> (imacDeltaBoundary.test.mjs:744:21)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[05:50:22.023] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1793620222022_1521d833c2ede"
+    where: "createVersePostComment.unhandled"
+    userId: 8
+    extra: {}
+    ts: "2026-11-02T11:50:22.023Z"
+    err: {
+      "type": "Error",
+      "message": "Post access cannot be verified",
+      "frames": [
+        "at fetchPostAccessRows (postReaderAccess.js:77:36)",
+        "at readPostItemsForViewer (postReaderAccess.js:135:16)",
+        "at filterPostItemsForReader (postReaderAccess.js:147:11)",
+        "at viewerMayReadPost (verseService.js:15284:11)",
+        "at createVersePostComment (verseService.js:15386:11)",
+        "at <anonymous> (imacDeltaBoundary.test.mjs:744:34)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[05:50:22.033] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1793620222024_603f4f61b6d17"
+    where: "getVersePostComments.unhandled"
+    userId: 8
+    extra: {}
+    ts: "2026-11-02T11:50:22.033Z"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at readerHiddenPostIds (postReaderAccess.js:59:22)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:18)",
+        "at readPostItemsForViewer (postReaderAccess.js:136:24)",
+        "at filterPostItemsForReader (postReaderAccess.js:147:11)",
+        "at viewerMayReadPost (verseService.js:15284:11)",
+        "at getVersePostComments (verseService.js:15323:11)",
+        "at <anonymous> (imacDeltaBoundary.test.mjs:744:21)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[05:50:22.033] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1793620222033_e12fab28620dd"
+    where: "createVersePostComment.unhandled"
+    userId: 8
+    extra: {}
+    ts: "2026-11-02T11:50:22.033Z"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at readerHiddenPostIds (postReaderAccess.js:59:22)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:18)",
+        "at readPostItemsForViewer (postReaderAccess.js:136:24)",
+        "at filterPostItemsForReader (postReaderAccess.js:147:11)",
+        "at viewerMayReadPost (verseService.js:15284:11)",
+        "at createVersePostComment (verseService.js:15386:11)",
+        "at <anonymous> (imacDeltaBoundary.test.mjs:744:34)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+
+ Test Files  1 passed (1)
+      Tests  6 passed | 42 skipped (48)
+   Start at  05:50:17
+   Duration  4.41s (transform 3.08s, setup 42ms, import 4.08s, tests 64ms, environment 0ms)

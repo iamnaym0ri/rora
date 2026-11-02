@@ -1,0 +1,13 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-f33abfde/source/backend-logic
+
+[18:00:00.460] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "fixture.invalid"
+    requestTimeoutMs: 10000
+
+ Test Files  1 passed (1)
+      Tests  42 passed (42)
+   Start at  05:48:30
+   Duration  1.09s (transform 417ms, setup 57ms, import 681ms, tests 84ms, environment 0ms)
