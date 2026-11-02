@@ -10,8 +10,9 @@ test('Setup launches an editor with a return origin; returning restores the task
   const setupOrigin = { current: null }, operationView = { current: 0 }, events = [];
   const row = { getAttribute: () => 'first-reference', focus: options => events.push(options) };
   const scroll = { scrollTop: 120 };
-  const panelRef = { current: { querySelector: () => scroll, querySelectorAll: () => [row] } };
-  const bindings = { setupOrigin, operationView, panelRef, phonePage: true, phoneSection: true, effectiveActiveSection: 'setup',
+  const PANEL_SCROLLERS = '.v-command-panel-content, .v-command-panel-body';
+  const panelRef = { current: { querySelector: () => scroll, querySelectorAll: selector => selector === PANEL_SCROLLERS ? [scroll] : [row] } };
+  const bindings = { setupOrigin, operationView, panelRef, PANEL_SCROLLERS, pendingScroll: { current: null }, sectionOrigin: { current: [] }, phonePage: true, phoneSection: true, effectiveActiveSection: 'setup',
     activeSectionPayload: {}, setTerminalResult: store.set('result'), setActiveSection: store.set('section'),
     setPhoneSection: store.set('phone'), setActiveSectionPayload: store.set('payload'), setQuery: store.set('query'),
     resolveInitialSection: p => p.initialSection || 'overview', document: { activeElement: { closest: () => row } },
@@ -31,7 +32,7 @@ test('Setup launches an editor with a return origin; returning restores the task
 for (const editOpen of [false, true]) test(`Resource Back ${editOpen ? 'leaves edit for detail' : 'returns to Setup without a library stop'}`, () => {
   const store = stateStore({ mode: 'link', selectedId: '21' }); let returned = 0, restore = 0;
   sourceFunction('blocks/features/commandPanelResourcesSection.jsx', 'closePage', {
-    editOpen, selected: { title: 'Saved' }, onExit: () => returned++, origin: { current: null },
+    editOpen, selected: { title: 'Saved' }, onExit: () => returned++, origin: { current: null }, detailReturn: { current: null },
     pageRef: { current: null }, listScroll: { current: 0 }, newForm: kind => ({ kind }),
     requestAnimationFrame: callback => { restore++; callback(); },
     setFormError: store.set('error'), setOperationNotice: store.set('notice'), setEditOpen: store.set('editOpen'),

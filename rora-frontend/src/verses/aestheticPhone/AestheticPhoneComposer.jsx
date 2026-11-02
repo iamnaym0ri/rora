@@ -1,4 +1,4 @@
-import useComposerStages from "../../platform/useComposerStages.js";
+import useComposerStages, { composerStages } from "../../platform/useComposerStages.js";
 import ComposerRecoveryExit from '../../platform/ComposerRecoveryExit.jsx';
 import { authoredPosts } from '../authoredPosts.js';
 import { useDurableFields } from '../../platform/useDurableFields.js';
@@ -373,6 +373,14 @@ export default function AestheticPhoneComposer({ verseName }) {
     primaryAesthetic,
     media,
   }), [caption, contentWarning, media, primaryAesthetic, vibeTags, visibility]);
+  const exitFingerprint = useRef(currentFingerprint);
+  exitFingerprint.current = currentFingerprint;
+  const exitState = useRef({ busy: false, mounted: true });
+  useEffect(() => {
+    const state = exitState.current;
+    state.mounted = true;
+    return () => { state.mounted = false; };
+  }, []);
 
   const dirty = useMemo(() => {
     if (mode === "edit" && !editReady) return false;
@@ -487,19 +495,28 @@ export default function AestheticPhoneComposer({ verseName }) {
   }, [setVibeTags]);
 
   // ---- Close handling ----
-  const goBackToFeed = useCallback(() => {
-    // Clear composer slice + transient feed seed fields untouched.
-    setRouteState((s) => ({
-      ...(s || {}),
-      composerMode: null,
-      composerPostId: null,
-      composerSeed: null,
-      composerPresetAesthetic: null,
-      phoneTab: "feed",
-    }));
-    discardSavedDraft();
-    navigate(`/verse/${verseName}/feed`, { replace: true });
-  }, [navigate, discardSavedDraft, setRouteState, verseName]);
+  const goBackToFeed = useCallback(async () => {
+    if (exitState.current.busy) return;
+    exitState.current.busy = true;
+    const generation = nativeSessionBoundary.capture();
+    const current = () => exitState.current.mounted && nativeSessionBoundary.current(generation)
+      && scopeRef.current === draftScope && exitFingerprint.current === currentFingerprint;
+    try {
+      // Explicit discard retires the local upload row before leaving. A
+      // submitted/uncertain post keeps its separate publication fence.
+      if (mode !== 'edit') await composerStages.removeUnsubmitted(nativeSessionBoundary.account(), draftScope,
+        { kind: 'verse_post', verseType, verseId }, current);
+      if (!current()) return;
+      discardSavedDraft();
+      setRouteState((s) => ({
+        ...(s || {}), composerMode: null, composerPostId: null,
+        composerSeed: null, composerPresetAesthetic: null, phoneTab: "feed",
+      }));
+      navigate(`/verse/${verseName}/feed`, { replace: true });
+    } catch {
+      if (current()) setUploadError('The draft could not be discarded. Your draft is kept. Try again.');
+    } finally { exitState.current.busy = false; }
+  }, [navigate, discardSavedDraft, setRouteState, verseName, mode, draftScope, verseType, verseId, currentFingerprint]);
 
   const onClose = useCallback(() => {
     if (uploading) return;

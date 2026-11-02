@@ -1,0 +1,124 @@
+✖ actual Aesthetic discard removes draft and unsubmitted stage; unrelated scopes/accounts remain (155.0326ms)
+✔ discarding editor never discards an uncertain submitted post fence (82.7459ms)
+✖ failed local stage checkpoint leaves draft and shows failure without navigating (70.7514ms)
+✖ late discard after account change preserves current draft and never navigates (60.0855ms)
+✖ late discard after scope change preserves current draft and never navigates (74.2737ms)
+✖ late discard after draft change preserves current draft and never navigates (61.4413ms)
+✖ late discard after unmount change preserves current draft and never navigates (57.7556ms)
+✖ double discard has one cleanup and one navigation (48.3278ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 1
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1042.2309
+
+✖ failing tests:
+
+test at tests\contracts\composerDiscardStage.test.mjs:30:1
+✖ actual Aesthetic discard removes draft and unsubmitted stage; unrelated scopes/accounts remain (155.0326ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + {
+  +   id: '00000000-0000-4000-8000-000000000999',
+  +   slots: [],
+  +   submitted: false,
+  +   target: {
+  +     kind: 'verse_post',
+  +     verseId: '1',
+  +     verseType: 'aesthetics'
+  +   }
+  + }
+  - null
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/composerDiscardStage.test.mjs:33:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { id: '00000000-0000-4000-8000-000000000999', target: { kind: 'verse_post', verseType: 'aesthetics', verseId: '1' }, slots: [], submitted: false },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\composerDiscardStage.test.mjs:46:1
+✖ failed local stage checkpoint leaves draft and shows failure without navigating (70.7514ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(h.store.get(999, `draft:${h.draftScope}`))
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/composerDiscardStage.test.mjs:48:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\contracts\composerDiscardStage.test.mjs:53:64
+✖ late discard after account change preserves current draft and never navigates (60.0855ms)
+  TypeError: release is not a function
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/composerDiscardStage.test.mjs:62:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests\contracts\composerDiscardStage.test.mjs:53:64
+✖ late discard after scope change preserves current draft and never navigates (74.2737ms)
+  TypeError: release is not a function
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/composerDiscardStage.test.mjs:62:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests\contracts\composerDiscardStage.test.mjs:53:64
+✖ late discard after draft change preserves current draft and never navigates (61.4413ms)
+  TypeError: release is not a function
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/composerDiscardStage.test.mjs:62:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests\contracts\composerDiscardStage.test.mjs:53:64
+✖ late discard after unmount change preserves current draft and never navigates (57.7556ms)
+  TypeError: release is not a function
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/composerDiscardStage.test.mjs:62:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests\contracts\composerDiscardStage.test.mjs:67:1
+✖ double discard has one cleanup and one navigation (48.3278ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/composerDiscardStage.test.mjs:69:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

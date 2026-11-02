@@ -2,18 +2,22 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sourceFunction, stateStore } from './cpSourceHarness.mjs';
 import { readerErrorMessage } from '../../src/blocks/features/reader/readerRuntimeModel.js';
+import { curatorSaveOutcome } from '../../src/blocks/features/reader/curatorSaveOutcome.js';
 
 const rejected = status => { throw Object.assign(new Error('Synthetic response'), { response: { status, data: { code: status === 422 ? 'content_refused' : undefined } } }); };
 for (const [profile, favourites] of [[422,503],[503,422],[403,200],[200,422],[200,503],[503,200],[408,503],[422,422],[200,200]]) {
   test(`CP07-IOS-CURATOR-01: profile ${profile}, favourites ${favourites} keep independent outcomes`, async () => {
     const editor = { displayName: 'Curator draft', bio: 'Kept biography', links: [], favouriteWorkIds: [9001], avatarChanged: true, stagedAvatarResourceId: 'staged', avatar: {} };
-    const store = stateStore({ editor, runtime: { identity: { curator: {} }, viewer: {} } }), calls = [], notices = [];
+    const runtime = { identity: { curator: { subaccountId: 'fixture-curator' } }, viewer: {} };
+    const store = stateStore({ editor, runtime }), calls = [], notices = [];
     const save = sourceFunction('blocks/features/reader/useReaderRuntime.js', 'saveCuratorProfile', {
       curatorEditor: editor, verseId: 71, READER_CURATOR_LIMITS: { displayName: 80, bio: 400, links: 5 },
+      inFlight: { current: new Set() }, recoveryOwner: () => () => true, accountId: 999,
+      generationRef: { current: { value: 1 } }, mounted: { current: true }, curatorSaveOutcome, runtime,
       setCuratorEditor: store.set('editor'), setRuntime: store.set('runtime'), managedReaderAvatar: value => value,
       errorMessage: readerErrorMessage, raiseNotice: (...args) => notices.push(args),
-      axios: { patch: async (url, body) => { calls.push({ url, body }); return profile === 200 ? { data: { curator: { displayName: body.displayName } } } : rejected(profile); },
-        put: async (url, body) => { calls.push({ url, body }); return favourites === 200 ? { data: { favouriteWorkIds: body.workIds } } : rejected(favourites); } },
+      axios: { patch: async (url, body) => { calls.push({ url, body }); return profile === 200 ? { status: 200, data: { ok: true, curator: { subaccountId: 'fixture-curator', displayName: body.displayName, bio: body.bio, links: body.links } } } : rejected(profile); },
+        put: async (url, body) => { calls.push({ url, body }); return favourites === 200 ? { status: 200, data: { ok: true, favouriteWorkIds: body.workIds.map(String) } } : rejected(favourites); } },
     });
     await save();
     assert.equal(calls.length, 2, 'one request per operation, no resend');
@@ -24,10 +28,11 @@ for (const [profile, favourites] of [[422,503],[503,422],[403,200],[200,422],[20
     assert.deepEqual(store.state.editor.favouriteWorkIds, editor.favouriteWorkIds);
     assert.equal(store.state.editor.busy, false);
     for (const [label,status] of [['Profile',profile],['Favourite works',favourites]]) {
+      if (status === 422) { assert.ok(store.state.editor.error.includes("This message can't be sent")); continue; }
       const expected = status === 200 ? 'saved.' : [403,422].includes(status) ? 'not saved.' : "couldn't be confirmed.";
       assert.ok(store.state.editor.error.includes(`${label} ${expected}`), store.state.editor.error);
     }
-    if ([profile,favourites].includes(422)) assert.match(store.state.editor.error, /appears to break Rora’s rules/);
+    if ([profile,favourites].includes(422)) assert.equal(store.state.editor.guidelinesPath, '/community-guidelines');
     if (profile !== 200) assert.equal(store.state.editor.stagedAvatarResourceId, 'staged');
   });
 }

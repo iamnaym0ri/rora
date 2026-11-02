@@ -216,7 +216,7 @@ ok("create text payload carries metadata.body",
     },
   });
   ok("503 table-absent maps to unavailable state",
-    info.unavailable === true && info.message.includes("not available"));
+    info.unavailable === true && info.message === "Shared resources are unavailable right now. Try again later.");
 }
 
 // ── Hybrid Club adapter scopes: client forwards the new scopes + scope_id ────

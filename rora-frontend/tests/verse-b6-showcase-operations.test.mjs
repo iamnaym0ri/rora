@@ -9,9 +9,9 @@ test('CS-1 typed refusals show safe exact copy instead of transport or provider 
   }
 });
 
-test('held and unreadable review never become plain saved/live', () => {
-  assert.equal(showcaseSaveOutcome({ review: { status: 'in_review' } }).outcome, 'held');
-  assert.equal(showcaseSaveOutcome({ review: { status: 'unknown' } }).outcome, 'review_unknown');
+test('owner rule 286: accepted saves use ordinary author display for every hold, without recipient authority claims', () => {
+  assert.deepEqual(showcaseSaveOutcome({ review: { status: 'in_review' } }), { outcome: 'visible', notice: 'Work saved' });
+  assert.deepEqual(showcaseSaveOutcome({ review: { status: 'unknown' } }), { outcome: 'visible', notice: 'Work saved' });
   assert.equal(showcaseSaveOutcome({}).outcome, 'visible');
 });
 test('definite refusals allow a new request; mismatch, expiry and ambiguity preserve the original', () => {

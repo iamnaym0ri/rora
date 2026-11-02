@@ -1,0 +1,22 @@
+[
+  {
+    "source": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
+    "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-4-source.md",
+    "sha256": "fe80d86199519b8e3b40257ceb1482fff9e5a48c7d0cb2b7b4c745c7cbe3537a"
+  },
+  {
+    "source": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
+    "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+    "sha256": "23659a7c5e1bdfdcf8c92d91368f6cf16d1bac462c23f0b0a7a384b0d58365d8"
+  },
+  {
+    "source": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-4-bindings/fold-receipt.json",
+    "sha256": "09cf48e2a20f59218f1093d7165dd69189d4c322164836059ea253da33b493a1"
+  },
+  {
+    "source": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-4-bindings/checks.json",
+    "sha256": "3a1835404cd6af88ef4ef296b2280cfa2df589ab0ee1ed072b665f65ae402dbb"
+  }
+]

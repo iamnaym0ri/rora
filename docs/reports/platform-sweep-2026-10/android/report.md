@@ -666,3 +666,8 @@ Observed passes: author3506Feedimage478ms afterresponse, ownprofileviewer, autom
 ## Release 2.2.4 / PS-FUNC-IOS-740 bounded staging
 
 Source/fixture implementation complete: stage deadlines, no-progress watchdog, status-first recovery, explicit retry after proven absence, retained drafts and inline exit. Focused229/229, four negative controls caught, lint0errors. Ordinary build stops at five server-owned legal bindings; final cumulative request includes new stageTransport.js. No final client-source/green CI/installed-live claim until fold and verification. PS-3.26 stays in_progress. R222-A4 source carries/tested. See release224-client.md and evidence/release224-client/. MAIN UI TOUCHED: approved740 Main/Look Into upload failure/recovery and Main composer inline failure. No phone, production or email; skills:none newly applied.
+
+
+## Release2.2.4 final client, server fold #1827
+
+See release224-final-client.md and evidence/release224-final. Server f6b4e0fb incorporated once;357bindings pass. Added explicit #1821 Aesthetic discard-stage cleanup and reconciled11stale test files. Focused237pass;whole2112pass/4existingmacOS skips/0fail;lint0errors114warnings;ordinary build PASS. Exact-head CI receipt is in the final relay handoff.740 stays fixed-unverified, PS-3.26 in_progress; no phone or production action.

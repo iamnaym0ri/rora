@@ -173,8 +173,8 @@ assert.match(
 );
 assert.match(
   versesSection,
-  /onMediaActivate:\s*\(\) => activateRecommendationPreview\(entry, \{ ui: "phone_card" \}\)/,
-  "phone recommendation media must open the same canonical preview",
+  /onPrimary:\s*\(\) => \(joined \? enterVerse\(verse, \{ ui: "card" \}\) : activateRecommendationPreview\(entry, \{ ui: "phone_card" \}\)\)/,
+  "phone primary action enters joined Verses and opens the canonical preview for nonmembers",
 );
 assert.match(
   versesSection,

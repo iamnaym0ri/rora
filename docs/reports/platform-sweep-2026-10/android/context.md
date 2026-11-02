@@ -2,17 +2,17 @@
 
 ## 1. RESUME HERE
 
-Phase 3, release2.2.4. Task android-fix-release, execution android-mvzkarnj-zu1j0, causation 1a953278-0347-49d5-970f-689d5149fea8 (#1817). Managed C:/rw/main-b4 on android/platform-sweep. Starting HEAD34dc9dd8, previous completed handoff #1815 (R2.2.3 installed receipt); the earlier final product f147a603 passed contract #1789. No new server merge in this turn. New 740 implementation is in the commit containing this context. One contract-request handoff is owed after push: check execution/receipt first on any retry, never duplicate it.
+Phase 3, release2.2.4. Task android-incorporate-server, execution android-mvzm7bmc-vdka5, causation e62cab5f-726e-4da6-b78f-8e1aa91b3ab6 (#1827). Managed C:/rw/main-b4, android/platform-sweep. Prior handoff #1825 was the 3b011931 contract request. Exact server f6b4e0fb6f0203abf59449f00b6d90758b623fa8 incorporated ONCE at merge1e9175477682e536d680e4153bd0d975afd14002. Final cumulative client-source is the commit containing this context; exact head/CI URLs and handoff sequence are in this execution's relay receipt. On retry first check that receipt; never duplicate a published handoff.
 
 ## 2. Next step
 
-Server folds the final cumulative legal-binding-request.json into its 2.2.4 source: five changed bindings plus new stageTransport.js. BOUND FILES FINAL: yes. Do not edit shared/legal here. Ordinary build reached legal guard and stopped only at those five hashes; no bypass, no final client-source yet. Incorporate the server fold once, run guarded exact-lock ordinary build/lint, verify green CI on exact head, then publish ONE cumulative client-source from f147a603. Contract fixture pin f3a1ada4 stays. activationAllowed=false. No new wire version/endpoint.
+Review ONE cumulative client delta from f147a603bdddcc5e4b3a200181e975c6bc0e6abc, then iMac physical parity by the coordinator's release2.2.4 scheduling. All357 legal bindings match, activationAllowed=false, BOUND FILES FINAL: yes; no further fold requested. Check exact-head CI receipt before publication (every required job must be green); do not infer CI from local checks. No more incorporation of f6b4e0fb. Keep heldPostReads fixture f3a1ada4 unchanged.
 
 ## 3. Done / open
 
-PS-FUNC-IOS-740 transport implemented on source: absolute and inactivity deadlines plus bounded status/local read/decode; retain adapter flight after ignored abort; status-first stored reuse; typed absent plus no flight permits only explicit retry; durable attempted flags prevent pick/reopen/queued-Send resends; visible inline failure and retained draft/removal exit. Main post, Verse posts/native rooms/replacements, Reader, Main DM/native Look Into covered. Separate Hub ordinal adapter unchanged. R222-A4 seed cleanup carried/tested.
+740: bounded uploads/status/local reads, abort-ignoring flight fences, durable attempted flags, status-first stored reuse, retry only on proven absence/no flight and explicit user action; no automatic resend or scan state. Full original implementation at3b011931 is preserved except AestheticPhoneComposer.jsx: new explicit coordinator18:17Z/#1821 discard cleanup removes an unsubmitted composer-stage with its draft. Submitted uncertain publication fence remains. Stale/account/unmount/fingerprint guards and failed-local-checkpoint behavior are tested.
 
-229 focused tests pass; four negative controls caught; pipeline63/46 and CP05recovery23 pass. Clean exact-index lint zero errors. Build only legal binding stop. Source/fixture only: iMac native-picker reproduction and independent review remain; no install/live closure. PS-3.26 in_progress. Server owns732 room-only media auth/migration30 and070 cleanup. 735 moderation notice, actual empty-history733 Android, watchUI072/cross-account checks remain prior receipt limitations. All store/legal/age/SIWA/owner gates carry; no new claim. TalkBack owner-deferred.
+Focused237/237; whole268files2116tests:2112pass,0fail,4existingmacOS/Xcode skips; lint0errors/114inheritedwarnings; guarded ordinary build PASS,357bindings/freeze9813/operations18/bundle0forbidden. Eight discard tests, seven negative catches on old callback plus one unchanged fence control. Eleven stale test files corrected (callbacks/current wire shapes/owner286/self-hosted-font assertions); no test skips added, no additional product edit. Full details and initial failing run retained in release224-final-client.md/evidence. Prior four740 transport mutation controls and R222-A4 cleanup checks carry. PS-FUNC-IOS-740 FIXED-UNVERIFIED; PS-3.26 in_progress. Independent review, native picker and installed/live proof still required. Server owns732/070;735 removal notice, Android empty-room733, watchUI072/cross-account prior limits carry. Store/legal/age/SIWA/owner gates unchanged; TalkBack owner-deferred.
 
 ## Installed artifact (unchanged this turn)
 
@@ -30,11 +30,11 @@ All3generatedDownloads hasheschecked, removedandabsent17:30:01â€“02. No new
 
 ## 5. Controls / do not redo
 
-Onlyandroid/platform-sweep, Vercel deploymentEnabled=false. Twelve inherited untracked entries retained. No main/prod-pin push, production deploy/env/SQL/migration, email, store action, other checkout/session/daemon, subagent or board polling. No device work authorized in this fix task. No need to rebuild/reinstall oldR or replay any social proof. Scripts and exact-index build snapshot are under output/release224-client; no guard-bypass snapshot.
+Onlyandroid/platform-sweep, all Vercel deploymentEnabled=false. Twelve inherited untracked entries preserved; exact-index snapshot excludes them. No main/prod-pin push, production deploy/env/SQL/migration application, email, phone, store action, other checkout/session/daemon, subagent or board polling. No rebuild/reinstall oldR or social replay. Snapshot/logs output/release224-client/source and output/release224-final. No guard bypass. Phone preservation and social ledger unchanged.
 
-MAIN UI TOUCHED: approved740 Main/Look Into attachment failure handling and Main composer inline error/explicit Publish recovery. Skills: none newly applied. Reports distinguish source/fixture from review/install/live/owner acceptance. Update pinboard PS-3.26 in_progress, publish exactly one contract-request then end.
+MAIN UI TOUCHED: carried740 Main/Look Into recovery; this turn only requested Aesthetic discard cleanup. Skills: none newly applied. Source/fixture, independent review, installed/live and owner acceptance remain separate. Update pinboardPS-3.26 in_progress; publish exactly ONE client-source after green exact-head CI, then end.
 
-C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/release224-client.md
-C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/release224-client/
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/release224-final-client.md
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/release224-final/
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/legal-binding-request.json
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md

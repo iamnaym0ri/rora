@@ -69,7 +69,7 @@ test('rollback at Publish keeps the file, prose and operation; no generic upload
   }
 });
 
-test('pick-time unavailability stays quiet; a definite refusal is shown only on the selected file', () => {
+test('740 pick-time failure offers recovery without scan state; selected file and draft stay intact', () => {
   const file = new File(['benign'], 'notes.txt');
   const original = { workFile: file, workFileStage: { operationId: 'op' }, body: 'draft' };
   let latest = original;
@@ -79,7 +79,7 @@ test('pick-time unavailability stays quiet; a definite refusal is shown only on 
   for (const error of [Error('network'), { response: { status: 404 } }, { response: { status: 503 } }]) {
     mark(error, 'op');
     assert.equal(latest.workFile, file); assert.equal(latest.workFileStage, original.workFileStage);
-    assert.equal(latest.body, 'draft'); assert.equal(latest.workFileError, ''); assert.equal(latest.workFileRefusal, null);
+    assert.equal(latest.body, 'draft'); assert.equal(latest.workFileError, 'The file upload is not confirmed. Retry Publish or remove the file.'); assert.equal(latest.workFileRefusal, null);
   }
   mark({ response: { status: 409, data: { code: 'READER_WORK_FILE_REFUSED' } } }, 'op');
   assert.equal(latest.workFileRefusal, 'READER_WORK_FILE_REFUSED'); assert.match(latest.workFileError, /can't be used/);
