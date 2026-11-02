@@ -2,7 +2,22 @@
 
 Read this first after any fresh session or retry. Then do the start-of-turn check: if the task's work is already committed and pushed, publish the owed handoff and stop.
 
-## 1. RESUME HERE (updated 2 Nov, exec `server-mvz693zt-dwgrz`)
+## 1. RESUME HERE (updated 2 Nov, exec `server-mvz7dsqb-9bl0g` a2: server-assemble 2.2.3)
+
+- **Task:** `server-assemble` for release 2.2.3 (coordinator approval: live R2.2.2 `a69e9868` + server-source `f33abfde` (iMac PASS #1772, #1799) + android client-source `f147a603` (client-contract PASS #1789; parity #1788 source/fixture) + iOS native unchanged `35b27392`). Proposal: `release-proposal-2-2-3.md`; checks: `release-2-2-3/assembly-checks.txt`, `release-2-2-3/pgproofs-assembly.txt`.
+- **Built (this exec, a2, after a1 was interrupted by the host outage):**
+  - product commit **`2b3db113f25dcb81883471688cde23828d7ac4de`** = `git commit-tree <merge-tree f33abfde f147a603 = 5802dfeb> -p f33abfde -p f147a603` (no conflict, disjoint paths);
+  - R2.2.3 = one docs-only commit on top: this context file, the proposal and the checks. **Its sha is in the local ref `refs/heads/server/platform-sweep-22-r`** (not checked out).
+  - All CI jobs reproduced locally on an archive of `2b3db113`, all green: frontend build (GO) + lint, syntax, protected data, admin control plane, vitest 3958/3958, 19 pgproofs (336 checks), ciGate 11/11, worker 6/6, legal PASS 356, secret scan 0 findings over 261 files.
+- **NOT PUSHED:** the SSH agent (`~/.ssh/rora-agent.sock`) was empty after the restart, so `git fetch` and `push` were refused. Remote at the last good fetch: `-22` = `-22-r` = `f33abfde`.
+- **Next (on the owner's admin retry, after the agent is reloaded):**
+  1. confirm `origin/server/platform-sweep-22-r` is still `f33abfde`;
+  2. confirm the local R's parent is `2b3db113` and its diff from it is docs-only;
+  3. `git push origin <R>:refs/heads/server/platform-sweep-22-r` (fast-forward from `f33abfde`);
+  4. publish source-ready `release-source` (task `server-assemble`, exec `server-mvz7dsqb-9bl0g`, causation `54bd15eb-a18e-43a4-bd50-cee88586c85c`) with the proposal as the body. Do not rebuild or re-run the checks unless something differs.
+- **Live:** R2.2.2 `a69e9868` (API `3cd52db2`, worker `8cba9d56`, web `dpl_BkGhTMSN…`), `prod-pin` = `a69e9868`. Never touch production in relay turns.
+
+## 1s. Previous handoff (exec `server-mvz693zt-dwgrz`, #1797 `f33abfde`)
 
 - **This handoff:** `server-address-review` for iMac #1795 (CHANGES-REQUIRED on `ad09d856`: PS-TEST-API-738 only) with the coordinator's 2.2.3 decisions (directive 09:21Z). ONE server-source = **delta 5** of 2.2.3, ff from `ad09d856`. Record: `release-2-2-3-source.md` §12.
   - **738 (test only):** `essentialScheduler.test.mjs` waits on the persisted lease transitions (failure, then success; bounded, throws), tracks and settles in-flight fixture work before cleanup, and keeps every assertion. Adds a no-DB boundary test. Slow-job negative control: the old wait fails as CI did, the new one passes.
