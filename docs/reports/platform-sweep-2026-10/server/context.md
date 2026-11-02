@@ -2,7 +2,28 @@
 
 Read this first after any fresh session or retry. Then do the start-of-turn check: if the task's work is already committed and pushed, publish the owed handoff and stop.
 
-## 1. RESUME HERE (updated 2 Nov, exec `server-mvz0ycgs-bsppi`)
+## 1. RESUME HERE (updated 2 Nov, exec `server-mvz693zt-dwgrz`)
+
+- **This handoff:** `server-address-review` for iMac #1795 (CHANGES-REQUIRED on `ad09d856`: PS-TEST-API-738 only) with the coordinator's 2.2.3 decisions (directive 09:21Z). ONE server-source = **delta 5** of 2.2.3, ff from `ad09d856`. Record: `release-2-2-3-source.md` §12.
+  - **738 (test only):** `essentialScheduler.test.mjs` waits on the persisted lease transitions (failure, then success; bounded, throws), tracks and settles in-flight fixture work before cleanup, and keeps every assertion. Adds a no-DB boundary test. Slow-job negative control: the old wait fails as CI did, the new one passes.
+  - **072:** the watch page uses `pickUserHandleFromPost` / `pickCaptionFromPost`, so every allowed read answers 200.
+  - **Comments by post id:** `GET`/`POST /verses/posts/:postId/comments` apply the post's reader rule (`viewerMayReadPost` → `filterPostItemsForReader`). Not readable → 404, no comment, no write. Author and readers are unchanged; fails closed. Edit/delete of one's own comment is unchanged. Main comment routes are already under `visiblePostReferences`.
+  - **739 (new, test only):** `composerStagedMedia.test.mjs` had a fixed expiry `2026-11-02T10:00Z`, so every tree went 4 red from 10:00Z today. It is now relative to the clock, and the class probe found no other time bomb.
+  - Contract `cs6-send-2026-11-02.10`; fixture unchanged (`f3a1ada4`); binding `verseService.js` → `17c2a9a0` (only); 356; `activationAllowed=false`.
+  - Whole vitest **273 files, 3958/3958**; ciGate 11/11; combined (android `f147a603`): legal PASS 356, freeze 9813/9813, operations 18/18; server-only: android's 8 files + POST_CREATED (the #282/#283 pattern).
+  - **Android: nothing to change.**
+- **Server line before this delta:** `-22` = `-22-r` = `ad09d856` (#1793). The client review of android `f147a603` passed (#1789).
+- **Next:**
+  1. the iMac reviews ONLY `ad09d856..head` and reads exact-head CI (rora-Server has no GitHub token);
+  2. android incorporates once (no client change; the fixture pin stays);
+  3. my next client review, then iMac parity (#1788's physical part waits for the 2.2.3 `ios-release`);
+  4. the 2.2.3 assembly on approval: green on EVERY job, combined.
+- **Open (not this turn):**
+  - PS-SEC-API-067 (P3);
+  - the §9.2 P3 notes;
+  - the unmounted `feedService.getPostInteractions` / `createPostInteraction` (P3: delete or gate them if anyone wires them).
+
+## 1q. Previous handoff (exec `server-mvz0ycgs-bsppi`, #1793 `ad09d856`)
 
 - **This handoff:** `server-address-review` for iMac #1791 (CHANGES-REQUIRED on `c7b10e88`). ONE server-source = **delta 4** of 2.2.3, ff from `c7b10e88`. Record: `release-2-2-3-source.md` §11.
   - **737 (P1):** Overview board previews go through `readPostItemsWithAuthority` (new `verseService` export: reader rule → own projection → lifecycle/blocks/privacy) before anything is returned.

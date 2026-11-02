@@ -1,0 +1,12 @@
+# PS-TEST-API-739 class probe (server, 2 Nov 11:4xZ): test files carrying near-future dates, run with ONLY Date faked to
+# 2027-01-15T00:00:00Z (timers real). vitest files: fakeclock-vitest.config.mjs + fakeclock-setup.mjs; node:test files:
+# NODE_OPTIONS=--import fakeclock-date-preload.mjs.
+composerStagedMedia (vitest)   before fix: real clock 38/42 (4 fail "This upload expired"); 2027-01-15 4 fail
+composerStagedMedia (vitest)   after fix:  real clock 42/42; 2027-01-15 42/42
+cs6RoomRetry (vitest)          2027-01-15: 9/9
+heldTextRelease (vitest)       2027-01-15: 25/25
+heldTextPortal (vitest)        2027-01-15: 11/11
+pushDispatch (node:test)       real 44/44; 2027-01-15 44/44 (not in CI: npm test:push)
+pushAccountBoundaries (node)   real 5/5;  2027-01-15 5/5
+pushNotificationsV2 (node)     real 38/38; 2027-01-15 38/38
+readerWorkFileStages.pgproof   not clock-dependent: its 2026-11-08 is a stage descriptor in metadata; migration 27's SQL never reads expiresAt (comment only, line 9)

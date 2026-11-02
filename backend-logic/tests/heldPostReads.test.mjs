@@ -87,12 +87,14 @@ vi.mock("../shared/db.js", () => {
   const state = (id) => (world.tables.moderation_subject_state || []).find((s) => s.subject_type === "post" && String(s.subject_id) === String(id));
   const rpc = async (name, args) => {
     world.calls.push(`rpc:${name}`);
+    // Comment subjects resolve against the comment rows; every other subject against the posts.
+    const subjects = (kind) => (kind === "comment" ? world.tables.rora_comments || [] : posts());
     if (name === "lifecycle_hidden_subjects") {
-      const existing = new Set(posts().map((p) => String(p.id)));
+      const existing = new Set(subjects(args.p_type).map((p) => String(p.id)));
       return { data: args.p_ids.filter((id) => !existing.has(String(id))).map((subject_id) => ({ subject_id })), error: null };
     }
     if (name === "allowed_contact_content_v1") {
-      const owner = (id) => posts().find((p) => String(p.id) === String(id))?.user_id;
+      const owner = (id) => subjects(args.p_kind).find((p) => String(p.id) === String(id))?.user_id;
       return { data: args.p_ids.filter((id) => !world.blocked.has(`${args.p_viewer}:${owner(id)}`)), error: null };
     }
     if (name === "get_verse_post") return { data: posts().filter((p) => String(p.id) === String(args.p_post_id)), error: null };
@@ -155,7 +157,9 @@ vi.mock("../verseArch/verseModel.js", async (importOriginal) => {
       .filter((p) => verseId != null || p.visibility == null || p.visibility === "public" || Number(p.user_id) === Number(userId))
       .map((p) => ({ ...p, score: 1, user_profile: { id: p.user_id, username: `user${p.user_id}` } })) : [])),
     findDirectDmThreadIdBetweenRpc: vi.fn(async () => null),
-    getInteractionsForPost: vi.fn(async () => []),
+    // The comment rows of a post as the comment RPC returns them (no reader rule of its own: the handler decides).
+    getInteractionsForPost: vi.fn(async ({ postId }) => (world.tables.rora_comments || []).filter((c) => String(c.post_id) === String(postId))),
+    createInteraction: vi.fn(async ({ postId, userId, text }) => ({ id: 99001, post_id: Number(postId), user_id: userId, text, created_at: T(50) })),
     hasUserLikedPost: vi.fn(async () => false),
     batchInsertImpressions: vi.fn(async () => {}),
     upsertEmbeddingJob: vi.fn(async () => {}),
@@ -236,11 +240,11 @@ function seed() {
 const PRE = { verseType: "aesthetics", verseId: null };
 const SELF = { verseType: "aesthetic_club", verseId: 41 };
 const subOf = (id) => world.tables.verse_sub_accounts.find((s) => s.id === id);
-function call(handler, { viewer, scope = PRE, params = {}, query = {} }) {
+function call(handler, { viewer, scope = PRE, params = {}, query = {}, body = {} }) {
   const sub = subOf(viewer);
   const res = { statusCode: 200, body: null, status(code) { this.statusCode = code; return this; }, json(v) { this.body = v; return this; },
     setHeader() {}, getHeader() {}, set() { return this; } };
-  const req = { params, query, headers: {}, user: { id: sub.user_id }, session: { user: { id: sub.user_id } },
+  const req = { params, query, body, headers: {}, user: { id: sub.user_id }, session: { user: { id: sub.user_id } },
     verseCtx: { userId: sub.user_id, verseType: scope.verseType, verseId: scope.verseId, subaccount: sub } };
   return Promise.resolve(handler(req, res)).then(() => res);
 }
@@ -540,12 +544,26 @@ describe("PS-SEC-API-737 audit: every post reader applies the reader rule (self-
       expect([postId, r.statusCode]).toEqual([postId, 404]);
       expect(JSON.stringify(r.body)).not.toContain("[sweep-test]");
     }
-    // Allowed reads pass the authority and reach the body, which answers a PRE-EXISTING 500 (PS-FUNC-API-072:
-    // getWatchPostItem calls getFeedItem's local pickUserHandle/pickCaption; ReferenceError). Not 404 = authorized.
-    expect((await watch(PB, 5001)).statusCode).not.toBe(404);
-    expect((await watch(PA, 5003)).statusCode).not.toBe(404);
     expect((await watch(PA, 5004)).statusCode).toBe(404);           // removed: not found, as in Post Focus
     expect((await watch(SB, 6003, SELF)).statusCode).toBe(404);
+    expect((await watch(SD, 6001, SELF)).statusCode).toBe(404);     // no active membership
+  });
+  test("PS-FUNC-API-072: every allowed watch read answers 200 with the post (was a 500 ReferenceError)", async () => {
+    world.tables.rora_comments = [{ id: 31, post_id: 5001, user_id: B, text: "[sweep-test] comment on 5001", created_at: T(20) }];
+    const other = await watch(PB, 5001);
+    expect(other.statusCode).toBe(200);
+    expect(other.body.post.id).toBe(5001);
+    expect(other.body.post.caption).toBe("[sweep-test] post 5001");
+    expect(other.body.post.user_profile.username).toBe("anon");    // get_verse_post carries no profile here: the fallback
+    expect(other.body.comments.map((c) => c.id)).toEqual([31]);
+    const own = await watch(PA, 5003);                              // the author's own held post (#286)
+    expect(own.statusCode).toBe(200);
+    expect(own.body.post.text_content).toBe("[sweep-test] post 5003");
+    expect((await watch(PA, 5002)).statusCode).toBe(200);           // the author's own Only-me post
+    expect((await watch(PB, 5007)).statusCode).toBe(200);           // legacy NULL visibility
+    expect((await watch(SB, 6001, SELF)).statusCode).toBe(200);
+    expect((await watch(SB, 6002, SELF)).statusCode).toBe(200);     // members
+    expect((await watch(SC, 6003, SELF)).statusCode).toBe(200);     // the Verse owner (central rule)
   });
   test("GET /verses/aesthetic/posts/get: another account never opens a predefined Only-me post; the author still does", async () => {
     const get = (viewer, postId) => call(verseService.getAestheticPost, { viewer, query: { postId: String(postId) } });
@@ -566,6 +584,85 @@ describe("PS-SEC-API-737 audit: every post reader applies the reader rule (self-
     const shown = JSON.stringify(r.body);
     for (const postId of [6003, 6004, 6005, 6006]) expect(shown).not.toContain(`[sweep-test] post ${postId}`);
     expect(shown).toContain("[sweep-test] post 6001");
+  });
+});
+
+describe("PS-SEC-API-071 class: a post's comments follow the post's reader rule (read and create, by post id)", () => {
+  const comment = (id, postId, user_id = B) => ({ id, post_id: postId, user_id, text: `[sweep-test] comment on ${postId}`, created_at: T(20) });
+  const read = (viewer, postId, scope = PRE) => call(verseService.getVersePostComments, { viewer, scope, params: { postId: String(postId) } });
+  const write = (viewer, postId, scope = PRE) => call(verseService.createVersePostComment, {
+    viewer, scope, params: { postId: String(postId) }, body: { text: "[sweep-test] new comment" } });
+  const seedComments = () => {
+    world.tables.rora_comments = [5001, 5002, 5003, 5004, 5005, 5006, 5007, 6001, 6002, 6003, 6005, 6006].map((postId, i) => comment(3000 + i, postId));
+  };
+  beforeEach(async () => {
+    seedComments();
+    const { createInteraction } = await import("../verseArch/verseModel.js");
+    createInteraction.mockClear();
+  });
+
+  test("another viewer gets 404 and no comment for a held, removed, review, pending, Only-me or 'followers' post", async () => {
+    for (const postId of [5002, 5003, 5004, 5005, 5006]) {
+      const r = await read(PB, postId);
+      expect([postId, r.statusCode]).toEqual([postId, 404]);
+      expect(r.body.comments).toBeUndefined();
+      expect(JSON.stringify(r.body)).not.toContain("[sweep-test]");
+    }
+    world.tables.rora_comments.push(comment(3999, 5008));
+    expect((await read(PB, 5008)).statusCode).toBe(404);              // not a predefined-path audience
+  });
+
+  test("self-Verse: owner_only, the alias and an archived post are refused to a member; a non-member gets nothing", async () => {
+    for (const postId of [6003, 6005, 6006]) expect([postId, (await read(SB, postId, SELF)).statusCode]).toEqual([postId, 404]);
+    expect((await read(SD, 6001, SELF)).statusCode).toBe(404);        // no active membership
+  });
+
+  test("the author and every permitted reader are unchanged", async () => {
+    const released = await read(PB, 5001);
+    expect(released.statusCode).toBe(200);
+    expect(released.body.comments.map((c) => c.id)).toEqual([3000]);
+    expect((await read(PB, 5007)).body.comments.map((c) => c.id)).toEqual([3006]);   // legacy NULL visibility
+    for (const postId of [5002, 5003, 5004, 5005, 5006]) {             // the author: every own post, as before
+      const r = await read(PA, postId);
+      expect([postId, r.statusCode, r.body.comments?.length]).toEqual([postId, 200, 1]);
+    }
+    expect((await read(SB, 6001, SELF)).body.comments.length).toBe(1);
+    expect((await read(SB, 6002, SELF)).body.comments.length).toBe(1);  // members
+    expect((await read(SC, 6003, SELF)).body.comments.length).toBe(1);  // the Verse owner (central rule)
+    // An archived Reader post was already refused by the privacy gate before this rule, for its author too (same
+    // answer on ad09d856 with the new check removed): unchanged, not widened.
+    expect((await read(SA, 6006, SELF)).statusCode).toBe(404);
+  });
+
+  test("fails closed: an unreadable moderation state answers 500 and no comment", async () => {
+    world.failing.add("moderation_subject_state");
+    const r = await read(PB, 5001);
+    expect(r.statusCode).toBe(500);
+    expect(JSON.stringify(r.body)).not.toContain("[sweep-test]");
+  });
+
+  test("create: nobody comments on a post they may not read (no write, 404); the author and readers still can", async () => {
+    const { createInteraction } = await import("../verseArch/verseModel.js");
+    for (const [viewer, postId, scope] of [[PB, 5002, PRE], [PB, 5003, PRE], [PB, 5004, PRE], [PB, 5005, PRE], [SB, 6003, SELF], [SD, 6001, SELF]]) {
+      const r = await write(viewer, postId, scope);
+      expect([viewer, postId, r.statusCode]).toEqual([viewer, postId, 404]);
+    }
+    expect(createInteraction).not.toHaveBeenCalled();
+    world.failing.add("moderation_subject_state");
+    expect((await write(PB, 5001)).statusCode).toBe(500);              // fails closed: no write
+    expect(createInteraction).not.toHaveBeenCalled();
+    world.failing.clear();
+    const allowed = await write(PB, 5001);
+    expect(allowed.statusCode).toBe(200);
+    expect(allowed.body.comment.text).toBe("[sweep-test] new comment");
+    expect((await write(PA, 5003)).statusCode).toBe(200);              // the author on their own held post
+    expect((await write(SC, 6003, SELF)).statusCode).toBe(200);        // the Verse owner
+    expect(createInteraction).toHaveBeenCalledTimes(3);
+  });
+
+  test("negative control: the comment rows themselves carry no reader rule (the handler is the gate)", async () => {
+    const { getInteractionsForPost } = await import("../verseArch/verseModel.js");
+    expect((await getInteractionsForPost({ postId: 5003 })).map((c) => c.id)).toEqual([3002]);
   });
 });
 

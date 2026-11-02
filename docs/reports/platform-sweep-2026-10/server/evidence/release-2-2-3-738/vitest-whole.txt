@@ -1,0 +1,7 @@
+# whole backend vitest, this delta's tree (before commit; identical bytes), placeholder env SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=ci-fixture-key, 2 Nov
+files 273 (failed files 0), tests 3958/3958 passed, failed 0
+tests/composerStagedMedia.test.mjs 42 / 42
+tests/cs6SendContract.test.mjs 4 / 4
+tests/essentialScheduler.test.mjs 2 / 2
+tests/heldPostReads.test.mjs 42 / 42
+# first whole run of this delta (before the 739 fix): 3954/3958, the 4 failures all in tests/composerStagedMedia.test.mjs ('This upload expired') = PS-TEST-API-739

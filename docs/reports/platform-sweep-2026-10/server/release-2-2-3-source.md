@@ -425,4 +425,99 @@ Method: each handler's source, the authority it calls (moderation, visibility, l
 
 **MAIN UI TOUCHED (server data, approved by the 08:40Z directive):** the Main Overview's own removed posts show the removal projection, and foreign unreadable posts leave its board previews. No client change.
 
+## 12. Delta 5: PS-TEST-API-738, PS-FUNC-API-072, comments by post id, PS-TEST-API-739 (server-address-review)
+
+- **Task:** `server-address-review`, exec `server-mvz693zt-dwgrz`, input iMac #1795 (CHANGES-REQUIRED on `ad09d856`, only PS-TEST-API-738; review `server-review-ad09d856.md` sha `f65ff944…`). Coordinator note (2.2.3 decisions, directive 09:21Z): ONE ff delta on `server/platform-sweep-22` with (1) 738, (2) PS-FUNC-API-072, (3) comments of a post the viewer may not read refused by id with the post's reader rule. The accepted 735, 736, 737, 071, #1772, #1780 and #1791 facets carry.
+- **Start state:** clean tree at `ad09d856` = both refs.
+- **No SQL, no migration, no client byte, no production read or write, no deploy, variable or user email.**
+
+### 12.1 PS-TEST-API-738 (P2, test only): the scheduler proof waits for the durable completion
+
+**Cause (iMac #1795, reproduced here):** `essentialScheduler.test.mjs` waited until `runs === 2`. The synthetic job counts a run when it STARTS; the scheduler then still awaits the job's work and writes the `succeeded` lease transition (`accountLifecycleScheduler.js:70-73`). Under whole-suite load the next query saw the second claim with `last_succeeded_at` still null (CI job `125191381282`, `:31:145`). The first phase had the same shape: a fixed 500 ms sleep before reading the failure.
+
+**Fix (test only; the scheduler is unchanged):**
+- Both waits read the persisted row (`essential_worker_state` for `essential.synthetic`), bounded: the failure transition (`first_failed_at` set, 20 s bound), then the success transition (`last_succeeded_at` set, 90 s bound). The bound is an upper limit that throws on expiry, never a retry.
+- Every fixture promise the schedulers start (lease calls, job runs) is tracked. After the restart and in `finally`, the in-flight work settles before the database closes.
+- Kept: one run with two schedulers (claim exclusion), two runs, persisted `runs = 2`, the ≥55 s backoff gap, the cleared failure, next-due after success, the anon/authenticated EXECUTE grants, crash-holder exclusion, expiry-only re-claim and `worker_claim_lost`.
+- **New boundary test (no database):** the actual scheduler with a deferred job and an in-memory lease. The counter reaches its target while nothing is persisted, and the durable wait holds through 600 ms of job work. It returns only after the job resolves and the transition is written.
+
+**Proof:**
+- `essentialScheduler.test.mjs` **2/2**, alone and beside the iMac's `scheduler-boundary.txt` fixture run unchanged on this tree (3/3).
+- **Negative control** (`evidence/release-2-2-3-738/slow-job-control.txt`): the second job made slow (3 s after it starts) in both versions. The `ad09d856` wait fails exactly as CI did (`expected null to be truthy`, `:31:145`); this delta's wait passes in the same run.
+
+### 12.2 PS-FUNC-API-072 (P2): the watch page answers on every allowed read
+
+`getWatchPostItem` called `pickUserHandle` / `pickCaption`, which are local to `getFeedItem`, so every read that passed its checks answered 500 (`ReferenceError`). It now calls the module-level `pickUserHandleFromPost` / `pickCaptionFromPost` (the same functions). The reader rule, the removed-post 404 and the age rule run first, unchanged (§11.4).
+
+**Real-handler test, both ways (`heldPostReads.test.mjs`):**
+- **200:** another viewer on a released public post (with its comment), on legacy NULL visibility, and on self-Verse public/members posts; the Verse owner on `owner_only`; the author on their own held and Only-me posts.
+- **404:** held, removed, review, pending and Only-me posts for another viewer; the author's own removed post; a member on `owner_only`; a non-member.
+
+### 12.3 Comments of a post follow the post's reader rule (read and create, by post id)
+
+**Gap (§11.4 P3 observation):** `GET /verses/posts/:postId/comments` and `POST /verses/posts/:postId/comments` gated the post only by `resolvePostPrivateAccess`, which applies no moderation state and, on the predefined path, no visibility. So another viewer could read, by post id, the comments of a held, removed, under-review or Only-me post, and could comment on it. A 200 confirms that the post exists, and the comment notifies its author.
+
+**Fix:** `viewerMayReadPost` runs the reader rule of `postReaderAccess.js` (`filterPostItemsForReader`) on the one post, after the existing privacy gate, in both handlers. A viewer who may not read the post gets the same `404 Post not found` those routes already answer for a post outside the viewer's audience. They get no comment and nothing is written. The author and every permitted reader are unchanged. An unreadable moderation state answers 500 (fails closed).
+
+**Left unchanged, on purpose:**
+- Editing or deleting one's own comment (`PATCH`/`DELETE …/comments/:commentId`): the user keeps control of their own comment, and the answer carries only that comment.
+- An archived Reader post's comments stay refused to its author: the existing privacy gate already refused them on `ad09d856` (checked with the new rule removed). That behaviour is unchanged, neither narrowed nor widened.
+
+**Sibling check of the other comment-by-post routes:**
+
+| Route family | Authority | Result |
+|---|---|---|
+| Main `/rora/main/{content,posts,feed/posts}/:postId/interactions` (read, create) | `accessiblePostReference` → `visiblePostReferences` (the Main-side post authority: Verse seat, visibility, lifecycle, blocks, moderation) | no gap |
+| Reader/Showcase discussion and replies | the recipe work authority | no gap (accepted #1795) |
+| Verse card comments (`/profile/verses/:verseId/comments`, `/verses/:verseId/comments`) | Verse cards, not post comments | not this class |
+| `feedService.getPostInteractions` / `createPostInteraction` | no access check, but **no route mounts them** (dead code) | none live; P3 note: delete or gate them if anyone wires them |
+| the watch page's comment list | behind the reader rule (§12.2) | no gap |
+
+**Real-handler tests, both ways:**
+- **404 and no comment** for another viewer on held, removed, review, pending, Only-me and `followers` posts; on a self-Verse for `owner_only`, its alias and an archived post; and for a non-member.
+- **Unchanged for the permitted:** the author keeps all 5 own posts' comments; others keep released public posts, legacy NULL, members posts and the Verse owner's `owner_only`.
+- **Fails closed:** 500, no comment.
+- **Create:** 6 refusals with no `createInteraction` call; fail-closed with no write; 3 allowed creates (another viewer on a released post, the author on their own held post, the Verse owner).
+- **Negative control:** the comment rows carry no reader rule of their own.
+
+**Harness:** the in-memory lifecycle/contact doubles now resolve comment subjects against the comment rows (they treated every non-post id as deleted). `getInteractionsForPost` returns the world's comment rows, which stay empty unless a test seeds them, so earlier cases are unchanged.
+
+### 12.4 PS-TEST-API-739 (P2, new, test only): a fixture expiry that went off this morning
+
+The first whole run of this delta failed 4 tests in `composerStagedMedia.test.mjs` ("This upload expired. Pick the file again."). Its "live" stage expiry was the fixed `2026-11-02T10:00:00.000Z`. From that moment **every tree's** whole suite, `ad09d856` and the 2.2.3 CI included, has 4 red tests here. This is not a product defect.
+
+**Fix:** `FUTURE` is now 7 days after the clock. Expired stages keep their fixed 2020 date, so the expiry rule is still tested both ways. Result: 42/42 on the real clock, and 42/42 with `Date` faked to 2027-01-15.
+
+**Class probe** (`evidence/release-2-2-3-738/clock-probe.txt`). Every other test carrying a near-future date was run with only `Date` faked to 2027-01-15:
+- `cs6RoomRetry`, `heldTextRelease`, `heldTextPortal`: all pass;
+- `pushDispatch`, `pushAccountBoundaries`, `pushNotificationsV2` (node:test, not in CI): all pass;
+- `readerWorkFileStages.pgproof`: its date is never read by the SQL.
+
+No other test depends on the clock this way.
+
+### 12.5 Checks on this tree
+
+| Check | Result |
+|---|---|
+| whole backend vitest (placeholder env) | **273 files, 3958/3958** (+8 = this delta's new cases; the first run before §12.4 was 3954/3958, the 4 in `composerStagedMedia`) (`evidence/release-2-2-3-738/vitest-whole.txt`) |
+| focused: `essentialScheduler` 2/2, `heldPostReads` 42/42, `composerStagedMedia` 42/42, `cs6SendContract` 4/4 | pass |
+| negative control: the new `heldPostReads` on `ad09d856` | **4 of 42 fail**: 072 and the 3 comment read/fail-closed/create cases. The self-Verse comment case passes there (the privacy gate already handled self-Verse visibility), so it is a carried control (`negative-control-ad09d856.txt`) |
+| `infra/release/ciGate.test.mjs` | 11/11 |
+| CI pgproofs | carried: no SQL changed, and none of the 19 CI proofs imports a changed file (the exact-head Security Node Suites job passed on `ad09d856`, iMac #1795) |
+| combined (android `f147a603` + this tree) | legal integrity PASS 356; `checkLegalRelease` only the 4 inherited; freeze 9813/9813; operations 18/18 |
+| server-only | legal: exactly android's 8 files plus the 4 inherited; freeze 9812/9813 = POST_CREATED (the #282/#283 pattern, unchanged) |
+| bindings touched | `backend-logic/verseArch/verseService.js` `36875228` → `17c2a9a0` (only). The tests and the contract are unbound. 356; `activationAllowed=false` |
+| exact-head GitHub CI | **not readable from rora-Server** (no token). The iMac reads it on the pushed head: every job green except the excepted Legal Artifact Integrity and Frontend Lint And Build legal guards for android's fold |
+
+**Contract `cs6-send-2026-11-02.10`:**
+- `readerRule` gains the comment routes and the working watch page;
+- new `changes` and `forAndroid` entries;
+- the fixture is unchanged (`f3a1ada4`), and android keeps its pin.
+
+**For android: nothing to build.** Two observable effects:
+- the long-video watch view loads on every post the viewer may read (it answered 500);
+- the comment list and comment create of a post the viewer may not read answer `404 Post not found`. That is the answer these routes already give for a post outside the viewer's audience, so the client's existing 404 handling applies.
+
+**MAIN UI TOUCHED: none.** The Main comment routes are unchanged (§12.3: already under the Main-side authority).
+
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-3-source.md

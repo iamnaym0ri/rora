@@ -1,0 +1,19 @@
+# PS-TEST-API-738 negative control (server, 2 Nov): the second synthetic job made slow (3 s after it starts).
+# zz_oldSlowJob = essentialScheduler.test.mjs at ad09d856 with sleep(runs===2?3000:100); zz_newSlowJob = this delta's file with sleep(n===2?3000:100).
+# Both run together, real scheduler, embedded PostgreSQL. Old wait (runs===2) fails exactly as CI 125191381282; the durable wait passes.
+ ❯ tests/zz_oldSlowJob.test.mjs (1 test | 1 failed) 65703ms
+   × durable leases, scheduled ticks, failure retry and restart operate with legal activation false 65702ms
+{"proof":"two scheduled ticks, durable retry/restart and concurrent exclusion","runs":2,"first":"2026-11-02T11:31:17.578Z","second":"2026-11-02T11:32:18.653Z"}
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/zz_oldSlowJob.test.mjs > durable leases, scheduled ticks, failure retry and restart operate with legal activation false
+AssertionError: expected null to be truthy
+- Expected:
+true
++ Received:
+null
+ ❯ tests/zz_oldSlowJob.test.mjs:31:145
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 2 passed (3)
+   Start at  03:31:15
+   Duration  70.72s (transform 565ms, setup 78ms, import 898ms, tests 135.79s, environment 0ms)

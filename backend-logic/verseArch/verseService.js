@@ -159,6 +159,7 @@ import {
 } from "../moderationArch/moderationHooks.js";
 import {
   PERSONA_POST_SCAN_CAP,
+  filterPostItemsForReader,
   filterPostRowsForReader,
   readPostItemsForViewer,
 } from "./services/postReaderAccess.js";
@@ -13796,7 +13797,10 @@ export async function getWatchPostItem(req, res) {
 
     const filteredComments = await filterComments(comments || [], userId);
 
-    const username = pickUserHandle(post);
+    // PS-FUNC-API-072 (release 2.2.3): this handler called getFeedItem's local pickUserHandle / pickCaption, so
+    // every read that passed the checks above answered 500 (ReferenceError). The module-level helpers are the same
+    // functions; the reader rule and the age rule above still decide who gets here.
+    const username = pickUserHandleFromPost(post);
 
     return res.json({
       traceId,
@@ -13804,7 +13808,7 @@ export async function getWatchPostItem(req, res) {
         id: post.id,
         post_type: post.post_type || "post",
         text_content: post.text_content ?? null,
-        caption: pickCaption(post),
+        caption: pickCaptionFromPost(post),
         media: post.media ?? null,
 
         user_id: post.user_id ?? null,
@@ -15271,6 +15275,15 @@ export async function likeVersePost(req, res) {
   }
 }
 
+/**
+ * PS-SEC-API-071 class: may this viewer read this one post (the reader rule of postReaderAccess.js)? The author
+ * always may; anyone else only when its moderation state is visible and released and its visibility admits them.
+ * Throws when the moderation state or the post row cannot be read (the caller answers 500, never the comments).
+ */
+async function viewerMayReadPost(post, viewerSubAcc) {
+  return (await filterPostItemsForReader([post], { viewerSubAcc })).length > 0;
+}
+
 export async function getVersePostComments(req, res) {
   const traceId = getTraceId(req, res);
 
@@ -15303,6 +15316,11 @@ export async function getVersePostComments(req, res) {
       if (postAccess.visibilityDenied) return sendError(res, traceId, 404, "Post not found");
       return res.status(403).json({ error: "Account is private", traceId, privacy: postAccess.access });
     }
+    // PS-SEC-API-071 class (release 2.2.3): the comments of a post follow the post's reader rule. A viewer who may
+    // not read the post (held by its checks, removed, Only-me, outside its self-Verse audience) gets the same 404 as
+    // Post Focus, and no comment. The author and every permitted reader are unchanged. Fails closed (an unreadable
+    // moderation state answers 500).
+    if (!(await viewerMayReadPost(postForAccess, viewerSubAcc))) return sendError(res, traceId, 404, "Post not found");
 
     const comments = await verseModel.getInteractionsForPost({
       postId,
@@ -15363,6 +15381,9 @@ export async function createVersePostComment(req, res) {
       if (postAccess.visibilityDenied) return sendError(res, traceId, 404, "Post not found");
       return res.status(403).json({ error: "Account is private", traceId, privacy: postAccess.access });
     }
+    // PS-SEC-API-071 class (release 2.2.3): nobody comments on a post they may not read (and so never learns, by a
+    // 201, that a held or Only-me post exists, or notifies its author through it). Same rule and 404 as the read.
+    if (!(await viewerMayReadPost(post, viewerSubAcc))) return sendError(res, traceId, 404, "Post not found");
 
     let md = post?.metadata;
     if (typeof md === "string") {
