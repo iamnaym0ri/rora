@@ -1,0 +1,16 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-11-02T17:25:18.959Z",
+  "ok": true,
+  "pid": "13599",
+  "value": {
+    "route": "/main/overview",
+    "query": "",
+    "test": [],
+    "scopes": [],
+    "tagPresent": false,
+    "scanNotice": false,
+    "inputs": [],
+    "testDom": []
+  }
+}

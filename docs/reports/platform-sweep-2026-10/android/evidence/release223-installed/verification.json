@@ -1,0 +1,84 @@
+{
+  "release": "758c6998ea84b949c58b2170a53b20fbe8b2620d",
+  "apkSha256": "1e951293208d99384f9b118c43475b16119e852a703181489fef312a9bbc18e3",
+  "installedApkMatches": true,
+  "sourceBlobs": 5170,
+  "webAssets": 154,
+  "flows": [
+    {
+      "flow": "room",
+      "pickAt": "2026-11-02T17:16:33.655Z",
+      "stagePath": "/verses/chat/uploads/5df9b1a3-233b-42c9-9d1e-115161504381/0",
+      "storedAtMs": 1793639796876,
+      "sendStartedAtMs": 1793639814845,
+      "responseAtMs": 1793639817043,
+      "requestDurationMs": 2198,
+      "id": "3d853a86-bef2-4c9e-afd4-019f7824eab8",
+      "deletePath": "/verses/chat/messages/3d853a86-bef2-4c9e-afd4-019f7824eab8",
+      "deleteResponseAtMs": 1793639996729,
+      "deleteStatus": 200
+    },
+    {
+      "flow": "post",
+      "pickAt": "2026-11-02T17:22:21.257Z",
+      "stagePath": "/verses/aesthetic/posts/uploads/3d08c07d-8882-4e73-b98a-32efaf3b1324/0",
+      "storedAtMs": 1793640144501,
+      "sendStartedAtMs": 1793640170956,
+      "responseAtMs": 1793640172145,
+      "requestDurationMs": 1189,
+      "id": 3506,
+      "deletePath": "/verses/aesthetic/posts/3506",
+      "deleteResponseAtMs": 1793640273858,
+      "deleteStatus": 200
+    },
+    {
+      "flow": "reader",
+      "pickAt": "2026-11-02T17:27:22.596Z",
+      "stagePath": "/verses/313/reader/work-files/be3c07e4-4851-43a0-9859-250f42cff324",
+      "storedAtMs": 1793640445528,
+      "sendStartedAtMs": 1793640445580,
+      "responseAtMs": 1793640446670,
+      "requestDurationMs": 1090,
+      "id": 3507,
+      "deletePath": "/verses/313/reader/works/3507",
+      "deleteResponseAtMs": 1793640489179,
+      "deleteStatus": 200
+    }
+  ],
+  "postFirstLoadedFeedSampleAtMs": 1793640172623,
+  "postResponseAtMs": 1793640172145,
+  "postFeedAfterResponseMs": 478,
+  "scanNoticeObserved": false,
+  "readerResourceRemoved": "86be813c-44de-5f2d-8c5f-9cfbd089d0ba",
+  "roomMediaStatus": 404,
+  "preservation": {
+    "initialDrafts": 8,
+    "afterInstallDrafts": 8,
+    "finalDrafts": 7,
+    "allInstallRowsExact": true,
+    "unchangedFinalRows": 7,
+    "removedKnownEmptyRow": {
+      "account": 30,
+      "key": "draft:verse-phone-message:{\"surface\":\"verse_chat\",\"target\":{\"type\":\"verse_channel\",\"id\":\"main\"},\"context\":{\"verseId\":\"1\",\"verseType\":\"aesthetics\",\"channelKey\":\"main\",\"roomId\":\"2\"}}",
+      "type": "draft",
+      "valueHash": "2b611d4aa1accaa1eec9d8a29976b8fe36d79a626879a12d3fc86fd395961ee4"
+    },
+    "addedRows": 0,
+    "actions": 0,
+    "mutations": 0,
+    "sessionPreserved": true,
+    "pushPreserved": true,
+    "initialJournal": "8f843a7edc0db08fbe4974aa6c11d9031449d6135c5aff6160f8dc2458861cbd",
+    "finalJournal": "9b055edbae2578809815bcd76799577a90ced4679005b000ab4a11c4134500d2"
+  },
+  "downloadFilesRemoved": 3,
+  "phoneEndSafe": true,
+  "limits": [
+    "732 remains open: released room image returns404",
+    "735 moderation-removal notice not reproduced; self-delete proves absence only",
+    "733 tested empty composers in populated rooms, not empty history",
+    "072 watch endpoint200, no video watch UI exercised",
+    "Cross-account signed-in denial not independently exercised this turn",
+    "No owner acceptance or batch closure"
+  ]
+}

@@ -2,37 +2,44 @@
 
 ## 1. RESUME HERE
 
-Phase3 release2.2.3 final cumulative client candidate. Task android-incorporate-server, execution android-mvyzb3fr-pkwur, causation20036cad-0e0f-4edd-bd35-0d85510a3aa6 (server#1777). Managed C:/rw/main-b4 android/platform-sweep. Last completed handoff#1775 reissued unchanged588531a3 after interrupted server work. That reissue is complete; NEVER repeat it.
+Phase 3. Task android-release, execution android-mvzibyfe-6q2j3, causation eb8cb4d8-1fa9-44b6-bdcd-1913e89a1337. Managed C:/rw/main-b4, android/platform-sweep. Release 2.2.3 758c6998ea84b949c58b2170a53b20fbe8b2620d is NOW INSTALLED and this turn's social checks/reversals are complete. One installed handoff is owed after this docs commit/push; on retry first inspect the board receipt/execution status, never rebuild/reinstall/resend. Last preceding completed handoff #1806 was no-action incorporation. Final product client f147a603 was published #1782 and contract-passed #1789; server-only changes are in release assembly. Do not merge or republish the client again.
 
-Server a0e2b791954248302678fa06d100cd6604259201 is now merged ONCE into588531a357ad7aa771a45c7cd7622235638ae762 via8df91e6c909eb27d4d35b58a87f76907123e4109. All source bytes outside client docs/tests are unchanged after that merge. All shared-client product bytes equal588531a3. This containing commit adds five server-fixture-consumer tests and final reports. It owes ONE client-source after exact-head CI is green. On retry check the board first: if already posted, do not rebuild or republish unnecessarily. Read release223-source.md plus evidence/release223-final/verification.json. Review delta is65c5bb7a..candidate.
+Inputs #1804 release-source, #1809 deploy-verified and #1395 standing phones. Both build/install check_go GO. Eight artifacts hash-verified. Exact 5170 source blobs; ordinary exact-lock build passed. Development APK output/release223-installed/rora-758c6998-debug.apk SHA256 1e951293208d99384f9b118c43475b16119e852a703181489fef312a9bbc18e3. Installed APK hash identical,154assets exact,0issues/forbidden/source maps. Certificate 2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556. com.rorasocial.app1.0.0/build2,target36/min24. Entry /assets/index-Dzu_y-kX.js. This is development signing, not the Play artifact. Current docs commit does not change product/bindings.
 
-## 2. Next step
+## 2. Next step / unresolved
 
-Server client-contract and iMac client-parity review the final cumulative source. Assembly and both-phone proofs follow only under release grant. If this turn interrupted before handoff, inspect output/release223-final/ci-final.json and GitHub exact-head runs, finish the CI check, update moved pinboard items and publish once. Do not merge again or refold bindings. Every executed job must pass; configured skips are reported explicitly, not counted as passes. No CI exception.
+Publish installed bound to R with receipt/report hashes, after updating PS-3.11 and PS-3.26 in_progress. Server reconciles both phones. NO more device action is necessary this turn. Never mark release fully verified from this receipt:
+- PS-FUNC-IOS-732 STILL FAILS: newly released room image returned404 at17:18:29.247Z, image placeholder. Message3d853a86-bef2-4c9e-afd4-019f7824eab8; stage5df9b1a3-233b-42c9-9d1e-115161504381/0. Reversed17:19:56.729Z. Server correlation needed, never replay.
+- 735 moderation-removal notice not reproduced: owner DELETE proves absence, not moderation state. Main Overview panel had no post-removal card surface.
+- 733: empty composers above keyboard in3populatedrooms; genuinely empty-history room not available, not certified.
+- 072 watch endpoint200 onown3506; no video watch UI exercised. Cross-account signed-in denial not independently exercised.
+- 070 storagecleanup remains server follow-up: Reader resource86be813c-44de-5f2d-8c5f-9cfbd089d0ba library DELETE200/statusdeleted; actualbytecleanup not asserted.
+- Store/legal/age/SIWA/owner gates remain as canonical register; TalkBack owner-deferred. No store submission/build authorization implied here.
 
-## 3. Done / open / binding state
+## 3. What passed / source and contract state
 
-#1771 client fixes carry: R222-A1/A2,733,731,A3/A4,#1754 P3s. New cs6-send .7 fixture consumed with five tests: normal held Post Focus200; removed own-profile redaction wins and revokes local media; nonauthor404; both profile pager offsets count received rows exactly.86/86 focused tests; prior133/14 browser/pipeline63/recovery23/Phase6 39 carry by unchanged product identity. No new bound-file or wire edit.
+Installed/live Android: private Aesthetic3506 Feed card/image at first positive sample478ms aftercreate response, no scan/review/Done; own-profile viewerimageworks. Ownerdelete closes focusedpost automatically and clearsquery; freshFeed/profileabsent. Reader3507 privatePublish opens selectedwork directly, noCPoverlay/no reviewnotice/Done; work/resource removed. Pick-time staging precedes creates on room/post/Reader, noduplicateupload/send; internalprescreen reuse requires server correlation. Recipientvisibility notmeasured.
 
-Guarded ordinary build PASS, exact lock npm ci287, Node24.21.0/npm12.2.0 locally. Isolation17, operations18/18, freeze9813/9813, Vite2992 modules, bundle0 findings/0 source maps/0 fixture entrypoints. Full clean-snapshot lint0errors114warnings. Legal356/356, activationAllowed=false; request RESOLVED including4existing+4new bindings. Production audit0; full development graph14 advisories(3high) recorded, no dependency edit. Final CI verdict/run IDs belong to the handoff bound to the pushed source; do not infer a pass from this preparation record.
+C: exact-lock npmci(backend301/frontend287), operations18/18, isolation17, freeze9813/9813, legalguard356bindings activationAllowed=false, Vite2992modules, bundle0findings, Gradle277tasks. Build usesNode22.23.4/npm10.9.9/JDK21. Previously accepted source/fixture tests carry unchanged:86focused, prior133/14browser, pipeline63/recovery23/Phase6 39. No historical retest this installturn. Contract fixturepin f3a1ada4 stays as directed; no binding refresh needed. BOUND FILES FINAL:yes. Final client f147a603 remains final.
 
-PS-3.11/3.26 stay in_progress; fixes are source/fixture, not installed/live/accepted. Server732/070/069/071 need granted live verification. Physical733 and author-held behavior on both phones remain. Existing store/legal/age/SIWA/owner gates, TalkBack defer and no store build before732verified remain. No subagents; no new skill; prior Playwright evidence carries. MAIN UI TOUCHED:none this incorporation, cumulative approved Look Into empty-draft cleanup only. No phone/social/production/email action.
+## 4. Phone preservation / completed reversals / NEVER REPLAY
 
-## 4. Phone / preservation / never replay
+A16 SM-A166U Android17 account30(hack3r). Ownlock17:03:51–17:30:04Z. InitialHomeidle/unlocked; beforeinstall8draftrows exactlypreserved afterward,0actions/0mutations. Session/pushhash unchanged, CSRFstartuprefresh normal. Final7remainingrows EXACT,0actions/0mutations; normal room-sendcleanup removed ONLY pre-existingempty room2composerenvelope. OriginalR222roomretryseed236decfd and otherinheritedrows untouched. No newrow. Finaljournal/mirror9b055edbae2578809815bcd76799577a90ced4679005b000ab4a11c4134500d2 (before8f843a7edc0db08fbe4974aa6c11d9031449d6135c5aff6160f8dc2458861cbd). Final17:30:05.561Z Home,nokeyboard/forward/lock. Freshpreservationbeforeanyfutureauthorizedflow/install.
 
-NO device action this turn. Installed R2.2.2 a69e98682a25c5ad6f5e21218ba994c8e9228e5b (client65c5bb7a). APK output/release222-installed/rora-a69e9868-debug.apk SHA256128471d1960ad7402dac670f6ece570ce6a040ef1b469fc9efe27c48fe795140; cert2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556. Pulled APK equal,154assets exact,com.rorasocial.app1.0.0/build2,target36/min24. This is development signing, not Play.
+This turn, generatedshapes/textonly, ownexistingVerses:
+- RoomVerse1/main2, persona12: operation5df9b1a3-233b-42c9-9d1e-115161504381, message3d853a86-bef2-4c9e-afd4-019f7824eab8, send20017:16:57.043; delete20017:19:56.729; absent17:20:13. ReleasedURL404beforedelete; do not resend.
+- Only-meAesthetic3506, stage3d08c07d-8882-4e73-b98a-32efaf3b1324/0, media09d2fd6c-6dea-4670-b57f-a442b370d320: create20017:22:52.145; delete20017:24:33.858; absenceFeed/profile.
+- OwnedBroadRVerse313/persona414, privateReader3507, operationbe3c07e4-4851-43a0-9859-250f42cff324, resource86be813c-44de-5f2d-8c5f-9cfbd089d0ba: create20017:27:26.670; workdelete20017:28:09.179; libraryresourcedelete20017:29:10.884; UIabsent17:29:38.820. No storagebyteclaim.
+All3generatedDownloads hasheschecked, removedandabsent17:30:01–02. No newtestcontent/pendingaction/file toreverse. Normalpresence/read/auditrecords retained. OldR222localresiduesremain. Historicalreversedobjects3501/3502, LookInto d7847118,room236decfd and3495/345/342/343/335 stay untouched; full IDs in social-ledger/release222-installed. Neverreplay0947aa67/20dcb1ce; preservePhoto312/event1917,Video323/event1928,closedrecovery.
 
-A16 SM-A166U reportsAndroid17, account30(hack3r). Prior final06:09:43 journal/mirror8f843a7edc0db08fbe4974aa6c11d9031449d6135c5aff6160f8dc2458861cbd:8drafts/0actions/0mutations. Original5drafts exact, plus2emptyenvelopes and1original-roomretryseed. Last observed06:09:57 Home,nokeyboard/forward/lock,ownlockreleased. Those residues remain untouched this turn. Do not claim storage cleanup or physical verification from new fixtures. Fresh preservation read required before any future authorized flow/install.
+## 5. Controls / reports / do not redo
 
-COMPLETED AND REVERSED, NEVER REPLAY: AestheticOnlyme3501 (media2fdc713d-85d4-415a-8807-b34979d46d21,stage4e001e16-b5cd-491b-911f-798d37892b5a/0); LookInto d7847118-a9c8-479b-99fe-b9d0375c7d59 (stage54aa67a1-9abf-4f1f-ad41-26e1e06158e0/0,persona12/account30->persona1/account28); room2 message236decfd-e8a3-43b3-8f0c-ddb68e3749cd (stagea4a1eec0-dfce-4dc7-b365-294d17c8bd4b/0,originalretryseed remains); Reader3502 onownedVerse313/persona414,file56935d33-95a1-4ef6-8a3c-b8706249e69d,resource46b2756c-a178-5375-88db-97596f84b2bf. Reader row removed, server070 byte cleanup outstanding. Prior3495/345,342/343/335 remainreversed.4generatedDownloads removed at previous install. See release222-installed.md/social-ledger.md for full timings. Server1766 verified all7stages published and every availableprescreen reused; LookInto proof accepted; roommedia404 isserver732.
+Onlyandroid/platform-sweep, guardedVercel deploymentEnabled=false. No main/prod-pinpush/deploy/productionenv/SQL/migration/useremail/storeaction. Noothercheckout/session/daemon. No physicalcalls/video/networkchange/accountswitch/logout/dataclear/uninstall. SWEEP-SOCIAL30/28only,generatedbenignimages,existingVerses; no newVerse or othermemberinteraction. Neveropen docs/parking*. No subagents, boardpoll or wait; exactlyonehandoffthenend. Twelveinheriteduntrackedentries preserved. No outstandinglocalbuild/browserprocess or devicelock.
 
-## 5. Controls / do not redo
+Skills used:rora-android-phone (read before devicework); SWEEP-SOCIAL is the explicit batch override. MAIN UI TOUCHED:none authored. Prior approvedclientchangescarry. Reports separate source/fixture,installed/live,independentreview andowneracceptance; noacceptanceclaim.
 
-Onlyandroid/platform-sweep. No main/prod-pinpush/deploy/envchange/SQL/migration/useremail/storeaction or othercheckout/daemonaction. No physical calls/video/networkchanges/accountswitch/logout/dataclear/uninstall. SWEEP-SOCIAL account30/28,generatedbenignmedia,ownexistingVerses only; this turn had no socialaction. Neveropen docs/parking*. Preserve Photo312/event1917,Video323/event1928/closedrecovery;neverreplay0947aa67/20dcb1ce. No boardpoll/wait; onehandoffthenend. Twelve inheriteduntracked entries untouched. Task-ownedVite4266 andPlaywrightr223 closed; no device lock taken.
-
-MAIN UI TOUCHED: approved LookInto empty-draft cleanup only, no layout/copy change. BOUND FILES FINAL:yes. Local evidence at output/release223; minimized evidence committed. New browser fixture guarded DEV+127.0.0.1, never a releaseartifact.
-
-C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/release223-client.md
-C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/release223-client/
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/release223-installed.md
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/release223-installed/
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/social-ledger.md
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/legal-binding-request.json
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md

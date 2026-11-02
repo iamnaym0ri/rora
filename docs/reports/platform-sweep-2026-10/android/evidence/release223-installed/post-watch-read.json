@@ -1,0 +1,13 @@
+[
+  {
+    "path": "/verses/posts/3506/watch?verseType=aesthetics&verseId=1",
+    "status": 200,
+    "id": 3506,
+    "hasError": false
+  },
+  {
+    "path": "/verses/posts/3506/comments?verseType=aesthetics&verseId=1",
+    "status": 200,
+    "hasError": false
+  }
+]

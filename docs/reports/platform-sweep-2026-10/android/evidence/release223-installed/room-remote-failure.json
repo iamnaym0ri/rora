@@ -1,0 +1,26 @@
+{
+  "id": "3d853a86-bef2-4c9e-afd4-019f7824eab8",
+  "at": "2026-11-02T17:18:29.247Z",
+  "admission": {
+    "moderationState": "visible",
+    "reportable": true,
+    "reportTarget": {
+      "subject_type": "verse_chat_message",
+      "subject_id": "3d853a86-bef2-4c9e-afd4-019f7824eab8",
+      "origin_architecture": "main",
+      "verse_type": null
+    },
+    "viewerVisibility": "full",
+    "removalReasonCode": null,
+    "admission": {
+      "state": "released",
+      "since": "2026-11-02T17:16:57.357446+00:00"
+    },
+    "review": {
+      "stage": "automated"
+    }
+  },
+  "remoteStatus": 404,
+  "contentType": "application/json; charset=utf-8",
+  "urlSha256": "73915bb6b07b5c5b4cd214a8e541fd073b042fc08419b19c7d5766372cf77139"
+}

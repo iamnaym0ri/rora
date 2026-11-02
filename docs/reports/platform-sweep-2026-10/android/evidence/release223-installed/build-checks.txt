@@ -1,0 +1,10 @@
+mobile-build.log: Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+mobile-build.log: Command Panel operations contract — 18/18 checks passed
+mobile-build.log: Command Panel freeze (Phase 0a) — 9813/9813 passed
+mobile-build.log: ✓ 2992 modules transformed.
+mobile-build.log: Private-data-plane bundle assertion passed: 69 text assets, 8967391 bytes, 0 forbidden findings.
+gradle.log: 277 actionable tasks: 277 executed
+gradle.log: BUILD SUCCESSFUL
+signature.txt: debug certificate SHA256 2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556
+install.log: Performing Streamed Install / Success
+build and install each check_go GO; exact R source; no guard bypass or fixture overlay

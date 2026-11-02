@@ -655,3 +655,9 @@ PS-3.11/PS-3.26 remain in_progress: Aesthetic immediate author Feed entry absent
 
 
 Release2.2.3 final incorporation: a0e2b791 merged once into588531a3; see release223-source.md and evidence/release223-final/. Ordinary build and356bindings pass; no product change on incorporation. Source/fixture states carry; exact-head CI is required before the final client-source handoff. No phone or production action.
+
+## Release 2.2.3 installed on A16 — 2 November 2026 UTC
+
+Exact R758c6998 installed once in place under check_go; APK1e951293208d99384f9b118c43475b16119e852a703181489fef312a9bbc18e3, pulled artifact identical,154assets,ordinary exact-lock build. Account30/session/all8draftrows preserved across installation. Three generated-image flows reversed, Reader resource removed, Downloads cleaned; final7unchangedrows/0actions/0mutations, only oldemptyroom2envelope retired normally. PhoneHome/lockreleased.
+
+Observed passes: author3506Feedimage478ms afterresponse, ownprofileviewer, automaticfocuscloseondelete, Reader3507directworkopen. 732 STILL FAILS: releasedroom3d853a86 imageURL404; stage5df9b1a3/0. 735moderationnotice notobserved byownerdelete;733emptycomposersinpopulatedrooms only;072watchHTTP200 butnovideowatchUI;crossaccountdenialnotexercised. 070retainedbytesunverified. PS-3.11/3.26remainin_progress. Report: release223-installed.md; evidence/release223-installed/. MAIN UI TOUCHED:noneauthored. Skill:rora-android-phone. No productchange/productionadministration/useremail/storeaction/owneracceptance.

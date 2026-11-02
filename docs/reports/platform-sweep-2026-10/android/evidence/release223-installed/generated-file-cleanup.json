@@ -1,0 +1,26 @@
+[
+  {
+    "at": "2026-11-02T17:30:01.855Z",
+    "file": "sweep-r223-post.png",
+    "sha256": "fc70c1a7c7669a4b99d8d92468a78195750c9c58b2f7a0053ea1fac59be6a521",
+    "deviceHash": "fc70c1a7c7669a4b99d8d92468a78195750c9c58b2f7a0053ea1fac59be6a521",
+    "bytes": 7840,
+    "absence": "absent"
+  },
+  {
+    "at": "2026-11-02T17:30:02.102Z",
+    "file": "sweep-r223-room.png",
+    "sha256": "1e81d482ef14a77acb98bea12b5e9d10c431bad4c1560dbd299793cc2afb9c6c",
+    "deviceHash": "1e81d482ef14a77acb98bea12b5e9d10c431bad4c1560dbd299793cc2afb9c6c",
+    "bytes": 7908,
+    "absence": "absent"
+  },
+  {
+    "at": "2026-11-02T17:30:02.373Z",
+    "file": "sweep-r223-reader.png",
+    "sha256": "a28d710b07eb9eb238bc2164796777e5d16cae274bf3efd53c781419c376ad64",
+    "deviceHash": "a28d710b07eb9eb238bc2164796777e5d16cae274bf3efd53c781419c376ad64",
+    "bytes": 8093,
+    "absence": "absent"
+  }
+]

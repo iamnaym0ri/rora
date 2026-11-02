@@ -1,0 +1,23 @@
+[
+  {
+    "at": "2026-11-02T17:20:34.372Z",
+    "value": {
+      "empty": true,
+      "count": 5,
+      "top": 373.46112060546875,
+      "bottom": 416.0000114440918,
+      "innerHeight": 832,
+      "visualHeight": 832,
+      "scrollY": 0,
+      "inset": ""
+    }
+  },
+  {
+    "at": "2026-11-02T17:30:03.101Z",
+    "value": {
+      "status": 200,
+      "deployedSha": "758c6998ea84b949c58b2170a53b20fbe8b2620d",
+      "entry": "https://localhost/assets/index-Dzu_y-kX.js"
+    }
+  }
+]
