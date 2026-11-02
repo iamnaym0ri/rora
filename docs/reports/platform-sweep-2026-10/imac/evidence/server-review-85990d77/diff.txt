@@ -1,0 +1,87 @@
+ .../platform-sweep-2026-10/server/context.md       | 18 ++++++++++++-
+ .../server/release-2-2-2-source.md                 | 30 ++++++++++++++++++++++
+ shared/legal/release.json                          |  4 +--
+ 3 files changed, 49 insertions(+), 3 deletions(-)
+
+diff --git a/docs/reports/platform-sweep-2026-10/server/context.md b/docs/reports/platform-sweep-2026-10/server/context.md
+index 4cd84bafc..65e42d6b6 100644
+--- a/docs/reports/platform-sweep-2026-10/server/context.md
++++ b/docs/reports/platform-sweep-2026-10/server/context.md
+@@ -2,7 +2,23 @@
+
+ Read this first after any fresh session or retry. Then do the start-of-turn check: if the task's work is already committed and pushed, publish the owed handoff and stop.
+
+-## 1. RESUME HERE
++## 1. RESUME HERE (updated 1 Nov, exec `server-mvynabnw-o2nk1`)
++
++- **Phase:** Phase 3 under manifest **revision 3** (brief Parts 4 and 5 override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Release 2.2.2 is being built.
++- **Live production (never touch):** **R2.2.1 `e298456f`** (owner Backend live #1687; installed in place on both phones, iOS #1692, android #1693). My release-findings #1696 on it opened 2.2.2 (065 server half; android's client half and R221-A2).
++- **Branches:** the 2.2.2 server-source line is `server/platform-sweep-22` and `server/platform-sweep-22-r` (kept equal; never `main`). Review reports for clients go on `server/platform-sweep` (e.g. `client-review` of android `7dfa382b` at `c30f811f`). `server/platform-sweep-r` holds the 2.1 receipt: don't touch it.
++- **This handoff:** `server-contract-request`, input android **#1745** (checkpoint `b5fa62d1`, PS-FUNC-WEB-068 fix). **Bindings only** on top of `700de4fb` (iMac REVIEW-PASS #1738): `composerStages.js` `9692dd8c` → `92d7955b`, `useComposerStages.js` `53a04334` → `cc16f8cd`, each equal to its blob at `b5fa62d1`; 18/20 other entries already equal; 352 bindings; `activationAllowed=false`. Combined legal PASS 352, freeze 9813/9813, legalArtifactGuard 2/2. Record: `release-2-2-2-source.md` §13.
++- **2.2.2 server line so far** (all in `release-2-2-2-source.md`): `4ab7a75d` 065 (§1-5) → `069bd899` #286 invisible holds + 066 stage-on-attach (posts, Main posts, native rooms) + Look Into confirmed (§6) → `5872dd53` 728, migration 26 (§7) → `79172fd4` Reader work-file stage, migration 27 (§8) → `e9bbc8a4` 729/730 (§9) → `3a0ffaad` fold (§10) → `6923ae85` 729 release guard (§11; iMac pass #1731) → `c7e7f032`/`700de4fb` fold (§12; iMac pass #1738) → this commit (§13).
++- **Migrations for the 2.2.2 grant** (applied only by the owner's grant session, before the API): 26 `5a23d17e…` (rollback `688677d8…`); 27 `73112ee4…` (rollback `ebfd23ae…`, SENSITIVE, pre-approved #289; run its rollback BEFORE any API rollback). Earlier 2.2 migrations (24, 25) are live with 2.2/2.2.1.
++- **Android:** final cumulative client-source `7dfa382b` (#1739): iPhone parity PASS #1744; my client-contract #1742 = CHANGES-REQUIRED (PS-FUNC-WEB-068 only, every other facet carries). Fix `b5fa62d1` (#1745) asked for this fold.
++- **Next, in order:**
++  1. the iMac reviews `700de4fb..head` (bindings only);
++  2. android runs its guarded ordinary build on this head and publishes ONE delta client-source from `7dfa382b` (068 only);
++  3. my client-contract re-review of that delta (068 only: frozen-submission status reads per original op/slot/source; published → consume; stored → same-op explicit retry; absent/typed 410 → retire; mixed/503/unknown → keep fence, Check again; no new Create on any status read) and iMac parity;
++  4. the 2.2.2 assembly only on the coordinator's approval (server line + android client-source; every CI job green on the combined head), with the release proposal (migrations 26, 27; API by the guarded SHA method; web; both phones rebuild; Look Into presend proven live on both phones; `prod-pin` move after deploy-verified).
++- **Open (not this turn):** PS-SEC-API-067 (P3, create response echoes `metadata.moderationGate`; post-launch owner-safe projection). Sections 2-5 below date from release 2 and are partly stale; the release-2.x records (`release-proposal-2-2*.md`, `release-2-2*/`) are authoritative for later state.
++
++## 1h. History (release 2 era; superseded by §1)
+
+ - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
+ - **Current task (this handoff):** `server-contract-request` (exec `server-mvwa36ct-ib87e`): **android's FINAL binding request** #1534 at `268a7e42` (`phase3-round3.md` §21). A bindings-only server-source, a delta from `60d18b34`:
+diff --git a/docs/reports/platform-sweep-2026-10/server/release-2-2-2-source.md b/docs/reports/platform-sweep-2026-10/server/release-2-2-2-source.md
+index a445a1bc8..f5cce59c2 100644
+--- a/docs/reports/platform-sweep-2026-10/server/release-2-2-2-source.md
++++ b/docs/reports/platform-sweep-2026-10/server/release-2-2-2-source.md
+@@ -400,3 +400,33 @@ The fields arrive on the Verse post create (Aesthetic/Reader/Atlas/Discovery Loo
+   - **Combined tree** (this head + android `145ef353`'s `rora-frontend`): integrity **PASS 352**; `checkLegalRelease` = the 4 inherited issues; freeze 9813/9813; `tests/legalArtifactGuard.test.mjs` (a node:test file, outside vitest) **2/2** under `node --test`.
+   - **Server-only head:** `verseNav.jsx` (accepted) plus `source_missing` for android's 3 staging modules (#283 pattern).
+ - **For android:** your next ordinary build on this head passes the legal guard with the `145ef353` bytes. Publish the one final cumulative client-source.
++
++## 13. Binding fold (exec `server-mvynabnw-o2nk1`, android #1745, PS-FUNC-WEB-068): bindings only, on top of §12
++
++- **Base:** `700de4fb` (iMac **REVIEW-PASS #1738**; android's client-source `7dfa382b` was built on it, client-contract #1742 found PS-FUNC-WEB-068, iPhone parity #1744 passed).
++- **Input:** android #1745, checkpoint `b5fa62d1` (`android/platform-sweep`), the 068 fix in the shared composer staging modules.
++  - `legal-binding-request.json` sha256 `3b31aba4db59e811df36c60000d239ae7b1787f9e7bd9cff34402c53a2111a33`, `ps068-stage-recovery.md` `4e097ebd…`, `evidence/ps068/checks.json` `ccfaa680…`: all three equal the supplied hashes.
++  - Request: base `9b6e919c`, merged server `700de4fb`, 20 entries, `boundFilesFinal: true`, `activationAllowed: false`.
++- **Verified against the blobs at `b5fa62d1`:** 18 of 20 entries already equal (required = blob = our binding). The 2 that differ are exactly the two the coordinator named.
++- **Changed (bindings only):**
++
++| Bound file | Was | Now (= blob at `b5fa62d1`) |
++|---|---|---|
++| `rora-frontend/src/platform/composerStages.js` | `9692dd8c…` | **`92d7955bc1c75756acb422ada8b850df131cac6c0ffbbaa563aa10523ef6617b`** |
++| `rora-frontend/src/platform/useComposerStages.js` | `53a04334…` | **`cc16f8cd1bf9853706441ab555261250123a0f17ebb67a27aa84504466545085`** |
++
++- **Count: 352**, unchanged: two hashes replaced, nothing added or removed. `activationAllowed=false`. No product, API, test, contract or migration byte changed (`git diff 700de4fb..` = `shared/legal/release.json` 2 lines plus this report and the context file). Contracts unchanged: android states that no wire contract changed (068 reads the existing composer-stage `.2` status per original operation, slot and source).
++- **Checks:**
++
++| Check | Tree | Result |
++|---|---|---|
++| Legal integrity (`assertLegalArtifactIntegrity({verifySources:true})`, the CI Legal Artifact Integrity step) | combined: this head + android `b5fa62d1`'s `rora-frontend` | **PASS**, `{"bound":352,"activationAllowed":false}` |
++| `scripts/checkLegalRelease.mjs` | combined | the 4 inherited issues only (`release_prerequisites_unresolved`, `terms_selection_mismatch`, `privacy_selection_mismatch`, `release_evidence_incomplete`): the legal release is correctly not active before the activation grant |
++| Command Panel phase 2 (isolation, operations, freeze) | combined | operations **18/18**, freeze **9813/9813** |
++| `tests/legalArtifactGuard.test.mjs` (node:test) | combined | **2/2** |
++| `tests/riskPolicyRelease.test.mjs` (vitest) | combined and server-only | 1/1 each |
++| Legal integrity | server-only head | `source_mismatch` `verseNav.jsx` (accepted) plus `source_missing` for android's 3 staging modules (`composerStages.js`, `useComposerStages.js`, `readerWorkFileStage.js`): the #283 pattern, unchanged; no client file on the server branch |
++
++- **Not rerun:** the whole backend vitest (no backend byte changed; §11's 3902/3902 carries) and the pgproofs (no SQL changed; migrations 26 `5a23d17e…`/rollback `688677d8…` and 27 `73112ee4…`/rollback `ebfd23ae…` are byte-identical to §11).
++- **For android:** your next guarded ordinary build on this head passes the legal guard with the `b5fa62d1` bytes. Publish the delta client-source from `7dfa382b` for the 068-only re-review (server client-contract; iMac parity).
++- **For the iMac:** review `700de4fb..head`: bindings only (the two lines above).
+diff --git a/shared/legal/release.json b/shared/legal/release.json
+index 3e3d4d351..513ddf20a 100644
+--- a/shared/legal/release.json
++++ b/shared/legal/release.json
+@@ -376,8 +376,8 @@
+     "backend-logic/roraArch/contracts/librarySections.js": "1181afe2c72e200517e6d0d9e536b5cb0638ac438b9d25b98b918a55ffaecc7d",
+     "backend-logic/scripts/sql/MAIN_B5_2026-10-18_aesthetic_public.sql": "c41e0244a11e73d7ef78ae52de742c86841fe7cfa6ccd23203d1f557052b85d6",
+     "backend-logic/scripts/sql/MAIN_B5_2026-10-18_aesthetic_public.rollback.sql": "c25fb00b3ebea2cd07204059e95bf5d6f7514b6a403a0a9f0c44ce3d6f4121a0",
+-    "rora-frontend/src/platform/composerStages.js": "9692dd8c3cd78ee47fdf8ce657e0b51202bf2c35d32a7630fbbc43f491d74d66",
+-    "rora-frontend/src/platform/useComposerStages.js": "53a04334bc2d7521bea2ae4e0777542a548fe86ec1899d626c819800c8213770",
++    "rora-frontend/src/platform/composerStages.js": "92d7955bc1c75756acb422ada8b850df131cac6c0ffbbaa563aa10523ef6617b",
++    "rora-frontend/src/platform/useComposerStages.js": "cc16f8cd1bf9853706441ab555261250123a0f17ebb67a27aa84504466545085",
+     "rora-frontend/src/blocks/features/reader/readerWorkFileStage.js": "66f2bbae3d0b3c6e9e3d3928760b0e54b65c01c8d434583bc16f4c232313a0e2"
+   }
+ }

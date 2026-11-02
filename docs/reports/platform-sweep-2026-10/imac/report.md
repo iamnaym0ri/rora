@@ -947,3 +947,19 @@ by unchanged source. No social content or production change; no new defect.
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/client-parity-7dfa382b.md
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-7dfa382b/
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md
+
+
+## 1 November — PS-FUNC-WEB-068 binding fold reviewed
+
+REVIEW-PASS on85990d77da000e29e3323805effcc92604307da8, only700de4fb..85990d77.
+Two bound hashes equal Androidb5fa62d1;20/20request entries and352/352virtual
+combined bindings match raw Git bytes. All other manifest fields unchanged;
+activationAllowed=false. Product/tests/contracts/migrations unchanged;#1738
+and#1731 carry. This accepts the fold, not068behavior: the forthcoming delta
+client-source still needs guarded build/CI, contract review and parity. Earlier
+#1744 applies to its exact source and limited physical scope. No phone/build/
+production action. PS-3.26 staysin_progress; no installed/live closure.
+
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-85990d77.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-85990d77/
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md
