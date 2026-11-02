@@ -1,0 +1,8 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-ad09d856/source/backend-logic
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  03:28:56
+   Duration  1.21s (transform 339ms, setup 41ms, import 958ms, tests 5ms, environment 0ms)

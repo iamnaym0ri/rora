@@ -1024,3 +1024,10 @@ Full report: client-parity-f147a603.md; evidence/client-parity-f147a603/.
 CHANGES REQUIRED on c7b10e88dfc615594275e44d7a9b71b4baeb92ce (delta from a0e2b791). 734 is fixed-unverified on independently reviewed source/fixtures; prior #1772/#1780 accepted facets carry. Required: 735 Overview own-removed projections, 736 Reader/Showcase own human-held works, and P1 737 Overview mixed-author board previews (071 sibling: held/Only-me/removed/blocked text disclosure). Focused108/108; extended32pass/8fail. Exact-headCI whole backend3929/3929; failures only expected client fold, combined CI still required. No phone/production/product action.
 
 Full report: `server-review-c7b10e88.md`; evidence `evidence/server-review-c7b10e88/`.
+
+
+## 2 November 2026 — server delta ad09d856
+
+CHANGES REQUIRED on ad09d85645d098d7c17944c81ba625fc9da0c48d, delta fromc7b10e88: newP2 PS-TEST-API-738, changed scheduler test exits onjobstart beforedurablecompletion. Exact-headwholeCI3949/3950 fails; independentdeterministicboundary1/1 confirmsrace. Productfacets accepted: 735/736/737 now fixed-unverified: Overview foreign preview authority, common owner removal projection, and author-only held recipe work. Expanded071 sibling audit accepted within source/fixture scope;072watch functional error remains for coordinator. Focused51/51, Overview13/13, expanded72/72 including all8former failures.356composedbindings exact;activationfalse. No migration, phone, build or production action. Source/fixture clientparity#1788 accepted for assembly; physical731/733 belongs to2.2.3ios-release, not a separate retry.
+
+Full report: `server-review-ad09d856.md`; evidence `evidence/server-review-ad09d856/`.

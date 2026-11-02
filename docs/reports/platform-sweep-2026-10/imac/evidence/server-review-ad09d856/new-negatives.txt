@@ -1,0 +1,96 @@
+
+// Append to the exact-source heldPostReads harness after the carried reviewer extension.
+describe('Independent ad09d856 authority and owner-projection boundaries', () => {
+  const overviewBoards = viewer => call(contentReview.getSubaccountContent, {viewer,params:{subaccountId:String(viewer)},query:{contentType:'boards'}});
+  test('Overview denies a private foreign author until both personas follow each other', async () => {
+    subOf(PA).acc_settings={settings:{privacy:{accountPrivate:true}},following:[]};
+    expect(JSON.stringify((await overviewBoards(PB)).body)).not.toContain('post 5001');
+    subOf(PB).acc_settings={following:[String(PA)]};
+    expect(JSON.stringify((await overviewBoards(PB)).body)).not.toContain('post 5001');
+    subOf(PA).acc_settings.following=[String(PB)];
+    expect(JSON.stringify((await overviewBoards(PB)).body)).toContain('post 5001');
+    world.blocked.add(`${B}:${A}`);
+    expect(JSON.stringify((await overviewBoards(PB)).body)).not.toContain('post 5001');
+  });
+  test.each(['rora_posts','moderation_subject_state','verse_board_items','verse_sub_accounts'])('Overview lookup failure %s never returns saved content', async table => {
+    world.failing.add(table);
+    const r=await overviewBoards(PB);
+    expect(r.statusCode).toBeGreaterThanOrEqual(400);
+    expect(JSON.stringify(r.body)).not.toContain('[sweep-test]');
+  });
+  test('Overview drops a deleted post while its saved association remains', async () => {
+    world.tables.rora_posts=world.tables.rora_posts.filter(p=>p.id!==5001);
+    const r=await overviewBoards(PB);expect(r.statusCode).toBe(200);
+    expect(r.body.items.flatMap(b=>ids(b.items))).not.toContain(5001);
+    expect(JSON.stringify(r.body)).not.toContain('5001.png');
+  });
+  test('Overview duplicate own removed previews stay on both boards and expose no Symbol', async () => {
+    world.tables.verse_board_items=world.tables.verse_board_items.filter(x=>x.board_id!==91);
+    for(const boardId of [91,93]) {
+      if(boardId===93)world.tables.verse_boards.push({...world.tables.verse_boards[0],id:93});
+      world.tables.verse_board_items.push({id:boardId,board_id:boardId,post_id:5004,sort_index:0,added_at:T(49)});
+    }
+    const r=await overviewBoards(PA);expect(r.statusCode).toBe(200);
+    expect(r.body.items.map(b=>b.id).sort()).toEqual([91,93]);
+    for(const b of r.body.items) {
+      expect(ids(b.items)).toEqual([5004]);expect(b.items[0].mediaUrl).toBeNull();
+      expect(b.items[0]._moderation.viewerVisibility).toBe('removed_notice');
+      expect(Object.getOwnPropertySymbols(b.items[0])).toEqual([]);
+    }
+  });
+  test('mixed-author exported authority does not manufacture ownership from item user_id', async () => {
+    const result=await verseService.readPostItemsWithAuthority([
+      {id:5003,user_id:B,caption:'[sweep-test] forged'},
+      {id:8001,subAccId:PB,caption:'[sweep-test] own'},
+      {id:99999,user_id:B,caption:'[sweep-test] missing'},
+    ],subOf(PB),{verseType:'aesthetics'});
+    expect(ids(result)).toEqual([8001]);expect(result[0]._moderation.viewerVisibility).toBe('under_review_notice');
+  });
+  test('ranked self-Verse feed preserves membership and block denial with candidates available', async () => {
+    world.candidates=true;
+    let r=await call(verseService.getFeed,{viewer:SD,scope:SELF});
+    expect(JSON.stringify(r.body)).not.toContain('[sweep-test]');
+    world.blocked.add(`${B}:${A}`);
+    r=await call(verseService.getFeed,{viewer:SB,scope:SELF});
+    expect(JSON.stringify(r.body)).not.toContain('[sweep-test]');
+  });
+  test.each(['rora_posts','moderation_subject_state'])('candidate reader fails closed for %s', async table => {
+    world.candidates=true;world.failing.add(table);
+    const r=await call(verseService.getFeed,{viewer:SB,scope:SELF});
+    expect(r.statusCode).toBeGreaterThanOrEqual(400);expect(JSON.stringify(r.body)).not.toContain('[sweep-test]');
+  });
+  test('board matches do not reveal a self-Verse owner_only target to an ordinary member', async () => {
+    const r=await call(verseService.getPostFocusBoardMatches,{viewer:SB,scope:SELF,query:{postId:'6003'}});
+    expect(r.statusCode).toBe(404);expect(JSON.stringify(r.body)).not.toContain('[sweep-test]');
+  });
+  test('self-Verse related strip excludes another author owner_only and archived rows', async () => {
+    world.candidates=true;
+    const r=await call(verseService.getFeedItem,{viewer:SB,scope:SELF,query:{postId:'6001'}});
+    expect(r.statusCode).toBe(200);expect(r.body.post.id).toBe(6001);
+    for(const postId of [6003,6004,6005,6006])expect(JSON.stringify(r.body.related)).not.toContain(`[sweep-test] post ${postId}`);
+  });
+  test('explore trending and emergent candidates exclude hidden or blocked authors', async () => {
+    const model=await import('../verseArch/verseModel.js');
+    const active=vi.spyOn(model,'getActiveEmergentAesthetics').mockResolvedValue([]);
+    const profile=vi.spyOn(model,'getFeedUserProfile').mockResolvedValue(null);
+    const supply=vi.spyOn(model,'getTrendingSupply').mockResolvedValue({distinctActors:10,eligiblePosts:20,impressions:100,windowHours:168});
+    try {
+      world.candidates=true;
+      let r=await call(verseService.getAestheticExplore,{viewer:SB,scope:SELF,query:{verseType:'aesthetic_club',verseId:'41'}});
+      expect(r.statusCode).toBe(200);
+      for(const postId of [6003,6004,6005,6006])expect(JSON.stringify(r.body)).not.toContain(`${postId}.png`);
+      expect(r.body.trending.length).toBeGreaterThan(0);
+      world.blocked.add(`${B}:${A}`);
+      r=await call(verseService.getAestheticExplore,{viewer:SB,scope:SELF,query:{verseType:'aesthetic_club',verseId:'41'}});
+      expect(r.statusCode).toBe(200);expect(r.body.trending).toEqual([]);
+      expect(r.body.emergent).toEqual([]);
+    } finally { active.mockRestore();profile.mockRestore();supply.mockRestore(); }
+  });
+  test('recipe owner view is recalculated after hold becomes removal, and never admits another viewer', async () => {
+    const rows=world.tables.rora_posts.filter(p=>p.id===5005);
+    expect(ids(await recipeReview.filterRecipePublicationRows(rows,A))).toEqual([5005]);
+    expect(await recipeReview.filterRecipePublicationRows(rows,null)).toEqual([]);
+    world.tables.moderation_subject_state.find(s=>s.subject_id==='5005').visibility_state='removed';
+    for(const viewer of [A,B,null])expect(await recipeReview.filterRecipePublicationRows(rows,viewer)).toEqual([]);
+  });
+});

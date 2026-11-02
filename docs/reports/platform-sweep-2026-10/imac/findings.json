@@ -737,7 +737,7 @@
     "workstream": "B",
     "surface": "api",
     "severity": "P2",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "owner_decision_needed": false,
     "id": "PS-FUNC-API-735",
@@ -748,15 +748,18 @@
       "C/fixture: real getPanelDataDirect and getSubaccountContent handlers: own removed post5004 has no removal notice in panel/board preview; posts branch retains mediaUrl. Three regressions fail. Different account still gets403.",
       "docs/reports/platform-sweep-2026-10/imac/server-review-c7b10e88.md",
       "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-c7b10e88/reviewer-extension.txt",
-      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-c7b10e88/independent.txt"
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-c7b10e88/independent.txt",
+      "C/source and fixture @ ad09d85645d098d7c17944c81ba625fc9da0c48d: independent delta review accepts correction; focused51/51, Overview contract13/13, expanded real-handler/shared-helper regression suite72/72. All eight prior failures pass. No live or physical proof.",
+      "docs/reports/platform-sweep-2026-10/imac/server-review-ad09d856.md",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-ad09d856/independent.txt"
     ],
-    "proposed_fix": "Required for 2.2.3: apply common owner moderation projection to genuine own posts throughout Overview and nested board previews; redact every removed media alias, preserve held content. Mixed-author boards first need the reader rule in737. Main changes already authorized; no new owner approval."
+    "proposed_fix": "Source correction independently accepted at ad09d856; preserve all reader restrictions and owner projection. Live and physical closure remains for the granted 2.2.3 release. Overview owner removed posts now use the common removal notice and clear mediaUrl."
   },
   {
     "workstream": "B",
     "surface": "api",
     "severity": "P2",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "owner_decision_needed": false,
     "id": "PS-FUNC-API-736",
@@ -767,15 +770,18 @@
       "C/fixture: real shared helper receives own automated-held5003 and human-held5005, returns only5003. Other-viewer hold exclusion and removed-content negatives pass. Shared-helper proof, not full recipe-handler or physical proof.",
       "docs/reports/platform-sweep-2026-10/imac/server-review-c7b10e88.md",
       "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-c7b10e88/reviewer-extension.txt",
-      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-c7b10e88/independent.txt"
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-c7b10e88/independent.txt",
+      "C/source and fixture @ ad09d85645d098d7c17944c81ba625fc9da0c48d: independent delta review accepts correction; focused51/51, Overview contract13/13, expanded real-handler/shared-helper regression suite72/72. All eight prior failures pass. No live or physical proof.",
+      "docs/reports/platform-sweep-2026-10/imac/server-review-ad09d856.md",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-ad09d856/independent.txt"
     ],
-    "proposed_fix": "Required for 2.2.3: preserve permitted author-held/quarantined works as posted to the author only. Keep membership, visibility, lifecycle and safety restrictions; never expose held rows to other viewers or raw removed metadata. Add recipe fixtures for both hold classes and denied/error boundaries."
+    "proposed_fix": "Source correction independently accepted at ad09d856; preserve all reader restrictions and owner projection. Live and physical closure remains for the granted 2.2.3 release. The real shared recipe helper retains permitted author automated/human holds only; removed remains absent. Full recipe touch/byte proof is separate."
   },
   {
     "workstream": "A",
     "surface": "api",
     "severity": "P1",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "PS-SEC-API-071"
     ],
@@ -788,8 +794,32 @@
       "C/fixture: real handler/model queries with synthetic persistent saved associations return HTTP200 original captions/media references for four foreign-author cases: held8001, Only-me5002, removed5004, blocked5001. Four exclusion assertions fail. No production or media-byte bypass claim.",
       "docs/reports/platform-sweep-2026-10/imac/server-review-c7b10e88.md",
       "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-c7b10e88/reviewer-extension.txt",
-      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-c7b10e88/independent.txt"
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-c7b10e88/independent.txt",
+      "C/source and fixture @ ad09d85645d098d7c17944c81ba625fc9da0c48d: independent delta review accepts correction; focused51/51, Overview contract13/13, expanded real-handler/shared-helper regression suite72/72. All eight prior failures pass. No live or physical proof.",
+      "docs/reports/platform-sweep-2026-10/imac/server-review-ad09d856.md",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-ad09d856/independent.txt"
     ],
-    "proposed_fix": "Required for 2.2.3: apply the full corrected Verse-board reader authority to Overview mixed-author previews before projecting genuine own items. Preserve ownership gate and fail-closed behavior. Test held/private/removed/blocked/missing/deleted/error cases. Correct sibling audit and close original071 only after all readers are covered."
+    "proposed_fix": "Source correction independently accepted at ad09d856; preserve all reader restrictions and owner projection. Live and physical closure remains for the granted 2.2.3 release. Overview saved previews pass reader authority before genuine own projection; independent private-author, mutual-follow, blocked, missing, lookup-error and forged-owner tests pass. Expanded071 sibling audit accepted on source/fixtures, with072 watch-page functionality left to coordinator."
+  },
+  {
+    "id": "PS-TEST-API-738",
+    "workstream": "D",
+    "surface": "api",
+    "title": "Changed scheduler proof waits for job start instead of durable completion and fails exact-head CI",
+    "criterion": "PLATFORM-SWEEP r3 C6/PS-SEC-API-055 CI gate; coordinator server-only CI exception excludes backend failures; review pinned 2 November 2026",
+    "severity": "P2",
+    "evidence": [
+      "backend-logic/tests/essentialScheduler.test.mjs:20,28-31 @ ad09d85645d098d7c17944c81ba625fc9da0c48d: runs increments before asynchronous job completion; new poll exits on runs===2 then queries last_succeeded_at.",
+      "backend-logic/roraArch/services/accountLifecycleScheduler.js:70-73 @ ad09d85645d098d7c17944c81ba625fc9da0c48d: scheduler awaits job.run before persisting succeeded.",
+      "C/D exact-head CI run41419503370 job125191381282: line31:145 expected null to be truthy;272/273files,3949/3950tests pass.",
+      "C/fixture independent actual scheduler with deferred job and mocked lease: runs===2 while last_succeeded_at null; success recorded only after job resolves;1/1.",
+      "docs/reports/platform-sweep-2026-10/imac/server-review-ad09d856.md",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-ad09d856/ci.json",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-ad09d856/scheduler-boundary-run.txt"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Wait boundedly for durable completion or await the success transition, retaining backoff/count/recovery/lease/grant assertions and settling in-flight fixture work before cleanup. Publish corrected source with exact-head whole-suite CI green; no gate weakening. Product735/736/737/071 facets accepted and carry.",
+    "owner_decision_needed": false
   }
 ]

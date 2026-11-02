@@ -1,82 +1,87 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — server c7b10e88 reviewed; three corrections required
+## 1. RESUME HERE — ad09d856 product facets accepted; CI correction738 required
 
-Phase 3 r3 / imac-review-server, execution imac-mvz08nk1-nprhk.
-Input #1786, causation 4c8e2355-8736-4281-a8d3-faad86d8ea4d.
-Exact reviewed source c7b10e88dfc615594275e44d7a9b71b4baeb92ce, fetched from
-origin/server/platform-sweep-22. Delta a0e2b791..c7b10e88 only, plus directed
-sibling audit. This docs checkpoint is on ios/platform-sweep.
+Phase3 r3 / imac-review-server, execution imac-mvz1r4o9-gwvjs.
+Input#1793, causation1a9d9399-5ab8-4603-92e5-c398a6faebb2.
+Exact source ad09d85645d098d7c17944c81ba625fc9da0c48d fetched from
+origin/server/platform-sweep-22. Reviewed ONLY c7b10e88..ad09d856 plus the
+directed071 sibling-audit cross-check. Docs checkpoint on ios/platform-sweep.
 
-Prepared ONE changes-required handoff, dedup imac-server-c7b10e88-cr735736737-r3-v1.
-On retry first establish whether delivered; do not duplicate work or post.
-Last delivered server verdict #1780 CR a0e2b791 (docs81c088cee); client parity
-#1788 blocked f147a603 (docsa51318148). Last phone receipt #1763 installedR2.2.2.
+Prepared ONE changes-required satisfies server-review, dedup
+imac-server-ad09d856-cr738-r3-v1. On retry first confirm delivery;
+if owed, publish without redoing work. Last delivered server verdict #1791
+CRc7b10e88 (docs630e19bd); earlier accepted #1772/#1780/#1791 facets carry.
+Last client parity #1788 source/fixture f147a603 is NOW ACCEPTED for assembly
+by coordinator08:44Z (#297). Last phone receipt #1763 installedR2.2.2.
 
-COMPLETED: 734 source correction accepted, proposed fixed-unverified. Original
-three removal regressions pass. Duplicate-board ordering, human-held author-only,
-forged item ownership and pool authority/error negatives pass. 071 pool correction
-accepted in GET /verses/posts; tracker call-site only, not full handler proof.
-#1772 carries 732/070/069, migrations28/29/portal; #1780 accepted facets carry.
-No migration/product/native/client edits, install, phone or production action.
+COMPLETED: 735/736/737 proposed fixed-unverified on independently reviewed
+source/fixture. Overview mixed-author previews pass canonical reader authority
+before genuine owner projection, then lifecycle/blocks/privacy. Own removed
+posts are redacted everywhere directed; own held recipe works retained only
+for author. Complete071 sibling audit cross-checked, new candidate/Focus/
+related/trending/emergent/by-id/watch/legacyMain corrections accepted.
+Prior734/profile/board/saved/pool facets carry. No new migration.
 
-REQUIRED for2.2.3 (not an owner question):
-735 P2: Overview verse.feed.recent + subaccount posts/boards must project removed
-own content to generic notice, clearing all media aliases; retain permitted holds.
-736 P2: Reader/Showcase shared filter drops own human-held/quarantined work; retain
-it for author only while preserving all reader and safety restrictions.
-737 P1 / supersedes071: Overview contentType=boards exposes another author's held,
-Only-me, removed and blocked posts via saved previews. Owning board is not owning
-posts. Apply full reader authority before projecting genuine own items; don't give
-projectOwnPosts a mixed-author list (missing user_id is filled by that helper).
-Coordinator08:40Z requires735/736;737 independently found in requested sibling audit.
+EVIDENCE: focused51/51; Overview contract13/13; prior extension57/57; final
+expanded72/72 (15 new boundaries). All8 prior regressions pass. The first
+Explore negative lacked its supply stub; corrected harness, final pass; no
+product defect. Five input hashes exact;356bindings match server+8reviewed
+Android blobs atf147a603, only verseService binding changes; activationfalse.
+Contract cs6-send-2026-11-02.9; fixture unchangedf3a1ada4. Exact-headCI in
+ci.json:12success/4failure/2configuredskips.3failures are Androidbindings/
+POST_CREATED exceptions. The4th is NOTexcepted: wholebackend3949/3950 fails
+essentialScheduler.test.mjs:31:145 last_succeeded_at null. New738P2: changed
+wait exits on runs===2 (jobstart), before awaitedwork and succeededleasewrite.
+Independent actualscheduler/deferredjob/mocklease1/1 provesrace. Required:
+boundedwaitfordurablecompletion, keepallassertions, settlefixtureworkbefore
+cleanup; newsource/exact-headCIgreen. Do not rerun until luck or weaken gate.
+Combined assembly must pass all jobs. No guard weakened. Source/fixture is not live.
+Report server-review-ad09d856.md; evidence/server-review-ad09d856/.
 
-EVIDENCE: five input hashes exact; focused108/108; extended32pass/8fail = 3x735,
-1x736,4x737. Fixture real handlers/models; recipe helper only. No live/byte proof.
-356 bindings exact in composed source; only verseService binding changed,
-activationAllowed=false. CI13success/3fold-fail/2configuredskips, whole272files
-3929/3929. Failures only eight Android binding entries and POST_CREATED. Combined
-release still needs all-greenCI. Report server-review-c7b10e88.md and matching
-evidence directory. Skills:none; GitHub read-only CI. MAIN UI TOUCHED:none authored.
-Five inherited untracked entries preserved. PS-3.01/3.11/3.26 stay in_progress.
+UNRESOLVED:072watch allowed-read500 is server-disclosed, coordinator decides;
+this review does not accept its risk or claim watch functionality. Server's
+comments-by-id and ids/counts observations,067 carry separately. Live071/737/
+735/736/732/070/069 and physical731/733 await combined2.2.3release. No phone,
+production, build, dependency install, product/native/shared edit or useremail.
+Skills:none; GitHubread-onlyCI. MAIN UI TOUCHED:noneauthored; reviewed approved
+MainOverview and legacyMainfeed authority corrections. Five inheriteduntracked
+entries preserved. PS-3.01/3.11/3.26 remainin_progress.
 
-## 2. Next steps and independent phone prerequisite
+## 2. Next steps — no standalone physical parity retry
 
-Server: correct735/736/737 together, refresh affected bindings/fixtures and audit,
-publish one delta. Carry accepted facets. No deploy or production migration in relay.
-No closure of071 until737 reader gap fixed. 732/070/069 live proofs remain grant-gated.
+Server corrects738 ONLY, publishes newsource with exact-headCIgreen; carry
+all735/736/737/071acceptedfacets. Android productintegration cancarry; no
+contract/fixturechange required. Coordinator resolves072; assembly waits
+for correctedsource reviewpass. Carry accepted
+facets. No production action via relay. Build/install release ONLY exact combinedR
+with deploy-verified and phones-available, check_go before each side effect.
 
-Phone parity #1788 is a separate task, exact client f147a603bdddcc5e4b3a200181e975c6bc0e6abc,
-native35b27392b4df3f7147fbccf2111988492968991c (42files equal client/current).
-Source55/55 and isolated browser14/14 passed, zero external requests/errors.
-CI all3workflows pass (9jobs,2configuredskips); local356bindings exact. 731/733
-source fixes accepted, physical pending. #1744/#1755 unchanged facets carry.
+IMPORTANT coordinator08:44Z: source/fixture parity#1788 ACCEPTED for2.2.3;
+do NOT retry physical now. 733empty-room keyboard and731direct-focus deletion
+move into2.2.3ios-release afterdeploy (oneinstall). Phone automation prerequisite
+was not proven: at08:30:25Z WDA failed "Timed out while enabling automation mode."
+No screen/fresh preservation observed; no install. Runner and8100/9100 stopped.
+Owner offered to enter code ondevice whenprompted; never ask code intext.
 
-At08:30:25Z WDA failed: "Timed out while enabling automation mode." No screen or
-fresh preservation was observed; NO install attempted. WDA/runner/USB8100/9100
-stopped. Owner now says they can enter the code when prompted. This is willingness,
-not proof device unlocked/automation enabled. Next authorized phone turn may trigger
-prompt, then owner enters code ONDEVICE. Never request code in text. Current server
-review deliberately did not start phone automation or widen task scope.
-
-Reuse already prepared artifact; no rebuild:
+Prior candidatef147a603bdddcc5e4b3a200181e975c6bc0e6abc and native
+35b27392b4df3f7147fbccf2111988492968991c passed focused55/55/browser14/14,
+zeroexternalrequests, sourceCI9executedpasses/2configuredskips.
+Its prepared developmentZIP is HISTORICAL, not the combinedRreleaseartifact:
 .b6-builds/parity223-f147a603/Rora-f147a603.app.zip
 sha25634f60c1f2d0e83ee5b7bb334295cdc3068864eb4d50e208cbbbd38bb8fc1bed9.
-ONE ordinary mobile+signed Debug build completed under check_go. Xcode26.3/SDK26.2,
-iPhoneonly1.0.0(1), normal https://rorasocial.com, SIWA+AgeRange,15privacytypes,
-154assets. App7b21bf8bea1d4f0e05ccb215cb23ecb63c61dd39d94e338edca0d008059ee410;
-dylib3f54f972248cf3cfcc000de3679134af48e556ae082b661ce94d81a0bfae0b2a.
-Report client-parity-f147a603.md; evidence/client-parity-f147a603/signed-build.json.
+Xcode26.3/SDK26.2/iPhoneonly1.0.0(1), https://rorasocial.com,SIWA+AgeRange,
+15privacytypes,154assets. Reportclient-parity-f147a603.md.
 
-On authorized parity retry: fresh account28/session/installed assets and all drafts,
-failed actions/journal/push/pending work before install. check_go ios-install;
-ONE in-place install then preservation read. Check733 empty-room native keyboard
-and731 benign own-post direct-focus deletion. Existing joined test surfaces only,
-[sweep-test] prefix, generated files, ledger/reverse. No Main post, AppleID, consent,
-call, account switch, network change. Stop on prompt or another foreground app.
-Return Feed, stopWDA. LiveAPI remainsR2.2.2a69e9868;732 roomimages await2.2.3deploy.
-No replay of prior post3500, roomfb50206e-619a-4715-92de-7c4737334b95,
-LookIntode144e99-e079-4841-b123-e54ec718cdfa; allalreadyremoved once.
+At next authorizedrelease: freshaccount28/session/installedassets and ALLdrafts,
+failedactions/journal/push/pendingwork; foreground/owner-usecheck. check_go
+build/install, ordinary in-placeinstall only. Check733native roomkeyboard and
+731benignowntestpost/direct-focusdelete plus requestedliveauthor-held732proof.
+Existingjoinedtestsurfaces only,[sweep-test],generatedfiles,ledger/reverse.
+No Mainpost,AppleID,consent,call,accountswitch,networkchange. Stop onprompt or
+otherapp. ReturnFeed,stopWDA. LiveAPI/lastknownphone remainsR2.2.2a69e9868.
+Neverreplay post3500,roomfb50206e-619a-4715-92de-7c4737334b95,
+LookIntode144e99-e079-4841-b123-e54ec718cdfa; alreadyremoved once.
 
 ## 3. Last known installed artifact and preservation (prior receipt; fresh read pending)
 
