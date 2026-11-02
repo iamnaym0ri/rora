@@ -1,0 +1,129 @@
+{
+  "at": "2026-11-02T05:43:05.793Z",
+  "evidence": "native + passive CDP network + read-only DOM",
+  "mode": "pick",
+  "target": "sweep-r222-post.png",
+  "requests": [
+    {
+      "at": 1793598189683,
+      "monotonic": 82504.323632,
+      "method": "POST",
+      "path": "/verses/aesthetic/posts/uploads/4e001e16-b5cd-491b-911f-798d37892b5a/0/status",
+      "payload": {
+        "source": {
+          "type": "image/png",
+          "size": 7681,
+          "sha256": "3485cd8ed589fa5f083f649b324b6d2cdaca7e2844c15c7f3f04f64054ab29d5"
+        }
+      },
+      "tagged": false,
+      "httpStatus": 200,
+      "responseAt": 1793598190764,
+      "response": {
+        "contract": "composer-stage-2026-11-01.2",
+        "state": "absent"
+      },
+      "completedAt": 1793598190779
+    },
+    {
+      "at": 1793598190766,
+      "monotonic": 82505.404731,
+      "method": "POST",
+      "path": "/verses/aesthetic/posts/uploads/4e001e16-b5cd-491b-911f-798d37892b5a/0",
+      "httpStatus": 201,
+      "responseAt": 1793598192325,
+      "response": {
+        "contract": "composer-stage-2026-11-01.2",
+        "state": "stored",
+        "media": {
+          "slot": 0,
+          "source": {
+            "type": "image/png",
+            "size": 7681,
+            "sha256": "3485cd8ed589fa5f083f649b324b6d2cdaca7e2844c15c7f3f04f64054ab29d5"
+          }
+        }
+      },
+      "completedAt": 1793598192334
+    }
+  ],
+  "samples": [
+    {
+      "at": 1793598189617,
+      "route": "/verse/aesthetics/compose",
+      "query": "",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": true,
+          "empty": false
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793598204353,
+      "route": "/verse/aesthetics/compose",
+      "query": "",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": true,
+          "empty": false
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    }
+  ],
+  "recipientObserved": false,
+  "intentAt": 1793598186094,
+  "native": {
+    "evidence": "native",
+    "at": "2026-11-02T05:43:09.590Z",
+    "ok": true,
+    "action": "tapnode",
+    "node": {
+      "text": "sweep-r222-post.png",
+      "desc": "",
+      "id": "title",
+      "cls": "TextView",
+      "pkg": "com.google.android.documentsui",
+      "at": [
+        836,
+        1197
+      ],
+      "size": [
+        287,
+        53
+      ]
+    },
+    "alternatives": 0,
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  "actionFinishedAt": 1793598189599,
+  "finishedAt": 1793598204651,
+  "sampleCompression": {
+    "originalCount": 54,
+    "retainedCount": 2,
+    "rule": "first, last and every state transition; only identical intervening states omitted",
+    "rawSha256": "57d0901c138e05aa11db47de9c0b26aa34e925c4b54d3f784f32fa0b512b08eb"
+  }
+}

@@ -1,0 +1,180 @@
+{
+  "at": "2026-11-02T05:45:36.227Z",
+  "evidence": "native + passive CDP network + read-only DOM",
+  "mode": "tap",
+  "target": "[...document.querySelectorAll(\"[role=dialog] button\")].find(e=>e.textContent===\"Remove\")",
+  "requests": [
+    {
+      "at": 1793598337159,
+      "monotonic": 82651.396798,
+      "method": "DELETE",
+      "path": "/verses/aesthetic/posts/3501",
+      "httpStatus": 200,
+      "responseAt": 1793598337998,
+      "response": {
+        "ok": true,
+        "postId": 3501
+      },
+      "completedAt": 1793598338011
+    },
+    {
+      "at": 1793598338022,
+      "monotonic": 82652.666564,
+      "method": "GET",
+      "path": "/verses/feed",
+      "httpStatus": 200,
+      "responseAt": 1793598339009,
+      "completedAt": 1793598339011
+    },
+    {
+      "at": 1793598338024,
+      "monotonic": 82652.667125,
+      "method": "GET",
+      "path": "/verses/feed/item",
+      "httpStatus": 404,
+      "responseAt": 1793598338554,
+      "completedAt": 1793598338556
+    },
+    {
+      "at": 1793598339051,
+      "monotonic": 82653.690836,
+      "method": "POST",
+      "path": "/verses/feed/event",
+      "payload": {
+        "verseId": 1,
+        "postId": "3444"
+      },
+      "tagged": false,
+      "httpStatus": 200,
+      "responseAt": 1793598339717,
+      "response": {
+        "ok": true
+      },
+      "completedAt": 1793598339724
+    },
+    {
+      "at": 1793598339052,
+      "monotonic": 82653.691625,
+      "method": "POST",
+      "path": "/verses/feed/event",
+      "payload": {
+        "verseId": 1,
+        "postId": "3443"
+      },
+      "tagged": false,
+      "httpStatus": 200,
+      "responseAt": 1793598339719,
+      "response": {
+        "ok": true
+      },
+      "completedAt": 1793598339725
+    },
+    {
+      "at": 1793598339054,
+      "monotonic": 82653.692508,
+      "method": "POST",
+      "path": "/verses/feed/event",
+      "payload": {
+        "verseId": 1,
+        "postId": "3432"
+      },
+      "tagged": false,
+      "httpStatus": 200,
+      "responseAt": 1793598339718,
+      "response": {
+        "ok": true
+      },
+      "completedAt": 1793598339724
+    },
+    {
+      "at": 1793598339054,
+      "monotonic": 82653.69337,
+      "method": "POST",
+      "path": "/verses/feed/event",
+      "payload": {
+        "verseId": 1,
+        "postId": "3431"
+      },
+      "tagged": false,
+      "httpStatus": 200,
+      "responseAt": 1793598339715,
+      "response": {
+        "ok": true
+      },
+      "completedAt": 1793598339725
+    }
+  ],
+  "samples": [
+    {
+      "at": 1793598337165,
+      "route": "/verse/aesthetics/feed/item",
+      "query": "?postId=3501",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793598338000,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793598339132,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793598352148,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    }
+  ],
+  "recipientObserved": false,
+  "targetCheck": {
+    "guard": true,
+    "disabled": false,
+    "onTop": true,
+    "x": 909,
+    "y": 2080
+  },
+  "intentAt": 1793598336538,
+  "native": {
+    "evidence": "native",
+    "at": [
+      909,
+      2080
+    ],
+    "ok": true,
+    "action": "tap",
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  "actionFinishedAt": 1793598337157,
+  "finishedAt": 1793598352443,
+  "sampleCompression": {
+    "originalCount": 55,
+    "retainedCount": 4,
+    "rule": "first, last and every state transition; only identical intervening states omitted",
+    "rawSha256": "f5f22ed11f91a80bb4df1b746540fef44aa63263d65b8b8245531b8ed5adf37b"
+  }
+}

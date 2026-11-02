@@ -1,0 +1,175 @@
+{
+  "at": "2026-11-02T05:57:28.534Z",
+  "evidence": "native + passive CDP network + read-only DOM",
+  "mode": "tap",
+  "target": "document.querySelector(\"[aria-label=\\\"Confirm: Delete message\\\"]\")",
+  "requests": [
+    {
+      "at": 1793599049436,
+      "monotonic": 83363.690344,
+      "method": "DELETE",
+      "path": "/verses/chat/messages/236decfd-e8a3-43b3-8f0c-ddb68e3749cd",
+      "payload": {
+        "verseId": 1
+      },
+      "tagged": false,
+      "httpStatus": 200,
+      "responseAt": 1793599050064,
+      "response": {
+        "ok": true,
+        "messageId": "236decfd-e8a3-43b3-8f0c-ddb68e3749cd"
+      },
+      "completedAt": 1793599050072
+    },
+    {
+      "at": 1793599050066,
+      "monotonic": 83364.718755,
+      "method": "GET",
+      "path": "/verses/chat/messages",
+      "httpStatus": 200,
+      "responseAt": 1793599050672,
+      "completedAt": 1793599050678
+    },
+    {
+      "at": 1793599051132,
+      "monotonic": 83365.783738,
+      "method": "GET",
+      "path": "/verses/chat/messages",
+      "httpStatus": 200,
+      "responseAt": 1793599051912,
+      "completedAt": 1793599051914
+    },
+    {
+      "at": 1793599054421,
+      "monotonic": 83369.074228,
+      "method": "GET",
+      "path": "/verses/chat/messages",
+      "httpStatus": 200,
+      "responseAt": 1793599055030,
+      "completedAt": 1793599055034
+    },
+    {
+      "at": 1793599057541,
+      "monotonic": 83372.190635,
+      "method": "GET",
+      "path": "/verses/chat/messages",
+      "httpStatus": 200,
+      "responseAt": 1793599058259,
+      "completedAt": 1793599058260
+    },
+    {
+      "at": 1793599060768,
+      "monotonic": 83375.422807,
+      "method": "GET",
+      "path": "/verses/chat/messages",
+      "httpStatus": 200,
+      "responseAt": 1793599061415,
+      "completedAt": 1793599061417
+    },
+    {
+      "at": 1793599061262,
+      "monotonic": 83375.913154,
+      "method": "POST",
+      "path": "/verses/chat/presence/heartbeat",
+      "payload": {
+        "verseId": 1
+      },
+      "tagged": false,
+      "httpStatus": 200,
+      "responseAt": 1793599061833,
+      "response": {
+        "ok": true,
+        "routing": {
+          "reason": "authoritative_target"
+        }
+      },
+      "completedAt": 1793599061846
+    },
+    {
+      "at": 1793599063923,
+      "monotonic": 83378.575003,
+      "method": "GET",
+      "path": "/verses/chat/messages"
+    }
+  ],
+  "samples": [
+    {
+      "at": 1793599049440,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793599050224,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793599064326,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    }
+  ],
+  "recipientObserved": false,
+  "targetCheck": {
+    "guard": true,
+    "disabled": false,
+    "onTop": true,
+    "x": 776,
+    "y": 1787
+  },
+  "intentAt": 1793599048829,
+  "native": {
+    "evidence": "native",
+    "at": [
+      776,
+      1787
+    ],
+    "ok": true,
+    "action": "tap",
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  "actionFinishedAt": 1793599049434,
+  "finishedAt": 1793599064620,
+  "sampleCompression": {
+    "originalCount": 55,
+    "retainedCount": 3,
+    "rule": "first, last and every state transition; only identical intervening states omitted",
+    "rawSha256": "cd08b53b6e2b2a3af21d9eb96dde6a7cf473d1a2736cdf469f0bbd2c63013907"
+  }
+}

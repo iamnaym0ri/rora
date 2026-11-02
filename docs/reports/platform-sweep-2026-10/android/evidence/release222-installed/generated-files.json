@@ -1,0 +1,26 @@
+[
+  {
+    "sha256": "3485cd8ed589fa5f083f649b324b6d2cdaca7e2844c15c7f3f04f64054ab29d5",
+    "file": "sweep-r222-post.png",
+    "bytes": 7681,
+    "content": "generated rectangle circle and tagged text only"
+  },
+  {
+    "sha256": "bb780ea450c6e4f17f14636a4870f1b708e517d51722bcbb9a8b0a1438c78627",
+    "file": "sweep-r222-room.png",
+    "bytes": 7761,
+    "content": "generated rectangle circle and tagged text only"
+  },
+  {
+    "sha256": "82fa27592bdd3014f5acfc867984c1b2ef5a6078515d62d9a19eb6c3e3e1e6ef",
+    "file": "sweep-r222-lookinto.png",
+    "bytes": 8027,
+    "content": "generated rectangle circle and tagged text only"
+  },
+  {
+    "sha256": "f0bc464f4034fc3a75bec04fdb8ec3b1837a1ea504953bc00c52ed146436c757",
+    "file": "sweep-r222-reader.png",
+    "bytes": 7944,
+    "content": "generated rectangle circle and tagged text only"
+  }
+]

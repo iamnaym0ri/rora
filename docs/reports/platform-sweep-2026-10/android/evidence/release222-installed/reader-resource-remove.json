@@ -1,0 +1,10 @@
+{
+  "at": "2026-11-02T06:07:18.066Z",
+  "evidence": "native + passive CDP network + read-only DOM",
+  "mode": "tap",
+  "target": "[...document.querySelectorAll(\"button\")].find(b=>b.textContent.trim()===\"Remove from library\")",
+  "requests": [],
+  "samples": [],
+  "recipientObserved": false,
+  "finishedAt": 1793599638371
+}

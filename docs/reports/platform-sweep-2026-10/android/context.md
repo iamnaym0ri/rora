@@ -2,42 +2,49 @@
 
 ## 1. RESUME HERE
 
-Phase3/release2.2.2 FINAL cumulative candidate with PS-FUNC-WEB-068. Task android-incorporate-server, execution android-mvynh5ou-j51jj, input#1747(7db18dfb-444d-4c87-9fc5-7fe7517c6ae1). Managed branch android/platform-sweep, C:/rw/main-b4. Read ps068-final-client.md. This context's commit is the final candidate; exact-head CI verdict/run IDs and final source SHA are in its client-source handoff. Last completed handoff#1745(856385cd-fc0b-4933-87b6-09202ffb8a8d) requested the two068 bindings at b5fa62d1210453d6cc5ad7d14bcbd085352f9460. That fold is NOW RESOLVED.
+Phase3/release2.2.2 Android install COMPLETED,2November2026UTC. Task android-release, execution android-mvytkypp-qekhk, causation ae956c9b-1bcb-4dfa-9aa9-1f6e362d60cb (#1760). Inputs #1757 release-source,#1760 deploy-verified,#1395 phones-available. Managed C:/rw/main-b4 branch android/platform-sweep. Product HEAD before this documentation commit65c5bb7a531aeea579dd32947528dc7ada789c1c; INSTALLED SOURCE a69e98682a25c5ad6f5e21218ba994c8e9228e5b (server/platform-sweep-22-r), whose frontend equals65c5bb7a. This context's containing commit changes Android reports/evidence ONLY.
 
-Fetched exact85990d77da000e29e3323805effcc92604307da8; both artifact hashes verified; incorporated ONCE at bd537b89a8eb6e5a061c8df7a0a57562e1ddcc39. Two binding lines+server docs only. No bound source changed this turn. Coordinator-permitted unbound Showcase copy now says Image upload recovered, not awaiting review. All other product bytes equal b5fa62d12. Current delta review base7dfa382b983809ab185d643ccb4bc4066b3ffba0; cumulative base9b6e919c8eaa68512aacb5051bcf8b9d3d942e00 includes75d567ee,57bb2008,02be939b,145ef353,7dfa382b,b5fa62d12. Owes ONE client-source after exact-head CI passes; on retry check the receipt first.
+Last completed Android handoff before this turn #1751/client-source65c5bb7a, passed by server#1754 and iMac#1755. Owed at checkpoint: ONE installed/android-installed handoff to server, bound to R, with APK hash and limitations. On retry check whether this execution's handoff already posted. Do not reinstall/replay completed proofs. Read release222-installed.md first and evidence/release222-installed/{verification,timings,preservation-comparison,phone-end}.json.
 
-## 2. Next step
+## 2. Next step / open findings
 
-Server068-only contract re-review and iMac delta parity from7dfa382b. Server#1742 accepted other facets; iMac#1744 passed7dfa382b in its limited physical scope; carry those receipts. After reviews, server assembles2.2.2 with full release CI/proposal; owner grant controls production/install. No further binding request:20/20 cumulative entries resolved,352/352bound,activationAllowed=false,BOUND FILES FINAL:yes.
+Server reconciles same-R iPhone receipt, internal prescreen/cache/release/cleanup logs and these observations. No further Android device action needed now; await scheduled release-findings before product edits:
+- R222-A1: private Aesthetic3501 Create closes to Feed but3501 absent immediately (state/DOM05:43:47). Profilecard seen05:44:14. #286 immediate author-visible completion NOT fully established.
+- R222-A2: own profile viewer3501 showed Image unavailable; later feed-item focus displayed generated image. Cause unknown. Separate from PASSED R221-A2 deletion-focus regression.
+- R222-A3: Reader3502 creation selectedworkroute but Content and identity CP covered it until Close. No scan/review/Done, yet immediate visible return path incomplete.
+- R222-A4: successful room deletion leaves original-message retry seed with own tagged content/stagedMedia/1source descriptor in durable drafts. Two other new envelopes empty.0pendingactions; no directstorageclear.
+- Look Into stage54aa67a1.../0 startsatpick,stored beforeSend,sameref,no secondupload. Internal L2 prescreen cache hit REQUIRES SERVER CORRELATION; phoneHTTP has no cache-hitfield. Exactpost/roomrelease times likewise notclaimed.
 
-Both phones later prove author-normal completion/stages/room guarantees/R221-A2. Look Into MUST prove upload starts on pick AND server-correlated prescreen reuse onSend, then reverse generated test content; storage receipt alone is insufficient. All store/legal/age/SIWA/owner gates carry. No phone/production action authorized in this task.
+PS-3.11/PS-3.26 remain in_progress with Android installed/live evidence. No full release/owneracceptance. Main post creation surface unavailable: reviewedfixture carries.068 remainsfixture-proven. Readerprepublish all-list invisibility andrecipient/nonauthorviewsnot independentlyobserved. Store/legal/age/SIWA/owner gates and TalkBack deferral carry.
 
-## 3. Done, evidence and open IDs
+## 3. Source / build / contracts
 
-068 is source/fixtureimplemented, proposed fixed-unverified pending independent delta review/live proof. Exact frozen slot/source status before retry; published completes without Create, stored permits user-requested same-ref retry, absent/typed410 retires oldoperation, mixed/unknown keeps fence+Check again. Non-422errors including400/403/429/409/503/lost read status immediately, never autoresend/newslot. Submitted subset excludesunusedslots; legacy conservativelyuses savedslots. Submittedrowsnon-evictable. FourVersecomposers48px Check, restorednoFilebytes, account/unmount/destination guards. Recoveredearlierpostrefreshesnormally whilechangedcurrentdraftkept. Main/rooms/Reader/text-onlyunchanged. Details ps068-stage-recovery.md.
+65c5bb7a finalcandidate includes068 frozenpostrecovery; reviews#1754/#1755 carry from7dfa382b. Server85990d77 folded2finalbindings.20cumulativeentriesresolved,352bound,activationAllowed=false,BOUND FILES FINAL:yes. Contractsunchanged:Reader.2,composer.2,cs6-send.5,presend.3,room.4,Hub.3. No bound/productfile editedthisturn.
 
-Rerun175/175focused (includesShowcase30),pipeline63/63,CP05 23/23,Phase6 39/39,lint0errors114inheritedwarnings. Nine negative runs/restored46/46 carry because068bytesidentical. check_go(android-build)=go; ORDINARY BUILD PASS operations18/18,freeze9813/9813,legal352/352,Vite/prerender; privateplane0forbidden. Exact-head CI must pass beforehandoff; receiptthere. FullBackendSuites onlycombinedreleasebranch. Evidence/ps068-final. PS-3.26/PS-3.11in_progress, noinstalled/live2.2.2orowneracceptance.
+R a69e9868 assembled reviewedclient/server/iOS. All6suppliedartifacthashes verified. Snapshot output/release222-installed/source:5148/5148Gitblobs identicalbeforegeneration. Node22.23.4/npm10.9.9 underoutput/ps-release-ci-a1/toolchain;JDK21profile. Exactfrontendlock2105a67b.../backendc71cf5a5...;npmci287/301. android-build/install check_goGO. Ordinarybuild operations18/18,freeze9813/9813,Vitelegalguard,2988modules,privateplane0forbidden,Capsync/Gradlesuccess. No bypass/fixture/dependencyupdate. Prior175focused,pipeline63/63,CP0523/23,Phase639/39/CI carrybyidentity.
 
-Contracts unchanged:Reader.2,composer.2,cs6-send.5,presend.3,room.4,Hub.3. Accepted065/066/#286/Reader/LookInto/R221-A2 carry. OptionalShowcaseP3copyaddressed; deadVersePostNoticebranchunchanged. MAIN UI TOUCHED:none in delta; cumulativeapprovedMainchangescarry. Skills:none.
+APK output/release222-installed/rora-a69e9868-debug.apk,18,538,517bytes,SHA256128471d1960ad7402dac670f6ece570ce6a040ef1b469fc9efe27c48fe795140. Developmentcert2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556. com.rorasocial.app1.0.0/build2,target36/min24.154assets exact,4nativelibraries,0maps/forbidden. Entry/assets/index-DtzxccYt.js. ONE install-r success05:40:22UTC; pulledinstalledAPKsamehash. NOTPlayartifact. Receiptassertion command node docs/reports/platform-sweep-2026-10/android/evidence/release222-installed/verify.mjs passes.
 
-## 4. Phone / preservation state (unchanged this turn)
+## 4. Phone / preservation / never replay
 
-Last installed: exact R2.2.1 e298456f4e6fdee3d46066e6f6bc922e0e666d42, client9b6e919c. APK output/release221/rora-e298456f-debug.apk,18534953bytes,SHA2569a64668356749d07fe5c1897a2b3311bcf979117acb3fe9358c390a3ecd7dd7c. Development signing cert2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556. Packagecom.rorasocial.app1.0.0/build2,target36/min24. Receipt#1693; server#1695 release-verified; iPhone#1692. PS-3.11 remains in_progress; this turn adds no installation evidence.
-
-A16 account30/hack3r preserved. Final1Nov21:54:28.823Z Home, no keyboard, lock or forward. Original5draftkeys intact; all5exact afterinstall. Final4substantive rows exact, pre-existing emptyDMthread2 bookkeeping only refreshed;0actions/0mutations. Journal/mirror a791c6f5ad049e7117be9b0b2f332e027350c05744a39d26189e141fafe97205. Existingpush/session stable, startupadded rora.push.installation.v1 and refreshedCSRF. No phone work this turn.
+A16 SM-A166U now reportsAndroid17. Account30preserved,no switch/logout/dataclear/uninstall/networkchange. Original5draftrows EXACT before/afterinstall/final; session/pushpreserved,startupCSRFrefreshed. Final06:09:43 journal/mirror8f843a7edc0db08fbe4974aa6c11d9031449d6135c5aff6160f8dc2458861cbd,8drafts/0actions/0mutations. Added2emptycomposer envelopes+1taggedoriginal-roomseed above. No pendingUIsend. Final06:09:57.497UTC Home/nokeyboard/forward/lock,ownlockreleased. No settingschange. Never claim zerolocaltestresidue/exactjournalrestoration.
 
 COMPLETED AND REVERSED, NEVER REPLAY:
-- MainDMthread2,30->28, upload92b0d7e5-1b49-4f0f-868b-f88f878b2191/slot0 staged atpick, stored beforeSend, exactlyone send-staged201/message345. Released21:46:31.009613Z; unsentDELETE20021:47:27.297Z; reopenedabsence21:47:44.560Z.
-- AestheticOnlyme post3495/media0986e0e4-b6b4-45a1-a14a-dc0ec980d9bd: create20021:49:27Z, RemoveDELETE20021:51:27Z, freshfeedabsence21:52:19Z. The stalefocus was manuallyclosed only aftercleanup and is now source-fixed. Server#1695 established its hold wasautomated.
-- Both generatedshape PNGs removed fromDownloads withhash/absenceproof21:54:25Z. No Aesthetic draft remains. Allsocialledger reversed. Earlier342/343 and fixtures reversed too.
+- AestheticOnlyme3501/media2fdc713d-85d4-415a-8807-b34979d46d21;stage4e001e16-b5cd-491b-911f-798d37892b5a/0 stored05:43:12.325,Create20005:43:33.293;Delete20005:45:37.998,focusautoclosed/absence. R221-A2passed.
+- LookIntoAestheticthread50a596f5-9edb-40b9-8550-f450a7908417,persona12/account30->persona1/account28. Stage54aa67a1-9abf-4f1f-ad41-26e1e06158e0/0 stored05:49:16.591,keyedSend20005:49:39.682;messaged7847118-a9c8-479b-99fe-b9d0375c7d59 released/fullby05:49:55.584;Delete20005:53:06.708,stateabsent. Nosecondupload.
+- Aestheticnativeroommain/id2,persona12:stagea4a1eec0-dfce-4dc7-b365-294d17c8bd4b/0 stored05:55:50.015,keyedSend20005:56:15.178;message236decfd-e8a3-43b3-8f0c-ddb68e3749cd released/full05:56:29.600;Delete20005:57:30.064,absent. Originalretryseedremainslocal.
+- OwnedBroadR313/persona414:file56935d33-95a1-4ef6-8a3c-b8706249e69d staged06:01:29.355;Create20006:01:30.586/work3502private,awaiting_attached_file/stagehuman. Deletework20006:02:46.074. Resource46b2756c-a178-5375-88db-97596f84b2bf separatelyRemovefromlibrary20006:08:21.222/statusdeleted;absent. Historicalresourcerelease06:01:36.194SERVERclock.
+-4generatedDownloads sweep-r222-{post,room,lookinto,reader}.png hashchecked/removed06:09:34-35. Evidencecopieskept. No useremail/report/call/relationshipchange. Normalread/presence/audit/retention leftintact. Ledgerupdated.
+-All earlierR2.2.1 proofs3495/345 and342/343/335 remainreversed. Predecessore298456fAPK9a646683...keptasoutput/release222-installed/before.apk.
 
 ## 5. Controls / do not redo
 
-Onlyandroid/platform-sweep;all3Vercelguardsfalsebeforepush. No main/prod-pin push,deploy,productionenv/write/SQL,migration,useremail,storeaction,phoneinstall orshared-daemonchange. Neveropendocs/parking*. PreservePhoto312/event1917,Video323/event1928/closedrecovery. Neverreplay0947aa67/20dcb1ce. Nosubagentsorboardwaiting/polling. Onehandoffthenend. Twelveinheriteduntrackedentriespreserved.
+Onlyandroid/platform-sweep;3Verceldeployguardsfalse beforepush. No main/prod-pinpush,deploy,productionenv/SQL,migration,useremail/storeaction/shared-daemonchange. Neveropendocs/parking*. PreservePhoto312/event1917,Video323/event1928/closedrecovery;neverreplay0947aa67/20dcb1ce. Nosubagents/boardpoll/wait. Onehandoffthenend.12inheriteduntrackedentriesuntouched.
 
-Snapshotoutput/release222-reader/source is85990d77+currentfrontend;runneroutput/ps068-final. Exact-lockdependenciespreserved;Node22.23.4/npm10.9.9underoutput/ps-release-ci-a1/toolchain. No native artifact built. Localordinarywebdist only,notdeployed.
+MAIN UI TOUCHED:none authored;observedapprovedLookInto. Skill rora-android-phone used;explicitSWEEP-SOCIAL supersedesitsno-socialdefaultwithinbatchonly. RawbroadUIreads/screenshots localoutput/release222-installed;committedphone-actionsminimized/hashes,nounrelatedmembertext/signedURLs. Screenshot/buildloghashindexinevidence. InstalledsourceRdiffersfromdocumentationcommitintentionally.
 
-C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/ps068-final-client.md
-C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/ps068-final/
-C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/legal-binding-request.json
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/release222-installed.md
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/release222-installed/
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/social-ledger.md
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md
+C:/rw/main-b4/output/release222-installed/rora-a69e9868-debug.apk

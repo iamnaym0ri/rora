@@ -1,0 +1,32 @@
+{
+  "originalRows": 5,
+  "originalRowsExactAfterInstall": true,
+  "originalRowsExactAtEnd": true,
+  "finalDraftRows": 8,
+  "actions": 0,
+  "mutations": 0,
+  "sessionAndPushPreserved": true,
+  "csrfRefreshedAtStartup": true,
+  "newRows": [
+    {
+      "account": 30,
+      "key": "draft:message:lookInto:aesthetics:50a596f5-9edb-40b9-8550-f450a7908417",
+      "type": "draft",
+      "valueHash": "25d2868cf1895205334a66015bc1ecd04ded390e5cc833b053fe0d6957c133bf"
+    },
+    {
+      "account": 30,
+      "key": "room-operation:{\"channelKey\":\"main\",\"room_id\":2,\"verseId\":1,\"verseType\":\"aesthetics\"}:original:236decfd-e8a3-43b3-8f0c-ddb68e3749cd",
+      "type": "draft",
+      "valueHash": "ca0f93813b1202f8e1c7e33170f233d08c8d5984c8b2141d298ef4d3d3efa318"
+    },
+    {
+      "account": 30,
+      "key": "draft:verse-phone-message:{\"surface\":\"verse_chat\",\"target\":{\"type\":\"verse_channel\",\"id\":\"main\"},\"context\":{\"verseId\":\"1\",\"verseType\":\"aesthetics\",\"channelKey\":\"main\",\"roomId\":\"2\"}}",
+      "type": "draft",
+      "valueHash": "2b611d4aa1accaa1eec9d8a29976b8fe36d79a626879a12d3fc86fd395961ee4"
+    }
+  ],
+  "journalHash": "8f843a7edc0db08fbe4974aa6c11d9031449d6135c5aff6160f8dc2458861cbd",
+  "localResidue": "Two empty composer envelopes and one original-message retry seed containing own tagged text and one source descriptor; no pending action. No direct storage mutation."
+}

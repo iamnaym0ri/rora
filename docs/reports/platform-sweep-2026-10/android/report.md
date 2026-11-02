@@ -642,3 +642,9 @@ Input#1742 on7dfa382b: source/fixture fix complete; focused145/145, restored46/4
 ## Release2.2.2 PS-FUNC-WEB-068 final incorporation
 
 Server85990d77 folded both068 bindings. Ordinary build now passes with352bindings,activationAllowed=false;175focused tests and lint0errors. Optional Showcase recovery wording corrected. All accepted facets carry. See ps068-final-client.md and evidence/ps068-final. Final exact-head CI verdict is in the client-source handoff; review/install/live proof remain distinct.
+
+## Release 2.2.2 installed on A16 — 2 November 2026 UTC
+
+Exact a69e98682a25c5ad6f5e21218ba994c8e9228e5b installed in place under both check_go grants. APK128471d1960ad7402dac670f6ece570ce6a040ef1b469fc9efe27c48fe795140; ordinary exact-lock build,154assets/no fixture/source maps. All5original drafts and session preserved; final8drafts/0actions/0mutations. Four pick-stage/create/delete flows: private Aesthetic3501, Look Into d7847118, native room236decfd, private Reader3502 plus resource46b2756c removed. Downloads cleaned and phone returned Home, lock/forward released. R221-A2 passed.
+
+PS-3.11/PS-3.26 remain in_progress: Aesthetic immediate author Feed entry absent/profile image unavailable, Reader selected work covered by CP, internal Look Into prescreen hit needs server correlation; one tagged local room retry seed and2empty envelopes remain. No product fix in install task. 068/Main composer fixture coverage carries. Details and exact timings: release222-installed.md and evidence/release222-installed/. MAIN UI TOUCHED:none authored. Skill:rora-android-phone. Independent review, installed/live observation and owner acceptance remain separate.

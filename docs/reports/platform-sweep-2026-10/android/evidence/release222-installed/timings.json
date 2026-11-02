@@ -1,0 +1,79 @@
+{
+  "clock": "Host UTC; server created/released times may be offset. Observations are bounds, not release timestamps.",
+  "flows": [
+    {
+      "surface": "Aesthetic private post",
+      "contentId": "3501",
+      "pickAt": "2026-11-02T05:43:09.590Z",
+      "stagePath": "/verses/aesthetic/posts/uploads/4e001e16-b5cd-491b-911f-798d37892b5a/0",
+      "stageStartedAt": "2026-11-02T05:43:10.766Z",
+      "stageStoredAt": "2026-11-02T05:43:12.325Z",
+      "pickToStoredMs": 2735,
+      "storedBeforeCreate": true,
+      "createStartedAt": "2026-11-02T05:43:32.180Z",
+      "createResponseAt": "2026-11-02T05:43:33.293Z",
+      "createRoundTripMs": 1113,
+      "deleteResponseAt": "2026-11-02T05:45:37.998Z",
+      "deletePath": "/verses/aesthetic/posts/3501",
+      "deleteHttpStatus": 200,
+      "recipientObserved": false
+    },
+    {
+      "surface": "Look Into",
+      "contentId": "d7847118-a9c8-479b-99fe-b9d0375c7d59",
+      "pickAt": "2026-11-02T05:49:13.428Z",
+      "stagePath": "/rora/main/messages/look-into/aesthetics/threads/50a596f5-9edb-40b9-8550-f450a7908417/uploads/54aa67a1-9abf-4f1f-ad41-26e1e06158e0/0",
+      "stageStartedAt": "2026-11-02T05:49:14.758Z",
+      "stageStoredAt": "2026-11-02T05:49:16.591Z",
+      "pickToStoredMs": 3163,
+      "storedBeforeCreate": true,
+      "createStartedAt": "2026-11-02T05:49:38.521Z",
+      "createResponseAt": "2026-11-02T05:49:39.682Z",
+      "createRoundTripMs": 1161,
+      "deleteResponseAt": "2026-11-02T05:53:06.708Z",
+      "deletePath": "/verses/dm/messages/d7847118-a9c8-479b-99fe-b9d0375c7d59",
+      "deleteHttpStatus": 200,
+      "recipientObserved": false
+    },
+    {
+      "surface": "Native room",
+      "contentId": "236decfd-e8a3-43b3-8f0c-ddb68e3749cd",
+      "pickAt": "2026-11-02T05:55:47.235Z",
+      "stagePath": "/verses/chat/uploads/a4a1eec0-dfce-4dc7-b365-294d17c8bd4b/0",
+      "stageStartedAt": "2026-11-02T05:55:48.236Z",
+      "stageStoredAt": "2026-11-02T05:55:50.015Z",
+      "pickToStoredMs": 2780,
+      "storedBeforeCreate": true,
+      "createStartedAt": "2026-11-02T05:56:14.131Z",
+      "createResponseAt": "2026-11-02T05:56:15.178Z",
+      "createRoundTripMs": 1047,
+      "deleteResponseAt": "2026-11-02T05:57:30.064Z",
+      "deletePath": "/verses/chat/messages/236decfd-e8a3-43b3-8f0c-ddb68e3749cd",
+      "deleteHttpStatus": 200,
+      "recipientObserved": false
+    },
+    {
+      "surface": "Reader private file",
+      "contentId": "3502",
+      "pickAt": "2026-11-02T06:01:26.077Z",
+      "stagePath": "/verses/313/reader/work-files/56935d33-95a1-4ef6-8a3c-b8706249e69d",
+      "stageStartedAt": "2026-11-02T06:01:27.676Z",
+      "stageStoredAt": "2026-11-02T06:01:29.355Z",
+      "pickToStoredMs": 3278,
+      "storedBeforeCreate": true,
+      "createStartedAt": "2026-11-02T06:01:29.393Z",
+      "createResponseAt": "2026-11-02T06:01:30.586Z",
+      "createRoundTripMs": 1193,
+      "deleteResponseAt": "2026-11-02T06:02:46.074Z",
+      "deletePath": "/verses/313/reader/works/3502",
+      "deleteHttpStatus": 200,
+      "recipientObserved": false
+    }
+  ],
+  "readerResource": {
+    "id": "46b2756c-a178-5375-88db-97596f84b2bf",
+    "deleteResponseAt": "2026-11-02T06:08:21.222Z",
+    "releasedAtServer": "2026-11-02T06:01:36.194Z"
+  },
+  "internalPrescreenReuse": "Requires server log correlation; phone proves stored stage reuse, not an internal cache hit."
+}

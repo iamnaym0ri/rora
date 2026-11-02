@@ -1,0 +1,85 @@
+{
+  "at": "2026-11-02T06:02:44.327Z",
+  "evidence": "native + passive CDP network + read-only DOM",
+  "mode": "tap",
+  "target": "[...document.querySelectorAll(\"button\")].find(e=>e.textContent===\"Delete permanently\")",
+  "requests": [
+    {
+      "at": 1793599365347,
+      "monotonic": 83679.570022,
+      "method": "DELETE",
+      "path": "/verses/313/reader/works/3502",
+      "payload": {},
+      "tagged": false,
+      "httpStatus": 200,
+      "responseAt": 1793599366074,
+      "response": {
+        "ok": true,
+        "workId": "3502"
+      },
+      "completedAt": 1793599366103
+    }
+  ],
+  "samples": [
+    {
+      "at": 1793599365354,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3502",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793599366352,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793599380264,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    }
+  ],
+  "recipientObserved": false,
+  "targetCheck": {
+    "guard": true,
+    "disabled": false,
+    "onTop": true,
+    "x": 788,
+    "y": 1958
+  },
+  "intentAt": 1793599364611,
+  "native": {
+    "evidence": "native",
+    "at": [
+      788,
+      1958
+    ],
+    "ok": true,
+    "action": "tap",
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  "actionFinishedAt": 1793599365345,
+  "finishedAt": 1793599380554,
+  "sampleCompression": {
+    "originalCount": 54,
+    "retainedCount": 3,
+    "rule": "first, last and every state transition; only identical intervening states omitted",
+    "rawSha256": "52ba64250e74f41c2f933ce35742f7f54f04d6d768efe141d18ad407420979f7"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-11-02T05:53:26.842Z",
+  "ok": true,
+  "pid": "24649",
+  "value": {
+    "route": "/main/messages",
+    "query": "",
+    "test": [],
+    "scopes": [],
+    "tagPresent": true,
+    "scanNotice": false,
+    "inputs": [
+      {
+        "label": "Message",
+        "tag": false,
+        "empty": true
+      }
+    ],
+    "testDom": []
+  }
+}

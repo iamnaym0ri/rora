@@ -1,0 +1,265 @@
+{
+  "at": "2026-11-02T05:49:37.036Z",
+  "evidence": "native + passive CDP network + read-only DOM",
+  "mode": "tap",
+  "target": "document.querySelector(\"button[aria-label=\\\"Send message\\\"]\")",
+  "requests": [
+    {
+      "at": 1793598577824,
+      "monotonic": 82892.384875,
+      "method": "POST",
+      "path": "/rora/main/messages/look-into/aesthetics/threads/50a596f5-9edb-40b9-8550-f450a7908417/uploads/54aa67a1-9abf-4f1f-ad41-26e1e06158e0/0/status",
+      "payload": {
+        "source": {
+          "type": "image/png",
+          "size": 8027,
+          "sha256": "82fa27592bdd3014f5acfc867984c1b2ef5a6078515d62d9a19eb6c3e3e1e6ef"
+        }
+      },
+      "tagged": false,
+      "httpStatus": 200,
+      "responseAt": 1793598578519,
+      "response": {
+        "state": "stored",
+        "attachment": {
+          "slot": 0,
+          "source": {
+            "type": "image/png",
+            "size": 8027,
+            "sha256": "82fa27592bdd3014f5acfc867984c1b2ef5a6078515d62d9a19eb6c3e3e1e6ef"
+          }
+        }
+      },
+      "completedAt": 1793598578534
+    },
+    {
+      "at": 1793598578521,
+      "monotonic": 82893.166786,
+      "method": "POST",
+      "path": "/rora/main/messages/look-into/operations/54aa67a1-9abf-4f1f-ad41-26e1e06158e0/send",
+      "payload": {
+        "verseId": 1,
+        "threadId": "50a596f5-9edb-40b9-8550-f450a7908417",
+        "stagedAttachments": [
+          {
+            "slot": 0,
+            "source": {
+              "type": "image/png",
+              "size": 8027,
+              "sha256": "82fa27592bdd3014f5acfc867984c1b2ef5a6078515d62d9a19eb6c3e3e1e6ef"
+            }
+          }
+        ]
+      },
+      "tagged": true,
+      "httpStatus": 200,
+      "responseAt": 1793598579682,
+      "response": {
+        "operation": {
+          "state": "committed",
+          "createdAt": "2026-11-02T05:49:41.580513+00:00",
+          "operationId": "54aa67a1-9abf-4f1f-ad41-26e1e06158e0"
+        }
+      },
+      "completedAt": 1793598579701
+    },
+    {
+      "at": 1793598579716,
+      "monotonic": 82894.36464,
+      "method": "GET",
+      "path": "/rora/main/messages/look-into/thread",
+      "httpStatus": 200,
+      "responseAt": 1793598580351,
+      "completedAt": 1793598580368
+    },
+    {
+      "at": 1793598581273,
+      "monotonic": 82895.922076,
+      "method": "GET",
+      "path": "/rora/main/messages/look-into/thread",
+      "httpStatus": 200,
+      "responseAt": 1793598581988,
+      "completedAt": 1793598581992
+    },
+    {
+      "at": 1793598582393,
+      "monotonic": 82897.038472,
+      "method": "GET",
+      "path": "/rora/main/messages/threads",
+      "httpStatus": 200,
+      "responseAt": 1793598583673,
+      "completedAt": 1793598583679
+    },
+    {
+      "at": 1793598582394,
+      "monotonic": 82897.039891,
+      "method": "GET",
+      "path": "/rora/main/messages/look-into",
+      "httpStatus": 200,
+      "responseAt": 1793598583625,
+      "completedAt": 1793598583648
+    }
+  ],
+  "samples": [
+    {
+      "at": 1793598577828,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793598579771,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793598580579,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "id": "d7847118-a9c8-479b-99fe-b9d0375c7d59",
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": true,
+              "local": false
+            },
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793598581130,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "id": "d7847118-a9c8-479b-99fe-b9d0375c7d59",
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": true,
+              "local": false
+            },
+            {
+              "loaded": true,
+              "local": true
+            }
+          ]
+        }
+      ],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793598592743,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "id": "d7847118-a9c8-479b-99fe-b9d0375c7d59",
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": true,
+              "local": false
+            },
+            {
+              "loaded": true,
+              "local": true
+            }
+          ]
+        }
+      ],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    }
+  ],
+  "recipientObserved": false,
+  "targetCheck": {
+    "guard": true,
+    "disabled": false,
+    "onTop": true,
+    "x": 984,
+    "y": 2130
+  },
+  "intentAt": 1793598577274,
+  "native": {
+    "evidence": "native",
+    "at": [
+      984,
+      2130
+    ],
+    "ok": true,
+    "action": "tap",
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  "actionFinishedAt": 1793598577821,
+  "finishedAt": 1793598593035,
+  "sampleCompression": {
+    "originalCount": 54,
+    "retainedCount": 5,
+    "rule": "first, last and every state transition; only identical intervening states omitted",
+    "rawSha256": "f9e0c95ef86fbb6b20f5b878985cfd82b1e2d61c69272b16cb15642d497b655b"
+  }
+}
