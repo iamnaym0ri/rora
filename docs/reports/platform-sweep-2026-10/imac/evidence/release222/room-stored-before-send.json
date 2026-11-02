@@ -1,0 +1,25 @@
+{
+  "at": "2026-11-02T05:42:53.498Z",
+  "key": "composer-stage:room-operation:{\"channelKey\":\"main\",\"room_id\":2,\"verseId\":1,\"verseType\":\"aesthetics\"}:draft",
+  "operationId": "0aba5344-ec45-48b4-aa35-9f72954c5fa4",
+  "target": {
+    "kind": "verse_room",
+    "verseType": "aesthetics",
+    "verseId": "1"
+  },
+  "slots": [
+    {
+      "slot": 0,
+      "source": {
+        "name": "sweep-test-r222-room.png",
+        "type": "image/png",
+        "size": 457,
+        "sha256": "4497afd979a1166ccd816315b17af865d322ab817001e59a14b3817acea6813b"
+      },
+      "stored": true
+    }
+  ],
+  "prompt": false,
+  "text": "[sweep-test] iPhone R2.2.2 room 20261102",
+  "outer": 0
+}

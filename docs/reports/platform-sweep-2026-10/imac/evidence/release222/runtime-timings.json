@@ -1,0 +1,52 @@
+{
+  "at": "2026-11-02T05:55:53.946Z",
+  "path": "/main/feed",
+  "health": {
+    "status": 200,
+    "deployedSha": "a69e98682a25c5ad6f5e21218ba994c8e9228e5b"
+  },
+  "timings": [
+    {
+      "path": "/verses/aesthetic/posts/uploads/96229ebc-3ebc-456a-82bb-204a789b89f6/0/status",
+      "start": "2026-11-02T05:37:33.898Z",
+      "end": "2026-11-02T05:37:34.734Z",
+      "elapsedMs": 836
+    },
+    {
+      "path": "/verses/aesthetic/posts/uploads/96229ebc-3ebc-456a-82bb-204a789b89f6/0",
+      "start": "2026-11-02T05:37:34.762Z",
+      "end": "2026-11-02T05:37:36.583Z",
+      "elapsedMs": 1821
+    },
+    {
+      "path": "/verses/aesthetic/posts/uploads/96229ebc-3ebc-456a-82bb-204a789b89f6/0/status",
+      "start": "2026-11-02T05:38:07.503Z",
+      "end": "2026-11-02T05:38:08.320Z",
+      "elapsedMs": 817
+    }
+  ],
+  "residue": [
+    {
+      "key": "room-operation:{\"channelKey\":\"main\",\"room_id\":2,\"verseId\":1,\"verseType\":\"aesthetics\"}:original:fb50206e-619a-4715-92de-7c4737334b95",
+      "type": "draft",
+      "valueKeys": [
+        "fields",
+        "sources",
+        "self"
+      ]
+    },
+    {
+      "key": "draft:message:lookInto:aesthetics:50a596f5-9edb-40b9-8550-f450a7908417",
+      "type": "draft",
+      "valueKeys": [
+        "text",
+        "reply",
+        "files",
+        "selection",
+        "gifHint"
+      ],
+      "textChars": 0,
+      "files": 0
+    }
+  ]
+}

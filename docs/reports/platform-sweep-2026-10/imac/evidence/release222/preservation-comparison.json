@@ -1,0 +1,44 @@
+{
+  "originalRows": 5,
+  "unchangedOriginalRows": 5,
+  "pushHashesUnchanged": true,
+  "workingEqualsDurable": true,
+  "newRows": [
+    {
+      "account": 28,
+      "key": "room-operation:{\"channelKey\":\"main\",\"room_id\":2,\"verseId\":1,\"verseType\":\"aesthetics\"}:original:fb50206e-619a-4715-92de-7c4737334b95",
+      "type": "draft",
+      "at": 1793598245833,
+      "state": null,
+      "valueHash": "a529434a8445704d97aff5fe2534fafeb76602686cf2338194783e6c10f01c55",
+      "rowHash": "4d8beec023621d1555c546bf03185e13f1afcd63697f98da330047c0ab1049b1",
+      "textChars": null,
+      "files": 0
+    },
+    {
+      "account": 28,
+      "key": "draft:verse-phone-message:{\"surface\":\"verse_chat\",\"target\":{\"type\":\"verse_channel\",\"id\":\"main\"},\"context\":{\"verseId\":\"1\",\"verseType\":\"aesthetics\",\"channelKey\":\"main\",\"roomId\":\"2\"}}",
+      "type": "draft",
+      "at": 1793598361035,
+      "state": null,
+      "valueHash": "7120e320b5d012f832ba94163847752aec6352220174d5ca9b60577caa550da7",
+      "rowHash": "8967cbd22fcac25c2d23a37a5e6d313cca42bc089e2d3eca0ae411315a20c3da",
+      "textChars": 0,
+      "files": 0
+    },
+    {
+      "account": 28,
+      "key": "draft:message:lookInto:aesthetics:50a596f5-9edb-40b9-8550-f450a7908417",
+      "type": "draft",
+      "at": 1793598917517,
+      "state": null,
+      "valueHash": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c",
+      "rowHash": "0792967b9220718b0f190e4a4fd7050aa838f17ccf598ab9ce243e7f0ba2647d",
+      "textChars": 0,
+      "files": 0
+    }
+  ],
+  "finalAccount": 28,
+  "finalPath": "/main/feed",
+  "noDialog": true
+}

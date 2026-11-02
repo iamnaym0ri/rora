@@ -1,0 +1,26 @@
+[
+  {
+    "path": "sweep-test-r222-post.png",
+    "kind": "generated two flat colour rectangles; no imported imagery",
+    "width": 156,
+    "height": 156,
+    "bytes": 449,
+    "sha256": "af6c7497921ed837f182371fd5ebcf6940031593b810f4d04d3a6efd4bd54440"
+  },
+  {
+    "path": "sweep-test-r222-room.png",
+    "kind": "generated two flat colour rectangles; no imported imagery",
+    "width": 160,
+    "height": 160,
+    "bytes": 457,
+    "sha256": "4497afd979a1166ccd816315b17af865d322ab817001e59a14b3817acea6813b"
+  },
+  {
+    "path": "sweep-test-r222-lookinto.png",
+    "kind": "generated two flat colour rectangles; no imported imagery",
+    "width": 164,
+    "height": 164,
+    "bytes": 465,
+    "sha256": "fe1fa770e16610bcbcd2357f10afeff840519ec5be01ab921b970433536366fe"
+  }
+]

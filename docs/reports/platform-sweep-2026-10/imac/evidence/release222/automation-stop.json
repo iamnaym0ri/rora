@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "stopped": [
+    "wda-runner",
+    "forward-8100",
+    "forward-9100"
+  ],
+  "at": "2026-11-02T05:56Z",
+  "source": "iphone stop success; owned automation only"
+}

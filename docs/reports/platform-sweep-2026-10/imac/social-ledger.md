@@ -533,3 +533,34 @@ All five full journalrows and pushhashes identical; counts1draft/3failedactions/
 a834ed0b15328b3c3d6bbbcdce72b7e2d6ff3daccc842cfcadbf436f54bb0757.
 WDA/forwards stopped. Nothing newly created needs reversal.
 Evidence: evidence/client-parity-7dfa382b/preservation-comparison.json.
+
+
+## Release 2.2.2 — iPhone account 28, 2 November 2026 UTC
+
+Execution `imac-mvytl00z-diuzv`, release a69e98682a25c5ad6f5e21218ba994c8e9228e5b.
+Three new generated rectangle PNGs, each picked once through ordinary file-change
+boundary setup, then one native create/send. No call, report, mention, reply or
+interaction with another user's content. Native deletion only targets these IDs.
+
+| Action | Target and identity | Time and outcome | Reversal |
+|---|---|---|---|
+| Aesthetic Only-me post | Account28/persona1, Verse1, post3500; stage96229ebc-3ebc-456a-82bb-204a789b89f6/0; `[sweep-test] iPhone R2.2.2 post 20261102` | Pick05:37:33.856; upload completed05:37:36.589; Create05:38:08.360–09.731; released/full confirmed05:39:27.096; generated156×156 rendered | One native Remove; DELETE200 at05:40:24.735359 Mac; canonical detail404 and own list0matches05:40:45.127. Stale direct-focus view731 closed natively. |
+| Aesthetic native room message | Account28/persona1, existing Verse1/room2/#main; messagefb50206e-619a-4715-92de-7c4737334b95; stage0aba5344-ec45-48b4-aa35-9f72954c5fa4/0; `[sweep-test] iPhone R2.2.2 room 20261102` | Pick05:42:50.384; stored05:42:53.498; ONE actualSend after keyboard dismissal,200 at05:44:05.435808 Mac; released/full05:44:32.144; image404 finding732 | One native Delete; DELETE20005:46:00.641852 Mac; room list0ID/captionmatches05:46:02.087. |
+| Existing Look Into conversation with owner30 | Account28/persona1 to account30/persona12; Verse1, exact thread below; message de144e99-e079-4841-b123-e54ec718cdfa; stagefd41b502-de6f-4101-91d3-df53a14d9f6c/0; `[sweep-test] iPhone R2.2.2 Look Into 20261102` | Pick05:53:39.827; stored05:53:43.588; Send20005:54:11.737482 Mac; normal committed05:54:13.364; released/full05:54:46.548; remotePNG20005:55:08.563 | One native Delete; DELETE20005:55:17.116822 Mac; thread list0ID/captionmatches05:55:19.009. |
+
+Exact Look Into thread: `50a596f5-9edb-40b9-8550-f450a7908417`.
+All three server-visible test items are removed. No remaining uncertain send.
+Original722 attempt remains authoritative “not received, no server write”#1632;
+its old residue was previously settled, not replayed here. Room Send locator
+failure occurred before any native Send/request; there was one actual Send.
+
+Final preservation05:55:41.230Z: original five fullrows and push hashes unchanged,
+account28/me200,Feed,BODY,no dialog. Three new local bookkeeping drafts remain:
+empty room composer, empty Look Into composer, and `room-operation:...:original:
+fb50206e-619a-4715-92de-7c4737334b95` fields/sources/self. Exact full keys/hashes
+are in evidence/release222/preservation-comparison.json. No direct journal
+writes, no restoration of the deleted message, no legitimate owner-data removal.
+These local rows need normal product cleanup if the coordinator requires it;
+no new production removal is necessary for the three social objects.
+WDA and both forwards stopped. Evidence/limits: release222-iphone-receipt.md,
+evidence/release222/{receipt,post-removal-proof,room-deleted,lookinto-deleted}.json.

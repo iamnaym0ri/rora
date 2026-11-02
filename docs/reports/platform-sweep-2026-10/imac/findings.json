@@ -457,11 +457,12 @@
       "C/I client9b6e919c adds multipart progress-aware 120-second inactivity / 900-second absolute deadline, without transport retry; focused unit fixtures passed. Native equals35b27392, signed ordinary Debug artifact built but not installed. Physical follow-up blocked by XCTest passcode prompt; evidence/client-parity-9b6e919c/. No durable Aesthetic receipt or live recovery claim.",
       "P2/I retry a2: client9b6e919c/native35b27392 installed ONCE; all154 installed assets exact. Old722 draft full-row hash3e514963e01177a853a3719abfd6c5c8918a1d4ec383fce2337db5ed2ea23570 retained. No fresh Aesthetic post attempted: AestheticPhoneComposer.jsx:211-217 allocates the same sole new-post scope and :626 discards it on success, conflicting with the specific keep-draft directive. Other authorized DM/copy/accessibility facets complete; see client-parity-9b6e919c-a2.md and retry-a2/preservation-comparison.json. No new timeout/duplicate/server-write claim.",
       "P2/I release e298456f attempt a1: exact frontend9b6e919c/native35b27392, saved ZIP13c01515 installed once and154 assets exact. Coordinator resolved the old-draft restriction. Retained sweep caption/private visibility restored; one new generated PNG and native Post create3494 returned200 in1.697301s, released/full and rendered. Authorized722 draft consumed; five other fullrows/push exact. Cleanup PostFocus route setup encountered timeout dialog, no DELETE/native cleanup input; explicit prompt stop applies. See release221-iphone-receipt.md and evidence/release221/receipt.json. No further post is authorized by this checkpoint.",
-      "P2/I same-turn owner instruction retry cleanup resolved the prompt stop. Native Remove3494 once: DELETE200 at21:49:51.970089 host; correct canonical detail404 and own list33rows/zero ID+caption matches at21:50:01.266 device. R3C-4 and applicable notices checked; final21:54:47 Feed/account28/me200/BODY/no dialog, all five remaining fullrows and push exact. Settled21:55:15.400 has no loading/timeout. Reversal complete; no new upload/install. release221-iphone-receipt.md and evidence/release221/{removal-proof,preservation-comparison,receipt}.json."
+      "P2/I same-turn owner instruction retry cleanup resolved the prompt stop. Native Remove3494 once: DELETE200 at21:49:51.970089 host; correct canonical detail404 and own list33rows/zero ID+caption matches at21:50:01.266 device. R3C-4 and applicable notices checked; final21:54:47 Feed/account28/me200/BODY/no dialog, all five remaining fullrows and push exact. Settled21:55:15.400 has no loading/timeout. Reversal complete; no new upload/install. release221-iphone-receipt.md and evidence/release221/{removal-proof,preservation-comparison,receipt}.json.",
+      "C/I/P2: exactR2.2.2 a69e9868 installed. 066 staged upload stored before one Create, post3500 released/rendered and removed. Source/fixture068 parity passed#1755 (76Node/31WebKit), no forced uncertainty/retry live. Prior timeout not reproduced; no claim to prove its original cause. See release222-iphone-receipt.md and evidence/release222/."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "Successful-create/restored-draft and reversal facets verified on installed R2.2.1; no further phone cleanup or owner draft decision remains. Durable uncertain-outcome recovery and safe Retry remain distinct open source concerns; this successful send does not establish safe replay. No more test post or install is needed for the completed smoke.",
+    "proposed_fix": "Staged-create and explicit uncertainty-recovery source accepted; successful staged live create/reversal observed. Proposed fixed-unverified pending release reconciliation of recovery boundaries; do not force timeout or replay on the owner phone. New stale focus731 is separate.",
     "owner_decision_needed": false
   },
   {
@@ -637,6 +638,67 @@
     "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Source correction accepted. Run migration 27 rollback BEFORE API rollback, preserving the stage fence/inventory; verify live catalog/runtime and release behavior under owner grant. No production verification claimed.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-IOS-731",
+    "workstream": "B",
+    "surface": "ios",
+    "title": "Direct-focus Aesthetic post remains visible after successful deletion",
+    "criterion": "PLATFORM-SWEEP r3 release 2.2.2 / owner directives #286-#290 (1 November 2026); Apple HIG pinned 28 October 2026; WCAG 2.2 AA focus visibility where applicable",
+    "severity": "P2",
+    "evidence": [
+      "P2/I: post3500 removed by native confirmation; DELETE200 at2026-11-02T05:40:24.735359Z; detail404 and own list zero ID/caption matches. Direct-focus screen still shows generated image/caption until native Close. Valid route was Inspector setup, not a native entry proof.",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/release222/post-removal-proof.json",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/release222/post-remove-outcome.json",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/release222/private-screenshot-index.json",
+      "rora-frontend/src/verseNav.jsx:5144 @ a69e98682a25c5ad6f5e21218ba994c8e9228e5b",
+      "docs/reports/platform-sweep-2026-10/imac/release222-iphone-receipt.md @ report commit"
+    ],
+    "status": "open",
+    "supersedes": [
+      "R221-A2"
+    ],
+    "proposed_fix": "Android: reconcile deletion against the active routed post identity as well as routeState postFocus; retain protection against closing a different post on a late deletion.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-IOS-732",
+    "workstream": "B",
+    "surface": "ios",
+    "title": "Released native-room staged image returns 404 and renders Image unavailable",
+    "criterion": "PLATFORM-SWEEP r3 release 2.2.2 / owner directives #286-#290 (1 November 2026); Apple HIG pinned 28 October 2026; WCAG 2.2 AA focus visibility where applicable",
+    "severity": "P1",
+    "evidence": [
+      "P2/I: account28/AestheticVerse1/room2, stage0aba5344-ec45-48b4-aa35-9f72954c5fa4, messagefb50206e-619a-4715-92de-7c4737334b95. Stored stage consumed once; released/full projection at2026-11-02T05:44:32.144Z. Original server-minted media URL unchanged returns404 at05:45:02.353Z, application/json38bytes. Screenshot shows Image unavailable. Test message removed; no replay.",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/release222/room-publication.json",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/release222/room-media-result.json",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/release222/room-deleted.json",
+      "backend-logic/shared/composerStagedMedia.js:38 @ a69e98682a25c5ad6f5e21218ba994c8e9228e5b",
+      "docs/reports/platform-sweep-2026-10/imac/release222-iphone-receipt.md @ report commit"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Server: correlate stored object and room media projection/gateway lookup for the exact stage/message; establish the cause and fix in writer territory. Android checks any projection assumption. Do not resend the deleted test message.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-IOS-733",
+    "workstream": "B",
+    "surface": "ios",
+    "title": "Native Aesthetic room composer stays under the iPhone keyboard",
+    "criterion": "PLATFORM-SWEEP r3 release 2.2.2 / owner directives #286-#290 (1 November 2026); Apple HIG pinned 28 October 2026; WCAG 2.2 AA focus visibility where applicable",
+    "severity": "P2",
+    "evidence": [
+      "P2/I: installed exactR2.2.2, iPhone11/iOS27. Fresh native focus of empty room2 composer after test removal; no file injection or typing. Input y808.89..852, Send y812..852, visualViewport.height508, layoutheight896, outerScroll0; screenshot shows keyboard covering composer. Keyboard dismissed and Feed restored.",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/release222/room-native-empty-keyboard.json",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/release222/private-screenshot-index.json",
+      "rora-frontend/src/verses/aestheticPhone/AestheticPhoneMessages.jsx:2122 @ a69e98682a25c5ad6f5e21218ba994c8e9228e5b",
+      "docs/reports/platform-sweep-2026-10/imac/release222-iphone-receipt.md @ report commit"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Android/iMac: investigate shared room composer keyboard viewport placement; preserve native outer-scroll hold and verify actual native focus/typing/dismissal. This is separate from verified Settings719.",
     "owner_decision_needed": false
   }
 ]

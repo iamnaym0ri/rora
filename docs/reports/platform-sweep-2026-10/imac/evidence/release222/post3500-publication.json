@@ -1,0 +1,66 @@
+{
+  "at": "2026-11-02T05:39:27.096Z",
+  "status": 200,
+  "id": 3500,
+  "userId": 28,
+  "persona": 1,
+  "visibility": "private",
+  "moderation": {
+    "moderationState": "visible",
+    "reportable": true,
+    "reportTarget": {
+      "subject_type": "post",
+      "subject_id": "3500",
+      "origin_architecture": "verse",
+      "verse_type": "aesthetics"
+    },
+    "viewerVisibility": "full",
+    "removalReasonCode": null,
+    "admission": {
+      "state": "released",
+      "since": "2026-11-02T05:38:09.425Z"
+    },
+    "review": {
+      "stage": "automated"
+    }
+  },
+  "media": [
+    {
+      "id": "2cd57f22-9772-405d-baec-8d18fa493d1c",
+      "kind": "image"
+    }
+  ],
+  "keys": [
+    "id",
+    "user_id",
+    "verse_subaccount_id",
+    "post_type",
+    "text_content",
+    "media",
+    "hashtags",
+    "mentions",
+    "post_location",
+    "visibility",
+    "metadata",
+    "created_at",
+    "updated_at",
+    "like_count",
+    "comment_count",
+    "share_count",
+    "scope",
+    "verse_type",
+    "verse_id",
+    "view_count",
+    "save_count",
+    "content_family",
+    "layout_family",
+    "focus_mode",
+    "composition_mode",
+    "video_duration_class",
+    "recipe_instance_id",
+    "client_operation_id",
+    "client_request_hash",
+    "_moderation",
+    "sensitive"
+  ]
+}

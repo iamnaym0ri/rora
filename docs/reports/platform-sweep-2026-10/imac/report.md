@@ -972,3 +972,18 @@ production action. PS-3.26 staysin_progress; no installed/live closure.
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/server-review-85990d77.md
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-85990d77/
 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/context.md
+
+
+## Release 2.2.2 iPhone receipt — 2 November 2026 UTC
+
+Exact a69e98682a25c5ad6f5e21218ba994c8e9228e5b installed once with guarded ordinary
+signed build.154/154assets exact; account28 and all five original full recovery
+rows/push hashes preserved. Post3500, roomfb50206e and LookIntode144e99 each
+staged at pick, sent once, released and removed. LookInto remotePNG200; native
+room remoteimage404. New open findings731P2 (direct-focus stale post),732P1
+(released room image unavailable),733P2 (room keyboard covers composer).
+722 proposed fixed-unverified; source/fixture recovery plus successful live
+staged create, no forced timeout/replay. Reader/068 carry #1755 fixture parity.
+Exact prescreen worker/cache correlation awaits server. Three inert local
+bookkeeping rows remain; all social content reversed. WDA stopped, Feed restored.
+Full receipt: [release222-iphone-receipt.md](release222-iphone-receipt.md).
