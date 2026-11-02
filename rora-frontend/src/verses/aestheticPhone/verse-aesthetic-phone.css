@@ -4413,6 +4413,9 @@
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-chat-detail {
   position: fixed;
   inset: 0;
+  /* One viewport owner: the runtime's shared native/visual keyboard adapter. */
+  top: var(--mobile-visible-top, 0px);
+  bottom: var(--mobile-keyboard-inset, 0px);
   z-index: var(--av-z-fullroute);
   /* Flex column (not positional grid): the offline banner, send-error, and
    * pending-files rows are all conditional. A `grid-template-rows` template

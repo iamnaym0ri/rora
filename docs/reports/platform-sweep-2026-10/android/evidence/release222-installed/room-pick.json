@@ -1,0 +1,164 @@
+{
+  "at": "2026-11-02T05:55:43.766Z",
+  "evidence": "native + passive CDP network + read-only DOM",
+  "mode": "pick",
+  "target": "sweep-r222-room.png",
+  "requests": [
+    {
+      "at": 1793598947251,
+      "monotonic": 83261.666847,
+      "method": "GET",
+      "path": "/verses/chat/messages",
+      "httpStatus": 200,
+      "responseAt": 1793598948272,
+      "completedAt": 1793598948273
+    },
+    {
+      "at": 1793598947336,
+      "monotonic": 83261.806483,
+      "method": "POST",
+      "path": "/verses/chat/uploads/a4a1eec0-dfce-4dc7-b365-294d17c8bd4b/0/status",
+      "payload": {
+        "source": {
+          "type": "image/png",
+          "size": 7761,
+          "sha256": "bb780ea450c6e4f17f14636a4870f1b708e517d51722bcbb9a8b0a1438c78627"
+        }
+      },
+      "tagged": false,
+      "httpStatus": 200,
+      "responseAt": 1793598948234,
+      "response": {
+        "contract": "composer-stage-2026-11-01.2",
+        "state": "absent"
+      },
+      "completedAt": 1793598948247
+    },
+    {
+      "at": 1793598948236,
+      "monotonic": 83262.888533,
+      "method": "POST",
+      "path": "/verses/chat/uploads/a4a1eec0-dfce-4dc7-b365-294d17c8bd4b/0",
+      "httpStatus": 201,
+      "responseAt": 1793598950015,
+      "response": {
+        "contract": "composer-stage-2026-11-01.2",
+        "state": "stored",
+        "media": {
+          "slot": 0,
+          "source": {
+            "type": "image/png",
+            "size": 7761,
+            "sha256": "bb780ea450c6e4f17f14636a4870f1b708e517d51722bcbb9a8b0a1438c78627"
+          }
+        }
+      },
+      "completedAt": 1793598950026
+    },
+    {
+      "at": 1793598950782,
+      "monotonic": 83265.435323,
+      "method": "GET",
+      "path": "/verses/chat/messages",
+      "httpStatus": 200,
+      "responseAt": 1793598951411,
+      "completedAt": 1793598951412
+    },
+    {
+      "at": 1793598953921,
+      "monotonic": 83268.575397,
+      "method": "GET",
+      "path": "/verses/chat/messages",
+      "httpStatus": 200,
+      "responseAt": 1793598954622,
+      "completedAt": 1793598954624
+    },
+    {
+      "at": 1793598957131,
+      "monotonic": 83271.785363,
+      "method": "GET",
+      "path": "/verses/chat/messages",
+      "httpStatus": 200,
+      "responseAt": 1793598957804,
+      "completedAt": 1793598957805
+    },
+    {
+      "at": 1793598960313,
+      "monotonic": 83274.965186,
+      "method": "GET",
+      "path": "/verses/chat/messages",
+      "httpStatus": 200,
+      "responseAt": 1793598961084,
+      "completedAt": 1793598961085
+    }
+  ],
+  "samples": [
+    {
+      "at": 1793598947340,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": true,
+          "empty": false
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793598962230,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": true,
+          "empty": false
+        }
+      ],
+      "alerts": []
+    }
+  ],
+  "recipientObserved": false,
+  "intentAt": 1793598944044,
+  "native": {
+    "evidence": "native",
+    "at": "2026-11-02T05:55:47.235Z",
+    "ok": true,
+    "action": "tapnode",
+    "node": {
+      "text": "sweep-r222-room.png",
+      "desc": "",
+      "id": "title",
+      "cls": "TextView",
+      "pkg": "com.google.android.documentsui",
+      "at": [
+        836,
+        1826
+      ],
+      "size": [
+        287,
+        53
+      ]
+    },
+    "alternatives": 0,
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  "actionFinishedAt": 1793598947247,
+  "finishedAt": 1793598962544,
+  "sampleCompression": {
+    "originalCount": 55,
+    "retainedCount": 2,
+    "rule": "first, last and every state transition; only identical intervening states omitted",
+    "rawSha256": "01e17cb36637500a65625d349f7f452bdf0f31822bfe9b99002cb37ec59db731"
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "rawActions": {
+    "path": "C:\\rw\\main-b4\\output\\release222-installed\\phone-actions-raw.jsonl",
+    "sha256": "2a6c914a29bd93e629b2fd98d2fe7d31e5cb1a1d0551d18641eac8dbf8960cad"
+  },
+  "screenshots": [
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\installed-before.png",
+      "sha256": "222284fa5c6a0a191cf21fde0cc3d727b15b1bbb3ddb352d906ee8bfa3c49a35"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\lookinto-delete-confirm.png",
+      "sha256": "b5a5d19ace33be96db43649695577af1b3cf7d98820e1630e24fff90dfd62344"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\lookinto-open.png",
+      "sha256": "c29343df1c1e94acb2f7c660132354206f7a38bcd5cea3825d9d61693d0dde91"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\lookinto-return.png",
+      "sha256": "18360e9964f11c6b243cf5f7878ed456a4864dfaeba69ac5b1229065fbc21048"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\lookinto-sent.png",
+      "sha256": "6003c2f14fbef9c90df46f5429772d9b0e8e61f74770e83ba6e0e8d003bffe18"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\post-created.png",
+      "sha256": "0eedbf7f4d09a2eb1ffe9898fb5a7d218f4144ae10ba2448dce71c4e5653ea32"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\post-feed-focus.png",
+      "sha256": "adc3782e105aa16af6f80e8a8af24226c6d5baeb5f61914de67611da8d1e46fe"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\post-focus.png",
+      "sha256": "c87c8197d67d6e61733847f85cbedaffa4a9f30a3e135694b8507802244026d1"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\post-removed.png",
+      "sha256": "e67d64cb44b890f327b000c9ab861b529c6e078ffa978b3c975495b8e1ae1245"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\reader-created.png",
+      "sha256": "0de9c8b04fc643510ea952a282bb2e29bb7c8621856e218de3cef0d121072560"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\reader-work.png",
+      "sha256": "d4ba17c9de9212c2e71b586b0d10d919b18c812744d3e0d9313d9e00fc1376ef"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\room-sent.png",
+      "sha256": "6ba62965d7c7f62cd53c47457f8c6af3feb6d5646369ec842fb3799ee126a7e0"
+    }
+  ],
+  "buildLogs": [
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\backend-ci.log",
+      "sha256": "349a9102073d9120020d3335fbd78c83ee73d2387a13f18fa71735d15ed575ff"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\frontend-ci.log",
+      "sha256": "a9568eea5fa0f0e77657c28f62f5053b9f33b6418e117dc873cde898907ba285"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\mobile-build.log",
+      "sha256": "33f129c827ed30066b368caeea67ca07575b6a8b588b9a600a4c0cce0f88fb16"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\cap-sync.log",
+      "sha256": "87612c79c207f98ee200056a51692a4b4d89515bdb0c1fc120d4ce11dda7f16c"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\gradle.log",
+      "sha256": "a84c692780cd08c19a56b981b551d5ec210ebf922b29693105072d26213ebafb"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\install.log",
+      "sha256": "c4aa470acafcf8576c15b0f0b5ae7e852d1ec5413372d0e6a9272e788e1306d3"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\signature.txt",
+      "sha256": "85c0cbb3ffd24d15bbdff386750484031ea04a0f571ded724e733dbb97448800"
+    }
+  ],
+  "passiveFullSamples": [
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\passive-full-samples\\lookinto-confirm-delete.json",
+      "sha256": "a578d1d5d1483aecfdcfb434b9b86655d19fef23494090c0062f5abe2026802b"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\passive-full-samples\\lookinto-delete.json",
+      "sha256": "9999e1f8942cad101b00588b942125fb43929c881fd25191d250b9c7aafed764"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\passive-full-samples\\lookinto-pick.json",
+      "sha256": "2196953492b1260f5269f94ec3409254a07ff82fd2b38af1af1af731ac4f57d1"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\passive-full-samples\\lookinto-send.json",
+      "sha256": "f9e0c95ef86fbb6b20f5b878985cfd82b1e2d61c69272b16cb15642d497b655b"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\passive-full-samples\\post-create.json",
+      "sha256": "053bc62c3ee0f668799709bb0214d2bc1b7120c0de429c364e3db8d09ca1aa8c"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\passive-full-samples\\post-pick.json",
+      "sha256": "57d0901c138e05aa11db47de9c0b26aa34e925c4b54d3f784f32fa0b512b08eb"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\passive-full-samples\\post-remove.json",
+      "sha256": "f5f22ed11f91a80bb4df1b746540fef44aa63263d65b8b8245531b8ed5adf37b"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\passive-full-samples\\reader-delete.json",
+      "sha256": "52ba64250e74f41c2f933ce35742f7f54f04d6d768efe141d18ad407420979f7"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\passive-full-samples\\reader-pick-publish.json",
+      "sha256": "5a7a1f0adefc353f9879e4b1ff20e92eb35b17eb19e72713e613aeb713678d63"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\passive-full-samples\\reader-resource-confirm.json",
+      "sha256": "2ed727feb96c4052c8ac08ecc242b8f2194ae3bef2d1e8f1b7aba74c046b7b8f"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\passive-full-samples\\reader-resource-remove-visible.json",
+      "sha256": "0adc81895c8e0f7b071b9547bc23fb28deac60489264317d4fcc5d460d1df924"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\passive-full-samples\\room-delete.json",
+      "sha256": "cd08b53b6e2b2a3af21d9eb96dde6a7cf473d1a2736cdf469f0bbd2c63013907"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\passive-full-samples\\room-pick.json",
+      "sha256": "01e17cb36637500a65625d349f7f452bdf0f31822bfe9b99002cb37ec59db731"
+    },
+    {
+      "path": "C:\\rw\\main-b4\\output\\release222-installed\\passive-full-samples\\room-send.json",
+      "sha256": "b1944ab09996b32e94b87532583e6e93ae5e867daec1813663216dd400800521"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
-  "base": "9b6e919c8eaa68512aacb5051bcf8b9d3d942e00",
-  "mergedServer": "85990d77da000e29e3323805effcc92604307da8",
+  "base": "65c5bb7a531aeea579dd32947528dc7ada789c1c",
+  "mergedServer": "a0e2b791954248302678fa06d100cd6604259201",
   "activationAllowed": false,
   "files": {
     "rora-frontend/src/Auth.jsx": {
@@ -28,8 +28,8 @@
       "required": "1106d845e269db4d59822bea4baf2e3ca64949b1c1f9ba50a029a02d8a4a531d"
     },
     "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx": {
-      "current": "082cdc32eaad344f2ae85acde268f00338f973291b89eb50f0b7e247cdd76058",
-      "required": "082cdc32eaad344f2ae85acde268f00338f973291b89eb50f0b7e247cdd76058"
+      "current": "048b5edc5fca30b1bef3150325f55c1166e99a34e0a687f79b43d7486d230aef",
+      "required": "048b5edc5fca30b1bef3150325f55c1166e99a34e0a687f79b43d7486d230aef"
     },
     "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx": {
       "current": "2f91ac3f47d16e600aecea0c69761fcae08f5a49d7f649c9dcfe1b617c8ef539",
@@ -60,8 +60,8 @@
       "required": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4"
     },
     "rora-frontend/src/verseNav.jsx": {
-      "current": "95a9ed3eb8b9344a535dc8ea55ca6c7a05542af12f2390d8e258b6fa99d3d45f",
-      "required": "95a9ed3eb8b9344a535dc8ea55ca6c7a05542af12f2390d8e258b6fa99d3d45f"
+      "current": "8aed18b75b115ac8f6a0416968933135c3b4680c79b5df0646edd2c28d15590f",
+      "required": "8aed18b75b115ac8f6a0416968933135c3b4680c79b5df0646edd2c28d15590f"
     },
     "rora-frontend/src/axios.jsx": {
       "current": "ba92354f09f386dd70bbc33db7b4cd5b82bf3ec85cd93088b546f35204fc46a9",
@@ -72,23 +72,23 @@
       "required": "1aff83b35d541fbc272bd8205030da50ae6184eba7f7b3762830fc8b0e093900"
     },
     "rora-frontend/src/platform/composerStages.js": {
-      "current": "92d7955bc1c75756acb422ada8b850df131cac6c0ffbbaa563aa10523ef6617b",
-      "required": "92d7955bc1c75756acb422ada8b850df131cac6c0ffbbaa563aa10523ef6617b"
+      "current": "250ff88546b43df3842f143244c2b7d55b7f767c3c15dab75c45e8833ad668b1",
+      "required": "250ff88546b43df3842f143244c2b7d55b7f767c3c15dab75c45e8833ad668b1"
     },
     "rora-frontend/src/blocks/features/reader/readerWorkFileStage.js": {
       "current": "66f2bbae3d0b3c6e9e3d3928760b0e54b65c01c8d434583bc16f4c232313a0e2",
       "required": "66f2bbae3d0b3c6e9e3d3928760b0e54b65c01c8d434583bc16f4c232313a0e2"
     },
     "rora-frontend/src/platform/useComposerStages.js": {
-      "current": "cc16f8cd1bf9853706441ab555261250123a0f17ebb67a27aa84504466545085",
-      "required": "cc16f8cd1bf9853706441ab555261250123a0f17ebb67a27aa84504466545085"
+      "current": "cd4e1817ec0d38a0831dda37a8e39f21b8440a955d966857de648b2ba1064a80",
+      "required": "cd4e1817ec0d38a0831dda37a8e39f21b8440a955d966857de648b2ba1064a80"
     }
   },
-  "instruction": "Resolved: all20 cumulative entries match the incorporated server source and current client bytes. No further fold requested. Keep activationAllowed=false.",
-  "candidate": "Release 2.2.2 PS-FUNC-WEB-068 delta from reviewed client7dfa382b; all accepted facets carry.",
+  "instruction": "No further fold requested. Keep activationAllowed=false.",
+  "candidate": "Release 2.2.3 final cumulative candidate from65c5bb7a; product bytes unchanged from588531a3.",
   "reviewBase": "9b6e919c8eaa68512aacb5051bcf8b9d3d942e00",
   "boundFilesFinal": true,
-  "status": "RESOLVED:20/20 requested entries match; all352 source bindings match. BOUND FILES FINAL:yes.",
+  "status": "RESOLVED: four changed and four new bindings folded; all356 source bindings match Git bytes.",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
@@ -110,10 +110,7 @@
       "version": "composer-stage-2026-11-01.2",
       "sha256": "f329af40929d36e9e74bebbc6127547f7ef41f21adc2070df0409a36a6f90b2f"
     },
-    "cs6-send": {
-      "version": "cs6-send-2026-11-01.5",
-      "sha256": "8dcb034f8336c7e5e3e55b673e68526412e256c5df30e35a1c05cb4b72fbf204"
-    },
+    "cs6-send": "cs6-send-2026-11-02.7",
     "cs6-presend": {
       "version": "cs6-presend-2026-11-01.3",
       "sha256": "cee00e3e9d0445dc5d613749f2654abc0943b06a29d7e827f904cd11a9662958"
@@ -127,7 +124,12 @@
       "sha256": "bafe2615f1b94351d9cabf8c3f6db4b7081162db3a2fb6dfbc5a3d1f066dd016"
     }
   },
-  "newFiles": {},
-  "note": "Incorporated85990d77 once, completing the PS-FUNC-WEB-068 two-file fold. No bound module changed this turn. Optional Showcase recovery wording is unbound; wire contracts unchanged.",
-  "deltaReviewBase": "7dfa382b983809ab185d643ccb4bc4066b3ffba0"
+  "newFiles": {
+    "rora-frontend/src/platform/ComposerRecoveryExit.jsx": "ec78fc8930d41d1ae7c9b20c918849e139b580c9958a91f52a1bc665e0b19321",
+    "rora-frontend/src/platform/emptyMessageDraft.js": "e5bb5317cf51013832f6dc711b3dcc964bebbb04243523bcfcfcf00d6aaca7c0",
+    "rora-frontend/src/verses/authoredPosts.js": "44085f1008b306f9798e752aec4f82d479f5fafff2eeb2dd19e7c2a24b2627c0",
+    "rora-frontend/src/verses/useAuthoredPosts.js": "80fb479ad90af60d15013328e73027aac909b661a23a4ee39f240043d95894b7"
+  },
+  "note": "Folded a0e2b791 exactly. POST_CREATED14969fcfa376221a passes9813/9813. All four newFiles are bound. cs6-send .7 and published held-post reads consumed; no product or wire change on incorporation. Windows CRLF differences are handled by an exact-Git build snapshot, never by rebinding.",
+  "deltaReviewBase": "65c5bb7a531aeea579dd32947528dc7ada789c1c"
 }

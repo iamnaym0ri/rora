@@ -1,0 +1,931 @@
+{
+  "at": "2026-11-02T06:01:22.448Z",
+  "evidence": "native + passive CDP network + read-only DOM",
+  "mode": "reader-pick-publish",
+  "target": "sweep-r222-reader.png",
+  "requests": [
+    {
+      "at": 1793599286090,
+      "monotonic": 83600.699145,
+      "method": "GET",
+      "path": "/verses/313/reader/work-files/56935d33-95a1-4ef6-8a3c-b8706249e69d",
+      "httpStatus": 200,
+      "responseAt": 1793599287675,
+      "response": {
+        "ok": true,
+        "contract": "reader-work-file-stage-2026-11-01.2",
+        "state": "absent",
+        "operationId": "56935d33-95a1-4ef6-8a3c-b8706249e69d"
+      },
+      "completedAt": 1793599287680
+    },
+    {
+      "at": 1793599287674,
+      "monotonic": 83601.855932,
+      "method": "POST",
+      "path": "/verses/enter/313",
+      "payload": {},
+      "tagged": false,
+      "httpStatus": 200,
+      "responseAt": 1793599288131,
+      "response": {
+        "compatibility": {
+          "state": "supported"
+        },
+        "subAcc": {
+          "id": 414,
+          "profiledata": {},
+          "acc_settings": {},
+          "membership": {
+            "id": 565,
+            "status": "active",
+            "metadata": {}
+          }
+        },
+        "verse": {
+          "id": 313,
+          "routes": {
+            "feed": {
+              "id": "broadr",
+              "layout": {
+                "type": "stack"
+              },
+              "regions": {
+                "center": {}
+              },
+              "features": [
+                {
+                  "type": "readerArchive",
+                  "props": {
+                    "ui": {},
+                    "data": {
+                      "topicPresets": [
+                        null,
+                        null,
+                        null,
+                        null,
+                        null
+                      ],
+                      "resourceScope": {},
+                      "suggestedObjects": {
+                        "workIdeas": [
+                          {},
+                          {},
+                          {},
+                          {}
+                        ],
+                        "topicPresets": {
+                          "project_archive": [
+                            null,
+                            null,
+                            null,
+                            null,
+                            null
+                          ],
+                          "research_archive": [
+                            null,
+                            null,
+                            null,
+                            null,
+                            null
+                          ],
+                          "independent_journal": [
+                            null,
+                            null,
+                            null,
+                            null,
+                            null
+                          ]
+                        },
+                        "referenceIdeas": [
+                          {},
+                          {},
+                          {},
+                          {}
+                        ]
+                      }
+                    },
+                    "behavior": {}
+                  }
+                }
+              ]
+            },
+            "profile": {
+              "id": "broadr",
+              "layout": {
+                "type": "stack"
+              },
+              "regions": {
+                "center": {}
+              },
+              "features": [
+                {
+                  "type": "aestheticProfile",
+                  "props": {
+                    "ui": {},
+                    "data": {}
+                  }
+                }
+              ]
+            },
+            "settings": {
+              "id": "broadr",
+              "layout": {
+                "type": "stack"
+              },
+              "regions": {
+                "center": {}
+              },
+              "features": [
+                {
+                  "type": "verseSettings",
+                  "props": {
+                    "ui": {}
+                  }
+                }
+              ]
+            }
+          },
+          "manifest": {
+            "recipe": {
+              "mode": {},
+              "variant": {
+                "modes": [
+                  null
+                ],
+                "readerTopics": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ],
+                "sectionPresets": [],
+                "showcaseTopics": [],
+                "suggestedCluster": []
+              },
+              "designTokens": {},
+              "designProfile": {},
+              "firstRunTasks": [
+                {},
+                {},
+                {},
+                {},
+                {},
+                {}
+              ],
+              "setupChecklist": [
+                {},
+                {},
+                {},
+                {},
+                {},
+                {}
+              ],
+              "starterStructure": {
+                "chatrooms": [],
+                "readerTopics": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ],
+                "sectionPresets": [],
+                "showcaseTopics": [],
+                "suggestedChannels": []
+              },
+              "suggestedObjects": {
+                "workIdeas": [
+                  {},
+                  {},
+                  {},
+                  {}
+                ],
+                "topicPresets": {
+                  "project_archive": [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                  ],
+                  "research_archive": [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                  ],
+                  "independent_journal": [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                  ]
+                },
+                "referenceIdeas": [
+                  {},
+                  {},
+                  {},
+                  {}
+                ]
+              },
+              "primitiveBindings": {
+                "readerArchive": {
+                  "features": {},
+                  "resourceScope": {}
+                }
+              },
+              "allowedDesignControls": {
+                "accent": {
+                  "type": "hex"
+                },
+                "banner": {
+                  "type": "url"
+                },
+                "density": [
+                  null,
+                  null
+                ],
+                "palette": [
+                  null,
+                  null,
+                  null
+                ],
+                "surface": [
+                  null,
+                  null,
+                  null
+                ],
+                "emptyState": [
+                  null
+                ],
+                "typography": [
+                  null,
+                  null,
+                  null
+                ],
+                "navigationSkin": [
+                  null
+                ]
+              },
+              "suggestedChannelsResolved": []
+            },
+            "runtime": {
+              "themeTokens": {},
+              "commandPanel": {
+                "groups": [
+                  {},
+                  {},
+                  {},
+                  {},
+                  {},
+                  {},
+                  {},
+                  {},
+                  {},
+                  {},
+                  {},
+                  {}
+                ],
+                "capabilities": {
+                  "sections": [
+                    {
+                      "groups": [
+                        null,
+                        null,
+                        null
+                      ],
+                      "status": "available"
+                    },
+                    {
+                      "groups": [],
+                      "status": "available"
+                    },
+                    {
+                      "groups": [],
+                      "status": "available"
+                    },
+                    {
+                      "groups": [
+                        null
+                      ],
+                      "status": "available"
+                    },
+                    {
+                      "groups": [
+                        null,
+                        null
+                      ],
+                      "status": "available"
+                    },
+                    {
+                      "groups": [
+                        null
+                      ],
+                      "status": "available"
+                    },
+                    {
+                      "groups": [
+                        null
+                      ],
+                      "status": "not_applicable"
+                    },
+                    {
+                      "groups": [
+                        null
+                      ],
+                      "status": "available"
+                    },
+                    {
+                      "groups": [
+                        null
+                      ],
+                      "status": "available"
+                    },
+                    {
+                      "groups": [
+                        null
+                      ],
+                      "status": "available"
+                    },
+                    {
+                      "groups": [
+                        null
+                      ],
+                      "status": "available"
+                    },
+                    {
+                      "groups": [
+                        null
+                      ],
+                      "status": "available"
+                    }
+                  ],
+                  "healthSignals": [
+                    {},
+                    {},
+                    {}
+                  ],
+                  "memberAccount": {
+                    "state": "unavailable",
+                    "reason": "This recipe has no member account surface yet."
+                  },
+                  "optionSources": [
+                    {
+                      "query": []
+                    }
+                  ],
+                  "memberMessaging": {
+                    "state": "deferred",
+                    "reason": "Direct member messaging is reserved for a later version."
+                  },
+                  "attachmentScopes": [
+                    {
+                      "target": {}
+                    }
+                  ],
+                  "metricDimensions": [],
+                  "countableEntities": [
+                    {},
+                    {}
+                  ],
+                  "operationalControls": [
+                    {
+                      "surfaces": [],
+                      "commandIds": [
+                        null
+                      ]
+                    },
+                    {
+                      "surfaces": [],
+                      "commandIds": [
+                        null,
+                        null
+                      ]
+                    },
+                    {
+                      "surfaces": [
+                        {
+                          "fields": [
+                            {
+                              "type": "number"
+                            }
+                          ],
+                          "submit": {
+                            "body": {
+                              "expires_in_days": {}
+                            },
+                            "pathParams": {},
+                            "errorMessages": {},
+                            "enabledWhenAnyPresent": []
+                          },
+                          "actions": [],
+                          "onSuccess": {
+                            "show": [
+                              {}
+                            ]
+                          },
+                          "rowActions": []
+                        },
+                        {
+                          "rows": {
+                            "query": {},
+                            "summaryPaths": [
+                              {},
+                              {},
+                              {},
+                              {},
+                              {},
+                              {}
+                            ]
+                          },
+                          "fields": [],
+                          "actions": [],
+                          "rowActions": [
+                            {
+                              "submit": {
+                                "body": {},
+                                "pathParams": {},
+                                "errorMessages": {},
+                                "enabledWhenAnyPresent": []
+                              },
+                              "visibleWhen": {}
+                            }
+                          ]
+                        }
+                      ],
+                      "commandIds": [
+                        null,
+                        null
+                      ]
+                    },
+                    {
+                      "surfaces": [
+                        {
+                          "fields": [
+                            {
+                              "type": "choice",
+                              "options": [
+                                {},
+                                {},
+                                {},
+                                {},
+                                {},
+                                {},
+                                {},
+                                {}
+                              ]
+                            },
+                            {
+                              "type": "longtext"
+                            }
+                          ],
+                          "submit": {
+                            "body": {
+                              "reason": {},
+                              "details": {},
+                              "target_type": {}
+                            },
+                            "pathParams": {},
+                            "errorMessages": {},
+                            "enabledWhenAnyPresent": []
+                          },
+                          "actions": [],
+                          "onSuccess": {
+                            "show": []
+                          },
+                          "rowActions": []
+                        }
+                      ],
+                      "commandIds": [
+                        null
+                      ]
+                    }
+                  ]
+                }
+              },
+              "designTokens": {},
+              "regionPolicy": {
+                "regions": [
+                  {
+                    "id": "center"
+                  }
+                ],
+                "sharedDataHints": [
+                  null,
+                  null,
+                  null
+                ],
+                "acceptedBlockRoles": [
+                  null,
+                  null,
+                  null
+                ]
+              },
+              "supportState": {},
+              "designPresets": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              "recipeStateSeed": {
+                "suggestedChannels": []
+              }
+            },
+            "identity": {},
+            "surfaces": [
+              null,
+              null,
+              null
+            ],
+            "behaviors": [
+              {
+                "id": "feed.sort",
+                "policy": {
+                  "allowedSorts": [
+                    null
+                  ]
+                }
+              },
+              {
+                "id": "navigation.drawer",
+                "policy": {
+                  "promoteTypes": [
+                    null,
+                    null,
+                    null
+                  ]
+                }
+              },
+              {
+                "id": "feed.contentEmphasis",
+                "policy": {}
+              },
+              {
+                "id": "feed.discoveryPosture",
+                "policy": {}
+              },
+              {
+                "id": "member.onboardingPosture",
+                "policy": {}
+              },
+              {
+                "id": "verse.healthPosture",
+                "policy": {}
+              },
+              {
+                "id": "verse.maintenancePosture",
+                "policy": {}
+              },
+              {
+                "id": "verse.errorRecovery",
+                "policy": {}
+              },
+              {
+                "id": "verse.ownerGuidance",
+                "policy": {}
+              },
+              {
+                "id": "verse.growthPosture",
+                "policy": {}
+              },
+              {
+                "id": "verse.integrityPosture",
+                "policy": {}
+              }
+            ],
+            "capabilities": {},
+            "builderSurface": {
+              "hero": {
+                "type": "palette"
+              },
+              "navbar": {
+                "slots": {
+                  "left": [
+                    {
+                      "type": "title"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "type": "profile"
+                    }
+                  ],
+                  "center": []
+                }
+              },
+              "features": {},
+              "showcase": {
+                "stats": [
+                  {},
+                  {}
+                ]
+              },
+              "chatRooms": []
+            }
+          },
+          "chatRooms": [
+            {}
+          ],
+          "governance": {
+            "moderation": {},
+            "roles": []
+          },
+          "rooms": [
+            {
+              "id": 200,
+              "status": "active",
+              "channels": []
+            }
+          ],
+          "members": [
+            {
+              "id": 30,
+              "status": "active",
+              "links": [],
+              "metadata": {}
+            }
+          ]
+        }
+      },
+      "completedAt": 1793599288158
+    },
+    {
+      "at": 1793599287676,
+      "monotonic": 83602.002359,
+      "method": "POST",
+      "path": "/verses/313/reader/work-files/56935d33-95a1-4ef6-8a3c-b8706249e69d",
+      "httpStatus": 201,
+      "responseAt": 1793599289355,
+      "response": {
+        "ok": true,
+        "contract": "reader-work-file-stage-2026-11-01.2",
+        "operationId": "56935d33-95a1-4ef6-8a3c-b8706249e69d",
+        "state": "staged",
+        "review": "pending",
+        "file": {
+          "resourceId": "46b2756c-a178-5375-88db-97596f84b2bf"
+        }
+      },
+      "completedAt": 1793599289370
+    },
+    {
+      "at": 1793599288134,
+      "monotonic": 83602.790778,
+      "method": "GET",
+      "path": "/verses/313/config-core/invalidation-capability",
+      "httpStatus": 200,
+      "responseAt": 1793599288644,
+      "completedAt": 1793599288649
+    },
+    {
+      "at": 1793599288146,
+      "monotonic": 83602.805124,
+      "method": "GET",
+      "path": "/verses/settings",
+      "httpStatus": 200,
+      "responseAt": 1793599288642,
+      "completedAt": 1793599288645
+    },
+    {
+      "at": 1793599289393,
+      "monotonic": 83604.054346,
+      "method": "POST",
+      "path": "/verses/aesthetic/posts/create",
+      "multipart": true,
+      "httpStatus": 200,
+      "responseAt": 1793599290586,
+      "response": {
+        "ok": true,
+        "postId": 3502,
+        "post": {
+          "id": 3502,
+          "media": [],
+          "hashtags": [],
+          "visibility": "private",
+          "metadata": {
+            "style": {},
+            "reader": {
+              "resourceIds": [
+                null
+              ],
+              "stageClaims": [
+                null
+              ]
+            },
+            "vibeTags": [],
+            "moderationGate": {
+              "checks": {
+                "text": {},
+                "media": {
+                  "digests": [],
+                  "objects": []
+                },
+                "policy": {
+                  "version": "1.1.0"
+                },
+                "resources": {},
+                "hardPolicy": {}
+              },
+              "reasonCodes": [],
+              "awaitingResources": [
+                null
+              ]
+            }
+          }
+        },
+        "review": {
+          "status": "in_review",
+          "reason": "awaiting_attached_file",
+          "stage": "human",
+          "admission": {
+            "state": "awaiting_review"
+          }
+        }
+      },
+      "completedAt": 1793599290599
+    },
+    {
+      "at": 1793599290589,
+      "monotonic": 83605.247377,
+      "method": "GET",
+      "path": "/verses/313/reader/works/3502",
+      "httpStatus": 200,
+      "responseAt": 1793599291538,
+      "completedAt": 1793599291540
+    },
+    {
+      "at": 1793599291572,
+      "monotonic": 83606.23032,
+      "method": "GET",
+      "path": "/verses/313/recipeState",
+      "httpStatus": 200,
+      "responseAt": 1793599292725,
+      "completedAt": 1793599292733
+    },
+    {
+      "at": 1793599291573,
+      "monotonic": 83606.231008,
+      "method": "POST",
+      "path": "/verses/313/reader/works/3502/presence",
+      "payload": {},
+      "tagged": false,
+      "httpStatus": 200,
+      "responseAt": 1793599292541,
+      "response": {
+        "ok": true,
+        "workId": "3502",
+        "presence": {
+          "members": []
+        }
+      },
+      "completedAt": 1793599292547
+    },
+    {
+      "at": 1793599291607,
+      "monotonic": 83606.267821,
+      "method": "GET",
+      "path": "/verses/archived",
+      "httpStatus": 200,
+      "responseAt": 1793599291974,
+      "completedAt": 1793599291977
+    }
+  ],
+  "samples": [
+    {
+      "at": 1793599287679,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793599291673,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3502",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793599302449,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive&work=3502",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    }
+  ],
+  "recipientObserved": false,
+  "intentAt": 1793599282754,
+  "native": {
+    "evidence": "native",
+    "at": "2026-11-02T06:01:26.077Z",
+    "ok": true,
+    "action": "tapnode",
+    "node": {
+      "text": "sweep-r222-reader.png",
+      "desc": "",
+      "id": "title",
+      "cls": "TextView",
+      "pkg": "com.google.android.documentsui",
+      "at": [
+        836,
+        1826
+      ],
+      "size": [
+        287,
+        53
+      ]
+    },
+    "alternatives": 0,
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  "scroll": {
+    "evidence": "native",
+    "at": "2026-11-02T06:01:27.074Z",
+    "ok": true,
+    "action": "swipe",
+    "from": [
+      540,
+      1740
+    ],
+    "to": [
+      540,
+      720
+    ],
+    "ms": 300,
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  "publishIntentAt": 1793599287096,
+  "publishTarget": {
+    "route": "/verse/broadr/feed",
+    "title": "[sweep-test] R222 Android Reader file",
+    "private": true,
+    "disabled": false,
+    "y": 638.2833251953125,
+    "h": 44,
+    "onTop": true,
+    "x": 811,
+    "tapY": 1857
+  },
+  "publishNative": {
+    "evidence": "native",
+    "at": [
+      811,
+      1857
+    ],
+    "ok": true,
+    "action": "tap",
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  "actionFinishedAt": 1793599287673,
+  "finishedAt": 1793599302750,
+  "sampleCompression": {
+    "originalCount": 55,
+    "retainedCount": 3,
+    "rule": "first, last and every state transition; only identical intervening states omitted",
+    "rawSha256": "5a7a1f0adefc353f9879e4b1ff20e92eb35b17eb19e72713e613aeb713678d63"
+  }
+}

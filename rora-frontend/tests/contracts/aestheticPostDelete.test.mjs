@@ -4,7 +4,7 @@ import { sourceFunction } from './cpSourceHarness.mjs';
 
 // Execute the real delete callback into the real navigation handler. No HTTP,
 // router, phone or owner data is used; delayed responses are controlled promises.
-function harness({ result = 'success', seed = false } = {}) {
+function harness({ result = 'success', seed = false, directId = null } = {}) {
   const preview = { id: 997, text: '[sweep-test] deleted preview', media: ['/fixture.svg'] };
   const initial = { postFocus: { postId: '997', post: preview },
     postFocusStack: [{ postId: '996', post: { id: 996 } }, { postId: '997', post: preview }],
@@ -15,12 +15,14 @@ function harness({ result = 'success', seed = false } = {}) {
   let finish;
   const pending = new Promise((resolve, reject) => { finish = () => result === 'success' ? resolve({ status: 200 }) : reject(new Error('Fixture failure')); });
   const navigate = sourceFunction('verseNav.jsx', 'handleIntent', {
+    location: { pathname: directId ? '/verse/aesthetics/feed/item' : '/verse/aesthetics/you', search: directId ? `?postId=${directId}` : '' },
     isAestheticPhone: true, routeStateRef, stripEphemeral: state => ({ ...state }),
     setRouteState: state => { routeStateRef.current = state; },
     navigate: (...args) => routes.push(args), resolvedVerseId: 998, verseName: 'aesthetics',
     logBestEffortIntentError: (_label, error) => { throw error; },
   });
   const remove = sourceFunction('verses/aestheticPhone/AestheticPhonePostFocus.jsx', 'handleDelete', {
+    runtime: { userId: 30, subaccountId: 12 }, authoredPosts: { forget() {} },
     post: { id: 997, isSeedAsset: seed }, verseId: 998, verseType: 'aesthetics',
     axios: { delete: (...args) => { requests.push(args); return pending; } },
     toast: { success: text => notices.push(text), error: text => notices.push(text) },
@@ -47,6 +49,16 @@ test('confirmed delete clears the focused preview and replaces its route immedia
   assert.equal(h.routes[0][1].replace, true);
   assert.equal(h.routes[0][1].state.postFocus, null);
   assert.deepEqual(h.sheets, [null]);
+});
+
+test('direct-route delete closes without a saved focus, but another direct focus remains open', async () => {
+  for (const directId of ['997', '995']) {
+    const h = harness({ directId });
+    h.routeStateRef.current.postFocus = null;
+    const action = h.remove(); h.finish(); await action;
+    assert.equal(h.routes.length, directId === '997' ? 1 : 0);
+    if (directId === '997') assert.equal(h.routes[0][1].replace, true);
+  }
 });
 
 test('failed delete retains the focused post and return path without a refresh or navigation', async () => {

@@ -1,0 +1,204 @@
+{
+  "at": "2026-11-02T05:56:12.653Z",
+  "evidence": "native + passive CDP network + read-only DOM",
+  "mode": "tap",
+  "target": "document.querySelector(\"button[aria-label=\\\"Send message\\\"]\")",
+  "requests": [
+    {
+      "at": 1793598973615,
+      "monotonic": 83288.071715,
+      "method": "GET",
+      "path": "/verses/chat/messages",
+      "httpStatus": 200,
+      "responseAt": 1793598974090,
+      "completedAt": 1793598974095
+    },
+    {
+      "at": 1793598973616,
+      "monotonic": 83288.101474,
+      "method": "POST",
+      "path": "/verses/chat/uploads/a4a1eec0-dfce-4dc7-b365-294d17c8bd4b/0/status",
+      "payload": {
+        "source": {
+          "type": "image/png",
+          "size": 7761,
+          "sha256": "bb780ea450c6e4f17f14636a4870f1b708e517d51722bcbb9a8b0a1438c78627"
+        }
+      },
+      "tagged": false,
+      "httpStatus": 200,
+      "responseAt": 1793598974082,
+      "response": {
+        "contract": "composer-stage-2026-11-01.2",
+        "state": "stored",
+        "media": {
+          "slot": 0,
+          "source": {
+            "type": "image/png",
+            "size": 7761,
+            "sha256": "bb780ea450c6e4f17f14636a4870f1b708e517d51722bcbb9a8b0a1438c78627"
+          }
+        }
+      },
+      "completedAt": 1793598974103
+    },
+    {
+      "at": 1793598974131,
+      "monotonic": 83288.777319,
+      "method": "POST",
+      "path": "/verses/chat/send",
+      "multipart": true,
+      "httpStatus": 200,
+      "responseAt": 1793598975178,
+      "response": {
+        "message": {
+          "id": "236decfd-e8a3-43b3-8f0c-ddb68e3749cd",
+          "sender": {
+            "id": 12,
+            "profiledata": {}
+          },
+          "_moderation": {
+            "admission": {
+              "state": "checking"
+            },
+            "review": {
+              "stage": "automated"
+            }
+          }
+        },
+        "routing": {
+          "reason": "authoritative_target"
+        },
+        "operation": {
+          "id": "a4a1eec0-dfce-4dc7-b365-294d17c8bd4b"
+        }
+      },
+      "completedAt": 1793598975192
+    },
+    {
+      "at": 1793598975266,
+      "monotonic": 83289.915187,
+      "method": "GET",
+      "path": "/verses/chat/messages",
+      "httpStatus": 200,
+      "responseAt": 1793598975930,
+      "completedAt": 1793598975933
+    },
+    {
+      "at": 1793598976590,
+      "monotonic": 83291.243258,
+      "method": "GET",
+      "path": "/verses/chat/messages",
+      "httpStatus": 200,
+      "responseAt": 1793598977357,
+      "completedAt": 1793598977359
+    },
+    {
+      "at": 1793598979866,
+      "monotonic": 83294.518031,
+      "method": "GET",
+      "path": "/verses/chat/messages",
+      "httpStatus": 200,
+      "responseAt": 1793598980576,
+      "completedAt": 1793598980577
+    },
+    {
+      "at": 1793598983084,
+      "monotonic": 83297.735101,
+      "method": "GET",
+      "path": "/verses/chat/messages",
+      "httpStatus": 200,
+      "responseAt": 1793598983816,
+      "completedAt": 1793598983818
+    },
+    {
+      "at": 1793598986325,
+      "monotonic": 83300.974793,
+      "method": "GET",
+      "path": "/verses/chat/messages",
+      "httpStatus": 200,
+      "responseAt": 1793598987097,
+      "completedAt": 1793598987098
+    }
+  ],
+  "samples": [
+    {
+      "at": 1793598973620,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": true,
+          "empty": false
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793598975256,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793598988408,
+      "route": "/verse/aesthetics/messages",
+      "query": "",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    }
+  ],
+  "recipientObserved": false,
+  "targetCheck": {
+    "guard": true,
+    "disabled": false,
+    "onTop": true,
+    "x": 996,
+    "y": 2121
+  },
+  "intentAt": 1793598972975,
+  "native": {
+    "evidence": "native",
+    "at": [
+      996,
+      2121
+    ],
+    "ok": true,
+    "action": "tap",
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  "actionFinishedAt": 1793598973613,
+  "finishedAt": 1793598988715,
+  "sampleCompression": {
+    "originalCount": 55,
+    "retainedCount": 3,
+    "rule": "first, last and every state transition; only identical intervening states omitted",
+    "rawSha256": "b1944ab09996b32e94b87532583e6e93ae5e867daec1813663216dd400800521"
+  }
+}

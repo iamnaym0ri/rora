@@ -32,18 +32,18 @@ function fixture() {
   } };
   const factory = () => createComposerStages({ store, boundary: nativeSessionBoundary, http: axios, now: () => now, uuid: () => `00000000-0000-4000-8000-${String(sequence++).padStart(12,'0')}` });
   let composerStages = factory();
-  const hook = (files = [], enabled = true) => {
+  const hook = (files = [], enabled = true, options = {}) => {
     const effects = [];
     const use = sourceFunction('platform/useComposerStages.js', 'useComposerStages', {
       composerStages, nativeSessionBoundary, axios, composerRecoveryError: module.composerRecoveryError || (() => Error('unknown')),
       useRef: v => ({ current: v }), useState: v => [v, x => { notice = x; }], useEffect: f => effects.push(f),
     });
-    return { api: use({ scope, target, files, enabled }), effects };
+    return { api: use({ scope, target, files, enabled, ...options }), effects };
   };
-  const stage = async (files, selected = files, legacy = false) => {
+  const stage = async (files, selected = files, legacy = false, draftSnapshot) => {
     await composerStages.select(999, scope, target, files);
     const refs = await composerStages.select(999, scope, target, selected);
-    await composerStages.freeze(999, scope, target, refs.operationId, legacy ? undefined : refs.items);
+    await composerStages.freeze(999, scope, target, refs.operationId, legacy ? undefined : refs.items, draftSnapshot);
     return refs;
   };
   const form = files => { const f = new FormData(); f.set('meta', JSON.stringify({ caption: 'fixture', mediaMeta: files.map(() => ({ alt: 'shape' })), coverIndex: 0 })); files.forEach(file => f.append('media', file)); return f; };
@@ -169,4 +169,45 @@ test('a late Check after unmount cannot refresh or consume the former composer',
   const { api, effects } = h.hook([]); const cleanups = effects.map(f => f());
   h.status(published); const checking = api.check(); cleanups.forEach(fn => fn?.());
   assert.equal(await checking, null); assert.ok(h.row().submitted); assert.equal(h.creates().length, 0);
+});
+
+for (const state of ['stored', 'published', 'expired', 'unknown']) test(`mount shows the proven ${state} state without a Create`, async () => {
+  const h = fixture(); await h.stage([image()]);
+  if (state === 'published') h.status(published);
+  if (state === 'expired') h.status(() => ({ data: { contract, state: 'absent' } }));
+  if (state === 'unknown') h.status(failStatus(503));
+  h.hook().effects.forEach(fn => fn()); await new Promise(resolve => setImmediate(resolve));
+  const expected = { stored: /same files/, published: /was published/, expired: /expired/, unknown: /not confirmed/ };
+  assert.match(h.notice(), expected[state]); assert.equal(h.creates().length, 0);
+});
+
+test('confirmed recovery clears the unchanged submission draft, never a different current draft or legacy unknown snapshot', async () => {
+  for (const current of ['original', 'changed', undefined]) {
+    const h = fixture(); let cleared = 0;
+    await h.stage([image()], undefined, false, 'original'); h.status(published);
+    const result = await h.hook([], true, { draftSnapshot: current, onRecovered: () => { cleared++; } }).api.check();
+    assert.equal(result.data.composerRecovered, true);
+    assert.equal(cleared, current === 'original' ? 1 : 0);
+  }
+});
+
+test('explicit separate-post choice preserves the uncertain original and allocates new stages only on subsequent Publish', async () => {
+  const h = fixture(), files = [image()], old = await h.stage(files); h.status(failStatus(503));
+  const api = h.hook().api; await api.check(); const before = h.uploads().length;
+  await api.separate();
+  assert.equal(h.row(), null); assert.equal(h.creates().length, 0); assert.equal(h.uploads().length, before);
+  assert.equal(h.store.entries(999, `${composerStageKey(scope)}:unconfirmed:`)[0].value.id, old.operationId);
+  h.status(null); await api.post('/verses/aesthetic/posts/create', h.form(files));
+  assert.notEqual(JSON.parse(h.creates()[0].body.get('meta')).stagedMedia.operationId, old.operationId);
+  assert.equal(h.uploads().length, before + 1);
+});
+
+test('separate choice rechecks publication and rejects stale operation or account, never creates', async () => {
+  const h = fixture(), old = await h.stage([image()]);
+  const api = h.hook().api; await api.check(); h.status(published);
+  assert.equal((await api.separate()).data.composerRecovered, true); assert.equal(h.creates().length, 0);
+  assert.equal(h.store.entries(999, `${composerStageKey(scope)}:unconfirmed:`).length, 0);
+  await assert.rejects(h.factory().separate(999, scope, target, old.operationId));
+  h.status(null); await h.stage([image()]); h.boundary.reset(998);
+  await assert.rejects(h.factory().separate(999, scope, target, old.operationId));
 });

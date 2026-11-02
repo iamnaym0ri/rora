@@ -1,0 +1,41 @@
+{
+  "checks": 14,
+  "external": 0,
+  "errors": [],
+  "geometry": [
+    {
+      "name": "closed",
+      "top": 0,
+      "inset": 0,
+      "box": {
+        "x": 0,
+        "y": 781,
+        "width": 390,
+        "height": 63
+      }
+    },
+    {
+      "name": "Android",
+      "top": 0,
+      "inset": 330,
+      "box": {
+        "x": 0,
+        "y": 451,
+        "width": 390,
+        "height": 63
+      }
+    },
+    {
+      "name": "iOS-pan",
+      "top": 44,
+      "inset": 286,
+      "box": {
+        "x": 0,
+        "y": 495,
+        "width": 390,
+        "height": 63
+      }
+    }
+  ],
+  "proof": "browser fixture; physical WebView pending release install"
+}

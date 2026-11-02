@@ -1,0 +1,34 @@
+✔ confirmed delete clears the focused preview and replaces its route immediately (533.95ms)
+✖ direct-route delete closes without a saved focus, but another direct focus remains open (217.7086ms)
+✔ failed delete retains the focused post and return path without a refresh or navigation (183.0311ms)
+✔ late delete success prunes only its stale preview and never closes a different focus (167.8128ms)
+✔ seed content never issues a delete or changes navigation (218.2118ms)
+✔ create keeps its existing success route (176.566ms)
+✔ edit keeps its existing success route (159.8462ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1967.3673
+
+✖ failing tests:
+
+test at rora-frontend\tests\contracts\aestheticPostDelete.test.mjs:54:1
+✖ direct-route delete closes without a saved focus, but another direct focus remains open (217.7086ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 1
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/aestheticPostDelete.test.mjs:59:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

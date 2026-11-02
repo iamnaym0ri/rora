@@ -1,4 +1,6 @@
 import useComposerStages from "../../platform/useComposerStages.js";
+import ComposerRecoveryExit from '../../platform/ComposerRecoveryExit.jsx';
+import { authoredPosts } from '../authoredPosts.js';
 import { useDurableFields } from '../../platform/useDurableFields.js';
 import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import NativeFileInput from "../../platform/NativeFileInput.jsx";
@@ -201,7 +203,8 @@ export default function AestheticPhoneComposer({ verseName }) {
   const recoveredAtMount = useRef(recovery.hasSaved);
   const [showVisibilitySheet, setShowVisibilitySheet] = useState(false);
   const [media, setMedia] = useState([]); // staged + existing
-  const postStages = useComposerStages({ scope: draftScope, target: { kind: "verse_post", verseType, verseId }, files: media.filter(m => m.file && m.status !== "removed").map(m => m.file), enabled: mode !== "edit" });
+  const postStages = useComposerStages({ scope: draftScope, target: { kind: "verse_post", verseType, verseId }, files: media.filter(m => m.file && m.status !== "removed").map(m => m.file), enabled: mode !== "edit",
+    draftSnapshot: JSON.stringify(fields), onRecovered: discardSavedDraft });
   const [activeMediaId, setActiveMediaId] = useState(null);
 
   const [editLoading, setEditLoading] = useState(mode === "edit");
@@ -219,7 +222,6 @@ export default function AestheticPhoneComposer({ verseName }) {
   // The draft a refusal was for: it cannot go through as it is, so no Retry
   // and no Save until it changes.
   const [refusedFingerprint, setRefusedFingerprint] = useState(null);
-  // A post or edit saved but held for review: { notice, postId, mode } until Done.
   const [discardConfirm, setDiscardConfirm] = useState(false);
   const fileInputRef = useRef(null);
   const objectUrlRef = useRef(new Set());
@@ -593,6 +595,10 @@ export default function AestheticPhoneComposer({ verseName }) {
       if (!res?.data?.composerRecovered) discardSavedDraft();
       const respPostId =
         res?.data?.postId || res?.data?.id || res?.data?.post?.id || postId || null;
+      if (!isEdit && !res?.data?.composerRecovered && respPostId) {
+        authoredPosts.remember({ account: runtime.userId, verseId, persona: runtime.subaccountId || userSubAccount?.id },
+          { id: respPostId, caption, visibility, media: visibleMedia, author: userSubAccount?.profiledata || userSubAccount });
+      }
       // Phone branch of POST_CREATED in verseNav.jsx handles feed
       // nonce + return-to-feed navigation. Composer just emits.
       emitIntent({
@@ -636,7 +642,7 @@ export default function AestheticPhoneComposer({ verseName }) {
       return;
     }
     setUploading(false);
-  }, [canPost, postStages, media, verseId, verseType, caption, primaryAesthetic, vibeTags, derivedHashtags, visibility, contentWarning, mode, postId, currentFingerprint, discardSavedDraft, emitIntent, draftScope, setFileRefusal, setMissingFiles]);
+  }, [canPost, postStages, media, verseId, verseType, caption, primaryAesthetic, vibeTags, derivedHashtags, visibility, contentWarning, mode, postId, currentFingerprint, discardSavedDraft, emitIntent, draftScope, setFileRefusal, setMissingFiles, runtime.userId, runtime.subaccountId, userSubAccount]);
 
   const retryFailedSubmit = useCallback(() => {
     setUploadError("");
@@ -788,6 +794,7 @@ export default function AestheticPhoneComposer({ verseName }) {
       ) : null}
 
 
+      <ComposerRecoveryExit stages={postStages} disabled={uploading} onRecovered={() => emitIntent({ type: 'POST_CREATED', payload: { postId: null, mode: 'create' } })} />
       {(postStages.recovery || fileRefusal || uploadError || recovery.notice || missingFiles.length > 0 && !media.some(item => item.file)) ? (
         <div className="av-phone-composer__alert av-phone-composer__alert--error" role="alert" data-role="composer-upload-error">
           <span>{postStages.recovery || (fileRefusal ? unusableFileMessage(fileRefusal) : uploadError || recovery.notice || `Reselect your files: ${missingFiles.join(", ")}. Your text and settings were restored.`)}</span>

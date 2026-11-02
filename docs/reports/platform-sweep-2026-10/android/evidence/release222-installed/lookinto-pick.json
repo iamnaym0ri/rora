@@ -1,0 +1,180 @@
+{
+  "at": "2026-11-02T05:49:09.452Z",
+  "evidence": "native + passive CDP network + read-only DOM",
+  "mode": "pick",
+  "target": "sweep-r222-lookinto.png",
+  "requests": [
+    {
+      "at": 1793598553518,
+      "monotonic": 82868.175505,
+      "method": "POST",
+      "path": "/rora/main/messages/look-into/aesthetics/threads/50a596f5-9edb-40b9-8550-f450a7908417/uploads/54aa67a1-9abf-4f1f-ad41-26e1e06158e0/0/status",
+      "payload": {
+        "source": {
+          "type": "image/png",
+          "size": 8027,
+          "sha256": "82fa27592bdd3014f5acfc867984c1b2ef5a6078515d62d9a19eb6c3e3e1e6ef"
+        }
+      },
+      "tagged": false,
+      "httpStatus": 200,
+      "responseAt": 1793598554756,
+      "response": {
+        "state": "absent"
+      },
+      "completedAt": 1793598554764
+    },
+    {
+      "at": 1793598554376,
+      "monotonic": 82869.029579,
+      "method": "GET",
+      "path": "/rora/main/messages/unread-summary",
+      "httpStatus": 200,
+      "responseAt": 1793598554813,
+      "completedAt": 1793598554813
+    },
+    {
+      "at": 1793598554626,
+      "monotonic": 82869.236373,
+      "method": "GET",
+      "path": "/rora/main/messages/look-into/thread",
+      "httpStatus": 200,
+      "responseAt": 1793598555152,
+      "completedAt": 1793598555163
+    },
+    {
+      "at": 1793598554758,
+      "monotonic": 82869.41315,
+      "method": "POST",
+      "path": "/rora/main/messages/look-into/aesthetics/threads/50a596f5-9edb-40b9-8550-f450a7908417/uploads/54aa67a1-9abf-4f1f-ad41-26e1e06158e0/0",
+      "httpStatus": 201,
+      "responseAt": 1793598556591,
+      "response": {
+        "state": "stored",
+        "attachment": {
+          "slot": 0,
+          "source": {
+            "type": "image/png",
+            "size": 8027,
+            "sha256": "82fa27592bdd3014f5acfc867984c1b2ef5a6078515d62d9a19eb6c3e3e1e6ef"
+          }
+        }
+      },
+      "completedAt": 1793598556607
+    },
+    {
+      "at": 1793598554772,
+      "monotonic": 82869.428645,
+      "method": "GET",
+      "path": "/rora/main/messages/threads",
+      "httpStatus": 200,
+      "responseAt": 1793598555787,
+      "completedAt": 1793598555789
+    },
+    {
+      "at": 1793598554773,
+      "monotonic": 82869.429575,
+      "method": "GET",
+      "path": "/rora/main/messages/look-into",
+      "httpStatus": 200,
+      "responseAt": 1793598555887,
+      "completedAt": 1793598555904
+    },
+    {
+      "at": 1793598555305,
+      "monotonic": 82869.954999,
+      "method": "GET",
+      "path": "/rora/main/messages/unread-summary",
+      "httpStatus": 200,
+      "responseAt": 1793598555755,
+      "completedAt": 1793598555756
+    },
+    {
+      "at": 1793598555566,
+      "monotonic": 82870.218611,
+      "method": "GET",
+      "path": "/rora/main/messages/threads",
+      "httpStatus": 200,
+      "responseAt": 1793598556771,
+      "completedAt": 1793598556774
+    },
+    {
+      "at": 1793598555568,
+      "monotonic": 82870.220764,
+      "method": "GET",
+      "path": "/rora/main/messages/look-into",
+      "httpStatus": 200,
+      "responseAt": 1793598557090,
+      "completedAt": 1793598557091
+    }
+  ],
+  "samples": [
+    {
+      "at": 1793598553476,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": true,
+          "empty": false
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793598568178,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": true,
+          "empty": false
+        }
+      ],
+      "alerts": []
+    }
+  ],
+  "recipientObserved": false,
+  "intentAt": 1793598549722,
+  "native": {
+    "evidence": "native",
+    "at": "2026-11-02T05:49:13.428Z",
+    "ok": true,
+    "action": "tapnode",
+    "node": {
+      "text": "sweep-r222-lookinto.png",
+      "desc": "",
+      "id": "title",
+      "cls": "TextView",
+      "pkg": "com.google.android.documentsui",
+      "at": [
+        836,
+        1197
+      ],
+      "size": [
+        287,
+        53
+      ]
+    },
+    "alternatives": 0,
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  "actionFinishedAt": 1793598553433,
+  "finishedAt": 1793598568478,
+  "sampleCompression": {
+    "originalCount": 54,
+    "retainedCount": 2,
+    "rule": "first, last and every state transition; only identical intervening states omitted",
+    "rawSha256": "2196953492b1260f5269f94ec3409254a07ff82fd2b38af1af1af731ac4f57d1"
+  }
+}

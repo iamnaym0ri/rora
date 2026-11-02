@@ -1,4 +1,5 @@
 import useComposerStages from "../../../platform/useComposerStages.js";
+import ComposerRecoveryExit from '../../../platform/ComposerRecoveryExit.jsx';
 import { useDurableFields } from '../../../platform/useDurableFields.js';
 import { recoveryOwner } from '../../../platform/browserRecovery.js';
 import { nativeSessionBoundary } from '../../../platform/sessionBoundary.js';
@@ -77,7 +78,8 @@ export default function AtlasComposer({
   const [showAdvanced, setShowAdvanced] = useState(false);
 
   const [file, setFile] = useState(null);
-  const postStages = useComposerStages({ scope: `atlas:1:${verseId}:new`, target: { kind: "verse_post", verseType, verseId }, files: file ? [file] : [], enabled: !isEdit });
+  const postStages = useComposerStages({ scope: `atlas:1:${verseId}:new`, target: { kind: "verse_post", verseType, verseId }, files: file ? [file] : [], enabled: !isEdit,
+    draftSnapshot: JSON.stringify(fields), onRecovered: recovery.discard });
   const [filePreview, setFilePreview] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -318,6 +320,7 @@ export default function AtlasComposer({
             ) : null}
           </div>
 
+          <ComposerRecoveryExit stages={postStages} disabled={busy} className="ca-btn" onRecovered={() => onSaved?.({ postId: null, post: null, outcome: EDIT_OUTCOME.VISIBLE, mode: 'create' })} />
           {postStages.recovery ? <div className="ca-cmsg">{postStages.recovery}<button type="button" className="ca-btn" disabled={busy} style={{ minHeight: 48, minWidth: 48 }} onClick={async () => {
             const res = await postStages.check();
             if (res) onSaved?.({ postId: null, post: null, outcome: EDIT_OUTCOME.VISIBLE, mode: 'create' });

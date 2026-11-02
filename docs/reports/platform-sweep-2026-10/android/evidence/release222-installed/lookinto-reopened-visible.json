@@ -1,0 +1,40 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-11-02T05:51:34.081Z",
+  "ok": true,
+  "pid": "24649",
+  "value": {
+    "route": "/main/messages",
+    "query": "",
+    "test": [
+      {
+        "id": "d7847118-a9c8-479b-99fe-b9d0375c7d59",
+        "messageId": "d7847118-a9c8-479b-99fe-b9d0375c7d59",
+        "threadId": "50a596f5-9edb-40b9-8550-f450a7908417",
+        "senderSubaccountId": 12,
+        "createdAt": "2026-11-02T05:49:41.527572+00:00",
+        "pending": false,
+        "_moderation": {
+          "viewerVisibility": "full",
+          "admission": {
+            "state": "released"
+          },
+          "review": {
+            "stage": "automated"
+          }
+        }
+      }
+    ],
+    "scopes": [],
+    "tagPresent": true,
+    "scanNotice": false,
+    "inputs": [
+      {
+        "label": "Message",
+        "tag": false,
+        "empty": true
+      }
+    ],
+    "testDom": []
+  }
+}

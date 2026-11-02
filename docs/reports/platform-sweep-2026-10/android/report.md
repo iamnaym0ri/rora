@@ -1,3 +1,7 @@
+## Release 2.2.3 client correction checkpoint - 2 November 2026
+
+[Release 2.2.3 client corrections](release223-client.md): R222-A1/A2/A3/A4, 731, 733 and the #1754 recovery P3 clients implemented on fixtures. 133 focused tests, 14 browser checks, required regressions and source lint zero errors. Ordinary build stopped at the approved POST_CREATED frozen hash; four existing bindings need the server fold. ONE cumulative contract-request; no buildable candidate, install or live verification claimed. Current context and evidence/release223-client/verification.json define the resume point.
+
 ## Release 2.1 Android receipt - 1 November 2026
 
 R2.1 78a8a608 (#1608/#1617/#1395): fresh APK pull equals release2 SHA2568d3d03f77077ba010ac409fd3c755d40b0c7b7d8f25a0d8f4c9ab33732fe757c; all2536shared/Android files unchanged. No rebuild/install. One benign image in thread2,30to28,uploadf742748b-591a-42af-948c-c260e091d782,message343 released then Unsend200/reopenedabsence. Account/session/four substantive drafts preserved; emptythread2envelope refreshed; no pendingwork/cleanup. PS-3.11/3.26 remain in_progress. No owneracceptance. See [receipt](release21-installed.md), [verification](evidence/release21/verification.json), [context](context.md). Release2.2checkpoint391f0d4f remains separate/uninstalled. Older sections below are historical.
@@ -642,3 +646,12 @@ Input#1742 on7dfa382b: source/fixture fix complete; focused145/145, restored46/4
 ## Release2.2.2 PS-FUNC-WEB-068 final incorporation
 
 Server85990d77 folded both068 bindings. Ordinary build now passes with352bindings,activationAllowed=false;175focused tests and lint0errors. Optional Showcase recovery wording corrected. All accepted facets carry. See ps068-final-client.md and evidence/ps068-final. Final exact-head CI verdict is in the client-source handoff; review/install/live proof remain distinct.
+
+## Release 2.2.2 installed on A16 — 2 November 2026 UTC
+
+Exact a69e98682a25c5ad6f5e21218ba994c8e9228e5b installed in place under both check_go grants. APK128471d1960ad7402dac670f6ece570ce6a040ef1b469fc9efe27c48fe795140; ordinary exact-lock build,154assets/no fixture/source maps. All5original drafts and session preserved; final8drafts/0actions/0mutations. Four pick-stage/create/delete flows: private Aesthetic3501, Look Into d7847118, native room236decfd, private Reader3502 plus resource46b2756c removed. Downloads cleaned and phone returned Home, lock/forward released. R221-A2 passed.
+
+PS-3.11/PS-3.26 remain in_progress: Aesthetic immediate author Feed entry absent/profile image unavailable, Reader selected work covered by CP, internal Look Into prescreen hit needs server correlation; one tagged local room retry seed and2empty envelopes remain. No product fix in install task. 068/Main composer fixture coverage carries. Details and exact timings: release222-installed.md and evidence/release222-installed/. MAIN UI TOUCHED:none authored. Skill:rora-android-phone. Independent review, installed/live observation and owner acceptance remain separate.
+
+
+Release2.2.3 final incorporation: a0e2b791 merged once into588531a3; see release223-source.md and evidence/release223-final/. Ordinary build and356bindings pass; no product change on incorporation. Source/fixture states carry; exact-head CI is required before the final client-source handoff. No phone or production action.

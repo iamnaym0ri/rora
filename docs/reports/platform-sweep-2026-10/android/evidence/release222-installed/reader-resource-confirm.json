@@ -1,0 +1,121 @@
+{
+  "at": "2026-11-02T06:08:19.273Z",
+  "evidence": "native + passive CDP network + read-only DOM",
+  "mode": "tap",
+  "target": "document.querySelector(\".v-command-panel-confirm-accept\")",
+  "requests": [
+    {
+      "at": 1793599700204,
+      "monotonic": 84014.477215,
+      "method": "DELETE",
+      "path": "/verses/313/resources/46b2756c-a178-5375-88db-97596f84b2bf",
+      "httpStatus": 200,
+      "responseAt": 1793599701222,
+      "response": {
+        "ok": true,
+        "resource": {
+          "id": "46b2756c-a178-5375-88db-97596f84b2bf",
+          "verseId": 313,
+          "visibility": "owner_only",
+          "status": "deleted",
+          "metadata": {
+            "stage": {
+              "operationId": "56935d33-95a1-4ef6-8a3c-b8706249e69d"
+            },
+            "mediaAdmission": {
+              "state": "released",
+              "releasedAt": "2026-11-02T06:01:36.194Z"
+            }
+          },
+          "createdAt": "2026-11-02T06:01:31.169146+00:00",
+          "storage": {}
+        },
+        "removal": {
+          "state": "removed_from_library"
+        }
+      },
+      "completedAt": 1793599701243
+    },
+    {
+      "at": 1793599701238,
+      "monotonic": 84015.907391,
+      "method": "GET",
+      "path": "/verses/313/resources",
+      "httpStatus": 200,
+      "responseAt": 1793599701828,
+      "completedAt": 1793599701833
+    },
+    {
+      "at": 1793599701833,
+      "monotonic": 84016.493027,
+      "method": "GET",
+      "path": "/verses/313/resources",
+      "httpStatus": 200,
+      "responseAt": 1793599702283,
+      "completedAt": 1793599702287
+    }
+  ],
+  "samples": [
+    {
+      "at": 1793599700214,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793599715046,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    }
+  ],
+  "recipientObserved": false,
+  "targetCheck": {
+    "guard": true,
+    "disabled": false,
+    "onTop": true,
+    "x": 540,
+    "y": 1296
+  },
+  "intentAt": 1793599699574,
+  "native": {
+    "evidence": "native",
+    "at": [
+      540,
+      1296
+    ],
+    "ok": true,
+    "action": "tap",
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  "actionFinishedAt": 1793599700201,
+  "finishedAt": 1793599715340,
+  "sampleCompression": {
+    "originalCount": 55,
+    "retainedCount": 2,
+    "rule": "first, last and every state transition; only identical intervening states omitted",
+    "rawSha256": "2ed727feb96c4052c8ac08ecc242b8f2194ae3bef2d1e8f1b7aba74c046b7b8f"
+  }
+}

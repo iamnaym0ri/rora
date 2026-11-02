@@ -15,6 +15,7 @@ import useHeldText from "../../platform/useHeldText.js";
 import HeldMessages from "../../main/messages/components/HeldMessages.jsx";
 import { textScreeningOutcome } from "../../platform/textScreeningOutcome.js";
 import { useDurableFields } from "../../platform/useDurableFields.js";
+import { isEmptyMessageDraft } from "../../platform/emptyMessageDraft.js";
 import { unusableFileError, unusableFileMessage } from "../../platform/mediaRefusal.js";
 import InfoLink from "../../pages/legal/InfoLink.jsx";
 import { useVerse, useVerseBehavior, useVerseRuntime } from "../../verseContext.js";
@@ -264,6 +265,7 @@ export default function ChatBlock({
   const [composer, composerSetters, composerRecovery] = useDurableFields(
     !headless && heldScope ? `verse-desktop-message:${JSON.stringify(heldScope)}` : null,
     { text: '', reply: null, fileRefusal: '' },
+    { isEmpty: isEmptyMessageDraft },
   );
   const { text, reply: replyTo, fileRefusal } = composer;
   const { setText, setReply: setReplyTo, setFileRefusal } = composerSetters;
@@ -1015,6 +1017,9 @@ export default function ChatBlock({
 
   const deleteMessage = useCallback(async (messageId) => {
     if (!messageId || messageMutationId) return false;
+    const generation = nativeSessionBoundary.capture();
+    const current = () => mountedRef.current && submissionRef.current === submissionKey
+      && String(nativeSessionBoundary.account()) === String(runtime.userId) && nativeSessionBoundary.current(generation);
     setMessageMutationId(String(messageId));
     setMessageMutationError("");
     try {
@@ -1022,6 +1027,9 @@ export default function ChatBlock({
       await axios.delete(`${path}/${encodeURIComponent(String(messageId))}`, {
         data: mutationTarget(),
       });
+      if (!current()) return false;
+      if (kind === 'room') await roomFailure.removed(String(messageId));
+      if (!current()) return false;
       setMessages((current) => current.filter((message) => String(message.id) !== String(messageId)));
       setReplyTo((current) => (String(current?.id || "") === String(messageId) ? null : current));
       setDeleteConfirmId(null);
@@ -1032,12 +1040,12 @@ export default function ChatBlock({
       await loadMessages();
       return true;
     } catch (error) {
-      setMessageMutationError(error?.response?.data?.error || "Could not delete this message.");
+      if (current()) setMessageMutationError(error?.response?.data?.error || "Could not delete this message.");
       return false;
     } finally {
-      setMessageMutationId(null);
+      if (current()) setMessageMutationId(null);
     }
-  }, [editingMessageId, kind, loadMessages, messageMutationId, mutationTarget, setReplyTo]);
+  }, [editingMessageId, kind, loadMessages, messageMutationId, mutationTarget, setReplyTo, submissionKey, runtime.userId, roomFailure]);
 
   const messageActions = useMemo(() => ({ editMessage, deleteMessage,
     loadEarlier: () => loadMessages({ earlier: true }), showLatest: () => loadMessages({ latest: true }),

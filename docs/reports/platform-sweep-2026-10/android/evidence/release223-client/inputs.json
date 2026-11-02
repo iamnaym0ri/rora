@@ -1,0 +1,22 @@
+[
+  {
+    "commit": "3223510a6c3275ddea4b6477267f652145ed9664",
+    "path": "docs/reports/platform-sweep-2026-10/server/release-receipt-2-2-2.md",
+    "sha256": "b253f27c1ef710b131448e0ed30fcd92a49558b4a54470e0b603400d7f239cba"
+  },
+  {
+    "commit": "3223510a6c3275ddea4b6477267f652145ed9664",
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-2-final/room-media-732.pgproof.mjs",
+    "sha256": "dfbb19cab5ab27383ea6e139bbdeed2dcfc3d34ba7d155f47cac5b9d4ba5fb9a"
+  },
+  {
+    "commit": "3223510a6c3275ddea4b6477267f652145ed9664",
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-2-final/reconcile-results.json",
+    "sha256": "972ec85bbec5410aaf1e6f02155cb68165ea7df54fb8b523423314afe95f232e"
+  },
+  {
+    "commit": "3223510a6c3275ddea4b6477267f652145ed9664",
+    "path": "docs/reports/platform-sweep-2026-10/server/findings.json",
+    "sha256": "47988008c60eb3217c5fe354d5684d680e23cb3f6f5e0f8013f2e2491acf347e"
+  }
+]

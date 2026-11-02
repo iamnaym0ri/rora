@@ -5,7 +5,7 @@ import { nativeSessionBoundary } from './sessionBoundary.js';
 import { createComposerStages, composerRecoveryError } from './composerStages.js';
 
 export const composerStages = createComposerStages({ store: recoveryStore, boundary: nativeSessionBoundary, http: axios });
-export default function useComposerStages({ scope, target, files, enabled = true }) {
+export default function useComposerStages({ scope, target, files, enabled = true, draftSnapshot, onRecovered }) {
   const account = nativeSessionBoundary.account();
   const identity = JSON.stringify(target);
   const previous = useRef(null);
@@ -13,6 +13,8 @@ export default function useComposerStages({ scope, target, files, enabled = true
   const running = useRef(false);
   const mounted = useRef(true);
   const view = useRef(null);
+  const latestDraft = useRef(null); latestDraft.current = { draftSnapshot, onRecovered };
+  const lastStatus = useRef(null);
   view.current = { account, scope, identity, enabled };
   const captureView = () => {
     const saved = view.current, generation = nativeSessionBoundary.capture();
@@ -21,9 +23,19 @@ export default function useComposerStages({ scope, target, files, enabled = true
   };
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const recovered = async result => {
+    if (result.draftSnapshot != null && result.draftSnapshot === latestDraft.current.draftSnapshot) {
+      latestDraft.current.onRecovered?.();
+    }
     await composerStages.consumed(account, scope, target, result.operationId);
     setRecovery(null);
     return { data: { composerRecovered: true } };
+  };
+  const statusCopy = result => {
+    lastStatus.current = result;
+    return result.state === 'published' ? 'The earlier post was published. Check again to return to the Verse.'
+      : result.state === 'stored' ? 'The earlier post has not been confirmed. You can retry with the same files.'
+        : result.state === 'expired' ? 'The earlier upload has expired. Your draft is kept; you can post it.'
+          : result.state === 'none' ? null : composerRecoveryError().message;
   };
   const check = async () => {
     if (!enabled || running.current) return null;
@@ -38,10 +50,7 @@ export default function useComposerStages({ scope, target, files, enabled = true
       }
       if (result.state === 'expired') await composerStages.consumed(account, scope, target, result.operationId);
       if (!current()) return null;
-      setRecovery(result.state === 'stored' ? 'The earlier post has not been confirmed. You can retry with the same files.'
-        : result.state === 'expired' ? 'The earlier upload has expired. Your draft is kept; you can post it.'
-          : result.state === 'none' ? 'Your draft is kept. You can post it.'
-          : composerRecoveryError().message);
+      setRecovery(statusCopy(result));
       return null;
     } catch { if (current()) setRecovery(composerRecoveryError().message); return null; }
     finally { running.current = false; }
@@ -56,13 +65,31 @@ export default function useComposerStages({ scope, target, files, enabled = true
     previous.current = { account, scope, identity, enabled, files };
     const current = captureView();
     if (enabled && files.length) void composerStages.select(account, scope, JSON.parse(identity), files)
-      .then(result => { if (current() && result?.recovered) setRecovery('The earlier post was published. Check again to return to the Verse.'); })
-      .catch(error => { if (current() && error.composerRecovery) setRecovery(error.message); });
+      .then(result => { if (current() && result?.recovered) setRecovery(statusCopy(result)); })
+      .catch(async error => {
+        if (!current() || !error.composerRecovery) return;
+        const result = await composerStages.reconcile(account, scope, JSON.parse(identity)).catch(() => ({ state: 'unknown' }));
+        if (current()) setRecovery(statusCopy(result));
+      });
     else if (enabled) void composerStages.reconcile(account, scope, JSON.parse(identity))
-      .then(result => { if (current() && result.state !== 'none') setRecovery(composerRecoveryError().message); }).catch(() => {});
+      .then(result => { if (current()) setRecovery(statusCopy(result)); }).catch(() => {});
   }, [account, scope, identity, files, enabled]);
   return {
     recovery, check,
+    async separate() {
+      if (!enabled || running.current || !lastStatus.current?.operationId) return null;
+      running.current = true;
+      const current = captureView();
+      try {
+        const result = await composerStages.separate(account, scope, target, lastStatus.current.operationId);
+        if (!current()) return null;
+        if (result.state === 'published') return await recovered(result);
+        lastStatus.current = null;
+        setRecovery(null);
+        return null;
+      } catch { if (current()) setRecovery(composerRecoveryError().message); return null; }
+      finally { running.current = false; }
+    },
     prepare: selected => composerStages.select(account, scope, target, selected),
     async post(endpoint, form, config) {
       if (!enabled) return axios.post(endpoint, form, config);
@@ -76,7 +103,7 @@ export default function useComposerStages({ scope, target, files, enabled = true
         const meta = JSON.parse(form.get('meta'));
         stagedMedia.items = stagedMedia.items.map((item, index) => ({ ...item, alt: meta.mediaMeta?.[index]?.alt || '', isCover: index === (meta.coverIndex || 0) }));
         form.set('meta', JSON.stringify({ ...meta, stagedMedia })); form.delete('media');
-        await composerStages.freeze(account, scope, target, stagedMedia.operationId, stagedMedia.items);
+        await composerStages.freeze(account, scope, target, stagedMedia.operationId, stagedMedia.items, draftSnapshot);
         // If the response is lost the durable freeze prevents another create.
         let response;
         try { response = await axios.post(endpoint, form, config); }
@@ -91,6 +118,7 @@ export default function useComposerStages({ scope, target, files, enabled = true
           // Includes 429/400/403 and raced 409/503. Read only; NEVER retry
           // Create or allocate a replacement slot from this catch path.
           const result = await composerStages.reconcile(account, scope, target).catch(() => ({ state: 'unknown' }));
+          lastStatus.current = result;
           if (result.state === 'published') return await recovered(result);
           throw composerRecoveryError();
         }

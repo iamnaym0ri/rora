@@ -1,0 +1,8 @@
+Legal artifact integrity failed:
+- source_mismatch:rora-frontend/src/axios.jsx
+- source_mismatch:rora-frontend/src/pages/legal/UpcomingPolicy.jsx
+- source_mismatch:rora-frontend/src/verseNav.jsx
+- source_mismatch:rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx
+- source_mismatch:rora-frontend/src/main/messages/lib/nativeAttachmentActions.js
+- source_mismatch:rora-frontend/src/platform/composerStages.js
+- source_mismatch:rora-frontend/src/platform/useComposerStages.js

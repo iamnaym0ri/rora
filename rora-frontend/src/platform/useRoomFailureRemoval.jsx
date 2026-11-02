@@ -25,6 +25,16 @@ export default function useRoomFailureRemoval({ enabled, account, self, target, 
     document.body.appendChild(input); input.click();
   });
   const originalKey = id => roomOperationKey(target, `original:${id}`);
+  // Called only after the existing authorized delete acknowledges this UUID.
+  const removed = async id => {
+    if (!enabled || !nativeMessageUuid(id) || !recoveryOwner(account)()
+      || !mounted.current || active.current !== identity) return false;
+    const key = originalKey(id), saved = recoveryStore.get(account, key);
+    if (saved && saved.self !== Number(self)) return false;
+    if (saved && !await recoveryStore.removeAndFlush(account, key)) return false;
+    retained.current.delete(id);
+    return true;
+  };
   const run = async (sourceId, mode) => {
     const owned = recoveryOwner(account), started = identity, flight = `${identity}:${sourceId}`;
     const current = () => enabled && owned() && mounted.current && active.current === started;
@@ -39,7 +49,10 @@ export default function useRoomFailureRemoval({ enabled, account, self, target, 
       if (mode === 'dismiss') { await operations.clear(account, key); return; }
       if (sourceId && !row) {
         if (mode === 'remove') {
-          if (await removeFailedRoom({ http: axios, target, sourceId, self: Number(self), current })) await latestRefresh.current?.();
+          if (await removeFailedRoom({ http: axios, target, sourceId, self: Number(self), current })) {
+            await removed(sourceId);
+            if (current()) await latestRefresh.current?.();
+          }
           return;
         }
         const { row: original } = await readFailedRoom({ http: axios, target, sourceId, self: Number(self), current });
@@ -67,6 +80,7 @@ export default function useRoomFailureRemoval({ enabled, account, self, target, 
       row = operations.get(account, key);
       if (sourceId && row?.receipt) {
         await finishRoomReplacement({ http: axios, store: recoveryStore, operations, account, key, target, sourceId, current });
+        if (current() && !operations.get(account, key)) await removed(sourceId);
       }
       if (current()) await latestRefresh.current?.();
     } catch (error) {
@@ -109,6 +123,7 @@ export default function useRoomFailureRemoval({ enabled, account, self, target, 
     return response;
   };
   render.ack = () => operations.clear(account, roomOperationKey(target));
+  render.removed = removed;
   render.stage = files => enabled ? operations.stage(account, roomOperationKey(target), target, files) : Promise.resolve();
   const saved = operations.get(account, roomOperationKey(target));
   render.recoveryRows = enabled && saved ? <section className="verse-dm-failure">

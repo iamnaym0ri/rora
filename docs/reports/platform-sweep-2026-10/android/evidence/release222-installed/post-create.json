@@ -1,0 +1,244 @@
+{
+  "at": "2026-11-02T05:43:30.982Z",
+  "evidence": "native + passive CDP network + read-only DOM",
+  "mode": "tap",
+  "target": "[...document.querySelectorAll(\".av-phone-composer button\")].find(e=>e.textContent===\"Post\")",
+  "requests": [
+    {
+      "at": 1793598211902,
+      "monotonic": 82526.233865,
+      "method": "POST",
+      "path": "/verses/aesthetic/posts/uploads/4e001e16-b5cd-491b-911f-798d37892b5a/0/status",
+      "payload": {
+        "source": {
+          "type": "image/png",
+          "size": 7681,
+          "sha256": "3485cd8ed589fa5f083f649b324b6d2cdaca7e2844c15c7f3f04f64054ab29d5"
+        }
+      },
+      "tagged": false,
+      "httpStatus": 200,
+      "responseAt": 1793598212160,
+      "response": {
+        "contract": "composer-stage-2026-11-01.2",
+        "state": "stored",
+        "media": {
+          "slot": 0,
+          "source": {
+            "type": "image/png",
+            "size": 7681,
+            "sha256": "3485cd8ed589fa5f083f649b324b6d2cdaca7e2844c15c7f3f04f64054ab29d5"
+          }
+        }
+      },
+      "completedAt": 1793598212166
+    },
+    {
+      "at": 1793598212180,
+      "monotonic": 82526.815719,
+      "method": "POST",
+      "path": "/verses/aesthetic/posts/create",
+      "multipart": true,
+      "httpStatus": 200,
+      "responseAt": 1793598213293,
+      "response": {
+        "ok": true,
+        "postId": 3501,
+        "post": {
+          "id": 3501,
+          "media": [
+            {
+              "id": "2fdc713d-85d4-415a-8807-b34979d46d21",
+              "size": 13613
+            }
+          ],
+          "hashtags": [],
+          "visibility": "private",
+          "metadata": {
+            "style": {},
+            "vibeTags": [],
+            "moderationGate": {
+              "checks": {
+                "text": {},
+                "media": {
+                  "digests": [
+                    null
+                  ],
+                  "objects": [
+                    {
+                      "sha256": "8463d0ed302975f8040f672e66a7314d29ced1f4e883c4524446c4fc046eb2e2"
+                    }
+                  ]
+                },
+                "policy": {
+                  "version": "1.1.0"
+                },
+                "hardPolicy": {}
+              },
+              "reasonCodes": []
+            }
+          }
+        },
+        "review": {
+          "status": "in_review",
+          "reason": "uncertain_result",
+          "stage": "automated",
+          "admission": {
+            "state": "checking"
+          }
+        }
+      },
+      "completedAt": 1793598213321
+    },
+    {
+      "at": 1793598213329,
+      "monotonic": 82527.965371,
+      "method": "GET",
+      "path": "/verses/feed",
+      "httpStatus": 200,
+      "responseAt": 1793598214192,
+      "completedAt": 1793598214197
+    },
+    {
+      "at": 1793598214227,
+      "monotonic": 82528.860854,
+      "method": "POST",
+      "path": "/verses/feed/event",
+      "payload": {
+        "verseId": 1,
+        "postId": "3444"
+      },
+      "tagged": false,
+      "httpStatus": 200,
+      "responseAt": 1793598214767,
+      "response": {
+        "ok": true
+      },
+      "completedAt": 1793598214779
+    },
+    {
+      "at": 1793598214229,
+      "monotonic": 82528.862288,
+      "method": "POST",
+      "path": "/verses/feed/event",
+      "payload": {
+        "verseId": 1,
+        "postId": "3443"
+      },
+      "tagged": false,
+      "httpStatus": 200,
+      "responseAt": 1793598214800,
+      "response": {
+        "ok": true
+      },
+      "completedAt": 1793598214811
+    },
+    {
+      "at": 1793598214229,
+      "monotonic": 82528.86318,
+      "method": "POST",
+      "path": "/verses/feed/event",
+      "payload": {
+        "verseId": 1,
+        "postId": "3432"
+      },
+      "tagged": false,
+      "httpStatus": 200,
+      "responseAt": 1793598214887,
+      "response": {
+        "ok": true
+      },
+      "completedAt": 1793598214891
+    },
+    {
+      "at": 1793598214229,
+      "monotonic": 82528.863889,
+      "method": "POST",
+      "path": "/verses/feed/event",
+      "payload": {
+        "verseId": 1,
+        "postId": "3431"
+      },
+      "tagged": false,
+      "httpStatus": 200,
+      "responseAt": 1793598214885,
+      "response": {
+        "ok": true
+      },
+      "completedAt": 1793598214890
+    }
+  ],
+  "samples": [
+    {
+      "at": 1793598211916,
+      "route": "/verse/aesthetics/compose",
+      "query": "",
+      "tagPresent": true,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": true,
+          "empty": false
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793598213764,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793598226853,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [],
+      "alerts": []
+    }
+  ],
+  "recipientObserved": false,
+  "targetCheck": {
+    "guard": true,
+    "disabled": false,
+    "onTop": true,
+    "x": 939,
+    "y": 189
+  },
+  "intentAt": 1793598211266,
+  "native": {
+    "evidence": "native",
+    "at": [
+      939,
+      189
+    ],
+    "ok": true,
+    "action": "tap",
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  "actionFinishedAt": 1793598211900,
+  "finishedAt": 1793598227137,
+  "sampleCompression": {
+    "originalCount": 54,
+    "retainedCount": 3,
+    "rule": "first, last and every state transition; only identical intervening states omitted",
+    "rawSha256": "053bc62c3ee0f668799709bb0214d2bc1b7120c0de429c364e3db8d09ca1aa8c"
+  }
+}

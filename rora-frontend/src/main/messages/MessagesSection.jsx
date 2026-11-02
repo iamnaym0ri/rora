@@ -16,6 +16,7 @@ import { NATIVE_STAGED_ENDPOINT, nativeAttachmentRefusal } from './lib/nativeAtt
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import { isMediaActive, observeMediaActivity } from '../../platform/mediaLifecycle.js';
 import { useDurableDraft } from '../../platform/useDurableDraft.js';
+import { isEmptyMessageDraft } from '../../platform/emptyMessageDraft.js';
 import { composingAttachments, composingHubAttachments, useReliableSubmissions } from '../../platform/useReliableAction.js';
 import { createSendQueues } from './lib/sendQueues.js';
 import { senderMediaView, MEDIA_REMOVED_MESSAGE } from './lib/admissionState.js';
@@ -575,7 +576,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const workDiscussionReader = useRef(null);
   const [activeMode, setActiveMode] = useState(lookIntoReturnMemory ? "lookInto" : "main");
   const draftScope = activeMode === 'main' ? `message:main:${selectedThreadId || 'none'}` : `message:lookInto:${lookIntoThread?.verseKey || ''}:${lookIntoThread?.threadId || ''}`;
-  const [savedDraft, setSavedDraft, draftRecovery] = useDurableDraft(draftScope, { text: '', reply: null, files: [], selection: 0 });
+  const [savedDraft, setSavedDraft, draftRecovery] = useDurableDraft(draftScope, { text: '', reply: null, files: [], selection: 0 },
+    { isEmpty: activeMode === 'lookInto' ? isEmptyMessageDraft : undefined });
   const composerText = savedDraft.text || '';
   const composerReply = savedDraft.reply || null;
   const setComposerText = useCallback(value => setSavedDraft(old => ({ ...old, text: typeof value === 'function' ? value(old.text) : value })), [setSavedDraft]);

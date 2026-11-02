@@ -67,6 +67,7 @@ import AestheticBottomSheet from "./AestheticBottomSheet.jsx";
 import useHeldText from "../../platform/useHeldText.js";
 import { verseHeldScope, verseHeldItems, verseHeldReceipt } from "../../platform/verseHeldMessages.js";
 import { useDurableFields } from "../../platform/useDurableFields.js";
+import { isEmptyMessageDraft } from "../../platform/emptyMessageDraft.js";
 import { unusableFileError, unusableFileMessage } from "../../platform/mediaRefusal.js";
 import { nativeSessionBoundary } from "../../platform/sessionBoundary.js";
 import HeldMessages from "../../main/messages/components/HeldMessages.jsx";
@@ -906,6 +907,7 @@ export function AestheticPhoneChatDetail({
   const [composer, composerSetters, composerRecovery] = useDurableFields(
     heldScope ? `verse-phone-message:${JSON.stringify(heldScope)}` : null,
     { text: '', reply: null, fileRefusal: '' },
+    { isEmpty: isEmptyMessageDraft },
   );
   const { text: draft, reply: replyTarget, fileRefusal } = composer;
   const { setText: setDraft, setReply: setReplyTarget, setFileRefusal } = composerSetters;
@@ -1466,6 +1468,9 @@ export function AestheticPhoneChatDetail({
 
   const removeMessage = useCallback(async (messageId) => {
     if (!messageId || messageMutationId) return;
+    const generation = nativeSessionBoundary.capture();
+    const current = () => mountedRef.current && activeSubmissionRef.current === activeSubmissionKey
+      && String(nativeSessionBoundary.account()) === String(runtime?.userId) && nativeSessionBoundary.current(generation);
     setMessageMutationId(String(messageId));
     setMessageMutationError("");
     try {
@@ -1473,17 +1478,20 @@ export function AestheticPhoneChatDetail({
       await axios.delete(`${path}/${encodeURIComponent(String(messageId))}`, {
         data: messageMutationTarget(),
       });
+      if (!current()) return;
+      if (kind === 'room') await roomFailure.removed(String(messageId));
+      if (!current()) return;
       setMessages((current) => current.filter((message) => String(message.id) !== String(messageId)));
       setReplyTarget((current) => String(current?.id || "") === String(messageId) ? null : current);
       setDeleteMessageId(null);
       setEditingMessageId(null);
       await loadMessages();
     } catch (error) {
-      setMessageMutationError(error?.response?.data?.error || "Could not delete this message.");
+      if (current()) setMessageMutationError(error?.response?.data?.error || "Could not delete this message.");
     } finally {
-      setMessageMutationId(null);
+      if (current()) setMessageMutationId(null);
     }
-  }, [kind, loadMessages, messageMutationId, messageMutationTarget, setReplyTarget]);
+  }, [kind, loadMessages, messageMutationId, messageMutationTarget, setReplyTarget, activeSubmissionKey, runtime?.userId, roomFailure]);
 
   const handleSend = useCallback(async () => {
     const content = draft.trim();
