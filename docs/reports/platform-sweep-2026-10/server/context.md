@@ -2,7 +2,22 @@
 
 Read this first after any fresh session or retry. Then do the start-of-turn check: if the task's work is already committed and pushed, publish the owed handoff and stop.
 
-## 1. RESUME HERE (updated 2 Nov 17:0xZ, exec `server-mvzhspx0-mbyeh`: server-verify-deploy 2.2.3)
+## 1. RESUME HERE (updated 2 Nov 18:0xZ, exec `server-mvzjspy5-wmllh`: server-verify-release 2.2.3)
+
+- **Phase:** Phase 3, manifest revision 3. **Live:** R2.2.3 `758c6998` (API `51080854`, worker `8cba9d56`, web `dpl_Gn6ydkAc`, migrations 28 and 29; `prod-pin` = R). Installed on both phones (android #1815 APK `1e951293`, iPhone #1814 ZIP `549a800d`); both receipts bind to R; preservation holds.
+- **This handoff:** **changes-required `release-findings` on R2.2.3 = 2.2.4.** Receipt: `release-receipt-2-2-3.md`; evidence: `evidence/release-2-2-3-release-verify/`.
+  - **732 (P1, server), still open:** both live room sends logged `chat_routing … resolvedRoomId=2 source="room_id"`, so they were stored **room-only** (`channel_id` NULL). v4's room loop reaches the room and the Verse only through `LEFT JOIN verse_chat_channels c ON c.id=m.channel_id`. With no channel, `channel_status` is NULL and the loop RETURNs: everyone is refused. 28 fixed only the persona-Verse half; its proof put every Verse 1 image in channel 5.
+    - **Fix (2.2.4, migration 30, guarded patch of v4 `24efe4de`):** bind the room through `coalesce(c.room_id, m.room_id)` and its Verse; channel rules only when `channel_id` is set; the API's room-only read rule otherwise.
+    - **Proof:** a class probe of every (room_id, channel_id) shape the send path writes; a sibling audit of joins on `m.channel_id`.
+  - **740 (P1, new; android owns the client transport, imac reproduces with the native picker):** the iPhone post stage `2ee830cb`/0 never reached the API: no stage row, object, prescreen or log line; no POST aborted. Android's post stage on the same route stored at 17:22:23.9Z. No server action. Status answers `absent`.
+  - **070 (P2):** 4 open steps now (android's library removal of `86be813c` added one), all retrying with 23502; nothing user-visible.
+  - **Reconciled (counts):** 4 stages since 17:00Z, all published, one consumer per composer stage; 3/3 prescreens reused; every test parent and object gone; 0 orphan stages. Health 18/19: `account_deletion` `failed` = the known 008 copy-review wait (requests 3 and 4 `purging`).
+- **Next:**
+  1. the coordinator schedules 2.2.4: server 732 + 070 (+ batched P3s); android 740 (+ imac's native-picker reproduction);
+  2. then the 2.2.4 server-source and its iMac review, the assembly, the grant, deploy-verified, both phones, and release-verified.
+- **Lesson:** a byte-authority proof must take its fixtures from the shape the real write path stores (here `routing.source = room_id`), not from a hand-built row.
+
+## 1u. Previous handoff (exec `server-mvzhspx0-mbyeh`, #1809 deploy-verified 758c6998)
 
 - **Where this file lives:** the authoritative copy is now on `server/platform-sweep` again. It was synced in this turn from R2.2.3's copy (`758c6998`), which the 2.2.3 delta and assembly turns had kept on the `-22` line. Before editing, compare `git log -1 origin/server/platform-sweep -- <this file>` with the `-22` line.
 - **Phase:** Phase 3, manifest **revision 3** (brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`; Parts 4 and 5 override Parts 1-3).

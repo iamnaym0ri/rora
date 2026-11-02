@@ -1,0 +1,31 @@
+# railway logs 51080854 -d -n 5000 (read-only), 3273 lines 2026-11-02T16:16:41.503153670Z .. 2026-11-02T17:46:45.912417761Z; request/trace ids omitted
+## 732: the two room sends (chat_routing) and their queueing
+2026-11-02T17:16:57.438999194Z [INFO] aestheticTracker time="2026-11-02T17:16:56.113Z" service="rora-backend" traceId=<omitted> event="chat_routing" endpoint="sendChatMessage" userId=30 verseType="aesthetics" requestedChannelKey="main" resolvedChannelKey="1:main" resolvedRoomId=2 source="room_id" reason="authoritative_target"
+2026-11-02T17:16:57.439016610Z [INFO] Queued media for safety review time="2026-11-02T17:16:56.791Z" service="rora-backend" subjectType="verse_chat_message" subjectId="3d853a86-bef2-4c9e-afd4-019f7824eab8" count=1
+2026-11-02T17:20:30.440098535Z [INFO] aestheticTracker time="2026-11-02T17:20:29.919Z" service="rora-backend" traceId=<omitted> event="chat_routing" endpoint="sendChatMessage" userId=28 verseType="aesthetics" requestedChannelKey="main" resolvedChannelKey="1:main" resolvedRoomId=2 source="room_id" reason="authoritative_target"
+2026-11-02T17:20:32.066842895Z [INFO] Queued media for safety review time="2026-11-02T17:20:30.448Z" service="rora-backend" subjectType="verse_chat_message" subjectId="44ddcf1d-49f3-4751-9fd1-6925f44ef6cf" count=1
+## 732: every 404 response 17:15-17:22Z (request logs carry no route: PS-MON-API-061); the phones' credentialed media fetches were at 17:18:29.247Z (android) and 17:20:52.864Z (iPhone host clock)
+2026-11-02T17:16:57.439026469Z [INFO] request completed time="2026-11-02T17:16:57.338Z" service="rora-backend" req={"id":842,"method":"GET"} requestId=<omitted> res={"statusCode":404} responseTime=358
+2026-11-02T17:17:01.461093788Z [INFO] request completed time="2026-11-02T17:17:00.699Z" service="rora-backend" req={"id":846,"method":"GET"} requestId=<omitted> res={"statusCode":404} responseTime=368
+2026-11-02T17:18:17.916109755Z [INFO] request completed time="2026-11-02T17:18:17.128Z" service="rora-backend" req={"id":939,"method":"GET"} requestId=<omitted> res={"statusCode":404} responseTime=373
+2026-11-02T17:18:29.510608927Z [INFO] request completed time="2026-11-02T17:18:29.355Z" service="rora-backend" req={"id":952,"method":"GET"} requestId=<omitted> res={"statusCode":404} responseTime=351
+2026-11-02T17:20:32.066873740Z [INFO] request completed time="2026-11-02T17:20:31.946Z" service="rora-backend" req={"id":1080,"method":"GET"} requestId=<omitted> res={"statusCode":404} responseTime=380
+2026-11-02T17:20:54.105932405Z [INFO] request completed time="2026-11-02T17:20:52.998Z" service="rora-backend" req={"id":1114,"method":"GET"} requestId=<omitted> res={"statusCode":404} responseTime=319
+## stage uploads: every POST answering 201 since 17:00Z (a stored stage answers 201)
+2026-11-02T17:16:38.151605200Z [INFO] request completed time="2026-11-02T17:16:36.307Z" service="rora-backend" req={"id":801,"method":"POST"} requestId=<omitted> res={"statusCode":201} responseTime=1556
+2026-11-02T17:20:27.022661844Z [INFO] request completed time="2026-11-02T17:20:25.193Z" service="rora-backend" req={"id":1065,"method":"POST"} requestId=<omitted> res={"statusCode":201} responseTime=1687
+2026-11-02T17:22:25.047487153Z [INFO] request completed time="2026-11-02T17:22:23.895Z" service="rora-backend" req={"id":1208,"method":"POST"} requestId=<omitted> res={"statusCode":201} responseTime=1420
+2026-11-02T17:27:25.538195073Z [INFO] request completed time="2026-11-02T17:27:24.927Z" service="rora-backend" req={"id":1480,"method":"POST"} requestId=<omitted> res={"statusCode":201} responseTime=1582
+## 740 window 17:23:00-17:29:30Z: POSTs by status (count) and every aborted request
+POST status counts: {'200': 41, '409': 2, '202': 1, '201': 1}
+2026-11-02T17:26:01.944913153Z [INFO] request aborted time="2026-11-02T17:26:01.204Z" service="rora-backend" req={"id":1357,"method":"GET"} requestId=<omitted> res={"statusCode":200} responseTime=50969
+2026-11-02T17:26:16.624504175Z [INFO] request aborted time="2026-11-02T17:26:16.207Z" service="rora-backend" req={"id":1425,"method":"GET"} requestId=<omitted> res={"statusCode":200} responseTime=14924
+2026-11-02T17:27:10.665129747Z [INFO] request aborted time="2026-11-02T17:27:10.075Z" service="rora-backend" req={"id":1443,"method":"GET"} requestId=<omitted> res={"statusCode":200} responseTime=51846
+## 070: scrub retries since 17:30Z by pgCode
+{'23502': 52}
+## account_deletion worker: retry lines (known 008 copy-review wait)
+2026-11-02T16:18:43.325880903Z [INFO] Essential maintenance needs retry; inspect essential_worker_state and cleanup steps time="2026-11-02T16:18:42.511Z" service="rora-backend" worker="essential.account_deletion" code="essential_cleanup_pending"
+2026-11-02T16:20:49.214466127Z [INFO] Essential maintenance needs retry; inspect essential_worker_state and cleanup steps time="2026-11-02T16:20:42.452Z" service="rora-backend" worker="essential.account_deletion" code="essential_cleanup_pending"
+2026-11-02T16:50:43.849581524Z [INFO] Essential maintenance needs retry; inspect essential_worker_state and cleanup steps time="2026-11-02T16:50:42.347Z" service="rora-backend" worker="essential.account_deletion" code="essential_cleanup_pending"
+2026-11-02T16:52:43.109812333Z [INFO] Essential maintenance needs retry; inspect essential_worker_state and cleanup steps time="2026-11-02T16:52:42.376Z" service="rora-backend" worker="essential.account_deletion" code="essential_cleanup_pending"
+2026-11-02T17:22:43.178795679Z [INFO] Essential maintenance needs retry; inspect essential_worker_state and cleanup steps time="2026-11-02T17:22:42.441Z" service="rora-backend" worker="essential.account_deletion" code="essential_cleanup_pending"

@@ -1,0 +1,99 @@
+{
+ "startedAt": "2026-11-02T17:50:27.906Z",
+ "identity": "audit",
+ "sessionRole": "rora_audit_ro",
+ "who": {
+  "u": "rora_audit_ro",
+  "ro": "on",
+  "at": "2026-11-03T01:50:27.624Z"
+ },
+ "n": {
+  "composer_stage_consumers since 17:00": 3,
+  "composer_stage_consumers whole table": 12,
+  "prescreen jobs created since 17:00": 3,
+  "prescreen jobs created since 17:23:00": 0,
+  "prescreen jobs finished since 17:00": 3,
+  "screening results created since 17:00": 4,
+  "screening results created since 17:23:00": 1,
+  "owned_media_objects created since 17:00": 3,
+  "owned_media_objects created since 17:23:00": 0,
+  "owned_media_objects deleted since 17:00": 3,
+  "rora_posts created since 17:00 (remaining)": 0,
+  "verse_chat_messages created since 17:00 (remaining)": 0,
+  "verse_resources created since 17:00": 1,
+  "verse_resources deleted since 17:00": 1,
+  "removal steps total": 4,
+  "removal steps completed": 0,
+  "removal steps requested since 17:00": 1,
+  "removal steps requested since 16:13:03 (2.2.3 deploy)": 1,
+  "removal steps retrying (next attempt >= now-10min)": 4,
+  "storage fences updated since 17:00": 9,
+  "recheck items checked since the switch": 511,
+  "recheck cycles completed since the switch": 1,
+  "withholds whole table": 0,
+  "withhold events whole table": 0
+ },
+ "v": {
+  "stages status, whole table": {
+   "cleaned": 7,
+   "published": 83
+  },
+  "stages status, created since 17:00": {
+   "published": 4
+  },
+  "stages status, created since 17:23:00": {
+   "published": 1
+  },
+  "stages status, created since 17:24:00": {
+   "published": 1
+  },
+  "stages status, published since 17:00": {
+   "published": 4
+  },
+  "admissions state, admitted since 17:00": {
+   "released": 3
+  },
+  "admissions state, whole table": {
+   "cancelled": 1,
+   "released": 54
+  },
+  "admissions hold_reason, whole table": {
+   "adult_policy_violation": 3,
+   "screening_unavailable": 1,
+   "null": 51
+  },
+  "subject state visibility, created since 17:00": {
+   "visible": 4
+  },
+  "subject state decision, created since 17:00": {
+   "clean": 4
+  },
+  "subject state decision, whole table (queue)": {
+   "actioned": 4,
+   "clean": 7504,
+   "pending_review": 120
+  },
+  "moderation_media_jobs status, whole table": {
+   "done": 83,
+   "skipped": 53
+  },
+  "moderation_media_jobs status, created since 17:00": {
+   "done": 4,
+   "skipped": 2
+  },
+  "content_reports.status, whole table": {
+   "open": 1,
+   "resolved_no_action": 2
+  },
+  "verse_moderation_reports.status, whole table": {},
+  "takedown_requests.status, whole table": {},
+  "child_safety_cases.state, whole table": {
+   "closed_no_escalation": 2
+  },
+  "held_texts.state, whole table": {},
+  "account_deletion_requests.status, whole table": {
+   "purging": 2
+  },
+  "parent_links.state, whole table": {}
+ }
+}

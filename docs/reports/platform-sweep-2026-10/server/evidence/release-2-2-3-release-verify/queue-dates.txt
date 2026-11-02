@@ -1,0 +1,28 @@
+{
+ "startedAt": "2026-11-02T17:52:54.289Z",
+ "sessionRole": "rora_audit_ro",
+ "decision_state, created_at >= 2026-09-01T00:00:00Z": {
+  "actioned": 2,
+  "clean": 883,
+  "pending_review": 5
+ },
+ "decision_state, created_at >= 2026-10-01T00:00:00Z": {
+  "clean": 297,
+  "pending_review": 5
+ },
+ "decision_state, created_at >= 2026-10-28T00:00:00Z": {
+  "clean": 36,
+  "pending_review": 2
+ },
+ "decision_state, created_at >= 2026-11-01T00:00:00Z": {
+  "clean": 25,
+  "pending_review": 1
+ },
+ "decision_state, updated_at >= 2026-11-01T00:00:00Z": {
+  "clean": 25,
+  "pending_review": 1
+ },
+ "decision_state, updated_at >= 2026-11-02T17:00:00Z": {
+  "clean": 4
+ }
+}
