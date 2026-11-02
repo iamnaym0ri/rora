@@ -2,21 +2,23 @@
 
 ## 1. RESUME HERE
 
-Phase3 / release2.2.2 PS-FUNC-WEB-068 correction. Task android-address-contract, execution android-mvymmf8j-jh9lb, input#1742(c0b0144f-0b02-49a3-9e53-b45bc2bd2e6f). Managed branch android/platform-sweep, C:/rw/main-b4. Read ps068-stage-recovery.md. This context's commit contains the complete fix and one cumulative binding request; the relay handoff has its exact commit. Last completed handoff#1739(fb15f159-118a-46a4-a949-af78ed96d106) published client7dfa382b983809ab185d643ccb4bc4066b3ffba0. Server#1742 accepted every other facet but found068. Not previously fixed; server probe reproduced before editing. No supplied iMac parity finding in this turn.
+Phase3/release2.2.2 FINAL cumulative candidate with PS-FUNC-WEB-068. Task android-incorporate-server, execution android-mvynh5ou-j51jj, input#1747(7db18dfb-444d-4c87-9fc5-7fe7517c6ae1). Managed branch android/platform-sweep, C:/rw/main-b4. Read ps068-final-client.md. This context's commit is the final candidate; exact-head CI verdict/run IDs and final source SHA are in its client-source handoff. Last completed handoff#1745(856385cd-fc0b-4933-87b6-09202ffb8a8d) requested the two068 bindings at b5fa62d1210453d6cc5ad7d14bcbd085352f9460. That fold is NOW RESOLVED.
 
-Current server base700de4fbc9f708463312800ded2b92878ac5b102 includes6923ae85's729 guard and finalReader binding (iMac passes#1731/#1738). No server/API change this turn. Product delta from7dfa382b is ONLY068: six frontend modules plus tests. Other accepted 065/066/#286/Reader/LookInto/R221-A2/room facets carry. Cumulative review base9b6e919c includes75d567ee,57bb2008,02be939b,145ef353,7dfa382b.
+Fetched exact85990d77da000e29e3323805effcc92604307da8; both artifact hashes verified; incorporated ONCE at bd537b89a8eb6e5a061c8df7a0a57562e1ddcc39. Two binding lines+server docs only. No bound source changed this turn. Coordinator-permitted unbound Showcase copy now says Image upload recovered, not awaiting review. All other product bytes equal b5fa62d12. Current delta review base7dfa382b983809ab185d643ccb4bc4066b3ffba0; cumulative base9b6e919c8eaa68512aacb5051bcf8b9d3d942e00 includes75d567ee,57bb2008,02be939b,145ef353,7dfa382b,b5fa62d12. Owes ONE client-source after exact-head CI passes; on retry check the receipt first.
 
 ## 2. Next step
 
-Publish ONE changes-required/contract-request for the two final bound-module hashes in legal-binding-request.json, then stop. On retry, check whether that exact handoff already exists before re-posting. The ordinary build was attempted under check_go and stops ONLY at composerStages.js/useComposerStages.js source_mismatch; no bypass. Bound files final:yes. Server owns binding edits. Wait for its fold source via runner, incorporate once, guarded ordinary build, lint/focused checks and exact-head CI, then ONE delta client-source (review base7dfa382b) for068-only re-review. Do not request APIs or redo accepted product work. No current client-source/CI green claim for this checkpoint.
+Server068-only contract re-review and iMac delta parity from7dfa382b. Server#1742 accepted other facets; iMac#1744 passed7dfa382b in its limited physical scope; carry those receipts. After reviews, server assembles2.2.2 with full release CI/proposal; owner grant controls production/install. No further binding request:20/20 cumulative entries resolved,352/352bound,activationAllowed=false,BOUND FILES FINAL:yes.
+
+Both phones later prove author-normal completion/stages/room guarantees/R221-A2. Look Into MUST prove upload starts on pick AND server-correlated prescreen reuse onSend, then reverse generated test content; storage receipt alone is insufficient. All store/legal/age/SIWA/owner gates carry. No phone/production action authorized in this task.
 
 ## 3. Done, evidence and open IDs
 
-068 reads frozen Verse post slots by exact operation/slot/source. All published -> consumed recovery + normal feed refresh, zero Create. All stored -> explicit same-slot retry, no rotation or new slot; changed files must reselect original sources until resolved. All absent/typed410 -> new operation allowed. Mixed/unreadable503/wrong source/contract -> fence retained, truthful Check again. Non-422 Create errors (400/403/429/409/503/lost) immediately status-read and never automatically resend. Saved subset excludes removed unused slots; legacy freezes use saved slots conservatively. Submitted rows use non-evictable action storage. Four Verse composers provide48px Check controls; Check itself reads only and guards account/unmount/destination. Recovered earlier post refreshes normally while preserving a potentially changed current draft. Main, rooms, Reader and text-only transport unchanged. No scan state or Main UI delta.
+068 is source/fixtureimplemented, proposed fixed-unverified pending independent delta review/live proof. Exact frozen slot/source status before retry; published completes without Create, stored permits user-requested same-ref retry, absent/typed410 retires oldoperation, mixed/unknown keeps fence+Check again. Non-422errors including400/403/429/409/503/lost read status immediately, never autoresend/newslot. Submitted subset excludesunusedslots; legacy conservativelyuses savedslots. Submittedrowsnon-evictable. FourVersecomposers48px Check, restorednoFilebytes, account/unmount/destination guards. Recoveredearlierpostrefreshesnormally whilechangedcurrentdraftkept. Main/rooms/Reader/text-onlyunchanged. Details ps068-stage-recovery.md.
 
-I: focused145/145, restored46/46; pipeline63/63,CP05 23/23,Phase6 39/39,lint0errors114inheritedwarnings. Nine negative runs caught; oldhead11selectedcasesfail. Ordinary build operations18/18,freeze9813/9813, then two legal hash mismatches. Evidence/ps068 has logs, supplied probe and checks. PS-FUNC-WEB-068 proposed fixed-unverified(source/fixture); review/live still open. PS-3.26 in_progress. Optional reviewP3 showcase copy/dead notice branch not changed (068-only instruction). Skills:none.
+Rerun175/175focused (includesShowcase30),pipeline63/63,CP05 23/23,Phase6 39/39,lint0errors114inheritedwarnings. Nine negative runs/restored46/46 carry because068bytesidentical. check_go(android-build)=go; ORDINARY BUILD PASS operations18/18,freeze9813/9813,legal352/352,Vite/prerender; privateplane0forbidden. Exact-head CI must pass beforehandoff; receiptthere. FullBackendSuites onlycombinedreleasebranch. Evidence/ps068-final. PS-3.26/PS-3.11in_progress, noinstalled/live2.2.2orowneracceptance.
 
-Contracts unchanged:Reader.2,composer.2,cs6-send.5,presend.3,room.4,Hub.3. ActivationAllowed=false. The two hash changes are in cumulative request20entries; all other bindings carry. No physical or production action authorized. Later Look Into live proof must show upload starts on pick AND server-correlated prescreen reuse onSend, then reversal; storage receipt alone is insufficient.
+Contracts unchanged:Reader.2,composer.2,cs6-send.5,presend.3,room.4,Hub.3. Accepted065/066/#286/Reader/LookInto/R221-A2 carry. OptionalShowcaseP3copyaddressed; deadVersePostNoticebranchunchanged. MAIN UI TOUCHED:none in delta; cumulativeapprovedMainchangescarry. Skills:none.
 
 ## 4. Phone / preservation state (unchanged this turn)
 
@@ -31,11 +33,11 @@ COMPLETED AND REVERSED, NEVER REPLAY:
 
 ## 5. Controls / do not redo
 
-Only android/platform-sweep; all3Vercelguardsfalse beforepush. No main/prod-pin push, deploy, productionenv/write/SQL,migration,useremail,storeaction,phoneinstall or shared-daemon change. Never open docs/parking*. PreservePhoto312/event1917,Video323/event1928/closedrecovery. Never replay0947aa67/20dcb1ce. No subagents or board waiting/polling. One handoff thenend. Twelve inherited untracked entries preserved.
+Onlyandroid/platform-sweep;all3Vercelguardsfalsebeforepush. No main/prod-pin push,deploy,productionenv/write/SQL,migration,useremail,storeaction,phoneinstall orshared-daemonchange. Neveropendocs/parking*. PreservePhoto312/event1917,Video323/event1928/closedrecovery. Neverreplay0947aa67/20dcb1ce. Nosubagentsorboardwaiting/polling. Onehandoffthenend. Twelveinheriteduntrackedentriespreserved.
 
-Verification snapshot output/release222-reader/source is700de4fb+currentfrontend; runner output/ps068. Exact-lock dependencies preserved; Node22.23.4/npm10.9.9 underoutput/ps-release-ci-a1/toolchain. All mutation negatives restored. No usable new build artifact; build stops at legal guard. No phone artifact built.
+Snapshotoutput/release222-reader/source is85990d77+currentfrontend;runneroutput/ps068-final. Exact-lockdependenciespreserved;Node22.23.4/npm10.9.9underoutput/ps-release-ci-a1/toolchain. No native artifact built. Localordinarywebdist only,notdeployed.
 
-C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/ps068-stage-recovery.md
-C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/ps068/
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/ps068-final-client.md
+C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/ps068-final/
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/legal-binding-request.json
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/context.md

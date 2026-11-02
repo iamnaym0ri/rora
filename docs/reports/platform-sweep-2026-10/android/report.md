@@ -637,3 +637,8 @@ Server700de4fb incorporated once, including reviewed729 guard and final Reader b
 ## PS-FUNC-WEB-068 frozen Verse post recovery
 
 Input#1742 on7dfa382b: source/fixture fix complete; focused145/145, restored46/46, nine negative runs caught, lint0errors. Ordinary build stops on two changed platform legal bindings; cumulative request sent for server fold before buildable client-source. All other accepted facets carry. See ps068-stage-recovery.md and evidence/ps068. No installed/live claim, Main UI change or production action.
+
+
+## Release2.2.2 PS-FUNC-WEB-068 final incorporation
+
+Server85990d77 folded both068 bindings. Ordinary build now passes with352bindings,activationAllowed=false;175focused tests and lint0errors. Optional Showcase recovery wording corrected. All accepted facets carry. See ps068-final-client.md and evidence/ps068-final. Final exact-head CI verdict is in the client-source handoff; review/install/live proof remain distinct.
