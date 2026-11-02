@@ -1,79 +1,82 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — f147a603 built; physical parity waits for device automation
+## 1. RESUME HERE — server c7b10e88 reviewed; three corrections required
 
-Phase3 r3 / imac-parity-client, execution imac-mvyzzzzt-hi64h.
-Input#1782, causation ef9ff427-f022-4068-a56e-c5e6e7811e53.
-Exact client f147a603bdddcc5e4b3a200181e975c6bc0e6abc fetched from
-origin/android/platform-sweep. Review ONLY65c5bb7a..f147a603. Three supplied
-artifact hashes exact. Native35b27392b4df3f7147fbccf2111988492968991c equals all42
-native files at client and current iMac HEAD. #1744/#1755 unchanged facets carry.
+Phase 3 r3 / imac-review-server, execution imac-mvz08nk1-nprhk.
+Input #1786, causation 4c8e2355-8736-4281-a8d3-faad86d8ea4d.
+Exact reviewed source c7b10e88dfc615594275e44d7a9b71b4baeb92ce, fetched from
+origin/server/platform-sweep-22. Delta a0e2b791..c7b10e88 only, plus directed
+sibling audit. This docs checkpoint is on ios/platform-sweep.
 
-Prepared ONE blocked handoff, dedup imac-parity-f147a603-device-stop-r3-v1.
-On retry, first check whether it was delivered; do not republish or redo work.
-Last delivered handoff#1780 CR servera0e2b791, docs81c088cee; last phone#1763
-installedR2.2.2. This docs checkpoint remains on ios/platform-sweep.
+Prepared ONE changes-required handoff, dedup imac-server-c7b10e88-cr735736737-r3-v1.
+On retry first establish whether delivered; do not duplicate work or post.
+Last delivered server verdict #1780 CR a0e2b791 (docs81c088cee); client parity
+#1788 blocked f147a603 (docsa51318148). Last phone receipt #1763 installedR2.2.2.
 
-WHY STOP: WDA start2026-11-02T08:30:25Z failed to initialize for UI testing:
-"Timed out while enabling automation mode." No screen/prompt was observed.
-No fresh account28 preservation, WebInspector operation, tap, install, social
-mutation or settings/account change. No install-attempt record exists.
-The unsuccessful start wait was stopped; runner exited and USB8100/9100 stopped.
-Finalstatus WDA/runner/forwardsnull. Do not repeatedly restart automation now.
-Owner: unlockiPhone, resolve UIAutomation permission/passcode prompt ONDEVICE
-if shown, returnRoraMainFeed, leaveavailable; then
-admin retry imac imac-mvyzzzzt-hi64h. Never askforpasscode intext.
+COMPLETED: 734 source correction accepted, proposed fixed-unverified. Original
+three removal regressions pass. Duplicate-board ordering, human-held author-only,
+forged item ownership and pool authority/error negatives pass. 071 pool correction
+accepted in GET /verses/posts; tracker call-site only, not full handler proof.
+#1772 carries 732/070/069, migrations28/29/portal; #1780 accepted facets carry.
+No migration/product/native/client edits, install, phone or production action.
 
-COMPLETE SOURCE/FIXTURE: focused55/55; isolated bundled Chromium14/14,zeroexternal
-requests/errors. Authorreceipt normalFeed+ownprofile,independentblobURLs,scope
-negatives,removedprojectionwins;exactcs6-send.7fixture;matchingdirectdelete;
-keyboardvariablegeometry+bottom-zero negative;Readerreturn/recovery/draftbounds.
-This is NOT iPhone certification.731/733 nowfixed-unverified(source/fixture),
-physicalpending.912sourcefacetsaccepted. No newclientdefect found.
-Exact-headCIall3workflowssuccess:9executedjobspass,2configuredskips (standalone
-legal/publicschema). CIandlocalfrontendlegalguardpassed356/356;activationfalse.
-RunIDs41412458865/41412458919/41412620233. FullreleasebranchCIstillrequired.
+REQUIRED for2.2.3 (not an owner question):
+735 P2: Overview verse.feed.recent + subaccount posts/boards must project removed
+own content to generic notice, clearing all media aliases; retain permitted holds.
+736 P2: Reader/Showcase shared filter drops own human-held/quarantined work; retain
+it for author only while preserving all reader and safety restrictions.
+737 P1 / supersedes071: Overview contentType=boards exposes another author's held,
+Only-me, removed and blocked posts via saved previews. Owning board is not owning
+posts. Apply full reader authority before projecting genuine own items; don't give
+projectOwnPosts a mixed-author list (missing user_id is filled by that helper).
+Coordinator08:40Z requires735/736;737 independently found in requested sibling audit.
 
-ONE BUILD COMPLETE, REUSE IT onretry. check_go ios-build GO at eachbuildstage;
-exact-locknpmci;ordinarymobilebuild,cap-sync,signedDebugxcodebuildallPASS.
-Xcode26.3(17C529)/SDK26.2;1.0.0(1),iPhoneonly,normaloriginhttps://rorasocial.com.
-Strictdeepcodesign;SIWA+DeclaredAgeRange;154assets;15privacytypesinclPhoneNumber.
-Source/DerivedData/private scripts in .b6-builds/parity223-f147a603/.
-ZIP .b6-builds/parity223-f147a603/Rora-f147a603.app.zip
+EVIDENCE: five input hashes exact; focused108/108; extended32pass/8fail = 3x735,
+1x736,4x737. Fixture real handlers/models; recipe helper only. No live/byte proof.
+356 bindings exact in composed source; only verseService binding changed,
+activationAllowed=false. CI13success/3fold-fail/2configuredskips, whole272files
+3929/3929. Failures only eight Android binding entries and POST_CREATED. Combined
+release still needs all-greenCI. Report server-review-c7b10e88.md and matching
+evidence directory. Skills:none; GitHub read-only CI. MAIN UI TOUCHED:none authored.
+Five inherited untracked entries preserved. PS-3.01/3.11/3.26 stay in_progress.
+
+## 2. Next steps and independent phone prerequisite
+
+Server: correct735/736/737 together, refresh affected bindings/fixtures and audit,
+publish one delta. Carry accepted facets. No deploy or production migration in relay.
+No closure of071 until737 reader gap fixed. 732/070/069 live proofs remain grant-gated.
+
+Phone parity #1788 is a separate task, exact client f147a603bdddcc5e4b3a200181e975c6bc0e6abc,
+native35b27392b4df3f7147fbccf2111988492968991c (42files equal client/current).
+Source55/55 and isolated browser14/14 passed, zero external requests/errors.
+CI all3workflows pass (9jobs,2configuredskips); local356bindings exact. 731/733
+source fixes accepted, physical pending. #1744/#1755 unchanged facets carry.
+
+At08:30:25Z WDA failed: "Timed out while enabling automation mode." No screen or
+fresh preservation was observed; NO install attempted. WDA/runner/USB8100/9100
+stopped. Owner now says they can enter the code when prompted. This is willingness,
+not proof device unlocked/automation enabled. Next authorized phone turn may trigger
+prompt, then owner enters code ONDEVICE. Never request code in text. Current server
+review deliberately did not start phone automation or widen task scope.
+
+Reuse already prepared artifact; no rebuild:
+.b6-builds/parity223-f147a603/Rora-f147a603.app.zip
 sha25634f60c1f2d0e83ee5b7bb334295cdc3068864eb4d50e208cbbbd38bb8fc1bed9.
-App7b21bf8bea1d4f0e05ccb215cb23ecb63c61dd39d94e338edca0d008059ee410;
+ONE ordinary mobile+signed Debug build completed under check_go. Xcode26.3/SDK26.2,
+iPhoneonly1.0.0(1), normal https://rorasocial.com, SIWA+AgeRange,15privacytypes,
+154assets. App7b21bf8bea1d4f0e05ccb215cb23ecb63c61dd39d94e338edca0d008059ee410;
 dylib3f54f972248cf3cfcc000de3679134af48e556ae082b661ce94d81a0bfae0b2a.
-Signed-build.json has completeassets/hashes. Noarchive/ASC/validation/upload.
-Report client-parity-f147a603.md; evidence/client-parity-f147a603/.
-Skills:rora-iphone,GitHubread-onlyCI. MAIN UI TOUCHED:noneauthored;reviewedapproved
-LookIntoemptydraftcleanup only. Five inheriteduntrackedentriesintact.
+Report client-parity-f147a603.md; evidence/client-parity-f147a603/signed-build.json.
 
-## 2. Next steps, open corrections and gates
-
-Afterownerstep: reuseartifact, no second build. StartWDA; stoponprompt/otherapp.
-Freshreadaccount28/currentinstalledassets, alljournalrows/push/drafts/failedactions
-andpendingwork BEFOREinstall. Comparewithcurrentstate, notjustoldsection3hash.
-check_go ios-install, then ONE in-place install (noattemptyet). Verifyassets and
-preservationafter. Check733 emptyroomnativekeyboard/composer visible+safearea,
-then731 onebenignownpostdirectfocusdeletioncloses. Existingjoinedtestsurfaces,
-generatedfiles,textprefix[sweep-test],noMainpost/noothercounterparty. Ledgerand
-reversepost. Preserveoriginalownerdata;nosocialreplays. Check touchedlabels/text
-size ifsafe;restoreanythingchanged. ReturnFeedandstopWDA. Publishoneclient-parity
-verdict on exactf147a603; do notsilentlyadvancecommit. NoAppleID/consent/calls.
-
-LiveAPIstillR2.2.2a69e9868:732roomimagefixnotdeployed; roommedia404notnewclientbug.
-Authorheldserverread/invisibility+roomimage needlater2.2.3grant/installs. Separate
-server734CR#1780 stillopen: boardpreview/detail/saved authorremovedcontentneeds
-ownerprojection. Don'tfix/re-reviewbackendinclientparitytask.
-071 privacy sourceacceptance and bindings/focus accepted#1780;#1772 carries
-732/070/069,migrations28/29,rollback/runtimeproofs andportal.732fixed-unverified.
-Anyserver734followupneedsitsowndeltareview. Noownerdecisionneededfor734.
-
-PS-3.11/3.26remainin_progress. Clientphysicalblockedisnotreleaseapproval.
-Server2.2.3grant:migrations28then29,guardedAPI,assembledweb/phones;operatoronly.
-PriorR2.2.2post3500,roomfb50206e-619a-4715-92de-7c4737334b95 and
-LookIntode144e99-e079-4841-b123-e54ec718cdfa alreadycreated/deletedonce;
-DO NOTREPLAY. Release222receipt/evidencerecords fullcleanup.722sourceproofcarry.
+On authorized parity retry: fresh account28/session/installed assets and all drafts,
+failed actions/journal/push/pending work before install. check_go ios-install;
+ONE in-place install then preservation read. Check733 empty-room native keyboard
+and731 benign own-post direct-focus deletion. Existing joined test surfaces only,
+[sweep-test] prefix, generated files, ledger/reverse. No Main post, AppleID, consent,
+call, account switch, network change. Stop on prompt or another foreground app.
+Return Feed, stopWDA. LiveAPI remainsR2.2.2a69e9868;732 roomimages await2.2.3deploy.
+No replay of prior post3500, roomfb50206e-619a-4715-92de-7c4737334b95,
+LookIntode144e99-e079-4841-b123-e54ec718cdfa; allalreadyremoved once.
 
 ## 3. Last known installed artifact and preservation (prior receipt; fresh read pending)
 

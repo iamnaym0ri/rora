@@ -1,0 +1,11 @@
+{
+  "source": "c7b10e88dfc615594275e44d7a9b71b4baeb92ce",
+  "base": "a0e2b791954248302678fa06d100cd6604259201",
+  "verified": {
+    "docs/reports/platform-sweep-2026-10/server/release-2-2-3-source.md": "a0c85377659b6e53650f9dc18c43be084c2409a0091ccaec3eb6accefaedc55e",
+    "docs/reports/platform-sweep-2026-10/server/contracts/cs6-send-contract.json": "512e3423ea63088af579bda22871fbc310d88d93ec1ff32c4a4bfa2cb58ed0e9",
+    "backend-logic/tests/fixtures/heldPostReads-2026-11-02.json": "f3a1ada44cd125674e8d9b92a7a27245667f52c9f50ab7fbd4c7ef51e7e56f15",
+    "shared/legal/release.json": "faad6deb2bef962e5dc859f733c16c618d35294b4ffa30b7b47ee98c9ebaed5d",
+    "docs/reports/platform-sweep-2026-10/server/context.md": "00ab6e6076090a87f298263bcc0e586b7ff3bec061d0c75734fdf88cafdf3753"
+  }
+}

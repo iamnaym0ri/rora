@@ -723,11 +723,73 @@
       "C/fixture: reviewerHeldPostReads test extension: same-author removed post 5004 on board91 yields HTTP200 original caption and media fields with no removal annotation on all three handlers; 3 failures, 16 passes. Synthetic fixture only; no production or byte-access claim.",
       "docs/reports/platform-sweep-2026-10/imac/server-review-a0e2b791.md",
       "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-a0e2b791/reviewer-extension.txt",
-      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-a0e2b791/reviewer-fixtures.txt"
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-a0e2b791/reviewer-fixtures.txt",
+      "C/source and fixtures @ c7b10e88dfc615594275e44d7a9b71b4baeb92ce: common projectOwnPosts on all three original paths; 108/108 focused; all original reviewer removal regressions pass; duplicate-board and human-held author-only negatives pass.",
+      "docs/reports/platform-sweep-2026-10/imac/server-review-c7b10e88.md",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-c7b10e88/independent.txt"
     ],
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "Source correction independently accepted at c7b10e88; live/physical closure remains for the granted release. Keep owner-held content renderable and all non-author authority intact. Separate Overview and recipe gaps are 735/736/737.",
+    "owner_decision_needed": false
+  },
+  {
+    "workstream": "B",
+    "surface": "api",
+    "severity": "P2",
     "status": "open",
     "supersedes": [],
-    "proposed_fix": "Server applies the moderation owner projection to board previews, board detail and saved posts: redact removed caption/media and include the generic removal annotation, while keeping every held own post normally renderable and excluding forbidden content for other viewers. Prove all three boundaries and refresh affected bindings.",
-    "owner_decision_needed": false
+    "owner_decision_needed": false,
+    "id": "PS-FUNC-API-735",
+    "title": "Main Overview own-post projections retain removed content or media references",
+    "criterion": "PLATFORM-SWEEP r3 owner directive #286 (1 November 2026), coordinator requirement 08:40Z on 2 November 2026; WCAG 2.2 AA status clarity where applicable; review pinned 2 November 2026",
+    "evidence": [
+      "C/source @ c7b10e88dfc615594275e44d7a9b71b4baeb92ce: overviewService.js:211 raw verse.feed.recent; subaccountContentService.js:88-123 raw mediaUrl or board preview; author ownership remains checked.",
+      "C/fixture: real getPanelDataDirect and getSubaccountContent handlers: own removed post5004 has no removal notice in panel/board preview; posts branch retains mediaUrl. Three regressions fail. Different account still gets403.",
+      "docs/reports/platform-sweep-2026-10/imac/server-review-c7b10e88.md",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-c7b10e88/reviewer-extension.txt",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-c7b10e88/independent.txt"
+    ],
+    "proposed_fix": "Required for 2.2.3: apply common owner moderation projection to genuine own posts throughout Overview and nested board previews; redact every removed media alias, preserve held content. Mixed-author boards first need the reader rule in737. Main changes already authorized; no new owner approval."
+  },
+  {
+    "workstream": "B",
+    "surface": "api",
+    "severity": "P2",
+    "status": "open",
+    "supersedes": [],
+    "owner_decision_needed": false,
+    "id": "PS-FUNC-API-736",
+    "title": "Shared Reader and Showcase publication read drops the author human-held work",
+    "criterion": "PLATFORM-SWEEP r3 owner directive #286 (1 November 2026), coordinator requirement 08:40Z on 2 November 2026; WCAG 2.2 AA status clarity where applicable; review pinned 2 November 2026",
+    "evidence": [
+      "C/source @ c7b10e88dfc615594275e44d7a9b71b4baeb92ce: verseArch/recipes/recipePublicationRead.js:9-12 excludes quarantined rows after the moderation owner projection; Reader and Showcase list/detail/saved/replay call sites reuse it.",
+      "C/fixture: real shared helper receives own automated-held5003 and human-held5005, returns only5003. Other-viewer hold exclusion and removed-content negatives pass. Shared-helper proof, not full recipe-handler or physical proof.",
+      "docs/reports/platform-sweep-2026-10/imac/server-review-c7b10e88.md",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-c7b10e88/reviewer-extension.txt",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-c7b10e88/independent.txt"
+    ],
+    "proposed_fix": "Required for 2.2.3: preserve permitted author-held/quarantined works as posted to the author only. Keep membership, visibility, lifecycle and safety restrictions; never expose held rows to other viewers or raw removed metadata. Add recipe fixtures for both hold classes and denied/error boundaries."
+  },
+  {
+    "workstream": "A",
+    "surface": "api",
+    "severity": "P1",
+    "status": "open",
+    "supersedes": [
+      "PS-SEC-API-071"
+    ],
+    "owner_decision_needed": false,
+    "id": "PS-SEC-API-737",
+    "title": "Overview own-board previews disclose other authors hidden and blocked posts",
+    "criterion": "OWASP ASVS 5.0.0 Level 2 authorization; PLATFORM-SWEEP r3 owner directive #286 (1 November 2026), PS-SEC-API-071 sibling audit; review pinned 2 November 2026",
+    "evidence": [
+      "C/source @ c7b10e88dfc615594275e44d7a9b71b4baeb92ce: roraArch/services/subaccountContentService.js:101-123 passes listProfileBoards previews to response without reader visibility/moderation/lifecycle/contact filtering. Subaccount ownership does not imply ownership of saved posts.",
+      "C/fixture: real handler/model queries with synthetic persistent saved associations return HTTP200 original captions/media references for four foreign-author cases: held8001, Only-me5002, removed5004, blocked5001. Four exclusion assertions fail. No production or media-byte bypass claim.",
+      "docs/reports/platform-sweep-2026-10/imac/server-review-c7b10e88.md",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-c7b10e88/reviewer-extension.txt",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-c7b10e88/independent.txt"
+    ],
+    "proposed_fix": "Required for 2.2.3: apply the full corrected Verse-board reader authority to Overview mixed-author previews before projecting genuine own items. Preserve ownership gate and fail-closed behavior. Test held/private/removed/blocked/missing/deleted/error cases. Correct sibling audit and close original071 only after all readers are covered."
   }
 ]
