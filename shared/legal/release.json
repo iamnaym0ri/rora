@@ -378,6 +378,6 @@
     "backend-logic/scripts/sql/MAIN_B5_2026-10-18_aesthetic_public.rollback.sql": "c25fb00b3ebea2cd07204059e95bf5d6f7514b6a403a0a9f0c44ce3d6f4121a0",
     "rora-frontend/src/platform/composerStages.js": "9692dd8c3cd78ee47fdf8ce657e0b51202bf2c35d32a7630fbbc43f491d74d66",
     "rora-frontend/src/platform/useComposerStages.js": "53a04334bc2d7521bea2ae4e0777542a548fe86ec1899d626c819800c8213770",
-    "rora-frontend/src/blocks/features/reader/readerWorkFileStage.js": "13fbec63d7b433b45c29badf7e9faabc126c3e02b7dd333d2c7a40c3057f8076"
+    "rora-frontend/src/blocks/features/reader/readerWorkFileStage.js": "66f2bbae3d0b3c6e9e3d3928760b0e54b65c01c8d434583bc16f4c232313a0e2"
   }
 }

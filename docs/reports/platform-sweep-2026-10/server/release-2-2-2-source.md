@@ -386,3 +386,17 @@ The fields arrive on the Verse post create (Aesthetic/Reader/Atlas/Discovery Loo
   - **Order unchanged:** 27's rollback BEFORE any API rollback.
 - **Contract:** `reader-work-file-stage-2026-11-01.2` gains a `moderation` paragraph and updated digests. There's no version change, because nothing changes for the client.
 - **For android:** nothing.
+
+## 12. Binding fold (exec `server-mvylkymk-6md3d`, android #1733 = the reissued #1727): bindings only, on top of §11
+
+- **Base:** `6923ae85` (the 729 release guard; iMac **REVIEW-PASS #1731**).
+- **Input:** android checkpoint `145ef353`'s cumulative `legal-binding-request.json` (sha256 `2339a4e0…`, unchanged since #1727; merged server `3a0ffaad`).
+- **The interrupted turn:** it applied exactly this one change locally and pushed nothing. This turn re-verified it and committed it.
+- **The change:** `rora-frontend/src/blocks/features/reader/readerWorkFileStage.js` `13fbec63…` → **`66f2bbae…`**, because the client now uses `reader-work-file-stage .2`.
+  - Verified: the new hash equals the blob at `145ef353`.
+  - **19/19** request entries now equal the blob and our binding.
+  - Nothing else changed: 352 bindings, `activationAllowed=false`, contract `.2` unchanged, no product, test or migration file.
+- **Checks:**
+  - **Combined tree** (this head + android `145ef353`'s `rora-frontend`): integrity **PASS 352**; `checkLegalRelease` = the 4 inherited issues; freeze 9813/9813; `legalArtifactGuard` vitest green.
+  - **Server-only head:** `verseNav.jsx` (accepted) plus `source_missing` for android's 3 staging modules (#283 pattern).
+- **For android:** your next ordinary build on this head passes the legal guard with the `145ef353` bytes. Publish the one final cumulative client-source.
