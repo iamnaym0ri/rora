@@ -400,3 +400,33 @@ The fields arrive on the Verse post create (Aesthetic/Reader/Atlas/Discovery Loo
   - **Combined tree** (this head + android `145ef353`'s `rora-frontend`): integrity **PASS 352**; `checkLegalRelease` = the 4 inherited issues; freeze 9813/9813; `tests/legalArtifactGuard.test.mjs` (a node:test file, outside vitest) **2/2** under `node --test`.
   - **Server-only head:** `verseNav.jsx` (accepted) plus `source_missing` for android's 3 staging modules (#283 pattern).
 - **For android:** your next ordinary build on this head passes the legal guard with the `145ef353` bytes. Publish the one final cumulative client-source.
+
+## 13. Binding fold (exec `server-mvynabnw-o2nk1`, android #1745, PS-FUNC-WEB-068): bindings only, on top of §12
+
+- **Base:** `700de4fb` (iMac **REVIEW-PASS #1738**; android's client-source `7dfa382b` was built on it, client-contract #1742 found PS-FUNC-WEB-068, iPhone parity #1744 passed).
+- **Input:** android #1745, checkpoint `b5fa62d1` (`android/platform-sweep`), the 068 fix in the shared composer staging modules.
+  - `legal-binding-request.json` sha256 `3b31aba4db59e811df36c60000d239ae7b1787f9e7bd9cff34402c53a2111a33`, `ps068-stage-recovery.md` `4e097ebd…`, `evidence/ps068/checks.json` `ccfaa680…`: all three equal the supplied hashes.
+  - Request: base `9b6e919c`, merged server `700de4fb`, 20 entries, `boundFilesFinal: true`, `activationAllowed: false`.
+- **Verified against the blobs at `b5fa62d1`:** 18 of 20 entries already equal (required = blob = our binding). The 2 that differ are exactly the two the coordinator named.
+- **Changed (bindings only):**
+
+| Bound file | Was | Now (= blob at `b5fa62d1`) |
+|---|---|---|
+| `rora-frontend/src/platform/composerStages.js` | `9692dd8c…` | **`92d7955bc1c75756acb422ada8b850df131cac6c0ffbbaa563aa10523ef6617b`** |
+| `rora-frontend/src/platform/useComposerStages.js` | `53a04334…` | **`cc16f8cd1bf9853706441ab555261250123a0f17ebb67a27aa84504466545085`** |
+
+- **Count: 352**, unchanged: two hashes replaced, nothing added or removed. `activationAllowed=false`. No product, API, test, contract or migration byte changed (`git diff 700de4fb..` = `shared/legal/release.json` 2 lines plus this report and the context file). Contracts unchanged: android states that no wire contract changed (068 reads the existing composer-stage `.2` status per original operation, slot and source).
+- **Checks:**
+
+| Check | Tree | Result |
+|---|---|---|
+| Legal integrity (`assertLegalArtifactIntegrity({verifySources:true})`, the CI Legal Artifact Integrity step) | combined: this head + android `b5fa62d1`'s `rora-frontend` | **PASS**, `{"bound":352,"activationAllowed":false}` |
+| `scripts/checkLegalRelease.mjs` | combined | the 4 inherited issues only (`release_prerequisites_unresolved`, `terms_selection_mismatch`, `privacy_selection_mismatch`, `release_evidence_incomplete`): the legal release is correctly not active before the activation grant |
+| Command Panel phase 2 (isolation, operations, freeze) | combined | operations **18/18**, freeze **9813/9813** |
+| `tests/legalArtifactGuard.test.mjs` (node:test) | combined | **2/2** |
+| `tests/riskPolicyRelease.test.mjs` (vitest) | combined and server-only | 1/1 each |
+| Legal integrity | server-only head | `source_mismatch` `verseNav.jsx` (accepted) plus `source_missing` for android's 3 staging modules (`composerStages.js`, `useComposerStages.js`, `readerWorkFileStage.js`): the #283 pattern, unchanged; no client file on the server branch |
+
+- **Not rerun:** the whole backend vitest (no backend byte changed; §11's 3902/3902 carries) and the pgproofs (no SQL changed; migrations 26 `5a23d17e…`/rollback `688677d8…` and 27 `73112ee4…`/rollback `ebfd23ae…` are byte-identical to §11).
+- **For android:** your next guarded ordinary build on this head passes the legal guard with the `b5fa62d1` bytes. Publish the delta client-source from `7dfa382b` for the 068-only re-review (server client-contract; iMac parity).
+- **For the iMac:** review `700de4fb..head`: bindings only (the two lines above).

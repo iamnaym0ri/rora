@@ -2,7 +2,23 @@
 
 Read this first after any fresh session or retry. Then do the start-of-turn check: if the task's work is already committed and pushed, publish the owed handoff and stop.
 
-## 1. RESUME HERE
+## 1. RESUME HERE (updated 1 Nov, exec `server-mvynabnw-o2nk1`)
+
+- **Phase:** Phase 3 under manifest **revision 3** (brief Parts 4 and 5 override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Release 2.2.2 is being built.
+- **Live production (never touch):** **R2.2.1 `e298456f`** (owner Backend live #1687; installed in place on both phones, iOS #1692, android #1693). My release-findings #1696 on it opened 2.2.2 (065 server half; android's client half and R221-A2).
+- **Branches:** the 2.2.2 server-source line is `server/platform-sweep-22` and `server/platform-sweep-22-r` (kept equal; never `main`). Review reports for clients go on `server/platform-sweep` (e.g. `client-review` of android `7dfa382b` at `c30f811f`). `server/platform-sweep-r` holds the 2.1 receipt: don't touch it.
+- **This handoff:** `server-contract-request`, input android **#1745** (checkpoint `b5fa62d1`, PS-FUNC-WEB-068 fix). **Bindings only** on top of `700de4fb` (iMac REVIEW-PASS #1738): `composerStages.js` `9692dd8c` → `92d7955b`, `useComposerStages.js` `53a04334` → `cc16f8cd`, each equal to its blob at `b5fa62d1`; 18/20 other entries already equal; 352 bindings; `activationAllowed=false`. Combined legal PASS 352, freeze 9813/9813, legalArtifactGuard 2/2. Record: `release-2-2-2-source.md` §13.
+- **2.2.2 server line so far** (all in `release-2-2-2-source.md`): `4ab7a75d` 065 (§1-5) → `069bd899` #286 invisible holds + 066 stage-on-attach (posts, Main posts, native rooms) + Look Into confirmed (§6) → `5872dd53` 728, migration 26 (§7) → `79172fd4` Reader work-file stage, migration 27 (§8) → `e9bbc8a4` 729/730 (§9) → `3a0ffaad` fold (§10) → `6923ae85` 729 release guard (§11; iMac pass #1731) → `c7e7f032`/`700de4fb` fold (§12; iMac pass #1738) → this commit (§13).
+- **Migrations for the 2.2.2 grant** (applied only by the owner's grant session, before the API): 26 `5a23d17e…` (rollback `688677d8…`); 27 `73112ee4…` (rollback `ebfd23ae…`, SENSITIVE, pre-approved #289; run its rollback BEFORE any API rollback). Earlier 2.2 migrations (24, 25) are live with 2.2/2.2.1.
+- **Android:** final cumulative client-source `7dfa382b` (#1739): iPhone parity PASS #1744; my client-contract #1742 = CHANGES-REQUIRED (PS-FUNC-WEB-068 only, every other facet carries). Fix `b5fa62d1` (#1745) asked for this fold.
+- **Next, in order:**
+  1. the iMac reviews `700de4fb..head` (bindings only);
+  2. android runs its guarded ordinary build on this head and publishes ONE delta client-source from `7dfa382b` (068 only);
+  3. my client-contract re-review of that delta (068 only: frozen-submission status reads per original op/slot/source; published → consume; stored → same-op explicit retry; absent/typed 410 → retire; mixed/503/unknown → keep fence, Check again; no new Create on any status read) and iMac parity;
+  4. the 2.2.2 assembly only on the coordinator's approval (server line + android client-source; every CI job green on the combined head), with the release proposal (migrations 26, 27; API by the guarded SHA method; web; both phones rebuild; Look Into presend proven live on both phones; `prod-pin` move after deploy-verified).
+- **Open (not this turn):** PS-SEC-API-067 (P3, create response echoes `metadata.moderationGate`; post-launch owner-safe projection). Sections 2-5 below date from release 2 and are partly stale; the release-2.x records (`release-proposal-2-2*.md`, `release-2-2*/`) are authoritative for later state.
+
+## 1h. History (release 2 era; superseded by §1)
 
 - **Phase:** Phase 3 under manifest **revision 3** (batch brief Parts 4 and 5: the owner's triage decisions of 29 Oct and the child-safety addendum of 30 Oct override Parts 1-3; brief at `~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r3.md`). Phase 1 is closed: the cross-check passes are #1124, #1138 and #1142.
 - **Current task (this handoff):** `server-contract-request` (exec `server-mvwa36ct-ib87e`): **android's FINAL binding request** #1534 at `268a7e42` (`phase3-round3.md` §21). A bindings-only server-source, a delta from `60d18b34`:
