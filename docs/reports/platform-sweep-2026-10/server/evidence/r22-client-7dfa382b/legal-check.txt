@@ -1,0 +1,8 @@
+{"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}
+activationAllowed False
+dict 352
+server paths equal 700de4fb
+bindings[sourceBindings] 352/352 match; mismatched/missing: []
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0

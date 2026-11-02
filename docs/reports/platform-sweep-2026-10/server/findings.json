@@ -1469,5 +1469,23 @@
     "supersedes": [],
     "proposed_fix": "post-launch: an owner-safe projection of metadata.moderationGate in author responses (hold, holdReason and heldAt only), after checking which clients read the field; not additive, so not in 2.2.2",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-WEB-068",
+    "workstream": "B",
+    "surface": "web",
+    "title": "Shared client: a Verse post Create with staged media that does not end in success or 422 content_refused (lost response, timeout, 5xx, or a definite 429/400/403 that wrote nothing) freezes that composer's stage row; every later media post in that Verse composer is refused with 'Publication is not confirmed' and no status read or user exit reconciles it until the 7-day draft TTL",
+    "criterion": "Contract composer-stage-2026-11-01.2 rules.lostResponse (the surface's existing recovery = slot status: published + reconciliationRequired / stored / absent / 410; never a second create with the same stages); 066 retry guarantees kept (coordinator, 1 Nov); Apple HIG/Material error recovery; server client-contract review of android 7dfa382b, 1 Nov 2026",
+    "severity": "P2",
+    "evidence": [
+      "rora-frontend/src/platform/useComposerStages.js:31,34-42 @ 7dfa382b: freeze before Create; only 422 content_refused calls refused(); every other outcome keeps row.submitted",
+      "rora-frontend/src/platform/composerStages.js:31 @ 7dfa382b: a frozen row makes every select() throw before any status read or the 24 h renewal, whatever the files",
+      "scopes shared by every new post: AestheticPhoneComposer.jsx:194, postCuration.jsx:184, AtlasComposer.jsx:80, DiscoveryLoopComposer.jsx:87; recoveryStore.js:4 RECOVERY_TTL 7 days",
+      "fixture (I, real createComposerStages + createRecoveryStore): server/evidence/r22-client-7dfa382b/lockout.out.txt: lost response -> next post with NEW media refused, 0 status reads, still refused at 6 days, allowed only after the TTL; a definite 429 (slot still stored) locks the same way; text-only posts unaffected"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "android: status-first reconciliation of a frozen row before refusing, never an automatic resend. All slots published -> the earlier Create landed: clear (consumed), confirm quietly (refresh; posted per #286), send nothing. All stored -> unfreeze; the member may post again with the same stagedMedia; a raced 409 media_upload_already_used / 503 attachment_status_required on a frozen operation leads back to the status read, never to a new slot. absent/410 -> unfreeze (new operation). Mixed/503/timeout -> keep the fence with truthful copy and Check again (optional explicit exit under a new operation with copy that the earlier post may still appear). Negative controls for each; Main, rooms, Reader and text-only unchanged. No server change.",
+    "owner_decision_needed": false
   }
 ]
