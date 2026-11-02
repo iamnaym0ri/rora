@@ -1,0 +1,51 @@
+{
+  "initialRows": 8,
+  "finalRows": 9,
+  "allFiveOriginalOwnerRowsUnchanged": true,
+  "unchangedBaselineRows": 7,
+  "changedOrRemovedBaselineRows": [
+    {
+      "account": 28,
+      "key": "draft:verse-phone-message:{\"surface\":\"verse_chat\",\"target\":{\"type\":\"verse_channel\",\"id\":\"main\"},\"context\":{\"verseId\":\"1\",\"verseType\":\"aesthetics\",\"channelKey\":\"main\",\"roomId\":\"2\"}}",
+      "type": "draft",
+      "at": 1793598361035,
+      "state": null,
+      "valueHash": "7120e320b5d012f832ba94163847752aec6352220174d5ca9b60577caa550da7",
+      "rowHash": "8967cbd22fcac25c2d23a37a5e6d313cca42bc089e2d3eca0ae411315a20c3da",
+      "textChars": 0,
+      "files": 0
+    }
+  ],
+  "addedRows": [
+    {
+      "account": 28,
+      "key": "draft:aesthetic:1:1:new",
+      "type": "draft",
+      "at": 1793640198649,
+      "state": null,
+      "valueHash": "94178be8ff6b3bfe10b3a5cdb3ad62574534784d4d21bf42111b6d4d41c439eb",
+      "rowHash": "d1d8d1087811c9b4d9cac4031e9787d16fed9e3fa4d779119204bd24b3a10474",
+      "textChars": null,
+      "files": 0
+    },
+    {
+      "account": 28,
+      "key": "composer-stage:aesthetic:1:1:new",
+      "type": "draft",
+      "at": 1793640198666,
+      "state": null,
+      "valueHash": "688976c2fd602682434c32ac82b75b3dc6519e9ce4b1d8c8b2b2b10656efa44f",
+      "rowHash": "a7fa9350c9fb92bed22287c3b25d2d3fc8596095d94e0d06a0154295a72f9d8a",
+      "textChars": null,
+      "files": 0
+    }
+  ],
+  "workingEqualsDurable": true,
+  "pushCriticalKeysUnchanged": true,
+  "optionalInstallationHintBefore": false,
+  "optionalInstallationHintAfter": true,
+  "account": 28,
+  "finalPath": "/verse/aesthetics/compose",
+  "composerIsOnlyDialog": true,
+  "keyboardFocus": "BODY"
+}

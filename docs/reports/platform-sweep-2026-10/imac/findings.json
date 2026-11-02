@@ -458,7 +458,8 @@
       "P2/I retry a2: client9b6e919c/native35b27392 installed ONCE; all154 installed assets exact. Old722 draft full-row hash3e514963e01177a853a3719abfd6c5c8918a1d4ec383fce2337db5ed2ea23570 retained. No fresh Aesthetic post attempted: AestheticPhoneComposer.jsx:211-217 allocates the same sole new-post scope and :626 discards it on success, conflicting with the specific keep-draft directive. Other authorized DM/copy/accessibility facets complete; see client-parity-9b6e919c-a2.md and retry-a2/preservation-comparison.json. No new timeout/duplicate/server-write claim.",
       "P2/I release e298456f attempt a1: exact frontend9b6e919c/native35b27392, saved ZIP13c01515 installed once and154 assets exact. Coordinator resolved the old-draft restriction. Retained sweep caption/private visibility restored; one new generated PNG and native Post create3494 returned200 in1.697301s, released/full and rendered. Authorized722 draft consumed; five other fullrows/push exact. Cleanup PostFocus route setup encountered timeout dialog, no DELETE/native cleanup input; explicit prompt stop applies. See release221-iphone-receipt.md and evidence/release221/receipt.json. No further post is authorized by this checkpoint.",
       "P2/I same-turn owner instruction retry cleanup resolved the prompt stop. Native Remove3494 once: DELETE200 at21:49:51.970089 host; correct canonical detail404 and own list33rows/zero ID+caption matches at21:50:01.266 device. R3C-4 and applicable notices checked; final21:54:47 Feed/account28/me200/BODY/no dialog, all five remaining fullrows and push exact. Settled21:55:15.400 has no loading/timeout. Reversal complete; no new upload/install. release221-iphone-receipt.md and evidence/release221/{removal-proof,preservation-comparison,receipt}.json.",
-      "C/I/P2: exactR2.2.2 a69e9868 installed. 066 staged upload stored before one Create, post3500 released/rendered and removed. Source/fixture068 parity passed#1755 (76Node/31WebKit), no forced uncertainty/retry live. Prior timeout not reproduced; no claim to prove its original cause. See release222-iphone-receipt.md and evidence/release222/."
+      "C/I/P2: exactR2.2.2 a69e9868 installed. 066 staged upload stored before one Create, post3500 released/rendered and removed. Source/fixture068 parity passed#1755 (76Node/31WebKit), no forced uncertainty/retry live. Prior timeout not reproduced; no claim to prove its original cause. See release222-iphone-receipt.md and evidence/release222/.",
+      "I/P2 release223: new pick-time stage740 stalls before Create, with durable operation2ee830cb-347d-448c-9e6f-15b0141e2d69; no blind retry or Create. This does not reproduce722's old multipart-create payload/retry mechanics; tracked separately. 722 historical server#1632 finding and no-replay rule carry."
     ],
     "status": "fixed-unverified",
     "supersedes": [],
@@ -656,13 +657,14 @@
       "docs/reports/platform-sweep-2026-10/imac/release222-iphone-receipt.md @ report commit",
       "C/I: independent source/fixture parity @f147a603bdddcc5e4b3a200181e975c6bc0e6abc (base65c5bb7a); focused55/55, isolated browser14/14. Signed development artifact prepared, not installed: WDA automation initialization timeout prevents fresh preservation and physical verification.",
       "docs/reports/platform-sweep-2026-10/imac/client-parity-f147a603.md",
-      "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-f147a603/"
+      "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-f147a603/",
+      "I/P2 release223 installed154/154 assets; physical direct-focus deletion was not exercised: the sole new Only-me post stage stalled before Create (new740). Source/fixture pass#1788 carries; no live closure. release223-iphone-receipt.md."
     ],
     "status": "fixed-unverified",
     "supersedes": [
       "R221-A2"
     ],
-    "proposed_fix": "Android: reconcile deletion against the active routed post identity as well as routeState postFocus; retain protection against closing a different post on a late deletion. Current f147a603 source/fixture correction independently accepted; physical parity pending owner UI Automation prerequisite and one in-place install. Do not mark live/installed verified.",
+    "proposed_fix": "Source/fixture correction accepted#1788 and installed R758c6998. Live deletion-focus proof remains pending because740 prevented creation of this turn's test post; do not replay the uncertain stage without reconciliation.",
     "owner_decision_needed": false
   },
   {
@@ -681,11 +683,12 @@
       "docs/reports/platform-sweep-2026-10/imac/release222-iphone-receipt.md @ report commit",
       "D/I/C: migration28 independently accepted @73bce26d5e376b37fd4cc7bfb8260de890df593e, server review base a69e9868. Exact proof10/10; reviewer extension13groups (104 byte/API comparisons, all predefined Verses1-4, custom equivalence and independent negatives); PG18.4 local, PG17 CI. Live/phone fix not yet verified.",
       "docs/reports/platform-sweep-2026-10/imac/server-review-73bce26d.md",
-      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-73bce26d/"
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-73bce26d/",
+      "P2/I LIVE recurrence exactR758c6998: roomstage09cfb132-70f0-4897-9ffd-c1b46306a76e/0 stored before one Send; message44ddcf1d-49f3-4751-9fd1-6925f44ef6cf released/full since17:20:31.102302Z. Unchanged server-issued image URL returns404 at17:20:52.864Z (JSON38bytes); screenshot Image unavailable. DELETE20017:22:09.458566 host; room list excludes ID/caption17:22:11.461 device. evidence/release223/{room-media-result,room-publication,room-deleted}.json. No retry or host substitution."
     ],
-    "status": "fixed-unverified",
+    "status": "open",
     "supersedes": [],
-    "proposed_fix": "Source fix independently reviewed: guarded migration28 resolves predefined sender seats while retaining room membership/private-room/channel-policy and hold authority. Apply only under the release grant; verify original server-minted benign room image renders on both phones. Never replay the deleted smoke message.",
+    "proposed_fix": "Server: correlate the new controlled stage/message on deployed R758c6998 and fix the remaining media resolver path. Migration28 source/DB pass alone does not close this reproduced phone404. No replay of either deleted room test.",
     "owner_decision_needed": false
   },
   {
@@ -703,11 +706,12 @@
       "docs/reports/platform-sweep-2026-10/imac/release222-iphone-receipt.md @ report commit",
       "C/I: independent source/fixture parity @f147a603bdddcc5e4b3a200181e975c6bc0e6abc (base65c5bb7a); focused55/55, isolated browser14/14. Signed development artifact prepared, not installed: WDA automation initialization timeout prevents fresh preservation and physical verification.",
       "docs/reports/platform-sweep-2026-10/imac/client-parity-f147a603.md",
-      "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-f147a603/"
+      "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-f147a603/",
+      "P2/I live exactR758c6998, native35b27392, account28/AestheticVerse1/room2,2026-11-02T17:18:28.029Z. Native focus of EMPTY composer before file setup: input420.890625..464,Send424..464,visualViewport508,offset0,outer0; native screenshot shows composer above keyboard. Real native typing/dismissal subsequently observed. evidence/release223/room-native-empty-keyboard.json and private-screenshot-index.json."
     ],
-    "status": "fixed-unverified",
+    "status": "verified",
     "supersedes": [],
-    "proposed_fix": "Android/iMac: investigate shared room composer keyboard viewport placement; preserve native outer-scroll hold and verify actual native focus/typing/dismissal. This is separate from verified Settings719. Current f147a603 source/fixture correction independently accepted; physical parity pending owner UI Automation prerequisite and one in-place install. Do not mark live/installed verified.",
+    "proposed_fix": "Verified on ordinary installed R2.2.3 with native keyboard evidence; source/fixture independence carries#1788. Existing outer-scroll hold retained. Owner acceptance separate.",
     "owner_decision_needed": false
   },
   {
@@ -824,6 +828,27 @@
     "status": "verified",
     "supersedes": [],
     "proposed_fix": "Verified test-only correction at f33abfde: durable-transition waits with preserved assertions and tracked fixture cleanup. Local disposable-DB proof and exact-head whole-suite CI pass. Prior product facets and live-release gates carry separately.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-IOS-740",
+    "workstream": "B",
+    "surface": "ios",
+    "title": "Aesthetic pick-time image stage remains unstored while the API is responsive",
+    "criterion": "PLATFORM-SWEEP r3 CS-6 / owner directives #286-#290 (1 November 2026), reliable actions; Apple HIG pinned 28 October 2026",
+    "severity": "P1",
+    "evidence": [
+      "P2/I exact installedR758c6998/native35b27392,iPhone11/iOS27/account28/persona1/Verse1. Only-me composer, generated164x164 PNG642bytes SHA256d2943a48a1ce46b43a6b8b60188cd9fc1e3636f07989b33b6e33e6e0a1a46096,caption[sweep-test] iPhone R2.2.3 post 20261102. File/change setup via Inspector, not native picker proof; native caption/visibility controls.",
+      "I operation2ee830cb-347d-448c-9e6f-15b0141e2d69/0: status200 absent17:23:18.782292 host; ONE file upload starts17:23:18.785101 host, no response/failure recorded during the bounded watcher. Pick17:23:18.622 device; at17:28:26.049 still source-only slot(no stored/refused),composerready,Postenabled,no error or unexpected dialog. No Create/Retry/second upload; actual server receipt unknown.",
+      "I four usage heartbeat200 responses during wait; me200; own list200 zero exact caption matches17:29:32.298; phone health200 exactR. This distinguishes observation from a claimed network outage or provider cause.",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/release223/post-stall.json",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/release223/test-network.jsonl",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/release223/post-not-created.json",
+      "docs/reports/platform-sweep-2026-10/imac/release223-iphone-receipt.md"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Server correlate preflight/API/stage receipt for2ee830cb; Android examine this exact staged-upload transport and bounded recovery. Do not infer a server write or absent receipt from the phone. Preserve the tagged draft and stage; no blind replay. Re-run the author-post/direct-focus proof only after reconciliation and coordinator scheduling.",
     "owner_decision_needed": false
   }
 ]

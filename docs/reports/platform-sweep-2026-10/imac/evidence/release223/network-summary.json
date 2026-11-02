@@ -1,0 +1,8 @@
+{
+  "note": "Network observations omit headers, bodies and unrelated response data. Host network clock and device JS clock differ; compute durations within one clock.",
+  "roomSends": 1,
+  "roomDeletes": 1,
+  "postStageUploadAttempts": 1,
+  "postCreateRequests": 0,
+  "heartbeat200DuringPostStall": 4
+}

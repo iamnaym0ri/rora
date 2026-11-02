@@ -1043,3 +1043,8 @@ Full report: `server-review-f33abfde.md`; evidence `evidence/server-review-f33ab
 ## 2 November 2026 — release2.2.3 device prerequisite
 
 Exact R758c6998 fetched; eight input hashes,356bindings,42nativefiles verified. WDA startup failed17:04:58UTC: Timed out while enabling automation mode. No fresh preservation, Rora build, install or social action. Runner/forwards stopped. 731/732/733/#286 live proof remains pending; PS-3.11/3.26 in_progress. Required owner device step and retry in release223-iphone-prerequisite.md. No source-fix or installed claim.
+
+
+## 2 November 2026 — release2.2.3 installed, findings remain
+
+Retrya2 installed exactR758c6998 once; ZIP549a800d;154/154assets.733verified nativekeyboard (bottom464<vv508,outer0).732reproduces releasedroomimage404; controlledmessage44ddcf1d deleted/listabsent. NewP1 PS-FUNC-IOS-740: singlepoststage2ee830cb unstored beyond observationcutoff whileAPI200; noCreate/Retry. #286/731liveunverified. Originalfiveownerrowsunchanged;7/8baseline rows unchanged,emptyroomdraftconsumed normally; uncertainpostdraft/stageretained. Phoneleftcomposer becauseexitrequiredDiscard;WDAstopped. See release223-iphone-receipt.md,evidence/release223/.

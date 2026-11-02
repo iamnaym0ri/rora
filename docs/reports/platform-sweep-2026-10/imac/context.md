@@ -1,93 +1,112 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — release2.2.3 blocked before build/install
+## 1. RESUME HERE — release 2.2.3 installed; live findings remain
 
-Phase3 r3 / ios-release, execution imac-mvzibx96-2zu0j attempt1.
-Input#1804 R758c6998ea84b949c58b2170a53b20fbe8b2620d,
-deploy-verified#1809 (causation eb8cb4d8-1fa9-44b6-bdcd-1913e89a1337),
-phones-available#1395. Managed branch ios/platform-sweep.
-ONE blocked handoff prepared, dedup imac-release223-automation-stop-a1.
-On retry first check whether already delivered; don't duplicate completed work.
-Previous delivered review f33abfde has docs3b62c0bb; accepted source/fixture
-client parity#1788 f147a603 stays accepted for this release.
+Phase 3 r3, ios-release execution `imac-mvzibx96-2zu0j`, attempt 2.
+Release source #1804 and deploy-verified #1809 are exact
+`758c6998ea84b949c58b2170a53b20fbe8b2620d`, server/platform-sweep-22-r.
+Client f147a603bdddcc5e4b3a200181e975c6bc0e6abc; native
+35b27392b4df3f7147fbccf2111988492968991c. Owner phone terms #1395.
+Attempt 1 blocked #1812, docs cca5da56, had NO build/install. Coordinator17:10Z
+corrected its readiness note: owner had not yet readied the device at attempt1.
 
-At17:04:58UTC Xcode's existing WDA runner failed: "The test runner failed to
-initialize for UI testing. (Underlying Error: Timed out while enabling automation
-mode.)" Owner had reportedly accepted UI Automation, but this attempt still
-failed. No fresh screen/foreground/account28/preservation/installed-assets read.
-No Rora dependency install/build/archive/install/phoneinput/socialaction.
-Killed only the waiting local startup wrapper after Xcode failed; iphone stop
-stopped8100/9100. Finalstatus: runner/WDA/forwards allnull. Phonecurrent screen
-unknown; no Feed-return claim. No secrets or owner passcode acquired.
+This attempt DID complete ONE ordinary build and ONE in-place install.
+ONE installed/ios-installed handoff prepared, dedup
+`imac-release223-installed-a2`. On retry FIRST check the board for delivery and
+read install-attempt/install-receipt/receipt.json. Never rebuild, reinstall,
+reselect files, send, create or delete again on this execution by default.
+All 8 input hashes and 356 legal bindings match; activationAllowed=false;
+42 native files match reviewed35b27392. Source snapshot already prepared and
+built; do not run prepare-source again. Source/fixture client pass#1788 carries.
 
-COMPLETED source preparation: release and report commit3d5d0dae fetched;
-8inputartifact hashes exact;356legalbindings exact;activationfalse;42nativefiles
-exact35b27392. Selected5111files snapshot prepared at
-.b6-builds/platform-sweep-release223-758c6998/source.
-Frontendtree2ad3fc79247973e844c0d3adaebc5b2c85ba1bf4;
-nativetree50736967b4959a3030f30445692a191f430d2867;
-locksha2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e.
-Build/preparation helpers in private/automation under that build directory.
-NO new artifact exists; do not rerun prepare-source over a future built tree.
-No check_go build/install called because sideeffects not reached.
-Report release223-iphone-prerequisite.md, evidence/release223/.
-Five inherited untrackedentries unchanged. MAIN UI TOUCHED:none.
-Skill:rora-iphone. No new product edits or social residue.
+COMPLETED / RESULTS:
+- Exact R installed; all154 installed assets match. ZIP549a800d below.
+- PS-UX-IOS-733 VERIFIED on real keyboard, empty room composer before typing
+  or file setup: input bottom464, visualViewport508, outer0 at17:18:28.029Z.
+  Native screenshot plus geometry. Native typing/dismissal also observed.
+- PS-FUNC-IOS-732 OPEN, reproduced despite migration28: native room message
+  44ddcf1d-49f3-4751-9fd1-6925f44ef6cf, stage
+  09cfb132-70f0-4897-9ffd-c1b46306a76e/0, account28/persona1/Verse1/room2/main.
+  Stored before ONE Send; released/full since17:20:31.102302Z. Original
+  server-issued image URL40417:20:52.864Z; phone Image unavailable.
+  ONE native Delete20017:22:09.458566Z host; API list absent17:22:11.461Z device.
+  Never replay this deleted message/stage.
+- NEW P1 PS-FUNC-IOS-740 OPEN: Only-me composer pick at17:23:18.622Z;
+  operation2ee830cb-347d-448c-9e6f-15b0141e2d69/0. Status-first200 absent;
+  one upload starts17:23:18.785101Z host, no response/failure in capture.
+  Bounded observation ended without stored receipt. Still source-only slot
+  at17:28:26.049Z, ready composer/Post enabled, no error. Heartbeat/me200;
+  health200 exactR. Own list200 zero exact-caption matches17:29:32.298Z.
+  NO Create, NO post ID, NO Retry/second pick or upload. SERVER RECEIPT UNKNOWN:
+  do not infer zero server write or an HTTP timeout from observation cutoff.
+- #286 author Feed/profile image/removal notice and731 direct-focus deletion
+  LIVE-UNVERIFIED because740 prevented this turn's new post. Source/fixture
+  acceptance carries. No replacement post is authorized by this checkpoint.
+- Room file selection used Inspector File/change setup, not native picker
+  proof. Native input for captions, visibility, Send/Delete, keyboard.
+  Keyboard accessory label changed to 'selected'; fresh native tree/screenshot
+  identified the checkmark. No Return key, settings change or tool code edit.
 
-## 2. Next step — owner device prerequisite, then exact combined release
+Report: release223-iphone-receipt.md. Evidence: evidence/release223/.
+Findings.json and social-ledger.md updated. PS-3.11/PS-3.26 remain in_progress.
+No owner acceptance. No authored product/native/shared/backend changes.
+MAIN UI TOUCHED: none authored. Skill: rora-iphone. Five inherited untracked
+entries unchanged. No Apple ID, age-consent tap, call, account switch, network
+change, user email, production write/deploy/environment/migration change.
 
-Required: owner leaves Rora open/unlocked and completes any pending Enable UI
-Automation/passcode prompt ONDEVICE; then relay admin retry imac
-imac-mvzibx96-2zu0j. Never request passcode intext. Actual currentprompt unknown.
-Retry first inspects currentstate, no blind build/install replay. Establish
-fresh account28/session/ALLdrafts/failedactions/pendingwork/installedbuild,
-foreground and owner-usecheck before build. check_go("ios-build") then ordinary
-build of exactR758c6998 and native35b27392 (already equal in R), Xcode26.3/SDK26.2,
-sitehttps://rorasocial.com. Fresh preservation then check_go("ios-install") and
-ONEin-placeinstall. No uninstall/data-clear/logout/switch/network/AppleID/call.
-Stop on anotherapp or unclearedprompt. EarlierparityZIP f147a603 is NOT Rartifact.
+## 2. Next step — server correlation, not another phone attempt
 
-Coordinator scope: (1)732 one generated benign room image in existing Verse1-4
-room renders fromserverURL, delete; (2)#286 one newOnly-mepost immediateauthor
-Feed ANDownprofile withimage, remove and see removalnotice; (3)733 emptyroom
-nativekeyboard composer visible abovevisualViewport; (4)731 deletedpostdirect
-focus closes. Ledgerandreversals. Generatedimagesonly, [sweep-test], account28
-only; no unrelatedcounterpartycontent. One combinedinstall afterdeploy.
-733/731 physical parity was intentionally deferred to THIS release percoordinator;
-no clientparityturnneeded. 732serverhalflive#1809. 070knownopen for2.2.4, notpart
-ofthisphonefix. No findingclosedthisattempt. PS-3.11/3.26 remainin_progress.
-No reportclaimsowneracceptance. Afterproofs returnFeed, stopWDA.
-Neverreplay post3500, roomfb50206e-619a-4715-92de-7c4737334b95 or LookInto
-de144e99-e079-4841-b123-e54ec718cdfa; alreadyremoved. Historicalpreservationbelow.
+Publish the owed installed handoff if absent; if delivered, stop until scheduled.
+Server must correlate 732's controlled room stage/message404 on R758c6998,
+and740's operation2ee830cb including preflight/API/stage/storage. Android owns
+any shared transport/recovery fix. No cause is proven by phone alone.
+Coordinate reconciliation/cleanup of uncertain stage BEFORE discard/resume or
+new post. 070 remains a separate known2.2.4 server item. The server's final
+release verification must retain732/740 and the unverified #286/731 facets.
+No further phone proof or install implied here. No owner action is presently
+needed for these agent-resolvable findings. Existing store/legal gates carry.
 
-## 3. Last known installed artifact and preservation (prior receipt; fresh read pending)
+Current phone is deliberately LEFT IN ONLY-ME COMPOSER, not Feed:
+close offered only Keep editing/Discard; Keep editing chosen to preserve the
+uncertain tagged draft. It is ready, not sending a post, no keyboard/OS prompt.
+Native automation and8100/9100 forwards STOPPED. Do not activate, type, select,
+Post, Retry, Discard or delete without a new authorized task and fresh reads.
 
-Xcode26.3/iOSSDK26.2; ordinary Debug1.0.0(1),iPhoneonly,com.rorasocial.app.
-Strictdeep codesign passes; SIWA+DeclaredAgeRange entitlements.15privacytypes incl
-PhoneNumber; manifest2d81a646a2ad25324215c00129c823d8cf726f6c4e0c7fe5e0bc349c9673d0ee.
-Installed154assets; index-v54Sc26e.js. ZIP:
-/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release222-a69e9868/Rora-a69e9868.app.zip
-SHA256 a4763515deb86f6b1d1ba531c7d4fff3a11e483eae38fd06d6ee0ff11d4ff466.
-App4be69e645d0946da960bf1c9d2fe7d10e92407cd963ad24d05c979c83ba12772;
-dylib16a2db5cf3c1f1ff03ccd04ec8b51fac5e00437506f0383d2150fccf880311be.
-Source snapshot/DerivedData/private evidence remain in that build directory.
-No fixture, simulatorbuild, archive, store creation or upload this turn.
+## 3. Installed artifact and preservation
 
-Final05:55:41.230Z account28/me200,Feed,BODY,no dialog. Original FIVE fullrows
-and push hashes UNCHANGED:3failedshares2937/1849/1943,original717Showcase mutation,
-legitimate emptyMainthread2draft. Initial/preinstall/installedjournal
- a834ed0b15328b3c3d6bbbcdce72b7e2d6ff3daccc842cfcadbf436f54bb0757.
-Finalworking=durable b93869022ae9ede0f06add4c99b640ec2e82aa624f750a54d206e2be26bb60d8.
-Difference = three inert new draft rows: emptyroomcomposer, emptyLookIntocomposer,
-room-operation:...:original:fb50206e-619a-4715-92de-7c4737334b95(fields/sources/self).
-Exactkeys/hashes in preservation-comparison.json. No pending new social operation.
-No directjournalwrites. Product may need metadata cleanup; no server social residue.
-All3testitems absent byAPI. WDA and8100/9100forwards STOPPED. Phone restingFeed.
+Ordinary Debug1.0.0(1), iPhone-only, com.rorasocial.app; Xcode26.3 / SDK26.2;
+normal sitehttps://rorasocial.com. Strict deep codesign, SIWA+DeclaredAgeRange;
+15 privacy types incl PhoneNumber, manifest
+2d81a646a2ad25324215c00129c823d8cf726f6c4e0c7fe5e0bc349c9673d0ee.
+154 installed assets match; entry index-D6nuTAgY.js.
+ZIP: /Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release223-758c6998/Rora-758c6998.app.zip
+SHA256549a800d83f80995dbd9b6c404555e2080b9a6d3bf306e3eddfcf3afa7e6d354.
+App9185e7c651e4333b4263108dcaabdbf605e8dd8d656fe393f102615793cb18b7;
+dylibb72b8d64f97650a2b2a701fb0f33e733b7ba79131a6739b2ec424c9e4c5bf664.
+Build/source/private one-use scripts in the same build directory. Never replay
+install-once.py, room-continue-pick.py, remove-room-once.py or post-once.py.
+The last script NEVER reached Create; no post-publish-attempt.json exists.
 
-No AppleID/consent/call/accountswitch/network/textsize/VoiceOver/useremail change.
-Skill rora-iphone; MAIN UI TOUCHED:none authored. Private screenshots/rawlogs/
-one-use scripts stay .b6-builds/.../private (screenshot hashes in committed index).
-Never rerun install/publish/send/remove scripts. Phone passcode no longer needed.
+Initial/fresh-preinstall/installed journalb93869022ae9ede0f06add4c99b640ec2e82aa624f750a54d206e2be26bb60d8,
+all8rows unchanged through install. Final17:31:26.744Z account28/me200/BODY,
+only composer dialog, working=durable
+f31e76eb873d4ba47cb5c6996cbbc96bec454c7841859824743c469ed2ce30ca.
+All FIVE original owner rows exactly unchanged: failed shares2937/1849/1943,
+717Showcase mutation, legitimate emptyMainthread2 draft. Seven of8baseline
+rows unchanged; prior emptyroomcomposer(0chars/0files) consumed normally by
+this turn's successful send. Two new rows, total9: draft:aesthetic:1:1:new and
+composer-stage:aesthetic:1:1:new. No direct journal writes. Critical push
+binding/owner/taps exact. Optional installation hint absent before build,
+recreated after launch; report distinguishes it from pending/owner data.
+
+Retained test caption: [sweep-test] iPhone R2.2.3 post 20261102; Only me;
+164x164PNG642bytes; SHA256d2943a48a1ce46b43a6b8b60188cd9fc1e3636f07989b33b6e33e6e0a1a46096.
+File and source metadata in evidence/release223/ and private/automation/.
+Its server receipt is unknown. Room reversal is proven; stage cleanup awaits
+server. Prior old722 source#1632 remains not received/no serverwrite, distinct
+from NEW740. Do not replay older3500/fb50206e/de144e99 tests; already reversed.
+Private screenshots/raw logs stay under .b6-builds; committed evidence has
+sanitized hashes/IDs and full local screenshot paths. No raw secrets stored.
 
 ## 4. Other open items and what not to redo
 

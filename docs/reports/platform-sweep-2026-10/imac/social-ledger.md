@@ -569,3 +569,26 @@ evidence/release222/{receipt,post-removal-proof,room-deleted,lookinto-deleted}.j
 ## 2 November 2026 — release2.2.3 attempt1, no social action
 
 Execution imac-mvzibx96-2zu0j: automation initialization timed out before a fresh screen or preservation read. No create/send/remove, file pick, new draft or phone gesture attempted. No new reversal required; prior release222 cleanup remains historical evidence. See release223-iphone-prerequisite.md.
+
+
+## 2 November 2026 — release2.2.3 retrya2
+
+Account28/persona1, alreadyjoinedAestheticVerse1. Nativeinput for captions,
+visibility,send/delete; InspectorFile/change setup for generated shapes only.
+No Mainpost or unrelatedcounterparty interaction.
+
+| Action | Identity and observed time | Reversal/state |
+|---|---|---|
+| Generated room image | Existingroom2/main; `[sweep-test] iPhone R2.2.3 room 20261102`; stage09cfb132-70f0-4897-9ffd-c1b46306a76e/0; pick17:20:21.719,stored17:20:25.871 device; ONE Send20017:20:29.271560 host; message44ddcf1d-49f3-4751-9fd1-6925f44ef6cf | ONE nativeDelete20017:22:09.458566 host; list200/noID+caption17:22:11.461 device. Roomimage404 finding732. Do not replay. |
+| Onlyme post draft and pick | `[sweep-test] iPhone R2.2.3 post 20261102`; generated164×164PNG642bytes; stage2ee830cb-347d-448c-9e6f-15b0141e2d69/0; pick17:23:18.622 device; oneuploadstart17:23:18.785101 host | NoCreate/noPostID/noRetry. Stageunstored17:28:26.049; ownlist200/zerocaption17:29:32.298. ServerreceiptofuploadUNKNOWN; no claim of zerostoragewrite. Draft+stage retained;740correlationrequired. |
+
+Originalfiveownerrows remainexact.7/8baseline rows unchanged; prior emptyroom
+composerrow consumed normally. Criticalpushbinding/owner/taps same, optional
+installationhint recreated atlaunch. Final17:31:26.744 working=durablef31e76eb,
+9rows,account28/BODY,composeronlydialog. Close offeredKeepediting/Discard;
+Keepeditingchosen. Phoneleftcomposer withtaggeddraft, no keyboard/OSprompt.
+Automation stopped. No direct journal writes or discard. After the stage stalled,
+no further outgoing message or post was attempted.
+Original722attempt remains server#1632 not received/no serverwrite; this NEW
+stage is740 withunknownreceipt. Evidence:release223-iphone-receipt.md and
+ evidence/release223/{test-network,post-stall,room-deleted,preservation-comparison}.
