@@ -1,0 +1,94 @@
+{
+ "migration": "29",
+ "file": "PLATFORM_SWEEP_2026-11-02_29_resource_deletion_completes.sql",
+ "mode": "after",
+ "readOnly": "on",
+ "startedAt": "2026-11-02T15:49:05.769Z",
+ "parsed": {
+  "tables": 0,
+  "rls": 0,
+  "indexes": 0,
+  "triggers": 1,
+  "functions": 1,
+  "dropped": 0,
+  "columns": 0,
+  "grants": 4
+ },
+ "unparsed": [],
+ "passed": 15,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "trigger settle_deleted_resource_admission on public.verse_resources, enabled",
+   "pass": true
+  },
+  {
+   "name": "function public.settle_deleted_resource_admission_v1 exists",
+   "pass": true
+  },
+  {
+   "name": "public lacks EXECUTE on function public.settle_deleted_resource_admission_v1()",
+   "pass": true
+  },
+  {
+   "name": "anon lacks EXECUTE on function public.settle_deleted_resource_admission_v1()",
+   "pass": true
+  },
+  {
+   "name": "authenticated lacks EXECUTE on function public.settle_deleted_resource_admission_v1()",
+   "pass": true
+  },
+  {
+   "name": "service_role lacks EXECUTE on function public.settle_deleted_resource_admission_v1()",
+   "pass": true
+  },
+  {
+   "name": "verse_resources_content_chk: VALID; the three live branches (link url, text body, file/image/pdf storage key) kept, OR (status = 'deleted'::text) added",
+   "pass": true,
+   "info": [
+    {
+     "d": "CHECK ((((resource_type = 'link'::text) AND (url IS NOT NULL) AND (length(TRIM(BOTH FROM url)) > 0)) OR ((resource_type = 'text'::text) AND (((description IS NOT NULL) AND (length(TRIM(BOTH FROM description)) > 0)) OR (metadata ? 'body'::text))) OR ((resource_type = ANY (ARRAY['file'::text, 'image'::text, 'pdf'::text])) AND (storage_object_key IS NOT NULL) AND (length(TRIM(BOTH FROM storage_object_key)) > 0)) OR (status = 'deleted'::text)))",
+     "v": true,
+     "m": "ea9eee9aad69c05f2b17d6caac94e2b7"
+    }
+   ]
+  },
+  {
+   "name": "settle_deleted_resource_admission: AFTER UPDATE OF status, row, enabled, on verse_resources",
+   "pass": true
+  },
+  {
+   "name": "settle_deleted_resource_admission_v1: SECURITY DEFINER, search_path = pg_catalog, public",
+   "pass": true
+  },
+  {
+   "name": "settle_deleted_resource_admission_v1 EXECUTE: the owner postgres only (no PUBLIC, anon, authenticated or service_role)",
+   "pass": true
+  },
+  {
+   "name": "operational awaiting_review / checking verse_resource admissions on deleted resources = 0 (the backfill settled them)",
+   "pass": true
+  },
+  {
+   "name": "admission 7c1f0cca (the P0 backfill row): cancelled, decided_at set",
+   "pass": true
+  },
+  {
+   "name": "no verse_resources row violates the old rule while not deleted (the swap changed no row)",
+   "pass": true,
+   "info": [
+    {
+     "n": 19
+    }
+   ]
+  },
+  {
+   "name": "D-066 service_role (READ ONLY) sees the trigger enabled",
+   "pass": true
+  },
+  {
+   "name": "D-066 service_role: the settle function is not callable by the API role (42501)",
+   "pass": true
+  }
+ ]
+}

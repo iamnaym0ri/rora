@@ -80,3 +80,17 @@ Detail and proofs: `evidence/release-2-2-2-application.md` §6 and `evidence/rel
 | 2 Nov 04:52:36 | database owner (this session) | the S6 guard probe: one UPDATE of work 3499's `moderation_subject_state`, refused (`RMS01`) | — | — | The transaction was rolled back; nothing changed |
 
 **Balance (04:53Z, read-only):** posts 3496, 3497 and 3499 and message `b425180b…` are gone; both Reader resources are `deleted`; Verse 229 holds 0 posts and 0 active resources again, as before the smoke. Residue, all account 50's and purged with it: 3 composer-stage consumption rows (they go with their stages), 3 published composer stages (cleaner), 3 prescreen jobs (`done/completed`, pruned after 7 days), 1 room operation receipt. No withhold was written. S7 (Look Into) did not run: account 50 has no Look Into thread, and none was created.
+
+## Release 2.2.3 smoke (2 Nov 2026, owner grant step 5)
+
+Detail and proofs: `evidence/release-2-2-3-application.md` §6 and `evidence/release-2-2-3-application/smoke/ledger.jsonl` (ids and statuses only). Account: the designated test account mr.test (50), through minted sessions (R2.2.3's `scripts/intelligence/e2eSession.mjs`, each dropped after), in its private Verse 293 (persona 378; 50 the only member); "another viewer" = unauthenticated requests. Generated colour-square PNGs only. No other account was used.
+
+| Time (UTC) | Account | Action | Target | Content ID | Reversed (proof) |
+|---|---|---|---|---|---|
+| 2 Nov 16:23:15 | 50 | session minted (30 min) | — | — | Dropped 16:28:38 |
+| 2 Nov 16:23:16 | 50 | Only-me text post `[sweep-test] 2.2.3 only-me` (S2a) | Verse 293 | post **3503** | **Deleted** 16:28:36 (200), then Post Focus and GET 404 |
+| 2 Nov 16:23:18–19 | 50 | composer stage of a generated PNG, then a post with it (S2b) | Verse 293 | stage op `ebc0e7df…`, post **3504** | **Deleted** 16:28:38 (200), then 404 |
+| 2 Nov 16:29:30–43 | 50 | read-only probe: Overview content capability of each persona (GET) | — | — | Session dropped 16:29:43 |
+| 2 Nov 16:30:19–26 | 50 | S2 repeat (R222-A1): a staged PNG post read in Post Focus while held | Verse 293 | post **3505** | **Deleted** 16:30:25 (200), then 404; session dropped 16:30:26 |
+
+**Balance (16:31Z, read-only):** posts 3503, 3504 and 3505 are gone. Residue, account 50's and purged with it: 2 published composer stages (cleaner), 2 prescreen jobs (`done/completed`, pruned after 7 days), 2 consumption rows. No withhold was written.

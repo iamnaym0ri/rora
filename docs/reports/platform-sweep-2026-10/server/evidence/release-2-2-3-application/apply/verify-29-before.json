@@ -1,0 +1,30 @@
+{
+ "migration": "29",
+ "file": "PLATFORM_SWEEP_2026-11-02_29_resource_deletion_completes.sql",
+ "mode": "before",
+ "readOnly": "on",
+ "startedAt": "2026-11-02T15:47:47.559Z",
+ "parsed": {
+  "tables": 0,
+  "rls": 0,
+  "indexes": 0,
+  "triggers": 1,
+  "functions": 1,
+  "dropped": 0,
+  "columns": 0,
+  "grants": 4
+ },
+ "unparsed": [],
+ "passed": 2,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "before: trigger settle_deleted_resource_admission on public.verse_resources absent",
+   "pass": true
+  },
+  {
+   "name": "before: function public.settle_deleted_resource_admission_v1: 0 existing definition(s) (informational: CREATE OR REPLACE)",
+   "pass": true
+  }
+ ]
+}

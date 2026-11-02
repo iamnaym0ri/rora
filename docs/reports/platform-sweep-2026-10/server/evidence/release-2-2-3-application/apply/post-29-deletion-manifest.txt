@@ -1,0 +1,10 @@
+target: isolated schema database; 59 account foreign keys, 123 referencing columns
+  PASS  every user-referencing column in the live schema is classified
+  PASS  the manifest names no column the database does not have
+  PASS  every foreign key to the account table is classified (the purge's own refusal set)
+  PASS  every anonymise target is nullable
+  PASS  no moderation or audit record is purged
+  PASS  account_deletion_requests is closed to anon and authenticated
+
+6/6 live checks passed
+manifest: 128 entries / 136 columns

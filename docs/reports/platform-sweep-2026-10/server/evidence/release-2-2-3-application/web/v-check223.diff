@@ -1,0 +1,12 @@
+1c1
+< // PLATFORM-SWEEP release 2.2.2 §3.6 / S10 web check (the 2.2 v-check22.mjs, output folder changed) (release 2 web/v-check.mjs retargeted): passive, both hosts, an
+---
+> // PLATFORM-SWEEP release 2.2.3 §3.6 / S9 web check (the 2.2.2 v-check222.mjs, output folder changed) (release 2 web/v-check.mjs retargeted): passive, both hosts, an
+14c14
+< const DIR = "/home/iamnaym0ri/rora-ps-release222/web";
+---
+> const DIR = "/home/iamnaym0ri/rora-ps-release223/web";
+22c22
+<   const html = await (await fetch(`https://${host}/privacy`, { headers: { "user-agent": "rora-sweep-passive-check/2.2.2" } })).text();
+---
+>   const html = await (await fetch(`https://${host}/privacy`, { headers: { "user-agent": "rora-sweep-passive-check/2.2.3" } })).text();

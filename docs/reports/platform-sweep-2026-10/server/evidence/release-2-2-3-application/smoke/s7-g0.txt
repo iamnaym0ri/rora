@@ -1,0 +1,6 @@
+2026-11-02T16:30:39Z
+direct /rora/main/legal/catalog: 403 | Cloudflare: 200
+direct /rora/main/auth/signup/mode: 403 | Cloudflare: 200
+direct /rora/main/auth/providers: 403 | Cloudflare: 200
+direct body: {"ok":false,"code":"origin_not_allowed","message":"Forbidden."}
+direct /health: ok 758c6998ea84b949c58b2170a53b20fbe8b2620d

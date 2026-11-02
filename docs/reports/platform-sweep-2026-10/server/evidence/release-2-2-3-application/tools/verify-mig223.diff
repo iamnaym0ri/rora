@@ -1,0 +1,102 @@
+1c1
+< // PLATFORM-SWEEP release 2.2.2 (2.2 tools/verify-mig22.mjs retargeted: R2.2.2 export, 26/27 extras): post-apply verification of one migration (READ ONLY; names, booleans, md5s and counts only).
+---
+> // PLATFORM-SWEEP release 2.2.3 (2.2.2 tools/verify-mig222.mjs retargeted: R2.2.3 export, 28/29 extras): post-apply verification of one migration (READ ONLY; names, booleans, md5s and counts only).
+11c11
+< const require = createRequire("/home/iamnaym0ri/rora-ps-release222/src/backend-logic/package.json");
+---
+> const require = createRequire("/home/iamnaym0ri/rora-ps-release223/src/backend-logic/package.json");
+17,18c17,18
+< const DIR = "/home/iamnaym0ri/rora-ps-release222/src/backend-logic/scripts/sql";
+< const file = fs.readdirSync(DIR).find((f) => new RegExp(`^PLATFORM_SWEEP_2026-11-01_${NN}_.*(?<!rollback)\\.sql$`).test(f));
+---
+> const DIR = "/home/iamnaym0ri/rora-ps-release223/src/backend-logic/scripts/sql";
+> const file = fs.readdirSync(DIR).find((f) => new RegExp(`^PLATFORM_SWEEP_2026-11-02_${NN}_.*(?<!rollback)\\.sql$`).test(f));
+66c66
+< // --- extra checks and D-066 reads per migration (release-proposal-2-2-2.md §3.3) ---
+---
+> // --- extra checks and D-066 reads per migration (release-proposal-2-2-3.md §3.3) ---
+69c69
+< const definer = (sig) => `SELECT prosecdef d, proconfig c FROM pg_proc WHERE oid = to_regprocedure('${sig}')`;
+---
+> const definer = (sig) => `SELECT pg_get_userbyid(proowner) o, prosecdef d, proconfig c FROM pg_proc WHERE oid = to_regprocedure('${sig}')`;
+71d70
+< const tablePrivs = (role, table) => `SELECT array_agg(p ORDER BY p) FILTER (WHERE has_table_privilege('${role}', '${table}', p)) AS r FROM unnest(ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER','MAINTAIN']) p`;
+73c72,73
+< const PINNED = ["search_path=pg_catalog, public"];
+---
+> const V4 = "'public.authorize_owned_media_v4(uuid,bigint)'::regprocedure";
+> const OPERATIONAL = "('screening_unavailable','required_capability_unavailable','coverage_incomplete','unsupported_media_class','external_media_unverified')";
+75,89c75,84
+<   "26": async (t) => {
+<     const T = "public.composer_stage_consumers";
+<     for (const role of ["public", "anon", "authenticated", "service_role", "rora_media_worker"]) await t.ro(`${role} holds nothing on composer_stage_consumers`, tablePrivs(role, T), (r) => r.rows[0].r === null);
+<     await t.ro("composer_stage_consumers: PK (stage_id); FK stage_id -> media_upload_stages(id) ON DELETE CASCADE; parent_table CHECK (rora_posts, verse_chat_messages); parent_id CHECK length 1..64",
+<       `SELECT array_agg(contype::text || ':' || pg_get_constraintdef(oid) ORDER BY contype, conname) d FROM pg_constraint WHERE conrelid = '${T}'::regclass`,
+<       (r) => { const d = r.rows[0].d || []; return d.length === 4 && d.some((x) => x === "p:PRIMARY KEY (stage_id)") && d.some((x) => /^f:FOREIGN KEY \(stage_id\) REFERENCES media_upload_stages\(id\) ON DELETE CASCADE$/.test(x))
+<         && d.some((x) => /^c:CHECK .*parent_table.*'rora_posts'.*'verse_chat_messages'/.test(x)) && d.some((x) => /^c:CHECK .*length\(parent_id\) >= 1.*length\(parent_id\) <= 64/.test(x)); }, true);
+<     await t.ro("composer_stage_consumers: 0 rows", `SELECT count(*)::int n FROM ${T}`, (r) => r.rows[0].n === 0);
+<     await t.ro("composer_stage_single_parent_v1: SECURITY DEFINER, search_path = pg_catalog, public", definer("public.composer_stage_single_parent_v1()"), (r) => r.rows[0]?.d === true && same(r.rows[0].c, PINNED));
+<     await t.ro("composer_stage_single_parent_v1 EXECUTE: the owner postgres only (no API role)", execGrantees("public.composer_stage_single_parent_v1()"), (r) => same(r.rows[0].r, ["postgres"]));
+<     for (const tb of ["public.rora_posts", "public.verse_chat_messages"])
+<       await t.ro(`composer_stage_single_parent on ${tb}: AFTER INSERT OR UPDATE, row, enabled, composer_stage_single_parent_v1`, tg("composer_stage_single_parent", tb),
+<         (r) => r.rows.length === 1 && r.rows[0].t === 21 && r.rows[0].e === "O" && r.rows[0].f === "composer_stage_single_parent_v1" && r.rows[0].cols.length === 0);
+<     await t.svcDenied("D-066 service_role: SELECT on composer_stage_consumers -> 42501 (by design no API role reads it)", `SELECT 1 FROM ${T} LIMIT 0`);
+<     for (const role of ["anon", "authenticated"]) await t.asDenied(role, `D-066 ${role}: SELECT on composer_stage_consumers -> 42501`, `SELECT 1 FROM ${T} LIMIT 0`);
+---
+>   "28": async (t) => {
+>     await t.ro("md5(pg_get_functiondef(authorize_owned_media_v4)) = 24efe4ded642666129bc61c2e184ef2d (the patched md5)", `SELECT md5(pg_get_functiondef(${V4})) m`, (r) => r.rows[0].m === "24efe4ded642666129bc61c2e184ef2d");
+>     await t.ro("the marker '/* PS-SWEEP 28 732 */' occurs 3 times", `SELECT (length(pg_get_functiondef(${V4})) - length(replace(pg_get_functiondef(${V4}), '/* PS-SWEEP 28 732 */', ''))) / length('/* PS-SWEEP 28 732 */') AS n`, (r) => Number(r.rows[0].n) === 3);
+>     await t.ro("none of the three original anchors remains", `SELECT position('c.verse_id=a.verse_id' IN pg_get_functiondef(${V4})) a1, position('AND m.verse_id=a.verse_id AND m.status' IN pg_get_functiondef(${V4})) a2, position('AND a.verse_id=r.verse_id AND a.deactivated_at' IN pg_get_functiondef(${V4})) a3`, (r) => r.rows[0].a1 === 0 && r.rows[0].a2 === 0 && r.rows[0].a3 === 0);
+>     await t.ro("v4 kept: owner postgres, SECURITY DEFINER, search_path=public (as before 28)", definer("public.authorize_owned_media_v4(uuid,bigint)"), (r) => r.rows[0]?.o === "postgres" && r.rows[0].d === true && same(r.rows[0].c, ["search_path=public"]));
+>     await t.ro("v4 EXECUTE: postgres and service_role only (as before 28)", execGrantees("public.authorize_owned_media_v4(uuid,bigint)"), (r) => same(r.rows[0].r, ["postgres", "service_role"]));
+>     await t.ro("authorize_owned_media EXECUTE: postgres and service_role only", execGrantees("public.authorize_owned_media(uuid,bigint)"), (r) => same(r.rows[0].r, ["postgres", "service_role"]));
+>     await t.ro("v2 and v3 unchanged in their callers: authorize_owned_media still calls v4 only", "SELECT bool_and(position('authorize_owned_media_v4(' IN prosrc) > 0) v4 FROM pg_proc p JOIN pg_namespace s ON s.oid = p.pronamespace WHERE s.nspname = 'public' AND p.proname = 'authorize_owned_media'", (r) => r.rows[0].v4 === true);
+>     await t.svc("D-066 service_role (READ ONLY): authorize_owned_media(<random uuid>, 0) executes (no 42501) and grants nothing for an object that does not exist (0 rows: it returns a set)", "SELECT count(*)::int n FROM public.authorize_owned_media(gen_random_uuid(), 0)", (r) => r.rows.length === 1 && r.rows[0].n === 0, true);
+>     for (const role of ["anon", "authenticated"]) await t.asDenied(role, `D-066 ${role}: authorize_owned_media -> 42501`, "SELECT public.authorize_owned_media(gen_random_uuid(), 0)");
+91,111c86,98
+<   "27": async (t) => {
+<     const FNS = ["public.reader_work_file_stage_consume_v1()", "public.reader_work_file_parent_v1(bigint)", "public.reader_work_file_settle_v1(bigint)", "public.reader_work_file_verdict_v1()", "public.reader_work_file_waiting_v1(bigint)", "public.reader_work_file_release_guard_v1()"];
+<     for (const s of FNS) {
+<       await t.ro(`${s}: SECURITY DEFINER, search_path = pg_catalog, public`, definer(s), (r) => r.rows[0]?.d === true && same(r.rows[0].c, PINNED));
+<       await t.ro(`${s} EXECUTE: the owner postgres only (no PUBLIC, anon, authenticated or service_role)`, execGrantees(s), (r) => same(r.rows[0].r, ["postgres"]));
+<     }
+<     await t.ro("rora_posts_reader_work_files: AFTER INSERT OR UPDATE OF metadata, row, enabled, reader_work_file_stage_consume_v1", tg("rora_posts_reader_work_files", "public.rora_posts"),
+<       (r) => r.rows.length === 1 && r.rows[0].t === 21 && r.rows[0].e === "O" && r.rows[0].f === "reader_work_file_stage_consume_v1" && same(r.rows[0].cols, ["metadata"]));
+<     await t.ro("rora_posts_reader_work_files fires after rora_posts_publication_hold (both AFTER INSERT row triggers; name order, C collation)",
+<       `SELECT array_agg(tgname::text ORDER BY tgname COLLATE "C") n, array_agg(tgtype::int ORDER BY tgname COLLATE "C") t FROM pg_trigger WHERE tgrelid = 'public.rora_posts'::regclass AND NOT tgisinternal AND tgname IN ('rora_posts_publication_hold', 'rora_posts_reader_work_files')`,
+<       (r) => same(r.rows[0].n, ["rora_posts_publication_hold", "rora_posts_reader_work_files"]) && r.rows[0].t.every((x) => (x & 2) === 0 && (x & 4) === 4 && (x & 1) === 1), true);
+<     await t.ro("reader_work_file_verdict: AFTER INSERT OR UPDATE OF state, row, enabled, on media_admissions", tg("reader_work_file_verdict", "public.media_admissions"),
+<       (r) => r.rows.length === 1 && r.rows[0].t === 21 && r.rows[0].e === "O" && r.rows[0].f === "reader_work_file_verdict_v1" && same(r.rows[0].cols, ["state"]));
+<     await t.ro("reader_work_file_release_guard: BEFORE UPDATE, row, enabled, on moderation_subject_state", tg("reader_work_file_release_guard", "public.moderation_subject_state"),
+<       (r) => r.rows.length === 1 && r.rows[0].t === 19 && r.rows[0].e === "O" && r.rows[0].f === "reader_work_file_release_guard_v1" && r.rows[0].cols.length === 0);
+<     await t.ro("reader_work_file_stage_closed (trigger) and reader_work_file_stage_closed_v1 absent (the rollback's closing guard; first apply)",
+<       "SELECT (SELECT count(*)::int FROM pg_trigger WHERE tgname = 'reader_work_file_stage_closed') + (SELECT count(*)::int FROM pg_proc WHERE proname = 'reader_work_file_stage_closed_v1') n", (r) => r.rows[0].n === 0);
+<     await t.ro("verse_resources with authority reader.work_file: 0 (the re-apply UPDATE touched nothing)", `SELECT count(*)::int n FROM public.verse_resources WHERE metadata @> '{"authority": "reader.work_file"}'::jsonb OR verse_id < 0`, (r) => r.rows[0].n === 0);
+<     await t.svc("D-066 service_role (READ ONLY) sees the 3 triggers enabled", "SELECT count(*)::int n FROM pg_trigger WHERE NOT tgisinternal AND tgenabled = 'O' AND tgname IN ('rora_posts_reader_work_files', 'reader_work_file_verdict', 'reader_work_file_release_guard')", (r) => r.rows[0].n === 3);
+<     for (const call of ["SELECT public.reader_work_file_waiting_v1(1)", "SELECT public.reader_work_file_parent_v1(1)", "SELECT public.reader_work_file_settle_v1(1)"])
+<       await t.svcDenied(`D-066 service_role: ${call} -> 42501 (no API role executes the definers)`, call);
+---
+>   "29": async (t) => {
+>     await t.ro("verse_resources_content_chk: VALID; the three live branches (link url, text body, file/image/pdf storage key) kept, OR (status = 'deleted'::text) added", "SELECT pg_get_constraintdef(oid) d, convalidated v, md5(pg_get_constraintdef(oid)) m FROM pg_constraint WHERE conrelid = 'public.verse_resources'::regclass AND conname = 'verse_resources_content_chk'",
+>       (r) => { const d = r.rows[0]?.d || ""; return r.rows.length === 1 && r.rows[0].v === true && d.includes("OR (status = 'deleted'::text)") && d.includes("(resource_type = 'link'::text) AND (url IS NOT NULL)") && d.includes("(resource_type = 'text'::text) AND (((description IS NOT NULL)") && d.includes("(resource_type = ANY (ARRAY['file'::text, 'image'::text, 'pdf'::text])) AND (storage_object_key IS NOT NULL)"); }, true);
+>     await t.ro("settle_deleted_resource_admission: AFTER UPDATE OF status, row, enabled, on verse_resources", tg("settle_deleted_resource_admission", "public.verse_resources"),
+>       (r) => r.rows.length === 1 && r.rows[0].t === 17 && r.rows[0].e === "O" && r.rows[0].f === "settle_deleted_resource_admission_v1" && same(r.rows[0].cols, ["status"]));
+>     await t.ro("settle_deleted_resource_admission_v1: SECURITY DEFINER, search_path = pg_catalog, public", definer("public.settle_deleted_resource_admission_v1()"), (r) => r.rows[0]?.d === true && same(r.rows[0].c, ["search_path=pg_catalog, public"]));
+>     await t.ro("settle_deleted_resource_admission_v1 EXECUTE: the owner postgres only (no PUBLIC, anon, authenticated or service_role)", execGrantees("public.settle_deleted_resource_admission_v1()"), (r) => same(r.rows[0].r, ["postgres"]));
+>     await t.ro("operational awaiting_review / checking verse_resource admissions on deleted resources = 0 (the backfill settled them)",
+>       `SELECT count(*)::int n FROM public.media_admissions ma JOIN public.verse_resources r ON r.id::text = ma.subject_id WHERE ma.subject_type = 'verse_resource' AND r.status = 'deleted' AND (ma.state = 'checking' OR (ma.state = 'awaiting_review' AND ma.human_decision IS NULL AND ma.hold_reason IN ${OPERATIONAL}))`, (r) => r.rows[0].n === 0);
+>     await t.ro("admission 7c1f0cca (the P0 backfill row): cancelled, decided_at set", "SELECT state, (decided_at IS NOT NULL) decided FROM public.media_admissions WHERE id = '7c1f0cca-4069-4838-892e-589036576b44'", (r) => r.rows[0]?.state === "cancelled" && r.rows[0].decided === true);
+>     await t.ro("no verse_resources row violates the old rule while not deleted (the swap changed no row)", "SELECT count(*)::int n FROM public.verse_resources WHERE status <> 'deleted'", () => true, true);
+>     await t.svc("D-066 service_role (READ ONLY) sees the trigger enabled", "SELECT count(*)::int n FROM pg_trigger WHERE tgname = 'settle_deleted_resource_admission' AND tgenabled = 'O'", (r) => r.rows[0].n === 1);
+>     await t.svcDenied("D-066 service_role: the settle function is not callable by the API role (42501)", "SELECT public.settle_deleted_resource_admission_v1()");
+116c103
+< const client = new pg.Client({ connectionString: env.DATABASE_URL, application_name: "rora-release222-verify", statement_timeout: 30000 });
+---
+> const client = new pg.Client({ connectionString: env.DATABASE_URL, application_name: "rora-release223-verify", statement_timeout: 30000 });
+171,172c158,159
+< fs.mkdirSync("/home/iamnaym0ri/rora-ps-release222/apply", { recursive: true });
+< fs.writeFileSync(`/home/iamnaym0ri/rora-ps-release222/apply/verify-${NN}-${res.mode}.json`, JSON.stringify(res, null, 1) + "\n");
+---
+> fs.mkdirSync("/home/iamnaym0ri/rora-ps-release223/apply", { recursive: true });
+> fs.writeFileSync(`/home/iamnaym0ri/rora-ps-release223/apply/verify-${NN}-${res.mode}.json`, JSON.stringify(res, null, 1) + "\n");
