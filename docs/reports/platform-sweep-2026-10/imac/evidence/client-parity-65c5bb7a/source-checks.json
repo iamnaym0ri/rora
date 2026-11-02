@@ -1,0 +1,60 @@
+{
+  "base": "7dfa382b983809ab185d643ccb4bc4066b3ffba0",
+  "client": "65c5bb7a531aeea579dd32947528dc7ada789c1c",
+  "artifacts": {
+    "docs/reports/platform-sweep-2026-10/android/ps068-final-client.md": "95089a245c430968314954eccd75bf057a072cb9c580ca0c70b8c75edd353ed5",
+    "docs/reports/platform-sweep-2026-10/android/evidence/ps068-final/checks.json": "331c32b3ae36fcf54db6b903acb607a612105ff1d68c2aeca77474fd8f83db83",
+    "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json": "208b032bc67aaf90bad66b0f64f3d1c93ee9c6923ce4e12b30227d57f3640467"
+  },
+  "deltaFiles": [
+    {
+      "path": "rora-frontend/src/blocks/features/collection-atlas/AtlasComposer.jsx",
+      "sha256": "bca22ea5841d2daf0ad320d4658da72e9c65ea6d51faa9ea5c3b45a3d8ab1cf5"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/discovery-loop/DiscoveryLoopComposer.jsx",
+      "sha256": "4591206c3782c6abafa6eb13a14148057f624a85cfd343dbcc4b08a138807f9f"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/overlays/postCuration.jsx",
+      "sha256": "3212841566dd312496618cc4737bee2a8e0f6d0e0858d8e03f33a44fc597268c"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/showcase/showcaseDraftRecovery.js",
+      "sha256": "6c3b9aaff6c67a1ec6f8d7f2a49af550bf6ce0cc825bd26dd97757c1fbaba2b7"
+    },
+    {
+      "path": "rora-frontend/src/platform/composerStages.js",
+      "sha256": "92d7955bc1c75756acb422ada8b850df131cac6c0ffbbaa563aa10523ef6617b"
+    },
+    {
+      "path": "rora-frontend/src/platform/composerStages.test.mjs",
+      "sha256": "58769f0f6fe5e28e8f909ad5a7e6f015a99802d997a58e151eba342d8b806de5"
+    },
+    {
+      "path": "rora-frontend/src/platform/useComposerStages.js",
+      "sha256": "cc16f8cd1bf9853706441ab555261250123a0f17ebb67a27aa84504466545085"
+    },
+    {
+      "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhoneComposer.jsx",
+      "sha256": "8a3a124f72097a9de52d38740d3e896d8e0e912f4ea64db9dbb08241012a8553"
+    },
+    {
+      "path": "rora-frontend/tests/contracts/composerStageConsumers.test.mjs",
+      "sha256": "40760953326dfa9de8db5ef96553c958532db29a634cc558c9f344f5050ab010"
+    },
+    {
+      "path": "rora-frontend/tests/contracts/composerStageRecovery.test.mjs",
+      "sha256": "54bd02fae8691e2d7ee81d6b99c28ac26ce3fdd8841a440d42ab16a70a5dcba5"
+    }
+  ],
+  "manifestEqualsReviewed85990d77": true,
+  "nativeTreeUnchanged": true,
+  "bindings": 352,
+  "activationAllowed": false,
+  "method": "exact Git archive extraction for read-only fixture tests; no build or install",
+  "allBindingHashesMatch": 352,
+  "allRequestHashesMatch": 20,
+  "bindingMismatches": [],
+  "requestMismatches": []
+}

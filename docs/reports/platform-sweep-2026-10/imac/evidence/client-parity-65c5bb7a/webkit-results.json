@@ -1,0 +1,140 @@
+{
+  "engine": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15",
+  "proof": "desktop WebKit fixtures, not a physical iOS observation",
+  "nativeBrowserAPIs": {
+    "File": "function",
+    "FormData": "function",
+    "WebCrypto": "function",
+    "randomUUID": "function",
+    "IndexedDB": "function"
+  },
+  "results": [
+    {
+      "name": "published frozen slots reconcile across reload: zero creates/uploads, consumed once, current draft not sent",
+      "pass": true
+    },
+    {
+      "name": "stored frozen slots: one explicit create uses identical refs and never stages another slot",
+      "pass": true
+    },
+    {
+      "name": "400 Create then status-first explicit retry: no automatic create or new slot",
+      "pass": true
+    },
+    {
+      "name": "403 Create then status-first explicit retry: no automatic create or new slot",
+      "pass": true
+    },
+    {
+      "name": "429 Create then status-first explicit retry: no automatic create or new slot",
+      "pass": true
+    },
+    {
+      "name": "409 Create then status-first explicit retry: no automatic create or new slot",
+      "pass": true
+    },
+    {
+      "name": "503 Create then status-first explicit retry: no automatic create or new slot",
+      "pass": true
+    },
+    {
+      "name": "lost Create then status-first explicit retry: no automatic create or new slot",
+      "pass": true
+    },
+    {
+      "name": "published-lost: catch reconciles committed slots without a second create",
+      "pass": true
+    },
+    {
+      "name": "published-race: catch reconciles committed slots without a second create",
+      "pass": true
+    },
+    {
+      "name": "mixed: every frozen slot read, fence preserved; zero creates/uploads",
+      "pass": true
+    },
+    {
+      "name": "503: every frozen slot read, fence preserved; zero creates/uploads",
+      "pass": true
+    },
+    {
+      "name": "bare410: every frozen slot read, fence preserved; zero creates/uploads",
+      "pass": true
+    },
+    {
+      "name": "wrong-contract: every frozen slot read, fence preserved; zero creates/uploads",
+      "pass": true
+    },
+    {
+      "name": "reserved: every frozen slot read, fence preserved; zero creates/uploads",
+      "pass": true
+    },
+    {
+      "name": "wrong-source: every frozen slot read, fence preserved; zero creates/uploads",
+      "pass": true
+    },
+    {
+      "name": "absent: read-only Check retires old operation; next explicit Publish stages a new one",
+      "pass": true
+    },
+    {
+      "name": "expired: read-only Check retires old operation; next explicit Publish stages a new one",
+      "pass": true
+    },
+    {
+      "name": "only slots frozen for Create are read; removed unused stage does not make a false mixed result",
+      "pass": true
+    },
+    {
+      "name": "stored read followed by different files cannot allocate slots or bypass a late original Create",
+      "pass": true
+    },
+    {
+      "name": "reload without local file bytes still exposes read-only Check; no TTL eviction of unresolved submission",
+      "pass": true
+    },
+    {
+      "name": "text-only and disabled edit bypass the Verse media recovery as before",
+      "pass": true
+    },
+    {
+      "name": "verses/aestheticPhone/AestheticPhoneComposer.jsx: actual Check again callback refreshes only on confirmed publication",
+      "pass": true
+    },
+    {
+      "name": "blocks/features/overlays/postCuration.jsx: actual Check again callback refreshes only on confirmed publication",
+      "pass": true
+    },
+    {
+      "name": "blocks/features/collection-atlas/AtlasComposer.jsx: actual Check again callback refreshes only on confirmed publication",
+      "pass": true
+    },
+    {
+      "name": "blocks/features/discovery-loop/DiscoveryLoopComposer.jsx: actual Check again callback refreshes only on confirmed publication",
+      "pass": true
+    },
+    {
+      "name": "an account change during the status read cannot acknowledge or consume the old submission",
+      "pass": true
+    },
+    {
+      "name": "a late Check after unmount cannot refresh or consume the former composer",
+      "pass": true
+    },
+    {
+      "name": "WebKit localStorage + IndexedDB durable action survives eight-day draft TTL",
+      "pass": true
+    },
+    {
+      "name": "Showcase pending uses generic recovered-image notice",
+      "pass": true
+    },
+    {
+      "name": "Showcase clear uses generic recovered-image notice",
+      "pass": true
+    }
+  ],
+  "externalRequests": 0,
+  "passed": 31,
+  "failed": 0
+}

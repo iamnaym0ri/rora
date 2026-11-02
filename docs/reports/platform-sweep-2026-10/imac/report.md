@@ -1,5 +1,14 @@
 # PLATFORM-SWEEP — iMac report
 
+**Current delta parity: REVIEW-PASS on65c5bb7a, source/fixture only.**
+[client-parity-65c5bb7a.md](client-parity-65c5bb7a.md) accepts the068 recovery
+and Showcase copy delta from7dfa382b. Independent76/76 Node and31/31 desktop
+WebKit fixtures pass;352/352 bindings and20/20 requested hashes match.
+#1744 physical facets carry unchanged; no new build/install/phone action.
+068 stays fixed-unverified pending final combined live proof. Server85990d77
+binding pass#1750 carries. Earlier summaries below are historical; current
+context and the dated individual reviews govern superseded verdicts.
+
 **Latest server binding fold: CHANGES-REQUIRED on 3a0ffaad, carrying #1723.**
 [server-review-3a0ffaad.md](server-review-3a0ffaad.md) accepts exactly two Android
 binding entries (352 total, activation false), each verified at02be939b. Product

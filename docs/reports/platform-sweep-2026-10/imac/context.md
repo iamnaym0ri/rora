@@ -1,52 +1,63 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — 2.2.2 PS-FUNC-WEB-068 binding fold accepted
+## 1. RESUME HERE — 2.2.2 PS-FUNC-WEB-068 delta parity accepted
 
-Phase 3 r3 / imac-review-server, execution imac-mvynh6yx-bbux5 a1.
-Input #1747 / 7db18dfb-444d-4c87-9fc5-7fe7517c6ae1. Exact reviewed server:
-85990d77da000e29e3323805effcc92604307da8, server/platform-sweep-22.
-ONLY delta from 700de4fbc9f708463312800ded2b92878ac5b102 (#1738).
-Two release.json binding replacements plus report section13 and server context.
-No product/backend/test/contract/workflow/migration change. Both supplied hashes
-match. Android b5fa62d1210453d6cc5ad7d14bcbd085352f9460 fetched: composerStages.js
-9692dd8c ->92d7955b and useComposerStages.js 53a04334 ->cc16f8cd equal its blobs.
-20/20 request entries and 352/352 virtual combined bindings match raw Git bytes.
-18 request entries already matched; no binding added/removed. All other manifest
-fields unchanged, activationAllowed=false. Server-only differences remain
-verseNav mismatch plus three absent Android staging modules, exact accepted
-pattern. No client files copied or guards weakened.
+Phase 3 r3 / imac-parity-client, execution imac-mvynts0f-c926n a1.
+Input #1751 / d6433211-3bd0-46a1-91ab-759669c5decd. Exact reviewed client:
+65c5bb7a531aeea579dd32947528dc7ada789c1c, android/platform-sweep.
+ONLY delta from7dfa382b983809ab185d643ccb4bc4066b3ffba0; #1744 carries for
+unchanged facets. Coordinator required source + fixture parity ONLY, no build,
+install or phone work. Native source35b27392 unchanged. Source fetched and all
+three input artifacts hash-verified. Ten frontend source/test files changed;
+no backend/migration/lockfile/native changes. Manifest equals reviewed85990d77;
+352/352 raw Git binding hashes and20/20 requested hashes match, activationfalse.
 
-VERDICT: REVIEW-PASS for binding fold only, carrying #1738 and #1731 by product
-identity. No product test, DB proof, build, install or new-head CI rerun/claim.
-Read server-review-85990d77.md and evidence/server-review-85990d77.
-Last completed handoff #1744 client-parity on7dfa382b, docs
-8738b285d365494083e643a78977191d26bd1c51. ONE owed handoff this turn:
-review-pass/server-review on85990d77, dedup imac-server-review-85990d77-r3-v1.
-On retry check whether already posted; stop if complete. This context/report
-is committed with that handoff; no separate context turn.
+VERDICT: REVIEW-PASS for068 + permitted Showcase copy delta. Independent76/76
+Node checks and31/31 desktop WebKit fixtures pass, zero external network requests.
+Initial75/76 run omitted one contract JSON from the isolated extraction; adding
+the exact candidate file produced76/76, no product/test change. WebKit executes
+actual factory/hook/callback functions through fixture adapters, not a rendered
+app or physical iPhone. Browser File/FormData/WebCrypto/UUID and isolated
+localStorage+IndexedDB persistence checked.31 includes28 recovery cases, one
+persistence and two Showcase copy cases. Cached matching dependencies reused.
+CI supplied exact candidate runs41379228136/41379228179:6executed jobs success;
+PublicSchema conditional skip, not pass. No app build was performed here.
 
-## 2. Next step, current defect and release boundaries
+Last completed handoff #1750 server-review on85990d77; iMac docs commit
+023708311d6b32cf1020443886c4e5858c6ab13e. This turn's report/context/evidence
+are committed together. ONE owed handoff: review-pass/client-parity on65c5bb7a,
+dedup imac-client-parity-65c5bb7a-r3-v1. On retry check if already posted and
+stop if complete. Read client-parity-65c5bb7a.md and its evidence directory.
+No new finding ID;068 remains server-owned, proposed fixed-unverified with
+independent source/fixture parity accepted. PS-3.26 remains in_progress.
 
-Server #1742 client-contract on7dfa382b found PS-FUNC-WEB-068 (P2): a frozen
-Verse post Create prevented later media posts without checking slot status.
-Android #1745/b5fa62d1 proposes status-first recovery and read-only Check controls.
-This turn validates ONLY its two binding hashes, not that implementation.
-Next: Android incorporates85990d77 once, guarded ordinary build and exact-head
-CI, then ONE 068-only delta client-source from7dfa382b. Server client-contract
-and iMac parity re-review that delta; all other accepted facets carry. Then
-coordinator-approved assembly with full required CI and release proposal.
-068 stays proposed fixed-unverified source/fixture pending independent review.
-The earlier scoped physical #1744 pass does not close068 or cover newer code.
-Optional server P3 copy observations and067 remain outside this turn.
+## 2. Next step, current source and release boundaries
 
-Phone remains on7dfa382b + native35b27392; the previous build/install/preservation
+Server client-contract re-review of068, then coordinator-approved assembly of
+reviewed2.2.2 sources with full release CI and proposal. Current server-source
+85990d77da000e29e3323805effcc92604307da8 passed#1750 (two binding replacements),
+carrying#1738 on700de4fb and#1731 on6923ae85. Current client65c5bb7a contains that
+fold via bd537b89. No additional binding request. Android's nine negative controls
+and46/46 restored cases carry on identical recovery-module blobs.
+
+068 outcomes accepted: published consumes/normal refresh without new Create;
+stored permits only explicit same-slot/source Create; failed/raced409/503 reads
+status without automatic resend; absent/typed410 retires only the old operation;
+mixed/unreadable keeps fence plus Check again; action rows survive draft TTL.
+Four composers preserve a possibly changed draft when earlier publication is
+confirmed. Text-only and disabled-edit paths unchanged. The four buttons have
+native semantics/min48 sizing; actual callbacks checked. Physical accessibility,
+keyboard/Back/safe-area checks of NEW controls await final release. Showcase
+pending/clear both use generic recovered-image wording. No new defect found.
+
+Phone remains on7dfa382b + native35b27392; previous build/install/preservation
 receipt is in sections3-4. No device read or interaction this turn. Production
 is still coordinator-reported R2.2.1 e298456f; no final combined2.2.2 install yet.
-At owner-granted2.2.2 release, prove #286 normal author rendering and other-reader
-holds, post/native-room/Reader staging/recovery, R221-A2, and LookInto pick-start
-plus server-correlated prescreen reuse at Send and reversal. Source/fixture
-proof does not certify these live.065/066/912/R221-A2 remain fixed-unverified
-live; PS-3.11/3.26 in_progress. No social residue from #1744.
+At owner-granted2.2.2 release, prove068 plus #286 normal author rendering and
+other-reader holds, post/native-room/Reader staging/recovery, R221-A2, and
+LookInto pick-start plus server-correlated prescreen reuse at Send and reversal.
+Source/fixture proof does not certify these live.065/066/068/912/R221-A2 remain
+fixed-unverified live; PS-3.11/3.26 in_progress. No social residue from this turn.
 
 Owner#286: every accepted held post looks normally posted to its author,
 including human/unknown holds; no review notice/Done/scan state. Others see
@@ -56,9 +67,9 @@ unknown guarantees. Reader privateResourceCore stage contract .2 remains;
 pending creates text_only/resourceIds; no public fallback; local File/prose
 preserved on missing/fenced routes; edits retry only documented no-write state.
 
-Server #1731 on6923ae85 and #1738 on700de4fb carry: real Clear/Restore/Overturn
-release guard,32/32exactSQL,36/36reviewer controls, old-migration27pass/9fail,
-26/26unit;729/730 remain fixed-unverified live. Migration27 forward
+Server#1731/#1738 carry: real Clear/Restore/Overturn release guard,32/32exactSQL,
+36/36reviewer controls, old-migration27pass/9fail,26/26unit;729/730 remain
+fixed-unverified live. Migration27 forward
 73112ee452d45d2104e2301d12e4e839999155d5b2c91df67226a7d8496ecb21;
 rollback ebfd23aea116d6327e2149a535e05f08e5925913bc23b3a5b743db21e0632023.
 Rollback retains release guard/stage-closing fence; before APIe5fde932 then26.

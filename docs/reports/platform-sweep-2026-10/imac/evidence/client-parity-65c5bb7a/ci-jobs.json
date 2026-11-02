@@ -1,0 +1,48 @@
+{
+  "source": "65c5bb7a531aeea579dd32947528dc7ada789c1c",
+  "method": "Read GitHub jobs for both exact candidate runs supplied in #1751",
+  "jobs": [
+    {
+      "id": 125066145935,
+      "name": "Backend Syntax Gate",
+      "conclusion": "success",
+      "run_id": 41379228136
+    },
+    {
+      "id": 125066146083,
+      "name": "Protected Data Codec",
+      "conclusion": "success",
+      "run_id": 41379228136
+    },
+    {
+      "id": 125066146089,
+      "name": "Admin Control Plane",
+      "conclusion": "success",
+      "run_id": 41379228136
+    },
+    {
+      "id": 125066146276,
+      "name": "Frontend Lint And Build",
+      "conclusion": "success",
+      "run_id": 41379228136
+    },
+    {
+      "id": 125066147208,
+      "name": "Public Schema Exposure Gate",
+      "conclusion": "skipped",
+      "run_id": 41379228136
+    },
+    {
+      "id": 125066146155,
+      "name": "History Secret Scan",
+      "conclusion": "success",
+      "run_id": 41379228179
+    },
+    {
+      "id": 125066146195,
+      "name": "Tracked Source Secret Guardrail",
+      "conclusion": "success",
+      "run_id": 41379228179
+    }
+  ]
+}

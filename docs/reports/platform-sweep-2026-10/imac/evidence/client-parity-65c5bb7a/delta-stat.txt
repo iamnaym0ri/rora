@@ -1,0 +1,11 @@
+ .../features/collection-atlas/AtlasComposer.jsx    |   7 +-
+ .../discovery-loop/DiscoveryLoopComposer.jsx       |   7 +-
+ .../src/blocks/features/overlays/postCuration.jsx  |  12 +-
+ .../features/showcase/showcaseDraftRecovery.js     |   3 +-
+ rora-frontend/src/platform/composerStages.js       |  59 ++++++-
+ rora-frontend/src/platform/composerStages.test.mjs |   4 +-
+ rora-frontend/src/platform/useComposerStages.js    |  97 +++++++++---
+ .../aestheticPhone/AestheticPhoneComposer.jsx      |  11 +-
+ .../contracts/composerStageConsumers.test.mjs      |  10 +-
+ .../tests/contracts/composerStageRecovery.test.mjs | 172 +++++++++++++++++++++
+ 10 files changed, 340 insertions(+), 42 deletions(-)
