@@ -1,136 +1,83 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — 2.2.4 binding fold review complete
+## 1. RESUME HERE — d90d4f01 installed, native-picker proof blocked
 
-Execution imac-mvzm7ak6-v6uvn, task imac-review-server, PLATFORM-SWEEP r3.
-Input#1827 / causatione62cab5f-726e-4da6-b78f-8e1aa91b3ab6.
-REVIEW-PASS prepared on exact f6b4e0fb6f0203abf59449f00b6d90758b623fa8,
-server/platform-sweep-22. Delta ONLY67101a60818a2d3e73b604315fafd83aa0ec030b..f6b4e0fb.
-Last published review#1824 on67101a60 carries by unchanged product identity;
-its report/context commit is6c031e4c9b145ac898e476205b6d398cd9c6e87e.
-Current report server-review-f6b4e0fb.md; evidence/server-review-f6b4e0fb/.
-Current docs are the commit containing this context. Handoff dedup
-imac-server-review-f6b4e0fb-bindings-r224. Retry FIRST checks delivery; do not
-repeat completed review/verification or publish another verdict.
+Task imac-parity-client, exec imac-mvzn9u91-f1d9e attempt1, PLATFORM-SWEEP r3.
+Input#1833, causationb7acdf74-1e27-4226-90d6-2f5d432615ac. Exactclient
+**d90d4f0196a3e44322a6c674221ba878b47995a3**, native
+35b27392b4df3f7147fbccf2111988492968991c. Basef147a603bdddcc5e4b3a200181e975c6bc0e6abc.
+Last published handoff#1830 server binding PASS, docs08bff1d774370af3154f0ab1576a9747118dfd63.
+Current docs are commit containing this context. ONE blocked handoff prepared,
+dedup imac-parity-d90d4f01-installed-picker-prerequisite-a1. Retry FIRST checks
+board delivery, installedidentity and saved evidence; do not redo build/install.
+Report client-parity-d90d4f01.md; evidence/client-parity-d90d4f01/receipt.json.
 
-Completed: exact remote server and Android3b01193147298def40419770b18b569e76111a3b
-fetched; four server artifacts and four Android artifacts matched.25/25 requested
-hashes verified; exactly5 refreshed+1 new stageTransport binding;19 unchanged.
-357 total bindings; activationAllowed=false; all other release fields unchanged.
-Backend/client/native/portal/worker/builder/infra/workflow trees unchanged.
-Existing guard: server-only exactly6 approved errors; combined pinned inputs
-357 PASS. No build/dependency install; temporary view removed. Three deploy
-guards remainfalse. Five inherited untracked entries preserved.
+Completed: fetchedexactd90,4/4artifacthashes;357bindings allmatch,activationfalse;
+42nativefilesexact35b27392. Independent focusedtests191/191; ordinarybundle
+operations18/18,freeze9813/9813,zero private-data findings. ONE guarded exact-lock
+build + ONE guarded in-place install. No source/product edit, no archive/upload.
+Installed154/154assets match; entryindex-CkJB-Cwt.js; ZIP
+10d79e4a7d8f30cae3ad4037c7339d9349386e125cb40c912c9b18278b0f4259.
+Private workspace .b6-builds/platform-sweep-parity224-d90d4f01/ has source,
+DerivedData, Rora-d90d4f01.app.zip, private/automation scripts and receipts.
+Never rerun install-once.py or discard-old.py. Build is ordinary Debug1.0.0(1),
+Xcode26.3/SDK26.2,iPhoneonly,SIWA/AgeRange,15privacytypesinclPhoneNumber.
 
-Exact-head CI -22-r:8 successful jobs; Frontend Lint And Build125475313621 and
-Legal Artifact Integrity125475314214 red only for the six approved fold issues;
-Public Schema Exposure Gate skipped. -22 repeats frontend failure125475312559
-only; other jobs green. Across both:13 successful,3 red job instances,2 skips.
-Coordinator permits this server-only fold; final combined required CI must green.
-No phone/production action. MAIN UI TOUCHED:none. Skills:none; GitHub read-only.
+## 2. Current phone and owner prerequisite
 
-## 2. Next step and binding state
+Initial automationstart timedout before anyinput. Owner then said pass entered;
+one freshstart succeeded. Fresh19:27:03.511Z account28/me200 oldR223entry,
+working=durable1c0949a3(9rows); preinstall19:30:35.128Z preservation inreceipt.
+Afterinstall19:30:55.725Z all9rows+criticalpushhashesexact; app opened ownprofile.
+Native navigated alreadyjoined AestheticVerse1,opened oldcaption-onlydraft with
+Onlyme,zero media. Close+Discard19:32:19.865336Z; readonly19:32:21.831Z proves
+both draft:aesthetic:1:1:new AND composer-stage:aesthetic:1:1:new absent.
+All other7rows exact, working=durable
+ffb8532ede92d85dd658d3e18c2534d200f060470ec63e5a4fcfc431d1b68381.
+Fiveownerrows (shares2937/1849/1943,717Showcaseoperation,Mainthread2draft), old
+room-operationfb50206e and emptyLookInto preserved. No current test draft/stage.
+No directjournalwrites. No photo picker,selection,upload,Create/send/newpost or
+serverdeletion thisturn. Oldstage2ee830cb/0 was server-absent per#1817; local
+residue nowcleared. Do not repeat eitherdiscard or replay oldstages/messages.
 
-Android incorporates f6b4e0fb ONCE and publishes one cumulative2.2.4 client-source
-fromf147a603 after guarded ordinary build and exact-head CI. Server/coordinator
-schedule client contract/security review and assembly. This mechanical fold does
-not review740 product behavior, certify native-picker recovery or waive final CI.
-No contract version change; legal catalog/guard/activation unchanged.
+STOP19:33:31.581408Z: before ExitAesthetic tap, activeAppInfo returned
+com.apple.springboard; guard refused input. No retry/reactivation/inputafter.
+LastreadonlyDOM /verse/aesthetics/feed; MainFeed return NOT proved. WDA/runner/
+8100/9100 stopped. No new phoneinteraction untilownerreadyretry.
 
-#1824 carries: exact room10/10/resource9/9, extended15/15+11/11,350 API/byte
-comparisons and294 unchanged channel/legacy answers, all predefinedVerses1-4,
-custom positives, independent negatives, drift/rollback/runtime and captured
-AFTER-trigger checks. Those proofs were not rerun because product trees match.
-732/070 remain fixed-unverified; later grant must apply30, verify liveMD5/grants/
-runtime, complete070 steps, then both phones prove/reverse a new benign room
-image. No install or production action is authorized by this review.
+Owner: AirDrop/save generatedPNG into iPhonePhotos, unlock/keepRoraawake, then
+admin retry imac imac-mvzn9u91-f1d9e. File:
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/740-native-picker/sweep-test-740-native.png
+192x192,525bytes,turquoise square onpurple;sha
+ e68c25b70abf26aaf880c8479d1b55a83a2e925d95e7f98c622d828f032b9a37.
+Photos presence UNKNOWN(owner supplies); asyncquestion unanswered atcheckpoint.
+No other photo may be selected. Userpassstep already succeeded; never ask for
+passcodevalue. Currentblock isforegroundreadiness AND missingfixtureconfirmation.
 
-## 3. Open items and do not redo
+## 3. Next step — reuse installed candidate, one native selection
 
-740 binding dependency accepted/implemented; shared functional review and live
-proof remain separate. Native cause unproven. PS-3.26 stays in_progress.
-731/#286 fresh-post proof and740 native-picker checkpoint remain separate.
-732/070 live completion pending;069 portal outside this delta. Do not repeat
-passed database suites or alter another role's product files. No owner acceptance
-or release-ready claim. Phone checkpoint#1821 below is unchanged and requires
-its separately scheduled owner-ready retry; do not act on it in a review task.
+Freshforeground/account28/rows/durable/installedassets before flow. Reuse exact
+candidate and ZIP; no rebuild/reinstall if identityholds. No leftoverdraftcleanup
+remains. One generatedimage Onlyme post inexistingapprovedAestheticVerse1,
+NATIVEPhotoLibraryonly(noInspectorFile/change), capture requeststart/bytes/
+response/status/terminaloutcome and normalexit; reverse anynewcontent. Stopon
+prompt/SpringBoard/WDAfailure, no loop. No AppleID/consent/call/email/networkchange.
+Source+fixture accepted facets carry; nativepickertransport stillunverified.
+No proof of a native cause; shared740 belongsAndroid. No new nativeedit needed.
 
-## 4. Carried phone checkpoint — previous task 740 blocked BEFORE selection
+## 4. Register, carried reviews and boundaries
 
-Previous execution `imac-mvzkaqle-z45j7`, attempt1, task imac-fix-release,
-PLATFORM-SWEEP r3. Input release-findings#1817, causation
-1a953278-0347-49d5-970f-689d5149fea8. Prior completed install#1814 is unchanged.
-InstalledR758c6998ea84b949c58b2170a53b20fbe8b2620d, clientf147a603,
-native35b27392b4df3f7147fbccf2111988492968991c; ZIP549a800d83f80995dbd9b6c404555e2080b9a6d3bf306e3eddfcf3afa7e6d354.
-No new build/install. Exact four input hashes at server reportc354fd80 verified.
-
-ONE blocked handoff prepared, dedup `imac-740-native-picker-prerequisite-a1`.
-On retry FIRST check board delivery and this receipt; no repeated install,
-discard or uncertain action. Report740-native-picker-checkpoint.md;
-evidence/740-native-picker/receipt.json. Current report commit's parentf15bd776.
-
-COMPLETED: old visible draft discarded once18:05:10.076913Z. Server#1817 proves
-old2ee830cb stage0 never reachedAPI; no servercleanupneeded. Its composer-stage
-journal row remains unchanged despite discard (Android740 exitcleanup).
-New Only-me caption-only draft prepared with native input:
-[sweep-test] iPhone native picker 740 20261102.
-Native Photo Library opened/cancelled; NO image selected, NO upload or Create.
-Cannot identify a generated fixture in visiblePhotos. Local PNG prepared but
-NOT copied/imported to device; no fileprovider or app changes.
-No new stage/status request, no bytes-sent measurement, no five-minuteupload
-watch.740 neither reproduced nor disproved; nativecause unproven. Do not claim
-nativepicker transport pass or nativefix. No native/shared/backend codechange.
-
-STOP: at18:09:24.080502Z foregroundguard saw com.apple.springboard immediately
-before newdraftDiscard; refused input. QueuedExit lookup sentnoinput. No retry,
-reactivation or tap afterward. Finalreadonlyscreen showsRora's Discard this
-draft? dialog. PHONE NOT AT FEED. WDA/runner/8100/9100 stopped.
-
-### 4.1 Next phone step (separate dispatch only)
-
-Owner: save evidence/740-native-picker/sweep-test-740-native.png to iPhonePhotos;
-keepRora awake at existingdraftconfirmation, then adminretry
-imac-mvzkaqle-z45j7. Never request a passcode value. Fixture192x192,525bytes,
-turquoise square onpurple;sha e68c25b70abf26aaf880c8479d1b55a83a2e925d95e7f98c622d828f032b9a37.
-After freshforeground/preservation, discard caption-onlydraft once; doONE native
-photo selection inexistingAestheticVerse1Onlyme surface, passiveNetworkcapture
-requeststart/bodybyte metrics/response/statusreads, stopafter5minwithoutoutcome,
-then normalcleanup. No InspectorFile/change, no blindretry. No AppleID/consent
-orcall. Stoponprompt/foregroundchange/WDAfailure. Android owns740 sharedfix.
-
-Do not attempt to clear stage metadata bydirectjournalwrites. Existing stage
-2ee830cb-347d-448c-9e6f-15b0141e2d69/0 remains source-only; pickingdifferentbytes
-may allocate slot1 under same operation oncurrentR. Do not replay slot0.
-No stage is yet allocated fornewcaption-onlydraft.
-
-### 4.2 Last preservation and carried proofs
-
-Final18:10:14.816Z account28/me200,entryindex-D6nuTAgY.js,composepath,
-DIVfocus,onediscarddialog,nokeyboard. Working=durable
-1c0949a33588b13830893c130fed7a97027bfe14f903f62be02b359f70ae144a (9rows).
-Allfiveoriginalownerrows andpushhashesexact;8/9initialrowsunchanged. Onlychanged
-row draft:aesthetic:1:1:new isnewcaption-onlytestdraft; oldvisiblemedia discarded.
-Originalownerrows: failedshares2937/1849/1943,717Showcasemutation,
-legitimateMainthread2draft. Oldroom-operationfb50206e andemptyLookInto unchanged.
-Oldcomposer-stage rowunchanged. Ownpostlist200/zeroexactold+newcaptionmatches
-18:10:26.503Z; health200exactR. No new upload/send/post/serverwrite.
-
-Carried:733verifiednativeemptyroomkeyboard17:18:28.029Z;732OPENserverroom-only
-mediaauthorizationbug,roommessage44ddcf1d deletedandabsent17:22:11.461Z.
-Neverreplay09cfb132 or44ddcf1d.740OPEN;731/#286postproofsliveunverified.
-Server#1817 supersedes priorunknownoutcome for2ee830cb: nostage/object/prescreen/
-post, nouploadPOSTcompleted/aborted. No othernewservercorrelationdonehere.
-
-Signedapp ordinaryDebug1.0.0(1),Xcode26.3SDK26.2,iPhoneonly,SIWA/AgeRange,
-15privacytypes inclPhoneNumber,manifest2d81a646a2ad25324215c00129c823d8cf726f6c4e0c7fe5e0bc349c9673d0ee.
-154installedassets verifiedpriorreceipt#1814; freshentrymatchonlythisturn.
-Build/source/private scripts:.b6-builds/platform-sweep-release223-758c6998/.
-NEVER rerun install-once,room-continue-pick,remove-room-once,post-once.
-Currentobservationworkspace:.b6-builds/platform-sweep-740-native/private/automation/.
-Observer extendednumericcompletionmetrics only; no headers/bodieslogged.
-Nativephotoscreens stayprivate,nevercommit. LocalPNGonlyfixturemaybeshared.
-Report/details740-native-picker-checkpoint.md. MAIN UI TOUCHED:noneauthored.
-Skill:rora-iphone. PS-3.11/PS-3.26in_progress. Fiveinheriteduntrackedentriesheld.
+PS-FUNC-IOS-740 proposedfixed-unverified: source/fixture and native discard pass,
+remainingupload/exitphysicalproofneeded. No client-paritypass yet. PS-3.26 and
+PS-3.11 in_progress. Prior#1788f147source/fixtureparity carries;733physicalkeyboard
+fromR223 carries;731/#286freshpostliveunverified. 732/070 releaseverification
+separate. Server67101a60 PASS#1824 andf6b4e0fb PASS#1830 carry; productproofs
+10/10+9/9,independent15/15+11/11,350APIcomparisons,294legacyanswers notrerun.
+Combinedrelease must pass everyrequiredCIjob; Androidlegalbranchskip was
+explicitlyreconciled#1833, not a newstop. Bindings357,activationAllowed=false.
+MAIN UI TOUCHED:noneauthored;reviewedapproved740Main/LookInto errorrecovery.
+Skill:rora-iphone. Fiveinheriteduntrackedentries and3falseVercelguards preserved.
+No main/prod-pinpush,productionSQL/env/deploy/storecreate/upload. Nootherterritoryedits.
 
 ## 5. Other open items and what not to redo
 

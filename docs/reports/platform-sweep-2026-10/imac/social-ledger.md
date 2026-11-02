@@ -611,3 +611,18 @@ input. Finalaccount28,9rows,all5ownerrows/pushhashesexact; onlytestcaptionrow
 changed. Ownpostlist200/zeroexactold+newcaptionmatches18:10:26.503Z.
 Phoneleftdiscardconfirmation,nokeyboard; WDA/forwardsstopped. NoFeedclaim.
 Evidence740-native-picker-checkpoint.md and evidence/740-native-picker/.
+
+
+## 2 November 2026 — d90d4f01 parity install and local cleanup
+
+Execution imac-mvzn9u91-f1d9e; account28, already-joined AestheticVerse1.
+One ordinary candidate install preserved all9 journalrows. Native Close then
+Discard19:32:19.865336Z removed the old caption-only [sweep-test] draft from#1821
+and old unsubmitted composer-stage2ee830cb recoveryrow. Readonly19:32:21.831Z:
+both absent, other7 rows exact, working=durableffb8532e. Server#1817 already
+proved oldstage absent; no servercleanup. No new draft/image/picker/upload/
+Create/send/post/deletion. No new social content to reverse.
+At19:33:31.581408Z SpringBoard foregroundguard refused ExitVerse input; no input
+afterward, WDA/forwards stopped. LastDOM AestheticFeed, not MainFeed. Fixture
+Photos prerequisite unconfirmed. Evidence client-parity-d90d4f01.md and
+evidence/client-parity-d90d4f01/{receipt,discard-proof}.json.

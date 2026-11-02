@@ -1,0 +1,21 @@
+{
+  "node": "22.23.3",
+  "frontendLock": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "testGroups": [
+    {
+      "command": "node --test src/platform/stageTransport.test.mjs src/platform/composerStages.test.mjs src/platform/multipartDeadline.test.mjs src/blocks/features/reader/readerWorkFileStage.test.mjs tests/contracts/composerDiscardStage.test.mjs tests/contracts/composerStageRecovery.test.mjs tests/contracts/composerStageConsumers.test.mjs tests/contracts/stageRecoveryUI.test.mjs",
+      "pass": 134
+    },
+    {
+      "command": "node --test src/main/contracts/composingAttachments.test.mjs src/main/contracts/mainAttachmentActions.test.mjs src/main/contracts/nativeAttachmentActions.test.mjs tests/contracts/readerFileComposer.test.mjs",
+      "pass": 57
+    }
+  ],
+  "build": [
+    "npm ci --no-audit --no-fund",
+    "npm run build:mobile",
+    "node node_modules/@capacitor/cli/bin/capacitor sync ios",
+    "xcodebuild build -project App.xcodeproj -scheme App -configuration Debug -destination generic/platform=iOS -allowProvisioningUpdates"
+  ],
+  "notes": "One ordinary candidate build/install; independent source fixture runs. No production or store action."
+}

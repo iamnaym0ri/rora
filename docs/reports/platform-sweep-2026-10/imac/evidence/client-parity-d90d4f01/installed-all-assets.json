@@ -1,0 +1,779 @@
+{
+  "at": "2026-11-02T19:30:55.189098+00:00",
+  "release": "d90d4f0196a3e44322a6c674221ba878b47995a3",
+  "method": "installed local WebView asset SHA-256; no mutation",
+  "count": 154,
+  "matching": 154,
+  "rows": [
+    {
+      "path": "assets/1-C5gXzlRd.png",
+      "sha256": "50e00a1fbfb81bf032f85692d1788bd3e55e633cbc08c1f0710c9b6186937e1f",
+      "ok": true
+    },
+    {
+      "path": "assets/DesignStudioRuntime-DCat-BPI.js",
+      "sha256": "2a98bd9d118b70a25df1a01b0d7066b5d2f485a91a5dc956f22bc41eaf45d152",
+      "ok": true
+    },
+    {
+      "path": "assets/DesignStudioRuntime-s-_s0vOR.css",
+      "sha256": "e90d8a949c9defa6ff5c0683b6ed457c8b573a93d1557df7f2d2411479774c5d",
+      "ok": true
+    },
+    {
+      "path": "assets/DraftPreviewRoute-B0C4oM5D.js",
+      "sha256": "12f9b866fc85c24270ed7135bfd800d9b3dcdf4bb4d7225ba82b22e4ca1c3fa3",
+      "ok": true
+    },
+    {
+      "path": "assets/RoraSM-BKTRAio9.png",
+      "sha256": "73101a2fcbf60cbe869a7b47ba3f14ad266358e13bb5e095bae8d518b72be952",
+      "ok": true
+    },
+    {
+      "path": "assets/artistPreview-B-Jggm5l.js",
+      "sha256": "0500b20b35e19379361dae3d692bd28b4d6c588e93dee7b21d8ac513f1ca058a",
+      "ok": true
+    },
+    {
+      "path": "assets/boolean.toggle.v1-BYJ7EHRS.js",
+      "sha256": "0f5db0755addfbd34448f9ecc94df65de34bbb8c1651515aed88b0307e36a504",
+      "ok": true
+    },
+    {
+      "path": "assets/channelHubPreviewPrimitives-CVUPkYcC.js",
+      "sha256": "4929c2b2c8c8e526cd9a3a728583f3ece94b441babf5e3eef7c8152757e2712e",
+      "ok": true
+    },
+    {
+      "path": "assets/channelNodePreview-DN5HuZCH.js",
+      "sha256": "ca39decb89a51edfdb66b16d47f1775596f0383c01539b63ec7690e43a4fbbeb",
+      "ok": true
+    },
+    {
+      "path": "assets/color.palette.v1-D5hI2AuR.js",
+      "sha256": "6b078cbd91ead279240a2de3df481ea465f70ed545c6944b28115d174d0f8237",
+      "ok": true
+    },
+    {
+      "path": "assets/color.solid.v1-BIeHE4aY.js",
+      "sha256": "1fad6739e53b349e616806121ea8ae93ec5af65695c4931e4b2a159308820653",
+      "ok": true
+    },
+    {
+      "path": "assets/colorControls-CA0b8mfZ.js",
+      "sha256": "c4694858365dd0f275eb50eef4f74d3a6be354229385208cb783cde223fb3e46",
+      "ok": true
+    },
+    {
+      "path": "assets/composerPreview-B_Z2eTVY.js",
+      "sha256": "ec212acdbe4d527176a6ae356825c1fc97c4cfeba654d744d986cd2ac77f256e",
+      "ok": true
+    },
+    {
+      "path": "assets/composerPreview-BmZmuw5D.js",
+      "sha256": "4b58043663eeb494037f2c174e7d72bcd7055eb834bf01bd4a975d05285fc2e0",
+      "ok": true
+    },
+    {
+      "path": "assets/compositionPreview-B5pABYEl.js",
+      "sha256": "fbda0536a1f67d16174ece06cf17997888fb02fa9c9c0918e5161c9c879edfe5",
+      "ok": true
+    },
+    {
+      "path": "assets/compositionPreview-Du5vMLpc.js",
+      "sha256": "e7db2fde078277b967a8693c373920575c0908c08911b6e0b318d0128916e040",
+      "ok": true
+    },
+    {
+      "path": "assets/compositionSurfacePreview-DeopyorG.js",
+      "sha256": "110175353c5668bb5adb57fe76cb0afd389b0679281d9529a856ba1bf9664bbb",
+      "ok": true
+    },
+    {
+      "path": "assets/contextPanePreview-EpMDXXD4.js",
+      "sha256": "e73c79d9b6e588e4c82bdb4b13ba2aec37dc514e91a951652274f8e65d0eb6e0",
+      "ok": true
+    },
+    {
+      "path": "assets/controlPrimitives-IuLr-g9r.js",
+      "sha256": "21041ff5e9c9fb18d055f19d0c56e11371be1d12a41b14d1d043184db4936941",
+      "ok": true
+    },
+    {
+      "path": "assets/domainMastPreview-DhM3ZUb3.js",
+      "sha256": "cae8131b9636f98db9319254a9d3778e308b0022aef7b4251c558595ff0284b8",
+      "ok": true
+    },
+    {
+      "path": "assets/enum.segmented.v1-CnuzEad1.js",
+      "sha256": "32e9d6613fb2a705348452333abd81fba045ea556a9708339c5eb464c413353d",
+      "ok": true
+    },
+    {
+      "path": "assets/enum.select.v1-BBCUjWvO.js",
+      "sha256": "d7f67ba075e1da36d5b8e1449ddb7183e9f95c5e5b7d61269f39f1880a63069b",
+      "ok": true
+    },
+    {
+      "path": "assets/enumControls-DIs6Xf-y.js",
+      "sha256": "bf1d230289baf9bb6eadf2d1d84809473e6c531e15a10318667d8224e6333042",
+      "ok": true
+    },
+    {
+      "path": "assets/featuringHeadingPreview-dNgRRyV5.js",
+      "sha256": "0812c33ed41742addebc8dc3af1aada07a6f26c21f3cf0bf24e64ba11ff9af60",
+      "ok": true
+    },
+    {
+      "path": "assets/feed-msBbOH2-.png",
+      "sha256": "273c9601e81c3855c198fc0032fa88c3e20b250d2e4daff21a2aebcf08cc5cc9",
+      "ok": true
+    },
+    {
+      "path": "assets/floorPreview-Bt0PubeW.js",
+      "sha256": "47f03f2ca6fd3cd6e098d760c7bd41d427662b06c5bdae1536c76716f9356c99",
+      "ok": true
+    },
+    {
+      "path": "assets/homeRailPreview-Can07Nw_.js",
+      "sha256": "e5c318a839a78c3905c352c385ba26704d0fd6b164a27749771901b5a022edcb",
+      "ok": true
+    },
+    {
+      "path": "assets/index-BwBmMJJZ.css",
+      "sha256": "720babd13fdb1213685d72625221c8cfcc47c529dc03630f930aa2478f4203f9",
+      "ok": true
+    },
+    {
+      "path": "assets/index-CkJB-Cwt.js",
+      "sha256": "7581e3dc93bd7fad486ae3d5834f708eb9840a85f1bd063dcf36b211ae9dfe8c",
+      "ok": true
+    },
+    {
+      "path": "assets/inherit.reset.v1-DsxXADiu.js",
+      "sha256": "5ab7f8b6b648d446946b333c5e53dc25a0e563d8eaaee97a6b2eaa65c20197f1",
+      "ok": true
+    },
+    {
+      "path": "assets/length.range.v1-BjtrJnr-.js",
+      "sha256": "26133ebb5f540471e87528e460362c7090d47786e88cb00168db5c11f8d86a52",
+      "ok": true
+    },
+    {
+      "path": "assets/messages-pOMm6UA2.png",
+      "sha256": "575b2a074942c4d6d83d20c042e34b0c7dddd2144568edb944eba001ed61de9b",
+      "ok": true
+    },
+    {
+      "path": "assets/number.range.v1-BzxnoO9v.js",
+      "sha256": "5f9aeecc825791ce6938a89add41b641cd23187ddbac407e790f6baafd8e77e6",
+      "ok": true
+    },
+    {
+      "path": "assets/overview-BaVPC4ei.png",
+      "sha256": "d02fdfebbd5363030522b071838ac5e18deb5cb388203fbca09f97df693d15b3",
+      "ok": true
+    },
+    {
+      "path": "assets/paint.surface.v1-Cyv7jSh7.js",
+      "sha256": "45035f8040dcca221146dce8be0ab16f44919ad40ba67d8a9d254de4299529b0",
+      "ok": true
+    },
+    {
+      "path": "assets/profile-D4f79lfP.png",
+      "sha256": "098ab5054f6655b47e07e0626ffb54242fc0c919fe652fa99584eee2c06a55ec",
+      "ok": true
+    },
+    {
+      "path": "assets/profileOverlayPreview-BHqCgFx1.js",
+      "sha256": "6159df968d701cbfa80afd69f113b232e827e499ecbdbcb97270110b9b7540d8",
+      "ok": true
+    },
+    {
+      "path": "assets/radius.range.v1-BmV2ewkE.js",
+      "sha256": "d36c0d7f954fb13c09f9e5760523bef8716d4d0ba16adb1315aea2fce7c694f7",
+      "ok": true
+    },
+    {
+      "path": "assets/railSectionsPreview-BDlDO_7y.js",
+      "sha256": "d4d2e54468a9d899c8e48c6da3b036da94a6d70c208b200cfada01b4a45b4364",
+      "ok": true
+    },
+    {
+      "path": "assets/rangeControls-BreIm_Ky.js",
+      "sha256": "ca35603d6cc99f8ac578def24ccff8ebc201709faa65c28115b1d900072ac0c2",
+      "ok": true
+    },
+    {
+      "path": "assets/readerCompositionPreview-CQIvCgNC.js",
+      "sha256": "6a808b59b87c2098eccd79680a88c73755acbb7a4ae37bca3aad308f1e680088",
+      "ok": true
+    },
+    {
+      "path": "assets/readerCuratorPreview-sb8T6ENg.js",
+      "sha256": "52c2fbfe20a7d322d1c1b6753ec2037a5211918973521e533e4bddf08923d881",
+      "ok": true
+    },
+    {
+      "path": "assets/readerDiscussionPreview-C2LCL2DF.js",
+      "sha256": "928caf37977817aae37612afe601d6c719e67b03f25fb39c7939b1d275ff7371",
+      "ok": true
+    },
+    {
+      "path": "assets/readerFeaturedPreview-B-rfkFKR.js",
+      "sha256": "7fc342f3168549e7d7cc0c5d37ade134fc279a747107cc1e227737bf03c2fd0a",
+      "ok": true
+    },
+    {
+      "path": "assets/readerIdentityPreview-lPxManXp.js",
+      "sha256": "fcdcd9de92c72ed4599737fd58677dfc2e4ed3724c1fb477514552cb3d3349d6",
+      "ok": true
+    },
+    {
+      "path": "assets/readerMastPreview-C7ihOLun.js",
+      "sha256": "0bee02598e810234f2fe8927c4f5fe4b807db48e0a61f2e3a8819a83eea74210",
+      "ok": true
+    },
+    {
+      "path": "assets/readerPreviewPrimitives-Bshzvkjc.js",
+      "sha256": "8767f0640da8f3816a081b03ad6bffb146d2b8f4d67a9f84de2cf15dae87f448",
+      "ok": true
+    },
+    {
+      "path": "assets/readerShellPreview-DQViwiko.js",
+      "sha256": "15aa2fb55123cb56c01c7081ebab25a087476d405619e188c6c57ce2e342232a",
+      "ok": true
+    },
+    {
+      "path": "assets/readerTopicRailPreview-ByP4EUmg.js",
+      "sha256": "252c19139fc7ea026aa704e258281c36611c9536f9b07764ca20f2cb10f0bd05",
+      "ok": true
+    },
+    {
+      "path": "assets/readerWorksPreview-ZQuIiri6.js",
+      "sha256": "bbea6f86cbc4c8daf2f4256b5f9a2a70f8d52e09ae4b11fd49051b49a4bdc3c8",
+      "ok": true
+    },
+    {
+      "path": "assets/resource.image.v1-Bnwbw0HB.js",
+      "sha256": "f99c4d3b1db850aab891bf83a2d883ce04c2c6de58d932f6721161641779defb",
+      "ok": true
+    },
+    {
+      "path": "assets/seriesPreview-wQ0gRExt.js",
+      "sha256": "e03e8055f3e82f3ad72202abb0c6405a186347044d80982019d5a47d38a4fe18",
+      "ok": true
+    },
+    {
+      "path": "assets/shadow.preset.v1-BhbByvcE.js",
+      "sha256": "3ca2028ee3e0e718e7e524589c0798bcb5edf5f794648c09753833f46cca0560",
+      "ok": true
+    },
+    {
+      "path": "assets/showcasePreviewPrimitives-DsOkWxPN.js",
+      "sha256": "4389420b4efac13ad04469c1244844b78526e02552e7c26c475d8f8d5372e124",
+      "ok": true
+    },
+    {
+      "path": "assets/showcaseShellPreview-Xc7YnGCQ.js",
+      "sha256": "cbe1cb3372ad0463fc8f369946e3ad366c301ab018b03c7cdced303e142bc782",
+      "ok": true
+    },
+    {
+      "path": "assets/spacing.range.v1-CRYZ_eji.js",
+      "sha256": "a2ed2a397d136fccd3cabb8a0b372503ba1bbecb41ad9f5aafe11acd1994bc18",
+      "ok": true
+    },
+    {
+      "path": "assets/stagePreview-DyNI1u_C.js",
+      "sha256": "5fffd23e253b4a4582d21f98efae25b511e6994410f2e74f2ca98ef24863eafc",
+      "ok": true
+    },
+    {
+      "path": "assets/star-Dh0mySMb.png",
+      "sha256": "953a3a2499a016738df359f61f90e8c02fe8aee5a57076d52c0321b26cc337b3",
+      "ok": true
+    },
+    {
+      "path": "assets/studioMaterialsPreview-BUsuZsoG.js",
+      "sha256": "55303e23dd19ba8a4ad608b3bfb6c62e9c2aebdae3e6731192d7acd9ffb15f25",
+      "ok": true
+    },
+    {
+      "path": "assets/tiktok-CcPZyqEj.png",
+      "sha256": "e8013e14350422f54f4b61735d91e232bf02972f6156d979cd82905559f5ee2e",
+      "ok": true
+    },
+    {
+      "path": "assets/typography.family.v1-1ZXkpPZa.js",
+      "sha256": "1e4482e41636927735835711da542d56f28aefda977c3b7d92373b6eb4edcb42",
+      "ok": true
+    },
+    {
+      "path": "assets/typography.weight.v1-awjw91_p.js",
+      "sha256": "e37c10ec3a2d67acb3ba7d4c27394cfb8c21b6178dba3cb3aa4b09baa62b76dc",
+      "ok": true
+    },
+    {
+      "path": "assets/typographyControls-B2nndFT4.js",
+      "sha256": "5291a9f8029cb770f65fef9058d4a0fd868385633603004e1420eb58dc0e9502",
+      "ok": true
+    },
+    {
+      "path": "assets/vendor-4Ci_k0Vf.js",
+      "sha256": "d8e65d0ab5a0be189a435420cf8e5614c2d3918b3f9286004f221fd42a417e76",
+      "ok": true
+    },
+    {
+      "path": "assets/verseIdentityPreview-Ch-cgW2c.js",
+      "sha256": "9b097b8ee4f1b0caffaf64531a090ee758dd246a35f002018245a47d770fe46b",
+      "ok": true
+    },
+    {
+      "path": "assets/verseShellPreview-Cc22uvrV.js",
+      "sha256": "06a690bd985daead4d5b2ea26023890faa0ee34be4b8d3489a24b4a2e939f90f",
+      "ok": true
+    },
+    {
+      "path": "assets/verses-6fkRDvQJ.png",
+      "sha256": "fac3b54ec86d74c68553011acf0107ec91c581f77127292b3c8a30f63b836da8",
+      "ok": true
+    },
+    {
+      "path": "assets/wallCanvasPreview-C6LXJsmw.js",
+      "sha256": "a00a3c0610316c725e0795e13b1aeb2f3b8c0952f4c2d85b24f08d6ec2554979",
+      "ok": true
+    },
+    {
+      "path": "assets/workDetailStoryPreview-Cv487pkB.js",
+      "sha256": "2ee7e8348e0d959243d667c1b4d0296b478fdab530f3d913a167fd8afd80aee2",
+      "ok": true
+    },
+    {
+      "path": "assets/workDiscussionPreview-CUyMnXTk.js",
+      "sha256": "88d196c114803b8a33d6fab68401c815530906a97b40b345add46138b7bdb616",
+      "ok": true
+    },
+    {
+      "path": "assets/workPlatePreview-DKw9Dmm8.js",
+      "sha256": "085fb08d6390ee78b5a0faf5d83d90cf4d6be201e7f9ee7ff8c88b9b15b65cb4",
+      "ok": true
+    },
+    {
+      "path": "assets/worksHeadingPreview-VEKv-kST.js",
+      "sha256": "8fa9230e0e73407049117877df532a382b5f4f0711c13b1965bd1894ca3e548c",
+      "ok": true
+    },
+    {
+      "path": "brand/default-avatar.png",
+      "sha256": "6bddad6ba68da94502dd0cfdcc14fa111d2a31357d10801ab8fb6804bf0967d1",
+      "ok": true
+    },
+    {
+      "path": "cordova.js",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ok": true
+    },
+    {
+      "path": "cordova_plugins.js",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ok": true
+    },
+    {
+      "path": "favi1.png",
+      "sha256": "f55aebd4985d6996aa0669ef70ea3100c399f53d3b203e470fa3b3617ce52ed8",
+      "ok": true
+    },
+    {
+      "path": "fonts/archivo-latin-ext-k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLyTOxK-vA.woff2",
+      "sha256": "ff4f17d21930e36d6d93baba663e624cb767afc3feebf7adaebd82242638de05",
+      "ok": true
+    },
+    {
+      "path": "fonts/archivo-latin-k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2",
+      "sha256": "8f704806dbedeaaeca334b11ec348bc3ac3a439d6431544b3afb54f534ee4967",
+      "ok": true
+    },
+    {
+      "path": "fonts/cormorant-garamond-latin-co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtImSo.woff2",
+      "sha256": "6f2f5c3b1abc3d0bb035a927f66a90ca873f94fc31c4966c8d024142c2036e55",
+      "ok": true
+    },
+    {
+      "path": "fonts/cormorant-garamond-latin-co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtK.woff2",
+      "sha256": "d80df8ff5aecd299a61549f9e29ab1ed0b9b05f4ea71d50fe978e07d5240b235",
+      "ok": true
+    },
+    {
+      "path": "fonts/cormorant-garamond-latin-ext-co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtGmSq17w.woff2",
+      "sha256": "cd5bf126b2c84ab41b254a6a9a1ffb5c326a0f9f82c22fb4704daa31c9aaa415",
+      "ok": true
+    },
+    {
+      "path": "fonts/cormorant-garamond-latin-ext-co3bmX5slCNuHLi8bLeY9MK7whWMhyjYp3tKgS4.woff2",
+      "sha256": "cfa9a397d86f66c5c51775a2500a712d5f632a04f0c5eca6930dfaf612d4566d",
+      "ok": true
+    },
+    {
+      "path": "fonts/courgette-latin-ext-wEO_EBrAnc9BLjLQAUk1WPoK7Es.woff2",
+      "sha256": "a84585ac0d44e4360d098762f3de16e9aa2faa370741ac3a61d366f8e3742b05",
+      "ok": true
+    },
+    {
+      "path": "fonts/courgette-latin-wEO_EBrAnc9BLjLQAUk1VvoK.woff2",
+      "sha256": "405773c896e1955562d347744121c4bdfb078188d311b13fcb6471444d191400",
+      "ok": true
+    },
+    {
+      "path": "fonts/delius-swash-caps-latin-oY1E8fPLr7v4JWCExZpWebxVKORpXUeaIGY.woff2",
+      "sha256": "781420e7df26291f584fa1d2f2f51caf69f96f2af87cb3b4616022d621c34722",
+      "ok": true
+    },
+    {
+      "path": "fonts/edu-au-vic-wa-nt-pre-latin-ext-f0Xp0fWk-t0rbG8Ycr-t55aG0elTWbFeXYwK3zFPJA.woff2",
+      "sha256": "07b6bdeac36b7a56ead0670f931dc137766255f4e31eb2c31ecfb01941830ad1",
+      "ok": true
+    },
+    {
+      "path": "fonts/edu-au-vic-wa-nt-pre-latin-f0Xp0fWk-t0rbG8Ycr-t55aG0elTWbFeXYwE3zE.woff2",
+      "sha256": "1d6611dd2098babd1555667016171f22eaa72601eceb448f9e59293c05627a98",
+      "ok": true
+    },
+    {
+      "path": "fonts/ibm-plex-mono-latin--F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
+      "sha256": "08949f728dc52d528e69b1667d15c89a5686a4ee9a296ff90983985f99c380f7",
+      "ok": true
+    },
+    {
+      "path": "fonts/ibm-plex-mono-latin--F6qfjptAgt5VM-kVkqdyU8n3twJwlBFgg.woff2",
+      "sha256": "01d285447409c8a588692162439a038b8cbd7871309ee20267b0d2d91c6e8e22",
+      "ok": true
+    },
+    {
+      "path": "fonts/ibm-plex-mono-latin--F6qfjptAgt5VM-kVkqdyU8n3vAOwlBFgg.woff2",
+      "sha256": "0d1f0b8d0722224e32e9f28261bdc86c79115be73444ae5eceb73976a1bcdf83",
+      "ok": true
+    },
+    {
+      "path": "fonts/ibm-plex-mono-latin-ext--F63fjptAgt5VM-kVkqdyU8n1iEq129k.woff2",
+      "sha256": "6bc0f226a5b7884a8170e3f62c63d7675609d4631bdc5931b5cdab81821f00eb",
+      "ok": true
+    },
+    {
+      "path": "fonts/ibm-plex-mono-latin-ext--F6qfjptAgt5VM-kVkqdyU8n3twJwl5FgtIU.woff2",
+      "sha256": "6bb06407c97584b0867a959e05e8874693bfeb8c317de190811c51598f2d99ea",
+      "ok": true
+    },
+    {
+      "path": "fonts/ibm-plex-mono-latin-ext--F6qfjptAgt5VM-kVkqdyU8n3vAOwl5FgtIU.woff2",
+      "sha256": "32057cf50dd14bdb21a2c93766c4a2c43e4abe688ea3922df3203cac7751a98b",
+      "ok": true
+    },
+    {
+      "path": "fonts/ibm-plex-sans-latin-ext-zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxQKYbABA.woff2",
+      "sha256": "d160e20920ae4d6556518d352d3af27a74e9b0de3d8fe17b1c1044fc75aa2f81",
+      "ok": true
+    },
+    {
+      "path": "fonts/ibm-plex-sans-latin-zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYY.woff2",
+      "sha256": "e2291e842cf5af167122a22881a740c7f2dda7716f1e8cd76680264f4a859470",
+      "ok": true
+    },
+    {
+      "path": "fonts/inter-latin-UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2",
+      "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+      "ok": true
+    },
+    {
+      "path": "fonts/inter-latin-ext-UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2",
+      "sha256": "34b9c504cab7a73e37b746343a449132e56cf7b5481af2cb81dc74dcff25c956",
+      "ok": true
+    },
+    {
+      "path": "fonts/jetbrains-mono-latin-ext-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPx7cwhsk.woff2",
+      "sha256": "db5ff4db83e580426280e9337a58dc57d3a83784a1b03ad80914651594441d52",
+      "ok": true
+    },
+    {
+      "path": "fonts/jetbrains-mono-latin-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2",
+      "sha256": "83c005d49d8a6a50474c73a5a36ac0468076e9c4a29da7bdb14995d80560a5be",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/archivo.OFL.txt",
+      "sha256": "108b4e57c9c796d3d38d0428ca7ee39de47ad93187302718d9b2d8864b9b716b",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/cormorant-garamond.OFL.txt",
+      "sha256": "60700d351cac4650c51f3f9db318d2a420f8b45052dba2715eb5fec41f0f6956",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/courgette.OFL.txt",
+      "sha256": "0836fd874230b17f840efcf7d3bb529f5a7b5befbfeef94478519cfe2d8551c2",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/delius-swash-caps.OFL.txt",
+      "sha256": "d8eb8611f8c98d20cbf18a28425652d6022dc2a5cca15026b920f1f2bc92a612",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/edu-au-vic-wa-nt-pre.OFL.txt",
+      "sha256": "11a98fa66908aa244c7608443d945dd50e2821d879bb25b5897ffc8f94712688",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/ibm-plex-mono.OFL.txt",
+      "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/ibm-plex-sans.OFL.txt",
+      "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/inter.OFL.txt",
+      "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/jetbrains-mono.OFL.txt",
+      "sha256": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/montserrat.OFL.txt",
+      "sha256": "8b7141c03fa4f8d44e6345d5d4931709290f0f67875e452e95ac1fd3a027802e",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/newsreader.OFL.txt",
+      "sha256": "fdfad38143ec470553cae82a1e45320bdd1b9ec70415d37bd0171051d8a4ded8",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/pacifico.OFL.txt",
+      "sha256": "a47e5daeda73568969395c656823102678f2eefb0d7d7ecb47aac4cc17e42204",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/playwrite-is.OFL.txt",
+      "sha256": "0370f5946020846b0ca65e44950d11411ea3bd3c4c0d755916470f9f96cd8cb8",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/sora.OFL.txt",
+      "sha256": "ba0b9729c9428ba79a0459ab8ec575791b51509dbec213e383d0316d37fec299",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/space-grotesk.OFL.txt",
+      "sha256": "564ce565c371c5e5bbf286006565a7c9aa55a9f56e7ca58d56e05d649dd61a72",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/space-mono.OFL.txt",
+      "sha256": "8e4ee42b2553e1e01504e61cb0d46d148cd8c9e5eacaa3622a7df2d4f2955b9f",
+      "ok": true
+    },
+    {
+      "path": "fonts/licenses/spectral.OFL.txt",
+      "sha256": "501d6ceca8e552630fe3aa9442b9a818565680a1a2f79f3fb8c13d6f309a9e98",
+      "ok": true
+    },
+    {
+      "path": "fonts/montserrat-latin-JTUQjIg1_i6t8kCHKm459WxRyS7m.woff2",
+      "sha256": "0eb22e3d769a66a92dbd82e3aefa5740e5bc21afa4485f62f92b22656d49182a",
+      "ok": true
+    },
+    {
+      "path": "fonts/montserrat-latin-JTUSjIg1_i6t8kCHKm459Wlhyw.woff2",
+      "sha256": "06b16db7a969135d48d38c49183be7fb88d4452e2a3011957c7851941f4e4879",
+      "ok": true
+    },
+    {
+      "path": "fonts/montserrat-latin-ext-JTUQjIg1_i6t8kCHKm459WxRxy7mw9c.woff2",
+      "sha256": "9f7c3dc0c1fdbc8b09d53d1beb4aca048a5aff376ac5423878e03e83e89a7fe8",
+      "ok": true
+    },
+    {
+      "path": "fonts/montserrat-latin-ext-JTUSjIg1_i6t8kCHKm459Wdhyzbi.woff2",
+      "sha256": "54d9a78b7ff60b689ad9f3017ffac8547b5d871afec733f6c1c3ae36577ee504",
+      "ok": true
+    },
+    {
+      "path": "fonts/newsreader-latin-cY9VfjOCX1hbuyalUrK49dLac06G1ZGsZBtoBAbNJYQ.woff2",
+      "sha256": "62981321d9a3cc7a61a73792729043703fd6112da86e8ec848bb57f088578757",
+      "ok": true
+    },
+    {
+      "path": "fonts/newsreader-latin-cY9XfjOCX1hbuyalUrK439vogqC9yFZCYg7oRZaLFYYzbA.woff2",
+      "sha256": "48bc8861b9b2ca9300747cad4fd6a3b4ac3028d364df00bd1b72097baa75e509",
+      "ok": true
+    },
+    {
+      "path": "fonts/newsreader-latin-ext-cY9VfjOCX1hbuyalUrK49dLac06G1ZGsZBtoBAbDJYQraA.woff2",
+      "sha256": "ac6fa9ed533278f4c8fd3ae44a1fc78c7df736040237ab86fc1160d020af0af2",
+      "ok": true
+    },
+    {
+      "path": "fonts/newsreader-latin-ext-cY9XfjOCX1hbuyalUrK439vogqC9yFZCYg7oRZaLFYgzbBZD.woff2",
+      "sha256": "d8c263970d52e0b94b3d5d4250d5962fe39f8f3b6fa9ad13b406d73ff3f4b036",
+      "ok": true
+    },
+    {
+      "path": "fonts/pacifico-latin-FwZY7-Qmy14u9lezJ-6H6Mk.woff2",
+      "sha256": "99ec044ad9040a708e38f90ebd5984ca03fc46afeee26d5c77c4769c66ed89e2",
+      "ok": true
+    },
+    {
+      "path": "fonts/pacifico-latin-ext-FwZY7-Qmy14u9lezJ-6J6MmTpA.woff2",
+      "sha256": "0e2fe23a0a87bf572e6463b29ea7782e1898d87d6399698ad9fb40b676e13758",
+      "ok": true
+    },
+    {
+      "path": "fonts/playwrite-is-fallback-JTUQjI4o_SGg9lecLGptrD1hyw.woff2",
+      "sha256": "6ca245c3989f1f3dd08e2937727c0a4722e74b1d32869151a3241a32e11f0f05",
+      "ok": true
+    },
+    {
+      "path": "fonts/rora-fonts.css",
+      "sha256": "86c2d9846914a122102eaabcaf03216e4a0ba8d9f121f43390e491e673ea7a2b",
+      "ok": true
+    },
+    {
+      "path": "fonts/sora-latin-ext-xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwWa-xsaQ.woff2",
+      "sha256": "08e1ba85bcb55277782f56766af09467dfe18cbeea49704203100c5797ac4cc5",
+      "ok": true
+    },
+    {
+      "path": "fonts/sora-latin-xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwV6-x.woff2",
+      "sha256": "811e11966d29f3a01fcb19b087b61ac067d380665a55aebb7fcdf2cda95e4a93",
+      "ok": true
+    },
+    {
+      "path": "fonts/space-grotesk-latin-V8mDoQDjQSkFtoMM3T6r8E7mPbF4Cw.woff2",
+      "sha256": "0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d",
+      "ok": true
+    },
+    {
+      "path": "fonts/space-grotesk-latin-ext-V8mDoQDjQSkFtoMM3T6r8E7mPb94C-s0.woff2",
+      "sha256": "952dddb45d2f96f71cbf3b7f510b24379afc3c89ea02fcf89d377b45d62c0166",
+      "ok": true
+    },
+    {
+      "path": "fonts/space-mono-latin-ext-i7dMIFZifjKcF5UAWdDRaPpZUFuaHjyV.woff2",
+      "sha256": "52edd9a8959ec3e68d618e2a4757182c0e61bfeea61679850cad8744a68cadf3",
+      "ok": true
+    },
+    {
+      "path": "fonts/space-mono-latin-ext-i7dPIFZifjKcF5UAWdDRYE98RWq7.woff2",
+      "sha256": "44ad50c760fa8f5b62da3d489edb40adebabaf97988b9b0adbbc3f0be859050a",
+      "ok": true
+    },
+    {
+      "path": "fonts/space-mono-latin-i7dMIFZifjKcF5UAWdDRaPpZUFWaHg.woff2",
+      "sha256": "2d46bd159b53f55c41167a4f1540a074649464194fd1e416f5b4694a6c0f282c",
+      "ok": true
+    },
+    {
+      "path": "fonts/space-mono-latin-i7dPIFZifjKcF5UAWdDRYEF8RQ.woff2",
+      "sha256": "fb4a81a2d0a893e5c38c394a7e716a1cef0b24610a0af49c96f6d529bd66bf2b",
+      "ok": true
+    },
+    {
+      "path": "fonts/spectral-latin-ext-rnCr-xNNww_2s0amA9M3knj-SA.woff2",
+      "sha256": "fc4b2566ccd9714a72c2137f822311cb0131296c83c8ee93848ae6f887969e85",
+      "ok": true
+    },
+    {
+      "path": "fonts/spectral-latin-ext-rnCs-xNNww_2s0amA9uSsG3PafadWQ.woff2",
+      "sha256": "1760bea6409f3d1a95f6c68fc3cacabc61f327753870556c826371011d998b15",
+      "ok": true
+    },
+    {
+      "path": "fonts/spectral-latin-ext-rnCs-xNNww_2s0amA9vKsW3PafadWQ.woff2",
+      "sha256": "747fb031bc07d1d88891efbab9d64ec5106407499fe8eb227c9bc47b3e5f77cd",
+      "ok": true
+    },
+    {
+      "path": "fonts/spectral-latin-ext-rnCt-xNNww_2s0amA9M8onTmTMuk.woff2",
+      "sha256": "f554218b51a0eadc0709d6027e684ad9b5b21ddc4f3dfd4ba171ba2b41b0c99f",
+      "ok": true
+    },
+    {
+      "path": "fonts/spectral-latin-ext-rnCu-xNNww_2s0amA9M8qtHEWfqFXUIJ.woff2",
+      "sha256": "594e939d7fa93c67ef7be055df03a141e917f2ff816a0c91a48d68dd78edfa15",
+      "ok": true
+    },
+    {
+      "path": "fonts/spectral-latin-rnCr-xNNww_2s0amA9M5kng.woff2",
+      "sha256": "cf8daee3b83c1e662196c6e34e444bc41344d54bfeb4fb5351e197de6ce94539",
+      "ok": true
+    },
+    {
+      "path": "fonts/spectral-latin-rnCs-xNNww_2s0amA9uSsG3BafY.woff2",
+      "sha256": "3ff652c63672dac64699f04465d7e679045d8cdddfb2a2a1a8762d28866e2891",
+      "ok": true
+    },
+    {
+      "path": "fonts/spectral-latin-rnCs-xNNww_2s0amA9vKsW3BafY.woff2",
+      "sha256": "2b70215ed40f2c73bbc7bb53cff9c8975a244c8462569e60989c77b8c5a87a00",
+      "ok": true
+    },
+    {
+      "path": "fonts/spectral-latin-rnCt-xNNww_2s0amA9M8onrmTA.woff2",
+      "sha256": "db397149a9f73fd6a41dd2fdf3314cf8a9daf0485134465cc268cac578766b71",
+      "ok": true
+    },
+    {
+      "path": "fonts/spectral-latin-rnCu-xNNww_2s0amA9M8qtHEWfSFXQ.woff2",
+      "sha256": "b1dc3c4e4bebc0768c8bc9b4662ea2ad7f9fb2b19f98b3b023cf2fbb6e8e362e",
+      "ok": true
+    },
+    {
+      "path": "index.html",
+      "sha256": "21ba987d9c559f697fd9c6765a4de1def64009b1bc32b68fa6c60edd9d91c455",
+      "ok": true
+    },
+    {
+      "path": "licenses/react-bits.txt",
+      "sha256": "f4c33af6739191537738662d223b68d77bc226f4b57ea883e16481d8cc5c73c9",
+      "ok": true
+    },
+    {
+      "path": "media-unavailable.svg",
+      "sha256": "fd68af28ed6c056db0ccc52b2467c210a05d57f00eb1bee7f8da3b350409903a",
+      "ok": true
+    },
+    {
+      "path": "public-documents.css",
+      "sha256": "b6fe20ef62ff29f9618d2032d8346d26a925ff3cbc6d62307a919e2e234b9288",
+      "ok": true
+    },
+    {
+      "path": "rora-i.png",
+      "sha256": "0af815eeb89a05c1fb019cd2e710a64bec5fa3172314c1261f6da442635e9703",
+      "ok": true
+    },
+    {
+      "path": "rora-iconn.png",
+      "sha256": "7ca3447321ea2e75ffdfd5ff5f69aa078b28fc4d2242a1c8fd234f4b01a88f1e",
+      "ok": true
+    },
+    {
+      "path": "share-card-redirect.js",
+      "sha256": "df88005798e332c56a3c07f353bbfcd77c03aef336369f7e4a9b2bae23c67727",
+      "ok": true
+    },
+    {
+      "path": "vite.svg",
+      "sha256": "4a748afd443918bb16591c834c401dae33e87861ab5dbad0811c3a3b4a9214fb",
+      "ok": true
+    }
+  ]
+}

@@ -1,0 +1,814 @@
+TAP version 13
+# Subtest: Reader stage consumes the incorporated .2 wire contract
+ok 1 - Reader stage consumes the incorporated .2 wire contract
+  ---
+  duration_ms: 3.423162
+  type: 'test'
+  ...
+# Subtest: pick persists before upload; pending file publishes as a reference, no multipart file or client claim
+ok 2 - pick persists before upload; pending file publishes as a reference, no multipart file or client claim
+  ---
+  duration_ms: 65.574484
+  type: 'test'
+  ...
+# Subtest: lost response plus reload reads status, reuses resource, never uploads again
+ok 3 - lost response plus reload reads status, reuses resource, never uploads again
+  ---
+  duration_ms: 2.458181
+  type: 'test'
+  ...
+# Subtest: absent: only same saved bytes replay under the same id
+ok 4 - absent: only same saved bytes replay under the same id
+  ---
+  duration_ms: 12.18894
+  type: 'test'
+  ...
+# Subtest: in_flight cannot authorize upload or publish
+ok 5 - in_flight cannot authorize upload or publish
+  ---
+  duration_ms: 1.878316
+  type: 'test'
+  ...
+# Subtest: reserved cannot authorize upload or publish
+ok 6 - reserved cannot authorize upload or publish
+  ---
+  duration_ms: 2.390947
+  type: 'test'
+  ...
+# Subtest: unknown cannot authorize upload or publish
+ok 7 - unknown cannot authorize upload or publish
+  ---
+  duration_ms: 1.594837
+  type: 'test'
+  ...
+# Subtest: expired cannot authorize upload or publish
+ok 8 - expired cannot authorize upload or publish
+  ---
+  duration_ms: 3.143668
+  type: 'test'
+  ...
+# Subtest: discarded cannot authorize upload or publish
+ok 9 - discarded cannot authorize upload or publish
+  ---
+  duration_ms: 4.431557
+  type: 'test'
+  ...
+# Subtest: 503, missing contract and wrong identity never mean absent
+ok 10 - 503, missing contract and wrong identity never mean absent
+  ---
+  duration_ms: 7.805652
+  type: 'test'
+  ...
+# Subtest: rollback route errors preserve the exact stage identity and bytes; recovery reads first
+ok 11 - rollback route errors preserve the exact stage identity and bytes; recovery reads first
+  ---
+  duration_ms: 6.277396
+  type: 'test'
+  ...
+# Subtest: a .1 answer or unknown future version cannot authorize a stage or publication
+ok 12 - a .1 answer or unknown future version cannot authorize a stage or publication
+  ---
+  duration_ms: 2.574349
+  type: 'test'
+  ...
+# Subtest: consumed status reconciles workId and cannot DELETE or upload
+ok 13 - consumed status reconciles workId and cannot DELETE or upload
+  ---
+  duration_ms: 2.514134
+  type: 'test'
+  ...
+# Subtest: discard checks status first; incomplete cleanup keeps identity for idempotent removal
+ok 14 - discard checks status first; incomplete cleanup keeps identity for idempotent removal
+  ---
+  duration_ms: 6.773226
+  type: 'test'
+  ...
+# Subtest: refusal is per-file, generic; pending is never a refusal
+ok 15 - refusal is per-file, generic; pending is never a refusal
+  ---
+  duration_ms: 1.264125
+  type: 'test'
+  ...
+# Subtest: disk failure or changed session makes no network request
+ok 16 - disk failure or changed session makes no network request
+  ---
+  duration_ms: 1.102651
+  type: 'test'
+  ...
+# Subtest: overlapping pick and Publish share one upload
+ok 17 - overlapping pick and Publish share one upload
+  ---
+  duration_ms: 2.500449
+  type: 'test'
+  ...
+# Subtest: edit pending waits quietly for clear then retries the exact send once
+ok 18 - edit pending waits quietly for clear then retries the exact send once
+  ---
+  duration_ms: 1.775508
+  type: 'test'
+  ...
+# Subtest: edit read failure is bounded and never permits another PATCH
+ok 19 - edit read failure is bounded and never permits another PATCH
+  ---
+  duration_ms: 1.177526
+  type: 'test'
+  ...
+# Subtest: edit unknown PATCH, other 409 and failed clear retry are never blindly resent
+ok 20 - edit unknown PATCH, other 409 and failed clear retry are never blindly resent
+  ---
+  duration_ms: 0.298399
+  type: 'test'
+  ...
+# Subtest: client consumes the incorporated server contract version, including the 728 correction
+ok 21 - client consumes the incorporated server contract version, including the 728 correction
+  ---
+  duration_ms: 2.651308
+  type: 'test'
+  ...
+# Subtest: main_post: pick uploads; Send reuses the exact stored reference
+ok 22 - main_post: pick uploads; Send reuses the exact stored reference
+  ---
+  duration_ms: 69.936228
+  type: 'test'
+  ...
+# Subtest: verse_post: pick uploads; Send reuses the exact stored reference
+ok 23 - verse_post: pick uploads; Send reuses the exact stored reference
+  ---
+  duration_ms: 4.080837
+  type: 'test'
+  ...
+# Subtest: verse_room: pick uploads; Send reuses the exact stored reference
+ok 24 - verse_room: pick uploads; Send reuses the exact stored reference
+  ---
+  duration_ms: 3.640277
+  type: 'test'
+  ...
+# Subtest: reorder/remove preserves slots; changed bytes with the same filename get another slot
+ok 25 - reorder/remove preserves slots; changed bytes with the same filename get another slot
+  ---
+  duration_ms: 3.205441
+  type: 'test'
+  ...
+# Subtest: one-slot room replacement uses a new operation, never overwrites slot zero
+ok 26 - one-slot room replacement uses a new operation, never overwrites slot zero
+  ---
+  duration_ms: 2.30699
+  type: 'test'
+  ...
+# Subtest: lost upload response plus reload reconciles stored bytes without upload
+ok 27 - lost upload response plus reload reconciles stored bytes without upload
+  ---
+  duration_ms: 1.907001
+  type: 'test'
+  ...
+# Subtest: bare404 stage cannot authorize an upload
+ok 28 - bare404 stage cannot authorize an upload
+  ---
+  duration_ms: 3.42169
+  type: 'test'
+  ...
+# Subtest: unknown stage cannot authorize an upload
+ok 29 - unknown stage cannot authorize an upload
+  ---
+  duration_ms: 11.5396
+  type: 'test'
+  ...
+# Subtest: published stage cannot authorize an upload
+ok 30 - published stage cannot authorize an upload
+  ---
+  duration_ms: 4.796752
+  type: 'test'
+  ...
+# Subtest: wrong-contract stage cannot authorize an upload
+ok 31 - wrong-contract stage cannot authorize an upload
+  ---
+  duration_ms: 1.363013
+  type: 'test'
+  ...
+# Subtest: definite file refusal remains refused across reloads without another request
+ok 32 - definite file refusal remains refused across reloads without another request
+  ---
+  duration_ms: 16.397548
+  type: 'test'
+  ...
+# Subtest: unknown post creation freezes stages across reload, including changed selections
+ok 33 - unknown post creation freezes stages across reload, including changed selections
+  ---
+  duration_ms: 6.148833
+  type: 'test'
+  ...
+# Subtest: storage failure, account change and destination change cannot write uploads
+ok 34 - storage failure, account change and destination change cannot write uploads
+  ---
+  duration_ms: 2.010101
+  type: 'test'
+  ...
+# Subtest: room attachment: pick, keyed send, lost response, committed receipt; no second upload or send
+ok 35 - room attachment: pick, keyed send, lost response, committed receipt; no second upload or send
+  ---
+  duration_ms: 55.70799
+  type: 'test'
+  ...
+# Subtest: mobile multipart progress extends only inactivity; no resend and caller progress survives
+ok 36 - mobile multipart progress extends only inactivity; no resend and caller progress survives
+  ---
+  duration_ms: 1.93908
+  type: 'test'
+  ...
+# Subtest: caller cancel remains linked and cleanup removes timers and listener
+ok 37 - caller cancel remains linked and cleanup removes timers and listener
+  ---
+  duration_ms: 2.834744
+  type: 'test'
+  ...
+# Subtest: non-stage multipart keeps its established policy instead of the Axios JSON default
+ok 38 - non-stage multipart keeps its established policy instead of the Axios JSON default
+  ---
+  duration_ms: 0.223643
+  type: 'test'
+  ...
+# Subtest: verse_post hang: terminal, absent status, no automatic replay on reopen; one explicit retry
+ok 39 - verse_post hang: terminal, absent status, no automatic replay on reopen; one explicit retry
+  ---
+  duration_ms: 78.947042
+  type: 'test'
+  ...
+# Subtest: verse_post 5xx: terminal, absent status, no automatic replay on reopen; one explicit retry
+ok 40 - verse_post 5xx: terminal, absent status, no automatic replay on reopen; one explicit retry
+  ---
+  duration_ms: 6.77063
+  type: 'test'
+  ...
+# Subtest: verse_post offline: terminal, absent status, no automatic replay on reopen; one explicit retry
+ok 41 - verse_post offline: terminal, absent status, no automatic replay on reopen; one explicit retry
+  ---
+  duration_ms: 3.341233
+  type: 'test'
+  ...
+# Subtest: verse_post abort: terminal, absent status, no automatic replay on reopen; one explicit retry
+ok 42 - verse_post abort: terminal, absent status, no automatic replay on reopen; one explicit retry
+  ---
+  duration_ms: 11.982898
+  type: 'test'
+  ...
+# Subtest: verse_post hang after storage: status recovers without second upload
+ok 43 - verse_post hang after storage: status recovers without second upload
+  ---
+  duration_ms: 28.84384
+  type: 'test'
+  ...
+# Subtest: verse_post 5xx after storage: status recovers without second upload
+ok 44 - verse_post 5xx after storage: status recovers without second upload
+  ---
+  duration_ms: 1.068693
+  type: 'test'
+  ...
+# Subtest: verse_post abort after storage: status recovers without second upload
+ok 45 - verse_post abort after storage: status recovers without second upload
+  ---
+  duration_ms: 1.721553
+  type: 'test'
+  ...
+# Subtest: verse_post ignored abort: bounded UI outcome but flight remains; absent never authorizes retry
+ok 46 - verse_post ignored abort: bounded UI outcome but flight remains; absent never authorizes retry
+  ---
+  duration_ms: 29.412178
+  type: 'test'
+  ...
+# Subtest: verse_post Send queued behind failed pick is not an explicit retry
+ok 47 - verse_post Send queued behind failed pick is not an explicit retry
+  ---
+  duration_ms: 27.990569
+  type: 'test'
+  ...
+# Subtest: verse_post hang-read: terminal, zero upload
+ok 48 - verse_post hang-read: terminal, zero upload
+  ---
+  duration_ms: 27.358241
+  type: 'test'
+  ...
+# Subtest: verse_post offline-read: terminal, zero upload
+ok 49 - verse_post offline-read: terminal, zero upload
+  ---
+  duration_ms: 1.651337
+  type: 'test'
+  ...
+# Subtest: verse_post progressing upload succeeds; foreign account never resumes
+ok 50 - verse_post progressing upload succeeds; foreign account never resumes
+  ---
+  duration_ms: 34.456837
+  type: 'test'
+  ...
+# Subtest: verse_post remove last file clears only an unsubmitted stage; newer selections remain
+ok 51 - verse_post remove last file clears only an unsubmitted stage; newer selections remain
+  ---
+  duration_ms: 2.472956
+  type: 'test'
+  ...
+# Subtest: verse_room hang: terminal, absent status, no automatic replay on reopen; one explicit retry
+ok 52 - verse_room hang: terminal, absent status, no automatic replay on reopen; one explicit retry
+  ---
+  duration_ms: 29.585804
+  type: 'test'
+  ...
+# Subtest: verse_room 5xx: terminal, absent status, no automatic replay on reopen; one explicit retry
+ok 53 - verse_room 5xx: terminal, absent status, no automatic replay on reopen; one explicit retry
+  ---
+  duration_ms: 7.248314
+  type: 'test'
+  ...
+# Subtest: verse_room offline: terminal, absent status, no automatic replay on reopen; one explicit retry
+ok 54 - verse_room offline: terminal, absent status, no automatic replay on reopen; one explicit retry
+  ---
+  duration_ms: 5.216714
+  type: 'test'
+  ...
+# Subtest: verse_room abort: terminal, absent status, no automatic replay on reopen; one explicit retry
+ok 55 - verse_room abort: terminal, absent status, no automatic replay on reopen; one explicit retry
+  ---
+  duration_ms: 7.29766
+  type: 'test'
+  ...
+# Subtest: verse_room hang after storage: status recovers without second upload
+ok 56 - verse_room hang after storage: status recovers without second upload
+  ---
+  duration_ms: 29.943015
+  type: 'test'
+  ...
+# Subtest: verse_room 5xx after storage: status recovers without second upload
+ok 57 - verse_room 5xx after storage: status recovers without second upload
+  ---
+  duration_ms: 2.625646
+  type: 'test'
+  ...
+# Subtest: verse_room abort after storage: status recovers without second upload
+ok 58 - verse_room abort after storage: status recovers without second upload
+  ---
+  duration_ms: 9.14016
+  type: 'test'
+  ...
+# Subtest: verse_room ignored abort: bounded UI outcome but flight remains; absent never authorizes retry
+ok 59 - verse_room ignored abort: bounded UI outcome but flight remains; absent never authorizes retry
+  ---
+  duration_ms: 35.257541
+  type: 'test'
+  ...
+# Subtest: verse_room Send queued behind failed pick is not an explicit retry
+ok 60 - verse_room Send queued behind failed pick is not an explicit retry
+  ---
+  duration_ms: 31.891807
+  type: 'test'
+  ...
+# Subtest: verse_room hang-read: terminal, zero upload
+ok 61 - verse_room hang-read: terminal, zero upload
+  ---
+  duration_ms: 25.667745
+  type: 'test'
+  ...
+# Subtest: verse_room offline-read: terminal, zero upload
+ok 62 - verse_room offline-read: terminal, zero upload
+  ---
+  duration_ms: 0.677602
+  type: 'test'
+  ...
+# Subtest: verse_room progressing upload succeeds; foreign account never resumes
+ok 63 - verse_room progressing upload succeeds; foreign account never resumes
+  ---
+  duration_ms: 30.357558
+  type: 'test'
+  ...
+# Subtest: verse_room remove last file clears only an unsubmitted stage; newer selections remain
+ok 64 - verse_room remove last file clears only an unsubmitted stage; newer selections remain
+  ---
+  duration_ms: 2.171741
+  type: 'test'
+  ...
+# Subtest: main_post hang: terminal, absent status, no automatic replay on reopen; one explicit retry
+ok 65 - main_post hang: terminal, absent status, no automatic replay on reopen; one explicit retry
+  ---
+  duration_ms: 26.749249
+  type: 'test'
+  ...
+# Subtest: main_post 5xx: terminal, absent status, no automatic replay on reopen; one explicit retry
+ok 66 - main_post 5xx: terminal, absent status, no automatic replay on reopen; one explicit retry
+  ---
+  duration_ms: 1.143908
+  type: 'test'
+  ...
+# Subtest: main_post offline: terminal, absent status, no automatic replay on reopen; one explicit retry
+ok 67 - main_post offline: terminal, absent status, no automatic replay on reopen; one explicit retry
+  ---
+  duration_ms: 1.126503
+  type: 'test'
+  ...
+# Subtest: main_post abort: terminal, absent status, no automatic replay on reopen; one explicit retry
+ok 68 - main_post abort: terminal, absent status, no automatic replay on reopen; one explicit retry
+  ---
+  duration_ms: 1.209932
+  type: 'test'
+  ...
+# Subtest: main_post hang after storage: status recovers without second upload
+ok 69 - main_post hang after storage: status recovers without second upload
+  ---
+  duration_ms: 26.554815
+  type: 'test'
+  ...
+# Subtest: main_post 5xx after storage: status recovers without second upload
+ok 70 - main_post 5xx after storage: status recovers without second upload
+  ---
+  duration_ms: 0.797012
+  type: 'test'
+  ...
+# Subtest: main_post abort after storage: status recovers without second upload
+ok 71 - main_post abort after storage: status recovers without second upload
+  ---
+  duration_ms: 0.721803
+  type: 'test'
+  ...
+# Subtest: main_post ignored abort: bounded UI outcome but flight remains; absent never authorizes retry
+ok 72 - main_post ignored abort: bounded UI outcome but flight remains; absent never authorizes retry
+  ---
+  duration_ms: 41.940154
+  type: 'test'
+  ...
+# Subtest: main_post Send queued behind failed pick is not an explicit retry
+ok 73 - main_post Send queued behind failed pick is not an explicit retry
+  ---
+  duration_ms: 34.04436
+  type: 'test'
+  ...
+# Subtest: main_post hang-read: terminal, zero upload
+ok 74 - main_post hang-read: terminal, zero upload
+  ---
+  duration_ms: 33.936869
+  type: 'test'
+  ...
+# Subtest: main_post offline-read: terminal, zero upload
+ok 75 - main_post offline-read: terminal, zero upload
+  ---
+  duration_ms: 2.259253
+  type: 'test'
+  ...
+# Subtest: main_post progressing upload succeeds; foreign account never resumes
+ok 76 - main_post progressing upload succeeds; foreign account never resumes
+  ---
+  duration_ms: 41.640086
+  type: 'test'
+  ...
+# Subtest: main_post remove last file clears only an unsubmitted stage; newer selections remain
+ok 77 - main_post remove last file clears only an unsubmitted stage; newer selections remain
+  ---
+  duration_ms: 1.229549
+  type: 'test'
+  ...
+# Subtest: two controllers cannot start the same stage concurrently before the first adapter microtask
+ok 78 - two controllers cannot start the same stage concurrently before the first adapter microtask
+  ---
+  duration_ms: 0.492564
+  type: 'test'
+  ...
+# Subtest: progress cannot extend the absolute bound; upstream abort is bounded even if adapter ignores it
+ok 79 - progress cannot extend the absolute bound; upstream abort is bounded even if adapter ignores it
+  ---
+  duration_ms: 35.771738
+  type: 'test'
+  ...
+# Subtest: Reader hang then absent: retained row, auto-reopen read only, explicit retry, in-flight never replayed
+ok 80 - Reader hang then absent: retained row, auto-reopen read only, explicit retry, in-flight never replayed
+  ---
+  duration_ms: 27.74712
+  type: 'test'
+  ...
+# Subtest: /rora/main/messages/threads/2: lost upload recovers by status; endpoint and params retained
+ok 81 - /rora/main/messages/threads/2: lost upload recovers by status; endpoint and params retained
+  ---
+  duration_ms: 1.169737
+  type: 'test'
+  ...
+# Subtest: /rora/main/messages/look-into/aesthetics/threads/2: lost upload recovers by status; endpoint and params retained
+ok 82 - /rora/main/messages/look-into/aesthetics/threads/2: lost upload recovers by status; endpoint and params retained
+  ---
+  duration_ms: 0.519018
+  type: 'test'
+  ...
+# Subtest: actual Aesthetic discard removes draft and unsubmitted stage; unrelated scopes/accounts remain
+ok 83 - actual Aesthetic discard removes draft and unsubmitted stage; unrelated scopes/accounts remain
+  ---
+  duration_ms: 159.792168
+  type: 'test'
+  ...
+# Subtest: discarding editor never discards an uncertain submitted post fence
+ok 84 - discarding editor never discards an uncertain submitted post fence
+  ---
+  duration_ms: 77.082838
+  type: 'test'
+  ...
+# Subtest: failed local stage checkpoint leaves draft and shows failure without navigating
+ok 85 - failed local stage checkpoint leaves draft and shows failure without navigating
+  ---
+  duration_ms: 35.068678
+  type: 'test'
+  ...
+# Subtest: late discard after account change preserves current draft and never navigates
+ok 86 - late discard after account change preserves current draft and never navigates
+  ---
+  duration_ms: 27.94093
+  type: 'test'
+  ...
+# Subtest: late discard after scope change preserves current draft and never navigates
+ok 87 - late discard after scope change preserves current draft and never navigates
+  ---
+  duration_ms: 47.99445
+  type: 'test'
+  ...
+# Subtest: late discard after draft change preserves current draft and never navigates
+ok 88 - late discard after draft change preserves current draft and never navigates
+  ---
+  duration_ms: 22.570775
+  type: 'test'
+  ...
+# Subtest: late discard after unmount change preserves current draft and never navigates
+ok 89 - late discard after unmount change preserves current draft and never navigates
+  ---
+  duration_ms: 39.409987
+  type: 'test'
+  ...
+# Subtest: double discard has one cleanup and one navigation
+ok 90 - double discard has one cleanup and one navigation
+  ---
+  duration_ms: 24.134267
+  type: 'test'
+  ...
+# Subtest: actual post hook starts at pick, then creates with refs only; lost creation retries only on explicit same-slot Publish
+ok 91 - actual post hook starts at pick, then creates with refs only; lost creation retries only on explicit same-slot Publish
+  ---
+  duration_ms: 224.956714
+  type: 'test'
+  ...
+# Subtest: actual Main create callback journals staged refs and no file before accepting a held author post
+ok 92 - actual Main create callback journals staged refs and no file before accepting a held author post
+  ---
+  duration_ms: 20.390316
+  type: 'test'
+  ...
+# Subtest: image-edit cache reuses identical baked bytes and changes bytes only for another edit
+ok 93 - image-edit cache reuses identical baked bytes and changes bytes only for another edit
+  ---
+  duration_ms: 31.232993
+  type: 'test'
+  ...
+# Subtest: Main Publish explicitly requests status-first upload recovery; a refusal never reaches create and preserves honest copy
+ok 94 - Main Publish explicitly requests status-first upload recovery; a refusal never reaches create and preserves honest copy
+  ---
+  duration_ms: 19.404465
+  type: 'test'
+  ...
+# Subtest: native image decode that never finishes is bounded, rejects the cache, and permits a fresh local read
+ok 95 - native image decode that never finishes is bounded, rejects the cache, and permits a fresh local read
+  ---
+  duration_ms: 36.973324
+  type: 'test'
+  ...
+# Subtest: published frozen slots reconcile across reload: zero creates/uploads, consumed once, current draft not sent
+ok 96 - published frozen slots reconcile across reload: zero creates/uploads, consumed once, current draft not sent
+  ---
+  duration_ms: 188.076259
+  type: 'test'
+  ...
+# Subtest: stored frozen slots: one explicit create uses identical refs and never stages another slot
+ok 97 - stored frozen slots: one explicit create uses identical refs and never stages another slot
+  ---
+  duration_ms: 77.60132
+  type: 'test'
+  ...
+# Subtest: 400 Create then status-first explicit retry: no automatic create or new slot
+ok 98 - 400 Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 54.598766
+  type: 'test'
+  ...
+# Subtest: 403 Create then status-first explicit retry: no automatic create or new slot
+ok 99 - 403 Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 46.950174
+  type: 'test'
+  ...
+# Subtest: 429 Create then status-first explicit retry: no automatic create or new slot
+ok 100 - 429 Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 32.327311
+  type: 'test'
+  ...
+# Subtest: 409 Create then status-first explicit retry: no automatic create or new slot
+ok 101 - 409 Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 27.510306
+  type: 'test'
+  ...
+# Subtest: 503 Create then status-first explicit retry: no automatic create or new slot
+ok 102 - 503 Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 17.315209
+  type: 'test'
+  ...
+# Subtest: lost Create then status-first explicit retry: no automatic create or new slot
+ok 103 - lost Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 20.755629
+  type: 'test'
+  ...
+# Subtest: published-lost: catch reconciles committed slots without a second create
+ok 104 - published-lost: catch reconciles committed slots without a second create
+  ---
+  duration_ms: 19.239287
+  type: 'test'
+  ...
+# Subtest: published-race: catch reconciles committed slots without a second create
+ok 105 - published-race: catch reconciles committed slots without a second create
+  ---
+  duration_ms: 24.268931
+  type: 'test'
+  ...
+# Subtest: mixed: every frozen slot read, fence preserved; zero creates/uploads
+ok 106 - mixed: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 23.454408
+  type: 'test'
+  ...
+# Subtest: 503: every frozen slot read, fence preserved; zero creates/uploads
+ok 107 - 503: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 16.067693
+  type: 'test'
+  ...
+# Subtest: bare410: every frozen slot read, fence preserved; zero creates/uploads
+ok 108 - bare410: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 15.693667
+  type: 'test'
+  ...
+# Subtest: wrong-contract: every frozen slot read, fence preserved; zero creates/uploads
+ok 109 - wrong-contract: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 16.127004
+  type: 'test'
+  ...
+# Subtest: reserved: every frozen slot read, fence preserved; zero creates/uploads
+ok 110 - reserved: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 14.540957
+  type: 'test'
+  ...
+# Subtest: wrong-source: every frozen slot read, fence preserved; zero creates/uploads
+ok 111 - wrong-source: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 14.417112
+  type: 'test'
+  ...
+# Subtest: absent: read-only Check retires old operation; next explicit Publish stages a new one
+ok 112 - absent: read-only Check retires old operation; next explicit Publish stages a new one
+  ---
+  duration_ms: 15.549301
+  type: 'test'
+  ...
+# Subtest: expired: read-only Check retires old operation; next explicit Publish stages a new one
+ok 113 - expired: read-only Check retires old operation; next explicit Publish stages a new one
+  ---
+  duration_ms: 12.230766
+  type: 'test'
+  ...
+# Subtest: only slots frozen for Create are read; removed unused stage does not make a false mixed result
+ok 114 - only slots frozen for Create are read; removed unused stage does not make a false mixed result
+  ---
+  duration_ms: 12.547922
+  type: 'test'
+  ...
+# Subtest: stored read followed by different files cannot allocate slots or bypass a late original Create
+ok 115 - stored read followed by different files cannot allocate slots or bypass a late original Create
+  ---
+  duration_ms: 15.494208
+  type: 'test'
+  ...
+# Subtest: reload without local file bytes still exposes read-only Check; no TTL eviction of unresolved submission
+ok 116 - reload without local file bytes still exposes read-only Check; no TTL eviction of unresolved submission
+  ---
+  duration_ms: 11.784407
+  type: 'test'
+  ...
+# Subtest: text-only and disabled edit bypass the Verse media recovery as before
+ok 117 - text-only and disabled edit bypass the Verse media recovery as before
+  ---
+  duration_ms: 17.754477
+  type: 'test'
+  ...
+# Subtest: verses/aestheticPhone/AestheticPhoneComposer.jsx: actual Check again callback refreshes only on confirmed publication
+ok 118 - verses/aestheticPhone/AestheticPhoneComposer.jsx: actual Check again callback refreshes only on confirmed publication
+  ---
+  duration_ms: 0.728663
+  type: 'test'
+  ...
+# Subtest: blocks/features/overlays/postCuration.jsx: actual Check again callback refreshes only on confirmed publication
+ok 119 - blocks/features/overlays/postCuration.jsx: actual Check again callback refreshes only on confirmed publication
+  ---
+  duration_ms: 0.393265
+  type: 'test'
+  ...
+# Subtest: blocks/features/collection-atlas/AtlasComposer.jsx: actual Check again callback refreshes only on confirmed publication
+ok 120 - blocks/features/collection-atlas/AtlasComposer.jsx: actual Check again callback refreshes only on confirmed publication
+  ---
+  duration_ms: 0.346461
+  type: 'test'
+  ...
+# Subtest: blocks/features/discovery-loop/DiscoveryLoopComposer.jsx: actual Check again callback refreshes only on confirmed publication
+ok 121 - blocks/features/discovery-loop/DiscoveryLoopComposer.jsx: actual Check again callback refreshes only on confirmed publication
+  ---
+  duration_ms: 0.203374
+  type: 'test'
+  ...
+# Subtest: an account change during the status read cannot acknowledge or consume the old submission
+ok 122 - an account change during the status read cannot acknowledge or consume the old submission
+  ---
+  duration_ms: 11.318263
+  type: 'test'
+  ...
+# Subtest: a late Check after unmount cannot refresh or consume the former composer
+ok 123 - a late Check after unmount cannot refresh or consume the former composer
+  ---
+  duration_ms: 13.877491
+  type: 'test'
+  ...
+# Subtest: mount shows the proven stored state without a Create
+ok 124 - mount shows the proven stored state without a Create
+  ---
+  duration_ms: 10.618134
+  type: 'test'
+  ...
+# Subtest: mount shows the proven published state without a Create
+ok 125 - mount shows the proven published state without a Create
+  ---
+  duration_ms: 9.808171
+  type: 'test'
+  ...
+# Subtest: mount shows the proven expired state without a Create
+ok 126 - mount shows the proven expired state without a Create
+  ---
+  duration_ms: 16.698329
+  type: 'test'
+  ...
+# Subtest: mount shows the proven unknown state without a Create
+ok 127 - mount shows the proven unknown state without a Create
+  ---
+  duration_ms: 9.314663
+  type: 'test'
+  ...
+# Subtest: confirmed recovery clears the unchanged submission draft, never a different current draft or legacy unknown snapshot
+ok 128 - confirmed recovery clears the unchanged submission draft, never a different current draft or legacy unknown snapshot
+  ---
+  duration_ms: 28.425628
+  type: 'test'
+  ...
+# Subtest: explicit separate-post choice preserves the uncertain original and allocates new stages only on subsequent Publish
+ok 129 - explicit separate-post choice preserves the uncertain original and allocates new stages only on subsequent Publish
+  ---
+  duration_ms: 13.941478
+  type: 'test'
+  ...
+# Subtest: separate choice rechecks publication and rejects stale operation or account, never creates
+ok 130 - separate choice rechecks publication and rejects stale operation or account, never creates
+  ---
+  duration_ms: 10.487538
+  type: 'test'
+  ...
+# Subtest: pick-time stage failure is visible; Check performs no upload/Create, then explicit Publish recovers
+ok 131 - pick-time stage failure is visible; Check performs no upload/Create, then explicit Publish recovers
+  ---
+  duration_ms: 11.68316
+  type: 'test'
+  ...
+# Subtest: actual recovery component, upload retry=false: honest local exit, no publication/scan claim
+ok 132 - actual recovery component, upload retry=false: honest local exit, no publication/scan claim
+  ---
+  duration_ms: 8.67947
+  type: 'test'
+  ...
+# Subtest: actual recovery component, upload retry=true: honest local exit, no publication/scan claim
+ok 133 - actual recovery component, upload retry=true: honest local exit, no publication/scan claim
+  ---
+  duration_ms: 1.470303
+  type: 'test'
+  ...
+# Subtest: uncertain publication still offers the existing explicit separate-post exit
+ok 134 - uncertain publication still offers the existing explicit separate-post exit
+  ---
+  duration_ms: 1.004218
+  type: 'test'
+  ...
+1..134
+# tests 134
+# suites 0
+# pass 134
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2639.033284

@@ -1,0 +1,10 @@
+{
+  "client": "d90d4f0196a3e44322a6c674221ba878b47995a3",
+  "artifacts": {
+    "docs/reports/platform-sweep-2026-10/android/release224-final-client.md": "4ee12210472d66aad577b827a66d5623c5f72b2c16160195b0c6dc01513ec3d7",
+    "docs/reports/platform-sweep-2026-10/android/context.md": "dee6560539dbc508fd74ef6e37fc6c4cb3eff3e3f8783a7099afed7aee8c94cf",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release224-final/verification.json": "010c701465b26ecd5ee42955f58a3a404c4396c99040fd058f435a08c22ce14c",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release224-final/ci-exact-head.json": "2d4609527166c1462703d06ca33dc587e314d4475d5647fd798c55af86fd071d"
+  },
+  "verified": true
+}
