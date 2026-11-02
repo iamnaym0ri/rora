@@ -367,7 +367,7 @@
     "backend-logic/verseArch/shared/firstGenerationAdmission.js": "fd772cbb16f2a2e0ddea02d1ab0284333ebbd176fca303ee8c2395e3b55c36aa",
     "backend-logic/scripts/batch4LifecycleCompatibility.mjs": "e973f6fb177fc202a16659efcfe8188a72c4d191eea8d41ae570cbf98eebc046",
     "rora-frontend/src/main/messages/lib/attachmentRelease.js": "637578616745a39d1d6ad98c07544082caedc301d61a73dc6fc99f755bfab178",
-    "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js": "03324afc3d6a8b41a5900257f232a0410a473c8c0d1036e5f78fe3550820508e",
+    "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js": "1c6bdaf3778d601725d225d9c52d9cd4cf53e2e8842c3f82bc5489f2d0d2d78a",
     "rora-frontend/src/main/moderation/reportSubmission.js": "d2cb55e1f4c49c9e48e6da79cb623f951bb091be06b4a3022993e6c8072c6157",
     "backend-logic/moderationArch/moderation/reportContext.js": "df9778378b0aaefae672ad3b59424aa4f8b24552cd4b4a6ceb3b901abb738d13",
     "backend-logic/moderationArch/shared/contracts.js": "f64f2fd0e57ffc260dd014e8d26036340f54d84ced0861112626c570fc01af07",
@@ -376,12 +376,13 @@
     "backend-logic/roraArch/contracts/librarySections.js": "1181afe2c72e200517e6d0d9e536b5cb0638ac438b9d25b98b918a55ffaecc7d",
     "backend-logic/scripts/sql/MAIN_B5_2026-10-18_aesthetic_public.sql": "c41e0244a11e73d7ef78ae52de742c86841fe7cfa6ccd23203d1f557052b85d6",
     "backend-logic/scripts/sql/MAIN_B5_2026-10-18_aesthetic_public.rollback.sql": "c25fb00b3ebea2cd07204059e95bf5d6f7514b6a403a0a9f0c44ce3d6f4121a0",
-    "rora-frontend/src/platform/composerStages.js": "250ff88546b43df3842f143244c2b7d55b7f767c3c15dab75c45e8833ad668b1",
-    "rora-frontend/src/platform/useComposerStages.js": "cd4e1817ec0d38a0831dda37a8e39f21b8440a955d966857de648b2ba1064a80",
-    "rora-frontend/src/blocks/features/reader/readerWorkFileStage.js": "66f2bbae3d0b3c6e9e3d3928760b0e54b65c01c8d434583bc16f4c232313a0e2",
-    "rora-frontend/src/platform/ComposerRecoveryExit.jsx": "ec78fc8930d41d1ae7c9b20c918849e139b580c9958a91f52a1bc665e0b19321",
+    "rora-frontend/src/platform/composerStages.js": "91e505ca677f8be878d984f637b5d46da2f0d1f8070a544ab320d2987fce5236",
+    "rora-frontend/src/platform/useComposerStages.js": "66bbede93e7433083da3028449ce2f658850272aa8415dee2f53bd4e7a74035a",
+    "rora-frontend/src/blocks/features/reader/readerWorkFileStage.js": "26e0a9146a091ed406f5b0e74e403e0659f7136d8c7cf2f7a004a5bf03df4cc9",
+    "rora-frontend/src/platform/ComposerRecoveryExit.jsx": "b390ff54de74d8f85b7250cdd01c717f28e5e0578d32bfe1865dc602e62511cf",
     "rora-frontend/src/platform/emptyMessageDraft.js": "e5bb5317cf51013832f6dc711b3dcc964bebbb04243523bcfcfcf00d6aaca7c0",
     "rora-frontend/src/verses/authoredPosts.js": "44085f1008b306f9798e752aec4f82d479f5fafff2eeb2dd19e7c2a24b2627c0",
-    "rora-frontend/src/verses/useAuthoredPosts.js": "80fb479ad90af60d15013328e73027aac909b661a23a4ee39f240043d95894b7"
+    "rora-frontend/src/verses/useAuthoredPosts.js": "80fb479ad90af60d15013328e73027aac909b661a23a4ee39f240043d95894b7",
+    "rora-frontend/src/platform/stageTransport.js": "3838c714e6e946c45bb73d3f2e612e8fe0ed657cac80361e812c1d3533734a68"
   }
 }

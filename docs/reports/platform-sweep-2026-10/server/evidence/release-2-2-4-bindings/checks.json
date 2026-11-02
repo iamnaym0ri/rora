@@ -1,0 +1,29 @@
+{
+  "node": "v22.23.4",
+  "serverBase": "67101a60818a2d3e73b604315fafd83aa0ec030b",
+  "client": "3b01193147298def40419770b18b569e76111a3b",
+  "checks": [
+    {
+      "check": "server-only-legal",
+      "exit": 1,
+      "evidence": "server-only-legal.txt"
+    },
+    {
+      "check": "combined-legal",
+      "exit": 0,
+      "evidence": "combined-legal.txt"
+    },
+    {
+      "check": "combined-freeze",
+      "exit": 0,
+      "evidence": "combined-freeze.txt"
+    },
+    {
+      "check": "ciGate",
+      "exit": 0,
+      "evidence": "ciGate.txt"
+    }
+  ],
+  "localClientBuild": "not run; check_go denied client-build-check for server-contract-request",
+  "temporaryViewRemoved": true
+}

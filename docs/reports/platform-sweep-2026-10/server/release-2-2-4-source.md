@@ -140,3 +140,74 @@ No migration, backfill or manual write is needed, since 29 is live. The grant sm
 | protectedTokens flake (P3) | **fixed** (test only; class-checked) |
 | unmounted `getPostInteractions` / `createPostInteraction` (P3) | **fixed** (removed) |
 | PS-FUNC-ADMIN-069 (P3) | open (not trivial) |
+
+## 6. Android 740 binding fold (input #1825)
+
+Task `server-contract-request`, execution `server-mvzloxpq-q4c7n`, 2 Nov 2026.
+This is a fast-forward delta from reviewed server source
+`67101a60818a2d3e73b604315fafd83aa0ec030b` (iMac PASS #1824).
+Android input is exactly `3b01193147298def40419770b18b569e76111a3b`.
+
+**Implemented:** five existing source-binding hashes refreshed and one new binding
+for `rora-frontend/src/platform/stageTransport.js`. The other changed bindings are
+`nativeAttachmentActions.js`, `composerStages.js`, `useComposerStages.js`,
+`readerWorkFileStage.js`, and `ComposerRecoveryExit.jsx`. The complete before/after
+hashes are in `evidence/release-2-2-4-bindings/fold-receipt.json`.
+The copied request is evidence only, under the server report directory; no android
+report or client file is edited on this branch.
+
+All four input artifacts match the supplied SHA-256 values. All **25 unique**
+requested file hashes match the exact client commit; **19 already match** the
+server bindings. The request's historical `instruction`, `candidate`,
+`mergedServer` and contract metadata still describe older work. They were not
+used as authority to alter any contract or release setting: the current approval,
+FINAL_REQUEST_RELEASE224, required hashes and exact client blobs define this fold.
+
+Only `sourceBindings` changes in `release.json`: **356 → 357** entries,
+`activationAllowed=false`, all requirements, policy hashes and effective dates
+unchanged. No backend, migration, endpoint, request/response shape, freeze
+baseline, client product file or deployment guard changes. All accepted facets of
+#1824 carry; this turn does not re-review Android's 740 implementation.
+
+**Verification (C, source/isolated; Node 22.23.4):**
+
+| Check | Result |
+|---|---|
+| Input artifacts and client blobs | 4/4 artifacts, 25/25 hashes |
+| Actual legal artifact guard with Android's source bytes | PASS, 357 bindings |
+| Command Panel freeze in the same temporary combined view | 9813/9813 |
+| `node --test infra/release/ciGate.test.mjs` | 11/11 |
+| Actual legal guard on server-only source | Exactly five requested hash mismatches and new stageTransport.js missing; no other issue |
+| Scope assertion | Exactly six requested bindings differ; no other release field changes |
+
+`verify.py` beside these receipts reproduces the checks. It creates and removes its
+own source-only validation directory inside the managed worktree. Client bytes
+are used only in that disposable view, never carried on the server branch.
+No product test was added for this mechanical fold. Whole backend and migration
+proofs from #1824 carry unchanged; exact-head push CI is read after publication
+and its run/job IDs and conclusions are recorded in the structured handoff.
+The server-only CI exception is limited to this fold in Legal Artifact Integrity
+and the frontend Vite legal guard. Every other job must pass; the final combined
+client/release source must pass every job without exceptions.
+
+`check_go("client-build-check")` was denied: this task allows only
+`backend-dependency-update` and `admin-portal-build`. No local client build was
+run and no guard was bypassed. Android runs its ordinary build after incorporating
+this source; the existing push CI runs as configured. SSH dry-run push succeeded
+before verification; disk had 785 GiB available. No protected credentials were read.
+
+**Proposed state:** PS-FUNC-IOS-740 remains fixed-unverified as Android reported;
+this fold removes its binding dependency only. PS-3.26 remains in_progress.
+Implemented binding work, independent client review, installed/live evidence and
+owner acceptance remain separate. The iMac's native-picker reproduction is
+still separate; this source does not close it. No social action or ledger change.
+
+**Next:** Android incorporates this exact source once, completes guarded ordinary
+build plus exact-head CI, and publishes one cumulative 2.2.4 client-source delta
+from `f147a603bdddcc5e4b3a200181e975c6bc0e6abc`. The iMac reviews only this binding
+delta and carries #1824; coordinator handles client contract/security review.
+Assembly and the release grant remain separate tasks.
+
+MAIN UI TOUCHED: none by server. Android's approved 740 UI changes remain on its
+branch. Skills used: none (direct repository and verification tools).
+No production action, deployment, variable change, migration apply or user email.

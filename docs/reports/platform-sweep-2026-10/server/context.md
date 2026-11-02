@@ -2,7 +2,52 @@
 
 Read this first after any fresh session or retry. Then do the start-of-turn check: if the task's work is already committed and pushed, publish the owed handoff and stop.
 
-## 1. RESUME HERE (updated 2 Nov, exec `server-mvz7dsqb-9bl0g` a2: server-assemble 2.2.3)
+## 1. RESUME HERE (2 Nov, server-mvzloxpq-q4c7n: 2.2.4 binding fold)
+
+- Phase 3, PLATFORM-SWEEP manifest revision 3. Server now runs Codex; no subagents.
+- Current task: `server-contract-request`, input android #1825, commit
+  `3b01193147298def40419770b18b569e76111a3b`; approved scope = ONLY its six legal
+  bindings plus server reports. Base `67101a60818a2d3e73b604315fafd83aa0ec030b`
+  already passed iMac #1824. Prior server handoff #1822; this execution owes ONE
+  `server-source` handoff (causation `9a9b002b-e37e-4931-92a5-0abd1941a824`).
+- Current source = the commit containing this section, fast-forward from 67101a60
+  on `server/platform-sweep-22`; `server/platform-sweep-22-r` also carries the
+  exact source for full push CI. Read the board by execution ID before retrying:
+  if posted, do not repeat the fold or build. No main/prod-pin push.
+- Completed: exactly five existing binding hashes and new `stageTransport.js`;
+  357 bindings, activationAllowed=false. Four input artifact hashes and all 25
+  client request hashes verified; 19 unchanged. No backend/client/migration or
+  other release.json field change. Report: `release-2-2-4-source.md` section 6;
+  evidence: `evidence/release-2-2-4-bindings/` (request, receipt, runnable verifier).
+- Checks: combined legal PASS 357, freeze 9813/9813, ciGate 11/11 on Node22.23.4.
+  Server-only legal fails exactly the five changed hashes + missing new module.
+  Exact-head CI is read after push; its result and IDs belong to this handoff.
+  Only those fold failures in legal/frontend guard are excepted on server-only
+  source. Final client/release CI must be fully green.
+- Local client-build-check denied by check_go (not an allowed action for this
+  task). No local build or bypass. SSH dry-run push passed; disk free 785 GiB.
+- Next: Android incorporates once, ordinary guarded build and exact-head CI,
+  ONE cumulative client-source from f147a603. iMac binding-only delta review
+  carries #1824. Coordinator now reviews client contract/security. Assembly
+  happens only when dispatched; no deploy, variable, production write or email.
+- Release 2.2.4 server repairs already in 67101a60: 732 room-only authority
+  (migration 30; apply only at grant), 070 cleanup preserves storage_access_mode,
+  protectedTokens fixture flake and two unused comment writers removed.
+  Do not redo these proofs: section 1-5 of source report and #1824 carry.
+- Open: 740 native-picker and installed/live proof; 732 room image on both phones;
+  070 cleanup completion live at 2.2.4; P3 portal hold label 069. No new fix in this
+  binding task. PS-3.26 in_progress; no verified/accepted claim for 740.
+- Production per receipts (no new live read): R2.2.3
+  `758c6998e` (full SHA available via git), application receipt b40b21fc;
+  owner backend-live #1807, deploy-verified #1809, both phones installed #1814/#1815.
+  Preserve account 28/30, drafts and social ledgers. No phone action this turn.
+- Legal v2 notice and acceptance stay as recorded; activationAllowed=false until
+  the separate activation grant. Never read the release-only credentials in
+  backend-logic/.env. No user email without specific owner approval.
+
+## Historical context below (superseded where section 1 differs)
+
+## History: interrupted 2.2.3 assembly checkpoint
 
 - **Task:** `server-assemble` for release 2.2.3 (coordinator approval: live R2.2.2 `a69e9868` + server-source `f33abfde` (iMac PASS #1772, #1799) + android client-source `f147a603` (client-contract PASS #1789; parity #1788 source/fixture) + iOS native unchanged `35b27392`). Proposal: `release-proposal-2-2-3.md`; checks: `release-2-2-3/assembly-checks.txt`, `release-2-2-3/pgproofs-assembly.txt`.
 - **Built (this exec, a2, after a1 was interrupted by the host outage):**
