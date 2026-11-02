@@ -1011,3 +1011,10 @@ remainin_progress; live verification and client731/733/A1/A2 remain separate.
 CHANGES REQUIRED, source a0e2b791954248302678fa06d100cd6604259201, delta only from73bce26d. PS-SEC-API-071 non-author privacy accepted on source/fixtures (fixed-unverified); new PS-FUNC-API-734 P2: author removed content remains raw in board previews/detail/saved, reproduced independently on all three. Source suite102/102; reviewer16pass/3fail;356bindings verified against server+eight offered Android blobs. Exact-head CI13green/3split-source failures/2configured skips; combined all-green remains required. #1772 carries for732/070/069 and migrations28/29. No phone or production action.
 
 Full report: server-review-a0e2b791.md; evidence/server-review-a0e2b791/.
+
+
+## 2 November 2026 — client parity f147a603, phone prerequisite
+
+Source/fixture review and the signed development build completed; physical review blocked by WDA initialization timeout (enabling automation mode). No fresh preservation, install, native input or social action. Independent focused55/55, browser14/14 with0external requests; exact-head CI9executed passes/2configured skips. One ordinary mobile+signed Xcode26.3/SDK26.2 build passes; ZIP34f60c1f2d0e83ee5b7bb334295cdc3068864eb4d50e208cbbbd38bb8fc1bed9.731/733 fixed-unverified(source/fixture), physical pending. Reuse artifact after owner resolves device automation and admin-retries imac-mvyzzzzt-hi64h.
+
+Full report: client-parity-f147a603.md; evidence/client-parity-f147a603/.

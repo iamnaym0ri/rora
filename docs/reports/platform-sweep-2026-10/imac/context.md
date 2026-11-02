@@ -1,75 +1,81 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — 2.2.3 server delta needs one owner-view correction
+## 1. RESUME HERE — f147a603 built; physical parity waits for device automation
 
-Phase3 r3 / imac-review-server, execution imac-mvyzb3do-rlw0d.
-Input#1777, causation20036cad-0e0f-4edd-bd35-0d85510a3aa6.
-Reviewed EXACTa0e2b791954248302678fa06d100cd6604259201 from
-origin/server/platform-sweep-22, ONLY73bce26d..a0e2b791. Five artifact hashes exact.
-Prepared ONE CHANGES-REQUIRED/server-review, source=a0e2b791, recipientserver,
-dedup imac-server-review-a0e2b791-r3-v1. On retry first check if that handoff
-already exists; do not repeat completed work. Last delivered source verdict
-#1772 PASS73bce26d at iMac docs commitd4482eb2; last phone handoff#1763 R2.2.2.
-This report/context commit is on ios/platform-sweep; no product code changed.
-All five inherited untracked entries preserved. No server-source merge.
+Phase3 r3 / imac-parity-client, execution imac-mvyzzzzt-hi64h.
+Input#1782, causation ef9ff427-f022-4068-a56e-c5e6e7811e53.
+Exact client f147a603bdddcc5e4b3a200181e975c6bc0e6abc fetched from
+origin/android/platform-sweep. Review ONLY65c5bb7a..f147a603. Three supplied
+artifact hashes exact. Native35b27392b4df3f7147fbccf2111988492968991c equals all42
+native files at client and current iMac HEAD. #1744/#1755 unchanged facets carry.
 
-NEW REQUIRED correction: PS-FUNC-API-734 P2/open. Own removed post5004 added to
-own board91 returns raw caption+media with no removal annotation on all3:
-listBoards, getBoard, getSubAccountSavedPosts. postReaderAccess exempts ownrows
-but callers omit the owner moderation projection. Fix all3, keeping ownheld
-posts renderable, others excluded. Fixture synthetic, no new foreign-viewer
-leak or byte-authorization claim. Independent extension16pass/3fail; source
-focused102/102pass. First reviewer anon401 assertion corrected (publicboard
-may200); final anon hidden-content negative passes. Initial output retained.
+Prepared ONE blocked handoff, dedup imac-parity-f147a603-device-stop-r3-v1.
+On retry, first check whether it was delivered; do not republish or redo work.
+Last delivered handoff#1780 CR servera0e2b791, docs81c088cee; last phone#1763
+installedR2.2.2. This docs checkpoint remains on ios/platform-sweep.
 
-071 nonauthor privacy ACCEPTED source/fixtures, proposedfixed-unverified, NOT
-liveverified. Ownprofile and PostFocus held-owner rules accepted. All5inputhashes
-exact.356bindings match exactserver+8offeredclientblobs at588531a3 (4changed,
-4new),2serverbindingupdates,remaining16requestentriesexact;releasefieldsunchanged,
-activationAllowedfalse. FreezeonlyPOST_CREATED db683bd7->14969fcf. cs6-send.7.
-No new client field. Existing customVerseowner-only centralpolicy preserved.
+WHY STOP: WDA start2026-11-02T08:30:25Z failed to initialize for UI testing:
+"Timed out while enabling automation mode." No screen/prompt was observed.
+No fresh account28 preservation, WebInspector operation, tap, install, social
+mutation or settings/account change. No install-attempt record exists.
+The unsuccessful start wait was stopped; runner exited and USB8100/9100 stopped.
+Finalstatus WDA/runner/forwardsnull. Do not repeatedly restart automation now.
+Owner: unlockiPhone, resolve UIAutomation permission/passcode prompt ONDEVICE
+if shown, returnRoraMainFeed, leaveavailable; then
+admin retry imac imac-mvyzzzzt-hi64h. Never askforpasscode intext.
 
-Exact-head CI:13green,3failure,2configuredpublicschemaSKIPs. Wholebackend
-272files3923/3923;SecurityNode/PGworkflow,embed,portal,protected,syntax,tracked+
-historysecretsgreen. Legal fails exactly8clientfoldpaths;frontendbothrefs fail
-onlyPOST_CREATED9812/9813 pendingclientbytes. No CIexception granted by review;
-combinedsource MUSTbeallgreen. ci.json capturesrun/jobIDs andexactfailurelines.
+COMPLETE SOURCE/FIXTURE: focused55/55; isolated bundled Chromium14/14,zeroexternal
+requests/errors. Authorreceipt normalFeed+ownprofile,independentblobURLs,scope
+negatives,removedprojectionwins;exactcs6-send.7fixture;matchingdirectdelete;
+keyboardvariablegeometry+bottom-zero negative;Readerreturn/recovery/draftbounds.
+This is NOT iPhone certification.731/733 nowfixed-unverified(source/fixture),
+physicalpending.912sourcefacetsaccepted. No newclientdefect found.
+Exact-headCIall3workflowssuccess:9executedjobspass,2configuredskips (standalone
+legal/publicschema). CIandlocalfrontendlegalguardpassed356/356;activationfalse.
+RunIDs41412458865/41412458919/41412620233. FullreleasebranchCIstillrequired.
 
-CARRY #1772 unchanged:732/070/069,migrations28/29,rollback/runtimeproofs and
-portalartifact. No newmigration inthisdelta.732 remainsfixed-unverified.
-Local source .b6-builds/server-review-a0e2b791/source; dependencycache symlink,
-no install/build. No prodSQL/env/deploy/useremail/socialaction/phoneflow.
-Full report server-review-a0e2b791.md; evidence/server-review-a0e2b791/.
-Skills:none;GitHubconnectorread-only. MAIN UI TOUCHED:none. PhoneWDAstopped.
+ONE BUILD COMPLETE, REUSE IT onretry. check_go ios-build GO at eachbuildstage;
+exact-locknpmci;ordinarymobilebuild,cap-sync,signedDebugxcodebuildallPASS.
+Xcode26.3(17C529)/SDK26.2;1.0.0(1),iPhoneonly,normaloriginhttps://rorasocial.com.
+Strictdeepcodesign;SIWA+DeclaredAgeRange;154assets;15privacytypesinclPhoneNumber.
+Source/DerivedData/private scripts in .b6-builds/parity223-f147a603/.
+ZIP .b6-builds/parity223-f147a603/Rora-f147a603.app.zip
+sha25634f60c1f2d0e83ee5b7bb334295cdc3068864eb4d50e208cbbbd38bb8fc1bed9.
+App7b21bf8bea1d4f0e05ccb215cb23ecb63c61dd39d94e338edca0d008059ee410;
+dylib3f54f972248cf3cfcc000de3679134af48e556ae082b661ce94d81a0bfae0b2a.
+Signed-build.json has completeassets/hashes. Noarchive/ASC/validation/upload.
+Report client-parity-f147a603.md; evidence/client-parity-f147a603/.
+Skills:rora-iphone,GitHubread-onlyCI. MAIN UI TOUCHED:noneauthored;reviewedapproved
+LookIntoemptydraftcleanup only. Five inheriteduntrackedentriesintact.
 
-## 2. Next steps and open delivery work
+## 2. Next steps, open corrections and gates
 
-Server fixes734 on all3owner projections, explicit removal annotation/redaction
-fixtures plus heldownretention+nonauthordenials,refreshesaffectedbindings,
-publishesoneexactdelta. Accepted071privacy/fold/focus facets carry unless touched.
-Do not rerun732/070/069migrationreview without a change. Noownerstep needed.
-PS-3.01/3.11/3.26 remainin_progress. Sourceacceptance is not installed/liveclosure.
+Afterownerstep: reuseartifact, no second build. StartWDA; stoponprompt/otherapp.
+Freshreadaccount28/currentinstalledassets, alljournalrows/push/drafts/failedactions
+andpendingwork BEFOREinstall. Comparewithcurrentstate, notjustoldsection3hash.
+check_go ios-install, then ONE in-place install (noattemptyet). Verifyassets and
+preservationafter. Check733 emptyroomnativekeyboard/composer visible+safearea,
+then731 onebenignownpostdirectfocusdeletioncloses. Existingjoinedtestsurfaces,
+generatedfiles,textprefix[sweep-test],noMainpost/noothercounterparty. Ledgerand
+reversepost. Preserveoriginalownerdata;nosocialreplays. Check touchedlabels/text
+size ifsafe;restoreanythingchanged. ReturnFeedandstopWDA. Publishoneclient-parity
+verdict on exactf147a603; do notsilentlyadvancecommit. NoAppleID/consent/calls.
 
-Android incorporatesserver+offeredclient588531a3. Review cumulativeclient-source
-only when dispatched; combinedCIallgreen,ownergrant/deployverified,thenphones.
-731direct-focusdeletion,733keyboard,R222-A1authorfeedinsertion/A2mediarendering
-and A3/A4 remain awaitingthatphysicalverification. No install inthisreview.
-Preserve#286:everyholdnormalpostedtoauthor,othersnothinguntilclear;removedown
-showsgenericnotice.066posts+rooms+LookIntopresend carry. Singlewriterterritories.
+LiveAPIstillR2.2.2a69e9868:732roomimagefixnotdeployed; roommedia404notnewclientbug.
+Authorheldserverread/invisibility+roomimage needlater2.2.3grant/installs. Separate
+server734CR#1780 stillopen: boardpreview/detail/saved authorremovedcontentneeds
+ownerprojection. Don'tfix/re-reviewbackendinclientparitytask.
+071 privacy sourceacceptance and bindings/focus accepted#1780;#1772 carries
+732/070/069,migrations28/29,rollback/runtimeproofs andportal.732fixed-unverified.
+Anyserver734followupneedsitsowndeltareview. Noownerdecisionneededfor734.
 
-Server2.2.3grant:migrations28then29,sensitive/prereqhashes+counts+storageproof,
-expectedoperationalbackfill;guardedAPI,web,phonesasassembled. Onlyownergrant
-permitsprodwrites. Live732proof:onebenignroomimagefrommintedserverURLonbothphones.
-070schedulercomplete+catalogreceipt;069operationalrowsettled. No replayofdeleted
-smokecontent. No owneracceptance or releasecompletionclaimed.
+PS-3.11/3.26remainin_progress. Clientphysicalblockedisnotreleaseapproval.
+Server2.2.3grant:migrations28then29,guardedAPI,assembledweb/phones;operatoronly.
+PriorR2.2.2post3500,roomfb50206e-619a-4715-92de-7c4737334b95 and
+LookIntode144e99-e079-4841-b123-e54ec718cdfa alreadycreated/deletedonce;
+DO NOTREPLAY. Release222receipt/evidencerecords fullcleanup.722sourceproofcarry.
 
-R2.2.2phoneproofalreadydone:generatedpost3500,
-roomfb50206e-619a-4715-92de-7c4737334b95,LookIntode144e99-e079-4841-b123-e54ec718cdfa
-createdonce/deletedonce;notimeout/resend. release222-iphone-receipt.md+evidence
-recordpickstaging+consumptionwithoutreupload. LookIntoPNG200;room404caused732.
-722fixed-unverified(noforcedunknownretry). No newphoneaccessneededforthisreview.
-
-## 3. Installed artifact and preservation
+## 3. Last known installed artifact and preservation (prior receipt; fresh read pending)
 
 Xcode26.3/iOSSDK26.2; ordinary Debug1.0.0(1),iPhoneonly,com.rorasocial.app.
 Strictdeep codesign passes; SIWA+DeclaredAgeRange entitlements.15privacytypes incl

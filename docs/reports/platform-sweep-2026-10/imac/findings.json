@@ -653,13 +653,16 @@
       "docs/reports/platform-sweep-2026-10/imac/evidence/release222/post-remove-outcome.json",
       "docs/reports/platform-sweep-2026-10/imac/evidence/release222/private-screenshot-index.json",
       "rora-frontend/src/verseNav.jsx:5144 @ a69e98682a25c5ad6f5e21218ba994c8e9228e5b",
-      "docs/reports/platform-sweep-2026-10/imac/release222-iphone-receipt.md @ report commit"
+      "docs/reports/platform-sweep-2026-10/imac/release222-iphone-receipt.md @ report commit",
+      "C/I: independent source/fixture parity @f147a603bdddcc5e4b3a200181e975c6bc0e6abc (base65c5bb7a); focused55/55, isolated browser14/14. Signed development artifact prepared, not installed: WDA automation initialization timeout prevents fresh preservation and physical verification.",
+      "docs/reports/platform-sweep-2026-10/imac/client-parity-f147a603.md",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-f147a603/"
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "R221-A2"
     ],
-    "proposed_fix": "Android: reconcile deletion against the active routed post identity as well as routeState postFocus; retain protection against closing a different post on a late deletion.",
+    "proposed_fix": "Android: reconcile deletion against the active routed post identity as well as routeState postFocus; retain protection against closing a different post on a late deletion. Current f147a603 source/fixture correction independently accepted; physical parity pending owner UI Automation prerequisite and one in-place install. Do not mark live/installed verified.",
     "owner_decision_needed": false
   },
   {
@@ -697,11 +700,14 @@
       "docs/reports/platform-sweep-2026-10/imac/evidence/release222/room-native-empty-keyboard.json",
       "docs/reports/platform-sweep-2026-10/imac/evidence/release222/private-screenshot-index.json",
       "rora-frontend/src/verses/aestheticPhone/AestheticPhoneMessages.jsx:2122 @ a69e98682a25c5ad6f5e21218ba994c8e9228e5b",
-      "docs/reports/platform-sweep-2026-10/imac/release222-iphone-receipt.md @ report commit"
+      "docs/reports/platform-sweep-2026-10/imac/release222-iphone-receipt.md @ report commit",
+      "C/I: independent source/fixture parity @f147a603bdddcc5e4b3a200181e975c6bc0e6abc (base65c5bb7a); focused55/55, isolated browser14/14. Signed development artifact prepared, not installed: WDA automation initialization timeout prevents fresh preservation and physical verification.",
+      "docs/reports/platform-sweep-2026-10/imac/client-parity-f147a603.md",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-f147a603/"
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "Android/iMac: investigate shared room composer keyboard viewport placement; preserve native outer-scroll hold and verify actual native focus/typing/dismissal. This is separate from verified Settings719.",
+    "proposed_fix": "Android/iMac: investigate shared room composer keyboard viewport placement; preserve native outer-scroll hold and verify actual native focus/typing/dismissal. This is separate from verified Settings719. Current f147a603 source/fixture correction independently accepted; physical parity pending owner UI Automation prerequisite and one in-place install. Do not mark live/installed verified.",
     "owner_decision_needed": false
   },
   {
