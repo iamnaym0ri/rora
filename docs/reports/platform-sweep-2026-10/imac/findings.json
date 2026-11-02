@@ -684,11 +684,12 @@
       "D/I/C: migration28 independently accepted @73bce26d5e376b37fd4cc7bfb8260de890df593e, server review base a69e9868. Exact proof10/10; reviewer extension13groups (104 byte/API comparisons, all predefined Verses1-4, custom equivalence and independent negatives); PG18.4 local, PG17 CI. Live/phone fix not yet verified.",
       "docs/reports/platform-sweep-2026-10/imac/server-review-73bce26d.md",
       "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-73bce26d/",
-      "P2/I LIVE recurrence exactR758c6998: roomstage09cfb132-70f0-4897-9ffd-c1b46306a76e/0 stored before one Send; message44ddcf1d-49f3-4751-9fd1-6925f44ef6cf released/full since17:20:31.102302Z. Unchanged server-issued image URL returns404 at17:20:52.864Z (JSON38bytes); screenshot Image unavailable. DELETE20017:22:09.458566 host; room list excludes ID/caption17:22:11.461 device. evidence/release223/{room-media-result,room-publication,room-deleted}.json. No retry or host substitution."
+      "P2/I LIVE recurrence exactR758c6998: roomstage09cfb132-70f0-4897-9ffd-c1b46306a76e/0 stored before one Send; message44ddcf1d-49f3-4751-9fd1-6925f44ef6cf released/full since17:20:31.102302Z. Unchanged server-issued image URL returns404 at17:20:52.864Z (JSON38bytes); screenshot Image unavailable. DELETE20017:22:09.458566 host; room list excludes ID/caption17:22:11.461 device. evidence/release223/{room-media-result,room-publication,room-deleted}.json. No retry or host substitution.",
+      "D/C: migration30 independently accepted @67101a60818a2d3e73b604315fafd83aa0ec030b. Exact room proof10/10; independent extension15/15,350 actual API-resolver/byte comparisons,294 unchanged channel/legacy answers, all predefined Verses1-4 and custom staged/multipart positives, drift/rollback/runtime-role negatives. LocalPG18.4; exact-headPG17 CI green. server-review-67101a60.md and evidence/server-review-67101a60/. Live gateway and phone proof remain pending; earlier phone404 evidence retained."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "Server: correlate the new controlled stage/message on deployed R758c6998 and fix the remaining media resolver path. Migration28 source/DB pass alone does not close this reproduced phone404. No replay of either deleted room test.",
+    "proposed_fix": "Apply reviewed migration30 with the 2.2.4 owner grant, verify live v4 md5/grants/runtime read, and prove one new benign room-only image renders for both owner-controlled member accounts before reversing it. No replay of deleted tests. Source acceptance alone does not close the live finding.",
     "owner_decision_needed": false
   },
   {

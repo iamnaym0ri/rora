@@ -1,8 +1,53 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — 740 native-picker task blocked BEFORE selection
+## 1. RESUME HERE — server 2.2.4 review complete
 
-Current execution `imac-mvzkaqle-z45j7`, attempt1, task imac-fix-release,
+Execution imac-mvzl0eqg-8t7y3, task imac-review-server, PLATFORM-SWEEP r3.
+Input #1822 / causation59d2cdb9-9896-4a92-8c39-c5efd3ab252c.
+REVIEW-PASS prepared on exact67101a60818a2d3e73b604315fafd83aa0ec030b,
+server/platform-sweep-22, delta ONLY b40b21fc30386e5422b9401e5159f7da28f3b8df..67101a60.
+Remote source fetched; all four input artifact hashes verified. No product edit.
+Report server-review-67101a60.md; evidence/server-review-67101a60/.
+Last published handoff before this review: blocked#1821, docs commit
+b70976f6456391f58d75587696bff22050443af9. Review docs are the commit containing
+this context; dedup imac-server-review-67101a60-r224. On retry FIRST check that
+handoff's delivery; do not repeat the review or post a different verdict.
+
+Completed: exact candidate SQL proofs10/10 room and9/9 resource on disposable
+PG18.4; reviewer extensions15/15 and11/11.350 byte/API resolver comparisons,
+zero extra byte grants;294 channel/legacy answers unchanged. All predefined
+Verses1-4 and custom positives; malformed/private/role/block/erasure/copyright
+negatives; drift refusal, rollback and service_role proofs.070 both enum modes,
+repeat scrub, captured AFTER function hashes and behavior pass. Exact-head CI
+five successful runs,16 successful jobs,two configured Public Schema Exposure
+Gate skips,no red. Whole3958/3958,protected80/80; PG17 in CI. No local exact-lock
+Vitest claim. Helpers use private snapshot .b6-builds/server-review-67101a60.
+No production or phone action. MAIN UI TOUCHED:none. Skills:none; GitHub read-only.
+
+## 2. Next step and binding state
+
+Server/coordinator consume the exact67101a60 pass for2.2.4 assembly when the
+separate Android740 source is reviewed. No contracts,shared client,legal bindings
+or native changes in this server delta; activationAllowed remainsfalse.
+732 and070 are fixed-unverified at source/DB; release grant must apply30, verify
+liveMD5/grants/runtime, complete070 steps, then both phones prove a new benign
+room-only image. No install or production action is authorized by this review.
+731/#286 fresh post proof and740 native-picker checkpoint remain separate.
+
+## 3. Open items and do not redo
+
+PS-FUNC-IOS-732 source accepted but live proof pending; previous404s retained.
+PS-FUNC-API-070 source accepted, live outstanding steps not yet complete.
+PS-FUNC-IOS-740 open; native cause unproven; Android owns shared fix.
+PS-FUNC-ADMIN-069 outside this delta. PS-3.01/PS-3.11/PS-3.26 in_progress.
+Do not repeat passed source/fixture checks, alter product territory, run a phone
+flow in a review turn, or interpret this pass as owner acceptance or deployment.
+The phone checkpoint below is unchanged, including its pending draft and need
+for a separate owner-ready retry. Five inherited untracked entries remain.
+
+## 4. Carried phone checkpoint — previous task 740 blocked BEFORE selection
+
+Previous execution `imac-mvzkaqle-z45j7`, attempt1, task imac-fix-release,
 PLATFORM-SWEEP r3. Input release-findings#1817, causation
 1a953278-0347-49d5-970f-689d5149fea8. Prior completed install#1814 is unchanged.
 InstalledR758c6998ea84b949c58b2170a53b20fbe8b2620d, clientf147a603,
@@ -31,7 +76,7 @@ before newdraftDiscard; refused input. QueuedExit lookup sentnoinput. No retry,
 reactivation or tap afterward. Finalreadonlyscreen showsRora's Discard this
 draft? dialog. PHONE NOT AT FEED. WDA/runner/8100/9100 stopped.
 
-## 2. Exact next step
+### 4.1 Next phone step (separate dispatch only)
 
 Owner: save evidence/740-native-picker/sweep-test-740-native.png to iPhonePhotos;
 keepRora awake at existingdraftconfirmation, then adminretry
@@ -48,7 +93,7 @@ Do not attempt to clear stage metadata bydirectjournalwrites. Existing stage
 may allocate slot1 under same operation oncurrentR. Do not replay slot0.
 No stage is yet allocated fornewcaption-onlydraft.
 
-## 3. Current preservation and carried proofs
+### 4.2 Last preservation and carried proofs
 
 Final18:10:14.816Z account28/me200,entryindex-D6nuTAgY.js,composepath,
 DIVfocus,onediscarddialog,nokeyboard. Working=durable
@@ -77,7 +122,7 @@ Nativephotoscreens stayprivate,nevercommit. LocalPNGonlyfixturemaybeshared.
 Report/details740-native-picker-checkpoint.md. MAIN UI TOUCHED:noneauthored.
 Skill:rora-iphone. PS-3.11/PS-3.26in_progress. Fiveinheriteduntrackedentriesheld.
 
-## 4. Other open items and what not to redo
+## 5. Other open items and what not to redo
 
 
 703 OPEN: signed capability present; Apple login and O16 deletion/revocation

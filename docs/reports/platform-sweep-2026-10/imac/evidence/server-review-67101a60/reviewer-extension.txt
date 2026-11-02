@@ -1,0 +1,77 @@
+  const { createChannelHubChatAuthority } = await import('../verseArch/services/channelHubChatAuthority.js');
+  const api = createChannelHubChatAuthority({ model: {
+    fetchVerseById: id => one('SELECT * FROM verses WHERE verse_id=$1',[id]),
+    getVerseRoomById: ({roomId}) => one('SELECT * FROM verse_chat_rooms WHERE id=$1',[roomId]),
+    getVerseChannelById: ({channelId}) => one('SELECT * FROM verse_chat_channels WHERE id=$1',[channelId]),
+    fetchActiveMembership: (verseId,userId) => one("SELECT * FROM verse_memberships WHERE verse_id=$1 AND user_id=$2 AND status='active'",[verseId,userId]),
+    isRoomMember: async ({roomId,userId}) => !!await one("SELECT 1 FROM verse_chat_room_members WHERE room_id=$1 AND user_id=$2 AND status='active'",[roomId,userId]),
+    hasActiveChannelGrant: async ({channelId,userId,verseId}) => !!await one("SELECT 1 FROM verse_chat_channel_grants WHERE channel_id=$1 AND user_id=$2 AND verse_id=$3 AND status='active'",[channelId,userId,verseId]),
+  }});
+  let compared=0;
+  async function subset(key, verseId, roomId, channelId, viewers=VIEWERS) {
+    for (const userId of viewers) {
+      let apiAllowed=true;
+      try { await api({requestVerseId:verseId,actorUserId:userId,roomId,channelId,action:'read',requireChannel:channelId!=null}); }
+      catch {apiAllowed=false;}
+      const byteAllowed=await may(OBJ[key],userId);
+      assert.ok(!byteAllowed || apiAllowed,`${key}: viewer ${userId} gained bytes denied by API`); compared++;
+    }
+  }
+  await check('I1 actual API resolver vs byte authority: original and malformed room/channel coordinates, all viewers',async()=>{
+    for (const [key,v,r,c] of [['ro',1,2,null],['roPriv',1,3,null],['roInactive',1,4,null],['roOtherVerseRoom',1,61,null],['chDangling',1,2,999],['chForeignRoom',1,2,7],['pub',1,2,5],['mod',1,2,6],['cRo',140,61,null],['cRoPriv',140,62,null]]) await subset(key,v,r,c);
+    await roomImage('channelNoRoom',{room:null,channel:5});
+    await subset('channelNoRoom',1,null,5);
+    for(const viewer of VIEWERS)assert.equal(await may(OBJ.channelNoRoom,viewer),false);
+  });
+  await check('I2 owner membership is required; private-room grants and moderator role do not bypass room membership',async()=>{
+    await db.query("UPDATE verse_memberships SET status='banned' WHERE verse_id=140 AND user_id=30");
+    await subset('cRo',140,61,null);assert.equal(await may(OBJ.cRo,30),false);
+    await db.query("UPDATE verse_memberships SET status='active' WHERE verse_id=140 AND user_id=30");
+    await db.query("INSERT INTO verse_chat_channel_grants(verse_id,channel_id,user_id,status) VALUES(1,7,31,'active')");
+    await subset('roPriv',1,3,null);assert.equal(await may(OBJ.roPriv,31),false);
+    await db.query("UPDATE verse_chat_room_members SET status='left' WHERE room_id=3 AND user_id=36");
+    await subset('roPriv',1,3,null);assert.equal(await may(OBJ.roPriv,36),false);
+    await db.query("UPDATE verse_chat_room_members SET status='active' WHERE room_id=3 AND user_id=36");
+    await db.query("UPDATE verse_memberships SET role='admin' WHERE verse_id=1 AND user_id=30");
+    await subset('ro',1,2,null);assert.equal(await may(OBJ.ro,30),false);
+    await db.query("UPDATE verse_memberships SET role='member' WHERE verse_id=1 AND user_id=30");
+  });
+  await check('I3 every predefined Verse1-4 and custom Verse140: staged and multipart room-only images serve members, refuse outsiders',async()=>{
+    for(const [v,type] of [[1,'aesthetics'],[2,'tech'],[3,'anime'],[4,'car']]){
+      await db.query("INSERT INTO verses(verse_id,owner_user_id,slug,template_key,visibility,status,is_predefined) SELECT $1,NULL,$2,$2,'public','active',true WHERE NOT EXISTS (SELECT 1 FROM verses WHERE verse_id=$1)",[v,type]);
+      const persona=v===1?1:1000+v;
+      if(v!==1){
+        await db.query("INSERT INTO verse_sub_accounts(id,user_id,verse_id,versetype,acc_settings) VALUES($1,28,NULL,$2,'{}')",[persona,type]);
+        await db.query("INSERT INTO verse_memberships(verse_id,user_id,status,role,subaccount_id) VALUES($1,28,'active','member',$2),($1,30,'active','member',NULL)",[v,persona]);
+      }
+      await db.query("INSERT INTO verse_chat_rooms(id,verse_id,name,is_private,status) VALUES($1,$2,'reviewer',false,'active')",[100+v,v]);
+      for(const path of ['staged-v1','multipart']){
+        const key=`v${v}_${path}`;await roomImage(key,{persona,verseType:type,room:100+v,channel:null,path});
+        assert.equal(await may(OBJ[key],28),true,key+' sender');assert.equal(await may(OBJ[key],30),true,key+' member');
+        assert.equal(await may(OBJ[key],35),false,key+' outsider');await subset(key,v,100+v,null);
+      }
+    }
+    for(const path of ['staged-v1','multipart']){
+      const key=`custom_${path}`;await roomImage(key,{owner:30,persona:900,verseType:'aesthetic_club',room:61,channel:null,path});
+      assert.equal(await may(OBJ[key],31),true);assert.equal(await may(OBJ[key],35),false);await subset(key,140,61,null);
+    }
+  });
+  await check('I4 room-only erasure, storage fence, copyright and reverse block remain fail-closed',async()=>{
+    await db.query("INSERT INTO media_storage_fences(bucket,object_key,epoch,state,updated_at) SELECT bucket,object_key,1,'removing',now() FROM owned_media_objects WHERE id=$1",[OBJ.ro]);
+    for(const v of VIEWERS)assert.equal(await may(OBJ.ro,v),false);await db.query("DELETE FROM media_storage_fences WHERE object_key=(SELECT object_key FROM owned_media_objects WHERE id=$1)",[OBJ.ro]);
+    await db.query("INSERT INTO media_erasure_ledger(bucket,object_key,request_id,removed_at) SELECT bucket,object_key,1,now() FROM owned_media_objects WHERE id=$1",[OBJ.ro]);
+    for(const v of VIEWERS)assert.equal(await may(OBJ.ro,v),false);await db.query("DELETE FROM media_erasure_ledger WHERE object_key=(SELECT object_key FROM owned_media_objects WHERE id=$1)",[OBJ.ro]);
+    await db.query("INSERT INTO copyright_use_restrictions(case_reference,source_table,source_id,object_scope,active,created_at) VALUES('reviewer','verse_chat_messages',$1,$2,true,now())",[MSG.ro,OBJ.ro]);
+    for(const v of VIEWERS)assert.equal(await may(OBJ.ro,v),false);await db.query("DELETE FROM copyright_use_restrictions WHERE case_reference='reviewer'");
+    await db.query("INSERT INTO user_blocks(user_id,blocked_user_id,kind) VALUES(30,28,'block')");
+    assert.equal(await may(OBJ.ro,30),false);await db.query("DELETE FROM user_blocks WHERE user_id=30 AND blocked_user_id=28");
+    assert.equal(await may(OBJ.ro,30),true);
+  });
+  await check('I5 post-apply drift makes rollback refuse without changing the function',async()=>{
+    const def=(await one(`SELECT pg_get_functiondef('public.${V4}'::regprocedure) d`)).d;
+    await db.query(def.replace('DECLARE o owned_media_objects;','DECLARE o owned_media_objects; /* independent drift */'));
+    const drift=await md5Of();assert.notEqual(drift,cells.patchedMd5);
+    const error=await errorOf(db.query(rollback));assert.match(error?.message||'',/rollback refused/);assert.equal(await md5Of(),drift);
+    await db.query(def);assert.equal(await md5Of(),cells.patchedMd5);
+  });
+  process.stdout.write(`API comparison: ${compared} byte/API decisions, zero byte grants refused by API\n`);

@@ -1,5 +1,14 @@
 # PLATFORM-SWEEP — iMac report
 
+**Current server delta: REVIEW-PASS on 67101a60 (2.2.4).**
+[server-review-67101a60.md](server-review-67101a60.md) accepts exactly
+b40b21fc..67101a60: migration30/732, the070 scrub and two P3s. Independent
+disposable proofs10/10 and9/9; extended15/15 and11/11, including350 actual
+API/byte comparisons and captured AFTER triggers. Exact-head CI: five successful
+runs,16 green jobs,two configured schema skips,no red.732/070 remain
+fixed-unverified pending live release proof. No phone or production action.
+Earlier summaries below are historical; this review and current context govern.
+
 **Current delta parity: REVIEW-PASS on65c5bb7a, source/fixture only.**
 [client-parity-65c5bb7a.md](client-parity-65c5bb7a.md) accepts the068 recovery
 and Showcase copy delta from7dfa382b. Independent76/76 Node and31/31 desktop
