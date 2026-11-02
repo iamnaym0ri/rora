@@ -119,5 +119,6 @@
   },
   "changes": {
     "composer-stage-2026-11-01.2": "PS-FUNC-API-728: one consuming parent per composer stage, enforced by the database with the parent insert (migration 26); the 409 answer for a raced stage; same-key races replay. No client field changes: the client already treats 409 media_upload_key_conflict as 'stage the file again'."
-  }
+  },
+  "readerWorkFile": "Reader work FILES (PDF, text, Markdown, CSV, JSON, images up to 12 MiB, via Resource Core) are NOT composer stages: they have their own private stage, reader-work-file-stage-2026-11-01.1 (reader-work-file-stage-contract.json). This contract's version and responses are unchanged."
 }

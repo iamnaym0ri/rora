@@ -1,0 +1,18 @@
+PASS negative control (before 27): two works that claim one stage BOTH commit and the stage stays a stage
+PASS apply 27: definer function with a pinned search_path, no API EXECUTE; AFTER INSERT OR UPDATE OF metadata row trigger on rora_posts
+PASS create consumes its own clean stage in the same transaction: library row, visibility public, consumedBy = the work
+PASS visibility mapping is the upload-at-Publish one: private -> owner_only, followers -> members
+PASS a stage still in its first check is consumable and STAYS held (removed + pending) until its own admission releases it
+PASS race: of two works claiming one stage the first commits, the second is refused reader_work_file_stage_used (nothing of it written)
+PASS race with a rollback: if the first work rolls back, the waiting second consumes the stage
+PASS refused, nothing written: another account's stage, another Verse's, a discarded one, a refused file, an unreferenced, null or malformed claim
+PASS a stage is never an ordinary reference: unclaimed in Reader, Atlas, Discovery Loop or as a cover is reader_work_file_stage_unclaimed
+PASS ordinary references pass unchanged: library rows and an already consumed work file (a later work may reference it)
+PASS edit (UPDATE): adding a claim consumes; a later save that keeps it, and an unrelated metadata write, consume nothing new
+PASS discard vs publish: the owner's Remove (conditional update on a stage) wins the lock, the waiting publish is refused unavailable
+PASS publish vs discard: a publish that holds the lock wins; the Remove then matches no stage (0 rows) and the work keeps its file
+PASS rollback (lock-first): retires never-published stages (deleted, removal queued), skips a hidden account's, keeps consumed files, drops the rule
+PASS the rollback's lock comes first: a work write in flight holds it off until it commits
+
+all steps passed
+exit=0

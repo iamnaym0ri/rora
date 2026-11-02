@@ -111,7 +111,8 @@ jobs:
             tests/mediaPrescreen.pgproof.mjs \
             tests/mediaRecheck.pgproof.mjs \
             tests/hubReceiptTombstones.pgproof.mjs \
-            tests/composerStageConsumers.pgproof.mjs; do
+            tests/composerStageConsumers.pgproof.mjs \
+            tests/readerWorkFileStages.pgproof.mjs; do
             echo "::group::$proof"
             node "$proof"
             echo "::endgroup::"

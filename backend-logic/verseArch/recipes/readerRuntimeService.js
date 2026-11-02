@@ -31,6 +31,13 @@ import {
   commitProfileImageResourceChange,
   createProfileImageResource,
   discardProfileImageResource,
+  discardReaderWorkFileStage,
+  noteReaderWorkFilesPublished,
+  readReaderWorkFileStage,
+  readerWorkFileStageError,
+  resolveReaderWorkFileClaims,
+  stageReaderWorkFile,
+  READER_WORK_FILE_STAGE_CONTRACT,
   resolveProfileImageRenditions,
   validateProfileImageResources,
 } from "../resources/verseResourceService.js";
@@ -722,6 +729,40 @@ export async function discardReaderProfileMedia({ verseId, userId, resourceId })
     );
   }
   return { discarded: true, cleanupStatus: result.cleanupStatus || "complete" };
+}
+
+// R222-READER-RESOURCE-STAGE (reader-work-file-stage-2026-11-01.1): the Reader owner's private work-file stages.
+// The owner authority runs first (the routes call `authorizeReaderWorkFileStage` before multer buffers any
+// bytes, and these again after); Resource Core then re-checks its own create authority and owns the lifecycle.
+export async function authorizeReaderWorkFileStage({ verseId, userId }) {
+  return resolveReaderRuntimeAuthority({ verseId, userId, requireOwner: true });
+}
+
+function readerStageResult(result, fallbackCode) {
+  if (!result?.ok) {
+    throw new ReaderRuntimeError(result?.code || fallbackCode, result?.error || "That work file is unavailable.",
+      result?.httpStatus || 400, result?.details || null);
+  }
+  const { ok: _ok, ...answer } = result;
+  return { contract: READER_WORK_FILE_STAGE_CONTRACT, ...answer };
+}
+
+export async function stageReaderWorkFileForOwner({ verseId, userId, operationId, file, title }) {
+  const context = await authorizeReaderWorkFileStage({ verseId, userId });
+  return readerStageResult(await stageReaderWorkFile({ verseId: context.verseId, userId: context.userId },
+    { operationId, file, title }), "READER_WORK_FILE_INVALID");
+}
+
+export async function readReaderWorkFileStageForOwner({ verseId, userId, operationId }) {
+  const context = await authorizeReaderWorkFileStage({ verseId, userId });
+  return readerStageResult(await readReaderWorkFileStage({ verseId: context.verseId, userId: context.userId },
+    { operationId }), "UPLOAD_STATUS_UNAVAILABLE");
+}
+
+export async function discardReaderWorkFileStageForOwner({ verseId, userId, operationId }) {
+  const context = await authorizeReaderWorkFileStage({ verseId, userId });
+  return readerStageResult(await discardReaderWorkFileStage({ verseId: context.verseId, userId: context.userId },
+    { operationId }), "READER_WORK_FILE_UNAVAILABLE");
 }
 
 async function fetchOwnerSubaccount(context) {
@@ -1564,6 +1605,7 @@ export async function mutateReaderWork({ verseId, userId, workId, operation, bod
   const existingReader = isObject(existing.metadata?.reader) ? existing.metadata.reader : null;
   let patch = {};
   let editGate = null;
+  let newStageClaims = [];
   if (operation === "feature") {
     if (typeof body.featured !== "boolean") {
       throw new ReaderRuntimeError("READER_MUTATION_INVALID", "Featured must be a boolean.", 400);
@@ -1589,6 +1631,20 @@ export async function mutateReaderWork({ verseId, userId, workId, operation, bod
     // Preserve unknown/future-safe Reader siblings; the normalizer owns known
     // fields, and the SQL authority independently preserves lifecycle fields.
     const nextReader = { ...existingReader, ...reader };
+    // R222-READER-RESOURCE-STAGE: a reference this edit ADDS that is the owner's own work-file stage is claimed
+    // here (server-owned `stageClaims`; the database consumes it with the write, migration 27). The edit
+    // authority (mutate_reader_work_v1) accepts only clean references, so a stage still being checked is
+    // 409 READER_WORK_FILE_PENDING: the client saves again once its status reads clear.
+    const previousIds = new Set((Array.isArray(existingReader?.resourceIds) ? existingReader.resourceIds : []).map((id) => String(id).toLowerCase()));
+    const addedIds = (Array.isArray(nextReader.resourceIds) ? nextReader.resourceIds : []).map(String).filter((id) => !previousIds.has(id.toLowerCase()));
+    const claims = await resolveReaderWorkFileClaims({ verseId: context.verseId, userId: context.userId },
+      { resourceIds: addedIds, allowPending: false });
+    if (!claims.ok) throw new ReaderRuntimeError(claims.code, claims.error, claims.httpStatus || 409, claims.details || null);
+    if (claims.stageIds.length) {
+      const prior = Array.isArray(existingReader?.stageClaims) ? existingReader.stageClaims.map(String) : [];
+      nextReader.stageClaims = [...new Set([...prior, ...claims.stageIds])];
+      newStageClaims = claims.stageIds;
+    }
     patch = { body: nextBody, visibility, reader: nextReader };
     // ── The publication gate, for an edit ──
     // The generic create path and this typed edit screen the merged body and
@@ -1629,8 +1685,17 @@ export async function mutateReaderWork({ verseId, userId, workId, operation, bod
     p_operation: operation,
     p_patch: rpcPatch,
   });
-  if (error) throw error;
+  if (error) {
+    // Migration 27 refused a claimed stage (another work consumed it, or it was discarded meanwhile): nothing
+    // was written. A same-key edit never reaches this (the RPC serialises it and replays first).
+    const stageRefusal = readerWorkFileStageError(error);
+    if (stageRefusal) throw new ReaderRuntimeError(stageRefusal.code, stageRefusal.error, stageRefusal.httpStatus, stageRefusal.details || null);
+    throw error;
+  }
   const semantic = mapMutationOutcome(Array.isArray(data) ? data[0] : data);
+  if (newStageClaims.length && !semantic.replayed) {
+    void noteReaderWorkFilesPublished({ verseId: context.verseId, userId: context.userId }, { resourceIds: newStageClaims, workId: existing.id });
+  }
   const accepted = isObject(semantic.result) ? semantic.result : {};
   const acceptedReader = isObject(accepted.reader) ? accepted.reader : existingReader;
   // Track A / A2c — a work written privately and made visible later publishes

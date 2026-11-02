@@ -30,6 +30,10 @@ import {
   updateReaderMemberProfile,
   updateReaderNotes,
   uploadReaderProfileMedia,
+  authorizeReaderWorkFileStage,
+  discardReaderWorkFileStageForOwner,
+  readReaderWorkFileStageForOwner,
+  stageReaderWorkFileForOwner,
 } from "./readerRuntimeService.js";
 
 const router = express.Router();
@@ -230,6 +234,55 @@ router.delete(
     } catch (err) { return sendFailure(res, err, "reader.profile.media.discard"); }
   },
 );
+
+// R222-READER-RESOURCE-STAGE (reader-work-file-stage-2026-11-01.1): the Reader owner stages a work file the
+// moment it is picked, reads its status, and removes a stage the draft no longer uses. Private until a work
+// consumes it at Publish. The owner authority runs BEFORE multer buffers any bytes (and again in the service).
+async function readerWorkFileAuthority(req, res, next) {
+  try {
+    await authorizeReaderWorkFileStage({ verseId: req.params.id, userId: req.user?.id });
+    return next();
+  } catch (err) { return sendFailure(res, err, "reader.workFile.authority"); }
+}
+
+router.post(
+  "/:id/reader/work-files/:operationId",
+  requireAuth,
+  rateLimit("reader-work-file", 60, 30),
+  readerWorkFileAuthority,
+  uploadResource.single("file"),
+  async (req, res) => {
+    res.set("Cache-Control", "no-store");
+    try {
+      const result = await stageReaderWorkFileForOwner({
+        verseId: req.params.id,
+        userId: req.user?.id,
+        operationId: req.params.operationId,
+        file: req.file || null,
+        title: req.body?.title,
+      });
+      return res.status(result.replayed ? 200 : 201).json({ ok: true, ...result });
+    } catch (err) { return sendFailure(res, err, "reader.workFile.stage"); }
+  },
+);
+
+router.get("/:id/reader/work-files/:operationId", requireAuth, rateLimit("reader-read", 60, 120), async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  try {
+    return res.json({ ok: true, ...(await readReaderWorkFileStageForOwner({
+      verseId: req.params.id, userId: req.user?.id, operationId: req.params.operationId,
+    })) });
+  } catch (err) { return sendFailure(res, err, "reader.workFile.status"); }
+});
+
+router.delete("/:id/reader/work-files/:operationId", requireAuth, rateLimit("reader-work-file", 60, 30), async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  try {
+    return res.json({ ok: true, ...(await discardReaderWorkFileStageForOwner({
+      verseId: req.params.id, userId: req.user?.id, operationId: req.params.operationId,
+    })) });
+  } catch (err) { return sendFailure(res, err, "reader.workFile.discard"); }
+});
 
 router.put("/:id/reader/notes", requireAuth, rateLimit("reader-write", 60, 10), async (req, res) => {
   try {

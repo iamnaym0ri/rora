@@ -335,6 +335,37 @@ export async function deleteStagedProfileResource(
   return data || null;
 }
 
+// ─── R222-READER-RESOURCE-STAGE: Reader work-file stage reads ──────────────
+
+/**
+ * Rows of this Verse by id, any status or moderation state (the caller decides
+ * what each may be used for). Ids that are not UUIDs are never sent to the
+ * uuid column; a failed read throws (fail closed, never "none").
+ */
+export async function getResourcesByIds({ verseId, resourceIds }, db = supabase) {
+  const vid = num(verseId);
+  const ids = [...new Set((Array.isArray(resourceIds) ? resourceIds : []).map((id) => String(id || "").trim().toLowerCase())
+    .filter((id) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id)))];
+  if (vid == null || !ids.length) return [];
+  const { data, error } = await db.from("verse_resources").select(RESOURCE_COLS).eq("verse_id", vid).in("id", ids);
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
+}
+
+/** This actor's still-staged Reader work files in one Verse, oldest first (the stale-stage sweep). */
+export async function listOwnReaderWorkFileStages({ verseId, userId, subaccountId, limit = 10 }, db = supabase) {
+  const vid = num(verseId);
+  const uid = num(userId);
+  const sid = num(subaccountId);
+  if (vid == null || uid == null || sid == null) return [];
+  const { data, error } = await db.from("verse_resources").select(RESOURCE_COLS)
+    .eq("verse_id", vid).eq("created_by_user_id", uid).eq("created_by_subaccount_id", sid).eq("status", "active")
+    .contains("metadata", { authority: "reader.work_file", bindingStatus: "staged" })
+    .order("created_at", { ascending: true }).limit(Math.min(50, Math.max(1, Number(limit) || 10)));
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
+}
+
 // ─── Resource reads (verse-scoped, fail closed) ─────────────────────────────
 
 export async function getResourceById({ resourceId, verseId }, db = supabase) {

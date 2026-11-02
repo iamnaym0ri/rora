@@ -153,6 +153,7 @@ const MANAGED_IMAGE_ADAPTERS = Object.freeze({
 });
 
 const PROFILE_AUTHORITY = "channel_hub.profile";
+export const READER_WORK_FILE_AUTHORITY = "reader.work_file";
 export const SHOWCASE_WORK_IMAGE_AUTHORITY = "gallery_showcase.work";
 export const SHOWCASE_WORK_IMAGE_RENDITION = "work.main";
 
@@ -171,12 +172,16 @@ export const MANAGED_RESOURCE_AUTHORITIES = Object.freeze({
   "channel_hub.profile": "profile_image",
   "gallery_showcase.work": "showcase_work_image",
   "verse_creation_visual": "design_visual",
+  // PLATFORM-SWEEP 2.2.2 (R222-READER-RESOURCE-STAGE): a Reader work file picked
+  // in the composer and not yet published. Private until a work consumes it.
+  "reader.work_file": "reader_work_file_stage",
 });
 
 const MANAGED_RESOURCE_REFUSALS = Object.freeze({
   profile_image: "This image is a member's profile picture. It can only be changed from that profile.",
   showcase_work_image: "This image belongs to a Showcase work. Change it from the work.",
   design_visual: "This image is part of the Verse design. Change it under Design.",
+  reader_work_file_stage: "This file belongs to an unpublished Reader work draft. Publish or remove it from the draft.",
 });
 
 /** The managing authority of a Resource row, or null for an ordinary library row. */
@@ -198,7 +203,10 @@ function refuseManagedResource(row) {
 // `renditions/work.main` route that delegates to them) would serve it to any
 // member who had its id. They answer 404 instead, as for a missing row.
 function workGatedResource(row) {
-  return managedResourceAuthority(row) === SHOWCASE_WORK_IMAGE_AUTHORITY;
+  // R222-READER-RESOURCE-STAGE: an unpublished Reader work-file stage is
+  // readable by nobody, its uploader included, through any generic route.
+  return managedResourceAuthority(row) === SHOWCASE_WORK_IMAGE_AUTHORITY
+    || managedResourceAuthority(row) === READER_WORK_FILE_AUTHORITY;
 }
 
 // Server-owned metadata keys: the managed-image markers above, the media
@@ -207,7 +215,7 @@ function workGatedResource(row) {
 // and an edit can't strip a held file's admission marker.
 export const RESERVED_RESOURCE_METADATA_KEYS = Object.freeze([
   "authority", "mediaAdmission", "bindingStatus", "profileSlot", "showcaseSlot",
-  "visualSlot", "cleanupStatus", "bytesDisposition",
+  "visualSlot", "cleanupStatus", "bytesDisposition", "stage",
 ]);
 
 /** The first reserved key a caller-supplied metadata value carries, or null. Accepts the multipart JSON string form. */
@@ -1489,6 +1497,386 @@ export async function discardProfileImageResource(ctxInput, resourceId, db = sup
     extra: { adapter: authority, cleanupStatus },
   });
   return { ok: true, discarded: true, cleanupStatus };
+}
+
+// ─── R222-READER-RESOURCE-STAGE: private Reader work-file stages ─────────────
+// Contract reader-work-file-stage-2026-11-01.1
+// (docs/reports/platform-sweep-2026-10/server/contracts/reader-work-file-stage-contract.json).
+//
+// A Reader work file is staged the moment the owner picks it, as a Resource
+// Core row of the managed authority `reader.work_file`: PRIVATE storage,
+// `owner_only`, listed nowhere, refused (404) by every generic Resource route
+// (workGatedResource) and unattachable (refuseManagedResource). The stage runs
+// today's Publish-path checks, unchanged, at pick: stageMediaUpload (L1 known
+// content, CS-1 PDF parts) and then the Resource admission (automatic L2 or a
+// person, by class). Publishing the work consumes it: the work names it in
+// `metadata.reader.stageClaims` (server-owned) and the database (migration 27,
+// reader_work_file_stage_consume_v1) promotes it to an ordinary library
+// Resource of the work's visibility in the SAME transaction as the work write,
+// for exactly one work. Until then nobody can read, list or link it.
+export const READER_WORK_FILE_STAGE_CONTRACT = "reader-work-file-stage-2026-11-01.1";
+export const READER_WORK_FILE_STAGE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const READER_WORK_FILE_STAGE_KIND = "reader_work_file";
+const READER_WORK_FILE_SWEEP_LIMIT = 10;
+const readerWorkFileFolder = (verseId) => `verse/${verseId}/resources/reader-stage`;
+
+function readerWorkFileType(mime) {
+  const value = String(mime || "").toLowerCase();
+  if (value === "application/pdf") return "pdf";
+  if (value.startsWith("image/")) return "image";
+  return "file";
+}
+
+function readerStageOperationId(raw) {
+  const id = String(raw || "").trim().toLowerCase();
+  return OPERATION_ID_PATTERN.test(id) ? id : null;
+}
+
+function readerStageTitle(title, file) {
+  const raw = String(title || file?.originalname || "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 200);
+  return raw || "Work file";
+}
+
+function readerStageResourceId(loaded, operationId) {
+  return profileIntakeResourceId({
+    verseId: loaded.verseId, userId: loaded.context.userId, subaccountId: loaded.context.subaccountId,
+    idempotencyKey: operationId, authority: READER_WORK_FILE_AUTHORITY,
+  });
+}
+
+function readerStageOf(row) {
+  const stage = row?.metadata && typeof row.metadata === "object" ? row.metadata.stage : null;
+  return stage && typeof stage === "object" && stage.kind === READER_WORK_FILE_STAGE_KIND ? stage : null;
+}
+
+/** Still a stage: the managed authority and `bindingStatus: staged` (consumption removes both). */
+export function isStagedReaderWorkFile(row) {
+  const metadata = row?.metadata && typeof row.metadata === "object" ? row.metadata : {};
+  return String(metadata.authority || "") === READER_WORK_FILE_AUTHORITY && String(metadata.bindingStatus || "") === "staged";
+}
+
+function ownsReaderStage(row, loaded) {
+  return Boolean(row) && Boolean(readerStageOf(row))
+    && Number(row.verse_id) === Number(loaded.verseId)
+    && Number(row.created_by_user_id) === Number(loaded.context.userId)
+    && Number(row.created_by_subaccount_id) === Number(loaded.context.subaccountId);
+}
+
+function readerStageExpired(row, now = Date.now()) {
+  const at = new Date(readerStageOf(row)?.expiresAt || 0).getTime();
+  return !Number.isFinite(at) || at <= now;
+}
+
+const READER_STAGE_STATUS_UNAVAILABLE = ["UPLOAD_STATUS_UNAVAILABLE", "The work file's status couldn't be read. Nothing was changed; check again shortly.", 503];
+
+/**
+ * clear | pending | refused (+ whether its check was never queued). From the row and its admission: never a
+ * reason. Throws when the admission can't be read (the caller answers 503, never a guess).
+ */
+async function readerStageReview(row, db) {
+  if (!isResourcePendingAdmission(row)) {
+    return { review: String(row?.moderation_status || "") === "clean" ? "clear" : "refused", notQueued: false };
+  }
+  const admission = await admissionStateOf(row, db);
+  if (admission.state === "unknown") throw Object.assign(new Error("reader stage admission unavailable"), { code: "UPLOAD_STATUS_UNAVAILABLE" });
+  if (admission.state === "queued") return { review: "pending", notQueued: false };
+  if (admission.state === "not_queued") return { review: "pending", notQueued: true };
+  // decided while the row is still held = refused (a release sets it clean in the same transaction); withdrawn too.
+  return { review: "refused", notQueued: false };
+}
+
+function readerStageFile(row) {
+  return {
+    resourceId: String(row.id),
+    resourceType: String(row.resource_type),
+    title: row.title || null,
+    mimeType: row.mime_type || null,
+    sizeBytes: Number.isFinite(Number(row.size_bytes)) ? Number(row.size_bytes) : null,
+    originalFilename: row.original_filename || null,
+  };
+}
+
+/** One stage row as the contract's answer (state + what the client may do next). */
+async function readerStageAnswer(row, loaded, db, { replayed = false, requeue = false } = {}) {
+  const stage = readerStageOf(row) || {};
+  const base = { ok: true, operationId: String(stage.operationId || ""), ...(replayed ? { replayed: true } : {}) };
+  if (String(row.status) === "deleted") {
+    return { ...base, state: "discarded", cleanupStatus: row.metadata?.cleanupStatus === "complete" ? "complete" : "retry_required",
+      file: { resourceId: String(row.id) } };
+  }
+  if (!isStagedReaderWorkFile(row)) {
+    return { ...base, state: "consumed", workId: stage.consumedBy != null ? String(stage.consumedBy) : null, file: { resourceId: String(row.id) } };
+  }
+  let checked;
+  try { checked = await readerStageReview(row, db); }
+  catch { return fail(...READER_STAGE_STATUS_UNAVAILABLE); }
+  if (checked.notQueued && requeue) {
+    // As replayCreate: the first answer was 503 MEDIA_ADMISSION_UNAVAILABLE; queue the check of the exact stored
+    // object (read back from storage), so nothing is uploaded again and nothing is released.
+    const requeued = await requeueStoredAdmission({ prior: row, loaded, db });
+    if (!requeued.ok) return fail("MEDIA_ADMISSION_UNAVAILABLE", "The file was stored but could not be queued for checking. Please retry.", 503,
+      { committed: true, resourceId: String(row.id), held: true });
+  }
+  if (readerStageExpired(row)) return { ...base, state: "expired", cleanupStatus: "pending", file: { resourceId: String(row.id) } };
+  return { ...base, state: "staged", review: checked.review, expiresAt: stage.expiresAt || null, file: readerStageFile(row) };
+}
+
+async function removeReaderStageBytes(loaded, row, db) {
+  const removed = await __deps.deleteResourceObject({ bucket: row.storage_bucket, objectKey: row.storage_object_key })
+    .catch(() => ({ ok: false }));
+  const cleanupStatus = removed?.ok ? "complete" : "retry_required";
+  try {
+    const updated = await model.updateResourceRow({ resourceId: row.id, verseId: loaded.verseId,
+      patch: { metadata: { ...(row.metadata || {}), cleanupStatus } } }, db);
+    if (updated) row = updated;
+  } catch (err) {
+    logger.warn({ err, verseId: loaded.verseId, cleanupStatus }, "reader work-file stage cleanup status could not be persisted");
+  }
+  return { row, cleanupStatus };
+}
+
+/** Discard one owned, still-staged row (the conditional update loses to a concurrent consumption). */
+async function discardOwnedReaderStage(loaded, row, db) {
+  let current = row;
+  if (String(row.status) === "active") {
+    current = await model.deleteStagedProfileResource({
+      resourceId: row.id, verseId: loaded.verseId, userId: loaded.context.userId,
+      subaccountId: loaded.context.subaccountId, metadata: row.metadata || {}, authority: READER_WORK_FILE_AUTHORITY,
+    }, db);
+    if (!current) return { ok: false, lost: true };
+  }
+  const removed = await removeReaderStageBytes(loaded, current, db);
+  return { ok: true, row: removed.row, cleanupStatus: removed.cleanupStatus };
+}
+
+/** Best effort: this actor's expired, never-consumed stages in this Verse are discarded when it stages again. */
+async function sweepExpiredReaderStages(loaded, db) {
+  try {
+    const rows = await model.listOwnReaderWorkFileStages({ verseId: loaded.verseId, userId: loaded.context.userId,
+      subaccountId: loaded.context.subaccountId, limit: READER_WORK_FILE_SWEEP_LIMIT }, db);
+    for (const row of rows) {
+      if (ownsReaderStage(row, loaded) && isStagedReaderWorkFile(row) && readerStageExpired(row)) await discardOwnedReaderStage(loaded, row, db);
+    }
+  } catch (err) {
+    logger.warn({ err, verseId: loaded.verseId }, "reader work-file stage sweep skipped");
+  }
+}
+
+function readerStageActor(loaded) {
+  return loaded.context.isMember && loaded.context.subaccountId && canCreateResource(loaded.context);
+}
+
+/**
+ * POST …/reader/work-files/:operationId: stage one picked work file. The same operation id with the same bytes
+ * answers the same stage (replayed); with other bytes it is 409 STAGE_KEY_REUSED. The Reader route has already
+ * proved the actor is the Reader's owner; this re-checks the Resource Core create authority.
+ */
+export async function stageReaderWorkFile(ctxInput, { operationId, file = null, title = null } = {}, db = supabase) {
+  const loaded = await loadContext({ ...ctxInput, db });
+  if (!loaded.ok) return loaded;
+  if (!readerStageActor(loaded)) return fail("FORBIDDEN", "only the Reader owner can add work files", 403);
+  const opId = readerStageOperationId(operationId);
+  if (!opId) return fail("invalid_operation_identity", "operation id must be a UUID", 400);
+  if (!file || !(file.buffer instanceof Uint8Array) || !file.buffer.length) return fail("FILE_REQUIRED", "a work file is required", 422);
+  const resourceType = readerWorkFileType(file.mimetype);
+  if (!isMimeAllowedForType(resourceType, file.mimetype)) {
+    return fail("UNSUPPORTED_MIME", `mime "${file.mimetype}" not allowed for a Reader work file`, 415);
+  }
+  if (file.buffer.length > RESOURCE_MAX_SIZE_BYTES || (Number.isFinite(file.size) && file.size > RESOURCE_MAX_SIZE_BYTES)) {
+    return fail("FILE_TOO_LARGE", `file exceeds ${RESOURCE_MAX_SIZE_BYTES} bytes`, 413);
+  }
+  const checksum = crypto.createHash("sha256").update(file.buffer).digest("hex");
+  const resourceId = readerStageResourceId(loaded, opId);
+  const replay = (prior) => (ownsReaderStage(prior, loaded) && String(prior.checksum || "") === checksum
+    && String(readerStageOf(prior)?.operationId || "") === opId
+    ? readerStageAnswer(prior, loaded, db, { replayed: true, requeue: true })
+    : fail("STAGE_KEY_REUSED", "This upload id was already used for another file. Pick the file again.", 409));
+  let prior;
+  try { prior = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db); }
+  catch { return fail(...READER_STAGE_STATUS_UNAVAILABLE); }
+  if (prior) return replay(prior);
+
+  await sweepExpiredReaderStages(loaded, db);
+  let storage;
+  try {
+    storage = await __deps.uploadResourceObject({
+      file, accessMode: "private", verseId: loaded.verseId, folder: readerWorkFileFolder(loaded.verseId),
+      ownerId: loaded.context.userId, requestKey: opId,
+    });
+  } catch (err) {
+    if (err?.code === "media_upload_expired") return fail("UPLOAD_EXPIRED", "This upload expired. Pick the file again.", 410);
+    if (err?.code === "media_upload_key_conflict") return fail("STAGE_KEY_REUSED", "This upload id was already used for another file. Pick the file again.", 409);
+    if (err?.code === "PRIVATE_STORAGE_UNAVAILABLE") return fail(err.code, "Private resource storage is unavailable. Please retry later.", 503);
+    // CS-1 (PS-SAFE-API-906): a file the pipeline can't check is a permanent, typed refusal (as createResource).
+    if (err?.knownContent === "refused" && Number(err.status) === 400) return fail(err.code, err.message, 400);
+    logger.error({ err, verseId: loaded.verseId, context: "stageReaderWorkFile.upload" }, "reader work-file stage upload failed");
+    return fail("UPLOAD_FAILED", "could not store the work file", 502);
+  }
+  const expiresAt = new Date(Date.now() + READER_WORK_FILE_STAGE_TTL_MS).toISOString();
+  const built = await buildResourceRow({
+    loaded,
+    value: {
+      resource_type: resourceType,
+      title: readerStageTitle(title, file),
+      description: null,
+      visibility: "owner_only",
+      metadata: {
+        authority: READER_WORK_FILE_AUTHORITY,
+        bindingStatus: "staged",
+        stage: { kind: READER_WORK_FILE_STAGE_KIND, operationId: opId, expiresAt },
+      },
+    },
+    storage,
+  });
+  if (!built.ok) return fail(built.code, built.error, 422);
+  built.row.id = resourceId;
+  built.row.checksum = checksum;
+  const inserted = await model.createResource(built.row, db);
+  if (!inserted.ok) {
+    // A concurrent same-key request may have won the deterministic primary key. Both share ONE storage stage
+    // (the registry is keyed by the same request key), so the bytes are removed only when no row holds them.
+    let winner = null;
+    try { winner = await model.getResourceById({ resourceId, verseId: loaded.verseId }, db); } catch { winner = null; }
+    if (!winner || winner.storage_object_key !== storage.storage_object_key) {
+      await __deps.deleteResourceObject({ bucket: storage.storage_bucket, objectKey: storage.storage_object_key }).catch(() => {});
+    }
+    if (winner) return replay(winner);
+    return fail(inserted.code === model.VERSE_RESOURCE_TABLES_ABSENT ? inserted.code : "CREATE_FAILED", "could not stage the work file", 503);
+  }
+  const admission = await admitCreatedResource({ resource: inserted.resource, loaded, file, storage, db });
+  if (!admission.ok) return admission;
+  return readerStageAnswer(inserted.resource, loaded, db);
+}
+
+/**
+ * GET …/reader/work-files/:operationId: what became of one stage, read-only (the upload-status vocabulary):
+ * absent (proven: no row and no storage stage) | in_flight | expired | staged (review clear|pending|refused)
+ * | consumed (workId) | discarded (cleanupStatus). A failed read is 503, never "absent".
+ */
+export async function readReaderWorkFileStage(ctxInput, { operationId } = {}, db = supabase, registry = __deps.readUploadStage) {
+  const loaded = await loadContext({ ...ctxInput, db });
+  if (!loaded.ok) return loaded;
+  if (!readerStageActor(loaded)) return fail("FORBIDDEN", "only the Reader owner can add work files", 403);
+  const opId = readerStageOperationId(operationId);
+  if (!opId) return fail("invalid_operation_identity", "operation id must be a UUID", 400);
+  let row;
+  try { row = await model.getResourceById({ resourceId: readerStageResourceId(loaded, opId), verseId: loaded.verseId }, db); }
+  catch { return fail(...READER_STAGE_STATUS_UNAVAILABLE); }
+  if (row) return ownsReaderStage(row, loaded) ? readerStageAnswer(row, loaded, db) : fail(...READER_STAGE_STATUS_UNAVAILABLE);
+  let stage;
+  try {
+    stage = await registry({ requestKey: uploadRegistryKey({ ownerId: loaded.context.userId, authority: "resource",
+      folder: readerWorkFileFolder(loaded.verseId), requestKey: opId }) }, db);
+  } catch { return fail(...READER_STAGE_STATUS_UNAVAILABLE); }
+  const state = uploadStageState(stage);
+  return state.ok ? { ...state, operationId: opId } : state;
+}
+
+/**
+ * DELETE …/reader/work-files/:operationId: remove a stage the draft no longer uses. Only a still-staged row is
+ * removed (a concurrent Publish that consumed it wins: 409 STAGE_ALREADY_CONSUMED). Repeating it after a
+ * discard retries the byte removal. With no row, nothing is held by this route (an in-flight upload's bytes
+ * expire with their storage stage).
+ */
+export async function discardReaderWorkFileStage(ctxInput, { operationId } = {}, db = supabase, registry = __deps.readUploadStage) {
+  const loaded = await loadContext({ ...ctxInput, db });
+  if (!loaded.ok) return loaded;
+  if (!readerStageActor(loaded)) return fail("FORBIDDEN", "only the Reader owner can add work files", 403);
+  const opId = readerStageOperationId(operationId);
+  if (!opId) return fail("invalid_operation_identity", "operation id must be a UUID", 400);
+  let row;
+  try { row = await model.getResourceById({ resourceId: readerStageResourceId(loaded, opId), verseId: loaded.verseId }, db); }
+  catch { return fail(...READER_STAGE_STATUS_UNAVAILABLE); }
+  if (!row) {
+    const status = await readReaderWorkFileStage(ctxInput, { operationId: opId }, db, registry);
+    return status.ok ? { ...status, discarded: false } : status;
+  }
+  if (!ownsReaderStage(row, loaded)) return fail(...READER_STAGE_STATUS_UNAVAILABLE);
+  const consumed = () => fail("STAGE_ALREADY_CONSUMED", "This file belongs to a published work. Remove it from the work instead.", 409,
+    { workId: readerStageOf(row)?.consumedBy != null ? String(readerStageOf(row).consumedBy) : null });
+  if (String(row.status) !== "deleted" && !isStagedReaderWorkFile(row)) return consumed();
+  const discarded = await discardOwnedReaderStage(loaded, row, db);
+  if (!discarded.ok) {
+    try { row = await model.getResourceById({ resourceId: row.id, verseId: loaded.verseId }, db) || row; } catch { /* keep */ }
+    return consumed();
+  }
+  return { ok: true, operationId: opId, state: "discarded", discarded: true, cleanupStatus: discarded.cleanupStatus,
+    file: { resourceId: String(row.id) } };
+}
+
+/**
+ * Which references of a Reader work write are this actor's own work-file stages, and may this write consume
+ * them. A stage of anyone else, a discarded or expired stage, or a refused file is a typed refusal; a stage whose
+ * check is still running is accepted only where `allowPending` (create: the work posts and the file serves once
+ * its own check clears, as a Showcase work image) and is 409 READER_WORK_FILE_PENDING otherwise (edit: the
+ * Reader edit authority requires clean references). Ids that are not stages are left to the ordinary resolver.
+ */
+export async function resolveReaderWorkFileClaims(ctxInput, { resourceIds = [], allowPending = false } = {}, db = supabase) {
+  const none = { ok: true, stageIds: [], statuses: new Map() };
+  const wanted = [...new Set((Array.isArray(resourceIds) ? resourceIds : []).map((id) => String(id || "").trim().toLowerCase()).filter(Boolean))];
+  if (!wanted.length) return none;
+  // One read of the referenced rows; only when one of them IS a stage does the actor's context load. A write
+  // with ordinary references only is answered exactly as before (the ordinary resolver decides them).
+  let rows;
+  try { rows = await model.getResourcesByIds({ verseId: ctxInput?.verseId, resourceIds: wanted }, db); }
+  catch { return fail(...READER_STAGE_STATUS_UNAVAILABLE); }
+  const staged = rows.filter(isStagedReaderWorkFile);
+  if (!staged.length) return none;
+  const loaded = await loadContext({ ...ctxInput, db });
+  if (!loaded.ok) return loaded;
+  const stageIds = [];
+  const statuses = new Map();
+  for (const row of staged) {
+    const id = String(row.id).toLowerCase();
+    if (!ownsReaderStage(row, loaded) || String(row.status) !== "active") {
+      return fail("READER_WORK_FILE_UNAVAILABLE", "That work file is no longer available. Remove it and add the file again.", 409);
+    }
+    if (readerStageExpired(row)) return fail("UPLOAD_EXPIRED", "This work file expired before it was published. Add the file again.", 410);
+    let checked;
+    try { checked = await readerStageReview(row, db); }
+    catch { return fail(...READER_STAGE_STATUS_UNAVAILABLE); }
+    if (checked.review === "refused") return fail("READER_WORK_FILE_REFUSED", "This file can't be used. Remove it and choose another file.", 409);
+    if (checked.review === "pending" && !allowPending) {
+      return fail("READER_WORK_FILE_PENDING", "The work file isn't ready yet. Nothing was changed; save again shortly.", 409, { retryable: true });
+    }
+    stageIds.push(id);
+    statuses.set(id, checked.review === "clear" ? "clean" : "pending");
+  }
+  return { ok: true, stageIds, statuses };
+}
+
+/** A database refusal of a work-file stage claim (migration 27), as the 409 the client acts on; else null. */
+export function readerWorkFileStageError(error) {
+  const text = [error?.message, error?.details, error?.cause?.message].filter(Boolean).join(" ");
+  if (/\breader_work_file_stage_used\b/.test(text)) {
+    return fail("READER_WORK_FILE_STAGE_USED", "That work file was already published with another work. Add the file again.", 409,
+      { reason: "reader_work_file_stage_used" });
+  }
+  if (/\breader_work_file_stage_(unavailable|unclaimed)\b/.test(text)) {
+    return fail("READER_WORK_FILE_UNAVAILABLE", "That work file is no longer available. Remove it and add the file again.", 409,
+      { reason: /unclaimed/.test(text) ? "reader_work_file_stage_unclaimed" : "reader_work_file_stage_unavailable" });
+  }
+  return null;
+}
+
+/**
+ * After a work write committed with stage claims: the owner audit and content events today's upload-at-Publish
+ * emitted at upload time (resource_created), now at publication. Never fails the write.
+ */
+export async function noteReaderWorkFilesPublished(ctxInput, { resourceIds = [], workId = null } = {}, db = supabase) {
+  if (!Array.isArray(resourceIds) || !resourceIds.length) return;
+  try {
+    const loaded = await loadContext({ ...ctxInput, db });
+    if (!loaded.ok) return;
+    const rows = await model.getResourcesByIds({ verseId: loaded.verseId, resourceIds }, db);
+    for (const row of rows) {
+      if (isStagedReaderWorkFile(row) || String(readerStageOf(row)?.consumedBy ?? "") !== String(workId ?? "")) continue;
+      await emitResourceEvent({ event: RESOURCE_EVENTS.CREATED, verseId: loaded.verseId, context: loaded.context, resource: row,
+        extra: { adapter: READER_WORK_FILE_AUTHORITY, workId: workId == null ? null : String(workId) } });
+    }
+  } catch (err) {
+    logger.warn({ err }, "reader work-file publication events skipped");
+  }
 }
 
 export async function getProfileImageRenditionAccess(ctxInput, resourceId, renditionKey, db = supabase) {
