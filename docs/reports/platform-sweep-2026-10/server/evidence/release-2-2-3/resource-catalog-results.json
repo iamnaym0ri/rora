@@ -1,0 +1,150 @@
+{
+  "startedAt": "2026-11-02T06:45:24.128Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "constraints": {
+      "label": "con",
+      "ok": true,
+      "rows": [
+        {
+          "tbl": "verse_resource_links",
+          "conname": "verse_resource_links_access_restriction_chk",
+          "contype": "c",
+          "def": "CHECK (((access_restriction IS NULL) OR (access_restriction = ANY (ARRAY['owner_only'::text, 'members'::text]))))"
+        },
+        {
+          "tbl": "verse_resource_links",
+          "conname": "verse_resource_links_resource_id_fkey",
+          "contype": "f",
+          "def": "FOREIGN KEY (resource_id) REFERENCES verse_resources(id) ON DELETE CASCADE"
+        },
+        {
+          "tbl": "verse_resource_links",
+          "conname": "verse_resource_links_scope_id_chk",
+          "contype": "c",
+          "def": "CHECK ((((scope_type = 'verse'::text) AND (scope_id IS NULL)) OR ((scope_type <> 'verse'::text) AND (scope_id IS NOT NULL) AND (length(TRIM(BOTH FROM scope_id)) > 0))))"
+        },
+        {
+          "tbl": "verse_resource_links",
+          "conname": "verse_resource_links_scope_type_chk",
+          "contype": "c",
+          "def": "CHECK ((scope_type = ANY (ARRAY['verse'::text, 'channel'::text, 'open_hours'::text, 'open_hours_cadence'::text, 'hearth'::text])))"
+        },
+        {
+          "tbl": "verse_resources",
+          "conname": "verse_resources_content_chk",
+          "contype": "c",
+          "def": "CHECK ((((resource_type = 'link'::text) AND (url IS NOT NULL) AND (length(TRIM(BOTH FROM url)) > 0)) OR ((resource_type = 'text'::text) AND (((description IS NOT NULL) AND (length(TRIM(BOTH FROM description)) > 0)) OR (metadata ? 'body'::text))) OR ((resource_type = ANY (ARRAY['file'::text, 'image'::text, 'pdf'::text])) AND (storage_object_key IS NOT NULL) AND (length(TRIM(BOTH FROM storage_object_key)) > 0))))"
+        },
+        {
+          "tbl": "verse_resources",
+          "conname": "verse_resources_moderation_chk",
+          "contype": "c",
+          "def": "CHECK ((moderation_status = ANY (ARRAY['clean'::text, 'removed'::text])))"
+        },
+        {
+          "tbl": "verse_resources",
+          "conname": "verse_resources_recipe_instance_fk",
+          "contype": "f",
+          "def": "FOREIGN KEY (recipe_instance_id) REFERENCES verse_recipe_instances(id) ON DELETE SET NULL"
+        },
+        {
+          "tbl": "verse_resources",
+          "conname": "verse_resources_status_chk",
+          "contype": "c",
+          "def": "CHECK ((status = ANY (ARRAY['active'::text, 'archived'::text, 'deleted'::text])))"
+        },
+        {
+          "tbl": "verse_resources",
+          "conname": "verse_resources_storage_access_mode_chk",
+          "contype": "c",
+          "def": "CHECK ((storage_access_mode = ANY (ARRAY['public'::text, 'private'::text])))"
+        },
+        {
+          "tbl": "verse_resources",
+          "conname": "verse_resources_title_chk",
+          "contype": "c",
+          "def": "CHECK ((length(TRIM(BOTH FROM title)) > 0))"
+        },
+        {
+          "tbl": "verse_resources",
+          "conname": "verse_resources_type_chk",
+          "contype": "c",
+          "def": "CHECK ((resource_type = ANY (ARRAY['link'::text, 'text'::text, 'file'::text, 'image'::text, 'pdf'::text])))"
+        },
+        {
+          "tbl": "verse_resources",
+          "conname": "verse_resources_visibility_chk",
+          "contype": "c",
+          "def": "CHECK ((visibility = ANY (ARRAY['owner_only'::text, 'members'::text, 'public'::text])))"
+        }
+      ],
+      "rowCount": 12
+    },
+    "triggers": {
+      "label": "trg",
+      "ok": true,
+      "rows": [
+        {
+          "tbl": "verse_resource_links",
+          "tgname": "media_cache_invalidation",
+          "tgenabled": "O",
+          "fn": "media_authority_change_v2()",
+          "def": "CREATE TRIGGER media_cache_invalidation AFTER INSERT OR DELETE OR UPDATE ON public.verse_resource_links FOR EACH ROW EXECUTE FUNCTION media_authority_change_v2()"
+        },
+        {
+          "tbl": "verse_resource_links",
+          "tgname": "verse_resource_links_authority_guard",
+          "tgenabled": "O",
+          "fn": "enforce_verse_resource_link_authority()",
+          "def": "CREATE TRIGGER verse_resource_links_authority_guard BEFORE INSERT OR UPDATE ON public.verse_resource_links FOR EACH ROW EXECUTE FUNCTION enforce_verse_resource_link_authority()"
+        },
+        {
+          "tbl": "verse_resources",
+          "tgname": "guard_account_content_write",
+          "tgenabled": "O",
+          "fn": "guard_account_content_write()",
+          "def": "CREATE TRIGGER guard_account_content_write BEFORE INSERT OR UPDATE ON public.verse_resources FOR EACH ROW EXECUTE FUNCTION guard_account_content_write('user', 'created_by_user_id')"
+        },
+        {
+          "tbl": "verse_resources",
+          "tgname": "media_cache_invalidation",
+          "tgenabled": "O",
+          "fn": "media_authority_change_v2()",
+          "def": "CREATE TRIGGER media_cache_invalidation AFTER INSERT OR DELETE OR UPDATE ON public.verse_resources FOR EACH ROW EXECUTE FUNCTION media_authority_change_v2()"
+        },
+        {
+          "tbl": "verse_resources",
+          "tgname": "media_reference_fence",
+          "tgenabled": "O",
+          "fn": "media_reference_guard_v1()",
+          "def": "CREATE TRIGGER media_reference_fence BEFORE INSERT OR DELETE OR UPDATE ON public.verse_resources FOR EACH ROW EXECUTE FUNCTION media_reference_guard_v1()"
+        },
+        {
+          "tbl": "verse_resources",
+          "tgname": "media_reference_index",
+          "tgenabled": "O",
+          "fn": "media_reference_write_v1()",
+          "def": "CREATE TRIGGER media_reference_index AFTER INSERT OR DELETE OR UPDATE ON public.verse_resources FOR EACH ROW EXECUTE FUNCTION media_reference_write_v1()"
+        },
+        {
+          "tbl": "verse_resources",
+          "tgname": "media_upload_finalize",
+          "tgenabled": "O",
+          "fn": "finalize_media_upload_reference_v1()",
+          "def": "CREATE TRIGGER media_upload_finalize AFTER INSERT OR UPDATE ON public.verse_resources FOR EACH ROW EXECUTE FUNCTION finalize_media_upload_reference_v1()"
+        },
+        {
+          "tbl": "verse_resources",
+          "tgname": "queue_deleted_resource_media",
+          "tgenabled": "O",
+          "fn": "queue_deleted_resource_media_v1()",
+          "def": "CREATE TRIGGER queue_deleted_resource_media AFTER UPDATE OF status ON public.verse_resources FOR EACH ROW EXECUTE FUNCTION queue_deleted_resource_media_v1()"
+        }
+      ],
+      "rowCount": 8
+    }
+  }
+}

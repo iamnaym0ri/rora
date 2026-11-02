@@ -1,0 +1,10 @@
+PASS C0 the disposable shapes equal production: content_chk and the write guard md5
+PASS C1 before 29 (070 reproduced): the API's scrub fails 23514 for every deleted type; a deletion leaves its check open
+PASS C2 29 refuses a drifted constraint and changes nothing; applies once; a re-run changes nothing
+PASS C3 after 29: the scrub passes for every deleted type; an active or archived row still cannot be content-free
+PASS C4 settle: a deleted resource's checking or operational hold is cancelled; everything else is untouched
+PASS C5 the live write guard still refuses a direct state change (RMS02)
+PASS C6 the backfill settled exactly the already-deleted operational hold
+PASS C7 catalog: SECURITY DEFINER, EXECUTE for no API role; D-066: as service_role a deletion settles and the scrub passes
+PASS C8 rollback: NOT VALID with scrubbed rows kept; trigger gone; cancelled stays; second rollback no-op; re-apply; clean restore = live md5
+9/9 cells passed

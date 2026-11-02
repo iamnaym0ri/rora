@@ -111,3 +111,17 @@ After: `3cd52db2` the only active API deployment; G-0 (04:34:36Z) direct 403 / C
 - The re-check switch and the off-site backup were only read.
 - No rollback was needed or run.
 - No Verse was created (D.1 used existing Verse 229, §1).
+
+## Amendment (2 Nov 2026, `server-fix-release` exec `server-mvyw2q0i-htwhd`; docs only)
+
+The S11 residue list above is incomplete. Read-only counts (audit role) in the deploy verification (#1760) and the release verification (#1766, `release-receipt-2-2-2.md` on `server/platform-sweep`) found these further inert records of test account 50. They are purged with that account, and none is visible to anyone:
+
+| Record | Count | State | What settles it |
+|---|---|---|---|
+| Reader storage stages (S5 stage A, S6 stage) | 2 | `published` (the cleaner claims only `reserved`/`stored`/`cleanup`) | inert; account purge |
+| Reader resource rows (S5 discarded, S11 the work's file deleted) | 2 | `deleted` | their byte removal is done; the row scrub is completed by migration 29 (below) |
+| Subject-state rows of deleted subjects (posts 3496, 3497, work 3499, message `b425180b…`) | 4 | `visible` / `clean` | inert (same pattern as the 2.1 residue of post 3490); account purge |
+| **S5's media admission** (admitted 04:51:56–04:52:03Z, the stage discarded at 04:52:02Z) | 1 | `awaiting_review` / `screening_unavailable` | migration 29's backfill sets it `cancelled` (the file was removed before it could be screened; PS-FUNC-ADMIN-069 extension) |
+| **Open `media_removal_steps`** of the 2 deleted Reader resources | 2 (plus 1 from the Android install test) | open, retrying `media_cleanup_failed` | migration 29 (PS-FUNC-API-070): the scrub no longer violates `verse_resources_content_chk`, and the scheduler's next claim completes each step |
+
+**Correction to note 4 and to #1760/#1766 (attribution):** the stale admission is S5's discarded stage, not S6's work 3499. S6's work was released by 27's rule and left no open admission. The 2.2.3 source records this correction (`release-2-2-3-source.md` §3).

@@ -1,0 +1,19 @@
+tests/childSafetyL1Evidence.pgproof.mjs :: childSafetyL1Evidence.pgproof: 28 checks passed
+tests/heldTexts.pgproof.mjs :: 20 passed, 0 failed
+tests/accountDeletionReview.pgproof.mjs :: 11 passed, 0 failed
+tests/takedownRequests.pgproof.mjs :: 16 passed, 0 failed
+tests/leastPrivilegeGrants.pgproof.mjs :: 10 passed, 0 failed
+tests/auditReaderRole.pgproof.mjs :: 19/19 checks passed
+tests/parentLinks.pgproof.mjs :: 19 passed, 0 failed
+tests/parentControls.pgproof.mjs :: 30 passed, 0 failed
+tests/ageSignalSequences.pgproof.mjs :: 11 passed, 0 failed
+tests/migration21OauthIdentities.pgproof.mjs :: migration21OauthIdentities.pgproof: all checks passed
+tests/rollbackLockFirst.pgproof.mjs :: rollbackLockFirst.pgproof: all checks passed
+tests/verseChatOperations.pgproof.mjs :: verseChatOperations.pgproof: all checks passed
+tests/mediaPrescreen.pgproof.mjs :: mediaPrescreen.pgproof: all checks passed
+tests/mediaRecheck.pgproof.mjs :: mediaRecheck.pgproof: all checks passed
+tests/hubReceiptTombstones.pgproof.mjs :: hubReceiptTombstones.pgproof: all checks passed
+tests/composerStageConsumers.pgproof.mjs :: composerStageConsumers.pgproof: all checks passed
+tests/readerWorkFileStages.pgproof.mjs :: all steps passed
+tests/roomMediaSeatBinding.pgproof.mjs :: 10/10 cells passed
+tests/resourceDeletionCompletes.pgproof.mjs :: 9/9 cells passed

@@ -1,0 +1,20 @@
+{
+  "startedAt": "2026-11-02T06:57:15.713Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "media_safety_admission_write_guard_v1": [
+      "48e02fa463eacf1b54258b3112ddc2e7"
+    ],
+    "media_safety_admission_restricted_v1": [
+      "fcdb8296be8c397088d693ff3df77327"
+    ],
+    "media_safety_restricted_subject_v1": [
+      "cead1b930f8166a7aa2077c593fad237"
+    ],
+    "media_safety_restricted_codes_v1": [
+      "135e2775cd24eb762419de81efe819bb"
+    ]
+  }
+}

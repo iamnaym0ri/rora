@@ -90,7 +90,8 @@ jobs:
       # native room sends (CS6-ROOM-RETRY), migration 23's L2 prescreen queue (CS6-PRESEND-1 part B),
       # migration 24's rolling re-check of stored media (CS-6 item 5; ships OFF), and migration 25's Channel Hub
       # receipt tombstones (review R4), and (release 2.2.2, PS-FUNC-API-728) migration 26's one consuming parent per
-      # composer stage.
+      # composer stage, and (release 2.2.3) migration 28's predefined-Verse room media binding (PS-FUNC-IOS-732) and
+      # migration 29's resource deletion completion (PS-FUNC-API-070, the 069 settle).
       - name: Migration and security proofs (disposable PostgreSQL 17)
         working-directory: backend-logic
         run: |
@@ -112,7 +113,9 @@ jobs:
             tests/mediaRecheck.pgproof.mjs \
             tests/hubReceiptTombstones.pgproof.mjs \
             tests/composerStageConsumers.pgproof.mjs \
-            tests/readerWorkFileStages.pgproof.mjs; do
+            tests/readerWorkFileStages.pgproof.mjs \
+            tests/roomMediaSeatBinding.pgproof.mjs \
+            tests/resourceDeletionCompletes.pgproof.mjs; do
             echo "::group::$proof"
             node "$proof"
             echo "::endgroup::"

@@ -1,0 +1,35 @@
+{
+  "startedAt": "2026-11-02T06:43:35.727Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "raw_persona_join": [
+      {
+        "sig": "authorize_owned_media_v2(uuid,bigint)",
+        "hits": 3,
+        "md5": "2a5ef1532287de86ade6ac0a90ceeaed"
+      },
+      {
+        "sig": "authorize_owned_media_v3(uuid,bigint)",
+        "hits": 3,
+        "md5": "af2c49cde09a521d9a915abbfbae8308"
+      },
+      {
+        "sig": "authorize_owned_media_v4(uuid,bigint)",
+        "hits": 4,
+        "md5": "1592aaed67aacbe012d5030725b3fbe1"
+      },
+      {
+        "sig": "lifecycle_hidden_existing_subjects(text,text[])",
+        "hits": 1,
+        "md5": "58e2d92f7704df8739cb6d7cccae163a"
+      },
+      {
+        "sig": "media_resolve_verse_v1(text,bigint,bigint)",
+        "hits": 2,
+        "md5": "9bd6ee2a4e226d900cb26206539c95df"
+      }
+    ]
+  }
+}

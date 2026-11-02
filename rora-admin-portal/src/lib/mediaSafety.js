@@ -81,9 +81,11 @@ export function admissionStageOf(item) {
   const gate = metadata.publicationGate;
   if (gate && gate.hold === true) {
     const codes = Array.isArray(gate.reasonCodes) ? gate.reasonCodes : [];
+    // PS-FUNC-ADMIN-069: a Reader work held only for its attached files (awaiting_attached_file) is released by
+    // the database when every file clears; it is checking, not a person's queue (server holdStageOf mirror).
     const automated = !codes.length
       && !["gate_error", "required_capability_unavailable"].includes(gate.operationalError)
-      && ["uncertain_result", "provider_unavailable", "unsupported_format"].includes(gate.holdReason);
+      && ["uncertain_result", "provider_unavailable", "unsupported_format", "awaiting_attached_file"].includes(gate.holdReason);
     return automated ? "checking" : "awaiting_review";
   }
   return null;

@@ -157,10 +157,17 @@ for (const [block, stage] of [
   [{ hold: true, holdReason: "awaiting_human_review", reasonCodes: [] }, "human"],
   [{ hold: true, holdReason: "uncertain_result", reasonCodes: ["targeted_harassment"] }, "human"],
   [{ hold: true, holdReason: "uncertain_result", operationalError: "gate_error" }, "human"],
+  // PS-FUNC-ADMIN-069 (release 2.2.3): a pure files hold is checking (27's rule releases it), not a person's queue,
+  // and it is still NOT a worker auto-release reason.
+  [{ hold: true, holdReason: "awaiting_attached_file", reasonCodes: [] }, "automated"],
+  [{ hold: true, holdReason: "awaiting_attached_file" }, "automated"],
+  [{ hold: true, holdReason: "awaiting_attached_file", reasonCodes: ["targeted_harassment"] }, "human"],
+  [{ hold: true, holdReason: "awaiting_attached_file", operationalError: "gate_error" }, "human"],
   [null, "human"],
 ]) {
   assert.equal(gate.holdStageOf(block), stage, JSON.stringify(block));
 }
+assert.equal(gate.AUTOMATED_HOLD_REASONS.includes("awaiting_attached_file"), false, "the worker never auto-releases a files hold");
 checks += 1;
 console.log("  PASS  holdStageOf mirrors rora_publication_gate_auto_releasable_v1");
 
