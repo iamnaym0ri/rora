@@ -1,0 +1,6 @@
+--- .b6-builds/review-79172fd4/backend-logic/tests/reviewerReaderPublication.test.mjs	2026-11-01 18:29:32
++++ .b6-builds/review-e9bbc8a4/backend-logic/tests/reviewerReaderPublication.test.mjs	2026-11-01 19:07:19
+@@ -80 +80,2 @@
+-  getSubjectModerationMap: async () => new Map(),
++  // ADAPTED (server, 1 line): the state rora_post_publication_hold_v1 writes in the same transaction for a stored hold block.
++  getSubjectModerationMap: async (_t, ids) => new Map(mocks.creates.filter((c) => c.metadata?.moderationGate?.hold === true).map((c) => [String(501), { visibility_state: "soft_hidden", decision_state: "pending_review", owner_user_id: 7, reason_codes: c.metadata.moderationGate.reasonCodes || [], metadata: { publicationGate: c.metadata.moderationGate } }]).filter(([id]) => ids.map(String).includes(id))),

@@ -1,0 +1,8 @@
+PASS b8abd152df191bdbc4ee73c3ab1fea76d0228624e3fa636542c251188b3eeebe docs/reports/platform-sweep-2026-10/server/contracts/reader-work-file-stage-contract.json
+PASS 384da906bc2729c7ee93ec383f85b7600966c2e33136496cec31098ba986f0d0 docs/reports/platform-sweep-2026-10/server/release-2-2-2-source.md
+PASS 7b6b1b1980aceed981b651bbcfce0dfb10f4dac5ea6e39af9927b3778b4ef18a backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_27_reader_work_file_stages.sql
+PASS 03a2b7bb04c01080f860a2b621f3881337910744234d64978f73c520bea951a5 backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_27_reader_work_file_stages.rollback.sql
+PASS c6ef9c2da5c4cddb0f972f6fa87d3b794116a826df7947b328f33e77ec394daa docs/reports/platform-sweep-2026-10/server/evidence/r22-reader-stage-729-730/readerWorkFileStages-pgproof.txt
+PASS 113e6b8f7aed88c9f8665d9cdfbf0a8b7d42033706620ef57e98197d26d74bc9 docs/reports/platform-sweep-2026-10/server/evidence/r22-reader-stage-729-730/negative-controls.md
+PASS 383060351e579223417b787c50b9b206b3e8f0ef0c6a5b699934359fc7aa9766 shared/legal/release.json
+activationAllowed=False

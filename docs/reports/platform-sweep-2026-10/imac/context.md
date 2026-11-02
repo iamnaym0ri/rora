@@ -1,71 +1,69 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — release 2.2.2 part 3 server review
+## 1. RESUME HERE — release 2.2.2 Reader correction review
 
-Phase3 r3 / imac-review-server, execution imac-mvyim4pe-ggcqc a1.
-Input #1712 / cb63e22c-e073-4cd7-a028-c7184db6f2ac. Exact candidate
-79172fd4c37003c61d6a5a75ef8f09c28481602f, server/platform-sweep-22;
-ONLY delta from 5872dd539a7e529360b630b3987059211ef3dfc1 (#1711 PASS).
-This exact review was not previously done. Six artifact hashes match;
-android57bb2008 fetched for exact binding comparison. Virtual351/351.
-Read server-review-79172fd4.md and evidence/server-review-79172fd4/.
+Phase 3 r3 / imac-review-server, execution imac-mvyk0es9-fukav a1.
+Input #1718 / 9e3c6e20-12f0-47f3-916d-1bce89b420e9. Exact candidate
+ e9bbc8a4b23324b2e99797e73ae0e9a48dee99f0, server/platform-sweep-22;
+ONLY delta from 79172fd4 (our #1715 CHANGES-REQUIRED). Exact source fetched;
+7 artifact hashes match. Virtual server+android57bb2008 bindings 351/351.
+Only verseService and verseResourceService binding hashes changed;
+activationAllowed=false. #1717 Android binding fold is separate, not reviewed here.
+Read server-review-e9bbc8a4.md and evidence/server-review-e9bbc8a4/.
 
-Verdict CHANGES-REQUIRED, two corrections, no owner step:
-R1 PS-FUNC-API-729 P1: Reader create with pending stage passes real post gate
-(no moderationGate hold). Real read filter returns full work to nonauthor.
-Violates #286 whole-work invisibility; Resource bytes remain denied. Bind
-parent visibility/release/removal to every claimed file verdict; test all-clear,
-pending/human/refused/races. The contract's file-only hiding is insufficient.
-R2 PS-FUNC-DB-730 P2: rollback27 marks never-consumed stage deleted and queues
-bytes for erasure. Pre-grant DB backup cannot contain later uploads. Preserve
-private bytes/inventory or fail before destructive retirement unless complete
-current recovery is verified; keep old-API privacy and lock order.
+Verdict CHANGES-REQUIRED: 729 PARTIAL, one remaining bypass. Normal pending
+create is now held (real read filter: nonauthor0, clean control1), automatic
+file verdict coupling/race checks accepted. But actual reviewed-post Clear RPC
+can make parent visible while its Resource admission remains checking (valid
+synthetic moderator/session, audit written). Old release guard sees only post
+admissions. Guard every parent release/restore until all files clear; test pending,
+human-review, all-clear/refusal and verdict races. Report has exact source lines
+and reproducible patch. Do not repeat accepted normal-create/authority facets.
+730 fixed-unverified: rollback fences private picks before API rollback, keeps
+row/status/key/admission/recovery inventory, no byte erasure; reapply restores.
 
-Accepted: private prepublication routes/list/attach restrictions, owner wrapper
-before multer, exact-byte/status-first recovery, atomic one-work claims, same-key
-receipt path, discard races, privileges, lock ordering and exact two-module fold.
-#1705 accepted facets/#1711 carry,728 stays fixed-unverified. No blanket re-review.
-Local100/100 fixtures, exact migration27 SQL15/15 on disposable PG18.4; own
-pending-work and rollback-preservation assertions fail, clean-work and earlier
-race controls pass. Exact-head CI whole3893/3893,269files. Backend41366656748;
-baseline41366656722/41366656750; secret41366656753/41366656758. Only approved
-server-only verseNav/two missing module legal fold and POST_CREATED freeze fail.
-Frontend stops BEFORE Vite; no Vite claim. Public-schema job skipped. Assembly
-must pass EVERY required job. No install/build/phone/production/email.
+Local I107/107, own adapted reproducer2/2 (old-source negative1fails/clean1pass),
+D exact migration28/28 on disposablePG18.4. Extended actual Clear RPC proof:
+29pass/1fail (729); all-clear control passes. CI exacthead whole3900/3900,
+270files; all executed non-exempt jobs green. Runs41370171928/41370171939/
+41370171773/41370171805/41370171756. Expected server-only legal verseNav +2
+missing staged modules and POST_CREATED intent freeze; frontend stops before
+Vite, public-schema skipped. Combined assembly must pass every required job.
 
-Last completed handoff #1711 PASS5872dd53, docs5c29d297. ONE owed handoff for
-this exact79172fd4 review: changes-required/server-review, dedup
-imac-server-review-79172fd4-r3-v1. On retry check that key; if already posted,
-stop without duplicating. Context/report at the accompanying docs commit.
+Last completed handoff #1715 changes-required79172fd4, docs51a8aadf.
+ONE owed handoff for this review: changes-required/server-review, dedup
+imac-server-review-e9bbc8a4-r3-v1, sourcee9bbc8a4. On retry check that key;
+if already posted, stop without duplicating. Context/report at the accompanying
+report commit; no separate context turn needed.
 
 ## 2. Next step and release boundaries
 
-Server publishes ONE correction source addressing729/730, then delta review.
-R222-READER-RESOURCE-STAGE/066/912 remain partial; PS-3.11/3.26 in_progress.
-Android integrates Reader contract reader-work-file-stage-2026-11-01.1 plus its
-corrections in ONE cumulative client-source, sends changed bound-file hashes.
-The2.2.2 release needs client/combined assembly/physical verification. 722 attempt
-and post3494 already resolved (#1692/#1695), never replay. Look Into pick-stage
-and prescreen reuse physical proof still scheduled for2.2.2 install.
+Server supplies ONE narrow correction for729's parent-release bypass, then delta
+review. 730 and earlier accepted facets carry;728 remains fixed-unverified.
+R222-READER-RESOURCE-STAGE/066/912 and PS-3.11/3.26 remain in_progress.
+Android continues the assigned incorporation (.2 contract, no new field), sends
+#1717 bound-file delta as a separate source. Do not widen this review to that fold.
+Release2.2.2 needs combined-client/assembly/physical proof. Look Into pick-stage
+and prescreen reuse physical proof remains scheduled for2.2.2 install.
 
-Migration27 forward451e4913cc07c12737a2dbbf1442996e3e0247eb33dfb2f92ef9b5d09b44235c;
-rollback799e0495ad216df2e01cdf95d9de9d8a388ec93e3ca0cb88e77d69b2884dfac2.
-Do not treat current rollback as data-preserving (730). Migration26 and prior
-apply-beforeAPI/catalog/runtime conditions carry; only under owner's grant.
-Binding delta exactly verseService,verseResourceService,verseResourceModel and
-android composerStages/useComposerStages. activationAllowed=false.
+Migration27 .2 forward7b6b1b1980aceed981b651bbcfce0dfb10f4dac5ea6e39af9927b3778b4ef18a;
+rollback03a2b7bb04c01080f860a2b621f3881337910744234d64978f73c520bea951a5.
+Rollback27 BEFORE API e5fde932, then rollback26. Stage-closing guard and fence
+persist until reapply27; never erase picks. Forward apply/catalog/runtime reads
+remain owner's release grant. No new table. Server report§9.3 supersedes§8.3.
 
 Owner#286 all held posts normal/posted to author, no review/Done/scan state;
-others nothing until clear; generic removal only on refusal/removal. #287/#288
-066 covers posts AND native room sends/replacements; retain retry guarantees.
-#290 Look Into physical pick/send/reversal at2.2.2 install.
+others nothing until all clear; generic removal on refusal/removal. #287/#288
+066 covers posts AND native room sends/replacements, retry guarantees retained.
+#290 Look Into physical pick/send/reversal at2.2.2 install. 722 attempt/post3494
+resolved (#1692/#1695), never replay. No user email without specific owner approval.
 
-Scratch .b6-builds/review-79172fd4 is an isolated archive of backend/shared/
-workflow/server-report paths. Dependencies reused local cache; versions differ
-from exact-lock CI. Reviewer tests are extra scratch files/patches, not product
-edits. All disposablePGclusters stopped/owned dirs removed; no .env copied.
-Managed branch native35b27392 plus iMac docs. Five inherited untracked entries
-preserved. Skills:none; GitHub connector read-only. MAIN UI TOUCHED:none.
+Scratch .b6-builds/review-e9bbc8a4 is an isolated exact source archive; reviewer
+scripts/patches only, no product edits. Cache dependencies differ from exact-lock
+CI. Owned disposablePG clusters stopped and directories removed. No .env read.
+Managed branch native35b27392 plus iMac docs; all five inherited untracked
+entries preserved. No build/install/phone/production/env/deploy/email this turn.
+Skills:none; GitHub connector read-only. MAIN UI TOUCHED:none.
 
 ## 3. Installed identity and completed evidence
 

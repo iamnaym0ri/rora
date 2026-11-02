@@ -1,0 +1,12 @@
+2026-11-02T01:06:47.5468775Z  Test Files  270 passed (270)
+2026-11-02T01:06:47.5533284Z       Tests  3900 passed (3900)
+2026-11-02T01:02:08.1280305Z # pass 11
+2026-11-02T01:02:08.1280900Z # fail 0
+2026-11-02T01:03:00.1470776Z all steps passed
+2026-11-02T01:02:13.4830625Z ✗ [intents] POST_CREATED — `bodyHash` changed from db683bd781e7c9ad to 8a061a50839579a5
+2026-11-02T01:01:53.0231074Z - source_mismatch:rora-frontend/src/verseNav.jsx
+2026-11-02T01:01:53.0231856Z - source_missing:rora-frontend/src/platform/composerStages.js
+2026-11-02T01:01:53.0232748Z - source_missing:rora-frontend/src/platform/useComposerStages.js
+2026-11-02T01:01:53.0241110Z     'source_mismatch:rora-frontend/src/verseNav.jsx',
+2026-11-02T01:01:53.0241883Z     'source_missing:rora-frontend/src/platform/composerStages.js',
+2026-11-02T01:01:53.0242755Z     'source_missing:rora-frontend/src/platform/useComposerStages.js'

@@ -1,0 +1,147 @@
+{
+  "source": "e9bbc8a4b23324b2e99797e73ae0e9a48dee99f0",
+  "runs": [
+    {
+      "id": 41370171928,
+      "name": "Secret Scan",
+      "branch": "server/platform-sweep-22",
+      "head": "e9bbc8a4b23324b2e99797e73ae0e9a48dee99f0"
+    },
+    {
+      "id": 41370171939,
+      "name": "Rora Baseline Checks",
+      "branch": "server/platform-sweep-22",
+      "head": "e9bbc8a4b23324b2e99797e73ae0e9a48dee99f0"
+    },
+    {
+      "id": 41370171773,
+      "name": "Rora Backend Suites",
+      "branch": "server/platform-sweep-22-r",
+      "head": "e9bbc8a4b23324b2e99797e73ae0e9a48dee99f0"
+    },
+    {
+      "id": 41370171805,
+      "name": "Secret Scan",
+      "branch": "server/platform-sweep-22-r",
+      "head": "e9bbc8a4b23324b2e99797e73ae0e9a48dee99f0"
+    },
+    {
+      "id": 41370171756,
+      "name": "Rora Baseline Checks",
+      "branch": "server/platform-sweep-22-r",
+      "head": "e9bbc8a4b23324b2e99797e73ae0e9a48dee99f0"
+    }
+  ],
+  "jobs": [
+    {
+      "id": 125038740850,
+      "name": "Tracked Source Secret Guardrail",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 125038741121,
+      "name": "History Secret Scan",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 125038740892,
+      "name": "Backend Syntax Gate",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 125038741163,
+      "name": "Frontend Lint And Build",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "id": 125038741170,
+      "name": "Admin Control Plane",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 125038741187,
+      "name": "Protected Data Codec",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 125038742171,
+      "name": "Public Schema Exposure Gate",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "id": 125038740958,
+      "name": "Tracked Source Secret Guardrail",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 125038741337,
+      "name": "History Secret Scan",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 125038741053,
+      "name": "Admin Control Plane",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 125038741202,
+      "name": "Backend Syntax Gate",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 125038741240,
+      "name": "Protected Data Codec",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 125038741251,
+      "name": "Frontend Lint And Build",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "id": 125038742088,
+      "name": "Public Schema Exposure Gate",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "id": 125038740976,
+      "name": "Embed Worker Proofs",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 125038741218,
+      "name": "Backend Vitest (whole suite)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 125038741233,
+      "name": "Security Node Suites",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 125038741244,
+      "name": "Legal Artifact Integrity",
+      "status": "completed",
+      "conclusion": "failure"
+    }
+  ],
+  "summary": "All executed non-exempt jobs successful; public schema jobs skipped. Expected server-only Legal Artifact Integrity mismatches: verseNav.jsx, missing composerStages.js/useComposerStages.js. Frontend build stops at POST_CREATED intent freeze before Vite; no Vite result. Final combined assembly must pass all jobs.",
+  "whole": "3900/3900,270 files"
+}

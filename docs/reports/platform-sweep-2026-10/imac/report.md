@@ -1,5 +1,14 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest server correction: CHANGES-REQUIRED on e9bbc8a4.**
+[server-review-e9bbc8a4.md](server-review-e9bbc8a4.md) accepts the normal pending
+Reader parent hold and data-preserving rollback (730 fixed-unverified). 729 stays
+open: ordinary reviewed Clear still publishes the parent while its file is checking.
+107 focused fixtures and 28 exact disposable SQL checks pass; the independent
+reviewed-Clear assertion fails with an all-clear control passing. Exact CI whole
+3900/3900; expected server-only Android fold failures only. Prior accepted facets
+carry. No product, phone or production action; 2.2.2 release proof remains separate.
+
 **Latest server correction: REVIEW-PASS on5872dd53, 728 fixed-unverified.**
 [server-review-5872dd53.md](server-review-5872dd53.md) reviews only069bd899..5872dd53.
 Migration26 gives each composer stage one atomic consuming parent;121focused

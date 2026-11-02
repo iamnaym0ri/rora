@@ -585,7 +585,7 @@
     "id": "PS-FUNC-API-729",
     "workstream": "B",
     "surface": "api",
-    "title": "A pending Reader work file does not hold its parent work from other readers",
+    "title": "Reader parent hold can still be cleared while its staged file remains checking",
     "criterion": "PLATFORM-SWEEP r3 owner directive #286 (1 November 2026), PS-FUNC-API-066 and PS-SAFE-API-912; Apple 1.2 (pinned 28 October 2026)",
     "severity": "P1",
     "evidence": [
@@ -594,11 +594,17 @@
       "backend-logic/moderationArch/moderation/publicationGate.js:360 @ 79172fd4c37003c61d6a5a75ef8f09c28481602f",
       "I: real handler/gate/read-filter fixture: pending Resource, public parent, no moderationGate hold, nonauthor receives one full row. Clean Resource control passes; unchecked file bytes were not shown.",
       "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-79172fd4/reviewer-publication-read.txt",
-      "docs/reports/platform-sweep-2026-10/imac/server-review-79172fd4.md"
+      "docs/reports/platform-sweep-2026-10/imac/server-review-79172fd4.md",
+      "I @ e9bbc8a4: normal pending create now holds; real read filter returns 0 nonauthor rows; clean control 1. Same adapted test on 79172fd4 fails pending assertion.",
+      "D @ e9bbc8a4: actual decide_reviewed_post_v1 RPC with valid synthetic moderator/session sets parent visible, writes audit, while Resource admission stays checking. All-clear control passes; exact migration 27 otherwise 28/28.",
+      "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_27_reader_work_file_stages.sql:293 @ e9bbc8a4b23324b2e99797e73ae0e9a48dee99f0",
+      "backend-logic/scripts/sql/MEDIA_SAFETY_2026-10-06_09_human_decisions.sql:281 @ e9bbc8a4b23324b2e99797e73ae0e9a48dee99f0",
+      "docs/reports/platform-sweep-2026-10/imac/server-review-e9bbc8a4.md",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-e9bbc8a4/reviewer-sql.txt"
     ],
     "status": "open",
     "supersedes": [],
-    "proposed_fix": "Bind parent recipient visibility to all claimed-resource verdicts; normal immediate author view, no nonauthor work until all clear, refusal/removal propagated. Prove pending/human/all-clear/refused and concurrent verdict boundaries; update the contract.",
+    "proposed_fix": "Normal create/verdict coupling accepted; guard every parent release/restore, including reviewed Clear, against pending or refused claimed-file admissions. Serialize with verdict changes; pending/human-review negative and all-clear positive controls. Keep immediate normal author view and prior accepted facets.",
     "owner_decision_needed": false
   },
   {
@@ -613,11 +619,15 @@
       "D: exact rollback on disposable PostgreSQL18.4: never-consumed stage becomes deleted/cleanup pending, removal queued. Expected preservation assertion fails.",
       "C: existing queue_deleted_resource_media_v1 schedules resource removal; completeResourceMediaRemoval removes bytes then clears pointers. Cited pre-grant database backup cannot cover later picked files.",
       "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-79172fd4/reviewer-rollback.txt",
-      "docs/reports/platform-sweep-2026-10/imac/server-review-79172fd4.md"
+      "docs/reports/platform-sweep-2026-10/imac/server-review-79172fd4.md",
+      "D @ e9bbc8a4: real migration 27 .2 rollback/reapply on disposable PostgreSQL18.4 preserves active never-consumed pick status, storage key, admission and original Verse inventory; zero removal queue entries; closes stage writes; restores and publishes a fenced pick; waits for in-flight writes. Exact candidate 28/28.",
+      "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_27_reader_work_file_stages.rollback.sql:24 @ e9bbc8a4b23324b2e99797e73ae0e9a48dee99f0",
+      "docs/reports/platform-sweep-2026-10/imac/server-review-e9bbc8a4.md",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-e9bbc8a4/pgproof.txt"
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "Keep unconsumed private bytes and recovery inventory through rollback, or fail safely before destructive changes unless verified recovery covers all affected current files. Keep old-API privacy and lock ordering; prove preservation or no-change refusal.",
+    "proposed_fix": "Source correction accepted. Run migration 27 rollback BEFORE API rollback, preserving the stage fence/inventory; verify live catalog/runtime and release behavior under owner grant. No production verification claimed.",
     "owner_decision_needed": false
   }
 ]

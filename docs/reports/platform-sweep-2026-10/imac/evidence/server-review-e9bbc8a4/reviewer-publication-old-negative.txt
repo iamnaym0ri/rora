@@ -1,0 +1,43 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/review-79172fd4/backend-logic
+
+[19:08:18.456] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+{"case":"pending-resource","visibility":"public","hold":null,"recipientRows":1,"recipientProjection":"full"}
+{"case":"clean-resource-control","recipientRows":1}
+ ❯ tests/reviewerReaderPublicationCorrected.test.mjs (78 tests | 1 failed | 76 skipped) 25ms
+     × REVIEWER #286: pending Reader file keeps the WHOLE work held for nonauthors 22ms
+[19:08:19.900] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[19:08:19.915] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/reviewerReaderPublicationCorrected.test.mjs > R222-READER-RESOURCE-STAGE: Reader create and edit claim the owner's work-file stages > REVIEWER #286: pending Reader file keeps the WHOLE work held for nonauthors
+AssertionError: expected [ { id: 501, user_id: 7, …(4) } ] to have a length of +0 but got 1
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ tests/reviewerReaderPublicationCorrected.test.mjs:883:23
+    881|       hold: created.metadata.moderationGate?.hold ?? null, recipientRo…
+    882|       recipientProjection: recipient[0]?._moderation?.viewerVisibility…
+    883|     expect(recipient).toHaveLength(0);
+       |                       ^
+    884|   });
+    885|   test("REVIEWER control: clean Reader file has no pending-file hold",…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 76 skipped (78)
+   Start at  19:08:15
+   Duration  4.57s (transform 3.29s, setup 41ms, import 4.27s, tests 25ms, environment 0ms)
