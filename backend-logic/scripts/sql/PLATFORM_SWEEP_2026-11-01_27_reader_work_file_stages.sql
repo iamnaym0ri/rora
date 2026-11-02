@@ -34,29 +34,48 @@
 --    media_admissions). Both lock the stage row first and the post's state row second, so a verdict racing a
 --    Publish is always seen by one of them. Deciding the parent never fails the write or the verdict that
 --    triggered it: an error leaves the work held (fail closed) and raises a WARNING.
+-- 2c. No other path may publish it first (iMac review of e9bbc8a4/3a0ffaad, the rest of 729). A BEFORE UPDATE
+--    guard on moderation_subject_state (reader_work_file_release_guard_v1) refuses ANY write that makes a post
+--    readable by other people (visible, and not pending_review) while a file the post claims and still references
+--    has not cleared (latest admission released, or a clean row). It covers every release and restore path at
+--    once: the reviewed Clear / restore / overturn (decide_reviewed_post_v1), the portal's guarded decisions, the
+--    worker's media release, appeals, and this migration's own release (which only runs when every file cleared,
+--    so it passes). It refuses with SQLSTATE RMS01 (message reader_work_file_release_required), the code the
+--    existing admission guard uses, so every caller already surfaces a typed 409 "held for media review". A
+--    person's authority is unchanged once the files have cleared; a refused file still removes the work (2).
+--    Serialised with verdicts on the post's state row: the guard runs while the write holds that row, and a
+--    verdict decides the parent only after taking the same row (a release is final, so a cleared file cannot
+--    become undecided again). It takes no further lock (no lock-order inversion with a verdict).
 -- 3. Re-application after a rollback (see the rollback file): reopens staging and restores the fenced stages
 --    to their Verse (rows the rollback moved out of every Verse; nothing else).
 --
 -- Scope: rora_posts (AFTER INSERT OR UPDATE OF metadata), media_admissions (AFTER INSERT OR UPDATE OF state,
--- verse_resource subjects with a decided state only). No table, no column, no backfill (no stage exists before
+-- verse_resource subjects with a decided state only), moderation_subject_state (BEFORE UPDATE, posts that become
+-- readable only). No table, no column, no backfill (no stage exists before
 -- the 2.2.2 API). Compatible with the R2.2.1 API (it never writes stageClaims or the files hold): inert.
 -- Objects: functions reader_work_file_stage_consume_v1(), reader_work_file_parent_v1(bigint),
--- reader_work_file_settle_v1(bigint), reader_work_file_verdict_v1() (all SECURITY DEFINER, pinned search_path,
--- no EXECUTE for any API role); triggers rora_posts_reader_work_files on rora_posts and
--- reader_work_file_verdict on media_admissions.
--- Locks: SHARE ROW EXCLUSIVE on rora_posts, verse_resources and media_admissions while the triggers are created
--- (lock_timeout 5s).
--- Sensitivity: SENSITIVE (triggers on two existing write-path tables, one of them the admission ledger, that
--- update verse_resources and moderation_subject_state through definer functions). Pre-approved (owner #289).
+-- reader_work_file_settle_v1(bigint), reader_work_file_verdict_v1(), reader_work_file_waiting_v1(bigint),
+-- reader_work_file_release_guard_v1() (all SECURITY DEFINER, pinned search_path, no EXECUTE for any API role);
+-- triggers rora_posts_reader_work_files on rora_posts, reader_work_file_verdict on media_admissions and
+-- reader_work_file_release_guard on moderation_subject_state.
+-- Locks: SHARE ROW EXCLUSIVE on rora_posts, verse_resources, media_admissions and moderation_subject_state while
+-- the triggers are created (lock_timeout 5s).
+-- Sensitivity: SENSITIVE (triggers on three existing write-path tables: the admission ledger and the moderation
+-- state among them; definer functions update verse_resources and moderation_subject_state, and a guard can refuse
+-- a moderator's release while a claimed file is undecided). Pre-approved (owner #289).
 -- Applied only by the owner's 2.2.2 grant, before the API.
 -- Retention: no new data class. Rollback (lock-first, data-preserving): ..._27_reader_work_file_stages.rollback.sql.
 BEGIN ISOLATION LEVEL READ COMMITTED;
 SET LOCAL lock_timeout = '5s';
-LOCK TABLE public.rora_posts, public.verse_resources, public.media_admissions IN SHARE ROW EXCLUSIVE MODE;
+LOCK TABLE public.rora_posts, public.verse_resources, public.media_admissions, public.moderation_subject_state IN SHARE ROW EXCLUSIVE MODE;
 
 -- 3. A re-application after the rollback: reopen staging, then put every fenced stage back in its Verse.
 DROP TRIGGER IF EXISTS reader_work_file_stage_closed ON public.verse_resources;
 DROP FUNCTION IF EXISTS public.reader_work_file_stage_closed_v1();
+-- (the release guard the rollback kept is recreated below)
+DROP TRIGGER IF EXISTS reader_work_file_release_guard ON public.moderation_subject_state;
+DROP FUNCTION IF EXISTS public.reader_work_file_release_guard_v1();
+DROP FUNCTION IF EXISTS public.reader_work_file_waiting_v1(bigint);
 UPDATE public.verse_resources r
    SET verse_id = (r.metadata -> 'stageFence' ->> 'verseId')::bigint,
        metadata = r.metadata - 'stageFence',
@@ -285,6 +304,57 @@ REVOKE ALL ON FUNCTION public.reader_work_file_stage_consume_v1() FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.reader_work_file_stage_consume_v1() FROM anon, authenticated, service_role;
 REVOKE ALL ON FUNCTION public.reader_work_file_verdict_v1() FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.reader_work_file_verdict_v1() FROM anon, authenticated, service_role;
+-- 2c. The files this post claims and still references that have not cleared (none = may become readable).
+CREATE FUNCTION public.reader_work_file_waiting_v1(p_post_id bigint) RETURNS text[]
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = pg_catalog, public AS $$
+DECLARE
+  uuid_re constant text := '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$';
+  meta jsonb;
+  refs text[];
+  f text;
+  r record;
+  verdict text;
+  waiting text[] := ARRAY[]::text[];
+BEGIN
+  SELECT p.metadata INTO meta FROM public.rora_posts p WHERE p.id = p_post_id;
+  IF NOT FOUND OR jsonb_typeof(meta -> 'reader' -> 'stageClaims') IS DISTINCT FROM 'array' THEN RETURN waiting; END IF;
+  refs := ARRAY(SELECT lower(btrim(x)) FROM jsonb_array_elements_text(
+            CASE WHEN jsonb_typeof(meta -> 'reader' -> 'resourceIds') = 'array' THEN meta -> 'reader' -> 'resourceIds' ELSE '[]'::jsonb END) AS x);
+  FOR f IN SELECT DISTINCT lower(btrim(x)) FROM jsonb_array_elements_text(meta -> 'reader' -> 'stageClaims') AS x
+            WHERE lower(btrim(x)) ~ uuid_re AND lower(btrim(x)) = ANY (refs) ORDER BY 1 LOOP
+    SELECT res.moderation_status INTO r FROM public.verse_resources res WHERE res.id = f::uuid;
+    IF NOT FOUND THEN waiting := waiting || f; CONTINUE; END IF;
+    SELECT a.state INTO verdict FROM public.media_admissions a
+     WHERE a.subject_type = 'verse_resource' AND a.subject_id = f
+     ORDER BY a.admitted_at DESC, a.updated_at DESC LIMIT 1;
+    IF NOT coalesce(r.moderation_status = 'clean' OR verdict = 'released', false) THEN waiting := waiting || f; END IF;
+  END LOOP;
+  RETURN waiting;
+END $$;
+
+-- 2c. Nobody makes a Reader work readable before every file it claims has cleared.
+CREATE FUNCTION public.reader_work_file_release_guard_v1() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public AS $$
+DECLARE
+  waiting text[];
+BEGIN
+  IF NEW.subject_type IS DISTINCT FROM 'post' OR NEW.subject_id !~ '^[1-9][0-9]{0,18}$' THEN RETURN NEW; END IF;
+  -- Only a write that makes the post readable by others (the read filter: visible and not pending_review).
+  IF NOT coalesce(NEW.visibility_state = 'visible' AND NEW.decision_state IS DISTINCT FROM 'pending_review', false) THEN RETURN NEW; END IF;
+  IF coalesce(OLD.visibility_state = 'visible' AND OLD.decision_state IS DISTINCT FROM 'pending_review', false) THEN RETURN NEW; END IF;
+  waiting := public.reader_work_file_waiting_v1(NEW.subject_id::bigint);
+  IF cardinality(waiting) > 0 THEN
+    RAISE EXCEPTION USING ERRCODE = 'RMS01', MESSAGE = 'reader_work_file_release_required',
+      DETAIL = format('post %s waits for %s attached work file(s)', NEW.subject_id, cardinality(waiting)),
+      HINT = 'Decide the attached file in its own media review first; the work follows it.';
+  END IF;
+  RETURN NEW;
+END $$;
+REVOKE ALL ON FUNCTION public.reader_work_file_waiting_v1(bigint) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.reader_work_file_waiting_v1(bigint) FROM anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.reader_work_file_release_guard_v1() FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.reader_work_file_release_guard_v1() FROM anon, authenticated, service_role;
+
 COMMENT ON FUNCTION public.reader_work_file_stage_consume_v1() IS
   'R222-READER-RESOURCE-STAGE: one work consumes a Reader work-file stage, atomically with the work write (migration 27).';
 COMMENT ON FUNCTION public.reader_work_file_parent_v1(bigint) IS
@@ -294,4 +364,6 @@ CREATE TRIGGER rora_posts_reader_work_files AFTER INSERT OR UPDATE OF metadata O
   FOR EACH ROW EXECUTE FUNCTION public.reader_work_file_stage_consume_v1();
 CREATE TRIGGER reader_work_file_verdict AFTER INSERT OR UPDATE OF state ON public.media_admissions
   FOR EACH ROW EXECUTE FUNCTION public.reader_work_file_verdict_v1();
+CREATE TRIGGER reader_work_file_release_guard BEFORE UPDATE ON public.moderation_subject_state
+  FOR EACH ROW EXECUTE FUNCTION public.reader_work_file_release_guard_v1();
 COMMIT;

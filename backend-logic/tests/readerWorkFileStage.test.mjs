@@ -367,3 +367,18 @@ describe("contract and CI", () => {
     expect(JSON.parse(read("../../docs/reports/platform-sweep-2026-10/server/contracts/composer-stage-contract.json")).version).toBe("composer-stage-2026-11-01.2");
   });
 });
+
+describe("729: the release guard's refusal reaches every caller as a typed 409", () => {
+  const refusal = { code: "RMS01", message: "reader_work_file_release_required",
+    details: "post 501 waits for 1 attached work file(s)", hint: "Decide the attached file in its own media review first; the work follows it." };
+  test("the reviewed-post path (decide_reviewed_post_v1) answers 409 reader_work_file_release_required with moderator copy", async () => {
+    const { reviewError } = await import("../moderationArch/privilege/reviewedPostService.js");
+    const error = reviewError(refusal);
+    expect(error).toMatchObject({ status: 409, code: "reader_work_file_release_required" });
+    expect(error.message).toMatch(/attached to this work has not cleared its own media review/);
+  });
+  test("the generic state-write path maps SQLSTATE RMS01 to the existing typed 409 (held for media review)", async () => {
+    const { mapAdmissionGuardError } = await import("../moderationArch/moderation/repository.js");
+    expect(mapAdmissionGuardError(refusal)).toMatchObject({ status: 409, code: "media_admission_release_required" });
+  });
+});
