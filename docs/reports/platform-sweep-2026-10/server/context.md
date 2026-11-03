@@ -4,18 +4,25 @@ Read this first after a fresh session/retry. Check whether the task handoff is
 already delivered before any mutation. If work is complete, publish only the
 owed handoff and stop.
 
-## 1. RESUME HERE — client review dispatch deferred
+## 1. RESUME HERE — R2.2.4 verified; R2.2.5 held for owner walkthrough
 
-Current task `server-review-client`, execution `server-mvzn9uy8-b6myy`, input
-Android #1833 / d90d4f0196a3e44322a6c674221ba878b47995a3. The coordinator note
-explicitly says: "Deferred: the coordinator reviews android's client deltas
-itself now ... Nothing to do." This supersedes this dispatch's generic review
-procedure. No duplicate review, client-contract verdict, test, build, phone or
-production action is needed. The source was fetched; the tree was clean at
-21dc27d4b79f708e010052f4e73c3545f8370554. Only this context is updated.
-Publish one informational disposition with dedup
-`server-client-review-d90d4f01-deferred-coordinator`, then stop. No pinboard item
-moves. No owner action is required for this deferred dispatch.
+Current task `server-fix-release`, execution `server-mw03mlek-bbv98`, input
+release-findings #1853. The coordinator explicitly accepts R2.2.4 as verified:
+no new product failure was found. The historical #1853 proof limits remain
+accurate; they do not authorize a fix or another verification pass now.
+R2.2.5 is held until the owner's walkthrough on R2.2.4, after which the
+coordinator will dispatch ONE consolidated package. Nothing to implement now.
+
+Start check: local and remote server/platform-sweep-22-r both
+b1afedb7855323f6fb2ca09d59c9791bf3b55668; worktree clean; Vercel deploy guard
+false. Only this context is updated. Publish one informational standby handoff
+with dedup `server-fix-release224-held-for-walkthrough`, then stop. No pinboard
+item moves. Do not publish a consumable source or trigger a continuation.
+
+Last handoff: informational **#1857**, message
+bc7167ee-80ac-4252-9c60-5e28b4195682, context commit
+b1afedb7855323f6fb2ca09d59c9791bf3b55668. It recorded that the coordinator owns
+the d90d4f01 client review; no duplicate review was performed. Do not repeat it.
 
 ### Last completed task — R2.2.4 installed reconciliation
 
@@ -37,10 +44,13 @@ install, deploy or email occurred in this task.
 
 ## 2. Next step
 
-Publish only the deferred-review informational for the current task, then stop.
-The completed #1853 handoff is not owed again. Coordinator consolidates 2.2.5: owner walkthrough findings, P3 portal
-069, remaining P3s and verification gaps below. No new fix is authorized by this
-verification task. Phones already run R; do not rebuild, reinstall or replay.
+Publish only the standby informational for this held task, then stop. The
+coordinator starts the next work after the owner's platform walkthrough:
+ONE 2.2.5 package containing its findings, carried proofs (731 iPhone cold
+direct-focus deletion; 071/737/734/735/736 signed-in and moderation reads;
+733 Android empty-history), and the P3s below. Do not start them early, request
+another owner step, or repeat #1853. Phones already run R; do not rebuild,
+reinstall or replay. No new product, production or phone action this turn.
 PS-3.11 and PS-3.26 remain in_progress with scoped 732/740/070 evidence.
 
 ## 3. Done, open, source/contract and live state
@@ -51,8 +61,9 @@ R77f4db665 combines server f6b4e0fb and client d90d4f01/product938dbc1c; native
 activationAllowed=false. No binding request outstanding. Exact-R ten required
 CI jobs green in #1839 carry; no historical tests rerun.
 
-Role branch: server/platform-sweep-22-r, entry HEAD1c779b9c, this turn adds docs
-only. Remote prod-pin=R; main=b4642c052118e47f296f9373b494e0deb673d1ae unchanged.
+Role branch: server/platform-sweep-22-r, entry HEADb1afedb7, this turn adds the
+context record only. Carried remote prod-pin=R;
+main=b4642c052118e47f296f9373b494e0deb673d1ae unchanged at reconciliation.
 Vercel guard false. Operator receipt501558f6 carries API8876b7ef sole active,
 worker8cba9d56 unchanged, pin build b8551e41 SKIPPED, web dpl_DVK1M on all three
 hosts; rollback API51080854 → 3cd52db2 → e5fde932 → f2b5aab7, web dpl_Gn6ydkAc.
