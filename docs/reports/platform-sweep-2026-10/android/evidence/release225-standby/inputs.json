@@ -1,0 +1,45 @@
+{
+  "task": "android-fix-release",
+  "execution": "android-mw03mkz6-lh11o",
+  "release": "77f4db665eb4de6f95fadad6780ce5315615ce01",
+  "decision": "coordinator hold; no actionable client fix",
+  "verification": "5/5 exact remote artifact SHA-256 matches via GitHub connector",
+  "gitTransportLimit": "HTTPS 443 and SSH 22 fetch attempts timed out; remote artifacts and commit identities fetched through connector",
+  "inputs": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/release-receipt-2-2-4.md",
+      "sha256": "1e21ac7d4d16e2cf5dc3a3e1c765a7faf790e832965caeaf006bc300b77d223e",
+      "matches": true,
+      "sourceCommit": "21dc27d4b79f708e010052f4e73c3545f8370554",
+      "proof": "remote source via GitHub connector; not a fresh live check"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-4-reconciliation/inputs.json",
+      "sha256": "e550dbb865558473c589152f2353f5b55c240c23f4de9cc48a6a44d26e5760ce",
+      "matches": true,
+      "sourceCommit": "21dc27d4b79f708e010052f4e73c3545f8370554",
+      "proof": "remote source via GitHub connector; not a fresh live check"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-4-reconciliation/counts.json",
+      "sha256": "c3b493356278e7f85c91e93ed4fbf46ffd9b6362d12eb20d37804291180e4706",
+      "matches": true,
+      "sourceCommit": "21dc27d4b79f708e010052f4e73c3545f8370554",
+      "proof": "remote source via GitHub connector; not a fresh live check"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-4-reconciliation/reversal-counts.json",
+      "sha256": "af885272586e040393ffcf7f4305d6c4648c388c7f91ea5791e76c9ee5f2107f",
+      "matches": true,
+      "sourceCommit": "21dc27d4b79f708e010052f4e73c3545f8370554",
+      "proof": "remote source via GitHub connector; not a fresh live check"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "sha256": "4d2fd0fc4728844e5b9298181f972a7666154faf6a1986fb677bd7c42331c7ae",
+      "matches": true,
+      "sourceCommit": "21dc27d4b79f708e010052f4e73c3545f8370554",
+      "proof": "remote source via GitHub connector; not a fresh live check"
+    }
+  ]
+}
