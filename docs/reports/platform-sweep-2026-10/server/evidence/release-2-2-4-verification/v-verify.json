@@ -1,0 +1,139 @@
+{
+ "label": "verify",
+ "checkedAt": "2026-11-03T00:52:45.084Z",
+ "hosts": {
+  "rorasocial.com": {
+   "servedHtml": {
+    "hasBackupsInterim": true,
+    "hasSafetyInterim": true
+   },
+   "privacy": {
+    "sectionCount": 15,
+    "afterOverview": [
+     "safety-checks-interim",
+     "release-2-interim"
+    ],
+    "backups-interim": {
+     "present": true,
+     "title": "Recovery copies kept away from our database server",
+     "paragraphs": 3,
+     "sha256": "4d97ea259db0726831fdd96ddece48db0707c50a2e4d60a6996dd02d4d4d80f7",
+     "match": true
+    },
+    "safety-checks-interim": {
+     "present": true,
+     "title": "Safety checks on images and videos",
+     "paragraphs": 1,
+     "sha256": "254dba5bdee8eda867ecb48e1546905d02e78b2ca6794790dda6ff23f8633170",
+     "match": true
+    }
+   },
+   "upcoming": {
+    "privacyLink": "/legal/upcoming?document=privacy%3A2026-10-31.r9%3A9540fa379d3d13ba",
+    "hasOverview": false,
+    "position": 0,
+    "firstSections": [
+     "backups-interim",
+     "p1",
+     "p2"
+    ],
+    "nextAfterOverview": null,
+    "placed": true,
+    "backupsInterim": {
+     "sha256": "4d97ea259db0726831fdd96ddece48db0707c50a2e4d60a6996dd02d4d4d80f7",
+     "match": true
+    }
+   },
+   "pass": true
+  },
+  "app.rorasocial.com": {
+   "servedHtml": {
+    "hasBackupsInterim": true,
+    "hasSafetyInterim": true
+   },
+   "privacy": {
+    "sectionCount": 15,
+    "afterOverview": [
+     "safety-checks-interim",
+     "release-2-interim"
+    ],
+    "backups-interim": {
+     "present": true,
+     "title": "Recovery copies kept away from our database server",
+     "paragraphs": 3,
+     "sha256": "4d97ea259db0726831fdd96ddece48db0707c50a2e4d60a6996dd02d4d4d80f7",
+     "match": true
+    },
+    "safety-checks-interim": {
+     "present": true,
+     "title": "Safety checks on images and videos",
+     "paragraphs": 1,
+     "sha256": "254dba5bdee8eda867ecb48e1546905d02e78b2ca6794790dda6ff23f8633170",
+     "match": true
+    }
+   },
+   "upcoming": {
+    "privacyLink": "/legal/upcoming?document=privacy%3A2026-10-31.r9%3A9540fa379d3d13ba",
+    "hasOverview": false,
+    "position": 0,
+    "firstSections": [
+     "backups-interim",
+     "p1",
+     "p2"
+    ],
+    "nextAfterOverview": null,
+    "placed": true,
+    "backupsInterim": {
+     "sha256": "4d97ea259db0726831fdd96ddece48db0707c50a2e4d60a6996dd02d4d4d80f7",
+     "match": true
+    }
+   },
+   "pass": true
+  },
+  "www.rorasocial.com": {
+   "servedHtml": {
+    "hasBackupsInterim": true,
+    "hasSafetyInterim": true
+   },
+   "privacy": {
+    "sectionCount": 15,
+    "afterOverview": [
+     "safety-checks-interim",
+     "release-2-interim"
+    ],
+    "backups-interim": {
+     "present": true,
+     "title": "Recovery copies kept away from our database server",
+     "paragraphs": 3,
+     "sha256": "4d97ea259db0726831fdd96ddece48db0707c50a2e4d60a6996dd02d4d4d80f7",
+     "match": true
+    },
+    "safety-checks-interim": {
+     "present": true,
+     "title": "Safety checks on images and videos",
+     "paragraphs": 1,
+     "sha256": "254dba5bdee8eda867ecb48e1546905d02e78b2ca6794790dda6ff23f8633170",
+     "match": true
+    }
+   },
+   "upcoming": {
+    "privacyLink": "/legal/upcoming?document=privacy%3A2026-10-31.r9%3A9540fa379d3d13ba",
+    "hasOverview": false,
+    "position": 0,
+    "firstSections": [
+     "backups-interim",
+     "p1",
+     "p2"
+    ],
+    "nextAfterOverview": null,
+    "placed": true,
+    "backupsInterim": {
+     "sha256": "4d97ea259db0726831fdd96ddece48db0707c50a2e4d60a6996dd02d4d4d80f7",
+     "match": true
+    }
+   },
+   "pass": true
+  }
+ },
+ "pass": true
+}

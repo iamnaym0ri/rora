@@ -1,0 +1,22 @@
+[
+  {
+    "path": "docs/reports/platform-sweep-2026-10/server/release-proposal-2-2-4.md",
+    "sha256": "4ffd47b667bc3c6ba6067f269618272d5d72096761d3838af85fe196e6375189",
+    "pass": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-4/assembly-inputs.json",
+    "sha256": "8d55ad2caad028a0d07b9e1c32cb8418a590635950f137a161809d29b55f5f97",
+    "pass": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-4/assembly-checks.json",
+    "sha256": "c6bedfeb0ec104200ea82848c99c3163555d2cbb501f5d36a0f19db210fd0a76",
+    "pass": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+    "sha256": "f8970d1afd58c4ee9de9cb75c0eea2b55b8e327d7f5aeb885f78bbf6382a9159",
+    "pass": true
+  }
+]

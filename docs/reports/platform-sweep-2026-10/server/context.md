@@ -2,57 +2,51 @@
 
 Read this first after any fresh session or retry. Then do the start-of-turn check: if the task's work is already committed and pushed, publish the owed handoff and stop.
 
-## 1. RESUME HERE (2 Nov, server-mvzmgd15-5o7qi: release 2.2.4 assembly)
+## 1. RESUME HERE (3 Nov UTC, server-mvzyzdx1-v03vc: R2.2.4 deploy verification)
 
-- Phase 3, PLATFORM-SWEEP r3. Current task `server-assemble`; approved sources:
-  live R2.2.3 `758c6998ea84b949c58b2170a53b20fbe8b2620d` + FINAL server
-  `f6b4e0fb6f0203abf59449f00b6d90758b623fa8` (#1827, iMac passes #1824/#1830)
-  + FINAL client `d90d4f0196a3e44322a6c674221ba878b47995a3` (product 938dbc1c,
-  #1833, coordinator PASS, iPhone parity #1837) + unchanged native 35b27392.
-- Product merge **e7f4c266779585a44557a2c56f874f68eb0bd382** has both sources as
-  parents and tree 141089e68d6f393a78ea080a7d8e08d1f03c7293, identical to d90's
-  complete tree. R2.2.4 is this context's containing docs-only commit on
-  `server/platform-sweep-22-r`. `server/platform-sweep-22` stays f6b4e0fb.
-  Final full R SHA and exact-head CI IDs are in this execution's release-source
-  handoff. Prior handoff #1827 was the binding fold; the current causation is
-  b6b8d87a-b700-419e-b0c0-29ab3cd54ffd (#1830). One handoff per turn.
-- Start/retry check: read the board by execution ID before repeating anything.
-  If R is already pushed and the handoff posted, do not rebuild/reassemble.
-  If delivery is owed, verify R's parent and docs-only diff and exact CI first.
-- Completed locally: four server-review artifact hashes; source ancestry/tree
-  equality; ordinary guarded client build (GO), operations 18/18, freeze 9813/9813,
-  357 bindings, frontend lint 0 errors / 114 warnings, backend Vitest 3958/3958,
-  ciGate 11/11. All locks equal live. Temporary exact-source export removed.
-  Its first attempts omitted bound reports and test contracts/workflows; exact
-  Git blobs restored, no product/guard/test change; initial/final logs retained.
-- `release-proposal-2-2-4.md` is the only release proposal; evidence `release-2-2-4/`.
-  Migration 30 sha 9f7b4865, rollback 732ec10d, preimage 24efe4de, postimage 0f1a1d8c.
-  Apply ONLY at owner grant, BEFORE API, then catalog+D-066, API+web, smoke and
-  reversal. No Python worker deploy: 070 cleanup runs in API server scheduler.
-  No env/portal/dependency/legal-text/email change. activationAllowed=false.
-- Publication requires **all 10 required exact-head CI jobs green**, including
-  frontend/legal; no server-only binding exception. P0 repeats rel.mjs ci R.
-  No production action in this turn; no main/prod-pin push.
-- Live read this turn: /health 200/ok exact 758c6998, 19/19 workers ok; remote
-  prod-pin 758c6998. Railway CLI returns Not Authorized: cannot independently
-  read active/canRollback. Expected API prior/rollback from latest receipt
-  51080854-0fe6-44ec-a706-c3ebb9664274; web dpl_Gn6ydkAcNNfzZFeZEY5kcD6Vhs9Z;
-  worker 8cba9d56-433e-4431-b69b-ceab29cd781c unchanged. Grant P0 must refresh
-  operator login if needed and re-read before any write; never guess targets.
-- Next: owner grants ONE direct release session following proposal, then
-  backend-live for R; read-only deploy verification; owner moves prod-pin;
-  both phones install same R under phones-available and verify/reverse room
-  image server URLs. 070 four steps must complete via normal scheduler counts.
-- Findings: 732/070 source and disposable acceptance carry; live closure pending.
-  740 scoped iPhone candidate parity passed #1837 (no native cause claimed);
-  combined release installation and owner acceptance remain separate.
-  P3 portal label 069, legal/store/deletion gates stay outside this assembly.
-- Phone preservation: A16 installed R2.2.3; iPhone candidate d90+native 35b27392,
-  post 3508 removed by iMac, old draft/stage discarded, seven recovery rows and
-  push hashes preserved. No phone/social action by server here; never recreate
-  that test. Later cleanup reconciliation is read-only, not new mutation.
-- Never read backend-logic/.env release-only credentials. No user email without
-  specific owner approval. Keep all deploy guards and legal activation false.
+- Task `server-verify-deploy`, input owner #1840 (29479ead-5e9c-42b6-884f-b6ec05338822).
+  Exact release **77f4db665eb4de6f95fadad6780ce5315615ce01**, release-source #1839.
+  Application receipt **501558f6610e4b4af9cbb68da870d4a1c52a9d6d**, fetched from
+  origin/server/platform-sweep-22-r and fast-forwarded cleanly. Previous server
+  handoff #1839 assembled R. This task has not published deploy-verified.
+- Current checkpoint: read `release-2-2-4-deploy-verification.md` and evidence
+  `evidence/release-2-2-4-verification/`. Verification is blocked on owner reads,
+  not a demonstrated product defect. This context's containing commit is docs
+  only; the release remains 77f4db665, never the evidence commit.
+- Fresh pass: API HTTP200/ok exact R,19/19 workers,knownContent ready; 357 legal
+  bindings activationAllowed=false; Apple available, mobile version floors null;
+  G-0 protected direct403/cloudflare200; anonymous room/channel receipt URLs404;
+  migration30 md5 0f1a1d8c, markers4+28markers3, same ACL/wrapper; all ten catalog
+  groups match grant receipt; removal counts4 total/4 complete/0open; withholds0.
+  Vercel dpl_DVK1MgocjdsdkcXA2nmEwQeMa67j READY exact R on all3hosts; web prior
+  dpl_Gn6ydkAcNNfzZFeZEY5kcD6Vhs9Z READY. Passive privacy results v-verify.json.
+  prod-pin=R; main=b4642c05 unchanged. All SQL dedicated rora_audit_ro READ ONLY.
+- Receipt D-066 service_role READ ONLY and real HTTP audience proof validated:
+  room50/28 permitted,30/anonymous denied; channel unchanged; fixtures removed,
+  13/13 temporary sessions dropped. No new login/session/content in this turn.
+- Remaining exact owner actions:
+  1. Refresh Railway CLI login (metadata-only queries return Not Authorized).
+     Retry must read unique active API8876b7ef and worker8cba9d56 unchanged;
+     receipt pin-trigger b8551e41 SKIPPED; rollback chain51080854->3cd52db2->
+     e5fde932->f2b5aab7. Never read variables or use alternate release credentials.
+  2. Record operator READ ONLY SELECT mode FROM public.media_recheck_control
+     WHERE singleton, or authorized runtime status RPC, proving current ON.
+     Audit role lacks SELECT/EXECUTE/service_role membership; healthy scheduler
+     does not prove mode. No grant change or prohibited .env read.
+  Then admin retry server server-mvzyzdx1-v03vc. Carry unchanged evidence,
+  re-read missing checks and current health/currency; publish one deploy-verified
+  bound to R only after satisfied. On retry, first check whether handoff is owed.
+- No build/install/deploy/production write/variable read/email/phone action here.
+  No product change. No main/prod-pin push. PS-3.11 remains in_progress.
+  After verification both phones install exact R under their own gates, then
+  final receipt reconciliation. 740 candidate parity #1837 carries separately.
+- Phones/preservation: server touched neither. A16 R2.2.3; iPhone d90 candidate
+  + native35b27392. iMac post3508/stagea3a4f6b7 already reversed, seven recovery
+  rows/push preserved; operator's room/channel fixtures also removed. Never
+  recreate, replay or delete them again. No grant rerun.
+- Other legal/store/deletion gates and P3portal069 remain outside this task.
+  activationAllowed=false until owner activation; no user email. Do not read
+  backend-logic/.env, docs/parking*, or other protected checkouts.
 
 ## Historical context below (superseded where section 1 differs)
 

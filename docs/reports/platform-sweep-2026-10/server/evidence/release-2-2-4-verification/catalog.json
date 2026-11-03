@@ -1,0 +1,94 @@
+{
+  "at": "2026-11-03T00:50:32.328Z",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "readOnly": "on",
+  "queries": {
+    "function": "SELECT md5(pg_get_functiondef(p.oid)) md5, pg_get_userbyid(p.proowner) owner, p.prosecdef definer, p.proconfig config, p.proacl::text acl,\n (length(p.prosrc)-length(replace(p.prosrc,'/* PS-SWEEP 30 732 */','')))/length('/* PS-SWEEP 30 732 */') marker30,\n (length(p.prosrc)-length(replace(p.prosrc,'/* PS-SWEEP 28 732 */','')))/length('/* PS-SWEEP 28 732 */') marker28\n FROM pg_proc p WHERE p.oid='public.authorize_owned_media_v4(uuid,bigint)'::regprocedure",
+    "wrapper": "SELECT p.oid::regprocedure::text signature,md5(pg_get_functiondef(p.oid)) md5,pg_get_userbyid(p.proowner) owner,p.proacl::text acl,p.proconfig config,p.prosecdef definer, position('authorize_owned_media_v4(' IN p.prosrc)>0 calls_v4,position('authorize_owned_media_v2(' IN p.prosrc)>0 OR position('authorize_owned_media_v3(' IN p.prosrc)>0 calls_old FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='authorize_owned_media' ORDER BY signature",
+    "resolver": "SELECT count(*)::int n FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='media_resolve_verse_v1'",
+    "execute": "SELECT coalesce(g.rolname::text,'PUBLIC') grantee,a.privilege_type privilege FROM pg_proc p CROSS JOIN LATERAL aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a LEFT JOIN pg_roles g ON g.oid=a.grantee WHERE p.oid='public.authorize_owned_media_v4(uuid,bigint)'::regprocedure ORDER BY 1,2",
+    "tables": "SELECT n.nspname schema,c.relname name,c.relkind kind,pg_get_userbyid(c.relowner) owner,c.relrowsecurity rls,c.relforcerowsecurity force_rls,c.relacl::text acl FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('public','storage') AND c.relkind IN ('r','p','v','m','S') ORDER BY 1,2",
+    "columns": "SELECT n.nspname schema,c.relname name,a.attname column_name,format_type(a.atttypid,a.atttypmod) type,a.attnotnull not_null,a.attidentity identity,a.attgenerated generated,md5(pg_get_expr(d.adbin,d.adrelid)) default_md5,a.attacl::text acl FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid JOIN pg_namespace n ON n.oid=c.relnamespace LEFT JOIN pg_attrdef d ON d.adrelid=a.attrelid AND d.adnum=a.attnum WHERE n.nspname IN ('public','storage') AND c.relkind IN ('r','p','v','m','S') AND a.attnum>0 AND NOT a.attisdropped ORDER BY n.nspname,c.relname,a.attnum",
+    "constraints": "SELECT n.nspname schema,c.relname table_name,k.conname name,k.contype type,k.convalidated validated,md5(pg_get_constraintdef(k.oid)) md5 FROM pg_constraint k JOIN pg_class c ON c.oid=k.conrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('public','storage') ORDER BY 1,2,3",
+    "indexes": "SELECT schemaname,tablename,indexname,md5(indexdef) md5 FROM pg_indexes WHERE schemaname IN ('public','storage') ORDER BY 1,2,3",
+    "policies": "SELECT n.nspname schema,c.relname table_name,p.polname name,p.polcmd command,p.polpermissive permissive,p.polroles::text roles,md5(pg_get_expr(p.polqual,p.polrelid)) using_md5,md5(pg_get_expr(p.polwithcheck,p.polrelid)) check_md5 FROM pg_policy p JOIN pg_class c ON c.oid=p.polrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('public','storage') ORDER BY 1,2,3",
+    "triggers": "SELECT n.nspname schema,c.relname table_name,t.tgname name,t.tgenabled enabled,md5(pg_get_triggerdef(t.oid)) md5 FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('public','storage') AND NOT t.tgisinternal ORDER BY 1,2,3",
+    "audit_functions": "SELECT p.oid::regprocedure::text signature,pg_get_functiondef(p.oid) definition FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='sweep_audit' ORDER BY 1",
+    "audit_countables": "SELECT * FROM sweep_audit.countable_columns ORDER BY 1,2"
+  },
+  "checks": [
+    {
+      "name": "function",
+      "count": 1,
+      "sha256": "c17da0ac05f4fc7ed012479a5560b787433f7834a7b649825430f973fb63cd93",
+      "matchesReceipt": true
+    },
+    {
+      "name": "wrapper",
+      "count": 1,
+      "sha256": "a592997f2b04560089fae2bee9d10f8babfd30f73ff6280fad4ac61d5bb5c2c8",
+      "matchesReceipt": true
+    },
+    {
+      "name": "resolver",
+      "count": 1,
+      "sha256": "8cd664de3db2ebc3a68f6507c3d786addcdaffc9393fea9ce94364129ba27a98",
+      "matchesReceipt": true
+    },
+    {
+      "name": "execute",
+      "count": 2,
+      "sha256": "3f79447e818713485a1ae91186d238c3e715a480b2c01e303737e307de739449",
+      "matchesReceipt": true
+    },
+    {
+      "name": "tables",
+      "count": 382,
+      "sha256": "1fbe4ecc0d710b4bf82611be74e83d73fc8abaea6dda460364d88c9b3bcc729a",
+      "matchesReceipt": true
+    },
+    {
+      "name": "columns",
+      "count": 3543,
+      "sha256": "b7ec4d4c988d99679bfa288c032d41ba05a4c1ad67f2aeded1d4f2ae4b9e724e",
+      "matchesReceipt": true
+    },
+    {
+      "name": "constraints",
+      "count": 1469,
+      "sha256": "720f67684d24e0e15a48ca11ee91eb8ef8a5feca9f1457230740c96921a42eb0",
+      "matchesReceipt": true
+    },
+    {
+      "name": "indexes",
+      "count": 919,
+      "sha256": "cbf047a3c3933b7e457a5f7fcfcdd0e9253b8c55b1faf6154e737a370ea28bb0",
+      "matchesReceipt": true
+    },
+    {
+      "name": "policies",
+      "count": 164,
+      "sha256": "d10211e65bc78188f822cde6ed1888ea74e19e97d4e1ed298b15905474579a2e",
+      "matchesReceipt": true
+    },
+    {
+      "name": "triggers",
+      "count": 208,
+      "sha256": "519e759cb096d153b64f23b5554a62dd0591d4083b95837ed7a43073b6b1fe69",
+      "matchesReceipt": true
+    }
+  ],
+  "function": {
+    "md5": "0f1a1d8cc0bf1190472b7b4988d2e0ab",
+    "owner": "postgres",
+    "definer": true,
+    "config": [
+      "search_path=public"
+    ],
+    "acl": "{postgres=X/postgres,service_role=X/postgres}",
+    "marker30": 4,
+    "marker28": 3
+  },
+  "pass": true
+}

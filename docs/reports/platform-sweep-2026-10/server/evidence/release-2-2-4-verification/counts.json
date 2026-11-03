@@ -1,0 +1,102 @@
+{
+  "startedAt": "2026-11-03T00:51:09.475Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "removal_total": {
+      "label": "removal_total",
+      "ok": true,
+      "rows": [
+        {
+          "n": "4"
+        }
+      ],
+      "rowCount": 1
+    },
+    "removal_completed": {
+      "label": "removal_completed",
+      "ok": true,
+      "rows": [
+        {
+          "n": "4"
+        }
+      ],
+      "rowCount": 1
+    },
+    "withholds_total": {
+      "label": "withholds_total",
+      "ok": true,
+      "rows": [
+        {
+          "n": "0"
+        }
+      ],
+      "rowCount": 1
+    },
+    "withholds_released": {
+      "label": "withholds_released",
+      "ok": true,
+      "rows": [
+        {
+          "n": "0"
+        }
+      ],
+      "rowCount": 1
+    },
+    "recheck_control_count": {
+      "label": "recheck_control_count",
+      "ok": true,
+      "rows": [
+        {
+          "n": "1"
+        }
+      ],
+      "rowCount": 1
+    },
+    "recheck_mode_catalog": {
+      "label": "recheck_mode_catalog",
+      "ok": true,
+      "rows": [
+        {
+          "definition": "CREATE OR REPLACE FUNCTION public.media_recheck_status_v1()\n RETURNS jsonb\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\n  SELECT jsonb_build_object(\n    'mode', c.mode, 'cycle', c.cycle, 'cycleStartedAt', c.cycle_started_at, 'cycleCompletedAt', c.cycle_completed_at,\n    'batchSize', c.batch_size, 'minCycleInterval', c.min_cycle_interval::text,\n    'inventory', (SELECT count(*) FROM public.media_recheck_items),\n    'checkedThisCycle', (SELECT count(*) FROM public.media_recheck_items i WHERE c.cycle > 0 AND i.checked_cycle >= c.cycle),\n    'due', (SELECT count(*) FROM public.media_recheck_items i WHERE c.cycle > 0 AND i.checked_cycle < c.cycle AND i.outcome IS DISTINCT FROM 'match'))\n  FROM public.media_recheck_control c WHERE c.singleton\n$function$\n"
+        }
+      ],
+      "rowCount": 1
+    },
+    "essential_errors": {
+      "label": "essential_errors",
+      "ok": true,
+      "rows": [
+        {
+          "value": null,
+          "row_count": "17"
+        }
+      ],
+      "rowCount": 1
+    },
+    "removal_next_attempt_set": {
+      "label": "removal_next_attempt_set",
+      "ok": true,
+      "rows": [
+        {
+          "n": "4"
+        }
+      ],
+      "rowCount": 1
+    }
+  },
+  "queries": {
+    "removal_total": "SELECT sweep_audit.row_count('public.media_removal_steps') AS n",
+    "removal_completed": "SELECT sweep_audit.row_count('public.media_removal_steps','completed_at','-infinity') AS n",
+    "withholds_total": "SELECT sweep_audit.row_count('public.media_object_withholds') AS n",
+    "withholds_released": "SELECT sweep_audit.row_count('public.media_object_withholds','released_at','-infinity') AS n",
+    "recheck_control_count": "SELECT sweep_audit.row_count('public.media_recheck_control') AS n",
+    "recheck_mode_catalog": "SELECT pg_get_functiondef('public.media_recheck_status_v1()'::regprocedure) AS definition",
+    "essential_errors": "SELECT value,row_count FROM sweep_audit.value_counts('public.essential_worker_state','error_code')",
+    "removal_next_attempt_set": "SELECT sweep_audit.row_count('public.media_removal_steps','next_attempt_at','-infinity') AS n"
+  },
+  "at": "2026-11-03T00:51:12.276Z",
+  "openRemovalSteps": 0,
+  "activeWithholds": 0
+}

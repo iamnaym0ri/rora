@@ -1,0 +1,180 @@
+{
+  "queries": {
+    "audit_functions": "SELECT p.oid::regprocedure::text signature,pg_get_functiondef(p.oid) definition FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='sweep_audit' ORDER BY 1",
+    "audit_countables": "SELECT * FROM sweep_audit.countable_columns ORDER BY 1,2"
+  },
+  "functions": {
+    "label": "audit_functions",
+    "ok": true,
+    "rows": [
+      {
+        "signature": "sweep_audit.countable_relation(regclass)",
+        "definition": "CREATE OR REPLACE FUNCTION sweep_audit.countable_relation(p_table regclass)\n RETURNS void\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO 'pg_catalog'\nAS $function$\nDECLARE\n  v_kind \"char\";\n  v_schema name;\nBEGIN\n  IF p_table IS NULL THEN\n    RAISE EXCEPTION 'sweep_audit: a relation is required' USING ERRCODE = '22004';\n  END IF;\n  SELECT c.relkind, n.nspname INTO v_kind, v_schema\n    FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace\n   WHERE c.oid = p_table;\n  IF v_kind IS NULL OR v_kind NOT IN ('r', 'p', 'm', 'v') THEN\n    RAISE EXCEPTION 'sweep_audit: not a countable relation' USING ERRCODE = '42809';\n  END IF;\n  IF v_schema IN ('pg_catalog', 'information_schema', 'pg_toast', 'sweep_audit') OR v_schema LIKE 'pg\\_temp%' OR v_schema LIKE 'pg\\_toast\\_temp%' THEN\n    RAISE EXCEPTION 'sweep_audit: system relations are read through the catalog' USING ERRCODE = '42809';\n  END IF;\nEND\n$function$\n"
+      },
+      {
+        "signature": "sweep_audit.row_count(regclass,name,timestamp with time zone)",
+        "definition": "CREATE OR REPLACE FUNCTION sweep_audit.row_count(p_table regclass, p_since_column name DEFAULT NULL::name, p_since timestamp with time zone DEFAULT NULL::timestamp with time zone)\n RETURNS bigint\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO 'pg_catalog'\nAS $function$\nDECLARE\n  v_where text;\n  v_n bigint;\nBEGIN\n  PERFORM sweep_audit.countable_relation(p_table);\n  v_where := sweep_audit.window_predicate(p_table, p_since_column, p_since);\n  IF v_where = '' THEN\n    EXECUTE format('SELECT count(*) FROM %s', p_table) INTO v_n;\n  ELSE\n    EXECUTE format('SELECT count(*) FROM %s', p_table) || v_where INTO v_n USING p_since;\n  END IF;\n  RETURN v_n;\nEND\n$function$\n"
+      },
+      {
+        "signature": "sweep_audit.value_counts(regclass,name,name,timestamp with time zone)",
+        "definition": "CREATE OR REPLACE FUNCTION sweep_audit.value_counts(p_table regclass, p_column name, p_since_column name DEFAULT NULL::name, p_since timestamp with time zone DEFAULT NULL::timestamp with time zone)\n RETURNS TABLE(value text, row_count bigint)\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO 'pg_catalog'\nAS $function$\nDECLARE\n  v_type oid;\n  v_typtype \"char\";\n  v_schema name;\n  v_table name;\n  v_where text;\n  v_sql text;\n  v_values text[] := '{}';\n  v_counts bigint[] := '{}';\n  r record;\nBEGIN\n  PERFORM sweep_audit.countable_relation(p_table);\n  IF p_column IS NULL THEN\n    RAISE EXCEPTION 'sweep_audit: a column is required' USING ERRCODE = '22004';\n  END IF;\n  SELECT a.atttypid, t.typtype INTO v_type, v_typtype\n    FROM pg_attribute a JOIN pg_type t ON t.oid = a.atttypid\n   WHERE a.attrelid = p_table AND a.attname = p_column AND a.attnum > 0 AND NOT a.attisdropped;\n  IF v_type IS NULL THEN\n    RAISE EXCEPTION 'sweep_audit: no such column' USING ERRCODE = '42703';\n  END IF;\n  SELECT n.nspname, c.relname INTO v_schema, v_table\n    FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE c.oid = p_table;\n  IF v_typtype IS DISTINCT FROM 'e' AND v_type IS DISTINCT FROM 'boolean'::regtype::oid THEN\n    IF v_type NOT IN ('text'::regtype::oid, 'character varying'::regtype::oid, 'character'::regtype::oid)\n       OR NOT EXISTS (SELECT 1 FROM sweep_audit.countable_columns cc\n                       WHERE cc.table_schema = v_schema AND cc.table_name = v_table AND cc.column_name = p_column) THEN\n      RAISE EXCEPTION 'sweep_audit: the column is not an enum, a boolean or a listed status column' USING ERRCODE = '42501';\n    END IF;\n  END IF;\n  v_where := sweep_audit.window_predicate(p_table, p_since_column, p_since);\n  v_sql := format('SELECT %I::text AS v, count(*) AS n FROM %s', p_column, p_table) || v_where || ' GROUP BY 1 ORDER BY 1 LIMIT 101';\n  FOR r IN EXECUTE v_sql USING p_since LOOP\n    IF coalesce(length(r.v), 0) > 64 THEN\n      RAISE EXCEPTION 'sweep_audit: a value is longer than a status code; refusing' USING ERRCODE = '22001';\n    END IF;\n    v_values := v_values || r.v;\n    v_counts := v_counts || r.n;\n  END LOOP;\n  IF coalesce(array_length(v_values, 1), 0) > 100 THEN\n    RAISE EXCEPTION 'sweep_audit: more than 100 distinct values; not a status column' USING ERRCODE = '54000';\n  END IF;\n  RETURN QUERY SELECT u.v, u.n FROM unnest(v_values, v_counts) AS u(v, n);\nEND\n$function$\n"
+      },
+      {
+        "signature": "sweep_audit.window_predicate(regclass,name,timestamp with time zone)",
+        "definition": "CREATE OR REPLACE FUNCTION sweep_audit.window_predicate(p_table regclass, p_since_column name, p_since timestamp with time zone)\n RETURNS text\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO 'pg_catalog'\nAS $function$\nDECLARE\n  v_type regtype;\nBEGIN\n  IF p_since_column IS NULL AND p_since IS NULL THEN\n    RETURN '';\n  END IF;\n  IF p_since_column IS NULL OR p_since IS NULL THEN\n    RAISE EXCEPTION 'sweep_audit: a time window needs both a column and a start' USING ERRCODE = '22023';\n  END IF;\n  SELECT a.atttypid::regtype INTO v_type\n    FROM pg_attribute a\n   WHERE a.attrelid = p_table AND a.attname = p_since_column AND a.attnum > 0 AND NOT a.attisdropped;\n  IF v_type IS NULL OR v_type NOT IN ('timestamp with time zone'::regtype, 'timestamp without time zone'::regtype, 'date'::regtype) THEN\n    RAISE EXCEPTION 'sweep_audit: the window column must be a timestamp or date of the relation' USING ERRCODE = '42804';\n  END IF;\n  RETURN format(' WHERE %I >= $1', p_since_column);\nEND\n$function$\n"
+      }
+    ],
+    "rowCount": 4
+  },
+  "countables": {
+    "label": "audit_countables",
+    "ok": true,
+    "rows": [
+      {
+        "table_schema": "public",
+        "table_name": "account_cleanup_steps",
+        "column_name": "error_code",
+        "reason": "server error code"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "account_cleanup_steps",
+        "column_name": "status",
+        "reason": "deletion cleanup step state"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "account_deletion_requests",
+        "column_name": "status",
+        "reason": "deletion request state (D1)"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "account_deletion_requests",
+        "column_name": "reason_code",
+        "reason": "server reason code"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "account_deletion_requests",
+        "column_name": "last_error_code",
+        "reason": "server error code"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "child_safety_cases",
+        "column_name": "state",
+        "reason": "case state (L4)"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "child_safety_cases",
+        "column_name": "external_report_status",
+        "reason": "report filing state (L4)"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "content_reports",
+        "column_name": "status",
+        "reason": "report queue state"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "content_reports",
+        "column_name": "reason_code",
+        "reason": "report reason code"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "essential_worker_state",
+        "column_name": "error_code",
+        "reason": "server error code"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "held_texts",
+        "column_name": "surface",
+        "reason": "held text surface code (011)"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "held_texts",
+        "column_name": "state",
+        "reason": "held text state (011)"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "held_texts",
+        "column_name": "kind",
+        "reason": "held text kind (011)"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "media_admissions",
+        "column_name": "state",
+        "reason": "admission state (L1)"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "media_admissions",
+        "column_name": "hold_reason",
+        "reason": "server hold code"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "media_upload_stages",
+        "column_name": "status",
+        "reason": "upload stage state"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "media_upload_stages",
+        "column_name": "rights_status",
+        "reason": "rights state"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "moderation_media_jobs",
+        "column_name": "status",
+        "reason": "media review job state"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "moderation_subject_state",
+        "column_name": "visibility_state",
+        "reason": "moderation visibility state"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "moderation_subject_state",
+        "column_name": "decision_state",
+        "reason": "moderation decision state"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "parent_link_events",
+        "column_name": "kind",
+        "reason": "parent link event kind (904)"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "parent_links",
+        "column_name": "state",
+        "reason": "parent link state (904)"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "takedown_requests",
+        "column_name": "status",
+        "reason": "TAKE IT DOWN request state (012)"
+      },
+      {
+        "table_schema": "public",
+        "table_name": "verse_moderation_reports",
+        "column_name": "status",
+        "reason": "Verse report state"
+      }
+    ],
+    "rowCount": 24
+  }
+}

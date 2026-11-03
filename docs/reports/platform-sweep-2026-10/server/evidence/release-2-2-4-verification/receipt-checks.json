@@ -1,0 +1,33 @@
+{
+  "receiptCommit": "501558f6610e4b4af9cbb68da870d4a1c52a9d6d",
+  "release": "77f4db665eb4de6f95fadad6780ce5315615ce01",
+  "checks": {
+    "receipt_is_docs_only": true,
+    "d066_service_role_readonly": true,
+    "runtime_room_matrix": true,
+    "runtime_channel_unchanged": true,
+    "http_channel_unchanged": true,
+    "room_sender_member_same_bytes": true,
+    "http_audience_all_pass": true,
+    "all_four_completed_no_error": true,
+    "original_storage_objects_absent": true,
+    "receipt_no_open_resource_steps": true,
+    "fixture_reversal_pass": true,
+    "migration_catalog_pass": true,
+    "completion_gate_pass": true
+  },
+  "artifactHashes": {
+    "smoke/check-before.json": "9a892b8e307c220ff7bc1995af352143e354932bfd93b5c9cdd9a5af7e6fda4b",
+    "smoke/check-after-migration.json": "aa8805e5b660a6ff1fbbd954e9e16a667609816c796b2f51b960e624ba8e7219",
+    "smoke/check-after-deploy.json": "9e236164079a0c0c04ee38452c1475f1d658c5066d5177990120e5cf9bdd9a9a",
+    "smoke/removals-after.json": "a9c6f26bf758f64eabe9d3abe5e461e3a80c51e48d9fad98b4e2eb8d0830e906",
+    "smoke/residue.json": "efa2756a4441a718adb4dbbdf571f34a9718db1a091a1de932644dc0e8323872",
+    "apply/catalog-after.json": "d2ecc7ca727a148a5f580cc0b7c7fe3496158d4e9cf9bfe3e88373e450546160",
+    "deploy/rail-after-pin-final.json": "e508934f23cc1fd12a05cc3c6501c07e07737acdee366e640421d33a9e26ad04",
+    "deploy/pin-trigger-final.json": "1df12bf34749e628e4ff11a7afa5dbfe0bb46e29cc7a5471795374b21f28fc7e",
+    "web/after-provider.json": "226c552d438accbb54cb7d89370349d4a89b5b4f0210c045af78008e9130f962",
+    "web/v-after.json": "94063eef3b7d7b1446aa1c161bc096af78c54c499b62a121c719e6c8dfb4e08f"
+  },
+  "pass": true,
+  "proof": "Live grant receipt; no new authenticated sessions or fixtures in verification."
+}
