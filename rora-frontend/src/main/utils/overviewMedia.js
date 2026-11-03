@@ -18,7 +18,8 @@ export function overviewMediaSources(row, payload) {
     const descriptor = identity.carouselBackground;
     // The canonical descriptor supersedes stale legacy banner/hero fields.
     // Legacy heroImageUrl can contain template art. With a canonical banner,
-    // use black on failure/reduced motion unless the server selects an own hero.
+    // use black on failure unless the server selects an own hero. Reduced motion
+    // freezes the selected source in the renderer without changing this choice.
     if (descriptor?.kind === 'banner') return { banner: clean(descriptor.src), hero: '' };
     if (descriptor?.kind === 'hero') return { banner: '', hero: clean(descriptor.src) };
     return { banner: '', hero: '' };

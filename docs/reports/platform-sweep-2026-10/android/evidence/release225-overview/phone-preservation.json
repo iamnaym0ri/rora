@@ -1,0 +1,44 @@
+{
+  "evidence": "A16 native read-only flow plus js-inspection; unchanged installed R2.2.4",
+  "before": "2026-11-03T22:48:01.760Z",
+  "after": "2026-11-03T22:49:35.862Z",
+  "account": 30,
+  "draftsBefore": 6,
+  "draftsAfter": 6,
+  "actions": 0,
+  "mutations": 0,
+  "journalHash": "750f941120e831f3eef3e3bbf88afc97c0aa65faeaad4d20052ed5859ea3a63a",
+  "mirrorHash": "750f941120e831f3eef3e3bbf88afc97c0aa65faeaad4d20052ed5859ea3a63a",
+  "allRowsExact": true,
+  "sessionAndPushExact": true,
+  "installedRelease": "77f4db665eb4de6f95fadad6780ce5315615ce01",
+  "apkSha256": "b86fd448d7a36a8272c341dd452f9c44dc445c740a571c2d2f626aae4dc0ca6f",
+  "entryAsset": "index-DpC0uPwL.js",
+  "installRepeated": false,
+  "finalPhone": "Home, keyboard hidden, own lock released, no adb forward",
+  "socialMutations": 0,
+  "reversalsOwed": 0,
+  "phoneRawEvidence": "C:/rw/main-b4/output/release225-preservation-{before,after}.json",
+  "oldPanelObservation": {
+    "sheetClientHeight": 465,
+    "outerClientHeight": 307,
+    "outerScrollHeight": 971,
+    "innerClientHeight": 652,
+    "innerScrollHeight": 652,
+    "innerOverflow": "auto",
+    "innerOverscroll": "contain",
+    "nativeSwipeOuterBeforeAfter": [
+      0,
+      0
+    ],
+    "nativeSwipeInnerBeforeAfter": [
+      0,
+      0
+    ],
+    "buttonHeight": 33
+  },
+  "rawScreenshotHashes": {
+    "release225-overview-before.png": "eab01077a48411a423d929a7f443e459ea0af45448178a88e20ac54b8491353e",
+    "release225-panel-before.png": "4143f01cf66d99448da635298904762aa820ba0bdf28fe5e6f20380d47695fbb"
+  }
+}

@@ -29,7 +29,9 @@ function StillFrame({ src, onError }) {
 
 function Background({ banner, hero, reduced }) {
   const [failed, setFailed] = useState([]);
-  const candidates = reduced ? [hero] : [banner, hero];
+  // Motion preference freezes the selected artwork; it must not turn a
+  // configured GIF into a black card simply because there is no second image.
+  const candidates = [banner, hero];
   const source = candidates.find(value => value && !failed.includes(value)) || '';
   const media = useProtectedMedia(source);
   const unavailable = media.state === 'error' || media.state === 'unsupported';

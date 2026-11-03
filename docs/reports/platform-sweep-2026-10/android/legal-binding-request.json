@@ -1,5 +1,5 @@
 {
-  "base": "f147a603bdddcc5e4b3a200181e975c6bc0e6abc",
+  "base": "b952e78b985f40959272db6eae002acd9f94ec17",
   "mergedServer": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
   "activationAllowed": false,
   "files": {
@@ -88,11 +88,11 @@
       "required": "b390ff54de74d8f85b7250cdd01c717f28e5e0578d32bfe1865dc602e62511cf"
     }
   },
-  "instruction": "No further fold requested. Keep activationAllowed=false.",
-  "candidate": "Release 2.2.3 final cumulative candidate from65c5bb7a; product bytes unchanged from588531a3.",
-  "reviewBase": "9b6e919c8eaa68512aacb5051bcf8b9d3d942e00",
-  "boundFilesFinal": true,
-  "status": "FOLDED_RELEASE224",
+  "instruction": "No intermediate fold requested. Keep activationAllowed=false. Request remains cumulative for final2.2.5 client-source.",
+  "candidate": "Release2.2.5 Overview client-work W-15/W-16/W-17",
+  "reviewBase": "b952e78b985f40959272db6eae002acd9f94ec17",
+  "boundFilesFinal": false,
+  "status": "RELEASE225_PROGRESS_NO_BOUND_DELTA",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
@@ -135,6 +135,6 @@
     "rora-frontend/src/verses/useAuthoredPosts.js": "80fb479ad90af60d15013328e73027aac909b661a23a4ee39f240043d95894b7",
     "rora-frontend/src/platform/stageTransport.js": "3838c714e6e946c45bb73d3f2e612e8fe0ed657cac80361e812c1d3533734a68"
   },
-  "note": "Server fold incorporated;357bindings match. Product delta after3b011931 only AestheticPhoneComposer.jsx for coordinator18:17Z/#1821 discard cleanup (not bound). Added its regression test and reconciled11stale test fixtures/assertions; no additional product change or binding refresh.",
-  "deltaReviewBase": "f147a603bdddcc5e4b3a200181e975c6bc0e6abc"
+  "note": "W-15/W-16/W-17 change no bound file.357bindings match current source. Eight CRLF working copies normalized to already-bound LF Git bytes, with no Git content delta. Remaining2.2.5 work may touch bound files; keep request current.",
+  "deltaReviewBase": "b952e78b985f40959272db6eae002acd9f94ec17"
 }

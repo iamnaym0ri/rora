@@ -1,5 +1,6 @@
 import CommentTime, { EditedMark } from '../../components/discussion/CommentTime.jsx';
 import OverviewVerseBackground from '../components/OverviewVerseBackground.jsx';
+import { buildOverviewVerseEntryPath, overviewEntryState, restoredOverviewSelection } from '../utils/overviewEntry.js';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -74,10 +75,6 @@ import useMobileViewport from "../mobile/useMobileViewport.js";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 import { MobileActionSheet, MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";
 
-function encodeRouteSegment(value) {
-  return encodeURIComponent(String(value || "").trim());
-}
-
 function normalizeVerseId(value) {
   const numeric = Number(value);
   return Number.isFinite(numeric) && numeric > 0 ? numeric : null;
@@ -96,28 +93,6 @@ function overviewVerseStateIdentity(row = {}) {
     || row?.templateKey
     || row?.template_key
   );
-}
-
-function buildOverviewVerseEntryPath(prompt, { tablet = false } = {}) {
-  const key = normalizeVerseKey(prompt?.verseKey);
-  const slug = String(prompt?.slug || "").trim();
-  const isSelfVerse = slug && prompt?.isPredefined !== true;
-  const routeKey = isSelfVerse ? slug : key;
-  if (!routeKey) return "";
-
-  const surface = String(prompt?.deepLink?.surface || "").trim();
-  if (surface === "boards") {
-    return tablet
-      ? `/verse/${encodeRouteSegment(routeKey)}/board`
-      : `/verse/${encodeRouteSegment(routeKey)}?surface=profile-boards`;
-  }
-
-  const defaultSurface = String(prompt?.defaultSurface || "").trim();
-  if (isSelfVerse && defaultSurface) {
-    return `/verse/${encodeRouteSegment(routeKey)}/${encodeRouteSegment(defaultSurface)}`;
-  }
-
-  return `/verse/${encodeRouteSegment(routeKey)}?surface=activity`;
 }
 
 function buildOverviewVerseInviteTarget({ verseId, payload, invite }) {
@@ -1785,7 +1760,7 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const [selectedSubId, setSelectedSubId] = useState(null);
+  const [selectedSubId, setSelectedSubId] = useState(() => restoredOverviewSelection(location.state, user?.id));
   useEffect(() => setMembershipError(""), [selectedSubId]);
   const [selectedPanelKey, setSelectedPanelKey] = useState("");
   const [activePanelData, setActivePanelData] = useState(null);
@@ -1807,17 +1782,6 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
   const [deactivateError, setDeactivateError] = useState("");
   const [deactivating, setDeactivating] = useState(false);
   const deactivateFlight = useRef(false);
-  const [enterVersePrompt, setEnterVersePrompt] = useState({
-    open: false,
-    verseKey: "",
-    verseName: "",
-    verseId: null,
-    slug: "",
-    isPredefined: true,
-    defaultSurface: "",
-    deepLink: null,
-  });
-
   const [profilePayload, setProfilePayload] = useState(null);
   const [contentType, setContentType] = useState("posts");
   const [aestheticFeedTab, setAestheticFeedTab] = useState("posts");
@@ -2188,7 +2152,7 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
 
   // Lock body scroll while any phone cockpit overlay is open (matches Phase 2–5).
   useBodyScrollLock(
-    isPhone && (phoneActionsOpen || phonePanelOpen || menuOpen || deactivatePrompt || enterVersePrompt.open || editMode)
+    isPhone && (phoneActionsOpen || phonePanelOpen || menuOpen || deactivatePrompt || editMode)
   );
 
   useEffect(() => {
@@ -2632,69 +2596,30 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
     }
   }, [selectedSubaccount?.id, selectedSubaccount?.verseKey]);
 
-  const promptEnterVerse = useCallback((verseRef, verseName = "", deepLink = null) => {
+  const enterVerse = useCallback((verseRef, verseName = "", deepLink = null) => {
     const row = verseRef && typeof verseRef === "object" && !Array.isArray(verseRef) ? verseRef : null;
     const nextDeepLink = row && verseName && typeof verseName === "object" && !Array.isArray(verseName)
-      ? verseName
-      : deepLink;
-    const key = normalizeVerseKey(row?.verseKey || row?.verseType || verseRef);
-    if (!key) return;
-    setEnterVersePrompt({
-      open: true,
-      verseKey: key,
-      verseName: String(row?.instanceName || row?.verseName || (!row ? verseName : "") || ""),
+      ? verseName : deepLink;
+    const target = {
+      verseKey: normalizeVerseKey(row?.verseKey || row?.verseType || (!row ? verseRef : '')),
       verseId: normalizeVerseId(row?.verseId || row?.verse_id),
       slug: String(row?.slug || "").trim(),
       isPredefined: row?.isPredefined === true || row?.is_predefined === true,
       defaultSurface: String(row?.defaultSurface || row?.default_surface || "").trim(),
       deepLink: nextDeepLink,
-    });
-  }, []);
-
-  const closeEnterVersePrompt = useCallback(() => {
-    setEnterVersePrompt({
-      open: false,
-      verseKey: "",
-      verseName: "",
-      verseId: null,
-      slug: "",
-      isPredefined: true,
-      defaultSurface: "",
-      deepLink: null,
-    });
-  }, []);
-
-  const confirmEnterVersePrompt = useCallback(async () => {
-    const key = normalizeVerseKey(enterVersePrompt.verseKey);
-    const deepLink = enterVersePrompt.deepLink;
-    if (!key) {
-      closeEnterVersePrompt();
-      return;
-    }
-    closeEnterVersePrompt();
-    try {
-      await Promise.race([
-        emitVerseEnter({
-          verseKey: key,
-          surface: "overview",
-          context: {
-            sourcePanel: selectedPanelKey || "activity",
-            surfaceHint: deepLink?.surface || "activityPrompt",
-            subaccountId: selectedSubaccount?.id || undefined,
-          },
-        }),
-        new Promise((resolve) => setTimeout(resolve, 350)),
-      ]);
-    } catch {
-      // Best effort; never block navigation.
-    }
-
-    const targetPath = buildOverviewVerseEntryPath(enterVersePrompt, { tablet: isTabletOverviewLayout });
-    if (targetPath) {
-      const verseId = normalizeVerseId(enterVersePrompt.verseId);
-      navigate(targetPath, verseId ? { state: { verseId } } : undefined);
-    }
-  }, [closeEnterVersePrompt, enterVersePrompt, isTabletOverviewLayout, navigate, selectedPanelKey, selectedSubaccount?.id]);
+    };
+    const path = buildOverviewVerseEntryPath(target, { tablet: isTabletOverviewLayout });
+    if (!path) return;
+    // Enter is the user's choice. Analytics must never delay the transition.
+    void emitVerseEnter({ verseKey: target.verseKey, surface: "overview", context: {
+      sourcePanel: selectedPanelKey || "activity",
+      surfaceHint: nextDeepLink?.surface || "activity",
+      subaccountId: row?.id || selectedSubId || undefined,
+    } });
+    navigate(path, { state: overviewEntryState(target, {
+      location, accountId: user?.id, subaccountId: row?.id || selectedSubId,
+    }) });
+  }, [isTabletOverviewLayout, location, navigate, selectedPanelKey, selectedSubId, user?.id]);
 
   useEffect(() => {
     if (!selectedSubaccount?.id) {
@@ -2989,20 +2914,7 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
     selectedSubaccount?.isDefault === true
     || selectedSubaccount?.is_default === true
   );
-  const enterPromptMeta = useMemo(
-    () => getVerseMeta(enterVersePrompt.verseKey, metaMap),
-    [enterVersePrompt.verseKey, metaMap]
-  );
-  const enterPromptPayload = useMemo(() => {
-    const verseId = normalizeVerseId(enterVersePrompt.verseId);
-    return verseId ? (membershipPayloads[String(verseId)] || null) : null;
-  }, [enterVersePrompt.verseId, membershipPayloads]);
-  const enterPromptTitle = verseNameOf(enterVersePrompt, enterPromptPayload);
-  const enterPromptTitlePresentation = verseTitlePresentation({
-    slot: enterVersePrompt,
-    payload: enterPromptPayload,
-    meta: enterPromptMeta,
-  });
+
   const mainAccountAvatar = normalizeAvatarSource(
     user?.pfp ||
     user?.profile_picture ||
@@ -3087,15 +2999,6 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
     }
   }, [contentType, showProfilePanel]);
 
-  const tabletWidgetHeroBackground = normalizeImageSource(resolveAssetUrl(
-    selectedMeta?.heroImageUrl ||
-    selectedMeta?.fallbackConfig?.hero_image ||
-    ""
-  ));
-  const tabletWidgetBackgroundStyle = tabletWidgetHeroBackground
-    ? { backgroundImage: `linear-gradient(180deg, rgba(0,0,0,.24), rgba(0,0,0,.76)), url(${tabletWidgetHeroBackground})` }
-    : { background: "linear-gradient(180deg, rgba(255,255,255,.06), rgba(0,0,0,.82))" };
-
   const overviewSummaryRow = (
     <div className={`main-overview-top-row${isTabletOverviewLayout ? " is-tablet-widget-row" : ""}`} data-tutorial-group="overview-page">
       <div className="main-overview-top-pill">
@@ -3155,8 +3058,8 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
           posts={aestheticPosts}
           activeTab={aestheticFeedTab}
           onTabChange={switchAestheticFeedTab}
-          onCreateBoard={() => promptEnterVerse(selectedSubaccount)}
-          onEnterVerse={() => promptEnterVerse(selectedSubaccount, { surface: "boards" })}
+          onCreateBoard={() => enterVerse(selectedSubaccount)}
+          onEnterVerse={() => enterVerse(selectedSubaccount, { surface: "boards" })}
           onSelectPost={(item) => {
             const postId = Number(item?.id);
             setSelectedPost(item);
@@ -3265,7 +3168,7 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
                     <button
                       type="button"
                       className="main-inline-btn"
-                      onClick={() => promptEnterVerse(selectedSubaccount)}
+                      onClick={() => enterVerse(selectedSubaccount)}
                     >
                       Enter verse
                     </button>
@@ -3284,7 +3187,7 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
         onTabChange={switchAestheticActivityTab}
         onMarkAllRead={markAllActivityRead}
         onMarkRead={(activityId) => markActivityRead([activityId])}
-        onEnterVerse={() => promptEnterVerse(selectedSubaccount)}
+        onEnterVerse={() => enterVerse(selectedSubaccount)}
       />
     ) : (
       <PanelDataSurface
@@ -3490,15 +3393,12 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
     if (!key || !verseId) return;
 
     if (key === "enter") {
-      setEnterVersePrompt({
-        open: true,
-        verseKey: normalizeVerseKey(selectedSubaccount?.verseKey),
-        verseName: payload?.identity?.name || "",
+      enterVerse({
+        ...selectedSubaccount,
         verseId,
         slug: payload?.slug || "",
         isPredefined: payload?.isPredefined === true,
         defaultSurface: payload?.identity?.defaultSurface || "",
-        deepLink: null,
       });
       return;
     }
@@ -3613,7 +3513,7 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
     } finally {
       setBusyControl("");
     }
-  }, [refreshVersePriorityContext, selectedSubaccount, syncPoll]);
+  }, [enterVerse, refreshVersePriorityContext, selectedSubaccount, syncPoll]);
 
   // Minting the link is what "Invite someone to a Verse" watches for; once the
   // sheet closes, the first-steps list ticks (and celebrates) straight away.
@@ -3657,9 +3557,9 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
   const openAttention = useCallback((row) => {
     const slug = selectedPayload?.slug;
     if (!slug) return;
-    navigate(`/verse/${encodeURIComponent(slug)}`);
+    enterVerse({ ...selectedSubaccount, verseId: selectedPayload.verseId, slug, isPredefined: selectedPayload.isPredefined, defaultSurface: selectedPayload.identity?.defaultSurface });
     toast(`Opening ${selectedPayload?.identity?.name || "the Verse"} — ${row?.label || "review"} is in the Command Panel.`);
-  }, [navigate, selectedPayload]);
+  }, [enterVerse, selectedPayload, selectedSubaccount]);
 
   /**
    * The subaccount numbers the payload cannot batch.
@@ -3779,6 +3679,8 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
         <div className="main-cockpit-detail-solo">
           {selectedSubaccount ? (
             <VerseMembershipWidget
+              row={selectedSubaccount}
+              accountId={user?.id}
               payload={null}
               loading
               onBack={inOverflowDetail ? () => setOverflowSelectedId(null) : null}
@@ -3807,6 +3709,8 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
           </button>
         ) : null}
         <VerseMembershipWidget
+          row={selectedSubaccount}
+          accountId={user?.id}
           payload={personaControls(selectedPayload, selectedSubaccount)}
           identityExtras={selectedIdentityExtras}
           busyControl={busyControl}
@@ -3912,37 +3816,6 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
             <button type="button" className="danger" disabled={deactivating} onClick={deactivateSubaccount}>Deactivate</button>
           </div>
           {deactivateError ? <p role="alert">{deactivateError}</p> : null}
-        </div>
-      </div>
-    ) : null
-  );
-
-  const renderEnterVersePrompt = () => (
-    enterVersePrompt.open ? (
-      <div className="main-enter-verse-overlay" onClick={(e) => { if (e.target === e.currentTarget) closeEnterVersePrompt(); }}>
-        <div className="main-enter-verse-card">
-          <button
-            type="button"
-            className="main-enter-verse-close"
-            onClick={closeEnterVersePrompt}
-            aria-label="Close enter verse prompt"
-          >
-            <X size={16} />
-          </button>
-          <h4 className="main-enter-verse-question">
-            <span>Do you want to enter</span>
-            <span
-              className={`main-enter-verse-title ${enterPromptTitlePresentation.className}`}
-              style={enterPromptTitlePresentation.style}
-            >
-              {enterPromptTitle}?
-            </span>
-          </h4>
-          <p className="main-enter-verse-note">You can return to Overview anytime.</p>
-          <div className="main-enter-verse-actions">
-            <button type="button" className="main-enter-verse-cancel" onClick={closeEnterVersePrompt}>Cancel</button>
-            <button type="button" className="main-enter-verse-enter" onClick={confirmEnterVersePrompt}>Enter</button>
-          </div>
         </div>
       </div>
     ) : null
@@ -4076,7 +3949,7 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
 
     const phoneSubaccountActions = selectedSubaccount ? [
       { key: "open", label: "Open panel", variant: "primary", onClick: () => openPhonePanel(selectedSubaccount) },
-      { key: "enter", label: "Enter verse", onClick: () => promptEnterVerse(selectedSubaccount) },
+      { key: "enter", label: "Enter verse", onClick: () => enterVerse(selectedSubaccount) },
       { key: "default", label: selectedIsDefault ? "Already default" : "Set as default", disabled: selectedIsDefault, onClick: setDefault },
       { key: "pin", label: selectedSubaccount.isPinned ? "Unpin subaccount" : "Pin subaccount", onClick: togglePin },
       ...(canDeactivatePersona(selectedSubaccount) ? [{ key: "deactivate", label: "Deactivate", variant: "destructive", onClick: () => { setDeactivateError(''); setDeactivatePrompt(true); } }] : []),
@@ -4189,9 +4062,11 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
                   // the side the rail moved toward.
                   <div key={`phone-preview-${selectedSubaccount.id}`} className={`main-overview-switch is-${phoneSwitchDirection}`}>
                     <VerseMembershipPreview
+                      row={selectedSubaccount}
+                      accountId={user?.id}
                       payload={phoneMembershipPayload}
                       onOpenPanel={() => openPhonePanel(selectedSubaccount)}
-                      onEnterVerse={() => promptEnterVerse(selectedSubaccount)}
+                      onEnterVerse={() => enterVerse(selectedSubaccount)}
                       onMore={() => setPhoneActionsOpen(true)}
                     />
                   </div>
@@ -4218,6 +4093,8 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
           {selectedSubaccount ? (
             <div className="main-overview-mobile-panel is-membership-widget">
               <VerseMembershipWidget
+                row={selectedSubaccount}
+                accountId={user?.id}
                 payload={personaControls(phoneMembershipPayload, selectedSubaccount)}
                 identityExtras={selectedIdentityExtras}
                 busyControl={busyControl}
@@ -4239,7 +4116,6 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
         />
 
         {renderDeactivatePrompt()}
-        {renderEnterVersePrompt()}
         <ShareSheetModal
           open={!!inviteShareTarget}
           target={inviteShareTarget}
@@ -4372,7 +4248,8 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
               data-selected-sub-id={selectedSubaccount?.id || ""}
             >
               {selectedSubaccount ? (
-                <div className="main-overview-tablet-widget-body" style={tabletWidgetBackgroundStyle}>
+                <div className="main-overview-tablet-widget-body">
+                  <OverviewVerseBackground row={selectedSubaccount} payload={selectedPayload} accountId={user?.id} />
                   <div className="main-overview-tablet-widget-overlay" aria-hidden="true" />
                 <div className="main-overview-tablet-widget-header">
                   <div className="main-overview-tablet-widget-copy">
@@ -4495,8 +4372,6 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
       {renderEditOverlay()}
 
       {renderDeactivatePrompt()}
-
-      {renderEnterVersePrompt()}
 
       <ShareSheetModal
         open={!!inviteShareTarget}

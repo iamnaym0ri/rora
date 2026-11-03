@@ -44,7 +44,9 @@ import {
   VolumeX,
 } from "lucide-react";
 
-import { hasHeroImage, verseHeroStyle } from "../../utils/verseHeroStyle.js";
+import OverviewVerseBackground from "../OverviewVerseBackground.jsx";
+import { overviewMediaSources } from "../../utils/overviewMedia.js";
+import "../overviewMembership.css";
 import { compactCount, verseFactRows, verseTitlePresentation } from "../../utils/verseCardData.js";
 
 const ROLE_BADGE = {
@@ -233,6 +235,8 @@ function LoadingWidget({ onBack, backLabel }) {
  */
 export function VerseMembershipPreview({
   payload,
+  row,
+  accountId,
   onOpenPanel,
   onEnterVerse,
   onMore,
@@ -243,7 +247,8 @@ export function VerseMembershipPreview({
   const roleKey = String(viewer.role || "member").toLowerCase();
   const role = ROLE_BADGE[roleKey] || ROLE_BADGE.member;
   const dormant = viewer.standing === "dormant";
-  const pictured = hasHeroImage(identity);
+  const media = overviewMediaSources(row || payload, payload);
+  const pictured = Boolean(media.banner || media.hero);
   const facts = verseFactRows(payload).slice(0, 2);
   const visibility = VISIBILITY_LABEL[identity.visibility] || identity.visibility || "Verse access";
   const VisibilityIcon = identity.visibility === "public"
@@ -261,14 +266,9 @@ export function VerseMembershipPreview({
     >
       <header
         className={`main-vmw-preview-hero${pictured ? " has-art" : " is-neutral"}`}
-        style={verseHeroStyle(identity, { scrim: 0.74 })}
+        style={{ background: "#000" }}
       >
-        <span className="main-vmw-preview-hero-scrim" aria-hidden="true" />
-        {!pictured ? (
-          <span className="main-vmw-preview-hero-mark" aria-hidden="true">
-            {String(identity.name || "V").charAt(0).toUpperCase()}
-          </span>
-        ) : null}
+        <OverviewVerseBackground row={row || payload} payload={payload} accountId={accountId} />
 
         <div className="main-vmw-preview-topline">
           <span>Selected membership</span>
@@ -335,6 +335,8 @@ export function VerseMembershipPreview({
 
 export default function VerseMembershipWidget({
   payload,
+  row,
+  accountId,
   identityExtras = null,
   loading = false,
   busyControl = "",
@@ -380,7 +382,8 @@ export default function VerseMembershipWidget({
       ? LEGACY_PREDEFINED_IDENTITY_METRICS
       : [];
   const stats = identityStats({ sub, extras: identityExtras, allowedKeys: identityMetricKeys });
-  const pictured = hasHeroImage(identity);
+  const media = overviewMediaSources(row || payload, payload);
+  const pictured = Boolean(media.banner || media.hero);
   const membershipDetails = details.filter((row) => !OPERATION_DETAIL_KEYS.has(row.key));
   const fallbackOwnerSignalKeys = payload.isPredefined
     ? ["new-members", "new-content", "reports-open"]
@@ -411,14 +414,9 @@ export default function VerseMembershipWidget({
     >
       <header
         className={`main-vmw-hero${pictured ? " has-art" : " is-neutral"}`}
-        style={verseHeroStyle(identity, { scrim: 0.74 })}
+        style={{ background: "#000" }}
       >
-        <div className="main-vmw-hero-scrim" aria-hidden="true" />
-        {!pictured ? (
-          <span className="main-vmw-hero-mark" aria-hidden="true">
-            {String(identity.name || "V").charAt(0).toUpperCase()}
-          </span>
-        ) : null}
+        <OverviewVerseBackground row={row || payload} payload={payload} accountId={accountId} />
         <BackButton onBack={onBack} label={backLabel} />
 
         <div className="main-vmw-hero-topline">

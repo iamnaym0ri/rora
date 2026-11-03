@@ -1,0 +1,51 @@
+/* W-15: every Overview header uses the same authorised media projection and
+   protected loader as the carousel. No CSS request to a protected API URL. */
+.main-vmw-hero > :not(.main-overview-verse-background),
+.main-vmw-preview-hero > :not(.main-overview-verse-background) {
+  position: relative;
+  z-index: 1;
+}
+.main-vmw-hero > .main-vmw-back { position: absolute; }
+
+/* W-16: one phone scroll owner. A non-scrolling inner region with contain
+   swallowed swipes instead of handing them to the sheet's scrolling body. */
+@media (max-width: 599.98px) {
+  .main-shell-root.is-phone .main-overview-subaccount-sheet .main-vmw {
+    height: auto;
+    overflow: visible;
+  }
+  .main-shell-root.is-phone .main-overview-subaccount-sheet .main-vmw-body {
+    flex: none;
+    overflow: visible;
+    overscroll-behavior: auto;
+  }
+  .main-shell-root.is-phone .main-overview-subaccount-sheet .main-vmw-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .main-shell-root.is-phone .main-overview-subaccount-sheet .main-vmw-controls-main {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    align-items: stretch;
+  }
+  .main-shell-root.is-phone .main-overview-subaccount-sheet .main-vmw-controls-danger {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    align-items: stretch;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .main-shell-root.is-phone .main-overview-subaccount-sheet .main-vmw-control {
+    min-width: 0;
+    min-height: 48px;
+    padding: 6px 3px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+    flex-direction: column;
+  }
+}

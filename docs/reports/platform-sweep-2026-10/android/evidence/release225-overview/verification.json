@@ -1,0 +1,43 @@
+{
+  "base": "b952e78b985f40959272db6eae002acd9f94ec17",
+  "kind": "client-work; no install",
+  "nodeTests": {
+    "passed": 12,
+    "failed": 0,
+    "files": [
+      "overviewEntry.test.mjs",
+      "deepLinkReturn.test.mjs",
+      "overviewMedia.test.mjs"
+    ]
+  },
+  "focusedLint": {
+    "errors": 0,
+    "warnings": 2,
+    "warningScope": "dev-only fixture Fast Refresh exports"
+  },
+  "ordinaryBuild": {
+    "checkGo": true,
+    "passed": true,
+    "cpIsolationChecks": 17,
+    "cpOperationsPassed": 18,
+    "cpFreezeChecks": 9813,
+    "viteModules": 2994,
+    "privatePlaneTextAssets": 94,
+    "forbiddenMatches": 0,
+    "entry": "index-CY2wJ3EO.js",
+    "postBuildEdits": "comment and indentation only"
+  },
+  "legalBindings": {
+    "matched": 357,
+    "activationAllowed": false,
+    "boundFileDelta": false,
+    "workingCopyLfCorrectionOnly": 8
+  },
+  "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "fixtureMarkersInDist": 0,
+  "browserReceipt": "browser-results.json",
+  "phoneReceipt": "phone-preservation.json",
+  "independentlyReviewed": false,
+  "newSourceInstalled": false,
+  "ownerAccepted": false
+}
