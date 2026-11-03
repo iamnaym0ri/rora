@@ -1,0 +1,147 @@
+{
+  "at": "2026-11-03T02:46:08.861Z",
+  "g0": [
+    {
+      "path": "/rora/main/legal/catalog",
+      "direct": 403,
+      "code": "origin_not_allowed",
+      "cloudflare": 200,
+      "pass": true
+    },
+    {
+      "path": "/rora/main/auth/signup/mode",
+      "direct": 403,
+      "code": "origin_not_allowed",
+      "cloudflare": 200,
+      "pass": true
+    },
+    {
+      "path": "/rora/main/auth/providers",
+      "direct": 403,
+      "code": "origin_not_allowed",
+      "cloudflare": 200,
+      "pass": true
+    }
+  ],
+  "versions": [
+    {
+      "platform": "ios",
+      "http": 200,
+      "ok": true,
+      "minimumVersion": null,
+      "storeUrl": null,
+      "updateRequired": false,
+      "pass": true
+    },
+    {
+      "platform": "android",
+      "http": 200,
+      "ok": true,
+      "minimumVersion": null,
+      "storeUrl": null,
+      "updateRequired": false,
+      "pass": true
+    }
+  ],
+  "refusals": [
+    {
+      "path": "/media/owned/df724610-9fa6-48e5-ae27-f740cfa97ef1",
+      "http": 404,
+      "pass": true
+    },
+    {
+      "path": "/media/owned/c731a186-056c-41b8-a0df-d9786de131d1",
+      "http": 404,
+      "pass": true
+    }
+  ],
+  "health": {
+    "http": 200,
+    "status": "ok",
+    "deployedSha": "77f4db665eb4de6f95fadad6780ce5315615ce01",
+    "checks": {
+      "supabase": "healthy",
+      "sessionStore": "healthy",
+      "redis": "healthy"
+    },
+    "workers": {
+      "essential.legal_expired_records": "ok",
+      "essential.signup_eligibility": "ok",
+      "essential.reviewed_admin_records": "ok",
+      "essential.closed_rights_records": "ok",
+      "essential.audience_snapshots": "ok",
+      "essential.safety_media_holds": "ok",
+      "essential.account_deletion": "ok",
+      "essential.blocked_calls": "ok",
+      "essential.learning_cleanup": "ok",
+      "essential.action_receipts": "ok",
+      "essential.push_retention": "ok",
+      "essential.moderation_media": "ok",
+      "essential.takedown_alerts": "ok",
+      "essential.held_texts": "ok",
+      "essential.parent_links": "ok",
+      "essential.known_content_recovery": "ok",
+      "essential.media_recheck": "ok",
+      "poller": "ok",
+      "drift": "ok"
+    },
+    "knownContent": {
+      "state": "ready",
+      "matchers": [
+        {
+          "provider": "arachnid_shield",
+          "enabled": true
+        },
+        {
+          "provider": "photodna",
+          "enabled": false,
+          "slot": "not_configured"
+        }
+      ],
+      "window": {
+        "scans": 8,
+        "successRate": 1,
+        "p50Ms": 307,
+        "p95Ms": 446
+      },
+      "holds": {
+        "not_ready": 0,
+        "matcher_error": 0
+      },
+      "lastSuccessAt": "2026-11-03T02:29:24.965Z",
+      "lastErrorAt": null,
+      "lastErrorReason": null,
+      "configuration": {
+        "enabledMatchers": 1,
+        "evidenceKey": "present",
+        "evidenceStore": "ready",
+        "alertRoute": "present"
+      }
+    },
+    "workersAllOk": true
+  },
+  "healthKeys": [
+    "status",
+    "checks",
+    "version",
+    "deployedSha",
+    "variantLayer",
+    "workers",
+    "knownContent"
+  ],
+  "providers": {
+    "providers": {
+      "google": {
+        "available": true
+      },
+      "discord": {
+        "available": true
+      },
+      "apple": {
+        "available": true
+      }
+    }
+  },
+  "healthExemption": 200,
+  "pass": true
+}

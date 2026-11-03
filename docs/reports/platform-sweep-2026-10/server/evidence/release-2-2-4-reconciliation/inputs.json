@@ -1,0 +1,53 @@
+{
+  "release": "77f4db665eb4de6f95fadad6780ce5315615ce01",
+  "artifacts": [
+    {
+      "commit": "a492e5444252999d60cfeac27c350832e6e4b795",
+      "path": "docs/reports/platform-sweep-2026-10/android/release224-installed.md",
+      "sha256": "4e11746eb95508ce8304df914740479d9fce2823d80fe35aa5389a748111ade8",
+      "match": true
+    },
+    {
+      "commit": "a492e5444252999d60cfeac27c350832e6e4b795",
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release224-installed/verification.json",
+      "sha256": "c7c27ff43206bbe00a163a981df2ea31b6251c59dd3a3b18677cfd4fed1cd70e",
+      "match": true
+    },
+    {
+      "commit": "a492e5444252999d60cfeac27c350832e6e4b795",
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release224-installed/preservation-comparison.json",
+      "sha256": "9054452079fd82147a57718409f76fc5dce55eac77f02249b3a78fb9684e47bd",
+      "match": true
+    },
+    {
+      "commit": "a492e5444252999d60cfeac27c350832e6e4b795",
+      "path": "docs/reports/platform-sweep-2026-10/android/context.md",
+      "sha256": "810a5749ca3801cfc3b0693ffa720b08867e2dadb49ec8eeb84113792a3fc061",
+      "match": true
+    },
+    {
+      "commit": "9c87c15d7ee2006f2b38cb105016f0e18caf39b9",
+      "path": "docs/reports/platform-sweep-2026-10/imac/release224-iphone-receipt.md",
+      "sha256": "2ec60d584089ab3d266521938067f5ac52efa54aa2dabf37ccd898d332c437ef",
+      "match": true
+    },
+    {
+      "commit": "9c87c15d7ee2006f2b38cb105016f0e18caf39b9",
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/release224/receipt.json",
+      "sha256": "e96d2b432580783068cad0b22ee8ae8c2cd3bb715e3931ee347ffa22dec357ff",
+      "match": true
+    },
+    {
+      "commit": "9c87c15d7ee2006f2b38cb105016f0e18caf39b9",
+      "path": "docs/reports/platform-sweep-2026-10/imac/context.md",
+      "sha256": "fca8f0f746c26814d3de7ccb92e178d48a75ea7cdac3f50daabbffc37bea9d36",
+      "match": true
+    }
+  ],
+  "physicalArtifacts": "Hashes attested by installed reports; APK/ZIP not downloaded to server.",
+  "iosReuseTreeIdentity": {
+    "rora-frontend": "7a80f6dda39e85ade4021443c2382987cb965a35",
+    "rora-frontend/ios": "50736967b4959a3030f30445692a191f430d2867",
+    "shared": "f970521aaada8bc0759b92099bac2618e6314fae"
+  }
+}

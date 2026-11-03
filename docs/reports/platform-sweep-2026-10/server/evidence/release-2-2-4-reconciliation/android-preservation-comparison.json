@@ -1,0 +1,16 @@
+{
+  "account": 30,
+  "initialDrafts": 8,
+  "installedDrafts": 8,
+  "finalDrafts": 8,
+  "allRowsExact": true,
+  "actions": 0,
+  "mutations": 0,
+  "sessionAndPushPreserved": true,
+  "journalHash": "5189f253a237cf333783e6b650f955cfeeba00bbb5914693188bcef86837d19f",
+  "mirrorMatches": true,
+  "discardCreatedThenRemoved": [
+    "draft:aesthetic:1:1:new",
+    "composer-stage:aesthetic:1:1:new"
+  ]
+}

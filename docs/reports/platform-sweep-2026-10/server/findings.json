@@ -1322,5 +1322,59 @@
     "supersedes": [],
     "proposed_fix": "Record the matched Express route pattern (req.baseUrl + req.route.path, captured at the route, never the raw URL) and accept a client-supplied X-Request-ID in the iOS/Android shells so a failure can be correlated; post-launch backlog",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-070",
+    "workstream": "B",
+    "surface": "api",
+    "title": "Deleted Reader resource cleanup retries because its scrub nulls required storage_access_mode",
+    "criterion": "PLATFORM-SWEEP r3 release2.2.4 / owner approved 070 cleanup fix; durable deletion and truthful cleanup receipts (pinned 2 November 2026)",
+    "severity": "P2",
+    "evidence": [
+      "release-2-2-4-source.md section2: scrub preserves storage_access_mode; disposable-DB proof and independent review carried",
+      "evidence/release-2-2-4-application.md @501558f6: all four original steps completed by scheduler; original storage keys absent",
+      "release-receipt-2-2-4.md and evidence/release-2-2-4-reconciliation/counts.json: live audit READ ONLY total4/completed4/open0, 3 November02:45Z"
+    ],
+    "proof": "source + disposable-DB + independently reviewed + live",
+    "status": "verified",
+    "supersedes": [],
+    "proposed_fix": "Completed in R77f4db665. No manual cleanup or replay; retain source and grant rollback evidence.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-ADMIN-069",
+    "workstream": "B",
+    "surface": "admin",
+    "title": "Portal files-hold label needs both queue projections to identify an automated attached-file check",
+    "criterion": "PLATFORM-SWEEP r3 release2.2.5 scheduling; truthful moderation queue stage labels; pinned2 November2026",
+    "severity": "P3",
+    "evidence": [
+      "release-2-2-3-source.md section3: stage and deleted-resource admission settlement implemented",
+      "release-2-2-4-source.md section3: remaining portal label requires two projections and embedded portal rebuild, not included in2.2.4",
+      "release-receipt-2-2-4.md section5: carried into coordinator2.2.5 package, no edit in verification"
+    ],
+    "proof": "source; no new portal observation",
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Server: finish both portal projections and matching files-hold label; rebuild embedded portal through permitted grant from reviewed source.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-API-067",
+    "workstream": "A",
+    "surface": "api",
+    "title": "Author create response echoes internal metadata.moderationGate details",
+    "criterion": "PLATFORM-SWEEP r3 CS-6 owner invisible-scanning directive286; pinned1 November2026",
+    "severity": "P3",
+    "evidence": [
+      "release-2-2-2-source.md section4: non-restricted gate reasons and check counts echo in the create projection",
+      "backend-logic/verseArch/verseService.js:4866 projectVersePostForResponse projects media but retains other metadata atR77f4db665",
+      "release-receipt-2-2-4.md section5: carried proposal; no product edit"
+    ],
+    "proof": "source only",
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Server: check consumers then return an owner-safe create projection without internal gate detail; preserve ordinary posted behavior.",
+    "owner_decision_needed": false
   }
 ]

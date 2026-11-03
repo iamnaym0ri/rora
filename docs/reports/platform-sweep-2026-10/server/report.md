@@ -514,3 +514,16 @@ The iMac accepted every §11 revision except one description in PS-SAFE-API-011.
 The fixture `evidence/d2/identity-hook-boundary.test.mjs` proves the contrast with the real decision code (3/3; 6/6 together with the earlier text fixture, `d2-fixtures.tap`). The isolated-test label in §11 is now **fixture**, as the iMac asked, so it isn't read as installed-app evidence.
 
 Register counts are unchanged: 60 findings, 5 P0 / 13 P1 / 26 P2 / 16 P3.
+
+
+## Release 2.2.4 reconciliation (3 November 2026)
+
+See `release-receipt-2-2-4.md` for exactR77f4db665, phone hashes/preservation,
+new read-only aggregate evidence and the release-findings disposition.
+732/740 scoped installed paths pass on both phones; server070 is verified live
+(4 total/4 complete/0 open). Existing067/069 P3 records are formalized in
+findings.json; other role IDs remain in their own registers, with proposed
+reconciliation states in the receipt. 731 cold direct-focus and carried
+071/734/735/736/737 proof gaps are not silently closed by ordinary author flows.
+No new product failure or code change is claimed. The prior blocked deploy
+checkpoint was superseded by coordinator decision and deploy-verified#1844.

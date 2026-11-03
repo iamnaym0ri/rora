@@ -1,52 +1,110 @@
 # Server context file: PLATFORM-SWEEP
 
-Read this first after any fresh session or retry. Then do the start-of-turn check: if the task's work is already committed and pushed, publish the owed handoff and stop.
+Read this first after a fresh session/retry. Check whether the task handoff is
+already delivered before any mutation. If work is complete, publish only the
+owed handoff and stop.
 
-## 1. RESUME HERE (3 Nov UTC, server-mvzyzdx1-v03vc: R2.2.4 deploy verification)
+## 1. RESUME HERE — R2.2.4 installed reconciliation complete
 
-- Task `server-verify-deploy`, input owner #1840 (29479ead-5e9c-42b6-884f-b6ec05338822).
-  Exact release **77f4db665eb4de6f95fadad6780ce5315615ce01**, release-source #1839.
-  Application receipt **501558f6610e4b4af9cbb68da870d4a1c52a9d6d**, fetched from
-  origin/server/platform-sweep-22-r and fast-forwarded cleanly. Previous server
-  handoff #1839 assembled R. This task has not published deploy-verified.
-- Current checkpoint: read `release-2-2-4-deploy-verification.md` and evidence
-  `evidence/release-2-2-4-verification/`. Verification is blocked on owner reads,
-  not a demonstrated product defect. This context's containing commit is docs
-  only; the release remains 77f4db665, never the evidence commit.
-- Fresh pass: API HTTP200/ok exact R,19/19 workers,knownContent ready; 357 legal
-  bindings activationAllowed=false; Apple available, mobile version floors null;
-  G-0 protected direct403/cloudflare200; anonymous room/channel receipt URLs404;
-  migration30 md5 0f1a1d8c, markers4+28markers3, same ACL/wrapper; all ten catalog
-  groups match grant receipt; removal counts4 total/4 complete/0open; withholds0.
-  Vercel dpl_DVK1MgocjdsdkcXA2nmEwQeMa67j READY exact R on all3hosts; web prior
-  dpl_Gn6ydkAcNNfzZFeZEY5kcD6Vhs9Z READY. Passive privacy results v-verify.json.
-  prod-pin=R; main=b4642c05 unchanged. All SQL dedicated rora_audit_ro READ ONLY.
-- Receipt D-066 service_role READ ONLY and real HTTP audience proof validated:
-  room50/28 permitted,30/anonymous denied; channel unchanged; fixtures removed,
-  13/13 temporary sessions dropped. No new login/session/content in this turn.
-- Remaining exact owner actions:
-  1. Refresh Railway CLI login (metadata-only queries return Not Authorized).
-     Retry must read unique active API8876b7ef and worker8cba9d56 unchanged;
-     receipt pin-trigger b8551e41 SKIPPED; rollback chain51080854->3cd52db2->
-     e5fde932->f2b5aab7. Never read variables or use alternate release credentials.
-  2. Record operator READ ONLY SELECT mode FROM public.media_recheck_control
-     WHERE singleton, or authorized runtime status RPC, proving current ON.
-     Audit role lacks SELECT/EXECUTE/service_role membership; healthy scheduler
-     does not prove mode. No grant change or prohibited .env read.
-  Then admin retry server server-mvzyzdx1-v03vc. Carry unchanged evidence,
-  re-read missing checks and current health/currency; publish one deploy-verified
-  bound to R only after satisfied. On retry, first check whether handoff is owed.
-- No build/install/deploy/production write/variable read/email/phone action here.
-  No product change. No main/prod-pin push. PS-3.11 remains in_progress.
-  After verification both phones install exact R under their own gates, then
-  final receipt reconciliation. 740 candidate parity #1837 carries separately.
-- Phones/preservation: server touched neither. A16 R2.2.3; iPhone d90 candidate
-  + native35b27392. iMac post3508/stagea3a4f6b7 already reversed, seven recovery
-  rows/push preserved; operator's room/channel fixtures also removed. Never
-  recreate, replay or delete them again. No grant rerun.
-- Other legal/store/deletion gates and P3portal069 remain outside this task.
-  activationAllowed=false until owner activation; no user email. Do not read
-  backend-logic/.env, docs/parking*, or other protected checkouts.
+Task `server-verify-release`, execution `server-mw02y78g-5utd6`, inputs Android
+#1851 (a11763b9-7f41-42bd-adec-98f0b1b65173) and iMac #1847. Report:
+`release-receipt-2-2-4.md`; evidence: `evidence/release-2-2-4-reconciliation/`.
+This context's containing commit is documentation only. ONE changes-required /
+release-findings handoff is prepared, source exact release
+**77f4db665eb4de6f95fadad6780ce5315615ce01**, dedup key
+`server-release224-reconcile-77f4db66-1851`. Check board delivery on retry.
+Last completed server handoff: deploy-verified **#1844**, message
+093908e4-bccd-4d4d-8d4f-7475c1fc420a, evidence checkpoint **1c779b9c**.
+
+This supersedes the stale blocked text at 1c779b9c. The coordinator accepted
+operator receipt 501558f6 metadata and carried re-check ON. Do not seek Railway
+or privileged access, read prohibited credential files, or repeat deployment
+verification. No product change, production write, environment read, build,
+install, deploy or email occurred in this task.
+
+## 2. Next step
+
+Publish ONE release-findings bound to R after the docs push and pinboard update,
+then stop. Coordinator consolidates 2.2.5: owner walkthrough findings, P3 portal
+069, remaining P3s and verification gaps below. No new fix is authorized by this
+verification task. Phones already run R; do not rebuild, reinstall or replay.
+PS-3.11 and PS-3.26 remain in_progress with scoped 732/740/070 evidence.
+
+## 3. Done, open, source/contract and live state
+
+R77f4db665 combines server f6b4e0fb and client d90d4f01/product938dbc1c; native
+35b27392 unchanged. Product merge e7f4c266, tree
+141089e68d6f393a78ea080a7d8e08d1f03c7293. All 357 bindings match;
+activationAllowed=false. No binding request outstanding. Exact-R ten required
+CI jobs green in #1839 carry; no historical tests rerun.
+
+Role branch: server/platform-sweep-22-r, entry HEAD1c779b9c, this turn adds docs
+only. Remote prod-pin=R; main=b4642c052118e47f296f9373b494e0deb673d1ae unchanged.
+Vercel guard false. Operator receipt501558f6 carries API8876b7ef sole active,
+worker8cba9d56 unchanged, pin build b8551e41 SKIPPED, web dpl_DVK1M on all three
+hosts; rollback API51080854 → 3cd52db2 → e5fde932 → f2b5aab7, web dpl_Gn6ydkAc.
+
+Fresh 02:44–02:53Z, 3 November: 7/7 phone report hashes and 3/3 iOS reuse trees
+match; health200 exactR, 19/19 workers, knownContent ready (8 scans/success1/no
+errors), G-0 direct403/Cloudflare200, Apple true/version floors null. Removals
+4/4 complete, open0; withholds0; prescreens26/26 finished; new stages4 published
+and1 stored; no reserved/expired stored stages. New consumers4, validated stage
+primary key and both triggers. Each phone upload window matches one expected
+stage (temporal correlation, not an ID join). Since 01:04Z, posts/messages
+remaining0; owned objects created5/deleted4; screening results created3/completed3.
+
+732/740 scoped installed/live VERIFIED; 070 live VERIFIED. 731/R221-A2 (P2)
+remains fixed-unverified for iPhone cold direct-focus deletion; normal focus
+closes on both phones. Android implementation, iMac physical proof; conditional
+fix only if reproduced. Carried fixed-unverified: 071(P1), 734(P2), 735(P2),
+736(P2), 737(P1); source/fixture passes carry, scoped signed-in privacy and
+moderation-read proof stays separate. 733's iPhone empty composer was verified
+in R2.2.3; Android EMPTY-HISTORY variant is unverified (no eligible empty room).
+P3 batch: server portal069 (two projections + rebuild), author gate projection067,
+board/Verse counts, unmounted interactions, routeless logs061; Android old retry
+seed R222-A4. No new reproduced product failure. See receipt for scope/limits.
+
+Audit role only: ro-client.mjs with RORA_SWEEP_REQUIRE_AUDIT_ROLE=1. Count-only
+helpers cannot join operation IDs or read storage catalog rows; storage counts
+returned42501. Do not claim physical byte purge, per-operation cache hits, or
+refused-request reason totals. Source/temporal aggregate inferences are labelled.
+No privilege request or workaround. Re-check ON from #1809 carries per the
+coordinator; a healthy worker does not establish mode. Owner items:008 two
+purging requests + O-16; SIWA; O-14 report;036 restore; provider/store/legal
+activation on 2 December/seal. Coordinator holds the current owner list.
+
+## 4. Phones, preservation and test records
+
+A16: R APK b86fd448…, certificate2883ac87…,154 assets; ONE install01:17:45Z,
+3 November. Final account30, eight rows EXACT, journal5189f253…, zero actions/
+mutations; Joined Verses, keyboard hidden, lock released/no forwards; three
+Downloads removed. iPhone: identity reuse ZIP10d79e4a…,154 assets/native35;
+account28, seven rows/push EXACT, journalffb8532e…; Main Feed, WDA stopped,
+generated Photos fixture retained. Server touched neither phone.
+
+Never replay these reversed tests:
+- iPhone message09820d59-f3da-4647-922c-63c5cc7593dd /
+  stage286cba80-0255-496a-a6ef-22766524bbd8; post3509 /
+  stage4082cb92-231d-4c34-b800-279959962d0b.
+- Android message2711a9ae-1fc4-4890-af04-9d004551867e /
+  stagef60f2447-a8be-44d9-bbcf-bfda6beb9cfe; post3510 /
+  stage32cd470c-38e6-4078-9c4d-ad2271282449.
+- All four DELETE200/list absent. Android unused stage
+  327cadb5-4671-4c51-896a-9e4083a05b26 never published; local Discard complete,
+  server stored/unexpired aggregate1; 24-hour retention and guarded cleanup,
+  not manual deletion. Exact physical purge remains unverified.
+
+No phone cleanup is owed. Old recovery operations and legitimate drafts remain.
+
+## 5. Do not redo / controls
+
+No deploy, migration, environment change, user email, main/prod-pin push. Managed
+worktree only; never touch another checkout or daemon. Preserve Photo312/event1917,
+Video323/event1928 and closed recovery; never replay0947aa67/20dcb1ce; never
+redeploy79b56524/4d2327da. No phone logout, uninstall, storage clear, account
+switch or network changes. No illegal/simulated safety imagery or real safety
+reports. No subagents. MAIN UI TOUCHED:none. Skills:none. Full report and context
+paths are in the receipt.
 
 ## Historical context below (superseded where section 1 differs)
 

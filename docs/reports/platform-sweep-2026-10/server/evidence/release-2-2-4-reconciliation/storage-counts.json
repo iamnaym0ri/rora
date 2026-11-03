@@ -1,0 +1,80 @@
+{
+  "startedAt": "2026-11-03T02:47:52.065Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "ios_room": {
+      "label": "ios_room",
+      "ok": false,
+      "code": "42501",
+      "message": "permission denied for schema storage"
+    },
+    "ios_post": {
+      "label": "ios_post",
+      "ok": false,
+      "code": "42501",
+      "message": "permission denied for schema storage"
+    },
+    "android_room": {
+      "label": "android_room",
+      "ok": false,
+      "code": "42501",
+      "message": "permission denied for schema storage"
+    },
+    "android_post": {
+      "label": "android_post",
+      "ok": false,
+      "code": "42501",
+      "message": "permission denied for schema storage"
+    },
+    "android_discard": {
+      "label": "android_discard",
+      "ok": false,
+      "code": "42501",
+      "message": "permission denied for schema storage"
+    }
+  },
+  "queries": [
+    {
+      "name": "ios_room",
+      "sql": "SELECT sweep_audit.row_count('storage.objects','created_at',$1::timestamptz)-sweep_audit.row_count('storage.objects','created_at',$2::timestamptz) AS objects_remaining",
+      "params": [
+        "2026-11-03T01:10:30Z",
+        "2026-11-03T01:10:50Z"
+      ]
+    },
+    {
+      "name": "ios_post",
+      "sql": "SELECT sweep_audit.row_count('storage.objects','created_at',$1::timestamptz)-sweep_audit.row_count('storage.objects','created_at',$2::timestamptz) AS objects_remaining",
+      "params": [
+        "2026-11-03T01:15:05Z",
+        "2026-11-03T01:15:30Z"
+      ]
+    },
+    {
+      "name": "android_room",
+      "sql": "SELECT sweep_audit.row_count('storage.objects','created_at',$1::timestamptz)-sweep_audit.row_count('storage.objects','created_at',$2::timestamptz) AS objects_remaining",
+      "params": [
+        "2026-11-03T01:19:35Z",
+        "2026-11-03T01:20:00Z"
+      ]
+    },
+    {
+      "name": "android_post",
+      "sql": "SELECT sweep_audit.row_count('storage.objects','created_at',$1::timestamptz)-sweep_audit.row_count('storage.objects','created_at',$2::timestamptz) AS objects_remaining",
+      "params": [
+        "2026-11-03T01:24:50Z",
+        "2026-11-03T01:25:15Z"
+      ]
+    },
+    {
+      "name": "android_discard",
+      "sql": "SELECT sweep_audit.row_count('storage.objects','created_at',$1::timestamptz)-sweep_audit.row_count('storage.objects','created_at',$2::timestamptz) AS objects_remaining",
+      "params": [
+        "2026-11-03T02:28:35Z",
+        "2026-11-03T02:29:00Z"
+      ]
+    }
+  ]
+}
