@@ -1,0 +1,17 @@
+[
+  {
+    "signature": "media_safety_release_v1(uuid,text,jsonb)",
+    "beforeMd5": "0d0b3347e46a7ed32af459abf49874a3",
+    "afterMd5": "cb9ae9f4d63b4ee902094ccbe3c92703"
+  },
+  {
+    "signature": "media_safety_admission_record_v1()",
+    "beforeMd5": "c474aaca98b24442e98c9225cabf936d",
+    "afterMd5": "c29721285b4d3b6e379dd1bd2d989742"
+  },
+  {
+    "signature": "commit_staged_verse_dm_v1(bigint,uuid,text,jsonb,jsonb,jsonb)",
+    "beforeMd5": "b003537c309b596d2ecc85527abf76b0",
+    "afterMd5": "5e2dae9e8bed0092c9276946fd226c67"
+  }
+]

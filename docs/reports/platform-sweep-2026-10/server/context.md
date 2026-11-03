@@ -4,47 +4,52 @@ Read this first after a fresh session/retry. Check whether the task handoff is
 already delivered before any mutation. If work is complete, publish only the
 owed handoff and stop.
 
-## 1. RESUME HERE — 2.2.5 W-10 provenance checkpoint
+## 1. RESUME HERE — 2.2.5 W-10 database delivery checkpoint
 
-Current task `server-fix-continue`, execution `server-mw1b0m0x-bpaow`, attempt 1;
-input #1872 (`9ab411db-0583-4cdb-a052-96b75c1cd723`) at
-`7a8e993bb37449eae77c9c0904740b6bae02d70e`. Worktree base/remote at start:
-`45bb633d7f571af75a6a885ddf689f894cebb356`, clean. Exact input fetched, seven
-artifact hashes matched; SSH push dry-run passed. Inbox had only prior review
-#1874 and this start. Nothing uncertain was replayed.
+Current task `server-fix-continue`, execution `server-mw1by6jw-43bka`, attempt1;
+input/last delivered server-work #1880 (`6432f10a-70f1-48d6-962c-4a4d0b092b6e`)
+at `75b5252448c1b376f841a330c84d24a38e3e1f5b`, also this worktree base. Clean
+start/remote exact; SSH push dry-run passed; fetched exact input;8/8 hashes match.
+Inbox read once through1881: android#1876 f1d7441d sheet/keyboard and#1878
+fa8c6235335dc5691c2959b9a1ce4bc441d175d0 Hub provider stage is behind
+HUB_PROVIDER_GIF_RELEASE.enabled=false. No binding fold due; no uncertain replay.
 
-This chunk implements durable W-10 provider provenance, NOT L1-only release:
-- Private by-ID provider provenance survives only the exact original file;
-  staging checks original digest/MIME, requires L1, then records after storage.
-- Migration31 adds service-only owner/stage/original+stored digest/matcher
-  bindings with 24h eligibility and seven-day metadata cleanup. Known matches,
-  wrong bindings, expired stages and unavailable accounts refuse it. Account
-  deletion manifest includes the cascading table. Rollback retains all rows
-  and disables recorder/reader, lock first. No existing admission changes.
-- W-10 / PS-FUNC-API-073 remains OPEN/partial. GIFs still enter ordinary
-  L2/held admission. Hub provider stage and comment routes are not implemented.
-- Source/fixture:143 Vitest in7 files,28 node tests,14 disposable PG17 checks
-  including runtime service_role read, concurrency and nonempty rollback.
-  Two own backend bindings refreshed; all357 artifact-integrity checked.
-- Fresh production catalog ONLY, rora_audit_ro in READ ONLY transaction:
-  seven functions, two prerequisite tables,21 columns; provider table absent.
-  New migration applied/reapplied ONLY on disposable PG; live application and
-  live D-066 belong to the combined owner release grant, before these API bytes.
-- Report `release-2-2-5-provider-gif.md`; evidence
-  `evidence/release-2-2-5-provider-gif/`; migration31/rollback SHA and exact
-  release prerequisites are in the report. No build/install/deploy/env change,
-  production write, user email or social action. Skills:none.
+This chunk adds migration32's provider-only Main/Look Into DM transactional
+release through the EXISTING release writer/outbox. The three patched functions
+are media_safety_admission_record_v1, media_safety_release_v1 and
+commit_staged_verse_dm_v1. A service-only eligibility predicate consumes31's
+owner/stage/provider/digest/MIME/size/location/matcher/expiry proof. Ordinary
+assessment logic and job trigger are unchanged. The job is created then skipped
+inside the insert transaction; expiry before record leaves normal job recovery.
+Human/restricted/account/hold_all safeguards carry; no fabricated assessment.
 
-Last delivered server-work #1872 remains the predecessor until the handoff
-for this commit is delivered. Prior ios-review #1874 on exactd2c298e7 was
-DELIVERED; do not republish it. Its docs are base45bb633d. Only three native
-files changed from last accepted35b27392 (#1600); signed-asset evidence carried.
-W-06 still needs website direct www association200, Android exactwww handling,
-and final iPhone parity. See ios-review-d2c298e7.md.
+22/22 disposable PG17 checks,5/5 actual-worker offline checks PASS. Capture of
+live functions/columns/trigger definitions was rora_audit_ro READ ONLY only.
+Migration32 apply/reapply, runtime service_role calls and nonempty concurrent
+lock-first rollback proved ONLY on disposable DB.31 and32 await owner combined
+grant; no production write. Full report release-2-2-5-gif-delivery.md, evidence
+under evidence/release-2-2-5-gif-delivery/. No JS handler/worker implementation or
+client/bindings change.357 legal artifacts checked; activation/deploy guards false.
 
-Owed this task: ONE server-work on the commit containing this section,
-dedup `server-225-provider-provenance-mw1b0m0x`; then end. Retry checks board
-and remote first. No release/assembly gate is advanced.
+IMPORTANT: PostgreSQL INSERT RETURNING returns the held pre-AFTER-trigger row;
+fixture proves it even when the committed message is released. Next correct the
+fresh API response via correlated released ledger + authorized current read
+(Main send/forward and legacy Look Into), and wake existing release drainer.
+The staged Look Into receipt is committed/refreshThread; its SQL invariant now
+accepts only a same-owner proven release and still verifies published stages.
+Mixed attachments still use ordinary L2 in this checkpoint, including their
+provider item. Hub/comments still unimplemented. W-10/PS-FUNC-API-073 remains
+OPEN/partial. No app-level immediate-delivery or live/installed claim.
+
+Migration31 provenance at75b525244 is carried: private by-ID source attestation,
+durable stage/L1 proof,24h eligibility,7day metadata cleanup, account cascade;
+143 Vitest,28 node,14 disposable checks. Do not redo it. Prior ios-review #1874
+on exactd2c298e7 was DELIVERED; do not republish it. W-06 www association200 and
+final iPhone parity remain pending. Live/phones still R2.2.4; no device action.
+
+Owed this task: ONE server-work on the commit containing this context, dedup
+`server-225-gif-delivery-mw1by6jw`; then end. On retry check board/remote first.
+No release/assembly gate advanced. Skills:none. Social ledger delta0.
 
 ### Carried implementation checkpoint (#1872)
 
@@ -61,21 +66,17 @@ and remote first. No release/assembly gate is advanced.
 
 ## 2. Next step — finish W-10, then remaining package
 
-1. Finish W-10 before later work: consume the new migration31 provenance in
-   the existing database admission/release transaction and outbox. The durable
-   binding itself is implemented; do not redo it. Preserve current match fences,
-   same-owner/same-bytes/matcher/expiry checks, receipt-first recovery and mixed
-   attachment isolation. Use the database's existing admission/release guarantees. No fabricated Vision result or
-   omission of the admission envelope. Cleared provider bytes must skip L2/L3
-   and holds; user-uploaded GIFs, mixed attachments and text keep protections.
-   New Hub provider-gif stage and five comment /gif routes are specified in
-   walkthrough-225-contract.json; do not enable client routes on old R.
-   Inspect existing SQL holds before choosing the smallest migration; any
-   migration is preapproved, disposable-proven and applied only in owner grant.
-   Main/legacy Look Into fixtures accept text+GIF. Null dimensions fail the
-   baseline staged JSON schema (now fixed). Exact owner's failed-send cause
-   is NOT live-correlated; android must identify its surface/transport.
-   Coordinate honest provider-exception wording before this behavior ships.
+1. Finish W-10 before later work:31 provenance and32 pure-provider DM database
+   release are implemented and disposable-proven; do not redo them. First fix
+   fresh API returned-row projection (see above) and release-drainer wake. Then
+   mixed attachment isolation (provider skips L2, other media retains it), Hub
+   provider stage/send and five comment /gif routes from walkthrough-225-contract.
+   Preserve receipt-first recovery, known-match fences, private ownership and
+   explicit policy holds. Do not fabricate a Vision assessment. Any further
+   migration remains preapproved, disposable-proven, owner-grant applied only.
+   Android's current Hub client gate is false; routes must stay disabled on old R.
+   Exact owner's failed-GIF request/surface is still uncorrelated. Public wording
+   must describe the provider exception honestly before the combined release.
 2. W-15 source is ready for client consumption: use carouselBackground for
    both card and panel, same Verse ID. Physical/render-failure proof remains.
 3. W-04/05/06/09/22/24/26 per early contracts. W-22 policy migration is only a
@@ -106,8 +107,8 @@ R77f4db665 combines server f6b4e0fb and client d90d4f01/product938dbc1c; native
 activationAllowed=false. No binding request outstanding. Exact-R ten required
 CI jobs green in #1839 carry; no historical tests rerun.
 
-Role branch: server/platform-sweep-22-r, current provenance chunk builds on45bb633d
-(#1874 native review docs after #1872 W-10/W-15 product checkpoint). Live source is still R77f4db665. Carried remote prod-pin=R;
+Role branch: server/platform-sweep-22-r, current database-delivery chunk builds on75b525244
+(#1880 provenance checkpoint after #1874 native review and #1872 W-10/W-15). Live source is still R77f4db665. Carried remote prod-pin=R;
 main=b4642c052118e47f296f9373b494e0deb673d1ae unchanged at reconciliation.
 Vercel guard false. Operator receipt501558f6 carries API8876b7ef sole active,
 worker8cba9d56 unchanged, pin build b8551e41 SKIPPED, web dpl_DVK1M on all three

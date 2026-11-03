@@ -1,0 +1,48 @@
+{
+  "queries": {
+    "functions": "SELECT p.oid::regprocedure::text signature,md5(pg_get_functiondef(p.oid)) md5, pg_get_functiondef(p.oid) definition FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname IN ('media_reference_keys_v1','media_safety_message_items_v1','media_safety_required_capabilities_v1','media_safety_media_class_v1','media_safety_revision_v1','media_safety_store_admission_v1','media_safety_is_array_v1') ORDER BY 1"
+  },
+  "startedAt": "2026-11-03T23:46:34.051Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "functions": {
+      "label": "functions",
+      "ok": true,
+      "rows": [
+        {
+          "signature": "media_reference_keys_v1(jsonb)",
+          "md5": "824cd4497be0c3ccc88dd93545f6d90d",
+          "definition": "CREATE OR REPLACE FUNCTION public.media_reference_keys_v1(p_value jsonb)\n RETURNS TABLE(bucket text, object_key text)\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\n WITH nodes AS (SELECT DISTINCT value FROM jsonb_path_query(coalesce(p_value,'null'), '$.**') n(value)),\n tokens AS (SELECT DISTINCT value#>>'{}' token FROM nodes WHERE jsonb_typeof(value)='string'),\n candidates AS (\n  SELECT o.* FROM tokens t JOIN owned_media_objects o ON o.object_key=t.token\n  UNION SELECT o.* FROM tokens t JOIN owned_media_objects o ON o.legacy_urls @> ARRAY[split_part(t.token,'?',1)]\n  UNION SELECT o.* FROM tokens t JOIN owned_media_objects o ON o.id=CASE WHEN split_part(t.token,'?',1) ~ '/media/owned/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'\n   THEN right(split_part(t.token,'?',1),36)::uuid END\n )\n SELECT o.bucket,o.object_key FROM candidates o WHERE media_value_references_v1(p_value,o::owned_media_objects)\n UNION\n SELECT coalesce(value->>'storageBucket',value->>'storage_bucket',value->>'bucket','rora-media'),\n  coalesce(value->>'storageObjectKey',value->>'storage_object_key',value->>'storagePath',value->>'objectKey')\n FROM nodes WHERE jsonb_typeof(value)='object'\n  AND coalesce(value->>'storageObjectKey',value->>'storage_object_key',value->>'storagePath',value->>'objectKey','')<>''\n$function$\n"
+        },
+        {
+          "signature": "media_safety_media_class_v1(text)",
+          "md5": "a3e357df65026bfb8c772939a3a65e4b",
+          "definition": "CREATE OR REPLACE FUNCTION public.media_safety_media_class_v1(p_mime text)\n RETURNS text\n LANGUAGE sql\n IMMUTABLE PARALLEL SAFE\n SET search_path TO 'pg_catalog'\nAS $function$\n  SELECT CASE\n    WHEN lower(btrim(coalesce(p_mime,''))) IN ('image/jpeg','image/jpg','image/png','image/webp','image/gif') THEN 'image'\n    WHEN lower(btrim(coalesce(p_mime,''))) IN ('video/mp4','video/quicktime','video/webm') THEN 'video'\n    WHEN lower(btrim(coalesce(p_mime,''))) LIKE 'audio/%' THEN 'audio'\n    WHEN lower(btrim(coalesce(p_mime,''))) = 'application/pdf' THEN 'pdf'\n    WHEN lower(btrim(coalesce(p_mime,''))) LIKE 'text/%' THEN 'text'\n    ELSE 'unknown' END\n$function$\n"
+        },
+        {
+          "signature": "media_safety_message_items_v1(text,jsonb)",
+          "md5": "883407ab901331e30548abded752584c",
+          "definition": "CREATE OR REPLACE FUNCTION public.media_safety_message_items_v1(p_table text, p_row jsonb)\n RETURNS jsonb\n LANGUAGE sql\n IMMUTABLE\n SET search_path TO 'pg_catalog'\nAS $function$\n  WITH src AS (\n    SELECT v FROM (\n      SELECT p_row -> 'attachments' AS v\n      UNION ALL\n      SELECT CASE WHEN p_table = 'main_messages' THEN p_row #> '{meta,attachments}' END\n      UNION ALL\n      SELECT CASE WHEN p_table IN ('dm_messages','verse_chat_messages')\n                   AND (coalesce(btrim(p_row ->> 'media_url'), '') <> '' OR coalesce(btrim(p_row ->> 'media_storage_object_key'), '') <> '')\n             THEN jsonb_build_array(jsonb_strip_nulls(jsonb_build_object(\n                    'url', p_row -> 'media_url', 'type', p_row -> 'media_type',\n                    'storageBucket', p_row -> 'media_storage_bucket', 'storageObjectKey', p_row -> 'media_storage_object_key'))) END\n    ) s\n    WHERE v IS NOT NULL AND v <> 'null'::jsonb\n  )\n  SELECT coalesce(jsonb_agg(e), '[]'::jsonb)\n    FROM src, LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(v) = 'array' THEN v ELSE jsonb_build_array(v) END) e\n   WHERE e <> 'null'::jsonb\n     AND NOT (jsonb_typeof(e) = 'string' AND btrim(e #>> '{}') = '')\n     AND e NOT IN ('{}'::jsonb, '[]'::jsonb)\n$function$\n"
+        },
+        {
+          "signature": "media_safety_required_capabilities_v1(text[])",
+          "md5": "9e96fbfd97d7514f1185bafbfd6e1ec9",
+          "definition": "CREATE OR REPLACE FUNCTION public.media_safety_required_capabilities_v1(p_classes text[])\n RETURNS text[]\n LANGUAGE sql\n IMMUTABLE PARALLEL SAFE\n SET search_path TO 'pg_catalog'\nAS $function$\n  SELECT coalesce(array_agg(DISTINCT c ORDER BY c), '{}'::text[]) FROM (\n    SELECT CASE k WHEN 'image' THEN 'suitability.image' WHEN 'animated_image' THEN 'suitability.image'\n                  WHEN 'video' THEN 'suitability.video' END c\n      FROM unnest(coalesce(p_classes,'{}'::text[])) k) x\n   WHERE c IS NOT NULL\n$function$\n"
+        },
+        {
+          "signature": "media_safety_revision_v1(jsonb,text)",
+          "md5": "bd25715722a48856e4a9358490c44e4d",
+          "definition": "CREATE OR REPLACE FUNCTION public.media_safety_revision_v1(p_objects jsonb, p_text_digest text)\n RETURNS text\n LANGUAGE sql\n IMMUTABLE PARALLEL SAFE\n SET search_path TO 'pg_catalog'\nAS $function$\n  SELECT encode(sha256(convert_to(jsonb_build_object(\n    'objects', coalesce((SELECT jsonb_agg(k ORDER BY k) FROM (\n        SELECT coalesce(o->>'sha256', 'loc:' || coalesce(o->>'bucket','') || '/' || coalesce(o->>'objectKey',''), 'ref:' || coalesce(o->>'ref','')) k\n          FROM jsonb_array_elements(CASE WHEN jsonb_typeof(p_objects)='array' THEN p_objects ELSE '[]'::jsonb END) o) d), '[]'::jsonb),\n    'text', coalesce(p_text_digest,''))::text, 'UTF8')), 'hex')\n$function$\n"
+        },
+        {
+          "signature": "media_safety_store_admission_v1(jsonb)",
+          "md5": "1cf5e73dbf667af2b7afbaa389acb5f3",
+          "definition": "CREATE OR REPLACE FUNCTION public.media_safety_store_admission_v1(p_admission jsonb)\n RETURNS media_admissions\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nDECLARE stored public.media_admissions; prior text := coalesce(current_setting('rora.media_safety_writer', true), '');\nBEGIN\n  PERFORM set_config('rora.media_safety_writer', 'hold', true);\n  INSERT INTO public.media_admissions (id, subject_type, subject_id, revision, owner_user_id, state, origin,\n    required_capabilities, objects, policy_version_id, mapping_version, hold_reason)\n  VALUES ((p_admission ->> 'id')::uuid, p_admission ->> 'subject_type', p_admission ->> 'subject_id', p_admission ->> 'revision',\n    (p_admission ->> 'owner_user_id')::bigint, p_admission ->> 'state', p_admission ->> 'origin',\n    ARRAY(SELECT jsonb_array_elements_text(p_admission -> 'required_capabilities')), p_admission -> 'objects',\n    (p_admission ->> 'policy_version_id')::uuid, p_admission ->> 'mapping_version', p_admission ->> 'hold_reason')\n  ON CONFLICT (subject_type, subject_id, revision) DO NOTHING\n  RETURNING * INTO stored;\n  IF stored.id IS NULL THEN\n    SELECT * INTO stored FROM public.media_admissions\n     WHERE subject_type = p_admission ->> 'subject_type' AND subject_id = p_admission ->> 'subject_id' AND revision = p_admission ->> 'revision';\n  END IF;\n  PERFORM set_config('rora.media_safety_writer', prior, true);\n  RETURN stored;\nEND $function$\n"
+        }
+      ],
+      "rowCount": 6
+    }
+  }
+}

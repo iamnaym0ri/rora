@@ -1,0 +1,15 @@
+// Read-only prerequisites for W-10 transactional delivery. No backend .env or privileged fallback.
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+import { withReadOnly } from '../catalog/ro-client.mjs';
+process.env.RORA_SWEEP_REQUIRE_AUDIT_ROLE = '1';
+const queries = {functions: `SELECT p.oid::regprocedure::text signature,md5(pg_get_functiondef(p.oid)) md5, pg_get_functiondef(p.oid) definition FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname LIKE 'media_value_references_%' ORDER BY 1`};
+const result = await withReadOnly(async q => {
+  const out = {};
+  for (const [name, sql] of Object.entries(queries)) out[name] = await q(name, sql);
+  return out;
+});
+if (result.sessionRole !== 'rora_audit_ro' || result.readOnly !== 'on'
+    || Object.values(result.result).some(x => !x.ok)) throw Error('read-only prerequisite failed');
+fs.writeFileSync(new URL('reference-chain-catalog.json', import.meta.url), JSON.stringify({ queries, ...result }, null, 2) + '\n');
+process.stdout.write(JSON.stringify({identity:result.sessionRole,readOnly:result.readOnly,functions:result.result.functions.rowCount})+'\n');

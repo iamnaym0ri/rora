@@ -1,0 +1,14 @@
+W-10 database delivery checkpoint; base75b5252448c1b376f841a330c84d24a38e3e1f5b, input#1880.
+Exact input fetched,8/8 validated input artifacts matched; SSH push dry-run passed; clean remote/base.
+No build/install/deploy or check_go action. No env/production write/user email/phone/social action.
+Migration32 and rollback applied/reapplied ONLY to cached disposable postgres:17.
+node evidence/release-2-2-5-media/run-tests.mjs --script backend-logic/tests/providerGifDelivery.pgproof.mjs:22/22; postgres.txt.
+python3 -I evidence/release-2-2-5-gif-delivery/worker-check.py:5/5; worker.txt; actual functions, offline AST extraction.
+node --check backend-logic/tests/providerGifDelivery.pgproof.mjs:PASS.
+Catalog reads: catalog.mjs14functions/53columns/triggers; helpers-catalog6; references-catalog1; reference-chain-catalog2.
+Every read used rora_audit_ro, transaction_read_only=on; exact queries/results in JSON; no backend .env fallback.
+No source binding changed; no client fold. Product JS and worker trees unchanged.
+{"bindings":357,"activationAllowed":false}
+Three Vercel deploymentEnabled guards=false. Legal artifact integrity PASS; no binding refresh needed.
+git diff --cached --check:PASS
+Secret scan passed: 22 text file(s) checked; 0 local suppression(s) applied; 0 tracked worktree deletion(s) skipped.

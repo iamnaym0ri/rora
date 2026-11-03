@@ -1,0 +1,28 @@
+{
+  "queries": {
+    "functions": "SELECT p.oid::regprocedure::text signature,md5(pg_get_functiondef(p.oid)) md5, pg_get_functiondef(p.oid) definition FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname LIKE 'media_value_references_%' ORDER BY 1"
+  },
+  "startedAt": "2026-11-03T23:50:12.170Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "functions": {
+      "label": "functions",
+      "ok": true,
+      "rows": [
+        {
+          "signature": "media_value_references_before_upload_alias_v1(jsonb,owned_media_objects)",
+          "md5": "545350259cebd5e04e47b0bd88072a0b",
+          "definition": "CREATE OR REPLACE FUNCTION public.media_value_references_before_upload_alias_v1(p_value jsonb, p_object owned_media_objects)\n RETURNS boolean\n LANGUAGE plpgsql\n STABLE\n SET search_path TO 'public'\nAS $function$\nDECLARE node record; v text; base text; v_origin text; keys text[]; buckets text[];\nBEGIN\n -- Only a negative prefilter: candidates still pass all exact URL/key checks.\n -- This avoids recursively scanning unrelated media documents for every image.\n IF p_value IS NOT NULL AND strpos(p_value::text,p_object.id::text)=0\n  AND strpos(p_value::text,p_object.object_key)=0\n  AND NOT EXISTS(SELECT 1 FROM unnest(p_object.legacy_urls) u WHERE strpos(p_value::text,u)>0)\n THEN RETURN false; END IF;\n IF p_value IS NULL THEN RETURN false; END IF;\n IF jsonb_typeof(p_value)='string' THEN\n  v:=p_value#>>'{}';\n  IF v LIKE '%#%' OR v ~ '[[:cntrl:]]' THEN RETURN false; END IF;\n  base:=split_part(v,'?',1);\n  IF base='/media/owned/'||p_object.id::text THEN RETURN true; END IF;\n  v_origin:=substring(base from '^(https://[^/]+)');\n  IF v_origin IS NULL THEN RETURN false; END IF;\n  IF base=v_origin||'/media/owned/'||p_object.id::text\n   AND EXISTS(SELECT 1 FROM media_trusted_origins t WHERE t.origin=v_origin AND t.api_origin) THEN RETURN true; END IF;\n  RETURN base=ANY(p_object.legacy_urls)\n   AND EXISTS(SELECT 1 FROM media_trusted_origins t WHERE t.origin=v_origin AND t.storage_origin)\n   AND base LIKE v_origin||'/storage/v1/object/public/'||p_object.bucket||'/%'\n   AND NOT EXISTS(SELECT 1 FROM owned_media_objects x WHERE x.id<>p_object.id AND base=ANY(x.legacy_urls));\n ELSIF jsonb_typeof(p_value)='array' THEN\n  FOR node IN SELECT value FROM jsonb_array_elements(p_value) LOOP\n   IF media_value_references_v1(node.value,p_object) THEN RETURN true; END IF;\n  END LOOP;\n ELSIF jsonb_typeof(p_value)='object' THEN\n  SELECT array_agg(DISTINCT value) INTO keys FROM jsonb_each_text(p_value)\n   WHERE key IN ('storageObjectKey','storage_object_key','storagePath','objectKey') AND value IS NOT NULL AND btrim(value)<>'';\n  SELECT array_agg(DISTINCT value) INTO buckets FROM jsonb_each_text(p_value)\n   WHERE key IN ('storageBucket','storage_bucket') AND value IS NOT NULL AND btrim(value)<>'';\n  IF coalesce(cardinality(keys),0)>1 OR coalesce(cardinality(buckets),0)>1 THEN RETURN false; END IF;\n  IF cardinality(keys)=1 THEN\n   IF keys[1]<>p_object.object_key OR coalesce(buckets[1],'rora-media')<>p_object.bucket THEN RETURN false; END IF;\n   -- A contradictory explicit URL must not be laundered by a matching key.\n   FOR node IN SELECT key,value FROM jsonb_each(p_value) WHERE key IN ('url','media_url','src') AND jsonb_typeof(value)='string' LOOP\n    IF NOT media_value_references_v1(node.value,p_object) THEN RETURN false; END IF;\n   END LOOP;\n   RETURN true;\n  END IF;\n  FOR node IN SELECT key,value FROM jsonb_each(p_value) LOOP\n   IF (jsonb_typeof(node.value) IN ('object','array') OR\n       node.key ~* '^(url|src|uri|media|media_url|attachments|image|images|avatar|pfp|banner|background|poster|thumbnail|logo|cover|profile_picture|banner_picture|background_image|.*ImageUrl|.*MediaUrl|.*Picture|.*Image|.*Images)$')\n      AND media_value_references_v1(node.value,p_object) THEN RETURN true; END IF;\n  END LOOP;\n END IF;\n RETURN false;\nEND $function$\n"
+        },
+        {
+          "signature": "media_value_references_v1(jsonb,owned_media_objects)",
+          "md5": "f1a350b7b1d4ca061da545f9179a8d5d",
+          "definition": "CREATE OR REPLACE FUNCTION public.media_value_references_v1(p_value jsonb, p_object owned_media_objects)\n RETURNS boolean\n LANGUAGE plpgsql\n STABLE\n SET search_path TO 'public'\nAS $function$\nDECLARE value text; base text; url_origin text;\nBEGIN\n IF jsonb_typeof(p_value)='string' THEN\n  value:=p_value#>>'{}';base:=split_part(value,'?',1);url_origin:=substring(base from '^(https://[^/]+)');\n  IF value NOT LIKE '%#%' AND value !~ '[[:cntrl:]]'\n   AND base LIKE url_origin||'/media/v1/o/%' AND base=ANY(p_object.legacy_urls)\n   AND EXISTS(SELECT 1 FROM media_trusted_origins WHERE media_trusted_origins.origin=url_origin AND api_origin)\n   AND EXISTS(SELECT 1 FROM media_upload_stages WHERE object_id=p_object.id AND owner_user_id=p_object.owner_user_id AND authority='owned' AND status IN ('stored','published'))\n   AND NOT EXISTS(SELECT 1 FROM owned_media_objects WHERE id<>p_object.id AND base=ANY(legacy_urls))\n  THEN RETURN true; END IF;\n END IF;\n RETURN media_value_references_before_upload_alias_v1(p_value,p_object);\nEND $function$\n"
+        }
+      ],
+      "rowCount": 2
+    }
+  }
+}

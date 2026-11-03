@@ -566,3 +566,13 @@ used the audit role in a read-only transaction; nothing was applied live.
 143 Vitest and28 node tests pass; two own backend bindings refreshed. W-15 and
 prior iOS review evidence carry. No phone/production behavior claim. Full report
 and grant entry: `release-2-2-5-provider-gif.md`; resume in `context.md`.
+
+## 2.2.5 W-10 database delivery checkpoint (3 November)
+
+PS-FUNC-API-073 stays OPEN/partial. Migration32 implements provider-only Main/Look
+Into DM release through the existing transaction and durable outbox, with ordinary
+media and policy boundaries intact.22 disposable PostgreSQL checks and5 offline
+worker checks pass. Fresh API returned-row projection, mixed media, Hub/comments
+remain pending; no installed/live claim. See release-2-2-5-gif-delivery.md and its
+evidence folder for sensitivity, exact hashes, read-only catalog and rollback proof.
+MAIN UI TOUCHED:none; social ledger delta0; skills:none.

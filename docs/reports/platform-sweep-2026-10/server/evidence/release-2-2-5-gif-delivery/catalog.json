@@ -1,0 +1,669 @@
+{
+  "queries": {
+    "functions": "SELECT p.oid::regprocedure::text signature, pg_get_userbyid(p.proowner) owner,\n    p.prosecdef definer, p.proconfig config, p.proacl::text acl, md5(pg_get_functiondef(p.oid)) md5,\n    pg_get_functiondef(p.oid) definition FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace\n    WHERE n.nspname='public' AND p.proname IN ('media_safety_build_admission_v1',\n    'media_safety_admission_record_v1','media_safety_release_v1','media_safety_admission_job_v1',\n    'media_safety_assessment_releasable_v1','known_content_clearances_v1','known_content_prior_match_v1',\n    'media_safety_admission_hold_v1','media_safety_hold_subject_v1','media_safety_resolve_items_v1',\n    'media_safety_envelope_v1','media_safety_required_v1','media_safety_class_v1','media_safety_reference_key_v1',\n    'media_safety_array_v1','media_safety_expand_parts_v1','media_safety_admission_write_guard_v1',\n    'media_safety_admission_attachment_v1','commit_staged_verse_dm_v1','media_safety_release_guard_v1') ORDER BY 1",
+    "triggers": "SELECT t.tgname name, t.tgrelid::regclass::text table_name,pg_get_triggerdef(t.oid) definition FROM pg_trigger t WHERE NOT t.tgisinternal AND t.tgrelid IN ('public.main_messages'::regclass,'public.dm_messages'::regclass,'public.media_admissions'::regclass) ORDER BY 2,1",
+    "tables": "SELECT c.relname name, c.relrowsecurity rls, c.relacl::text acl FROM pg_class c\n    JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public'\n    AND c.relname IN ('media_upload_stages','known_content_clearances','provider_gif_clearances') ORDER BY 1",
+    "columns": "SELECT c.relname table_name,a.attname column_name,format_type(a.atttypid,a.atttypmod) type,a.attnotnull not_null\n    FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid JOIN pg_namespace n ON n.oid=c.relnamespace\n    WHERE n.nspname='public' AND c.relname IN ('media_upload_stages','known_content_clearances','owned_media_objects','media_safety_release_outbox','main_message_notification_jobs')\n    AND a.attnum>0 AND NOT a.attisdropped ORDER BY c.relname,a.attnum"
+  },
+  "startedAt": "2026-11-03T23:45:34.324Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "functions": {
+      "label": "functions",
+      "ok": true,
+      "rows": [
+        {
+          "signature": "commit_staged_verse_dm_v1(bigint,uuid,text,jsonb,jsonb,jsonb)",
+          "owner": "postgres",
+          "definer": true,
+          "config": [
+            "search_path=pg_catalog, public"
+          ],
+          "acl": "{postgres=X/postgres,service_role=X/postgres}",
+          "md5": "b003537c309b596d2ecc85527abf76b0",
+          "definition": "CREATE OR REPLACE FUNCTION public.commit_staged_verse_dm_v1(p_user bigint, p_operation uuid, p_hash text, p_target jsonb, p_message jsonb, p_stages jsonb)\n RETURNS verse_dm_operation_receipts\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nDECLARE receipt public.verse_dm_operation_receipts; st public.media_upload_stages; expected jsonb;\n seat public.verse_sub_accounts; msg public.dm_messages;\n thread uuid:=(p_target->>'threadId')::uuid; sender bigint:=(p_target->>'subaccountId')::bigint;\n vid bigint:=(p_target->>'verseId')::bigint; vkey text:=p_target->>'verseKey'; reply uuid:=(p_message->>'reply_to_message_id')::uuid;\nBEGIN\n IF p_user IS NULL OR p_user<=0 OR p_operation IS NULL OR p_hash IS NULL OR length(p_hash) NOT BETWEEN 20 AND 512\n  OR thread IS NULL OR sender IS NULL OR vkey IS NULL THEN RAISE EXCEPTION 'invalid_operation_identity'; END IF;\n PERFORM pg_advisory_xact_lock(hashtextextended('verse-dm-operation:'||p_user||':'||p_operation,0));\n SELECT * INTO receipt FROM public.verse_dm_operation_receipts WHERE user_id=p_user AND operation_id=p_operation FOR UPDATE;\n -- Return the original verifier even across key rotation. API verifies it with\n -- its recorded key before answering. Conflicting callers cannot change data.\n IF FOUND THEN RETURN receipt; END IF;\n IF public.media_account_unavailable_v1(p_user) IS DISTINCT FROM false THEN RAISE EXCEPTION 'operation_target_unavailable'; END IF;\n SELECT * INTO seat FROM public.verse_sub_accounts WHERE id=sender AND user_id=p_user FOR SHARE;\n IF NOT FOUND OR seat.deactivated_at IS NOT NULL OR seat.purged_at IS NOT NULL\n  OR seat.verse_id IS DISTINCT FROM vid OR seat.versetype IS DISTINCT FROM vkey\n  OR (vkey='aesthetic_club' AND vid IS NULL) THEN RAISE EXCEPTION 'operation_target_unavailable'; END IF;\n IF vid IS NOT NULL THEN\n  PERFORM 1 FROM public.verses WHERE verse_id=vid AND status='active' FOR SHARE;\n  IF NOT FOUND OR public.media_verse_is_available_v1(vid) IS DISTINCT FROM true THEN RAISE EXCEPTION 'operation_target_unavailable'; END IF;\n  PERFORM 1 FROM public.verse_memberships WHERE verse_id=vid AND user_id=p_user AND subaccount_id=sender AND status='active' FOR SHARE;\n  IF NOT FOUND THEN RAISE EXCEPTION 'operation_target_unavailable'; END IF;\n END IF;\n PERFORM 1 FROM public.dm_threads WHERE id=thread AND verse_type=vkey FOR SHARE;\n IF NOT FOUND THEN RAISE EXCEPTION 'operation_target_unavailable'; END IF;\n PERFORM 1 FROM public.dm_members WHERE thread_id=thread AND subaccount_id=sender FOR SHARE;\n IF NOT FOUND THEN RAISE EXCEPTION 'operation_target_unavailable'; END IF;\n IF EXISTS(SELECT 1 FROM public.dm_members m LEFT JOIN public.verse_sub_accounts a ON a.id=m.subaccount_id\n  WHERE m.thread_id=thread AND (a.user_id IS NULL OR public.contact_allowed_v1(p_user,a.user_id) IS DISTINCT FROM true)) THEN\n  RAISE EXCEPTION 'blocked_user'; END IF;\n IF reply IS NOT NULL THEN\n  PERFORM 1 FROM public.dm_messages m WHERE m.id=reply AND m.thread_id=thread\n   AND (m.visible_at IS NOT NULL OR m.sender_subaccount_id=sender)\n   AND public.contact_allowed_v1(p_user,public.contact_content_actor_v1('verse_dm_message',m.id::text))\n   AND NOT EXISTS(SELECT 1 FROM public.moderation_subject_state ms WHERE ms.subject_type='verse_dm_message'\n     AND ms.subject_id=m.id::text AND (ms.visibility_state='removed' OR (ms.visibility_state='soft_hidden' AND m.sender_subaccount_id<>sender))) FOR SHARE;\n  IF NOT FOUND THEN RAISE EXCEPTION 'reply_target_unavailable'; END IF;\n END IF;\n IF jsonb_typeof(p_stages) IS DISTINCT FROM 'array' OR jsonb_array_length(p_stages) NOT BETWEEN 1 AND 6\n  OR jsonb_array_length(p_stages)<>(SELECT count(DISTINCT value->>'id') FROM jsonb_array_elements(p_stages))\n  OR jsonb_typeof(p_message->'attachments') IS DISTINCT FROM 'array'\n  OR jsonb_array_length(p_message->'attachments')<>jsonb_array_length(p_stages)\n  OR p_message->'media_admission'->>'v' IS DISTINCT FROM '1' THEN RAISE EXCEPTION 'invalid_staged_message'; END IF;\n -- Lock in one order; cleanup/finalize cannot race the stage decision.\n FOR expected IN SELECT value FROM jsonb_array_elements(p_stages) ORDER BY value->>'id' LOOP\n  SELECT * INTO st FROM public.media_upload_stages WHERE id=(expected->>'id')::uuid FOR UPDATE;\n  IF NOT FOUND OR st.status<>'stored' OR st.expires_at<=clock_timestamp() THEN RAISE EXCEPTION 'media_upload_expired'; END IF;\n  IF st.owner_user_id<>p_user OR st.authority<>'owned' OR st.intended_audience<>'owner'\n   OR st.object_id IS NULL OR st.size_bytes NOT BETWEEN 1 AND 50000000\n   OR (to_jsonb(st) - ARRAY['status','expires_at','created_at','published_at','rights_status']) @> expected IS NOT TRUE\n   OR left(st.object_key,length('verse-dm/'||vkey||'/'||coalesce(vid::text,'predefined')||'/'||thread||'/'||sender||'/'||p_user||'/staged-v1/'||p_operation||'/'))\n    <> 'verse-dm/'||vkey||'/'||coalesce(vid::text,'predefined')||'/'||thread||'/'||sender||'/'||p_user||'/staged-v1/'||p_operation||'/'\n  THEN RAISE EXCEPTION 'media_upload_key_conflict'; END IF;\n END LOOP;\n INSERT INTO public.dm_messages(id,thread_id,sender_subaccount_id,content,content_enc,attachments,\n  media_url,media_type,media_storage_provider,media_storage_bucket,media_storage_object_key,reply_to_message_id,media_admission)\n VALUES((p_message->>'id')::uuid,thread,sender,p_message->>'content',p_message->>'content_enc',p_message->'attachments',\n  p_message->>'media_url',p_message->>'media_type',p_message->>'media_storage_provider',p_message->>'media_storage_bucket',\n  p_message->>'media_storage_object_key',reply,p_message->'media_admission') RETURNING * INTO msg;\n -- An absent/disabled hold or finalizer is a rollback, never publish-then-delete.\n IF msg.visible_at IS NOT NULL OR msg.media_admission->>'admissionId' IS NULL\n  OR NOT EXISTS(SELECT 1 FROM public.media_admissions WHERE id=(msg.media_admission->>'admissionId')::uuid\n   AND subject_type='verse_dm_message' AND subject_id=msg.id::text AND owner_user_id=p_user AND state IN ('checking','awaiting_review'))\n  OR EXISTS(SELECT 1 FROM jsonb_array_elements(p_stages) e LEFT JOIN public.media_upload_stages s ON s.id=(e->>'id')::uuid\n    WHERE s.status IS DISTINCT FROM 'published') THEN RAISE EXCEPTION 'admission_not_enforced'; END IF;\n INSERT INTO public.verse_dm_operation_receipts(user_id,operation_id,request_hash,verse_key,verse_id,thread_id,sender_subaccount_id,result_id)\n VALUES(p_user,p_operation,p_hash,vkey,vid,thread,sender,msg.id) RETURNING * INTO receipt;\n RETURN receipt;\nEND $function$\n"
+        },
+        {
+          "signature": "known_content_clearances_v1(bigint,text[],text,integer)",
+          "owner": "postgres",
+          "definer": true,
+          "config": [
+            "search_path=pg_catalog, public"
+          ],
+          "acl": "{postgres=X/postgres,service_role=X/postgres}",
+          "md5": "ae0bf30f68ca0d5e0be44c29dd7e385a",
+          "definition": "CREATE OR REPLACE FUNCTION public.known_content_clearances_v1(p_owner bigint, p_sha256s text[], p_matchers text, p_max_age_seconds integer)\n RETURNS SETOF text\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nBEGIN\n  IF p_owner IS NULL OR p_owner <= 0 OR coalesce(p_matchers, '') !~ '^[a-z0-9_.:@,-]{1,200}$' OR p_sha256s IS NULL\n     OR cardinality(p_sha256s) > 200 OR EXISTS (SELECT 1 FROM unnest(p_sha256s) d WHERE coalesce(d, '') !~ '^[a-f0-9]{64}$') THEN\n    RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'known_content_clearance_invalid';\n  END IF;\n  RETURN QUERY\n    SELECT c.sha256 FROM public.known_content_clearances c\n     WHERE c.owner_user_id = p_owner AND c.matchers = p_matchers AND c.sha256 = ANY (p_sha256s)\n       AND c.cleared_at > clock_timestamp() - make_interval(secs => least(greatest(coalesce(p_max_age_seconds, 0), 0), 7 * 86400))\n       AND NOT public.known_content_prior_match_v1(c.sha256);\nEND $function$\n"
+        },
+        {
+          "signature": "known_content_prior_match_v1(text)",
+          "owner": "postgres",
+          "definer": true,
+          "config": [
+            "search_path=pg_catalog, public"
+          ],
+          "acl": "{postgres=X/postgres,service_role=X/postgres}",
+          "md5": "75f5ddbeb235515e160fe01e82e7d574",
+          "definition": "CREATE OR REPLACE FUNCTION public.known_content_prior_match_v1(p_sha256 text)\n RETURNS boolean\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nBEGIN\n  IF coalesce(p_sha256, '') !~ '^[a-f0-9]{64}$' THEN\n    RAISE EXCEPTION USING ERRCODE = '22023', MESSAGE = 'known_content_digest_invalid';\n  END IF;\n  RETURN EXISTS (SELECT 1 FROM public.child_safety_known_content_evidence e WHERE e.content_sha256 = p_sha256 AND NOT e.vendor_test)\n      OR EXISTS (SELECT 1 FROM public.known_content_matched_digests d WHERE d.sha256 = p_sha256 AND NOT d.vendor_test)\n      OR EXISTS (SELECT 1 FROM public.child_safety_known_content_pending p\n                  WHERE NOT p.vendor_test\n                    AND (p.operation -> 'p_evidence' ->> 'contentSha256' = p_sha256\n                         OR (jsonb_typeof(p.operation -> 'p_evidence' -> 'matchedSha256s') = 'array'\n                             AND p.operation -> 'p_evidence' -> 'matchedSha256s' ? p_sha256)));\nEND $function$\n"
+        },
+        {
+          "signature": "media_safety_admission_hold_v1()",
+          "owner": "postgres",
+          "definer": true,
+          "config": [
+            "search_path=pg_catalog, public"
+          ],
+          "acl": "{postgres=X/postgres}",
+          "md5": "08474ec8c938c7069b7c738a84e37741",
+          "definition": "CREATE OR REPLACE FUNCTION public.media_safety_admission_hold_v1()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nDECLARE writer text := coalesce(current_setting('rora.media_safety_writer', true), '');\n  items jsonb; old_items jsonb; api jsonb; built jsonb; resolved jsonb; stored public.media_admissions;\n  subject_type text; owner bigint; text_digest text; env jsonb; row_j jsonb := to_jsonb(NEW);\nBEGIN\n  subject_type := CASE TG_TABLE_NAME WHEN 'main_messages' THEN 'main_dm_message' WHEN 'dm_messages' THEN 'verse_dm_message'\n                                     WHEN 'verse_chat_messages' THEN 'verse_chat_message' END;\n  IF subject_type IS NULL THEN RAISE EXCEPTION 'media_safety_admission_hold_v1 does not hold %', TG_TABLE_NAME; END IF;\n  items := public.media_safety_message_items_v1(TG_TABLE_NAME, row_j);\n\n  IF TG_OP = 'UPDATE' THEN\n    IF writer IN ('release','hold') THEN RETURN NEW; END IF;\n    -- Delivery time and the envelope belong to the database.\n    NEW.visible_at := OLD.visible_at;\n    IF TG_TABLE_NAME = 'main_messages' THEN\n      IF (NEW.meta -> 'mediaAdmission') IS DISTINCT FROM (OLD.meta -> 'mediaAdmission') THEN\n        NEW.meta := CASE WHEN OLD.meta ? 'mediaAdmission'\n                         THEN coalesce(NEW.meta, '{}'::jsonb) || jsonb_build_object('mediaAdmission', OLD.meta -> 'mediaAdmission')\n                         ELSE coalesce(NEW.meta, '{}'::jsonb) - 'mediaAdmission' END;\n      END IF;\n    ELSE\n      NEW.media_admission := OLD.media_admission;\n    END IF;\n    old_items := public.media_safety_message_items_v1(TG_TABLE_NAME, to_jsonb(OLD));\n    IF items IS NOT DISTINCT FROM old_items OR jsonb_array_length(items) = 0 THEN RETURN NEW; END IF;\n    -- Only an update that ADDS a reference is new media. Removing or nulling\n    -- references (remove_owned_media_references, erasure, moderation removal)\n    -- leaves a subset of what was already admitted and holds nothing.\n    IF ARRAY(SELECT DISTINCT v #>> '{}' FROM jsonb_path_query(items, '$.**') v WHERE jsonb_typeof(v) = 'string')\n       <@ ARRAY(SELECT DISTINCT v #>> '{}' FROM jsonb_path_query(old_items, '$.**') v WHERE jsonb_typeof(v) = 'string') THEN\n      RETURN NEW;\n    END IF;\n    api := NULL;  -- no API path edits media; a media change is a new revision, decided here\n  ELSE\n    api := CASE WHEN TG_TABLE_NAME = 'main_messages' THEN row_j -> 'meta' -> 'mediaAdmission' ELSE row_j -> 'media_admission' END;\n    IF jsonb_array_length(items) = 0 THEN\n      -- Text only: nothing is held, and no envelope survives.\n      IF TG_TABLE_NAME = 'main_messages' THEN\n        IF NEW.meta ? 'mediaAdmission' THEN NEW.meta := NEW.meta - 'mediaAdmission'; END IF;\n      ELSIF row_j -> 'media_admission' IS NOT NULL AND row_j -> 'media_admission' <> 'null'::jsonb THEN\n        NEW.media_admission := NULL;\n      END IF;\n      RETURN NEW;\n    END IF;\n  END IF;\n\n  IF TG_TABLE_NAME = 'main_messages' THEN\n    owner := NEW.sender_id;\n    text_digest := encode(sha256(convert_to(coalesce(NEW.body_enc, NEW.body, ''), 'UTF8')), 'hex');\n  ELSE\n    SELECT sa.user_id INTO owner FROM public.verse_sub_accounts sa WHERE sa.id = NEW.sender_subaccount_id;\n    text_digest := encode(sha256(convert_to(coalesce(NEW.content_enc, NEW.content, ''), 'UTF8')), 'hex');\n  END IF;\n  resolved := public.media_safety_resolve_items_v1(items);\n  built := public.media_safety_build_admission_v1(subject_type, row_j ->> 'id', owner, resolved -> 'objects',\n    (resolved ->> 'unresolved')::integer, api, text_digest);\n  stored := public.media_safety_store_admission_v1(built);\n\n  env := CASE WHEN jsonb_typeof(api) = 'object' THEN api ELSE '{}'::jsonb END\n    || jsonb_build_object('admissionId', stored.id, 'origin', stored.origin, 'state', stored.state,\n         'heldAt', clock_timestamp(), 'kind', CASE WHEN TG_OP = 'UPDATE' THEN 'revision' ELSE 'first_delivery' END);\n  IF TG_TABLE_NAME = 'main_messages' THEN\n    NEW.meta := coalesce(NEW.meta, '{}'::jsonb) || jsonb_build_object('mediaAdmission', env);\n  ELSE\n    NEW.media_admission := env;\n  END IF;\n  -- First delivery waits for release; an edited row keeps its delivery time\n  -- (its subject state hides it until the new revision is released).\n  IF TG_OP = 'INSERT' THEN NEW.visible_at := NULL; END IF;\n  RETURN NEW;\nEND $function$\n"
+        },
+        {
+          "signature": "media_safety_admission_job_v1()",
+          "owner": "postgres",
+          "definer": true,
+          "config": [
+            "search_path=pg_catalog, public"
+          ],
+          "acl": "{postgres=X/postgres}",
+          "md5": "28109cb9617d752b745041c15f9e3a9d",
+          "definition": "CREATE OR REPLACE FUNCTION public.media_safety_admission_job_v1()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nDECLARE verse_type text; channel_key text; sub bigint;\nBEGIN\n  IF NEW.state <> 'checking' THEN RETURN NULL; END IF;\n  IF TG_OP = 'UPDATE' AND OLD.state = 'checking' THEN RETURN NULL; END IF;\n  IF NEW.subject_type = 'verse_chat_message' THEN\n    SELECT m.verse_type, m.channel_key, m.sender_subaccount_id INTO verse_type, channel_key, sub\n      FROM public.verse_chat_messages m WHERE m.id::text = NEW.subject_id;\n  ELSIF NEW.subject_type = 'verse_dm_message' THEN\n    SELECT t.verse_type, m.sender_subaccount_id INTO verse_type, sub\n      FROM public.dm_messages m JOIN public.dm_threads t ON t.id = m.thread_id WHERE m.id::text = NEW.subject_id;\n  END IF;\n  INSERT INTO public.moderation_media_jobs (subject_type, subject_id, media_url, media_type, verse_type, channel_key,\n    user_id, subaccount_id, status, available_at, admission_id)\n  VALUES (NEW.subject_type, NEW.subject_id, 'admission:' || NEW.id::text, NULL, verse_type, channel_key,\n    NEW.owner_user_id, sub, 'pending', now(), NEW.id)\n  ON CONFLICT (subject_type, subject_id, media_url) DO UPDATE\n    SET status = 'pending', attempts = 0, claimed_by = NULL, claimed_at = NULL, available_at = now(),\n        last_error = NULL, updated_at = now()\n    WHERE moderation_media_jobs.status IN ('done','failed','skipped');\n  RETURN NULL;\nEND $function$\n"
+        },
+        {
+          "signature": "media_safety_admission_record_v1()",
+          "owner": "postgres",
+          "definer": true,
+          "config": [
+            "search_path=pg_catalog, public"
+          ],
+          "acl": "{postgres=X/postgres}",
+          "md5": "c474aaca98b24442e98c9225cabf936d",
+          "definition": "CREATE OR REPLACE FUNCTION public.media_safety_admission_record_v1()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nDECLARE env jsonb; old_env jsonb; verse_type text; sub bigint;\nBEGIN\n  IF TG_TABLE_NAME = 'main_messages' THEN\n    env := NEW.meta -> 'mediaAdmission';\n    IF TG_OP = 'UPDATE' THEN old_env := OLD.meta -> 'mediaAdmission'; END IF;\n  ELSE\n    env := NEW.media_admission;\n    IF TG_OP = 'UPDATE' THEN old_env := OLD.media_admission; END IF;\n    sub := NEW.sender_subaccount_id;\n    IF TG_TABLE_NAME = 'dm_messages' THEN\n      SELECT t.verse_type INTO verse_type FROM public.dm_threads t WHERE t.id = NEW.thread_id;\n    ELSE\n      verse_type := NEW.verse_type;\n    END IF;\n  END IF;\n  IF coalesce(env ->> 'admissionId', '') = '' THEN RETURN NULL; END IF;\n  IF TG_OP = 'UPDATE' AND (old_env ->> 'admissionId') IS NOT DISTINCT FROM (env ->> 'admissionId') THEN RETURN NULL; END IF;\n  PERFORM public.media_safety_hold_subject_v1((env ->> 'admissionId')::uuid,\n    CASE WHEN TG_TABLE_NAME = 'main_messages' THEN 'main' ELSE 'verse' END, verse_type, sub);\n  RETURN NULL;\nEND $function$\n"
+        },
+        {
+          "signature": "media_safety_admission_write_guard_v1()",
+          "owner": "postgres",
+          "definer": true,
+          "config": [
+            "search_path=pg_catalog, public"
+          ],
+          "acl": "{postgres=X/postgres}",
+          "md5": "48e02fa463eacf1b54258b3112ddc2e7",
+          "definition": "CREATE OR REPLACE FUNCTION public.media_safety_admission_write_guard_v1()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nDECLARE writer text := coalesce(current_setting('rora.media_safety_writer', true), '');\nBEGIN\n  IF writer IN ('release','hold','decision') THEN\n    NEW.updated_at := clock_timestamp();\n    RETURN NEW;\n  END IF;\n  IF TG_OP = 'INSERT' THEN\n    IF NEW.state NOT IN ('checking','awaiting_review') OR NEW.human_decision IS NOT NULL OR NEW.assessment IS NOT NULL\n       OR NEW.released_at IS NOT NULL OR NEW.decided_at IS NOT NULL THEN\n      RAISE EXCEPTION USING ERRCODE = 'RMS02', MESSAGE = 'media_admission_write_forbidden',\n        DETAIL = 'A new admission starts checking or awaiting_review; decisions and release belong to the database functions.';\n    END IF;\n    -- Message admissions come only from the insert-hold trigger.\n    IF NEW.subject_type IN ('main_dm_message','verse_dm_message','verse_chat_message') THEN\n      RAISE EXCEPTION USING ERRCODE = 'RMS02', MESSAGE = 'media_admission_write_forbidden',\n        DETAIL = 'message admissions are created by the database when the message is inserted';\n    END IF;\n    -- Slot admissions name an allowlisted live field the owner owns; other subjects carry none.\n    IF NEW.subject_type IN ('user_profile','verse_profile','board_cover','verse_visual','verse_resource','main_group_avatar') THEN\n      IF NEW.pending_target IS NULL OR public.media_safety_slot_target_check_v1(NEW.subject_type, NEW.subject_id, NEW.pending_target, NEW.owner_user_id) IS NOT NULL THEN\n        RAISE EXCEPTION USING ERRCODE = 'RMS02', MESSAGE = 'media_admission_write_forbidden',\n          DETAIL = coalesce(public.media_safety_slot_target_check_v1(NEW.subject_type, NEW.subject_id, NEW.pending_target, NEW.owner_user_id), 'slot_target_required');\n      END IF;\n    ELSIF NEW.pending_target IS NOT NULL THEN\n      RAISE EXCEPTION USING ERRCODE = 'RMS02', MESSAGE = 'media_admission_write_forbidden', DETAIL = 'pending_target is for slot subjects only';\n    END IF;\n    NEW.origin := 'api';\n    NEW.admitted_at := clock_timestamp();\n    NEW.updated_at := NEW.admitted_at;\n    RETURN NEW;\n  END IF;\n  IF NEW.state IS DISTINCT FROM OLD.state OR NEW.revision IS DISTINCT FROM OLD.revision OR NEW.objects IS DISTINCT FROM OLD.objects\n     OR NEW.subject_type IS DISTINCT FROM OLD.subject_type OR NEW.subject_id IS DISTINCT FROM OLD.subject_id\n     OR NEW.human_decision IS DISTINCT FROM OLD.human_decision OR NEW.assessment IS DISTINCT FROM OLD.assessment\n     OR NEW.released_at IS DISTINCT FROM OLD.released_at OR NEW.decided_at IS DISTINCT FROM OLD.decided_at\n     OR NEW.required_capabilities IS DISTINCT FROM OLD.required_capabilities OR NEW.pending_target IS DISTINCT FROM OLD.pending_target THEN\n    RAISE EXCEPTION USING ERRCODE = 'RMS02', MESSAGE = 'media_admission_write_forbidden';\n  END IF;\n  NEW.updated_at := clock_timestamp();\n  RETURN NEW;\nEND $function$\n"
+        },
+        {
+          "signature": "media_safety_assessment_releasable_v1(media_admissions)",
+          "owner": "postgres",
+          "definer": false,
+          "config": [
+            "search_path=pg_catalog, public"
+          ],
+          "acl": "{postgres=X/postgres}",
+          "md5": "a3b72826c2862708cc4f92c8fd214900",
+          "definition": "CREATE OR REPLACE FUNCTION public.media_safety_assessment_releasable_v1(p_admission media_admissions)\n RETURNS boolean\n LANGUAGE sql\n STABLE\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\n  SELECT coalesce(\n        jsonb_typeof(p_admission.assessment) = 'object'\n    AND p_admission.assessment ->> 'schema' = 'rora.media-safety.v1'\n    AND p_admission.assessment -> 'subject' ->> 'revision' = p_admission.revision\n    AND p_admission.assessment -> 'decision' ->> 'action' = 'release'\n    AND p_admission.assessment -> 'decision' -> 'complete' = 'true'::jsonb\n    AND p_admission.assessment -> 'suitability' ->> 'verdict' = 'pass'\n    AND cardinality(p_admission.required_capabilities) > 0\n    AND NOT EXISTS (SELECT 1 FROM unnest(p_admission.required_capabilities) cap\n                     WHERE coalesce(p_admission.assessment -> 'capabilities' -> cap ->> 'status', '') <> 'completed'\n                        OR coalesce(p_admission.assessment -> 'capabilities' -> cap ->> 'outcome', '') <> 'pass'),\n    false)\n$function$\n"
+        },
+        {
+          "signature": "media_safety_build_admission_v1(text,text,bigint,jsonb,integer,jsonb,text)",
+          "owner": "postgres",
+          "definer": true,
+          "config": [
+            "search_path=pg_catalog, public"
+          ],
+          "acl": "{postgres=X/postgres}",
+          "md5": "9b12b231a4a41167621f0fd7e46e3d9e",
+          "definition": "CREATE OR REPLACE FUNCTION public.media_safety_build_admission_v1(p_subject_type text, p_subject_id text, p_owner bigint, p_objects jsonb, p_unresolved integer, p_api jsonb, p_text_digest text)\n RETURNS jsonb\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nDECLARE api jsonb := CASE WHEN jsonb_typeof(p_api) = 'object' THEN p_api END;\n  objects jsonb := '[]'::jsonb; o jsonb; a jsonb; classes text[]; required text[]; api_required text[];\n  state text := 'checking'; reason text; revision text; policy uuid; mapping text;\nBEGIN\n  -- Database values are authoritative; the API fills only what the database lacks.\n  FOR o IN SELECT e FROM jsonb_array_elements(CASE WHEN jsonb_typeof(p_objects) = 'array' THEN p_objects ELSE '[]'::jsonb END) e LOOP\n    SELECT x INTO a FROM jsonb_array_elements(CASE WHEN jsonb_typeof(api -> 'objects') = 'array' THEN api -> 'objects' ELSE '[]'::jsonb END) x\n     WHERE (o ->> 'objectId' IS NOT NULL AND x ->> 'objectId' = o ->> 'objectId')\n        OR (x ->> 'objectKey' IS NOT NULL AND x ->> 'objectKey' = o ->> 'objectKey')\n     LIMIT 1;\n    IF o ->> 'sha256' IS NULL AND a ->> 'sha256' ~ '^[0-9a-f]{64}$' THEN o := o || jsonb_build_object('sha256', a ->> 'sha256'); END IF;\n    IF o ->> 'mime' IS NULL AND a ->> 'mime' IS NOT NULL THEN\n      o := o || jsonb_build_object('mime', lower(a ->> 'mime'), 'class', public.media_safety_media_class_v1(a ->> 'mime'));\n    END IF;\n    IF o -> 'bytes' IS NULL OR o -> 'bytes' = 'null'::jsonb THEN\n      IF jsonb_typeof(a -> 'bytes') = 'number' THEN o := o || jsonb_build_object('bytes', a -> 'bytes'); END IF;\n    END IF;\n    objects := objects || jsonb_build_array(o);\n  END LOOP;\n  -- PLATFORM-SWEEP 15 (CS-1, PS-SAFE-API-906): a PDF, audio or video object whose scanned part images are\n  -- registered and all still stored carries them as image objects (pipeline L2 screens exactly what L1\n  -- matched); a PDF or audio object covered that way no longer counts as an unsupported class.\n  objects := public.media_safety_expand_parts_v1(objects, p_owner);\n  SELECT coalesce(array_agg(DISTINCT e ->> 'class'), '{}') INTO classes FROM jsonb_array_elements(objects) e WHERE NOT (e ? 'coveredByParts');\n  required := public.media_safety_required_capabilities_v1(classes);\n  SELECT coalesce(array_agg(DISTINCT c), '{}') INTO api_required\n    FROM jsonb_array_elements_text(CASE WHEN jsonb_typeof(api -> 'requiredCapabilities') = 'array' THEN api -> 'requiredCapabilities' ELSE '[]'::jsonb END) c\n   WHERE c IN ('suitability.image','suitability.video','child_safety.known_image','child_safety.known_video','child_safety.priority');\n  SELECT coalesce(array_agg(DISTINCT c ORDER BY c), '{}') INTO required FROM unnest(required || api_required) c;\n\n  IF coalesce(p_unresolved, 0) > 0 OR jsonb_array_length(objects) = 0 THEN\n    state := 'awaiting_review'; reason := 'external_media_unverified';\n  ELSIF EXISTS (SELECT 1 FROM unnest(classes) c WHERE c NOT IN ('image','video')) THEN\n    state := 'awaiting_review'; reason := 'unsupported_media_class';\n  ELSIF api ->> 'state' = 'awaiting_review' OR jsonb_typeof(api -> 'hold') = 'object' THEN\n    state := 'awaiting_review';\n    reason := left(coalesce(nullif(api ->> 'holdReason', ''), nullif(api -> 'hold' ->> 'reason', ''), 'awaiting_human_review'), 80);\n  END IF;\n\n  revision := CASE WHEN api ->> 'revision' ~ '^[0-9a-f]{64}$' THEN api ->> 'revision'\n                   ELSE public.media_safety_revision_v1(objects, p_text_digest) END;\n  IF api ->> 'policyVersionId' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN\n    SELECT p.id INTO policy FROM public.moderation_policy_versions p WHERE p.id = (api ->> 'policyVersionId')::uuid;\n  END IF;\n  mapping := left(coalesce(api ->> 'mappingVersion', api -> 'policy' ->> 'mappingVersion'), 80);\n\n  RETURN jsonb_build_object('id', gen_random_uuid(), 'subject_type', p_subject_type, 'subject_id', p_subject_id,\n    'revision', revision, 'owner_user_id', p_owner, 'state', state,\n    'origin', CASE WHEN api IS NULL THEN 'db_default' ELSE 'api' END,\n    'required_capabilities', to_jsonb(required), 'objects', objects, 'policy_version_id', policy,\n    'mapping_version', mapping, 'hold_reason', reason);\nEND $function$\n"
+        },
+        {
+          "signature": "media_safety_expand_parts_v1(jsonb,bigint)",
+          "owner": "postgres",
+          "definer": true,
+          "config": [
+            "search_path=pg_catalog, public"
+          ],
+          "acl": "{postgres=X/postgres,service_role=X/postgres}",
+          "md5": "0ceb8fffc80a9c1fd9e60d2158186876",
+          "definition": "CREATE OR REPLACE FUNCTION public.media_safety_expand_parts_v1(p_objects jsonb, p_owner bigint)\n RETURNS jsonb\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nDECLARE o jsonb; kept jsonb := '[]'::jsonb; added jsonb := '[]'::jsonb; s public.media_scan_part_sets; parts jsonb; n integer;\nBEGIN\n  IF jsonb_typeof(p_objects) IS DISTINCT FROM 'array' THEN RETURN p_objects; END IF;\n  FOR o IN SELECT e FROM jsonb_array_elements(p_objects) e LOOP\n    s := NULL;\n    IF p_owner IS NOT NULL AND jsonb_typeof(o) = 'object' AND o ->> 'class' IN ('pdf', 'audio', 'video')\n       AND coalesce(o ->> 'sha256', '') ~ '^[a-f0-9]{64}$' AND nullif(o ->> 'bucket', '') IS NOT NULL AND nullif(o ->> 'objectKey', '') IS NOT NULL THEN\n      SELECT * INTO s FROM public.media_scan_part_sets x\n       WHERE x.parent_bucket = o ->> 'bucket' AND x.parent_object_key = o ->> 'objectKey' AND x.parent_sha256 = o ->> 'sha256'\n         AND x.owner_user_id = p_owner AND x.parent_class = o ->> 'class';\n    END IF;\n    IF s.parent_sha256 IS NOT NULL THEN\n      SELECT count(*)::integer,\n             coalesce(jsonb_agg(jsonb_build_object('partBucket', st.bucket, 'partKey', st.object_key, 'sha256', st.sha256,\n               'mime', 'image/jpeg', 'class', 'image', 'bytes', st.size_bytes, 'partOf', s.parent_sha256,\n               'partKind', p.kind, 'partOrdinal', p.ordinal) ORDER BY p.ordinal), '[]'::jsonb)\n        INTO n, parts\n        FROM public.media_scan_parts p JOIN public.media_upload_stages st ON st.id = p.part_stage_id\n       WHERE p.parent_bucket = s.parent_bucket AND p.parent_object_key = s.parent_object_key AND p.parent_sha256 = s.parent_sha256\n         AND st.status = 'stored' AND st.owner_user_id = p_owner AND st.sha256 = p.part_sha256 AND st.mime_type = 'image/jpeg'\n         AND st.intended_use = 'scan_part:' || s.parent_sha256 AND st.expires_at > clock_timestamp();\n      -- Every registered part must still be there; otherwise nothing is claimed (the object is held for a person).\n      IF n = s.part_count THEN\n        o := o || CASE WHEN o ->> 'class' IN ('pdf', 'audio') THEN jsonb_build_object('coveredByParts', n) ELSE jsonb_build_object('parts', n) END;\n        added := added || parts;\n      ELSIF o ->> 'class' = 'video' THEN\n        -- A video is screened on its frames either way, so \"as before\" would leave its covers unchecked.\n        -- Fail closed instead: list every registered part WITHOUT a location (partUnavailable), which the\n        -- worker can never fetch, so the admission is held for a person (chunk 2c).\n        SELECT coalesce(jsonb_agg(jsonb_build_object('sha256', p.part_sha256, 'mime', 'image/jpeg', 'class', 'image',\n                 'partOf', s.parent_sha256, 'partKind', p.kind, 'partOrdinal', p.ordinal, 'partUnavailable', true) ORDER BY p.ordinal), '[]'::jsonb)\n          INTO parts\n          FROM public.media_scan_parts p\n         WHERE p.parent_bucket = s.parent_bucket AND p.parent_object_key = s.parent_object_key AND p.parent_sha256 = s.parent_sha256;\n        IF jsonb_array_length(parts) = 0 THEN\n          parts := jsonb_build_array(jsonb_build_object('sha256', NULL, 'mime', 'image/jpeg', 'class', 'image',\n                     'partOf', s.parent_sha256, 'partKind', 'video_cover', 'partOrdinal', 0, 'partUnavailable', true));\n        END IF;\n        o := o || jsonb_build_object('parts', s.part_count, 'partsUnavailable', true);\n        added := added || parts;\n      END IF;\n    END IF;\n    kept := kept || jsonb_build_array(o);\n  END LOOP;\n  RETURN kept || added;\nEND $function$\n"
+        },
+        {
+          "signature": "media_safety_hold_subject_v1(uuid,text,text,bigint)",
+          "owner": "postgres",
+          "definer": true,
+          "config": [
+            "search_path=pg_catalog, public"
+          ],
+          "acl": "{postgres=X/postgres}",
+          "md5": "527f80dfca04aed3925774375d9ba53d",
+          "definition": "CREATE OR REPLACE FUNCTION public.media_safety_hold_subject_v1(p_admission_id uuid, p_origin_architecture text, p_verse_type text, p_owner_subaccount bigint)\n RETURNS void\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nDECLARE a public.media_admissions; marker jsonb;\nBEGIN\n  SELECT * INTO a FROM public.media_admissions WHERE id = p_admission_id;\n  IF NOT FOUND THEN RAISE EXCEPTION 'media_admission_missing'; END IF;\n  IF a.subject_type NOT IN ('post','comment','seed_asset','main_dm_message','verse_dm_message','verse_chat_message','user_profile','verse_profile') THEN\n    RETURN; -- slot-only subjects (board_cover, verse_visual, verse_resource) have no state row: their live field is unchanged until release\n  END IF;\n  marker := jsonb_build_object('admissionId', a.id, 'state', a.state, 'revision', a.revision, 'origin', a.origin, 'heldAt', clock_timestamp());\n  INSERT INTO public.moderation_subject_state AS s (subject_type, subject_id, origin_architecture, verse_type,\n    owner_user_id, owner_subaccount_id, visibility_state, decision_state, reason_codes, metadata)\n  VALUES (a.subject_type, a.subject_id, p_origin_architecture, p_verse_type, a.owner_user_id, p_owner_subaccount,\n    'soft_hidden', 'pending_review', CASE WHEN a.hold_reason IS NULL THEN '[]'::jsonb ELSE jsonb_build_array(a.hold_reason) END,\n    jsonb_build_object('admission', marker))\n  ON CONFLICT (subject_type, subject_id) DO UPDATE SET\n    visibility_state = CASE WHEN s.visibility_state = 'visible' THEN 'soft_hidden' ELSE s.visibility_state END,\n    decision_state = CASE WHEN s.decision_state IN ('clean','flagged') THEN 'pending_review' ELSE s.decision_state END,\n    -- An approval of an earlier revision does not approve this one.\n    actioned_by = CASE WHEN s.visibility_state = 'visible' THEN NULL ELSE s.actioned_by END,\n    metadata = (coalesce(s.metadata, '{}'::jsonb) - CASE WHEN s.visibility_state = 'visible' THEN ARRAY['humanClearedAt','humanClearedBy'] ELSE ARRAY[]::text[] END)\n      || jsonb_build_object('admission', marker)\n      || CASE WHEN s.visibility_state = 'visible' AND (s.actioned_by IS NOT NULL OR coalesce(s.metadata, '{}'::jsonb) ? 'humanClearedAt')\n           THEN jsonb_build_object('supersededApproval', jsonb_strip_nulls(jsonb_build_object('actionedBy', s.actioned_by,\n             'humanClearedAt', s.metadata -> 'humanClearedAt', 'supersededAt', clock_timestamp())))\n           ELSE '{}'::jsonb END,\n    updated_at = clock_timestamp();\nEND $function$\n"
+        },
+        {
+          "signature": "media_safety_release_guard_v1()",
+          "owner": "postgres",
+          "definer": true,
+          "config": [
+            "search_path=pg_catalog, public"
+          ],
+          "acl": "{postgres=X/postgres}",
+          "md5": "268ee550b1c195555016ebe77e0348d4",
+          "definition": "CREATE OR REPLACE FUNCTION public.media_safety_release_guard_v1()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nBEGIN\n  IF coalesce(current_setting('rora.media_safety_writer', true), '') = 'release' THEN RETURN NEW; END IF;\n  IF NEW.visibility_state = 'visible' AND OLD.visibility_state IS DISTINCT FROM 'visible'\n     AND EXISTS (SELECT 1 FROM public.media_admissions a\n                  WHERE a.subject_type = NEW.subject_type AND a.subject_id = NEW.subject_id\n                    AND a.state IN ('checking','awaiting_review','refused','failed') /* PS-SWEEP 20 CS-6 G2 */) THEN\n    RAISE EXCEPTION USING ERRCODE = 'RMS01', MESSAGE = 'media_admission_release_required',\n      DETAIL = format('%s %s has an open media admission', NEW.subject_type, NEW.subject_id),\n      HINT = 'Clear it through media_safety_human_decision_v1 (people) or media_safety_apply_automated_decision_v1 (worker).';\n  END IF;\n  RETURN NEW;\nEND $function$\n"
+        },
+        {
+          "signature": "media_safety_release_v1(uuid,text,jsonb)",
+          "owner": "postgres",
+          "definer": true,
+          "config": [
+            "search_path=pg_catalog, public"
+          ],
+          "acl": "{postgres=X/postgres,service_role=X/postgres}",
+          "md5": "0d0b3347e46a7ed32af459abf49874a3",
+          "definition": "CREATE OR REPLACE FUNCTION public.media_safety_release_v1(p_admission_id uuid, p_revision text, p_actor jsonb)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nDECLARE a public.media_admissions; mss public.moderation_subject_state; has_mss boolean := false;\n  actor_type text := p_actor ->> 'type'; human boolean; tier text; actor_id text;\n  writer text := coalesce(current_setting('rora.media_safety_writer', true), '');\n  newest timestamptz; newest_v timestamptz; v_at timestamptz; cur_visible timestamptz; delivery text := 'first_delivery';\n  m_thread bigint; d_thread uuid; c_type text; c_key text; sender bigint; found_row boolean := false;\n  push_armed boolean := false; outbox_id bigint; slot jsonb; prev jsonb; now_ts timestamptz;\n  system_codes text[] := ARRAY['external_media_unverified','unsupported_media_class','awaiting_human_review','screening_unavailable',\n    'coverage_incomplete','required_capability_unavailable','admission_mode_hold_all'];\nBEGIN\n  IF actor_type IS NULL OR actor_type NOT IN ('system','human') THEN RAISE EXCEPTION 'release_actor_invalid'; END IF;\n  human := actor_type = 'human';\n  IF human THEN\n    tier := p_actor ->> 'tier';\n    IF tier NOT IN ('mod','admin','root') OR coalesce(p_actor ->> 'accountId', '') !~* '^[0-9a-f-]{36}$' THEN RAISE EXCEPTION 'release_actor_invalid'; END IF;\n    actor_id := p_actor ->> 'accountId';\n  ELSE\n    actor_id := left(coalesce(p_actor ->> 'workerId', 'media-worker'), 120);\n  END IF;\n\n  SELECT * INTO a FROM public.media_admissions WHERE id = p_admission_id FOR UPDATE;\n  IF NOT FOUND THEN RETURN jsonb_build_object('outcome', 'not_found', 'admissionId', p_admission_id); END IF;\n  IF a.state = 'released' THEN\n    RETURN jsonb_build_object('outcome', 'already_released', 'admissionId', a.id, 'releasedAt', a.released_at,\n      'subjectType', a.subject_type, 'subjectId', a.subject_id);\n  END IF;\n  IF p_revision IS DISTINCT FROM a.revision THEN\n    RETURN jsonb_build_object('outcome', 'stale_revision', 'admissionId', a.id, 'revision', a.revision);\n  END IF;\n  IF (human AND a.state NOT IN ('checking','awaiting_review','refused')) OR (NOT human AND a.state <> 'checking') THEN\n    RETURN jsonb_build_object('outcome', 'not_releasable', 'admissionId', a.id, 'state', a.state);\n  END IF;\n  -- Profile-like subjects are released only as slots: their state row is the\n  -- account's or persona's moderation state, which an upload never changes.\n  IF a.pending_target IS NULL AND a.subject_type IN ('user_profile','verse_profile','board_cover','verse_visual','verse_resource','main_group_avatar') THEN\n    RETURN jsonb_build_object('outcome', 'not_releasable', 'admissionId', a.id, 'state', a.state, 'reason', 'slot_target_required');\n  END IF;\n  IF human THEN\n    IF a.human_decision ->> 'decision' IS DISTINCT FROM 'clear' OR a.human_decision ->> 'revision' IS DISTINCT FROM a.revision THEN\n      RETURN jsonb_build_object('outcome', 'human_decision_required', 'admissionId', a.id);\n    END IF;\n  ELSE\n    IF a.human_decision IS NOT NULL AND a.human_decision ->> 'revision' = a.revision THEN\n      RETURN jsonb_build_object('outcome', 'human_decision_preserved', 'admissionId', a.id);\n    END IF;\n    IF NOT public.media_safety_assessment_releasable_v1(a) THEN\n      RETURN jsonb_build_object('outcome', 'assessment_incomplete', 'admissionId', a.id);\n    END IF;\n  END IF;\n  IF public.media_safety_admission_restricted_v1(a.id)\n     AND NOT (human AND tier IN ('admin','root') AND a.human_decision -> 'restricted' = 'true'::jsonb) THEN\n    RETURN jsonb_build_object('outcome', 'restricted_review_required', 'admissionId', a.id);\n  END IF;\n  IF a.owner_user_id IS NOT NULL AND public.account_is_hidden(a.owner_user_id) THEN\n    RETURN jsonb_build_object('outcome', 'owner_unavailable', 'admissionId', a.id);\n  END IF;\n\n  -- Slot surfaces: never install an older value over a newer released one.\n  IF a.pending_target IS NOT NULL AND EXISTS (SELECT 1 FROM public.media_admissions b\n       WHERE b.subject_type = a.subject_type AND b.subject_id = a.subject_id AND b.id <> a.id\n         AND b.state = 'released' AND b.admitted_at > a.admitted_at) THEN\n    PERFORM set_config('rora.media_safety_writer', 'release', true);\n    UPDATE public.media_admissions SET state = 'superseded', decided_at = coalesce(decided_at, clock_timestamp()) WHERE id = a.id;\n    PERFORM set_config('rora.media_safety_writer', writer, true);\n    RETURN jsonb_build_object('outcome', 'superseded', 'admissionId', a.id);\n  END IF;\n\n  -- Messages: the conversation lock first (commit order's lock), then the row.\n  IF a.pending_target IS NULL AND a.subject_type = 'main_dm_message' THEN\n    SELECT m.thread_id, m.sender_id INTO m_thread, sender FROM public.main_messages m WHERE m.id::text = a.subject_id;\n    found_row := FOUND;\n    IF found_row THEN\n      PERFORM 1 FROM public.main_message_threads WHERE id = m_thread FOR UPDATE;\n      SELECT max(x.created_at), max(x.visible_at) INTO newest, newest_v FROM public.main_messages x WHERE x.thread_id = m_thread;\n      SELECT m.visible_at INTO cur_visible FROM public.main_messages m WHERE m.id::text = a.subject_id FOR UPDATE;\n    END IF;\n  ELSIF a.pending_target IS NULL AND a.subject_type = 'verse_dm_message' THEN\n    SELECT m.thread_id INTO d_thread FROM public.dm_messages m WHERE m.id::text = a.subject_id;\n    found_row := FOUND;\n    IF found_row THEN\n      PERFORM pg_advisory_xact_lock(hashtextextended('rora.dm_messages.commit_order:' || d_thread::text, 0));\n      SELECT max(x.created_at), max(x.visible_at) INTO newest, newest_v FROM public.dm_messages x WHERE x.thread_id = d_thread;\n      SELECT m.visible_at INTO cur_visible FROM public.dm_messages m WHERE m.id::text = a.subject_id FOR UPDATE;\n    END IF;\n  ELSIF a.pending_target IS NULL AND a.subject_type = 'verse_chat_message' THEN\n    SELECT m.verse_type, m.channel_key INTO c_type, c_key FROM public.verse_chat_messages m WHERE m.id::text = a.subject_id;\n    found_row := FOUND;\n    IF found_row THEN\n      PERFORM pg_advisory_xact_lock(hashtextextended('rora.verse_chat_messages.commit_order:' || c_type || ':' || c_key, 0));\n      SELECT max(x.created_at), max(x.visible_at) INTO newest, newest_v FROM public.verse_chat_messages x WHERE x.verse_type = c_type AND x.channel_key = c_key;\n      SELECT m.visible_at INTO cur_visible FROM public.verse_chat_messages m WHERE m.id::text = a.subject_id FOR UPDATE;\n    END IF;\n  END IF;\n  IF a.pending_target IS NULL AND a.subject_type IN ('main_dm_message','verse_dm_message','verse_chat_message') AND NOT found_row THEN\n    -- Deleted while held: nothing to deliver.\n    PERFORM set_config('rora.media_safety_writer', 'release', true);\n    UPDATE public.media_admissions SET state = 'cancelled', decided_at = coalesce(decided_at, clock_timestamp()) WHERE id = a.id;\n    UPDATE public.moderation_media_jobs SET status = 'skipped', updated_at = now(),\n           result = coalesce(result, '{}'::jsonb) || jsonb_build_object('reason', 'subject_missing')\n     WHERE admission_id = a.id AND status = 'pending';\n    PERFORM set_config('rora.media_safety_writer', writer, true);\n    RETURN jsonb_build_object('outcome', 'subject_missing', 'admissionId', a.id);\n  END IF;\n\n  -- The subject's state row (after the conversation lock: insert order).\n  IF a.pending_target IS NULL THEN\n    SELECT * INTO mss FROM public.moderation_subject_state WHERE subject_type = a.subject_type AND subject_id = a.subject_id FOR UPDATE;\n    has_mss := FOUND;\n    IF has_mss AND NOT human AND (mss.visibility_state NOT IN ('soft_hidden','visible') OR mss.actioned_by IS NOT NULL\n                                  OR mss.decision_state = 'actioned') THEN\n      RETURN jsonb_build_object('outcome', 'subject_state_conflict', 'admissionId', a.id,\n        'visibility', mss.visibility_state, 'decision', mss.decision_state);\n    END IF;\n  END IF;\n\n  now_ts := clock_timestamp();\n  PERFORM set_config('rora.media_safety_writer', 'release', true);\n\n  IF a.pending_target IS NOT NULL THEN\n    slot := public.media_safety_install_slot_v1(a);\n    delivery := 'slot';\n  ELSIF a.subject_type IN ('main_dm_message','verse_dm_message','verse_chat_message') THEN\n    IF cur_visible IS NULL THEN\n      v_at := greatest(now_ts, greatest(newest, newest_v) + interval '1 microsecond');\n      delivery := 'first_delivery';\n    ELSE\n      v_at := cur_visible;\n      delivery := 'revision';\n    END IF;\n    IF a.subject_type = 'main_dm_message' THEN\n      UPDATE public.main_messages SET visible_at = v_at,\n             meta = CASE WHEN meta -> 'mediaAdmission' ->> 'admissionId' = a.id::text\n                         THEN jsonb_set(meta, '{mediaAdmission}', (meta -> 'mediaAdmission') || jsonb_build_object('state', 'released', 'releasedAt', v_at))\n                         ELSE meta END\n       WHERE id::text = a.subject_id;\n      IF delivery = 'first_delivery' THEN\n        INSERT INTO public.main_message_notification_jobs AS j (message_id, user_id) VALUES (a.subject_id::bigint, sender)\n        ON CONFLICT (message_id) DO UPDATE SET state = 'pending', attempts = 0, next_attempt_at = now(),\n           expires_at = now() + interval '4 hours', lease_owner = NULL, lease_until = NULL, last_error_code = NULL\n         WHERE j.state = 'failed'\n        RETURNING true INTO push_armed;\n      END IF;\n    ELSIF a.subject_type = 'verse_dm_message' THEN\n      UPDATE public.dm_messages SET visible_at = v_at,\n             media_admission = CASE WHEN media_admission ->> 'admissionId' = a.id::text\n                                    THEN media_admission || jsonb_build_object('state', 'released', 'releasedAt', v_at) ELSE media_admission END\n       WHERE id::text = a.subject_id;\n    ELSE\n      UPDATE public.verse_chat_messages SET visible_at = v_at,\n             media_admission = CASE WHEN media_admission ->> 'admissionId' = a.id::text\n                                    THEN media_admission || jsonb_build_object('state', 'released', 'releasedAt', v_at) ELSE media_admission END\n       WHERE id::text = a.subject_id;\n    END IF;\n  END IF;\n\n  IF has_mss THEN\n    prev := jsonb_build_object('visibility', mss.visibility_state, 'decision', mss.decision_state, 'admissionState', a.state);\n    UPDATE public.moderation_subject_state SET visibility_state = 'visible', decision_state = 'clean',\n           actioned_by = CASE WHEN human THEN actor_id::uuid ELSE actioned_by END,\n           reason_codes = CASE WHEN jsonb_typeof(reason_codes) = 'array' THEN reason_codes - system_codes ELSE reason_codes END,\n           metadata = coalesce(metadata, '{}'::jsonb)\n             || jsonb_build_object('admission', coalesce(metadata -> 'admission', '{}'::jsonb)\n                  || jsonb_build_object('admissionId', a.id, 'state', 'released', 'revision', a.revision, 'releasedAt', now_ts))\n             || CASE WHEN human THEN jsonb_build_object('humanClearedAt', now_ts, 'humanClearedBy', actor_id) ELSE '{}'::jsonb END,\n           updated_at = now_ts\n     WHERE id = mss.id;\n  END IF;\n\n  UPDATE public.media_admissions SET state = 'released', released_at = now_ts, decided_at = coalesce(decided_at, now_ts) WHERE id = a.id;\n  UPDATE public.moderation_media_jobs SET status = 'skipped', updated_at = now(),\n         result = coalesce(result, '{}'::jsonb) || jsonb_build_object('reason', 'released', 'by', actor_type)\n   WHERE admission_id = a.id AND status = 'pending';\n\n  INSERT INTO public.media_safety_release_outbox (admission_id, subject_type, subject_id, delivery)\n  VALUES (a.id, a.subject_type, a.subject_id, delivery)\n  ON CONFLICT (admission_id) DO NOTHING\n  RETURNING id INTO outbox_id;\n\n  IF coalesce(p_actor ->> 'eventWrittenBy', '') = '' THEN\n    INSERT INTO public.moderation_events (subject_type, subject_id, event_type, actor_type, actor_id, previous_state, new_state,\n      reason_codes, session_id, policy_version)\n    VALUES (a.subject_type, a.subject_id, 'cleared', CASE WHEN human THEN tier ELSE 'system' END, actor_id,\n      coalesce(prev, jsonb_build_object('admissionState', a.state)),\n      jsonb_strip_nulls(jsonb_build_object('visibility', 'visible', 'decision', 'clean', 'admissionId', a.id, 'revision', a.revision,\n        'delivery', delivery, 'visibleAt', v_at, 'automation', CASE WHEN human THEN NULL ELSE p_actor -> 'automation' END)),\n      '[]'::jsonb, CASE WHEN human THEN p_actor ->> 'session' END, a.policy_version_id);\n  END IF;\n\n  PERFORM set_config('rora.media_safety_writer', writer, true);\n  RETURN jsonb_strip_nulls(jsonb_build_object('outcome', 'released', 'admissionId', a.id, 'subjectType', a.subject_type,\n    'subjectId', a.subject_id, 'delivery', delivery, 'visibleAt', v_at, 'pushArmed', coalesce(push_armed, false),\n    'outboxId', outbox_id, 'slot', slot));\nEND $function$\n"
+        },
+        {
+          "signature": "media_safety_resolve_items_v1(jsonb)",
+          "owner": "postgres",
+          "definer": true,
+          "config": [
+            "search_path=pg_catalog, public"
+          ],
+          "acl": "{postgres=X/postgres}",
+          "md5": "009a9b58c589d0969dd8f284f82e4889",
+          "definition": "CREATE OR REPLACE FUNCTION public.media_safety_resolve_items_v1(p_items jsonb)\n RETURNS jsonb\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nDECLARE item jsonb; k record; found_any boolean; objects jsonb := '[]'::jsonb; unresolved integer := 0;\n  seen text[] := '{}'; v_obj uuid; v_sha text; v_mime text; v_bytes bigint; loc text;\nBEGIN\n  FOR item IN SELECT e FROM jsonb_array_elements(CASE WHEN jsonb_typeof(p_items) = 'array' THEN p_items ELSE '[]'::jsonb END) e LOOP\n    found_any := false;\n    FOR k IN SELECT DISTINCT r.bucket, r.object_key FROM public.media_reference_keys_v1(item) r\n              WHERE coalesce(r.object_key, '') <> '' ORDER BY 1, 2 LOOP\n      SELECT om.id INTO v_obj FROM public.owned_media_objects om\n       WHERE om.bucket = k.bucket AND om.object_key = k.object_key AND om.deleted_at IS NULL;\n      SELECT st.sha256, st.mime_type, st.size_bytes INTO v_sha, v_mime, v_bytes FROM public.media_upload_stages st\n       WHERE st.bucket = k.bucket AND st.object_key = k.object_key AND st.status IN ('stored','published')\n       ORDER BY st.created_at DESC LIMIT 1;\n      IF v_sha IS NULL THEN\n        SELECT cs.sha256, cs.mime_type, cs.size_bytes INTO v_sha, v_mime, v_bytes FROM public.channel_hub_attachment_stages cs\n         WHERE cs.storage_bucket = k.bucket AND cs.storage_object_key = k.object_key;\n      END IF;\n      CONTINUE WHEN v_obj IS NULL AND v_sha IS NULL;  -- not a registered object\n      found_any := true;\n      IF v_mime IS NULL THEN\n        SELECT so.metadata ->> 'mimetype', (so.metadata ->> 'size')::bigint INTO v_mime, v_bytes\n          FROM storage.objects so WHERE so.bucket_id = k.bucket AND so.name = k.object_key;\n      END IF;\n      loc := k.bucket || '/' || k.object_key;\n      CONTINUE WHEN loc = ANY (seen);\n      seen := seen || loc;\n      objects := objects || jsonb_build_array(jsonb_build_object(\n        'objectId', v_obj, 'bucket', k.bucket, 'objectKey', k.object_key, 'sha256', v_sha,\n        'mime', lower(v_mime), 'bytes', v_bytes, 'class', public.media_safety_media_class_v1(v_mime)));\n    END LOOP;\n    IF NOT found_any THEN unresolved := unresolved + 1; END IF;\n  END LOOP;\n  RETURN jsonb_build_object('objects', objects, 'unresolved', unresolved,\n    'items', jsonb_array_length(CASE WHEN jsonb_typeof(p_items) = 'array' THEN p_items ELSE '[]'::jsonb END));\nEND $function$\n"
+        }
+      ],
+      "rowCount": 14
+    },
+    "triggers": {
+      "label": "triggers",
+      "ok": true,
+      "rows": [
+        {
+          "name": "a_media_admission",
+          "table_name": "dm_messages",
+          "definition": "CREATE TRIGGER a_media_admission BEFORE INSERT OR UPDATE ON public.dm_messages FOR EACH ROW EXECUTE FUNCTION media_safety_admission_hold_v1()"
+        },
+        {
+          "name": "a_media_admission_record",
+          "table_name": "dm_messages",
+          "definition": "CREATE TRIGGER a_media_admission_record AFTER INSERT OR UPDATE ON public.dm_messages FOR EACH ROW EXECUTE FUNCTION media_safety_admission_record_v1()"
+        },
+        {
+          "name": "a_thread_commit_order",
+          "table_name": "dm_messages",
+          "definition": "CREATE TRIGGER a_thread_commit_order BEFORE INSERT ON public.dm_messages FOR EACH ROW EXECUTE FUNCTION message_commit_order_v1()"
+        },
+        {
+          "name": "aa_envelope_follows_plaintext",
+          "table_name": "dm_messages",
+          "definition": "CREATE TRIGGER aa_envelope_follows_plaintext BEFORE UPDATE ON public.dm_messages FOR EACH ROW EXECUTE FUNCTION protected_envelope_follows_plaintext_v1('content', 'content_enc')"
+        },
+        {
+          "name": "guard_account_content_write",
+          "table_name": "dm_messages",
+          "definition": "CREATE TRIGGER guard_account_content_write BEFORE INSERT OR UPDATE ON public.dm_messages FOR EACH ROW EXECUTE FUNCTION guard_account_content_write('persona', 'sender_subaccount_id')"
+        },
+        {
+          "name": "media_cache_invalidation",
+          "table_name": "dm_messages",
+          "definition": "CREATE TRIGGER media_cache_invalidation AFTER INSERT OR DELETE OR UPDATE ON public.dm_messages FOR EACH ROW EXECUTE FUNCTION media_authority_change_v2()"
+        },
+        {
+          "name": "media_reference_fence",
+          "table_name": "dm_messages",
+          "definition": "CREATE TRIGGER media_reference_fence BEFORE INSERT OR DELETE OR UPDATE ON public.dm_messages FOR EACH ROW EXECUTE FUNCTION media_reference_guard_v1()"
+        },
+        {
+          "name": "media_reference_index",
+          "table_name": "dm_messages",
+          "definition": "CREATE TRIGGER media_reference_index AFTER INSERT OR DELETE OR UPDATE ON public.dm_messages FOR EACH ROW EXECUTE FUNCTION media_reference_write_v1()"
+        },
+        {
+          "name": "media_upload_finalize",
+          "table_name": "dm_messages",
+          "definition": "CREATE TRIGGER media_upload_finalize AFTER INSERT OR UPDATE ON public.dm_messages FOR EACH ROW EXECUTE FUNCTION finalize_media_upload_reference_v1()"
+        },
+        {
+          "name": "risk_block_contact",
+          "table_name": "dm_messages",
+          "definition": "CREATE TRIGGER risk_block_contact BEFORE INSERT OR UPDATE ON public.dm_messages FOR EACH ROW EXECUTE FUNCTION guard_blocked_contact_v1()"
+        },
+        {
+          "name": "a_client_operation_guard",
+          "table_name": "main_messages",
+          "definition": "CREATE TRIGGER a_client_operation_guard BEFORE INSERT ON public.main_messages FOR EACH ROW EXECUTE FUNCTION client_operation_guard_v1('main_message', 'sender_id')"
+        },
+        {
+          "name": "a_media_admission",
+          "table_name": "main_messages",
+          "definition": "CREATE TRIGGER a_media_admission BEFORE INSERT OR UPDATE ON public.main_messages FOR EACH ROW EXECUTE FUNCTION media_safety_admission_hold_v1()"
+        },
+        {
+          "name": "a_media_admission_record",
+          "table_name": "main_messages",
+          "definition": "CREATE TRIGGER a_media_admission_record AFTER INSERT OR UPDATE ON public.main_messages FOR EACH ROW EXECUTE FUNCTION media_safety_admission_record_v1()"
+        },
+        {
+          "name": "aa_envelope_follows_plaintext",
+          "table_name": "main_messages",
+          "definition": "CREATE TRIGGER aa_envelope_follows_plaintext BEFORE UPDATE ON public.main_messages FOR EACH ROW EXECUTE FUNCTION protected_envelope_follows_plaintext_v1('body', 'body_enc')"
+        },
+        {
+          "name": "guard_account_content_write",
+          "table_name": "main_messages",
+          "definition": "CREATE TRIGGER guard_account_content_write BEFORE INSERT OR UPDATE ON public.main_messages FOR EACH ROW EXECUTE FUNCTION guard_account_content_write('user', 'sender_id')"
+        },
+        {
+          "name": "guard_feed_share_friend",
+          "table_name": "main_messages",
+          "definition": "CREATE TRIGGER guard_feed_share_friend BEFORE INSERT ON public.main_messages FOR EACH ROW EXECUTE FUNCTION guard_feed_share_friend_v1()"
+        },
+        {
+          "name": "guard_media_thread_removal",
+          "table_name": "main_messages",
+          "definition": "CREATE TRIGGER guard_media_thread_removal BEFORE INSERT ON public.main_messages FOR EACH ROW EXECUTE FUNCTION guard_media_thread_removal_v1()"
+        },
+        {
+          "name": "main_message_notification_commit",
+          "table_name": "main_messages",
+          "definition": "CREATE TRIGGER main_message_notification_commit AFTER INSERT ON public.main_messages FOR EACH ROW EXECUTE FUNCTION enqueue_main_message_notification_v1()"
+        },
+        {
+          "name": "media_cache_invalidation",
+          "table_name": "main_messages",
+          "definition": "CREATE TRIGGER media_cache_invalidation AFTER INSERT OR DELETE OR UPDATE ON public.main_messages FOR EACH ROW EXECUTE FUNCTION media_authority_change_v2()"
+        },
+        {
+          "name": "media_reference_fence",
+          "table_name": "main_messages",
+          "definition": "CREATE TRIGGER media_reference_fence BEFORE INSERT OR DELETE OR UPDATE ON public.main_messages FOR EACH ROW EXECUTE FUNCTION media_reference_guard_v1()"
+        },
+        {
+          "name": "media_reference_index",
+          "table_name": "main_messages",
+          "definition": "CREATE TRIGGER media_reference_index AFTER INSERT OR DELETE OR UPDATE ON public.main_messages FOR EACH ROW EXECUTE FUNCTION media_reference_write_v1()"
+        },
+        {
+          "name": "media_upload_finalize",
+          "table_name": "main_messages",
+          "definition": "CREATE TRIGGER media_upload_finalize AFTER INSERT OR UPDATE ON public.main_messages FOR EACH ROW EXECUTE FUNCTION finalize_media_upload_reference_v1()"
+        },
+        {
+          "name": "record_client_operation",
+          "table_name": "main_messages",
+          "definition": "CREATE TRIGGER record_client_operation AFTER INSERT ON public.main_messages FOR EACH ROW EXECUTE FUNCTION record_client_operation_v1('main_message', 'sender_id')"
+        },
+        {
+          "name": "risk_block_contact",
+          "table_name": "main_messages",
+          "definition": "CREATE TRIGGER risk_block_contact BEFORE INSERT OR UPDATE OF body, body_enc ON public.main_messages FOR EACH ROW EXECUTE FUNCTION guard_blocked_main_message_v1()"
+        },
+        {
+          "name": "thread_commit_order",
+          "table_name": "main_messages",
+          "definition": "CREATE TRIGGER thread_commit_order BEFORE INSERT ON public.main_messages FOR EACH ROW EXECUTE FUNCTION message_commit_order_v1()"
+        },
+        {
+          "name": "media_safety_admission_job",
+          "table_name": "media_admissions",
+          "definition": "CREATE TRIGGER media_safety_admission_job AFTER INSERT OR UPDATE OF state ON public.media_admissions FOR EACH ROW EXECUTE FUNCTION media_safety_admission_job_v1()"
+        },
+        {
+          "name": "media_safety_admission_supersede",
+          "table_name": "media_admissions",
+          "definition": "CREATE TRIGGER media_safety_admission_supersede AFTER INSERT ON public.media_admissions FOR EACH ROW EXECUTE FUNCTION media_safety_admission_supersede_v1()"
+        },
+        {
+          "name": "media_safety_write_guard",
+          "table_name": "media_admissions",
+          "definition": "CREATE TRIGGER media_safety_write_guard BEFORE INSERT OR UPDATE ON public.media_admissions FOR EACH ROW EXECUTE FUNCTION media_safety_admission_write_guard_v1()"
+        },
+        {
+          "name": "reader_work_file_verdict",
+          "table_name": "media_admissions",
+          "definition": "CREATE TRIGGER reader_work_file_verdict AFTER INSERT OR UPDATE OF state ON public.media_admissions FOR EACH ROW EXECUTE FUNCTION reader_work_file_verdict_v1()"
+        }
+      ],
+      "rowCount": 29
+    },
+    "tables": {
+      "label": "tables",
+      "ok": true,
+      "rows": [
+        {
+          "name": "known_content_clearances",
+          "rls": true,
+          "acl": "{postgres=arwdDxtm/postgres}"
+        },
+        {
+          "name": "media_upload_stages",
+          "rls": true,
+          "acl": "{postgres=arwdDxtm/postgres,service_role=r/postgres}"
+        }
+      ],
+      "rowCount": 2
+    },
+    "columns": {
+      "label": "columns",
+      "ok": true,
+      "rows": [
+        {
+          "table_name": "known_content_clearances",
+          "column_name": "owner_user_id",
+          "type": "bigint",
+          "not_null": true
+        },
+        {
+          "table_name": "known_content_clearances",
+          "column_name": "sha256",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "table_name": "known_content_clearances",
+          "column_name": "matchers",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "table_name": "known_content_clearances",
+          "column_name": "cleared_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "table_name": "main_message_notification_jobs",
+          "column_name": "message_id",
+          "type": "bigint",
+          "not_null": true
+        },
+        {
+          "table_name": "main_message_notification_jobs",
+          "column_name": "user_id",
+          "type": "bigint",
+          "not_null": true
+        },
+        {
+          "table_name": "main_message_notification_jobs",
+          "column_name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "table_name": "main_message_notification_jobs",
+          "column_name": "expires_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "table_name": "main_message_notification_jobs",
+          "column_name": "state",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "table_name": "main_message_notification_jobs",
+          "column_name": "attempts",
+          "type": "integer",
+          "not_null": true
+        },
+        {
+          "table_name": "main_message_notification_jobs",
+          "column_name": "next_attempt_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "table_name": "main_message_notification_jobs",
+          "column_name": "lease_owner",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "table_name": "main_message_notification_jobs",
+          "column_name": "lease_until",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "table_name": "main_message_notification_jobs",
+          "column_name": "last_error_code",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "table_name": "media_safety_release_outbox",
+          "column_name": "id",
+          "type": "bigint",
+          "not_null": true
+        },
+        {
+          "table_name": "media_safety_release_outbox",
+          "column_name": "admission_id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "table_name": "media_safety_release_outbox",
+          "column_name": "subject_type",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "table_name": "media_safety_release_outbox",
+          "column_name": "subject_id",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "table_name": "media_safety_release_outbox",
+          "column_name": "delivery",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "table_name": "media_safety_release_outbox",
+          "column_name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "table_name": "media_safety_release_outbox",
+          "column_name": "available_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "table_name": "media_safety_release_outbox",
+          "column_name": "lease_owner",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "table_name": "media_safety_release_outbox",
+          "column_name": "lease_until",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "table_name": "media_safety_release_outbox",
+          "column_name": "attempts",
+          "type": "integer",
+          "not_null": true
+        },
+        {
+          "table_name": "media_safety_release_outbox",
+          "column_name": "effects",
+          "type": "jsonb",
+          "not_null": true
+        },
+        {
+          "table_name": "media_safety_release_outbox",
+          "column_name": "done_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "table_name": "media_safety_release_outbox",
+          "column_name": "last_error",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "request_key",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "object_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "bucket",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "object_key",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "owner_user_id",
+          "type": "bigint",
+          "not_null": true
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "authority",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "intended_use",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "intended_audience",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "rights_status",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "sha256",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "size_bytes",
+          "type": "bigint",
+          "not_null": true
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "mime_type",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "status",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "expires_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "published_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "table_name": "owned_media_objects",
+          "column_name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "table_name": "owned_media_objects",
+          "column_name": "bucket",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "table_name": "owned_media_objects",
+          "column_name": "object_key",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "table_name": "owned_media_objects",
+          "column_name": "owner_user_id",
+          "type": "bigint",
+          "not_null": false
+        },
+        {
+          "table_name": "owned_media_objects",
+          "column_name": "audience",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "table_name": "owned_media_objects",
+          "column_name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "table_name": "owned_media_objects",
+          "column_name": "deleted_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "table_name": "owned_media_objects",
+          "column_name": "provenance",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "table_name": "owned_media_objects",
+          "column_name": "legacy_urls",
+          "type": "text[]",
+          "not_null": true
+        }
+      ],
+      "rowCount": 53
+    }
+  }
+}
