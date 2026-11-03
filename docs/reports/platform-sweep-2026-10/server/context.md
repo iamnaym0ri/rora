@@ -4,17 +4,35 @@ Read this first after a fresh session/retry. Check whether the task handoff is
 already delivered before any mutation. If work is complete, publish only the
 owed handoff and stop.
 
-## 1. RESUME HERE — 2.2.5 active; W-10 prerequisites + W-15 source
+## 1. RESUME HERE — 2.2.5 active; native W-06 review passed
 
-Task `server-fix-continue`, execution `server-mw1ae4eu-3zrp4`, attempt 1,
-input #1867 (`abad8af3-2527-4fbf-ab8d-b66e6987b23a`). Last delivered handoff:
-#1867, early contracts at `3d0a69c030c86122562a070e5a701f20eb2cbb75`.
-The owner's HOLD LIFTED directive and approved continuation govern.
+Current task `server-review-ios`, execution `server-mw1afge2-rliom`, attempt 1;
+input #1869 (`e7846fe1-f277-4d8a-96c5-56f34566ee0e`). Verdict REVIEW-PASS on
+exact iOS `d2c298e715dafa0a30bcee6260f50e8eefd36601`, native delta from last
+accepted `35b27392b4df3f7147fbccf2111988492968991c` (#1600). The dispatch note
+and old historical context mention 2f5ea072; recovered #1600 from committed
+review744cd391 and release2.1 proposal/store-forms. PhoneNumber already passed.
+Only three new native files: exact www associated domain, matching build guard,
+and cold-start observer registered before window visibility. All other native
+facets carry. Report `ios-review-d2c298e7.md`; evidence `evidence/ios-review-d2c298e7/`.
 
-Start check: exact input fetched, clean local/remote -22-r at3d0a69c03;
-board through1868 had no new review correction; five input artifact hashes match.
-SSH dry-run push succeeded. Changed-file secret scan26 files/zero findings.
-No phone/live probe or uncertain earlier mutation repeated.
+Fresh checks: source fetched; remote exact; clean server head7a8e993b; SSH dry-run
+passed; 4/4 supplied hashes; native tree matches signed receipt; exact-built-client
+link fixtures16/16 and embedded entitlement guard3/3. Privacy unchanged15types.
+No new phone/build/install/production access or user email. Zsh/Xcode checks and
+signed binary/154assets are iMac attestations; no server binary inspection.
+Reviewer setup mistakes (bash on zsh; absent dependency in copied test environment)
+corrected and recorded. No product defect. W-06/741 remains open end to end.
+
+Last delivered server-work: #1872 (`9ab411db-0583-4cdb-a052-96b75c1cd723`) at
+`7a8e993bb37449eae77c9c0904740b6bae02d70e`, W-10 prerequisites/W-15 source,
+base3d0a69c03 (#1867 contracts). Do not republish that completed handoff.
+Owed this task: ONE ios-review REVIEW-PASS, source d2c298e7, dedup
+`server-ios-review-d2c298e7-20261103`, docs on the server branch at the commit
+containing this section. On retry check the board before repeating anything.
+Then resume the already authorized W-10 implementation chain, not more review.
+
+### Carried implementation checkpoint (#1872)
 
 This checkpoint implements one source chunk (not the complete package):
 - W-10 / PS-FUNC-API-073 stays OPEN, partially implemented. JSON Look Into
@@ -36,10 +54,6 @@ This checkpoint implements one source chunk (not the complete package):
 - No migrations/build/production reads/writes/deploy/env/phone/user-email action.
   Social ledger delta:none. Skills:none. Approved Main seams only (W-10/W-15).
 
-Owed handoff: ONE source-ready/server-work, source = commit containing this
-section on server/platform-sweep-22-r; dedup `server-225-media-prerequisites-20261103`.
-On retry check that source/dedup first; publish only owed handoff if done.
-
 ## 2. Next step — finish W-10, then remaining package
 
 1. Finish W-10 before later work: bind verified configured-provider identity
@@ -58,8 +72,14 @@ On retry check that source/dedup first; publish only owed handoff if done.
 2. W-15 source is ready for client consumption: use carouselBackground for
    both card and panel, same Verse ID. Physical/render-failure proof remains.
 3. W-04/05/06/09/22/24/26 per early contracts. W-22 policy migration is only a
-   specification now, no SQL file. W-06 website files belong to android; obtain
-   certificate/team/bundle attestations from the phone roles, never guess.
+   specification now, no SQL file. W-06 website files belong to android; coordinate direct 200 JSON for BOTH www
+   association files (current AASA307), with bare/app preserved. iMac#1869
+   attests team9W8CN9V8NR/bundlecom.rorasocial.app, exact three associated hosts;
+   native source d2c298e7 independently reviewed here, physical proof pending.
+   Android must add exact www HTTPS origin and retain path/query validation and
+   rora_web escape; dev/upload certificate attestations still come from android.
+   All iPhone cold/warm links/C-731/keyboard/GIF/swipe checks wait for ONE final
+   client-source parity pass, not a new standalone native install.
 4. Carried signed-in/moderation C-PRIV proofs071/737/734/735/736, fix reproduced
    gaps; P3s069 portal labels/projections + guarded rebuild,067 create-gate
    details, board/Verse counts,061 route-less logs. Phone731/733 belong to peers.
@@ -79,8 +99,8 @@ R77f4db665 combines server f6b4e0fb and client d90d4f01/product938dbc1c; native
 activationAllowed=false. No binding request outstanding. Exact-R ten required
 CI jobs green in #1839 carry; no historical tests rerun.
 
-Role branch: server/platform-sweep-22-r, current checkpoint builds on3d0a69c03
-with the W-10/W-15 delta described above. Live source is still R77f4db665. Carried remote prod-pin=R;
+Role branch: server/platform-sweep-22-r, current docs-only review builds on7a8e993b
+(#1872 W-10/W-15 product checkpoint, base3d0a69c03). Live source is still R77f4db665. Carried remote prod-pin=R;
 main=b4642c052118e47f296f9373b494e0deb673d1ae unchanged at reconciliation.
 Vercel guard false. Operator receipt501558f6 carries API8876b7ef sole active,
 worker8cba9d56 unchanged, pin build b8551e41 SKIPPED, web dpl_DVK1M on all three
@@ -277,7 +297,7 @@ paths are in the receipt.
 - **Then (#1489):** `server-fix-continue` (exec `server-mvw1rbx5-qujgn`): CS-6 G2 (§15), `640a1a0f`. Migration 20 'failed' + the worker flag; pgproof 9/9. Coordinator: CS-6 items 1 and 5 come after release 2.
 - **Then (#1485):** `server-fix-continue` (exec `server-mvw12ckr-s43ed`): CS-6 G1 (§14), `164968b3`. Migration 19 + Channel Hub v2; pgproof 10/10.
 - **Previous handoff:** `server-contract-request` (exec `server-mvvwb8te-t460h`), #1481 `7152d52e` (the CS-6 send contract `.1`, §13).
-- **Last review:** `server-review-ios` (exec `server-mvvrg1yz-go9e0`) on iMac ios-source `2f5ea072` (#1438), delta from my pass `6e4f6c57`: **REVIEW-PASS**. Report `ios-review-2f5ea072.md`.
+- **Historical review (#1442, superseded by #1600 and the current review):** `server-review-ios` (exec `server-mvvrg1yz-go9e0`) on iMac ios-source `2f5ea072` (#1438), delta from my pass `6e4f6c57`: **REVIEW-PASS**. Report `ios-review-2f5ea072.md`.
   - The delta covers native `2d7e8fe0` (the Declared Age Range bridge) and `fa7b653b` (the Settings scroll hold).
   - All 14 iOS fixture signals pass the real `storeAgeSignalSchema`, with the right bands.
   - **Next iMac review:** the delta from `2f5ea072`.
