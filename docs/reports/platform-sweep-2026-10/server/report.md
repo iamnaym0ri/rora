@@ -527,3 +527,15 @@ reconciliation states in the receipt. 731 cold direct-focus and carried
 071/734/735/736/737 proof gaps are not silently closed by ordinary author flows.
 No new product failure or code change is claimed. The prior blocked deploy
 checkpoint was superseded by coordinator decision and deploy-verified#1844.
+
+
+## Release 2.2.5 early contracts (3 November 2026)
+
+The owner lifted the walkthrough hold. `release-2-2-5-contracts.md` and
+`contracts/walkthrough-225-contract.json` version walkthrough-2026-11-03.1
+freeze the first client-facing package shapes. 43 synthetic examples and
+12/12 pure baseline-schema/contract probes are recorded in
+`evidence/release-2-2-5-contracts/`. This is a server-work contract checkpoint,
+not an implemented fix, independent review, installation or live verification.
+W-10/W-15 implementation comes next. Register states and prior evidence carry.
+No runtime/client/native/legal bytes, SQL, production or social actions changed.

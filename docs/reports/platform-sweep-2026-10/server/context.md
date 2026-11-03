@@ -4,54 +4,71 @@ Read this first after a fresh session/retry. Check whether the task handoff is
 already delivered before any mutation. If work is complete, publish only the
 owed handoff and stop.
 
-## 1. RESUME HERE — R2.2.4 verified; R2.2.5 held for owner walkthrough
+## 1. RESUME HERE — 2.2.5 active; early contracts published first
 
-Current task `server-fix-release`, execution `server-mw03mlek-bbv98`, input
-release-findings #1853. The coordinator explicitly accepts R2.2.4 as verified:
-no new product failure was found. The historical #1853 proof limits remain
-accurate; they do not authorize a fix or another verification pass now.
-R2.2.5 is held until the owner's walkthrough on R2.2.4, after which the
-coordinator will dispatch ONE consolidated package. Nothing to implement now.
+Task `server-fix-release`, execution `server-mw03mlek-bbv98`, attempt 2,
+input #1853 (`ac136f4d-1d2b-4389-9b19-501f27c7dfa0`). The owner's
+**HOLD LIFTED directive (3 November, #305–#307 package)** explicitly supersedes
+the stale standby note. Do not put this task back on hold.
 
-Start check: local and remote server/platform-sweep-22-r both
-b1afedb7855323f6fb2ca09d59c9791bf3b55668; worktree clean; Vercel deploy guard
-false. Only this context is updated. Publish one informational standby handoff
-with dedup `server-fix-release224-held-for-walkthrough`, then stop. No pinboard
-item moves. Do not publish a consumable source or trigger a continuation.
+Start check: prior attempt completed docs-only standby #1862 at
+`e3465cd9caacbdc515634e5e6e85c440ac25cac8`; no implementation was done.
+Local/remote -22-r equalled that commit; clean tree. Remote -22=f6b4e0fb,
+android=b952e78b, ios=3d0b831a, main=b4642c05, prod-pin=R77f4db665.
+Fetched exact remote inputs, read board through #1866, verified all five #1853
+artifact hashes (historical context from exact21dc27d4). SSH dry-run push
+succeeded; deploy guard is false. No new phone read/install or live probe.
 
-Last handoff: informational **#1857**, message
-bc7167ee-80ac-4252-9c60-5e28b4195682, context commit
-b1afedb7855323f6fb2ca09d59c9791bf3b55668. It recorded that the coordinator owns
-the d90d4f01 client review; no duplicate review was performed. Do not repeat it.
+This checkpoint is CONTRACTS ONLY, the owner's requested first chunk:
+- `release-2-2-5-contracts.md` is the complete client-facing handoff.
+- `contracts/walkthrough-225-contract.json`, version
+  `walkthrough-2026-11-03.1`, with 43 synthetic cases in the sibling fixtures.
+- W-10 GIF provider admission, W-15 visual priority, W-04 counts,
+  W-05/06 share/link authority, W-09 unread counts, W-22 image-save policy,
+  W-24 capabilities, W-26 room/tracker rules. Calls are the last chunk;
+  new call setup/signalling shape is deliberately not frozen yet.
+- Verification: 12/12 pure baseline-schema/contract probes; no runtime code,
+  migration, legal binding, dependency or client/native bytes changed.
+- No finding marked fixed. PS-3.01/3.11/3.26 remain in_progress with new
+  contract evidence only. MAIN UI TOUCHED:none. Skills:none. No social actions.
 
-### Last completed task — R2.2.4 installed reconciliation
+Owed handoff for this checkpoint: ONE `source-ready/server-work`, source = the
+commit containing this section on `server/platform-sweep-22-r`; dedup
+`server-225-early-contracts-20261103-a2`. Publish after push/pinboard update.
+On retry check the board by that dedup/source first; never repeat the mutation.
+Last previously delivered handoff #1862 was standby only and is superseded.
 
-Task `server-verify-release`, execution `server-mw02y78g-5utd6`, inputs Android
-#1851 (a11763b9-7f41-42bd-adec-98f0b1b65173) and iMac #1847. Report:
-`release-receipt-2-2-4.md`; evidence: `evidence/release-2-2-4-reconciliation/`.
-Release-findings **#1853** was published successfully, message
-ac136f4d-1d2b-4389-9b19-501f27c7dfa0, source exact release
-**77f4db665eb4de6f95fadad6780ce5315615ce01**, docs commit
-**21dc27d4b79f708e010052f4e73c3545f8370554**. Do not republish it.
-Earlier deploy-verified #1844 (093908e4-bccd-4d4d-8d4f-7475c1fc420a) used
-checkpoint1c779b9c with the coordinator's explicitly carried operator facts.
+## 2. Next step — implementation order for the continuation
 
-This supersedes the stale blocked text at 1c779b9c. The coordinator accepted
-operator receipt 501558f6 metadata and carried re-check ON. Do not seek Railway
-or privileged access, read prohibited credential files, or repeat deployment
-verification. No product change, production write, environment read, build,
-install, deploy or email occurred in this task.
+1. W-10 + W-15. Read the early contract first. Main/Look Into schemas already
+   accept text+GIF; reproduce the observed failing handler route before
+   choosing a fix. Existing provider GIFs enter ordinary held admission and
+   are host-checked without provider-ID verification. The new exemption is
+   only for server-verified configured-provider bytes after L1 clearance;
+   accompanying text and ordinary uploads retain safeguards. Hub reuses its
+   stage receipt; comment GIF paths are new to prevent old schemas dropping
+   media and committing text. Preserve exact action/receipt recovery.
+   W-15 source: carousel GIF resolution omits predefined metadata and its hero
+   branch omits the already-resolved template hero. Confirm stored GIF fields
+   and android card/panel consumption; priority GIF, hero, black, never background.
+2. W-04/05/06/09/22/24/26. JSON contracts and report name fields/routes.
+   W-22 migration is only a written specification now (NO SQL file), preapproved
+   for eventual owner grant. W-06 website bytes belong to android; get their
+   cert attestation and iMac team/bundle rather than guessing from old source.
+3. Carried signed-in/moderation C-PRIV proofs 071/737/734/735/736; fix only if
+   reproduced. P3s069 portal labels/projections + guarded rebuild,067 create
+   gate detail, board/Verse counts,061 route-less logs. Phone731/733 belong to
+   the other roles; do not replay old tests to manufacture coverage.
+4. LAST call UI server needs (mute/deafen/camera state, 1:1 hang-up for both),
+   one setup endpoint and additional encryption groundwork OFF. No media
+   recording/inspection; calls encrypted in transit and not recorded; DMs
+   server-readable. No calls on phones under this task.
 
-## 2. Next step
-
-Publish only the standby informational for this held task, then stop. The
-coordinator starts the next work after the owner's platform walkthrough:
-ONE 2.2.5 package containing its findings, carried proofs (731 iPhone cold
-direct-focus deletion; 071/737/734/735/736 signed-in and moderation reads;
-733 Android empty-history), and the P3s below. Do not start them early, request
-another owner step, or repeat #1853. Phones already run R; do not rebuild,
-reinstall or replay. No new product, production or phone action this turn.
-PS-3.11 and PS-3.26 remain in_progress with scoped 732/740/070 evidence.
+Confirmed bugs found within this package are fixed with evidence, no separate
+permission round. Publish coherent server-work chunks, then reviewable source.
+No deploy/env/production write/user email/main or prod-pin push. Check_go before
+builds/installs; no build needed for this contract checkpoint. New production
+reads only via allowed audit role, names/counts and READ ONLY transaction.
 
 ## 3. Done, open, source/contract and live state
 
@@ -61,8 +78,8 @@ R77f4db665 combines server f6b4e0fb and client d90d4f01/product938dbc1c; native
 activationAllowed=false. No binding request outstanding. Exact-R ten required
 CI jobs green in #1839 carry; no historical tests rerun.
 
-Role branch: server/platform-sweep-22-r, entry HEADb1afedb7, this turn adds the
-context record only. Carried remote prod-pin=R;
+Role branch: server/platform-sweep-22-r, this checkpoint builds on e3465cd9
+with documentation/fixtures only. Carried remote prod-pin=R;
 main=b4642c052118e47f296f9373b494e0deb673d1ae unchanged at reconciliation.
 Vercel guard false. Operator receipt501558f6 carries API8876b7ef sole active,
 worker8cba9d56 unchanged, pin build b8551e41 SKIPPED, web dpl_DVK1M on all three

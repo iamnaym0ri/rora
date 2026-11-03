@@ -1,0 +1,109 @@
+// Pure contract/example and baseline-schema probes. No DB, HTTP, env-file or live user data.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { sendMessageSchema } from '../../../../../../backend-logic/roraArch/schemas/sendMessageSchema.js';
+import { sendLookIntoMessageSchema } from '../../../../../../backend-logic/roraArch/schemas/sendLookIntoMessageSchema.js';
+import { createVerseCommentSchema } from '../../../../../../backend-logic/verseArch/schemas/createVerseCommentSchema.js';
+import { channelHubSendIdempotencyRequestSchema } from '../../../../../../backend-logic/verseArch/channelHub/contracts/sendIdempotencySchemas.js';
+import { channelHubAttachmentStageReceiptSchema } from '../../../../../../backend-logic/verseArch/channelHub/attachments/attachmentSchemas.js';
+
+const read = name => JSON.parse(readFileSync(new URL(`../../contracts/${name}`, import.meta.url), 'utf8'));
+const contract = read('walkthrough-225-contract.json');
+const fixtures = read('walkthrough-225-fixtures.json');
+assert.equal(contract.status, 'CONTRACT_ONLY_IMPLEMENTATION_PENDING');
+assert.equal(fixtures.evidenceClass, 'DESIRED_CONTRACT_EXAMPLES_NOT_IMPLEMENTATION_PROOFS');
+assert.equal(fixtures.contractVersion, contract.version);
+assert.equal(new Set(fixtures.cases.map(c => c.id)).size, fixtures.cases.length);
+const byId = id => fixtures.cases.find(c => c.id === id);
+let probes = 0;
+function check(label, fn) { fn(); probes++; process.stdout.write(`PASS ${label}\n`); }
+
+check('baseline Main text+GIF retains both fields (not a validation root cause)', () => {
+  const request = byId('gif-text-and-gif').request;
+  const parsed = sendMessageSchema.parse(request);
+  assert.equal(parsed.text, request.text);
+  assert.deepEqual(parsed.gif, request.gif);
+});
+check('baseline Look Into object and multipart JSON retain text+GIF identity', () => {
+  const request = { ...byId('gif-text-and-gif').request, verseKey: 'aesthetic_club', verseId: 910020 };
+  for (const gif of [request.gif, JSON.stringify(request.gif)]) {
+    const parsed = sendLookIntoMessageSchema.parse({ ...request, gif });
+    assert.equal(parsed.text, request.text);
+    const normalized = typeof parsed.gif === 'string' ? JSON.parse(parsed.gif) : parsed.gif;
+    assert.equal(normalized.providerId, request.gif.providerId);
+    assert.equal(normalized.url, request.gif.url);
+  }
+});
+check('baseline Hub rejects unknown GIF field; provider-stage contract preserves strict send', () => {
+  const body = { version: 1, actionKey: '11111111-1111-4111-8111-111111111111',
+    target: { verseId: 910020, roomId: 910010, channelId: 910011 },
+    body: '[sweep-test] benign fixture', replyToMessageId: null, attachments: [] };
+  assert.equal(channelHubSendIdempotencyRequestSchema.safeParse(body).success, true);
+  assert.equal(channelHubSendIdempotencyRequestSchema.safeParse({ ...body, gif: byId('gif-only').request.gif }).success, false);
+  const receipt = channelHubAttachmentStageReceiptSchema.parse(byId('hub-provider-stage').expected.receipt);
+  assert.equal(channelHubSendIdempotencyRequestSchema.safeParse({ ...body, body: '', attachments: [
+    { clientAttachmentId: receipt.stageId, name: receipt.attachment.name, mediaType: receipt.attachment.mimeType },
+  ] }).success, true);
+});
+check('baseline Verse comment strips unknown GIF: new GIF route avoids text-only old-server commit', () => {
+  const parsed = createVerseCommentSchema.parse({ verseType: 'aesthetic_club', ...byId('gif-text-and-gif').request });
+  assert.equal(Object.hasOwn(parsed, 'gif'), false);
+  assert.equal(createVerseCommentSchema.safeParse({ verseType: 'aesthetic_club', text: '', gif: byId('gif-only').request.gif }).success, false);
+});
+check('GIF fixture safety: failures never deliver; ordinary upload and text protections remain', () => {
+  for (const c of fixtures.cases.filter(c => c.id.startsWith('gif-l1-'))) {
+    assert.equal(c.expected.deliver, false);
+    assert.equal(c.expected.l2Calls, 0);
+    assert.equal(c.expected.l3Calls, 0);
+  }
+  for (const id of ['gif-wrong-id', 'gif-foreign-host', 'gif-unconfigured-provider', 'gif-text-refusal']) {
+    assert.equal(byId(id).expected.messageWrites, 0);
+  }
+  assert.equal(byId('gif-ordinary-upload').expected.ordinaryAdmissionRequired, true);
+});
+check('visual examples use GIF/hero/black and never the background', () => {
+  for (const c of fixtures.cases.filter(c => c.section === 'overviewVisual')) {
+    assert.equal(c.expected.src, c.input.browseAnimationUrl || c.input.heroImageUrl);
+    assert.notEqual(c.expected.src, c.input.backgroundImageUrl);
+    assert.equal(c.expected.kind === 'black', c.expected.src === null);
+  }
+});
+check('counts fixtures distinguish committed action/read failure and unreadable IDs', () => {
+  assert.equal(byId('actor-counts').response.likeCount, byId('actor-counts').response.counts.likeCount);
+  assert.equal(byId('committed-count-read-failed').response.committed, true);
+  assert.equal(byId('committed-count-read-failed').expected.resend, false);
+  const entries = byId('batch-counts-private-or-missing').response.items;
+  assert.equal(entries[1].counts, null);
+  assert.deepEqual(Object.keys(entries[1]), Object.keys(entries[2]));
+});
+check('every disallowed crawler state has identical item-free metadata', () => {
+  const expected = byId('crawler-private').expected;
+  for (const state of contract.publicShare.genericFor) assert.deepEqual(byId(`crawler-${state}`).expected, expected);
+});
+check('unread totals and row sums agree; unavailable rail is not a fresh zero', () => {
+  const f = byId('unread-exact');
+  assert.equal(f.response.total, f.response.direct + f.response.lookInto);
+  assert.equal(f.response.lookInto, f.rows.reduce((sum, row) => sum + row.unreadCount, 0));
+  for (const row of f.rows) assert.equal(row.unreadCount, row.targets.reduce((sum, t) => sum + t.unreadCount, 0));
+  assert.equal(byId('unread-rail-unavailable').expected.replaceLookIntoWithZero, false);
+});
+check('save policy fixtures keep owner-only writes and stale revision refusal', () => {
+  assert.equal(byId('save-nonowner').expected.status, 403);
+  assert.equal(byId('save-conflict').expected.writes, 0);
+  assert.equal(byId('save-reader-default').response.capabilities.canManageContentPolicy, false);
+});
+check('private/held work fixtures cannot share; canonical post ID retained', () => {
+  const yes = byId('share-public-work').response;
+  assert.equal(yes.id, yes.share.id);
+  for (const c of fixtures.cases.filter(c => c.section === 'shareCapability' && c.id !== 'share-public-work')) {
+    assert.equal(c.response.capabilities.canShare, false);
+    assert.equal(c.response.share, null);
+  }
+});
+check('Aesthetic refusal preserves existing rooms; calls remain transport-only', () => {
+  assert.equal(byId('aesthetic-new-room').expected.writes, 0);
+  assert.equal(byId('aesthetic-new-room').expected.existingRoomsPreserved, true);
+  assert.equal(contract.calls.mediaAccess, false);
+  assert.equal(contract.calls.e2eeEnabled, false);
+});
+process.stdout.write(`${probes}/${probes} probes; ${fixtures.cases.length} synthetic examples. No implementation, physical or live pass claimed.\n`);
