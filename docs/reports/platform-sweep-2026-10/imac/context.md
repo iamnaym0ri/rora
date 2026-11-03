@@ -1,22 +1,33 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — R2.2.4 iPhone release checks COMPLETE
+## 1. RESUME HERE — standby pending owner walkthrough / 2.2.5 package
 
-Task ios-release, execution imac-mvzzgory-9nyps attempt1, PLATFORM-SWEEP r3.
-Inputs #1839 release-source, #1844 deploy-verified, #1395 phones-available;
-causation 093908e4-bccd-4d4d-8d4f-7475c1fc420a. Exact combined release
-**77f4db665eb4de6f95fadad6780ce5315615ce01**, server/platform-sweep-22-r.
-Previous completed handoff #1837: candidate parity at docs
-903ff5100575caefb5d32c10fe5974885787897a. This commit contains the completed
-release receipt and ONE prepared installed / ios-installed handoff, source=R,
-dedup imac-ios-release224-77f4db66-reuse-live-a1. On retry check board delivery
-first; publish only if owed, then stop. Do not repeat any phone mutation.
+Task imac-fix-release, execution imac-mw03mjwk-grf3i attempt1, PLATFORM-SWEEP r3.
+Input #1853, causation ac136f4d-1d2b-4389-9b19-501f27c7dfa0. Coordinator explicitly
+HOLDS 2.2.5 until the owner's platform walkthrough on installed release 2.2.4.
+Nothing is scheduled for implementation or phone testing now. Do not start
+731, moderation reads, P3s, a build/install or a new social test from #1853 alone.
+The coordinator will open ONE package naming walkthrough findings, carried
+proofs and batched P3s. No new native defect has been assigned or demonstrated.
 
-Full report: release224-iphone-receipt.md; evidence/release224/receipt.json
+Last completed handoff #1847 (installed/ios-installed) at documentation commit
+9c87c15d7ee2006f2b38cb105016f0e18caf39b9 is delivered, not owed. Exact installed
+release remains **77f4db665eb4de6f95fadad6780ce5315615ce01**. Android receipt #1851
+and server reconciliation #1853 now carry. Server docs
+21dc27d4b79f708e010052f4e73c3545f8370554 were fetched; all five supplied artifact
+hashes match. No phone or production access in this standby turn.
+
+This commit records release224-reconciliation-standby.md and ONE prepared
+docs-only ios-work handoff, dedup imac-standby-1853-mw03mjwk-a1. Check delivery
+before repeating it on retry; never repeat phone mutations. Current native
+source stays 35b27392b4df3f7147fbccf2111988492968991c unchanged; this is not a
+new product source or authorization to assemble 2.2.5.
+
+Release receipt: release224-iphone-receipt.md; evidence/release224/receipt.json
 SHA256 e96d2b432580783068cad0b22ee8ae8c2cd3bb715e3931ee347ffa22dec357ff.
-PS-FUNC-IOS-732 verified for the scoped sender/server-byte proof; 740 remains
-verified with combined-release live evidence added. No native cause or product
-change authored. No owner acceptance or seal claimed.
+732 and 740 scoped live passes carry; 070 verified by server #1853. No owner
+acceptance or seal claimed. Last phone observations below are historical
+from #1847, not a fresh device read in this turn.
 
 ## 2. Exact installed artifact and preserved phone
 
@@ -85,28 +96,38 @@ PHONE timestamps. 3NovUTC is 2Novlocal. Social-ledger.md records this turn.
 
 ## 4. Next step and carried evidence
 
-Publish ONE installed/ios-installed bound to exact R77f4db665, then stop.
-Server reconciles read-only new message09820d59/stage286cba80 and post3509/
-stage4082cb92 after both phone receipts, including storage completion.
-PS-3.11 and PS-3.26 remain in_progress overall; no store pinboard item moved.
-All eight supplied input artifact hashes verified. #1844 supersedes blocked
-status in immutable #1842 checkpoint files; carried Railway evidence is
-explicitly allowed there. No new live-access workaround.
+Publish the docs-only ios-work standby checkpoint, then END TURN. No board
+polling/waiting; the runner wakes a scheduled package after the owner walkthrough.
+PS-3.11 and PS-3.26 remain in_progress overall. No store item moved.
+
+Server #1853 / 21dc27d4 independently verifies seven phone-report hashes and
+three iOS reuse trees, and carries both phones' scoped 732/740 passes. Its live
+read-only aggregates show removal steps4/4 complete, posts/messages remaining0
+since phone start, four published stages plus one unexpired stored Android
+Discard stage under normal24h retention. No manual cleanup is needed. These
+are temporal aggregate correlations, not operation-ID joins. Exact physical
+byte purge/cache hits/work-file subtype counts/refusal totals remain UNKNOWN;
+no wider credential or production access is authorized. Do not replay deleted
+tests or discard the Android old retry seed. Our completed reversals stand.
+
+Held 2.2.5 proof plan: iPhone731/R221-A2 cold direct-focus deletion plus Back
+preservation; server071/737 signed-in denials,734 board/detail/saved projection,
+735 Overview moderation-removal projection,736 author-held Reader/Showcase
+reads; Android733 empty-history condition. Normal-focus deletion and the
+iPhone empty-composer proof carry, not substitutes for those distinct cases.
+Code changes only for reproduced/assigned defects after scheduling. Held P3s:
+server069 portal projections/label/rebuild,067 create-gate detail, board/Verse
+counts, unmounted interactions,061 route-less logs; AndroidR222-A4 retry seed.
 
 Carry #1837 independent191/191focusedtests,357bindings/activationfalse,
 42nativefilesidentity,ordinarybundleops18/18/freeze9813/9813/zero privatefindings.
 No historical suites rerun. Exact-R all-required CI green per server#1839.
 Server67101a60PASS#1824/f6b4e0fbPASS#1830 carry:10/10+9/9 proofs,
-independent15/15+11/11,350APIcomparisons,294legacyanswers. Live deployment
-md5/catalog/runtime facts are #1844, not a new iMac production SQL check.
-No forced timeout/background/held-rejection/crossaccount test. Other-audience
-and all-room-class proofs carry separately; new physical proof is sender in
-one existing room and the post author. Normal user-removal notice is not a
-moderation-rejection test. Unchanged#1788facets/733carry;731cold direct-route,
-forcedheldprofile,070storagepurge and store workflows remain separate.
-MAIN UI TOUCHED:none authored. Skill:rora-iphone. Five inherited untracked
-entries and three false Vercel guards preserved. No productionSQL/env/deploy,
-main/prod-pin push, store create/upload, email or other territory edit.
+independent15/15+11/11,350APIcomparisons,294legacyanswers. Live deployment and
+runtime/D-066 facts remain #1844/operator evidence; no new iMac production check.
+MAIN UI TOUCHED:none. Skills used this turn:none (repository/receipt-only).
+Five inherited untracked entries and three false Vercel guards preserved.
+No phone/build/install/deploy/env/SQL/email/store action or product edit.
 
 ## 5. Other open items and what not to redo
 
