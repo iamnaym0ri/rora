@@ -4,17 +4,30 @@ Read this first after a fresh session/retry. Check whether the task handoff is
 already delivered before any mutation. If work is complete, publish only the
 owed handoff and stop.
 
-## 1. RESUME HERE — R2.2.4 installed reconciliation complete
+## 1. RESUME HERE — client review dispatch deferred
+
+Current task `server-review-client`, execution `server-mvzn9uy8-b6myy`, input
+Android #1833 / d90d4f0196a3e44322a6c674221ba878b47995a3. The coordinator note
+explicitly says: "Deferred: the coordinator reviews android's client deltas
+itself now ... Nothing to do." This supersedes this dispatch's generic review
+procedure. No duplicate review, client-contract verdict, test, build, phone or
+production action is needed. The source was fetched; the tree was clean at
+21dc27d4b79f708e010052f4e73c3545f8370554. Only this context is updated.
+Publish one informational disposition with dedup
+`server-client-review-d90d4f01-deferred-coordinator`, then stop. No pinboard item
+moves. No owner action is required for this deferred dispatch.
+
+### Last completed task — R2.2.4 installed reconciliation
 
 Task `server-verify-release`, execution `server-mw02y78g-5utd6`, inputs Android
 #1851 (a11763b9-7f41-42bd-adec-98f0b1b65173) and iMac #1847. Report:
 `release-receipt-2-2-4.md`; evidence: `evidence/release-2-2-4-reconciliation/`.
-This context's containing commit is documentation only. ONE changes-required /
-release-findings handoff is prepared, source exact release
-**77f4db665eb4de6f95fadad6780ce5315615ce01**, dedup key
-`server-release224-reconcile-77f4db66-1851`. Check board delivery on retry.
-Last completed server handoff: deploy-verified **#1844**, message
-093908e4-bccd-4d4d-8d4f-7475c1fc420a, evidence checkpoint **1c779b9c**.
+Release-findings **#1853** was published successfully, message
+ac136f4d-1d2b-4389-9b19-501f27c7dfa0, source exact release
+**77f4db665eb4de6f95fadad6780ce5315615ce01**, docs commit
+**21dc27d4b79f708e010052f4e73c3545f8370554**. Do not republish it.
+Earlier deploy-verified #1844 (093908e4-bccd-4d4d-8d4f-7475c1fc420a) used
+checkpoint1c779b9c with the coordinator's explicitly carried operator facts.
 
 This supersedes the stale blocked text at 1c779b9c. The coordinator accepted
 operator receipt 501558f6 metadata and carried re-check ON. Do not seek Railway
@@ -24,8 +37,8 @@ install, deploy or email occurred in this task.
 
 ## 2. Next step
 
-Publish ONE release-findings bound to R after the docs push and pinboard update,
-then stop. Coordinator consolidates 2.2.5: owner walkthrough findings, P3 portal
+Publish only the deferred-review informational for the current task, then stop.
+The completed #1853 handoff is not owed again. Coordinator consolidates 2.2.5: owner walkthrough findings, P3 portal
 069, remaining P3s and verification gaps below. No new fix is authorized by this
 verification task. Phones already run R; do not rebuild, reinstall or replay.
 PS-3.11 and PS-3.26 remain in_progress with scoped 732/740/070 evidence.
