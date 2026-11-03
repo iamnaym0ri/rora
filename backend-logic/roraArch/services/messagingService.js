@@ -44,7 +44,7 @@ import {
   sendMediaError,
   toTypedMediaError,
 } from "../../shared/mediaErrors.js";
-import { fetchAllowlistedGif } from "../../shared/externalMediaImport.js";
+import { fetchVerifiedProviderGif } from "../../shared/externalMediaImport.js";
 import { requestMediaWorkerDispatch } from "../../shared/mediaWorkerDispatch.js";
 import { admitSlotMedia, latestAdmission } from "../models/mediaAdmissionModel.js";
 import { mediaClassForMime } from "../../shared/mediaClasses.js";
@@ -265,7 +265,7 @@ async function stageMessageMedia({ req, files = [], gif = null, folder, operatio
     req, file, folder, ownerId, requestKey: operation ? `${operation.id}:${index}` : undefined,
   })));
   if (gif) {
-    const fetched = await fetchAllowlistedGif({ url: gif.url, provider: gif.provider });
+    const fetched = await fetchVerifiedProviderGif({ url: gif.url, provider: gif.provider, providerId: gif.providerId });
     staged.push(await uploadMainAttachmentWithFallback({
       req, file: fetched, folder, ownerId,
       requestKey: operation ? `${operation.id}:gif` : undefined,
@@ -389,7 +389,7 @@ async function restageForwardAttachment(attachment, { req, sourceThreadId, sourc
   const bytes = await readForwardSourceBytes(attachment, { sourceThreadId, sourceUserId });
   if (!bytes) {
     if (!isGif) throw mediaError("external_media_unverified");
-    const fetched = await fetchAllowlistedGif({ url: attachment.url, provider: attachment.provider });
+    const fetched = await fetchVerifiedProviderGif({ url: attachment.url, provider: attachment.provider, providerId: attachment.providerId });
     return uploadMainAttachmentWithFallback({
       req, file: fetched, folder, ownerId: userId, requestKey: `forward:${crypto.randomUUID()}:${ordinal}`,
       extra: { type: "gif", provider: attachment.provider || null, providerId: attachment.providerId || null, width: attachment.width ?? null, height: attachment.height ?? null },

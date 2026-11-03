@@ -15,12 +15,28 @@ const h = vi.hoisted(() => {
       readPayload: null, readThreads: [], membershipAbsent: false,
       shareView: (rows) => rows,
       stagedResolutions: [], stagedError: null,
-      dmBlockReadError: null,
+      dmBlockReadError: null, providerReads: [], providerError: null, providerFetches: [],
     });
   };
   state.reset();
   return state;
 });
+
+vi.mock('../roraArch/services/gifProxyService.js', async importOriginal => ({
+  ...(await importOriginal()),
+  resolveConfiguredGif: async descriptor => {
+    h.providerReads.push(descriptor);
+    if (h.providerError) throw h.providerError;
+    return { id: 'fixture225', url: 'https://media.giphy.com/media/fixture225/giphy.gif' };
+  },
+}));
+vi.mock('../shared/publicAssetFetch.js', async importOriginal => ({
+  ...(await importOriginal()),
+  fetchPublicAsset: async url => {
+    h.providerFetches.push(url);
+    return new Response(Buffer.from('GIF89a'), { status: 200 });
+  },
+}));
 
 vi.mock("../shared/db.js", () => {
   // A generic chain: inserts are recorded and echoed back; reads answer [].
@@ -373,6 +389,30 @@ describe("POST /messages/send", () => {
     expect(h.inserted).toHaveLength(0);
   });
 
+  it.each([false, true])('W-10 Main accepts verified GIF plus text (multipart GIF=%s), preserving both', async multipart => {
+    const gif = { provider: 'giphy', providerId: 'fixture225', url: 'https://media.giphy.com/media/fixture225/giphy.gif' };
+    const r = res();
+    await messaging.sendMessage(req({ body: { threadId: 2, text: '[sweep-test] fixture text', gif: multipart ? JSON.stringify(gif) : gif } }), r);
+    expect(r.statusCode).toBe(201);
+    expect(h.providerReads).toEqual([{ provider: 'giphy', providerId: 'fixture225' }]);
+    expect(h.inserted).toHaveLength(1);
+    expect(h.inserted[0].body).toBe('[sweep-test] fixture text');
+    expect(h.inserted[0].meta.attachments[0]).toMatchObject({ type: 'gif', providerId: 'fixture225' });
+    // Checkpoint only: the later W-10 admission change must replace this hold.
+    expect(h.inserted[0].held).toBe(true);
+    expect(h.inserted[0].meta.mediaAdmission.requiredCapabilities).toContain('suitability.image');
+  });
+
+  it('W-10 provider outage writes nothing; a committed replay does not call the provider', async () => {
+    const body = { threadId: 2, text: 'fixture', gif: { provider: 'giphy', providerId: 'fixture225', url: 'https://media.giphy.com/media/fixture225/giphy.gif' } };
+    h.providerError = await typed('media_upload_transient');
+    const unavailable = res(); await messaging.sendMessage(req({ body }), unavailable);
+    expect(unavailable.statusCode).toBe(503); expect(h.inserted).toHaveLength(0); expect(h.uploads).toHaveLength(0);
+    h.providerReads = []; h.receipt = { id: 9001, thread_id: 2 };
+    const replay = res(); await messaging.sendMessage(req({ body }), replay);
+    expect(replay.statusCode).toBe(201); expect(h.providerReads).toHaveLength(0); expect(h.providerFetches).toHaveLength(0);
+  });
+
   it("a replay of a committed held message returns 201 with the owner view", async () => {
     h.receipt = { id: 9001, thread_id: 2 };
     h.admissionRow = { state: "awaiting_review", admitted_at: "a", decided_at: "d", hold_reason: "coverage_incomplete" };
@@ -569,6 +609,17 @@ describe("GET /actions/:kind/:op and POST …/cancel", () => {
 
 describe("POST /messages/look-into/send", () => {
   const lookIntoReq = (extra = {}) => req({ key: null, body: { verseKey: "aesthetic_club", verseId: 9, threadId: "t-1", text: "hi", ...extra.body }, files: extra.files || [] });
+  it('W-10 Look Into carries provider ID to verification and retains text plus GIF', async () => {
+    const lookInto = await import('../roraArch/services/lookIntoService.js');
+    const gif = { provider: 'giphy', providerId: 'fixture225', url: 'https://media.giphy.com/media/fixture225/giphy.gif' };
+    const r = res(); await lookInto.sendLookIntoMessage(lookIntoReq({ body: { gif: JSON.stringify(gif) } }), r);
+    expect(r.statusCode).toBe(200);
+    expect(h.providerReads).toEqual([{ provider: 'giphy', providerId: 'fixture225' }]);
+    const [, row] = h.dbInserts.find(([table]) => table === 'dm_messages');
+    expect(row.content).toBe('hi');
+    expect(row.attachments[0]).toMatchObject({ type: 'gif', providerId: 'fixture225' });
+    expect(row.media_admission.requiredCapabilities).toContain('suitability.image');
+  });
   it.each(['42703', 'PGRST000'])('Look Into refuses unreadable block membership (%s) before sending', async code => {
     h.dmBlockReadError = { code, message: 'isolated member lookup failed' };
     const lookInto = await import('../roraArch/services/lookIntoService.js');

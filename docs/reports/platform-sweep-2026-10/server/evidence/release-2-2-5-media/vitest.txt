@@ -1,0 +1,24 @@
+Command: node docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-media/run-tests.mjs tests/walkthrough225Overview.test.mjs tests/walkthrough225GifImport.test.mjs tests/walkthrough225GifResolver.test.mjs tests/walkthrough225GifSchemas.test.mjs tests/msgMediaSafetySend.test.mjs tests/mainBatch4StagedLookIntoMessage.test.mjs tests/heldTextIdentity.test.mjs tests/uploadBytes.test.mjs
+
+ RUN  v4.1.12 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+ ✓ tests/msgMediaSafetySend.test.mjs (52 tests) 1946ms
+     ✓ forwarding does not copy a feed-share recipient authority marker  422ms
+     ✓ W-10 Look Into carries provider ID to verification and retains text plus GIF  1256ms
+ ✓ tests/mainBatch4StagedLookIntoMessage.test.mjs (20 tests) 817ms
+   ✓ registered authenticated route seals one canonical message and returns a receipt, without delivery claims  464ms
+ ✓ tests/heldTextIdentity.test.mjs (25 tests) 794ms
+     ✓ a different request (text and thread) under the held operation is a stable conflict, never the old receipt; nothing written  456ms
+ ✓ tests/uploadBytes.test.mjs (5 tests) 480ms
+ ✓ tests/walkthrough225GifResolver.test.mjs (7 tests) 19ms
+ ✓ tests/walkthrough225GifImport.test.mjs (19 tests) 17ms
+ ✓ tests/walkthrough225GifSchemas.test.mjs (8 tests) 12ms
+ ✓ tests/walkthrough225Overview.test.mjs (8 tests) 9ms
+
+ Test Files  8 passed (8)
+      Tests  144 passed (144)
+   Start at  23:09:42
+   Duration  7.67s (transform 2.29s, setup 98ms, import 2.40s, tests 4.09s, environment 1ms)
+
+
+Exit: 0

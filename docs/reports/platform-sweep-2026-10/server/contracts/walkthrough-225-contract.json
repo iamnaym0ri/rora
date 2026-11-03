@@ -22,8 +22,8 @@
       "providerId": "nonempty string; id is legacy alias",
       "url": "selected supported rendition, verified against provider ID",
       "previewUrl": "optional nullable string",
-      "width": "optional positive number",
-      "height": "optional positive number"
+      "width": "optional nullable positive integer",
+      "height": "optional nullable positive integer"
     },
     "legacySendRoutes": [
       "POST /rora/main/messages/send",

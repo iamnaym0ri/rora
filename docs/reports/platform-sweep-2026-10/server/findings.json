@@ -1376,5 +1376,44 @@
     "supersedes": [],
     "proposed_fix": "Server: check consumers then return an owner-safe create projection without internal gate detail; preserve ordinary posted behavior.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-073",
+    "workstream": "B",
+    "surface": "api",
+    "title": "W-10 provider GIF delivery needs verified identity and L1-only admission; nullable picker dimensions reject Look Into JSON sends",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-10 directive305, pinned 3 November 2026; ASVS 5.0.0 Level 2 external input validation",
+    "severity": "P1",
+    "evidence": [
+      "backend-logic/roraArch/schemas/sendLookIntoMessageSchema.js:39 @3d0a69c030c86122562a070e5a701f20eb2cbb75 rejects null dimensions emitted by the picker; reproduced with invalid_union before patch",
+      "backend-logic/shared/mediaClasses.js:107 and roraArch/services/messagingService.js:979 @3d0a69c030c86122562a070e5a701f20eb2cbb75 require suitability.image for GIFs",
+      "release-2-2-5-media.md: schema correction, provider-ID import verification, real-service mocked-boundary regressions; L1-only admission and remaining routes not implemented"
+    ],
+    "status": "open",
+    "supersedes": [
+      "W-10"
+    ],
+    "proposed_fix": "Complete verified-provider-only L1 admission and Hub/comment routes, preserve ordinary upload/text gates and exact operation receipts; align public wording; verify combined release. Null dimensions and provider-ID import prerequisites are fixed on source.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-074",
+    "workstream": "B",
+    "surface": "api",
+    "title": "W-15 Overview membership projection omits predefined search GIF and resolved predefined hero fallback",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-15 directive305, pinned 3 November 2026",
+    "severity": "P1",
+    "evidence": [
+      "backend-logic/roraArch/services/verseMembershipPayloadService.js:171,569 @3d0a69c030c86122562a070e5a701f20eb2cbb75 omits verseMeta.visuals.searchGifUrl and verseMeta hero from carouselBackground",
+      "backend-logic/shared/storageUrl.js:85 and roraArch/contracts/verseMetadataRegistry.js:333 project configured assets.searchGifPath to visuals.searchGifUrl",
+      "backend-logic/tests/walkthrough225Overview.test.mjs: 8 fixture cases pass including predefined GIF/hero, canonical owner surface, self-Verse isolation and background-only black",
+      "release-2-2-5-media.md: source fixed; no deployment or physical claim"
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [
+      "W-15"
+    ],
+    "proposed_fix": "Consume the same carouselBackground descriptor on card and panel and verify on both installed phones after the combined release. Server projection is corrected.",
+    "owner_decision_needed": false
   }
 ]

@@ -55,7 +55,7 @@ import {
   withOwnerAdmission,
 } from "../../shared/mediaAdmission.js";
 import { classifyCommitError, classifyPrecommitError, isTypedMediaError, mediaErrorResponse, mediaError, toTypedMediaError } from "../../shared/mediaErrors.js";
-import { fetchAllowlistedGif } from "../../shared/externalMediaImport.js";
+import { fetchVerifiedProviderGif } from "../../shared/externalMediaImport.js";
 import { requestMediaWorkerDispatch } from "../../shared/mediaWorkerDispatch.js";
 import { withOptionalColumn } from "../../shared/schemaCapabilities.js";
 import { afterDeliveryCursor, deliveredAtOf, deliveredBetween, orderByDelivery } from "../contracts/deliveryOrder.js";
@@ -1136,7 +1136,7 @@ async function sendHeldLookIntoMessage(req, res, { sa, threadId, verseKey, messa
       objects.push(admissionObjectFromUpload(uploaded));
     }
     if (gifAttachment) {
-      const fetched = await fetchAllowlistedGif({ url: gifAttachment.url, provider: gifAttachment.provider });
+      const fetched = await fetchVerifiedProviderGif({ url: gifAttachment.url, provider: gifAttachment.provider, providerId: gifAttachment.providerId });
       const uploaded = await uploadToBucket({ file: fetched, folder, ownerId });
       attachments.push(lookIntoAttachmentFor(fetched, uploaded, {
         type: "gif", provider: gifAttachment.provider, providerId: gifAttachment.providerId,

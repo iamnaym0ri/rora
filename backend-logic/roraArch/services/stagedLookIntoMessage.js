@@ -4,7 +4,7 @@ import { supabaseAdmin } from '../../shared/supabaseAdmin.js';
 import { logger } from '../../shared/logger.js';
 import { assertMediaAdmissionReady, buildMediaAdmission, admissionObjectFromUpload } from '../../shared/mediaAdmission.js';
 import { stageMediaUpload } from '../../shared/stagedMediaUpload.js';
-import { fetchAllowlistedGif } from '../../shared/externalMediaImport.js';
+import { fetchVerifiedProviderGif } from '../../shared/externalMediaImport.js';
 import { mediaError, sendMediaError, toTypedMediaError } from '../../shared/mediaErrors.js';
 import { roraApiUrl } from '../../mediaArch/mediaReference.js';
 import { messageColumns } from '../contracts/protectedConversations.js';
@@ -30,7 +30,7 @@ async function receipt(operation, db) {
 }
 
 export function createStagedLookIntoMessageService({ db = supabaseAdmin, authorize = authorizeLookIntoMessageTarget,
-  readStage = readLookIntoStage, ready = assertMediaAdmissionReady, fetchGif = fetchAllowlistedGif,
+  readStage = readLookIntoStage, ready = assertMediaAdmissionReady, fetchGif = fetchVerifiedProviderGif,
   stageGif = stageMediaUpload, dispatch = requestMediaWorkerDispatch, pending = noteMediaAdmissionPending, moderate = moderateVerseDm } = {}) {
   async function operationFor(req) {
     const parsed = stagedLookIntoMessageBodySchema.safeParse(req.body);
@@ -82,7 +82,7 @@ export function createStagedLookIntoMessageService({ db = supabaseAdmin, authori
         const target = lookIntoStageBinding({ ...operation.target, userId: operation.userId }, operation.id, 0);
         // Provider imports retain the existing independent 12 MiB limit. A
         // committed receipt has already returned above, before any fetch.
-        const file = await fetchGif({ url: gif.url, provider: gif.provider });
+        const file = await fetchGif({ url: gif.url, provider: gif.provider, providerId: gif.providerId });
         const uploaded = await stageGif({ file, bucket: BUCKET, folder: target.folder, ownerId: operation.userId, requestKey: 'gif' });
         const { data, error: readError } = await db.from('media_upload_stages').select('*')
           .eq('owner_user_id', operation.userId).eq('object_id', uploaded.mediaId).eq('intended_use', target.folder).maybeSingle();

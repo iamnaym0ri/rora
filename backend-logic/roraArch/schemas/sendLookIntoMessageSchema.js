@@ -33,8 +33,11 @@ export const sendLookIntoMessageSchema = z.object({
     id: z.string().max(100).optional(),
     url: z.string().max(2000),
     preview: z.string().max(2000).optional(),
-    width: z.number().int().positive().optional(),
-    height: z.number().int().positive().optional(),
+    // The picker normalizes unavailable dimensions to null. Multipart GIF
+    // JSON already preserves those; the JSON/staged lane must accept the same
+    // descriptor, rather than reject an otherwise valid text+GIF submission.
+    width: z.number().int().positive().optional().nullable(),
+    height: z.number().int().positive().optional().nullable(),
     title: z.string().max(500).optional(),
   })]).optional().nullable(),
 });

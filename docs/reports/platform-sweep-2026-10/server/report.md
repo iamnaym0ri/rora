@@ -539,3 +539,15 @@ freeze the first client-facing package shapes. 43 synthetic examples and
 not an implemented fix, independent review, installation or live verification.
 W-10/W-15 implementation comes next. Register states and prior evidence carry.
 No runtime/client/native/legal bytes, SQL, production or social actions changed.
+
+## Release 2.2.5 media checkpoint (3 November 2026)
+
+W-15 / PS-FUNC-API-074: server projection fixed-unverified; configured predefined
+GIF and hero now reach the Overview descriptor without borrowing template art
+for self-Verses or falling back to backgrounds. W-10 / PS-FUNC-API-073 remains
+open: null-dimension validation corrected and configured-provider ID imports
+verified; L1-only delivery, Hub and comment routes still pending.
+
+Source/fixture evidence:144 Vitest tests,23 node tests,54 membership checks;
+all357 legal bindings match after four mechanical refreshes. No live/installed
+claim. Full report: `release-2-2-5-media.md`; next work in `context.md`.

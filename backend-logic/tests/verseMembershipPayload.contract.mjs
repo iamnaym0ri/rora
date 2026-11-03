@@ -33,6 +33,7 @@ import {
 } from "../roraArch/contracts/verseMembershipPayload.js";
 import { buildMembershipPayload, readMuted } from "../roraArch/services/verseMembershipPayloadService.js";
 import { normalizeDisplaySlot, normalizeSlotMap, splitByLayout } from "../roraArch/contracts/subaccountCockpit.js";
+import { overviewMediaSources } from "../../rora-frontend/src/main/utils/overviewMedia.js";
 import {
   resolveHeroFromParts,
   resolvePaletteFromParts,
@@ -474,17 +475,18 @@ check("the membership payload keeps the Verse search image separate from hero ar
 check("the card never falls back to the viewer's own main-account banner", () => {
   const card = read("main/components/renderers/VerseOrbitCard.jsx");
   assert.ok(
-    card.includes("verseHeroStyle(payload?.identity"),
-    "the orbit card does not paint itself from the Verse's own payload",
+    /<OverviewVerseBackground\s+row=\{slot\}\s+payload=\{payload\}/.test(card),
+    "the orbit card does not pass its Verse identity to the protected background renderer",
   );
   assert.ok(
     !/user\?\.(banner|cover)/.test(card),
     "the card can still reach the viewer's own banner — that is how five Verses rendered one picture",
   );
-  assert.ok(
-    card.includes("fallbackToBackground: false"),
-    "an orbit card without a hero is still borrowing the full Verse background instead of using the neutral bed",
-  );
+  // The renderer replaced the old inline verseHeroStyle call. Prove its
+  // actual selection rather than pinning the removed helper name.
+  assert.deepEqual(overviewMediaSources({ verseId: 900, backgroundImageUrl: '/background.jpg', banner: '/account.jpg' },
+    { verseId: 900, identity: { backgroundImageUrl: '/background.jpg', carouselBackground: { kind: 'black', src: null } } }),
+  { banner: '', hero: '' });
 });
 
 check("the membership payload carries the Verse instance's compiled native title font", () => {
@@ -693,7 +695,14 @@ check("the editor cannot move a card by changing a different slot", () => {
 check("orbit cards occlude connector lines and the count circle shares the core axis", () => {
   const css = read("main/main.css");
   const emptyCard = css.match(/\.main-orbit-card\.is-empty\s*\{([^}]*)\}/)?.[1] || "";
-  assert.match(emptyCard, /background:\s*#[0-9a-f]{6}/i);
+  // The color became an opaque theme token; a literal-hex assertion reported
+  // a regression despite both theme variants retaining alpha=1.
+  const token = emptyCard.match(/background:\s*var\((--[\w-]+)\)/)?.[1];
+  if (token) {
+    const colors = [...read('theme/theme.css').matchAll(new RegExp(`${token}:\\s*([^;]+);`, 'g'))].map(m => m[1]);
+    assert.ok(colors.length > 0, 'empty-card color token is undefined');
+    for (const color of colors) assert.match(color, /^rgba\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*1\s*\)$/);
+  } else assert.match(emptyCard, /background:\s*#[0-9a-f]{6}/i);
   assert.ok(!/background:\s*transparent/.test(emptyCard), "empty slot is still transparent");
   assert.ok(css.includes("left: var(--main-orbit-core-x"), "the overflow circle does not use the core X axis");
   assert.ok(css.includes("--main-orbit-overflow-gap: 24px"), "the core/circle gap is not explicit");

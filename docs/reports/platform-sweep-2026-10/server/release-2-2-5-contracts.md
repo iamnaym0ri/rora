@@ -8,6 +8,8 @@ Contract version: `walkthrough-2026-11-03.1`. Source baseline:
 or deployed behavior.** This is the requested early `server-work` handoff.
 Android can implement against the fixtures; it must not call new endpoints on
 R2.2.4. Existing payload members remain unless explicitly specified here.
+Implementation progress is recorded separately in `release-2-2-5-media.md`;
+this specification still includes unimplemented routes and behavior.
 The corresponding JSON is `contracts/walkthrough-225-contract.json`; examples
 are `contracts/walkthrough-225-fixtures.json`. Examples use synthetic IDs and
 URLs, not real accounts, uploads or provider content.
@@ -29,7 +31,7 @@ URLs, not real accounts, uploads or provider content.
 
 Retain the existing GIF selection object:
 `{type:'gif', provider:'giphy', providerId:string, url:string,
-previewUrl?:string|null, width?:number, height?:number}`. `id` remains a legacy
+previewUrl?:string|null, width?:number|null, height?:number|null}`. `id` remains a legacy
 alias of `providerId`, and multipart still uses JSON.stringify(gif). A request
 with text **and** a GIF is valid. A GIF without text is valid. Neither is an
 empty message. Existing per-surface text limits and screening still apply.

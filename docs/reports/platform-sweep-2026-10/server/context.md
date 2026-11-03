@@ -4,71 +4,72 @@ Read this first after a fresh session/retry. Check whether the task handoff is
 already delivered before any mutation. If work is complete, publish only the
 owed handoff and stop.
 
-## 1. RESUME HERE — 2.2.5 active; early contracts published first
+## 1. RESUME HERE — 2.2.5 active; W-10 prerequisites + W-15 source
 
-Task `server-fix-release`, execution `server-mw03mlek-bbv98`, attempt 2,
-input #1853 (`ac136f4d-1d2b-4389-9b19-501f27c7dfa0`). The owner's
-**HOLD LIFTED directive (3 November, #305–#307 package)** explicitly supersedes
-the stale standby note. Do not put this task back on hold.
+Task `server-fix-continue`, execution `server-mw1ae4eu-3zrp4`, attempt 1,
+input #1867 (`abad8af3-2527-4fbf-ab8d-b66e6987b23a`). Last delivered handoff:
+#1867, early contracts at `3d0a69c030c86122562a070e5a701f20eb2cbb75`.
+The owner's HOLD LIFTED directive and approved continuation govern.
 
-Start check: prior attempt completed docs-only standby #1862 at
-`e3465cd9caacbdc515634e5e6e85c440ac25cac8`; no implementation was done.
-Local/remote -22-r equalled that commit; clean tree. Remote -22=f6b4e0fb,
-android=b952e78b, ios=3d0b831a, main=b4642c05, prod-pin=R77f4db665.
-Fetched exact remote inputs, read board through #1866, verified all five #1853
-artifact hashes (historical context from exact21dc27d4). SSH dry-run push
-succeeded; deploy guard is false. No new phone read/install or live probe.
+Start check: exact input fetched, clean local/remote -22-r at3d0a69c03;
+board through1868 had no new review correction; five input artifact hashes match.
+SSH dry-run push succeeded. Changed-file secret scan26 files/zero findings.
+No phone/live probe or uncertain earlier mutation repeated.
 
-This checkpoint is CONTRACTS ONLY, the owner's requested first chunk:
-- `release-2-2-5-contracts.md` is the complete client-facing handoff.
-- `contracts/walkthrough-225-contract.json`, version
-  `walkthrough-2026-11-03.1`, with 43 synthetic cases in the sibling fixtures.
-- W-10 GIF provider admission, W-15 visual priority, W-04 counts,
-  W-05/06 share/link authority, W-09 unread counts, W-22 image-save policy,
-  W-24 capabilities, W-26 room/tracker rules. Calls are the last chunk;
-  new call setup/signalling shape is deliberately not frozen yet.
-- Verification: 12/12 pure baseline-schema/contract probes; no runtime code,
-  migration, legal binding, dependency or client/native bytes changed.
-- No finding marked fixed. PS-3.01/3.11/3.26 remain in_progress with new
-  contract evidence only. MAIN UI TOUCHED:none. Skills:none. No social actions.
+This checkpoint implements one source chunk (not the complete package):
+- W-10 / PS-FUNC-API-073 stays OPEN, partially implemented. JSON Look Into
+  rejected the picker's null GIF dimensions; fixed and regression-tested.
+  Configured GIPHY by-ID resolution now precedes existing imports (Main,
+  legacy external forward, legacy/staged Look Into). Bounded canonical import,
+  mismatch refusal, no caller-query fetch, receipt-first recovery preserved.
+  GIFs STILL enter ordinary held admission. The L1-only exemption and the new
+  Hub/comment routes are NOT built. Do not claim W-10 fixed/live.
+- W-15 / PS-FUNC-API-074 server FIXED-UNVERIFIED: configured predefined GIF
+  comes from verseMeta.visuals.searchGifUrl; carousel uses predefined hero
+  fallback, preserves instance/canonical priority and self-Verse isolation;
+  no background fallback. Android owns panel/rendering verification.
+- Full implementation report: `release-2-2-5-media.md`. Focused tests144/144,
+  media-safety node tests23/23, membership contract54/54. Two stale renderer/CSS
+  assertions in that backend contract test were corrected, with reasons there.
+- Four existing backend bindings refreshed, all357 valid. No client binding
+  request consumed this turn. activationAllowed=false; Vercel guard false.
+- No migrations/build/production reads/writes/deploy/env/phone/user-email action.
+  Social ledger delta:none. Skills:none. Approved Main seams only (W-10/W-15).
 
-Owed handoff for this checkpoint: ONE `source-ready/server-work`, source = the
-commit containing this section on `server/platform-sweep-22-r`; dedup
-`server-225-early-contracts-20261103-a2`. Publish after push/pinboard update.
-On retry check the board by that dedup/source first; never repeat the mutation.
-Last previously delivered handoff #1862 was standby only and is superseded.
+Owed handoff: ONE source-ready/server-work, source = commit containing this
+section on server/platform-sweep-22-r; dedup `server-225-media-prerequisites-20261103`.
+On retry check that source/dedup first; publish only owed handoff if done.
 
-## 2. Next step — implementation order for the continuation
+## 2. Next step — finish W-10, then remaining package
 
-1. W-10 + W-15. Read the early contract first. Main/Look Into schemas already
-   accept text+GIF; reproduce the observed failing handler route before
-   choosing a fix. Existing provider GIFs enter ordinary held admission and
-   are host-checked without provider-ID verification. The new exemption is
-   only for server-verified configured-provider bytes after L1 clearance;
-   accompanying text and ordinary uploads retain safeguards. Hub reuses its
-   stage receipt; comment GIF paths are new to prevent old schemas dropping
-   media and committing text. Preserve exact action/receipt recovery.
-   W-15 source: carousel GIF resolution omits predefined metadata and its hero
-   branch omits the already-resolved template hero. Confirm stored GIF fields
-   and android card/panel consumption; priority GIF, hero, black, never background.
-2. W-04/05/06/09/22/24/26. JSON contracts and report name fields/routes.
-   W-22 migration is only a written specification now (NO SQL file), preapproved
-   for eventual owner grant. W-06 website bytes belong to android; get their
-   cert attestation and iMac team/bundle rather than guessing from old source.
-3. Carried signed-in/moderation C-PRIV proofs 071/737/734/735/736; fix only if
-   reproduced. P3s069 portal labels/projections + guarded rebuild,067 create
-   gate detail, board/Verse counts,061 route-less logs. Phone731/733 belong to
-   the other roles; do not replay old tests to manufacture coverage.
-4. LAST call UI server needs (mute/deafen/camera state, 1:1 hang-up for both),
-   one setup endpoint and additional encryption groundwork OFF. No media
-   recording/inspection; calls encrypted in transit and not recorded; DMs
-   server-readable. No calls on phones under this task.
+1. Finish W-10 before later work: bind verified configured-provider identity
+   and L1 clearance to server-computed staged bytes/owner; use the database's
+   existing admission/release guarantees. No fabricated Vision result or
+   omission of the admission envelope. Cleared provider bytes must skip L2/L3
+   and holds; user-uploaded GIFs, mixed attachments and text keep protections.
+   New Hub provider-gif stage and five comment /gif routes are specified in
+   walkthrough-225-contract.json; do not enable client routes on old R.
+   Inspect existing SQL holds before choosing the smallest migration; any
+   migration is preapproved, disposable-proven and applied only in owner grant.
+   Main/legacy Look Into fixtures accept text+GIF. Null dimensions fail the
+   baseline staged JSON schema (now fixed). Exact owner's failed-send cause
+   is NOT live-correlated; android must identify its surface/transport.
+   Coordinate honest provider-exception wording before this behavior ships.
+2. W-15 source is ready for client consumption: use carouselBackground for
+   both card and panel, same Verse ID. Physical/render-failure proof remains.
+3. W-04/05/06/09/22/24/26 per early contracts. W-22 policy migration is only a
+   specification now, no SQL file. W-06 website files belong to android; obtain
+   certificate/team/bundle attestations from the phone roles, never guess.
+4. Carried signed-in/moderation C-PRIV proofs071/737/734/735/736, fix reproduced
+   gaps; P3s069 portal labels/projections + guarded rebuild,067 create-gate
+   details, board/Verse counts,061 route-less logs. Phone731/733 belong to peers.
+5. LAST call mute/deafen/camera and 1:1 hang-up; single setup endpoint and
+   encryption groundwork OFF. Calls encrypted in transit and not recorded;
+   DMs server-readable; no media inspection/recording or physical call tests.
 
-Confirmed bugs found within this package are fixed with evidence, no separate
-permission round. Publish coherent server-work chunks, then reviewable source.
-No deploy/env/production write/user email/main or prod-pin push. Check_go before
-builds/installs; no build needed for this contract checkpoint. New production
-reads only via allowed audit role, names/counts and READ ONLY transaction.
+Confirmed package bugs are fixed with evidence. Publish coherent server-work
+chunks, then ONE completed server-source. No deployment, environment change,
+production write, user email, main/prod-pin push. check_go before any build.
 
 ## 3. Done, open, source/contract and live state
 
@@ -78,8 +79,8 @@ R77f4db665 combines server f6b4e0fb and client d90d4f01/product938dbc1c; native
 activationAllowed=false. No binding request outstanding. Exact-R ten required
 CI jobs green in #1839 carry; no historical tests rerun.
 
-Role branch: server/platform-sweep-22-r, this checkpoint builds on e3465cd9
-with documentation/fixtures only. Carried remote prod-pin=R;
+Role branch: server/platform-sweep-22-r, current checkpoint builds on3d0a69c03
+with the W-10/W-15 delta described above. Live source is still R77f4db665. Carried remote prod-pin=R;
 main=b4642c052118e47f296f9373b494e0deb673d1ae unchanged at reconciliation.
 Vercel guard false. Operator receipt501558f6 carries API8876b7ef sole active,
 worker8cba9d56 unchanged, pin build b8551e41 SKIPPED, web dpl_DVK1M on all three
