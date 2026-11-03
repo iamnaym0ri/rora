@@ -551,3 +551,18 @@ verified; L1-only delivery, Hub and comment routes still pending.
 Source/fixture evidence:144 Vitest tests,23 node tests,54 membership checks;
 all357 legal bindings match after four mechanical refreshes. No live/installed
 claim. Full report: `release-2-2-5-media.md`; next work in `context.md`.
+
+
+## Release 2.2.5 provider provenance checkpoint (3 November 2026)
+
+W-10 / PS-FUNC-API-073 remains open/partially implemented. Verified provider
+imports now bind their original bytes, stored stage, owner and actual L1 matcher
+clearance in a service-only record. Ordinary admission/L2 and holds remain;
+immediate delivery and Hub/comment routes are the next chunk. Migration31 and
+its data-preserving rollback passed14 disposable PostgreSQL checks, including
+the runtime identity, concurrency and a nonempty rollback. Live catalog reads
+used the audit role in a read-only transaction; nothing was applied live.
+
+143 Vitest and28 node tests pass; two own backend bindings refreshed. W-15 and
+prior iOS review evidence carry. No phone/production behavior claim. Full report
+and grant entry: `release-2-2-5-provider-gif.md`; resume in `context.md`.

@@ -7,7 +7,19 @@
 // admission, and a recipient never loads third-party bytes Rora did not screen.
 import { fetchPublicAsset } from "./publicAssetFetch.js";
 import https from "node:https";
+import crypto from "node:crypto";
 import { mediaError } from "./mediaErrors.js";
+
+// Internal provenance only: multipart properties, JSON flags and copied file
+// objects cannot mint this identity. Recheck the original bytes at staging.
+const verifiedFiles = new WeakMap();
+const digest = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
+export function verifiedProviderGifSource(file) {
+  const source = file && typeof file === 'object' ? verifiedFiles.get(file) : null;
+  if (!source || !Buffer.isBuffer(file.buffer) || source.sourceSha256 !== digest(file.buffer)
+      || source.mime !== file.mimetype) return null;
+  return source;
+}
 
 // Provider CDN hosts only (not the provider's web pages or API hosts).
 export const GIF_PROVIDER_HOSTS = Object.freeze({
@@ -77,7 +89,8 @@ async function resolveProvider(descriptor) {
  * tracking parameters may differ between search and by-ID responses. The
  * original resource path must agree on allowlisted provider origins. A
  * same-host redirect to
- * another resource is refused too. No screening exemption is granted here.
+ * another resource is refused too. Provenance grants no screening exemption:
+ * stageUpload still runs L1, then records a durable binding to the stored bytes.
  */
 export async function fetchVerifiedProviderGif({ url, provider, providerId }, { resolveGif = resolveProvider, ...fetchOptions } = {}) {
   const requested = allowlistedGifUrl(url, provider);
@@ -89,5 +102,7 @@ export async function fetchVerifiedProviderGif({ url, provider, providerId }, { 
   if (!canonical || item?.id !== providerId || canonical.pathname !== requested.pathname) {
     throw mediaError('external_media_unverified');
   }
-  return fetchAllowlistedGif({ url: canonical.href, provider }, { ...fetchOptions, verifiedPath: canonical.pathname });
+  const file = await fetchAllowlistedGif({ url: canonical.href, provider }, { ...fetchOptions, verifiedPath: canonical.pathname });
+  verifiedFiles.set(file, Object.freeze({ provider, providerId, sourceSha256: digest(file.buffer), mime: file.mimetype }));
+  return file;
 }

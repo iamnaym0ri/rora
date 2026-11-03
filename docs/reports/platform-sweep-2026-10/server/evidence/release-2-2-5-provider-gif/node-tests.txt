@@ -1,0 +1,65 @@
+[23:33:50.429] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:1"
+    requestTimeoutMs: 10000
+✔ M02.1 every chat-parser type is known to the table and to the byte validator, with one class (494.987684ms)
+✔ M02.1 profile and group-avatar parsers take still images only; video is refused at the parser (28.848914ms)
+✔ M02.1 animation is read from the bytes: multi-frame GIF/WebP → animated_image (3.896775ms)
+✔ M02.3 the typed error table: status, definite only after the receipt, Retry-After on transient (0.773095ms)
+✔ M02.3 storage refusals are classified from the captured storage-api answers (0.366898ms)
+✔ M02.3 insert failures: a database answer is definite, a lost answer is outcome_unknown (0.613396ms)
+✔ M02.3 staging maps each storage outcome to its typed error (3.416878ms)
+✔ M02.3 a lost upload answer is verified by digest: same bytes succeed, other bytes are a key conflict (1.966787ms)
+✔ M04 admission: digests, classes, required capabilities; unsupported classes and hold_all wait for a human (0.862494ms)
+✔ M04 admission mode: enforce by default, typos hold everything, publish-first does not exist (0.430197ms)
+✔ M04 fail closed: refuse_new and a schema without admission objects refuse media with media_uploads_paused (1.250792ms)
+✔ §4.3 owner admission view maps media_admissions states; unknown states add nothing (0.302498ms)
+[23:33:51.128] WARN: Unrecognized RORA_MEDIA_ADMISSION_MODE; holding all new media for review
+    service: "rora-backend"
+    context: "media.admission.mode"
+[23:33:51.128] WARN: Unrecognized RORA_MEDIA_ADMISSION_MODE; holding all new media for review
+    service: "rora-backend"
+    context: "media.admission.mode"
+[23:33:51.129] WARN: Unrecognized RORA_MEDIA_ADMISSION_MODE; holding all new media for review
+    service: "rora-backend"
+    context: "media.admission.mode"
+[23:33:51.129] ERROR: Media admission schema is missing; refusing new media (text unaffected)
+    service: "rora-backend"
+    context: "media.admission.schema"
+    surface: "main_dm"
+    missing: "main_messages.visible_at"
+✔ M06.1 dispatch is debounced, authenticated, and a failure never throws (27.155225ms)
+✔ §1 external media: only allowlisted provider CDN hosts over https; every hop is checked (7.217254ms)
+✔ M04.4 profile URL inputs cannot bypass admission (1.64019ms)
+✔ M04.4 a profile slot refuses video before any upload (0.477797ms)
+✔ M05.2 held = NULL visible_at + envelope; NULL without an envelope is a delivered pre-column row (2.092986ms)
+✔ §4.3 the fallback owner view prefers the database envelope's state (0.378798ms)
+✔ lead addendum: the ledger SQLSTATEs are typed, never a 500 (RMS10/RMS01/RMS02) (0.481697ms)
+✔ review: unexpected pre-commit errors stay 500 (only network or retryable DB answers are 503) (0.520996ms)
+✔ review: a throttled or timed-out GIF provider is transient, not a definite refusal (0.988394ms)
+✔ review: readiness also requires migration 04 (moderation_media_jobs.admission_id) (0.702795ms)
+✔ review: picking the same bytes again after a finished slot admission is a new admission (salted revision) (1.722989ms)
+[23:33:51.172] ERROR: Media admission schema is missing; refusing new media (text unaffected)
+    service: "rora-backend"
+    context: "media.admission.schema"
+    surface: "main_dm"
+    missing: "moderation_media_jobs.admission_id"
+[23:33:50.428] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:1"
+    requestTimeoutMs: 10000
+✔ registration failure cannot report success or upload untracked bytes (111.446274ms)
+✔ lost storage response verifies exact bytes; failed completion retries one object (1.634389ms)
+✔ conflicting preexisting bytes are never overwritten or published (102.029536ms)
+✔ cleanup stays retryable when removal fails (0.603796ms)
+✔ provider metadata cleanup failure cannot stop existing stage cleanup (3.868874ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 948.844037

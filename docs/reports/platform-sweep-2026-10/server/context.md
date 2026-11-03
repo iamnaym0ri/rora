@@ -4,61 +4,68 @@ Read this first after a fresh session/retry. Check whether the task handoff is
 already delivered before any mutation. If work is complete, publish only the
 owed handoff and stop.
 
-## 1. RESUME HERE — 2.2.5 active; native W-06 review passed
+## 1. RESUME HERE — 2.2.5 W-10 provenance checkpoint
 
-Current task `server-review-ios`, execution `server-mw1afge2-rliom`, attempt 1;
-input #1869 (`e7846fe1-f277-4d8a-96c5-56f34566ee0e`). Verdict REVIEW-PASS on
-exact iOS `d2c298e715dafa0a30bcee6260f50e8eefd36601`, native delta from last
-accepted `35b27392b4df3f7147fbccf2111988492968991c` (#1600). The dispatch note
-and old historical context mention 2f5ea072; recovered #1600 from committed
-review744cd391 and release2.1 proposal/store-forms. PhoneNumber already passed.
-Only three new native files: exact www associated domain, matching build guard,
-and cold-start observer registered before window visibility. All other native
-facets carry. Report `ios-review-d2c298e7.md`; evidence `evidence/ios-review-d2c298e7/`.
+Current task `server-fix-continue`, execution `server-mw1b0m0x-bpaow`, attempt 1;
+input #1872 (`9ab411db-0583-4cdb-a052-96b75c1cd723`) at
+`7a8e993bb37449eae77c9c0904740b6bae02d70e`. Worktree base/remote at start:
+`45bb633d7f571af75a6a885ddf689f894cebb356`, clean. Exact input fetched, seven
+artifact hashes matched; SSH push dry-run passed. Inbox had only prior review
+#1874 and this start. Nothing uncertain was replayed.
 
-Fresh checks: source fetched; remote exact; clean server head7a8e993b; SSH dry-run
-passed; 4/4 supplied hashes; native tree matches signed receipt; exact-built-client
-link fixtures16/16 and embedded entitlement guard3/3. Privacy unchanged15types.
-No new phone/build/install/production access or user email. Zsh/Xcode checks and
-signed binary/154assets are iMac attestations; no server binary inspection.
-Reviewer setup mistakes (bash on zsh; absent dependency in copied test environment)
-corrected and recorded. No product defect. W-06/741 remains open end to end.
+This chunk implements durable W-10 provider provenance, NOT L1-only release:
+- Private by-ID provider provenance survives only the exact original file;
+  staging checks original digest/MIME, requires L1, then records after storage.
+- Migration31 adds service-only owner/stage/original+stored digest/matcher
+  bindings with 24h eligibility and seven-day metadata cleanup. Known matches,
+  wrong bindings, expired stages and unavailable accounts refuse it. Account
+  deletion manifest includes the cascading table. Rollback retains all rows
+  and disables recorder/reader, lock first. No existing admission changes.
+- W-10 / PS-FUNC-API-073 remains OPEN/partial. GIFs still enter ordinary
+  L2/held admission. Hub provider stage and comment routes are not implemented.
+- Source/fixture:143 Vitest in7 files,28 node tests,14 disposable PG17 checks
+  including runtime service_role read, concurrency and nonempty rollback.
+  Two own backend bindings refreshed; all357 artifact-integrity checked.
+- Fresh production catalog ONLY, rora_audit_ro in READ ONLY transaction:
+  seven functions, two prerequisite tables,21 columns; provider table absent.
+  New migration applied/reapplied ONLY on disposable PG; live application and
+  live D-066 belong to the combined owner release grant, before these API bytes.
+- Report `release-2-2-5-provider-gif.md`; evidence
+  `evidence/release-2-2-5-provider-gif/`; migration31/rollback SHA and exact
+  release prerequisites are in the report. No build/install/deploy/env change,
+  production write, user email or social action. Skills:none.
 
-Last delivered server-work: #1872 (`9ab411db-0583-4cdb-a052-96b75c1cd723`) at
-`7a8e993bb37449eae77c9c0904740b6bae02d70e`, W-10 prerequisites/W-15 source,
-base3d0a69c03 (#1867 contracts). Do not republish that completed handoff.
-Owed this task: ONE ios-review REVIEW-PASS, source d2c298e7, dedup
-`server-ios-review-d2c298e7-20261103`, docs on the server branch at the commit
-containing this section. On retry check the board before repeating anything.
-Then resume the already authorized W-10 implementation chain, not more review.
+Last delivered server-work #1872 remains the predecessor until the handoff
+for this commit is delivered. Prior ios-review #1874 on exactd2c298e7 was
+DELIVERED; do not republish it. Its docs are base45bb633d. Only three native
+files changed from last accepted35b27392 (#1600); signed-asset evidence carried.
+W-06 still needs website direct www association200, Android exactwww handling,
+and final iPhone parity. See ios-review-d2c298e7.md.
+
+Owed this task: ONE server-work on the commit containing this section,
+dedup `server-225-provider-provenance-mw1b0m0x`; then end. Retry checks board
+and remote first. No release/assembly gate is advanced.
 
 ### Carried implementation checkpoint (#1872)
 
-This checkpoint implements one source chunk (not the complete package):
-- W-10 / PS-FUNC-API-073 stays OPEN, partially implemented. JSON Look Into
-  rejected the picker's null GIF dimensions; fixed and regression-tested.
-  Configured GIPHY by-ID resolution now precedes existing imports (Main,
-  legacy external forward, legacy/staged Look Into). Bounded canonical import,
-  mismatch refusal, no caller-query fetch, receipt-first recovery preserved.
-  GIFs STILL enter ordinary held admission. The L1-only exemption and the new
-  Hub/comment routes are NOT built. Do not claim W-10 fixed/live.
-- W-15 / PS-FUNC-API-074 server FIXED-UNVERIFIED: configured predefined GIF
-  comes from verseMeta.visuals.searchGifUrl; carousel uses predefined hero
-  fallback, preserves instance/canonical priority and self-Verse isolation;
-  no background fallback. Android owns panel/rendering verification.
-- Full implementation report: `release-2-2-5-media.md`. Focused tests144/144,
-  media-safety node tests23/23, membership contract54/54. Two stale renderer/CSS
-  assertions in that backend contract test were corrected, with reasons there.
-- Four existing backend bindings refreshed, all357 valid. No client binding
-  request consumed this turn. activationAllowed=false; Vercel guard false.
-- No migrations/build/production reads/writes/deploy/env/phone/user-email action.
-  Social ledger delta:none. Skills:none. Approved Main seams only (W-10/W-15).
+- W-10 nullable JSON GIF dimensions corrected and configured GIPHY by-ID
+  canonical bounded import verified. Main/Look Into services retain text+GIF.
+  Receipt-first recovery remains. Exact walkthrough failure not live-correlated.
+- W-15 / PS-FUNC-API-074 server FIXED-UNVERIFIED: predefined searchGifUrl then
+  resolved hero then black; instance/canonical priority and self-Verse isolation
+  preserved; no background fallback. Android owns expanded-panel rendering.
+- #1872 report release-2-2-5-media.md:144 Vitest,23 node,54 membership checks.
+  Those accepted facets carry; the current chunk tests its touched boundaries.
+- Current contract walkthrough-2026-11-03.1 unchanged; no client binding request
+  folded. Legal activation and Vercel deployment guards remain false.
 
 ## 2. Next step — finish W-10, then remaining package
 
-1. Finish W-10 before later work: bind verified configured-provider identity
-   and L1 clearance to server-computed staged bytes/owner; use the database's
-   existing admission/release guarantees. No fabricated Vision result or
+1. Finish W-10 before later work: consume the new migration31 provenance in
+   the existing database admission/release transaction and outbox. The durable
+   binding itself is implemented; do not redo it. Preserve current match fences,
+   same-owner/same-bytes/matcher/expiry checks, receipt-first recovery and mixed
+   attachment isolation. Use the database's existing admission/release guarantees. No fabricated Vision result or
    omission of the admission envelope. Cleared provider bytes must skip L2/L3
    and holds; user-uploaded GIFs, mixed attachments and text keep protections.
    New Hub provider-gif stage and five comment /gif routes are specified in
@@ -99,8 +106,8 @@ R77f4db665 combines server f6b4e0fb and client d90d4f01/product938dbc1c; native
 activationAllowed=false. No binding request outstanding. Exact-R ten required
 CI jobs green in #1839 carry; no historical tests rerun.
 
-Role branch: server/platform-sweep-22-r, current docs-only review builds on7a8e993b
-(#1872 W-10/W-15 product checkpoint, base3d0a69c03). Live source is still R77f4db665. Carried remote prod-pin=R;
+Role branch: server/platform-sweep-22-r, current provenance chunk builds on45bb633d
+(#1874 native review docs after #1872 W-10/W-15 product checkpoint). Live source is still R77f4db665. Carried remote prod-pin=R;
 main=b4642c052118e47f296f9373b494e0deb673d1ae unchanged at reconciliation.
 Vercel guard false. Operator receipt501558f6 carries API8876b7ef sole active,
 worker8cba9d56 unchanged, pin build b8551e41 SKIPPED, web dpl_DVK1M on all three

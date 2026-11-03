@@ -1387,13 +1387,14 @@
     "evidence": [
       "backend-logic/roraArch/schemas/sendLookIntoMessageSchema.js:39 @3d0a69c030c86122562a070e5a701f20eb2cbb75 rejects null dimensions emitted by the picker; reproduced with invalid_union before patch",
       "backend-logic/shared/mediaClasses.js:107 and roraArch/services/messagingService.js:979 @3d0a69c030c86122562a070e5a701f20eb2cbb75 require suitability.image for GIFs",
-      "release-2-2-5-media.md: schema correction, provider-ID import verification, real-service mocked-boundary regressions; L1-only admission and remaining routes not implemented"
+      "release-2-2-5-media.md: schema correction, provider-ID import verification, real-service mocked-boundary regressions; L1-only admission and remaining routes not implemented",
+      "release-2-2-5-provider-gif.md: durable provider provenance and migration31 source/disposable proof (143 Vitest,28 node,14 PostgreSQL); ordinary admission remains, no L1-only delivery claim"
     ],
     "status": "open",
     "supersedes": [
       "W-10"
     ],
-    "proposed_fix": "Complete verified-provider-only L1 admission and Hub/comment routes, preserve ordinary upload/text gates and exact operation receipts; align public wording; verify combined release. Null dimensions and provider-ID import prerequisites are fixed on source.",
+    "proposed_fix": "Consume the implemented provider/stage/L1 proof in admission/release and finish Hub/comment routes; preserve ordinary upload/text gates and exact receipts, align wording and verify the combined release. Null dimensions, provider-ID import and durable provenance prerequisites are implemented on source.",
     "owner_decision_needed": false
   },
   {

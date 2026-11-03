@@ -8,6 +8,8 @@ import { mediaError, storageDiagnostics, storageRefusal, typedUploadRefusal } fr
 import { admitKnownContent, recordDerivedKnownContentClearance } from '../mediaArch/knownContent/admissionStage.js';
 import { enqueueMediaPrescreen } from '../mediaArch/prescreen/enqueuePrescreen.js';
 import { storeScanParts, SCAN_PART_CLASSES } from '../mediaArch/knownContent/parts/scanPartStore.js';
+import { verifiedProviderGifSource } from './externalMediaImport.js';
+import { recordProviderGifClearance } from '../mediaArch/knownContent/providerGifClearance.js';
 
 const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 // PostgREST builders are thenables without `.catch`; a thrown transport error
@@ -80,6 +82,7 @@ async function stageUpload({ file, bucket, folder, ownerId, authority = 'owned',
   // the generic refusal or the hold (typed).
   const original = file.buffer;
   const originalName = file.originalname || null;
+  const providerSource = verifiedProviderGifSource(file);
   try {
     inspect(file);
   } catch (error) {
@@ -176,14 +179,22 @@ async function stageUpload({ file, bucket, folder, ownerId, authority = 'owned',
     // its frames either way, so its covers would go unchecked by L2. Hold it instead (retryable, nothing published).
     if (mediaClass === 'video' && !stored?.registered) throw transient(new Error('scan_parts_unavailable'), { reason: 'scan_parts_unavailable' });
   }
-  return {
+  const staged = {
     bucket, objectKey: stage.object_key, mediaId: stage.object_id, stageId: stage.id,
     sha256: digest, mime, bytes: file.buffer.length, mediaClass,
     ...(stage.expires_at ? { expiresAt: stage.expires_at } : {}),
   };
+  // Persist only after L1, decoding and durable storage all succeeded. If the
+  // recorder/schema is unavailable, return no successful stage; same-key retry
+  // reuses its bytes. All ordinary uploads retain their existing path.
+  await recordProviderGifClearance({ source: providerSource, known, staged, ownerId }, { db: client });
+  return staged;
 }
 
 export async function cleanupStagedMediaUploads({ limit = 10, db = supabaseAdmin, remove } = {}) {
+  // Migration 31 metadata expires independently of the stored media. A missing
+  // migration during rollout cannot stop the existing stage cleanup worker.
+  try { await db.rpc('prune_provider_gif_clearances_v1'); } catch { /* next cleanup retries; media cleanup still runs */ }
   const { data, error } = await db.rpc('claim_expired_media_uploads_v1', { p_limit: Math.min(20, Math.max(1, limit)) });
   if (error) throw Object.assign(new Error('Upload cleanup unavailable'), { code: 'media_upload_cleanup_pending' });
   const removeObject = remove || (await import('../mediaArch/mediaInvalidation.js')).removeFencedMediaObject;
