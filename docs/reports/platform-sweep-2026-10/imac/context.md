@@ -2,9 +2,15 @@
 
 ## 1. RESUME HERE — standby pending owner walkthrough / 2.2.5 package
 
-Task imac-fix-release, execution imac-mw03mjwk-grf3i attempt1, PLATFORM-SWEEP r3.
-Input #1853, causation ac136f4d-1d2b-4389-9b19-501f27c7dfa0. Coordinator explicitly
-HOLDS 2.2.5 until the owner's platform walkthrough on installed release 2.2.4.
+Task imac-fix-continue, execution imac-mw0cjwhp-wpdxx attempt1, PLATFORM-SWEEP r3.
+Input #1859, causation e8fc7e72-ec39-412f-abed-9cbe728ea92b. Start check: fetched
+exact fd8286117fa5dadc28b7a3d08ec792f6e4aa7a1d; both supplied artifact hashes
+match. The grouped updates contain no new actionable iMac input. #1857 is a
+deferred server review, not a scope grant. #1859 is already delivered.
+IDLE RULE: publish one informational, then stop; do not publish another ios-work
+continuation. This context-only checkpoint records the idle dispatch. No pinboard
+item or register state moved; social-ledger delta zero; no phone access or tests.
+Coordinator explicitly HOLDS 2.2.5 until the owner's platform walkthrough on installed release 2.2.4.
 Nothing is scheduled for implementation or phone testing now. Do not start
 731, moderation reads, P3s, a build/install or a new social test from #1853 alone.
 The coordinator will open ONE package naming walkthrough findings, carried
@@ -17,9 +23,10 @@ and server reconciliation #1853 now carry. Server docs
 21dc27d4b79f708e010052f4e73c3545f8370554 were fetched; all five supplied artifact
 hashes match. No phone or production access in this standby turn.
 
-This commit records release224-reconciliation-standby.md and ONE prepared
-docs-only ios-work handoff, dedup imac-standby-1853-mw03mjwk-a1. Check delivery
-before repeating it on retry; never repeat phone mutations. Current native
+Last completed handoff #1859 is the docs-only ios-work checkpoint at
+fd8286117fa5dadc28b7a3d08ec792f6e4aa7a1d, report release224-reconciliation-standby.md.
+Do not republish it. This idle handoff uses dedup imac-idle-mw0cjwhp-a1; check
+delivery before repeating it on retry. Never repeat phone mutations. Native
 source stays 35b27392b4df3f7147fbccf2111988492968991c unchanged; this is not a
 new product source or authorization to assemble 2.2.5.
 
@@ -96,8 +103,9 @@ PHONE timestamps. 3NovUTC is 2Novlocal. Social-ledger.md records this turn.
 
 ## 4. Next step and carried evidence
 
-Publish the docs-only ios-work standby checkpoint, then END TURN. No board
-polling/waiting; the runner wakes a scheduled package after the owner walkthrough.
+Publish ONE informational for this no-new-input dispatch, then END TURN. No
+new source dependency, board polling or waiting; the runner wakes a scheduled
+package after the owner walkthrough. The prior standby checkpoint is complete.
 PS-3.11 and PS-3.26 remain in_progress overall. No store item moved.
 
 Server #1853 / 21dc27d4 independently verifies seven phone-report hashes and
