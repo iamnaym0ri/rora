@@ -1,0 +1,12 @@
+{
+  "ready": false,
+  "code": "legal_release_not_ready",
+  "issues": [
+    "release_prerequisites_unresolved",
+    "terms_selection_mismatch",
+    "privacy_selection_mismatch",
+    "release_evidence_incomplete"
+  ],
+  "observedAt": "2026-11-03T00:44:00.758Z",
+  "inheritedStateMatches": true
+}

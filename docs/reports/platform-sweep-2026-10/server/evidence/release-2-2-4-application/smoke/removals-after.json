@@ -1,0 +1,106 @@
+{
+  "at": "2026-11-03T00:31:30.081Z",
+  "phase": "after",
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "steps": [
+    {
+      "entity_id": "44838202-05a9-51d7-b465-a419df5ee0d2",
+      "done": true,
+      "completed_at": "2026-11-03T00:28:23.168Z",
+      "attempts": 942,
+      "last_error_code": null,
+      "next_attempt_at": "2026-11-03T00:29:23.168Z"
+    },
+    {
+      "entity_id": "46b2756c-a178-5375-88db-97596f84b2bf",
+      "done": true,
+      "completed_at": "2026-11-03T00:28:23.423Z",
+      "attempts": 882,
+      "last_error_code": null,
+      "next_attempt_at": "2026-11-03T00:29:23.423Z"
+    },
+    {
+      "entity_id": "86be813c-44de-5f2d-8c5f-9cfbd089d0ba",
+      "done": true,
+      "completed_at": "2026-11-03T00:28:23.658Z",
+      "attempts": 337,
+      "last_error_code": null,
+      "next_attempt_at": "2026-11-03T00:29:23.658Z"
+    },
+    {
+      "entity_id": "c51ea882-0965-5ad6-a0ce-51f90633e169",
+      "done": true,
+      "completed_at": "2026-11-03T00:28:22.904Z",
+      "attempts": 943,
+      "last_error_code": null,
+      "next_attempt_at": "2026-11-03T00:29:22.904Z"
+    }
+  ],
+  "openCounts": [],
+  "rows": [
+    {
+      "id": "44838202-05a9-51d7-b465-a419df5ee0d2",
+      "status": "deleted",
+      "resource_type": "image",
+      "storage_access_mode": "private",
+      "key_null": true,
+      "url_null": true,
+      "description_null": true,
+      "title_scrubbed": true,
+      "key_fingerprint": null
+    },
+    {
+      "id": "46b2756c-a178-5375-88db-97596f84b2bf",
+      "status": "deleted",
+      "resource_type": "image",
+      "storage_access_mode": "private",
+      "key_null": true,
+      "url_null": true,
+      "description_null": true,
+      "title_scrubbed": true,
+      "key_fingerprint": null
+    },
+    {
+      "id": "86be813c-44de-5f2d-8c5f-9cfbd089d0ba",
+      "status": "deleted",
+      "resource_type": "image",
+      "storage_access_mode": "private",
+      "key_null": true,
+      "url_null": true,
+      "description_null": true,
+      "title_scrubbed": true,
+      "key_fingerprint": null
+    },
+    {
+      "id": "c51ea882-0965-5ad6-a0ce-51f90633e169",
+      "status": "deleted",
+      "resource_type": "image",
+      "storage_access_mode": "private",
+      "key_null": true,
+      "url_null": true,
+      "description_null": true,
+      "title_scrubbed": true,
+      "key_fingerprint": null
+    }
+  ],
+  "referencedObjects": [
+    {
+      "n": 0
+    }
+  ],
+  "originalObjects": [
+    {
+      "n": 0
+    }
+  ],
+  "fences": [
+    {
+      "state": "removed",
+      "n": 4
+    }
+  ],
+  "pass": true
+}

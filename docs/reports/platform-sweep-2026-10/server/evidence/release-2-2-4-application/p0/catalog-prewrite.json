@@ -1,0 +1,72 @@
+{
+  "at": "2026-11-03T00:20:53.892Z",
+  "phase": "before",
+  "identity": {
+    "role": "rora_audit_ro",
+    "readonly": "on"
+  },
+  "function": {
+    "md5": "24efe4ded642666129bc61c2e184ef2d",
+    "owner": "postgres",
+    "definer": true,
+    "config": [
+      "search_path=public"
+    ],
+    "acl": "{postgres=X/postgres,service_role=X/postgres}",
+    "marker30": 0,
+    "marker28": 3
+  },
+  "hashes": {
+    "tables": {
+      "count": 382,
+      "sha256": "1fbe4ecc0d710b4bf82611be74e83d73fc8abaea6dda460364d88c9b3bcc729a"
+    },
+    "columns": {
+      "count": 3543,
+      "sha256": "b7ec4d4c988d99679bfa288c032d41ba05a4c1ad67f2aeded1d4f2ae4b9e724e"
+    },
+    "constraints": {
+      "count": 1469,
+      "sha256": "720f67684d24e0e15a48ca11ee91eb8ef8a5feca9f1457230740c96921a42eb0"
+    },
+    "indexes": {
+      "count": 919,
+      "sha256": "cbf047a3c3933b7e457a5f7fcfcdd0e9253b8c55b1faf6154e737a370ea28bb0"
+    },
+    "policies": {
+      "count": 164,
+      "sha256": "d10211e65bc78188f822cde6ed1888ea74e19e97d4e1ed298b15905474579a2e"
+    },
+    "triggers": {
+      "count": 208,
+      "sha256": "519e759cb096d153b64f23b5554a62dd0591d4083b95837ed7a43073b6b1fe69"
+    }
+  },
+  "checks": [
+    {
+      "label": "function md5",
+      "pass": true
+    },
+    {
+      "label": "markers",
+      "pass": true
+    },
+    {
+      "label": "owner/definer/config",
+      "pass": true
+    },
+    {
+      "label": "execute only postgres/service_role",
+      "pass": true
+    },
+    {
+      "label": "wrapper delegates only v4",
+      "pass": true
+    },
+    {
+      "label": "resolver exists",
+      "pass": true
+    }
+  ],
+  "pass": true
+}

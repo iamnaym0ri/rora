@@ -1,0 +1,13 @@
+{
+  "observedAt": "2026-11-03T00:41:46.321Z",
+  "prior": "758c6998ea84b949c58b2170a53b20fbe8b2620d",
+  "target": "77f4db665eb4de6f95fadad6780ce5315615ce01",
+  "expectedPriorAndAncestryGuard": "fast-forward ok",
+  "pushAccepted": true,
+  "force": false,
+  "remoteVerified": true,
+  "railwayTriggeredDeployment": "b8551e41-676a-4938-beae-54f6155b63fd",
+  "railwayFinalStatus": "SKIPPED",
+  "activeApiDeployment": "8876b7ef-3b43-4f0b-811d-3d58c1846bdd",
+  "manualIntervention": false
+}

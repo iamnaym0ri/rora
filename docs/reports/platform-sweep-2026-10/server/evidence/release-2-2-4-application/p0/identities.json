@@ -1,0 +1,1341 @@
+{
+  "at": "2026-11-02T23:36:59.710Z",
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "accounts": [
+    {
+      "id": 28,
+      "username": "iamnaym0ri"
+    },
+    {
+      "id": 30,
+      "username": "mr.jj"
+    },
+    {
+      "id": 50,
+      "username": "mr.test"
+    }
+  ],
+  "memberships": [
+    {
+      "user_id": "28",
+      "verse_id": "1",
+      "subaccount_id": "1",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "30",
+      "verse_id": "1",
+      "subaccount_id": "12",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "1",
+      "subaccount_id": "21",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "2",
+      "subaccount_id": "2",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "3",
+      "subaccount_id": "3",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "4",
+      "subaccount_id": "9",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "137",
+      "subaccount_id": "192",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "138",
+      "subaccount_id": "227",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "139",
+      "subaccount_id": "228",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "140",
+      "subaccount_id": "229",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "30",
+      "verse_id": "140",
+      "subaccount_id": "215",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "145",
+      "subaccount_id": "216",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "151",
+      "subaccount_id": "221",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "30",
+      "verse_id": "151",
+      "subaccount_id": "415",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "151",
+      "subaccount_id": "230",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "152",
+      "subaccount_id": "222",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "153",
+      "subaccount_id": "223",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "30",
+      "verse_id": "153",
+      "subaccount_id": "419",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "154",
+      "subaccount_id": "224",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "158",
+      "subaccount_id": "226",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "159",
+      "subaccount_id": "231",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "159",
+      "subaccount_id": "232",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "161",
+      "subaccount_id": "233",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "161",
+      "subaccount_id": "234",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "162",
+      "subaccount_id": "235",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "162",
+      "subaccount_id": "236",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "163",
+      "subaccount_id": "237",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "163",
+      "subaccount_id": "238",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "164",
+      "subaccount_id": "240",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "164",
+      "subaccount_id": "241",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "183",
+      "subaccount_id": "259",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "30",
+      "verse_id": "183",
+      "subaccount_id": "413",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "189",
+      "subaccount_id": "264",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "190",
+      "subaccount_id": "265",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "30",
+      "verse_id": "190",
+      "subaccount_id": "412",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "195",
+      "subaccount_id": "270",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "30",
+      "verse_id": "195",
+      "subaccount_id": "421",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "200",
+      "subaccount_id": "275",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "207",
+      "subaccount_id": "282",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "208",
+      "subaccount_id": "283",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "209",
+      "subaccount_id": "284",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "210",
+      "subaccount_id": "285",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "211",
+      "subaccount_id": "286",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "30",
+      "verse_id": "211",
+      "subaccount_id": "420",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "212",
+      "subaccount_id": "287",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "213",
+      "subaccount_id": "288",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "214",
+      "subaccount_id": "289",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "30",
+      "verse_id": "214",
+      "subaccount_id": "423",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "215",
+      "subaccount_id": "290",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "30",
+      "verse_id": "215",
+      "subaccount_id": "422",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "216",
+      "subaccount_id": "296",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "30",
+      "verse_id": "216",
+      "subaccount_id": "416",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "217",
+      "subaccount_id": "292",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "218",
+      "subaccount_id": "293",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "219",
+      "subaccount_id": "315",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "219",
+      "subaccount_id": "294",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "220",
+      "subaccount_id": "295",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "221",
+      "subaccount_id": "297",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "222",
+      "subaccount_id": "298",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "223",
+      "subaccount_id": "299",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "224",
+      "subaccount_id": "300",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "225",
+      "subaccount_id": "301",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "226",
+      "subaccount_id": "302",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "227",
+      "subaccount_id": "303",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "228",
+      "subaccount_id": "314",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "30",
+      "verse_id": "228",
+      "subaccount_id": "411",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "228",
+      "subaccount_id": "304",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "229",
+      "subaccount_id": "305",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "230",
+      "subaccount_id": "306",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "231",
+      "subaccount_id": "312",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "231",
+      "subaccount_id": "307",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "232",
+      "subaccount_id": "308",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "233",
+      "subaccount_id": "309",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "234",
+      "subaccount_id": "313",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "234",
+      "subaccount_id": "310",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "235",
+      "subaccount_id": "311",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "236",
+      "subaccount_id": "316",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "237",
+      "subaccount_id": "317",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "238",
+      "subaccount_id": "318",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "239",
+      "subaccount_id": "319",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "240",
+      "subaccount_id": "320",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "241",
+      "subaccount_id": "321",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "242",
+      "subaccount_id": "322",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "291",
+      "subaccount_id": "376",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "292",
+      "subaccount_id": "377",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "293",
+      "subaccount_id": "378",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "50",
+      "verse_id": "294",
+      "subaccount_id": "379",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "295",
+      "subaccount_id": "384",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "296",
+      "subaccount_id": "385",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "297",
+      "subaccount_id": "409",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "298",
+      "subaccount_id": "387",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "299",
+      "subaccount_id": "388",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "300",
+      "subaccount_id": "389",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "30",
+      "verse_id": "300",
+      "subaccount_id": "417",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "301",
+      "subaccount_id": "390",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "30",
+      "verse_id": "301",
+      "subaccount_id": "418",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "302",
+      "subaccount_id": "391",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "30",
+      "verse_id": "302",
+      "subaccount_id": "410",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "303",
+      "subaccount_id": "392",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "30",
+      "verse_id": "303",
+      "subaccount_id": "408",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "306",
+      "subaccount_id": "397",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "30",
+      "verse_id": "306",
+      "subaccount_id": "407",
+      "role": "member",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "307",
+      "subaccount_id": "398",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "308",
+      "subaccount_id": "399",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "28",
+      "verse_id": "309",
+      "subaccount_id": "400",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "user_id": "30",
+      "verse_id": "313",
+      "subaccount_id": "414",
+      "role": "owner",
+      "status": "active"
+    }
+  ],
+  "rooms": [
+    {
+      "id": "2",
+      "verse_id": 1,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "active",
+      "owner_user_id": null,
+      "is_predefined": true,
+      "template_key": "aesthetics"
+    },
+    {
+      "id": "10",
+      "verse_id": 1,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "active",
+      "owner_user_id": null,
+      "is_predefined": true,
+      "template_key": "aesthetics"
+    },
+    {
+      "id": "11",
+      "verse_id": 1,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "active",
+      "owner_user_id": null,
+      "is_predefined": true,
+      "template_key": "aesthetics"
+    },
+    {
+      "id": "29",
+      "verse_id": 151,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "active",
+      "owner_user_id": "28",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "30",
+      "verse_id": 151,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "active",
+      "owner_user_id": "28",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "31",
+      "verse_id": 151,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "active",
+      "owner_user_id": "28",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "71",
+      "verse_id": 217,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "discarded",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "72",
+      "verse_id": 218,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "active",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "73",
+      "verse_id": 219,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "active",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "74",
+      "verse_id": 220,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "active",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "75",
+      "verse_id": 221,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "discarded",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "76",
+      "verse_id": 222,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "discarded",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "77",
+      "verse_id": 223,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "discarded",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "78",
+      "verse_id": 224,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "discarded",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "79",
+      "verse_id": 224,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "discarded",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "80",
+      "verse_id": 224,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "discarded",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "81",
+      "verse_id": 225,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "discarded",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "82",
+      "verse_id": 225,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "discarded",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "83",
+      "verse_id": 225,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "discarded",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "84",
+      "verse_id": 226,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "discarded",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "85",
+      "verse_id": 226,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "discarded",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "86",
+      "verse_id": 226,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "discarded",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "87",
+      "verse_id": 227,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "active",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "88",
+      "verse_id": 228,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "active",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "89",
+      "verse_id": 229,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "active",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "90",
+      "verse_id": 230,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "active",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "91",
+      "verse_id": 231,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "active",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "92",
+      "verse_id": 232,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "active",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "93",
+      "verse_id": 233,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "active",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "94",
+      "verse_id": 233,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "active",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "95",
+      "verse_id": 233,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "active",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "96",
+      "verse_id": 234,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "active",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "97",
+      "verse_id": 234,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "active",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "98",
+      "verse_id": 234,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "active",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "99",
+      "verse_id": 235,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "active",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "100",
+      "verse_id": 235,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "active",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "101",
+      "verse_id": 235,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "active",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "106",
+      "verse_id": 238,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "discarded",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "107",
+      "verse_id": 239,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "discarded",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "108",
+      "verse_id": 240,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "discarded",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "109",
+      "verse_id": 241,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "discarded",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "110",
+      "verse_id": 242,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "discarded",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "162",
+      "verse_id": 291,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "active",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "163",
+      "verse_id": 292,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "active",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "164",
+      "verse_id": 293,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "active",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "165",
+      "verse_id": 293,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "active",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "166",
+      "verse_id": 293,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "active",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "167",
+      "verse_id": 294,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "active",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "168",
+      "verse_id": 294,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "active",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    },
+    {
+      "id": "169",
+      "verse_id": 294,
+      "is_private": false,
+      "status": "active",
+      "verse_status": "active",
+      "owner_user_id": "50",
+      "is_predefined": false,
+      "template_key": "aesthetic_club"
+    }
+  ],
+  "roomMemberships": [
+    {
+      "room_id": "37",
+      "user_id": "28",
+      "status": "active"
+    }
+  ],
+  "personas": [
+    {
+      "id": "1",
+      "user_id": "28",
+      "versetype": "aesthetics",
+      "verse_id": "1",
+      "deactivated": false,
+      "purged": false
+    },
+    {
+      "id": "2",
+      "user_id": "28",
+      "versetype": "tech",
+      "verse_id": "2",
+      "deactivated": false,
+      "purged": false
+    },
+    {
+      "id": "3",
+      "user_id": "28",
+      "versetype": "anime",
+      "verse_id": "3",
+      "deactivated": false,
+      "purged": false
+    },
+    {
+      "id": "9",
+      "user_id": "28",
+      "versetype": "car",
+      "verse_id": "4",
+      "deactivated": false,
+      "purged": false
+    },
+    {
+      "id": "323",
+      "user_id": "28",
+      "versetype": "aesthetic_club",
+      "verse_id": null,
+      "deactivated": false,
+      "purged": false
+    },
+    {
+      "id": "12",
+      "user_id": "30",
+      "versetype": "aesthetics",
+      "verse_id": "1",
+      "deactivated": false,
+      "purged": false
+    },
+    {
+      "id": "21",
+      "user_id": "50",
+      "versetype": "aesthetics",
+      "verse_id": "1",
+      "deactivated": false,
+      "purged": false
+    },
+    {
+      "id": "378",
+      "user_id": "50",
+      "versetype": "aesthetic_club",
+      "verse_id": "293",
+      "deactivated": false,
+      "purged": false
+    }
+  ],
+  "benignChannelCandidates": []
+}

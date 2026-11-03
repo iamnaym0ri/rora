@@ -1,0 +1,84 @@
+{
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "recipes": [
+    {
+      "verse_id": 219,
+      "recipe": "reader",
+      "identity_recipe": null
+    },
+    {
+      "verse_id": 231,
+      "recipe": "showcase_wall",
+      "identity_recipe": null
+    },
+    {
+      "verse_id": 234,
+      "recipe": "channel_hub",
+      "identity_recipe": null
+    },
+    {
+      "verse_id": 293,
+      "recipe": "channel_hub",
+      "identity_recipe": null
+    }
+  ],
+  "counts": [
+    {
+      "user_id": "28",
+      "channel": false,
+      "room": true,
+      "n": 14,
+      "urls": 0,
+      "keys": 0
+    },
+    {
+      "user_id": "28",
+      "channel": true,
+      "room": true,
+      "n": 21,
+      "urls": 2,
+      "keys": 0
+    },
+    {
+      "user_id": "30",
+      "channel": false,
+      "room": true,
+      "n": 8,
+      "urls": 0,
+      "keys": 0
+    },
+    {
+      "user_id": "30",
+      "channel": true,
+      "room": true,
+      "n": 7,
+      "urls": 0,
+      "keys": 0
+    }
+  ],
+  "channels": [
+    {
+      "id": "14293e63-b8e8-4f48-94ba-6ba5b205ec90",
+      "room_id": "30",
+      "channel_id": "208",
+      "user_id": "28",
+      "bucket": false,
+      "key": false,
+      "plaintext_null": false,
+      "sealed": true
+    },
+    {
+      "id": "4cf2af57-cebe-40d0-9e07-31c4aa68cc93",
+      "room_id": "30",
+      "channel_id": "35",
+      "user_id": "28",
+      "bucket": false,
+      "key": false,
+      "plaintext_null": false,
+      "sealed": true
+    }
+  ]
+}

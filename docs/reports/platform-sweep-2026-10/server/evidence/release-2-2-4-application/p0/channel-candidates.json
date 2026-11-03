@@ -1,0 +1,22 @@
+{
+  "identity": {
+    "role": "service_role",
+    "readonly": "on"
+  },
+  "channels": [],
+  "recheck": [
+    {
+      "v": {
+        "due": 0,
+        "mode": "on",
+        "cycle": 1,
+        "batchSize": 4,
+        "inventory": 515,
+        "cycleStartedAt": "2026-11-01T20:06:23.465988+00:00",
+        "checkedThisCycle": 515,
+        "cycleCompletedAt": "2026-11-02T00:24:23.658966+00:00",
+        "minCycleInterval": "7 days"
+      }
+    }
+  ]
+}

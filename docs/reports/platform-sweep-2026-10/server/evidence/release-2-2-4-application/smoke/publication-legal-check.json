@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-03T00:44:00.793Z",
+  "bound": 357,
+  "activationAllowed": false,
+  "inheritedIssues": [
+    "release_prerequisites_unresolved",
+    "terms_selection_mismatch",
+    "privacy_selection_mismatch",
+    "release_evidence_incomplete"
+  ],
+  "pass": true
+}

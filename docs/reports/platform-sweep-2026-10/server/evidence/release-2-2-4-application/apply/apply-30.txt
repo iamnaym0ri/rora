@@ -1,0 +1,7 @@
+### 2026-11-03T00:22:59.799Z apply PLATFORM_SWEEP_2026-11-02_30_room_only_media_binding.sql sha256 9f7b486542e9c9c1021358b2afbf89007b2ff269805266762fe028d570c20cce
+$ psql -X -v ON_ERROR_STOP=1 -f /sql/PLATFORM_SWEEP_2026-11-02_30_room_only_media_binding.sql   (postgres:17, --network host)
+BEGIN
+SET
+DO
+COMMIT
+### 2026-11-03T00:23:01.736Z exit=0

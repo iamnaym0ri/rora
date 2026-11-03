@@ -1,0 +1,178 @@
+{
+  "release": "77f4db665eb4de6f95fadad6780ce5315615ce01",
+  "pass_": true,
+  "checks": [
+    {
+      "name": "parent",
+      "pass_": true
+    },
+    {
+      "name": "product tree equals reviewed client",
+      "pass_": true
+    },
+    {
+      "name": "release only server docs",
+      "pass_": true,
+      "files": [
+        "docs/reports/platform-sweep-2026-10/server/context.md",
+        "docs/reports/platform-sweep-2026-10/server/release-2-2-4/assembly-checks.json",
+        "docs/reports/platform-sweep-2026-10/server/release-2-2-4/assembly-inputs.json",
+        "docs/reports/platform-sweep-2026-10/server/release-2-2-4/backend-vitest-export-incomplete.txt",
+        "docs/reports/platform-sweep-2026-10/server/release-2-2-4/backend-vitest.txt",
+        "docs/reports/platform-sweep-2026-10/server/release-2-2-4/build-checks.json",
+        "docs/reports/platform-sweep-2026-10/server/release-2-2-4/checkLegalRelease.txt",
+        "docs/reports/platform-sweep-2026-10/server/release-2-2-4/ciGate.txt",
+        "docs/reports/platform-sweep-2026-10/server/release-2-2-4/frontend-build-export-incomplete.txt",
+        "docs/reports/platform-sweep-2026-10/server/release-2-2-4/frontend-build.txt",
+        "docs/reports/platform-sweep-2026-10/server/release-2-2-4/frontend-lint.txt",
+        "docs/reports/platform-sweep-2026-10/server/release-2-2-4/legal-integrity.txt",
+        "docs/reports/platform-sweep-2026-10/server/release-2-2-4/live-baseline.json",
+        "docs/reports/platform-sweep-2026-10/server/release-2-2-4/npm-ci-backend.txt",
+        "docs/reports/platform-sweep-2026-10/server/release-2-2-4/npm-ci-frontend.txt",
+        "docs/reports/platform-sweep-2026-10/server/release-2-2-4/read-baseline.mjs",
+        "docs/reports/platform-sweep-2026-10/server/release-2-2-4/rollback-api.json",
+        "docs/reports/platform-sweep-2026-10/server/release-2-2-4/snapshot-bound-sources.json",
+        "docs/reports/platform-sweep-2026-10/server/release-2-2-4/snapshot-location.txt",
+        "docs/reports/platform-sweep-2026-10/server/release-2-2-4/test-checks.json",
+        "docs/reports/platform-sweep-2026-10/server/release-proposal-2-2-4.md"
+      ]
+    },
+    {
+      "name": "tree backend-logic",
+      "pass_": true,
+      "tree": "d7be40bbfdaa9d955705894967c6dd1769986168",
+      "changed": 8
+    },
+    {
+      "name": "tree rora-frontend",
+      "pass_": true,
+      "tree": "7a80f6dda39e85ade4021443c2382987cb965a35",
+      "changed": 39
+    },
+    {
+      "name": "tree rora-frontend/ios",
+      "pass_": true,
+      "tree": "50736967b4959a3030f30445692a191f430d2867",
+      "changed": 0
+    },
+    {
+      "name": "tree rora-frontend/android",
+      "pass_": true,
+      "tree": "67e061c2e7ae1879ca28168083db76b848131e5e",
+      "changed": 0
+    },
+    {
+      "name": "tree shared",
+      "pass_": true,
+      "tree": "f970521aaada8bc0759b92099bac2618e6314fae",
+      "changed": 1
+    },
+    {
+      "name": "tree rora-admin-portal",
+      "pass_": true,
+      "tree": "44ae2b9c9a8d9d9d312395521fa6e1b9c5e2cbb3",
+      "changed": 0
+    },
+    {
+      "name": "tree embed-worker",
+      "pass_": true,
+      "tree": "f2e7284efcf82903abc6923c55d693e1084069fc",
+      "changed": 0
+    },
+    {
+      "name": "tree infra",
+      "pass_": true,
+      "tree": "f4f81a22b6cf22473c495468a7701255ccfd9c0a",
+      "changed": 0
+    },
+    {
+      "name": "tree .github",
+      "pass_": true,
+      "tree": "cda5387c5ed411587d469abb15635a053b53c672",
+      "changed": 1
+    },
+    {
+      "name": "tree scripts",
+      "pass_": true,
+      "tree": "da2e5c608d9d4af508063c8afd51c03c7d389ce3",
+      "changed": 0
+    },
+    {
+      "name": "tree rora-landing",
+      "pass_": true,
+      "tree": "b7f56922943a0b00888009b39ae9ddee55f7d80e",
+      "changed": 0
+    },
+    {
+      "name": "tree rora-waitlist",
+      "pass_": true,
+      "tree": "fa1f440d3863830151daaa5ab0713c968c1fbd18",
+      "changed": 0
+    },
+    {
+      "name": "hash backend-logic/package-lock.json",
+      "pass_": true,
+      "sha256": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5"
+    },
+    {
+      "name": "hash rora-frontend/package-lock.json",
+      "pass_": true,
+      "sha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e"
+    },
+    {
+      "name": "hash rora-admin-portal/package-lock.json",
+      "pass_": true,
+      "sha256": "3181c4b50234e806f432521f2377930d1610bc0e7a7cb34edf032ed4056317ea"
+    },
+    {
+      "name": "hash backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-02_30_room_only_media_binding.rollback.sql",
+      "pass_": true,
+      "sha256": "732ec10d32ea52d20517754e79aa667d6cb5064ed5efd76e45964dc9d684e19d"
+    },
+    {
+      "name": "hash backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-02_30_room_only_media_binding.sql",
+      "pass_": true,
+      "sha256": "9f7b486542e9c9c1021358b2afbf89007b2ff269805266762fe028d570c20cce"
+    },
+    {
+      "name": "lock unchanged backend-logic/package-lock.json",
+      "pass_": true
+    },
+    {
+      "name": "lock unchanged rora-frontend/package-lock.json",
+      "pass_": true
+    },
+    {
+      "name": "lock unchanged rora-admin-portal/package-lock.json",
+      "pass_": true
+    },
+    {
+      "name": "native/portal rora-frontend/ios",
+      "pass_": true
+    },
+    {
+      "name": "native/portal rora-admin-portal",
+      "pass_": true
+    },
+    {
+      "name": "native/portal backend-logic/priv-portal-dist",
+      "pass_": true
+    },
+    {
+      "name": "git deployment disabled rora-frontend/vercel.json",
+      "pass_": true
+    },
+    {
+      "name": "git deployment disabled rora-landing/vercel.json",
+      "pass_": true
+    },
+    {
+      "name": "git deployment disabled rora-waitlist/vercel.json",
+      "pass_": true
+    },
+    {
+      "name": "live base ancestor",
+      "pass_": true
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "checks": {
+    "CI": true,
+    "API rollback": true,
+    "health": true,
+    "web": true,
+    "legal notices": true,
+    "source": true,
+    "legal": true,
+    "catalog": true,
+    "removals": true,
+    "restore": true,
+    "version ios": true,
+    "version android": true
+  },
+  "pass": true
+}

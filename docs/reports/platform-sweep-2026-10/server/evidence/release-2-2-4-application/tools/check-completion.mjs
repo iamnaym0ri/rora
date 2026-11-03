@@ -1,0 +1,24 @@
+// Read-only local evidence gate before the owner-authorized prod-pin fast-forward.
+import fs from 'node:fs';
+const B='/home/iamnaym0ri/rora-ps-release224',R='77f4db665eb4de6f95fadad6780ce5315615ce01';
+const read=p=>JSON.parse(fs.readFileSync(B+'/'+p));
+const checks={};
+checks.migration=read('apply/catalog-after.json').pass;
+checks.ci=read('p0/ci-prewrite.json').ci.ok;
+const api=fs.readFileSync(B+'/deploy/api-deploy.jsonl','utf8').trim().split('\n').map(JSON.parse).find(x=>x.step==='PASS');
+checks.api=api?.deploymentId==='8876b7ef-3b43-4f0b-811d-3d58c1846bdd'&&api.health.deployedSha===R&&api.varsUnchanged&&api.unrelatedUnchanged;
+const web=read('web/after-provider.json');
+checks.web=web.production.id==='dpl_DVK1MgocjdsdkcXA2nmEwQeMa67j'&&web.production.sha===R&&web.production.state==='READY'&&Object.keys(web.hosts).length===3&&Object.values(web.hosts).every(h=>h.deploymentId===web.production.id);
+checks.webNotices=read('web/v-after.json').pass;
+const before=read('smoke/check-before.json'),after=read('smoke/check-after-deploy.json');
+checks.audience=after.pass&&after.fixtures.room.pass&&after.fixtures.channel.pass;
+checks.channelUnchanged=JSON.stringify(before.fixtures.channel.runtime.matrix)===JSON.stringify(after.fixtures.channel.runtime.matrix)&&JSON.stringify(before.fixtures.channel.http)===JSON.stringify(after.fixtures.channel.http);
+const removal=read('smoke/removals-after.json');
+checks.removals=removal.pass&&removal.steps.length===4&&removal.steps.every(s=>s.done&&s.last_error_code===null)&&removal.openCounts.length===0&&removal.originalObjects[0].n===0;
+checks.reversal=read('smoke/residue.json').pass;
+const transport=read('smoke/transport-final.json');checks.transport=transport.pass&&transport.health.workersAllOk&&transport.health.sha===R;
+const rail=read('deploy/rail-before-pin.json');
+checks.rail=rail.api.active.length===1&&rail.api.active[0].id===api.deploymentId&&rail.api.active[0].sha===R&&rail.apiVariablesFingerprint==='9606481ce9f8bc4e'&&rail.automaticApiTriggers===1&&rail.otherServices.find(s=>s.name==='adorable-analysis').active[0].startsWith('8cba9d56-433e-4431-b69b-ceab29cd781c:');
+const logs=read('smoke/api-logs-final.json');checks.resourcePathLogs=['media_cleanup_failed','Media cleanup will retry','23502','23514','authorize_owned_media'].every(p=>logs.patterns[p]===0);
+const out={at:new Date().toISOString(),release:R,checks,pass:Object.values(checks).every(x=>x===true)};
+fs.writeFileSync(B+'/smoke/completion-gate.json',JSON.stringify(out,null,2)+'\n');console.log(JSON.stringify(out,null,2));if(!out.pass)process.exitCode=1;
