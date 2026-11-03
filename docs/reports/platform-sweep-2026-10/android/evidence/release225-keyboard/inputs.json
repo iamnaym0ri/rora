@@ -1,0 +1,50 @@
+[
+  {
+    "sourceCommit": "3d0a69c030c86122562a070e5a701f20eb2cbb75",
+    "path": "docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-contract.json",
+    "sha256": "c06d126bc885a736ff6b6b03e4c94409e2146f3843fb96f2c5eb629814a185ee",
+    "usage": "hash-verified fixture only; new routes not deployed"
+  },
+  {
+    "sourceCommit": "3d0a69c030c86122562a070e5a701f20eb2cbb75",
+    "path": "docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-fixtures.json",
+    "sha256": "99abdbf9f268ed18ab7d0ac13b07ac0d5f2d341b4840bc248971a899493864c0",
+    "usage": "hash-verified fixture only; new routes not deployed"
+  },
+  {
+    "sourceCommit": "61dc04c42a098d625fa2b13a251028c16fd04422",
+    "path": "release225-overview.md",
+    "sha256": "722608d57c769b801e03c2ef829afb1eb0d31bec29491530cd973952cc91d134",
+    "matches": true
+  },
+  {
+    "sourceCommit": "61dc04c42a098d625fa2b13a251028c16fd04422",
+    "path": "context.md",
+    "sha256": "e7720d3ee4b16580f77a3a44095f5d435b76c7e25cbec6c17ddfa43a2cd16db4",
+    "matches": true
+  },
+  {
+    "sourceCommit": "61dc04c42a098d625fa2b13a251028c16fd04422",
+    "path": "evidence/release225-overview/verification.json",
+    "sha256": "74c73bb6c77626f42cfc64a34732b3decff16a61dfc4901b5f9e55e5ca51c426",
+    "matches": true
+  },
+  {
+    "sourceCommit": "61dc04c42a098d625fa2b13a251028c16fd04422",
+    "path": "evidence/release225-overview/browser-results.json",
+    "sha256": "30abf9759023a2a639f22046b18d67c8f56f7eacec92b880b1d84af5bbe6e937",
+    "matches": true
+  },
+  {
+    "sourceCommit": "61dc04c42a098d625fa2b13a251028c16fd04422",
+    "path": "evidence/release225-overview/phone-preservation.json",
+    "sha256": "824a1f0ea8ede6f22b96367023cab2f5999797688a40039d8189e372ae621732",
+    "matches": true
+  },
+  {
+    "sourceCommit": "61dc04c42a098d625fa2b13a251028c16fd04422",
+    "path": "legal-binding-request.json",
+    "sha256": "444a3bb7c07f41d14deb3f0a5a809344a5c924ffbc8b08500299159d365436ec",
+    "matches": true
+  }
+]

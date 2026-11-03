@@ -5,6 +5,8 @@ import { MobileBottomSheet } from "../../mobile/MobileOverlayPrimitives.jsx";
 import { X as XIcon, ChevronDown } from "lucide-react";
 import { fetchGifSearch, fetchGifTrending, mapGifProviderError } from "../lib/gifProviderClient.js";
 import LoadingState from "../../../components/LoadingState.jsx";
+import useMobileViewport from "../../mobile/useMobileViewport.js";
+import "./GifPickerModal.css";
 
 const GIF_PAGE_LIMIT = 24;
 const GIF_SEARCH_DEBOUNCE_MS = 200;
@@ -21,6 +23,8 @@ export default function GifPickerModal({
   // MobileBottomSheet) that its handle lifts higher, instead of the dialog.
   sheet = false,
 }) {
+  const { isPhone } = useMobileViewport();
+  const asSheet = sheet || isPhone;
   const [expanded, setExpanded] = useState(false);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
@@ -34,6 +38,7 @@ export default function GifPickerModal({
   const requestIdRef = useRef(0);
 
   const cancelInFlight = useCallback(() => {
+    requestIdRef.current += 1;
     if (abortRef.current) {
       abortRef.current.abort();
       abortRef.current = null;
@@ -100,17 +105,17 @@ export default function GifPickerModal({
   }, [cancelInFlight, enabled, open, query]);
 
   useEffect(() => {
-    if (!open) {
-      cancelInFlight();
-      return;
-    }
-
+    cancelInFlight();
+    if (!open || !enabled) return undefined;
+    setLoading(true);
+    setLoadingMore(false);
+    setNextPos(null);
     const timer = setTimeout(() => {
       void loadResults({ append: false, pos: null });
     }, GIF_SEARCH_DEBOUNCE_MS);
 
-    return () => clearTimeout(timer);
-  }, [cancelInFlight, loadResults, open, query]);
+    return () => { clearTimeout(timer); cancelInFlight(); };
+  }, [cancelInFlight, enabled, loadResults, open, query]);
 
   const resetPicker = useCallback(() => {
     setQuery("");
@@ -125,27 +130,27 @@ export default function GifPickerModal({
     if (!open) {
       // A sheet keeps its page while it slides away and starts fresh when it
       // next opens; it owns its own Escape and Back.
-      if (!sheet) resetPicker();
+      if (!asSheet) resetPicker();
       return;
     }
-    if (sheet) return;
+    if (asSheet) return;
 
     const onEscape = (event) => {
       if (event.key === "Escape") onClose?.();
     };
     window.addEventListener("keydown", onEscape);
     return () => window.removeEventListener("keydown", onEscape);
-  }, [open, onClose, sheet, resetPicker]);
+  }, [open, onClose, asSheet, resetPicker]);
   useEffect(() => {
-    if (!sheet || !open) return;
+    if (!asSheet || !open) return;
     resetPicker();
     setExpanded(false);
-  }, [open, sheet, resetPicker]);
-  useDismissLayer(Boolean(open) && !sheet, onClose);
+  }, [open, asSheet, resetPicker]);
+  useDismissLayer(Boolean(open) && !asSheet, onClose);
   // The shared focus contract (its own Escape handler stays): focus moves in on
   // open and back to the composer on close, and what is behind is inert.
   const cardRef = useRef(null);
-  useModalFocus({ active: Boolean(open) && !sheet, containerRef: cardRef });
+  useModalFocus({ active: Boolean(open) && !asSheet, containerRef: cardRef });
 
   useEffect(() => {
     if (!open) return;
@@ -155,7 +160,7 @@ export default function GifPickerModal({
     return () => clearInterval(timer);
   }, [cooldownUntil, open]);
 
-  if (!open && !sheet) return null;
+  if (!open && !asSheet) return null;
 
   const now = clockTick;
   const cooldownMs = Math.max(0, Number(cooldownUntil || 0) - now);
@@ -220,7 +225,7 @@ export default function GifPickerModal({
           </>
         );
 
-  if (sheet) {
+  if (asSheet) {
     return (
       <MobileBottomSheet open={Boolean(open)} onClose={onClose} title="GIF Picker" labelledBy="main-gif-sheet-title"
         expandable expanded={expanded} onExpandedChange={setExpanded} containViewport className="main-gif-sheet">

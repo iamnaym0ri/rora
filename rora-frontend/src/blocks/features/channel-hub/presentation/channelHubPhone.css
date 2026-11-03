@@ -237,7 +237,7 @@
   transition: transform .26s cubic-bezier(.32, .72, 0, 1), height .26s cubic-bezier(.32, .72, 0, 1);
   animation: ch-sheet-rise .32s cubic-bezier(.32, .72, 0, 1);
 }
-.ch-phone .main-mobile-sheet.main-gif-sheet:is(.is-expanded, .is-keyboard-anchored) { height: 80%; }
+.ch-phone .main-mobile-sheet.main-gif-sheet.is-expanded { height: 80%; }
 .ch-phone .main-mobile-sheet.main-gif-sheet.is-closing { animation: none; }
 .ch-phone .main-gif-sheet .main-mobile-sheet-handle {
   align-self: center; display: grid; place-items: center; flex: none; width: 104px; min-width: 0; height: 28px; min-height: 0; padding: 0;
@@ -252,15 +252,11 @@
 }
 .ch-phone .main-gif-sheet .main-mobile-sheet-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
 .ch-phone .main-gif-sheet .main-mobile-sheet-body > input {
-  flex: none; display: block; width: 100%; min-height: 44px; margin: 0; padding: 0 16px;
+  flex: none; display: block; width: 100%; min-height: 48px; margin: 0; padding: 0 16px;
   border: 1px solid var(--sbw-line-strong); border-radius: 999px; background: var(--sbw-sunken); color: var(--sbw-text); font: 16px/1.2 var(--sbw-font-ui);
 }
 .ch-phone .main-gif-sheet .main-mobile-sheet-body > input::placeholder { color: var(--sbw-text-dim); opacity: 1; }
 .ch-phone .main-gif-sheet .main-mobile-sheet-body > input:focus { outline: none; border-color: var(--sbw-text); }
-/* Above the keyboard the search sits on the sheet's own colour (Main's
- * toolbar halo is pure black); the second shadow fills the band beneath it,
- * so no GIF shows past its rounded ends. */
-.ch-phone .main-gif-sheet .main-mobile-sheet-body > input[data-keyboard-toolbar="true"] { box-shadow: 0 0 0 8px var(--sbw-panel), 0 32px 0 32px var(--sbw-panel); }
 .ch-phone .main-gif-sheet .main-gif-grid {
   flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
   /* max-content rows: a scrolling grid has no free height, so auto rows

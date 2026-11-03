@@ -375,9 +375,8 @@
 .main-recipe-media-pages > div { flex:0 0 100%; min-width:0; scroll-snap-align:start; }
 .main-recipe-media-pages img, .main-recipe-media-pages video { width:100%; height:auto; max-height:65dvh; object-fit:contain; }
 
-/* Round 3: the full surface stays behind the keyboard, while its field/Send
-   form a small toolbar. Fixed children must not inherit an animation-created
-   containing block or the sheet's translucent backdrop filter. */
+/* The shared keyboard controller freezes the surface height and lifts the
+   whole sheet. The existing body scrollport retains its composer/footer. */
 @media (max-width: 599.98px) {
   .main-shell-root.is-phone .main-share-sheet-overlay,
   .rora-verse-runtime.is-phone .main-share-sheet-overlay { z-index: calc(var(--mobile-overlay-z, 3200) + 30); }
@@ -387,8 +386,6 @@
     animation: none; transform: none; backdrop-filter: none; -webkit-backdrop-filter: none;
     margin-bottom: 0;
   }
-  [data-keyboard-toolbar="true"] { background: #000; border-radius: 12px; box-shadow: 0 0 0 8px #000; }
-  .main-share-recipient-picker:has(> [data-keyboard-toolbar="true"]) { padding-top: 54px; }
   .main-mobile-sheet-layer.is-bottom {
     height: var(--sheet-layout-height, 100svh);
     --mobile-keyboard-inset: 0px;

@@ -1,0 +1,595 @@
+{
+  "evidence": "isolated Chromium with synthetic visual viewport; not physical keyboard certification",
+  "cases": [
+    {
+      "mode": "main",
+      "before": {
+        "sheet": {
+          "x": 0,
+          "y": 420,
+          "width": 384,
+          "height": 412,
+          "top": 420,
+          "right": 384,
+          "bottom": 832,
+          "left": 0
+        },
+        "field": {
+          "x": 13,
+          "y": 776,
+          "width": 275.546875,
+          "height": 48,
+          "top": 776,
+          "right": 288.546875,
+          "bottom": 824,
+          "left": 13
+        },
+        "background": {
+          "x": 0,
+          "y": 0,
+          "width": 384,
+          "height": 400,
+          "top": 0,
+          "right": 384,
+          "bottom": 400,
+          "left": 0
+        },
+        "docScroll": 0,
+        "pinned": 0,
+        "translate": ""
+      },
+      "keyboard": {
+        "sheet": {
+          "x": 0,
+          "y": 100,
+          "width": 384,
+          "height": 412,
+          "top": 100,
+          "right": 384,
+          "bottom": 512,
+          "left": 0
+        },
+        "field": {
+          "x": 13,
+          "y": 456,
+          "width": 275.546875,
+          "height": 48,
+          "top": 456,
+          "right": 288.546875,
+          "bottom": 504,
+          "left": 13
+        },
+        "background": {
+          "x": 0,
+          "y": 0,
+          "width": 384,
+          "height": 400,
+          "top": 0,
+          "right": 384,
+          "bottom": 400,
+          "left": 0
+        },
+        "docScroll": 0,
+        "pinned": 0,
+        "translate": "0px -320px"
+      },
+      "scroll": {
+        "top": 200,
+        "height": 264,
+        "total": 972
+      },
+      "restored": {
+        "sheet": {
+          "x": 0,
+          "y": 420,
+          "width": 384,
+          "height": 412,
+          "top": 420,
+          "right": 384,
+          "bottom": 832,
+          "left": 0
+        },
+        "field": {
+          "x": 13,
+          "y": 776,
+          "width": 275.546875,
+          "height": 48,
+          "top": 776,
+          "right": 288.546875,
+          "bottom": 824,
+          "left": 13
+        },
+        "background": {
+          "x": 0,
+          "y": 0,
+          "width": 384,
+          "height": 400,
+          "top": 0,
+          "right": 384,
+          "bottom": 400,
+          "left": 0
+        },
+        "docScroll": 0,
+        "pinned": 0,
+        "translate": ""
+      },
+      "cleanup": {
+        "inert": 0,
+        "overflow": "",
+        "translate": 0
+      }
+    },
+    {
+      "mode": "reader",
+      "before": {
+        "sheet": {
+          "x": 0,
+          "y": 420,
+          "width": 384,
+          "height": 412,
+          "top": 420,
+          "right": 384,
+          "bottom": 832,
+          "left": 0
+        },
+        "field": {
+          "x": 16,
+          "y": 770,
+          "width": 267.4375,
+          "height": 54,
+          "top": 770,
+          "right": 283.4375,
+          "bottom": 824,
+          "left": 16
+        },
+        "background": {
+          "x": 0,
+          "y": 0,
+          "width": 384,
+          "height": 440,
+          "top": 0,
+          "right": 384,
+          "bottom": 440,
+          "left": 0
+        },
+        "docScroll": 0,
+        "pinned": 0,
+        "translate": ""
+      },
+      "keyboard": {
+        "sheet": {
+          "x": 0,
+          "y": 100,
+          "width": 384,
+          "height": 412,
+          "top": 100,
+          "right": 384,
+          "bottom": 512,
+          "left": 0
+        },
+        "field": {
+          "x": 16,
+          "y": 450,
+          "width": 267.4375,
+          "height": 54,
+          "top": 450,
+          "right": 283.4375,
+          "bottom": 504,
+          "left": 16
+        },
+        "background": {
+          "x": 0,
+          "y": 0,
+          "width": 384,
+          "height": 440,
+          "top": 0,
+          "right": 384,
+          "bottom": 440,
+          "left": 0
+        },
+        "docScroll": 0,
+        "pinned": 0,
+        "translate": "0px -320px"
+      },
+      "scroll": {
+        "top": 200,
+        "height": 262,
+        "total": 1748
+      },
+      "restored": {
+        "sheet": {
+          "x": 0,
+          "y": 420,
+          "width": 384,
+          "height": 412,
+          "top": 420,
+          "right": 384,
+          "bottom": 832,
+          "left": 0
+        },
+        "field": {
+          "x": 16,
+          "y": 770,
+          "width": 267.4375,
+          "height": 54,
+          "top": 770,
+          "right": 283.4375,
+          "bottom": 824,
+          "left": 16
+        },
+        "background": {
+          "x": 0,
+          "y": 0,
+          "width": 384,
+          "height": 440,
+          "top": 0,
+          "right": 384,
+          "bottom": 440,
+          "left": 0
+        },
+        "docScroll": 0,
+        "pinned": 0,
+        "translate": ""
+      },
+      "cleanup": {
+        "inert": 0,
+        "overflow": "",
+        "translate": 0
+      }
+    },
+    {
+      "mode": "showcase",
+      "before": {
+        "sheet": {
+          "x": 0,
+          "y": 420,
+          "width": 384,
+          "height": 412,
+          "top": 420,
+          "right": 384,
+          "bottom": 832,
+          "left": 0
+        },
+        "field": {
+          "x": 16,
+          "y": 770,
+          "width": 267.4375,
+          "height": 54,
+          "top": 770,
+          "right": 283.4375,
+          "bottom": 824,
+          "left": 16
+        },
+        "background": {
+          "x": 0,
+          "y": 0,
+          "width": 384,
+          "height": 440,
+          "top": 0,
+          "right": 384,
+          "bottom": 440,
+          "left": 0
+        },
+        "docScroll": 0,
+        "pinned": 0,
+        "translate": ""
+      },
+      "keyboard": {
+        "sheet": {
+          "x": 0,
+          "y": 100,
+          "width": 384,
+          "height": 412,
+          "top": 100,
+          "right": 384,
+          "bottom": 512,
+          "left": 0
+        },
+        "field": {
+          "x": 16,
+          "y": 450,
+          "width": 267.4375,
+          "height": 54,
+          "top": 450,
+          "right": 283.4375,
+          "bottom": 504,
+          "left": 16
+        },
+        "background": {
+          "x": 0,
+          "y": 0,
+          "width": 384,
+          "height": 440,
+          "top": 0,
+          "right": 384,
+          "bottom": 440,
+          "left": 0
+        },
+        "docScroll": 0,
+        "pinned": 0,
+        "translate": "0px -320px"
+      },
+      "scroll": {
+        "top": 200,
+        "height": 262,
+        "total": 1748
+      },
+      "restored": {
+        "sheet": {
+          "x": 0,
+          "y": 420,
+          "width": 384,
+          "height": 412,
+          "top": 420,
+          "right": 384,
+          "bottom": 832,
+          "left": 0
+        },
+        "field": {
+          "x": 16,
+          "y": 770,
+          "width": 267.4375,
+          "height": 54,
+          "top": 770,
+          "right": 283.4375,
+          "bottom": 824,
+          "left": 16
+        },
+        "background": {
+          "x": 0,
+          "y": 0,
+          "width": 384,
+          "height": 440,
+          "top": 0,
+          "right": 384,
+          "bottom": 440,
+          "left": 0
+        },
+        "docScroll": 0,
+        "pinned": 0,
+        "translate": ""
+      },
+      "cleanup": {
+        "inert": 0,
+        "overflow": "",
+        "translate": 0
+      }
+    },
+    {
+      "mode": "gif",
+      "before": {
+        "sheet": {
+          "x": 0,
+          "y": 420,
+          "width": 384,
+          "height": 412,
+          "top": 420,
+          "right": 384,
+          "bottom": 832,
+          "left": 0
+        },
+        "field": {
+          "x": 13,
+          "y": 530,
+          "width": 358,
+          "height": 48,
+          "top": 530,
+          "right": 371,
+          "bottom": 578,
+          "left": 13
+        },
+        "background": {
+          "x": 0,
+          "y": 0,
+          "width": 384,
+          "height": 400,
+          "top": 0,
+          "right": 384,
+          "bottom": 400,
+          "left": 0
+        },
+        "docScroll": 0,
+        "pinned": 0,
+        "translate": ""
+      },
+      "keyboard": {
+        "sheet": {
+          "x": 0,
+          "y": 100,
+          "width": 384,
+          "height": 412,
+          "top": 100,
+          "right": 384,
+          "bottom": 512,
+          "left": 0
+        },
+        "field": {
+          "x": 13,
+          "y": 210,
+          "width": 358,
+          "height": 48,
+          "top": 210,
+          "right": 371,
+          "bottom": 258,
+          "left": 13
+        },
+        "background": {
+          "x": 0,
+          "y": 0,
+          "width": 384,
+          "height": 400,
+          "top": 0,
+          "right": 384,
+          "bottom": 400,
+          "left": 0
+        },
+        "docScroll": 0,
+        "pinned": 0,
+        "translate": "0px -320px"
+      },
+      "scroll": {
+        "top": 200,
+        "height": 172,
+        "total": 824
+      },
+      "restored": {
+        "sheet": {
+          "x": 0,
+          "y": 420,
+          "width": 384,
+          "height": 412,
+          "top": 420,
+          "right": 384,
+          "bottom": 832,
+          "left": 0
+        },
+        "field": {
+          "x": 13,
+          "y": 530,
+          "width": 358,
+          "height": 48,
+          "top": 530,
+          "right": 371,
+          "bottom": 578,
+          "left": 13
+        },
+        "background": {
+          "x": 0,
+          "y": 0,
+          "width": 384,
+          "height": 400,
+          "top": 0,
+          "right": 384,
+          "bottom": 400,
+          "left": 0
+        },
+        "docScroll": 0,
+        "pinned": 0,
+        "translate": ""
+      },
+      "cleanup": {
+        "inert": 0,
+        "overflow": "",
+        "translate": 0
+      }
+    },
+    {
+      "mode": "hub",
+      "before": {
+        "sheet": {
+          "x": 0,
+          "y": 420,
+          "width": 384,
+          "height": 412,
+          "top": 420,
+          "right": 384,
+          "bottom": 832,
+          "left": 0
+        },
+        "field": {
+          "x": 16,
+          "y": 504,
+          "width": 352,
+          "height": 48,
+          "top": 504,
+          "right": 368,
+          "bottom": 552,
+          "left": 16
+        },
+        "background": {
+          "x": 0,
+          "y": 0,
+          "width": 384,
+          "height": 400,
+          "top": 0,
+          "right": 384,
+          "bottom": 400,
+          "left": 0
+        },
+        "docScroll": 0,
+        "pinned": 0,
+        "translate": ""
+      },
+      "keyboard": {
+        "sheet": {
+          "x": 0,
+          "y": 100,
+          "width": 384,
+          "height": 412,
+          "top": 100,
+          "right": 384,
+          "bottom": 512,
+          "left": 0
+        },
+        "field": {
+          "x": 16,
+          "y": 184,
+          "width": 352,
+          "height": 48,
+          "top": 184,
+          "right": 368,
+          "bottom": 232,
+          "left": 16
+        },
+        "background": {
+          "x": 0,
+          "y": 0,
+          "width": 384,
+          "height": 400,
+          "top": 0,
+          "right": 384,
+          "bottom": 400,
+          "left": 0
+        },
+        "docScroll": 0,
+        "pinned": 0,
+        "translate": "0px -320px"
+      },
+      "scroll": {
+        "top": 200,
+        "height": 202,
+        "total": 2152
+      },
+      "restored": {
+        "sheet": {
+          "x": 0,
+          "y": 420,
+          "width": 384,
+          "height": 412,
+          "top": 420,
+          "right": 384,
+          "bottom": 832,
+          "left": 0
+        },
+        "field": {
+          "x": 16,
+          "y": 504,
+          "width": 352,
+          "height": 48,
+          "top": 504,
+          "right": 368,
+          "bottom": 552,
+          "left": 16
+        },
+        "background": {
+          "x": 0,
+          "y": 0,
+          "width": 384,
+          "height": 400,
+          "top": 0,
+          "right": 384,
+          "bottom": 400,
+          "left": 0
+        },
+        "docScroll": 0,
+        "pinned": 0,
+        "translate": ""
+      },
+      "cleanup": {
+        "inert": 0,
+        "overflow": "",
+        "translate": 0
+      }
+    }
+  ]
+}

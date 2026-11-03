@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import useBodyScrollLock from "../../main/mobile/useBodyScrollLock.js";
+import useAnchoredSheetKeyboard from "../../main/mobile/useAnchoredSheetKeyboard.js";
 
 const SHEET_EXIT_MS = 180;
 const FOCUSABLE_SELECTOR = [
@@ -154,6 +155,7 @@ export default function AestheticBottomSheet({
 
   closeRef.current = onClose;
   useBodyScrollLock(present);
+  useAnchoredSheetKeyboard(cardRef, present, mountNode);
 
   // Retain the portal just long enough to render its exit transition. Callers
   // that unmount the component outright still get safe cleanup; callers that

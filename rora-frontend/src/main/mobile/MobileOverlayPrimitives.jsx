@@ -100,7 +100,7 @@ export function MobileBottomSheet({
   const phaseRef = useRef(open ? "open" : "closed");
   const [phase, setPhase] = useState(open ? "open" : "closed");
   const overlayRoot = useMobileOverlayRoot(true, portalToBody);
-  useAnchoredSheetKeyboard(sectionRef, phase === "open" && placement === "bottom", overlayRoot.mountNode);
+  useAnchoredSheetKeyboard(sectionRef, phase !== "closed" && placement === "bottom", overlayRoot.mountNode);
   const canExpand = expandable && placement === "bottom";
   const canSwipe = (dismissible && swipeToClose) || canExpand;
   const resizeDetents = canExpand && resizeWithHandle;

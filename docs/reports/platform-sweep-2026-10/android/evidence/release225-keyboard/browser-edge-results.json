@@ -1,0 +1,82 @@
+{
+  "modal": {
+    "sheet": {
+      "x": 0,
+      "y": 8,
+      "width": 384,
+      "height": 382,
+      "top": 8,
+      "right": 384,
+      "bottom": 390,
+      "left": 0
+    },
+    "field": {
+      "x": 19,
+      "y": 334,
+      "width": 346,
+      "height": 48,
+      "top": 334,
+      "right": 365,
+      "bottom": 382,
+      "left": 19
+    },
+    "scroll": 154,
+    "doc": 0
+  },
+  "selected": {
+    "provider": "giphy",
+    "providerId": "shapes-0",
+    "type": "gif",
+    "inert": 0
+  },
+  "closedSearchIgnored": true,
+  "failureRecovered": true,
+  "aestheticBefore": {
+    "x": 0,
+    "y": 124.8125,
+    "width": 384,
+    "height": 707.1875,
+    "top": 124.8125,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "aesthetic": {
+    "sheet": {
+      "x": 0,
+      "y": 8,
+      "width": 384,
+      "height": 504,
+      "top": 8,
+      "right": 384,
+      "bottom": 512,
+      "left": 0
+    },
+    "field": {
+      "x": 16,
+      "y": 442,
+      "width": 352,
+      "height": 54,
+      "top": 442,
+      "right": 368,
+      "bottom": 496,
+      "left": 16
+    },
+    "scroll": 200,
+    "doc": 0
+  },
+  "aestheticAfter": {
+    "x": 0,
+    "y": 124.8125,
+    "width": 384,
+    "height": 707.1875,
+    "top": 124.8125,
+    "right": 384,
+    "bottom": 832,
+    "left": 0
+  },
+  "aestheticCleanup": {
+    "inert": 0,
+    "runtimeLock": false
+  }
+}

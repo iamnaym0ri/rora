@@ -686,3 +686,8 @@ Installed/live scopedpasses:732canonicalimage200/renderedblobhashmatch;740stage2
 ## Release 2.2.5 Overview chunk — 3 November 2026
 
 Owner hold-lift starts the walkthrough package. W-15 client image presentation partially fixed; server predefined-image projection remains. W-16 single scroll owner and4+2controls, W-17 direct Overview entry/return implemented on source.12/12 focused tests,lint0errors,browser widths360/384/430,guarded ordinary build and357legal bindings pass. No bound-file delta; BOUND FILES FINAL:no for wholepackage. Actual A16 oldscroll failure reproduced read-only; all6currentdrafts/session/push exact; R2.2.4 remains installed. No new physical/review/owneracceptance claim. PS-3.17/PS-3.11remainin_progress. MAIN UI TOUCHED: Overviewimages,panelcontrols/scroll,directentry/return W-15..17. Skills:rora-android-phone,playwright. See release225-overview.md and evidence/release225-overview/. Next GIF/sharedkeyboard,W-21/W-23; W-18last.
+
+
+## 2.2.5 shared keyboard / GIF picker checkpoint
+
+Base61dc04c4; W02/W11 source and isolated browser fixes, PS-3.17 remains in_progress. Node10/10, focusedlint0errors, ordinaryguardedbuildPASS,357legalbindingsexact. No phone, social action, install or independent review. GIF sending W10 remains open. Details: release225-keyboard.md and evidence/release225-keyboard/.

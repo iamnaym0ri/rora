@@ -1,0 +1,60 @@
+async page => {
+  const check = (ok, label) => { if (!ok) throw Error(label); };
+  await page.goto('http://127.0.0.1:5187/tests/fixtures/sweep225-keyboard.html?surface=modal');
+  await page.getByRole('button', { name: 'Open fixture', exact: true }).click();
+  const field = page.getByRole('textbox', { name: 'Editor' });
+  await field.fill('Retained fixture editor');
+  await page.evaluate(() => window.fixtureKeyboard(390));
+  await page.waitForFunction(() => {
+    const s = document.querySelector('.main-surface-modal-card').getBoundingClientRect(), f = document.querySelector('textarea').getBoundingClientRect();
+    return s.top >= 0 && s.bottom <= 391 && f.top >= s.top && f.bottom <= s.bottom;
+  });
+  const modal = await page.evaluate(() => ({ sheet: document.querySelector('.main-surface-modal-card').getBoundingClientRect().toJSON(), field: document.querySelector('textarea').getBoundingClientRect().toJSON(), scroll: document.querySelector('.main-surface-modal-body').scrollTop, doc: document.scrollingElement.scrollTop }));
+  check(modal.doc === 0 && modal.scroll > 0, 'only body reveals editor');
+  check(await field.inputValue() === 'Retained fixture editor', 'editor value preserved');
+  await page.getByRole('button', { name: 'Close modal', exact: true }).click();
+  await page.waitForFunction(() => !document.querySelector('[inert]'));
+  await page.evaluate(() => window.fixtureKeyboard(832));
+
+  await page.goto('http://127.0.0.1:5187/tests/fixtures/sweep225-keyboard.html?surface=gif');
+  await page.getByRole('button', { name: 'Open fixture', exact: true }).click();
+  const search = page.getByRole('textbox', { name: 'Search GIFs' });
+  await search.fill('slow');
+  await page.waitForFunction(() => window.fixturePending.length === 1);
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.waitForFunction(() => !document.querySelector('.main-mobile-sheet'));
+  await page.evaluate(() => window.fixturePending.splice(0).forEach(resolve => resolve()));
+  await page.getByRole('button', { name: 'Open fixture', exact: true }).click();
+  await page.getByRole('button', { name: 'trending rectangle 0', exact: true }).waitFor();
+  check(await search.inputValue() === '', 'reopen starts clean');
+  check(await page.getByRole('button', { name: 'slow rectangle 0', exact: true }).count() === 0, 'closed request cannot populate reopened picker');
+  await search.fill('fail');
+  await page.getByText('GIF search failed.', { exact: true }).waitFor();
+  await search.fill('shapes');
+  await page.getByRole('button', { name: 'shapes rectangle 0', exact: true }).click();
+  await page.waitForFunction(() => !document.querySelector('.main-mobile-sheet'));
+  const selected = await page.evaluate(() => ({ provider: window.fixtureSelection.provider, providerId: window.fixtureSelection.providerId, type: window.fixtureSelection.type, inert: document.querySelectorAll('[inert]').length }));
+  check(selected.providerId === 'shapes-0' && selected.provider === 'giphy' && selected.type === 'gif' && selected.inert === 0, 'selection identity and close cleanup');
+  await page.goto('http://127.0.0.1:5187/tests/fixtures/sweep225-keyboard.html?surface=aesthetic');
+  await page.getByRole('button', { name: 'Open fixture', exact: true }).click();
+  await page.waitForFunction(() => document.querySelector('.av-sheet')?.dataset.state === 'open' && document.querySelector('.av-sheet__card').getAnimations().every(a => a.playState === 'finished'));
+  const aestheticBefore = await page.locator('.av-sheet__card').evaluate(el => el.getBoundingClientRect().toJSON());
+  await page.getByRole('textbox', { name: 'Comment', exact: true }).focus();
+  await page.evaluate(() => window.fixtureKeyboard(512));
+  await page.waitForFunction(() => Math.abs(document.querySelector('.av-sheet__card').getBoundingClientRect().bottom - 512) < 1);
+  const aesthetic = await page.evaluate(() => {
+    const rect = selector => document.querySelector(selector).getBoundingClientRect().toJSON();
+    const body = document.querySelector('.av-sheet__body'); body.scrollTop = 200;
+    return { sheet: rect('.av-sheet__card'), field: rect('textarea'), scroll: body.scrollTop, doc: document.scrollingElement.scrollTop };
+  });
+  check(aesthetic.sheet.top >= 0 && aesthetic.field.bottom <= 512 && aesthetic.scroll > 0 && aesthetic.doc === 0, 'Aesthetic expanded surface clamps with internal scroll and visible field');
+  await page.evaluate(() => window.fixtureKeyboard(832));
+  await page.waitForFunction(() => !document.querySelector('.av-sheet__card').classList.contains('is-keyboard-anchored'));
+  const aestheticAfter = await page.locator('.av-sheet__card').evaluate(el => el.getBoundingClientRect().toJSON());
+  check(Math.abs(aestheticBefore.height - aestheticAfter.height) < 1, 'Aesthetic resting size restored');
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.waitForFunction(() => !document.querySelector('.av-sheet'));
+  const aestheticCleanup = await page.evaluate(() => ({ inert: document.querySelectorAll('[inert]').length, runtimeLock: document.querySelector('[data-av-sheet-open]') !== null }));
+  check(aestheticCleanup.inert === 0 && !aestheticCleanup.runtimeLock, 'Aesthetic stack and runtime isolation restored');
+  return { modal, selected, closedSearchIgnored: true, failureRecovered: true, aestheticBefore, aesthetic, aestheticAfter, aestheticCleanup };
+}

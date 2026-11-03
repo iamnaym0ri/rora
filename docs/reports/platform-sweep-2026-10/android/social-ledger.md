@@ -223,3 +223,8 @@ Release2.2.4 FINAL DISPOSITION: room/post content reversed; no new local draft/s
 ## Release 2.2.5 — Overview read-only reproduction, 3 November 2026
 
 android-mw03mkz6-lh11o.a2: account30; no social action or new test content. Own lock22:47:19Z, launched from Home; native Overview/Open panel/swipe/Close only. Before22:48:01.760Z/after22:49:35.862Z: current6drafts exact,0actions/0mutations; journal/mirror750f941120e831f3eef3e3bbf88afc97c0aa65faeaad4d20052ed5859ea3a63a; session/push exact. InstalledR77f4db66/APKb86fd448 unchanged. Fresh six-row baseline honored; historical eight-row snapshot not restored. No upload/filepick/report/call/account/network/accessibility/useremail. Home restored; keyboard hidden; lock released22:49:36Z/no forward. Reversals owed:0. Prior IDs and recovery seeds remain untouched. Summary: evidence/release225-overview/phone-preservation.json; full report release225-overview.md. New client code not installed.
+
+
+## android-mw1aun3h-0u5jc / 2.2.5 keyboard and picker
+
+No phone or production interaction. No SWEEP-SOCIAL mutation, upload, report, account/network/accessibility change; no reversal owed. Browser fixtures use generated geometric data images and deny mutations. Historical A16 preservation remains #1870, not a fresh read.

@@ -1,5 +1,5 @@
 {
-  "base": "b952e78b985f40959272db6eae002acd9f94ec17",
+  "base": "61dc04c42a098d625fa2b13a251028c16fd04422",
   "mergedServer": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
   "activationAllowed": false,
   "files": {
@@ -126,6 +126,12 @@
     "cs6-hub-receipt": {
       "version": "cs6-hub-receipt-2026-11-01.3",
       "sha256": "bafe2615f1b94351d9cabf8c3f6db4b7081162db3a2fb6dfbc5a3d1f066dd016"
+    },
+    "walkthrough-225": {
+      "version": "walkthrough-2026-11-03.1",
+      "sha256": "c06d126bc885a736ff6b6b03e4c94409e2146f3843fb96f2c5eb629814a185ee",
+      "source": "3d0a69c030c86122562a070e5a701f20eb2cbb75",
+      "usage": "fixture only; new routes not deployed"
     }
   },
   "newFiles": {
@@ -135,6 +141,6 @@
     "rora-frontend/src/verses/useAuthoredPosts.js": "80fb479ad90af60d15013328e73027aac909b661a23a4ee39f240043d95894b7",
     "rora-frontend/src/platform/stageTransport.js": "3838c714e6e946c45bb73d3f2e612e8fe0ed657cac80361e812c1d3533734a68"
   },
-  "note": "W-15/W-16/W-17 change no bound file.357bindings match current source. Eight CRLF working copies normalized to already-bound LF Git bytes, with no Git content delta. Remaining2.2.5 work may touch bound files; keep request current.",
-  "deltaReviewBase": "b952e78b985f40959272db6eae002acd9f94ec17"
+  "note": "W-02/W-11 shared sheet keyboard and GIF picker work changes no bound file; all357 bindings exact. No intermediate refresh requested. BOUND FILES FINAL: no for whole2.2.5; W-10 and later consumers may touch bound files.",
+  "deltaReviewBase": "61dc04c42a098d625fa2b13a251028c16fd04422"
 }

@@ -1,0 +1,65 @@
+{
+  "base": "61dc04c42a098d625fa2b13a251028c16fd04422",
+  "kind": "client-work; source and isolated fixture only",
+  "nodeTests": {
+    "passed": 10,
+    "failed": 0,
+    "files": [
+      "src/main/mobile/anchoredSheetKeyboard.test.mjs",
+      "src/platform/nativeKeyboard.reader.test.mjs",
+      "src/platform/verseKeyboardBack.test.mjs"
+    ]
+  },
+  "focusedLint": {
+    "errors": 0,
+    "warnings": 1,
+    "warningScope": "development-only fixture Fast Refresh exports"
+  },
+  "browser": {
+    "halfSheetSurfaces": [
+      "main",
+      "reader",
+      "showcase",
+      "gif",
+      "hub"
+    ],
+    "expandedSurfaces": [
+      "modal",
+      "aesthetic"
+    ],
+    "syntheticViewport": true,
+    "backgroundScroll": 0,
+    "lateSearchIgnored": true,
+    "closedSearchIgnored": true,
+    "providerErrorRecovered": true,
+    "providerIdentityPreserved": true,
+    "physicalKeyboardCertified": false
+  },
+  "ordinaryBuild": {
+    "checkGo": true,
+    "passed": true,
+    "cpIsolationChecks": 17,
+    "cpOperationsPassed": 18,
+    "cpFreezeChecks": 9813,
+    "viteModules": 2996,
+    "privatePlaneTextAssets": 94,
+    "forbiddenMatches": 0,
+    "entry": "index-BjiscJ2Z.js",
+    "postBuildProductEdits": false
+  },
+  "legalBindings": {
+    "matched": 357,
+    "activationAllowed": false,
+    "boundFileDelta": false
+  },
+  "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "fixtureMarkersInDist": 0,
+  "guardedSites": 3,
+  "serverFixtureSource": "3d0a69c030c86122562a070e5a701f20eb2cbb75",
+  "serverMerged": false,
+  "independentlyReviewed": false,
+  "newSourceInstalled": false,
+  "phoneTouched": false,
+  "socialActions": 0,
+  "ownerAccepted": false
+}
