@@ -1094,3 +1094,18 @@ Both new items reversed; all7 recoveryrows/pushhashes intact; MainFeed/WDAstop.
 732 proposedverified;740verified live evidence added. Overall release/PS3.11/
 PS3.26 reconciliation remains server-owned; no store or seal claim.
 See [receipt](release224-iphone-receipt.md) and evidence/release224/.
+
+
+## 3 November 2026 — 2.2.5 W-06 native source
+
+Owner lifted the walkthrough hold. Prior idle handoff #1861 was already delivered.
+Native0a7ac8fc2 adds www Associated Domains, updates the signed-build check and
+arms cold-link delivery before window presentation. One guarded Xcode26.3/SDK26.2
+signed build succeeds; strict signature, three domains, SIWA/AgeRange retained,
+154/154 unchanged client assets,16/16 existing link tests. No install.
+New PS-FUNC-IOS-741 P2 (W-06) stays open overall: www AASA redirects307 and shared
+client omits www; server/android companion changes plus phone frames remain.
+Fresh phone was SpringBoard/no Rora page; no input/activation or social action,
+WDA stopped. W-02/W-11/W-25/W-27/C-731 and one final-client parity remain pending
+safe phone readiness. No Main UI edit or owner acceptance.
+See [report](release225-universal-links.md) and evidence/release225-w06/.

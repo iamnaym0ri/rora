@@ -1,0 +1,110 @@
+{
+  "at": "2026-11-03T22:51:27.101921+00:00",
+  "method": "passive public HTTPS GET; not phone proof",
+  "expectedAppIdentifier": "9W8CN9V8NR.com.rorasocial.app",
+  "origins": [
+    {
+      "url": "https://rorasocial.com/.well-known/apple-app-site-association",
+      "curlExit": 0,
+      "redirectsFollowed": false,
+      "status": 200,
+      "content-type": "application/json",
+      "bodySha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2",
+      "expectedAppPresent": true,
+      "components": [
+        [
+          {
+            "/": "/app"
+          },
+          {
+            "/": "/s/*",
+            "?": {
+              "rora_web": "1"
+            },
+            "exclude": true,
+            "comment": "MAIN-B5: the web-open copy of a share link stays in the browser"
+          },
+          {
+            "/": "/s/*"
+          },
+          {
+            "/": "/verse/*"
+          },
+          {
+            "/": "/join/*"
+          },
+          {
+            "/": "/profile/*"
+          },
+          {
+            "/": "/main/*"
+          },
+          {
+            "/": "/showcase/*"
+          },
+          {
+            "/": "/p/*"
+          }
+        ]
+      ],
+      "associationReady": true
+    },
+    {
+      "url": "https://app.rorasocial.com/.well-known/apple-app-site-association",
+      "curlExit": 0,
+      "redirectsFollowed": false,
+      "status": 200,
+      "content-type": "application/json",
+      "bodySha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2",
+      "expectedAppPresent": true,
+      "components": [
+        [
+          {
+            "/": "/app"
+          },
+          {
+            "/": "/s/*",
+            "?": {
+              "rora_web": "1"
+            },
+            "exclude": true,
+            "comment": "MAIN-B5: the web-open copy of a share link stays in the browser"
+          },
+          {
+            "/": "/s/*"
+          },
+          {
+            "/": "/verse/*"
+          },
+          {
+            "/": "/join/*"
+          },
+          {
+            "/": "/profile/*"
+          },
+          {
+            "/": "/main/*"
+          },
+          {
+            "/": "/showcase/*"
+          },
+          {
+            "/": "/p/*"
+          }
+        ]
+      ],
+      "associationReady": true
+    },
+    {
+      "url": "https://www.rorasocial.com/.well-known/apple-app-site-association",
+      "curlExit": 0,
+      "redirectsFollowed": false,
+      "status": 307,
+      "content-type": "text/plain",
+      "location": "https://rorasocial.com/.well-known/apple-app-site-association",
+      "bodySha256": "7c040f8633b8823d72ed63da9b3b2dfe9846e912c66a64c9433ec9c4815d76c2",
+      "expectedAppPresent": false,
+      "associationReady": false
+    }
+  ]
+}

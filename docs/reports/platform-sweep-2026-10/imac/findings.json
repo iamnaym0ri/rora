@@ -856,5 +856,25 @@
     "supersedes": [],
     "proposed_fix": "Android shared-client bounds and discard cleanup independently reviewed/tested (191/191); installed candidate native-picker success and both old/new test cleanup verified. No iOS-native cause or fix established. Carry to final combined release verification; do not replay test3508 or stagea3a4f6b7.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-IOS-741",
+    "workstream": "B",
+    "surface": "ios",
+    "title": "W-06 www Universal Links lack a complete domain association",
+    "criterion": "Apple universal-link conventions / MASVS-PLATFORM (v2.1.0); Apple HIG pinned 28 Oct 2026; owner 2.2.5 W-06 directive #309, Apple associated-domain documentation checked 3 Nov 2026",
+    "severity": "P2",
+    "evidence": [
+      "C baseline3d0b831ae App.entitlements and shared native.js claim only bare/app hosts. Native delta0a7ac8fc2 adds www and checks the signed set; shared allowlist remains android-owned.",
+      "I passive HTTPS 2026-11-03T22:51:27Z: bare/app AASA200 JSON contains9W8CN9V8NR.com.rorasocial.app; www307 to bare. Apple requires a direct association file on each claimed host. evidence/release225-w06/association-read.json.",
+      "I guarded signed native build0a7ac8fc2 with unchanged d90d4f01 shared bundle: Xcode26.3/iOS26.2,3domains,strict signature,154/154assets identical,16/16existing link fixtures PASS. evidence/release225-w06/signed-build.json; client-link-tests.tap.",
+      "P2 readiness only: SpringBoard foreground, no Rora inspectable page. No native input, activation, install or link opening. Cold/warm frame checks unverified. evidence/release225-w06/verification.json."
+    ],
+    "status": "open",
+    "supersedes": [
+      "WALKTHROUGH-225-W-06"
+    ],
+    "proposed_fix": "Native domain claim and earlier cold-link observer registration implemented at0a7ac8fc2. Server prepares direct www AASA under its W-06 work; Android adds exact www HTTPS origin to the existing shared link handler. Preserve rora_web browser escape and route/query validation. Then prove cold/warm target frames on final combined phone candidate. No extra native router.",
+    "owner_decision_needed": false
   }
 ]
