@@ -1,87 +1,112 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — d90d4f01 client parity COMPLETE
+## 1. RESUME HERE — R2.2.4 iPhone release checks COMPLETE
 
-Task imac-parity-client, execution imac-mvzn9u91-f1d9e attempt2, PLATFORM-SWEEP r3.
-Input#1833, causation b7acdf74-1e27-4226-90d6-2f5d432615ac. Exact client
-**d90d4f0196a3e44322a6c674221ba878b47995a3**, native
-**35b27392b4df3f7147fbccf2111988492968991c**. Base f147a603bdddcc5e4b3a200181e975c6bc0e6abc.
-Previous handoff#1835 blocked at docs a45072b1dd7c1dd078692964207335de63953cbd.
-This commit contains the completed attempt2 report and ONE prepared review-pass,
-satisfies client-parity, source=d90d4f019, dedup
-imac-parity-d90d4f01-native-complete-a2. On retry check board delivery first;
-if owed, publish that verdict and stop. Do not repeat any phone mutation.
+Task ios-release, execution imac-mvzzgory-9nyps attempt1, PLATFORM-SWEEP r3.
+Inputs #1839 release-source, #1844 deploy-verified, #1395 phones-available;
+causation 093908e4-bccd-4d4d-8d4f-7475c1fc420a. Exact combined release
+**77f4db665eb4de6f95fadad6780ce5315615ce01**, server/platform-sweep-22-r.
+Previous completed handoff #1837: candidate parity at docs
+903ff5100575caefb5d32c10fe5974885787897a. This commit contains the completed
+release receipt and ONE prepared installed / ios-installed handoff, source=R,
+dedup imac-ios-release224-77f4db66-reuse-live-a1. On retry check board delivery
+first; publish only if owed, then stop. Do not repeat any phone mutation.
 
-Full report: client-parity-d90d4f01-native.md; evidence/client-parity-d90d4f01-native/receipt.json.
-Earlier client-parity-d90d4f01.md is historical attempt1, superseded for outcome.
-PS-FUNC-IOS-740 proposed verified for scoped installed candidate parity.
-No native cause established; no product change authored. No owner acceptance.
+Full report: release224-iphone-receipt.md; evidence/release224/receipt.json
+SHA256 e96d2b432580783068cad0b22ee8ae8c2cd3bb715e3931ee347ffa22dec357ff.
+PS-FUNC-IOS-732 verified for the scoped sender/server-byte proof; 740 remains
+verified with combined-release live evidence added. No native cause or product
+change authored. No owner acceptance or seal claimed.
 
-## 2. Exact installed candidate and preserved phone
+## 2. Exact installed artifact and preserved phone
 
-Attempt1 already completed ONE guarded build/install: ordinary Debug1.0.0(1),
-Xcode26.3/SDK26.2,iPhoneonly,SIWA/AgeRange,15privacytypesinclPhoneNumber.
-ZIP10d79e4a7d8f30cae3ad4037c7339d9349386e125cb40c912c9b18278b0f4259,
-entryindex-CkJB-Cwt.js. Attempt2 reverified154/154assets exact and reused it;
-NO rebuild or reinstall. Private workspace .b6-builds/platform-sweep-parity224-d90d4f01/;
-ZIPRora-d90d4f01.app.zip; attempt1private/automation and attempt2private/retry-a2.
-Never rerun install-once.py, discard-old.py or any attempt2 *-once.py.
+Installed client d90d4f0196a3e44322a6c674221ba878b47995a3 and native
+35b27392b4df3f7147fbccf2111988492968991c are identical to R's relevant trees:
+frontend 7a80f6dda39e85ade4021443c2382987cb965a35;
+iOS 50736967b4959a3030f30445692a191f430d2867;
+shared f970521aaada8bc0759b92099bac2618e6314fae.
+Complete d90..R diff: 21 documentation files only. Fresh installed154/154assets
+match, entry index-CkJB-Cwt.js. Rehashed ZIP
+10d79e4a7d8f30cae3ad4037c7339d9349386e125cb40c912c9b18278b0f4259.
+Task explicitly requires reuse for equal client/native: NO new build/install
+or check_go call. Prior guarded ordinary Debug1.0.0(1), Xcode26.3/SDK26.2,
+iPhone-only/SIWA/AgeRange/15privacytypes including PhoneNumber carries.
+Artifact .b6-builds/platform-sweep-parity224-d90d4f01/Rora-d90d4f01.app.zip.
+New private evidence .b6-builds/platform-sweep-release224-77f4db66/private/automation/.
+Never rerun install-once.py or any previous/current mutation script.
 
-Owner confirmed fixture now on iPhone. Original audit PNG
- evidence/740-native-picker/sweep-test-740-native.png and Downloads copy
-/Users/josh/Downloads/sweep-test-740-native.png both retained.
-192x192PNG525bytes SHAe68c25b70abf26aaf880c8479d1b55a83a2e925d95e7f98c622d828f032b9a37.
+Only approved generated PNG selected, once per flow: 192x192/525bytes,
+e68c25b70abf26aaf880c8479d1b55a83a2e925d95e7f98c622d828f032b9a37.
+Native Photos label Photo, November02,1:43PM; owner had newer photos, so native
+scroll located the fixture. No other image selected. Repo fixture
+ evidence/740-native-picker/sweep-test-740-native.png, Downloads copy
+/Users/josh/Downloads/sweep-test-740-native.png and iPhone Photos image retained.
+Raw Photos captures PRIVATE, not git. No Inspector file/change injection.
 
-Fresh attempt2 initial19:46:00.954Z account28/me200/AestheticFeed/Roraforeground,
-7rows,working=durableffb8532e. All154assets match. Final19:56:04.997Z
-account28/me200/MainFeed/Roraforeground,BODY,no dialog,viewport414x896.
-All7rows and push hashes exactly unchanged; working=durable
+Fresh initial 2026-11-03T01:04:55.568Z phone: account28/me200/MainFeed,
+Rora foreground, seven original recovery rows. Final 01:18:56.581Z phone:
+account28/me200/MainFeed/Rora foreground, BODY, no dialogs, viewport414x896.
+All seven rows and push hashes identical; working=durable
 ffb8532ede92d85dd658d3e18c2534d200f060470ec63e5a4fcfc431d1b68381.
-Fiveownerrows (shares2937/1849/1943,717Showcaseoperation,Mainthread2draft),
-oldroomoperationfb50206e and emptyLookInto preserved. Testdraft/stage absent.
-WDA runner96340 and USBforwards96338/96339 stopped. No phone input remains.
+Failed shares2937/1849/1943,717Showcaseoperation,Mainthread2emptydraft,
+oldroomoperationfb50206e and emptyLookInto preserved. No new testdraft/stage.
+Final health200 01:18:57.409Z phone exact R77f4db665.
+WDA runner98004 and forwards98002/98003 stopped. No phone input remains.
 
-## 3. Completed native-picker flow and cleanup — DO NOT REPLAY
+## 3. Completed live flows and reversals — DO NOT REPLAY
 
-Only account28/persona1/existingAestheticVerse1/Onlyme. Native PhotoLibrary
-selected only generatede68c25b7 PNG, nativeDoneonce; no InspectorFile/change.
-Caption [sweep-test] iPhone 740 native picker d90 20261102.
-Stage a3a4f6b7-12dd-47c8-8c96-9d0fa5156b60/0: status200absent -> ONE
-upload201stored19:49:53.315222Z HOST,958multipartbytes including525filebytes.
-UIterminal9.033s from Done-scriptstart including guard. Sendstatus200stored;
-ONE Create20019:50:44.106107Z HOST -> POST3508. Feedimage192x192complete
-4.792s frompublish-scriptstart includingguard; ownFocusalso renders. No scanUI.
-InitialimageblobURL; do not call this remote-media serving or classifier-cacheproof.
+Account28/persona1/existing AestheticVerse1, room2/main:
+caption [sweep-test] iPhone R2.2.4 room 20261103.
+Stage286cba80-0255-496a-a6ef-22766524bbd8/0: status200absent -> ONE upload201
+stored01:10:38.562195Z HOST3Nov, UIterminal6.934s including input guard.
+ONE Send20001:10:59.056095Z HOST -> message09820d59-f3da-4647-922c-63c5cc7593dd.
+API confirms room_id2/channel_idNULL. ServerURL200/imagePNG1474bytes;
+rendered192x192blob has identical SHA256
+31e2a40584928335f49d03bf5654fce5ebf741d4032d44240eac9b4c61899abe.
+Existing ProtectedImage credentialed fetch-to-blob proves server bytes, not
+525byte picker preview. ONE native DELETE20001:12:27.950316Z HOST; list200
+noID/caption01:12:30.335Z PHONE. Before-post preservation original7rows exact.
 
-Native ownPostactions/Removepost/Remove -> ONE DELETE20019:55:15.561278Z HOST.
-Postremovednotice,focusclosed/cardabsent19:55:16.984Z DEVICE. Ownlist200/
-zero3508+captionmatches19:55:27.108Z DEVICE. No server post/localcleanupremains;
-actualstoragepurge is serverreconciliation. GeneratedPhotosfixture retained.
-Oldcaption-onlydraft+oldunsubmitted2ee830cbstage removed attempt1 at19:32:19.865336Z;
-server#1817provedoldstage neverarrived. Thatdiscard was not repeated.
-No upload/post/retry/delete again. Native input logs, sanitizednetworkreceipt,
-preservation comparisons and privatecapturehashes in final evidence directory.
-RawPhotoscaptures PRIVATE, notgit. Do not mix host/deviceclocks for durations.
+Only-me post caption [sweep-test] iPhone R2.2.4 post 20261103:
+stage4082cb92-231d-4c34-b800-279959962d0b/0 ONE upload201stored01:15:14.124038Z
+HOST, UIterminal6.104s includingguard. ONE Create20001:15:35.325163Z HOST ->
+POST3509. Feed complete192x192image3.741s frompublishscriptstart includingguard;
+ownprofile complete192x192/ready01:15:53.711Z PHONE; no scanUI or Done step.
+ONE native Remove20001:17:52.142554Z HOST, Post removed notice/focusclose/card
+absent01:17:54.262Z PHONE; ownlist200 noID/caption01:18:04.054Z PHONE.
+Both Sends reused stored stages; no retry or re-upload. Normal automatic
+view/activity/heartbeat requests can accompany navigation.
+
+All new content reversed; storage purge completion is server reconciliation.
+No local cleanup remains. Prior candidate POST3508/stagea3a4f6b7 and old
+caption-only/2ee830cb discard already closed in #1837; never replay them.
+Elapsed script values include fresh-input guards; do not subtract HOST and
+PHONE timestamps. 3NovUTC is 2Novlocal. Social-ledger.md records this turn.
 
 ## 4. Next step and carried evidence
 
-Publish exactd90 client-parityPASS (or carry completed delivery), then stop.
-Server/coordinator own separate clientcontractreview,2.2.4assembly/allrequiredCI
-includingLegalArtifactIntegrity,ownergrant/deploy and finalreleasephonechecks.
-PS-3.26 and PS-3.11 remain in_progress. No storegate moved. Final /health200
-19:56:06.045Z exactR223758c6998ea84b949c58b2170a53b20fbe8b2620d.
+Publish ONE installed/ios-installed bound to exact R77f4db665, then stop.
+Server reconciles read-only new message09820d59/stage286cba80 and post3509/
+stage4082cb92 after both phone receipts, including storage completion.
+PS-3.11 and PS-3.26 remain in_progress overall; no store pinboard item moved.
+All eight supplied input artifact hashes verified. #1844 supersedes blocked
+status in immutable #1842 checkpoint files; carried Railway evidence is
+explicitly allowed there. No new live-access workaround.
 
-Carry independent191/191focusedtests and source review,357bindings/activationfalse,
+Carry #1837 independent191/191focusedtests,357bindings/activationfalse,
 42nativefilesidentity,ordinarybundleops18/18/freeze9813/9813/zero privatefindings.
-No forcedlivefailure/background test: deadlines/failureexit source+fixture only.
-No oldR223nativepicker counterfactual or provennativecause. Unchanged#1788facetscarry;
-no newVoiceOver/large-text/edgeBack claim. 733earlierphysicalproofcarries;731cold
-directroute/#286heldprofile/crossaccount/732remote-media/070purge remainseparate.
-Server67101a60PASS#1824 andf6b4e0fbPASS#1830 carry; productproofs10/10+9/9,
-independent15/15+11/11,350APIcomparisons,294legacyanswers notrerun.
-MAIN UI TOUCHED:noneauthored; reviewedapproved740recovery surfaces.
-Skill:rora-iphone. Fiveinheriteduntrackedentries and3falseVercelguards preserved.
-No main/prod-pinpush,productionSQL/env/deploy/storecreate/upload orotherterritoryedit.
+No historical suites rerun. Exact-R all-required CI green per server#1839.
+Server67101a60PASS#1824/f6b4e0fbPASS#1830 carry:10/10+9/9 proofs,
+independent15/15+11/11,350APIcomparisons,294legacyanswers. Live deployment
+md5/catalog/runtime facts are #1844, not a new iMac production SQL check.
+No forced timeout/background/held-rejection/crossaccount test. Other-audience
+and all-room-class proofs carry separately; new physical proof is sender in
+one existing room and the post author. Normal user-removal notice is not a
+moderation-rejection test. Unchanged#1788facets/733carry;731cold direct-route,
+forcedheldprofile,070storagepurge and store workflows remain separate.
+MAIN UI TOUCHED:none authored. Skill:rora-iphone. Five inherited untracked
+entries and three false Vercel guards preserved. No productionSQL/env/deploy,
+main/prod-pin push, store create/upload, email or other territory edit.
 
 ## 5. Other open items and what not to redo
 

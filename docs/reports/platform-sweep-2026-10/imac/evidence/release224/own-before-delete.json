@@ -1,0 +1,73 @@
+{
+  "at": "2026-11-03T01:17:17.107Z",
+  "status": 200,
+  "matches": [
+    {
+      "id": 3509,
+      "caption": "[sweep-test] iPhone R2.2.4 post 20261103",
+      "moderation": {
+        "moderationState": "visible",
+        "reportable": true,
+        "reportTarget": {
+          "subject_type": "post",
+          "subject_id": "3509",
+          "origin_architecture": "main",
+          "verse_type": null
+        },
+        "viewerVisibility": "full",
+        "removalReasonCode": null,
+        "admission": {
+          "state": "released",
+          "since": "2026-11-03T01:15:36.623Z"
+        },
+        "review": {
+          "stage": "automated"
+        }
+      },
+      "media": [
+        {}
+      ]
+    }
+  ],
+  "path": "/verse/aesthetics/feed/item?postId=3509",
+  "buttons": [
+    {
+      "label": "Close Post actions",
+      "text": ""
+    },
+    {
+      "label": "Close actions",
+      "text": ""
+    },
+    {
+      "label": null,
+      "text": "Share",
+      "action": "share"
+    },
+    {
+      "label": null,
+      "text": "Copy link",
+      "action": "copy-link"
+    },
+    {
+      "label": null,
+      "text": "Save to board",
+      "action": "save-shortcut"
+    },
+    {
+      "label": null,
+      "text": "Hide",
+      "action": "hide"
+    },
+    {
+      "label": null,
+      "text": "Edit post",
+      "action": "owner-edit"
+    },
+    {
+      "label": null,
+      "text": "Remove post",
+      "action": "owner-delete"
+    }
+  ]
+}

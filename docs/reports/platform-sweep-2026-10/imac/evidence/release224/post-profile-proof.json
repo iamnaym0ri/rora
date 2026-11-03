@@ -1,0 +1,17 @@
+{
+  "at": "2026-11-03T01:15:53.711Z",
+  "path": "/verse/aesthetics/profile",
+  "testPostPresent": true,
+  "label": "Open post: [sweep-test] iPhone R2.2.4 post 20261103",
+  "scanNotice": false,
+  "images": [
+    {
+      "complete": true,
+      "width": 192,
+      "height": 192,
+      "mediaState": "ready",
+      "scheme": "blob"
+    }
+  ],
+  "postId": "3509"
+}

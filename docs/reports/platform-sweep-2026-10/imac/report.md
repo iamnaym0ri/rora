@@ -1082,3 +1082,15 @@ and push hashes intact; test draft/stage absent; MainFeed and WDA stopped.
 740 proposed verified for scoped candidate parity. Combined release and store
 verification remain separate; no native cause established or product edit.
 See [final report](client-parity-d90d4f01-native.md) and its evidence directory.
+
+
+## Release 2.2.4 — iPhone installed by identity reuse, live checks pass
+
+R77f4db665 client/native trees exactly match installedd90/native35b27392;
+154/154 installedassets and ZIP10d79e4a verified, so no rebuild/reinstall.
+732 room-only servermedia200 and displayed192x192 bytes match exactly;
+740 nativepicker Only-me post stores, renders inFeed/ownprofile withoutscanUI.
+Both new items reversed; all7 recoveryrows/pushhashes intact; MainFeed/WDAstop.
+732 proposedverified;740verified live evidence added. Overall release/PS3.11/
+PS3.26 reconciliation remains server-owned; no store or seal claim.
+See [receipt](release224-iphone-receipt.md) and evidence/release224/.

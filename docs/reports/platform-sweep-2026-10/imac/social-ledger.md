@@ -651,3 +651,24 @@ No new test content/local cleanup remains. Generated Photos fixture retained;
 no photo-library deletion. Server storage purge completion is separate from
 successful post removal. WDA/runner/forwards stopped. Evidence:
 client-parity-d90d4f01-native.md and evidence/client-parity-d90d4f01-native/.
+
+
+## 3 November 2026 UTC — release2.2.4 live checks (2 November local)
+
+Account28/persona1, already-joined AestheticVerse1. ONLY generated PNG e68c25b7
+(525bytes) from native Photos: one selection per flow, no other photo selected.
+No Inspector file injection, no reply/mention/reaction on another account.
+
+| Action | Identity and response (host UTC) | Reversal |
+|---|---|---|
+| Room-only image, `[sweep-test] iPhone R2.2.4 room 20261103` | Stage286cba80-0255-496a-a6ef-22766524bbd8/0; upload20101:10:38.562195; Send20001:10:59.056095; message09820d59-f3da-4647-922c-63c5cc7593dd,room2/channelNULL | Native DELETE20001:12:27.950316; roomlist200/noID+caption01:12:30.335 phone clock |
+| Only-me post, `[sweep-test] iPhone R2.2.4 post 20261103` | Stage4082cb92-231d-4c34-b800-279959962d0b/0; upload20101:15:14.124038; Create20001:15:35.325163; post3509 | Native DELETE20001:17:52.142554; Post removed notice/focusclosed; ownlist200/noID+caption01:18:04.054 phone clock |
+
+Two uploads total; one Send/Create each; no retry/re-upload. Normal automatic
+viewing activity/heartbeats may occur. Server-room bytes200 and displayedblob
+both1474bytes/SHA31e2a405; complete192x192 image. Postimage inFeed/ownprofile,
+no scanUI. Fresh before-post and final recoveryjournal equal initialffb8532e,
+all7rows+pushhashesexact; no testdraft/stage. MainFeed/account28/no dialogs;
+WDA/forwards stopped. New content reversals complete; actual storage purge is
+server reconciliation. Generated Photos fixture retained. No prior test replay.
+Evidence release224-iphone-receipt.md and evidence/release224/.
