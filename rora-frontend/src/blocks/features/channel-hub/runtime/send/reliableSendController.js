@@ -1,4 +1,4 @@
-import { describeAttachment, sameAttachmentSource } from '../../../../../main/messages/lib/mainAttachmentActions.js';
+import { describeHubAttachment as describeAttachment, sameHubAttachmentSource as sameAttachmentSource, isProviderGifAttachment, providerGifAttachment } from '../../../../../main/messages/lib/hubProviderGif.js';
 import { attachmentRules } from "../../../../../main/messages/lib/attachmentTypes.js";
 import { unusableFileCode, unusableFileMessage } from '../../../../../platform/mediaRefusal.js';
 import { isHubTerminalState } from './hubTerminalRecovery.js';
@@ -123,6 +123,7 @@ function safeAttachmentFailureReason(category) {
 // A picked image's own pixels, for the composer to show while it stages and
 // until it is sent or removed. Local only: never sent and never stored.
 function localPreviewUrl(file, mimeType) {
+  if (isProviderGifAttachment(file)) return file.gif.previewUrl || file.gif.url;
   if (!mimeType.startsWith("image/") || typeof Blob === "undefined" || !(file instanceof Blob)) return null;
   try {
     return typeof URL?.createObjectURL === "function" ? URL.createObjectURL(file) : null;
@@ -133,11 +134,15 @@ function localPreviewUrl(file, mimeType) {
 
 function releasePreview(record) {
   if (!record?.previewUrl) return;
-  try { URL.revokeObjectURL(record.previewUrl); } catch { /* already released */ }
+  if (record.previewUrl.startsWith('blob:')) { try { URL.revokeObjectURL(record.previewUrl); } catch { /* already released */ } }
   record.previewUrl = null;
 }
 
 function validateLocalAttachment(file) {
+  if (isProviderGifAttachment(file)) {
+    providerGifAttachment(file.gif);
+    return { name: 'GIF', mimeType: 'image/gif', sizeBytes: null };
+  }
   if (!file || typeof file.name !== "string" || typeof file.type !== "string") {
     const error = new Error("One attachment is required");
     error.code = "attachment_invalid";

@@ -2615,7 +2615,7 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
       sourcePanel: selectedPanelKey || "activity",
       surfaceHint: nextDeepLink?.surface || "activity",
       subaccountId: row?.id || selectedSubId || undefined,
-    } });
+    } }).catch(() => {});
     navigate(path, { state: overviewEntryState(target, {
       location, accountId: user?.id, subaccountId: row?.id || selectedSubId,
     }) });

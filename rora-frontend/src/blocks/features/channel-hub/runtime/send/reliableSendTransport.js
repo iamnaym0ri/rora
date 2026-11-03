@@ -1,4 +1,5 @@
 import { attachmentRules } from "../../../../../main/messages/lib/attachmentTypes.js";
+import { HUB_PROVIDER_GIF_RELEASE, isProviderGifAttachment, providerGifAttachment } from '../../../../../main/messages/lib/hubProviderGif.js';
 import { MESSAGE_UPLOAD_TIMEOUT_MS } from "../../../../../main/messages/lib/attachmentRelease.js";
 import { HELD_TEXT_PATH, readHeldOperation, readHeldTextPages } from '../../../../../platform/heldText.js';
 import { textScreeningOutcome } from '../../../../../platform/textScreeningOutcome.js';
@@ -121,7 +122,7 @@ function classifyAttachmentFailure(error) {
   return new ReliableSendTransportError("attachment_rejected", { status });
 }
 
-export function createReliableSendTransport({ client, formDataFactory = () => new FormData() } = {}) {
+export function createReliableSendTransport({ client, formDataFactory = () => new FormData(), providerGifEnabled = () => HUB_PROVIDER_GIF_RELEASE.enabled } = {}) {
   if (!client || typeof client.post !== "function") {
     throw new TypeError("Reliable send transport requires an HTTP client");
   }
@@ -204,21 +205,30 @@ export function createReliableSendTransport({ client, formDataFactory = () => ne
         || !Number.isSafeInteger(ordinal) || ordinal < 0 || ordinal > HUB_MAX_STAGE_ORDINAL) {
         throw new ReliableSendTransportError("attachment_invalid");
       }
-      const rule = attachmentRules("channelHub");
-      if (!Number.isSafeInteger(file.size) || file.size <= 0 || file.size > rule.maxBytes || !rule.mimes.includes(file.type)) {
-        throw new ReliableSendTransportError("attachment_invalid");
+      const provider = isProviderGifAttachment(file);
+      let body;
+      if (provider) {
+        if (!providerGifEnabled()) throw new ReliableSendTransportError('provider_gif_release_pending');
+        let gif;
+        try { gif = providerGifAttachment(file.gif).gif; } catch { throw new ReliableSendTransportError('attachment_invalid'); }
+        body = { version: 1, actionKey, roomId: expected.roomId, channelId: expected.channelId, ordinal, gif };
+      } else {
+        const rule = attachmentRules("channelHub");
+        if (!Number.isSafeInteger(file.size) || file.size <= 0 || file.size > rule.maxBytes || !rule.mimes.includes(file.type)) {
+          throw new ReliableSendTransportError("attachment_invalid");
+        }
+        body = formDataFactory();
+        body.append("version", "1");
+        body.append("actionKey", actionKey);
+        body.append("roomId", String(expected.roomId));
+        body.append("channelId", String(expected.channelId));
+        body.append("ordinal", String(ordinal));
+        body.append("attachment", file, file.name);
       }
-      const form = formDataFactory();
-      form.append("version", "1");
-      form.append("actionKey", actionKey);
-      form.append("roomId", String(expected.roomId));
-      form.append("channelId", String(expected.channelId));
-      form.append("ordinal", String(ordinal));
-      form.append("attachment", file, file.name);
       try {
         const response = await client.post(
-          `/verses/${expected.verseId}/channel-hub/attachments/stage`,
-          form,
+          provider ? `/verses/${expected.verseId}/channel-hub/attachments/provider-gif` : `/verses/${expected.verseId}/channel-hub/attachments/stage`,
+          body,
           {
             signal,
             timeout: MESSAGE_UPLOAD_TIMEOUT_MS,

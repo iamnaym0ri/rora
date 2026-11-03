@@ -1,0 +1,38 @@
+{
+  "base": "f1d7441dcb2795aacc5ca9ba8fb90b61d0d473bf",
+  "evidenceClass": "source and isolated Node fixtures; no install or live calls",
+  "newProviderCases": 14,
+  "existingHubAndComposingNodeCases": 136,
+  "existingMainAndNativePersistenceCases": 55,
+  "testFailures": 0,
+  "focusedLint": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "ordinaryBuild": {
+    "checkGo": true,
+    "passed": true,
+    "cpIsolation": 17,
+    "cpOperations": 18,
+    "cpFreeze": 9813,
+    "viteModules": 2997,
+    "entry": "index-C1I-QDoF.js",
+    "privatePlaneAssets": 94,
+    "forbiddenMatches": 0
+  },
+  "legalBindings": {
+    "matched": 357,
+    "boundFileDelta": false,
+    "activationAllowed": false
+  },
+  "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "fixtureMarkersInDist": 0,
+  "providerGifReleaseEnabled": false,
+  "providerStageFixtureSource": "7a8e993bb37449eae77c9c0904740b6bae02d70e",
+  "serverMerged": false,
+  "phoneTouched": false,
+  "socialActions": 0,
+  "independentlyReviewed": false,
+  "installed": false,
+  "ownerAccepted": false
+}

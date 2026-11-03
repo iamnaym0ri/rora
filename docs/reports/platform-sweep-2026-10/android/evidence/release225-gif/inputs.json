@@ -1,0 +1,56 @@
+[
+  {
+    "commit": "f1d7441dcb2795aacc5ca9ba8fb90b61d0d473bf",
+    "path": "release225-keyboard.md",
+    "sha256": "a2c390a7e558bf558cb6bfec1567c1725c0b24e099b1324ae113580985c1ce42",
+    "matches": true
+  },
+  {
+    "commit": "f1d7441dcb2795aacc5ca9ba8fb90b61d0d473bf",
+    "path": "context.md",
+    "sha256": "3aa07f8966e77c2653e962b2dc5dafc50881c11f9a3fdeb1e4a78c35f587ae39",
+    "matches": true
+  },
+  {
+    "commit": "f1d7441dcb2795aacc5ca9ba8fb90b61d0d473bf",
+    "path": "evidence/release225-keyboard/verification.json",
+    "sha256": "5dc72e8d87a9abfdb01d130ec7a56fd762fd2601526493d7c4901b8aae549764",
+    "matches": true
+  },
+  {
+    "commit": "f1d7441dcb2795aacc5ca9ba8fb90b61d0d473bf",
+    "path": "evidence/release225-keyboard/browser-results.json",
+    "sha256": "93b1f66870d8403948b58dc7c3d0d4afa3b3b75d775f8bb8d0538cb3c3dc432c",
+    "matches": true
+  },
+  {
+    "commit": "f1d7441dcb2795aacc5ca9ba8fb90b61d0d473bf",
+    "path": "evidence/release225-keyboard/browser-edge-results.json",
+    "sha256": "8d3ae9ea316f5e8aab166d114e871fa8b45d200cf886b60a8e220cac02d05ad2",
+    "matches": true
+  },
+  {
+    "commit": "f1d7441dcb2795aacc5ca9ba8fb90b61d0d473bf",
+    "path": "evidence/release225-keyboard/inputs.json",
+    "sha256": "1f27d633d73c0e0f4919a3b6891ba66f71115a8efa1e4441bb7f3e7ad02d622b",
+    "matches": true
+  },
+  {
+    "commit": "f1d7441dcb2795aacc5ca9ba8fb90b61d0d473bf",
+    "path": "legal-binding-request.json",
+    "sha256": "ebe45d25cd9b8c88e0d1f5247b90abc9649acb0fc0475c53a493db60e08243a3",
+    "matches": true
+  },
+  {
+    "commit": "7a8e993bb37449eae77c9c0904740b6bae02d70e",
+    "path": "docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-contract.json",
+    "sha256": "8fbcf0f708557b9771064646e19d600cff86e1105f2bdef744824bb8e516f043",
+    "usage": "exact remote Git blob; fixture only; not live"
+  },
+  {
+    "commit": "7a8e993bb37449eae77c9c0904740b6bae02d70e",
+    "path": "docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-fixtures.json",
+    "sha256": "99abdbf9f268ed18ab7d0ac13b07ac0d5f2d341b4840bc248971a899493864c0",
+    "usage": "exact remote Git blob; fixture only; not live"
+  }
+]

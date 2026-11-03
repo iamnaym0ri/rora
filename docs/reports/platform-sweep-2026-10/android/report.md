@@ -691,3 +691,8 @@ Owner hold-lift starts the walkthrough package. W-15 client image presentation p
 ## 2.2.5 shared keyboard / GIF picker checkpoint
 
 Base61dc04c4; W02/W11 source and isolated browser fixes, PS-3.17 remains in_progress. Node10/10, focusedlint0errors, ordinaryguardedbuildPASS,357legalbindingsexact. No phone, social action, install or independent review. GIF sending W10 remains open. Details: release225-keyboard.md and evidence/release225-keyboard/.
+
+
+## 2.2.5 provider GIF staging checkpoint
+
+Base f1d7441dc; W10 native Hub/Look Into provider staging built as fixtures, source gate OFF pending reviewed server incorporation. W17 coordinator analytics catch fixed. Node14new+136Hub+55DM pass, lint0errors, guardedbuildPASS,357bindingsexact. PS3.26/PS3.17 remain in_progress. No phone/social/production actions. Details: release225-gif.md and evidence/release225-gif/.

@@ -1,4 +1,4 @@
-import { describeAttachment, sameAttachmentSource } from './mainAttachmentActions.js';
+import { describeHubAttachment as describeAttachment, sameHubAttachmentSource as sameAttachmentSource } from './hubProviderGif.js';
 import { createHubSendAction, parseHubReliableSendReceipt, parseHubAttachmentStageReceipt, HUB_MAX_STAGE_ORDINAL } from '../../../blocks/features/channel-hub/contracts/sendRetryContract.js';
 
 import { unusableFileCode } from '../../../platform/mediaRefusal.js';

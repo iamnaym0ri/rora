@@ -5,14 +5,13 @@ import { createBrowserHubRecovery } from './browserHubRecovery.js';
 // session per account/Verse lifecycle, subscribes for the mapped snapshot,
 // forwards scope/connectivity/write truth, exposes stable typed-event actions
 // and a canonical-stage observer, and disposes on unmount or account/Verse
-// change. The established provider client converts a selected GIF to a File
-// here, at the browser-integration boundary; the reliable controller still owns
-// the only attachment/send state machine and transport.
+// change. Provider GIF selections keep their provider identity; the reliable
+// controller owns the same staging, receipt and send lifecycle as local files.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createComposerSession, EMPTY_COMPOSER_SNAPSHOT } from "./composerSession.js";
 import { reliableSendTransport } from "./browserReliableSendTransport.js";
-import { downloadGifAsFile } from "../../../../../main/messages/lib/gifProviderClient.js";
+import { providerGifAttachment } from "../../../../../main/messages/lib/hubProviderGif.js";
 
 // The browser default: the real credentialed Axios/CSRF transport. Isolated
 // here (not in the pure session) so Node contract tests never load the `.jsx`
@@ -87,7 +86,7 @@ export function useReliableComposer({
     selectFiles: (files) => sessionRef.current?.selectFiles(files),
     selectGif: async (gif) => {
       const startedScope = scopeRef.current;
-      const file = await downloadGifAsFile(gif);
+      const file = providerGifAttachment(gif);
       if (!startedScope || scopeRef.current !== startedScope) {
         const error = new Error("The selected channel changed");
         error.code = "gif_scope_changed";

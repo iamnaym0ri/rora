@@ -1,5 +1,5 @@
 {
-  "base": "61dc04c42a098d625fa2b13a251028c16fd04422",
+  "base": "f1d7441dcb2795aacc5ca9ba8fb90b61d0d473bf",
   "mergedServer": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
   "activationAllowed": false,
   "files": {
@@ -129,9 +129,9 @@
     },
     "walkthrough-225": {
       "version": "walkthrough-2026-11-03.1",
-      "sha256": "c06d126bc885a736ff6b6b03e4c94409e2146f3843fb96f2c5eb629814a185ee",
-      "source": "3d0a69c030c86122562a070e5a701f20eb2cbb75",
-      "usage": "fixture only; new routes not deployed"
+      "sha256": "8fbcf0f708557b9771064646e19d600cff86e1105f2bdef744824bb8e516f043",
+      "source": "7a8e993bb37449eae77c9c0904740b6bae02d70e",
+      "usage": "updated nullable-dimensions fixture; new route disabled until reviewed combined server release"
     }
   },
   "newFiles": {
@@ -139,8 +139,9 @@
     "rora-frontend/src/platform/emptyMessageDraft.js": "e5bb5317cf51013832f6dc711b3dcc964bebbb04243523bcfcfcf00d6aaca7c0",
     "rora-frontend/src/verses/authoredPosts.js": "44085f1008b306f9798e752aec4f82d479f5fafff2eeb2dd19e7c2a24b2627c0",
     "rora-frontend/src/verses/useAuthoredPosts.js": "80fb479ad90af60d15013328e73027aac909b661a23a4ee39f240043d95894b7",
-    "rora-frontend/src/platform/stageTransport.js": "3838c714e6e946c45bb73d3f2e612e8fe0ed657cac80361e812c1d3533734a68"
+    "rora-frontend/src/platform/stageTransport.js": "3838c714e6e946c45bb73d3f2e612e8fe0ed657cac80361e812c1d3533734a68",
+    "rora-frontend/src/main/messages/lib/hubProviderGif.js": "6419d1591d868b170331c0430cdbac3917ac5d8f90f4f18c5079863f54c15db0"
   },
-  "note": "W-02/W-11 shared sheet keyboard and GIF picker work changes no bound file; all357 bindings exact. No intermediate refresh requested. BOUND FILES FINAL: no for whole2.2.5; W-10 and later consumers may touch bound files.",
-  "deltaReviewBase": "61dc04c42a098d625fa2b13a251028c16fd04422"
+  "note": "W-10 provider staging and W-17 analytics catch change no bound source.357bindings exact; no intermediate refresh. BOUND FILES FINAL: no for whole2.2.5. HUB_PROVIDER_GIF_RELEASE.enabled=false until reviewed provider-stage server source is incorporated.",
+  "deltaReviewBase": "f1d7441dcb2795aacc5ca9ba8fb90b61d0d473bf"
 }

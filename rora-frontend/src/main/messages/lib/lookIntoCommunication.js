@@ -1,5 +1,4 @@
 import { normalizeAttachmentRows } from "./messageNormalize.js";
-import { downloadGifAsFile } from "./gifProviderClient.js";
 import { HUB_MAX_ATTACHMENTS, createHubSendAction } from "../../../blocks/features/channel-hub/contracts/sendRetryContract.js";
 import { createReliableSendTransport } from "../../../blocks/features/channel-hub/runtime/send/reliableSendTransport.js";
 
@@ -162,6 +161,9 @@ export async function sendNativeLookIntoReply(client, target, {
   onUploadProgress,
 } = {}) {
   if (target?.surfaceKind === LOOK_INTO_MEDIUM.CHANNEL) {
+    // GIFs use the durable composingHubAttachments path (pick-time staging,
+    // frozen payload, receipt-first recovery), never this legacy one-shot lane.
+    if (gif) throw Error('Keep this GIF in the saved composer and check its delivery there.');
     // Channel Hub's native UI reads only verified attachment descriptors. The
     // legacy `/chat/send` media_url lane can persist text but is intentionally
     // omitted by the native renderer, which made Main-visible GIFs disappear
@@ -172,7 +174,7 @@ export async function sendNativeLookIntoReply(client, target, {
     // Up to the channel's limit (one until the server takes five), each in
     // its own stage slot under this one send identity, in the order picked.
     const drafts = Array.isArray(files) ? files.filter((item) => item?.file).slice(0, HUB_MAX_ATTACHMENTS) : [];
-    const attachmentFiles = drafts.length ? drafts.map((item) => item.file) : gif ? [await downloadGifAsFile(gif)] : [];
+    const attachmentFiles = drafts.map((item) => item.file);
     const attachments = [];
 
     for (const [ordinal, attachmentFile] of attachmentFiles.entries()) {

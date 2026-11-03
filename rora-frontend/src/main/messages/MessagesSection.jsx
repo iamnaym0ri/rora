@@ -18,6 +18,7 @@ import { isMediaActive, observeMediaActivity } from '../../platform/mediaLifecyc
 import { useDurableDraft } from '../../platform/useDurableDraft.js';
 import { isEmptyMessageDraft } from '../../platform/emptyMessageDraft.js';
 import { composingAttachments, composingHubAttachments, useReliableSubmissions } from '../../platform/useReliableAction.js';
+import { providerGifAttachment } from './lib/hubProviderGif.js';
 import { createSendQueues } from './lib/sendQueues.js';
 import { senderMediaView, MEDIA_REMOVED_MESSAGE } from './lib/admissionState.js';
 import { scanRetrySubmission, scanRetrySource, scanRetryKey, rememberScanRetry } from './lib/admissionRetry.js';
@@ -2860,8 +2861,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     ? { verseId: Number(lookIntoThread.verseId), roomId: Number(lookIntoThread.roomId), channelId: Number(lookIntoThread.channelId) } : null;
   const composingHubTargetKey = JSON.stringify(composingHubTarget);
   useEffect(() => {
-    if (composingHubTargetKey === 'null' || !composerFiles.length) return;
-    void composingHubAttachments.select(user?.id, draftScope, JSON.parse(composingHubTargetKey), composerFiles.map(draft => draft.file))
+    if (composingHubTargetKey === 'null' || (!composerFiles.length && !selectedGif)) return;
+    void Promise.resolve().then(() => composingHubAttachments.select(user?.id, draftScope, JSON.parse(composingHubTargetKey),
+      composerFiles.length ? composerFiles.map(draft => draft.file) : [providerGifAttachment(selectedGif)]))
       .catch(error => {
         if (draftScopeRef.current !== draftScope || String(nativeSessionBoundary.account()) !== String(user?.id)) return;
         if (error.file && unusableFileCode(error.category)) {
@@ -2869,7 +2871,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
           setAttachmentsNotice(unusableFileMessage(error.category));
         }
       });
-  }, [composerFiles, composingHubTargetKey, draftScope, user?.id]);
+  }, [composerFiles, selectedGif, composingHubTargetKey, draftScope, user?.id]);
 
   const reorderComposerFiles = useCallback((fromId, toId) => {
     const next = reorderAttachments(composerFiles, fromId, toId);
@@ -4031,10 +4033,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
     try {
       if (isNativeLookIntoTarget(target)) {
-        const hubMedia = target.surfaceKind === LOOK_INTO_MEDIUM.CHANNEL && pendingFiles.length > 0;
+        const hubMedia = target.surfaceKind === LOOK_INTO_MEDIUM.CHANNEL && (pendingFiles.length > 0 || gif);
         const result = hubMedia ? await composingHubAttachments.send(user.id, draftScope,
           { verseId: Number(target.verseId), roomId: Number(target.roomId), channelId: Number(target.channelId) },
-          { text: body, files: pendingFiles.map(draft => draft.file), replyToMessageId: activeReply?.messageId || null })
+          { text: body, files: pendingFiles.length ? pendingFiles.map(draft => draft.file) : [providerGifAttachment(gif)], replyToMessageId: activeReply?.messageId || null })
           : await sendNativeLookIntoReply(axios, target, {
           text: body,
           files: pendingFiles,
