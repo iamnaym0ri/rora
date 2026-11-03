@@ -1,0 +1,50 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-11-03T01:21:17.263Z",
+  "ok": true,
+  "pid": "21262",
+  "value": {
+    "id": "2711a9ae-1fc4-4890-af04-9d004551867e",
+    "at": "2026-11-03T01:21:17.417Z",
+    "admission": {
+      "moderationState": "visible",
+      "reportable": true,
+      "reportTarget": {
+        "subject_type": "verse_chat_message",
+        "subject_id": "2711a9ae-1fc4-4890-af04-9d004551867e",
+        "origin_architecture": "main",
+        "verse_type": null
+      },
+      "viewerVisibility": "full",
+      "removalReasonCode": null,
+      "admission": {
+        "state": "released",
+        "since": "2026-11-03T01:20:13.445867+00:00"
+      },
+      "review": {
+        "stage": "automated"
+      }
+    },
+    "remoteStatus": 200,
+    "contentType": "image/png",
+    "bytes": 13857,
+    "bytesSha256": "72bbbbba91093bd1ede4cac73fa4690283e859c504de0ec3b4c18830663de3a2",
+    "urlSha256": "b8eeb5f346a9a6bda7053466454451d35b96e211cfc2fea844b2757df50f562b",
+    "images": [
+      {
+        "loaded": true,
+        "local": false,
+        "canonical": false,
+        "width": 514,
+        "blobHash": null
+      },
+      {
+        "loaded": true,
+        "local": true,
+        "canonical": false,
+        "width": 640,
+        "blobHash": "72bbbbba91093bd1ede4cac73fa4690283e859c504de0ec3b4c18830663de3a2"
+      }
+    ]
+  }
+}

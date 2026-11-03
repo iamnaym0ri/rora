@@ -1,0 +1,9 @@
+{
+  "release": "77f4db665eb4de6f95fadad6780ce5315615ce01",
+  "count": 5177,
+  "mismatches": [],
+  "exportCorrection": {
+    "path": "rora-frontend/android/gradlew.bat",
+    "reason": "archive line-ending conversion restored from exact Git blob"
+  }
+}

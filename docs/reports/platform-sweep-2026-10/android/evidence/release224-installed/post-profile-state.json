@@ -1,0 +1,42 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-11-03T01:26:14.760Z",
+  "ok": true,
+  "pid": "21262",
+  "value": {
+    "route": "/verse/aesthetics/profile",
+    "query": "",
+    "test": [
+      {
+        "id": "3510",
+        "moderation": {
+          "viewerVisibility": "full",
+          "admission": {
+            "state": "released"
+          },
+          "review": {
+            "stage": "automated"
+          }
+        }
+      },
+      {
+        "id": 3510,
+        "createdAt": "2026-11-03T01:25:22.583668",
+        "_moderation": {
+          "viewerVisibility": "full",
+          "admission": {
+            "state": "released"
+          },
+          "review": {
+            "stage": "automated"
+          }
+        }
+      }
+    ],
+    "scopes": [],
+    "tagPresent": false,
+    "scanNotice": false,
+    "inputs": [],
+    "testDom": []
+  }
+}

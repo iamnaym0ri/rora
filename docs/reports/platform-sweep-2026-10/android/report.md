@@ -675,3 +675,9 @@ See release224-final-client.md and evidence/release224-final. Server f6b4e0fb in
 Publication update: candidate938dbc1ce is client-work only. Backend workflow legal job is conditionally skipped on this role branch even manual dispatch (backend-suites.yml:148); exact CI receipt is evidence/release224-final/ci-exact-head.json. Local357binding guard passes. Coordinator CI scheduling decision needed; no product work remains, no owner action needed, no bypass or extra branch pushed.
 
 Final CI receipt on product938dbc1ce:9 jobs successful, Legal Artifact Integrity skipped by condition; Public Schema Exposure also conditionally skipped. Backend Vitest completed successfully. No known failing test carried.
+
+## Release2.2.4 installed on A16 — 3 November 2026 UTC
+
+ExactR77f4db665 installed once undercheck_go; APKb86fd448d7a36a8272c341dd452f9c44dc445c740a571c2d2f626aae4dc0ca6f/154assets/exact5177sourceblobs/ordinaryguardedbuild. Retriesreusedartifact. Finalaccount30/session/all8draftrowsEXACT,zeroactions/mutations,lockreleased/JoinedVersesforeground. Both room/post tests reversed and3Downloadsremoved; unusedstage discardedlocally,serverretentioncarried.
+
+Installed/live scopedpasses:732canonicalimage200/renderedblobhashmatch;740stage2574ms/authorFeedimage682msafterresponse/ownprofileviewer;#300draft+stage10->8originalrows. OwnerdeletePostremovednotice/focuscloseobserved. 733UNVERIFIED:onlynativeVerse1,rooms2/10/11 have12/8/5messages. Selfdelete doesnotprove moderationtombstones acrossallpanels. PS-3.11/3.26in_progress,PS-4.03unchangeddevsigning. FullIDs/timings/limits:release224-installed.md/evidence/release224-installed/verification.json. MAIN UI TOUCHED:noneauthored. Skill:rora-android-phone. No product/prodadmin/email/storeaction/owneracceptance.

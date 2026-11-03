@@ -1,0 +1,42 @@
+[
+  {
+    "commit": "77f4db665eb4de6f95fadad6780ce5315615ce01",
+    "path": "docs/reports/platform-sweep-2026-10/server/release-proposal-2-2-4.md",
+    "sha256": "4ffd47b667bc3c6ba6067f269618272d5d72096761d3838af85fe196e6375189"
+  },
+  {
+    "commit": "77f4db665eb4de6f95fadad6780ce5315615ce01",
+    "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-4/assembly-inputs.json",
+    "sha256": "8d55ad2caad028a0d07b9e1c32cb8418a590635950f137a161809d29b55f5f97"
+  },
+  {
+    "commit": "77f4db665eb4de6f95fadad6780ce5315615ce01",
+    "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-4/assembly-checks.json",
+    "sha256": "c6bedfeb0ec104200ea82848c99c3163555d2cbb501f5d36a0f19db210fd0a76"
+  },
+  {
+    "commit": "77f4db665eb4de6f95fadad6780ce5315615ce01",
+    "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+    "sha256": "f8970d1afd58c4ee9de9cb75c0eea2b55b8e327d7f5aeb885f78bbf6382a9159"
+  },
+  {
+    "commit": "1c779b9cbbd9fa0a20df5294d004e082997daf44",
+    "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-4-deploy-verification.md",
+    "sha256": "c5d13f1effd2d8bbcdb9c3f537a6ab55f635ffb1e8e44ca8844ed19582924ad7"
+  },
+  {
+    "commit": "1c779b9cbbd9fa0a20df5294d004e082997daf44",
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-4-verification/verification.json",
+    "sha256": "0e377e78c10f5165ae3f702d61c76fa2ab238700a680c1c91a05069ab7ce0384"
+  },
+  {
+    "commit": "1c779b9cbbd9fa0a20df5294d004e082997daf44",
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-4-verification/catalog.json",
+    "sha256": "889ac47b3a1466e81722447e2168dac32f3e8763babf8fd3d743dba37c586b1a"
+  },
+  {
+    "commit": "1c779b9cbbd9fa0a20df5294d004e082997daf44",
+    "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+    "sha256": "aaf3a2bb6a9e4630d4d99fbd1405e61f0d751c8de0390c17dd7a729ae96283cf"
+  }
+]

@@ -1,0 +1,13 @@
+√ Copying web assets from dist-mobile to android\app\src\main\assets\public in 204.40ms
+√ Creating capacitor.config.json in android\app\src\main\assets in 1.84ms
+√ copy android in 256.69ms
+√ Updating Android plugins in 10.96ms
+[info] Found 6 Capacitor plugins for android:
+       @capacitor/app@8.1.1
+       @capacitor/browser@8.0.4
+       @capacitor/camera@8.0.2
+       @capacitor/filesystem@8.1.3
+       @capacitor/push-notifications@8.1.2
+       @capacitor/share@8.0.2
+√ update android in 333.28ms
+[info] Sync finished in 0.667s

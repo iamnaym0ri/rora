@@ -1,0 +1,16 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-11-03T01:34:45.516Z",
+  "ok": true,
+  "pid": "21262",
+  "value": {
+    "route": "/verse/aesthetics/feed",
+    "query": "",
+    "test": [],
+    "scopes": [],
+    "tagPresent": false,
+    "scanNotice": false,
+    "inputs": [],
+    "testDom": []
+  }
+}

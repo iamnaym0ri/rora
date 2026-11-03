@@ -1,0 +1,80 @@
+{
+  "release": "77f4db665eb4de6f95fadad6780ce5315615ce01",
+  "artifact": "..\\..\\rora-77f4db66-debug.apk",
+  "kind": "apk",
+  "bytes": 18543917,
+  "sha256": "b86fd448d7a36a8272c341dd452f9c44dc445c740a571c2d2f626aae4dc0ca6f",
+  "entries": 1186,
+  "nativeLibraries": [
+    {
+      "name": "lib/arm64-v8a/libdatastore_shared_counter.so",
+      "abi": "arm64-v8a",
+      "segmentAlignment": [
+        "0x4000",
+        "0x4000",
+        "0x4000"
+      ],
+      "segmentAligned": true,
+      "stored": true,
+      "archiveAligned": true
+    },
+    {
+      "name": "lib/armeabi-v7a/libdatastore_shared_counter.so",
+      "abi": "armeabi-v7a",
+      "segmentAlignment": [
+        "0x4000",
+        "0x4000"
+      ],
+      "segmentAligned": true,
+      "stored": true,
+      "archiveAligned": true
+    },
+    {
+      "name": "lib/x86/libdatastore_shared_counter.so",
+      "abi": "x86",
+      "segmentAlignment": [
+        "0x4000",
+        "0x4000"
+      ],
+      "segmentAligned": true,
+      "stored": true,
+      "archiveAligned": true
+    },
+    {
+      "name": "lib/x86_64/libdatastore_shared_counter.so",
+      "abi": "x86_64",
+      "segmentAlignment": [
+        "0x4000",
+        "0x4000"
+      ],
+      "segmentAligned": true,
+      "stored": true,
+      "archiveAligned": true
+    }
+  ],
+  "webAssets": {
+    "packaged": 154,
+    "matchedSource": "dist-mobile",
+    "missing": [],
+    "changed": []
+  },
+  "signing": {
+    "v1": false,
+    "v2OrLater": true,
+    "state": "signed"
+  },
+  "forbidden": [],
+  "issues": [],
+  "config": {
+    "appId": "com.rorasocial.app",
+    "server": {
+      "hostname": "localhost",
+      "androidScheme": "https",
+      "iosScheme": "capacitor",
+      "cleartext": false
+    }
+  },
+  "sourceMaps": 0,
+  "indexSha256": "85256865b99eb4a060ccc7d0b0b5f0917bea23b6a88b6e2c379b1af3aee5863e",
+  "entryScript": "/assets/index-DpC0uPwL.js"
+}

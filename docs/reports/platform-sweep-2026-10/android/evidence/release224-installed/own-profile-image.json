@@ -1,0 +1,18 @@
+{
+  "proof": "own-profile-image",
+  "postId": 3510,
+  "found": true,
+  "removed": false,
+  "images": [
+    {
+      "loaded": true,
+      "width": 514,
+      "local": false
+    },
+    {
+      "loaded": true,
+      "width": 640,
+      "local": true
+    }
+  ]
+}

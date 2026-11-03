@@ -1,0 +1,72 @@
+[
+  {
+    "file": "output/release224-installed/backend-ci.log",
+    "sha256": "6aebd780fb82aa5b49753ca853ed1b5c92e9930e26c267f4380e3b22d4868bc7",
+    "bytes": 58
+  },
+  {
+    "file": "output/release224-installed/before.png",
+    "sha256": "fbef2354e6de161f4721970d50d831d63506e327567187e50deadf8ee6c9855c",
+    "bytes": 1072414
+  },
+  {
+    "file": "output/release224-installed/cap-sync.log",
+    "sha256": "b39affccf215b106d1a640b471bff87dddd59e9d78088efd336b294c5bfaf57b",
+    "bytes": 555
+  },
+  {
+    "file": "output/release224-installed/frontend-ci-powershell5.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  {
+    "file": "output/release224-installed/frontend-ci.log",
+    "sha256": "a9568eea5fa0f0e77657c28f62f5053b9f33b6418e117dc873cde898907ba285",
+    "bytes": 246
+  },
+  {
+    "file": "output/release224-installed/gradle.log",
+    "sha256": "f9f4f27a3bd1e1a14524d56caa05595cf68a5c01eafa069721beb1884b29df3e",
+    "bytes": 21294
+  },
+  {
+    "file": "output/release224-installed/install.log",
+    "sha256": "c4aa470acafcf8576c15b0f0b5ae7e852d1ec5413372d0e6a9272e788e1306d3",
+    "bytes": 38
+  },
+  {
+    "file": "output/release224-installed/mobile-build.log",
+    "sha256": "e4a6196c43ac7d947b8ff1db61c02095f33866d67c385d8e61c104fc01110e77",
+    "bytes": 10718
+  },
+  {
+    "file": "output/release224-installed/phone-actions-raw.jsonl",
+    "sha256": "50ee8b7356a0fdc0fea810a0bf583f8fbf566cf247704c30c152771544084494",
+    "bytes": 48262
+  },
+  {
+    "file": "output/release224-installed/phone-final.png",
+    "sha256": "6eaf6f007502ea10a437f45bc290d567a06f441b687c19b8f3914ea1f9582b5c",
+    "bytes": 1072009
+  },
+  {
+    "file": "output/release224-installed/post-profile.png",
+    "sha256": "55b212e4652f2efa02e5cac8bdcce30e379662bf287b60d92aebaab33a186572",
+    "bytes": 377095
+  },
+  {
+    "file": "output/release224-installed/room-before-delete.png",
+    "sha256": "7a2ed9d53d8cf0e5015e25a7a27f3b0bfff2ba9e24f7729881d7326a44dafc7f",
+    "bytes": 185702
+  },
+  {
+    "file": "output/release224-installed/room-reopened.png",
+    "sha256": "f848cd92305fe172ee8ab7753d2ea3de21347b089f23fc7b8557598cd1ba5b7c",
+    "bytes": 224024
+  },
+  {
+    "file": "output/release224-installed/signature.txt",
+    "sha256": "85c0cbb3ffd24d15bbdff386750484031ea04a0f571ded724e733dbb97448800",
+    "bytes": 311
+  }
+]
