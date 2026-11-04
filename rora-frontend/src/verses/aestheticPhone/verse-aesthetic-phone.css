@@ -8402,3 +8402,24 @@
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-profile__stats span[data-stat="following"] b {
   line-height: 1.18;
 }
+
+/* W22: the existing mixed-media carousel is a full-screen modal. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__viewer {
+  margin: 0; padding: 0; border: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none;
+  overflow: hidden; grid-template-rows: minmax(0, 1fr);
+}
+.av-phone-postFocus__viewer::backdrop { background: #000; }
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__viewer .rora-image-save { position: static; padding: 8px 12px; }
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__viewerClose,
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__viewerControls > button { width: 48px; height: 48px; }
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__viewerControls { grid-template-columns: 48px minmax(0, 1fr) 48px; }
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__viewerSlide .rora-post-image-stage img { width: 100vw; max-width: none; max-height: none; }
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__viewerDots { justify-content: flex-start; gap: 0; }
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__viewerDots button { width: 48px; height: 48px; min-width: 48px; background: transparent; transform: none; }
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__viewerDots button::after { content: ''; display: block; width: 7px; height: 7px; margin: auto; border-radius: 50%; background: #ffffff66; }
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__viewerDots button.is-active::after { background: var(--av-accent); }
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__viewerFooter { position: absolute; bottom: 0; left: 0; right: 0; }
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__viewerClose,
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__viewerControls > button { padding: 0; min-width: 48px; }
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__viewerDots button.is-active { background: transparent; transform: none; }

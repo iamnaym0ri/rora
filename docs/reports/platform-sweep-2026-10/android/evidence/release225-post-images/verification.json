@@ -1,0 +1,86 @@
+{
+  "base": "69e83457108f94343098dfa28845efbe0cc2a297",
+  "source": "containing commit; exact handoff source",
+  "serverFixture": "f834e60ff9686ba7cafd2e47c236b38155425d4b",
+  "requirements": [
+    "W22",
+    "PS-FUNC-WEB-438",
+    "PS-UX-WEB-441"
+  ],
+  "tests": {
+    "pass": 66,
+    "fail": 0
+  },
+  "browser": {
+    "scenarios": 25,
+    "focusScenarios": 3,
+    "keyboardCurrent": 1,
+    "pageErrors": 0,
+    "externalRequests": 0,
+    "liveWrites": 0
+  },
+  "lint": {
+    "errors": 0,
+    "inheritedWarnings": 1,
+    "newWarnings": 0
+  },
+  "mismatches": {
+    "rora-frontend/src/main.jsx": {
+      "current": "5c280eaefd2e335ca90815c3b4f9bfeb04a72667a22d303b926a550518214bd3",
+      "required": "e4b2d90362511f55a0c684e38c8a00d54f0c19deecd02de2a0585473022ae28d"
+    },
+    "rora-frontend/src/main/MainShell.jsx": {
+      "current": "7d555238b8ba3cea86364162f482342dfed87562589443142b2c67487e966ced",
+      "required": "96d3357253c1dc7e6b4aadbfca294bb3d9d3ce368212d63e8e11c598862e5c44"
+    },
+    "rora-frontend/src/main/sections/FeedSection.jsx": {
+      "current": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4",
+      "required": "721cfddb00884d4b9ceed34c62749469026a731a1b291f248894fe03b8a5ff17"
+    },
+    "rora-frontend/src/main/sections/VersesSection.jsx": {
+      "current": "0b8f9fa33de7b36da4cbe23a51056ff6f78367eae24bc029758ab1c404a205b2",
+      "required": "4a43aed095c7bf25060fb86d1a4a6b21110c446686a1607b36f4d68622532762"
+    },
+    "rora-frontend/src/pages/VerseGenerateFlow.jsx": {
+      "current": "c7c395a303b9fd37503f321cf403a3e5049882809e2cede6e9815b49599edd2e",
+      "required": "6f53bc029e88283213b908480103f48635908412b4d1614b3c9f660c085990ba"
+    },
+    "rora-frontend/src/pages/legal/UpcomingPolicy.jsx": {
+      "current": "1aff83b35d541fbc272bd8205030da50ae6184eba7f7b3762830fc8b0e093900",
+      "required": "1a1849daaf668c11f42e021415ef54a5d137f0dc56562c74893cea47e4d7e469"
+    },
+    "rora-frontend/src/verseNav.jsx": {
+      "current": "8aed18b75b115ac8f6a0416968933135c3b4680c79b5df0646edd2c28d15590f",
+      "required": "3fbae91a1f7fdc8855ff71f7850cb60da78a783b1ca1367ff3dcb8027603aef3"
+    },
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx": {
+      "current": "048b5edc5fca30b1bef3150325f55c1166e99a34e0a687f79b43d7486d230aef",
+      "required": "13cd99bd4436081bd634b6b3267d5664041a7e53716e4f19973655cf78c31539"
+    }
+  },
+  "bindingMatches": 349,
+  "bindingTotal": 357,
+  "changedBoundFiles": [
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx"
+  ],
+  "productHashes": {
+    "rora-frontend/src/blocks/features/chatBlock.jsx": "1a7ebca81ce408c2fcf73c17bde93d406f5c283821d2963c574163d3ec4a31c7",
+    "rora-frontend/src/blocks/features/grunge/postFocusBlock.jsx": "f6050340ac36daf4c74da9402dd6707437695ccd4c02609fea7acde63b75201c",
+    "rora-frontend/src/blocks/features/showcase/useShowcaseFullZoom.js": "4247734860fb2898a10eb4854ade8e95691a30ac24c31cfe92109f8b732f98e9",
+    "rora-frontend/src/components/media/image-viewer.css": "24d78c4c68436a1dded882340ddd11ef04c8866703c0b99920027920de616e42",
+    "rora-frontend/src/verse.css": "764f65cdefabc0b76f387fc2ae5a4e831b4aa8cf980ee54b5af2f2c3058ad342",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx": "13cd99bd4436081bd634b6b3267d5664041a7e53716e4f19973655cf78c31539",
+    "rora-frontend/src/verses/aestheticPhone/verse-aesthetic-phone.css": "e043040a77df31501a9d977a1fcd2f0681f83ec1c254770f78ca3f3b73806c45",
+    "rora-frontend/src/components/media/ChatImageAttachment.jsx": "a7dbcd10d10c2e4a2e9c31d5ba858eaf0cb9c7abbb934a7133a539cddd096f40",
+    "rora-frontend/src/components/media/PostViewerImage.jsx": "77bfd6b1bf16a9f4e8b40667b9cd7031d4595ee00978e544799e86faec72298c"
+  },
+  "boundFilesFinal": false,
+  "activationAllowed": false,
+  "limitations": [
+    "W22 remaining Main Feed/Profile and legacy non-tablet consumer pass",
+    "Full chatBlock route/real video playback/physical touch and OS export unverified",
+    "Same two freeze additions and eight cumulative bindings need final server fold; no artifact",
+    "No independent review, install, owner acceptance or CI claim"
+  ],
+  "preservation": "No phone/social/install/merge/production/env/email.16 pre-existing untracked paths retained. Own browser/server closed before handoff."
+}

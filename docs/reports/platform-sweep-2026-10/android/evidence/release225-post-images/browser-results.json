@@ -1,0 +1,108 @@
+{
+  "results": [
+    {
+      "name": "phone full modal / 100vw natural aspect / 48px / save / close and draft",
+      "pass": true
+    },
+    {
+      "name": "phone right swipe exits",
+      "pass": true
+    },
+    {
+      "name": "phone restriction hides Save",
+      "pass": true
+    },
+    {
+      "name": "phone fresh policy refuses changed permission",
+      "pass": true
+    },
+    {
+      "name": "phone close while policy pending prevents export",
+      "pass": true
+    },
+    {
+      "name": "tablet full modal / 100vw natural aspect / 48px / save / close and draft",
+      "pass": true
+    },
+    {
+      "name": "tablet right swipe exits",
+      "pass": true
+    },
+    {
+      "name": "tablet restriction hides Save",
+      "pass": true
+    },
+    {
+      "name": "tablet fresh policy refuses changed permission",
+      "pass": true
+    },
+    {
+      "name": "tablet close while policy pending prevents export",
+      "pass": true
+    },
+    {
+      "name": "chat full modal / 100vw natural aspect / 48px / save / close and draft",
+      "pass": true
+    },
+    {
+      "name": "chat right swipe exits",
+      "pass": true
+    },
+    {
+      "name": "chat restriction hides Save",
+      "pass": true
+    },
+    {
+      "name": "chat fresh policy refuses changed permission",
+      "pass": true
+    },
+    {
+      "name": "chat close while policy pending prevents export",
+      "pass": true
+    },
+    {
+      "name": "phone left swipe / arrows / video controls / canonical selected image",
+      "pass": true
+    },
+    {
+      "name": "tablet left swipe / arrows / video controls / canonical selected image",
+      "pass": true
+    },
+    {
+      "name": "chat unmount cannot retain stale image",
+      "pass": true
+    },
+    {
+      "name": "chat account cannot retain stale image",
+      "pass": true
+    },
+    {
+      "name": "chat replace cannot retain stale image",
+      "pass": true
+    },
+    {
+      "name": "chat verse cannot retain stale image",
+      "pass": true
+    },
+    {
+      "name": "provider GIF remains excluded from export",
+      "pass": true
+    },
+    {
+      "name": "phone enlarged text and reduced motion reachable close",
+      "pass": true
+    },
+    {
+      "name": "tablet enlarged text and reduced motion reachable close",
+      "pass": true
+    },
+    {
+      "name": "shared native Back stack closes viewer",
+      "pass": true
+    }
+  ],
+  "pageErrors": [],
+  "externalRequests": [],
+  "liveWrites": 0,
+  "proof": "Actual phone/tablet PostFocus and mounted chat image component; mocked HTTP/export, synthetic pointer gestures. Not full app, physical phone, OS save or native video playback."
+}

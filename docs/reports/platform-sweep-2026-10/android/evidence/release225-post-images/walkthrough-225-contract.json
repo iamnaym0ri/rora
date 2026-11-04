@@ -1,0 +1,590 @@
+{
+  "contract": "walkthrough-225",
+  "version": "walkthrough-2026-11-04.15",
+  "status": "CONTRACT_ONLY_IMPLEMENTATION_PENDING",
+  "baselineCommit": "e3465cd9caacbdc515634e5e6e85c440ac25cac8",
+  "report": "../release-2-2-5-contracts.md",
+  "fixtures": "walkthrough-225-fixtures.json",
+  "compatibility": {
+    "preserveExistingFields": true,
+    "deployTogether": true,
+    "unknownOutcomeAllowsReplay": false,
+    "newEndpointsAvailableOnBaseline": false
+  },
+  "gif": {
+    "ids": [
+      "W-10"
+    ],
+    "provider": "giphy",
+    "requestFields": {
+      "type": "gif",
+      "provider": "giphy",
+      "providerId": "nonempty string; id is legacy alias",
+      "url": "selected supported rendition, verified against provider ID",
+      "previewUrl": "optional nullable string",
+      "width": "optional nullable positive integer",
+      "height": "optional nullable positive integer"
+    },
+    "legacySendRoutes": [
+      "POST /rora/main/messages/send",
+      "POST /rora/main/messages/send-staged",
+      "POST /rora/main/messages/look-into/send",
+      "POST /rora/main/messages/look-into/operations/:operationId/send"
+    ],
+    "newHubStageRoute": "POST /verses/:id/channel-hub/attachments/provider-gif",
+    "hubStageReceipt": "channelHubAttachmentStageReceiptSchema (unchanged); stageId -> clientAttachmentId",
+    "newCommentRoutes": [],
+    "providerBytesOnly": {
+      "idUrlVerification": true,
+      "l1Required": true,
+      "l2": false,
+      "l3": false,
+      "moderationHoldAfterClearance": false,
+      "ordinaryUploadsUnchanged": true,
+      "accompanyingTextScreened": true,
+      "appliesTo": "Verified provider bytes in Main DM and Look Into; Channel Hub only when every attachment is a verified picker GIF."
+    },
+    "clientMayAssertClearance": false,
+    "l1FailureMayDeliver": false,
+    "serverCopyOnly": true,
+    "releaseScope": {
+      "decision": "coordinator review of ea4014ff, 4 November 2026",
+      "implementedSurfaces": [
+        "Main DM",
+        "Look Into",
+        "Channel Hub provider-only attachment messages"
+      ],
+      "comments": {
+        "status": "EXCLUDED_NO_PICKER",
+        "implement": false,
+        "withdrawnRoutes": [
+          "POST /rora/main/content/:postId/interaction/gif",
+          "POST /rora/main/feed/posts/:postId/interaction/gif",
+          "POST /verses/posts/:postId/comments/gif",
+          "POST /verses/:id/reader/works/:workId/discussion/gif",
+          "POST /verses/:id/showcase/works/:workId/discussion/gif"
+        ]
+      },
+      "mixedHub": {
+        "status": "DEFERRED_P3",
+        "finding": "PS-FUNC-API-075",
+        "behavior": "All media retain ordinary assessment when a Hub send combines a picker GIF and an ordinary upload."
+      }
+    }
+  },
+  "overviewVisual": {
+    "ids": [
+      "W-15"
+    ],
+    "route": "GET /rora/main/overview/poll",
+    "path": "membershipPayloads[verseId].identity.carouselBackground",
+    "fields": {
+      "kind": [
+        "banner",
+        "hero",
+        "black"
+      ],
+      "src": "approved projected media URL or null"
+    },
+    "priority": [
+      "configured browse/GIF visual",
+      "resolved hero including predefined metadata",
+      "black"
+    ],
+    "backgroundImageFallback": false,
+    "sharedBy": [
+      "subaccount card",
+      "selected panel"
+    ]
+  },
+  "counts": {
+    "ids": [
+      "W-04"
+    ],
+    "mutationAddition": {
+      "counts": "PostCounts|null",
+      "countsUnavailable": "true only if committed action count read failed"
+    },
+    "PostCounts": {
+      "postId": "positive decimal string",
+      "likeCount": "nonnegative integer",
+      "commentCount": "nonnegative integer",
+      "shareCount": "nonnegative integer",
+      "measuredAt": "ISO-8601 server time"
+    },
+    "newBatchRoute": "GET /rora/main/content/counts?postIds=<comma-separated positive IDs>",
+    "maxIds": 50,
+    "response": "{items:[{postId,counts:PostCounts|null}],measuredAt}",
+    "unreadable": "null, no reason or existence distinction",
+    "readFailure": "503; never fabricated zero",
+    "quietRefreshSeconds": 30,
+    "pollOnlyWhileVisible": true,
+    "semantics": {
+      "likeCount": "Current like rows, excluding actors blocked in either direction or hidden by account lifecycle.",
+      "commentCount": "Current top-level comment rows only, excluding held, removed, pending-review, blocked or lifecycle-hidden comments; replies do not increment the existing post counter.",
+      "shareCount": "Current persisted post share total, including external shares with no individual event row. Not an enumeration of visible sharing actors.",
+      "heldAuthor": "This counts route follows Main reference visibility; counts:null also for author-held posts, without changing own-post rendering or exposing a review reason.",
+      "implementation": "Batch route and successful/replayed post like/comment response additions source-proven. Migration36 disposable-proven only; unavailable on old release. Client integration and live/installed proof follow the combined release."
+    },
+    "mutationSemantics": {
+      "surfaces": [
+        "Main post like/unlike and comment create/edit/delete",
+        "V2 Main/Verse post like/unlike and comment create; edits/deletes delegate to Main",
+        "Legacy Verse post like/unlike and comment create/edit/delete",
+        "Reader and Showcase native discussion create/edit/delete",
+        "Existing main_comment/main_comment_edit committed recovery results"
+      ],
+      "envelope": "Existing HTTP status, liked, interaction/comment, receipt and trace fields retained. counts and optional countsUnavailable are top-level; action-status/cancel committed recovery puts them inside result.",
+      "legacyLikeCount": "Existing likeCount and payload.like_count agree with counts.likeCount when available, otherwise null. Null is unknown, never zero.",
+      "afterCommitFailure": "Keep successful response and existing receipt fields; counts:null, countsUnavailable:true. Do not retry the mutation because the count read failed. Refresh only the batch read.",
+      "opaqueNull": "Unreadable/missing/withheld reference yields counts:null without countsUnavailable or a reason; do not infer a moderation state or alter own-post rendering.",
+      "replay": "Read current counts on every existing receipt replay/status; do not replay writes, notifications, moderation or cache increments.",
+      "client": "Preserve last known totals on null/unavailable; use finite values including real zero when present. Coalesce visible canonical IDs and refresh quietly; discard stale responses. Do not add new success/error toasts for this optional read.",
+      "scope": "Canonical post interactions only. Verse-card comments and board/Verse totals remain the separate P3 item. Existing unkeyed like toggles gain no new idempotency guarantee."
+    },
+    "verseLikeMutation": {
+      "status": "SOURCE_IMPLEMENTED_REVIEW_RELEASE_PENDING",
+      "routes": [
+        "POST /rora/main/verses/:verseId/like",
+        "POST /rora/main/profile/verses/:verseId/like",
+        "POST /rora/main/verses/like"
+      ],
+      "identity": "Verse ID for card/profile routes; canonical predefined verseKey for legacy route. Never a post ID.",
+      "success": "Existing {liked:boolean,likeCount:nonnegative safe integer}; real zero is retained.",
+      "countFailure": "HTTP 200 {liked:boolean,likeCount:null,countsUnavailable:true} after a committed toggle. Includes returned/rejected errors, missing or invalid counts. No fabricated zero.",
+      "writeFailure": "Lookup or insert/delete failure returns existing 500 error envelope, without claiming liked or count success. Unknown network outcomes remain unknown.",
+      "cacheFailure": "A predefined metadata-cache update failure does not undo the committed toggle; read authoritative like rows and preserve success.",
+      "client": "Apply liked from successful ACK; retain last known likeCount when null/unavailable. Refresh GET /rora/main/verses/engagement?ids=<verse IDs> quietly. Never retry a toggle because its count is unavailable.",
+      "otherTotals": "Comment/share totals continue through the existing engagement read. No PostCounts payload or new endpoint for Verse identities.",
+      "limits": "No new idempotency or atomic count snapshot. Concurrent toggles retain existing semantics. No authority or visibility changes."
+    },
+    "boardReadTotals": {
+      "status": "SOURCE_IMPLEMENTED_REVIEW_RELEASE_PENDING",
+      "routes": [
+        "GET /verses/boards",
+        "GET /verses/boards/:boardId",
+        "GET /rora/main/overview/subaccount/:subaccountId/content?contentType=boards",
+        "POST /verses/boards/:boardId/items"
+      ],
+      "identity": "Board id identifies the board; items[].id is a canonical post id. Never a Verse-card engagement id.",
+      "itemCount": "Number of entries readable by this viewer before previewPerBoard, limit or offset. Includes own held posts rendered normally and own removed notice shells; excludes unreadable other-author posts. Empty readable board = 0.",
+      "preview": "previewPerBoard=0 returns no preview items; it does not change itemCount. Previews and detail offsets are cut after existing reader authority.",
+      "unavailable": "At the 5000-entry request scan cap, itemCount:null and countsUnavailable:true on every returned board. Existing readable prefix may render; no exact total or end-of-board claim. A detail offset beyond that prefix returns503.",
+      "readFailure": "Failed board/post/moderation reads return an error and no fabricated total. Preserve last known totals and refresh the GET quietly.",
+      "privacy": "Private board gates retained. Detail checks the stored owner persona and instance/account privacy before reading items.",
+      "saveSummary": "After a committed add, added/postSaveCount/ok retain their success meaning. Summary passes the same reader authority. If summary fails or vanishes: board:null, boardUnavailable:true; never resend the save because a summary is unavailable.",
+      "limits": "Existing read operations, no SQL/migration or new discovery. Bounded pages are not a transaction snapshot during concurrent edits. Whole-Verse public/owner content aggregates are described separately in verseContentMetrics."
+    },
+    "verseCardRead": {
+      "route": "GET /rora/main/verses/engagement?ids=<Verse ids>",
+      "success": "Existing items[].stats with likeCount,commentCount,shareCount,memberCount and viewerLiked. True zero retained.",
+      "unavailable": "Missing/duplicate/malformed aggregate rows, unknown liked state or failed/missing/invalid predefined like counts return existing503 verse_engagement_unavailable with Retry-After:3. No items or invented zero.",
+      "client": "Retain known totals and retry only the quiet authorized GET. Comment/share writes need no new ACK count fields or endpoint. Never send card IDs to PostCounts.",
+      "source": "Existing get_profile_verse_engagement_counts returns one row for each existing requested Verse, nonnegative integer counts and boolean EXISTS; no SQL changes."
+    },
+    "verseContentMetrics": {
+      "status": "SOURCE_IMPLEMENTED_REVIEW_RELEASE_PENDING",
+      "routes": [
+        "GET /verses/preview/:slug",
+        "GET /verses/:id/admin/overview"
+      ],
+      "identity": "Whole-Verse post/work totals keyed by canonical Verse id, distinct from Verse-card engagement and board totals. Canonical numeric coordinates plus registered/canonical predefined legacy labels; no membership-list or template-wide approximation.",
+      "publicPreview": "stats.likeCount is the sum for public, released, live content readable anonymously under existing persona, parent, moderation, lifecycle and age rules. Same scope for signed-in preview viewers, including the owner. Explicit public visibility required; legacy null visibility excluded.",
+      "publicUnavailable": "stats.likeCount:null and stats.countsUnavailable:true. Default showcase Public likes value is an em dash. Preserve preview metadata and owner-authored showcase stats. True zero remains0 without countsUnavailable.",
+      "ownerMetrics": "Existing owner gate unchanged. metrics.posts and metrics.totalPostLikes share one released-content read scoped to the signed-in owner; scope:released_readable. Existing read permission can include private/member posts but excludes holds, removal/stripped notice shells and archived works. Other-author privacy still applies.",
+      "ownerUnavailable": "Both content metrics value:null,available:false on unknown/incomplete read. Other metrics remain independent. Member/room and capability board/room counts also become null/unavailable on error or malformed count; a confirmed0 remains available.",
+      "bounds": "At most5000 candidate posts,400-row pages,50 page reads; exact stable count required. Authority in150-ID batches. More than200 predefined alias rows or incomplete alias read unavailable. Owner-only board inventory bounded at400 active memberships; incomplete list unavailable.",
+      "client": "Preserve last known totals when unavailable and quietly refresh the same GET. No mutation, resend or new endpoint. Use scope to distinguish released content from author-visible held posts.",
+      "limits": "No SQL/migration, persisted aggregate or permission cache. Reads are not an atomic transaction snapshot during concurrent edits. Installed/live proof remains pending."
+    }
+  },
+  "publicShare": {
+    "ids": [
+      "W-05"
+    ],
+    "canonical": "https://rorasocial.com/s/:type/:id/:slug",
+    "crawlerRoute": "GET /s/:type/:id{/:slug}?card=1",
+    "imageRoute": "GET /api/share/preview/:type/:id.jpg",
+    "publicReleasedLiveOnly": true,
+    "imagePost": "post image",
+    "textPost": "snippet",
+    "verse": "hero and name",
+    "genericFor": [
+      "private",
+      "only-me",
+      "held",
+      "removed",
+      "archived",
+      "unknown",
+      "authority-failure"
+    ],
+    "genericRevealsIdentity": false,
+    "lockedVerseFallback": false,
+    "jsonResolveErrorsUnchanged": true
+  },
+  "association": {
+    "ids": [
+      "W-06"
+    ],
+    "host": "rorasocial.com",
+    "paths": [
+      "/.well-known/assetlinks.json",
+      "/.well-known/apple-app-site-association"
+    ],
+    "status": 200,
+    "contentType": "application/json",
+    "redirect": false,
+    "androidPackage": "com.rorasocial.app",
+    "sourceIosAppId": "9W8CN9V8NR.com.rorasocial.app",
+    "sourceIdentitiesAttestedThisTurn": true,
+    "requiredRoleFacts": [
+      "android dev and upload cert SHA-256",
+      "imac team/bundle and associated-domains"
+    ],
+    "playSigningFingerprint": "owner console fact later",
+    "hosts": [
+      "rorasocial.com",
+      "app.rorasocial.com",
+      "www.rorasocial.com"
+    ],
+    "attestations": {
+      "android": {
+        "commit": "1bfa75ae61974b3263f84d2ef45cc170e07b8e3f",
+        "report": "docs/reports/platform-sweep-2026-10/android/release225-links.md"
+      },
+      "ios": {
+        "commit": "d2c298e715dafa0a30bcee6260f50e8eefd36601",
+        "report": "docs/reports/platform-sweep-2026-10/imac/release225-universal-links.md"
+      }
+    },
+    "payloadRequest": "website-association-request.json"
+  },
+  "unread": {
+    "ids": [
+      "W-09"
+    ],
+    "summaryRoute": "GET /rora/main/messages/unread-summary",
+    "preservedFields": [
+      "direct",
+      "lookInto",
+      "total"
+    ],
+    "unit": "known unread message counts from existing Main/Look Into DM counters and listed authorized Hub targets",
+    "additions": {
+      "available": {
+        "direct": "boolean",
+        "lookInto": "boolean"
+      },
+      "measuredAt": "ISO-8601 server time",
+      "lookIntoScope": "direct_messages_and_listed_channels (Reader/Showcase work discussions excluded)"
+    },
+    "rowsRoute": "GET /rora/main/messages/look-into",
+    "rowsPath": "summaries[].targets[].unreadCount",
+    "summaryPath": "summaries[].unreadCount",
+    "identity": [
+      "verseId",
+      "subaccountId",
+      "targetId"
+    ],
+    "missingRail": "retain last successful rail; total only fresh if both available",
+    "noPerTargetContentFetch": true,
+    "failureSemantics": {
+      "summaryStatus": 200,
+      "failedRailNumericFallback": 0,
+      "failedRailAvailable": false,
+      "bothRailsFailed": "200; both available flags false; total0 is not fresh",
+      "totalFresh": "only when both available flags are true; overflow returns500",
+      "measuredAt": "response measurement completion, not a cross-query snapshot",
+      "rowDependencyFailure": "non-2xx; no partial summaries[] success; retain last successful rows",
+      "dmCounterFailure": "missing function, missing/duplicate/wrong-thread result, invalid or unsafe count => unavailable; never a capped message scan"
+    },
+    "implementationCheckpoint": {
+      "status": "BOUNDED_KNOWN_SCOPE_IMPLEMENTED_REVIEW_RELEASE_PENDING",
+      "scopeAuthority": "Coordinator correction after review44c3c573, pinned4November2026: restore e2bd8fa6 existing listed Hub counts. No NEW discovery, markers or SQL; Reader/Showcase remain excluded.",
+      "implemented": [
+        "availability flags and measuredAt",
+        "strict Main scalar result",
+        "bounded exact-result validation of existing DM counter",
+        "remove latest-own-sender/cached-tail unread suppression",
+        "exclude deactivated/purged seats",
+        "refuse row projection on dependency failure",
+        "shared DM candidate discovery for row and aggregate reads",
+        "complete counted paging and bounded ID batches for seats, Verse rows, DM memberships/threads and row profile hydration",
+        "complete DM target-list and row-total parity within resource budget",
+        "existing authorized listed Hub targets from the current adapter/read markers; strict row/aggregate summation; explicit per-row/target availability"
+      ],
+      "remaining": [
+        "independent review, combined owner-grant release and installed/live verification"
+      ],
+      "carriedP3": [
+        "PS-FUNC-API-081 (alias PS-FUNC-API-080b): expanded native discovery, delivery-aware counts and discussion read markers deferred; existing bounded Hub counts remain included."
+      ]
+    },
+    "discovery": {
+      "dmCandidateParity": "same owned active/unpurged seats, current nonterminal Verse/medium and matching thread type for rows and DM aggregate contribution",
+      "dmTargets": "all discovered eligible DM targets; legacy threads[] and targets[] share the complete set, no ten-target cutoff",
+      "pageSize": 500,
+      "idQueryBatch": 100,
+      "maxRowsPerCollection": 10000,
+      "overBudget": "unavailable, never a successful truncated total",
+      "pagination": "stable unique-key ordering with exact counts; changed count, duplicate, incomplete page or malformed count => unavailable; not a cross-query snapshot",
+      "aggregatePayload": "DM candidate IDs and Verse routing metadata plus the existing bounded Hub target adapter. No new discovery or per-target conversation API requests."
+    },
+    "knownScope": {
+      "direct": "existing Main unread counter",
+      "lookInto": "sum existing authorized Look Into DM targets and LISTED Hub channel/room target counts; strict nonnegative safe-integer validation",
+      "nativeRows": "Listed Hub row unreadAvailable:true/unreadIncludedInTotal:true and target unreadAvailable:true. Reader/Showcase work-discussion rows/targets unreadAvailable:false and row unreadIncludedInTotal:false. Their legacy zero is unsupported, not proof of read.",
+      "availability": "Any included DM/Hub dependency failure makes available.lookInto=false with numeric fallback0; total sums remaining known rails and is fresh only when both flags are true. A row read fails rather than returns partial success. Retain last-known failed-rail counts.",
+      "cost": "Existing bounded DM queries and Hub adapter counts with pool6; no new discovery, markers, SQL or delivery-order counting.",
+      "consistency": "Rows and aggregate agree for stable inputs; separate queries/HTTP reads are not an atomic snapshot.",
+      "carriedLimits": "Existing Hub participation1000/target24/message1001 and created_at marker semantics remain bounded, not a complete delivery-aware total. Reader/Showcase remain unsupported.081/080b deferredP3."
+    }
+  },
+  "imageSave": {
+    "ids": [
+      "W-22"
+    ],
+    "readRoute": "GET /verses/:id/content-policy",
+    "writeRoute": "PATCH /verses/:id/content-policy",
+    "request": {
+      "allowImageSave": "boolean",
+      "expectedRevision": "nonnegative safe integer"
+    },
+    "response": {
+      "verseId": "positive integer",
+      "allowImageSave": "boolean",
+      "revision": "nonnegative safe integer",
+      "capabilities": {
+        "canManageContentPolicy": "boolean"
+      }
+    },
+    "runtimeCapabilities": [
+      "allowImageSave",
+      "canManageContentPolicy"
+    ],
+    "default": true,
+    "writeAuthority": "actual Verse owner only",
+    "readAuthority": "Authenticated actual owner, current active Verse member, or existing active/unpurged predefined persona; active, non-quarantined Verse only. Outsiders and anonymous readers do not get this endpoint.",
+    "errors": {
+      "400": "invalid_content_policy",
+      "403": "NOT_VERSE_OWNER",
+      "404": "verse_not_found",
+      "409": "content_policy_conflict",
+      "401": "UNAUTHENTICATED (existing auth middleware envelope may vary)",
+      "429": "rate_limited",
+      "503": "content_policy_unavailable"
+    },
+    "missingRead": "no Save action until resolved",
+    "migration": "37: verses.allow_image_save boolean NOT NULL DEFAULT true; verses.content_policy_revision bigint NOT NULL DEFAULT0 with safe-integer CHECK; service-role-only set_verse_content_policy_v1 atomic actual-owner/revision guarded write. Disposable-applied; production pending combined owner grant.",
+    "productionApply": "owner grant only",
+    "implementation": {
+      "status": "IMPLEMENTED_REVIEW_RELEASE_PENDING",
+      "runtimePaths": [
+        "Reader runtime capabilities",
+        "Showcase member runtime and existing authorized public wall capabilities (public management alwaysfalse)",
+        "recipe_state.capabilities (including Channel Hub)"
+      ],
+      "predefinedReader": "Use GET content-policy with existing active persona authority. No compiled config or client default overrides the stored false.",
+      "missingSchema": "Endpoint503; runtime allowImageSave:false and canManageContentPolicy:false. Defaulttrue comes from the database migration, never an unknown-read fallback.",
+      "recovery": "After a lost PATCH outcome, GET the current policy/revision. Do not blindly retry with an incremented revision; present the fresh state and let the owner choose again. Stale revision409 has no write.",
+      "limits": "Read120/min and write30/min per authenticated actor; private,no-store. Strict body rejects unknown fields. No new media access or download authorization.",
+      "rollback": "Roll API back, then revoke the new mutation function. Retain columns, constraint and every preference/revision; forward reapply restores execute without overwriting data."
+    }
+  },
+  "shareCapability": {
+    "ids": [
+      "W-24"
+    ],
+    "runtimePath": "capabilities.canShare",
+    "workPath": "capabilities.canShare",
+    "workShare": "{type:verse-post,id:canonical post ID,url:canonical URL}|null",
+    "predicate": [
+      "public active Verse passing the existing strict crawler gate (fresh containment, moderation and owner lifecycle)",
+      "public unarchived work passing the existing batched anonymous post read (visibility, lifecycle, moderation, age and audience rules)",
+      "canonical post ID bound to the same Verse; no author-held exception"
+    ],
+    "missingCapability": false,
+    "authorHoldMayShare": false,
+    "implementation": {
+      "status": "SERVER_IMPLEMENTED_REVIEW_RELEASE_PENDING",
+      "report": "../release-2-2-5-share-capability.md",
+      "verseSurfaces": [
+        "Reader runtime",
+        "Showcase runtime and authorized public wall",
+        "recipe_state including Channel Hub"
+      ],
+      "workSurfaces": [
+        "Reader works list, detail and saved list",
+        "Showcase works list and detail, including authorized public wall"
+      ],
+      "canonicalWorkUrl": "<configured public origin>/s/verse-post/<canonical post ID>/work; cosmetic slug is constant and never contains an owner-only revision",
+      "runtimeNoShare": "Reader/Showcase runtime share:null; public Showcase wall retains share:{wallUrl:null}. capabilities.canShare:false in all cases.",
+      "failure": "Missing configuration or failed public-authority dependency gives canShare:false/share:null for the item, while the authorized work and owner-held rendering remain unchanged. Never infer permission from title, parent visibility or missing fields.",
+      "mutationAcknowledgements": "Pure work projections default canShare:false/share:null. Refresh the existing work GET/list after a mutation to obtain current public-read capability; do not infer from the write echo.",
+      "showcaseShareAction": "Existing resolve action rechecks public Verse and item authority. Private/held/unavailable -> HTTP403 SHOWCASE_SHARE_UNAVAILABLE before setup completion. Successful envelope retained; publiclyReadable:true.",
+      "clientAction": "Preserve capabilities and share in Reader/Showcase work adapters. Render archive/wall/item Share only when the server flag is exactlytrue; use the returned canonical work target. Missingfalse; no client visibility promotion. Preserve generic error on a later access change.",
+      "authority": "Capabilities are presentation hints only. Existing anonymous resolver and every media/read gate recheck current access. No new endpoint, schema, migration, production setting or permission.",
+      "incidentLimit": "The exact owner-reported work visibility is UNKNOWN. Isolated baseline public work succeeds; members/private work reproduces the exact refusal despite a public parent and an offered Share button."
+    }
+  },
+  "aesthetic": {
+    "ids": [
+      "W-26"
+    ],
+    "capability": "canCreateRooms:false",
+    "refusalStatus": 409,
+    "refusalCode": "aesthetic_room_creation_disabled",
+    "existingRoomsUntouched": true,
+    "createRoutes": [
+      "POST /verses/:id/rooms",
+      "POST /verses/aesthetic/chatrooms/add",
+      "PATCH /verses/aesthetic/chatrooms (adding entries)"
+    ],
+    "trackerRoutes": [
+      "GET /verses/aesthetic/tracker",
+      "POST /verses/aesthetic/tracker/refresh"
+    ],
+    "trackerPayloadChange": "Existing snapshot/summary shape retained; table revision included on reads, truthful stale/source and failure outcomes.",
+    "implementation": {
+      "status": "SERVER_IMPLEMENTED_REVIEW_RELEASE_PENDING",
+      "report": "../release-2-2-5-aesthetic.md",
+      "identity": "Predefined row is_predefined:true and canonical template_key aesthetics (legacy aesthetic alias; slug fallback only when template absent). Shared aesthetic_club self-Verse template and display names are not Aesthetic identity.",
+      "capabilityPaths": [
+        "verse.capabilities.canCreateRooms on authorized entry",
+        "capabilities.canCreateRooms on rooms GET",
+        "recipe_state.capabilities.canCreateRooms"
+      ],
+      "authority": "Existing authentication and actual owner gate precede generic create409. Other recipe owners retain existing creation behavior. Capability is only a hint; it grants no access.",
+      "legacyRoutes": "Authenticated add and set now409 aesthetic_room_creation_disabled, retaining deprecated/message/subAcc fields. Set was already wholly disabled and stays so. Remove remains410. No room data changed.",
+      "trackerReads": "Dedicated verse_tracker_snapshots row first; snapshot.revision from row. Legacy settings only if row absent, or explicitly stale fallback on read failure. Entry/refresh subAcc has response-only current tracker; no legacy document write.",
+      "trackerWrites": "Existing CAS RPC only; refresh keyed by resolved subaccount and Verse type. Missing subaccount404. Read/write failure500 for POST. CAS loss reads committed winner, source:superseded, no write retry. No fresh success for unpersisted computation.",
+      "trackerGetFailures": "GET remains200 with stale:true and source:snapshot_read_failed_fallback or refresh_failed_fallback, returning last-known/legacy/fallback snapshot. Timezone-refresh failure also stale.",
+      "trackerRouting": "Existing predefined Aesthetic presence/read/send consult same persisted snapshot. Routing algorithm, chat authority and existing rooms unchanged.",
+      "clientAction": "Hide room creation when canCreateRooms is not exactlytrue. Keep existing rooms. Preserve snapshot.revision/source/stale; on refresh error retain last-known view and do not claim updated. Self-Verse tracker calls must include verseId as already required.",
+      "migration": "none; existing snapshot table and revision RPC reused",
+      "limits": "Synthetic handler/engine and isolated persistence proof only. No production event, database, owner tracker or phone observation claim."
+    }
+  },
+  "calls": {
+    "ids": [
+      "W-18",
+      "PS-PRIV-API-911"
+    ],
+    "implementationOrder": "last",
+    "existingRoutes": [
+      "POST /rora/main/calls/create",
+      "POST /rora/main/calls/join",
+      "POST /rora/main/calls/token",
+      "POST /rora/main/calls/end",
+      "POST /rora/main/calls/leave",
+      "GET /rora/main/calls/active"
+    ],
+    "participantState": [
+      "muted",
+      "deafened",
+      "cameraEnabled"
+    ],
+    "twoPartyHangup": "ends for both authorized participants; idempotent",
+    "groupHangup": "leave semantics retained",
+    "newSetupEnvelope": "PENDING last-chunk contract revision; do not invent client fields",
+    "mediaAccess": false,
+    "e2eeEnabled": false,
+    "publicCopy": "Calls are encrypted in transit and not recorded.",
+    "participantStateTransport": {
+      "muted": "LiveKit microphone track publication state after the SDK operation succeeds; never a REST toggle or a guessed optimistic success.",
+      "cameraEnabled": "LiveKit camera track publication state after the SDK operation succeeds; no automatic camera/microphone enablement on refresh.",
+      "deafened": {
+        "transport": "existing LiveKit reliable participant data channel; no new token grant or database field",
+        "topic": "rora.call.state.v1",
+        "payload": {
+          "type": "rora.call.state",
+          "version": 1,
+          "seq": "nonnegative safe integer increasing within the current provider participant SID",
+          "deafened": "boolean"
+        },
+        "maximumBytes": 256,
+        "unknown": null,
+        "authority": "UI-only self-report. Use the provider-supplied sender participant, bound to current room and SID. Ignore claimed identities, roles, tokens, keys, names and unknown fields. Never an admission/report/moderation authority.",
+        "reconciliation": "Ignore malformed, oversized or out-of-order packets. Clear state on participant disconnect/replacement; start unknown. Publish confirmed local state on local change, peer connection and reconnection. Unsubscribe on leaving.",
+        "localEffect": "Disable local playback of remote call audio; microphone and camera remain separately represented by their actual tracks."
+      },
+      "serverPersistence": false,
+      "callMediaAccess": false
+    },
+    "hangup": {
+      "routes": [
+        "POST /rora/main/calls/leave",
+        "POST /rora/main/calls/end"
+      ],
+      "request": {
+        "sessionId": "existing positive number or string; keep exact session identity"
+      },
+      "directDefinition": "mode vc plus Main thread.kind=dm or same-Verse dm_threads.is_group=false, exactly two current conversation members including the actor; never classify from connected participant count.",
+      "direct": "Either recorded participant in the direct conversation may terminate; disconnect webhook left_at does not prevent hang-up. Both participants are marked left and the provider room is deleted.",
+      "group": "/leave leaves only the caller; last participant ends the room. /end remains host-only for a live group, stage or open Verse call. A group of two is still a group.",
+      "authorization": "Host or recorded direct participant only for live end. Terminal receipt/cleanup requires creator or recorded participant; outsider gets403 before session projection. Exit is allowed after a block/follow change and never grants admission.",
+      "endResponse": {
+        "session": "existing session row with status ended",
+        "participantsClosed": "boolean; false means DB departure cleanup pending",
+        "providerRoomClosed": "boolean; false means provider cleanup unconfirmed"
+      },
+      "leaveResponse": {
+        "ok": true,
+        "callEnded": "true with same terminal fields as end; false when others remain; null when remaining-count read fails"
+      },
+      "providerTimeoutSeconds": 5,
+      "recovery": "Disconnect local media immediately. Recover by authorized GET /calls/active for the exact thread/scope/verseKey; 503/unknown is not absence. If the same terminal session is known and cleanup is pending, a bounded repeat /end or /leave with its exact sessionId retries only termination/cleanup, preserving ended_at. Never create/join/resend to recover hang-up. Former group participant cannot end a still-live group via /end.",
+      "roomIsolation": "New calls get a unique opaque provider_room_id. A terminal retry refuses provider deletion if a different active/waiting legacy call still uses the same room.",
+      "limits": "No distributed transaction across Postgres and LiveKit; booleans expose partial cleanup. Fresh checks prevent observed join/token races, but cannot revoke an already-issued provider credential. No real-call/device proof in this source."
+    },
+    "activeReadFailures": {
+      "status": 503,
+      "code": "call_state_unavailable",
+      "rule": "Read failure never becomes activeCall:null or an empty successful participant list. A successful read with no active session still returns activeCall:null."
+    },
+    "tokenParticipantCount": "nonnegative integer or null on unavailable read; never fabricated zero"
+  },
+  "coldEntry": {
+    "id": "W07-ENTRY-RECIPE-METADATA",
+    "version": "cold-entry-2026-11-04.1",
+    "status": "IMPLEMENTED_NOT_DEPLOYED",
+    "requestSource": "cdeac623628dac19c08515efee48a43e37d6860d",
+    "requestPath": "docs/reports/platform-sweep-2026-10/android/entry-loading-contract-request.json",
+    "route": "GET /verses/resolve/:slug",
+    "field": "identity.recipeKey",
+    "values": [
+      "reader",
+      "channel_hub",
+      "showcase_wall",
+      null
+    ],
+    "authority": "Existing resolver preview/membership, first-generation and containment gates unchanged. Same visibility as name/font. No new runtime or member data.",
+    "source": "verse_recipe_instances.recipe_key for the resolved verse_id with status=active; never template/name/builder/compiled guesses",
+    "fallback": "null on absent/archived/unknown recipe or optional metadata lookup failure; existing identity name/font remain. Predefined Verses still omit identity entirely.",
+    "compatibility": "Existing verseId/name/font/traceId and refusal envelopes unchanged. Client treats absent or null as neutral. Not live until combined release.",
+    "examples": [
+      {
+        "verseId": 41,
+        "identity": {
+          "name": "Example Verse",
+          "nativeFontFamily": null,
+          "recipeKey": "reader"
+        },
+        "traceId": "fixture"
+      },
+      {
+        "verseId": 41,
+        "identity": {
+          "name": "Example Verse",
+          "nativeFontFamily": null,
+          "recipeKey": null
+        },
+        "traceId": "fixture"
+      },
+      {
+        "verseId": 1,
+        "traceId": "fixture"
+      }
+    ]
+  }
+}

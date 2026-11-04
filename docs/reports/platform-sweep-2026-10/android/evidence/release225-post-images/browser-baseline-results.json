@@ -1,0 +1,18 @@
+{
+  "base": "69e83457108f94343098dfa28845efbe0cc2a297",
+  "results": [
+    {
+      "surface": "phone",
+      "modal": 0,
+      "save": 0,
+      "video": 1
+    },
+    {
+      "surface": "tablet",
+      "modal": 0,
+      "save": 0,
+      "video": 1
+    }
+  ],
+  "proof": "Actual exact-base PostFocus components via serve-only source import; current CSS retained, so this proves modal and Save omissions only, not baseline geometry."
+}

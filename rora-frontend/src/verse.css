@@ -18440,3 +18440,17 @@ body.is-aesthetic-tablet-ui .atrkOverlay--v3.is-aesthetic-tablet-modal.is-sectio
 .v-sheet .v-sheet-choices { display: flex; flex-wrap: wrap; gap: 8px; }
 .v-sheet .v-sheet-choice { min-height: 40px; padding: 8px 14px; border: 1px solid var(--cmd-line, rgba(255, 255, 255, 0.22)); border-radius: 999px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .v-sheet .v-sheet-choice.is-selected { border-color: var(--cmd-body-color, #fff); background: var(--cmd-body-color, #fff); color: var(--cmd-panel, #000); font-weight: 600; }
+
+/* W22 retains the tablet carousel while giving its media the full viewport. */
+body.is-aesthetic-tablet-ui dialog.v-postFocus-mediaOverlay { margin: 0; padding: 0; border: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; background: #000; overflow: hidden; }
+.v-postFocus-mediaOverlay::backdrop { background: #000; }
+body.is-aesthetic-tablet-ui .v-postFocus-mediaOverlay-shell { width: 100vw; height: 100dvh; max-height: none; border: 0; border-radius: 0; padding: 0; animation: none; }
+body.is-aesthetic-tablet-ui .v-postFocus-mediaOverlay-frame { border: 0; border-radius: 0; }
+body.is-aesthetic-tablet-ui .v-postFocus-mediaOverlay-viewport { height: 100%; }
+body.is-aesthetic-tablet-ui .v-postFocus-mediaOverlay-nav { width: 48px; height: 48px; }
+body.is-aesthetic-tablet-ui .v-postFocus-mediaOverlay-dots { bottom: calc(env(safe-area-inset-bottom) + 70px); max-width: calc(100vw - 120px); overflow-x: auto; gap: 0; }
+body.is-aesthetic-tablet-ui .v-postFocus-mediaOverlay-dot { flex: 0 0 48px; width: 48px; height: 48px; background: transparent; }
+body.is-aesthetic-tablet-ui .v-postFocus-mediaOverlay-dot::after { content: ''; display: block; width: 7px; height: 7px; margin: auto; border-radius: 50%; background: #ffffff66; }
+body.is-aesthetic-tablet-ui .v-postFocus-mediaOverlay-dot.is-active::after { background: #fff; }
+
+body.is-aesthetic-tablet-ui .v-postFocus-mediaOverlay-dot.is-active { background: transparent; }

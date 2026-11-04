@@ -29,9 +29,11 @@ export function isFullViewExitSwipe(swipe, point) {
   return dx >= 72 && dx > Math.abs(dy) * 1.5;
 }
 
-export default function useShowcaseFullZoom(stageRef, onClose) {
+export default function useShowcaseFullZoom(stageRef, onClose, onNext) {
   const close = useRef(onClose);
   close.current = onClose;
+  const nextImage = useRef(onNext);
+  nextImage.current = onNext;
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return undefined;
@@ -87,8 +89,8 @@ export default function useShowcaseFullZoom(stageRef, onClose) {
       if (exitSwipe && exitSwipe.direction === null) {
         const dx = event.clientX - exitSwipe.x, dy = event.clientY - exitSwipe.y;
         if (Math.abs(dx) >= 10 || Math.abs(dy) >= 10) {
-          exitSwipe.direction = dx > Math.abs(dy) * 1.2 ? 'right' : 'other';
-          exitSwipe.cancelled = exitSwipe.direction !== 'right';
+          exitSwipe.direction = dx > Math.abs(dy) * 1.2 ? 'right' : dx < -Math.abs(dy) * 1.2 && nextImage.current ? 'left' : 'other';
+          exitSwipe.cancelled = exitSwipe.direction === 'other';
         }
       }
       if (tap && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) > FULL_ZOOM.TAP_SLOP_PX) tap = null;
@@ -105,12 +107,16 @@ export default function useShowcaseFullZoom(stageRef, onClose) {
       if (!pointers.delete(event.pointerId)) return;
       const dismiss = event.type === 'pointerup' && !pointers.size && view.scale === 1
         && isFullViewExitSwipe(exitSwipe, { x: event.clientX, y: event.clientY });
+      const advance = event.type === 'pointerup' && !pointers.size && view.scale === 1
+        && exitSwipe?.direction === 'left' && !exitSwipe.cancelled
+        && exitSwipe.x - event.clientX >= 72 && exitSwipe.x - event.clientX > Math.abs(event.clientY - exitSwipe.y) * 1.5;
       exitSwipe = null;
       const ended = event.type === "pointerup" ? tap : null;
       tap = null;
       if (pointers.size) { begin(); return; }
       gesture = null;
       if (dismiss) { lastTap = null; close.current?.(); return; }
+      if (advance) { lastTap = null; nextImage.current?.(); return; }
       if (view.scale < 1.02) apply({ scale: 1, x: 0, y: 0 }, true);
       if (!ended || event.timeStamp - ended.at > FULL_ZOOM.TAP_MS) return;
       const at = { x: event.clientX, y: event.clientY };

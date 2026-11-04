@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeft, EllipsisVertical, LogOut, Trash2, UserMinus, UserPlus } from "lucide-react";
 import MessageRow from "../../components/threadActions/MessageRow.jsx";
-import ProtectedImage from '../../components/media/ProtectedImage.jsx';
+import ChatImageAttachment from '../../components/media/ChatImageAttachment.jsx';
 import { senderMediaView, MEDIA_REMOVED_MESSAGE } from '../../main/messages/lib/admissionState.js';
 import axios from "../../axios.jsx";
 import { nativeSessionBoundary } from "../../platform/sessionBoundary.js";
@@ -1559,23 +1559,8 @@ export default function ChatBlock({
                 <div className="v-chat-attachments">
                   {m.attachments.map((a, i) => (
                     (a?.url && (isImageMime(a?.type) || isImageUrl(a?.url))) ? (
-                      <a
-                        key={i}
-                        className="v-chat-attachment is-image"
-                        href={a.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(event) => event.stopPropagation()}
-                      >
-                        <ProtectedImage
-                          key={`${a.url}:${mediaView.loadingOnError}`}
-                          loadingOnError={mediaView.loadingOnError}
-                          className="v-chat-attachmentImage"
-                          src={a.url}
-                          alt={a.name || "image"}
-                          loading="lazy"
-                        />
-                      </a>
+                      <ChatImageAttachment key={`${verseId}:${m.id}:${i}:${a.url}`} attachment={a}
+                        verseId={verseId || 0} loadingOnError={mediaView.loadingOnError} />
                     ) : a?.url ? (
                       <a
                         key={i}

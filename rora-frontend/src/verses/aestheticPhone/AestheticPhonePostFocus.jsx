@@ -1,3 +1,8 @@
+import ImageSaveAction from '../../components/media/ImageSaveAction.jsx';
+import PostViewerImage from '../../components/media/PostViewerImage.jsx';
+import useDismissLayer from '../../platform/useDismissLayer.js';
+import useBodyScrollLock from '../../main/mobile/useBodyScrollLock.js';
+import useModalFocus from '../../main/mobile/useModalFocus.js';
 import { acknowledgedVerseLikeCount } from "../postCountsStore.js";
 import { withVersePostCounts } from "../versePostCountClient.js";
 import VersePostCount from "../VersePostCount.jsx";
@@ -42,6 +47,7 @@ import VersePostNotice from "../VersePostNotice.jsx";
 
 import {
   useCallback,
+  useLayoutEffect,
   useEffect,
   useMemo,
   useRef,
@@ -933,7 +939,6 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
         className="av-phone-postFocus__hero"
         data-role="post-focus-hero"
         aria-hidden={viewerPresent ? "true" : undefined}
-        inert={viewerPresent ? true : undefined}
       >
         <div
           ref={galleryRef}
@@ -1063,7 +1068,6 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
         className="av-phone-postFocus__drawer"
         data-role="post-focus-drawer"
         aria-hidden={viewerPresent ? "true" : undefined}
-        inert={viewerPresent ? true : undefined}
       >
         <div className="av-phone-postFocus__drawerGrip" aria-hidden="true">
           <span />
@@ -1265,11 +1269,13 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
       {viewerPresent && mediaItems.length ? (
         <ImmersiveMediaViewer
           post={post}
+          verseId={verseId || 0}
           open={viewerOpen}
           items={mediaItems}
           index={activeMedia}
           baseUrl={BASE_URL}
           onClose={() => setViewerOpen(false)}
+          onNativeExport={() => { setViewerOpen(false); setViewerPresent(false); }}
           onIndexChange={commitActiveMedia}
         />
       ) : null}
@@ -1375,7 +1381,7 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
   );
 }
 
-function ImmersiveMediaViewer({ post, open, items, index, baseUrl, onClose, onIndexChange }) {
+function ImmersiveMediaViewer({ post, verseId, open, items, index, baseUrl, onClose, onNativeExport, onIndexChange }) {
   const viewportRef = useRef(null);
   const dialogRef = useRef(null);
   const closeButtonRef = useRef(null);
@@ -1481,60 +1487,31 @@ function ImmersiveMediaViewer({ post, open, items, index, baseUrl, onClose, onIn
     };
   }, [settle]);
 
-  // The immersive viewer is a true modal layer: focus enters at the visible
-  // close control, remains contained, and returns to the media trigger. Arrow
-  // keys navigate without leaking into the route beneath it.
-  useEffect(() => {
-    const restoreFocus = document.activeElement instanceof HTMLElement
-      ? document.activeElement
-      : null;
-    const frame = window.requestAnimationFrame(() => closeButtonRef.current?.focus({ preventScroll: true }));
-    const onKey = (event) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        event.stopPropagation();
-        closeRef.current?.();
-        return;
-      }
-      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-        event.preventDefault();
-        event.stopPropagation();
-        const delta = event.key === "ArrowLeft" ? -1 : 1;
-        const base = targetRef.current ?? activeRef.current;
-        goToRef.current?.(base + delta);
-        return;
-      }
-      if (event.key !== "Tab") return;
-      const dialog = dialogRef.current;
-      if (!dialog) return;
-      const focusable = Array.from(dialog.querySelectorAll("button:not([disabled]), video[controls], [tabindex]:not([tabindex='-1'])"))
-        .filter((node) => node instanceof HTMLElement && node.getClientRects().length > 0);
-      if (!focusable.length) {
-        event.preventDefault();
-        dialog.focus({ preventScroll: true });
-        return;
-      }
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      const current = document.activeElement;
-      if (event.shiftKey && (current === first || !dialog.contains(current))) {
-        event.preventDefault();
-        last.focus({ preventScroll: true });
-      } else if (!event.shiftKey && (current === last || !dialog.contains(current))) {
-        event.preventDefault();
-        first.focus({ preventScroll: true });
-      }
-    };
-    document.addEventListener("keydown", onKey, true);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      document.removeEventListener("keydown", onKey, true);
-      window.setTimeout(() => restoreFocus?.isConnected && restoreFocus.focus({ preventScroll: true }), 0);
-    };
+  const trigger = useRef(document.activeElement);
+  useDismissLayer(open, onClose);
+  useBodyScrollLock(true);
+  useModalFocus({ active: true, containerRef: dialogRef, layerRef: dialogRef, onEscape: onClose, returnFocus: () => trigger.current });
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    dialog.showModal();
+    return () => dialog.close();
   }, []);
+  useEffect(() => {
+    const onKey = event => {
+      if (event.defaultPrevented || !open || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+      event.preventDefault(); event.stopPropagation();
+      const base = targetRef.current ?? activeRef.current;
+      goToRef.current?.(base + (event.key === 'ArrowLeft' ? -1 : 1));
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => document.removeEventListener('keydown', onKey, true);
+  }, [open]);
+  const selected = items[active];
+  const selectedImage = selected && !String(selected.type || 'image').toLowerCase().startsWith('video');
 
   return (
-    <div
+    <dialog
+      onCancel={event => { event.preventDefault(); onClose(); }}
       ref={dialogRef}
       className="av-phone-postFocus__viewer"
       data-role="immersive-viewer"
@@ -1571,13 +1548,17 @@ function ImmersiveMediaViewer({ post, open, items, index, baseUrl, onClose, onIn
               {isVideo ? (
                 <PostVideo post={post} src={src} controls playsInline preload="metadata" autoPlay={idx === active} />
               ) : (
-                <PostImage post={post} src={src} alt="" draggable={false} />
+                <PostViewerImage post={post} src={src} onClose={onClose} onNext={idx < items.length - 1 ? () => goTo(idx + 1) : undefined} />
               )}
             </div>
           );
         })}
       </div>
 
+      <div className="av-phone-postFocus__viewerFooter">
+      {open && selectedImage && <ImageSaveAction key={`${verseId}:${selected.url}`} verseId={verseId || 0}
+        attachment={{ url: resolveMediaUrl(selected.url, baseUrl), type: selected.type || 'image', name: selected.name || 'Image' }}
+        onNativeExport={() => { dialogRef.current?.close(); onNativeExport(); }} />}
       {items.length > 1 ? (
         <div className="av-phone-postFocus__viewerControls">
           <button
@@ -1615,7 +1596,8 @@ function ImmersiveMediaViewer({ post, open, items, index, baseUrl, onClose, onIn
           </button>
         </div>
       ) : null}
-    </div>
+      </div>
+    </dialog>
   );
 }
 

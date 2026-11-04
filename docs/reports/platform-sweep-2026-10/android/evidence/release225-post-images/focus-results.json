@@ -1,0 +1,26 @@
+{
+  "results": [
+    {
+      "surface": "phone",
+      "modalFocus": true,
+      "tab": true,
+      "close": true,
+      "focusReturn": true
+    },
+    {
+      "surface": "tablet",
+      "modalFocus": true,
+      "tab": true,
+      "close": true,
+      "focusReturn": true
+    },
+    {
+      "surface": "chat",
+      "modalFocus": true,
+      "tab": true,
+      "close": true,
+      "focusReturn": true
+    }
+  ],
+  "proof": "Chromium focus API and keyboard, no physical screen reader claim"
+}

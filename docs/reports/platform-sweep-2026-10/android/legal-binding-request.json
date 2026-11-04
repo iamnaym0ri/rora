@@ -1,5 +1,5 @@
 {
-  "base": "972bd13f1c54c308501faa3f762f97fc3a0b9766",
+  "base": "69e83457108f94343098dfa28845efbe0cc2a297",
   "mergedServer": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
   "activationAllowed": false,
   "files": {
@@ -29,7 +29,7 @@
     },
     "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx": {
       "current": "048b5edc5fca30b1bef3150325f55c1166e99a34e0a687f79b43d7486d230aef",
-      "required": "513f0426bd2e43a818538c2dad3e86fbe2630b0e8806230967ca02ef8ef771c6"
+      "required": "13cd99bd4436081bd634b6b3267d5664041a7e53716e4f19973655cf78c31539"
     },
     "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx": {
       "current": "2f91ac3f47d16e600aecea0c69761fcae08f5a49d7f649c9dcfe1b617c8ef539",
@@ -101,7 +101,7 @@
     }
   },
   "instruction": "No intermediate fold requested. Keep activationAllowed=false. Request remains cumulative for final2.2.5 client-source.",
-  "candidate": "Release2.2.5 W22 Showcase, Hub and resource image viewers",
+  "candidate": "Release2.2.5 W22 Aesthetic post and native/legacy chat images",
   "reviewBase": "b952e78b985f40959272db6eae002acd9f94ec17",
   "boundFilesFinal": false,
   "status": "RELEASE225_PROGRESS_EIGHT_CUMULATIVE_BINDING_MISMATCHES",
@@ -145,10 +145,10 @@
       "sha256": "bafe2615f1b94351d9cabf8c3f6db4b7081162db3a2fb6dfbc5a3d1f066dd016"
     },
     "walkthrough-225": {
-      "version": "walkthrough-2026-11-04.14",
-      "source": "453adcd9c80754abd652c98fa7df13d649964c3b",
-      "sha256": "8faa7d255f1d99297d7fea9c859e0dc5869f800600ffa7997d6ec5305cbd086d",
-      "usage": "Fetched fixture only. W22 unchanged from .13. No merge, migration or deployment. Nullable board and whole-Verse content metrics carry to final incorporation."
+      "version": "walkthrough-2026-11-04.15",
+      "source": "f834e60ff9686ba7cafd2e47c236b38155425d4b",
+      "sha256": "018e5c7f4bc2578cf805bfe68dc26959390ad70194fd5a097b2dcd40a07ae188",
+      "usage": "Fetched fixture only; W22 unchanged from .14. Calls delta reserved for W18 last."
     }
   },
   "newFiles": {
@@ -179,7 +179,7 @@
     "rora-frontend/src/blocks/features/grunge/AestheticProfile.jsx": "6e7aa4fc108f987e227906ae0e9fd154e2c750206d0aa62ff4b35ae90276a2b1",
     "rora-frontend/src/blocks/features/grunge/AestheticProfileExpandedBlock.jsx": "ce605bd3ff7606a521e6bba2a16f545c47a0e51a4bf8c770bf803fff9359a2bb",
     "rora-frontend/src/blocks/features/grunge/aestheticProfileSharedView.jsx": "71847f8baedd06a5f86abe5e3c8ed95daac4e43dbfacb96e787e1f1b3ef06fc6",
-    "rora-frontend/src/blocks/features/grunge/postFocusBlock.jsx": "17b1b84768d4c4a9340036ecb0f0ff9cc2d443502e3d4069f1f1b277f3e02d88",
+    "rora-frontend/src/blocks/features/grunge/postFocusBlock.jsx": "f6050340ac36daf4c74da9402dd6707437695ccd4c02609fea7acde63b75201c",
     "rora-frontend/src/blocks/features/postBlock.jsx": "3d5b661850e6899b9b86a312577b79f986f2e0c24592a1722cd26f031a7f1156",
     "rora-frontend/src/blocks/features/reader/parts/ReaderParts.jsx": "beb71fe0936b5676ed56fdd7060eae0fdb5d443cc4bc82badf6a4090ecbd3df5",
     "rora-frontend/src/blocks/features/reader/useReaderRuntime.js": "cdf096cc2e6b97cc30e549eb90a728fcbd996612553f1329d24b88e22f7380a1",
@@ -206,7 +206,7 @@
     "rora-frontend/src/components/media/ImageSaveAction.jsx": "b7c51bbbd3a8a5839d3e82531bc61cada7560b1300e4a053a6a7d7ab2ec6e79b",
     "rora-frontend/src/components/media/ImageViewer.jsx": "815a95756b4795da82a60f6a7a816a47288743dddd86b099c6dda25eab220f7e",
     "rora-frontend/src/components/media/contentPolicy.js": "ebbabaa7bc1facd0cea781474c48ac484d29cc9e287988fab7a5986915b9073d",
-    "rora-frontend/src/components/media/image-viewer.css": "641e2d1fcb3f7c3c47462e2fb588d6c1c3cf282c0e4cfd8b09e95d422eaef691",
+    "rora-frontend/src/components/media/image-viewer.css": "24d78c4c68436a1dded882340ddd11ef04c8866703c0b99920027920de616e42",
     "rora-frontend/src/components/media/useImageSavePolicy.js": "94332d27d80a8700637b279612d9f7a1fa852de7de3981009286c57763eb55e1",
     "rora-frontend/src/components/threadActions/ThreadMessageActions.jsx": "2b70f257ac3a194f8c88fdecce3abc9d87dbe8a13b958e2aae7cb6eeee8e03fc",
     "rora-frontend/src/components/threadActions/threadActions.css": "4e4dce9ef125e39b0d8d8bc90f59f4517f1bce4a78f05146d6e0ecdaf2ec19f4",
@@ -222,8 +222,14 @@
     "rora-frontend/src/components/media/useResourceImageViewer.js": "62ab6b837117214bfa1bda8badca8451ee3265bc97c4483173c9e2c0966e38ca",
     "rora-frontend/src/platform/attachmentTransfer.js": "62955b36c3b15bbff9d68082d49d205b9a76ee03730d0b9227c0d4d7068a4935",
     "rora-frontend/src/verse-showcase-phone.css": "6da9963557350b8bbd99553a373bbfe60bd1968a0d9f74f9d863dffa5c2497a2",
-    "rora-frontend/src/verse-showcase.css": "d8a71a67f2c4afd924ad2a5a7b73384e4f42311550f7b2e7b4fb356f0b9274be"
+    "rora-frontend/src/verse-showcase.css": "d8a71a67f2c4afd924ad2a5a7b73384e4f42311550f7b2e7b4fb356f0b9274be",
+    "rora-frontend/src/blocks/features/chatBlock.jsx": "1a7ebca81ce408c2fcf73c17bde93d406f5c283821d2963c574163d3ec4a31c7",
+    "rora-frontend/src/blocks/features/showcase/useShowcaseFullZoom.js": "4247734860fb2898a10eb4854ade8e95691a30ac24c31cfe92109f8b732f98e9",
+    "rora-frontend/src/components/media/ChatImageAttachment.jsx": "a7dbcd10d10c2e4a2e9c31d5ba858eaf0cb9c7abbb934a7133a539cddd096f40",
+    "rora-frontend/src/components/media/PostViewerImage.jsx": "77bfd6b1bf16a9f4e8b40667b9cd7031d4595ee00978e544799e86faec72298c",
+    "rora-frontend/src/verse.css": "764f65cdefabc0b76f387fc2ae5a4e831b4aa8cf980ee54b5af2f2c3058ad342",
+    "rora-frontend/src/verses/aestheticPhone/verse-aesthetic-phone.css": "e043040a77df31501a9d977a1fcd2f0681f83ec1c254770f78ca3f3b73806c45"
   },
-  "note": "No bound bytes changed; eight inherited mismatches,349/357 exact. Current unbound hashes include W22 viewers and exact Showcase byte-route allowlist. No intermediate fold. Cumulative content-policy-freeze-request.json now names two GET inventory additions. Remaining W22 Aesthetic/legacy/native post/chat surfaces, then W24 and ordered walkthrough; W18 last.",
-  "deltaReviewBase": "972bd13f1c54c308501faa3f762f97fc3a0b9766"
+  "note": "AestheticPhonePostFocus sole changed bound file this turn; same eight cumulative mismatches,349/357 exact. Current unbound hashes include post/chat viewer integration. No intermediate fold. Two GET inventory additions carry. Final W22 Main Feed/Profile and other legacy non-tablet consumers, W24 and ordered walkthrough remain; W18 last.",
+  "deltaReviewBase": "69e83457108f94343098dfa28845efbe0cc2a297"
 }

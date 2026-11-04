@@ -1,0 +1,13 @@
+{
+  "results": [
+    {
+      "baseline": true,
+      "keyboardOpens": false
+    },
+    {
+      "baseline": false,
+      "keyboardOpens": true
+    }
+  ],
+  "base": "69e83457108f94343098dfa28845efbe0cc2a297"
+}

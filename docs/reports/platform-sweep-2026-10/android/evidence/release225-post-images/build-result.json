@@ -1,0 +1,22 @@
+{
+  "checkGo": "allowed before local fixture and ordinary builds",
+  "command": "npm run build",
+  "exitCode": 1,
+  "isolation": {
+    "pass": 17,
+    "total": 17
+  },
+  "operations": {
+    "pass": 18,
+    "total": 18
+  },
+  "freeze": {
+    "pass": 9812,
+    "total": 9813,
+    "difference": "unchanged two direct GET inventory additions from previous checkpoint"
+  },
+  "legalReached": false,
+  "viteReached": false,
+  "artifact": null,
+  "guardBypass": false
+}

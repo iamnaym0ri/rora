@@ -1,3 +1,6 @@
+import ImageSaveAction from '../../../components/media/ImageSaveAction.jsx';
+import PostViewerImage from '../../../components/media/PostViewerImage.jsx';
+import useDismissLayer from '../../../platform/useDismissLayer.js';
 import { acknowledgedVerseLikeCount } from "../../../verses/postCountsStore.js";
 import { withVersePostCounts } from "../../../verses/versePostCountClient.js";
 import VersePostCount from "../../../verses/VersePostCount.jsx";
@@ -1233,9 +1236,12 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     }, 200);
   }, [mediaOverlayReducedMotion]);
 
+  useDismissLayer(mediaOverlayOpen && !mediaOverlayClosing, closeMediaOverlay);
+
   useEffect(() => {
     if (!mediaOverlayOpen || postUnavailable) return undefined;
     const dialog = mediaOverlayDialogRef.current;
+    dialog?.showModal();
     if (mediaOverlayReturnFrameRef.current != null) {
       window.cancelAnimationFrame(mediaOverlayReturnFrameRef.current);
       mediaOverlayReturnFrameRef.current = null;
@@ -1303,6 +1309,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
     document.addEventListener("keydown", onKey, true);
     return () => {
+      dialog?.close();
       window.cancelAnimationFrame(focusFrame);
       document.removeEventListener("keydown", onKey, true);
       document.body.style.overflow = previousBodyOverflow;
@@ -1512,6 +1519,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
             baseUrl={BASE_URL}
             postId={post?.id}
             interactionHandlers={postMediaInteractionHandlers}
+            onOpenMedia={isAestheticTablet ? openMediaOverlay : null}
             onIndexChange={onCarouselIndexChange}
           />
         ) : postMediaView(post).loadingOnError ? <PostEmptyMedia post={post} className="v-carouselFrame" /> : null}
@@ -2130,7 +2138,8 @@ export default function PostFocusBlock({ data, ui, behavior }) {
       ) : null}
 
       {isAestheticTablet && mediaOverlayOpen && mediaItems.length > 0 ? (
-        <div
+        <dialog
+          onCancel={event => { event.preventDefault(); closeMediaOverlay(); }}
           ref={mediaOverlayDialogRef}
           className={`v-postFocus-mediaOverlay${mediaOverlayClosing ? " is-closing" : ""}`}
           onMouseDown={(event) => {
@@ -2168,12 +2177,8 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                           className="v-postFocus-mediaOverlay-media"
                         />
                       ) : (
-                        <PostImage post={post}
-                          src={src}
-                          alt=""
-                          draggable={false}
-                          className="v-postFocus-mediaOverlay-media"
-                        />
+                        <PostViewerImage post={post} src={src} onClose={closeMediaOverlay}
+                          onNext={i < mediaItems.length - 1 ? () => goToMediaOverlayIndex(i + 1) : undefined} />
                       )}
                     </div>
                   );
@@ -2191,6 +2196,10 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                 <XI size={18} />
               </button>
 
+              {!mediaOverlayClosing && !String(mediaItems[mediaOverlayIndex]?.type || 'image').toLowerCase().startsWith('video') && <ImageSaveAction
+                key={`${verseId}:${mediaItems[mediaOverlayIndex]?.url}`} verseId={verseId || 0}
+                attachment={{ url: resolveMediaUrl(mediaItems[mediaOverlayIndex]?.url, BASE_URL), type: mediaItems[mediaOverlayIndex]?.type || 'image', name: 'Image' }}
+                onNativeExport={() => { mediaOverlayDialogRef.current?.close(); setMediaOverlayOpen(false); }} />}
               {mediaItems.length > 1 ? (
                 <>
                   <button
@@ -2228,7 +2237,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
               ) : null}
             </div>
           </div>
-        </div>
+        </dialog>
       ) : null}
     </div>
   );
@@ -2707,7 +2716,7 @@ function PostFocusSavesPanel({
   );
 }
 
-function PostMediaCarousel({ post, items = [], baseUrl = "", postId, interactionHandlers = null, onIndexChange = null }) {
+function PostMediaCarousel({ post, items = [], baseUrl = "", postId, interactionHandlers = null, onIndexChange = null, onOpenMedia = null }) {
   const POST_FOCUS_MIN_FRAME_RATIO = 1.15;
   const POST_FOCUS_MAX_FRAME_RATIO = 1.65;
   const POST_FOCUS_FALLBACK_RATIO = 1.22;
@@ -2836,10 +2845,20 @@ function PostMediaCarousel({ post, items = [], baseUrl = "", postId, interaction
         ref={viewportRef}
         className={`v-carouselViewport${count <= 1 ? " is-single" : ""}`}
         role="group"
-        tabIndex={canNav ? 0 : undefined}
+        tabIndex={canNav || onOpenMedia ? 0 : undefined}
         aria-label="Media slides"
         {...viewportProps}
         {...(interactionHandlers || {})}
+        onClick={event => {
+          if (onOpenMedia && !event.target.closest('button, video, a')) event.currentTarget.focus({ preventScroll: true });
+          interactionHandlers?.onClick?.(event);
+        }}
+        onKeyDown={event => {
+          viewportProps.onKeyDown?.(event);
+          if (!event.defaultPrevented && onOpenMedia && event.target === event.currentTarget && ['Enter', ' '].includes(event.key)) {
+            event.preventDefault(); event.stopPropagation(); onOpenMedia(idx);
+          }
+        }}
       >
         {items.map((m, i) => {
           const mediaSrc = resolveMediaUrl(m.url, baseUrl);

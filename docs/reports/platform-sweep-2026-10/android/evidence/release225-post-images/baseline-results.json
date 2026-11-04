@@ -1,0 +1,15 @@
+{
+  "base": "69e83457108f94343098dfa28845efbe0cc2a297",
+  "gestureCases": 9,
+  "pass": 8,
+  "fail": 1,
+  "current": "9/9 within66",
+  "browser": {
+    "modalAndSaveOmissions": 4,
+    "videoPositiveControls": 2,
+    "tabletKeyboardOpen": false,
+    "currentTabletKeyboardOpen": true
+  },
+  "scope": "Existing gesture hook execution plus exact-base phone/tablet React components. Baseline CSS is current: no baseline geometry claim. No assertions weakened.",
+  "developmentCorrections": "Duplicate inert ownership introduced during conversion caught by close/reopen and removed before final pass. Screenshot caught centre offset, active-dot specificity and enlarged padding; corrected and final geometry/controls asserted."
+}

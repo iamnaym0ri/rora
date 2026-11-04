@@ -19,3 +19,7 @@
 .cp-task-page .rora-content-policy-toggle { display: flex; align-items: center; gap: 12px; min-height: 48px; }
 .cp-task-page.cp-content-policy button { min-height: 48px; }
 .rora-content-policy-toggle input { width: 24px; height: 24px; }
+
+.rora-post-image-stage { position: relative; width: 100%; height: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center; touch-action: none; }
+.rora-post-image-stage img { width: 100vw; height: auto; max-width: none; max-height: none; flex: 0 0 auto; object-fit: contain; user-select: none; }
+button.v-chat-attachment.is-image { padding: 0; min-width: 48px; min-height: 48px; font: inherit; color: inherit; cursor: pointer; }

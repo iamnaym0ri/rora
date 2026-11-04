@@ -1,0 +1,45 @@
+✔ actual image gesture right (154.4435ms)
+✖ actual image gesture left (71.4625ms)
+✔ actual image gesture short (57.9225ms)
+✔ actual image gesture vertical (54.3973ms)
+✔ actual image gesture cancelled (57.1127ms)
+✔ single-image viewer retains left swipe no-op (48.9739ms)
+✔ double-tap zoom then right pan cannot close or advance (62.5876ms)
+✔ two-finger pinch cannot dismiss or advance (50.8088ms)
+✔ unmount removes pointer and window listeners (44.3704ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 966.4456
+
+✖ failing tests:
+
+test at rora-frontend\tests\postImageGestures.test.mjs:18:3
+✖ actual image gesture left (71.4625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+  +   advanced: 0,
+  -   advanced: 1,
+      closed: 0
+    }
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/postImageGestures.test.mjs:18:175)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { closed: 0, advanced: 0 },
+    expected: { closed: 0, advanced: 1 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
