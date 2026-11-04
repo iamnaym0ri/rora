@@ -1,0 +1,53 @@
+{
+  "base": "ac2383af290fbfb7759c2a7248b657ed0276defc",
+  "proof": "source/fixture",
+  "focusedTests": {
+    "pass": 91,
+    "fail": 0
+  },
+  "baselineCallbacks": {
+    "original22": {
+      "fail": 13,
+      "pass": 9
+    },
+    "lifecycle9": {
+      "fail": 6,
+      "pass": 3
+    },
+    "additionalUnmountCases": 2
+  },
+  "browserChecks": 33,
+  "browserPageErrors": 0,
+  "externalRequests": 0,
+  "liveWrites": 0,
+  "lint": {
+    "errors": 0,
+    "productWarnings": 0,
+    "fixtureWarnings": 2
+  },
+  "boundFilesChanged": [],
+  "bindingMatches": 349,
+  "bindingTotal": 357,
+  "mismatches": [
+    "rora-frontend/src/main.jsx",
+    "rora-frontend/src/main/MainShell.jsx",
+    "rora-frontend/src/main/sections/FeedSection.jsx",
+    "rora-frontend/src/main/sections/VersesSection.jsx",
+    "rora-frontend/src/pages/VerseGenerateFlow.jsx",
+    "rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+    "rora-frontend/src/verseNav.jsx",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx"
+  ],
+  "boundFilesFinal": false,
+  "activationAllowed": false,
+  "deployGuards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "physicalC733": "UNVERIFIED; one final parity",
+  "R222A4PhoneSeed": "Preserved; no phone journal access or cleanup",
+  "installedLive": false,
+  "ownerAccepted": false
+}

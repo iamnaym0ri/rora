@@ -1,0 +1,529 @@
+{
+  "results": [
+    {
+      "name": "baseline composer control below48",
+      "pass": true,
+      "detail": {
+        "x": 340,
+        "y": 794,
+        "width": 40,
+        "height": 40
+      }
+    },
+    {
+      "name": "baseline denied history retained",
+      "pass": true
+    },
+    {
+      "name": "390 closed empty composer visible",
+      "pass": true,
+      "detail": {
+        "form": {
+          "x": 0,
+          "y": 777,
+          "width": 390,
+          "height": 67,
+          "bottom": 844
+        },
+        "input": {
+          "x": 66,
+          "y": 790.890625,
+          "width": 258,
+          "height": 43.109375,
+          "bottom": 834
+        },
+        "send": {
+          "x": 332,
+          "y": 786,
+          "width": 48,
+          "height": 48,
+          "bottom": 834
+        },
+        "attach": {
+          "x": 10,
+          "y": 786,
+          "width": 48,
+          "height": 48,
+          "bottom": 834
+        },
+        "scrollX": 0,
+        "scrollY": 0
+      }
+    },
+    {
+      "name": "390 closed draft retained",
+      "pass": true
+    },
+    {
+      "name": "390 overlay empty composer visible",
+      "pass": true,
+      "detail": {
+        "form": {
+          "x": 0,
+          "y": 447,
+          "width": 390,
+          "height": 67,
+          "bottom": 514
+        },
+        "input": {
+          "x": 66,
+          "y": 460.890625,
+          "width": 258,
+          "height": 43.109375,
+          "bottom": 504
+        },
+        "send": {
+          "x": 332,
+          "y": 456,
+          "width": 48,
+          "height": 48,
+          "bottom": 504
+        },
+        "attach": {
+          "x": 10,
+          "y": 456,
+          "width": 48,
+          "height": 48,
+          "bottom": 504
+        },
+        "scrollX": 0,
+        "scrollY": 0
+      }
+    },
+    {
+      "name": "390 overlay draft retained",
+      "pass": true
+    },
+    {
+      "name": "390 panned empty composer visible",
+      "pass": true,
+      "detail": {
+        "form": {
+          "x": 0,
+          "y": 491,
+          "width": 390,
+          "height": 67,
+          "bottom": 558
+        },
+        "input": {
+          "x": 66,
+          "y": 504.890625,
+          "width": 258,
+          "height": 43.109375,
+          "bottom": 548
+        },
+        "send": {
+          "x": 332,
+          "y": 500,
+          "width": 48,
+          "height": 48,
+          "bottom": 548
+        },
+        "attach": {
+          "x": 10,
+          "y": 500,
+          "width": 48,
+          "height": 48,
+          "bottom": 548
+        },
+        "scrollX": 0,
+        "scrollY": 0
+      }
+    },
+    {
+      "name": "390 panned draft retained",
+      "pass": true
+    },
+    {
+      "name": "390 restored empty composer visible",
+      "pass": true,
+      "detail": {
+        "form": {
+          "x": 0,
+          "y": 777,
+          "width": 390,
+          "height": 67,
+          "bottom": 844
+        },
+        "input": {
+          "x": 66,
+          "y": 790.890625,
+          "width": 258,
+          "height": 43.109375,
+          "bottom": 834
+        },
+        "send": {
+          "x": 332,
+          "y": 786,
+          "width": 48,
+          "height": 48,
+          "bottom": 834
+        },
+        "attach": {
+          "x": 10,
+          "y": 786,
+          "width": 48,
+          "height": 48,
+          "bottom": 834
+        },
+        "scrollX": 0,
+        "scrollY": 0
+      }
+    },
+    {
+      "name": "390 restored draft retained",
+      "pass": true
+    },
+    {
+      "name": "360 closed empty composer visible",
+      "pass": true,
+      "detail": {
+        "form": {
+          "x": 0,
+          "y": 733,
+          "width": 360,
+          "height": 67,
+          "bottom": 800
+        },
+        "input": {
+          "x": 66,
+          "y": 746.890625,
+          "width": 228,
+          "height": 43.109375,
+          "bottom": 790
+        },
+        "send": {
+          "x": 302,
+          "y": 742,
+          "width": 48,
+          "height": 48,
+          "bottom": 790
+        },
+        "attach": {
+          "x": 10,
+          "y": 742,
+          "width": 48,
+          "height": 48,
+          "bottom": 790
+        },
+        "scrollX": 0,
+        "scrollY": 0
+      }
+    },
+    {
+      "name": "360 closed draft retained",
+      "pass": true
+    },
+    {
+      "name": "360 overlay empty composer visible",
+      "pass": true,
+      "detail": {
+        "form": {
+          "x": 0,
+          "y": 403,
+          "width": 360,
+          "height": 67,
+          "bottom": 470
+        },
+        "input": {
+          "x": 66,
+          "y": 416.890625,
+          "width": 228,
+          "height": 43.109375,
+          "bottom": 460
+        },
+        "send": {
+          "x": 302,
+          "y": 412,
+          "width": 48,
+          "height": 48,
+          "bottom": 460
+        },
+        "attach": {
+          "x": 10,
+          "y": 412,
+          "width": 48,
+          "height": 48,
+          "bottom": 460
+        },
+        "scrollX": 0,
+        "scrollY": 0
+      }
+    },
+    {
+      "name": "360 overlay draft retained",
+      "pass": true
+    },
+    {
+      "name": "360 panned empty composer visible",
+      "pass": true,
+      "detail": {
+        "form": {
+          "x": 0,
+          "y": 447,
+          "width": 360,
+          "height": 67,
+          "bottom": 514
+        },
+        "input": {
+          "x": 66,
+          "y": 460.890625,
+          "width": 228,
+          "height": 43.109375,
+          "bottom": 504
+        },
+        "send": {
+          "x": 302,
+          "y": 456,
+          "width": 48,
+          "height": 48,
+          "bottom": 504
+        },
+        "attach": {
+          "x": 10,
+          "y": 456,
+          "width": 48,
+          "height": 48,
+          "bottom": 504
+        },
+        "scrollX": 0,
+        "scrollY": 0
+      }
+    },
+    {
+      "name": "360 panned draft retained",
+      "pass": true
+    },
+    {
+      "name": "360 restored empty composer visible",
+      "pass": true,
+      "detail": {
+        "form": {
+          "x": 0,
+          "y": 733,
+          "width": 360,
+          "height": 67,
+          "bottom": 800
+        },
+        "input": {
+          "x": 66,
+          "y": 746.890625,
+          "width": 228,
+          "height": 43.109375,
+          "bottom": 790
+        },
+        "send": {
+          "x": 302,
+          "y": 742,
+          "width": 48,
+          "height": 48,
+          "bottom": 790
+        },
+        "attach": {
+          "x": 10,
+          "y": 742,
+          "width": 48,
+          "height": 48,
+          "bottom": 790
+        },
+        "scrollX": 0,
+        "scrollY": 0
+      }
+    },
+    {
+      "name": "360 restored draft retained",
+      "pass": true
+    },
+    {
+      "name": "768 closed empty composer visible",
+      "pass": true,
+      "detail": {
+        "form": {
+          "x": 0,
+          "y": 957,
+          "width": 768,
+          "height": 67,
+          "bottom": 1024
+        },
+        "input": {
+          "x": 66,
+          "y": 970.890625,
+          "width": 636,
+          "height": 43.109375,
+          "bottom": 1014
+        },
+        "send": {
+          "x": 710,
+          "y": 966,
+          "width": 48,
+          "height": 48,
+          "bottom": 1014
+        },
+        "attach": {
+          "x": 10,
+          "y": 966,
+          "width": 48,
+          "height": 48,
+          "bottom": 1014
+        },
+        "scrollX": 0,
+        "scrollY": 0
+      }
+    },
+    {
+      "name": "768 closed draft retained",
+      "pass": true
+    },
+    {
+      "name": "768 overlay empty composer visible",
+      "pass": true,
+      "detail": {
+        "form": {
+          "x": 0,
+          "y": 627,
+          "width": 768,
+          "height": 67,
+          "bottom": 694
+        },
+        "input": {
+          "x": 66,
+          "y": 640.890625,
+          "width": 636,
+          "height": 43.109375,
+          "bottom": 684
+        },
+        "send": {
+          "x": 710,
+          "y": 636,
+          "width": 48,
+          "height": 48,
+          "bottom": 684
+        },
+        "attach": {
+          "x": 10,
+          "y": 636,
+          "width": 48,
+          "height": 48,
+          "bottom": 684
+        },
+        "scrollX": 0,
+        "scrollY": 0
+      }
+    },
+    {
+      "name": "768 overlay draft retained",
+      "pass": true
+    },
+    {
+      "name": "768 panned empty composer visible",
+      "pass": true,
+      "detail": {
+        "form": {
+          "x": 0,
+          "y": 671,
+          "width": 768,
+          "height": 67,
+          "bottom": 738
+        },
+        "input": {
+          "x": 66,
+          "y": 684.890625,
+          "width": 636,
+          "height": 43.109375,
+          "bottom": 728
+        },
+        "send": {
+          "x": 710,
+          "y": 680,
+          "width": 48,
+          "height": 48,
+          "bottom": 728
+        },
+        "attach": {
+          "x": 10,
+          "y": 680,
+          "width": 48,
+          "height": 48,
+          "bottom": 728
+        },
+        "scrollX": 0,
+        "scrollY": 0
+      }
+    },
+    {
+      "name": "768 panned draft retained",
+      "pass": true
+    },
+    {
+      "name": "768 restored empty composer visible",
+      "pass": true,
+      "detail": {
+        "form": {
+          "x": 0,
+          "y": 957,
+          "width": 768,
+          "height": 67,
+          "bottom": 1024
+        },
+        "input": {
+          "x": 66,
+          "y": 970.890625,
+          "width": 636,
+          "height": 43.109375,
+          "bottom": 1014
+        },
+        "send": {
+          "x": 710,
+          "y": 966,
+          "width": 48,
+          "height": 48,
+          "bottom": 1014
+        },
+        "attach": {
+          "x": 10,
+          "y": 966,
+          "width": 48,
+          "height": 48,
+          "bottom": 1014
+        },
+        "scrollX": 0,
+        "scrollY": 0
+      }
+    },
+    {
+      "name": "768 restored draft retained",
+      "pass": true
+    },
+    {
+      "name": "transient refresh retains history and draft",
+      "pass": true
+    },
+    {
+      "name": "denial clears history and disables send without deleting draft",
+      "pass": true
+    },
+    {
+      "name": "authorized empty history recovers same draft",
+      "pass": true
+    },
+    {
+      "name": "room change ignores delayed previous response",
+      "pass": true
+    },
+    {
+      "name": "room return restores only its own draft",
+      "pass": true
+    },
+    {
+      "name": "unmount leaves no visible interaction or further read",
+      "pass": true
+    },
+    {
+      "name": "no unexpected HTTP",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "external": [],
+  "proof": "Actual React detail, mock HTTP and synthetic viewport insets; no physical IME or full runtime certification."
+}

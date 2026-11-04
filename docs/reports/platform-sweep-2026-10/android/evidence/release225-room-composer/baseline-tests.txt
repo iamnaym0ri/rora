@@ -1,0 +1,253 @@
+✖ room: background 401 retires previous data (130.6345ms)
+✖ room: background 403 retires previous data (49.6208ms)
+✖ room: background 404 retires previous data (35.4424ms)
+✔ room: background 500 retains previous data (26.7531ms)
+✖ dm: background 401 retires previous data (23.763ms)
+✖ dm: background 403 retires previous data (23.3642ms)
+✖ dm: background 404 retires previous data (26.8106ms)
+✔ dm: background 500 retains previous data (21.6237ms)
+✖ unmounted read callback cannot start another HTTP request (20.9575ms)
+✔ late denial after departure cannot clear the next conversation (21.8811ms)
+✔ phone: ok delete receipt preserves exact seed boundary (18.606ms)
+✖ phone: missing delete receipt preserves exact seed boundary (19.1104ms)
+✖ phone: false delete receipt preserves exact seed boundary (70.5766ms)
+✖ phone: wrong delete receipt preserves exact seed boundary (16.609ms)
+✔ phone: reject delete receipt preserves exact seed boundary (15.9388ms)
+✔ phone: departed delete receipt preserves exact seed boundary (18.7308ms)
+✔ legacy: ok delete receipt preserves exact seed boundary (15.4479ms)
+✖ legacy: missing delete receipt preserves exact seed boundary (18.5685ms)
+✖ legacy: false delete receipt preserves exact seed boundary (15.9092ms)
+✖ legacy: wrong delete receipt preserves exact seed boundary (14.3115ms)
+✔ legacy: reject delete receipt preserves exact seed boundary (16.5052ms)
+✔ legacy: departed delete receipt preserves exact seed boundary (12.6598ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 9
+ℹ fail 13
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 988.3078
+
+✖ failing tests:
+
+test at tests\contracts\sweep225RoomComposer.test.mjs:20:3
+✖ room: background 401 retires previous data (130.6345ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225RoomComposer.test.mjs:22:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\sweep225RoomComposer.test.mjs:20:3
+✖ room: background 403 retires previous data (49.6208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225RoomComposer.test.mjs:22:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\sweep225RoomComposer.test.mjs:20:3
+✖ room: background 404 retires previous data (35.4424ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225RoomComposer.test.mjs:22:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\sweep225RoomComposer.test.mjs:20:3
+✖ dm: background 401 retires previous data (23.763ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225RoomComposer.test.mjs:22:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\sweep225RoomComposer.test.mjs:20:3
+✖ dm: background 403 retires previous data (23.3642ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225RoomComposer.test.mjs:22:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\sweep225RoomComposer.test.mjs:20:3
+✖ dm: background 404 retires previous data (26.8106ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225RoomComposer.test.mjs:22:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\sweep225RoomComposer.test.mjs:27:1
+✖ unmounted read callback cannot start another HTTP request (20.9575ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225RoomComposer.test.mjs:27:129)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\sweep225RoomComposer.test.mjs:33:2
+✖ phone: missing delete receipt preserves exact seed boundary (19.1104ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225RoomComposer.test.mjs:44:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\sweep225RoomComposer.test.mjs:33:2
+✖ phone: false delete receipt preserves exact seed boundary (70.5766ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225RoomComposer.test.mjs:44:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\sweep225RoomComposer.test.mjs:33:2
+✖ phone: wrong delete receipt preserves exact seed boundary (16.609ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225RoomComposer.test.mjs:44:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\sweep225RoomComposer.test.mjs:33:2
+✖ legacy: missing delete receipt preserves exact seed boundary (18.5685ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225RoomComposer.test.mjs:44:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\sweep225RoomComposer.test.mjs:33:2
+✖ legacy: false delete receipt preserves exact seed boundary (15.9092ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225RoomComposer.test.mjs:44:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\sweep225RoomComposer.test.mjs:33:2
+✖ legacy: wrong delete receipt preserves exact seed boundary (14.3115ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225RoomComposer.test.mjs:44:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

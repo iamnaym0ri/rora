@@ -805,3 +805,8 @@ PS445-449 fixed-unverified; PS3.11 in_progress.38 tests,47 browser checks,0 lint
 ## Release2.2.5 W26 checkpoint
 
 PS450-453 fixed-unverified on source. Rooms use explicit capability plus owner; tracker retains truthful last-known state, guards scope and updates current persona; tracker controls48px. 89tests+44tracker checks+51Chromium checks pass. Ordinary build stops at server-owned canCreateRooms command fixture; W24 canShare still pending. Same8bindings, finalfold only. MAINnone;social0;Playwright;no phone/install/production. See release225-tracker.md and evidence/release225-tracker.
+
+
+## Release2.2.5 room composer/recovery checkpoint
+
+C733 actual empty-history fixture strengthened; R222-A4 strict deletion receipts; PS454-457 fixed-unverified.91focused tests/33Chromium; product lint0/0. Ordinary build stops at known canCreateRooms server fixture; no artifact. Physical733/oldseed stillUNVERIFIED. MAINnone;social0;Playwright. See release225-room-composer.md and evidence/release225-room-composer/.

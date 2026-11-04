@@ -1,0 +1,8 @@
+{
+  "command": "npm run build",
+  "checkGo": true,
+  "exitCode": 1,
+  "durationSeconds": 2.01,
+  "artifactProduced": false,
+  "bypass": false
+}

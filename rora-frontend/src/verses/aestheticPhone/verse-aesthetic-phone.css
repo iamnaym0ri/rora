@@ -5488,7 +5488,7 @@
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"]
   .av-phone-chat-detail__composer {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: end;
   gap: 8px;
   padding: 8px 10px calc(env(safe-area-inset-bottom, 0px) + 10px);
@@ -5496,6 +5496,13 @@
   border-top: 1px solid var(--av-glass-border);
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"]
+  .av-phone-chat-detail__composer > button {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"]
@@ -5526,6 +5533,8 @@
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"]
   .av-phone-chat-detail__input {
+  box-sizing: border-box;
+  min-width: 0;
   /* iOS 16px guard. */
   font-size: 16px;
   min-height: 40px;

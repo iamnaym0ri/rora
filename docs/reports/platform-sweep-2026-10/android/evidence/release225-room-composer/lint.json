@@ -1,0 +1,112 @@
+[
+  {
+    "filePath": "C:\\rw\\main-b4\\rora-frontend\\src\\blocks\\features\\chatBlock.jsx",
+    "messages": [],
+    "suppressedMessages": [
+      {
+        "ruleId": "react-hooks/exhaustive-deps",
+        "severity": 1,
+        "message": "React Hook useEffect has a missing dependency: 'roomFailure'. Either include it or remove the dependency array.",
+        "line": 618,
+        "column": 6,
+        "endLine": 618,
+        "endColumn": 59,
+        "suggestions": [
+          {
+            "desc": "Update the dependencies array to be: [files, kind, verseType, verseId, channelKey, roomId, roomFailure]",
+            "fix": {
+              "range": [
+                27030,
+                27083
+              ],
+              "text": "[files, kind, verseType, verseId, channelKey, roomId, roomFailure]"
+            }
+          }
+        ],
+        "suppressions": [
+          {
+            "kind": "directive",
+            "justification": ""
+          }
+        ]
+      }
+    ],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\rw\\main-b4\\rora-frontend\\src\\verses\\aestheticPhone\\AestheticPhoneMessages.jsx",
+    "messages": [],
+    "suppressedMessages": [
+      {
+        "ruleId": "react-hooks/exhaustive-deps",
+        "severity": 1,
+        "message": "React Hook useEffect has a missing dependency: 'roomFailure'. Either include it or remove the dependency array.",
+        "line": 1190,
+        "column": 6,
+        "endLine": 1190,
+        "endColumn": 59,
+        "suggestions": [
+          {
+            "desc": "Update the dependencies array to be: [files, kind, verseType, verseId, channelKey, roomId, roomFailure]",
+            "fix": {
+              "range": [
+                44909,
+                44962
+              ],
+              "text": "[files, kind, verseType, verseId, channelKey, roomId, roomFailure]"
+            }
+          }
+        ],
+        "suppressions": [
+          {
+            "kind": "directive",
+            "justification": ""
+          }
+        ]
+      }
+    ],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\rw\\main-b4\\rora-frontend\\tests\\fixtures\\sweep225-room-composer.jsx",
+    "messages": [
+      {
+        "ruleId": "react-refresh/only-export-components",
+        "severity": 1,
+        "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+        "line": 17,
+        "column": 7,
+        "messageId": "noExport",
+        "endLine": 17,
+        "endColumn": 13
+      },
+      {
+        "ruleId": "react-refresh/only-export-components",
+        "severity": 1,
+        "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+        "line": 34,
+        "column": 10,
+        "messageId": "noExport",
+        "endLine": 34,
+        "endColumn": 17
+      }
+    ],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 2,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  }
+]

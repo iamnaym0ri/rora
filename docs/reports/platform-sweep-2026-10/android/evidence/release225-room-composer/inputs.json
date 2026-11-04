@@ -1,0 +1,49 @@
+{
+  "source": "ac2383af290fbfb7759c2a7248b657ed0276defc",
+  "verified": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/release225-tracker.md",
+      "sha256": "8bf6294fa75bb53e2f5094caee637aff402fa50c92bc8f540457f707ac0ee7d2"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/context.md",
+      "sha256": "26c92605b828ed934a540fb56e1e2c70c28f99fed21daf52ce051b0e3f9c4f3d"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-tracker/verification.json",
+      "sha256": "8fee7545a412b625679d6836e0b6cdabc9e7d5c1729ed428599903c586948c57"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-tracker/browser-results.json",
+      "sha256": "b69312e4bc95391bfd08c0a546e84dfb7a3de060efbd2fd7712bb010061d275b"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-tracker/extra-results.json",
+      "sha256": "38fbe78b99c4dc8e875c34be3c561e0648b03ddadcf4c6e9a926eb619e59c41f"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-tracker/baseline-tests.txt",
+      "sha256": "943eb79170680fec963d4fd9cb6f2062ad387643742bc21c8fcae5b9631ddad0"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-tracker/build-result.json",
+      "sha256": "b6ad512533a3226b48936881d97f37a0eb01ca7cb7aba358bf46591a444c90be"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-tracker/inputs.json",
+      "sha256": "0e88a4552b6f9ac4664c805b10b0ded3ba31cd7dc93a4acfa439d1ce918595c6"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-tracker/server-inputs.json",
+      "sha256": "fa451ecb12fd838580dc979252d19f30b644502c3cacbd535e268d3de5b54b0a"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/share-capability-contract-request.json",
+      "sha256": "e8b397514d29d2f37f5996ffa998d352b8d387c132045118bdd5ea085e0f75ca"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+      "sha256": "439cfc5f2b48793cbf440baf33fbb401dcb0a2c21b5beb37c6a832855ea8123e"
+    }
+  ]
+}

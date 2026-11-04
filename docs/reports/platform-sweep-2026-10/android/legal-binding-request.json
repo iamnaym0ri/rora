@@ -211,7 +211,7 @@
     "rora-frontend/src/components/threadActions/ThreadMessageActions.jsx": "2b70f257ac3a194f8c88fdecce3abc9d87dbe8a13b958e2aae7cb6eeee8e03fc",
     "rora-frontend/src/components/threadActions/threadActions.css": "4e4dce9ef125e39b0d8d8bc90f59f4517f1bce4a78f05146d6e0ecdaf2ec19f4",
     "rora-frontend/src/main/messages/components/LookIntoNativeConversation.jsx": "ba3e96ac9b25cece1181ecc469bbea2c952d5374b7cfd2abe6e7f6018e2ff676",
-    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneMessages.jsx": "86acefb8fb8b54b24eb5f9d05292bf847178f3b2a11c9e365166082e4db2b7ba",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneMessages.jsx": "ff78f2793695fe22233536bbf1de9b3793111924f4e181a4e55d7827bddeaacb",
     "rora-frontend/src/blocks/features/channel-hub/switchboard/SwitchboardMessageList.jsx": "789a22ef147cdf7e28c2a5741fa3d14bee8d9a4825c1ba014cf5f02d695eb2f5",
     "rora-frontend/src/blocks/features/reader/parts/ReaderOverlays.jsx": "bb56dd511609748675a23e11baaba2668a397953a8bd0c2c754a941995f1f96b",
     "rora-frontend/src/blocks/features/showcase/ShowcaseHost.jsx": "684c93402752c89a8254e455e412101ddc2b0cd779dea8e86119b97166a891c4",
@@ -223,12 +223,12 @@
     "rora-frontend/src/platform/attachmentTransfer.js": "62955b36c3b15bbff9d68082d49d205b9a76ee03730d0b9227c0d4d7068a4935",
     "rora-frontend/src/verse-showcase-phone.css": "6da9963557350b8bbd99553a373bbfe60bd1968a0d9f74f9d863dffa5c2497a2",
     "rora-frontend/src/verse-showcase.css": "d8a71a67f2c4afd924ad2a5a7b73384e4f42311550f7b2e7b4fb356f0b9274be",
-    "rora-frontend/src/blocks/features/chatBlock.jsx": "1a7ebca81ce408c2fcf73c17bde93d406f5c283821d2963c574163d3ec4a31c7",
+    "rora-frontend/src/blocks/features/chatBlock.jsx": "ff9f64bfad308bea131829841ad16eb8910cfe97a3f779259a7381f288654488",
     "rora-frontend/src/blocks/features/showcase/useShowcaseFullZoom.js": "4247734860fb2898a10eb4854ade8e95691a30ac24c31cfe92109f8b732f98e9",
     "rora-frontend/src/components/media/ChatImageAttachment.jsx": "a7dbcd10d10c2e4a2e9c31d5ba858eaf0cb9c7abbb934a7133a539cddd096f40",
     "rora-frontend/src/components/media/PostViewerImage.jsx": "77bfd6b1bf16a9f4e8b40667b9cd7031d4595ee00978e544799e86faec72298c",
     "rora-frontend/src/verse.css": "764f65cdefabc0b76f387fc2ae5a4e831b4aa8cf980ee54b5af2f2c3058ad342",
-    "rora-frontend/src/verses/aestheticPhone/verse-aesthetic-phone.css": "40d1688a4ba58f99b12ba3d905bc2b1f31069065d9ea1011bc96877d635482b7",
+    "rora-frontend/src/verses/aestheticPhone/verse-aesthetic-phone.css": "d73408038dc37b771ae0d12005ec387ff1c239c4caa0626a6bceb5db436a42e6",
     "rora-frontend/src/components/media/PostImageGallery.jsx": "9b542dd20f45a1bb002d4c5fc7fdb49290ec1653a6803112bfd62be2f8209949",
     "rora-frontend/src/components/media/postImageScope.js": "02dcc51b955c5257a601e1d9b84ba3be6560065733fb54e0f132b995f5b0480c",
     "rora-frontend/src/components/media/usePostImageGallery.jsx": "f130dc3a1002cab79d93e2fa0f41807c215c7e4ae2ce679d7e13d56b1af4c2e5",
@@ -265,6 +265,6 @@
     "rora-frontend/src/verses/trackerResponse.js": "343ee0f3abbd328cbff174977e7b2b96b8ef993e789770dc7891dbf1d6d6f066",
     "rora-frontend/src/verses/useAestheticTracker.js": "8c8837fa48cc8399de876ed9e365e4872c542ebced4fc349dd33a9fec9de65b9"
   },
-  "note": "W26 rooms capability and shared tracker response handling; verseNav.jsx is the sole changed bound file. Eight mismatches retained. Combined W24/W26 command supply fixture request; no intermediate binding fold. Next C733, R222-A4, unmounted interactions; W18 last.",
-  "deltaReviewBase": "77c01c69067a907482308e00057c732771204f74"
+  "note": "C733 actual empty-room fixture, R222-A4 deletion receipt guards and chat lifetime fixes. No bound file changed; same eight mismatches. BOUND FILES FINAL:no; final fold only.",
+  "deltaReviewBase": "ac2383af290fbfb7759c2a7248b657ed0276defc"
 }

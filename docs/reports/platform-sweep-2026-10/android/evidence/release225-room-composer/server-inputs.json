@@ -1,0 +1,7 @@
+{
+  "source": "b1e666f7fcfdb1060759fce477ba9f60eb097a8f",
+  "contractPath": "docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-contract.json",
+  "sha256": "d9f6ba9c4c01ecb92c7e2489931a96f4d24e1d8a34d642f5fd9119b923e4d0e0",
+  "merged": false,
+  "CI": "Owner directive: R225-CI-1 resolved; approved server-only two GET freeze exception; combined must pass all jobs."
+}

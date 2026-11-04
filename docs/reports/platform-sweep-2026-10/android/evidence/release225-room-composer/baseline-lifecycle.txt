@@ -1,0 +1,121 @@
+✖ handleLeaveGroup before departure cannot write or navigate another conversation (168.0897ms)
+✖ handleLeaveGroup after departure cannot write or navigate another conversation (83.4366ms)
+✔ handleLeaveGroup live departure cannot write or navigate another conversation (74.7736ms)
+✖ handleDeleteGroup before departure cannot write or navigate another conversation (72.041ms)
+✖ handleDeleteGroup after departure cannot write or navigate another conversation (55.9678ms)
+✔ handleDeleteGroup live departure cannot write or navigate another conversation (55.0862ms)
+✖ handleDeleteThread before departure cannot write or navigate another conversation (54.2405ms)
+✖ handleDeleteThread after departure cannot write or navigate another conversation (55.8348ms)
+✔ handleDeleteThread live departure cannot write or navigate another conversation (58.9157ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 3
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1067.6049
+
+✖ failing tests:
+
+test at tests\contracts\sweep225RoomComposer.test.mjs:49:2
+✖ handleLeaveGroup before departure cannot write or navigate another conversation (168.0897ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225RoomComposer.test.mjs:55:26)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\sweep225RoomComposer.test.mjs:49:2
+✖ handleLeaveGroup after departure cannot write or navigate another conversation (83.4366ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225RoomComposer.test.mjs:55:74)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\sweep225RoomComposer.test.mjs:49:2
+✖ handleDeleteGroup before departure cannot write or navigate another conversation (72.041ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225RoomComposer.test.mjs:55:26)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\sweep225RoomComposer.test.mjs:49:2
+✖ handleDeleteGroup after departure cannot write or navigate another conversation (55.9678ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225RoomComposer.test.mjs:55:74)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\sweep225RoomComposer.test.mjs:49:2
+✖ handleDeleteThread before departure cannot write or navigate another conversation (54.2405ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225RoomComposer.test.mjs:55:26)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\sweep225RoomComposer.test.mjs:49:2
+✖ handleDeleteThread after departure cannot write or navigate another conversation (55.8348ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225RoomComposer.test.mjs:55:74)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

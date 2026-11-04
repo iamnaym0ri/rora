@@ -1020,14 +1020,18 @@ export default function ChatBlock({
     const generation = nativeSessionBoundary.capture();
     const current = () => mountedRef.current && submissionRef.current === submissionKey
       && String(nativeSessionBoundary.account()) === String(runtime.userId) && nativeSessionBoundary.current(generation);
+    if (!current()) return false;
     setMessageMutationId(String(messageId));
     setMessageMutationError("");
     try {
       const path = kind === "dm" ? "/verses/dm/messages" : "/verses/chat/messages";
-      await axios.delete(`${path}/${encodeURIComponent(String(messageId))}`, {
+      const response = await axios.delete(`${path}/${encodeURIComponent(String(messageId))}`, {
         data: mutationTarget(),
       });
       if (!current()) return false;
+      if (response.data?.ok !== true || response.data.deleted !== true || response.data.messageId !== String(messageId)) {
+        throw new Error("Removal is not confirmed. Check the conversation before trying again.");
+      }
       if (kind === 'room') await roomFailure.removed(String(messageId));
       if (!current()) return false;
       setMessages((current) => current.filter((message) => String(message.id) !== String(messageId)));

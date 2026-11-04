@@ -896,6 +896,7 @@ export function AestheticPhoneChatDetail({
   const isGroup = !!(threadMeta?.isGroup ?? threadMeta?.is_group ?? thread?.isGroup);
   const conversationKey = [
     runtime?.userId || "",
+    runtime?.subaccountId || "",
     kind,
     verseType || "",
     verseId || "",
@@ -910,7 +911,7 @@ export function AestheticPhoneChatDetail({
   );
   const { text: draft, reply: replyTarget, fileRefusal } = composer;
   const { setText: setDraft, setReply: setReplyTarget, setFileRefusal } = composerSetters;
-  const activeSubmissionKey = JSON.stringify([runtime?.userId, heldScope]);
+  const activeSubmissionKey = JSON.stringify([runtime?.userId, runtime?.subaccountId, heldScope]);
   const activeSubmissionRef = useRef(activeSubmissionKey); activeSubmissionRef.current = activeSubmissionKey;
   const latestDraft = useRef(null); latestDraft.current = { draft, files, replyTarget, editingMessageId, editDraft };
 
@@ -1028,6 +1029,8 @@ export function AestheticPhoneChatDetail({
     setDeleteMessageId(null);
     setMessageMutationId(null);
     setMessageMutationError("");
+    setGroupBusy(false);
+    setGroupError("");
     // Reset scroll bookkeeping so the new thread jumps to its latest message.
     atBottomRef.current = true;
     seenIdsRef.current = new Set();
@@ -1037,6 +1040,7 @@ export function AestheticPhoneChatDetail({
   }, [conversationKey]);
 
   const loadMessages = useCallback(async ({ showLoading = false } = {}) => {
+    if (!mountedRef.current || conversationKeyRef.current !== conversationKey) return { stale: true };
     if (requestInFlightRef.current) return { skipped: true };
 
     const requestKey = conversationKey;
@@ -1104,11 +1108,17 @@ export function AestheticPhoneChatDetail({
       setPollFailures(nextFailures);
       if (nextFailures >= 2) setPresenceStatus("offline");
 
-      // A background refresh must never replace a successfully loaded
-      // conversation. Existing content remains usable while the compact
-      // reconnecting banner communicates the degraded state.
+      // Transient failures preserve history; an authority denial retires it.
+      const denied = [401, 403, 404].includes(status);
+      if (denied) {
+        setMessages([]);
+        setThreadMeta(null);
+        setLightbox(null);
+        setActiveSheet(null);
+        hasLoadedMessagesRef.current = false;
+      }
       if (!hasLoadedMessagesRef.current) {
-        if (status === 403) {
+        if (status === 401 || status === 403) {
           setLoadError("This conversation is restricted.");
         } else if (status === 404) {
           setLoadError("Conversation not found.");
@@ -1401,11 +1411,12 @@ export function AestheticPhoneChatDetail({
   const saveMessageEdit = useCallback(async (messageId) => {
     const content = editDraft.trim();
     if (!messageId || !content || messageMutationId) return;
-    setMessageMutationId(String(messageId));
-    setMessageMutationError("");
     const generation = nativeSessionBoundary.capture();
     const current = () => mountedRef.current && activeSubmissionRef.current === activeSubmissionKey
       && String(nativeSessionBoundary.account()) === String(runtime?.userId) && nativeSessionBoundary.current(generation);
+    if (!current()) return;
+    setMessageMutationId(String(messageId));
+    setMessageMutationError("");
     try {
       const path = kind === "dm" ? "/verses/dm/messages" : "/verses/chat/messages";
       const response = await axios.patch(`${path}/${encodeURIComponent(String(messageId))}`, {
@@ -1441,14 +1452,18 @@ export function AestheticPhoneChatDetail({
     const generation = nativeSessionBoundary.capture();
     const current = () => mountedRef.current && activeSubmissionRef.current === activeSubmissionKey
       && String(nativeSessionBoundary.account()) === String(runtime?.userId) && nativeSessionBoundary.current(generation);
+    if (!current()) return;
     setMessageMutationId(String(messageId));
     setMessageMutationError("");
     try {
       const path = kind === "dm" ? "/verses/dm/messages" : "/verses/chat/messages";
-      await axios.delete(`${path}/${encodeURIComponent(String(messageId))}`, {
+      const response = await axios.delete(`${path}/${encodeURIComponent(String(messageId))}`, {
         data: messageMutationTarget(),
       });
       if (!current()) return;
+      if (response.data?.ok !== true || response.data.deleted !== true || response.data.messageId !== String(messageId)) {
+        throw new Error("Removal is not confirmed. Check the conversation before trying again.");
+      }
       if (kind === 'room') await roomFailure.removed(String(messageId));
       if (!current()) return;
       setMessages((current) => current.filter((message) => String(message.id) !== String(messageId)));
@@ -1466,7 +1481,12 @@ export function AestheticPhoneChatDetail({
   const handleSend = useCallback(async () => {
     const content = draft.trim();
     if (!content && !files.length) return;
-    if (sending || fileRefusal) return;
+    if (sending || fileRefusal || loading || loadError) return;
+
+    const generation = nativeSessionBoundary.capture();
+    const current = () => mountedRef.current && activeSubmissionRef.current === activeSubmissionKey
+      && String(nativeSessionBoundary.account()) === String(runtime?.userId) && nativeSessionBoundary.current(generation);
+    if (!current()) return;
 
     const replyToId = replyTarget?.id || null;
     const tempId = `tmp-${Date.now()}`;
@@ -1474,10 +1494,6 @@ export function AestheticPhoneChatDetail({
     setSending(true);
     setSendError("");
     setMessages((prev) => [...prev, optimistic]);
-    const generation = nativeSessionBoundary.capture();
-    const current = () => mountedRef.current && activeSubmissionRef.current === activeSubmissionKey
-      && String(nativeSessionBoundary.account()) === String(runtime?.userId) && nativeSessionBoundary.current(generation);
-
     try {
       let response;
       if (kind === "dm") {
@@ -1565,6 +1581,8 @@ export function AestheticPhoneChatDetail({
     draft,
     files,
     sending,
+    loading,
+    loadError,
     fileRefusal,
     setFileRefusal,
     setDraft,
@@ -1607,53 +1625,68 @@ export function AestheticPhoneChatDetail({
   const [groupBusy, setGroupBusy] = useState(false);
   const [groupError, setGroupError] = useState("");
   const handleLeaveGroup = useCallback(async () => {
-    if (kind !== "dm" || !threadId || !verseType) return;
+    if (kind !== "dm" || !threadId || !verseType || groupBusy) return;
+    const generation = nativeSessionBoundary.capture();
+    const current = () => mountedRef.current && activeSubmissionRef.current === activeSubmissionKey
+      && String(nativeSessionBoundary.account()) === String(runtime?.userId) && nativeSessionBoundary.current(generation);
+    if (!current()) return;
     setGroupBusy(true);
     setGroupError("");
     try {
       await axios.post("/verses/dm/group/leave", { verseType, verseId, threadId });
-      if (typeof refreshThreads === "function") void refreshThreads();
+      if (!current()) return;
+      if (typeof refreshThreads === "function") void Promise.resolve(refreshThreads()).catch(() => {});
       onBack?.();
     } catch (err) {
-      setGroupError(err?.response?.data?.error || "Could not leave the group.");
+      if (current()) setGroupError(err?.response?.data?.error || "Could not leave the group.");
     } finally {
-      setGroupBusy(false);
+      if (current()) setGroupBusy(false);
     }
-  }, [kind, threadId, verseType, verseId, refreshThreads, onBack]);
+  }, [kind, threadId, verseType, verseId, refreshThreads, onBack, groupBusy, activeSubmissionKey, runtime?.userId]);
 
   const handleDeleteGroup = useCallback(async () => {
-    if (kind !== "dm" || !threadId || !verseType) return;
+    if (kind !== "dm" || !threadId || !verseType || groupBusy) return;
+    const generation = nativeSessionBoundary.capture();
+    const current = () => mountedRef.current && activeSubmissionRef.current === activeSubmissionKey
+      && String(nativeSessionBoundary.account()) === String(runtime?.userId) && nativeSessionBoundary.current(generation);
+    if (!current()) return;
     setGroupBusy(true);
     setGroupError("");
     try {
       await axios.post("/verses/dm/thread/delete", { verseType, verseId, threadId });
-      if (typeof refreshThreads === "function") void refreshThreads();
+      if (!current()) return;
+      if (typeof refreshThreads === "function") void Promise.resolve(refreshThreads()).catch(() => {});
       onBack?.();
     } catch (err) {
-      setGroupError(err?.response?.data?.error || "Could not delete the group.");
+      if (current()) setGroupError(err?.response?.data?.error || "Could not delete the group.");
     } finally {
-      setGroupBusy(false);
+      if (current()) setGroupBusy(false);
     }
-  }, [kind, threadId, verseType, verseId, refreshThreads, onBack]);
+  }, [kind, threadId, verseType, verseId, refreshThreads, onBack, groupBusy, activeSubmissionKey, runtime?.userId]);
 
   const handleDeleteThread = useCallback(async () => {
-    if (kind !== "dm" || !threadId || !verseType) return;
+    if (kind !== "dm" || !threadId || !verseType || groupBusy) return;
+    const generation = nativeSessionBoundary.capture();
+    const current = () => mountedRef.current && activeSubmissionRef.current === activeSubmissionKey
+      && String(nativeSessionBoundary.account()) === String(runtime?.userId) && nativeSessionBoundary.current(generation);
+    if (!current()) return;
     setGroupBusy(true);
     setGroupError("");
     try {
       await axios.post("/verses/dm/thread/delete", { verseType, verseId, threadId });
-      if (typeof refreshThreads === "function") void refreshThreads();
+      if (!current()) return;
+      if (typeof refreshThreads === "function") void Promise.resolve(refreshThreads()).catch(() => {});
       onBack?.();
     } catch (err) {
-      setGroupError(err?.response?.data?.error || "Could not delete the thread.");
+      if (current()) setGroupError(err?.response?.data?.error || "Could not delete the thread.");
     } finally {
-      setGroupBusy(false);
+      if (current()) setGroupBusy(false);
     }
-  }, [kind, threadId, verseType, verseId, refreshThreads, onBack]);
+  }, [kind, threadId, verseType, verseId, refreshThreads, onBack, groupBusy, activeSubmissionKey, runtime?.userId]);
 
   const isOfflineBanner = pollFailures >= 2;
-  const composerDisabled = sending;
-  const canSend = (!!draft.trim() || files.length > 0) && !sending && !fileRefusal;
+  const composerDisabled = sending || loading || Boolean(loadError);
+  const canSend = (!!draft.trim() || files.length > 0) && !composerDisabled && !fileRefusal;
   const messageGroups = useMemo(() => {
     const groups = [];
     messages.forEach((message) => {
