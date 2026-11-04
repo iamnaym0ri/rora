@@ -21,7 +21,7 @@ The default text search configuration will be set to "english".
 Data page checksums are enabled.
 
 fixing permissions on existing directory /tmp/rora-essential-proof-O21Idw ... ok
-creating subdirectories ... 
+creating subdirectories ...
 
 stdout | tests/essentialScheduler.test.mjs > durable leases, scheduled ticks, failure retry and restart operate with legal activation false
 ok
@@ -29,31 +29,31 @@ ok
 
 stdout | tests/essentialScheduler.test.mjs > durable leases, scheduled ticks, failure retry and restart operate with legal activation false
 selecting dynamic shared memory implementation ... posix
-selecting default "max_connections" ... 
+selecting default "max_connections" ...
 
 stdout | tests/essentialScheduler.test.mjs > durable leases, scheduled ticks, failure retry and restart operate with legal activation false
 100
-selecting default "shared_buffers" ... 
+selecting default "shared_buffers" ...
 
 stdout | tests/essentialScheduler.test.mjs > durable leases, scheduled ticks, failure retry and restart operate with legal activation false
 128MB
 selecting default time zone ... UTC
-creating configuration files ... 
+creating configuration files ...
 
 stdout | tests/essentialScheduler.test.mjs > durable leases, scheduled ticks, failure retry and restart operate with legal activation false
 ok
-running bootstrap script ... 
+running bootstrap script ...
 
 stdout | tests/essentialScheduler.test.mjs > durable leases, scheduled ticks, failure retry and restart operate with legal activation false
 ok
 
 
 stdout | tests/essentialScheduler.test.mjs > durable leases, scheduled ticks, failure retry and restart operate with legal activation false
-performing post-bootstrap initialization ... 
+performing post-bootstrap initialization ...
 
 stdout | tests/essentialScheduler.test.mjs > durable leases, scheduled ticks, failure retry and restart operate with legal activation false
 ok
-syncing data to disk ... 
+syncing data to disk ...
 
 stdout | tests/essentialScheduler.test.mjs > durable leases, scheduled ticks, failure retry and restart operate with legal activation false
 ok

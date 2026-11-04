@@ -110,6 +110,9 @@ Fresh evidence in `evidence/release-2-2-5-source/`:
 | Source integrity | package/migration hashes, unchanged runtime and legal bytes in this turn,357 bindings valid,activationAllowed=false,three deploy guards false; same four inherited legal-readiness issues. |
 | Secret/diff checks | Scoped local checks recorded in secrets.txt/checks.txt; excludes credentials and prohibited parking files. |
 
+Evidence logs have terminal ANSI escapes and trailing whitespace removed; test
+assertions, outcomes and diagnostic content are retained.
+
 Carried evidence: seven disposable PostgreSQL proofs total110/110, including
 runtime identity, constraints/authority, concurrency/negative controls and
 lock-first/data-preserving rollback where applicable. `migration-manifest.json`
