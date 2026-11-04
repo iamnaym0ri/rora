@@ -1,45 +1,33 @@
 # Server context — PLATFORM-SWEEP r3
 
-## 1. RESUME HERE — FINAL 2.2.5 server-source ready
+## 1. RESUME HERE — W18 scheduled draft request
 
-server-fix-continue `server-mw1vhklb-jx5z1`. Turn base and last delivered server-work
-#1990:3a7c48a32becd582075b318a9c0e8fe6da856231. #1990 delivery confirmed; initial
-inbox1990–1991 read once. Prior server-source83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306
-has iMac REVIEW-PASS #1987 under its precise two-GET source-only exception.
-Current source is this final commit, pushed with [skip ci] per the explicit latest
-FINAL FOLD/coordinator decision. No hosted CI requirement for this mechanical head.
+Task `server-review-client`, execution `server-mw1wlyij-lerff`. Documentation
+base and last delivered server-source #1992:
+`8044e7af4f58e2b58dd885aa93c780051d4f28c8`. The iMac passed this final eight-binding
+and two-freeze-hash delta in #1995. Android incorporated it into client-source
+#1996:`3863279de129cc8d2064596fd94fad43c4373f7f`.
 
-Exactly2 W26 frozen handler hashes regenerated from exact Androida0dd0cc8 through
-existing regenerate.mjs#buildAll:3f10b2590b1914b6 ->7d353fa49e5130b6. No other
-baseline value changed. The prior8 binding substitutions carry unchanged;
-cumulative83dcb9dc..head product delta is only8 bindings +2 freeze hashes.
-No runtime/client/native/SQL/dependency/workflow/guard change. All14 input hashes
-verified; all other349 bindings and activationfalse unchanged. Android's bound
-files are final for fix phase beforeW18.
-
-Fresh actual peer freeze9813/9813, operations18/18, share120, room69 pass using
-1,117 exact virtual Git blobs. No client file writes or ordinary build. Exact
-old-baseline negative9811/9813 carries by hash. Prior actual legal guard proof
-357/357 against pinned client carries unchanged; server-only still has8 expected
-source mismatches until incorporation. Same4 legal activation issues;3guardsfalse.
-No new hosted CI claim. Full report release-2-2-5-final-source.md and same evidence
-folder. Scope receipt pins the complete8+2 review delta.
+The coordinator already reviewed that client source: PASS, all ten required
+hosted jobs green. This is carried coordinator evidence, not a new server review.
+The current coordinator note authorizes only the W18 scheduling handoff below.
+No review, tests, build, product change or binding work in this turn. Exact client
+commit fetched from origin; remote branch matches. Inbox #1993–1998 read once.
 
 ## 2. NEXT STEP
 
-Publish ONE source-ready/server-source on this head, dedup
-server-225-final-source-mw1vhklb. No second progress post; latest coordinator note
-requests the final source. On retry inspect delivery and do only missing work.
+Publish ONE changes-required/client-contract on exact client commit
+`3863279de129cc8d2064596fd94fad43c4373f7f`, recipient Android, dedup key
+`server-225-w18-dispatch-mw1wlyij`. The sole item is scheduled work, not a defect:
 
-The iMac reviews only83dcb9dc..head by exact hash (8 bindings +2 freeze hashes),
-carrying #1987 accepted facets. Android then incorporates this final source in ONE
-reviewed merge, runs intact ordinary build and full hosted CI on its combined
-client-source. Full hosted CI also runs on the release-source. BOTH must pass
-EVERY required job, no exception. No more handler-hash or binding work is pending
-for the pinned a0dd0cc8 fix phase. Do not regenerate or re-fold them again.
-W18 remains last after fix parity and may require its own later binding request.
-No owner action needed for source review; all release/live/phone/legal limits below
-remain. No production grant implied and no new feature work.
+> W-18: build the call UI (sweep/specs/call-ui-v1.md) as owner-reviewed draft 1 on top of 3863279d, per the coordinator note.
+
+On retry, check delivery and publish only if owed. Do not repeat a client review,
+tests, final binding fold or frozen-hash regeneration. The source handoff stays
+bound to the client commit; this documentation checkpoint is not a new product
+source. No finding or pinboard state advances. Full hosted CI on the eventual
+release-source must also pass every required job. Release/live/phone/legal limits
+below remain separate; this scheduling handoff grants no production action.
 
 ## 3. OPEN ITEMS / REGISTER AND RELEASE DECISIONS
 
@@ -89,10 +77,10 @@ PS-3.01/3.11/3.25remainin_progress; not releaseverified orowneraccepted.
 
 ## 4. PHONE / PRESERVATION STATE
 
-No phone/install/account/social/email action this turn. GitHub metadata GETs only. SWEEP-SOCIALdelta0,
+No phone/install/account/social/email action this turn. Source fetch and board reads only. SWEEP-SOCIALdelta0,
 no reversal. Photo312/event1917,Video323/event1928 andclosedrecoverypreserved.
-MAIN UI TOUCHED:none. Skills:noneapplicable. No subagents. Test IOisolated,
-provider mocked; no realcalls/video. No productionread/write,deploy,variable,
+MAIN UI TOUCHED:none. Skills:noneapplicable. No subagents. No review or tests;
+no realcalls/video. No productionread/write,deploy,variable,
 build,SQLapplication orbackend.env access. Prior attempt's denied CI-rerun gate
 was not repeated or bypassed. Guarded branch push only.
 
@@ -114,3 +102,6 @@ Full report paths:
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-source/
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/findings.json
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-contract.json
+
+Current scheduling report:
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-w18-dispatch.md
