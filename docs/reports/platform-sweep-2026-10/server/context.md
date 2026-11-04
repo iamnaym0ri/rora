@@ -4,48 +4,60 @@ Read this first after a fresh session/retry. Check whether the task handoff is
 already delivered before any mutation. If work is complete, publish only the
 owed handoff and stop.
 
-## 1. RESUME HERE — 2.2.5 W-10 Hub provider staging checkpoint
+## 1. RESUME HERE — 2.2.5 W-10 Hub provider-only delivery checkpoint
 
-Current task `server-fix-continue`, execution `server-mw1donrk-wiqqr`, attempt1.
-Base/input and last delivered server-work #1890 (`7be61f76-df3a-4602-9d2d-b4e9a4270ac7`)
-= `0fab51d259588406b52d12af10b7585466f6ff63`. Clean start, exact input fetched;
-11/11 hashes match; SSH push dry-run passed. Inbox read once through1891.
-Android#1888 sourcebb90a9d63103c8da7ae4df2873a1053f8aca31da changes W-23 only;
-no binding request. Current handoff owed on commit containing this context.
+Current task `server-fix-continue`, execution `server-mw1ecv05-3pu1j`, attempt1.
+Base/input and last delivered server-work #1894 (`5b223d60-2de0-4520-8a7e-7008d4c98b2e`)
+= `33fc8a054aacfbb04d5e8fa3a8ee87f7eb751490`. Clean start, exact remote fetched;
+10/10 hashes match; SSH push dry-run passed. Inbox read once through1895.
+Android#1892 source87853222a0f9e8c191b7b56ee385b8592247c46e is chat scroll/jump;
+no binding or contract request. Current source is the commit containing this
+context. Current handoff owed, dedup `server-225-hub-gif-delivery-mw1ecv05`.
 
-Hub JSON provider staging and migration34 are implemented as a prerequisite.
-Existing envelope/receipt unchanged. Current authority + receipt read precedes
-provider fetch; completed retry never re-fetches or reuploads. Configured by-ID
-provenance binds original L1 and stored bytes to actor/Verse/action/target/slot.
-Atomic allocation cannot promote raw stages; private storage and existing
-upload/read-back writers retained. Provider stage skips pick-time L2; ordinary
-uploads retain it. Hub SEND admission/release consumer is NOT implemented yet:
-no immediate Hub delivery claim; client gate stays false. Committed stage replay
-is historical truth, not renewed eligibility or permission to send again.
+Migration35 and API wake are implemented for provider-only Hub sends: actual
+single/multi writers call the existing release function AFTER every binding and
+stage commit. Canonical private key/binding/stage + receipt/owner/target/action,
+current envelope/revision and L1 proof must agree. Never release in the
+per-binding trigger: mixed messages are incomplete there. Superseded revisions
+stay undelivered. No fake assessment. Existing human/restricted/removed/account
+rails and outbox remain; fresh/replayed receipts wake it without direct fanout.
 
-21/21 Vitest (15 new Hub +6 provider provenance),15/15 ordinary lifecycle,
-16/16 disposable PostgreSQL17 checks PASS. Five actual captured Hub functions,
-30 columns/25 constraints, current authority and runtime service_role RPC reads;
-known-match/expiry/identity/conflict/race and lock-first nonempty rollback proof.
-Account-availability and authority dependency tables are isolated fixtures.
-Old lifecycle fixture now isolates object-fence/prescreen boundaries; added
-withheld-denial negative control. No product access change. SQL malformed-proof
-helper guard corrected after reproduced digest-error test.
+18/18 disposable PG17 checks,26/26 Vitest (12 new+14 multi-attachment),14/14
+reliable-service contract and6/6 offline actual-worker checks PASS. Actual
+captured writers/triggers; all41 Hub stage/binding/receipt constraints. Authority
+dependency tables and unrelated account/contact predicates are isolated fixtures.
+Known-match/expiry/current correlation, ordinary/mixed and shared Main controls,
+atomic outbox failure, concurrency and nonempty lock-first rollback/reapply.
+Legacy reliable-service publication warnings target only synthetic loopback DB.
 
-Fresh rora_audit_ro READ ONLY catalog in evidence/release-2-2-5-hub-gif-stage/;
-no production write. Migration34 applied/rolled back on disposable DB only.
-Grant order31→32→33→34→future Hub consumer; API after migrations. Rollback new
-API/dependent consumer before34. No new table, grants on existing tables, row
-backfill or deletion. Preserve nullable proof column and rows on rollback.
-Four own legal bindings refreshed/357 valid, activation/deploy guards false.
-No build/install/deploy/env/user email/social action. MAIN UI TOUCHED:none;
-skills:none. Report release-2-2-5-hub-gif-stage.md. W-10 / PS-FUNC-API-073 stays
-OPEN/partial; other installed/live receipts and independent verdicts carry.
+W-10/PS-FUNC-API-073 stays OPEN/partial. Mixed Hub provider isolation is still
+pending (existing ordinary scanner includes provider there), then comments.
+Client HUB_PROVIDER_GIF_RELEASE.enabled stays false; no full Hub L1-only claim.
+Next mixed identity must use bucket/key or stage/binding: Hub objectId is null,
+so same-digest distinct private objects cannot use DM's current identity alone.
 
-Owed: ONE server-work, dedup `server-225-hub-gif-stage-mw1donrk`; then end. Retry
-checks board/remote first. No assembly/release gate advanced. ios-review#1874
-on d2c298e7 carries; W-06 www200 and ONE final iPhone parity remain pending.
-Live/phones remain R2.2.4. Do not redo unchanged predecessor proofs below.
+Fresh READ ONLY rora_audit_ro catalog:7+3+1 definitions,43 columns,16 triggers,
+20 binding/receipt constraints;2 new names absent. Exact queries/results in
+release-2-2-5-hub-gif-delivery evidence. No production write. Migration35 applied
+only on disposable DB. Grant31→32→33→34→35→remaining reviewed consumer, then API.
+Rollback API before35,35 before34; preserve data and delivered receipts. No new
+table/grants/RLS/row rewrite. No bound file changed;357 legal bindings valid,
+activationAllowed=false and3 deploy guards=false. No build/install/deploy/env/
+user email/social action. MAIN UI TOUCHED:none; skills:none. Full report and grant
+entry release-2-2-5-hub-gif-delivery.md. Final checks in its evidence/checks.txt.
+
+Publish ONE server-work then end. Retry checks remote/board first; if delivered,
+do not redo. No release/assembly gate advanced. ios-review#1874 on d2c298e7
+carries; W-06 www200 and ONE final iPhone parity pending. Live/phones R2.2.4.
+
+### Carried Hub staging checkpoint
+
+33fc8a054/#1894: JSON provider staging + migration34 implemented. Current
+authority and receipt read before provider fetch; completed retries do not
+refetch/reupload. Private proof binds normalized descriptor, original/stored
+L1 bytes, actor/Verse/action/target/slot; raw stages cannot be promoted. Provider
+pick-time L2 omitted; ordinary uploads retain it.21 Vitest,15 lifecycle,16 PG
+checks carry. Current delivery35 builds on it without changing its contract.
 
 ### Carried mixed-provider and response checkpoints
 
@@ -87,7 +99,7 @@ No fabricated assessment. Migration33 builds on these checkpoints; do not redo u
 
 1. Finish W-10 before later work:31 provenance and32 pure-provider DM database
    release plus fresh API projection/outbox wake and33 mixed-object isolation are
-   implemented; do not redo them. Hub provider stage34 is implemented. Next implement its admission/release consumer and five comment /gif routes from walkthrough-225-contract.
+   implemented; do not redo them. Hub provider stage34 and pure-provider delivery35 are implemented. Next finish mixed Hub provider isolation (canonical bucket/key or stage/binding identity, worker/result and apply/release proofs), then five comment /gif routes from walkthrough-225-contract.
    Preserve receipt-first recovery, known-match fences, private ownership and
    explicit policy holds. Do not fabricate a Vision assessment. Any further
    migration remains preapproved, disposable-proven, owner-grant applied only.

@@ -1,0 +1,6 @@
+import fs from 'node:fs';import {withReadOnly} from '../catalog/ro-client.mjs';
+process.env.RORA_SWEEP_REQUIRE_AUDIT_ROLE='1';
+const queries={newNames:`SELECT p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname IN ('media_safety_hub_provider_only_v1','media_safety_release_hub_provider_v1') ORDER BY 1`,constraints:`SELECT c.conrelid::regclass::text table_name,c.conname name,pg_get_constraintdef(c.oid) definition FROM pg_constraint c WHERE c.conrelid IN ('public.channel_hub_message_attachments'::regclass,'public.channel_hub_send_receipts'::regclass) ORDER BY 1,2`};
+const result=await withReadOnly(async q=>{const out={};for(const[k,s]of Object.entries(queries))out[k]=await q(k,s);return out;});
+if(result.sessionRole!=='rora_audit_ro'||result.readOnly!=='on'||Object.values(result.result).some(r=>!r.ok))throw Error('read-only catalog unavailable');
+fs.writeFileSync(new URL('preflight-catalog.json',import.meta.url),JSON.stringify({queries,...result},null,2)+'\n');process.stdout.write(JSON.stringify({role:result.sessionRole,readOnly:result.readOnly,newNames:result.result.newNames.rowCount,constraints:result.result.constraints.rowCount})+'\n');

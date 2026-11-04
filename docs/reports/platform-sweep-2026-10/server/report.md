@@ -616,3 +616,17 @@ lock-first rollback/reapply. Four own legal bindings refreshed. Hub send consume
 and comments remain; client gate stays false. No live/installed claim.
 Full report/grant entry: release-2-2-5-hub-gif-stage.md. Resume: context.md.
 MAIN UI TOUCHED:none; social delta0; skills:none.
+
+
+## 2.2.5 W-10 Hub provider-only delivery checkpoint (4 November UTC)
+
+PS-FUNC-API-073 remains OPEN/partial. Migration35 releases only complete,
+canonical provider-only Hub sends after all attachment bindings/stage commits.
+Existing release/outbox and receipt-first recovery retained; API nudges the same
+drainer.18 PostgreSQL,26 Vitest,14 reliable-service and6 worker checks pass;
+ordinary/mixed, human/restricted, concurrent replay, atomic failure and lock-first
+nonempty rollback covered. SQL applied only on disposable DB. Mixed Hub provider
+isolation and comments still pending; client gate false. No bound source changed,
+357 bindings valid. No live/installed claim or Main UI/social action.
+Report/grant entry: release-2-2-5-hub-gif-delivery.md. Resume: context.md.
+MAIN UI TOUCHED:none; social delta0; skills:none.

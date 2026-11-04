@@ -1,0 +1,23 @@
+[
+  {
+    "signature": "media_safety_release_v1(uuid,text,jsonb)",
+    "beforeMd5": "cb9ae9f4d63b4ee902094ccbe3c92703",
+    "afterMd5": "40e7aa30fffaad1f6756a379660ad6c5",
+    "old": "       AND NOT public.media_safety_provider_gif_only_v1(a) THEN",
+    "new": "       AND NOT public.media_safety_provider_gif_only_v1(a)\n       AND NOT public.media_safety_hub_provider_only_v1(a) THEN"
+  },
+  {
+    "signature": "apply_channel_hub_message_send(bigint,bigint,bigint,bigint,bigint,uuid,text,text,uuid,uuid,uuid,text)",
+    "beforeMd5": "88ce99fc3ccbbd42d1ea760b4dceb374",
+    "afterMd5": "a6601cc545702c2aec199c9cdefdb6d6",
+    "old": "  RETURN QUERY SELECT v_message_id,",
+    "new": "  PERFORM public.media_safety_release_hub_provider_v1(v_message_id,p_actor_user_id);\n\n  RETURN QUERY SELECT v_message_id,"
+  },
+  {
+    "signature": "apply_channel_hub_message_send_v2(bigint,bigint,bigint,bigint,bigint,uuid,text,text,uuid,uuid[],uuid,text)",
+    "beforeMd5": "cd0b55f5314d0589a9e3e8455132d9c5",
+    "afterMd5": "ad4ab0d991d7605924fa57b5f6c2b31c",
+    "old": "  IF v_count = 0 THEN\n    RETURN QUERY SELECT v_message_id,",
+    "new": "  PERFORM public.media_safety_release_hub_provider_v1(v_message_id,p_actor_user_id);\n\n  IF v_count = 0 THEN\n    RETURN QUERY SELECT v_message_id,"
+  }
+]

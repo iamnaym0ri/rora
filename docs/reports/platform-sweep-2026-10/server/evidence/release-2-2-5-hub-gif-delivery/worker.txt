@@ -1,0 +1,11 @@
+test_checking_negative_control_reaches_policy_and_fails (__main__.DeliveryWorker.test_checking_negative_control_reaches_policy_and_fails) ... ok
+test_intermediate_superseded_admission_never_classifies (__main__.DeliveryWorker.test_intermediate_superseded_admission_never_classifies) ... ok
+test_legacy_worker_fallback_still_skips_released (__main__.DeliveryWorker.test_legacy_worker_fallback_still_skips_released) ... ok
+test_ordinary_unadmitted_media_still_reaches_its_scanner (__main__.DeliveryWorker.test_ordinary_unadmitted_media_still_reaches_its_scanner) ... ok
+test_per_url_hook_job_is_covered_by_released_admission (__main__.DeliveryWorker.test_per_url_hook_job_is_covered_by_released_admission) ... ok
+test_stale_function_job_never_fetches_or_classifies_released_media (__main__.DeliveryWorker.test_stale_function_job_never_fetches_or_classifies_released_media) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.154s
+
+OK

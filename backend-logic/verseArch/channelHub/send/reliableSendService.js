@@ -13,6 +13,7 @@ import {
 } from "../../services/channelHubChatAuthority.js";
 import { RELIABLE_SEND_DB_CODE } from "./reliableSendDbCodes.js";
 import { emitVerseChatChanged } from "../../../realtimeArch/realtimeEmit.js";
+import { wakeMediaReleaseDrainer } from "../../../roraArch/services/mediaReleaseDrainer.js";
 
 export class ReliableSendError extends Error {
   constructor(code, httpStatus, publicMessage) {
@@ -105,6 +106,7 @@ export function createReliableSendService({
   model,
   onCreated = async () => {},
   onPostCommitFailure = () => {},
+  wakeRelease = wakeMediaReleaseDrainer,
 } = {}) {
   if (typeof resolveAuthority !== "function") throw new TypeError("Reliable send requires chat authority");
   if (typeof getActiveRecipeInstance !== "function") throw new TypeError("Reliable send requires recipe identity");
@@ -239,6 +241,16 @@ export function createReliableSendService({
       if (committedAttachments.length) receiptInput.attachments = committedAttachments;
       const receipt = channelHubReliableSendReceiptSchema.parse(receiptInput);
 
+      // Provider-only Hub media can release inside the commit transaction.
+      // Both a fresh receipt and a recovered receipt nudge the same durable
+      // outbox. Ordinary held media has no release row to drain. Recipient
+      // effects stay exclusively with that outbox, never the send handler.
+      if (committedAttachments.length) {
+        try { wakeRelease(); } catch {
+          try { onPostCommitFailure(); } catch { /* committed receipt survives */ }
+        }
+      }
+
       if (!committed.replayed) {
         // Track A / A2c — this lane commits its own message and does NOT go
         // through the canonical writer's content seam, so without this hook a
@@ -252,11 +264,12 @@ export function createReliableSendService({
           publishedAt: committed.createdAt ? new Date(committed.createdAt).toISOString() : null,
         });
 
-        // A message with an attachment is admitted privately (contract §3.3):
+        // A message with an attachment uses admission (contract §3.3):
         // the database's AFTER INSERT trigger on channel_hub_message_attachments
         // (media_safety_hub_attachment_hold_v1, migration 04) holds the message
-        // and writes its admission in the commit's transaction, and the byte
-        // route returns nothing while it is held. It rings no doorbell here;
+        // and writes its admission in the commit's transaction. A verified
+        // provider-only send can release after its final binding; the byte
+        // route returns nothing while an admission is held. No doorbell here;
         // the release outbox rings it once (verseArch/services/mediaReleaseEffects.js).
         const admissionHeld = committedAttachments.length > 0;
         // Realtime doorbell, after the commit and outside the onCreated

@@ -1,0 +1,46 @@
+14 passed, 0 failed
+[00:58:18.459] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:1"
+    requestTimeoutMs: 10000
+[00:58:18.479] WARN: Could not record a publication signal
+    service: "rora-backend"
+    verseId: 41
+    contentKind: "channel_message"
+    where: "health.noteMessagePublication"
+    err: {
+      "type": "Error",
+      "message": "TypeError: fetch failed",
+      "frames": []
+    }
+[00:58:18.481] WARN: Could not record a publication signal
+    service: "rora-backend"
+    verseId: 41
+    contentKind: "channel_message"
+    where: "health.noteMessagePublication"
+    err: {
+      "type": "Error",
+      "message": "TypeError: fetch failed",
+      "frames": []
+    }
+[00:58:18.481] WARN: Could not record a publication signal
+    service: "rora-backend"
+    verseId: 41
+    contentKind: "channel_message"
+    where: "health.noteMessagePublication"
+    err: {
+      "type": "Error",
+      "message": "TypeError: fetch failed",
+      "frames": []
+    }
+[00:58:18.483] WARN: Could not record a publication signal
+    service: "rora-backend"
+    verseId: 41
+    contentKind: "channel_message"
+    where: "health.noteMessagePublication"
+    err: {
+      "type": "Error",
+      "message": "TypeError: fetch failed",
+      "frames": []
+    }
