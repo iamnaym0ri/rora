@@ -31,6 +31,8 @@ import AestheticPhoneTopbar from "./AestheticPhoneTopbar.jsx";
 import AestheticPhoneTabBar from "./AestheticPhoneTabBar.jsx";
 import AestheticPhoneTracker from "./AestheticPhoneTracker.jsx";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
+import useDismissLayer from "../../platform/useDismissLayer.js";
+import { escapeTopModal } from "../../platform/backStack.js";
 
 const TAB_TO_PATH = {
   feed: "feed",
@@ -539,6 +541,11 @@ export default function AestheticPhoneShell({ verseName, keyboardOpen = false })
   // route is mounted we hide the bottom tab bar so the route owns the
   // viewport. The tab bar still hides on keyboard rise as before.
   const tabBarHidden = keyboardOpen || postFocusOpen || composerOpen || messagesDetailOpen || phase6FullRouteOpen;
+
+  // At a root tab there is no internal page to close. Higher layers register
+  // their own dismiss action; the topbar Exit continues through the runtime.
+  useDismissLayer(!postFocusOpen && !composerOpen && !messagesDetailOpen && !phase6FullRouteOpen,
+    () => { escapeTopModal(); }, true);
 
   return (
     <div

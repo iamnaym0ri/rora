@@ -2180,6 +2180,9 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  width: calc(100% + 32px);
+  margin-inline: -16px;
+  box-sizing: border-box;
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__related.has-results {
@@ -8423,3 +8426,31 @@
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__viewerClose,
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__viewerControls > button { padding: 0; min-width: 48px; }
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__viewerDots button.is-active { background: transparent; transform: none; }
+
+/* W27: reuse the established pull gesture on the existing scroll surface.
+   No new scroll owner or inset system. Aesthetic retains its own palette. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] :is(.av-phone-feed, .av-phone-profile) {
+  position: relative;
+}
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] :is(.av-phone-feed, .av-phone-profile).is-pull-active {
+  translate: 0 var(--profile-pull, 0px);
+  transition: translate 380ms cubic-bezier(.2, .86, .2, 1);
+}
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] :is(.av-phone-feed, .av-phone-profile).is-pull-dragging {
+  transition: none;
+}
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-pull-status {
+  position: absolute;
+  inset: -44px 0 auto;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  color: var(--av-ink);
+  opacity: var(--profile-pull-opacity, 0);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rora-verse-runtime.is-phone[data-archetype="aesthetic"] :is(.av-phone-feed, .av-phone-profile).is-pull-active {
+    transition: none;
+  }
+}

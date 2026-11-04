@@ -38,6 +38,7 @@ import useKeyboardInset from "./main/mobile/useKeyboardInset.js";
 import useBodyScrollLock from "./main/mobile/useBodyScrollLock.js";
 import { useSwipeBack } from "./main/mobile/swipeGestures.js";
 import { dismissNativeTop, nativeBackGoesBack } from "./platform/backStack.js";
+import { sealAestheticBack } from "./verses/aestheticPhone/aestheticBackBoundary.js";
 import { rememberVerseLeft, verseEntryIndex } from "./platform/verseHistory.js";
 // AESTHETIC PHONE — Phase 1. Runtime-owned phone shell for the Aesthetic
 // Verse. Mounted ONLY when `normalizedVerseName === "aesthetics"` and the
@@ -1017,6 +1018,16 @@ export default function VerseNav() {
     ),
     [canonicalVerseMode, rawPayload, commandPanelDisabled, verseRouteUnauthorized],
   );
+
+  // W25: predefined Aesthetic has a topbar Exit instead of the self-Verse
+  // command-panel seal. Back may change its internal route, never leave it.
+  useEffect(() => {
+    if (!rawPayload || normalizedVerseName !== "aesthetics" || canonicalVerseMode !== "predefined" || verseRouteUnauthorized) return undefined;
+    return sealAestheticBack(window, {
+      basePath: `/verse/${encodeURIComponent(verseName)}`,
+      allowExit: () => explicitVerseExitRef.current,
+    });
+  }, [rawPayload, normalizedVerseName, canonicalVerseMode, verseRouteUnauthorized, verseName, location.key, location.pathname, location.search]);
 
   // Self-verses are a sealed surface: the ONLY way out is the Command Panel's
   // "Exit Verse" action (EXIT_VERSE), which flips `explicitVerseExitRef` before

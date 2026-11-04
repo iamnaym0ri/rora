@@ -29,7 +29,7 @@
     },
     "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx": {
       "current": "048b5edc5fca30b1bef3150325f55c1166e99a34e0a687f79b43d7486d230aef",
-      "required": "13cd99bd4436081bd634b6b3267d5664041a7e53716e4f19973655cf78c31539"
+      "required": "800662a9f2a6583ef660d58f4dc373c8df5366bcacbe561d656ba55994a4ce17"
     },
     "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx": {
       "current": "2f91ac3f47d16e600aecea0c69761fcae08f5a49d7f649c9dcfe1b617c8ef539",
@@ -61,7 +61,7 @@
     },
     "rora-frontend/src/verseNav.jsx": {
       "current": "8aed18b75b115ac8f6a0416968933135c3b4680c79b5df0646edd2c28d15590f",
-      "required": "3fbae91a1f7fdc8855ff71f7850cb60da78a783b1ca1367ff3dcb8027603aef3"
+      "required": "3c16a94359ea11bd07a716b92c8df1fadd083856120dcf9cd7033a7132a8d051"
     },
     "rora-frontend/src/axios.jsx": {
       "current": "ba92354f09f386dd70bbc33db7b4cd5b82bf3ec85cd93088b546f35204fc46a9",
@@ -101,7 +101,7 @@
     }
   },
   "instruction": "No intermediate fold requested. Keep activationAllowed=false. Request remains cumulative for final2.2.5 client-source.",
-  "candidate": "Release 2.2.5 W24 native recipe sharing capability",
+  "candidate": "containing commit; see exact handoff source",
   "reviewBase": "b952e78b985f40959272db6eae002acd9f94ec17",
   "boundFilesFinal": false,
   "status": "RELEASE225_PROGRESS_EIGHT_CUMULATIVE_BINDING_MISMATCHES",
@@ -188,8 +188,8 @@
     "rora-frontend/src/components/discussion/useCommentController.js": "f9ddc0fdf4eb19d2ab01f78ffaf923233b457ccc37bb875f7c7a07b20b141166",
     "rora-frontend/src/platform/useLegacyVerseComments.js": "d1e190ec55ff593c2acd19bd17242c127f36466eaf24db3385d83fb1d2b84e57",
     "rora-frontend/src/verses/aestheticPhone/AestheticPhoneExplore.jsx": "961602de7a52b2e4f3d1608dbc02fa67f4c07d14c34cc499b292d85166e5b723",
-    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneFeed.jsx": "71e60a9b5a3afed9199b4f4e9a314ab98b3498dfa779be38c39c7fc23d721e97",
-    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneProfile.jsx": "9dfcd7a6cbddd870c56c9fbc50dbf2595e8f4cdedbf49f55e96ca772b817a1cc",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneFeed.jsx": "6aac02e0cf275a8aca8ca91a7c7ebf46c1032abedc55b3d6207c77f525337360",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneProfile.jsx": "e66f57a6d1ce1a4b4f0591cb9326eeb86493439e833a8e893a9b5d29b9f405ef",
     "rora-frontend/src/verses/postCountsStore.js": "79f4879e1ac54576428acc567522e686c376abffcbdbfb3e2768c8c0d5b78a68",
     "rora-frontend/src/verses/versePostCountClient.js": "b24ca14dd8fd92391345859839ba4149cb087998cbfd3396754ac397e746c373",
     "rora-frontend/src/verses/VersePostCount.jsx": "73b59764632fcfa79051b7184b8c30ce8f9bbb099d807cdddf0c65166ab20f0d",
@@ -228,7 +228,7 @@
     "rora-frontend/src/components/media/ChatImageAttachment.jsx": "a7dbcd10d10c2e4a2e9c31d5ba858eaf0cb9c7abbb934a7133a539cddd096f40",
     "rora-frontend/src/components/media/PostViewerImage.jsx": "77bfd6b1bf16a9f4e8b40667b9cd7031d4595ee00978e544799e86faec72298c",
     "rora-frontend/src/verse.css": "764f65cdefabc0b76f387fc2ae5a4e831b4aa8cf980ee54b5af2f2c3058ad342",
-    "rora-frontend/src/verses/aestheticPhone/verse-aesthetic-phone.css": "e043040a77df31501a9d977a1fcd2f0681f83ec1c254770f78ca3f3b73806c45",
+    "rora-frontend/src/verses/aestheticPhone/verse-aesthetic-phone.css": "1b626417375005a8a6c180771e917413493e2b2b3be2d86a9dc5d744f90f96fb",
     "rora-frontend/src/components/media/PostImageGallery.jsx": "9b542dd20f45a1bb002d4c5fc7fdb49290ec1653a6803112bfd62be2f8209949",
     "rora-frontend/src/components/media/postImageScope.js": "02dcc51b955c5257a601e1d9b84ba3be6560065733fb54e0f132b995f5b0480c",
     "rora-frontend/src/components/media/usePostImageGallery.jsx": "f130dc3a1002cab79d93e2fa0f41807c215c7e4ae2ce679d7e13d56b1af4c2e5",
@@ -250,8 +250,10 @@
     "rora-frontend/src/blocks/features/showcase/useShowcaseRuntime.js": "e46643da470fe7633f93c89e7273c1abf3c52b80c788e24891c212551235b6b8",
     "rora-frontend/src/blocks/features/useRecipeShareGuard.js": "ff293286cd7722fb9dc291aecfc6b24cea895dd5b8b80916880717ccdd66f04a",
     "rora-frontend/src/commands/providers/readerCommands.js": "39b1d380042bf905ec3efdea9935a9ff801062a325e36fb7d68bb02d7e97ab93",
-    "rora-frontend/src/commands/providers/showcaseCommands.js": "1a3fa8ab03c6ce39b24d604f6a6b692733cb7aae3a4af260154647ae66421720"
+    "rora-frontend/src/commands/providers/showcaseCommands.js": "1a3fa8ab03c6ce39b24d604f6a6b692733cb7aae3a4af260154647ae66421720",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneShell.jsx": "442aac8ce091835a180ba23eeaf6436ba7cfd75839b61c91c003f8c5b3cac745",
+    "rora-frontend/src/verses/aestheticPhone/aestheticBackBoundary.js": "8cd38facb3337316fbc9d7c1e79b8adc23cd97cc6f274664d88f665a97f1f04f"
   },
-  "note": "No bound bytes changed. Same eight cumulative mismatches;349/357 exact. Current W24 unbound hashes retained. Final ordinary build now stops at command supply fixture lacking explicit canShare; share-capability-contract-request.json. Both W22 GET corrections folded upstream1411632. Final legal fold only; next W25/26/27 and ordered walkthrough, calls last.",
-  "deltaReviewBase": "673cd4aabc60501b5607b3586652e1e233831a74"
+  "note": "W25/W27 Aesthetic navigation, pull refresh and related width; verseNav.jsx and AestheticPhonePostFocus.jsx changed bound bytes. W26 rooms/tracker next. Same8 binding mismatches; W24 supply fixture and hosted CI pending; final fold only.",
+  "deltaReviewBase": "fa7226224afa79bfcc6d51c3f66894523f210c11"
 }

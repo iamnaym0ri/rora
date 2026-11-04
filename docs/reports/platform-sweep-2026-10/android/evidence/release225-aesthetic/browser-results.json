@@ -1,0 +1,199 @@
+{
+  "results": [
+    {
+      "name": "base feed pull",
+      "pass": true,
+      "detail": {
+        "before": 1,
+        "after": 1
+      }
+    },
+    {
+      "name": "base profile pull",
+      "pass": true,
+      "detail": {
+        "before": 4,
+        "after": 4
+      }
+    },
+    {
+      "name": "base native root Back",
+      "pass": true,
+      "detail": {
+        "handled": false,
+        "goesBack": false
+      }
+    },
+    {
+      "name": "base browser boundary",
+      "pass": true,
+      "detail": "http://127.0.0.1:5224/fixture-origin"
+    },
+    {
+      "name": "base related width",
+      "pass": true,
+      "detail": {
+        "x": 16,
+        "y": 717.25,
+        "width": 358,
+        "height": 768
+      }
+    },
+    {
+      "name": "base post swipe Back",
+      "pass": true,
+      "detail": false
+    },
+    {
+      "name": "current feed pull",
+      "pass": true,
+      "detail": {
+        "before": 1,
+        "after": 2
+      }
+    },
+    {
+      "name": "current profile pull",
+      "pass": true,
+      "detail": {
+        "before": 4,
+        "after": 8
+      }
+    },
+    {
+      "name": "current native root Back",
+      "pass": true,
+      "detail": {
+        "handled": true,
+        "goesBack": false
+      }
+    },
+    {
+      "name": "current browser boundary",
+      "pass": true,
+      "detail": "http://127.0.0.1:5224/verse/aesthetics/feed"
+    },
+    {
+      "name": "current related width",
+      "pass": true,
+      "detail": {
+        "x": 0,
+        "y": 717.25,
+        "width": 390,
+        "height": 746
+      }
+    },
+    {
+      "name": "current post swipe Back",
+      "pass": true,
+      "detail": true
+    },
+    {
+      "name": "feed horizontal/cancel/short pull no refresh",
+      "pass": true
+    },
+    {
+      "name": "feed failure stays in place",
+      "pass": true
+    },
+    {
+      "name": "feed draft preserved",
+      "pass": true
+    },
+    {
+      "name": "feed single flight",
+      "pass": true
+    },
+    {
+      "name": "feed late response after unmount",
+      "pass": true
+    },
+    {
+      "name": "profile horizontal/cancel/short pull no refresh",
+      "pass": true
+    },
+    {
+      "name": "profile failure stays in place",
+      "pass": true
+    },
+    {
+      "name": "profile draft preserved",
+      "pass": true
+    },
+    {
+      "name": "profile single flight",
+      "pass": true
+    },
+    {
+      "name": "profile late response after unmount",
+      "pass": true
+    },
+    {
+      "name": "internal Back returns to feed",
+      "pass": true
+    },
+    {
+      "name": "repeated Back remains in Verse",
+      "pass": true
+    },
+    {
+      "name": "explicit Exit leaves Verse",
+      "pass": true
+    },
+    {
+      "name": "related full width 360",
+      "pass": true,
+      "detail": {
+        "x": 0,
+        "y": 882.984375,
+        "width": 360,
+        "height": 746
+      }
+    },
+    {
+      "name": "related full width 768",
+      "pass": true,
+      "detail": {
+        "x": 0,
+        "y": 717.25,
+        "width": 768,
+        "height": 746
+      }
+    },
+    {
+      "name": "related full width 1440",
+      "pass": true,
+      "detail": {
+        "x": 0,
+        "y": 717.25,
+        "width": 1440,
+        "height": 746
+      }
+    },
+    {
+      "name": "carousel retains sideways gesture",
+      "pass": true
+    },
+    {
+      "name": "reduced motion swipe returns",
+      "pass": true
+    },
+    {
+      "name": "no page errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "no external requests",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "no unexpected fixture request",
+      "pass": true
+    }
+  ],
+  "pageErrors": [],
+  "externalRequests": [],
+  "proof": "Actual React consumers and history boundary; mock HTTP; synthetic touch events, not physical touch or full signed-in runtime."
+}

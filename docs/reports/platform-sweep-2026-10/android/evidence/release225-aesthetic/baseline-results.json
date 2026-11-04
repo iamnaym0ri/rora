@@ -1,0 +1,16 @@
+{
+  "base": "fa7226224afa79bfcc6d51c3f66894523f210c11",
+  "callbackCases": 8,
+  "failBefore": 4,
+  "positiveBefore": 4,
+  "passAfter": 8,
+  "failedBefore": [
+    "401 retained rows",
+    "403 retained rows",
+    "404 retained rows",
+    "departed scope accepted late feed response"
+  ],
+  "newBoundaryCases": 3,
+  "browserBaseline": "See browser-results.json and extra-results.json; actual baseline components with unchanged fixture dependencies",
+  "logNormalization": "Trailing whitespace removed from captured Node log only"
+}

@@ -1,0 +1,12 @@
+{
+  "checkGo": "allowed immediately before ordinary build",
+  "command": "npm run build",
+  "passed": false,
+  "isolationPassed": 17,
+  "operations": "same W24 first supply assertion: server-owned context omits canShare",
+  "freezeReached": false,
+  "legalReached": false,
+  "viteReached": false,
+  "artifact": null,
+  "guardBypass": false
+}

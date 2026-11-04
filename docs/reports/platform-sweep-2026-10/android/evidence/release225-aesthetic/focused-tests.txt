@@ -1,0 +1,46 @@
+✔ a layer registered while open is dismissed once and leaves the stack clean (2.7281ms)
+✔ releasing an inner layer never disturbs an outer one (0.3397ms)
+✔ Escape is addressed to the TOPMOST aria-modal dialog, and bubbles to the document (1.9189ms)
+✔ with no modal open, the fallback reports nothing to address (0.3544ms)
+✔ a dialog that is mounted but not showing is never addressed: Back reaches the open one, or history (0.7678ms)
+✔ without checkVisibility (an older WebView), a hidden or unrendered dialog is still passed over (0.8605ms)
+✔ Back on the Hub a Verse was left to skips the Verse and the Hub it was entered from (2.5991ms)
+✔ with nothing before the Verse but the same screen, Back leaves the app (0.2637ms)
+✔ a Verse left earlier, under the Hub, is skipped as well (0.4744ms)
+✔ only the arrival entry skips; anywhere else Back is unchanged (0.2262ms)
+✔ a Verse home absorbs Back and stops the edge swipe; a page above it does not (0.409ms)
+✔ confirmed delete clears the focused preview and replaces its route immediately (874.6532ms)
+✔ direct-route delete closes without a saved focus, but another direct focus remains open (484.7837ms)
+✔ failed delete retains the focused post and return path without a refresh or navigation (229.4353ms)
+✔ late delete success prunes only its stale preview and never closes a different focus (187.6012ms)
+✔ seed content never issues a delete or changes navigation (131.7847ms)
+✔ create keeps its existing success route (142.8361ms)
+✔ edit keeps its existing success route (114.427ms)
+✔ Aesthetic boundary restores exact router state on Back to Main, repeatedly (3.6365ms)
+✔ internal post/profile routes pass; sibling Verse and prefix spoof do not (0.4505ms)
+✔ explicit Exit alone may cross the boundary (0.258ms)
+✔ feed 401 refresh removes previous rows (314.3345ms)
+✔ feed 403 refresh removes previous rows (72.0368ms)
+✔ feed 404 refresh removes previous rows (80.3813ms)
+✔ feed transient 500 retains last-known rows (44.6936ms)
+✔ feed transient 503 retains last-known rows (27.4539ms)
+✔ feed transient undefined retains last-known rows (40.8946ms)
+✔ feed response from departed render scope cannot replace rows (29.2776ms)
+✔ feed aborted response cannot replace rows (38.78ms)
+✔ actual image gesture right (403.304ms)
+✔ actual image gesture left (80.1522ms)
+✔ actual image gesture short (50.1483ms)
+✔ actual image gesture vertical (46.3921ms)
+✔ actual image gesture cancelled (39.6709ms)
+✔ single-image viewer retains left swipe no-op (31.729ms)
+✔ double-tap zoom then right pan cannot close or advance (39.1051ms)
+✔ two-finger pinch cannot dismiss or advance (25.1203ms)
+✔ unmount removes pointer and window listeners (33.5347ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2771.4876

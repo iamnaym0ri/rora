@@ -1,0 +1,10 @@
+{
+  "productSource": "1411632c32059fc8865cc54895d19303249fed7a",
+  "docsCheckpoint": "5956e8743a3dd8e6ca5ef3faf91a33bddc3275bc",
+  "fetched": true,
+  "contract": "walkthrough-2026-11-04.17",
+  "sha256": "d9f6ba9c4c01ecb92c7e2489931a96f4d24e1d8a34d642f5fd9119b923e4d0e0",
+  "unchanged": true,
+  "merged": false,
+  "review": "#1973: hosted CI owner action remains; source facets accepted; W26 consumers next"
+}

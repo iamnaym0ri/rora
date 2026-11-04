@@ -1,6 +1,7 @@
 import ImageSaveAction from '../../components/media/ImageSaveAction.jsx';
 import PostViewerImage from '../../components/media/PostViewerImage.jsx';
 import useDismissLayer from '../../platform/useDismissLayer.js';
+import { useSwipeBack } from '../../main/mobile/swipeGestures.js';
 import useBodyScrollLock from '../../main/mobile/useBodyScrollLock.js';
 import useModalFocus from '../../main/mobile/useModalFocus.js';
 import { acknowledgedVerseLikeCount } from "../postCountsStore.js";
@@ -375,7 +376,6 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
   const galleryTargetRef = useRef(null);
   const gallerySettleTimerRef = useRef(0);
   const viewerWasOpenRef = useRef(false);
-  const swipeStartRef = useRef(null);
   const mediaItems = post?.media || [];
   const isSeedAsset = Boolean(post?.isSeedAsset);
   const postUnavailable = postMediaView(post).unavailable;
@@ -557,47 +557,6 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
     }
     emitIntent({ type: "CLOSE_POST_FOCUS", from: "AestheticPhonePostFocus" });
   }, [activeSheet, emitIntent, viewerPresent]);
-
-  const handleSwipeHome = useCallback(() => {
-    emitIntent({
-      type: "CLOSE_POST_FOCUS",
-      from: "AestheticPhonePostFocus",
-      payload: {
-        forcePhoneTab: "explore",
-        ignorePFReturnTo: true,
-      },
-    });
-  }, [emitIntent]);
-
-  const handlePointerDown = useCallback((event) => {
-    if (event.pointerType !== "touch") return;
-    const slideTarget = event.target?.closest?.('[data-role="post-focus-slide"]');
-    const interactiveTarget = event.target?.closest?.("button, a, input, textarea, select");
-    swipeStartRef.current = {
-      x: event.clientX,
-      y: event.clientY,
-      time: Date.now(),
-      inGallery: Boolean(event.target?.closest?.('[data-role="post-focus-gallery"]')),
-      interactive: Boolean(interactiveTarget && !slideTarget),
-    };
-  }, []);
-
-  const handlePointerUp = useCallback(
-    (event) => {
-      if (event.pointerType !== "touch") return;
-      const start = swipeStartRef.current;
-      swipeStartRef.current = null;
-      if (!start || activeSheet || viewerPresent || start.interactive) return;
-      if (start.inGallery && activeMedia > 0) return;
-      const dx = event.clientX - start.x;
-      const dy = event.clientY - start.y;
-      const elapsed = Date.now() - start.time;
-      if (dx < 86 || Math.abs(dy) > 72 || elapsed > 700) return;
-      event.preventDefault();
-      handleSwipeHome();
-    },
-    [activeMedia, activeSheet, handleSwipeHome, viewerPresent]
-  );
 
   useEffect(() => {
     const onKey = (event) => {
@@ -909,9 +868,12 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
     emitIntent({ type: "CLOSE_POST_FOCUS", from: "AestheticPhonePostFocus" });
   }, [emitIntent]);
 
-  // Hardware/browser back integration — when the user pops history
-  // via the device, the URL changes and the shell will unmount this
-  // component. We do not need to intercept popstate ourselves.
+  useSwipeBack({
+    enabled: !viewerPresent && !activeSheet,
+    element: rootRef,
+    onBack: onCloseRequest,
+    ignore: '.av-phone-postFocus__gallery, button, a',
+  });
 
   if (postUnavailable) return (
     <section ref={rootRef} className="av-phone-postFocus" data-role="phone-post-focus" data-post-id={postId || ""} style={{ paddingTop: "calc(60px + var(--av-safe-top, 0px))" }}>
@@ -931,8 +893,6 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
       data-viewer-open={viewerPresent ? "true" : "false"}
       data-active-sheet={activeSheet || "none"}
       data-post-id={postId || ""}
-      onPointerDown={handlePointerDown}
-      onPointerUp={handlePointerUp}
     >
       {/* Media hero column: gallery + floating back / more controls */}
       <div

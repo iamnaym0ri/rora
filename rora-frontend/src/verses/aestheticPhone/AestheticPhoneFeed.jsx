@@ -4,6 +4,7 @@ import VersePostCount from "../VersePostCount.jsx";
 import { PostImage, PostVideo } from "../../main/feed/PostMedia.jsx";
 import { postMediaView } from "../../main/contracts/postAdmission.js";
 import VersePostNotice from "../VersePostNotice.jsx";
+import useProfilePullRefresh from '../../main/mobile/useProfilePullRefresh.js';
 import useAuthoredPosts from '../useAuthoredPosts.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
@@ -253,6 +254,8 @@ export default function AestheticPhoneFeed({
 
   const requestKey = useMemo(
     () => JSON.stringify({
+      account: runtime.userId,
+      persona: runtime.subaccountId,
       verseId,
       verseType,
       activeAestheticId,
@@ -261,9 +264,11 @@ export default function AestheticPhoneFeed({
       hiddenIds,
       lane: verseSettings?.feed?.defaultLane || null,
     }),
-    [activeAestheticId, feedNonce, feedSeed, hiddenIds, verseId, verseSettings?.feed?.defaultLane, verseType]
+    [runtime.userId, runtime.subaccountId, activeAestheticId, feedNonce, feedSeed, hiddenIds, verseId, verseSettings?.feed?.defaultLane, verseType]
   );
 
+  const requestScopeRef = useRef(requestKey);
+  requestScopeRef.current = requestKey;
   const fetchPage = useCallback(
     async ({ reset = false } = {}) => {
       if (!verseId) return;
@@ -294,7 +299,7 @@ export default function AestheticPhoneFeed({
           },
           signal: controller.signal,
         });
-        if (requestId !== requestSequenceRef.current || controller.signal.aborted) return;
+        if (requestScopeRef.current !== requestKey || requestId !== requestSequenceRef.current || controller.signal.aborted) return;
         const rows = Array.isArray(response.data?.items) ? response.data.items : [];
         const normalized = rows.map(normalizeItem).filter(Boolean);
         cursorRef.current = response.data?.nextCursor || null;
@@ -310,17 +315,18 @@ export default function AestheticPhoneFeed({
           });
         });
       } catch (err) {
-        if (requestId !== requestSequenceRef.current || controller.signal.aborted) return;
+        if (requestScopeRef.current !== requestKey || requestId !== requestSequenceRef.current || controller.signal.aborted) return;
+        if ([401, 403, 404].includes(err?.response?.status)) setItems([]);
         setError(err?.response?.data?.error || "Could not load the feed.");
         setHasMore(false);
       } finally {
-        if (requestId === requestSequenceRef.current && !controller.signal.aborted) {
+        if (requestScopeRef.current === requestKey && requestId === requestSequenceRef.current && !controller.signal.aborted) {
           setLoading(false);
           setLoadingMore(false);
         }
       }
     },
-    [activeAestheticId, feedSeed, hiddenIds, verseId, verseSettings?.feed?.defaultLane, verseType]
+    [requestKey, activeAestheticId, feedSeed, hiddenIds, verseId, verseSettings?.feed?.defaultLane, verseType]
   );
 
   useEffect(() => {
@@ -330,6 +336,12 @@ export default function AestheticPhoneFeed({
     void fetchPage({ reset: true });
     return () => requestControllerRef.current?.abort();
   }, [fetchPage, requestKey]);
+
+  const refreshFeed = useCallback(() => fetchPage({ reset: true }), [fetchPage]);
+  const pullState = useProfilePullRefresh(rootRef, {
+    enabled: true, refresh: refreshFeed, scope: requestKey,
+    canStart: !loading && !loadingMore && !routeState?.postFocus,
+  });
 
   // Phase 3 — restore feed scroll position after Post Focus closes.
   // The runtime writes routeState.phoneFeedScrollRestore in
@@ -577,6 +589,7 @@ export default function AestheticPhoneFeed({
       data-role="phone-feed"
       data-hide-mode={hideMode ? "true" : "false"}
     >
+      <span className="av-phone-pull-status" role="status">{pullState === 'refreshing' ? 'Refreshing feed…' : ''}</span>
       <header className="av-phone-feed__header">
         <div className="av-phone-feed__titleGroup">
           <p className="av-phone-feed__kicker">A visual edit shaped by your taste</p>

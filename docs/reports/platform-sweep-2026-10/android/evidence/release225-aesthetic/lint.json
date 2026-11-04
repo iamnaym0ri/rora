@@ -1,0 +1,19 @@
+{
+  "errors": 0,
+  "warnings": 3,
+  "exactBaseWarnings": true,
+  "messages": [
+    [
+      "react-hooks/exhaustive-deps",
+      "The ref value 'triggerRef.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'triggerRef.current' to a variable inside the effect, and use that variable in the cleanup function."
+    ],
+    [
+      "react-hooks/exhaustive-deps",
+      "React Hook useCallback has missing dependencies: 'defaultSurface', 'refreshVerseRooms', 'resolveRoomPayload', 'routeState?.activeDmThreadId', 'routeState?.activeDmThreadLabel', 'routeState?.activeRoom', 'routeState?.activeRoomId', 'routeState?.activeRoomKey', 'routeState?.activeRoomLabel', 'routeState?.chatMode', and 'routeState?.overlayOverride?.type'. Either include them or remove the dependency array."
+    ],
+    [
+      "react-hooks/exhaustive-deps",
+      "React Hook useEffect has a missing dependency: 'canonicalVerseType'. Either include it or remove the dependency array."
+    ]
+  ]
+}

@@ -1,0 +1,110 @@
+✖ feed 401 refresh removes previous rows (142.8978ms)
+✖ feed 403 refresh removes previous rows (67.1811ms)
+✖ feed 404 refresh removes previous rows (54.8617ms)
+✔ feed transient 500 retains last-known rows (52.9324ms)
+✔ feed transient 503 retains last-known rows (48.8731ms)
+✔ feed transient undefined retains last-known rows (60.9882ms)
+✖ feed response from departed render scope cannot replace rows (61.6696ms)
+✔ feed aborted response cannot replace rows (51.0072ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 4
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 923.2773
+
+✖ failing tests:
+
+test at tests\contracts\sweep225AestheticNavigation.test.mjs:37:35
+✖ feed 401 refresh removes previous rows (142.8978ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + [
+  +   {
+  +     id: 71
+  +   }
+  + ]
+  - []
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225AestheticNavigation.test.mjs:37:159)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { id: 71 } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\sweep225AestheticNavigation.test.mjs:37:35
+✖ feed 403 refresh removes previous rows (67.1811ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + [
+  +   {
+  +     id: 71
+  +   }
+  + ]
+  - []
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225AestheticNavigation.test.mjs:37:159)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { id: 71 } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\sweep225AestheticNavigation.test.mjs:37:35
+✖ feed 404 refresh removes previous rows (54.8617ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + [
+  +   {
+  +     id: 71
+  +   }
+  + ]
+  - []
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225AestheticNavigation.test.mjs:37:159)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { id: 71 } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\sweep225AestheticNavigation.test.mjs:39:1
+✖ feed response from departed render scope cannot replace rows (61.6696ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      {
+  +     id: 99
+  -     id: 71
+      }
+    ]
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225AestheticNavigation.test.mjs:39:195)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { id: 99 } ],
+    expected: [ { id: 71 } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

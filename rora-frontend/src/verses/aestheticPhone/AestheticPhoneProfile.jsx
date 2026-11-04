@@ -1,4 +1,5 @@
 import VersePostCount from "../VersePostCount.jsx";
+import useProfilePullRefresh from '../../main/mobile/useProfilePullRefresh.js';
 import { PostImage, PostVideo } from '../../main/feed/PostMedia.jsx';
 import useAuthoredPosts from '../useAuthoredPosts.js';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
@@ -119,6 +120,7 @@ export default function AestheticPhoneProfile({
   const resolvedVerseId = runtime.verseId;
   const targetSubAccId = subAccId || runtime.subaccountId || userSubAccount?.id || null;
   const isLayer = mode === "other";
+  const pullRootRef = useRef(null);
 
   const [activeTab, setActiveTab] = useState(PROFILE_TABS.includes(initialTab) ? initialTab : "posts");
   const [profilePayload, setProfilePayload] = useState(null);
@@ -151,7 +153,7 @@ export default function AestheticPhoneProfile({
   const profilePayloadKeyRef = useRef("");
   const tabRefs = useRef([]);
   const tabIdPrefix = useId().replace(/:/g, "");
-  const profileContextKey = `${resolvedVerseType}:${resolvedVerseId || ""}:${targetSubAccId || ""}`;
+  const profileContextKey = `${runtime.userId || ""}:${runtime.subaccountId || ""}:${resolvedVerseType}:${resolvedVerseId || ""}:${targetSubAccId || ""}`;
   const profileContextRef = useRef(profileContextKey);
   profileContextRef.current = profileContextKey;
 
@@ -204,7 +206,7 @@ export default function AestheticPhoneProfile({
       setDmThreadId(payload?.dmThreadId || payload?.threadId || null);
     } catch (error) {
       if (!isCurrentRequest() || isCanceledRequest(error, controller.signal)) return;
-      if (!hasMatchingPayload) {
+      if (!hasMatchingPayload || [401, 403, 404].includes(error?.response?.status)) {
         profilePayloadKeyRef.current = "";
         setProfilePayload(null);
         setProfilePayloadKey("");
@@ -384,6 +386,11 @@ export default function AestheticPhoneProfile({
       }
 
       if (isCanceledRequest(result.reason, controller.signal)) return;
+      if ([401, 403, 404].includes(result.reason?.response?.status)) {
+        if (resource === "posts") setPosts([]);
+        if (resource === "boards") setBoards([]);
+        if (resource === "saved") setSavedPosts([]);
+      }
       const message = result.reason?.response?.data?.error;
       if (resource === "posts") setPostsError(message || "Could not load posts.");
       if (resource === "boards") setBoardsError(message || "Could not load boards.");
@@ -399,6 +406,12 @@ export default function AestheticPhoneProfile({
   useEffect(() => {
     if (contentContextKey) void loadContent();
   }, [contentContextKey, loadContent, routeState?.boardMutationNonce, routeState?.profileBoardsNonce]);
+
+  const refreshProfile = useCallback(() => Promise.all([loadProfile(), loadContent()]), [loadProfile, loadContent]);
+  const pullState = useProfilePullRefresh(pullRootRef, {
+    enabled: true, refresh: refreshProfile, scope: profileContextKey,
+    canStart: !profileLoading && !postsLoading && !boardsLoading && !savedLoading && !profileViewer,
+  });
 
   const boardPreviewSavedItems = useMemo(() => {
     const seen = new Set();
@@ -695,11 +708,13 @@ export default function AestheticPhoneProfile({
 
   return (
     <section
+      ref={pullRootRef}
       className={sectionClass}
       data-role={isLayer ? "phone-profile-stack" : "phone-profile"}
       data-profile-mode={isSelf ? "own" : "other"}
       data-private-blocked={privateBlocked ? "true" : "false"}
     >
+      <span className="av-phone-pull-status" role="status">{pullState === 'refreshing' ? 'Refreshing profile…' : ''}</span>
       {isLayer ? (
         <header className="av-phone-fullroute__bar">
           <button

@@ -1,0 +1,95 @@
+{
+  "results": [
+    {
+      "name": "base touch+pointer emits one close",
+      "pass": true,
+      "detail": [
+        {
+          "type": "CLOSE_POST_FOCUS",
+          "from": "AestheticPhonePostFocus",
+          "payload": {
+            "forcePhoneTab": "explore",
+            "ignorePFReturnTo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "base return destination",
+      "pass": true,
+      "detail": [
+        {
+          "type": "CLOSE_POST_FOCUS",
+          "from": "AestheticPhonePostFocus",
+          "payload": {
+            "forcePhoneTab": "explore",
+            "ignorePFReturnTo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "current touch+pointer emits one close",
+      "pass": true,
+      "detail": [
+        {
+          "type": "CLOSE_POST_FOCUS",
+          "from": "AestheticPhonePostFocus"
+        }
+      ]
+    },
+    {
+      "name": "current return destination",
+      "pass": true,
+      "detail": [
+        {
+          "type": "CLOSE_POST_FOCUS",
+          "from": "AestheticPhonePostFocus"
+        }
+      ]
+    },
+    {
+      "name": "root Back closes an unregistered top modal first",
+      "pass": true
+    },
+    {
+      "name": "root remains after modal closes",
+      "pass": true
+    },
+    {
+      "name": "sheet prevents page swipe",
+      "pass": true
+    },
+    {
+      "name": "feed positive post before refusal",
+      "pass": true
+    },
+    {
+      "name": "feed denied refresh removes previously visible post",
+      "pass": true
+    },
+    {
+      "name": "feed denied refresh preserves draft",
+      "pass": true
+    },
+    {
+      "name": "profile positive post before refusal",
+      "pass": true
+    },
+    {
+      "name": "profile denied refresh removes previously visible post",
+      "pass": true
+    },
+    {
+      "name": "profile denied refresh preserves draft",
+      "pass": true
+    },
+    {
+      "name": "no page errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "physical": false
+}
