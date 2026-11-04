@@ -766,3 +766,8 @@ PS428 stays open/partial; PS433/434 proposed fixed-unverified: Verse-card refres
 ## Release2.2.5 W04 remaining Verse/native consumers
 
 PS428 client consumers implemented on source/fixtures; finding stays open for server totals and final release proof. PS435 proposed fixed-unverified: actual Feed authored projection discarded acknowledged like state; exact-base browser reproduces, current passes.68 tests,18 exact-base callback cases6fail/12controls,14 Chromium scenarios,lint0errors/22 exact inherited warnings. Eight cumulative legal mismatches (one new bound edit), no artifact or phone proof. MAIN UI TOUCHED: approved W04 shared discussion/count seams. Social0. release225-verse-counts.md; evidence/release225-verse-counts/.
+
+
+## Release2.2.5 W09 unread badges
+
+PS-FUNC-WEB-436 and PS-UX-WEB-437 proposed fixed-unverified: availability-aware shared unread measurements, read/list ownership, canonical expanded conversation/channel counts, approved red badges and white unread copy.53 focused tests;9 exact-base callbacks7fail/2positive nowpass;15 Chromium scenarios;lint0errors/0productwarnings plus3devfixturewarnings. Same8 cumulative legal mismatches,349/357exact;no artifact or phone proof. Server .12 Verse-like null ACK is compatible with existing client tests; remaining total semantics carry. MAIN UI TOUCHED: approvedW09 title/row/choice/DM/dock indicators and refresh behavior. Social0. release225-unread.md; evidence/release225-unread/.

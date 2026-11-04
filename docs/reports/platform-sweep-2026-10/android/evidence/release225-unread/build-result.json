@@ -1,0 +1,25 @@
+{
+  "command": "npm run build",
+  "checkGo": {
+    "action": "android-build",
+    "execution": "android-mw1mcmj2-ntpo9",
+    "go": true
+  },
+  "exitCode": 1,
+  "isolationFiles": 17,
+  "operationsChecks": 18,
+  "freezeChecks": 9813,
+  "modulesTransformed": 0,
+  "onlyFailures": [
+    "rora-frontend/src/main.jsx",
+    "rora-frontend/src/main/MainShell.jsx",
+    "rora-frontend/src/main/sections/FeedSection.jsx",
+    "rora-frontend/src/main/sections/VersesSection.jsx",
+    "rora-frontend/src/pages/VerseGenerateFlow.jsx",
+    "rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+    "rora-frontend/src/verseNav.jsx",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx"
+  ],
+  "ordinaryArtifactProduced": false,
+  "guardWeakened": false
+}

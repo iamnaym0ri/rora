@@ -1,0 +1,44 @@
+✖ native resume callback cannot restart a retired unread subscription (60.9403ms)
+✖ native listener failure leaves the normal unread refresh usable (13.8459ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 388.6376
+
+✖ failing tests:
+
+test at tests\unreadCounts.test.mjs:113:1
+✖ native resume callback cannot restart a retired unread subscription (60.9403ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2 !== 1
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/unreadCounts.test.mjs:124:40)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unreadCounts.test.mjs:129:1
+✖ native listener failure leaves the normal unread refresh usable (13.8459ms)
+  Error: plugin unavailable
+      at Object.addListener (file:///C:/rw/main-b4/rora-frontend/tests/unreadCounts.test.mjs:136:45)
+      at start (eval at sourceFunction (file:///C:/rw/main-b4/rora-frontend/tests/contracts/cpSourceHarness.mjs:33:10), <anonymous>:13:18)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/unreadCounts.test.mjs:138:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)

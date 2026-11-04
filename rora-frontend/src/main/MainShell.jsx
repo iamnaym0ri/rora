@@ -1,3 +1,4 @@
+import UnreadBadge from './messages/components/UnreadBadge.jsx';
 import { verseEntryIdentity } from "../verses/verseEntryPresentation.js";
 import { parentLinkNoticePath } from "./settings/parentLink.js";
 import VerseEngagementHost from './engagement/VerseEngagementHost.jsx';
@@ -756,7 +757,7 @@ function MainShellInner({ customStageContent = null }) {
 
   // DM + Look Into unread, for the Messages dock badge. Separate from the
   // inbox count on purpose: messages are a conversation, not a notification.
-  const { total: messagesUnreadCount } = useMessagesUnread({ enabled: !!user, userId: user?.id });
+  const { total: messagesUnreadCount, totalFresh: messagesUnreadFresh } = useMessagesUnread({ enabled: !!user, userId: user?.id });
 
   const shellMeta = useMemo(
     () => SECTION_SHELL_META[activeSection] || SECTION_SHELL_META.feed,
@@ -3140,7 +3141,7 @@ function MainShellInner({ customStageContent = null }) {
               type="button"
               className={`main-dock-btn${activeSection === item.key ? " is-active" : ""}${item.key === "verses" ? " is-verse" : ""}`}
               data-tutorial-anchor={`nav-${item.key}`}
-              aria-label={item.key === "messages" && messagesUnreadCount > 0 ? `${item.label}, ${messagesUnreadCount} unread` : item.label}
+              aria-label={item.key === "messages" && messagesUnreadCount > 0 ? `${item.label}, ${messagesUnreadCount} ${messagesUnreadFresh ? "" : "last known "}unread` : item.label}
               aria-current={activeSection === item.key ? "page" : undefined}
               title={item.label}
               onClick={() => {
@@ -3167,9 +3168,7 @@ function MainShellInner({ customStageContent = null }) {
                 <item.Icon size={22} />
               )}
               {item.key === "messages" && messagesUnreadCount > 0 ? (
-                <span className="main-dock-badge" aria-label={`${messagesUnreadCount} unread messages`}>
-                  {messagesUnreadCount > 99 ? "99+" : messagesUnreadCount}
-                </span>
+                <UnreadBadge className="main-dock-badge" count={messagesUnreadCount} label={messagesUnreadFresh ? 'unread messages' : 'last known unread messages'} />
               ) : null}
             </button>
           ))}

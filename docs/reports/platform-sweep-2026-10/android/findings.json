@@ -685,5 +685,37 @@
     ],
     "proposed_fix": "Source/fixture fix complete; independent review, combined build and installed physical parity remain.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-WEB-436",
+    "workstream": "B",
+    "surface": "web and mobile shell",
+    "title": "Unread failures and stale list responses replace known measurements",
+    "criterion": "PLATFORM-SWEEP r3; owner walkthrough-225.md pinned2026-11-03 W09, directive308 and confirmed-bug rule; walkthrough-2026-11-04.12 unread scope unchanged from .11",
+    "severity": "P2",
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "evidence": [
+      "SOURCE/FIXTURE exact base505a9c78: unavailable summary zeros overwrite known rails, list dependency failure erases rows, a pre-read list response restores unread after ACK, and account-departed ACK still announces. Nine executable base controls: seven fail/two positive; current all pass.",
+      "SOURCE/FIXTURE containing commit: strict availability-aware measurement store, shared reads, list/read lifetime ownership and denial clearing. 53 focused tests and15 Chromium scenarios pass; no physical proof."
+    ],
+    "proposed_fix": "Source/fixture fix complete; independent review, combined ordinary build and installed physical parity remain. See release225-unread.md.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-WEB-437",
+    "workstream": "B",
+    "surface": "web and mobile shell",
+    "title": "Unread indicators omit title and target counts and misattribute group choices",
+    "criterion": "PLATFORM-SWEEP r3; owner walkthrough-225.md pinned2026-11-03 W09, directive308 and confirmed-bug rule; walkthrough-2026-11-04.12 unread scope unchanged from .11",
+    "severity": "P2",
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "evidence": [
+      "SOURCE exact base505a9c78: no Look Into title badge, expanded DM choices are people without per-thread counts, group count cannot be attributed per person; existing DM indicator/preview do not meet approved red/white W09 rule.",
+      "SOURCE/FIXTURE before target sizing: tabs36.56px, toggle33px, expanded options36px. Current actual browser asserts target controls>=48px and red badges/white unread text, canonical group/channel choices, distinct Verse selection and enlarged text.15 scenarios,0pageerrors/externalrequests/livewrites; physical unverified."
+    ],
+    "proposed_fix": "Source/fixture fix complete; independent review, combined ordinary build and installed physical parity remain. See release225-unread.md.",
+    "owner_decision_needed": false
   }
 ]

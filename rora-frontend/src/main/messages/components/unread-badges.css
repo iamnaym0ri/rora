@@ -1,0 +1,30 @@
+.main-shell .main-unread-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 20px;
+  min-height: 20px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  border: 0;
+  background: #e13a4b;
+  color: #fff;
+  font-size: .7rem;
+  font-weight: 700;
+  line-height: 1.2;
+  pointer-events: none;
+}
+.main-thread-row-copy p.is-unread { color: #fff; }
+.main-message-rail-tabs button { position: relative; }
+.main-message-rail-tabs .main-unread-count { margin-left: 6px; }
+.main-look-into-row-topline > .main-unread-count { margin-left: auto; }
+.main-look-into-target-menu .main-unread-count { margin-left: auto; }
+.main-dock-btn > .main-unread-count { position: absolute; top: 4px; right: 4px; }
+.main-shell .main-message-rail-tabs button,
+.main-shell .main-look-into-target-toggle,
+.main-shell .main-look-into-target-menu [role="option"] { min-height: 48px; }
+.main-look-into-target-menu [role="option"] > span:not(.main-unread-count) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

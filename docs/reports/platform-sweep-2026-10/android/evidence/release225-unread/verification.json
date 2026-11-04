@@ -1,0 +1,100 @@
+{
+  "base": "505a9c78b4b37c39a21739ff72c54f826c4144aa",
+  "execution": "android-mw1mcmj2-ntpo9",
+  "proof": "source/isolated fixture; not installed/live",
+  "tests": {
+    "passed": 53,
+    "failed": 0,
+    "command": "node --test tests/unreadCounts.test.mjs tests/verseEngagementRefresh.test.mjs",
+    "newUnreadTests": 27,
+    "existingVerseEngagementCompatibilityTests": 26
+  },
+  "baseline": {
+    "source": "505a9c78b4b37c39a21739ff72c54f826c4144aa",
+    "tests": 9,
+    "pass": 2,
+    "fail": 7,
+    "cancelled": 0,
+    "exitCode": 1,
+    "command": "CP_TEST_SOURCE_REF=505a9c78b4b37c39a21739ff72c54f826c4144aa node --test --test-name-pattern=\"actual \" tests/unreadCounts.test.mjs",
+    "proof": "Exact-base actual normalizer, list, summary and read-ACK callbacks; same assertions pass on current source."
+  },
+  "nativeDevelopmentNegativeControls": {
+    "tests": 2,
+    "failBefore": 2,
+    "passAfter": 2,
+    "source": "native-before-source.js",
+    "sha256": "faf5c8c20880203644fae927fca0e582e13f7452f74f9805ec839bf21c1b7958",
+    "note": "Uncommitted development snapshot, not exact-base product failure."
+  },
+  "browserScenarios": 15,
+  "pageErrors": 0,
+  "externalRequests": 0,
+  "liveWrites": 0,
+  "lint": {
+    "errors": 0,
+    "warnings": 3,
+    "productWarnings": 0,
+    "messages": [
+      {
+        "path": "C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-unread.jsx",
+        "messages": [
+          {
+            "ruleId": "react-refresh/only-export-components",
+            "severity": 1,
+            "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+            "line": 42,
+            "column": 10,
+            "messageId": "noExport",
+            "endLine": 42,
+            "endColumn": 24
+          },
+          {
+            "ruleId": "react-refresh/only-export-components",
+            "severity": 1,
+            "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+            "line": 43,
+            "column": 10,
+            "messageId": "noExport",
+            "endLine": 43,
+            "endColumn": 17
+          },
+          {
+            "ruleId": "react-refresh/only-export-components",
+            "severity": 1,
+            "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+            "line": 54,
+            "column": 10,
+            "messageId": "noExport",
+            "endLine": 54,
+            "endColumn": 16
+          }
+        ]
+      }
+    ]
+  },
+  "build": "build-result.json",
+  "bindings": "binding-status.json",
+  "postCountGate": false,
+  "providerGifGate": false,
+  "vercelGuards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "socialDelta": 0,
+  "phoneAccess": false,
+  "serverMerged": false,
+  "ordinaryArtifactProduced": false,
+  "skills": [
+    "playwright"
+  ],
+  "ownBrowserClosed": true,
+  "ownVite5218Stopped": true,
+  "limitations": [
+    "Browser uses actual rails and shared hook, fixture parent/dock markup and local signal adapter; not full MessagesSection/MainShell.",
+    "Capacitor resume and native gestures source-only; final physical parity pending.",
+    "No ordinary bundle/fixture-exclusion claim because legal gate stopped before transformation."
+  ]
+}

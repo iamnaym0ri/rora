@@ -1,3 +1,5 @@
+import UnreadBadge from './UnreadBadge.jsx';
+import { lookIntoUnread, sumLookIntoUnread } from '../lib/unreadCounts.js';
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import { ArrowUpRight, BookOpen, GalleryHorizontal, Hash } from "lucide-react";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
@@ -63,12 +65,8 @@ export default function LookIntoRail({
   activeKey,
   activeThread = null,
   onOpenThread,
-  onOpenForTarget,
   onEnterVerse,
-  replyTargets = [],
   activeSelectedTarget = null,
-  replyTargetSubaccountId = "",
-  onChangeReplyTarget,
   requireTargetSelection = false,
 }) {
   const groups = useMemo(() => Array.from(groupedRows?.entries?.() || []), [groupedRows]);
@@ -177,30 +175,24 @@ export default function LookIntoRail({
           ? starredVerseLabel(representative.verseName || representative.verseKey)
           : (representative.verseName || representative.verseKey || "Verse");
         const parties = uniqueParties(rows);
-        const nativeTargets = native ? rows.filter(isNativeRow).map((row) => ({
-          id: String(row.threadId),
-          label: nativeTargetLabel(row),
-          shortLabel: nativeTargetLabel(row),
-          row,
-          unreadCount: Number(row.unreadCount || 0),
-        })) : [];
-        const dmTargets = activeMatchesGroup && replyTargets.length ? replyTargets : parties;
-        const targets = native ? nativeTargets : dmTargets;
-        const selectedDmTarget = activeMatchesGroup && String(replyTargetSubaccountId || "")
-          ? dmTargets.find((target) => String(target.id) === String(replyTargetSubaccountId))
-          : null;
+        // Each option owns one server-listed thread/channel coordinate. A group
+        // count cannot be attributed to each person in that conversation.
+        const targets = rows.filter(row => row?.threadId && row?.capabilities?.canPreview !== false).map(row => ({
+          id: String(row.threadId), row,
+          pfp: row.otherParties?.length === 1 ? targetAvatar(row.otherParties[0]) : '',
+          shortLabel: isNativeRow(row) ? nativeTargetLabel(row) : row.title || (row.otherParties || []).map(party => party.displayName || party.username).filter(Boolean).join(', ') || 'Direct thread',
+          unreadCount: lookIntoUnread(row),
+        }));
         // Selection belongs to one canonical Verse/thread, never every rail row.
-        const displayParty = (activeMatchesGroup ? activeSelectedTarget : null) || selectedDmTarget || displayRow?.otherParties?.[0] || parties[0] || null;
+        const displayParty = (activeMatchesGroup ? activeSelectedTarget : null) || displayRow?.otherParties?.[0] || parties[0] || null;
         const displayTitle = native
           ? nativeTargetLabel(displayRow)
-          : (displayParty?.shortLabel || displayParty?.displayName || displayParty?.username || displayRow?.title || "Direct thread");
+          : (displayRow?.title || displayParty?.shortLabel || displayParty?.displayName || displayParty?.username || "Direct thread");
         const avatar = native ? "" : (targetAvatar(displayParty) || displayRow?.iconUrl || "");
-        const unreadCount = rows.reduce((sum, row) => sum + Number(row?.unreadCount || 0), 0);
+        const unreadCount = sumLookIntoUnread(rows);
         const dropdownOpen = openTargetKey === groupInstanceKey;
-        const selectedNativeId = native ? String(displayRow?.threadId || "") : "";
-        const targetLabel = native
-          ? (targets.find((target) => target.id === selectedNativeId)?.shortLabel || displayTitle)
-          : (selectedDmTarget?.shortLabel || selectedDmTarget?.displayName || "Everyone");
+        const selectedTargetId = activeMatchesGroup ? String(activeThread?.threadId || '') : '';
+        const targetLabel = targets.find(target => target.id === selectedTargetId)?.shortLabel || displayTitle;
         const openRow = () => {
           if (!canOpen) return;
           if (requireTargetSelection) {
@@ -249,7 +241,7 @@ export default function LookIntoRail({
                         className={`main-look-into-row-verse ${verseFontClass}`.trim()}
                         style={nativeFontStyle}
                       >{verseLabel}</NativeVerseTitle>
-                      {unreadCount > 0 ? <small>{unreadCount > 99 ? "99+" : unreadCount}</small> : null}
+                      <UnreadBadge count={unreadCount} />
                     </div>
                     <div className="main-look-into-row-title">{displayTitle}</div>
                     <p>{displayRow?.lastMessagePreview || (native ? "No recent replies" : "No messages yet")}</p>
@@ -276,7 +268,7 @@ export default function LookIntoRail({
                 {(selected || renderedTargetKey === groupInstanceKey || dropdownOpen) && targets.length > 0 ? (
                   <div className={`main-look-into-target-strip-shell${selected || dropdownOpen ? " is-open" : ""}`} inert={!selected && !dropdownOpen} aria-hidden={!selected && !dropdownOpen}>
                     <div className="main-look-into-target-strip" onClick={(event) => event.stopPropagation()}>
-                      <span>{native ? (displayRow?.surfaceKind === "channel" ? "Channel" : "Discussion") : "Reply target"}</span>
+                      <span>{native ? (displayRow?.surfaceKind === "channel" ? "Channel" : "Discussion") : "Conversation"}</span>
                       <div className="main-look-into-target-field">
                         <div className={`main-look-into-target-dropdown${dropdownOpen ? " is-open" : ""}`}>
                         <button
@@ -291,23 +283,9 @@ export default function LookIntoRail({
                         </button>
                         <div className="main-look-into-target-menu-wrap" inert={!dropdownOpen} aria-hidden={!dropdownOpen}>
                           <div id={`${menuId}-${groupInstanceKey}`} className="main-look-into-target-menu" role="listbox" aria-label={`${verseLabel} discussions and reply targets`}>
-                            {!native ? (
-                              <button
-                                type="button"
-                                role="option"
-                                aria-selected={!selectedDmTarget}
-                                className={!selectedDmTarget ? "is-active" : ""}
-                                onClick={() => {
-                                  closeTargetPicker(groupInstanceKey);
-                                  onOpenThread?.(displayRow, { preferredReplyTargetId: "" });
-                                }}
-                              >
-                                <span>Everyone</span>
-                              </button>
-                            ) : null}
                             {targets.map((target) => {
                               const targetId = String(target.id || target.subaccountId || "");
-                              const targetIsActive = native ? targetId === selectedNativeId : targetId === String(selectedDmTarget?.id || "");
+                              const targetIsActive = targetId === selectedTargetId;
                               return (
                                 <button
                                   key={`target-${groupInstanceKey}-${targetId}`}
@@ -317,14 +295,13 @@ export default function LookIntoRail({
                                   className={targetIsActive ? "is-active" : ""}
                                   onClick={() => {
                                     closeTargetPicker(groupInstanceKey);
-                                    if (native) onOpenThread?.(target.row);
-                                    else if (onOpenForTarget) onOpenForTarget(groupInstanceKey, targetId);
-                                    else onChangeReplyTarget?.(targetId);
+                                    const party = target.row.otherParties?.length === 1 ? target.row.otherParties[0] : null;
+                                    onOpenThread?.(target.row, native ? undefined : { preferredReplyTargetId: String(party?.subaccountId ?? party?.subAccountId ?? party?.id ?? '') });
                                   }}
                                 >
                                   {!native && targetAvatar(target) ? <ProtectedImage src={targetAvatar(target)} alt="" /> : null}
                                   <span>{target.shortLabel || target.label || target.displayName || target.username || "Target"}</span>
-                                  {Number(target.unreadCount || 0) > 0 ? <span className="main-look-into-target-unread">{target.unreadCount}</span> : null}
+                                  <UnreadBadge count={target.unreadCount} />
                                 </button>
                               );
                             })}

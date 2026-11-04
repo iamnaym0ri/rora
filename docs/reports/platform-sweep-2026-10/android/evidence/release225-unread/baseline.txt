@@ -1,0 +1,146 @@
+✔ actual normalizer channel/true (209.0198ms)
+✖ actual normalizer channel/false (100.3232ms)
+✖ actual normalizer work_discussion/false (85.437ms)
+✔ actual normalizer keeps distinct Verse instances and target authority (80.479ms)
+✖ actual Look Into list read retains rows on dependency failure and clears denial (232.6035ms)
+✖ actual summary direct unavailable retains known rail (62.6199ms)
+✖ actual summary lookInto unavailable retains known rail (49.3628ms)
+✖ actual read ACK retires an earlier Look Into list response (208.5019ms)
+✖ actual read ACK after account departure cannot publish or announce (84.5386ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 2
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1672.7116
+
+✖ failing tests:
+
+test at tests\unreadCounts.test.mjs:60:129
+✖ actual normalizer channel/false (100.3232ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  8 !== null
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/unreadCounts.test.mjs:63:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 8,
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unreadCounts.test.mjs:60:129
+✖ actual normalizer work_discussion/false (85.437ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  8 !== null
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/unreadCounts.test.mjs:63:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 8,
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unreadCounts.test.mjs:69:1
+✖ actual Look Into list read retains rows on dependency failure and clears denial (232.6035ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 1
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/unreadCounts.test.mjs:74:24)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unreadCounts.test.mjs:76:47
+✖ actual summary direct unavailable retains known rail (62.6199ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 2
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/unreadCounts.test.mjs:86:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unreadCounts.test.mjs:76:47
+✖ actual summary lookInto unavailable retains known rail (49.3628ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 14
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/unreadCounts.test.mjs:86:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 14,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unreadCounts.test.mjs:88:1
+✖ actual read ACK retires an earlier Look Into list response (208.5019ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  8 !== 0
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/unreadCounts.test.mjs:100:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 8,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unreadCounts.test.mjs:102:1
+✖ actual read ACK after account departure cannot publish or announce (84.5386ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/unreadCounts.test.mjs:110:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

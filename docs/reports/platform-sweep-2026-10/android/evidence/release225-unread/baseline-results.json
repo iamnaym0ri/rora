@@ -1,0 +1,10 @@
+{
+  "source": "505a9c78b4b37c39a21739ff72c54f826c4144aa",
+  "tests": 9,
+  "pass": 2,
+  "fail": 7,
+  "cancelled": 0,
+  "exitCode": 1,
+  "command": "CP_TEST_SOURCE_REF=505a9c78b4b37c39a21739ff72c54f826c4144aa node --test --test-name-pattern=\"actual \" tests/unreadCounts.test.mjs",
+  "proof": "Exact-base actual normalizer, list, summary and read-ACK callbacks; same assertions pass on current source."
+}

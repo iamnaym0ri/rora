@@ -1,0 +1,68 @@
+{
+  "results": [
+    {
+      "name": "actual shared hook has one read/subscription for dock and title",
+      "pass": true
+    },
+    {
+      "name": "title/row/DM/dock red badges, white unread copy, unsupported and restricted excluded",
+      "pass": true
+    },
+    {
+      "name": "expanded DM group count belongs to one canonical conversation",
+      "pass": true
+    },
+    {
+      "name": "selection highlight and one-to-one reply preference preserved",
+      "pass": true
+    },
+    {
+      "name": "listed Hub target badges and distinct Verse identity preserved",
+      "pass": true
+    },
+    {
+      "name": "unavailable rail retains known badge without a fabricated fresh total",
+      "pass": true
+    },
+    {
+      "name": "own-read event applies authoritative zero immediately",
+      "pass": true
+    },
+    {
+      "name": "quiet failure preserves badge state",
+      "pass": true
+    },
+    {
+      "name": "signal burst retires old held response and coalesces reread",
+      "pass": true
+    },
+    {
+      "name": "hidden polling suppressed; visible return rereads",
+      "pass": true
+    },
+    {
+      "name": "last observer unmount stops reads and ignores late response",
+      "pass": true
+    },
+    {
+      "name": "account boundary retires old summary",
+      "pass": true
+    },
+    {
+      "name": "badge bounds 360 large=true",
+      "pass": true
+    },
+    {
+      "name": "badge bounds 768 large=false",
+      "pass": true
+    },
+    {
+      "name": "badge bounds 1440 large=false",
+      "pass": true
+    }
+  ],
+  "pageErrors": [],
+  "externalRequests": [],
+  "liveWrites": 0,
+  "proof": "actual rails and shared hook; mocked HTTP/signal callback, fixture parent/dock wrapper, not full MessagesSection or physical proof"
+}

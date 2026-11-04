@@ -1,0 +1,42 @@
+{
+  "errors": 0,
+  "warnings": 3,
+  "productWarnings": 0,
+  "messages": [
+    {
+      "path": "C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-unread.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 42,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 42,
+          "endColumn": 24
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 43,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 43,
+          "endColumn": 17
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 54,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 54,
+          "endColumn": 16
+        }
+      ]
+    }
+  ]
+}

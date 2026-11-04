@@ -1,0 +1,52 @@
+[
+  {
+    "path": "docs/reports/platform-sweep-2026-10/android/release225-verse-counts.md",
+    "sha256": "7878ca3abcd5c016e0880380cea6ccedc65af890d04bb4e63d25c1720ed3053f",
+    "verified": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/android/context.md",
+    "sha256": "540144232f076ab5ef133eae2489cd30b6ee6c294ebd1b9e515692880c9ff4ab",
+    "verified": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-verse-counts/verification.json",
+    "sha256": "157c661c3c487756aded713c6550cd23fcfc8fed4f64193d36ed290ee1668cc4",
+    "verified": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-verse-counts/browser-results.json",
+    "sha256": "d7b8f4b97f8f868bd706918aac1cd3e94d943d08e4045df8b9c9cb72eefecef6",
+    "verified": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-verse-counts/baseline-results.json",
+    "sha256": "19852ca89bba6865cf90ed29f5d658327ba80eccee1f9e04d446eb933c8fab11",
+    "verified": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-verse-counts/browser-baseline-results.json",
+    "sha256": "afa407856a4777b814955a8a393de9e3f08a09c4636e9bbe4c563a6ff05d40e0",
+    "verified": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-verse-counts/build-result.json",
+    "sha256": "b5a38d72fd829b88302218c527671f3c3342dac830f8b623a2c3a80f193b0495",
+    "verified": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-verse-counts/inputs.json",
+    "sha256": "e304e53c6b54fedd0b0eda62d8761d03b2dad2f1dc5b55103eb74facaea735fd",
+    "verified": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-verse-counts/server-inputs.json",
+    "sha256": "4f06c576256aa088c29783a39a7ec221eedeb6916d30c3439baab2c6cf09cc48",
+    "verified": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+    "sha256": "b08cc426ca5d8c3e5b6c973121314baf61a76fb77f89cdc0b745f2ebb3770605",
+    "verified": true
+  }
+]

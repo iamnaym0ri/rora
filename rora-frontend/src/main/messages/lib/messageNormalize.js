@@ -1,3 +1,4 @@
+import { lookIntoUnread } from './unreadCounts.js';
 import { getVerseMeta } from "../../utils/verseVisuals.js";
 import { isComingSoonVerse } from "../../utils/verseAvailability.js";
 import { normalizeVersePriorityKey, sortRowsByMainPriority } from "../../utils/versePriority.js";
@@ -325,6 +326,9 @@ export function buildLookIntoRows(summaries = [], metaMap = {}, priority = {}) {
     const base = {
       verseKey,
       instanceKey,
+      subaccountId: summary?.subaccountId ?? null,
+      unreadAvailable: summary?.unreadAvailable,
+      unreadIncludedInTotal: summary?.unreadIncludedInTotal,
       verseId: hasVerseId ? verseIdNum : null,
       slug: summary?.slug || null,
       isPredefined,
@@ -370,7 +374,7 @@ export function buildLookIntoRows(summaries = [], metaMap = {}, priority = {}) {
           threadId: target?.threadId || target?.targetId || null,
           title: target?.title || null,
           otherParties: Array.isArray(target?.otherParties) ? target.otherParties : [],
-          unreadCount: Number(target?.unreadCount || 0),
+          unreadCount: lookIntoUnread({ ...base, ...target, surfaceKind }),
           lastMessagePreview: target?.lastMessagePreview || "",
           lastMessageAt: target?.lastMessageAt || null,
           capabilities: {
@@ -395,7 +399,7 @@ export function buildLookIntoRows(summaries = [], metaMap = {}, priority = {}) {
           title: thread.title || null,
           isGroup: !!thread.isGroup,
           otherParties: Array.isArray(thread.otherParties) ? thread.otherParties : [],
-          unreadCount: Number(thread.unreadCount || 0),
+          unreadCount: lookIntoUnread({ ...base, ...thread }),
           lastMessagePreview: thread.lastMessagePreview || "",
           lastMessageAt: thread.lastMessageAt || null,
           capabilities: {
@@ -417,7 +421,7 @@ export function buildLookIntoRows(summaries = [], metaMap = {}, priority = {}) {
       title: summary?.lastMessage?.threadTitle || null,
       isGroup: false,
       otherParties: [],
-      unreadCount: Number(summary?.unreadCount || 0),
+      unreadCount: lookIntoUnread({ ...base, ...summary }),
       lastMessagePreview: summary?.lastMessage?.body || "",
       lastMessageAt: summary?.lastActivityAt || summary?.lastMessage?.sentAt || null,
       enterVerseUrl: fallbackThreadId

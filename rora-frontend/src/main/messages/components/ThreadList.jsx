@@ -1,3 +1,5 @@
+import UnreadBadge from './UnreadBadge.jsx';
+import { unreadNumber } from '../lib/unreadCounts.js';
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import { Plus, ShieldOff } from "lucide-react";
 import { formatShortDate } from "../../utils/verseVisuals.js";
@@ -6,7 +8,7 @@ import LoadingState from "../../../components/LoadingState.jsx";
 import useMessageListPosition from "../hooks/useMessageListPosition.js";
 
 function threadPreviewText(thread = {}) {
-  const unreadCount = Number(thread?.unreadCount || 0);
+  const unreadCount = unreadNumber(thread?.unreadCount) ?? 0;
   if (unreadCount > 5) return "5+ new messages";
   if (unreadCount > 1) return `${unreadCount} new messages`;
   if (unreadCount === 1) return "1 new message";
@@ -141,10 +143,10 @@ export default function ThreadList({
                           <ShieldOff size={11} aria-hidden="true" /> Restricted
                         </small>
                       ) : thread.unreadCount > 0 ? (
-                        <small>{thread.unreadCount}</small>
+                        <UnreadBadge count={thread.unreadCount} />
                       ) : null}
                     </div>
-                    <p>{threadPreviewText(thread)}</p>
+                    <p className={!thread.restricted && unreadNumber(thread.unreadCount) > 0 ? "is-unread" : undefined}>{threadPreviewText(thread)}</p>
                     <time>{formatShortDate(thread.lastMessage?.createdAt || thread.updatedAt)}</time>
                   </div>
                 </div>

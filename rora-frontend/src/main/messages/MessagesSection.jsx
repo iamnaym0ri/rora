@@ -1,3 +1,5 @@
+import useMessagesUnread from './useMessagesUnread.js';
+import UnreadBadge from './components/UnreadBadge.jsx';
 import { activeMainConversation } from './notifications/activeMainConversation.js';
 import { isUnusableFileMessage, unusableFileError, unusableFileCode, unusableFileMessage } from '../../platform/mediaRefusal.js';
 import { ReliableSendTransportError } from '../../blocks/features/channel-hub/runtime/send/reliableSendTransport.js';
@@ -410,6 +412,7 @@ function resolveSharedPostKind(sharedContent = {}) {
 
 export default function MessagesSection({ versePriorityContext = null, refreshVersePriorityContext = null }) {
   const { user } = useAuth();
+  const unreadCounts = useMessagesUnread({ userId: user?.id, enabled: Boolean(user?.id) });
   const {
     inboxFocusIntent,
     clearInboxFocusIntent,
@@ -1163,10 +1166,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   // explicit refresh (mount, after a send or read) still starts a new one, and
   // only the newest request's answer is applied, so an older, slower poll can
   // never overwrite a fresher list.
-  const lookIntoLoadRef = useRef({ seq: 0, inFlight: 0 });
+  const lookIntoLoadRef = useRef({ seq: 0, inFlight: 0, lifetime: 0 });
   useEffect(() => () => {
     // Unmount and StrictMode cleanup retire callbacks from that effect lifetime.
     lookIntoLoadRef.current.seq += 1;
+    lookIntoLoadRef.current.lifetime += 1;
     lookIntoThreadLoadRef.current.seq += 1;
   }, []);
   const loadLookInto = useCallback(async ({ silent = false, background = false } = {}) => {
@@ -1180,9 +1184,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (!silent) setLoadingLookInto(true);
     try {
       const res = await axios.get("/rora/main/messages/look-into");
-      if (current()) setLookInto(res.data?.summaries || []);
-    } catch {
-      if (!silent && current()) setLookInto([]);
+      if (current() && Array.isArray(res.data?.summaries)) setLookInto(res.data.summaries);
+    } catch (error) {
+      if (current() && [401, 403, 404].includes(error?.response?.status)) setLookInto([]);
     } finally {
       load.inFlight -= 1;
       if (current()) setLoadingLookInto(false);
@@ -1191,6 +1195,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
   const markLookIntoRead = useCallback(async (target) => {
     if (!target?.verseKey || !target?.threadId) return;
+    const generation = nativeSessionBoundary.capture(), lifetime = lookIntoLoadRef.current.lifetime;
     try {
       if (isNativeLookIntoTarget(target)) {
         if (target?.capabilities?.canMarkRead !== true) return;
@@ -1204,6 +1209,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
           ...(target.verseId ? { verseId: target.verseId } : {}),
         });
       }
+      if (!nativeSessionBoundary.current(generation) || lifetime !== lookIntoLoadRef.current.lifetime) return;
+      // A list request begun before this acknowledgment still contains unread
+      // numbers from before the read; it cannot restore them afterward.
+      lookIntoLoadRef.current.seq += 1;
+      setLoadingLookInto(false);
       announceMessagesRead();
       setLookInto((prev) => prev.map((summary) => {
         const sameVerse = target.verseId
@@ -5105,7 +5115,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                     onClick={switchToLookIntoRail}
                     aria-pressed={leftRailTab === "lookInto"}
                   >
-                    Look Into
+                    <span>Look Into</span><UnreadBadge count={unreadCounts.lookInto} />
                   </button>
                 </div>
 
