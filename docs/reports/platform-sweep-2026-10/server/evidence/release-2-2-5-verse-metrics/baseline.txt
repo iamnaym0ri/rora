@@ -1,0 +1,291 @@
+
+ RUN  v4.1.12 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+ ❯ tests/verseContentMetrics.test.mjs (15 tests | 14 failed) 23ms
+   ✓ control: public released post and real empty total 3ms
+   × public preview excludes private/member/null visibility, held, removed, archived and other-Verse content 7ms
+   × owner metrics use signed-in authority, count released private/member posts but no holds 1ms
+   × public parent guard failure never becomes zero 2ms
+   × post ownership is the Verse coordinate, not current active membership inventory 1ms
+   × unreadable author lifecycle/persona never contributes 1ms
+   × authority read failure propagates as unavailable 1ms
+   × invalid persisted like count null never becomes zero 1ms
+   × invalid persisted like count -1 never becomes zero 0ms
+   × invalid persisted like count true never becomes zero 0ms
+   × invalid persisted like count "bad" never becomes zero 0ms
+   × invalid persisted like count 1.5 never becomes zero 0ms
+   × invalid persisted like count 9007199254740992 never becomes zero 0ms
+   × 5001 records exceeds the bounded scan, never reports a prefix 3ms
+   × 1001 candidates cross storage default; true total, no membership truncation 1ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > public preview excludes private/member/null visibility, held, removed, archived and other-Verse content
+AssertionError: expected 16 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 16
+
+ ❯ tests/verseContentMetrics.test.mjs:31:39
+     29|     post(5), post(6), post(7,{metadata:{reader:{archivedAt:'2026-11-04…
+     30|   h.hidden = new Set([5,6]);
+     31|   expect(await sumVersePostLikes(41)).toBe(2); expect(await countVerse…
+       |                                       ^
+     32| });
+     33| test('owner metrics use signed-in authority, count released private/me…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > owner metrics use signed-in authority, count released private/member posts but no holds
+AssertionError: expected 4 to be 3 // Object.is equality
+
+- Expected
++ Received
+
+- 3
++ 4
+
+ ❯ tests/verseContentMetrics.test.mjs:35:51
+     33| test('owner metrics use signed-in authority, count released private/me…
+     34|   seed([post(1),post(2,{visibility:'private'}),post(3,{visibility:'mem…
+     35|   expect(await countVersePosts(41,{viewerId:30})).toBe(3);
+       |                                                   ^
+     36|   expect(await sumVersePostLikes(41,{viewerId:30})).toBe(6);
+     37| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/14]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > public parent guard failure never becomes zero
+AssertionError: promise resolved "2" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+2
+
+ ❯ tests/verseContentMetrics.test.mjs:40:38
+     38| test('public parent guard failure never becomes zero', async () => {
+     39|   h.guard.mockRejectedValue(Error('parent unavailable'));
+     40|   await expect(sumVersePostLikes(41)).rejects.toThrow();
+       |                                      ^
+     41| });
+     42| test('post ownership is the Verse coordinate, not current active membe…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/14]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > post ownership is the Verse coordinate, not current active membership inventory
+AssertionError: expected +0 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ tests/verseContentMetrics.test.mjs:44:39
+     42| test('post ownership is the Verse coordinate, not current active membe…
+     43|   h.store.tables.verse_memberships = [];
+     44|   expect(await sumVersePostLikes(41)).toBe(2);
+       |                                       ^
+     45| });
+     46| test('unreadable author lifecycle/persona never contributes', async ()…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/14]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > unreadable author lifecycle/persona never contributes
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ tests/verseContentMetrics.test.mjs:48:37
+     46| test('unreadable author lifecycle/persona never contributes', async ()…
+     47|   h.store.tables.verse_sub_accounts[0].deactivated_at = '2026-11-04';
+     48|   expect(await countVersePosts(41)).toBe(0); expect(await sumVersePost…
+       |                                     ^
+     49| });
+     50| test('authority read failure propagates as unavailable', async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/14]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > authority read failure propagates as unavailable
+AssertionError: promise resolved "2" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+2
+
+ ❯ tests/verseContentMetrics.test.mjs:52:38
+     50| test('authority read failure propagates as unavailable', async () => {
+     51|   h.failures.verse_sub_accounts = {code:'offline'};
+     52|   await expect(sumVersePostLikes(41)).rejects.toBeTruthy();
+       |                                      ^
+     53| });
+     54| test.each([null, -1, true, 'bad', 1.5, Number.MAX_SAFE_INTEGER + 1])('…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/14]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > invalid persisted like count null never becomes zero
+ FAIL  tests/verseContentMetrics.test.mjs > invalid persisted like count -1 never becomes zero
+AssertionError: promise resolved "+0" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+0
+
+ ❯ tests/verseContentMetrics.test.mjs:56:38
+     54| test.each([null, -1, true, 'bad', 1.5, Number.MAX_SAFE_INTEGER + 1])('…
+     55|   h.store.tables.rora_posts[0].like_count = value;
+     56|   await expect(sumVersePostLikes(41)).rejects.toBeTruthy();
+       |                                      ^
+     57| });
+     58| test('5001 records exceeds the bounded scan, never reports a prefix', …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/14]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > invalid persisted like count true never becomes zero
+AssertionError: promise resolved "1" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+1
+
+ ❯ tests/verseContentMetrics.test.mjs:56:38
+     54| test.each([null, -1, true, 'bad', 1.5, Number.MAX_SAFE_INTEGER + 1])('…
+     55|   h.store.tables.rora_posts[0].like_count = value;
+     56|   await expect(sumVersePostLikes(41)).rejects.toBeTruthy();
+       |                                      ^
+     57| });
+     58| test('5001 records exceeds the bounded scan, never reports a prefix', …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/14]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > invalid persisted like count "bad" never becomes zero
+AssertionError: promise resolved "NaN" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+NaN
+
+ ❯ tests/verseContentMetrics.test.mjs:56:38
+     54| test.each([null, -1, true, 'bad', 1.5, Number.MAX_SAFE_INTEGER + 1])('…
+     55|   h.store.tables.rora_posts[0].like_count = value;
+     56|   await expect(sumVersePostLikes(41)).rejects.toBeTruthy();
+       |                                      ^
+     57| });
+     58| test('5001 records exceeds the bounded scan, never reports a prefix', …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/14]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > invalid persisted like count 1.5 never becomes zero
+AssertionError: promise resolved "1.5" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+1.5
+
+ ❯ tests/verseContentMetrics.test.mjs:56:38
+     54| test.each([null, -1, true, 'bad', 1.5, Number.MAX_SAFE_INTEGER + 1])('…
+     55|   h.store.tables.rora_posts[0].like_count = value;
+     56|   await expect(sumVersePostLikes(41)).rejects.toBeTruthy();
+       |                                      ^
+     57| });
+     58| test('5001 records exceeds the bounded scan, never reports a prefix', …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/14]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > invalid persisted like count 9007199254740992 never becomes zero
+AssertionError: promise resolved "9007199254740992" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+9007199254740992
+
+ ❯ tests/verseContentMetrics.test.mjs:56:38
+     54| test.each([null, -1, true, 'bad', 1.5, Number.MAX_SAFE_INTEGER + 1])('…
+     55|   h.store.tables.rora_posts[0].like_count = value;
+     56|   await expect(sumVersePostLikes(41)).rejects.toBeTruthy();
+       |                                      ^
+     57| });
+     58| test('5001 records exceeds the bounded scan, never reports a prefix', …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/14]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > 5001 records exceeds the bounded scan, never reports a prefix
+AssertionError: promise resolved "10002" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+10002
+
+ ❯ tests/verseContentMetrics.test.mjs:60:38
+     58| test('5001 records exceeds the bounded scan, never reports a prefix', …
+     59|   seed(Array.from({length:5001},(_,i)=>post(i+1)));
+     60|   await expect(sumVersePostLikes(41)).rejects.toBeTruthy();
+       |                                      ^
+     61| });
+     62| test('1001 candidates cross storage default; true total, no membership…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/14]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > 1001 candidates cross storage default; true total, no membership truncation
+AssertionError: expected 2000 to be 2002 // Object.is equality
+
+- Expected
++ Received
+
+- 2002
++ 2000
+
+ ❯ tests/verseContentMetrics.test.mjs:64:39
+     62| test('1001 candidates cross storage default; true total, no membership…
+     63|   seed(Array.from({length:1001},(_,i)=>post(i+1)),{maxRows:1000});
+     64|   expect(await sumVersePostLikes(41)).toBe(2002); expect(await countVe…
+       |                                       ^
+     65| });
+     66|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/14]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  14 failed | 1 passed (15)
+   Start at  04:58:17
+   Duration  1.09s (transform 672ms, setup 45ms, import 864ms, tests 23ms, environment 0ms)

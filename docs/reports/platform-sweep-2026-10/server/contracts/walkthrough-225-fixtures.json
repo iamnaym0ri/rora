@@ -1,5 +1,5 @@
 {
-  "contractVersion": "walkthrough-2026-11-04.13",
+  "contractVersion": "walkthrough-2026-11-04.14",
   "evidenceClass": "DESIRED_CONTRACT_EXAMPLES_NOT_IMPLEMENTATION_PROOFS",
   "syntheticOnly": true,
   "cases": [
@@ -1220,6 +1220,104 @@
       "expected": {
         "replaceKnownTotalWithZero": false,
         "resendMutation": false
+      }
+    },
+    {
+      "id": "verse-content-public-scope",
+      "section": "counts",
+      "input": {
+        "publicReleasedLikes": 2,
+        "privateLikes": 4,
+        "heldLikes": 8
+      },
+      "response": {
+        "stats": {
+          "likeCount": 2
+        }
+      },
+      "expected": {
+        "sumHidden": false
+      }
+    },
+    {
+      "id": "verse-content-public-unavailable",
+      "section": "counts",
+      "response": {
+        "stats": {
+          "likeCount": null,
+          "countsUnavailable": true
+        }
+      },
+      "expected": {
+        "preservePreview": true,
+        "resend": false
+      }
+    },
+    {
+      "id": "verse-content-real-zero",
+      "section": "counts",
+      "response": {
+        "stats": {
+          "likeCount": 0
+        }
+      },
+      "expected": {
+        "available": true
+      }
+    },
+    {
+      "id": "verse-content-owner-scope",
+      "section": "counts",
+      "response": {
+        "metrics": {
+          "posts": {
+            "value": 3,
+            "available": true,
+            "scope": "released_readable"
+          },
+          "totalPostLikes": {
+            "value": 6,
+            "available": true,
+            "scope": "released_readable"
+          }
+        }
+      },
+      "expected": {
+        "includeOwnHeld": false
+      }
+    },
+    {
+      "id": "verse-content-owner-unavailable",
+      "section": "counts",
+      "response": {
+        "metrics": {
+          "posts": {
+            "value": null,
+            "available": false
+          },
+          "totalPostLikes": {
+            "value": null,
+            "available": false
+          },
+          "members": {
+            "value": 0,
+            "available": true
+          }
+        }
+      },
+      "expected": {
+        "resend": false
+      }
+    },
+    {
+      "id": "verse-content-bounded",
+      "section": "counts",
+      "input": {
+        "candidatePosts": 5001
+      },
+      "expected": {
+        "available": false,
+        "returnPartialTotal": false
       }
     }
   ]

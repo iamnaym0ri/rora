@@ -549,8 +549,9 @@ function cleanPreviewUrl(value) {
 }
 
 function formatPreviewCount(value) {
-  const next = Number(value || 0);
-  if (!Number.isFinite(next) || next <= 0) return "0";
+  if (value == null) return "—";
+  const next = Number(value);
+  if (!Number.isSafeInteger(next) || next < 0) return "—";
   return String(next);
 }
 
@@ -618,7 +619,10 @@ async function buildVersePreviewPayload({ verse, userId = null, existingAccess =
     getVerseMetadata(verse?.template_key).catch(() => null),
     verseModel.countActiveMembers(verse.verse_id),
     verseModel.countActiveRooms(verse.verse_id),
-    verseModel.sumVersePostLikes(verse.verse_id),
+    verseModel.sumVersePostLikes(verse.verse_id).catch(() => {
+      logger.warn({ where: "buildVersePreviewPayload.likes" }, "Public Verse likes unavailable");
+      return null;
+    }),
     verseModel.fetchVerseLastActivityAt(verse.verse_id),
     isPredefinedVerse
       ? Promise.resolve(null)
@@ -753,6 +757,7 @@ async function buildVersePreviewPayload({ verse, userId = null, existingAccess =
       memberCount,
       roomCount,
       likeCount,
+      ...(likeCount == null ? { countsUnavailable: true } : {}),
       lastActivityAt,
     },
     product: {

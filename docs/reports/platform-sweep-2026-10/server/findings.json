@@ -1803,5 +1803,45 @@
     "supersedes": [],
     "proposed_fix": "Implemented for combined release. Independent review, Android integration of walkthrough.13, combined owner grant and live/installed validation remain.",
     "owner_decision_needed": false
+  },
+  {
+    "workstream": "B",
+    "surface": "api",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-04 / carried P3 whole-Verse counts, directives306-307 and confirmed-bug rule, pinned3November2026; walkthrough-2026-11-04.14",
+    "proof": "source + isolated fixture; not live or installed",
+    "status": "fixed-unverified",
+    "proposed_fix": "Implemented for combined release. Independent review, Android contract integration, combined owner grant and live/installed validation remain.",
+    "owner_decision_needed": false,
+    "id": "PS-SEC-API-093",
+    "title": "Public whole-Verse likes include unreadable content and lack canonical Verse isolation",
+    "severity": "P2",
+    "supersedes": [
+      "2.2.3 section9 board/Verse aggregate P3 — whole-Verse authority facet"
+    ],
+    "evidence": [
+      "Base sumVersePostLikes scans active membership personas without post visibility, moderation, lifecycle or canonical Verse checks. Isolated private/member/held/removed/archived/other-Verse fixture returns16 instead of public2.",
+      "Canonical scope plus existing reader authority, strict moderation and fresh public-parent guard. Public preview anonymous scope; owner metrics use authenticated released-readable scope without relaxing read permissions.",
+      "release-2-2-5-verse-metrics.md; baseline-final.txt42fail/43pass; vitest.txt148/148 in6files with47new. No live/privacy closure."
+    ]
+  },
+  {
+    "workstream": "B",
+    "surface": "api",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-04 / carried P3 whole-Verse counts, directives306-307 and confirmed-bug rule, pinned3November2026; walkthrough-2026-11-04.14",
+    "proof": "source + isolated fixture; not live or installed",
+    "status": "fixed-unverified",
+    "proposed_fix": "Implemented for combined release. Independent review, Android contract integration, combined owner grant and live/installed validation remain.",
+    "owner_decision_needed": false,
+    "id": "PS-FUNC-API-094",
+    "title": "Whole-Verse metrics truncate content or fabricate available zeroes on failed reads",
+    "severity": "P3",
+    "supersedes": [
+      "2.2.3 section9 board/Verse aggregate P3 — whole-Verse truthfulness facet"
+    ],
+    "evidence": [
+      "Base storage-window fixture truncates1001 posts to1000; membership absence erases valid content; malformed counts coerce to0; owner safeCount turns errors into available0.",
+      "Complete bounded canonical scan; 5000candidate/50page cap; exact counts and strict nonnegative safe integers. Public null/countsUnavailable; owner null/availablefalse; true0 retained. Board inventory refuses incomplete membership list.",
+      "release-2-2-5-verse-metrics.md; baseline-final.txt42fail/43pass; vitest.txt148/148 in6files. Four inherited readiness issues retained; no new SQL or variables."
+    ]
   }
 ]

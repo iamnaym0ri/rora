@@ -3,83 +3,72 @@
 Read this first after a fresh session/retry. If complete, check handoff delivery
 and publish only the owed handoff; do not redo implementation.
 
-## 1. RESUME HERE — 2.2.5 board/card counts chunk complete
+## 1. RESUME HERE — 2.2.5 whole-Verse metrics chunk complete
 
-Task server-fix-continue, execution server-mw1mdghm-bhqwu, attempt1.
-Base/input and last delivered server-work #1944 (52428821-851b-42ec-a8b7-bc532a65f706)
-=f5685dfc8474eebe04de10aa78534e6f5ff75466. Exact remote fetched; clean start,
-push dry-run passed,13/13 supplied artifacts match. Inbox read once through1945:
-Android1942/1943 together; source505a9c78b4b37c39a21739ff72c54f826c4144aa fetched.
+Task server-fix-continue, execution server-mw1n25ds-qce7i, attempt1.
+Base/input and last delivered server-work #1946 (40a854bb-8de6-4cb1-b083-83365b5e10c2)
+=b461a6c5917fbda6b42e07cc89a05d629d11a248. Exact remote fetched; clean start,
+push dry-run passed;14/14 supplied artifacts match. No group input this turn.
 Current source is the commit containing this context. One server-work handoff
-owed with dedup server-225-board-counts-mw1mdghm; retry checks delivery first.
+owed with dedup server-225-verse-metrics-mw1n25ds; retry checks delivery first.
 
-088 board counts fixed-unverified: list/detail/Overview/save summary totals use
-existing reader rules before preview/page cuts; preview0 respected.500-item
-query pages and400-item post/authority batches;5000-request scan budget =>
-itemCount:null/countsUnavailable:true, prefix only, no false end-of-board.
-089 private-persona board detail gate repaired using stored owner, beforeitems.
-090 save summary no longer includes other-author held/removed entries.
-091 card count RPC/head results strictly valid or existing503; true0 retained.
-092 committed save survives optional summary failure, board:null with
-boardUnavailable:true. No resend. Other held-owner/redaction behaviour unchanged.
-285/285 isolated Vitest5files/48new; exact-base39fail/124pass; intermediate
-1001-owner truncation reproduced then corrected.13/13 contract probes74examples.
-Walkthrough.13 adds only counts.boardReadTotals and counts.verseCardRead;67prior
-examples/other sections preserved. No SQL, build, production or device proof.
-Two own legal bindings refreshed (verseModel/verseService),357valid; guardsfalse,
-activationfalse, same4 legal readiness issues. Android cumulative bindings not
-final: no intermediate fold. Report release-2-2-5-board-counts.md, evidence samebasename.
+093 public whole-Verse metric authority fixed-unverified: canonical Verse labels,
+existing reader filter plus strict moderation and fresh public-parent guard.
+Private/member/held/removed/archived/persona-hidden content excluded publicly.
+Owner scope released_readable uses authenticated existing authority; rendering
+of own held posts stays unchanged.094 metric truth fixed-unverified: bounded
+5000candidate/50page read,400-row pages,150-ID authority batches; true0 retained,
+unknown/truncated/malformed counts unavailable. Board inventory fails unavailable
+beyond400 memberships. Public preview stats.likeCount:null/countsUnavailable;
+owner metric value:null/availablefalse. No SQL/build/production/device proof.
+148/148 Vitest6files,47new; exact-base42fail/43pass;14/14 probes80examples.
+Walkthrough.14 adds counts.verseContentMetrics, updates board facet cross-reference;
+74prior examples unchanged. Two own bindings refreshed,357valid,activationfalse,
+3guardsfalse,same4readiness issues. Android cumulative request not final; no fold.
+Report release-2-2-5-verse-metrics.md, evidence samebasename.
 
 ## 2. NEXT STEP
 
-Finish carried P3 WHOLE-VERSE CONTENT aggregates first (countVersePosts,
-sumVersePostLikes, buildVersePreviewPayload public likes, owner Control Overview
-metrics). Distinct from Verse-CARD engagement completed here. Inspect existing
-visibility/lifecycle/moderation semantics and reproduce before editing; don't
-claim the old aggregate P3 closed. Then061 completion-route logging: requestId
-already accepted/echoed; initial pino req serializer lacks matched route. Capture
-safe matched patterns at completion, never raw paths/queries or portal tokens.
-Then call UI server needs and next E2EE groundwork OFF last. One server-work per
+061 completion-route logging next: requestId already accepted/echoed; initial
+pino serializer lacks matched route. Capture safe matched patterns at completion,
+never raw paths/queries or portal tokens. Inspect/reproduce before editing.
+Then call UI server needs and E2EE groundwork OFF last. One server-work per
 coherent chunk; server-source when package complete. No production action now.
-
-Android: consume.13 nullable board totals and optional boardUnavailable after
-save; preserve known counts and refresh GET only. Existing card comments/shares
-use the authorized engagement GET; no new ACK counts needed. Count identities:
-board id / canonical item post id / Verse card id remain distinct. Keep final
-cumulative binding cadence and one final phone parity.
+Android consumes.14 nullable totals/availability; preserves known values and
+refreshes GET only. Whole-Verse metrics, Verse-card engagement and board totals
+are distinct identities/scopes. Final cumulative bindings and one final parity.
 
 ## 3. OPEN ITEMS / REGISTER
 
-088–092 fixed-unverified, independent review/combined release/live pending.
-069/067 from1944 fixed-unverified; portal build was check_go GO=true and passed,
-new embedded JS/index included,102sourceinputs/3outputs; no pending deniedbuild
-step. Do not redo portal.067 only raw moderationGate omitted, storedstateintact.
-086/087 from1940 fixed-unverified.071/734/735/736/737 C-PRIV live signed-in,
-moderation/installed proof pending, not closed by fixtures.084/085W26 implemented;
-083W24 exact owner incidentUNKNOWN.082W22 migration37 disposable only; liveprecheck
-absent.080boundedW09 complete in source;081/080b deferredP3. Listed authorizedHub
-counts contribute; Reader/Showcase placeholders unavailable. No new discovery,
-markers, SQL or delivery-aware engine.078W06 www owner hosting/grant and Play
-signing keyUNKNOWN;079W07 implemented;073W10 sourcecomplete;075mixedHubP3/comments
-withdrawn;076W04/077W05 sourcecomplete.31–37 disposableonly; productionR2.2.4.
-PS-3.01/PS-3.11 remainin_progress. Combined owner grant and finalparity remain.
+093/094 fixed-unverified, independent review/release/live pending.088–092 from
+1946 fixed-unverified; board totals filter before paging, owner detail privacy,
+save-summary authority, card count503 and postcommit boardUnavailable retained.
+069/067 from1944 fixed-unverified; portal build was check_goGO=true, passed and
+embedded outputs included. Do not redo portal.086/087 from1940 fixed-unverified.
+071/734/735/736/737 C-PRIV signed-in/moderation/live/installed proof pending.
+084/085W26 implemented;083W24 exact owner incidentUNKNOWN;082W22 migration37
+only disposable/liveprecheck absent.080boundedW09 sourcecomplete;081/080b deferred.
+Listed authorizedHub counts contribute; Reader/Showcase placeholders unavailable.
+No new discovery/markers/SQL.078W06 www owner hosting/grant + Play keyUNKNOWN;
+079W07/073W10/076W04/077W05 sourcecomplete;075mixedHubP3/commentswithdrawn.
+31–37 disposableonly; productionR2.2.4. PS-3.01/PS-3.11 stayin_progress.
+Combined owner grant and finalphoneparity remain. No closure from fixtures.
 
 ## 4. PHONE / PRESERVATION STATE
 
 No phone/install/account/social/email. SWEEP-SOCIAL delta0, no reversal.
-Photo312/event1917, Video323/event1928 and closed recovery evidence unchanged.
+Photo312/event1917,Video323/event1928,closed recovery evidence preserved.
 MAIN UI TOUCHED:none (backenddataonly). Skills:none applicable. No subagents.
-No production read/write, deploy, variable, build or backend.env access.
+No production read/write,deploy,variable,build or backend.env access.
 
 ## 5. WHAT NOT TO REDO
 
-Do not repeat completed W09/W24/W26/count/privacy/portal chunks or widen W09.
-Do not apply live SQL, activate legal, scan existing media, send user email,
-build comment GIF routes, implement mixedHub isolation, edit client/native,
-perform early phone parity, push main/prodpin, replay forbidden actions, read
-parking files or touch daemons/other checkouts. Managed-22-r only. Keep all guards
-and activationfalse. Historical context below has no owed handoff; current
-sections above govern. Only this execution's handoff may be owed.
+Do not repeat W09/W24/W26/board/metrics/privacy/portal chunks or widen W09.
+No live SQL/legal activation/backfill/useremail/commentGIF routes/mixedHubisolation/
+client or native edits/earlyphoneparity/main or prodpinpush/forbiddenreplays/
+parkingfile reads/daemon or othercheckout changes. Managed-22-r only. Guardsfalse
+and activationfalse. Prior historical sections below have no owed handoff;
+only this execution's current handoff may be owed.
 
 ### Carried #1914 — W-05 public crawler cards source checkpoint
 

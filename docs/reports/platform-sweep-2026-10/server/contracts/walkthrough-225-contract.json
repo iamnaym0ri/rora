@@ -1,6 +1,6 @@
 {
   "contract": "walkthrough-225",
-  "version": "walkthrough-2026-11-04.13",
+  "version": "walkthrough-2026-11-04.14",
   "status": "CONTRACT_ONLY_IMPLEMENTATION_PENDING",
   "baselineCommit": "e3465cd9caacbdc515634e5e6e85c440ac25cac8",
   "report": "../release-2-2-5-contracts.md",
@@ -173,7 +173,7 @@
       "readFailure": "Failed board/post/moderation reads return an error and no fabricated total. Preserve last known totals and refresh the GET quietly.",
       "privacy": "Private board gates retained. Detail checks the stored owner persona and instance/account privacy before reading items.",
       "saveSummary": "After a committed add, added/postSaveCount/ok retain their success meaning. Summary passes the same reader authority. If summary fails or vanishes: board:null, boardUnavailable:true; never resend the save because a summary is unavailable.",
-      "limits": "Existing read operations, no SQL/migration or new discovery. Bounded pages are not a transaction snapshot during concurrent edits. Whole-Verse public/owner content aggregates remain a separate pending P3 facet."
+      "limits": "Existing read operations, no SQL/migration or new discovery. Bounded pages are not a transaction snapshot during concurrent edits. Whole-Verse public/owner content aggregates are described separately in verseContentMetrics."
     },
     "verseCardRead": {
       "route": "GET /rora/main/verses/engagement?ids=<Verse ids>",
@@ -181,6 +181,21 @@
       "unavailable": "Missing/duplicate/malformed aggregate rows, unknown liked state or failed/missing/invalid predefined like counts return existing503 verse_engagement_unavailable with Retry-After:3. No items or invented zero.",
       "client": "Retain known totals and retry only the quiet authorized GET. Comment/share writes need no new ACK count fields or endpoint. Never send card IDs to PostCounts.",
       "source": "Existing get_profile_verse_engagement_counts returns one row for each existing requested Verse, nonnegative integer counts and boolean EXISTS; no SQL changes."
+    },
+    "verseContentMetrics": {
+      "status": "SOURCE_IMPLEMENTED_REVIEW_RELEASE_PENDING",
+      "routes": [
+        "GET /verses/preview/:slug",
+        "GET /verses/:id/admin/overview"
+      ],
+      "identity": "Whole-Verse post/work totals keyed by canonical Verse id, distinct from Verse-card engagement and board totals. Canonical numeric coordinates plus registered/canonical predefined legacy labels; no membership-list or template-wide approximation.",
+      "publicPreview": "stats.likeCount is the sum for public, released, live content readable anonymously under existing persona, parent, moderation, lifecycle and age rules. Same scope for signed-in preview viewers, including the owner. Explicit public visibility required; legacy null visibility excluded.",
+      "publicUnavailable": "stats.likeCount:null and stats.countsUnavailable:true. Default showcase Public likes value is an em dash. Preserve preview metadata and owner-authored showcase stats. True zero remains0 without countsUnavailable.",
+      "ownerMetrics": "Existing owner gate unchanged. metrics.posts and metrics.totalPostLikes share one released-content read scoped to the signed-in owner; scope:released_readable. Existing read permission can include private/member posts but excludes holds, removal/stripped notice shells and archived works. Other-author privacy still applies.",
+      "ownerUnavailable": "Both content metrics value:null,available:false on unknown/incomplete read. Other metrics remain independent. Member/room and capability board/room counts also become null/unavailable on error or malformed count; a confirmed0 remains available.",
+      "bounds": "At most5000 candidate posts,400-row pages,50 page reads; exact stable count required. Authority in150-ID batches. More than200 predefined alias rows or incomplete alias read unavailable. Owner-only board inventory bounded at400 active memberships; incomplete list unavailable.",
+      "client": "Preserve last known totals when unavailable and quietly refresh the same GET. No mutation, resend or new endpoint. Use scope to distinguish released content from author-visible held posts.",
+      "limits": "No SQL/migration, persisted aggregate or permission cache. Reads are not an atomic transaction snapshot during concurrent edits. Installed/live proof remains pending."
     }
   },
   "publicShare": {

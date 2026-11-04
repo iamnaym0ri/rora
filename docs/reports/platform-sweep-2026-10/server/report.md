@@ -841,3 +841,13 @@ Whole-Verse content aggregates and061 next, calls/E2EE OFF last. C-PRIV live
 proof remains open. No production/SQL/build/phone/social/email. MAIN UI TOUCHED:none.
 Skills:none applicable. Detailed evidence and release entry:
 `release-2-2-5-board-counts.md`, `evidence/release-2-2-5-board-counts/`.
+
+## 2.2.5 whole-Verse metrics — server-mw1n25ds-qce7i
+
+093/094 proposed fixed-unverified: public likes use canonical, public/released
+reader authority; owner metrics use existing authenticated authority; unknown
+and truncated reads are unavailable, not0.148/148 isolated tests/47new; exact-base
+42fail/43pass. Contract.14 adds one counts section and6examples (80total).
+Source/fixture only; C-PRIV live matrix remains pending. Full release entry and
+limits: `release-2-2-5-verse-metrics.md`, evidence samebasename. Next061, then
+calls/E2EE OFF. MAIN UI TOUCHED:none; socialdelta0; skills:none applicable.

@@ -1,3 +1,5 @@
+import { readVersePostMetrics, metricCount } from "./services/verseContentMetrics.js";
+export { readVersePostMetrics } from "./services/verseContentMetrics.js";
 import { listExcludedDraftCoordinates } from "./outreach/outreachDraftModel.js";
 import { compareVerseNames } from "../roraArch/contracts/verseCollectionOrder.js";
 import { catalogGeneration, catalogOnlyListing } from "./shared/legacyVerseCatalog.js";
@@ -3560,31 +3562,28 @@ export async function countActiveRooms(verseId) {
     .eq("verse_id", verseId)
     .eq("status", "active");
   if (error) throw error;
-  return count || 0;
+  return metricCount(count);
 }
 
 async function fetchActiveVerseSubaccountIds(verseId) {
-  const { data: membershipRows, error: membershipError } = await supabase
+  const { data: rows, count, error } = await supabase
     .from("verse_memberships")
-    .select("subaccount_id")
+    .select("subaccount_id", { count: "exact" })
     .eq("verse_id", verseId)
     .eq("status", "active")
-    .not("subaccount_id", "is", null);
-  if (membershipError) throw membershipError;
-
-  return (membershipRows || []).map((row) => row.subaccount_id).filter(Boolean);
+    .not("subaccount_id", "is", null)
+    .limit(400);
+  if (error) throw error;
+  // This owner-only inventory stays bounded. No partial board total when
+  // the membership list is larger than the safe IN query or storage window.
+  if (!Array.isArray(rows) || metricCount(count) !== rows.length) {
+    throw Object.assign(new Error("Verse metrics unavailable"), { code: "verse_metrics_unavailable" });
+  }
+  return [...new Set(rows.map((row) => metricCount(row.subaccount_id)))];
 }
 
-export async function countVersePosts(verseId) {
-  const subaccountIds = await fetchActiveVerseSubaccountIds(verseId);
-  if (subaccountIds.length === 0) return 0;
-
-  const { count, error } = await supabase
-    .from("rora_posts")
-    .select("id", { count: "exact", head: true })
-    .in("verse_subaccount_id", subaccountIds);
-  if (error) throw error;
-  return count || 0;
+export async function countVersePosts(verseId, options) {
+  return (await readVersePostMetrics(verseId, options)).postCount;
 }
 
 export async function countVerseBoards(verseId) {
@@ -3596,19 +3595,11 @@ export async function countVerseBoards(verseId) {
     .select("id", { count: "exact", head: true })
     .in("subaccount_id", subaccountIds);
   if (error) throw error;
-  return count || 0;
+  return metricCount(count);
 }
 
-export async function sumVersePostLikes(verseId) {
-  const subaccountIds = await fetchActiveVerseSubaccountIds(verseId);
-  if (subaccountIds.length === 0) return 0;
-
-  const { data, error } = await supabase
-    .from("rora_posts")
-    .select("like_count")
-    .in("verse_subaccount_id", subaccountIds);
-  if (error) throw error;
-  return (data || []).reduce((sum, row) => sum + Math.max(0, Number(row?.like_count || 0)), 0);
+export async function sumVersePostLikes(verseId, options) {
+  return (await readVersePostMetrics(verseId, options)).likeCount;
 }
 
 export async function fetchVerseLastActivityAt(verseId) {
@@ -4235,7 +4226,7 @@ export async function countActiveMembers(verseId) {
     .eq("verse_id", verseId)
     .eq("status", "active");
   if (error) throw error;
-  return count || 0;
+  return metricCount(count);
 }
 
 export async function fetchOwnerDisplayName(ownerUserId) {
@@ -4559,7 +4550,7 @@ export async function countActivePublicRooms({ verseId }) {
     .eq("status", "active")
     .eq("is_private", false);
   if (error) throw error;
-  return Number(count || 0);
+  return metricCount(count);
 }
 
 export async function countVerseRooms({ verseId }) {
@@ -4569,7 +4560,7 @@ export async function countVerseRooms({ verseId }) {
     .eq("verse_id", verseId)
     .eq("status", "active");
   if (error) throw error;
-  return Number(count || 0);
+  return metricCount(count);
 }
 
 export async function addRoomMember({ roomId, userId, invitedBy }) {

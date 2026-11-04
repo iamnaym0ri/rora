@@ -107,6 +107,17 @@ check('board totals and Verse-card read failures retain identity and unknown out
   assert.equal(byId('verse-card-snapshot-unavailable').response.status, 503);
   assert.equal(contract.counts.boardReadTotals.routes.length, 4);
 });
+check('whole-Verse metrics distinguish released scope, unavailable and real zero', () => {
+  assert.equal(contract.counts.verseContentMetrics.routes.length, 2);
+  assert.equal(byId('verse-content-public-scope').response.stats.likeCount, 2);
+  assert.equal(byId('verse-content-public-unavailable').response.stats.likeCount, null);
+  assert.equal(byId('verse-content-public-unavailable').expected.resend, false);
+  assert.equal(byId('verse-content-real-zero').response.stats.likeCount, 0);
+  assert.equal(byId('verse-content-owner-scope').response.metrics.posts.scope, 'released_readable');
+  assert.equal(byId('verse-content-owner-unavailable').response.metrics.posts.available, false);
+  assert.equal(byId('verse-content-owner-unavailable').response.metrics.members.available, true);
+  assert.equal(byId('verse-content-bounded').expected.returnPartialTotal, false);
+});
 check('every disallowed crawler state has identical item-free metadata', () => {
   const expected = byId('crawler-private').expected;
   for (const state of contract.publicShare.genericFor) assert.deepEqual(byId(`crawler-${state}`).expected, expected);

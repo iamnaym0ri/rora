@@ -179,13 +179,13 @@ async function buildCapabilitySummary({ verseId, manifest }) {
     boards: {
       active:  caps.boards === true,
       artifactCount: totalBoards,
-      artifactCountAvailable: true,
+      artifactCountAvailable: totalBoards != null,
     },
     chatRoom: {
       active:                 caps.chatRoom === true,
       artifactCount:          totalRooms,
       activeArtifactCount:    activeRooms,
-      artifactCountAvailable: true,
+      artifactCountAvailable: totalRooms != null && activeRooms != null,
     },
     discoveryRail: {
       active: caps.discoveryRail === true,
@@ -237,9 +237,10 @@ async function buildCapabilitySummary({ verseId, manifest }) {
 async function safeCount(fn) {
   try {
     const v = await fn();
-    return Number.isFinite(Number(v)) ? Number(v) : 0;
+    return (typeof v === 'number' || (typeof v === 'string' && /^\d+$/.test(v)))
+      && Number.isSafeInteger(Number(v)) && Number(v) >= 0 ? Number(v) : null;
   } catch {
-    return 0;
+    return null;
   }
 }
 
@@ -254,27 +255,27 @@ async function safeValue(fn, fallback = null) {
 
 // ── Metrics ──────────────────────────────────────────────────────────────
 
-async function buildMetrics({ verseId }) {
-  const [members, rooms, posts, totalLikes, lastActivityAt] = await Promise.all([
+async function buildMetrics({ verseId, userId }) {
+  const [members, rooms, content, lastActivityAt] = await Promise.all([
     safeCount(() => verseModel.countActiveMembers(verseId)),
     safeCount(() => verseModel.countActiveRooms(verseId)),
-    safeCount(() => verseModel.countVersePosts(verseId)),
-    safeCount(() => verseModel.sumVersePostLikes(verseId)),
+    safeValue(() => verseModel.readVersePostMetrics(verseId, { viewerId: userId })),
     safeValue(() => verseModel.fetchVerseLastActivityAt(verseId), null),
   ]);
 
   return {
     members: {
       value:     members,
-      available: true,
+      available: members != null,
     },
     activeRooms: {
       value:     rooms,
-      available: true,
+      available: rooms != null,
     },
     totalPostLikes: {
-      value:     totalLikes,
-      available: true,
+      value:     content?.likeCount ?? null,
+      available: content != null,
+      scope:     "released_readable",
     },
     lastActivityAt: {
       value:     lastActivityAt,
@@ -287,8 +288,9 @@ async function buildMetrics({ verseId }) {
       reason:    "DAU/WAU not computable from current schema; defer until a telemetry event source exists.",
     },
     posts: {
-      value:     posts,
-      available: true,
+      value:     content?.postCount ?? null,
+      available: content != null,
+      scope:     "released_readable",
     },
     moderationQueueSize: {
       value:     null,
@@ -543,7 +545,7 @@ export async function buildOwnerControlOverview({ verseId, userId }) {
 
   const [capabilities, metrics] = await Promise.all([
     buildCapabilitySummary({ verseId, manifest }),
-    buildMetrics({ verseId }),
+    buildMetrics({ verseId, userId }),
   ]);
 
   const manifestSummary = buildManifestSummary(manifest);
