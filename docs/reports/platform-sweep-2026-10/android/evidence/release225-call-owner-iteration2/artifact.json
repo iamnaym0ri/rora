@@ -1,0 +1,42 @@
+{
+  "base": "dae09c223a77bd332687eb5dead4ac3f02110fd3",
+  "apkSha256": "1605f5391d1d4f84722c0286f9b2a008a8fdc870044bcf789b0558abbf39539a",
+  "ordinaryAssets": {
+    "files": 154,
+    "mismatches": []
+  },
+  "previewAssets": {
+    "files": 4,
+    "mismatches": []
+  },
+  "sourceFiles": {
+    "rora-frontend/src/main/messages/vc/VcRoomOverlay.jsx": "dac5c6ae90ab724d3adcaa2564a67424f5cca908baed64d8a9140bccbc291a4b",
+    "rora-frontend/src/main/messages/vc/components/CallBubble.jsx": "def236dc573e6e572291fb0c9add4b29045d1d8340630fe56492411bf6639055",
+    "rora-frontend/src/main/messages/vc/components/CallParticipantIsland.jsx": "b7d207c5901bc5daa6f93f15ce1ade1fcb587dc105d98a17a94c56c20bb20c32",
+    "rora-frontend/src/main/messages/vc/components/CallPersonMedia.jsx": "1806598dbb7c177d41ee64f8a288c89d84d80ebf8c2422c9983fb0a9fc3838e1",
+    "rora-frontend/src/main/messages/vc/components/CallProfilePeek.jsx": "51bbd55cb834d1c052adc806034cd72c3fc5655129ce13229ef4ed20d46ad2f8",
+    "rora-frontend/src/main/messages/vc/components/callReport.css": "2a6f829ef3df3b46de5b04bc16f5339747114e068209f3f8a8ec4d28a8757a4f",
+    "rora-frontend/src/main/messages/vc/components/callScene.css": "8b5bb92f17fb0b8be6c0a7cbe6e2038969ad944aeb680de585cb085a2e9e04d5",
+    "rora-frontend/src/main/messages/vc/components/CallScene.jsx": "502d54f2e66c8fb46b69cee6636c583a78e4d59050a30302083e38a1d4138c29",
+    "rora-frontend/src/main/messages/vc/components/RemoteAudioRenderer.jsx": "c8d5505de9d7da65cabf28660a7d6b73bbf103c8bde5f23164a6a41047f5cf34",
+    "rora-frontend/src/main/messages/vc/components/VcChatPanel.jsx": "911e58298b20e4f4fd0188dc7eead4675131c8f682e6cfdaf2df50a7294233f2",
+    "rora-frontend/src/main/messages/vc/components/VcControls.jsx": "ec1c9f13d8891626398be086f0ebc8b77ccdba2d53311452054614007f0e0c23",
+    "rora-frontend/src/main/messages/vc/components/VcParticipants.jsx": "933b19145133dd00e5c5671e817d78f9bfe1c8af871c29ea3414e18ab5649bca",
+    "rora-frontend/src/main/messages/vc/components/VcTopBar.jsx": "2347a6e7220403677e213015e141d89cbf7e67439fe4fc8b2e3bd1affb4035c7",
+    "rora-frontend/src/main/messages/vc/hooks/useCallDeafen.js": "fc285004198007fdc31d94896306395cfb595f1296ca41cd85b9b1d4b6605247",
+    "rora-frontend/src/main/messages/vc/hooks/useCallMotion.js": "978fa1b3fa3703a8c06c13bfb1042ea467a8aad77496950b1aab2ecdf70840a8",
+    "rora-frontend/src/main/messages/vc/hooks/useLiveKitRoom.js": "91e5e2d7d1ea1621537a8926ca6fec7c425b494aa2616285031b5a90dcbbfa97",
+    "rora-frontend/src/main/messages/vc/lib/callExit.js": "33fc946fa652f3412215c518f6de7cbcafcf7e9849585af282660bf1ed1347c1",
+    "rora-frontend/src/main/messages/vc/lib/callMediaLock.js": "9b4d545c495b134287272ec3147e46da1afb66b28a34202261454b84671e0355",
+    "rora-frontend/src/main/messages/vc/lib/callMotion.js": "b3c728d9e1662673f62f7d487021caa4c73d6b3248db27fa5a7763c35f851d4d",
+    "rora-frontend/src/main/messages/vc/lib/callReportSubject.js": "fbeef106c8b7aff4f46b35a00012538a4ab23af99a5905b977e303af0943a4d1",
+    "rora-frontend/src/main/messages/vc/lib/callState.js": "474d6afd941f2967ad07f82146c95e4e4f416aa12cb0c5498aa272694c45dba3",
+    "rora-frontend/src/main/messages/vc/lib/vcFormat.js": "c923ae086740bcdf681b556a2efecdfb04cc45369a73d092d46dd807f0014d7b",
+    "rora-frontend/src/main/messages/vc/lib/vcProfile.js": "891fc6d726edad8c73095b17700163b88174ec3c87f6cadabf7c8d4bb17d7c59",
+    "rora-frontend/src/main/messages/vc/lib/vcTracks.js": "80ab4c57c853c648b97e94c6df68274d2601129d070b61c7e4b4af1bff62f8ea",
+    "rora-frontend/src/main/messages/vc/__harness__/vcRoomHarnessEntry.jsx": "4352dba90d230a2915cf0588ac32509d4f0f496e225df824ef58aac4970c2a90"
+  },
+  "installedSha256": "1605f5391d1d4f84722c0286f9b2a008a8fdc870044bcf789b0558abbf39539a",
+  "preservationExact": true,
+  "signingCertificateSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556"
+}

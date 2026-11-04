@@ -100,11 +100,11 @@
       "required": "e4b2d90362511f55a0c684e38c8a00d54f0c19deecd02de2a0585473022ae28d"
     }
   },
-  "instruction": "Final fix-phase fold incorporated exactly. No refresh requested. Preserve activationAllowed=false. W18 remains later.",
+  "instruction": "Final fix-phase fold incorporated exactly. No refresh requested. Preserve activationAllowed=false. W18 owner design iterations are isolated debug previews, not a release.",
   "candidate": "containing commit; see exact handoff source",
   "reviewBase": "b952e78b985f40959272db6eae002acd9f94ec17",
   "boundFilesFinal": false,
-  "status": "W18_OWNER_ITERATION1_PREVIEW_INSTALLED",
+  "status": "W18_OWNER_ITERATION2_PREVIEW_INSTALLED",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
@@ -277,20 +277,22 @@
     "rora-frontend/src/main/messages/vc/__tests__/callDraft.test.mjs": "bcee1530e8f25683249c30f2b5913713a7eaba4da91dbc074fedd02f5effb35a",
     "rora-frontend/src/main/messages/vc/__tests__/callExit.test.mjs": "8a11a9eb9c1974f36c8168f93a6dad335ebb205a7a713905646def494185b744",
     "rora-frontend/src/main/messages/vc/__tests__/callMinimize.test.mjs": "d80e3bfe059f8904fa6a8be3c0fc3e9c035685f278f9c46a24e3c1d37f21ee30",
-    "rora-frontend/src/main/messages/vc/components/CallScene.jsx": "e0b2cbacd4374f66a1f459c38c1746a6c97d5c3ccf9320ea06379179e2fc8497",
+    "rora-frontend/src/main/messages/vc/components/CallScene.jsx": "502d54f2e66c8fb46b69cee6636c583a78e4d59050a30302083e38a1d4138c29",
     "rora-frontend/src/main/messages/vc/components/RemoteAudioRenderer.jsx": "c8d5505de9d7da65cabf28660a7d6b73bbf103c8bde5f23164a6a41047f5cf34",
-    "rora-frontend/src/main/messages/vc/components/callScene.css": "bbf2cd9be3c85e825f9683ac615795fc1c45a2f385c23f8dd9870f50a0240d81",
+    "rora-frontend/src/main/messages/vc/components/callScene.css": "005168af673a3b4efb0259bb1ef8f476c4bf7bb58a9b9e0f249b063ea9bcb532",
     "rora-frontend/src/main/messages/vc/hooks/useCallDeafen.js": "fc285004198007fdc31d94896306395cfb595f1296ca41cd85b9b1d4b6605247",
-    "rora-frontend/src/main/messages/vc/hooks/useCallMotion.js": "db8552deff3defe953dd824b01a527c35790c5c152958c277db8b7576a79818a",
+    "rora-frontend/src/main/messages/vc/hooks/useCallMotion.js": "978fa1b3fa3703a8c06c13bfb1042ea467a8aad77496950b1aab2ecdf70840a8",
     "rora-frontend/src/main/messages/vc/hooks/useLiveKitRoom.js": "91e5e2d7d1ea1621537a8926ca6fec7c425b494aa2616285031b5a90dcbbfa97",
     "rora-frontend/src/main/messages/vc/lib/callExit.js": "33fc946fa652f3412215c518f6de7cbcafcf7e9849585af282660bf1ed1347c1",
     "rora-frontend/src/main/messages/vc/lib/callMediaLock.js": "9b4d545c495b134287272ec3147e46da1afb66b28a34202261454b84671e0355",
-    "rora-frontend/src/main/messages/vc/lib/callMotion.js": "ae051e6a8a09caeaaaec2647b880f22ae01b11aa0d7461a5982633ed9a810703",
+    "rora-frontend/src/main/messages/vc/lib/callMotion.js": "b3c728d9e1662673f62f7d487021caa4c73d6b3248db27fa5a7763c35f851d4d",
     "rora-frontend/src/main/messages/vc/lib/callState.js": "474d6afd941f2967ad07f82146c95e4e4f416aa12cb0c5498aa272694c45dba3",
-    "rora-frontend/src/main/messages/vc/components/CallProfilePeek.jsx": "f218516540cff381c62fe5f3ca8305a637e2e71e8cae8947d9354b3ca335e5c6",
-    "rora-frontend/src/main/messages/vc/components/CallBubble.jsx": "020094cb4f5002826c9ae1abddd12b1c1f3226105c06200ce4ef973147accd5d"
+    "rora-frontend/src/main/messages/vc/components/CallProfilePeek.jsx": "51bbd55cb834d1c052adc806034cd72c3fc5655129ce13229ef4ed20d46ad2f8",
+    "rora-frontend/src/main/messages/vc/components/CallBubble.jsx": "def236dc573e6e572291fb0c9add4b29045d1d8340630fe56492411bf6639055",
+    "rora-frontend/src/main/messages/vc/components/CallParticipantIsland.jsx": "b7d207c5901bc5daa6f93f15ce1ade1fcb587dc105d98a17a94c56c20bb20c32",
+    "rora-frontend/src/main/messages/vc/components/CallPersonMedia.jsx": "1806598dbb7c177d41ee64f8a288c89d84d80ebf8c2422c9983fb0a9fc3838e1"
   },
-  "note": "Owner direct iteration1 preview installed APK65d4b0d7 from accca549b. Bound entries unchanged, unbound hashes current. Full tests and real-call adapters deferred until design completion. No intermediate refresh. E2EE OFF.",
+  "note": "Direct owner iteration2 preview installed APK982d37e4. Bound entries unchanged; cumulative unbound source hashes current. Full tests and real-call adapters pending design completion. No intermediate refresh; no relay handoff. E2EE OFF.",
   "deltaReviewBase": "a0dd0cc8ff4a0adfb28c74e9a9ea418a0715f587",
   "finalFold": {
     "execution": "android-mw1ubwv5-5ua7w",

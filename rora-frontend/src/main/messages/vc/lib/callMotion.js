@@ -62,3 +62,62 @@ export function callView(participants, { voice = false, split = false, promoted 
   if (split && cameras.length === 2 && participants.length === 2) return { mode: 'split', cameras };
   return { mode: 'background', cameras, background: participants.find(p => p.sid === promoted) || cameras[0] || participants[0] };
 }
+
+
+// Equal-mass disks in a shared gravity well. No participant owns a target slot.
+// The held disk is kinematic; every free disk keeps moving toward the centre.
+// Substeps prevent tunnelling, contact impulses transfer momentum, and damping
+// lets the cluster settle without fixing its rotation or participant order.
+export function gravityStep(bodies, width, height, elapsed, { dragged = null, reduced = false } = {}) {
+  const next = bodies.map(body => ({ ...body }));
+  const cx = width / 2, cy = height / 2;
+  if (reduced) {
+    const free = next.filter((_, i) => i !== dragged);
+    const d = free[0]?.diameter || 0;
+    const radius = free.length < 2 ? 0 : d / (2 * Math.sin(Math.PI / free.length));
+    free.forEach((body, i) => { const angle = -Math.PI / 2 + 2 * Math.PI * i / free.length;
+      body.x = cx + radius * Math.cos(angle); body.y = cy + radius * Math.sin(angle); body.vx = 0; body.vy = 0;
+    });
+    return next;
+  }
+  const duration = Math.min(.05, Math.max(0, elapsed));
+  const steps = Math.max(1, Math.ceil(duration * 120)), dt = duration / steps;
+  for (let step = 0; step < steps; step++) {
+    for (let i = 0; i < next.length; i++) {
+      if (i === dragged) continue;
+      const body = next[i];
+      body.vx = ((body.vx || 0) + (cx - body.x) * 15 * dt) * Math.exp(-3.3 * dt);
+      body.vy = ((body.vy || 0) + (cy - body.y) * 15 * dt) * Math.exp(-3.3 * dt);
+      body.x += body.vx * dt; body.y += body.vy * dt;
+    }
+    for (let pass = 0; pass < 5; pass++) {
+      for (let i = 0; i < next.length; i++) for (let j = i + 1; j < next.length; j++) {
+        const a = next[i], b = next[j];
+        const dx = b.x - a.x, dy = b.y - a.y, distance = Math.hypot(dx, dy);
+        const overlap = (a.diameter + b.diameter) / 2 - distance;
+        if (overlap <= 0) continue;
+        const nx = distance > .001 ? dx / distance : Math.cos(i + j), ny = distance > .001 ? dy / distance : Math.sin(i + j);
+        const inverseA = i === dragged ? 0 : 1, inverseB = j === dragged ? 0 : 1, total = inverseA + inverseB;
+        if (!total) continue;
+        a.x -= nx * overlap * inverseA / total; a.y -= ny * overlap * inverseA / total;
+        b.x += nx * overlap * inverseB / total; b.y += ny * overlap * inverseB / total;
+        const closing = ((b.vx || 0) - (a.vx || 0)) * nx + ((b.vy || 0) - (a.vy || 0)) * ny;
+        if (closing < 0) {
+          const bounce = closing < -18 ? .68 : 0;
+          const impulse = -(1 + bounce) * closing / total;
+          a.vx -= impulse * nx * inverseA; a.vy -= impulse * ny * inverseA;
+          b.vx += impulse * nx * inverseB; b.vy += impulse * ny * inverseB;
+        }
+      }
+      for (let i = 0; i < next.length; i++) {
+        if (i === dragged) continue;
+        const b = next[i], r = b.diameter / 2;
+        if (b.x < r) { b.x = r; b.vx = Math.abs(b.vx) * .5; }
+        if (b.x > width - r) { b.x = width - r; b.vx = -Math.abs(b.vx) * .5; }
+        if (b.y < r) { b.y = r; b.vy = Math.abs(b.vy) * .5; }
+        if (b.y > height - r) { b.y = height - r; b.vy = -Math.abs(b.vy) * .5; }
+      }
+    }
+  }
+  return next;
+}

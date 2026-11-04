@@ -1,0 +1,40 @@
+import { useEffect, useRef, useState } from 'react';
+import { DEFAULT_PFP_URL, normalizeAvatarSource } from '../../../utils/profileDefaults.js';
+
+export function CallAvatar({ person, className = '' }) {
+  return <img className={className} src={normalizeAvatarSource(person.avatar)} alt="" draggable="false" referrerPolicy="no-referrer"
+    onError={event => { if (!event.currentTarget.src.endsWith(DEFAULT_PFP_URL)) event.currentTarget.src = DEFAULT_PFP_URL; }} />;
+}
+
+export default function CallPersonMedia({ person }) {
+  const element = useRef(null);
+  const [playing, setPlaying] = useState(false);
+  const track = person.camOn ? person.videoTrack : null;
+  useEffect(() => {
+    const node = element.current;
+    setPlaying(false);
+    if (!track || !node) return undefined;
+    const stream = track.mediaStreamTrack;
+    const unavailable = () => setPlaying(false);
+    const available = () => setPlaying(node.readyState >= 2 && !track.isMuted && !stream?.muted && stream?.readyState !== 'ended');
+    const lostEvents = ['waiting', 'stalled', 'error', 'emptied', 'pause'];
+    const readyEvents = ['playing', 'loadeddata', 'canplay'];
+    lostEvents.forEach(event => node.addEventListener(event, unavailable));
+    readyEvents.forEach(event => node.addEventListener(event, available));
+    stream?.addEventListener('ended', unavailable); stream?.addEventListener('mute', unavailable); stream?.addEventListener('unmute', available);
+    track.on?.('muted', unavailable); track.on?.('unmuted', available); track.on?.('ended', unavailable);
+    try { track.attach(node); available(); } catch { unavailable(); }
+    return () => {
+      lostEvents.forEach(event => node.removeEventListener(event, unavailable));
+      readyEvents.forEach(event => node.removeEventListener(event, available));
+      stream?.removeEventListener('ended', unavailable); stream?.removeEventListener('mute', unavailable); stream?.removeEventListener('unmute', available);
+      track.off?.('muted', unavailable); track.off?.('unmuted', available); track.off?.('ended', unavailable);
+      try { track.detach(node); } catch { /* The disconnected tile keeps its fallback. */ }
+    };
+  }, [track]);
+  return <div className="call-person-media">
+    <CallAvatar person={person} className="call-person-blur" />
+    <CallAvatar person={person} className="call-person-fallback" />
+    {track ? <video className={playing ? 'is-playing' : ''} ref={element} autoPlay playsInline muted /> : person.camOn && person.previewVideo && !person.previewCameraFailed ? <img className="call-simulated-video" src={person.previewVideo} alt="Simulated camera" draggable="false" /> : null}
+  </div>;
+}

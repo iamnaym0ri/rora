@@ -1,14 +1,18 @@
+import { useState } from 'react';
 import { resolveCallProfile } from '../lib/vcProfile.js';
-import { DEFAULT_PFP_URL, normalizeAvatarSource } from '../../../utils/profileDefaults.js';
+import CallParticipantIsland from './CallParticipantIsland.jsx';
+import CallPersonMedia from './CallPersonMedia.jsx';
 import './callScene.css';
 
 export default function CallBubble({ participants = [], profilesByIdentity, onRestore }) {
-  const people = participants.map(person => ({ ...person, ...resolveCallProfile(profilesByIdentity, person) }));
-  const speakers = people.filter(person => person.isSpeaking).map(person => person.displayName || person.name || 'Participant');
-  return <div className="call-floating">
-    <button className="call-bubble" aria-label="Return to call" onClick={onRestore}>
-      {people.slice(0, 2).map(person => <img key={person.sid} className={person.isSpeaking ? 'is-speaking' : ''} src={normalizeAvatarSource(person.avatar)} alt={person.displayName || person.name || 'Participant'} onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = DEFAULT_PFP_URL; }} />)}
-    </button>
-    {speakers.length ? <span className="call-bubble-speaker">{speakers.slice(0, 2).join(', ')}{speakers.length > 2 ? ' and others' : ''} talking</span> : null}
+  const [selected, setSelected] = useState(null);
+  const people = participants.map(person => { const profile = resolveCallProfile(profilesByIdentity, person); return { ...person, ...profile, label: profile.displayName || person.name || 'Participant' }; });
+  const focused = people.find(person => person.sid === selected);
+  return <div className={`call-floating${focused ? ' has-video' : ''}`}>
+    {focused ? <button className="call-mini-video" aria-label="Return to full call" onClick={onRestore}><CallPersonMedia person={focused} /><span>{focused.label}</span></button> : null}
+    <CallParticipantIsland people={focused && people.length > 1 ? people.filter(person => person.sid !== focused.sid) : people} speakers={people}
+      islandLabel={focused ? 'Collapse video preview' : 'Return to call'}
+      onIsland={() => focused ? setSelected(null) : onRestore?.()}
+      onPerson={person => person.camOn ? setSelected(person.sid === focused?.sid ? null : person.sid) : focused ? setSelected(null) : onRestore?.()} />
   </div>;
 }
