@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import {withReadOnly} from '../catalog/ro-client.mjs';
+process.env.RORA_SWEEP_REQUIRE_AUDIT_ROLE='1';
+const queries={
+ functions:`SELECT p.oid::regprocedure::text signature,pg_get_functiondef(p.oid) definition,md5(pg_get_functiondef(p.oid)) md5,p.prosecdef definer,p.proconfig config,p.proacl::text acl FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname IN ('allocate_channel_hub_attachment_stage','mark_channel_hub_attachment_uploaded','mark_channel_hub_attachment_verified','record_channel_hub_attachment_failure','assert_channel_hub_attachment_write_authority','media_scan_digest_known_match_v1','known_content_clearance_v1','hub_provider_gif_proof_valid_v1','hub_provider_gif_stage_valid_v1','read_hub_provider_gif_stage_v1','allocate_hub_provider_gif_stage_v1') ORDER BY 1`,
+ columns:`SELECT c.relname table_name,a.attname column_name,format_type(a.atttypid,a.atttypmod) type,a.attnotnull not_null,pg_get_expr(d.adbin,d.adrelid) default_sql FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid JOIN pg_namespace n ON n.oid=c.relnamespace LEFT JOIN pg_attrdef d ON d.adrelid=a.attrelid AND d.adnum=a.attnum WHERE n.nspname='public' AND c.relname IN ('channel_hub_attachment_stages','known_content_clearances') AND a.attnum>0 AND NOT a.attisdropped ORDER BY 1,a.attnum`,
+ constraints:`SELECT c.relname table_name,k.conname name,pg_get_constraintdef(k.oid) definition FROM pg_constraint k JOIN pg_class c ON c.oid=k.conrelid WHERE c.oid IN ('public.channel_hub_attachment_stages'::regclass,'public.known_content_clearances'::regclass) ORDER BY 1,2`,
+ tables:`SELECT c.relname table_name,c.relrowsecurity rls,c.relforcerowsecurity force_rls,c.relacl::text acl FROM pg_class c WHERE c.oid IN ('public.channel_hub_attachment_stages'::regclass,'public.known_content_clearances'::regclass)`};
+const result=await withReadOnly(async q=>{const out={};for(const [name,sql] of Object.entries(queries))out[name]=await q(name,sql);return out;});
+if(result.sessionRole!=='rora_audit_ro'||result.readOnly!=='on'||Object.values(result.result).some(r=>!r.ok))throw Error('read-only catalog unavailable');
+fs.writeFileSync(new URL('catalog.json',import.meta.url),JSON.stringify({queries,...result},null,2)+'\n');
+process.stdout.write(JSON.stringify({role:result.sessionRole,readOnly:result.readOnly,counts:Object.fromEntries(Object.entries(result.result).map(([k,v])=>[k,v.rowCount]))})+'\n');

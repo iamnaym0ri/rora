@@ -1,0 +1,439 @@
+{
+  "queries": {
+    "functions": "SELECT p.oid::regprocedure::text signature,pg_get_functiondef(p.oid) definition,md5(pg_get_functiondef(p.oid)) md5,p.prosecdef definer,p.proconfig config,p.proacl::text acl FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname IN ('allocate_channel_hub_attachment_stage','mark_channel_hub_attachment_uploaded','mark_channel_hub_attachment_verified','record_channel_hub_attachment_failure','assert_channel_hub_attachment_write_authority','media_scan_digest_known_match_v1','known_content_clearance_v1','hub_provider_gif_proof_valid_v1','hub_provider_gif_stage_valid_v1','read_hub_provider_gif_stage_v1','allocate_hub_provider_gif_stage_v1') ORDER BY 1",
+    "columns": "SELECT c.relname table_name,a.attname column_name,format_type(a.atttypid,a.atttypmod) type,a.attnotnull not_null,pg_get_expr(d.adbin,d.adrelid) default_sql FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid JOIN pg_namespace n ON n.oid=c.relnamespace LEFT JOIN pg_attrdef d ON d.adrelid=a.attrelid AND d.adnum=a.attnum WHERE n.nspname='public' AND c.relname IN ('channel_hub_attachment_stages','known_content_clearances') AND a.attnum>0 AND NOT a.attisdropped ORDER BY 1,a.attnum",
+    "constraints": "SELECT c.relname table_name,k.conname name,pg_get_constraintdef(k.oid) definition FROM pg_constraint k JOIN pg_class c ON c.oid=k.conrelid WHERE c.oid IN ('public.channel_hub_attachment_stages'::regclass,'public.known_content_clearances'::regclass) ORDER BY 1,2",
+    "tables": "SELECT c.relname table_name,c.relrowsecurity rls,c.relforcerowsecurity force_rls,c.relacl::text acl FROM pg_class c WHERE c.oid IN ('public.channel_hub_attachment_stages'::regclass,'public.known_content_clearances'::regclass)"
+  },
+  "startedAt": "2026-11-04T00:31:25.151Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "functions": {
+      "label": "functions",
+      "ok": true,
+      "rows": [
+        {
+          "signature": "allocate_channel_hub_attachment_stage(uuid,bigint,bigint,bigint,bigint,bigint,uuid,smallint,text,text,text,text,text,bigint,text)",
+          "definition": "CREATE OR REPLACE FUNCTION public.allocate_channel_hub_attachment_stage(p_stage_id uuid, p_actor_user_id bigint, p_verse_id bigint, p_room_id bigint, p_channel_id bigint, p_sender_subaccount_id bigint, p_action_id uuid, p_ordinal smallint, p_storage_bucket text, p_storage_object_key text, p_display_name text, p_media_class text, p_mime_type text, p_size_bytes bigint, p_sha256 text)\n RETURNS TABLE(stage_id uuid, actor_user_id bigint, verse_id bigint, room_id bigint, channel_id bigint, action_id uuid, ordinal smallint, storage_bucket text, storage_object_key text, display_name text, media_class text, mime_type text, size_bytes bigint, sha256 text, stage_status text, expires_at timestamp with time zone, committed_message_id uuid, replayed boolean)\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nDECLARE v_existing public.channel_hub_attachment_stages%ROWTYPE;\nBEGIN\n  IF p_stage_id IS NULL OR p_actor_user_id IS NULL OR p_actor_user_id <= 0\n     OR p_verse_id IS NULL OR p_verse_id <= 0 OR p_room_id IS NULL OR p_room_id <= 0\n     OR p_channel_id IS NULL OR p_channel_id <= 0 OR p_sender_subaccount_id IS NULL OR p_sender_subaccount_id <= 0\n     OR p_action_id IS NULL OR p_ordinal NOT BETWEEN 0 AND 15 OR p_storage_bucket IS NULL OR length(p_storage_bucket) NOT BETWEEN 1 AND 128\n     OR p_storage_object_key IS NULL OR p_display_name IS NULL OR length(p_display_name) NOT BETWEEN 1 AND 255\n     OR p_media_class NOT IN ('image','document')\n     OR p_mime_type NOT IN ('image/jpeg','image/png','image/webp','image/gif','application/pdf','text/plain')\n     OR p_size_bytes NOT BETWEEN 1 AND 50000000 OR p_sha256 !~ '^[0-9a-f]{64}$' THEN\n    RAISE EXCEPTION USING ERRCODE='R4B03', MESSAGE='channel_hub_attachment_invalid';\n  END IF;\n\n  PERFORM public.assert_channel_hub_attachment_write_authority(\n    p_actor_user_id,p_verse_id,p_room_id,p_channel_id,p_sender_subaccount_id\n  );\n  PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(\n    p_actor_user_id::text || ':' || p_verse_id::text || ':' || p_action_id::text, 0\n  ));\n\n  SELECT s.* INTO v_existing FROM public.channel_hub_attachment_stages s\n   WHERE s.actor_user_id=p_actor_user_id AND s.verse_id=p_verse_id\n     AND s.action_id=p_action_id AND s.ordinal=p_ordinal FOR UPDATE;\n  IF FOUND THEN\n    IF v_existing.room_id <> p_room_id OR v_existing.channel_id <> p_channel_id\n       OR v_existing.sender_subaccount_id <> p_sender_subaccount_id\n       OR v_existing.display_name <> p_display_name OR v_existing.media_class <> p_media_class\n       OR v_existing.mime_type <> p_mime_type OR v_existing.size_bytes <> p_size_bytes\n       OR v_existing.sha256 <> p_sha256 OR v_existing.storage_bucket <> p_storage_bucket THEN\n      RAISE EXCEPTION USING ERRCODE='R4B01', MESSAGE='channel_hub_attachment_action_conflict';\n    END IF;\n    IF v_existing.status IN ('failed','cleanup_pending','cleaned') OR (\n      v_existing.status <> 'committed' AND v_existing.expires_at <= clock_timestamp()\n    ) THEN RAISE EXCEPTION USING ERRCODE='R4B04', MESSAGE='channel_hub_attachment_stage_unavailable'; END IF;\n    RETURN QUERY SELECT v_existing.id,v_existing.actor_user_id,v_existing.verse_id,v_existing.room_id,\n      v_existing.channel_id,v_existing.action_id,v_existing.ordinal,v_existing.storage_bucket,\n      v_existing.storage_object_key,v_existing.display_name,v_existing.media_class,v_existing.mime_type,\n      v_existing.size_bytes,v_existing.sha256,v_existing.status,v_existing.expires_at,\n      v_existing.committed_message_id,true;\n    RETURN;\n  END IF;\n\n  INSERT INTO public.channel_hub_attachment_stages (\n    id,actor_user_id,verse_id,room_id,channel_id,sender_subaccount_id,action_id,ordinal,\n    storage_bucket,storage_object_key,display_name,media_class,mime_type,size_bytes,sha256,status,expires_at\n  ) VALUES (\n    p_stage_id,p_actor_user_id,p_verse_id,p_room_id,p_channel_id,p_sender_subaccount_id,p_action_id,p_ordinal,\n    p_storage_bucket,p_storage_object_key,p_display_name,p_media_class,p_mime_type,p_size_bytes,p_sha256,\n    'initiated',clock_timestamp()+interval '24 hours'\n  ) RETURNING * INTO v_existing;\n  RETURN QUERY SELECT v_existing.id,v_existing.actor_user_id,v_existing.verse_id,v_existing.room_id,\n    v_existing.channel_id,v_existing.action_id,v_existing.ordinal,v_existing.storage_bucket,\n    v_existing.storage_object_key,v_existing.display_name,v_existing.media_class,v_existing.mime_type,\n    v_existing.size_bytes,v_existing.sha256,v_existing.status,v_existing.expires_at,\n    v_existing.committed_message_id,false;\nEND\n$function$\n",
+          "md5": "336032409f667f9033d2ce626d9cb4ca",
+          "definer": true,
+          "config": [
+            "search_path=pg_catalog, public"
+          ],
+          "acl": "{postgres=X/postgres,service_role=X/postgres}"
+        },
+        {
+          "signature": "assert_channel_hub_attachment_write_authority(bigint,bigint,bigint,bigint,bigint)",
+          "definition": "CREATE OR REPLACE FUNCTION public.assert_channel_hub_attachment_write_authority(p_actor_user_id bigint, p_verse_id bigint, p_room_id bigint, p_channel_id bigint, p_sender_subaccount_id bigint)\n RETURNS uuid\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\r\nDECLARE\r\n  v_owner_user_id bigint;\r\n  v_room_private boolean;\r\n  v_write_policy text;\r\n  v_posting_mode text;\r\n  v_membership_role text;\r\n  v_membership_subaccount_id bigint;\r\n  v_role text;\r\n  v_recipe_instance_id uuid;\r\n  v_channel_recipe_instance_id uuid;\r\nBEGIN\r\n  SELECT v.owner_user_id INTO v_owner_user_id\r\n    FROM public.verses v\r\n   WHERE v.verse_id = p_verse_id\r\n     AND v.status = 'active'\r\n     AND COALESCE(v.is_predefined, false) = false;\r\n  IF NOT FOUND THEN RAISE EXCEPTION USING ERRCODE='R4A02', MESSAGE='channel_hub_attachment_authority_denied'; END IF;\r\n\r\n  SELECT r.is_private INTO v_room_private\r\n    FROM public.verse_chat_rooms r\r\n   WHERE r.id = p_room_id AND r.verse_id = p_verse_id AND r.status = 'active';\r\n  IF NOT FOUND THEN RAISE EXCEPTION USING ERRCODE='R4A02', MESSAGE='channel_hub_attachment_authority_denied'; END IF;\r\n\r\n  SELECT c.write_policy, c.posting_mode, c.recipe_instance_id\r\n    INTO v_write_policy, v_posting_mode, v_channel_recipe_instance_id\r\n    FROM public.verse_chat_channels c\r\n   WHERE c.id = p_channel_id AND c.room_id = p_room_id\r\n     AND c.verse_id = p_verse_id AND c.status = 'active';\r\n  IF NOT FOUND THEN RAISE EXCEPTION USING ERRCODE='R4A02', MESSAGE='channel_hub_attachment_authority_denied'; END IF;\r\n\r\n  SELECT ri.id INTO v_recipe_instance_id\r\n    FROM public.verse_recipe_instances ri\r\n   WHERE ri.verse_id = p_verse_id AND ri.recipe_key = 'channel_hub' AND ri.status = 'active';\r\n  IF NOT FOUND OR (v_channel_recipe_instance_id IS NOT NULL AND v_channel_recipe_instance_id <> v_recipe_instance_id) THEN\r\n    RAISE EXCEPTION USING ERRCODE='R4A02', MESSAGE='channel_hub_attachment_authority_denied';\r\n  END IF;\r\n\r\n  SELECT m.role, m.subaccount_id INTO v_membership_role, v_membership_subaccount_id\r\n    FROM public.verse_memberships m\r\n   WHERE m.verse_id = p_verse_id AND m.user_id = p_actor_user_id AND m.status = 'active';\r\n  IF NOT FOUND OR v_membership_subaccount_id IS NULL OR v_membership_subaccount_id <> p_sender_subaccount_id THEN\r\n    RAISE EXCEPTION USING ERRCODE='R4A02', MESSAGE='channel_hub_attachment_authority_denied';\r\n  END IF;\r\n\r\n  IF v_owner_user_id = p_actor_user_id THEN v_role := 'owner';\r\n  ELSIF lower(btrim(COALESCE(v_membership_role,''))) IN ('mod','moderator') THEN v_role := 'mod';\r\n  ELSIF lower(btrim(COALESCE(v_membership_role,''))) = 'member' THEN v_role := 'member';\r\n  ELSE RAISE EXCEPTION USING ERRCODE='R4A02', MESSAGE='channel_hub_attachment_authority_denied';\r\n  END IF;\r\n\r\n  IF NOT EXISTS (\r\n    SELECT 1 FROM public.verse_sub_accounts s\r\n     WHERE s.id = p_sender_subaccount_id AND s.user_id = p_actor_user_id AND s.verse_id = p_verse_id\r\n  ) THEN RAISE EXCEPTION USING ERRCODE='R4A02', MESSAGE='channel_hub_attachment_authority_denied'; END IF;\r\n\r\n  IF v_room_private = true AND v_role <> 'owner' AND NOT EXISTS (\r\n    SELECT 1 FROM public.verse_chat_room_members rm\r\n     WHERE rm.room_id = p_room_id AND rm.user_id = p_actor_user_id AND rm.status = 'active'\r\n  ) THEN RAISE EXCEPTION USING ERRCODE='R4A02', MESSAGE='channel_hub_attachment_authority_denied'; END IF;\r\n\r\n  IF v_role <> 'owner' AND NOT EXISTS (SELECT 1 FROM public.verse_chat_channel_grants g WHERE g.channel_id = p_channel_id AND g.user_id = p_actor_user_id AND g.status = 'active') /* VERSE-B6 C6-CH-GRANT */ AND (\r\n    lower(btrim(COALESCE(v_posting_mode,''))) = 'announcements'\r\n    OR CASE lower(btrim(COALESCE(v_write_policy,'')))\r\n         WHEN 'members' THEN v_role NOT IN ('member','mod')\r\n         WHEN 'mod' THEN v_role <> 'mod'\r\n         WHEN 'owner' THEN true\r\n         ELSE true\r\n       END\r\n  ) THEN RAISE EXCEPTION USING ERRCODE='R4A02', MESSAGE='channel_hub_attachment_authority_denied'; END IF;\r\n\r\n  RETURN v_recipe_instance_id;\r\nEND\r\n$function$\n",
+          "md5": "82fb9f53540accf24519162e4c4c35dd",
+          "definer": true,
+          "config": [
+            "search_path=pg_catalog, public"
+          ],
+          "acl": "{postgres=X/postgres,service_role=X/postgres}"
+        },
+        {
+          "signature": "mark_channel_hub_attachment_uploaded(uuid,bigint,uuid)",
+          "definition": "CREATE OR REPLACE FUNCTION public.mark_channel_hub_attachment_uploaded(p_stage_id uuid, p_actor_user_id bigint, p_action_id uuid)\n RETURNS TABLE(stage_id uuid, actor_user_id bigint, verse_id bigint, room_id bigint, channel_id bigint, action_id uuid, ordinal smallint, storage_bucket text, storage_object_key text, display_name text, media_class text, mime_type text, size_bytes bigint, sha256 text, stage_status text, expires_at timestamp with time zone, committed_message_id uuid, replayed boolean)\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\r\nDECLARE v_stage public.channel_hub_attachment_stages%ROWTYPE;\r\nBEGIN\r\n  SELECT s.* INTO v_stage FROM public.channel_hub_attachment_stages s\r\n   WHERE s.id=p_stage_id AND s.actor_user_id=p_actor_user_id AND s.action_id=p_action_id FOR UPDATE;\r\n  IF NOT FOUND OR v_stage.status NOT IN ('initiated','uploaded') OR v_stage.expires_at <= clock_timestamp() THEN\r\n    RAISE EXCEPTION USING ERRCODE='R4B04', MESSAGE='channel_hub_attachment_stage_unavailable';\r\n  END IF;\r\n  UPDATE public.channel_hub_attachment_stages SET status='uploaded',updated_at=clock_timestamp(),failure_category=NULL\r\n   WHERE id=v_stage.id RETURNING * INTO v_stage;\r\n  RETURN QUERY SELECT v_stage.id,v_stage.actor_user_id,v_stage.verse_id,v_stage.room_id,v_stage.channel_id,\r\n    v_stage.action_id,v_stage.ordinal,v_stage.storage_bucket,v_stage.storage_object_key,v_stage.display_name,\r\n    v_stage.media_class,v_stage.mime_type,v_stage.size_bytes,v_stage.sha256,v_stage.status,v_stage.expires_at,\r\n    v_stage.committed_message_id,false;\r\nEND $function$\n",
+          "md5": "5c3bdf134ea961be8246f3a4c04d5bca",
+          "definer": true,
+          "config": [
+            "search_path=pg_catalog, public"
+          ],
+          "acl": "{postgres=X/postgres,service_role=X/postgres}"
+        },
+        {
+          "signature": "mark_channel_hub_attachment_verified(uuid,bigint,uuid,text,bigint,text)",
+          "definition": "CREATE OR REPLACE FUNCTION public.mark_channel_hub_attachment_verified(p_stage_id uuid, p_actor_user_id bigint, p_action_id uuid, p_sha256 text, p_size_bytes bigint, p_mime_type text)\n RETURNS TABLE(stage_id uuid, actor_user_id bigint, verse_id bigint, room_id bigint, channel_id bigint, action_id uuid, ordinal smallint, storage_bucket text, storage_object_key text, display_name text, media_class text, mime_type text, size_bytes bigint, sha256 text, stage_status text, expires_at timestamp with time zone, committed_message_id uuid, replayed boolean)\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\r\nDECLARE v_stage public.channel_hub_attachment_stages%ROWTYPE;\r\nBEGIN\r\n  SELECT s.* INTO v_stage FROM public.channel_hub_attachment_stages s\r\n   WHERE s.id=p_stage_id AND s.actor_user_id=p_actor_user_id AND s.action_id=p_action_id FOR UPDATE;\r\n  IF NOT FOUND OR v_stage.status NOT IN ('uploaded','verified') OR v_stage.expires_at <= clock_timestamp()\r\n     OR v_stage.sha256 <> p_sha256 OR v_stage.size_bytes <> p_size_bytes OR v_stage.mime_type <> p_mime_type THEN\r\n    RAISE EXCEPTION USING ERRCODE='R4B04', MESSAGE='channel_hub_attachment_stage_unavailable';\r\n  END IF;\r\n  UPDATE public.channel_hub_attachment_stages SET status='verified',updated_at=clock_timestamp(),failure_category=NULL\r\n   WHERE id=v_stage.id RETURNING * INTO v_stage;\r\n  RETURN QUERY SELECT v_stage.id,v_stage.actor_user_id,v_stage.verse_id,v_stage.room_id,v_stage.channel_id,\r\n    v_stage.action_id,v_stage.ordinal,v_stage.storage_bucket,v_stage.storage_object_key,v_stage.display_name,\r\n    v_stage.media_class,v_stage.mime_type,v_stage.size_bytes,v_stage.sha256,v_stage.status,v_stage.expires_at,\r\n    v_stage.committed_message_id,false;\r\nEND $function$\n",
+          "md5": "18d5e5901c629ad3dd16ec65ac587747",
+          "definer": true,
+          "config": [
+            "search_path=pg_catalog, public"
+          ],
+          "acl": "{postgres=X/postgres,service_role=X/postgres}"
+        },
+        {
+          "signature": "record_channel_hub_attachment_failure(uuid,bigint,uuid,text,boolean)",
+          "definition": "CREATE OR REPLACE FUNCTION public.record_channel_hub_attachment_failure(p_stage_id uuid, p_actor_user_id bigint, p_action_id uuid, p_failure_category text, p_terminal boolean)\n RETURNS TABLE(stage_id uuid, actor_user_id bigint, verse_id bigint, room_id bigint, channel_id bigint, action_id uuid, ordinal smallint, storage_bucket text, storage_object_key text, display_name text, media_class text, mime_type text, size_bytes bigint, sha256 text, stage_status text, expires_at timestamp with time zone, committed_message_id uuid, replayed boolean)\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\r\nDECLARE v_stage public.channel_hub_attachment_stages%ROWTYPE;\r\nBEGIN\r\n  IF p_failure_category IS NULL OR length(p_failure_category) NOT BETWEEN 1 AND 64 THEN\r\n    RAISE EXCEPTION USING ERRCODE='R4B03', MESSAGE='channel_hub_attachment_invalid';\r\n  END IF;\r\n  SELECT s.* INTO v_stage FROM public.channel_hub_attachment_stages s\r\n   WHERE s.id=p_stage_id AND s.actor_user_id=p_actor_user_id AND s.action_id=p_action_id FOR UPDATE;\r\n  IF NOT FOUND OR v_stage.status IN ('committed','cleaned') THEN\r\n    RAISE EXCEPTION USING ERRCODE='R4B04', MESSAGE='channel_hub_attachment_stage_unavailable';\r\n  END IF;\r\n  UPDATE public.channel_hub_attachment_stages SET\r\n    status=CASE WHEN p_terminal THEN 'failed' ELSE status END,\r\n    expires_at=CASE WHEN p_terminal THEN clock_timestamp() ELSE expires_at END,\r\n    failure_category=p_failure_category,updated_at=clock_timestamp()\r\n   WHERE id=v_stage.id RETURNING * INTO v_stage;\r\n  RETURN QUERY SELECT v_stage.id,v_stage.actor_user_id,v_stage.verse_id,v_stage.room_id,v_stage.channel_id,\r\n    v_stage.action_id,v_stage.ordinal,v_stage.storage_bucket,v_stage.storage_object_key,v_stage.display_name,\r\n    v_stage.media_class,v_stage.mime_type,v_stage.size_bytes,v_stage.sha256,v_stage.status,v_stage.expires_at,\r\n    v_stage.committed_message_id,false;\r\nEND $function$\n",
+          "md5": "2c42dc67a1391b56b2ad5152d868a9bc",
+          "definer": true,
+          "config": [
+            "search_path=pg_catalog, public"
+          ],
+          "acl": "{postgres=X/postgres,service_role=X/postgres}"
+        }
+      ],
+      "rowCount": 5
+    },
+    "columns": {
+      "label": "columns",
+      "ok": true,
+      "rows": [
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "column_name": "id",
+          "type": "uuid",
+          "not_null": true,
+          "default_sql": null
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "column_name": "actor_user_id",
+          "type": "bigint",
+          "not_null": true,
+          "default_sql": null
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "column_name": "verse_id",
+          "type": "bigint",
+          "not_null": true,
+          "default_sql": null
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "column_name": "room_id",
+          "type": "bigint",
+          "not_null": true,
+          "default_sql": null
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "column_name": "channel_id",
+          "type": "bigint",
+          "not_null": true,
+          "default_sql": null
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "column_name": "sender_subaccount_id",
+          "type": "bigint",
+          "not_null": true,
+          "default_sql": null
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "column_name": "action_id",
+          "type": "uuid",
+          "not_null": true,
+          "default_sql": null
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "column_name": "ordinal",
+          "type": "smallint",
+          "not_null": true,
+          "default_sql": "0"
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "column_name": "storage_provider",
+          "type": "text",
+          "not_null": true,
+          "default_sql": "'supabase'::text"
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "column_name": "storage_bucket",
+          "type": "text",
+          "not_null": true,
+          "default_sql": null
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "column_name": "storage_object_key",
+          "type": "text",
+          "not_null": true,
+          "default_sql": null
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "column_name": "display_name",
+          "type": "text",
+          "not_null": true,
+          "default_sql": null
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "column_name": "media_class",
+          "type": "text",
+          "not_null": true,
+          "default_sql": null
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "column_name": "mime_type",
+          "type": "text",
+          "not_null": true,
+          "default_sql": null
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "column_name": "size_bytes",
+          "type": "bigint",
+          "not_null": true,
+          "default_sql": null
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "column_name": "sha256",
+          "type": "text",
+          "not_null": true,
+          "default_sql": null
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "column_name": "status",
+          "type": "text",
+          "not_null": true,
+          "default_sql": "'initiated'::text"
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "column_name": "expires_at",
+          "type": "timestamp with time zone",
+          "not_null": true,
+          "default_sql": null
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "column_name": "committed_message_id",
+          "type": "uuid",
+          "not_null": false,
+          "default_sql": null
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "column_name": "failure_category",
+          "type": "text",
+          "not_null": false,
+          "default_sql": null
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "column_name": "cleanup_lease_token",
+          "type": "uuid",
+          "not_null": false,
+          "default_sql": null
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "column_name": "cleanup_lease_until",
+          "type": "timestamp with time zone",
+          "not_null": false,
+          "default_sql": null
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "column_name": "cleanup_attempts",
+          "type": "integer",
+          "not_null": true,
+          "default_sql": "0"
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "column_name": "cleanup_next_attempt_at",
+          "type": "timestamp with time zone",
+          "not_null": false,
+          "default_sql": null
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "column_name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true,
+          "default_sql": "clock_timestamp()"
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "column_name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true,
+          "default_sql": "clock_timestamp()"
+        },
+        {
+          "table_name": "known_content_clearances",
+          "column_name": "owner_user_id",
+          "type": "bigint",
+          "not_null": true,
+          "default_sql": null
+        },
+        {
+          "table_name": "known_content_clearances",
+          "column_name": "sha256",
+          "type": "text",
+          "not_null": true,
+          "default_sql": null
+        },
+        {
+          "table_name": "known_content_clearances",
+          "column_name": "matchers",
+          "type": "text",
+          "not_null": true,
+          "default_sql": null
+        },
+        {
+          "table_name": "known_content_clearances",
+          "column_name": "cleared_at",
+          "type": "timestamp with time zone",
+          "not_null": true,
+          "default_sql": "clock_timestamp()"
+        }
+      ],
+      "rowCount": 30
+    },
+    "constraints": {
+      "label": "constraints",
+      "ok": true,
+      "rows": [
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "name": "channel_hub_attachment_stages_actor_user_id_verse_id_action_key",
+          "definition": "UNIQUE (actor_user_id, verse_id, action_id, ordinal)"
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "name": "channel_hub_attachment_stages_channel_id_fkey",
+          "definition": "FOREIGN KEY (channel_id) REFERENCES verse_chat_channels(id) ON DELETE RESTRICT"
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "name": "channel_hub_attachment_stages_check",
+          "definition": "CHECK (((status = 'committed'::text) = (committed_message_id IS NOT NULL)))"
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "name": "channel_hub_attachment_stages_cleanup_attempts_check",
+          "definition": "CHECK ((cleanup_attempts >= 0))"
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "name": "channel_hub_attachment_stages_committed_message_id_fkey",
+          "definition": "FOREIGN KEY (committed_message_id) REFERENCES verse_chat_messages(id) ON DELETE RESTRICT"
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "name": "channel_hub_attachment_stages_display_name_check",
+          "definition": "CHECK (((length(display_name) >= 1) AND (length(display_name) <= 255)))"
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "name": "channel_hub_attachment_stages_failure_category_check",
+          "definition": "CHECK (((failure_category IS NULL) OR (length(failure_category) <= 64)))"
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "name": "channel_hub_attachment_stages_media_class_check",
+          "definition": "CHECK ((media_class = ANY (ARRAY['image'::text, 'document'::text])))"
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "name": "channel_hub_attachment_stages_mime_type_check",
+          "definition": "CHECK ((mime_type = ANY (ARRAY['image/jpeg'::text, 'image/png'::text, 'image/webp'::text, 'image/gif'::text, 'application/pdf'::text, 'text/plain'::text])))"
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "name": "channel_hub_attachment_stages_ordinal_slot_chk",
+          "definition": "CHECK (((ordinal >= 0) AND (ordinal <= 15)))"
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "name": "channel_hub_attachment_stages_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "name": "channel_hub_attachment_stages_room_id_fkey",
+          "definition": "FOREIGN KEY (room_id) REFERENCES verse_chat_rooms(id) ON DELETE RESTRICT"
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "name": "channel_hub_attachment_stages_sender_subaccount_id_fkey",
+          "definition": "FOREIGN KEY (sender_subaccount_id) REFERENCES verse_sub_accounts(id) ON DELETE RESTRICT"
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "name": "channel_hub_attachment_stages_sha256_check",
+          "definition": "CHECK ((sha256 ~ '^[0-9a-f]{64}$'::text))"
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "name": "channel_hub_attachment_stages_size_bytes_check",
+          "definition": "CHECK (((size_bytes >= 1) AND (size_bytes <= 50000000)))"
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "name": "channel_hub_attachment_stages_status_check",
+          "definition": "CHECK ((status = ANY (ARRAY['initiated'::text, 'uploaded'::text, 'verified'::text, 'committed'::text, 'cleanup_pending'::text, 'cleaned'::text, 'failed'::text])))"
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "name": "channel_hub_attachment_stages_storage_bucket_check",
+          "definition": "CHECK (((length(storage_bucket) >= 1) AND (length(storage_bucket) <= 128)))"
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "name": "channel_hub_attachment_stages_storage_object_key_check",
+          "definition": "CHECK ((storage_object_key ~ '^channel-hub/stages/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[0-9a-f]{32}$'::text))"
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "name": "channel_hub_attachment_stages_storage_object_key_key",
+          "definition": "UNIQUE (storage_object_key)"
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "name": "channel_hub_attachment_stages_storage_provider_check",
+          "definition": "CHECK ((storage_provider = 'supabase'::text))"
+        },
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "name": "channel_hub_attachment_stages_verse_id_fkey",
+          "definition": "FOREIGN KEY (verse_id) REFERENCES verses(verse_id) ON DELETE CASCADE"
+        },
+        {
+          "table_name": "known_content_clearances",
+          "name": "known_content_clearances_matchers",
+          "definition": "CHECK ((matchers ~ '^[a-z0-9_.:@,-]{1,200}$'::text))"
+        },
+        {
+          "table_name": "known_content_clearances",
+          "name": "known_content_clearances_owner_user_id_fkey",
+          "definition": "FOREIGN KEY (owner_user_id) REFERENCES rora(id) ON DELETE CASCADE"
+        },
+        {
+          "table_name": "known_content_clearances",
+          "name": "known_content_clearances_pkey",
+          "definition": "PRIMARY KEY (owner_user_id, sha256, matchers)"
+        },
+        {
+          "table_name": "known_content_clearances",
+          "name": "known_content_clearances_sha",
+          "definition": "CHECK ((sha256 ~ '^[a-f0-9]{64}$'::text))"
+        }
+      ],
+      "rowCount": 25
+    },
+    "tables": {
+      "label": "tables",
+      "ok": true,
+      "rows": [
+        {
+          "table_name": "channel_hub_attachment_stages",
+          "rls": true,
+          "force_rls": true,
+          "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+        },
+        {
+          "table_name": "known_content_clearances",
+          "rls": true,
+          "force_rls": false,
+          "acl": "{postgres=arwdDxtm/postgres}"
+        }
+      ],
+      "rowCount": 2
+    }
+  }
+}

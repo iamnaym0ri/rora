@@ -58,7 +58,7 @@ function authority() {
   };
 }
 
-function serviceHarness({ replay = false, storedBytes = null, uploadError = null, downloadError = null, moderationVisibility = "full" } = {}) {
+function serviceHarness({ replay = false, storedBytes = null, uploadError = null, downloadError = null, moderationVisibility = "full", withheld = false } = {}) {
   const calls = [];
   let allocated = null;
   const model = {
@@ -100,6 +100,8 @@ function serviceHarness({ replay = false, storedBytes = null, uploadError = null
     async getActiveRecipeInstance() { calls.push(["recipe"]); return { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", recipe_key: "channel_hub", status: "active" }; },
     model,
     storage,
+    isWithheld: async () => withheld,
+    enqueuePrescreen: async () => {},
     async moderationFilter(messages) {
       calls.push(["moderation"]);
       if (moderationVisibility === "omitted") return [];
@@ -220,6 +222,13 @@ await test("signed access occurs only after exact read and moderation authority"
     (error) => error.code === "CHANNEL_HUB_ATTACHMENT_NOT_FOUND",
   );
   assert.equal(denied.calls.some(([name]) => name === "storage_sign"), false);
+});
+
+await test("withheld objects never receive signed access", async () => {
+  const { service, calls } = serviceHarness({ withheld: true });
+  await assert.rejects(service.access({ actorUserId: 5, pathVerseId: 41, messageId: MESSAGE, attachmentId: ATTACHMENT }),
+    error => error.code === "CHANNEL_HUB_ATTACHMENT_NOT_FOUND");
+  assert.equal(calls.some(([name]) => name === "storage_sign"), false);
 });
 
 await test("message projection exposes metadata only after moderation-safe visibility", async () => {

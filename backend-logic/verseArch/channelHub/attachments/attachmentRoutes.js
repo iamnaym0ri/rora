@@ -5,19 +5,22 @@ import { validate } from "../../../middlewares/validate.js";
 import { rateLimitKeyed } from "../../../shared/rateLimit.js";
 import { attachVerseRuntimeContext } from "../../shared/verseRuntimeContext.js";
 import { declareRoute } from "../../configCore/routeCapabilityRegistry.js";
-import { channelHubAttachmentStageRequestSchema } from "./attachmentSchemas.js";
+import { channelHubAttachmentStageRequestSchema, channelHubProviderGifStageRequestSchema } from "./attachmentSchemas.js";
 import {
   accessChannelHubAttachment,
   contentChannelHubAttachment,
   stageChannelHubAttachment,
+  stageChannelHubProviderGif,
 } from "./attachmentHandler.js";
 
+export const CHANNEL_HUB_PROVIDER_GIF_STAGE_ROUTE = "/:id/channel-hub/attachments/provider-gif";
 export const CHANNEL_HUB_ATTACHMENT_STAGE_ROUTE = "/:id/channel-hub/attachments/stage";
 export const CHANNEL_HUB_ATTACHMENT_ACCESS_ROUTE = "/:id/channel-hub/messages/:messageId/attachments/:attachmentId/access";
 // The byte route. Same authority, same shape, one segment further on — the
 // receipt names it and the browser fetches it with its session.
 export const CHANNEL_HUB_ATTACHMENT_CONTENT_ROUTE = "/:id/channel-hub/messages/:messageId/attachments/:attachmentId/content";
 
+declareRoute({ method: "POST", path: CHANNEL_HUB_PROVIDER_GIF_STAGE_ROUTE, classification: "auth_only" });
 declareRoute({ method: "POST", path: CHANNEL_HUB_ATTACHMENT_STAGE_ROUTE, classification: "auth_only" });
 declareRoute({ method: "GET", path: CHANNEL_HUB_ATTACHMENT_ACCESS_ROUTE, classification: "auth_only" });
 declareRoute({ method: "GET", path: CHANNEL_HUB_ATTACHMENT_CONTENT_ROUTE, classification: "auth_only" });
@@ -36,6 +39,14 @@ function attachmentRateLimit({ prefix, limit }) {
 }
 
 const router = express.Router();
+router.post(
+  CHANNEL_HUB_PROVIDER_GIF_STAGE_ROUTE,
+  requireAuth,
+  attachmentRateLimit({ prefix: "vchat-attachment-stage", limit: 20 }),
+  validate(channelHubProviderGifStageRequestSchema),
+  attachVerseRuntimeContext,
+  stageChannelHubProviderGif,
+);
 router.post(
   CHANNEL_HUB_ATTACHMENT_STAGE_ROUTE,
   requireAuth,

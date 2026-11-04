@@ -1,3 +1,6 @@
+import { fetchVerifiedProviderGif, verifiedProviderGifSource, allowlistedGifUrl } from '../../../shared/externalMediaImport.js';
+import { isTypedMediaError } from '../../../shared/mediaErrors.js';
+import { providerGifMatchers } from '../../../mediaArch/knownContent/providerGifClearance.js';
 import { RecipeCompatibilityError } from "../../shared/recipeCompatibilityGate.js";
 import {prepareMessageAttachmentBytes,inspectMessageAttachmentBytes} from '../../../shared/uploadBytes.js';
 import { admitKnownContent } from '../../../mediaArch/knownContent/admissionStage.js';
@@ -17,6 +20,7 @@ import {
 } from "./attachmentInspection.js";
 import {
   channelHubAttachmentStageReceiptSchema,
+  channelHubProviderGifStageRequestSchema,
   channelHubAttachmentStageRequestSchema,
 } from "./attachmentSchemas.js";
 import {
@@ -46,6 +50,7 @@ function mapError(error) {
   if (error instanceof ChannelHubAttachmentError
       || error instanceof ChannelHubChatAuthorityError
       || error instanceof AttachmentInspectionError) return error;
+  if (isTypedMediaError(error)) return new ChannelHubAttachmentError(error.code, error.status, error.message, { retryable: error.status === 503 });
   if (error?.code === DB_CONFLICT) {
     return new ChannelHubAttachmentError("CHANNEL_HUB_ATTACHMENT_ACTION_CONFLICT", 409, "This attachment action conflicts with its original file");
   }
@@ -97,15 +102,66 @@ export function createChannelHubAttachmentService({
   // CS6-PRESEND-1 part B: the L2 prescreen queue (never throws).
   enqueuePrescreen = enqueueMediaPrescreen,
   isWithheld = isMediaObjectWithheld,
+  fetchGif = fetchVerifiedProviderGif,
 } = {}) {
   if (typeof resolveAuthority !== "function") throw new TypeError("Attachment staging requires chat authority");
   if (typeof getActiveRecipeInstance !== "function") throw new TypeError("Attachment staging requires recipe identity");
   if (!model || typeof model.allocateStage !== "function") throw new TypeError("Attachment staging requires a model");
   if (!storage || typeof storage.upload !== "function") throw new TypeError("Attachment staging requires private storage");
 
+  const providerRequests = new WeakMap();
+  async function authorize(actorId, verseId, parsed) {
+    const authority = await resolveAuthority({
+      requestVerseId: verseId,
+      actorUserId: actorId,
+      roomId: parsed.roomId,
+      channelId: parsed.channelId,
+      action: "write",
+      requireChannel: true,
+    });
+    const instance = await getActiveRecipeInstance(verseId);
+    if (!instance || instance.status !== "active" || instance.recipe_key !== "channel_hub") {
+      throw new ChannelHubAttachmentError("CHAT_TARGET_UNAVAILABLE", 404, "Chat target unavailable");
+    }
+    if (authority.channel?.recipe_instance_id != null
+      && String(authority.channel.recipe_instance_id) !== String(instance.id)) {
+      throw new ChannelHubAttachmentError("CHAT_TARGET_UNAVAILABLE", 404, "Chat target unavailable");
+    }
+    return authority;
+  }
+
   // Named, then frozen: `access` delegates to `resolveAccessTarget`, and a
   // caller that destructures the service must still get a working method.
   const service = {
+    async stageProviderGif({ actorUserId, pathVerseId, request } = {}) {
+      try {
+        const actorId = normalizeChatNumericId(actorUserId), verseId = normalizeChatNumericId(pathVerseId);
+        const validation = channelHubProviderGifStageRequestSchema.safeParse(request);
+        if (!validation.success) {
+          throw new ChannelHubAttachmentError("CHANNEL_HUB_ATTACHMENT_INVALID", 400, "Invalid attachment request");
+        }
+        const parsed = validation.data;
+        if (!allowlistedGifUrl(parsed.gif.url, parsed.gif.provider)) {
+          throw new ChannelHubAttachmentError("external_media_unverified", 400, "Choose a GIF from Rora's GIF search");
+        }
+        const authority = await authorize(actorId, verseId, parsed);
+        const requestHash = crypto.createHash("sha256").update(JSON.stringify(parsed.gif)).digest("hex");
+        // Read before provider access. Unknown read/authority is never absence.
+        const old = await model.readProviderStage({ actorUserId: actorId, verseId,
+          roomId: parsed.roomId, channelId: parsed.channelId, senderSubaccountId: Number(authority.senderSubaccount.id),
+          actionKey: parsed.actionKey, ordinal: parsed.ordinal, requestHash });
+        if (old && ["verified", "committed"].includes(old.status)) return receipt(old);
+        const file = await fetchGif(parsed.gif);
+        const source = verifiedProviderGifSource(file);
+        if (!source || source.provider !== parsed.gif.provider || source.providerId !== parsed.gif.providerId) {
+          throw new ChannelHubAttachmentError("external_media_unverified", 400, "Choose a GIF from Rora's GIF search");
+        }
+        providerRequests.set(file, requestHash);
+        const { gif, ...stageRequest } = parsed;
+        try { return await service.stage({ actorUserId: actorId, pathVerseId: verseId, request: stageRequest, file }); }
+        finally { providerRequests.delete(file); }
+      } catch (error) { throw mapError(error); }
+    },
     async stage({ actorUserId, pathVerseId, request, file } = {}) {
       let actorId;
       let verseId;
@@ -126,26 +182,9 @@ export function createChannelHubAttachmentService({
       }
 
       let authority;
-      try {
-        authority = await resolveAuthority({
-          requestVerseId: verseId,
-          actorUserId: actorId,
-          roomId: parsed.roomId,
-          channelId: parsed.channelId,
-          action: "write",
-          requireChannel: true,
-        });
-        const instance = await getActiveRecipeInstance(verseId);
-        if (!instance || instance.status !== "active" || instance.recipe_key !== "channel_hub") {
-          throw new ChannelHubAttachmentError("CHAT_TARGET_UNAVAILABLE", 404, "Chat target unavailable");
-        }
-        if (authority.channel?.recipe_instance_id != null
-          && String(authority.channel.recipe_instance_id) !== String(instance.id)) {
-          throw new ChannelHubAttachmentError("CHAT_TARGET_UNAVAILABLE", 404, "Chat target unavailable");
-        }
-      } catch (error) {
-        throw mapError(error);
-      }
+      try { authority = await authorize(actorId, verseId, parsed); } catch (error) { throw mapError(error); }
+      const source = providerRequests.has(file) ? verifiedProviderGifSource(file) : null;
+      const requestHash = source ? providerRequests.get(file) : null;
 
       // CHILD-SAFETY-L1 (pipeline L1 / D2-L5; iMac review PS-SAFE-API-709): the
       // non-transforming checks, then the known-content check on the ORIGINAL
@@ -175,7 +214,10 @@ export function createChannelHubAttachmentService({
       const objectKey = `channel-hub/stages/${stageId}/${crypto.randomBytes(16).toString("hex")}`;
       let stage;
       try {
-        stage = await model.allocateStage({
+        const proof = source ? { v: 1, requestHash, provider: source.provider, providerId: source.providerId,
+          sourceSha256: source.sourceSha256, sha256: inspected.sha256, mimeType: inspected.mimeType,
+          sizeBytes: inspected.sizeBytes, matchers: providerGifMatchers(known) } : null;
+        stage = await (proof ? model.allocateProviderStage : model.allocateStage)({
           stageId,
           actorUserId: actorId,
           verseId,
@@ -187,6 +229,7 @@ export function createChannelHubAttachmentService({
           bucket: channelHubPrivateBucket(),
           objectKey,
           ...inspected,
+          ...(proof ? {proof} : {}),
         });
         if (stage?.status === "committed" || stage?.status === "verified") return receipt(stage);
       } catch (error) {
@@ -270,7 +313,7 @@ export function createChannelHubAttachmentService({
       }
       // CS6-PRESEND-1 part B (cs6-presend; migration 23): this stage is stored, verified and L1-cleared before Send:
       // queue the L2 prescreen of the stored bytes for their owner. Never fails the attachment.
-      await enqueuePrescreen({ ownerId: Number(actorId), sha256: storedInspection.sha256, bucket: stage.bucket, objectKey: stage.objectKey,
+      if (!source) await enqueuePrescreen({ ownerId: Number(actorId), sha256: storedInspection.sha256, bucket: stage.bucket, objectKey: stage.objectKey,
         mime: storedInspection.mimeType, mediaClass: partClass, surface: "channel_hub", stageExpiresAt: stage.expiresAt });
       try {
         return receipt(stage);

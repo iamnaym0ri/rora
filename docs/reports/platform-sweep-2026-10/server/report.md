@@ -602,3 +602,17 @@ recorded. One worker legal binding refreshed; no client/native/UI change.
 Next: Hub/comments, then remaining package. No live/installed claim.
 Report: release-2-2-5-gif-mixed.md; resume in context.md.
 MAIN UI TOUCHED:none; social delta0; skills:none.
+
+
+## 2.2.5 W-10 Hub provider staging checkpoint (4 November UTC)
+
+PS-FUNC-API-073 remains OPEN/partial. The JSON provider stage route reads current
+receipts before provider access, binds private provenance and L1 to canonical
+Hub stages, and retains existing private storage/retry/receipt behavior.
+Migration34 is additive and preapproved, applied only on disposable Postgres.
+21 Vitest,15 ordinary lifecycle and16 database checks pass, including runtime
+identity, raw-stage isolation, actual authority/writers, concurrency and nonempty
+lock-first rollback/reapply. Four own legal bindings refreshed. Hub send consumer
+and comments remain; client gate stays false. No live/installed claim.
+Full report/grant entry: release-2-2-5-hub-gif-stage.md. Resume: context.md.
+MAIN UI TOUCHED:none; social delta0; skills:none.

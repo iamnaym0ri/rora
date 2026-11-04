@@ -4,47 +4,59 @@ Read this first after a fresh session/retry. Check whether the task handoff is
 already delivered before any mutation. If work is complete, publish only the
 owed handoff and stop.
 
-## 1. RESUME HERE — 2.2.5 W-10 mixed-provider checkpoint
+## 1. RESUME HERE — 2.2.5 W-10 Hub provider staging checkpoint
 
-Current task `server-fix-continue`, execution `server-mw1d24dr-2wfbx`, attempt1.
-Base/input and last delivered server-work #1886 (`e066dad9-fc4e-45a3-8986-4e05fc90c3e5`)
-= `7b7ffd6c384a27fac384fd246d4a84fc632cc174`. Clean start, exact input fetched;
-6/6 hashes match; SSH push dry-run passed. Inbox read once through1887.
-Android#1884 source5ad07210595f3da63042d0977419ff92272d7320 changes W-21 only,
-no binding fold requested. Current handoff owed on commit containing this context.
+Current task `server-fix-continue`, execution `server-mw1donrk-wiqqr`, attempt1.
+Base/input and last delivered server-work #1890 (`7be61f76-df3a-4602-9d2d-b4e9a4270ac7`)
+= `0fab51d259588406b52d12af10b7585466f6ff63`. Clean start, exact input fetched;
+11/11 hashes match; SSH push dry-run passed. Inbox read once through1891.
+Android#1888 sourcebb90a9d63103c8da7ae4df2873a1053f8aca31da changes W-23 only;
+no binding request. Current handoff owed on commit containing this context.
 
-Migration33 + worker now isolate verified provider GIFs within mixed Main/Look
-Into admissions. DB canonical owner/stage/object/L1 proof is read before any
-fetch/classification, then rechecked by actual apply/release functions. Provider
-records carry identity + providerGifL1:true, empty capabilities; only ordinary
-media decides the assessment. One-to-one coverage, same-digest object separation,
-canonical class requirements and proof expiry/deletion/match are fenced. Expiry
-inside apply rolls back assessment/job completion for retry. Ordinary media,
-text, human/explicit holds and receipts remain. Pure-provider32 stays immediate
-and assessment-free. No new client contract or gate is enabled.
+Hub JSON provider staging and migration34 are implemented as a prerequisite.
+Existing envelope/receipt unchanged. Current authority + receipt read precedes
+provider fetch; completed retry never re-fetches or reuploads. Configured by-ID
+provenance binds original L1 and stored bytes to actor/Verse/action/target/slot.
+Atomic allocation cannot promote raw stages; private storage and existing
+upload/read-back writers retained. Provider stage skips pick-time L2; ordinary
+uploads retain it. Hub SEND admission/release consumer is NOT implemented yet:
+no immediate Hub delivery claim; client gate stays false. Committed stage replay
+is historical truth, not renewed eligibility or permission to send again.
 
-15/15 disposable PostgreSQL17 checks,10 new worker checks within7/7 CI proof files,
-5/5 existing released-job controls PASS. Actual input worker gap reproduced with
-isolated recorders (before.txt). Fresh audit-role READ ONLY captures3 function
-schemas/ACL/config/definitions plus five new helper names absent; queries in
-catalog.json and helper-catalog.json. SQL33 applied/rolled back
-only on disposable DB. No new table; runtime worker/service reads proven.
-One worker binding refreshed;357 valid, activation/deploy guards false.
-No build/install/production write/deploy/env/user email/social action.
-MAIN UI TOUCHED:none; skills:none. Report release-2-2-5-gif-mixed.md and evidence/
-release-2-2-5-gif-mixed/. Prior #1886 response/outbox implementation and204 Vitest/
-37 node proof carry unchanged; do not redo.
+21/21 Vitest (15 new Hub +6 provider provenance),15/15 ordinary lifecycle,
+16/16 disposable PostgreSQL17 checks PASS. Five actual captured Hub functions,
+30 columns/25 constraints, current authority and runtime service_role RPC reads;
+known-match/expiry/identity/conflict/race and lock-first nonempty rollback proof.
+Account-availability and authority dependency tables are isolated fixtures.
+Old lifecycle fixture now isolates object-fence/prescreen boundaries; added
+withheld-denial negative control. No product access change. SQL malformed-proof
+helper guard corrected after reproduced digest-error test.
 
-W-10 / PS-FUNC-API-073 remains OPEN/partial: next Hub provider stage/send and
-comment routes. No installed/live claim.31/32/33 await owner combined grant;
-33 BEFORE updated worker. Roll back worker first, then33; no row loss. Full
-sensitivity, locks, hashes, runtime reads and verification steps in new report.
-Client HUB_PROVIDER_GIF_RELEASE.enabled=false carries. Align public wording.
+Fresh rora_audit_ro READ ONLY catalog in evidence/release-2-2-5-hub-gif-stage/;
+no production write. Migration34 applied/rolled back on disposable DB only.
+Grant order31→32→33→34→future Hub consumer; API after migrations. Rollback new
+API/dependent consumer before34. No new table, grants on existing tables, row
+backfill or deletion. Preserve nullable proof column and rows on rollback.
+Four own legal bindings refreshed/357 valid, activation/deploy guards false.
+No build/install/deploy/env/user email/social action. MAIN UI TOUCHED:none;
+skills:none. Report release-2-2-5-hub-gif-stage.md. W-10 / PS-FUNC-API-073 stays
+OPEN/partial; other installed/live receipts and independent verdicts carry.
 
-Owed: ONE server-work, dedup `server-225-gif-mixed-mw1d24dr`; then end. Retry
-checks board/remote first. No release/assembly gate advanced. ios-review#1874
+Owed: ONE server-work, dedup `server-225-hub-gif-stage-mw1donrk`; then end. Retry
+checks board/remote first. No assembly/release gate advanced. ios-review#1874
 on d2c298e7 carries; W-06 www200 and ONE final iPhone parity remain pending.
-Live/phones remain R2.2.4.
+Live/phones remain R2.2.4. Do not redo unchanged predecessor proofs below.
+
+### Carried mixed-provider and response checkpoints
+
+0fab51d25/migration33 + worker isolate verified provider GIFs within mixed
+Main/Look Into admissions. Canonical database proof rechecked at apply/release;
+provider records use empty capabilities, never fabricated assessment. Ordinary
+assessment/text/human holds stay; proof loss rolls back completion for retry.
+15 PG,10 new worker checks within7 CI files,5 released controls PASS.
+7b7ffd6c/#1886 fresh API current-message projection correlates release/owner/
+subject/admission/revision; revoked/unknown reads remain unknown without resend.
+Existing outbox wakes recipient effects.204 Vitest/37 node proof carry unchanged.
 
 ### Carried provenance and database checkpoints
 
@@ -75,7 +87,7 @@ No fabricated assessment. Migration33 builds on these checkpoints; do not redo u
 
 1. Finish W-10 before later work:31 provenance and32 pure-provider DM database
    release plus fresh API projection/outbox wake and33 mixed-object isolation are
-   implemented; do not redo them. Continue with Hub provider stage/send and five comment /gif routes from walkthrough-225-contract.
+   implemented; do not redo them. Hub provider stage34 is implemented. Next implement its admission/release consumer and five comment /gif routes from walkthrough-225-contract.
    Preserve receipt-first recovery, known-match fences, private ownership and
    explicit policy holds. Do not fabricate a Vision assessment. Any further
    migration remains preapproved, disposable-proven, owner-grant applied only.
@@ -112,8 +124,8 @@ R77f4db665 combines server f6b4e0fb and client d90d4f01/product938dbc1c; native
 activationAllowed=false. No binding request outstanding. Exact-R ten required
 CI jobs green in #1839 carry; no historical tests rerun.
 
-Role branch: server/platform-sweep-22-r; current mixed-object chunk builds on7b7ffd6c
-(#1886 response checkpoint after #1882 database, #1880 provenance and #1872). Live source is still R77f4db665. Carried remote prod-pin=R;
+Role branch: server/platform-sweep-22-r; current Hub stage chunk builds on0fab51d25
+(#1890 mixed worker after #1886 responses, #1882 database and #1880 provenance). Live source is still R77f4db665. Carried remote prod-pin=R;
 main=b4642c052118e47f296f9373b494e0deb673d1ae unchanged at reconciliation.
 Vercel guard false. Operator receipt501558f6 carries API8876b7ef sole active,
 worker8cba9d56 unchanged, pin build b8551e41 SKIPPED, web dpl_DVK1M on all three

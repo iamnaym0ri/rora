@@ -1,0 +1,11 @@
+BASE 0fab51d259588406b52d12af10b7585466f6ff63; exact input fetch + SSH push dry-run PASS at start;11/11 input artifact hashes MATCH.
+21/21 Vitest in2 files PASS:15 Hub provider tests +6 provider provenance regressions.
+15/15 ordinary Hub lifecycle checks PASS; object-fence/prescreen edges isolated and withheld-access negative control added; no product access change.
+16/16 disposable PostgreSQL17 checks PASS, actual captured allocator/authority/mark writers; runtime service_role; anonymous/authenticated denied; nonempty concurrent UPDATE/lock-first rollback/reapply.
+Production READ ONLY rora_audit_ro:5 functions,30 columns,25 constraints,2 tables;4 new helper names and new column absent. Exact queries/definitions in catalog.json. No live migration applied.
+Legal artifact integrity:357 bindings valid,activationAllowed=false; exactly4 own backend bindings refreshed. No android binding request due/folded.
+All3 Vercel git.deploymentEnabled guards=false.
+No build/install/dependency change/deploy/env/user email/production write/social action; MAIN UI TOUCHED:none.
+Syntax/JSON for changed files and git diff whitespace checks PASS.
+Explicit changed-file secret scan:23 files,0 findings.
+Final base-to-index whitespace check PASS.

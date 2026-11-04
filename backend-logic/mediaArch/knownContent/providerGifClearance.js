@@ -3,14 +3,18 @@
 // neither provider metadata on a request nor this module skips any screening.
 import { mediaError } from '../../shared/mediaErrors.js';
 
-export async function recordProviderGifClearance({ source, known, staged, ownerId }, { db }) {
-  if (!source) return;
+export function providerGifMatchers(known) {
   const providers = known?.providers;
   if (known?.scanned !== true || !Array.isArray(providers) || !providers.length
       || providers.some(p => typeof p !== 'string' || !/^[a-z0-9_.@-]{1,80}$/.test(p))) {
     throw mediaError('media_upload_transient', { reason: 'provider_clearance_unavailable' });
   }
-  const matchers = `v1:${[...new Set(providers)].sort().join(',')}`;
+  return `v1:${[...new Set(providers)].sort().join(',')}`;
+}
+
+export async function recordProviderGifClearance({ source, known, staged, ownerId }, { db }) {
+  if (!source) return;
+  const matchers = providerGifMatchers(known);
   try {
     const { data, error } = await db.rpc('record_provider_gif_clearance_v1', {
       p_stage: staged.stageId, p_owner: Number(ownerId), p_provider: source.provider,

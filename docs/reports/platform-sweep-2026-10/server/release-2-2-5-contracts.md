@@ -276,3 +276,22 @@ Skills used: none. No build/install/migration/deploy/env/user-email action.
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-contracts.md
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-contract.json
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-fixtures.json
+
+
+## W-10 Hub staging implementation checkpoint (4 November UTC)
+
+The JSON Hub stage route and migration34 implement the previously published
+stage envelope and unchanged receipt. Tested against android bb90a9d6's
+`providerGifAttachment` / `reliableSendTransport` body. Provider IDs follow the
+existing verified importer grammar `[A-Za-z0-9_-]{1,100}`; `id` remains an alias,
+and simultaneous aliases must agree. Nullable/omitted dimensions are accepted.
+A receipt is read before any repeat provider fetch. The normalized descriptor,
+actor, Verse, room, channel, persona and ordinal remain bound to the action.
+Unknown read outcomes are errors, never an instruction to send again.
+
+This is a staging prerequisite only. Hub admission/release and comment routes
+remain pending; `HUB_PROVIDER_GIF_RELEASE.enabled=false` must remain until the
+complete reviewed combined release. The stage receipt proves a verified stored
+attachment, not delivery or exemption at Send. Report and fixtures:
+`release-2-2-5-hub-gif-stage.md`, `backend-logic/tests/hubProviderGifStage.test.mjs`
+and `hubProviderGifStage.pgproof.mjs`. No contract version change is needed.
