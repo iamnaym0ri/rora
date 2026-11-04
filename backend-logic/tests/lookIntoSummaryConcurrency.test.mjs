@@ -725,15 +725,15 @@ describe('W-09 shared DM discovery', () => {
     h.tables.dm_threads.push({id:'wrong-medium',verse_type:'aesthetic_club'});
     h.tables.dm_members.push({subaccount_id:212,thread_id:'wrong-medium'}, {subaccount_id:203,thread_id:'wrong-medium'});
     h.tables.dm_threads.find(t=>t.id===threadIdOf(SEAT_BY_ID.get(205))).verse_type='car';
-    const {response,total}=await readBoth();expect(response.statusCode).toBe(200);expect(total).toBe(0);
+    const {response,total}=await readBoth();expect(response.statusCode).toBe(200);expect(total).toBe(8);
     expect(dmRows(response.body).map(s=>s.subaccountId)).toEqual([210]);
     expect(response.body.summaries.some(s=>s.subaccountId===212)).toBe(false);
     const countedSeats=h.calls.filter(c=>c.table==='rpc:dm_thread_unread_counts_v1').map(c=>c.ops[0][1]);
     expect(countedSeats).toEqual([210,210]);
   });
-  it('aggregate discovery does not hydrate previews, profiles or recipe content',async()=>{
-    resetAuto();expect(await countUnreadLookInto(USER)).toBe(6);
-    expect(h.adapter).not.toHaveBeenCalled();
+  it('aggregate skips DM previews/profiles and work-discussion fetches, reusing only listed channel targets',async()=>{
+    resetAuto();expect(await countUnreadLookInto(USER)).toBe(14);
+    expect(h.adapter.mock.calls.map(([args])=>args.subaccount.id)).toEqual([201,204,208]);
     for(const call of h.calls){
       expect(call.table).not.toBe('dm_messages');
       const selected=call.ops.find(([op])=>op==='select')?.[1]||'';
@@ -784,5 +784,44 @@ describe('W-09 shared DM discovery', () => {
     resetAuto();const run=startRequest();await run.promise;expect(run.res.statusCode).toBe(500);
     resetAuto();await expect(countUnreadLookInto(USER)).rejects.toBeDefined();
     expect(h.calls.some(c=>c.table==='rpc:dm_thread_unread_counts_v1')).toBe(false);
+  });
+});
+
+
+describe('W-09 known message totals across the existing rails', () => {
+  const resetAuto = () => { h.work.reset(); h.work.auto = true; };
+  it('mixed DM and Hub target counts sum identically in rows and the section total', async () => {
+    resetAuto(); const run = startRequest(); await run.promise;
+    expect(run.res.statusCode).toBe(200);
+    const rows = run.res.body.summaries;
+    expect(rows.reduce((sum, row) => sum + row.unreadCount, 0)).toBe(14);
+    for (const row of rows) {
+      expect(row.targets.reduce((sum, target) => sum + target.unreadCount, 0)).toBe(row.unreadCount);
+    }
+    resetAuto(); expect(await countUnreadLookInto(USER)).toBe(14);
+  });
+  it('a channel read-marker change reflected by the adapter updates row and total together', async () => {
+    const original = h.targetFor;
+    h.targetFor = id => ({ ...original(id), unreadCount: 0 });
+    resetAuto(); const run = startRequest(); await run.promise;
+    expect(run.res.body.summaries.reduce((sum,row)=>sum+row.unreadCount,0)).toBe(6);
+    resetAuto(); expect(await countUnreadLookInto(USER)).toBe(6);
+  });
+  it('a failed channel rail rejects the aggregate, so the summary handler can mark it unavailable', async () => {
+    h.failingAdapterSeats.add(204);
+    resetAuto(); await expect(countUnreadLookInto(USER)).rejects.toThrow('synthetic adapter failure');
+  });
+  it('work-discussion dependencies are not called to invent a count without a read marker', async () => {
+    h.failingAdapterSeats.add(203); h.failingAdapterSeats.add(206); h.failingAdapterSeats.add(209);
+    resetAuto(); expect(await countUnreadLookInto(USER)).toBe(14);
+    expect(h.adapter.mock.calls.map(([args])=>args.profile.medium)).toEqual(['channel','channel','channel']);
+  });
+  it.each([null, -1, 1.5, Number.MAX_SAFE_INTEGER])('malformed native row count or overflowing total %s refuses fresh results', async count => {
+    const original = h.targetFor;
+    h.targetFor = id => ({ ...original(id), unreadCount: Number(id) === 204 ? count : original(id).unreadCount });
+    resetAuto(); const run = startRequest(); await run.promise;
+    // MAX_SAFE_INTEGER is individually valid, but total includes other targets.
+    if (count !== Number.MAX_SAFE_INTEGER) expect(run.res.statusCode).toBe(500);
+    resetAuto(); await expect(countUnreadLookInto(USER)).rejects.toBeDefined();
   });
 });

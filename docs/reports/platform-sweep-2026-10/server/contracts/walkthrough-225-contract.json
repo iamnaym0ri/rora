@@ -1,6 +1,6 @@
 {
   "contract": "walkthrough-225",
-  "version": "walkthrough-2026-11-04.7",
+  "version": "walkthrough-2026-11-04.8",
   "status": "CONTRACT_ONLY_IMPLEMENTATION_PENDING",
   "baselineCommit": "e3465cd9caacbdc515634e5e6e85c440ac25cac8",
   "report": "../release-2-2-5-contracts.md",
@@ -214,7 +214,7 @@
       "lookInto",
       "total"
     ],
-    "unit": "unread delivered messages",
+    "unit": "known unread message counts from existing listed DM/channel surfaces and read markers",
     "additions": {
       "available": {
         "direct": "boolean",
@@ -243,7 +243,8 @@
       "dmCounterFailure": "missing function, missing/duplicate/wrong-thread result, invalid or unsafe count => unavailable; never a capped message scan"
     },
     "implementationCheckpoint": {
-      "status": "PARTIAL_NOT_RELEASE_READY",
+      "status": "BOUNDED_SERVER_SCOPE_IMPLEMENTED_REVIEW_RELEASE_PENDING",
+      "scopeAuthority": "Coordinator W-09 scope bound, 4 November 2026: existing Main DM and listed Look Into DM/channel/room surfaces only; sum known counts. No new Reader/Showcase markers or all-thread discovery engine.",
       "implemented": [
         "availability flags and measuredAt",
         "strict Main scalar result",
@@ -253,14 +254,15 @@
         "refuse row projection on dependency failure",
         "shared DM candidate discovery for row and aggregate reads",
         "complete counted paging and bounded ID batches for seats, Verse rows, DM memberships/threads and row profile hydration",
-        "complete DM target-list and row-total parity within resource budget"
+        "complete DM target-list and row-total parity within resource budget",
+        "aggregate reuses the existing authorized Channel Hub row targets and read marks",
+        "shared strict target-count summation for native rows and aggregate; bounded native seat pool6"
       ],
       "remaining": [
-        "native recipe aggregate contributions and target discovery under existing authority",
-        "Channel Hub exact delivery-aware unread aggregation",
-        "Reader/Showcase persisted read-marker/count semantics",
-        "counter SQL runtime visibility/block/lifecycle parity verification",
-        "live load and installed verification"
+        "independent review, combined owner-grant release and installed/live verification"
+      ],
+      "carriedP3": [
+        "PS-FUNC-API-081: all-history/native discovery and exact delivery-order counts beyond existing bounded channel projection; Reader/Showcase unread markers absent; no new system in this package"
       ]
     },
     "discovery": {
@@ -271,7 +273,16 @@
       "maxRowsPerCollection": 10000,
       "overBudget": "unavailable, never a successful truncated total",
       "pagination": "stable unique-key ordering with exact counts; changed count, duplicate, incomplete page or malformed count => unavailable; not a cross-query snapshot",
-      "aggregatePayload": "candidate IDs and Verse routing metadata only; no DM preview/body/profile hydration"
+      "aggregatePayload": "DM candidate IDs and Verse routing metadata only, no DM preview/body/profile hydration; native channel portion reuses the existing bounded row adapter/message projection and authority, with no work-discussion fetch"
+    },
+    "knownScope": {
+      "direct": "existing Main unread counter",
+      "lookInto": "existing DM counters plus unreadCount of each currently listed authorized channel target; room identity remains on each channel target",
+      "workDiscussions": "existing unreadCount0/canMarkReadfalse retained for compatibility; zero is an unsupported placeholder, not proof that a discussion has been read; excluded from unread total",
+      "channelLimits": "existing participation scan1000, at most24 targets per Verse, bounded wall message scan1001 rows (range0..1000); existing created_at/read-marker semantics unchanged",
+      "availability": "true means existing supported rail read succeeded; does not certify unlisted or unsupported conversation coverage. A DM or channel read failure rejects Look Into rail; numeric fallback0 plus available.lookInto=false, total sums remaining known rail.",
+      "cost": "no new discovery, schema, per-target conversation call or client fetch needed; existing batched channel model/filter once per participating Hub seat, at most6 native seats concurrent",
+      "consistency": "row and aggregate agree for stable inputs; separate HTTP reads are not an atomic snapshot"
     }
   },
   "imageSave": {

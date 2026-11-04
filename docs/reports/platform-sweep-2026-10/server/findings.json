@@ -1522,20 +1522,40 @@
     "workstream": "B",
     "surface": "api",
     "title": "W-09 unread reads conceal failures and Look Into totals diverge from authorized targets",
-    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-09 directive306, pinned 3 November 2026; walkthrough-2026-11-04.7 unread contract",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-09 directive306, pinned 3 November 2026; coordinator W-09 scope bound pinned 4 November 2026; walkthrough-2026-11-04.8",
     "severity": "P2",
     "evidence": [
       "Source at818c7200: Look Into read failure becomes zero without availability; Main null scalar coerces to zero; latest-own DM reply suppresses older unread; missing counter falls back to capped/approximate content scans.",
       "release-2-2-5-unread.md: independent availability, strict scalar and per-thread results, bounded counter batches, active/unpurged seats, removal of stale-tail heuristics and dependency error propagation implemented.",
       "evidence/release-2-2-5-unread/vitest.txt:61/61 isolated tests across3 files,53 new;13/13 Overview polling contracts;12/12 desired-contract probes,48 examples. No SQL, production or installed proof.",
       "Remaining source gaps: DM-only aggregate differs from row authority; discovery ceilings and ten-target display cap; native Hub bounded content counts, Reader/Showcase zero/read-marker gap and internal per-target failures. Counter batching test does not prove complete discovery.",
-      "release-2-2-5-unread-targets.md: shared owned-seat/Verse/medium/thread-type DM candidate model; exact-count paging500/ID batches100 with10000-row collection budget; complete DM targets[]/threads[].57/57 isolated Vitest (16 new),12/12 desired probes/49 examples;1001-seat/thread and cross-batch budget controls. No live/SQL proof."
+      "release-2-2-5-unread-targets.md: shared owned-seat/Verse/medium/thread-type DM candidate model; exact-count paging500/ID batches100 with10000-row collection budget; complete DM targets[]/threads[].57/57 isolated Vitest (16 new),12/12 desired probes/49 examples;1001-seat/thread and cross-batch budget controls. No live/SQL proof.",
+      "release-2-2-5-unread-finish.md: source implements bounded W09 scope. Existing Hub target counts/read markers now included in aggregate with shared strict row summation and pool6; no new markers/discovery/SQL. 76/76 isolated tests in3files,13 new; mixed rows14 vs old aggregate6 now14, read-marker/own-latest/moderation-projection and failure controls. 12/12 probes,51 desired examples. No live or installed proof. Broader coverage carried under081 by coordinator scope decision."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "W-09"
     ],
-    "proposed_fix": "Partially implemented, not release-ready. DM candidate discovery and complete target-list/count parity implemented within bounded resource limits. Next native Hub/discussion discovery, delivery-aware counts/read markers, aggregate integration and runtime SQL visibility/block/lifecycle parity verification; then independent review, combined release and installed/live verification. No new migration or owner decision this turn.",
+    "proposed_fix": "Bounded server W09 scope implemented, pending independent review, combined owner-grant release and installed checks. Android uses existing count/selection identity fields and .6 unavailable-rail retention. W09 broader coverage (new markers/discovery/exact all-history counts) explicitly deferred under PS-FUNC-API-081; proceed to W22. No new migration.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-081",
+    "workstream": "B",
+    "surface": "api",
+    "title": "Unread coverage beyond existing listed Look Into message surfaces remains bounded or unsupported",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-09 directive306, pinned 3 November 2026; coordinator W-09 scope bound pinned 4 November 2026; walkthrough-2026-11-04.8",
+    "severity": "P3",
+    "evidence": [
+      "Source lookIntoCommunicationService.js: Hub own-history scan1000, target cap24, wall message range0..1000; created_at compared with existing channel last_read_at, not a complete delivery-order aggregate. Counts cover known listed projections, not all history or every target.",
+      "Source listWorkDiscussionTargets: Reader/Showcase keep unreadCount0/canMarkReadfalse; no persisted unread marker. Per-work read errors are omitted in the existing target projection; zero is not proof of read state.",
+      "Coordinator W09 scope bound, pinned4November2026: no new Reader/Showcase markers or all-thread discovery; total=sum known existing DM/channel/room surfaces, broader work carried P3. release-2-2-5-unread-finish.md and walkthrough.8 document this; no SQL/live/installed coverage claim."
+    ],
+    "status": "deferred",
+    "supersedes": [
+      "W-09 expanded native discovery/read-marker scope"
+    ],
+    "proposed_fix": "Carried outside2.2.5 under the coordinator scope bound. Any later expansion needs separate authorization, authority/visibility and delivery-order proofs, bounded query design and migration/disposable proofs if adding markers. Current counts remain limited to existing supported message surfaces. Runtime SQL parity and live load are unverified, not declared defects or repaired by these fixtures.",
     "owner_decision_needed": false
   }
 ]

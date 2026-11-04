@@ -740,3 +740,15 @@ walkthrough-2026-11-04.7; other package sections unchanged.1 own binding refresh
 357 valid,activationfalse. Native counts/read markers, aggregate integration and
 SQL runtime policy verification remain next before W-22. No production or social
 action. Report release-2-2-5-unread-targets.md; evidence same-name folder; context.md.
+
+
+## Release 2.2.5 W-09 bounded server completion — 4 November 2026
+
+PS-FUNC-API-080 / W09 proposed fixed-unverified; PS-FUNC-API-081 deferredP3 under
+the coordinator scope bound. Existing authorized Hub target counts now join DM
+counts in the total, with shared strict row summation and existing failure flags.
+76/76 isolated Vitest (13new),12/12 probes/51 desired examples. Mixed fixture
+rows14 vs prior aggregate6 now14. No new discovery, read-marker system, SQL or
+migration. No live/installed/owner acceptance claim. Expanded unread coverage
+is deferred; next W22. Full report: release-2-2-5-unread-finish.md and its evidence
+folder. MAIN UI TOUCHED:none; socialdelta0; skills:none; no production action.

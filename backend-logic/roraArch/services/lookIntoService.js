@@ -197,16 +197,33 @@ async function mapInOrderWithConcurrency(items, limit, fn) {
 // ─── GET /rora/main/messages/look-into ──────────────────────────────
 
 /**
- * Current DM contribution for active Look Into seats. Recipe-native aggregate
- * parity is tracked separately in W-09; this function does not fetch content.
- * Delivery/read marks, not cached thread tails, determine unread messages.
+ * Sum the existing Look Into message surfaces: DM counters and the same
+ * authorized Channel Hub targets/read marks used by the row projection.
+ * Work discussions have no unread marker and remain outside this known total.
+ * No new target discovery or per-target conversation request is introduced.
  */
 export async function countUnreadLookInto(userId) {
-  const { membershipsBySa } = await discoverLookInto(userId);
+  const { membershipsBySa, servableSubaccounts, versesById,
+    communicationBySubaccount } = await discoverLookInto(userId);
   const bySubaccount = new Map([...membershipsBySa].map(([id, members]) => [
     Number(id), members.map(m => m.thread_id),
   ]));
-  return (await dmUnreadCounts(bySubaccount)).total;
+  const dmTotal = (await dmUnreadCounts(bySubaccount)).total;
+  const channelSeats = servableSubaccounts.filter(sa => (
+    communicationBySubaccount.get(String(sa.id))?.medium === LOOK_INTO_MEDIUM.CHANNEL
+  ));
+  const channelTotals = await mapInOrderWithConcurrency(channelSeats, LOOK_INTO_SEAT_CONCURRENCY, async sa => (
+    sumTargetUnread(await listRecipeCommunicationTargets({
+      profile: communicationBySubaccount.get(String(sa.id)),
+      verse: versesById.get(Number(sa.verse_id)), subaccount: sa, userId,
+    }))
+  ));
+  return channelTotals.reduce((sum, count) => unreadCount(sum + count), dmTotal);
+}
+
+function sumTargetUnread(targets) {
+  if (!Array.isArray(targets)) throw new Error("Unread targets unavailable");
+  return targets.reduce((sum, target) => unreadCount(sum + unreadCount(target?.unreadCount)), 0);
 }
 
 // Each response fits below the provider's row ceiling. One call covers many
@@ -360,7 +377,7 @@ export async function getLookIntoSummaries(req, res) {
             accentColor: verseMeta?.accentColor,
             iconUrl: verseMeta?.iconUrl,
             subaccountId: sa.id,
-            unreadCount: targets.reduce((sum, target) => sum + Number(target?.unreadCount || 0), 0),
+            unreadCount: sumTargetUnread(targets),
             lastMessage: topTarget?.lastMessageAt
               ? {
                   senderName: topTarget.title,

@@ -1,5 +1,5 @@
 {
-  "contractVersion": "walkthrough-2026-11-04.7",
+  "contractVersion": "walkthrough-2026-11-04.8",
   "evidenceClass": "DESIRED_CONTRACT_EXAMPLES_NOT_IMPLEMENTATION_PROOFS",
   "syntheticOnly": true,
   "cases": [
@@ -827,6 +827,50 @@
         "targetCount": 11,
         "targetUnreadSum": 11,
         "dmAggregateContribution": 11
+      }
+    },
+    {
+      "id": "unread-known-dm-and-channels",
+      "section": "unread",
+      "input": {
+        "mainDm": 2,
+        "lookIntoDm": 6,
+        "listedHubChannelCounts": [
+          0,
+          3,
+          5
+        ]
+      },
+      "response": {
+        "direct": 2,
+        "lookInto": 14,
+        "total": 16,
+        "available": {
+          "direct": true,
+          "lookInto": true
+        }
+      },
+      "expected": {
+        "lookIntoRowSum": 14,
+        "newDiscovery": false,
+        "newReadMarkers": false
+      }
+    },
+    {
+      "id": "unread-work-discussion-not-measured",
+      "section": "unread",
+      "response": {
+        "targetType": "work_discussion",
+        "unreadCount": 0,
+        "capabilities": {
+          "canMarkRead": false
+        }
+      },
+      "expected": {
+        "provesRead": false,
+        "contributesToKnownTotal": false,
+        "finding": "PS-FUNC-API-081",
+        "state": "deferred"
       }
     }
   ]

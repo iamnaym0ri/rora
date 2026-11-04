@@ -94,6 +94,11 @@ check('unread totals and row sums agree; unavailable rail is not a fresh zero', 
   assert.equal(f.response.lookInto, f.rows.reduce((sum, row) => sum + row.unreadCount, 0));
   for (const row of f.rows) assert.equal(row.unreadCount, row.targets.reduce((sum, t) => sum + t.unreadCount, 0));
   assert.equal(byId('unread-rail-unavailable').expected.replaceLookIntoWithZero, false);
+  const known = byId('unread-known-dm-and-channels');
+  assert.equal(known.response.lookInto, known.input.lookIntoDm + known.input.listedHubChannelCounts.reduce((a, b) => a + b, 0));
+  assert.equal(known.response.total, known.response.direct + known.response.lookInto);
+  assert.equal(byId('unread-work-discussion-not-measured').expected.provesRead, false);
+  assert.equal(contract.unread.implementationCheckpoint.status, 'BOUNDED_SERVER_SCOPE_IMPLEMENTED_REVIEW_RELEASE_PENDING');
 });
 check('save policy fixtures keep owner-only writes and stale revision refusal', () => {
   assert.equal(byId('save-nonowner').expected.status, 403);
