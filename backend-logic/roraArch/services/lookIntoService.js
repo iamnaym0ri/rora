@@ -35,7 +35,7 @@ import {
   upsertDmMessageActivity,
   getVerseSettingsForSubAccId,
 } from "../../verseArch/verseModel.js";
-import { resolveLookIntoActor, assertLookIntoDmSendAllowed } from "./lookIntoMessageAccess.js";
+import { resolveLookIntoActor, assertLookIntoDmSendAllowed, authorizeLookIntoMessageTarget } from "./lookIntoMessageAccess.js";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
 import { parseAndValidateGif } from "./gifProxyService.js";
 import { TERMINAL_STATUS_IN_LIST } from "../../verseArch/lifecycle/verseLifecycleStatus.js";
@@ -50,6 +50,7 @@ import {
   assertMediaAdmissionReady,
   buildMediaAdmission,
   initialOwnerAdmissionView,
+  isReleasedMessageAdmission,
   logAdmission,
   ownerAdmissionView,
   withOwnerAdmission,
@@ -61,7 +62,7 @@ import { withOptionalColumn } from "../../shared/schemaCapabilities.js";
 import { afterDeliveryCursor, deliveredAtOf, deliveredBetween, orderByDelivery } from "../contracts/deliveryOrder.js";
 import { recipientWantsDmActivity, verseDmActivityDedupeKey } from "../contracts/verseDmActivity.js";
 import { latestAdmission } from "../models/mediaAdmissionModel.js";
-import { noteMediaAdmissionPending } from "./mediaReleaseDrainer.js";
+import { noteMediaAdmissionPending, wakeMediaReleaseDrainer } from "./mediaReleaseDrainer.js";
 import { afterMessageCursor } from "../contracts/messageCursor.js";
 import { listRecipeCommunicationTargets } from "./lookIntoCommunicationService.js";
 import {
@@ -969,7 +970,7 @@ export async function sendLookIntoMessage(req, res) {
       return res.status(400).json({ error: "text or attachments required" });
     }
     if (files.length > 0 || gifAttachment) {
-      return await sendHeldLookIntoMessage(req, res, { sa, threadId, verseKey, messageText, files, gifAttachment, replyToMessageId });
+      return await sendHeldLookIntoMessage(req, res, { sa, threadId, verseKey, verseId, messageText, files, gifAttachment, replyToMessageId });
     }
 
     const attachments = [];
@@ -1122,7 +1123,25 @@ async function insertHeldDmMessage({ threadId, senderSubAccId, content, attachme
   return openMessageRow({ table: "dm_messages", row: data });
 }
 
-async function sendHeldLookIntoMessage(req, res, { sa, threadId, verseKey, messageText, files, gifAttachment, replyToMessageId }) {
+// A released ledger is not itself a content projection. Re-authorize the
+// native seat/thread, then read and filter the current canonical message.
+async function releasedLookIntoMessageView({ ownerId, sa, threadId, verseKey, verseId, message, admission }) {
+  const target = await authorizeLookIntoMessageTarget({ userId: ownerId, verseKey, verseId, threadId });
+  if (Number(target.subaccountId) !== Number(sa.id)) throw mediaError("outcome_unknown");
+  const { data: current, error } = await supabase.from("dm_messages")
+    .select("id,thread_id,sender_subaccount_id,content,content_enc,media_url,media_type,media_storage_provider,media_storage_bucket,media_storage_object_key,attachments,reply_to_message_id,created_at,visible_at,media_admission,sender:verse_sub_accounts!dm_messages_sender_subaccount_id_fkey(id,profiledata)")
+    .eq("id", message.id).eq("thread_id", threadId).eq("sender_subaccount_id", sa.id).maybeSingle();
+  if (error || !current || String(current.id) !== String(message.id) || String(current.thread_id) !== String(threadId)
+    || Number(current.sender_subaccount_id) !== Number(sa.id)
+    || typeof current.visible_at !== "string" || !Number.isFinite(Date.parse(current.visible_at))
+    || !isReleasedMessageAdmission(admission, { subjectType: ADMISSION_SUBJECTS.VERSE_DM_MESSAGE,
+      subjectId: current.id, ownerId, envelope: current.media_admission })) throw mediaError("outcome_unknown");
+  const [view] = await filterVerseDmMessages([normalizeMessage(openMessageRow({ table: "dm_messages", row: current }))], ownerId);
+  if (!view) throw mediaError("outcome_unknown");
+  return view;
+}
+
+async function sendHeldLookIntoMessage(req, res, { sa, threadId, verseKey, verseId, messageText, files, gifAttachment, replyToMessageId }) {
   const ownerId = Number(req.user?.id || req.session?.user?.id);
   let phase = "prepare";
   const objects = [];
@@ -1151,7 +1170,11 @@ async function sendHeldLookIntoMessage(req, res, { sa, threadId, verseKey, messa
       threadId, senderSubAccId: sa.id, content: messageText, attachments, replyToMessageId, mediaAdmission,
     });
     phase = "committed";
-    if (Object.prototype.hasOwnProperty.call(message, "visible_at") && message.visible_at !== null) {
+    const admission = await latestAdmission(ADMISSION_SUBJECTS.VERSE_DM_MESSAGE, message.id);
+    const released = isReleasedMessageAdmission(admission, { subjectType: ADMISSION_SUBJECTS.VERSE_DM_MESSAGE,
+      subjectId: message.id, ownerId, envelope: message.media_admission });
+    if (admission?.state === "released" && !released) throw mediaError("outcome_unknown");
+    if (!released && Object.prototype.hasOwnProperty.call(message, "visible_at") && message.visible_at !== null) {
       // The schema did not hold it: withdraw rather than leave it visible.
       logger.error({ context: "media.admission.not_enforced", surface: "look_into" }, "Database did not hold a Look Into media message; withdrawing it");
       await supabase.from("dm_messages").delete().eq("id", message.id)
@@ -1166,16 +1189,17 @@ async function sendHeldLookIntoMessage(req, res, { sa, threadId, verseKey, messa
       .then(({ error }) => { if (error) throw error; })
       .catch((err) => logger.warn({ err, context: "lookInto.sendHeld.markRead" }, "Sender read marker failed"));
     // No thread preview, activity, doorbell or unread signal until release.
-    requestMediaWorkerDispatch();
+    if (!released) requestMediaWorkerDispatch();
     noteMediaAdmissionPending();
-    logAdmission({ surface: "look_into", objects, outcome: "admitted", held: true });
-
-    let view = null;
-    try {
-      view = ownerAdmissionView(await latestAdmission(ADMISSION_SUBJECTS.VERSE_DM_MESSAGE, message.id));
-    } catch (error) {
-      logger.warn({ err: error, context: "lookInto.sendHeld.admissionView" }, "Admission state unavailable for the send response");
+    try { wakeMediaReleaseDrainer(); } catch (err) {
+      logger.warn({ err, context: "lookInto.sendHeld.releaseWake" }, "Release outbox nudge unavailable");
     }
+    logAdmission({ surface: "look_into", objects, outcome: released ? "released" : "admitted", held: !released });
+
+    if (released) return res.json({ success: true,
+      message: await releasedLookIntoMessageView({ ownerId, sa, threadId, verseKey, verseId, message, admission }),
+    });
+    const view = ownerAdmissionView(admission);
     const shaped = {
       id: message.id,
       messageId: message.id,
@@ -1202,9 +1226,9 @@ async function sendHeldLookIntoMessage(req, res, { sa, threadId, verseKey, messa
       message: withOwnerAdmission(shaped, view || initialOwnerAdmissionView(message.media_admission || mediaAdmission, message.created_at), { held: true }),
     });
   } catch (err) {
-    const typed = isTypedMediaError(err) ? err
-      : phase === "commit" ? classifyCommitError(err).typed
-        : phase === "committed" ? mediaError("outcome_unknown")
+    const typed = phase === "committed" ? mediaError("outcome_unknown")
+      : isTypedMediaError(err) ? err
+        : phase === "commit" ? classifyCommitError(err).typed
           : (toTypedMediaError(err) || classifyPrecommitError(err));
     logAdmission({ surface: "look_into", objects: objects.length ? objects : files, outcome: typed?.code || "failed", held: false,
       storageStatus: typed?.storageStatus, storageStatusCode: typed?.storageStatusCode, source: typed?.source, reason: typed?.reason });

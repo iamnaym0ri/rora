@@ -1,0 +1,5 @@
+Pre-wiring fixture reproduction on 95eff938 + unused new helper.
+Focused excerpt: INSERT-returned visibleAt is NULL despite a correlated released ledger/current row.
+Main and Look Into positive cases reproduced this. Initial forward fixture failures were setup omissions, corrected before final verification, and are not counted as bug evidence.
+
+ FAIL  tests/msgMediaSafetySend.test.mjs > W-10 fresh released message responses > main: released current text and GIF, no stale hold or duplicate recipient effects

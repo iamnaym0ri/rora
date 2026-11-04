@@ -4,52 +4,56 @@ Read this first after a fresh session/retry. Check whether the task handoff is
 already delivered before any mutation. If work is complete, publish only the
 owed handoff and stop.
 
-## 1. RESUME HERE — 2.2.5 W-10 database delivery checkpoint
+## 1. RESUME HERE — 2.2.5 W-10 fresh response checkpoint
 
-Current task `server-fix-continue`, execution `server-mw1by6jw-43bka`, attempt1;
-input/last delivered server-work #1880 (`6432f10a-70f1-48d6-962c-4a4d0b092b6e`)
-at `75b5252448c1b376f841a330c84d24a38e3e1f5b`, also this worktree base. Clean
-start/remote exact; SSH push dry-run passed; fetched exact input;8/8 hashes match.
-Inbox read once through1881: android#1876 f1d7441d sheet/keyboard and#1878
-fa8c6235335dc5691c2959b9a1ce4bc441d175d0 Hub provider stage is behind
-HUB_PROVIDER_GIF_RELEASE.enabled=false. No binding fold due; no uncertain replay.
+Current task `server-fix-continue`, execution `server-mw1ckp24-s3b09`, attempt1.
+Base/input and last delivered server-work #1882 (`c482c588-a004-42c1-b6f7-5b51f856eee0`)
+= `95eff93820cf23ced5a3b3449df740693c27eb23`. Clean start; exact input fetched;
+8/8 input hashes matched; SSH push dry-run passed. Inbox read once through1883:
+prior handoff delivered, only this start new. No peer review or binding request.
 
-This chunk adds migration32's provider-only Main/Look Into DM transactional
-release through the EXISTING release writer/outbox. The three patched functions
-are media_safety_admission_record_v1, media_safety_release_v1 and
-commit_staged_verse_dm_v1. A service-only eligibility predicate consumes31's
-owner/stage/provider/digest/MIME/size/location/matcher/expiry proof. Ordinary
-assessment logic and job trigger are unchanged. The job is created then skipped
-inside the insert transaction; expiry before record leaves normal job recovery.
-Human/restricted/account/hold_all safeguards carry; no fabricated assessment.
+This source fixes Main send/forward and legacy Look Into fresh responses after
+migration32's AFTER-trigger release. INSERT RETURNING can still be held. A
+released ledger must match the persisted admission ID, revision, subject and
+owner. The handler then performs a current authorized message read, opens sealed
+Look Into text, and applies the existing moderation/media projections. It never
+rebuilds a released response from outgoing text/attachments. Null/mismatched or
+unreadable current content and revoked authority return outcome_unknown, without
+cleanup or resend; even a late blocked_contact error cannot imply rollback.
+The correlated release prevents the old unheld-insert withdrawal. Ordinary held
+and precommit refusal paths remain. Main/Look Into hooks wake the existing release
+outbox; recipient effects remain exclusively there. Staged Look Into keeps its
+content-free committed/refreshThread receipt and receipt-first replay, plus wake.
 
-22/22 disposable PG17 checks,5/5 actual-worker offline checks PASS. Capture of
-live functions/columns/trigger definitions was rora_audit_ro READ ONLY only.
-Migration32 apply/reapply, runtime service_role calls and nonempty concurrent
-lock-first rollback proved ONLY on disposable DB.31 and32 await owner combined
-grant; no production write. Full report release-2-2-5-gif-delivery.md, evidence
-under evidence/release-2-2-5-gif-delivery/. No JS handler/worker implementation or
-client/bindings change.357 legal artifacts checked; activation/deploy guards false.
+204/204 focused Vitest (4 files),37/37 node release/media checks PASS. Fresh
+fixture proof only; database22/22 and worker5/5 from95eff carry unchanged. Three
+own backend bindings refreshed; all357 match, activation/deploy guards false.
+No new migration or production read/write/build/install/env/user-email action.
+MAIN UI TOUCHED:none; social delta0; skills:none. Full report
+release-2-2-5-gif-responses.md, evidence/release-2-2-5-gif-responses/.
 
-IMPORTANT: PostgreSQL INSERT RETURNING returns the held pre-AFTER-trigger row;
-fixture proves it even when the committed message is released. Next correct the
-fresh API response via correlated released ledger + authorized current read
-(Main send/forward and legacy Look Into), and wake existing release drainer.
-The staged Look Into receipt is committed/refreshThread; its SQL invariant now
-accepts only a same-owner proven release and still verifies published stages.
-Mixed attachments still use ordinary L2 in this checkpoint, including their
-provider item. Hub/comments still unimplemented. W-10/PS-FUNC-API-073 remains
-OPEN/partial. No app-level immediate-delivery or live/installed claim.
-
-Migration31 provenance at75b525244 is carried: private by-ID source attestation,
-durable stage/L1 proof,24h eligibility,7day metadata cleanup, account cascade;
-143 Vitest,28 node,14 disposable checks. Do not redo it. Prior ios-review #1874
-on exactd2c298e7 was DELIVERED; do not republish it. W-06 www association200 and
-final iPhone parity remain pending. Live/phones still R2.2.4; no device action.
+W-10 / PS-FUNC-API-073 remains OPEN/partial: next mixed attachment isolation,
+Hub provider stage/send and comment routes. No installed or live delivery claim.
+Migration31 and32 await owner combined release grant; never apply through relay.
+Current client HUB_PROVIDER_GIF_RELEASE.enabled=false atandroidfa8c6235 carries.
+Public provider-exception wording must be aligned before shipping.
 
 Owed this task: ONE server-work on the commit containing this context, dedup
-`server-225-gif-delivery-mw1by6jw`; then end. On retry check board/remote first.
-No release/assembly gate advanced. Skills:none. Social ledger delta0.
+`server-225-gif-responses-mw1ckp24`; then end. Retry checks board/remote first.
+No release/assembly gate advanced. ios-review#1874 on exactd2c298e7 delivered;
+W-06 www200 and final iPhone parity remain pending. Live/phones remainR2.2.4.
+
+### Carried provenance and database checkpoints
+
+75b525244/migration31: private by-ID proof bound to owner, original and stored
+bytes/MIME, durable L1 clearance and stage;24h eligibility/7day metadata cleanup.
+95eff938/migration32: provider-only Main/Look Into release inside existing insert
+transaction/outbox. Three catalog-bound patches; ordinary assessment/job logic,
+human/restricted/account/hold_all safeguards intact. Normal job created then
+skipped before commit. Expiry leaves normal job recovery.22 PG checks include
+runtime identity, nonempty concurrent lock-first rollback/reapply;5 offline
+actual-worker controls. Earlier143 Vitest/28 node/14 provenance PG checks carry.
+No fabricated assessment. No new SQL this turn; do not redo those checkpoints.
 
 ### Carried implementation checkpoint (#1872)
 
@@ -67,9 +71,8 @@ No release/assembly gate advanced. Skills:none. Social ledger delta0.
 ## 2. Next step — finish W-10, then remaining package
 
 1. Finish W-10 before later work:31 provenance and32 pure-provider DM database
-   release are implemented and disposable-proven; do not redo them. First fix
-   fresh API returned-row projection (see above) and release-drainer wake. Then
-   mixed attachment isolation (provider skips L2, other media retains it), Hub
+   release plus fresh API projection/outbox wake are implemented; do not redo
+   them. Continue with mixed attachment isolation (provider skips L2, other media retains it), Hub
    provider stage/send and five comment /gif routes from walkthrough-225-contract.
    Preserve receipt-first recovery, known-match fences, private ownership and
    explicit policy holds. Do not fabricate a Vision assessment. Any further
@@ -107,8 +110,8 @@ R77f4db665 combines server f6b4e0fb and client d90d4f01/product938dbc1c; native
 activationAllowed=false. No binding request outstanding. Exact-R ten required
 CI jobs green in #1839 carry; no historical tests rerun.
 
-Role branch: server/platform-sweep-22-r, current database-delivery chunk builds on75b525244
-(#1880 provenance checkpoint after #1874 native review and #1872 W-10/W-15). Live source is still R77f4db665. Carried remote prod-pin=R;
+Role branch: server/platform-sweep-22-r; current response chunk builds on95eff938
+(#1882 database checkpoint after #1880 provenance, #1874 native review and #1872). Live source is still R77f4db665. Carried remote prod-pin=R;
 main=b4642c052118e47f296f9373b494e0deb673d1ae unchanged at reconciliation.
 Vercel guard false. Operator receipt501558f6 carries API8876b7ef sole active,
 worker8cba9d56 unchanged, pin build b8551e41 SKIPPED, web dpl_DVK1M on all three

@@ -1,0 +1,78 @@
+(node:205204) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/iamnaym0ri/projects/rora-main-b4/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/iamnaym0ri/projects/rora-main-b4/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ lead addendum: a held message produces no inbox event and no push through the producer, whatever the eligibility says (7.017745ms)
+✔ released: one inbox event per recipient seat, keyed dm:<message>:<seat>, stamped at delivery (1.051662ms)
+✔ push eligibility measures read and expiry from delivery, and denies a held message (1.238955ms)
+✔ M05.1 a released Main DM: seats reopen (closedBefore = send time), one delivery, restrictors silent, row finished (1.92303ms)
+✔ M05.1 idempotent per admission: a failed effect leaves the row for the next lease; finished effects are not repeated (1.820734ms)
+✔ M05.1 a revision release (an edited, already-delivered message) only rings the thread (1.161958ms)
+✔ M05.1 nothing is announced for a subject that is gone or held again (0.455583ms)
+✔ M05.1 a released Look Into message: preview moves forward only, activity is keyed, doorbell and signal ring once (1.619041ms)
+✔ M05.1 slots and unknown subject types: profile/group doorbells; an unregistered type is retried, not dropped (0.814171ms)
+[00:06:33.027] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:1"
+    requestTimeoutMs: 10000
+✔ M05.1 the loop: an old schema without the outbox backs off quietly; a wake drains immediately (34.656844ms)
+✔ review: a lost lease (record_release_effect → false) stops the row instead of counting it delivered (0.456884ms)
+✔ MOD review: a released Verse DM writes activity by Verse's rules — notifications.dms, Verse's rollup key, actor and intent (0.618477ms)
+✔ MOD review: the drainer loads the Verse release effects in its own process before draining (0.700075ms)
+✔ DB round: a profile slot's subject is the user id; the drainer reads the slot from pending_target.column (0.28749ms)
+[00:06:32.941] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:1"
+    requestTimeoutMs: 10000
+✔ M02.1 every chat-parser type is known to the table and to the byte validator, with one class (510.370002ms)
+✔ M02.1 profile and group-avatar parsers take still images only; video is refused at the parser (29.418234ms)
+✔ M02.1 animation is read from the bytes: multi-frame GIF/WebP → animated_image (3.57827ms)
+✔ M02.3 the typed error table: status, definite only after the receipt, Retry-After on transient (0.82957ms)
+✔ M02.3 storage refusals are classified from the captured storage-api answers (0.381886ms)
+✔ M02.3 insert failures: a database answer is definite, a lost answer is outcome_unknown (0.53568ms)
+✔ M02.3 staging maps each storage outcome to its typed error (3.819461ms)
+✔ M02.3 a lost upload answer is verified by digest: same bytes succeed, other bytes are a key conflict (1.873832ms)
+✔ M04 admission: digests, classes, required capabilities; unsupported classes and hold_all wait for a human (0.806671ms)
+✔ M04 admission mode: enforce by default, typos hold everything, publish-first does not exist (0.510681ms)
+✔ M04 fail closed: refuse_new and a schema without admission objects refuse media with media_uploads_paused (1.38425ms)
+✔ §4.3 owner admission view maps media_admissions states; unknown states add nothing (0.273791ms)
+[00:06:33.674] WARN: Unrecognized RORA_MEDIA_ADMISSION_MODE; holding all new media for review
+    service: "rora-backend"
+    context: "media.admission.mode"
+[00:06:33.674] WARN: Unrecognized RORA_MEDIA_ADMISSION_MODE; holding all new media for review
+    service: "rora-backend"
+    context: "media.admission.mode"
+[00:06:33.674] WARN: Unrecognized RORA_MEDIA_ADMISSION_MODE; holding all new media for review
+    service: "rora-backend"
+    context: "media.admission.mode"
+[00:06:33.675] ERROR: Media admission schema is missing; refusing new media (text unaffected)
+    service: "rora-backend"
+    context: "media.admission.schema"
+    surface: "main_dm"
+    missing: "main_messages.visible_at"
+✔ M06.1 dispatch is debounced, authenticated, and a failure never throws (26.354845ms)
+✔ §1 external media: only allowlisted provider CDN hosts over https; every hop is checked (3.919158ms)
+✔ M04.4 profile URL inputs cannot bypass admission (0.83447ms)
+✔ M04.4 a profile slot refuses video before any upload (0.294189ms)
+✔ M05.2 held = NULL visible_at + envelope; NULL without an envelope is a delivered pre-column row (1.140158ms)
+✔ §4.3 the fallback owner view prefers the database envelope's state (0.164194ms)
+✔ lead addendum: the ledger SQLSTATEs are typed, never a 500 (RMS10/RMS01/RMS02) (0.260991ms)
+✔ review: unexpected pre-commit errors stay 500 (only network or retryable DB answers are 503) (0.27779ms)
+✔ review: a throttled or timed-out GIF provider is transient, not a definite refusal (0.610778ms)
+✔ review: readiness also requires migration 04 (moderation_media_jobs.admission_id) (0.415985ms)
+✔ review: picking the same bytes again after a finished slot admission is a new admission (salted revision) (0.946765ms)
+[00:06:33.710] ERROR: Media admission schema is missing; refusing new media (text unaffected)
+    service: "rora-backend"
+    context: "media.admission.schema"
+    surface: "main_dm"
+    missing: "moderation_media_jobs.admission_id"
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 994.34364

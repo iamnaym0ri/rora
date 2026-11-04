@@ -13,7 +13,7 @@ import { authorizeLookIntoMessageTarget, lookIntoAccessError } from './lookIntoM
 import { lookIntoStageBinding, readLookIntoStage, inspectLookIntoStage } from './lookIntoMessageAttachments.js';
 import { parseAndValidateGif } from './gifProxyService.js';
 import { requestMediaWorkerDispatch } from '../../shared/mediaWorkerDispatch.js';
-import { noteMediaAdmissionPending } from './mediaReleaseDrainer.js';
+import { noteMediaAdmissionPending, wakeMediaReleaseDrainer } from './mediaReleaseDrainer.js';
 
 const TABLE = 'verse_dm_operation_receipts';
 const RECEIPT_COLUMNS = 'user_id,operation_id,request_hash,verse_key,verse_id,thread_id,sender_subaccount_id,result_id,created_at,expired_at';
@@ -31,7 +31,7 @@ async function receipt(operation, db) {
 
 export function createStagedLookIntoMessageService({ db = supabaseAdmin, authorize = authorizeLookIntoMessageTarget,
   readStage = readLookIntoStage, ready = assertMediaAdmissionReady, fetchGif = fetchVerifiedProviderGif,
-  stageGif = stageMediaUpload, dispatch = requestMediaWorkerDispatch, pending = noteMediaAdmissionPending, moderate = moderateVerseDm } = {}) {
+  stageGif = stageMediaUpload, dispatch = requestMediaWorkerDispatch, pending = noteMediaAdmissionPending, wake = wakeMediaReleaseDrainer, moderate = moderateVerseDm } = {}) {
   async function operationFor(req) {
     const parsed = stagedLookIntoMessageBodySchema.safeParse(req.body);
     if (!parsed.success) throw fail(400, 'invalid_staged_message');
@@ -111,7 +111,9 @@ export function createStagedLookIntoMessageService({ db = supabaseAdmin, authori
       }
       // Database admission hooks enqueue moderation and hold all recipient
       // effects. These nudges carry no message and cannot change the receipt.
-      try { dispatch(); pending(); } catch { logger.warn({ context: 'lookInto.staged.dispatch' }, 'Media worker nudge unavailable'); }
+      for (const nudge of [dispatch, pending, wake]) {
+        try { nudge(); } catch { logger.warn({ context: 'lookInto.staged.dispatch' }, 'Media delivery nudge unavailable'); }
+      }
       return res.json({ success: true, operation: result, replayed: result.resultId !== id });
     } catch (error) { return failure(res, error, dispatched); }
   }

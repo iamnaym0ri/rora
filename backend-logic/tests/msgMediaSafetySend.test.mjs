@@ -8,7 +8,9 @@ const h = vi.hoisted(() => {
   const state = {};
   state.reset = () => {
     Object.assign(state, {
-      inserted: [], effects: [], uploads: [], mutations: [], dispatched: 0, pending: 0,
+      inserted: [], effects: [], uploads: [], mutations: [], dispatched: 0, pending: 0, wakes: 0, wakeError: null,
+      persistedEnvelope: false, currentMessage: undefined, currentError: null, admissionError: null,
+      dmCurrent: undefined, dmReadError: null, accessError: null, accessReads: [], verseOwnerView: row => row,
       receipt: null, tombstoned: false, cancel: { state: "cancelled" },
       uploadError: null, insertError: null, insertVisibleAt: undefined, admissionRow: null, dbInserts: [], dbDeletes: [], dmInsertError: null, touchError: null, activities: [], verseSettings: {},
       ownerView: (message) => message, slotAdmissions: [], filterSource: null,
@@ -47,8 +49,8 @@ vi.mock("../shared/db.js", () => {
       insert: (row) => { inserted = row; h.dbInserts.push([table, row]); return chain; },
       delete: () => { h.dbDeletes.push(table); return chain; },
       single: () => chain, maybeSingle: () => chain,
-      then: (resolve, reject) => Promise.resolve({ data: inserted ? { ...inserted, created_at: "2026-10-06T10:00:00.000Z", visible_at: h.insertVisibleAt !== undefined ? h.insertVisibleAt : null } : [],
-        count: 0, error: table === 'dm_members' ? h.dmBlockReadError : null }).then(resolve, reject),
+      then: (resolve, reject) => Promise.resolve({ data: !inserted && table === 'dm_messages' && h.dmCurrent !== undefined ? h.dmCurrent() : inserted ? { ...inserted, ...(h.persistedEnvelope && table === 'dm_messages' ? { media_admission: { ...inserted.media_admission, admissionId: 'admission-fixture' } } : {}), created_at: "2026-10-06T10:00:00.000Z", visible_at: h.insertVisibleAt !== undefined ? h.insertVisibleAt : null } : [],
+        count: 0, error: table === 'dm_members' ? h.dmBlockReadError : table === 'dm_messages' && !inserted ? h.dmReadError : null }).then(resolve, reject),
     };
     return chain;
   };
@@ -67,6 +69,14 @@ vi.mock("../verseArch/verseModel.js", () => ({
   getVerseSettingsForSubAccId: async ({ subAccId }) => h.verseSettings[subAccId] ?? null,
   fetchSubAccountUser: async () => ({ id: 500, profiledata: { displayName: "Ana" } }),
   fetchVerseById: async () => ({ verse_id: 9, slug: "s" }),
+}));
+vi.mock('../roraArch/services/lookIntoMessageAccess.js', async importOriginal => ({
+  ...(await importOriginal()),
+  authorizeLookIntoMessageTarget: async args => {
+    h.accessReads.push(args);
+    if (h.accessError) throw h.accessError;
+    return { ...args, subaccountId: 500 };
+  },
 }));
 vi.mock("../shared/logger.js", () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() } }));
 vi.mock("../shared/rateLimit.js", () => ({ rateLimit: () => (_req, _res, next) => next(), rateLimitKeyed: async () => ({ allowed: true }) }));
@@ -91,12 +101,12 @@ vi.mock("../moderationArch/moderationHooks.js", () => ({
   moderateMainDm: async () => { h.effects.push("moderateMainDm"); },
   moderateVerseDm: async () => { h.effects.push("moderateVerseDm"); },
   filterMainMessages: async (rows) => rows.map((row) => h.ownerView(row)).filter(Boolean),
-  filterVerseDmMessages: async (rows) => rows,
+  filterVerseDmMessages: async (rows) => rows.map(h.verseOwnerView).filter(Boolean),
 }));
 vi.mock("../shared/mediaWorkerDispatch.js", () => ({ requestMediaWorkerDispatch: () => { h.dispatched += 1; } }));
-vi.mock("../roraArch/services/mediaReleaseDrainer.js", () => ({ noteMediaAdmissionPending: () => { h.pending += 1; } }));
+vi.mock("../roraArch/services/mediaReleaseDrainer.js", () => ({ noteMediaAdmissionPending: () => { h.pending += 1; }, wakeMediaReleaseDrainer: () => { h.wakes++; if (h.wakeError) throw h.wakeError; } }));
 vi.mock("../roraArch/models/mediaAdmissionModel.js", () => ({
-  latestAdmission: async () => h.admissionRow,
+  latestAdmission: async () => { if (h.admissionError) throw h.admissionError; return typeof h.admissionRow === "function" ? h.admissionRow() : h.admissionRow; },
   latestAdmissions: async () => new Map(),
   admitSlotMedia: async (args) => { h.slotAdmissions.push(args); return { state: args.admission.hold ? "awaiting_review" : "checking", admitted_at: "2026-10-06T10:00:00Z" }; },
 }));
@@ -141,13 +151,19 @@ vi.mock("../roraArch/models/messagingModel.js", async (importOriginal) => {
     listThreadsForUser: async () => h.readThreads,
     getBackendMode: async () => "db",
     findOrCreateDirectThread: async () => ({ id: 2 }),
-    findMessageForParticipant: async ({ messageId }) => (h.filterSource && String(messageId) === String(h.filterSource.id) ? h.filterSource
-      : { id: Number(messageId), threadId: 2, senderId: 28, body: "x", meta: {}, attachments: [], createdAt: "2026-10-06T10:00:00Z", visibleAt: null }),
+    findMessageForParticipant: async ({ messageId }) => {
+      if (String(messageId) === '9001') {
+        if (h.currentError) throw h.currentError;
+        if (h.currentMessage !== undefined) return h.currentMessage();
+      }
+      return (h.filterSource && String(messageId) === String(h.filterSource.id) ? h.filterSource
+      : { id: Number(messageId), threadId: 2, senderId: 28, body: "x", meta: {}, attachments: [], createdAt: "2026-10-06T10:00:00Z", visibleAt: null });
+    },
     addMessage: async (args) => {
       h.inserted.push(args);
       if (h.insertError) throw h.insertError;
       const created = "2026-10-06T10:00:00.000Z";
-      return { id: 9001, thread_id: args.threadId, sender_id: args.senderUserId, body: args.body, meta: args.meta, attachments: args.meta.attachments || null, created_at: created,
+      return { id: 9001, thread_id: args.threadId, sender_id: args.senderUserId, body: args.body, meta: { ...args.meta, ...(h.persistedEnvelope ? { mediaAdmission: { ...args.meta.mediaAdmission, admissionId: 'admission-fixture' } } : {}) }, attachments: args.meta.attachments || null, created_at: created,
         visible_at: h.insertVisibleAt !== undefined ? h.insertVisibleAt : (args.held ? null : created) };
     },
     markThreadRead: async () => ({ changed: false }),
@@ -704,4 +720,111 @@ describe("Look Into text activity follows Verse's rules (MOD review)", () => {
     await lookInto.sendLookIntoMessage(req({ key: null, body: { verseKey: "aesthetic_club", verseId: 9, threadId: "t-1", text: "hi" } }), again);
     expect(h.activities.map((a) => [a.recipientSubAccId, a.dedupeKey])).toEqual([[501, "aesthetic_club:dm:t-1:500"]]);
   });
+});
+
+// W-10: the database AFTER trigger may release while INSERT RETURNING still
+// contains visible_at=NULL. The response must use the current authorized view.
+describe('W-10 fresh released message responses', () => {
+  const at = '2026-11-03T10:00:00.000Z';
+  const gif = { provider: 'giphy', providerId: 'fixture225', url: 'https://media.giphy.com/media/fixture225/giphy.gif' };
+  function setup(surface = 'main') {
+    h.persistedEnvelope = true;
+    const inserted = () => surface === 'main' ? h.inserted[0] : h.dbInserts.find(([table]) => table === 'dm_messages')[1];
+    h.admissionRow = () => ({ id: 'admission-fixture', subject_type: surface === 'main' ? 'main_dm_message' : 'verse_dm_message',
+      subject_id: surface === 'main' ? '9001' : inserted().id, owner_user_id: 28, state: 'released', released_at: at,
+      revision: (surface === 'main' ? inserted().meta.mediaAdmission : inserted().media_admission).revision });
+    h.currentMessage = () => ({ id: 9001, threadId: 2, senderId: 28, body: 'current text',
+      meta: { mediaAdmission: { ...inserted().meta.mediaAdmission, admissionId: 'admission-fixture' } },
+      attachments: inserted().meta.attachments, createdAt: at, visibleAt: at });
+    h.dmCurrent = () => ({ ...inserted(), content: 'current text', visible_at: at, created_at: at,
+      media_admission: { ...inserted().media_admission, admissionId: 'admission-fixture' },
+      sender: { id: 500, profiledata: { displayName: 'Ana' } } });
+  }
+  async function send(surface, multipart = false) {
+    const r = res();
+    if (surface === 'main') await messaging.sendMessage(req({ body: { threadId: 2, text: 'original text', gif: multipart ? JSON.stringify(gif) : gif } }), r);
+    else if (surface === 'forward') {
+      h.filterSource = { id: 502, threadId: 2, senderId: 30, body: 'source text', meta: {}, visibleAt: at, _moderation: { viewerVisibility: 'full' },
+        attachments: [{ type: 'image/gif', name: 'a.gif', storageProvider: 'supabase', storageBucket: 'rora-media', storageObjectKey: 'main/messages/2/30/a.gif', url: '/media/owned/x' }] };
+      await messaging.forwardMessage(req({ key: null, body: { sourceThreadId: 2, messageId: 502, targetUserId: 30 } }), r);
+    } else {
+      const lookInto = await import('../roraArch/services/lookIntoService.js');
+      await lookInto.sendLookIntoMessage(req({ key: null, body: { verseKey: 'aesthetic_club', verseId: 9, threadId: 't-1', text: 'original text', gif: JSON.stringify(gif) } }), r);
+    }
+    return r;
+  }
+  const view = (r, surface) => surface === 'look' ? r.body.message : r.body.payload;
+  for (const surface of ['main', 'forward', 'look']) {
+    it(`${surface}: released current text and GIF, no stale hold or duplicate recipient effects`, async () => {
+      setup(surface === 'look' ? 'look' : 'main');
+      const r = await send(surface); expect(r.statusCode).toBe(surface === 'look' ? 200 : 201);
+      const msg = view(r, surface); expect(msg.visibleAt).toBe(at);
+      expect(surface === 'look' ? msg.text : msg.body).toBe('current text');
+      expect(msg.attachments).toHaveLength(1); expect(msg._moderation?.viewerVisibility).not.toBe('under_review_notice');
+      expect(JSON.stringify(msg)).not.toContain('admission-fixture'); expect(h.wakes).toBe(1);
+      for (const effect of ['recipients', 'reopenAllSeats', 'signalUnread', 'activity', 'touchDmThread']) expect(h.effects).not.toContain(effect);
+      expect(h.mutations).toEqual([]); expect(h.dbDeletes).toEqual([]);
+      if (surface === 'look') expect(h.accessReads).toEqual([{userId:28,verseKey:'aesthetic_club',verseId:9,threadId:'t-1'}]);
+    });
+    it(`${surface}: already visible insert with correlated release is never withdrawn`, async () => {
+      setup(surface === 'look' ? 'look' : 'main'); h.insertVisibleAt = at;
+      const r = await send(surface); expect(r.statusCode).toBe(surface === 'look' ? 200 : 201);
+      expect(h.mutations).toEqual([]); expect(h.dbDeletes).toEqual([]);
+    });
+    it.each(['removed_notice','stripped'])('%s '+surface+' preserves current moderation projection', async visibility => {
+      setup(surface === 'look' ? 'look' : 'main');
+      const redact = row => ({ ...row, body: '[removed]', text: '[removed]', attachments: [], _moderation: {viewerVisibility:visibility} });
+      if (surface === 'look') h.verseOwnerView = redact; else h.ownerView = row => row.id === 502 ? row : redact(row);
+      const r = await send(surface); expect(r.statusCode).toBe(surface === 'look' ? 200 : 201);
+      const msg = view(r,surface); expect(msg.attachments).toEqual([]); expect(msg._moderation.viewerVisibility).toBe(visibility);
+      expect(surface === 'look' ? msg.text : msg.body).toBe('[removed]');
+    });
+    it.each(['missing','read_error','late_block_error','wrong_thread','wrong_sender','wrong_revision','not_visible','filtered','ledger_error','wrong_admission','wrong_owner','wrong_subject'])(`${surface}: %s is unknown with no cleanup`, async mode => {
+      setup(surface === 'look' ? 'look' : 'main');
+      const currentKey = surface === 'look' ? 'dmCurrent' : 'currentMessage', original = h[currentKey];
+      if (mode === 'missing') h[currentKey] = () => null;
+      if (mode === 'read_error') { h.currentError = Error('read failed'); h.dmReadError = {message:'read failed'}; }
+      if (mode === 'late_block_error') { h.currentError = Error('blocked_contact'); h.dmReadError = {message:'blocked_contact'}; }
+      if (mode === 'wrong_thread') h[currentKey] = () => ({...original(),threadId:3,thread_id:'other'});
+      if (mode === 'wrong_sender') h[currentKey] = () => ({...original(),senderId:30,sender_subaccount_id:501});
+      if (mode === 'not_visible') h[currentKey] = () => ({...original(),visibleAt:null,visible_at:null});
+      if (mode === 'wrong_revision') h[currentKey] = () => { const row=original(); if(surface==='look')row.media_admission.revision='changed';else row.meta.mediaAdmission.revision='changed';return row; };
+      if (mode === 'filtered') { h.ownerView = row => row.id === 502 ? row : null; h.verseOwnerView = () => null; }
+      if (mode === 'ledger_error') h.admissionError = Error('ledger unavailable');
+      const admission = h.admissionRow;
+      if (mode === 'wrong_admission') h.admissionRow = () => ({...admission(),id:'other'});
+      if (mode === 'wrong_owner') h.admissionRow = () => ({...admission(),owner_user_id:30});
+      if (mode === 'wrong_subject') h.admissionRow = () => ({...admission(),subject_id:'other'});
+      const r=await send(surface); expect([r.statusCode,r.body.code]).toEqual([503,'outcome_unknown']);
+      expect(h.mutations).toEqual([]); expect(h.dbDeletes).toEqual([]);
+      expect(surface==='look'?h.dbInserts.filter(([t])=>t==='dm_messages'):h.inserted).toHaveLength(1);
+      expect(r.headers['Retry-After']).toBeUndefined();
+    });
+    it(`${surface}: outbox nudge failure does not change committed result`, async () => {
+      setup(surface==='look'?'look':'main'); h.wakeError=Error('nudge unavailable');
+      expect((await send(surface)).statusCode).toBe(surface==='look'?200:201);
+    });
+  }
+  it('Main multipart GIF descriptor preserves the same current response', async()=>{
+    setup(); const r=await send('main',true);expect(r.statusCode).toBe(201);expect(r.body.payload.body).toBe('current text');
+  });
+  it('Look Into revoked current access is unknown, without deleting the committed message',async()=>{
+    setup('look'); h.accessError=Object.assign(Error('blocked_user'),{lookIntoAccess:true,status:403,code:'blocked_user'});
+    const r=await send('look');expect([r.statusCode,r.body.code]).toEqual([503,'outcome_unknown']);expect(h.dbDeletes).toEqual([]);
+  });
+  it('Look Into opens the current sealed body before projecting it', async () => {
+    const { resetKeyringCache } = await import('../shared/protectedData.js');
+    const { messageColumns } = await import('../roraArch/contracts/protectedConversations.js');
+    vi.stubEnv('RORA_PROTECTED_CONVERSATIONS', 'sealed');
+    vi.stubEnv('RORA_DATA_KEY_ACTIVE', 'responsefixture');
+    vi.stubEnv('RORA_DATA_KEY_RESPONSEFIXTURE', Buffer.alloc(32, 6).toString('base64'));
+    resetKeyringCache();
+    try {
+      setup('look'); const current = h.dmCurrent;
+      h.dmCurrent = () => { const row = current(); return { ...row, ...messageColumns({ table: 'dm_messages', id: row.id, text: 'current sealed text' }) }; };
+      const r = await send('look'); expect(r.statusCode).toBe(200); expect(r.body.message.text).toBe('current sealed text');
+      expect(r.body.message.content_enc).toBeUndefined(); expect(JSON.stringify(r.body)).not.toContain('original text');
+    } finally { vi.unstubAllEnvs(); resetKeyringCache(); }
+  });
+
 });

@@ -576,3 +576,16 @@ worker checks pass. Fresh API returned-row projection, mixed media, Hub/comments
 remain pending; no installed/live claim. See release-2-2-5-gif-delivery.md and its
 evidence folder for sensitivity, exact hashes, read-only catalog and rollback proof.
 MAIN UI TOUCHED:none; social ledger delta0; skills:none.
+
+
+## 2.2.5 W-10 fresh response checkpoint (3 November)
+
+PS-FUNC-API-073 stays OPEN/partial. Fresh Main send/forward and legacy Look Into
+responses now correlate a released admission and read the authorized current
+message, preserving moderation redactions and sealed text. Postcommit read or
+authority failures remain unknown, with no cleanup/resend. Existing outbox wakes
+carry recipient effects; staged receipts retain committed/refreshThread replay.
+204 focused Vitest and37 node checks pass; no SQL change or live/installed proof.
+Remaining W-10: mixed-provider isolation, Hub/comments and combined-release proof.
+Full report: release-2-2-5-gif-responses.md; resume in context.md.
+MAIN UI TOUCHED:none; social delta0; skills:none.

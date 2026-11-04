@@ -270,6 +270,17 @@ export function withOwnerAdmission(item, view, { held = false } = {}) {
   };
 }
 
+/** A release read must belong to this exact persisted message admission. */
+export function isReleasedMessageAdmission(row, { subjectType, subjectId, ownerId, envelope } = {}) {
+  return Boolean(row && row.state === "released"
+    && typeof row.released_at === "string" && Number.isFinite(Date.parse(row.released_at))
+    && Number.isSafeInteger(Number(ownerId)) && Number(ownerId) > 0
+    && Number(row.owner_user_id) === Number(ownerId)
+    && row.subject_type === subjectType && subjectId != null && String(row.subject_id) === String(subjectId)
+    && typeof row.id === "string" && row.id.length > 0 && row.id === envelope?.admissionId
+    && typeof row.revision === "string" && row.revision.length > 0 && row.revision === envelope?.revision);
+}
+
 /** Admission/operation log line (S4). No user id, text, URL or object key. */
 export function logAdmission({ surface, operationId = null, objects = [], outcome, held = null, ...diagnostics }) {
   const mimes = [...new Set((objects || []).map((o) => String(o?.mime || o?.mimetype || o?.type || "unknown").toLowerCase()))]

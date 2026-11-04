@@ -1389,13 +1389,14 @@
       "backend-logic/shared/mediaClasses.js:107 and roraArch/services/messagingService.js:979 @3d0a69c030c86122562a070e5a701f20eb2cbb75 require suitability.image for GIFs",
       "release-2-2-5-media.md: schema correction, provider-ID import verification, real-service mocked-boundary regressions; L1-only admission and remaining routes not implemented",
       "release-2-2-5-provider-gif.md: durable provider provenance and migration31 source/disposable proof (143 Vitest,28 node,14 PostgreSQL); ordinary admission remains, no L1-only delivery claim",
-      "release-2-2-5-gif-delivery.md: migration32 provider-only DM transactional release/outbox,22 disposable PostgreSQL and5 worker checks; fresh API response, mixed media, Hub/comments remain pending; no installed/live claim"
+      "release-2-2-5-gif-delivery.md: migration32 provider-only DM transactional release/outbox,22 disposable PostgreSQL and5 worker checks; fresh API response, mixed media, Hub/comments remain pending; no installed/live claim",
+      "release-2-2-5-gif-responses.md: correlated release + authorized current Main send/forward and legacy Look Into response; existing outbox wake and truthful postcommit unknown.204 Vitest/37 node checks; source/fixture only, no live claim."
     ],
     "status": "open",
     "supersedes": [
       "W-10"
     ],
-    "proposed_fix": "Finish fresh API released-response projection, mixed-media provider isolation and Hub/comment routes on top of implemented migration31 provenance and migration32 transactional provider-only DM release; preserve text, ordinary media and receipt-first safeguards; align wording and verify combined release.",
+    "proposed_fix": "Finish mixed-media provider isolation and Hub/comment routes on top of migration31 provenance, migration32 transactional provider-only DM release and fresh API current-read projection; preserve text, ordinary media and receipt-first safeguards; align wording and verify combined release.",
     "owner_decision_needed": false
   },
   {

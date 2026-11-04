@@ -1,0 +1,16 @@
+
+ RUN  v4.1.12 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+ ✓ tests/msgMediaSafetySend.test.mjs (106 tests) 1967ms
+     ✓ forwarding does not copy a feed-share recipient authority marker  419ms
+     ✓ W-10 Look Into carries provider ID to verification and retains text plus GIF  1220ms
+ ✓ tests/mainBatch4StagedLookIntoMessage.test.mjs (21 tests) 830ms
+   ✓ registered authenticated route seals one canonical message and returns a receipt, without delivery claims  466ms
+ ✓ tests/mainBatch4LookIntoMessageAttachments.test.mjs (64 tests) 424ms
+ ✓ tests/modMediaSafetyReadFilter.test.mjs (13 tests) 11ms
+
+ Test Files  4 passed (4)
+      Tests  204 passed (204)
+   Start at  00:07:25
+   Duration  6.25s (transform 2.28s, setup 58ms, import 2.41s, tests 3.23s, environment 0ms)
+
