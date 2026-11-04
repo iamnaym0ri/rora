@@ -1,0 +1,66 @@
+{
+  "commit": "1d51dae636d6a45458155d8a45d4c71813ff6eda",
+  "fetched": true,
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-aesthetic.md",
+      "sha256": "47310ffaaddaa9b54669b20afc6ea5e610a5447482ea91fac6fc407d90312eb3",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "sha256": "4b4092671598c6eee7ef9401dbc763047a85ff34de57d8090916080af19cf024",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/findings.json",
+      "sha256": "37b219dfe5417b965b300bb623a2816200ca7b5b5f593007c8ebcaff4c96b01f",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-contract.json",
+      "sha256": "64347b2bf8dded574e4248dd8ee90af7028b3024218cd9bbbe8fab0860c03c73",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-fixtures.json",
+      "sha256": "3b19c035ef594efb95cd5214467d9e26f0a1ff8c53e4d80b70d41476319c0317",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-aesthetic/checks.txt",
+      "sha256": "fa09937502d48439633c92e4ca9dd0554eb824ae7db470f1140cda9d7101c606",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-aesthetic/baseline.txt",
+      "sha256": "9b7c3c26fdbcebd9cf4ce3035086eaae33ee44d295c43d31d0b476037f0d4ffa",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-aesthetic/vitest.txt",
+      "sha256": "49c2af45fcd1b33ecc28138f174ad3b76fe96017b401af97de912ff1dae0752d",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-aesthetic/tracker-contract.txt",
+      "sha256": "9ed067d77b6a3e17f5aa6613d5f8c6273684b846575f40925860fe1d8888bdfa",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-aesthetic/contracts.txt",
+      "sha256": "40e866d8b442dfc7e3e3ae79ce1449bc40e36e724b45917e88332d14789939fa",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-aesthetic/validated-inputs.json",
+      "sha256": "6a4e72a15d474f6997e9f26f599ab7b35865f0590bed885eab93989cb126a5c4",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-aesthetic/legal-readiness.json",
+      "sha256": "6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b",
+      "match": true
+    }
+  ]
+}

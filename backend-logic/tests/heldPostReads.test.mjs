@@ -754,3 +754,70 @@ describe('W-04 legacy Verse mutation responses', () => {
     expect(world.countsReads).toEqual([]);
   });
 });
+
+// C-PRIV release 2.2.5: reread the same subject after moderation transitions.
+// These are isolated signed-in handler contexts, not browser/login/live proof.
+describe('C-PRIV current moderation state replaces prior readable state', () => {
+  const boardRows = res => res.body.boards?.[0]?.items;
+  const content = (viewer, target, kind) => call(subaccountContent.getSubaccountContent,
+    { viewer, params: { subaccountId: String(target) }, query: { contentType: kind } });
+  const surfaces = [
+    ['071 profile', viewer => list(viewer, PA), res => res.body.posts, false],
+    ['734 board previews', viewer => call(verseService.listBoards, { viewer, query: { subAccId: String(PA), previewPerBoard: '4' } }), boardRows, false],
+    ['734 board detail', viewer => call(verseService.getBoard, { viewer, params: { boardId: '91' } }), res => res.body.board?.items, false],
+    ['734 saved', viewer => call(verseService.getSubAccountSavedPosts, { viewer, params: { subAccId: String(PA) } }), res => res.body.posts, false],
+    ['735 Overview posts', viewer => content(viewer, PA, 'posts'), res => res.body.items, true],
+    ['735 Overview panel', viewer => call(overviewService.getPanelDataDirect, { viewer, params: { verseKey: 'aesthetics', panelKey: 'feed' }, query: { subaccountId: String(PA) } }), res => res.body.data?.posts, true],
+    ['737 Overview board', viewer => content(viewer, viewer, 'boards'), res => res.body.items?.flatMap(board => board.items || []), false],
+  ];
+  test.each(surfaces)('%s: released → human hold → removed → released, without stale content', async (_label, read, rows, ownerOnly) => {
+    world.tables.rora_posts = world.tables.rora_posts.filter(row => row.id === 5001);
+    world.tables.verse_board_items = world.tables.verse_board_items.filter(row => row.post_id === 5001);
+    const find = res => rows(res)?.find(row => Number(row.id) === 5001);
+    for (const state of ['visible', 'quarantined', 'removed', 'visible']) {
+      world.tables.moderation_subject_state = [held(5001, {
+        visibility_state: state, decision_state: state === 'visible' ? 'clean' : state === 'removed' ? 'actioned' : 'pending_review',
+        metadata: state === 'quarantined' ? { publicationGate: { hold: true, holdReason: 'awaiting_human_review' } } : {},
+      })];
+      const own = await read(PA), other = await read(PB);
+      expect(own.statusCode).toBe(200);
+      const item = find(own);
+      expect(item).toBeDefined();
+      if (state === 'removed') {
+        expect(item._moderation.viewerVisibility).toBe('removed_notice');
+        expect(item.mediaUrl).toBeNull();
+        expect(JSON.stringify(item)).not.toMatch(/post 5001|5001\.png/);
+      } else {
+        expect(item.caption).toBe('[sweep-test] post 5001');
+        expect(item.mediaUrl).toBe(`verse-posts/${A}/5001.png`);
+      }
+      if (ownerOnly) expect(other.statusCode).toBe(403);
+      else {
+        expect(other.statusCode).toBe(200);
+        expect(Boolean(find(other))).toBe(state === 'visible');
+      }
+      if (ownerOnly || state !== 'visible') expect(JSON.stringify(other.body)).not.toMatch(/post 5001|5001\.png/);
+    }
+  });
+
+  test('736 recipe metadata: author-only human hold, removal and read failure never survive restoration checks', async () => {
+    const row = { ...world.tables.rora_posts.find(row => row.id === 5001), metadata: {
+      reader: { title: '[sweep-test] title' }, showcase: { series: '[sweep-test] series' },
+    } };
+    for (const state of ['visible', 'quarantined', 'removed', 'visible']) {
+      world.tables.moderation_subject_state = [held(5001, { visibility_state: state,
+        decision_state: state === 'visible' ? 'clean' : 'pending_review' })];
+      for (const viewer of [A, B, null]) {
+        const shown = await recipeRead.filterRecipePublicationRows([row], viewer);
+        const allowed = state === 'visible' || (state === 'quarantined' && viewer === A);
+        expect(shown.length).toBe(allowed ? 1 : 0);
+        if (allowed) expect(shown[0].metadata).toEqual(row.metadata);
+      }
+    }
+    world.failing.add('moderation_subject_state');
+    expect(await recipeRead.filterRecipePublicationRows([row], A)).toEqual([]);
+    expect(await recipeRead.filterRecipePublicationRows([row], B)).toEqual([]);
+    world.failing.clear();
+    expect((await recipeRead.filterRecipePublicationRows([row], B))[0].metadata).toEqual(row.metadata);
+  });
+});

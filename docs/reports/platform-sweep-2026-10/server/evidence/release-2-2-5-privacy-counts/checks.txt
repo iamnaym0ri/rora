@@ -1,0 +1,16 @@
+PASS node --check 6 changed/new JS/MJS files
+PASS 357 bindings valid, unchanged; activationAllowed=false; no changed file already bound
+PASS 3 Vercel deployment guards false
+PASS contract change only version and counts.verseLikeMutation
+PASS all 62 existing desired examples unchanged; 5 added
+PASS all existing finding objects preserved except076 evidence;086/087 added; original071 formalized without closure
+PASS existing held-post client response fixture unchanged
+PASS diff whitespace clean
+PASS 62/62 Vitest2files counts;26new (counts.txt)
+PASS 63/63 Vitest2files privacy;8new (privacy.txt)
+PASS 12/12 contract probes67desired examples (contracts.txt)
+PASS 12/12 validated input artifacts (validated-inputs.json)
+Evidence labels: source/fixture only; no live/installed/SQL proof
+Sanitized test runner blocks dotenv; no build/install/deploy step
+PASS scoped secret scan of 20 changed/new files,0 findings (secrets.txt)
+PASS legal readiness same4 carried issues; no new binding mismatch

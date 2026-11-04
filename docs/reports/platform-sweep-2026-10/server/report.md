@@ -794,3 +794,21 @@ with62 desired examples. IsolatedIO/source only, no SQL/live/installed claim.
 Next C-PRIV/P3, calls/E2EE OFF last. Full report release-2-2-5-aesthetic.md,
 evidence/release-2-2-5-aesthetic/, contracts/walkthrough-225-contract.json and
 context.md. MAIN UI TOUCHED:none; socialdelta0; skillsnone.
+
+## Release 2.2.5 — Verse-like outcomes and C-PRIV checkpoint
+
+`release-2-2-5-privacy-counts.md` fixes coordinator-confirmed Android1936 under
+PS-FUNC-API-086: unavailable optional like counts are null/countsUnavailable,
+never fabricated zero or a failed response after commit. Additional reproduced
+PS-FUNC-API-087 fixes predefined lookup/write error handling and auxiliary-cache
+failure after commit. Both fixed-unverified. Contract .12 adds the Verse-like
+ACK semantics; post/Verse identity domains stay separate.
+
+125/125 isolated Vitest cases in4files,34new;12/12 contract probes67desired
+examples. C-PRIV071/734/735/736/737 gains fresh transition regressions, with no
+reproduced privacy defect or privacy implementation change. Original071 is
+formalized in findings.json; all five remain fixed-unverified for outstanding
+live signed-in/moderation/installed proof. The report gives the combined-release
+verification matrix; suitable live fixtures and outcomes remain UNKNOWN.
+No live/production/phone action. W09/W26 carry; next069/067/counts/061, then calls
+and E2EE groundwork OFF. MAIN UI TOUCHED:none; socialdelta0; skills:none.

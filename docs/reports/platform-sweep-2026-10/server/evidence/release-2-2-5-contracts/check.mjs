@@ -80,6 +80,16 @@ check('counts fixtures distinguish committed action/read failure and unreadable 
   assert.equal(byId('actor-like-count-read-failed').expected.resend, false);
   assert.equal(Object.hasOwn(byId('actor-counts-opaque').response, 'countsUnavailable'), false);
   assert.equal(byId('comment-status-fresh-counts').expected.additionalWrites, 0);
+  for (const id of ['verse-like-count-failed', 'predefined-unlike-count-failed']) {
+    assert.equal(byId(id).response.likeCount, null);
+    assert.equal(byId(id).response.countsUnavailable, true);
+    assert.equal(byId(id).expected.resend, false);
+  }
+  assert.equal(byId('verse-unlike-real-zero').response.likeCount, 0);
+  assert.equal(Object.hasOwn(byId('verse-unlike-real-zero').response, 'countsUnavailable'), false);
+  assert.equal(byId('predefined-like-write-failed').expected.claimCommitted, false);
+  assert.equal(byId('predefined-like-cache-failed').expected.resend, false);
+  assert.equal(contract.counts.verseLikeMutation.routes.length, 3);
   const entries = byId('batch-counts-private-or-missing').response.items;
   assert.equal(entries[1].counts, null);
   assert.deepEqual(Object.keys(entries[1]), Object.keys(entries[2]));

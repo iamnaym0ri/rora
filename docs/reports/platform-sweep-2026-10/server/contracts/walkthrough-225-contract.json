@@ -1,6 +1,6 @@
 {
   "contract": "walkthrough-225",
-  "version": "walkthrough-2026-11-04.11",
+  "version": "walkthrough-2026-11-04.12",
   "status": "CONTRACT_ONLY_IMPLEMENTATION_PENDING",
   "baselineCommit": "e3465cd9caacbdc515634e5e6e85c440ac25cac8",
   "report": "../release-2-2-5-contracts.md",
@@ -141,6 +141,22 @@
       "replay": "Read current counts on every existing receipt replay/status; do not replay writes, notifications, moderation or cache increments.",
       "client": "Preserve last known totals on null/unavailable; use finite values including real zero when present. Coalesce visible canonical IDs and refresh quietly; discard stale responses. Do not add new success/error toasts for this optional read.",
       "scope": "Canonical post interactions only. Verse-card comments and board/Verse totals remain the separate P3 item. Existing unkeyed like toggles gain no new idempotency guarantee."
+    },
+    "verseLikeMutation": {
+      "status": "SOURCE_IMPLEMENTED_REVIEW_RELEASE_PENDING",
+      "routes": [
+        "POST /rora/main/verses/:verseId/like",
+        "POST /rora/main/profile/verses/:verseId/like",
+        "POST /rora/main/verses/like"
+      ],
+      "identity": "Verse ID for card/profile routes; canonical predefined verseKey for legacy route. Never a post ID.",
+      "success": "Existing {liked:boolean,likeCount:nonnegative safe integer}; real zero is retained.",
+      "countFailure": "HTTP 200 {liked:boolean,likeCount:null,countsUnavailable:true} after a committed toggle. Includes returned/rejected errors, missing or invalid counts. No fabricated zero.",
+      "writeFailure": "Lookup or insert/delete failure returns existing 500 error envelope, without claiming liked or count success. Unknown network outcomes remain unknown.",
+      "cacheFailure": "A predefined metadata-cache update failure does not undo the committed toggle; read authoritative like rows and preserve success.",
+      "client": "Apply liked from successful ACK; retain last known likeCount when null/unavailable. Refresh GET /rora/main/verses/engagement?ids=<verse IDs> quietly. Never retry a toggle because its count is unavailable.",
+      "otherTotals": "Comment/share totals continue through the existing engagement read. No PostCounts payload or new endpoint for Verse identities.",
+      "limits": "No new idempotency or atomic count snapshot. Concurrent toggles retain existing semantics. No authority or visibility changes."
     }
   },
   "publicShare": {

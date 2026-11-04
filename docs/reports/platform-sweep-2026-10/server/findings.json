@@ -1452,7 +1452,8 @@
       "Source: mainContentModel.js:145-171 updates the cached like counter separately then reads it with a zero fallback; createInteraction increments cached top-level comments. Not live request correlation.",
       "release-2-2-5-counts.md: batch count route implemented with existing Main/Verse authority before/after read, access-only projection and strict failure handling. 38 Vitest checks pass; no live/installed claim.",
       "evidence/release-2-2-5-counts/postgres.txt:16/16 disposable PG17 checks using actual migration36 + six captured dependencies; service_role read, privacy negatives, stale-cache controls, concurrent commit, nonempty rollback/reapply. Live catalog read only; migration not applied live.",
-      "release-2-2-5-count-outcomes.md: actual successful/replayed Main, V2, Verse and native discussion handlers return current reader-scoped counts; optional read/cache failures preserve successful commits. 223/223 focused Vitest (38 new),12/12 contract probes/47 examples. Source/fixture only; no live or installed claim."
+      "release-2-2-5-count-outcomes.md: actual successful/replayed Main, V2, Verse and native discussion handlers return current reader-scoped counts; optional read/cache failures preserve successful commits. 223/223 focused Vitest (38 new),12/12 contract probes/47 examples. Source/fixture only; no live or installed claim.",
+      "release-2-2-5-privacy-counts.md: separate086/087 cover Verse-like ACK truthfulness; post-count behavior and migration36 unchanged."
     ],
     "status": "fixed-unverified",
     "supersedes": [
@@ -1641,6 +1642,65 @@
       "W-26 tracker"
     ],
     "proposed_fix": "Server fixed-unverified. Preserve revision/source/stale; refresh failures keep last-known view. Existing tracker table/RPC reused without SQL. Independent review, combined release and live/installed proof remain.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-086",
+    "workstream": "B",
+    "surface": "api",
+    "title": "Verse-like mutation count errors fabricate zero or conceal a committed action",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-04 directive306, pinned 3 November 2026; coordinator confirmed Android1936 bug, pinned 4 November 2026; walkthrough-2026-11-04.12",
+    "severity": "P2",
+    "evidence": [
+      "Android1936 request at21ca37e9198fa6386af759a5e4bf9d29ef0a08ad; exact source fetched. applyVerseLike ignores count error; predefined getLikeCount explicitly returns0 on error.",
+      "evidence/release-2-2-5-privacy-counts/baseline.txt: actual HTTP handlers over isolated IO reproduce returned/rejected/missing/invalid count failures in both stores; true-zero controls pass.",
+      "release-2-2-5-privacy-counts.md: shared optional count read preserves committed liked; null/countsUnavailable on failure, real0 retained. Actual card/profile/legacy wrappers tested. counts.txt62/62 and contracts.txt12/12 probes67desired examples."
+    ],
+    "proof": "source + fixture; not live or installed",
+    "status": "fixed-unverified",
+    "supersedes": [
+      "W04-VERSE-ENGAGEMENT-COUNTS (Android1936)",
+      "W-04 Verse-card count-error facet"
+    ],
+    "proposed_fix": "Implemented for combined release: refresh existing authorized Verse engagement GET only; never replay the toggle for a missing count. Independent review and live/installed verification remain. Other card and board totals remain in the planned P3 pass.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-087",
+    "workstream": "B",
+    "surface": "api",
+    "title": "Predefined Verse likes ignore lookup/write errors and misreport auxiliary-cache failure after commit",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 confirmed-bug rule, pinned 3 November 2026; W-04 truthful committed outcomes; walkthrough-2026-11-04.12",
+    "severity": "P2",
+    "evidence": [
+      "Baseline source1d51dae6 togglePredefinedVerseLike ignores maybeSingle/insert/delete errors; metadata update rejection escapes after the like write.",
+      "evidence/release-2-2-5-privacy-counts/baseline.txt: three predefined lookup/insert/delete failures returned200; created-Verse controls correctly500. cache-baseline.txt: both postcommit cache errors returned500 (2fail/57pass).",
+      "counts.txt62/62: failed lookup/write has no success claim, event or persisted change; cache rejection preserves committed liked and authoritative count. No retry introduced."
+    ],
+    "proof": "source + fixture; not live or installed",
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "Implemented: fail on lookup/write errors before cache/events; optional metadata update failure no longer reverses a successful response. Existing unkeyed concurrency and unknown-outcome semantics carry; review and combined release remain.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-API-071",
+    "workstream": "A",
+    "surface": "api",
+    "title": "Carried Aesthetic persona list reader-rule fix needs live signed-in other-viewer verification",
+    "criterion": "Owner PLATFORM-SWEEP privacy workstream and directive292, pinned 2 November 2026; C-PRIV release-2.2.5 directive307 pinned 3 November 2026; invisible author holds directive286",
+    "severity": "P1",
+    "evidence": [
+      "Historical finding and repair: release-2-2-3-source.md sections7/9/11; existing source corrected profile lists and sibling readers. Formalized under the original071 ID, not a new privacy defect.",
+      "release-receipt-2-2-4.md section4 carries signed-in other-viewer denial gap; ordinary author flow does not establish the cross-account boundary.",
+      "release-2-2-5-privacy-counts.md and privacy.txt63/63: real reader filters/handlers with synthetic signed-in contexts; current released/held/removed/restored states, self-Verse membership/privacy, blocks, lifecycle and failed moderation reads. No reproduced defect; privacy implementation untouched."
+    ],
+    "proof": "carried reviewed source + fresh fixture; live signed-in observation pending",
+    "status": "fixed-unverified",
+    "supersedes": [
+      "R222-A1/A2 other-viewer persona list privacy"
+    ],
+    "proposed_fix": "Keep existing fix. Execute the C-PRIV verification matrix on the combined release with authorized owner-controlled fixtures; absent suitable fixtures remains UNKNOWN/pending, never manufactured closure. Related734/735/736/737 dispositions remain carried under their original IDs in the report and originating register.",
     "owner_decision_needed": false
   }
 ]

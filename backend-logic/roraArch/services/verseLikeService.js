@@ -10,10 +10,11 @@ import { supabase } from "../../shared/db.js";
 import { incrementVerseLikeCount, decrementVerseLikeCount } from "../contracts/verseMetadataRegistry.js";
 import { recordEventSafe } from "./verseEventService.js";
 import { logger } from "../../shared/logger.js";
+import { readVerseLikeCount } from "./verseLikeCount.js";
 
 /**
  * Toggle a verse like for a user.
- * @returns {{ liked: boolean, likeCount: number }}
+ * @returns {{ liked: boolean, likeCount: number|null, countsUnavailable?: true }}
  */
 export async function toggleVerseLike(req, res) {
   try {
@@ -32,34 +33,42 @@ export async function toggleVerseLike(req, res) {
 /**
  * The toggle itself, shared by `POST /verses/like` and the Verse card's like on
  * Rora's own Verses (MAIN-B5 C5-2.08.2: their likes keep this store).
- * @returns {Promise<{ liked: boolean, likeCount: number }>}
+ * @returns {Promise<{ liked: boolean, likeCount: number|null, countsUnavailable?: true }>}
  */
 export async function togglePredefinedVerseLike(userId, verseKey) {
-  const { data: existing } = await supabase
+  const { data: existing, error: lookupError } = await supabase
     .from("verse_likes")
     .select("user_id")
     .eq("user_id", userId)
     .eq("verse_key", verseKey)
     .maybeSingle();
+  if (lookupError) throw lookupError;
 
   if (existing) {
     // Unlike
-    await supabase
+    const { error } = await supabase
       .from("verse_likes")
       .delete()
       .eq("user_id", userId)
       .eq("verse_key", verseKey);
-    await decrementVerseLikeCount(verseKey);
-    await recordEventSafe(userId, { verseKey, eventType: "unlike", surface: "verseLike" });
-    return { liked: false, likeCount: await getLikeCount(verseKey) };
+    if (error) throw error;
+  } else {
+    const { error } = await supabase
+      .from("verse_likes")
+      .insert({ user_id: userId, verse_key: verseKey });
+    if (error) throw error;
   }
-  // Like
-  await supabase
-    .from("verse_likes")
-    .insert({ user_id: userId, verse_key: verseKey });
-  await incrementVerseLikeCount(verseKey);
-  await recordEventSafe(userId, { verseKey, eventType: "like", surface: "verseLike" });
-  return { liked: true, likeCount: await getLikeCount(verseKey) };
+  const liked = !existing;
+  // This metadata cache is advisory; the response counts the authoritative
+  // like rows. Its failure cannot undo the committed insert/delete.
+  try {
+    await (liked ? incrementVerseLikeCount(verseKey) : decrementVerseLikeCount(verseKey));
+  } catch {
+    logger.warn({ context: "verseLike.metadata" }, "Verse like metadata update unavailable");
+  }
+  await recordEventSafe(userId, { verseKey, eventType: liked ? "like" : "unlike", surface: "verseLike" });
+  const likeCount = await getLikeCount(verseKey);
+  return { liked, likeCount, ...(likeCount === null ? { countsUnavailable: true } : {}) };
 }
 
 /**
@@ -107,13 +116,10 @@ export async function getUserVerseLikes(req, res) {
  * Get like count for a verse (used by recommendation system).
  */
 async function getLikeCount(verseKey) {
-  const { count, error } = await supabase
+  return readVerseLikeCount(() => supabase
     .from("verse_likes")
     .select("*", { count: "exact", head: true })
-    .eq("verse_key", verseKey);
-
-  if (error) return 0;
-  return count || 0;
+    .eq("verse_key", verseKey), "verseLike.count");
 }
 
 /**
@@ -133,7 +139,7 @@ export async function hasLiked(userId, verseKey) {
 /**
  * Get verse like counts for multiple verses (for hub/browse display).
  * @param {string[]} verseKeys
- * @returns {Promise<Object<string, number>>}
+ * @returns {Promise<Object<string, number|null>>}
  */
 export async function getVerseLikeCounts(verseKeys) {
   const counts = {};

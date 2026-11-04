@@ -1,5 +1,5 @@
 {
-  "contractVersion": "walkthrough-2026-11-04.11",
+  "contractVersion": "walkthrough-2026-11-04.12",
   "evidenceClass": "DESIRED_CONTRACT_EXAMPLES_NOT_IMPLEMENTATION_PROOFS",
   "syntheticOnly": true,
   "cases": [
@@ -1034,6 +1034,84 @@
       "expected": {
         "replaceLookIntoWithZero": false,
         "nativeCountsIncluded": false
+      }
+    },
+    {
+      "id": "verse-like-count-failed",
+      "section": "counts",
+      "input": {
+        "kind": "created",
+        "committed": true,
+        "countError": true
+      },
+      "response": {
+        "liked": true,
+        "likeCount": null,
+        "countsUnavailable": true
+      },
+      "expected": {
+        "resend": false,
+        "preserveLastKnown": true
+      }
+    },
+    {
+      "id": "predefined-unlike-count-failed",
+      "section": "counts",
+      "input": {
+        "kind": "predefined",
+        "committed": true,
+        "countError": true
+      },
+      "response": {
+        "liked": false,
+        "likeCount": null,
+        "countsUnavailable": true
+      },
+      "expected": {
+        "resend": false,
+        "preserveLastKnown": true
+      }
+    },
+    {
+      "id": "verse-unlike-real-zero",
+      "section": "counts",
+      "response": {
+        "liked": false,
+        "likeCount": 0
+      },
+      "expected": {
+        "replaceLastKnownWithZero": true
+      }
+    },
+    {
+      "id": "predefined-like-write-failed",
+      "section": "counts",
+      "input": {
+        "writeError": true
+      },
+      "response": {
+        "error": "Failed to toggle verse like"
+      },
+      "expected": {
+        "status": 500,
+        "claimCommitted": false,
+        "automaticReplay": false
+      }
+    },
+    {
+      "id": "predefined-like-cache-failed",
+      "section": "counts",
+      "input": {
+        "metadataCacheError": true,
+        "committed": true
+      },
+      "response": {
+        "liked": true,
+        "likeCount": 1
+      },
+      "expected": {
+        "resend": false,
+        "authoritativeCountRead": true
       }
     }
   ]
