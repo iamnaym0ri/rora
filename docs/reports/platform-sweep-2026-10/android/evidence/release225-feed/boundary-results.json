@@ -1,0 +1,42 @@
+{
+  "results": [
+    {
+      "case": "large text/reduced motion",
+      "width": 360,
+      "measure": {
+        "width": 360,
+        "transition": "0.001s",
+        "viewport": 360,
+        "root": 0
+      }
+    },
+    {
+      "case": "large text/reduced motion",
+      "width": 430,
+      "measure": {
+        "width": 430,
+        "transition": "0.001s",
+        "viewport": 430,
+        "root": 0
+      }
+    },
+    {
+      "case": "pagination appends; pull refresh returns to first page",
+      "append": {
+        "url": "/rora/main/feed/joined-verses",
+        "params": {
+          "limit": 30,
+          "before": "fixture-cursor"
+        }
+      },
+      "reset": {
+        "url": "/rora/main/feed/joined-verses",
+        "params": {
+          "limit": 30
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "mutations": 0
+}

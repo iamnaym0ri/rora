@@ -1,5 +1,5 @@
 {
-  "base": "bb90a9d63103c8da7ae4df2873a1053f8aca31da",
+  "base": "87853222a0f9e8c191b7b56ee385b8592247c46e",
   "mergedServer": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
   "activationAllowed": false,
   "files": {
@@ -57,7 +57,7 @@
     },
     "rora-frontend/src/main/sections/FeedSection.jsx": {
       "current": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4",
-      "required": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4"
+      "required": "a41e52ffbc37518c2b0adca33702475fc2721970ddf40a19ed952317ec12617b"
     },
     "rora-frontend/src/verseNav.jsx": {
       "current": "8aed18b75b115ac8f6a0416968933135c3b4680c79b5df0646edd2c28d15590f",
@@ -142,6 +142,6 @@
     "rora-frontend/src/platform/stageTransport.js": "3838c714e6e946c45bb73d3f2e612e8fe0ed657cac80361e812c1d3533734a68",
     "rora-frontend/src/main/messages/lib/hubProviderGif.js": "6419d1591d868b170331c0430cdbac3917ac5d8f90f4f18c5079863f54c15db0"
   },
-  "note": "W20 local arrival count, jump button and own Send following across Main/Look Into/Hub;357bindings exact,no bound-source delta,no intermediate fold. BOUND FILES FINAL:no for whole2.2.5. Provider GIF gate remains false.",
-  "deltaReviewBase": "bb90a9d63103c8da7ae4df2873a1053f8aca31da"
+  "note": "W01/W03 Main feed scrollbar and shared pull refresh;W12 plain DM Back. One known bound-source mismatch: FeedSection.jsx;356/357 source bindings match. Carry this cumulative request to final client-source; no intermediate fold. BOUND FILES FINAL:no for whole2.2.5. Provider GIF gate remains false.",
+  "deltaReviewBase": "87853222a0f9e8c191b7b56ee385b8592247c46e"
 }

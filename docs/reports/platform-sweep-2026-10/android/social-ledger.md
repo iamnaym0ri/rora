@@ -248,3 +248,8 @@ Zero phone access, live requests, social actions, uploads or installs. Synthetic
 ## android-mw1d9ud3-bne1a - W20 source/fixture checkpoint
 
 Zero phone access, live requests, social actions, uploads or installs. Synthetic accounts900001/900002 in isolated Chromium only; all API transports denied/count0. No reversal owed. Historical A16 preservation carries; require fresh read before next device use.
+
+
+## android-mw1dxtrw-tdq2h - W01/W03/W12 source/fixture checkpoint
+
+Zero phone access, live requests, social actions, uploads or installs. Synthetic account900001 and text packets in isolated Chromium; mock reads only, mutations denied, external network aborted. No reversal owed. Historical A16 preservation carries.

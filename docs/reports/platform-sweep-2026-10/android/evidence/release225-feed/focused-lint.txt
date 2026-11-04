@@ -1,0 +1,6 @@
+
+C:\rw\main-b4\rora-frontend\tests\fixtures\sweep225-feed.jsx
+  42:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+  50:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+
+✖ 2 problems (0 errors, 2 warnings)

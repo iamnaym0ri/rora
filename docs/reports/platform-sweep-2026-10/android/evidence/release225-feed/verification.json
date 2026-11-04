@@ -1,0 +1,57 @@
+{
+  "base": "87853222a0f9e8c191b7b56ee385b8592247c46e",
+  "execution": "android-mw1dxtrw-tdq2h",
+  "requirements": [
+    "W-01",
+    "W-03",
+    "W-12"
+  ],
+  "proof": "source and isolated fixture",
+  "tests": {
+    "passed": 42,
+    "failed": 0,
+    "skipped": 0,
+    "baselineLifecycleFailuresReproduced": 2
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 2,
+    "details": "dev-fixture Fast Refresh exports only"
+  },
+  "browser": {
+    "scenarios": 13,
+    "pageErrors": 0,
+    "feed": "actual FeedSection",
+    "profile": "shared gesture hook",
+    "dmBack": "CSS wrapper, not full MessagesSection",
+    "phoneProof": false
+  },
+  "build": {
+    "exitCode": 1,
+    "reason": "coordinated legal guard: FeedSection.jsx source binding mismatch",
+    "cpIsolation": 17,
+    "operations": 18,
+    "freeze": 9813,
+    "ordinaryArtifactProduced": false,
+    "bindingsMatched": 356,
+    "bindingsTotal": 357,
+    "bindingMismatches": [
+      "rora-frontend/src/main/sections/FeedSection.jsx"
+    ],
+    "activationAllowed": false,
+    "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "vercelGuards": {
+      "rora-frontend/vercel.json": false,
+      "rora-landing/vercel.json": false,
+      "rora-waitlist/vercel.json": false
+    }
+  },
+  "phoneAccess": false,
+  "installs": 0,
+  "socialActions": 0,
+  "serverMerge": false,
+  "providerGifGateEnabled": false,
+  "skills": [
+    "playwright"
+  ]
+}

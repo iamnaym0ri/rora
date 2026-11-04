@@ -6,8 +6,10 @@ import { useEffect, useRef, useState } from 'react';
 // ends the spinner fades and the profile springs back up.
 const TRIGGER = 60, HOLD = 52, MAX = 84, SPRING_MS = 380, MIN_SPIN_MS = 600, FADE_MS = 160;
 
-export default function useProfilePullRefresh(ref, { enabled, refresh, scope }) {
+export default function useProfilePullRefresh(ref, { enabled, refresh, scope, canStart = true }) {
   const latest = useRef(refresh), busy = useRef(false);
+  const allowed = useRef(canStart);
+  allowed.current = canStart;
   latest.current = refresh;
   const [state, setState] = useState('idle');
   useEffect(() => {
@@ -15,7 +17,7 @@ export default function useProfilePullRefresh(ref, { enabled, refresh, scope }) 
     if (!enabled || !root) return undefined;
     let gesture = null, disposed = false;
     const timers = new Set();
-    const later = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); if (!disposed) fn(); }, ms); timers.add(id); };
+    const later = (fn, ms) => { if (disposed) return; const id = setTimeout(() => { timers.delete(id); if (!disposed) fn(); }, ms); timers.add(id); };
     const setPull = (distance, opacity = Math.min(1, distance / 30)) => {
       root.style.setProperty('--profile-pull', `${distance}px`);
       root.style.setProperty('--profile-pull-opacity', String(opacity));
@@ -35,7 +37,7 @@ export default function useProfilePullRefresh(ref, { enabled, refresh, scope }) 
     root.addEventListener('scroll', syncReady, { passive: true });
     const start = event => {
       gesture = null;
-      if (busy.current || event.touches.length !== 1 || event.target.closest('input,textarea,button,a,[role="dialog"],.main-profile-comments-compact')) return;
+      if (!allowed.current || busy.current || event.touches.length !== 1 || event.target.closest('input,textarea,button,a,[role="dialog"],.main-profile-comments-compact')) return;
       for (let node = event.target; node; node = node.parentElement) if (node.scrollTop > 1) return;
       if (document.scrollingElement?.scrollTop > 1) return;
       const touch = event.touches[0];
@@ -57,13 +59,14 @@ export default function useProfilePullRefresh(ref, { enabled, refresh, scope }) 
       const pulled = gesture?.pulling, ready = gesture?.distance >= TRIGGER;
       gesture = null;
       if (!pulled) return;
-      if (!ready || busy.current) { settle(); return; }
+      if (!ready || !allowed.current || busy.current) { settle(); return; }
       busy.current = true;
       root.classList.remove('is-pull-dragging');
       setPull(HOLD, 1);
       setState('refreshing');
       const started = Date.now();
-      Promise.resolve().then(() => latest.current())
+      const refreshThisScope = latest.current;
+      Promise.resolve().then(() => { if (!disposed) return refreshThisScope(); })
         .then(() => 'idle', () => 'failed')
         .then(next => later(() => {
           setState(next);

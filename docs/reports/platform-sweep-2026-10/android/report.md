@@ -711,3 +711,8 @@ W23 implemented on source/fixture verified across3Showcase roots: modal top laye
 ## Release 2.2.5 W20 checkpoint (3 Nov owner walkthrough)
 
 W20 source implemented/fixture verified: Main DM, Look Into and three Hub layouts share 48px jump/count and explicit own-send navigation. Older history/refresh/own ACK excluded; account scope preserved. 51/51 tests,13 browser scenarios,0 page errors,lint0errors/4 documented warnings,guarded ordinary build pass. Physical and independent review pending;PS3.11 remains in_progress. Approved Main W20 UI touched. No phone/social action. Detailed report release225-scroll.md and evidence/release225-scroll/. Next W01/W03/W12; W18 last.
+
+
+## Release 2.2.5 W01/W03/W12 checkpoint
+
+Main feed scrollbar hidden; shared Profile pull-to-refresh with pending spinner/error and safe disposal; plain48px DM/Look Into Back.42/42tests,13browsercases,0pageerrors,lint0errors/2devfixturewarnings. Ordinary prebuild passes; intact legal guard stops on FeedSection.jsx binding only. Requiredhash in cumulative request;no intermediate fold. Physical/review pending;PS3.11 staysin_progress. Approved Main UI touched;no phone/social actions. Full report release225-feed.md and evidence/release225-feed/. W06 next;W18 last.

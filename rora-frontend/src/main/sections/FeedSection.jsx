@@ -49,6 +49,7 @@ import {
   getPacketVerseIdentity,
 } from "../feed/joinedVerseBundles.js";
 import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
+import useProfilePullRefresh from "../mobile/useProfilePullRefresh.js";
 import { MobileBottomSheet, MobileOverlayLayer } from "../mobile/MobileOverlayPrimitives.jsx";
 import useMobileViewport from "../mobile/useMobileViewport.js";
 import SupportQuickActionButtons from "../support/SupportQuickActionButtons.jsx";
@@ -590,7 +591,7 @@ export default function FeedSection({ versePriorityContext = null }) {
   };
   const failedFeedAppend = useRef(false);
   useEffect(() => { feedMounted.current = true; return () => { feedMounted.current = false; }; }, []);
-  const loadFeed = useCallback(async ({ append = false } = {}) => {
+  const loadFeed = useCallback(async ({ append = false, throwOnError = false } = {}) => {
     const owner = recoveryOwner(user?.id);
     const sequence = ++feedReadSequence.current;
     const actionSnapshot = packetVersions.current.snapshot();
@@ -630,6 +631,7 @@ export default function FeedSection({ versePriorityContext = null }) {
       // visible even when cached cards survive. Infrastructure stays in the
       // service notice; it does not turn into an access decision.
       setFeedFeedback(Boolean(error?.response) && !error?.roraServiceError?.infrastructure);
+      if (throwOnError) throw error;
     } finally {
       if (current()) {
         if (append) setLoadingMore(false);
@@ -638,6 +640,12 @@ export default function FeedSection({ versePriorityContext = null }) {
     }
   }, [user?.id]);
   useServiceReadRecovery("/rora/main/feed/joined-verses", () => loadFeed({ append: failedFeedAppend.current }));
+  const refreshFeedRead = useCallback(() => loadFeed({ throwOnError: true }), [loadFeed]);
+  const pullRefreshState = useProfilePullRefresh(packetListRef, {
+    enabled: isPhoneFeedLayout && !feedDenial,
+    canStart: !loadingFeed && !loadingMore && !mobileFriendsOpen && !postOverlayState && !commentsSelection?.open && !shareModalState.open && !appealModalState.open,
+    refresh: refreshFeedRead, scope: user?.id,
+  });
 
   const friendLoadSeq = useRef(0);
   const loadFriends = useCallback(async () => {
@@ -1562,6 +1570,10 @@ export default function FeedSection({ versePriorityContext = null }) {
             phoneTopbarSlot,
           ) : null}
 
+          <div ref={packetListRef} className="main-packet-list">
+            <div className={`main-profile-pull-indicator${pullRefreshState === 'refreshing' ? ' is-refreshing' : ''}`} role="status" aria-label={pullRefreshState === 'refreshing' ? 'Refreshing feed' : undefined}><span /></div>
+            <div className="main-feed-pull-content">
+          {pullRefreshState === 'failed' && !feedFeedback && packets.length > 0 ? <p role="alert" className="main-profile-refresh-error">Could not refresh this feed. Pull down to try again.</p> : null}
           {feedFeedback && feedError && packets.length > 0 ? <div className="main-empty-state is-error" role="alert">
             <p>{feedError}</p>
             <button type="button" disabled={loadingFeed || loadingMore} onClick={() => loadFeed({ append: failedFeedAppend.current })}>Try again</button>
@@ -1584,7 +1596,6 @@ export default function FeedSection({ versePriorityContext = null }) {
             </div>
           ) : (
             <>
-              <div ref={packetListRef} className="main-packet-list">
                 <div className={`main-feed-bundle-list main-joined-grid${isTabletFeedLayout ? " is-tablet-single-column" : ""}${isPhoneFeedLayout ? " is-phone-single-column" : ""}`}>
                   {feedBundles.map((bundle) => {
                     const count = bundle.packets.length;
@@ -1633,9 +1644,10 @@ export default function FeedSection({ versePriorityContext = null }) {
                 ) : hasMorePackets ? (
                   <div className="main-feed-infinite-sentinel" aria-hidden="true" />
                 ) : null}
-              </div>
             </>
           )}
+            </div>
+          </div>
         </div>
 
         <aside className={`main-friends-corner${tabletFriendsOpen ? " is-tablet-open" : ""}`}>

@@ -5898,7 +5898,11 @@ body.main-shell-viewport-lock {
   overflow-x: hidden;
   display: block;
   padding: 0 20px 20px;
+  position: relative;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
+.main-packet-list::-webkit-scrollbar { display: none; width: 0; height: 0; }
 
 .main-feed-infinite-sentinel {
   width: 100%;
@@ -28401,6 +28405,16 @@ body.main-shell-viewport-lock {
     transform: translateY(1px) scale(.98);
   }
 
+  .main-shell-root.is-phone .main-chat-head .main-messages-mobile-back {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
   /* Give Look Into names the space previously reserved by desktop-sized actions. */
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-head.is-look-into-chat {
     gap: 4px;
@@ -37842,11 +37856,14 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-ph
    spinner centred in it while refreshing, then springs back up. */
 .main-profile-section { position: relative; }
 .main-profile-pull-indicator { position: absolute; z-index: 4; top: 0; left: calc(50% - 16px); width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: #000; border: 1px solid #444; opacity: var(--profile-pull-opacity, 0); transform: translateY(calc(var(--profile-pull, 0px) / 2 - 16px)); pointer-events: none; transition: transform 380ms cubic-bezier(.2, 1.2, .35, 1), opacity 160ms ease; }
-.main-profile-section.is-pull-active > .main-profile-grid { transform: translate3d(0, var(--profile-pull, 0px), 0); transition: transform 380ms cubic-bezier(.2, 1.2, .35, 1); will-change: transform; }
+.main-profile-section.is-pull-active > .main-profile-grid,
+.main-packet-list.is-pull-active > .main-feed-pull-content { transform: translate3d(0, var(--profile-pull, 0px), 0); transition: transform 380ms cubic-bezier(.2, 1.2, .35, 1); will-change: transform; }
 .main-profile-section.is-pull-dragging > .main-profile-grid,
-.main-profile-section.is-pull-dragging .main-profile-pull-indicator { transition: none; }
+.main-profile-section.is-pull-dragging .main-profile-pull-indicator,
+.main-packet-list.is-pull-dragging > .main-feed-pull-content,
+.main-packet-list.is-pull-dragging .main-profile-pull-indicator { transition: none; }
 @media (prefers-reduced-motion: reduce) {
-  .main-profile-section.is-pull-active > .main-profile-grid, .main-profile-pull-indicator { transition-duration: 1ms; }
+  .main-profile-section.is-pull-active > .main-profile-grid, .main-packet-list.is-pull-active > .main-feed-pull-content, .main-profile-pull-indicator { transition-duration: 1ms; }
 }
 .main-profile-pull-indicator span { width: 14px; height: 14px; border: 2px solid #555; border-top-color: #fff; border-radius: 50%; }
 .main-profile-pull-indicator.is-refreshing span { animation: main-profile-refresh-spin 700ms linear infinite; }
@@ -37922,3 +37939,4 @@ html[data-rora-text-scale] .main-shell-root.is-phone .main-profile-section.is-ph
    overscroll, so iOS's rubber band doesn't add to the pull. Lower down the
    profile keeps its normal bounce. */
 .main-shell-root.is-phone .main-profile-section.is-pull-ready { overscroll-behavior-y: none; }
+.main-shell-root.is-phone .main-packet-list.is-pull-ready { overscroll-behavior-y: none; }

@@ -1,0 +1,62 @@
+{
+  "results": [
+    {
+      "case": "pending keeps spinner and old cards; one fresh read; new cards settle",
+      "geometry": {
+        "height": 734,
+        "total": 2015,
+        "scrollbar": "none",
+        "webkit": "none"
+      },
+      "held": {
+        "pull": "52px",
+        "transform": "matrix(1, 0, 0, 1, 0, 52)",
+        "body": 0
+      }
+    },
+    {
+      "case": "short/horizontal/up/cancel/multi/control/scrolled excluded"
+    },
+    {
+      "case": "network failure retains cards; explicit retry succeeds"
+    },
+    {
+      "case": "403 clears cards and pull listener surface"
+    },
+    {
+      "case": "empty feed can refresh"
+    },
+    {
+      "case": "unmount retires pending response"
+    },
+    {
+      "case": "desktop scrollbar hidden; no pull handler"
+    },
+    {
+      "case": "plain DM Back ",
+      "style": {
+        "width": 48,
+        "height": 48,
+        "border": "0px",
+        "radius": "0px",
+        "background": "rgba(0, 0, 0, 0)"
+      }
+    },
+    {
+      "case": "plain DM Back ?look",
+      "style": {
+        "width": 48,
+        "height": 48,
+        "border": "0px",
+        "radius": "0px",
+        "background": "rgba(0, 0, 0, 0)"
+      }
+    },
+    {
+      "case": "profile shared gesture preserved"
+    }
+  ],
+  "errors": [],
+  "physicalProof": false,
+  "proof": "actual FeedSection; shared Profile hook; DM header CSS wrapper"
+}
