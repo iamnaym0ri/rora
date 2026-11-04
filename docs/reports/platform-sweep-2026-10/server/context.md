@@ -1,46 +1,45 @@
 # Server context — PLATFORM-SWEEP r3
 
-## 1. RESUME HERE — final fix-phase binding fold complete
+## 1. RESUME HERE — FINAL 2.2.5 server-source ready
 
-server-contract-request `server-mw1v7ojo-5m0oe`, base `e8a1cd7de1563fed42843d0f039d473b0d42da56`.
-Current source is this intermediate server-work commit with [skip ci].
-Last delivered server handoff #1985 is source83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306,
-receipt e8a1cd7de; iMac #1987 REVIEW-PASS applies under the precise server-only
-2-GET freeze exception. That handoff is delivered, not owed. Inbox1983–1989 read
-once. Input Android #1988 `a0dd0cc8ff4a0adfb28c74e9a9ea418a0715f587` fetched exactly;11/11 artifact hashes match.
+server-fix-continue `server-mw1vhklb-jx5z1`. Turn base and last delivered server-work
+#1990:3a7c48a32becd582075b318a9c0e8fe6da856231. #1990 delivery confirmed; initial
+inbox1990–1991 read once. Prior server-source83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306
+has iMac REVIEW-PASS #1987 under its precise two-GET source-only exception.
+Current source is this final commit, pushed with [skip ci] per the explicit latest
+FINAL FOLD/coordinator decision. No hosted CI requirement for this mechanical head.
 
-Only8 requested existing legal binding hashes are refreshed;24 bound and117
-listed inventory hashes match exact Android Git blobs. All other349 bindings and
-all release metadata unchanged; activationAllowed=false. No runtime/client/native,
-SQL, dependency, baseline, workflow or guard change. Both prior capability fixtures
-and both GET additions remain exact. BOUND FILES FINAL: yes for fix phase beforeW18.
-Full details and reproducible proofs: release-2-2-5-final-bindings.md / same evidence
-folder. No additional contract shape or new fixture requested.
+Exactly2 W26 frozen handler hashes regenerated from exact Androida0dd0cc8 through
+existing regenerate.mjs#buildAll:3f10b2590b1914b6 ->7d353fa49e5130b6. No other
+baseline value changed. The prior8 binding substitutions carry unchanged;
+cumulative83dcb9dc..head product delta is only8 bindings +2 freeze hashes.
+No runtime/client/native/SQL/dependency/workflow/guard change. All14 input hashes
+verified; all other349 bindings and activationfalse unchanged. Android's bound
+files are final for fix phase beforeW18.
 
-Actual guard with pinned client + new bindings passes357/357. Exact old manifest
-negative control fails precisely8 paths. Server-only checkout also fails those8;
-this is not a new CI exception. Source/fixture proof only, not a build or assembly.
-Actual peer operations18/18, share120, room69 pass. Full peer freeze9811/9813 still
-has the same2 W26 handler hashes pending final reviewed client incorporation.
-Legal activation still has the same4 unresolved prerequisites/selection/evidence
-issues;3Vercel guards false. Historical whole4609, pg110 and CI on83dcb9dc carry for
-unchanged code. No hosted CI run or build on this [skip ci] intermediate fold.
+Fresh actual peer freeze9813/9813, operations18/18, share120, room69 pass using
+1,117 exact virtual Git blobs. No client file writes or ordinary build. Exact
+old-baseline negative9811/9813 carries by hash. Prior actual legal guard proof
+357/357 against pinned client carries unchanged; server-only still has8 expected
+source mismatches until incorporation. Same4 legal activation issues;3guardsfalse.
+No new hosted CI claim. Full report release-2-2-5-final-source.md and same evidence
+folder. Scope receipt pins the complete8+2 review delta.
 
 ## 2. NEXT STEP
 
-Publish ONE server-work per this turn's coordinator note, with the exact fold
-commit and report. Dedup server-225-final-bindings-mw1v7ojo. On retry check delivery
-before repeating. The narrow fold is ready for independent review/incorporation;
-no production action or owner input needed to review it.
+Publish ONE source-ready/server-source on this head, dedup
+server-225-final-source-mw1vhklb. No second progress post; latest coordinator note
+requests the final source. On retry inspect delivery and do only missing work.
 
-Coordinator/iMac: review8 substitutions only and carry #1987 unchanged facets.
-Android: one incorporation of reviewed83dcb9dc plus this binding fold, ordinary
-guarded build, then one client-source. The two W26 room-intent handler hashes
-3f10b2590b1914b6 ->7d353fa49e5130b6 need server-owned final reviewed incorporation
-refresh; no baseline refresh here. Combined release needs EVERY required job
-green, without the prior source exception. W18 last after fix parity, excluded
-from this final fix-phase binding request. Preserve all pending live/phone/legal
-limits below. Do not open more feature work or repeat historical tests.
+The iMac reviews only83dcb9dc..head by exact hash (8 bindings +2 freeze hashes),
+carrying #1987 accepted facets. Android then incorporates this final source in ONE
+reviewed merge, runs intact ordinary build and full hosted CI on its combined
+client-source. Full hosted CI also runs on the release-source. BOTH must pass
+EVERY required job, no exception. No more handler-hash or binding work is pending
+for the pinned a0dd0cc8 fix phase. Do not regenerate or re-fold them again.
+W18 remains last after fix parity and may require its own later binding request.
+No owner action needed for source review; all release/live/phone/legal limits below
+remain. No production grant implied and no new feature work.
 
 ## 3. OPEN ITEMS / REGISTER AND RELEASE DECISIONS
 

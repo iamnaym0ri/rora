@@ -1,0 +1,17 @@
+{
+  "base": "3a7c48a32becd582075b318a9c0e8fe6da856231",
+  "reviewBase": "83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306",
+  "productDiffFromReview": [
+    "backend-logic/tests/commandPanelFreeze/frozen/command-inventory.json",
+    "backend-logic/tests/commandPanelFreeze/frozen/intent-surface.json",
+    "shared/legal/release.json"
+  ],
+  "exactTwoGeneratedHashReplacements": true,
+  "bindingsCarriedWithoutChange": 8,
+  "totalBindings": 357,
+  "carriedLegalProofSha256": "e643cc48754a7de612821aed9087d43b670900e09ec5525ba5654acc2c3d0b52",
+  "allOtherProductBytesUnchanged": true,
+  "activationAllowed": false,
+  "deployGuardsFalse": 3,
+  "noHostedCiRequiredOnThisSource": "Explicit coordinator final-fold/source decision; combined client-source and release-source must each pass every required hosted job."
+}

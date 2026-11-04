@@ -1,0 +1,23 @@
+{
+  "base": "3a7c48a32becd582075b318a9c0e8fe6da856231",
+  "reviewBase": "83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306",
+  "onlyTwoApprovedBaselineHashValuesChanged": true,
+  "bindingsUnchangedSinceAcceptedFold": true,
+  "cumulativeBindingChangesSinceReview": 8,
+  "cumulativeFreezeChangesSinceReview": 2,
+  "runtimeGuardsWorkflowClientNativeSqlUnchanged": true,
+  "freezeAssertions": {
+    "passed": 9813,
+    "total": 9813
+  },
+  "operations": 18,
+  "shareCases": 120,
+  "roomCases": 69,
+  "priorNegativeCarriedByHash": true,
+  "inputArtifactsVerified": 14,
+  "findingsEvidenceOnly": [
+    "PS-FUNC-API-084"
+  ],
+  "statusesAndPinnedCriteriaPreserved": true,
+  "ciDisposition": "Explicit final-source [skip ci]; no hosted requirement for this metadata head. Both combined client-source and release-source need every required job green."
+}

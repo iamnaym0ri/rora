@@ -1627,7 +1627,8 @@
       "Baseb802561f generic create accepts synthetic actual-owner predefined Aesthetic and inserts a room. Legacy add/set already refuse410; missing canCreateRooms prevents truthful client controls. This is a policy gap, not a proven production authorization bypass: real predefined ownership is not assumed.",
       "release-2-2-5-aesthetic.md: predefined identity gate after unchanged actual-owner check;409 aesthetic_room_creation_disabled before mutation. Entry/rooms/recipe_state capability; legacy add/set409, remove410 unchanged. Existing room reads/data preserved; aesthetic_club self-Verse recipes unaffected.",
       "28 new handler/engine regression cases within123/123 passing Vitest across5files;57 historical tracker contract checks. Actual service/serializer with isolated model IO. No live/installed/DB proof.",
-      "Android1980/ac2383af fixture request folded: explicit canCreateRooms allowed/denied/missing; independent owner gate retained. Actual peer operations18/18, room69 cases, share120; base fixture fails original supply assertion. No runtime authority or frozen baseline change; release-2-2-5-room-supply.md."
+      "Android1980/ac2383af fixture request folded: explicit canCreateRooms allowed/denied/missing; independent owner gate retained. Actual peer operations18/18, room69 cases, share120; base fixture fails original supply assertion. No runtime authority or frozen baseline change; release-2-2-5-room-supply.md.",
+      "Final2.2.5 source: coordinator-approved W26 baseline refresh via existing regenerate.mjs#buildAll and exact Androida0dd0cc8 blobs. Only owner:create-room.handlerBodyHash and room-create intent.bodyHash change3f10b2590b1914b6->7d353fa49e5130b6. Unchanged actual peer freeze9813/9813,operations18,share120,room69; prior exact-base9811/9813 negative carried by hash. release-2-2-5-final-source.md; no runtime/build/live claim."
     ],
     "proof": "source + isolated fixture",
     "status": "fixed-unverified",

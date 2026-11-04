@@ -984,3 +984,17 @@ retains exactly the two known W26 hash deltas9811/9813. No new CI exception.
 Intermediate server-work [skip ci] per coordinator note; reviewed83d source/CI
 carried, combined release still needs all jobs green. Report:
 `release-2-2-5-final-bindings.md`; PS-LEGAL-API-044 evidence only, statuses unchanged.
+
+
+### Final 2.2.5 server source — deliberate W26 regeneration
+
+The coordinator approved exactly2 room-intent handler hashes. The unchanged
+`commandPanelFreeze/regenerate.mjs#buildAll` derives both from pinned Androida0dd0cc8;
+only those two fields are written. Cumulative review delta83dcb9dc..head is the
+accepted8 legal bindings plus2 freeze hashes, with no other product/test change.
+Actual pinned-client freeze9813/9813,operations18/18,share120,room69 pass. Exact
+prior negative9811/9813 carries by hash. `release-2-2-5-final-source.md` records
+before/after SHA256s and the intended change. Latest coordinator decision requires
+this final server-source [skip ci], iMac hash review, then full all-green hosted
+CI on BOTH combined client-source and release-source; no guard change or waiver.
+PS-FUNC-API-084 evidence only; all finding statuses/criteria unchanged.
