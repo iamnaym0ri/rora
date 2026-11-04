@@ -1,63 +1,41 @@
 # Server context — PLATFORM-SWEEP r3
 
-Read first after a fresh session/retry. Use the current dispatch, exact remote
-inputs, AGENTS and batch Parts1/4/5. Do not restart completed package work.
+## 1. RESUME HERE — W24 fixture fixed; exact-source CI pending push
 
-## 1. RESUME HERE — R225-CI-1 unresolved, owner input needed
+Task server-address-review, execution server-mw1qjclb-rjis4, attempt 2.
+Start base/local/remote: 5956e8743a3dd8e6ca5ef3faf91a33bddc3275bc, clean.
+Prior blocked handoff #1973 / 4b72cf47-a2c8-41bb-9295-a6c4f45a2b87 delivered.
+Reviewed source #1964 is 1411632c; iMac #1969 accepted all product/fixture facets.
+Fetched exact review and Android fa722622 request; grouped inbox read through1976.
+No partial prior mutation or owed prior handoff; no device action to repeat.
 
-Task server-address-review, execution server-mw1qjclb-rjis4, attempt1.
-Reviewed product source / base1411632c32059fc8865cc54895d19303249fed7a,
-last delivered server-source #1964 /5fdc51d8-5859-4a13-aebe-e9d882aa6efb.
-Input iMac #1969 /c69e8538-7278-4ff8-a97c-30c59e4beaa0; exact review docs
-1b7049fd3322054f2bb067e9d8a0791e33898e6f fetched,5/5 supplied hashes verified.
-Clean start, guarded branchserver/platform-sweep-22-r, SSH dry-run passed.
-Grouped1962–1969 read. No prior owed source handoff; #1964 was delivered.
+Latest directives supersede the old owner request: November Actions allowance
+was exhausted (owner fact); owner is adding a budget. Do NOT rerun1411632c.
+Fold Android1974 canShare fixture and push ONE new server-source without skip ci.
+All intermediate/docs/evidence pushes now require [skip ci]; guards unchanged.
 
-The iMac ACCEPTS all source/fixture facets and found no confirmed product
-bug; changes-required is solely successful hosted CI missing (R225-CI-1).
-Fresh GitHub read-only Actions receipts:3failed workflows,10failed required
-jobs,0steps each,1configured schema skip, all attempt1 onexact1411632c.
-Cause UNKNOWN: no code/billing conclusion. The private release credential
-reads Actions but gets403 for Checks. Connector reads check metadata, but
-annotation endpoint unsupported400; ten failed checks have2annotations each,
-null summary/title/text. Never access backend.env or print credentials.
-
-check_go(github-actions-rerun) DENIED: task side effects only
-backend-dependency-update/admin-portal-build. No rerun or alternate path used.
-Existing evaluateCi refuses these exact results. No source repair warranted.
-Current checkpoint contains only docs/evidence/register/context, no runtime,
-workflow/test/SQL/binding/client/native change. PS-SEC-CI-102 evidence appended,
-status unchanged. No new duplicate finding. No local suites repeated.
-
-Detailed diagnosis:release-2-2-5-ci-review.md; evidence samebasename.
-Current checkpoint is the commit containing this context, exact SHA inhandoff.
-ONE blocked handoff owed withdedup server-225-ci-review-mw1qjclb. Check delivery
-on retry; do not reread/retest unchanged package just to repeat this diagnosis.
+Only commandPanelFreeze/contexts.mjs changes: explicit canShare=true for the
+existing allowed-read supply matrix, plus denied/missing fixture selectors.
+Exact Android providers pass18 operations,9813 freeze,120 permission cases.
+Original base context fails the original supply assertion. Whole Vitest4609,
+disposable31–37 assertions110,ciGate11 freshly pass. No runtime/client/SQL change.
+Android request boundFilesFinal=false; do not fold its eight bindings yet.
+Detailed report: release-2-2-5-share-supply.md and same-named evidence directory.
 
 ## 2. NEXT STEP
 
-Owner: inspect failed-run annotations, resolve the stated execution cause and
-rerun the three required workflows on1411632c; cause must not be guessed asbilling.
-Runs41782807029(Baseline),41782806933(Backend Suites),41782807080(Secret Scan).
-Then `admin retry server server-mw1qjclb-rjis4`. Owner can supply the annotation
-text first if a decision is needed; never a credential value in the board.
-Coordinator must explicitly allow a CI-rerun action if the agent is to perform
-reruns on retry; current check_go denies it. Do not relabel it as a permitted
-build action. No production authorization implied. Keep exact-head CI mandatory.
+Read required hosted workflow status on the exact new source after push.
+Publish ONE server-source with its CI result; source = that exact CI-bearing
+commit. Save final receipts/context separately with [skip ci] if needed; that
+documentation checkpoint does not replace the tested source. If jobs fail
+before any recorded step, report the account-level stop. No rerun, workflow,
+guard or check_go change. Keep the release gate's exact-source requirement.
+If this work and handoff are already complete on retry, publish only what is owed.
 
-On retry first check completed work/handoff; fresh exact CI reads and any actual
-correction only. Source/fixture passes from iMac1969 carry. If owner restored
-execution, finish required exact-source checks and publish the appropriate
-server-source; preserve gates and report documentation-only deltas separately.
-No more feature work. Final Android candidate/binding fold and combined assembly
-remain separately scheduled; no intermediate fold. Android1962 still carries
-the same two freeze GETs already applied,8bindingmismatches andboundFilesFinal=false.
-
-Cumulative implementation index:release-2-2-5-server-source.md, basee3465cd9
-whose six product roots equal receipt-bound released77f4db66. Contract.17
-readiness metadata only;92examples unchanged. Source evidence carried:
-server4609/4609whole Vitest,110/110disposable; iMac1187/1187selected final runs,
-5/5Node,7/7worker;357bindings,portal105hashes. No hosted success implied.
+After a pass: iMac reviews actual fixture delta plus CI; android incorporates
+reviewed server source once. Final bindings, combined assembly, owner grant and
+phone parity remain separately scheduled. No more feature work. Carry accepted
+facets and all prior package/migration evidence; do not restart the package.
 
 ## 3. OPEN ITEMS / REGISTER AND RELEASE DECISIONS
 

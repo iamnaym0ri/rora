@@ -1604,7 +1604,8 @@
       "Exact base44c3c573 baseline fixture runs actual Reader normalizer/share callback: public work succeeds; members/private work reproduces the exact refusal despite a public parent. Exact owner work visibility UNKNOWN; no claim of reproduced public-work failure.",
       "Source: Reader roots offer Share for non-archived work; runtime canShare:true unconditional, work capability absent. Showcase has the sibling gap and issued publiclyReadable:false private/member links.",
       "release-2-2-5-share-capability.md: reused strict crawler Verse guard and batched anonymous post authority; canonical work targets, false on unknown/held/private, own-held content retained. Reader/Showcase/recipe_state and work list/detail/saved projections implemented; Showcase refuses before setup writes.",
-      "178 distinct passing Vitest cases in7files (41new):176/176 then40/40 final two-file extension.12/12 package probes56desired examples; no SQL/live/installed proof."
+      "178 distinct passing Vitest cases in7files (41new):176/176 then40/40 final two-file extension.12/12 package probes56desired examples; no SQL/live/installed proof.",
+      "Android #1974 / fa722622 exact request: command supply fixture now explicitly models allowed, denied and missing canShare. Unchanged actual peer operations gate18/18 and freeze9813/9813;120 role/layout/permission cases pass. Exact base context fails original supply assertion. Runtime authority and all prior matrix cases unchanged; release-2-2-5-share-supply.md."
     ],
     "proof": "source + isolated fixture",
     "status": "fixed-unverified",
@@ -1993,7 +1994,8 @@
       "Exact aa899c449 workflow lists20 existing migration proofs but none of the seven new31–37 proofs.",
       "Added all seven existing disposable proofs to the same release-only Security Node Suites job; unchanged triggers, timeouts, concurrency, permissions, dependencies and secrets.",
       "release-2-2-5-server-source.md; evidence/release-2-2-5-source/ci-coverage.json; prior disposable proof results carried by source/log hashes. Hosted exact-commit CI still required at assembly.",
-      "R225-CI-1 / iMac1969 accepts the source coverage and other source/fixture facets. Fresh GitHub reads on1411632c:3 failed workflows,10 failed required jobs with0steps,1configured skip. Cause UNKNOWN. Checks API403 for the read-only release credential; connector annotations unsupported; check_go github-actions-rerun denied. Hosted proof remains open; release-2-2-5-ci-review.md and exact receipts."
+      "R225-CI-1 / iMac1969 accepts the source coverage and other source/fixture facets. Fresh GitHub reads on1411632c:3 failed workflows,10 failed required jobs with0steps,1configured skip. Cause UNKNOWN. Checks API403 for the read-only release credential; connector annotations unsupported; check_go github-actions-rerun denied. Hosted proof remains open; release-2-2-5-ci-review.md and exact receipts.",
+      "Retry a2: owner confirms November Actions allowance exhausted; budget restoration is owner-managed. Do not rerun1411632c. New source push runs required exact-head workflows; final read-only result is recorded in the handoff and evidence/release-2-2-5-share-supply/ci-exact-head.json when available. No workflow or gate changes."
     ],
     "proposed_fix": "Implemented CI coverage; independently review delta and require exact combined-commit hosted green jobs before release."
   },

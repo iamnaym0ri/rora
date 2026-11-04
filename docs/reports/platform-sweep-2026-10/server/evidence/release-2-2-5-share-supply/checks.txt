@@ -1,0 +1,5 @@
+PASS Only product/test delta: fixture contexts.mjs; assertions, runtime, workflow, frozen inventory and migrations unchanged
+PASS 357 valid untouched bindings; activation false; three deployment guards false
+PASS Fresh whole Vitest4609/4609,294files; disposable31–37 assertions110/110; ciGate11/11
+PASS Exact peer operations18/18,freeze9813/9813,120 permission cases; exact-base assertion negative control
+PASS Only083/102 evidence appended; finding states and pinned criteria preserved

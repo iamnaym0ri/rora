@@ -929,3 +929,16 @@ none; socialdelta0; skillsnone; no production/phone/email/build/install action.
 
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-ci-review.md
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-ci-review/
+
+
+## W24 command supply and CI retry — server-mw1qjclb.a2
+
+Exact Android fa722622 request folded into server-owned test contexts only.
+Explicit allowed/denied/missing capability; unchanged supply and freeze guards.
+Fresh whole Vitest 4609, disposable assertions 110, ciGate 11, peer operations 18,
+freeze 9813 and 120 permission cases pass; original context fails supply.
+Owner confirms Actions allowance exhausted. New source push carries exact-head
+CI; no old-run rerun, workflow change, product change or intermediate binding fold.
+Final hosted result is receipt-bound separately.
+
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-share-supply.md

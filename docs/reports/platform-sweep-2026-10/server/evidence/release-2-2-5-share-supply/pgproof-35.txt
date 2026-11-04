@@ -1,0 +1,19 @@
+PASS input reproduces held provider GIF+text through actual Hub writer
+PASS apply/reapply35 with exact catalog guards; no historical release
+PASS runtime single provider+text releases atomically, no assessment, one outbox
+PASS multi providers with identical bytes but distinct private keys release only final revision
+PASS mixed both orders and ordinary GIF keep assessment path; no intermediate outbox
+PASS shared release predicate retains Main provider delivery and ordinary admission
+PASS sealed text and nonzero stage ordinal use same final release seam
+PASS fresh invalid proof/cache, known matches and byte tamper never fast release
+PASS foreign actor/target, expired and cleanup stages refuse fresh commit
+PASS released receipt replay survives expiry, but changed intent conflicts; no duplicate event/outbox
+PASS loss of membership rejects receipt replay and fresh send before release
+PASS human/removed/restricted/hidden-owner rails win over provider proof
+PASS current envelope, revision, receipt and canonical object/binding correlation fail closed
+PASS outbox failure rolls back message, receipt, bindings and stage consumption
+PASS concurrent exact send serializes to one receipt/message/outbox
+PASS new helper authority private; existing send grants retained
+PASS nonempty lock-first rollback waits for writer, keeps receipts/outbox, reapply restores
+PASS drift refuses entire migration without weakening helper
+{"passed":18,"identity":"service_role","disposable":true}

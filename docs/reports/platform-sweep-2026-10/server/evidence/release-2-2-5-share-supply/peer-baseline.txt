@@ -1,0 +1,20 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: showcase_wall: Operational control "wall-identity" references missing command "showcase:share-wall".
+
+false !== true
+
+    at file:///home/iamnaym0ri/projects/rora-main-b4/backend-logic/tests/commandPanelOperationsContract.mjs:96:12
+    at check (file:///home/iamnaym0ri/projects/rora-main-b4/backend-logic/tests/commandPanelOperationsContract.mjs:34:3)
+    at file:///home/iamnaym0ri/projects/rora-main-b4/backend-logic/tests/commandPanelOperationsContract.mjs:92:1 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.14.1

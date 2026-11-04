@@ -1,0 +1,17 @@
+PASS apply/reapply against captured allocator MD5 and preserve all existing constraints/RLS
+PASS runtime service_role read proves absence; missing L1 never allocates
+PASS NULL/malformed/forged original/stored/type/size/provider proofs fail closed
+PASS current membership, target, recipe and private-room authority before allocation/read
+PASS durable allocation retains canonical proof and original key on exact retry
+PASS verified runtime receipt reads after actual upload/verify writers
+PASS ordinary stage cannot be promoted; changed provider/request/bytes/target conflict
+PASS new known match on original or stored digest revokes eligibility and verified replay
+PASS missing/future/expired owner clearance and unavailable account fail closed
+PASS stored byte/type tamper and cleanup state invalidate provider eligibility
+PASS lost authority denies historical receipt as well as allocation
+PASS committed receipt survives expiry for recovery but grants no new provider eligibility
+PASS anonymous/authenticated cannot read or allocate through new RPCs
+PASS concurrent exact allocation serializes to one stage/object; changed identity loses
+PASS nonempty lock-first rollback waits for UPDATE, preserves rows/proofs and ordinary writer, reapply restores
+PASS allocator drift refuses migration atomically
+{"passed":16,"failed":0,"identity":"service_role","disposable":true}
