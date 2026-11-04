@@ -1,0 +1,3 @@
+PASS exact Android 972bd13f1c54c308501faa3f762f97fc3a0b9766 derived Command Panel direct HTTP inventory
+PASS sole difference GET /verses/:x/content-policy; all other frozen bytes preserved semantically
+PASS 94 client blobs read virtually; no client file writes

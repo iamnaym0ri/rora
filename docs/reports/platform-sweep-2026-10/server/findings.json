@@ -1582,7 +1582,8 @@
     "evidence": [
       "Basee2bd8fa source and read-only audit catalog: no persisted allow_image_save/content_policy_revision or owner mutation function; catalog receipt queries/metadata in evidence/release-2-2-5-image-save/.",
       "release-2-2-5-image-save.md: migration37 additive defaults/revision CHECK and service-only locked actual-owner CAS; authenticated GET/PATCH and Reader/Showcase/recipe-state policy projection implemented. Public Showcase management remainsfalse; missing schema failsclosed.",
-      "138/138 isolated Vitest across6files (30new W22 cases) plus25/25 public-wall rerun;9/9 disposablePG including runtime role, concurrency, ownership change and data-preserving rollback;12/12 contract probes53desired examples. Not applied live or installed."
+      "138/138 isolated Vitest across6files (30new W22 cases) plus25/25 public-wall rerun;9/9 disposablePG including runtime role, concurrency, ownership change and data-preserving rollback;12/12 contract probes53desired examples. Not applied live or installed.",
+      "Android1954/972bd13f exact content-policy freeze request folded: one GET /verses/:x/content-policy entry, existing guards/inventory preserved. Derived from94 exact peer blobs without client writes; release-2-2-5-call-setup.md. Criterion .9 implementation unchanged; .16 calls-only addition."
     ],
     "status": "fixed-unverified",
     "supersedes": [
@@ -1955,5 +1956,25 @@
       "Room client now uses requestTimeout5. Provider not_found plus404 is proven absent; other failures remain unconfirmed. No provider IO performed.",
       "release-2-2-5-calls.md; exact-base baseline-final27fail/10pass; vitest51/51 in4files (37new)."
     ]
+  },
+  {
+    "id": "PS-PRIV-API-101",
+    "workstream": "B",
+    "surface": "api",
+    "title": "Call token boundary lacks an explicit disabled setup protocol for E2EE groundwork",
+    "criterion": "Owner PLATFORM-SWEEP Part5 CS-911 and 2.2.5 directive307, pinned3November2026; walkthrough-2026-11-04.16 calls.newSetupEnvelope",
+    "severity": "P3",
+    "proof": "source + isolated fixtures; carried device feature detection only, not live/provider/installed setup proof",
+    "status": "fixed-unverified",
+    "supersedes": [
+      "PS-PRIV-API-911 — server setup-boundary groundwork facet only"
+    ],
+    "evidence": [
+      "Base accepts/strips unrecognized setup and returns no policy envelope. Exact-base desired-contract negative control15fail/7pass; this is the planned groundwork gap, not evidence that live calls advertised E2EE.",
+      "Existing token route gains strict optional v1 setup; transport-only ready/pending envelope. Explicit requiredE2ee returns409 before mint; invalid/version/key fields rejected400. Existing participant/minor/block authority and grants retained. No keys, persistence, env or media processing.",
+      "release-2-2-5-call-setup.md:73/73 isolated Vitest in5files,22new; Android carried capability detection supported, iOS/browser UNKNOWN. Actual E2EE remains OFF and future work."
+    ],
+    "proposed_fix": "Implemented server groundwork only. Independent review, Android integration and combined grant/installed proof remain. No actual E2EE enablement or claim.",
+    "owner_decision_needed": false
   }
 ]

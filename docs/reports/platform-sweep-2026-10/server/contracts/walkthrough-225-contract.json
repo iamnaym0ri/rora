@@ -1,6 +1,6 @@
 {
   "contract": "walkthrough-225",
-  "version": "walkthrough-2026-11-04.15",
+  "version": "walkthrough-2026-11-04.16",
   "status": "CONTRACT_ONLY_IMPLEMENTATION_PENDING",
   "baselineCommit": "e3465cd9caacbdc515634e5e6e85c440ac25cac8",
   "report": "../release-2-2-5-contracts.md",
@@ -486,7 +486,43 @@
     ],
     "twoPartyHangup": "ends for both authorized participants; idempotent",
     "groupHangup": "leave semantics retained",
-    "newSetupEnvelope": "PENDING last-chunk contract revision; do not invent client fields",
+    "newSetupEnvelope": {
+      "route": "POST /rora/main/calls/token — existing authentication, participant, contact, minor/follow and current-session checks retained",
+      "request": {
+        "sessionId": "existing unchanged session ID",
+        "setup": "optional strict object: version=1, encodedTransforms=boolean|null (default null), requiredMediaEncryption=transport|e2ee (default transport)"
+      },
+      "response": {
+        "setup": {
+          "version": 1,
+          "mediaEncryption": "transport",
+          "e2eeEnabled": false,
+          "keyExchange": null,
+          "recording": false,
+          "clientCapabilities": {
+            "encodedTransforms": "echoed boolean, or null when unknown",
+            "source": "client_reported"
+          }
+        }
+      },
+      "compatibility": "Legacy request without setup remains valid; all existing ready/pending response fields retained. Additive setup is returned for both provider-ready and provider-pending responses.",
+      "capabilities": "Untrusted optional feature report, not a negotiation or proof that media transforms run. Detect with the pinned SDK predicate only; omitted/unknown remains null. Never persist or log the report.",
+      "failures": {
+        "requiredE2ee": {
+          "status": 409,
+          "code": "call_encryption_unavailable",
+          "tokenMinted": false
+        },
+        "malformedOrUnsupportedSetup": {
+          "status": 400,
+          "code": "validation_error",
+          "tokenMinted": false
+        }
+      },
+      "noDowngrade": "A valid request requiring e2ee is refused after authority checks, even if the client reports support. No fallback retry with transport. An unsupported or absent setup envelope on an older server is unknown, never E2EE support.",
+      "launchRule": "No key field, exchange, SDK transform activation, recording, media processing, persistence, environment toggle or extra token authority. The server cannot enable E2EE through this protocol. Actual E2EE implementation remains future work.",
+      "clientAction": "The launch client can continue its existing request unchanged or report capability with version 1 and transport. It must keep E2EE disabled and use the existing transport-only public copy. Never auto-start microphone/camera or a new call because this envelope arrives."
+    },
     "mediaAccess": false,
     "e2eeEnabled": false,
     "publicCopy": "Calls are encrypted in transit and not recorded.",

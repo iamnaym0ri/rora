@@ -1,0 +1,47 @@
+{
+  "evidence": "CARRIED feature detection only; no new device probe or live call",
+  "sourceBase": "f834e60ff9686ba7cafd2e47c236b38155425d4b",
+  "records": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/r3-media-baseline/encoded-transforms.json",
+      "sha256": "efab77f7c4b1d9938970b46ca5598b106ac654768446dfb7b36365c2fb540287",
+      "receipt": {
+        "evidence": "js-inspection",
+        "at": "2026-10-30T23:21:07.226Z",
+        "ok": true,
+        "pid": "31377",
+        "value": {
+          "ua": "Mozilla/5.0 (Linux; Android 16; SM-A166U Build/BP4A.251205.006; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/155.0.8059.46 Mobile Safari/537.36",
+          "secure": true,
+          "RTCRtpScriptTransform": "function",
+          "RTCEncodedVideoFrame": "function",
+          "RTCEncodedAudioFrame": "function",
+          "senderCreateEncodedStreams": "function",
+          "receiverCreateEncodedStreams": "function",
+          "senderTransform": true,
+          "receiverTransform": true,
+          "Worker": "function",
+          "cryptoSubtle": "object",
+          "livekit2172SupportPredicate": true
+        }
+      }
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/native-r3-age/capability-reference.json",
+      "sha256": "c2b56349a9c5461d1a73cddb19e5af258357813370debeca070d52997b7c5005",
+      "receipt": {
+        "package": "livekit-client",
+        "cachedVersion": "2.17.2",
+        "predicateSource": "src/e2ee/utils.ts",
+        "predicateSourceSha256": "f358ad538aa984181da22a67b701f279f69dfd3ed6230aa5d79673cbb6ff4701",
+        "reference": "https://github.com/livekit/client-sdk-js/blob/v2.17.2/src/e2ee/utils.ts",
+        "predicate": "RTCRtpScriptTransform exists OR RTCRtpSender.prototype.createEncodedStreams exists",
+        "installedRoraWKWebView": "UNKNOWN: device locked; not evaluated",
+        "currentSafariOnIPhone": "UNKNOWN: device locked; not evaluated",
+        "mediaOrCallsUsed": false,
+        "preparedProbe": "encoded-transform-probe.js",
+        "supportsFutureMediaFlow": "not established by constructor detection"
+      }
+    }
+  ]
+}

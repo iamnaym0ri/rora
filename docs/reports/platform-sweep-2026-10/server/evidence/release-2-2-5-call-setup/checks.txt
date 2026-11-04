@@ -1,0 +1,14 @@
+PASS node --check backend-logic/roraArch/contracts/callSetup.js
+PASS node --check backend-logic/roraArch/mainController.js
+PASS node --check backend-logic/roraArch/services/callService.js
+PASS node --check backend-logic/tests/callSetup225.test.mjs
+PASS 14/14 exact fetched input hashes
+PASS exact Android972bd13f request hash;94 virtual source blobs derive the sole GET inventory addition (freeze-peer.txt)
+PASS .16 changes only calls.newSetupEnvelope;86 previous examples unchanged,6new; no endpoint or E2EE activation
+PASS only101 appended,082 freeze evidence appended; previous findings unchanged
+PASS service change confined to token envelope/refusal; controller only token schema; other handlers, authority helpers, webhook and grants unchanged
+PASS two own bindings refreshed;357valid;non-binding legal bytes unchanged;activationfalse
+PASS three deploy guards unchanged/false; same four inherited legal-readiness issues
+PASS capability receipts unchanged from base; Android feature detection only, iOS/browser UNKNOWN
+PASS 73/73 isolated Vitest5files,22new; exact-base15fail/7pass;14/14 contract probes92desired examples; no provider/live/installed proof
+PASS git diff --check

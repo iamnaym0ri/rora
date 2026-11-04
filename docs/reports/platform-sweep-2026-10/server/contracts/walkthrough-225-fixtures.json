@@ -1,5 +1,5 @@
 {
-  "contractVersion": "walkthrough-2026-11-04.15",
+  "contractVersion": "walkthrough-2026-11-04.16",
   "evidenceClass": "DESIRED_CONTRACT_EXAMPLES_NOT_IMPLEMENTATION_PROOFS",
   "syntheticOnly": true,
   "cases": [
@@ -1412,6 +1412,97 @@
         "serverPersistence": false,
         "newTokenAuthority": false,
         "e2eeEnabled": false
+      }
+    },
+    {
+      "id": "call-setup-legacy",
+      "section": "calls",
+      "request": {
+        "sessionId": "10"
+      },
+      "expected": {
+        "version": 1,
+        "mediaEncryption": "transport",
+        "e2eeEnabled": false,
+        "encodedTransforms": null,
+        "existingFieldsPreserved": true
+      }
+    },
+    {
+      "id": "call-setup-capable",
+      "section": "calls",
+      "request": {
+        "sessionId": "10",
+        "setup": {
+          "version": 1,
+          "encodedTransforms": true
+        }
+      },
+      "expected": {
+        "e2eeEnabled": false,
+        "keyExchange": null,
+        "recording": false,
+        "newTokenAuthority": false,
+        "capabilityStored": false
+      }
+    },
+    {
+      "id": "call-setup-require-e2ee",
+      "section": "calls",
+      "request": {
+        "sessionId": "10",
+        "setup": {
+          "version": 1,
+          "encodedTransforms": true,
+          "requiredMediaEncryption": "e2ee"
+        }
+      },
+      "expected": {
+        "status": 409,
+        "code": "call_encryption_unavailable",
+        "tokenMinted": false,
+        "fallbackRetry": false
+      }
+    },
+    {
+      "id": "call-setup-unsupported",
+      "section": "calls",
+      "request": {
+        "sessionId": "10",
+        "setup": {
+          "version": 2
+        }
+      },
+      "expected": {
+        "status": 400,
+        "code": "validation_error",
+        "tokenMinted": false
+      }
+    },
+    {
+      "id": "call-setup-pending",
+      "section": "calls",
+      "fixture": {
+        "providerConfigured": false
+      },
+      "expected": {
+        "provider": "pending",
+        "e2eeEnabled": false,
+        "encodedTransforms": null,
+        "tokenMinted": false
+      }
+    },
+    {
+      "id": "call-setup-blocked",
+      "section": "calls",
+      "fixture": {
+        "blocked": true,
+        "encodedTransforms": true
+      },
+      "expected": {
+        "status": 403,
+        "tokenMinted": false,
+        "setupProjected": false
       }
     }
   ]

@@ -873,3 +873,19 @@ ledger delta0; skills:none applicable. Detailed evidence and limits:
 
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-calls.md
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-calls/
+
+## 2.2.5 disabled call setup and W-22 freeze — server-mw1ojlzv
+
+PS-PRIV-API-101 (911 server groundwork facet) proposed fixed-unverified:
+existing token route gains optional strict v1 setup, transport-only ready/pending
+envelope,409 for required E2EE before mint. No keys/media/persistence/variables;
+E2EE OFF. Walkthrough.16 changes only newSetupEnvelope,92examples(86carried).
+73/73 isolated Vitest5files,22new; exact-base route/service15fail/7pass.
+082 retains fixed-unverified: Android972bd13f exact GET content-policy freeze
+addition; real scanner derives it from94 peer blobs with no client writes.
+Two own bindings refreshed/357valid; three guardsfalse,activationfalse,same4
+readiness issues. No production/build/phone/social/email; MAIN UI TOUCHED:none.
+Next cumulative package/source preparation; review/live/provider/parity pending.
+
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-call-setup.md
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-setup/

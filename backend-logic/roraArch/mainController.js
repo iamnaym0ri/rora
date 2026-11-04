@@ -143,6 +143,7 @@ import { presenceStatusSchema } from "./schemas/presenceStatusSchema.js";
 import { presenceBatchSchema } from "./schemas/presenceBatchSchema.js";
 import { createCallSchema } from "./schemas/createCallSchema.js";
 import { callSessionSchema } from "./schemas/callSessionSchema.js";
+import { callTokenSchema } from "./contracts/callSetup.js";
 import { pullUserSchema } from "./schemas/pullUserSchema.js";
 import { notificationsSchema } from "./schemas/notificationsSchema.js";
 import { updateTagSchema } from "./schemas/updateTagSchema.js";
@@ -2682,7 +2683,7 @@ router.get("/messages/verse-thread/:threadId", requireAuth, verseBridge.getVerse
 
 router.post("/calls/create", requireAuth, validate(createCallSchema), calls.createCall);
 router.post("/calls/join", requireAuth, validate(callSessionSchema), calls.joinCall);
-router.post("/calls/token", requireAuth, validate(callSessionSchema), calls.getCallToken);
+router.post("/calls/token", requireAuth, validate(callTokenSchema), calls.getCallToken);
 router.post("/calls/end", requireAuth, validate(callSessionSchema), calls.endCall);
 router.post("/calls/leave", requireAuth, validate(callSessionSchema), calls.leaveCall);
 router.get("/calls/active", requireAuth, calls.getActiveCall);

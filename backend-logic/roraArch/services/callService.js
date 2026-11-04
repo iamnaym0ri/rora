@@ -1,5 +1,6 @@
 import {assertContactUsers, assertContactPersonas} from "./contactBoundary.js";
 import { minorCallPeersAllowed, CALL_NOT_ALLOWED } from "./callMinorRule.js";
+import { callSetupEnvelope } from "../contracts/callSetup.js";
 /**
  * Call Service — VC Foundation + LiveKit Provider Wiring
  *
@@ -421,6 +422,13 @@ export async function getCallToken(req, res) {
       return res.status(403).json({ ...CALL_NOT_ALLOWED, status: "not_allowed" });
     }
 
+    // Never silently downgrade a client that requires a mode we do not ship.
+    // This runs after call authority and before provider setup/token minting.
+    if (req.body.setup?.requiredMediaEncryption === "e2ee") {
+      return res.status(409).json({ error: "The requested call encryption is unavailable.", code: "call_encryption_unavailable" });
+    }
+    const setup = callSetupEnvelope(req.body.setup);
+
     // If LiveKit is not configured, return placeholder
     if (!isLiveKitConfigured()) {
       traceLog("call.token", {
@@ -434,6 +442,7 @@ export async function getCallToken(req, res) {
         wsUrl: null,
         token: null,
         joinUrl: null,
+        setup,
         session: {
           id: session.id,
           status: session.status,
@@ -506,6 +515,7 @@ export async function getCallToken(req, res) {
       wsUrl: LK_WS_URL,
       token,
       joinUrl: null,
+      setup,
       session: {
         id: session.id,
         status: session.status,
