@@ -1,5 +1,5 @@
 {
-  "base": "4d968d4da6a3830da78cf87ba818b6d969b8c41f",
+  "base": "cdeac623628dac19c08515efee48a43e37d6860d",
   "mergedServer": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
   "activationAllowed": false,
   "files": {
@@ -94,6 +94,10 @@
     "rora-frontend/src/main/sections/VersesSection.jsx": {
       "current": "0b8f9fa33de7b36da4cbe23a51056ff6f78367eae24bc029758ab1c404a205b2",
       "required": "4a43aed095c7bf25060fb86d1a4a6b21110c446686a1607b36f4d68622532762"
+    },
+    "rora-frontend/src/main.jsx": {
+      "current": "5c280eaefd2e335ca90815c3b4f9bfeb04a72667a22d303b926a550518214bd3",
+      "required": "e4b2d90362511f55a0c684e38c8a00d54f0c19deecd02de2a0585473022ae28d"
     }
   },
   "instruction": "No intermediate fold requested. Keep activationAllowed=false. Request remains cumulative for final2.2.5 client-source.",
@@ -153,8 +157,12 @@
     "rora-frontend/src/verses/authoredPosts.js": "44085f1008b306f9798e752aec4f82d479f5fafff2eeb2dd19e7c2a24b2627c0",
     "rora-frontend/src/verses/useAuthoredPosts.js": "80fb479ad90af60d15013328e73027aac909b661a23a4ee39f240043d95894b7",
     "rora-frontend/src/platform/stageTransport.js": "3838c714e6e946c45bb73d3f2e612e8fe0ed657cac80361e812c1d3533734a68",
-    "rora-frontend/src/main/messages/lib/hubProviderGif.js": "6419d1591d868b170331c0430cdbac3917ac5d8f90f4f18c5079863f54c15db0"
+    "rora-frontend/src/main/messages/lib/hubProviderGif.js": "6419d1591d868b170331c0430cdbac3917ac5d8f90f4f18c5079863f54c15db0",
+    "rora-frontend/src/main/messages/notifications/activeMainConversation.js": "b4a91c6f3a32d7b0f5a4e2646a0b9baba4384ab33986d2823312fde028d77cdc",
+    "rora-frontend/src/main/messages/notifications/main-dm-island.css": "363bf7c1a99353b1f45201feb7ce653b490a4fc56a12024b1d89001b60e99c7f",
+    "rora-frontend/src/main/messages/notifications/mainDmIsland.js": "2ed2db322b1c154dce57129eb1e9ead1840facff264710dd1cdbaa0b2c6e1b33",
+    "rora-frontend/src/main/messages/notifications/MainDmIsland.jsx": "417c3dbe00b69a7f2a9796f27941bf453e447ffc8785a08d5460406022004def"
   },
-  "note": "W07 warm recipe entry/loading and confirmed entry retry/route race fix. Six cumulative source mismatches (351/357 exact); server folds at final client-source, no intermediate fold requested. BOUND FILES FINAL:no. Cold recipe needs additive resolver metadata; provider GIF gate stays false.",
-  "deltaReviewBase": "4d968d4da6a3830da78cf87ba818b6d969b8c41f"
+  "note": "W08 Main DM notification island. Seven cumulative binding mismatches (350/357 exact), only main.jsx newly bound this chunk. Final client-source fold only; no intermediate refresh. BOUND FILES FINAL:no. W07 cold metadata still pending; provider GIF gate remains false.",
+  "deltaReviewBase": "cdeac623628dac19c08515efee48a43e37d6860d"
 }

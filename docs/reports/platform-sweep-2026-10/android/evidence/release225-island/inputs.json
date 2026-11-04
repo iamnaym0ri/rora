@@ -1,0 +1,58 @@
+{
+  "base": "cdeac623628dac19c08515efee48a43e37d6860d",
+  "inputSeq": 1912,
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/release225-entry.md",
+      "sha256": "c8f602e7629f21b117ec8d34b38aa5f4669c46f5c243cc023aea79d46a3d5703",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/context.md",
+      "sha256": "4101180e23c11f3328283738cb7984b7389f9c49d5117585baccb7574c47d9f7",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/entry-loading-contract-request.json",
+      "sha256": "45d7cdb8420756fb5ed1d5079d9e75e1c19a34fbfb291847c983d449bb9d01bc",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-entry/verification.json",
+      "sha256": "42327b205aef7d3416c1aa64b23029734a339f3c625d5c1f6d081f13e6cf34ca",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-entry/browser-results.json",
+      "sha256": "dae7b416ea9454ed1a0b4bc4c89087af1866290f261104da10426f220497128e",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-entry/baseline-results.json",
+      "sha256": "02e835c11052a5aa9200e0e5d780954f2212bfb39574956a7d79538d99d27075",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-entry/inputs.json",
+      "sha256": "92cfbb628dc7dc8ea4a0573f22dc0409e6d60ab0c9c518ad1c01fb51e357c697",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+      "sha256": "1da0dd2c2efee7c42e28616470b0cbf9a57d017cfe84af3dd516af1edcf8c4e4",
+      "matches": true
+    }
+  ],
+  "inboxThrough": 1913,
+  "groupUpdates": [
+    1908,
+    1909,
+    1910,
+    1911
+  ],
+  "serverContextOnly": {
+    "seq": 1910,
+    "commit": "499aa21f18d4b916d74835b251f91a79a5eca7c7",
+    "scope": "W04 counts .4, no W08 contract; not consumed or merged"
+  }
+}

@@ -736,3 +736,8 @@ Owner W14 follow-up implemented: muted48px About AI setup beside Assemble opens 
 ## Release 2.2.5 W07 entry checkpoint
 
 PS-UX-WEB-425: partially implemented, register remains open. Warm recipe presentation and scoped hints complete; cold recipe metadata is requested from server. PS-FUNC-WEB-426: fixed-unverified stale-target entry retry/route race. Source/fixture evidence:27 focused tests and17 Chromium scenarios pass; lint0errors/3 inherited warnings. Ordinary build stops only at six coordinated legal hashes;351/357 exact, cumulative request current. No installed, independent review or owner acceptance claim. Detailed report: release225-entry.md; evidence/release225-entry/; entry-loading-contract-request.json. MAIN UI TOUCHED: approved W07 Main-to-Verse entry seams. Social delta0.
+
+
+## Release 2.2.5 W08 Main DM island checkpoint
+
+PS-UX-WEB-427 fixed-unverified on source. Main DM sender picture/name/preview island opens existing conversation route; active Main thread, Verse/Look Into, muted/restricted/removed content suppressed. Source/fixture evidence:24 focused tests,13 Chromium scenarios,lint0errors/0warnings. Ordinary build stops only at seven coordinated legal hashes (350/357 exact); cumulative request current. No physical, installed, independent-review or owner-acceptance claim. MAIN UI TOUCHED: approved W08 Main DM notification island and visibility seam. Social delta0. Detailed report release225-island.md; evidence/release225-island/.

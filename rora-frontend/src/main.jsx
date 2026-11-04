@@ -1,3 +1,4 @@
+import MainDmIsland from './main/messages/notifications/MainDmIsland.jsx';
 import ContentLinkHandoff from './platform/ContentLinkHandoff.jsx';
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -85,6 +86,7 @@ createRoot(document.getElementById('root')).render(
               a modal owned by either would unmount when the other took the
               screen. */}
           <UserModerationProvider>
+          <MainDmIsland />
           {/* Toasts are the website's; the app shows the same messages in place
               (AppNoticeHost; owner, 8B). */}
           {isNativeTrial() ? <AppNoticeHost /> : <Toaster toastOptions={{ duration: 4000 }} />}

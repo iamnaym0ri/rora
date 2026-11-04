@@ -273,3 +273,8 @@ Zero phone access, live product requests, social actions, uploads or installs. S
 ## android-mw1gltwi-i4ayp - W07 entry source/fixture checkpoint
 
 Zero phone access, live product requests, social actions, uploads or installs. Isolated Chromium synthetic account900001/Verse900010 uses mocked resolve/enter reads; other mutations refused and external requests aborted. No real Verse entered or analytics sent. No reversal owed. Historical A16 preservation carries; fresh read required before future device action.
+
+
+## android-mw1hd2ie-hapqj - W08 Main DM island source/fixture checkpoint
+
+Zero phone access, live product requests, social actions, uploads or installs. Chromium synthetic account900001/sender900002 uses mocked authenticated GETs; all writes forbidden and external requests aborted. Avatar is generated geometric SVG. No real Main/Verse DM sent or read. No reversal owed. Historical A16 preservation carries; fresh read required before future device action.

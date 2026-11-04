@@ -1,3 +1,4 @@
+import { activeMainConversation } from './notifications/activeMainConversation.js';
 import { isUnusableFileMessage, unusableFileError, unusableFileCode, unusableFileMessage } from '../../platform/mediaRefusal.js';
 import { ReliableSendTransportError } from '../../blocks/features/channel-hub/runtime/send/reliableSendTransport.js';
 import { openSharedVersePost } from '../components/SharedVersePostDialog.jsx';
@@ -1647,6 +1648,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const mainConversationVisible = activeMode === "main" && Boolean(selectedThreadId)
     && !isHidden && (!isPhone || phoneThreadOpen);
   const mainConversationOnScreen = mainConversationVisible && !loadingThread;
+  useLayoutEffect(() => {
+    if (!mainConversationVisible) return undefined;
+    return activeMainConversation.claim(selectedThreadId);
+  }, [mainConversationVisible, selectedThreadId]);
   // A Look Into conversation on screen: the same test (8B round 3: a Verse DM
   // closed on the phone was reread in full on every doorbell).
   const lookIntoConversationVisible = activeMode === "lookInto" && Boolean(lookIntoThread?.threadId)

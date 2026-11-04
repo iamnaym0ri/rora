@@ -1,0 +1,34 @@
+{
+  "base": "cdeac623628dac19c08515efee48a43e37d6860d",
+  "criterion": "Owner walkthrough-225.md 2026-11-03 W-08, directive308, PLATFORM-SWEEP r3",
+  "implementation": "source/fixture only",
+  "unit": {
+    "tests": 24,
+    "pass": 24,
+    "fail": 0,
+    "command": "node --test tests/unit/mainDmIsland.test.mjs tests/message-arrivals.test.mjs"
+  },
+  "browser": {
+    "scenarios": 13,
+    "pageErrors": 0,
+    "externalRequests": 0,
+    "writes": 0,
+    "actual": "MainDmIsland with AuthContext, active conversation store and mocked HTTP",
+    "limits": "Route destination stub, not complete MessagesSection; realtime wire is source-traced, browser scenarios use fallback poll. No physical phone proof."
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "build": "blocked only by 7 cumulative source hash bindings; build-result.json",
+  "mainUiTouched": "Approved W08 Main DM in-app notification island, picture/name/text or type, direct thread entry, active-conversation suppression",
+  "socialLedgerDelta": 0,
+  "phoneAccess": false,
+  "serverMerge": false,
+  "providerGifEnabled": false,
+  "boundFilesFinal": false,
+  "skills": [
+    "Playwright"
+  ],
+  "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e"
+}

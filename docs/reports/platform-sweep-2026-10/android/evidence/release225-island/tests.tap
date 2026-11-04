@@ -1,0 +1,32 @@
+✔ initial history and refresh count nothing; incoming batch counts each ID once (1.4211ms)
+✔ history prepend, edits, removals and reappearing older rows do not count (0.2327ms)
+✔ bounded window and missing old tail still count only newer arrivals (0.9748ms)
+✔ own pending, canonical ACK and own remote rows are not incoming (0.199ms)
+✔ same timestamp IDs count once, invalid dates and IDs fail quiet (0.1932ms)
+✔ empty history can receive its first arrival; own identity namespaces stay distinct (0.334ms)
+✔ a local pending timestamp never hides a later server arrival (0.1823ms)
+✔ authorized incoming text and sender profile; shared snapshots never supply preview text/images (2.6985ms)
+✔ media labels use projected type, never filenames or URL content (0.6114ms)
+✔ only Main dm/group incoming, unread, fully visible messages qualify (0.5044ms)
+✔ initial and resumed history stay silent; one fresh incoming message displays once (1.0993ms)
+✔ current conversation suppressed without suppressing another Main thread (0.5824ms)
+✔ mute consumes arrivals silently, no history burst on re-enable (0.3767ms)
+✔ blocked/restricted sender and failed relationship read never display (0.5109ms)
+✔ edited/removed/read message clears a visible preview (1.5414ms)
+✔ old and implausibly future unseen rows do not announce (0.4594ms)
+✔ burst chooses newest only; no queue after dismissal (0.5484ms)
+✔ hidden refresh does not read; suspend aborts late snapshot and resets baseline (0.2873ms)
+✔ late relationship after account boundary, stop or active-thread change cannot display (6.991ms)
+✔ coalesced reads keep one active job and one owed reread (0.6259ms)
+✔ malformed/failing read clears preview and recovered snapshot is a silent baseline (0.3308ms)
+✔ visible owner cleanup cannot erase a newer owner; reset clears visibility (0.2303ms)
+✔ a later sender restriction clears an already visible preview (0.1599ms)
+✔ old expiry cannot dismiss a replacement notice (0.1505ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 134.9637

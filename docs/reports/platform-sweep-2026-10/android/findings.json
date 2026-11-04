@@ -530,5 +530,24 @@
     "supersedes": [],
     "proposed_fix": "Source fix complete with focused runtime evidence; independent review, final guarded artifact and physical parity remain.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-WEB-427",
+    "workstream": "B",
+    "surface": "web and mobile shell",
+    "title": "Main DM arrivals lack an in-app notification island and direct conversation entry",
+    "criterion": "Owner walkthrough-225.md pinned 2026-11-03 W-08; directive308; PLATFORM-SWEEP revision3",
+    "severity": "P2",
+    "evidence": [
+      "SOURCE basecdeac623: root has AppNoticeHost/Toaster and MessagesSection unread handling but no Main DM arrival island.",
+      "SOURCE/FIXTURE containing commit: actual MainDmIsland renders sender protected image/name/text or type, opens existing threadId route, suppresses active Main conversation, never consumes Verse/Look Into notifications. Existing authorized GETs only; settings, sender relation and visibility checked.",
+      "24/24 focused tests and 13 Chromium scenarios pass; 0 page errors/external requests/writes. Full MessagesSection destination, realtime transport and physical phone behavior are not runtime-certified here. release225-island.md and evidence/release225-island/."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [
+      "W-08"
+    ],
+    "proposed_fix": "Source implementation complete. Coordinator review, final legal fold/build and ONE final physical parity remain.",
+    "owner_decision_needed": false
   }
 ]

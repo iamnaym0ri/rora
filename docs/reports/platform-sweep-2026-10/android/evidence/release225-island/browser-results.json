@@ -1,0 +1,114 @@
+{
+  "proof": "actual MainDmIsland + account/active store; mocked HTTP; route stub, not full MessagesSection or phone",
+  "results": [
+    {
+      "case": "text/avatar/focus/48px/direct URL",
+      "sizes": {
+        "box": {
+          "x": 12,
+          "y": 12,
+          "width": 366,
+          "height": 70,
+          "top": 12,
+          "right": 378,
+          "bottom": 82,
+          "left": 12
+        },
+        "buttons": [
+          {
+            "w": 304,
+            "h": 56
+          },
+          {
+            "w": 48,
+            "h": 48
+          }
+        ],
+        "image": true
+      }
+    },
+    {
+      "case": "same DM suppressed; other DM shows; active claim clears; Back no replay"
+    },
+    {
+      "case": "Verse/Look Into/muted/restricted negative controls"
+    },
+    {
+      "case": "media and shared post type without shared snapshot leakage"
+    },
+    {
+      "case": "keyboard pause independent of pointer hover; Close"
+    },
+    {
+      "case": "automatic expiry"
+    },
+    {
+      "case": "modal isolation and silent resume"
+    },
+    {
+      "case": "unmount abort and late answer ignored"
+    },
+    {
+      "case": "session boundary clears preview"
+    },
+    {
+      "case": "public route teardown, no reads, silent return"
+    },
+    {
+      "case": "viewport 360, large=true",
+      "geometry": {
+        "left": 12,
+        "right": 348,
+        "animation": "none",
+        "buttons": [
+          {
+            "w": 274,
+            "h": 128
+          },
+          {
+            "w": 48,
+            "h": 48
+          }
+        ]
+      }
+    },
+    {
+      "case": "viewport 768, large=false",
+      "geometry": {
+        "left": 174,
+        "right": 594,
+        "animation": "none",
+        "buttons": [
+          {
+            "w": 358,
+            "h": 71
+          },
+          {
+            "w": 48,
+            "h": 48
+          }
+        ]
+      }
+    },
+    {
+      "case": "viewport 1440, large=false",
+      "geometry": {
+        "left": 510,
+        "right": 930,
+        "animation": "none",
+        "buttons": [
+          {
+            "w": 358,
+            "h": 71
+          },
+          {
+            "w": 48,
+            "h": 48
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [],
+  "external": []
+}
