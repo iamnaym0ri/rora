@@ -1,0 +1,28 @@
+{
+  "clockBasis": "Network uses host UTC; DOM at uses device UTC. No exact cross-clock duration claim. Monotonic first17.455s is post-outcome.json.",
+  "observed": [
+    {
+      "at": "2026-11-04T21:12:25.140Z",
+      "status": 200,
+      "ownMatches": 0,
+      "path": "/verse/aesthetics/compose",
+      "ui": "Uploading post (0%)"
+    },
+    {
+      "at": "2026-11-04T21:13:08.376Z",
+      "status": 200,
+      "ownMatches": 0,
+      "path": "/verse/aesthetics/compose",
+      "ui": "Uploading post (0%)"
+    },
+    {
+      "at": "2026-11-04T21:13:22.915Z",
+      "path": "/verse/aesthetics/compose",
+      "ui": "canceled / Retry",
+      "postButton": "Post"
+    }
+  ],
+  "transportPolicyIdleMs": 120000,
+  "retryPressed": false,
+  "serverReceipt": "UNKNOWN; no matching own-list post is not noncommit proof"
+}

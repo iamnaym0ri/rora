@@ -1,0 +1,117 @@
+{
+  "files": [
+    {
+      "path": "aesthetic-edge-result.json",
+      "sha256": "15be74a5cab5cd1fcecf0fee4ed2889e8b8f6ff1d24444aab8dcfac43ae219b6"
+    },
+    {
+      "path": "after-install.json",
+      "sha256": "beff392d4cb23f4bb488f4f17c94d2d4c41011a502be8d15464993dd9475d5c2"
+    },
+    {
+      "path": "before-build.json",
+      "sha256": "8ad14be520ff0cbaae7a1d7e3437e684837328d6f630204351b31cf2fd273b06"
+    },
+    {
+      "path": "before-installed-all-assets.json",
+      "sha256": "ba99472f1cd28588a8bb3429f7774c5228354bf24356c7e04f897551d4cf9f18"
+    },
+    {
+      "path": "create-network.json",
+      "sha256": "61d23cbecc1867cf65cf2f1c3f5e7605a79a083fa50f3135e2359c8c6976909a"
+    },
+    {
+      "path": "final-preservation.json",
+      "sha256": "e80d45e87aa62162144064e64dad4be30219d9d445a86bf049fa8d212e7b92d9"
+    },
+    {
+      "path": "focused-tests.txt",
+      "sha256": "f58ac7c69fc6f2b2a5c4042881e1aeb0edeec966e93bbdd090debcce9b225647"
+    },
+    {
+      "path": "gif-after.json",
+      "sha256": "df2c74b5d6de5e59e94223e769441cc46e69003e9a5520c3165c066b4e0ae6b5"
+    },
+    {
+      "path": "gif-before.json",
+      "sha256": "6d9c486770f754d96b298d2a272ec5c0fc93ff10e71e489f446fe77bee4fbed0"
+    },
+    {
+      "path": "install-attempt.json",
+      "sha256": "2b2ef747551b14f0d6e461f4e9c7418936a2fb590579c0bef5fb20dd3bd3a5b7"
+    },
+    {
+      "path": "installed-all-assets.json",
+      "sha256": "e44cf592434740849df5a84241569aa7c7e06e7066c01e521a7336ac874a8b6d"
+    },
+    {
+      "path": "jump-result.json",
+      "sha256": "9a5ec509c048a25e8bd7f358bb399c95f37af62dbc126a868ce9a61afd599400"
+    },
+    {
+      "path": "owned-post-outcome.json",
+      "sha256": "aa426909413ad8a53e93d7a7794a477a19a4e899218151de37ab6a003bdf201c"
+    },
+    {
+      "path": "post-attempt.json",
+      "sha256": "ff4404cd6e75d9aee346992821880c50ad745e765c27024dae2e1cb31cfd3d2c"
+    },
+    {
+      "path": "post-outcome.json",
+      "sha256": "3515a97bf76d3766e45f9a0dc407b6d7345dcfcdacc3f0e78dcd92322a27e8b4"
+    },
+    {
+      "path": "post-progress.png",
+      "sha256": "6d6cc78788923b8788ecba77a2ebdaf584ff3cd7baaeb441fc94cdd93004e6ef"
+    },
+    {
+      "path": "post-timeout.png",
+      "sha256": "48e93bf2a35f0bb82257c16a4a51564ee3024e8e20e02cbdc9253e013b1593dc"
+    },
+    {
+      "path": "preservation-comparison.json",
+      "sha256": "ea38ce68cbdd14e19cda48820f0b98e9e26b9d73c5a495828c83cd948dd1e943"
+    },
+    {
+      "path": "private-frame-manifest.json",
+      "sha256": "9d381eb20fb65f0e95d9356ff0b4770e2dd9d84236112741b18754d3d0d850da"
+    },
+    {
+      "path": "provider-tests.txt",
+      "sha256": "4a27263f47a04a29ac1723ac507c34c6b23417f8758d9e558e482aa2441cbb9b"
+    },
+    {
+      "path": "showcase-full-result.json",
+      "sha256": "94e2911cdb75708abd09e1b4c76e03258aa3a06c28a797ea68514a1622d75d57"
+    },
+    {
+      "path": "signed-build.json",
+      "sha256": "eb89d35361e1818651b62f999b45c59b2d12a1f939a4999ba3f6300f617be324"
+    },
+    {
+      "path": "source-blobs.json",
+      "sha256": "b561513cdd1eb4e0b9c939079209138c68192bdf0de4b28bc7322878f4e3366f"
+    },
+    {
+      "path": "source-identity.json",
+      "sha256": "a0513040386ca0b9af01ccca092f1c5f9f904cb98b2827087c007b235f690513"
+    },
+    {
+      "path": "text-recovery-proof.json",
+      "sha256": "40d28bc7c33fb8cb9dc9b7d282ad13a9b885eb026fcc3c4461905a34d7347dee"
+    },
+    {
+      "path": "text-recovery-proof.mjs",
+      "sha256": "a05ebb314767814e5e46b8377891e215f41cfdb48bdf1ff53391e667f85d905d"
+    },
+    {
+      "path": "timeout-observations.json",
+      "sha256": "54618de42e2f093468c633729371d9ad6b7f4affec30b82e850d5b9cba3b74c9"
+    },
+    {
+      "path": "verification.json",
+      "sha256": "598d3f22d9b084aaffcb4e1313b0fd23ce713d066dec258765cbedea30ce61d4"
+    }
+  ],
+  "highConfidenceSecretPatterns": 0
+}

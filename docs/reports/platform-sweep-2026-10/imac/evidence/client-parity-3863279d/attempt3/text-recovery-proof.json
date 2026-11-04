@@ -1,0 +1,12 @@
+{
+  "proof": "source/fixture, no HTTP or phone writes",
+  "realHookMethod": true,
+  "enabled": true,
+  "zeroFiles": true,
+  "attempts": 2,
+  "directAxiosCalls": 2,
+  "distinctFormData": true,
+  "durableFreezeCalls": 0,
+  "unknownPropagatesToCaller": true,
+  "verdict": "text-only path bypasses media recovery before every direct create"
+}

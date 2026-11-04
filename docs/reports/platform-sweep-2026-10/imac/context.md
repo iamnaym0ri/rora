@@ -1,72 +1,74 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — parity retry stopped on SpringBoard
+## 1. RESUME HERE — 2.2.5 parity changes-required
 
-PLATFORM-SWEEP r3 / imac-parity-client / imac-mw1wlvmq-afgf3 attempt 2.
-Input #1996 / 67fe1326-fdda-421e-9066-e7fce3ce943c; client remains
-3863279de129cc8d2064596fd94fad43c4373f7f, native d2c298e715dafa0a30bcee6260f50e8eefd36601.
-Last delivered handoff #2001 BLOCKED, docs eeb84587f0f288064bf32127e322e9cb5de51e47.
-That is this retry's documentation base. Remote refs/current state checked and
-source branches fetched. Android advanced to 4f3e394402c262fc141eea1e62ec9d04590da521 during this turn;
-the pinned 3863279d is retained and its later delta is not consumed. Board
-#1999–2005 read together. #1999 requests scheduled
-W18 work only; it is not a defect or a new source for this pinned parity.
+PLATFORM-SWEEP r3 / imac-parity-client / imac-mw1wlvmq-afgf3.a3.
+Client3863279de129cc8d2064596fd94fad43c4373f7f (#1996; causation67fe1326-fdda-421e-9066-e7fce3ce943c), native d2c298e715dafa0a30bcee6260f50e8eefd36601.
+Docs base7136da47f5a05b0d90c51666c9c4cebeda30bc69; previous handoff#2006 blocked.
+Current handoff is changes-required client-parity; sequence assigned on delivery.
+Dedup imac-client-parity-3863279d-mw1wlvmq-a3-changes. Context commit is this
+containing documentation commit. Read delivery on retry; do not duplicate it.
 
-CURRENT OUTCOME: BLOCKED on Rora foreground. UI Automation WAS ready at retry
-start; attempt 1's initialization timeout is resolved. Fresh screenshot and
-accessibility capture show the unlocked home screen; active app is
-com.apple.springboard. Coordinator explicitly says “Stop cleanly on SpringBoard
-or a prompt you cannot clear.” No activation, tap or flow attempted. No fresh
-account 28/draft/failed-action/pending-work/installed-build identity obtainable.
-No Rora build or install in either attempt; no check_go reached. Existing WDA
-runner 8912 and forwards 8910/8911 stopped; final status confirms none remain.
-No passcode/consent prompt observed. Raw screen/tree stay private; hashes only.
+COMPLETED: fresh foreground/preservation; exact pinned client fetched (later
+Android4f3e3944/W18 excluded),357bindings exact;200focused source/fixture tests;
+ONE guarded ordinary build pipeline and ONE in-place install, all154installed
+assets exact. Xcode26.3/iOS26.2 Debug1.0.0(1), iPhone only, strict signature,
+SIWA/age/threeapplinks,Photosadddescription,15privacytypes. No native fix.
+ZIP9cae86f9ba07c3375a58b3d9337f9cf29c906290802d4cd535c200edcf2121c4 at
+.b6-builds/platform-sweep-parity225-3863279d/Rora-3863279d.app.zip.
+Build stages/one-install receipt in that scratch private/attempt3. NEVER rerun
+install-once.py/build-stage.py for this same artifact. No other install happened.
+#1995 server8044 hash pass carries; contracts/bindings final for this pinned fix
+phase, activationAllowed=false. Combined release still needs all-green hostedCI.
 
-OWNER PREREQUISITE: open Rora at Main Feed and keep the iPhone awake; then admin
-retry imac imac-mw1wlvmq-afgf3. UI Automation was ready on this retry; do not
-misreport it as disabled. On retry inspect current device/app/board state first.
-No completed Rora build/install exists to replay. Once fresh preservation is
-available, complete source/fixture delta review, ONE guarded ordinary composition
-build and ONE in-place install. Production remains R2.2.4 per coordinator;
-2.2.5-dependent features must degrade gracefully. No production authority.
+VERDICT: PS-FUNC-IOS-722 reopened P1 for text-only recovery gap; PS-UX-IOS-742 P2
+for Aesthetic progress UI/immediate-author-posted violation. One native text-only
+Only-me Post in account28/persona1/Verse1, caption
+[sweep-test] iPhone 225 cold-focus deletion 20261104
+request2026-11-04T21:11:14.350054Z host,487bytes. Stalled0%, then canceled/Retry.
+NO retry. Hook returns directAxios for noFile before freeze/reconcile; actual
+method fixture proves simulated unknown attempts both use distinctFormData,
+no durable freeze. No live duplicate or backend cause claimed. Ownlist200
+zero exactcaption at21:12:25.140,21:13:08.376,21:14:29.766 device is NOT a
+noncommit receipt. Server outcome UNKNOWN. No postID/deletion/cleanup claim.
 
-Carried C: 13 input hashes verified at exact unchanged client; backend/shared/
-admin/embed-worker trees equal reviewed 8044e7af. Native Photos add description
-exists; no native fix required. 266 source/test delta paths inventoried since
-prior parity d90d4f01; behavioral review incomplete. Android test/CI claims are
-supplied evidence, not independent executions here. No finding or closure.
-PS-3.11 stays in_progress. W-06/PS-FUNC-IOS-741 physically unverified.
+NEXT, IN ORDER: server read-only reconcile this exact account/caption/time;
+if present obtainID and arrange reversal, if absent authoritative nonreceipt
+then coordinator disposition of retained sweepdraft. Android fixes722 durable
+zero-media operation/recovery and742 author presentation; fixtures required.
+Then targeted parity on reviewed correction. Do not send this draft or create
+another post before reconciliation. Do not force timeout or blind retry.
 
-Report client-parity-3863279d.md; evidence/client-parity-3863279d/,
-including readiness-attempt2.json. ONE handoff dedup
-imac-client-parity-3863279d-mw1wlvmq-a2-springboard. Documentation commit is the
-commit containing this context. Check delivery on retry; never duplicate a
-handoff or repeat a completed mutation. #1995 server 8044e7af pass carries;
-final binding fold complete. Release-source still requires every hosted job
-green. W18 work remains separately scheduled, not part of this pinned candidate.
+PHONE: Rora left at failed Aesthetic composer, BODY/no keyboard; Close would
+discard uncertaindraft, so no returnFeed/close attempted. Account28/me200.
+All10originaljournalrows byte-identical;7drafts/3actions/1mutation =11total
+because only new draft:aesthetic:1:1:new added. Newrowhash
+b5a5fb885d2aa15cff1382c27a4430d5cfc8c3c257d4714e7a6bd74c6187f87b.
+Finalworking=durable d2c7f638f99300b73c7282a6cb893674529c5bb0feafafeabf74caa645e1dacd.
+Original0623dbc7b63fd35efe4f2847fe2f8dd303880b60b15da3f26c8072ba93403c27.
+Pushhashes same excludinginstallrecord. Ownerroomretry fb50206e and Showcase
+mutation preserved. WDA9408/forwards9406,9407 stopped, status none. No VoiceOver,
+textsize, network, account or consent changes. UnlockedSpringBoard may now be
+activated bybundle perclarification; anotherapp/call/passcode/prompt stillstop.
 
-Native carry: #1869 delivered d2c298e7; implementation
-0a7ac8fc2c304bfcfe8022a7d4ca9e42eb043e30 from3d0b831ae88d4200d1f9bc29a955cfab8be63169;
-iOS tree258a28115a53d5d4943b8b97312be97325cf438f. W-06 adds three applinks
-and cold SceneDelegate proxy before window visibility; bridge/outer-scroll hold
-unchanged. PS-FUNC-IOS-741 OPEN overall. Existing profile permits Associated
-Domains; no Apple portal step needed. Team9W8CN9V8NR/bundlecom.rorasocial.app.
-Native ZIPfedf60f7764e5ffaa47c89f82b3f0572a20e4cd5b7882847d376587b4f83bba8
-at .b6-builds/platform-sweep-225-w06/Rora-225-w06-native.app.zip was built once,
-NOT installed and NOT a combined release. Do not repeat its completed build.
-Report release225-universal-links.md; evidence/release225-w06/ carries.
+PHYSICAL CARRIES: W02GIFsheet424pt unchanged, lifted388pt tokeyboardtop508;
+W11search48pt; W20scroll/jump exactbottom; W23Full topmodal,X/rightswipe;
+W25/27edge staysinAestheticroot; W09badges render; W12plainShowcaseBack.
+W22Photosdescription present; oldproductionmissingpolicy safelyhidesSave.
+PENDING: otherW02sheets,W20ownSend,W21messages,W22Save/zoom,W08incomingisland,
+W06bare/appcold+warmtaps,wwwhosting,C731colddelete,VoiceOver/textsize,
+internalAestheticpostswipe. Stop followed the one-create timeout. Nofullpass.
+ProductionR2.2.4 percoordinator; newserverdependenttruth must remain explicit.
 
-PHONE: retry 2 observed SpringBoard with ready automation and no Rora foreground.
-No current preservation/build proof; prior installed evidence below is history.
-The ONE final parity remains authorized, awaiting Rora Main Feed/awake state.
-Include C-731, W-02/11/20/21/22/23/25/27, W-12, W-08/09, W-06 cold/warm bare/app
-link frames and touched-screen safe areas/VoiceOver/text size. www awaits hosting.
-No Apple ID/consent/call/video taps; generated test images only.
-
-MAIN UI TOUCHED: none. SWEEP-SOCIAL ledger delta: 0. Skill: rora-iphone.
-No Rora build/install, production/env/SQL/user-email/store action. Only own
-report/context/evidence docs changed. Five inherited untracked paths preserved.
-Current SpringBoard stop supersedes attempt 1's automation timeout.
+REPORT client-parity-3863279d.md; evidence/client-parity-3863279d/attempt3/;
+social-ledger.md. Skillsusedrora-iphone. MAIN UI TOUCHED:none(code).
+NativeW06 d2c298e7/tree258a28115a53d5d4943b8b97312be97325cf438f carries;
+team9W8CN9V8NR/bundlecom.rorasocial.app; noportalstepneeded. PS741physicalopen.
+No productiondeploy/env/SQL/store/email/call action. Five inheriteduntracked
+paths remain. Ordinary source/fixture evidence never implies liveWORKS.
+Earlierattempt1/2 had0build/install; blocked#2001/#2006 now superseded.
+Keep all olderopenIDs in findings.json and historicalcontext below; don'tredo
+closedrecovery/Photo312/event1917/Video323/event1928 or replay0947aa67/20dcb1ce.
 
 ## 2. HISTORICAL installed artifact and phone — #1847, not a fresh read
 

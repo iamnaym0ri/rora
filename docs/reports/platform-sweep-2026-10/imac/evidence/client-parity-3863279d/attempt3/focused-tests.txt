@@ -1,0 +1,1154 @@
+TAP version 13
+# node:fs:560
+#   return binding.open(
+#                  ^
+# Error: ENOENT: no such file or directory, open '/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-3863279d/source/docs/reports/platform-sweep-2026-10/android/evidence/release225-gif/walkthrough-225-fixtures.json'
+#     at Object.openSync (node:fs:560:18)
+#     at readFileSync (node:fs:444:35)
+#     at file:///Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-3863279d/source/rora-frontend/src/main/contracts/providerGifStage.test.mjs:12:29
+#     at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+#     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+#   errno: -2,
+#   code: 'ENOENT',
+#   syscall: 'open',
+#   path: '/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-3863279d/source/docs/reports/platform-sweep-2026-10/android/evidence/release225-gif/walkthrough-225-fixtures.json'
+# }
+# Node.js v22.23.3
+# Subtest: src/main/contracts/providerGifStage.test.mjs
+not ok 1 - src/main/contracts/providerGifStage.test.mjs
+  ---
+  duration_ms: 212.456396
+  type: 'test'
+  location: '/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-3863279d/source/rora-frontend/src/main/contracts/providerGifStage.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: Look Into previews local pending bytes without opening arbitrary URLs
+ok 2 - Look Into previews local pending bytes without opening arbitrary URLs
+  ---
+  duration_ms: 1.648379
+  type: 'test'
+  ...
+# Subtest: legacy Look Into saves uncertainty before POST; restart cannot repost it
+ok 3 - legacy Look Into saves uncertainty before POST; restart cannot repost it
+  ---
+  duration_ms: 1.073683
+  type: 'test'
+  ...
+# Subtest: failed persistence and changed identity both forbid dispatch
+ok 4 - failed persistence and changed identity both forbid dispatch
+  ---
+  duration_ms: 0.517502
+  type: 'test'
+  ...
+# Subtest: explicit uncertainty exit preserves a newer draft and restores only the original text
+ok 5 - explicit uncertainty exit preserves a newer draft and restores only the original text
+  ---
+  duration_ms: 1.078659
+  type: 'test'
+  ...
+# Subtest: Look Into absence, malformed ACK and ambiguous status are never definite failure
+ok 6 - Look Into absence, malformed ACK and ambiguous status are never definite failure
+  ---
+  duration_ms: 0.688996
+  type: 'test'
+  ...
+# Subtest: Hub outgoing row stays unconfirmed until the actual receipt, then retires on canonical observation
+ok 7 - Hub outgoing row stays unconfirmed until the actual receipt, then retires on canonical observation
+  ---
+  duration_ms: 11.940788
+  type: 'test'
+  ...
+# Subtest: Android native cover and visual resize identify the same keyboard edge, without double subtraction
+ok 8 - Android native cover and visual resize identify the same keyboard edge, without double subtraction
+  ---
+  duration_ms: 1.700779
+  type: 'test'
+  ...
+# Subtest: iOS visual offset is measured in layout coordinates
+ok 9 - iOS visual offset is measured in layout coordinates
+  ---
+  duration_ms: 0.18655
+  type: 'test'
+  ...
+# Subtest: browser chrome and pinch zoom do not masquerade as a keyboard
+ok 10 - browser chrome and pinch zoom do not masquerade as a keyboard
+  ---
+  duration_ms: 0.191966
+  type: 'test'
+  ...
+# Subtest: W06 bundled origins cover all three exact public hosts and deduplicate the configured alias
+ok 11 - W06 bundled origins cover all three exact public hosts and deduplicate the configured alias
+  ---
+  duration_ms: 5.971155
+  type: 'test'
+  ...
+# Subtest: W06 public aliases resolve the same destinations and keep the existing query allowlist
+ok 12 - W06 public aliases resolve the same destinations and keep the existing query allowlist
+  ---
+  duration_ms: 38.940992
+  type: 'test'
+  ...
+# Subtest: W06 www does not widen scheme, origin, path, numeric ID or credential boundaries
+ok 13 - W06 www does not widen scheme, origin, path, numeric ID or credential boundaries
+  ---
+  duration_ms: 34.785844
+  type: 'test'
+  ...
+# Subtest: W06 www cold launch goes through the existing account-bound content acknowledgement
+ok 14 - W06 www cold launch goes through the existing account-bound content acknowledgement
+  ---
+  duration_ms: 7.971753
+  type: 'test'
+  ...
+# Subtest: W06 warm event before launch is delivered once, while a later deliberate tap still opens
+ok 15 - W06 warm event before launch is delivered once, while a later deliberate tap still opens
+  ---
+  duration_ms: 2.346743
+  type: 'test'
+  ...
+# Subtest: W06 www browser escape keeps its browser path and never enters the protected content gate
+ok 16 - W06 www browser escape keeps its browser path and never enters the protected content gate
+  ---
+  duration_ms: 1.088166
+  type: 'test'
+  ...
+# Subtest: confirmed delete clears the focused preview and replaces its route immediately
+ok 17 - confirmed delete clears the focused preview and replaces its route immediately
+  ---
+  duration_ms: 1014.980284
+  type: 'test'
+  ...
+# Subtest: direct-route delete closes without a saved focus, but another direct focus remains open
+ok 18 - direct-route delete closes without a saved focus, but another direct focus remains open
+  ---
+  duration_ms: 1026.370295
+  type: 'test'
+  ...
+# Subtest: failed delete retains the focused post and return path without a refresh or navigation
+ok 19 - failed delete retains the focused post and return path without a refresh or navigation
+  ---
+  duration_ms: 526.093274
+  type: 'test'
+  ...
+# Subtest: late delete success prunes only its stale preview and never closes a different focus
+ok 20 - late delete success prunes only its stale preview and never closes a different focus
+  ---
+  duration_ms: 329.366053
+  type: 'test'
+  ...
+# Subtest: seed content never issues a delete or changes navigation
+ok 21 - seed content never issues a delete or changes navigation
+  ---
+  duration_ms: 379.396676
+  type: 'test'
+  ...
+# Subtest: create keeps its existing success route
+ok 22 - create keeps its existing success route
+  ---
+  duration_ms: 266.065647
+  type: 'test'
+  ...
+# Subtest: edit keeps its existing success route
+ok 23 - edit keeps its existing success route
+  ---
+  duration_ms: 290.321712
+  type: 'test'
+  ...
+# Subtest: Aesthetic boundary restores exact router state on Back to Main, repeatedly
+ok 24 - Aesthetic boundary restores exact router state on Back to Main, repeatedly
+  ---
+  duration_ms: 2.375026
+  type: 'test'
+  ...
+# Subtest: internal post/profile routes pass; sibling Verse and prefix spoof do not
+ok 25 - internal post/profile routes pass; sibling Verse and prefix spoof do not
+  ---
+  duration_ms: 0.305112
+  type: 'test'
+  ...
+# Subtest: explicit Exit alone may cross the boundary
+ok 26 - explicit Exit alone may cross the boundary
+  ---
+  duration_ms: 0.162217
+  type: 'test'
+  ...
+# Subtest: feed 401 refresh removes previous rows
+ok 27 - feed 401 refresh removes previous rows
+  ---
+  duration_ms: 319.776731
+  type: 'test'
+  ...
+# Subtest: feed 403 refresh removes previous rows
+ok 28 - feed 403 refresh removes previous rows
+  ---
+  duration_ms: 99.49223
+  type: 'test'
+  ...
+# Subtest: feed 404 refresh removes previous rows
+ok 29 - feed 404 refresh removes previous rows
+  ---
+  duration_ms: 49.092642
+  type: 'test'
+  ...
+# Subtest: feed transient 500 retains last-known rows
+ok 30 - feed transient 500 retains last-known rows
+  ---
+  duration_ms: 45.196351
+  type: 'test'
+  ...
+# Subtest: feed transient 503 retains last-known rows
+ok 31 - feed transient 503 retains last-known rows
+  ---
+  duration_ms: 72.997147
+  type: 'test'
+  ...
+# Subtest: feed transient undefined retains last-known rows
+ok 32 - feed transient undefined retains last-known rows
+  ---
+  duration_ms: 31.979394
+  type: 'test'
+  ...
+# Subtest: feed response from departed render scope cannot replace rows
+ok 33 - feed response from departed render scope cannot replace rows
+  ---
+  duration_ms: 23.840536
+  type: 'test'
+  ...
+# Subtest: feed aborted response cannot replace rows
+ok 34 - feed aborted response cannot replace rows
+  ---
+  duration_ms: 26.638866
+  type: 'test'
+  ...
+# Subtest: W06 website payloads match the reviewed association-2026-11-04.1 bytes
+ok 35 - W06 website payloads match the reviewed association-2026-11-04.1 bytes
+  ---
+  duration_ms: 1.899028
+  type: 'test'
+  ...
+# Subtest: W06 generator preserves the reviewed app paths and ordered browser escape
+ok 36 - W06 generator preserves the reviewed app paths and ordered browser escape
+  ---
+  duration_ms: 2.16551
+  type: 'test'
+  ...
+# Subtest: W06 website routing retains JSON headers, no redirect, SPA exclusions and deploy guard
+ok 37 - W06 website routing retains JSON headers, no redirect, SPA exclusions and deploy guard
+  ---
+  duration_ms: 0.422693
+  type: 'test'
+  ...
+# Subtest: explicit unavailable or invalid board total null never becomes preview length
+ok 38 - explicit unavailable or invalid board total null never becomes preview length
+  ---
+  duration_ms: 1.725342
+  type: 'test'
+  ...
+# Subtest: explicit unavailable or invalid board total undefined never becomes preview length
+ok 39 - explicit unavailable or invalid board total undefined never becomes preview length
+  ---
+  duration_ms: 0.145518
+  type: 'test'
+  ...
+# Subtest: explicit unavailable or invalid board total false never becomes preview length
+ok 40 - explicit unavailable or invalid board total false never becomes preview length
+  ---
+  duration_ms: 0.15542
+  type: 'test'
+  ...
+# Subtest: explicit unavailable or invalid board total  never becomes preview length
+ok 41 - explicit unavailable or invalid board total  never becomes preview length
+  ---
+  duration_ms: 0.102217
+  type: 'test'
+  ...
+# Subtest: explicit unavailable or invalid board total 2 never becomes preview length
+ok 42 - explicit unavailable or invalid board total 2 never becomes preview length
+  ---
+  duration_ms: 0.117293
+  type: 'test'
+  ...
+# Subtest: explicit unavailable or invalid board total -1 never becomes preview length
+ok 43 - explicit unavailable or invalid board total -1 never becomes preview length
+  ---
+  duration_ms: 0.109597
+  type: 'test'
+  ...
+# Subtest: explicit unavailable or invalid board total 1.5 never becomes preview length
+ok 44 - explicit unavailable or invalid board total 1.5 never becomes preview length
+  ---
+  duration_ms: 0.162308
+  type: 'test'
+  ...
+# Subtest: explicit unavailable or invalid board total NaN never becomes preview length
+ok 45 - explicit unavailable or invalid board total NaN never becomes preview length
+  ---
+  duration_ms: 0.087712
+  type: 'test'
+  ...
+# Subtest: explicit unavailable or invalid board total Infinity never becomes preview length
+ok 46 - explicit unavailable or invalid board total Infinity never becomes preview length
+  ---
+  duration_ms: 0.526442
+  type: 'test'
+  ...
+# Subtest: actual rendered BoardDetail in verses/aestheticPhone/AestheticPhoneBoards.jsx, total null
+ok 47 - actual rendered BoardDetail in verses/aestheticPhone/AestheticPhoneBoards.jsx, total null
+  ---
+  duration_ms: 182.646594
+  type: 'test'
+  ...
+# Subtest: actual rendered BoardDetail in verses/aestheticPhone/AestheticPhoneBoards.jsx, total 0
+ok 48 - actual rendered BoardDetail in verses/aestheticPhone/AestheticPhoneBoards.jsx, total 0
+  ---
+  duration_ms: 138.538781
+  type: 'test'
+  ...
+# Subtest: actual rendered BoardDetail in verses/aestheticPhone/AestheticPhoneBoards.jsx, total 17
+ok 49 - actual rendered BoardDetail in verses/aestheticPhone/AestheticPhoneBoards.jsx, total 17
+  ---
+  duration_ms: 40.01306
+  type: 'test'
+  ...
+# Subtest: actual rendered BoardFocusPane in blocks/features/grunge/aestheticProfileSharedView.jsx, total null
+ok 50 - actual rendered BoardFocusPane in blocks/features/grunge/aestheticProfileSharedView.jsx, total null
+  ---
+  duration_ms: 135.057168
+  type: 'test'
+  ...
+# Subtest: actual rendered BoardFocusPane in blocks/features/grunge/aestheticProfileSharedView.jsx, total 0
+ok 51 - actual rendered BoardFocusPane in blocks/features/grunge/aestheticProfileSharedView.jsx, total 0
+  ---
+  duration_ms: 54.104036
+  type: 'test'
+  ...
+# Subtest: actual rendered BoardFocusPane in blocks/features/grunge/aestheticProfileSharedView.jsx, total 17
+ok 52 - actual rendered BoardFocusPane in blocks/features/grunge/aestheticProfileSharedView.jsx, total 17
+  ---
+  duration_ms: 113.07137
+  type: 'test'
+  ...
+# Subtest: actual rendered BoardFocusPane in blocks/features/grunge/AestheticProfileExpandedBlock.jsx, total null
+ok 53 - actual rendered BoardFocusPane in blocks/features/grunge/AestheticProfileExpandedBlock.jsx, total null
+  ---
+  duration_ms: 80.245927
+  type: 'test'
+  ...
+# Subtest: actual rendered BoardFocusPane in blocks/features/grunge/AestheticProfileExpandedBlock.jsx, total 0
+ok 54 - actual rendered BoardFocusPane in blocks/features/grunge/AestheticProfileExpandedBlock.jsx, total 0
+  ---
+  duration_ms: 153.565375
+  type: 'test'
+  ...
+# Subtest: actual rendered BoardFocusPane in blocks/features/grunge/AestheticProfileExpandedBlock.jsx, total 17
+ok 55 - actual rendered BoardFocusPane in blocks/features/grunge/AestheticProfileExpandedBlock.jsx, total 17
+  ---
+  duration_ms: 65.244146
+  type: 'test'
+  ...
+# Subtest: actual rendered ProfileBoards total null
+ok 56 - actual rendered ProfileBoards total null
+  ---
+  duration_ms: 55.461362
+  type: 'test'
+  ...
+# Subtest: actual rendered ProfileBoards total 0
+ok 57 - actual rendered ProfileBoards total 0
+  ---
+  duration_ms: 90.7818
+  type: 'test'
+  ...
+# Subtest: zero, exact total, legacy absent-field fallback and unavailable-only response are distinct
+ok 58 - zero, exact total, legacy absent-field fallback and unavailable-only response are distinct
+  ---
+  duration_ms: 0.164556
+  type: 'test'
+  ...
+# Subtest: refresh retains only the count for the same board, with new visibility and items
+ok 59 - refresh retains only the count for the same board, with new visibility and items
+  ---
+  duration_ms: 0.999776
+  type: 'test'
+  ...
+# Subtest: successful adjustment does not invent an unavailable count
+ok 60 - successful adjustment does not invent an unavailable count
+  ---
+  duration_ms: 0.168134
+  type: 'test'
+  ...
+# Subtest: actual phone board normalization null
+ok 61 - actual phone board normalization null
+  ---
+  duration_ms: 0.309843
+  type: 'test'
+  ...
+# Subtest: actual phone board normalization 0
+ok 62 - actual phone board normalization 0
+  ---
+  duration_ms: 0.084291
+  type: 'test'
+  ...
+# Subtest: actual phone board normalization 17
+ok 63 - actual phone board normalization 17
+  ---
+  duration_ms: 0.115988
+  type: 'test'
+  ...
+# Subtest: actual blocks/features/grunge/postFocusBlock.jsx count null
+ok 64 - actual blocks/features/grunge/postFocusBlock.jsx count null
+  ---
+  duration_ms: 48.067547
+  type: 'test'
+  ...
+# Subtest: actual blocks/features/grunge/postFocusBlock.jsx count 0
+ok 65 - actual blocks/features/grunge/postFocusBlock.jsx count 0
+  ---
+  duration_ms: 39.78458
+  type: 'test'
+  ...
+# Subtest: actual blocks/features/grunge/postFocusBlock.jsx count 17
+ok 66 - actual blocks/features/grunge/postFocusBlock.jsx count 17
+  ---
+  duration_ms: 124.094001
+  type: 'test'
+  ...
+# Subtest: actual blocks/features/grunge/aestheticTabletBoardBlock.jsx count null
+ok 67 - actual blocks/features/grunge/aestheticTabletBoardBlock.jsx count null
+  ---
+  duration_ms: 3.133783
+  type: 'test'
+  ...
+# Subtest: actual blocks/features/grunge/aestheticTabletBoardBlock.jsx count 0
+ok 68 - actual blocks/features/grunge/aestheticTabletBoardBlock.jsx count 0
+  ---
+  duration_ms: 22.130942
+  type: 'test'
+  ...
+# Subtest: actual blocks/features/grunge/aestheticTabletBoardBlock.jsx count 17
+ok 69 - actual blocks/features/grunge/aestheticTabletBoardBlock.jsx count 17
+  ---
+  duration_ms: 8.273967
+  type: 'test'
+  ...
+# Subtest: actual Main Overview board count null
+ok 70 - actual Main Overview board count null
+  ---
+  duration_ms: 149.667131
+  type: 'test'
+  ...
+# Subtest: actual Main Overview board count 0
+ok 71 - actual Main Overview board count 0
+  ---
+  duration_ms: 220.180702
+  type: 'test'
+  ...
+# Subtest: actual Main Overview board count 17
+ok 72 - actual Main Overview board count 17
+  ---
+  duration_ms: 124.558026
+  type: 'test'
+  ...
+# Subtest: actual phone save summary {"board":{"id":41,"itemCount":0},"added":true}
+ok 73 - actual phone save summary {"board":{"id":41,"itemCount":0},"added":true}
+  ---
+  duration_ms: 29.513925
+  type: 'test'
+  ...
+# Subtest: actual phone save summary {"board":{"id":41,"itemCount":null,"countsUnavailable":true,"items":[{"id":1},{"id":2}]},"added":true}
+ok 74 - actual phone save summary {"board":{"id":41,"itemCount":null,"countsUnavailable":true,"items":[{"id":1},{"id":2}]},"added":true}
+  ---
+  duration_ms: 56.874004
+  type: 'test'
+  ...
+# Subtest: actual phone save summary {"board":null,"boardUnavailable":true,"added":true}
+ok 75 - actual phone save summary {"board":null,"boardUnavailable":true,"added":true}
+  ---
+  duration_ms: 164.762015
+  type: 'test'
+  ...
+# Subtest: actual phone save summary {"board":null,"boardUnavailable":true,"added":false}
+ok 76 - actual phone save summary {"board":null,"boardUnavailable":true,"added":false}
+  ---
+  duration_ms: 63.484955
+  type: 'test'
+  ...
+# Subtest: actual phone save summary {"board":{"id":99,"itemCount":0},"added":true}
+ok 77 - actual phone save summary {"board":{"id":99,"itemCount":0},"added":true}
+  ---
+  duration_ms: 35.650635
+  type: 'test'
+  ...
+# Subtest: actual phone list refresh 200 retains count only under authority
+ok 78 - actual phone list refresh 200 retains count only under authority
+  ---
+  duration_ms: 20.941347
+  type: 'test'
+  ...
+# Subtest: actual phone list refresh 403 retains count only under authority
+ok 79 - actual phone list refresh 403 retains count only under authority
+  ---
+  duration_ms: 13.093918
+  type: 'test'
+  ...
+# Subtest: actual phone list refresh 503 retains count only under authority
+ok 80 - actual phone list refresh 503 retains count only under authority
+  ---
+  duration_ms: 6.417303
+  type: 'test'
+  ...
+# Subtest: actual legacy save partial summary {"id":41,"itemCount":null,"countsUnavailable":true,"items":[{"id":1},{"id":2}]}
+ok 81 - actual legacy save partial summary {"id":41,"itemCount":null,"countsUnavailable":true,"items":[{"id":1},{"id":2}]}
+  ---
+  duration_ms: 100.61192
+  type: 'test'
+  ...
+# Subtest: actual legacy save partial summary null
+ok 82 - actual legacy save partial summary null
+  ---
+  duration_ms: 52.459445
+  type: 'test'
+  ...
+# Subtest: actual legacy save partial summary {"id":41,"itemCount":0}
+ok 83 - actual legacy save partial summary {"id":41,"itemCount":0}
+  ---
+  duration_ms: 35.04957
+  type: 'test'
+  ...
+# Subtest: actual legacy save partial summary {"id":99,"itemCount":0}
+ok 84 - actual legacy save partial summary {"id":99,"itemCount":0}
+  ---
+  duration_ms: 47.830691
+  type: 'test'
+  ...
+# Subtest: actual phone detail refresh 200 retains only authorized count
+ok 85 - actual phone detail refresh 200 retains only authorized count
+  ---
+  duration_ms: 8.318365
+  type: 'test'
+  ...
+# Subtest: actual phone detail refresh 403 retains only authorized count
+ok 86 - actual phone detail refresh 403 retains only authorized count
+  ---
+  duration_ms: 9.878451
+  type: 'test'
+  ...
+# Subtest: actual phone detail refresh 503 retains only authorized count
+ok 87 - actual phone detail refresh 503 retains only authorized count
+  ---
+  duration_ms: 42.287368
+  type: 'test'
+  ...
+# Subtest: room: background 401 retires previous data
+ok 88 - room: background 401 retires previous data
+  ---
+  duration_ms: 597.630183
+  type: 'test'
+  ...
+# Subtest: room: background 403 retires previous data
+ok 89 - room: background 403 retires previous data
+  ---
+  duration_ms: 215.64429
+  type: 'test'
+  ...
+# Subtest: room: background 404 retires previous data
+ok 90 - room: background 404 retires previous data
+  ---
+  duration_ms: 110.855385
+  type: 'test'
+  ...
+# Subtest: room: background 500 retains previous data
+ok 91 - room: background 500 retains previous data
+  ---
+  duration_ms: 100.290976
+  type: 'test'
+  ...
+# Subtest: dm: background 401 retires previous data
+ok 92 - dm: background 401 retires previous data
+  ---
+  duration_ms: 69.016153
+  type: 'test'
+  ...
+# Subtest: dm: background 403 retires previous data
+ok 93 - dm: background 403 retires previous data
+  ---
+  duration_ms: 73.361106
+  type: 'test'
+  ...
+# Subtest: dm: background 404 retires previous data
+ok 94 - dm: background 404 retires previous data
+  ---
+  duration_ms: 91.905414
+  type: 'test'
+  ...
+# Subtest: dm: background 500 retains previous data
+ok 95 - dm: background 500 retains previous data
+  ---
+  duration_ms: 50.559102
+  type: 'test'
+  ...
+# Subtest: unmounted read callback cannot start another HTTP request
+ok 96 - unmounted read callback cannot start another HTTP request
+  ---
+  duration_ms: 73.97092
+  type: 'test'
+  ...
+# Subtest: late denial after departure cannot clear the next conversation
+ok 97 - late denial after departure cannot clear the next conversation
+  ---
+  duration_ms: 88.605463
+  type: 'test'
+  ...
+# Subtest: phone: ok delete receipt preserves exact seed boundary
+ok 98 - phone: ok delete receipt preserves exact seed boundary
+  ---
+  duration_ms: 80.760141
+  type: 'test'
+  ...
+# Subtest: phone: missing delete receipt preserves exact seed boundary
+ok 99 - phone: missing delete receipt preserves exact seed boundary
+  ---
+  duration_ms: 69.900093
+  type: 'test'
+  ...
+# Subtest: phone: false delete receipt preserves exact seed boundary
+ok 100 - phone: false delete receipt preserves exact seed boundary
+  ---
+  duration_ms: 30.559513
+  type: 'test'
+  ...
+# Subtest: phone: wrong delete receipt preserves exact seed boundary
+ok 101 - phone: wrong delete receipt preserves exact seed boundary
+  ---
+  duration_ms: 55.51286
+  type: 'test'
+  ...
+# Subtest: phone: reject delete receipt preserves exact seed boundary
+ok 102 - phone: reject delete receipt preserves exact seed boundary
+  ---
+  duration_ms: 26.434518
+  type: 'test'
+  ...
+# Subtest: phone: departed delete receipt preserves exact seed boundary
+ok 103 - phone: departed delete receipt preserves exact seed boundary
+  ---
+  duration_ms: 92.865657
+  type: 'test'
+  ...
+# Subtest: phone: unmounted delete receipt preserves exact seed boundary
+ok 104 - phone: unmounted delete receipt preserves exact seed boundary
+  ---
+  duration_ms: 62.668067
+  type: 'test'
+  ...
+# Subtest: legacy: ok delete receipt preserves exact seed boundary
+ok 105 - legacy: ok delete receipt preserves exact seed boundary
+  ---
+  duration_ms: 54.37958
+  type: 'test'
+  ...
+# Subtest: legacy: missing delete receipt preserves exact seed boundary
+ok 106 - legacy: missing delete receipt preserves exact seed boundary
+  ---
+  duration_ms: 17.252287
+  type: 'test'
+  ...
+# Subtest: legacy: false delete receipt preserves exact seed boundary
+ok 107 - legacy: false delete receipt preserves exact seed boundary
+  ---
+  duration_ms: 43.953485
+  type: 'test'
+  ...
+# Subtest: legacy: wrong delete receipt preserves exact seed boundary
+ok 108 - legacy: wrong delete receipt preserves exact seed boundary
+  ---
+  duration_ms: 59.735273
+  type: 'test'
+  ...
+# Subtest: legacy: reject delete receipt preserves exact seed boundary
+ok 109 - legacy: reject delete receipt preserves exact seed boundary
+  ---
+  duration_ms: 21.97559
+  type: 'test'
+  ...
+# Subtest: legacy: departed delete receipt preserves exact seed boundary
+ok 110 - legacy: departed delete receipt preserves exact seed boundary
+  ---
+  duration_ms: 22.563542
+  type: 'test'
+  ...
+# Subtest: legacy: unmounted delete receipt preserves exact seed boundary
+ok 111 - legacy: unmounted delete receipt preserves exact seed boundary
+  ---
+  duration_ms: 20.35117
+  type: 'test'
+  ...
+# Subtest: handleLeaveGroup before departure cannot write or navigate another conversation
+ok 112 - handleLeaveGroup before departure cannot write or navigate another conversation
+  ---
+  duration_ms: 18.846428
+  type: 'test'
+  ...
+# Subtest: handleLeaveGroup after departure cannot write or navigate another conversation
+ok 113 - handleLeaveGroup after departure cannot write or navigate another conversation
+  ---
+  duration_ms: 95.406269
+  type: 'test'
+  ...
+# Subtest: handleLeaveGroup live departure cannot write or navigate another conversation
+ok 114 - handleLeaveGroup live departure cannot write or navigate another conversation
+  ---
+  duration_ms: 43.665928
+  type: 'test'
+  ...
+# Subtest: handleDeleteGroup before departure cannot write or navigate another conversation
+ok 115 - handleDeleteGroup before departure cannot write or navigate another conversation
+  ---
+  duration_ms: 120.57784
+  type: 'test'
+  ...
+# Subtest: handleDeleteGroup after departure cannot write or navigate another conversation
+ok 116 - handleDeleteGroup after departure cannot write or navigate another conversation
+  ---
+  duration_ms: 50.152001
+  type: 'test'
+  ...
+# Subtest: handleDeleteGroup live departure cannot write or navigate another conversation
+ok 117 - handleDeleteGroup live departure cannot write or navigate another conversation
+  ---
+  duration_ms: 30.387667
+  type: 'test'
+  ...
+# Subtest: handleDeleteThread before departure cannot write or navigate another conversation
+ok 118 - handleDeleteThread before departure cannot write or navigate another conversation
+  ---
+  duration_ms: 72.271286
+  type: 'test'
+  ...
+# Subtest: handleDeleteThread after departure cannot write or navigate another conversation
+ok 119 - handleDeleteThread after departure cannot write or navigate another conversation
+  ---
+  duration_ms: 20.615436
+  type: 'test'
+  ...
+# Subtest: handleDeleteThread live departure cannot write or navigate another conversation
+ok 120 - handleDeleteThread live departure cannot write or navigate another conversation
+  ---
+  duration_ms: 37.548584
+  type: 'test'
+  ...
+# Subtest: canonical target preserves post identity, never guesses it from native work id
+ok 121 - canonical target preserves post identity, never guesses it from native work id
+  ---
+  duration_ms: 3.906647
+  type: 'test'
+  ...
+# Subtest: Reader adapter retains share projection; mutation echo stays unavailable
+ok 122 - Reader adapter retains share projection; mutation echo stays unavailable
+  ---
+  duration_ms: 1.469704
+  type: 'test'
+  ...
+# Subtest: Showcase adapter retains share projection; mutation echo stays unavailable
+ok 123 - Showcase adapter retains share projection; mutation echo stays unavailable
+  ---
+  duration_ms: 0.514967
+  type: 'test'
+  ...
+# Subtest: legacy Showcase adapter retains share projection; mutation echo stays unavailable
+ok 124 - legacy Showcase adapter retains share projection; mutation echo stays unavailable
+  ---
+  duration_ms: 0.925403
+  type: 'test'
+  ...
+# Subtest: Reader share handler refuses missing capability despite public label
+ok 125 - Reader share handler refuses missing capability despite public label
+  ---
+  duration_ms: 151.713186
+  type: 'test'
+  ...
+# Subtest: Reader share handler refuses false capability despite public label
+ok 126 - Reader share handler refuses false capability despite public label
+  ---
+  duration_ms: 74.912672
+  type: 'test'
+  ...
+# Subtest: Reader share handler refuses truthy string capability despite public label
+ok 127 - Reader share handler refuses truthy string capability despite public label
+  ---
+  duration_ms: 74.057562
+  type: 'test'
+  ...
+# Subtest: Reader shares the returned target even when the legacy visibility label is missing
+ok 128 - Reader shares the returned target even when the legacy visibility label is missing
+  ---
+  duration_ms: 70.532913
+  type: 'test'
+  ...
+# Subtest: reader command uses recipe_state capability, not owner role or declaration
+ok 129 - reader command uses recipe_state capability, not owner role or declaration
+  ---
+  duration_ms: 0.848633
+  type: 'test'
+  ...
+# Subtest: showcase command uses recipe_state capability, not owner role or declaration
+ok 130 - showcase command uses recipe_state capability, not owner role or declaration
+  ---
+  duration_ms: 0.650397
+  type: 'test'
+  ...
+# Subtest: public Showcase work uses canonical target without a resolver write or wall URL guess
+ok 131 - public Showcase work uses canonical target without a resolver write or wall URL guess
+  ---
+  duration_ms: 34.36142
+  type: 'test'
+  ...
+# Subtest: member Showcase resolves current authority using native work id, returns canonical post target
+ok 132 - member Showcase resolves current authority using native work id, returns canonical post target
+  ---
+  duration_ms: 26.299449
+  type: 'test'
+  ...
+# Subtest: private work under a public wall cannot call resolve; missing runtime flag cannot share wall
+ok 133 - private work under a public wall cannot call resolve; missing runtime flag cannot share wall
+  ---
+  duration_ms: 37.362978
+  type: 'test'
+  ...
+# Subtest: unknown target and vanished work are refused without network
+ok 134 - unknown target and vanished work are refused without network
+  ---
+  duration_ms: 27.617077
+  type: 'test'
+  ...
+# Subtest: later denial is returned once with no resend
+ok 135 - later denial is returned once with no resend
+  ---
+  duration_ms: 19.42101
+  type: 'test'
+  ...
+# Subtest: resolver cannot return a private, foreign or mismatched canonical target
+ok 136 - resolver cannot return a private, foreign or mismatched canonical target
+  ---
+  duration_ms: 85.401737
+  type: 'test'
+  ...
+# Subtest: late Showcase resolver cannot escape after its account or route departs
+ok 137 - late Showcase resolver cannot escape after its account or route departs
+  ---
+  duration_ms: 48.643112
+  type: 'test'
+  ...
+# Subtest: late host response cannot open Main Share or toast on a departed mount
+ok 138 - late host response cannot open Main Share or toast on a departed mount
+  ---
+  duration_ms: 14.180289
+  type: 'test'
+  ...
+# Subtest: Showcase host opens existing Main Share with the canonical post identity
+ok 139 - Showcase host opens existing Main Share with the canonical post identity
+  ---
+  duration_ms: 23.782618
+  type: 'test'
+  ...
+# Subtest: Main Share adapter preserves the returned target through the existing integration seam
+ok 140 - Main Share adapter preserves the returned target through the existing integration seam
+  ---
+  duration_ms: 246.309906
+  type: 'test'
+  ...
+# Subtest: Reader archive is fail closed and a cancelled native share never records setup
+ok 141 - Reader archive is fail closed and a cancelled native share never records setup
+  ---
+  duration_ms: 52.414696
+  type: 'test'
+  ...
+# Subtest: post-edit read updates only share fields of the same version, never an intervening edit
+ok 142 - post-edit read updates only share fields of the same version, never an intervening edit
+  ---
+  duration_ms: 76.640633
+  type: 'test'
+  ...
+# Subtest: failed post-edit read keeps accepted content without granting a share
+ok 143 - failed post-edit read keeps accepted content without granting a share
+  ---
+  duration_ms: 81.037575
+  type: 'test'
+  ...
+# Subtest: post-edit read does not publish after unmount or account departure
+ok 144 - post-edit read does not publish after unmount or account departure
+  ---
+  duration_ms: 42.679588
+  type: 'test'
+  ...
+# Subtest: room creation refuses undefined
+ok 145 - room creation refuses undefined
+  ---
+  duration_ms: 5.57109
+  type: 'test'
+  ...
+# Subtest: room creation refuses false
+ok 146 - room creation refuses false
+  ---
+  duration_ms: 1.246616
+  type: 'test'
+  ...
+# Subtest: room creation refuses null
+ok 147 - room creation refuses null
+  ---
+  duration_ms: 0.119901
+  type: 'test'
+  ...
+# Subtest: room creation refuses true
+ok 148 - room creation refuses true
+  ---
+  duration_ms: 0.108415
+  type: 'test'
+  ...
+# Subtest: room creation refuses 1
+ok 149 - room creation refuses 1
+  ---
+  duration_ms: 0.127024
+  type: 'test'
+  ...
+# Subtest: explicit allow, missing projection and deny precedence
+ok 150 - explicit allow, missing projection and deny precedence
+  ---
+  duration_ms: 0.801791
+  type: 'test'
+  ...
+# Subtest: missing snapshot retains last known without fresh success
+ok 151 - missing snapshot retains last known without fresh success
+  ---
+  duration_ms: 0.380761
+  type: 'test'
+  ...
+# Subtest: missing snapshot retains last known without fresh success
+ok 152 - missing snapshot retains last known without fresh success
+  ---
+  duration_ms: 0.111044
+  type: 'test'
+  ...
+# Subtest: missing snapshot retains last known without fresh success
+ok 153 - missing snapshot retains last known without fresh success
+  ---
+  duration_ms: 0.365189
+  type: 'test'
+  ...
+# Subtest: snapshot_read_failed_fallback is not success even when stale flag omitted
+ok 154 - snapshot_read_failed_fallback is not success even when stale flag omitted
+  ---
+  duration_ms: 0.478428
+  type: 'test'
+  ...
+# Subtest: refresh_failed_fallback is not success even when stale flag omitted
+ok 155 - refresh_failed_fallback is not success even when stale flag omitted
+  ---
+  duration_ms: 0.175377
+  type: 'test'
+  ...
+# Subtest: stale fallback cannot rewind committed revision
+ok 156 - stale fallback cannot rewind committed revision
+  ---
+  duration_ms: 0.137746
+  type: 'test'
+  ...
+# Subtest: unknown revision cannot overwrite a known revision
+ok 157 - unknown revision cannot overwrite a known revision
+  ---
+  duration_ms: 0.104196
+  type: 'test'
+  ...
+# Subtest: CAS winner is fresh and retains server metadata and details
+ok 158 - CAS winner is fresh and retains server metadata and details
+  ---
+  duration_ms: 0.116101
+  type: 'test'
+  ...
+# Subtest: actual discovery create callback capability true
+ok 159 - actual discovery create callback capability true
+  ---
+  duration_ms: 154.738302
+  type: 'test'
+  ...
+# Subtest: actual discovery create callback capability false
+ok 160 - actual discovery create callback capability false
+  ---
+  duration_ms: 52.865238
+  type: 'test'
+  ...
+# Subtest: actual rooms refresh preserves rooms and consumes denial
+ok 161 - actual rooms refresh preserves rooms and consumes denial
+  ---
+  duration_ms: 208.183853
+  type: 'test'
+  ...
+# Subtest: missing rooms capability fails closed
+ok 162 - missing rooms capability fails closed
+  ---
+  duration_ms: 123.407936
+  type: 'test'
+  ...
+# Subtest: departed rooms response cannot mutate new context
+ok 163 - departed rooms response cannot mutate new context
+  ---
+  duration_ms: 232.526874
+  type: 'test'
+  ...
+# Subtest: later room refresh wins
+ok 164 - later room refresh wins
+  ---
+  duration_ms: 116.208922
+  type: 'test'
+  ...
+# Subtest: tracker load suppresses duplicate dispatch while request is in flight
+ok 165 - tracker load suppresses duplicate dispatch while request is in flight
+  ---
+  duration_ms: 13.503821
+  type: 'test'
+  ...
+# Subtest: tracker 500 retains only when permitted
+ok 166 - tracker 500 retains only when permitted
+  ---
+  duration_ms: 10.130439
+  type: 'test'
+  ...
+# Subtest: tracker 403 retains only when permitted
+ok 167 - tracker 403 retains only when permitted
+  ---
+  duration_ms: 20.474923
+  type: 'test'
+  ...
+# Subtest: tracker 404 retains only when permitted
+ok 168 - tracker 404 retains only when permitted
+  ---
+  duration_ms: 12.96528
+  type: 'test'
+  ...
+# Subtest: tracker late account reply cannot publish or announce
+ok 169 - tracker late account reply cannot publish or announce
+  ---
+  duration_ms: 14.591648
+  type: 'test'
+  ...
+# Subtest: tracker cancelled reply cannot publish
+ok 170 - tracker cancelled reply cannot publish
+  ---
+  duration_ms: 29.260916
+  type: 'test'
+  ...
+# Subtest: tracker stale and empty refresh never announce success
+ok 171 - tracker stale and empty refresh never announce success
+  ---
+  duration_ms: 52.308243
+  type: 'test'
+  ...
+# Subtest: tracker fresh reply publishes the exact committed snapshot and one success
+ok 172 - tracker fresh reply publishes the exact committed snapshot and one success
+  ---
+  duration_ms: 12.318222
+  type: 'test'
+  ...
+# Subtest: actual Hub provider room capability true
+ok 173 - actual Hub provider room capability true
+  ---
+  duration_ms: 1.648826
+  type: 'test'
+  ...
+# Subtest: actual Hub provider room capability false
+ok 174 - actual Hub provider room capability false
+  ---
+  duration_ms: 0.220118
+  type: 'test'
+  ...
+# Subtest: actual Hub provider room capability undefined
+ok 175 - actual Hub provider room capability undefined
+  ---
+  duration_ms: 0.246977
+  type: 'test'
+  ...
+# Subtest: OPEN_CHATROOM_CREATE_SHEET owner=true capability=true
+ok 176 - OPEN_CHATROOM_CREATE_SHEET owner=true capability=true
+  ---
+  duration_ms: 387.090627
+  type: 'test'
+  ...
+# Subtest: OPEN_CHATROOM_CREATE_SHEET owner=true capability=false
+ok 177 - OPEN_CHATROOM_CREATE_SHEET owner=true capability=false
+  ---
+  duration_ms: 172.208889
+  type: 'test'
+  ...
+# Subtest: OPEN_CHATROOM_CREATE_SHEET owner=true capability=undefined
+ok 178 - OPEN_CHATROOM_CREATE_SHEET owner=true capability=undefined
+  ---
+  duration_ms: 164.777181
+  type: 'test'
+  ...
+# Subtest: OPEN_CHATROOM_CREATE_SHEET owner=false capability=true
+ok 179 - OPEN_CHATROOM_CREATE_SHEET owner=false capability=true
+  ---
+  duration_ms: 109.941454
+  type: 'test'
+  ...
+# Subtest: OPEN_CHATROOM_CREATE_SHEET owner=false capability=false
+ok 180 - OPEN_CHATROOM_CREATE_SHEET owner=false capability=false
+  ---
+  duration_ms: 152.388529
+  type: 'test'
+  ...
+# Subtest: OPEN_CHATROOM_CREATE_SHEET owner=false capability=undefined
+ok 181 - OPEN_CHATROOM_CREATE_SHEET owner=false capability=undefined
+  ---
+  duration_ms: 130.082593
+  type: 'test'
+  ...
+# Subtest: OPEN_ROOM_CREATE_SHEET owner=true capability=true
+ok 182 - OPEN_ROOM_CREATE_SHEET owner=true capability=true
+  ---
+  duration_ms: 103.257439
+  type: 'test'
+  ...
+# Subtest: OPEN_ROOM_CREATE_SHEET owner=true capability=false
+ok 183 - OPEN_ROOM_CREATE_SHEET owner=true capability=false
+  ---
+  duration_ms: 127.16483
+  type: 'test'
+  ...
+# Subtest: OPEN_ROOM_CREATE_SHEET owner=true capability=undefined
+ok 184 - OPEN_ROOM_CREATE_SHEET owner=true capability=undefined
+  ---
+  duration_ms: 129.364362
+  type: 'test'
+  ...
+# Subtest: OPEN_ROOM_CREATE_SHEET owner=false capability=true
+ok 185 - OPEN_ROOM_CREATE_SHEET owner=false capability=true
+  ---
+  duration_ms: 100.633045
+  type: 'test'
+  ...
+# Subtest: OPEN_ROOM_CREATE_SHEET owner=false capability=false
+ok 186 - OPEN_ROOM_CREATE_SHEET owner=false capability=false
+  ---
+  duration_ms: 121.742321
+  type: 'test'
+  ...
+# Subtest: OPEN_ROOM_CREATE_SHEET owner=false capability=undefined
+ok 187 - OPEN_ROOM_CREATE_SHEET owner=false capability=undefined
+  ---
+  duration_ms: 118.192647
+  type: 'test'
+  ...
+1..187
+# tests 187
+# suites 0
+# pass 186
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9201.827959

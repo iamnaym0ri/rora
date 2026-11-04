@@ -1,0 +1,40 @@
+{
+  "at": "2026-11-04T21:04:13.277Z",
+  "viewport": {
+    "h": 896,
+    "vh": 508,
+    "top": 0,
+    "cover": ""
+  },
+  "sheet": {
+    "rect": {
+      "x": 0,
+      "y": 84,
+      "width": 414,
+      "height": 424,
+      "top": 84,
+      "right": 414,
+      "bottom": 508,
+      "left": 0
+    },
+    "class": "main-mobile-sheet main-gif-sheet is-bottom is-swipeable is-expandable is-keyboard-anchored",
+    "style": "animation: auto; --anchored-sheet-height: 424px; height: 424px; min-height: 424px; max-height: 424px; translate: 0px -388px;"
+  },
+  "input": {
+    "rect": {
+      "x": 13,
+      "y": 194,
+      "width": 388,
+      "height": 48,
+      "top": 194,
+      "right": 401,
+      "bottom": 242,
+      "left": 13
+    },
+    "class": "",
+    "style": null
+  },
+  "body": null,
+  "focus": "Search GIFs",
+  "outer": 0
+}

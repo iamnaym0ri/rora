@@ -672,3 +672,22 @@ all7rows+pushhashesexact; no testdraft/stage. MainFeed/account28/no dialogs;
 WDA/forwards stopped. New content reversals complete; actual storage purge is
 server reconciliation. Generated Photos fixture retained. No prior test replay.
 Evidence release224-iphone-receipt.md and evidence/release224/.
+
+## 2026-11-04 — 2.2.5 parity, imac-mw1wlvmq-afgf3.a3
+
+Account28, existing Aesthetic Verse1. Prepared an empty composer by native input
+with `[sweep-test] iPhone 225 cold-focus deletion 20261104`, text only, Only me.
+One create attempt authorized for C-731 and recorded before its tap; outcome and
+reversal will be appended before handoff. No other counterparty, upload, call,
+report, account/settings change or email. Existing10journalrows preserved.
+
+Outcome: create request recorded2026-11-04T21:11:14.350054Z host (487bytes),
+text only, no upload. Timed out to canceled/Retry; noRetry or secondcreate.
+Ownlist200 zeroexactcaption at21:12:25.140,21:13:08.376,21:14:29.766 device,
+NOT authoritative noncommit. No postID or reversal proven. Retain newdraft
+draft:aesthetic:1:1:new (rowhashb5a5fb885d2aa15cff1382c27a4430d5cfc8c3c257d4714e7a6bd74c6187f87b).
+All10originalrows/pushhashes preserved, working=durable, final11rows. Server
+read-only reconciliation of exactcaption/account28/persona1/Verse1/time is
+required; exactID reversal or authoritative nonreceipt before retiringdraft.
+PS722 reopened andPS742 added. No other socialwrites, no Save/export/upload,
+no testcounterpartyoutside28/30. Phone remains failedcomposer; automationstopped.

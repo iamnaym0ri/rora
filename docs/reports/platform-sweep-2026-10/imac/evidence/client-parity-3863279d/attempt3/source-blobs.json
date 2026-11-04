@@ -1,0 +1,20 @@
+[
+  {
+    "path": "rora-frontend/src/platform/useComposerStages.js",
+    "priorBlob": "e7cdd52378e17703481e361d94da3df67c009bb3",
+    "reviewedBlob": "e7cdd52378e17703481e361d94da3df67c009bb3",
+    "unchanged": true
+  },
+  {
+    "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhoneComposer.jsx",
+    "priorBlob": "5723e6a851b2eb9ca7643614084ee76aa595c7f6",
+    "reviewedBlob": "5723e6a851b2eb9ca7643614084ee76aa595c7f6",
+    "unchanged": true
+  },
+  {
+    "path": "rora-frontend/src/axios.jsx",
+    "priorBlob": "52e2346efd5e2af59ddde95f6151d9bccab24f6a",
+    "reviewedBlob": "52e2346efd5e2af59ddde95f6151d9bccab24f6a",
+    "unchanged": true
+  }
+]

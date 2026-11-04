@@ -1146,3 +1146,15 @@ Fresh phone was SpringBoard/no Rora page; no input/activation or social action,
 WDA stopped. W-02/W-11/W-25/W-27/C-731 and one final-client parity remain pending
 safe phone readiness. No Main UI edit or owner acceptance.
 See [report](release225-universal-links.md) and evidence/release225-w06/.
+
+## 2026-11-04 — 2.2.5 client parity attempt3
+
+Changes-required on3863279de129cc8d2064596fd94fad43c4373f7f. ONE ordinary
+build/install with natived2c298e7;200focusedtests,154installedassetmatches;
+all10originalrecoveryrows preserved. Completed keyboard/GIF/jump/Full/basic
+Back/badges facets are in client-parity-3863279d.md. ReopenPS-FUNC-IOS-722 for
+text-only direct-create recovery bypass; addPS-UX-IOS-742 for progressUI and
+author-posted gap. ONE Only-me text create timedout; noRetry, outcomeUNKNOWN,
+new sweepdraft retained; serverread-onlyreconciliation needed beforecleanup.
+Remainingphysicalchecks explicitlyunverified. No native/sharedproduct edits.
+Evidence: evidence/client-parity-3863279d/attempt3/.

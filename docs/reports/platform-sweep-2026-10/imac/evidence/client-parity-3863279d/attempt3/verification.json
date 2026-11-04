@@ -1,0 +1,69 @@
+{
+  "client": "3863279de129cc8d2064596fd94fad43c4373f7f",
+  "native": "d2c298e715dafa0a30bcee6260f50e8eefd36601",
+  "verdict": "changes-required",
+  "ids": [
+    "PS-FUNC-IOS-722",
+    "PS-UX-IOS-742"
+  ],
+  "proofClasses": [
+    "source",
+    "fixture",
+    "installed",
+    "live native input"
+  ],
+  "oneBuildPipeline": true,
+  "oneInstall": true,
+  "ordinaryBuild": {
+    "isolation": 17,
+    "operations": 18,
+    "freeze": 9813,
+    "legal": 357,
+    "privatePlaneForbidden": 0,
+    "xcode": "26.3",
+    "sdk": "26.2"
+  },
+  "focusedTests": {
+    "firstRunPass": 186,
+    "firstRunMissingFixture": 1,
+    "correctedFixtureSuitePass": 14,
+    "totalPass": 200,
+    "note": "Missing exact provider fixture copied from pinned Git; no test expectation changed."
+  },
+  "phone": {
+    "account": 28,
+    "assetsMatched": 154,
+    "originalRowsPreserved": 10,
+    "newSweepDrafts": 1,
+    "socialCreateAttempts": 1,
+    "retryAttempts": 0,
+    "uploads": 0,
+    "serverOutcome": "UNKNOWN",
+    "voiceOverChanged": false,
+    "textSizeChanged": false,
+    "foregroundAtStop": "Rora failed Aesthetic composer, no keyboard, kept uncertain draft",
+    "automationStopped": true
+  },
+  "completed": [
+    "W02 GIF half-sheet keeps424pt height above keyboard",
+    "W11 GIF input48pt uncompressed",
+    "W20 native scroll/jump ends at latest",
+    "W23 native Full modal, X and right swipe",
+    "W25/27 base Aesthetic edge stays inside Verse",
+    "W09 badges render",
+    "W12 Showcase plain Back",
+    "W22 native description and policy-missing safe hiding"
+  ],
+  "incomplete": [
+    "W02 remaining half-sheet variants",
+    "W20 own Send",
+    "W21 message send grey-normal",
+    "W22 native Save/export and zoom",
+    "W25/27 internal post swipe",
+    "W08 incoming island",
+    "W06 cold/warm bare/app taps",
+    "C731 cold direct-link deletion",
+    "VoiceOver and largest-standard-text physical checks"
+  ],
+  "reasonStopped": "One text-only create timed out; no retry, no assumed noncommit, retained new sweep draft pending server reconciliation."
+}

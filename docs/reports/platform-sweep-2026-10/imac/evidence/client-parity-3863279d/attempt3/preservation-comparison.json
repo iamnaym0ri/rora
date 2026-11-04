@@ -1,0 +1,25 @@
+{
+  "beforeAt": "2026-11-04T20:54:42.782Z",
+  "afterAt": "2026-11-04T21:14:19.233Z",
+  "account": 28,
+  "beforeRows": 10,
+  "afterRows": 11,
+  "allOriginalRowsByteIdentical": true,
+  "addedRows": [
+    {
+      "account": 28,
+      "key": "draft:aesthetic:1:1:new",
+      "type": "draft",
+      "at": 1793826655938,
+      "state": null,
+      "valueHash": "8ce50496a4eec7b46e5cd9412e5ad4d5f99c6ea62b91d6249fe7e0e5c066018e",
+      "rowHash": "b5a5fb885d2aa15cff1382c27a4430d5cfc8c3c257d4714e7a6bd74c6187f87b",
+      "textChars": null,
+      "files": 0
+    }
+  ],
+  "durableMatchesWorking": true,
+  "beforeJournalHash": "0623dbc7b63fd35efe4f2847fe2f8dd303880b60b15da3f26c8072ba93403c27",
+  "afterJournalHash": "d2c7f638f99300b73c7282a6cb893674529c5bb0feafafeabf74caa645e1dacd",
+  "pushUnchangedExcludingInstallRecord": true
+}

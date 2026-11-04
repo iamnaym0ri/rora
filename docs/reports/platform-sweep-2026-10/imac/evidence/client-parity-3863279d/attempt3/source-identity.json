@@ -1,0 +1,13 @@
+{
+  "client": "3863279de129cc8d2064596fd94fad43c4373f7f",
+  "native": "d2c298e715dafa0a30bcee6260f50e8eefd36601",
+  "sourceBindings": 357,
+  "allMatch": true,
+  "activationAllowed": false,
+  "nativeFiles": 42,
+  "nativeExact": true,
+  "snapshotFiles": 5326,
+  "frontendLockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "clientFrontendTree": "1c810527ae3270b9f2d0f9d350a7dc07f0a26247",
+  "nativeTree": "258a28115a53d5d4943b8b97312be97325cf438f"
+}

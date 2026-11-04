@@ -459,11 +459,13 @@
       "P2/I release e298456f attempt a1: exact frontend9b6e919c/native35b27392, saved ZIP13c01515 installed once and154 assets exact. Coordinator resolved the old-draft restriction. Retained sweep caption/private visibility restored; one new generated PNG and native Post create3494 returned200 in1.697301s, released/full and rendered. Authorized722 draft consumed; five other fullrows/push exact. Cleanup PostFocus route setup encountered timeout dialog, no DELETE/native cleanup input; explicit prompt stop applies. See release221-iphone-receipt.md and evidence/release221/receipt.json. No further post is authorized by this checkpoint.",
       "P2/I same-turn owner instruction retry cleanup resolved the prompt stop. Native Remove3494 once: DELETE200 at21:49:51.970089 host; correct canonical detail404 and own list33rows/zero ID+caption matches at21:50:01.266 device. R3C-4 and applicable notices checked; final21:54:47 Feed/account28/me200/BODY/no dialog, all five remaining fullrows and push exact. Settled21:55:15.400 has no loading/timeout. Reversal complete; no new upload/install. release221-iphone-receipt.md and evidence/release221/{removal-proof,preservation-comparison,receipt}.json.",
       "C/I/P2: exactR2.2.2 a69e9868 installed. 066 staged upload stored before one Create, post3500 released/rendered and removed. Source/fixture068 parity passed#1755 (76Node/31WebKit), no forced uncertainty/retry live. Prior timeout not reproduced; no claim to prove its original cause. See release222-iphone-receipt.md and evidence/release222/.",
-      "I/P2 release223: new pick-time stage740 stalls before Create, with durable operation2ee830cb-347d-448c-9e6f-15b0141e2d69; no blind retry or Create. This does not reproduce722's old multipart-create payload/retry mechanics; tracked separately. 722 historical server#1632 finding and no-replay rule carry."
+      "I/P2 release223: new pick-time stage740 stalls before Create, with durable operation2ee830cb-347d-448c-9e6f-15b0141e2d69; no blind retry or Create. This does not reproduce722's old multipart-create payload/retry mechanics; tracked separately. 722 historical server#1632 finding and no-replay rule carry.",
+      "I/P2/C retry225a3: installed3863279d+native d2c298e7,154/154assets. ONE text-only Only-me create in existingVerse1 at2026-11-04T21:11:14.350054Z host; 487-byte request. Composer stays0%, later canceled/Retry. Own-list200 at21:12:25.140,21:13:08.376,21:14:29.766 device has0 exact-caption matches, not proof of noncommit. No retry or duplicate executed. New sweep draft retained; all10 original rows byte-identical. evidence/client-parity-3863279d/attempt3/.",
+      "C/I exact386 source useComposerStages.js:125 returns direct axios.post when media File list is empty, before freeze/reconcile; AestheticPhoneComposer.jsx:594 creates fresh FormData, :664 Retry calls submit, axios.jsx:175 keys by FormData identity. Actual-method isolated fixture proves two simulated unknown-outcome invocations both call direct transport with distinct forms and0freeze calls; no live second create. text-recovery-proof.{mjs,json}."
     ],
-    "status": "fixed-unverified",
+    "status": "open",
     "supersedes": [],
-    "proposed_fix": "Staged-create and explicit uncertainty-recovery source accepted; successful staged live create/reversal observed. Proposed fixed-unverified pending release reconciliation of recovery boundaries; do not force timeout or replay on the owner phone. New stale focus731 is separate.",
+    "proposed_fix": "Reopen722 for the text-only gap. Android: retain durable operation identity/exact payload for zero-media creates, fence unknown outcomes, use status/receipt before any resend, human recovery copy; add actual callback/transport positive and negative fixtures. Server: read-only reconcile this exact caption/account/time before any cleanup or new phone attempt; no API receipt is available on iPhone. Original multipart cause remains unknown.",
     "owner_decision_needed": false
   },
   {
@@ -875,6 +877,25 @@
       "WALKTHROUGH-225-W-06"
     ],
     "proposed_fix": "Native domain claim and earlier cold-link observer registration implemented at0a7ac8fc2. Server prepares direct www AASA under its W-06 work; Android adds exact www HTTPS origin to the existing shared link handler. Preserve rora_web browser escape and route/query validation. Then prove cold/warm target frames on final combined phone candidate. No extra native router.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-IOS-742",
+    "workstream": "B",
+    "surface": "ios",
+    "title": "Aesthetic text-only Post exposes upload progress and stays in composer",
+    "criterion": "PLATFORM-SWEEP r3 owner1Nov invisible-scanning directive #286 (author sees normal posted item immediately; no scan/progress/Done step), sweep-parity-225; Apple HIG pinned2026-10-28",
+    "severity": "P2",
+    "evidence": [
+      "P2/I installed3863279d+native d2c298e7: a text-only Only-me [sweep-test] post in Verse1 shows0% button and Uploading post (0%) for the pending request. Native frame sequence plus post-progress.png; first17.455s monotonic observations and later DOM snapshots. No image or scanning fixture was submitted.",
+      "C exact source AestheticPhoneComposer.jsx:797 renders uploading percentage; :829-846 renders progressbar/text; :603 awaits response before remembered authored post/navigation. This is retained source surfaced by the required C731 create setup, not claimed newly introduced by this delta."
+    ],
+    "status": "open",
+    "supersedes": [
+      "WALKTHROUGH-225-W-21-posts",
+      "#286-author-posted-rule"
+    ],
+    "proposed_fix": "Android: implement the owner-specified quiet author-visible posting path for the Aesthetic composer, including text-only and held cases; preserve722 durable uncertainty safeguards and generic refusal/removal notices. Verify native timing and controlled delayed/unknown response fixtures. Do not merely hide a stalled request.",
     "owner_decision_needed": false
   }
 ]

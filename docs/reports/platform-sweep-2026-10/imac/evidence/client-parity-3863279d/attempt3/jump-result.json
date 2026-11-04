@@ -1,0 +1,13 @@
+{
+  "away": {
+    "top": 7494,
+    "height": 9044,
+    "client": 689,
+    "button": "Jump to the latest message"
+  },
+  "after": {
+    "top": 8355,
+    "height": 9044,
+    "client": 689
+  }
+}

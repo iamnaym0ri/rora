@@ -1,0 +1,17 @@
+{
+  "at": "2026-11-04T21:14:29.766Z",
+  "status": 200,
+  "matches": [],
+  "path": "/verse/aesthetics/compose",
+  "uploadText": null,
+  "postButtons": [
+    {
+      "text": "Post",
+      "disabled": false
+    },
+    {
+      "text": " Retry",
+      "disabled": false
+    }
+  ]
+}

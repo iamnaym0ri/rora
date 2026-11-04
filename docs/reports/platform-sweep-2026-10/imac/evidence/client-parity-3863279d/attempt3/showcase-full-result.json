@@ -1,0 +1,30 @@
+{
+  "open": {
+    "path": "/verse/shower/feed?work=3487",
+    "modal": true,
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": 414,
+      "height": 896,
+      "top": 0,
+      "right": 414,
+      "bottom": 896,
+      "left": 0
+    },
+    "focus": "Close full screen",
+    "save": false
+  },
+  "closeX": {
+    "path": "/verse/shower/feed?work=3487",
+    "modal": false,
+    "focus": "View full screen",
+    "save": false
+  },
+  "rightSwipe": {
+    "path": "/verse/shower/feed?work=3487",
+    "modal": false,
+    "focus": "View full screen",
+    "save": false
+  }
+}
