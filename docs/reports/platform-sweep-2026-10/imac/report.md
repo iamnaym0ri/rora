@@ -1,5 +1,15 @@
 # PLATFORM-SWEEP — iMac report
 
+**Current 2.2.5 server review: REVIEW-PASS on 8044e7af.**
+[server-review-8044e7af.md](server-review-8044e7af.md) accepts the final fold from
+83dcb9dc: eight legal binding values and two W26 freeze hashes only. Independent
+checks pass for 15 supplied artifacts, 24 requested bindings, 117 listed file
+hashes and all 357 bindings. The unchanged extractor derives both freeze values;
+the old manifest has exactly eight mismatches. Runtime and 28 migration artifacts
+carry unchanged. FINAL FOLD expressly waives hosted CI on this mechanical head;
+both combined client-source and release-source still require every hosted job
+green. No phone or production action. Earlier verdicts below are historical.
+
 **Current 2.2.5 server review: REVIEW-PASS on83dcb9dc under the approved CI exception.**
 [server-review-83dcb9dc.md](server-review-83dcb9dc.md) reviews only the explicit
 permission-fixture delta from1411632c. Independent18 operations,120 share and69

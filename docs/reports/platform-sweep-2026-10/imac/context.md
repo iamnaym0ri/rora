@@ -1,49 +1,52 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — 2.2.5 server83dcb9dc reviewed; source pass
+## 1. RESUME HERE — final 2.2.5 server fold reviewed
 
-PLATFORM-SWEEP r3, imac-review-server, execution imac-mw1ufsei-id0z4 attempt1.
-Input #1985 / 9967bb58-1d0c-422e-895c-3587b45a1d7c. Reviewed source
-83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306 on server/platform-sweep-22-r.
-Server docs-only receipt e8a1cd7de1563fed42843d0f039d473b0d42da56, fetched and
-18/18 supplied artifacts hash-verified. Exact-source review base1411632c32059fc8865cc54895d19303249fed7a.
-Prior handoff #1969 changes-required was DELIVERED; docs1b7049fd3322054f2bb067e9d8a0791e33898e6f.
-It accepted product/fixture facets and required only exact-head hosted CI.
+PLATFORM-SWEEP r3, imac-review-server, execution imac-mw1vr9cm-dqs49 attempt 1.
+Input #1992 / 33fab888-12b2-4549-940c-77b2ff14b45e. Reviewed source
+8044e7af4f58e2b58dd885aa93c780051d4f28c8 on server/platform-sweep-22-r.
+Review base 83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306: PASS #1987 DELIVERED,
+review docs e992654cd2a3ff64a28e5eee943bb7c9a05e1962. Android request/client
+is a0dd0cc8ff4a0adfb28c74e9a9ea418a0715f587 (#1988). Both exact source branches
+were fetched. Five inherited untracked paths preserved; tracked start was clean.
 
-VERDICT: REVIEW-PASS on83dcb9dc with the coordinator-approved SERVER-ONLY
-exception: frontend freeze9812/9813 missing exactly GET /verses/:x/content-policy
-and GET /verses/showcase/public/:x/wall. Independently read exact runs/jobs/log:
-backend41796832658 and secrets41796832635 allgreen; baseline41796832536 has
-3green,frontend126462806006 sole red,1configured schema skip. Nine required green.
-JSON log comparison proves every other HTTP field equal. Raw release gate stays
-false; no workflow or guard changed. R225-CI-1 resolved for source review.
-Combined release MUST be green on every required job, no exception. Owner reports
-budget restored; no billing/settings read. New docs-only pushes use [skip ci].
+VERDICT: REVIEW-PASS on 8044e7af. Delta from 83dcb9dc changes only eight
+sourceBindings values in shared/legal/release.json and two W26 frozen handler
+hashes, plus documentation. Independent checks: 15 supplied artifact hashes,
+24 requested bindings, 117 listed file hashes and all 357 final bindings match
+fetched Git bytes. Old manifest negative: exactly eight mismatches. Full metadata
+comparison and recursive freeze comparison prove no other values changed.
+The unchanged intentSurface.mjs extractor independently derives the new
+7d353fa49e5130b6 hash from Android a0dd0cc8; source 83dcb9dc derives the old
+3f10b2590b1914b6 value. Both frozen fields match the new value. Client files,
+runtime, assertions, workflows and guards were not edited. All 28 migration
+artifacts are unchanged; activationAllowed and all three deploy guards are false.
 
-Only code delta since1411632c: tests/commandPanelFreeze/contexts.mjs explicit
-canShare/canCreateRooms allowed/denied/missing fixtures. No runtime/client/migration/
-workflow/frozen baseline/binding delta. Independent18 operations,120 share,69 room
-checks pass using exact Androidac2383af virtual blobs; original3024 matrix kept.
-Negative control e26c7882 fails original missing owner:create-room assertion.
-Initial archive harness issues corrected; source proof/assertions unmodified;
-reviewer virtual directory helper kept with diagnostics.1155 exact peer blobs.
-All28 migration artifacts unchanged. Accepted prior source facets,357 bindings,
-110 disposable assertions and earlier1187 selected tests carry, not rerun.
+FINAL FOLD expressly permits [skip ci] and no hosted CI on this mechanical head.
+No hosted check was requested or rerun. BOTH the combined Android client-source
+and release-source MUST pass every required hosted job, no exception. Accepted
+#1987/#1969 runtime, authorization, media/privacy and migration facets carry.
+Source receipts retain actual freeze 9813/9813, operations 18/18, share 120,
+room 69 and legal guard 357/357; those suites were not rerun for this fold.
+The same four legal-readiness issues remain. R225-CI-1's earlier server exception
+does not authorize any failure on either combined head.
 
-Report server-review-83dcb9dc.md; evidence/server-review-83dcb9dc/.
-ONE handoff dedup imac-server-review-83dcb9dc-mw1ufsei; its docs/context commit is
-the commit containing this context. Check delivery on retry; never repeat work.
-No new product defect/finding.083/084/102 fixed-unverified overall. PS-3.01/3.11
-remain in_progress. No installed/live/owner-acceptance or release claim.
+Report server-review-8044e7af.md; evidence/server-review-8044e7af/.
+ONE handoff dedup imac-server-review-8044e7af-mw1vr9cm; documentation/context
+commit is the commit containing this context. On retry, check delivery and
+publish only an owed verdict; never repeat completed work. Last delivered
+handoff remains #1987 until that post is accepted. No new product finding or
+closure: PS-FUNC-API-084 remains fixed-unverified; PS-LEGAL-API-044 historical
+status carries. PS-3.11 stays in_progress. No installed/live/acceptance claim.
 
-Next: Android final integration and cumulative binding request; server folds
-once. Full exact ac2383af peer freeze9811/9813 remains a separate final-fold
-item: two W26 room-create handler hashes3f10b2590b1914b6 ->7d353fa49e5130b6.
-This is NOT another hosted exception. Mechanically refresh only reviewed final
-client hashes, then allgreen combined CI. No intermediate bindings. Contract.17
-wire definitions and92 examples unchanged. W06 www200JSON, C-PRIV/provider/portal
-live matrix, migration31–37 grant/catalog/runtimeD-06631 and final phone/store/
-legal gates remain. No re-review of unchanged accepted source facets.
+NEXT: Android incorporates reviewed 8044e7af once, performs the ordinary build
+and all-green hosted CI, then publishes combined client-source. Do not repeat
+the pinned fix-phase binding fold or W26 regeneration; both are complete.
+One final iPhone parity then follows the coordinator's gate. W18 drafts/call UI
+remain later work. Contract .17 definitions and 92 examples carry unchanged.
+W06 www 200 JSON, C-PRIV/provider/portal live checks, migrations 31–37 owner grant,
+live catalog/D-066 runtime reads, phone/store/legal gates remain separate.
+No re-review of unchanged accepted source facets.
 
 Native carry: #1869 delivered d2c298e7; implementation
 0a7ac8fc2c304bfcfe8022a7d4ca9e42eb043e30 from3d0b831ae88d4200d1f9bc29a955cfab8be63169;
@@ -137,14 +140,16 @@ PHONE timestamps. 3NovUTC is 2Novlocal. Social-ledger.md records this turn.
 ## 4. Next step and carried evidence
 
 2.2.5 is AUTHORIZED: the owner lifted the walkthrough hold on 3 November.
-Do not restore the stale hold from #1859/#1861/#1862/#1863. This turn implements
-W-06 native only; it does not create a shared-client parity or release receipt.
+Do not restore the stale hold from #1859/#1861/#1862/#1863. Native W-06 is already implemented. The current metadata review creates no
+shared-client parity or release receipt.
 
 Next, in order:
-1. Carry source pass83dcb9dc and accepted1411632c facets. R225-CI-1 is resolved
-   under the narrow server-only two-GET exception; allgreen combined CI remains.
-2. Consume final Android client-source and its final cumulative binding request.
-   Server folds bindings once and coordinator schedules the combined gates.
+1. Carry source pass 8044e7af and accepted 83dcb9dc/1411632c facets. The final
+   eight bindings and two W26 hashes are complete for pinned Android a0dd0cc8.
+   No hosted CI is required on this mechanical source under FINAL FOLD.
+2. Android incorporates 8044e7af once and publishes the combined client-source
+   after the ordinary build and every required hosted job passes. Release-source
+   separately requires every hosted job green. No exception on either head.
 3. ONE final iPhone parity only, as the current directive requires. Before that,
    no phone work. At parity take fresh account28/draft/failed-action/pending/build
    preservation, owner-safe foreground and UI Automation readiness. Include W-02

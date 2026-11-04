@@ -1,0 +1,12 @@
+{
+  "source": "8044e7af4f58e2b58dd885aa93c780051d4f28c8",
+  "base": "83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306",
+  "peer": "a0dd0cc8ff4a0adfb28c74e9a9ea418a0715f587",
+  "modulePath": "backend-logic/tests/commandPanelFreeze/intentSurface.mjs",
+  "moduleSha256": "f000e2d14c885609c557ee237f26b3c4901cba70253859e6b2159060045fc07d",
+  "before": "3f10b2590b1914b6",
+  "after": "7d353fa49e5130b6",
+  "bothFrozenFieldsMatch": true,
+  "sourceUnchanged": true,
+  "clientWrites": false
+}
