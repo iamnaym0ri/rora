@@ -1,0 +1,20 @@
+{
+  "source": "83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306",
+  "job": 126462806006,
+  "assertions": "9812/9813",
+  "missingFromUnmergedClient": [
+    {
+      "method": "GET",
+      "url": "/verses/:x/content-policy"
+    },
+    {
+      "method": "GET",
+      "url": "/verses/showcase/public/:x/wall"
+    }
+  ],
+  "allOtherHttpFieldsEqual": true,
+  "onlyFailure": "sheets.commandPanel.http",
+  "jobExit": 1,
+  "rawGate": "false (not overridden)",
+  "disposition": "Accepted solely as coordinator-approved server-only two-GET fold exception; combined release must pass every required job"
+}

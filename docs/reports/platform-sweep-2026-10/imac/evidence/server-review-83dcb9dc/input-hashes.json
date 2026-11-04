@@ -1,0 +1,128 @@
+[
+  {
+    "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-room-supply.md",
+    "ref": "e8a1cd7de1563fed42843d0f039d473b0d42da56",
+    "expected": "c76a435cc6c95110053ef24e9a5ff01023e27a2eeb792b0285569d50403ab007",
+    "actual": "c76a435cc6c95110053ef24e9a5ff01023e27a2eeb792b0285569d50403ab007",
+    "match": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+    "ref": "e8a1cd7de1563fed42843d0f039d473b0d42da56",
+    "expected": "8657e8cd76aa545e3f917fab6abe7122734b70bbd29f0a5da656d2b4cd624d02",
+    "actual": "8657e8cd76aa545e3f917fab6abe7122734b70bbd29f0a5da656d2b4cd624d02",
+    "match": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/server/findings.json",
+    "ref": "e8a1cd7de1563fed42843d0f039d473b0d42da56",
+    "expected": "b9ab1aa51b7714edb639f7b2bef760a50a4548e3a9c30040417efb35181b91ec",
+    "actual": "b9ab1aa51b7714edb639f7b2bef760a50a4548e3a9c30040417efb35181b91ec",
+    "match": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-server-source.md",
+    "ref": "e8a1cd7de1563fed42843d0f039d473b0d42da56",
+    "expected": "5e2d918ff1fff52a8d1bfb7241d38fb1650cfb026a5b9408e538eb635de05627",
+    "actual": "5e2d918ff1fff52a8d1bfb7241d38fb1650cfb026a5b9408e538eb635de05627",
+    "match": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-source/migration-manifest.json",
+    "ref": "e8a1cd7de1563fed42843d0f039d473b0d42da56",
+    "expected": "93797575e6070ebf5e6438d9df0886fb181154640c872aaccd6cc48b7f941f6a",
+    "actual": "93797575e6070ebf5e6438d9df0886fb181154640c872aaccd6cc48b7f941f6a",
+    "match": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-room-supply/inputs.json",
+    "ref": "e8a1cd7de1563fed42843d0f039d473b0d42da56",
+    "expected": "7d83ea068e1de14ba968c473e0f58341dc6ff894c12fa60e17763c23b08749f6",
+    "actual": "7d83ea068e1de14ba968c473e0f58341dc6ff894c12fa60e17763c23b08749f6",
+    "match": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-room-supply/peer-proof.mjs",
+    "ref": "e8a1cd7de1563fed42843d0f039d473b0d42da56",
+    "expected": "4d80881eefbaf49538b81b3de35a8d574ad20b506e000f317f0b02d1c7ad1bbe",
+    "actual": "4d80881eefbaf49538b81b3de35a8d574ad20b506e000f317f0b02d1c7ad1bbe",
+    "match": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-room-supply/peer-final.txt",
+    "ref": "e8a1cd7de1563fed42843d0f039d473b0d42da56",
+    "expected": "ad97d8cff39ec83d9508f0cf50878ae388a7d985f5155f17eb44a057f9b95459",
+    "actual": "ad97d8cff39ec83d9508f0cf50878ae388a7d985f5155f17eb44a057f9b95459",
+    "match": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-room-supply/peer-baseline.txt",
+    "ref": "e8a1cd7de1563fed42843d0f039d473b0d42da56",
+    "expected": "f7b538b63a36183dfd2d2f39bdf4cf743ff028e05b6abb836857e3c9f80a9aaa",
+    "actual": "f7b538b63a36183dfd2d2f39bdf4cf743ff028e05b6abb836857e3c9f80a9aaa",
+    "match": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-room-supply/peer-freeze.txt",
+    "ref": "e8a1cd7de1563fed42843d0f039d473b0d42da56",
+    "expected": "5fd8329e9df116d15225dd9bb1e5865524db3c0143b96b1e8bb417ade7ac716a",
+    "actual": "5fd8329e9df116d15225dd9bb1e5865524db3c0143b96b1e8bb417ade7ac716a",
+    "match": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-room-supply/peer-freeze-disposition.json",
+    "ref": "e8a1cd7de1563fed42843d0f039d473b0d42da56",
+    "expected": "1cd48f87414b0aa480d05a7205ee01aabc5fc4452cc244ec0f42f7ebdecedaa0",
+    "actual": "1cd48f87414b0aa480d05a7205ee01aabc5fc4452cc244ec0f42f7ebdecedaa0",
+    "match": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-room-supply/vitest.txt",
+    "ref": "e8a1cd7de1563fed42843d0f039d473b0d42da56",
+    "expected": "72d7709a72c3c55f1d027bda621cfaa5a59cc17c91b7d0a781b82b313daf3d7a",
+    "actual": "72d7709a72c3c55f1d027bda621cfaa5a59cc17c91b7d0a781b82b313daf3d7a",
+    "match": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-room-supply/ci-gate.txt",
+    "ref": "e8a1cd7de1563fed42843d0f039d473b0d42da56",
+    "expected": "d093aff4ed329ae9e5e6d108e0fcaf6d41046064767bac73c5001da461e806c6",
+    "actual": "d093aff4ed329ae9e5e6d108e0fcaf6d41046064767bac73c5001da461e806c6",
+    "match": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-room-supply/ci-exact-head.json",
+    "ref": "e8a1cd7de1563fed42843d0f039d473b0d42da56",
+    "expected": "81aeb33ff85b5d6211dd27f500cff41daf7d50b1017b1f7a7ba5f2cc6833897d",
+    "actual": "81aeb33ff85b5d6211dd27f500cff41daf7d50b1017b1f7a7ba5f2cc6833897d",
+    "match": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-room-supply/ci-disposition.json",
+    "ref": "e8a1cd7de1563fed42843d0f039d473b0d42da56",
+    "expected": "61e9e6743842287d56191dcdc953b55964c659ebb5155de7de1b3e3be9ac0baf",
+    "actual": "61e9e6743842287d56191dcdc953b55964c659ebb5155de7de1b3e3be9ac0baf",
+    "match": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-room-supply/freeze-verification.json",
+    "ref": "e8a1cd7de1563fed42843d0f039d473b0d42da56",
+    "expected": "39c7e09cb9effa01a4f9361be7d583ef7c7d02d0f4a376cdd8d18883ce2b4d9e",
+    "actual": "39c7e09cb9effa01a4f9361be7d583ef7c7d02d0f4a376cdd8d18883ce2b4d9e",
+    "match": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-room-supply/source-integrity.json",
+    "ref": "e8a1cd7de1563fed42843d0f039d473b0d42da56",
+    "expected": "924909508d379c7a5babbaf70e5c256a24e73e17e68fcd7a648fdde686778ede",
+    "actual": "924909508d379c7a5babbaf70e5c256a24e73e17e68fcd7a648fdde686778ede",
+    "match": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-room-supply/receipt-secrets.txt",
+    "ref": "e8a1cd7de1563fed42843d0f039d473b0d42da56",
+    "expected": "2c49e4d25fe81740050709b939dafc2648022b79f81f2efb347989704fd03934",
+    "actual": "2c49e4d25fe81740050709b939dafc2648022b79f81f2efb347989704fd03934",
+    "match": true
+  }
+]

@@ -1,0 +1,102 @@
+{
+  "source": "83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306",
+  "checkedAt": "2026-11-04T08:19:31.691Z",
+  "method": "Independent GitHub connector GETs: exact-SHA runs, latest jobs, failed frontend job log",
+  "runs": [
+    {
+      "id": 41796832536,
+      "name": "Rora Baseline Checks",
+      "head": "83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306",
+      "attempt": 1,
+      "conclusion": "failure",
+      "jobs": [
+        {
+          "id": 126462806006,
+          "name": "Frontend Lint And Build",
+          "conclusion": "failure",
+          "failedSteps": [
+            "Build frontend"
+          ]
+        },
+        {
+          "id": 126462806247,
+          "name": "Protected Data Codec",
+          "conclusion": "success",
+          "failedSteps": []
+        },
+        {
+          "id": 126462806301,
+          "name": "Admin Control Plane",
+          "conclusion": "success",
+          "failedSteps": []
+        },
+        {
+          "id": 126462806379,
+          "name": "Backend Syntax Gate",
+          "conclusion": "success",
+          "failedSteps": []
+        },
+        {
+          "id": 126462808074,
+          "name": "Public Schema Exposure Gate",
+          "conclusion": "skipped",
+          "failedSteps": []
+        }
+      ]
+    },
+    {
+      "id": 41796832635,
+      "name": "Secret Scan",
+      "head": "83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306",
+      "attempt": 1,
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 126462806635,
+          "name": "History Secret Scan",
+          "conclusion": "success",
+          "failedSteps": []
+        },
+        {
+          "id": 126462806967,
+          "name": "Tracked Source Secret Guardrail",
+          "conclusion": "success",
+          "failedSteps": []
+        }
+      ]
+    },
+    {
+      "id": 41796832658,
+      "name": "Rora Backend Suites",
+      "head": "83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306",
+      "attempt": 1,
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 126462806414,
+          "name": "Security Node Suites",
+          "conclusion": "success",
+          "failedSteps": []
+        },
+        {
+          "id": 126462806569,
+          "name": "Legal Artifact Integrity",
+          "conclusion": "success",
+          "failedSteps": []
+        },
+        {
+          "id": 126462806649,
+          "name": "Embed Worker Proofs",
+          "conclusion": "success",
+          "failedSteps": []
+        },
+        {
+          "id": 126462806656,
+          "name": "Backend Vitest (whole suite)",
+          "conclusion": "success",
+          "failedSteps": []
+        }
+      ]
+    }
+  ]
+}

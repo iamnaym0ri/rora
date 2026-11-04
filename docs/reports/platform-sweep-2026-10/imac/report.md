@@ -1,5 +1,14 @@
 # PLATFORM-SWEEP — iMac report
 
+**Current 2.2.5 server review: REVIEW-PASS on83dcb9dc under the approved CI exception.**
+[server-review-83dcb9dc.md](server-review-83dcb9dc.md) reviews only the explicit
+permission-fixture delta from1411632c. Independent18 operations,120 share and69
+room cases pass; prior fixture fails the original supply assertion. All18 input
+hashes match. Exact-head hosted CI:9 required jobs green, frontend only the
+approved two-GET freeze mismatch,1 configured skip. R225-CI-1 resolved for source
+review; all-green combined CI/final client fold/live/phone gates remain. Earlier
+verdicts below are historical. No product, phone or production change.
+
 **Current 2.2.5 server review: CHANGES-REQUIRED on 1411632c, hosted CI evidence only.**
 [server-review-1411632c.md](server-review-1411632c.md) accepts the reviewed source
 and fixture facets without a confirmed product defect. Independent final results:

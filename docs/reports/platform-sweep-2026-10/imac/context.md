@@ -1,47 +1,49 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — 2.2.5 server review complete; CI correction required
+## 1. RESUME HERE — 2.2.5 server83dcb9dc reviewed; source pass
 
-PLATFORM-SWEEP r3, imac-review-server, execution imac-mw1pn000-lb5x6 attempt3.
-Input #1964 / 5fdc51d8-5859-4a13-aebe-e9d882aa6efb. Reviewed server source
-1411632c32059fc8865cc54895d19303249fed7a (server/platform-sweep-22-r).
-Previous pass f6b4e0fb6f0203abf59449f00b6d90758b623fa8 #1830, carrying
-67101a60818a2d3e73b604315fafd83aa0ec030b #1824. Cumulative base
-e3465cd9caacbdc515634e5e6e85c440ac25cac8 equals released77f4db665 in six
-product roots. Final server-turn base aa899c449af63c46cc7cd5c2b7a5c277053899d5.
-All unreviewed 2.2.5 source and touched surfaces have now been reviewed.
+PLATFORM-SWEEP r3, imac-review-server, execution imac-mw1ufsei-id0z4 attempt1.
+Input #1985 / 9967bb58-1d0c-422e-895c-3587b45a1d7c. Reviewed source
+83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306 on server/platform-sweep-22-r.
+Server docs-only receipt e8a1cd7de1563fed42843d0f039d473b0d42da56, fetched and
+18/18 supplied artifacts hash-verified. Exact-source review base1411632c32059fc8865cc54895d19303249fed7a.
+Prior handoff #1969 changes-required was DELIVERED; docs1b7049fd3322054f2bb067e9d8a0791e33898e6f.
+It accepted product/fixture facets and required only exact-head hosted CI.
 
-VERDICT: CHANGES-REQUIRED solely R225-CI-1, successful exact-head hosted CI
-missing. No confirmed product defect. Source/fixture facets accepted and carry.
-Ten failed jobs, no recorded steps, one configured schema skip across runs
-41782807029/41782806933/41782807080; cause UNKNOWN. No code/billing diagnosis.
-Local release-CI-gate tests are not a hosted pass. Do not weaken or assume an
-exception for these failures. Next source review checks CI plus actual delta only.
+VERDICT: REVIEW-PASS on83dcb9dc with the coordinator-approved SERVER-ONLY
+exception: frontend freeze9812/9813 missing exactly GET /verses/:x/content-policy
+and GET /verses/showcase/public/:x/wall. Independently read exact runs/jobs/log:
+backend41796832658 and secrets41796832635 allgreen; baseline41796832536 has
+3green,frontend126462806006 sole red,1configured schema skip. Nine required green.
+JSON log comparison proves every other HTTP field equal. Raw release gate stays
+false; no workflow or guard changed. R225-CI-1 resolved for source review.
+Combined release MUST be green on every required job, no exception. Owner reports
+budget restored; no billing/settings read. New docs-only pushes use [skip ci].
 
-Recovery: attempt1 saved evidence, no commit or verdict; attempt2 no side effects.
-Attempt3 checked remote refs and inbox #1965–1968: start messages only, no verdict.
-The ONE owed handoff uses dedup imac-server-review-1411632c-mw1pn000. Its docs
-commit is the commit containing this context/report; source stays server1411632c.
-Check delivery by this key on retry; never duplicate or repeat completed tests.
-Last delivered substantive iMac handoff before this review: #1869 at
- d2c298e715dafa0a30bcee6260f50e8eefd36601 (native W-06 source).
+Only code delta since1411632c: tests/commandPanelFreeze/contexts.mjs explicit
+canShare/canCreateRooms allowed/denied/missing fixtures. No runtime/client/migration/
+workflow/frozen baseline/binding delta. Independent18 operations,120 share,69 room
+checks pass using exact Androidac2383af virtual blobs; original3024 matrix kept.
+Negative control e26c7882 fails original missing owner:create-room assertion.
+Initial archive harness issues corrected; source proof/assertions unmodified;
+reviewer virtual directory helper kept with diagnostics.1155 exact peer blobs.
+All28 migration artifacts unchanged. Accepted prior source facets,357 bindings,
+110 disposable assertions and earlier1187 selected tests carry, not rerun.
 
-Report server-review-1411632c.md; evidence/server-review-1411632c/.
-Independent:26 input hashes,28 migration artifacts,141 product/test hashes,
-357 bindings,105 portal hashes,6 baseline roots exact;3 guardsfalse,activationfalse.
-Final per-file1187/1187 Vitest in46files,5/5 Node,7/7 worker proof files. Initial
-local fixture-env and cold-renderer failures resolved without source edits;
-logs retained. Existing dependency cache, not fresh npm-ci. Carried server whole
-4609/4609 and disposable110/110 are NOT independent totals. Migrations31–37
-read/hash-checked, not applied; live catalog and runtime D-06631 need the grant.
-Docker/psql unavailable locally. No product finding added for unknown CI cause.
+Report server-review-83dcb9dc.md; evidence/server-review-83dcb9dc/.
+ONE handoff dedup imac-server-review-83dcb9dc-mw1ufsei; its docs/context commit is
+the commit containing this context. Check delivery on retry; never repeat work.
+No new product defect/finding.083/084/102 fixed-unverified overall. PS-3.01/3.11
+remain in_progress. No installed/live/owner-acceptance or release claim.
 
-Next: server/coordinator supply successful exact-source checks or a corrective
-source with CI. Then final Android binding fold and reviewed combined assembly.
-Contract walkthrough-2026-11-04.17 retains wire definitions/92 examples from.16;
-Android final boundFilesFinal request still needed. No intermediate fold.
-W-06 www200JSON, C-PRIV/provider/portal live checks and final phone parity remain.
-PS-3.01/3.11/3.25 stay in_progress. No live closure or owner acceptance claimed.
+Next: Android final integration and cumulative binding request; server folds
+once. Full exact ac2383af peer freeze9811/9813 remains a separate final-fold
+item: two W26 room-create handler hashes3f10b2590b1914b6 ->7d353fa49e5130b6.
+This is NOT another hosted exception. Mechanically refresh only reviewed final
+client hashes, then allgreen combined CI. No intermediate bindings. Contract.17
+wire definitions and92 examples unchanged. W06 www200JSON, C-PRIV/provider/portal
+live matrix, migration31–37 grant/catalog/runtimeD-06631 and final phone/store/
+legal gates remain. No re-review of unchanged accepted source facets.
 
 Native carry: #1869 delivered d2c298e7; implementation
 0a7ac8fc2c304bfcfe8022a7d4ca9e42eb043e30 from3d0b831ae88d4200d1f9bc29a955cfab8be63169;
@@ -139,8 +141,8 @@ Do not restore the stale hold from #1859/#1861/#1862/#1863. This turn implements
 W-06 native only; it does not create a shared-client parity or release receipt.
 
 Next, in order:
-1. Resolve R225-CI-1 on server1411632c, or review only its corrective delta.
-   Preserve accepted source facets in server-review-1411632c.md.
+1. Carry source pass83dcb9dc and accepted1411632c facets. R225-CI-1 is resolved
+   under the narrow server-only two-GET exception; allgreen combined CI remains.
 2. Consume final Android client-source and its final cumulative binding request.
    Server folds bindings once and coordinator schedules the combined gates.
 3. ONE final iPhone parity only, as the current directive requires. Before that,

@@ -1,0 +1,35 @@
+PASS all seven catalog recipes satisfy declared section and control supply
+PASS every recipe declares the four Phase 2 structured value kinds
+PASS declared-but-unsupplied sections fail the build gate
+PASS a hypothetical eighth recipe configures a working panel without panel edits
+PASS a synthetic eighth recipe declares a working control surface with no panel edits
+PASS the frontend preserves request filters and scopes each surface to referenced sources
+PASS Channel Hub declares selectable room and nested channel targets
+PASS Channel Hub editor commands remain selectable without a route target
+PASS a control declaring a section makes that section embedded for that recipe only
+PASS a control surface naming something that does not exist fails the build
+PASS the declared confirmation vocabulary matches the panel's catalogue exactly
+PASS pre-v2 manifests keep platform scopes and their declared account adapter
+PASS section resolution fails closed without actor and insider facts
+PASS the full certification matrix remains 3,024 generated / 1,008 mountable
+PASS retired recipes remain covered by the same supply gate
+node:fs:1590
+  const result = binding.readdir(
+                         ^
+
+Error: ENOENT: no such file or directory, scandir '/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-83dcb9dc/source/rora-frontend/src'
+    at readdirSync (node:fs:1590:26)
+    at walk (file:///Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-83dcb9dc/source/backend-logic/tests/commandPanelFreeze/intentSurface.mjs:290:25)
+    at extractEmittedIntents (file:///Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-83dcb9dc/source/backend-logic/tests/commandPanelFreeze/intentSurface.mjs:303:5)
+    at buildIntentSurface (file:///Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-83dcb9dc/source/backend-logic/tests/commandPanelFreeze/intentSurface.mjs:339:19)
+    at buildInventory (file:///Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-83dcb9dc/source/backend-logic/tests/commandPanelFreeze/inventory.mjs:130:19)
+    at file:///Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-83dcb9dc/source/backend-logic/tests/commandPanelOperationsContract.mjs:603:21
+    at check (file:///Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-83dcb9dc/source/backend-logic/tests/commandPanelOperationsContract.mjs:34:3)
+    at file:///Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-83dcb9dc/source/backend-logic/tests/commandPanelOperationsContract.mjs:602:1 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'scandir',
+  path: '/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-83dcb9dc/source/rora-frontend/src'
+}
+
+Node.js v22.23.3

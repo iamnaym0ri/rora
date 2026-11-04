@@ -1,0 +1,19 @@
+{
+  "source": "83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306",
+  "peer": "ac2383af290fbfb7759c2a7248b657ed0276defc",
+  "script": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-room-supply/peer-proof.mjs",
+  "method": "Unmodified source proof, exact Android blobs virtual; isolated local archive; explicit Git worktree for read-only show/ls-tree; Node22.23.3; no operator environment or dependencies",
+  "results": [
+    {
+      "log": "peer-final.txt",
+      "exit": 0,
+      "expectedExit": 0
+    },
+    {
+      "log": "peer-baseline.txt",
+      "exit": 1,
+      "expectedExit": 1
+    }
+  ],
+  "harnessNote": "Initial archive root/dependency/directory failures corrected. Reviewer virtual-dirs.mjs supplies exact Git peer directory entries; source proof/assertions unchanged."
+}

@@ -1,0 +1,11 @@
+{
+  "base": "1411632c32059fc8865cc54895d19303249fed7a",
+  "source": "83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306",
+  "receipt": "e8a1cd7de1563fed42843d0f039d473b0d42da56",
+  "nonDocsDelta": [
+    "backend-logic/tests/commandPanelFreeze/contexts.mjs"
+  ],
+  "receiptDeltaDocsOnly": true,
+  "migrationArtifactsUnchanged": 28,
+  "runtimeWorkflowBaselineBindingChanges": 0
+}
