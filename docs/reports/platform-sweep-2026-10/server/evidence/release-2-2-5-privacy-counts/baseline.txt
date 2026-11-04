@@ -274,4 +274,3 @@
 [2m      Tests [22m [1m[31m17 failed[39m[22m[2m | [22m[1m[32m40 passed[39m[22m[90m (57)[39m
 [2m   Start at [22m 04:08:19
 [2m   Duration [22m 1.43s[2m (transform 668ms, setup 43ms, import 960ms, tests 274ms, environment 0ms)[22m
-
