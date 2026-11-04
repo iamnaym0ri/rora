@@ -693,3 +693,19 @@ production read/write, deployment or phone action.357 bindings unchanged/valid;
 activationfalse. Independent review/combined release/live proof remain.
 Full report: release-2-2-5-share-cards.md; evidence directory of same name.
 Next W-06 then W-09/22/24/26 and remaining package order.
+
+## 2.2.5 W-06 delivery / W-07 cold entry — server-fix-continue
+
+PS-FUNC-WEB-078/W-06 OPEN/partially prepared: exact dev/upload/legacy association
+payload and iOS identity/path attestation; bare/app200 JSON live, www307 live;
+website edit belongs to Android and hosting correction to combined owner grant.
+Cause of hosting redirect UNKNOWN; no setting changed. PS-FUNC-API-079/W-07
+FIXED-UNVERIFIED: identity.recipeKey from active canonical instance after existing
+gates; absent/unknown/failure null; predefined omission and name/font preserved.
+39 isolated resolver/access tests (15 new),4 existing header tests,5 association
+checks,12 package contract probes/47 examples PASS. walkthrough-2026-11-04.5
+adds cold-entry contract and association attestations; other shapes unchanged.
+1 own binding refreshed,357 valid,activationfalse. No Main UI/social delta,
+production write/build/deploy/env/install/email. Six passive association GETs
+only. Report release-2-2-5-links.md; evidence same-name folder; context.md.
+Next server W-09, then package order. Website/hosting/review/parity outstanding.

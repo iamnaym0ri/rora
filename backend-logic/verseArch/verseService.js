@@ -8655,9 +8655,26 @@ export async function resolveVerse(req, res) {
       // screen never shows the slug. Same gate as the preview, whose payload
       // already carries both. Predefined Verses keep the client's fixed names
       // ("Aesthetic Verse"), so they carry none here.
-      const identity = verse && verse.is_predefined !== true
-        ? { name: verseDisplayName(verse), nativeFontFamily: nativeFontFamilyOf(verse) }
-        : null;
+      let identity = null;
+      if (verse && verse.is_predefined !== true) {
+        // W-07: loading metadata follows the same gates as name/font. An
+        // absent/unknown recipe stays neutral; templates and names are not IDs.
+        let recipeKey = null;
+        try {
+          const instance = await getActiveRecipeInstanceForVerse(verseId);
+          if (["reader", "channel_hub", "showcase_wall"].includes(instance?.recipe_key)) {
+            recipeKey = instance.recipe_key;
+          }
+        } catch (err) {
+          // Optional presentation metadata must not break an authorized entry.
+          logError({ traceId, where: "resolveVerse.recipeIdentity", req, err });
+        }
+        identity = {
+          name: verseDisplayName(verse),
+          nativeFontFamily: nativeFontFamilyOf(verse),
+          recipeKey,
+        };
+      }
       return res.json({ verseId, ...(identity ? { identity } : {}), traceId });
     } catch (err) {
       logError({

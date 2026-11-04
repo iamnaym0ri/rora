@@ -1,0 +1,12 @@
+✔ security response headers cover every path without changing deploy authorization (0.820093ms)
+✔ executable content is same-origin; inline handlers, eval, framing and base rewriting stay denied (0.841193ms)
+✔ network allowances are constrained to application transports, never arbitrary HTTPS scripts or connections (0.152899ms)
+✔ association content types and legal/share routing retain their existing responsibilities (0.280398ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 85.726653

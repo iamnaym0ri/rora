@@ -1479,5 +1479,42 @@
     ],
     "proposed_fix": "Server W-05 implemented; independently review and verify the combined release, including website proxy behavior and stale external-cache limits. Generic board/tracker crawler disposition needs explicit review; their JSON contracts are unchanged. No migration or production action.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-WEB-078",
+    "workstream": "B",
+    "surface": "web",
+    "title": "W-06 www association URLs redirect and Android upload certificate is absent",
+    "criterion": "Owner 2.2.5 W-06 directive306 and www follow-up to iMac1869, pinned 3 November 2026; walkthrough-2026-11-04.5 association contract",
+    "severity": "P2",
+    "evidence": [
+      "evidence/release-2-2-5-links/live-associations.json: six passive GETs, bare/app200 JSON but www307 for both documents; dev/legacy certificates present, upload certificate absent. Hosting configuration cause UNKNOWN.",
+      "release-2-2-5-links.md and contracts/website-association-request.json: exact payloads with Android1898/iMac1869 attestations;5 offline checks and4 existing header tests pass. No website edit, hosting change or phone proof."
+    ],
+    "status": "open",
+    "supersedes": [
+      "W-06 website delivery"
+    ],
+    "proposed_fix": "Payload prepared: Android applies assetlinks to its website-owned tree, retains AASA browser escape/JSON headers. Combined owner grant corrects www hosting redirect, verifies six direct200 JSON responses and reviewed hashes; final phone parity. Play signing key remains UNKNOWN for later console step.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-079",
+    "workstream": "B",
+    "surface": "api",
+    "title": "W-07 cold Verse resolver omits canonical recipe identity",
+    "criterion": "Coordinator directive for Android1912 W07-ENTRY-RECIPE-METADATA at cdeac623, pinned 4 November 2026; cold-entry-2026-11-04.1",
+    "severity": "P2",
+    "evidence": [
+      "Base80bbb624 resolveVerse returns created Verse name/font only; Android cdeac623 request supplies cold entry requirement.",
+      "release-2-2-5-links.md: identity.recipeKey added after existing gates from active canonical instance, allowed recipe keys or null. Predefined omission and all prior response fields retained.",
+      "evidence/release-2-2-5-links/vitest.txt:19/19 actual handler tests (15 new) with isolated IO; access-regressions.txt:20/20 existing access/first-generation tests. No live/installed proof."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [
+      "W-07 cold recipe metadata backend gap"
+    ],
+    "proposed_fix": "Server implemented additive field; Android consumes exact response contract with absent/null neutral fallback. Independent review, combined release and physical parity remain. No authorization, database or client change.",
+    "owner_decision_needed": false
   }
 ]

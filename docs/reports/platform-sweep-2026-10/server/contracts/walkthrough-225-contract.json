@@ -1,6 +1,6 @@
 {
   "contract": "walkthrough-225",
-  "version": "walkthrough-2026-11-04.4",
+  "version": "walkthrough-2026-11-04.5",
   "status": "CONTRACT_ONLY_IMPLEMENTATION_PENDING",
   "baselineCommit": "e3465cd9caacbdc515634e5e6e85c440ac25cac8",
   "report": "../release-2-2-5-contracts.md",
@@ -181,12 +181,28 @@
     "redirect": false,
     "androidPackage": "com.rorasocial.app",
     "sourceIosAppId": "9W8CN9V8NR.com.rorasocial.app",
-    "sourceIdentitiesAttestedThisTurn": false,
+    "sourceIdentitiesAttestedThisTurn": true,
     "requiredRoleFacts": [
       "android dev and upload cert SHA-256",
       "imac team/bundle and associated-domains"
     ],
-    "playSigningFingerprint": "owner console fact later"
+    "playSigningFingerprint": "owner console fact later",
+    "hosts": [
+      "rorasocial.com",
+      "app.rorasocial.com",
+      "www.rorasocial.com"
+    ],
+    "attestations": {
+      "android": {
+        "commit": "1bfa75ae61974b3263f84d2ef45cc170e07b8e3f",
+        "report": "docs/reports/platform-sweep-2026-10/android/release225-links.md"
+      },
+      "ios": {
+        "commit": "d2c298e715dafa0a30bcee6260f50e8eefd36601",
+        "report": "docs/reports/platform-sweep-2026-10/imac/release225-universal-links.md"
+      }
+    },
+    "payloadRequest": "website-association-request.json"
   },
   "unread": {
     "ids": [
@@ -313,5 +329,48 @@
     "mediaAccess": false,
     "e2eeEnabled": false,
     "publicCopy": "Calls are encrypted in transit and not recorded."
+  },
+  "coldEntry": {
+    "id": "W07-ENTRY-RECIPE-METADATA",
+    "version": "cold-entry-2026-11-04.1",
+    "status": "IMPLEMENTED_NOT_DEPLOYED",
+    "requestSource": "cdeac623628dac19c08515efee48a43e37d6860d",
+    "requestPath": "docs/reports/platform-sweep-2026-10/android/entry-loading-contract-request.json",
+    "route": "GET /verses/resolve/:slug",
+    "field": "identity.recipeKey",
+    "values": [
+      "reader",
+      "channel_hub",
+      "showcase_wall",
+      null
+    ],
+    "authority": "Existing resolver preview/membership, first-generation and containment gates unchanged. Same visibility as name/font. No new runtime or member data.",
+    "source": "verse_recipe_instances.recipe_key for the resolved verse_id with status=active; never template/name/builder/compiled guesses",
+    "fallback": "null on absent/archived/unknown recipe or optional metadata lookup failure; existing identity name/font remain. Predefined Verses still omit identity entirely.",
+    "compatibility": "Existing verseId/name/font/traceId and refusal envelopes unchanged. Client treats absent or null as neutral. Not live until combined release.",
+    "examples": [
+      {
+        "verseId": 41,
+        "identity": {
+          "name": "Example Verse",
+          "nativeFontFamily": null,
+          "recipeKey": "reader"
+        },
+        "traceId": "fixture"
+      },
+      {
+        "verseId": 41,
+        "identity": {
+          "name": "Example Verse",
+          "nativeFontFamily": null,
+          "recipeKey": null
+        },
+        "traceId": "fixture"
+      },
+      {
+        "verseId": 1,
+        "traceId": "fixture"
+      }
+    ]
   }
 }

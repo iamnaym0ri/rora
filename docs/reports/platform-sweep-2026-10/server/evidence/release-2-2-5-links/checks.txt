@@ -1,0 +1,23 @@
+PLATFORM-SWEEP r3 / server-mw1hsqu2-rga0m
+Base/input 80bbb62441617940252de2aad5a422ecb11ae782
+PASS input docs/reports/platform-sweep-2026-10/server/release-2-2-5-share-cards.md sha256=44904607b2227bb21f8ea6ef5ed2ffae04e1a657db95f99fa364a52aaf8f545f
+PASS input docs/reports/platform-sweep-2026-10/server/context.md sha256=3b1488108a53867b37548ebdce855d3b715a7f9479b7cd6fb31a537454d426c1
+PASS input docs/reports/platform-sweep-2026-10/server/findings.json sha256=ff549af10820529c3f40f1af9ce5f7a0b47fa0888db4315c7b8265f28e4050dc
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-share-cards/checks.txt sha256=ace8c0c86e4ce904a3347bfe9e48b3abb2dcb29f93f5e888fb723b4660226fd8
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-share-cards/vitest.txt sha256=e823aeaf288e9967284b2358195fafbb4264a69a2c769b651c1d31b5c9423963
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-share-cards/contracts.txt sha256=235c14953bcb8b9c2c24ecc65e473ed852765c74cfb9c53b007520abbea4978a
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-share-cards/legal-readiness.json sha256=6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b
+PASS 7/7 inputs; exact remote fetched; clean start; SSH push dry-run passed; inbox once through1915,1914 delivered.
+PASS fetched peer cdeac623628dac19c08515efee48a43e37d6860d docs/reports/platform-sweep-2026-10/android/entry-loading-contract-request.json sha256=45d7cdb8420756fb5ed1d5079d9e75e1c19a34fbfb291847c983d449bb9d01bc
+PASS fetched peer 1bfa75ae61974b3263f84d2ef45cc170e07b8e3f docs/reports/platform-sweep-2026-10/android/release225-links.md sha256=078d6800281a4c56d58784173f4a9bda092cd3a73b6eb55945b46aa102ff5385
+PASS fetched peer d2c298e715dafa0a30bcee6260f50e8eefd36601 docs/reports/platform-sweep-2026-10/imac/release225-universal-links.md sha256=d1184491ee9993d3950e7b0efb884421349bdab2bf22afe4abcf6f2d1836d0d4
+PASS 1 own legal binding refreshed;357 bindings valid; non-binding fields unchanged; activationAllowed=false; no intermediate client fold.
+PASS deploy guard false rora-frontend/vercel.json
+PASS deploy guard false rora-landing/vercel.json
+PASS deploy guard false rora-waitlist/vercel.json
+PASS 39/39 isolated Vitest in3files (15 new);4/4 header regressions;5/5 association payload checks;12/12 contract probes,47 examples.
+PASS other package sections and47 fixtures unchanged as JSON values; only078/079 appended to register; no client files changed.
+CARRIED legal readiness NOT READY: prerequisites, terms/privacy selection, release evidence. No binding mismatch.
+LIVE READ ONLY six association GETs:4 direct200 JSON,2 www307. No SQL, production writes or privileged settings reads.
+PASS syntax/owned paths/JSON review; 22 changed/new files; whitespace checked before commit.
+Secret scan passed: 22 text file(s) checked; 0 local suppression(s) applied; 0 tracked worktree deletion(s) skipped.

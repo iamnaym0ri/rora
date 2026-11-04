@@ -1,0 +1,6 @@
+PASS payload hashes and exactly one intended Android target
+PASS dev/upload attestations are present in the exact fetched Android report
+PASS iOS team/bundle match exact fetched native report
+PASS AASA remains byte-identical to base; app paths and web escape retained
+PASS all three exact hosts require direct anonymous JSON, not redirect completion
+5/5 offline checks; no build, hosting-setting or installed claim.
