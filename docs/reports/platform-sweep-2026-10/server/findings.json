@@ -1351,12 +1351,15 @@
     "evidence": [
       "release-2-2-3-source.md section3: stage and deleted-resource admission settlement implemented",
       "release-2-2-4-source.md section3: remaining portal label requires two projections and embedded portal rebuild, not included in2.2.4",
-      "release-receipt-2-2-4.md section5: carried into coordinator2.2.5 package, no edit in verification"
+      "release-receipt-2-2-4.md section5: carried into coordinator2.2.5 package, no edit in verification",
+      "release-2-2-5-portal-projection.md: audit mismatch corrected: queue repository and detail snapshot already preserve files-hold metadata; actual read functions tested with isolated IO. Queue already had the label; detail did not.",
+      "Reproduced retained gate/admission labels after release/removal/human decision and failed admission fallback. Shared queue/detail holdReasonOf now follows current state and explains attached-file release dependency.",
+      "evidence/release-2-2-5-portal-projection: 15/15 portal projection/helper/source-wiring tests; guarded admin-portal-build GO=true and npm run build exit0; embedded bundle and input/output hash manifest committed. Live portal proof pending."
     ],
-    "proof": "source; no new portal observation",
-    "status": "open",
+    "proof": "source + fixture + local build; no live portal or browser observation",
+    "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "Server: finish both portal projections and matching files-hold label; rebuild embedded portal through permitted grant from reviewed source.",
+    "proposed_fix": "Source and embedded portal rebuilt under check_go in server-mw1lvxpm-s8dyn. Review delta and include generated assets in combined release; owner-granted deploy and authorized read-only portal check remain. No extra rebuild stop remains for this chunk.",
     "owner_decision_needed": false
   },
   {
@@ -1369,12 +1372,15 @@
     "evidence": [
       "release-2-2-2-source.md section4: non-restricted gate reasons and check counts echo in the create projection",
       "backend-logic/verseArch/verseService.js:4866 projectVersePostForResponse projects media but retains other metadata atR77f4db665",
-      "release-receipt-2-2-4.md section5: carried proposal; no product edit"
+      "release-receipt-2-2-4.md section5: carried proposal; no product edit",
+      "release-2-2-5-portal-projection.md: exact-base create and Reader replay fixtures reproduce raw moderationGate in author response. One shared response boundary removes only that key without mutating stored metadata; ordinary fields, media and existing safe review/recovery receipts preserved.",
+      "evidence/release-2-2-5-portal-projection/baseline.txt: 12 failing/110 passing cases combined with069; final vitest.txt200/200 in7files incl actual create, held/released replay and held-post read regressions. Eight new projection cases cover gate values and ordinary metadata.",
+      "Consumer source audit: integrated shared client has no moderationGate/publicationGate reference; Main and typed Reader/Showcase use explicit projections. No client code changed; existing safe review/admission contracts retained for recovery."
     ],
-    "proof": "source only",
-    "status": "open",
+    "proof": "source + fixture; no deployed or installed proof",
+    "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "Server: check consumers then return an owner-safe create projection without internal gate detail; preserve ordinary posted behavior.",
+    "proposed_fix": "Implemented owner-safe post projection; review and combine in2.2.5. Keep ordinary posted rendering and status-first recovery, then verify after owner grant/final parity.",
     "owner_decision_needed": false
   },
   {

@@ -812,3 +812,16 @@ live signed-in/moderation/installed proof. The report gives the combined-release
 verification matrix; suitable live fixtures and outcomes remain UNKNOWN.
 No live/production/phone action. W09/W26 carry; next069/067/counts/061, then calls
 and E2EE groundwork OFF. MAIN UI TOUCHED:none; socialdelta0; skills:none.
+
+## Release 2.2.5 — portal holds and private create metadata (069/067)
+
+Source checkpoint over `28ab80dba2165baaa575c8943b4333fc96c62f19`: both IDs are
+fixed-unverified. The portal queue/detail APIs already preserved files-hold data
+(audit mismatch corrected); shared screen labels now respect current decisions
+and detail explains the attached-file release dependency. The embedded portal
+build passed under a current check_go grant. Post response projection omits raw
+moderationGate while preserving stored gates, ordinary author content and safe
+recovery receipts. 200/200 isolated tests,23new; no live/installed closure.
+Full implementation, release entry and limits: [release-2-2-5-portal-projection.md](release-2-2-5-portal-projection.md).
+Evidence: `evidence/release-2-2-5-portal-projection/`. MAIN UI TOUCHED:none;
+SWEEP-SOCIAL delta0; skills:none applicable. C-PRIV live matrix carries.

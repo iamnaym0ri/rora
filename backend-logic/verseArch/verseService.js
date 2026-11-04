@@ -4890,6 +4890,12 @@ function sendReaderCreateOutcome(res, outcome) {
 
 export function projectVersePostForResponse(post) {
   if (!post || typeof post !== "object") return post;
+  // The persisted gate is for moderation, not an author/read response. Keep
+  // ordinary metadata and the existing owner-safe review/receipt contracts.
+  if (post.metadata && typeof post.metadata === "object" && Object.hasOwn(post.metadata, "moderationGate")) {
+    const { moderationGate: _privateGate, ...metadata } = post.metadata;
+    post = { ...post, metadata };
+  }
   const media = projectMediaCollectionForResponse(post.media);
   return projectMediaDeep(media === post.media ? post : { ...post, media });
 }

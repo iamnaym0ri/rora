@@ -698,9 +698,9 @@ describe("PS-FUNC-API-065: a held create answers the stage and the owner admissi
     expect(stored().reasonCodes).toEqual(["child_safety_review_priority"]);
     expect(response.body.review).toEqual({ status: "in_review", reason: "awaiting_human_review", stage: "human",
       admission: { state: "awaiting_review", since: stored().heldAt } });
-    // (The post projection echoes metadata.moderationGate, which the gate only ever
-    // fills with non-restricted codes; recorded separately, out of this scope.)
-    expect(JSON.stringify(response.body.review)).not.toContain("child_safety_review_priority");
+    // PS-SEC-API-067: the persisted gate is privileged; author responses keep only the existing safe review.
+    expect(response.body.post.metadata).not.toHaveProperty("moderationGate");
+    expect(JSON.stringify(response.body)).not.toContain("child_safety_review_priority");
     await agreesWithLaterRead(response.body.review);
   });
   test.each([["gate error", GATE_ERROR], ["required check switched off", UNCONFIGURED]])(
@@ -997,5 +997,24 @@ describe("R222-READER-RESOURCE-STAGE: Reader create and edit claim the owner's w
     mocks.rpcError = { code: "P0001", message: "reader_work_file_stage_used" };
     await expect(edit([STAGE])).rejects.toMatchObject({ code: "READER_WORK_FILE_STAGE_USED", httpStatus: 409 });
     expect(mocks.noted).toEqual([]);
+  });
+});
+
+
+describe("PS-SEC-API-067: post projection omits the private gate without changing ordinary post fields", () => {
+  test.each([{}, { hold: true, reasonCodes: ["spam"], operationalError: "gate_error", checks: { internal: true } }, null, false, "legacy"])(
+    "removes only the gate, including legacy values (%j)", (moderationGate) => {
+      const metadata = Object.freeze({ moderationGate, reader: { title: "[sweep-test] fixture" }, allowComments: false,
+        contentWarning: "benign fixture", primaryAesthetic: "minimal", custom: { preserve: true } });
+      const source = Object.freeze({ id: 601, user_id: USER, text_content: "[sweep-test] body", visibility: "only_me", media: [], metadata });
+      const output = verseService.projectVersePostForResponse(source);
+      const { moderationGate: _private, ...ordinary } = metadata;
+      expect(output).toEqual({ ...source, metadata: ordinary });
+      expect(source.metadata).toHaveProperty("moderationGate", moderationGate);
+      expect(output.metadata).not.toBe(metadata);
+    });
+  test.each([undefined, null, { reader: { title: "benign" } }])("ordinary metadata is retained (%j)", (metadata) => {
+    const source = { id: 602, media: [], ...(metadata === undefined ? {} : { metadata }) };
+    expect(verseService.projectVersePostForResponse(source)).toEqual(source);
   });
 });

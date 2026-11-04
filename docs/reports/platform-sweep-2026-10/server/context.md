@@ -3,84 +3,78 @@
 Read this first after a fresh session/retry. If work is complete, check handoff
 delivery and publish only the owed handoff; do not redo it.
 
-## 1. RESUME HERE — 2.2.5 Verse-like outcomes and C-PRIV checkpoint complete
+## 1. RESUME HERE — 2.2.5 portal and author projection chunk complete
 
-Task server-fix-continue, execution server-mw1lcp54-ny21y, attempt1.
-Base/input and last delivered server-work #1938 (ede54731-aa45-4fc0-9268-591a8d4e2730)
-=1d51dae636d6a45458155d8a45d4c71813ff6eda. Exact clean base fetched; push dry-run
-passed;12/12 input artifacts match. Group1936/1937 read together once; Android
-21ca37e9198fa6386af759a5e4bf9d29ef0a08ad fetched for its confirmed count request.
-No client merge or intermediate legal fold. Current source is the commit
-containing this context. One handoff owed with dedup
-server-225-privacy-counts-mw1lcp54; retry checks delivery before repeating.
+Task server-fix-continue, execution server-mw1lvxpm-s8dyn, attempt1.
+Base/input and last delivered server-work #1940 (d3578e39-b30e-4024-89af-17ca67f8800c)
+=28ab80dba2165baaa575c8943b4333fc96c62f19. Clean exact base fetched; push dry-run
+passed;14/14 artifacts match. No new group input or intermediate client fold.
+Current source is the commit containing this context. One handoff owed with
+dedup server-225-portal-projection-mw1lvxpm; retry checks delivery first.
 
-086W04 fixed-unverified: created/predefined optional count errors preserve
-committed liked with likeCount:null/countsUnavailable:true; true0 retained.
-087 fixed-unverified: predefined lookup/insert/delete errors now refuse success;
-auxiliary metadata cache rejection cannot turn a committed toggle into500.
-No new idempotency/atomicity. All3 card/profile/legacy entry paths checked.
+069 fixed-unverified: queue/detail APIs already preserved files-hold metadata
+(audit mismatch in old wording). Both portal screens now share the attached-file
+reason label, with current terminal/human state taking precedence over retained
+hold metadata. Detail explains each file must clear before work release. No
+queue authority/RPC/SQL changes. check_go admin-portal-build returned GO=true
+(reason: not paused, batch active, action allowed for this task), build PASSED
+with existing unchanged lockfile. Embedded JS/index and build hash manifest
+included. No pending denied-build step for this chunk. Live portal still pending.
 
-C-PRIV071/734/735/736/737 fresh isolated checks pass; no reproduced privacy
-implementation defect, no privacy code changed. They remain fixed-unverified
-for LIVE signed-in/moderation/installed proof.071 now formalized under its old
-ID in findings.json, not a new defect. Full combined-release verification matrix
-in release-2-2-5-privacy-counts.md; live fixture availability UNKNOWN. Do not
-manufacture a hold, select restricted reasons or release held media without
-owner word. No production action in this turn.
-
-125/125 Vitest4files,34new (62counts+63privacy);12/12 contract probes67desired
-examples. Baseline17fail/40pass; cache baseline2fail/57pass. Source/fixture only.
-Contract .12 adds counts.verseLikeMutation/version and5examples; other sections
-and62old examples carry. No changed file is already bound;357 bindings valid/unchanged, activationfalse,
-3guardsfalse, unchanged4legal readiness issues. Report and evidence:
-release-2-2-5-privacy-counts.md / evidence/release-2-2-5-privacy-counts/.
+067 fixed-unverified: shared Verse post response boundary omits only raw
+metadata.moderationGate without mutating stored gate/row. Ordinary author data,
+media, review/admission and status-first recovery preserved; no new endpoints.
+Actual create and Reader held/released replay pass. Walkthrough .12 unchanged.
+200/200 Vitest7files,23new; baseline12fail/110pass. Source/isolated/local build
+only, no DOM/live/installed observation. One own binding refreshed,357valid;
+activationfalse,3guardsfalse,same4legal readiness issues. No Android binding
+request folded; final cumulative candidate cadence still applies.
+Report release-2-2-5-portal-projection.md, evidence/release-2-2-5-portal-projection/.
 
 ## 2. NEXT STEP
 
-P3s069 portal labels/projections/rebuild (check_go; refused build goes into grant),
-067 create-gate detail, remaining board/Verse counts,061 route-less logs. Calls'
-server needs and next E2EE groundwork OFF last. C-PRIV live matrix stays in the
-combined-release verification plan, not a reason to rerun isolated tests or
-claim closure. Continue server-work per coherent chunk; full server-source only
-when package complete. No production action now.
+Finish remaining P3 board/Verse total projections and061 route-less logs, then
+call UI server needs and next E2EE groundwork OFF last. 069/067 source and build
+are complete; do not repeat. Include their release-proposal entry and C-PRIV live
+matrix in combined grant. Continue one server-work per coherent chunk; full
+server-source when server package complete. No production action now.
 
-Android consumes .12: apply successful liked, preserve last-known on null count,
-quiet GET Verse engagement read, never resend a toggle for count failure. No
-PostCounts coercion of Verse IDs. W09 latest .11 restoration carries: existing
-LISTED Hub targets contribute rows/aggregate, strict sum/failure unavailable;
-lookIntoScope:direct_messages_and_listed_channels. Reader/Showcase discussions
-remain unavailable/excluded. No new discovery, markers, SQL or delivery-aware
-engine;081/080bP3 remains. W26 canCreateRooms exacttrue and tracker revision/source/
-stale carry. Final cumulative legal request only at candidate; no interim folds.
+Android: raw moderationGate is intentionally absent from post metadata; existing
+safe review and receipt fields remain. Render held own post as posted with no
+scan notice; never replay a committed action for metadata. .12 nullable Verse
+like counts and .11 listed Hub counts carry; final cumulative bindings only.
 
 ## 3. OPEN ITEMS / REGISTER
 
-086/087 fixed-unverified;071 and external734/735/736/737 carried fixed-unverified.
-084/085W26 implemented#1938, not redone.083W24 fixed-unverified; exact owner's work
-visibility UNKNOWN.082W22 fixed-unverified; migration37 only disposable applied,
-9/9proof incl runtimeSELECT/EXECUTE/concurrency/rollback, live precheck columns/
-function absent.080boundedW09 fixed-unverified;081/080b deferredP3.078W06 www owner
-hosting/grant/parity, Play signing keyUNKNOWN.079W07 fixed-unverified.073W10
-sourcecomplete;075mixedHubP3/commentswithdrawn.076W04/077W05 sourcecomplete.
-31–37 disposableonly; production remainsR2.2.4. PS-3.11 andPS-3.01 in_progress.
-One final phone parity after final candidate; combined owner grant remains.
+069/067 fixed-unverified, independent review/live pending. 086/087 from1940
+fixed-unverified;071/734/735/736/737 C-PRIV live signed-in/moderation/installed
+proof pending, not closed by fixtures. No privacy implementation change in1940.
+084/085W26 implemented1938;083W24 fixed-unverified/exact owner incidentUNKNOWN.
+082W22 fixed-unverified/migration37 disposable only (live precheck absent).
+080boundedW09 fixed-unverified;081/080b deferredP3. Listed authorized Hub counts
+contribute rows/aggregate; Reader/Showcase discussion placeholders unavailable.
+No new discovery, markers, SQL or delivery-aware engine.078W06 www owner hosting
+correction/grant and Play signing keyUNKNOWN;079W07 implemented.073W10 complete;
+075mixedHubP3/comments withdrawn;076W04/077W05 complete in source.
+31–37 disposableonly; production remainsR2.2.4. PS-3.11 andPS-3.26 in_progress.
+One combined owner grant and one final phone parity remain.
 
 ## 4. PHONE / PRESERVATION STATE
 
-No phone/install/account/social/email. SWEEP-SOCIAL delta0; no reversal.
+No phone/install/account/social/email. SWEEP-SOCIAL delta0, no reversal.
 Photo312/event1917, Video323/event1928 and closed recovery evidence unchanged.
-MAIN UI TOUCHED:none. Skills:none applicable. No production read/write, build,
-install, deploy, variable or check_go-dependent action this turn. No backend.env,
-credentials or secret values read. Testing synthetic/isolated.
+MAIN UI TOUCHED:none. Skills:none applicable. No production read/write, deploy,
+variable or backend.env access. One permitted local portal build (above).
 
 ## 5. WHAT NOT TO REDO
 
-Do not redo W09/W24/W26 or accepted chunks, expand W09, apply live migrations,
-activatelegal, scan existingmedia, create store records, sendemail, buildcomment
-GIF routes or mixedHub isolation. No client/native edits, earlyphoneparity,
-main/prodpin push, forbiddenreplay/deploy, parkingfiles or daemonchanges.
-Keepguardsfalse andactivationfalse. Managed-22-r only. Historicalcontextbelow
-hasno owedhandoff; latest sections above govern current scope and W09.
+Do not repeat accepted W09/W24/W26/count/privacy/portal chunks or widen W09.
+Do not apply live SQL, activate legal, scan existing media, send user email,
+build comment GIF routes, implement mixedHub isolation, edit client/native,
+perform early phone parity, push main/prodpin, replay forbidden actions, read
+parking files or touch daemons/other checkouts. Keep guardsfalse/activationfalse.
+Managed-22-r only. Historical context below has no owed handoff; current sections
+above govern scope. The only potentially owed handoff is this execution's.
 
 ### Carried #1914 — W-05 public crawler cards source checkpoint
 

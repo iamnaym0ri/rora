@@ -19,7 +19,7 @@ import {
   sortModerationItems,
 } from "../lib/format.js";
 import { usePortal } from "../portal/PortalContext.jsx";
-import { ADMISSION_STAGE_LABEL, admissionStageOf, isChildSafetyRestricted } from "../lib/mediaSafety.js";
+import { holdReasonOf, isChildSafetyRestricted } from "../lib/mediaSafety.js";
 
 // R2 / F-05 + F-28 — THE QUEUE, MADE SCANNABLE.
 //
@@ -53,38 +53,6 @@ const PAGE_SORTS = new Set(["confidence-desc", "confidence-asc"]);
 
 function queueItemKey(item) {
   return `${item.subject_type}:${item.subject_id}`;
-}
-
-/**
- * Why an item is in the queue when nobody reported it.
- *
- * The publication gate soft-hides a submission at insert and the DB trigger
- * copies its block onto `moderation_subject_state.metadata.publicationGate`.
- * That was reaching the screen already — but only inside the raw JSON dump on
- * the detail view, which meant the queue could not tell an operator the one
- * thing they need to triage: whether this is a suspected violation, or
- * something nothing could screen at all.
- */
-const HOLD_REASON_LABEL = {
-  provider_unavailable: "Not screened — screening unavailable",
-  unsupported_format: "Not screened — no classifier for this format",
-  uncertain_result: "Awaiting scan result",
-  awaiting_human_review: "Sent for human review",
-  awaiting_attached_file: "Waiting for its attached file check",
-};
-
-function holdReasonOf(item) {
-  // Media admission (messages, profile slots): checking vs a person's queue.
-  const admission = item?.metadata?.admission;
-  if (admission && typeof admission === "object" && !item?.metadata?.publicationGate) {
-    const stage = admissionStageOf(item);
-    return stage ? ADMISSION_STAGE_LABEL[stage] : null;
-  }
-  const gate = item?.metadata?.publicationGate;
-  if (!gate || gate.hold !== true) return null;
-  const label = HOLD_REASON_LABEL[gate.holdReason] || gate.holdReason || "Held at publication";
-  const stage = admissionStageOf(item);
-  return stage ? `${label} · ${ADMISSION_STAGE_LABEL[stage]}` : label;
 }
 
 export default function QueueScreen() {

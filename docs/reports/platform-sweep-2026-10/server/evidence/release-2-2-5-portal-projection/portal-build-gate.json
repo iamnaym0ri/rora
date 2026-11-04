@@ -1,0 +1,13 @@
+{
+  "action": "admin-portal-build",
+  "executionId": "server-mw1lvxpm-s8dyn",
+  "go": true,
+  "reason": "not paused, batch active, action allowed for this task",
+  "command": "npm run build",
+  "cwd": "rora-admin-portal",
+  "exitCode": 0,
+  "lockfileSha256": "3181c4b50234e806f432521f2377930d1610bc0e7a7cb34edf032ed4056317ea",
+  "lockfileUnchanged": true,
+  "environment": "minimal local child PATH/NODE_ENV/TZ; no backend env",
+  "output": "backend-logic/priv-portal-dist"
+}

@@ -129,6 +129,6 @@ describe("PS-FUNC-ADMIN-069: a pure files hold is checking for the owner, the mo
     expect(admissionStageOf({ visibility_state: "soft_hidden", metadata: { publicationGate: files } })).toBe("checking");
     expect(admissionStageOf({ visibility_state: "soft_hidden", metadata: { publicationGate: { ...files, reasonCodes: ["spam"] } } })).toBe("awaiting_review");
     expect(admissionStageOf({ visibility_state: "quarantined", metadata: { publicationGate: files } })).toBe("awaiting_review");
-    expect(read("../../rora-admin-portal/src/screens/QueueScreen.jsx")).toMatch(/awaiting_attached_file: "Waiting for its attached file check"/);
+    expect(read("../../rora-admin-portal/src/lib/mediaSafety.js")).toMatch(/awaiting_attached_file: "Waiting for its attached file check"/);
   });
 });
