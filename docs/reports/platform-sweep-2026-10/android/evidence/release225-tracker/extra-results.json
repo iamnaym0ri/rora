@@ -1,0 +1,101 @@
+{
+  "results": [
+    {
+      "name": "phone refresh updates mounted card through current persona context",
+      "pass": true
+    },
+    {
+      "name": "shared hook retains source and revision",
+      "pass": true,
+      "detail": {
+        "tracker": {
+          "snapshot": {
+            "revision": 8,
+            "status": "ready",
+            "identity": {
+              "label": "Shapes 8"
+            },
+            "stats": {
+              "interactionCount": 20
+            },
+            "layers": {
+              "core": {
+                "status": "ready",
+                "identity": {
+                  "label": "Shapes 8"
+                }
+              }
+            }
+          },
+          "summary": {
+            "status": "ready"
+          },
+          "details": {
+            "sections": {},
+            "sectionAvailability": {}
+          }
+        },
+        "stale": false,
+        "source": "superseded",
+        "error": "",
+        "fresh": true,
+        "scope": "[900001,9001,\"aesthetics\",81]",
+        "loading": false,
+        "refreshing": false,
+        "hasLoaded": true
+      }
+    },
+    {
+      "name": "shared hook coalesces duplicate refresh",
+      "pass": true
+    },
+    {
+      "name": "unmounted tracker does not publish",
+      "pass": true
+    },
+    {
+      "name": "phone refresh remains 48px at enlarged text",
+      "pass": true,
+      "detail": {
+        "x": 300,
+        "y": 4.3125,
+        "width": 48,
+        "height": 48
+      }
+    },
+    {
+      "name": "tracker title does not overlap Back",
+      "pass": true,
+      "detail": {
+        "back": {
+          "x": 12,
+          "y": 4.3125,
+          "width": 48,
+          "height": 48
+        },
+        "title": {
+          "x": 68,
+          "y": 0,
+          "width": 172,
+          "height": 56.640625
+        }
+      }
+    },
+    {
+      "name": "BASE compact tracker action is below48",
+      "pass": true,
+      "detail": {
+        "x": 269.21875,
+        "y": 8.125,
+        "width": 78.78125,
+        "height": 40.375
+      }
+    },
+    {
+      "name": "errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": []
+}

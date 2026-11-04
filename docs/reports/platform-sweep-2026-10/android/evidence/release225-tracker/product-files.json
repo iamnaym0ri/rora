@@ -1,0 +1,22 @@
+[
+  "rora-frontend/src/blocks/features/actionSheetBlock.jsx",
+  "rora-frontend/src/blocks/features/aestheticTrackerCard.jsx",
+  "rora-frontend/src/blocks/features/channelEmptyStateBlock.jsx",
+  "rora-frontend/src/blocks/features/chatroomRailBlock.jsx",
+  "rora-frontend/src/blocks/features/discoverRooms.jsx",
+  "rora-frontend/src/blocks/features/overlays/aestheticTrackerOverlay.jsx",
+  "rora-frontend/src/commands/providers/channelHubCommands.js",
+  "rora-frontend/src/verseNav.jsx",
+  "rora-frontend/src/verses/aestheticPhone/AestheticPhoneTracker.jsx",
+  "rora-frontend/src/verses/aestheticPhone/verse-aesthetic-phone.css",
+  "rora-frontend/tests/contracts/verseCommandPanel.cp0607.test.mjs",
+  "rora-frontend/src/verses/roomCreationCapability.js",
+  "rora-frontend/src/verses/trackerResponse.js",
+  "rora-frontend/src/verses/useAestheticTracker.js",
+  "rora-frontend/tests/contracts/sweep225Tracker.test.mjs",
+  "rora-frontend/tests/fixtures/sweep225-tracker.jsx",
+  "rora-frontend/tests/fixtures/sweep225-tracker.html",
+  "rora-frontend/tests/fixtures/sweep225-tracker.vite.mjs",
+  "rora-frontend/tests/fixtures/sweep225-tracker.browser.mjs",
+  "rora-frontend/tests/fixtures/sweep225-tracker-extra.browser.mjs"
+]

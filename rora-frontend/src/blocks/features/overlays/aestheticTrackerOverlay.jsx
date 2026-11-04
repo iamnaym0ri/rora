@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { projectTrackerSnapshot } from "../../../verses/trackerStore.js";
 import { Send as Share2 } from "lucide-react";
-import axios from "../../../axios.jsx";
+import { useAestheticTracker } from "../../../verses/useAestheticTracker.js";
 import { useVerse } from "../../../verseContext.js";
 import { LeftI, RightI, XI } from "../../../assets/svg.jsx";
 import { pickBanner, pickPfp, safeUrl } from "../grunge/aestheticProfileSharedView.jsx";
@@ -40,14 +40,6 @@ function replaceReadyWord(text) {
   return String(text || "").replace(/\bready\b/gi, "formed");
 }
 
-function getLocalTimeZone() {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-  } catch {
-    return "UTC";
-  }
-}
-
 const MIN_LATE_POSTS = 3;
 const MAX_LATE_POSTS = 4;
 const MAX_REP_IMAGES = 3;
@@ -59,11 +51,6 @@ const TRACKER_TABS = [
   { id: "people", label: "Meet Like-Minded People", availKey: "people" },
   { id: "recs", label: "Stuff You Might Be Into", availKey: "recommendations" },
 ];
-
-function readCachedTracker(userSubAccount) {
-  const settings = userSubAccount?.acc_settings || {};
-  return settings.aesthetic_tracker || settings.aestheticTracker || null;
-}
 
 function hasTrackerData(tracker) {
   if (!tracker || typeof tracker !== "object") return false;
@@ -943,15 +930,7 @@ function TrackerOverlayState({ kind, busy = false, onRetry }) {
 
 export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
   const { emitIntent, userSubAccount, isAestheticTablet, verseId } = useVerse();
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState("");
-  const [tracker, setTracker] = useState(() => {
-    const cachedSnapshot = readCachedTracker(userSubAccount);
-    return cachedSnapshot ? { snapshot: cachedSnapshot, details: null } : null;
-  });
-  const [stale, setStale] = useState(false);
-  const [hasLoaded, setHasLoaded] = useState(false);
+  const { tracker, loading, refreshing, error, stale, hasLoaded, load: fetchTracker } = useAestheticTracker({ verseType, verseId });
   const [overlaySwitching, setOverlaySwitching] = useState(false);
   const [activeSection, setActiveSection] = useState("aesthetic");
   const [coreExpanded, setCoreExpanded] = useState(false);
@@ -961,51 +940,9 @@ export default function AestheticTrackerOverlay({ verseType = "aesthetics" }) {
   const [repLoaded, setRepLoaded] = useState({});
   const [repRevealCount, setRepRevealCount] = useState(0);
   const switchTimersRef = useRef([]);
-  const requestSequenceRef = useRef(0);
   const overlayRootRef = useRef(null);
   const tabRefs = useRef(new Map());
   const reducedMotion = usePrefersReducedMotion();
-
-  const fetchTracker = useCallback(async ({ force = false } = {}) => {
-    const requestSequence = requestSequenceRef.current + 1;
-    requestSequenceRef.current = requestSequence;
-    setError("");
-    if (force) setRefreshing(true);
-    else setLoading(true);
-
-    try {
-      const res = await axios.get("/verses/aesthetic/tracker", {
-        params: {
-          verseType,
-          verseId,
-          detail: 1,
-          forceRefresh: force ? 1 : 0,
-          timezone: getLocalTimeZone(),
-        },
-      });
-      if (requestSequence !== requestSequenceRef.current) return;
-      setTracker(res.data?.tracker || null);
-      setStale(Boolean(res.data?.stale));
-    } catch {
-      if (requestSequence !== requestSequenceRef.current) return;
-      setError(force
-        ? "The latest tracker signals could not be refreshed."
-        : "Could not load tracker details right now.");
-    } finally {
-      if (requestSequence === requestSequenceRef.current) {
-        setLoading(false);
-        setRefreshing(false);
-        setHasLoaded(true);
-      }
-    }
-  }, [verseType, verseId]);
-
-  useEffect(() => {
-    fetchTracker({ force: false });
-    return () => {
-      requestSequenceRef.current += 1;
-    };
-  }, [fetchTracker]);
 
   useEffect(
     () => () => {

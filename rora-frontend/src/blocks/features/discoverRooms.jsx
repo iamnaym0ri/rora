@@ -1,3 +1,4 @@
+import { roomCreationAllowed } from "../../verses/roomCreationCapability.js";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "../../axios.jsx";
 import { useVerse } from "../../verseContext.js";
@@ -22,11 +23,14 @@ export default function DiscoverRoomsBlock() {
     verseId,
     verseRooms,
     currentUserRole,
+    rawPayload,
+    recipeState,
     refreshVerseRooms,
     routeState,
   } = useVerse();
 
   const isOwner = currentUserRole === "owner";
+  const canCreateRooms = isOwner && roomCreationAllowed(rawPayload?.verse?.capabilities, recipeState?.capabilities);
   const rooms = useMemo(() => sortRooms(Array.isArray(verseRooms) ? verseRooms : []), [verseRooms]);
   const [draftName, setDraftName] = useState("");
   const [draftTopic, setDraftTopic] = useState("");
@@ -113,7 +117,7 @@ export default function DiscoverRoomsBlock() {
   }, [eligibleQuery, isOwner, loadEligibleMembers, selectedRoom]);
 
   const createRoom = async () => {
-    if (!isOwner || !verseId || !draftName.trim()) return;
+    if (!canCreateRooms || !verseId || !draftName.trim()) return;
     setBusy(true);
     setError("");
     try {
@@ -331,7 +335,7 @@ export default function DiscoverRoomsBlock() {
         </aside>
       </div>
 
-      {isOwner ? (
+      {canCreateRooms ? (
         <div className="v-roomDiscovery-create">
           <div className="v-roomDiscovery-createHead">Create room</div>
           <input

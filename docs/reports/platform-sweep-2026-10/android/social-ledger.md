@@ -330,3 +330,6 @@ Zero live social actions; no reversal owed. Benign generated shapes, synthetic f
 Zero live social actions; no reversal owed. Synthetic fixture accounts and work coordinates, callback spies/mocked HTTP only. No phone access, external request, OS share/clipboard, send, upload, install or production action.
 
 - android-mw1rnail-rrkhw / W25-W27 source fixtures:0 social actions,0 reversals; no phone, network settings, account or production action. Generated-shape local fixtures only.
+
+
+W26 android-mw1slvw8-pra7y: zero social actions. Local synthetic fixtures only; no phone or production write; nothing to reverse.

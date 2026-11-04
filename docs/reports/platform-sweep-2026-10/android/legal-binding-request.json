@@ -61,7 +61,7 @@
     },
     "rora-frontend/src/verseNav.jsx": {
       "current": "8aed18b75b115ac8f6a0416968933135c3b4680c79b5df0646edd2c28d15590f",
-      "required": "3c16a94359ea11bd07a716b92c8df1fadd083856120dcf9cd7033a7132a8d051"
+      "required": "c6f7ec4f464b5d256a5c45ade58e19bb447346414172c6d4ec176cc0d92668fc"
     },
     "rora-frontend/src/axios.jsx": {
       "current": "ba92354f09f386dd70bbc33db7b4cd5b82bf3ec85cd93088b546f35204fc46a9",
@@ -228,7 +228,7 @@
     "rora-frontend/src/components/media/ChatImageAttachment.jsx": "a7dbcd10d10c2e4a2e9c31d5ba858eaf0cb9c7abbb934a7133a539cddd096f40",
     "rora-frontend/src/components/media/PostViewerImage.jsx": "77bfd6b1bf16a9f4e8b40667b9cd7031d4595ee00978e544799e86faec72298c",
     "rora-frontend/src/verse.css": "764f65cdefabc0b76f387fc2ae5a4e831b4aa8cf980ee54b5af2f2c3058ad342",
-    "rora-frontend/src/verses/aestheticPhone/verse-aesthetic-phone.css": "1b626417375005a8a6c180771e917413493e2b2b3be2d86a9dc5d744f90f96fb",
+    "rora-frontend/src/verses/aestheticPhone/verse-aesthetic-phone.css": "40d1688a4ba58f99b12ba3d905bc2b1f31069065d9ea1011bc96877d635482b7",
     "rora-frontend/src/components/media/PostImageGallery.jsx": "9b542dd20f45a1bb002d4c5fc7fdb49290ec1653a6803112bfd62be2f8209949",
     "rora-frontend/src/components/media/postImageScope.js": "02dcc51b955c5257a601e1d9b84ba3be6560065733fb54e0f132b995f5b0480c",
     "rora-frontend/src/components/media/usePostImageGallery.jsx": "f130dc3a1002cab79d93e2fa0f41807c215c7e4ae2ce679d7e13d56b1af4c2e5",
@@ -252,8 +252,19 @@
     "rora-frontend/src/commands/providers/readerCommands.js": "39b1d380042bf905ec3efdea9935a9ff801062a325e36fb7d68bb02d7e97ab93",
     "rora-frontend/src/commands/providers/showcaseCommands.js": "1a3fa8ab03c6ce39b24d604f6a6b692733cb7aae3a4af260154647ae66421720",
     "rora-frontend/src/verses/aestheticPhone/AestheticPhoneShell.jsx": "442aac8ce091835a180ba23eeaf6436ba7cfd75839b61c91c003f8c5b3cac745",
-    "rora-frontend/src/verses/aestheticPhone/aestheticBackBoundary.js": "8cd38facb3337316fbc9d7c1e79b8adc23cd97cc6f274664d88f665a97f1f04f"
+    "rora-frontend/src/verses/aestheticPhone/aestheticBackBoundary.js": "8cd38facb3337316fbc9d7c1e79b8adc23cd97cc6f274664d88f665a97f1f04f",
+    "rora-frontend/src/blocks/features/actionSheetBlock.jsx": "5a0a94a9fca786f10a92478340e701d8c50f49214e7edc160bbb9924f3b5ad94",
+    "rora-frontend/src/blocks/features/aestheticTrackerCard.jsx": "9f8d7f65c5511ea9285290803f9ebaf5dcbf017d0f095921b134d4f1d288f9eb",
+    "rora-frontend/src/blocks/features/channelEmptyStateBlock.jsx": "5977f8847a452013509a9fafb0d81c9036e1d01790c8462d12cee7f3fdb4262b",
+    "rora-frontend/src/blocks/features/chatroomRailBlock.jsx": "04555cc4ca80815dfc769e7d1b5f126276e4b6a349f4a344b337721db5d49666",
+    "rora-frontend/src/blocks/features/discoverRooms.jsx": "0e7d96dfe78608d500b1503cd3866265ba8bc85a60409e91dfb588854cbb5233",
+    "rora-frontend/src/blocks/features/overlays/aestheticTrackerOverlay.jsx": "20ac29918976764f6f8fab750c9b0304bc04c850aaef2eef90c4f131fa2557bc",
+    "rora-frontend/src/commands/providers/channelHubCommands.js": "b7884fb279e8c7497fa2ccfc0ccd2c5259c2ea9c1d977e9e2b251c09273d5dcd",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneTracker.jsx": "692d7028ee5f2544f6a6cb1ab2b6ca1f317e93fc299084ca33b95085b56d91ce",
+    "rora-frontend/src/verses/roomCreationCapability.js": "41cde7e7621d8bea7d409c5dbeaf63e71aa9365e9067c350badad215b8fc4911",
+    "rora-frontend/src/verses/trackerResponse.js": "343ee0f3abbd328cbff174977e7b2b96b8ef993e789770dc7891dbf1d6d6f066",
+    "rora-frontend/src/verses/useAestheticTracker.js": "8c8837fa48cc8399de876ed9e365e4872c542ebced4fc349dd33a9fec9de65b9"
   },
-  "note": "W25/W27 Aesthetic navigation, pull refresh and related width; verseNav.jsx and AestheticPhonePostFocus.jsx changed bound bytes. W26 rooms/tracker next. Same8 binding mismatches; W24 supply fixture and hosted CI pending; final fold only.",
-  "deltaReviewBase": "fa7226224afa79bfcc6d51c3f66894523f210c11"
+  "note": "W26 rooms capability and shared tracker response handling; verseNav.jsx is the sole changed bound file. Eight mismatches retained. Combined W24/W26 command supply fixture request; no intermediate binding fold. Next C733, R222-A4, unmounted interactions; W18 last.",
+  "deltaReviewBase": "77c01c69067a907482308e00057c732771204f74"
 }

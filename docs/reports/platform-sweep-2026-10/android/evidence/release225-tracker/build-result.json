@@ -1,0 +1,8 @@
+{
+  "reason": "Server fixture omits canCreateRooms; canShare request remains behind first assertion",
+  "exitCode": 1,
+  "stage": "Command Panel operations supply",
+  "guardsBypassed": false,
+  "artifactProduced": false,
+  "checkGo": "android-build allowed"
+}

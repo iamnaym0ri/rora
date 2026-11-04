@@ -1,0 +1,44 @@
+{
+  "source": "5956e8743a3dd8e6ca5ef3faf91a33bddc3275bc",
+  "path": "docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-contract.json",
+  "sha256": "d9f6ba9c4c01ecb92c7e2489931a96f4d24e1d8a34d642f5fd9119b923e4d0e0",
+  "mode": "fixture-only, no merge",
+  "contract": {
+    "ids": [
+      "W-26"
+    ],
+    "capability": "canCreateRooms:false",
+    "refusalStatus": 409,
+    "refusalCode": "aesthetic_room_creation_disabled",
+    "existingRoomsUntouched": true,
+    "createRoutes": [
+      "POST /verses/:id/rooms",
+      "POST /verses/aesthetic/chatrooms/add",
+      "PATCH /verses/aesthetic/chatrooms (adding entries)"
+    ],
+    "trackerRoutes": [
+      "GET /verses/aesthetic/tracker",
+      "POST /verses/aesthetic/tracker/refresh"
+    ],
+    "trackerPayloadChange": "Existing snapshot/summary shape retained; table revision included on reads, truthful stale/source and failure outcomes.",
+    "implementation": {
+      "status": "SERVER_IMPLEMENTED_REVIEW_RELEASE_PENDING",
+      "report": "../release-2-2-5-aesthetic.md",
+      "identity": "Predefined row is_predefined:true and canonical template_key aesthetics (legacy aesthetic alias; slug fallback only when template absent). Shared aesthetic_club self-Verse template and display names are not Aesthetic identity.",
+      "capabilityPaths": [
+        "verse.capabilities.canCreateRooms on authorized entry",
+        "capabilities.canCreateRooms on rooms GET",
+        "recipe_state.capabilities.canCreateRooms"
+      ],
+      "authority": "Existing authentication and actual owner gate precede generic create409. Other recipe owners retain existing creation behavior. Capability is only a hint; it grants no access.",
+      "legacyRoutes": "Authenticated add and set now409 aesthetic_room_creation_disabled, retaining deprecated/message/subAcc fields. Set was already wholly disabled and stays so. Remove remains410. No room data changed.",
+      "trackerReads": "Dedicated verse_tracker_snapshots row first; snapshot.revision from row. Legacy settings only if row absent, or explicitly stale fallback on read failure. Entry/refresh subAcc has response-only current tracker; no legacy document write.",
+      "trackerWrites": "Existing CAS RPC only; refresh keyed by resolved subaccount and Verse type. Missing subaccount404. Read/write failure500 for POST. CAS loss reads committed winner, source:superseded, no write retry. No fresh success for unpersisted computation.",
+      "trackerGetFailures": "GET remains200 with stale:true and source:snapshot_read_failed_fallback or refresh_failed_fallback, returning last-known/legacy/fallback snapshot. Timezone-refresh failure also stale.",
+      "trackerRouting": "Existing predefined Aesthetic presence/read/send consult same persisted snapshot. Routing algorithm, chat authority and existing rooms unchanged.",
+      "clientAction": "Hide room creation when canCreateRooms is not exactlytrue. Keep existing rooms. Preserve snapshot.revision/source/stale; on refresh error retain last-known view and do not claim updated. Self-Verse tracker calls must include verseId as already required.",
+      "migration": "none; existing snapshot table and revision RPC reused",
+      "limits": "Synthetic handler/engine and isolated persistence proof only. No production event, database, owner tracker or phone observation claim."
+    }
+  }
+}

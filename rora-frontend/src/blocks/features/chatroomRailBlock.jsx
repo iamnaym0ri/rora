@@ -1,3 +1,4 @@
+import { roomCreationAllowed } from "../../verses/roomCreationCapability.js";
 // PHASE 11UX v2 — Channel Hub: chatroom rail.
 // Vertical glyph-per-room strip on the far left. Active room read from
 // routeState; click emits ENTER_CHAT_ROOM. Adds:
@@ -24,6 +25,8 @@ function pickGlyph(room) {
 export default function ChatroomRailBlock({ data, ui }) {
   const { emitIntent, routeState, verseRooms, currentUserRole, rawPayload, verseManifest, recipeState } = useVerse();
   const isOwner = String(currentUserRole || "").toLowerCase() === "owner";
+
+  const canCreateRooms = isOwner && roomCreationAllowed(rawPayload?.verse?.capabilities, recipeState?.capabilities);
 
   const rooms = useMemo(() => {
     const live = Array.isArray(verseRooms)
@@ -94,6 +97,7 @@ export default function ChatroomRailBlock({ data, ui }) {
   };
 
   const openCreateChatroom = () => {
+    if (!canCreateRooms) return;
     emitIntent({
       type: "OPEN_CHATROOM_CREATE_SHEET",
       from: "ChatroomRailBlock",
@@ -136,7 +140,7 @@ export default function ChatroomRailBlock({ data, ui }) {
           );
         })}
 
-        {isOwner && (
+        {canCreateRooms && (
           <button
             type="button"
             className="v-chatroom-rail-add"

@@ -1,0 +1,187 @@
+[
+  {
+    "path": "rora-frontend/src/blocks/features/actionSheetBlock.jsx",
+    "before": [
+      {
+        "ruleId": "react-refresh/only-export-components",
+        "severity": 1,
+        "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+        "line": 1550,
+        "column": 17,
+        "messageId": "namedExport",
+        "endLine": 1550,
+        "endColumn": 39
+      }
+    ],
+    "after": [
+      {
+        "ruleId": "react-refresh/only-export-components",
+        "severity": 1,
+        "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+        "line": 1552,
+        "column": 17,
+        "messageId": "namedExport",
+        "endLine": 1552,
+        "endColumn": 39
+      }
+    ]
+  },
+  {
+    "path": "rora-frontend/src/blocks/features/discoverRooms.jsx",
+    "before": [
+      {
+        "ruleId": "react-hooks/exhaustive-deps",
+        "severity": 1,
+        "message": "React Hook useEffect has a missing dependency: 'selectedRoom'. Either include it or remove the dependency array.",
+        "line": 57,
+        "column": 6,
+        "endLine": 57,
+        "endColumn": 24,
+        "suggestions": [
+          {
+            "desc": "Update the dependencies array to be: [selectedRoom, selectedRoom.id]",
+            "fix": {
+              "range": [
+                1994,
+                2012
+              ],
+              "text": "[selectedRoom, selectedRoom.id]"
+            }
+          }
+        ]
+      }
+    ],
+    "after": [
+      {
+        "ruleId": "react-hooks/exhaustive-deps",
+        "severity": 1,
+        "message": "React Hook useEffect has a missing dependency: 'selectedRoom'. Either include it or remove the dependency array.",
+        "line": 61,
+        "column": 6,
+        "endLine": 61,
+        "endColumn": 24,
+        "suggestions": [
+          {
+            "desc": "Update the dependencies array to be: [selectedRoom, selectedRoom.id]",
+            "fix": {
+              "range": [
+                2282,
+                2300
+              ],
+              "text": "[selectedRoom, selectedRoom.id]"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "rora-frontend/src/verseNav.jsx",
+    "before": [
+      {
+        "ruleId": "react-hooks/exhaustive-deps",
+        "severity": 1,
+        "message": "The ref value 'triggerRef.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'triggerRef.current' to a variable inside the effect, and use that variable in the cleanup function.",
+        "line": 358,
+        "column": 40,
+        "endLine": 358,
+        "endColumn": 47
+      },
+      {
+        "ruleId": "react-hooks/exhaustive-deps",
+        "severity": 1,
+        "message": "React Hook useCallback has missing dependencies: 'defaultSurface', 'refreshVerseRooms', 'resolveRoomPayload', 'routeState?.activeDmThreadId', 'routeState?.activeDmThreadLabel', 'routeState?.activeRoom', 'routeState?.activeRoomId', 'routeState?.activeRoomKey', 'routeState?.activeRoomLabel', 'routeState?.chatMode', and 'routeState?.overlayOverride?.type'. Either include them or remove the dependency array.",
+        "line": 5654,
+        "column": 6,
+        "endLine": 5654,
+        "endColumn": 761,
+        "suggestions": [
+          {
+            "desc": "Update the dependencies array to be: [nav, hasRoute, subAccnt.id, subAccnt?.versetype, resolveRoomPayload, isAestheticPhone, isAestheticTablet, stripLiveChatState, resolvedVerseId, navigate, verseName, dispatchTabletUiClose, navTabletSection, buildVersePostShareTarget, buildBoardShareTarget, buildTrackerShareTarget, actorIsVerseOwner, buildVerseInviteShareTarget, markChannelRead, canonicalWriteVerseType, fetchVerseSettings, logBestEffortIntentError, allowedTosOrigins, canonicalVerseMode, commandPanelDisabled, returnToDeepLinkOrigin, patchState, defaultSurface, location.pathname, location.search, location.hash, routeState?.chatMode, routeState?.activeRoomId, routeState?.activeRoomKey, routeState?.activeRoomLabel, routeState?.activeRoom, routeState?.activeDmThreadId, routeState?.activeDmThreadLabel, routeState?.overlayOverride?.type, verseManifest?.recipe?.key, verseRooms, replaceRouteLocationState, refreshRecipeState, refreshVerseRooms, recipeState?.design_studio, refetchVerse, refreshVerseMembers, canonicalVerseType, buildSettingsRouteState, tabletSection]",
+            "fix": {
+              "range": [
+                225766,
+                226521
+              ],
+              "text": "[nav, hasRoute, subAccnt.id, subAccnt?.versetype, resolveRoomPayload, isAestheticPhone, isAestheticTablet, stripLiveChatState, resolvedVerseId, navigate, verseName, dispatchTabletUiClose, navTabletSection, buildVersePostShareTarget, buildBoardShareTarget, buildTrackerShareTarget, actorIsVerseOwner, buildVerseInviteShareTarget, markChannelRead, canonicalWriteVerseType, fetchVerseSettings, logBestEffortIntentError, allowedTosOrigins, canonicalVerseMode, commandPanelDisabled, returnToDeepLinkOrigin, patchState, defaultSurface, location.pathname, location.search, location.hash, routeState?.chatMode, routeState?.activeRoomId, routeState?.activeRoomKey, routeState?.activeRoomLabel, routeState?.activeRoom, routeState?.activeDmThreadId, routeState?.activeDmThreadLabel, routeState?.overlayOverride?.type, verseManifest?.recipe?.key, verseRooms, replaceRouteLocationState, refreshRecipeState, refreshVerseRooms, recipeState?.design_studio, refetchVerse, refreshVerseMembers, canonicalVerseType, buildSettingsRouteState, tabletSection]"
+            }
+          }
+        ]
+      },
+      {
+        "ruleId": "react-hooks/exhaustive-deps",
+        "severity": 1,
+        "message": "React Hook useEffect has a missing dependency: 'canonicalVerseType'. Either include it or remove the dependency array.",
+        "line": 5804,
+        "column": 6,
+        "endLine": 5814,
+        "endColumn": 4,
+        "suggestions": [
+          {
+            "desc": "Update the dependencies array to be: [canonicalVerseType, handleIntent, location.pathname, navigate, rawPayload, resolvedVerseId, subAccnt.versetype, surfaceFromQuery, threadIdFromQuery, verseName]",
+            "fix": {
+              "range": [
+                232128,
+                232310
+              ],
+              "text": "[canonicalVerseType, handleIntent, location.pathname, navigate, rawPayload, resolvedVerseId, subAccnt.versetype, surfaceFromQuery, threadIdFromQuery, verseName]"
+            }
+          }
+        ]
+      }
+    ],
+    "after": [
+      {
+        "ruleId": "react-hooks/exhaustive-deps",
+        "severity": 1,
+        "message": "The ref value 'triggerRef.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'triggerRef.current' to a variable inside the effect, and use that variable in the cleanup function.",
+        "line": 359,
+        "column": 40,
+        "endLine": 359,
+        "endColumn": 47
+      },
+      {
+        "ruleId": "react-hooks/exhaustive-deps",
+        "severity": 1,
+        "message": "React Hook useCallback has missing dependencies: 'defaultSurface', 'resolveRoomPayload', 'routeState?.activeDmThreadId', 'routeState?.activeDmThreadLabel', 'routeState?.activeRoom', 'routeState?.activeRoomId', 'routeState?.activeRoomKey', 'routeState?.activeRoomLabel', 'routeState?.chatMode', and 'routeState?.overlayOverride?.type'. Either include them or remove the dependency array.",
+        "line": 5674,
+        "column": 6,
+        "endLine": 5674,
+        "endColumn": 860,
+        "suggestions": [
+          {
+            "desc": "Update the dependencies array to be: [nav, hasRoute, subAccnt.id, subAccnt?.versetype, resolveRoomPayload, isAestheticPhone, isAestheticTablet, stripLiveChatState, resolvedVerseId, navigate, verseName, dispatchTabletUiClose, navTabletSection, buildVersePostShareTarget, buildBoardShareTarget, buildTrackerShareTarget, actorIsVerseOwner, buildVerseInviteShareTarget, markChannelRead, canonicalWriteVerseType, fetchVerseSettings, logBestEffortIntentError, allowedTosOrigins, canonicalVerseMode, commandPanelDisabled, returnToDeepLinkOrigin, patchState, defaultSurface, location.pathname, location.search, location.hash, routeState?.chatMode, routeState?.activeRoomId, routeState?.activeRoomKey, routeState?.activeRoomLabel, routeState?.activeRoom, routeState?.activeDmThreadId, routeState?.activeDmThreadLabel, routeState?.overlayOverride?.type, verseManifest?.recipe?.key, verseRooms, replaceRouteLocationState, refreshRecipeState, refreshVerseRooms, recipeState?.design_studio, recipeState?.capabilities, rawPayload?.verse?.capabilities, recipeStateVerseId, refetchVerse, refreshVerseMembers, canonicalVerseType, buildSettingsRouteState, tabletSection]",
+            "fix": {
+              "range": [
+                232892,
+                233746
+              ],
+              "text": "[nav, hasRoute, subAccnt.id, subAccnt?.versetype, resolveRoomPayload, isAestheticPhone, isAestheticTablet, stripLiveChatState, resolvedVerseId, navigate, verseName, dispatchTabletUiClose, navTabletSection, buildVersePostShareTarget, buildBoardShareTarget, buildTrackerShareTarget, actorIsVerseOwner, buildVerseInviteShareTarget, markChannelRead, canonicalWriteVerseType, fetchVerseSettings, logBestEffortIntentError, allowedTosOrigins, canonicalVerseMode, commandPanelDisabled, returnToDeepLinkOrigin, patchState, defaultSurface, location.pathname, location.search, location.hash, routeState?.chatMode, routeState?.activeRoomId, routeState?.activeRoomKey, routeState?.activeRoomLabel, routeState?.activeRoom, routeState?.activeDmThreadId, routeState?.activeDmThreadLabel, routeState?.overlayOverride?.type, verseManifest?.recipe?.key, verseRooms, replaceRouteLocationState, refreshRecipeState, refreshVerseRooms, recipeState?.design_studio, recipeState?.capabilities, rawPayload?.verse?.capabilities, recipeStateVerseId, refetchVerse, refreshVerseMembers, canonicalVerseType, buildSettingsRouteState, tabletSection]"
+            }
+          }
+        ]
+      },
+      {
+        "ruleId": "react-hooks/exhaustive-deps",
+        "severity": 1,
+        "message": "React Hook useEffect has a missing dependency: 'canonicalVerseType'. Either include it or remove the dependency array.",
+        "line": 5824,
+        "column": 6,
+        "endLine": 5834,
+        "endColumn": 4,
+        "suggestions": [
+          {
+            "desc": "Update the dependencies array to be: [canonicalVerseType, handleIntent, location.pathname, navigate, rawPayload, resolvedVerseId, subAccnt.versetype, surfaceFromQuery, threadIdFromQuery, verseName]",
+            "fix": {
+              "range": [
+                239503,
+                239695
+              ],
+              "text": "[canonicalVerseType, handleIntent, location.pathname, navigate, rawPayload, resolvedVerseId, subAccnt.versetype, surfaceFromQuery, threadIdFromQuery, verseName]"
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

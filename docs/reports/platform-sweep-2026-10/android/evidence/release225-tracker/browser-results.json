@@ -1,0 +1,181 @@
+{
+  "results": [
+    {
+      "name": "phone empty retains view without success",
+      "pass": true
+    },
+    {
+      "name": "phone stale does not rewind",
+      "pass": true
+    },
+    {
+      "name": "phone committed winner updates context",
+      "pass": true
+    },
+    {
+      "name": "phone network failure retains view",
+      "pass": true
+    },
+    {
+      "name": "phone denied clears view",
+      "pass": true
+    },
+    {
+      "name": "phone drafts and request coordinates",
+      "pass": true
+    },
+    {
+      "name": "phone scope change clears previous and ignores late reply",
+      "pass": true
+    },
+    {
+      "name": "phone no unexpected HTTP",
+      "pass": true
+    },
+    {
+      "name": "card empty retains view without success",
+      "pass": true
+    },
+    {
+      "name": "card stale does not rewind",
+      "pass": true
+    },
+    {
+      "name": "card committed winner updates context",
+      "pass": true
+    },
+    {
+      "name": "card network failure retains view",
+      "pass": true
+    },
+    {
+      "name": "card denied clears view",
+      "pass": true
+    },
+    {
+      "name": "card drafts and request coordinates",
+      "pass": true
+    },
+    {
+      "name": "card scope change clears previous and ignores late reply",
+      "pass": true
+    },
+    {
+      "name": "card no unexpected HTTP",
+      "pass": true
+    },
+    {
+      "name": "overlay empty retains view without success",
+      "pass": true
+    },
+    {
+      "name": "overlay stale does not rewind",
+      "pass": true
+    },
+    {
+      "name": "overlay committed winner updates context",
+      "pass": true
+    },
+    {
+      "name": "overlay network failure retains view",
+      "pass": true
+    },
+    {
+      "name": "overlay denied clears view",
+      "pass": true
+    },
+    {
+      "name": "overlay drafts and request coordinates",
+      "pass": true
+    },
+    {
+      "name": "overlay scope change clears previous and ignores late reply",
+      "pass": true
+    },
+    {
+      "name": "overlay no unexpected HTTP",
+      "pass": true
+    },
+    {
+      "name": "rail disabled creation hidden",
+      "pass": true
+    },
+    {
+      "name": "rail existing room retained",
+      "pass": true
+    },
+    {
+      "name": "rail allowed owner control returns",
+      "pass": true
+    },
+    {
+      "name": "rail revocation removes control",
+      "pass": true
+    },
+    {
+      "name": "discover disabled creation hidden",
+      "pass": true
+    },
+    {
+      "name": "discover existing room retained",
+      "pass": true
+    },
+    {
+      "name": "discover allowed owner control returns",
+      "pass": true
+    },
+    {
+      "name": "discover revocation removes control",
+      "pass": true
+    },
+    {
+      "name": "empty disabled creation hidden",
+      "pass": true
+    },
+    {
+      "name": "empty allowed owner control returns",
+      "pass": true
+    },
+    {
+      "name": "empty revocation removes control",
+      "pass": true
+    },
+    {
+      "name": "sheet disabled creation hidden",
+      "pass": true
+    },
+    {
+      "name": "sheet allowed owner control returns",
+      "pass": true
+    },
+    {
+      "name": "sheet revocation removes control",
+      "pass": true
+    },
+    {
+      "name": "BASE phone empty falsely announces success",
+      "pass": true
+    },
+    {
+      "name": "BASE phone denied retains old snapshot",
+      "pass": true
+    },
+    {
+      "name": "BASE rail ignores explicit false",
+      "pass": true
+    },
+    {
+      "name": "page errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "external requests",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "external": [],
+  "proof": "isolated actual consumers, mocked HTTP; no live writes or physical proof"
+}

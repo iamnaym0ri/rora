@@ -56,7 +56,7 @@ for (const recipe of Object.keys(payloads)) {
     assert.ok(result.some(row => row.key === 'about'));
   });
   test(`${recipe} real command setup and About are reachable`, () => {
-    const rows = getVerseCommands({ manifest, viewerUserId: 30, ownerUserId: 30, verseId: 71, membership: { role: 'owner', status: 'active' }, recipeState: { setup_summary: summary } });
+    const rows = getVerseCommands({ manifest, viewerUserId: 30, ownerUserId: 30, verseId: 71, membership: { role: 'owner', status: 'active' }, recipeState: { setup_summary: summary, capabilities: { canCreateRooms: true } } });
     assert.equal(rows.find(row => row.id === 'verse:info').payload.initialSection, 'about');
     assert.ok(rows.find(row => row.id === 'runtime:setup-progress'));
     const quick = quickCreateCommands(rows);

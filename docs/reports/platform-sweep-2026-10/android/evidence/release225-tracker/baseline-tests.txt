@@ -1,0 +1,118 @@
+✔ actual discovery create callback capability true (99.6211ms)
+✖ actual discovery create callback capability false (50.2266ms)
+✖ actual rooms refresh preserves rooms and consumes denial (121.4341ms)
+✖ missing rooms capability fails closed (79.9221ms)
+✖ departed rooms response cannot mutate new context (75.3995ms)
+✖ later room refresh wins (72.1604ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 1
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 804.4295
+
+✖ failing tests:
+
+test at rora-frontend\tests\contracts\sweep225Tracker.test.mjs:29:35
+✖ actual discovery create callback capability false (50.2266ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225Tracker.test.mjs:34:27)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\sweep225Tracker.test.mjs:44:1
+✖ actual rooms refresh preserves rooms and consumes denial (121.4341ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+  +   canCreateRooms: true,
+  -   canCreateRooms: false,
+      keep: true
+    }
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225Tracker.test.mjs:44:248)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { keep: true, canCreateRooms: true },
+    expected: { keep: true, canCreateRooms: false },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\sweep225Tracker.test.mjs:45:1
+✖ missing rooms capability fails closed (79.9221ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  true !== false
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225Tracker.test.mjs:45:137)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\sweep225Tracker.test.mjs:46:1
+✖ departed rooms response cannot mutate new context (75.3995ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      {
+  +     id: 92
+  -     id: 91
+      }
+    ]
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225Tracker.test.mjs:46:204)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { id: 92 } ],
+    expected: [ { id: 91 } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\sweep225Tracker.test.mjs:47:1
+✖ later room refresh wins (72.1604ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      {
+  +     id: 92
+  -     id: 91
+      }
+    ]
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225Tracker.test.mjs:47:161)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { id: 92 } ],
+    expected: [ { id: 91 } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

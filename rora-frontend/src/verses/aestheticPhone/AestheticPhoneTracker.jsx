@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { projectTrackerSnapshot } from "../trackerStore.js";
-import toast from "react-hot-toast";
+import { useAestheticTracker } from "../useAestheticTracker.js";
 import {
   ArrowLeft,
   Clock,
@@ -11,18 +11,9 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
-import axios from "../../axios.jsx";
 import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
 import { useVerse, useVerseRuntime } from "../../verseContext.js";
 import { clampPercent, prettyLabel, safeUrl } from "./aestheticPhoneUtils.js";
-
-function timezone() {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-  } catch {
-    return "UTC";
-  }
-}
 
 function clamp01(value) {
   const n = Number(value);
@@ -160,78 +151,11 @@ export default function AestheticPhoneTracker({ onClose }) {
   const verseType = normalizeVerseAvailabilityKey(runtime.verseType) || "aesthetics";
   const verseId = runtime.verseId ?? null;
   const trackerSubAccId = runtime.subaccountId || userSubAccount?.id || null;
-  const [tracker, setTracker] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState("");
+  const { tracker, loading, refreshing, error, load } = useAestheticTracker({ verseType, verseId });
+  const refresh = useCallback(() => load({ force: true, post: true, announce: true }), [load]);
   const [activeTab, setActiveTab] = useState("aesthetic");
   const [selectedCore, setSelectedCore] = useState(null);
   const [selectedLately, setSelectedLately] = useState(null);
-  const trackerRef = useRef(tracker);
-  const requestRef = useRef(0);
-
-  useEffect(() => {
-    trackerRef.current = tracker;
-  }, [tracker]);
-
-  const load = useCallback(async ({ force = false } = {}) => {
-    const requestId = requestRef.current + 1;
-    requestRef.current = requestId;
-    setError("");
-    if (force || trackerRef.current) setRefreshing(true);
-    else setLoading(true);
-    try {
-      const response = await axios.get("/verses/aesthetic/tracker", {
-        params: { verseType, verseId, detail: 1, forceRefresh: force ? 1 : 0, timezone: timezone() },
-      });
-      if (requestId !== requestRef.current) return;
-      const nextTracker = response.data?.tracker || null;
-      setTracker(nextTracker);
-      if (!nextTracker) setError("Your tracker snapshot is not available yet.");
-    } catch (loadError) {
-      if (requestId !== requestRef.current) return;
-      setError(loadError?.response?.data?.error || "Could not load tracker.");
-    } finally {
-      if (requestId === requestRef.current) {
-        setLoading(false);
-        setRefreshing(false);
-      }
-    }
-  }, [verseType, verseId]);
-
-  useEffect(() => {
-    void load();
-    return () => { requestRef.current += 1; };
-  }, [load]);
-
-  const refresh = useCallback(async () => {
-    const requestId = requestRef.current + 1;
-    requestRef.current = requestId;
-    setRefreshing(true);
-    setError("");
-    try {
-      const response = await axios.post("/verses/aesthetic/tracker/refresh", {
-        verseType,
-        verseId,
-        timezone: timezone(),
-      });
-      if (requestId !== requestRef.current) return;
-      const nextTracker = response.data?.tracker || null;
-      setTracker(nextTracker);
-      if (!nextTracker) setError("Your tracker snapshot is not available yet.");
-      toast.success("Tracker refreshed.");
-    } catch (refreshError) {
-      if (requestId !== requestRef.current) return;
-      setError(refreshError?.response?.data?.error || "Could not refresh tracker.");
-      toast.error("Tracker could not refresh. Your last snapshot is still here.");
-    } finally {
-      if (requestId === requestRef.current) {
-        setRefreshing(false);
-        setLoading(false);
-      }
-    }
-  }, [verseType, verseId]);
-
   // Owner-only entry point — this screen always renders the viewer's own
   // tracker, so the share sheet's external link + internal send are both safe.
   const share = useCallback(() => {

@@ -1,3 +1,4 @@
+import { roomCreationAllowed } from "../../verses/roomCreationCapability.js";
 // PHASE 11UX command-panel-upgrade — channel_hub recipe provider.
 //
 // The Channel Hub recipe is the first recipe to fully exercise the panel
@@ -186,7 +187,7 @@ export function buildCommands(ctx) {
   });
 
   // Owner controls.
-  out.push({
+  if (roomCreationAllowed(ctx?.rawPayload?.verse?.capabilities, recipeState?.capabilities)) out.push({
     id:       "owner:create-room",
     label:    "Create room",
     group:    GROUP_KEYS.OWNER,

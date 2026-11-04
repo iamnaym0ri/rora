@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState, useCallback, useRef } from "react";
+import { useEffect, useMemo, useCallback } from "react";
 import { projectTrackerSnapshot } from "../../verses/trackerStore.js";
 import { Send as Share2 } from "lucide-react";
-import axios from "../../axios.jsx";
+import { useAestheticTracker } from "../../verses/useAestheticTracker.js";
 import { useVerse } from "../../verseContext.js";
 import { normalizeVerseAvailabilityKey } from "../../main/utils/verseAvailability.js";
 import { useTrackerChangeIndicator } from "../../verses/aestheticTrackerSignal.js";
@@ -30,19 +30,6 @@ function statusDisplayLabel(status) {
   if (!raw) return "forming";
   if (raw === "ready") return "formed";
   return raw;
-}
-
-function getLocalTimeZone() {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-  } catch {
-    return "UTC";
-  }
-}
-
-function readCachedTracker(userSubAccount) {
-  const acc = userSubAccount?.acc_settings || {};
-  return acc.aesthetic_tracker || acc.aestheticTracker || null;
 }
 
 function compactIdentity(identity) {
@@ -322,15 +309,12 @@ function TrackerRefreshNotice({ message, busy, onRetry, compact = false }) {
 
 export default function AestheticTrackerCard({ variant = "profile", className = "", onThemeChange = null }) {
   const { emitIntent, userSubAccount, verseSettings, verseName, verseId } = useVerse();
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [summary, setSummary] = useState(null);
-  const [snapshot, setSnapshot] = useState(readCachedTracker(userSubAccount));
-  const [stale, setStale] = useState(false);
-  const [hasLoaded, setHasLoaded] = useState(false);
-  const requestSequenceRef = useRef(0);
-
   const verseType = normalizeVerseAvailabilityKey(userSubAccount?.versetype || verseName) || "aesthetics";
+  const { tracker, loading: requestLoading, refreshing: activeRefresh, error, stale, hasLoaded, load } = useAestheticTracker({ verseType, verseId, detail: 0 });
+  const loading = requestLoading || activeRefresh;
+  const summary = tracker?.summary || null;
+  const snapshot = tracker?.snapshot || null;
+  const fetchTracker = useCallback((forceRefresh = false) => load({ force: forceRefresh }), [load]);
   const { hasChange: trackerHasChange, markSeen: markTrackerSeen } = useTrackerChangeIndicator({
     userSubAccount,
     verseType,
@@ -463,49 +447,6 @@ export default function AestheticTrackerCard({ variant = "profile", className = 
       `Core status ${statusDisplayLabel(coreStatus)}`,
     ];
   }, [widget, latelyTrust, coreTrust, coreStatus]);
-
-  const fetchTracker = useCallback(async (forceRefresh = false) => {
-    const requestSequence = requestSequenceRef.current + 1;
-    requestSequenceRef.current = requestSequence;
-    setLoading(true);
-    setError("");
-    try {
-      const res = await axios.get("/verses/aesthetic/tracker", {
-        params: {
-          verseType,
-          verseId,
-          detail: 0,
-          forceRefresh: forceRefresh ? 1 : 0,
-          timezone: getLocalTimeZone(),
-        },
-      });
-
-      const nextSummary = res.data?.tracker?.summary || null;
-      const nextSnapshot = res.data?.tracker?.snapshot || null;
-
-      if (requestSequence !== requestSequenceRef.current) return;
-      setSummary(nextSummary);
-      setSnapshot(nextSnapshot);
-      setStale(Boolean(res.data?.stale));
-    } catch {
-      if (requestSequence !== requestSequenceRef.current) return;
-      setError(forceRefresh
-        ? "The latest signals could not be refreshed."
-        : "Tracker unavailable right now.");
-    } finally {
-      if (requestSequence === requestSequenceRef.current) {
-        setLoading(false);
-        setHasLoaded(true);
-      }
-    }
-  }, [verseType, verseId]);
-
-  useEffect(() => {
-    fetchTracker(false);
-    return () => {
-      requestSequenceRef.current += 1;
-    };
-  }, [fetchTracker]);
 
   useEffect(() => {
     if (!autoRefresh) return undefined;

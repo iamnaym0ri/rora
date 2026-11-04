@@ -1,3 +1,4 @@
+import { roomCreationAllowed } from "../../verses/roomCreationCapability.js";
 // PHASE 11UX v2 — Channel Hub: empty-channel stage.
 // Core spec contract #5: every empty channel renders BOTH a one-line
 // restatement of its purpose AND a primary forward action. Generic
@@ -115,8 +116,10 @@ function resolveVariant(kind) {
 }
 
 export default function ChannelEmptyStateBlock({ ui }) {
-  const { emitIntent } = useVerse();
-  const variant = resolveVariant(ui?.kind || "generic");
+  const { emitIntent, currentUserRole, rawPayload, recipeState } = useVerse();
+  const canCreateRooms = currentUserRole === "owner" && roomCreationAllowed(rawPayload?.verse?.capabilities, recipeState?.capabilities);
+  const baseVariant = resolveVariant(ui?.kind || "generic");
+  const variant = ui?.kind === "no_rooms" && !canCreateRooms ? { ...baseVariant, body: "", primary: null } : baseVariant;
   const fire = (action) => {
     if (!action || !action.intent) return;
     emitIntent({

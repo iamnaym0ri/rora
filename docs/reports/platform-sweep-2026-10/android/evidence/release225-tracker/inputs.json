@@ -1,0 +1,45 @@
+{
+  "source": "77c01c69067a907482308e00057c732771204f74",
+  "verified": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/release225-aesthetic.md",
+      "sha256": "b804b49eda34e1f6b71bd36c69a58ecb5d0fcdcfb2c24c669ac92d2da19b2f72"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/context.md",
+      "sha256": "7226bc8e9c46614af766c47b5338970d5387f519eacfcc1e4f9e4db610f78265"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-aesthetic/verification.json",
+      "sha256": "18a6fa26f6939f822945573e0b9db4cf70c774a33d737e2db7e5d58821603192"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-aesthetic/browser-results.json",
+      "sha256": "25bc0d95e00798e28a07772662fe16a4f3178a3a0b8c420b8acbe19b8795ac24"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-aesthetic/extra-results.json",
+      "sha256": "ca916c3f3f351bf8f5191defecd1b9e9cce6241ac6d89635765a0929a215614f"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-aesthetic/baseline-results.json",
+      "sha256": "370819fb5fab594a0a714c939c909716d5d1fc6ad8c9b82aa2a6d3065c4bf34e"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-aesthetic/build-result.json",
+      "sha256": "fee535e8dd04df5c7d350420bdd4cd93bdbe34449f98b66e48db1bd8411623ab"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-aesthetic/inputs.json",
+      "sha256": "e3e19eb7d59b4bf34033e79addb2c7da0b92371993e0a31304eee4729d3b49a4"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-aesthetic/server-inputs.json",
+      "sha256": "f3c6f915a7eb25abbd1191f92e6565c3b314ce2140d0eb6c96e9f426dfa8dd91"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+      "sha256": "0b2c06ea8db5ea4bcddee82ce1df1357e0c59996fc6edabb6484c7bc063a98d6"
+    }
+  ]
+}

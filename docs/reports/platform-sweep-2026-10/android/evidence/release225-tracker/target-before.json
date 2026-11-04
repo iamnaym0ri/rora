@@ -1,0 +1,73 @@
+{
+  "results": [
+    {
+      "name": "phone refresh updates mounted card through current persona context",
+      "pass": true
+    },
+    {
+      "name": "shared hook retains source and revision",
+      "pass": true,
+      "detail": {
+        "tracker": {
+          "snapshot": {
+            "revision": 8,
+            "status": "ready",
+            "identity": {
+              "label": "Shapes 8"
+            },
+            "stats": {
+              "interactionCount": 20
+            },
+            "layers": {
+              "core": {
+                "status": "ready",
+                "identity": {
+                  "label": "Shapes 8"
+                }
+              }
+            }
+          },
+          "summary": {
+            "status": "ready"
+          },
+          "details": {
+            "sections": {},
+            "sectionAvailability": {}
+          }
+        },
+        "stale": false,
+        "source": "superseded",
+        "error": "",
+        "fresh": true,
+        "scope": "[900001,9001,\"aesthetics\",81]",
+        "loading": false,
+        "refreshing": false,
+        "hasLoaded": true
+      }
+    },
+    {
+      "name": "shared hook coalesces duplicate refresh",
+      "pass": true
+    },
+    {
+      "name": "unmounted tracker does not publish",
+      "pass": true
+    },
+    {
+      "name": "phone refresh remains 48px at enlarged text",
+      "pass": false,
+      "detail": {
+        "x": 269.21875,
+        "y": 8.125,
+        "width": 78.78125,
+        "height": 40.375
+      }
+    },
+    {
+      "name": "runner",
+      "pass": false,
+      "error": "phone refresh remains 48px at enlarged text"
+    }
+  ],
+  "errors": []
+}

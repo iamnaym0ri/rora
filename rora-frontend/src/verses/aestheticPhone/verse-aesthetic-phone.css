@@ -8454,3 +8454,20 @@
     transition: none;
   }
 }
+
+/* W26: tracker actions keep a touch target when the header is compact. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker > .av-phone-fullroute__bar button,
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker .av-phone-state button {
+  min-width: 48px;
+  min-height: 48px;
+  flex-shrink: 0;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker > .av-phone-fullroute__bar {
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+}
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-tracker .av-phone-fullroute__icon {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+}

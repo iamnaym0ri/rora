@@ -800,3 +800,8 @@ W24 sharing capability source checkpoint; PS-FUNC-WEB-444 fixed-unverified.78tes
 ## android-mw1rnail-rrkhw - W25/W27 Aesthetic source checkpoint
 
 PS445-449 fixed-unverified; PS3.11 in_progress.38 tests,47 browser checks,0 lint errors/3exact inherited warnings. Same W24 server fixture build stop;8 cumulative bindings. W26 next, then ordered walkthrough; W18 last. MAIN UI none (approved exit seam);social0;Playwright. See release225-aesthetic.md.
+
+
+## Release2.2.5 W26 checkpoint
+
+PS450-453 fixed-unverified on source. Rooms use explicit capability plus owner; tracker retains truthful last-known state, guards scope and updates current persona; tracker controls48px. 89tests+44tracker checks+51Chromium checks pass. Ordinary build stops at server-owned canCreateRooms command fixture; W24 canShare still pending. Same8bindings, finalfold only. MAINnone;social0;Playwright;no phone/install/production. See release225-tracker.md and evidence/release225-tracker.

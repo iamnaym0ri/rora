@@ -1,3 +1,4 @@
+import { roomCreationAllowed } from "./verses/roomCreationCapability.js";
 import { resolveChannelAccess } from "./commands/pages/channelAccessOperations.js";
 import { serviceFailureText } from "./api/servicePresentation.js";
 // SELF-VERSE REBUILD — Phase 1 Boundary Banner
@@ -796,26 +797,41 @@ export default function VerseNav() {
     });
   }, [navigate, returnToDeepLinkOrigin, verseName]);
 
+  const roomsScope = `${verseName}:${resolvedVerseId}:${verseRouteUnauthorized}:${subAccState?.id}:${subAccState?.user_id}`;
+  const roomsScopeRef = useRef(roomsScope);
+  roomsScopeRef.current = roomsScope;
+  const roomsSequenceRef = useRef(0);
+  useEffect(() => () => { ++roomsSequenceRef.current; }, [roomsScope]);
   const refreshVerseRooms = useCallback(async () => {
-    if (verseRouteUnauthorized || !resolvedVerseId) return [];
+    if (verseRouteUnauthorized || !resolvedVerseId || roomsScopeRef.current !== roomsScope) return [];
+    const request = ++roomsSequenceRef.current;
+    const live = () => roomsScopeRef.current === roomsScope && roomsSequenceRef.current === request;
     try {
       const res = await axios.get(`/verses/${resolvedVerseId}/rooms`);
+      if (!live()) return [];
       const rooms = Array.isArray(res.data?.rooms) ? res.data.rooms : [];
       setRawPayload((prev) => {
-        if (!prev || typeof prev !== "object") return prev;
+        if (!live() || !prev || typeof prev !== "object") return prev;
         return {
           ...prev,
           verse: {
             ...(prev.verse || {}),
             rooms,
+            capabilities: { ...prev.verse?.capabilities, canCreateRooms: res.data?.capabilities?.canCreateRooms === true },
           },
         };
       });
       return rooms;
-    } catch {
-      return Array.isArray(rawPayload?.verse?.rooms) ? rawPayload.verse.rooms : [];
+    } catch (error) {
+      if (live() && [401, 403, 404].includes(error?.response?.status)) {
+        setRawPayload(prev => !live() || !prev ? prev : {
+          ...prev, verse: { ...prev.verse, rooms: [], capabilities: { ...prev.verse?.capabilities, canCreateRooms: false } },
+        });
+        return [];
+      }
+      return live() && Array.isArray(rawPayload?.verse?.rooms) ? rawPayload.verse.rooms : [];
     }
-  }, [rawPayload?.verse?.rooms, resolvedVerseId, verseRouteUnauthorized]);
+  }, [rawPayload?.verse?.rooms, resolvedVerseId, verseRouteUnauthorized, roomsScope]);
 
   // PHASE 11UX Phase 3 — Recipe-state slice for the Channel Hub recipe.
   // One fetch returns per-user reads, latest-message timestamps, setup
@@ -3432,6 +3448,10 @@ export default function VerseNav() {
               surfaced: !panelOwnsCommandResult,
             });
           }
+          if (!roomCreationAllowed(rawPayload?.verse?.capabilities, recipeStateVerseId === resolvedVerseId ? recipeState?.capabilities : null)) {
+            if (!panelOwnsCommandResult) toast.error("Room creation is not available.");
+            return failed(COMMAND_REASON.PERMISSION_DENIED, "Room creation is not available.", { surfaced: !panelOwnsCommandResult });
+          }
           patchState({
             overlayOverride: {
               type: "actionSheet",
@@ -5651,7 +5671,7 @@ export default function VerseNav() {
       return failed(COMMAND_REASON.HANDLER_THREW,
         "That command hit an error and stopped. Nothing was confirmed.");
     }
-  }, [nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, subAccnt?.versetype, canonicalVerseMode, canonicalVerseType, canonicalWriteVerseType, navigate, replaceRouteLocationState, stripLiveChatState, buildSettingsRouteState, location.pathname, location.search, location.hash, logBestEffortIntentError, fetchVerseSettings, patchState, allowedTosOrigins, dispatchTabletUiClose, isAestheticTablet, isAestheticPhone, navTabletSection, tabletSection, actorIsVerseOwner, commandPanelDisabled, buildVersePostShareTarget, buildBoardShareTarget, buildTrackerShareTarget, buildVerseInviteShareTarget, refreshVerseMembers, refreshRecipeState, refetchVerse, markChannelRead, returnToDeepLinkOrigin, verseRooms, verseManifest?.recipe?.key, recipeState?.design_studio]);
+  }, [rawPayload?.verse?.capabilities, recipeState?.capabilities, recipeStateVerseId, refreshVerseRooms, nav, hasRoute, resolvedVerseId, verseName, subAccnt?.id, subAccnt?.versetype, canonicalVerseMode, canonicalVerseType, canonicalWriteVerseType, navigate, replaceRouteLocationState, stripLiveChatState, buildSettingsRouteState, location.pathname, location.search, location.hash, logBestEffortIntentError, fetchVerseSettings, patchState, allowedTosOrigins, dispatchTabletUiClose, isAestheticTablet, isAestheticPhone, navTabletSection, tabletSection, actorIsVerseOwner, commandPanelDisabled, buildVersePostShareTarget, buildBoardShareTarget, buildTrackerShareTarget, buildVerseInviteShareTarget, refreshVerseMembers, refreshRecipeState, refetchVerse, markChannelRead, returnToDeepLinkOrigin, verseRooms, verseManifest?.recipe?.key, recipeState?.design_studio]);
 
   // One-shot handoff from Main Overview. The runtime must own this operation:
   // it proves owner authority, mints the revocable invite, then opens the same

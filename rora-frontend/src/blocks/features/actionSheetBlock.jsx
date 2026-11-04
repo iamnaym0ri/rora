@@ -1,3 +1,4 @@
+import { roomCreationAllowed } from "../../verses/roomCreationCapability.js";
 // PHASE 11UX Phase 2 — Channel Hub action-sheet primitive.
 //
 // Reusable overlay host bound to the existing `overlayOverride` mechanism.
@@ -163,10 +164,10 @@ function CreateChatroomSheet({ ctx, close, refresh }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  if (!ctx.isOwner) {
+  if (!ctx.isOwner || !ctx.canCreateRooms) {
     return (
       <div className="v-sheet-body">
-        <div className="v-sheet-row" data-role="sheet-locked">Only owners can create rooms.</div>
+        <div className="v-sheet-row" data-role="sheet-locked">Room creation is not available.</div>
         <div className="v-sheet-foot">
           <button type="button" className="v-sheet-btn primary" onClick={close}>Got it</button>
         </div>
@@ -175,6 +176,7 @@ function CreateChatroomSheet({ ctx, close, refresh }) {
   }
 
   const onSubmit = async () => {
+    if (!ctx.isOwner || !ctx.canCreateRooms) return;
     const trimmed = name.trim();
     if (!trimmed) { setError("Room name is required"); return; }
     setBusy(true);
@@ -1565,6 +1567,7 @@ export default function ActionSheetBlock({ sheet, payload, title, phonePage = fa
     verseActor,
     ownerUserId,
     rawPayload,
+    recipeState,
   } = useVerse();
 
   const closeRef = useRef(false);
@@ -1611,6 +1614,7 @@ export default function ActionSheetBlock({ sheet, payload, title, phonePage = fa
     verseId,
     verseType: verseRuntime?.verseType || userSubAccount?.versetype || null,
     isOwner: actor.role === VERSE_ROLE.OWNER,
+    canCreateRooms: roomCreationAllowed(rawPayload?.verse?.capabilities, recipeState?.capabilities),
     actor,
     currentUserRole,
     userSubAccount,
@@ -1630,7 +1634,7 @@ export default function ActionSheetBlock({ sheet, payload, title, phonePage = fa
         payload: { taskKey: String(taskKey) },
       });
     },
-  }), [verseId, verseRuntime?.verseType, userSubAccount, patchUserSubAccount, currentUserRole, actor, verseRooms, activeRoom, routeState, emitIntent]);
+  }), [rawPayload?.verse?.capabilities, recipeState?.capabilities, verseId, verseRuntime?.verseType, userSubAccount, patchUserSubAccount, currentUserRole, actor, verseRooms, activeRoom, routeState, emitIntent]);
 
   const entry = SHEET_REGISTRY[sheet] || null;
   const Component = entry?.Component || null;
