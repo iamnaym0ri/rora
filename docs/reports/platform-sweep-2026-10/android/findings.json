@@ -1051,5 +1051,20 @@
     ],
     "proposed_fix": "Implemented nullable board totals, known-count preservation, canonical summary handling and truthful empty-state checks. Independent review, final incorporation and physical parity pending.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-WEB-459",
+    "workstream": "B",
+    "surface": "web and mobile call overlay",
+    "title": "Minimizing a call unmounts remote audio playback while the call continues",
+    "criterion": "PLATFORM-SWEEP r3; owner call-ui-v1.md (2026-11-02), W18 draft1 dispatch #1999; walkthrough-2026-11-04.17 calls",
+    "severity": "P2",
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "evidence": [
+      "SOURCE/FIXTURE: actual VcRoomOverlay closed render returns null at3863279de; callMinimize.test.mjs fails on exact base and passes current. Minimized render now retains RemoteAudioRenderer and the deafen flag. No real call or live provider proof."
+    ],
+    "proposed_fix": "Implemented in W18 draft1. Independent review, real provider fixture integration and owner design acceptance remain separate.",
+    "owner_decision_needed": false
   }
 ]

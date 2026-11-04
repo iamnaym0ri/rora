@@ -10,9 +10,14 @@ import { isRemoteAudioTrack } from "../lib/vcTracks.js";
  *   onAutoplayBlocked — called when browser blocks audio playback
  *   onAutoplayOk      — called when audio plays successfully
  */
-export default function RemoteAudioRenderer({ room, onAutoplayBlocked, onAutoplayOk }) {
+export default function RemoteAudioRenderer({ room, deafened = false, onAutoplayBlocked, onAutoplayOk }) {
   const audioMapRef = useRef(new Map()); // trackSid → { track, el }
   const containerRef = useRef(null);
+  const deafenedRef = useRef(deafened);
+  useEffect(() => {
+    deafenedRef.current = deafened;
+    for (const { el } of audioMapRef.current.values()) el.muted = deafened;
+  }, [deafened]);
 
   const attachTrack = useCallback((track) => {
     if (!isRemoteAudioTrack(track)) return;
@@ -23,6 +28,7 @@ export default function RemoteAudioRenderer({ room, onAutoplayBlocked, onAutopla
     el.playsInline = true;
 
     track.attach(el);
+    el.muted = deafenedRef.current;
     containerRef.current?.appendChild(el);
     audioMapRef.current.set(track.sid, { track, el });
 

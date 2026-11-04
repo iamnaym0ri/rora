@@ -1,0 +1,12 @@
+[
+  {
+    "commit": "8bcf25eb4891bfd61746face4a7f365a41a88c59",
+    "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-w18-dispatch.md",
+    "sha256": "94075a6c471a6be5883ea6c0de4fd09bb9dcd9d537f5045f7844d4e3bef9a1c0"
+  },
+  {
+    "commit": "8bcf25eb4891bfd61746face4a7f365a41a88c59",
+    "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+    "sha256": "9c1f7f61c918d3284b10737cfa179607652d749897b00a8972c092dcc253423a"
+  }
+]

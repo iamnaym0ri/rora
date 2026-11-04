@@ -87,6 +87,7 @@ import GifPickerModal from "./components/GifPickerModal.jsx";
 import CallBanner from "./components/CallBanner.jsx";
 import VcRoomOverlay from "./vc/VcRoomOverlay.jsx";
 import useLiveKitRoom from "./vc/hooks/useLiveKitRoom.js";
+import { exitCall } from "./vc/lib/callExit.js";
 import { isCallAdmissionRefused, normalizeCallFailure, noticeFromTokenStatus } from "./vc/lib/vcFormat.js";
 import {
   isNativeLookIntoTarget,
@@ -439,6 +440,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const pendingThreadIdRef = useRef(null);
   const selectedThreadIdRef = useRef(null);
   const callSessionRef = useRef(null);
+  const callExitRef = useRef(new Map());
   const callAttemptRef = useRef(0);
   const callFlightRef = useRef(null);
   const callRefusedRef = useRef(false);
@@ -4375,7 +4377,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       if (!current()) return null;
       const next = res.data?.activeCall || null;
       setActiveCall(next);
-      if (!next && callSessionRef.current?.id && !callFlightRef.current) {
+      if (!next && callSessionRef.current?.id && !callFlightRef.current
+        && ![...callExitRef.current.values()].some(attempt => attempt.pending && String(attempt.sessionId) === String(callSessionRef.current.id))) {
         clearVcRoomState(false);
         setCallNotice("Call ended.");
       }
@@ -4504,86 +4507,43 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     void startCall({ camEnabled: true });
   }, [activeCall?.id, callSession?.id, joinCall, roomStatus, startCall]);
 
-  const leaveCurrentCall = useCallback(async () => {
-    const scopeParams = buildCallScopeParams();
+  const terminateCurrentCall = useCallback(async (endpoint) => {
+    const scope = buildCallScopeParams();
     const sessionId = activeCall?.id || callSession?.id;
+    const context = callContextRef.current;
+    const generation = nativeSessionBoundary.capture();
+    const current = () => context === callContextRef.current && nativeSessionBoundary.current(generation);
     clearRoomError();
-    setCallBusy(true);
-    setCallNotice("");
-
-    try {
-      if (sessionId) {
-        await axios.post("/rora/main/calls/leave", {
-          sessionId,
-          ...(scopeParams || {}),
-        });
-      }
-      clearVcRoomState(true);
-      setCallNotice("Left call.");
-      await refreshActiveCall(activeCallThreadId, { silent: true });
-      toast.success("Left call.");
-    } catch (error) {
-      const failure = normalizeCallFailure(error, "Failed to leave call.");
-      if (failure.code === "not_participant") {
-        clearVcRoomState(true);
-        await refreshActiveCall(activeCallThreadId, { silent: true });
-        setCallNotice(failure.message);
-      } else {
-        setCallNotice(failure.message);
-        toast.error(failure.message);
-      }
-    } finally {
-      setCallBusy(false);
-    }
-  }, [
-    activeCall?.id,
-    activeCallThreadId,
-    buildCallScopeParams,
-    callSession?.id,
-    clearRoomError,
-    clearVcRoomState,
-    refreshActiveCall,
-  ]);
-
-  const cancelCall = useCallback(async () => {
-    const scopeParams = buildCallScopeParams();
-    const sessionId = activeCall?.id || callSession?.id;
-    if (!sessionId) return;
+    disconnectRoom();
+    const key = JSON.stringify([generation, scope, sessionId, endpoint]);
+    if (!callExitRef.current.has(key)) callExitRef.current.set(key, { count: 0, busy: false });
+    const attempt = callExitRef.current.get(key);
+    if (attempt.busy) return;
     setCallBusy(true);
     setCallNotice("");
     try {
-      const response = await axios.post("/rora/main/calls/end", {
-        sessionId,
-        ...(scopeParams || {}),
-      });
-      clearVcRoomState(true);
-      if (response.data?.providerRoomClosed === false) {
-        toast("Call ended. Other devices may take a moment to disconnect.");
-      } else {
-        toast.success("Call ended.");
+      const result = await exitCall({ sessionId, threadId: activeCallThreadId, scope, endpoint,
+        get: (...args) => axios.get(...args), post: (...args) => axios.post(...args), attempt });
+      if (!current()) return;
+      if (!result.confirmed) {
+        setCallNotice("You are disconnected. Call ending has not been confirmed. Use End to check again.");
+        return;
       }
+      clearVcRoomState(true);
       setCallNotice("Call ended.");
       await refreshActiveCall(activeCallThreadId, { silent: true });
     } catch (error) {
-      const failure = normalizeCallFailure(error, "Failed to end call.");
-      if (failure.code === "not_host") {
-        setCallNotice("Only the host can end the call.");
-        toast.error("Only the host can end the call.");
-      } else {
-        setCallNotice(failure.message);
-        toast.error(failure.message);
-      }
+      if (current()) setCallNotice(normalizeCallFailure(error, "You are disconnected. Call ending could not be confirmed.").message);
     } finally {
-      setCallBusy(false);
+      if (current()) setCallBusy(false);
     }
-  }, [
-    activeCall?.id,
-    activeCallThreadId,
-    buildCallScopeParams,
-    callSession?.id,
-    clearVcRoomState,
-    refreshActiveCall,
-  ]);
+  }, [activeCall?.id, activeCallThreadId, buildCallScopeParams, callSession?.id,
+    clearRoomError, disconnectRoom, clearVcRoomState, refreshActiveCall]);
+
+  // /leave ends a direct conversation for both. The server classifies membership;
+  // two connected participants do not turn a group into a direct conversation.
+  const leaveCurrentCall = useCallback(() => terminateCurrentCall("/rora/main/calls/leave"), [terminateCurrentCall]);
+  const cancelCall = useCallback(() => terminateCurrentCall("/rora/main/calls/end"), [terminateCurrentCall]);
 
   const retryCallConnection = useCallback(async () => {
     const scopeParams = buildCallScopeParams();
@@ -4612,18 +4572,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   }, []);
 
   const requestEscOverlayClose = useCallback(() => {
-    const shouldPrompt = roomStatus === "connected" || roomStatus === "connecting" || roomStatus === "error";
-    if (!shouldPrompt) {
-      setVcOverlayOpen(false);
-      return;
-    }
-    const shouldLeave = window.confirm("Leave call?");
-    if (shouldLeave) {
-      void leaveCurrentCall();
-      return;
-    }
     setVcOverlayOpen(false);
-  }, [leaveCurrentCall, roomStatus]);
+  }, []);
 
   useEffect(() => {
     if (!roomError) return;
@@ -6103,7 +6053,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
           viewerId: user?.id, selfSubaccountId: lookIntoSelfSubaccountId, verseKey: lookIntoThread?.verseKey }}
         onReport={openReportSubject}
         backdropUrl={vcBackdropUrl}
-        errorMessage={roomError}
+        errorMessage={roomError || callNotice}
         showRetry={!callRefused && roomStatus === "error"}
         onRetry={() => void retryCallConnection()}
         onClose={closeVcOverlay}

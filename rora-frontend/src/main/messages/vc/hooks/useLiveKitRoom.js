@@ -3,6 +3,7 @@ import { nativeSessionBoundary } from '../../../../platform/sessionBoundary.js';
 import { observeMediaActivity, isMediaActive } from '../../../../platform/mediaLifecycle.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DataPacket_Kind, Room, RoomEvent, Track } from "livekit-client";
+import { takeCallMediaLock } from '../lib/callMediaLock.js';
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -68,6 +69,8 @@ export default function useLiveKitRoom() {
 
   const refreshParticipants = useCallback(() => {
     setParticipants(collectParticipants(roomRef.current));
+    const local = roomRef.current?.localParticipant;
+    if (local) setMediaState({ micEnabled: !!local.isMicrophoneEnabled, camEnabled: !!local.isCameraEnabled });
   }, []);
 
   const pushChatMessage = useCallback((entry) => {
@@ -253,8 +256,10 @@ export default function useLiveKitRoom() {
   const toggleMic = useCallback(async () => {
     const room = roomRef.current;
     if (!room?.localParticipant) return { ok: false };
+    const release = takeCallMediaLock(room);
+    if (!release) return { ok: false, reason: 'media_busy' };
     const ticket = lifetimeRef.current.capture();
-    const next = !mediaState.micEnabled;
+    const next = !room.localParticipant.isMicrophoneEnabled;
     try {
       const publication = await room.localParticipant.setMicrophoneEnabled(next);
       if (!lifetimeRef.current.valid(room, ticket, publication)) return { ok: false, reason: "interrupted" };
@@ -267,8 +272,8 @@ export default function useLiveKitRoom() {
       if (!lifetimeRef.current.valid(room, ticket)) return { ok: false, reason: "interrupted" };
       setLastError(String(error?.message || "Could not toggle microphone."));
       return { ok: false, error };
-    }
-  }, [mediaState.micEnabled, refreshParticipants]);
+    } finally { release(); }
+  }, [refreshParticipants]);
 
   const toggleCamera = useCallback(async () => {
     const room = roomRef.current;

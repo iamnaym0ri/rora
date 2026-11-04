@@ -820,3 +820,6 @@ Source is containing commit; base953f94a6433ec298deda5e5ed8382003bf678462 (#1983
 ## Release 2.2.5 final server incorporation
 
 Source/build checkpoint: see release225-incorporation.md and evidence/release225-incorporation. One8044e7af merge, no client bytes from server; planned unbound W04/W10 gates enabled. PS-FUNC-WEB-428 fixed-unverified on source. 201package tests,63pipeline,23recovery,39Phase6; ordinary build passes9813freeze/357bindings. Full tracked lint0errors; local generated-output errors separated. Exact-head hosted CI receipt is published with handoff; physical/live/review/owner acceptance limits remain. MAIN UI TOUCHED: approved W04counts andW10LookIntoGIFactivation. SWEEP-SOCIAL0. BOUND FILES FINAL:yes fixphase beforeW18.
+
+
+W18 draft1 / PS-FUNC-WEB-459: shared call scene and debug-only preview; source/fixture checks and physical receipts in release225-call-draft1.md. No live call or owner acceptance claim.

@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { AlertCircle, Volume2 } from "lucide-react";
-import VcTopBar from "./components/VcTopBar.jsx";
-import VcParticipants from "./components/VcParticipants.jsx";
-import VcControls from "./components/VcControls.jsx";
+import { useCallback, useEffect, useState } from "react";
+import { Volume2 } from "lucide-react";
+import CallScene from "./components/CallScene.jsx";
+import useCallDeafen from "./hooks/useCallDeafen.js";
 import VcChatPanel from "./components/VcChatPanel.jsx";
 import RemoteAudioRenderer from "./components/RemoteAudioRenderer.jsx";
 
@@ -20,7 +19,6 @@ export default function VcRoomOverlay({
   profilesByIdentity = null,
   reportContext = null,
   onReport,
-  backdropUrl = "",
   errorMessage = "",
   showRetry = false,
   onRetry,
@@ -33,8 +31,8 @@ export default function VcRoomOverlay({
   onSendChat,
 }) {
   const [chatOpen, setChatOpen] = useState(false);
+  const deafen = useCallDeafen(room);
   const [audioGate, setAudioGate] = useState("ok"); // "ok" | "blocked"
-  const participantCount = useMemo(() => participants.length, [participants]);
 
   // Reset audio gate when room changes or overlay closes
   useEffect(() => {
@@ -72,7 +70,9 @@ export default function VcRoomOverlay({
     return () => window.removeEventListener("keydown", onKey);
   }, [onEscRequestClose, open]);
 
-  if (!open) return null;
+  // Minimize hides the scene, not remote audio or the local deafen state.
+  if (!open) return <RemoteAudioRenderer room={room} deafened={deafen.deafened}
+    onAutoplayBlocked={onAutoplayBlocked} onAutoplayOk={onAutoplayOk} />;
 
   return (
     <div className="main-vc-room-overlay" role="dialog" aria-modal="true" aria-label={callTitle}
@@ -81,71 +81,21 @@ export default function VcRoomOverlay({
         if ([...event.currentTarget.querySelectorAll('input,textarea')].some(field => field.value.trim())) return;
         onClose?.();
       }}>
-      <div
-        className="main-vc-room-shell"
-        style={backdropUrl ? { "--vc-room-backdrop": `url(${JSON.stringify(backdropUrl)})` } : undefined}
-      >
-        <VcTopBar
-          title={callTitle}
-          participantCount={participantCount}
-          roomStatus={roomStatus}
-          busy={busy}
-          canEnd={canEnd}
-          showRetry={showRetry}
-          onRetry={onRetry}
-          onClose={onClose}
-          onEnd={onEnd}
-        />
-
-        {audioGate === "blocked" && (
-          <div className="main-vc-audio-banner">
-            <Volume2 size={14} />
-            <span>Audio is blocked by your browser.</span>
-            <button type="button" className="main-vc-inline-btn" onClick={handleEnableAudio}>
-              Enable audio
-            </button>
-          </div>
-        )}
-
-        {errorMessage ? (
-          <div className="main-vc-error-banner" role="status">
-            <AlertCircle size={14} />
-            <span>{errorMessage}</span>
-          </div>
-        ) : null}
-
-        <div className={`main-vc-room-body${chatOpen ? " is-chat-open" : ""}`}>
-          <section className="main-vc-room-stage">
-            <VcParticipants
-              participants={participants}
-              profilesByIdentity={profilesByIdentity}
-              fallbackBackdrop={backdropUrl}
-              reportContext={reportContext}
-              onReport={onReport}
-            />
-          </section>
-          <VcChatPanel
-            open={chatOpen}
-            messages={chatMessages}
-            canChat={canChat}
-            busy={busy}
-            onSend={onSendChat}
-          />
-        </div>
-
-        <VcControls
-          mediaState={mediaState}
-          busy={busy}
-          chatOpen={chatOpen}
-          onToggleMic={onToggleMic}
-          onToggleCam={onToggleCam}
-          onToggleChat={() => setChatOpen((prev) => !prev)}
-          onLeave={onLeave}
-        />
-      </div>
+      <CallScene participants={participants.map(p => ({ ...p, deafened: p.isLocal ? deafen.deafened : deafen.peers.get(p.sid)?.deafened ?? null }))}
+        profilesByIdentity={profilesByIdentity} mediaState={{ ...mediaState, deafened: deafen.deafened }}
+        busy={busy || deafen.busy} title={callTitle} status={roomStatus}
+        error={errorMessage || deafen.error} onRetry={showRetry ? onRetry : undefined}
+        onMic={onToggleMic} onCamera={onToggleCam} onDeafen={deafen.toggle}
+        onEnd={onLeave} onMinimize={onClose} onReport={onReport} reportContext={reportContext}>
+        {canEnd ? <button disabled={busy} onClick={onEnd}>End for everyone</button> : null}
+        <button onClick={() => setChatOpen(value => !value)}>Chat</button>
+        <VcChatPanel open={chatOpen} messages={chatMessages} canChat={canChat} busy={busy} onSend={onSendChat} />
+      </CallScene>
+      {audioGate === "blocked" && !deafen.deafened ? <div className="call-error"><Volume2 size={14} /><span>Audio is blocked by your browser.</span><button onClick={handleEnableAudio}>Enable audio</button></div> : null}
 
       <RemoteAudioRenderer
         room={room}
+        deafened={deafen.deafened}
         onAutoplayBlocked={onAutoplayBlocked}
         onAutoplayOk={onAutoplayOk}
       />
