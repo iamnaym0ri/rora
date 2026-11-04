@@ -1,0 +1,15 @@
+PASS D-066 runtime RPC reads false before recording and true after a real L1-bound record
+PASS same stage retry is idempotent; changed provider identity conflicts
+PASS ordinary/unrecorded, wrong owner, wrong digest and changed matcher set have no eligibility
+PASS recorder rejects absent/wrong-owner stage, mismatched bytes/type/size/authority/state
+PASS expired stage cannot mint a provider proof
+PASS L1 clearance absence, age, future timestamp and ownership are checked
+PASS NULL/empty identifiers, matcher set, unknown provider and bad digests fail closed
+PASS new known match on original OR stored bytes immediately revokes eligibility
+PASS eligibility expires without sliding on reads; hidden account and altered stage revoke it
+PASS RLS enabled; no direct table reads/writes, client RPCs or PUBLIC execute
+PASS concurrent conflicting identities serialize on one stage; exactly one identity remains
+PASS seven-day pruning removes only expired metadata, never stage/media rows
+PASS stage deletion and account deletion cascade metadata only
+PASS rollback waits for active writer, preserves nonempty table, disables all eligibility and reapply restores it
+{"passed":14,"failed":0,"identity":"service_role","disposable":true}

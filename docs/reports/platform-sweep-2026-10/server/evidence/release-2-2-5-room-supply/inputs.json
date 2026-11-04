@@ -1,0 +1,21 @@
+{
+  "base": "e26c7882ece38ed3053c9ed4651089c4c0982f7b",
+  "reviewedSource": "1411632c32059fc8865cc54895d19303249fed7a",
+  "peer": "ac2383af290fbfb7759c2a7248b657ed0276defc",
+  "requestPath": "docs/reports/platform-sweep-2026-10/android/share-capability-contract-request.json",
+  "requestSha256": "e8b397514d29d2f37f5996ffa998d352b8d387c132045118bdd5ea085e0f75ca",
+  "requestBaseHashes": {
+    "backend-logic/tests/commandPanelFreeze/contexts.mjs": {
+      "localBaseSha256": "2bfae0f9395621903edd82cd2258f061f12dda6d324c78c89c097d272bec1bf2",
+      "serverSourceSha256": "2bfae0f9395621903edd82cd2258f061f12dda6d324c78c89c097d272bec1bf2"
+    },
+    "backend-logic/tests/commandPanelOperationsContract.mjs": {
+      "localBaseSha256": "b51cc078d2545c08d5e4fe71e38ce05feff0b11d7909ca5966746c18018d57c7",
+      "serverSourceSha256": "b51cc078d2545c08d5e4fe71e38ce05feff0b11d7909ca5966746c18018d57c7"
+    }
+  },
+  "bindingRequestPath": "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+  "bindingRequestSha256": "439cfc5f2b48793cbf440baf33fbb401dcb0a2c21b5beb37c6a832855ea8123e",
+  "boundFilesFinal": false,
+  "folded": false
+}

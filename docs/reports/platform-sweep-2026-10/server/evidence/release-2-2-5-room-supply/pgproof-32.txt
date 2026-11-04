@@ -1,0 +1,23 @@
+PASS baseline: verified provider GIF still holds with L2 job before32
+PASS all three touched functions equal live captured definitions
+PASS drift rejects entire migration and helper creation
+PASS disabled record trigger rejects migration before fast delivery can activate
+PASS apply and reapply preserve exact reviewed patched definitions
+PASS runtime Main insert releases atomically without a claimable L2 job or fabricated assessment
+PASS runtime legacy Look Into insert releases with text retained and one outbox
+PASS release replay is receipt-first and produces no second outbox, push or audit
+PASS ordinary GIF/PNG, mixed media and unknown external URLs remain held
+PASS another owner proof cannot exempt this actor; forged metadata cannot exempt raw GIF
+PASS expired or newly matched proof fails closed at actual message insert
+PASS clearance expires between job creation and record trigger: normal pending job survives
+PASS hold_all and explicit human hold retain human path
+PASS pre-existing text refusal and restricted child-safety state are not cleared
+PASS account unavailable and deleted owned object cannot gain exception
+PASS predicate refuses identity/digest/type/key/size/authority mutations and other surfaces
+PASS transaction rollback leaves no delivered message/admission/outbox
+PASS outbox write failure rolls back message and admission, and does not spend provider proof
+PASS runtime staged Look Into commits release plus receipt; retry ignores expired stage
+PASS missing finalizer rolls back staged send and all fast-delivery effects
+PASS public/client roles cannot invoke the new authority predicate
+PASS lock-first rollback waits for writer, preserves delivered rows/outbox, restores exact functions
+{"passed":22,"failed":0,"identity":"service_role","disposable":true}

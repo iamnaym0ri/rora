@@ -1625,7 +1625,8 @@
     "evidence": [
       "Baseb802561f generic create accepts synthetic actual-owner predefined Aesthetic and inserts a room. Legacy add/set already refuse410; missing canCreateRooms prevents truthful client controls. This is a policy gap, not a proven production authorization bypass: real predefined ownership is not assumed.",
       "release-2-2-5-aesthetic.md: predefined identity gate after unchanged actual-owner check;409 aesthetic_room_creation_disabled before mutation. Entry/rooms/recipe_state capability; legacy add/set409, remove410 unchanged. Existing room reads/data preserved; aesthetic_club self-Verse recipes unaffected.",
-      "28 new handler/engine regression cases within123/123 passing Vitest across5files;57 historical tracker contract checks. Actual service/serializer with isolated model IO. No live/installed/DB proof."
+      "28 new handler/engine regression cases within123/123 passing Vitest across5files;57 historical tracker contract checks. Actual service/serializer with isolated model IO. No live/installed/DB proof.",
+      "Android1980/ac2383af fixture request folded: explicit canCreateRooms allowed/denied/missing; independent owner gate retained. Actual peer operations18/18, room69 cases, share120; base fixture fails original supply assertion. No runtime authority or frozen baseline change; release-2-2-5-room-supply.md."
     ],
     "proof": "source + isolated fixture",
     "status": "fixed-unverified",
@@ -1996,7 +1997,8 @@
       "release-2-2-5-server-source.md; evidence/release-2-2-5-source/ci-coverage.json; prior disposable proof results carried by source/log hashes. Hosted exact-commit CI still required at assembly.",
       "R225-CI-1 / iMac1969 accepts the source coverage and other source/fixture facets. Fresh GitHub reads on1411632c:3 failed workflows,10 failed required jobs with0steps,1configured skip. Cause UNKNOWN. Checks API403 for the read-only release credential; connector annotations unsupported; check_go github-actions-rerun denied. Hosted proof remains open; release-2-2-5-ci-review.md and exact receipts.",
       "Retry a2: owner confirms November Actions allowance exhausted; budget restoration is owner-managed. Do not rerun1411632c. New source push runs required exact-head workflows; final read-only result is recorded in the handoff and evidence/release-2-2-5-share-supply/ci-exact-head.json when available. No workflow or gate changes.",
-      "Retry a2 final: exact b1e666f7fcfdb1060759fce477ba9f60eb097a8f push runs41792976557/41792976349/41792976504 all fail;10 required jobs have zero steps,1configured skip. Account-level stop per directive; owner-supplied exhausted allowance, budget setting not independently read. CI receipt saved; no gate change or rerun."
+      "Retry a2 final: exact b1e666f7fcfdb1060759fce477ba9f60eb097a8f push runs41792976557/41792976349/41792976504 all fail;10 required jobs have zero steps,1configured skip. Account-level stop per directive; owner-supplied exhausted allowance, budget setting not independently read. CI receipt saved; no gate change or rerun.",
+      "Retry a3: budget restored; fresh b1e666f7 reads show9 required jobs green and frontend only approved freeze mismatch9812/9813, two GET baseline entries absent from unmerged client. Log JSON comparison verifies no other HTTP delta. New room-fixture source CI follows; combined release still requires every job green, gate unchanged."
     ],
     "proposed_fix": "Implemented CI coverage; independently review delta and require exact combined-commit hosted green jobs before release."
   },

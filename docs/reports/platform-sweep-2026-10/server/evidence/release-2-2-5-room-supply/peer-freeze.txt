@@ -1,0 +1,28 @@
+PASS all seven catalog recipes satisfy declared section and control supply
+PASS every recipe declares the four Phase 2 structured value kinds
+PASS declared-but-unsupplied sections fail the build gate
+PASS a hypothetical eighth recipe configures a working panel without panel edits
+PASS a synthetic eighth recipe declares a working control surface with no panel edits
+PASS the frontend preserves request filters and scopes each surface to referenced sources
+PASS Channel Hub declares selectable room and nested channel targets
+PASS Channel Hub editor commands remain selectable without a route target
+PASS a control declaring a section makes that section embedded for that recipe only
+PASS a control surface naming something that does not exist fails the build
+PASS the declared confirmation vocabulary matches the panel's catalogue exactly
+PASS pre-v2 manifests keep platform scopes and their declared account adapter
+PASS section resolution fails closed without actor and insider facts
+PASS the full certification matrix remains 3,024 generated / 1,008 mountable
+PASS retired recipes remain covered by the same supply gate
+PASS the frozen role-gated capability worklist is empty
+PASS schema rejects an unsafe declared attachment endpoint
+PASS declared attachment transports preserve both live routes
+Command Panel operations contract — 18/18 checks passed
+PASS 120 actual peer command cases: six layouts, four actors, allowed/denied/missing/string/null
+PASS 69 actual peer room command cases; independent owner gate, false-wins, Aesthetic refusal
+✗ [inventory] channel_hub / owner:create-room — `handlerBodyHash` changed from 3f10b2590b1914b6 to 7d353fa49e5130b6
+✗ [intents] OPEN_CHATROOM_CREATE_SHEET|OPEN_ROOM_CREATE_SHEET — `bodyHash` changed from 3f10b2590b1914b6 to 7d353fa49e5130b6
+
+The frozen baseline and the live panel disagree. If this change was
+intended, say so in the phase report and regenerate deliberately:
+  node tests/commandPanelFreeze/regenerate.mjs
+Command Panel freeze (Phase 0a) — 9811/9813 passed

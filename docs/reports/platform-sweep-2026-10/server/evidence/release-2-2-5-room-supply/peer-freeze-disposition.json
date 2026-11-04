@@ -1,0 +1,11 @@
+{
+  "peer": "ac2383af290fbfb7759c2a7248b657ed0276defc",
+  "exitCode": 1,
+  "passingAssertions": 9811,
+  "totalAssertions": 9813,
+  "failures": [
+    "\u2717 [inventory] channel_hub / owner:create-room \u2014 `handlerBodyHash` changed from 3f10b2590b1914b6 to 7d353fa49e5130b6",
+    "\u2717 [intents] OPEN_CHATROOM_CREATE_SHEET|OPEN_ROOM_CREATE_SHEET \u2014 `bodyHash` changed from 3f10b2590b1914b6 to 7d353fa49e5130b6"
+  ],
+  "disposition": "Expected Android W26 handler changes; final client fold must refresh exactly these two hashes. No frozen baseline changed here; server-only hosted exception remains only the two GET inventory entries."
+}

@@ -230,9 +230,15 @@ export function setupState({ ownsVerse }) {
 // read. Share is an explicit server capability, not a consequence of role or
 // ownership. Boundary proofs can model a denied/private or missing/unknown
 // response without changing any of the existing matrix axes or cases.
-export function buildContext({ recipeKey, layoutId, role, lifecycle, designAuthority, panelEnabled, archetype = null, ownership = "legacy", sharePermission = "allowed" }) {
+// W26: the positive supply lane also carries the explicit room capability.
+// Ownership remains independently enforced; denied/missing lanes test that a
+// role cannot substitute for permission. These are fixtures, not policy logic.
+export function buildContext({ recipeKey, layoutId, role, lifecycle, designAuthority, panelEnabled, archetype = null, ownership = "legacy", sharePermission = "allowed", roomPermission = "allowed" }) {
   if (!["allowed", "denied", "missing"].includes(sharePermission)) {
     throw new Error("contexts: unknown share permission fixture");
+  }
+  if (!["allowed", "denied", "missing"].includes(roomPermission)) {
+    throw new Error("contexts: unknown room permission fixture");
   }
   const resolved = capabilitiesForRecipe(recipeKey);
   const { capabilities } = resolved;
@@ -277,6 +283,7 @@ export function buildContext({ recipeKey, layoutId, role, lifecycle, designAutho
         archetype,
         governance: { recipe: recipeKey },
         supportState: { chat: "ok", resources: "ok" },
+        ...(roomPermission === "missing" ? {} : { capabilities: { canCreateRooms: roomPermission === "allowed" } }),
       },
     },
     routeState: activeRoom

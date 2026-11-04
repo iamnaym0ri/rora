@@ -1,44 +1,42 @@
 # Server context — PLATFORM-SWEEP r3
 
-## 1. RESUME HERE — W24 fixture complete; hosted CI account stop persists
+## 1. RESUME HERE — room/share supply complete; final new-source CI next
 
-Task server-address-review, execution server-mw1qjclb-rjis4, attempt 2.
-CI-bearing source: b1e666f7fcfdb1060759fce477ba9f60eb097a8f; pushed once without skip ci.
-Base:5956e8743a3dd8e6ca5ef3faf91a33bddc3275bc; prior blocked #1973 delivered.
-Input iMac #1969 accepts product/fixture facets of1411632c. Android #1974 exact
-fa722622 request fetched and folded. Start local/remote clean; board through1976
-checked before mutations. No phone/install/deploy to repeat; none performed.
+server-address-review server-mw1qjclb-rjis4 attempt3; base/remote e26c7882,
+clean start. Prior #1979 blocked handoff delivered; no owed previous message.
+Input iMac1969 reviewed1411632c; accepted source facets carry. Android1980
+ac2383af exact request fetched, original file hashes verified. Board read through
+1982 once. No device/install/deploy performed or repeated; no such action needed.
 
-W24 fixture contexts now explicitly models allowed/denied/missing canShare.
-Unchanged actual Android supply checks18/18, freeze9813/9813 and120 permission
-cases pass. Original context fails the original supply assertion. Fresh whole
-Vitest4609/4609 in294files, disposable31–37 proofs110/110, ciGate11/11 pass.
-Only test context changes; no runtime/client/native/SQL/workflow change.
-357bindings valid; Android boundFilesFinal=false, no intermediate fold.
+Owner restored budget. Fresh b1e666f7 hosted reads:9 required jobs green,
+frontend fails ONLY approved two-GET freeze mismatch9812/9813; full log comparison
+proves it. This clears the account stop; raw ciGate still refuses and is unchanged.
+New roomPermission allowed/denied/missing fixture complements existing canShare.
+Only contexts.mjs test data changes; original assertions/matrix preserved.
+Exact ac2383af operations18, share120, room69 pass; base fails original supply.
+Whole Vitest4609, disposable31–37 assertions110,ciGate11 freshly pass.
 
-Fresh exact-source CI: Baseline41792976557, Backend41792976349,
-SecretScan41792976504. Three failed push workflows;10 failed required jobs,
-zero steps in all,1configured skip. Existing evaluateCi refuses. Owner confirms
-November allowance exhausted; budget restoration not independently verified.
-Per latest directive, account-level stop; no code failure inferred. No rerun.
-Receipt: evidence/release-2-2-5-share-supply/ci-exact-head.json.
-Detailed report: release-2-2-5-share-supply.md. Current docs-only receipt commit
-uses [skip ci]; it does not replace the CI-bearing source identity above.
-One blocked handoff owed with dedup server-225-share-ci-mw1qjclb-a2.
+Full peer freeze9811/9813: two intended Android W26 room-intent handler hashes
+3f10b2590b1914b6 ->7d353fa49e5130b6 must refresh at FINAL client fold. No baseline
+changed now; these are not extra server-only CI exceptions. Android bindings
+still not final; no intermediate fold. Report release-2-2-5-room-supply.md,
+evidence same basename. Final source is the CI-bearing commit named in handoff;
+any following docs receipt commit must have [skip ci].
 
 ## 2. NEXT STEP
 
-Owner: restore Actions execution and rerun the three NEW b1e666f7 workflows;
-then `admin retry server server-mw1qjclb-rjis4`. Do NOT rerun1411632c.
-On retry check handoff delivery and read exact b1e666f7 CI. Do not repeat fixture
-work, local suites, phone actions or create another source commit merely to
-trigger CI. Agent reruns still require relay permission; never route around it.
+Push final source once without skip ci; read exact-source hosted jobs and its
+failed frontend log. Only coordinator-approved two-GET freeze mismatch may be
+red. Preserve raw gate result and record exception separately. Then publish ONE
+server-source (source=CI-bearing commit), docs receipts/context with [skip ci].
+No CI rerun, feature expansion, workflow/guard/check_go change or production step.
+On retry inspect delivery/current state first and do only missing work.
 
-If exact-source CI passes, publish the completed server-source and carry accepted
-facets; iMac reviews only this fixture delta and CI. Final Android candidate,
-bindings, combined assembly, owner grant and one phone parity remain separately
-scheduled. No more feature work. Every intermediate/docs/evidence push must use
-[skip ci]; only required source/release heads carry hosted checks. Guards unchanged.
+After handoff iMac reviews delta since1411632c plus exact-source CI; android
+incorporates reviewed server source. Final candidate/fold/combined checks remain
+separately scheduled. Include W26 two handler hashes in final fold; combined
+release must be green on EVERY job. Existing R2.2.5 package/grants/live/phone/legal
+limits remain. No new owner input needed for source-only accepted exception.
 
 ## 3. OPEN ITEMS / REGISTER AND RELEASE DECISIONS
 

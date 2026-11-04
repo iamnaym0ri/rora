@@ -947,3 +947,15 @@ Final retry result: source `b1e666f7fcfdb1060759fce477ba9f60eb097a8f` has three 
 ten failed jobs with zero recorded steps and one configured skip. Account-level
 stop persists; no code failure established. Owner restores execution and reruns
 new b1e666f7 workflows, then retries this task. No old1411632c rerun.
+
+
+## W26 room command supply and resolved CI account stop — attempt3
+
+Explicit room capability added to fixture; existing supply/ownership assertions
+unchanged. Actual Android operations18/18, share120 and room69 cases pass;
+whole Vitest4609, disposable110, ciGate11 fresh. Prior hosted rerun confirms
+only the approved two-GET freeze exception; final new-source result receipt-bound.
+Exact peer freeze9811/9813 identifies two intended W26 handler hashes for final
+client fold, not an additional server-only exception. No runtime/baseline change.
+
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-room-supply.md
