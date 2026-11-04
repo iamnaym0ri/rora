@@ -1,5 +1,5 @@
 {
-  "base": "fa8c6235335dc5691c2959b9a1ce4bc441d175d0",
+  "base": "5ad07210595f3da63042d0977419ff92272d7320",
   "mergedServer": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
   "activationAllowed": false,
   "files": {
@@ -142,6 +142,6 @@
     "rora-frontend/src/platform/stageTransport.js": "3838c714e6e946c45bb73d3f2e612e8fe0ed657cac80361e812c1d3533734a68",
     "rora-frontend/src/main/messages/lib/hubProviderGif.js": "6419d1591d868b170331c0430cdbac3917ac5d8f90f4f18c5079863f54c15db0"
   },
-  "note": "W21 send presentation and conservative Look Into uncertainty fence.357bindings exact; no bound source delta or intermediate fold. BOUND FILES FINAL:no for whole2.2.5; provider GIF gate remains false.",
-  "deltaReviewBase": "fa8c6235335dc5691c2959b9a1ce4bc441d175d0"
+  "note": "W23 Showcase full modal/gesture/keyed work identity;357bindings exact,no bound-source delta,no intermediate fold. BOUND FILES FINAL:no for whole2.2.5. Provider GIF gate remains false.",
+  "deltaReviewBase": "5ad07210595f3da63042d0977419ff92272d7320"
 }

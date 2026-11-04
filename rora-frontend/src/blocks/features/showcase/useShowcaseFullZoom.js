@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { prefersReducedMotion } from "../../../platform/motionPreference.js";
 
 // Zoom in the full-screen work (owner, 25 Oct): two fingers pinch it from 1×
@@ -23,7 +23,15 @@ export function zoomAbout(start, scale, from, to) {
   return { scale, x: to.x - (from.x - start.x) * ratio, y: to.y - (from.y - start.y) * ratio };
 }
 
-export default function useShowcaseFullZoom(stageRef) {
+export function isFullViewExitSwipe(swipe, point) {
+  if (!swipe || swipe.cancelled) return false;
+  const dx = point.x - swipe.x, dy = point.y - swipe.y;
+  return dx >= 72 && dx > Math.abs(dy) * 1.5;
+}
+
+export default function useShowcaseFullZoom(stageRef, onClose) {
+  const close = useRef(onClose);
+  close.current = onClose;
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return undefined;
@@ -31,6 +39,7 @@ export default function useShowcaseFullZoom(stageRef) {
     let gesture = null;
     let tap = null;
     let lastTap = null;
+    let exitSwipe = null;
     const pointers = new Map();
     const image = () => stage.querySelector("img");
     const centre = () => {
@@ -67,12 +76,21 @@ export default function useShowcaseFullZoom(stageRef) {
       if (event.pointerType === "mouse" && event.button !== 0) return;
       stage.setPointerCapture?.(event.pointerId);
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      exitSwipe = pointers.size === 1 && view.scale === 1
+        ? { x: event.clientX, y: event.clientY, direction: null } : null;
       tap = pointers.size === 1 ? { x: event.clientX, y: event.clientY, at: event.timeStamp } : null;
       begin();
     };
     const move = (event) => {
       if (!pointers.has(event.pointerId)) return;
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (exitSwipe && exitSwipe.direction === null) {
+        const dx = event.clientX - exitSwipe.x, dy = event.clientY - exitSwipe.y;
+        if (Math.abs(dx) >= 10 || Math.abs(dy) >= 10) {
+          exitSwipe.direction = dx > Math.abs(dy) * 1.2 ? 'right' : 'other';
+          exitSwipe.cancelled = exitSwipe.direction !== 'right';
+        }
+      }
       if (tap && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) > FULL_ZOOM.TAP_SLOP_PX) tap = null;
       if (gesture?.kind === "pinch" && pointers.size >= 2) {
         const { mid, distance } = pair();
@@ -85,10 +103,14 @@ export default function useShowcaseFullZoom(stageRef) {
     };
     const up = (event) => {
       if (!pointers.delete(event.pointerId)) return;
+      const dismiss = event.type === 'pointerup' && !pointers.size && view.scale === 1
+        && isFullViewExitSwipe(exitSwipe, { x: event.clientX, y: event.clientY });
+      exitSwipe = null;
       const ended = event.type === "pointerup" ? tap : null;
       tap = null;
       if (pointers.size) { begin(); return; }
       gesture = null;
+      if (dismiss) { lastTap = null; close.current?.(); return; }
       if (view.scale < 1.02) apply({ scale: 1, x: 0, y: 0 }, true);
       if (!ended || event.timeStamp - ended.at > FULL_ZOOM.TAP_MS) return;
       const at = { x: event.clientX, y: event.clientY };

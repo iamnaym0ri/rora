@@ -701,3 +701,8 @@ Base f1d7441dc; W10 native Hub/Look Into provider staging built as fixtures, sou
 ## Release2.2.5 W21 checkpoint (3 Nov 2026)
 
 W21 source implemented, isolated fixture verified; review and physical parity pending. Base fa8c6235335dc5691c2959b9a1ce4bc441d175d0. Binary send presentation and retained failure recovery; legacy Look Into uncertainty is persisted before dispatch, never auto-resends.213/213 tests,lint0errors/3documented warnings,19 browser states,ordinary build exit0 with inherited renderer shutdown diagnostic retained. PS3.26/PS3.17 remainin_progress. No phone or social action. Details: release225-send.md and evidence/release225-send/. W23 next; W18 last.
+
+
+## Release2.2.5 W23 checkpoint (3 Nov owner walkthrough)
+
+W23 implemented on source/fixture verified across3Showcase roots: modal top layer,inert background,48pxX,zoom-safe right swipe and keyed work replacement.49/49tests,26browsercases,lint0errors/1devfixturewarning,ordinarybuildpass. Physical/independent/owner verification pending;PS3.11 staysin_progress. NoMainUI or phone/social action. Full details release225-showcase.md; evidence/release225-showcase/. W20 next;W18 last.

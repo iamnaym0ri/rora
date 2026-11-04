@@ -1,0 +1,149 @@
+{
+  "results": [
+    {
+      "layout": "HOME_RAIL",
+      "test": "top layer, containment, high chrome, one X, focus and cleanup",
+      "geometry": {
+        "bodyPortal": true,
+        "topLayer": true,
+        "backgroundInert": true,
+        "locked": true,
+        "closeCount": 1,
+        "close": [
+          48,
+          48,
+          32
+        ],
+        "hit": true,
+        "rect": [
+          0,
+          0,
+          390,
+          844
+        ],
+        "image": [
+          390,
+          292.5
+        ],
+        "depth": 2
+      }
+    },
+    {
+      "layout": "HOME_RAIL",
+      "test": "Escape and native-dismiss dispatch close only Full"
+    },
+    {
+      "layout": "HOME_RAIL",
+      "test": "left/vertical/short stay; right exits"
+    },
+    {
+      "layout": "HOME_RAIL",
+      "test": "double tap zoom, pan without exit, reset then exit"
+    },
+    {
+      "layout": "HOME_RAIL",
+      "test": "work replacement retires the old full view"
+    },
+    {
+      "layout": "HOME_RAIL",
+      "test": "unavailable image removes full view and trigger"
+    },
+    {
+      "layout": "PROMENADE",
+      "test": "top layer, containment, high chrome, one X, focus and cleanup",
+      "geometry": {
+        "bodyPortal": true,
+        "topLayer": true,
+        "backgroundInert": true,
+        "locked": true,
+        "closeCount": 1,
+        "close": [
+          48,
+          48,
+          32
+        ],
+        "hit": true,
+        "rect": [
+          0,
+          0,
+          390,
+          844
+        ],
+        "image": [
+          390,
+          292.5
+        ],
+        "depth": 2
+      }
+    },
+    {
+      "layout": "PROMENADE",
+      "test": "Escape and native-dismiss dispatch close only Full"
+    },
+    {
+      "layout": "PROMENADE",
+      "test": "left/vertical/short stay; right exits"
+    },
+    {
+      "layout": "PROMENADE",
+      "test": "double tap zoom, pan without exit, reset then exit"
+    },
+    {
+      "layout": "PROMENADE",
+      "test": "work replacement retires the old full view"
+    },
+    {
+      "layout": "PROMENADE",
+      "test": "unavailable image removes full view and trigger"
+    },
+    {
+      "layout": "CABINET",
+      "test": "top layer, containment, high chrome, one X, focus and cleanup",
+      "geometry": {
+        "bodyPortal": true,
+        "topLayer": true,
+        "backgroundInert": true,
+        "locked": true,
+        "closeCount": 1,
+        "close": [
+          48,
+          48,
+          32
+        ],
+        "hit": true,
+        "rect": [
+          0,
+          0,
+          390,
+          844
+        ],
+        "image": [
+          390,
+          292.5
+        ],
+        "depth": 2
+      }
+    },
+    {
+      "layout": "CABINET",
+      "test": "Escape and native-dismiss dispatch close only Full"
+    },
+    {
+      "layout": "CABINET",
+      "test": "left/vertical/short stay; right exits"
+    },
+    {
+      "layout": "CABINET",
+      "test": "double tap zoom, pan without exit, reset then exit"
+    },
+    {
+      "layout": "CABINET",
+      "test": "work replacement retires the old full view"
+    },
+    {
+      "layout": "CABINET",
+      "test": "unavailable image removes full view and trigger"
+    }
+  ],
+  "errors": []
+}

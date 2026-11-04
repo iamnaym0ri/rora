@@ -1,0 +1,49 @@
+{
+  "results": [
+    {
+      "modal": true,
+      "width": 360,
+      "height": 780,
+      "close": [
+        300,
+        32,
+        48,
+        48
+      ],
+      "viewport": [
+        360,
+        780
+      ]
+    },
+    {
+      "modal": true,
+      "width": 430,
+      "height": 932,
+      "close": [
+        370,
+        32,
+        48,
+        48
+      ],
+      "viewport": [
+        430,
+        932
+      ]
+    },
+    {
+      "modal": true,
+      "width": 844,
+      "height": 390,
+      "close": [
+        784,
+        32,
+        48,
+        48
+      ],
+      "viewport": [
+        844,
+        390
+      ]
+    }
+  ]
+}

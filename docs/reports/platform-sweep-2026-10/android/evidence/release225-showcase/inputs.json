@@ -1,0 +1,14 @@
+{
+  "base": "5ad07210595f3da63042d0977419ff92272d7320",
+  "verified": {
+    "release225-send.md": "45557d311bb79d0ef356bf4d648a52dc02048d2e1e3225311cd3032ffdda746a",
+    "context.md": "8aa36aa0304c97e892eeb7ae1996b43f0ae7c7c9fbce458d8be16238777e4fa9",
+    "evidence/release225-send/verification.json": "b403d37a91dd7415c9cac076fb602f7ddbf4e08a2179e04a8cc9bc350351345f",
+    "evidence/release225-send/browser-results.json": "47d78cae90f08b7828eccc6432912f1bb7ebadcbac61c4726c346a8931523558",
+    "evidence/release225-send/inputs.json": "c37f4d4c1035ec6205db4b32a7dc311614a4bbd0a0745f5a84a98c79cd270d82",
+    "legal-binding-request.json": "7d7434828673dc1eae9c4f4243f305edd88798c5f95b9ac82b55db221c7bdacb"
+  },
+  "groupUpdatesReadThrough": 1885,
+  "serverCheckpoint": "95eff93820cf23ced5a3b3449df740693c27eb23",
+  "noContractNeededForW23": true
+}

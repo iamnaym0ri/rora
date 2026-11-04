@@ -430,6 +430,7 @@ export function ShowcaseStageGate({ model, children, workHeadingLevel = 1 }) {
     </div>;
     if (!model.activeWork) return <div className="sw-state">Opening work…</div>;
     return <ShowcaseWorkView
+      key={model.activeWork.id}
       phone={model.phone}
       headingLevel={workHeadingLevel}
       work={model.activeWork}

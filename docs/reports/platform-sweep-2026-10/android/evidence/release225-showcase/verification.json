@@ -1,0 +1,68 @@
+{
+  "execution": "android-mw1csoru-7ddn8",
+  "base": "5ad07210595f3da63042d0977419ff92272d7320",
+  "recordedAt": "2026-11-04T00:13:59.761327+00:00",
+  "requirements": [
+    "W-23",
+    "W-02 carried implementation check"
+  ],
+  "proof": "source and isolated fixture",
+  "node": {
+    "passed": 49,
+    "failed": 0,
+    "skipped": 0
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 1,
+    "warning": "Dev fixture Fast Refresh export only"
+  },
+  "browser": {
+    "mainCases": 18,
+    "boundaryCases": 5,
+    "viewportCases": 3,
+    "mainPageErrors": 0,
+    "boundaryPageErrors": 0,
+    "physicalProof": false,
+    "nativeImeProof": false,
+    "actualRoots": [
+      "home-rail",
+      "promenade",
+      "cabinet"
+    ],
+    "halfSheetHeight": 410,
+    "keyboardViewport": 510,
+    "composerBottom": 502
+  },
+  "build": {
+    "exitCode": 0,
+    "cpIsolation": 17,
+    "operations": 18,
+    "freeze": 9813,
+    "privatePlaneAssets": 94,
+    "forbiddenFindings": 0,
+    "bindingsMatched": 357,
+    "bindingMismatches": [],
+    "activationAllowed": false,
+    "entry": "index-BwdLNla4.js",
+    "fixtureMarkerHits": [],
+    "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "vercel": {
+      "rora-frontend/vercel.json": false,
+      "rora-landing/vercel.json": false,
+      "rora-waitlist/vercel.json": false
+    },
+    "buildHasRendererCloseDiagnostic": false
+  },
+  "phoneAccess": false,
+  "installs": 0,
+  "socialActions": 0,
+  "newServerMerge": false,
+  "providerGifGateEnabled": false,
+  "intermediateBindingFold": false,
+  "exactHeadCIClaim": false,
+  "skills": [
+    "playwright"
+  ],
+  "logArchival": "Terminal logs retain content with trailing whitespace and line endings normalized; raw logs remain under output/playwright."
+}

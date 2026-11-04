@@ -203,19 +203,22 @@
 .sw.sw-phone .sw-phone-cabinet .is-record { border-radius: 0; }
 .sw.sw-phone .sw-phone-task-list > button.is-danger { color: var(--danger); }
 
-/* While the full view or the discussion sheet is open, the page that holds
+/* While the discussion sheet is open, the page that holds
    it rises above the section bar and the header (the stage keeps its own
    layer, z-index 1, the rest of the time). */
-.sw.sw-phone :is(.sw-body, .sp-root, .sc-root, .sw-stagecol, .sp-main, .sc-body, .sw-scroll, .sp-room-canvas, .sc-canvas, .sw-pad, .sp-pad, .sc-pad, .sc-deskbody):has(.main-mobile-sheet-layer, .sw-fullview) { z-index: 500; }
+.sw.sw-phone :is(.sw-body, .sp-root, .sc-root, .sw-stagecol, .sp-main, .sc-body, .sw-scroll, .sp-room-canvas, .sc-canvas, .sw-pad, .sp-pad, .sc-pad, .sc-deskbody):has(.main-mobile-sheet-layer) { z-index: 500; }
 
 /* Full: the whole work on black, nothing else on the screen. */
-.sw.sw-phone .sw-fullview {
-  position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; background: #000;
+.sw-fullview {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; overflow: hidden; overscroll-behavior: none;
+  color: #fff; background: #000;
 }
-.sw.sw-phone .sw-fullview > img { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
-.sw.sw-phone .sw-fullview-close {
+.sw-fullview[open] { display: grid; place-items: center; }
+.sw-fullview::backdrop { background: #000; }
+.sw-fullview-close {
   position: absolute; top: calc(var(--verse-safe-top, env(safe-area-inset-top, 0px)) + 8px); right: 12px;
-  display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  display: grid; place-items: center; width: 48px; height: 48px; padding: 0;
   border: 1px solid rgba(255, 255, 255, .24); border-radius: 50%; background: rgba(0, 0, 0, .55); color: #fff;
 }
 
@@ -334,13 +337,13 @@
 
 /* Full: the work zooms in place (useShowcaseFullZoom.js); the page under it
    never pans or zooms. */
-.sw.sw-phone .sw-fullview-stage { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; touch-action: none; }
-.sw.sw-phone .sw-fullview-stage > img {
+.sw-fullview-stage { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; touch-action: none; }
+.sw-fullview-stage > img {
   display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain;
   transform-origin: 50% 50%; will-change: transform; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
-.sw.sw-phone .sw-fullview-stage[data-zoomed="true"] { cursor: grab; }
-.sw.sw-phone .sw-fullview-close { z-index: 1; }
+.sw-fullview-stage[data-zoomed="true"] { cursor: grab; }
+.sw-fullview-close { z-index: 1; }
 
 /* Empty discussion: its words sit in the middle of the sheet. */
 .sw.sw-phone .sw-disc-sheet .main-mobile-sheet-body { display: flex; flex-direction: column; }

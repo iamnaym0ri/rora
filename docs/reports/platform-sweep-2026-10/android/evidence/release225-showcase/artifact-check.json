@@ -1,0 +1,14 @@
+{
+  "bindingsMatched": 357,
+  "bindingMismatches": [],
+  "activationAllowed": false,
+  "entry": "index-BwdLNla4.js",
+  "fixtureMarkerHits": [],
+  "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "vercel": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "buildHasRendererCloseDiagnostic": false
+}

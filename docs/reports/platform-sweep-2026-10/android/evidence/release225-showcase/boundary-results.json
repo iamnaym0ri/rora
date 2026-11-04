@@ -1,0 +1,77 @@
+{
+  "results": [
+    {
+      "layout": "HOME_RAIL",
+      "test": "actual native discussion shared half-sheet keyboard geometry",
+      "before": {
+        "height": 410,
+        "top": 434.55401611328125,
+        "bottom": 844.5540161132812,
+        "fieldBottom": 836.5540161132812,
+        "scroll": 319,
+        "backgroundTop": 81,
+        "bodyScroll": 3774
+      },
+      "after": {
+        "height": 410,
+        "top": 100,
+        "bottom": 510,
+        "fieldBottom": 502,
+        "scroll": 319,
+        "backgroundTop": 81,
+        "bodyScroll": 3774
+      }
+    },
+    {
+      "layout": "PROMENADE",
+      "test": "actual native discussion shared half-sheet keyboard geometry",
+      "before": {
+        "height": 410,
+        "top": 434.55426025390625,
+        "bottom": 844.5542602539062,
+        "fieldBottom": 836.5542602539062,
+        "scroll": 0,
+        "backgroundTop": 81,
+        "bodyScroll": 3774
+      },
+      "after": {
+        "height": 410,
+        "top": 100,
+        "bottom": 510,
+        "fieldBottom": 502,
+        "scroll": 0,
+        "backgroundTop": 81,
+        "bodyScroll": 3774
+      }
+    },
+    {
+      "layout": "CABINET",
+      "test": "actual native discussion shared half-sheet keyboard geometry",
+      "before": {
+        "height": 410,
+        "top": 434.56634521484375,
+        "bottom": 844.5663452148438,
+        "fieldBottom": 836.5663452148438,
+        "scroll": 0,
+        "backgroundTop": 138,
+        "bodyScroll": 3774
+      },
+      "after": {
+        "height": 410,
+        "top": 100,
+        "bottom": 510,
+        "fieldBottom": 502,
+        "scroll": 0,
+        "backgroundTop": 138,
+        "bodyScroll": 3774
+      }
+    },
+    {
+      "test": "pinch preserves Full, remaining finger/cancel stay, fresh touch swipe exits"
+    },
+    {
+      "test": "route unmount releases modal, inert, scroll lock and Back stack"
+    }
+  ],
+  "errors": []
+}

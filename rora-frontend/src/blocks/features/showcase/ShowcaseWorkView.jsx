@@ -1,7 +1,9 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import useDismissLayer from "../../../platform/useDismissLayer.js";
 import useModalFocus from "../../../main/mobile/useModalFocus.js";
+import useBodyScrollLock from "../../../main/mobile/useBodyScrollLock.js";
 import useShowcaseFullZoom from "./useShowcaseFullZoom.js";
 // SHOWCASE — Work detail: a gallery INSPECTION surface.
 //
@@ -62,17 +64,30 @@ function ShowcaseFullView({ work, src, onClose, returnFocus }) {
   const panel = useRef(null);
   const stage = useRef(null);
   useDismissLayer(true, onClose);
-  useModalFocus({ active: true, containerRef: panel, onEscape: onClose, returnFocus: () => returnFocus?.current || null });
-  useShowcaseFullZoom(stage);
-  return (
-    <div ref={panel} className="sw-fullview" role="dialog" aria-modal="true" aria-label={`${work.title}, full screen. Pinch or double tap to zoom.`}>
+  useModalFocus({ active: true, containerRef: panel, layerRef: panel, onEscape: onClose, returnFocus: () => returnFocus?.current || null });
+  useBodyScrollLock(true);
+  useShowcaseFullZoom(stage, onClose);
+  useLayoutEffect(() => {
+    const dialog = panel.current;
+    if (!dialog) return undefined;
+    // The body portal escapes the recipe's paint/transform containers. A real
+    // modal also outranks standing chrome without escalating z-index values.
+    const trigger = returnFocus?.current;
+    if (trigger) dialog.style.setProperty('--verse-safe-top', getComputedStyle(trigger).getPropertyValue('--verse-safe-top'));
+    dialog.showModal();
+    return () => dialog.close();
+  }, [returnFocus]);
+  return createPortal(
+    <dialog ref={panel} className="sw-fullview" aria-modal="true" tabIndex={-1}
+      aria-label={`${work.title}, full screen. Pinch or double tap to zoom.`}
+      onCancel={event => { event.preventDefault(); onClose(); }}>
       <div ref={stage} className="sw-fullview-stage">
         <ProtectedImage src={src} alt={work.title} draggable={false} {...workImageSizing(work.image)} />
       </div>
       <button type="button" className="sw-fullview-close" aria-label="Close full screen" onClick={onClose}>
         <X size={20} aria-hidden="true" />
       </button>
-    </div>
+    </dialog>, document.body
   );
 }
 

@@ -1,0 +1,29 @@
+[
+  {
+    "root": "home-rail",
+    "modal": false,
+    "parent": "sw-work",
+    "chromeInert": false,
+    "closeWidth": 44,
+    "closeCovered": false,
+    "bodyLocked": false
+  },
+  {
+    "root": "promenade",
+    "modal": false,
+    "parent": "sw-work",
+    "chromeInert": false,
+    "closeWidth": 44,
+    "closeCovered": false,
+    "bodyLocked": false
+  },
+  {
+    "root": "cabinet",
+    "modal": false,
+    "parent": "sw-work",
+    "chromeInert": false,
+    "closeWidth": 44,
+    "closeCovered": false,
+    "bodyLocked": false
+  }
+]

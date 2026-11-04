@@ -1,9 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FULL_ZOOM, clampFullZoom, zoomAbout } from '../src/blocks/features/showcase/useShowcaseFullZoom.js';
+import { FULL_ZOOM, clampFullZoom, zoomAbout, isFullViewExitSwipe } from '../src/blocks/features/showcase/useShowcaseFullZoom.js';
 
 // A 384×216 work on a 384×832 phone stage (owner, 25 Oct: the full view zooms).
 const BOX = { width: 384, height: 216, boxW: 384, boxH: 832 };
+
+test('only a deliberate right swipe exits; vertical, left, short and cancelled gestures do not', () => {
+  const start = { x: 100, y: 200 };
+  assert.equal(isFullViewExitSwipe(start, { x: 190, y: 210 }), true);
+  for (const end of [{ x: 171, y: 200 }, { x: 20, y: 200 }, { x: 190, y: 300 }]) {
+    assert.equal(isFullViewExitSwipe(start, end), false);
+  }
+  assert.equal(isFullViewExitSwipe({ ...start, cancelled: true }, { x: 300, y: 200 }), false);
+  assert.equal(isFullViewExitSwipe(null, { x: 300, y: 200 }), false);
+});
 
 test('a full-screen work zooms between 1× and 5× and never leaves its own edges', () => {
   assert.deepEqual(clampFullZoom({ scale: 0.4, x: 90, y: -40 }, BOX), { scale: 1, x: 0, y: 0 });
