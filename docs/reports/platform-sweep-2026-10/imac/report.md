@@ -1,12 +1,12 @@
 # PLATFORM-SWEEP — iMac report
 
-**Current iPhone parity: BLOCKED before build/install on 3863279d.**
-[client-parity-3863279d.md](client-parity-3863279d.md) records one failed automation
-start: Xcode timed out while enabling automation mode. Fresh account/draft/build
-preservation could not be obtained. No Rora build, install or flow action occurred.
-All 13 artifact hashes match; server trees equal reviewed 8044e7af, and the native
-Photos save description already exists. Owner phone readiness and retry are
-required. No client-parity verdict or product finding; earlier reviews carry.
+**Current iPhone parity: BLOCKED on Rora foreground, retry 2.**
+[client-parity-3863279d.md](client-parity-3863279d.md) records ready automation but
+a fresh home-screen capture and `com.apple.springboard` foreground. The explicit
+coordinator SpringBoard stop applies. No app activation, Rora build/install or
+flow action. Runner/forwards stopped. Owner must leave Rora at Main Feed and
+retry. Attempt 1's timeout is resolved; source preflight carries unchanged.
+No client-parity verdict or product finding. Earlier source reviews carry.
 
 **Current 2.2.5 server review: REVIEW-PASS on 8044e7af.**
 [server-review-8044e7af.md](server-review-8044e7af.md) accepts the final fold from

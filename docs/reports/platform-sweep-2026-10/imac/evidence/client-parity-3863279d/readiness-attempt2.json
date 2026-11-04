@@ -1,0 +1,30 @@
+{
+  "execution": "imac-mw1wlvmq-afgf3",
+  "attempt": 2,
+  "source": "3863279de129cc8d2064596fd94fad43c4373f7f",
+  "native": "d2c298e715dafa0a30bcee6260f50e8eefd36601",
+  "priorHandoff": 2001,
+  "priorDocs": "eeb84587f0f288064bf32127e322e9cb5de51e47",
+  "automationReadyAtStart": true,
+  "activeBundle": "com.apple.springboard",
+  "screenObservation": "SpringBoard home screen; Rora not foreground",
+  "screenSha256": "27c4dd41bba04af6230220bc26565f650cefc2df0dcdb3bb2b9abb052db94e84",
+  "screenPrivate": true,
+  "treeSha256": "4bbf1a681010cedd793461791ce8d9e4a96a338e8c5c0c50ab04b65e70790c93",
+  "stopAuthority": "Coordinator note for this turn: Stop cleanly on SpringBoard or a prompt you cannot clear; no Apple ID or consent taps.",
+  "freshAccountDraftPendingBuildRead": false,
+  "roraBuildAttempts": 0,
+  "roraInstallAttempts": 0,
+  "appActivations": 0,
+  "flowActions": 0,
+  "socialLedgerDelta": 0,
+  "stoppedPids": {
+    "runner": 8912,
+    "forward8100": 8910,
+    "forward9100": 8911
+  },
+  "finalAutomationStopped": true,
+  "ownerAction": "Open Rora at Main Feed and keep the iPhone awake; then admin retry imac imac-mw1wlvmq-afgf3.",
+  "fetchedAndroidBranchHead": "4f3e394402c262fc141eea1e62ec9d04590da521",
+  "pinnedSourceRetained": true
+}

@@ -1,45 +1,49 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — iPhone parity blocked before build/install
+## 1. RESUME HERE — parity retry stopped on SpringBoard
 
-PLATFORM-SWEEP r3 / imac-parity-client / imac-mw1wlvmq-afgf3 attempt 1.
-Input #1996 / 67fe1326-fdda-421e-9066-e7fce3ce943c. Exact fetched client
-3863279de129cc8d2064596fd94fad43c4373f7f; native d2c298e715dafa0a30bcee6260f50e8eefd36601.
-Last delivered handoff #1995 REVIEW-PASS server 8044e7af, documentation
-82d3d471529545d3509173804fe55806246104f0. Server fold complete; never repeat it.
-Current docs base is that same 82d3d4715. Inbox through #1998 read together.
+PLATFORM-SWEEP r3 / imac-parity-client / imac-mw1wlvmq-afgf3 attempt 2.
+Input #1996 / 67fe1326-fdda-421e-9066-e7fce3ce943c; client remains
+3863279de129cc8d2064596fd94fad43c4373f7f, native d2c298e715dafa0a30bcee6260f50e8eefd36601.
+Last delivered handoff #2001 BLOCKED, docs eeb84587f0f288064bf32127e322e9cb5de51e47.
+That is this retry's documentation base. Remote refs/current state checked and
+source branches fetched. Android advanced to 4f3e394402c262fc141eea1e62ec9d04590da521 during this turn;
+the pinned 3863279d is retained and its later delta is not consumed. Board
+#1999–2005 read together. #1999 requests scheduled
+W18 work only; it is not a defect or a new source for this pinned parity.
 
-OUTCOME: BLOCKED, no client-parity verdict. One existing WebDriverAgent start
-failed: “The test runner failed to initialize for UI testing. (Underlying Error:
-Timed out while enabling automation mode.)” No automation service, screen or
-foreground app obtained. Visible prompt/lock state UNKNOWN. No fresh account 28,
-draft/failed-action/pending-work or installed-build identity. No Rora build,
-install, app activation, tap or social action attempted; no check_go reached.
-Automation stop and final cleanup are recorded in evidence/readiness.json.
+CURRENT OUTCOME: BLOCKED on Rora foreground. UI Automation WAS ready at retry
+start; attempt 1's initialization timeout is resolved. Fresh screenshot and
+accessibility capture show the unlocked home screen; active app is
+com.apple.springboard. Coordinator explicitly says “Stop cleanly on SpringBoard
+or a prompt you cannot clear.” No activation, tap or flow attempted. No fresh
+account 28/draft/failed-action/pending-work/installed-build identity obtainable.
+No Rora build or install in either attempt; no check_go reached. Existing WDA
+runner 8912 and forwards 8910/8911 stopped; final status confirms none remain.
+No passcode/consent prompt observed. Raw screen/tree stay private; hashes only.
 
-OWNER PREREQUISITE: unlock iPhone, check Settings > Developer > Enable UI
-Automation, handle any device prompt, open Rora Main Feed and keep it awake;
-then admin retry imac imac-mw1wlvmq-afgf3. Never request/pass a passcode in text.
-On retry: inspect current device/app/board state first. This attempt built or
-installed nothing, so there is no artifact/install to replay. Complete the
-source/fixture delta review, ONE guarded ordinary composition build and ONE
-in-place install only after fresh preservation. Production is still R2.2.4 per
-coordinator; 2.2.5-dependent features must degrade gracefully.
+OWNER PREREQUISITE: open Rora at Main Feed and keep the iPhone awake; then admin
+retry imac imac-mw1wlvmq-afgf3. UI Automation was ready on this retry; do not
+misreport it as disabled. On retry inspect current device/app/board state first.
+No completed Rora build/install exists to replay. Once fresh preservation is
+available, complete source/fixture delta review, ONE guarded ordinary composition
+build and ONE in-place install. Production remains R2.2.4 per coordinator;
+2.2.5-dependent features must degrade gracefully. No production authority.
 
-C: all 13 supplied input artifact hashes verified. Client backend-logic/shared/
-rora-admin-portal/embed-worker trees equal reviewed 8044e7af. Native Info.plist
-already has NSPhotoLibraryAddUsageDescription; no native fix needed. 266 changed
-source/test paths inventoried since prior parity d90d4f01; behavioral review
-not completed and no fixture pass claimed. Android hosted/test claims remain
-supplied evidence, not independently executed here. No defect/finding/closure.
-PS-3.11 remains in_progress. W-06/PS-FUNC-IOS-741 remains physically unverified.
+Carried C: 13 input hashes verified at exact unchanged client; backend/shared/
+admin/embed-worker trees equal reviewed 8044e7af. Native Photos add description
+exists; no native fix required. 266 source/test delta paths inventoried since
+prior parity d90d4f01; behavioral review incomplete. Android test/CI claims are
+supplied evidence, not independent executions here. No finding or closure.
+PS-3.11 stays in_progress. W-06/PS-FUNC-IOS-741 physically unverified.
 
-Report client-parity-3863279d.md; evidence/client-parity-3863279d/.
-ONE handoff dedup imac-client-parity-3863279d-mw1wlvmq-readiness. Documentation
-commit is the commit containing this context. Check delivery on retry; do not
-post a duplicate. No phone/live/owner-acceptance claim. The 8044e7af fold and
-accepted earlier server facets carry; full release-source hosted CI remains
-mandatory with every required job green. W18 drafts remain after fix parity.
+Report client-parity-3863279d.md; evidence/client-parity-3863279d/,
+including readiness-attempt2.json. ONE handoff dedup
+imac-client-parity-3863279d-mw1wlvmq-a2-springboard. Documentation commit is the
+commit containing this context. Check delivery on retry; never duplicate a
+handoff or repeat a completed mutation. #1995 server 8044e7af pass carries;
+final binding fold complete. Release-source still requires every hosted job
+green. W18 work remains separately scheduled, not part of this pinned candidate.
 
 Native carry: #1869 delivered d2c298e7; implementation
 0a7ac8fc2c304bfcfe8022a7d4ca9e42eb043e30 from3d0b831ae88d4200d1f9bc29a955cfab8be63169;
@@ -52,17 +56,17 @@ at .b6-builds/platform-sweep-225-w06/Rora-225-w06-native.app.zip was built once,
 NOT installed and NOT a combined release. Do not repeat its completed build.
 Report release225-universal-links.md; evidence/release225-w06/ carries.
 
-PHONE: current automation readiness failed as above. No new Rora screen or
-preservation evidence. Historical installed/account evidence below is history
-only. The ONE final 2.2.5 parity is now authorized but awaits the owner prerequisite.
-It must include C-731, W-02, W-11, W-20/21/22/23/25/27, W-12, W-08/09 and W-06
-cold/warm bare/app link frames, plus safe areas/VoiceOver/text size. www awaits
-hosting. No Apple ID/consent/call/video taps; generated test images only.
+PHONE: retry 2 observed SpringBoard with ready automation and no Rora foreground.
+No current preservation/build proof; prior installed evidence below is history.
+The ONE final parity remains authorized, awaiting Rora Main Feed/awake state.
+Include C-731, W-02/11/20/21/22/23/25/27, W-12, W-08/09, W-06 cold/warm bare/app
+link frames and touched-screen safe areas/VoiceOver/text size. www awaits hosting.
+No Apple ID/consent/call/video taps; generated test images only.
 
 MAIN UI TOUCHED: none. SWEEP-SOCIAL ledger delta: 0. Skill: rora-iphone.
 No Rora build/install, production/env/SQL/user-email/store action. Only own
 report/context/evidence docs changed. Five inherited untracked paths preserved.
-Current blocked readiness and retry instructions supersede older next steps.
+Current SpringBoard stop supersedes attempt 1's automation timeout.
 
 ## 2. HISTORICAL installed artifact and phone — #1847, not a fresh read
 
@@ -142,7 +146,7 @@ Next, in order:
 2. Android incorporation is complete at 3863279d (#1996), with all-green hosted
    CI reported. No further fold/incorporation requested. Release-source still
    separately requires every hosted job green.
-3. Owner resolves the current automation prerequisite, then retries this task.
+3. Owner leaves Rora at Main Feed and awake, then retries this task.
    Resume ONE final iPhone parity as the current directive requires. At parity take fresh account28/draft/failed-action/pending/build
    preservation, owner-safe foreground and UI Automation readiness. Include W-02
    keyboard overlays, W-11 GIF search, W-25/W-27 Aesthetic edge Back, C-731 cold

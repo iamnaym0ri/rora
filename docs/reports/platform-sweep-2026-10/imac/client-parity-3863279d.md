@@ -5,7 +5,38 @@ Client source: `3863279de129cc8d2064596fd94fad43c4373f7f` (Android #1996).
 Native source: `d2c298e715dafa0a30bcee6260f50e8eefd36601` (iOS #1869).
 Documentation base: `82d3d471529545d3509173804fe55806246104f0`.
 
-## Outcome
+## Attempt 2 — SpringBoard stop
+
+Owner retry imac-mw1wlvmq-afgf3.a2; documentation base
+`eeb84587f0f288064bf32127e322e9cb5de51e47`; prior blocked handoff #2001 delivered.
+The source remains exact client 3863279d and native d2c298e7. Remote refs and the
+execution board were checked first. Android #1999 is scheduled W18 work, not a
+product defect or a change to this pinned parity. No Rora artifact or install
+from attempt 1 exists to replay.
+
+**BLOCKED: Rora must be left open by the owner.** Automation is now ready;
+the previous initialization timeout is resolved. A fresh native screenshot,
+accessibility capture and active-app query show `com.apple.springboard`, the
+home screen. The coordinator note explicitly requires: “Stop cleanly on
+SpringBoard or a prompt you cannot clear.” Therefore no app activation, tap,
+build or install was attempted. The screen was unlocked, but account 28,
+drafts/pending work and installed build could not be freshly verified from it.
+No passcode or consent prompt was observed.
+
+Owner action: open Rora at Main Feed and keep the phone awake, then admin retry
+imac `imac-mw1wlvmq-afgf3`. UI Automation was available on this retry; this is not
+another request to enable it. Resume fresh preservation before the single
+composition build/install. No check_go was called because no build/install was
+reached. The runner and both USB forwards were stopped; final status confirms
+all are absent. Raw home-screen capture/tree stay private; only their hashes
+and the application identity are published in `readiness-attempt2.json`.
+
+The 13 input hash checks, source tree identity and native Photos save description
+from attempt 1 carry by the unchanged exact inputs. No new source/fixture or
+physical behavior pass. All requested parity rows remain unverified. No product
+finding, native correction or social action; PS-3.11 stays in_progress.
+
+## Attempt 1 — historical automation prerequisite
 
 **BLOCKED on the owner phone prerequisite. No client-parity verdict.** One start
 of the existing WebDriverAgent runner failed. Xcode reported:
