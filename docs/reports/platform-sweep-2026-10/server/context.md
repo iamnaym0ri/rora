@@ -4,47 +4,60 @@ Read this first after a fresh session/retry. Check whether the task handoff is
 already delivered before any mutation. If work is complete, publish only the
 owed handoff and stop.
 
-## 1. RESUME HERE — 2.2.5 W-04 batch counts source checkpoint
+## 1. RESUME HERE — 2.2.5 W-04 committed action counts source checkpoint
 
-Current task `server-fix-continue`, execution `server-mw1fdk8l-qsvoe`, attempt1.
-Base/input and last delivered server-work #1903 (`7f40fd61-f146-44ca-b229-5f6ebc0c7bab`)
-= `9ef449034be442c59e41f331b8d4dda379b8ef77`. Clean start, exact remote fetched;
-10/10 input hashes match; SSH push dry-run passed. Inbox read once through1905.
-Current source is the commit containing this context; handoff owed with dedup
-`server-225-counts-mw1fdk8l`. Retry checks delivery before doing anything.
+Current task `server-fix-continue`, execution `server-mw1gm38z-yarov`, attempt1.
+Base/input and last delivered server-work #1908 (`fe8357f9-17b4-40dc-9603-4af481eff8b8`)
+= `d8b5268f7d1a9431cd769a35f304d41435989e6f`. Clean start, exact remote fetched,
+SSH push dry-run passed,10/10 input hashes match. Inbox read once through1909;
+1908 delivered. Current source is the commit containing this context; handoff
+owed with dedup `server-225-count-outcomes-mw1gm38z`. Retry checks delivery first.
 
-NEW: W-04 / PS-FUNC-API-076 OPEN/partial. Bounded GET /rora/main/content/counts
-source implemented with auth/rate/no-store; Main/Verse reference authority before
-and after one service-only aggregate, opaque null, failed read503, never zero.
-Optional accessOnly projection and failOnUnavailable moderation opt-in preserve
-existing callers. Migration36 new read helper only, no table/row/RLS rewrite.
-Applied ONLY disposable; runtime service_role, ACL denial, nonempty rollback/
-reapply and concurrency proved. Rollback revokes execute and retains all data.
-Owner grant must apply36 before API; postgrant catalog+runtime read required.
-READ ONLY rora_audit_ro catalog:4 functions+4 dependencies,71 columns,21 indexes,
-21 constraints; helper absent live. No backend .env access or production writes.
-38 Vitest/16 PG17/12 contract probes(44 examples) pass. Six captured SQL authority
-definitions; ban edge and API IO isolated. No full restore/performance/live claim.
+NEW: PS-FUNC-API-076/W-04 server scope FIXED-UNVERIFIED. Main/V2/legacy Verse
+likes and comment create/edit/delete, native Reader/Showcase discussion, existing
+main_comment/main_comment_edit status/cancel committed results carry current
+counts. All receipt branches keep their outcomes; no resend for optional count
+failure. Counts read failure => same success plus counts:null/countsUnavailable;
+legacy likeCount/payload.like_count null, never stale cache or fabricated zero.
+Opaque unreadable counts:null has no reason/flag; author-held rendering unchanged.
+Legacy cache maintenance failures after commit now log safely without rejecting
+the action. Initial like read errors stop before writes. Native work.id is the
+canonical count target. No new permission, SQL, receipt/idempotency or moderation
+semantics. Like toggles still have no new idempotency guarantee.
 
-NEXT: actor like/comment create/edit/delete fresh/replayed responses need counts
-and countsUnavailable without turning committed writes into retryable failures.
-Start mainContentService/model, feedInteractionService, verseService and native
-Reader/Showcase discussion paths; preserve receipt-first behavior. Batch helper
-is ready; do not claim allW-04 complete. Contract walkthrough-2026-11-04.3 only
-clarifies top-level comments/current rows and persisted share total (external
-shares have no event rows), plus batch/actor implementation status. Counts null
-for own held Main references does not change author rendering or expose holds.
-Two own bindings refreshed,357valid; activationfalse. Full legal readiness
-guard still NOT READY for unchanged activation prerequisites/selection/evidence;
-no source hash mismatch. No client fold or edits.
+Contract walkthrough-2026-11-04.4 clarifies nullable like aliases, result envelope,
+receipt freshness and client keep-last-known/quiet batch refresh. Other package
+sections unchanged; overall pending status retained.223/223 Vitest (38 new) in9
+files, plus10/10 participation gates, and12/12 contract probes(47 examples) PASS. Report and evidence:
+release-2-2-5-count-outcomes.md / evidence/release-2-2-5-count-outcomes/.
+Three own bindings refreshed;357 valid; activationfalse, non-binding legal
+fields unchanged. Full readiness NOT READY for carried prerequisites/selection/
+evidence; no source mismatch. No client fold; final cumulative request due.
 
-Grouped Android#1902 source1605c2745cc68a6fb0d465e17fa913c2d19e2778 preview/creator
-work and start#1904 read together; no new contract request. Intermediate bindings
-wait for final cumulative request (FeedSection plus VerseGenerateFlow hash
- af27fb2cef5399fa5f36b110994ec64d0940f5743d6c036e10f2f79ff9bb8e8d).
-Full current report release-2-2-5-counts.md; evidence same-name folder. No build,
-install, deploy, env, email, social or production write. MAIN UI TOUCHED:none.
-Skills:none. Live/phones remainR2.2.4. The paragraphs below carry prior evidence.
+NEXT W-05 public crawler cards, W-06 direct200 JSON incl www, then W-09/22/24/26,
+C-PRIV/P3s; calls/E2EE groundwork OFF last. W-04 client integration and combined
+live/installed proof remain, not server handler implementation. Verse-card and
+board/Verse counts remain later P3; do not confuse their IDs with post IDs.
+
+Grouped Android1906 source4d968d4da6a3830da78cf87ba818b6d969b8c41f carries W-14
+About setup and adopted W-10 UpcomingPolicy summary; peer receipt only, not a
+fresh source review.1907 start also read. Ship summary with server notices; fold
+FINAL cumulative client binding request, not intermediate changes. No new server
+contract request. Live/phones remainR2.2.4, final parity still required.
+No build/install/deploy/env/email/social/production read or write. MAIN UI TOUCHED:
+none. SWEEP-SOCIAL delta0; skills:none. Preservation unchanged.
+
+### Carried W-04 batch reader checkpoint (#1908)
+
+Bounded GET /rora/main/content/counts, auth/rate/no-store; Main/Verse authority
+before/after current aggregate, opaque null and failure503. Migration36 helper
+only, no table/data rewrite; ONLY disposable applied.16 PG17 and38 previous
+Vitest proofs carry, plus live read-only catalog rora_audit_ro (helper absent).
+Owner grant must apply36 before API, verify catalog and runtime service_role read.
+Forward SHA25bbd14436e6cba59186ebbeba20d25c5051fbfcd9892334e3fe8bdc0f93d95c.
+Rollback retains all data/helper and revokes execute; API rollback first.
+Top-level comment/current-like counts; shares persisted total. No scale/phone
+claim. Full grant details release-2-2-5-counts.md; no SQL change this turn.
 
 ### Carried W-10 wording checkpoint (#1903)
 
@@ -52,7 +65,7 @@ NEW COORDINATOR DECISION (review of ea4014ff): PASS for migration35/provider-onl
 Hub delivery. DO NOT implement five comment GIF routes (no comment picker),
 or mixed Hub provider isolation this release. Mixed Hub messages keep ordinary
 assessment for ALL media, now separately carried P3 PS-FUNC-API-075. This replaces
-all older requests below to implement comments/mixed Hub. Next work is W-04.
+all older requests below to implement comments/mixed Hub. W-04 server work now complete above.
 
 PS-FUNC-API-073/W-10: server scope FIXED-UNVERIFIED, no live/installed claim.
 Catalog adds provider-gifs-privacy (current/upcoming privacy) and provider-gifs-terms
@@ -143,10 +156,10 @@ No fabricated assessment. Migration33 builds on these checkpoints; do not redo u
 - Prior contract walkthrough-2026-11-04.2 corrected W-10 scope (.3 above); no client
   binding request folded. Legal activation and Vercel deployment guards remain false.
 
-## 2. Next step — W-04, then remaining package
+## 2. Next step — W-05, then remaining package
 
-1. W-04 counts: batch route/migration36 source complete; wire fresh like/comment
-   outcomes and replay/read-failure semantics next, then client quiet polling.
+1. W-04 server batch/actor outcomes source complete above; client quiet polling,
+   review and combined release/installed verification remain. Continue W-05.
    Do not redo W-10 or build withdrawn comment routes/mixed Hub isolation.
    W-15 server source is ready; client card/panel rendering proof remains.
 2. W-05 crawler cards: public/released/live only; generic otherwise. W-06 direct
@@ -170,7 +183,7 @@ No fabricated assessment. Migration33 builds on these checkpoints; do not redo u
    counts,061 route-less logs.075 is specifically deferred beyond2.2.5.
 5. LAST call mute/deafen/camera and1:1 hang-up; one setup endpoint; encryption
    groundwork OFF. Calls encrypted in transit/not recorded; DMs server-readable.
-6. Android applies provider-gif-copy-request.json; fold final cumulative bindings
+6. Android1906 reports provider-gif-copy-request.json adopted; fold final cumulative bindings
    at the client-source cadence. New routes remain disabled on old R. Review and
    release wording with GIF behavior; no v2 activation/date change or email.
 

@@ -1,3 +1,4 @@
+import { adjustPostCounterAfterCommit } from "./postCounterCache.js";
 import { insertOperationRow } from "../reliability/operationIdentity.js";
 /**
  * Main Content Model
@@ -125,12 +126,14 @@ export async function getContentById(postId) {
 
 export async function toggleLike({ postId, userId }) {
   // Check existing like
-  const { data: existing } = await supabase
+  const { data: existing, error: likeReadError } = await supabase
     .from("rora_post_likes")
     .select("post_id")
     .eq("post_id", postId)
     .eq("user_id", userId)
     .maybeSingle();
+
+  if (likeReadError) throw likeReadError;
 
   let liked;
 
@@ -142,7 +145,7 @@ export async function toggleLike({ postId, userId }) {
       .eq("user_id", userId);
     if (delErr) throw delErr;
 
-    await supabase.rpc("adjust_post_counter", {
+    await adjustPostCounterAfterCommit({
       p_post_id: postId,
       p_column: "like_count",
       p_delta: -1,
@@ -154,7 +157,7 @@ export async function toggleLike({ postId, userId }) {
       .insert({ post_id: postId, user_id: userId });
     if (insErr) throw insErr;
 
-    await supabase.rpc("adjust_post_counter", {
+    await adjustPostCounterAfterCommit({
       p_post_id: postId,
       p_column: "like_count",
       p_delta: 1,
@@ -162,13 +165,8 @@ export async function toggleLike({ postId, userId }) {
     liked = true;
   }
 
-  const { data: updated } = await supabase
-    .from("rora_posts")
-    .select("like_count")
-    .eq("id", postId)
-    .maybeSingle();
-
-  return { liked, like_count: updated?.like_count || 0 };
+  // The response service supplies the reader-scoped current aggregate.
+  return { liked, like_count: null };
 }
 
 // ─── Interactions (comments) ────────────────────────────────────
@@ -192,7 +190,7 @@ export async function createInteraction({ postId, userId, text, parentCommentId,
 
   // Increment comment_count for top-level comments
   if (!parentCommentId) {
-    await supabase.rpc("adjust_post_counter", {
+    await adjustPostCounterAfterCommit({
       p_post_id: postId,
       p_column: "comment_count",
       p_delta: 1,

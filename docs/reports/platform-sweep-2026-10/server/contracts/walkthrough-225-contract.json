@@ -1,6 +1,6 @@
 {
   "contract": "walkthrough-225",
-  "version": "walkthrough-2026-11-04.3",
+  "version": "walkthrough-2026-11-04.4",
   "status": "CONTRACT_ONLY_IMPLEMENTATION_PENDING",
   "baselineCommit": "e3465cd9caacbdc515634e5e6e85c440ac25cac8",
   "report": "../release-2-2-5-contracts.md",
@@ -124,7 +124,23 @@
       "commentCount": "Current top-level comment rows only, excluding held, removed, pending-review, blocked or lifecycle-hidden comments; replies do not increment the existing post counter.",
       "shareCount": "Current persisted post share total, including external shares with no individual event row. Not an enumeration of visible sharing actors.",
       "heldAuthor": "This counts route follows Main reference visibility; counts:null also for author-held posts, without changing own-post rendering or exposing a review reason.",
-      "implementation": "Batch route source/disposable-proven; mutation additions still pending. New route unavailable on old release."
+      "implementation": "Batch route and successful/replayed post like/comment response additions source-proven. Migration36 disposable-proven only; unavailable on old release. Client integration and live/installed proof follow the combined release."
+    },
+    "mutationSemantics": {
+      "surfaces": [
+        "Main post like/unlike and comment create/edit/delete",
+        "V2 Main/Verse post like/unlike and comment create; edits/deletes delegate to Main",
+        "Legacy Verse post like/unlike and comment create/edit/delete",
+        "Reader and Showcase native discussion create/edit/delete",
+        "Existing main_comment/main_comment_edit committed recovery results"
+      ],
+      "envelope": "Existing HTTP status, liked, interaction/comment, receipt and trace fields retained. counts and optional countsUnavailable are top-level; action-status/cancel committed recovery puts them inside result.",
+      "legacyLikeCount": "Existing likeCount and payload.like_count agree with counts.likeCount when available, otherwise null. Null is unknown, never zero.",
+      "afterCommitFailure": "Keep successful response and existing receipt fields; counts:null, countsUnavailable:true. Do not retry the mutation because the count read failed. Refresh only the batch read.",
+      "opaqueNull": "Unreadable/missing/withheld reference yields counts:null without countsUnavailable or a reason; do not infer a moderation state or alter own-post rendering.",
+      "replay": "Read current counts on every existing receipt replay/status; do not replay writes, notifications, moderation or cache increments.",
+      "client": "Preserve last known totals on null/unavailable; use finite values including real zero when present. Coalesce visible canonical IDs and refresh quietly; discard stale responses. Do not add new success/error toasts for this optional read.",
+      "scope": "Canonical post interactions only. Verse-card comments and board/Verse totals remain the separate P3 item. Existing unkeyed like toggles gain no new idempotency guarantee."
     }
   },
   "publicShare": {

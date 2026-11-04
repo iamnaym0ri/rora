@@ -1,3 +1,4 @@
+import { withPostMutationCounts } from "../../roraArch/services/postMutationCounts.js";
 import { filterRecipePublicationRows, getRecipePublicationReview } from "./recipePublicationRead.js";
 import { assertNativeDiscussionNotMuted, createNativeDiscussionRow, readNativeDiscussionMute } from "./discussionOperation.js";
 import { discussionReplyPreview, readDiscussionReplies } from "./nativeDiscussionReplies.js";
@@ -1528,7 +1529,7 @@ export async function createReaderDiscussionComment({ verseId, userId, workId, t
   }).catch((moderationError) => logger.error({ err: moderationError, context: "reader.comment.moderation" }, "Reader comment moderation hook failed"));
   const profiles = await loadProfileMap(context, [row.verse_subaccount_id]);
   profiles.viewerUserId = context.userId;
-  return { comment: projectReaderComment(row, profiles) };
+  return withPostMutationCounts({ comment: projectReaderComment(row, profiles) }, work.id, context.userId);
 }
 
 export async function mutateReaderDiscussionComment({ verseId, userId, workId, commentId, operation, text = null }) {
@@ -1551,13 +1552,13 @@ export async function mutateReaderDiscussionComment({ verseId, userId, workId, c
   if (mutation.outcome === "not_found") {
     throw new ReaderRuntimeError("READER_COMMENT_NOT_FOUND", "Comment not found.", 404);
   }
-  if (operation === "delete") return { deleted: true, commentId: String(id) };
+  if (operation === "delete") return withPostMutationCounts({ deleted: true, commentId: String(id) }, work.id, context.userId);
   moderateSharedContent("comment", mutation.result, {
     originArch: "verse", verseType: context.verse.template_key, verseId: context.verseId,
   }).catch((error) => logger.error({ err: error, context: "reader.comment.edit.moderation" }, "Reader edited-comment moderation failed"));
   const profiles = await loadProfileMap(context, [mutation.result.verse_subaccount_id]);
   profiles.viewerUserId = context.userId;
-  return { comment: projectReaderComment(mutation.result, profiles) };
+  return withPostMutationCounts({ comment: projectReaderComment(mutation.result, profiles) }, work.id, context.userId);
 }
 
 function normalizeMutationInput(operation, body) {

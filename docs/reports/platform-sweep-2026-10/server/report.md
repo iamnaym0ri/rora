@@ -664,3 +664,19 @@ applied only disposable, runtime service_role proven, data-retaining ACL rollbac
 and reapply proven. Two own legal bindings refreshed; activation staysfalse.
 Full report release-2-2-5-counts.md and evidence/release-2-2-5-counts/. No Main UI,
 phone/social, production write, deploy, env change or email. Source/fixture only.
+
+
+## 2.2.5 W-04 committed action counts — server-fix-continue
+
+PS-FUNC-API-076/W-04 server scope FIXED-UNVERIFIED. Successful/replayed post
+like/comment handlers and receipt recovery return fresh authorized counts.
+Counts/cache read failure cannot turn a committed action into a retryable error;
+counts:null/countsUnavailable:true, legacy like-count aliases null. Main/V2,
+legacy Verse and Reader/Showcase paths covered, safe persona/receipt fields kept.
+walkthrough-2026-11-04.4 specifies null handling and quiet client refresh.
+223 focused Vitest tests (38 new),10 participation gates,12 contract probes/47 examples pass. Migration36
+and previous PG/catalog evidence carry unchanged; no new SQL or production read.
+Three own bindings refreshed,357 valid, activationfalse. Client integration and
+review/release/live/installed proof pending. No Main UI/social delta or production
+action. Report release-2-2-5-count-outcomes.md; evidence same-name folder; resume
+context.md. Next W-05, then package order; calls/E2EE OFF last. Skills:none.

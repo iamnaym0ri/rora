@@ -1,3 +1,4 @@
+import { withPostMutationCounts } from "../roraArch/services/postMutationCounts.js";
 import { isFirstGenerationVerse, hasExistingFirstGenerationAccess } from "./shared/firstGenerationAdmission.js";
 import { summarizeSetup } from "./recipes/setupSummary.js";
 import { LIBRARY_SHELF_KEYS } from "../roraArch/contracts/librarySections.js";
@@ -15264,11 +15265,11 @@ export async function likeVersePost(req, res) {
       });
     }
 
-    return res.status(200).json({
+    return res.status(200).json(await withPostMutationCounts({
       message: payload.liked ? "Post liked" : "Post unliked",
       payload,
       traceId,
-    });
+    }, postId, userId, req.viewerEligibility));
   } catch (err) {
     logError({ traceId, where: "likeVersePost.unhandled", req, err });
     return sendError(res, traceId, 500, "Failed to toggle like");
@@ -15496,7 +15497,7 @@ export async function createVersePostComment(req, res) {
       });
     }
 
-    return res.json({ comment: item, traceId });
+    return res.json(await withPostMutationCounts({ comment: item, traceId }, postId, userId, req.viewerEligibility));
   } catch (err) {
     logError({ traceId, where: "createVersePostComment.unhandled", req, err });
     return sendError(res, traceId, 500, "Internal server error");
@@ -15537,14 +15538,14 @@ async function mutateVersePostComment(req, res, operation) {
       return res.status(400).json({ error: "Comment text required", traceId });
     }
     if (operation === "delete") {
-      return res.json({ deleted: true, commentId, traceId });
+      return res.json(await withPostMutationCounts({ deleted: true, commentId, traceId }, postId, userId, req.viewerEligibility));
     }
 
     moderateComment(mutation.result, "verse").catch((error) => logger.error(
       { err: error, context: "verse.editComment.moderation", commentId, traceId },
       "Verse comment moderation hook failed after edit"
     ));
-    return res.json({ comment: mutation.result, traceId });
+    return res.json(await withPostMutationCounts({ comment: mutation.result, traceId }, postId, userId, req.viewerEligibility));
   } catch (err) {
     logError({ traceId, where: `mutateVersePostComment.${operation}`, req, err });
     return sendError(res, traceId, 500, `Failed to ${operation} comment`);

@@ -1446,18 +1446,19 @@
     "workstream": "B",
     "surface": "api",
     "title": "W-04 post counters need current authorized reads and fresh mutation responses",
-    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-04 directive306, pinned 3 November 2026; walkthrough-2026-11-04.3 counts contract",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-04 directive306, pinned 3 November 2026; walkthrough-2026-11-04.4 counts contract",
     "severity": "P2",
     "evidence": [
       "Source: mainContentModel.js:145-171 updates the cached like counter separately then reads it with a zero fallback; createInteraction increments cached top-level comments. Not live request correlation.",
       "release-2-2-5-counts.md: batch count route implemented with existing Main/Verse authority before/after read, access-only projection and strict failure handling. 38 Vitest checks pass; no live/installed claim.",
-      "evidence/release-2-2-5-counts/postgres.txt:16/16 disposable PG17 checks using actual migration36 + six captured dependencies; service_role read, privacy negatives, stale-cache controls, concurrent commit, nonempty rollback/reapply. Live catalog read only; migration not applied live."
+      "evidence/release-2-2-5-counts/postgres.txt:16/16 disposable PG17 checks using actual migration36 + six captured dependencies; service_role read, privacy negatives, stale-cache controls, concurrent commit, nonempty rollback/reapply. Live catalog read only; migration not applied live.",
+      "release-2-2-5-count-outcomes.md: actual successful/replayed Main, V2, Verse and native discussion handlers return current reader-scoped counts; optional read/cache failures preserve successful commits. 223/223 focused Vitest (38 new),12/12 contract probes/47 examples. Source/fixture only; no live or installed claim."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "W-04"
     ],
-    "proposed_fix": "Partial: authorized bounded GET count route source-proven. Next wire fresh counts on every successful/replayed like/comment mutation outcome and countsUnavailable on postcommit read failure without turning a committed action into a retry. Quiet client polling and live/installed verification follow combined2.2.5. Share count remains persisted aggregate, not an enumeration of visible sharers.",
+    "proposed_fix": "Server scope implemented: authorized batch reads and fresh counts on post like/comment success/replay/status; optional read failure preserves success with counts:null/countsUnavailable:true, nullable legacy like-count alias. Client retains last known totals and polls quietly while visible. Independent review, combined migration36/API/client release and installed/live verification remain. Verse-card and board/Verse totals are the separate P3 scope; share count remains persisted aggregate.",
     "owner_decision_needed": false
   }
 ]

@@ -76,6 +76,10 @@ check('counts fixtures distinguish committed action/read failure and unreadable 
   assert.equal(byId('actor-counts').response.likeCount, byId('actor-counts').response.counts.likeCount);
   assert.equal(byId('committed-count-read-failed').response.committed, true);
   assert.equal(byId('committed-count-read-failed').expected.resend, false);
+  assert.equal(byId('actor-like-count-read-failed').response.likeCount, null);
+  assert.equal(byId('actor-like-count-read-failed').expected.resend, false);
+  assert.equal(Object.hasOwn(byId('actor-counts-opaque').response, 'countsUnavailable'), false);
+  assert.equal(byId('comment-status-fresh-counts').expected.additionalWrites, 0);
   const entries = byId('batch-counts-private-or-missing').response.items;
   assert.equal(entries[1].counts, null);
   assert.deepEqual(Object.keys(entries[1]), Object.keys(entries[2]));

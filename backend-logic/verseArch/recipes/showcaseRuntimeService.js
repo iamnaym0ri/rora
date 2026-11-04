@@ -1,3 +1,4 @@
+import { withPostMutationCounts } from "../../roraArch/services/postMutationCounts.js";
 import { projectMediaUrl } from "../../mediaArch/mediaProjection.js";
 import { toRosterMediaDescriptor, PROFILE_MEDIA_RENDITIONS } from "../channelHub/profile/profileMedia.js";
 import { filterRecipePublicationRows, getRecipePublicationReview } from "./recipePublicationRead.js";
@@ -1909,7 +1910,7 @@ export async function createShowcaseDiscussionComment({ verseId, userId, workId,
 
   const authors = await loadCommentAuthors(context, [row.verse_subaccount_id]);
   authors.viewerUserId = context.userId;
-  return { comment: projectShowcaseComment(row, authors) };
+  return withPostMutationCounts({ comment: projectShowcaseComment(row, authors) }, work.id, context.userId);
 }
 
 export async function mutateShowcaseDiscussionComment({ verseId, userId, workId, commentId, operation, text = null }) {
@@ -1932,13 +1933,13 @@ export async function mutateShowcaseDiscussionComment({ verseId, userId, workId,
   if (mutation.outcome === "not_found") {
     throw new ShowcaseRuntimeError("SHOWCASE_COMMENT_NOT_FOUND", "Comment not found.", 404);
   }
-  if (operation === "delete") return { deleted: true, commentId: String(id) };
+  if (operation === "delete") return withPostMutationCounts({ deleted: true, commentId: String(id) }, work.id, context.userId);
   moderateSharedContent("comment", mutation.result, {
     originArch: "verse", verseType: context.verse.template_key, verseId: context.verseId,
   }).catch((error) => logger.error({ err: error, context: "showcase.comment.edit.moderation" }, "Showcase edited-comment moderation failed"));
   const authors = await loadCommentAuthors(context, [mutation.result.verse_subaccount_id]);
   authors.viewerUserId = context.userId;
-  return { comment: projectShowcaseComment(mutation.result, authors) };
+  return withPostMutationCounts({ comment: projectShowcaseComment(mutation.result, authors) }, work.id, context.userId);
 }
 
 // ── Work views ───────────────────────────────────────────────────────────────

@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 const h = vi.hoisted(() => ({ recipe: 'reader', member: true, renditionAllowed: true, profile: {}, rows: {}, writes: 0, commentProjection: row => row, previews: [], failCommentRead: false, reads: [] }));
+vi.mock('../roraArch/services/postCountsService.js', () => ({ postCounts: { read: async (ids, userId) => {
+  h.countsReads.push({ ids, userId });
+  if (h.countsFail) throw new Error('isolated counts failure');
+  return { items: ids.map(postId => ({ postId, counts: { postId, likeCount: 3, commentCount: h.total, shareCount: 0, measuredAt: '2026-11-04T00:00:00.000Z' } })) };
+} } }));
 vi.mock('../shared/supabaseAdmin.js', () => ({ supabaseAdmin: {} }));
 vi.mock('../verseArch/designStudio/designStudioService.js', () => ({ designStudioService: {} }));
 vi.mock('../shared/db.js', () => ({ supabase: {
@@ -57,6 +62,7 @@ const resourceId = '12345678-1234-4234-8234-123456789abc';
 const args = { verseId: 41, userId: 8, workId: 100, text: 'Native reply' };
 beforeEach(() => {
   h.member = true; h.renditionAllowed = true; h.writes = 0; h.commentProjection = row => row;
+  h.countsReads = []; h.countsFail = false; h.total = 1;
   h.previews = []; h.failCommentRead = false; h.reads = [];
   h.rows = {
     verse_sub_accounts: [{ id: 18, user_id: 8, verse_id: 41, profiledata: { displayName: 'Native persona', pfp: { resourceId, renditionKey: 'avatar.sq' } } }],
@@ -236,4 +242,30 @@ test('Batch3 Reader preview retains RPC selection and order while filtering the 
   expect(preview.map(row => row.id)).toEqual(['91', '90']);
   expect(preview[0]).toMatchObject({ text: '', editedAt: '2026-10-14T00:04:00Z', _moderation: { viewerVisibility: 'stripped' } });
   expect(JSON.stringify(preview)).not.toContain('private body');
+});
+
+
+test.each(['reader', 'showcase_wall'].flatMap(recipe => ['create', 'edit', 'delete', 'replay'].map(action => ({ recipe, action }))))(
+  'W-04 $recipe $action returns fresh counts under canonical work identity, including read failure', async ({ recipe, action }) => {
+    h.recipe = recipe;
+    const create = recipe === 'reader' ? createReaderDiscussionComment : createShowcaseDiscussionComment;
+    const mutate = recipe === 'reader' ? mutateReaderDiscussionComment : mutateShowcaseDiscussionComment;
+    if (action === 'replay') h.rows.rora_comments[0].operationReplayed = true;
+    const execute = () => ['create','replay'].includes(action) ? create(args) : mutate({ ...args, commentId: 90, operation: action });
+    const first = await execute();
+    expect(first.counts).toMatchObject({ postId: '100', commentCount: 1 });
+    expect(h.countsReads).toEqual([{ ids: ['100'], userId: 8 }]);
+    if (action === 'delete') expect(first).toMatchObject({ deleted: true, commentId: '90' });
+    else expect(first.comment.author.subaccountId).toBe('18');
+    h.total = 7;
+    expect((await execute()).counts.commentCount).toBe(7);
+    h.countsFail = true;
+    expect(await execute()).toMatchObject({ counts: null, countsUnavailable: true });
+  },
+);
+test.each(['reader', 'showcase_wall'])('W-04 %s denied authority never queries post counts', async recipe => {
+  h.recipe = recipe; h.member = false;
+  const create = recipe === 'reader' ? createReaderDiscussionComment : createShowcaseDiscussionComment;
+  await expect(create(args)).rejects.toMatchObject({ httpStatus: 404 });
+  expect(h.countsReads).toEqual([]); expect(h.writes).toBe(0);
 });

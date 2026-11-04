@@ -29,6 +29,15 @@ const world = vi.hoisted(() => {
   return { tables: {}, failing: new Set(), blocked: new Set(), settings: new Map(), calls: [] };
 });
 
+vi.mock('../roraArch/services/postCountsService.js', () => ({ postCounts: { read: async (ids, userId) => {
+  world.countsReads.push({ ids, userId });
+  if (world.countsFail) throw new Error('isolated counts failure');
+  return { items: ids.map(postId => ({ postId, counts: { postId, likeCount: 3, commentCount: 4, shareCount: 0, measuredAt: '2026-11-04T00:00:00.000Z' } })) };
+} } }));
+vi.mock('../shared/commentMutationModel.js', () => ({ mutateOwnedComment: async ({ commentId, postId, userId, text, operation }) => {
+  world.mutations++;
+  return { outcome: operation === 'delete' ? 'deleted' : 'updated', result: { id: commentId, post_id: postId, user_id: userId, text } };
+} }));
 // ── An in-memory PostgREST double: the chain methods the real model code uses, nothing else. ──
 vi.mock("../shared/db.js", () => {
   const cmp = (a, b) => (a === b ? 0 : a == null ? 1 : b == null ? -1 : a < b ? -1 : 1);
@@ -160,6 +169,7 @@ vi.mock("../verseArch/verseModel.js", async (importOriginal) => {
     // The comment rows of a post as the comment RPC returns them (no reader rule of its own: the handler decides).
     getInteractionsForPost: vi.fn(async ({ postId }) => (world.tables.rora_comments || []).filter((c) => String(c.post_id) === String(postId))),
     createInteraction: vi.fn(async ({ postId, userId, text }) => ({ id: 99001, post_id: Number(postId), user_id: userId, text, created_at: T(50) })),
+    toggleLike: vi.fn(async () => { world.mutations++; return { liked: false, like_count: 999 }; }),
     hasUserLikedPost: vi.fn(async () => false),
     batchInsertImpressions: vi.fn(async () => {}),
     upsertEmbeddingJob: vi.fn(async () => {}),
@@ -252,7 +262,7 @@ const list = (viewer, target, scope = PRE, query = {}) => call(verseService.getS
 const ids = (rows) => (rows || []).map((p) => Number(p.id));
 
 const fixture = {};
-beforeEach(seed);
+beforeEach(() => { seed(); world.countsReads = []; world.countsFail = false; world.mutations = 0; });
 
 describe("PS-SEC-API-071: another viewer of a persona's posts gets only what the feed and Post Focus give", () => {
   test("predefined: another member gets only released public posts; page and total count readable posts only", async () => {
@@ -716,5 +726,31 @@ describe("R222-A1/A2 held-post reads: the author reads every own post (#286)", (
     }, null, 1) + "\n";
     if (process.env.RORA_WRITE_FIXTURE === "1") fs.writeFileSync(path, body);
     expect(fs.readFileSync(path, "utf8")).toBe(body);
+  });
+});
+
+
+describe('W-04 legacy Verse mutation responses', () => {
+  test.each(['like', 'create', 'edit', 'delete'])('%s carries fresh counts and preserves success when counts fail', async action => {
+    const handler = { like: verseService.likeVersePost, create: verseService.createVersePostComment,
+      edit: verseService.editVersePostComment, delete: verseService.deleteVersePostComment }[action];
+    const execute = () => call(handler, { viewer: PA, params: { postId: '5001', commentId: '3000' }, body: { text: '[sweep-test] fixture' } });
+    const result = await execute();
+    expect(result.statusCode).toBe(200);
+    expect(result.body.counts).toMatchObject({ postId: '5001', likeCount: 3, commentCount: 4 });
+    if (action === 'like') expect(result.body.payload).toMatchObject({ liked: false, like_count: 3 });
+    if (action === 'delete') expect(result.body.deleted).toBe(true);
+    expect(world.countsReads).toEqual([{ ids: ['5001'], userId: A }]);
+    world.countsFail = true;
+    const failedRead = await execute();
+    expect(failedRead.statusCode).toBe(200);
+    expect(failedRead.body).toMatchObject({ counts: null, countsUnavailable: true });
+    if (action === 'like') expect(failedRead.body.payload.like_count).toBeNull();
+  });
+  test('unreadable post rejects comment before mutation or counts read', async () => {
+    const { createInteraction } = await import('../verseArch/verseModel.js'); createInteraction.mockClear();
+    const result = await call(verseService.createVersePostComment, { viewer: PB, params: { postId: '5002' }, body: { text: '[sweep-test] denied' } });
+    expect(result.statusCode).toBe(404); expect(createInteraction).not.toHaveBeenCalled();
+    expect(world.countsReads).toEqual([]);
   });
 });

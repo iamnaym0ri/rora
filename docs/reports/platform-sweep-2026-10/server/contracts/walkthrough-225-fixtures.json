@@ -1,5 +1,5 @@
 {
-  "contractVersion": "walkthrough-2026-11-04.3",
+  "contractVersion": "walkthrough-2026-11-04.4",
   "evidenceClass": "DESIRED_CONTRACT_EXAMPLES_NOT_IMPLEMENTATION_PROOFS",
   "syntheticOnly": true,
   "cases": [
@@ -331,10 +331,15 @@
       "id": "committed-count-read-failed",
       "section": "counts",
       "response": {
-        "liked": true,
         "committed": true,
         "counts": null,
-        "countsUnavailable": true
+        "countsUnavailable": true,
+        "operationId": "00000000-0000-4000-8000-000000000021",
+        "interaction": {
+          "id": 910002,
+          "postId": 910001,
+          "text": "[sweep-test] committed fixture"
+        }
       },
       "expected": {
         "resend": false,
@@ -736,6 +741,60 @@
         "providerExemption": false,
         "finding": "PS-FUNC-API-075",
         "state": "deferred"
+      }
+    },
+    {
+      "id": "actor-like-count-read-failed",
+      "section": "counts",
+      "response": {
+        "liked": true,
+        "likeCount": null,
+        "counts": null,
+        "countsUnavailable": true
+      },
+      "expected": {
+        "resend": false,
+        "keepLastKnownCounts": true
+      }
+    },
+    {
+      "id": "actor-counts-opaque",
+      "section": "counts",
+      "response": {
+        "deleted": true,
+        "commentId": 910002,
+        "counts": null
+      },
+      "expected": {
+        "exposesReason": false,
+        "keepLastKnownCounts": true
+      }
+    },
+    {
+      "id": "comment-status-fresh-counts",
+      "section": "counts",
+      "response": {
+        "state": "committed",
+        "committed": true,
+        "operationId": "00000000-0000-4000-8000-000000000021",
+        "result": {
+          "interaction": {
+            "id": 910002,
+            "postId": 910001,
+            "text": "[sweep-test] committed fixture"
+          },
+          "counts": {
+            "postId": "910001",
+            "likeCount": 2,
+            "commentCount": 4,
+            "shareCount": 1,
+            "measuredAt": "2026-11-04T00:00:00.000Z"
+          }
+        }
+      },
+      "expected": {
+        "additionalWrites": 0,
+        "usesCurrentCounts": true
       }
     }
   ]

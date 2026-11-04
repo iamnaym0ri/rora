@@ -1,3 +1,5 @@
+import { withPostMutationCounts } from "./postMutationCounts.js";
+import { adjustPostCounterAfterCommit } from "../models/postCounterCache.js";
 import { buildSharedPostRoute } from "../contracts/sharedPostTarget.js";
 import { projectVerseComments } from './verseCommentProjection.js';
 import { reliableCommentAccess } from '../reliability/reliableCommentAccess.js';
@@ -186,12 +188,14 @@ export async function toggleLikeV2(req, res) {
     const subaccountId = seat.subaccountId;
 
     // Check if like already exists (PK is post_id + user_id)
-    const { data: existing } = await supabase
+    const { data: existing, error: likeReadError } = await supabase
       .from("rora_post_likes")
       .select("post_id")
       .eq("post_id", postId)
       .eq("user_id", userId)
       .maybeSingle();
+
+    if (likeReadError) throw likeReadError;
 
     let liked;
 
@@ -204,7 +208,7 @@ export async function toggleLikeV2(req, res) {
         .eq("user_id", userId);
       if (delErr) throw delErr;
 
-      await supabase.rpc("adjust_post_counter", {
+      await adjustPostCounterAfterCommit({
         p_post_id: postId,
         p_column: "like_count",
         p_delta: -1,
@@ -221,22 +225,13 @@ export async function toggleLikeV2(req, res) {
         });
       if (insErr) throw insErr;
 
-      await supabase.rpc("adjust_post_counter", {
+      await adjustPostCounterAfterCommit({
         p_post_id: postId,
         p_column: "like_count",
         p_delta: 1,
       });
       liked = true;
     }
-
-    // Get updated count
-    const { data: updated } = await supabase
-      .from("rora_posts")
-      .select("like_count")
-      .eq("id", postId)
-      .maybeSingle();
-
-    const likeCount = updated?.like_count || 0;
 
     // Inbox event (fire-and-forget)
     if (postMeta.user_id !== userId) {
@@ -255,7 +250,7 @@ export async function toggleLikeV2(req, res) {
       }
     }
 
-    return res.json({ liked, likeCount, subaccountId });
+    return res.json(await withPostMutationCounts({ liked, likeCount: null, subaccountId }, postId, userId, req.viewerEligibility));
   } catch (err) {
     logger.error({ err, context: 'toggleLikeV2' }, 'Failed to toggle like');
     return res.status(500).json({ error: "Failed to toggle like" });
@@ -293,7 +288,8 @@ export async function createInteractionV2(req, res) {
         const item = value.interaction;
         return send({ comment: { id: item.id, postId, text: item.text, createdAt: item.createdAt,
           parentCommentId: item.parentCommentId, userId: item.user.userId, subaccountId: null,
-          username: item.user.username, pfp: item.user.pfp } });
+          username: item.user.username, pfp: item.user.pfp }, counts: value.counts,
+          ...(value.countsUnavailable ? { countsUnavailable: true } : {}) });
       };
       return mainContent.createInteraction(req, res);
     }
@@ -356,8 +352,8 @@ export async function createInteractionV2(req, res) {
       post_id: postId, user_id: userId, verse_subaccount_id: subaccountId,
       text: String(text).trim(), parent_comment_id: parentCommentId || null,
     }, operation);
-    if (!comment.operationReplayed && !parentCommentId) {
-      await supabase.rpc("adjust_post_counter", { p_post_id: postId, p_column: "comment_count", p_delta: 1 });
+    if (!previous && !comment.operationReplayed && !parentCommentId) {
+      await adjustPostCounterAfterCommit({ p_post_id: postId, p_column: "comment_count", p_delta: 1 });
     }
 
     if (!comment.operationReplayed) {
@@ -393,7 +389,7 @@ export async function createInteractionV2(req, res) {
 
     }
 
-    return res.status(201).json({ comment: projected });
+    return res.status(201).json(await withPostMutationCounts({ comment: projected }, postId, userId, req.viewerEligibility));
   } catch (err) {
     if (sendRecipeCompatibilityFailure(res, err)) return;
     const known = operationError(err);
