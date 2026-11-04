@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, ChevronLeft, Headphones, HeadphoneOff, Mic, MicOff, PhoneOff, Video, VideoOff } from 'lucide-react';
+import { Check, ChevronLeft, Headphones, HeadphoneOff, Mic, MicOff, PhoneOff, Sparkle, Video, VideoOff } from 'lucide-react';
 import { resolveCallProfile } from '../lib/vcProfile.js';
 import { callReportSubject } from '../lib/callReportSubject.js';
 import useCallMotion from '../hooks/useCallMotion.js';
+import useCallDock from '../hooks/useCallDock.js';
+import useCallTileMotion from '../hooks/useCallTileMotion.js';
+import Galaxy from '../../../../pages/auth/Galaxy.jsx';
 import CallPersonMedia, { CallAvatar } from './CallPersonMedia.jsx';
 import CallParticipantIsland from './CallParticipantIsland.jsx';
 import CallProfilePeek from './CallProfilePeek.jsx';
@@ -16,10 +19,14 @@ function shuffled(values) {
 
 export default function CallScene({ participants = [], profilesByIdentity, mediaState = {}, busy = false,
   title = 'Voice call', status = 'connected', error = '', onMic, onDeafen, onCamera, onEnd, onMinimize,
-  onRetry, onReport, reportContext, children, preview = false, onProfile, onRename, startedAt }) {
+  onRetry, onReport, reportContext, children, preview = false, onProfile, onRename, startedAt, dockCorner, onDockCorner, sparkles: controlledSparkles, onSparkles }) {
   const stage = useRef(null), videoGrid = useRef(null), swipe = useRef(null), tileGesture = useRef(null);
   const [hiddenCameras, setHiddenCameras] = useState([]), [order, setOrder] = useState([]), [tileDrag, setTileDrag] = useState(null);
-  const [selectedPerson, setSelectedPerson] = useState(null);
+  const [selectedPerson, setSelectedPerson] = useState(null), [tileRevision, setTileRevision] = useState(0);
+  const dock = useCallDock(dockCorner, onDockCorner);
+  const [localSparkles, setLocalSparkles] = useState(false);
+  const sparkles = controlledSparkles ?? localSparkles;
+  const toggleSparkles = () => { setLocalSparkles(!sparkles); onSparkles?.(!sparkles); };
   const [editing, setEditing] = useState(false), [draftTitle, setDraftTitle] = useState(title);
   const [renaming, setRenaming] = useState(false), [titleError, setTitleError] = useState('');
   const [clock, setClock] = useState(Date.now), [openedAt] = useState(Date.now);
@@ -55,6 +62,7 @@ export default function CallScene({ participants = [], profilesByIdentity, media
     const ai = order.indexOf(a.sid), bi = order.indexOf(b.sid);
     return (ai < 0 ? Infinity : ai) - (bi < 0 ? Infinity : bi);
   });
+  const rememberTiles = useCallTileMotion(videoGrid, `${tiles.map(person => person.sid).join('|')}:${tileRevision}`);
   const mode = !tiles.length ? 'voice' : tiles.length === 1 ? 'background' : tiles.length === 2 ? 'split' : 'grid';
   const openPerson = person => { if (onProfile) onProfile(person); else setSelectedPerson(person?.sid); };
   const closePerson = useCallback(() => setSelectedPerson(null), []);
@@ -63,12 +71,14 @@ export default function CallScene({ participants = [], profilesByIdentity, media
   const motion = useCallMotion(stage, mode === 'voice' ? people.map(person => person.sid) : [], mode, sid => openPerson(people.find(person => person.sid === sid)));
   const toggleFeed = person => {
     if (!person.camOn) { openPerson(person); return; }
+    rememberTiles();
     setHiddenCameras(previous => previous.includes(person.sid) ? previous.filter(sid => sid !== person.sid) : [...previous, person.sid]);
   };
   const finishTile = (event, cancelled = false) => {
     const gesture = tileGesture.current;
     if (!gesture || gesture.pointer !== event.pointerId) return;
-    tileGesture.current = null; setTileDrag(null);
+    rememberTiles();
+    tileGesture.current = null; setTileDrag(null); setTileRevision(value => value + 1);
     if (cancelled) return;
     if (!gesture.moved) { openPerson(people.find(person => person.sid === gesture.sid)); return; }
     const target = gesture.rects.find(rect => event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom);
@@ -87,6 +97,7 @@ export default function CallScene({ participants = [], profilesByIdentity, media
       const begin = swipe.current; swipe.current = null;
       if (begin?.id === event.pointerId && event.clientX - begin.x < -70 && Math.abs(event.clientY - begin.y) < 70) onMinimize?.();
     }} onPointerCancel={() => { swipe.current = null; }}>
+    {sparkles && mode === 'voice' ? <div className="call-sparkles" aria-hidden="true"><Galaxy /></div> : null}
     <div className="call-stage" ref={stage}>
       {mode === 'voice' ? people.map(person => <button key={person.sid} {...motion(person.sid)} type="button"
         className={`call-orb${people.length > 2 ? ' is-group' : ''}${person.isSpeaking ? ' is-speaking' : ''}`}
@@ -102,6 +113,7 @@ export default function CallScene({ participants = [], profilesByIdentity, media
         aria-label={`${person.label}'s call profile`}
         onPointerDown={event => {
           if (event.button !== 0 || tileGesture.current) return;
+          event.currentTarget.getAnimations().forEach(animation => animation.cancel());
           event.currentTarget.setPointerCapture(event.pointerId);
           tileGesture.current = { sid: person.sid, pointer: event.pointerId, x: event.clientX, y: event.clientY, moved: false,
             rects: [...videoGrid.current.querySelectorAll('[data-person-sid]')].map(node => ({ sid: node.dataset.personSid, ...node.getBoundingClientRect().toJSON() })) };
@@ -115,13 +127,13 @@ export default function CallScene({ participants = [], profilesByIdentity, media
         onKeyDown={event => {
           if (event.altKey && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) {
             event.preventDefault(); const current = tiles.map(p => p.sid), index = current.indexOf(person.sid), next = (index + (['ArrowLeft','ArrowUp'].includes(event.key) ? -1 : 1) + current.length) % current.length;
-            [current[index],current[next]] = [current[next],current[index]]; setOrder(current);
+            [current[index],current[next]] = [current[next],current[index]]; rememberTiles(); setOrder(current);
           }
         }}>
         <CallPersonMedia person={person} /><span className="call-video-name">{person.label}</span>
       </button>)}
     </div> : null}
-    <header className="call-heading">
+    <header className={`call-heading${videoPeople.length && dock.corner === 'top-right' ? ' has-top-island' : videoPeople.length && dock.corner === 'top-left' ? ' has-top-island-left' : ''}`}>
       {onMinimize ? <button className="call-back" aria-label="Back, keep call open" onClick={onMinimize}><ChevronLeft size={25} /></button> : null}
       <div><div className="call-title-row">
         {editing ? <form className="call-title-editor" onSubmit={saveTitle}>
@@ -131,14 +143,15 @@ export default function CallScene({ participants = [], profilesByIdentity, media
         <time className="call-elapsed" aria-label={`Call duration ${elapsed}`}>{elapsed}</time>
       </div><small>{titleError || (preview ? 'Call preview' : status === 'connected' ? 'Encrypted in transit · not recorded' : status)}</small></div>
     </header>
-    {videoPeople.length ? <div className="call-scene-island"><CallParticipantIsland people={people} hiddenCameras={hiddenCameras} onPerson={toggleFeed} /></div> : null}
+    {videoPeople.length ? <div className="call-scene-island call-corner-dock" {...dock.props}><CallParticipantIsland people={people} hiddenCameras={hiddenCameras} onPerson={toggleFeed} /></div> : null}
     {error ? <div className="call-error" role="status">{error}{onRetry ? <button onClick={onRetry} disabled={busy}>Try again</button> : null}</div> : null}
     <nav className="call-island" aria-label="Call controls">
       <button aria-label={mediaState.micEnabled ? 'Mute microphone' : 'Unmute microphone'} aria-pressed={!mediaState.micEnabled} disabled={busy || mediaState.deafened} onClick={onMic}>{mediaState.micEnabled ? <Mic /> : <MicOff />}</button>
       <button aria-label={mediaState.deafened ? 'Undeafen' : 'Deafen'} aria-pressed={!!mediaState.deafened} disabled={busy} onClick={onDeafen}>{mediaState.deafened ? <HeadphoneOff /> : <Headphones />}</button>
       <button aria-label={mediaState.camEnabled ? 'Turn off camera' : 'Turn on camera'} aria-pressed={!!mediaState.camEnabled} disabled={busy} onClick={onCamera}>{mediaState.camEnabled ? <Video /> : <VideoOff />}</button>
+      <button aria-label={sparkles ? 'Hide sparkle background' : 'Show sparkle background'} aria-pressed={sparkles} onClick={toggleSparkles}><Sparkle /></button>
       <button className="call-end" aria-label="End call" disabled={busy} onClick={onEnd}><PhoneOff /></button>
     </nav>
-    {selected ? <CallProfilePeek person={selected} onClose={closePerson} onReport={reportSubject ? () => onReport(reportSubject) : undefined}>{children}</CallProfilePeek> : null}
+    {selected ? <CallProfilePeek person={selected} sparkles={sparkles} onSparkles={toggleSparkles} mediaState={mediaState} busy={busy} onMic={onMic} onDeafen={onDeafen} onCamera={onCamera} onEnd={onEnd} onClose={closePerson} onReport={reportSubject ? () => onReport(reportSubject) : undefined}>{children}</CallProfilePeek> : null}
   </section>;
 }

@@ -1,12 +1,18 @@
 import { useEffect, useRef } from 'react';
-import { MessageCircle, UserRound, Volume2, VolumeX, Flag, X } from 'lucide-react';
+import { MessageCircle, UserRound, Volume2, VolumeX, Flag, X, Mic, MicOff, Headphones, HeadphoneOff, Video, VideoOff, PhoneOff, Sparkle } from 'lucide-react';
 import { CallAvatar } from './CallPersonMedia.jsx';
+import useSheetHandle from '../../../mobile/useSheetHandle.js';
 
 // Call-only card. Playback changes are viewer-local; messaging authority comes
 // from the server, never from guessed birthday/friendship rules in this sheet.
 export default function CallProfilePeek({ person, profile, volume = 1, muted = false, onVolume, onMute,
-  onClose, onGoToProfile, onMessage, messageAllowed = false, messageNotice = '', onReport, children }) {
-  const close = useRef(null);
+  onClose, onGoToProfile, onMessage, messageAllowed = false, messageNotice = '', onReport, children,
+  inputVolume = 1, onInputVolume, mediaState = {}, busy = false, onMic, onDeafen, onCamera, onEnd, sparkles = false, onSparkles }) {
+  const close = useRef(null), surface = useRef(null);
+  const sheet = useSheetHandle({ surfaceRef: surface, onDismiss: onClose });
+  const drag = { ...sheet, onClick: undefined, onPointerDown: event => {
+    if (!event.target.closest('button,input,a,select,textarea')) sheet.onPointerDown(event);
+  } };
   useEffect(() => {
     const previous = document.activeElement;
     close.current?.focus({ preventScroll: true });
@@ -25,22 +31,33 @@ export default function CallProfilePeek({ person, profile, volume = 1, muted = f
   const identity = profile || person;
   const username = String(identity.username || person.username || person.label || 'Participant').replace(/^@+/, '');
   return <div className="call-profile-shade" onPointerDown={event => { if (event.target === event.currentTarget) onClose(); }}>
-    <section className="call-profile-peek" role="dialog" aria-modal="true" aria-label={`${person.label}'s call profile`}>
+    <section ref={surface} className="call-profile-peek" role="dialog" aria-modal="true" aria-label={`${person.label}'s call profile`}>
       {identity.banner ? <img className="call-profile-banner" src={identity.banner} alt="" referrerPolicy="no-referrer" /> : null}
       <div className="call-profile-tint" />
-      <header><span className="call-sheet-handle" /><button ref={close} aria-label="Close call profile" onClick={onClose}><X size={20} /></button></header>
+      <header {...drag}><span className="call-sheet-handle" /><button ref={close} aria-label="Close call profile" onClick={onClose}><X size={20} /></button></header>
       <div className="call-profile-scroll">
-        <div className="call-profile-identity"><CallAvatar person={identity} /><div><h2>{identity.label || person.label}</h2><span>@{username}</span></div></div>
-        <div className="call-person-volume"><label htmlFor="call-person-volume"><Volume2 size={17} />Volume <output>{Math.round(volume * 100)}%</output></label>
+        <div className="call-profile-identity" {...drag}><CallAvatar person={identity} /><div><h2>{identity.label || person.label}</h2><span>@{username}</span></div></div>
+        <div className="call-person-volume"><label htmlFor="call-person-volume"><Volume2 size={17} />{person.isLocal ? 'Output volume' : 'Volume'} <output>{Math.round(volume * 100)}%</output></label>
           <input id="call-person-volume" aria-label={`Volume for ${person.label}`} type="range" min="0" max="100" step="1" value={Math.round(volume * 100)} onChange={event => onVolume?.(Number(event.target.value) / 100)} disabled={!onVolume} />
         </div>
-        <div className="call-person-actions"><h3>Actions</h3>
+        {person.isLocal ? <>
+          <div className="call-person-volume"><label htmlFor="call-input-volume"><Mic size={17} />Input volume <output>{Math.round(inputVolume * 100)}%</output></label>
+            <input id="call-input-volume" aria-label="Microphone sensitivity" type="range" min="0" max="100" step="1" value={Math.round(inputVolume * 100)} onChange={event => onInputVolume?.(Number(event.target.value) / 100)} disabled={!onInputVolume} />
+          </div>
+          <nav className="call-island call-self-controls" aria-label="Your call controls">
+            <button aria-label={mediaState.micEnabled ? 'Mute' : 'Unmute'} aria-pressed={!mediaState.micEnabled} disabled={busy || mediaState.deafened || !onMic} onClick={onMic}>{mediaState.micEnabled ? <Mic /> : <MicOff />}</button>
+            <button aria-label={mediaState.deafened ? 'Undeafen' : 'Deafen'} aria-pressed={!!mediaState.deafened} disabled={busy || !onDeafen} onClick={onDeafen}>{mediaState.deafened ? <HeadphoneOff /> : <Headphones />}</button>
+            <button aria-label={mediaState.camEnabled ? 'Turn off camera' : 'Turn on camera'} aria-pressed={!!mediaState.camEnabled} disabled={busy || !onCamera} onClick={onCamera}>{mediaState.camEnabled ? <Video /> : <VideoOff />}</button>
+            <button aria-label={sparkles ? 'Hide sparkle background' : 'Show sparkle background'} aria-pressed={sparkles} onClick={onSparkles} disabled={!onSparkles}><Sparkle /></button>
+            <button className="call-end" aria-label="Hang up" disabled={busy || !onEnd} onClick={onEnd}><PhoneOff /></button>
+          </nav>
+        </> : <div className="call-person-actions"><h3>Actions</h3>
           <button aria-pressed={muted} onClick={onMute} disabled={!onMute}>{muted ? <Volume2 size={20} /> : <VolumeX size={20} />}<span>{muted ? 'Unmute user' : 'Mute user'}</span></button>
           <button onClick={onGoToProfile} disabled={!onGoToProfile}><UserRound size={20} /><span>View profile</span></button>
           <button onClick={onMessage} disabled={messageAllowed !== true || !onMessage}><MessageCircle size={20} /><span>Message @{username}</span></button>
           {messageAllowed !== true && messageNotice ? <p role="status">{messageNotice}</p> : null}
           {onReport ? <button onClick={onReport}><Flag size={20} /><span>Report user</span></button> : null}
-        </div>
+        </div>}
         {children}
       </div>
     </section>

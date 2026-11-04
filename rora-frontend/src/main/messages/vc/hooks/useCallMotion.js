@@ -28,7 +28,14 @@ export default function useCallMotion(containerRef, keys, mode, onTap) {
     };
     const tick = now => {
       if (visible && mode === 'voice') {
-        if (drag && now - drag.lastTime > 65) { bodies[drag.index].vx = 0; bodies[drag.index].vy = 0; }
+        if (drag) {
+          const body = bodies[drag.index], dt = Math.min(1 / 30, Math.max(1 / 120, (now - last) / 1000));
+          const follow = motion.matches ? 1 : 1 - Math.exp(-28 * dt);
+          const x = body.x + (drag.targetX - body.x) * follow, y = body.y + (drag.targetY - body.y) * follow;
+          body.vx = Math.max(-550, Math.min(550, (x - body.x) / dt));
+          body.vy = Math.max(-550, Math.min(550, (y - body.y) / dt));
+          body.x = x; body.y = y;
+        }
         bodies = gravityStep(bodies, width, height, last ? (now - last) / 1000 : 0, { reduced: motion.matches, dragged: drag?.index });
         paint();
       }
@@ -40,7 +47,7 @@ export default function useCallMotion(containerRef, keys, mode, onTap) {
         const index = ids.indexOf(key); if (index < 0) return;
         event.currentTarget.setPointerCapture(event.pointerId);
         bodies[index].vx = 0; bodies[index].vy = 0;
-        drag = { index, pointer: event.pointerId, x: event.clientX, y: event.clientY, startX: bodies[index].x, startY: bodies[index].y, moved: false, lastTime: performance.now() };
+        drag = { index, pointer: event.pointerId, x: event.clientX, y: event.clientY, startX: bodies[index].x, startY: bodies[index].y, targetX: bodies[index].x, targetY: bodies[index].y, moved: false, lastTime: performance.now() };
       },
       move(event) {
         if (!drag || drag.pointer !== event.pointerId) return;
@@ -49,15 +56,12 @@ export default function useCallMotion(containerRef, keys, mode, onTap) {
         const body = bodies[drag.index], radius = body.diameter / 2, now = performance.now();
         const x = Math.max(radius, Math.min(width - radius, drag.startX + dx * .62));
         const y = Math.max(radius, Math.min(height - radius, drag.startY + dy * .62));
-        const dt = Math.max(1 / 120, (now - drag.lastTime) / 1000);
-        body.vx = Math.max(-650, Math.min(650, (x - body.x) / dt));
-        body.vy = Math.max(-650, Math.min(650, (y - body.y) / dt));
-        body.x = x; body.y = y; drag.lastTime = now; paint();
+        drag.targetX = x; drag.targetY = y; drag.lastTime = now;
       },
       up(event, cancelled = false) {
         if (!drag || drag.pointer !== event.pointerId) return;
         const { index, moved, lastTime } = drag; drag = null;
-        if (cancelled || performance.now() - lastTime > 65) { bodies[index].vx = 0; bodies[index].vy = 0; }
+        if (cancelled || performance.now() - lastTime > 120) { bodies[index].vx = 0; bodies[index].vy = 0; }
         if (!cancelled && !moved) callback.current?.(ids[index]);
       },
     };

@@ -15,6 +15,8 @@ function art(index, wide = false) {
 }
 function Preview() {
   const [count, setCount] = useState(4), [cameraIds, setCameraIds] = useState([]), [speaking, setSpeaking] = useState(true);
+  const [sparkles, setSparkles] = useState(false);
+  const [inputVolume, setInputVolume] = useState(1), [dockCorner, setDockCorner] = useState('top-right');
   const [mic, setMic] = useState(true), [deafened, setDeafened] = useState(false), [ended, setEnded] = useState(false), [panel, setPanel] = useState(false);
   const [title, setTitle] = useState('Rora call'), [startedAt, setStartedAt] = useState(Date.now);
   const [minimized, setMinimized] = useState(false), [person, setPerson] = useState(null), [page, setPage] = useState('Feed');
@@ -23,6 +25,11 @@ function Preview() {
   const closeProfile = useCallback(() => setPerson(null), []);
   const participants = Array.from({ length: count }, (_, i) => ({ sid: `preview-${i}`, identity: `preview-${i}`, name: ['Alex', 'David', 'Earl', 'Blair'][i], username: ['Alex', 'David2', 'ear', 'earl4'][i], banner: art((i + 1) % 4, true),
     avatar: i === 0 ? '' : art(i), previewVideo: art(i, true), previewCameraFailed: failedCamera && i === 0, isLocal: i === 0, camOn: cameraIds.includes(i), isSpeaking: speaking && (i === 1 || count === 1 || count === 4 && i > 1), isMuted: i === 0 && !mic, deafened: i === 0 && deafened }));
+  const selectedPerson = person ? { ...person, ...participants.find(p => p.sid === person.sid) } : null;
+  const toggleMic = () => setMic(value => !value);
+  const toggleDeafen = () => { setDeafened(value => !value); setMic(false); };
+  const toggleCamera = () => setCameraIds(ids => ids.includes(0) ? ids.filter(id => id !== 0) : [...ids, 0]);
+  const endCall = () => { setEnded(true); setPerson(null); };
   const navigateProfile = () => { setRecipient(person); setPerson(null); setMinimized(true); setPage('Profile'); };
   const navigateMessage = () => { if (!messageAllowed) return; setRecipient(person); setPerson(null); setMinimized(true); setPage('Messages'); };
   const restartVoice = n => { setCount(n); setCameraIds([]); setSceneKey(key => key + 1); setEnded(false); setFailedCamera(false); };
@@ -35,14 +42,17 @@ function Preview() {
     </div> : null}
     <div className="call-preview-scene-host" hidden={minimized}>
       <CallScene key={`${sceneKey}-${ended}`} preview participants={ended ? [] : participants} title={ended ? 'Call ended' : title}
-        startedAt={startedAt} onRename={next => setTitle(next)} onProfile={setPerson}
+        sparkles={sparkles} onSparkles={setSparkles} dockCorner={dockCorner} onDockCorner={setDockCorner} startedAt={startedAt} onRename={next => setTitle(next)} onProfile={setPerson}
         mediaState={{ micEnabled: mic, camEnabled: cameraIds.includes(0), deafened }}
-        onMic={() => setMic(!mic)} onDeafen={() => { setDeafened(!deafened); setMic(false); }}
-        onCamera={() => setCameraIds(ids => ids.includes(0) ? ids.filter(id => id !== 0) : [...ids, 0])} onEnd={() => setEnded(true)}
+        onMic={toggleMic} onDeafen={toggleDeafen}
+        onCamera={toggleCamera} onEnd={endCall}
         onMinimize={() => { setMinimized(true); setPanel(false); }} />
     </div>
-    {minimized && !ended ? <CallBubble participants={participants} onRestore={() => { setMinimized(false); setPerson(null); }} /> : null}
-    {!minimized && person ? <CallProfilePeek person={person} onClose={closeProfile}
+    {minimized && !ended ? <CallBubble dockCorner={dockCorner} onDockCorner={setDockCorner} participants={participants} onRestore={() => { setMinimized(false); setPerson(null); }} /> : null}
+    {!minimized && person ? <CallProfilePeek person={selectedPerson} onClose={closeProfile}
+      sparkles={sparkles} onSparkles={() => setSparkles(value => !value)} inputVolume={inputVolume} onInputVolume={setInputVolume}
+      mediaState={{ micEnabled: mic, camEnabled: cameraIds.includes(0), deafened }}
+      onMic={toggleMic} onDeafen={toggleDeafen} onCamera={toggleCamera} onEnd={endCall}
       volume={levels[person.sid] ?? 1} muted={mutedPeople.includes(person.sid)}
       onVolume={value => setLevels(previous => ({ ...previous, [person.sid]: value }))}
       onMute={() => setMutedPeople(previous => previous.includes(person.sid) ? previous.filter(sid => sid !== person.sid) : [...previous, person.sid])}

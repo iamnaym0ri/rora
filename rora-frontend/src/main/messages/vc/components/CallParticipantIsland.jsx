@@ -19,6 +19,6 @@ export default function CallParticipantIsland({ people, speakers = people, onPer
         </button>)}
       </div>
     </div>
-    {text ? <div className="call-speaking-caption" aria-live="polite">{text}</div> : null}
+    {text ? <div className="call-speaking-caption" aria-live="polite" title={text}>{text}</div> : null}
   </div>;
 }

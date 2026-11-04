@@ -1,0 +1,14 @@
+{
+  "base": "5742f0881b330ce0b71cb59bf34e37b795338286",
+  "apkSha256": "6d87c70cc99a0341a89aecf8b9aeb788b2db88378b91ab7c0296febeb0773de8",
+  "ordinaryAssets": {
+    "files": 154,
+    "mismatches": []
+  },
+  "previewAssets": {
+    "files": 4,
+    "mismatches": []
+  },
+  "installedSha256": "6d87c70cc99a0341a89aecf8b9aeb788b2db88378b91ab7c0296febeb0773de8",
+  "preservationExact": true
+}

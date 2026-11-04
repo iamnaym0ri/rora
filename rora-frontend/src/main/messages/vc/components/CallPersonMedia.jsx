@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { DEFAULT_PFP_URL, normalizeAvatarSource } from '../../../utils/profileDefaults.js';
 
-export function CallAvatar({ person, className = '' }) {
+export function CallAvatar({ person, className = '', onFallback }) {
   return <img className={className} src={normalizeAvatarSource(person.avatar)} alt="" draggable="false" referrerPolicy="no-referrer"
-    onError={event => { if (!event.currentTarget.src.endsWith(DEFAULT_PFP_URL)) event.currentTarget.src = DEFAULT_PFP_URL; }} />;
+    onError={event => { onFallback?.(); if (!event.currentTarget.src.endsWith(DEFAULT_PFP_URL)) event.currentTarget.src = DEFAULT_PFP_URL; }} />;
 }
 
 export default function CallPersonMedia({ person }) {
   const element = useRef(null);
   const [playing, setPlaying] = useState(false);
+  const [failedAvatar, setFailedAvatar] = useState(null);
+  const avatarSource = normalizeAvatarSource(person.avatar);
+  const defaultAvatar = avatarSource === DEFAULT_PFP_URL || avatarSource.endsWith(DEFAULT_PFP_URL) || failedAvatar === avatarSource;
   const track = person.camOn ? person.videoTrack : null;
   useEffect(() => {
     const node = element.current;
@@ -32,9 +35,9 @@ export default function CallPersonMedia({ person }) {
       try { track.detach(node); } catch { /* The disconnected tile keeps its fallback. */ }
     };
   }, [track]);
-  return <div className="call-person-media">
-    <CallAvatar person={person} className="call-person-blur" />
-    <CallAvatar person={person} className="call-person-fallback" />
+  return <div className={`call-person-media${defaultAvatar ? ' is-default-avatar' : ''}`}>
+    {!defaultAvatar ? <CallAvatar person={person} className="call-person-blur" onFallback={() => setFailedAvatar(avatarSource)} /> : null}
+    <CallAvatar person={person} className="call-person-fallback" onFallback={() => setFailedAvatar(avatarSource)} />
     {track ? <video className={playing ? 'is-playing' : ''} ref={element} autoPlay playsInline muted /> : person.camOn && person.previewVideo && !person.previewCameraFailed ? <img className="call-simulated-video" src={person.previewVideo} alt="Simulated camera" draggable="false" /> : null}
   </div>;
 }

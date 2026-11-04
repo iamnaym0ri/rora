@@ -86,11 +86,11 @@ export function gravityStep(bodies, width, height, elapsed, { dragged = null, re
     for (let i = 0; i < next.length; i++) {
       if (i === dragged) continue;
       const body = next[i];
-      body.vx = ((body.vx || 0) + (cx - body.x) * 15 * dt) * Math.exp(-3.3 * dt);
-      body.vy = ((body.vy || 0) + (cy - body.y) * 15 * dt) * Math.exp(-3.3 * dt);
+      body.vx = ((body.vx || 0) + (cx - body.x) * 12 * dt) * Math.exp(-4.2 * dt);
+      body.vy = ((body.vy || 0) + (cy - body.y) * 12 * dt) * Math.exp(-4.2 * dt);
       body.x += body.vx * dt; body.y += body.vy * dt;
     }
-    for (let pass = 0; pass < 5; pass++) {
+    for (let pass = 0; pass < 6; pass++) {
       for (let i = 0; i < next.length; i++) for (let j = i + 1; j < next.length; j++) {
         const a = next[i], b = next[j];
         const dx = b.x - a.x, dy = b.y - a.y, distance = Math.hypot(dx, dy);
@@ -99,11 +99,13 @@ export function gravityStep(bodies, width, height, elapsed, { dragged = null, re
         const nx = distance > .001 ? dx / distance : Math.cos(i + j), ny = distance > .001 ? dy / distance : Math.sin(i + j);
         const inverseA = i === dragged ? 0 : 1, inverseB = j === dragged ? 0 : 1, total = inverseA + inverseB;
         if (!total) continue;
-        a.x -= nx * overlap * inverseA / total; a.y -= ny * overlap * inverseA / total;
-        b.x += nx * overlap * inverseB / total; b.y += ny * overlap * inverseB / total;
+        // Small contact slop and gradual correction avoid hard positional jolts.
+        const correction = Math.max(0, overlap - .06) * .72;
+        a.x -= nx * correction * inverseA / total; a.y -= ny * correction * inverseA / total;
+        b.x += nx * correction * inverseB / total; b.y += ny * correction * inverseB / total;
         const closing = ((b.vx || 0) - (a.vx || 0)) * nx + ((b.vy || 0) - (a.vy || 0)) * ny;
         if (closing < 0) {
-          const bounce = closing < -18 ? .68 : 0;
+          const bounce = .48 * Math.min(1, Math.max(0, (-closing - 22) / 150));
           const impulse = -(1 + bounce) * closing / total;
           a.vx -= impulse * nx * inverseA; a.vy -= impulse * ny * inverseA;
           b.vx += impulse * nx * inverseB; b.vy += impulse * ny * inverseB;
