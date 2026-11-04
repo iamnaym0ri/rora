@@ -8,8 +8,8 @@ handoff delivery and publish only the owed handoff; do not redo it.
 Task server-fix-continue, execution server-mw1jh71t-bxdsb, attempt1.
 Base/input and last delivered server-work #1928 (2d40ab4d-8f10-4862-9076-ae1edc7c02bc)
 =e2bd8fa64c80e5f5844588fd108d6e8825a38515. Clean start, exact remote fetched,
-SSH push dry-run passed,9/9 validated artifact hashes match. Current source is
-the commit containing this context. One handoff owed, dedup
+SSH push dry-run passed,9/9 validated artifact hashes match. Implementation checkpoint01b65ff1e; final source includes evidence-format cleanup.
+Current source is the commit containing this context. One handoff owed, dedup
 server-225-image-save-mw1jh71t; retry checks delivery before repeating work.
 Group1926/1927 read together: Android9a89582003d8aaba9168b15f23156da6e8cd36e6 fetched
 (W06 website + W07 cold recipe progress). No client merge/intermediate binding
