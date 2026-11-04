@@ -1,0 +1,15 @@
+{
+  "source": "accca549b61e5b4357725eea33186389280ba3bc",
+  "apkSha256": "65d4b0d77a237f87129d42500064abdcd7736c2e851b0f614dbb7f7fed866598",
+  "ordinaryAssets": {
+    "files": 154,
+    "mismatches": []
+  },
+  "previewAssets": {
+    "files": 4,
+    "mismatches": []
+  },
+  "installedSha256": "65d4b0d77a237f87129d42500064abdcd7736c2e851b0f614dbb7f7fed866598",
+  "preservationEqual": true,
+  "signingCertificateSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556"
+}

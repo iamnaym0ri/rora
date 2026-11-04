@@ -1,6 +1,6 @@
-# W18 owner iteration 1 — source checkpoint, not installed
+# W18 owner iteration 1 — preview installed
 
-Base: e37680a189804e9c1be59b396e135b99bd7d7a95. Direct owner design session; Android board paused; no relay handoff. Owner requests each iteration installed and pushed [skip ci], with full tests deferred until the design is finished.
+Base: e37680a189804e9c1be59b396e135b99bd7d7a95. Product source: accca549b61e5b4357725eea33186389280ba3bc. Direct owner design session; owner unpaused the build gate on 4 Nov and explicitly requested continuation; no relay handoff. Owner requests each iteration installed and pushed [skip ci], with full tests deferred until the design is finished.
 
 ## Implemented in the shared scene / isolated debug preview
 
@@ -15,12 +15,14 @@ Base: e37680a189804e9c1be59b396e135b99bd7d7a95. Direct owner design session; And
 
 This is a UI design checkpoint. The isolated preview has no network or device-media access. Its profiles, connections/activity, navigation and title update are simulated. Production profile fetching/read-only projection with the existing interactive activity deck, title delivery to everyone (including late joins), and a call owner that survives navigation are NOT implemented in this checkpoint. The current MessagesSection owns and disconnects the provider room when its route unmounts. Do not claim that a real call can yet survive arbitrary navigation. No backend contract was invented or changed. The new reusable UI components are ready for those adapters.
 
-## Build/install stop
+## Build and installation
 
-rora_relay.check_go(android-build) returned go=false: "owner pause is in effect; checkpoint and end your turn". No build or install was attempted after this denial. Direct manual build/install access needs to be enabled while automatic dispatch remains paused. This is a tooling gate, not a request to reapprove the design changes. No gate was bypassed.
+The previous paused build denial was resolved by the owner. Fresh check_go calls allowed android-build and android-install. Vite isolated debug preview compiled successfully (1638 modules); Gradle assembleDebug succeeded (277 tasks,9 executed). Full tests/lint remain deferred by owner. No guard was bypassed or disabled. Ordinary web app was not rebuilt: all154 prior guarded ordinary assets are byte-identical in the APK; the4 new preview assets are byte-identical to this preview build. No Capacitor sync or release build was needed.
+
+Installed ONCE in place with adb install -r. APK SHA25665d4b0d77a237f87129d42500064abdcd7736c2e851b0f614dbb7f7fed866598; installed package hash matches. Debug signing-certificate SHA2562883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556 unchanged. Version1.0.0/build2. No ordinary real-call integration claim: only the separate debug preview contains this revision's UI bundle.
 
 ## Evidence / preservation
 
-Source diff inspection and git diff --check: clean. Full tests/lint and runtime verification deferred by owner; preview has not been compiled or run for this revision. No fixed/verified claim.
+Source diff inspection and git diff --check: clean. Installed launch observed: isolated https://call-preview.invalid/call-ui-preview.html, voice mode, one Alex avatar120px, no cameras, green speaking border, compact island and running timer. Read-only DOM inspection and screenshot one-person.png; not a gesture/functional-suite claim. Owner will exercise interactions. Full tests/lint and provider integration validation remain deferred.
 
-A16 prior APK remains bd56054120edb61bd8c551a7776a4151078138c276f430f47496d9a9477cdfda (version1.0.0/build2). Fresh read before the denied build: account30 mr.jj,6drafts,0actions,0mutations; working and durable journal750f941120e831f3eef3e3bbf88afc97c0aa65faeaad4d20052ed5859ea3a63a unchanged. Evidence: evidence/release225-call-owner-iteration1/before-preservation.json. Existing preview reopened for owner; own phone lock released. No real call, media capture, social action, production action, backend/iOS/legal edit or env change. 16 inherited untracked entries preserved. Three deployment guards remain false. Skills: rora-android-phone. MAIN UI TOUCHED: approved W18 shared call scene only. Social ledger delta0. Bound-file bytes unchanged; cumulative unbound hashes updated; activationAllowed=false. No relay handoff.
+Preinstall account30 mr.jj,6drafts,0actions,0mutations; working and durable journal750f941120e831f3eef3e3bbf88afc97c0aa65faeaad4d20052ed5859ea3a63a. Postinstall full preservation object (account,route,counts,every row hash and both journals) exact. Evidence: resume-preservation.json, preinstall-preservation.json, postinstall-preservation.json, artifact.json, preview-build.txt, gradle-build.txt, opened.json, one-person.png in evidence/release225-call-owner-iteration1/. Updated preview left foreground for owner; own phone lock released, no forwards. No real call, media capture, social action, production action, backend/iOS/legal edit or production env change.16 inherited untracked entries preserved. Three deployment guards remain false. Skills: rora-android-phone. MAIN UI TOUCHED: approved W18 shared call scene only. Social ledger delta0. Bound-file bytes unchanged; cumulative unbound hashes current; activationAllowed=false. No relay handoff.

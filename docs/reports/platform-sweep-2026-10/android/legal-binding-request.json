@@ -104,7 +104,7 @@
   "candidate": "containing commit; see exact handoff source",
   "reviewBase": "b952e78b985f40959272db6eae002acd9f94ec17",
   "boundFilesFinal": false,
-  "status": "W18_OWNER_ITERATION1_SOURCE_ONLY_BUILD_PAUSE",
+  "status": "W18_OWNER_ITERATION1_PREVIEW_INSTALLED",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
@@ -290,7 +290,7 @@
     "rora-frontend/src/main/messages/vc/components/CallProfilePeek.jsx": "f218516540cff381c62fe5f3ca8305a637e2e71e8cae8947d9354b3ca335e5c6",
     "rora-frontend/src/main/messages/vc/components/CallBubble.jsx": "020094cb4f5002826c9ae1abddd12b1c1f3226105c06200ce4ef973147accd5d"
   },
-  "note": "Owner direct iteration1 source checkpoint. Bound entries unchanged. New unbound hashes current. Build/install denied owner pause; no runtime validation. No intermediate refresh. E2EE OFF.",
+  "note": "Owner direct iteration1 preview installed APK65d4b0d7 from accca549b. Bound entries unchanged, unbound hashes current. Full tests and real-call adapters deferred until design completion. No intermediate refresh. E2EE OFF.",
   "deltaReviewBase": "a0dd0cc8ff4a0adfb28c74e9a9ea418a0715f587",
   "finalFold": {
     "execution": "android-mw1ubwv5-5ua7w",
