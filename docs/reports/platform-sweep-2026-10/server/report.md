@@ -825,3 +825,19 @@ recovery receipts. 200/200 isolated tests,23new; no live/installed closure.
 Full implementation, release entry and limits: [release-2-2-5-portal-projection.md](release-2-2-5-portal-projection.md).
 Evidence: `evidence/release-2-2-5-portal-projection/`. MAIN UI TOUCHED:none;
 SWEEP-SOCIAL delta0; skills:none applicable. C-PRIV live matrix carries.
+
+
+## Release 2.2.5 — readable board totals and Verse-card count snapshots
+
+Basef5685dfc, server-fix-continue server-mw1mdghm-bhqwu.088/089/090/091/092
+fixed-unverified: board totals after complete existing reader authority and
+before page/preview; owner-account detail gate repaired; save summary filtered
+and postcommit failure truthful; card aggregate missing/invalid state never0.
+285/285 isolated tests5files/48new; exact-base39fail124pass; authority-window
+negative control1000vs1001 then corrected.13/13 contract probes74examples.
+Walkthrough.13 adds only counts subsections;67previous examples preserved.
+Two own bindings refreshed/357valid, activationfalse, three guardsfalse.
+Whole-Verse content aggregates and061 next, calls/E2EE OFF last. C-PRIV live
+proof remains open. No production/SQL/build/phone/social/email. MAIN UI TOUCHED:none.
+Skills:none applicable. Detailed evidence and release entry:
+`release-2-2-5-board-counts.md`, `evidence/release-2-2-5-board-counts/`.

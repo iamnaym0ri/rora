@@ -53,10 +53,11 @@ vi.mock("../shared/db.js", () => {
       }
       if (st.range) out = out.slice(st.range[0], st.range[1] + 1);
       if (st.limit != null) out = out.slice(0, st.limit);
-      return out;
+      return out.slice(0, 1000); // PostgREST default cap, including id lookups.
     };
     const result = () => {
       world.calls.push(table);
+      if (table === "verse_board_items" && world.failLaterBoardPage && st.range?.[0] >= 500) return { data: null, error: { message: "later page unavailable" } };
       if (world.failing.has(table)) return { data: null, count: null, error: { message: `${table} unavailable`, code: "XX000" } };
       const data = rows();
       return st.head ? { data: null, count: data.length, error: null } : { data, count: data.length, error: null };
@@ -146,12 +147,17 @@ vi.mock("../verseArch/verseModel.js", async (importOriginal) => {
   const member = (verseId, pred) => (world.tables.verse_memberships || []).find((m) => String(m.verse_id) === String(verseId) && pred(m)) || null;
   return {
     ...real,
+    addPostToBoard: vi.fn(async () => {
+      world.boardWrites++;
+      if (world.failSummary) world.failing.add("verse_board_items");
+      return { added: true, postSaveCount: 1 };
+    }),
     fetchSubAccountById: vi.fn(async ({ subAccId }) => sub(subAccId)),
     // The dual-mode persona lookup: a predefined Verse (numeric id 1 included) resolves by versetype; a self-Verse by id.
     fetchSubAccountUser: vi.fn(async (userId, versetype, verseId = null) => (world.tables.verse_sub_accounts || []).find((x) =>
       Number(x.user_id) === Number(userId) && x.versetype === versetype
       && (verseId == null || verse(verseId)?.is_predefined === true ? x.verse_id == null : String(x.verse_id) === String(verseId))) || null),
-    fetchSubAccountsByIds: vi.fn(async ({ subAccIds }) => subAccIds.map(sub).filter(Boolean)),
+    fetchSubAccountsByIds: vi.fn(async ({ subAccIds }) => subAccIds.map(sub).filter(Boolean).slice(0, 1000)),
     getVerseSettingsForSubAccId: vi.fn(async ({ subAccId }) => world.settings.get(String(subAccId)) || {}),
     getVerseSettingsRowsForUsers: vi.fn(async () => []),
     fetchVerseById: vi.fn(async (id) => verse(id)),
@@ -196,6 +202,7 @@ const held = (id, extra = {}) => ({ subject_type: "post", subject_id: String(id)
   updated_at: T(30), ...extra });
 
 function seed() {
+  world.failLaterBoardPage = false; world.boardWrites = 0; world.failSummary = false;
   world.failing.clear(); world.blocked.clear(); world.settings.clear(); world.calls.length = 0; world.candidates = false;
   world.tables = {
     verses: [{ verse_id: 1, is_predefined: true, owner_user_id: null }, { verse_id: 41, is_predefined: false, owner_user_id: C }],
@@ -820,4 +827,127 @@ describe('C-PRIV current moderation state replaces prior readable state', () => 
     world.failing.clear();
     expect((await recipeRead.filterRecipePublicationRows([row], B))[0].metadata).toEqual(row.metadata);
   });
+});
+
+
+describe("2.2.5 board totals count readable entries before preview/page cuts", () => {
+  const boards = (viewer, extra = {}) => call(verseService.listBoards, { viewer, query: { subAccId: String(PA), ...extra } });
+  const detail = (viewer, extra = {}) => call(verseService.getBoard, { viewer, params: { boardId: "91" }, query: extra });
+  test.each([0, 1, 2, 4])("owner preview %s has the same total, including redacted own removals", async (n) => {
+    const r = await boards(PA, { previewPerBoard: String(n) });
+    expect(r.statusCode).toBe(200);
+    expect(r.body.boards[0].itemCount).toBe(4);
+    expect(r.body.boards[0].items).toHaveLength(n);
+  });
+  test("preview fills from readable entries, not the first raw entry", async () => {
+    world.tables.verse_board_items.find(x => x.id === 1).sort_index = 9;
+    const r = await boards(PB);
+    expect(r.body.boards[0].itemCount).toBe(1);
+    expect(ids(r.body.boards[0].items)).toEqual([5001]);
+  });
+  test.each([0, 1, 3, 4])("detail page offset %s preserves total", async (offset) => {
+    const r = await detail(PA, { limit: "1", offset: String(offset) });
+    expect(r.statusCode).toBe(200);
+    expect(r.body.board.itemCount).toBe(4);
+    expect(ids(r.body.board.items)).toEqual([5001, 5002, 5003, 5004].slice(offset, offset + 1));
+  });
+  test("detail offset is over readable items and does not stop on a hidden raw entry", async () => {
+    world.tables.verse_board_items.find(x => x.id === 1).sort_index = 9;
+    const r = await detail(PB, { limit: "1" });
+    expect(r.body.board.itemCount).toBe(1);
+    expect(ids(r.body.board.items)).toEqual([5001]);
+    const exhausted = await detail(PB, { limit: "1", offset: "1" });
+    expect(exhausted.body.board.itemCount).toBe(1);
+    expect(exhausted.body.board.items).toEqual([]);
+  });
+  test("Overview total excludes other-author removals but includes own held entries", async () => {
+    const r = await call(subaccountContent.getSubaccountContent, { viewer: PB, params: { subaccountId: String(PB) }, query: { contentType: "boards" } });
+    expect(r.statusCode).toBe(200);
+    expect(r.body.items[0].itemCount).toBe(2);
+    expect(r.body.items[0].items).toHaveLength(1);
+  });
+  test("private persona board detail refuses outsiders even when the board is public", async () => {
+    world.settings.set(String(PA), { privacy: { accountPrivate: true } });
+    expect((await detail(PB)).statusCode).toBe(403);
+    expect((await boards(PB)).statusCode).toBe(403);
+    expect((await detail(PA)).statusCode).toBe(200);
+  });
+  test.each(["verse_board_items", "rora_posts", "moderation_subject_state"])("failed %s read returns an error, never a zero total", async (table) => {
+    world.failing.add(table);
+    const r = await boards(PB);
+    expect(r.statusCode).toBeGreaterThanOrEqual(500);
+    expect(r.body.boards).toBeUndefined();
+  });
+});
+
+
+describe("2.2.5 board read boundaries and committed save summaries", () => {
+  const many = n => {
+    world.tables.rora_posts = Array.from({ length: n }, (_, i) => post(10000 + i, A, PA, "aesthetics", "1", "public", T(1), { media: [] }));
+    world.tables.verse_board_items = world.tables.rora_posts.map((p, i) => ({ id: 10000 + i, board_id: 91, post_id: p.id, sort_index: 0, added_at: T(1) }));
+    world.tables.moderation_subject_state = [];
+  };
+  const listBoard = () => call(verseService.listBoards, { viewer: PB, query: { subAccId: String(PA) } });
+  test.each([1001, 5000])("%s readable entries survive storage limits with stable id ties", async n => {
+    many(n);
+    const r = await listBoard();
+    expect(r.statusCode).toBe(200);
+    expect(r.body.boards[0].itemCount).toBe(n);
+    expect(r.body.boards[0].countsUnavailable).toBeUndefined();
+    expect(ids(r.body.boards[0].items)).toEqual([10000]);
+    const page = await call(verseService.getBoard, { viewer: PB, params: { boardId: "91" }, query: { limit: "2", offset: String(n - 2) } });
+    expect(page.body.board.itemCount).toBe(n);
+    expect(ids(page.body.board.items)).toEqual([10000 + n - 2, 10000 + n - 1]);
+  });
+  test("capped scan is unknown, never a partial/zero total or a false end of paging", async () => {
+    many(5001);
+    const r = await listBoard();
+    expect(r.body.boards[0]).toMatchObject({ itemCount: null, countsUnavailable: true });
+    expect(ids(r.body.boards[0].items)).toEqual([10000]);
+    const page = await call(verseService.getBoard, { viewer: PB, params: { boardId: "91" }, query: { offset: "5000" } });
+    expect(page.statusCode).toBe(503);
+    expect(page.body.board).toBeUndefined();
+  });
+  test("second page query failure cannot turn into a partial total", async () => {
+    many(1001); world.failLaterBoardPage = true;
+    const r = await listBoard();
+    expect(r.statusCode).toBe(500);
+    expect(r.body.boards).toBeUndefined();
+  });
+  test("a private board stays absent from others' lists and detail", async () => {
+    world.tables.verse_boards[0].is_private = true;
+    expect((await listBoard()).body.boards).toEqual([]);
+    expect((await call(verseService.getBoard, { viewer: PB, params: { boardId: "91" } })).statusCode).toBe(403);
+  });
+  test.each([false, true])("save response uses readable summary; failed optional read=%s retains committed result", async fail => {
+    world.tables.verse_boards.push({ ...world.tables.verse_boards[0], id: 93, subaccount_id: SB, verse_type: "aesthetic_club" });
+    world.tables.verse_board_items.push(...[6001, 6004].map((id, i) => ({ id: 90 + i, board_id: 93, post_id: id, sort_index: i, added_at: T(1) })));
+    world.failSummary = fail;
+    const r = await call(verseService.addPostToBoard, { viewer: SB, scope: SELF, params: { boardId: "93" }, body: { postId: 6001 } });
+    expect(r.statusCode).toBe(200);
+    expect(world.boardWrites).toBe(1);
+    expect(r.body).toMatchObject({ ok: true, added: true, postSaveCount: 1 });
+    if (fail) expect(r.body).toMatchObject({ board: null, boardUnavailable: true });
+    else {
+      expect(r.body.board.itemCount).toBe(1);
+      expect(ids(r.body.board.items)).toEqual([6001]);
+      expect(JSON.stringify(r.body)).not.toContain("post 6004");
+    }
+  });
+});
+
+
+test("large board authority checks do not silently truncate distinct post owners", async () => {
+  world.tables.rora_posts = [];
+  world.tables.verse_board_items = [];
+  world.tables.moderation_subject_state = [];
+  for (let i = 0; i < 1001; i++) {
+    const id = 20000 + i;
+    world.tables.verse_sub_accounts.push(persona(id, id, "aesthetics"));
+    world.tables.rora_posts.push(post(id, id, id, "aesthetics", "1", "public", T(1), { media: [] }));
+    world.tables.verse_board_items.push({ id, board_id: 91, post_id: id, sort_index: i, added_at: T(1) });
+  }
+  const r = await call(verseService.listBoards, { viewer: PB, query: { subAccId: String(PA) } });
+  expect(r.statusCode).toBe(200);
+  expect(r.body.boards[0].itemCount).toBe(1001);
 });

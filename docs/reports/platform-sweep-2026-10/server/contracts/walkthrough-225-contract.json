@@ -1,6 +1,6 @@
 {
   "contract": "walkthrough-225",
-  "version": "walkthrough-2026-11-04.12",
+  "version": "walkthrough-2026-11-04.13",
   "status": "CONTRACT_ONLY_IMPLEMENTATION_PENDING",
   "baselineCommit": "e3465cd9caacbdc515634e5e6e85c440ac25cac8",
   "report": "../release-2-2-5-contracts.md",
@@ -157,6 +157,30 @@
       "client": "Apply liked from successful ACK; retain last known likeCount when null/unavailable. Refresh GET /rora/main/verses/engagement?ids=<verse IDs> quietly. Never retry a toggle because its count is unavailable.",
       "otherTotals": "Comment/share totals continue through the existing engagement read. No PostCounts payload or new endpoint for Verse identities.",
       "limits": "No new idempotency or atomic count snapshot. Concurrent toggles retain existing semantics. No authority or visibility changes."
+    },
+    "boardReadTotals": {
+      "status": "SOURCE_IMPLEMENTED_REVIEW_RELEASE_PENDING",
+      "routes": [
+        "GET /verses/boards",
+        "GET /verses/boards/:boardId",
+        "GET /rora/main/overview/subaccount/:subaccountId/content?contentType=boards",
+        "POST /verses/boards/:boardId/items"
+      ],
+      "identity": "Board id identifies the board; items[].id is a canonical post id. Never a Verse-card engagement id.",
+      "itemCount": "Number of entries readable by this viewer before previewPerBoard, limit or offset. Includes own held posts rendered normally and own removed notice shells; excludes unreadable other-author posts. Empty readable board = 0.",
+      "preview": "previewPerBoard=0 returns no preview items; it does not change itemCount. Previews and detail offsets are cut after existing reader authority.",
+      "unavailable": "At the 5000-entry request scan cap, itemCount:null and countsUnavailable:true on every returned board. Existing readable prefix may render; no exact total or end-of-board claim. A detail offset beyond that prefix returns503.",
+      "readFailure": "Failed board/post/moderation reads return an error and no fabricated total. Preserve last known totals and refresh the GET quietly.",
+      "privacy": "Private board gates retained. Detail checks the stored owner persona and instance/account privacy before reading items.",
+      "saveSummary": "After a committed add, added/postSaveCount/ok retain their success meaning. Summary passes the same reader authority. If summary fails or vanishes: board:null, boardUnavailable:true; never resend the save because a summary is unavailable.",
+      "limits": "Existing read operations, no SQL/migration or new discovery. Bounded pages are not a transaction snapshot during concurrent edits. Whole-Verse public/owner content aggregates remain a separate pending P3 facet."
+    },
+    "verseCardRead": {
+      "route": "GET /rora/main/verses/engagement?ids=<Verse ids>",
+      "success": "Existing items[].stats with likeCount,commentCount,shareCount,memberCount and viewerLiked. True zero retained.",
+      "unavailable": "Missing/duplicate/malformed aggregate rows, unknown liked state or failed/missing/invalid predefined like counts return existing503 verse_engagement_unavailable with Retry-After:3. No items or invented zero.",
+      "client": "Retain known totals and retry only the quiet authorized GET. Comment/share writes need no new ACK count fields or endpoint. Never send card IDs to PostCounts.",
+      "source": "Existing get_profile_verse_engagement_counts returns one row for each existing requested Verse, nonnegative integer counts and boolean EXISTS; no SQL changes."
     }
   },
   "publicShare": {

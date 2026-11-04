@@ -1,5 +1,5 @@
 {
-  "contractVersion": "walkthrough-2026-11-04.12",
+  "contractVersion": "walkthrough-2026-11-04.13",
   "evidenceClass": "DESIRED_CONTRACT_EXAMPLES_NOT_IMPLEMENTATION_PROOFS",
   "syntheticOnly": true,
   "cases": [
@@ -1112,6 +1112,114 @@
       "expected": {
         "resend": false,
         "authoritativeCountRead": true
+      }
+    },
+    {
+      "id": "board-preview-total",
+      "section": "counts",
+      "input": {
+        "readableEntries": 4,
+        "previewPerBoard": 1
+      },
+      "response": {
+        "itemCount": 4,
+        "items": [
+          {
+            "id": 5001
+          }
+        ]
+      },
+      "expected": {
+        "totalIsPreviewLength": false
+      }
+    },
+    {
+      "id": "board-zero-preview",
+      "section": "counts",
+      "input": {
+        "readableEntries": 4,
+        "previewPerBoard": 0
+      },
+      "response": {
+        "itemCount": 4,
+        "items": []
+      }
+    },
+    {
+      "id": "board-unreadable-entries",
+      "section": "counts",
+      "input": {
+        "savedEntries": 4,
+        "readableEntries": 1,
+        "offset": 1
+      },
+      "response": {
+        "itemCount": 1,
+        "items": []
+      }
+    },
+    {
+      "id": "board-scan-cap",
+      "section": "counts",
+      "input": {
+        "scanCapped": true
+      },
+      "response": {
+        "itemCount": null,
+        "countsUnavailable": true
+      },
+      "expected": {
+        "replaceKnownTotalWithZero": false,
+        "claimEndOfBoard": false
+      }
+    },
+    {
+      "id": "board-private-persona-detail",
+      "section": "counts",
+      "input": {
+        "viewerIsOwner": false,
+        "ownerAccountPrivate": true,
+        "boardPrivate": false
+      },
+      "response": {
+        "status": 403
+      },
+      "expected": {
+        "itemReads": 0
+      }
+    },
+    {
+      "id": "board-save-summary-unavailable",
+      "section": "counts",
+      "input": {
+        "committed": true,
+        "summaryFailed": true
+      },
+      "response": {
+        "ok": true,
+        "added": true,
+        "postSaveCount": 1,
+        "board": null,
+        "boardUnavailable": true
+      },
+      "expected": {
+        "resend": false
+      }
+    },
+    {
+      "id": "verse-card-snapshot-unavailable",
+      "section": "counts",
+      "input": {
+        "authorizedVerseId": 303,
+        "rpcRows": []
+      },
+      "response": {
+        "status": 503,
+        "code": "verse_engagement_unavailable"
+      },
+      "expected": {
+        "replaceKnownTotalWithZero": false,
+        "resendMutation": false
       }
     }
   ]

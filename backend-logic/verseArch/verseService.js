@@ -13779,6 +13779,7 @@ export async function getPostFocusBoardMatches(req, res) {
         previewPerBoard: 0,
         limit: 60,
         includePostIds: true,
+        filterItems: items => readPostItemsWithAuthority(items, subAcc, { verseType }),
       }).catch(() => []),
       { roundTrips: 1 },
     );
@@ -16992,54 +16993,13 @@ export async function listBoards(req, res) {
       subAccId,
       previewPerBoard,
       limit,
+      includePrivateBoards: viewerSubAccId != null && String(viewerSubAccId) === String(subAccId),
+      filterItems: items => readPostItemsWithAuthority(items, viewerSubAcc, { verseType }),
     });
-
-    const canSeePrivateBoards =
-      viewerSubAccId != null &&
-      String(viewerSubAccId) === String(subAccId);
-
-    const safeBoards = canSeePrivateBoards
-      ? boards
-      : (boards || []).filter((b) => !b?.isPrivate);
-
-    // PS-SEC-API-071 sibling + PS-FUNC-API-734: the reader rule once over every preview item; the viewer's own
-    // posts get the owner projection. Each item keeps its board through a private tag.
-    const BOARD_INDEX = Symbol("board index");
-    const readablePreviews = await readablePostItemsForViewer(
-      (safeBoards || []).flatMap((board, index) => (Array.isArray(board?.items) ? board.items : [])
-        .map((item) => ({ ...item, [BOARD_INDEX]: index }))),
-      viewerSubAcc,
-    );
-    const previewsByBoard = new Map();
-    for (const item of readablePreviews) {
-      const index = item[BOARD_INDEX];
-      const { [BOARD_INDEX]: _index, ...clean } = item;
-      if (!previewsByBoard.has(index)) previewsByBoard.set(index, []);
-      previewsByBoard.get(index).push(clean);
-    }
-
-    const boardsWithVisibleItems = await Promise.all(
-      (safeBoards || []).map(async (board, index) => {
-        const items = Array.isArray(board?.items) ? board.items : [];
-        if (!items.length) return board;
-
-        const visibleItems = await filterPostsByPrivateAccess({
-          posts: previewsByBoard.get(index) || [],
-          viewerSubAcc,
-          verseType,
-        });
-
-        return {
-          ...board,
-          items: visibleItems,
-          itemCount: Array.isArray(visibleItems) ? visibleItems.length : 0,
-        };
-      })
-    );
 
     return res.json({
       ok: true,
-      boards: boardsWithVisibleItems.map(projectVerseBoardForResponse),
+      boards: boards.map(projectVerseBoardForResponse),
       privacy: access,
     });
   } catch (err) {
@@ -17086,66 +17046,29 @@ export async function getBoard(req, res) {
 
     const board = await verseModel.getBoardDetail({
       boardId,
-      verseType: verseType || undefined,
+      verseType,
       viewerSubAccId,
       limit,
       offset,
+      filterItems: items => readPostItemsWithAuthority(items, viewerSubAcc, { verseType }),
+      authorizeBoard: async stored => {
+        // Use the stored owner, before reading any items. The response alias used to be missed here.
+        const ownerSubAcc = await fetchRuntimeTargetSubAccount({
+          subAccId: stored.subaccount_id, verseType, verseId: numericVerseId,
+        });
+        if (!ownerSubAcc) throw Object.assign(new Error("Board not found"), { status: 404 });
+        const ownerSettings = await verseModel.getVerseSettingsForSubAccId({ subAccId: ownerSubAcc.id, verseType });
+        const access = buildPrivateAccessState({ viewerSubAcc, targetSubAcc: ownerSubAcc, targetSettings: ownerSettings });
+        if (!access.canViewPrivateContent) throw Object.assign(new Error("Account is private"), { status: 403, privacy: access });
+      },
     });
+    if (!board) return res.status(404).json({ error: "Board not found" });
 
-    if (!board) {
-      return res.status(404).json({ error: "Board not found" });
-    }
-
-    const ownerSubAccId =
-      board?.subAccId ??
-      board?.subaccount_id ??
-      board?.subAccountId ??
-      null;
-    if (ownerSubAccId != null) {
-      const ownerSubAcc = await fetchRuntimeTargetSubAccount({
-        subAccId: ownerSubAccId,
-        verseType,
-        verseId: numericVerseId,
-      });
-      if (!ownerSubAcc) {
-        return res.status(404).json({ error: "Board not found" });
-      }
-
-      const ownerSettings = await verseModel.getVerseSettingsForSubAccId({
-        subAccId: ownerSubAcc.id,
-        verseType,
-      });
-      const access = buildPrivateAccessState({
-        viewerSubAcc,
-        targetSubAcc: ownerSubAcc,
-        targetSettings: ownerSettings,
-      });
-      if (!access.canViewPrivateContent) {
-        return res.status(403).json({ error: "Account is private", privacy: access });
-      }
-    }
-
-    let safeBoard = board;
-    if (Array.isArray(board?.items) && board.items.length) {
-      // PS-SEC-API-071 sibling + PS-FUNC-API-734: the reader rule for every board item; the viewer's own posts
-      // get the owner projection.
-      const visibleItems = await filterPostsByPrivateAccess({
-        posts: await readablePostItemsForViewer(board.items, viewerSubAcc),
-        viewerSubAcc,
-        verseType,
-      });
-      safeBoard = {
-        ...board,
-        items: visibleItems,
-        itemCount: Array.isArray(visibleItems) ? visibleItems.length : 0,
-      };
-    }
-
-    return res.json({ ok: true, board: projectVerseBoardForResponse(safeBoard) });
+    return res.json({ ok: true, board: projectVerseBoardForResponse(board) });
   } catch (err) {
     logger.error({ err, params: req.params, query: req.query, context: 'getBoard' }, 'Failed to get board');
     const status = Number(err?.status) || 500;
-    return res.status(status).json({ error: err?.message || "Failed to get board" });
+    return res.status(status).json({ error: err?.message || "Failed to get board", ...(err?.privacy ? { privacy: err.privacy } : {}) });
   }
 }
 
@@ -17423,14 +17346,16 @@ export async function addPostToBoard(req, res) {
       postId,
     });
 
-    // Return fresh board summary so UI can update without a second request if desired
-    const board = await verseModel.getBoardDetail({
-      boardId,
-      verseType,
-      viewerSubAccId: subAcc.id,
-      limit: 120,
-      offset: 0,
-    });
+    // The add is committed; a failed optional read must not invite a resend.
+    let board = null;
+    try {
+      board = await verseModel.getBoardDetail({
+        boardId, verseType, viewerSubAccId: subAcc.id, limit: 120, offset: 0,
+        filterItems: items => readPostItemsWithAuthority(items, subAcc, { verseType }),
+      });
+    } catch (err) {
+      logger.warn({ err, context: "addPostToBoard.summary" }, "Committed board add summary unavailable");
+    }
 
     if (verseType === AESTHETIC_VERSE_TYPE) {
       applyTasteSignalFromPostInteraction({
@@ -17454,6 +17379,7 @@ export async function addPostToBoard(req, res) {
     return res.json({
       ok: true,
       board: projectVerseBoardForResponse(board),
+      ...(!board ? { boardUnavailable: true } : {}),
       added: result?.added !== false,
       postSaveCount: Number(result?.postSaveCount ?? 0),
     });

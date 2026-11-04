@@ -29,25 +29,6 @@ const DATA_SOURCE_MAP = {
   activity: "verse.activity.recent",
 };
 
-const BOARD_INDEX = Symbol("board index");
-
-/** PS-SEC-API-737: the board previews of the owner's persona, after the full reader authority (one pass). */
-async function readableBoardPreviews(boards, viewerSubAcc) {
-  const list = Array.isArray(boards) ? boards : [];
-  const previews = list.flatMap((board, index) => (Array.isArray(board?.items) ? board.items : [])
-    .map((item) => ({ ...item, [BOARD_INDEX]: index })));
-  if (!previews.length) return list;
-  const { readPostItemsWithAuthority } = await import("../../verseArch/verseService.js");
-  const readable = await readPostItemsWithAuthority(previews, viewerSubAcc, { verseType: viewerSubAcc.versetype });
-  const byBoard = new Map();
-  for (const item of readable) {
-    const { [BOARD_INDEX]: index, ...clean } = item;
-    if (!byBoard.has(index)) byBoard.set(index, []);
-    byBoard.get(index).push(clean);
-  }
-  return list.map((board, index) => (Array.isArray(board?.items) ? { ...board, items: byBoard.get(index) || [] } : board));
-}
-
 /**
  * GET /rora/main/overview/subaccount/:subaccountId/content
  *
@@ -119,10 +100,12 @@ export async function getSubaccountContent(req, res) {
     } else if (contentType === "boards") {
       // Owner profile boards include private boards + itemCount + preview items.
       // This must match the native Aesthetic profile surface contract.
+      const { readPostItemsWithAuthority } = await import("../../verseArch/verseService.js");
       const boards = await listProfileBoards({
         verseType: verseKey,
         subAccId: subaccountId,
         previewPerBoard: 1,
+        filterItems: items => readPostItemsWithAuthority(items, sa, { verseType: verseKey }),
         limit: limit + offset + 1,
       });
       const page = boards.slice(offset, offset + limit + 1);
@@ -131,7 +114,7 @@ export async function getSubaccountContent(req, res) {
       // passes the full Verse reader authority first (moderation, visibility, lifecycle, blocks, account privacy:
       // others' held, Only-me, removed and blocked posts never appear); only then do the owner's own previews get
       // the owner projection. Ownership comes from the post rows, never from the preview item.
-      items = await readableBoardPreviews(hasMore ? page.slice(0, limit) : page, sa);
+      items = hasMore ? page.slice(0, limit) : page;
     } else if (contentType === "activity") {
       const activities = await listActivities({
         verseType: verseKey,

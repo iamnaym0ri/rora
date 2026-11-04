@@ -94,6 +94,19 @@ check('counts fixtures distinguish committed action/read failure and unreadable 
   assert.equal(entries[1].counts, null);
   assert.deepEqual(Object.keys(entries[1]), Object.keys(entries[2]));
 });
+check('board totals and Verse-card read failures retain identity and unknown outcomes', () => {
+  assert.equal(byId('board-preview-total').response.itemCount, 4);
+  assert.equal(byId('board-preview-total').response.items.length, 1);
+  assert.equal(byId('board-zero-preview').response.items.length, 0);
+  assert.equal(byId('board-zero-preview').response.itemCount, 4);
+  assert.equal(byId('board-scan-cap').response.itemCount, null);
+  assert.equal(byId('board-scan-cap').expected.claimEndOfBoard, false);
+  assert.equal(byId('board-private-persona-detail').expected.itemReads, 0);
+  assert.equal(byId('board-save-summary-unavailable').response.ok, true);
+  assert.equal(byId('board-save-summary-unavailable').expected.resend, false);
+  assert.equal(byId('verse-card-snapshot-unavailable').response.status, 503);
+  assert.equal(contract.counts.boardReadTotals.routes.length, 4);
+});
 check('every disallowed crawler state has identical item-free metadata', () => {
   const expected = byId('crawler-private').expected;
   for (const state of contract.publicShare.genericFor) assert.deepEqual(byId(`crawler-${state}`).expected, expected);

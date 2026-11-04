@@ -1,0 +1,1552 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/iamnaym0ri/projects/rora-main-b4/backend-logic[39m
+
+ [31m❯[39m tests/mainBatch5R2VerseEngagement.test.mjs [2m([22m[2m86 tests[22m[2m | [22m[31m22 failed[39m[2m)[22m[32m 277[2mms[22m[39m
+     [32m✓[39m {"everJoined":true} → read_write[32m 3[2mms[22m[39m
+     [32m✓[39m {"everJoined":true,"inviteOnly":true,"membersOnly":true} → read_write[32m 0[2mms[22m[39m
+     [32m✓[39m {"everJoined":true,"banned":true} → read_only[32m 0[2mms[22m[39m
+     [32m✓[39m {"everJoined":true,"banned":true,"inviteOnly":true} → counts_only[32m 0[2mms[22m[39m
+     [32m✓[39m {} → read_only[32m 0[2mms[22m[39m
+     [32m✓[39m {"membersOnly":true} → counts_only[32m 0[2mms[22m[39m
+     [32m✓[39m {"inviteOnly":true} → counts_only[32m 0[2mms[22m[39m
+     [32m✓[39m anonymous to a viewer outside the post audience, default or chosen[32m 1[2mms[22m[39m
+     [32m✓[39m owner: real author, read-write everywhere, owner tools; pencil only while hidden from someone[32m 23[2mms[22m[39m
+     [32m✓[39m member (a friend of the owner): reads and writes; sees the owner where the post reaches them[32m 5[2mms[22m[39m
+     [32m✓[39m non-member friend of the owner: reads public comments only; invite-only and first generation are counts only[32m 3[2mms[22m[39m
+     [32m✓[39m non-friend: the invite-only Verse is anonymous (friends-only post by default); no owner identity anywhere in the reply[32m 3[2mms[22m[39m
+     [32m✓[39m blocked user: the owner's Verses are not returned at all; Rora's still are[32m 3[2mms[22m[39m
+     [32m✓[39m left, dormant and banned: ever joined writes; a ban ends it[32m 8[2mms[22m[39m
+     [32m✓[39m ids are bounded and validated; a contained Verse is hidden from non-members[32m 13[2mms[22m[39m
+     [32m✓[39m a page costs a fixed number of reads, whatever the number of Verses (no per-row N+1)[32m 2[2mms[22m[39m
+     [32m✓[39m public Verse: a non-member reads; only someone who ever joined writes[32m 16[2mms[22m[39m
+     [32m✓[39m invite-only: counts only for a non-member friend, through the card AND the profile post (no comment text sent)[32m 7[2mms[22m[39m
+     [32m✓[39m a member who left writes on the card; the comment is the same row the profile post lists[32m 5[2mms[22m[39m
+     [32m✓[39m members-only setting: one switch; non-members of a public Verse drop to counts only[32m 12[2mms[22m[39m
+     [32m✓[39m anonymous Verse: the owner's own comment carries the anonymous author, never the owner[32m 5[2mms[22m[39m
+     [32m✓[39m Rora's own Verse: comments live in the same store and notify no owner[32m 4[2mms[22m[39m
+     [32m✓[39m a non-member friend likes an invite-only card (profile_verse_likes); the blocked user cannot[32m 4[2mms[22m[39m
+     [32m✓[39m Rora's own Verse keeps verse_likes, keyed by template[32m 2[2mms[22m[39m
+     [32m✓[39m owner only; 1–30 characters; null returns to "username"; others get 404[32m 15[2mms[22m[39m
+     [32m✓[39m the owner's picture is staged and admitted as a verse_visual slot targeting anonymous_picture; it is pending, not shown[32m 7[2mms[22m[39m
+     [32m✓[39m owner only, an image only, a file required[32m 6[2mms[22m[39m
+     [32m✓[39m once released (the database installs it), every viewer the Verse is anonymous to sees the picture[32m 2[2mms[22m[39m
+     [32m✓[39m the profile post shape with the member count; anonymous to a non-friend; Rora for Rora's Verses[32m 10[2mms[22m[39m
+     [32m✓[39m a Verse shared in a DM is rebuilt for each reader; the stored snapshot never returns[32m 1[2mms[22m[39m
+     [32m✓[39m audience: public, friends, only me, and back to "Follows Verse visibility"; archive and remove[32m 15[2mms[22m[39m
+     [32m✓[39m turning the post off makes the Verse anonymous to everyone but the owner; back on, it is not[32m 13[2mms[22m[39m
+     [32m✓[39m owner only; the database guard (never broader than the Verse) answers 400[32m 6[2mms[22m[39m
+     [32m✓[39m owner order: Predefined, Public, Invite-only, recipe shelves A–Z, First generation last[32m 0[2mms[22m[39m
+     [32m✓[39m a public or invite-only Verse is also on its recipe shelf; Predefined and First generation stand alone[32m 0[2mms[22m[39m
+     [32m✓[39m returned error preserves the committed toggle and reports unknown count[32m 2[2mms[22m[39m
+     [32m✓[39m error with stale count preserves the committed toggle and reports unknown count[32m 2[2mms[22m[39m
+     [32m✓[39m rejected read preserves the committed toggle and reports unknown count[32m 2[2mms[22m[39m
+     [32m✓[39m missing count preserves the committed toggle and reports unknown count[32m 2[2mms[22m[39m
+     [32m✓[39m null count preserves the committed toggle and reports unknown count[32m 2[2mms[22m[39m
+     [32m✓[39m negative count preserves the committed toggle and reports unknown count[32m 2[2mms[22m[39m
+     [32m✓[39m unsafe count preserves the committed toggle and reports unknown count[32m 2[2mms[22m[39m
+     [32m✓[39m true zero and subsequent positive total remain measured, without unavailable flag[32m 4[2mms[22m[39m
+     [32m✓[39m lookup error never claims a successful toggle or emits a like[32m 2[2mms[22m[39m
+     [32m✓[39m insert error never claims a successful toggle or emits a like[32m 2[2mms[22m[39m
+     [32m✓[39m delete error never claims a successful toggle or emits a like[32m 2[2mms[22m[39m
+     [32m✓[39m returned error preserves the committed toggle and reports unknown count[32m 2[2mms[22m[39m
+     [32m✓[39m error with stale count preserves the committed toggle and reports unknown count[32m 2[2mms[22m[39m
+     [32m✓[39m rejected read preserves the committed toggle and reports unknown count[32m 2[2mms[22m[39m
+     [32m✓[39m missing count preserves the committed toggle and reports unknown count[32m 2[2mms[22m[39m
+     [32m✓[39m null count preserves the committed toggle and reports unknown count[32m 2[2mms[22m[39m
+     [32m✓[39m negative count preserves the committed toggle and reports unknown count[32m 2[2mms[22m[39m
+     [32m✓[39m unsafe count preserves the committed toggle and reports unknown count[32m 2[2mms[22m[39m
+     [32m✓[39m true zero and subsequent positive total remain measured, without unavailable flag[32m 3[2mms[22m[39m
+     [32m✓[39m lookup error never claims a successful toggle or emits a like[32m 2[2mms[22m[39m
+     [32m✓[39m insert error never claims a successful toggle or emits a like[32m 2[2mms[22m[39m
+     [32m✓[39m delete error never claims a successful toggle or emits a like[32m 2[2mms[22m[39m
+   [32m✓[39m predefined cache failure after commit (previous liked=true)[32m 2[2mms[22m[39m
+   [32m✓[39m predefined cache failure after commit (previous liked=false)[32m 2[2mms[22m[39m
+   [32m✓[39m legacy entry /profile/verses/304/like preserves success when the optional count rejects[32m 2[2mms[22m[39m
+   [32m✓[39m legacy entry /verses/like preserves success when the optional count rejects[32m 2[2mms[22m[39m
+     [32m✓[39m real zero and integer text counts remain available[32m 0[2mms[22m[39m
+[31m     [31m×[31m missing or duplicate rows refuse the snapshot: undefined[39m[32m 10[2mms[22m[39m
+[31m     [31m×[31m missing or duplicate rows refuse the snapshot: null[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m missing or duplicate rows refuse the snapshot: {"verse_id":304,"like_count":0,"comment_count":2,"share_count":3,"member_count":4,"viewer_liked":false}[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m missing or duplicate rows refuse the snapshot: {"verse_id":303,"like_count":0,"comment_count":2,"share_count":3,"member_count":4,"viewer_liked":false}[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m invalid count null refuses the snapshot[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m invalid count undefined refuses the snapshot[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m invalid count "" refuses the snapshot[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m invalid count " " refuses the snapshot[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m invalid count false refuses the snapshot[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m invalid count -1 refuses the snapshot[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m invalid count 1.5 refuses the snapshot[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m invalid count "NaN" refuses the snapshot[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m invalid count "Infinity" refuses the snapshot[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m invalid count 9007199254740992 refuses the snapshot[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m unknown liked state null is not guessed false[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m unknown liked state undefined is not guessed false[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m unknown liked state "true" is not guessed false[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m unknown liked state 1 is not guessed false[39m[32m 0[2mms[22m[39m
+[31m   [31m×[31m Verse-card aggregate HTTP read failure remains 503 with no fabricated item; next quiet GET recovers[39m[32m 4[2mms[22m[39m
+[31m   [31m×[31m predefined card head count null is validated independently[39m[32m 1[2mms[22m[39m
+[31m   [31m×[31m predefined card head count -1 is validated independently[39m[32m 1[2mms[22m[39m
+[31m   [31m×[31m predefined card head count "invalid" is validated independently[39m[32m 0[2mms[22m[39m
+   [32m✓[39m predefined card head count 0 is validated independently[32m 0[2mms[22m[39m
+   [32m✓[39m predefined card head count "0" is validated independently[32m 0[2mms[22m[39m
+[04:43:03.020] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[04:43:04.116] ERROR: Failed to get subaccount posts
+    service: "rora-backend"
+    params: {
+      "subAccId": "701"
+    }
+    query: {}
+    context: "getSubAccountPosts"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "code": "moderation_state_unavailable",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at readerHiddenPostIds (postReaderAccess.js:59:22)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:18)",
+        "at readablePersonaPostRows (verseService.js:17691:20)",
+        "at listPersonaPostsForReader (verseService.js:17703:31)",
+        "at getSubAccountPosts (verseService.js:17750:20)",
+        "at <anonymous> (heldPostReads.test.mjs:326:15)",
+        "at async (chunk-artifact.js:1903:20)"
+      ]
+    }
+ [31m❯[39m tests/heldPostReads.test.mjs [2m([22m[2m77 tests[22m[2m | [22m[31m17 failed[39m[2m)[22m[32m 233[2mms[22m[39m
+     [32m✓[39m predefined: another member gets only released public posts; page and total count readable posts only[32m 10[2mms[22m[39m
+     [32m✓[39m negative control: the raw model list (what the route returned before) carries the hidden posts[32m 1[2mms[22m[39m
+     [32m✓[39m self-Verse: a member gets public + members; the Verse owner also owner_only; never held or archived[32m 3[2mms[22m[39m
+     [32m✓[39m self-Verse: a viewer with no active membership gets nothing[32m 1[2mms[22m[39m
+     [32m✓[39m a blocked viewer gets nothing; a private account still answers 403 as before[32m 1[2mms[22m[39m
+     [32m✓[39m fails closed: an unreadable moderation state answers an error, never an unfiltered list[32m 37[2mms[22m[39m
+     [32m✓[39m the profile postsCount: another viewer's count is their readable count; the author's is the raw count[32m 2[2mms[22m[39m
+     [32m✓[39m GET /users/subacc/:id/saved: B's own held post kept for B, withheld from D; A's removed post withheld[32m 3[2mms[22m[39m
+     [32m✓[39m GET /boards and GET /boards/:id: A's Only-me and held items only for A[32m 6[2mms[22m[39m
+     [32m✓[39m board previews (GET /boards): own removed redacted, own held as posted; another viewer gets neither[32m 3[2mms[22m[39m
+     [32m✓[39m board detail (GET /boards/:id): same projection, same denial[32m 3[2mms[22m[39m
+     [32m✓[39m saved posts (GET /users/subacc/:id/saved): the author's own saved removed post is redacted; held as posted[32m 2[2mms[22m[39m
+     [32m✓[39m one shape: a board item, a saved item and the profile list item for the same removed post agree[32m 4[2mms[22m[39m
+     [32m✓[39m 071 sibling, GET /verses/posts (the template pool): other viewers get only readable posts; the author gets the projection[32m 4[2mms[22m[39m
+     [32m✓[39m 071 sibling, the tracker's community pool goes through the same read (source)[32m 4[2mms[22m[39m
+     [32m✓[39m another author's held post saved to the owner's board never appears[32m 2[2mms[22m[39m
+     [32m✓[39m another author's Only-me post saved to the owner's board never appears[32m 1[2mms[22m[39m
+     [32m✓[39m another author's removed post saved to the owner's board never appears[32m 1[2mms[22m[39m
+     [32m✓[39m another author's blocked post saved to the owner's board never appears[32m 1[2mms[22m[39m
+     [32m✓[39m the owner's own previews get the owner projection; a readable other-author preview stays as it was[32m 1[2mms[22m[39m
+     [32m✓[39m fails closed: an unreadable moderation state yields no preview content (an error for other authors' items, nothing for own)[32m 3[2mms[22m[39m
+     [32m✓[39m verse.feed.recent (GET /overview/panel-data/:verseKey/:panelKey): own removed redacted, own held normal[32m 2[2mms[22m[39m
+     [32m✓[39m subaccount content=posts: own removed redacted with mediaUrl null; own held normal[32m 1[2mms[22m[39m
+     [32m✓[39m subaccount content=boards: the owner's own removed preview redacted[32m 1[2mms[22m[39m
+     [32m✓[39m the owner-only gates still deny another account[32m 1[2mms[22m[39m
+     [32m✓[39m the author keeps the automated hold (5003) and the person's review (5005); removed 5004 stays absent[32m 1[2mms[22m[39m
+     [32m✓[39m another viewer gets none of them[32m 0[2mms[22m[39m
+     [32m✓[39m a released work is unchanged for everyone; a failed moderation read returns nothing[32m 1[2mms[22m[39m
+     [32m✓[39m Post Focus on a self-Verse: another member never opens an owner_only or archived post by id[32m 7[2mms[22m[39m
+     [32m✓[39m watch page: another viewer gets no held, removed, review or Only-me post; the author's held post opens[32m 2[2mms[22m[39m
+     [32m✓[39m PS-FUNC-API-072: every allowed watch read answers 200 with the post (was a 500 ReferenceError)[32m 3[2mms[22m[39m
+     [32m✓[39m GET /verses/aesthetic/posts/get: another account never opens a predefined Only-me post; the author still does[32m 2[2mms[22m[39m
+     [32m✓[39m ranked feed on a self-Verse (GET /verses/feed): candidates carry no visibility, the reader rule drops owner_only/archived[32m 3[2mms[22m[39m
+     [32m✓[39m another viewer gets 404 and no comment for a held, removed, review, pending, Only-me or 'followers' post[32m 2[2mms[22m[39m
+     [32m✓[39m self-Verse: owner_only, the alias and an archived post are refused to a member; a non-member gets nothing[32m 1[2mms[22m[39m
+     [32m✓[39m the author and every permitted reader are unchanged[32m 3[2mms[22m[39m
+     [32m✓[39m fails closed: an unreadable moderation state answers 500 and no comment[32m 1[2mms[22m[39m
+     [32m✓[39m create: nobody comments on a post they may not read (no write, 404); the author and readers still can[32m 7[2mms[22m[39m
+     [32m✓[39m negative control: the comment rows themselves carry no reader rule (the handler is the gate)[32m 1[2mms[22m[39m
+     [32m✓[39m own profile list: every own post through the owner view; held renders as posted; removed carries its notice[32m 1[2mms[22m[39m
+     [32m✓[39m Post Focus: the author opens their own held post (200, owner view); others and a removed post stay 404[32m 5[2mms[22m[39m
+     [32m✓[39m the fixture android consumes is exactly what the handlers answer[32m 1[2mms[22m[39m
+     [32m✓[39m like carries fresh counts and preserves success when counts fail[32m 2[2mms[22m[39m
+     [32m✓[39m create carries fresh counts and preserves success when counts fail[32m 1[2mms[22m[39m
+     [32m✓[39m edit carries fresh counts and preserves success when counts fail[32m 5[2mms[22m[39m
+     [32m✓[39m delete carries fresh counts and preserves success when counts fail[32m 1[2mms[22m[39m
+     [32m✓[39m unreadable post rejects comment before mutation or counts read[32m 1[2mms[22m[39m
+     [32m✓[39m 071 profile: released → human hold → removed → released, without stale content[32m 3[2mms[22m[39m
+     [32m✓[39m 734 board previews: released → human hold → removed → released, without stale content[32m 4[2mms[22m[39m
+     [32m✓[39m 734 board detail: released → human hold → removed → released, without stale content[32m 4[2mms[22m[39m
+     [32m✓[39m 734 saved: released → human hold → removed → released, without stale content[32m 4[2mms[22m[39m
+     [32m✓[39m 735 Overview posts: released → human hold → removed → released, without stale content[32m 2[2mms[22m[39m
+     [32m✓[39m 735 Overview panel: released → human hold → removed → released, without stale content[32m 2[2mms[22m[39m
+     [32m✓[39m 737 Overview board: released → human hold → removed → released, without stale content[32m 4[2mms[22m[39m
+     [32m✓[39m 736 recipe metadata: author-only human hold, removal and read failure never survive restoration checks[32m 2[2mms[22m[39m
+[31m     [31m×[31m owner preview 0 has the same total, including redacted own removals[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m owner preview 1 has the same total, including redacted own removals[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m owner preview 2 has the same total, including redacted own removals[39m[32m 1[2mms[22m[39m
+     [32m✓[39m owner preview 4 has the same total, including redacted own removals[32m 1[2mms[22m[39m
+[31m     [31m×[31m preview fills from readable entries, not the first raw entry[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m detail page offset 0 preserves total[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m detail page offset 1 preserves total[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m detail page offset 3 preserves total[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m detail page offset 4 preserves total[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m detail offset is over readable items and does not stop on a hidden raw entry[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m Overview total excludes other-author removals but includes own held entries[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m private persona board detail refuses outsiders even when the board is public[39m[32m 1[2mms[22m[39m
+     [32m✓[39m failed verse_board_items read returns an error, never a zero total[32m 2[2mms[22m[39m
+     [32m✓[39m failed rora_posts read returns an error, never a zero total[32m 1[2mms[22m[39m
+     [32m✓[39m failed moderation_subject_state read returns an error, never a zero total[32m 1[2mms[22m[39m
+[31m     [31m×[31m 1001 readable entries survive storage limits with stable id ties[39m[32m 5[2mms[22m[39m
+[31m     [31m×[31m 5000 readable entries survive storage limits with stable id ties[39m[32m 23[2mms[22m[39m
+[31m     [31m×[31m capped scan is unknown, never a partial/zero total or a false end of paging[39m[32m 7[2mms[22m[39m
+[31m     [31m×[31m second page query failure cannot turn into a partial total[39m[32m 2[2mms[22m[39m
+     [32m✓[39m a private board stays absent from others' lists and detail[32m 1[2mms[22m[39m
+[31m     [31m×[31m save response uses readable summary; failed optional read=false retains committed result[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m save response uses readable summary; failed optional read=true retains committed result[39m[32m 1[2mms[22m[39m
+[04:43:04.154] ERROR: Failed to query subject moderation map
+    service: "rora-backend"
+    context: "getSubjectModerationMap"
+    err: {
+      "type": "Error",
+      "code": "XX000",
+      "message": "[token omitted] unavailable",
+      "frames": []
+    }
+[04:43:04.156] ERROR: Failed to fetch subaccount content
+    service: "rora-backend"
+    context: "subaccountContent.getContent"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "code": "moderation_state_unavailable",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at readerHiddenPostIds (postReaderAccess.js:59:22)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:18)",
+        "at readPostItemsForViewer (postReaderAccess.js:136:24)",
+        "at readablePostItemsForViewer (verseService.js:17654:32)",
+        "at readPostItemsWithAuthority (verseService.js:17641:12)",
+        "at readableBoardPreviews (subaccountContentService.js:41:20)",
+        "at getSubaccountContent (subaccountContentService.js:134:15)",
+        "at <anonymous> (heldPostReads.test.mjs:487:19)",
+        "at async (chunk-artifact.js:1903:20)"
+      ]
+    }
+[04:43:04.162] ERROR: Failed to query subject moderation map
+    service: "rora-backend"
+    context: "getSubjectModerationMap"
+    err: {
+      "type": "Error",
+      "code": "XX000",
+      "message": "[token omitted] unavailable",
+      "frames": []
+    }
+[04:43:04.165] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793767384164_2400d12f18ec58"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 1
+    providerRoundTrips: 4
+    responseBytes: null
+    slowestStage: "visibilityFilter"
+    slowestStageMs: 1
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 1
+    }
+    counters: {
+      "related.rows": 0
+    }
+    path: "postDetail"
+    notFound: true
+[04:43:04.166] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793767384165_f846dda0042f28"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 1
+    providerRoundTrips: 4
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0
+    }
+    path: "postDetail"
+    notFound: true
+[04:43:04.166] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793767384166_d55a7c12383d"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 4
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0
+    }
+    path: "postDetail"
+    notFound: true
+[04:43:04.168] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793767384167_c557f3d09689b"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 1
+    providerRoundTrips: 4
+    responseBytes: 1945
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[04:43:04.169] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793767384168_5c5f1e98a532d8"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 1
+    providerRoundTrips: 4
+    responseBytes: 1946
+    slowestStage: "visibilityFilter"
+    slowestStageMs: 1
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 1
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[04:43:04.170] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793767384169_fc2333b4fac8c8"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 1
+    providerRoundTrips: 4
+    responseBytes: 1946
+    slowestStage: "visibilityFilter"
+    slowestStageMs: 1
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 1
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[04:43:04.170] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793767384170_20f689de07eeb8"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 4
+    responseBytes: 1946
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[04:43:04.181] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeed"
+    traceId: "tr_1793767384178_1b16ed491b2b38"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 2
+    providerRoundTrips: 4
+    responseBytes: 1616
+    slowestStage: "candidates.followed"
+    slowestStageMs: 0
+    stages: {
+      "candidates.followed": 0,
+      "candidateSelection": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "candidateSelection.rows": 5,
+      "visibilityFilter.rows": 2,
+      "candidates.widening_passes": 1,
+      "candidates.rejected_by_authority": 3,
+      "returned": 2
+    }
+    path: "candidates"
+[04:43:04.189] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1793767384188_bff440aed89b48"
+    where: "getVersePostComments.unhandled"
+    userId: 8
+    extra: {}
+    ts: "2026-11-04T04:43:04.188Z"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at readerHiddenPostIds (postReaderAccess.js:59:22)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:18)",
+        "at readPostItemsForViewer (postReaderAccess.js:136:24)",
+        "at filterPostItemsForReader (postReaderAccess.js:147:11)",
+        "at viewerMayReadPost (verseService.js:15337:11)",
+        "at getVersePostComments (verseService.js:15376:11)",
+        "at <anonymous> (heldPostReads.test.mjs:656:15)",
+        "at async (chunk-artifact.js:1903:20)"
+      ]
+    }
+[04:43:04.191] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1793767384191_cb247bccf3c09"
+    where: "createVersePostComment.unhandled"
+    userId: 8
+    extra: {}
+    ts: "2026-11-04T04:43:04.191Z"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at readerHiddenPostIds (postReaderAccess.js:59:22)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:18)",
+        "at readPostItemsForViewer (postReaderAccess.js:136:24)",
+        "at filterPostItemsForReader (postReaderAccess.js:147:11)",
+        "at viewerMayReadPost (verseService.js:15337:11)",
+        "at createVersePostComment (verseService.js:15439:11)",
+        "at <anonymous> (heldPostReads.test.mjs:669:13)",
+        "at async (chunk-artifact.js:1903:20)"
+      ]
+    }
+[04:43:04.193] ERROR: activityDebug
+    service: "rora-backend"
+    traceId: "tr_1793767384191_962ec4e34e392"
+    where: "createVersePostComment.activity.failed"
+    ms: 0
+    ctx: {
+      "verseType": "aesthetics",
+      "objectId": 5001
+    }
+    hint: null
+    ts: "2026-11-04T04:43:04.193Z"
+    err: {
+      "type": "Error",
+      "message": "unexpected rpc [token omitted]",
+      "frames": []
+    }
+[04:43:04.195] ERROR: activityDebug
+    service: "rora-backend"
+    traceId: "tr_1793767384194_b8d480f317e578"
+    where: "createVersePostComment.activity.failed"
+    ms: 0
+    ctx: {
+      "verseType": "aesthetic_club",
+      "objectId": 6003
+    }
+    hint: null
+    ts: "2026-11-04T04:43:04.195Z"
+    err: {
+      "type": "Error",
+      "message": "unexpected rpc [token omitted]",
+      "frames": []
+    }
+[04:43:04.199] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793767384198_970fc2f155c7d"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 1
+    providerRoundTrips: 4
+    responseBytes: 2278
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[04:43:04.200] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793767384199_0ad0ce4a1737"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 1
+    providerRoundTrips: 4
+    responseBytes: 2280
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[04:43:04.201] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793767384200_adbe7660c26868"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 1
+    providerRoundTrips: 4
+    responseBytes: 1941
+    slowestStage: "related"
+    slowestStageMs: 1
+    stages: {
+      "postDetail": 0,
+      "related": 1,
+      "visibilityFilter": 1
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[04:43:04.201] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793767384201_18b2a77fb8999"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[04:43:04.202] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793767384201_90fd004be317a8"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 1
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[04:43:04.202] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793767384202_6b5249c63b55e"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[04:43:04.202] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793767384202_c7f68c78b3707"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[04:43:04.202] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793767384202_46f967d4bbe81"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[04:43:04.202] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793767384202_35cf0569815ca"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[04:43:04.203] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793767384202_f1b2eb05096058"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 1
+    providerRoundTrips: 4
+    responseBytes: 1941
+    slowestStage: "visibilityFilter"
+    slowestStageMs: 1
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 1
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[04:43:04.205] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    context: "postCounts.afterCommit"
+[04:43:04.206] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    context: "postCounts.afterCommit"
+[04:43:04.208] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    context: "postCounts.afterCommit"
+[04:43:04.211] ERROR: Moderation hook failed
+    service: "rora-backend"
+    context: "moderationHooks.moderateComment"
+    err: {
+      "type": "Error",
+      "message": "fake db: [token omitted].gte not modelled",
+      "frames": [
+        "at Proxy.<anonymous> (heldPostReads.test.mjs:90:84)",
+        "at checkRateAbuse (decisionService.js:377:6)",
+        "at evaluate (decisionService.js:68:24)",
+        "at Module.moderateAtWriteTime (decisionService.js:192:20)",
+        "at runWriteModeration (moderationHooks.js:51:16)",
+        "at moderateComment (moderationHooks.js:205:12)"
+      ]
+    }
+[04:43:04.212] ERROR: Moderation hook failed
+    service: "rora-backend"
+    context: "moderationHooks.moderateComment"
+    err: {
+      "type": "Error",
+      "message": "fake db: [token omitted].gte not modelled",
+      "frames": [
+        "at Proxy.<anonymous> (heldPostReads.test.mjs:90:84)",
+        "at checkRateAbuse (decisionService.js:377:6)",
+        "at evaluate (decisionService.js:68:24)",
+        "at Module.moderateAtWriteTime (decisionService.js:192:20)",
+        "at runWriteModeration (moderationHooks.js:51:16)",
+        "at moderateComment (moderationHooks.js:205:12)"
+      ]
+    }
+[04:43:04.213] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    context: "postCounts.afterCommit"
+[04:43:04.237] ERROR: Failed to query subject moderation map
+    service: "rora-backend"
+    context: "getSubjectModerationMap"
+    err: {
+      "type": "Error",
+      "code": "XX000",
+      "message": "[token omitted] unavailable",
+      "frames": []
+    }
+[04:43:04.238] ERROR: Failed to query subject moderation map
+    service: "rora-backend"
+    context: "getSubjectModerationMap"
+    err: {
+      "type": "Error",
+      "code": "XX000",
+      "message": "[token omitted] unavailable",
+      "frames": []
+    }
+[04:43:04.254] ERROR: Failed to list boards
+    service: "rora-backend"
+    query: {
+      "subAccId": "701"
+    }
+    context: "listBoards"
+    err: {
+      "type": "Error",
+      "message": "verse_board_items.select.profile_list: verse_board_items unavailable",
+      "frames": [
+        "at assertOk (verseModel.js:306:20)",
+        "at Proxy.listProfileBoards (verseModel.js:3028:3)",
+        "at listBoards (verseService.js:16990:20)",
+        "at <anonymous> (heldPostReads.test.mjs:877:15)",
+        "at async (chunk-artifact.js:1903:20)"
+      ]
+    }
+[04:43:04.254] ERROR: Failed to list boards
+    service: "rora-backend"
+    query: {
+      "subAccId": "701"
+    }
+    context: "listBoards"
+    err: {
+      "type": "Error",
+      "message": "rora_posts.select.by_ids: rora_posts unavailable",
+      "frames": [
+        "at assertOk (verseModel.js:306:20)",
+        "at _boardFetchPostsByIds (verseModel.js:528:3)",
+        "at listBoards (verseService.js:16990:20)",
+        "at <anonymous> (heldPostReads.test.mjs:877:15)",
+        "at async (chunk-artifact.js:1903:20)"
+      ]
+    }
+[04:43:04.255] ERROR: Failed to list boards
+    service: "rora-backend"
+    query: {
+      "subAccId": "701"
+    }
+    context: "listBoards"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "code": "moderation_state_unavailable",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at readerHiddenPostIds (postReaderAccess.js:59:22)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:18)",
+        "at readPostItemsForViewer (postReaderAccess.js:136:24)",
+        "at readablePostItemsForViewer (verseService.js:17654:32)",
+        "at listBoards (verseService.js:17008:30)",
+        "at <anonymous> (heldPostReads.test.mjs:877:15)",
+        "at async (chunk-artifact.js:1903:20)"
+      ]
+    }
+[04:43:04.293] ERROR: Failed to get board
+    service: "rora-backend"
+    params: {
+      "boardId": "91"
+    }
+    query: {}
+    context: "getBoard"
+    err: {
+      "type": "Error",
+      "message": "Board is private",
+      "frames": [
+        "at Proxy.getBoardDetail (verseModel.js:3180:17)",
+        "at getBoard (verseService.js:17087:19)",
+        "at <anonymous> (heldPostReads.test.mjs:920:13)",
+        "at async (chunk-artifact.js:1903:20)"
+      ]
+    }
+[04:43:04.295] ERROR: Failed to add post to board
+    service: "rora-backend"
+    params: {
+      "boardId": "93"
+    }
+    context: "addPostToBoard"
+    err: {
+      "type": "Error",
+      "message": "verse_board_items.select.detail: verse_board_items unavailable",
+      "frames": [
+        "at assertOk (verseModel.js:306:20)",
+        "at Proxy.getBoardDetail (verseModel.js:3197:3)",
+        "at addPostToBoard (verseService.js:17427:19)",
+        "at <anonymous> (heldPostReads.test.mjs:926:15)",
+        "at async (chunk-artifact.js:1903:20)"
+      ]
+    }
+[04:43:04.296] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "6003"
+    verseType: "aesthetic_club"
+    reason: "related_no_embedding"
+    traceId: "tr_1793767384164_2400d12f18ec58"
+[04:43:04.296] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "6005"
+    verseType: "aesthetic_club"
+    reason: "related_no_embedding"
+    traceId: "tr_1793767384165_f846dda0042f28"
+[04:43:04.296] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "6006"
+    verseType: "aesthetic_club"
+    reason: "related_no_embedding"
+    traceId: "tr_1793767384166_d55a7c12383d"
+[04:43:04.296] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "6001"
+    verseType: "aesthetic_club"
+    reason: "related_no_embedding"
+    traceId: "tr_1793767384167_c557f3d09689b"
+[04:43:04.296] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "6002"
+    verseType: "aesthetic_club"
+    reason: "related_no_embedding"
+    traceId: "tr_1793767384168_5c5f1e98a532d8"
+[04:43:04.296] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "6003"
+    verseType: "aesthetic_club"
+    reason: "related_no_embedding"
+    traceId: "tr_1793767384169_fc2333b4fac8c8"
+[04:43:04.296] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "6003"
+    verseType: "aesthetic_club"
+    reason: "related_no_embedding"
+    traceId: "tr_1793767384170_20f689de07eeb8"
+[04:43:04.297] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "5003"
+    verseType: "aesthetics"
+    reason: "related_no_embedding"
+    traceId: "tr_1793767384198_970fc2f155c7d"
+[04:43:04.297] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "5005"
+    verseType: "aesthetics"
+    reason: "related_no_embedding"
+    traceId: "tr_1793767384199_0ad0ce4a1737"
+[04:43:04.297] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "5002"
+    verseType: "aesthetics"
+    reason: "related_no_embedding"
+    traceId: "tr_1793767384200_adbe7660c26868"
+[04:43:04.297] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "5001"
+    verseType: "aesthetics"
+    reason: "related_no_embedding"
+    traceId: "tr_1793767384202_f1b2eb05096058"
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 39 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/heldPostReads.test.mjs[2m > [22m2.2.5 board totals count readable entries before preview/page cuts[2m > [22mowner preview 0 has the same total, including redacted own removals
+[41m[1m FAIL [22m[49m tests/heldPostReads.test.mjs[2m > [22m2.2.5 board totals count readable entries before preview/page cuts[2m > [22mowner preview 1 has the same total, including redacted own removals
+[31m[1mAssertionError[22m: expected 1 to be 4 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 4[39m
+[31m+ 1[39m
+
+[36m [2m❯[22m tests/heldPostReads.test.mjs:[2m839:40[22m[39m
+    [90m837|[39m     [35mconst[39m r [33m=[39m [35mawait[39m [34mboards[39m([33mPA[39m[33m,[39m { previewPerBoard[33m:[39m [33mString[39m(n) })[33m;[39m
+    [90m838|[39m     [34mexpect[39m(r[33m.[39mstatusCode)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m839|[39m     [34mexpect[39m(r[33m.[39mbody[33m.[39mboards[[34m0[39m][33m.[39mitemCount)[33m.[39m[34mtoBe[39m([34m4[39m)[33m;[39m
+    [90m   |[39m                                        [31m^[39m
+    [90m840|[39m     [34mexpect[39m(r[33m.[39mbody[33m.[39mboards[[34m0[39m][33m.[39mitems)[33m.[39m[34mtoHaveLength[39m(n)[33m;[39m
+    [90m841|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/39]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/heldPostReads.test.mjs[2m > [22m2.2.5 board totals count readable entries before preview/page cuts[2m > [22mowner preview 2 has the same total, including redacted own removals
+[31m[1mAssertionError[22m: expected 2 to be 4 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 4[39m
+[31m+ 2[39m
+
+[36m [2m❯[22m tests/heldPostReads.test.mjs:[2m839:40[22m[39m
+    [90m837|[39m     [35mconst[39m r [33m=[39m [35mawait[39m [34mboards[39m([33mPA[39m[33m,[39m { previewPerBoard[33m:[39m [33mString[39m(n) })[33m;[39m
+    [90m838|[39m     [34mexpect[39m(r[33m.[39mstatusCode)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m839|[39m     [34mexpect[39m(r[33m.[39mbody[33m.[39mboards[[34m0[39m][33m.[39mitemCount)[33m.[39m[34mtoBe[39m([34m4[39m)[33m;[39m
+    [90m   |[39m                                        [31m^[39m
+    [90m840|[39m     [34mexpect[39m(r[33m.[39mbody[33m.[39mboards[[34m0[39m][33m.[39mitems)[33m.[39m[34mtoHaveLength[39m(n)[33m;[39m
+    [90m841|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/39]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/heldPostReads.test.mjs[2m > [22m2.2.5 board totals count readable entries before preview/page cuts[2m > [22mpreview fills from readable entries, not the first raw entry
+[31m[1mAssertionError[22m: expected +0 to be 1 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m tests/heldPostReads.test.mjs:[2m845:40[22m[39m
+    [90m843|[39m     world.tables.verse_board_items.find(x => x.id === 1).sort_index = …
+    [90m844|[39m     [35mconst[39m r [33m=[39m [35mawait[39m [34mboards[39m([33mPB[39m)[33m;[39m
+    [90m845|[39m     [34mexpect[39m(r[33m.[39mbody[33m.[39mboards[[34m0[39m][33m.[39mitemCount)[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m   |[39m                                        [31m^[39m
+    [90m846|[39m     [34mexpect[39m([34mids[39m(r[33m.[39mbody[33m.[39mboards[[34m0[39m][33m.[39mitems))[33m.[39m[34mtoEqual[39m([[34m5001[39m])[33m;[39m
+    [90m847|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/39]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/heldPostReads.test.mjs[2m > [22m2.2.5 board totals count readable entries before preview/page cuts[2m > [22mdetail page offset 0 preserves total
+[41m[1m FAIL [22m[49m tests/heldPostReads.test.mjs[2m > [22m2.2.5 board totals count readable entries before preview/page cuts[2m > [22mdetail page offset 1 preserves total
+[41m[1m FAIL [22m[49m tests/heldPostReads.test.mjs[2m > [22m2.2.5 board totals count readable entries before preview/page cuts[2m > [22mdetail page offset 3 preserves total
+[31m[1mAssertionError[22m: expected 1 to be 4 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 4[39m
+[31m+ 1[39m
+
+[36m [2m❯[22m tests/heldPostReads.test.mjs:[2m851:36[22m[39m
+    [90m849|[39m     [35mconst[39m r [33m=[39m [35mawait[39m [34mdetail[39m([33mPA[39m[33m,[39m { limit[33m:[39m [32m"1"[39m[33m,[39m offset[33m:[39m [33mString[39m(offset) })[33m;[39m
+    [90m850|[39m     [34mexpect[39m(r[33m.[39mstatusCode)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m851|[39m     [34mexpect[39m(r[33m.[39mbody[33m.[39mboard[33m.[39mitemCount)[33m.[39m[34mtoBe[39m([34m4[39m)[33m;[39m
+    [90m   |[39m                                    [31m^[39m
+    [90m852|[39m     expect(ids(r.body.board.items)).toEqual([5001, 5002, 5003, 5004].s…
+    [90m853|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/39]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/heldPostReads.test.mjs[2m > [22m2.2.5 board totals count readable entries before preview/page cuts[2m > [22mdetail page offset 4 preserves total
+[31m[1mAssertionError[22m: expected +0 to be 4 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 4[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m tests/heldPostReads.test.mjs:[2m851:36[22m[39m
+    [90m849|[39m     [35mconst[39m r [33m=[39m [35mawait[39m [34mdetail[39m([33mPA[39m[33m,[39m { limit[33m:[39m [32m"1"[39m[33m,[39m offset[33m:[39m [33mString[39m(offset) })[33m;[39m
+    [90m850|[39m     [34mexpect[39m(r[33m.[39mstatusCode)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m851|[39m     [34mexpect[39m(r[33m.[39mbody[33m.[39mboard[33m.[39mitemCount)[33m.[39m[34mtoBe[39m([34m4[39m)[33m;[39m
+    [90m   |[39m                                    [31m^[39m
+    [90m852|[39m     expect(ids(r.body.board.items)).toEqual([5001, 5002, 5003, 5004].s…
+    [90m853|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/39]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/heldPostReads.test.mjs[2m > [22m2.2.5 board totals count readable entries before preview/page cuts[2m > [22mdetail offset is over readable items and does not stop on a hidden raw entry
+[31m[1mAssertionError[22m: expected +0 to be 1 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m tests/heldPostReads.test.mjs:[2m857:36[22m[39m
+    [90m855|[39m     world.tables.verse_board_items.find(x => x.id === 1).sort_index = …
+    [90m856|[39m     [35mconst[39m r [33m=[39m [35mawait[39m [34mdetail[39m([33mPB[39m[33m,[39m { limit[33m:[39m [32m"1"[39m })[33m;[39m
+    [90m857|[39m     [34mexpect[39m(r[33m.[39mbody[33m.[39mboard[33m.[39mitemCount)[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m   |[39m                                    [31m^[39m
+    [90m858|[39m     [34mexpect[39m([34mids[39m(r[33m.[39mbody[33m.[39mboard[33m.[39mitems))[33m.[39m[34mtoEqual[39m([[34m5001[39m])[33m;[39m
+    [90m859|[39m     [35mconst[39m exhausted [33m=[39m [35mawait[39m [34mdetail[39m([33mPB[39m[33m,[39m { limit[33m:[39m [32m"1"[39m[33m,[39m offset[33m:[39m [32m"1"[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/39]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/heldPostReads.test.mjs[2m > [22m2.2.5 board totals count readable entries before preview/page cuts[2m > [22mOverview total excludes other-author removals but includes own held entries
+[31m[1mAssertionError[22m: expected 3 to be 2 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 2[39m
+[31m+ 3[39m
+
+[36m [2m❯[22m tests/heldPostReads.test.mjs:[2m866:39[22m[39m
+    [90m864|[39m     const r = await call(subaccountContent.getSubaccountContent, { vie…
+    [90m865|[39m     [34mexpect[39m(r[33m.[39mstatusCode)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m866|[39m     [34mexpect[39m(r[33m.[39mbody[33m.[39mitems[[34m0[39m][33m.[39mitemCount)[33m.[39m[34mtoBe[39m([34m2[39m)[33m;[39m
+    [90m   |[39m                                       [31m^[39m
+    [90m867|[39m     [34mexpect[39m(r[33m.[39mbody[33m.[39mitems[[34m0[39m][33m.[39mitems)[33m.[39m[34mtoHaveLength[39m([34m1[39m)[33m;[39m
+    [90m868|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/39]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/heldPostReads.test.mjs[2m > [22m2.2.5 board totals count readable entries before preview/page cuts[2m > [22mprivate persona board detail refuses outsiders even when the board is public
+[31m[1mAssertionError[22m: expected 200 to be 403 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 403[39m
+[31m+ 200[39m
+
+[36m [2m❯[22m tests/heldPostReads.test.mjs:[2m871:43[22m[39m
+    [90m869|[39m   test("private persona board detail refuses outsiders even when the b…
+    [90m870|[39m     world.settings.set(String(PA), { privacy: { accountPrivate: true }…
+    [90m871|[39m     [34mexpect[39m(([35mawait[39m [34mdetail[39m([33mPB[39m))[33m.[39mstatusCode)[33m.[39m[34mtoBe[39m([34m403[39m)[33m;[39m
+    [90m   |[39m                                           [31m^[39m
+    [90m872|[39m     [34mexpect[39m(([35mawait[39m [34mboards[39m([33mPB[39m))[33m.[39mstatusCode)[33m.[39m[34mtoBe[39m([34m403[39m)[33m;[39m
+    [90m873|[39m     [34mexpect[39m(([35mawait[39m [34mdetail[39m([33mPA[39m))[33m.[39mstatusCode)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/39]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/heldPostReads.test.mjs[2m > [22m2.2.5 board read boundaries and committed save summaries[2m > [22m1001 readable entries survive storage limits with stable id ties
+[31m[1mAssertionError[22m: expected 1 to be 1001 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1001[39m
+[31m+ 1[39m
+
+[36m [2m❯[22m tests/heldPostReads.test.mjs:[2m895:40[22m[39m
+    [90m893|[39m     [35mconst[39m r [33m=[39m [35mawait[39m [34mlistBoard[39m()[33m;[39m
+    [90m894|[39m     [34mexpect[39m(r[33m.[39mstatusCode)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m895|[39m     [34mexpect[39m(r[33m.[39mbody[33m.[39mboards[[34m0[39m][33m.[39mitemCount)[33m.[39m[34mtoBe[39m(n)[33m;[39m
+    [90m   |[39m                                        [31m^[39m
+    [90m896|[39m     [34mexpect[39m(r[33m.[39mbody[33m.[39mboards[[34m0[39m][33m.[39mcountsUnavailable)[33m.[39m[34mtoBeUndefined[39m()[33m;[39m
+    [90m897|[39m     [34mexpect[39m([34mids[39m(r[33m.[39mbody[33m.[39mboards[[34m0[39m][33m.[39mitems))[33m.[39m[34mtoEqual[39m([[34m10000[39m])[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/39]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/heldPostReads.test.mjs[2m > [22m2.2.5 board read boundaries and committed save summaries[2m > [22m5000 readable entries survive storage limits with stable id ties
+[31m[1mAssertionError[22m: expected 1 to be 5000 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 5000[39m
+[31m+ 1[39m
+
+[36m [2m❯[22m tests/heldPostReads.test.mjs:[2m895:40[22m[39m
+    [90m893|[39m     [35mconst[39m r [33m=[39m [35mawait[39m [34mlistBoard[39m()[33m;[39m
+    [90m894|[39m     [34mexpect[39m(r[33m.[39mstatusCode)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m895|[39m     [34mexpect[39m(r[33m.[39mbody[33m.[39mboards[[34m0[39m][33m.[39mitemCount)[33m.[39m[34mtoBe[39m(n)[33m;[39m
+    [90m   |[39m                                        [31m^[39m
+    [90m896|[39m     [34mexpect[39m(r[33m.[39mbody[33m.[39mboards[[34m0[39m][33m.[39mcountsUnavailable)[33m.[39m[34mtoBeUndefined[39m()[33m;[39m
+    [90m897|[39m     [34mexpect[39m([34mids[39m(r[33m.[39mbody[33m.[39mboards[[34m0[39m][33m.[39mitems))[33m.[39m[34mtoEqual[39m([[34m10000[39m])[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/39]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/heldPostReads.test.mjs[2m > [22m2.2.5 board read boundaries and committed save summaries[2m > [22mcapped scan is unknown, never a partial/zero total or a false end of paging
+[31m[1mAssertionError[22m: expected { id: 91, name: 'A public', …(7) } to match object { itemCount: null, …(1) }
+(8 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "countsUnavailable": true,[39m
+[32m-   "itemCount": null,[39m
+[31m+   "itemCount": 1,[39m
+[2m  }[22m
+
+[36m [2m❯[22m tests/heldPostReads.test.mjs:[2m905:30[22m[39m
+    [90m903|[39m     [34mmany[39m([34m5001[39m)[33m;[39m
+    [90m904|[39m     [35mconst[39m r [33m=[39m [35mawait[39m [34mlistBoard[39m()[33m;[39m
+    [90m905|[39m     expect(r.body.boards[0]).toMatchObject({ itemCount: null, countsUn…
+    [90m   |[39m                              [31m^[39m
+    [90m906|[39m     [34mexpect[39m([34mids[39m(r[33m.[39mbody[33m.[39mboards[[34m0[39m][33m.[39mitems))[33m.[39m[34mtoEqual[39m([[34m10000[39m])[33m;[39m
+    [90m907|[39m     const page = await call(verseService.getBoard, { viewer: PB, param…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/39]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/heldPostReads.test.mjs[2m > [22m2.2.5 board read boundaries and committed save summaries[2m > [22msecond page query failure cannot turn into a partial total
+[31m[1mAssertionError[22m: expected 200 to be 500 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 500[39m
+[31m+ 200[39m
+
+[36m [2m❯[22m tests/heldPostReads.test.mjs:[2m914:26[22m[39m
+    [90m912|[39m     [34mmany[39m([34m1001[39m)[33m;[39m world[33m.[39mfailLaterBoardPage [33m=[39m [35mtrue[39m[33m;[39m
+    [90m913|[39m     [35mconst[39m r [33m=[39m [35mawait[39m [34mlistBoard[39m()[33m;[39m
+    [90m914|[39m     [34mexpect[39m(r[33m.[39mstatusCode)[33m.[39m[34mtoBe[39m([34m500[39m)[33m;[39m
+    [90m   |[39m                          [31m^[39m
+    [90m915|[39m     [34mexpect[39m(r[33m.[39mbody[33m.[39mboards)[33m.[39m[34mtoBeUndefined[39m()[33m;[39m
+    [90m916|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/39]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/heldPostReads.test.mjs[2m > [22m2.2.5 board read boundaries and committed save summaries[2m > [22msave response uses readable summary; failed optional read=false retains committed result
+[31m[1mAssertionError[22m: expected 2 to be 1 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 2[39m
+
+[36m [2m❯[22m tests/heldPostReads.test.mjs:[2m932:38[22m[39m
+    [90m930|[39m     if (fail) expect(r.body).toMatchObject({ board: null, boardUnavail…
+    [90m931|[39m     [35melse[39m {
+    [90m932|[39m       [34mexpect[39m(r[33m.[39mbody[33m.[39mboard[33m.[39mitemCount)[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m   |[39m                                      [31m^[39m
+    [90m933|[39m       [34mexpect[39m([34mids[39m(r[33m.[39mbody[33m.[39mboard[33m.[39mitems))[33m.[39m[34mtoEqual[39m([[34m6001[39m])[33m;[39m
+    [90m934|[39m       [34mexpect[39m([33mJSON[39m[33m.[39m[34mstringify[39m(r[33m.[39mbody))[33m.[39mnot[33m.[39m[34mtoContain[39m([32m"post 6004"[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/39]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/heldPostReads.test.mjs[2m > [22m2.2.5 board read boundaries and committed save summaries[2m > [22msave response uses readable summary; failed optional read=true retains committed result
+[31m[1mAssertionError[22m: expected 500 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m tests/heldPostReads.test.mjs:[2m927:26[22m[39m
+    [90m925|[39m     world[33m.[39mfailSummary [33m=[39m fail[33m;[39m
+    [90m926|[39m     const r = await call(verseService.addPostToBoard, { viewer: SB, sc…
+    [90m927|[39m     [34mexpect[39m(r[33m.[39mstatusCode)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                          [31m^[39m
+    [90m928|[39m     [34mexpect[39m(world[33m.[39mboardWrites)[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m929|[39m     expect(r.body).toMatchObject({ ok: true, added: true, postSaveCoun…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/39]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22m2.2.5 Verse-card count snapshots never invent zero[2m > [22mmissing or duplicate rows refuse the snapshot: undefined
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22m2.2.5 Verse-card count snapshots never invent zero[2m > [22mmissing or duplicate rows refuse the snapshot: null
+[31m[1mAssertionError[22m: promise resolved "Map{}" instead of rejecting[39m
+
+[32m- Expected:[39m
+Error {
+  "message": "rejected promise",
+}
+
+[31m+ Received:[39m
+Map {}
+
+[36m [2m❯[22m tests/mainBatch5R2VerseEngagement.test.mjs:[2m556:29[22m[39m
+    [90m554|[39m   })[33m;[39m
+    [90m555|[39m   test.each([[], null, [{ ...valid, verse_id: 304 }], [valid, valid]])…
+    [90m556|[39m     [35mawait[39m [34mexpect[39m([34mread[39m(data))[33m.[39mrejects[33m.[39m[34mtoThrow[39m()[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m557|[39m   })[33m;[39m
+    [90m558|[39m   test.each([null, undefined, '', ' ', false, -1, 1.5, 'NaN', 'Infinit…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/39]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22m2.2.5 Verse-card count snapshots never invent zero[2m > [22mmissing or duplicate rows refuse the snapshot: {"verse_id":304,"like_count":0,"comment_count":2,"share_count":3,"member_count":4,"viewer_liked":false}
+[31m[1mAssertionError[22m: promise resolved "Map{ 304 => { likeCount: +0, …(4) } }" instead of rejecting[39m
+
+[32m- Expected:[39m
+Error {
+  "message": "rejected promise",
+}
+
+[31m+ Received:[39m
+Map {
+  304 => {
+    "commentCount": 2,
+    "likeCount": 0,
+    "memberCount": 4,
+    "shareCount": 3,
+    "viewerLiked": false,
+  },
+}
+
+[36m [2m❯[22m tests/mainBatch5R2VerseEngagement.test.mjs:[2m556:29[22m[39m
+    [90m554|[39m   })[33m;[39m
+    [90m555|[39m   test.each([[], null, [{ ...valid, verse_id: 304 }], [valid, valid]])…
+    [90m556|[39m     [35mawait[39m [34mexpect[39m([34mread[39m(data))[33m.[39mrejects[33m.[39m[34mtoThrow[39m()[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m557|[39m   })[33m;[39m
+    [90m558|[39m   test.each([null, undefined, '', ' ', false, -1, 1.5, 'NaN', 'Infinit…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/39]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22m2.2.5 Verse-card count snapshots never invent zero[2m > [22mmissing or duplicate rows refuse the snapshot: {"verse_id":303,"like_count":0,"comment_count":2,"share_count":3,"member_count":4,"viewer_liked":false}
+[31m[1mAssertionError[22m: promise resolved "Map{ 303 => { likeCount: +0, …(4) } }" instead of rejecting[39m
+
+[32m- Expected:[39m
+Error {
+  "message": "rejected promise",
+}
+
+[31m+ Received:[39m
+Map {
+  303 => {
+    "commentCount": 2,
+    "likeCount": 0,
+    "memberCount": 4,
+    "shareCount": 3,
+    "viewerLiked": false,
+  },
+}
+
+[36m [2m❯[22m tests/mainBatch5R2VerseEngagement.test.mjs:[2m556:29[22m[39m
+    [90m554|[39m   })[33m;[39m
+    [90m555|[39m   test.each([[], null, [{ ...valid, verse_id: 304 }], [valid, valid]])…
+    [90m556|[39m     [35mawait[39m [34mexpect[39m([34mread[39m(data))[33m.[39mrejects[33m.[39m[34mtoThrow[39m()[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m557|[39m   })[33m;[39m
+    [90m558|[39m   test.each([null, undefined, '', ' ', false, -1, 1.5, 'NaN', 'Infinit…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/39]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22m2.2.5 Verse-card count snapshots never invent zero[2m > [22minvalid count null refuses the snapshot
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22m2.2.5 Verse-card count snapshots never invent zero[2m > [22minvalid count undefined refuses the snapshot
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22m2.2.5 Verse-card count snapshots never invent zero[2m > [22minvalid count "" refuses the snapshot
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22m2.2.5 Verse-card count snapshots never invent zero[2m > [22minvalid count " " refuses the snapshot
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22m2.2.5 Verse-card count snapshots never invent zero[2m > [22minvalid count false refuses the snapshot
+[31m[1mAssertionError[22m: promise resolved "Map{ 303 => { likeCount: +0, …(4) } }" instead of rejecting[39m
+
+[32m- Expected:[39m
+Error {
+  "message": "rejected promise",
+}
+
+[31m+ Received:[39m
+Map {
+  303 => {
+    "commentCount": 0,
+    "likeCount": 0,
+    "memberCount": 4,
+    "shareCount": 3,
+    "viewerLiked": false,
+  },
+}
+
+[36m [2m❯[22m tests/mainBatch5R2VerseEngagement.test.mjs:[2m559:61[22m[39m
+    [90m557|[39m   })[33m;[39m
+    [90m558|[39m   test.each([null, undefined, '', ' ', false, -1, 1.5, 'NaN', 'Infinit…
+    [90m559|[39m     await expect(read([{ ...valid, comment_count: value }])).rejects.t…
+    [90m   |[39m                                                             [31m^[39m
+    [90m560|[39m   })[33m;[39m
+    [90m561|[39m   test.each([null, undefined, 'true', 1])('unknown liked state %j is n…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/39]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22m2.2.5 Verse-card count snapshots never invent zero[2m > [22minvalid count -1 refuses the snapshot
+[31m[1mAssertionError[22m: promise resolved "Map{ 303 => { likeCount: +0, …(4) } }" instead of rejecting[39m
+
+[32m- Expected:[39m
+Error {
+  "message": "rejected promise",
+}
+
+[31m+ Received:[39m
+Map {
+  303 => {
+    "commentCount": -1,
+    "likeCount": 0,
+    "memberCount": 4,
+    "shareCount": 3,
+    "viewerLiked": false,
+  },
+}
+
+[36m [2m❯[22m tests/mainBatch5R2VerseEngagement.test.mjs:[2m559:61[22m[39m
+    [90m557|[39m   })[33m;[39m
+    [90m558|[39m   test.each([null, undefined, '', ' ', false, -1, 1.5, 'NaN', 'Infinit…
+    [90m559|[39m     await expect(read([{ ...valid, comment_count: value }])).rejects.t…
+    [90m   |[39m                                                             [31m^[39m
+    [90m560|[39m   })[33m;[39m
+    [90m561|[39m   test.each([null, undefined, 'true', 1])('unknown liked state %j is n…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/39]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22m2.2.5 Verse-card count snapshots never invent zero[2m > [22minvalid count 1.5 refuses the snapshot
+[31m[1mAssertionError[22m: promise resolved "Map{ 303 => { likeCount: +0, …(4) } }" instead of rejecting[39m
+
+[32m- Expected:[39m
+Error {
+  "message": "rejected promise",
+}
+
+[31m+ Received:[39m
+Map {
+  303 => {
+    "commentCount": 1.5,
+    "likeCount": 0,
+    "memberCount": 4,
+    "shareCount": 3,
+    "viewerLiked": false,
+  },
+}
+
+[36m [2m❯[22m tests/mainBatch5R2VerseEngagement.test.mjs:[2m559:61[22m[39m
+    [90m557|[39m   })[33m;[39m
+    [90m558|[39m   test.each([null, undefined, '', ' ', false, -1, 1.5, 'NaN', 'Infinit…
+    [90m559|[39m     await expect(read([{ ...valid, comment_count: value }])).rejects.t…
+    [90m   |[39m                                                             [31m^[39m
+    [90m560|[39m   })[33m;[39m
+    [90m561|[39m   test.each([null, undefined, 'true', 1])('unknown liked state %j is n…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/39]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22m2.2.5 Verse-card count snapshots never invent zero[2m > [22minvalid count "NaN" refuses the snapshot
+[31m[1mAssertionError[22m: promise resolved "Map{ 303 => { likeCount: +0, …(4) } }" instead of rejecting[39m
+
+[32m- Expected:[39m
+Error {
+  "message": "rejected promise",
+}
+
+[31m+ Received:[39m
+Map {
+  303 => {
+    "commentCount": NaN,
+    "likeCount": 0,
+    "memberCount": 4,
+    "shareCount": 3,
+    "viewerLiked": false,
+  },
+}
+
+[36m [2m❯[22m tests/mainBatch5R2VerseEngagement.test.mjs:[2m559:61[22m[39m
+    [90m557|[39m   })[33m;[39m
+    [90m558|[39m   test.each([null, undefined, '', ' ', false, -1, 1.5, 'NaN', 'Infinit…
+    [90m559|[39m     await expect(read([{ ...valid, comment_count: value }])).rejects.t…
+    [90m   |[39m                                                             [31m^[39m
+    [90m560|[39m   })[33m;[39m
+    [90m561|[39m   test.each([null, undefined, 'true', 1])('unknown liked state %j is n…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/39]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22m2.2.5 Verse-card count snapshots never invent zero[2m > [22minvalid count "Infinity" refuses the snapshot
+[31m[1mAssertionError[22m: promise resolved "Map{ 303 => { likeCount: +0, …(4) } }" instead of rejecting[39m
+
+[32m- Expected:[39m
+Error {
+  "message": "rejected promise",
+}
+
+[31m+ Received:[39m
+Map {
+  303 => {
+    "commentCount": Infinity,
+    "likeCount": 0,
+    "memberCount": 4,
+    "shareCount": 3,
+    "viewerLiked": false,
+  },
+}
+
+[36m [2m❯[22m tests/mainBatch5R2VerseEngagement.test.mjs:[2m559:61[22m[39m
+    [90m557|[39m   })[33m;[39m
+    [90m558|[39m   test.each([null, undefined, '', ' ', false, -1, 1.5, 'NaN', 'Infinit…
+    [90m559|[39m     await expect(read([{ ...valid, comment_count: value }])).rejects.t…
+    [90m   |[39m                                                             [31m^[39m
+    [90m560|[39m   })[33m;[39m
+    [90m561|[39m   test.each([null, undefined, 'true', 1])('unknown liked state %j is n…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/39]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22m2.2.5 Verse-card count snapshots never invent zero[2m > [22minvalid count 9007199254740992 refuses the snapshot
+[31m[1mAssertionError[22m: promise resolved "Map{ 303 => { likeCount: +0, …(4) } }" instead of rejecting[39m
+
+[32m- Expected:[39m
+Error {
+  "message": "rejected promise",
+}
+
+[31m+ Received:[39m
+Map {
+  303 => {
+    "commentCount": 9007199254740992,
+    "likeCount": 0,
+    "memberCount": 4,
+    "shareCount": 3,
+    "viewerLiked": false,
+  },
+}
+
+[36m [2m❯[22m tests/mainBatch5R2VerseEngagement.test.mjs:[2m559:61[22m[39m
+    [90m557|[39m   })[33m;[39m
+    [90m558|[39m   test.each([null, undefined, '', ' ', false, -1, 1.5, 'NaN', 'Infinit…
+    [90m559|[39m     await expect(read([{ ...valid, comment_count: value }])).rejects.t…
+    [90m   |[39m                                                             [31m^[39m
+    [90m560|[39m   })[33m;[39m
+    [90m561|[39m   test.each([null, undefined, 'true', 1])('unknown liked state %j is n…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/39]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22m2.2.5 Verse-card count snapshots never invent zero[2m > [22munknown liked state null is not guessed false
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22m2.2.5 Verse-card count snapshots never invent zero[2m > [22munknown liked state undefined is not guessed false
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22m2.2.5 Verse-card count snapshots never invent zero[2m > [22munknown liked state "true" is not guessed false
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22m2.2.5 Verse-card count snapshots never invent zero[2m > [22munknown liked state 1 is not guessed false
+[31m[1mAssertionError[22m: promise resolved "Map{ 303 => { likeCount: +0, …(4) } }" instead of rejecting[39m
+
+[32m- Expected:[39m
+Error {
+  "message": "rejected promise",
+}
+
+[31m+ Received:[39m
+Map {
+  303 => {
+    "commentCount": 2,
+    "likeCount": 0,
+    "memberCount": 4,
+    "shareCount": 3,
+    "viewerLiked": false,
+  },
+}
+
+[36m [2m❯[22m tests/mainBatch5R2VerseEngagement.test.mjs:[2m562:60[22m[39m
+    [90m560|[39m   })[33m;[39m
+    [90m561|[39m   test.each([null, undefined, 'true', 1])('unknown liked state %j is n…
+    [90m562|[39m     await expect(read([{ ...valid, viewer_liked: value }])).rejects.to…
+    [90m   |[39m                                                            [31m^[39m
+    [90m563|[39m   })[33m;[39m
+    [90m564|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/39]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22mVerse-card aggregate HTTP read failure remains 503 with no fabricated item; next quiet GET recovers
+[31m[1mAssertionError[22m: expected 200 to be 503 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 503[39m
+[31m+ 200[39m
+
+[36m [2m❯[22m tests/mainBatch5R2VerseEngagement.test.mjs:[2m571:25[22m[39m
+    [90m569|[39m   h.store.client.rpc = async (name, args) => name === 'get_profile_ver…
+    [90m570|[39m   const failed = await request(app(MEMBER)).get('/verses/engagement?id…
+    [90m571|[39m   [34mexpect[39m(failed[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m503[39m)[33m;[39m
+    [90m   |[39m                         [31m^[39m
+    [90m572|[39m   [34mexpect[39m(failed[33m.[39mbody[33m.[39mcode)[33m.[39m[34mtoBe[39m([32m'verse_engagement_unavailable'[39m)[33m;[39m
+    [90m573|[39m   [34mexpect[39m(failed[33m.[39mbody[33m.[39mitems)[33m.[39m[34mtoBeUndefined[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/39]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22mpredefined card head count null is validated independently
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22mpredefined card head count "invalid" is validated independently
+[31m[1mAssertionError[22m: promise resolved "Map{ 1 => { likeCount: +0, …(4) } }" instead of rejecting[39m
+
+[32m- Expected:[39m
+Error {
+  "message": "rejected promise",
+}
+
+[31m+ Received:[39m
+Map {
+  1 => {
+    "commentCount": 0,
+    "likeCount": 0,
+    "memberCount": 0,
+    "shareCount": 0,
+    "viewerLiked": false,
+  },
+}
+
+[36m [2m❯[22m tests/mainBatch5R2VerseEngagement.test.mjs:[2m587:29[22m[39m
+    [90m585|[39m   const promise = engagement.verseCardCounts(rora, null, { database: d…
+    [90m586|[39m   if (value === 0 || value === '0') expect((await promise).get(1).like…
+    [90m587|[39m   [35melse[39m [35mawait[39m [34mexpect[39m(promise)[33m.[39mrejects[33m.[39m[34mtoThrow[39m()[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m588|[39m })[33m;[39m
+    [90m589|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/39]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22mpredefined card head count -1 is validated independently
+[31m[1mAssertionError[22m: promise resolved "Map{ 1 => { likeCount: -1, …(4) } }" instead of rejecting[39m
+
+[32m- Expected:[39m
+Error {
+  "message": "rejected promise",
+}
+
+[31m+ Received:[39m
+Map {
+  1 => {
+    "commentCount": 0,
+    "likeCount": -1,
+    "memberCount": 0,
+    "shareCount": 0,
+    "viewerLiked": false,
+  },
+}
+
+[36m [2m❯[22m tests/mainBatch5R2VerseEngagement.test.mjs:[2m587:29[22m[39m
+    [90m585|[39m   const promise = engagement.verseCardCounts(rora, null, { database: d…
+    [90m586|[39m   if (value === 0 || value === '0') expect((await promise).get(1).like…
+    [90m587|[39m   [35melse[39m [35mawait[39m [34mexpect[39m(promise)[33m.[39mrejects[33m.[39m[34mtoThrow[39m()[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m588|[39m })[33m;[39m
+    [90m589|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/39]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m39 failed[39m[22m[2m | [22m[1m[32m124 passed[39m[22m[90m (163)[39m
+[2m   Start at [22m 04:42:58
+[2m   Duration [22m 5.37s[2m (transform 3.20s, setup 47ms, import 4.48s, tests 510ms, environment 0ms)[22m

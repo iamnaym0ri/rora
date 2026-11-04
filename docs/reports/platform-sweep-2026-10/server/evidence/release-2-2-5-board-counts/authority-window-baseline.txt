@@ -1,0 +1,112 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/iamnaym0ri/projects/rora-main-b4/backend-logic[39m
+
+[04:45:23.135] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+ [31m❯[39m tests/heldPostReads.test.mjs [2m([22m[2m78 tests[22m[2m | [22m[31m1 failed[39m[2m | [22m[33m77 skipped[39m[2m)[22m[32m 63[2mms[22m[39m
+     [2m[90m↓[39m[22m predefined: another member gets only released public posts; page and total count readable posts only
+     [2m[90m↓[39m[22m negative control: the raw model list (what the route returned before) carries the hidden posts
+     [2m[90m↓[39m[22m self-Verse: a member gets public + members; the Verse owner also owner_only; never held or archived
+     [2m[90m↓[39m[22m self-Verse: a viewer with no active membership gets nothing
+     [2m[90m↓[39m[22m a blocked viewer gets nothing; a private account still answers 403 as before
+     [2m[90m↓[39m[22m fails closed: an unreadable moderation state answers an error, never an unfiltered list
+     [2m[90m↓[39m[22m the profile postsCount: another viewer's count is their readable count; the author's is the raw count
+     [2m[90m↓[39m[22m GET /users/subacc/:id/saved: B's own held post kept for B, withheld from D; A's removed post withheld
+     [2m[90m↓[39m[22m GET /boards and GET /boards/:id: A's Only-me and held items only for A
+     [2m[90m↓[39m[22m board previews (GET /boards): own removed redacted, own held as posted; another viewer gets neither
+     [2m[90m↓[39m[22m board detail (GET /boards/:id): same projection, same denial
+     [2m[90m↓[39m[22m saved posts (GET /users/subacc/:id/saved): the author's own saved removed post is redacted; held as posted
+     [2m[90m↓[39m[22m one shape: a board item, a saved item and the profile list item for the same removed post agree
+     [2m[90m↓[39m[22m 071 sibling, GET /verses/posts (the template pool): other viewers get only readable posts; the author gets the projection
+     [2m[90m↓[39m[22m 071 sibling, the tracker's community pool goes through the same read (source)
+     [2m[90m↓[39m[22m another author's held post saved to the owner's board never appears
+     [2m[90m↓[39m[22m another author's Only-me post saved to the owner's board never appears
+     [2m[90m↓[39m[22m another author's removed post saved to the owner's board never appears
+     [2m[90m↓[39m[22m another author's blocked post saved to the owner's board never appears
+     [2m[90m↓[39m[22m the owner's own previews get the owner projection; a readable other-author preview stays as it was
+     [2m[90m↓[39m[22m fails closed: an unreadable moderation state yields no preview content (an error for other authors' items, nothing for own)
+     [2m[90m↓[39m[22m verse.feed.recent (GET /overview/panel-data/:verseKey/:panelKey): own removed redacted, own held normal
+     [2m[90m↓[39m[22m subaccount content=posts: own removed redacted with mediaUrl null; own held normal
+     [2m[90m↓[39m[22m subaccount content=boards: the owner's own removed preview redacted
+     [2m[90m↓[39m[22m the owner-only gates still deny another account
+     [2m[90m↓[39m[22m the author keeps the automated hold (5003) and the person's review (5005); removed 5004 stays absent
+     [2m[90m↓[39m[22m another viewer gets none of them
+     [2m[90m↓[39m[22m a released work is unchanged for everyone; a failed moderation read returns nothing
+     [2m[90m↓[39m[22m Post Focus on a self-Verse: another member never opens an owner_only or archived post by id
+     [2m[90m↓[39m[22m watch page: another viewer gets no held, removed, review or Only-me post; the author's held post opens
+     [2m[90m↓[39m[22m PS-FUNC-API-072: every allowed watch read answers 200 with the post (was a 500 ReferenceError)
+     [2m[90m↓[39m[22m GET /verses/aesthetic/posts/get: another account never opens a predefined Only-me post; the author still does
+     [2m[90m↓[39m[22m ranked feed on a self-Verse (GET /verses/feed): candidates carry no visibility, the reader rule drops owner_only/archived
+     [2m[90m↓[39m[22m another viewer gets 404 and no comment for a held, removed, review, pending, Only-me or 'followers' post
+     [2m[90m↓[39m[22m self-Verse: owner_only, the alias and an archived post are refused to a member; a non-member gets nothing
+     [2m[90m↓[39m[22m the author and every permitted reader are unchanged
+     [2m[90m↓[39m[22m fails closed: an unreadable moderation state answers 500 and no comment
+     [2m[90m↓[39m[22m create: nobody comments on a post they may not read (no write, 404); the author and readers still can
+     [2m[90m↓[39m[22m negative control: the comment rows themselves carry no reader rule (the handler is the gate)
+     [2m[90m↓[39m[22m own profile list: every own post through the owner view; held renders as posted; removed carries its notice
+     [2m[90m↓[39m[22m Post Focus: the author opens their own held post (200, owner view); others and a removed post stay 404
+     [2m[90m↓[39m[22m the fixture android consumes is exactly what the handlers answer
+     [2m[90m↓[39m[22m like carries fresh counts and preserves success when counts fail
+     [2m[90m↓[39m[22m create carries fresh counts and preserves success when counts fail
+     [2m[90m↓[39m[22m edit carries fresh counts and preserves success when counts fail
+     [2m[90m↓[39m[22m delete carries fresh counts and preserves success when counts fail
+     [2m[90m↓[39m[22m unreadable post rejects comment before mutation or counts read
+     [2m[90m↓[39m[22m 071 profile: released → human hold → removed → released, without stale content
+     [2m[90m↓[39m[22m 734 board previews: released → human hold → removed → released, without stale content
+     [2m[90m↓[39m[22m 734 board detail: released → human hold → removed → released, without stale content
+     [2m[90m↓[39m[22m 734 saved: released → human hold → removed → released, without stale content
+     [2m[90m↓[39m[22m 735 Overview posts: released → human hold → removed → released, without stale content
+     [2m[90m↓[39m[22m 735 Overview panel: released → human hold → removed → released, without stale content
+     [2m[90m↓[39m[22m 737 Overview board: released → human hold → removed → released, without stale content
+     [2m[90m↓[39m[22m 736 recipe metadata: author-only human hold, removal and read failure never survive restoration checks
+     [2m[90m↓[39m[22m owner preview 0 has the same total, including redacted own removals
+     [2m[90m↓[39m[22m owner preview 1 has the same total, including redacted own removals
+     [2m[90m↓[39m[22m owner preview 2 has the same total, including redacted own removals
+     [2m[90m↓[39m[22m owner preview 4 has the same total, including redacted own removals
+     [2m[90m↓[39m[22m preview fills from readable entries, not the first raw entry
+     [2m[90m↓[39m[22m detail page offset 0 preserves total
+     [2m[90m↓[39m[22m detail page offset 1 preserves total
+     [2m[90m↓[39m[22m detail page offset 3 preserves total
+     [2m[90m↓[39m[22m detail page offset 4 preserves total
+     [2m[90m↓[39m[22m detail offset is over readable items and does not stop on a hidden raw entry
+     [2m[90m↓[39m[22m Overview total excludes other-author removals but includes own held entries
+     [2m[90m↓[39m[22m private persona board detail refuses outsiders even when the board is public
+     [2m[90m↓[39m[22m failed verse_board_items read returns an error, never a zero total
+     [2m[90m↓[39m[22m failed rora_posts read returns an error, never a zero total
+     [2m[90m↓[39m[22m failed moderation_subject_state read returns an error, never a zero total
+     [2m[90m↓[39m[22m 1001 readable entries survive storage limits with stable id ties
+     [2m[90m↓[39m[22m 5000 readable entries survive storage limits with stable id ties
+     [2m[90m↓[39m[22m capped scan is unknown, never a partial/zero total or a false end of paging
+     [2m[90m↓[39m[22m second page query failure cannot turn into a partial total
+     [2m[90m↓[39m[22m a private board stays absent from others' lists and detail
+     [2m[90m↓[39m[22m save response uses readable summary; failed optional read=false retains committed result
+     [2m[90m↓[39m[22m save response uses readable summary; failed optional read=true retains committed result
+[31m   [31m×[31m large board authority checks do not silently truncate distinct post owners[39m[32m 61[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/heldPostReads.test.mjs[2m > [22mlarge board authority checks do not silently truncate distinct post owners
+[31m[1mAssertionError[22m: expected 1000 to be 1001 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1001[39m
+[31m+ 1000[39m
+
+[36m [2m❯[22m tests/heldPostReads.test.mjs:[2m952:38[22m[39m
+    [90m950|[39m   const r = await call(verseService.listBoards, { viewer: PB, query: {…
+    [90m951|[39m   [34mexpect[39m(r[33m.[39mstatusCode)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m952|[39m   [34mexpect[39m(r[33m.[39mbody[33m.[39mboards[[34m0[39m][33m.[39mitemCount)[33m.[39m[34mtoBe[39m([34m1001[39m)[33m;[39m
+    [90m   |[39m                                      [31m^[39m
+    [90m953|[39m })[33m;[39m
+    [90m954|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[33m77 skipped[39m[90m (78)[39m
+[2m   Start at [22m 04:45:19
+[2m   Duration [22m 4.61s[2m (transform 3.37s, setup 43ms, import 4.36s, tests 63ms, environment 0ms)[22m

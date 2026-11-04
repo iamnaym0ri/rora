@@ -1,0 +1,70 @@
+{
+  "source": "f5685dfc8474eebe04de10aa78534e6f5ff75466",
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-portal-projection.md",
+      "sha256": "13917c8d04e5beca80287b3b536e71b946f4bef4de588c37a2b375b1523a849a",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "sha256": "ca44519302182129fe210bed00ea76d2a89e418a8af97e40ecaddbeca9e785bc",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/findings.json",
+      "sha256": "bc5c2f44997ce58f2b00e0682a068dfb1d729c3b630d58512e93ed94fa250ec6",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-portal-projection/baseline.txt",
+      "sha256": "cf8decb42271230f386ad3de7db784c24b15a012e47c36143b9dc12346411dc0",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-portal-projection/checks.txt",
+      "sha256": "5668919c5549c00736f3525063d4993d1e715c43fbae33b9ddbda96e196b05f9",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-portal-projection/legal-readiness.json",
+      "sha256": "6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-portal-projection/portal-build-gate.json",
+      "sha256": "13f80cdb09fd0af0f36f33a3ed1a46c0a5e415e056268d0bfc3538c2e0d250d5",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-portal-projection/portal-build-manifest.json",
+      "sha256": "54742b635dac414b84c3d0e6fbb902cbf388bf478c208fa3f8d1763493173beb",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-portal-projection/portal-build.txt",
+      "sha256": "354e60c56051dace66ed17e6763f602491a65866cee8108cf4a5d0da4d125dce",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-portal-projection/secrets.txt",
+      "sha256": "09fbbb353aae95103c2906e9ffc12141ded9915c91af68ce474c6295e8ddfa83",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-portal-projection/validated-inputs.json",
+      "sha256": "3d6b35731a2566e07ff80e483bd7c477eb5803343e302f81da88ea74091ac3b7",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-portal-projection/verify.mjs",
+      "sha256": "761e3ef4695130673315cd33aeeff0ffb16fdc731612adf2987cb9b16a4ebc04",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-portal-projection/vitest.txt",
+      "sha256": "d7ee94552d68e6b55e1896f1e1e7ad6d24a40bbcc100fb14d28a9f6be369da9f",
+      "match": true
+    }
+  ]
+}

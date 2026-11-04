@@ -543,3 +543,46 @@ test.each([
   expect(response.body).toEqual({ liked, likeCount: null, countsUnavailable: true });
   expect(h.store.writes.filter(write => write.table === table)).toHaveLength(1);
 });
+
+
+describe('2.2.5 Verse-card count snapshots never invent zero', () => {
+  const cards = new Map([[303, { verseId: 303, isRora: false }]]);
+  const valid = { verse_id: 303, like_count: 0, comment_count: 2, share_count: 3, member_count: 4, viewer_liked: false };
+  const read = (data) => engagement.verseCardCounts(cards, OWNER, { database: { rpc: async () => ({ data, error: null }) } });
+  test('real zero and integer text counts remain available', async () => {
+    expect((await read([{ ...valid, comment_count: '2' }])).get(303)).toEqual({ likeCount: 0, commentCount: 2, shareCount: 3, memberCount: 4, viewerLiked: false });
+  });
+  test.each([[], null, [{ ...valid, verse_id: 304 }], [valid, valid]])('missing or duplicate rows refuse the snapshot: %j', async (data) => {
+    await expect(read(data)).rejects.toThrow();
+  });
+  test.each([null, undefined, '', ' ', false, -1, 1.5, 'NaN', 'Infinity', Number.MAX_SAFE_INTEGER + 1])('invalid count %j refuses the snapshot', async (value) => {
+    await expect(read([{ ...valid, comment_count: value }])).rejects.toThrow();
+  });
+  test.each([null, undefined, 'true', 1])('unknown liked state %j is not guessed false', async (value) => {
+    await expect(read([{ ...valid, viewer_liked: value }])).rejects.toThrow();
+  });
+});
+
+
+test('Verse-card aggregate HTTP read failure remains 503 with no fabricated item; next quiet GET recovers', async () => {
+  const original = h.store.client.rpc;
+  h.store.client.rpc = async (name, args) => name === 'get_profile_verse_engagement_counts' ? { data: [], error: null } : original(name, args);
+  const failed = await request(app(MEMBER)).get('/verses/engagement?ids=303');
+  expect(failed.status).toBe(503);
+  expect(failed.body.code).toBe('verse_engagement_unavailable');
+  expect(failed.body.items).toBeUndefined();
+  expect(failed.headers['retry-after']).toBe('3');
+  h.store.client.rpc = original;
+  const recovered = await request(app(MEMBER)).get('/verses/engagement?ids=303');
+  expect(recovered.status).toBe(200);
+  expect(recovered.body.items[0]).toMatchObject({ verseId: 303, stats: { likeCount: 0, commentCount: 1 } });
+});
+
+test.each([null, -1, 'invalid', 0, '0'])('predefined card head count %j is validated independently', async value => {
+  const rora = new Map([[1, { verseId: 1, isRora: true, verse: { template_key: 'aesthetics' } }]]);
+  const db = { rpc: async () => ({ data: [{ verse_id: 1, like_count: 0, comment_count: 0, share_count: 0, member_count: 0, viewer_liked: false }], error: null }),
+    from: () => ({ select: () => ({ eq: async () => ({ count: value, error: null }) }) }) };
+  const promise = engagement.verseCardCounts(rora, null, { database: db });
+  if (value === 0 || value === '0') expect((await promise).get(1).likeCount).toBe(0);
+  else await expect(promise).rejects.toThrow();
+});

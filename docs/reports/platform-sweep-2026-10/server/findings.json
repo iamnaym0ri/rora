@@ -1708,5 +1708,100 @@
     ],
     "proposed_fix": "Keep existing fix. Execute the C-PRIV verification matrix on the combined release with authorized owner-controlled fixtures; absent suitable fixtures remains UNKNOWN/pending, never manufactured closure. Related734/735/736/737 dispositions remain carried under their original IDs in the report and originating register.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-088",
+    "workstream": "B",
+    "surface": "api",
+    "title": "Board totals count previews or raw saved rows instead of all readable entries",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-04 / carried P3 counts, directives306-307 and confirmed-bug rule, pinned3November2026; walkthrough-2026-11-04.13",
+    "severity": "P3",
+    "evidence": [
+      "Exact-base negative controls: preview1 reports1 instead of4, preview0 still returns1; detail total follows page length and cuts before visibility; Overview counts hidden saved entries. Default1000-row storage caps lose entries.",
+      "Readable authority now runs before counts and page/preview cuts on list/detail/Overview/save summaries.500-row item reads,400-post and authority batches; request cap5000 => null/countsUnavailable, no false exact total. Stable id tie-break. Large-board distinct-owner intermediate control1000!=1001; corrected by authority batching.",
+      "release-2-2-5-board-counts.md; evidence/release-2-2-5-board-counts/baseline-final.txt39fail/124pass at fetchedf5685dfc; final285/285 in5files including48new cases. No SQL/production/device proof."
+    ],
+    "proof": "source + isolated fixture; not live or installed",
+    "status": "fixed-unverified",
+    "supersedes": [
+      "2.2.3 section9 board/Verse aggregate P3 — board facet",
+      "W-04 board totals"
+    ],
+    "proposed_fix": "Implemented for combined release. Independent review, Android integration of walkthrough.13, combined owner grant and live/installed validation remain.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-API-089",
+    "workstream": "A",
+    "surface": "api",
+    "title": "Board detail skips owner-account privacy because it reads the wrong owner alias",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-04 / carried P3 counts, directives306-307 and confirmed-bug rule, pinned3November2026; walkthrough-2026-11-04.13",
+    "severity": "P1",
+    "evidence": [
+      "Exact base getBoard tests board.subAccId/subaccount_id/subAccountId, while model emits ownerSubAccId. Private-persona public-board detail returned200 to another persona in negative control.",
+      "Detail authorizes stored board.subaccount_id, correct Verse instance and current account privacy before loading items. Outsider403; owner200; private-board403 retained.",
+      "release-2-2-5-board-counts.md; evidence/release-2-2-5-board-counts/baseline-final.txt39fail/124pass at fetchedf5685dfc; final285/285 in5files including48new cases. No SQL/production/device proof."
+    ],
+    "proof": "source + isolated fixture; not live or installed",
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "Implemented for combined release. Independent review, Android integration of walkthrough.13, combined owner grant and live/installed validation remain.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-API-090",
+    "workstream": "A",
+    "surface": "api",
+    "title": "Successful board save response bypasses reader projection for previously saved posts",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-04 / carried P3 counts, directives306-307 and confirmed-bug rule, pinned3November2026; walkthrough-2026-11-04.13",
+    "severity": "P1",
+    "evidence": [
+      "Exact-base save-summary regression returns another author held6004 alongside readable6001 after a successful isolated add. getBoardDetail was sent directly to media projection without reader authority.",
+      "Add summary now uses the same visibility/moderation/lifecycle/contact/account-privacy and own-post projection as board GET. Existing held/removed owner projections remain; other-author held entry absent. Authorization and mutation IO are isolated, not live.",
+      "release-2-2-5-board-counts.md; evidence/release-2-2-5-board-counts/baseline-final.txt39fail/124pass at fetchedf5685dfc; final285/285 in5files including48new cases. No SQL/production/device proof."
+    ],
+    "proof": "source + isolated fixture; not live or installed",
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "Implemented for combined release. Independent review, Android integration of walkthrough.13, combined owner grant and live/installed validation remain.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-091",
+    "workstream": "B",
+    "surface": "api",
+    "title": "Verse-card engagement snapshots fabricate zeros from missing or invalid rows",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-04 / carried P3 counts, directives306-307 and confirmed-bug rule, pinned3November2026; walkthrough-2026-11-04.13",
+    "severity": "P2",
+    "evidence": [
+      "Exact-base controls: absent rows use EMPTY_STATS; malformed counts coerce to0/NaN; unknown viewer_liked becomesfalse; predefined head-count null becomes0. Existing SQL source promises one row, integer counts and boolean EXISTS.",
+      "Validate complete unique rows, safe nonnegative counts and boolean state. Existing503 envelope/Retry-After3 retained for unknown snapshot; actual0 and integer strings accepted. Existing authorized quietGET covers card comment/share totals; no new ACK shape or identity domain.",
+      "release-2-2-5-board-counts.md; evidence/release-2-2-5-board-counts/baseline-final.txt39fail/124pass at fetchedf5685dfc; final285/285 in5files including48new cases. No SQL/production/device proof."
+    ],
+    "proof": "source + isolated fixture; not live or installed",
+    "status": "fixed-unverified",
+    "supersedes": [
+      "W04-VERSE-ENGAGEMENT-COUNTS — aggregate read facet (Android1936/1942)"
+    ],
+    "proposed_fix": "Implemented for combined release. Independent review, Android integration of walkthrough.13, combined owner grant and live/installed validation remain.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-092",
+    "workstream": "B",
+    "surface": "api",
+    "title": "Optional board-summary failure turns a committed save into an error response",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-04 / carried P3 counts, directives306-307 and confirmed-bug rule, pinned3November2026; walkthrough-2026-11-04.13",
+    "severity": "P2",
+    "evidence": [
+      "Exact-base injected postcommit board_items read failure returns500 after one successful add; recipient cannot distinguish that failure from an uncommitted action.",
+      "Preserve ok/added/postSaveCount after model success; optional summary failure returns board:null/boardUnavailable:true. One write only; refresh GET, never resend save for summary failure. No new idempotency or unknown-network guarantee.",
+      "release-2-2-5-board-counts.md; evidence/release-2-2-5-board-counts/baseline-final.txt39fail/124pass at fetchedf5685dfc; final285/285 in5files including48new cases. No SQL/production/device proof."
+    ],
+    "proof": "source + isolated fixture; not live or installed",
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "Implemented for combined release. Independent review, Android integration of walkthrough.13, combined owner grant and live/installed validation remain.",
+    "owner_decision_needed": false
   }
 ]
