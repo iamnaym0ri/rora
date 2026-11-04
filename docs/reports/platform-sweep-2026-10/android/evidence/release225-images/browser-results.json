@@ -1,0 +1,101 @@
+{
+  "results": [
+    {
+      "name": "actual viewer top-layer/inert/focus/100vw/natural aspect/48px close",
+      "pass": true,
+      "geometry": {
+        "modal": true,
+        "width": 390,
+        "height": 844,
+        "imageWidth": 390,
+        "imageHeight": 292.5,
+        "natural": [
+          800,
+          600
+        ],
+        "close": [
+          48,
+          48
+        ],
+        "inert": true,
+        "active": true
+      }
+    },
+    {
+      "name": "explicit save rechecks Verse policy then existing exporter",
+      "pass": true
+    },
+    {
+      "name": "Escape restores trigger and draft with scroll hold released",
+      "pass": true
+    },
+    {
+      "name": "existing native-dismiss stack closes viewer",
+      "pass": true
+    },
+    {
+      "name": "right pointer swipe dismisses at fit scale",
+      "pass": true
+    },
+    {
+      "name": "left swipe cannot dismiss",
+      "pass": true
+    },
+    {
+      "name": "restricted Verse displays exact grey notice without Save",
+      "pass": true
+    },
+    {
+      "name": "unknown policy offers no download or invented restriction",
+      "pass": true
+    },
+    {
+      "name": "owner restriction between open and Save prevents export",
+      "pass": true
+    },
+    {
+      "name": "closing during policy read prevents late transfer",
+      "pass": true
+    },
+    {
+      "name": "Main image has no Verse policy dependency",
+      "pass": true
+    },
+    {
+      "name": "shared message menu cannot bypass restricted image policy",
+      "pass": true
+    },
+    {
+      "name": "actual owner page revision-checked PATCH and authoritative reread",
+      "pass": true
+    },
+    {
+      "name": "lost ACK survives page remount; explicit GET recovers without resend",
+      "pass": true
+    },
+    {
+      "name": "non-owner capability cannot expose toggle",
+      "pass": true
+    },
+    {
+      "name": "viewer 360 large=true",
+      "pass": true
+    },
+    {
+      "name": "viewer 768 large=false",
+      "pass": true
+    },
+    {
+      "name": "viewer 1440 large=false",
+      "pass": true
+    },
+    {
+      "name": "unmount releases background isolation",
+      "pass": true
+    }
+  ],
+  "pageErrors": [],
+  "externalRequests": [],
+  "liveWrites": 0,
+  "proof": "actual viewer/menu/owner page with mocked HTTP and exporter; no full-app or physical proof"
+}

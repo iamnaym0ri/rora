@@ -1,0 +1,39 @@
+{
+  "base": "056354e822a4ec60c8a8ef541b72a5b729975a40",
+  "execution": "android-mw1n3k9m-d518c",
+  "proof": "source/isolated fixture; not installed/live",
+  "requirements": {
+    "W22": "partial: owner setting + shared menu policy + Main/Look Into/Aesthetic chat viewer"
+  },
+  "tests": {
+    "pass": 36,
+    "fail": 0,
+    "command": "node --test tests/imageSavePolicy.test.mjs tests/verse-b6-showcase-fullzoom.test.mjs"
+  },
+  "baseline": {
+    "pass": 2,
+    "fail": 5,
+    "total": 7
+  },
+  "browserScenarios": 19,
+  "browserPageErrors": 0,
+  "browserExternalRequests": 0,
+  "lintErrors": 0,
+  "productWarnings": 0,
+  "fixtureWarnings": 1,
+  "serverFixture": "b461a6c5917fbda6b42e07cc89a05d629d11a248",
+  "boundFilesFinal": false,
+  "knownBindingMismatches": 8,
+  "build": "stopped at one intended server-owned freeze inventory delta; no artifact",
+  "packageLockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "deployGuards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "liveWrites": 0,
+  "phoneActions": 0,
+  "socialActions": 0,
+  "independentReview": false,
+  "ownerAccepted": false
+}

@@ -717,5 +717,37 @@
     ],
     "proposed_fix": "Source/fixture fix complete; independent review, combined ordinary build and installed physical parity remain. See release225-unread.md.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-WEB-438",
+    "workstream": "B",
+    "surface": "web and mobile shell",
+    "title": "W22 image downloads lack owner policy and consistent full image viewing",
+    "criterion": "PLATFORM-SWEEP r3; owner walkthrough-225.md pinned2026-11-03 W22, directive308 and confirmed-bug rule; walkthrough-2026-11-04.13",
+    "severity": "P2",
+    "status": "open",
+    "supersedes": [],
+    "evidence": [
+      "SOURCE base056354e: chat viewers have separate modal/close implementations; shared Save menu lacks per-Verse policy and owner Content setting.",
+      "SOURCE/FIXTURE containing commit: owner revision policy, shared menus and Main/Look Into/Aesthetic chat viewers implemented; remaining post/work/public-wall viewers and physical proof open.36tests/19Chromium scenarios."
+    ],
+    "proposed_fix": "See release225-images.md; finish remaining W22 consumers, independent review, combined build and installed physical parity.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-WEB-439",
+    "workstream": "B",
+    "surface": "web and mobile shell",
+    "title": "Shared message image export duplicates and outlives its owner",
+    "criterion": "PLATFORM-SWEEP r3; owner walkthrough-225.md pinned2026-11-03 W22, directive308 and confirmed-bug rule; walkthrough-2026-11-04.13",
+    "severity": "P2",
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "evidence": [
+      "SOURCE/FIXTURE exact base056354e menu callback permits duplicate exports and exports/parent callbacks after account departure or unmount. Five negative controls plus two positive controls; exact assertions now pass.",
+      "SOURCE/FIXTURE containing commit uses one flight and lifetime/account checks around current-policy read and parent callbacks. Physical OS transfer and complete route parity remain."
+    ],
+    "proposed_fix": "See release225-images.md; finish remaining W22 consumers, independent review, combined build and installed physical parity.",
+    "owner_decision_needed": false
   }
 ]

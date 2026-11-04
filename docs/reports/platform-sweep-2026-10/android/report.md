@@ -771,3 +771,8 @@ PS428 client consumers implemented on source/fixtures; finding stays open for se
 ## Release2.2.5 W09 unread badges
 
 PS-FUNC-WEB-436 and PS-UX-WEB-437 proposed fixed-unverified: availability-aware shared unread measurements, read/list ownership, canonical expanded conversation/channel counts, approved red badges and white unread copy.53 focused tests;9 exact-base callbacks7fail/2positive nowpass;15 Chromium scenarios;lint0errors/0productwarnings plus3devfixturewarnings. Same8 cumulative legal mismatches,349/357exact;no artifact or phone proof. Server .12 Verse-like null ACK is compatible with existing client tests; remaining total semantics carry. MAIN UI TOUCHED: approvedW09 title/row/choice/DM/dock indicators and refresh behavior. Social0. release225-unread.md; evidence/release225-unread/.
+
+
+## android-mw1n3k9m-d518c — W22 source/fixture checkpoint
+
+W22 partial: owner Content policy and common chat viewers/menu Save checks. PS438open/partial; PS439fixed-unverified.36focusedtests,7basecases5fail/2positive,19Chromiumscenarios;lint0errors/0productwarnings+1fixturewarning. Ordinarybuild CP17/operations18pass;freeze9812/9813 expected new GET inventory needs server correction. Same8bindings349/357exact;noartifact. MAIN UI approvedW22;social0;Playwright. See release225-images.md and evidence/release225-images/.

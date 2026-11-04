@@ -1,3 +1,4 @@
+import ImageViewer from '../../components/media/ImageViewer.jsx';
 import useNativeDmFailureRecovery from "../../platform/useNativeDmFailureRecovery.jsx";
 import NativeFileInput from "../../platform/NativeFileInput.jsx";
 // AESTHETIC PHONE — Phase 5 Messages.
@@ -858,8 +859,6 @@ export function AestheticPhoneChatDetail({
   const mountedRef = useRef(true);
   const listRef = useRef(null);
   const fileInputRef = useRef(null);
-  const lightboxCloseRef = useRef(null);
-  const lightboxRestoreFocusRef = useRef(null);
   const activeRequestRef = useRef(null);
   const requestSequenceRef = useRef(0);
   const requestInFlightRef = useRef(false);
@@ -1374,48 +1373,19 @@ export function AestheticPhoneChatDetail({
 
   const openLightbox = useCallback((event, attachment, message, mediaView) => {
     if (!attachment?.url) return;
-    lightboxRestoreFocusRef.current = event?.currentTarget || document.activeElement;
     // The image viewer is the topmost local layer. A previously open chat
     // sheet must not remain interactive behind it.
     setActiveSheet(null);
     setLightbox({
       url: attachment.url,
       alt: attachment.name || "attachment",
+      type: attachment.type || "image",
       messageId: message.id,
       loadingOnError: mediaView.loadingOnError,
     });
   }, []);
 
-  useEffect(() => {
-    if (!lightbox) return undefined;
 
-    const focusFrame = requestAnimationFrame(() => {
-      lightboxCloseRef.current?.focus?.();
-    });
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        event.stopPropagation();
-        event.stopImmediatePropagation?.();
-        closeLightbox();
-        return;
-      }
-      if (event.key === "Tab") {
-        // The close control is intentionally the only interactive element in
-        // this viewer, so keep keyboard focus inside the modal.
-        event.preventDefault();
-        lightboxCloseRef.current?.focus?.();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown, true);
-    return () => {
-      cancelAnimationFrame(focusFrame);
-      window.removeEventListener("keydown", onKeyDown, true);
-      const restoreTarget = lightboxRestoreFocusRef.current;
-      lightboxRestoreFocusRef.current = null;
-      if (restoreTarget?.isConnected) restoreTarget.focus?.();
-    };
-  }, [closeLightbox, lightbox]);
 
   const messageMutationTarget = useCallback(() => (
     kind === "dm"
@@ -1886,6 +1856,7 @@ export function AestheticPhoneChatDetail({
                   canDelete={Boolean(isSelf && !mediaUnavailable && !m.pending)}
                   messageText={mediaUnavailable || m.content === "[attachment]" ? "" : m.content}
                   attachments={mediaUnavailable ? [] : m.attachments || []}
+                  imageSaveVerseId={verseId || 0}
                   confirmingDelete={String(deleteMessageId || "") === String(m.id)}
                   busy={String(messageMutationId || "") === String(m.id)}
                   deleteLabel="Delete message"
@@ -2287,37 +2258,9 @@ export function AestheticPhoneChatDetail({
         </AestheticPhoneChatSheet>
       ) : null}
 
-      {lightbox ? (
-        <div
-          className="av-phone-chat-lightbox"
-          data-role="phone-chat-lightbox"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Image viewer"
-          onClick={closeLightbox}
-        >
-          <button
-            ref={lightboxCloseRef}
-            type="button"
-            className="av-phone-chat-lightbox__back"
-            data-role="phone-chat-lightbox-back"
-            aria-label="Close image"
-            onClick={(event) => {
-              event.stopPropagation();
-              closeLightbox();
-            }}
-          >
-            <ArrowLeft size={22} />
-          </button>
-          <ProtectedImage
-            key={`${lightbox.url}:${lightbox.loadingOnError}`}
-            src={lightbox.url}
-            loadingOnError={lightbox.loadingOnError}
-            alt={lightbox.alt || ""}
-            onClick={(event) => event.stopPropagation()}
-          />
-        </div>
-      ) : null}
+      {lightbox ? <ImageViewer key={`${verseId}:${lightbox.messageId}:${lightbox.url}`}
+        src={lightbox.url} name={lightbox.alt} type={lightbox.type} loadingOnError={lightbox.loadingOnError}
+        verseId={verseId || 0} onClose={closeLightbox} /> : null}
     </div>
   );
 }

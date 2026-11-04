@@ -1,0 +1,19 @@
+.rora-image-viewer {
+  position: fixed; inset: 0; margin: 0; border: 0; padding: 0;
+  width: 100vw; height: 100dvh; max-width: none; max-height: none;
+  background: #050505; color: #fff; overflow: hidden;
+}
+.rora-image-viewer::backdrop { background: #050505; }
+.rora-image-viewer-stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; touch-action: none; }
+.rora-image-viewer-stage img { width: 100vw; height: auto; max-width: none; flex: 0 0 auto; object-fit: contain; user-select: none; }
+.rora-image-viewer-close {
+  position: absolute; z-index: 2; right: max(12px, env(safe-area-inset-right)); top: calc(max(env(safe-area-inset-top), var(--verse-safe-top, 0px)) + 12px);
+  display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1px solid #ffffff55; border-radius: 50%; background: #080808d9; color: #fff;
+}
+.rora-image-save { position: absolute; z-index: 2; bottom: calc(env(safe-area-inset-bottom) + 12px); left: 12px; right: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.rora-image-save button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 16px; border: 1px solid #ffffff55; border-radius: 24px; background: #080808e6; color: #fff; font: inherit; }
+.rora-image-save small { color: #aaa; background: #080808df; padding: 4px 8px; border-radius: 8px; font-size: .8rem; text-align: center; }
+.rora-image-save button:disabled { opacity: .55; }
+.cp-task-page .rora-content-policy-toggle { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.cp-task-page.cp-content-policy button { min-height: 48px; }
+.rora-content-policy-toggle input { width: 24px; height: 24px; }

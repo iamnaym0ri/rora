@@ -1,0 +1,55 @@
+{
+  "source": "056354e822a4ec60c8a8ef541b72a5b729975a40",
+  "artifacts": [
+    {
+      "uri": "https://raw.githubusercontent.com/iamnaym0ri/rora/056354e822a4ec60c8a8ef541b72a5b729975a40/docs/reports/platform-sweep-2026-10/android/release225-unread.md",
+      "sha256": "04809b6d14a4f45eb019503d93d5124b3cd63919fc714688ec78d1c76087c84a",
+      "verified": true
+    },
+    {
+      "uri": "https://raw.githubusercontent.com/iamnaym0ri/rora/056354e822a4ec60c8a8ef541b72a5b729975a40/docs/reports/platform-sweep-2026-10/android/context.md",
+      "sha256": "6b7932680a569bbbfc8864a28d94f3b1e33c8a770b35e4654ed3ef1087188e39",
+      "verified": true
+    },
+    {
+      "uri": "https://raw.githubusercontent.com/iamnaym0ri/rora/056354e822a4ec60c8a8ef541b72a5b729975a40/docs/reports/platform-sweep-2026-10/android/evidence/release225-unread/verification.json",
+      "sha256": "dc5502cdc0a3ee8bc1b1ea754d6fdf28e2a130062a73ccbc89735feb6aca06d6",
+      "verified": true
+    },
+    {
+      "uri": "https://raw.githubusercontent.com/iamnaym0ri/rora/056354e822a4ec60c8a8ef541b72a5b729975a40/docs/reports/platform-sweep-2026-10/android/evidence/release225-unread/browser-results.json",
+      "sha256": "1558787214d8cad555460681d5ab2960d817e641789ca8560fa147ecb2836b66",
+      "verified": true
+    },
+    {
+      "uri": "https://raw.githubusercontent.com/iamnaym0ri/rora/056354e822a4ec60c8a8ef541b72a5b729975a40/docs/reports/platform-sweep-2026-10/android/evidence/release225-unread/baseline-results.json",
+      "sha256": "b1ebe14378e75fc709970b2d8bdfcb7ff6d5b5933718246f8ffbee6704b4c658",
+      "verified": true
+    },
+    {
+      "uri": "https://raw.githubusercontent.com/iamnaym0ri/rora/056354e822a4ec60c8a8ef541b72a5b729975a40/docs/reports/platform-sweep-2026-10/android/evidence/release225-unread/build-result.json",
+      "sha256": "5295adfeb56338d69bdd187c29d5822c74691204d91442ea61500aa1e1f7b93a",
+      "verified": true
+    },
+    {
+      "uri": "https://raw.githubusercontent.com/iamnaym0ri/rora/056354e822a4ec60c8a8ef541b72a5b729975a40/docs/reports/platform-sweep-2026-10/android/evidence/release225-unread/inputs.json",
+      "sha256": "ea28dd5768edb9de87491142eeb11dd5b8b7da167a7554af7b6f33d8d3dd4042",
+      "verified": true
+    },
+    {
+      "uri": "https://raw.githubusercontent.com/iamnaym0ri/rora/056354e822a4ec60c8a8ef541b72a5b729975a40/docs/reports/platform-sweep-2026-10/android/evidence/release225-unread/server-inputs.json",
+      "sha256": "013989168b26f2cfeb74ff52cd0e24ebcab339db0d822e39a6180c6a03eec985",
+      "verified": true
+    },
+    {
+      "uri": "https://raw.githubusercontent.com/iamnaym0ri/rora/056354e822a4ec60c8a8ef541b72a5b729975a40/docs/reports/platform-sweep-2026-10/android/verse-engagement-count-request.json",
+      "sha256": "bfea324e9ea3e32b6a60d55cee1bbb3a33b8d0e792c1d166231606edcd88fcde",
+      "verified": true
+    },
+    {
+      "uri": "https://raw.githubusercontent.com/iamnaym0ri/rora/056354e822a4ec60c8a8ef541b72a5b729975a40/docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+      "sha256": "1cbe441e67c8e7527955017215b42a08ca37ae986a7935d00384b6e60830453c",
+      "verified": true
+    }
+  ]
+}

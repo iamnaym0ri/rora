@@ -1,0 +1,102 @@
+✖ menu checks current Verse restriction before saving (107.5161ms)
+✖ menu unavailable policy cannot become a download (54.5504ms)
+✖ menu duplicate activation shares one flight (48.2583ms)
+✖ menu late read after unmount never saves or calls parent (41.5918ms)
+✖ menu account departure never starts transfer (51.3513ms)
+✔ menu Main image positive control (47.402ms)
+✔ menu non-image file positive control (48.4574ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 2
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 725.8513
+
+✖ failing tests:
+
+test at tests\imageSavePolicy.test.mjs:52:1
+✖ menu checks current Verse restriction before saving (107.5161ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/imageSavePolicy.test.mjs:52:177)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\imageSavePolicy.test.mjs:53:1
+✖ menu unavailable policy cannot become a download (54.5504ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/imageSavePolicy.test.mjs:53:136)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\imageSavePolicy.test.mjs:54:1
+✖ menu duplicate activation shares one flight (48.2583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2 !== 1
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/imageSavePolicy.test.mjs:54:187)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\imageSavePolicy.test.mjs:55:1
+✖ menu late read after unmount never saves or calls parent (41.5918ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/imageSavePolicy.test.mjs:55:186)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\imageSavePolicy.test.mjs:56:1
+✖ menu account departure never starts transfer (51.3513ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/imageSavePolicy.test.mjs:56:135)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

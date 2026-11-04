@@ -1,0 +1,9 @@
+{
+  "source": "056354e822a4ec60c8a8ef541b72a5b729975a40",
+  "command": "CP_TEST_SOURCE_REF=056354e822a4ec60c8a8ef541b72a5b729975a40 node --test --test-name-pattern=\"^menu \" tests/imageSavePolicy.test.mjs",
+  "tests": 7,
+  "pass": 2,
+  "fail": 5,
+  "exitCode": 1,
+  "proof": "Actual old message-menu callback: absent policy, unavailable policy, duplicate click, late unmount and departed account fail. Main and non-image positive controls pass. New callbacks pass identical assertions."
+}

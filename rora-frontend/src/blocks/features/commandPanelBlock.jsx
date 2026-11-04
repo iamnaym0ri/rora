@@ -1,3 +1,4 @@
+import CommandContentPolicy from '../../commands/pages/CommandContentPolicy.jsx';
 import { informationSections } from '../../commands/commandInformation.js';
 import CommandSetupPage from '../../commands/pages/CommandSetupPage.jsx';
 import { intentOutcome, isSilentCommandOutcome } from "../../commands/commandOutcome.js";
@@ -146,6 +147,7 @@ const SECTION_ICONS = Object.freeze({
   insights: Gauge,
   logs: ScrollText,
   resources: FolderOpen,
+  content: FolderOpen,
   recipe: SlidersHorizontal,
   analytics: BarChart3,
   support: LifeBuoy,
@@ -395,6 +397,10 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
       && allCommands.some(command => command.intent === 'OPEN_REPORT_TARGET_SHEET' && command.enabled !== false)) {
       resolved.push({ key: 'moderation', label: 'Report', groups: ['moderation'], supply: 'commands', status: 'available' });
     }
+    if (panelTier === PANEL_TIER.OPERATOR && actor.role === 'owner'
+      && !resolved.some(section => section.key === 'content')) {
+      resolved.push({ key: 'content', label: 'Content', groups: [], supply: 'embedded', status: 'available' });
+    }
     if (!nativeDesignAllowed) return resolved;
 
     const nativeDesign = {
@@ -517,6 +523,8 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
   const showAnalytics = !query.trim() && ["analytics", "insights"].includes(effectiveActiveSection) && Boolean(activeSectionPayload?.channelId);
   const showDiagnostics = !query.trim() && effectiveActiveSection === "diagnostics";
   const showSetup = !query.trim() && effectiveActiveSection === "setup";
+  const showContentPolicy = !query.trim() && effectiveActiveSection === 'content'
+    && panelTier === PANEL_TIER.OPERATOR && actor.role === 'owner';
   const showNativeDesign = !query.trim()
     && effectiveActiveSection === "design"
     && nativeDesignAllowed;
@@ -535,7 +543,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
   const showMemberSettings = phonePage && !query.trim() && effectiveActiveSection === "moderation" && panelTier !== PANEL_TIER.OPERATOR;
   const showDataSection = showAbout || showVerseHome || showMembersDirectory || showResourceLibrary || showMemberSettings
     || showRecipeControls || showSectionControls || showSetup || showInsights || showVerseLogs
-    || showAnalytics || showDiagnostics || showNativeDesign;
+    || showAnalytics || showDiagnostics || showNativeDesign || showContentPolicy;
 
   // Reset selection when the filter changes, except when Tab just completed a
   // highlighted row. In that case retain the exact row identity so Enter can
@@ -1189,6 +1197,7 @@ export default function CommandPanelBlock({ payload, phonePage = false, commandB
             ? <ChannelActivityPage key={`${verseId}:${activeSectionPayload.channelId}`} actor={actor} channelId={activeSectionPayload.channelId} />
             : <CommandPanelAnalyticsSection />)}
           {showDiagnostics && <CommandPanelDiagnosticsSection />}
+          {showContentPolicy && <CommandContentPolicy key={verseId} verseId={verseId} />}
           {showNativeDesign && (
             <CommandPanelDesignSection commands={allCommands} onRunCommand={runCommand} />
           )}

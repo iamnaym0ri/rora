@@ -318,3 +318,4 @@
   left: auto;
   right: 4px;
 }
+.rora-msg-save-notice { display: block; padding: 8px 12px; color: #aaa; font-size: .8rem; max-width: 240px; white-space: normal; }

@@ -1,0 +1,44 @@
+✔ policy IDs distinguish Main, unresolved Verse and canonical positive integer (2.0676ms)
+✔ policy rejects malformed, wrong target and implicit default permissions (1.3848ms)
+✔ image classification includes protected opaque locators and filename evidence (0.612ms)
+✔ export Main has no Verse lookup (0.2674ms)
+✔ export unknown Verse (0.1259ms)
+✔ export enabled (0.151ms)
+✔ export restricted (0.1283ms)
+✔ export malformed (0.1132ms)
+✔ export wrong Verse (0.1694ms)
+✔ export never begins after a late policy read leaves account/viewer (0.3609ms)
+✔ export dependency failure never downloads or retries (0.3786ms)
+✔ menu checks current Verse restriction before saving (78.1966ms)
+✔ menu unavailable policy cannot become a download (18.469ms)
+✔ menu duplicate activation shares one flight (14.4804ms)
+✔ menu late read after unmount never saves or calls parent (14.9073ms)
+✔ menu account departure never starts transfer (12.0402ms)
+✔ menu Main image positive control (10.2213ms)
+✔ menu non-image file positive control (10.4174ms)
+✔ owner sends exact revision/value once after journal persistence (17.3776ms)
+✔ owner missing persistence prevents PATCH (9.3648ms)
+✔ owner lost PATCH stays pending; check GET releases choice without replay (9.7475ms)
+✔ owner failed status read keeps uncertain request (9.4539ms)
+✔ owner definite refusal 400 requires new read (9.6729ms)
+✔ owner definite refusal 401 requires new read (7.7168ms)
+✔ owner definite refusal 403 requires new read (7.975ms)
+✔ owner definite refusal 404 requires new read (11.3961ms)
+✔ owner definite refusal 409 requires new read (9.3858ms)
+✔ owner definite refusal 429 requires new read (6.8822ms)
+✔ owner malformed acknowledgement is unknown and retained (7.4316ms)
+✔ owner capability false never writes (8.5003ms)
+✔ owner account departure never writes (8.3398ms)
+✔ Look Into exports canonical Hub coordinates, never a blob preview or swapped hostname (10.9717ms)
+✔ actual Command Panel sections add Content only for owner operator without replacing recipe sections (25.1853ms)
+✔ only a deliberate right swipe exits; vertical, left, short and cancelled gestures do not (0.7989ms)
+✔ a full-screen work zooms between 1× and 5× and never leaves its own edges (0.7814ms)
+✔ zooming keeps the point under the fingers or the tap where it was (0.1583ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 713.4982

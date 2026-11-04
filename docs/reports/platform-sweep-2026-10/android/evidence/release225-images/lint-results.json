@@ -1,0 +1,22 @@
+{
+  "errors": 0,
+  "productWarnings": 0,
+  "fixtureWarnings": 1,
+  "messages": [
+    {
+      "path": "C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-images.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 31,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 31,
+          "endColumn": 17
+        }
+      ]
+    }
+  ]
+}

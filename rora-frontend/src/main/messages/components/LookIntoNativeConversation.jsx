@@ -13,6 +13,13 @@ import { useUserModeration } from "../../moderation/userModerationContext.js";
 import { REPORT_SUBJECT_TYPES } from "../../moderation/reportCatalog.js";
 import { senderMediaView } from '../lib/admissionState.js';
 import MediaRemoval from './MediaRemoval.jsx';
+import { apiOrigin } from '../../../platform/nativeMedia.js';
+
+function channelAttachmentSaveUrl(verseId, messageId, item) {
+  const origin = apiOrigin(), attachmentId = item?.attachmentId || item?.id;
+  return origin && Number.isSafeInteger(Number(verseId)) && Number(verseId) > 0 && messageId && attachmentId
+    ? `${origin}/verses/${Number(verseId)}/channel-hub/messages/${encodeURIComponent(messageId)}/attachments/${encodeURIComponent(attachmentId)}/content` : '';
+}
 
 function isGif(item) {
   return String(item?.type || "").toLowerCase() === "gif";
@@ -35,7 +42,7 @@ function NativeSurfaceHeader({ target }) {
   return <LookIntoWorkPreview target={target} />;
 }
 
-function ProtectedNativeImage({ messageId, item, attachmentAccess, onOpenImage, loadingOnError }) {
+function ProtectedNativeImage({ verseId, messageId, item, attachmentAccess, onOpenImage, loadingOnError }) {
   const attachmentId = item?.attachmentId || item?.id;
   const preview = attachmentAccess?.previewState?.[attachmentId] || { status: "idle" };
   const accessReady = attachmentAccess?.ready === true;
@@ -57,7 +64,7 @@ function ProtectedNativeImage({ messageId, item, attachmentAccess, onOpenImage, 
       <button
         type="button"
         className="main-chat-attachment-link is-image"
-        onClick={() => onOpenImage?.({ ...item, url: preview.objectUrl, messageId, loadingOnError })}
+        onClick={() => onOpenImage?.({ ...item, url: preview.objectUrl, saveSrc: channelAttachmentSaveUrl(verseId, messageId, item), messageId, loadingOnError })}
       >
         <img src={preview.objectUrl} alt={item?.name || "attachment"} />
       </button>
@@ -86,7 +93,7 @@ function ProtectedNativeImage({ messageId, item, attachmentAccess, onOpenImage, 
   );
 }
 
-function NativeMedia({ message, onOpenImage, attachmentAccess, loadingOnError }) {
+function NativeMedia({ verseId, message, onOpenImage, attachmentAccess, loadingOnError }) {
   const media = lookIntoDisplayMedia(message);
   if (!media.length) return null;
   return (
@@ -98,6 +105,7 @@ function NativeMedia({ message, onOpenImage, attachmentAccess, loadingOnError })
           return (
             <ProtectedNativeImage
               key={key}
+              verseId={verseId}
               messageId={message.messageId || message.id}
               item={item}
               attachmentAccess={attachmentAccess}
@@ -236,7 +244,8 @@ export default function LookIntoNativeConversation({
                 canEdit={Boolean(canEdit && !isEditing)}
                 canDelete={canManage && !message.pending}
                 messageText={hideBody || unavailable ? "" : message.text}
-                attachments={media}
+                attachments={target?.surfaceKind === 'channel' ? media.map(item => ({ ...item, url: item.url || channelAttachmentSaveUrl(target.verseId, id, item) })) : media}
+                imageSaveVerseId={target?.verseId || 0}
                 reportSubject={mine || message.pending ? null : {
                   subjectType: REPORT_SUBJECT_TYPES.VERSE_CHAT_MESSAGE,
                   subjectId: id,
@@ -271,7 +280,7 @@ export default function LookIntoNativeConversation({
                     </form>
                   ) : (
                     <>
-                      <NativeMedia message={message} onOpenImage={onOpenImage} attachmentAccess={attachmentAccess} loadingOnError={mediaView.loadingOnError} />
+                      <NativeMedia verseId={target?.verseId} message={message} onOpenImage={onOpenImage} attachmentAccess={attachmentAccess} loadingOnError={mediaView.loadingOnError} />
                       {message.text && !hideBody ? (
                         <p className="main-chat-text">
                           {renderText ? renderText(message.text) : message.text}

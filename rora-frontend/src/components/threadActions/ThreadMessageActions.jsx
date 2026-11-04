@@ -15,6 +15,10 @@ import { copyTextToClipboard, isSaveableAttachment, saveAttachmentToDevice } fro
 import { inputMarker, trackInputModality } from "./inputModality.js";
 import { firstMenuItem, focusIsOnMenuItem, isTextEntry } from "./menuFocus.js";
 import { useDismissLayer } from "../../platform/useDismissLayer.js";
+import axios from '../../axios.jsx';
+import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
+import useImageSavePolicy from '../media/useImageSavePolicy.js';
+import { IMAGE_SAVE_RESTRICTED, isImageAttachment, requestImageSave } from '../media/contentPolicy.js';
 import "./threadActions.css";
 
 // From when the app loads, not from the first menu that mounts: the tap that
@@ -80,6 +84,7 @@ export default function ThreadMessageActions({
   canCopy = true,
   messageText = "",
   attachments = [],
+  imageSaveVerseId,
   reportSubject = null,
   confirmingDelete = false,
   busy = false,
@@ -108,12 +113,19 @@ export default function ThreadMessageActions({
   const [savingUrl, setSavingUrl] = useState("");
   const [isOpen, setIsOpen] = useState(false);
 
-  const saveable = (Array.isArray(attachments) ? attachments : []).filter(isSaveableAttachment);
+  const candidates = (Array.isArray(attachments) ? attachments : []).filter(isSaveableAttachment);
+  const hasImage = candidates.some(isImageAttachment);
+  const policy = useImageSavePolicy(imageSaveVerseId, isOpen && hasImage);
+  const saveable = candidates.filter(item => !isImageAttachment(item) || policy.allowed);
+  const [saveNotice, setSaveNotice] = useState('');
+  const saveFlight = useRef(false), saveLifetime = useRef(0);
+  const attachmentScope = JSON.stringify(candidates);
+  useEffect(() => { const owner = saveLifetime; owner.current++; return () => { owner.current++; }; }, [attachmentScope, policy.verseId]);
   const copyText = String(messageText || "").trim();
   const showCopy = canCopy && !!copyText && copyText !== "[attachment]";
   const showReport = !!reportSubject && typeof onReport === "function";
   const hasAnything = (canReply && !hideReply) || canForward || canEdit || canDelete
-    || showCopy || showReport || saveable.length > 0;
+    || showCopy || showReport || candidates.length > 0;
 
   // Closing the menu removes its items, and focus on one of them would fall
   // to <body>: a screen reader starts again from the top of the page. Every
@@ -163,7 +175,7 @@ export default function ThreadMessageActions({
   // Asking to confirm a delete adds a row, which may no longer fit below.
   useEffect(() => {
     place();
-  }, [confirmingDelete, place]);
+  }, [confirmingDelete, policy.state, saveNotice, place]);
 
   // ...and swaps out the item that asked, so focus on it would fall to
   // <body> with nothing said. Focus moves to the confirmation before paint,
@@ -215,15 +227,31 @@ export default function ThreadMessageActions({
   };
 
   const handleSave = async (attachment) => {
+    if (saveFlight.current || (isImageAttachment(attachment) && !policy.allowed)) return;
+    saveFlight.current = true;
+    const visit = saveLifetime.current, account = nativeSessionBoundary.capture();
+    const current = () => visit === saveLifetime.current && nativeSessionBoundary.current(account);
     // Before the item is disabled ("Saving…"), which would drop its focus.
     returnFocusToTrigger();
     setSavingUrl(String(attachment?.url || ""));
+    setSaveNotice('');
     try {
-      const result = await saveAttachmentToDevice(attachment);
+      const result = isImageAttachment(attachment) ? await requestImageSave({ verseId: policy.verseId, current,
+        read: async () => (await axios.get(policy.path, { timeout: 15000, roraLocalVerseRead: true })).data,
+        transfer: () => saveAttachmentToDevice(attachment),
+      }) : await saveAttachmentToDevice(attachment);
+      if (!current()) return;
+      if (result.reason === 'restricted' || result.reason === 'unavailable') {
+        setSaveNotice(result.reason === 'restricted' ? IMAGE_SAVE_RESTRICTED : 'Image download settings are unavailable.');
+        void policy.load(); return;
+      }
       onSave?.(result, attachment);
-    } finally {
-      setSavingUrl("");
       setOpen(false);
+    } catch {
+      if (current()) setSaveNotice('The attachment could not be saved.');
+    } finally {
+      saveFlight.current = false;
+      if (current()) setSavingUrl("");
     }
   };
 
@@ -287,14 +315,13 @@ export default function ThreadMessageActions({
 
         {saveable.map((attachment, index) => {
           const url = String(attachment?.url || "");
-          const isImage = /^image\//i.test(String(attachment?.type || ""))
-            || /\.(png|jpe?g|gif|webp|avif|bmp|svg)(\?|$)/i.test(url);
+          const isImage = isImageAttachment(attachment);
           return (
             <button
               key={`save-${url}-${index}`}
               type="button"
               role="menuitem"
-              disabled={savingUrl === url}
+              disabled={!!savingUrl}
               onClick={() => handleSave(attachment)}
             >
               <Download size={14} aria-hidden="true" />
@@ -306,6 +333,7 @@ export default function ThreadMessageActions({
             </button>
           );
         })}
+        {(policy.restricted && hasImage) || saveNotice ? <small className="rora-msg-save-notice" role="status">{policy.restricted && hasImage ? IMAGE_SAVE_RESTRICTED : saveNotice}</small> : null}
 
         {showReport ? (
           <button type="button" role="menuitem" onClick={() => runAndClose(() => onReport(reportSubject))}>

@@ -303,3 +303,8 @@ Zero live social actions or phone access. Synthetic account900001, Verse81, post
 ## android-mw1mcmj2-ntpo9 — W09 source/fixture checkpoint
 
 Zero live social actions or phone access. Synthetic accounts900001/900002 and Verse81/82/83; mocked Axios summary/list reads and local signal callbacks only. Mocked read-ACK callbacks never reached a server; browser writes forbidden. Draft exists only in isolated browser. No production request, upload, install, user email or reversal owed. Own browser and fixture server closed.
+
+
+## android-mw1n3k9m-d518c — W22 source/fixture checkpoint
+
+Zero live social actions or phone access. Synthetic account900001/Verse81; local mocked Axios GET/PATCH and mocked export only. No production request, real download, upload, install, user email or reversal owed. Isolated draft preserved through fixture modal tests.

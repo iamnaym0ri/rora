@@ -1,3 +1,4 @@
+import ImageViewer from '../../components/media/ImageViewer.jsx';
 import useMessagesUnread from './useMessagesUnread.js';
 import UnreadBadge from './components/UnreadBadge.jsx';
 import { activeMainConversation } from './notifications/activeMainConversation.js';
@@ -114,7 +115,6 @@ import { MAIN_TABLET_MEDIA_QUERY } from "../utils/tabletMedia.js";
 import useMobileViewport from "../mobile/useMobileViewport.js";
 import { buildVersePreviewPath } from "../utils/versePreviewRoute.js";
 import { buildDeepLinkOrigin, deepLinkDestinationState, rememberDeepLinkOrigin } from "../utils/deepLinkReturn.js";
-import useBodyScrollLock from "../mobile/useBodyScrollLock.js";
 import { MobileBottomSheet } from "../mobile/MobileOverlayPrimitives.jsx";
 import { resolveSharedVerseContentPath } from "./lib/sharedContentNavigation.js";
 import { conversationMemory } from "./lib/conversationMemory.js";
@@ -709,34 +709,27 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   // Only consulted while the shell is in phone mode (<600px).
   const [phoneThreadOpen, setPhoneThreadOpen] = useState(() => lookIntoReturnMemory ? location.state?.messageThreadReturn?.phoneThreadOpen === true : threadIdFromUrl() !== null);
   const [phoneDetailsOpen, setPhoneDetailsOpen] = useState(false);
-  useBodyScrollLock(!!imageViewer);
 
   const openImageAttachmentViewer = useCallback((item = {}) => {
     const url = String(item?.url || "").trim();
     if (!url) return;
     setImageViewer({
       url,
+      saveSrc: item.saveSrc === undefined ? url : item.saveSrc,
       messageId: item.messageId || null,
       lookInto: item.lookInto === true,
+      verseId: item.lookInto === true ? lookIntoThread?.verseId || 0 : null,
+      type: item.type || "image",
       loadingOnError: item.loadingOnError === true,
       name: String(item?.name || "attachment").trim() || "attachment",
     });
-  }, []);
+  }, [lookIntoThread?.verseId]);
 
   const closeImageAttachmentViewer = useCallback(() => {
     setImageViewer(null);
   }, []);
 
-  useEffect(() => {
-    if (!imageViewer) return undefined;
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") {
-        closeImageAttachmentViewer();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [closeImageAttachmentViewer, imageViewer]);
+
 
   useEffect(() => {
     setImageViewer(old => {
@@ -748,6 +741,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       return view && view.loadingOnError !== old.loadingOnError ? { ...old, loadingOnError: view.loadingOnError } : old;
     });
   }, [activeMode, lookIntoMessages, lookIntoSelfSubaccountId]);
+
+  useEffect(() => { setImageViewer(null); }, [activeMode, selectedThreadId, lookIntoThread?.verseId, lookIntoThread?.threadId, lookIntoThread?.channelId, user?.id]);
 
   const closePhoneThread = useCallback(() => {
     const scroller = chatBodyRef.current;
@@ -5480,6 +5475,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                 canDelete={mine && !message.pending}
                                 messageText={hideBody || mediaView.removed ? "" : message.body}
                                 attachments={media}
+                                imageSaveVerseId={null}
                                 reportSubject={mine || message.pending || message.failed ? null : {
                                   subjectType: REPORT_SUBJECT_TYPES.MAIN_DM_MESSAGE,
                                   subjectId: message.id,
@@ -5769,6 +5765,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                 canDelete={!mediaView.removed && !mediaView.failed && mine && !message.pending && !message.failed}
                                 messageText={hideBody || mediaView.removed || mediaView.failed ? "" : message.text}
                                 attachments={media}
+                                imageSaveVerseId={lookIntoThread?.verseId || 0}
                                 reportSubject={mine || message.pending || message.failed ? null : {
                                   subjectType: REPORT_SUBJECT_TYPES.VERSE_DM_MESSAGE,
                                   subjectId: messageId,
@@ -6146,21 +6143,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         }}
       />
 
-      {imageViewer ? (
-        <div className="main-chat-image-viewer" role="dialog" aria-modal="true" aria-label="Image attachment full view"
-          onMouseDown={event => { if (event.target === event.currentTarget) closeImageAttachmentViewer(); }}>
-          <button
-            type="button"
-            className="main-chat-image-viewer-back"
-            onClick={closeImageAttachmentViewer}
-            aria-label="Back to conversation"
-            title="Back"
-          >
-            <ChevronLeft size={19} />
-          </button>
-          <ProtectedImage key={`${imageViewer.url}:${imageViewer.loadingOnError}`} src={imageViewer.url} loadingOnError={imageViewer.loadingOnError} alt={imageViewer.name || "attachment"} referrerPolicy="no-referrer" />
-        </div>
-      ) : null}
+      {imageViewer ? <ImageViewer key={`${imageViewer.verseId}:${imageViewer.messageId}:${imageViewer.url}`}
+        src={imageViewer.url} saveSrc={imageViewer.saveSrc} name={imageViewer.name} type={imageViewer.type} loadingOnError={imageViewer.loadingOnError}
+        verseId={imageViewer.verseId} onClose={closeImageAttachmentViewer} /> : null}
 
       <JoinVerseModal
         open={!!joinVerseModal}

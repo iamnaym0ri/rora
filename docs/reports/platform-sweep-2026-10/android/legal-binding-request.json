@@ -1,5 +1,5 @@
 {
-  "base": "d115f4b3eedde692632f246ee39d0fad1caaad9b",
+  "base": "056354e822a4ec60c8a8ef541b72a5b729975a40",
   "mergedServer": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
   "activationAllowed": false,
   "files": {
@@ -101,7 +101,7 @@
     }
   },
   "instruction": "No intermediate fold requested. Keep activationAllowed=false. Request remains cumulative for final2.2.5 client-source.",
-  "candidate": "Release 2.2.5 W09 unread badges and refresh ownership",
+  "candidate": "Release 2.2.5 W22 owner image policy and shared chat viewers",
   "reviewBase": "b952e78b985f40959272db6eae002acd9f94ec17",
   "boundFilesFinal": false,
   "status": "RELEASE225_PROGRESS_EIGHT_CUMULATIVE_BINDING_MISMATCHES",
@@ -145,10 +145,10 @@
       "sha256": "bafe2615f1b94351d9cabf8c3f6db4b7081162db3a2fb6dfbc5a3d1f066dd016"
     },
     "walkthrough-225": {
-      "version": "walkthrough-2026-11-04.12",
-      "sha256": "b43611aa6e808ba6fd98716cece43294b266ab1389bb2769e76ac5cf8d6721f7",
-      "source": "28ab80dba2165baaa575c8943b4333fc96c62f19",
-      "usage": "Exact fetched source fixture. W09 unchanged from .11, authorized listed Hub included; work-discussion placeholders excluded. .12 Verse-like null count ACK compatible with existing client tests. No server merge, migration or activation."
+      "version": "walkthrough-2026-11-04.13",
+      "source": "b461a6c5917fbda6b42e07cc89a05d629d11a248",
+      "sha256": "202b9152830c2c2ff7524399c08843cb39721837c1205f244133bd07fbc41d01",
+      "usage": "Exact fetched fixture; W22 unchanged. No server merge, migration or deployment. Remaining .13 board-count projection integration carries."
     }
   },
   "newFiles": {
@@ -193,15 +193,26 @@
     "rora-frontend/src/verses/postCountsStore.js": "79f4879e1ac54576428acc567522e686c376abffcbdbfb3e2768c8c0d5b78a68",
     "rora-frontend/src/verses/versePostCountClient.js": "b24ca14dd8fd92391345859839ba4149cb087998cbfd3396754ac397e746c373",
     "rora-frontend/src/verses/VersePostCount.jsx": "73b59764632fcfa79051b7184b8c30ce8f9bbb099d807cdddf0c65166ab20f0d",
-    "rora-frontend/src/main/messages/MessagesSection.jsx": "99a96eb837646c834ec1c71c1c2016c3b91ba6f19cf1971a9f914e5f8cbaa4cc",
+    "rora-frontend/src/main/messages/MessagesSection.jsx": "be82bbae50b5048084af8babd6ce30408efac18ec2acd9d9e453b2b7dfdf83c7",
     "rora-frontend/src/main/messages/components/LookIntoRail.jsx": "274586f10f6460d0e4992edd4522b608eed5cda307e14e75fb41ab2b91d36735",
     "rora-frontend/src/main/messages/components/ThreadList.jsx": "fa735954d24001d61735cf80c3b2c1a066b7f12ad7a3402e58e9ea8a1e37d281",
     "rora-frontend/src/main/messages/components/UnreadBadge.jsx": "afda38dd741d8039f845a50ea8120c49037a0e9ae86182179f99308a48c4e4f3",
     "rora-frontend/src/main/messages/components/unread-badges.css": "b185860971521c8d955cd151ac0069124e6f83cc09df07e518f2917a34b8859d",
     "rora-frontend/src/main/messages/lib/messageNormalize.js": "c03e035f8472f8696dc1f304a8a6f99ad03209d500dfd601869f8d3f13c1fa5f",
     "rora-frontend/src/main/messages/lib/unreadCounts.js": "14b85b71c3579abe4f281a381652afd98244585b4977fc41451b0c3102066787",
-    "rora-frontend/src/main/messages/useMessagesUnread.js": "dc4cfc1dfbc26f3b66cd0f66930911ea08d7f39f975605ec4d0dcbe068be3060"
+    "rora-frontend/src/main/messages/useMessagesUnread.js": "dc4cfc1dfbc26f3b66cd0f66930911ea08d7f39f975605ec4d0dcbe068be3060",
+    "rora-frontend/src/blocks/features/commandPanelBlock.jsx": "cb886b44edbbe7a148c6dff706660c8190a255796529aba7016da0b4da7f26e7",
+    "rora-frontend/src/commands/pages/CommandContentPolicy.jsx": "4f7ee9d2c3a50c6b72cc0d4a36a161b9d0e846f3c64c6c83cead4e1c2e9dc62e",
+    "rora-frontend/src/components/media/ImageSaveAction.jsx": "d37cb3d58b96f10e2a8672e18e22fb2e1ec3ebda6154596ca02bd4b6837a6df1",
+    "rora-frontend/src/components/media/ImageViewer.jsx": "87518220757502a7cbffcaa932516363e13875ca08923d90b7ff6b1c64b1b8e7",
+    "rora-frontend/src/components/media/contentPolicy.js": "a6ac5ca3e065d323670612c750e6b0421aff0d890e590c1a68123018cd65e085",
+    "rora-frontend/src/components/media/image-viewer.css": "abe2d8c8e4be9db6a0b9de524c5b8342600e640afd04dd20cea1712fc1417370",
+    "rora-frontend/src/components/media/useImageSavePolicy.js": "b65b00839b622c30902ef2c8d8b5807b3a16046b1d646775d7ce0965d332f9c0",
+    "rora-frontend/src/components/threadActions/ThreadMessageActions.jsx": "2b70f257ac3a194f8c88fdecce3abc9d87dbe8a13b958e2aae7cb6eeee8e03fc",
+    "rora-frontend/src/components/threadActions/threadActions.css": "4e4dce9ef125e39b0d8d8bc90f59f4517f1bce4a78f05146d6e0ecdaf2ec19f4",
+    "rora-frontend/src/main/messages/components/LookIntoNativeConversation.jsx": "ba3e96ac9b25cece1181ecc469bbea2c952d5374b7cfd2abe6e7f6018e2ff676",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneMessages.jsx": "86acefb8fb8b54b24eb5f9d05292bf847178f3b2a11c9e365166082e4db2b7ba"
   },
-  "note": "W09 source/fixture checkpoint. Same eight cumulative mismatches; MainShell.jsx is the only changed bound file this turn. Current unbound unread consumer/store hashes included. No intermediate fold; final fold and ordinary build before client-source. Verse-like null ACK gap answered by server .12 fixture; other Verse/board count gaps and live proof carry.",
-  "deltaReviewBase": "505a9c78b4b37c39a21739ff72c54f826c4144aa"
+  "note": "W22 partial source/fixture checkpoint. No changed bound bytes; same eight mismatches. New/current unbound hashes included. No intermediate binding fold. Server-owned Command Panel freeze requires exact content-policy GET inventory addition in content-policy-freeze-request.json. W22 remaining viewers then ordered walkthrough; final fold/build before client-source.",
+  "deltaReviewBase": "056354e822a4ec60c8a8ef541b72a5b729975a40"
 }

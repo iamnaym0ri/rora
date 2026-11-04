@@ -1,0 +1,21 @@
+{
+  "command": "npm run build",
+  "checkGo": {
+    "action": "android-build",
+    "execution": "android-mw1n3k9m-d518c",
+    "go": true
+  },
+  "exitCode": 1,
+  "isolationFiles": 17,
+  "operationsChecks": 18,
+  "freezeChecks": {
+    "pass": 9812,
+    "total": 9813,
+    "failure": "sheets.commandPanel.http.direct adds GET /verses/:x/content-policy"
+  },
+  "legalGuardReached": false,
+  "viteReached": false,
+  "ordinaryArtifactProduced": false,
+  "guardWeakened": false,
+  "knownLegalMismatches": 8
+}
