@@ -851,3 +851,12 @@ and truncated reads are unavailable, not0.148/148 isolated tests/47new; exact-ba
 Source/fixture only; C-PRIV live matrix remains pending. Full release entry and
 limits: `release-2-2-5-verse-metrics.md`, evidence samebasename. Next061, then
 calls/E2EE OFF. MAIN UI TOUCHED:none; socialdelta0; skills:none applicable.
+
+## 2.2.5 request completion route logs — server-mw1noyz2-smwqh
+
+PS-MON-API-061 proposed fixed-unverified. Actual pino completion now includes
+a safe router-relative route pattern (null when unknown), preserving correlation,
+method/status and existing privacy minimization.51/51 isolated tests across5files,
+23new; exact-base21fail/2pass. No production or installed claim. Full report and
+release entry: `release-2-2-5-request-logs.md`; evidence samebasename. Calls and
+E2EE groundwork OFF next. MAIN UI TOUCHED:none; socialdelta0; skills:none.

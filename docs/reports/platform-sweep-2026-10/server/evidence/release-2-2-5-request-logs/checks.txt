@@ -1,0 +1,8 @@
+PASS 14/14 fetched input artifacts
+PASS server entry changes only logging options import/mount; ID handling, order and other bytes unchanged
+PASS walkthrough.14 and80 examples byte-identical
+PASS only061 changed; historical evidence and pinned ASVS5.0.0 criterion retained
+PASS one own binding refreshed,357 valid,activationfalse
+PASS three deploy guards false/unchanged
+PASS same four inherited legal-readiness issues
+PASS 51/51 isolated Vitest5files,23new; exact-base21fail/2pass; no production/build/phone proof

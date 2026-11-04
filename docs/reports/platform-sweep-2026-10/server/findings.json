@@ -1315,12 +1315,14 @@
     "severity": "P3",
     "evidence": [
       "live read-only Railway logs, deployment 8bb1a0cd, 2026-10-29T00:00-01:10Z: 1,835 'request completed' lines, every one with no route (evidence/r707/r707-log-correlation-results.json)",
-      "backend-logic/shared/logPrivacy.js serializeRequest keeps req.route?.path only"
+      "backend-logic/shared/logPrivacy.js serializeRequest keeps req.route?.path only",
+      "2.2.5 source: pino completion callbacks now add the safe router-relative declared pattern at top-level route; null when unmatched/unsupported. Existing request ID, serializers, success/error fields, middleware order and health/root suppression retained. Never baseUrl, raw path, query, body or headers.",
+      "release-2-2-5-request-logs.md; evidence/release-2-2-5-request-logs/baseline-final.txt: exact ccf5f1f27 inline options21fail/2pass; vitest.txt51/51 across5files,23new. Actual Express+pino-http+shared logger over local HTTP; successful/error/aborted, nested dynamic/secret mounts and privacy controls. No production read or installed proof."
     ],
-    "proof": "live (aggregates only) + source",
-    "status": "open",
+    "proof": "carried historical live aggregate + source + isolated HTTP fixture; new fix not live or installed",
+    "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "Record the matched Express route pattern (req.baseUrl + req.route.path, captured at the route, never the raw URL) and accept a client-supplied X-Request-ID in the iOS/Android shells so a failure can be correlated; post-launch backlog",
+    "proposed_fix": "Implemented for the combined2.2.5 release. Existing UUID X-Request-ID validation/echo already present, unchanged. Route labels are router-relative, not globally unique: raw baseUrl is deliberately excluded because mounts can contain secrets. Unmatched/regex/array/query-looking patterns yield null. Independent review and receipt-bound live log verification remain; no new env or migration.",
     "owner_decision_needed": false
   },
   {

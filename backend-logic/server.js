@@ -27,7 +27,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { randomUUID } from "crypto";
 import { logger } from "./shared/logger.js";
-import { serializeRequest, serializeResponse, serializeError } from "./shared/logPrivacy.js";
+import { createHttpLoggingOptions } from "./shared/httpRequestLogging.js";
 import { supabase } from "./shared/db.js";
 import { boundedTimeoutMs } from "./shared/boundedFetch.js";
 import { classifyInfrastructureError } from "./shared/infrastructureError.js";
@@ -99,13 +99,7 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(pinoHttp({
-  logger,
-  wrapSerializers: false,
-  serializers: { req: serializeRequest, res: serializeResponse, err: serializeError },
-  autoLogging: { ignore: (req) => req.url === "/" || req.url === "/health" },
-  customProps: (req) => ({ requestId: req.requestId }),
-}));
+app.use(pinoHttp(createHttpLoggingOptions(logger)));
 
 // After pino-http attaches req.log, enrich with requestId
 app.use((req, _res, next) => {

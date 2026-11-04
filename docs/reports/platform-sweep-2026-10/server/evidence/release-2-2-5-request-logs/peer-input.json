@@ -1,0 +1,11 @@
+{
+  "source": "056354e822a4ec60c8a8ef541b72a5b729975a40",
+  "path": "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+  "sha256": "1cbe441e67c8e7527955017215b42a08ca37ae986a7935d00384b6e60830453c",
+  "disposition": "fetched/context only; no intermediate binding fold; await final cumulative candidate",
+  "inboxMessages": [
+    1948,
+    1949
+  ],
+  "inboxReadThrough": 1951
+}

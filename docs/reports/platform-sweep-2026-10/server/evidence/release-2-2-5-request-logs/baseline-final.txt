@@ -1,0 +1,268 @@
+
+ RUN  v4.1.12 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+ ❯ tests/requestCompletionLogs.test.mjs (23 tests | 21 failed) 124ms
+   × GET 200 logs the completed route with correlation 26ms
+   × POST 201 logs the completed route with correlation 6ms
+   × DELETE 204 logs the completed route with correlation 4ms
+   × GET 403 logs the completed route with correlation 4ms
+   × POST 409 logs the completed route with correlation 5ms
+   × GET 503 logs the completed route with correlation 5ms
+   × handler failure keeps sanitized error and route 5ms
+   × nested dynamic mounts never enter the route label 3ms
+   × configured portal mount stays secret, even when shorter than redaction heuristics 4ms
+   × no matched route at status404 has a null pattern, never the URL 4ms
+   × no matched route at status401 has a null pattern, never the URL 3ms
+   × no matched route at status429 has a null pattern, never the URL 3ms
+   × same leaf pattern under different mounts remains explicitly router-relative 7ms
+   × HEAD records method and route without a response body 5ms
+   ✓ health/root auto-log suppression remains unchanged 4ms
+   × route-less response after routing middleware never exposes path/query/body 10ms
+   × matching a route then failing deeper retains its declared pattern 6ms
+   ✓ server uses the tested logger options without changing request-ID or middleware ordering 1ms
+   × client disconnect records one completion with route and correlation 9ms
+   × unsupported array pattern cannot fall back to request URL 2ms
+   × unsupported regexp pattern cannot fall back to request URL 3ms
+   × unsupported query-looking pattern cannot fall back to request URL 3ms
+   × unsupported fragment pattern cannot fall back to request URL 3ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 21 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/requestCompletionLogs.test.mjs > GET 200 logs the completed route with correlation
+ FAIL  tests/requestCompletionLogs.test.mjs > POST 201 logs the completed route with correlation
+ FAIL  tests/requestCompletionLogs.test.mjs > DELETE 204 logs the completed route with correlation
+ FAIL  tests/requestCompletionLogs.test.mjs > GET 403 logs the completed route with correlation
+ FAIL  tests/requestCompletionLogs.test.mjs > POST 409 logs the completed route with correlation
+ FAIL  tests/requestCompletionLogs.test.mjs > GET 503 logs the completed route with correlation
+AssertionError: expected undefined to deeply equal '/items/:id'
+
+- Expected:
+"/items/:id"
+
++ Received:
+undefined
+
+ ❯ expectCompleted tests/requestCompletionLogs.test.mjs:32:21
+     30|   expect(completion()).toHaveLength(1);
+     31|   const row=completion()[0];
+     32|   expect(row.route).toEqual(route);
+       |                     ^
+     33|   expect(row.req.method).toBe(method);expect(row.res.statusCode).toBe(…
+     34|   expect(row.requestId).toBe(REQUEST_ID);expect(Number.isFinite(row.re…
+ ❯ tests/requestCompletionLogs.test.mjs:43:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/21]⎯
+
+ FAIL  tests/requestCompletionLogs.test.mjs > handler failure keeps sanitized error and route
+AssertionError: expected undefined to deeply equal '/broken/:id'
+
+- Expected:
+"/broken/:id"
+
++ Received:
+undefined
+
+ ❯ expectCompleted tests/requestCompletionLogs.test.mjs:32:21
+     30|   expect(completion()).toHaveLength(1);
+     31|   const row=completion()[0];
+     32|   expect(row.route).toEqual(route);
+       |                     ^
+     33|   expect(row.req.method).toBe(method);expect(row.res.statusCode).toBe(…
+     34|   expect(row.requestId).toBe(REQUEST_ID);expect(Number.isFinite(row.re…
+ ❯ tests/requestCompletionLogs.test.mjs:49:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/21]⎯
+
+ FAIL  tests/requestCompletionLogs.test.mjs > nested dynamic mounts never enter the route label
+AssertionError: expected undefined to deeply equal '/messages/:id'
+
+- Expected:
+"/messages/:id"
+
++ Received:
+undefined
+
+ ❯ expectCompleted tests/requestCompletionLogs.test.mjs:32:21
+     30|   expect(completion()).toHaveLength(1);
+     31|   const row=completion()[0];
+     32|   expect(row.route).toEqual(route);
+       |                     ^
+     33|   expect(row.req.method).toBe(method);expect(row.res.statusCode).toBe(…
+     34|   expect(row.requestId).toBe(REQUEST_ID);expect(Number.isFinite(row.re…
+ ❯ tests/requestCompletionLogs.test.mjs:55:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/21]⎯
+
+ FAIL  tests/requestCompletionLogs.test.mjs > configured portal mount stays secret, even when shorter than redaction heuristics
+AssertionError: expected undefined to deeply equal '/reports/:id'
+
+- Expected:
+"/reports/:id"
+
++ Received:
+undefined
+
+ ❯ expectCompleted tests/requestCompletionLogs.test.mjs:32:21
+     30|   expect(completion()).toHaveLength(1);
+     31|   const row=completion()[0];
+     32|   expect(row.route).toEqual(route);
+       |                     ^
+     33|   expect(row.req.method).toBe(method);expect(row.res.statusCode).toBe(…
+     34|   expect(row.requestId).toBe(REQUEST_ID);expect(Number.isFinite(row.re…
+ ❯ tests/requestCompletionLogs.test.mjs:60:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/21]⎯
+
+ FAIL  tests/requestCompletionLogs.test.mjs > no matched route at status404 has a null pattern, never the URL
+ FAIL  tests/requestCompletionLogs.test.mjs > no matched route at status401 has a null pattern, never the URL
+ FAIL  tests/requestCompletionLogs.test.mjs > no matched route at status429 has a null pattern, never the URL
+AssertionError: expected undefined to deeply equal null
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ expectCompleted tests/requestCompletionLogs.test.mjs:32:21
+     30|   expect(completion()).toHaveLength(1);
+     31|   const row=completion()[0];
+     32|   expect(row.route).toEqual(route);
+       |                     ^
+     33|   expect(row.req.method).toBe(method);expect(row.res.statusCode).toBe(…
+     34|   expect(row.requestId).toBe(REQUEST_ID);expect(Number.isFinite(row.re…
+ ❯ tests/requestCompletionLogs.test.mjs:64:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/21]⎯
+
+ FAIL  tests/requestCompletionLogs.test.mjs > same leaf pattern under different mounts remains explicitly router-relative
+AssertionError: expected [ undefined, undefined ] to deeply equal [ '/:id', '/:id' ]
+
+- Expected
++ Received
+
+  [
+-   "/:id",
+-   "/:id",
++   undefined,
++   undefined,
+  ]
+
+ ❯ tests/requestCompletionLogs.test.mjs:70:44
+     68|   app.use('/one',a);app.use('/two',b);
+     69|   await request(app).get(`/one/${marker}`);await request(app).get(`/tw…
+     70|   expect(completion().map(row=>row.route)).toEqual(['/:id','/:id']);ex…
+       |                                            ^
+     71| });
+     72| test('HEAD records method and route without a response body',async()=>{
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/21]⎯
+
+ FAIL  tests/requestCompletionLogs.test.mjs > HEAD records method and route without a response body
+AssertionError: expected undefined to deeply equal '/read/:id'
+
+- Expected:
+"/read/:id"
+
++ Received:
+undefined
+
+ ❯ expectCompleted tests/requestCompletionLogs.test.mjs:32:21
+     30|   expect(completion()).toHaveLength(1);
+     31|   const row=completion()[0];
+     32|   expect(row.route).toEqual(route);
+       |                     ^
+     33|   expect(row.req.method).toBe(method);expect(row.res.statusCode).toBe(…
+     34|   expect(row.requestId).toBe(REQUEST_ID);expect(Number.isFinite(row.re…
+ ❯ tests/requestCompletionLogs.test.mjs:74:36
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/21]⎯
+
+ FAIL  tests/requestCompletionLogs.test.mjs > route-less response after routing middleware never exposes path/query/body
+AssertionError: expected undefined to deeply equal null
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ expectCompleted tests/requestCompletionLogs.test.mjs:32:21
+     30|   expect(completion()).toHaveLength(1);
+     31|   const row=completion()[0];
+     32|   expect(row.route).toEqual(route);
+       |                     ^
+     33|   expect(row.req.method).toBe(method);expect(row.res.statusCode).toBe(…
+     34|   expect(row.requestId).toBe(REQUEST_ID);expect(Number.isFinite(row.re…
+ ❯ tests/requestCompletionLogs.test.mjs:83:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/21]⎯
+
+ FAIL  tests/requestCompletionLogs.test.mjs > matching a route then failing deeper retains its declared pattern
+AssertionError: expected undefined to deeply equal '/work/:id'
+
+- Expected:
+"/work/:id"
+
++ Received:
+undefined
+
+ ❯ expectCompleted tests/requestCompletionLogs.test.mjs:32:21
+     30|   expect(completion()).toHaveLength(1);
+     31|   const row=completion()[0];
+     32|   expect(row.route).toEqual(route);
+       |                     ^
+     33|   expect(row.req.method).toBe(method);expect(row.res.statusCode).toBe(…
+     34|   expect(row.requestId).toBe(REQUEST_ID);expect(Number.isFinite(row.re…
+ ❯ tests/requestCompletionLogs.test.mjs:88:45
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/21]⎯
+
+ FAIL  tests/requestCompletionLogs.test.mjs > client disconnect records one completion with route and correlation
+AssertionError: expected undefined to deeply equal '/stream/:id'
+
+- Expected:
+"/stream/:id"
+
++ Received:
+undefined
+
+ ❯ expectCompleted tests/requestCompletionLogs.test.mjs:32:21
+     30|   expect(completion()).toHaveLength(1);
+     31|   const row=completion()[0];
+     32|   expect(row.route).toEqual(route);
+       |                     ^
+     33|   expect(row.req.method).toBe(method);expect(row.res.statusCode).toBe(…
+     34|   expect(row.requestId).toBe(REQUEST_ID);expect(Number.isFinite(row.re…
+ ❯ tests/requestCompletionLogs.test.mjs:108:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/21]⎯
+
+ FAIL  tests/requestCompletionLogs.test.mjs > unsupported array pattern cannot fall back to request URL
+ FAIL  tests/requestCompletionLogs.test.mjs > unsupported regexp pattern cannot fall back to request URL
+ FAIL  tests/requestCompletionLogs.test.mjs > unsupported query-looking pattern cannot fall back to request URL
+ FAIL  tests/requestCompletionLogs.test.mjs > unsupported fragment pattern cannot fall back to request URL
+AssertionError: expected undefined to deeply equal null
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ expectCompleted tests/requestCompletionLogs.test.mjs:32:21
+     30|   expect(completion()).toHaveLength(1);
+     31|   const row=completion()[0];
+     32|   expect(row.route).toEqual(route);
+       |                     ^
+     33|   expect(row.req.method).toBe(method);expect(row.res.statusCode).toBe(…
+     34|   expect(row.requestId).toBe(REQUEST_ID);expect(Number.isFinite(row.re…
+ ❯ tests/requestCompletionLogs.test.mjs:113:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/21]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  21 failed | 2 passed (23)
+   Start at  05:13:16
+   Duration  485ms (transform 76ms, setup 56ms, import 166ms, tests 124ms, environment 0ms)
