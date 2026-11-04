@@ -721,3 +721,8 @@ Main feed scrollbar hidden; shared Profile pull-to-refresh with pending spinner/
 ## Release 2.2.5 W06 checkpoint
 
 Shared native exact www origin and Android verified website product filter implemented. Five baseline fixture failures reproduced;36/36 focused tests pass,lint0errors/0warnings,guarded Gradle debug manifest merge passes. No APK/install or physical resolver proof. PS-SEC-ANDROID-417/R-020 remains fixed-unverified;PS3.11 in_progress. Server association/upload-certificate step and final phone parity remain. Only inherited FeedSection legal mismatch;no intermediate fold. W06 Main routing seam only;no visual edit. No phone/social action. Skills:none. Details release225-links.md and evidence/release225-links/. W13/W14 next;W18 last.
+
+
+## Release 2.2.5 W13/W14 checkpoint
+
+PS-UX-WEB-423/424 fixed-unverified: preview pencil top-right32x32/transparent/white border; creator bottom paragraph removed and placeholders use muted token.9 actual-component Chromium scenarios,7/7 engagement tests,lint0/0. Original editor/readonly projection,private default,validation and focus return pass;no real writes. Intact ordinary build guard stops on inheritedFeed and newVerseGenerateFlow hashes;355/357bindingsmatch,cumulative request current,no intermediate fold. PS3.11 in_progress. ApprovedW13/W14MainUIonly;social0/device0. SkillsPlaywright. Detailed report release225-preview.md,evidence/release225-preview/. W07 next;W18last.

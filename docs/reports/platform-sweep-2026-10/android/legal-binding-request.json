@@ -1,5 +1,5 @@
 {
-  "base": "53d49f457d1f556aa2a915886e7625e5b7861e4e",
+  "base": "1bfa75ae61974b3263f84d2ef45cc170e07b8e3f",
   "mergedServer": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
   "activationAllowed": false,
   "files": {
@@ -86,13 +86,17 @@
     "rora-frontend/src/platform/ComposerRecoveryExit.jsx": {
       "current": "b390ff54de74d8f85b7250cdd01c717f28e5e0578d32bfe1865dc602e62511cf",
       "required": "b390ff54de74d8f85b7250cdd01c717f28e5e0578d32bfe1865dc602e62511cf"
+    },
+    "rora-frontend/src/pages/VerseGenerateFlow.jsx": {
+      "current": "c7c395a303b9fd37503f321cf403a3e5049882809e2cede6e9815b49599edd2e",
+      "required": "af27fb2cef5399fa5f36b110994ec64d0940f5743d6c036e10f2f79ff9bb8e8d"
     }
   },
   "instruction": "No intermediate fold requested. Keep activationAllowed=false. Request remains cumulative for final2.2.5 client-source.",
-  "candidate": "Release2.2.5 W06 shared/Android links client-work",
+  "candidate": "Release2.2.5 W13/W14 preview and creator client-work",
   "reviewBase": "b952e78b985f40959272db6eae002acd9f94ec17",
   "boundFilesFinal": false,
-  "status": "RELEASE225_PROGRESS_CARRIED_FEED_BINDING",
+  "status": "RELEASE225_PROGRESS_CARRIED_FEED_AND_CREATOR_BINDINGS",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
@@ -142,6 +146,6 @@
     "rora-frontend/src/platform/stageTransport.js": "3838c714e6e946c45bb73d3f2e612e8fe0ed657cac80361e812c1d3533734a68",
     "rora-frontend/src/main/messages/lib/hubProviderGif.js": "6419d1591d868b170331c0430cdbac3917ac5d8f90f4f18c5079863f54c15db0"
   },
-  "note": "W06 exact www shared/native alias; no new bound-file edits. Carry the sole FeedSection.jsx mismatch from53d49f457,356/357 source bindings match. No intermediate fold. BOUND FILES FINAL:no for whole2.2.5;provider GIF gatefalse.",
-  "deltaReviewBase": "53d49f457d1f556aa2a915886e7625e5b7861e4e"
+  "note": "W13/W14 preview control and creator copy/placeholder source. New VerseGenerateFlow.jsx hash plus inherited FeedSection.jsx mismatch carried;355/357 bindings match. Server folds at final client-source, no intermediate fold. BOUND FILES FINAL:no;provider GIF gatefalse.",
+  "deltaReviewBase": "1bfa75ae61974b3263f84d2ef45cc170e07b8e3f"
 }

@@ -1,0 +1,20 @@
+[
+  {
+    "case": "baseline-pencil",
+    "width": 15,
+    "height": 32,
+    "top": 17,
+    "right": 56.8125,
+    "border": "0px none rgba(255, 255, 255, 0.94)",
+    "background": "rgba(0, 0, 0, 0)"
+  },
+  {
+    "case": "baseline-creator",
+    "disclaimer": true,
+    "colors": [
+      "rgb(246, 248, 252)",
+      "rgb(246, 248, 252)",
+      "rgb(246, 248, 252)"
+    ]
+  }
+]

@@ -1,0 +1,103 @@
+{
+  "base": "1bfa75ae61974b3263f84d2ef45cc170e07b8e3f",
+  "execution": "android-mw1ertx4-k5gm5",
+  "requirements": [
+    "W-13",
+    "W-14",
+    "PS-UX-WEB-423",
+    "PS-UX-WEB-424"
+  ],
+  "proof": "source and isolated Chromium actual components; no physical or full-app claim",
+  "tests": {
+    "command": "node --test tests/verseEngagement.test.mjs",
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0
+  },
+  "browser": {
+    "scenarios": 9,
+    "pageErrors": 0,
+    "externalRequests": 0,
+    "mutationCalls": 0,
+    "components": [
+      "VersePreviewPage",
+      "VerseGenerateFlow"
+    ],
+    "widths": [
+      360,
+      390,
+      430,
+      768,
+      1440
+    ],
+    "largeTextPercent": 200,
+    "physicalProof": false
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "ordinaryBuild": {
+    "checkGo": true,
+    "exitCode": 1,
+    "reason": "Two coordinated legal source mismatches only; no guard bypass",
+    "prebuild": {
+      "isolationFiles": 17,
+      "operationsChecks": 18,
+      "freezeChecks": 9813
+    },
+    "modulesTransformed": 0,
+    "artifactProduced": false
+  },
+  "sourceIntegrity": {
+    "sourceBindingsTotal": 357,
+    "matches": 355,
+    "mismatches": [
+      {
+        "path": "rora-frontend/src/main/sections/FeedSection.jsx",
+        "expected": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4",
+        "actual": "a41e52ffbc37518c2b0adca33702475fc2721970ddf40a19ed952317ec12617b"
+      },
+      {
+        "path": "rora-frontend/src/pages/VerseGenerateFlow.jsx",
+        "expected": "c7c395a303b9fd37503f321cf403a3e5049882809e2cede6e9815b49599edd2e",
+        "actual": "af27fb2cef5399fa5f36b110994ec64d0940f5743d6c036e10f2f79ff9bb8e8d"
+      }
+    ],
+    "activationAllowed": false,
+    "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "vercelGuards": {
+      "rora-frontend/vercel.json": false,
+      "rora-landing/vercel.json": false,
+      "rora-waitlist/vercel.json": false
+    },
+    "providerGifGate": false
+  },
+  "inputArtifactMatches": 7,
+  "phoneAccess": false,
+  "installs": 0,
+  "socialActions": 0,
+  "serverMerge": false,
+  "boundFilesFinal": false,
+  "skills": [
+    "C:/Users/Joshua/.codex/skills/playwright/SKILL.md"
+  ],
+  "rawLocalLogHashes": {
+    "inputs.json": "101c4d66cdd9ff7e4f79c4e8c73bda1176bd6707f5070517db82c3219d3a8c29",
+    "tests.tap": "47bded87f9982f3b1b3d3f685a610c99b453730fa4c32e11275215530794a518",
+    "lint.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ordinary-build.txt": "f74eceb593285e72f0a58c6008a4c3bdc961ae5e7cd090982536fd79b8c1bccf",
+    "baseline.cjs": "5584c5361ce1d7634b870cba08b96174fbb596c8b1cdbc75062998488bc1c7c8",
+    "browser.cjs": "7b6779974e57b775bc54d06671af9d4fcfdaa8e7de3c9769d778b4b81e9c0c92"
+  },
+  "relayActionCorrection": "Generic client-build action was rejected as unknown; no build started. Registered android-build then allowed the local fixture compilation and ordinary build.",
+  "criterion": {
+    "version": "walkthrough-225 2026-11-03 W-13/W-14 directive308",
+    "sha256": "13d5ec72a5536e4f0637e473f5cbfb04143e8d8a26ada0fbdaf2467cfb621086"
+  },
+  "cleanup": {
+    "browser": "sweep225-preview closed",
+    "vite": "own exec71089 terminated;port5195",
+    "preexistingUntrackedPreserved": 16
+  }
+}

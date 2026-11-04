@@ -258,3 +258,8 @@ Zero phone access, live requests, social actions, uploads or installs. Synthetic
 ## android-mw1eeqf1-ebe8r - W06 source/configuration checkpoint
 
 Zero phone access, live product requests, social actions, uploads or installs. Synthetic URL/account fixtures run in Node only; Gradle manifest merge is local. No reversal owed. Historical A16 preservation carries; fresh read required before next device action.
+
+
+## android-mw1ertx4-k5gm5 - W13/W14 source/fixture checkpoint
+
+Zero phone access, live product requests, social actions, uploads or installs. Synthetic account900001/Verse900010 in isolated Chromium; mock reads, mutation methods refused and external requests aborted. No generation submitted or reversal owed. Historical A16 preservation carries; fresh read required before future device action.

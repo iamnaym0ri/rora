@@ -1,0 +1,179 @@
+{
+  "results": [
+    {
+      "case": "actual preview pencil and original editor",
+      "width": 390,
+      "large": false,
+      "standalone": false,
+      "geometry": {
+        "width": 32,
+        "height": 32,
+        "top": 17,
+        "right": 0,
+        "border": "1px solid rgb(255, 255, 255)",
+        "background": "rgba(0, 0, 0, 0)",
+        "textRight": 323,
+        "pencilLeft": 335,
+        "overflow": false
+      },
+      "writes": 0
+    },
+    {
+      "case": "actual preview pencil and original editor",
+      "width": 360,
+      "large": true,
+      "standalone": false,
+      "geometry": {
+        "width": 32,
+        "height": 32,
+        "top": 17,
+        "right": 0,
+        "border": "1px solid rgb(255, 255, 255)",
+        "background": "rgba(0, 0, 0, 0)",
+        "textRight": 293,
+        "pencilLeft": 305,
+        "overflow": false
+      },
+      "writes": 0
+    },
+    {
+      "case": "actual preview pencil and original editor",
+      "width": 430,
+      "large": false,
+      "standalone": true,
+      "geometry": {
+        "width": 32,
+        "height": 32,
+        "top": 17,
+        "right": 0,
+        "border": "1px solid rgb(255, 255, 255)",
+        "background": "rgba(0, 0, 0, 0)",
+        "textRight": 373,
+        "pencilLeft": 385,
+        "overflow": false
+      },
+      "writes": 0
+    },
+    {
+      "case": "actual preview pencil and original editor",
+      "width": 768,
+      "large": false,
+      "standalone": true,
+      "geometry": {
+        "width": 32,
+        "height": 32,
+        "top": 15,
+        "right": 0,
+        "border": "1px solid rgb(255, 255, 255)",
+        "background": "rgba(0, 0, 0, 0)",
+        "textRight": 593,
+        "pencilLeft": 605,
+        "overflow": false
+      },
+      "writes": 0
+    },
+    {
+      "case": "actual preview pencil and original editor",
+      "width": 1440,
+      "large": false,
+      "standalone": false,
+      "geometry": {
+        "width": 32,
+        "height": 32,
+        "top": 15,
+        "right": 0,
+        "border": "1px solid rgb(255, 255, 255)",
+        "background": "rgba(0, 0, 0, 0)",
+        "textRight": 1355,
+        "pencilLeft": 1367,
+        "overflow": false
+      },
+      "writes": 0
+    },
+    {
+      "case": "noneditable projection hides pencil"
+    },
+    {
+      "case": "actual creator placeholder/removal/validation/privacy/close-focus",
+      "width": 390,
+      "large": false,
+      "styles": [
+        {
+          "placeholder": "rgba(232, 238, 250, 0.64)",
+          "opacity": "1",
+          "text": "rgb(246, 248, 252)",
+          "muted": "rgba(232,238,250,0.64)"
+        },
+        {
+          "placeholder": "rgba(232, 238, 250, 0.64)",
+          "opacity": "1",
+          "text": "rgb(246, 248, 252)",
+          "muted": "rgba(232,238,250,0.64)"
+        },
+        {
+          "placeholder": "rgba(232, 238, 250, 0.64)",
+          "opacity": "1",
+          "text": "rgb(246, 248, 252)",
+          "muted": "rgba(232,238,250,0.64)"
+        }
+      ],
+      "writes": 0
+    },
+    {
+      "case": "actual creator placeholder/removal/validation/privacy/close-focus",
+      "width": 360,
+      "large": true,
+      "styles": [
+        {
+          "placeholder": "rgba(232, 238, 250, 0.64)",
+          "opacity": "1",
+          "text": "rgb(246, 248, 252)",
+          "muted": "rgba(232,238,250,0.64)"
+        },
+        {
+          "placeholder": "rgba(232, 238, 250, 0.64)",
+          "opacity": "1",
+          "text": "rgb(246, 248, 252)",
+          "muted": "rgba(232,238,250,0.64)"
+        },
+        {
+          "placeholder": "rgba(232, 238, 250, 0.64)",
+          "opacity": "1",
+          "text": "rgb(246, 248, 252)",
+          "muted": "rgba(232,238,250,0.64)"
+        }
+      ],
+      "writes": 0
+    },
+    {
+      "case": "actual creator placeholder/removal/validation/privacy/close-focus",
+      "width": 1440,
+      "large": false,
+      "styles": [
+        {
+          "placeholder": "rgba(232, 238, 250, 0.64)",
+          "opacity": "1",
+          "text": "rgb(246, 248, 252)",
+          "muted": "rgba(232,238,250,0.64)"
+        },
+        {
+          "placeholder": "rgba(232, 238, 250, 0.64)",
+          "opacity": "1",
+          "text": "rgb(246, 248, 252)",
+          "muted": "rgba(232,238,250,0.64)"
+        },
+        {
+          "placeholder": "rgba(232, 238, 250, 0.64)",
+          "opacity": "1",
+          "text": "rgb(246, 248, 252)",
+          "muted": "rgba(232,238,250,0.64)"
+        }
+      ],
+      "writes": 0
+    }
+  ],
+  "errors": [],
+  "external": [],
+  "physicalProof": false,
+  "proof": "actual VersePreviewPage and VerseGenerateFlow, isolated providers and read fixtures"
+}

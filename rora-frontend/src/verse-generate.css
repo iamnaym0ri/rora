@@ -15,14 +15,12 @@
   --vg-primary-accent: #ff4f73;
 }
 
-/* Owner Q12: Creator placeholder/hint foregrounds only. The opaque token
+/* Owner Q12: Creator hint foregrounds. The opaque token
    also keeps the existing .55/.72 hint opacity treatments above 4.5:1. */
 [data-testid="verse-generate"] {
   --vg-readable-hint: #f6f8fc;
 }
 
-[data-testid="verse-generate"] .vg-field input::placeholder,
-[data-testid="verse-generate"] .vg-field textarea::placeholder,
 [data-testid="verse-generate"] .vg-hint {
   color: var(--vg-readable-hint);
 }
@@ -241,7 +239,8 @@
 
 .vg-field input::placeholder,
 .vg-field textarea::placeholder {
-  color: rgba(232, 238, 250, 0.3);
+  color: var(--vs-text-muted);
+  opacity: 1;
 }
 
 .vg-field input:focus,

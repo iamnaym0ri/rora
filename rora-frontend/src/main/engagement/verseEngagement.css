@@ -20,4 +20,17 @@
 .main-anonymous-editor-actions { display:flex; gap:10px; }
 .main-anonymous-editor button { padding:9px 15px; border-radius:18px; border:1px solid #ffffff40; background:#141414; color:white; }
 .main-verse-preview-author { position:relative; }
-.main-anonymous-pencil { margin-left:auto; align-self:flex-start; border:1px solid #ffffff30; border-radius:50%; width:32px; height:32px; background:#000; color:#fff; }
+/* Keep the existing 32px control independent of the author-name button rules. */
+.main-verse-preview-author > .main-anonymous-pencil {
+  position:absolute; inset-block-start:14px; inset-inline-end:0;
+  display:inline-flex; align-items:center; justify-content:center;
+  width:32px; height:32px; padding:0; box-sizing:border-box;
+  border:1px solid #fff; border-radius:50%; background:transparent; color:#fff;
+}
+.main-verse-preview-author:has(> .main-anonymous-pencil) > div {
+  flex:1; padding-inline-end:44px; overflow-wrap:anywhere;
+}
+.main-verse-preview-author > .main-anonymous-pencil:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+@media (max-width:599.98px) {
+  .main-verse-preview-author > .main-anonymous-pencil { inset-block-start:16px; }
+}

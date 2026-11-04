@@ -455,5 +455,42 @@
     "supersedes": [],
     "proposed_fix": "Implemented under owner Part4 F-round approval; complete guarded build, independent review and physical verification before verified. See round2-main-f.md.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-WEB-423",
+    "workstream": "B",
+    "surface": "web and mobile shell",
+    "title": "Verse preview author edit control loses its width and border and misses the row edge",
+    "criterion": "Owner walkthrough-225.md pinned 2026-11-03 W-13, directive #308, PLATFORM-SWEEP revision3",
+    "severity": "P3",
+    "evidence": [
+      "SOURCE/FIXTURE on base1bfa75ae: actual VersePreviewPage at390px renders declared32px pencil as15x32, border0 and56.8125px from right edge. General author-button rules override the icon class. evidence/release225-preview/baseline-results.json.",
+      "SOURCE/FIXTURE containing commit: scoped CSS restores32x32, transparent fill,1px white border at top-right. Nine combined browser scenarios include five preview layouts/text sizes, existing editor open/read/Close and noneditable negative; no writes. release225-preview.md; evidence/release225-preview/browser-results.json."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [
+      "W-13"
+    ],
+    "proposed_fix": "W-13 implemented on source. Preserve existing editor, server projection and icon size. Independent review and final physical parity remain; no installed or owner acceptance claim.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-WEB-424",
+    "workstream": "B",
+    "surface": "web and mobile shell",
+    "title": "Create Verse retains the removed bottom notice and near-white placeholders",
+    "criterion": "Owner walkthrough-225.md pinned 2026-11-03 W-14, directive #308, PLATFORM-SWEEP revision3",
+    "severity": "P3",
+    "evidence": [
+      "SOURCE/FIXTURE on base1bfa75ae: actual VerseGenerateFlow shows the bottom Assemble disclosure and all three placeholders rgb(246,248,252). evidence/release225-preview/baseline-results.json.",
+      "SOURCE/FIXTURE containing commit: only requested paragraph removed; placeholders use existing --vs-text-muted rgba(232,238,250,.64), hint and typed text retained. Actual form validation, private default, slug and focus return pass. release225-preview.md; evidence/release225-preview/browser-results.json.",
+      "BUILD: intact legal guard stops on new VerseGenerateFlow binding plus inherited FeedSection binding; both exact hashes carried in cumulative legal-binding-request.json for final server fold. No new ordinary artifact."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [
+      "W-14"
+    ],
+    "proposed_fix": "W-14 implemented on source. Await final binding fold/guarded build, independent review and physical parity; no intermediate fold requested.",
+    "owner_decision_needed": false
   }
 ]

@@ -1,0 +1,15 @@
+✔ simultaneously mounted duplicate cards share batched reads, capped at 50 (8.056ms)
+✔ one like flight, authoritative counts, uncertain toggle is checked without resending (1.0439ms)
+✔ in-flight duplication is suppressed and vanished/private cards discard stale permissions (0.3641ms)
+✔ disposed account never accepts late data (2.3871ms)
+✔ all six external taps send exactly one counter request each; failed counts never retry (1.0199ms)
+✔ anonymous inbox identity keeps its projected picture and name but has no profile (0.2994ms)
+✔ empty legacy page preserves server continuation instead of inventing a last-row cursor (0.1846ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 133.5008
